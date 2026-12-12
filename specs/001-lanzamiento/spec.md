@@ -4,11 +4,11 @@
 |---|---|
 | Version | 2 |
 | Date | 2026-12-11 |
-| Status | Borrador, pendiente de aprobación del usuario |
+| Status | Aprobada por el usuario el 2026-12-11 |
 | Fuente | Conversación y entrevista con el usuario del 2026-12-11 (44 preguntas en siete rondas) y la idea de un compañero del equipo del 2026-12-10 |
 | Norma técnica | [Guía de ingeniería](../../docs/guia-de-ingenieria.md) |
-| Decisiones | [decisions.md](decisions.md) (D01–D31) |
-| Tareas | `plan.md`, `tasks.json` (autoritativo) y `tasks.md`, que se escriben al aprobar la spec |
+| Decisiones | [decisions.md](decisions.md) (D01–D35 y D42; D36–D41 y D43 reservadas para las pruebas del sprint 1) |
+| Tareas | [plan.md](plan.md), [tasks.json](tasks.json) (autoritativo) y [tasks.md](tasks.md): 98 tareas en siete sprints |
 | Evidencia | `acceptance-evidence.md`, se crea al cerrar cada sprint |
 
 Los textos que ve el jugador van en inglés de EE. UU. Los nombres en inglés de esta spec

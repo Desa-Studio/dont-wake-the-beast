@@ -7,7 +7,12 @@ La numeración `Dnn` empieza en este repositorio y es compartida por todas sus s
 - **D17 a D30** son propuestas del agente que el usuario aprobó en la entrevista: respondió «sí a
   todas» a la primera ronda y fijó que toda pregunta que no corrigiera quedaba aprobada. La
   pregunta de origen va entre paréntesis (`Q1` a `Q44`).
-- **D31** reúne los ajustes del agente tras la revisión independiente; se aprueba con la spec.
+- **D31** reúne los ajustes del agente tras la revisión independiente. El usuario los aprobó con la
+  spec el 2026-12-11.
+- **D32 a D35** son decisiones de constructor tomadas al escribir el plan.
+- **D36 a D41** quedan reservadas para las seis pruebas técnicas del sprint 1, y **D43** para las
+  dos pruebas de recursos de R001-T009.
+- **D42** fija el kit de recursos de terceros tras su auditoría.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -243,9 +248,10 @@ Presentados al usuario al cerrar la entrevista, sin corrección.
 ## D31 · Ajustes tras la revisión del diseño
 
 Decisiones del agente al incorporar la revisión independiente de la versión 2. El usuario las
-recibe con la spec; la primera corrige una regla que él había aprobado y espera su confirmación.
+recibió con la spec y las aprobó el 2026-12-11; la primera corrige una regla que él había aprobado
+antes.
 
-- **Regla, pendiente de confirmar:** quien pierde una bestia no puede capturarla mientras está
+- **Regla:** quien pierde una bestia no puede capturarla mientras está
   suelta. Sin esta regla, al escaparse de los brazos el dueño la recuperaba en segundo y medio y
   «perder es perder» (D18) dejaba de cumplirse. Sustituye al «tú incluido» de la propuesta
   original de D03.
@@ -259,3 +265,52 @@ recibe con la spec; la primera corrige una regla que él había aprobado y esper
 - **Regla:** el control del sprint 2 se juega en `Meadow` con baches y un `Speed` fijado por
   configuración. Las piezas base de la interfaz salen del sprint 1 ya con acabado.
 - **Coste si es un error:** cada una es una regla aislada en `Rules` o un valor de configuración.
+
+## D32 · Hasta el sprint 6, todo escape suelta la carga al instante
+
+Decisión de constructor al escribir el plan. La ventana de escape existe para proteger la compra
+de `Second Chance`, y la tienda llega en el sprint 6.
+
+- **Regla:** del sprint 2 al 5 no hay ventana: la carga queda suelta en cuanto escapa. La ventana
+  y `Second Chance` entran con R001-T077.
+- **Coste si es un error:** adelantar la ventana es mover una tarea, sin tocar el resto del viaje.
+
+## D33 · Cada sprint abre con su plan detallado y sus contratos
+
+Decisión de constructor, que aplica D05.
+
+- **Regla:** del sprint 2 al 7, la primera tarea escribe `plan-s<N>.md` con los pasos de cada
+  tarea, y la segunda fija los contratos: acciones de red, claves de estado, tipos y esqueletos de
+  módulo. Las demás tareas del sprint dependen de los contratos.
+- **Coste si es un error:** sin contratos, las tres líneas se pisan los mismos archivos.
+
+## D34 · Cada prueba técnica deja su resultado en un archivo
+
+Decisión de constructor.
+
+- **Regla:** cada prueba anota qué se corrió, la salida real y la decisión en
+  `specs/001-lanzamiento/trials/Dnn-*.md`. R001-T021 pasa esos resultados a este registro y a la
+  tabla de elecciones de la guía.
+- **Coste si es un error:** ninguno; es un lugar donde escribir.
+
+## D35 · Reparto por sprint de las piezas que la spec no situaba
+
+Decisión de constructor.
+
+- **Regla:** las cuatro especies de `Meadow` y la ayuda con `Calm` van en el sprint 2; las
+  mutaciones, en el 3; el carro se concede en el 4 y se juega en el 5.
+- **Coste si es un error:** mover una de estas piezas es mover una tarea.
+
+## D42 · Kit de recursos de terceros
+
+Decisión del agente tras auditar los paquetes de FOLK REPO que el usuario eligió y descargó
+(`docs/kit-auditoria/`). Precisa D07.
+
+- **Regla:** se usan el vault LihFolk V2 (2.5.0) como base de conocimiento, las caminadoras, el
+  paquete de modelos y el constructor de mapas, con las condiciones de
+  `docs/kit-auditoria/README.md`. Los paquetes viven fuera del historial de git y su código Luau
+  es referencia que se reescribe. La interfaz se construye con react-lua y piezas base propias;
+  ningún kit de interfaz se adopta. Las reglas, el mundo jugable y la interfaz salen de código;
+  los modelos salen de las skills de Blender y se suben a Roblox bajo el grupo.
+- **Coste si es un error:** quitar un paquete deja sin su fuente a los modelos que dependían de
+  él; el código del juego no depende de ninguno.

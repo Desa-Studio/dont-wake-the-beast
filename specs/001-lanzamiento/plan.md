@@ -1,0 +1,2430 @@
+# 001 · Plan de implementación: lanzamiento de Don't Wake the Beast!
+
+> **Para agentes:** sub-skill obligatoria: `superpowers:subagent-driven-development` (recomendada)
+> o `superpowers:executing-plans`. Los pasos usan casillas (`- [ ]`). Las tareas están en
+> [tasks.json](tasks.json) (autoritativo) y [tasks.md](tasks.md).
+
+**Objetivo:** publicar Don't Wake the Beast! alrededor del 2027-01-01: capturar bestias dormidas,
+llevarlas al corral antes de que despierten, entrenar `Speed` en la caminadora, renacer y ganar
+carros.
+
+**Arquitectura:**
+- **Reglas puras, motor alrededor.** Cada regla del juego es una función de `src/shared/Rules`,
+  con el tiempo y el azar como parámetros y sus números en `src/shared/Config`. Los servicios leen
+  del motor, llaman a la regla y escriben el resultado.
+- **El servidor decide.** El cliente envía intenciones por `Infra/Net`, que valida cada acción
+  antes de que llegue a un servicio. El estado del viaje, las monedas, el `Speed` y las compras
+  viven en el servidor.
+- **Un arranque, un dueño por dato.** Un `Main` por lado lista los módulos; cada servicio es dueño
+  de su dato y publica sus hechos como señales. Tutorial y analítica solo escuchan.
+- **La barra y las monedas son funciones del tiempo.** El servidor guarda valor, instante y ritmo;
+  el cliente calcula lo que dibuja con la misma regla.
+
+**Stack:** Luau estricto con Rojo 7.7.1; Jest-Lua con `jest-roblox`; luau-lsp, Selene y StyLua;
+Lune para los scripts del repositorio; Wally para los paquetes; ProfileStore, react-lua, Trove y
+Signal. La norma es [docs/guia-de-ingenieria.md](../../docs/guia-de-ingenieria.md).
+
+**Spec:** [spec.md](spec.md) y [decisions.md](decisions.md) (D01–D31). Las decisiones de
+constructor de este plan son D32 a D35. Las seis pruebas técnicas del sprint 1 tienen reservadas
+D36 a D41. D42 fija el kit de recursos de terceros y D43 queda reservada para las dos pruebas de
+recursos de R001-T009.
+
+**Linear:** proyecto «Don't Wake the Beast», equipo `DESA`, hitos `001·S1` a `001·S7`. Cada tarea
+es una issue `[R001-Tnnn] <título>`, con los bloqueos de [tasks.json](tasks.json).
+
+## Cómo se lee este plan
+
+- **Siete sprints de tres días** (D28). Cada sprint es un hito y entrega una funcionalidad.
+- **Cada sprint se planifica, se construye y se prueba** (D05). Abre con el plan detallado del
+  sprint y con una tarea de contratos; siguen las tareas de construcción, cortadas como pide la
+  guía (regla pura, servicio con dobles, capa de motor, datos, prueba jugada); y cierra con la
+  definición de terminado de sprint.
+- **El sprint 1 está aquí a nivel de paso.** Los sprints 2 a 7 están a nivel de tarea; sus pasos
+  se escriben en `plan-s<N>.md` en la primera tarea de cada uno, con lo que dejó el anterior.
+- **Tres líneas, `A`, `B` y `C`**, una por desarrollador. `A` lleva sobre todo reglas y servicios; `B`,
+  mundo, movimiento y datos; `C`, interfaz, herramientas y catálogo. Dos tareas de líneas distintas que
+  pueden correr a la vez nunca tocan el mismo archivo. Dentro de una línea, las tareas van en el
+  orden de su número.
+- **Tarea de contratos.** Declara las acciones de red, las claves de estado y los tipos del sprint,
+  y registra los módulos y pantallas nuevos como esqueletos. Las demás tareas del sprint dependen
+  de ella y solo rellenan sus archivos.
+- **Recorte** (D28). Una tarea marcada con un bloque de recorte sale entera, con sus dependencias,
+  si el tiempo no alcanza. Orden: `legendary`, `coleccion`, `vip`, `canyon`, `progresion-tardia`.
+  Ninguna tarea sin marca depende de una marcada, salvo los cierres, que la ignoran si salió.
+- **Tareas del usuario.** Lo que solo él puede aportar está como tarea propia, con dueño
+  `usuario`, en el día en que hace falta.
+
+## Calendario
+
+| Sprint | Días | Funcionalidad |
+|---|---|---|
+| 1 | 12 al 14 de diciembre | Cimientos y carga en brazos |
+| 2 | 15 al 17 de diciembre | El viaje a pie |
+| 3 | 18 al 20 de diciembre | Corral y monedas |
+| 4 | 21 al 23 de diciembre | Caminadora y renacimientos |
+| 5 | 24 al 26 de diciembre | Carros y biomas |
+| 6 | 27 al 29 de diciembre | Tienda y tutorial |
+| 7 | 30 de diciembre al 1 de enero | Acabado y lanzamiento |
+
+## Restricciones globales
+
+- **Norma.** Todo el código cumple `docs/guia-de-ingenieria.md`. Donde un informe de
+  `docs/research/` y la guía difieren, vale la guía.
+- **Puerta.** Una tarea está terminada cuando `lune run tools/check` pasa completo y su nota lleva
+  la salida real. Nada se da por pasado sin leer la salida.
+- **Prueba primero.** La prueba se escribe antes que el código y se ve fallar.
+- **Invariantes de la spec.** Las ocho, en todas las tareas: el servidor decide; una bestia existe
+  en un solo sitio; las monedas cambian en un único punto y nunca son negativas; nadie perjudica el
+  viaje ni el entrenamiento de otro; se juega con el perfil cargado o no se entra; una compra se
+  entrega una sola vez; nada comprable tiene azar; mismas entradas, mismo resultado.
+- **Tamaño.** Aviso a las 300 líneas por archivo y error a más de 400; función de 50 líneas, cuatro
+  parámetros y tres niveles de anidación como máximo.
+- **Interfaz.** Cada pantalla se monta con las piezas base y lleva textura, estados de pulsación y
+  de foco, animación y efectos. Áreas táctiles de 44 px o más. Móvil primero.
+- **Idioma.** Texto del jugador en inglés de EE. UU.; código y comentarios en inglés;
+  documentación en español.
+- **Datos.** Un cambio del perfil trae su migración, su prueba, su fixture y su ensayo en el
+  universo de pruebas. Las pruebas de guardado y las claves apuntan al universo de pruebas.
+- **Recursos de terceros.** Los paquetes de `kit-folk/` viven fuera del historial de git y se usan
+  con las condiciones de `docs/kit-auditoria/README.md`. Su código Luau es referencia: lo que
+  entra a `src/` se reescribe en `--!strict` y pasa la puerta. Antes de planificar un sprint
+  que use modelos, mapas, caminadoras o interfaz se lee el informe de esa carpeta que corresponda.
+- **Secretos.** Ninguna clave en el repositorio, en el chat ni en la salida de un script. Se
+  nombra la variable, nunca su valor.
+- **Balance.** Todo número vive en `Config`. Un cambio de balance vuelve a correr la simulación y
+  se anota en `docs/balance.md`.
+- **Decisiones.** Lo que cambia código, datos o balance se anota como el siguiente `Dnn` en
+  `decisions.md`.
+- **Commits.** Cada tarea termina en un commit con solo sus archivos y sin atribución a asistentes
+  en el mensaje. Push, merge y PR, cuando el desarrollador que dirige al agente lo pide.
+- **Revisión.** Cada tarea pasa la lista de revisión de la guía con un revisor de contexto limpio,
+  que lee con `git diff` y `git show`.
+
+## Foco de revisión
+
+Casos que la spec implica y que ningún escenario de aceptación ejerce. Cada uno tiene su prueba en
+la tarea que se indica.
+
+1. **El servidor se cierra con un jugador a mitad de viaje y con monedas sin cobrar.** Las monedas
+   sin cobrar se guardan; la carga no. Prueba en R001-T039.
+2. **Un reintento de red repite un cobro o una entrega.** La misma petición con el mismo `opId`
+   cambia el saldo una sola vez. Prueba en R001-T037.
+3. **El jugador se desconecta con la ventana de escape abierta y la compra en curso.** La carga
+   queda suelta y el recibo, cuando llega, se guarda como `Second Chance`. Prueba en R001-T077.
+4. **El dueño de un corral sale y su parcela pasa a otro jugador.** El corral se vacía a la vista
+   antes de reasignarse y el recién llegado ve solo lo suyo. Prueba en R001-T041.
+5. **Una captura termina en el mismo instante en que la bestia suelta expira.** La bestia acaba en
+   un solo estado: cargada o desaparecida. Prueba en R001-T028.
+
+## Estructura de archivos
+
+| Ruta | Responsabilidad |
+|---|---|
+| `src/shared/Types/` | Tipos compartidos: `Beast`, `Profile`, `Trip`, `Context`, `Result` |
+| `src/shared/Config/` | Contenido y balance, congelados, más `Validate` |
+| `src/shared/Rules/` | Reglas puras: `SleepRules`, `MovementRules`, `HazardRules`, `CaptureRules`, `BeastFsm`, `EscapeRules`, `EconomyRules`, `UpgradeRules`, `TreadmillRules`, `RebirthRules`, `CartRules`, `BiomeRules`, `SpawnRules`, `ShopRules`, `TutorialRules`, `CollectionRules`, `ProfileRules`, `WorldLayout` |
+| `src/shared/Infra/` | `Net` (acciones, esquemas, remotos), `RateLimiter`, `OpLog`, `PlayerStateSync`, `StateKeys`, `Lifecycle`, `Log` |
+| `src/server/Main.server.luau` | Único punto de entrada del servidor |
+| `src/server/Services/` | `PlayerSession`, `NetRouter`, `Persistence`, `Movement`, `World`, `Hazards`, `Beasts`, `Trip`, `Wallet`, `Pen`, `Upgrades`, `Treadmill`, `Rebirth`, `Carts`, `Biomes`, `WildBeasts`, `Legendary`, `Shop`, `Vip`, `Collection` |
+| `src/server/CrossCutting/` | `Tutorial` y `Analytics`, que solo escuchan |
+| `src/client/Main.client.luau` | Único punto de entrada del cliente |
+| `src/client/Controllers/` | `NetClient`, `Input`, `BeastView`, `Carry`, `PenView`, `TreadmillView`, `CartView`, `TutorialView`, `Effects`, `Audio` |
+| `src/client/State/` | `ClientState` y `useClientState` |
+| `src/client/UI/` | `Theme`, `Primitives/`, `Hud/`, `Panels/`, `World/`, `App` |
+| `tests/` | Espejo de `src/`, más `fakes/`, `fixtures/`, `balance/` y `security/` |
+| `tools/` | `check`, `arch`, `publish` |
+| `vendor/` | `ProfileStore` |
+| `specs/001-lanzamiento/trials/` | Un archivo por prueba técnica del sprint 1 |
+| `docs/` | Guía, informes, `entorno.md`, `balance.md`, `rendimiento.md`, `precios.md`, `lanzamiento.md` |
+
+## Valores de partida
+
+Los fija la spec. Viven en `Config` y el balance puede cambiarlos; las reglas no cambian con ellos.
+
+```lua
+-- Config.Trip
+CaptureDistance = 8, CaptureHoldSeconds = 2, LooseHoldSeconds = 1.5,
+NoticeDistance = 12, NoticeSeconds = 10, LooseSeconds = 10, LooseSleep = 50, RespawnSeconds = 45,
+SleepMax = 100, RestlessAt = 30, RestlessSlow = 0.15,
+Bumps = { pothole = 8, rock = 12, ram = 20, jump = 5 }, MudSlow = 0.40,
+SprintSpeed = 1.4, SprintBumpFactor = 2,
+CalmGain = 35, CalmSeconds = 2, CalmCharges = 2, CalmAwakeTo = 35,
+EscapeWindowSeconds = 5, EscapeWindowMaxSeconds = 30, SecondChanceSleep = 50, SecondChanceCage = 50,
+-- Config.Movement
+BaseWalkSpeed = 16, MaxFactor = 3, MinFactor = 0.35, CommonMeadowMaxSlow = 0.10,
+CartWeightFactor = 0.5, AwakeNeighborDrain = 1.5,
+-- Config.Carts (renacimiento, huecos, vida de la jaula)
+{ 2, 2, 100 }, { 4, 3, 150 }, { 6, 4, 200 }, { 8, 5, 250 }, { 10, 6, 300 },
+CartRespawnSeconds = 20,
+-- Config.Economy
+PenStart = 10, PenMax = 30, OfflineCapSeconds = 7200, SellSeconds = 60, MaxDrawnCoins = 20,
+-- Config.Mutations (probabilidad, multiplicador de monedas)
+Golden = { 0.05, 2 }, Crystal = { 0.01, 4 }, Shadow = { 0.002, 8 },
+-- Config.Upgrades (niveles máximos)
+Pen = 4, Feeder = 5, CalmKit = 3, SoftGrip = 5, Cage = 5, Suspension = 5,
+-- Config.Treadmill y Config.Rebirth
+EnergyDrinkSeconds = 300, EnergyDrinkFactor = 2, Rebirths = 10, TreadmillLevels = 11,
+-- Config.Legendary
+SpawnEverySeconds = { 600, 900 },
+-- Config.Shop
+SpeedLadder = { 2, 4, 8, 16 }, CoinsPass = 2, VipSpeedBonus = 0.10, VipCoinsBonus = 0.10,
+-- Config.Game
+MaxPlayers = 8,
+```
+
+Los valores que quedan al constructor (spec, «Lo que queda al constructor») se fijan en el plan detallado de
+cada sprint: producción, peso, ritmo de barra y daño por especie; `Speed` por segundo por nivel;
+requisitos de cada renacimiento; precios en monedas; la curva de `Speed` a velocidad real.
+
+---
+
+## Sprint 1 · Cimientos y carga en brazos
+
+Hito `001·S1`, del 2026-12-12 a 2026-12-14. Al terminar:
+
+- Capturar una bestia y llevarla en brazos al corral en un mapa gris, en el teléfono de
+  referencia.
+- Puerta de calidad e integración continua en marcha.
+- Las seis pruebas técnicas resueltas, cada una con su decisión (D36 a D41).
+- Kit de trabajo con IA definido.
+
+| Línea | Tareas, en orden |
+|---|---|
+| A | R001-T002, R001-T004, R001-T005, R001-T010, R001-T011, R001-T012, R001-T019 |
+| B | R001-T003, R001-T013, R001-T014, R001-T015, R001-T016, R001-T017, R001-T020 |
+| C | R001-T001 (usuario), R001-T006, R001-T007, R001-T008, R001-T009, R001-T018, R001-T021 |
+
+### R001-T001 · Cuentas, claves y teléfono de referencia
+
+- **Línea:** C · **Dueño:** usuario · **Depende de:** nada · **Recorte:** no
+- **Conducta:** El usuario deja listo lo que solo él puede crear, para que las pruebas técnicas
+  del sprint no esperen.
+- **Verificación:** Los tres desarrolladores confirman acceso al repositorio y al universo de
+  pruebas; docs/entorno.md no contiene ningún secreto
+
+**Quién:** el usuario. No lleva código ni commit del equipo salvo `docs/entorno.md`.
+
+- [ ] **Paso 1:** crear el repositorio en la organización del estudio en GitHub y dar acceso de
+  escritura a los tres desarrolladores.
+- [ ] **Paso 2:** crear el universo de pruebas bajo el grupo, con un lugar vacío. Activar en él
+  «Studio Access to API Services».
+- [ ] **Paso 3:** crear la clave de Open Cloud desde la cuenta del usuario, no desde el grupo, con
+  estos permisos sobre el universo de pruebas: publicar el lugar, sesiones de ejecución de Luau
+  (lectura y escritura) y DataStores (lectura y escritura).
+- [ ] **Paso 4:** en GitHub, crear el entorno `staging` y guardar la clave como el secreto
+  `ROBLOX_OPEN_CLOUD_API_KEY`. El valor no se pega en el chat ni en ningún archivo.
+- [ ] **Paso 5:** elegir el teléfono Android de gama baja que se usará todo el proyecto.
+- [ ] **Paso 6:** escribir `docs/entorno.md` con: URL del repositorio, identificador del universo y
+  del lugar de pruebas, nombre del secreto y modelo del teléfono. Commit
+  `docs(001): entorno de pruebas (R001-T001)`.
+
+### R001-T002 · Esqueleto del repositorio y cadena de herramientas
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** nada · **Recorte:** no
+- **Conducta:** Estructura de carpetas de la guía, herramientas fijadas con Rokit, paquetes con
+  Wally y los dos proyectos de Rojo. Incluye la prueba técnica de Rojo con archivos .luau y de los
+  tipos de los paquetes.
+- **Verificación:** `rokit install`, `wally install` y `rojo build` sin errores; salida pegada en
+  la nota de la tarea
+
+**Archivos:**
+- Crear: `rokit.toml`, `wally.toml`, `wally.lock`, `default.project.json`, `test.project.json`,
+  `.luaurc`, `selene.toml`, `stylua.toml`, `.gitignore`, `.gitattributes`, `README.md`,
+  `src/shared/Config/Game.luau`, `specs/001-lanzamiento/trials/D36-rojo-y-wally.md`
+- Crear vacías con `.gitkeep`: las carpetas de «Estructura de archivos»
+
+**Interfaces:**
+- Produce el árbol de Rojo: `ReplicatedStorage.Shared` ← `src/shared`, `ReplicatedStorage.Packages`
+  ← `Packages`, `ServerScriptService.Server` ← `src/server`, `ServerScriptService.Vendor` ←
+  `vendor`, `StarterPlayer.StarterPlayerScripts.Client` ← `src/client`. `test.project.json` añade
+  `ReplicatedStorage.Tests` ← `tests` y `ReplicatedStorage.DevPackages` ← `DevPackages`.
+- Produce `Config.Game = table.freeze({ Title = "Don't Wake the Beast!", MaxPlayers = 8 })`.
+
+- [ ] **Paso 1:** `rokit.toml` con `rojo 7.7.1`, `luau-lsp 1.70.1`, `selene 0.33.0`,
+  `StyLua 2.6.0`, `lune 0.11.2`, `wally 0.3.2` y `jest-roblox-cli 0.4.12`. Correr `rokit install`.
+  Se espera: las siete herramientas instaladas.
+- [ ] **Paso 2:** `wally.toml` con `[dependencies]` `Trove = "sleitnick/trove@1.8.0"`,
+  `Signal = "sleitnick/signal@2.0.3"`, `React = "jsdotlua/react@17.2.1"`,
+  `ReactRoblox = "jsdotlua/react-roblox@17.2.1"` y `[dev-dependencies]`
+  `Jest = "jsdotlua/jest@3.10.0"`, `JestGlobals = "jsdotlua/jest-globals@3.10.0"`. Correr
+  `wally install`. Se espera: `Packages/`, `DevPackages/` y `wally.lock`.
+- [ ] **Paso 3:** los dos proyectos de Rojo con el árbol de arriba y
+  `Workspace.StreamingEnabled = true`.
+- [ ] **Paso 4:** `.luaurc` con `languageMode = "strict"`; `selene.toml` con `std = "roblox"`;
+  `stylua.toml` con tabuladores y 100 columnas; `.gitignore` con `Packages/`, `DevPackages/`,
+  `build/`, `sourcemap.json` y `.cache/`; `.gitattributes` con `* text=auto eol=lf`.
+- [ ] **Paso 5:** `src/shared/Config/Game.luau` en `--!strict` y `README.md` con los tres comandos
+  de arranque (`rokit install`, `wally install`, `rojo serve`).
+- [ ] **Paso 6, prueba técnica:** correr `rojo build default.project.json -o build/game.rbxl` y
+  `rojo sourcemap default.project.json -o sourcemap.json`; escribir un módulo temporal que haga
+  `require` de `Packages.Trove` y analizarlo con `luau-lsp analyze`. Pasa si el lugar construye y
+  el tipo de `Trove.new()` se resuelve. Si no pasa, repetir el paso 2 con pesde 0.7.6 y el
+  registro de Wally. Borrar el módulo temporal.
+- [ ] **Paso 7:** anotar en `trials/D36-rojo-y-wally.md` qué se corrió, la salida real y la
+  decisión.
+- [ ] **Paso 8: commit** `chore(001): esqueleto del repositorio y herramientas (R001-T002)`.
+
+### R001-T003 · Pruebas con Jest-Lua y jest-roblox
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T002 · **Recorte:** no
+- **Conducta:** Monta el corredor de pruebas y resuelve su prueba técnica: que funcione con un
+  proyecto de Luau puro.
+- **Verificación:** Diez corridas cronometradas de `jest-roblox --backend studio-cli`; tiempos y
+  resultados en la nota del ensayo
+
+**Archivos:**
+- Crear: `jest.config.luau`, `tests/smoke.spec.luau`, `tests/fakes/FakeClock.luau`,
+  `tests/fakes/FakeClock.spec.luau`, `specs/001-lanzamiento/trials/D38-jest-roblox.md`
+
+**Interfaces:**
+- Produce el comando de pruebas: `jest-roblox --backend studio-cli`, con `-t "<nombre>"` para una
+  prueba y `--testPathPattern <ruta>` para un archivo.
+- Produce `FakeClock.new(start: number): FakeClock` con `now(self): number` y
+  `advance(self, seconds: number): ()`.
+
+- [ ] **Paso 1: pruebas que fallan.** En `tests/smoke.spec.luau`:
+  `it("Config.Game is frozen and titled Don't Wake the Beast!")`. En `FakeClock.spec.luau`:
+  `it("starts at the given time")` y `it("advance moves now forward by the given seconds")`.
+- [ ] **Paso 2:** `jest.config.luau` que apunta a `ReplicatedStorage.Tests` y reconoce
+  `*.spec.luau`.
+- [ ] **Paso 3: correr** `jest-roblox --backend studio-cli`. Se espera FAIL: `FakeClock` no existe.
+- [ ] **Paso 4: implementar** `FakeClock`.
+- [ ] **Paso 5: correr** de nuevo. Se espera PASS en las tres.
+- [ ] **Paso 6, prueba técnica:** cronometrar diez corridas seguidas. Romper una aserción a
+  propósito y comprobar el código de salida distinto de 0; deshacerlo. Pasa con 15 s o menos por
+  corrida y diez resultados iguales. Si no pasa: escribir `tools/run-tests.luau`, que lanza
+  `runCLI` de Jest-Lua dentro de Studio, y usarlo como comando de pruebas.
+- [ ] **Paso 7:** anotar tiempos y decisión en `trials/D38-jest-roblox.md`.
+- [ ] **Paso 8: commit** `test(001): corredor de pruebas con jest-roblox (R001-T003)`.
+
+### R001-T004 · Comprobaciones de arquitectura: tools/arch
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T002 · **Recorte:** no
+- **Conducta:** Script de Lune que hace cumplir las reglas de la guía que se pueden comprobar
+  leyendo el código.
+- **Verificación:** `lune run tools/tests/arch.test` sin fallos; `lune run tools/arch` sobre el
+  repo termina con código 0
+
+**Archivos:**
+- Crear: `tools/arch.luau`, `tools/lib/Files.luau`, `tools/lib/Requires.luau`,
+  `tools/tests/arch.test.luau`, `tools/tests/fixtures/`
+
+**Interfaces:**
+- Produce `lune run tools/arch`: imprime una línea por infracción con archivo, línea y regla, y
+  termina con código 1 si hay alguna.
+- Produce en `tools/lib/Requires.luau`: `layerOf(path: string): number?`, con las capas 0 a 5 de la
+  guía, y `requiresOf(source: string): { string }`.
+- Reglas, cada una una función `check*(files): { Violation }` con
+  `Violation = { path: string, line: number, rule: string, message: string }`:
+  `checkEntryPoints`, `checkLayers`, `checkCycles`, `checkSize` (aviso a 300 líneas, error a más
+  de 400; función de más de 50), `checkStrict`, `checkPureFolders`, `checkRuleTests`.
+
+- [ ] **Paso 1: pruebas que fallan** en `tools/tests/arch.test.luau`, con una carpeta de fixtures
+  por regla, una que pasa y una que falla:
+  - `two server entry points are reported`;
+  - `a Rules module requiring Infra is reported, and Infra requiring Rules is not`;
+  - `a require cycle between two services is reported`;
+  - `a 401-line file is an error and a 301-line file is a warning`;
+  - `a 51-line function is reported`;
+  - `a file without --!strict on its first line is reported`;
+  - `os.clock inside Rules is reported, and inside Services is not`;
+  - `Random.new() without a seed inside Rules is reported, and Random.new(seed) is not`;
+  - `a Rules module without its spec file is reported`.
+- [ ] **Paso 2: correr** `lune run tools/tests/arch.test`. Se espera FAIL: las reglas no existen.
+- [ ] **Paso 3: implementar** las siete reglas y el programa principal.
+- [ ] **Paso 4: correr** `lune run tools/tests/arch.test` y `lune run tools/arch`. Se espera PASS y
+  código 0 sobre el repositorio.
+- [ ] **Paso 5: commit** `chore(001): comprobaciones de arquitectura (R001-T004)`.
+
+### R001-T005 · Puerta de calidad: tools/check y hooks de git
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T004, R001-T003 · **Recorte:** no
+- **Conducta:** El único comando que decide si una tarea está terminada. Incluye la prueba técnica
+  del analizador de tipos nuevo.
+- **Verificación:** `lune run tools/check` completo sobre el repo limpio, y con un error de tipo
+  sembrado a mano que lo hace fallar
+
+**Archivos:**
+- Crear: `tools/check.luau`, `.luau-analyze.json`, `.githooks/pre-commit`, `.githooks/pre-push`,
+  `specs/001-lanzamiento/trials/D37-analizador-de-tipos.md`
+- Modificar: `README.md`
+
+**Interfaces:**
+- Produce `lune run tools/check`. Pasos, en orden, cada uno con su nombre impreso:
+  `stylua --check src tests tools`; `selene src tests tools`;
+  `rojo sourcemap default.project.json -o sourcemap.json` y `luau-lsp analyze` con las
+  definiciones de Roblox, el mapa de fuentes y `.luau-analyze.json`; `lune run tools/arch`; el
+  comando de pruebas de D38; `rojo build default.project.json -o build/game.rbxl`.
+- `lune run tools/check -- --fast` corre los dos primeros.
+
+- [ ] **Paso 1, prueba técnica:** correr `luau-lsp analyze --help` y anotar las opciones reales de
+  definiciones, mapa de fuentes y ajustes. Analizar el repositorio con el analizador nuevo.
+  Pasa con cero errores y sin falsos positivos que obliguen a usar `any`. Si no pasa, fijar
+  `--flag:LuauSolverV2=false`.
+- [ ] **Paso 2:** anotar opciones y decisión en `trials/D37-analizador-de-tipos.md`.
+- [ ] **Paso 3: implementar** `tools/check.luau`: corre cada paso, imprime su salida y se detiene
+  en el primero que falla con su código.
+- [ ] **Paso 4: comprobar que falla cuando debe.** Sembrar, de uno en uno y deshaciendo cada vez:
+  una línea mal formateada, una variable sin usar, `local n: number = "x"`, un `os.clock()` en
+  `src/shared/Rules`, y una prueba rota. Se espera: la puerta falla en el paso que corresponde.
+- [ ] **Paso 5:** hooks `pre-commit` (versión rápida) y `pre-push` (completa); documentar en
+  `README.md` el comando `git config core.hooksPath .githooks`.
+- [ ] **Paso 6: correr** `lune run tools/check`. Se espera: los seis pasos en verde.
+- [ ] **Paso 7: commit** `chore(001): puerta de calidad y hooks (R001-T005)`.
+
+### R001-T006 · Publicación al universo de pruebas por Open Cloud
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T002, R001-T001 · **Recorte:** no
+- **Conducta:** Construye el lugar y lo publica en el universo de pruebas del grupo. Resuelve la
+  prueba técnica de publicar con una clave de usuario.
+- **Verificación:** Número de versión del lugar de pruebas antes y después de publicar, anotado en
+  la nota del ensayo
+
+**Archivos:**
+- Crear: `tools/publish.luau`, `.github/workflows/publish.yml`,
+  `specs/001-lanzamiento/trials/D39-publicacion-open-cloud.md`
+
+**Interfaces:**
+- Produce `lune run tools/publish -- <staging|production>`: lee los identificadores de
+  `docs/entorno.md`, construye `build/game.rbxl`, lo sube con el procedimiento de publicación de
+  lugares de Open Cloud y espera a que la operación termine. Devuelve el número de versión.
+- Lee la clave de `ROBLOX_OPEN_CLOUD_API_KEY`. Si falta, termina con un mensaje que nombra la
+  variable.
+
+- [ ] **Paso 1: implementar** `tools/publish.luau`. `production` se rechaza con un mensaje mientras
+  `docs/entorno.md` no tenga identificadores de producción.
+- [ ] **Paso 2, prueba técnica:** con la clave en la variable de entorno de la terminal, correr
+  `lune run tools/publish -- staging`. Pasa si la versión nueva aparece en el historial del lugar
+  de pruebas del grupo. Una respuesta 401 con la clave correcta apunta a un cambio de IP por VPN:
+  pausar la VPN y repetir. Si no pasa por permisos de grupo, se publica a mano desde Studio y la
+  nota dice qué falta.
+- [ ] **Paso 3:** `publish.yml` con `workflow_dispatch` y el entorno `staging`.
+- [ ] **Paso 4:** anotar versión anterior, versión nueva y decisión en
+  `trials/D39-publicacion-open-cloud.md`.
+- [ ] **Paso 5: commit** `chore(001): publicación al universo de pruebas (R001-T006)`.
+
+### R001-T007 · Integración continua en GitHub Actions
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T005, R001-T006 · **Recorte:** no
+- **Conducta:** La puerta de calidad corre en cada push y en cada pull request.
+- **Verificación:** Dos ejecuciones de CI enlazadas en la nota: una en rojo provocada y una en
+  verde
+
+**Archivos:** crear `.github/workflows/ci.yml`.
+
+**Interfaces:** consume `lune run tools/check` y el secreto `ROBLOX_OPEN_CLOUD_API_KEY` del entorno
+`staging`.
+
+- [ ] **Paso 1:** `ci.yml` en `push` y `pull_request`: instalar Rokit, `rokit install`,
+  `wally install`, y `lune run tools/check` con las pruebas en el backend `open-cloud`, en una
+  sola ejecución por flujo.
+- [ ] **Paso 2: comprobar en rojo.** Subir una rama con una prueba rota. Se espera: ejecución en
+  rojo en el paso de pruebas.
+- [ ] **Paso 3: comprobar en verde.** Corregir la prueba. Se espera: ejecución en verde.
+- [ ] **Paso 4: commit** `ci(001): puerta de calidad en cada push (R001-T007)`, con los enlaces a
+  las dos ejecuciones en la nota de la tarea.
+
+### R001-T008 · Kit de trabajo con IA: instrucciones, skills y MCP
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T002 · **Recorte:** no
+- **Conducta:** Lo que hace que los tres desarrolladores y sus agentes trabajen igual:
+  instrucciones del repositorio, skills comunes, configuración de MCP y plantillas de módulo.
+- **Verificación:** Sesión de agente con contexto limpio que crea Rules/Example con su prueba y
+  pasa `lune run tools/check` completo; el módulo de ejemplo se borra después
+
+**Archivos:**
+- Crear: `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `docs/plantillas/Service.luau`, `docs/plantillas/Rules.luau`, `docs/plantillas/Fsm.luau`,
+  `docs/plantillas/Component.luau`, `docs/plantillas/Spec.luau`
+
+**Interfaces:**
+- Produce `AGENTS.md`, que carga todo agente al abrir el repositorio. Secciones: norma
+  (`docs/guia-de-ingenieria.md`), puerta (`lune run tools/check`), mapa de carpetas en una tabla,
+  flujo de una tarea, skills por situación, límites.
+- `CLAUDE.md` contiene `@AGENTS.md` y lo que sea propio de Claude.
+
+- [ ] **Paso 1:** `AGENTS.md`. Flujo de una tarea: leer su ficha en `plan.md` o `plan-s<N>.md`,
+  rama propia, prueba en rojo, código, `lune run tools/check`, revisión con contexto limpio,
+  nota con la salida real. Skills: planificar con `superpowers:writing-plans`, probar primero con
+  `superpowers:test-driven-development`, depurar con `superpowers:systematic-debugging`, verificar
+  con `superpowers:verification-before-completion`, revisar con
+  `superpowers:requesting-code-review`. Límites: commits sin atribución a asistentes; push, merge y
+  PR cuando el desarrollador lo pide; los revisores leen con `git diff` y `git show`.
+- [ ] **Paso 2:** `CLAUDE.md` con la importación.
+- [ ] **Paso 3:** `.mcp.json` con los servidores de Roblox Studio y de Linear, sin claves.
+- [ ] **Paso 4:** las cinco plantillas, cada una en `--!strict`, con el orden de archivo de la guía
+  y un comentario de una línea por decisión que el autor debe tomar.
+- [ ] **Paso 5: comprobar con un agente de contexto limpio.** Pedirle «crea el módulo de reglas
+  Example con una función double y su prueba». Se espera: usa las plantillas, ve la prueba en rojo
+  y pasa `lune run tools/check`. Borrar `Example` y su prueba.
+- [ ] **Paso 6: commit** `docs(001): kit de trabajo con IA (R001-T008)`.
+
+### R001-T009 · Kit de recursos FOLK: instalación auditada y dos pruebas de recursos
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T008, R001-T006 · **Recorte:** no
+- **Conducta:** Deja instalado lo que pasó la auditoría de docs/kit-auditoria/, con sus
+  condiciones escritas en las instrucciones del repositorio, y prueba en el teléfono las dos piezas
+  de las que dependen los sprints 2 y 4: una bestia de una sola malla animada desde el cliente y una
+  caminadora del paquete con la cinta solo visual.
+
+### R001-T010 · Ciclo de vida, contexto y sesión de jugador
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T005 · **Recorte:** no
+- **Conducta:** El arranque explícito de servidor y cliente, el contexto tipado y el objeto de
+  sesión por jugador. Registra como esqueletos todos los módulos del sprint, para que las demás
+  tareas solo rellenen su archivo.
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+
+**Archivos:**
+- Crear: `src/server/Main.server.luau`, `src/client/Main.client.luau`,
+  `src/shared/Types/Context.luau`, `src/shared/Types/Result.luau`,
+  `src/shared/Infra/Lifecycle.luau`, `src/shared/Infra/Log.luau`,
+  `src/server/Services/PlayerSession.luau`, `tests/shared/Infra/Lifecycle.spec.luau`,
+  `tests/server/Services/PlayerSession.spec.luau`, `tests/fakes/FakePlayers.luau`
+- Crear como esqueleto (solo `name`, `init`, `start`): `NetRouter`, `Persistence`, `Movement`,
+  `World`, `Beasts` y `Trip` en `src/server/Services/`; `NetClient`, `Input`, `BeastView` y `Carry`
+  en `src/client/Controllers/`; `src/client/UI/App.luau`
+
+**Interfaces:**
+- Produce `Lifecycle.Module = { name: string, init: (ctx: any) -> (), start: () -> () }` y
+  `Lifecycle.run(modules: { Lifecycle.Module }): { [string]: Lifecycle.Module }`, que devuelve el
+  contexto por nombre.
+- Produce `Result.Result<T> = { ok: true, value: T } | { ok: false, code: string }`, con
+  `Result.ok(value)` y `Result.fail(code)`.
+- Produce `Log.info(scope: string, message: string)`, `Log.warn` y `Log.count(scope, key)`.
+- Produce en `PlayerSession`:
+  `Session = { player: Player, userId: number, trove: Trove, profile: Profile?, state: "loading" | "ready" | "closing" }`;
+  `PlayerSession.get(player: Player): Session?`; `PlayerSession.all(): { Session }`;
+  señales `SessionAdded`, `SessionReady` y `SessionClosing`, cada una con la sesión.
+- Produce `Context.ServerContext` y `Context.ClientContext`, con un campo por módulo.
+
+- [ ] **Paso 1: pruebas que fallan.** En `Lifecycle.spec.luau`:
+  - `it("calls every init in list order before any start")`;
+  - `it("stops and names the module when an init throws")`;
+  - `it("keeps starting the others when one start throws")`;
+  - `it("returns a context with one entry per module name")`.
+  En `PlayerSession.spec.luau`, con `FakePlayers`:
+  - `it("creates a session for a player already in the server when it starts")`;
+  - `it("creates a session when a player joins and fires SessionAdded")`;
+  - `it("destroys the session trove when the player leaves")`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern Lifecycle` y
+  `--testPathPattern PlayerSession`. Se espera FAIL: los módulos no existen.
+- [ ] **Paso 3: implementar** `Result`, `Log`, `Lifecycle`, `FakePlayers` y `PlayerSession`, que
+  recibe el servicio de jugadores por `ctx.deps.players`.
+- [ ] **Paso 4:** escribir los dos `Main` con la lista ordenada de módulos (servidor:
+  `PlayerSession`, `NetRouter`, `Persistence`, `Movement`, `World`, `Beasts`, `Trip`) y los
+  esqueletos.
+- [ ] **Paso 5: correr** `lune run tools/check` y Play en Studio. Se espera: puerta en verde y
+  consola sin errores.
+- [ ] **Paso 6: commit** `feat(001): ciclo de vida, contexto y sesión de jugador (R001-T010)`.
+
+### R001-T011 · Capa de red: acciones, validación, límite de frecuencia y repetición
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T010 · **Recorte:** no
+- **Conducta:** El único sitio que crea remotos. Reescribe en estricto el diseño de validación del
+  juego anterior (D04).
+- **Verificación:** `lune run tools/check` completo; búsqueda de texto que confirma que solo
+  Infra/Net crea remotos
+
+**Archivos:**
+- Crear: `src/shared/Infra/Net/init.luau`, `src/shared/Infra/Net/Actions.luau`,
+  `src/shared/Infra/Net/Schema.luau`, `src/shared/Infra/RateLimiter.luau`,
+  `src/shared/Infra/OpLog.luau`, y sus pruebas en `tests/shared/Infra/`
+- Modificar: `src/server/Services/NetRouter.luau`, `src/client/Controllers/NetClient.luau`;
+  probar en `tests/server/Services/NetRouter.spec.luau`
+
+**Interfaces:**
+- Produce `Schema.id(maxLength: number?)`, `Schema.int(min, max)`, `Schema.number(min, max)`,
+  `Schema.bool()`, `Schema.enum(values: { string })`, `Schema.optional(check)`, todas
+  `(any) -> boolean`; `Schema.check(schema, args): (boolean, string?)`; `Schema.opId(value): boolean`.
+- Produce `Actions`: tabla congelada
+  `{ [name]: { args: { [string]: Check }, rate: { number }, mutating: boolean } }`, donde `rate` es
+  `{ capacidad, segundos }`. En esta tarea: `Ping = { args = {}, rate = { 5, 5 }, mutating = false }`.
+- Produce `RateLimiter.new(capacity: number, windowSeconds: number, now: () -> number)` con
+  `allow(self, key: any): boolean` y `forget(self, key: any)`.
+- Produce `OpLog.new(limit: number)` con `find(self, opId: string): Result?` y
+  `remember(self, opId: string, result: Result)`.
+- Produce `NetRouter.handle(name: string, handler: (session: Session, args: any) -> Result)` y
+  `NetRouter.dispatch(session: Session?, name: any, args: any, opId: any): Result`. Códigos de
+  rechazo: `bad_request`, `rate_limited`, `not_ready` y `server_error`.
+- Produce `NetClient.request(name: string, args: { [string]: any }?): Result`, que genera el
+  `opId`.
+- `Infra/Net` crea un `RemoteFunction` `Action` y los `RemoteEvent` `State` y `Notice`.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `Schema.spec`: `it("rejects NaN, infinity and out-of-range numbers")`;
+    `it("rejects ids longer than 64 characters or with characters outside %w_-:")`;
+    `it("rejects a payload with a key the schema does not declare")`;
+    `it("names the bad field")`.
+  - `RateLimiter.spec`, con `FakeClock`: `it("allows a burst up to capacity and then refuses")`;
+    `it("refills over the window")`.
+  - `OpLog.spec`: `it("returns the remembered result for a known opId")`;
+    `it("forgets the oldest entry past its limit")`, con límite 64.
+  - `NetRouter.spec`: `it("rejects an unknown action with bad_request")`;
+    `it("rejects before the session is ready with not_ready")`;
+    `it("applies the per-action rate limit")`;
+    `it("runs a mutating action once when the same opId arrives twice")`;
+    `it("returns server_error and logs when the handler throws")`;
+    `it("checks shape before rate limit, and rate limit before the handler")`.
+- [ ] **Paso 2: correr** las cuatro. Se espera FAIL.
+- [ ] **Paso 3: implementar** en el orden de las interfaces. `NetRouter` valida en el orden de la
+  guía («Red y autoridad», regla 3) y deja propiedad, distancia y espera al manejador.
+- [ ] **Paso 4: correr** `lune run tools/check`. Se espera PASS.
+- [ ] **Paso 5:** buscar `Instance.new("Remote` en `src/`. Se espera: solo en `Infra/Net`.
+- [ ] **Paso 6: commit** `feat(001): capa de red con validación y límite (R001-T011)`.
+
+### R001-T012 · Estado del jugador hacia el cliente: PlayerStateSync
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T011 · **Recorte:** no
+- **Conducta:** Réplica propia del estado de cada jugador, tras una interfaz que permite cambiarla
+  por una librería más adelante.
+- **Verificación:** `lune run tools/check` completo
+
+**Archivos:**
+- Crear: `src/shared/Infra/PlayerStateSync.luau`, `src/shared/Infra/StateKeys.luau`,
+  `src/client/State/ClientState.luau`, `src/client/State/useClientState.luau`,
+  `tests/shared/Infra/PlayerStateSync.spec.luau`, `tests/client/State/ClientState.spec.luau`
+
+**Interfaces:**
+- Produce `StateKeys`: lista congelada de claves válidas. En esta tarea: `"cargo"` y `"pen"`.
+- Produce `PlayerStateSync.set(session: Session, key: string, value: any)`,
+  `PlayerStateSync.snapshot(session: Session)` y `PlayerStateSync.flush(now: number)`.
+- Produce `ClientState.get(key: string): any`, `ClientState.changed(key: string): Signal` y
+  `useClientState(key: string): any` para componentes.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `it("sends only the keys that changed since the last flush")`;
+  - `it("sends at most one message per 0.1 s per player")`, con `FakeClock`;
+  - `it("sends a full snapshot when the session becomes ready")`;
+  - `it("never sends one player's state to another")`;
+  - `it("throws on a key that is not in StateKeys")`;
+  - `ClientState.spec`: `it("fires changed only for the keys in the message")`.
+- [ ] **Paso 2: correr.** Se espera FAIL.
+- [ ] **Paso 3: implementar.** El envío sale por el `RemoteEvent` `State` de `Infra/Net`; el
+  transporte entra como dependencia para poder probar sin motor.
+- [ ] **Paso 4: correr** `lune run tools/check`. Se espera PASS.
+- [ ] **Paso 5: commit** `feat(001): estado del jugador hacia el cliente (R001-T012)`.
+
+### R001-T013 · Prueba de Server Authority con carga en brazos y carro de prueba
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T006, R001-T003 · **Recorte:** no
+- **Conducta:** Decide cómo se mueve el personaje durante todo el proyecto. Es código desechable
+  en spikes/; lo que queda es la decisión.
+- **Verificación:** Vídeo o capturas del teléfono enviados al equipo; decisión firmada por los
+  tres en la nota del ensayo
+
+**Archivos:**
+- Crear: `spikes/authority/spike.project.json`, `spikes/authority/Server.server.luau`,
+  `spikes/authority/Client.client.luau`, `specs/001-lanzamiento/trials/D40-server-authority.md`
+
+`spikes/` queda fuera de `tools/arch`, de la puerta y del lugar del juego. Es código desechable.
+
+- [ ] **Paso 1:** lugar de prueba con `Workspace.AuthorityMode = Server` y los ajustes que ese modo
+  exige. Una pista recta de 200 studs con tres giros, dos rampas y una fila de baches.
+- [ ] **Paso 2, caso A:** el personaje lleva una caja soldada a los brazos. Recorrer la pista
+  andando y con la velocidad multiplicada por 1,4.
+- [ ] **Paso 3, caso B:** el personaje tira de un carro de un solo ensamble, con las piezas
+  decorativas sin masa y un único enganche. Recorrer la pista igual.
+- [ ] **Paso 4:** publicar el lugar de prueba en el universo de pruebas con
+  `lune run tools/publish`, apuntando a `spike.project.json`, y repetir los dos casos en el
+  teléfono de referencia con datos móviles.
+- [ ] **Paso 5:** con un cliente modificado, intentar mover al personaje al triple de su velocidad.
+  Anotar qué ve el servidor.
+- [ ] **Paso 6:** repetir A y B con el modo de reserva: el cliente mueve y el servidor muestrea la
+  posición cuatro veces por segundo.
+- [ ] **Paso 7: decidir.** Server Authority pasa si en el teléfono no hay saltos visibles en A ni
+  en B y el intento del paso 5 no mueve al personaje en el servidor. Escribir
+  `trials/D40-server-authority.md` con vídeo o capturas, la decisión y los ajustes de proyecto que
+  exige. Los tres desarrolladores la confirman.
+- [ ] **Paso 8: commit** `docs(001): prueba de Server Authority (R001-T013)`.
+
+### R001-T014 · Movimiento y entrada según el modo elegido
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T013, R001-T010 · **Recorte:** no
+- **Conducta:** El servicio que sabe dónde está cada jugador y a qué velocidad puede ir, y el
+  controlador de entrada del cliente, construidos sobre el modo que decidió la prueba.
+- **Verificación:** `lune run tools/check` completo; Play en Studio y en el teléfono con el lugar
+  publicado
+
+**Archivos:**
+- Crear: `src/shared/Config/Movement.luau`, `tests/server/Services/Movement.spec.luau`,
+  `tests/client/Controllers/Input.spec.luau`
+- Modificar: `src/server/Services/Movement.luau`, `src/client/Controllers/Input.luau`,
+  `default.project.json`
+
+**Interfaces:**
+- Produce `Config.Movement = { BaseWalkSpeed = 16, MinFactor = 0.35, MaxFactor = 3 }`.
+- Produce `Movement.positionOf(session: Session): Vector3?` y
+  `Movement.setWalkFactor(session: Session, factor: number)`.
+- Produce en `Input`: señales `ActionBegan` y `ActionEnded`, cada una con
+  `"Capture" | "Sprint" | "Calm"`.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `it("setWalkFactor multiplies BaseWalkSpeed")`: factor 2 da 32;
+  - `it("throws on a factor below 0.35 or above 3")`;
+  - `it("positionOf is nil for a player without a character")`;
+  - `Input.spec`: `it("fires ActionBegan and ActionEnded once per press, from touch, keyboard and gamepad")`.
+- [ ] **Paso 2: correr.** Se espera FAIL.
+- [ ] **Paso 3: implementar** sobre el modo de D40. Con Server Authority, la entrada va por el
+  sistema de acciones de entrada y la velocidad se aplica dentro de la simulación; con el modo de
+  reserva, la velocidad se fija en el `Humanoid` desde el servidor.
+- [ ] **Paso 4:** fijar en `default.project.json` los ajustes de proyecto que anotó D40.
+- [ ] **Paso 5: correr** `lune run tools/check`, Play en Studio y en el teléfono. Se espera PASS y
+  el personaje moviéndose al doble con factor 2.
+- [ ] **Paso 6: commit** `feat(001): movimiento y entrada (R001-T014)`.
+
+### R001-T015 · Mundo gris: fila de corrales, plaza y franja de Meadow
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T014 · **Recorte:** no
+- **Conducta:** El mapa mínimo, generado desde configuración: ocho parcelas en fila con corral,
+  zona de entrega, hueco de caminadora y cartel; la plaza; y una franja de Meadow.
+- **Verificación:** `lune run tools/check` completo; Play en Studio con dos clientes: cada uno
+  aparece en su parcela
+
+**Archivos:**
+- Crear: `src/shared/Config/World.luau`, `src/shared/Rules/WorldLayout.luau`,
+  `tests/shared/Rules/WorldLayout.spec.luau`, `tests/server/Services/World.spec.luau`
+- Modificar: `src/server/Services/World.luau`
+
+**Interfaces:**
+- Produce `Config.World`: `PlotCount = 8`, `PlotWidth`, `PlotDepth`, `PlotGap`, `PlazaDepth`,
+  `MeadowLength`, `StripWidth`.
+- Produce `WorldLayout.plot(index: number): Plot`, con
+  `Plot = { origin: Point, pen: Point, delivery: { center: Point, size: Point }, treadmill: Point, sign: Point, spawn: Point }`
+  y `Point = { x: number, z: number }`; y `WorldLayout.biome(name: string): { start: number, length: number, width: number }`.
+- Produce `World.plotOf(session: Session): number?` y
+  `World.isInDeliveryZone(session: Session, position: Vector3): boolean`.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `it("gives eight plots in a row that do not overlap")`;
+  - `it("puts the treadmill spot in front of the pen, between the pen and the plaza")`;
+  - `it("throws for plot 0 and plot 9")`;
+  - `it("starts Meadow where the plaza ends")`;
+  - `World.spec`: `it("assigns the first free plot and frees it when the player leaves")`;
+    `it("isInDeliveryZone is true only inside the owner's own delivery zone")`.
+- [ ] **Paso 2: correr.** Se espera FAIL.
+- [ ] **Paso 3: implementar** `WorldLayout` solo con números, y `World`, que construye el suelo,
+  las ocho parcelas y la franja de Meadow con piezas grises ancladas, repartiendo la creación en
+  lotes de 3 ms por fotograma.
+- [ ] **Paso 4: correr** `lune run tools/check` y Play con dos clientes. Se espera PASS y cada
+  jugador en su parcela, con su nombre en el cartel.
+- [ ] **Paso 5: commit** `feat(001): mundo gris con corrales, plaza y Meadow (R001-T015)`.
+
+### R001-T016 · Reglas mínimas de bestia y de captura
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T005 · **Recorte:** no
+- **Conducta:** El tipo de una bestia, su máquina de estados y la regla que decide si una captura
+  es válida. Funciones puras.
+- **Verificación:** `lune run tools/check` completo
+
+**Archivos:**
+- Crear: `src/shared/Types/Beast.luau`, `src/shared/Config/Beasts.luau`,
+  `src/shared/Config/Trip.luau`, `src/shared/Rules/BeastFsm.luau`,
+  `src/shared/Rules/CaptureRules.luau`, `tests/shared/Rules/BeastFsm.spec.luau`,
+  `tests/shared/Rules/CaptureRules.spec.luau`
+
+**Interfaces:**
+- Produce `Beast.Rarity = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary"`;
+  `Beast.Species = { id: string, name: string, biome: string, rarity: Rarity, weight: number, sleepDrain: number, cageDamage: number, coinsPerSecond: number }`;
+  `Beast.State = "Sleeping" | "Carried" | "Loose" | "Penned" | "Gone"`;
+  `Beast.Event = "Captured" | "Delivered" | "Escaped" | "Caught" | "Expired" | "Cancelled" | "Respawned"`.
+- Produce `BeastFsm.next(state: State, event: Event): State?` con estas transiciones:
+  `Sleeping → Captured → Carried`; `Carried → Delivered → Penned`; `Carried → Escaped → Loose`;
+  `Carried → Cancelled → Gone`; `Loose → Caught → Carried`; `Loose → Expired → Gone`;
+  `Gone → Respawned → Sleeping`.
+- Produce `Config.Trip`: `CaptureDistance = 8`, `CaptureHoldSeconds = 2`, `LooseHoldSeconds = 1.5`,
+  `NoticeDistance = 12`, `NoticeSeconds = 10`, `LooseSeconds = 10`, `RespawnSeconds = 45`,
+  `LooseSleep = 50`.
+- Produce `CaptureRules.canCapture(input): (boolean, string?)`, con
+  `input = { distance: number, freeSlots: number, state: State, noticedUntil: number?, now: number, lostByMe: boolean }`
+  y códigos `too_far`, `no_room`, `not_available`, `noticed` y `lost_it`; y
+  `CaptureRules.holdSeconds(state: State): number`.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `BeastFsm.spec`: una prueba por cada una de las siete transiciones, y
+    `it("returns nil for every pair that is not in the table")`, que recorre todos los pares.
+  - `CaptureRules.spec`: `it("allows a sleeping beast at 8 studs with a free slot")`;
+    `it("refuses at 8.1 studs with too_far")`; `it("refuses with no free slot")`;
+    `it("refuses a Carried, Penned or Gone beast with not_available")`;
+    `it("refuses while now is before noticedUntil, and allows after")`;
+    `it("refuses a loose beast to the player who lost it")`;
+    `it("holdSeconds is 2 for Sleeping and 1.5 for Loose")`.
+- [ ] **Paso 2: correr.** Se espera FAIL.
+- [ ] **Paso 3: implementar.** `Config.Beasts` lleva una especie `Common` de `Meadow` con sus
+  ocho campos.
+- [ ] **Paso 4: correr** `lune run tools/check`. Se espera PASS, incluida la regla de
+  `tools/arch` que pide una prueba por módulo de `Rules`.
+- [ ] **Paso 5: commit** `feat(001): reglas de bestia y de captura (R001-T016)`.
+
+### R001-T017 · Guardado con ProfileStore y prueba en servidor publicado
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T010, R001-T006 · **Recorte:** no
+- **Conducta:** El perfil del jugador con bloqueo de sesión. Resuelve la prueba técnica de
+  ProfileStore, que es bloqueante.
+- **Verificación:** `lune run tools/check` completo; recorrido en el lugar publicado: entregar,
+  salir, volver a entrar
+
+**Archivos:**
+- Crear: `vendor/ProfileStore.luau`, `src/shared/Types/Profile.luau`,
+  `src/shared/Rules/ProfileRules.luau`, `tests/shared/Rules/ProfileRules.spec.luau`,
+  `tests/server/Services/Persistence.spec.luau`, `tests/fakes/FakeProfileStore.luau`,
+  `specs/001-lanzamiento/trials/D41-profilestore.md`
+- Modificar: `src/server/Services/Persistence.luau`
+
+**Interfaces:**
+- Produce `Profile.Profile = { version: number, createdAt: number, beasts: { { species: string, mutation: string? } } }`.
+- Produce `ProfileRules.CURRENT_VERSION = 1`, `ProfileRules.template(): Profile` y
+  `ProfileRules.migrate(data: any): Profile`, que lanza error si falta una migración.
+- Produce `Persistence.saveNow(session: Session): boolean` y el flujo de sesión: al añadirse una
+  sesión, la carga; con el perfil listo, lo pone en `session.profile`, pasa el estado a `ready` y
+  dispara `SessionReady`.
+- El almacén entra por `ctx.deps.profileStore`, con la forma de `ProfileStore.New(...)`.
+  `FakeProfileStore.new()` la imita y permite `failNext(n)` y `stealSession(key)`.
+
+- [ ] **Paso 1:** copiar el módulo de ProfileStore del commit del 2025-07-31 a `vendor/`, con el
+  identificador del commit en la primera línea.
+- [ ] **Paso 2: pruebas que fallan.**
+  - `ProfileRules.spec`: `it("template is version 1 with no beasts")`;
+    `it("migrate fills missing fields and keeps existing beasts")`;
+    `it("migrate throws on a version newer than CURRENT_VERSION")`.
+  - `Persistence.spec`, con `FakeProfileStore`: `it("marks the session ready after a successful load")`;
+    `it("kicks the player after three failed loads and writes nothing")`;
+    `it("kicks the player when another server takes the session")`;
+    `it("ends the session when the player leaves")`;
+    `it("ends every session on server close")`.
+- [ ] **Paso 3: correr.** Se espera FAIL.
+- [ ] **Paso 4: implementar** con `StartSessionAsync`, `Reconcile`, `OnSessionEnd` y `EndSession`.
+  El mensaje de expulsión por carga fallida es
+  `"We couldn't load your data. Your progress is safe. Please rejoin."`.
+- [ ] **Paso 5: correr** `lune run tools/check`. Se espera PASS.
+- [ ] **Paso 6, prueba técnica:** publicar en el universo de pruebas. Con un atajo solo de Studio
+  o del lugar de pruebas que añade una bestia al perfil: añadirla, salir, volver a entrar y
+  comprobar que sigue. Repetir entrando con la misma cuenta desde dos dispositivos: el primero es
+  expulsado. Es bloqueante: si no pasa, se resuelve antes de seguir con `R001-T019`.
+- [ ] **Paso 7:** anotar el recorrido en `trials/D41-profilestore.md`.
+- [ ] **Paso 8: commit** `feat(001): guardado con ProfileStore (R001-T017)`.
+
+### R001-T018 · Piezas base de la interfaz, con acabado
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T010, R001-T008 · **Recorte:** no
+- **Conducta:** El tema y las piezas con las que se montan todas las pantallas. Nacen con textura,
+  estados y animación, para que ninguna pantalla posterior sea plana.
+- **Verificación:** `lune run tools/check` completo; capturas de la galería
+
+**Archivos:**
+- Crear: `src/client/UI/Theme.luau`; `Button`, `Panel`, `Label`, `ProgressBar`, `Icon` y `Toast`
+  en `src/client/UI/Primitives/`; `src/client/UI/Gallery.luau`; pruebas en
+  `tests/client/UI/Primitives/`
+- Modificar: `src/client/UI/App.luau`
+
+**Interfaces:**
+- Produce `Theme`: tabla congelada con `Colors`, `Sizes`, `Fonts`, `Radii` y `Motion`.
+- Produce los componentes, con estas props:
+  `Button { text: string, icon: string?, disabled: boolean?, progress: Binding<number>?, onActivated: () -> () }`;
+  `Panel { title: string, onClose: (() -> ())?, children }`;
+  `Label { text: string, size: "small" | "body" | "title" }`;
+  `ProgressBar { value: Binding<number>, tone: "calm" | "warn" | "danger" }`;
+  `Icon { name: string, size: number }`; `Toast { text: string, tone: "info" | "good" | "bad" }`.
+- Produce `App.screens`: lista de `{ name: string, component: Component, layer: "hud" | "panel" }`,
+  que es el único sitio donde se registran pantallas.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `it("Button calls onActivated once per activation and not while disabled")`;
+  - `it("Button shows its pressed state while held and returns to rest")`;
+  - `it("ProgressBar follows its binding without re-rendering the parent")`;
+  - `it("Panel calls onClose from its close button")`;
+  - `it("every interactive primitive has a touch area of at least 44 px")`.
+- [ ] **Paso 2: correr.** Se espera FAIL.
+- [ ] **Paso 3: implementar** `Theme` y las seis piezas, cada una en 150 líneas o menos. Cada pieza
+  interactiva lleva textura, borde, estado de reposo, de pulsación y de foco, y una animación con
+  los tiempos de `Theme.Motion`.
+- [ ] **Paso 4:** `App.luau` monta `App.screens` por capas, y `Gallery.luau` muestra todas las
+  piezas en todos sus estados, solo en Studio.
+- [ ] **Paso 5: correr** `lune run tools/check`. Se espera PASS.
+- [ ] **Paso 6:** capturar la galería en teléfono vertical y horizontal y enviar los PNG al usuario
+  como archivo.
+- [ ] **Paso 7: commit** `feat(001): piezas base de la interfaz (R001-T018)`.
+
+### R001-T019 · Capturar, cargar en brazos y entregar en el corral
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T012, R001-T015, R001-T016, R001-T017 · **Recorte:** no
+- **Conducta:** El primer jugable en el servidor: una bestia dormida en Meadow se captura
+  manteniendo pulsado, viaja en brazos y pasa al corral al entrar en la zona de entrega.
+- **Verificación:** `lune run tools/check` completo; Play en Studio con dos clientes
+
+**Archivos:**
+- Modificar: `src/server/Services/Beasts.luau`, `src/server/Services/Trip.luau`,
+  `src/shared/Infra/Net/Actions.luau`
+- Crear: `tests/server/Services/Beasts.spec.luau`, `tests/server/Services/Trip.spec.luau`
+
+**Interfaces:**
+- Consume `CaptureRules`, `BeastFsm`, `Config.Trip`, `Movement.positionOf`,
+  `World.isInDeliveryZone`, `PlayerStateSync.set` y `Persistence.saveNow`.
+- Produce en `Actions`: `CaptureStart = { args = { beastId = Schema.id() }, rate = { 4, 2 }, mutating = true }`,
+  `CaptureFinish` con los mismos argumentos y `CaptureCancel = { args = {}, rate = { 4, 2 }, mutating = false }`.
+- Produce `Beasts.spawn(speciesId: string, position: Vector3): string`, que devuelve el id;
+  `Beasts.get(beastId: string): BeastRecord?`, con
+  `BeastRecord = { id: string, species: string, mutation: string?, state: Beast.State, position: Vector3 }`;
+  `Beasts.apply(beastId: string, event: Beast.Event): boolean`.
+- Produce `Trip.cargoOf(session: Session): { string }` y las señales
+  `BeastLoaded(session, beastId)` y `BeastDelivered(session, beastId)`.
+- Cada bestia del mundo es un modelo con la etiqueta `Beast` y los atributos `BeastId`, `Species`
+  y `State`.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `Beasts.spec`: `it("spawn creates a Sleeping beast and get returns it")`;
+    `it("apply refuses a transition BeastFsm does not allow and changes nothing")`.
+  - `Trip.spec`, con `FakeClock` y posiciones falsas:
+    - `it("CaptureFinish loads the beast after 2 s of a valid CaptureStart")`;
+    - `it("CaptureFinish before 2 s is refused and the beast stays Sleeping")`;
+    - `it("moving beyond 8 studs cancels the capture in progress")`;
+    - `it("a second capture with a beast in arms is refused with no_room")`;
+    - `it("CaptureStart from 9 studs is refused with too_far, using the server position")`;
+    - `it("entering the own delivery zone with a beast moves it to the profile and fires BeastDelivered")`;
+    - `it("entering another player's delivery zone delivers nothing")`;
+    - `it("a delivered beast is Penned and is no longer in the cargo")`.
+- [ ] **Paso 2: correr.** Se espera FAIL.
+- [ ] **Paso 3: implementar.** `Trip` comprueba la zona de entrega en un único ciclo de cinco
+  veces por segundo sobre los jugadores con carga. Al entregar, añade la bestia a
+  `session.profile.beasts`, publica `cargo` y `pen`, y pide `Persistence.saveNow`.
+- [ ] **Paso 4:** al arrancar, `Beasts` crea seis bestias de la especie del sprint en puntos fijos
+  de Meadow.
+- [ ] **Paso 5: correr** `lune run tools/check` y Play con dos clientes. Se espera PASS, y que cada
+  cliente capture y entregue sin afectar al otro.
+- [ ] **Paso 6: commit** `feat(001): capturar, cargar en brazos y entregar (R001-T019)`.
+
+### R001-T020 · Cliente: bestia dormida, bestia en brazos y botón Capture
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T019, R001-T018 · **Recorte:** no
+- **Conducta:** Lo que el jugador ve y toca en el primer jugable.
+- **Verificación:** `lune run tools/check` completo; recorrido en el teléfono: capturar, llevar y
+  entregar
+
+**Archivos:**
+- Modificar: `src/client/Controllers/BeastView.luau`, `src/client/Controllers/Carry.luau`,
+  `src/client/UI/App.luau`
+- Crear: `src/client/UI/Hud/CaptureButton.luau`, `tests/client/Controllers/BeastView.spec.luau`
+
+**Interfaces:**
+- Consume la etiqueta `Beast` y sus atributos, `ClientState` (`cargo`, `pen`), `Input` y
+  `NetClient.request`.
+- Produce `BeastView.nearestCapturable(): string?`, el id de la bestia capturable más cercana a
+  8 studs o menos.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `it("nearestCapturable returns the closest Sleeping beast within 8 studs")`;
+  - `it("nearestCapturable ignores Carried and Penned beasts")`;
+  - `it("survives a tagged model whose children have not streamed in yet")`.
+- [ ] **Paso 2: correr.** Se espera FAIL.
+- [ ] **Paso 3: implementar** `BeastView`: un modelo de bloques por bestia, con el «Zzz» solo para
+  las que están a menos de 60 studs de la cámara.
+- [ ] **Paso 4: implementar** `Carry`: la bestia cargada se ve en los brazos de su portador, para
+  todos los clientes, a partir del atributo `State` y de quién la lleva.
+- [ ] **Paso 5: implementar** `CaptureButton` con `Button` y su `progress`: al pulsar envía
+  `CaptureStart`, a los 2 s `CaptureFinish`, y al soltar antes `CaptureCancel`. Registrarlo en
+  `App.screens`.
+- [ ] **Paso 6: correr** `lune run tools/check` y el recorrido en el teléfono: capturar, llevar y
+  entregar. Se espera PASS y la bestia dentro del corral.
+- [ ] **Paso 7: commit** `feat(001): cliente del primer jugable (R001-T020)`.
+
+### R001-T021 · Cierre del sprint 1
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T020, R001-T007, R001-T009, R001-T011 · **Recorte:** no
+- **Conducta:** Aplica la definición de terminado de sprint de la guía y consolida las seis
+  decisiones de las pruebas técnicas.
+- **Verificación:** Entrada del sprint 1 en acceptance-evidence.md con la salida real de `lune run
+  tools/check` completo y el recorrido de los cuatro niveles
+
+**Archivos:**
+- Crear: `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
+- Modificar: `specs/001-lanzamiento/decisions.md`, `docs/guia-de-ingenieria.md`
+
+- [ ] **Paso 1:** correr `lune run tools/check` en la rama principal y pegar la salida en
+  `acceptance-evidence.md`.
+- [ ] **Paso 2: protocolo de cuatro niveles**, anotando qué se probó y qué pasó:
+  solo en Studio (10 min); tres clientes en Studio (10 min), con uno que sale llevando una bestia;
+  teléfono de referencia (10 min); lugar de pruebas publicado (15 min), con guardar, salir y
+  volver.
+- [ ] **Paso 3:** medir en el teléfono, con el lugar publicado: fotogramas por segundo andando y
+  cargando, memoria de Luau a los 2 y a los 10 min, y número de instancias. Abrir
+  `docs/rendimiento.md` con la primera fila de la tabla.
+- [ ] **Paso 4:** pasar a `decisions.md` las seis decisiones de `trials/` como D36 a D41, con el
+  formato de la casa, y poner al día la tabla de elecciones de la guía: cada «por probar» pasa a
+  «verificado» o a su reserva.
+- [ ] **Paso 5:** enviar al usuario, como archivo, las capturas PNG del sprint: galería de piezas,
+  HUD con el botón Capture y el corral con una bestia.
+- [ ] **Paso 6:** clasificar los defectos abiertos como bloqueantes o aplazados y anotar los
+  aplazados como tareas para el plan del sprint 2.
+- [ ] **Paso 7: commit** `docs(001): cierre del sprint 1 (R001-T021)`.
+
+---
+
+## Sprint 2 · El viaje a pie
+
+Hito `001·S2`, del 2026-12-15 a 2026-12-17. Al terminar:
+
+- Viaje completo en Meadow: barra, peso, baches, Sprint, Calm y bestias sueltas.
+- Control del viaje hecho por los tres en un teléfono.
+
+| Línea | Tareas, en orden |
+|---|---|
+| A | R001-T022, R001-T023, R001-T024, R001-T027, R001-T028 |
+| B | R001-T025, R001-T026, R001-T029, R001-T030 |
+| C | R001-T031, R001-T032, R001-T033 |
+
+Los pasos de estas tareas se escriben en `plan-s2.md`, en R001-T022.
+
+### R001-T022 · Plan detallado del sprint 2
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T021 · **Recorte:** no
+- **Conducta:** Escribe, con superpowers:writing-plans, los pasos de cada tarea del sprint 2:
+  pruebas con sus valores, firmas exactas y comandos. Parte de lo que dejó el sprint anterior y de
+  las decisiones tomadas.
+- **Archivos:** `specs/001-lanzamiento/plan-s2.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - plan-s2.md tiene, por cada tarea del sprint, sus archivos, sus interfaces y sus pasos con
+    casillas
+  - Cada valor numérico viene de la spec o queda anotado como valor de partida en Config
+  - Los tres desarrolladores lo leyeron y el alcance del sprint queda fijado
+  - Números de partida del viaje fijados: ritmo de la barra, peso y Speed de prueba de las cuatro
+    especies de Meadow
+- **Verificación:** Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin
+  ambigüedad y nombres coherentes con los sprints anteriores
+
+### R001-T023 · Contratos del sprint 2: acciones, claves de estado, tipos y módulos
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T022 · **Recorte:** no
+- **Conducta:** Declara primero todo lo que comparten las tareas del sprint, para que después cada
+  una toque solo sus archivos: acciones de red con su esquema, claves de estado, tipos, y el
+  registro de los módulos y pantallas nuevos como esqueletos.
+- **Archivos:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`,
+  `src/shared/Types/`, `src/server/Main.server.luau`, `src/client/Main.client.luau`,
+  `src/client/UI/App.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Acciones CalmStart (con jugador destino opcional), CalmCancel y SprintSet declaradas con esquema
+    y límite de frecuencia
+  - Claves de estado trip (carga con valor, instante y ritmo de cada barra) y calmCharges
+  - Tipos Trip.Cargo y Trip.SleepState; señal Hazards.Bumped declarada en su esqueleto
+  - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin
+    errores
+  - ServerContext y ClientContext incluyen los módulos nuevos, tipados
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+
+### R001-T024 · SleepRules: barra en función del tiempo, tropiezos y estados
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T023 · **Recorte:** no
+- **Conducta:** La regla central del viaje como funciones puras: valor de la barra en un instante,
+  efecto de un tropiezo y de Calm, y estado de la bestia.
+- **Archivos:** `src/shared/Rules/SleepRules.luau`, `src/shared/Config/Trip.luau`,
+  `tests/shared/Rules/SleepRules.spec.luau`
+- **Escenarios:** E02, E03, E04
+- **Terminado cuando:**
+  - meterAt(state, now) = valor − ritmo × (now − instante), nunca menor que 0
+  - bump(state, now, loss) y calm(state, now) devuelven un estado nuevo con el instante al día; Calm
+    suma 35 con tope en 100
+  - stateOf(meter): dormida por encima de 30, inquieta de 30 a más de 0, despierta en 0
+  - pause y resume congelan y reanudan la barra, para la zona de entrega
+  - El ritmo admite un factor de reducción, que usará Soft Grip
+  - Mismas entradas, misma salida: ninguna lectura de reloj ni de azar dentro del módulo
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T025 · MovementRules: Speed, peso, Sprint e indicador de tres estados
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T023 · **Recorte:** no
+- **Conducta:** Convierte Speed y peso en velocidad real y decide qué indicador muestra cada
+  bestia. En este sprint el Speed sale de un valor fijo de configuración.
+- **Archivos:** `src/shared/Rules/MovementRules.luau`, `src/shared/Config/Movement.luau`,
+  `tests/shared/Rules/MovementRules.spec.luau`
+- **Escenarios:** E13
+- **Terminado cuando:**
+  - walkSpeed(speed) crece con Speed y nunca pasa del triple de la velocidad normal
+  - loadFactor(speed, weight) nunca baja de 0,35; una Common de Meadow frena a un jugador con Speed
+    0 un 10 % como mucho
+  - Sprint multiplica por 1,4 y una bestia inquieta resta un 15 %
+  - indicator(speed, weight, drain, distance) devuelve reach, tight o heavy según el Sleep estimado
+    al llegar
+  - Config.Movement.FixedSpeed fija el Speed de todos los jugadores durante el sprint 2
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T026 · Las cuatro especies de Meadow, su registro y la validación de Config
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T025 · **Recorte:** no
+- **Conducta:** El contenido del primer bioma como datos, con un validador que impide arrancar con
+  datos rotos.
+- **Archivos:** `src/shared/Config/Beasts.luau`, `src/shared/Config/Validate.luau`,
+  `src/shared/Rules/BeastRegistry.luau`, `tests/shared/Config/Validate.spec.luau`,
+  `tests/shared/Rules/BeastRegistry.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Cuatro especies de Meadow: Common, Uncommon, Rare y Epic, con nombre original, peso, ritmo de
+    barra, daño a la jaula y monedas por segundo
+  - A más rareza: más monedas, más peso, barra más rápida y más daño
+  - Config.Validate falla el arranque del servidor con un mensaje que nombra el campo que falta o es
+    inválido
+  - BeastRegistry.get(id) devuelve la especie o lanza error con un id desconocido
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T027 · Servicio del viaje: barra, Calm, Sprint, tropiezos y escape
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T024, R001-T026 · **Recorte:** no
+- **Conducta:** El servidor lleva el estado del viaje con su propio reloj y aplica las reglas.
+  Hasta el sprint 6, todo escape suelta la carga al instante.
+- **Archivos:** `src/server/Services/Trip.luau`, `src/shared/Rules/HazardRules.luau`,
+  `tests/server/Services/Trip.spec.luau`, `tests/shared/Rules/HazardRules.spec.luau`
+- **Escenarios:** E02, E03, E04, E07
+- **Terminado cuando:**
+  - Un viaje empieza al cargar una bestia con la carga vacía y termina cuando la carga queda vacía
+  - HazardRules.loss(kind, sprinting, reduction): bache 8, roca 12, embestida 20, salto 5; el doble
+    con Sprint
+  - Calm exige 2 s quieto: moverse lo cancela sin gastar carga; al terminar suma 35 a la barra más
+    baja y gasta una carga
+  - Dos cargas de Calm al empezar, que se rellenan al entrar en la zona de entrega propia
+  - Dentro de la zona de entrega propia las barras se detienen
+  - Con la barra en 0 en brazos, la bestia queda suelta en ese punto
+  - Al desconectarse el jugador, su carga queda suelta en ese punto y las bestias de su corral
+    siguen en su perfil
+  - Trip.cancel(session) hace desaparecer la carga sin soltarla
+  - El cliente recibe valor, instante y ritmo de cada barra solo cuando cambian
+  - CalmStart con otro jugador como destino, a 8 studs o menos, gasta una carga propia y suma 35 a
+    la barra más baja de la carga de ese jugador; ninguna acción baja la barra de otro
+- **Verificación:** `lune run tools/check` completo; Play con dos clientes
+
+### R001-T028 · Bestias sueltas, exclusión de quien la perdió y aviso por Sprint
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T027 · **Recorte:** no
+- **Conducta:** La única interacción entre jugadores sobre una bestia: atrapar la que se le escapó
+  a otro.
+- **Archivos:** `src/server/Services/Beasts.luau`, `src/shared/Rules/CaptureRules.luau`,
+  `tests/server/Services/Beasts.spec.luau`, `tests/shared/Rules/CaptureRules.spec.luau`
+- **Escenarios:** E05, E06
+- **Terminado cuando:**
+  - Una bestia suelta dura 10 s y desaparece; si estaba despierta corre por la zona, si no se queda
+    donde cayó
+  - La captura quien esté a 8 studs o menos con los brazos libres, manteniendo pulsado 1,5 s; queda
+    cargada con Sleep a 50
+  - Quien la perdió recibe un rechazo si intenta capturarla
+  - Si dos jugadores terminan la captura a la vez, uno la recibe y el otro recibe un rechazo; la
+    bestia existe una sola vez
+  - Llegar con Sprint a menos de 12 studs de una bestia dormida impide a ese jugador capturarla
+    durante 10 s y no cambia nada para los demás
+  - Una captura en curso no la interrumpe otro jugador
+  - Una bestia capturada reaparece en su bioma 45 s después, en otro punto
+  - Terminar una captura en el mismo instante en que la bestia suelta expira la deja en un solo
+    estado: cargada o desaparecida
+- **Verificación:** `lune run tools/check` completo; Play con tres clientes para E05 y E06
+
+### R001-T029 · Meadow: puntos de aparición, baches y detección en el servidor
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T026 · **Recorte:** no
+- **Conducta:** Puebla Meadow desde una semilla y detecta los tropiezos con la posición que ve el
+  servidor.
+- **Archivos:** `src/shared/Rules/SpawnRules.luau`, `src/shared/Config/Biomes.luau`,
+  `src/server/Services/World.luau`, `src/server/Services/Hazards.luau`,
+  `tests/shared/Rules/SpawnRules.spec.luau`, `tests/server/Services/Hazards.spec.luau`
+- **Escenarios:** E03
+- **Terminado cuando:**
+  - SpawnRules.points(seed, biome) devuelve los mismos puntos con la misma semilla; las especies más
+    raras quedan más lejos de la entrada
+  - SpawnRules.potholes(seed, biome) coloca los baches del camino de vuelta
+  - Hazards emite Bumped(session, kind) una vez por cruce de bache, usando zonas y no colisiones
+    físicas
+  - Un salto con carga emite Bumped con kind jump
+  - Los jugadores no chocan entre sí
+  - La colocación se reparte en lotes de 3 ms por fotograma como máximo
+- **Verificación:** `lune run tools/check` completo; Play en el teléfono
+
+### R001-T030 · Velocidad real en el servidor y rechazo del movimiento imposible
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T029 · **Recorte:** no
+- **Conducta:** Aplica a cada jugador la velocidad que dictan las reglas y, según el modo elegido
+  en D40, corrige o impide el movimiento que no es posible.
+- **Archivos:** `src/server/Services/Movement.luau`, `tests/server/Services/Movement.spec.luau`
+- **Escenarios:** E09
+- **Terminado cuando:**
+  - La velocidad del personaje sale de MovementRules con el Speed, el peso de la carga, Sprint y el
+    estado inquieto
+  - SprintSet cambia el estado de Sprint en el servidor
+  - Un desplazamiento imposible se corrige y suma un aviso; tres avisos en 10 s llaman a Trip.cancel
+    y quedan registrados
+  - Los primeros instantes tras reaparecer no cuentan como aviso
+- **Verificación:** `lune run tools/check` completo; prueba con un cliente que fuerza su posición
+
+### R001-T031 · HUD del viaje: barra Sleep, Calm, Sprint e indicador de peso
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T023 · **Recorte:** no
+- **Conducta:** Lo que el jugador mira durante el viaje. La barra se calcula en el cliente con la
+  misma regla que el servidor.
+- **Archivos:** `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`,
+  `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`,
+  `tests/client/UI/Hud/`
+- **Escenarios:** E04, E13
+- **Terminado cuando:**
+  - La barra Sleep baja de forma continua usando SleepRules.meterAt y cambia de aspecto al pasar a
+    inquieta
+  - El botón Calm muestra las cargas y el progreso de los 2 s; sin cargas aparece apagado
+  - El botón Sprint se mantiene pulsado y muestra que está activo
+  - Cada bestia dormida muestra el indicador de tres estados con icono y color, no solo color
+  - Montado con las piezas base, con sus estados y animaciones
+  - Sin carga propia y con otro jugador con carga a 8 studs o menos, el botón Calm ofrece ayudarle
+- **Verificación:** `lune run tools/check` completo; capturas en teléfono vertical y horizontal
+
+### R001-T032 · Cliente del viaje: bestia inquieta, tropiezo, escape, bestia suelta y aspecto de las especies
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T031 · **Recorte:** no
+- **Conducta:** La parte cómica y legible del viaje: que se vea y se oiga lo que pasa.
+- **Archivos:** `src/client/Controllers/Carry.luau`, `src/client/Controllers/BeastView.luau`,
+  `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`,
+  `src/shared/Config/BeastLooks.luau`
+- **Escenarios:** E05
+- **Terminado cuando:**
+  - Las cuatro especies de Meadow tienen un aspecto propio de bloques con neón, generado desde
+    Config.BeastLooks
+  - Una bestia inquieta se retuerce en los brazos; un tropiezo sacude la cámara y suena
+  - El escape tiene su animación de rabieta y la bestia suelta se ve correr o quedarse donde cayó
+  - Una bestia suelta que otro puede atrapar se distingue a distancia
+  - Quien pierde la carrera por una bestia ve un aviso
+  - Los efectos repetidos se reciclan en vez de crearse cada vez
+- **Verificación:** `lune run tools/check` completo; recorrido en el teléfono
+
+### R001-T033 · Cierre del sprint 2
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T028, R001-T030, R001-T032 · **Recorte:** no
+- **Conducta:** Aplica la definición de terminado de sprint de la guía.
+- **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
+- **Escenarios:** E02, E03, E04, E05, E06, E07
+- **Terminado cuando:**
+  - Todas las tareas del sprint terminadas y la suite en verde en la rama principal
+  - Protocolo de cuatro niveles hecho y anotado: solo en Studio, varios clientes en Studio, teléfono
+    de referencia y lugar de pruebas publicado
+  - Versión del sprint publicada en el universo de pruebas; migración ensayada si cambió el perfil
+  - Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada
+    con la del sprint anterior
+  - Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran
+    como tareas del sprint siguiente
+  - Defectos abiertos clasificados como bloqueantes o aplazados
+  - Control del viaje: los tres juegan cinco viajes cada uno en un teléfono; pasa si los tres
+    quieren otro viaje y cada uno vivió un «casi la pierdo»
+  - Si no pasa: un día como máximo de ajuste de números y reglas, y sale alcance según D28; si sigue
+    sin pasar, el equipo decide antes de abrir el sprint 3
+- **Verificación:** Entrada del sprint 2 en acceptance-evidence.md con la salida real de `lune run
+  tools/check` completo y el recorrido de los cuatro niveles
+
+---
+
+## Sprint 3 · Corral y monedas
+
+Hito `001·S3`, del 2026-12-18 a 2026-12-20. Al terminar:
+
+- Cobrar monedas, comprar mejoras y conservar el progreso entre sesiones.
+- Primera mejora antes de 3 min en la simulación.
+
+| Línea | Tareas, en orden |
+|---|---|
+| A | R001-T034, R001-T035, R001-T036, R001-T037, R001-T038 |
+| B | R001-T039, R001-T040, R001-T041 |
+| C | R001-T042, R001-T043, R001-T044 |
+
+Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
+
+### R001-T034 · Plan detallado del sprint 3
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T033 · **Recorte:** no
+- **Conducta:** Escribe, con superpowers:writing-plans, los pasos de cada tarea del sprint 3:
+  pruebas con sus valores, firmas exactas y comandos. Parte de lo que dejó el sprint anterior y de
+  las decisiones tomadas.
+- **Archivos:** `specs/001-lanzamiento/plan-s3.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - plan-s3.md tiene, por cada tarea del sprint, sus archivos, sus interfaces y sus pasos con
+    casillas
+  - Cada valor numérico viene de la spec o queda anotado como valor de partida en Config
+  - Los tres desarrolladores lo leyeron y el alcance del sprint queda fijado
+  - Precios de partida en monedas de Pen, Feeder, Calm Kit y Soft Grip fijados
+- **Verificación:** Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin
+  ambigüedad y nombres coherentes con los sprints anteriores
+
+### R001-T035 · Contratos del sprint 3: acciones, claves de estado, tipos y módulos
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T034 · **Recorte:** no
+- **Conducta:** Declara primero todo lo que comparten las tareas del sprint, para que después cada
+  una toque solo sus archivos: acciones de red con su esquema, claves de estado, tipos, y el
+  registro de los módulos y pantallas nuevos como esqueletos.
+- **Archivos:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`,
+  `src/shared/Types/`, `src/server/Main.server.luau`, `src/client/Main.client.luau`,
+  `src/client/UI/App.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Acciones CollectCoins, SellBeast, ResolveFullPen y BuyUpgrade declaradas
+  - Claves de estado coins, pen (bestias y capacidad), uncollected (valor, instante y ritmo) y
+    upgrades
+  - Tipo Profile con los campos del perfil versión 2
+  - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin
+    errores
+  - ServerContext y ClientContext incluyen los módulos nuevos, tipados
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+
+### R001-T036 · EconomyRules: producción, liquidación por tiempo, tope sin conexión y venta
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T035 · **Recorte:** no
+- **Conducta:** Las cuentas del corral como funciones puras, por marca de tiempo.
+- **Archivos:** `src/shared/Rules/EconomyRules.luau`, `src/shared/Config/Economy.luau`,
+  `src/shared/Config/Mutations.luau`, `tests/shared/Rules/EconomyRules.spec.luau`
+- **Escenarios:** E08, E16
+- **Terminado cuando:**
+  - rate(beasts, feederLevel, multipliers) suma monedas por segundo por especie y mutación: Golden
+    ×2, Crystal ×4 y Shadow ×8, y +10 % por nivel de Feeder
+  - accrued(stored, rate, last, now) = stored + rate × (now − last), sin tope con el jugador
+    conectado
+  - offline(rate, last, now) limita el tiempo contado a 7.200 s
+  - sellValue(beast) = 60 × su producción por segundo
+  - Config.Mutations declara las probabilidades 5 %, 1 % y 0,2 %
+  - offline con now anterior a last devuelve 0: el saldo nunca baja por un reloj atrasado
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T037 · Wallet y servicio del corral: entregar, cobrar y vender
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T036 · **Recorte:** no
+- **Conducta:** El único punto que cambia monedas, y el corral que las produce.
+- **Archivos:** `src/server/Services/Wallet.luau`, `src/server/Services/Pen.luau`,
+  `src/server/Services/Trip.luau`, `tests/server/Services/Wallet.spec.luau`,
+  `tests/server/Services/Pen.spec.luau`
+- **Escenarios:** E08, E16, E09
+- **Terminado cuando:**
+  - Wallet.change(session, delta, reason) es la única función que toca el saldo; un cambio que lo
+    dejaría negativo se rechaza y no cambia nada
+  - Al entregar, cada bestia dormida o inquieta pasa al corral; Trip delega en Pen
+  - Corral de 10 bestias; con el corral lleno, la entrega pide elegir una para vender, que puede ser
+    la que llega, y la carga espera con las barras detenidas
+  - CollectCoins suma al saldo exactamente lo acumulado y lo deja en cero; pedirlo desde lejos de la
+    placa se rechaza
+  - Con 10.000 monedas acumuladas, cobrar sube el saldo exactamente 10.000
+  - SellBeast paga el valor de venta y quita la bestia del corral
+  - CollectCoins o una entrega repetidos con el mismo opId cambian el saldo y el corral una sola vez
+- **Verificación:** `lune run tools/check` completo; Play con dos clientes
+
+### R001-T038 · Mejoras con monedas: Pen, Feeder, Calm Kit y Soft Grip
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T037 · **Recorte:** no
+- **Conducta:** La compra de mejoras, con precios y efectos en datos. Cage y Suspension quedan
+  definidas y bloqueadas hasta tener carro.
+- **Archivos:** `src/shared/Rules/UpgradeRules.luau`, `src/shared/Config/Upgrades.luau`,
+  `src/server/Services/Upgrades.luau`, `src/server/Services/Trip.luau`,
+  `tests/shared/Rules/UpgradeRules.spec.luau`, `tests/server/Services/Upgrades.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Niveles máximos: Pen 4, Feeder 5, Calm Kit 3, Soft Grip 5, Cage 5 y Suspension 5
+  - Efectos: Pen +5 de capacidad, Calm Kit +1 carga hasta 5, Soft Grip −5 % de ritmo de barra por
+    nivel
+  - BuyUpgrade calcula el precio en el servidor, cobra por Wallet y sube un nivel; sin saldo o en el
+    nivel máximo se rechaza
+  - Cage y Suspension se rechazan mientras el jugador no tenga carro
+  - Upgrades.effect(session, name) es lo que consultan los demás servicios
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T039 · Perfil del corral: guardado, cierre y vuelta tras una desconexión
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T035 · **Recorte:** no
+- **Conducta:** Perfil versión 2 con monedas, corral y mejoras, y la liquidación de lo producido
+  sin conexión.
+- **Archivos:** `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`,
+  `tests/shared/Rules/ProfileRules.spec.luau`, `tests/server/Services/Persistence.spec.luau`,
+  `tests/fixtures/profile-v1.json`
+- **Escenarios:** E08, E12
+- **Terminado cuando:**
+  - Migración de la versión 1 a la 2 con su prueba y su fixture; un perfil versión 1 real carga sin
+    perder bestias
+  - Al cargar, las monedas sin cobrar suman lo producido en la ausencia, con el tope de 2 h
+  - Comprar una mejora y vender una bestia piden un guardado sin esperar al periódico
+  - El cierre del servidor guarda todas las sesiones en paralelo dentro de 30 s
+  - Migración ensayada en el universo de pruebas con un perfil del sprint anterior
+  - Al cerrarse el servidor con un jugador a mitad de viaje, sus monedas sin cobrar se guardan y su
+    carga no
+- **Verificación:** `lune run tools/check` completo; recorrido en el lugar publicado: 3 bestias,
+  salir 10 min, volver
+
+### R001-T040 · Mutaciones al aparecer
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T036, R001-T039 · **Recorte:** no
+- **Conducta:** Cada bestia tira su mutación al aparecer, con azar sembrado, y la lleva a la
+  vista.
+- **Archivos:** `src/shared/Rules/SpawnRules.luau`, `src/server/Services/Beasts.luau`,
+  `tests/shared/Rules/SpawnRules.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - SpawnRules.rollMutation(random) devuelve Golden, Crystal, Shadow o nada con 5 %, 1 % y 0,2 %
+  - Con una semilla fija y 10.000 tiradas, las frecuencias caen dentro de la tolerancia anotada en
+    la prueba
+  - La mutación viaja con la bestia del mundo a la carga y al corral, y se pierde con ella
+  - Ninguna acción del cliente influye en la tirada
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T041 · Corral en el mundo: bestias a la vista, monedas dibujadas, placa y cartel
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T040 · **Recorte:** no
+- **Conducta:** Lo que se ve de un corral, propio o ajeno, con un número limitado de monedas
+  dibujadas.
+- **Archivos:** `src/shared/Rules/CoinPileRules.luau`, `src/server/Services/World.luau`,
+  `src/client/Controllers/PenView.luau`, `tests/shared/Rules/CoinPileRules.spec.luau`
+- **Escenarios:** E16
+- **Terminado cuando:**
+  - CoinPileRules.pile(value) devuelve cuántas monedas dibujar, nunca más de 20, y su escala, que
+    crece con el valor
+  - Un rótulo sobre el corral muestra el total acumulado
+  - Las bestias del corral se ven, con su mutación, para el dueño y para los visitantes
+  - La placa de cobro está marcada y responde al pisarla
+  - El cartel muestra el nombre del dueño y su producción por segundo
+  - Al salir el dueño, su corral se vacía a la vista antes de que la parcela pase a otro jugador
+- **Verificación:** `lune run tools/check` completo; captura con 10.000 monedas acumuladas
+
+### R001-T042 · Paneles de corral y de mejoras, contador de monedas y aviso de regreso
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T035 · **Recorte:** no
+- **Conducta:** Las pantallas de la economía.
+- **Archivos:** `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/UpgradesPanel.luau`,
+  `src/client/UI/Panels/FullPenPrompt.luau`, `src/client/UI/Hud/CoinsCounter.luau`,
+  `src/client/UI/Hud/WelcomeBack.luau`, `tests/client/UI/Panels/PenPanel.spec.luau`,
+  `tests/client/UI/Panels/UpgradesPanel.spec.luau`
+- **Escenarios:** E08
+- **Terminado cuando:**
+  - El panel del corral lista las bestias con su producción y permite vender, con confirmación
+  - El panel de mejoras muestra nivel, efecto del siguiente nivel y precio; una mejora que no se
+    puede pagar se ve apagada
+  - Con el corral lleno aparece la elección de qué bestia vender
+  - El contador de monedas anima cada cambio
+  - Al volver con monedas producidas en la ausencia, un aviso dice cuántas esperan en el corral
+- **Verificación:** `lune run tools/check` completo; capturas en teléfono vertical y horizontal
+
+### R001-T043 · Simulación de balance: primera mejora antes de 3 minutos
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T042, R001-T038 · **Recorte:** no
+- **Conducta:** Una simulación determinista del jugador nuevo que convierte las metas de ritmo en
+  pruebas.
+- **Archivos:** `tests/balance/`, `docs/balance.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - BalanceSim juega con reloj falso y semilla fija a un jugador que captura la mejor bestia a su
+    alcance y compra la mejora más barata
+  - La primera mejora llega antes de 180 s; si un cambio de números lo rompe, la prueba falla
+  - Invariantes comprobados en la simulación: el saldo nunca es negativo y el precio de cada mejora
+    crece con el nivel
+  - docs/balance.md recoge los números y el resultado
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T044 · Cierre del sprint 3
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T043, R001-T041, R001-T038 · **Recorte:** no
+- **Conducta:** Aplica la definición de terminado de sprint de la guía.
+- **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
+- **Escenarios:** E08, E16
+- **Terminado cuando:**
+  - Todas las tareas del sprint terminadas y la suite en verde en la rama principal
+  - Protocolo de cuatro niveles hecho y anotado: solo en Studio, varios clientes en Studio, teléfono
+    de referencia y lugar de pruebas publicado
+  - Versión del sprint publicada en el universo de pruebas; migración ensayada si cambió el perfil
+  - Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada
+    con la del sprint anterior
+  - Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran
+    como tareas del sprint siguiente
+  - Defectos abiertos clasificados como bloqueantes o aplazados
+- **Verificación:** Entrada del sprint 3 en acceptance-evidence.md con la salida real de `lune run
+  tools/check` completo y el recorrido de los cuatro niveles
+
+---
+
+## Sprint 4 · Caminadora y renacimientos
+
+Hito `001·S4`, del 2026-12-21 a 2026-12-23. Al terminar:
+
+- Entrenar Speed en la caminadora propia y renacer.
+- Primer renacimiento hacia el minuto 15 y segundo hacia el 40 en la simulación.
+
+| Línea | Tareas, en orden |
+|---|---|
+| A | R001-T045, R001-T046, R001-T049, R001-T050, R001-T051 (`progresion-tardia`) |
+| B | R001-T047, R001-T048, R001-T052, R001-T053, R001-T054 |
+| C | R001-T055, R001-T056, R001-T057 |
+
+Los pasos de estas tareas se escriben en `plan-s4.md`, en R001-T045.
+
+### R001-T045 · Plan detallado del sprint 4
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T044 · **Recorte:** no
+- **Conducta:** Escribe, con superpowers:writing-plans, los pasos de cada tarea del sprint 4:
+  pruebas con sus valores, firmas exactas y comandos. Parte de lo que dejó el sprint anterior y de
+  las decisiones tomadas.
+- **Archivos:** `specs/001-lanzamiento/plan-s4.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - plan-s4.md tiene, por cada tarea del sprint, sus archivos, sus interfaces y sus pasos con
+    casillas
+  - Cada valor numérico viene de la spec o queda anotado como valor de partida en Config
+  - Los tres desarrolladores lo leyeron y el alcance del sprint queda fijado
+  - Tabla de partida de Speed por segundo por nivel y de requisitos de los renacimientos 1 a 6
+- **Verificación:** Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin
+  ambigüedad y nombres coherentes con los sprints anteriores
+
+### R001-T046 · Contratos del sprint 4: acciones, claves de estado, tipos y módulos
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T045 · **Recorte:** no
+- **Conducta:** Declara primero todo lo que comparten las tareas del sprint, para que después cada
+  una toque solo sus archivos: acciones de red con su esquema, claves de estado, tipos, y el
+  registro de los módulos y pantallas nuevos como esqueletos.
+- **Archivos:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`,
+  `src/shared/Types/`, `src/server/Main.server.luau`, `src/client/Main.client.luau`,
+  `src/client/UI/App.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Acciones TreadmillMount, TreadmillDismount, BuyEnergyDrink y Rebirth declaradas
+  - Claves de estado speed, rebirths, drinkUntil, training y carts
+  - Tipo Profile con los campos del perfil versión 3
+  - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin
+    errores
+  - ServerContext y ClientContext incluyen los módulos nuevos, tipados
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+
+### R001-T047 · TreadmillRules: Speed por segundo y multiplicadores
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T046 · **Recorte:** no
+- **Conducta:** Cuánto Speed gana un jugador por segundo de caminadora.
+- **Archivos:** `src/shared/Rules/TreadmillRules.luau`, `src/shared/Config/Treadmill.luau`,
+  `tests/shared/Rules/TreadmillRules.spec.luau`
+- **Escenarios:** E13, E17
+- **Terminado cuando:**
+  - gainPerSecond(level, ladder, vip, drinkActive) = base del nivel × escalón × 1,1 con VIP × 2 con
+    Energy Drink
+  - Niveles 0 a 6 en Config.Treadmill, cada uno con más Speed por segundo que el anterior
+  - El escalón admite 1, 2, 4, 8 y 16
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T048 · Servicio de la caminadora y Energy Drink
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T047 · **Recorte:** no
+- **Conducta:** Entrenar en la caminadora propia, con un único ciclo por segundo para todos los
+  jugadores.
+- **Archivos:** `src/server/Services/Treadmill.luau`, `tests/server/Services/Treadmill.spec.luau`
+- **Escenarios:** E13, E09
+- **Terminado cuando:**
+  - TreadmillMount se acepta solo en la caminadora de la parcela propia y a su distancia; en la de
+    otro se rechaza
+  - Con carga en brazos o en el carro se rechaza
+  - Un solo ciclo de 1 s suma Speed a todos los que entrenan
+  - El jugador sigue ganando Speed sin pulsar nada mientras siga encima
+  - BuyEnergyDrink cobra por Wallet y duplica la ganancia durante 300 s; comprar otra con una activa
+    alarga el tiempo
+  - El Speed nunca crece con el jugador desconectado
+- **Verificación:** `lune run tools/check` completo; Play con dos clientes
+
+### R001-T049 · RebirthRules: requisitos, qué reinicia y qué conserva
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T046 · **Recorte:** no
+- **Conducta:** El renacimiento como una función pura que recibe un perfil y devuelve otro.
+- **Archivos:** `src/shared/Rules/RebirthRules.luau`, `src/shared/Config/Rebirth.luau`,
+  `tests/shared/Rules/RebirthRules.spec.luau`
+- **Escenarios:** E14
+- **Terminado cuando:**
+  - canRebirth(profile) exige el Speed mínimo y las monedas del siguiente renacimiento, los dos
+    crecientes
+  - apply(profile) deja Speed 0, saldo 0, monedas sin cobrar 0 y las mejoras a nivel 0 salvo Pen
+  - Conserva bestias, capacidad del corral, colección, carros, biomas, pases, escalón de Speed,
+    Second Chance guardados y paso del tutorial
+  - Suma un renacimiento y, en los renacimientos 2, 4 y 6, concede el carro que corresponde
+  - Renacimientos 1 a 6 en Config.Rebirth
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T050 · Servicio de renacimiento
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T049, R001-T048 · **Recorte:** no
+- **Conducta:** Aplica el renacimiento en un bloque sin esperas y lo guarda.
+- **Archivos:** `src/server/Services/Rebirth.luau`, `src/server/Services/Upgrades.luau`,
+  `src/server/Services/Pen.luau`, `tests/server/Services/Rebirth.spec.luau`
+- **Escenarios:** E14
+- **Terminado cuando:**
+  - Rebirth se rechaza sin los requisitos, con carga o entrenando
+  - El perfil cambia en un solo bloque y se guarda a continuación
+  - La caminadora del jugador sube un nivel y el cartel de su corral muestra el renacimiento nuevo
+  - El carro concedido queda en el perfil; se juega a partir del sprint 5
+  - Emite Rebirthed(session, count)
+- **Verificación:** `lune run tools/check` completo; recorrido en Play: renacer y comprobar cada
+  punto de E14
+
+### R001-T051 · Renacimientos 7 a 10 y niveles de caminadora 7 a 10
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T050 · **Recorte:** `progresion-tardia`
+- **Conducta:** Las filas de datos del tramo final del juego. Es el último bloque del orden de
+  recorte.
+- **Archivos:** `src/shared/Config/Rebirth.luau`, `src/shared/Config/Treadmill.luau`,
+  `tests/shared/Config/LateProgression.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Renacimientos 7 a 10 con requisitos crecientes; los carros de los renacimientos 8 y 10 se
+    conceden
+  - Niveles de caminadora 7 a 10
+  - Sin estas filas el juego termina en el renacimiento 6 sin errores
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T052 · Velocidad real desde el Speed del perfil e indicador vivo
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T046 · **Recorte:** no
+- **Conducta:** Sustituye el Speed fijo del sprint 2 por el del jugador.
+- **Archivos:** `src/server/Services/Movement.luau`, `src/shared/Config/Movement.luau`,
+  `src/shared/Rules/MovementRules.luau`, `tests/server/Services/Movement.spec.luau`,
+  `tests/shared/Rules/MovementRules.spec.luau`
+- **Escenarios:** E13
+- **Terminado cuando:**
+  - La velocidad del personaje usa el Speed del perfil; Config.Movement.FixedSpeed desaparece
+  - Al cambiar el Speed, el indicador de cada bestia se recalcula
+  - Una bestia marcada heavy pasa a tight o reach tras entrenar lo suficiente
+  - La velocidad real nunca pasa del triple de la normal, con cualquier Speed
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T053 · Perfil con Speed, renacimientos y bebida: migración y ensayo
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T052 · **Recorte:** no
+- **Conducta:** Perfil versión 3.
+- **Archivos:** `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`,
+  `tests/shared/Rules/ProfileRules.spec.luau`, `tests/fixtures/profile-v2.json`
+- **Escenarios:** E14
+- **Terminado cuando:**
+  - Migración de la versión 2 a la 3 con su prueba y su fixture
+  - Speed, renacimientos, fin de la bebida y carros concedidos se guardan y vuelven
+  - Renacer pide un guardado sin esperar al periódico
+  - Migración ensayada en el universo de pruebas con un perfil del sprint anterior
+- **Verificación:** `lune run tools/check` completo; recorrido en el lugar publicado
+
+### R001-T054 · Caminadora en el mundo: aspecto por nivel, correr en el sitio y cartel
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T053 · **Recorte:** no
+- **Conducta:** La caminadora frente a cada corral, con un aspecto por nivel generado desde datos.
+- **Archivos:** `src/shared/Config/TreadmillLooks.luau`, `src/server/Services/World.luau`,
+  `src/client/Controllers/TreadmillView.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Cada parcela tiene su caminadora en el punto que marca WorldLayout
+  - Once aspectos, del nivel 0 al 10, de bloques con neón, generados desde Config.TreadmillLooks
+  - Al subirse, el personaje corre en el sitio y la cinta se anima; los demás jugadores lo ven
+  - El cartel del corral muestra los renacimientos del dueño
+- **Verificación:** `lune run tools/check` completo; capturas de tres niveles distintos
+
+### R001-T055 · Contador de Speed, aviso de caminadora, panel de renacimiento y Energy Drink
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T046 · **Recorte:** no
+- **Conducta:** Las pantallas del entrenamiento y del renacimiento.
+- **Archivos:** `src/client/UI/Hud/SpeedCounter.luau`, `src/client/UI/Hud/TreadmillPrompt.luau`,
+  `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`,
+  `tests/client/UI/Panels/RebirthPanel.spec.luau`
+- **Escenarios:** E14
+- **Terminado cuando:**
+  - El contador de Speed sube de forma continua mientras se entrena
+  - El panel de renacimiento muestra los dos requisitos con su progreso, lo que se pierde y lo que
+    se conserva
+  - Antes de confirmar avisa de que se borran todas las monedas, también las compradas
+  - El botón de Energy Drink muestra el tiempo que queda
+- **Verificación:** `lune run tools/check` completo; capturas en teléfono vertical y horizontal
+
+### R001-T056 · Balance del progreso: primer renacimiento hacia el minuto 15 y segundo hacia el 40
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T055, R001-T050 · **Recorte:** no
+- **Conducta:** Amplía la simulación con entrenamiento y renacimientos.
+- **Archivos:** `tests/balance/`, `docs/balance.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - El jugador simulado renace por primera vez entre los minutos 12 y 18 y por segunda entre los
+    minutos 35 y 45
+  - Cada renacimiento tarda más que el anterior
+  - docs/balance.md recoge las tablas y el resultado
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T057 · Cierre del sprint 4
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T056, R001-T054, R001-T051 · **Recorte:** no
+- **Conducta:** Aplica la definición de terminado de sprint de la guía.
+- **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
+- **Escenarios:** E13, E14
+- **Terminado cuando:**
+  - Todas las tareas del sprint terminadas y la suite en verde en la rama principal
+  - Protocolo de cuatro niveles hecho y anotado: solo en Studio, varios clientes en Studio, teléfono
+    de referencia y lugar de pruebas publicado
+  - Versión del sprint publicada en el universo de pruebas; migración ensayada si cambió el perfil
+  - Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada
+    con la del sprint anterior
+  - Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran
+    como tareas del sprint siguiente
+  - Defectos abiertos clasificados como bloqueantes o aplazados
+- **Verificación:** Entrada del sprint 4 en acceptance-evidence.md con la salida real de `lune run
+  tools/check` completo y el recorrido de los cuatro niveles
+
+---
+
+## Sprint 5 · Carros y biomas
+
+Hito `001·S5`, del 2026-12-24 a 2026-12-26. Al terminar:
+
+- Tirar de un carro y jugar los biomas del alcance.
+- E11 medido en el teléfono de referencia.
+
+| Línea | Tareas, en orden |
+|---|---|
+| A | R001-T058, R001-T059, R001-T060, R001-T062, R001-T067 (`legendary`), R001-T068 (`progresion-tardia`) |
+| B | R001-T061, R001-T063, R001-T066 (`canyon`) |
+| C | R001-T064, R001-T065, R001-T069, R001-T070 |
+
+Los pasos de estas tareas se escriben en `plan-s5.md`, en R001-T058.
+
+### R001-T058 · Plan detallado del sprint 5
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T057 · **Recorte:** no
+- **Conducta:** Escribe, con superpowers:writing-plans, los pasos de cada tarea del sprint 5:
+  pruebas con sus valores, firmas exactas y comandos. Parte de lo que dejó el sprint anterior y de
+  las decisiones tomadas.
+- **Archivos:** `specs/001-lanzamiento/plan-s5.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - plan-s5.md tiene, por cada tarea del sprint, sus archivos, sus interfaces y sus pasos con
+    casillas
+  - Cada valor numérico viene de la spec o queda anotado como valor de partida en Config
+  - Los tres desarrolladores lo leyeron y el alcance del sprint queda fijado
+  - Precios de partida de Swamp y de Canyon, y números de partida de las ocho especies nuevas
+- **Verificación:** Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin
+  ambigüedad y nombres coherentes con los sprints anteriores
+
+### R001-T059 · Contratos del sprint 5: acciones, claves de estado, tipos y módulos
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T058 · **Recorte:** no
+- **Conducta:** Declara primero todo lo que comparten las tareas del sprint, para que después cada
+  una toque solo sus archivos: acciones de red con su esquema, claves de estado, tipos, y el
+  registro de los módulos y pantallas nuevos como esqueletos.
+- **Archivos:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`,
+  `src/shared/Types/`, `src/server/Main.server.luau`, `src/client/Main.client.luau`,
+  `src/client/UI/App.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Acciones CartTakeOut, CartPark, CartRepair y BuyBiome declaradas
+  - Claves de estado cart (aparcado, fuera o roto, y vida de la jaula), biomes y legendary
+  - Tipo Profile con los campos del perfil versión 4; tipo Trip.Cargo ampliado a varios huecos
+  - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin
+    errores
+  - ServerContext y ClientContext incluyen los módulos nuevos, tipados
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+
+### R001-T060 · CartRules: huecos, jaula, peso a la mitad y bestia despierta
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
+- **Conducta:** Las reglas del carro como funciones puras.
+- **Archivos:** `src/shared/Rules/CartRules.luau`, `src/shared/Config/Carts.luau`,
+  `tests/shared/Rules/CartRules.spec.luau`
+- **Escenarios:** E15
+- **Terminado cuando:**
+  - Config.Carts: carros de los renacimientos 2, 4 y 6 con 2, 3 y 4 huecos y 100, 150 y 200 de vida
+    de jaula
+  - bestCart(profile) devuelve el carro más avanzado que el jugador tiene
+  - loadWeight(beasts) suma los pesos y devuelve la mitad
+  - cageDamage(awakeBeasts, dt) resta vida según el daño de cada especie despierta
+  - drainFactor(cargo) sube un 50 % el ritmo de las demás barras mientras haya una bestia despierta
+  - Calm sobre una bestia despierta la deja dormida con Sleep a 35
+  - cageMax(cart, cageLevel) suma 25 por nivel de Cage
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T061 · Carro en el mundo: enganche, movimiento y tres aspectos
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
+- **Conducta:** El carro tirado a pie, construido sobre el modo de movimiento que eligió D40.
+- **Archivos:** `src/server/Services/Movement.luau`, `src/client/Controllers/CartView.luau`,
+  `src/shared/Config/CartLooks.luau`, `tests/server/Services/Movement.spec.luau`
+- **Escenarios:** E15, E11
+- **Terminado cuando:**
+  - El carro sigue al personaje sin saltos visibles en el teléfono de referencia, al andar, al girar
+    y con Sprint
+  - Un solo ensamble, con las piezas decorativas sin masa y las ruedas solo visuales
+  - El carro no choca con otros jugadores ni con carros ajenos; sí con las rocas
+  - El peso de la carga frena al jugador según CartRules.loadWeight
+  - Tres aspectos de bloques con neón, generados desde Config.CartLooks
+  - El temblor del carro con una bestia inquieta es solo visual
+- **Verificación:** `lune run tools/check` completo; vídeo del teléfono de referencia
+
+### R001-T062 · Servicio de carros: sacar, aparcar, cargar, jaula, rotura y reparación
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T060 · **Recorte:** no
+- **Conducta:** El carro en el servidor, de la salida del corral a la rotura.
+- **Archivos:** `src/server/Services/Carts.luau`, `src/server/Services/Trip.luau`,
+  `src/server/Services/Upgrades.luau`, `tests/server/Services/Carts.spec.luau`,
+  `tests/server/Services/Trip.spec.luau`
+- **Escenarios:** E15
+- **Terminado cuando:**
+  - Quien tiene carro sale del corral con él; CartPark lo deja en el corral y CartTakeOut lo vuelve
+    a sacar, los dos solo dentro de la parcela propia y sin carga
+  - Con el carro fuera, la capacidad es la de sus huecos y los brazos no cargan
+  - Una bestia despierta en el carro resta vida a la jaula cada segundo; con la jaula en 0, toda la
+    carga queda suelta y el carro se rompe
+  - El carro roto reaparece en el corral 20 s después de que su dueño llegue, o al momento con
+    CartRepair, que cobra por Wallet y solo se acepta en el corral
+  - Cage y Suspension se pueden comprar al tener carro; Suspension resta un 10 % por nivel a lo que
+    quita un tropiezo
+  - Una bestia despierta no se entrega hasta calmarla; las demás sí
+  - Ninguna acción de otro jugador cambia la vida de la jaula
+- **Verificación:** `lune run tools/check` completo; recorrido en Play: dos bestias, una
+  despierta, Calm, entrega
+
+### R001-T063 · Swamp: franja, barrera por jugador, barro y sus cuatro especies
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T061 · **Recorte:** no
+- **Conducta:** El segundo bioma, a continuación de Meadow.
+- **Archivos:** `src/shared/Config/Biomes.luau`, `src/shared/Config/World.luau`,
+  `src/shared/Config/Beasts.luau`, `src/shared/Rules/WorldLayout.luau`,
+  `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/HazardRules.luau`,
+  `src/server/Services/World.luau`, `src/server/Services/Hazards.luau`,
+  `tests/shared/Rules/WorldLayout.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`,
+  `tests/server/Services/Hazards.spec.luau`
+- **Escenarios:** E12
+- **Terminado cuando:**
+  - Swamp empieza donde acaba Meadow; volver de Swamp cruza Meadow
+  - La barrera entre los dos se abre solo para quien compró Swamp, según Biomes.isOpen
+  - El barro frena un 40 % a quien lo pisa y no quita Sleep
+  - Swamp conserva los baches
+  - Cuatro especies de Swamp, de Common a Epic, más valiosas y más pesadas que las de Meadow
+  - Los obstáculos salen de la semilla del servidor
+- **Verificación:** `lune run tools/check` completo; Play en el teléfono
+
+### R001-T064 · HUD del carro y panel de biomas
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
+- **Conducta:** Las pantallas del carro y de los biomas.
+- **Archivos:** `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`,
+  `src/client/UI/Panels/BiomesPanel.luau`, `tests/client/UI/Hud/CartHud.spec.luau`
+- **Escenarios:** E15, E12
+- **Terminado cuando:**
+  - Con carro, una barra Sleep por hueco y una barra de vida de la jaula
+  - La bestia despierta se distingue de las demás y Calm la señala como destino
+  - El panel de biomas muestra precio, estado y qué obstáculo añade cada uno
+  - Al acercarse a una barrera cerrada aparece el precio del bioma
+  - Botones de aparcar y de reparar el carro, visibles solo en el corral
+- **Verificación:** `lune run tools/check` completo; capturas en teléfono vertical y horizontal
+
+### R001-T065 · Compra de biomas con monedas y su guardado
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T064 · **Recorte:** no
+- **Conducta:** Abrir Swamp y Canyon con monedas, y conservarlo entre servidores. Perfil versión
+  4.
+- **Archivos:** `src/shared/Rules/BiomeRules.luau`, `src/server/Services/Biomes.luau`,
+  `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`,
+  `tests/shared/Rules/BiomeRules.spec.luau`, `tests/server/Services/Biomes.spec.luau`,
+  `tests/shared/Rules/ProfileRules.spec.luau`, `tests/fixtures/profile-v3.json`
+- **Escenarios:** E12
+- **Terminado cuando:**
+  - BuyBiome cobra por Wallet, abre el bioma y pide un guardado; sin saldo se rechaza
+  - Canyon exige tener Swamp
+  - Biomes.isOpen(session, biome) es lo que consultan la barrera y la captura
+  - Capturar en un bioma sin abrir se rechaza aunque el cliente lo pida
+  - Migración de la versión 3 a la 4 con su prueba y su fixture, ensayada en el universo de pruebas
+  - El estado del carro aparcado o roto no se guarda: al entrar, el carro está entero en el corral
+- **Verificación:** `lune run tools/check` completo; recorrido en el lugar publicado: abrir Swamp,
+  salir y entrar en otro servidor
+
+### R001-T066 · Canyon: franja, barrera, rocas, bestias salvajes y sus cuatro especies
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T063 · **Recorte:** `canyon`
+- **Conducta:** El tercer bioma, con los dos obstáculos que faltan. Es el cuarto bloque del orden
+  de recorte.
+- **Archivos:** `src/shared/Config/Biomes.luau`, `src/shared/Config/World.luau`,
+  `src/shared/Config/Beasts.luau`, `src/shared/Rules/WorldLayout.luau`,
+  `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/PatrolRules.luau`,
+  `src/server/Services/World.luau`, `src/server/Services/Hazards.luau`,
+  `src/server/Services/WildBeasts.luau`, `tests/shared/Rules/PatrolRules.spec.luau`,
+  `tests/server/Services/WildBeasts.spec.luau`
+- **Escenarios:** E11
+- **Terminado cuando:**
+  - Canyon empieza donde acaba Swamp y su barrera se abre solo para quien lo compró
+  - Las rocas bloquean el paso; chocar con una quita 12 de Sleep
+  - Las bestias salvajes patrullan un tramo fijo y embisten a quien entra en él con carga: quitan 20
+  - Las bestias salvajes no usan Humanoid, se mueven desde un único ciclo y no atacan a quien va sin
+    carga
+  - Canyon conserva los baches y el barro
+  - Cuatro especies de Canyon, de Common a Epic
+  - Con Canyon fuera de Config.Biomes, el juego funciona con dos biomas
+- **Verificación:** `lune run tools/check` completo; viaje de vuelta desde Canyon en el teléfono
+  de referencia
+
+### R001-T067 · Bestia Legendary: aparición cada 10 a 15 minutos y aviso al servidor
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T065, R001-T063 · **Recorte:** `legendary`
+- **Conducta:** El momento que reúne al servidor. Es el primer bloque del orden de recorte.
+- **Archivos:** `src/shared/Rules/LegendaryRules.luau`, `src/shared/Config/Legendary.luau`,
+  `src/server/Services/Legendary.luau`, `src/client/UI/Hud/Announcement.luau`,
+  `tests/shared/Rules/LegendaryRules.spec.luau`, `tests/server/Services/Legendary.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Una especie Legendary por bioma en Config.Legendary, con un peso que pide varios renacimientos
+  - LegendaryRules.nextSpawn(random, now) cae entre 600 y 900 s después del anterior, en un bioma al
+    azar
+  - Como mucho una Legendary viva a la vez; si nadie la captura, desaparece al tocar la siguiente
+  - Un aviso a todo el servidor dice en qué bioma apareció
+  - Sigue las mismas reglas de captura, viaje y escape que cualquier bestia
+  - Con el servicio sin registrar, el resto del juego funciona igual
+- **Verificación:** `lune run tools/check` completo; Play con el intervalo reducido por
+  configuración
+
+### R001-T068 · Carros cuarto y quinto
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T062, R001-T061 · **Recorte:** `progresion-tardia`
+- **Conducta:** Los carros de los renacimientos 8 y 10. Sale junto con los renacimientos 7 a 10.
+- **Archivos:** `src/shared/Config/Carts.luau`, `src/shared/Config/CartLooks.luau`,
+  `tests/shared/Config/LateCarts.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Carros de los renacimientos 8 y 10 con 5 y 6 huecos y 250 y 300 de vida de jaula
+  - Cada uno con su aspecto propio
+  - Sin estas filas el juego funciona con tres carros
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T069 · Aspecto de las especies de Swamp y Canyon y sonidos del carro
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T064, R001-T063 · **Recorte:** no
+- **Conducta:** El contenido visual y sonoro de los biomas nuevos, producido con las herramientas
+  del kit.
+- **Archivos:** `src/shared/Config/BeastLooks.luau`, `src/client/Controllers/BeastView.luau`,
+  `src/client/Controllers/Audio.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Las especies de Swamp y de Canyon tienen aspecto propio, coherente con las de Meadow
+  - El carro suena al rodar, al recibir un golpe y al romperse
+  - Las mallas y texturas se reutilizan por identificador; ninguna textura pasa de 512 px
+- **Verificación:** `lune run tools/check` completo; capturas de las ocho especies
+
+### R001-T070 · Cierre del sprint 5
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T068, R001-T066, R001-T069 · **Recorte:** no
+- **Conducta:** Aplica la definición de terminado de sprint de la guía.
+- **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
+- **Escenarios:** E11, E12, E15
+- **Terminado cuando:**
+  - Todas las tareas del sprint terminadas y la suite en verde en la rama principal
+  - Protocolo de cuatro niveles hecho y anotado: solo en Studio, varios clientes en Studio, teléfono
+    de referencia y lugar de pruebas publicado
+  - Versión del sprint publicada en el universo de pruebas; migración ensayada si cambió el perfil
+  - Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada
+    con la del sprint anterior
+  - Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran
+    como tareas del sprint siguiente
+  - Defectos abiertos clasificados como bloqueantes o aplazados
+  - E11 medido: viaje de vuelta desde Canyon con 8 jugadores en el teléfono de referencia
+- **Verificación:** Entrada del sprint 5 en acceptance-evidence.md con la salida real de `lune run
+  tools/check` completo y el recorrido de los cuatro niveles
+
+---
+
+## Sprint 6 · Tienda y tutorial
+
+Hito `001·S6`, del 2026-12-27 a 2026-12-29. Al terminar:
+
+- Comprar con Robux sin duplicados, completar el tutorial y ver los embudos en la analítica.
+- Recursos con moderación subidos y aprobados.
+
+| Línea | Tareas, en orden |
+|---|---|
+| A | R001-T071, R001-T073, R001-T075, R001-T076, R001-T077, R001-T078 (`vip`) |
+| B | R001-T079, R001-T080, R001-T081 |
+| C | R001-T072 (usuario), R001-T074, R001-T082, R001-T083, R001-T084 |
+
+Los pasos de estas tareas se escriben en `plan-s6.md`, en R001-T071.
+
+### R001-T071 · Plan detallado del sprint 6
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T070 · **Recorte:** no
+- **Conducta:** Escribe, con superpowers:writing-plans, los pasos de cada tarea del sprint 6:
+  pruebas con sus valores, firmas exactas y comandos. Parte de lo que dejó el sprint anterior y de
+  las decisiones tomadas.
+- **Archivos:** `specs/001-lanzamiento/plan-s6.md`, `docs/precios.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - plan-s6.md tiene, por cada tarea del sprint, sus archivos, sus interfaces y sus pasos con
+    casillas
+  - Cada valor numérico viene de la spec o queda anotado como valor de partida en Config
+  - Los tres desarrolladores lo leyeron y el alcance del sprint queda fijado
+  - Propuesta de precios en Robux de cada pase y producto escrita en docs/precios.md, con su
+    razonamiento
+- **Verificación:** Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin
+  ambigüedad y nombres coherentes con los sprints anteriores
+
+### R001-T072 · Aprobar los precios en Robux
+
+- **Línea:** C · **Dueño:** usuario · **Depende de:** R001-T071 · **Recorte:** no
+- **Conducta:** El usuario aprueba o corrige la propuesta de precios. Sin precios no se pueden
+  crear los pases ni los productos.
+- **Archivos:** `docs/precios.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - docs/precios.md tiene el precio aprobado de: los cuatro escalones de Speed, 2x Coins, Auto
+    Collect, VIP, los tres paquetes de monedas, Calm Refill, Instant Repair y Second Chance
+  - El usuario lo confirma en el chat
+- **Verificación:** Mensaje del usuario que aprueba la tabla, citado en docs/precios.md
+
+### R001-T073 · Contratos del sprint 6: acciones, claves de estado, tipos y módulos
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T071 · **Recorte:** no
+- **Conducta:** Declara primero todo lo que comparten las tareas del sprint, para que después cada
+  una toque solo sus archivos: acciones de red con su esquema, claves de estado, tipos, y el
+  registro de los módulos y pantallas nuevos como esqueletos.
+- **Archivos:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`,
+  `src/shared/Types/`, `src/server/Main.server.luau`, `src/client/Main.client.luau`,
+  `src/client/UI/App.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Acciones SecondChanceRequest y TutorialAdvance declaradas
+  - Claves de estado shop (escalón de Speed y pases), escape (ventana abierta y hasta cuándo) y
+    tutorial
+  - Tipo Profile con los campos del perfil versión 5; Config.Shop con la estructura de pases y
+    productos y los identificadores a 0
+  - Trip.setEscapeProtection(session, on) declarado en el esqueleto
+  - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin
+    errores
+  - ServerContext y ClientContext incluyen los módulos nuevos, tipados
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+
+### R001-T074 · Crear los pases y productos en el universo de pruebas
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T072, R001-T073 · **Recorte:** no
+- **Conducta:** Da de alta el catálogo con los precios aprobados y lleva sus identificadores a la
+  configuración.
+- **Archivos:** `src/shared/Config/Shop.luau`, `docs/entorno.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Pases 2x Coins y Auto Collect, y productos de los cuatro escalones de Speed, los tres paquetes
+    de monedas, Calm Refill, Instant Repair y Second Chance, creados en el universo de pruebas con
+    los precios de docs/precios.md
+  - Las pruebas gratuitas de pases quedan desactivadas
+  - Config.Shop tiene los identificadores del universo de pruebas; los de producción quedan a 0
+    hasta el sprint 7
+  - Config.Validate falla el arranque si un identificador del entorno activo es 0
+- **Verificación:** `lune run tools/check` completo; lista de pases y productos leída de vuelta
+  del universo de pruebas
+
+### R001-T075 · ShopRules: escalera de Speed y multiplicadores
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T073 · **Recorte:** no
+- **Conducta:** Las reglas de la tienda como funciones puras.
+- **Archivos:** `src/shared/Rules/ShopRules.luau`, `tests/shared/Rules/ShopRules.spec.luau`
+- **Escenarios:** E17
+- **Terminado cuando:**
+  - canBuyStep(currentStep, step) es cierto solo para el escalón siguiente al que el jugador tiene:
+    x2 sin nada, x4 con x2, x8 con x4 y x16 con x8
+  - speedMultiplier(step) devuelve 1, 2, 4, 8 o 16: vale el más alto comprado
+  - coinsMultiplier(has2x, hasVip) devuelve el factor de producción
+  - Ninguna función de la tienda recibe ni devuelve un resultado al azar
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T076 · Compras: recibos sin duplicados y pases consultados en el servidor
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T075 · **Recorte:** no
+- **Conducta:** El manejo de recibos de los productos y la aplicación de los pases en tiempo de
+  ejecución.
+- **Archivos:** `src/server/Services/Shop.luau`, `src/server/Services/Pen.luau`,
+  `tests/server/Services/Shop.spec.luau`, `tests/fakes/FakeMarketplace.luau`
+- **Escenarios:** E10, E17
+- **Terminado cuando:**
+  - Un solo ProcessReceipt, con un manejador por producto
+  - Concede y anota el PurchaseId en el perfil en el mismo bloque, guarda, y responde
+    PurchaseGranted cuando el guardado termina
+  - El mismo recibo procesado dos veces entrega una sola vez
+  - Con el jugador ausente o el perfil sin cargar responde NotProcessedYet
+  - Un recibo de un escalón de Speed cuyo anterior no está comprado no se concede ni se marca; el
+    botón no se ofrece
+  - Manejadores: paquetes de monedas por Wallet, Calm Refill, Instant Repair junto al jugador y
+    escalones de Speed
+  - 2x Coins y Auto Collect se consultan con GetPassOwnershipAsync, exigen Owned y se aplican en
+    tiempo de ejecución; con Auto Collect las monedas pasan al saldo sin pisar la placa
+  - Cada compra entregada emite Purchased(session, productKey)
+- **Verificación:** `lune run tools/check` completo; compra real de un producto con una cuenta de
+  prueba en el lugar publicado
+
+### R001-T077 · Ventana de escape y Second Chance
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T076 · **Recorte:** no
+- **Conducta:** Sustituye el escape inmediato por la ventana de la spec cuando la carga lo merece.
+- **Archivos:** `src/shared/Rules/EscapeRules.luau`, `src/server/Services/Trip.luau`,
+  `src/server/Services/Carts.luau`, `tests/shared/Rules/EscapeRules.spec.luau`,
+  `tests/server/Services/Trip.spec.luau`
+- **Escenarios:** E18
+- **Terminado cuando:**
+  - EscapeRules.opensWindow(cargo, usedThisTrip) es cierto si alguna bestia es Rare o superior o
+    tiene mutación y no se usó Second Chance en el viaje
+  - Ventana de 5 s con la carga en su sitio y las barras detenidas; nadie puede capturar esa carga
+    entretanto
+  - Si el jugador pide la compra, la ventana dura hasta que se resuelve, con un máximo de 30 s
+  - Con la compra dentro de la ventana, la carga queda dormida con Sleep a 50 y, con carro, la jaula
+    con 50 de vida
+  - Al cerrarse sin compra, la carga queda suelta
+  - Un recibo que llega con la ventana cerrada se guarda en el perfil y se aplica solo en el
+    siguiente escape que cumpla la condición, contando como el uso de ese viaje
+  - Trip.setEscapeProtection impide el escape de la carga mientras esté activo
+  - Si el jugador se desconecta con la ventana abierta y la compra en curso, la carga queda suelta y
+    el recibo, al llegar, se guarda como Second Chance
+- **Verificación:** `lune run tools/check` completo; recorrido en el lugar publicado con una
+  bestia Rare
+
+### R001-T078 · Pase VIP: etiqueta en el chat y +10 % de Speed y de producción
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T077, R001-T074 · **Recorte:** `vip`
+- **Conducta:** El tercer bloque del orden de recorte.
+- **Archivos:** `src/server/Services/Vip.luau`, `tests/server/Services/Vip.spec.luau`,
+  `src/shared/Config/Shop.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - El pase VIP existe en el universo de pruebas con su precio aprobado
+  - Con el pase: etiqueta VIP en el chat, +10 % de Speed ganado en la caminadora y +10 % de
+    producción
+  - Se consulta en el servidor y se aplica en tiempo de ejecución
+  - Con el servicio sin registrar, el resto de la tienda funciona igual
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T079 · Tutorial de seis pasos
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T073 · **Recorte:** no
+- **Conducta:** La primera sesión guiada, como una máquina de estados que escucha al resto del
+  juego.
+- **Archivos:** `src/shared/Rules/TutorialRules.luau`, `src/shared/Config/Tutorial.luau`,
+  `src/server/CrossCutting/Tutorial.luau`, `src/client/Controllers/TutorialView.luau`,
+  `tests/shared/Rules/TutorialRules.spec.luau`, `tests/server/CrossCutting/Tutorial.spec.luau`
+- **Escenarios:** E01
+- **Terminado cuando:**
+  - Seis pasos en orden: capturar, entregar en brazos, cobrar e ir a la caminadora, entrenar 30 s,
+    traer una bestia más rara con Calm y comprar una mejora
+  - TutorialRules.next(step, event) avanza solo con el hecho que corresponde al paso
+  - Los servicios de dominio no conocen al tutorial: escucha sus señales y usa sus funciones
+    públicas
+  - La bestia del paso 2 no puede escapar
+  - Una flecha señala el destino de cada paso
+  - Un jugador que ya lo terminó no lo vuelve a ver
+  - Un jugador nuevo entrega su primera bestia en menos de 2 min
+- **Verificación:** `lune run tools/check` completo; tres recorridos cronometrados con perfil
+  nuevo en el teléfono
+
+### R001-T080 · Analítica: embudo de la primera sesión, economía y eventos del viaje
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T079 · **Recorte:** no
+- **Conducta:** Lo que hay que medir desde el primer día del lanzamiento.
+- **Archivos:** `src/shared/Rules/AnalyticsMap.luau`, `src/server/CrossCutting/Analytics.luau`,
+  `tests/shared/Rules/AnalyticsMap.spec.luau`, `tests/server/CrossCutting/Analytics.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Cada paso del tutorial emite su paso del embudo de entrada con LogOnboardingFunnelStepEvent
+  - Cada cambio de Wallet emite LogEconomyEvent como fuente o sumidero, con su tipo de transacción
+  - Eventos propios con campos: TripEnd (resultado y bioma), Breakout (bioma) y Rebirth (número)
+  - En Studio no se llama al servicio de analítica: los eventos van a un registro local que las
+    pruebas leen
+  - Ningún evento lleva datos personales
+- **Verificación:** `lune run tools/check` completo; eventos vistos en el panel de analítica tras
+  jugar en el lugar publicado
+
+### R001-T081 · Perfil con compras, escalón, Second Chance guardado y tutorial: migración y ensayo
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T080 · **Recorte:** no
+- **Conducta:** Perfil versión 5.
+- **Archivos:** `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`,
+  `tests/shared/Rules/ProfileRules.spec.luau`, `tests/fixtures/profile-v4.json`
+- **Escenarios:** E10
+- **Terminado cuando:**
+  - Migración de la versión 4 a la 5 con su prueba y su fixture
+  - Identificadores de compras entregadas, con recorte a los 300 más recientes, escalón de Speed,
+    Second Chance guardados y paso del tutorial se guardan y vuelven
+  - Persistence.saveNow(session) devuelve si el guardado terminó, que es lo que espera el manejo de
+    recibos
+  - Migración ensayada en el universo de pruebas con un perfil del sprint anterior
+- **Verificación:** `lune run tools/check` completo; recorrido en el lugar publicado
+
+### R001-T082 · Panel de tienda, botón Second Chance e indicaciones del tutorial
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T074 · **Recorte:** no
+- **Conducta:** Las pantallas de la tienda y de la primera sesión.
+- **Archivos:** `src/client/UI/Panels/ShopPanel.luau`,
+  `src/client/UI/Hud/SecondChanceButton.luau`, `src/client/UI/Hud/TutorialHint.luau`,
+  `tests/client/UI/Panels/ShopPanel.spec.luau`
+- **Escenarios:** E17, E18, E01
+- **Terminado cuando:**
+  - El panel de tienda muestra cada producto con su efecto y su precio leído de Roblox
+  - La escalera de Speed muestra el escalón actual y ofrece solo el siguiente
+  - El botón Second Chance aparece durante la ventana, con la cuenta atrás
+  - Cada paso del tutorial muestra una indicación corta, sin bloquear el juego
+  - Un pase ya comprado se muestra como activo
+- **Verificación:** `lune run tools/check` completo; capturas en teléfono vertical y horizontal
+
+### R001-T083 · Subir a Roblox los iconos y sonidos que pasan por moderación
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T082 · **Recorte:** no
+- **Conducta:** Todo lo que Roblox revisa antes de mostrarlo se sube aquí, para que la moderación
+  no bloquee el lanzamiento.
+- **Archivos:** `src/shared/Config/Assets.luau`, `assets/`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Iconos de la interfaz, de los pases y de los productos, y los sonidos del juego, subidos bajo el
+    grupo
+  - Config.Assets tiene sus identificadores y ningún archivo de src/ usa un identificador suelto
+  - Cada recurso está aprobado por la moderación o sustituido
+  - Los archivos de origen están en assets/
+- **Verificación:** Lista de recursos con su estado de moderación en la nota de la tarea
+
+### R001-T084 · Cierre del sprint 6
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T078, R001-T081, R001-T083 · **Recorte:** no
+- **Conducta:** Aplica la definición de terminado de sprint de la guía.
+- **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
+- **Escenarios:** E01, E10, E17, E18
+- **Terminado cuando:**
+  - Todas las tareas del sprint terminadas y la suite en verde en la rama principal
+  - Protocolo de cuatro niveles hecho y anotado: solo en Studio, varios clientes en Studio, teléfono
+    de referencia y lugar de pruebas publicado
+  - Versión del sprint publicada en el universo de pruebas; migración ensayada si cambió el perfil
+  - Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada
+    con la del sprint anterior
+  - Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran
+    como tareas del sprint siguiente
+  - Defectos abiertos clasificados como bloqueantes o aplazados
+  - Cada producto comprado una vez con una cuenta de prueba en el lugar publicado, y un recibo
+    repetido a propósito
+- **Verificación:** Entrada del sprint 6 en acceptance-evidence.md con la salida real de `lune run
+  tools/check` completo y el recorrido de los cuatro niveles
+
+---
+
+## Sprint 7 · Acabado y lanzamiento
+
+Hito `001·S7`, del 2026-12-30 a 2027-01-01. Al terminar:
+
+- E01 a E18 con evidencia.
+- Experiencia publicada y vigilada a los 15 min, a la hora y a las 24 h.
+
+| Línea | Tareas, en orden |
+|---|---|
+| A | R001-T085, R001-T087, R001-T088 (`coleccion`), R001-T089, R001-T097 |
+| B | R001-T090, R001-T091, R001-T092, R001-T093 |
+| C | R001-T086 (usuario), R001-T094 (`coleccion`), R001-T095, R001-T096, R001-T098 |
+
+Los pasos de estas tareas se escriben en `plan-s7.md`, en R001-T085.
+
+### R001-T085 · Plan detallado del sprint 7
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T084 · **Recorte:** no
+- **Conducta:** Escribe, con superpowers:writing-plans, los pasos de cada tarea del sprint 7:
+  pruebas con sus valores, firmas exactas y comandos. Parte de lo que dejó el sprint anterior y de
+  las decisiones tomadas.
+- **Archivos:** `specs/001-lanzamiento/plan-s7.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - plan-s7.md tiene, por cada tarea del sprint, sus archivos, sus interfaces y sus pasos con
+    casillas
+  - Cada valor numérico viene de la spec o queda anotado como valor de partida en Config
+  - Los tres desarrolladores lo leyeron y el alcance del sprint queda fijado
+  - Lista de defectos aplazados de los sprints 1 a 6 repartida entre arreglar antes de publicar y
+    dejar para después
+- **Verificación:** Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin
+  ambigüedad y nombres coherentes con los sprints anteriores
+
+### R001-T086 · Universo de producción y cuestionario de madurez
+
+- **Línea:** C · **Dueño:** usuario · **Depende de:** R001-T085 · **Recorte:** no
+- **Conducta:** El usuario crea lo que hace falta para publicar de verdad.
+- **Archivos:** `docs/entorno.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Universo de producción creado bajo el grupo, con su lugar; identificadores anotados en
+    docs/entorno.md
+  - Clave de Open Cloud de usuario con permiso sobre el universo de producción, guardada como
+    secreto del entorno production de GitHub
+  - Cuestionario de madurez de la experiencia completado
+  - Servidores de 8 jugadores configurados en el lugar de producción
+  - «Studio Access to API Services» desactivado en producción
+- **Verificación:** docs/entorno.md con los identificadores de producción y sin ningún secreto
+
+### R001-T087 · Contratos del sprint 7: acciones, claves de estado, tipos y módulos
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T085 · **Recorte:** no
+- **Conducta:** Declara primero todo lo que comparten las tareas del sprint, para que después cada
+  una toque solo sus archivos: acciones de red con su esquema, claves de estado, tipos, y el
+  registro de los módulos y pantallas nuevos como esqueletos.
+- **Archivos:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`,
+  `src/shared/Types/`, `src/server/Main.server.luau`, `src/client/Main.client.luau`,
+  `src/client/UI/App.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Acción ClaimCollectionReward declarada
+  - Clave de estado collection
+  - Tipo Profile con los campos del perfil versión 6
+  - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin
+    errores
+  - ServerContext y ClientContext incluyen los módulos nuevos, tipados
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+
+### R001-T088 · Colección: registro, recompensa por bioma y guardado
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T087 · **Recorte:** `coleccion`
+- **Conducta:** El segundo bloque del orden de recorte.
+- **Archivos:** `src/shared/Rules/CollectionRules.luau`, `src/server/Services/Collection.luau`,
+  `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`,
+  `tests/shared/Rules/CollectionRules.spec.luau`, `tests/server/Services/Collection.spec.luau`,
+  `tests/fixtures/profile-v5.json`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Cada especie y cada mutación entregadas quedan anotadas en el perfil
+  - Completar las cuatro especies de un bioma permite cobrar una recompensa de monedas, una sola vez
+    por bioma
+  - isComplete(collection) es cierto con las doce especies; las Legendary y las mutaciones no
+    cuentan
+  - Migración de la versión 5 a la 6 con su prueba y su fixture; las bestias ya en el corral cuentan
+    para la colección
+  - Con el servicio sin registrar, el resto del juego funciona igual
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T089 · Balance final y tablas de precios en monedas
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T087 · **Recorte:** no
+- **Conducta:** Ajuste final de números contra las metas de ritmo de la spec.
+- **Archivos:** `src/shared/Config/Economy.luau`, `src/shared/Config/Upgrades.luau`,
+  `src/shared/Config/Rebirth.luau`, `src/shared/Config/Treadmill.luau`,
+  `src/shared/Config/Trip.luau`, `tests/balance/`, `docs/balance.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - La simulación cumple: primera mejora antes de 3 min, primer renacimiento hacia el minuto 15,
+    segundo hacia el 40, Swamp tras el primero y Canyon tras el tercero
+  - Cada renacimiento tarda más que el anterior hasta el último que quede en el alcance
+  - Ningún paquete de monedas compra de golpe más que el coste del renacimiento siguiente del
+    jugador medio
+  - Cada cambio de número queda anotado con su motivo en docs/balance.md
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T090 · Rendimiento en el teléfono de referencia
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T087 · **Recorte:** no
+- **Conducta:** Mide y arregla lo que impida los 30 fotogramas por segundo.
+- **Archivos:** `src/server/Services/World.luau`, `src/client/Controllers/BeastView.luau`,
+  `src/client/Controllers/PenView.luau`, `src/client/Controllers/CartView.luau`,
+  `docs/rendimiento.md`
+- **Escenarios:** E11
+- **Terminado cuando:**
+  - Con 8 jugadores, un viaje de vuelta desde el bioma más lejano del alcance se mantiene en 30
+    fotogramas por segundo o más en el teléfono de referencia
+  - Ningún fotograma de más de 100 ms durante el viaje
+  - La memoria de Luau no crece tras 10 min de partida
+  - Cada sistema aparece con su etiqueta en el MicroProfiler y ninguno pasa de 1,5 ms en el teléfono
+  - Medición anotada en docs/rendimiento.md, con lo que se arregló
+- **Verificación:** Sesión de 10 min con 8 jugadores medida con MicroProfiler y la consola de
+  desarrollador
+
+### R001-T091 · Sonido y efectos finales
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T090 · **Recorte:** no
+- **Conducta:** El repaso sonoro y de efectos de todo el juego.
+- **Archivos:** `src/client/Controllers/Audio.luau`, `src/client/Controllers/Effects.luau`,
+  `src/shared/Config/Sounds.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Suenan: ronquido, tropiezo, bestia inquieta, rabieta de escape, captura, entrega, cobro de
+    monedas, caminadora, renacimiento y compra
+  - Música de fondo con volumen propio, y un ajuste para silenciar música y efectos por separado
+  - Los efectos cosméticos corren solo en el cliente y se reciclan
+- **Verificación:** `lune run tools/check` completo; recorrido completo en el teléfono con sonido
+
+### R001-T092 · Teclado y mando
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T091 · **Recorte:** no
+- **Conducta:** El juego se puede jugar entero sin pantalla táctil.
+- **Archivos:** `src/client/Controllers/Input.luau`, `tests/client/Controllers/Input.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Capture, Sprint y Calm tienen tecla y botón de mando, y cada botón de pantalla muestra el que
+    corresponde al dispositivo en uso
+  - Todos los paneles se recorren y se cierran con teclado y con mando, con el foco siempre visible
+- **Verificación:** `lune run tools/check` completo; recorrido completo con teclado y con mando
+
+### R001-T093 · Repaso de autoridad: cada rechazo de E09 con su prueba
+
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T092 · **Recorte:** no
+- **Conducta:** Recorre todas las acciones de red y comprueba que ninguna acepta lo que no debe.
+- **Archivos:** `tests/security/`, `src/server/Services/NetRouter.luau`
+- **Escenarios:** E09
+- **Terminado cuando:**
+  - Una prueba por acción de Infra/Net/Actions con: argumentos de tipo erróneo, fuera de rango,
+    desde lejos, sobre algo ajeno y repetida
+  - Entregar desde lejos, capturar con los brazos ocupados, entrenar en la caminadora de otro,
+    cobrar el corral de otro y comprar sin saldo dejan el estado igual
+  - Cien peticiones por segundo de la misma acción no cambian el estado más que una dentro del
+    límite
+  - Cada rechazo queda contado por motivo, sin datos personales
+- **Verificación:** `lune run tools/check` completo; sesión con un cliente modificado en el lugar
+  publicado
+
+### R001-T094 · Panel de colección
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T087 · **Recorte:** `coleccion`
+- **Conducta:** Sale con el servicio de colección.
+- **Archivos:** `src/client/UI/Panels/CollectionPanel.luau`,
+  `tests/client/UI/Panels/CollectionPanel.spec.luau`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Muestra cada especie por bioma, conseguida o en silueta, y cada mutación con su probabilidad
+  - Muestra el progreso por bioma y el botón de cobrar la recompensa cuando toca
+- **Verificación:** `lune run tools/check` completo; capturas en teléfono vertical y horizontal
+
+### R001-T095 · Repaso final de la interfaz
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T087 · **Recorte:** no
+- **Conducta:** Todas las pantallas, una por una, contra el anti-objetivo de la interfaz plana.
+- **Archivos:** `src/client/UI/`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Cada pantalla y cada elemento del HUD tiene textura, estados de pulsación y de foco, animación y
+    efectos
+  - Nada queda tapado por el recorte de la pantalla ni por los controles de Roblox, en teléfono
+    vertical y horizontal, tableta y PC
+  - Las correcciones del usuario a las capturas de los sprints 1 a 6 están aplicadas o respondidas
+  - Todo el texto del jugador sale de una sola tabla y está en inglés de EE. UU.
+- **Verificación:** `lune run tools/check` completo; capturas de todas las pantallas en los cuatro
+  tamaños, enviadas al usuario
+
+### R001-T096 · Página del juego, traducción automática y búsqueda del nombre
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T095, R001-T086 · **Recorte:** no
+- **Conducta:** Lo que ve alguien antes de entrar.
+- **Archivos:** `docs/lanzamiento.md`, `assets/page/`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - Icono y tres miniaturas hechos con escenas reales del juego, subidos y aprobados por la
+    moderación
+  - Descripción en inglés que nombra solo lo que el juego tiene
+  - Traducción automática activada para español y portugués
+  - Búsqueda de «Don't Wake the Beast» repetida dentro de Roblox y su resultado anotado; si hay un
+    juego con ese nombre, el usuario decide antes de publicar
+  - Todo queda descrito en docs/lanzamiento.md
+- **Verificación:** Página del universo de producción revisada por el usuario
+
+### R001-T097 · Evidencia de aceptación E01 a E18
+
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T093, R001-T092, R001-T095 · **Recorte:** no
+- **Conducta:** Recorre los dieciocho escenarios en el lugar de pruebas publicado y anota el
+  resultado de cada uno.
+- **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`
+- **Escenarios:** E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15, E16, E17, E18
+- **Terminado cuando:**
+  - E01 a E18 con PASA, PARCIAL o FALLA y su evidencia; los escenarios de un bloque recortado quedan
+    anotados como fuera del alcance
+  - Los ocho invariantes de la spec comprobados, cada uno con la prueba que lo cubre
+  - Protocolo de cuatro niveles hecho sobre la versión candidata
+- **Verificación:** acceptance-evidence.md completo; `lune run tools/check` completo sobre la
+  versión candidata
+
+### R001-T098 · Publicar y vigilar el lanzamiento
+
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T097, R001-T096 · **Recorte:** no
+- **Conducta:** La apertura al público. Solo se ejecuta cuando el usuario la pide.
+- **Archivos:** `src/shared/Config/Shop.luau`, `docs/lanzamiento.md`, `docs/entorno.md`
+- **Escenarios:** ninguno
+- **Terminado cuando:**
+  - El usuario pide publicar en el chat para esta ejecución
+  - Pases y productos creados en el universo de producción con los precios aprobados, y sus
+    identificadores en Config.Shop
+  - Migraciones ensayadas, plan de reversión escrito y un desarrollador disponible las dos horas
+    siguientes
+  - Versión candidata publicada en producción y experiencia abierta al público
+  - Revisión a los 15 min, a la hora y a las 24 h: errores de servidor y de cliente, fallos de
+    guardado, embudo de entrada y compras con error
+  - Si los fallos de guardado pasan del 1 % de las sesiones, se revierte a la versión anterior
+- **Verificación:** Entrada de lanzamiento en docs/lanzamiento.md con la hora de publicación y las
+  tres revisiones
