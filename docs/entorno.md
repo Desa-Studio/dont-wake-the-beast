@@ -31,19 +31,19 @@ siempre al universo de pruebas.
 
 ## Clave de Open Cloud
 
-- Variable de entorno y secreto de GitHub: `ROBLOX_OPEN_CLOUD_API_KEY`. En GitHub vive en el
-  entorno `staging`.
+- Variable de entorno y secreto de GitHub: `ROBLOX_OPEN_CLOUD_API_KEY`. En GitHub hay dos, uno
+  por entorno: el de `staging` publica y el de `ci` corre las pruebas.
 - La crea un usuario desde su cuenta, no desde el grupo: la API de publicación de lugares no
   acepta claves de grupo.
-- Permisos, todos limitados a la experiencia de pruebas:
+- Permisos de la clave de `staging`, todos limitados a la experiencia de pruebas:
   - `universe:publish`: publicar una versión nueva del lugar. Es el que usa `tools/publish`.
   - `universe-places:write`: guardar una versión sin publicarla.
   - `universe.place.luau-execution-session:read` y `:write`: correr las pruebas por Open Cloud.
   - `universe-datastores.objects:read`, `:create`, `:update` y `:list`: pruebas de guardado.
-- La integración continua usa de esa clave solo `universe-places:write` y los dos de
-  `luau-execution-session`. Hoy comparte la clave y el entorno `staging` con la publicación, así
-  que cualquier rama que se sube a GitHub corre con una clave que además publica y lee datos
-  guardados.
+- La integración continua tiene su propia clave, `dwtb-ci`, guardada con el mismo nombre de
+  secreto en el entorno `ci` de GitHub. Solo lleva `universe-places:write` y
+  `universe.place.luau-execution-session:read` y `:write`, limitados a la experiencia de pruebas:
+  una rama que se sube a GitHub no puede publicar ni tocar datos guardados con ella.
 - Las corridas por Open Cloud, las de GitHub y las de un equipo local con `--backend open-cloud`,
   comparten el lugar de integración continua. Cada una sube su propia versión del lugar y corre
   contra esa versión, así que pueden coincidir; lo que comparten es el límite de cinco tareas por
