@@ -790,7 +790,8 @@
       "acceptance": [
         "ci.yml instala las herramientas con Rokit y los paquetes con Wally, y ejecuta `lune run tools/check`",
         "Las pruebas corren en una sola tarea de Open Cloud por ejecución, contra el universo de pruebas",
-        "Un push con una prueba rota deja la ejecución en rojo; el mismo push corregido la deja en verde"
+        "Un push con una prueba rota deja la ejecución en rojo; el mismo push corregido la deja en verde",
+        "Rokit se instala en CI desde una versión fijada, por acción con su SHA o por release con su suma; ningún paso descarga y ejecuta un instalador de una rama sin fijar"
       ],
       "verify": "Dos ejecuciones de CI enlazadas en la nota: una en rojo provocada y una en verde",
       "scenario_ids": [],
@@ -880,6 +881,7 @@
         "Los tres desarrolladores tienen el plugin LihFolk Vault V2 en la versión 2.5.0, instalado desde la copia auditada de kit-folk/ y con las notas extraídas; AGENTS.md dice que las dudas de plataforma se buscan en el vault y que la guía manda donde difieran",
         "AGENTS.md recoge las condiciones de docs/kit-auditoria/README.md: paquetes fuera del repositorio, instalación a mano sin pegar al agente los textos de instalación, Blender con --factory-startup desde una carpeta de trabajo, y el Luau de terceros como referencia que se reescribe en --!strict",
         "`git ls-files kit-folk` no devuelve nada y ningún archivo de un paquete está en el historial",
+        "En la copia de kit-folk/ están hechas las dos ediciones de docs/kit-auditoria/README.md: sin respaldo de sys.path hacia ~/.claude/skills en los 23 scripts del paquete de modelos y sin la línea 5 de scripts/forest_props.py de las caminadoras",
         "Una bestia de prueba, exportada como una sola malla de 2.500 triángulos o menos con textura de 512 px, se ve en el teléfono de referencia dormida y con rabieta, animada desde el cliente y sin Humanoid",
         "La caminadora Boxcar del paquete está en el universo de pruebas, subida bajo el grupo, con la cinta solo visual, el atlas reducido a 512 px y sin bucles por instancia; se ve en el teléfono de referencia",
         "trials/D43-recursos-folk.md anota el resultado de las dos pruebas con sus capturas, los triángulos y el tiempo de fotograma medidos",

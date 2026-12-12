@@ -1,8 +1,8 @@
 # Auditoría del kit de recursos FOLK
 
-Auditoría del 2026-12-11 de los paquetes descargados en `kit-folk/`. Se leyeron sus archivos; no se
-ejecutó ninguno. Cada informe de esta carpeta dice qué se leyó entero, qué se revisó solo buscando
-patrones de riesgo y qué quedó sin revisar.
+Auditoría de los paquetes descargados en `kit-folk/`, en dos pasadas: la del 2026-12-11 (informes
+01 a 05) y la del 2026-12-12, que cerró lo que la primera dejó sin cubrir
+([06](06-cobertura-completa.md)). Se leyeron sus archivos; no se ejecutó ninguno.
 
 ## Veredicto
 
@@ -40,8 +40,15 @@ traseras en Luau ni archivos ejecutables.
    directamente y el MCP de Studio usan una cuenta con sesión iniciada.
 8. **El Luau de terceros es referencia.** Lo que entra a `src/` se reescribe en `--!strict` y pasa
    `lune run tools/check`.
-9. **Antes de ejecutar un script de un paquete, se lee.** La mayoría se revisó por patrones, no
-   línea a línea.
+9. **Dos ediciones en la copia de `kit-folk/` antes de usar los paquetes.** Quitar el respaldo de
+   `sys.path` hacia `~/.claude/skills/...` en los 23 scripts de ejemplo del paquete de modelos, y
+   la línea 5 de `scripts/forest_props.py` de las caminadoras, que añade una carpeta de fuera del
+   paquete.
+10. **Las recetas de automatización del vault no se copian.** El vault se consulta para datos de
+    plataforma. Sus recetas de servidores locales, de carga de código por red con `loadstring` y
+    de instalación en integración continua pasan antes por la guía de ingeniería.
+11. **Donde dos notas del vault choquen, vale la más reciente y específica;** donde el vault y la
+    guía difieran, vale la guía.
 
 ## Licencias
 
@@ -81,7 +88,11 @@ traseras en Luau ni archivos ejecutables.
 
 ## Lo que la auditoría no cubre
 
-- Las 1.300 notas del vault y su paquete de recursos de 1,3 GB, que no se extrajeron.
-- El contenido de `treadmill_set.blend`.
-- La mayoría de los scripts de Python, revisados por búsqueda de patrones.
-- Ninguna prueba en Studio, en Blender ni en un teléfono.
+La segunda pasada leyó línea a línea los 235 scripts, analizó los once archivos `.blend` y
+revisó las notas y el paquete de recursos del vault. Queda sin cubrir:
+
+- El cuerpo completo de las 1.333 notas del vault: se escanearon todas y se leyeron enteras 27,
+  más el contexto de cada coincidencia del escáner.
+- Las afirmaciones del vault más allá de los 16 datos de plataforma comparados.
+- El comportamiento al ejecutar: nada se probó en Blender, en Studio ni en un teléfono. Eso ocurre
+  en R001-T009.
