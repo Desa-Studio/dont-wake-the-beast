@@ -1,0 +1,4 @@
+#!/bin/sh
+# Full gate before every push: format, lint, types, architecture, tests and build.
+# Enable once per clone with `git config core.hooksPath .githooks`.
+exec lune run tools/check

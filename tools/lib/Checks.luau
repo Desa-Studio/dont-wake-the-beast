@@ -21,10 +21,11 @@ local FILE_WARNING_LINES = 300
 local FILE_ERROR_LINES = 400
 local FUNCTION_MAX_LINES = 50
 
-local ENTRY_POINTS = table.freeze({
+local ENTRY_POINTS: { [string]: boolean } = {
 	["src/server/Main.server.luau"] = true,
 	["src/client/Main.client.luau"] = true,
-})
+}
+table.freeze(ENTRY_POINTS)
 
 local PURE_FOLDERS = table.freeze({ "src/shared/Rules/", "src/shared/Config/" })
 
@@ -258,7 +259,7 @@ end
 -- Runs every rule over `files`.
 function Checks.all(files: { SourceFile }): { Violation }
 	local found: { Violation } = {}
-	local rules = {
+	local rules: { (files: { SourceFile }) -> { Violation } } = {
 		Checks.checkEntryPoints,
 		Checks.checkLayers,
 		Checks.checkCycles,

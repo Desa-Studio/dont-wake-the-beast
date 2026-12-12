@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fast gate before every commit: format and lint.
+# Enable once per clone with `git config core.hooksPath .githooks`.
+exec lune run tools/check -- --fast

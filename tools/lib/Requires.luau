@@ -22,7 +22,7 @@ local LAYERS = table.freeze({
 })
 
 -- Instance name of each Rojo mount, and the folder it comes from. `false` marks third-party code.
-local MOUNTS: { [string]: string | false } = table.freeze({
+local MOUNTS: { [string]: string | false } = {
 	Shared = "src/shared",
 	Server = "src/server",
 	Client = "src/client",
@@ -30,10 +30,13 @@ local MOUNTS: { [string]: string | false } = table.freeze({
 	Packages = false,
 	DevPackages = false,
 	Vendor = false,
-})
+}
+table.freeze(MOUNTS)
 
-local CHILD_LOOKUPS =
-	table.freeze({ WaitForChild = true, FindFirstChild = true, GetService = true })
+local CHILD_LOOKUPS: { [string]: boolean } =
+	{ WaitForChild = true, FindFirstChild = true, GetService = true }
+table.freeze(CHILD_LOOKUPS)
+
 local MAX_ALIAS_DEPTH = 8
 
 -- Returns the layer (0 to 5) of a path relative to the repository root, or nil outside the layers.

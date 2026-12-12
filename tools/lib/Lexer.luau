@@ -16,7 +16,7 @@ type Frame = { isFunction: boolean, line: number, pendingIfExpressions: number }
 local Lexer = {}
 
 -- Words that are followed by an expression, so an `if` right after them is an if-expression.
-local EXPRESSION_LEADERS = table.freeze({
+local EXPRESSION_LEADERS: { [string]: boolean } = {
 	["return"] = true,
 	["and"] = true,
 	["or"] = true,
@@ -26,16 +26,18 @@ local EXPRESSION_LEADERS = table.freeze({
 	["while"] = true,
 	["if"] = true,
 	["elseif"] = true,
-})
+}
+table.freeze(EXPRESSION_LEADERS)
 
 -- Symbols that can end a statement, so an `if` right after them starts a new statement.
-local STATEMENT_ENDERS = table.freeze({
+local STATEMENT_ENDERS: { [string]: boolean } = {
 	[")"] = true,
 	["]"] = true,
 	["}"] = true,
 	[";"] = true,
 	["..."] = true,
-})
+}
+table.freeze(STATEMENT_ENDERS)
 
 local function countNewlines(text: string): number
 	local _, count = string.gsub(text, "\n", "")

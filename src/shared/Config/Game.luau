@@ -2,8 +2,8 @@
 -- Game-wide constants: the title shown to players and the server size.
 
 export type GameConfig = {
-	Title: string,
-	MaxPlayers: number,
+	read Title: string,
+	read MaxPlayers: number,
 }
 
 local Game: GameConfig = table.freeze({

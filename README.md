@@ -19,6 +19,32 @@ rojo serve       # sirve default.project.json a Studio
 
 `rojo serve test.project.json` sirve además `tests/` y los paquetes de desarrollo.
 
+Una vez por máquina:
+
+```sh
+lune setup                             # tipos de Lune, para analizar tools/
+git config core.hooksPath .githooks    # puerta rápida al commitear y completa al hacer push
+```
+
+## Puerta de calidad
+
+```sh
+lune run tools/check             # formato, linter, tipos, arquitectura, pruebas y construcción
+lune run tools/check -- --fast   # solo formato y linter
+```
+
+Una tarea está terminada cuando `lune run tools/check` pasa completo. Se detiene en el primer paso
+que falla y devuelve su código de salida.
+
+- **Tipos.** `luau-lsp analyze` con el analizador nuevo, fijado en `.luau-analyze.json`. La primera
+  vez descarga a `.cache/` las definiciones de Roblox de la misma versión que `luau-lsp`.
+- **Pruebas.** `lune run tools/tests/arch.test` y `jest-roblox --backend studio-cli`, que abre
+  Roblox Studio oculto: Studio tiene que estar instalado y con la sesión iniciada. Una corrida
+  tarda unos 20 s. Para una sola prueba: `jest-roblox -t "<nombre>"`; para un archivo:
+  `jest-roblox --testPathPattern <ruta>`.
+- **Otro backend.** `lune run tools/check -- --backend open-cloud` corre las pruebas por Open
+  Cloud, como hace la integración continua.
+
 ## Estructura
 
 | Ruta | Qué hay |
@@ -31,4 +57,5 @@ rojo serve       # sirve default.project.json a Studio
 | `vendor` | Código de terceros fijado a un commit |
 | `specs` | Una carpeta por spec, con su plan, sus decisiones y sus pruebas técnicas |
 
-`Packages/`, `DevPackages/`, `build/` y `sourcemap.json` se generan y quedan fuera de git.
+`Packages/`, `DevPackages/`, `build/`, `sourcemap.json`, `.cache/` y `.jest-roblox/` se generan y
+quedan fuera de git.

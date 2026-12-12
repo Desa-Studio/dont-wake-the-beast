@@ -1,0 +1,8 @@
+{
+	"luau-lsp.platform.type": "roblox",
+	"luau-lsp.fflags.override": {
+		"LuauSolverV2": "true"
+	},
+	"luau-lsp.diagnostics.strictDatamodelTypes": true,
+	"luau-lsp.ignoreGlobs": ["tools/tests/fixtures/**", "Packages/**", "DevPackages/**"]
+}
