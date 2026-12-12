@@ -9,6 +9,18 @@ local ExampleRules = require(ReplicatedStorage.Shared.Rules.ExampleRules)
 -- Decide: which hand-made doubles the test needs (tests/fakes/): FakeClock, FakePlayers...
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
+-- Decide: a service or controller keeps its state in the module, so its spec loads a fresh copy
+-- for every test and boots it the way Main does, with fakes as dependencies and as peers:
+--     local Example: Context.ExampleService
+--     beforeEach(function()
+--         jest.resetModules()
+--         Example = require(ServerScriptService.Server.Services.Example)
+--     end)
+--     Lifecycle.run({ Example }, { players = FakePlayers.new():asService() })
+-- A module required at the top of the file is not the copy the fresh service requires: read
+-- shared state such as `Log.counter` from a copy required after `jest.resetModules()`.
+-- See tests/server/Services/PlayerSession.spec.luau.
+
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
