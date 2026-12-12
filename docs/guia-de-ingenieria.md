@@ -39,7 +39,7 @@ Cada elección lleva su estado:
 | Red | Capa propia `Infra/Net`, tipada, con todas las acciones en un archivo | Criterio propio | Blink 0.18.9 o Zap 0.6.29 |
 | Estado del jugador hacia el cliente | Réplica propia tras la interfaz `PlayerStateSync` | Criterio propio | Charm 0.11.1 con charm-sync 0.4.1 |
 | Estado del mundo hacia el cliente | Instancias, atributos y etiquetas de CollectionService | Verificado como mecanismo nativo | — |
-| Interfaz | react-lua 17.2.1 | Verificado: sin versiones desde 2024-12, API estable | Vide 0.4.1 |
+| Interfaz | Piezas base propias, portadas de Stud UI Clean (licencia MIT); sin librería de interfaz | Decisión del usuario (D44); el porte está por hacer | — |
 | Limpieza y señales | Trove 1.8.0 y Signal 2.0.3 | Verificado | — |
 | Física del viaje | Modo Server Authority de Roblox | Publicado el 2026-07-09; caso del carro por probar | El cliente mueve el carro y el servidor lo vigila |
 | Compras | `ProcessReceipt` con registro del `PurchaseId` en el perfil | Verificado | `BindReceiptHandler`, a evaluar tras el lanzamiento |
@@ -96,6 +96,20 @@ specs/                     una carpeta por spec, con su decisions.md
     de un registro. Los tipos de criatura son entradas de datos.
 
 Plantillas de servicio, de módulo de reglas y de máquina de estados: informe 03.
+
+### Interfaz
+
+1. Las pantallas se montan con las piezas de `UI/Primitives`, portadas de Stud UI Clean: botón,
+   ventana, texto, barra de progreso, casilla, icono y aviso.
+2. Una pieza se crea con una función que devuelve un asa tipada: sus funciones de actualización y
+   `destroy()`. Actualizar un dato cambia propiedades de la pieza; no la reconstruye.
+3. Una pantalla se suscribe al estado de solo lectura del cliente y llama a las funciones de
+   actualización de sus piezas. Envía intenciones a un controlador.
+4. Todo lo que gira, late o se balancea se anima desde un único bucle de `UI/Motion`.
+5. Cada pieza interactiva tiene estado de reposo, de pulsación y de foco, y se recorre con mando.
+6. Texturas e iconos son copias propias subidas bajo el grupo; sus identificadores viven en
+   `UI/Assets.luau`.
+7. Los nombres de las instancias van en inglés.
 
 ### Patrones del dominio
 
@@ -301,7 +315,8 @@ Donde un informe y esta guía difieren, vale la guía:
 
 - **Informe 02:** las pruebas corren con `jest-roblox`, porque Jest-Lua solo corre dentro de
   Roblox. Los paquetes se instalan con Wally. Las carpetas siguen la estructura de esta guía.
-- **Informe 03:** react-lua 17.2.1 es del 2024-12-04. El archivo de Knit no trae una
+- **Informe 03:** la interfaz no usa react-lua; se construye con piezas propias portadas de Stud UI
+  Clean (D44). El archivo de Knit no trae una
   recomendación fechada de su autor; el hilo de abril de 2025 es de otra persona. El estado del
   jugador usa la réplica propia. El tamaño de módulo es el de esta guía.
 - **Informe 04:** la capa de red es propia; el ejemplo de Zap está escrito de memoria. El límite

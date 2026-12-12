@@ -45,7 +45,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Escenarios:** ninguno
 - **Aceptación:**
   - rokit.toml fija rojo 7.7.1, luau-lsp 1.70.1, selene 0.33.0, StyLua 2.6.0, lune 0.11.2, wally 0.3.2 y jest-roblox 0.4.12
-  - wally.toml declara Trove 1.8.0, Signal 2.0.3, react y react-roblox 17.2.1 y, como dependencias de desarrollo, jest y jest-globals 3.10.0; wally.lock está en git
+  - wally.toml declara Trove 1.8.0 y Signal 2.0.3 y, como dependencias de desarrollo, jest y jest-globals 3.10.0; wally.lock está en git
   - default.project.json construye el juego con src/shared, src/server, src/client, Packages y vendor; test.project.json añade tests
   - `rojo build default.project.json -o build/game.rbxl` termina con código 0
   - Config.Game expone Title = "Don't Wake the Beast!" y MaxPlayers = 8, congelado
@@ -290,10 +290,13 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Alcance:** `src/client/UI/`, `tests/client/UI/`
 - **Escenarios:** ninguno
 - **Aceptación:**
-  - Theme define colores, tamaños, fuentes, radios y tiempos de animación en una tabla congelada
-  - Primitives contiene Button, Panel, Label, ProgressBar, Icon y Toast, cada uno en su archivo de 150 líneas o menos
-  - Cada pieza interactiva tiene textura, estado de reposo, de pulsación y de foco, y una animación al cambiar de estado
-  - ProgressBar actualiza su valor con un binding, sin volver a dibujar el árbol
+  - Theme reúne en una tabla congelada los colores, los temas de botón, las ocho rarezas, las fuentes, los tamaños y los tiempos de animación, portados de los tokens de Stud UI Clean
+  - Primitives contiene Button (estilos Stud, Glossy y Chunky), Window, Label, ProgressBar, ItemSlot, Icon y Toast; cada archivo va en --!strict, tiene 200 líneas o menos y nombra sus instancias en inglés
+  - Cada pieza se crea con una función que devuelve un asa tipada con sus funciones de actualización y destroy(); ProgressBar.setValue mueve la barra sin reconstruir la pieza
+  - Motion aplica pulsación, soltado, apertura con rebote y cierre con los tiempos de Theme, y anima desde un único bucle todo lo que gira o late
+  - Cada pieza interactiva tiene textura, estado de reposo, de pulsación y de foco, y todas se recorren con mando
+  - Tras destroy() no queda ninguna conexión ni instancia de la pieza
+  - Las texturas (bloques, destello, cabecera y paneles de rareza) son copias propias subidas bajo el grupo, con sus identificadores en UI/Assets.luau; en src/ no queda ningún identificador de recurso ajeno
   - App.luau monta las pantallas de una lista declarada en un solo sitio
   - Áreas táctiles de 44 px o más; nada depende de pasar el cursor por encima
   - Capturas PNG de la galería de piezas en teléfono vertical y horizontal, enviadas al usuario como archivo

@@ -21,8 +21,8 @@ carros.
   el cliente calcula lo que dibuja con la misma regla.
 
 **Stack:** Luau estricto con Rojo 7.7.1; Jest-Lua con `jest-roblox`; luau-lsp, Selene y StyLua;
-Lune para los scripts del repositorio; Wally para los paquetes; ProfileStore, react-lua, Trove y
-Signal. La norma es [docs/guia-de-ingenieria.md](../../docs/guia-de-ingenieria.md).
+Lune para los scripts del repositorio; Wally para los paquetes; ProfileStore, Trove y Signal;
+piezas de interfaz propias, portadas de Stud UI Clean. La norma es [docs/guia-de-ingenieria.md](../../docs/guia-de-ingenieria.md).
 
 **Spec:** [spec.md](spec.md) y [decisions.md](decisions.md) (D01–D31). Las decisiones de
 constructor de este plan son D32 a D35. Las seis pruebas técnicas del sprint 1 tienen reservadas
@@ -293,8 +293,7 @@ Hito `001·S1`, del 2026-12-12 a 2026-12-14. Al terminar:
   `StyLua 2.6.0`, `lune 0.11.2`, `wally 0.3.2` y `jest-roblox-cli 0.4.12`. Correr `rokit install`.
   Se espera: las siete herramientas instaladas.
 - [ ] **Paso 2:** `wally.toml` con `[dependencies]` `Trove = "sleitnick/trove@1.8.0"`,
-  `Signal = "sleitnick/signal@2.0.3"`, `React = "jsdotlua/react@17.2.1"`,
-  `ReactRoblox = "jsdotlua/react-roblox@17.2.1"` y `[dev-dependencies]`
+  `Signal = "sleitnick/signal@2.0.3"` y `[dev-dependencies]`
   `Jest = "jsdotlua/jest@3.10.0"`, `JestGlobals = "jsdotlua/jest-globals@3.10.0"`. Correr
   `wally install`. Se espera: `Packages/`, `DevPackages/` y `wally.lock`.
 - [ ] **Paso 3:** los dos proyectos de Rojo con el árbol de arriba y
@@ -887,43 +886,67 @@ Hito `001·S1`, del 2026-12-12 a 2026-12-14. Al terminar:
 ### R001-T018 · Piezas base de la interfaz, con acabado
 
 - **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T010, R001-T008 · **Recorte:** no
-- **Conducta:** El tema y las piezas con las que se montan todas las pantallas. Nacen con textura,
-  estados y animación, para que ninguna pantalla posterior sea plana.
+- **Conducta:** El tema y las piezas con las que se montan todas las pantallas: un porte de Stud
+  UI Clean a nuestro estándar, sin librería de interfaz (D44). Nacen con textura, estados y
+  animación, para que ninguna pantalla posterior sea plana.
 - **Verificación:** `lune run tools/check` completo; capturas de la galería
 
 **Archivos:**
-- Crear: `src/client/UI/Theme.luau`; `Button`, `Panel`, `Label`, `ProgressBar`, `Icon` y `Toast`
-  en `src/client/UI/Primitives/`; `src/client/UI/Gallery.luau`; pruebas en
-  `tests/client/UI/Primitives/`
+- Crear: `src/client/UI/Theme.luau`, `src/client/UI/Assets.luau`, `src/client/UI/Motion.luau`;
+  `Button`, `Window`, `Label`, `ProgressBar`, `ItemSlot`, `Icon` y `Toast` en
+  `src/client/UI/Primitives/`; `src/client/UI/Gallery.luau`; pruebas en `tests/client/UI/`
 - Modificar: `src/client/UI/App.luau`
+- Leer antes: `docs/kit-auditoria/05-interfaz.md` y, en la copia auditada del kit
+  (`kit-folk/_audit/stud-ui-clean/`), `src/StudUI.luau`, `src/StudMotion.luau`,
+  `references/design-tokens.md` y `references/components.md`
 
 **Interfaces:**
-- Produce `Theme`: tabla congelada con `Colors`, `Sizes`, `Fonts`, `Radii` y `Motion`.
-- Produce los componentes, con estas props:
-  `Button { text: string, icon: string?, disabled: boolean?, progress: Binding<number>?, onActivated: () -> () }`;
-  `Panel { title: string, onClose: (() -> ())?, children }`;
-  `Label { text: string, size: "small" | "body" | "title" }`;
-  `ProgressBar { value: Binding<number>, tone: "calm" | "warn" | "danger" }`;
-  `Icon { name: string, size: number }`; `Toast { text: string, tone: "info" | "good" | "bad" }`.
-- Produce `App.screens`: lista de `{ name: string, component: Component, layer: "hud" | "panel" }`,
-  que es el único sitio donde se registran pantallas.
+- Produce `Theme`: tabla congelada con `Colors`, `ButtonThemes`, `Rarities`, `Fonts`, `Sizes` y
+  `Motion`.
+- Produce `Assets`: tabla congelada de identificadores propios, `Textures` e `Icons`.
+- Produce las piezas. Cada una es `Pieza.new(parent: Instance, props) -> Handle`, y todo asa tiene
+  `instance` y `destroy()`:
+  `Button.new(parent, { text: string, theme: string, style: "Stud" | "Glossy" | "Chunky", icon: string?, onActivated: () -> () })`
+  con `setText`, `setDisabled` y `setTheme`;
+  `Window.new(parent, { title: string, header: string, icon: string?, onClose: (() -> ())? })`
+  con `body`, `open()` y `close()`;
+  `Label.new(parent, { text: string, size: "small" | "body" | "title" })` con `setText`;
+  `ProgressBar.new(parent, { tone: "calm" | "warn" | "danger" })` con `setValue(0..1)` y `setText`;
+  `ItemSlot.new(parent, { icon: string, rarity: string? })` con `setQuantity` y `setSelected`;
+  `Icon.new(parent, { name: string, size: number })`;
+  `Toast.show(text: string, tone: "info" | "good" | "bad")`.
+- Produce `Motion`: `bindButton(handle)`, `openWindow(handle)`, `closeWindow(handle)`,
+  `spin(instance)`, `pulse(instance)` y `start()`, con un único bucle.
+- Produce `App.screens`: lista de
+  `{ name: string, layer: "hud" | "panel", build: (parent: Instance, ctx) -> Handle }`, que es el
+  único sitio donde se registran pantallas.
 
-- [ ] **Paso 1: pruebas que fallan.**
+- [ ] **Paso 1: texturas propias.** Crear las texturas de bloques, destello, cabecera y los ocho
+  paneles de rareza con las herramientas del equipo, subirlas bajo el grupo y anotar sus
+  identificadores en `Assets.luau`. El kit trae solo identificadores de la cuenta de su autor.
+- [ ] **Paso 2: pruebas que fallan.**
   - `it("Button calls onActivated once per activation and not while disabled")`;
   - `it("Button shows its pressed state while held and returns to rest")`;
-  - `it("ProgressBar follows its binding without re-rendering the parent")`;
-  - `it("Panel calls onClose from its close button")`;
-  - `it("every interactive primitive has a touch area of at least 44 px")`.
-- [ ] **Paso 2: correr.** Se espera FAIL.
-- [ ] **Paso 3: implementar** `Theme` y las seis piezas, cada una en 150 líneas o menos. Cada pieza
-  interactiva lleva textura, borde, estado de reposo, de pulsación y de foco, y una animación con
-  los tiempos de `Theme.Motion`.
-- [ ] **Paso 4:** `App.luau` monta `App.screens` por capas, y `Gallery.luau` muestra todas las
+  - `it("ProgressBar.setValue moves the fill without creating instances")`;
+  - `it("Window calls onClose from its close button")`;
+  - `it("every interactive primitive is selectable with a gamepad")`;
+  - `it("every interactive primitive has a touch area of at least 44 px")`;
+  - `it("destroy leaves no connection and no instance behind")`;
+  - `it("Motion drives every spinning and pulsing instance from one connection")`.
+- [ ] **Paso 3: correr.** Se espera FAIL.
+- [ ] **Paso 4: portar** `Theme` desde los tokens del kit y las siete piezas desde sus
+  constructores, cada una en `--!strict`, en 200 líneas o menos y con nombres de instancia en
+  inglés. Conservar las capas que dan el aspecto: contorno, borde inferior, cara con degradado,
+  brillos, textura de bloques y texto con contorno teñido y copia desplazada.
+- [ ] **Paso 5: portar** `Motion` con los tiempos de `Theme.Motion`, un solo bucle y foco de mando
+  (`Selectable`, imagen de selección y orden de navegación).
+- [ ] **Paso 6:** `App.luau` monta `App.screens` por capas, y `Gallery.luau` muestra todas las
   piezas en todos sus estados, solo en Studio.
-- [ ] **Paso 5: correr** `lune run tools/check`. Se espera PASS.
-- [ ] **Paso 6:** capturar la galería en teléfono vertical y horizontal y enviar los PNG al usuario
-  como archivo.
-- [ ] **Paso 7: commit** `feat(001): piezas base de la interfaz (R001-T018)`.
+- [ ] **Paso 7: correr** `lune run tools/check`. Se espera PASS. Comprobar con
+  `grep -rn "rbxassetid" src/` que todo identificador sale de `Assets.luau`.
+- [ ] **Paso 8:** comparar la galería con las capturas de referencia del kit; capturarla en
+  teléfono vertical y horizontal y enviar los PNG al usuario como archivo.
+- [ ] **Paso 9: commit** `feat(001): piezas base de la interfaz, portadas de Stud UI Clean (R001-T018)`.
 
 ### R001-T019 · Capturar, cargar en brazos y entregar en el corral
 

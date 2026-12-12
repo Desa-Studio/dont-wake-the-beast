@@ -12,7 +12,7 @@ patrones de riesgo y qué quedó sin revisar.
 | Roblox Treadmills | Instalar con condiciones | Los once niveles de la caminadora | [02](02-caminadoras.md) |
 | Stud Voxel Pack | Instalar con condiciones | Bestias de una sola malla, carros y obstáculos | [03](03-modelos-de-bloques.md) |
 | Roblox Map Builder | Instalar con condiciones | Decorado de la plaza y los biomas | [04](04-mapas.md) |
-| Stud UI Clean | Solo como referencia de código (licencia MIT) | Modelo para las piezas base de la interfaz | [05](05-interfaz.md) |
+| Stud UI Clean | Base de la interfaz, portado a nuestro estándar (D44) | Piezas base de todas las pantallas | [05](05-interfaz.md) |
 | Folk 3D Toybox UI | Solo como referencia visual | Efectos por rareza | [05](05-interfaz.md) |
 | Folk Stud UI | No instalar | — | [05](05-interfaz.md) |
 | FOLK Icon Pack | Solo las carpetas `Ranks` y `Keyboard Keys` | Iconos de rango y de teclas | [05](05-interfaz.md) |
@@ -57,9 +57,12 @@ traseras en Luau ni archivos ejecutables.
 
 ## Qué significa para el juego
 
-- **Interfaz.** Se mantiene la decisión de la guía: react-lua con piezas base propias. Ningún kit
-  cumple el estándar: de 35 archivos Luau, uno usa modo estricto, y ninguno maneja el foco con
-  mando. Stud UI Clean, con licencia MIT, sirve de modelo de estilo y de constructores.
+- **Interfaz.** Ningún kit cumple el estándar tal cual: de 35 archivos Luau, uno usa modo
+  estricto, y ninguno maneja el foco con mando. Por decisión del usuario (D44), las piezas base
+  son un porte de Stud UI Clean, que tiene licencia MIT, trae proyecto de Rojo y cubre la barra de
+  juego, mejoras, renacimiento, colección y tienda. No se usa react-lua. El kit no incluye los
+  archivos de sus texturas, solo identificadores de la cuenta de su autor: se crean copias propias
+  y se suben bajo el grupo.
 - **Bestias.** El paquete de modelos no trae ninguna bestia hecha. Su método animado construye cada
   criatura con decenas de piezas (66 en el ejemplo) y las escala en cada fotograma, caro para
   móvil. Se usa el método de malla única y la animación se hace en el cliente moviendo la malla

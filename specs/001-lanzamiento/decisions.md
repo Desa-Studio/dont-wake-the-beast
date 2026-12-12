@@ -13,6 +13,7 @@ La numeración `Dnn` empieza en este repositorio y es compartida por todas sus s
 - **D36 a D41** quedan reservadas para las seis pruebas técnicas del sprint 1, y **D43** para las
   dos pruebas de recursos de R001-T009.
 - **D42** fija el kit de recursos de terceros tras su auditoría.
+- **D44** la tomó el usuario el 2026-12-12.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -309,10 +310,22 @@ Decisión del agente tras auditar los paquetes de FOLK REPO que el usuario eligi
 - **Regla:** se usan el vault LihFolk V2 (2.5.0) como base de conocimiento, las caminadoras, el
   paquete de modelos y el constructor de mapas, con las condiciones de
   `docs/kit-auditoria/README.md`. Los paquetes viven fuera del historial de git y su código Luau
-  es referencia que se reescribe. La interfaz se construye con react-lua y piezas base propias;
-  ningún kit de interfaz se adopta. Las reglas, el mundo jugable y la interfaz salen de código;
+  es referencia que se reescribe. La interfaz la fija D44. Las reglas, el mundo jugable y la interfaz salen de código;
   los modelos salen de las skills de Blender y se suben a Roblox bajo el grupo. El usuario informó
   el 2026-12-11 de que el estudio tiene autorización del autor para compartir las skills; los tres
   usan la copia auditada de `kit-folk/`.
 - **Coste si es un error:** quitar un paquete deja sin su fuente a los modelos que dependían de
   él; el código del juego no depende de ninguno.
+
+## D44 · La interfaz se construye sobre Stud UI Clean, sin react-lua
+
+Decisión del usuario el 2026-12-12: «Stud UI Clean como base, sin react-lua». Sustituye la elección
+de interfaz de la guía y la parte de interfaz de D42.
+
+- **Regla:** las piezas base de la interfaz son un porte de Stud UI Clean (licencia MIT) a nuestro
+  estándar: modo estricto, archivos pequeños, nombres en inglés, actualización por datos mediante
+  asas tipadas, un único bucle de animación, foco de mando y limpieza de recursos. Las texturas y
+  los iconos son copias propias subidas bajo el grupo. El juego no depende de ninguna librería de
+  interfaz. Los efectos por rareza de Toybox sirven de referencia.
+- **Coste si es un error:** las pantallas dependen de las piezas, no del kit de origen; cambiar de
+  enfoque reescribe `UI/Primitives` y deja intactos el estado y los controladores.

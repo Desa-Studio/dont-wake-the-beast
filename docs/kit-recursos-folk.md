@@ -131,9 +131,9 @@ ya traen el acabado que el usuario exige (textura, estados, animación):
 | Stud UI Clean (GitHub `TemporaryLooker22/Stud-UI-Clean-Roblox`, citado en `staff-repo`) | Skill y kit Luau probado: botones, ventanas, tiendas, barra, 1.022 iconos, movimiento | Es código, que es lo que pide la guía | Hay que revisar su calidad y si pasa el modo estricto |
 | Folk Stud UI (`folk-stud-gui`) | Plantillas de estilo bloque, barra lateral y más de 4.000 iconos | El paquete de iconos sirve con cualquier opción | Mismo riesgo que Toybox; pide Python para los iconos |
 
-- **Resultado de la auditoría:** ninguno cumple el estándar. La interfaz se construye con
-  react-lua y piezas base propias, con Stud UI Clean (licencia MIT) como modelo de estilo y de
-  constructores, y Toybox como referencia de los efectos por rareza.
+- **Resultado de la auditoría y decisión del usuario (D44):** ninguno cumple el estándar tal cual.
+  Las piezas base de la interfaz son un porte de Stud UI Clean (licencia MIT) a nuestro estándar,
+  sin react-lua, con Toybox como referencia de los efectos por rareza.
 - **Iconos:** solo `Ranks` y `Keyboard Keys` tienen licencia clara. Los demás se generan con las
   herramientas del equipo.
 
@@ -180,7 +180,8 @@ Descartados:
   con numpy y Pillow, y FFmpeg.
 - **Nueva tubería de recursos:** de Blender a Roblox, con subida por Open Cloud bajo el grupo y el
   tiempo de moderación contado en el plan.
-- **La elección de interfaz de la guía se mantiene:** react-lua con piezas base propias.
+- **La elección de interfaz de la guía cambia (D44):** piezas base portadas de Stud UI Clean, sin
+  librería de interfaz.
 - **Nuevo tope en la guía:** triángulos por bestia, por carro y por caminadora, fijado al medir en
   el teléfono de referencia.
 
