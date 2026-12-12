@@ -32,6 +32,55 @@ recursos de R001-T009.
 **Linear:** proyecto «Don't Wake the Beast», equipo `DESA`, hitos `001·S1` a `001·S7`. Cada tarea
 es una issue `[R001-Tnnn] <título>`, con los bloqueos de [tasks.json](tasks.json).
 
+## Linear
+
+Proyecto «Don't Wake the Beast» (`P-DESA-2`), equipo `DESA`: <https://linear.app/desa-studio/project/dont-wake-the-beast-a7cd71da5476>. Subido el 2026-12-11.
+
+- **Hitos:** los siete, `001·S1` a `001·S7`, con su fecha y sus criterios de salida.
+- **Issues subidas:** 37 de 98, de R001-T001 a R001-T037, en Backlog, sin asignar y con sus bloqueos.
+- **Pendientes de subir:** R001-T038 a R001-T098 (61). Linear rechazó crearlas porque el espacio de trabajo alcanzó el límite de issues del plan gratuito. Se suben cuando el usuario libere cupo o cambie de plan; `tasks.json` sigue siendo la fuente autoritativa.
+- El equipo `DESA` tiene issues `[R001-T0..]` del juego anterior en el proyecto «Build an AI Lab». Toda búsqueda por clave se filtra por este proyecto.
+
+| Tarea | Issue |
+|---|---|
+| R001-T001 | DESA-239 |
+| R001-T002 | DESA-240 |
+| R001-T003 | DESA-241 |
+| R001-T004 | DESA-242 |
+| R001-T005 | DESA-245 |
+| R001-T006 | DESA-243 |
+| R001-T007 | DESA-247 |
+| R001-T008 | DESA-244 |
+| R001-T009 | DESA-246 |
+| R001-T010 | DESA-248 |
+| R001-T011 | DESA-249 |
+| R001-T012 | DESA-254 |
+| R001-T013 | DESA-250 |
+| R001-T014 | DESA-255 |
+| R001-T015 | DESA-256 |
+| R001-T016 | DESA-251 |
+| R001-T017 | DESA-252 |
+| R001-T018 | DESA-253 |
+| R001-T019 | DESA-257 |
+| R001-T020 | DESA-258 |
+| R001-T021 | DESA-259 |
+| R001-T022 | DESA-260 |
+| R001-T023 | DESA-261 |
+| R001-T024 | DESA-262 |
+| R001-T025 | DESA-263 |
+| R001-T026 | DESA-265 |
+| R001-T027 | DESA-266 |
+| R001-T028 | DESA-268 |
+| R001-T029 | DESA-267 |
+| R001-T030 | DESA-269 |
+| R001-T031 | DESA-264 |
+| R001-T032 | DESA-270 |
+| R001-T033 | DESA-271 |
+| R001-T034 | DESA-272 |
+| R001-T035 | DESA-273 |
+| R001-T036 | DESA-274 |
+| R001-T037 | DESA-275 |
+
 ## Cómo se lee este plan
 
 - **Siete sprints de tres días** (D28). Cada sprint es un hito y entrega una funcionalidad.
