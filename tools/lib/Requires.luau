@@ -1,10 +1,8 @@
 --!strict
--- Reads `require` calls out of a Luau source and maps them to files and layers of the guide.
-local Lexer = require("./Lexer")
+-- Maps the `require` calls of a Luau source to files and layers of the guide.
+local RequireSites = require("./RequireSites")
 
-type Token = Lexer.Token
-
-export type RequireSite = { line: number, target: string }
+export type RequireSite = RequireSites.RequireSite
 
 local Requires = {}
 
@@ -33,11 +31,17 @@ local MOUNTS: { [string]: string | false } = {
 }
 table.freeze(MOUNTS)
 
-local CHILD_LOOKUPS: { [string]: boolean } =
-	{ WaitForChild = true, FindFirstChild = true, GetService = true }
-table.freeze(CHILD_LOOKUPS)
+-- Where a relative require by string starts, as the instance path it means: `./X` is the
+-- sibling `script.Parent.X`, in a module and in an init file alike.
+local STRING_HEADS: { [string]: { string } } = {
+	["@self"] = { "script" },
+	["."] = { "script", "Parent" },
+	[".."] = { "script", "Parent", "Parent" },
+}
+table.freeze(STRING_HEADS)
 
-local MAX_ALIAS_DEPTH = 8
+local LUNE_PREFIX = "@lune/"
+local TOOLS_PREFIX = "tools/"
 
 -- Returns the layer (0 to 5) of a path relative to the repository root, or nil outside the layers.
 function Requires.layerOf(path: string): number?
@@ -49,114 +53,9 @@ function Requires.layerOf(path: string): number?
 	return nil
 end
 
-local function unquote(text: string): string
-	return (string.gsub(text, "^[\"'`](.*)[\"'`]$", "%1"))
-end
-
--- Reads one link of an instance path at `index`: `.Name`, `["Name"]` or `:WaitForChild("Name")`.
-local function readLink(tokens: { Token }, index: number): (string?, number)
-	local first, second, third = tokens[index], tokens[index + 1], tokens[index + 2]
-	if not first or not second then
-		return nil, index
-	end
-	if first.text == "." and second.kind == "word" then
-		return second.text, index + 2
-	end
-	if first.text == "[" and second.kind == "string" and third and third.text == "]" then
-		return unquote(second.text), index + 3
-	end
-	local name, close = tokens[index + 3], tokens[index + 4]
-	local isLookup = first.text == ":"
-		and CHILD_LOOKUPS[second.text]
-		and third
-		and third.text == "("
-	if isLookup and name and name.kind == "string" and close and close.text == ")" then
-		return unquote(name.text), index + 5
-	end
-	return nil, index
-end
-
--- Reads a dotted instance path that starts at `index`. Returns its names and the next index.
-local function readPath(tokens: { Token }, index: number): ({ string }?, number)
-	local head = tokens[index]
-	if not head or head.kind ~= "word" then
-		return nil, index
-	end
-	local names = { head.text }
-	local cursor = index + 1
-	while true do
-		local name, nextIndex = readLink(tokens, cursor)
-		if not name then
-			break
-		end
-		table.insert(names, name)
-		cursor = nextIndex
-	end
-	return names, cursor
-end
-
--- Replaces a leading local alias (`local Shared = ReplicatedStorage.Shared`) by what it names.
-local function expand(names: { string }, aliases: { [string]: { string } }): { string }
-	local expanded = names
-	for _ = 1, MAX_ALIAS_DEPTH do
-		local alias = aliases[expanded[1]]
-		if not alias or alias[1] == expanded[1] then
-			break
-		end
-		local joined = table.clone(alias)
-		table.move(expanded, 2, #expanded, #joined + 1, joined)
-		expanded = joined
-	end
-	return expanded
-end
-
--- `game:GetService("X")` reads as the path `game.X`; the service is what matters.
-local function dropGame(names: { string }): { string }
-	if names[1] == "game" and #names > 1 then
-		return table.move(names, 2, #names, 1, {})
-	end
-	return names
-end
-
-local function readRequire(
-	tokens: { Token },
-	index: number,
-	aliases: { [string]: { string } }
-): string?
-	local argument = tokens[index + 2]
-	if not argument or tokens[index + 1].text ~= "(" then
-		return nil
-	end
-	if argument.kind == "string" then
-		return unquote(argument.text)
-	end
-	local names = readPath(tokens, index + 2)
-	if not names then
-		return nil
-	end
-	return table.concat(dropGame(expand(names, aliases)), ".")
-end
-
--- Returns every `require` in `source` with its line and its target, local aliases expanded.
+-- Returns every `require` in `source` with its line, its kind and its target, aliases expanded.
 function Requires.sitesOf(source: string): { RequireSite }
-	local tokens = Lexer.tokenize(source)
-	local aliases: { [string]: { string } } = {}
-	local sites: { RequireSite } = {}
-	for index, token in tokens do
-		local name, equals = tokens[index + 1], tokens[index + 2]
-		if token.text == "local" and name and equals and equals.text == "=" then
-			local names = readPath(tokens, index + 3)
-			if names and names[1] ~= "require" then
-				aliases[name.text] = dropGame(expand(names, aliases))
-			end
-		elseif token.kind == "word" and token.text == "require" and tokens[index + 1] then
-			local target = readRequire(tokens, index, aliases)
-			if target then
-				table.insert(sites, { line = token.line, target = target })
-			end
-		end
-	end
-	return sites
+	return RequireSites.read(source)
 end
 
 -- Returns the target of every `require` in `source`, in order.
@@ -203,30 +102,58 @@ local function resolveRelative(
 	return findModule(table.concat(parts, "/"), known)
 end
 
--- Maps a require target to a repository path. Returns the path, or nil and whether the target is
--- third-party code (a package, vendored code or a Lune built-in), which the checks skip.
-function Requires.resolve(
+-- Resolves a require by string. A relative one names a file like the instance path it means.
+-- Anything else (`@game/...`, a bare name) names nothing the checks can follow, except in tools/,
+-- which runs on Lune and keeps Lune's own resolution.
+local function resolveString(
 	fromPath: string,
 	target: string,
 	known: { [string]: boolean }
-): (string?, boolean)
-	if string.find(target, "[/@]") then
-		return nil, true
+): (string?, string?)
+	if string.sub(target, 1, #LUNE_PREFIX) == LUNE_PREFIX then
+		return nil, "@lune"
 	end
-	local names = string.split(target, ".")
+	local segments = string.split(target, "/")
+	local head = STRING_HEADS[segments[1]]
+	local found: string? = nil
+	if head then
+		local names = table.clone(head)
+		for index = 2, #segments do
+			table.insert(names, if segments[index] == ".." then "Parent" else segments[index])
+		end
+		found = resolveRelative(fromPath, names, known)
+	end
+	local isTool = string.sub(fromPath, 1, #TOOLS_PREFIX) == TOOLS_PREFIX
+	return found, if not found and isTool then "tools" else nil
+end
+
+-- Maps a require to a repository path. Returns the path; or nil and the name of the outside code
+-- it reaches (`Packages`, `DevPackages`, `Vendor`, `@lune` or `tools`), which is not a file to
+-- check; or nil and nil when it names no file that the checks can follow.
+function Requires.resolve(
+	fromPath: string,
+	site: RequireSite,
+	known: { [string]: boolean }
+): (string?, string?)
+	if site.kind == "dynamic" then
+		return nil, nil
+	elseif site.kind == "string" then
+		return resolveString(fromPath, site.target, known)
+	end
+	local names = string.split(site.target, ".")
 	if names[1] == "script" then
-		return resolveRelative(fromPath, names, known), false
+		return resolveRelative(fromPath, names, known), nil
 	end
 	for index, name in names do
 		local mount = MOUNTS[name]
 		if mount == false then
-			return nil, true
+			return nil, name
 		elseif mount then
 			local rest = table.concat(names, "/", index + 1)
-			return findModule(if rest == "" then mount else `{mount}/{rest}`, known), false
+			return findModule(if rest == "" then mount else `{mount}/{rest}`, known), nil
 		end
 	end
-	return nil, false
+	return nil, nil
 end
 
 return Requires

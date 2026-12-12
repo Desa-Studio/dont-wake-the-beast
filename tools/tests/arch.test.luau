@@ -1,49 +1,14 @@
 --!strict
 -- Tests for tools/arch: each rule against a fixture that passes and one that fails.
 -- Run with `lune run tools/tests/arch.test`.
-local process = require("@lune/process")
-
 local Checks = require("../lib/Checks")
 local Files = require("../lib/Files")
+local Harness = require("./Harness")
 local Lexer = require("../lib/Lexer")
 local Requires = require("../lib/Requires")
 
-type Violation = Checks.Violation
-
-local FIXTURES = "tools/tests/fixtures"
-
-local failures: { string } = {}
-local passed = 0
-
-local function test(name: string, body: () -> ())
-	local ok, message = pcall(body)
-	if ok then
-		passed += 1
-		print(`  ok    {name}`)
-	else
-		table.insert(failures, name)
-		print(`  FAIL  {name}\n        {message}`)
-	end
-end
-
-local function expectEqual(actual: any, expected: any, label: string)
-	if actual ~= expected then
-		error(`{label}: expected {expected}, got {actual}`, 2)
-	end
-end
-
-local function load(case: string): { Files.SourceFile }
-	return Files.collect(`{FIXTURES}/{case}`, { "src", "tests" })
-end
-
-local function pathsOf(violations: { Violation }): string
-	local paths = {}
-	for _, violation in violations do
-		table.insert(paths, `{violation.path}:{violation.line}`)
-	end
-	table.sort(paths)
-	return table.concat(paths, " ")
-end
+local test, expectEqual = Harness.test, Harness.expectEqual
+local load, pathsOf = Harness.load, Harness.pathsOf
 
 local function linesOf(count: number, first: string): string
 	local lines = { first }
@@ -209,7 +174,8 @@ test("a service requiring another service is reported", function()
 	expectEqual(found[1].rule, "layers", "rule")
 end)
 
-print(`\n{passed} passed, {#failures} failed`)
-if #failures > 0 then
-	process.exit(1)
-end
+require("./cases/LexerCases")
+require("./cases/RequireCases")
+require("./cases/PlacementCases")
+
+Harness.finish()

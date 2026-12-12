@@ -20,7 +20,7 @@ local function buildGraph(files: { SourceFile }): Graph
 	for _, file in files do
 		local edges = {}
 		for _, site in Requires.sitesOf(file.source) do
-			local target = Requires.resolve(file.path, site.target, known)
+			local target = Requires.resolve(file.path, site, known)
 			if target then
 				table.insert(edges, { to = target, line = site.line })
 			end

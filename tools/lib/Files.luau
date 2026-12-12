@@ -41,13 +41,14 @@ local function walk(root: string, relative: string, exclude: { string }, found: 
 		end
 		if fs.isDir(`{root}/{path}`) then
 			walk(root, path, exclude, found)
-		elseif string.match(name, "%.luau$") then
+		elseif string.match(name, "%.luau?$") then
 			table.insert(found, Files.fromSource(path, fs.readFile(`{root}/{path}`)))
 		end
 	end
 end
 
--- Collects every .luau file under `root`/`dirs`, sorted by path, skipping the `exclude` prefixes.
+-- Collects every Luau file under `root`/`dirs`, sorted by path, skipping the `exclude` prefixes.
+-- A .lua file is read too, so that it reaches the rules: the placement rule asks to rename it.
 function Files.collect(root: string, dirs: { string }, exclude: { string }?): { SourceFile }
 	local found: { SourceFile } = {}
 	for _, dir in dirs do

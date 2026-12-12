@@ -3,6 +3,7 @@
 local Cycles = require("./Cycles")
 local Files = require("./Files")
 local Lexer = require("./Lexer")
+local Purity = require("./Purity")
 local Requires = require("./Requires")
 
 type SourceFile = Files.SourceFile
@@ -27,33 +28,18 @@ local ENTRY_POINTS: { [string]: boolean } = {
 }
 table.freeze(ENTRY_POINTS)
 
-local PURE_FOLDERS = table.freeze({ "src/shared/Rules/", "src/shared/Config/" })
+-- Where the game's code lives: every require there has to name a file of the repository.
+local GAME_FOLDERS = table.freeze({ "src/", "tests/" })
+
+-- What the published place does not contain: test.project.json mounts them, the game does not.
+local TEST_ONLY_FOLDER = "tests/"
+local TEST_ONLY_MOUNT = "DevPackages"
 
 -- Folders whose modules reach their peers through `ctx`, never through `require`.
 local PEER_FOLDERS = table.freeze({
 	"src/server/Services/",
 	"src/client/Controllers/",
 	"src/server/CrossCutting/",
-})
-
--- Token sequences that make a module depend on the clock, on chance or on the engine.
-local BANNED_IN_PURE = table.freeze({
-	{ "os", ".", "clock" },
-	{ "os", ".", "time" },
-	{ "os", ".", "date" },
-	{ "tick", "(" },
-	{ "time", "(" },
-	{ "DateTime", ".", "now" },
-	{ "math", ".", "random" },
-	{ "math", ".", "randomseed" },
-	{ "Random", ".", "new", "(", ")" },
-	{ "Instance", ".", "new" },
-	{ "task", ".", "wait" },
-	{ "task", ".", "delay" },
-	{ "task", ".", "spawn" },
-	{ "task", ".", "defer" },
-	{ "game" },
-	{ "workspace" },
 })
 
 local function startsWith(text: string, prefix: string): boolean
@@ -122,24 +108,64 @@ local function layerProblem(fromPath: string, toPath: string): string?
 	return nil
 end
 
--- A layer requires only lower layers, and peers of the same layer go through `ctx`.
+-- What is wrong with one require of `fromPath`, if anything.
+local function requireProblem(
+	fromPath: string,
+	site: Requires.RequireSite,
+	known: { [string]: boolean }
+): string?
+	local target, outside = Requires.resolve(fromPath, site, known)
+	if not target and not outside then
+		return `cannot resolve require({site.target}): use a static path to a module of this repository`
+	end
+	local isTestOnly = outside == TEST_ONLY_MOUNT
+		or (target ~= nil and startsWith(target, TEST_ONLY_FOLDER))
+	if isTestOnly and startsWith(fromPath, "src/") then
+		return `{target or outside} is test-only: the published place does not contain it`
+	end
+	return if target then layerProblem(fromPath, target) else nil
+end
+
+-- A layer requires only lower layers, peers of the same layer go through `ctx`, src/ stays out
+-- of test-only code, and every require of the game's code names a file of the repository.
 function Checks.checkLayers(files: { SourceFile }): { Violation }
 	local found = {}
 	local known = knownPaths(files)
 	for _, file in files do
-		if not Requires.layerOf(file.path) then
-			continue
-		end
-		for _, site in Requires.sitesOf(file.source) do
-			local target, isExternal = Requires.resolve(file.path, site.target, known)
-			local problem = if target then layerProblem(file.path, target) else nil
-			if not target and not isExternal then
-				problem =
-					`cannot resolve require({site.target}): use a static path to a module of this repository`
-			end
+		local sites = if inAny(file.path, GAME_FOLDERS) then Requires.sitesOf(file.source) else {}
+		for _, site in sites do
+			local problem = requireProblem(file.path, site, known)
 			if problem then
 				table.insert(found, violation(file.path, site.line, "layers", problem))
 			end
+		end
+	end
+	return found
+end
+
+-- What is wrong with where a file is or with how it is named, if anything.
+local function placementProblem(path: string): string?
+	if not inAny(path, GAME_FOLDERS) then
+		return nil
+	end
+	if string.match(path, "%.lua$") then
+		return "rename it to .luau: the sources of this repository are .luau files"
+	end
+	local isPlaced = ENTRY_POINTS[path] or Requires.layerOf(path) ~= nil
+	if startsWith(path, "src/") and not isPlaced then
+		return "module outside the layer folders: move it into the layer folder it belongs to"
+	end
+	return nil
+end
+
+-- Every module of src/ lives in a layer folder and every source is a .luau file. The layer rule
+-- has nothing to say about a module anywhere else, so one there could carry any require.
+function Checks.checkPlacement(files: { SourceFile }): { Violation }
+	local found = {}
+	for _, file in files do
+		local problem = placementProblem(file.path)
+		if problem then
+			table.insert(found, violation(file.path, 1, "placement", problem))
 		end
 	end
 	return found
@@ -197,43 +223,13 @@ function Checks.checkStrict(files: { SourceFile }): { Violation }
 	return found
 end
 
-local function matchesAt(tokens: { Lexer.Token }, index: number, sequence: { string }): boolean
-	local before = tokens[index - 1]
-	if before and (before.text == "." or before.text == ":") then
-		return false
-	end
-	for offset, text in sequence do
-		local token = tokens[index + offset - 1]
-		if not token or token.kind == "string" or token.text ~= text then
-			return false
-		end
-	end
-	return true
-end
-
--- Returns the banned name that starts at `index`, if any.
-local function bannedAt(tokens: { Lexer.Token }, index: number): string?
-	for _, sequence in BANNED_IN_PURE do
-		if matchesAt(tokens, index, sequence) then
-			return table.concat(sequence)
-		end
-	end
-	return nil
-end
-
 -- Rules and Config take time and randomness as parameters and never touch the engine.
 function Checks.checkPureFolders(files: { SourceFile }): { Violation }
 	local found = {}
-	for _, file in files do
-		local tokens = if inAny(file.path, PURE_FOLDERS) then Lexer.tokenize(file.source) else {}
-		for index, token in tokens do
-			local name = bannedAt(tokens, index)
-			if name then
-				local message =
-					`{name} is not allowed in Rules or Config: take time, randomness and engine values as parameters`
-				table.insert(found, violation(file.path, token.line, "pure-folders", message))
-			end
-		end
+	for _, use in Purity.find(files) do
+		local message =
+			`{use.name} is not allowed in Rules or Config: take time, randomness and engine values as parameters`
+		table.insert(found, violation(use.path, use.line, "pure-folders", message))
 	end
 	return found
 end
@@ -262,6 +258,7 @@ function Checks.all(files: { SourceFile }): { Violation }
 	local rules: { (files: { SourceFile }) -> { Violation } } = {
 		Checks.checkEntryPoints,
 		Checks.checkLayers,
+		Checks.checkPlacement,
 		Checks.checkCycles,
 		Checks.checkSize,
 		Checks.checkStrict,

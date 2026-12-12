@@ -29,13 +29,15 @@ local EXPRESSION_LEADERS: { [string]: boolean } = {
 }
 table.freeze(EXPRESSION_LEADERS)
 
--- Symbols that can end a statement, so an `if` right after them starts a new statement.
+-- Symbols that can end a statement, so an `if` right after them starts a new statement. `?` only
+-- closes an optional type (`): number?`, `local best: Beast?`), and no expression can follow one.
 local STATEMENT_ENDERS: { [string]: boolean } = {
 	[")"] = true,
 	["]"] = true,
 	["}"] = true,
 	[";"] = true,
 	["..."] = true,
+	["?"] = true,
 }
 table.freeze(STATEMENT_ENDERS)
 
@@ -132,10 +134,19 @@ function Lexer.tokenize(source: string): { Token }
 	return tokens
 end
 
--- True when an `if` that follows `previous` opens a statement rather than an if-expression.
-local function opensStatement(previous: Token?, previousWasExpression: boolean): boolean
+-- True when a word that follows `previous` opens a statement rather than an if-expression.
+local function opensStatement(
+	token: Token,
+	previous: Token?,
+	previousWasExpression: boolean
+): boolean
 	if not previous then
 		return true
+	end
+	if previous.text == ">" and previous.kind == "symbol" then
+		-- `>` closes a generic type (`): Array<T>`) or compares. A comparison goes on with its
+		-- right-hand side on the same line; a type is followed by the next statement on a new one.
+		return token.line > previous.line
 	end
 	if previous.kind == "symbol" then
 		return STATEMENT_ENDERS[previous.text] == true
@@ -192,7 +203,7 @@ function Lexer.functionSpans(source: string): { Span }
 	for _, token in Lexer.tokenize(source) do
 		local isExpression = false
 		if token.kind == "word" then
-			local startsStatement = opensStatement(previous, previousWasExpression)
+			local startsStatement = opensStatement(token, previous, previousWasExpression)
 			isExpression = applyWord(stack, spans, token, startsStatement)
 		end
 		previous = token
