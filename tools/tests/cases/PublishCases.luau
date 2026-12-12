@@ -54,13 +54,63 @@ test("a missing or empty key is reported by the name of its variable", function(
 	expectEqual(Publish.keyProblem("some-value"), nil, "present")
 end)
 
-test("the publish address names the universe, the place and the Published version type", function()
+test("the publish address is the Assets API entry of the place", function()
 	local url = Publish.urlOf({ universeId = "111", placeId = "222" })
-	expectEqual(
-		url,
-		"https://apis.roblox.com/universes/v1/111/places/222/versions?versionType=Published",
-		"url"
-	)
+	expectEqual(url, "https://apis.roblox.com/assets/v1/assets/222", "url")
+end)
+
+test("the request field asks to publish a Place by its asset id", function()
+	local request = Publish.requestOf({ universeId = "111", placeId = "222" })
+	expectEqual(request, '{"assetId": 222, "assetType": "Place", "published": true}', "request")
+end)
+
+test("the multipart body carries the request and the place file between boundaries", function()
+	local body = Publish.multipart("XYZ", '{"a": 1}', "FILEBYTES")
+	local expected = table.concat({
+		"--XYZ",
+		'Content-Disposition: form-data; name="request"',
+		"",
+		'{"a": 1}',
+		"--XYZ",
+		'Content-Disposition: form-data; name="fileContent"; filename="place.rbxl"',
+		"Content-Type: application/octet-stream",
+		"",
+		"FILEBYTES",
+		"--XYZ--",
+		"",
+	}, "\r\n")
+	expectEqual(body, expected, "body")
+end)
+
+test("an accepted upload yields the address of its operation", function()
+	local url = Publish.operationUrlOf('{"path":"operations/abc-123"}')
+	expectEqual(url, "https://apis.roblox.com/assets/v1/operations/abc-123", "url")
+	expectEqual(Publish.operationUrlOf("not json"), nil, "garbage")
+	expectEqual(Publish.operationUrlOf('{"path":"assets/5"}'), nil, "not an operation")
+end)
+
+test("an operation that is still running is not done", function()
+	local outcome = Publish.outcomeOf('{"path":"operations/abc","done":false}')
+	expectEqual(outcome.done, false, "done")
+end)
+
+test("a finished operation yields the new version and whether it is published", function()
+	local body =
+		'{"path":"operations/abc","done":true,"response":{"path":"assets/222","revisionId":"7","isPublished":true}}'
+	local outcome = Publish.outcomeOf(body)
+	expectEqual(outcome.done, true, "done")
+	expectEqual(outcome.version, "7", "version")
+	expectEqual(outcome.published, true, "published")
+	expectEqual(outcome.problem, nil, "problem")
+end)
+
+test("a failed operation yields the reason the server gave", function()
+	local body =
+		'{"path":"operations/abc","done":true,"error":{"code":"INVALID_ARGUMENT","message":"Bad place file"}}'
+	local outcome = Publish.outcomeOf(body)
+	expectEqual(outcome.done, true, "done")
+	expectEqual(outcome.version, nil, "version")
+	expectContains(outcome.problem or "", "Bad place file", "problem")
 end)
 
 test("a 401 points at the key and at a changed IP, without printing the key", function()
@@ -70,9 +120,14 @@ test("a 401 points at the key and at a changed IP, without printing the key", fu
 	expectContains(message, "VPN", "vpn hint")
 end)
 
-test("a 200 body yields its version number, and a body without one yields nil", function()
-	expectEqual(Publish.versionOf('{"versionNumber":7}'), 7, "version")
-	expectEqual(Publish.versionOf("not json"), nil, "garbage")
+test("a 403 names the publish permission the key needs", function()
+	expectContains(Publish.explain(403, "{}"), "universe:publish", "scope")
+end)
+
+test("a 400 repeats what the server said instead of guessing the cause", function()
+	local message = Publish.explain(400, '{"message":"Server is busy"}')
+	expectContains(message, "Server is busy", "server text")
+	expectEqual(string.find(message, "not a valid", 1, true), nil, "no guess")
 end)
 
 return {}

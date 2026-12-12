@@ -7,12 +7,16 @@
 local fs = require("@lune/fs")
 local net = require("@lune/net")
 local process = require("@lune/process")
+local task = require("@lune/task")
 
 local Publish = require("./lib/Publish")
 
 local ENVIRONMENT_DOC = "docs/entorno.md"
 local DEFAULT_PROJECT = "default.project.json"
 local OUTPUT = "build/publish.rbxl"
+local BOUNDARY = "dwtb-publish-7f3c1a9e5b2d4c68"
+local POLL_SECONDS = 2
+local POLL_ATTEMPTS = 60
 
 local function fail(message: string): never
 	print(`publish: {message}`)
@@ -44,21 +48,42 @@ local function build(project: string)
 	end
 end
 
-local function upload(target: Publish.Target, key: string): number
+-- Sends the place file and returns the address of the operation that processes it.
+local function upload(target: Publish.Target, key: string): string
+	local body = Publish.multipart(BOUNDARY, Publish.requestOf(target), fs.readFile(OUTPUT))
 	local response = net.request({
 		url = Publish.urlOf(target),
-		method = "POST",
-		headers = { ["x-api-key"] = key, ["Content-Type"] = "application/octet-stream" },
-		body = fs.readFile(OUTPUT),
+		method = "PATCH",
+		headers = {
+			["x-api-key"] = key,
+			["Content-Type"] = `multipart/form-data; boundary={BOUNDARY}`,
+		},
+		body = body,
 	})
 	if not response.ok then
 		return fail(Publish.explain(response.statusCode, response.body))
 	end
-	local version = Publish.versionOf(response.body)
-	if version == nil then
-		return fail(`the server accepted the place but sent no version number: {response.body}`)
+	local operationUrl = Publish.operationUrlOf(response.body)
+	if operationUrl == nil then
+		return fail(`the server accepted the place but named no operation: {response.body}`)
 	end
-	return version
+	return operationUrl
+end
+
+-- Polls the operation until Roblox finishes processing the upload.
+local function waitFor(operationUrl: string, key: string): Publish.Outcome
+	for _ = 1, POLL_ATTEMPTS do
+		local response = net.request({ url = operationUrl, headers = { ["x-api-key"] = key } })
+		if not response.ok then
+			return fail(Publish.explain(response.statusCode, response.body))
+		end
+		local outcome = Publish.outcomeOf(response.body)
+		if outcome.done then
+			return outcome
+		end
+		task.wait(POLL_SECONDS)
+	end
+	return fail(`the operation did not finish in {POLL_ATTEMPTS * POLL_SECONDS} s: {operationUrl}`)
 end
 
 local function main()
@@ -82,8 +107,12 @@ local function main()
 		print("publish: dry run, nothing uploaded")
 		return
 	end
-	local version = upload(target, key)
-	print(`publish: version {version} of place {target.placeId} is live in {environment}`)
+	local outcome = waitFor(upload(target, key), key)
+	if outcome.problem or not outcome.published then
+		fail(outcome.problem or `version {outcome.version} was saved but not published`)
+		return
+	end
+	print(`publish: version {outcome.version} of place {target.placeId} is live in {environment}`)
 end
 
 main()

@@ -1,15 +1,28 @@
 --!strict
--- Where tools/publish sends a place and how it explains a refusal. No network and no files here.
+-- Where tools/publish sends a place, what it sends and how it reads the answers. No network and
+-- no files here. The procedure is Roblox's "Usage guide for place publishing": a multipart PATCH
+-- to the Assets API, which answers with an operation to poll.
 local serde = require("@lune/serde")
 
 export type Target = { universeId: string, placeId: string }
+
+export type Outcome = {
+	done: boolean,
+	version: string?,
+	published: boolean?,
+	problem: string?,
+}
+
+-- Reason: bodies are external JSON; every field is checked before use.
+type Json = { [string]: unknown }
 
 local Publish = {}
 
 Publish.KEY_VARIABLE = "ROBLOX_OPEN_CLOUD_API_KEY"
 
 local ENVIRONMENT_DOC = "docs/entorno.md"
-local URL = "https://apis.roblox.com/universes/v1/%s/places/%s/versions?versionType=Published"
+local API = "https://apis.roblox.com/assets/v1"
+local CRLF = "\r\n"
 
 -- Row labels of the table of docs/entorno.md, per environment.
 local ROWS: { [string]: { universe: string, place: string } } = {
@@ -18,13 +31,11 @@ local ROWS: { [string]: { universe: string, place: string } } = {
 }
 table.freeze(ROWS)
 
--- What each refusal of the publish endpoint usually means.
+-- What a refusal usually means, where the status alone says it.
 local HINTS: { [number]: string } = {
-	[400] = "the place file is not a valid .rbxl",
 	[401] = `the key in {Publish.KEY_VARIABLE} was rejected. If the key is right, the IP changed: pause the VPN and retry`,
-	[403] = `the key in {Publish.KEY_VARIABLE} lacks universe-places:write on this experience, or the place does not allow publishing`,
-	[404] = `the universe or the place of {ENVIRONMENT_DOC} does not exist`,
-	[409] = "the place does not belong to that universe",
+	[403] = `the key in {Publish.KEY_VARIABLE} needs universe:publish on this experience, and it must be a user key`,
+	[404] = `the place of {ENVIRONMENT_DOC} does not exist`,
 }
 table.freeze(HINTS)
 
@@ -37,6 +48,23 @@ local function idOf(doc: string, label: string): string?
 		end
 	end
 	return nil
+end
+
+-- Decodes a JSON object, or returns nil for anything else.
+local function decode(body: string): Json?
+	local ok, decoded = pcall(function(): unknown
+		return serde.decode("json", body)
+	end)
+	if not ok or type(decoded) ~= "table" then
+		return nil
+	end
+	-- Reason: external JSON, narrowed to a table above; fields are checked by the callers.
+	return decoded :: Json
+end
+
+local function fieldOf(value: unknown, key: string): unknown
+	-- Reason: external JSON, narrowed to a table by the check on this line.
+	return if type(value) == "table" then (value :: Json)[key] else nil
 end
 
 -- Returns the universe and place of `environment` from the text of docs/entorno.md, or nil and
@@ -61,28 +89,70 @@ function Publish.keyProblem(key: string?): string?
 	return nil
 end
 
--- Returns the address that publishes a new version of the target's place.
+-- Returns the address that updates the target's place: a place id is also its asset id.
 function Publish.urlOf(target: Target): string
-	return string.format(URL, target.universeId, target.placeId)
+	return `{API}/assets/{target.placeId}`
 end
 
--- Explains a refused publish: the status, what it usually means and what the server said.
-function Publish.explain(statusCode: number, body: string): string
-	local hint = HINTS[statusCode] or "unexpected answer from Open Cloud"
-	return `publish failed with HTTP {statusCode}: {hint}. Server said: {body}`
+-- Returns the `request` form field: publish this file as a new version of the place.
+function Publish.requestOf(target: Target): string
+	return `\{"assetId": {target.placeId}, "assetType": "Place", "published": true}`
 end
 
--- Returns the version number in the body of a successful publish, or nil.
-function Publish.versionOf(body: string): number?
-	local ok, decoded = pcall(function(): unknown
-		return serde.decode("json", body)
-	end)
-	if not ok or type(decoded) ~= "table" then
-		return nil
+-- Builds the multipart/form-data body with the request field and the place file.
+function Publish.multipart(boundary: string, request: string, placeFile: string): string
+	return table.concat({
+		`--{boundary}`,
+		'Content-Disposition: form-data; name="request"',
+		"",
+		request,
+		`--{boundary}`,
+		'Content-Disposition: form-data; name="fileContent"; filename="place.rbxl"',
+		"Content-Type: application/octet-stream",
+		"",
+		placeFile,
+		`--{boundary}--`,
+		"",
+	}, CRLF)
+end
+
+-- Returns the address to poll for the operation named in an accepted upload, or nil.
+function Publish.operationUrlOf(body: string): string?
+	local path = fieldOf(decode(body), "path")
+	if type(path) == "string" and string.match(path, "^operations/[%w%-_]+$") then
+		return `{API}/{path}`
 	end
-	-- Reason: the body is external JSON; the field is checked before use.
-	local version = (decoded :: { [string]: unknown }).versionNumber
-	return if type(version) == "number" then version else nil
+	return nil
+end
+
+-- Reads the state of a publish operation: running, finished with a version, or failed.
+function Publish.outcomeOf(body: string): Outcome
+	local operation = decode(body)
+	if not operation then
+		return { done = true, problem = `the operation answer is not JSON: {body}` }
+	end
+	if operation.done ~= true then
+		return { done = false }
+	end
+	local failure = operation.error
+	if failure ~= nil then
+		local reason = fieldOf(failure, "message")
+		return { done = true, problem = if type(reason) == "string" then reason else body }
+	end
+	local version = fieldOf(operation.response, "revisionId")
+	if type(version) ~= "string" then
+		return { done = true, problem = `the operation finished without a version: {body}` }
+	end
+	local published = fieldOf(operation.response, "isPublished") == true
+	return { done = true, version = version, published = published }
+end
+
+-- Explains a refused request: the status, what it means when the status says it, and the
+-- server's own words.
+function Publish.explain(statusCode: number, body: string): string
+	local hint = HINTS[statusCode]
+	local meaning = if hint then `: {hint}` else ""
+	return `publish failed with HTTP {statusCode}{meaning}. Server said: {body}`
 end
 
 return Publish

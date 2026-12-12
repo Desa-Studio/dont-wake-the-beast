@@ -29,12 +29,14 @@ siempre al universo de pruebas.
   entorno `staging`.
 - La crea un usuario desde su cuenta, no desde el grupo: la API de publicación de lugares no
   acepta claves de grupo.
-- Permisos, limitados al universo de pruebas: publicar lugares (`universe-places:write`), sesiones
-  de ejecución de Luau (lectura y escritura) y DataStores (lectura y escritura).
-- Operaciones concretas: `universe-places:write`, `universe.place.luau-execution-session:read` y
-  `:write`, y `universe-datastores.objects:read`, `:create`, `:update` y `:list`.
-- Nombre de la clave en el Creator Dashboard: `dwtb-staging`.
-- Estado: pendiente de generar. El entorno `staging` de GitHub ya existe; falta guardar el secreto.
+- Permisos, todos limitados a la experiencia de pruebas:
+  - `universe:publish`: publicar una versión nueva del lugar. Es el que usa `tools/publish`.
+  - `universe-places:write`: guardar una versión sin publicarla.
+  - `universe.place.luau-execution-session:read` y `:write`: correr las pruebas por Open Cloud.
+  - `universe-datastores.objects:read`, `:create`, `:update` y `:list`: pruebas de guardado.
+- Nombre de la clave en el Creator Dashboard: `dwtb-staging`, creada el 2026-12-12, sin restricción
+  de IP. Caduca tras 60 días sin uso.
+- El entorno `staging` de GitHub ya existe; el secreto lo guarda quien generó la clave.
 
 ## Dispositivo de referencia
 
