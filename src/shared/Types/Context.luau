@@ -28,6 +28,15 @@ export type ActionResult = Result.Result<unknown>
 
 export type ActionHandler = (session: Session, args: ActionArgs) -> ActionResult
 
+-- What the server tells one client about that player's own state: PlayerStateSync builds it and
+-- ClientState reads it. Whoever reads a value checks what it is.
+export type StateMessage = {
+	-- The new value of each key that changed and still has one.
+	read values: { [string]: unknown },
+	-- The keys that lost their value, which a table cannot carry as nil.
+	read cleared: { string },
+}
+
 -- The server's end of the wire. Infra/Net builds the real one over the remotes; tests pass a double.
 export type ServerTransport = {
 	-- Sets the function that answers every client action. What a client sends is unchecked.
@@ -86,6 +95,19 @@ export type NetRouterService = {
 		opId: unknown
 	) -> ActionResult,
 }
+
+-- The replica of each player's own state towards that player's client. Services write through
+-- this interface, so the module behind it can be swapped for a library (guide, table of tools).
+export type PlayerStateSync = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	-- Throws on a key that is not in Infra/StateKeys.
+	read set: (session: Session, key: string, value: unknown) -> (),
+	read snapshot: (session: Session) -> (),
+	read flush: (now: number) -> (),
+}
+
 export type PersistenceService = ServerModule
 export type MovementService = ServerModule
 export type WorldService = ServerModule
@@ -97,6 +119,7 @@ export type ServerContext = {
 	read deps: ServerDeps,
 	read PlayerSession: PlayerSessionService,
 	read NetRouter: NetRouterService,
+	read PlayerStateSync: PlayerStateSync,
 	read Persistence: PersistenceService,
 	read Movement: MovementService,
 	read World: WorldService,
@@ -122,6 +145,18 @@ export type NetClientController = {
 	read start: () -> (),
 	read request: (name: string, args: ActionArgs?) -> ActionResult,
 }
+
+-- The player's own state as the server last sent it. It has no way to write: the interface reads
+-- it and sends intents to a controller. `get` and `changed` throw on a key outside Infra/StateKeys.
+export type ClientState = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	read get: (key: string) -> unknown,
+	-- Fires with the new value of `key`, or with nil when the key lost it.
+	read changed: (key: string) -> Signal<unknown>,
+}
+
 export type InputController = ClientModule
 export type BeastViewController = ClientModule
 export type CarryController = ClientModule
@@ -131,6 +166,7 @@ export type AppInterface = ClientModule
 export type ClientContext = {
 	read deps: ClientDeps,
 	read NetClient: NetClientController,
+	read ClientState: ClientState,
 	read Input: InputController,
 	read BeastView: BeastViewController,
 	read Carry: CarryController,

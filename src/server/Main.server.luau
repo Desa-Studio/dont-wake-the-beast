@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
+local PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
 local Services = script.Parent.Services
@@ -18,10 +19,12 @@ local Trip = require(Services.Trip)
 local World = require(Services.World)
 
 -- Boot order. Every `init` runs before any `start`, each phase in this order: PlayerSession goes
--- first because the others hang their per-player state from its sessions.
+-- first because the others hang their per-player state from its sessions. PlayerStateSync lives
+-- in Infra and boots here: it owns the loop that sends each player's state to that player's client.
 local MODULES: { Lifecycle.Module } = {
 	PlayerSession,
 	NetRouter,
+	PlayerStateSync,
 	Persistence,
 	Movement,
 	World,

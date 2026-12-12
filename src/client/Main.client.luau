@@ -12,12 +12,14 @@ local BeastView = require(Controllers.BeastView)
 local Carry = require(Controllers.Carry)
 local Input = require(Controllers.Input)
 local NetClient = require(Controllers.NetClient)
+local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
 
 -- Boot order. Every `init` runs before any `start`, each phase in this order: the interface goes
--- last because it reads what the controllers set up.
+-- last because it reads what the controllers and ClientState set up.
 local MODULES: { Lifecycle.Module } = {
 	NetClient,
+	ClientState,
 	Input,
 	BeastView,
 	Carry,

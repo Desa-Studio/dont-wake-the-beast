@@ -12,6 +12,9 @@ local TrovePackage = require(Index["sleitnick_trove@1.8.0"].trove)
 
 export type Signal<T...> = SignalPackage.Signal<T...>
 
+-- What `Signal:Connect` returns; a screen puts it in its trove.
+export type Connection = SignalPackage.Connection
+
 export type Trove = TrovePackage.Trove
 
 return {}
