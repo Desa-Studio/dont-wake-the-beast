@@ -4,6 +4,7 @@
 -- interface type here and checks itself against it where it returns.
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
+local Result = require(script.Parent.Result)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -18,9 +19,39 @@ export type Session = {
 	state: SessionState,
 }
 
+-- Reason: the arguments of an action cross the wire; its schema in Infra/Net/Actions says what
+-- is inside, and NetRouter has checked them against it before a handler sees them.
+export type ActionArgs = { [string]: any }
+
+-- The answer to an action. Its value crosses the wire, so whoever reads it checks what it is.
+export type ActionResult = Result.Result<unknown>
+
+export type ActionHandler = (session: Session, args: ActionArgs) -> ActionResult
+
+-- The server's end of the wire. Infra/Net builds the real one over the remotes; tests pass a double.
+export type ServerTransport = {
+	-- Sets the function that answers every client action. What a client sends is unchecked.
+	read onAction: (
+		answer: (player: Player, name: unknown, args: unknown, opId: unknown) -> ActionResult
+	) -> (),
+	read sendState: (player: Player, payload: unknown) -> (),
+	read sendNotice: (player: Player, payload: unknown) -> (),
+}
+
+-- The client's end of the wire. `onState` and `onNotice` return the function that stops listening.
+export type ClientTransport = {
+	-- Asks the server and yields until it answers. Throws when the call does not get through.
+	read invokeAction: (name: string, args: ActionArgs, opId: string) -> unknown,
+	read onState: (listener: (payload: unknown) -> ()) -> () -> (),
+	read onNotice: (listener: (payload: unknown) -> ()) -> () -> (),
+}
+
 -- What the server receives from outside, so tests can replace it with doubles.
 export type ServerDeps = {
 	read players: Players,
+	-- Seconds on a clock that only moves forward, such as `os.clock`.
+	read clock: () -> number,
+	read net: ServerTransport,
 }
 
 -- A service that only has its lifecycle so far. The task that fills a service replaces its alias
@@ -42,7 +73,19 @@ export type PlayerSessionService = {
 	read SessionClosing: Signal<Session>,
 }
 
-export type NetRouterService = ServerModule
+export type NetRouterService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	read handle: (name: string, handler: ActionHandler) -> (),
+	-- Reason: `name`, `args` and `opId` are whatever the client sent; dispatch validates them.
+	read dispatch: (
+		session: Session?,
+		name: unknown,
+		args: unknown,
+		opId: unknown
+	) -> ActionResult,
+}
 export type PersistenceService = ServerModule
 export type MovementService = ServerModule
 export type WorldService = ServerModule
@@ -61,6 +104,11 @@ export type ServerContext = {
 	read Trip: TripService,
 }
 
+-- What the client receives from outside, so tests can replace it with doubles.
+export type ClientDeps = {
+	read net: ClientTransport,
+}
+
 -- A controller that only has its lifecycle so far; filled the same way as ServerModule.
 export type ClientModule = {
 	read name: string,
@@ -68,7 +116,12 @@ export type ClientModule = {
 	read start: () -> (),
 }
 
-export type NetClientController = ClientModule
+export type NetClientController = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	read request: (name: string, args: ActionArgs?) -> ActionResult,
+}
 export type InputController = ClientModule
 export type BeastViewController = ClientModule
 export type CarryController = ClientModule
@@ -76,6 +129,7 @@ export type AppInterface = ClientModule
 
 -- One field per client module, in the boot order of src/client/Main.client.luau.
 export type ClientContext = {
+	read deps: ClientDeps,
 	read NetClient: NetClientController,
 	read Input: InputController,
 	read BeastView: BeastViewController,

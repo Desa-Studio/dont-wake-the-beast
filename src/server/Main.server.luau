@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
 local Services = script.Parent.Services
@@ -31,6 +32,8 @@ local MODULES: { Lifecycle.Module } = {
 -- What the services receive from outside; tests replace these with the doubles of tests/fakes.
 local deps: Context.ServerDeps = {
 	players = Players,
+	clock = os.clock,
+	net = Net.server(),
 }
 
 Lifecycle.run(MODULES, deps)
