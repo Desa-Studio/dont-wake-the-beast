@@ -44,6 +44,10 @@ Cada elección lleva su estado:
 | Física del viaje | Modo Server Authority de Roblox | Publicado el 2026-07-09; caso del carro por probar | El cliente mueve el carro y el servidor lo vigila |
 | Compras | `ProcessReceipt` con registro del `PurchaseId` en el perfil | Verificado | `BindReceiptHandler`, a evaluar tras el lanzamiento |
 
+Los recursos de terceros (vault, caminadoras, modelos y mapas) y sus condiciones de uso están en
+[kit-auditoria/README.md](kit-auditoria/README.md). Ábrelo antes de usar cualquier paquete de
+`kit-folk/` o de planificar una tarea de modelos, mapas, caminadoras o interfaz.
+
 Quedan fuera: Knit (archivado el 2024-07-31), TestEZ (archivado el 2024-09-14), ECS, Promise,
 Parallel Luau, Moonwave e intercambio de criaturas entre jugadores.
 
