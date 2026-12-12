@@ -1,0 +1,12 @@
+{
+	"mcpServers": {
+		"Roblox_Studio": {
+			"command": "cmd",
+			"args": ["/c", "${LOCALAPPDATA}\\Roblox\\mcp.bat"]
+		},
+		"linear": {
+			"type": "http",
+			"url": "https://mcp.linear.app/mcp"
+		}
+	}
+}

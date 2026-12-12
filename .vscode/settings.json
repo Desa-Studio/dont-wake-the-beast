@@ -1,0 +1,13 @@
+{
+	"luau-lsp.platform.type": "roblox",
+	"luau-lsp.sourcemap.rojoProjectFile": "test.project.json",
+	"luau-lsp.fflags.override": {
+		"LuauSolverV2": "true"
+	},
+	"luau-lsp.ignoreGlobs": ["tools/tests/fixtures/**", "Packages/**", "DevPackages/**"],
+	"stylua.targetReleaseVersion": "2.6.0",
+	"[luau]": {
+		"editor.defaultFormatter": "JohnnyMorganz.stylua",
+		"editor.formatOnSave": true
+	}
+}
