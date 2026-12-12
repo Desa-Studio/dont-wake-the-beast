@@ -178,5 +178,7 @@ require("./cases/LexerCases")
 require("./cases/RequireCases")
 require("./cases/PlacementCases")
 require("./cases/PublishCases")
+require("./cases/RunnerCases")
+require("./cases/ProjectCases")
 
 Harness.finish()

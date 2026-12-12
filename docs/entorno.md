@@ -40,6 +40,12 @@ siempre al universo de pruebas.
   - `universe-places:write`: guardar una versión sin publicarla.
   - `universe.place.luau-execution-session:read` y `:write`: correr las pruebas por Open Cloud.
   - `universe-datastores.objects:read`, `:create`, `:update` y `:list`: pruebas de guardado.
+- La integración continua usa de esa clave solo `universe-places:write` y los dos de
+  `luau-execution-session`. Hoy comparte la clave y el entorno `staging` con la publicación, así
+  que cualquier rama que se sube a GitHub corre con una clave que además publica y lee datos
+  guardados.
+- Las corridas por Open Cloud, las de GitHub y las de un equipo local con `--backend open-cloud`,
+  comparten el lugar de integración continua y el límite de cinco tareas por minuto de la clave.
 - Nombre de la clave en el Creator Dashboard: `dwtb-staging`, creada el 2026-12-12, sin restricción
   de IP. Caduca tras 60 días sin uso.
 - El entorno `staging` de GitHub ya existe; el secreto lo guarda quien generó la clave.

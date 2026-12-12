@@ -255,8 +255,10 @@ agente antes de dar una tarea por terminada, el hook de git y la integración co
 archivo y de función, `--!strict` en la primera línea, texto vetado en `Rules` y `Config`, y un
 archivo de pruebas por cada módulo de `Rules`. Además: todo `require` se resuelve a un archivo del
 repositorio o a un paquete; un módulo de `Services`, `Controllers` o `CrossCutting` no importa a
-otro de su nivel; `src/` no importa `tests/` ni `DevPackages`; y todo archivo de `src/` es un
-`.luau` dentro de una carpeta con capa.
+otro de su nivel; `src/` no importa `tests/` ni `DevPackages`; todo archivo de `src/` es un
+`.luau` dentro de una carpeta con capa; y `default.project.json`, el proyecto que se publica, no
+monta `tests/` ni `DevPackages` ni activa `LoadStringEnabled`, que solo lleva el proyecto de
+pruebas porque Jest lo necesita.
 
 ## Definición de terminado
 
