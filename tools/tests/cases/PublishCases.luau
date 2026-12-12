@@ -113,6 +113,14 @@ test("a failed operation yields the reason the server gave", function()
 	expectContains(outcome.problem or "", "Bad place file", "problem")
 end)
 
+test("a busy server points at the place being open in Studio", function()
+	local body =
+		'{"path":"operations/abc","done":true,"error":{"code":"INTERNAL","message":"Save failed. Server is busy and unable to process your upload request. Please try again in a couple minutes."}}'
+	local outcome = Publish.outcomeOf(body)
+	expectContains(outcome.problem or "", "Server is busy", "server text")
+	expectContains(outcome.problem or "", "Studio", "hint")
+end)
+
 test("a 401 points at the key and at a changed IP, without printing the key", function()
 	local message = Publish.explain(401, '{"message":"Invalid API Key"}')
 	expectContains(message, "401", "status")

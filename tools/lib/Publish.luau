@@ -23,6 +23,9 @@ Publish.KEY_VARIABLE = "ROBLOX_OPEN_CLOUD_API_KEY"
 local ENVIRONMENT_DOC = "docs/entorno.md"
 local API = "https://apis.roblox.com/assets/v1"
 local CRLF = "\r\n"
+local BUSY = "Server is busy"
+local BUSY_HINT = "Close the place in Studio if it is open there: an open editing session blocks "
+	.. "the save. Wait a minute and retry."
 
 -- Row labels of the table of docs/entorno.md, per environment.
 local ROWS: { [string]: { universe: string, place: string } } = {
@@ -65,6 +68,14 @@ end
 local function fieldOf(value: unknown, key: string): unknown
 	-- Reason: external JSON, narrowed to a table by the check on this line.
 	return if type(value) == "table" then (value :: Json)[key] else nil
+end
+
+-- Adds what the team learned about a refusal whose text does not say its cause (trial D39).
+local function withHint(reason: string): string
+	if string.find(reason, BUSY, 1, true) then
+		return `{reason} {BUSY_HINT}`
+	end
+	return reason
 end
 
 -- Returns the universe and place of `environment` from the text of docs/entorno.md, or nil and
@@ -137,7 +148,7 @@ function Publish.outcomeOf(body: string): Outcome
 	local failure = operation.error
 	if failure ~= nil then
 		local reason = fieldOf(failure, "message")
-		return { done = true, problem = if type(reason) == "string" then reason else body }
+		return { done = true, problem = withHint(if type(reason) == "string" then reason else body) }
 	end
 	local version = fieldOf(operation.response, "revisionId")
 	if type(version) ~= "string" then

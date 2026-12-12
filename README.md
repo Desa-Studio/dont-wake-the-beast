@@ -52,6 +52,9 @@ lune run tools/publish -- staging             # construye y publica en el univer
 lune run tools/publish -- staging --dry-run   # construye y muestra el destino, sin subir nada
 ```
 
+Cierra antes el lugar en Studio: con una sesión de edición abierta, Roblox acepta la subida y
+después falla con «Server is busy».
+
 Lee los identificadores de `docs/entorno.md` y la clave de la variable de entorno
 `ROBLOX_OPEN_CLOUD_API_KEY`. `production` se rechaza mientras ese documento no tenga sus
 identificadores. En GitHub, el flujo `publish` hace lo mismo a mano desde la pestaña Actions.
