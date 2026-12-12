@@ -74,8 +74,18 @@ describe("ProfileRules.migrate", function()
 end)
 
 describe("ProfileRules.migrate with data it cannot read", function()
-	it("throws when the version is missing or is not a whole number", function()
-		for _, version in { nil :: any, "1", 1.5, 0 / 0 } do
+	it("throws when the version is missing", function()
+		local saved = profileV1()
+		saved.version = nil
+
+		expect(function()
+			ProfileRules.migrate(saved)
+		end).toThrow("version")
+	end)
+
+	it("throws when the version is not a whole number", function()
+		-- Reason: the list mixes the types a broken save could hold in `version`.
+		for _, version in { "1" :: any, 1.5, 0 / 0 } do
 			local saved = profileV1()
 			saved.version = version
 
@@ -98,6 +108,74 @@ describe("ProfileRules.migrate with data it cannot read", function()
 		expect(function()
 			ProfileRules.migrate(saved)
 		end).toThrow("beasts")
+	end)
+end)
+
+describe("ProfileRules.migrate when it fails halfway", function()
+	-- Returns a saved profile that lacks the field `missing` and holds a string in `wrong`.
+	local function unreadable(missing: string, wrong: string)
+		local saved = profileV1()
+		saved[missing] = nil
+		saved[wrong] = "not what the template holds"
+		return saved
+	end
+
+	it("leaves the table as it came when a field of another type stops it", function()
+		-- The fields are checked in no promised order, so each case has the bad field after the
+		-- missing one in one of the two orders: filling the missing one first is what must not stay.
+		local cases = { { "createdAt", "beasts" }, { "beasts", "createdAt" } }
+		for _, case in cases do
+			local saved = unreadable(case[1], case[2])
+
+			expect(function()
+				ProfileRules.migrate(saved)
+			end).toThrow(case[2])
+			expect(saved).toEqual(unreadable(case[1], case[2]))
+		end
+	end)
+
+	it("leaves the table as it came when a migration throws after changing it", function()
+		local saved = profileV1()
+		saved.version = 0
+		local migrations: ProfileRules.Migrations = {
+			[0] = function(old)
+				old.beasts[1].species = "converted"
+				old.pens = {}
+				error("unexpected data in the second beast")
+			end,
+		}
+
+		expect(function()
+			ProfileRules.migrate(saved, migrations)
+		end).toThrow("unexpected data in the second beast")
+		-- Still version 0 and with nothing converted: the next load runs the step from the start.
+		local untouched = profileV1()
+		untouched.version = 0
+		expect(saved).toEqual(untouched)
+	end)
+end)
+
+describe("ProfileRules.migrate with a migration to run", function()
+	it("returns what the migration made, in the table it was given", function()
+		local saved = profileV1()
+		saved.version = 0
+		saved.legacyCoins = 12
+		local migrations: ProfileRules.Migrations = {
+			[0] = function(old)
+				old.legacyCoins = nil
+				old.beasts = { old.beasts[2] }
+			end,
+		}
+
+		local profile = ProfileRules.migrate(saved, migrations)
+
+		-- The same table, because it is the one the store saves; a field the step dropped is gone.
+		expect(profile).toBe(saved)
+		expect(saved).toEqual({
+			version = 1,
+			createdAt = 1765497600,
+			beasts = { { species = "meadow_common", mutation = "Golden" } },
+		})
 	end)
 end)
 

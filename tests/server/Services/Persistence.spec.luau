@@ -201,3 +201,31 @@ describe("Persistence with a profile saved earlier", function()
 		expect(Log.counter("Persistence", "profile_unreadable")).toBe(1)
 	end)
 end)
+
+describe("Persistence with a profile it can read only halfway", function()
+	it("kicks the player and leaves the profile as it was saved", function()
+		-- Returns a saved profile that lacks the field `missing` and holds a string in `wrong`.
+		local function unreadable(missing: string, wrong: string)
+			local saved = profileV1()
+			saved[missing] = nil
+			saved[wrong] = "not what the template holds"
+			return saved
+		end
+		boot()
+		-- The fields are read in no promised order: in one of the two profiles the missing field
+		-- comes before the one that stops the load, and filling it must not reach the store.
+		store:seed("Player_302", unreadable("createdAt", "beasts"))
+		store:seed("Player_303", unreadable("beasts", "createdAt"))
+
+		local first, second = players:join(302), players:join(303)
+		store:answer()
+
+		expect(players:kickMessage(first)).toBe(LOAD_FAILED)
+		expect(players:kickMessage(second)).toBe(LOAD_FAILED)
+		-- Ending the session always saves, so what it saves has to be what was there.
+		expect(store:active("Player_302")).toBeNil()
+		expect(store:active("Player_303")).toBeNil()
+		expect(store:saved("Player_302")).toEqual(unreadable("createdAt", "beasts"))
+		expect(store:saved("Player_303")).toEqual(unreadable("beasts", "createdAt"))
+	end)
+end)

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.Persistence)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -26,6 +27,7 @@ local BEAST: { species: string, mutation: string? } = { species = "meadow_common
 
 local Persistence: Context.PersistenceService
 local PlayerSession: Context.PlayerSessionService
+local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 local players: FakePlayers.FakePlayers
 local store: FakeProfileStore.FakeProfileStore
 local clock: FakeClock.FakeClock
@@ -65,6 +67,7 @@ beforeEach(function()
 	jest.resetModules()
 	PlayerSession = require(ServerScriptService.Server.Services.PlayerSession)
 	Persistence = require(ServerScriptService.Server.Services.Persistence)
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	players = FakePlayers.new()
 	store = FakeProfileStore.new(ProfileRules.template())
 	clock = FakeClock.new(1000)
@@ -130,6 +133,11 @@ describe("Persistence when the server closes", function()
 		expect(profiles[2]:IsActive()).toBe(false)
 		expect(savedBeasts(501)).toEqual({ BEAST })
 		expect(savedBeasts(502)).toEqual({})
+		-- All of the above is the store's doing. What Persistence does when it hears each end:
+		-- it sends the player out, since nothing they did from here on would be saved, and counts it.
+		expect(players:kickMessage(first.player)).toBe(Config.SessionEndedMessage)
+		expect(players:kickMessage(second.player)).toBe(Config.SessionEndedMessage)
+		expect(Log.counter("Persistence", "session_ended")).toBe(2)
 		-- Persistence let go of them: it has nothing left to save or to end when the players go.
 		expect(Persistence.saveNow(first)).toBe(false)
 		expect(Persistence.saveNow(second)).toBe(false)
@@ -148,6 +156,9 @@ describe("Persistence when the player leaves during the load", function()
 
 		expect(store:starts("Player_601")).toBe(1)
 		expect(store:active("Player_601")).toBeNil()
+		-- Never opened, which is more than closed again: the store writes a new profile as soon as
+		-- its session starts, and a session opened here would make the player's next server wait.
+		expect(store:saved("Player_601")).toBeNil()
 		expect(players:kickMessage(player)).toBeNil()
 	end)
 
