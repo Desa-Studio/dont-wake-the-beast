@@ -34,52 +34,65 @@ es una issue `[R001-Tnnn] <título>`, con los bloqueos de [tasks.json](tasks.jso
 
 ## Linear
 
-Proyecto «Don't Wake the Beast» (`P-DESA-2`), equipo `DESA`: <https://linear.app/desa-studio/project/dont-wake-the-beast-a7cd71da5476>. Subido el 2026-12-11.
+Proyecto «Don't Wake the Beast» (`P-DESA-2`), equipo `DESA`: <https://linear.app/desa-studio/project/dont-wake-the-beast-a7cd71da5476>. Subido el 2026-12-12.
 
 - **Hitos:** los siete, `001·S1` a `001·S7`, con su fecha y sus criterios de salida.
-- **Issues subidas:** 37 de 98, de R001-T001 a R001-T037, en Backlog, sin asignar y con sus bloqueos.
-- **Pendientes de subir:** R001-T038 a R001-T098 (61). Linear rechazó crearlas porque el espacio de trabajo alcanzó el límite de issues del plan gratuito. Se suben cuando el usuario libere cupo o cambie de plan; `tasks.json` sigue siendo la fuente autoritativa.
-- El equipo `DESA` tiene issues `[R001-T0..]` del juego anterior en el proyecto «Build an AI Lab». Toda búsqueda por clave se filtra por este proyecto.
+- **Issues:** las 98, en Backlog, sin asignar y con sus bloqueos. Leídas de vuelta: 98 en el proyecto, y 17 comprobadas con sus relaciones.
+- Los identificadores no siguen el orden de las tareas, porque se crearon por lotes.
+- El equipo `DESA` tiene issues `[R0..-T0..]` del juego anterior en el proyecto «Build an AI Lab». Toda búsqueda por clave se filtra por este proyecto.
+- Linear enlaza por su cuenta textos como `Config.Game` en algunas descripciones; el contenido es el del plan.
 
-| Tarea | Issue |
-|---|---|
-| R001-T001 | DESA-239 |
-| R001-T002 | DESA-240 |
-| R001-T003 | DESA-241 |
-| R001-T004 | DESA-242 |
-| R001-T005 | DESA-245 |
-| R001-T006 | DESA-243 |
-| R001-T007 | DESA-247 |
-| R001-T008 | DESA-244 |
-| R001-T009 | DESA-246 |
-| R001-T010 | DESA-248 |
-| R001-T011 | DESA-249 |
-| R001-T012 | DESA-254 |
-| R001-T013 | DESA-250 |
-| R001-T014 | DESA-255 |
-| R001-T015 | DESA-256 |
-| R001-T016 | DESA-251 |
-| R001-T017 | DESA-252 |
-| R001-T018 | DESA-253 |
-| R001-T019 | DESA-257 |
-| R001-T020 | DESA-258 |
-| R001-T021 | DESA-259 |
-| R001-T022 | DESA-260 |
-| R001-T023 | DESA-261 |
-| R001-T024 | DESA-262 |
-| R001-T025 | DESA-263 |
-| R001-T026 | DESA-265 |
-| R001-T027 | DESA-266 |
-| R001-T028 | DESA-268 |
-| R001-T029 | DESA-267 |
-| R001-T030 | DESA-269 |
-| R001-T031 | DESA-264 |
-| R001-T032 | DESA-270 |
-| R001-T033 | DESA-271 |
-| R001-T034 | DESA-272 |
-| R001-T035 | DESA-273 |
-| R001-T036 | DESA-274 |
-| R001-T037 | DESA-275 |
+| Tarea | Issue | Tarea | Issue |
+|---|---|---|---|
+| R001-T001 | DESA-239 | R001-T050 | DESA-295 |
+| R001-T002 | DESA-240 | R001-T051 | DESA-297 |
+| R001-T003 | DESA-241 | R001-T052 | DESA-292 |
+| R001-T004 | DESA-242 | R001-T053 | DESA-296 |
+| R001-T005 | DESA-245 | R001-T054 | DESA-298 |
+| R001-T006 | DESA-243 | R001-T055 | DESA-293 |
+| R001-T007 | DESA-247 | R001-T056 | DESA-299 |
+| R001-T008 | DESA-244 | R001-T057 | DESA-300 |
+| R001-T009 | DESA-246 | R001-T058 | DESA-301 |
+| R001-T010 | DESA-248 | R001-T059 | DESA-302 |
+| R001-T011 | DESA-249 | R001-T060 | DESA-303 |
+| R001-T012 | DESA-254 | R001-T061 | DESA-304 |
+| R001-T013 | DESA-250 | R001-T062 | DESA-306 |
+| R001-T014 | DESA-255 | R001-T063 | DESA-307 |
+| R001-T015 | DESA-256 | R001-T064 | DESA-305 |
+| R001-T016 | DESA-251 | R001-T065 | DESA-308 |
+| R001-T017 | DESA-252 | R001-T066 | DESA-309 |
+| R001-T018 | DESA-253 | R001-T067 | DESA-310 |
+| R001-T019 | DESA-257 | R001-T068 | DESA-311 |
+| R001-T020 | DESA-258 | R001-T069 | DESA-312 |
+| R001-T021 | DESA-259 | R001-T070 | DESA-313 |
+| R001-T022 | DESA-260 | R001-T071 | DESA-314 |
+| R001-T023 | DESA-261 | R001-T072 | DESA-315 |
+| R001-T024 | DESA-262 | R001-T073 | DESA-316 |
+| R001-T025 | DESA-263 | R001-T074 | DESA-317 |
+| R001-T026 | DESA-265 | R001-T075 | DESA-318 |
+| R001-T027 | DESA-266 | R001-T076 | DESA-320 |
+| R001-T028 | DESA-268 | R001-T077 | DESA-323 |
+| R001-T029 | DESA-267 | R001-T078 | DESA-326 |
+| R001-T030 | DESA-269 | R001-T079 | DESA-319 |
+| R001-T031 | DESA-264 | R001-T080 | DESA-321 |
+| R001-T032 | DESA-270 | R001-T081 | DESA-324 |
+| R001-T033 | DESA-271 | R001-T082 | DESA-322 |
+| R001-T034 | DESA-272 | R001-T083 | DESA-325 |
+| R001-T035 | DESA-273 | R001-T084 | DESA-327 |
+| R001-T036 | DESA-274 | R001-T085 | DESA-328 |
+| R001-T037 | DESA-275 | R001-T086 | DESA-329 |
+| R001-T038 | DESA-281 | R001-T087 | DESA-330 |
+| R001-T039 | DESA-282 | R001-T088 | DESA-331 |
+| R001-T040 | DESA-284 | R001-T089 | DESA-332 |
+| R001-T041 | DESA-285 | R001-T090 | DESA-333 |
+| R001-T042 | DESA-283 | R001-T091 | DESA-336 |
+| R001-T043 | DESA-286 | R001-T092 | DESA-338 |
+| R001-T044 | DESA-287 | R001-T093 | DESA-339 |
+| R001-T045 | DESA-288 | R001-T094 | DESA-334 |
+| R001-T046 | DESA-289 | R001-T095 | DESA-335 |
+| R001-T047 | DESA-290 | R001-T096 | DESA-337 |
+| R001-T048 | DESA-294 | R001-T097 | DESA-340 |
+| R001-T049 | DESA-291 | R001-T098 | DESA-341 |
 
 ## Cómo se lee este plan
 
