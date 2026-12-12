@@ -25,6 +25,21 @@ test("staging reads the test universe and place from the environment document", 
 	expectEqual(target.placeId, "222", "place")
 end)
 
+test("ci reads the test universe and the place reserved for automated runs", function()
+	local doc = DOC .. "\n| Lugar de integración continua | `555` |"
+	local target, problem = Publish.targetOf(doc, "ci")
+	expectEqual(problem, nil, "problem")
+	assert(target, "target")
+	expectEqual(target.universeId, "111", "universe")
+	expectEqual(target.placeId, "555", "place")
+end)
+
+test("ci is refused while the document has no place for automated runs", function()
+	local target, problem = Publish.targetOf(DOC, "ci")
+	expectEqual(target, nil, "target")
+	expectContains(problem or "", "docs/entorno.md", "problem")
+end)
+
 test("production is refused while the document has no production identifiers", function()
 	local target, problem = Publish.targetOf(DOC, "production")
 	expectEqual(target, nil, "target")

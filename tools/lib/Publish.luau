@@ -31,6 +31,8 @@ local BUSY_HINT = "Close the place in Studio if it is open there: an open editin
 local ROWS: { [string]: { universe: string, place: string } } = {
 	staging = { universe = "Universo de pruebas", place = "Lugar de pruebas" },
 	production = { universe = "Universo de producción", place = "Lugar de producción" },
+	-- Where the automated test runs upload their build; never the place players join.
+	ci = { universe = "Universo de pruebas", place = "Lugar de integración continua" },
 }
 table.freeze(ROWS)
 

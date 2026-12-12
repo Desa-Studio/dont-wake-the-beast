@@ -1,0 +1,44 @@
+# Quality gate on every push and pull request: format, lint, types, architecture, tests, build.
+# The tests run in Roblox's cloud against the CI place of docs/entorno.md.
+name: ci
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# The test runs share one place: one at a time, and a newer run replaces a queued one.
+concurrency:
+  group: ci-open-cloud
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Rokit comes from a pinned action and a pinned release; no unpinned installer script.
+      - uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
+        with:
+          version: v1.2.0
+
+      - name: Install the pinned tools
+        run: rokit install --no-trust-check
+
+      - name: Install packages
+        run: wally install
+
+      - name: Install the Lune type definitions
+        run: lune setup
+
+      # One job for the whole gate: Open Cloud allows five test tasks per minute per key owner.
+      - name: Quality gate
+        run: lune run tools/check -- --backend open-cloud
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}

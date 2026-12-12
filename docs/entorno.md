@@ -16,8 +16,12 @@ nombres; ningún secreto.
 | Experiencia de pruebas | Don't Wake the Beast (Test), privada |
 | Universo de pruebas | `10785900567` |
 | Lugar de pruebas | `139512560352785` |
+| Lugar de integración continua | Por crear |
 | Universo de producción | Por crear |
 | Lugar de producción | Por crear |
+
+El lugar de integración continua es un segundo lugar de la experiencia de pruebas. Las pruebas
+automáticas suben ahí su construcción en cada corrida; nadie juega en él y nunca se publica.
 
 La experiencia de pruebas se creó el 2026-12-12 desde Studio, a nombre del grupo. Los datos
 guardados se comparten por universo: las pruebas de guardado y las claves de Open Cloud apuntan

@@ -8,10 +8,13 @@ local fs = require("@lune/fs")
 local net = require("@lune/net")
 local process = require("@lune/process")
 
+local Publish = require("./lib/Publish")
+
 type Step = { name: string, fast: boolean, run: () -> number }
 
 local SOURCES = { "src", "tests", "tools" }
 local CACHE_DIR = ".cache"
+local ENVIRONMENT_DOC = "docs/entorno.md"
 local TYPES_URL =
 	"https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/%s/scripts/globalTypes.d.luau"
 -- A cold Studio start can take longer than the runner's default window of 45 s.
@@ -87,13 +90,34 @@ local function checkTypes(): number
 	)
 end
 
+-- Arguments and environment of the test runner for `backend`. Open Cloud runs upload the test
+-- build to the CI place of docs/entorno.md and need a formatter that does not stream, so the key
+-- only needs to save places and run Luau sessions.
+local function runnerFor(backend: string): ({ string }?, { [string]: string })
+	local env = { JEST_ROBLOX_STUDIO_BOOT_TIMEOUT = STUDIO_BOOT_TIMEOUT_MS }
+	if backend ~= "open-cloud" then
+		return { "--backend", backend }, env
+	end
+	local target, problem = Publish.targetOf(fs.readFile(ENVIRONMENT_DOC), "ci")
+	if target == nil then
+		print(`check: {problem}`)
+		return nil, env
+	end
+	env.JEST_ROBLOX_UNIVERSE_ID = target.universeId
+	env.JEST_ROBLOX_PLACE_ID = target.placeId
+	return { "--backend", backend, "--formatters", "agent" }, env
+end
+
 local function runTests(): number
 	local code = run("lune", { "run", "tools/tests/arch.test" })
 	if code ~= 0 then
 		return code
 	end
-	local env = { JEST_ROBLOX_STUDIO_BOOT_TIMEOUT = STUDIO_BOOT_TIMEOUT_MS }
-	return run("jest-roblox", { "--backend", valueOf("--backend", "studio-cli") }, env)
+	local arguments, env = runnerFor(valueOf("--backend", "studio-cli"))
+	if arguments == nil then
+		return 1
+	end
+	return run("jest-roblox", arguments, env)
 end
 
 local STEPS: { Step } = {
