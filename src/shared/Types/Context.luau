@@ -11,12 +11,13 @@ type Signal<T...> = Packages.Signal<T...>
 export type SessionState = "loading" | "ready" | "closing"
 
 -- Everything that belongs to one player hangs from the session and is released by its trove.
+-- Only PlayerSession writes `profile` and `state`: a session becomes ready through its `markReady`.
 export type Session = {
 	read player: Player,
 	read userId: number,
 	read trove: Packages.Trove,
-	profile: Profile.Profile?,
-	state: SessionState,
+	read profile: Profile.Profile?,
+	read state: SessionState,
 }
 
 -- Reason: the arguments of an action cross the wire; its schema in Infra/Net/Actions says what
@@ -55,11 +56,16 @@ export type ClientTransport = {
 	read onNotice: (listener: (payload: unknown) -> ()) -> () -> (),
 }
 
+-- A signal that fires with the seconds since the frame before.
+export type FrameSignal = RBXScriptSignal<number> | Signal<number>
+
 -- What the server receives from outside, so tests can replace it with doubles.
 export type ServerDeps = {
 	read players: Players,
 	-- Seconds on a clock that only moves forward, such as `os.clock`.
 	read clock: () -> number,
+	-- Fires once per frame: `RunService.Heartbeat` in the game, a Signal that a test fires by hand.
+	read frame: FrameSignal,
 	read net: ServerTransport,
 }
 
@@ -77,6 +83,13 @@ export type PlayerSessionService = {
 	read start: () -> (),
 	read get: (player: Player) -> Session?,
 	read all: () -> { Session },
+	-- Calls `listener` with every open session and then with each one that opens. A module that
+	-- needs every session uses this in its `start`: SessionAdded alone misses the sessions that
+	-- opened before that `start` ran.
+	read observe: (listener: (session: Session) -> ()) -> Packages.Connection,
+	-- The only way a session gets its profile and becomes ready. Returns false, and does nothing,
+	-- when the session is no longer loading or is not the open session of its player.
+	read markReady: (session: Session, profile: Profile.Profile) -> boolean,
 	read SessionAdded: Signal<Session>,
 	read SessionReady: Signal<Session>,
 	read SessionClosing: Signal<Session>,

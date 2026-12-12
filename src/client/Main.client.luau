@@ -32,5 +32,17 @@ local deps: Context.ClientDeps = {
 	net = Net.client(),
 }
 
-Lifecycle.run(MODULES, deps)
+-- The context the modules are typed against, spelled out. The analyzer fails here when a field of
+-- ClientContext has no module; Lifecycle fails at boot when MODULES does not build exactly this.
+local expected: Context.ClientContext = {
+	deps = deps,
+	NetClient = NetClient,
+	ClientState = ClientState,
+	Input = Input,
+	BeastView = BeastView,
+	Carry = Carry,
+	App = App,
+}
+
+Lifecycle.run(MODULES, deps, expected)
 Log.info("Main", `client started with {#MODULES} modules`)

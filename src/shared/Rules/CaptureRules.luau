@@ -17,7 +17,9 @@ local CaptureRules = {}
 -- Returns true, or false with the first failing code: too_far, no_room, not_available,
 -- noticed or lost_it. Time arrives as `now`, never read here.
 function CaptureRules.canCapture(input: CaptureInput): (boolean, string?)
-	if input.distance > Trip.CaptureDistance then
+	-- Written as "not within reach" so that a NaN distance, which compares false to everything,
+	-- is refused instead of let through.
+	if not (input.distance <= Trip.CaptureDistance) then
 		return false, "too_far"
 	end
 	if input.freeSlots < 1 then

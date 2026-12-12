@@ -37,11 +37,38 @@ local function buildContext(modules: { Module }, deps: unknown?): Context
 	return table.freeze(ctx)
 end
 
+-- Throws unless `ctx` holds exactly the modules of `expected`, each under its own name.
+-- `expected` arrives untyped because each side types it as its own context; it is read by name.
+local function checkContext(ctx: Context, expected: unknown)
+	assert(type(expected) == "table", "Lifecycle: the expected context is not a table")
+	local names: { [unknown]: true } = {}
+	for name, module in expected do
+		names[name] = true
+		if type(name) == "string" and name ~= DEPS_KEY and ctx[name] ~= module then
+			error(
+				`Lifecycle: the context expects "{name}" and the module list does not provide it`,
+				0
+			)
+		end
+	end
+	for name in ctx do
+		if name ~= DEPS_KEY and not names[name] then
+			error(`Lifecycle: the module "{name}" is not in the expected context`, 0)
+		end
+	end
+end
+
 -- Boots `modules` in list order and returns the context they share: one entry per module name,
 -- plus `deps`, the record of outside dependencies that Main types and tests fill with doubles.
 -- A failing `init` stops the boot; a failing `start` is logged and the rest go on.
-function Lifecycle.run(modules: { Module }, deps: unknown?): Context
+-- `expected` is the context spelled out as a record typed ServerContext or ClientContext: the
+-- analyzer checks that record against the type the modules see, and `run` throws before any
+-- `init` when `modules` does not build exactly it. A test that boots a few modules leaves it out.
+function Lifecycle.run(modules: { Module }, deps: unknown?, expected: unknown?): Context
 	local ctx = buildContext(modules, deps)
+	if expected ~= nil then
+		checkContext(ctx, expected)
+	end
 	for _, module in modules do
 		local failure = failureOf(function()
 			module.init(ctx)

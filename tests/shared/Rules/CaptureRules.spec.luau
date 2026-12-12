@@ -45,6 +45,16 @@ describe("CaptureRules.canCapture", function()
 		expect(code).toBe("too_far")
 	end)
 
+	it("refuses a distance that is not a number of studs with too_far", function()
+		-- A position the server could not measure gives NaN, and NaN is not greater than anything.
+		for _, distance in { 0 / 0, math.huge } do
+			local ok, code = CaptureRules.canCapture(input({ distance = distance }))
+
+			expect(ok).toBe(false)
+			expect(code).toBe("too_far")
+		end
+	end)
+
 	it("refuses with no free slot", function()
 		local ok, code = CaptureRules.canCapture(input({ freeSlots = 0 }))
 

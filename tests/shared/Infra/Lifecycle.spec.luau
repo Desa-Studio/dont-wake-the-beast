@@ -46,7 +46,7 @@ describe("Lifecycle.run order and failures", function()
 			{ recorder("A", calls), recorder("Broken", calls, "init"), recorder("C", calls) }
 
 		-- pcall instead of toThrow: Jest trims a string error down to what follows "file:line:".
-		local ok, problem = pcall(Lifecycle.run, modules, nil)
+		local ok, problem = pcall(Lifecycle.run, modules, nil, nil)
 
 		expect(ok).toBe(false)
 		expect(problem).toContain("Broken.init failed")
@@ -105,6 +105,54 @@ describe("Lifecycle.run context", function()
 		expect(function()
 			Lifecycle.run({ recorder("Twin", calls), recorder("Twin", calls) })
 		end).toThrow("Twin")
+		expect(calls).toEqual({})
+	end)
+
+	it("boots when the modules build exactly the expected context", function()
+		local calls = {}
+		local a, b = recorder("A", calls), recorder("B", calls)
+		local deps = { clock = "fake clock" }
+
+		local ctx = Lifecycle.run({ a, b }, deps, { deps = deps, A = a, B = b })
+
+		expect(ctx.B).toBe(b)
+		expect(calls).toEqual({ "A.init", "B.init", "A.start", "B.start" })
+	end)
+end)
+
+describe("Lifecycle.run against the expected context", function()
+	it("names an expected entry that no module provides, before any init", function()
+		local calls = {}
+		local a, b = recorder("A", calls), recorder("B", calls)
+
+		-- pcall instead of toThrow: Jest trims a string error down to what follows "file:line:".
+		local ok, problem = pcall(Lifecycle.run, { a }, nil, { A = a, B = b })
+
+		expect(ok).toBe(false)
+		expect(problem).toContain('"B"')
+		expect(calls).toEqual({})
+	end)
+
+	it("names a module that the expected context lacks, before any init", function()
+		local calls = {}
+		local a, b = recorder("A", calls), recorder("B", calls)
+
+		local ok, problem = pcall(Lifecycle.run, { a, b }, nil, { A = a })
+
+		expect(ok).toBe(false)
+		expect(problem).toContain('"B"')
+		expect(calls).toEqual({})
+	end)
+
+	it("names an entry that holds another module than the expected one", function()
+		local calls = {}
+		local a, listed, other = recorder("A", calls), recorder("B", calls), recorder("B", calls)
+
+		-- What the types cannot see: the expected record holds a module that is not the one listed.
+		local ok, problem = pcall(Lifecycle.run, { a, listed }, nil, { A = a, B = other })
+
+		expect(ok).toBe(false)
+		expect(problem).toContain('"B"')
 		expect(calls).toEqual({})
 	end)
 end)

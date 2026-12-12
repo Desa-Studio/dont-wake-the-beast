@@ -4,9 +4,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
@@ -23,6 +25,7 @@ type Session = Context.Session
 type Invoke = (player: Player, name: unknown, args: unknown, opId: unknown) -> ActionResult
 
 local SCOPE = "NetRouter"
+local PROFILE: Profile.Profile = { version = 1, createdAt = 0, beasts = {} }
 local BAD_REQUEST = { ok = false, code = "bad_request" }
 local NOT_READY = { ok = false, code = "not_ready" }
 local RATE_LIMITED = { ok = false, code = "rate_limited" }
@@ -55,6 +58,7 @@ local function boot()
 		clock = function()
 			return clock:now()
 		end,
+		frame = Signal.new(),
 		net = {
 			onAction = function(handle: Invoke)
 				invoke = handle
@@ -76,7 +80,7 @@ end
 -- Joins a player whose profile is already loaded.
 local function joinReady(userId: number): Session
 	local session = join(userId)
-	session.state = "ready"
+	PlayerSession.markReady(session, PROFILE)
 	return session
 end
 
@@ -186,7 +190,7 @@ describe("NetRouter.dispatch session checks", function()
 
 	it("rejects a session that is closing with not_ready", function()
 		local session = joinReady(1)
-		session.state = "closing"
+		players:leave(session.player)
 
 		expect(look(session, "b1", nil)).toEqual(NOT_READY)
 		expect(runs).toBe(0)
@@ -325,6 +329,31 @@ describe("NetRouter.dispatch handler failures", function()
 
 		expect(NetRouter.dispatch(joinReady(1), "Orphan", {}, nil)).toEqual(SERVER_ERROR)
 		expect(warn).toHaveBeenCalledTimes(1)
+	end)
+end)
+
+describe("NetRouter when a session closes", function()
+	-- SessionClosing is fired by hand for a session that stays ready: a new session is a new key
+	-- and starts clean anyway, so only this shows that what was kept got released.
+	it("releases the rate limit of the player", function()
+		local session = joinReady(1)
+		look(session, "b1", nil)
+		look(session, "b1", nil)
+		expect(look(session, "b1", nil)).toEqual(RATE_LIMITED)
+
+		PlayerSession.SessionClosing:Fire(session)
+
+		expect(look(session, "b1", nil).ok).toBe(true)
+	end)
+
+	it("releases the opIds of the player", function()
+		local session = joinReady(1)
+		feed(session, "op-1")
+
+		PlayerSession.SessionClosing:Fire(session)
+
+		feed(session, "op-1")
+		expect(runs).toBe(2)
 	end)
 end)
 

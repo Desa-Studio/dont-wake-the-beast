@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 
 local beforeEach = JestGlobals.beforeEach
@@ -16,6 +17,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 type Session = Context.Session
+
+local PROFILE: Profile.Profile = { version = 1, createdAt = 0, beasts = {} }
 
 local PlayerSession: Context.PlayerSessionService
 local players: FakePlayers.FakePlayers
@@ -91,6 +94,94 @@ describe("PlayerSession when a player joins", function()
 		expect(PlayerSession.get(player)).toBe(session)
 		expect(#PlayerSession.all()).toBe(1)
 		expect(added).toEqual({})
+	end)
+end)
+
+describe("PlayerSession.observe", function()
+	it(
+		"reports the session of a player who was already there and of one who joins later",
+		function()
+			local early = players:join(701)
+			boot()
+			local seen: { Session } = {}
+
+			-- Registered after `start` opened the first session, the way a peer's `start` does.
+			PlayerSession.observe(function(session: Session)
+				table.insert(seen, session)
+			end)
+			local late = players:join(702)
+
+			expect(seen).toEqual({ sessionOf(early), sessionOf(late) })
+		end
+	)
+
+	it("stops reporting once its connection is disconnected", function()
+		boot()
+		local seen: { Session } = {}
+		local connection = PlayerSession.observe(function(session: Session)
+			table.insert(seen, session)
+		end)
+
+		connection:Disconnect()
+		players:join(703)
+
+		expect(seen).toEqual({})
+	end)
+end)
+
+describe("PlayerSession.markReady", function()
+	it("sets the profile, moves the session to ready and fires SessionReady once", function()
+		boot()
+		local session = sessionOf(players:join(801))
+		local ready = record(PlayerSession.SessionReady)
+
+		local marked = PlayerSession.markReady(session, PROFILE)
+
+		expect(marked).toBe(true)
+		expect(session.profile).toBe(PROFILE)
+		expect(session.state).toBe("ready")
+		expect(ready).toEqual({ session })
+	end)
+
+	it("refuses a session that is already ready, without firing again", function()
+		boot()
+		local session = sessionOf(players:join(802))
+		PlayerSession.markReady(session, PROFILE)
+		local ready = record(PlayerSession.SessionReady)
+
+		expect(PlayerSession.markReady(session, PROFILE)).toBe(false)
+		expect(ready).toEqual({})
+	end)
+end)
+
+describe("PlayerSession.markReady after the player left", function()
+	it("refuses the session of a player who already left, and changes nothing", function()
+		boot()
+		local player = players:join(803)
+		local session = sessionOf(player)
+		local ready = record(PlayerSession.SessionReady)
+		players:leave(player)
+
+		-- A profile load that ends after the player is gone.
+		local marked = PlayerSession.markReady(session, PROFILE)
+
+		expect(marked).toBe(false)
+		expect(ready).toEqual({})
+		expect(session.state).toBe("closing")
+		expect(session.profile).toBeNil()
+	end)
+
+	it("refuses the old session of a player who came back", function()
+		boot()
+		local player = players:join(804)
+		local old = sessionOf(player)
+		players:leave(player)
+		players.PlayerAdded:Fire(player)
+		local ready = record(PlayerSession.SessionReady)
+
+		expect(PlayerSession.markReady(old, PROFILE)).toBe(false)
+		expect(ready).toEqual({})
+		expect(sessionOf(player).state).toBe("loading")
 	end)
 end)
 

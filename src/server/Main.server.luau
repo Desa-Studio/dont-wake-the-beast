@@ -2,6 +2,7 @@
 -- Main: the only Script of the server. Lists every module in boot order and runs the lifecycle.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
@@ -19,8 +20,10 @@ local Trip = require(Services.Trip)
 local World = require(Services.World)
 
 -- Boot order. Every `init` runs before any `start`, each phase in this order: PlayerSession goes
--- first because the others hang their per-player state from its sessions. PlayerStateSync lives
--- in Infra and boots here: it owns the loop that sends each player's state to that player's client.
+-- first because the others hang their per-player state from its sessions. Its `start` opens the
+-- sessions of the players already here before the others listen, so a module that needs every
+-- session uses `PlayerSession.observe`. PlayerStateSync lives in Infra and boots here: it owns
+-- the loop that sends each player's state to that player's client.
 local MODULES: { Lifecycle.Module } = {
 	PlayerSession,
 	NetRouter,
@@ -36,8 +39,23 @@ local MODULES: { Lifecycle.Module } = {
 local deps: Context.ServerDeps = {
 	players = Players,
 	clock = os.clock,
+	frame = RunService.Heartbeat,
 	net = Net.server(),
 }
 
-Lifecycle.run(MODULES, deps)
+-- The context the modules are typed against, spelled out. The analyzer fails here when a field of
+-- ServerContext has no module; Lifecycle fails at boot when MODULES does not build exactly this.
+local expected: Context.ServerContext = {
+	deps = deps,
+	PlayerSession = PlayerSession,
+	NetRouter = NetRouter,
+	PlayerStateSync = PlayerStateSync,
+	Persistence = Persistence,
+	Movement = Movement,
+	World = World,
+	Beasts = Beasts,
+	Trip = Trip,
+}
+
+Lifecycle.run(MODULES, deps, expected)
 Log.info("Main", `server started with {#MODULES} modules`)

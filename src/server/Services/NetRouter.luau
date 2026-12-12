@@ -4,6 +4,7 @@
 -- ownership, distance and cooldown belong to the handler, which knows the domain.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
@@ -29,6 +30,7 @@ local NetRouter = {}
 NetRouter.name = "NetRouter"
 
 local ctx: ServerContext
+local connections = Trove.new()
 local handlers: { [string]: ActionHandler } = {}
 local limiters: { [string]: RateLimiter.RateLimiter } = {}
 local opLogs: { [Session]: OpLog.OpLog } = {}
@@ -112,7 +114,7 @@ end
 
 -- Starts answering the clients' actions and follows the sessions that close.
 function NetRouter.start()
-	ctx.PlayerSession.SessionClosing:Connect(forget)
+	connections:Connect(ctx.PlayerSession.SessionClosing, forget)
 	ctx.deps.net.onAction(function(player: Player, name: unknown, args: unknown, opId: unknown)
 		return NetRouter.dispatch(ctx.PlayerSession.get(player), name, args, opId)
 	end)

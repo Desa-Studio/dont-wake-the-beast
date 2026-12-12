@@ -4,8 +4,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 
@@ -18,29 +21,40 @@ local jest = JestGlobals.jest
 type Session = Context.Session
 type Sent = { player: Player, message: unknown }
 
+local PROFILE: Profile.Profile = { version = 1, createdAt = 0, beasts = {} }
+
 local PlayerStateSync: Context.PlayerStateSync
 local PlayerSession: Context.PlayerSessionService
 local players: FakePlayers.FakePlayers
 local clock: FakeClock.FakeClock
--- Every message handed to the transport, in order.
+-- Every message the transport took, in order.
 local sent: { Sent }
+-- The players whose messages the transport refuses by throwing, as FireClient does with a value
+-- it cannot send; and how many times it was asked to send to each player.
+local refused: { [Player]: true }
+local attempts: { [Player]: number }
+-- The double of the engine's frame signal: a test fires it instead of waiting for a frame.
+local frame: Packages.Signal<number>
+local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 
 local function boot()
-	-- The doubles write to locals of this boot, not to the file's variables: `start` hooks the
-	-- module to the engine's frame loop, and a copy left over from an earlier test must not be
-	-- able to write into this test's list.
-	local outbox: { Sent } = {}
-	local time = FakeClock.new(500)
-	sent, clock = outbox, time
+	sent, refused, attempts = {}, {}, {}
+	clock = FakeClock.new(500)
+	frame = Signal.new()
 	local deps: Context.ServerDeps = {
 		players = players:asService(),
 		clock = function()
-			return time:now()
+			return clock:now()
 		end,
+		frame = frame,
 		net = {
 			onAction = function() end,
 			sendState = function(player: Player, message: unknown)
-				table.insert(outbox, { player = player, message = message })
+				attempts[player] = (attempts[player] or 0) + 1
+				if refused[player] then
+					error("transport refused the value")
+				end
+				table.insert(sent, { player = player, message = message })
 			end,
 			sendNotice = function() end,
 		},
@@ -58,7 +72,7 @@ end
 -- Joins a player whose profile is already loaded.
 local function joinReady(userId: number): Session
 	local session = join(userId)
-	session.state = "ready"
+	PlayerSession.markReady(session, PROFILE)
 	return session
 end
 
@@ -75,6 +89,7 @@ end
 beforeEach(function()
 	-- The modules keep their state in the module, so every test loads fresh copies.
 	jest.resetModules()
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	PlayerSession = require(ServerScriptService.Server.Services.PlayerSession)
 	PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync)
 	players = FakePlayers.new()
@@ -187,6 +202,76 @@ describe("PlayerStateSync.flush by player", function()
 	end)
 end)
 
+describe("PlayerStateSync.flush when the transport throws", function()
+	it("still sends the other players their state in the same flush", function()
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local broken = joinReady(1)
+		local healthy = joinReady(2)
+		refused[broken.player] = true
+		PlayerStateSync.set(broken, "cargo", "b1")
+		PlayerStateSync.set(healthy, "cargo", "b2")
+
+		flush()
+
+		expect(sent).toEqual({ { player = healthy.player, message = message({ cargo = "b2" }) } })
+		expect(Log.counter("PlayerStateSync", "send_failed")).toBe(1)
+		expect(warn).toHaveBeenCalledTimes(1)
+		expect(warn.mock.calls[1][2]).toContain("transport refused")
+	end)
+
+	it("drops the message that failed instead of trying it again every frame", function()
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local broken = joinReady(1)
+		local healthy = joinReady(2)
+		refused[broken.player] = true
+		PlayerStateSync.set(broken, "cargo", "b1")
+		flush()
+
+		clock:advance(1)
+		PlayerStateSync.set(healthy, "cargo", "b2")
+		flush()
+
+		expect(attempts[broken.player]).toBe(1)
+		expect(sent).toEqual({ { player = healthy.player, message = message({ cargo = "b2" }) } })
+	end)
+
+	it("sends the next change of a player whose message failed", function()
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local session = joinReady(1)
+		refused[session.player] = true
+		PlayerStateSync.set(session, "cargo", "b1")
+		flush()
+
+		refused[session.player] = nil
+		clock:advance(1)
+		PlayerStateSync.set(session, "cargo", "b2")
+		flush()
+
+		expect(sent).toEqual({ { player = session.player, message = message({ cargo = "b2" }) } })
+	end)
+end)
+
+describe("PlayerStateSync on the frame signal", function()
+	it("sends what is pending when the frame signal fires, on the clock of deps", function()
+		local session = joinReady(1)
+		PlayerStateSync.set(session, "cargo", "b1")
+
+		frame:Fire(1 / 60)
+		expect(sent).toEqual({ { player = session.player, message = message({ cargo = "b1" }) } })
+
+		-- The interval between two messages is measured on the clock of deps, not on the frames.
+		clock:advance(0.0625)
+		PlayerStateSync.set(session, "cargo", "b2")
+		frame:Fire(1 / 60)
+		expect(#sent).toBe(1)
+
+		clock:advance(0.0625)
+		frame:Fire(1 / 60)
+		expect(#sent).toBe(2)
+		expect(sent[2].message).toEqual(message({ cargo = "b2" }))
+	end)
+end)
+
 describe("PlayerStateSync when the session becomes ready", function()
 	it("sends a full snapshot when the session becomes ready", function()
 		local session = join(1)
@@ -198,7 +283,7 @@ describe("PlayerStateSync when the session becomes ready", function()
 		-- Nothing leaves while the profile is loading.
 		expect(sent).toEqual({})
 
-		session.state = "ready"
+		PlayerSession.markReady(session, PROFILE)
 		clock:advance(1)
 		flush()
 
@@ -255,13 +340,14 @@ describe("PlayerStateSync.set", function()
 
 	it("keeps nothing for a session that is closing", function()
 		local session = joinReady(1)
-		session.state = "closing"
-		PlayerStateSync.set(session, "cargo", "b1")
+		players:leave(session.player)
+		-- Where `set` would hang what it keeps, had it kept anything for a player who left.
+		local add = jest.spyOn(session.trove, "Add")
 
-		-- Had the value been kept, it would leave now.
-		session.state = "ready"
+		PlayerStateSync.set(session, "cargo", "b1")
 		flush()
 
+		expect(add).never.toHaveBeenCalled()
 		expect(sent).toEqual({})
 	end)
 end)

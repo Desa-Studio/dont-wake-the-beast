@@ -4,10 +4,10 @@
 -- It boots with the server's modules (src/server/Main.server.luau) and the services reach it as
 -- `ctx.PlayerStateSync`, so a library can take its place behind the same interface.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Context = require(script.Parent.Parent.Types.Context)
+local Log = require(script.Parent.Log)
 local StateKeys = require(script.Parent.StateKeys)
 
 type ServerContext = Context.ServerContext
@@ -23,6 +23,7 @@ type Entry = {
 	sentAt: number?,
 }
 
+local SCOPE = "PlayerStateSync"
 -- Seconds that pass, at least, between two messages to the same player.
 local SEND_INTERVAL = 0.1
 
@@ -32,6 +33,7 @@ PlayerStateSync.name = "PlayerStateSync"
 
 local send: (player: Player, payload: unknown) -> ()
 local clock: () -> number
+local frame: Context.FrameSignal
 local connections = Trove.new()
 local entries: { [Session]: Entry } = {}
 
@@ -65,15 +67,31 @@ local function messageOf(entry: Entry): StateMessage
 	return { values = values, cleared = cleared }
 end
 
--- Stores the server's end of the wire and the clock. Must not yield.
+-- Sends `session` the keys of `entry` that changed. The transport throws on a value it cannot
+-- send; that must not cost the other players their state, so the failure stops here.
+local function sendChanges(session: Session, entry: Entry, now: number)
+	local sent, problem = pcall(send, session.player, messageOf(entry))
+	if not sent then
+		Log.count(SCOPE, "send_failed")
+		Log.warn(SCOPE, `the state of {session.userId} was not sent: {problem}`)
+	end
+	-- A message that failed is dropped, not kept for the next frame: the same values would fail
+	-- the same way on every frame. Its keys leave again when they are set to another value, or
+	-- all at once with `snapshot`.
+	table.clear(entry.changed)
+	entry.sentAt = now
+end
+
+-- Stores the server's end of the wire, the clock and the frame signal. Must not yield.
 function PlayerStateSync.init(ctx: ServerContext)
 	send = ctx.deps.net.sendState
 	clock = ctx.deps.clock
+	frame = ctx.deps.frame
 end
 
 -- Starts the one loop that sends the changes, once per frame.
 function PlayerStateSync.start()
-	connections:Connect(RunService.Heartbeat, function()
+	connections:Connect(frame, function()
 		PlayerStateSync.flush(clock())
 	end)
 end
@@ -119,9 +137,7 @@ function PlayerStateSync.flush(now: number)
 		local sentAt = entry.sentAt
 		local isDue = sentAt == nil or now - sentAt >= SEND_INTERVAL
 		if isDue and session.state == "ready" and next(entry.changed) ~= nil then
-			send(session.player, messageOf(entry))
-			table.clear(entry.changed)
-			entry.sentAt = now
+			sendChanges(session, entry, now)
 		end
 	end
 	debug.profileend()
