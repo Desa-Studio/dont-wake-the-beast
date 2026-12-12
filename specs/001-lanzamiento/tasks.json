@@ -864,7 +864,10 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "docs/kit-recursos-folk.md"
+        "docs/kit-recursos-folk.md",
+        "docs/kit-auditoria/",
+        "spikes/kit/",
+        "specs/001-lanzamiento/trials/D43-recursos-folk.md"
       ],
       "cwd": ".",
       "sandbox": {

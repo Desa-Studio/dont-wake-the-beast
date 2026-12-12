@@ -147,7 +147,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S1 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T008, R001-T006
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `docs/kit-recursos-folk.md`
+- **Alcance:** `docs/kit-recursos-folk.md`, `docs/kit-auditoria/`, `spikes/kit/`, `specs/001-lanzamiento/trials/D43-recursos-folk.md`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Los tres desarrolladores tienen el plugin LihFolk Vault V2 en la versión 2.5.0, cada uno desde su propia descarga y con las notas extraídas; AGENTS.md dice que las dudas de plataforma se buscan en el vault y que la guía manda donde difieran

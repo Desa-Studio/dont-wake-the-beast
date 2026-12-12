@@ -465,6 +465,39 @@ Hito `001·S1`, del 2026-12-12 a 2026-12-14. Al terminar:
   condiciones escritas en las instrucciones del repositorio, y prueba en el teléfono las dos piezas
   de las que dependen los sprints 2 y 4: una bestia de una sola malla animada desde el cliente y una
   caminadora del paquete con la cinta solo visual.
+- **Verificación:** `git ls-files kit-folk` sin salida; capturas del teléfono de la bestia y de la
+  caminadora enlazadas en trials/D43-recursos-folk.md; `lune run tools/check` completo
+
+**Archivos:**
+- Modificar: `AGENTS.md` (lo creó R001-T008), `docs/kit-recursos-folk.md`
+- Crear: `spikes/kit/`, `specs/001-lanzamiento/trials/D43-recursos-folk.md`
+- Leer antes: `docs/kit-auditoria/README.md` y los cinco informes de esa carpeta
+
+- [ ] **Paso 1: instalar el vault.** Cada desarrollador descarga la versión 2.5.0 por su cuenta,
+  extrae el zip completo e instala el plugin con los comandos de su README. Comprobar que el
+  buscador responde a una consulta de prueba. El hook se deja activo; si estorba,
+  `LIHFOLK_HOOK=off`.
+- [ ] **Paso 2: condiciones en `AGENTS.md`.** Añadir un apartado «Recursos de terceros» con las
+  condiciones de `docs/kit-auditoria/README.md` y la línea «para dudas de plataforma, busca en el
+  vault antes de responder; donde el vault y la guía difieran, vale la guía».
+- [ ] **Paso 3: comprobar el aislamiento.** `git ls-files kit-folk` sin salida y
+  `git log --all --oneline -- kit-folk` sin salida.
+- [ ] **Paso 4: bestia de prueba.** Con Blender en `--factory-startup` y desde una carpeta de
+  trabajo fuera del repositorio, generar una bestia con el método de malla única del paquete de
+  modelos, tras leer el script que se va a ejecutar. Exportar, subir al universo de pruebas bajo el
+  grupo y anotar triángulos y tamaño de textura.
+- [ ] **Paso 5: animarla desde el cliente.** En `spikes/kit/`, un script de cliente que mueve la
+  malla entera: dormida (respiración por escala y partículas «Zzz») y rabieta (sacudida y saltos).
+  Sin `Humanoid`, sin huesos, con la parte principal anclada y un solo bucle.
+- [ ] **Paso 6: caminadora de prueba.** Subir las mallas de Boxcar bajo el grupo con el atlas
+  reducido a 512 px. En `spikes/kit/`, montarla con la cinta solo visual (`CARRY = false` en su
+  animador, o un desplazamiento de textura propio) y un solo bucle para todas las caminadoras.
+- [ ] **Paso 7: medir en el teléfono de referencia.** Ocho copias de la caminadora y veinte de la
+  bestia a la vista. Anotar tiempo de fotograma, memoria e instancias.
+- [ ] **Paso 8: anotar en `trials/D43-recursos-folk.md`** qué se hizo, las capturas, las cifras y
+  la decisión: el método de bestias y de caminadoras vale, o qué se cambia. Anotar también la
+  respuesta del autor sobre la licencia, si llegó.
+- [ ] **Paso 9: commit** `docs(001): kit de recursos FOLK y pruebas de recursos (R001-T009)`.
 
 ### R001-T010 · Ciclo de vida, contexto y sesión de jugador
 
