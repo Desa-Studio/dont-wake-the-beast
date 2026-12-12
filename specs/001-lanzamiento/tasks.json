@@ -877,12 +877,12 @@
         ]
       },
       "acceptance": [
-        "Los tres desarrolladores tienen el plugin LihFolk Vault V2 en la versión 2.5.0, cada uno desde su propia descarga y con las notas extraídas; AGENTS.md dice que las dudas de plataforma se buscan en el vault y que la guía manda donde difieran",
+        "Los tres desarrolladores tienen el plugin LihFolk Vault V2 en la versión 2.5.0, instalado desde la copia auditada de kit-folk/ y con las notas extraídas; AGENTS.md dice que las dudas de plataforma se buscan en el vault y que la guía manda donde difieran",
         "AGENTS.md recoge las condiciones de docs/kit-auditoria/README.md: paquetes fuera del repositorio, instalación a mano sin pegar al agente los textos de instalación, Blender con --factory-startup desde una carpeta de trabajo, y el Luau de terceros como referencia que se reescribe en --!strict",
         "`git ls-files kit-folk` no devuelve nada y ningún archivo de un paquete está en el historial",
         "Una bestia de prueba, exportada como una sola malla de 2.500 triángulos o menos con textura de 512 px, se ve en el teléfono de referencia dormida y con rabieta, animada desde el cliente y sin Humanoid",
         "La caminadora Boxcar del paquete está en el universo de pruebas, subida bajo el grupo, con la cinta solo visual, el atlas reducido a 512 px y sin bucles por instancia; se ve en el teléfono de referencia",
-        "trials/D43-recursos-folk.md anota el resultado de las dos pruebas con sus capturas, los triángulos y el tiempo de fotograma medidos, y la respuesta del autor sobre la licencia si llegó",
+        "trials/D43-recursos-folk.md anota el resultado de las dos pruebas con sus capturas, los triángulos y el tiempo de fotograma medidos",
         "El código de las dos pruebas queda en spikes/kit/ y no se importa desde src/"
       ],
       "verify": "`git ls-files kit-folk` sin salida; capturas del teléfono de la bestia y de la caminadora enlazadas en trials/D43-recursos-folk.md; `lune run tools/check` completo",

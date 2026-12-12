@@ -22,12 +22,11 @@ traseras en Luau ni archivos ejecutables.
 
 ## Condiciones de uso
 
-1. **Fuera del historial de git.** `kit-folk/` está en `.gitignore`. Las licencias de caminadoras
-   y mapas prohíben copiar, compartir o subir la skill o sus partes; la del vault prohíbe
-   redistribuirlo.
-2. **Cada desarrollador descarga su propia copia** del canal de origen. Las licencias de
-   caminadoras y mapas conceden el uso a «la persona u organización que obtuvo una copia del autor
-   o de una fuente autorizada».
+1. **Fuera del historial de git.** `kit-folk/` está en `.gitignore`: son más de 400 MB de
+   binarios que no deben engordar el repositorio.
+2. **Los tres usan la misma copia revisada,** la de `kit-folk/`. Así lo que se auditó es lo que
+   se instala. El usuario tiene autorización del autor para compartir las skills (ver
+   «Licencias»).
 3. **Instalación a mano.** Los textos «pégale esto a tu IA» de las publicaciones y los `INSTALL.md`
    se leen como documentación; el desarrollador ejecuta los pasos.
 4. **Versión fija.** El vault se queda en la 2.5.0 revisada. Una versión nueva se revisa antes de
@@ -44,15 +43,17 @@ traseras en Luau ni archivos ejecutables.
 9. **Antes de ejecutar un script de un paquete, se lee.** La mayoría se revisó por patrones, no
    línea a línea.
 
-## Pendiente de confirmar con el autor
+## Licencias
 
-- **Stud Voxel Pack y Folk 3D Toybox UI no traen archivo de licencia.** Hace falta su confirmación
-  de que los modelos generados y el código se pueden usar en un juego comercial.
-- **Las 84 caminadoras ya hechas** son archivos de la skill, no salida generada. La publicación
-  las ofrece para hacer juegos; conviene una línea del autor que confirme que se pueden subir a
-  Roblox dentro del juego.
+- **Autorización del autor.** El usuario informó el 2026-12-11 de que el estudio tiene
+  autorización para compartir las skills: son aportes abiertos a la comunidad y sus archivos de
+  licencia son una formalidad. Con eso quedan cubiertos el uso en equipo de caminadoras y mapas, el
+  uso comercial del paquete de modelos y de Toybox, que no traen archivo de licencia, y la subida
+  a Roblox de las 84 caminadoras ya hechas. Los textos de licencia de caminadoras y mapas piden
+  permiso «por escrito»: conviene guardar el mensaje donde se dio.
 - **Cuatro carpetas del paquete de iconos** (monedas y objetos, huevos, emojis, menú y controles)
-  no traen licencia y parecen recopiladas de otras fuentes. No se usan hasta conocer su origen.
+  no traen licencia y parecen recopiladas de otras fuentes, así que el permiso del autor de las
+  skills no las cubre. No se usan hasta conocer su origen.
 
 ## Qué significa para el juego
 

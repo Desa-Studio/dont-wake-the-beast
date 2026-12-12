@@ -473,9 +473,9 @@ Hito `001·S1`, del 2026-12-12 a 2026-12-14. Al terminar:
 - Crear: `spikes/kit/`, `specs/001-lanzamiento/trials/D43-recursos-folk.md`
 - Leer antes: `docs/kit-auditoria/README.md` y los cinco informes de esa carpeta
 
-- [ ] **Paso 1: instalar el vault.** Cada desarrollador descarga la versión 2.5.0 por su cuenta,
-  extrae el zip completo e instala el plugin con los comandos de su README. Comprobar que el
-  buscador responde a una consulta de prueba. El hook se deja activo; si estorba,
+- [ ] **Paso 1: instalar el vault.** Los tres parten de la copia auditada de `kit-folk/`
+  (versión 2.5.0): extraer el zip completo e instalar el plugin desde esa carpeta. Comprobar que
+  el buscador responde a una consulta de prueba. El hook se deja activo; si estorba,
   `LIHFOLK_HOOK=off`.
 - [ ] **Paso 2: condiciones en `AGENTS.md`.** Añadir un apartado «Recursos de terceros» con las
   condiciones de `docs/kit-auditoria/README.md` y la línea «para dudas de plataforma, busca en el
@@ -495,8 +495,7 @@ Hito `001·S1`, del 2026-12-12 a 2026-12-14. Al terminar:
 - [ ] **Paso 7: medir en el teléfono de referencia.** Ocho copias de la caminadora y veinte de la
   bestia a la vista. Anotar tiempo de fotograma, memoria e instancias.
 - [ ] **Paso 8: anotar en `trials/D43-recursos-folk.md`** qué se hizo, las capturas, las cifras y
-  la decisión: el método de bestias y de caminadoras vale, o qué se cambia. Anotar también la
-  respuesta del autor sobre la licencia, si llegó.
+  la decisión: el método de bestias y de caminadoras vale, o qué se cambia.
 - [ ] **Paso 9: commit** `docs(001): kit de recursos FOLK y pruebas de recursos (R001-T009)`.
 
 ### R001-T010 · Ciclo de vida, contexto y sesión de jugador

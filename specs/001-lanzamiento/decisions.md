@@ -311,6 +311,8 @@ Decisión del agente tras auditar los paquetes de FOLK REPO que el usuario eligi
   `docs/kit-auditoria/README.md`. Los paquetes viven fuera del historial de git y su código Luau
   es referencia que se reescribe. La interfaz se construye con react-lua y piezas base propias;
   ningún kit de interfaz se adopta. Las reglas, el mundo jugable y la interfaz salen de código;
-  los modelos salen de las skills de Blender y se suben a Roblox bajo el grupo.
+  los modelos salen de las skills de Blender y se suben a Roblox bajo el grupo. El usuario informó
+  el 2026-12-11 de que el estudio tiene autorización del autor para compartir las skills; los tres
+  usan la copia auditada de `kit-folk/`.
 - **Coste si es un error:** quitar un paquete deja sin su fuente a los modelos que dependían de
   él; el código del juego no depende de ninguno.

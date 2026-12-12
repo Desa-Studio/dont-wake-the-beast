@@ -36,8 +36,8 @@ pegar al agente con órdenes como buscar en toda la carpeta del usuario, sobresc
 2. La instalación la hace el desarrollador con los pasos del paquete; el texto «pégale esto a tu
    IA» se trata como documentación.
 3. Los tres instalan la misma versión, anotada en las instrucciones del repositorio.
-4. Los paquetes viven fuera del repositorio. Sus licencias permiten usar el resultado en juegos
-   comerciales y vetan redistribuir los archivos. Al repositorio entran nuestro código y los
+4. Los paquetes viven fuera del historial de git, por su tamaño. El estudio tiene autorización del
+   autor para compartirlos entre los tres. Al repositorio entran nuestro código y los
    identificadores de los recursos ya subidos a Roblox.
 5. Los plugins de Studio se instalan desde la tienda de creadores de Roblox.
 6. Todo código Luau que venga de un paquete pasa la puerta de calidad igual que el nuestro.
@@ -186,5 +186,4 @@ Descartados:
 
 ## Lo que falta para cerrar el kit
 
-1. La confirmación del autor sobre las licencias que faltan (ver la auditoría).
-2. Las dos pruebas de R001-T009 en el teléfono: una bestia de malla única y una caminadora.
+1. Las dos pruebas de R001-T009 en el teléfono: una bestia de malla única y una caminadora.
