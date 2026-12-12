@@ -10,12 +10,14 @@ local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync)
+local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
 
 local Services = script.Parent.Services
 local Beasts = require(Services.Beasts)
+local DevTools = require(Services.DevTools)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
@@ -37,6 +39,7 @@ local MODULES: { Lifecycle.Module } = {
 	World,
 	Beasts,
 	Trip,
+	DevTools,
 }
 
 -- The store of saved profiles. Requiring ProfileStore already bound it to the close of the server,
@@ -53,6 +56,10 @@ local deps: Context.ServerDeps = {
 	frame = RunService.Heartbeat,
 	net = Net.server(),
 	profileStore = profileStore,
+	-- The trial stage and its shortcuts: in Studio and in the test universe, nowhere else.
+	devTools = if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())
+		then { stage = workspace }
+		else nil,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -67,6 +74,7 @@ local expected: Context.ServerContext = {
 	World = World,
 	Beasts = Beasts,
 	Trip = Trip,
+	DevTools = DevTools,
 }
 
 Lifecycle.run(MODULES, deps, expected)

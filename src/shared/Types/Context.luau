@@ -102,6 +102,13 @@ export type ProfileStore = {
 	) -> StoredProfile?,
 }
 
+-- What DevTools needs, present only where the server has development shortcuts: Studio and the
+-- test universe (Rules/DevToolsRules.isEnabled).
+export type DevToolsDeps = {
+	-- Where the trial stage is built: the Workspace in the game, a folder in a test.
+	read stage: Instance,
+}
+
 -- What the server receives from outside, so tests can replace it with doubles.
 export type ServerDeps = {
 	read players: Players,
@@ -113,6 +120,8 @@ export type ServerDeps = {
 	-- Optional so that a test of a module that never saves can leave it out; Persistence refuses
 	-- to boot without it.
 	read profileStore: ProfileStore?,
+	-- nil in a published server of any universe but the test one: DevTools then does nothing.
+	read devTools: DevToolsDeps?,
 }
 
 -- A service that only has its lifecycle so far. The task that fills a service replaces its alias
@@ -175,6 +184,15 @@ export type PersistenceService = {
 	-- saves nothing, when the session has no profile loaded or its profile session has ended.
 	read saveNow: (session: Session) -> boolean,
 }
+export type DevToolsService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	-- Adds a beast of the trial species to the player's profile and returns how many it holds.
+	-- Fails with "disabled" where the server has no development shortcuts and with "not_ready"
+	-- when the player has no loaded profile.
+	read addBeast: (player: Player) -> Result.Result<number>,
+}
 export type MovementService = ServerModule
 export type WorldService = ServerModule
 export type BeastsService = ServerModule
@@ -191,6 +209,7 @@ export type ServerContext = {
 	read World: WorldService,
 	read Beasts: BeastsService,
 	read Trip: TripService,
+	read DevTools: DevToolsService,
 }
 
 -- What the client receives from outside, so tests can replace it with doubles.
