@@ -10,12 +10,12 @@ on:
 permissions:
   contents: read
 
-# The test runs share one CI place, so they go one at a time across every branch. GitHub keeps a
-# single run waiting per group: a newer one takes the place of the one that was waiting. A
-# cancelled run is a commit that was not tested, not a failure; run it again.
+# Each run uploads its own version of the CI place and runs its tests against that version, so
+# runs of different branches do not wait for each other. A newer push to a branch replaces the
+# run of the older one, which nobody needs any more; on main every run finishes.
 concurrency:
-  group: ci-open-cloud
-  cancel-in-progress: false
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   gate:

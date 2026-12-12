@@ -45,7 +45,9 @@ siempre al universo de pruebas.
   que cualquier rama que se sube a GitHub corre con una clave que además publica y lee datos
   guardados.
 - Las corridas por Open Cloud, las de GitHub y las de un equipo local con `--backend open-cloud`,
-  comparten el lugar de integración continua y el límite de cinco tareas por minuto de la clave.
+  comparten el lugar de integración continua. Cada una sube su propia versión del lugar y corre
+  contra esa versión, así que pueden coincidir; lo que comparten es el límite de cinco tareas por
+  minuto del dueño de la clave.
 - Nombre de la clave en el Creator Dashboard: `dwtb-staging`, creada el 2026-12-12, sin restricción
   de IP. Caduca tras 60 días sin uso.
 - El entorno `staging` de GitHub ya existe; el secreto lo guarda quien generó la clave.
