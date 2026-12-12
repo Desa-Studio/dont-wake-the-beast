@@ -541,12 +541,12 @@ Hito `001·S1`, del 2026-12-12 a 2026-12-14. Al terminar:
 - [ ] **Paso 2: condiciones en `AGENTS.md`.** Añadir un apartado «Recursos de terceros» con las
   condiciones de `docs/kit-auditoria/README.md` y la línea «para dudas de plataforma, busca en el
   vault antes de responder; donde el vault y la guía difieran, vale la guía».
-- [ ] **Paso 3: dos ediciones en la copia del kit.** Quitar en los 23 scripts de ejemplo del
-  paquete de modelos el respaldo de `sys.path` hacia `~/.claude/skills/...` (líneas en
-  `docs/kit-auditoria/detalle/modelos-1.md` y `modelos-2.md`) y la línea 5 de
-  `scripts/forest_props.py` de las caminadoras. Comprobar con
-  `grep -rn "expanduser" kit-folk/LihFolk-Stud-Voxel-Pack-Full --include=*.py` que no queda
-  ninguno que toque `sys.path`.
+- [ ] **Paso 3: comprobar las dos ediciones de la copia del kit.** Se hicieron el 2026-12-12 en
+  la copia auditada; una copia recién extraída de los zip no las trae y hay que repetirlas
+  (`docs/kit-auditoria/README.md`, condición 9). Comprobar con
+  `grep -rn "expanduser" kit-folk/LihFolk-Stud-Voxel-Pack-Full --include=*.py` que solo quedan las
+  dos líneas que cargan una textura, y que la línea 5 de `scripts/forest_props.py` de las
+  caminadoras apunta a su propia carpeta.
 - [ ] **Paso 3b: comprobar el aislamiento.** `git ls-files kit-folk` sin salida y
   `git log --all --oneline -- kit-folk` sin salida.
 - [ ] **Paso 4: bestia de prueba.** Con Blender en `--factory-startup` y desde una carpeta de

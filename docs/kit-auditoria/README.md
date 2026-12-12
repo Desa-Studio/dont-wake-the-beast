@@ -40,10 +40,11 @@ traseras en Luau ni archivos ejecutables.
    directamente y el MCP de Studio usan una cuenta con sesión iniciada.
 8. **El Luau de terceros es referencia.** Lo que entra a `src/` se reescribe en `--!strict` y pasa
    `lune run tools/check`.
-9. **Dos ediciones en la copia de `kit-folk/` antes de usar los paquetes.** Quitar el respaldo de
-   `sys.path` hacia `~/.claude/skills/...` en los 23 scripts de ejemplo del paquete de modelos, y
-   la línea 5 de `scripts/forest_props.py` de las caminadoras, que añade una carpeta de fuera del
-   paquete.
+9. **La copia de `kit-folk/` lleva dos ediciones, hechas el 2026-12-12.** En los 23 scripts de
+   ejemplo del paquete de modelos se quitó el respaldo de `sys.path` hacia `~/.claude/skills/...`:
+   ahora cargan sus módulos solo de la carpeta `scripts` del paquete. En
+   `scripts/forest_props.py` de las caminadoras, la línea 5 apunta ahora a su propia carpeta, como
+   sus scripts hermanos. Una copia recién extraída de los zip no las trae: hay que repetirlas.
 10. **Las recetas de automatización del vault no se copian.** El vault se consulta para datos de
     plataforma. Sus recetas de servidores locales, de carga de código por red con `loadstring` y
     de instalación en integración continua pasan antes por la guía de ingeniería.

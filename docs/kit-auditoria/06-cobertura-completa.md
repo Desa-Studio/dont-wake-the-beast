@@ -48,14 +48,24 @@ correspondiente: los 235 archivos figuran como leídos enteros.
 1. **Modelos de bloques: 23 scripts de ejemplo añaden `~/.claude/skills/...` a la ruta de Python**
    cuando no encuentran los módulos dentro del paquete. Un archivo con el mismo nombre en esa
    carpeta se ejecutaría en lugar del auditado. Líneas en `detalle/modelos-1.md` y
-   `detalle/modelos-2.md`.
+   `detalle/modelos-2.md`. **Corregido el 2026-12-12 en la copia de `kit-folk/`.**
 2. **Caminadoras: `scripts/forest_props.py`, línea 5, añade con prioridad máxima una carpeta fuera
-   del paquete** (`../../scripts`). Hoy esa carpeta no existe.
+   del paquete** (`../../scripts`). Hoy esa carpeta no existe. **Corregido el 2026-12-12 en la
+   copia de `kit-folk/`:** la línea apunta a la carpeta del propio script.
 3. **Vault: un script de ejemplo abre `R15_Blocky.blend`.** El riesgo señalado era que llevara
    scripts incrustados; el análisis de arriba muestra que no los lleva.
 4. **Vault: el conversor de Figma copia el identificador de cada nodo, sin limpiar, a un
    comentario del Luau que genera.** Un archivo de Figma manipulado inyectaría código. El proyecto
    no usa Figma.
+
+### Ediciones hechas en la copia
+
+24 archivos, una línea en cada uno. Comprobado contra los zip originales: ninguna otra línea
+cambió y los 24 siguen siendo Python válido (se analizó su sintaxis, sin ejecutarlos).
+
+Quedan sin tocar dos respaldos que leen una **imagen** de `~/.claude/skills/...` si falta la del
+paquete (`examples/brick/kraken_brick.py`, línea 14, y `scripts/brick_rig.py`, línea 126). Cargan
+una textura, no código, y la del paquete existe.
 
 ### Hallazgos de severidad baja, repetidos
 
