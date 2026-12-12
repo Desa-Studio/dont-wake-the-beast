@@ -29,12 +29,12 @@ Cada elección lleva su estado:
 | --- | --- | --- | --- |
 | Versiones de herramientas | Rokit, todo fijado en `rokit.toml` | Verificado | — |
 | Sincronización con Studio | Rojo 7.7.1 | Verificado; archivos `.luau` por probar | — |
-| Análisis de tipos | luau-lsp 1.70.1, modo estricto, analizador de tipos nuevo | Versión verificada; opciones por probar | Analizador antiguo, disponible durante 2026 |
+| Análisis de tipos | luau-lsp 1.70.1, modo estricto, analizador de tipos nuevo, que se activa en `.luau-analyze.json` | Probado el 2026-12-12 ([ensayo D37](../specs/001-lanzamiento/trials/D37-analizador-de-tipos.md)) | Analizador antiguo, disponible durante 2026; no acepta los campos `read` |
 | Linter | Selene 0.33.0 | Verificado | Solo los lints de Luau |
 | Formato | StyLua 2.6.0 | Verificado | — |
 | Scripts del repo | Lune 0.11.2 | Verificado | — |
 | Paquetes | Wally 0.3.2 con `wally.lock` en git | Verificado: sin versión estable nueva desde 2023, registro activo | pesde 0.7.6, que instala del registro de Wally |
-| Pruebas | Jest-Lua 3.10.0 con `jest-roblox` 0.4.12 (binario por Rokit) | Versiones verificadas; uso con Luau puro por probar | Script `runCLI` propio lanzado en Studio |
+| Pruebas | Jest-Lua 3.21.0 (`roblox/jest`) con `jest-roblox` 0.4.12 (binario por Rokit), backend `studio-cli` | Probado el 2026-12-12 ([ensayo D38](../specs/001-lanzamiento/trials/D38-jest-roblox.md)). `jsdotlua/jest` 3.10.0 queda descartado: devuelve el código de salida invertido | Script `runCLI` propio lanzado en Studio |
 | Guardado | ProfileStore, un módulo en `vendor/` fijado al commit del 2025-07-31 | API verificada | — |
 | Red | Capa propia `Infra/Net`, tipada, con todas las acciones en un archivo | Criterio propio | Blink 0.18.9 o Zap 0.6.29 |
 | Estado del jugador hacia el cliente | Réplica propia tras la interfaz `PlayerStateSync` | Criterio propio | Charm 0.11.1 con charm-sync 0.4.1 |
@@ -253,7 +253,10 @@ agente antes de dar una tarea por terminada, el hook de git y la integración co
 
 `tools/arch` comprueba: un `Main` por lado, sentido de las capas, ausencia de ciclos, tamaño de
 archivo y de función, `--!strict` en la primera línea, texto vetado en `Rules` y `Config`, y un
-archivo de pruebas por cada módulo de `Rules`.
+archivo de pruebas por cada módulo de `Rules`. Además: todo `require` se resuelve a un archivo del
+repositorio o a un paquete; un módulo de `Services`, `Controllers` o `CrossCutting` no importa a
+otro de su nivel; `src/` no importa `tests/` ni `DevPackages`; y todo archivo de `src/` es un
+`.luau` dentro de una carpeta con capa.
 
 ## Definición de terminado
 
@@ -303,7 +306,7 @@ Cada una decide una fila de la tabla de elecciones. Su resultado se anota como d
 | Prueba | Pasa si | Si falla |
 | --- | --- | --- |
 | Server Authority con el personaje cargando una bestia y con un carro de prueba tirado a pie, en un teléfono real | El personaje y el carro se mueven sin saltos visibles y el servidor conserva la autoridad | El cliente mueve el carro y aplican las reglas R-MOV del informe 04 |
-| `jest-roblox` en un proyecto de Luau puro con Rojo | La suite corre en 15 s o menos y diez corridas seguidas dan el mismo resultado | Script `runCLI` propio lanzado en Studio |
+| `jest-roblox` en un proyecto de Luau puro con Rojo | La suite corre en 30 s o menos y diez corridas seguidas dan el mismo resultado (el usuario subió el criterio de 15 s el 2026-12-12: 16 s son el arranque de Studio) | Script `runCLI` propio lanzado en Studio |
 | `luau-lsp analyze` con el analizador nuevo | Cero errores en el esqueleto del repo, sin falsos positivos que bloqueen | Analizador antiguo con `--flag:LuauSolverV2=false` |
 | Rojo con archivos `.luau` y Wally con tipos de paquetes | El lugar construye y los paquetes resuelven tipos | pesde con el registro de Wally |
 | ProfileStore con el universo de pruebas | Carga, guarda y cierra sesión en un servidor publicado | — (bloqueante: se resuelve antes de seguir) |

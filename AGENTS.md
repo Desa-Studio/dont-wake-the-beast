@@ -25,6 +25,9 @@ pruebas y construcción. Se lee su salida entera; «debería pasar» no cuenta.
 
 Las pruebas abren Roblox Studio oculto: Studio tiene que estar instalado y con la sesión iniciada.
 
+Un clon o un worktree nuevo necesita antes `rokit install`, `wally install` y, una vez por máquina,
+`lune setup`.
+
 ## Mapa
 
 | Ruta | Qué va ahí | Capa |
@@ -40,7 +43,9 @@ Las pruebas abren Roblox Studio oculto: Studio tiene que estar instalado y con l
 | `tools/` | Scripts de Lune: `check`, `arch` | — |
 | `docs/plantillas/` | Punto de partida de cada tipo de módulo | — |
 
-Una capa importa solo capas de número menor. Un servicio recibe a los demás por `ctx`.
+Una capa importa solo capas de número menor. Un servicio recibe a los demás por `ctx`. Todo
+`require` usa una ruta estática a un archivo del repositorio o a un paquete, `src/` no importa
+`tests/` ni `DevPackages`, y todo archivo de `src/` vive en una de estas carpetas.
 
 ## Flujo de una tarea
 
