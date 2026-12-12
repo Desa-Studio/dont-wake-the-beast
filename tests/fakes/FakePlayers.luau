@@ -14,6 +14,7 @@ type Fields = {
 	PlayerAdded: Signal<Player>,
 	PlayerRemoving: Signal<Player>,
 	_players: { Player },
+	_kicks: { [Player]: string },
 }
 
 export type FakePlayers = typeof(setmetatable({} :: Fields, FakePlayers))
@@ -26,6 +27,7 @@ function FakePlayers.new(): FakePlayers
 		PlayerAdded = playerAdded,
 		PlayerRemoving = playerRemoving,
 		_players = {},
+		_kicks = {},
 	}, FakePlayers)
 end
 
@@ -36,8 +38,17 @@ end
 
 -- Adds a player with `userId`, fires PlayerAdded and returns the player.
 function FakePlayers.join(self: FakePlayers, userId: number): Player
+	local fields = { UserId = userId, Name = `Player{userId}` }
 	-- Reason: a test cannot create a real Player; services read only the fields set here.
-	local player = ({ UserId = userId, Name = `Player{userId}` } :: any) :: Player
+	local player = (fields :: any) :: Player
+	-- `player:Kick(message)`: the fake remembers the message and the player leaves at once. The
+	-- engine removes the player a moment later; leaving inside the call is the harsher order.
+	function fields.Kick(_: unknown, message: string?)
+		if table.find(self._players, player) then
+			self._kicks[player] = message or ""
+			self:leave(player)
+		end
+	end
 	table.insert(self._players, player)
 	self.PlayerAdded:Fire(player)
 	return player
@@ -50,6 +61,11 @@ function FakePlayers.leave(self: FakePlayers, player: Player): ()
 	if index then
 		table.remove(self._players, index)
 	end
+end
+
+-- Returns the message `player` was kicked with, or nil when nobody kicked that player.
+function FakePlayers.kickMessage(self: FakePlayers, player: Player): string?
+	return self._kicks[player]
 end
 
 -- Returns this fake typed as the engine's Players service, to hand it over as `ctx.deps.players`.

@@ -1,0 +1,203 @@
+--!strict
+-- Tests for Persistence: the profile of each session is loaded, or the player does not get in.
+-- What happens when a session ends is in PersistenceSessionEnd.spec.luau.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
+local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
+local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
+local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
+local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
+
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+type Session = Context.Session
+
+-- The text of the task sheet, word for word: it is what the player reads.
+local LOAD_FAILED = "We couldn't load your data. Your progress is safe. Please rejoin."
+
+local Persistence: Context.PersistenceService
+local PlayerSession: Context.PlayerSessionService
+local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
+local players: FakePlayers.FakePlayers
+local store: FakeProfileStore.FakeProfileStore
+local clock: FakeClock.FakeClock
+
+-- Boots the two services against the fakes, the way Main does against the real ones.
+local function boot()
+	Lifecycle.run({ PlayerSession, Persistence }, {
+		players = players:asService(),
+		clock = function()
+			return clock:now()
+		end,
+		profileStore = store:asStore(),
+	})
+end
+
+-- Returns the session of `player` and fails the test when there is none.
+local function sessionOf(player: Player): Session
+	local session = PlayerSession.get(player)
+	assert(session, "expected an open session for the player")
+	return session
+end
+
+beforeEach(function()
+	-- The services keep their state in the module, so every test loads a fresh copy.
+	jest.resetModules()
+	PlayerSession = require(ServerScriptService.Server.Services.PlayerSession)
+	Persistence = require(ServerScriptService.Server.Services.Persistence)
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
+	players = FakePlayers.new()
+	store = FakeProfileStore.new(ProfileRules.template())
+	clock = FakeClock.new(1000)
+end)
+
+describe("Persistence at boot", function()
+	it("refuses to boot without a profile store", function()
+		expect(function()
+			Lifecycle.run({ PlayerSession, Persistence }, { players = players:asService() })
+		end).toThrow("deps.profileStore is missing")
+	end)
+end)
+
+describe("Persistence when a player joins", function()
+	it("marks the session ready after a successful load", function()
+		boot()
+		local ready: { Session } = {}
+		PlayerSession.SessionReady:Connect(function(session: Session)
+			table.insert(ready, session)
+		end)
+
+		local session = sessionOf(players:join(8000000001))
+		expect(session.state).toBe("loading")
+		store:answer()
+
+		-- The key is made of the UserId, which is what the deletion of a user's data goes by.
+		local profile = store:active("Player_8000000001")
+		assert(profile, "expected an open profile session under the player's key")
+		expect(session.state).toBe("ready")
+		-- The very table the store saves: what a service writes in the session's profile is kept.
+		expect(session.profile).toBe(profile.Data)
+		expect(profile.UserIds).toEqual({ 8000000001 })
+		expect(ready).toEqual({ session })
+	end)
+
+	it("gives a new player the template, created when the store says the profile was", function()
+		boot()
+		store.now = 1765500000
+
+		local session = sessionOf(players:join(102))
+		store:answer()
+
+		expect(session.profile).toEqual({ version = 1, createdAt = 1765500000, beasts = {} })
+	end)
+
+	it("loads the profile of a player who was in the server before it started", function()
+		local player = players:join(104)
+
+		boot()
+		store:answer()
+
+		expect(sessionOf(player).state).toBe("ready")
+	end)
+end)
+
+describe("Persistence when the load fails", function()
+	it("kicks the player after three failed loads and writes nothing", function()
+		boot()
+		store:failNext(3)
+
+		local player = players:join(201)
+		store:answer()
+
+		expect(players:kickMessage(player)).toBe(LOAD_FAILED)
+		expect(store:starts("Player_201")).toBe(3)
+		expect(store:saved("Player_201")).toBeNil()
+		expect(store:active("Player_201")).toBeNil()
+		expect(PlayerSession.get(player)).toBeNil()
+		expect(Log.counter("Persistence", "load_failed")).toBe(1)
+	end)
+
+	it("makes the session ready when the third load goes through", function()
+		boot()
+		store:failNext(2)
+
+		local player = players:join(202)
+		store:answer()
+
+		expect(store:starts("Player_202")).toBe(3)
+		expect(sessionOf(player).state).toBe("ready")
+		expect(players:kickMessage(player)).toBeNil()
+	end)
+end)
+
+describe("Persistence when one attempt goes wrong", function()
+	it("gives up a load that outlasts its time and starts the next one", function()
+		boot()
+		local player = players:join(203)
+
+		-- The store is still silent an hour later, far past what one attempt may take.
+		clock:advance(3600)
+		store:answer()
+
+		-- The first call was told to cancel; the second, which started at the new time, got through.
+		expect(store:starts("Player_203")).toBe(2)
+		expect(sessionOf(player).state).toBe("ready")
+	end)
+
+	it("counts a call that the store refuses by throwing as a failed load", function()
+		boot()
+		local first = players:join(204)
+		store:answer()
+
+		-- The same account again while its profile is still open here: the store throws.
+		local second = players:join(204)
+		store:answer()
+
+		expect(players:kickMessage(second)).toBe(LOAD_FAILED)
+		expect(store:starts("Player_204")).toBe(4)
+		expect(sessionOf(first).state).toBe("ready")
+		expect(players:kickMessage(first)).toBeNil()
+	end)
+end)
+
+describe("Persistence with a profile saved earlier", function()
+	it("hands a returning player the profile as it was saved", function()
+		boot()
+		store:seed("Player_103", profileV1(), 1765497600)
+		store.now = 1800000000
+
+		local session = sessionOf(players:join(103))
+		store:answer()
+
+		expect(session.state).toBe("ready")
+		expect(session.profile).toEqual(profileV1())
+	end)
+
+	it("kicks the player and leaves a profile of a newer version as it was", function()
+		boot()
+		local newer = profileV1()
+		newer.version = ProfileRules.CURRENT_VERSION + 1
+		newer.pens = { "meadow" }
+		store:seed("Player_301", newer)
+
+		local player = players:join(301)
+		store:answer()
+
+		expect(players:kickMessage(player)).toBe(LOAD_FAILED)
+		-- One call: asking again would read the same profile. Its session is closed, so the next
+		-- server can open it, and the data went back untouched.
+		expect(store:starts("Player_301")).toBe(1)
+		expect(store:active("Player_301")).toBeNil()
+		expect(store:saved("Player_301")).toEqual(newer)
+		expect(Log.counter("Persistence", "profile_unreadable")).toBe(1)
+	end)
+end)

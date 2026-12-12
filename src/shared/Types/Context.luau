@@ -59,6 +59,49 @@ export type ClientTransport = {
 -- A signal that fires with the seconds since the frame before.
 export type FrameSignal = RBXScriptSignal<number> | Signal<number>
 
+-- What Persistence uses of the store of saved profiles. The game passes what `ProfileStore.New`
+-- returns (vendor/ProfileStore.luau), which this layer cannot require; tests pass FakeProfileStore.
+export type ProfileConnection = {
+	read Disconnect: (self: ProfileConnection) -> (),
+}
+
+export type ProfileSignal = {
+	read Connect: (self: ProfileSignal, listener: () -> ()) -> ProfileConnection,
+}
+
+-- The profile of one key while this server holds its session.
+export type StoredProfile = {
+	-- Reason: what was saved, of whatever version; Rules/ProfileRules.migrate reads it.
+	read Data: any,
+	-- When the store created the profile, in seconds since the Unix epoch; 0 when it does not know.
+	read FirstSessionTime: number,
+	-- Fires when the session ends for any reason: this server asked, another one took it, or the
+	-- server is closing.
+	read OnSessionEnd: ProfileSignal,
+	read IsActive: (self: StoredProfile) -> boolean,
+	read Reconcile: (self: StoredProfile) -> (),
+	read AddUserId: (self: StoredProfile, userId: number) -> (),
+	-- Saves for the last time and releases the session. Does not yield.
+	read EndSession: (self: StoredProfile) -> (),
+	-- Starts a save now. Does not yield and does not report how it ended.
+	read Save: (self: StoredProfile) -> (),
+}
+
+export type StartSessionParams = {
+	-- Asked by the store while it tries: true makes it give up and return nil.
+	read Cancel: (() -> boolean)?,
+}
+
+export type ProfileStore = {
+	-- Yields. Returns nil when the session could not be started; throws on a key whose session is
+	-- already open in this server.
+	read StartSessionAsync: (
+		self: ProfileStore,
+		key: string,
+		params: StartSessionParams?
+	) -> StoredProfile?,
+}
+
 -- What the server receives from outside, so tests can replace it with doubles.
 export type ServerDeps = {
 	read players: Players,
@@ -67,6 +110,9 @@ export type ServerDeps = {
 	-- Fires once per frame: `RunService.Heartbeat` in the game, a Signal that a test fires by hand.
 	read frame: FrameSignal,
 	read net: ServerTransport,
+	-- Optional so that a test of a module that never saves can leave it out; Persistence refuses
+	-- to boot without it.
+	read profileStore: ProfileStore?,
 }
 
 -- A service that only has its lifecycle so far. The task that fills a service replaces its alias
@@ -121,7 +167,14 @@ export type PlayerStateSync = {
 	read flush: (now: number) -> (),
 }
 
-export type PersistenceService = ServerModule
+export type PersistenceService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	-- Starts a save of the session's profile now, without waiting for it. Returns false, and
+	-- saves nothing, when the session has no profile loaded or its profile session has ended.
+	read saveNow: (session: Session) -> boolean,
+}
 export type MovementService = ServerModule
 export type WorldService = ServerModule
 export type BeastsService = ServerModule

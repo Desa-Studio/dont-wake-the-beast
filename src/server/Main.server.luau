@@ -3,12 +3,16 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
 
+local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync)
+local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
 
 local Services = script.Parent.Services
 local Beasts = require(Services.Beasts)
@@ -35,12 +39,20 @@ local MODULES: { Lifecycle.Module } = {
 	Trip,
 }
 
+-- The store of saved profiles. Requiring ProfileStore already bound it to the close of the server,
+-- where it ends every profile session it holds.
+-- Reason: third-party module typed on its own terms; the services see it as Context.ProfileStore.
+local newProfileStore: (name: string, template: unknown) -> Context.ProfileStore =
+	ProfileStore.New :: any
+local profileStore = newProfileStore(PersistenceConfig.StoreName, ProfileRules.template())
+
 -- What the services receive from outside; tests replace these with the doubles of tests/fakes.
 local deps: Context.ServerDeps = {
 	players = Players,
 	clock = os.clock,
 	frame = RunService.Heartbeat,
 	net = Net.server(),
+	profileStore = profileStore,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
