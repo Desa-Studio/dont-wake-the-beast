@@ -9,3 +9,6 @@ DevPackages/
 build/
 sourcemap.json
 .cache/
+
+# Scratch output of the test runner.
+.jest-roblox/
