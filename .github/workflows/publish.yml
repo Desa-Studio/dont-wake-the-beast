@@ -1,0 +1,35 @@
+# Publishes the place to the test universe through Open Cloud. Run by hand from the Actions tab.
+name: publish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-staging
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Rokit comes from a pinned action and a pinned release; no unpinned installer script.
+      - uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
+        with:
+          version: v1.2.0
+
+      - name: Install the pinned tools
+        run: rokit install --no-trust-check
+
+      - name: Install packages
+        run: wally install
+
+      - name: Publish to the test universe
+        run: lune run tools/publish -- staging
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}

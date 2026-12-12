@@ -45,6 +45,17 @@ que falla y devuelve su código de salida.
 - **Otro backend.** `lune run tools/check -- --backend open-cloud` corre las pruebas por Open
   Cloud, como hace la integración continua.
 
+## Publicación
+
+```sh
+lune run tools/publish -- staging             # construye y publica en el universo de pruebas
+lune run tools/publish -- staging --dry-run   # construye y muestra el destino, sin subir nada
+```
+
+Lee los identificadores de `docs/entorno.md` y la clave de la variable de entorno
+`ROBLOX_OPEN_CLOUD_API_KEY`. `production` se rechaza mientras ese documento no tenga sus
+identificadores. En GitHub, el flujo `publish` hace lo mismo a mano desde la pestaña Actions.
+
 ## Estructura
 
 | Ruta | Qué hay |

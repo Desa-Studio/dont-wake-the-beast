@@ -31,7 +31,10 @@ siempre al universo de pruebas.
   acepta claves de grupo.
 - Permisos, limitados al universo de pruebas: publicar lugares (`universe-places:write`), sesiones
   de ejecución de Luau (lectura y escritura) y DataStores (lectura y escritura).
-- Estado: pendiente de generar.
+- Operaciones concretas: `universe-places:write`, `universe.place.luau-execution-session:read` y
+  `:write`, y `universe-datastores.objects:read`, `:create`, `:update` y `:list`.
+- Nombre de la clave en el Creator Dashboard: `dwtb-staging`.
+- Estado: pendiente de generar. El entorno `staging` de GitHub ya existe; falta guardar el secreto.
 
 ## Dispositivo de referencia
 
