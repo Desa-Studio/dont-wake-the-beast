@@ -1,0 +1,65 @@
+--!strict
+-- MeterViews: what the bars of a cargo look like from outside Meters: the view each carrier's
+-- client gets, the weight and restlessness of the load, and whether a Calm has anything to raise.
+-- Pure reads of the bars Meters hands over; only Meters uses it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+
+-- One carried beast: its bar, the drain it falls at when nothing holds it and the mood its model
+-- shows.
+export type Bar = {
+	id: string,
+	species: string,
+	state: TripTypes.SleepState,
+	baseRate: number,
+	mood: TripTypes.Mood,
+}
+
+local MeterViews = {}
+
+-- A carried beast as its carrier's client sees it.
+function MeterViews.viewOf(bar: Bar): TripTypes.TripBeast
+	local state = bar.state
+	return {
+		id = bar.id,
+		species = bar.species,
+		value = state.value,
+		at = state.at,
+		rate = state.rate,
+	}
+end
+
+-- The view of each of `bars`, in order.
+function MeterViews.views(bars: { Bar }): { TripTypes.TripBeast }
+	local views = {}
+	for _, bar in bars do
+		table.insert(views, MeterViews.viewOf(bar))
+	end
+	return views
+end
+
+-- How much `bars` weigh and whether any of them is restless at `now`.
+function MeterViews.load(bars: { Bar }, now: number): TripTypes.Load
+	local weight, restless = 0, false
+	for _, bar in bars do
+		weight += BeastRegistry.get(bar.species).weight
+		restless = restless or SleepRules.stateOf(SleepRules.meterAt(bar.state, now)) ~= "Asleep"
+	end
+	return { weight = weight, restless = restless }
+end
+
+-- Whether any of `bars` is below SleepMax at `now`: something a Calm can raise.
+function MeterViews.belowMax(bars: { Bar }, now: number): boolean
+	for _, bar in bars do
+		if SleepRules.meterAt(bar.state, now) < Config.SleepMax then
+			return true
+		end
+	end
+	return false
+end
+
+return MeterViews

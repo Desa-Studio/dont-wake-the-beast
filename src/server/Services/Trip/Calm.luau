@@ -10,6 +10,7 @@ local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Deaths = require(script.Parent.Deaths)
 local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
 
@@ -180,8 +181,12 @@ function Calm.grant(session: Session)
 	end
 end
 
--- The action CalmStart: calms the own cargo, or that of the player `args.targetUserId`.
+-- The action CalmStart: calms the own cargo, or that of the player `args.targetUserId`. A dead
+-- player calms nothing.
 function Calm.start(session: Session, args: ActionArgs): ActionResult
+	if Deaths.isDead(session) then
+		return Result.fail("not_available")
+	end
 	local target = targetOf(session, args.targetUserId)
 	local code = refusal(session, target)
 	local origin = ctx.Movement.positionOf(session)

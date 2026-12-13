@@ -99,14 +99,15 @@ local function deliverOne(session: Session, beastId: string): boolean
 	return true
 end
 
--- Moves what `session` carries into its pen, as far as it has room, and asks for a save.
+-- Moves what `session` carries into its pen, as far as it has room, and asks for a save. An awake
+-- beast in the cart does not go in: it waits there until a Calm puts it back to sleep (D77).
 local function deliver(session: Session)
 	if session.state ~= "ready" or session.profile == nil or Meters.count(session) == 0 then
 		return
 	end
 	local deliveredIds = {}
 	for _, beastId in Meters.ids(session) do
-		if deliverOne(session, beastId) then
+		if not Meters.isAwake(session, beastId) and deliverOne(session, beastId) then
 			table.insert(deliveredIds, beastId)
 		end
 	end

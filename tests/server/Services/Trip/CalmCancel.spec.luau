@@ -215,4 +215,34 @@ describe("Trip Calm when the one calming goes", function()
 		expect(set).never.toHaveBeenCalledWith(helper, "calmCharges", 1)
 		expect({ rateOf(target), meter(target) < 40 }).toEqual({ DRAIN, true })
 	end)
+
+	it(
+		"a helper who leaves halfway through a Calm spends nothing and the bar falls again",
+		function()
+			local _, target = carry(h, A)
+			local helperPlayer, helper = ServerHarness.enter(h, B, spotOf(B))
+			barAt(h, target, 40)
+			local from = h.clock:now()
+			expect(calm(helper, A).ok).toBe(true)
+			ServerHarness.run(h, 1)
+
+			h.players:leave(helperPlayer)
+			ServerHarness.run(h, 1)
+
+			expect(meter(target)).toBeCloseTo(40 - DRAIN * (h.clock:now() - from))
+			expect(rateOf(target)).toBe(DRAIN)
+			expect(calm(target).ok).toBe(true)
+		end
+	)
+
+	it("refuses a Calm from a dead player", function()
+		local _, target = carry(h, A)
+		local helperPlayer, helper = ServerHarness.enter(h, B, spotOf(B))
+		barAt(h, target, 40)
+
+		ServerHarness.die(h, helperPlayer)
+
+		expect(calm(helper, A)).toEqual({ ok = false, code = "not_available" })
+		expect(rateOf(target)).toBe(DRAIN)
+	end)
 end)

@@ -162,6 +162,30 @@ describe("Upgrades.buy refused or repeated", function()
 	end)
 end)
 
+describe("Upgrades with a cart", function()
+	it("sells Cage and Suspension to a player with a cart", function()
+		local _, session = PenSteps.seeded(h, A, { coins = 1400, rebirths = 2 })
+
+		expect(buy(session, "Cage")).toEqual({ ok = true, value = 1 })
+		expect(buy(session, "Suspension")).toEqual({ ok = true, value = 1 })
+
+		expect(Wallet.balanceOf(session)).toBe(0)
+		expect(bought).toEqual({ "Cage 1", "Suspension 1" })
+	end)
+
+	it("a purchase whose pen rate throws changes nothing", function()
+		local _, session = PenSteps.seeded(h, A, { coins = 100 })
+		-- Seeded after the load, past the validation: a species the registry does not have.
+		assert(session.profile, "expected a profile").beasts = { { species = "missing_species" } }
+
+		expect(buy(session, "Feeder")).toEqual({ ok = false, code = "server_error" })
+
+		expect(Wallet.balanceOf(session)).toBe(100)
+		expect(h.ctx.Upgrades.levelOf(session, "Feeder")).toBe(0)
+		expect({ #bought, #balances }).toEqual({ 0, 0 })
+	end)
+end)
+
 describe("Upgrades and the pen", function()
 	it("a Pen bought lets the beast waiting on a full pen in", function()
 		local player, session =

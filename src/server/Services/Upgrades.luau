@@ -19,9 +19,6 @@ type Session = Context.Session
 type Signal<T...> = Packages.Signal<T...>
 
 local SCOPE = "Upgrades"
--- Nobody has a cart until sprint 4, which makes this a question to the carts (R001-T062): until
--- then Cage and Suspension stay locked.
-local HAS_CART = false
 
 local upgradeBought: Signal<Session, Economy.UpgradeName, number> = Signal.new()
 
@@ -56,6 +53,13 @@ local function levelOf(session: Session, name: Economy.UpgradeName): number
 	return if profile then levelsIn(profile)[name] else 0
 end
 
+-- Whether the player of `session` has a cart, which Cage and Suspension need; none in a spec that
+-- boots without Rebirth.
+local function hasCart(session: Session): boolean
+	local rebirth: Context.RebirthService? = ctx.Rebirth
+	return rebirth ~= nil and rebirth.cartsOf(session) > 0
+end
+
 -- Buys the next level of upgrade `name` for the player of `session`: charges its price through
 -- Wallet, raises the level, settles the pen so the coins made until now count at the old rate,
 -- tells the client, fires UpgradeBought and asks for a save. Returns the new level; max_level,
@@ -67,12 +71,19 @@ local function buy(session: Session, name: Economy.UpgradeName): Result.Result<n
 	end
 	local level = levelOf(session, name)
 	local coins = ctx.Wallet.balanceOf(session)
-	local can, code =
-		UpgradeRules.canBuy({ name = name, level = level, coins = coins, hasCart = HAS_CART })
+	local can, code = UpgradeRules.canBuy({
+		name = name,
+		level = level,
+		coins = coins,
+		hasCart = hasCart(session),
+	})
 	local price = UpgradeRules.price(name, level)
 	if not can or price == nil then
 		return Result.fail(code or "max_level")
 	end
+	-- What could throw throws here, before the first write, and changes nothing: the rate of the
+	-- pen reads every beast in it, which Pen.settle reads again after the payment (as Rebirth).
+	ctx.Pen.rateOf(session)
 	-- From the payment to the save nothing yields: no second request sees the coins gone and the
 	-- level not raised yet.
 	local paid = ctx.Wallet.change(session, -price, "upgrade")
