@@ -82,10 +82,10 @@ describe("DevTools without the tools", function()
 end)
 
 describe("DevTools with the tools", function()
-	it("builds a place to stand, a prompt to use and a board to read", function()
+	it("builds a prompt to use and a board to read, and leaves the ground to World", function()
 		boot(true)
 
-		expect(stage:FindFirstChildWhichIsA("SpawnLocation", true)).never.toBeNil()
+		expect(stage:FindFirstChildWhichIsA("SpawnLocation", true)).toBeNil()
 		local prompt = stage:FindFirstChildWhichIsA("ProximityPrompt", true)
 		assert(prompt, "expected a prompt on the stage")
 		expect(prompt.ActionText).toBe(DevToolsConfig.PromptText)

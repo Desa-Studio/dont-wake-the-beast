@@ -1,0 +1,94 @@
+--!strict
+-- Tests for WorldLayout: where each plot, the plaza and the biomes are, in numbers only.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.World)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+describe("WorldLayout.plot", function()
+	it("gives eight plots in a row that do not overlap", function()
+		expect(Config.PlotCount).toBe(8)
+		for index = 2, Config.PlotCount do
+			local before, plot = WorldLayout.plot(index - 1), WorldLayout.plot(index)
+
+			expect(plot.origin.z).toBe(before.origin.z)
+			expect(plot.origin.x - before.origin.x).toBe(Config.PlotWidth + Config.PlotGap)
+		end
+	end)
+
+	it("centers the row on the middle of the world", function()
+		local first, last = WorldLayout.plot(1), WorldLayout.plot(Config.PlotCount)
+
+		expect(first.origin.x).toBe(-last.origin.x)
+	end)
+
+	it("puts the treadmill spot in front of the pen, between the pen and the plaza", function()
+		for index = 1, Config.PlotCount do
+			local plot = WorldLayout.plot(index)
+
+			expect(plot.treadmill.x).toBe(plot.pen.x)
+			-- The plaza is on the side of the smaller z, from the front edge of the row at z = 0.
+			expect(plot.treadmill.z < plot.pen.z).toBe(true)
+			expect(plot.treadmill.z > 0).toBe(true)
+		end
+	end)
+end)
+
+describe("WorldLayout.plot limits", function()
+	it("keeps every spot of a plot inside the plot", function()
+		for index = 1, Config.PlotCount do
+			local plot = WorldLayout.plot(index)
+			local spots = { plot.pen, plot.delivery.center, plot.treadmill, plot.sign, plot.spawn }
+
+			for _, spot in spots do
+				expect(math.abs(spot.x - plot.origin.x) <= Config.PlotWidth / 2).toBe(true)
+				expect(spot.z >= 0 and spot.z <= Config.PlotDepth).toBe(true)
+			end
+		end
+	end)
+
+	it("throws for plot 0 and plot 9", function()
+		expect(function()
+			WorldLayout.plot(0)
+		end).toThrow("plot")
+		expect(function()
+			WorldLayout.plot(9)
+		end).toThrow("plot")
+		expect(function()
+			WorldLayout.plot(1.5)
+		end).toThrow("plot")
+	end)
+end)
+
+describe("WorldLayout.biome", function()
+	it("starts Meadow where the plaza ends", function()
+		local meadow = WorldLayout.biome("Meadow")
+
+		expect(meadow.start).toBe(Config.PlazaDepth)
+		expect(meadow.length).toBe(Config.MeadowLength)
+		expect(meadow.width).toBe(Config.StripWidth)
+	end)
+
+	it("throws for a biome that the world does not have", function()
+		expect(function()
+			WorldLayout.biome("Atlantis")
+		end).toThrow("biome")
+	end)
+end)
+
+describe("WorldLayout.inRectangle", function()
+	it("is true inside and on the edge, false outside", function()
+		local center, size = { x = 10, z = 20 }, { x = 8, z = 4 }
+
+		expect(WorldLayout.inRectangle({ x = 10, z = 20 }, center, size)).toBe(true)
+		expect(WorldLayout.inRectangle({ x = 14, z = 22 }, center, size)).toBe(true)
+		expect(WorldLayout.inRectangle({ x = 14.1, z = 20 }, center, size)).toBe(false)
+		expect(WorldLayout.inRectangle({ x = 10, z = 17.9 }, center, size)).toBe(false)
+		expect(WorldLayout.inRectangle({ x = 0 / 0, z = 20 }, center, size)).toBe(false)
+	end)
+end)

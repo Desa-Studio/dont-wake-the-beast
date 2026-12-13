@@ -120,6 +120,9 @@ export type ServerDeps = {
 	-- Optional so that a test of a module that never saves can leave it out; Persistence refuses
 	-- to boot without it.
 	read profileStore: ProfileStore?,
+	-- Where World builds the map: the Workspace in the game, a folder in a test. Optional so that
+	-- a test that needs no map can leave it out; World then builds nothing.
+	read worldRoot: Instance?,
 	-- nil in a published server of any universe but the test one: DevTools then does nothing.
 	read devTools: DevToolsDeps?,
 }
@@ -203,7 +206,15 @@ export type MovementService = {
 	-- outside the range of Config/Movement.
 	read setWalkFactor: (session: Session, factor: number) -> (),
 }
-export type WorldService = ServerModule
+export type WorldService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	-- The plot of the session, from 1 to Config/World.PlotCount, or nil when the row was full.
+	read plotOf: (session: Session) -> number?,
+	-- Whether a position is inside the delivery zone of the session's own plot.
+	read isInDeliveryZone: (session: Session, position: Vector3) -> boolean,
+}
 export type BeastsService = ServerModule
 export type TripService = ServerModule
 

@@ -1,0 +1,71 @@
+--!strict
+-- WorldLayout: where each plot, the plaza and the biomes are, in numbers only. The row of plots
+-- runs along X with its front edge on z = 0 and its back on z = PlotDepth; the plaza and then the
+-- biomes lie in front, towards the smaller z.
+local Config = require(script.Parent.Parent.Config.World)
+
+export type Point = { read x: number, read z: number }
+
+export type Plot = {
+	-- The center of the plot.
+	read origin: Point,
+	read pen: Point,
+	read delivery: { read center: Point, read size: Point },
+	read treadmill: Point,
+	read sign: Point,
+	read spawn: Point,
+}
+
+-- A strip in front of the plaza: `start` is how far its near edge is from the front of the row.
+export type Biome = { read start: number, read length: number, read width: number }
+
+local WorldLayout = {}
+
+-- How far from the front edge of a plot each of its spots is, as a share of the plot's depth.
+local SPAWN_DEPTH = 0.1
+local TREADMILL_DEPTH = 0.3
+local DELIVERY_DEPTH = 0.5
+local PEN_DEPTH = 0.75
+-- The delivery zone, as a share of the plot's width, and its depth in studs.
+local DELIVERY_WIDTH = 0.6
+local DELIVERY_STUDS = 6
+-- The sign stands on the front edge, this far in from the left side and from the front.
+local SIGN_INSET = 4
+local SIGN_FRONT = 2
+
+-- Returns the layout of plot `index`, from 1 on the left to PlotCount on the right.
+function WorldLayout.plot(index: number): Plot
+	if index % 1 ~= 0 or index < 1 or index > Config.PlotCount then
+		error(`plot {index} does not exist: the row has 1..{Config.PlotCount}`, 2)
+	end
+	local x = (index - (Config.PlotCount + 1) / 2) * (Config.PlotWidth + Config.PlotGap)
+	local function spot(depth: number): Point
+		return { x = x, z = Config.PlotDepth * depth }
+	end
+	return {
+		origin = { x = x, z = Config.PlotDepth / 2 },
+		pen = spot(PEN_DEPTH),
+		delivery = {
+			center = spot(DELIVERY_DEPTH),
+			size = { x = Config.PlotWidth * DELIVERY_WIDTH, z = DELIVERY_STUDS },
+		},
+		treadmill = spot(TREADMILL_DEPTH),
+		sign = { x = x - Config.PlotWidth / 2 + SIGN_INSET, z = SIGN_FRONT },
+		spawn = spot(SPAWN_DEPTH),
+	}
+end
+
+-- Returns the strip of biome `name`. Meadow is the first one, right after the plaza.
+function WorldLayout.biome(name: string): Biome
+	if name ~= "Meadow" then
+		error(`biome "{name}" does not exist in this world`, 2)
+	end
+	return { start = Config.PlazaDepth, length = Config.MeadowLength, width = Config.StripWidth }
+end
+
+-- Whether `point` is inside the rectangle of `size` around `center`, edges included.
+function WorldLayout.inRectangle(point: Point, center: Point, size: Point): boolean
+	return math.abs(point.x - center.x) <= size.x / 2 and math.abs(point.z - center.z) <= size.z / 2
+end
+
+return WorldLayout

@@ -56,6 +56,7 @@ local deps: Context.ServerDeps = {
 	frame = RunService.Heartbeat,
 	net = Net.server(),
 	profileStore = profileStore,
+	worldRoot = workspace,
 	-- The trial stage and its shortcuts: in Studio and in the test universe, nowhere else.
 	devTools = if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())
 		then { stage = workspace }

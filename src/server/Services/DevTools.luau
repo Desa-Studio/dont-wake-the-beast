@@ -1,6 +1,6 @@
 --!strict
--- DevTools: the development shortcuts of a trial server. It owns the stage a tester stands on:
--- a spawn, a prompt that adds a beast to the tester's profile and a board with what each loaded
+-- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza:
+-- a prompt that adds a beast to the tester's profile and a board with what each loaded
 -- profile holds. It exists only where Main hands it `deps.devTools` (Rules/DevToolsRules).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,7 +17,6 @@ type Result<T> = Result.Result<T>
 
 local SCOPE = "DevTools"
 local STAGE_NAME = "DevTrial"
-local FLOOR_SIZE = Vector3.new(32, 1, 32)
 local PEDESTAL_SIZE = Vector3.new(3, 4, 3)
 local PEDESTAL_POSITION = Vector3.new(0, 2.5, -10)
 local BOARD_SIZE = UDim2.fromScale(14, 5)
@@ -103,17 +102,10 @@ local function buildPedestal(parent: Instance): Part
 	return pedestal
 end
 
--- Builds the stage under `parent`: the place has no map of its own yet, so a tester needs
--- somewhere to stand.
+-- Builds the stage under `parent`. It stands on the plaza that World builds.
 local function buildStage(parent: Instance)
 	local stage = Instance.new("Model")
 	stage.Name = STAGE_NAME
-	local floor = Instance.new("SpawnLocation")
-	floor.Name = "Floor"
-	floor.Anchored = true
-	floor.Size = FLOOR_SIZE
-	floor.Position = Vector3.zero
-	floor.Parent = stage
 	board = buildBoard(buildPedestal(stage))
 	stage.Parent = parent
 	connections:Add(stage)
