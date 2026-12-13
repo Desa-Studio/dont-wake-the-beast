@@ -1,7 +1,7 @@
 --!strict
 -- Tests for the Energy Drink of Treadmill (decision D72): bought through Wallet at the price of the
 -- treadmill level, it doubles the gain for 300 s, another one adds 300 s to the one running, and it
--- keeps running while the player is away. A saved drink end or Speed that is not a finite number
+-- keeps running while the player is away. A drink end or Speed that is not a finite number
 -- inflates nothing.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -190,23 +190,31 @@ describe("Energy Drink running out", function()
 end)
 
 describe("Treadmill against numbers that are not finite", function()
-	it("ignores a saved drink end that is not a finite number", function()
+	-- Since R001-T053 ProfileRules.validate refuses such a profile on load (decision D74), so the
+	-- guard of Treadmill never gets one from the store: the player is kicked, nothing is sent and
+	-- the saved end stays as it was.
+	it("never gets a saved drink end that is not a finite number", function()
 		for _, drinkUntil in { 0 / 0, math.huge } do
 			jest.resetModules()
 			ServerHarness.destroy(h)
 			h = ServerHarness.boot()
-			local player, session = enter({ drinkUntil = drinkUntil })
+			h.store:seed(PenSteps.keyOf(A), PenSteps.profile({ drinkUntil = drinkUntil }))
 
-			train(session, 10)
+			local player = h.players:join(A)
+			h.store:answer()
+			ServerHarness.step(h, SEND_SECONDS)
 
-			expect(h.ctx.Treadmill.speedOf(session)).toBeCloseTo(50)
+			expect(h.players:kickMessage(player)).never.toBeNil()
 			expect(ServerHarness.lastState(h, player, "drinkUntil")).toBeNil()
-			h.players:leave(player)
+			local saved = PenSteps.saved(h, A).drinkUntil
+			expect(saved ~= saved or saved == math.huge).toBe(true)
 		end
 	end)
 
 	it("refuses to write a Speed that is not a finite number and counts it", function()
-		local _, session = enter({ speed = math.huge })
+		-- Written after the load: ProfileRules.validate refuses it in a saved profile (D74).
+		local _, session = enter({})
+		profileOf(session).speed = math.huge
 		local before = Log.counter("Treadmill", "bad_speed")
 
 		act(session, "TreadmillMount")

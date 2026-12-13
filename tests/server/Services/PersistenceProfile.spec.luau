@@ -1,15 +1,17 @@
 --!strict
--- Tests for Persistence with every service booted: the profile version 2 kept across sessions and
--- server closes, a profile that ends without being asked to, a profile that does not pass
--- ProfileRules.validate, and what the store reports (decisions D64 and D68).
+-- Tests for Persistence with every service booted: the profiles version 2 and 3 kept across
+-- sessions and server closes, a profile that ends without being asked to, a profile that does not
+-- pass ProfileRules.validate, and what the store reports (decisions D64, D68 and D74).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Persistence)
+local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
+local profileV3 = require(ReplicatedStorage.Tests.fixtures.ProfileV3)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -22,6 +24,8 @@ type Session = Context.Session
 type Harness = ServerHarness.Harness
 
 local START = Vector3.new(0, 3, 0)
+-- PlayerStateSync sends a player at most one message every 0.1 s.
+local SEND_SECONDS = 0.1
 
 local h: Harness
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
@@ -90,6 +94,32 @@ describe("Persistence keeps the profile version 2", function()
 	end)
 end)
 
+describe("Persistence keeps the profile version 3", function()
+	it("a player who leaves and joins again keeps Speed, rebirths and drink", function()
+		-- The drink is saved in Unix time and reaches the client on the clock the clients share.
+		local drinkEnds = h.wallNow() + 200
+		local drinkEndsShared = h.clock:now() + 200
+		local seeded = profileV3()
+		seeded.speed = 2500
+		seeded.rebirths = 1
+		seeded.drinkUntil = drinkEnds
+		h.store:seed("Player_951", seeded)
+		local player = ServerHarness.enter(h, 951, START)
+
+		h.players:leave(player)
+		local back, session = ServerHarness.enter(h, 951, START)
+		ServerHarness.step(h, SEND_SECONDS)
+
+		local saved = savedOf(951)
+		expect({ saved.speed, saved.rebirths, saved.drinkUntil }).toEqual({ 2500, 1, drinkEnds })
+		local loaded = profileOf(session)
+		expect({ loaded.speed, loaded.rebirths, loaded.drinkUntil }).toEqual({ 2500, 1, drinkEnds })
+		expect(h.ctx.Rebirth.rebirthsOf(session)).toBe(1)
+		expect(ServerHarness.lastState(h, back, "speed")).toBe(2500)
+		expect(ServerHarness.lastState(h, back, "drinkUntil")).toBe(drinkEndsShared)
+	end)
+end)
+
 describe("Persistence when the store ends a profile session it was not asked to end", function()
 	it(
 		"a session whose profile session ended is kicked and then refuses coin changes with not_ready",
@@ -127,6 +157,22 @@ describe("Persistence with a profile that does not pass validation", function()
 		expect(savedOf(931)).toEqual(broken)
 		expect(Log.counter("Persistence", "profile_unreadable")).toBe(1)
 	end)
+
+	it(
+		"does not load a profile with more rebirths than the game has and leaves it as saved",
+		function()
+			-- A version with more rows in Config.Rebirth saved it, and an older one serves it now.
+			local ahead = profileV3()
+			ahead.rebirths = #Rebirth.Steps + 1
+			h.store:seed("Player_932", ahead)
+
+			local player = h.players:join(932)
+			h.store:answer()
+
+			expect(h.players:kickMessage(player)).toBe(Config.LoadFailedMessage)
+			expect(savedOf(932)).toEqual(ahead)
+		end
+	)
 end)
 
 describe("Persistence and what ProfileStore reports", function()

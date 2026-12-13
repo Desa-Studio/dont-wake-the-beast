@@ -1,6 +1,7 @@
 --!strict
 -- ProfileRules: what a new profile holds, how a saved one is brought to the current version and
 -- what a profile must hold before any service plays with it.
+local Rebirth = require(script.Parent.Parent.Config.Rebirth)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local Economy = require(script.Parent.Parent.Types.Economy)
@@ -178,20 +179,43 @@ local function checkBeasts(beasts: unknown, problems: { string })
 	end
 end
 
--- Returns one line per problem of `profile`, empty when it has none: upgrade levels that are not
--- whole numbers in their range, coins, uncollected coins or settledAt that are not finite numbers
--- of 0 or more, and beasts of a species or a mutation the game does not have. A rule given such a
--- profile could throw (EconomyRules.beastRate does for an unknown species), so none gets it.
-function ProfileRules.validate(profile: Profile): { string }
-	local problems = {}
-	checkUpgrades(profile.upgrades, problems)
-	for _, field in { "coins", "uncollected", "settledAt" } do
-		-- Reason: the three fields are read by name, as numbers whatever was saved.
-		local value = (profile :: any)[field]
+-- The fields that hold a finite number of 0 or more: the Speed, and the times and amounts of coins.
+local AMOUNTS = { "coins", "uncollected", "settledAt", "speed", "drinkUntil" }
+table.freeze(AMOUNTS)
+
+-- Adds to `problems` one line per amount that is not a finite number of 0 or more, then one if
+-- `coins` is not whole (a rebirth pays the whole balance, and Wallet.change throws on a delta
+-- that is not whole) or `rebirths` is not a whole number from 0 to the last rebirth of
+-- Config.Rebirth.
+local function checkNumbers(profile: Profile, problems: { string })
+	-- Reason: the fields are read by name, as numbers whatever was saved.
+	local saved = profile :: any
+	for _, field in AMOUNTS do
+		local value = saved[field]
 		if not isFinite(value) or value < 0 then
 			table.insert(problems, `{field} is {tostring(value)}, not a finite number of 0 or more`)
 		end
 	end
+	if isFinite(saved.coins) and saved.coins >= 0 and saved.coins % 1 ~= 0 then
+		table.insert(problems, `coins is {tostring(saved.coins)}, not a whole number`)
+	end
+	local rebirths, last = saved.rebirths, #Rebirth.Steps
+	if not isFinite(rebirths) or rebirths % 1 ~= 0 or rebirths < 0 or rebirths > last then
+		local problem = `rebirths is {tostring(rebirths)}, not a whole number from 0 to {last}`
+		table.insert(problems, problem)
+	end
+end
+
+-- Returns one line per problem of `profile`, empty when it has none: upgrade levels that are not
+-- whole numbers in their range, amounts (coins, uncollected coins, settledAt, Speed, drinkUntil)
+-- that are not finite numbers of 0 or more, coins that are not whole, rebirths that are not a whole
+-- number up to the last rebirth the game has, and beasts of a species or a mutation the game does
+-- not have. A rule given such a profile could throw (EconomyRules.beastRate does for an unknown
+-- species, Wallet.change at a rebirth for coins that are not whole), so none gets it.
+function ProfileRules.validate(profile: Profile): { string }
+	local problems = {}
+	checkUpgrades(profile.upgrades, problems)
+	checkNumbers(profile, problems)
 	checkBeasts(profile.beasts, problems)
 	return problems
 end
