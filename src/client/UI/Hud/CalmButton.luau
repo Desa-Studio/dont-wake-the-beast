@@ -118,6 +118,8 @@ function CalmButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 			end
 		end)
 	end
+	-- The touch controls may have come or moved since the last look; Capture looks again here too.
+	trove:Connect(ctx.Carry.CapturableChanged, place)
 	trove:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), place)
 	update()
 	place()

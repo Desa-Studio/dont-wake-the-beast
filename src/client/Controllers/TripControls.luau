@@ -234,11 +234,14 @@ function TripControls.helpTarget(): number?
 end
 
 -- What the Calm action does: cancels the Calm in progress, calms the own cargo, or, with empty
--- arms, helps the nearest carrier (decision D58). With nothing to calm it asks for nothing.
+-- arms, helps the nearest carrier (decision D58). With no charge or nothing to calm it asks for
+-- nothing: the key and a dimmed button still fire the action.
 function TripControls.beginCalm()
 	local request = ctx.NetClient.request
 	if calm then
 		task.spawn(request, "CalmCancel", {})
+	elseif charges < 1 then
+		return
 	elseif #cargo > 0 then
 		task.spawn(request, "CalmStart", {})
 	elseif helpTarget then

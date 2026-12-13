@@ -53,6 +53,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 	trove:Connect(ctx.TripControls.SprintChanged, paint)
 	-- The touch controls may have come or moved since the last look.
 	trove:Connect(ctx.TripControls.CargoChanged, place)
+	trove:Connect(ctx.Carry.CapturableChanged, place)
 	trove:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), place)
 	paint(ctx.TripControls.sprinting())
 	place()

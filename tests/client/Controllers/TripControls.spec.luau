@@ -134,6 +134,14 @@ describe("TripControls intents", function()
 		expect(sentArgs(harness, "CalmStart")).toEqual({ targetUserId = NEAR })
 	end)
 
+	it("Calm with no charges left asks for nothing", function()
+		pushState(harness, { trip = { BAR }, calmCharges = 0 })
+
+		ctx.Input.ActionBegan:Fire("Calm")
+
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+	end)
+
 	it("Calm while a Calm is in progress sends CalmCancel", function()
 		pushState(harness, { trip = { BAR }, calmCharges = 1, calm = { endsAt = 1002 } })
 
