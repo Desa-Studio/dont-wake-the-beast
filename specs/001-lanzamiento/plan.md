@@ -1091,10 +1091,12 @@ Hito `001·S2`, del 2026-12-15 a 2026-12-17. Al terminar:
 | Línea | Tareas, en orden |
 |---|---|
 | A | R001-T022, R001-T023, R001-T024, R001-T027, R001-T028 |
-| B | R001-T025, R001-T026, R001-T029, R001-T030 |
-| C | R001-T031, R001-T032, R001-T033 |
+| B | R001-T100, R001-T025, R001-T026, R001-T029, R001-T030 |
+| C | R001-T099, R001-T031, R001-T032, R001-T033 |
 
-Los pasos de estas tareas se escriben en `plan-s2.md`, en R001-T022.
+Los pasos de estas tareas están en [plan-s2.md](plan-s2.md), escrito en R001-T022. Ese archivo
+manda sobre las fichas de abajo en archivos, dependencias y criterios: añade R001-T099 y
+R001-T100 con aplazados del sprint 1 y anota en «Conflictos» cada cambio frente a estas fichas.
 
 ### R001-T022 · Plan detallado del sprint 2
 
@@ -1298,11 +1300,11 @@ Los pasos de estas tareas se escriben en `plan-s2.md`, en R001-T022.
 - **Conducta:** La parte cómica y legible del viaje: que se vea y se oiga lo que pasa.
 - **Archivos:** `src/client/Controllers/Carry.luau`, `src/client/Controllers/BeastView.luau`,
   `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`,
-  `src/shared/Config/BeastLooks.luau`
+  `src/shared/Config/BeastLook.luau`
 - **Escenarios:** E05
 - **Terminado cuando:**
   - Las cuatro especies de Meadow tienen un aspecto propio de bloques con neón, generado desde
-    Config.BeastLooks
+    Config.BeastLook
   - Una bestia inquieta se retuerce en los brazos; un tropiezo sacude la cámara y suena
   - El escape tiene su animación de rabieta y la bestia suelta se ve correr o quedarse donde cayó
   - Una bestia suelta que otro puede atrapar se distingue a distancia
