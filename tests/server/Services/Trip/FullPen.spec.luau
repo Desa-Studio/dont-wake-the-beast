@@ -199,3 +199,44 @@ describe("Trip with a full pen, beyond the zone", function()
 		end
 	)
 end)
+
+-- The store ended the profile session and the player has not left yet (decision D68): what
+-- Persistence does after its kick, which the fake players answer by leaving at once.
+local function endProfileSession(session: Session)
+	h.ctx.PlayerSession.markEnded(session)
+	expect(session.state).toBe("closing")
+end
+
+describe("Trip and Pen once the profile session ended", function()
+	it(
+		"a session the store ended neither delivers nor holds the bars in the delivery zone",
+		function()
+			local player, session = PenSteps.seeded(h, A, {})
+			local beastId = PenSteps.carry(h, player, session)
+			endProfileSession(session)
+
+			PenSteps.home(h, player, session)
+			local before = bar(session)
+			ServerHarness.run(h, 1)
+
+			expect(Trip.cargoOf(session)).toEqual({ beastId })
+			expect(#assert(session.profile, "expected the profile").beasts).toBe(0)
+			expect(bar(session) < before).toBe(true)
+		end
+	)
+
+	it("a session the store ended collects nothing on the plate and sells nothing", function()
+		local fields = { beasts = PenSteps.beasts(1, COMMON), uncollected = 50 }
+		local player, session = PenSteps.seeded(h, A, fields)
+		endProfileSession(session)
+
+		PenSteps.onPlate(h, player)
+
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(0)
+		expect(Pen.sell(session, 1, { species = COMMON })).toEqual({
+			ok = false,
+			code = "not_ready",
+		})
+		expect(#assert(session.profile, "expected the profile").beasts).toBe(1)
+	end)
+end)

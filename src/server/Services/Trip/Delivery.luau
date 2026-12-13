@@ -100,7 +100,7 @@ end
 
 -- Moves what `session` carries into its pen, as far as it has room, and saves at once.
 local function deliver(session: Session)
-	if session.profile == nil or Meters.count(session) == 0 then
+	if session.state ~= "ready" or session.profile == nil or Meters.count(session) == 0 then
 		return
 	end
 	local deliveredIds = {}
@@ -165,7 +165,10 @@ end
 -- full pen has no room for waits in the arms, and the client hears of it, until the player leaves
 -- the zone (decision D66).
 function Delivery.check(session: Session, position: Vector3?)
+	-- A session that is not ready (one whose profile session the store ended, decision D68) moves
+	-- no beast and no coin: for it the zone is just ground.
 	local inside = position ~= nil
+		and session.state == "ready"
 		and session.profile ~= nil
 		and ctx.World.isInDeliveryZone(session, position)
 	Meters.setZone(session, inside)
@@ -180,6 +183,9 @@ end
 -- server sees the player: index 0 sells the beast that waits, another index sells that beast of
 -- the pen to make room for it. Species and mutation guard what is sold.
 function Delivery.resolve(session: Session, args: ActionArgs): ActionResult
+	if session.state ~= "ready" then
+		return Result.fail("not_ready")
+	end
 	local position = ctx.Movement.positionOf(session)
 	if position == nil or not ctx.World.isInDeliveryZone(session, position) then
 		return Result.fail("too_far")
