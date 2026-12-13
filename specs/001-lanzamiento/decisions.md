@@ -26,6 +26,8 @@ del 2026-12-11.
 - **D58** la tomó el usuario el 2026-12-13, al responder las preguntas del plan del sprint 2.
 - **D59** sale de la revisión con contexto limpio de R001-T027, el 2026-12-13.
 - **D60** sale de la revisión de R001-T029 (2026-12-13).
+- **D61** sale de un defecto visto en Studio con R001-T099 (2026-12-13): las acciones del juego
+  las crea el servidor.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -808,3 +810,25 @@ Decisión de constructor tras la revisión de R001-T029. Corrige la tabla de Mea
   `SpawnRules.spec` con 20 semillas.
 - **Coste si es un error:** son datos y una función pura; volver atrás es tocar
   `SpawnRules.potholes` y su prueba.
+
+## D61 · Las acciones del juego las crea el servidor
+
+Decisión de constructor tras un defecto visto en Studio (R001-T099). Cambia el camino de la entrada
+de D40 y D50.
+
+- **Problema:** `Input` creaba en el cliente el `InputContext` `GameActions` bajo el `Player`. Con
+  Server Authority el motor manda al servidor el estado de las `InputAction` del jugador, y el
+  servidor no conocía ninguna: mientras se mantenía `E` o `LeftShift` escribía «Unknown action
+  nil» en cada fotograma. La guía de Server Authority de Roblox pide que los `InputContext` cuelguen
+  del `Player` y que los cree el servidor, clonados por jugador.
+- **Regla:** `Infra/GameActions.build` crea el `InputContext` `GameActions` con una `InputAction`
+  `Bool` por acción y sus enlaces de tecla y de mando, todo de la lista `Config/Input.Actions`. El
+  servicio `PlayerInput` lo pone bajo cada jugador al abrirse su sesión (`PlayerSession.observe`,
+  también los que ya estaban) y lo cuelga del `trove` de la sesión, que lo destruye al salir.
+  `Main` le pasa `deps.inputOwnerOf`, que devuelve el propio `Player`; sin él no crea nada.
+- **Regla:** el cliente no crea acciones. `Input.start` no espera: sigue el contexto si ya está bajo
+  el `Player` o cuando llega (`ChildAdded`), y cada acción si llega después que el contexto.
+  `Input.bindButton` vale antes y después de que lleguen: guarda el botón y lo enlaza al llegar su
+  acción. Los enlaces de los botones táctiles siguen en el cliente, porque apuntan a su interfaz.
+- **Coste si es un error:** si el contexto no llega, ninguna acción responde y no hay aviso; se ve
+  en la primera partida. Volver atrás es devolver la construcción a `Input.start`.

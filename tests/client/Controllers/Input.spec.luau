@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
+local GameActions = require(ReplicatedStorage.Shared.Infra.GameActions)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
@@ -18,19 +18,13 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local ACTIONS: { ClientContext.GameAction } = { "Capture", "Sprint", "Calm" }
--- The config is a record of fixed fields; the tests walk it by action name.
-local BINDINGS: { [string]: InputConfig.Binding } = {
-	Capture = InputConfig.Capture,
-	Sprint = InputConfig.Sprint,
-	Calm = InputConfig.Calm,
-}
 
 local Input: ClientContext.InputController
 local owner: Folder
 local began: { string }
 local ended: { string }
 
--- The engine action behind a game action, as Input built it under the owner.
+-- The engine action behind a game action, as the server built it under the owner.
 local function actionOf(name: string): InputAction
 	local action = owner:FindFirstChild(name, true)
 	assert(action and action:IsA("InputAction"), `expected an InputAction named {name}`)
@@ -66,20 +60,12 @@ local function placedButton(): TextButton
 	return button
 end
 
-local function keyCodesOf(name: string): { Enum.KeyCode }
-	local codes = {}
-	for _, child in actionOf(name):GetChildren() do
-		if child:IsA("InputBinding") and child.KeyCode ~= Enum.KeyCode.None then
-			table.insert(codes, child.KeyCode)
-		end
-	end
-	return codes
-end
-
 beforeEach(function()
 	jest.resetModules()
 	Input = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.Input)
 	owner = Instance.new("Folder")
+	-- What the server puts under every Player (decision D61).
+	GameActions.build().Parent = owner
 	owner.Parent = ReplicatedStorage
 	began, ended = {}, {}
 	Lifecycle.run({ Input }, { inputOwner = owner })
@@ -96,15 +82,16 @@ afterEach(function()
 end)
 
 describe("Input bindings", function()
-	it("binds every game action to its key and to its gamepad button", function()
-		for _, name in ACTIONS do
-			local binding = BINDINGS[name]
-			local codes = keyCodesOf(name)
-
-			expect(actionOf(name).Type).toBe(Enum.InputActionType.Bool)
-			expect(table.find(codes, binding.Keyboard)).never.toBeNil()
-			expect(table.find(codes, binding.Gamepad)).never.toBeNil()
+	it("uses the actions the server put under the player and makes none of its own", function()
+		local contexts = {}
+		for _, child in owner:GetDescendants() do
+			if child:IsA("InputContext") or child:IsA("InputAction") then
+				table.insert(contexts, child.Name)
+			end
 		end
+		table.sort(contexts)
+
+		expect(contexts).toEqual({ "Calm", "Capture", "GameActions", "Sprint" })
 	end)
 
 	it("binds a touch button to the action it is given", function()

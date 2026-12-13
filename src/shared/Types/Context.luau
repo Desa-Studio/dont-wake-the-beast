@@ -67,6 +67,9 @@ export type ServerDeps = {
 	-- Where World builds the map: the Workspace in the game, a folder in a test. Optional so that
 	-- a test that needs no map can leave it out; World then builds nothing.
 	read worldRoot: Instance?,
+	-- Under which instance PlayerInput puts a player's input actions: the Player itself in the
+	-- game, a folder in a test. Without it PlayerInput builds nothing (decision D61).
+	read inputOwnerOf: ((player: Player) -> Instance)?,
 	-- nil in a published server of any universe but the test one: DevTools then does nothing.
 	read devTools: DevToolsDeps?,
 }
@@ -219,10 +222,14 @@ export type TripService = {
 	read TripEnded: Signal<Session, TripTypes.EndReason>,
 }
 
+-- Puts the game's input actions under every player; it only has its lifecycle.
+export type PlayerInputService = ServerModule
+
 -- One field per server module, in the boot order of src/server/Main.server.luau.
 export type ServerContext = {
 	read deps: ServerDeps,
 	read PlayerSession: PlayerSessionService,
+	read PlayerInput: PlayerInputService,
 	read NetRouter: NetRouterService,
 	read PlayerStateSync: PlayerStateSync,
 	read Persistence: PersistenceService,

@@ -24,6 +24,7 @@ local Hazards = require(Services.Hazards)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
+local PlayerInput = require(Services.PlayerInput)
 local PlayerSession = require(Services.PlayerSession)
 local Trip = require(Services.Trip)
 local World = require(Services.World)
@@ -39,6 +40,7 @@ Validate.assert()
 -- the loop that sends each player's state to that player's client.
 local MODULES: { Lifecycle.Module } = {
 	PlayerSession,
+	PlayerInput,
 	NetRouter,
 	PlayerStateSync,
 	Persistence,
@@ -73,6 +75,10 @@ local deps: Context.ServerDeps = {
 	net = Net.server(),
 	profileStore = profileStore,
 	worldRoot = workspace,
+	-- Server Authority reads input from the actions under each Player, made by the server (D61).
+	inputOwnerOf = function(player: Player): Instance
+		return player
+	end,
 	-- The trial stage and its shortcuts: in Studio and in the test universe, nowhere else.
 	devTools = if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())
 		then { stage = workspace }
@@ -84,6 +90,7 @@ local deps: Context.ServerDeps = {
 local expected: Context.ServerContext = {
 	deps = deps,
 	PlayerSession = PlayerSession,
+	PlayerInput = PlayerInput,
 	NetRouter = NetRouter,
 	PlayerStateSync = PlayerStateSync,
 	Persistence = Persistence,

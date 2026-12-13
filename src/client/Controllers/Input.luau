@@ -1,7 +1,8 @@
 --!strict
--- Input: turns touch, keyboard and gamepad into game actions. It owns the engine's input actions
--- of the game: one per action, with its key and its gamepad button from Config/Input and the
--- touch buttons the interface hands over. Server Authority reads input through these actions.
+-- Input: turns touch, keyboard and gamepad into game actions. The engine's input actions of the
+-- game are the server's: it puts them under the Player, with their keys and gamepad buttons from
+-- Config/Input, and Server Authority reads input only from those (decision D61). Input follows
+-- them from whenever they reach the client and adds the touch buttons the interface hands over.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -14,7 +15,9 @@ type ClientContext = ClientContext.ClientContext
 type GameAction = ClientContext.GameAction
 type Signal<T...> = Packages.Signal<T...>
 
-local CONTEXT_NAME = "GameActions"
+-- A touch button handed over for an action that has not reached the client yet.
+type Waiting = { button: GuiButton, scope: Packages.Trove }
+
 -- How long a release binding stays, long enough for the engine to read it.
 local RELEASE_SECONDS = 1
 
@@ -30,56 +33,26 @@ Input.ActionBegan = actionBegan
 -- Fires once when that action is released.
 Input.ActionEnded = actionEnded
 
--- Under which instance the actions live: the engine reads input from the actions of a Player.
+-- Under which instance the server puts the actions: the local Player in the game.
 local owner: Instance
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local actions: { [GameAction]: InputAction } = {}
 local started = false
+local adopted = false
 -- The touch buttons bindButton follows, by the action each presses.
 local followed: { [GuiButton]: { [GameAction]: boolean } } = {}
+-- The touch buttons waiting for their action to arrive, by action.
+local waiting: { [GameAction]: { Waiting } } = {}
 
-local function bindKey(action: InputAction, keyCode: Enum.KeyCode)
-	local binding = Instance.new("InputBinding")
-	binding.KeyCode = keyCode
-	binding.Parent = action
-end
-
-local function build(name: GameAction, binding: Config.Binding, parent: InputContext)
-	local action = Instance.new("InputAction")
-	action.Name = name
-	action.Type = Enum.InputActionType.Bool
-	bindKey(action, binding.Keyboard)
-	bindKey(action, binding.Gamepad)
-	connections:Connect(action.Pressed, function()
-		actionBegan:Fire(name)
-	end)
-	connections:Connect(action.Released, function()
-		actionEnded:Fire(name)
-	end)
-	action.Parent = parent
-	actions[name] = action
-end
-
--- Stores dependencies and creates state. Must not yield.
-function Input.init(context: ClientContext)
-	owner = assert(context.deps.inputOwner, "Input: deps.inputOwner is missing")
-end
-
--- Builds the actions under the owner and starts listening to them. Runs once: a second set of
--- actions would fire every press twice.
-function Input.start()
-	if started then
-		error("Input.start: already started", 2)
+-- Whether `name` is one of the game actions of Config/Input.
+local function isGameAction(name: string): boolean
+	for _, entry in Config.Actions do
+		if entry.Name == name then
+			return true
+		end
 	end
-	started = true
-	local inputContext = Instance.new("InputContext")
-	inputContext.Name = CONTEXT_NAME
-	build("Capture", Config.Capture, inputContext)
-	build("Sprint", Config.Sprint, inputContext)
-	build("Calm", Config.Calm, inputContext)
-	inputContext.Parent = owner
-	connections:Add(inputContext)
+	return false
 end
 
 -- Keeps a binding from `button` to `target` while the button is in the game, and none while it
@@ -102,14 +75,75 @@ local function follow(target: InputAction, button: GuiButton, scope: Packages.Tr
 	sync()
 end
 
+-- Starts listening to the server's `action` of the game action `name`, once, and binds the
+-- touch buttons that were waiting for it.
+local function attach(name: GameAction, action: InputAction)
+	if actions[name] then
+		return
+	end
+	actions[name] = action
+	connections:Connect(action.Pressed, function()
+		actionBegan:Fire(name)
+	end)
+	connections:Connect(action.Released, function()
+		actionEnded:Fire(name)
+	end)
+	local list = waiting[name] or {}
+	waiting[name] = nil
+	for _, entry in list do
+		follow(action, entry.button, entry.scope)
+	end
+end
+
+-- Attaches `child` if it is the action of a game action.
+local function consider(child: Instance)
+	if not child:IsA("InputAction") then
+		return
+	end
+	for _, entry in Config.Actions do
+		if entry.Name == child.Name then
+			attach(entry.Name, child)
+		end
+	end
+end
+
+-- Follows the server's context of the game: the actions it holds and those that reach it later.
+local function adopt(context: Instance)
+	if adopted or context.Name ~= Config.ContextName or not context:IsA("InputContext") then
+		return
+	end
+	adopted = true
+	connections:Connect(context.ChildAdded, consider)
+	for _, child in context:GetChildren() do
+		consider(child)
+	end
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function Input.init(context: ClientContext)
+	owner = assert(context.deps.inputOwner, "Input: deps.inputOwner is missing")
+end
+
+-- Follows the server's actions under the owner, now or whenever they arrive; it never waits, so
+-- the controllers after it start at once. Runs once: listening twice would fire every press twice.
+function Input.start()
+	if started then
+		error("Input.start: already started", 2)
+	end
+	started = true
+	connections:Connect(owner.ChildAdded, adopt)
+	local present = owner:FindFirstChild(Config.ContextName)
+	if present then
+		adopt(present)
+	end
+end
+
 -- Makes `button` press and release `action`, for touch screens. The interface calls this with
--- each button it draws for an action, placed or not yet; a pair is bound once, and only while
--- the button is in the game.
+-- each button it draws for an action, placed or not yet, before or after the server's actions
+-- arrive; a pair is bound once, and only while the button is in the game.
 function Input.bindButton(action: GameAction, button: GuiButton)
-	local target = actions[action]
-	if target == nil then
-		-- The actions exist from `start` on; before that, or for another name, there is none.
-		error(`Input.bindButton: no action "{action}" yet; call it after Input.start`, 2)
+	if not isGameAction(action) then
+		error(`Input.bindButton: no action "{action}" in Config/Input`, 2)
 	end
 	local byAction = followed[button] or {}
 	if byAction[action] then
@@ -118,16 +152,29 @@ function Input.bindButton(action: GameAction, button: GuiButton)
 	byAction[action] = true
 	followed[button] = byAction
 	local scope = connections:Extend()
+	local entry: Waiting = { button = button, scope = scope }
 	scope:Add(function()
 		byAction[action] = nil
 		if next(byAction) == nil then
 			followed[button] = nil
 		end
+		local list = waiting[action]
+		local index = list and table.find(list, entry)
+		if list and index then
+			table.remove(list, index)
+		end
 	end)
 	scope:Connect(button.Destroying, function()
 		connections:Remove(scope)
 	end)
-	follow(target, button, scope)
+	local target = actions[action]
+	if target then
+		follow(target, button, scope)
+	else
+		local list = waiting[action] or {}
+		table.insert(list, entry)
+		waiting[action] = list
+	end
 end
 
 -- Lets go of `action` if anything holds it down; ActionEnded fires then. The interface calls this

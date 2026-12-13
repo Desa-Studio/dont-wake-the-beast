@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local GameActions = require(ReplicatedStorage.Shared.Infra.GameActions)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -59,6 +60,9 @@ function ClientHarness.new(): Harness
 		made.Parent = Workspace
 		return made
 	end
+	local inputOwner = folder("HarnessInput")
+	-- What the server puts under every Player (decision D61).
+	GameActions.build().Parent = inputOwner
 	return {
 		here = HERE,
 		ownPosition = HERE,
@@ -70,7 +74,7 @@ function ClientHarness.new(): Harness
 		lookups = 0,
 		serverRoot = folder("HarnessServer"),
 		viewRoot = folder("HarnessView"),
-		inputOwner = folder("HarnessInput"),
+		inputOwner = inputOwner,
 		guiRoot = nil,
 		stateListener = nil,
 		noticeListener = nil,

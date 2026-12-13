@@ -11,9 +11,9 @@ type Signal<T...> = Packages.Signal<T...>
 -- What the client receives from outside, so tests can replace it with doubles.
 export type ClientDeps = {
 	read net: Context.ClientTransport,
-	-- Under which instance Input builds the engine's input actions: the local Player in the game,
-	-- a folder in a test. Optional for the tests of the other controllers; Input refuses to boot
-	-- without it.
+	-- Under which instance the server puts the engine's input actions, which Input follows: the
+	-- local Player in the game, a folder in a test (decision D61). Optional for the tests of the
+	-- other controllers; Input refuses to boot without it.
 	read inputOwner: Instance?,
 	-- Under which instance App mounts the interface: the PlayerGui in the game, a folder in a
 	-- test. Optional for the tests of the controllers; App then mounts nothing.

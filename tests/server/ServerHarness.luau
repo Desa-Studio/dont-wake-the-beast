@@ -47,6 +47,7 @@ export type Harness = {
 -- The boot order of Main, without DevTools, which only Studio boots.
 local BOOT_ORDER = table.freeze({
 	"PlayerSession",
+	"PlayerInput",
 	"NetRouter",
 	"PlayerStateSync",
 	"Persistence",
@@ -71,6 +72,7 @@ local function catalog(): { [string]: Lifecycle.Module }
 	local Services = ServerScriptService.Server.Services
 	return {
 		PlayerSession = require(Services.PlayerSession),
+		PlayerInput = require(Services.PlayerInput),
 		NetRouter = require(Services.NetRouter),
 		PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync),
 		Persistence = require(Services.Persistence),
