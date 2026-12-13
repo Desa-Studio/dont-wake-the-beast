@@ -594,17 +594,18 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T034
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Types/Session.luau`, `src/shared/Types/Economy.luau`, `src/shared/Types/Context.luau`, `src/shared/Types/ClientContext.luau`, `src/shared/Types/Profile.luau`, `src/shared/Types/Beast.luau`, `src/shared/Config/Economy.luau`, `src/shared/Config/Mutations.luau`, `src/shared/Config/Upgrades.luau`, `src/shared/Infra/Format.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Rules/WorldLayout.luau`, `src/server/Services/Wallet.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/World/init.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/Beasts/init.luau`, `src/server/Services/DevTools.luau`, `src/client/Controllers/EconomyControls.luau`, `src/client/Controllers/PanelControls.luau`, `src/client/Controllers/PenView/init.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/UI/Hud/CoinsCounter.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/WelcomeBack.luau`, `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/UpgradesPanel.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/fixtures/ProfileV2.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Infra/Format.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/server/Services/World/Plate.spec.luau`, `tests/client/UI/AppScreens.spec.luau`
+- **Alcance:** `src/shared/Types/Session.luau`, `src/shared/Types/Deps.luau`, `src/shared/Types/Economy.luau`, `src/shared/Types/Context.luau`, `src/shared/Types/ClientContext.luau`, `src/shared/Types/Profile.luau`, `src/shared/Types/Beast.luau`, `src/shared/Config/Economy.luau`, `src/shared/Config/Mutations.luau`, `src/shared/Config/Upgrades.luau`, `src/shared/Infra/Format.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Rules/WorldLayout.luau`, `src/server/Services/Wallet.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/World/init.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/Beasts/init.luau`, `src/server/Services/DevTools.luau`, `src/client/Controllers/EconomyControls.luau`, `src/client/Controllers/PanelControls.luau`, `src/client/Controllers/PenView/init.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/UI/Hud/CoinsCounter.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/WelcomeBack.luau`, `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/UpgradesPanel.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/fixtures/ProfileV2.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Infra/Format.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/server/Services/World/Plate.spec.luau`, `tests/client/UI/AppScreens.spec.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Acciones SellBeast, ResolveFullPen y BuyUpgrade declaradas con esquema y límite de frecuencia; no hay CollectCoins: el cobro lo detecta el servidor en la placa (D62)
   - Claves de estado coins, pen, penCapacity, uncollected (valor, instante y ritmo), upgrades, fullPen y offlineEarned
   - Perfil versión 2 completo: tipo Profile, plantilla, CURRENT_VERSION 2 y migración 1 → 2 con su prueba sobre ProfileV1 y el fixture ProfileV2 (D64)
   - Config.Economy, Config.Mutations y Config.Upgrades con todos los valores del sprint, de la spec o marcados como valor de partida en plan-s3.md
-  - Types/Session.luau separado de Context.luau, que queda por debajo de 300 líneas; Types/Economy.luau con PenEntry, Uncollected, UpgradeName, UpgradeLevels y CoinReason
+  - Types/Session.luau y Types/Deps.luau separados de Context.luau, que queda por debajo de 300 líneas; Types/Economy.luau con PenEntry, Uncollected, UpgradeName, UpgradeLevels y CoinReason
   - La placa de cobro en WorldLayout y World.isOnCollectPlate, con su prueba; Infra/Format.thousands con su prueba
   - Cada módulo y cada pantalla nuevos existen como esqueleto registrado, con sus rellenos tipados, y el juego arranca sin errores
-  - ServerContext y ClientContext incluyen los módulos nuevos, tipados; ServerDeps.wallTime y ClientDeps.setTouchControls declarados
+  - ServerContext y ClientContext incluyen los módulos nuevos, tipados; ServerDeps.wallTime y ClientDeps.setTouchControls declarados; el arnés da una hora de pared realista (WALL_START más el reloj falso)
+  - Entregada en tres commits revisados uno a uno: tipos, Config y perfil; esqueletos de servicios y placa; esqueletos de cliente y pantallas
 - **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola, salvo los tres avisos esperados de acciones sin manejador
 
 ### R001-T036 · EconomyRules: producción, liquidación por tiempo, tope sin conexión y venta
@@ -634,14 +635,16 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Aceptación:**
   - Wallet.change(session, delta, reason) es la única función que toca el saldo; un cambio que lo dejaría negativo se rechaza y no cambia nada; emite CoinsChanged
   - Al entregar, cada bestia dormida o inquieta pasa al corral; Trip delega en Pen; la entrega vive en Trip/Delivery.luau y Trip/init.luau baja de 300 líneas
-  - Corral de 10 bestias; con el corral lleno, la bestia que llega espera en brazos con la barra detenida y ResolveFullPen vende una, que puede ser la que llega (D66); fuera de la zona propia se rechaza (E09)
-  - El dueño sobre su placa cobra exactamente lo acumulado (parte entera) y lo deja en cero; la placa ajena no cobra (D62)
+  - Corral de 10 bestias; con el corral lleno, la bestia que llega espera en brazos con la barra detenida y ResolveFullPen vende una, que puede ser la que llega (D66); si vendida una del corral la que llega sigue sin caber, se rechaza con still_full sin tocar nada; fuera de la zona propia se rechaza (E09)
+  - El dueño cobra la parte entera de lo acumulado al entrar en su placa y, mientras sigue en ella, como mucho cada 0,5 s; con menos de una moneda no hace nada; la placa ajena no cobra (D62)
   - Con 10.000 monedas acumuladas, cobrar sube el saldo exactamente 10.000 (E16)
   - Al cargar el perfil, las monedas sin cobrar suman lo producido en la ausencia con el tope de 2 h, y offlineEarned lo dice (E08)
   - SellBeast paga el valor de venta, quita la bestia del corral y guarda; una entrada que ya no coincide se rechaza
-  - SellBeast, ResolveFullPen o una entrega repetidos con el mismo opId cambian el saldo y el corral una sola vez
-  - Al cerrarse el servidor con un jugador a mitad de viaje, sus monedas sin cobrar se conservan y su carga no
+  - SellBeast o ResolveFullPen repetidos con el mismo opId cambian el saldo y el corral una sola vez
+  - Al cerrarse el servidor con un jugador a mitad de viaje, sus monedas sin cobrar se conservan y su carga no; Pen pone al día la pareja del perfil cada 60 s, así que 3 h en línea y un cierre conservan las 3 h (D63)
   - Un perfil por encima de su capacidad conserva todas sus bestias; DevTools añade bestias por Pen.admit y monedas sin cobrar por Pen.credit
+  - Pen exige deps.wallTime, es el único que publica la clave pen y su bucle aísla cada sesión con pcall
+  - Las specs que arrancan su propia lista de módulos arrancan lo que Trip, DevTools y Pen necesitan
 - **Verificación:** `lune run tools/check` completo; Play con dos clientes (o un cliente y teletransportes desde el servidor): entregar, cobrar en la placa, vender y corral lleno
 
 ### R001-T038 · Mejoras con monedas: Pen, Feeder, Calm Kit y Soft Grip
@@ -649,7 +652,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T037
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Rules/UpgradeRules.luau`, `src/shared/Config/Validate.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Meters.luau`, `tests/shared/Rules/UpgradeRules.spec.luau`, `tests/shared/Config/Validate.spec.luau`, `tests/server/Services/Upgrades.spec.luau`, `tests/server/Services/Trip/Holds.spec.luau`
+- **Alcance:** `src/shared/Rules/UpgradeRules.luau`, `src/shared/Config/Validate.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Meters.luau`, `src/server/Services/Trip/Holds.luau`, `tests/shared/Rules/UpgradeRules.spec.luau`, `tests/shared/Config/Validate.spec.luau`, `tests/server/Services/Upgrades.spec.luau`, `tests/server/Services/Trip/Holds.spec.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Niveles máximos: Pen 4, Feeder 5, Calm Kit 3, Soft Grip 5, Cage 5 y Suspension 5, con los precios de partida de D65, crecientes con el nivel
@@ -659,6 +662,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Upgrades.levelOf y Upgrades.effect son lo que consultan los demás servicios
   - Dos compras seguidas con saldo para una: la segunda se rechaza y el saldo nunca es negativo; el mismo opId compra una vez
   - Un Calm cancelado resta solo el tiempo en que fue la única causa que detenía la barra (cierra el hueco de D59)
+  - Trip/Meters.luau se parte en Meters y Holds antes de cambiar conducta; hold(session, cause, on) sustituye a hold(session, delta) en sus tres llamadas
 - **Verificación:** `lune run tools/check` completo
 
 ### R001-T039 · Perfil del corral: guardado, cierre y vuelta tras una desconexión
@@ -666,15 +670,15 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S3 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T035, R001-T102
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`, `src/server/Services/PlayerSession.luau`, `src/shared/Types/Context.luau`, `src/shared/Types/ProfileStore.luau`, `src/server/Main.server.luau`, `tests/server/ServerHarness.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`, `specs/001-lanzamiento/trials/D64-migracion-perfil-v2.md`
+- **Alcance:** `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`, `src/server/Services/PlayerSession.luau`, `src/shared/Types/Context.luau`, `src/shared/Types/Deps.luau`, `src/shared/Types/ProfileStore.luau`, `src/server/Main.server.luau`, `tests/server/ServerHarness.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`, `specs/001-lanzamiento/trials/D64-migracion-perfil-v2.md`
 - **Escenarios:** E12
 - **Aceptación:**
-  - ProfileRules.validate comprueba lo anidado del perfil versión 2; un perfil inválido no se carga y queda intacto
+  - ProfileRules.validate comprueba lo anidado del perfil versión 2, con especies conocidas y mutaciones válidas; migrate rellena lo anidado que falte antes de validar; un perfil inválido no se carga y queda intacto
   - Un jugador que sale y vuelve conserva monedas, mejoras y corral (forma general de E12)
   - El cierre del servidor termina todas las sesiones y guarda las monedas de cada una (lo hace el BindToClose de ProfileStore, D41)
-  - Una sesión cuyo perfil terminó sin pedirlo pasa a closing y rechaza cambios de monedas
+  - Una sesión cuyo perfil terminó sin pedirlo expulsa al jugador y después pasa a closing y rechaza cambios de monedas
   - Los avisos de ProfileStore (OnError, OnOverwrite, OnCriticalToggle) se cuentan y llegan al registro
-  - Migración ensayada en el universo de pruebas con un perfil del sprint anterior, con conteos y revisiones anotados en trials/D64-migracion-perfil-v2.md
+  - Migración ensayada en el universo de pruebas con un perfil del sprint anterior, con los servidores reiniciados tras publicar, y conteos y revisiones anotados en trials/D64-migracion-perfil-v2.md
 - **Verificación:** `lune run tools/check` completo; ensayo de la migración en staging anotado
 
 ### R001-T040 · Mutaciones al aparecer
@@ -707,11 +711,12 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - La placa de cobro está marcada y responde al pisarla
   - El cartel muestra el nombre del dueño y su producción por segundo
   - Al salir el dueño, su corral se vacía a la vista antes de que la parcela pase a otro jugador
+  - Se dibujan el corral propio y los que están a menos de PenViewDistance de la cámara; entregada en dos commits, servidor y cliente
 - **Verificación:** `lune run tools/check` completo; captura con 10.000 monedas acumuladas
 
 ### R001-T042 · Paneles de corral y de mejoras, contador de monedas y aviso de regreso
 
-- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T035
+- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T035, R001-T036, R001-T038
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/EconomyControls.luau`, `src/client/Controllers/PanelControls.luau`, `src/client/UI/Hud/CoinsCounter.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/WelcomeBack.luau`, `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/UpgradesPanel.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/client/UI/Theme.luau`, `src/client/UI/Assets.luau`, `assets/ui/`, `tests/client/Controllers/EconomyControls.spec.luau`, `tests/client/Controllers/PanelControls.spec.luau`, `tests/client/UI/Hud/`, `tests/client/UI/Panels/`
@@ -727,7 +732,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T043 · Simulación de balance: primera mejora antes de 3 minutos
 
-- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T042, R001-T038
+- **Hito:** S3 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T042, R001-T038, R001-T040
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/balance/`, `docs/balance.md`
@@ -753,7 +758,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - E08 recorrido en el lugar publicado: 3 bestias, salir 10 min, volver y cobrar en la placa
   - Prueba de Server Authority con varios jugadores hecha (revisión de D40)
   - Publicación probada con el lugar abierto por otro desarrollador
-  - Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada con la del sprint anterior
+  - Peor caso a la vista medido con el MicroProfiler (corrales al alcance llenos y con 10.000 monedas) y, con teléfono de referencia, medición en él; anotado en docs/rendimiento.md y comparado con la del sprint anterior
   - Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran como tareas del sprint siguiente
   - Defectos abiertos clasificados como bloqueantes o aplazados
 - **Verificación:** Entrada del sprint 3 en acceptance-evidence.md con la salida real de `lune run tools/check` completo y el recorrido de los cuatro niveles

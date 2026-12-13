@@ -63,7 +63,15 @@ Lo que cambia cómo se escriben las tareas. Vale también el [contexto del sprin
    posición que ve el servidor (D62) y no con `Touched`.
 3. **El arnés del servidor** (`tests/server/ServerHarness.luau`) arranca los servicios en el orden de
    `Main`; `h.store:seed("Player_<UserId>", data)` deja un perfil guardado antes de `enter`, y el
-   `FakeClock` empieza en 1000 y da `clock`, `serverTime` y, desde R001-T035, `wallTime`.
+   `FakeClock` empieza en 1000 y da `clock` y `serverTime`. Desde R001-T035 da también `wallTime`,
+   que es `WALL_START + h.clock:now()` con `WALL_START = 1765000000`: una hora Unix realista, para
+   que un `settledAt` de horas atrás siga siendo positivo y pase `ProfileRules.validate`. Se expone
+   como `h.wallNow(): number`.
+9. **Specs que arrancan su propia lista de módulos** (`modules = { … }`): `DevTools.spec` (con
+   `FakeTrip`), `Movement.spec` y `Movement/Watch.spec` (con `FakeTrip`), `World.spec`,
+   `World/Map.spec`, `Beasts.spec`, `Beasts/Population.spec`, `NetRouter.spec` y
+   `NetRouterChecks.spec`. Una tarea que hace que un módulo de esa lista llame a uno nuevo por `ctx`
+   añade a la lista lo que hace falta; los pasos lo dicen.
 4. **`NetRouter` avisa de cada acción declarada sin manejador** un instante después de arrancar.
    Entre R001-T035 y las tareas que registran `SellBeast`, `ResolveFullPen` y `BuyUpgrade`, el
    servidor escribe esos tres avisos: es lo esperado.
@@ -97,7 +105,14 @@ Riesgos del sprint:
 
 - **Una versión anterior no lee un perfil versión 2.** `ProfileRules` rechaza una versión más nueva
   que la del servidor y expulsa al jugador con su perfil intacto. Tras el ensayo de R001-T039 no se
-  publica en staging ninguna versión anterior a R001-T035.
+  publica en staging ninguna versión anterior a R001-T035. Y al revés: ninguna rama con R001-T035
+  se publica en staging antes del paso 6.1 de R001-T039 (la lectura del perfil versión 1), o el
+  ensayo pierde su perfil de partida.
+- **Publicar no reinicia los servidores que ya corren.** En el ensayo, un jugador puede caer en un
+  servidor viejo que no lee la versión 2 y lo echa con «We couldn't load your data». R001-T039
+  reinicia los servidores del universo tras publicar.
+- **Ocho corrales llenos a la vista.** `PenView` dibuja solo los corrales a `PenViewDistance` de la
+  cámara, y R001-T044 mide el peor caso (ver [rendimiento](#mundo-worldlayout-y-configworld)).
 - **Los precios son de partida.** La simulación de R001-T043 solo fija la primera mejora; el ritmo
   hacia el primer renacimiento lo mide el sprint 4 con estos mismos precios.
 - **Tres días para catorce tareas.** Si el tiempo no alcanza, sale primero el pulido visual de
@@ -114,7 +129,7 @@ fichas de `plan.md` y `tasks.json` ya están corregidas; la columna «Resolució
 | C2 | R001-T040 | Nombra `Services/Beasts.luau`; desde R001-T028 es la carpeta `Services/Beasts/` | La ficha apunta a `Beasts/init.luau`, `Beasts/Models.luau` y `Beasts/Population.luau` |
 | C3 | R001-T041 | Nombra `Services/World.luau`; desde R001-T029 es la carpeta `Services/World/` | La ficha apunta a `World/init.luau`, `World/Map.luau` y `World/PenShow.luau` (nuevo) |
 | C4 | R001-T039 | Nombra `tests/fixtures/profile-v1.json`; el fixture de la versión 1 existe desde el sprint 1 como `tests/fixtures/ProfileV1.luau` (Luau, porque Jest corre en Roblox) | Se usa `ProfileV1.luau` sin tocarlo y se añade `ProfileV2.luau` |
-| C5 | R001-T035, R001-T037 | Declaran la acción `CollectCoins` y piden rechazarla «desde lejos de la placa»; la spec dice «las cobra pasando por una placa» | El servidor detecta la placa con la posición que ve, como la zona de entrega, y no hay acción (D62). El rechazo por distancia (E09) lo cubren `ResolveFullPen` y la entrega, y la repetición por `opId` (foco 2 de `plan.md`), `SellBeast` y `BuyUpgrade` |
+| C5 | R001-T035, R001-T037 | Declaran la acción `CollectCoins` y piden rechazarla «desde lejos de la placa»; la spec dice «las cobra pasando por una placa» | El servidor detecta la placa con la posición que ve, como la zona de entrega, y no hay acción (D62). El rechazo por distancia (E09) lo cubren `ResolveFullPen` y la entrega, y la repetición por `opId` (foco 2 de `plan.md`), `SellBeast`, `ResolveFullPen` y `BuyUpgrade`: la entrega no es una acción y no lleva `opId` |
 | C6 | R001-T035, R001-T036, R001-T038 | `Config.Economy` y `Config.Mutations` son de R001-T036 y `Config.Upgrades` de R001-T038, pero R001-T037 (Pen) y R001-T040 (línea B) los leen antes | R001-T035 escribe los tres `Config` con todos los valores del sprint, como hizo R001-T023 (C3 del sprint 2); R001-T036 y R001-T038 solo escriben reglas |
 | C7 | R001-T035, R001-T039 | R001-T035 pide el tipo `Profile` versión 2, pero un tipo nuevo obliga a cambiar la plantilla y la versión, que eran de R001-T039 | R001-T035 hace el esquema entero de la versión 2: tipo, plantilla, `CURRENT_VERSION = 2`, la migración 1 → 2 con su prueba y el fixture `ProfileV2`. R001-T039 valida el perfil en profundidad, ensaya la migración en staging y cierra los huecos de guardado |
 | C8 | R001-T039 | «Al cargar, las monedas sin cobrar suman lo producido en la ausencia» y «Al cerrarse el servidor… las monedas sin cobrar se guardan» son conducta de `Pen`, de la línea A | Pasan a R001-T037 (Pen). «Comprar una mejora y vender una bestia piden un guardado» pasa a R001-T038 y R001-T037. El recorrido publicado de E08 pasa a R001-T044, que tiene las dos líneas integradas |
@@ -125,19 +140,24 @@ fichas de `plan.md` y `tasks.json` ya están corregidas; la columna «Resolució
 | C13 | R001-T042 | «Capturas en teléfono vertical y horizontal»; D51 fija solo horizontal | Capturas solo en horizontal |
 | C14 | R001-T037, R001-T041, R001-T044 | E16 y la captura de R001-T041 piden 10.000 monedas sin cobrar; nada las da en Studio sin esperar casi una hora | `DevTools` añade un segundo aviso, «Add 10,000 coins», que suma monedas sin cobrar por `Pen.credit`: R001-T035 declara `DevTools.addCoins` y R001-T037 la llena |
 | C15 | R001-T044 | No depende de las tareas nuevas | Depende también de R001-T103, que cierra la línea C antes de la simulación |
+| C16 | R001-T042 | Depende solo de R001-T035, pero muestra `{rate}/s`, `Sell for {value}` y el precio del nivel siguiente, que calculan `EconomyRules` (R001-T036) y `UpgradeRules` (R001-T038) | Depende también de R001-T036 y R001-T038. Su entrega 1 (estado, contador, botones, aviso) no los usa y puede adelantarse sin commit |
+| C17 | R001-T043 | La simulación tira mutaciones con `SpawnRules.rollMutation` (R001-T040) | Depende también de R001-T040 |
+| C18 | R001-T039 | La ficha pide guardar sin esperar al periódico y el cierre con 30 s; R001-T102 cambia además los plazos de carga y el texto de sesión terminada, que fijaban D47 y D41 | Se anota como D68 |
 
 ## Decisiones de este plan
 
-Escritas en `decisions.md` en el mismo commit que este archivo (R001-T034). Las tareas las cumplen.
+Escritas en `decisions.md` con este archivo (R001-T034): D62 a D67 en su primer commit y D68 en el
+de los hallazgos de su revisión. Las tareas las cumplen.
 
 | Decisión | Regla en una línea | La implementa |
 |---|---|---|
-| D62 · El cobro lo detecta el servidor en la placa | Sin acción `CollectCoins`; cada 0,2 s, el dueño sobre su placa cobra la parte entera de lo acumulado; placa junto a la zona de entrega | R001-T035 (placa), R001-T037 (cobro) |
-| D63 · Monedas sin cobrar como función del tiempo | En la sesión, `{ value, at, rate }` con `serverTime`; en el perfil, `uncollected` y `settledAt` con `deps.wallTime` (hora Unix); ausencia con tope de 7.200 s; venta = 60 s de la producción de la bestia | R001-T035, R001-T036, R001-T037 |
-| D64 · Perfil versión 2 y su migración | Campos `coins`, `uncollected`, `settledAt` y `upgrades`; la migración 1 → 2 solo rellena lo que falta; un corral por encima de su capacidad conserva todas sus bestias | R001-T035, R001-T039 |
+| D62 · El cobro lo detecta el servidor en la placa | Sin acción `CollectCoins`; el dueño cobra la parte entera de lo acumulado al entrar en su placa y, mientras sigue en ella, como mucho cada 0,5 s; nada si la parte entera es 0; placa junto a la zona de entrega | R001-T035 (placa), R001-T037 (cobro) |
+| D63 · Monedas sin cobrar como función del tiempo | En la sesión, `{ value, at, rate }` con `serverTime`; en el perfil, `uncollected` y `settledAt` con `deps.wallTime` (hora Unix, obligatoria); la pareja del perfil se pone al día cada 60 s, así que lo hecho en línea no se pierde al cerrar; ausencia con tope de 7.200 s; venta = 60 s de la producción de la bestia, entera | R001-T035, R001-T036, R001-T037 |
+| D64 · Perfil versión 2 y su migración | Campos `coins`, `uncollected`, `settledAt` y `upgrades`; la migración 1 → 2 solo rellena lo que falta; `migrate` rellena lo anidado antes de validar; especie y mutación conocidas; un corral por encima de su capacidad conserva todas sus bestias | R001-T035, R001-T039 |
 | D65 · Mejoras: precios, efectos y reglas de compra | Tabla de precios de partida; orden de rechazo `max_level`, `needs_cart`, `no_coins`; `Calm Kit` da su carga al momento; `Soft Grip` vale para lo que se carga después | R001-T035, R001-T038 |
-| D66 · Corral lleno y venta | La bestia que no cabe espera en brazos en la zona; `ResolveFullPen` con índice 0 vende la que llega; `SellBeast` desde cualquier sitio, con especie y mutación como guarda | R001-T037 |
+| D66 · Corral lleno y venta | La bestia que no cabe espera en brazos en la zona; `ResolveFullPen` con índice 0 vende la que llega y con otro índice solo si, vendida esa, la que llega cabe (si no, `still_full`); `SellBeast` desde cualquier sitio, con especie y mutación como guarda | R001-T037 |
 | D67 · Mutaciones al aparecer | La tira `Population` al poblar un punto, de la más rara a la más común; `Beasts.spawn` no tira; la mutación se ve en el mundo, en brazos y en el corral | R001-T040 |
+| D68 · Carga del perfil: plazos y mensajes por causa | 90 s por intento, 5 s entre intentos que fallan al momento, sin reintento con el almacén cerrándose; mensaje de cierre (el de D41) y de sesión movida (pendiente del visto bueno del usuario). Modifica D47 y D41 | R001-T102 |
 
 ## Preguntas abiertas para el equipo
 
@@ -156,6 +176,18 @@ Ninguna bloquea empezar; cada una tiene la opción que el plan toma mientras tan
 4. **Monedas de otros corrales a la vista.** El plan dibuja la pila y el rótulo de todos los
    corrales, como las bestias (spec: «cualquiera puede acercarse a ver»). ¿Se prefiere ver solo la
    propia?
+5. **¿El valor de venta incluye `Feeder`, `2x Coins` y `VIP`?** El plan paga solo la producción de
+   la bestia (especie por mutación, D63).
+6. **Perfiles por encima de la capacidad.** El plan los conserva enteros y, con el corral lleno,
+   solo deja vender si la que llega cabe después (`still_full`, D66). ¿Se prefiere dejar vender para
+   hacer sitio aunque la que llega no quepa todavía, o recortar el corral en la migración?
+7. **Cobro único al pisar la placa o continuo mientras se está en ella**, y si el destello del cobro
+   lo ven también los demás jugadores. El plan cobra al entrar y cada 0,5 s mientras se sigue en
+   ella (D62), y el destello lo dibuja cada cliente que ve la parcela.
+8. **Aspecto de las mutaciones** (D67: acento de color en `Neon`): pendiente del visto bueno, como
+   las demás decisiones de identidad visual.
+9. **Cierre del sprint sin teléfono de referencia.** Si el teléfono sigue sin elegir, el nivel 3 y
+   la medición de R001-T044 quedan pendientes otra vez. ¿Se cierra el sprint así, como el 2?
 
 ## Foco de revisión
 
@@ -163,8 +195,9 @@ Fallos que la spec implica y que ningún escenario ejerce. Cada uno tiene su pru
 indicada.
 
 1. **Un perfil con más bestias que su capacidad** (la versión 1 no tenía tope y `DevTools` añadía
-   sin límite): carga con todas, el corral no acepta otra hasta bajar de la capacidad y la entrega
-   pide vender. Prueba en R001-T037.
+   sin límite): carga con todas, el corral no acepta otra hasta bajar de la capacidad, y con 12 de
+   10 vender una del corral para la que llega se rechaza con `still_full` sin tocar nada, porque
+   seguiría sin caber; vender la que llega sí se puede. Pruebas en R001-T037.
 2. **El reloj de pared va hacia atrás o `settledAt` está en el futuro** (otro servidor con la hora
    adelantada): lo producido en la ausencia es 0 y el saldo nunca baja. Pruebas en R001-T036 y
    R001-T037.
@@ -191,6 +224,8 @@ escribe R001-T035 (C6).
 | `MaxDrawnCoins` | 20 | Spec |
 | `CoinsPerDrawnCoin` (monedas que vale cada moneda dibujada hasta llegar a 20) | 10 | Partida |
 | `CoinScaleStep`, `MaxCoinScale` (cuánto crece cada moneda dibujada por cada potencia de 10 por encima de 200, y su tope) | 0,5, 3 | Partida |
+| `CollectEverySeconds` (cada cuánto cobra como mucho quien sigue sobre su placa, D62) | 0,5 | Partida |
+| `CheckpointSeconds` (cada cuánto `Pen` pone al día la pareja `uncollected`/`settledAt` del perfil, D63) | 60 | Partida: lo que se pierde, como mucho, si el servidor se cae sin cerrar |
 
 Fórmulas (R001-T036, R001-T041):
 
@@ -199,7 +234,9 @@ Fórmulas (R001-T036, R001-T041):
 - `accrued({ value, at, rate }, now) = value + rate × max(0, now − at)`, sin tope.
 - `offline(rate, last, now) = rate × clamp(now − last, 0, OfflineCapSeconds)`; con `last = 0`
   (nunca liquidado), 0.
-- `sellValue(entry) = SellSeconds × beastRate(entry)`: ni `Feeder` ni pases (D63).
+- `sellValue(entry) = math.floor(SellSeconds × beastRate(entry))`: ni `Feeder` ni pases (D63). El
+  saldo es siempre entero; `Validate` comprueba además que `coinsPerSecond` de cada especie es
+  entero.
 - Pila: `count = 0` con menos de 1 moneda; si no, `min(MaxDrawnCoins, ceil(value / CoinsPerDrawnCoin))`.
   `scale = clamp(1 + CoinScaleStep × log10(max(1, value / (MaxDrawnCoins × CoinsPerDrawnCoin))), 1, MaxCoinScale)`:
   1 hasta 200 monedas, 1,85 con 10.000 y 3 desde unos 2.000.000.
@@ -239,8 +276,8 @@ tener carro; sus precios se revisan en el plan del sprint 5.
 | `Cage` | Cage | 5 | 25 | `+25 cage health` | 800, 2.400, 7.200, 21.600, 64.800 |
 | `Suspension` | Suspension | 5 | 0,10 | `Bumps hurt 10% less` | 600, 1.800, 5.400, 16.200, 48.600 |
 
-- `CalmChargesMax = 5` (spec: «hasta 5»): `calmCharges(nivel) = min(CalmCharges + Step × nivel, CalmChargesMax)`,
-  2 a 5.
+- `Config.Economy.CalmChargesMax = 5` (spec: «hasta 5»; fuera de `Config.Upgrades`, que solo tiene
+  las seis mejoras): `calmCharges(nivel) = min(CalmCharges + Step × nivel, CalmChargesMax)`, 2 a 5.
 - Capacidad del corral: `PenStart + Pen.Step × nivel`, 10 a 30, y `Validate` comprueba que el
   máximo da `PenMax`.
 - `Feeder` suma: 5 niveles dan +50 %. `Soft Grip` suma: 5 niveles dan −25 % de ritmo de barra.
@@ -252,6 +289,14 @@ tener carro; sus precios se revisan en el plan del sprint 5.
 | Placa de cobro: centro | `x = origin.x + 0,4 × PlotWidth` (+16 studs), `z = 0,5 × PlotDepth` (25) | Partida (D62): a la derecha de la zona de entrega, que ocupa ±12 studs |
 | Placa de cobro: tamaño | `0,15 × PlotWidth` por `0,12 × PlotDepth` (6 × 6 studs) | Partida |
 | `PenColumns`, `PenRows` (rejilla de sitios del corral a la vista) | 6, 5 (30 sitios, a 4,3 × 3,6 studs) | Partida |
+| `PenViewDistance` (studs de la cámara al centro de un corral para dibujar sus bestias y su pila; el propio se dibuja siempre) | 120 | Partida: tres anchos de parcela (`PlotWidth` = 40) |
+
+Rendimiento: con 8 jugadores, 8 corrales de 30 bestias son 240 modelos, más que lo que el mundo
+pinta hoy. `PenView` dibuja solo los corrales a menos de `PenViewDistance` y el propio, y quita el
+modelo de un corral que se aleja. R001-T044 mide en Studio el peor caso que puede ver un jugador
+(los corrales a su alcance llenos y con 10.000 monedas cada uno) con el MicroProfiler, con la
+rutina y las metas del informe 05 (guía, «Rendimiento»); el dispositivo base sigue pendiente. Si
+no alcanza, baja `PenViewDistance` antes de cerrar.
 
 ### Guardado (`Config.Persistence`, R001-T102)
 
@@ -277,7 +322,9 @@ tener carro; sus precios se revisan en el plan del sprint 5.
 | `BuyUpgrade` | `name`, una de las seis mejoras | `{ 4, 2 }` (partida) | sí |
 
 Códigos de rechazo: `SellBeast` → `no_such_beast`; `ResolveFullPen` → `too_far`,
-`nothing_waiting`, `no_such_beast`; `BuyUpgrade` → `max_level`, `needs_cart`, `no_coins`.
+`nothing_waiting`, `no_such_beast`, `still_full` (con índice ≥ 1, si vendida esa bestia el corral
+sigue sin sitio para la que llega: `#beasts − 1 ≥ capacidad`); `BuyUpgrade` → `max_level`,
+`needs_cart`, `no_coins`.
 
 ### Claves de estado (R001-T035)
 
@@ -308,24 +355,32 @@ Este sprint hace la primera migración real.
 
 - **Migración 1 → 2** (`ProfileRules` `MIGRATIONS[1]`, R001-T035): pone cada campo nuevo solo si
   falta y nunca toca `beasts`. Así es idempotente: un perfil que ya tuviera alguno de esos campos lo
-  conserva. `migrate` ya trabaja sobre una copia y solo la vuelca si todo terminó (D47), y después
-  `Reconcile` rellena lo anidado que falte.
+  conserva. `migrate` ya trabaja sobre una copia y solo la vuelca si todo terminó (D47). Hoy
+  `migrate` solo rellena los campos de primer nivel desde la plantilla; desde R001-T039 rellena
+  también lo anidado que falte (por ejemplo `upgrades.Cage` en un perfil con `upgrades` a medias),
+  igual que `Reconcile`, y valida después: un perfil sin un nivel no se rechaza, se completa.
 - **Fixtures:** `tests/fixtures/ProfileV1.luau` no se toca (lo que guardaba la versión 1);
   `tests/fixtures/ProfileV2.luau` es lo que guarda la versión 2, para la migración 2 → 3 del sprint 4.
 - **Validación** (R001-T039): `ProfileRules.validate(profile)` comprueba lo anidado, que hoy nadie
   mira: niveles enteros en su rango, `coins`, `uncollected` y `settledAt` finitos y no negativos,
-  cada bestia con su `species` de texto. Un perfil que no pasa no se carga: el jugador sale con su
-  perfil intacto, como con una versión que no se lee.
+  cada bestia con una `species` que `BeastRegistry.has` conoce y una `mutation` ausente o de
+  `Config.Mutations`. Un perfil que no pasa no se carga: el jugador sale con su perfil intacto,
+  como con una versión que no se lee. Así ninguna regla (`EconomyRules.beastRate` lanza con una
+  especie desconocida) recibe un perfil roto.
 - **Corral por encima de su capacidad:** un perfil versión 1 puede tener más de 10 bestias. Se
   conservan todas (D64); el corral no acepta otra hasta bajar de la capacidad.
 - **Ensayo** (R001-T039, con una persona): leer por Open Cloud el perfil versión 1 de la cuenta de
-  prueba en staging, publicar la rama con `lune run tools/publish -- staging`, entrar, comprobar
+  prueba en staging, publicar la rama con `lune run tools/publish -- staging`, reiniciar los
+  servidores del universo (Open Cloud; la llamada se comprueba antes en la documentación con la
+  skill `rbx-open-cloud-usage`, y si no hay ninguna, se espera a que no quede ningún servidor viejo
+  en la lista del lugar), entrar, comprobar
   que el perfil pasa a versión 2 con las mismas bestias y todo lo nuevo a 0, entregar y cobrar,
   salir, volver en otro servidor y comprobar que el saldo sigue. Se anotan los conteos de cada
   recorrido en `trials/D64-migracion-perfil-v2.md` (aplazado «Repetir el ensayo de guardado con
   conteos…»).
-- **Vuelta atrás:** un servidor de la versión 23 o anterior rechaza un perfil versión 2 y lo deja
-  intacto. No se publica en staging una versión anterior a R001-T035 después del ensayo.
+- **Vuelta atrás:** un servidor de la versión 23 del lugar de staging o anterior (la que publicó el
+  sprint 2) rechaza un perfil versión 2 y lo deja intacto. No se publica en staging una versión
+  anterior a R001-T035 después del ensayo, ni una con R001-T035 antes de su paso 6.1.
 
 ## Líneas y dependencias
 
@@ -346,22 +401,25 @@ Este sprint hace la primera migración real.
 | R001-T039 | R001-T035, R001-T102 | + R001-T102 (los dos tocan `Persistence`) |
 | R001-T040 | R001-T035, R001-T039 | − R001-T036, + R001-T035 (C11) |
 | R001-T041 | R001-T040, R001-T037 | + R001-T037 (C12) |
-| R001-T042 | R001-T035 | — |
+| R001-T042 | R001-T035, R001-T036, R001-T038 | + R001-T036, + R001-T038 (C16) |
 | R001-T103 (nueva) | R001-T035, R001-T101 | Nueva |
-| R001-T043 | R001-T042, R001-T038 | — |
+| R001-T043 | R001-T042, R001-T038, R001-T040 | + R001-T040 (C17) |
 | R001-T044 | R001-T043, R001-T041, R001-T038, R001-T103 | + R001-T103 (C15) |
 
 El primer día arrancan R001-T035 (línea A) y R001-T102 (línea B), que no comparten archivos; la
-línea C empieza con R001-T101 en cuanto R001-T035 está en la rama.
+línea C empieza con R001-T101 en cuanto la entrega 2 de R001-T035 está en la rama. R001-T042 puede
+preparar su entrega 1 con R001-T035, pero su ficha espera a R001-T036 y R001-T038 (C16).
 
 Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 
-- `src/shared/Types/Context.luau`: R001-T035 y después R001-T039 (añade `PlayerSession.markEnded` y
-  `ServerDeps.profileStoreEvents`). Ninguna otra tarea del sprint cambia un tipo de `Context`.
+- `src/shared/Types/Context.luau` y `Types/Deps.luau`: R001-T035 y después R001-T039 (añade
+  `PlayerSession.markEnded` en `Context` y `ServerDeps.profileStoreEvents` en `Deps`). Ninguna otra
+  tarea del sprint cambia esos tipos.
 - `src/server/Main.server.luau` y `tests/server/ServerHarness.luau`: R001-T035 y después R001-T039.
 - `src/server/Services/PlayerSession.luau`: R001-T102 y después R001-T039, los dos en la línea B.
 - `src/server/Services/Persistence.luau`: R001-T102 y después R001-T039 (línea B).
-- `src/server/Services/Trip/`: R001-T037 y después R001-T038 (línea A).
+- `src/server/Services/Trip/`: R001-T037 y después R001-T038 (línea A; R001-T038 parte `Meters` en
+  `Meters` y `Holds`).
 - `src/server/Services/Beasts/` y `Controllers/BeastView/`: R001-T035 (firma con `mutation`) y
   después R001-T040.
 - `src/server/Services/World/` y `Rules/WorldLayout.luau`: R001-T035 (placa) y después R001-T041.
@@ -382,7 +440,7 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - Crear: `specs/001-lanzamiento/plan-s3.md`
 - Modificar: `specs/001-lanzamiento/tasks.json`, `specs/001-lanzamiento/tasks.md`,
   `specs/001-lanzamiento/plan.md` (tabla de líneas y fichas del sprint 3) y
-  `specs/001-lanzamiento/decisions.md` (D62 a D67)
+  `specs/001-lanzamiento/decisions.md` (D62 a D68)
 
 - [x] **Paso 1:** leer el sprint 2 (código de `main` en `78be3e1`, decisiones, evidencia) y escribir
   este plan.
@@ -392,7 +450,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [x] **Paso 4:** `lune run tools/check -- --fast` y `lune run tools/check`. Expected:
   `check: 6 steps passed`.
 - [x] **Paso 5: commit** `docs(001): plan detallado del sprint 3 (R001-T034)`.
-- [ ] **Paso 6:** revisión con contexto limpio y commit de sus correcciones.
+- [x] **Paso 6:** revisión con contexto limpio y commit de sus correcciones
+  (`docs(001): hallazgos de la revisión del plan del sprint 3 (R001-T034)`: D68, C16 a C18 y las
+  fichas de R001-T035 a R001-T044).
 - [ ] **Paso 7:** subir el plan a Linear (hito `001·S3`, R001-T101 a R001-T103 nuevas, bloqueos
   nuevos) como pide `AGENTS.md`, y anotar aquí los identificadores de las tres issues nuevas.
 - [ ] **Paso 8:** los tres desarrolladores leen este plan; con eso el alcance del sprint queda
@@ -408,9 +468,15 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   como función de relleno que cumple su tipo.
 - **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola, salvo
   los tres avisos esperados de acciones sin manejador
+- **Entregas:** tres commits, cada uno con la puerta completa y su revisión con contexto limpio
+  antes del siguiente: (1) tipos, `Config`, acciones, claves y perfil versión 2 (pasos 1 a 5 sobre
+  esos archivos); (2) esqueletos de servicios, placa, `Main` del servidor y su arnés; (3)
+  esqueletos de cliente, `App.screens`, `Main` del cliente y su arnés. Las otras líneas esperan a la
+  entrega que necesitan: R001-T102 a ninguna; R001-T036 a la 1; R001-T101, R001-T037 y R001-T039 a
+  la 2; R001-T042 a la 3.
 
 **Archivos:**
-- Crear: `src/shared/Types/Session.luau`, `src/shared/Types/Economy.luau`,
+- Crear: `src/shared/Types/Session.luau`, `src/shared/Types/Deps.luau`, `src/shared/Types/Economy.luau`,
   `src/shared/Config/Economy.luau`, `src/shared/Config/Mutations.luau`,
   `src/shared/Config/Upgrades.luau`, `src/shared/Infra/Format.luau`,
   `src/server/Services/Wallet.luau`, `src/server/Services/Upgrades.luau`,
@@ -434,9 +500,15 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `tests/shared/Rules/WorldLayout.spec.luau`
 
 **Interfaces:**
-- Produce `Types/Session.luau` con `SessionState` y `Session`, movidos tal cual de `Context.luau`,
-  que los reexporta con el mismo nombre (`export type Session = SessionTypes.Session`), como hizo
-  R001-T023 con `ProfileStore` y `Wire`: ningún archivo que los usa cambia.
+- Produce `Types/Session.luau` con `SessionState` y `Session`, y `Types/Deps.luau` con
+  `ServerDeps`, `DevToolsDeps`, `HumanoidListen` y `HumanoidEvents`, movidos tal cual de
+  `Context.luau`, que los reexporta con el mismo nombre (`export type Session = SessionTypes.Session`),
+  como hizo R001-T023 con `ProfileStore` y `Wire`: ningún archivo que los usa cambia. `ServerDeps`
+  solo depende de `Wire`, `ProfileStore` y paquetes, así que sale sin ciclo. Los tipos de servicio
+  (`WalletService`, `PenService`…) se quedan en `Context.luau`: su `init` recibe `ServerContext`, y
+  llevarlos a otro archivo que `Context` reexporta haría un `require` circular. Con las dos
+  salidas, `Context.luau` baja de 256 a unas 180 líneas y queda sitio para los tres servicios
+  nuevos y lo que R001-T039 añade.
 - Produce en `Types/Beast.luau`: `export type Mutation = "Golden" | "Crystal" | "Shadow"`,
   `Beast.Mutations: { Mutation }` (de la más común a la más rara, congelada) y
   `Record.mutation: Mutation?`.
@@ -454,6 +526,11 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   export type CoinReason = "collect" | "sell" | "upgrade" | "dev"
   local UpgradeNames: { UpgradeName } -- the six, in the order of the table above; frozen
   ```
+  `Beast.Mutations` y `Economy.UpgradeNames` son listas de tipos literales; `Schema.enum` recibe
+  `{ string }`, así que `Actions` las pasa con un molde (`Beast.Mutations :: { string }`), y el
+  manejador que lee `mutation` de la red la moldea de vuelta a `Beast.Mutation?` después de que el
+  esquema la aceptó. Si el analizador nuevo rechaza el molde, `Types` exporta además la lista como
+  `{ string }`.
 - Produce en `Types/Profile.luau` el `Profile` versión 2 de la [tabla](#perfil-versión-2-y-su-migración):
   `coins: number`, `uncollected: number`, `settledAt: number`, `upgrades: Economy.UpgradeLevels`;
   `beasts` sigue `{ { species: string, mutation: string? } }` (datos guardados).
@@ -469,9 +546,10 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   export type UpgradesConfig = {
       read Pen: UpgradeConfig, read Feeder: UpgradeConfig, read CalmKit: UpgradeConfig,
       read SoftGrip: UpgradeConfig, read Cage: UpgradeConfig, read Suspension: UpgradeConfig,
-      read CalmChargesMax: number,
   }
   ```
+  `Config.Upgrades` tiene solo las seis mejoras, para recorrerla con `Economy.UpgradeNames` sin
+  saltar nada; el tope `CalmChargesMax = 5` vive en `Config.Economy`.
 - Produce `Infra/Format.thousands(value: number, decimals: number?): string`: separa los miles con
   comas (en-US), quita decimales hacia abajo salvo los `decimals` pedidos y lanza con un número
   negativo, NaN o infinito.
@@ -482,8 +560,11 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - Produce en `StateKeys` las siete claves de la [tabla](#claves-de-estado-r001-t035) (`pen` ya está).
 - Produce en `WorldLayout.Plot` el campo `plate: Zone` ([mundo](#mundo-worldlayout-y-configworld)).
 - Produce en `Types/Context.luau` (firmas exactas; los rellenos entre paréntesis):
-  - `ServerDeps.wallTime: (() -> number)?`: segundos desde la época Unix; sin él, quien lo use cae en
-    `serverTime` y después en `clock`.
+  - `ServerDeps.wallTime: (() -> number)?` (en `Types/Deps.luau`): segundos desde la época Unix.
+    Es opcional en el tipo porque las specs que arrancan su propia lista sin `Pen` no lo pasan, pero
+    no tiene sustituto: `Pen.init` hace `assert(deps.wallTime, "Pen needs deps.wallTime")`. Caer en
+    `serverTime` o `clock` daría un `settledAt` que no es hora Unix y rompería la ausencia en el
+    siguiente servidor.
   - `WalletService = { name, init, start, balanceOf: (session: Session) -> number, change: (session: Session, delta: number, reason: Economy.CoinReason) -> Result.Result<number>, CoinsChanged: Signal<Session, number, Economy.CoinReason, number> }`
     (rellenos: 0 y `Result.fail("not_ready")`; la señal lleva `delta`, motivo y saldo nuevo).
   - `UpgradesService = { name, init, start, levelOf: (session: Session, name: Economy.UpgradeName) -> number, effect: (session: Session, name: Economy.UpgradeName) -> number, UpgradeBought: Signal<Session, Economy.UpgradeName, number> }`
@@ -520,13 +601,15 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `Main` del servidor pasa `wallTime = os.time` (**comprobar en la documentación de Roblox que
   `os.time()` sin argumentos da segundos Unix en UTC**); el del cliente, `setTouchControls`.
   `ServerHarness` añade `Wallet`, `Upgrades` y `Pen` a su `BOOT_ORDER` y a su catálogo, en ese orden,
-  y `wallTime` del mismo `FakeClock`; `ClientHarness`, los tres controladores nuevos y un
+  y `wallTime = function() return WALL_START + clock:now() end` con
+  `ServerHarness.WALL_START = 1765000000` y `h.wallNow()`; `ClientHarness`, los tres controladores nuevos y un
   `setTouchControls` que guarda cada llamada en `h.touchControls: { boolean }`.
 - Produce en `App.screens`, capa `hud`, después de `WeightIndicator`: `CoinsCounter`,
   `PanelButtons` y `WelcomeBack`; capa `panel`, antes de `Toasts`: `PenPanel`, `UpgradesPanel` y
   `FullPenPrompt`. Cada `build` monta hoy un `Frame` vacío con su nombre (`Layers.frame`).
 
-- [ ] **Paso 1: partir `Types/Context.luau`:** `Session` y `SessionState` a `Types/Session.luau`,
+- [ ] **Paso 1: partir `Types/Context.luau`:** `Session` y `SessionState` a `Types/Session.luau`, y
+  `ServerDeps`, `DevToolsDeps`, `HumanoidListen` y `HumanoidEvents` a `Types/Deps.luau`,
   reexportados. Correr `lune run tools/check`. Expected: `check: 6 steps passed`, sin cambios de
   conducta.
 - [ ] **Paso 2: pruebas que fallan.**
@@ -545,6 +628,11 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     `coins = 50` migra con `coins == 50`;
     `it("returns a version 2 profile as it was saved, in the same table")` con `ProfileV2()`
     (sustituye a la prueba de versión 1).
+    Con `CURRENT_VERSION = 2` se rompen también las pruebas que pasan sus propias migraciones desde
+    la versión 0 (hoy líneas 137 a 180: «leaves the table as it came when a migration throws…» y
+    «returns what the migration made…»): su tabla solo tiene el paso `[0]` y esperan `version = 1`.
+    Se reescriben con el perfil en `version = 1` y el paso propio en `[1]`, esperando `version = 2`;
+    lo que prueban no cambia.
   - `WorldLayout.spec`: `it("puts the collect plate beside the delivery zone, inside its plot")`: en
     la parcela 1, `plate.center == { x = origin.x + 16, z = 25 }`, `plate.size == { x = 6, z = 6 }`,
     la placa no se solapa con `delivery` ni con la caminadora y cabe en la parcela.
@@ -564,10 +652,15 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `buildDrawing`, `Format`, los dos `Main`, `App.screens` y los dos arneses.
 - [ ] **Paso 5: correr** `lune run tools/check`. Expected: `check: 6 steps passed`;
   `Types/Context.luau` por debajo de 300 líneas (sin aviso de tamaño en la salida de `tools/arch`).
+  Los pasos 2 a 5 se hacen una vez por entrega, con las pruebas y los archivos de esa entrega.
 - [ ] **Paso 6:** Play en Studio con un cliente. Expected: `server started with 14 modules`,
   `client started with 12 modules` y, como únicos avisos, uno de `NetRouter` por cada una de
   `SellBeast`, `ResolveFullPen` y `BuyUpgrade` sin manejador.
-- [ ] **Paso 7: commit** `feat(001): contratos del sprint 3 y perfil versión 2 (R001-T035)`.
+- [ ] **Paso 7: commits**, uno por entrega, cada uno revisado antes del siguiente:
+  `feat(001): tipos, configuración y perfil versión 2 del sprint 3 (R001-T035)`,
+  `feat(001): esqueletos de servicios y placa de cobro (R001-T035)` y
+  `feat(001): esqueletos de cliente y pantallas de economía (R001-T035)`.
+  Ninguna de estas ramas se publica en staging antes del paso 6.1 de R001-T039.
 
 ---
 
@@ -629,7 +722,7 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   con espera y más margen», «Mensajes de fin de sesión según la causa», «Registrar la limpieza del
   perfil antes de markReady» y «Corregir comentarios de cierre del servidor» (los de
   `Persistence`; el de `Main` lo corrige R001-T039), más la parte mínima de «Limpieza de sesión
-  tolerante a fallos».
+  tolerante a fallos». Cumple D68, que modifica los plazos de D47 y el texto único de D41.
 - **Verificación:** `lune run tools/check` completo
 
 **Archivos:**
@@ -711,8 +804,16 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   ```
   `rate` lanza con `feederLevel` fuera de `0..Feeder.MaxLevel` o no entero y con `bonus <= 0`;
   `beastRate` lanza con una especie desconocida (`BeastRegistry.get`).
-- Produce en `Validate`: `Mutations` (las tres, `Chance` en `(0, 1)` y su suma por debajo de 1,
-  `Coins` mayor que 1) y `Economy` (números finitos y positivos; `PenStart <= PenMax`).
+- Produce en `Validate`, con la forma de `Validate.species` (devuelven la lista de problemas):
+  ```luau
+  Validate.mutations(mutations: MutationsConfig): { string }  -- las tres; Chance en (0, 1), suma < 1; Coins > 1
+  Validate.economy(economy: EconomyConfig): { string }        -- finitos y positivos; PenStart <= PenMax
+  ```
+  (`MutationsConfig` y `EconomyConfig` son los tipos que exportan `Config/Mutations.luau` y
+  `Config/Economy.luau`, como `DevToolsConfig` en `Config/DevTools.luau`.)
+  `Validate.species` comprueba además que `coinsPerSecond` es entero (la venta da enteros).
+  `Validate.all` las concatena a `Validate.species(Beasts)`, así que `Validate.assert` del arranque
+  las corre.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `it("a beast makes its species' coins per second, times its mutation")`: `beastRate` de
@@ -738,7 +839,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     y de `meadow_rare` con `Crystal` 1.920.
   - `it("returns new states and leaves the given one untouched")` (estado de entrada congelado).
   - `Validate.spec`: `it("passes the game's own Economy and Mutations")`;
-    `it("refuses mutation chances that add up to 1 or more")`.
+    `it("refuses mutation chances that add up to 1 or more")`;
+    `it("refuses a species whose coins per second is not a whole number")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "EconomyRules|Validate"`.
   Expected: FAIL, el módulo no existe.
 - [ ] **Paso 3: implementar** `EconomyRules` y las comprobaciones de `Validate`.
@@ -761,14 +863,24 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 
 **Archivos:**
 - Mover y partir: `src/server/Services/Trip/init.luau` (299 líneas) → la entrega (`deliver`,
-  `checkZone`, `publishPen`) pasa a `src/server/Services/Trip/Delivery.luau`, sin cambiar conducta
+  `checkZone`) pasa a `src/server/Services/Trip/Delivery.luau`, sin cambiar conducta. `publishPen`
+  no se mueve: desaparece en el paso 4, cuando `Pen` pasa a ser el único que escribe la clave `pen`
 - Crear: `src/server/Services/Pen/Ledger.luau` (monedas sin cobrar por sesión: liquidar, cobrar,
   publicar), `tests/server/Services/Wallet.spec.luau`, `tests/server/Services/Pen/Coins.spec.luau`,
   `tests/server/Services/Pen/Entries.spec.luau`, `tests/server/Services/Trip/FullPen.spec.luau`
 - Modificar: `src/server/Services/Wallet.luau`, `src/server/Services/Pen/init.luau`,
   `src/server/Services/Trip/init.luau`, `src/server/Services/DevTools.luau`,
   `src/shared/Config/DevTools.luau`, `tests/server/Services/Trip/Delivery.spec.luau`,
-  `tests/server/Services/DevTools.spec.luau`
+  `tests/server/Services/DevTools.spec.luau`, y cada spec de la lista de «Contexto», 9, que
+  arranque `Trip` o `DevTools` sin `Pen`
+- Listas de módulos de las specs (contexto, 9): desde este cambio `Trip` y `DevTools` llaman a
+  `ctx.Pen`, y `Pen` a `ctx.Wallet`, `ctx.Upgrades`, `ctx.World`, `ctx.Movement` y
+  `ctx.Persistence`. `DevTools.spec` (hoy `{ "PlayerSession", "Persistence", trip, "DevTools" }`,
+  con un `trip` de relleno que solo da `BeastDelivered`) pasa a
+  `{ "PlayerSession", "NetRouter", "PlayerStateSync", "Persistence", "Wallet", "Upgrades", "Movement", "World", "Pen", trip, "DevTools" }`,
+  porque `addBeast` y `addCoins` pasan por `Pen`. `Movement.spec` y `Watch.spec` arrancan
+  `FakeTrip`, que no llama a `Pen`: no cambian. El paso 1 corre todas las specs del servidor y el
+  paso 4 encuentra así la que falte.
 
 **Interfaces:**
 - Consume `EconomyRules`, `ctx.Upgrades.levelOf` (relleno 0 hasta R001-T038),
@@ -782,6 +894,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `profile.coins`, publica `coins`, dispara `CoinsChanged(session, delta, reason, saldo)` y devuelve
   el saldo. No guarda: decide quien llama. Publica `coins` al estar lista cada sesión.
 - Produce `Pen` (tipos de R001-T035):
+  - `init` hace `assert(ctx.deps.wallTime, "Pen needs deps.wallTime")`: sin hora Unix no hay
+    `settledAt` válido (D63).
   - Al estar lista una sesión (`PlayerSession.observe` más `SessionReady`, y las que ya lo estaban):
     `offline = EconomyRules.offline(rate, profile.settledAt, wallTime())`; suma `offline` a
     `profile.uncollected`, pone `profile.settledAt = wallTime()`, crea el `Uncollected` de la sesión
@@ -800,16 +914,32 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     `EconomyRules.sellValue` por `Wallet.change(…, "sell")`, publica, pide `Persistence.saveNow` y
     devuelve el saldo.
   - `credit(session, amount)`: suma monedas sin cobrar (para `DevTools`).
-  - Su bucle, cada `Config.Movement.CheckSeconds`: un dueño sobre su placa cobra (D62). Registra el
-    manejador de `SellBeast`.
+  - `Pen` es el único que escribe la clave `pen`: la publica al estar lista la sesión y en cada
+    `admit` y `sell`. `Trip` deja de publicarla (se borra `publishPen`).
+  - Su bucle, cada `Config.Movement.CheckSeconds`, trabaja cada sesión dentro de un `pcall`: una que
+    lanza se cuenta (`Log.count("Pen", "tick_failed")`), avisa una vez y las demás siguen. En cada
+    sesión:
+    - Cobro (D62): al pasar de fuera a dentro de su placa cobra en ese mismo ciclo; mientras sigue
+      dentro, como mucho cada `Config.Economy.CollectEverySeconds` (0,5 s). Si la parte entera es 0
+      no hace nada: ni `Wallet.change`, ni `Collected`, ni publicación.
+    - Punto de control (D63): si pasaron `Config.Economy.CheckpointSeconds` (60) desde la última
+      vez que escribió la pareja, pone `profile.uncollected = accrued(now)` y
+      `profile.settledAt = wallTime()` sin tocar el `Uncollected` de la sesión ni publicar nada.
+      Un cierre del servidor no avisa a `Pen` (el `BindToClose` de ProfileStore cierra los perfiles
+      por su cuenta): sin el punto de control, `settledAt` sería la hora de carga, y 3 h en línea
+      volverían como 3 h de ausencia con tope de 2 h. Con él, lo guardado está como mucho 60 s
+      por detrás, y esos segundos cuentan al volver como ausencia, dentro del tope.
+  - Registra el manejador de `SellBeast`.
 - Produce `Trip/Delivery.luau`: en la zona de entrega propia, cada bestia dormida o inquieta pasa
   por `ctx.Pen.admit` con su especie y su mutación; la que no cabe se queda en brazos (la zona
   detiene su barra), `Trip` publica `fullPen` con su entrada una vez y la recuerda. Al salir de la
   zona, `fullPen` se borra. `ResolveFullPen { index, species, mutation }`: `too_far` fuera de la
   zona propia; `nothing_waiting` sin bestia esperando; con `index = 0` y la entrada de la que espera,
   la vende (`Wallet.change(sellValue, "sell")`, `Delivered`, fuera de los brazos, guardado) y cuenta
-  como entregada; con `index >= 1`, `Pen.sell` y después `Pen.admit` de la que espera. El guardado de
-  la entrega sigue como hoy (`saveNow` y `save_failed`).
+  como entregada; con `index >= 1`, primero `still_full` sin tocar nada si
+  `#entriesOf(session) − 1 >= capacityOf(session)` (un corral cargado por encima de su capacidad,
+  foco 1: vender una no haría sitio), y si no, `Pen.sell` y después `Pen.admit` de la que espera.
+  El guardado de la entrega sigue como hoy (`saveNow` y `save_failed`).
 - `DevTools.addBeast` usa `Pen.admit` (`pen_full` si no cabe). Un segundo aviso del escenario,
   «Add 10,000 coins» (`Config.DevTools`: `CoinsPromptText = "Add 10,000 coins"`, `TrialCoins = 10000`,
   `CoinsPromptKey = Enum.KeyCode.N`, `CoinsPromptGamepadKey = Enum.KeyCode.DPadDown`, partida;
@@ -819,12 +949,16 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 **Entrega 1 (Wallet, Pen, cobro y entrega):**
 
 - [ ] **Paso 1:** mover la entrega a `Trip/Delivery.luau` sin cambiar conducta. Correr
-  `jest-roblox --backend studio-cli --testPathPattern "Trip/"`. Expected: PASS.
+  `jest-roblox --backend studio-cli --testPathPattern "Trip/"` y después todas las specs del
+  servidor (`--testPathPattern "tests/server"`). Expected: PASS.
 - [ ] **Paso 2: pruebas que fallan**, con `ServerHarness`, `describe` de 5 pruebas como mucho e `it`
-  de unas 8 líneas. Helpers locales con nombre: `seeded(h, userId, data)` (llama a
+  de unas 8 líneas. Las horas de pared se escriben respecto a `h.wallNow()` (contexto, 3), nunca
+  como números sueltos. Helpers locales con nombre: `seeded(h, userId, data)` (llama a
   `h.store:seed("Player_<userId>", data)` con un perfil versión 2 completo y entra al jugador en su
   parcela) y `onPlate(h, player)` (lo pone en el centro de `WorldLayout.plot(plot).plate` y corre
-  0,2 s).
+  0,2 s). Lo que el corral produce mientras corre el arnés deja fracciones: las pruebas que esperan
+  «0 sin cobrar» comprueban `uncollected.value < 1`, y las que esperan lo acumulado lo calculan con
+  `EconomyRules.accrued(state, h.clock:now())` y comparan con `toBeCloseTo`.
   - `Wallet.spec`: `it("changes the balance, publishes coins and fires CoinsChanged with delta, reason and balance")`;
     `it("refuses a change that would go below 0 and changes nothing")`;
     `it("throws on a delta that is not a whole number")` (1,5 y NaN);
@@ -832,13 +966,17 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   - `Pen/Coins.spec`:
     `it("a new player has coins 0, an empty pen of 10 and nothing uncollected")`;
     `it("finds the coins of 10 minutes away with 3 Commons and collects them on the plate (E08)")`
-    (perfil con 3 `meadow_common` y `settledAt = 400`, entra a las 1000: `uncollected.value == 1800`,
-    `offlineEarned == 1800`; en la placa, `coins == 1800` y `uncollected.value == 0`);
-    `it("counts at most 2 hours away")` (21.600 con `settledAt = 1000 − 3 × 3600`);
-    `it("collects exactly 10,000 on the plate (E16)")` (perfil con `uncollected = 10000` y
-    `settledAt = 1000`);
+    (perfil con 3 `meadow_common` y `settledAt = h.wallNow() − 600`: `uncollected.value == 1800`,
+    `offlineEarned == 1800`; tras `onPlate`, `coins >= 1800` y `uncollected.value < 1`);
+    `it("counts at most 2 hours away")` (21.600 con `settledAt = h.wallNow() − 3 × 3600`);
+    `it("collects exactly 10,000 on the plate (E16)")` (perfil sin bestias, `uncollected = 10000` y
+    `settledAt = h.wallNow()`: `coins == 10000` y `uncollected.value == 0`);
     `it("collects nothing on another player's plate")`;
-    `it("counts nothing for a settledAt in the future")` (foco 2).
+    `it("counts nothing for a settledAt in the future")` (foco 2);
+    `it("collects when stepping on the plate and then at most every 0.5 s")` (con 1 `meadow_common`:
+    un `Collected` al entrar; 0,2 s después ninguno más; a los 0,5 s, otro);
+    `it("does nothing on the plate while there is less than one whole coin")` (ningún
+    `CoinsChanged` ni `Collected`).
   - `Pen/Entries.spec`:
     `it("a delivered beast goes into the pen and the pen makes its coins per second")` (`rate` 1);
     `it("publishes the pen when the session gets ready, not only on a delivery")`;
@@ -848,13 +986,19 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     guardado tiene `settledAt` = la hora de salida y `uncollected` = lo acumulado);
     `it("a server that closes keeps the uncollected coins and not the cargo")` (entregar una, cargar
     otra, `run(h, 100)`, `h.store:close()`; en un arnés nuevo con lo guardado y 100 s después,
-    `uncollected.value` es lo acumulado más 100 × `rate`, y el corral tiene 1 bestia).
+    `uncollected.value` está a `toBeCloseTo` de lo guardado más lo de la ausencia, como mucho 60 s
+    por detrás de lo acumulado al cerrar, y el corral tiene 1 bestia);
+    `it("3 hours online and a server close keep the 3 hours")` (1 `meadow_common`, `step(h, 10800)`
+    sin pisar la placa, `h.store:close()`; lo guardado tiene `uncollected >= 10800 − 60`: el punto
+    de control, no el tope de ausencia, decide lo que se conserva);
+    `it("a pen loop that throws for one player still collects for the others")` (`pcall` por sesión;
+    `Log.counter("Pen", "tick_failed")` sube en 1).
   - `DevTools.spec`: `it("adds a beast through the pen and refuses it when the pen is full")`;
     `it("adds 10,000 uncollected coins")`.
 - [ ] **Paso 3: correr** `jest-roblox --backend studio-cli --testPathPattern "Wallet|Pen/|DevTools|Trip/Delivery"`.
   Expected: FAIL en las nuevas.
-- [ ] **Paso 4: implementar** `Wallet`, `Pen` (`init`, `Ledger`), la entrega por `Pen.admit` y
-  `DevTools`.
+- [ ] **Paso 4: implementar** `Wallet`, `Pen` (`init`, `Ledger`, cobro, punto de control y `pcall`),
+  la entrega por `Pen.admit` sin `publishPen`, `DevTools` y las listas de módulos de las specs.
 - [ ] **Paso 5: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 6: commit** `feat(001): Wallet, corral y cobro en la placa (R001-T037)`, y revisión con
   contexto limpio de este commit.
@@ -882,7 +1026,10 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   - `Trip/FullPen.spec`, segundo `describe`:
     `it("leaving the zone clears fullPen and the bar falls again")`;
     `it("a player who leaves with a beast waiting drops it loose and sells nothing")` (foco 4);
-    `it("the same delivery and ResolveFullPen twice with one opId change coins and pen once")`.
+    `it("ResolveFullPen twice with one opId changes coins and pen once")` (la entrega no es una
+    acción: la detecta el servidor; solo `ResolveFullPen` lleva `opId`);
+    `it("with 12 beasts in a pen of 10, selling a pen beast for the arriving one is still_full and changes nothing")`
+    (foco 1: corral, saldo y brazos sin cambios; `ResolveFullPen 0` sí vende la que llega).
 - [ ] **Paso 8: correr** `jest-roblox --backend studio-cli --testPathPattern "Pen/|Trip/FullPen"`.
   Expected: FAIL en las nuevas.
 - [ ] **Paso 9: implementar** `Pen.sell`, el manejador de `SellBeast`, el corral lleno en
@@ -907,11 +1054,17 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 
 **Archivos:**
 - Crear: `src/shared/Rules/UpgradeRules.luau`, `tests/shared/Rules/UpgradeRules.spec.luau`,
-  `tests/server/Services/Upgrades.spec.luau`, `tests/server/Services/Trip/Holds.spec.luau`
+  `tests/server/Services/Upgrades.spec.luau`, `src/server/Services/Trip/Holds.luau`,
+  `tests/server/Services/Trip/Holds.spec.luau`
 - Modificar: `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau` (capacidad por
   `UpgradeRules`), `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Calm.luau`,
   `src/server/Services/Trip/Meters.luau`, `src/shared/Config/Validate.luau`,
   `tests/shared/Config/Validate.spec.luau`
+- Partir: `Trip/Meters.luau` tiene 276 líneas y las causas con nombre no caben. Antes de cambiar
+  conducta, `Meters.hold` y lo que lleva la cuenta de las detenciones pasan a `Trip/Holds.luau`
+  (`Holds.hold`, `Holds.release`, `Holds.isHeld`); `Meters` lo usa. La firma de `hold` cambia de
+  `hold(session, delta)` a `hold(session, cause, on)`: sus llamadas son `Calm.start`, la función local `stop` de `Calm` y
+  `Meters.setZone`, y se cambian en el mismo commit.
 
 **Interfaces:**
 - Produce `UpgradeRules`:
@@ -937,17 +1090,23 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   máximo nuevo (D65). Las cargas siguen sin guardarse (D55).
 - `Trip/Meters.add` usa `SleepRules.rateFor(drain, ctx.Upgrades.effect(session, "SoftGrip"))`: vale
   para lo que se carga después de comprar (D65).
-- `Trip/Meters`: cada causa que detiene una carga tiene nombre (`"zone"`, `"calm:<userId>"`); un
-  `Calm` cancelado resta solo el tiempo en que él fue la única causa (cierra el hueco de D59):
+- `Trip/Holds` (partido de `Meters`): cada causa que detiene una carga tiene nombre (`"zone"`,
+  `"calm:<userId>"`); un `Calm` cancelado resta solo el tiempo en que él fue la única causa (cierra
+  el hueco de D59):
   ```luau
-  Meters.hold(session: Session, cause: string, on: boolean)
-  Meters.release(session: Session, cause: string): number  -- segundos en que esa causa detuvo sola la carga
+  Holds.hold(session: Session, cause: string, on: boolean)
+  Holds.release(session: Session, cause: string): number  -- segundos en que esa causa detuvo sola la carga
   ```
   La carga guarda, por causa, los segundos acumulados en solitario, y el instante desde el que hay
   una sola causa; cada cambio del conjunto de causas suma al acumulador de la que estaba sola.
 - `Validate`: por mejora, `#Prices == MaxLevel` y precios enteros, positivos y crecientes;
-  `PenStart + Pen.Step × Pen.MaxLevel == PenMax`; `CalmCharges + CalmKit.Step × CalmKit.MaxLevel <= CalmChargesMax`.
+  `PenStart + Pen.Step × Pen.MaxLevel == PenMax`; `CalmCharges + CalmKit.Step × CalmKit.MaxLevel <= Economy.CalmChargesMax`.
+  Firma `Validate.upgrades(upgrades: UpgradesConfig, economy: EconomyConfig): { string }`, y
+  `Validate.all` la concatena.
 
+- [ ] **Paso 0: partir `Trip/Meters.luau`** en `Meters` y `Holds` con la firma nueva de `hold` y sus
+  tres llamadas, sin cambiar conducta todavía (una sola causa por carga). Correr
+  `jest-roblox --backend studio-cli --testPathPattern "Trip/"`. Expected: PASS.
 - [ ] **Paso 1: pruebas que fallan.**
   - `UpgradeRules.spec`: `it("has the maximum levels of the spec")` (Pen 4, Feeder 5, CalmKit 3,
     SoftGrip 5, Cage 5, Suspension 5); `it("prices the next level, and nothing at the top")`
@@ -1001,18 +1160,26 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `specs/001-lanzamiento/trials/D64-migracion-perfil-v2.md`
 - Modificar: `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`,
   `src/server/Services/PlayerSession.luau`, `src/shared/Types/Context.luau`,
-  `src/shared/Types/ProfileStore.luau`, `src/server/Main.server.luau`,
+  `src/shared/Types/Deps.luau`, `src/shared/Types/ProfileStore.luau`, `src/server/Main.server.luau`,
   `tests/server/ServerHarness.luau`, `tests/shared/Rules/ProfileRules.spec.luau`,
   `tests/server/Services/PlayerSession.spec.luau`
 
 **Interfaces:**
 - Produce `ProfileRules.validate(profile: Profile): { string }` (un problema por línea, vacío si
-  pasa), con las reglas de [validación](#perfil-versión-2-y-su-migración). `migrate` la llama al final
-  y lanza `ProfileRules: the profile is invalid:` con los problemas; el perfil queda como llegó.
+  pasa), con las reglas de [validación](#perfil-versión-2-y-su-migración): especie con
+  `BeastRegistry.has`, mutación ausente o de `Beast.Mutations`. `ProfileRules` y `BeastRegistry` están en
+  `Rules`, y un módulo de `Rules` ya requiere otro (`LooseRules` a `WorldLayout`).
+  `migrate`, tras las migraciones, rellena en la copia lo anidado que falte desde la plantilla
+  (recursivo, como `Reconcile` de `FakeProfileStore`: solo claves ausentes, nunca sobrescribe), la
+  valida y lanza `ProfileRules: the profile is invalid:` con los problemas; el perfil queda como
+  llegó.
 - Produce `PlayerSessionService.markEnded: (session: Session) -> ()`: una sesión `ready` pasa a
-  `closing` sin cerrarse (el jugador sigue hasta que la expulsión llega). `Persistence` la llama
-  cuando el almacén termina la sesión del perfil sin pedirlo, antes de expulsar. Así
-  `Wallet.change` responde `not_ready` y `PlayerStateSync` deja de enviar a ese jugador.
+  `closing` sin cerrarse (el jugador sigue hasta que la expulsión llega); con otro estado no hace
+  nada. `Persistence` la llama cuando el almacén termina la sesión del perfil sin pedirlo,
+  **después** de expulsar: `Persistence.kick` no hace nada con una sesión `closing` (hoy, para no
+  expulsar dos veces al jugador que ya se va), así que marcarla antes dejaría al jugador dentro sin
+  perfil. Tras `markEnded`, `Wallet.change` responde `not_ready` y `PlayerStateSync` deja de enviar
+  a ese jugador.
 - Produce `Types/ProfileStore.ProfileStoreEvents = { read OnError: …, read OnOverwrite: …, read OnCriticalToggle: … }`
   con las firmas de `vendor/ProfileStore.luau` (líneas 1023 a 1025) y
   `ServerDeps.profileStoreEvents: ProfileStoreEvents?`. `Main` pasa `ProfileStore.OnError`,
@@ -1026,13 +1193,18 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [ ] **Paso 1: pruebas que fallan.**
   - `ProfileRules.spec`: `it("refuses an upgrade level that is not a whole number in its range")`
     (`Feeder = 6`, `Pen = 1.5`, `CalmKit = -1`); `it("refuses negative or infinite coins and uncollected")`;
-    `it("refuses a beast without a species")`; `it("leaves an invalid profile as it came")`.
+    `it("refuses a beast without a species")`;
+    `it("refuses a beast of an unknown species or mutation")` (`"meadow_dragon"`, `mutation = "Rainbow"`);
+    `it("fills a missing upgrade level instead of refusing the profile")` (`upgrades` sin `Cage`:
+    migra con `Cage == 0` y los demás niveles intactos);
+    `it("leaves an invalid profile as it came")`.
   - `PersistenceProfile.spec`:
     `it("a player who leaves and joins again keeps coins, upgrades and pen")` (forma general de E12);
     `it("ends every session on close and saves each one's coins")` (tres jugadores con monedas
     distintas, `h.store:close()`: tres perfiles guardados con sus monedas);
-    `it("a session whose profile session ended refuses coin changes with not_ready")`
-    (`h.store:stealSession`; `Wallet.change` da `not_ready` y `session.state == "closing"`);
+    `it("a session whose profile session ended is kicked and then refuses coin changes with not_ready")`
+    (`h.store:stealSession`: el jugador falso recibe `Kick` con el mensaje de sesión movida,
+    `Wallet.change` da `not_ready` y `session.state == "closing"`);
     `it("counts and warns what ProfileStore reports")` (los tres eventos de `h.storeEvents`).
   - `PlayerSession.spec`: `it("markEnded moves a ready session to closing and leaves the others")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "ProfileRules|PersistenceProfile|PlayerSession"`.
@@ -1045,6 +1217,10 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
      prueba (skills `rbx-open-cloud-usage` y `rbx-permissions` del MCP de Roblox Studio, con
      `open_cloud_invoke`); anotar versión, número de bestias y sus especies y mutaciones;
   2. publicar la rama con `lune run tools/publish -- staging` (D52); anotar la versión del lugar;
+     reiniciar los servidores del universo para que nadie caiga en uno de la versión 23, que no lee
+     la versión 2. La llamada de Open Cloud para reiniciar se busca antes en la documentación (skill
+     `rbx-open-cloud-usage`) y no se da por supuesta; si no existe o la clave no tiene el permiso, se
+     espera a que la lista de servidores del lugar quede vacía y la nota lo dice;
   3. la persona entra, entrega una bestia, cobra en la placa y sale;
   4. leer otra vez: `version == 2`, las mismas bestias más la entregada, `coins` > 0, los niveles a
      0 y `settledAt` distinto de 0;
@@ -1148,8 +1324,16 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   por streaming); dibuja cada `PenBeast` con `ctx.BeastView.buildDrawing(name, species, mutation)`;
   sobre el corral, `CoinPileRules.pile` de `EconomyRules.accrued` con `serverTime` cada
   `BeastLook.ViewCheckSeconds`, con sus monedas sacadas de una reserva de `MaxDrawnCoins` y un
-  `BillboardGui` con `Format.thousands`; cuando el `CoinsValue` de la parcela propia vuelve a 0 tras
-  un cobro, un destello sobre la placa.
+  `BillboardGui` con `Format.thousands`; cuando el `CoinsValue` de la parcela propia baja (un cobro
+  deja la fracción, casi nunca 0 exacto), un destello sobre la placa.
+- `PenView` dibuja solo la parcela propia y las que tienen el centro de su corral a menos de
+  `Config.World.PenViewDistance` (120 studs) de la cámara, comprobado cada
+  `BeastLook.ViewCheckSeconds`; al salir de esa distancia devuelve sus modelos y sus monedas a la
+  reserva ([rendimiento](#mundo-worldlayout-y-configworld)).
+
+**Entregas:** (1) servidor: `CoinPileRules`, `penSpots`, `Map` y `PenShow` (pasos 1 a 4 con sus
+pruebas), commit `feat(001): corral del servidor a la vista (R001-T041)` y revisión; (2) cliente:
+`PenView` y `CoinPile` (pasos 1 a 6 con las suyas), commit del paso 6 y revisión.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `CoinPileRules.spec`: `it("draws nothing for less than one coin")` (`pile(0)`, `pile(0.5)`:
@@ -1168,7 +1352,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     `it("draws 20 coins at most and the label 10,000 for 10,000 coins (E16)")`;
     `it("grows the pile as the coins accrue on the shared clock")`;
     `it("reuses its coins instead of making new ones")`;
-    `it("drops what it drew for a plot that emptied")`.
+    `it("drops what it drew for a plot that emptied")`;
+    `it("draws a far plot only when the camera comes within 120 studs, and always the own one")`;
+    `it("flashes the own plate when its CoinsValue goes down")` (de 10.000 a 0,4).
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "CoinPileRules|WorldLayout|PenShow|PenView"`.
   Expected: FAIL en las nuevas.
 - [ ] **Paso 3: implementar** `CoinPileRules`, `penSpots`, la placa y la etiqueta de `Map`,
@@ -1182,7 +1368,10 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 
 ### R001-T042 · Paneles de corral y de mejoras, contador de monedas y aviso de regreso
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T035 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T035, R001-T036, R001-T038 · **Recorte:** no
+- **Nota de dependencias (C16):** los paneles muestran `{rate}/s` y `Sell for {value}` con
+  `EconomyRules` (R001-T036) y el precio y el efecto siguientes con `UpgradeRules` (R001-T038). La
+  entrega 1 no los usa: puede empezar con R001-T035 y esperar a las otras dos para su commit.
 - **Conducta:** las pantallas de la economía, montadas con las piezas base y con su acabado. Recoge
   el aplazado del sprint 1 «Ocultar o apartar los controles táctiles con una ventana abierta».
 - **Verificación:** `lune run tools/check` completo; capturas en horizontal (D51, C13) en el Galaxy
@@ -1231,7 +1420,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     elegir manda `resolveFullPen(index, entry)` (0 la que llega).
   - Los rechazos se muestran con `Toast.show(…, "bad")`: `no_coins` → `Not enough coins!`;
     `max_level` → `Already maxed out!`; `needs_cart` → `You need a cart for that.`;
-    `no_such_beast` → `That beast is gone. Try again.`; `too_far` → `Go to your pen to choose.`.
+    `no_such_beast` → `That beast is gone. Try again.`; `too_far` → `Go to your pen to choose.`;
+    `still_full` → `Still no room. Sell the new beast instead.`.
 - Produce en `Assets.Icons` los identificadores de `Coin`, `Paw`, `Upgrades`, `Feeder`, `SoftGrip`,
   `Lock` y `Check`; `CalmKit` usa `Calm`, y `Cage` y `Suspension`, `Cart`.
 
@@ -1313,7 +1503,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `Lifecycle: <nombre>.init yielded` si el hilo no terminó al volver; corre cada `start` en un hilo
   propio y, si cede, cuenta `start_yielded`, avisa y sigue con el siguiente.
 - `PlayerStateSync`: si enviar el mensaje lanza, envía cada clave en un mensaje propio; las que
-  pasan llegan, y cada una que falla se cuenta (`send_failed`) y se avisa con su nombre.
+  pasan llegan, y cada una que falla se cuenta (`send_failed`), se avisa con su nombre y sigue
+  marcada como cambiada, para que el envío siguiente la intente otra vez (cierra el hueco de D48).
 - `ClientState`: una clave en `cleared` que no tenía valor no dispara `changed`; una tabla vacía
   llega como tabla vacía.
 
@@ -1324,7 +1515,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     `it("a start that yields does not hold back the next module's start, and is counted")`.
   - `PlayerStateSyncResend.spec`: `it("when one key cannot be sent, the others still reach the client in the same flush")`
     (el transporte lanza con cualquier mensaje que lleve la clave `fullPen`; `coins` llega);
-    `it("counts and names the key that could not be sent")`.
+    `it("counts and names the key that could not be sent")`;
+    `it("sends a key that failed again on the next flush")` (el transporte deja de lanzar: `fullPen`
+    llega en el envío siguiente sin que nadie la vuelva a escribir).
   - `ClientState.spec`: `it("a key cleared before it ever had a value fires nothing")`;
     `it("keeps an empty pen as an empty table")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Failure|Lifecycle|PlayerStateSyncResend|ClientState"`.
@@ -1339,9 +1532,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 
 ### R001-T043 · Simulación de balance: primera mejora antes de 3 minutos
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T042, R001-T038 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T042, R001-T038, R001-T040 · **Recorte:** no
 - **Conducta:** una simulación determinista del jugador nuevo que convierte la meta de ritmo en una
-  prueba.
+  prueba. Depende de R001-T040 por `SpawnRules.rollMutation` (C17).
 - **Verificación:** `lune run tools/check` completo
 
 **Archivos:**
@@ -1362,8 +1555,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   indicador desde el centro de su banda (`x = 0`) a la zona de entrega de su parcela es `reach`;
   anda hasta allí a `walkSpeed`, captura en `CaptureHoldSeconds`, vuelve a `walkSpeed × loadFactor`
   sin baches ni `Sprint`, entrega, va a la placa (`PlotWidth × 0,4` studs andando) y cobra, y compra
-  la mejora más barata que puede pagar, sin las que piden carro. La mutación de cada bestia sale de
-  `SpawnRules.rollMutation(Random.new(seed))`.
+  la mejora más barata que puede pagar, sin las que piden carro. `run` crea un único
+  `local rng = Random.new(options.seed)` al empezar, y la mutación de cada bestia sale de
+  `SpawnRules.rollMutation(rng)`: un `Random.new(seed)` por bestia daría siempre la misma tirada.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `it("buys the first upgrade before 180 s")`: `firstPurchaseAt(run({ seed = 1, plot = 4, seconds = 600 })) < 180`.
@@ -1410,8 +1604,12 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [ ] **Paso 4:** probar a publicar con el lugar abierto por otro desarrollador en Studio y con una
   partida de prueba en marcha, y anotar qué pasa (aplazado del sprint 1 «Probar la publicación con
   el lugar abierto por otro»).
-- [ ] **Paso 5:** medir en el teléfono con el lugar publicado y añadir la fila del sprint 3 a
-  `docs/rendimiento.md`, con un corral de 10 bestias y la pila de 20 monedas a la vista.
+- [ ] **Paso 5:** medir el peor caso a la vista ([rendimiento](#mundo-worldlayout-y-configworld)):
+  en Studio con el MicroProfiler (skill `rbx-perf-profiling`), los corrales al alcance de
+  `PenViewDistance` llenos con «Add a beast» y con 10.000 monedas cada uno; si pasa de las metas
+  del informe 05, bajar `PenViewDistance` y repetir. Después, en el teléfono con el lugar publicado
+  si ya hay teléfono de referencia (pregunta 9). Añadir la fila del sprint 3 a `docs/rendimiento.md`
+  con los dos casos.
 - [ ] **Paso 6:** capturas PNG en horizontal de las pantallas nuevas (contador, paneles, corral
   lleno, aviso de regreso, pila de monedas), enviadas al usuario como archivo.
 - [ ] **Paso 7:** clasificar los defectos abiertos como bloqueantes o aplazados; los aplazados,
@@ -1499,3 +1697,12 @@ Hecha el 2026-12-13 sobre este archivo, con la spec y el código de `main` (`78b
 4. **Foco de revisión.** Cinco casos, cada uno con su prueba en la tarea dueña.
 5. **Proporción.** El plan fija firmas, valores y nombres de prueba; ningún cuerpo de función,
    salvo los tipos compartidos de R001-T035, que son el contrato.
+6. **Tras la revisión con contexto limpio** (`78be3e1..353f5d3`, 2026-12-13): cada hallazgo se
+   comprobó contra el código antes de aplicarlo. Cambiaron la expulsión antes de `markEnded`
+   (R001-T039), `still_full` (D66, R001-T037), el punto de control de 60 s en vez de escuchar
+   `OnLastSave` (D63; evita que R001-T037 dependa de la línea B), el cobro al entrar y cada 0,5 s
+   (D62), la validación de especie y mutación y el relleno anidado de `migrate` (D64), `wallTime`
+   realista y obligatorio, `Types/Deps.luau` en vez de un archivo de tipos de servicio (que haría un
+   `require` circular), `Trip/Holds.luau`, las entregas de R001-T035 y R001-T041, las listas de
+   módulos de las specs, D68, el reinicio de servidores del ensayo, `PenViewDistance` y las
+   dependencias C16 y C17.

@@ -1427,13 +1427,15 @@ frente a estas fichas.
     dejaría negativo se rechaza y no cambia nada
   - Al entregar, cada bestia dormida o inquieta pasa al corral; Trip delega en Pen
   - Corral de 10 bestias; con el corral lleno, la entrega pide elegir una para vender, que puede ser
-    la que llega, y la carga espera con las barras detenidas
-  - El dueño sobre su placa cobra exactamente lo acumulado y lo deja en cero; la placa ajena no
-    cobra (D62); elegir qué vender con el corral lleno se rechaza fuera de la zona propia
+    la que llega, y la carga espera con las barras detenidas; si vendida una del corral la que llega
+    sigue sin caber (corral cargado por encima de su capacidad), se rechaza con `still_full` (D66)
+  - El dueño cobra la parte entera de lo acumulado al entrar en su placa y, mientras sigue en ella,
+    como mucho cada 0,5 s; la placa ajena no cobra (D62); elegir qué vender con el corral lleno se
+    rechaza fuera de la zona propia
   - Con 10.000 monedas acumuladas, cobrar sube el saldo exactamente 10.000
   - SellBeast paga el valor de venta y quita la bestia del corral
-  - SellBeast, ResolveFullPen o una entrega repetidos con el mismo opId cambian el saldo y el corral
-    una sola vez
+  - SellBeast o ResolveFullPen repetidos con el mismo opId cambian el saldo y el corral una sola vez
+  - Pen pone al día el perfil cada 60 s: 3 h en línea y un cierre del servidor conservan las 3 h (D63)
 - **Verificación:** `lune run tools/check` completo; Play con dos clientes
 
 ### R001-T038 · Mejoras con monedas: Pen, Feeder, Calm Kit y Soft Grip
@@ -1443,6 +1445,7 @@ frente a estas fichas.
   definidas y bloqueadas hasta tener carro.
 - **Archivos:** `src/shared/Rules/UpgradeRules.luau`, `src/server/Services/Upgrades.luau`,
   `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Meters.luau`,
+  `src/server/Services/Trip/Holds.luau` (nuevo, partido de `Meters`),
   `tests/shared/Rules/UpgradeRules.spec.luau`, `tests/server/Services/Upgrades.spec.luau`
   (`Config.Upgrades` lo escribe R001-T035)
 - **Escenarios:** ninguno
@@ -1467,17 +1470,22 @@ frente a estas fichas.
   `tests/server/Services/PersistenceProfile.spec.luau`, `tests/fixtures/ProfileV1.luau` (existe
   desde el sprint 1)
 - **Escenarios:** E12 (en su forma general; `Swamp` llega en el sprint 5)
-- **Terminado cuando:**
-  - Migración de la versión 1 a la 2 con su prueba y su fixture; un perfil versión 1 real carga sin
-    perder bestias
-  - Al cargar, las monedas sin cobrar suman lo producido en la ausencia, con el tope de 2 h
-  - Comprar una mejora y vender una bestia piden un guardado sin esperar al periódico
-  - El cierre del servidor guarda todas las sesiones en paralelo dentro de 30 s
-  - Migración ensayada en el universo de pruebas con un perfil del sprint anterior
-  - Al cerrarse el servidor con un jugador a mitad de viaje, sus monedas sin cobrar se guardan y su
-    carga no
-- **Verificación:** `lune run tools/check` completo; recorrido en el lugar publicado: 3 bestias,
-  salir 10 min, volver
+- **Terminado cuando** (lo que pasó a otras tareas está en plan-s3.md, C7 y C8):
+  - ProfileRules.validate comprueba lo anidado del perfil versión 2, con especies conocidas y
+    mutaciones válidas; migrate rellena lo anidado que falte antes de validar; un perfil inválido no
+    se carga y queda intacto
+  - Un jugador que sale y vuelve conserva monedas, mejoras y corral (forma general de E12)
+  - El cierre del servidor termina todas las sesiones y guarda las monedas de cada una (lo hace el
+    BindToClose de ProfileStore, D41)
+  - Una sesión cuyo perfil terminó sin pedirlo expulsa al jugador y después pasa a closing y
+    rechaza cambios de monedas
+  - Los avisos de ProfileStore (OnError, OnOverwrite, OnCriticalToggle) se cuentan y llegan al
+    registro
+  - Migración ensayada en el universo de pruebas con un perfil del sprint anterior, con los
+    servidores reiniciados tras publicar, y conteos y revisiones anotados en
+    trials/D64-migracion-perfil-v2.md
+- **Verificación:** `lune run tools/check` completo; ensayo de la migración en staging anotado (el
+  recorrido publicado de E08 pasa a R001-T044)
 
 ### R001-T040 · Mutaciones al aparecer
 
@@ -1515,8 +1523,9 @@ frente a estas fichas.
 
 ### R001-T042 · Paneles de corral y de mejoras, contador de monedas y aviso de regreso
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T035 · **Recorte:** no
-- **Conducta:** Las pantallas de la economía.
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T035, R001-T036, R001-T038 · **Recorte:** no
+- **Conducta:** Las pantallas de la economía. Los paneles calculan producción, venta y precios con
+  `EconomyRules` y `UpgradeRules` (plan-s3.md, C16).
 - **Archivos:** `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/UpgradesPanel.luau`,
   `src/client/UI/Panels/FullPenPrompt.luau`, `src/client/UI/Hud/CoinsCounter.luau`,
   `src/client/UI/Hud/WelcomeBack.luau`, `tests/client/UI/Panels/PenPanel.spec.luau`,
@@ -1533,9 +1542,9 @@ frente a estas fichas.
 
 ### R001-T043 · Simulación de balance: primera mejora antes de 3 minutos
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T042, R001-T038 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T042, R001-T038, R001-T040 · **Recorte:** no
 - **Conducta:** Una simulación determinista del jugador nuevo que convierte las metas de ritmo en
-  pruebas.
+  pruebas. Tira las mutaciones con `SpawnRules.rollMutation` de R001-T040 (plan-s3.md, C17).
 - **Archivos:** `tests/balance/`, `docs/balance.md`
 - **Escenarios:** ninguno
 - **Terminado cuando:**

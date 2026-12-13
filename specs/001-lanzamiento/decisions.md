@@ -31,6 +31,8 @@ del 2026-12-11.
 - **D62 a D67** son decisiones de constructor del plan del sprint 3
   ([plan-s3.md](plan-s3.md#decisiones-de-este-plan)), escritas con él en R001-T034 (2026-12-13):
   cobro en la placa, monedas sin cobrar, perfil versión 2, mejoras, corral lleno y mutaciones.
+- **D68** sale de la revisión con contexto limpio del plan del sprint 3 (2026-12-13): plazos de
+  carga y mensajes de fin de sesión por causa. Su texto nuevo espera el visto bueno del usuario.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -417,7 +419,8 @@ El usuario confirmó el 2026-12-12 el almacén, la clave y el texto de sesión t
   con el almacén `PlayerProfiles` y la clave `Player_<UserId>`. Lo añadido al perfil se guarda al
   terminar la sesión del perfil; el cierre del servidor lo hace el `BindToClose` del propio
   ProfileStore. Al jugador expulsado se le muestra «Your session on this server ended. Your
-  progress is safe. Please rejoin.».
+  progress is safe. Please rejoin.». (Modificada por D68: ese texto queda para el cierre del
+  servidor; cuando otro servidor toma el perfil, el mensaje es otro.)
 - **Probado:** salir y volver, la misma cuenta en dos dispositivos y un reinicio de servidores. El
   usuario informó «Listo, los tres recorridos funcionaron»; la entrada leída después por Open
   Cloud tenía 9 bestias, la sesión liberada y la etiqueta `UserIds` del jugador.
@@ -523,7 +526,8 @@ R001-T010, R001-T014, R001-T015, R001-T017 y R001-T019 y en sus revisiones.
 - **Regla:** guardado: la plantilla trae `createdAt = 0`, que `ProfileRules.markCreated` rellena
   con la hora de creación del almacén; se migra y después se llama a `Reconcile`; `migrate`
   trabaja sobre una copia y solo la vuelca si termina; la carga se intenta tres veces, 60 s cada
-  una, antes de expulsar; `vendor/` queda fuera del análisis de tipos. La entrega al corral guarda
+  una, antes de expulsar (Modificada por D68: 90 s por intento y 5 s entre dos que fallan al
+  momento); `vendor/` queda fuera del análisis de tipos. La entrega al corral guarda
   en el acto con `Persistence.saveNow`.
 - **Regla:** `Services/DevTools` es un servicio más de `Main`, apagado (`deps.devTools == nil`)
   fuera de Studio y del universo de pruebas. No guarda por su cuenta y escribe `profile.beasts`
@@ -859,6 +863,10 @@ Decisión de constructor del plan del sprint 3 ([plan-s3.md](plan-s3.md#conflict
   posición que el servidor tiene de cada jugador; quien está sobre la placa de su propia parcela
   (`World.isOnCollectPlate`) cobra la parte entera de lo acumulado por `Wallet.change`, y la
   fracción se queda en el corral. La placa de otra parcela no cobra nada.
+- **Regla:** cobra en el ciclo en que el jugador entra en su placa y, mientras sigue en ella, como
+  mucho cada `Config.Economy.CollectEverySeconds` (0,5 s). Con menos de una moneda entera no hace
+  nada: ni cambio de saldo, ni señal, ni publicación. (Precisado en la revisión del plan, para no
+  escribir el saldo cinco veces por segundo.)
 - **Regla:** la placa es un rectángulo de 6 × 6 studs (0,15 del ancho y 0,12 del fondo de la
   parcela) a la derecha de la zona de entrega: centro en `x = origen + 0,4 × PlotWidth`,
   `z = 0,5 × PlotDepth`. No toca la zona de entrega ni la caminadora.
@@ -881,13 +889,22 @@ guía y el reloj compartido de D53.
   con `settledAt = 0` (nunca liquidado) o con un reloj que va hacia atrás, nada. La pareja es
   siempre válida: si un servidor cae, lo producido desde la última liquidación cuenta al volver
   como ausencia, con su tope, y no se pierde nada más.
+- **Regla:** `deps.wallTime` es obligatorio para `Pen` (`assert` en `init`): caer en `serverTime`
+  o en `clock` daría un `settledAt` que no es hora Unix.
+- **Regla:** además de en cada evento, `Pen` pone al día la pareja del perfil cada
+  `Config.Economy.CheckpointSeconds` (60 s) sin publicar nada. El cierre del servidor no pasa por
+  `Pen`, y sin este punto de control 3 h en línea volverían como 3 h de ausencia, recortadas a 2.
+  (Añadida en la revisión del plan; se prefirió a escuchar `OnLastSave` del perfil porque no ata
+  `Pen`, de la línea A, a la señal que añade R001-T102 en la línea B.)
 - **Regla:** cobrar mueve la parte entera; la fracción se queda en el corral. El saldo es siempre
   un entero.
-- **Regla:** vender una bestia paga `SellSeconds` (60) por su propia producción: especie por
-  mutación, sin `Feeder` ni pases.
-- **Coste si es un error:** cambiar el reloj guardado es tocar `Pen` y la migración siguiente; un
-  servidor con la hora adelantada deja a sus jugadores sin producción de ausencia hasta que el
-  reloj alcanza su `settledAt`, nunca con monedas de más.
+- **Regla:** vender una bestia paga `math.floor(SellSeconds × producción)`, con `SellSeconds = 60`
+  y la producción de la propia bestia: especie por mutación, sin `Feeder` ni pases. `Validate`
+  exige `coinsPerSecond` entero.
+- **Coste si es un error:** cambiar el reloj guardado es tocar `Pen` y la migración siguiente. Si
+  un servidor con la hora adelantada liquida un perfil, la carga siguiente que llegue antes de esa
+  hora no suma ausencia y pone `settledAt` a la hora buena: el jugador pierde esa ausencia, una
+  vez, y nunca recibe monedas de más.
 
 ## D64 · Perfil versión 2 y su migración
 
@@ -898,7 +915,9 @@ Decisión de constructor del plan del sprint 3 ([plan-s3.md](plan-s3.md#perfil-v
   no cambia de forma. La capacidad no se guarda: sale del nivel de `Pen`.
 - **Regla:** la migración 1 → 2 pone cada campo nuevo solo si falta y nunca toca `beasts`, así que
   repetirla no cambia nada. Su prueba usa `tests/fixtures/ProfileV1.luau`; `ProfileV2.luau` queda
-  para la migración siguiente. Un perfil que no pasa `ProfileRules.validate` no se carga y queda
+  para la migración siguiente. Tras migrar, `migrate` rellena lo anidado que falte desde la
+  plantilla (sin sobrescribir nada) y valida. Un perfil que no pasa `ProfileRules.validate` (con
+  especies que `BeastRegistry` conoce y mutaciones de `Beast.Mutations`) no se carga y queda
   intacto.
 - **Regla:** un corral con más bestias que su capacidad (posible en la versión 1, que no tenía
   tope) las conserva todas; no acepta otra hasta bajar de la capacidad.
@@ -937,7 +956,8 @@ Decisión de constructor del plan del sprint 3.
   carga.
 - **Regla:** `ResolveFullPen { index, species, mutation }` se pide dentro de la zona propia:
   `index = 0` vende la que llega, que cuenta como entregada; `index >= 1` vende esa bestia del
-  corral y deja entrar a la que llega.
+  corral y deja entrar a la que llega, salvo que, vendida esa, el corral siga sin sitio (un corral
+  cargado por encima de su capacidad, D64): entonces se rechaza con `still_full` sin tocar nada.
 - **Regla:** `SellBeast { index, species, mutation }` se puede pedir desde cualquier sitio: el
   corral es del perfil y vender lejos no da ventaja. La especie y la mutación son la guarda: si la
   entrada de ese índice no coincide, se rechaza con `no_such_beast`. Dos entradas con la misma
@@ -958,3 +978,25 @@ Decisión de constructor del plan del sprint 3. Aplica D35 (las mutaciones van e
   de color en material `Neon` (`Config.BeastLook.Mutations`) y se pierde con ella. Ninguna compra ni
   acción del cliente toca la tirada.
 - **Coste si es un error:** son datos de `Config.Mutations` y una función pura de `SpawnRules`.
+
+## D68 · Carga del perfil: plazos y mensajes por causa
+
+Decisión de constructor del plan del sprint 3, escrita en la revisión del plan (conflicto C18).
+Modifica D47 (plazo de carga) y D41 (texto único de sesión terminada).
+
+- **Problema:** ProfileStore puede tardar unos 45 s en tomar una sesión abierta en otro servidor
+  (`SESSION_STEAL = 40` más `FIRST_LOAD_REPEAT = 5` en `vendor/ProfileStore.luau`), y el plazo de 60 s por intento de D47 deja poco margen. Además, D41 da el mismo texto a
+  todo fin de sesión, y cuando otro servidor toma el perfil lo hecho desde el último guardado se
+  pierde: «Your progress is safe» no es cierto en ese caso.
+- **Regla:** cada intento de carga tiene 90 s (`LoadAttemptSeconds`, valor de partida); entre dos
+  intentos que vuelven sin perfil antes de su plazo se esperan 5 s (`LoadRetrySeconds`); con el
+  almacén cerrándose no se reintenta. Siguen siendo tres intentos.
+- **Regla:** al terminar la sesión del perfil sin pedirlo, se expulsa con
+  `ServerClosingMessage` (el texto de D41) si la última razón fue `"Shutdown"`, y con
+  `SessionMovedMessage` en otro caso. `SessionMovedMessage` es una propuesta, «Your game was opened
+  on another server. Please rejoin.», **pendiente del visto bueno del usuario** (pregunta 3 del
+  plan del sprint 3); hasta entonces se usa la propuesta.
+- **Regla:** se expulsa primero y la sesión pasa a `closing` después (`PlayerSession.markEnded`),
+  porque `Persistence.kick` no expulsa una sesión que ya está cerrándose.
+- **Coste si es un error:** son valores de `Config.Persistence` y un texto; cambiarlos no toca datos
+  guardados.
