@@ -94,6 +94,8 @@ Proyecto «Don't Wake the Beast» (`P-DESA-2`), equipo `DESA`: <https://linear.a
 | R001-T048 | DESA-294 | R001-T097 | DESA-340 |
 | R001-T049 | DESA-291 | R001-T098 | DESA-341 |
 | R001-T099 | DESA-342 | R001-T100 | DESA-343 |
+| R001-T101 | DESA-344 | R001-T102 | DESA-345 |
+| R001-T103 | DESA-346 | | |
 
 ## Cómo se lee este plan
 
