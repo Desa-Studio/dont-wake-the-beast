@@ -1,0 +1,123 @@
+--!strict
+-- Tests for CalmButton: the HUD button that calms the carried beasts or helps a nearby carrier,
+-- with the charges left and a bar that fills over the Calm.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local THEMES = require(UI.Theme).ButtonThemes
+local CARRIER = 8000000002
+local BAR =
+	table.freeze({ id = "beast-1", species = "meadow_common", value = 100, at = 1000, rate = 2 })
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	screen = require(UI.Hud.CalmButton).build(stage, ctx)
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function pushState(values: { [string]: unknown })
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = {} })
+end
+
+local function button(): ImageButton
+	local found = screen.instance:FindFirstChild("Button", true)
+	assert(found and found:IsA("ImageButton"), "expected the Button of the screen")
+	return found
+end
+
+-- The label of the button, and the color of its outline, which is its theme's.
+local function looks(): (string, Color3)
+	local text = button():FindFirstChild("Text", true)
+	local body = button():FindFirstChild("Body")
+	assert(text and text:IsA("TextLabel") and body and body:IsA("Frame"), "expected the button")
+	return text.Text, body.BackgroundColor3
+end
+
+local function fillOf(): number
+	local bar = screen.instance:FindFirstChild("ProgressBar", true)
+	local fill = bar and bar:FindFirstChild("Fill")
+	assert(fill and fill:IsA("Frame"), "expected the fill of the bar")
+	return fill.Size.X.Scale
+end
+
+describe("CalmButton text and state", function()
+	it("shows Calm x2 and is disabled with no charges", function()
+		pushState({ trip = { BAR }, calmCharges = 2 })
+		expect((looks())).toBe("Calm x2")
+		expect(button().Selectable).toBe(true)
+
+		pushState({ calmCharges = 0 })
+		expect((looks())).toBe("Calm x0")
+		expect(button().Selectable).toBe(false)
+	end)
+
+	it("offers Help x2 when the player carries nothing and another carrier is near", function()
+		pushState({ calmCharges = 2 })
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(0, 0, 4))
+		model:SetAttribute("Carrier", CARRIER)
+		ClientHarness.character(harness, CARRIER, harness.here + Vector3.new(0, 0, 4))
+		ClientHarness.check(harness)
+
+		local text, outline = looks()
+		expect(text).toBe("Help x2")
+		expect(outline).toEqual(THEMES.blue.Outline)
+	end)
+end)
+
+describe("CalmButton Calm", function()
+	it("fills its bar over the 2 s while the calm state is set", function()
+		pushState({
+			trip = { BAR },
+			calmCharges = 1,
+			calm = { endsAt = 1000 + TripConfig.CalmSeconds },
+		})
+
+		ClientHarness.advance(harness, TripConfig.CalmSeconds / 2)
+
+		expect(fillOf()).toBeCloseTo(0.5)
+	end)
+
+	it("is bound to the Calm action of Input", function()
+		local action = harness.inputOwner:FindFirstChild("Calm", true)
+		assert(action, "expected the Calm action")
+
+		-- Input binds a button once it is in the game: a resumption point after the build.
+		local bound = Stage.waitFor(function()
+			for _, child in action:GetChildren() do
+				if child:IsA("InputBinding") and child.UIButton == button() then
+					return true
+				end
+			end
+			return false
+		end)
+		expect(bound).toBe(true)
+	end)
+end)

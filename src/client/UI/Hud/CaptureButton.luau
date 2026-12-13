@@ -33,6 +33,9 @@ export type JumpButton = { read top: number, read layerBottom: number, read scal
 
 local CaptureButton = {}
 
+-- The height of the button with its bar over it, in layer px: what stacks above it starts there.
+CaptureButton.height = BUTTON_SIZE.Y + PLACE.Gap + BAR_SIZE.Y
+
 -- How far above the bottom of the HUD layer the button sits, in layer px, for a player whose
 -- preferred input is `preferred`, with Roblox's jump button where `jump` says, if it is drawn.
 function CaptureButton.clearance(preferred: Enum.PreferredInput, jump: JumpButton?): number
@@ -63,12 +66,18 @@ local function jumpOf(guiRoot: Instance?, layer: Instance): JumpButton?
 	}
 end
 
+-- How far above the bottom of `layer`, the root of the HUD, the buttons of the bottom-right
+-- corner start for the local player, clear of Roblox's jump button. Sprint and Calm stack on it.
+function CaptureButton.bottomOf(guiRoot: Instance?, layer: Instance): number
+	return CaptureButton.clearance(UserInputService.PreferredInput, jumpOf(guiRoot, layer))
+end
+
 -- The frame that holds the button and its bar, for the bottom-right corner of the HUD.
 local function buildRoot(): Frame
 	local root = Layers.frame(NAME, nil)
 	root.AnchorPoint = Vector2.new(1, 1)
 	local width = math.max(BUTTON_SIZE.X, BAR_SIZE.X)
-	root.Size = UDim2.fromOffset(width, BUTTON_SIZE.Y + PLACE.Gap + BAR_SIZE.Y)
+	root.Size = UDim2.fromOffset(width, CaptureButton.height)
 	root.Visible = false
 	return root
 end
@@ -102,9 +111,8 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 		bar.instance.Visible = value > 0
 	end
 	local function place()
-		local jump = jumpOf(ctx.deps.guiRoot, parent)
-		local clearance = CaptureButton.clearance(UserInputService.PreferredInput, jump)
-		root.Position = UDim2.new(1, -PLACE.Margin, 1, -clearance)
+		root.Position =
+			UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx.deps.guiRoot, parent))
 	end
 	ctx.Input.bindButton("Capture", button.instance)
 	trove:Connect(ctx.Carry.CaptureProgress, showProgress)

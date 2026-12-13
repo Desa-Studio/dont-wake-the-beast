@@ -160,6 +160,9 @@ local Sizes = frozen({
 	-- bar of the hold over it. On touch it goes above Roblox's jump button: `Gap` over it when the
 	-- button can be measured, `TouchClearance` off the bottom when it cannot.
 	CaptureButton = frozen({ Margin = 24, Gap = 8, TouchClearance = 200 }),
+	-- Sprint and then Calm stack over the Capture button and its bar, `Gap` apart, in its corner
+	-- and clear of the jump button the same way.
+	TripButtons = frozen({ Gap = 8 }),
 })
 
 local Motion = frozen({

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
 local afterEach = JestGlobals.afterEach
@@ -12,6 +13,13 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
+
+-- Two other players, each carrying a beast.
+local NEAR = 8000000002
+local FAR = 8000000003
+-- One bar as the server sends it in the trip state.
+local BAR =
+	table.freeze({ id = "beast-1", species = "meadow_common", value = 100, at = 1000, rate = 2 })
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -27,6 +35,29 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
+-- Delivers a state message with `values` to the client, the way the server's state sync does.
+local function pushState(target: ClientHarness.Harness, values: { [string]: unknown })
+	local listener = assert(target.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = {} })
+end
+
+-- A beast that the player `userId` carries, standing `offset` studs from the local character.
+local function carrierAt(target: ClientHarness.Harness, userId: number, offset: Vector3): Model
+	local model = ClientHarness.beast(target, "Carried", offset)
+	model:SetAttribute("Carrier", userId)
+	ClientHarness.character(target, userId, target.here + offset)
+	return model
+end
+
+-- The arguments of the last request named `name`, or nil when there was none.
+local function sentArgs(target: ClientHarness.Harness, name: string): Context.ActionArgs?
+	local found: Context.ActionArgs? = nil
+	for _, sent in target.sent do
+		found = if sent.name == name then sent.args else found
+	end
+	return found
+end
+
 describe("TripControls before the server says anything", function()
 	it("carries nothing, has no Calm going, does not sprint and helps nobody", function()
 		local TripControls = ctx.TripControls
@@ -36,5 +67,78 @@ describe("TripControls before the server says anything", function()
 		expect(TripControls.calm()).toBeNil()
 		expect(TripControls.sprinting()).toBe(false)
 		expect(TripControls.helpTarget()).toBeNil()
+	end)
+end)
+
+describe("TripControls state", function()
+	it("reads the carried beasts' bars from the trip state", function()
+		pushState(harness, { trip = { BAR }, calmCharges = 2, calm = { endsAt = 1002 } })
+
+		expect(ctx.TripControls.cargo()).toEqual({ BAR })
+		expect(ctx.TripControls.calmCharges()).toBe(2)
+		expect(ctx.TripControls.calm()).toEqual({ endsAt = 1002 })
+	end)
+
+	it("ignores a trip state that is not a list of bars", function()
+		pushState(harness, { trip = { BAR } })
+
+		pushState(harness, { trip = { { id = "beast-2", value = "full" } } })
+		pushState(harness, { trip = "beast-3", calmCharges = "two", calm = { endsAt = "soon" } })
+
+		expect(ctx.TripControls.cargo()).toEqual({ BAR })
+		expect(ctx.TripControls.calmCharges()).toBe(0)
+		expect(ctx.TripControls.calm()).toBeNil()
+	end)
+
+	it("helpTarget is the nearest other carrier within 8 studs, and nil beyond", function()
+		carrierAt(harness, ctx.deps.userId or 0, Vector3.new(1, 0, 0))
+		carrierAt(harness, FAR, Vector3.new(6, 0, 0))
+		carrierAt(harness, NEAR, Vector3.new(0, 0, 4))
+		ClientHarness.check(harness)
+		expect(ctx.TripControls.helpTarget()).toBe(NEAR)
+
+		harness.ownPosition = harness.here - Vector3.new(0, 0, 9)
+		ClientHarness.check(harness)
+		expect(ctx.TripControls.helpTarget()).toBeNil()
+	end)
+end)
+
+describe("TripControls intents", function()
+	it("sends SprintSet on when Sprint begins and off when it ends", function()
+		ctx.Input.ActionBegan:Fire("Sprint")
+		expect(sentArgs(harness, "SprintSet")).toEqual({ on = true })
+		expect(ctx.TripControls.sprinting()).toBe(true)
+
+		ctx.Input.ActionEnded:Fire("Sprint")
+		expect(sentArgs(harness, "SprintSet")).toEqual({ on = false })
+		expect(ctx.TripControls.sprinting()).toBe(false)
+	end)
+
+	it("Calm with cargo sends CalmStart with no target", function()
+		pushState(harness, { trip = { BAR }, calmCharges = 2 })
+		carrierAt(harness, NEAR, Vector3.new(0, 0, 4))
+		ClientHarness.check(harness)
+
+		ctx.Input.ActionBegan:Fire("Calm")
+
+		expect(sentArgs(harness, "CalmStart")).toEqual({})
+	end)
+
+	it("Calm without cargo next to a carrying player sends CalmStart for that player", function()
+		pushState(harness, { calmCharges = 2 })
+		carrierAt(harness, NEAR, Vector3.new(0, 0, 4))
+		ClientHarness.check(harness)
+
+		ctx.Input.ActionBegan:Fire("Calm")
+
+		expect(sentArgs(harness, "CalmStart")).toEqual({ targetUserId = NEAR })
+	end)
+
+	it("Calm while a Calm is in progress sends CalmCancel", function()
+		pushState(harness, { trip = { BAR }, calmCharges = 1, calm = { endsAt = 1002 } })
+
+		ctx.Input.ActionBegan:Fire("Calm")
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CalmCancel" })
 	end)
 end)

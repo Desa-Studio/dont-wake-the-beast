@@ -79,6 +79,7 @@ local function bootClient(deps: ClientContext.ClientDeps)
 		require(Client.Controllers.Input),
 		require(Client.Controllers.BeastView),
 		require(Client.Controllers.Carry),
+		require(Client.Controllers.TripControls),
 		App,
 	}, deps)
 end

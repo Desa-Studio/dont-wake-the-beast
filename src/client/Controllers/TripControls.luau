@@ -1,15 +1,26 @@
 --!strict
 -- TripControls: what the trip HUD reads and asks for: the sleep bars of the cargo, the Calm and
--- its charges, Sprint and whom a Calm would help. A skeleton until R001-T031 fills it.
+-- its charges, Sprint and whom a Calm would help. It reads the trip state the server sends,
+-- checks its shape, and turns the Sprint and Calm actions of Input into requests.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
+
+local SCOPE = "TripControls"
+-- The fields of a bar of the trip state, and the type each must have.
+local BAR_FIELDS: { [string]: string } =
+	{ id = "string", species = "string", value = "number", at = "number", rate = "number" }
+table.freeze(BAR_FIELDS)
 
 local cargoChanged: Signal<{ TripTypes.TripBeast }> = Signal.new()
 local calmChanged: Signal<TripTypes.CalmView?> = Signal.new()
@@ -28,39 +39,212 @@ TripControls.CalmChargesChanged = calmChargesChanged
 TripControls.SprintChanged = sprintChanged
 TripControls.HelpTargetChanged = helpTargetChanged
 
--- Stores dependencies and creates state. Must not yield. Nothing to store yet.
-function TripControls.init(_ctx: ClientContext) end
+local ctx: ClientContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+local cargo: { TripTypes.TripBeast } = {}
+local charges = 0
+local calm: TripTypes.CalmView? = nil
+local sprinting = false
+local helpTarget: number? = nil
+-- Seconds since the last look at whom a Calm would help.
+local sinceCheck = 0
 
--- Connects events. Nothing to follow yet.
-function TripControls.start() end
+-- Whether `value` is one bar of the trip state: a table with each field of its type.
+local function isBar(value: unknown): boolean
+	if type(value) ~= "table" then
+		return false
+	end
+	-- Reason: the value crossed the wire; each field is checked before it is read.
+	local fields = value :: { [string]: unknown }
+	for field, kind in BAR_FIELDS do
+		if type(fields[field]) ~= kind then
+			return false
+		end
+	end
+	return true
+end
+
+-- Reads the trip state as a list of bars, or returns nil when it is not one. No state is none.
+local function barsOf(value: unknown): { TripTypes.TripBeast }?
+	if value == nil then
+		return {}
+	end
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: a list of tables, each checked by isBar before the list is kept.
+	local list = value :: { unknown }
+	for index, bar in list do
+		if type(index) ~= "number" or not isBar(bar) then
+			return nil
+		end
+	end
+	-- Reason: every entry was checked to be a bar above.
+	return value :: any
+end
+
+-- Reads the calm state as a Calm in progress. Returns whether it has that shape (nil is none).
+local function calmOf(value: unknown): (boolean, TripTypes.CalmView?)
+	if value == nil then
+		return true, nil
+	end
+	if type(value) ~= "table" then
+		return false, nil
+	end
+	-- Reason: the value crossed the wire; each field is checked before it is kept.
+	local fields = value :: { [string]: unknown }
+	local target = fields.targetUserId
+	if type(fields.endsAt) ~= "number" or (target ~= nil and type(target) ~= "number") then
+		return false, nil
+	end
+	-- Reason: endsAt is a number and targetUserId a number or nil, checked above.
+	return true, value :: any
+end
+
+local function onTrip(value: unknown)
+	local bars = barsOf(value)
+	if bars == nil then
+		Log.warn(SCOPE, "ignored a trip state that is not a list of bars")
+		return
+	end
+	cargo = bars
+	cargoChanged:Fire(bars)
+end
+
+local function onCharges(value: unknown)
+	local count = if value == nil then 0 else value
+	if type(count) ~= "number" then
+		Log.warn(SCOPE, "ignored a calmCharges state that is not a number")
+		return
+	end
+	if count ~= charges then
+		charges = count
+		calmChargesChanged:Fire(count)
+	end
+end
+
+local function onCalm(value: unknown)
+	local isCalm, view = calmOf(value)
+	if not isCalm then
+		Log.warn(SCOPE, "ignored a calm state that is not a Calm in progress")
+		return
+	end
+	calm = view
+	calmChanged:Fire(view)
+end
+
+-- The nearest player other than the local one who carries a beast, within CalmDistance.
+local function nearestCarrier(): number?
+	local ownPosition, rootOf = ctx.deps.ownPosition, ctx.deps.rootOf
+	local here = if ownPosition then ownPosition() else nil
+	if here == nil or rootOf == nil then
+		return nil
+	end
+	local nearest: number? = nil
+	local best = TripConfig.CalmDistance
+	for _, carrier in ctx.BeastView.carried() do
+		local root = if carrier ~= ctx.deps.userId then rootOf(carrier) else nil
+		local distance = if root then (root.Position - here).Magnitude else math.huge
+		if distance <= best then
+			nearest, best = carrier, distance
+		end
+	end
+	return nearest
+end
+
+-- The one loop of the module, a few times per second: whom a Calm would help.
+local function step(seconds: number)
+	sinceCheck += seconds
+	if sinceCheck < BeastLook.ViewCheckSeconds then
+		return
+	end
+	sinceCheck = 0
+	local target = nearestCarrier()
+	if target ~= helpTarget then
+		helpTarget = target
+		helpTargetChanged:Fire(target)
+	end
+end
+
+local function setSprint(on: boolean)
+	if on == sprinting then
+		return
+	end
+	sprinting = on
+	sprintChanged:Fire(on)
+	task.spawn(ctx.NetClient.request, "SprintSet", { on = on })
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function TripControls.init(context: ClientContext)
+	ctx = context
+end
+
+-- Follows the trip state and the Sprint and Calm actions, and starts the loop.
+function TripControls.start()
+	local state = ctx.ClientState
+	connections:Connect(state.changed("trip"), onTrip)
+	connections:Connect(state.changed("calmCharges"), onCharges)
+	connections:Connect(state.changed("calm"), onCalm)
+	onTrip(state.get("trip"))
+	onCharges(state.get("calmCharges"))
+	onCalm(state.get("calm"))
+	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
+		if action == "Sprint" then
+			setSprint(true)
+		elseif action == "Calm" then
+			TripControls.beginCalm()
+		end
+	end)
+	connections:Connect(ctx.Input.ActionEnded, function(action: ClientContext.GameAction)
+		if action == "Sprint" then
+			setSprint(false)
+		end
+	end)
+	local frame = ctx.deps.frame
+	if frame then
+		connections:Connect(frame, step)
+	end
+end
 
 -- The sleep bar of each beast the local player carries.
 function TripControls.cargo(): { TripTypes.TripBeast }
-	return {}
+	return cargo
 end
 
 -- How many Calm charges the local player has left.
 function TripControls.calmCharges(): number
-	return 0
+	return charges
 end
 
 -- The Calm in progress, or nil when there is none.
 function TripControls.calm(): TripTypes.CalmView?
-	return nil
+	return calm
 end
 
 -- Whether the local player is sprinting.
 function TripControls.sprinting(): boolean
-	return false
+	return sprinting
 end
 
--- The UserId of the player a Calm would help, or nil when it would calm the local player.
+-- The UserId of the nearest other player who carries a beast within CalmDistance, or nil.
 function TripControls.helpTarget(): number?
-	return nil
+	return helpTarget
 end
 
--- Asks the server for a Calm. Nothing to ask yet.
-function TripControls.beginCalm() end
+-- What the Calm action does: cancels the Calm in progress, calms the own cargo, or, with empty
+-- arms, helps the nearest carrier (decision D58). With nothing to calm it asks for nothing.
+function TripControls.beginCalm()
+	local request = ctx.NetClient.request
+	if calm then
+		task.spawn(request, "CalmCancel", {})
+	elseif #cargo > 0 then
+		task.spawn(request, "CalmStart", {})
+	elseif helpTarget then
+		task.spawn(request, "CalmStart", { targetUserId = helpTarget })
+	end
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.TripControlsController = TripControls
