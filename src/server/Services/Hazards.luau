@@ -1,8 +1,8 @@
 --!strict
 -- Hazards: finds out, from where the server has each player, when someone carrying a beast runs
 -- into a hazard of the map, and publishes it as Bumped. Every frame, the step each player took
--- since the last one goes through Rules/ZoneRules against the potholes of Meadow; a jump is a
--- Humanoid entering the Jumping state. A step longer than Config/World.MaxStepStuds, or the
+-- since the last one goes through Rules/ZoneRules against the potholes of Meadow; a jump is what
+-- `deps.humanoidEvents` reports of the character's Humanoid. A step longer than Config/World.MaxStepStuds, or the
 -- first one of a new character, is a teleport or a respawn and counts nothing.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -53,20 +53,20 @@ local function isCarrying(session: Session): boolean
 	return #ctx.Trip.cargoOf(session) > 0
 end
 
--- Fires a jump for every Jumping state of `character`'s Humanoid while `session` carries a beast.
+-- Fires a jump for every jump of `character`'s Humanoid while `session` carries a beast.
 local function watchJumps(session: Session, character: Model, trove: Packages.Trove)
 	local humanoid = character:WaitForChild("Humanoid", HUMANOID_WAIT_SECONDS)
 	if not (humanoid and humanoid:IsA("Humanoid")) then
 		return
 	end
-	trove:Connect(
-		humanoid.StateChanged,
-		function(_old: Enum.HumanoidStateType, new: Enum.HumanoidStateType)
-			if new == Enum.HumanoidStateType.Jumping and isCarrying(session) then
-				bumped:Fire(session, "jump")
-			end
+	local stop = ctx.deps.humanoidEvents.onJumped(humanoid, function()
+		if isCarrying(session) then
+			bumped:Fire(session, "jump")
 		end
-	)
+	end)
+	trove:Add(function()
+		stop()
+	end)
 end
 
 -- Follows `session` until it closes: where it is, and the jumps of each of its characters.

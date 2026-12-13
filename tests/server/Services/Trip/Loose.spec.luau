@@ -2,7 +2,6 @@
 -- Tests for Trip, loose beasts: what a player loses another one may catch, never the one who lost
 -- it; the server gives it to the first valid capture; and dying leaves the cargo loose.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
@@ -125,24 +124,6 @@ local function deliveryOf(session: Session): Vector3
 	return Vector3.new(center.x, 3, center.z)
 end
 
--- Puts the character of `player` in a folder of the Workspace, free to move, and returns its
--- Humanoid: one with an anchored root does not take the Dead state.
-local function standInWorkspace(player: Player): Humanoid
-	local character = assert(player.Character, "expected a character")
-	assert(character.PrimaryPart, "expected a root part").Anchored = false
-	h.root.Parent = Workspace
-	character.Parent = h.root
-	return assert(character:FindFirstChildOfClass("Humanoid"), "expected a Humanoid")
-end
-
--- Kills `humanoid` as a fall or a hit does. The place the tests run in does not step the state
--- machine of a Humanoid, so it is told to die as well as given no health.
-local function kill(humanoid: Humanoid)
-	humanoid.Health = 0
-	humanoid:ChangeState(Enum.HumanoidStateType.Dead)
-	task.wait()
-end
-
 beforeEach(function()
 	jest.resetModules()
 	h = ServerHarness.boot()
@@ -184,7 +165,7 @@ describe("Trip loose beast", function()
 		local b = startNear(B, a, beastId)
 		h.clock:advance(Config.CaptureHoldSeconds)
 		act(b, "CaptureFinish", beastId)
-		kill(standInWorkspace(b.player))
+		ServerHarness.die(h, b.player)
 		expect(act(a, "CaptureFinish", beastId)).toEqual(refused("no_capture"))
 	end)
 end)
@@ -241,9 +222,8 @@ end)
 describe("Trip loose beast death", function()
 	it("dying with cargo leaves it loose and asleep where the player died", function()
 		local player, session, beastId = carry(h, A)
-		local humanoid = standInWorkspace(player)
 		ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(10, 0, 5))
-		kill(humanoid)
+		ServerHarness.die(h, player)
 		local record = assert(h.ctx.Beasts.get(beastId), "expected the beast")
 		expect({ record.state, record.awake, #h.ctx.Trip.cargoOf(session) }).toEqual({
 			"Loose",
@@ -257,9 +237,8 @@ describe("Trip loose beast death", function()
 		local _, a = carry(h, A)
 		barAt(h, a, 50)
 		local helper, b = joinNear(B, a)
-		local humanoid = standInWorkspace(helper)
 		expect(ServerHarness.act(h, b, "CalmStart", { targetUserId = A }).ok).toBe(true)
-		kill(humanoid)
+		ServerHarness.die(h, helper)
 		ServerHarness.run(h, Config.CalmSeconds + 1)
 		expect({ h.ctx.Trip.calmChargesOf(b), meter(a) < 50 }).toEqual({ Config.CalmCharges, true })
 	end)
@@ -269,7 +248,7 @@ describe("Trip loose beast death", function()
 		barAt(h, a, 50)
 		local _, b = joinNear(B, a)
 		expect(ServerHarness.act(h, b, "CalmStart", { targetUserId = A }).ok).toBe(true)
-		kill(standInWorkspace(player))
+		ServerHarness.die(h, player)
 		ServerHarness.run(h, Config.CalmSeconds + 1)
 		expect(h.ctx.Trip.calmChargesOf(b)).toBe(Config.CalmCharges)
 	end)
@@ -277,7 +256,7 @@ describe("Trip loose beast death", function()
 	it("a dead player cannot capture until a new character arrives", function()
 		local player, a = ServerHarness.enter(h, A, spotOf(A))
 		local beastId = h.ctx.Beasts.spawn(SPECIES, spotOf(A) + Vector3.new(2, 0, 0))
-		kill(standInWorkspace(player))
+		ServerHarness.die(h, player)
 		expect(act(a, "CaptureStart", beastId)).toEqual(refused("not_available"))
 		h.players:spawn(player)
 		ServerHarness.moveTo(h, player, spotOf(A))

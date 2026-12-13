@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
+local HumanoidEvents = require(ReplicatedStorage.Shared.Infra.HumanoidEvents)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -73,6 +74,7 @@ local deps: Context.ServerDeps = {
 	seed = Random.new():NextInteger(1, SEED_MAX),
 	frame = RunService.Heartbeat,
 	net = Net.server(),
+	humanoidEvents = HumanoidEvents,
 	profileStore = profileStore,
 	worldRoot = workspace,
 	-- Server Authority reads input from the actions under each Player, made by the server (D61).

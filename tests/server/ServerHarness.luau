@@ -12,6 +12,7 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
+local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEvents)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
 
@@ -32,6 +33,8 @@ export type Harness = {
 	clock: FakeClock.FakeClock,
 	frame: Packages.Signal<number>,
 	players: FakePlayers.FakePlayers,
+	-- Jumps and deaths reach the services only when a test fires them: `jump` and `die`.
+	humanoidEvents: FakeHumanoidEvents.FakeHumanoidEvents,
 	store: FakeProfileStore.FakeProfileStore,
 	ctx: Context.ServerContext,
 	root: Folder,
@@ -132,6 +135,7 @@ function ServerHarness.boot(options: Options?): Harness
 		clock = FakeClock.new(CLOCK_START),
 		frame = Signal.new() :: Packages.Signal<number>,
 		players = FakePlayers.new(),
+		humanoidEvents = FakeHumanoidEvents.new(),
 		store = FakeProfileStore.new(ProfileRules.template()),
 		root = Instance.new("Folder"),
 		sent = {},
@@ -153,6 +157,7 @@ function ServerHarness.boot(options: Options?): Harness
 		seed = chosen.seed or 1,
 		frame = h.frame,
 		net = transportOf(harness),
+		humanoidEvents = h.humanoidEvents:asEvents(),
 		profileStore = h.store:asStore(),
 		worldRoot = if chosen.world then h.root else nil,
 		devTools = if chosen.devTools then { stage = h.root } else nil,
@@ -182,6 +187,21 @@ function ServerHarness.moveTo(_h: Harness, player: Player, position: Vector3)
 	local character = player.Character
 	assert(character, "expected a character")
 	character:PivotTo(CFrame.new(position))
+end
+
+local function humanoidOf(player: Player): Humanoid
+	local character = assert(player.Character, "expected a character")
+	return assert(character:FindFirstChildOfClass("Humanoid"), "expected a Humanoid")
+end
+
+-- The character of `player` jumps, as the engine reports it.
+function ServerHarness.jump(h: Harness, player: Player)
+	h.humanoidEvents:jump(humanoidOf(player))
+end
+
+-- The character of `player` dies, as the engine reports it.
+function ServerHarness.die(h: Harness, player: Player)
+	h.humanoidEvents:die(humanoidOf(player))
 end
 
 -- Sends an action the way a client would, each with its own operation id.

@@ -16,31 +16,40 @@ local Deaths = {}
 -- The sessions whose character died and has not been replaced yet. No other module writes it.
 local dead: { [Session]: true } = {}
 
--- Calls `died` when the Humanoid of `character` dies.
+-- Calls `died` when the Humanoid of `character` dies, as `events` reports it.
 local function watchHumanoid(
 	session: Session,
 	character: Model,
 	trove: Packages.Trove,
+	events: Context.HumanoidEvents,
 	died: (session: Session) -> ()
 )
 	local humanoid = character:WaitForChild("Humanoid", HUMANOID_WAIT_SECONDS)
 	if humanoid and humanoid:IsA("Humanoid") then
-		trove:Connect(humanoid.Died, function()
+		local stop = events.onDied(humanoid, function()
 			dead[session] = true
 			died(session)
+		end)
+		trove:Add(function()
+			stop()
 		end)
 	end
 end
 
--- Calls `died` each time a character of `session` dies, until the session closes.
-function Deaths.watch(session: Session, died: (session: Session) -> ())
+-- Calls `died` each time a character of `session` dies, as `events` reports it, until the session
+-- closes.
+function Deaths.watch(
+	session: Session,
+	events: Context.HumanoidEvents,
+	died: (session: Session) -> ()
+)
 	-- What watches the current character; cleaned when the next one comes.
 	local current = session.trove:Extend()
 	local function adopt(character: Model)
 		current:Clean()
 		dead[session] = nil
 		-- A character can arrive before its Humanoid does: the wait gets its own thread.
-		current:Add(task.spawn(watchHumanoid, session, character, current, died))
+		current:Add(task.spawn(watchHumanoid, session, character, current, events, died))
 	end
 	session.trove:Add(function()
 		dead[session] = nil

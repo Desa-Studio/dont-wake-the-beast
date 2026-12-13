@@ -47,6 +47,16 @@ export type DevToolsDeps = {
 	read stage: Instance,
 }
 
+-- Calls `fn` each time a Humanoid jumps or dies, and returns what stops the calls.
+export type HumanoidListen = (humanoid: Humanoid, fn: () -> ()) -> () -> ()
+
+-- What happens to a character's Humanoid. The engine reports it only where it steps humanoids,
+-- which the cloud place of the CI does not, so services hear it through here and tests fire it.
+export type HumanoidEvents = {
+	read onJumped: HumanoidListen,
+	read onDied: HumanoidListen,
+}
+
 -- What the server receives from outside, so tests can replace it with doubles.
 export type ServerDeps = {
 	read players: Players,
@@ -61,6 +71,8 @@ export type ServerDeps = {
 	-- Fires once per frame: `RunService.Heartbeat` in the game, a Signal that a test fires by hand.
 	read frame: FrameSignal,
 	read net: ServerTransport,
+	-- Jumps and deaths of Humanoids: Infra/HumanoidEvents in the game, a double in a test.
+	read humanoidEvents: HumanoidEvents,
 	-- Optional so that a test of a module that never saves can leave it out; Persistence refuses
 	-- to boot without it.
 	read profileStore: ProfileStore?,

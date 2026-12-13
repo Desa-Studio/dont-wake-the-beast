@@ -11,6 +11,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
+local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEvents)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 
 local beforeEach = JestGlobals.beforeEach
@@ -59,6 +60,7 @@ local function boot()
 			end,
 			sendNotice = function() end,
 		},
+		humanoidEvents = FakeHumanoidEvents.new():asEvents(),
 	}
 	Lifecycle.run({ PlayerSession, PlayerStateSync }, deps)
 end

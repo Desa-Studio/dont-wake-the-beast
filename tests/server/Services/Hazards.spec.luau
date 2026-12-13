@@ -2,7 +2,6 @@
 -- Tests for Hazards: a player carrying a beast who runs into a pothole or jumps, as the server
 -- sees them, is bumped.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
@@ -77,17 +76,6 @@ local function walk(harness: Harness, player: Player, from: Vector3, to: Vector3
 	ServerHarness.step(harness, FRAME_SECONDS)
 end
 
--- Puts the character of `player` in a folder of the Workspace, free to move, and returns its
--- Humanoid: an anchored root never enters the Jumping state.
-local function standInWorkspace(player: Player): Humanoid
-	local character = assert(player.Character, "expected a character")
-	assert(character.PrimaryPart, "expected a root part").Anchored = false
-	h.root.Parent = Workspace
-	character.Parent = h.root
-	task.wait()
-	return assert(character:FindFirstChildOfClass("Humanoid"), "expected a Humanoid")
-end
-
 beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
@@ -140,16 +128,9 @@ end)
 
 describe("Hazards jumps", function()
 	it("emits Bumped jump when a carrying player jumps", function()
-		local humanoid = standInWorkspace(carry(h, 8000000001))
+		local player = carry(h, 8000000001)
 
-		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
-		-- The engine reports the state on a later frame, one or several under load.
-		for _ = 1, 30 do
-			if #bumps > 0 then
-				break
-			end
-			task.wait()
-		end
+		ServerHarness.jump(h, player)
 
 		expect(bumps).toEqual({ "jump" })
 	end)

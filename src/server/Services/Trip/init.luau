@@ -229,7 +229,7 @@ local function track(session: Session)
 	sessions[session] = true
 	Meters.track(session)
 	Calm.track(session)
-	Deaths.watch(session, died)
+	Deaths.watch(session, ctx.deps.humanoidEvents, died)
 	session.trove:Add(function()
 		Calm.forget(session)
 		dropAll(session)
