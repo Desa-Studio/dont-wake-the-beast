@@ -224,6 +224,14 @@ function Trip.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, Calm.refill)
 	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
 	connections:Connect(ctx.Hazards.Bumped, bumped)
+	-- A rebirth takes the Calm Kit back to 0: the charges go to what level 0 gives (D73). A spec
+	-- that boots without Rebirth has no rebirths.
+	local rebirth: Context.RebirthService? = ctx.Rebirth
+	if rebirth then
+		connections:Connect(rebirth.Rebirthed, function(session: Session)
+			Calm.refill(session)
+		end)
+	end
 	connections:Connect(ctx.deps.frame, check)
 end
 
