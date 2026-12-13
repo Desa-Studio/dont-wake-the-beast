@@ -1,6 +1,7 @@
 --!strict
 -- World: owns who has which plot and builds the grey map. The map and its pace are in World/Map;
--- where each character goes, in World/Characters.
+-- where each character goes, in World/Characters; what every client sees of each pen, in
+-- World/PenShow, which World updates when a plot changes hands and when Pen says a pen changed.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -9,11 +10,10 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Characters = require(script.Characters)
 local Map = require(script.Map)
+local PenShow = require(script.PenShow)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
-
-local FREE_SIGN = "Free plot"
 
 local World = {}
 
@@ -25,20 +25,46 @@ local connections = Trove.new()
 -- Who has each plot, and the plot of each session. No other module writes them.
 local owners: { [number]: Session } = {}
 local plotOfSession: { [Session]: number } = {}
--- The text of each plot's sign, once that part of the map exists.
-local signs: { [number]: TextLabel } = {}
 
-local function writeSign(index: number)
-	local label = signs[index]
-	if label then
-		local owner = owners[index]
-		label.Text = if owner then owner.player.Name else FREE_SIGN
+-- What plot `index` shows of its owner's pen. A spec that boots World without Pen shows the
+-- owner alone.
+local function viewOf(session: Session): PenShow.View
+	local pen: Context.PenService? = ctx.Pen
+	local player = session.player
+	-- The username: Roblox moderates it, and it is no text the player typed in this game.
+	return {
+		userId = player.UserId,
+		name = player.Name,
+		entries = if pen then pen.entriesOf(session) else {},
+		coins = if pen then pen.uncollectedOf(session) else nil,
+		rate = if pen then pen.rateOf(session) else nil,
+	}
+end
+
+-- Shows on plot `index` its owner's pen as it is now, or a free plot. Without a map, nothing.
+local function showPlot(index: number)
+	if not PenShow.has(index) then
+		return
+	end
+	local owner = owners[index]
+	PenShow.write(index, if owner then viewOf(owner) else nil)
+end
+
+-- Shows the pen of `session` again, if it has a plot.
+local function showPenOf(session: Session)
+	local index = plotOfSession[session]
+	if index then
+		showPlot(index)
 	end
 end
 
-local function onSign(index: number, label: TextLabel)
-	signs[index] = label
-	writeSign(index)
+local function onPlot(index: number, model: Model)
+	PenShow.plot(index, model)
+	showPlot(index)
+end
+
+local function onSign(index: number, labels: Map.SignLabels)
+	PenShow.sign(index, labels)
 end
 
 -- Gives `session` the first free plot, if any, until the session closes, puts the character it
@@ -52,11 +78,12 @@ local function assign(session: Session)
 		if owners[index] == nil then
 			owners[index] = session
 			plotOfSession[session] = index
-			writeSign(index)
+			showPlot(index)
 			session.trove:Add(function()
+				-- What the plot showed goes before the plot is free (focus 4 of plan.md).
+				PenShow.write(index, nil)
 				owners[index] = nil
 				plotOfSession[session] = nil
-				writeSign(index)
 			end)
 			local character = session.player.Character
 			if character then
@@ -81,11 +108,17 @@ function World.init(context: ServerContext)
 	ctx = context
 end
 
--- Starts building the map, where the server has a root for it, and hands out the plots.
+-- Starts building the map, where the server has a root for it, hands out the plots and shows
+-- each pen again when it gets ready or changes.
 function World.start()
 	Characters.registerGroup()
-	Map.build(ctx.deps, connections, onSign)
+	Map.build(ctx.deps, connections, { plot = onPlot, sign = onSign })
 	connections:Add(ctx.PlayerSession.observe(admit))
+	connections:Connect(ctx.PlayerSession.SessionReady, showPenOf)
+	local pen: Context.PenService? = ctx.Pen
+	if pen then
+		connections:Connect(pen.PenChanged, showPenOf)
+	end
 end
 
 -- The plot of `session`, from 1 to PlotCount, or nil when the row was full or the session has

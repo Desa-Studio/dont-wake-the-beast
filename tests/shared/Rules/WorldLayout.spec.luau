@@ -112,6 +112,28 @@ describe("WorldLayout.plot zones", function()
 	end)
 end)
 
+describe("WorldLayout.penSpots", function()
+	it("lays out 30 pen spots inside the pen, no two closer than 3 studs", function()
+		for _, index in { 1, Config.PlotCount } do
+			local plot = WorldLayout.plot(index)
+			local spots = WorldLayout.penSpots(index)
+
+			expect(#spots).toBe(Config.PenColumns * Config.PenRows)
+			expect(#spots).toBe(30)
+			for at, spot in spots do
+				expect(WorldLayout.inRectangle(spot, plot.pen, plot.penSize)).toBe(true)
+				for other = at + 1, #spots do
+					local dx, dz = spots[other].x - spot.x, spots[other].z - spot.z
+					expect(math.sqrt(dx * dx + dz * dz) >= 3).toBe(true)
+				end
+			end
+			-- In rows: the first PenColumns spots share their depth.
+			expect(spots[Config.PenColumns].z).toBe(spots[1].z)
+			expect(spots[Config.PenColumns + 1].z ~= spots[1].z).toBe(true)
+		end
+	end)
+end)
+
 describe("WorldLayout.biome", function()
 	it("starts Meadow where the plaza ends", function()
 		local meadow = WorldLayout.biome("Meadow")

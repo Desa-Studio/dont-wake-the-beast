@@ -78,6 +78,24 @@ function WorldLayout.plot(index: number): Plot
 	}
 end
 
+-- Returns the spots where the beasts of the pen of plot `index` are shown: PenColumns × PenRows
+-- points in a grid inside the pen, each in the middle of its cell, row after row from the front.
+function WorldLayout.penSpots(index: number): { Point }
+	local plot = WorldLayout.plot(index)
+	local cellX, cellZ = plot.penSize.x / Config.PenColumns, plot.penSize.z / Config.PenRows
+	local left, front = plot.pen.x - plot.penSize.x / 2, plot.pen.z - plot.penSize.z / 2
+	local spots: { Point } = {}
+	for row = 1, Config.PenRows do
+		for column = 1, Config.PenColumns do
+			table.insert(spots, {
+				x = left + (column - 0.5) * cellX,
+				z = front + (row - 0.5) * cellZ,
+			})
+		end
+	end
+	return spots
+end
+
 -- Returns how wide the row of plots is, gaps included: PlotCount · (PlotWidth + PlotGap).
 function WorldLayout.rowWidth(): number
 	return Config.PlotCount * (Config.PlotWidth + Config.PlotGap)

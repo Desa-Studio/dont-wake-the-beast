@@ -1,6 +1,7 @@
 --!strict
--- Tests for World/Map: the edges of the map, its fallback spawn, the potholes of Meadow and the
--- frame connection that builds it all.
+-- Tests for World/Map: the edges of the map, its fallback spawn, the plots and their plates, the
+-- potholes of Meadow and the frame connection that builds it all.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -129,6 +130,31 @@ describe("World/Map edges", function()
 		expect(spawn.Neutral).toBe(true)
 		expect(spawn.Position.X).toBeCloseTo(0, 3)
 		expect(spawn.Position.Z).toBeCloseTo(-Config.PlazaDepth / 2, 3)
+	end)
+end)
+
+describe("World/Map plots", function()
+	it("tags each plot with its index and lays a golden neon plate on it", function()
+		local harness = boot()
+		finishBuilding(harness)
+
+		for index = 1, Config.PlotCount do
+			local plot = mapOf(harness):FindFirstChild(`Plot{index}`)
+			assert(plot, "expected every plot")
+			expect(CollectionService:HasTag(plot, "Plot")).toBe(true)
+			expect(plot:GetAttribute("PlotIndex")).toBe(index)
+			local plate = plot:FindFirstChild("Plate")
+			assert(plate and plate:IsA("BasePart"), "expected a plate on every plot")
+			local zone = WorldLayout.plot(index).plate
+			expect(plate.Material).toBe(Enum.Material.Neon)
+			expect({ plate.Position.X, plate.Position.Z }).toEqual({ zone.center.x, zone.center.z })
+			expect({ plate.Size.X, plate.Size.Z }).toEqual({ zone.size.x, zone.size.z })
+			expect({ plate.CanCollide, plate.CanTouch, plate.CanQuery }).toEqual({
+				false,
+				false,
+				false,
+			})
+		end
 	end)
 end)
 

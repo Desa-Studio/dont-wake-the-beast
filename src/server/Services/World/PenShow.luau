@@ -1,0 +1,148 @@
+--!strict
+-- PenShow: what every client sees of the pen on each plot. On the plot's model, the owner and the
+-- coins on the pen as a function of time (`OwnerUserId`, `CoinsValue`, `CoinsAt`, `CoinsRate`);
+-- in its folder `PenBeasts`, an invisible part per beast on the spots of WorldLayout.penSpots,
+-- with its `Species` and `Mutation`; and on the sign, the owner's name and the coins per second.
+-- World tells it what to show, only when something changes (guide, "Red y autoridad", 9).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Map = require(script.Parent.Map)
+
+-- What a plot with an owner shows. `coins` and `rate` are nil when nobody knows them, such as
+-- in a test that boots World without Pen.
+export type View = {
+	read userId: number,
+	read name: string,
+	read entries: { Economy.PenEntry },
+	read coins: Economy.Uncollected?,
+	read rate: number?,
+}
+
+-- One plot of the map: its model, the folder of its beasts, the part of each spot, its sign.
+type Shown = {
+	model: Model,
+	beasts: Folder,
+	spots: { WorldLayout.Point },
+	parts: { [number]: Part },
+	labels: Map.SignLabels?,
+	view: View?,
+}
+
+local FREE_SIGN = "Free plot"
+local BEASTS_FOLDER = "PenBeasts"
+-- The size of a beast's stand-in and the height of its middle: those of the grey body of
+-- Services/Beasts/Models, so a drawing pivoted on it stands on the ground as in the wild.
+local BEAST_SIZE = Vector3.new(3, 2, 4)
+local BEAST_LIFT = 1
+
+local PenShow = {}
+
+local shown: { [number]: Shown } = {}
+
+-- An invisible part for the beast `entry` on `spot`, which nothing bumps into, hits or touches.
+local function standIn(at: number, spot: WorldLayout.Point, entry: Economy.PenEntry): Part
+	local part = Instance.new("Part")
+	part.Name = `PenBeast{at}`
+	part.Size = BEAST_SIZE
+	part.Transparency = 1
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	-- Facing the plaza, towards the smaller z, as the plot does.
+	part.CFrame = CFrame.new(spot.x, BEAST_LIFT, spot.z)
+	part:SetAttribute("Species", entry.species)
+	part:SetAttribute("Mutation", entry.mutation)
+	return part
+end
+
+-- Makes the parts of the plot match `entries`, one per spot: a spot whose beast changed gets a
+-- new part, so a client only has to follow which parts come and go. A pen loaded above the
+-- spots there are (decision D64) shows the first ones.
+local function showBeasts(plot: Shown, entries: { Economy.PenEntry })
+	for at, spot in plot.spots do
+		local entry, part = entries[at], plot.parts[at]
+		if
+			part
+			and (
+				entry == nil
+				or part:GetAttribute("Species") ~= entry.species
+				or part:GetAttribute("Mutation") ~= entry.mutation
+			)
+		then
+			part:Destroy()
+			plot.parts[at] = nil
+		end
+		if entry and plot.parts[at] == nil then
+			local made = standIn(at, spot, entry)
+			made.Parent = plot.beasts
+			plot.parts[at] = made
+		end
+	end
+end
+
+-- Writes the owner and the coins of `view` on the model of the plot, or takes them away.
+local function showCoins(model: Model, view: View?)
+	local coins = if view then view.coins else nil
+	model:SetAttribute("OwnerUserId", if view then view.userId else nil)
+	model:SetAttribute("CoinsValue", if coins then coins.value else nil)
+	model:SetAttribute("CoinsAt", if coins then coins.at else nil)
+	model:SetAttribute("CoinsRate", if coins then coins.rate else nil)
+end
+
+local function showSign(plot: Shown)
+	local labels, view = plot.labels, plot.view
+	if labels == nil then
+		return
+	end
+	local rate = if view then view.rate else nil
+	labels.name.Text = if view then view.name else FREE_SIGN
+	labels.rate.Text = if rate then `{Format.thousands(rate, 1)}/s` else ""
+end
+
+-- Takes the model of plot `index` as the map builds it, with a folder for its beasts.
+function PenShow.plot(index: number, model: Model)
+	local beasts = Instance.new("Folder")
+	beasts.Name = BEASTS_FOLDER
+	beasts.Parent = model
+	shown[index] = {
+		model = model,
+		beasts = beasts,
+		spots = WorldLayout.penSpots(index),
+		parts = {},
+		labels = nil,
+		view = nil,
+	}
+end
+
+-- Takes the labels of the sign of plot `index` once the sign exists, and writes them.
+function PenShow.sign(index: number, labels: Map.SignLabels)
+	local plot = shown[index]
+	if plot then
+		plot.labels = labels
+		showSign(plot)
+	end
+end
+
+-- Whether the map built plot `index`, so there is something to show it on.
+function PenShow.has(index: number): boolean
+	return shown[index] ~= nil
+end
+
+-- Shows `view` on plot `index`, or a free plot with nil: no owner, no coins, no beasts. Does
+-- nothing for a plot the map has not built.
+function PenShow.write(index: number, view: View?)
+	local plot = shown[index]
+	if plot == nil then
+		return
+	end
+	plot.view = view
+	showBeasts(plot, if view then view.entries else {})
+	showCoins(plot.model, view)
+	showSign(plot)
+end
+
+return PenShow

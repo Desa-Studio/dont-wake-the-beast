@@ -18,6 +18,13 @@ export type WorldConfig = {
 	-- The longest step on the ground that Services/Hazards counts as walking from one frame to
 	-- the next; a longer one is a teleport. A sprint covers about 22 studs a second.
 	read MaxStepStuds: number,
+	-- The spots of a pen where its beasts are shown: a grid of PenColumns by PenRows, as many as
+	-- the biggest pen holds (Config/Economy.PenMax).
+	read PenColumns: number,
+	read PenRows: number,
+	-- How close the camera must be to the middle of a pen for a client to draw its beasts and its
+	-- coins; the player's own pen is always drawn.
+	read PenViewDistance: number,
 }
 
 -- Provisional: a first guess for the grey world, until the playtests of sprint 2.
@@ -31,6 +38,10 @@ local World: WorldConfig = table.freeze({
 	StripWidth = 120,
 	EdgeHeight = 50,
 	MaxStepStuds = 25,
+	PenColumns = 6,
+	PenRows = 5,
+	-- Three plot widths: the plots on each side and a little more (plan of sprint 3).
+	PenViewDistance = 120,
 })
 
 return World
