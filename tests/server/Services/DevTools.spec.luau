@@ -48,6 +48,7 @@ local function boot(withTools: boolean)
 			"World",
 			"Pen",
 			trip,
+			"Treadmill",
 			"DevTools",
 		},
 		devTools = withTools,
@@ -117,7 +118,7 @@ describe("DevTools prompt", function()
 				table.insert(prompts, item)
 			end
 		end
-		expect(#prompts).toBe(2)
+		expect(#prompts).toBe(3)
 
 		-- A prompt in range takes its key before the game's own actions see it.
 		for _, prompt in prompts do
@@ -126,10 +127,15 @@ describe("DevTools prompt", function()
 				expect(prompt.GamepadKeyCode).never.toBe(binding.Gamepad)
 			end
 		end
-		expect(prompts[1].KeyboardKeyCode).never.toBe(prompts[2].KeyboardKeyCode)
+		for index, prompt in prompts do
+			for other = index + 1, #prompts do
+				expect(prompt.KeyboardKeyCode).never.toBe(prompts[other].KeyboardKeyCode)
+				expect(prompt.GamepadKeyCode).never.toBe(prompts[other].GamepadKeyCode)
+			end
+		end
 	end)
 
-	it("has a prompt that adds coins beside the one that adds a beast", function()
+	it("has prompts that add coins and Speed beside the one that adds a beast", function()
 		boot(true)
 		local texts = {}
 		for _, item in stage:GetDescendants() do
@@ -139,7 +145,11 @@ describe("DevTools prompt", function()
 		end
 		table.sort(texts)
 
-		expect(texts).toEqual({ DevToolsConfig.CoinsPromptText, DevToolsConfig.PromptText })
+		expect(texts).toEqual({
+			DevToolsConfig.CoinsPromptText,
+			DevToolsConfig.SpeedPromptText,
+			DevToolsConfig.PromptText,
+		})
 	end)
 end)
 
@@ -255,11 +265,23 @@ describe("DevTools shortcuts through the pen", function()
 		expect(harness().ctx.Wallet.balanceOf(session)).toBe(0)
 	end)
 
-	it("adds no coins where the server has no shortcuts", function()
+	it("adds no coins and no Speed where the server has no shortcuts", function()
 		boot(false)
 		local player = players:join(USER_ID)
 		store:answer()
 
 		expect(DevTools.addCoins(player)).toEqual({ ok = false, code = "disabled" })
+		expect(DevTools.addSpeed(player)).toEqual({ ok = false, code = "disabled" })
+	end)
+
+	it("adds 5,000 Speed to the player's profile", function()
+		boot(true)
+		local player = players:join(USER_ID)
+		store:answer()
+
+		expect(DevTools.addSpeed(player)).toEqual({ ok = true, value = DevToolsConfig.TrialSpeed })
+		expect(DevToolsConfig.TrialSpeed).toBe(5000)
+		local profile = assert(store:active(KEY), "expected an open profile session")
+		expect(profile.Data.speed).toBe(5000)
 	end)
 end)

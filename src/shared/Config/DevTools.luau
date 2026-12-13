@@ -20,6 +20,12 @@ export type DevToolsConfig = {
 	read TrialCoins: number,
 	read CoinsPromptKey: Enum.KeyCode,
 	read CoinsPromptGamepadKey: Enum.KeyCode,
+	-- The third prompt adds TrialSpeed to the tester's Speed (conflict C7 of plan-s4.md), for the
+	-- trials of the rebirths. Its keys stay clear of Config/Input and of the other two prompts.
+	read SpeedPromptText: string,
+	read TrialSpeed: number,
+	read SpeedPromptKey: Enum.KeyCode,
+	read SpeedPromptGamepadKey: Enum.KeyCode,
 }
 
 local DevTools: DevToolsConfig = table.freeze({
@@ -33,6 +39,10 @@ local DevTools: DevToolsConfig = table.freeze({
 	TrialCoins = 10000,
 	CoinsPromptKey = Enum.KeyCode.N,
 	CoinsPromptGamepadKey = Enum.KeyCode.DPadDown,
+	SpeedPromptText = "Add 5,000 Speed",
+	TrialSpeed = 5000,
+	SpeedPromptKey = Enum.KeyCode.M,
+	SpeedPromptGamepadKey = Enum.KeyCode.DPadRight,
 })
 
 return DevTools

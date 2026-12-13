@@ -1,7 +1,7 @@
 --!strict
 -- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza:
--- a prompt that adds a beast to the tester's pen, one that adds coins to it, and a board with
--- what each loaded profile holds. It exists only where Main hands it `deps.devTools` (Rules/DevToolsRules).
+-- a prompt that adds a beast to the tester's pen, one that adds coins to it, one that adds Speed,
+-- and a board with what each loaded profile holds. It exists only where Main hands it `deps.devTools` (Rules/DevToolsRules).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -97,8 +97,8 @@ local function buildPrompt(
 	end))
 end
 
--- The pedestal with the prompts that add a beast to the pen and coins to the pen of whoever uses
--- them.
+-- The pedestal with the prompts that add a beast to the pen, coins to the pen and Speed to whoever
+-- uses them.
 local function buildPedestal(parent: Instance): Part
 	local pedestal = Instance.new("Part")
 	pedestal.Name = "Pedestal"
@@ -114,6 +114,10 @@ local function buildPedestal(parent: Instance): Part
 	local coinKeys = { keyboard = Config.CoinsPromptKey, gamepad = Config.CoinsPromptGamepadKey }
 	buildPrompt(pedestal, Config.CoinsPromptText, coinKeys, function(player: Player)
 		return DevTools.addCoins(player)
+	end)
+	local speedKeys = { keyboard = Config.SpeedPromptKey, gamepad = Config.SpeedPromptGamepadKey }
+	buildPrompt(pedestal, Config.SpeedPromptText, speedKeys, function(player: Player)
+		return DevTools.addSpeed(player)
 	end)
 	pedestal.Parent = parent
 	return pedestal
@@ -190,10 +194,16 @@ function DevTools.addCoins(player: Player): Result<number>
 	return Result.ok(ctx.Pen.uncollectedOf(session).value)
 end
 
--- Adds TrialSpeed to the Speed of `player`. Filled by R001-T048; until then it fails with
--- "disabled" and changes nothing.
-function DevTools.addSpeed(_player: Player): Result<number>
-	return Result.fail("disabled")
+-- Adds TrialSpeed to the Speed of `player` through Treadmill, the owner of the Speed, and returns
+-- the Speed the profile holds now.
+function DevTools.addSpeed(player: Player): Result<number>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local session = found.value
+	ctx.Treadmill.addSpeed(session, Config.TrialSpeed)
+	return Result.ok(ctx.Treadmill.speedOf(session))
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
