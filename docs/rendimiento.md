@@ -1,0 +1,23 @@
+# Rendimiento
+
+Una fila por medición, en el teléfono de referencia y con el lugar de pruebas publicado. La rutina
+y las metas iniciales están en el [informe 05](research/05-rendimiento.md); la guía fija las reglas
+en su sección «Rendimiento».
+
+Cómo medir en el teléfono: abrir el lugar de pruebas, abrir la consola de desarrollo (en móvil,
+desde el menú de Roblox) y leer:
+
+- fotogramas por segundo, 30 s andando sin carga y 30 s andando con una bestia en brazos;
+- memoria de Luau (`LuaHeap`, pestaña Memory) a los 2 y a los 10 minutos de partida;
+- número de instancias (pestaña Memory o `Stats.InstanceCount`).
+
+| Fecha | Versión | Teléfono | FPS andando | FPS cargando | Luau 2 min | Luau 10 min | Instancias | Notas |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pendiente | 22 | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 1: falta la medición en el teléfono |
+
+## Lo que se midió en Studio, solo como referencia
+
+El 2026-12-13, con el build de `d7edc7d` en Studio en escritorio, en una partida de un jugador,
+andando 3 s con una bestia en brazos: 41 FPS. En Studio el cliente y el servidor comparten
+proceso con el propio Studio, así que la memoria de Luau (869,7 MB) y las instancias (63 635) son
+de todo Studio y no sirven como medida del juego. Por eso la fila del sprint 1 sigue pendiente.
