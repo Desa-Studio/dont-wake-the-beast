@@ -4,9 +4,10 @@
 - **Pasa si:** en el teléfono de referencia, con datos móviles, no hay saltos visibles con la caja
   en brazos ni con el carro, y un cliente que intenta moverse al triple de velocidad no mueve al
   personaje en el servidor.
-- **Resultado:** **pendiente del teléfono y de la firma de los tres.** En Studio, con red móvil
-  simulada, Server Authority pasa los dos casos y el intento de trampa; el modo de reserva mueve
-  igual de bien pero deja pasar la trampa.
+- **Resultado:** pasa, con lo que se pudo anotar. En Studio, con red móvil simulada, Server
+  Authority recorre los dos casos sin saltos y cierra el intento de trampa. El desarrollador
+  recorrió después la pista publicada en su teléfono y la dio por buena («Estuvo bien»); no
+  quedaron anotados el modelo del teléfono, las cifras del marcador ni capturas.
 
 ## Qué se montó
 
@@ -83,22 +84,29 @@ Con el carro enganchado y 4G simulado, el cliente hizo tres cosas por su cuenta:
 
 En el servidor, con Server Authority, la posición del personaje no cambió con ninguno de los tres.
 
-## Lo que falta
+## En el teléfono
 
-- **El teléfono (paso 4).** Studio simula el retardo y la pérdida de la red, no el procesador de
-  un Android de gama baja, que con Server Authority además repite fotogramas al corregir. El lugar
-  de prueba queda publicado en el universo de pruebas para recorrerlo con datos móviles y anotar
-  lo que diga el marcador.
+El lugar de prueba se publicó en el universo de pruebas (versión 10 del lugar `139512560352785`,
+commit `d8803fc`). El desarrollador lo recorrió en su teléfono con la caja y con el carro. Su
+informe, literal: «Estuvo bien».
+
+## Lo que no se vio
+
+- **Las cifras del teléfono.** No se anotaron los saltos, el ping ni los fotogramas que marcó, ni
+  el modelo del teléfono, ni hay vídeo o capturas, que es lo que pedía la ficha. El teléfono de
+  referencia de gama baja sigue sin elegir (`docs/entorno.md`).
 - **Más de un jugador.** Todo se midió con uno solo. Las correcciones aparecen sobre todo cuando
   otro jugador hace algo que el cliente no pudo predecir (un empujón, un choque con otro carro).
 - **El código del juego.** Aquí el personaje usa el movimiento por defecto. El viaje real añadirá
   lógica propia (peso, sueño de la bestia), que tendrá que ir en la simulación compartida.
+- **El modo de reserva en el teléfono.** Solo se midió en Studio.
 
 ## Decisión
 
-Pendiente. Propuesta, a confirmar con el teléfono: **Server Authority para todo el proyecto.**
-Mueve la caja y el carro sin saltos con 4G y con 3G simulados, y cierra por sí solo la trampa de
+**Server Authority para todo el proyecto.** Mueve la caja y el carro sin saltos con 4G y con 3G
+simulados, el desarrollador lo dio por bueno en el teléfono, y cierra por sí solo la trampa de
 velocidad y la de posición, que en el modo de reserva exigirían código propio de vigilancia y
-corrección.
+corrección. Se revisa si la prueba de rendimiento con varios jugadores (sprint 3) muestra saltos.
 
-Confirman los tres desarrolladores: _pendiente_.
+Confirma: el desarrollador que hizo la prueba, el 2026-12-12. Faltan las confirmaciones de los
+otros dos desarrolladores. La entrada `D40` de `decisions.md` se escribe en R001-T021.
