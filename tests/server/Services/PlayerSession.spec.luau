@@ -164,6 +164,29 @@ describe("PlayerSession.markReady", function()
 	end)
 end)
 
+describe("PlayerSession.markEnded", function()
+	it("markEnded moves a ready session to closing and leaves the others", function()
+		boot()
+		local ready = sessionOf(players:join(811))
+		PlayerSession.markReady(ready, PROFILE)
+		local loading = sessionOf(players:join(812))
+		local closing = record(PlayerSession.SessionClosing)
+
+		PlayerSession.markEnded(ready)
+		PlayerSession.markEnded(loading)
+
+		expect(ready.state).toBe("closing")
+		-- Still the player's session, profile and all, until the player is gone.
+		expect(PlayerSession.get(ready.player)).toBe(ready)
+		expect(ready.profile).toBe(PROFILE)
+		expect(closing).toEqual({})
+		expect(loading.state).toBe("loading")
+		-- The player still leaves as any other: SessionClosing fires then, once.
+		players:leave(ready.player)
+		expect(closing).toEqual({ ready })
+	end)
+end)
+
 describe("PlayerSession.markReady after the player left", function()
 	it("refuses the session of a player who already left, and changes nothing", function()
 		boot()

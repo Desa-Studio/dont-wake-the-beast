@@ -134,6 +134,17 @@ function PlayerSession.markReady(session: Session, profile: Profile.Profile): bo
 	return true
 end
 
+-- Moves a ready `session` to closing while its player is still in the server, because the store
+-- ended its profile session and nothing done from here on would be saved: the services that look
+-- at the state stop writing for it (decision D68). It fires nothing; SessionClosing fires when the
+-- player leaves. Does nothing to a session that is not ready or is not its player's open one.
+function PlayerSession.markEnded(session: Session)
+	local owned = sessions[session.player]
+	if owned == session and owned.state == "ready" then
+		owned.state = "closing"
+	end
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.PlayerSessionService = PlayerSession
 

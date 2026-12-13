@@ -62,4 +62,34 @@ export type ProfileStore = {
 	) -> StoredProfile?,
 }
 
+-- What the store reports about itself, the signals vendor/ProfileStore.luau keeps on its module
+-- table: a DataStore call that failed, a profile that could not be read and was overwritten with
+-- a new one, and the store entering (true) or leaving (false) its critical state of many errors.
+export type ProfileStoreEvents = {
+	read OnError: StoreErrorSignal,
+	read OnOverwrite: StoreOverwriteSignal,
+	read OnCriticalToggle: StoreCriticalSignal,
+}
+
+export type StoreErrorSignal = {
+	read Connect: (
+		self: StoreErrorSignal,
+		listener: (message: string, storeName: string, profileKey: string) -> ()
+	) -> ProfileConnection,
+}
+
+export type StoreOverwriteSignal = {
+	read Connect: (
+		self: StoreOverwriteSignal,
+		listener: (storeName: string, profileKey: string) -> ()
+	) -> ProfileConnection,
+}
+
+export type StoreCriticalSignal = {
+	read Connect: (
+		self: StoreCriticalSignal,
+		listener: (isCritical: boolean) -> ()
+	) -> ProfileConnection,
+}
+
 return {}

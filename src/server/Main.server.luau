@@ -62,12 +62,21 @@ local MODULES: { Lifecycle.Module } = {
 -- The seed of the server's randomness is drawn from 1 to this.
 local SEED_MAX = 2 ^ 30
 
--- The store of saved profiles. Requiring ProfileStore already bound it to the close of the server,
--- where it ends every profile session it holds.
+-- The store of saved profiles. Nothing here binds the close of the server: requiring ProfileStore
+-- already bound its own BindToClose, which in the published game ends every profile session it
+-- holds with a last save (D41). In Studio that depends on Studio calling BindToClose when the
+-- test stops, and without DataStore access the store only marks itself closing.
 -- Reason: third-party module typed on its own terms; the services see it as Context.ProfileStore.
 local newProfileStore: (name: string, template: unknown) -> Context.ProfileStore =
 	ProfileStore.New :: any
 local profileStore = newProfileStore(PersistenceConfig.StoreName, ProfileRules.template())
+-- The signals where the store reports its own failures; Persistence logs them.
+-- Reason: third-party signals typed on their own terms; Persistence sees them as these.
+local profileStoreEvents: Context.ProfileStoreEvents = {
+	OnError = ProfileStore.OnError :: any,
+	OnOverwrite = ProfileStore.OnOverwrite :: any,
+	OnCriticalToggle = ProfileStore.OnCriticalToggle :: any,
+}
 
 -- What the services receive from outside; tests replace these with the doubles of tests/fakes.
 local deps: Context.ServerDeps = {
@@ -86,6 +95,7 @@ local deps: Context.ServerDeps = {
 	net = Net.server(),
 	humanoidEvents = HumanoidEvents,
 	profileStore = profileStore,
+	profileStoreEvents = profileStoreEvents,
 	worldRoot = workspace,
 	-- Server Authority reads input from the actions under each Player, made by the server (D61).
 	inputOwnerOf = function(player: Player): Instance

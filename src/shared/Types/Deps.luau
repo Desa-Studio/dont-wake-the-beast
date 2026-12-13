@@ -44,6 +44,9 @@ export type ServerDeps = {
 	-- Optional so that a test of a module that never saves can leave it out; Persistence refuses
 	-- to boot without it.
 	read profileStore: ProfileStoreTypes.ProfileStore?,
+	-- What the store reports about itself: the signals of vendor/ProfileStore.luau in the game,
+	-- Signals a test fires. Without them Persistence hears nothing of it.
+	read profileStoreEvents: ProfileStoreTypes.ProfileStoreEvents?,
 	-- Where World builds the map: the Workspace in the game, a folder in a test. Optional so that
 	-- a test that needs no map can leave it out; World then builds nothing.
 	read worldRoot: Instance?,

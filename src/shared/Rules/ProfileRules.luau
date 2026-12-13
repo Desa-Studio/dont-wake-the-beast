@@ -1,7 +1,11 @@
 --!strict
--- ProfileRules: what a new profile holds and how a saved one is brought to the current version.
+-- ProfileRules: what a new profile holds, how a saved one is brought to the current version and
+-- what a profile must hold before any service plays with it.
+local Upgrades = require(script.Parent.Parent.Config.Upgrades)
+local Beast = require(script.Parent.Parent.Types.Beast)
 local Economy = require(script.Parent.Parent.Types.Economy)
 local Profile = require(script.Parent.Parent.Types.Profile)
+local BeastRegistry = require(script.Parent.BeastRegistry)
 
 type Profile = Profile.Profile
 
@@ -12,6 +16,10 @@ type Saved = { [string]: any }
 export type Migrations = { [number]: (saved: Saved) -> () }
 
 local CURRENT_VERSION = 2
+
+-- Reason: read by the names of Types/Economy.UpgradeNames; its type UpgradesConfig has one field
+-- for each of them.
+local UPGRADES_BY_NAME = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -86,11 +94,89 @@ local function deepCopy(saved: { [any]: any }): { [any]: any }
 	return copy
 end
 
+-- Fills the keys `draft` lacks from `template`, at every depth where both hold a table, as the
+-- store's own Reconcile does. Never overwrites what was saved.
+local function fill(draft: Saved, template: Saved)
+	for key, default in template do
+		local saved = draft[key]
+		if saved == nil then
+			draft[key] = if type(default) == "table" then deepCopy(default) else default
+		elseif type(saved) == "table" and type(default) == "table" then
+			fill(saved, default)
+		end
+	end
+end
+
+-- Whether `value` is a number that is neither infinite nor NaN.
+local function isFinite(value: unknown): boolean
+	return type(value) == "number" and value == value and math.abs(value) ~= math.huge
+end
+
+-- Adds to `problems` one line per upgrade whose level is not a whole number from 0 to its maximum.
+local function checkUpgrades(levels: unknown, problems: { string })
+	if type(levels) ~= "table" then
+		table.insert(problems, "upgrades is not a table")
+		return
+	end
+	-- Reason: saved data, read by the names of the upgrades.
+	local saved = levels :: { [string]: unknown }
+	for _, name in Economy.UpgradeNames do
+		local level, max = saved[name], UPGRADES_BY_NAME[name].MaxLevel
+		local whole = isFinite(level) and (level :: number) % 1 == 0
+		if not whole or (level :: number) < 0 or (level :: number) > max then
+			local problem =
+				`upgrades.{name} is {tostring(level)}, not a whole number from 0 to {max}`
+			table.insert(problems, problem)
+		end
+	end
+end
+
+-- Adds to `problems` one line per beast of the pen that is not a known species with a known
+-- mutation or none.
+local function checkBeasts(beasts: unknown, problems: { string })
+	if type(beasts) ~= "table" then
+		table.insert(problems, "beasts is not a table")
+		return
+	end
+	-- Reason: saved data, read entry by entry.
+	for index, beast in beasts :: { [unknown]: any } do
+		local at = `beasts[{tostring(index)}]`
+		if type(beast) ~= "table" then
+			table.insert(problems, `{at} is not a beast`)
+		elseif type(beast.species) ~= "string" then
+			table.insert(problems, `{at} has no species`)
+		elseif not BeastRegistry.has(beast.species) then
+			table.insert(problems, `{at} is of the unknown species "{beast.species}"`)
+		elseif beast.mutation ~= nil and not table.find(Beast.Mutations, beast.mutation) then
+			table.insert(problems, `{at} has the unknown mutation "{tostring(beast.mutation)}"`)
+		end
+	end
+end
+
+-- Returns one line per problem of `profile`, empty when it has none: upgrade levels that are not
+-- whole numbers in their range, coins, uncollected coins or settledAt that are not finite numbers
+-- of 0 or more, and beasts of a species or a mutation the game does not have. A rule given such a
+-- profile could throw (EconomyRules.beastRate does for an unknown species), so none gets it.
+function ProfileRules.validate(profile: Profile): { string }
+	local problems = {}
+	checkUpgrades(profile.upgrades, problems)
+	for _, field in { "coins", "uncollected", "settledAt" } do
+		-- Reason: the three fields are read by name, as numbers whatever was saved.
+		local value = (profile :: any)[field]
+		if not isFinite(value) or value < 0 then
+			table.insert(problems, `{field} is {tostring(value)}, not a finite number of 0 or more`)
+		end
+	end
+	checkBeasts(profile.beasts, problems)
+	return problems
+end
+
 -- Brings `data`, a profile as it was saved, to CURRENT_VERSION in the same table and returns it:
--- runs the migrations it is missing and fills the fields it lacks from the template. Throws when
--- the version is newer than this server's, has no migration or is not a version, when a migration
--- throws and when a field holds another type than the template's; `data` is then exactly as it
--- came. `migrations` stands in for the game's own steps, and only tests pass it.
+-- runs the migrations it is missing, fills the fields it lacks from the template, nested ones
+-- included, and validates the result. Throws when the version is newer than this server's, has
+-- no migration or is not a version, when a migration throws, when a field holds another type than
+-- the template's and when the result does not pass `validate`; `data` is then exactly as it came.
+-- `migrations` stands in for the game's own steps, and only tests pass it.
 function ProfileRules.migrate(data: any, migrations: Migrations?): Profile
 	if type(data) ~= "table" then
 		error(`ProfileRules: the saved profile is not a table ({type(data)})`)
@@ -105,11 +191,15 @@ function ProfileRules.migrate(data: any, migrations: Migrations?): Profile
 	-- Reason: the template is read field by field, to compare it with what was saved.
 	local template: Saved = ProfileRules.template() :: any
 	for field, default in template do
-		if draft[field] == nil then
-			draft[field] = default
-		elseif type(draft[field]) ~= type(default) then
+		if draft[field] ~= nil and type(draft[field]) ~= type(default) then
 			error(`ProfileRules: the field "{field}" is a {type(draft[field])}`)
 		end
+	end
+	fill(draft, template)
+	-- Reason: every field now has the template's type; validate checks what is inside them.
+	local problems = ProfileRules.validate(draft :: any)
+	if #problems > 0 then
+		error(`ProfileRules: the profile is invalid: {table.concat(problems, "; ")}`)
 	end
 	-- Nothing throws from here on. The result goes into `data` itself, the table the store saves.
 	table.clear(data)

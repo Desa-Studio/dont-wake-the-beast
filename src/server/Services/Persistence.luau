@@ -83,7 +83,8 @@ local function startSession(session: Session, key: string, deadline: number): St
 end
 
 -- Turns what the store loaded into the profile the session plays with. Returns nil when it is
--- of a version this server cannot read; the saved data is then as the store handed it over.
+-- of a version this server cannot read or does not pass ProfileRules.validate; the saved data is
+-- then as the store handed it over.
 local function prepare(session: Session, stored: StoredProfile): Profile.Profile?
 	local profile: Profile.Profile? = nil
 	local ok, failure = pcall(function()
@@ -116,6 +117,9 @@ local function watchEnd(session: Session, stored: StoredProfile): () -> ()
 		Log.count(SCOPE, "session_ended")
 		local closing = lastSave == "Shutdown"
 		kick(session, if closing then Config.ServerClosingMessage else Config.SessionMovedMessage)
+		-- After the kick, which skips a closing session: the player may stay a moment longer, and
+		-- the services stop writing for a session that is no longer ready (decision D68).
+		ctx.PlayerSession.markEnded(session)
 	end)
 	return function()
 		onLastSave:Disconnect()
@@ -191,6 +195,23 @@ local function load(session: Session)
 	kick(session, Config.LoadFailedMessage)
 end
 
+-- Counts and warns what the store reports about itself, so that it shows in the server's log.
+local function listenToStore(events: Context.ProfileStoreEvents)
+	connections:Add(events.OnError:Connect(function(message: string, _: string, key: string)
+		Log.count(SCOPE, "store_error")
+		Log.warn(SCOPE, `the store failed on {key}: {message}`)
+	end))
+	connections:Add(events.OnOverwrite:Connect(function(_: string, key: string)
+		Log.count(SCOPE, "store_overwrite")
+		Log.warn(SCOPE, `the store could not read {key} and overwrote it with a new profile`)
+	end))
+	connections:Add(events.OnCriticalToggle:Connect(function(isCritical: boolean)
+		if isCritical then
+			Log.warn(SCOPE, "store is in critical state")
+		end
+	end))
+end
+
 -- Stores dependencies. Must not yield.
 function Persistence.init(context: ServerContext)
 	ctx = context
@@ -203,6 +224,10 @@ end
 -- through OnLastSave and OnSessionEnd. In Studio without DataStore access it only sets IsClosing:
 -- sessions stay open and nothing is saved.
 function Persistence.start()
+	local events = ctx.deps.profileStoreEvents
+	if events then
+		listenToStore(events)
+	end
 	connections:Add(ctx.PlayerSession.observe(function(session: Session)
 		-- In its own thread: the load waits for the store.
 		task.spawn(load, session)

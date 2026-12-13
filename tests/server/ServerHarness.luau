@@ -15,6 +15,7 @@ local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEvents)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
+local FakeStoreEvents = require(ReplicatedStorage.Tests.fakes.FakeStoreEvents)
 
 type Answer = (player: Player, name: unknown, args: unknown, opId: unknown) -> Context.ActionResult
 -- One message of PlayerStateSync on the wire.
@@ -36,6 +37,8 @@ export type Harness = {
 	-- Jumps and deaths reach the services only when a test fires them: `jump` and `die`.
 	humanoidEvents: FakeHumanoidEvents.FakeHumanoidEvents,
 	store: FakeProfileStore.FakeProfileStore,
+	-- What the store reports about itself; Persistence hears it when a test fires one.
+	storeEvents: FakeStoreEvents.FakeStoreEvents,
 	ctx: Context.ServerContext,
 	root: Folder,
 	-- Every state message and every notice the transport took, by player, in order.
@@ -152,6 +155,7 @@ function ServerHarness.boot(options: Options?): Harness
 		players = FakePlayers.new(),
 		humanoidEvents = FakeHumanoidEvents.new(),
 		store = FakeProfileStore.new(ProfileRules.template()),
+		storeEvents = FakeStoreEvents.new(),
 		root = Instance.new("Folder"),
 		sent = {},
 		notices = {},
@@ -178,6 +182,7 @@ function ServerHarness.boot(options: Options?): Harness
 		net = transportOf(harness),
 		humanoidEvents = h.humanoidEvents:asEvents(),
 		profileStore = h.store:asStore(),
+		profileStoreEvents = FakeStoreEvents.asEvents(h.storeEvents),
 		worldRoot = if chosen.world then h.root else nil,
 		devTools = if chosen.devTools then { stage = h.root } else nil,
 	}

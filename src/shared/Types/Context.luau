@@ -38,6 +38,7 @@ export type ProfileReasonSignal = ProfileStoreTypes.ProfileReasonSignal
 export type StoredProfile = ProfileStoreTypes.StoredProfile
 export type StartSessionParams = ProfileStoreTypes.StartSessionParams
 export type ProfileStore = ProfileStoreTypes.ProfileStore
+export type ProfileStoreEvents = ProfileStoreTypes.ProfileStoreEvents
 
 export type ActionHandler = (session: Session, args: ActionArgs) -> ActionResult
 
@@ -62,6 +63,9 @@ export type PlayerSessionService = {
 	-- The only way a session gets its profile and becomes ready. Returns false, and does nothing,
 	-- when the session is no longer loading or is not the open session of its player.
 	read markReady: (session: Session, profile: Profile.Profile) -> boolean,
+	-- Moves a ready session to closing while its player is still here, once the store ended its
+	-- profile session; any other session is left as it is (decision D68).
+	read markEnded: (session: Session) -> (),
 	read SessionAdded: Signal<Session>,
 	read SessionReady: Signal<Session>,
 	read SessionClosing: Signal<Session>,
