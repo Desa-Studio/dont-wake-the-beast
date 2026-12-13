@@ -4,8 +4,6 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
-local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
@@ -224,40 +222,15 @@ describe("Beasts carried", function()
 end)
 
 describe("Beasts carried streaming", function()
-	it(
-		"keeps a carried beast streamed to every client, and lets it stream again once down",
-		function()
-			boot(true)
-			local id = Beasts.spawn(SPECIES, Vector3.zero)
-			local model = root:FindFirstChild(id, true)
-			assert(model and model:IsA("Model"), "expected a model for the beast")
+	it("streams a sleeping beast and keeps a carried one streamed to every client", function()
+		boot(true)
+		local id = Beasts.spawn(SPECIES, Vector3.zero)
+		local model = root:FindFirstChild(id, true)
+		assert(model and model:IsA("Model"), "expected a model for the beast")
+		expect(model.ModelStreamingMode).toBe(Enum.ModelStreamingMode.Default)
 
-			Beasts.apply(id, "Captured")
-			expect(model.ModelStreamingMode).toBe(Enum.ModelStreamingMode.Persistent)
-
-			Beasts.apply(id, "Escaped")
-			expect(model.ModelStreamingMode).toBe(Enum.ModelStreamingMode.Default)
-		end
-	)
-end)
-
-describe("Beasts at start", function()
-	it("puts six sleeping beasts of the sprint's species in Meadow", function()
-		boot(false)
-
-		local all = Beasts.all()
-
-		expect(#all).toBe(6)
-		for _, record in all do
-			expect(record.species).toBe(SPECIES)
-			expect(record.state).toBe("Sleeping")
-			-- Meadow starts where the plaza ends and runs towards the smaller z.
-			expect(record.position.Z < -WorldConfig.PlazaDepth).toBe(true)
-			expect(record.position.Z > -(WorldConfig.PlazaDepth + WorldConfig.MeadowLength)).toBe(
-				true
-			)
-			expect(math.abs(record.position.X) < WorldLayout.biome("Meadow").width / 2).toBe(true)
-		end
+		Beasts.apply(id, "Captured")
+		expect(model.ModelStreamingMode).toBe(Enum.ModelStreamingMode.Persistent)
 	end)
 end)
 

@@ -38,12 +38,16 @@ function CaptureRules.canCapture(input: CaptureInput): (boolean, string?)
 	return true, nil
 end
 
--- Returns how many seconds the player must hold to capture a beast in `state`.
+-- Returns how many seconds the player must hold to capture a beast in `state`: math.huge for a
+-- state that cannot be captured, so that no hold is ever long enough.
 function CaptureRules.holdSeconds(state: Beast.State): number
 	if state == "Loose" then
 		return Trip.LooseHoldSeconds
 	end
-	return Trip.CaptureHoldSeconds
+	if state == "Sleeping" then
+		return Trip.CaptureHoldSeconds
+	end
+	return math.huge
 end
 
 return CaptureRules

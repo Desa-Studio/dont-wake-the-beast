@@ -21,6 +21,7 @@ del 2026-12-11.
 - **D53 a D57** quedan reservadas para las decisiones de constructor que propone
   [plan-s2.md](plan-s2.md#decisiones-propuestas); cada una la escribe aquí la tarea que la
   implementa.
+- **D56** la escribe R001-T028 (2026-12-13): reaparición por punto, con id nuevo.
 - **D57** la escribe R001-T030 (2026-12-13): el vigía de movimiento bajo Server Authority.
 - **D58** la tomó el usuario el 2026-12-13, al responder las preguntas del plan del sprint 2.
 - **D59** sale de la revisión con contexto limpio de R001-T027, el 2026-12-13.
@@ -699,6 +700,27 @@ R001-T027.
   carga), no gasta nada.
 - **Coste si es un error:** salir y volver a entrar devuelve las dos cargas. Guardarlas sería un
   campo del perfil con su migración y su prueba.
+
+## D56 · Reaparición por punto, con id nuevo
+
+Decisión de constructor que propone [plan-s2.md](plan-s2.md#decisiones-propuestas) (conflicto C10) y
+escribe R001-T028.
+
+- **Problema:** la spec dice que «una bestia capturada reaparece en su bioma pasados 45 s, en otro
+  punto», y `BeastFsm` tiene `Gone → Respawned → Sleeping`; pero una bestia capturada acaba
+  `Penned` (en un perfil) o vuelve a la vida como suelta, nunca vuelve a dormir donde estaba.
+- **Regla:** `Meadow` arranca con una bestia dormida en cada punto de `SpawnRules.points` (semilla
+  del servidor, D53). `RespawnSeconds` (45) después de que la bestia de un punto se captura
+  (`Sleeping → Carried`), el punto se vuelve a poblar con una bestia nueva, de su misma especie y
+  con un `id` nuevo, en `SpawnRules.respawnPoint`: otro punto de su banda, a `RespawnShift` (20)
+  studs o más del anterior. Da igual lo que pase después con la capturada (entregada, suelta,
+  perdida o cancelada): el punto se rellena una sola vez por captura.
+- **Regla:** `Gone → Respawned → Sleeping` queda sin uso; `BeastFsm` no cambia.
+- **Regla:** el servidor borra el registro y el modelo de una bestia `Penned` o `Gone`
+  `RecordKeepSeconds` (60) después; la entrada del corral vive en el perfil.
+- **Coste si es un error:** con jugadores rápidos, un punto puede quedar vacío 45 s; cambiarlo es
+  un número de `Config.Trip`. Volver a usar `Respawned` sería mantener el id de la capturada y
+  separar su vida de la del punto.
 
 ## D57 · Vigía de movimiento bajo Server Authority
 

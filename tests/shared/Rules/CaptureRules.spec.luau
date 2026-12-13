@@ -101,4 +101,45 @@ describe("CaptureRules.holdSeconds", function()
 		expect(CaptureRules.holdSeconds("Sleeping")).toBe(2)
 		expect(CaptureRules.holdSeconds("Loose")).toBe(1.5)
 	end)
+
+	it("holdSeconds is math.huge for a state that cannot be captured", function()
+		for _, state: State in { "Carried", "Penned", "Gone" } :: { State } do
+			expect(CaptureRules.holdSeconds(state)).toBe(math.huge)
+		end
+	end)
+end)
+
+-- The code of each attempt, fixing one more of what fails in the first one each time.
+local function codesWhileFixing(): { string? }
+	local fixes = {
+		{ distance = 9, freeSlots = 0, state = "Penned", noticedUntil = 110, lostByMe = true },
+		{ distance = 8 },
+		{ freeSlots = 1 },
+		{ state = "Loose" },
+		{ noticedUntil = 100 },
+		{ lostByMe = false },
+	}
+	local overrides: { [string]: any } = {}
+	local codes: { string? } = {}
+	for _, fix in fixes do
+		for key, value in fix do
+			overrides[key] = value
+		end
+		local _, code = CaptureRules.canCapture(input(overrides))
+		table.insert(codes, code or "ok")
+	end
+	return codes
+end
+
+describe("CaptureRules.canCapture order", function()
+	it("checks in the order too_far, no_room, not_available, noticed, lost_it", function()
+		expect(codesWhileFixing()).toEqual({
+			"too_far",
+			"no_room",
+			"not_available",
+			"noticed",
+			"lost_it",
+			"ok",
+		})
+	end)
 end)

@@ -1,45 +1,29 @@
 --!strict
 -- Beasts: owns the beasts of the world: where each one is and where it is in its life. Every
--- change of state goes through Rules/BeastFsm. Each beast has a model in the world, tagged
--- `Beast`, with its id, species and state as attributes, for the client to draw; a carried one
--- also has `Carrier`, the UserId of whoever carries it.
-local CollectionService = game:GetService("CollectionService")
+-- change of state goes through Rules/BeastFsm. Each beast has a model in the world (Models) for
+-- the client to draw. One check, every Config/Movement.CheckSeconds, keeps the notices of Sprint
+-- and the loose beasts (Loose) and refills Meadow and drops old records (Population).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Species = require(ReplicatedStorage.Shared.Config.Beasts)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local BeastFsm = require(ReplicatedStorage.Shared.Rules.BeastFsm)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Loose = require(script.Loose)
+local Models = require(script.Models)
+local Population = require(script.Population)
 
 type ServerContext = Context.ServerContext
 type Record = Beast.Record
 
-local TAG = "Beast"
-local FOLDER_NAME = "Beasts"
+local SCOPE = "Beasts"
 local ID_PREFIX = "beast-"
--- The species of sprint 1 and where its six beasts sleep: across the strip and along it, as
--- shares of the strip's width (from its middle) and of its length (from the plaza).
-local START_SPECIES = "meadow_common"
-local START_SPOTS: { { across: number, along: number } } = {
-	{ across = -0.3, along = 0.1 },
-	{ across = 0.25, along = 0.2 },
-	{ across = -0.1, along = 0.35 },
-	{ across = 0.3, along = 0.5 },
-	{ across = -0.25, along = 0.7 },
-	{ across = 0.1, along = 0.85 },
-}
--- The grey stand-in of a beast, until the client draws the real one.
-local BODY_SIZE = Vector3.new(3, 2, 4)
-local BODY_COLOR = Color3.fromRGB(120, 170, 120)
--- A beast rests on the ground: its middle is half its height up.
-local GROUND_HEIGHT = BODY_SIZE.Y / 2
--- Which states have the beast lying in the world, where its model shows.
-local IN_WORLD: { [Beast.State]: boolean } = { Sleeping = true, Loose = true }
--- A carried beast keeps its model in the world, so every client can draw it in its carrier's arms.
-local VISIBLE: { [Beast.State]: boolean } = { Sleeping = true, Loose = true, Carried = true }
+local GROUND_HEIGHT = Models.GROUND_HEIGHT
 
 local Beasts = {}
 
@@ -51,9 +35,8 @@ local connections = Trove.new()
 -- The beasts by id, in the order they were made. No other module writes them.
 local records: { [string]: Record } = {}
 local order: { string } = {}
-local models: { [string]: Model } = {}
-local folder: Folder? = nil
 local made = 0
+local lastCheck = 0
 
 local function known(speciesId: string): boolean
 	for _, species in Species do
@@ -68,89 +51,8 @@ local function copyOf(record: Record): Record
 	return table.clone(record)
 end
 
--- Builds the model of `record` in the world, where the server has one.
-local function buildModel(record: Record)
-	if folder == nil then
-		return
-	end
-	local model = Instance.new("Model")
-	model.Name = record.id
-	local body = Instance.new("Part")
-	body.Name = "Body"
-	body.Anchored = true
-	body.Size = BODY_SIZE
-	body.Color = BODY_COLOR
-	body.Position = record.position
-	body.Parent = model
-	model.PrimaryPart = body
-	model:SetAttribute("BeastId", record.id)
-	model:SetAttribute("Species", record.species)
-	model:SetAttribute("State", record.state)
-	CollectionService:AddTag(model, TAG)
-	model.Parent = folder
-	models[record.id] = model
-end
-
--- Shows on the model of `record` what the record says now.
-local function showState(record: Record)
-	local model = models[record.id]
-	if model == nil then
-		return
-	end
-	model:SetAttribute("State", record.state)
-	model:SetAttribute("Carrier", record.carrier)
-	model:SetAttribute("LostBy", record.lostBy)
-	model:SetAttribute("Awake", record.awake)
-	if record.state ~= "Carried" then
-		model:SetAttribute("Mood", nil)
-	end
-	-- The stand-in of a beast in somebody's arms stays where it was caught: nothing may bump
-	-- into it, touch it or hit it there.
-	local body = model.PrimaryPart
-	if body then
-		local lying = IN_WORLD[record.state] == true
-		body.CanCollide = lying
-		body.CanTouch = lying
-		body.CanQuery = lying
-	end
-	-- A carried beast's model stays where it was caught, so the world would stream it out for
-	-- its own carrier as they walk away: it goes to every client while it is carried.
-	model.ModelStreamingMode = if record.state == "Carried"
-		then Enum.ModelStreamingMode.Persistent
-		else Enum.ModelStreamingMode.Default
-	-- A beast in a pen is not in the world any more.
-	model.Parent = if VISIBLE[record.state] then folder else nil
-end
-
--- Stores dependencies and creates state. Must not yield.
-function Beasts.init(context: ServerContext)
-	ctx = context
-end
-
--- Makes the folder of the beasts' models, where the server has a world, and the first beasts.
-function Beasts.start()
-	local root = ctx.deps.worldRoot
-	if root then
-		local beastsFolder = Instance.new("Folder")
-		beastsFolder.Name = FOLDER_NAME
-		beastsFolder.Parent = root
-		connections:Add(beastsFolder)
-		folder = beastsFolder
-	end
-	local meadow = WorldLayout.biome("Meadow")
-	for _, spot in START_SPOTS do
-		local x = meadow.width * spot.across
-		local z = -(meadow.start + meadow.length * spot.along)
-		Beasts.spawn(START_SPECIES, Vector3.new(x, GROUND_HEIGHT, z))
-	end
-end
-
--- Makes a sleeping beast of `speciesId` at `position` and returns its id. Throws for a species
--- that Config/Beasts does not have.
-function Beasts.spawn(speciesId: string, position: Vector3): string
-	if not known(speciesId) then
-		error(`Beasts.spawn: the species "{speciesId}" is not in Config/Beasts`, 2)
-	end
+-- Makes a sleeping beast of a species that exists at `position` and returns its id.
+local function create(speciesId: string, position: Vector3): string
 	made += 1
 	local id = ID_PREFIX .. made
 	local record: Record = {
@@ -161,8 +63,76 @@ function Beasts.spawn(speciesId: string, position: Vector3): string
 	}
 	records[id] = record
 	table.insert(order, id)
-	buildModel(record)
+	Models.build(record)
 	return id
+end
+
+-- Takes the beast `beastId` out of the server: its record, its model and its notices.
+local function drop(beastId: string)
+	records[beastId] = nil
+	local index = table.find(order, beastId)
+	if index then
+		table.remove(order, index)
+	end
+	Models.remove(beastId)
+	Loose.drop(beastId)
+end
+
+-- The one check of the module, a few times per second.
+local function check()
+	local now = ctx.deps.clock()
+	if now - lastCheck < MovementConfig.CheckSeconds then
+		return
+	end
+	lastCheck = now
+	debug.profilebegin(SCOPE)
+	Loose.check(now)
+	Population.check(now)
+	debug.profileend()
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function Beasts.init(context: ServerContext)
+	ctx = context
+	local rng = Random.new(SpawnRules.seedOf(context.deps))
+	Loose.init(context, {
+		records = function()
+			return records
+		end,
+		moveTo = function(beastId: string, position: Vector3)
+			Beasts.moveTo(beastId, position)
+		end,
+		expire = function(beastId: string)
+			Beasts.apply(beastId, "Expired")
+		end,
+	}, rng)
+	Population.init(context, {
+		spawn = function(speciesId: string, point: WorldLayout.Point): string
+			return create(speciesId, Vector3.new(point.x, GROUND_HEIGHT, point.z))
+		end,
+		drop = drop,
+	}, rng)
+end
+
+-- Makes the folder of the beasts' models, where the server has a world, fills Meadow and starts
+-- the check.
+function Beasts.start()
+	local root = ctx.deps.worldRoot
+	if root then
+		Models.start(root, connections)
+	end
+	Population.start()
+	lastCheck = ctx.deps.clock()
+	connections:Connect(ctx.deps.frame, check)
+end
+
+-- Makes a sleeping beast of `speciesId` at `position` and returns its id. Throws for a species
+-- that Config/Beasts does not have.
+function Beasts.spawn(speciesId: string, position: Vector3): string
+	if not known(speciesId) then
+		error(`Beasts.spawn: the species "{speciesId}" is not in Config/Beasts`, 2)
+	end
+	return create(speciesId, position)
 end
 
 -- A copy of the record of `beastId`, or nil for an id no beast has.
@@ -199,8 +169,16 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 	if state ~= "Loose" then
 		record.lostBy = nil
 		record.awake = nil
+		Loose.forget(beastId)
 	end
-	showState(record)
+	local now = ctx.deps.clock()
+	if event == "Captured" then
+		Population.captured(beastId, now)
+	end
+	if state == "Penned" or state == "Gone" then
+		Population.settled(beastId, now)
+	end
+	Models.show(record)
 	return true
 end
 
@@ -211,10 +189,7 @@ function Beasts.moveTo(beastId: string, position: Vector3)
 	if record then
 		local onGround = Vector3.new(position.X, GROUND_HEIGHT, position.Z)
 		record.position = onGround
-		local model = models[beastId]
-		if model then
-			model:PivotTo(CFrame.new(onGround))
-		end
+		Models.place(beastId, onGround)
 	end
 end
 
@@ -226,7 +201,7 @@ function Beasts.setCarrier(beastId: string, userId: number?)
 		return
 	end
 	record.carrier = userId
-	showState(record)
+	Models.show(record)
 end
 
 -- Lets the carried beast `beastId` go on the ground at `position`: Loose, lost by `lostBy` and
@@ -245,23 +220,23 @@ function Beasts.release(
 	Beasts.apply(beastId, "Escaped")
 	record.lostBy = lostBy
 	record.awake = awake
-	showState(record)
+	Loose.track(beastId, ctx.deps.clock(), awake)
+	Models.show(record)
 	return true
 end
 
 -- Until when, on the server's clock, the player `userId` has noticed `beastId`; nil when they
--- have not. Stub: R001-T028 keeps the notices.
-function Beasts.noticedUntil(_beastId: string, _userId: number): number?
-	return nil
+-- have not.
+function Beasts.noticedUntil(beastId: string, userId: number): number?
+	return Loose.noticedUntil(beastId, userId)
 end
 
 -- Shows `mood` on the model of the carried beast `beastId`. Does nothing for a beast that is not
 -- Carried: only a carried beast has a mood.
 function Beasts.setMood(beastId: string, mood: TripTypes.Mood)
 	local record = records[beastId]
-	local model = models[beastId]
-	if record and model and record.state == "Carried" then
-		model:SetAttribute("Mood", mood)
+	if record and record.state == "Carried" then
+		Models.setMood(beastId, mood)
 	end
 end
 

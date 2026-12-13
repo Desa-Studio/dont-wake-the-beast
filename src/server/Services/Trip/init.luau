@@ -2,7 +2,8 @@
 -- Trip: owns the trip of each player on foot. A beast is captured by holding next to it
 -- (Capture), travels in the player's arms with its sleep bar falling (Meters) and goes into the
 -- pen when the player walks into the delivery zone of their own plot, which also refills the Calm
--- charges (Calm). A beast whose bar reaches 0 gets away at once (decision D32). Every distance is measured from where the server has the
+-- charges (Calm). A beast whose bar reaches 0 gets away at once (decision D32); a player who dies
+-- or leaves drops what they carry (Deaths). Distances are measured where the server has the
 -- player, and every bar on the clock the clients share (decision D53).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,6 +17,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Calm = require(script.Calm)
 local Capture = require(script.Capture)
+local Deaths = require(script.Deaths)
 local Meters = require(script.Meters)
 
 type ServerContext = Context.ServerContext
@@ -101,12 +103,8 @@ local function loaded(session: Session, beastId: string, wasLoose: boolean)
 		return
 	end
 	local first = Meters.count(session) == 0
-	Meters.add(
-		session,
-		beastId,
-		beast.species,
-		if wasLoose then Config.LooseSleep else Config.SleepMax
-	)
+	local sleep = if wasLoose then Config.LooseSleep else Config.SleepMax
+	Meters.add(session, beastId, beast.species, sleep)
 	if first then
 		tripStarted:Fire(session)
 	end
@@ -205,20 +203,36 @@ local function bumped(session: Session, kind: TripTypes.Hazard)
 	ctx.deps.net.sendNotice(session.player, notice)
 end
 
--- Follows `session`: what it carries stays behind, loose and asleep, when the player leaves.
+-- Leaves what `session` carries where its player is, loose and asleep, and ends that trip as
+-- lost. The player cannot catch it again.
+local function dropAll(session: Session)
+	local dropped = false
+	for _, beastId in Meters.clear(session) do
+		dropped = letGo(session, beastId, false) or dropped
+	end
+	if dropped then
+		tripEnded:Fire(session, "lost")
+	end
+end
+
+-- The player of `session` died: their Calm and their capture end without spending, and their
+-- cargo stays where they fell.
+local function died(session: Session)
+	Calm.drop(session)
+	Capture.forget(session)
+	dropAll(session)
+end
+
+-- Follows `session`: what it carries stays behind, loose and asleep, when the player dies or
+-- leaves.
 local function track(session: Session)
 	sessions[session] = true
 	Meters.track(session)
 	Calm.track(session)
+	Deaths.watch(session, died)
 	session.trove:Add(function()
 		Calm.forget(session)
-		local dropped = 0
-		for _, beastId in Meters.clear(session) do
-			dropped += if letGo(session, beastId, false) then 1 else 0
-		end
-		if dropped > 0 then
-			tripEnded:Fire(session, "lost")
-		end
+		dropAll(session)
 		Meters.forget(session)
 		Capture.forget(session)
 		sessions[session] = nil

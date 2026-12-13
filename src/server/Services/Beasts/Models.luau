@@ -1,0 +1,123 @@
+--!strict
+-- Models: the model of each beast in the world, tagged `Beast`, with its id, species and state as
+-- attributes for the client to draw. A carried one also has `Carrier`; a loose one, `LostBy` and
+-- `Awake`; a carried one, `Mood`.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+
+type Record = Beast.Record
+
+local TAG = "Beast"
+local FOLDER_NAME = "Beasts"
+-- The grey stand-in of a beast, until the client draws the real one.
+local BODY_SIZE = Vector3.new(3, 2, 4)
+local BODY_COLOR = Color3.fromRGB(120, 170, 120)
+-- Which states have the beast lying in the world, where its model shows.
+local IN_WORLD: { [Beast.State]: boolean } = { Sleeping = true, Loose = true }
+-- A carried beast keeps its model in the world, so every client can draw it in its carrier's arms.
+local VISIBLE: { [Beast.State]: boolean } = { Sleeping = true, Loose = true, Carried = true }
+-- Which states have the model streamed to every client.
+local PERSISTENT: { [Beast.State]: boolean } = { Carried = true, Loose = true }
+
+local Models = {}
+
+-- A beast rests on the ground: its middle is half its height up.
+Models.GROUND_HEIGHT = BODY_SIZE.Y / 2
+
+local models: { [string]: Model } = {}
+local folder: Folder? = nil
+
+-- Makes the folder of the beasts' models under `root`; the trove takes it away.
+function Models.start(root: Instance, trove: Packages.Trove)
+	local beastsFolder = Instance.new("Folder")
+	beastsFolder.Name = FOLDER_NAME
+	beastsFolder.Parent = root
+	trove:Add(beastsFolder)
+	folder = beastsFolder
+end
+
+-- Builds the model of `record` in the world, where the server has one.
+function Models.build(record: Record)
+	if folder == nil then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = record.id
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Anchored = true
+	body.Size = BODY_SIZE
+	body.Color = BODY_COLOR
+	body.Position = record.position
+	body.Parent = model
+	model.PrimaryPart = body
+	model:SetAttribute("BeastId", record.id)
+	model:SetAttribute("Species", record.species)
+	model:SetAttribute("State", record.state)
+	CollectionService:AddTag(model, TAG)
+	model.Parent = folder
+	models[record.id] = model
+end
+
+-- Shows on the model of `record` what the record says now.
+function Models.show(record: Record)
+	local model = models[record.id]
+	if model == nil then
+		return
+	end
+	model:SetAttribute("State", record.state)
+	model:SetAttribute("Carrier", record.carrier)
+	model:SetAttribute("LostBy", record.lostBy)
+	model:SetAttribute("Awake", record.awake)
+	if record.state ~= "Carried" then
+		model:SetAttribute("Mood", nil)
+	end
+	-- The stand-in of a beast in somebody's arms stays where it was caught: nothing may bump
+	-- into it, touch it or hit it there.
+	local body = model.PrimaryPart
+	if body then
+		local lying = IN_WORLD[record.state] == true
+		body.CanCollide = lying
+		body.CanTouch = lying
+		body.CanQuery = lying
+	end
+	-- A carried beast's model stays where it was caught, so the world would stream it out for
+	-- its own carrier as they walk away; a loose one runs where nobody streamed it in. Both go to
+	-- every client.
+	model.ModelStreamingMode = if PERSISTENT[record.state]
+		then Enum.ModelStreamingMode.Persistent
+		else Enum.ModelStreamingMode.Default
+	-- A beast in a pen is not in the world any more.
+	model.Parent = if VISIBLE[record.state] then folder else nil
+end
+
+-- Moves the model of `beastId` to `position`.
+function Models.place(beastId: string, position: Vector3)
+	local model = models[beastId]
+	if model then
+		model:PivotTo(CFrame.new(position))
+	end
+end
+
+-- Destroys the model of `beastId`, if it has one.
+function Models.remove(beastId: string)
+	local model = models[beastId]
+	if model then
+		models[beastId] = nil
+		model:Destroy()
+	end
+end
+
+-- Shows `mood` on the model of `beastId`.
+function Models.setMood(beastId: string, mood: TripTypes.Mood)
+	local model = models[beastId]
+	if model then
+		model:SetAttribute("Mood", mood)
+	end
+end
+
+return Models

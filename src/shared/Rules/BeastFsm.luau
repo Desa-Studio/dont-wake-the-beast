@@ -8,12 +8,17 @@ export type Event = Beast.Event
 local BeastFsm = {}
 
 -- A missing entry is a refused transition, so the service can reject it.
+-- Every row is frozen too, so that no caller can add a transition. `Gone → Respawned` stays
+-- unused: a captured beast's spot refills with a new beast (decision D56).
+local function row(entries: { [Event]: State }): { [Event]: State }
+	return table.freeze(entries)
+end
 local TRANSITIONS: { [State]: { [Event]: State } } = {
-	Sleeping = { Captured = "Carried" },
-	Carried = { Delivered = "Penned", Escaped = "Loose", Cancelled = "Gone" },
-	Loose = { Caught = "Carried", Expired = "Gone" },
-	Penned = {},
-	Gone = { Respawned = "Sleeping" },
+	Sleeping = row({ Captured = "Carried" }),
+	Carried = row({ Delivered = "Penned", Escaped = "Loose", Cancelled = "Gone" }),
+	Loose = row({ Caught = "Carried", Expired = "Gone" }),
+	Penned = row({}),
+	Gone = row({ Respawned = "Sleeping" }),
 }
 table.freeze(TRANSITIONS)
 

@@ -47,9 +47,9 @@ local function refusal(session: Session, beastId: string): string?
 		distance = flatDistance(position, beast.position),
 		freeSlots = hooks.freeSlots(session),
 		state = beast.state,
-		noticedUntil = nil,
+		noticedUntil = ctx.Beasts.noticedUntil(beastId, session.userId),
 		now = ctx.deps.clock(),
-		lostByMe = false,
+		lostByMe = beast.lostBy == session.userId,
 	})
 	return if allowed then nil else code or "not_available"
 end
@@ -76,19 +76,24 @@ function Capture.finish(session: Session, args: ActionArgs): ActionResult
 	if pending == nil or pending.beastId ~= args.beastId then
 		return Result.fail("no_capture")
 	end
+	-- A capture that can no longer succeed ends with why, before any wait: a beast somebody else
+	-- got first, or one that disappeared, is not a hold that is too short.
+	local code = refusal(session, pending.beastId)
 	local beast = ctx.Beasts.get(pending.beastId)
-	local held = ctx.deps.clock() - pending.startedAt
-	if beast and held < CaptureRules.holdSeconds(beast.state) then
+	if code or beast == nil then
+		pendings[session] = nil
+		return Result.fail(code or "not_available")
+	end
+	if ctx.deps.clock() - pending.startedAt < CaptureRules.holdSeconds(beast.state) then
 		-- The capture goes on: the client may ask again once the hold is complete.
 		return Result.fail("too_soon")
 	end
 	pendings[session] = nil
-	local code = refusal(session, pending.beastId)
 	-- A sleeping beast is captured; one that somebody lost is caught again.
-	local wasLoose = beast ~= nil and beast.state == "Loose"
+	local wasLoose = beast.state == "Loose"
 	local event: Beast.Event = if wasLoose then "Caught" else "Captured"
-	if code or not ctx.Beasts.apply(pending.beastId, event) then
-		return Result.fail(code or "not_available")
+	if not ctx.Beasts.apply(pending.beastId, event) then
+		return Result.fail("not_available")
 	end
 	-- Every client draws the beast in the arms of whoever this names; leaving Carried clears it.
 	ctx.Beasts.setCarrier(pending.beastId, session.userId)

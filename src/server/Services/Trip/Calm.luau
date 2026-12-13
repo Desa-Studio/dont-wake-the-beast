@@ -124,14 +124,20 @@ function Calm.track(session: Session)
 	publishCharges(session)
 end
 
--- Cancels, without spending, the Calm of a session that is closing and every Calm on its cargo.
-function Calm.forget(session: Session)
+-- Cancels, without spending, the Calm of `session` and every Calm on its cargo: its player died
+-- or is leaving.
+function Calm.drop(session: Session)
 	stop(session, false)
 	for helper, calming in calms do
 		if calming.target == session then
 			stop(helper, false)
 		end
 	end
+end
+
+-- Cancels, without spending, every Calm of a session that is closing, and forgets its charges.
+function Calm.forget(session: Session)
+	Calm.drop(session)
 	charges[session] = nil
 end
 
