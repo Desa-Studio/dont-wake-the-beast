@@ -1,0 +1,80 @@
+# Decisiones de la spec 002 · Generador de criaturas
+
+Tomadas el 2026-12-13. D01 a D52 son del usuario: con sus palabras, o recomendaciones del agente
+que aprobó en la entrevista de 46 preguntas (P1 a P46). D53 a D65 son del constructor y esperan su
+visto bueno al aprobar la spec.
+
+## Del usuario
+
+| Decisión | Regla | Origen |
+|---|---|---|
+| D01 | Estilo: vóxel de tacos en la línea de los jefes del Stud Voxel Pack; nada infantil ni de dibujo animado. Las interfaces no cambian. Modifica D17 de la spec 001 para las bestias. | Sus palabras. Pidió primero «no vóxel, más realista»; lo fijó tras ver los ejemplos del pack. |
+| D02 | El generador es propio. El pack es referencia de técnica y de aspecto. | Sus palabras: «Necesitamos nuestro generador propio». |
+| D03 | Primero el generador: el trabajo de bestias del juego espera. Los otros dos desarrolladores siguen con lo del sprint 5 que no depende del aspecto. | Sus palabras y P32. |
+| D04 | El generador hace solo bestias, animales o criaturas para Roblox. | Sus palabras. |
+| D05 | Toda bestia tiene una animación de dormida o de reposo antes de que el jugador la agarre. | Sus palabras. |
+| D06 | Dentro de una especie hay tamaños distintos: la grande pesa más, genera más monedas y cuesta más llevarla. | Sus palabras. |
+| D07 | La común del prado es algo más pequeña que un personaje de Roblox. | Sus palabras. |
+| D08 | La skill y el generador se mejoran poco a poco, con cada modelo. | Sus palabras. |
+| D09 | Se construye para este juego, pero general por diseño: nada del juego vive dentro del generador salvo la exportación. | P1. |
+| D10 | Lo maneja cualquier agente del equipo; la skill vive en el repositorio y no depende de una herramienta. | P2. |
+| D11 | Una sola receta esculpida para todas las bestias; las pequeñas llevan menos ladrillos, no otro estilo. | P3. |
+| D12 | Cuerpo serio, sueño gracioso: el humor sale de cómo duermen. | P4. |
+| D13 | La base de una criatura puede ser cualquier cosa, no siempre un animal real. | P5, corregida por el usuario. |
+| D14 | Un rasgo que brilla por bestia, más intenso cuanto más rara. Dormida, ojos cerrados; los ojos solo brillan al despertar. | P6. |
+| D15 | El tamaño crece con la rareza, hasta unas dos veces y media un personaje en las Legendary. Cómo se lleva en brazos lo resuelve el agente y lo enseña. | P7. |
+| D16 | Tres tamaños por especie: pequeña (−20 %), normal y grande (+25 %). | P8. |
+| D17 | Cada mutación cambia la paleta y añade un rasgo de forma (Golden: placas doradas; Crystal: púas de cristal; Shadow: cuerpo oscuro con humo), desde la misma ficha. | P9. |
+| D18 | Animaciones: dormir, inquieta, despierta, reposo y correr. D39 añade caminar. | P10. |
+| D19 | Lo que pueda sobrecargar un dispositivo es un ajuste que se desactiva, para no afectar al rendimiento del jugador. | P11, corregida por el usuario. |
+| D20 | Se revisa con una lámina de todas las vistas y un GIF por animación. La página interactiva queda para después. | P12. |
+| D21 | El aspecto de cada criatura lo aprueba solo el usuario. | P13. |
+| D22 | Los nombres de las especies de hoy se quedan; cada diseño interpreta el suyo. | P14. |
+| D23 | El agente propone el bestiario de las 15 especies, una línea por criatura, y el usuario lo corrige antes de modelar. | P15. |
+| D24 | Permisos permanentes dentro de esta spec: ejecutar Blender y el generador, hacer commits, integrar en `main`, subir modelos a Roblox y subir el plan a Linear, sin pedir permiso cada vez. Lo único que espera al usuario es la aprobación del aspecto. | P16 y P44, ampliada por el usuario: «Tienes la autorización para hacerlo todo tú». |
+| D25 | Sin fecha para el generador: avanza por hitos de calidad. El lanzamiento se vuelve a planificar cuando las cuatro bestias de Meadow estén dentro del juego. | P17. |
+| D26 | Formas de cuerpo de la primera versión: cuadrúpedo, bípedo, reptante y masa sin patas. Alas, tentáculos y varias cabezas llegan con las Legendary. | P18. |
+| D27 | Un tema por bioma. Meadow: pasto y madriguera. Swamp: anfibios, reptiles y barro. Canyon: acorazadas, roca y hueso. Legendary: las míticas, una por bioma. | P19. |
+| D28 | Colmillos, garras, púas, ojos que brillan y hueso a la vista, sí. Sangre, heridas y vísceras, no. | P20. |
+| D29 | Ajuste «Beast effects» con Auto, High y Low. En Low se apagan partículas, halo del brillo y animación de las lejanas; el modelo es el mismo. Auto elige según el dispositivo. | P21. |
+| D30 | Dormir: respira, ronca con una burbuja y a veces se sacude, en una de cuatro posturas (ovillo, panza arriba, cabeza sobre las patas, de pie). Sin «Zzz»: una bestia quieta duerme, es la lógica del juego. | P22, corregida por el usuario. |
+| D31 | La rareza se nota por el tamaño y por cuánto brilla. Sin etiquetas flotantes ni auras. | P23. |
+| D32 | Los tamaños se hacen estirando el modelo; se acepta que los tacos de la grande se vean algo mayores. | P24. |
+| D33 | Tres mutaciones (Golden, Crystal, Shadow), visibles con la bestia dormida. | P25. |
+| D34 | La primera criatura es la Meadow Snoozer. | P30. |
+| D35 | Criterio de rendimiento mientras no haya teléfono real: Galaxy A06 simulado en Studio a 30 fotogramas por segundo con el peor caso a la vista. Se repite en un teléfono real cuando el equipo lo elija. | P31. |
+| D36 | Sin contorno negro, ni en el juego ni en las láminas: la lámina enseña lo que verá el jugador. | P33. |
+| D37 | Cuerpos de tonos naturales y algo apagados; el color vivo se reserva para el rasgo que brilla. | P34. |
+| D38 | Ojos al despertar: hundidos, de un solo color brillante, con ceño, sin pupila ni destellos. Dormida, una línea cerrada. | P35. |
+| D39 | En el corral las bestias están despiertas y caminan por todo el corral. Añade la animación de caminar. | P37, corregida por el usuario. |
+| D40 | Un GIF más con la criatura dando la vuelta completa. | P38. |
+| D41 | El usuario pide una criatura de dos formas: pide ideas al agente, o da una referencia mucho más completa que una línea. | P40, corregida por el usuario. |
+| D42 | Tres puertas de aprobación por criatura: la línea del bestiario, la silueta esculpida en gris y la versión con color y animaciones. | P28. |
+| D43 | Al usuario le llega solo la versión que el agente da por buena, junto a la anterior para comparar. | P29. |
+| D44 | Una corrección general se escribe como regla en la skill y se le enseña al usuario en una línea; una particular se queda en la ficha. | P42. |
+| D45 | Se registra cuántas rondas necesita cada criatura hasta la aprobación; la meta es que cada una necesite menos que la anterior. | P43. |
+| D46 | Una criatura hasta aprobar la primera; después, hasta tres en paralelo. | P41. |
+| D47 | Las reglas del tamaño en el juego (peso, monedas, frecuencia) se deciden en la spec 001 con la simulación de balance. | P45. |
+| D48 | Sin variedad entre individuos en la primera versión. | P46. |
+| D49 | Sin imágenes de concepto obligatorias: la silueta en gris hace ese papel. Una referencia del usuario manda sobre todo lo demás. | P39. |
+| D50 | El generador saca un retrato por criatura y por mutación. Usarlo en la interfaz se decide después. | P26. |
+| D51 | El sonido queda fuera del generador. | P27. |
+| D52 | El contraste entre las bestias esculpidas y el mundo de bloques lisos se acepta por ahora. | P36. |
+
+## Del constructor
+
+| Decisión | Regla | Motivo | Coste si es un error |
+|---|---|---|---|
+| D53 | Dos niveles de dibujo: de cerca, piezas y animación; de lejos o en Low, una sola pieza con la pose congelada. | El peor caso son unas 120 bestias a la vista (cuatro corrales de 30 más las del campo). | Se ajusta la distancia de cambio o se quita el nivel lejano. |
+| D54 | Presupuesto de partida: ocho piezas y 5.000 triángulos por criatura de cerca, una textura de taco de 512 px compartida y el color en los vértices. La prueba P2 lo mide y lo fija. | Regla 8 de rendimiento de la guía. | Se cambia la resolución de la rejilla y se regeneran las criaturas. |
+| D55 | La ficha es la verdad: un archivo por criatura con medidas en studs, anatomía, paleta, huesos, postura de dormir y animaciones. Una imagen de referencia se traduce a la ficha. | Sin ficha numérica no hay generación repetible. | Ninguno. |
+| D56 | El generador mide lo medible (altura frente al personaje, proporción cabeza/cuerpo, colores, triángulos, piezas) y no entrega una criatura que incumpla una regla de la skill. | Ahorra rondas al usuario. | Una regla mal escrita bloquea criaturas válidas; se corrige la regla. |
+| D57 | `Stir` sustituye al giro de cuerpo entero de hoy. Todas las animaciones se repiten en bucle salvo `Awake`. El cambio entre dos se funde en 0,2 s. | Coherencia con el juego actual. | Bajo: son datos. |
+| D58 | Las mutaciones son piezas añadidas a la criatura base más un cambio de color hecho en el cliente. Si el tinte no funciona sobre el color de los vértices, P2 decide la alternativa. | Evita triplicar las mallas subidas. | Hay que subir un juego de mallas por mutación. |
+| D59 | El modelo nace centrado en el cuerpo del servidor y mirando al frente. El tamaño del cuerpo sale de la ficha; con el tamaño de la bestia se escalan juntos dibujo y cuerpo. | Evita rehacer fichas. | Se recolocan los modelos. |
+| D60 | «Idéntica» significa misma rejilla de ladrillos y mismos datos exportados. Un cambio del generador que los altere es una regresión; cambiar de versión de Blender no. | Define qué protege la prueba de regresión. | Ninguno. |
+| D61 | El dibujante de criaturas del cliente es de esta spec: Luau estricto, con pruebas y bajo `lune run tools/check`. | Sin él H1 no llega al juego. | Ninguno. |
+| D62 | Las mallas las sube el agente por Open Cloud a la cuenta donde están los iconos, por tandas, cuando una criatura pasa su tercera puerta. | D24. | Una malla rechazada por moderación se regenera. |
+| D63 | Sin código del pack: todo se escribe desde cero. Sus ejemplos se miran y no se redistribuyen. | El pack no trae licencia (auditoría, informe 03). | Ninguno. |
+| D64 | Generador, fichas, skill y resultados aprobados viven en este repositorio. Las versiones intermedias se quedan fuera de git. | D09 y D10. | Ninguno. |
+| D65 | Una criatura es un conjunto de piezas rígidas, una por hueso, que el cliente mueve con los datos de cada animación. Sin piel y sin `Humanoid`. | Regla 1 de rendimiento de la guía; es como el juego dibuja ya las bestias. | Las articulaciones se ven cortadas al doblarse mucho; la alternativa es malla con piel, que P2 puede medir. |
