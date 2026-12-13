@@ -51,6 +51,8 @@ local ctx: ServerContext
 local connections = Trove.new()
 -- The open sessions, which the check loop goes over.
 local sessions: { [Session]: true } = {}
+-- Where each session's player was at the last check, for when the character is gone.
+local lastSeen: { [Session]: Vector3 } = {}
 local lastCheck = 0
 
 -- Tells the client of `session` what its pen holds, a copy of each entry.
@@ -73,11 +75,22 @@ local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
 	end
 end
 
--- Where a beast the player of `session` lets go lands: at the player, or where it was.
+-- Where a beast the player of `session` lets go lands: at the player, where the player was last
+-- seen, or where the beast was.
 local function dropPoint(session: Session, beastId: string): Vector3
-	local position = ctx.Movement.positionOf(session)
+	local position = ctx.Movement.positionOf(session) or lastSeen[session]
 	local beast = ctx.Beasts.get(beastId)
 	return position or (if beast then beast.position else Vector3.zero)
+end
+
+-- Lets `beastId` go from the arms of `session`, awake or asleep. Returns false, and counts it,
+-- when Beasts refuses: the beast was no longer Carried.
+local function letGo(session: Session, beastId: string, awake: boolean): boolean
+	if ctx.Beasts.release(beastId, dropPoint(session, beastId), session.userId, awake) then
+		return true
+	end
+	Log.count(SCOPE, "release_failed")
+	return false
 end
 
 -- Puts a beast Capture loaded into the arms of the player of `session`. One that was loose comes
@@ -106,15 +119,17 @@ local function freeSlots(session: Session): number
 end
 
 -- The beast `beastId` woke up in the arms of `session`: it gets away, awake, where the player is.
+-- A beast that was no longer Carried leaves the arms without an escape.
 local function escape(session: Session, beastId: string)
-	local position = dropPoint(session, beastId)
-	Meters.remove(session, beastId)
-	ctx.Beasts.release(beastId, position, session.userId, true)
+	if not Meters.remove(session, beastId) or not letGo(session, beastId, true) then
+		return
+	end
 	beastEscaped:Fire(session, beastId)
 	endIfEmpty(session, "lost")
 end
 
--- Moves what `session` carries into its pen.
+-- Moves what `session` carries into its pen. A beast the pen cannot take because it was no longer
+-- Carried leaves the arms too, and is counted.
 local function deliver(session: Session)
 	local profile = session.profile
 	if profile == nil or Meters.count(session) == 0 then
@@ -123,10 +138,12 @@ local function deliver(session: Session)
 	local deliveredIds = {}
 	for _, beastId in Meters.ids(session) do
 		local beast = ctx.Beasts.get(beastId)
+		Meters.remove(session, beastId)
 		if beast and ctx.Beasts.apply(beastId, "Delivered") then
 			table.insert(profile.beasts, { species = beast.species, mutation = beast.mutation })
 			table.insert(deliveredIds, beastId)
-			Meters.remove(session, beastId)
+		else
+			Log.count(SCOPE, "deliver_failed")
 		end
 	end
 	if #deliveredIds == 0 then
@@ -143,8 +160,7 @@ local function deliver(session: Session)
 end
 
 -- Holds the bars of `session` in the player's own delivery zone, and delivers there.
-local function checkZone(session: Session)
-	local position = ctx.Movement.positionOf(session)
+local function checkZone(session: Session, position: Vector3?)
 	local inside = position ~= nil
 		and session.profile ~= nil
 		and ctx.World.isInDeliveryZone(session, position)
@@ -155,10 +171,12 @@ local function checkZone(session: Session)
 	end
 end
 
--- The one loop of the module: captures every frame; bars, zones and Calm a few times per second.
+-- The one loop of the module: captures and Calm moves every frame; bars, zones and Calm
+-- completions a few times per second.
 -- A bar that reached 0 gets away before a Calm completes on it.
 local function check()
 	Capture.check()
+	Calm.watch()
 	local now = ctx.deps.clock()
 	if now - lastCheck < CHECK_SECONDS then
 		return
@@ -166,10 +184,12 @@ local function check()
 	lastCheck = now
 	debug.profilebegin(SCOPE)
 	for session in sessions do
+		local position = ctx.Movement.positionOf(session)
+		lastSeen[session] = position or lastSeen[session]
 		for _, beastId in Meters.update(session) do
 			escape(session, beastId)
 		end
-		checkZone(session)
+		checkZone(session, position)
 	end
 	Calm.check()
 	debug.profileend()
@@ -192,16 +212,17 @@ local function track(session: Session)
 	Calm.track(session)
 	session.trove:Add(function()
 		Calm.forget(session)
-		local ids = Meters.clear(session)
-		for _, beastId in ids do
-			ctx.Beasts.release(beastId, dropPoint(session, beastId), session.userId, false)
+		local dropped = 0
+		for _, beastId in Meters.clear(session) do
+			dropped += if letGo(session, beastId, false) then 1 else 0
 		end
-		if #ids > 0 then
+		if dropped > 0 then
 			tripEnded:Fire(session, "lost")
 		end
 		Meters.forget(session)
 		Capture.forget(session)
 		sessions[session] = nil
+		lastSeen[session] = nil
 	end)
 end
 

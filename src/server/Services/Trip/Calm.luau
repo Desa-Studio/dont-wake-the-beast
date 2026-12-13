@@ -16,9 +16,9 @@ type ActionResult = Context.ActionResult
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
--- A Calm in progress: whose cargo it calms, where its player stood and when it completes, on the
--- clock the clients share.
-type Calming = { target: Session, origin: Vector3, endsAt: number }
+-- A Calm in progress: whose cargo it calms, where its player stood, and when it started and
+-- completes, on the clock the clients share.
+type Calming = { target: Session, origin: Vector3, startedAt: number, endsAt: number }
 
 local Calm = {}
 
@@ -81,8 +81,9 @@ local function refusal(session: Session, target: Session?): string?
 	return nil
 end
 
--- Ends the Calm of `session`: the calmed bars fall again, and a completed Calm raises the lowest
--- one and spends a charge.
+-- Ends the Calm of `session`: the calmed bars fall again. A completed Calm raises the lowest one
+-- and spends a charge; one that did not complete takes from the bars what they would have lost
+-- without it (decision D59), so that cancelling and starting again never keeps a bar stopped.
 local function stop(session: Session, completed: boolean)
 	local calming = calms[session]
 	if calming == nil then
@@ -95,6 +96,9 @@ local function stop(session: Session, completed: boolean)
 		publishCharges(session)
 	end
 	Meters.hold(calming.target, -1)
+	if not completed then
+		Meters.drain(calming.target, Meters.now() - calming.startedAt)
+	end
 	ctx.PlayerStateSync.set(session, "calm", nil)
 end
 
@@ -152,8 +156,9 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 	if code or target == nil or origin == nil then
 		return Result.fail(code or "not_available")
 	end
-	local endsAt = Meters.now() + Config.CalmSeconds
-	calms[session] = { target = target, origin = origin, endsAt = endsAt }
+	local startedAt = Meters.now()
+	local endsAt = startedAt + Config.CalmSeconds
+	calms[session] = { target = target, origin = origin, startedAt = startedAt, endsAt = endsAt }
 	Meters.hold(target, 1)
 	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = args.targetUserId }
 	ctx.PlayerStateSync.set(session, "calm", view)
@@ -166,13 +171,21 @@ function Calm.cancel(session: Session, _args: ActionArgs): ActionResult
 	return Result.ok(true)
 end
 
--- Completes every Calm that lasted CalmSeconds and cancels every one that cannot go on.
-function Calm.check()
-	local now = Meters.now()
+-- Cancels every Calm that cannot go on. Runs every frame: a step out of place and back between
+-- two checks is still a step.
+function Calm.watch()
 	for session, calming in calms do
 		if not holds(session, calming) then
 			stop(session, false)
-		elseif now >= calming.endsAt then
+		end
+	end
+end
+
+-- Completes every Calm that lasted CalmSeconds.
+function Calm.check()
+	local now = Meters.now()
+	for session, calming in calms do
+		if now >= calming.endsAt then
 			stop(session, true)
 		end
 	end

@@ -1,0 +1,218 @@
+--!strict
+-- Tests for Trip, a Calm that does not complete: moving, CalmCancel, a target out of reach or a
+-- player who leaves end it without spending, and the bar loses what it would have lost without
+-- the Calm (decision D59).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+type Harness = ServerHarness.Harness
+type Session = Context.Session
+
+local SPECIES = "meadow_common"
+local DRAIN = BeastRegistry.get(SPECIES).sleepDrain
+-- Where the players stand, far from every plot: each one 6 studs further along x.
+local MEADOW = Vector3.new(0, 3, -200)
+local SPACING = 6
+-- A step a little longer than the check of Trip (0.2 s), so that it always runs one.
+local CYCLE_SECONDS = 0.25
+-- One frame of the harness, shorter than the check of Trip.
+local FRAME_SECONDS = 1 / 60
+
+-- The users of the tests: A and B stand 6 studs apart.
+local A = 8000000001
+local B = 8000000002
+
+local h: Harness
+
+-- Where the player `userId` enters.
+local function spotOf(userId: number): Vector3
+	return MEADOW + Vector3.new((userId % 10) * SPACING, 0, 0)
+end
+
+-- The player `userId` enters next to a new beast and captures it.
+local function carry(harness: Harness, userId: number): (Player, Session, string)
+	local player, session = ServerHarness.enter(harness, userId, spotOf(userId))
+	local beastId = harness.ctx.Beasts.spawn(SPECIES, spotOf(userId) + Vector3.new(0, 0, 2))
+	local args = { beastId = beastId }
+	assert(ServerHarness.act(harness, session, "CaptureStart", args).ok, "expected a capture")
+	harness.clock:advance(2)
+	assert(ServerHarness.act(harness, session, "CaptureFinish", args).ok, "expected a capture")
+	return player, session, beastId
+end
+
+-- The first bar the player of `session` carries, at the harness's time.
+local function meter(session: Session): number
+	return SleepRules.meterAt(h.ctx.Trip.metersOf(session)[1], h.clock:now())
+end
+
+-- How fast the first bar of `session` falls now.
+local function rateOf(session: Session): number
+	return h.ctx.Trip.metersOf(session)[1].rate
+end
+
+-- Runs the harness until the lowest bar of `session` is `value`.
+local function barAt(harness: Harness, session: Session, value: number)
+	ServerHarness.run(harness, (meter(session) - value) / rateOf(session))
+end
+
+local function calm(session: Session, target: number?): Context.ActionResult
+	return ServerHarness.act(h, session, "CalmStart", { targetUserId = target })
+end
+
+local function cycle()
+	ServerHarness.step(h, CYCLE_SECONDS)
+end
+
+beforeEach(function()
+	jest.resetModules()
+	h = ServerHarness.boot()
+end)
+
+afterEach(function()
+	ServerHarness.destroy(h)
+end)
+
+describe("Trip Calm cancelled", function()
+	it("moving before 2 s cancels Calm and keeps the charge (E04)", function()
+		local player, session = carry(h, A)
+		barAt(h, session, 20)
+		local from = h.clock:now()
+		calm(session)
+		ServerHarness.run(h, 1)
+		ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(2, 0, 0))
+		cycle()
+		ServerHarness.step(h, CYCLE_SECONDS)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(2)
+		expect(ServerHarness.lastState(h, player, "calm")).toBeNil()
+		expect(meter(session)).toBeCloseTo(20 - DRAIN * (h.clock:now() - from))
+		expect(rateOf(session)).toBe(DRAIN)
+	end)
+
+	it("CalmCancel stops a Calm in progress without spending", function()
+		local _, session = carry(h, A)
+		barAt(h, session, 50)
+		calm(session)
+		ServerHarness.run(h, 0.5)
+		expect(ServerHarness.act(h, session, "CalmCancel", {}).ok).toBe(true)
+		ServerHarness.run(h, 3)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(2)
+		expect(rateOf(session)).toBe(DRAIN)
+	end)
+
+	it("leaving the tolerance and coming back between two checks cancels Calm", function()
+		local player, session = carry(h, A)
+		barAt(h, session, 50)
+		calm(session)
+		cycle()
+		ServerHarness.moveTo(h, player, spotOf(A) + Vector3.new(2, 0, 0))
+		ServerHarness.step(h, FRAME_SECONDS)
+		ServerHarness.moveTo(h, player, spotOf(A))
+		ServerHarness.run(h, 3)
+		expect(h.ctx.Trip.calmChargesOf(session)).toBe(2)
+	end)
+end)
+
+describe("Trip Calm cancelled gives back the drain (D59)", function()
+	it("a cancelled Calm leaves the bar where it would have been without it", function()
+		local _, session = carry(h, A)
+		barAt(h, session, 50)
+		local from = h.clock:now()
+		calm(session)
+		ServerHarness.run(h, 1.7)
+		ServerHarness.act(h, session, "CalmCancel", {})
+		expect(meter(session)).toBeCloseTo(50 - DRAIN * (h.clock:now() - from))
+	end)
+
+	it("restarting Calm over and over gains nothing over 6 s", function()
+		local _, session = carry(h, A)
+		barAt(h, session, 50)
+		local from = h.clock:now()
+		for _ = 1, 4 do
+			expect(calm(session).ok).toBe(true)
+			ServerHarness.run(h, 1.5)
+			ServerHarness.act(h, session, "CalmCancel", {})
+		end
+		expect(meter(session)).toBeCloseTo(50 - DRAIN * (h.clock:now() - from))
+	end)
+
+	it("a cancel that empties the bar lets the beast get away once", function()
+		local _, session, id = carry(h, A)
+		local escaped = {}
+		h.ctx.Trip.BeastEscaped:Connect(function(_session: Session, beastId: string)
+			table.insert(escaped, beastId)
+		end)
+		barAt(h, session, 2)
+		calm(session)
+		ServerHarness.run(h, 1.5)
+		ServerHarness.act(h, session, "CalmCancel", {})
+		cycle()
+		cycle()
+		expect(escaped).toEqual({ id })
+	end)
+end)
+
+describe("Trip Calm when someone goes", function()
+	it("a target who leaves cancels the help and the helper keeps the charge", function()
+		local targetPlayer, target = carry(h, A)
+		local helperPlayer, helper = ServerHarness.enter(h, B, spotOf(B))
+		barAt(h, target, 40)
+		expect(calm(helper, A).ok).toBe(true)
+		ServerHarness.run(h, 1)
+		h.players:leave(targetPlayer)
+		expect(calm(helper)).toEqual({ ok = false, code = "nothing_to_calm" })
+		ServerHarness.run(h, 3)
+		expect(h.ctx.Trip.calmChargesOf(helper)).toBe(2)
+		expect(ServerHarness.lastState(h, helperPlayer, "calm")).toBeNil()
+	end)
+
+	it("a helper who walks away cancels the help and the target's bar falls again", function()
+		local _, target = carry(h, A)
+		local helperPlayer, helper = ServerHarness.enter(h, B, spotOf(B))
+		barAt(h, target, 40)
+		expect(calm(helper, A).ok).toBe(true)
+		ServerHarness.run(h, 1)
+		ServerHarness.moveTo(h, helperPlayer, spotOf(B) + Vector3.new(10, 0, 0))
+		ServerHarness.run(h, 3)
+		expect(h.ctx.Trip.calmChargesOf(helper)).toBe(2)
+		expect({ rateOf(target), meter(target) < 40 }).toEqual({ DRAIN, true })
+	end)
+
+	it("a target who walks farther than 8 studs cancels the help", function()
+		local targetPlayer, target = carry(h, A)
+		local _, helper = ServerHarness.enter(h, B, spotOf(B))
+		barAt(h, target, 40)
+		expect(calm(helper, A).ok).toBe(true)
+		ServerHarness.run(h, 1)
+		ServerHarness.moveTo(h, targetPlayer, spotOf(A) - Vector3.new(10, 0, 0))
+		ServerHarness.run(h, 3)
+		expect(h.ctx.Trip.calmChargesOf(helper)).toBe(2)
+		expect({ rateOf(target), meter(target) < 40 }).toEqual({ DRAIN, true })
+	end)
+end)
+
+describe("Trip Calm when the one calming goes", function()
+	it("a player who leaves while calming spends nothing", function()
+		local _, target = carry(h, A)
+		local helperPlayer, helper = ServerHarness.enter(h, B, spotOf(B))
+		barAt(h, target, 40)
+		expect(calm(helper, A).ok).toBe(true)
+		ServerHarness.run(h, 1)
+		local set = jest.spyOn(h.ctx.PlayerStateSync, "set")
+		h.players:leave(helperPlayer)
+		ServerHarness.run(h, 3)
+		expect(set).never.toHaveBeenCalledWith(helper, "calmCharges", 1)
+		expect({ rateOf(target), meter(target) < 40 }).toEqual({ DRAIN, true })
+	end)
+end)

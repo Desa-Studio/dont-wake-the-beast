@@ -34,6 +34,7 @@ local h: Harness
 local escaped: { string }
 local ended: { TripTypes.EndReason }
 local started: number
+local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 
 -- The player of `session` captures a new beast next to where they stand.
 local function grab(harness: Harness, session: Session): string
@@ -112,6 +113,7 @@ end
 beforeEach(function()
 	jest.resetModules()
 	h = ServerHarness.boot()
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	listen()
 end)
 
@@ -132,13 +134,24 @@ describe("Trip escape", function()
 	end)
 
 	it("escapes once when a bump and the drain empty the bar in the same check", function()
-		local _, session = carry(h, 8000000001)
-		barAt(h, session, 3)
+		local _, session, id = carry(h, 8000000001)
+		barAt(h, session, 0.1)
+		bump(session, "pothole")
+		cycle()
 		bump(session, "pothole")
 		cycle()
 		cycle()
-		expect(#escaped).toBe(1)
-		expect(#ended).toBe(1)
+		expect(escaped).toEqual({ id })
+		expect(ended).toEqual({ "lost" })
+	end)
+
+	it("reports no escape for a beast that could not be let go, and counts it", function()
+		local _, session, id = carry(h, 8000000001)
+		h.ctx.Beasts.apply(id, "Cancelled")
+		ServerHarness.run(h, 100 / DRAIN)
+		cycle()
+		expect({ escaped, ended, h.ctx.Trip.cargoOf(session) }).toEqual({ {}, {}, {} })
+		expect(Log.counter("Trip", "release_failed")).toBe(1)
 	end)
 end)
 
@@ -165,6 +178,16 @@ describe("Trip end of a trip", function()
 			expect(saved and #saved.beasts).toBe(1)
 		end
 	)
+
+	it("drops the cargo where the player was last seen when the character is gone", function()
+		local player, _, id = carry(h, 8000000001)
+		ServerHarness.moveTo(h, player, MEADOW + Vector3.new(30, 0, 10))
+		cycle()
+		local character = assert(player.Character, "expected a character")
+		character:Destroy()
+		h.players:leave(player)
+		expect(recordOf(id).position).toEqual(Vector3.new(MEADOW.X + 30, GROUND, MEADOW.Z + 10))
+	end)
 
 	it("starts a trip with the first beast and ends it when the cargo is empty again", function()
 		local player = carry(h, 8000000001)

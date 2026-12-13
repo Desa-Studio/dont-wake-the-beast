@@ -22,6 +22,7 @@ del 2026-12-11.
   [plan-s2.md](plan-s2.md#decisiones-propuestas); cada una la escribe aquí la tarea que la
   implementa.
 - **D58** la tomó el usuario el 2026-12-13, al responder las preguntas del plan del sprint 2.
+- **D59** sale de la revisión con contexto limpio de R001-T027, el 2026-12-13.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -714,3 +715,23 @@ Decisión del usuario el 2026-12-13, al responder las cuatro preguntas abiertas 
 - **Coste si es un error:** cada regla es un valor de configuración o una regla aislada de `Trip`
   o del HUD. Quitar la pausa del `Calm` cambia la prueba de E04 y obliga a pedir el `Calm` antes,
   con la barra más alta.
+
+## D59 · Un `Calm` cancelado no congela la barra
+
+Decisión de constructor tomada en la revisión de R001-T027. Completa D58.
+
+- **Problema:** con la pausa de D58, empezar un `Calm`, cancelarlo antes de los 2 s y volver a
+  empezarlo (el límite de `CalmStart`, `{ 2, 2 }`, lo permite) dejaba la barra detenida sin gastar
+  nunca una carga, también la de otro jugador.
+- **Regla:** un `Calm` que termina sin completarse (el que calma se mueve, pulsa `CalmCancel` o
+  sale; el destino sale, se aleja más de `CalmDistance` o se queda sin carga) devuelve lo que la
+  barra habría bajado: al soltar su causa, cada barra de la carga calmada pierde
+  `baseRate · (ahora − inicio del Calm)`, por `SleepRules.bump`, sin bajar de 0. Si así llega a 0,
+  la bestia escapa por el camino normal, una sola vez.
+- **Regla:** un `Calm` completado sigue D58: la barra estuvo detenida y sube `CalmGain`.
+- **Regla:** el movimiento del que calma y la distancia al destino se comprueban en cada fotograma,
+  como la captura en curso; la compleción, en el ciclo de 0,2 s.
+- **Coste si es un error:** si dos causas detienen la misma barra a la vez (dos `Calm`, o un `Calm`
+  en la zona propia), cancelar una le quita también el tiempo que la otra la habría detenido. Con
+  `ArmSlots = 1` y la entrega inmediata del sprint 2 el caso es raro; afinarlo es guardar por barra
+  el tiempo detenido solo por cada causa.

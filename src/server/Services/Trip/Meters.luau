@@ -154,6 +154,20 @@ function Meters.bump(session: Session, loss: number)
 	publish(session, cargo)
 end
 
+-- Takes from every bar of `session` what its species' drain takes in `seconds`: what a Calm that
+-- did not complete held back (decision D59). Never below 0.
+function Meters.drain(session: Session, seconds: number)
+	local cargo = cargos[session]
+	if cargo == nil or #cargo.bars == 0 then
+		return
+	end
+	local now = Meters.now()
+	for _, bar in cargo.bars do
+		bar.state = SleepRules.bump(bar.state, now, bar.baseRate * math.max(0, seconds))
+	end
+	publish(session, cargo)
+end
+
 -- Adds `delta` (1 or -1) to the causes that stop the bars of `session`: a bar stops with the
 -- first cause and falls again at its species' drain once the last one is gone.
 function Meters.hold(session: Session, delta: number)
