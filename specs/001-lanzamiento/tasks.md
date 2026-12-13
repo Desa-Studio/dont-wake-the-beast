@@ -369,10 +369,10 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T023 · Contratos del sprint 2: acciones, claves de estado, tipos y módulos
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T022
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T022, R001-T100
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Types/`, `src/shared/Config/Trip.luau`, `src/shared/Config/Movement.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement.luau`, `src/server/Services/Beasts.luau`, `src/server/Services/Trip.luau`, `src/client/Controllers/NetClient.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/Controllers/Carry.luau`, `src/client/Controllers/TripControls.luau`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/client/ClientHarness.luau`, `tests/server/Services/Movement.spec.luau`, `tests/client/Controllers/NetClient.spec.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/client/UI/App.spec.luau`, `specs/001-lanzamiento/decisions.md`
+- **Alcance:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Types/`, `src/shared/Config/Trip.luau`, `src/shared/Config/Movement.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement.luau`, `src/server/Services/Beasts.luau`, `src/server/Services/Trip.luau`, `src/client/Controllers/NetClient.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/Controllers/Carry.luau`, `src/client/Controllers/TripControls.luau`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/client/ClientHarness.luau`, `tests/server/ServerHarness.luau`, `tests/server/Services/Movement.spec.luau`, `tests/client/Controllers/NetClient.spec.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/client/UI/App.spec.luau`, `specs/001-lanzamiento/decisions.md`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Acciones CalmStart (con jugador destino opcional), CalmCancel y SprintSet declaradas con esquema y límite de frecuencia
@@ -384,6 +384,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Cada módulo y cada pantalla nuevos existen como esqueleto registrado, con sus rellenos tipados, y el juego arranca sin errores
   - ServerContext y ClientContext incluyen los módulos nuevos, tipados
   - Movement.setSprint e isSprinting guardan la bandera de Sprint por sesión; NetClient.Noticed entrega los avisos de tropiezo válidos
+  - Hazards en el BOOT_ORDER de tests/server/ServerHarness.luau, con serverTime y seed en sus dependencias
 - **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
 
 ### R001-T024 · SleepRules: barra en función del tiempo, tropiezos y estados
@@ -397,7 +398,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - meterAt(state, now) = valor − ritmo × (now − instante), nunca menor que 0 ni mayor que 100; con now anterior al instante devuelve el valor
   - bump(state, now, loss) y calm(state, now) devuelven un estado nuevo con el instante al día; Calm suma 35 con tope en 100
   - stateOf(meter): dormida por encima de 30, inquieta de 30 a más de 0, despierta en 0
-  - pause y resume congelan y reanudan la barra, para la zona de entrega y para Calm
+  - pause y resume congelan y reanudan la barra, para la zona de entrega
   - El ritmo admite un factor de reducción, que usará Soft Grip
   - Mismas entradas, misma salida: ninguna lectura de reloj ni de azar dentro del módulo
 - **Verificación:** `lune run tools/check` completo
@@ -450,7 +451,9 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Trip.cancel(session) hace desaparecer la carga sin soltarla
   - El cliente recibe valor, instante y ritmo de cada barra solo cuando cambian
   - CalmStart con otro jugador como destino, a 8 studs o menos, gasta una carga propia y suma 35 a la barra más baja de la carga de ese jugador; ninguna acción baja la barra de otro
-  - Mientras dura un Calm, las barras de la carga calmada se detienen, de modo que una barra en 20 sube a 55 (E04); anotado como D55
+  - Calm suma 35 a la barra que haya cuando se completa, sin detenerla durante los 2 s (lectura literal; la alternativa es una pregunta abierta al usuario), de modo que una barra en 20 en ese instante sube a 55 (E04)
+  - CalmStart con todas las barras de la carga calmada en 100 se rechaza con nothing_to_calm sin gastar carga
+  - Las cargas de Calm no se guardan en el perfil, anotado como D55
   - Quien tropieza con carga recibe un aviso de tropiezo
   - Aplazados del sprint 1: pen publicado con copia de cada entrada, lastCheck desde el start, captura en curso comprobada cada fotograma, guardado fallido contado y distancia de captura medida en el plano XZ
 - **Verificación:** `lune run tools/check` completo; Play con dos clientes
@@ -460,7 +463,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T027, R001-T029
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/server/Services/Beasts/`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Capture.luau`, `src/shared/Rules/CaptureRules.luau`, `src/shared/Rules/BeastFsm.luau`, `src/shared/Rules/LooseRules.luau`, `tests/server/Services/Beasts.spec.luau`, `tests/server/Services/Beasts/`, `tests/server/Services/Trip/Loose.spec.luau`, `tests/shared/Rules/CaptureRules.spec.luau`, `tests/shared/Rules/LooseRules.spec.luau`
+- **Alcance:** `src/server/Services/Beasts/`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Capture.luau`, `src/shared/Rules/CaptureRules.luau`, `src/shared/Rules/BeastFsm.luau`, `src/shared/Rules/LooseRules.luau`, `tests/server/Services/Beasts.spec.luau`, `tests/server/Services/Beasts/`, `tests/server/Services/Trip/Loose.spec.luau`, `tests/shared/Rules/CaptureRules.spec.luau`, `tests/shared/Rules/LooseRules.spec.luau`, `specs/001-lanzamiento/decisions.md`
 - **Escenarios:** E05, E06
 - **Aceptación:**
   - Una bestia suelta dura 10 s y desaparece; si estaba despierta corre por la zona, si no se queda donde cayó
@@ -475,6 +478,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Al morir con carga, la carga queda suelta y dormida donde murió el jugador
   - Meadow empieza con 5, 3, 2 y 1 bestias de sus cuatro especies, y los registros de bestias entregadas o desaparecidas se borran pasado un minuto
   - CaptureRules: el orden de comprobaciones tiene su prueba y holdSeconds no da una espera para un estado que no se captura
+  - Reaparición por punto con id nuevo anotada como D56
 - **Verificación:** `lune run tools/check` completo; Play con tres clientes para E05 y E06
 
 ### R001-T029 · Meadow: puntos de aparición, baches y detección en el servidor
@@ -494,6 +498,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Meadow tiene el ancho de la fila de corrales y el mapa tiene un muro invisible en cada borde
   - Hay un SpawnLocation de reserva en la plaza
   - World publica a cada cliente el número de su parcela y suelta su conexión de fotograma al terminar de construir
+  - Los baches forman un pasillo de filas entre las bandas y la plaza: un camino recto desde cualquier banda hasta la plaza cruza al menos 4, con cualquier semilla
 - **Verificación:** `lune run tools/check` completo; Play en el teléfono
 
 ### R001-T030 · Velocidad real en el servidor y rechazo del movimiento imposible
@@ -501,7 +506,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S2 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T029, R001-T100
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/server/Services/Movement/`, `tests/server/Services/Movement.spec.luau`, `tests/server/Services/Movement/`, `tests/fakes/FakeTrip.luau`, `tests/fakes/FakePlayers.luau`
+- **Alcance:** `src/server/Services/Movement/`, `tests/server/Services/Movement.spec.luau`, `tests/server/Services/Movement/`, `tests/fakes/FakeTrip.luau`, `tests/fakes/FakePlayers.luau`, `specs/001-lanzamiento/decisions.md`
 - **Escenarios:** E09
 - **Aceptación:**
   - La velocidad del personaje sale de MovementRules con el Speed fijo, el peso de la carga, Sprint y el estado inquieto, y se escribe solo cuando cambia
@@ -509,6 +514,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Un desplazamiento imposible con carga se corrige y suma un aviso; tres avisos en 10 s llaman a Trip.cancel y quedan registrados
   - Los primeros instantes tras reaparecer y los teletransportes de Movement.teleport no cuentan como aviso
   - Un Humanoid que llega tarde recibe la velocidad de la sesión
+  - Vigía de movimiento anotado como D57; cubre solo la parte de movimiento de E09, con desplazamientos hechos por el servidor
 - **Verificación:** `lune run tools/check` completo; Play: un personaje con carga empujado 60 studs desde el servidor tres veces en 10 s pierde la carga
 
 ### R001-T031 · HUD del viaje: barra Sleep, Calm, Sprint e indicador de peso
@@ -516,7 +522,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T023, R001-T025, R001-T026, R001-T099
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/client/Controllers/TripControls.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Primitives/ProgressBar.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/TripControls.spec.luau`, `tests/client/Controllers/BeastView.spec.luau`, `tests/client/UI/Hud/`, `tests/client/UI/World/`, `tests/client/UI/Primitives/ProgressBar.spec.luau`
+- **Alcance:** `src/client/Controllers/TripControls.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Primitives/ProgressBar.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/TripControls.spec.luau`, `tests/client/Controllers/BeastView.spec.luau`, `tests/client/UI/Hud/`, `tests/client/UI/World/`, `tests/client/UI/Primitives/ProgressBar.spec.luau`, `assets/ui/make-icons.ps1`, `assets/ui/README.md`, `assets/ui/`
 - **Escenarios:** E04, E13
 - **Aceptación:**
   - La barra Sleep baja de forma continua usando SleepRules.meterAt y cambia de aspecto al pasar a inquieta
@@ -534,7 +540,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T031
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Config/BeastLook.luau`, `src/client/Controllers/Carry/`, `src/client/Controllers/BeastView/`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`, `src/client/UI/Hud/CaptureButton.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/`, `tests/client/UI/Hud/CaptureButton.spec.luau`
+- **Alcance:** `src/shared/Config/BeastLook.luau`, `src/client/Controllers/Carry/`, `src/client/Controllers/BeastView/`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`, `src/client/UI/Hud/CaptureButton.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/`, `tests/client/UI/Hud/CaptureButton.spec.luau`, `assets/audio/README.md`
 - **Escenarios:** E05
 - **Aceptación:**
   - Las cuatro especies de Meadow tienen un aspecto propio de bloques con neón, generado desde Config.BeastLook
@@ -551,7 +557,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T028, R001-T030, R001-T032
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
+- **Alcance:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`, `docs/balance.md`, `specs/001-lanzamiento/decisions.md`
 - **Escenarios:** E02, E03, E04, E05, E06, E07
 - **Aceptación:**
   - Todas las tareas del sprint terminadas y la suite en verde en la rama principal

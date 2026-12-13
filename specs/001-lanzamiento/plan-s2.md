@@ -124,11 +124,37 @@ Ninguno cambia la spec ni las decisiones; la columna «Resolución» es lo que e
 | C4 | R001-T027, R001-T030 | Las dos fichas reclaman `Sprint`: T027 «Sprint» en el viaje, T030 «SprintSet cambia el estado» | R001-T023 da a `Movement` la bandera (`setSprint`, `isSprinting`, cuatro líneas); R001-T030 registra `SprintSet` y aplica la velocidad; R001-T027 dobla los tropiezos |
 | C5 | R001-T030 | «Según D40, corrige o impide el movimiento imposible». Con Server Authority el motor ya ignora la posición que escribe el cliente (D40 lo probó), y la guía de buenas prácticas de Roblox dice que Server Authority sustituye las comprobaciones de velocidad y teletransporte del servidor | Se mantiene un vigía mínimo, como pide la guía («Red y autoridad», regla 10) y la spec («Viaje cancelado»): mide la posición del propio servidor solo con carga, corrige y cuenta. Es una red contra fallos del servidor y empujones de física. Las pruebas en Studio teletransportan con `Movement.teleport` o sin carga |
 | C6 | R001-T031, R001-T032 | «La barra se calcula en el cliente con la misma regla que el servidor»: el reloj del servidor (`os.clock`) no lo ve el cliente | Dependencia nueva `serverTime` (`Workspace:GetServerTimeNow()`) en `ServerDeps` y `ClientDeps`; R001-T023 lo anota como D53 |
-| C7 | R001-T027 | E04 pide «con la barra en 20, `Calm` la sube a 55»: si la barra sigue bajando los 2 s, llega a 51,4 con `Meadow Snoozer` | La barra de la carga calmada se detiene mientras dura el `Calm` (propio o de quien ayuda) y se reanuda al terminar o cancelarse. R001-T027 lo anota como Dnn |
-| C8 | R001-T023 a R001-T030 | Dependencias que las fichas no declaran: T027 y T029 usan el arnés de R001-T100; T028 usa `SpawnRules` y los bordes de R001-T029; T031 usa `MovementRules` y las especies | `tasks.json` añade esas dependencias (tabla de [líneas](#líneas-y-dependencias)) |
+| C7 | R001-T027 | E04 pide «con la barra en 20, `Calm` la sube a 55», pero la barra sigue bajando durante los 2 s del `Calm` | Lectura literal de la spec: la barra no se detiene; `Calm` suma 35 al valor que la barra tiene cuando se completa, y la prueba de E04 pide `Calm` de modo que la barra valga 20 en ese instante. Detener la barra durante el `Calm` es una regla de balance que la spec no tiene: es la [pregunta abierta 1](#preguntas-abiertas-para-el-usuario) |
+| C8 | R001-T023 a R001-T030 | Dependencias que las fichas no declaran: T023 añade `Hazards` al arnés de R001-T100; T027, T029 y T030 usan ese arnés; T028 usa `SpawnRules` y los bordes de R001-T029; T031 usa `MovementRules` y las especies | `tasks.json` añade esas dependencias (tabla de [líneas](#líneas-y-dependencias)) |
 | C9 | R001-T027, R001-T031, R001-T032 | Cada una pasa de las 400 líneas de cambio real de la lista de revisión | Cada una se entrega en dos commits, cada uno con su revisión; los pasos marcan el corte |
 | C10 | R001-T028 | «Una bestia capturada reaparece»: `BeastFsm` tiene `Gone → Respawned → Sleeping`, pero una bestia capturada acaba `Penned`, nunca `Gone` | Cada punto de aparición vuelve a poblarse 45 s después de la captura con una bestia nueva, de id nuevo. `Respawned` queda sin uso en este sprint; `BeastFsm` no cambia |
-| C11 | R001-T027 | «Dentro de la zona de entrega propia las barras se detienen»: en el sprint 2 la entrega vacía la carga en el mismo ciclo, así que la pausa no se ve | Se implementa la pausa; su prueba de servicio llega con el corral lleno (R001-T037), y aquí la cubre `SleepRules.spec` |
+| C11 | R001-T027 | «Dentro de la zona de entrega propia las barras se detienen»: en el sprint 2 nada puede quedarse en brazos dentro de la zona. La entrega aplica `Delivered`, que `BeastFsm` siempre permite desde `Carried`, en el mismo ciclo que detiene las barras, y una bestia despierta ya escapó en el camino (D32) | Se implementa la pausa y la cubre `SleepRules.spec` (`pause`, `resume`). Su prueba de servicio necesita una bestia que el corral no acepta, que solo existe con el corral lleno: llega en R001-T037 y está en la lista de [aplazados](#aplazados-que-no-entran-en-el-sprint-2) |
+
+## Decisiones propuestas
+
+Decisiones de constructor que este plan propone. Ninguna está en `decisions.md` todavía: la
+escribe, con el formato de la casa, la tarea que la implementa y en su mismo commit. El número es
+la propuesta; si al hacer el commit ya está tomado, se usa el siguiente libre y se corrige aquí.
+
+| Propuesta | Regla | La escribe |
+|---|---|---|
+| D53 · Reloj compartido del viaje | `serverTime` (`Workspace:GetServerTimeNow()`) en `ServerDeps` y `ClientDeps`; todo instante que viaja al cliente para calcular algo se mide con él; `deps.clock` sigue para lo que solo ve el servidor (C6) | R001-T023 |
+| D54 · Balance de partida de Meadow | Las cuatro especies, la curva de `Speed` y peso, las bandas y el pasillo de baches de este plan, como valores de partida que el control del viaje ajusta | R001-T026 |
+| D55 · Las cargas de `Calm` no se guardan | Empiezan en `CalmCharges` en cada sesión y se rellenan en el corral; la spec no las lista en «Guardado» | R001-T027 |
+| D56 · Reaparición por punto, con id nuevo | Cada punto de aparición se vuelve a poblar `RespawnSeconds` después de que su bestia se captura, con una bestia nueva de id nuevo en otro punto de su banda; `Gone → Respawned → Sleeping` de `BeastFsm` queda sin uso (C10) | R001-T028 |
+| D57 · Vigía de movimiento bajo Server Authority | El servidor vigila su propia posición del personaje solo con carga: más de `BaseWalkSpeed · MaxFactor · segundos + MoveSlack` (10) studs en XZ por comprobación corrige y cuenta un aviso, y `MoveWarnings` (3) avisos en `MoveWarnSeconds` (10) cancelan el viaje; no cuentan `RespawnGraceSeconds` (2) tras reaparecer ni `Movement.teleport` (C5) | R001-T030 |
+
+## Preguntas abiertas para el usuario
+
+Lo que decide el usuario, no el constructor. Hasta que responda, el plan sigue la columna «Por
+defecto».
+
+| # | Pregunta | Por defecto | Recomendación |
+|---|---|---|---|
+| 1 | ¿La barra se detiene mientras dura un `Calm` (2 s)? La spec no lo dice; E04 («con la barra en 20, `Calm` la sube a 55») se lee mejor si se detiene | No se detiene (lectura literal); la prueba de E04 pide `Calm` con la barra en 23,6 para que valga 20 al completarse | **Sí, que se detenga:** el jugador ve exactamente +35, como dice la spec, y quedarse quieto 2 s ya es el precio de `Calm`. Si dice sí, R001-T027 lo anota como su propio `Dnn` |
+| 2 | ¿El `Speed` del sprint 2 es el de un jugador nuevo (`FixedSpeed = 0`)? | 0 | Sí: el control del viaje prueba el primer viaje, que es el que tiene que divertir |
+| 3 | Si `LeftShift` (tecla de `Sprint`) activa el bloqueo del ratón de Roblox: ¿se apaga `StarterPlayer.EnableMouseLockOption` o se cambia la tecla? | Solo se pregunta si la prueba de R001-T031 muestra el choque | Mantener `LeftShift` y apagar el bloqueo del ratón: es la tecla de correr que esperan los jugadores |
+| 4 | ¿Ayudar con `Calm` a otro jugador exige no llevar carga propia? | No en el servidor; el HUD solo ofrece ayudar sin carga propia | Dejarlo así: el servidor no lo impide y la interfaz evita la confusión |
 
 ## Foco de revisión
 
@@ -138,7 +164,7 @@ indicada.
 1. **El cliente va por detrás del servidor:** la barra llega con un `at` posterior a la hora del
    cliente. `meterAt` devuelve el valor sin pasar de 100. Prueba en R001-T024.
 2. **El jugador sale o muere a mitad de un `Calm`, o lo hace el jugador al que ayudan:** nadie
-   gasta carga y las barras se reanudan. Pruebas en R001-T027 (salir) y R001-T028 (morir).
+   gasta carga y nada queda a medias en `calm`. Pruebas en R001-T027 (salir) y R001-T028 (morir).
 3. **Un tropiezo y el desgaste vacían la barra en el mismo ciclo:** la bestia escapa una sola vez
    y el viaje termina una vez. Prueba en R001-T027.
 4. **Una bestia suelta despierta corre hacia el borde:** nunca sale del mapa. Prueba en R001-T028.
@@ -198,28 +224,42 @@ barra más rápida y más daño», y que la `Common` frene a un jugador nuevo un
 | `meadow_rare` | Snorehorn | `Rare` | 35 | 2,4 | 12 | 8 |
 | `meadow_epic` | Thundernap | `Epic` | 70 | 3,0 | 18 | 20 |
 
-Qué da con `FixedSpeed = 0`, andando sin tropiezos desde el centro de su franja hasta la zona de
-entrega (unos 200, 260, 340 y 420 studs):
+Qué da con `FixedSpeed = 0`, desde el centro de la banda de cada especie (`x = 0`) hasta la zona
+de entrega de una parcela del centro de la fila. Con `WorldLayout`, la zona de entrega está en
+`z = 25` y `Meadow` empieza en `z = −60`, así que los centros de banda (0,30, 0,50, 0,70 y 0,885 de
+la longitud) quedan a 205, 285, 365 y 439 studs. Las columnas de baches cuentan los cuatro baches
+que todo camino recto cruza como mínimo (tabla de Meadow, abajo):
 
-| Especie | Velocidad | Tiempo | `Sleep` al llegar | Indicador |
-|---|---|---|---|---|
-| Meadow Snoozer | 14,7 studs/s (frena un 8 %) | 14 s | 76 | `reach` |
-| Dandy Dozer | 12,8 | 20 s | 55 | `reach` |
-| Snorehorn | 10,4 | 33 s | 22 | `tight` |
-| Thundernap | 5,6 (tope del 35 %) | 75 s | por debajo de 0 | `heavy` |
+| Especie | Velocidad | Tiempo | `Sleep` al llegar, sin baches | Con 4 baches andando (−32) | Indicador |
+|---|---|---|---|---|---|
+| Meadow Snoozer | 14,7 studs/s (frena un 8 %) | 13,9 s | 75 | 43 | `reach` |
+| Dandy Dozer | 12,8 | 22,3 s | 51 | 19 | `reach` |
+| Snorehorn | 10,4 | 35,1 s | 16 | se pierde sin `Calm` | `tight` |
+| Thundernap | 5,6 (tope del 35 %) | 78,4 s | por debajo de 0 | se pierde | `heavy` |
 
-E03 con la `Common`: 14 s de camino quitan unos 25 y tres baches con `Sprint` quitan 48, así que
-llega con unos 27, inquieta.
+- **El indicador cambia de una parcela a otra.** Las bestias se reparten ±176 studs a lo ancho y
+  las zonas de entrega van de x = −161 a x = +161, así que la distancia hasta la propia parcela
+  cambia hasta unos ±160 studs. Desde la parcela más lejana, la `Common` llega con 68 y la `Rare`
+  con 8. El indicador calcula con la parcela de cada jugador (clave `plot`).
+- **El indicador no cuenta los baches** (la spec lo define por `Speed` y peso). Andando, la
+  `Uncommon` llega inquieta y la `Rare` pide un `Calm`: esa es la decisión «cuándo gastar `Calm`»
+  del objetivo 2, y el control del viaje dice si pesa demasiado.
+- **E02** («camina sin tropiezos… llega dormida») se cumple aun cruzando los baches andando: 43.
+- **E03 con la `Common`:** con `Sprint` el camino dura 10 s y quita unos 18; los cuatro baches
+  mínimos quitan el doble, 64. Llega con unos 18, inquieta. Con tres baches llegaría con 34,
+  todavía dormida; por eso la regla de los baches garantiza cuatro, no tres.
 
 ### Meadow (R001-T029 y R001-T028)
 
 | Valor | Número | Origen | Dónde |
 |---|---|---|---|
-| Bandas de aparición a lo largo de la franja, desde la plaza | `Common` 0,05–0,30; `Uncommon` 0,30–0,55; `Rare` 0,55–0,75; `Epic` 0,75–0,95 | Partida (la spec pide «las más valiosas más lejos») | `Config.Biomes.Meadow.Species` |
+| Bandas de aparición a lo largo de la franja, desde la plaza | `Common` 0,20–0,40; `Uncommon` 0,40–0,60; `Rare` 0,60–0,80; `Epic` 0,80–0,97 | Partida (la spec pide «las más valiosas más lejos»; empiezan en 0,20 para dejar sitio al pasillo de baches) | `Config.Biomes.Meadow.Species` |
 | Bestias por especie | 5, 3, 2, 1 | Partida | `Config.Biomes.Meadow.Species` |
 | `EdgeMargin` (distancia mínima a los lados de la franja) | 8 studs | Partida | `Config.Biomes.Meadow` |
 | `RespawnShift` (distancia mínima entre el punto viejo y el nuevo) | 20 studs | Partida | `Config.Biomes.Meadow` |
-| Baches: número, lado, hueco mínimo entre ellos | 80, 10 studs, 4 studs | Partida | `Config.Biomes.Meadow.Potholes` |
+| Baches: el pasillo entre las bandas y la plaza | 8 filas de lado a lado entre 0,02 y 0,18 de la longitud (de 8 a 72 studs desde la plaza) | Partida | `Config.Biomes.Meadow.Potholes` (`Rows = 8`, `From = 0.02`, `To = 0.18`) |
+| Baches: tamaño y hueco | 10 studs de ancho (x) por 4 de fondo (z), con 6 studs de hueco entre dos de una fila (22 por fila, 176 en total) | Partida | `Config.Biomes.Meadow.Potholes` (`Width = 10`, `Depth = 4`, `Gap = 6`) |
+| Baches: lo que garantizan | Las filas van por pares, la segunda desplazada medio periodo (8 studs): como el hueco (6) es menor que el ancho (10), cada par tapa todo x, y un camino recto hacia la plaza desde cualquier banda cruza al menos 4 baches. La semilla elige el desfase de cada par | Partida; el mínimo de 4 sale de E03 (arriba) | `SpawnRules.potholes` |
 | Ancho de `Meadow` | El de la fila de corrales (368 studs) | Aplazado del sprint 1 («al ancho de la plaza») | `WorldLayout.biome` |
 | Altura de los muros del borde | 50 studs | Partida | `Config.World.EdgeHeight` |
 
@@ -241,19 +281,23 @@ llega con unos 27, inquieta.
 
 | Tarea | Depende de | Cambio frente a `plan.md` |
 |---|---|---|
-| R001-T023 | R001-T022 | — |
+| R001-T023 | R001-T022, R001-T100 | + R001-T100: añade `Hazards` al arnés, que tiene que existir |
 | R001-T099 (nueva) | R001-T022 | Nueva |
 | R001-T100 (nueva) | R001-T022 | Nueva |
 | R001-T024 | R001-T023 | — |
 | R001-T025 | R001-T023 | — |
 | R001-T026 | R001-T025 | — |
-| R001-T027 | R001-T024, R001-T026, R001-T100 | + R001-T100 |
+| R001-T027 | R001-T024, R001-T026, R001-T100 | + R001-T100 (ya implícita por R001-T023) |
 | R001-T028 | R001-T027, R001-T029 | + R001-T029 |
 | R001-T029 | R001-T026, R001-T100 | + R001-T100 |
 | R001-T030 | R001-T029, R001-T100 | + R001-T100 |
 | R001-T031 | R001-T023, R001-T025, R001-T026, R001-T099 | + R001-T025, R001-T026, R001-T099 |
 | R001-T032 | R001-T031 | — |
 | R001-T033 | R001-T028, R001-T030, R001-T032 | — |
+
+El primer día arrancan a la vez R001-T100 (línea B) y R001-T099 (línea C); R001-T023 (línea A)
+empieza cuando R001-T100 está en la rama, y todo lo demás espera a R001-T023. Mientras, la línea A
+puede preparar R001-T023 sin commit.
 
 Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 
@@ -264,7 +308,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   R001-T030.
 - `src/client/Controllers/BeastView/init.luau`: R001-T031 (`sleepingNear`) y después R001-T032,
   los dos en la línea C.
-- `tests/server/ServerHarness.luau`: lo crea R001-T100; los demás solo lo usan.
+- `tests/server/ServerHarness.luau`: lo crea R001-T100 y R001-T023 le añade `Hazards`; los demás
+  solo lo usan.
 
 ---
 
@@ -284,6 +329,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `tasks.json` y `tasks.md`.
 - [x] **Paso 3:** autorrevisión de writing-plans.
 - [x] **Paso 4: commit** `docs(001): plan detallado del sprint 2 (R001-T022)`.
+- [x] **Paso 4b:** revisión con contexto limpio y commit de sus correcciones,
+  `docs(001): correcciones de la revisión del plan del sprint 2 (R001-T022)`.
 - [ ] **Paso 5:** subir el plan a Linear (hito `001·S2`, R001-T099 y R001-T100 nuevas, bloqueos
   nuevos) como pide `AGENTS.md`, y anotar aquí los identificadores de las dos issues nuevas.
 - [ ] **Paso 6:** los tres desarrolladores leen este plan; con eso el alcance del sprint queda
@@ -293,9 +340,11 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 
 ### R001-T023 · Contratos del sprint 2: acciones, claves de estado, tipos y módulos
 
-- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T022 · **Recorte:** no
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T022, R001-T100 · **Recorte:** no
 - **Conducta:** Declara todo lo que las tareas del sprint comparten, para que cada una toque solo
   sus archivos. Lo que crece de un servicio existe como función de relleno que cumple su tipo.
+- **Nombres de la ficha frente a los de este plan:** el `Trip.Cargo` de la ficha es la lista
+  `{ TripBeast }` (clave `trip`), y su `Trip.SleepState` es el `SleepState` de `Types/Trip.luau`.
 - **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
 
 **Archivos:**
@@ -313,6 +362,7 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `src/client/Controllers/NetClient.luau`, `src/client/Controllers/BeastView/init.luau`,
   `src/client/Controllers/Carry.luau`, `src/server/Main.server.luau`,
   `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/client/ClientHarness.luau`,
+  `tests/server/ServerHarness.luau` (añade `Hazards` a `BOOT_ORDER`, entre `World` y `Beasts`),
   `tests/server/Services/Movement.spec.luau`, `tests/client/Controllers/NetClient.spec.luau`,
   `tests/shared/Infra/Net.spec.luau`, `tests/client/UI/App.spec.luau`,
   `specs/001-lanzamiento/decisions.md`
@@ -414,7 +464,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   como esqueletos (`name`, `init`, `start`, y lo que su tipo pida con el relleno de arriba); los
   rellenos en `Beasts`, `Trip`, `BeastView` y `Carry`; la bandera de `Sprint` y `teleport` en
   `Movement`; `NetClient.Noticed` escuchando `transport.onNotice` y validando `kind` y `hazard`;
-  ambos `Main`, `App.screens` y la lista y las dependencias de `ClientHarness`.
+  ambos `Main`, `App.screens`, la lista y las dependencias de `ClientHarness`, y `Hazards` en la
+  tabla de `require` y en el `BOOT_ORDER` de `ServerHarness` (entre `World` y `Beasts`), con
+  `serverTime` (el mismo `FakeClock`) y `seed = options.seed or 1` en sus dependencias.
 - [ ] **Paso 6:** anotar en `decisions.md` **D53 · Reloj compartido del viaje**: `serverTime`
   (`Workspace:GetServerTimeNow()`) en `ServerDeps` y `ClientDeps`; todo instante que viaja al
   cliente para calcular algo se mide con él; `deps.clock` sigue para lo que solo ve el servidor.
@@ -519,11 +571,16 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   ServerHarness.destroy(h: Harness)
   ```
   `boot` arranca, en el orden de `Main`, los nombres de su `BOOT_ORDER` (`PlayerSession`,
-  `NetRouter`, `PlayerStateSync`, `Persistence`, `Movement`, `World`, `Hazards`, `Beasts`, `Trip`)
-  o los de `options.modules`; **salta un nombre cuyo módulo aún no existe**, para funcionar antes y
-  después de que R001-T023 cree `Hazards`. `PlayerStateSync` se busca en `Shared.Infra`. Pasa
-  `clock` y `serverTime` del mismo `FakeClock` (empieza en 1000), `seed = options.seed or 1`,
-  `worldRoot = root` solo si `options.world`. `act` usa un `opId` nuevo por llamada. `sent` guarda
+  `NetRouter`, `PlayerStateSync`, `Persistence`, `Movement`, `World`, `Beasts`, `Trip`) o los de
+  `options.modules`. Cada nombre sale de una tabla que `boot` construye en cada llamada con un
+  `require` estático por módulo (`PlayerSession = require(Services.PlayerSession)`, …;
+  `PlayerStateSync` desde `Shared.Infra`), porque `tools/arch` rechaza un `require` dinámico
+  también en `tests/`. Así el arnés nombra solo módulos que existen hoy; `Hazards` lo añade
+  R001-T023, que lo crea. Un nombre que no está en la tabla lanza `unknown module "<name>"`. Pasa
+  `clock` de un `FakeClock` que empieza en 1000 y `worldRoot = root` solo si `options.world`;
+  `options.seed` se guarda en el arnés y R001-T023 lo pasa como `deps.seed`, junto con
+  `deps.serverTime` del mismo `FakeClock`, al crear esos campos de `ServerDeps` (antes no existen y
+  el analizador estricto rechaza un campo de más). `act` usa un `opId` nuevo por llamada. `sent` guarda
   cada mensaje de estado que el transporte doble recibe, y `notices` cada aviso.
 - Produce `OpLog.begin(self, opId: string)`: la entrada queda en curso (`find` devuelve
   `Result.fail("in_progress")`) y el desalojo de las más viejas se la salta hasta que `remember`
@@ -763,9 +820,10 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `position`, aplica `Escaped`, guarda `lostBy` y `awake` y los muestra como atributos `LostBy` y
   `Awake`; `false` si la transición no vale) y `Beasts.setMood` (atributo `Mood` del modelo de una
   bestia `Carried`).
-- Acciones: `CalmStart` y `CalmCancel`. Códigos de rechazo de `CalmStart`: `no_charges`,
-  `nothing_to_calm` (sin carga propia y sin destino, o el destino no lleva nada), `too_far`
-  (destino a más de `CalmDistance`), `busy` (ya hay un `Calm` en curso).
+- Acciones: `CalmStart` y `CalmCancel`. Códigos de rechazo de `CalmStart`, que nunca gastan
+  carga: `no_charges`; `nothing_to_calm` (sin carga propia y sin destino, el destino no lleva
+  nada, o todas las barras de la carga calmada están en `SleepMax`); `too_far` (destino a más de
+  `CalmDistance`); `busy` (ya hay un `Calm` en curso).
 - Estado hacia el cliente: `trip`, `calmCharges` y `calm`, cada uno solo cuando cambia. Aviso
   `{ kind = "bump", hazard = kind }` por `ctx.deps.net.sendNotice` a quien tropieza con carga.
 - Reglas del servicio:
@@ -780,11 +838,11 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     rellena las cargas de `Calm` hasta `CalmCharges`, detiene las barras de lo que quede en brazos
     y entrega como hoy.
   - `Calm` (propio o con `targetUserId`): exige 2 s con el que calma a menos de
-    `CalmMoveTolerance` del punto donde empezó; mientras dura, las barras de la carga calmada se
-    detienen (C7). Al terminar: `SleepRules.calm` sobre la barra más baja, una carga menos, barras
-    reanudadas. Si el que calma se mueve, sale o pulsa `CalmCancel`, o el destino sale o se aleja
-    más de `CalmDistance`, se cancela sin gastar y las barras se reanudan (la muerte la añade
-    R001-T028).
+    `CalmMoveTolerance` del punto donde empezó. Las barras siguen bajando mientras dura (lectura
+    literal, C7). Se completa en la primera comprobación con `CalmSeconds` o más desde el
+    `CalmStart`: `SleepRules.calm` sobre la barra más baja en ese instante y una carga menos. Si el
+    que calma se mueve, sale o pulsa `CalmCancel`, o el destino sale o se aleja más de
+    `CalmDistance`, se cancela sin gastar (la muerte la añade R001-T028).
   - Con la carga vacía otra vez, `TripEnded` con `"delivered"`, `"lost"` o `"cancelled"`.
   - `Trip.cancel(session)` aplica `Cancelled` a cada bestia de la carga (desaparece, no queda
     suelta) y termina el viaje.
@@ -806,6 +864,14 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     `it("loses twice as much while sprinting")` (`pothole` 16, `jump` 10);
     `it("takes the reduction off, for Suspension")` (`loss("pothole", false, 0.1)` ≈ 7,2);
     `it("throws on an unknown hazard")`.
+  - Forma de las specs de servicio de esta tarea (`tools/arch` falla con cualquier función de más
+    de 50 líneas, también el cuerpo de un `describe` o un `it`): `describe` de 5 pruebas como
+    mucho, cada `it` de unas 8 líneas, y la preparación en el arnés o en helpers locales con
+    nombre, que cada spec declara arriba: `carry(h, userId): (Player, Session, string)` (entra al
+    jugador junto a una `meadow_common` nueva y la captura), `barAt(h, session, value)` (avanza el
+    reloj hasta que la barra más baja vale `value`), `bump(session, kind)` (dispara
+    `Hazards.Bumped`) y `meter(session): number` (`SleepRules.meterAt` de la primera barra de
+    `metersOf` con la hora del arnés).
   - `Trip/Meters.spec` (con `ServerHarness`, especie `meadow_common`, `drain = BeastRegistry.get("meadow_common").sleepDrain`):
     - `it("loads a captured beast with Sleep 100 falling at its species' drain")`: el último
       `trip` es `{ { id = id, species = "meadow_common", value = 100, at = 1002, rate = drain } }`
@@ -816,16 +882,17 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     - `it("a pothole takes 8, and 16 while sprinting")`: `Hazards.Bumped:Fire(session, "pothole")`
       deja `metersOf(session)[1].value == 100 - 8` en el mismo instante; con
       `Movement.setSprint(session, true)`, otro bache deja 76.
-    - `it("sprinting through three potholes on the way home leaves a Common restless (E03)")`:
-      `run(h, 14)`, `setSprint(true)` y tres baches: `SleepRules.stateOf(SleepRules.meterAt(...)) == "Restless"`
-      y `loadOf(session).restless == true`.
+    - `it("sprinting through four potholes on the way home leaves a Common restless (E03)")`:
+      `run(h, 10)` (el camino con `Sprint` desde el centro de su banda), `setSprint(true)` y
+      cuatro baches: `meter(session)` ≈ 18, `SleepRules.stateOf(meter(session)) == "Restless"` y
+      `loadOf(session).restless == true`.
     - `it("publishes the bar only when it changes")`: tras cargar, `run(h, 5)` no añade mensajes
       con `trip` (`stateCount` igual); un bache añade uno.
     - `it("marks the model Restless when its bar reaches 30")`: tras `(100 - 30) / drain + 0.2` s,
       el atributo `Mood` del modelo es `"Restless"` (arnés con `world = true`).
     - `it("sends a bump notice to whoever bumps with cargo")`: `h.notices[player]` termina en
       `{ kind = "bump", hazard = "pothole" }`; un bache sin carga no manda nada.
-  - `Trip/Escape.spec`:
+  - `Trip/Escape.spec` (misma forma y mismos helpers):
     - `it("leaves the beast loose and awake where the player is when its bar reaches 0")`: tras
       `100 / drain + 0.2` s, `Beasts.get(id)` tiene `state = "Loose"`, `awake = true`,
       `lostBy = userId` y la posición del jugador en el suelo; `cargoOf` vacío; `BeastEscaped` y
@@ -850,18 +917,23 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 **Entrega 2 (Calm, ayuda y zona de entrega):**
 
 - [ ] **Paso 7: pruebas que fallan.**
-  - `Trip/Calm.spec`:
+  - `Trip/Calm.spec` (misma forma y mismos helpers, más `calmDone(h)`, que corre el arnés hasta la
+    comprobación que completa el `Calm`):
     - `it("starts with 2 charges")`: `calmChargesOf(session) == 2` y el estado `calmCharges` es 2.
-    - `it("Calm on a bar at 20 raises it to 55 after 2 s still, and spends one charge (E04)")`:
-      barra a 20 (`(100 - 20) / drain` s), `CalmStart {}` ok, `run(h, 2)`: barra en 55, cargas 1,
-      estado `calm` borrado.
+    - `it("Calm on a bar that is at 20 when it completes raises it to 55, and spends one charge (E04)")`:
+      `barAt(h, session, 20 + 2 * drain)`, `CalmStart {}` ok, `calmDone(h)`: `meter(session)` ≈ 55
+      (`toBeCloseTo(55, 0)`: la comprobación de 0,2 s mueve como mucho 0,36), cargas 1, estado
+      `calm` borrado.
     - `it("moving before 2 s cancels Calm and keeps the charge (E04)")`: a 1 s, `moveTo` 2 studs:
-      cargas 2, `calm` borrado, la barra vuelve a bajar desde donde se detuvo.
+      cargas 2, `calm` borrado, y la barra es la que daba el desgaste sin `Calm`.
     - `it("CalmCancel stops a Calm in progress without spending")`.
-    - `it("refuses Calm with no_charges, nothing_to_calm and busy")`.
+    - `it("refuses Calm with no_charges and busy, spending nothing")`.
+    - `it("refuses Calm with nothing_to_calm when every bar is at 100, spending nothing")`: recién
+      cargada (barra 100 en el mismo instante), `CalmStart {}` da `nothing_to_calm` y las cargas
+      siguen en 2.
     - `it("Calm on another player within 8 studs spends the helper's charge on that player's lowest bar")`:
-      B a 6 studs de A con carga a 40; B pide `CalmStart { targetUserId = A }`; tras 2 s la barra
-      de A está en 75 y B tiene 1 carga.
+      B a 6 studs de A; `barAt(h, sessionA, 40 + 2 * drain)`; B pide `CalmStart { targetUserId = A }`;
+      tras `calmDone(h)` la barra de A está en ≈ 75 y B tiene 1 carga.
     - `it("refuses to help a player farther than 8 studs with too_far")`.
     - `it("no action of another player lowers a bar")`: ayudar a una barra en 95 la deja en 100;
       los baches de B no tocan la carga de A.
@@ -872,9 +944,10 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   FAIL en las nuevas.
 - [ ] **Paso 9: implementar** `Trip/Calm.luau`, el registro de `CalmStart` y `CalmCancel` y la
   zona de entrega (relleno y pausa).
-- [ ] **Paso 10:** anotar en `decisions.md` **D55 · La barra se detiene mientras dura un `Calm`**:
-  la regla de C7, que hace exacto E04, y que las cargas de `Calm` no se guardan en el perfil
-  (empiezan en 2 en cada sesión; la spec no las lista en «Guardado»).
+- [ ] **Paso 10:** anotar en `decisions.md` la decisión propuesta **D55 · Las cargas de `Calm`
+  no se guardan** ([decisiones propuestas](#decisiones-propuestas)). Si el usuario respondió ya
+  a la pregunta abierta 1 con «sí», la barra se detiene durante el `Calm` y eso va en su propio
+  `Dnn` con la prueba de E04 sin el `+ 2 * drain`.
 - [ ] **Paso 11: correr** `lune run tools/check`. Expected: `check: 6 steps passed`. Play: una
   persona con dos clientes (o el agente con un cliente y teletransportes desde el servidor, sin
   carga o con `Movement.teleport`): capturar, ver bajar la barra en el estado `trip`, un `Calm`
@@ -902,7 +975,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `tests/server/Services/Trip/Loose.spec.luau`
 - Modificar: `src/shared/Rules/CaptureRules.luau`, `src/shared/Rules/BeastFsm.luau`,
   `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Capture.luau`,
-  `tests/shared/Rules/CaptureRules.spec.luau`, `tests/server/Services/Beasts.spec.luau`
+  `tests/shared/Rules/CaptureRules.spec.luau`, `tests/server/Services/Beasts.spec.luau`,
+  `specs/001-lanzamiento/decisions.md`
 
 **Interfaces:**
 - Consume `SpawnRules.points`, `SpawnRules.respawnPoint`, `WorldLayout.bounds`, `Config.Biomes`
@@ -954,7 +1028,11 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     (A con `setSprint(true)` a 11 studs; `CaptureStart` de A da `noticed`, el de B da ok; pasados
     10 s, A puede); `it("a walking player within 12 studs is not noticed")`;
     `it("keeps a loose beast Persistent for every client")`.
-  - `Trip/Loose.spec`:
+  - `Trip/Loose.spec`, en tres `describe` («loose beast», «race», «death»), cada uno de 5 pruebas
+    como mucho y cada `it` de unas 8 líneas. Helpers locales con nombre: `carry` y `barAt` (los de
+    R001-T027), `loseIt(h, userId): (Session, string)` (carga una `meadow_common` y deja que su
+    barra llegue a 0) y `finishBoth(h, a, b, beastId)` (los dos `CaptureFinish` en el mismo
+    instante, en el orden dado):
     - `it("a Common that wakes in the arms is loose for 10 s; another player catches it with a 1.5 s hold at Sleep 50 and delivers it (E05)")`;
     - `it("refuses the loose beast to the player who lost it with lost_it (E05)")`;
     - `it("two players finishing the same loose beast at once: one gets it, the other a refusal, and it exists once (E06)")`
@@ -972,7 +1050,10 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [ ] **Paso 4: implementar** `LooseRules`, `Beasts/Loose.luau`, `Beasts/Population.luau` (que
   sustituye a los seis puntos fijos de `START_SPOTS`; la prueba `"puts six sleeping beasts"` de
   `Beasts.spec` pasa a la de población), los cambios de `CaptureRules`, `BeastFsm` y `Trip`.
-- [ ] **Paso 5: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 5:** anotar en `decisions.md` la decisión propuesta **D56 · Reaparición por punto,
+  con id nuevo** ([decisiones propuestas](#decisiones-propuestas)), con el siguiente número libre
+  si otra tarea ya tomó el 56.
+- [ ] **Paso 5b: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 6:** Play en Studio con un cliente: el agente teletransporta al jugador desde el
   servidor junto a una bestia, la captura, espera a que despierte y comprueba que queda suelta y
   corre. Una persona juega E05 y E06 con tres clientes (Probar → Clientes y servidores → 3) y lo
@@ -1007,7 +1088,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - Produce `Config.Biomes`:
   ```luau
   export type SpawnBand = { read species: string, read count: number, read from: number, read to: number }
-  export type PotholeConfig = { read Count: number, read Size: number, read Gap: number }
+  -- Rows of potholes across the strip between `From` and `To` of its length, from the plaza.
+  export type PotholeConfig = { read Rows: number, read From: number, read To: number,
+      read Width: number, read Depth: number, read Gap: number }
   export type BiomeConfig = { read Species: { SpawnBand }, read Potholes: PotholeConfig,
       read EdgeMargin: number, read RespawnShift: number }
   -- Biomes.Meadow con los valores de la tabla de Meadow
@@ -1025,7 +1108,10 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   SpawnRules.potholes(seed: number, biome: string): { WorldLayout.Zone }
   ```
   Cada especie aparece en su banda (`from`..`to` de la longitud, desde la plaza) y a `EdgeMargin`
-  o más de los lados. El azar sale de `Random.new(seed)`.
+  o más de los lados. Los baches: `Rows` filas repartidas por igual entre `From` y `To`; en cada
+  fila, baches de `Width` × `Depth` cada `Width + Gap` studs a lo ancho, dentro de `EdgeMargin`;
+  las filas van por pares y la segunda de cada par se desplaza `(Width + Gap) / 2` respecto de la
+  primera; la semilla elige el desfase de cada par. El azar sale de `Random.new(seed)`.
 - Produce `ZoneRules.entered(from: WorldLayout.Point, to: WorldLayout.Point, zones: { WorldLayout.Zone }): { number }`:
   los índices de las zonas que el segmento `from → to` toca y en las que `from` no estaba.
 - `Hazards`: cada fotograma, para cada sesión con carga (`#ctx.Trip.cargoOf(session) > 0`), el
@@ -1051,15 +1137,23 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     `it("puts every rarer beast farther from the plaza than every commoner one")`;
     `it("keeps every point inside the strip, 8 studs from its sides")`;
     `it("respawns inside the species' band and at least 20 studs from the previous point")`;
-    `it("places 80 potholes of 10 studs inside the strip, 4 studs apart or more")`;
-    `it("places other potholes for another seed")`.
+    `it("places 8 rows of 10 by 4 stud potholes, 22 per row, between 8 and 72 studs from the plaza")`;
+    `it("places other potholes for another seed")`;
+    `it("a straight walk from each band to the plaza crosses at least 4 potholes, for any seed")`:
+    para las semillas 1 a 20 y `x` en −150, −75, 0, 75 y 150, el segmento desde el centro de cada
+    banda de `Config.Biomes.Meadow.Species` hasta el borde de la plaza, a `x` constante, da 4 o más
+    índices en `ZoneRules.entered` (por eso esta prueba usa `ZoneRules`, de esta misma tarea).
   - `ZoneRules.spec`: `it("reports a zone the step walks into")`;
     `it("reports nothing for a step that stays inside a zone")`;
     `it("catches a zone crossed between two points outside it, as at sprint speed")`;
     `it("reports nothing for a step that misses every zone")`.
   - `WorldLayout.spec`: `it("makes Meadow as wide as the row of plots")` (368);
     `it("bounds cover the row, the plaza and Meadow")`.
-  - `Hazards.spec` (arnés, captura real como en el sprint 1):
+  - `Hazards.spec` (arnés, captura real como en el sprint 1). `describe` de 5 pruebas como mucho,
+    cada `it` de unas 8 líneas; helpers locales con nombre: `carry(h, userId)` (como en
+    R001-T027), `firstPothole(h): WorldLayout.Zone` (el primero de `SpawnRules.potholes(1, "Meadow")`)
+    y `walk(h, player, from, to)` (pone al personaje en `from`, corre un fotograma, lo pone en `to`
+    y corre otro):
     `it("emits Bumped pothole once when a carrying player walks into a pothole")`;
     `it("does not emit again while the player stays inside")`;
     `it("emits nothing for a player who carries nothing")`;
@@ -1096,6 +1190,11 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T029, R001-T100 · **Recorte:** no
 - **Conducta:** Aplica a cada jugador la velocidad que dictan las reglas y vigila, con la posición
   del servidor, el desplazamiento imposible durante un viaje (C5).
+- **Alcance de E09:** esta tarea cubre solo la parte de movimiento de E09, y la prueba con
+  desplazamientos que hace el propio servidor (teletransportes desde el servidor), porque con
+  Server Authority un cliente modificado no mueve al personaje en el servidor (D40). Lo demás de
+  E09 (entregar desde lejos, capturar con los brazos ocupados, la caminadora ajena) está en
+  R001-T019 y en el repaso de R001-T093.
 - **Verificación:** `lune run tools/check` completo; Play: un personaje empujado 60 studs desde el
   servidor tres veces en 10 s con carga pierde la carga
 
@@ -1103,7 +1202,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - Mover y partir: `src/server/Services/Movement.luau` → `Movement/init.luau` (velocidad, `Sprint`,
   API) y `Movement/Watch.luau` (vigía)
 - Crear: `tests/fakes/FakeTrip.luau`, `tests/server/Services/Movement/Watch.spec.luau`
-- Modificar: `tests/server/Services/Movement.spec.luau`, `tests/fakes/FakePlayers.luau`
+- Modificar: `tests/server/Services/Movement.spec.luau`, `tests/fakes/FakePlayers.luau`,
+  `specs/001-lanzamiento/decisions.md`
 
 **Interfaces:**
 - Consume `MovementRules.walkFactor`, `Config.Movement`, `ctx.Trip.loadOf`, `ctx.Trip.cancel`.
@@ -1143,6 +1243,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern Movement`. Expected:
   FAIL en las nuevas.
 - [ ] **Paso 3: implementar** la partición, el bucle, `SprintSet`, el vigía y `FakeTrip`.
+- [ ] **Paso 3b:** anotar en `decisions.md` la decisión propuesta **D57 · Vigía de movimiento
+  bajo Server Authority** ([decisiones propuestas](#decisiones-propuestas)), con el siguiente
+  número libre si otra tarea ya tomó el 57.
 - [ ] **Paso 4: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 5: Studio.** Play con un cliente y una bestia en brazos: la velocidad es la de la
   tabla (14,7 con la `Common`), `Sprint` la sube (`LeftShift`) y la bestia inquieta la baja; el
@@ -1168,7 +1271,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`,
   `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Primitives/ProgressBar.luau`,
   `src/client/UI/Assets.luau`, `src/client/Controllers/BeastView/init.luau`,
-  `tests/client/UI/Primitives/ProgressBar.spec.luau`, `tests/client/Controllers/BeastView.spec.luau`
+  `tests/client/UI/Primitives/ProgressBar.spec.luau`, `tests/client/Controllers/BeastView.spec.luau`,
+  `assets/ui/README.md`
+- Crear también: `assets/ui/make-icons.ps1` y los siete `assets/ui/icon-*.png` que dibuja
 
 **Interfaces:**
 - Produce `TripControls` (tipos de R001-T023): lee y valida `trip`, `calmCharges` y `calm` de
@@ -1211,7 +1316,12 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 **Entrega 1 (controles):**
 
 - [ ] **Paso 1: pruebas que fallan.**
-  - `TripControls.spec` (con `ClientHarness`): `it("reads the carried beasts' bars from the trip state")`;
+  - `TripControls.spec` (con `ClientHarness`), en dos `describe` («state» y «intents») de 5
+    pruebas como mucho, cada `it` de unas 8 líneas; helpers locales con nombre:
+    `pushState(harness, values)` (entrega un mensaje `{ values, cleared = {} }` al oyente de estado
+    del arnés), `carrierAt(harness, userId, offset): Model` (un modelo `Carried` con `Carrier` y
+    la raíz de ese jugador a `offset`) y `sentArgs(harness, name)` (los argumentos de la última
+    petición con ese nombre). Pruebas: `it("reads the carried beasts' bars from the trip state")`;
     `it("ignores a trip state that is not a list of bars")`;
     `it("sends SprintSet on when Sprint begins and off when it ends")`;
     `it("Calm with cargo sends CalmStart with no target")`;
@@ -1239,15 +1349,32 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     `it("turns warn when restless and danger when awake")`;
     `it("does not create instances while the bar falls")`.
   - `WeightIndicator.spec`: `it("shows Easy, Risky or Too heavy with its icon over each sleeping beast near the camera")`
-    (tres modelos con `Species` `meadow_common` a 200, `meadow_rare` a 340 y `meadow_epic` a 420
-    studs de la zona de entrega de la parcela 1); `it("hides the mark of a beast that is not Sleeping")`;
+    (`plot` = 1; tres modelos juntos, cerca de la cámara y a 340 studs del centro de la zona de
+    entrega de la parcela 1: `meadow_common` da `Easy` (llega con 58), `meadow_rare` da `Risky`
+    (21,5) y `meadow_epic` da `Too heavy`); `it("hides the mark of a beast that is not Sleeping")`;
     `it("reuses its billboards instead of making new ones")`.
   - `ProgressBar.spec`: `it("setTone changes the fill without new instances")`.
-  - `BeastView.spec`: `it("sleepingNear lists the sleeping beasts within the radius with their species")`.
+  - `BeastView.spec` (spec existente de 222 líneas): un `describe("BeastView.sleepingNear")` nuevo,
+    de 5 pruebas como mucho, con `it` de unas 8 líneas y los helpers que ya usa el archivo
+    (`ClientHarness.beast`); si el archivo pasara de 300 líneas, las pruebas nuevas van a
+    `tests/client/Controllers/BeastView/SleepingNear.spec.luau`:
+    `it("sleepingNear lists the sleeping beasts within the radius with their species")`.
 - [ ] **Paso 7: correr** `jest-roblox --backend studio-cli --testPathPattern "SleepBar|WeightIndicator|ProgressBar|BeastView"`.
   Expected: FAIL en las nuevas.
-- [ ] **Paso 8: implementar** `SleepBar`, `WeightIndicator`, `setTone` y `sleepingNear`; dibujar,
-  subir y anotar los iconos.
+- [ ] **Paso 8: implementar** `SleepBar`, `WeightIndicator`, `setTone` y `sleepingNear`.
+- [ ] **Paso 8b: iconos**, como las texturas del sprint 1:
+  1. escribir `assets/ui/make-icons.ps1` (PowerShell con System.Drawing, como
+     `assets/ui/make-textures.ps1`), que dibuja desde cero, en blanco sobre transparente y a
+     256 px, `icon-sleep.png`, `icon-sprint.png`, `icon-calm.png`, `icon-reach.png`,
+     `icon-tight.png`, `icon-heavy.png` e `icon-help.png`;
+  2. correr `powershell -File assets/ui/make-icons.ps1 -OutDir assets/ui`. Expected: los siete
+     PNG en `assets/ui/`;
+  3. subirlos bajo el grupo con la herramienta `upload_image` del MCP de Roblox Studio, desde el
+     directorio que el MCP acepta, como en R001-T018;
+  4. anotar cada identificador en `Assets.Icons` de `src/client/UI/Assets.luau` y en la tabla de
+     `assets/ui/README.md` (que también explica `make-icons.ps1`).
+  Si la subida falla o la moderación tarda, el identificador queda vacío y `Icon` sigue mostrando
+  la inicial; la tarea no se bloquea y la nota lo dice.
 - [ ] **Paso 9: correr** `lune run tools/check`. Expected: `check: 6 steps passed`. Comprobar con
   `grep -rn "rbxassetid" src/` que todo identificador sale de `Assets.luau`.
 - [ ] **Paso 10: Studio.** Play en el Galaxy A06 simulado en horizontal: capturar con el
@@ -1270,7 +1397,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `src/client/Controllers/BeastView/BeastBlocks.luau`, `src/client/Controllers/BeastView/init.luau`,
   `src/client/Controllers/Effects.luau`, `src/client/Controllers/Audio.luau`,
   `src/client/UI/Hud/CaptureButton.luau`, `src/client/UI/Assets.luau`,
-  `tests/client/Controllers/BeastView.spec.luau`, `tests/client/UI/Hud/CaptureButton.spec.luau`
+  `tests/client/UI/Hud/CaptureButton.spec.luau`
+- Crear: `tests/client/Controllers/BeastView/Looks.spec.luau`,
+  `tests/client/Controllers/BeastView/Loose.spec.luau`, `assets/audio/README.md`
 - Mover y partir: `src/client/Controllers/Carry.luau` → `Carry/init.luau` (captura) y
   `Carry/Follow.luau` (dibujo en brazos); `tests/client/Controllers/Carry.spec.luau` →
   `Carry.spec.luau` y `Carry/Follow.spec.luau`
@@ -1314,7 +1443,13 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [ ] **Paso 1:** partir `Carry` y su spec sin cambiar conducta. Correr
   `jest-roblox --backend studio-cli --testPathPattern "Carry"`. Expected: PASS.
 - [ ] **Paso 2: pruebas que fallan.**
-  - `BeastView.spec`: `it("draws each Meadow species with its own blocks and a neon accent")`;
+  - `BeastView`: las seis pruebas van a `tests/client/Controllers/BeastView/Looks.spec.luau` (las
+    dos de aspecto) y `BeastView/Loose.spec.luau` (las cuatro de estado), para no pasar de 300
+    líneas en `BeastView.spec`; `describe` de 5 pruebas como mucho, cada `it` de unas 8 líneas, y
+    helpers locales con nombre: `beastOf(harness, state, offset, attributes): Model` (llama a
+    `ClientHarness.beast` y pone `Species`, `Awake` o `LostBy`) y `drawingOf(harness, model): Model?`
+    (el dibujo de ese modelo en la carpeta `BeastViews`).
+    `it("draws each Meadow species with its own blocks and a neon accent")`;
     `it("draws an unknown species with the default look")`;
     `it("moves the drawing of an awake loose beast every frame")`;
     `it("does not offer a loose beast to the player who lost it")`;
@@ -1345,8 +1480,14 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     `it("stays silent and warns once when a sound has no asset id")`.
 - [ ] **Paso 8: correr** `jest-roblox --backend studio-cli --testPathPattern "Effects|Audio"`.
   Expected: FAIL.
-- [ ] **Paso 9: implementar** `Effects` y `Audio`; producir y subir bajo el grupo los dos sonidos y
-  anotar sus identificadores.
+- [ ] **Paso 9: implementar** `Effects` y `Audio`.
+- [ ] **Paso 9b: sonidos.** Buscar en la Creator Store, con `search_asset` del MCP de Roblox Studio,
+  un audio gratuito para `Bump` (golpe cómico corto) y otro para `Tantrum` (rabieta o gruñido
+  cómico), comprobar en Studio con `insert_asset` que suenan, y anotar en `assets/audio/README.md`
+  cada identificador, su nombre en la tienda y su creador, y en `Assets.Sounds` de
+  `src/client/UI/Assets.luau`. Si ninguno sirve y hay que subir un audio nuevo, ese paso lo
+  confirma el usuario en el chat antes de subirlo. Mientras tanto el identificador queda vacío y
+  `Audio` calla con su único aviso.
 - [ ] **Paso 10: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 11: Studio.** Play en horizontal: las cuatro especies se distinguen; una bestia
   inquieta se retuerce; un bache sacude la cámara y suena; el escape hace la rabieta y la bestia
@@ -1416,6 +1557,8 @@ cada uno, con el sprint donde encaja mejor.
 - «Pruebas del cableado de DevTools»: sprint 3.
 - «Repetir el ensayo de guardado con conteos y permiso de revisiones»: sprint 3 (R001-T039).
 - «Pruebas de entrega múltiple»: sprint 5, cuando un carro lleve varias (`ArmSlots = 1`).
+- Prueba de servicio de «dentro de la zona de entrega propia las barras se detienen» (C11): en
+  R001-T037, con el corral lleno.
 - «Congelar las tablas de BeastFsm», parte de las reexportaciones `State` y `Event`: cuando se toque `BeastFsm` otra vez.
 - «Regla de tools/arch: avisos sin teclas de Config/Input»: la regla, cuando aparezca el primer `ProximityPrompt` de juego; el choque de `LeftShift` se mira en R001-T031.
 - «Fijar la iluminación en default.project.json»: sprint 7 (R001-T091) o antes si molesta en las pruebas.
@@ -1465,3 +1608,20 @@ Hecha el 2026-12-13 sobre este archivo, con la spec y el código de `main` (`d09
 4. **Foco de revisión.** Cinco casos, cada uno con su prueba en la tarea dueña.
 5. **Proporción.** El plan fija firmas, valores y nombres de prueba; ningún cuerpo de función,
    salvo los tipos compartidos de R001-T023, que son el contrato.
+
+**Segunda pasada, tras la revisión con contexto limpio (2026-12-13).** Repasado solo lo que cambió:
+
+- El arnés (R001-T100) usa solo `require` estáticos y no salta módulos; `Hazards` entra con
+  R001-T023, que por eso depende de R001-T100. Ningún paso pide un `require` dinámico.
+- Distancias recalculadas desde `WorldLayout` (entrega en `z = 25`, `Meadow` desde `z = −60`) con
+  las bandas nuevas; cada número de las tablas, de las pruebas de E03, E04 y del indicador sale de
+  las fórmulas con esas distancias (`Common` a 205 studs: 75; con `Sprint` y cuatro baches: 18;
+  E04: 23,6 − 3,6 + 35 = 55; indicador a 340 studs: 58, 21,5 y por debajo de 0).
+- Baches: el pasillo de filas por pares garantiza cuatro cruces en un camino recto hacia la
+  plaza, y `SpawnRules.spec` lo prueba para 20 semillas y cinco valores de `x`.
+- `Calm` sigue la lectura literal (la barra no se detiene); la alternativa es la pregunta abierta
+  1. Cada `Dnn` propuesto tiene la tarea que lo escribe.
+- Cada spec de servicio y de cliente con muchas pruebas dice su forma (`describe` de 5 pruebas
+  como mucho, `it` de unas 8 líneas) y nombra sus helpers.
+- Iconos y sonidos tienen pasos ejecutables (script, `upload_image`, `search_asset`) y la reserva
+  de identificador vacío.

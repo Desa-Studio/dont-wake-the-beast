@@ -1539,7 +1539,8 @@
       "title": "Contratos del sprint 2: acciones, claves de estado, tipos y módulos",
       "prompt": "Sigue la ficha de R001-T023 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s2.md.",
       "depends_on": [
-        "R001-T022"
+        "R001-T022",
+        "R001-T100"
       ],
       "status": "planned",
       "profile": "standard",
@@ -1574,6 +1575,7 @@
         "src/client/Main.client.luau",
         "src/client/UI/App.luau",
         "tests/client/ClientHarness.luau",
+        "tests/server/ServerHarness.luau",
         "tests/server/Services/Movement.spec.luau",
         "tests/client/Controllers/NetClient.spec.luau",
         "tests/shared/Infra/Net.spec.luau",
@@ -1596,7 +1598,8 @@
         "serverTime (Workspace:GetServerTimeNow) en ServerDeps y ClientDeps, anotado como D53",
         "Cada módulo y cada pantalla nuevos existen como esqueleto registrado, con sus rellenos tipados, y el juego arranca sin errores",
         "ServerContext y ClientContext incluyen los módulos nuevos, tipados",
-        "Movement.setSprint e isSprinting guardan la bandera de Sprint por sesión; NetClient.Noticed entrega los avisos de tropiezo válidos"
+        "Movement.setSprint e isSprinting guardan la bandera de Sprint por sesión; NetClient.Noticed entrega los avisos de tropiezo válidos",
+        "Hazards en el BOOT_ORDER de tests/server/ServerHarness.luau, con serverTime y seed en sus dependencias"
       ],
       "verify": "`lune run tools/check` completo; Play en Studio sin errores en la consola",
       "scenario_ids": [],
@@ -1638,7 +1641,7 @@
         "meterAt(state, now) = valor − ritmo × (now − instante), nunca menor que 0 ni mayor que 100; con now anterior al instante devuelve el valor",
         "bump(state, now, loss) y calm(state, now) devuelven un estado nuevo con el instante al día; Calm suma 35 con tope en 100",
         "stateOf(meter): dormida por encima de 30, inquieta de 30 a más de 0, despierta en 0",
-        "pause y resume congelan y reanudan la barra, para la zona de entrega y para Calm",
+        "pause y resume congelan y reanudan la barra, para la zona de entrega",
         "El ritmo admite un factor de reducción, que usará Soft Grip",
         "Mismas entradas, misma salida: ninguna lectura de reloj ni de azar dentro del módulo"
       ],
@@ -1793,7 +1796,9 @@
         "Trip.cancel(session) hace desaparecer la carga sin soltarla",
         "El cliente recibe valor, instante y ritmo de cada barra solo cuando cambian",
         "CalmStart con otro jugador como destino, a 8 studs o menos, gasta una carga propia y suma 35 a la barra más baja de la carga de ese jugador; ninguna acción baja la barra de otro",
-        "Mientras dura un Calm, las barras de la carga calmada se detienen, de modo que una barra en 20 sube a 55 (E04); anotado como D55",
+        "Calm suma 35 a la barra que haya cuando se completa, sin detenerla durante los 2 s (lectura literal; la alternativa es una pregunta abierta al usuario), de modo que una barra en 20 en ese instante sube a 55 (E04)",
+        "CalmStart con todas las barras de la carga calmada en 100 se rechaza con nothing_to_calm sin gastar carga",
+        "Las cargas de Calm no se guardan en el perfil, anotado como D55",
         "Quien tropieza con carga recibe un aviso de tropiezo",
         "Aplazados del sprint 1: pen publicado con copia de cada entrada, lastCheck desde el start, captura en curso comprobada cada fotograma, guardado fallido contado y distancia de captura medida en el plano XZ"
       ],
@@ -1839,7 +1844,8 @@
         "tests/server/Services/Beasts/",
         "tests/server/Services/Trip/Loose.spec.luau",
         "tests/shared/Rules/CaptureRules.spec.luau",
-        "tests/shared/Rules/LooseRules.spec.luau"
+        "tests/shared/Rules/LooseRules.spec.luau",
+        "specs/001-lanzamiento/decisions.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -1860,7 +1866,8 @@
         "Una bestia suelta despierta corre y nunca sale del mapa",
         "Al morir con carga, la carga queda suelta y dormida donde murió el jugador",
         "Meadow empieza con 5, 3, 2 y 1 bestias de sus cuatro especies, y los registros de bestias entregadas o desaparecidas se borran pasado un minuto",
-        "CaptureRules: el orden de comprobaciones tiene su prueba y holdSeconds no da una espera para un estado que no se captura"
+        "CaptureRules: el orden de comprobaciones tiene su prueba y holdSeconds no da una espera para un estado que no se captura",
+        "Reaparición por punto con id nuevo anotada como D56"
       ],
       "verify": "`lune run tools/check` completo; Play con tres clientes para E05 y E06",
       "scenario_ids": [
@@ -1923,7 +1930,8 @@
         "La colocación se reparte en lotes de 3 ms por fotograma como máximo",
         "Meadow tiene el ancho de la fila de corrales y el mapa tiene un muro invisible en cada borde",
         "Hay un SpawnLocation de reserva en la plaza",
-        "World publica a cada cliente el número de su parcela y suelta su conexión de fotograma al terminar de construir"
+        "World publica a cada cliente el número de su parcela y suelta su conexión de fotograma al terminar de construir",
+        "Los baches forman un pasillo de filas entre las bandas y la plaza: un camino recto desde cualquier banda hasta la plaza cruza al menos 4, con cualquier semilla"
       ],
       "verify": "`lune run tools/check` completo; Play en el teléfono",
       "scenario_ids": [
@@ -1958,7 +1966,8 @@
         "tests/server/Services/Movement.spec.luau",
         "tests/server/Services/Movement/",
         "tests/fakes/FakeTrip.luau",
-        "tests/fakes/FakePlayers.luau"
+        "tests/fakes/FakePlayers.luau",
+        "specs/001-lanzamiento/decisions.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -1972,7 +1981,8 @@
         "SprintSet cambia el estado de Sprint en el servidor",
         "Un desplazamiento imposible con carga se corrige y suma un aviso; tres avisos en 10 s llaman a Trip.cancel y quedan registrados",
         "Los primeros instantes tras reaparecer y los teletransportes de Movement.teleport no cuentan como aviso",
-        "Un Humanoid que llega tarde recibe la velocidad de la sesión"
+        "Un Humanoid que llega tarde recibe la velocidad de la sesión",
+        "Vigía de movimiento anotado como D57; cubre solo la parte de movimiento de E09, con desplazamientos hechos por el servidor"
       ],
       "verify": "`lune run tools/check` completo; Play: un personaje con carga empujado 60 studs desde el servidor tres veces en 10 s pierde la carga",
       "scenario_ids": [
@@ -2017,7 +2027,10 @@
         "tests/client/Controllers/BeastView.spec.luau",
         "tests/client/UI/Hud/",
         "tests/client/UI/World/",
-        "tests/client/UI/Primitives/ProgressBar.spec.luau"
+        "tests/client/UI/Primitives/ProgressBar.spec.luau",
+        "assets/ui/make-icons.ps1",
+        "assets/ui/README.md",
+        "assets/ui/"
       ],
       "cwd": ".",
       "sandbox": {
@@ -2073,7 +2086,8 @@
         "src/client/UI/Hud/CaptureButton.luau",
         "src/client/UI/Assets.luau",
         "tests/client/Controllers/",
-        "tests/client/UI/Hud/CaptureButton.spec.luau"
+        "tests/client/UI/Hud/CaptureButton.spec.luau",
+        "assets/audio/README.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -2122,7 +2136,9 @@
       "cut_block": null,
       "scope": [
         "specs/001-lanzamiento/acceptance-evidence.md",
-        "docs/rendimiento.md"
+        "docs/rendimiento.md",
+        "docs/balance.md",
+        "specs/001-lanzamiento/decisions.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5281,7 +5297,7 @@
     {
       "version": 2,
       "date": "2026-12-13",
-      "reason": "Plan detallado del sprint 2 (R001-T022, plan-s2.md): fichas del sprint 2 al día con lo que dejó el sprint 1, dependencias nuevas (T027, T028, T029, T030 y T031), y dos tareas nuevas con aplazados del sprint 1: R001-T099 (interfaz) y R001-T100 (arnés del servidor y red).",
+      "reason": "Plan detallado del sprint 2 (R001-T022, plan-s2.md): fichas del sprint 2 al día con lo que dejó el sprint 1, dependencias nuevas (T027, T028, T029, T030 y T031), y dos tareas nuevas con aplazados del sprint 1: R001-T099 (interfaz) y R001-T100 (arnés del servidor y red). Correcciones de la revisión del plan: arnés con require estáticos (T023 depende de T100), pasillo de baches, Calm sin detener la barra y D53 a D57 propuestas.",
       "previous_contract": 1,
       "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
     }

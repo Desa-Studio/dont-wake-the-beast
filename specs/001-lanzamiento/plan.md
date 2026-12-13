@@ -93,6 +93,7 @@ Proyecto «Don't Wake the Beast» (`P-DESA-2`), equipo `DESA`: <https://linear.a
 | R001-T047 | DESA-290 | R001-T096 | DESA-337 |
 | R001-T048 | DESA-294 | R001-T097 | DESA-340 |
 | R001-T049 | DESA-291 | R001-T098 | DESA-341 |
+| R001-T099 | pendiente (se crea con el plan del sprint 2) | R001-T100 | pendiente (se crea con el plan del sprint 2) |
 
 ## Cómo se lee este plan
 
