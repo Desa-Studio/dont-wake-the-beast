@@ -96,13 +96,17 @@ local function listProblems(valid: { Beast.Species }): { string }
 end
 
 -- Returns one message per problem of `list`, or an empty list when it has none. Each message
--- starts with `species <id>` and names the field.
+-- starts with `species <id>` (or `species #<place>`) and names the field.
 function Validate.species(list: { Beast.Species }): { string }
 	local problems = {}
 	local valid: { Beast.Species } = {}
 	for index, species in list do
 		-- Reason: a broken Config breaks the type too; this is where that gets checked.
 		local raw = species :: any
+		if type(raw) ~= "table" then
+			table.insert(problems, `species #{index}: is not a table`)
+			continue
+		end
 		local own = fieldProblems(raw, labelOf(raw, index))
 		append(problems, own)
 		if #own == 0 then

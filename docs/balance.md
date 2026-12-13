@@ -29,7 +29,9 @@ Calculado con `MovementRules.estimateSleep` e `indicator` (R001-T025) sobre los 
 la barra baja a ritmo `sleepDrain` y, por debajo de `RestlessAt` (30), la bestia inquieta frena a
 quien la lleva un 15 % (sin bajar del tope del 35 %) el resto del camino. La columna de baches
 cuenta los cuatro que todo camino recto cruza como mínimo (8 cada uno andando), con el mismo frenazo
-desde que la barra cruza 30.
+desde que la barra cruza 30. Es el peor caso: los cuatro baches al principio del camino, de modo
+que la barra cruza 30 lo antes posible y el tramo inquieto es el más largo. En `Meadow` los baches
+están al final, en el pasillo junto a la plaza, y se llega igual o con algo más.
 
 | Especie | Velocidad | Tiempo | `Sleep` al llegar, sin baches | Con 4 baches andando (−32) | Indicador |
 |---|---|---|---|---|---|
@@ -51,5 +53,5 @@ desde que la barra cruza 30.
 - **E02** («camina sin tropiezos… llega dormida») se cumple aun cruzando los baches andando: 42,9.
 - **E03 con la `Common`:** con `Sprint` el camino dura unos 10 s y quita unos 18; los cuatro baches
   mínimos quitan el doble, 64. Llega inquieta, con unos 16 o 17 según dónde caigan los baches (el
-  último tramo, ya inquieta, va más lento). Con tres baches llegaría por encima de 30, todavía dormida; por eso la regla de los
-  baches garantiza cuatro, no tres.
+  último tramo, ya inquieta, va más lento). Con tres baches llegaría por encima de 30, todavía
+  dormida; por eso la regla de los baches garantiza cuatro, no tres.

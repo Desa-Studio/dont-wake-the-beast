@@ -29,7 +29,7 @@ local function asList(list: { { [string]: any } }): { Beast.Species }
 	return list :: any
 end
 
-describe("Validate.species", function()
+describe("Validate.species, each entry", function()
 	it("names the field when a species misses its weight", function()
 		local broken = species("x", "Common", 1)
 		broken.weight = nil
@@ -39,6 +39,28 @@ describe("Validate.species", function()
 		})
 	end)
 
+	it("refuses a species of a biome the world does not have", function()
+		local lost = species("lost", "Common", 1)
+		lost.biome = "Lava"
+
+		local problems = Validate.species(asList({ lost }))
+
+		expect(#problems).toBe(1)
+		expect(problems[1]).toMatch("lost")
+		expect(problems[1]).toMatch("Lava")
+	end)
+
+	it("names an entry that is not a species", function()
+		local list: { any } = { 5, species("ok", "Common", 1), true }
+
+		expect(Validate.species(list :: any)).toEqual({
+			"species #1: is not a table",
+			"species #3: is not a table",
+		})
+	end)
+end)
+
+describe("Validate.species, between entries", function()
 	it("refuses a rarer species that is not heavier than the one before", function()
 		local common = species("small", "Common", 5)
 		local uncommon = species("big", "Uncommon", 10)
@@ -60,17 +82,6 @@ describe("Validate.species", function()
 
 		expect(#problems).toBe(1)
 		expect(problems[1]).toMatch("twin")
-	end)
-
-	it("refuses a species of a biome the world does not have", function()
-		local lost = species("lost", "Common", 1)
-		lost.biome = "Lava"
-
-		local problems = Validate.species(asList({ lost }))
-
-		expect(#problems).toBe(1)
-		expect(problems[1]).toMatch("lost")
-		expect(problems[1]).toMatch("Lava")
 	end)
 end)
 

@@ -28,6 +28,10 @@ local PlayerSession = require(Services.PlayerSession)
 local Trip = require(Services.Trip)
 local World = require(Services.World)
 
+-- Broken config stops the boot here, naming each problem, before the profile store or any module
+-- is built.
+Validate.assert()
+
 -- Boot order. Every `init` runs before any `start`, each phase in this order: PlayerSession goes
 -- first because the others hang their per-player state from its sessions. Its `start` opens the
 -- sessions of the players already here before the others listen, so a module that needs every
@@ -91,7 +95,5 @@ local expected: Context.ServerContext = {
 	DevTools = DevTools,
 }
 
--- Broken config stops the boot here, naming each problem, before any module runs.
-Validate.assert()
 Lifecycle.run(MODULES, deps, expected)
 Log.info("Main", `server started with {#MODULES} modules`)
