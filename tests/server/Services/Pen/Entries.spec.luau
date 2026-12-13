@@ -137,15 +137,17 @@ end)
 describe("Pen sale", function()
 	it("SellBeast pays 60 s of the beast's coins, removes it and saves", function()
 		local beasts = PenSteps.beasts(1, "meadow_rare", "Crystal")
-		local _, session = PenSteps.seeded(h, A, { beasts = beasts, settledAt = h.wallNow() })
+		local fields = { beasts = beasts, coins = 100, settledAt = h.wallNow() }
+		local _, session = PenSteps.seeded(h, A, fields)
 		local stored = assert(h.store:active(PenSteps.keyOf(A)), "expected an open profile")
 		local saves = stored.saves
 
 		local args = { index = 1, species = "meadow_rare", mutation = "Crystal" }
 		local result = ServerHarness.act(h, session, "SellBeast", args)
 
+		-- The answer is the price; the balance had 100 before.
 		expect(result).toEqual({ ok = true, value = 1920 })
-		expect(h.ctx.Wallet.balanceOf(session)).toBe(1920)
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(2020)
 		expect(Pen.entriesOf(session)).toEqual({})
 		expect(stored.saves).toBe(saves + 1)
 	end)
@@ -178,5 +180,20 @@ describe("Pen sale", function()
 		expect(second).toEqual(first)
 		expect(h.ctx.Wallet.balanceOf(session)).toBe(60)
 		expect(#Pen.entriesOf(session)).toBe(1)
+	end)
+end)
+
+describe("Pen sale that fails", function()
+	it("a sale that cannot settle the pen pays nothing and keeps the beast", function()
+		-- A species nobody knows makes the rate of the pen left after the sale throw.
+		local _, session = PenSteps.seeded(h, A, { beasts = PenSteps.beasts(1, COMMON) })
+		local profile = assert(session.profile, "expected the profile")
+		table.insert(profile.beasts, { species = "no_such_species", mutation = nil })
+
+		local result = ServerHarness.act(h, session, "SellBeast", { index = 1, species = COMMON })
+
+		expect(result).toEqual({ ok = false, code = "server_error" })
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(0)
+		expect(#Pen.entriesOf(session)).toBe(2)
 	end)
 end)

@@ -110,7 +110,29 @@ describe("Trip with a full pen", function()
 	end)
 end)
 
+describe("Trip with a full pen and the pen panel", function()
+	it("selling a pen beast from the panel lets the waiting one in at the next check", function()
+		local player, session = arrive(fullPen())
+
+		ServerHarness.act(h, session, "SellBeast", { index = 3, species = UNCOMMON })
+		ServerHarness.run(h, 0.2)
+
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(UNCOMMON_PRICE)
+		expect(Pen.entriesOf(session)).toEqual(PenSteps.beasts(10, COMMON))
+		expect(Trip.cargoOf(session)).toEqual({})
+		expect(ServerHarness.lastState(h, player, "fullPen")).toBeNil()
+	end)
+end)
+
 describe("ResolveFullPen refusals", function()
+	it("a waiting beast that was cancelled leaves nothing to resolve", function()
+		local _, session = arrive(PenSteps.beasts(10, COMMON))
+		Trip.cancel(session)
+
+		expect(resolve(session, 0, COMMON)).toEqual({ ok = false, code = "nothing_waiting" })
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(0)
+	end)
+
 	it("refuses ResolveFullPen outside the own delivery zone with too_far (E09)", function()
 		local player, session = PenSteps.seeded(h, A, { beasts = PenSteps.beasts(10, COMMON) })
 		PenSteps.carry(h, player, session)

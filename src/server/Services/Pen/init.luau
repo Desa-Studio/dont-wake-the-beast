@@ -51,10 +51,14 @@ local function entriesIn(profile: Profile.Profile): { Economy.PenEntry }
 	return profile.beasts :: any
 end
 
+-- The coins per second a pen of `session` that holds `entries` makes.
+local function rateOf(session: Session, entries: { Economy.PenEntry }): number
+	return EconomyRules.rate(entries, ctx.Upgrades.levelOf(session, "Feeder"), NO_BONUS)
+end
+
 -- The coins per second the pen of `session` makes with `profile` as it is now.
 local function rateFor(session: Session, profile: Profile.Profile): number
-	local feeder = ctx.Upgrades.levelOf(session, "Feeder")
-	return EconomyRules.rate(entriesIn(profile), feeder, NO_BONUS)
+	return rateOf(session, entriesIn(profile))
 end
 
 -- Tells the client of `session` what its pen holds, a copy of each entry.
@@ -173,13 +177,18 @@ function Pen.sell(session: Session, index: number, expected: Economy.PenEntry): 
 	if entry == nil or entry.species ~= expected.species or entry.mutation ~= expected.mutation then
 		return Result.fail("no_such_beast")
 	end
+	-- Everything that can throw runs before the payment: a sale pays and changes the pen, or neither.
 	local price = EconomyRules.sellValue(entry)
+	local left = table.clone(entriesIn(profile))
+	table.remove(left, index)
+	local state = EconomyRules.settle(Ledger.stateOf(session), Ledger.now(), rateOf(session, left))
 	local paid = ctx.Wallet.change(session, price, "sell")
 	if not paid.ok then
 		return paid
 	end
 	table.remove(profile.beasts, index)
-	settleProfile(session, profile)
+	Ledger.write(session, profile, state)
+	penChanged:Fire(session)
 	publishPen(session, profile)
 	if not ctx.Persistence.saveNow(session) then
 		Log.count(SCOPE, "save_failed")
