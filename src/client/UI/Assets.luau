@@ -4,7 +4,9 @@
 -- and the pieces are finished without their images.
 -- The textures were drawn by the team (assets/ui, with the script that makes them) and uploaded
 -- under the group on 2026-12-12. The trip icons (Sleep, Sprint, Calm, Reach, Tight, Heavy, Help)
--- were drawn by the team the same way and uploaded on 2026-12-13; the rest are not drawn yet.
+-- were drawn by the team the same way and uploaded on 2026-12-13. The economy icons of R001-T042
+-- (Coin, Upgrades, Feeder, SoftGrip, Paw, Lock, Check) were drawn on 2026-12-13 and wait to be
+-- uploaded; the rest are not drawn yet.
 
 local TEXTURES: { [string]: string } = {
 	-- A tile of studs, laid over the faces and the panels.

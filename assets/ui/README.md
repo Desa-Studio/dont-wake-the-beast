@@ -42,5 +42,23 @@ con `powershell -File assets/ui/make-icons.ps1 -OutDir assets/ui` y se suben con
 | `icon-heavy.png` | Indicador de peso `Too heavy` (pesa) | `126614664224236` |
 | `icon-help.png` | `Calm` para otro jugador (corazón con más); subido, sin usar todavía | `95988917633350` |
 
+## Iconos de la economía (R001-T042)
+
+Dibujados por el mismo `make-icons.ps1` el 2026-12-13. **Pendientes de subir:** su identificador en
+`Assets.luau` está vacío, con un comentario `-- Upload:` que nombra el PNG; mientras tanto `Icon`
+dibuja la inicial. Al subirlos se anota aquí su identificador y se rellena `Assets.luau`.
+
+| Archivo | Para qué | Identificador |
+|---|---|---|
+| `icon-coin.png` | Contador de monedas (moneda con estrella) | pendiente |
+| `icon-paw.png` | Botón y panel `Pen`, bestias del corral (huella) | pendiente |
+| `icon-upgrades.png` | Botón y panel `Upgrades` (flecha hacia arriba) | pendiente |
+| `icon-feeder.png` | Mejora `Feeder` (cuenco con comida) | pendiente |
+| `icon-softgrip.png` | Mejora `Soft Grip` (manopla acolchada) | pendiente |
+| `icon-lock.png` | Mejora bloqueada hasta tener carro (candado) | pendiente |
+| `icon-check.png` | Mejora en su nivel máximo (insignia con visto) | pendiente |
+
+`Calm Kit` usa `icon-calm.png`; `Cage` y `Suspension` usarán `Cart`, que aún no existe.
+
 Los demás iconos de `Assets.Icons` aún no existen: mientras su identificador esté vacío, la pieza
 `Icon` dibuja una ficha con la inicial del nombre.

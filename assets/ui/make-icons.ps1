@@ -1,4 +1,4 @@
-# Draws the trip icons of Don't Wake the Beast!: our own images, made from scratch, white on
+# Draws the trip and economy icons of Don't Wake the Beast!: our own images, made from scratch, white on
 # transparent at 256 px with a dark outline so they read over any colour.
 # Usage: powershell -File make-icons.ps1 -OutDir <folder>
 param([string]$OutDir)
@@ -163,3 +163,125 @@ $g.DrawLine($plus, 128, 98, 128, 170)
 $g.DrawLine($plus, 92, 134, 164, 134)
 $plus.Dispose()
 Save-Canvas $bitmap $g 'icon-help.png'
+
+# ==== The economy icons (R001-T042): the coin counter, the panel buttons and the upgrades.
+
+# A rectangle with rounded corners of radius `r`, as a closed figure of `path`.
+function Add-RoundRect($path, [single]$x, [single]$y, [single]$w, [single]$h, [single]$r) {
+    $d = 2 * $r
+    $path.AddArc($x, $y, $d, $d, 180, 90)
+    $path.AddArc(($x + $w - $d), $y, $d, $d, 270, 90)
+    $path.AddArc(($x + $w - $d), ($y + $h - $d), $d, $d, 0, 90)
+    $path.AddArc($x, ($y + $h - $d), $d, $d, 90, 90)
+    $path.CloseFigure()
+}
+
+# A five-pointed star centred on cx, cy, as a point list.
+function Get-Star([single]$cx, [single]$cy, [single]$outer, [single]$inner) {
+    $xy = New-Object System.Collections.Generic.List[single]
+    for ($i = 0; $i -lt 10; $i++) {
+        $radius = if ($i % 2 -eq 0) { $outer } else { $inner }
+        $angle = -[Math]::PI / 2 + $i * [Math]::PI / 5
+        $xy.Add($cx + $radius * [Math]::Cos($angle))
+        $xy.Add($cy + $radius * [Math]::Sin($angle))
+    }
+    return , (Get-Points $xy.ToArray())
+}
+
+# ---- Coin: a round coin with a rim and a star stamped in it.
+$bitmap, $g = New-Canvas
+$coin = New-Object System.Drawing.Drawing2D.GraphicsPath
+$coin.AddEllipse(24, 24, 208, 208)
+Add-Sticker $g $coin
+$rim = New-Object System.Drawing.Pen $Outline, 8
+$g.DrawEllipse($rim, 52, 52, 152, 152)
+$rim.Dispose()
+$stamp = New-Object System.Drawing.SolidBrush $Outline
+$g.FillPolygon($stamp, (Get-Star 128 132 58 24))
+$stamp.Dispose()
+Save-Canvas $bitmap $g 'icon-coin.png'
+
+# ---- Paw: a big pad and four toes.
+$bitmap, $g = New-Canvas
+$paw = New-Object System.Drawing.Drawing2D.GraphicsPath
+$paw.AddEllipse(62, 118, 132, 112)
+$paw.AddEllipse(22, 92, 52, 64)
+$paw.AddEllipse(70, 34, 52, 68)
+$paw.AddEllipse(134, 34, 52, 68)
+$paw.AddEllipse(182, 92, 52, 64)
+$paw.FillMode = 'Winding'
+Add-Sticker $g $paw
+Save-Canvas $bitmap $g 'icon-paw.png'
+
+# ---- Upgrades: a thick arrow up with a second chevron under it.
+$bitmap, $g = New-Canvas
+Add-Sticker $g (New-Polygon @(128, 18, 226, 116, 170, 116, 170, 168, 86, 168, 86, 116, 30, 116))
+Add-Line $g (Get-Points @(62, 222, 128, 190, 194, 222)) 26
+Save-Canvas $bitmap $g 'icon-upgrades.png'
+
+# ---- Feeder: a bowl heaped with food.
+$bitmap, $g = New-Canvas
+$food = New-Object System.Drawing.Drawing2D.GraphicsPath
+$food.AddEllipse(58, 78, 64, 64)
+$food.AddEllipse(104, 58, 64, 64)
+$food.AddEllipse(140, 88, 60, 60)
+$food.AddEllipse(84, 100, 70, 60)
+$food.FillMode = 'Winding'
+Add-Sticker $g $food
+$bowl = New-Object System.Drawing.Drawing2D.GraphicsPath
+$bowl.AddArc(24, 60, 208, 170, 0, 180)
+$bowl.CloseFigure()
+Add-Sticker $g $bowl
+$band = New-Object System.Drawing.Pen $Outline, 10
+$g.DrawLine($band, 54, 176, 202, 176)
+$band.Dispose()
+Save-Canvas $bitmap $g 'icon-feeder.png'
+
+# ---- Soft Grip: a padded mitten with a cuff.
+$bitmap, $g = New-Canvas
+$mitten = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $mitten 74 26 120 162 58
+$mitten.AddEllipse(26, 92, 76, 54)
+$mitten.FillMode = 'Winding'
+Add-Sticker $g $mitten
+$cuff = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $cuff 66 176 136 56 14
+Add-Sticker $g $cuff
+$seam = New-Object System.Drawing.Pen $Outline, 8
+$seam.StartCap = 'Round'; $seam.EndCap = 'Round'
+$g.DrawLine($seam, 112, 70, 112, 140)
+$g.DrawLine($seam, 152, 70, 152, 140)
+$seam.Dispose()
+Save-Canvas $bitmap $g 'icon-softgrip.png'
+
+# ---- Lock: a padlock with its shackle and a keyhole.
+$bitmap, $g = New-Canvas
+$shackle = New-Object System.Drawing.Pen $Outline, 52
+$g.DrawArc($shackle, 74, 22, 108, 150, 180, 180)
+$g.DrawLine($shackle, 74, 96, 74, 120)
+$g.DrawLine($shackle, 182, 96, 182, 120)
+$shackle.Dispose()
+$metal = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), 30
+$g.DrawArc($metal, 74, 22, 108, 150, 180, 180)
+$g.DrawLine($metal, 74, 96, 74, 120)
+$g.DrawLine($metal, 182, 96, 182, 120)
+$metal.Dispose()
+$body = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $body 34 108 188 128 22
+Add-Sticker $g $body
+$hole = New-Object System.Drawing.SolidBrush $Outline
+$g.FillEllipse($hole, 110, 142, 36, 36)
+$g.FillPolygon($hole, (Get-Points @(118, 168, 138, 168, 146, 208, 110, 208)))
+$hole.Dispose()
+Save-Canvas $bitmap $g 'icon-lock.png'
+
+# ---- Check: a round badge with a check mark, for what is done.
+$bitmap, $g = New-Canvas
+$badge = New-Object System.Drawing.Drawing2D.GraphicsPath
+$badge.AddEllipse(20, 20, 216, 216)
+Add-Sticker $g $badge
+$tick = New-Object System.Drawing.Pen $Outline, 30
+$tick.StartCap = 'Round'; $tick.EndCap = 'Round'; $tick.LineJoin = 'Round'
+$g.DrawLines($tick, (Get-Points @(70, 134, 112, 176, 188, 88)))
+$tick.Dispose()
+Save-Canvas $bitmap $g 'icon-check.png'
