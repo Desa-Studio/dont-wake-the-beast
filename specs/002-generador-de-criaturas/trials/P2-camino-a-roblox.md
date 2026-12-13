@@ -5,40 +5,115 @@ anima desde el cliente y se mide. Tareas R002-T004 y R002-T005 del [plan](../pla
 
 ## Estado
 
-**Detenido en el paso 1 de R002-T004 el 2026-12-13**: faltan permisos que solo el usuario puede dar.
+**Hecho el 2026-12-13.** El camino funciona de principio a fin. Las decisiones que salen de aquí
+están en [decisions.md](../decisions.md) (D66 a D72). Pendiente: repetir la medición en un teléfono
+real cuando el equipo lo elija.
 
-## Lo que se va a subir
+## Dónde se hizo
 
-`probe.glb`, generado con `py -m gen.probe` (R002-T003): 23 KB, siete mallas.
+Experiencia privada «DWTB Creature Lab» (universo `10787202801`, lugar `78915383306116`), creada
+por el usuario para esta prueba a partir de una copia del juego. En sus «MCP Permissions» están
+concedidos `asset:read` y `asset:write` y aprobada la carpeta de subida
+`C:\Users\xkodi\desa-studio\dont-wake-the-beast\creatures\out\upload`. La experiencia es del grupo
+`592844336`.
 
-| Malla | Triángulos | Tamaño esperado en studs |
+## Lo que se subió
+
+`probe.glb`, generado con `py -m gen.probe` (R002-T003): 23 KB, siete mallas, un material con la
+textura de taco incrustada y el color en los vértices.
+
+| Malla | Triángulos | Tamaño en studs |
 |---|---|---|
 | `Body` | 12 | 3 × 2 × 4 |
 | `Head` | 20 | 2 × 2 × 2 |
 | `LegFL`, `LegFR`, `LegBL`, `LegBR` | 12 cada una | 1 × 1,5 × 1 |
 | `Whole` (el modelo entero en una pieza) | 76 | 3 × 3,5 × 6 |
 
-Un material, con la textura de taco (`stud_512.png`, incrustada) multiplicada por el color de los
-vértices. Rasgo para comprobar la orientación: la nariz amarilla está en la cara delantera de la
-cabeza, en −z, y la cabeza va delante del cuerpo.
+## R002-T004 · La subida y la llegada a Studio
 
-## Paso 1 · Permisos (R002-T004)
+Se siguió la skill `rbx-import-asset` del MCP de Studio.
 
-La skill `rbx-import-asset` del MCP de Studio sube el archivo con la herramienta de Open Cloud del
-MCP. La comprobación de permisos del 2026-12-13, en la copia `p2.rbxl`, dio:
+| Paso | Qué pasó |
+|---|---|
+| Sondeo de permisos | Sin conceder al principio; el usuario los activó en el laboratorio |
+| Subida con `creator.userId` (la cuenta de los iconos) | **403 «User not authenticated»**, dos veces: el permiso del MCP actúa por el dueño del lugar |
+| Subida con `creator.groupId = 592844336` | Aceptada |
+| Moderación | `Approved` en unos 10 s, las dos veces |
+| Primera subida, recurso `84606596261560` | Llegó, con dos defectos (abajo) |
+| Segunda subida, recurso `78291615357014` | Llegó bien |
 
-- `asset:read`: no concedido («Scope 'asset:read' has not been granted»).
-- `asset:write`: no concedido («Scope 'asset:write' has not been granted»).
-- Carpeta de subida aprobada: no se puede comprobar desde aquí; hay que aprobar una.
+Lo comprobado en Studio con la segunda subida:
 
-Lo que tiene que hacer el usuario, en Studio, en los ajustes del Assistant, «MCP Permissions»:
+- **Piezas:** llegan las siete, con su nombre, cada una dentro de un `Model` llamado
+  `<Nombre>_Node`. El conjunto entra como paquete (`PackageLink`).
+- **Tamaño:** una unidad del archivo es un stud. El cuerpo mide 3 × 2 × 4, como la rejilla.
+- **Color de los vértices:** se ve.
+- **Textura de taco:** llega como `TextureID` (una imagen para las siete piezas,
+  `rbxassetid://71088668027415`) y se multiplica por el color de los vértices.
+- **Orientación:** la cabeza queda en −z del cuerpo y la pata `LegFL` en −x: el frente es
+  `LookVector`.
+- **Sin anclar:** las piezas llegan con `Anchored = false` y hay que anclarlas.
 
-1. En «Publish & manage assets», activar `asset:write` y `asset:read`.
-2. Aprobar como carpeta de subida
-   `C:\Users\xkodi\desa-studio\dont-wake-the-beast\creatures\out\upload`.
+Los dos defectos de la primera subida, ya corregidos en `gen/bpy_export.py` y fijados con la prueba
+`test_the_export_arrives_right_in_roblox`:
 
-No se buscó otro camino para subir el archivo.
+1. **Colores oscuros.** Roblox enseña el color de los vértices tal como está guardado, sin pasarlo
+   por la curva de gamma. El exportador de Blender lo guardaba ya convertido, y el verde
+   (104, 124, 84) se veía como (45, 65, 15). Ahora se guardan los bytes de la paleta.
+2. **Medio giro.** El importador gira un `.glb` media vuelta alrededor del eje vertical. Ahora el
+   modelo se exporta ya girado.
 
-## Pasos siguientes
+## R002-T005 · 120 copias movidas desde el cliente
 
-Pendientes: subida, llegada a Studio, comprobaciones y medición.
+Guion: [spikes/creatures/Crowd.client.luau](../../../spikes/creatures/Crowd.client.luau). 120
+copias en cuatro grupos de 30, entre 20 y 100 studs de la cámara. En las variantes con piezas,
+cinco piezas por copia giran ±20° en cada fotograma, con `Workspace:BulkMoveTo` sobre piezas
+ancladas. Play en Studio, con el visor en el tamaño del Galaxy A06 (705 × 338), 30 s por variante.
+
+| Variante | Copias en piezas | Llamadas de dibujo | Triángulos | Paso de animación por fotograma |
+|---|---|---|---|---|
+| `none` (escenario vacío) | 0 | 3 | 28 | 0,006 ms |
+| `pieces` | 120 | 9 | 7.901 | 1,20 ms |
+| `levels`, cambio a 60 studs | 50 | 10 | 8.504 | 0,51 ms |
+| `whole` | 0 | 4 | 9.148 | 0,007 ms |
+
+Lo que dicen los números:
+
+- **Las llamadas de dibujo no crecen con las copias.** 720 piezas son 9 llamadas: Roblox dibuja
+  junta cada malla repetida. Cuentan las mallas distintas a la vista, no las criaturas.
+- **Lo que cuesta es mover piezas.** 600 piezas movidas son 1,2 ms por fotograma en el PC de
+  desarrollo: unos 2 µs por pieza. En un teléfono de gama baja será varias veces más.
+- **Los dos niveles reducen ese coste** en proporción a las copias que dejan de moverse.
+- **Teñir piezas o ponerlas en `Neon` no añade llamadas** (9 antes y después, con tres cuartos de
+  las piezas cambiadas).
+
+### Límite de esta medición
+
+El simulador de dispositivo de Studio solo cambia el tamaño del visor. No imita la potencia del
+teléfono: los fotogramas por segundo que salieron (entre 41 y 59) son los del PC y no dependieron de
+la variante, así que no se usan. El criterio de D35 no se puede cumplir tal como estaba escrito; lo
+sustituye D70.
+
+### Tinte de una mutación
+
+Probado en una copia, con capturas:
+
+| Cómo se tiñe | Resultado |
+|---|---|
+| `MeshPart.Color` con la textura puesta | No cambia nada: con textura, el color de la pieza no actúa |
+| `SurfaceAppearance` con la textura y su `Color` | Tiñe y conserva los tacos, pero **borra el color de los vértices**: toda la criatura queda de un solo color |
+| `MeshPart.Color` sin textura | Tiñe sobre el color de los vértices, pero sin tacos |
+| Pieza extra en `Neon` | Se ve y brilla |
+
+Ningún tinte hecho en el cliente cambia la paleta conservando los tacos y las marcas. Lo decide D69.
+
+### Pata doblada
+
+Una pata girada 60° y la cabeza levantada 35°, con piezas rígidas: las piezas se cruzan en la
+articulación y no se abre un hueco hacia dentro, pero se ve la esquina de una caja asomando. Con
+cajas tan simples no se puede juzgar más. Lo decide D66.
+
+## Capturas
+
+Enviadas al usuario el 2026-12-13: la llegada del modelo junto a una figura de tamaño de
+personaje, las 120 copias, la pata doblada y los tintes.

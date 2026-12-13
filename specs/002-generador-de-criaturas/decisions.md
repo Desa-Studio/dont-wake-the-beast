@@ -78,3 +78,19 @@ aprobó con la spec el 2026-12-13.
 | D63 | Sin código del pack: todo se escribe desde cero. Sus ejemplos se miran y no se redistribuyen. | El pack no trae licencia (auditoría, informe 03). | Ninguno. |
 | D64 | Generador, fichas, skill y resultados aprobados viven en este repositorio. Las versiones intermedias se quedan fuera de git. | D09 y D10. | Ninguno. |
 | D65 | Una criatura es un conjunto de piezas rígidas, una por hueso, que el cliente mueve con los datos de cada animación. Sin piel y sin `Humanoid`. | Regla 1 de rendimiento de la guía; es como el juego dibuja ya las bestias. | Las articulaciones se ven cortadas al doblarse mucho; la alternativa es malla con piel, que P2 puede medir. |
+
+## De la prueba P2
+
+Medidas y decididas el 2026-12-13 en el [ensayo P2](trials/P2-camino-a-roblox.md) (R002-T004 y
+R002-T005). Son del constructor.
+
+| Decisión | Regla | Qué confirma o cambia | Evidencia |
+|---|---|---|---|
+| D66 | Las piezas rígidas se quedan. En cada articulación, la pieza hija repite una capa de ladrillos de su padre, para que al doblarse no se abra hueco. El usuario lo juzga con la primera criatura real, en su segunda puerta. | Confirma D65 | Pata a 60° y cabeza a 35° sin hueco; con cajas simples no se puede juzgar más |
+| D67 | Presupuesto por criatura: hasta 8 piezas y 5.000 triángulos de cerca; su versión de una pieza, hasta 2.000 triángulos. Como mucho 40 criaturas animadas a la vez; las demás, quietas. | Cambia D54: lo que limita no son las llamadas de dibujo, sino mover piezas y los triángulos | 720 piezas = 9 llamadas; 600 piezas movidas = 1,2 ms por fotograma en el PC |
+| D68 | Dos niveles de dibujo, con el cambio a 60 studs de partida. El nivel lejano es una malla propia de una pieza. | Confirma D53 | A 60 studs se mueven 50 de 120 copias y el paso baja de 1,20 a 0,51 ms |
+| D69 | Una mutación se hace con mallas propias para las piezas que cambian de paleta, más piezas añadidas. El recoloreado plano con `SurfaceAppearance` (un solo color, con tacos) queda como alternativa barata, que el usuario verá en S3. | Cambia D58: el tinte en el cliente no sirve | `MeshPart.Color` no actúa con textura; `SurfaceAppearance.Color` borra el color de los vértices |
+| D70 | Hasta tener un teléfono real, una criatura «cabe» si cumple D67. Los fotogramas por segundo medidos en Studio no se usan. | Cambia D35: el simulador solo cambia el tamaño del visor, no la potencia | Los fotogramas por segundo no dependieron de la variante |
+| D71 | Los modelos se suben al grupo `592844336`, dueño del laboratorio, no a la cuenta de los iconos. En S2 se comprueba que el juego de pruebas, que es de usuario, carga esas mallas. | Precisa D62 | La subida con `userId` da 403; con `groupId` se acepta |
+| D72 | Reglas de exportación: color de los vértices guardado en bytes de la paleta, sin gamma; modelo girado media vuelta; una unidad = un stud; taco blanco que solo oscurece. Al llegar: anclar las piezas, `Color` blanco y material `SmoothPlastic`. | Nueva | Segunda subida, recurso `78291615357014` |
+

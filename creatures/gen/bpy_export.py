@@ -3,6 +3,12 @@
 Usage: blender -b --factory-startup --python bpy_export.py -- <in.npz> <out.glb> <stud.png>
 
 Our meshes are Y-up with the front at -z; Blender is Z-up, and the exporter turns it back.
+
+Two things come from trial P2 (specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md):
+- Roblox's importer turns a .glb half a turn about the vertical axis, so the model is written
+  already turned: its front leaves here at +z and arrives at -z, as LookVector.
+- Roblox shows the vertex colours as they are stored, with no gamma step, so the palette's bytes
+  are stored as they are.
 """
 
 import sys
@@ -34,8 +40,8 @@ def material_of(stud_png: str):
 
 def add_piece(name: str, arrays, material) -> None:
     positions = arrays[f"{name}/positions"]
-    # (x, y, z) Y-up -> (x, -z, y) Z-up.
-    points = [(float(x), float(-z), float(y)) for x, y, z in positions]
+    # Half a turn about the vertical axis, (x, y, z) -> (-x, y, -z), then Y-up -> Z-up.
+    points = [(float(-x), float(z), float(y)) for x, y, z in positions]
     faces = [tuple(int(i) for i in tri) for tri in arrays[f"{name}/triangles"]]
     data = bpy.data.meshes.new(name)
     data.from_pydata(points, [], faces)
@@ -49,8 +55,8 @@ def add_piece(name: str, arrays, material) -> None:
         vertex = loop.vertex_index
         uv_layer.data[loop.index].uv = (float(uvs[vertex][0]), float(uvs[vertex][1]))
         r, g, b = (float(c) for c in colors[vertex])
-        # The attribute holds linear colour; the palette is sRGB.
-        paint.data[loop.index].color_srgb = (r, g, b, 1.0)
+        # Stored raw, so that the file carries the bytes of the palette.
+        paint.data[loop.index].color = (r, g, b, 1.0)
     data.color_attributes.active_color = paint
     data.materials.append(material)
 
