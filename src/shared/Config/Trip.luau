@@ -23,7 +23,7 @@ export type TripConfig = {
 	read LooseSleep: number,
 	-- How many beasts a player carries in their arms.
 	read ArmSlots: number,
-	-- The sleep bar: full, and the value under which the beast is restless.
+	-- The sleep bar: full, and the value at or under which the beast is restless (30 counts).
 	read SleepMax: number,
 	read RestlessAt: number,
 	-- How much a restless beast slows its carrier down, as a share of the speed.

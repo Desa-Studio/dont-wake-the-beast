@@ -14,6 +14,10 @@ local it = JestGlobals.it
 
 -- Digits a factor built from decimal shares has to match.
 local DIGITS = 10
+-- How far a bound built from decimal shares may be off.
+local TOLERANCE = 1e-9
+-- Values no Speed, weight, drain or distance may take.
+local REFUSED = { -1, 0 / 0, math.huge, -math.huge }
 
 local function pace(
 	speed: number,
@@ -22,6 +26,15 @@ local function pace(
 	restless: boolean
 ): MovementRules.Pace
 	return { speed = speed, weight = weight, sprinting = sprinting, restless = restless }
+end
+
+-- Calls `call` with every refused value and expects each call to fail naming `name`.
+local function expectRefused(name: string, call: (number) -> ())
+	for _, value in REFUSED do
+		expect(function()
+			call(value)
+		end).toThrow(`MovementRules: {name} `)
+	end
 end
 
 describe("MovementRules.walkSpeed", function()
@@ -48,9 +61,9 @@ describe("MovementRules.loadFactor", function()
 		for _, species in Beasts do
 			if species.biome == "Meadow" and species.rarity == "Common" then
 				checked += 1
-				expect(
-					MovementRules.loadFactor(0, species.weight) >= 1 - Movement.CommonMeadowMaxSlow
-				).toBe(true)
+				-- The share 1 - CommonMeadowMaxSlow is itself rounded, so the bound allows for it.
+				local floor = 1 - Movement.CommonMeadowMaxSlow - TOLERANCE
+				expect(MovementRules.loadFactor(0, species.weight)).toBeGreaterThanOrEqual(floor)
 			end
 		end
 		expect(checked > 0).toBe(true)
@@ -78,11 +91,26 @@ describe("MovementRules.walkFactor", function()
 	end)
 end)
 
-describe("MovementRules.indicator", function()
+describe("MovementRules.estimateSleep", function()
 	it("estimates the Sleep left on arrival", function()
 		expect(MovementRules.estimateSleep(0, 8, 1.8, 200)).toBeCloseTo(75.54, 2)
 	end)
 
+	it("slows down for the rest of the way once the beast turns restless", function()
+		-- 10.4 studs/s for 303.3 studs until the bar reaches 30, then 8.84 studs/s for 36.7 more.
+		expect(MovementRules.estimateSleep(0, 35, 2.4, 340)).toBeCloseTo(20.045, 3)
+	end)
+
+	it("keeps the whole bar for a beast already at the delivery zone", function()
+		expect(MovementRules.estimateSleep(0, 70, 3.0, 0)).toBe(100)
+	end)
+
+	it("keeps the whole bar for a beast whose bar does not drain", function()
+		expect(MovementRules.estimateSleep(0, 70, 0, 420)).toBe(100)
+	end)
+end)
+
+describe("MovementRules.indicator", function()
 	it("is reach above 30, tight above 0 and heavy otherwise", function()
 		expect(MovementRules.indicator(0, 8, 1.8, 200)).toBe("reach")
 		expect(MovementRules.indicator(0, 35, 2.4, 340)).toBe("tight")
@@ -92,5 +120,35 @@ describe("MovementRules.indicator", function()
 	it("turns a heavy beast into a lighter mark with more Speed (E13)", function()
 		expect(MovementRules.indicator(0, 70, 3.0, 420)).toBe("heavy")
 		expect(MovementRules.indicator(20000, 70, 3.0, 420)).toBe("reach")
+	end)
+
+	it("passes through tight on the way from heavy to reach (E13)", function()
+		expect(MovementRules.indicator(1000, 70, 3.0, 420)).toBe("tight")
+	end)
+end)
+
+describe("MovementRules input", function()
+	it("refuses a Speed that is negative or not finite", function()
+		expectRefused("speed", function(speed)
+			MovementRules.walkSpeed(speed)
+		end)
+	end)
+
+	it("refuses a weight that is negative or not finite", function()
+		expectRefused("weight", function(weight)
+			MovementRules.loadFactor(0, weight)
+		end)
+	end)
+
+	it("refuses a drain that is negative or not finite", function()
+		expectRefused("drain", function(drain)
+			MovementRules.estimateSleep(0, 8, drain, 200)
+		end)
+	end)
+
+	it("refuses a distance that is negative or not finite", function()
+		expectRefused("distance", function(distance)
+			MovementRules.indicator(0, 8, 1.8, distance)
+		end)
 	end)
 end)
