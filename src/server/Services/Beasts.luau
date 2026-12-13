@@ -12,6 +12,7 @@ local BeastFsm = require(ReplicatedStorage.Shared.Rules.BeastFsm)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type ServerContext = Context.ServerContext
 type Record = Beast.Record
@@ -218,6 +219,26 @@ function Beasts.setCarrier(beastId: string, userId: number?)
 	record.carrier = userId
 	showState(record)
 end
+
+-- Lets the carried beast `beastId` go at `position`, lost by `lostBy` and running if `awake`.
+-- Returns false, and changes nothing, when it cannot. Stub: R001-T027 lets it go.
+function Beasts.release(
+	_beastId: string,
+	_position: Vector3,
+	_lostBy: number?,
+	_awake: boolean
+): boolean
+	return false
+end
+
+-- Until when, on the server's clock, the player `userId` has noticed `beastId`; nil when they
+-- have not. Stub: R001-T028 keeps the notices.
+function Beasts.noticedUntil(_beastId: string, _userId: number): number?
+	return nil
+end
+
+-- Shows `mood` on the model of the carried beast `beastId`. Stub: R001-T027 shows it.
+function Beasts.setMood(_beastId: string, _mood: TripTypes.Mood) end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.BeastsService = Beasts

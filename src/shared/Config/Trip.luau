@@ -1,5 +1,14 @@
 --!strict
--- Trip: distances and times that govern capturing a beast and carrying it home.
+-- Trip: distances, times and amounts that govern capturing a beast, its sleep bar on the way
+-- home, Sprint and Calm.
+
+-- How much of the sleep bar each hazard takes.
+export type BumpsConfig = {
+	read pothole: number,
+	read rock: number,
+	read ram: number,
+	read jump: number,
+}
 
 export type TripConfig = {
 	read CaptureDistance: number,
@@ -14,6 +23,27 @@ export type TripConfig = {
 	read LooseSleep: number,
 	-- How many beasts a player carries in their arms.
 	read ArmSlots: number,
+	-- The sleep bar: full, and the value under which the beast is restless.
+	read SleepMax: number,
+	read RestlessAt: number,
+	-- How much a restless beast slows its carrier down, as a share of the speed.
+	read RestlessSlow: number,
+	read Bumps: BumpsConfig,
+	-- The speed factor of Sprint, and how many times a bump counts while sprinting.
+	read SprintSpeed: number,
+	read SprintBumpFactor: number,
+	-- What a Calm gives back to the bar, how long it takes and how many a player has.
+	read CalmGain: number,
+	read CalmSeconds: number,
+	read CalmCharges: number,
+	-- How close a player has to be to help another one with a Calm.
+	read CalmDistance: number,
+	-- How many studs a player may move during a Calm before it is cancelled.
+	read CalmMoveTolerance: number,
+	-- Studs per second of a loose beast that got away awake.
+	read LooseRunSpeed: number,
+	-- How long the server keeps the record of a beast that is Penned or Gone.
+	read RecordKeepSeconds: number,
 }
 
 local Trip: TripConfig = table.freeze({
@@ -27,6 +57,19 @@ local Trip: TripConfig = table.freeze({
 	RespawnSeconds = 45,
 	LooseSleep = 50,
 	ArmSlots = 1,
+	SleepMax = 100,
+	RestlessAt = 30,
+	RestlessSlow = 0.15,
+	Bumps = table.freeze({ pothole = 8, rock = 12, ram = 20, jump = 5 }),
+	SprintSpeed = 1.4,
+	SprintBumpFactor = 2,
+	CalmGain = 35,
+	CalmSeconds = 2,
+	CalmCharges = 2,
+	CalmDistance = 8,
+	CalmMoveTolerance = 1,
+	LooseRunSpeed = 10,
+	RecordKeepSeconds = 60,
 })
 
 return Trip

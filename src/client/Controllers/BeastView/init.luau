@@ -210,9 +210,14 @@ function BeastView.carried(): { [Model]: number }
 	return found
 end
 
+-- The Sleeping beasts within `radius` studs of the local character. Stub: R001-T031 finds them.
+function BeastView.sleepingNear(_radius: number): { ClientContext.NearBeast }
+	return {}
+end
+
 -- A new block drawing of a beast, named `name` and without a parent: the caller owns it. Carry
--- draws the carried beasts with it.
-function BeastView.buildDrawing(name: string): Model
+-- draws the carried beasts with it. Every species looks the same until R001-T032.
+function BeastView.buildDrawing(name: string, _species: string?): Model
 	local drawing = BeastBlocks.build(name)
 	return drawing
 end

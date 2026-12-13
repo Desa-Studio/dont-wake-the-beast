@@ -1,24 +1,45 @@
 --!strict
--- NetClient: sends the player's intents to the server and returns its answers.
+-- NetClient: sends the player's intents to the server and returns its answers, and hands on the
+-- notices the server sends about the player's trip.
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type ActionArgs = Context.ActionArgs
 type ActionResult = Context.ActionResult
 type ClientContext = ClientContext.ClientContext
+type Signal<T...> = Packages.Signal<T...>
 
 local SCOPE = "NetClient"
+-- The hazards a bump notice may name, by name.
+local HAZARDS: { [string]: TripTypes.Hazard } = {
+	pothole = "pothole",
+	rock = "rock",
+	ram = "ram",
+	jump = "jump",
+}
+table.freeze(HAZARDS)
+
+local noticed: Signal<TripTypes.Notice> = Signal.new()
 
 local NetClient = {}
 
 NetClient.name = "NetClient"
 
+-- Fires with each notice of the server that is a known kind about a known hazard.
+NetClient.Noticed = noticed
+
 local transport: Context.ClientTransport
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
 
 -- Reads what came back over the wire as a result, or returns nil when it is not one.
 local function resultOf(answer: unknown): ActionResult?
@@ -37,13 +58,39 @@ local function resultOf(answer: unknown): ActionResult?
 	return nil
 end
 
+-- Reads a notice that came over the wire, or returns nil when it is not one this client knows.
+local function noticeOf(payload: unknown): TripTypes.Notice?
+	if type(payload) ~= "table" then
+		return nil
+	end
+	-- Reason: the notice crossed the wire; each field is checked before it is used.
+	local fields = payload :: { [string]: unknown }
+	local hazard = if type(fields.hazard) == "string" then HAZARDS[fields.hazard] else nil
+	if fields.kind ~= "bump" or hazard == nil then
+		return nil
+	end
+	return { kind = "bump", hazard = hazard }
+end
+
+local function onNotice(payload: unknown)
+	local notice = noticeOf(payload)
+	if notice then
+		noticed:Fire(notice)
+	end
+end
+
 -- Stores the client's end of the wire. Must not yield.
 function NetClient.init(ctx: ClientContext)
 	transport = ctx.deps.net
 end
 
--- Nothing to connect: the controller only answers to `request`.
-function NetClient.start() end
+-- Listens to the notices of the server.
+function NetClient.start()
+	local stopListening = transport.onNotice(onNotice)
+	connections:Add(function()
+		stopListening()
+	end)
+end
 
 -- Asks the server to run the action `name` and yields until it answers. Every request carries a
 -- new opId, which is what lets the server tell a repeat from a second request. A call that does

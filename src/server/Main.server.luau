@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local Workspace = game:GetService("Workspace")
 
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
@@ -18,6 +19,7 @@ local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
 local Services = script.Parent.Services
 local Beasts = require(Services.Beasts)
 local DevTools = require(Services.DevTools)
+local Hazards = require(Services.Hazards)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
@@ -37,10 +39,14 @@ local MODULES: { Lifecycle.Module } = {
 	Persistence,
 	Movement,
 	World,
+	Hazards,
 	Beasts,
 	Trip,
 	DevTools,
 }
+
+-- The seed of the server's randomness is drawn from 1 to this.
+local SEED_MAX = 2 ^ 30
 
 -- The store of saved profiles. Requiring ProfileStore already bound it to the close of the server,
 -- where it ends every profile session it holds.
@@ -53,6 +59,11 @@ local profileStore = newProfileStore(PersistenceConfig.StoreName, ProfileRules.t
 local deps: Context.ServerDeps = {
 	players = Players,
 	clock = os.clock,
+	-- The clock every client shares with the server (decision D53).
+	serverTime = function()
+		return Workspace:GetServerTimeNow()
+	end,
+	seed = Random.new():NextInteger(1, SEED_MAX),
 	frame = RunService.Heartbeat,
 	net = Net.server(),
 	profileStore = profileStore,
@@ -73,6 +84,7 @@ local expected: Context.ServerContext = {
 	Persistence = Persistence,
 	Movement = Movement,
 	World = World,
+	Hazards = Hazards,
 	Beasts = Beasts,
 	Trip = Trip,
 	DevTools = DevTools,

@@ -13,8 +13,11 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Controllers = script.Parent.Controllers
 local BeastView = require(Controllers.BeastView)
 local Carry = require(Controllers.Carry)
+local Audio = require(Controllers.Audio)
+local Effects = require(Controllers.Effects)
 local Input = require(Controllers.Input)
 local NetClient = require(Controllers.NetClient)
+local TripControls = require(Controllers.TripControls)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
 
@@ -26,6 +29,9 @@ local MODULES: { Lifecycle.Module } = {
 	Input,
 	BeastView,
 	Carry,
+	TripControls,
+	Effects,
+	Audio,
 	App,
 }
 
@@ -60,6 +66,11 @@ local deps: ClientContext.ClientDeps = {
 	end,
 	rootOf = rootOf,
 	clock = os.clock,
+	-- The clock the client shares with the server (decision D53).
+	serverTime = function()
+		return Workspace:GetServerTimeNow()
+	end,
+	userId = localPlayer.UserId,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -71,6 +82,9 @@ local expected: ClientContext.ClientContext = {
 	Input = Input,
 	BeastView = BeastView,
 	Carry = Carry,
+	TripControls = TripControls,
+	Effects = Effects,
+	Audio = Audio,
 	App = App,
 }
 

@@ -174,6 +174,19 @@ describe("App screens", function()
 
 		expect(layerOfCapture).toBe("hud")
 	end)
+
+	it("registers the trip HUD after the Capture button", function()
+		local trip =
+			{ "CaptureButton", "SleepBar", "CalmButton", "SprintButton", "WeightIndicator" }
+		local found: { string } = {}
+		for _, screen in App.screens do
+			if table.find(trip, screen.name) and screen.layer == "hud" then
+				table.insert(found, screen.name)
+			end
+		end
+
+		expect(found).toEqual(trip)
+	end)
 end)
 
 describe("App layers", function()

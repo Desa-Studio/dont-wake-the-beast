@@ -259,3 +259,13 @@ describe("Beasts at start", function()
 		end
 	end)
 end)
+
+describe("Beasts before anyone notices or loses them", function()
+	it("has no notice for a sleeping beast and cannot release one that does not exist", function()
+		boot(false)
+		local id = Beasts.spawn(SPECIES, Vector3.new(0, 3, -200))
+
+		expect(Beasts.noticedUntil(id, 8000000001)).toBeNil()
+		expect(Beasts.release("beast-unknown", Vector3.new(0, 3, -200), nil, false)).toBe(false)
+	end)
+end)

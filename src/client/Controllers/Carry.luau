@@ -38,6 +38,7 @@ local MAX_FINISH_ATTEMPTS = 2
 
 local capturableChanged: Signal<boolean> = Signal.new()
 local captureProgress: Signal<number> = Signal.new()
+local captureRefused: Signal<string> = Signal.new()
 
 local Carry = {}
 
@@ -47,6 +48,9 @@ Carry.name = "Carry"
 Carry.CapturableChanged = capturableChanged
 -- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 Carry.CaptureProgress = captureProgress
+-- Fires with the code of the server's refusal when a capture is refused. Nothing fires it until
+-- R001-T032.
+Carry.CaptureRefused = captureRefused
 
 local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.

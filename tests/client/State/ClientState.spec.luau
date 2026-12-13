@@ -153,3 +153,11 @@ describe("ClientState for its readers", function()
 		expect(listening).toBe(true)
 	end)
 end)
+
+describe("ClientState keys of the trip", function()
+	it("reads the keys the trip publishes", function()
+		for _, key in { "trip", "calmCharges", "calm", "plot" } do
+			expect(ClientState.get(key)).toBeNil()
+		end
+	end)
+end)

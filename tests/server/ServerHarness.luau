@@ -52,6 +52,7 @@ local BOOT_ORDER = table.freeze({
 	"Persistence",
 	"Movement",
 	"World",
+	"Hazards",
 	"Beasts",
 	"Trip",
 })
@@ -75,6 +76,7 @@ local function catalog(): { [string]: Lifecycle.Module }
 		Persistence = require(Services.Persistence),
 		Movement = require(Services.Movement),
 		World = require(Services.World),
+		Hazards = require(Services.Hazards),
 		Beasts = require(Services.Beasts),
 		Trip = require(Services.Trip),
 		DevTools = require(Services.DevTools),
@@ -142,6 +144,11 @@ function ServerHarness.boot(options: Options?): Harness
 		clock = function()
 			return h.clock:now()
 		end,
+		-- The server's clock and the shared one are the same fake clock.
+		serverTime = function()
+			return h.clock:now()
+		end,
+		seed = chosen.seed or 1,
 		frame = h.frame,
 		net = transportOf(harness),
 		profileStore = h.store:asStore(),

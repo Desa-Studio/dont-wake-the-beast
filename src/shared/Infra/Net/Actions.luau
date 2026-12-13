@@ -18,6 +18,15 @@ local Actions: { [string]: Action } = {
 	CaptureStart = { args = { beastId = Schema.id() }, rate = { 4, 2 }, mutating = true },
 	CaptureFinish = { args = { beastId = Schema.id() }, rate = { 4, 2 }, mutating = true },
 	CaptureCancel = { args = {}, rate = { 4, 2 }, mutating = false },
+	-- Calms the player's own cargo, or helps the player with `targetUserId`; spends a charge.
+	CalmStart = {
+		args = { targetUserId = Schema.optional(Schema.int(1, 2 ^ 53)) },
+		rate = { 2, 2 },
+		mutating = true,
+	},
+	CalmCancel = { args = {}, rate = { 4, 2 }, mutating = false },
+	-- Turns Sprint on or off.
+	SprintSet = { args = { on = Schema.bool() }, rate = { 10, 2 }, mutating = false },
 }
 
 for _, action in Actions do

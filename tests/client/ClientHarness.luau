@@ -19,6 +19,8 @@ local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 -- Where the local character stands and where the camera is, unless a test moves them: far from
 -- the beasts the game's own server puts in Meadow, which share this DataModel.
 local HERE = Vector3.new(3000, 3, 3000)
+-- The UserId of the local player.
+local LOCAL_USER_ID = 8000000001
 
 export type Sent = { name: string, args: Context.ActionArgs, opId: string }
 
@@ -101,6 +103,11 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		clock = function()
 			return harness.clock:now()
 		end,
+		-- The client's clock and the one it shares with the server are the same fake clock.
+		serverTime = function()
+			return harness.clock:now()
+		end,
+		userId = LOCAL_USER_ID,
 	}
 end
 
@@ -113,6 +120,9 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.Input),
 		require(Client.Controllers.BeastView),
 		require(Client.Controllers.Carry),
+		require(Client.Controllers.TripControls),
+		require(Client.Controllers.Effects),
+		require(Client.Controllers.Audio),
 	}
 	-- Reason: Lifecycle builds the context by name; these are the modules ClientContext lists.
 	return Lifecycle.run(modules, ClientHarness.deps(harness)) :: any

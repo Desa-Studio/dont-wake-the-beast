@@ -4,6 +4,7 @@
 local Beast = require(script.Parent.Beast)
 local Context = require(script.Parent.Context)
 local Packages = require(script.Parent.Packages)
+local TripTypes = require(script.Parent.Trip)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -31,6 +32,11 @@ export type ClientDeps = {
 	read rootOf: ((userId: number) -> BasePart?)?,
 	-- Seconds on a clock that only moves forward: `os.clock` in the game, a FakeClock in a test.
 	read clock: (() -> number)?,
+	-- Seconds on the clock the client shares with the server, `Workspace:GetServerTimeNow()`: the
+	-- one every instant the server sends is measured on (decision D53).
+	read serverTime: (() -> number)?,
+	-- The UserId of the local player.
+	read userId: number?,
 }
 
 -- A controller that only has its lifecycle so far; filled the same way as ServerModule.
@@ -45,6 +51,8 @@ export type NetClientController = {
 	read init: (ctx: ClientContext) -> (),
 	read start: () -> (),
 	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
+	-- Fires with each notice the server sent about the local player's trip, once checked.
+	read Noticed: Signal<TripTypes.Notice>,
 }
 
 -- The player's own state as the server last sent it. It has no way to write: the interface reads
@@ -73,6 +81,9 @@ export type InputController = {
 	-- Lets go of an action if anything holds it down, such as a button hidden under a finger.
 	read release: (action: GameAction) -> (),
 }
+-- A sleeping beast near the local player.
+export type NearBeast = { read id: string, read species: string, read position: Vector3 }
+
 export type BeastViewController = {
 	read name: string,
 	read init: (ctx: ClientContext) -> (),
@@ -84,8 +95,11 @@ export type BeastViewController = {
 	read stateOf: (beastId: string) -> Beast.State?,
 	-- Every model of a Carried beast with a carrier, and that carrier's UserId.
 	read carried: () -> { [Model]: number },
-	-- A new block drawing of a beast, named `name` and without a parent: the caller owns it.
-	read buildDrawing: (name: string) -> Model,
+	-- The Sleeping beasts within `radius` studs of the local character.
+	read sleepingNear: (radius: number) -> { NearBeast },
+	-- A new block drawing of a beast of `species`, named `name` and without a parent: the caller
+	-- owns it.
+	read buildDrawing: (name: string, species: string?) -> Model,
 }
 
 export type CarryController = {
@@ -103,7 +117,33 @@ export type CarryController = {
 	read CapturableChanged: Signal<boolean>,
 	-- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 	read CaptureProgress: Signal<number>,
+	-- Fires with the code of the server's refusal when a capture is refused.
+	read CaptureRefused: Signal<string>,
 }
+
+-- What the trip HUD reads and asks for: the cargo, the Calm, Sprint and whom to help.
+export type TripControlsController = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	read cargo: () -> { TripTypes.TripBeast },
+	read calmCharges: () -> number,
+	-- The Calm in progress, or nil when there is none.
+	read calm: () -> TripTypes.CalmView?,
+	read sprinting: () -> boolean,
+	-- The UserId of the player a Calm would help, or nil when it would calm the local player.
+	read helpTarget: () -> number?,
+	-- What the Calm action does: asks the server for a Calm, for the help target if there is one.
+	read beginCalm: () -> (),
+	read CargoChanged: Signal<{ TripTypes.TripBeast }>,
+	read CalmChanged: Signal<TripTypes.CalmView?>,
+	read CalmChargesChanged: Signal<number>,
+	read SprintChanged: Signal<boolean>,
+	read HelpTargetChanged: Signal<number?>,
+}
+
+export type EffectsController = ClientModule
+export type AudioController = ClientModule
 
 -- What a mounted screen hands back: its root and the way to take it down.
 export type ScreenHandle = {
@@ -139,6 +179,9 @@ export type ClientContext = {
 	read Input: InputController,
 	read BeastView: BeastViewController,
 	read Carry: CarryController,
+	read TripControls: TripControlsController,
+	read Effects: EffectsController,
+	read Audio: AudioController,
 	read App: AppInterface,
 }
 

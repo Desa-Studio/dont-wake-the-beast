@@ -24,6 +24,8 @@ local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 local sent: { Sent }
 -- What the fake server does with a call: its return travels back, and it may throw.
 local respond: () -> unknown
+-- What NetClient listens to the notices of the server with.
+local noticeListener: ((payload: unknown) -> ())?
 
 local function respondWith(answer: unknown)
 	respond = function()
@@ -41,7 +43,8 @@ local function boot()
 			onState = function()
 				return function() end
 			end,
-			onNotice = function()
+			onNotice = function(listener: (payload: unknown) -> ())
+				noticeListener = listener
 				return function() end
 			end,
 		},
@@ -55,6 +58,7 @@ beforeEach(function()
 	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	NetClient = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.NetClient)
 	sent = {}
+	noticeListener = nil
 	respondWith({ ok = true, value = 3 })
 	boot()
 end)
@@ -110,5 +114,38 @@ describe("NetClient.request on the way back", function()
 		expect(NetClient.request("Ping")).toEqual(SERVER_ERROR)
 		respondWith({ ok = false })
 		expect(NetClient.request("Ping")).toEqual(SERVER_ERROR)
+	end)
+end)
+
+-- Delivers `payload` the way the server's Notice event would.
+local function notify(payload: unknown)
+	local listener = noticeListener
+	assert(listener, "expected NetClient to listen to the notices")
+	listener(payload)
+end
+
+describe("NetClient.Noticed", function()
+	it("fires Noticed with a bump notice the server sent", function()
+		local heard: { unknown } = {}
+		NetClient.Noticed:Connect(function(notice)
+			table.insert(heard, notice)
+		end)
+
+		notify({ kind = "bump", hazard = "pothole" })
+
+		expect(heard).toEqual({ { kind = "bump", hazard = "pothole" } })
+	end)
+
+	it("ignores a notice that is not a known kind or hazard", function()
+		local heard = 0
+		NetClient.Noticed:Connect(function()
+			heard += 1
+		end)
+
+		notify({ kind = "bump", hazard = "lava" })
+		notify("bump")
+		notify({ kind = "shout", hazard = "rock" })
+
+		expect(heard).toBe(0)
 	end)
 end)

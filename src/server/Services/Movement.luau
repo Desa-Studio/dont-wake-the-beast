@@ -24,6 +24,8 @@ local ctx: ServerContext
 local connections = Trove.new()
 -- The factor each session's base speed is multiplied by. No other module writes it.
 local factors: { [Session]: number } = {}
+-- The sessions whose player asked to sprint. No other module writes it.
+local sprinting: { [Session]: true } = {}
 
 -- Writes the speed of `session` on the character it has now, if it has one.
 local function apply(session: Session)
@@ -40,6 +42,7 @@ local function track(session: Session)
 	factors[session] = factors[session] or 1
 	session.trove:Add(function()
 		factors[session] = nil
+		sprinting[session] = nil
 	end)
 	session.trove:Connect(session.player.CharacterAdded, function(character: Model)
 		-- A character can arrive before its Humanoid does.
@@ -81,6 +84,28 @@ function Movement.setWalkFactor(session: Session, factor: number)
 	end
 	factors[session] = factor
 	apply(session)
+end
+
+-- Remembers whether the player of `session` asked to sprint. Does nothing for a session that is
+-- closing, which nothing would forget afterwards.
+function Movement.setSprint(session: Session, on: boolean)
+	if session.state == "closing" then
+		return
+	end
+	sprinting[session] = if on then true else nil
+end
+
+-- Whether the player of `session` asked to sprint.
+function Movement.isSprinting(session: Session): boolean
+	return sprinting[session] == true
+end
+
+-- Moves the character of `session` to `to`, if the player has one.
+function Movement.teleport(session: Session, to: CFrame)
+	local character = session.player.Character
+	if character then
+		character:PivotTo(to)
+	end
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

@@ -638,6 +638,23 @@ usuario y lo dicen.
   que se relanza a mano; y una corrección en una rama temprana de la pila hay que llevarla a todas
   las siguientes.
 
+## D53 · Reloj compartido del viaje
+
+Decisión de constructor que propone [plan-s2.md](plan-s2.md#decisiones-propuestas) (conflicto C6) y
+escribe R001-T023.
+
+- **Regla:** `ServerDeps` y `ClientDeps` llevan `serverTime`, que en los dos `Main` es
+  `Workspace:GetServerTimeNow()`. Todo instante que viaja al cliente para calcular algo (el `at`
+  de la barra `Sleep`, el `endsAt` de un `Calm`) se mide con él.
+- **Regla:** `deps.clock` (`os.clock`) sigue para lo que solo ve el servidor: esperas de captura,
+  ritmo de los bucles, límites de frecuencia. Un servicio sin `serverTime`, como el de una prueba
+  que no lo pasa, cae en `clock`. Los arneses de pruebas dan a los dos el mismo `FakeClock`.
+- **Regla:** `ServerDeps.seed` es la semilla del azar del servidor (`Random.new():NextInteger(1,
+  2^30)` en `Main`, 1 en las pruebas si no se pide otra).
+- **Coste si es un error:** `GetServerTimeNow` se sincroniza con el servidor y puede ir unos
+  milisegundos por detrás o por delante; la barra del cliente se recalcula en cada evento del
+  servidor, así que el error no se acumula. Cambiar de reloj es tocar los dos `Main`.
+
 ## D58 · Respuestas del usuario al plan del sprint 2
 
 Decisión del usuario el 2026-12-13, al responder las cuatro preguntas abiertas de

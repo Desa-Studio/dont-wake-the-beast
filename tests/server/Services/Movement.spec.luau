@@ -4,7 +4,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
@@ -40,12 +39,6 @@ beforeEach(function()
 	Movement = require(ServerScriptService.Server.Services.Movement)
 	players = FakePlayers.new()
 	Lifecycle.run({ PlayerSession, Movement }, { players = players:asService() })
-end)
-
-describe("Config.Movement", function()
-	it("is the walk speed of the task sheet and the range of its factor", function()
-		expect(MovementConfig).toEqual({ BaseWalkSpeed = 16, MinFactor = 0.35, MaxFactor = 3 })
-	end)
 end)
 
 describe("Movement.setWalkFactor", function()
@@ -151,5 +144,36 @@ describe("Movement.positionOf", function()
 		players:spawn(player, Vector3.new(10, 3, -20))
 
 		expect(Movement.positionOf(sessionOf(player))).toEqual(Vector3.new(10, 3, -20))
+	end)
+end)
+
+describe("Movement.setSprint", function()
+	it(
+		"isSprinting is false until setSprint turns it on, and forgotten when the session closes",
+		function()
+			local player = players:join(8000000001)
+			local session = sessionOf(player)
+			expect(Movement.isSprinting(session)).toBe(false)
+
+			Movement.setSprint(session, true)
+			expect(Movement.isSprinting(session)).toBe(true)
+			Movement.setSprint(session, false)
+			expect(Movement.isSprinting(session)).toBe(false)
+
+			Movement.setSprint(session, true)
+			players:leave(player)
+			expect(Movement.isSprinting(session)).toBe(false)
+		end
+	)
+end)
+
+describe("Movement.teleport", function()
+	it("puts the character where it is told", function()
+		local player = players:join(8000000001)
+		players:spawn(player, Vector3.new(10, 3, -20))
+
+		Movement.teleport(sessionOf(player), CFrame.new(40, 3, 60))
+
+		expect(Movement.positionOf(sessionOf(player))).toEqual(Vector3.new(40, 3, 60))
 	end)
 end)

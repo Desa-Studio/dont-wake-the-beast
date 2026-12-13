@@ -12,6 +12,7 @@ local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type ActionArgs = Context.ActionArgs
 type ActionResult = Context.ActionResult
@@ -27,6 +28,9 @@ local CHECK_SECONDS = 0.2
 
 local beastLoaded: Signal<Session, string> = Signal.new()
 local beastDelivered: Signal<Session, string> = Signal.new()
+local beastEscaped: Signal<Session, string> = Signal.new()
+local tripStarted: Signal<Session> = Signal.new()
+local tripEnded: Signal<Session, TripTypes.EndReason> = Signal.new()
 
 local Trip = {}
 
@@ -36,6 +40,11 @@ Trip.name = "Trip"
 Trip.BeastLoaded = beastLoaded
 -- Fires when a beast goes from a player's arms into that player's pen.
 Trip.BeastDelivered = beastDelivered
+-- Fires when a carried beast wakes up and gets away from a player.
+Trip.BeastEscaped = beastEscaped
+-- Fires when a player who carried nothing loads a beast, and when that trip ends, with why.
+Trip.TripStarted = tripStarted
+Trip.TripEnded = tripEnded
 
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
@@ -199,6 +208,25 @@ end
 function Trip.cargoOf(session: Session): { string }
 	local cargo = cargos[session]
 	return if cargo then table.clone(cargo) else {}
+end
+
+-- Ends the trip of `session` as cancelled. Stub: R001-T027 ends it.
+function Trip.cancel(_session: Session) end
+
+-- How much the player of `session` carries and whether any of it is restless. Stub: R001-T027
+-- weighs the cargo.
+function Trip.loadOf(_session: Session): TripTypes.Load
+	return { weight = 0, restless = false }
+end
+
+-- The sleep bar of each beast the player of `session` carries. Stub: R001-T027 keeps the bars.
+function Trip.metersOf(_session: Session): { TripTypes.TripBeast }
+	return {}
+end
+
+-- How many Calm charges the player of `session` has left. Stub: R001-T027 spends them.
+function Trip.calmChargesOf(_session: Session): number
+	return Config.CalmCharges
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

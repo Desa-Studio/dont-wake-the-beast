@@ -34,6 +34,12 @@ export type Record = {
 	position: Vector3,
 	-- The UserId of the player whose arms the beast is in; only while it is Carried.
 	carrier: number?,
+	-- The UserId of the player who lost it; only while it is Loose.
+	lostBy: number?,
+	-- Whether it got away awake, and runs; only while it is Loose.
+	awake: boolean?,
 }
+-- The model of a beast also shows, for the clients: `Mood` while it is Carried, and `LostBy` and
+-- `Awake` while it is Loose.
 
 return {}

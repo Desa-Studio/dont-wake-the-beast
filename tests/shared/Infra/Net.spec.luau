@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
+local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
+local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -62,5 +64,21 @@ describe("Net", function()
 		expect(type(transport.invokeAction)).toBe("function")
 		expect(type(transport.onState)).toBe("function")
 		expect(type(transport.onNotice)).toBe("function")
+	end)
+end)
+
+describe("Net actions of the trip", function()
+	it("declares CalmStart, CalmCancel and SprintSet with their schema and rate", function()
+		local calmStart = Actions.CalmStart
+		expect((Schema.check(calmStart.args, {}))).toBe(true)
+		expect((Schema.check(calmStart.args, { targetUserId = 148009906 }))).toBe(true)
+		expect((Schema.check(calmStart.args, { targetUserId = 0 }))).toBe(false)
+		expect((Schema.check(calmStart.args, { targetUserId = 1.5 }))).toBe(false)
+		expect((Schema.check(Actions.CalmCancel.args, {}))).toBe(true)
+		expect((Schema.check(Actions.SprintSet.args, { on = true }))).toBe(true)
+		expect((Schema.check(Actions.SprintSet.args, {}))).toBe(false)
+		expect(calmStart.mutating).toBe(true)
+		expect(Actions.SprintSet.mutating).toBe(false)
+		expect(calmStart.rate).toEqual({ 2, 2 })
 	end)
 end)

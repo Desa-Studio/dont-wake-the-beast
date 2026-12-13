@@ -1,12 +1,15 @@
 --!strict
--- Context: what a server module sees of its peers through `ctx`, the session of one player, and
--- what both sides share: the wire and the frame signal. The client's half is in ClientContext.
--- This layer cannot require the modules it describes, so each service has its interface type
--- here and checks itself against it where it returns.
+-- Context: what a server module sees of its peers through `ctx` and the session of one player.
+-- The client's half is in ClientContext; the wire is in Wire and the profile store in
+-- ProfileStore. This layer cannot require the modules it describes, so each service has its
+-- interface type here and checks itself against it where it returns.
 local Beast = require(script.Parent.Beast)
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
+local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Result = require(script.Parent.Result)
+local TripTypes = require(script.Parent.Trip)
+local Wire = require(script.Parent.Wire)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -22,87 +25,20 @@ export type Session = {
 	read state: SessionState,
 }
 
--- Reason: the arguments of an action cross the wire; its schema in Infra/Net/Actions says what
--- is inside, and NetRouter has checked them against it before a handler sees them.
-export type ActionArgs = { [string]: any }
-
--- The answer to an action. Its value crosses the wire, so whoever reads it checks what it is.
-export type ActionResult = Result.Result<unknown>
+-- The wire and the store of saved profiles have their own files; their types keep their names here.
+export type ActionArgs = Wire.ActionArgs
+export type ActionResult = Wire.ActionResult
+export type StateMessage = Wire.StateMessage
+export type ServerTransport = Wire.ServerTransport
+export type ClientTransport = Wire.ClientTransport
+export type FrameSignal = Wire.FrameSignal
+export type ProfileConnection = ProfileStoreTypes.ProfileConnection
+export type ProfileSignal = ProfileStoreTypes.ProfileSignal
+export type StoredProfile = ProfileStoreTypes.StoredProfile
+export type StartSessionParams = ProfileStoreTypes.StartSessionParams
+export type ProfileStore = ProfileStoreTypes.ProfileStore
 
 export type ActionHandler = (session: Session, args: ActionArgs) -> ActionResult
-
--- What the server tells one client about that player's own state: PlayerStateSync builds it and
--- ClientState reads it. Whoever reads a value checks what it is.
-export type StateMessage = {
-	-- The new value of each key that changed and still has one.
-	read values: { [string]: unknown },
-	-- The keys that lost their value, which a table cannot carry as nil.
-	read cleared: { string },
-}
-
--- The server's end of the wire. Infra/Net builds the real one over the remotes; tests pass a double.
-export type ServerTransport = {
-	-- Sets the function that answers every client action. What a client sends is unchecked.
-	read onAction: (
-		answer: (player: Player, name: unknown, args: unknown, opId: unknown) -> ActionResult
-	) -> (),
-	read sendState: (player: Player, payload: unknown) -> (),
-	read sendNotice: (player: Player, payload: unknown) -> (),
-}
-
--- The client's end of the wire. `onState` and `onNotice` return the function that stops listening.
-export type ClientTransport = {
-	-- Asks the server and yields until it answers. Throws when the call does not get through.
-	read invokeAction: (name: string, args: ActionArgs, opId: string) -> unknown,
-	read onState: (listener: (payload: unknown) -> ()) -> () -> (),
-	read onNotice: (listener: (payload: unknown) -> ()) -> () -> (),
-}
-
--- A signal that fires with the seconds since the frame before.
-export type FrameSignal = RBXScriptSignal<number> | Signal<number>
-
--- What Persistence uses of the store of saved profiles. The game passes what `ProfileStore.New`
--- returns (vendor/ProfileStore.luau), which this layer cannot require; tests pass FakeProfileStore.
-export type ProfileConnection = {
-	read Disconnect: (self: ProfileConnection) -> (),
-}
-
-export type ProfileSignal = {
-	read Connect: (self: ProfileSignal, listener: () -> ()) -> ProfileConnection,
-}
-
--- The profile of one key while this server holds its session.
-export type StoredProfile = {
-	-- Reason: what was saved, of whatever version; Rules/ProfileRules.migrate reads it.
-	read Data: any,
-	-- When the store created the profile, in seconds since the Unix epoch; 0 when it does not know.
-	read FirstSessionTime: number,
-	-- Fires when the session ends for any reason: this server asked, another one took it, or the
-	-- server is closing.
-	read OnSessionEnd: ProfileSignal,
-	read IsActive: (self: StoredProfile) -> boolean,
-	read Reconcile: (self: StoredProfile) -> (),
-	read AddUserId: (self: StoredProfile, userId: number) -> (),
-	-- Saves for the last time and releases the session. Does not yield.
-	read EndSession: (self: StoredProfile) -> (),
-	-- Starts a save now. Does not yield and does not report how it ended.
-	read Save: (self: StoredProfile) -> (),
-}
-
-export type StartSessionParams = {
-	-- Asked by the store while it tries: true makes it give up and return nil.
-	read Cancel: (() -> boolean)?,
-}
-
-export type ProfileStore = {
-	-- Yields. Returns nil when the session could not be started; throws on a key whose session is
-	-- already open in this server.
-	read StartSessionAsync: (
-		self: ProfileStore,
-		key: string,
-		params: StartSessionParams?
-	) -> StoredProfile?,
-}
 
 -- What DevTools needs, present only where the server has development shortcuts: Studio and the
 -- test universe (Rules/DevToolsRules.isEnabled).
@@ -116,6 +52,12 @@ export type ServerDeps = {
 	read players: Players,
 	-- Seconds on a clock that only moves forward, such as `os.clock`.
 	read clock: () -> number,
+	-- Seconds on the clock the clients share with the server, `Workspace:GetServerTimeNow()`: every
+	-- instant a client computes with, such as a sleep bar's, is measured on it (decision D53).
+	-- Without it, whoever needs it falls back on `clock`.
+	read serverTime: (() -> number)?,
+	-- The seed of the server's randomness, such as where beasts spawn. Without it, 1.
+	read seed: number?,
 	-- Fires once per frame: `RunService.Heartbeat` in the game, a Signal that a test fires by hand.
 	read frame: FrameSignal,
 	read net: ServerTransport,
@@ -207,6 +149,11 @@ export type MovementService = {
 	-- Makes the player walk at the base speed times `factor`, from now on. Throws on a factor
 	-- outside the range of Config/Movement.
 	read setWalkFactor: (session: Session, factor: number) -> (),
+	-- Whether the player asked to sprint; forgotten when the session closes.
+	read setSprint: (session: Session, on: boolean) -> (),
+	read isSprinting: (session: Session) -> boolean,
+	-- Moves the character of the session to `to`, if it has one.
+	read teleport: (session: Session, to: CFrame) -> (),
 }
 export type WorldService = {
 	read name: string,
@@ -216,6 +163,13 @@ export type WorldService = {
 	read plotOf: (session: Session) -> number?,
 	-- Whether a position is inside the delivery zone of the session's own plot.
 	read isInDeliveryZone: (session: Session, position: Vector3) -> boolean,
+}
+export type HazardsService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	-- Fires when a player carrying a beast runs into a hazard, as the server sees them.
+	read Bumped: Signal<Session, TripTypes.Hazard>,
 }
 export type BeastsService = {
 	read name: string,
@@ -233,6 +187,14 @@ export type BeastsService = {
 	-- Names the player who carries a Carried beast, for every client to draw it in their arms.
 	-- Leaving the Carried state clears it.
 	read setCarrier: (beastId: string, userId: number?) -> (),
+	-- Lets a carried beast go at `position`: Loose, lost by `lostBy`, and running if `awake`.
+	-- false, and no change, when it cannot.
+	read release: (beastId: string, position: Vector3, lostBy: number?, awake: boolean) -> boolean,
+	-- Until when, on the server's clock, the player with `userId` has noticed the beast; nil when
+	-- they have not.
+	read noticedUntil: (beastId: string, userId: number) -> number?,
+	-- Shows the mood of a carried beast on its model, for every client to draw it.
+	read setMood: (beastId: string, mood: TripTypes.Mood) -> (),
 }
 
 export type TripService = {
@@ -241,8 +203,20 @@ export type TripService = {
 	read start: () -> (),
 	-- The ids of the beasts the player is carrying.
 	read cargoOf: (session: Session) -> { string },
+	-- Ends the trip of the session as cancelled.
+	read cancel: (session: Session) -> (),
+	-- How much the player carries and whether any of it is restless.
+	read loadOf: (session: Session) -> TripTypes.Load,
+	-- The sleep bar of each beast the player carries.
+	read metersOf: (session: Session) -> { TripTypes.TripBeast },
+	-- How many Calm charges the player has left.
+	read calmChargesOf: (session: Session) -> number,
 	read BeastLoaded: Signal<Session, string>,
 	read BeastDelivered: Signal<Session, string>,
+	-- Fires when a carried beast wakes up and gets away, with the beast's id.
+	read BeastEscaped: Signal<Session, string>,
+	read TripStarted: Signal<Session>,
+	read TripEnded: Signal<Session, TripTypes.EndReason>,
 }
 
 -- One field per server module, in the boot order of src/server/Main.server.luau.
@@ -254,6 +228,7 @@ export type ServerContext = {
 	read Persistence: PersistenceService,
 	read Movement: MovementService,
 	read World: WorldService,
+	read Hazards: HazardsService,
 	read Beasts: BeastsService,
 	read Trip: TripService,
 	read DevTools: DevToolsService,

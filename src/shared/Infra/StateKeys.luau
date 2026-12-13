@@ -7,6 +7,14 @@ local StateKeys: { string } = {
 	"cargo",
 	-- The beasts in the player's pen.
 	"pen",
+	-- The sleep bar of each beast the player carries: a list of Types/Trip.TripBeast.
+	"trip",
+	-- How many Calm charges the player has left.
+	"calmCharges",
+	-- The Calm in progress, a Types/Trip.CalmView; cleared while there is none.
+	"calm",
+	-- The number of the player's plot, for the weight indicator.
+	"plot",
 }
 table.freeze(StateKeys)
 
