@@ -64,8 +64,14 @@ function FakePlayers.join(self: FakePlayers, userId: number): Player
 end
 
 -- Gives `player` a new character, with a Humanoid and a root part at `position`, and fires the
--- player's CharacterAdded. The character it replaces is destroyed, as on a respawn.
-function FakePlayers.spawn(self: FakePlayers, player: Player, position: Vector3?): Model
+-- player's CharacterAdded. The character it replaces is destroyed, as on a respawn. With
+-- `withHumanoid` false the character arrives without its Humanoid, which a test adds later.
+function FakePlayers.spawn(
+	self: FakePlayers,
+	player: Player,
+	position: Vector3?,
+	withHumanoid: boolean?
+): Model
 	-- Reason: the fake player is a table; these are the fields `join` gave it.
 	local fields = player :: any
 	if fields.Character then
@@ -79,9 +85,11 @@ function FakePlayers.spawn(self: FakePlayers, player: Player, position: Vector3?
 	root.Position = position or Vector3.zero
 	root.Parent = character
 	character.PrimaryPart = root
-	local humanoid = Instance.new("Humanoid")
-	humanoid.WalkSpeed = self.characterWalkSpeed
-	humanoid.Parent = character
+	if withHumanoid ~= false then
+		local humanoid = Instance.new("Humanoid")
+		humanoid.WalkSpeed = self.characterWalkSpeed
+		humanoid.Parent = character
+	end
 	fields.Character = character
 	fields.CharacterAdded:Fire(character)
 	return character

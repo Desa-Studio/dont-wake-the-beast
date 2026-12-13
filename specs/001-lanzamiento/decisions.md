@@ -24,6 +24,7 @@ del 2026-12-11.
 - **D58** la tomó el usuario el 2026-12-13, al responder las preguntas del plan del sprint 2.
 - **D59** sale de la revisión con contexto limpio de R001-T027, el 2026-12-13.
 - **D60** sale de la revisión de R001-T029 (2026-12-13).
+- **D57** la escribe R001-T030 (2026-12-13): el vigía de movimiento bajo Server Authority.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -698,6 +699,36 @@ R001-T027.
   carga), no gasta nada.
 - **Coste si es un error:** salir y volver a entrar devuelve las dos cargas. Guardarlas sería un
   campo del perfil con su migración y su prueba.
+
+## D57 · Vigía de movimiento bajo Server Authority
+
+Decisión de constructor que propone [plan-s2.md](plan-s2.md#decisiones-propuestas) (conflicto C5) y
+escribe R001-T030.
+
+- **Problema:** con Server Authority (D40) el motor ya ignora la posición y la velocidad que escribe
+  el cliente, y la guía de buenas prácticas de Roblox dice que sustituye las comprobaciones de
+  velocidad y teletransporte del servidor. La guía de ingeniería («Red y autoridad», regla 10) y la
+  spec («Viaje cancelado») piden igualmente corregir el movimiento imposible y cancelar el viaje.
+- **Regla:** `Movement/Watch` mira, cada `CheckSeconds` (0,2 s), la posición que el propio servidor
+  tiene del personaje, solo de quien lleva carga (`Trip.cargoOf`). Si el desplazamiento en XZ desde
+  la última comprobación pasa de `BaseWalkSpeed · MaxFactor · segundos + MoveSlack` (48 studs/s más
+  10 studs), vuelve a poner al personaje en la última posición válida (`PivotTo`) y cuenta
+  `Movement.impossible_move`. Con `MoveWarnings` (3) avisos en `MoveWarnSeconds` (10 s) llama a
+  `Trip.cancel`, cuenta `Movement.trip_cancelled` y lo escribe con `Log.warn`.
+- **Regla:** no cuentan la altura (caer no es moverse), los `RespawnGraceSeconds` (2 s) que siguen a
+  un personaje nuevo, ni el salto de `Movement.teleport`, que deja la posición válida en el
+  destino. Todo código del servidor que mueva a un jugador que puede llevar carga usa
+  `Movement.teleport`. Los segundos se miden desde la última comprobación, así que un servidor que
+  se retrasa da más margen, no menos.
+- **Regla:** el mismo bucle fija la velocidad: `MovementRules.walkFactor` con `FixedSpeed`, el peso
+  y la inquietud de `Trip.loadOf` y la bandera de `Sprint`, y escribe el `WalkSpeed` solo si el
+  factor cambió. `SprintSet { on }` llama a `Movement.setSprint`. Un `Humanoid` que llega tarde
+  recibe la velocidad al aparecer (`ChildAdded`), sin plazo. Se sigue con `Humanoid.WalkSpeed`
+  (D49) aunque la guía de Roblox recomiende la Character Controller Library para juegos nuevos.
+- **Coste si es un error:** un empujón de física legítimo de más de unos 20 studs en 0,2 s con carga
+  devuelve al jugador atrás, y tres en 10 s le quitan la carga. Si el control del viaje lo ve,
+  sube `MoveSlack` o se quita el vigía: es un submódulo con su prueba, y `Movement` no depende de
+  él para la velocidad.
 
 ## D58 · Respuestas del usuario al plan del sprint 2
 

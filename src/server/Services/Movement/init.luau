@@ -1,19 +1,24 @@
 --!strict
 -- Movement: knows where each player is and owns how fast each player may walk. Under Server
 -- Authority (trial D40) the server sets the speed on the character and every client predicts
--- with it; a speed a client writes for itself never reaches the server.
+-- with it; a speed a client writes for itself never reaches the server. Every CheckSeconds the
+-- speed follows Rules/MovementRules from what the player carries and whether they sprint, and
+-- Watch looks for a move no walk explains (decision D57).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Watch = require(script.Watch)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
+local SCOPE = "Movement"
 local ROOT_NAME = "HumanoidRootPart"
--- How long a new character may take to get its Humanoid before the speed is left as it came.
-local HUMANOID_WAIT_SECONDS = 5
 
 local Movement = {}
 
@@ -26,6 +31,9 @@ local connections = Trove.new()
 local factors: { [Session]: number } = {}
 -- The sessions whose player asked to sprint. No other module writes it.
 local sprinting: { [Session]: true } = {}
+local lastCheck = 0
+-- Reused by every check, so the loop allocates no pace of its own.
+local pace = { speed = Config.FixedSpeed, weight = 0, sprinting = false, restless = false }
 
 -- Writes the speed of `session` on the character it has now, if it has one.
 local function apply(session: Session)
@@ -36,6 +44,21 @@ local function apply(session: Session)
 	end
 end
 
+-- Gives `character` the speed of `session` now, or as soon as its Humanoid arrives, however late.
+local function adopt(session: Session, character: Model, trove: Packages.Trove)
+	trove:Clean()
+	Watch.respawned(session, ctx.deps.clock())
+	if character:FindFirstChildOfClass("Humanoid") then
+		apply(session)
+		return
+	end
+	trove:Connect(character.ChildAdded, function(child: Instance)
+		if child:IsA("Humanoid") then
+			apply(session)
+		end
+	end)
+end
+
 -- Follows the characters of `session`: every new one starts at the speed the session has.
 local function track(session: Session)
 	-- A module that heard of the session first may already have set its factor.
@@ -44,22 +67,63 @@ local function track(session: Session)
 		factors[session] = nil
 		sprinting[session] = nil
 	end)
+	Watch.track(session)
+	-- What waits for the Humanoid of the current character; cleaned when the next one comes.
+	local current = session.trove:Extend()
 	session.trove:Connect(session.player.CharacterAdded, function(character: Model)
-		-- A character can arrive before its Humanoid does.
-		character:WaitForChild("Humanoid", HUMANOID_WAIT_SECONDS)
-		apply(session)
+		adopt(session, character, current)
 	end)
-	apply(session)
+	local character = session.player.Character
+	if character then
+		adopt(session, character, current)
+	end
+end
+
+-- The walk factor the rules give the player of `session` now.
+local function factorOf(session: Session): number
+	local load = ctx.Trip.loadOf(session)
+	pace.weight, pace.restless = load.weight, load.restless
+	pace.sprinting = sprinting[session] == true
+	return MovementRules.walkFactor(pace)
+end
+
+-- The loop of the module: every CheckSeconds, the speed of each player and the watch.
+local function check()
+	local now = ctx.deps.clock()
+	if now - lastCheck < Config.CheckSeconds then
+		return
+	end
+	lastCheck = now
+	debug.profilebegin(SCOPE)
+	for session in factors do
+		local factor = factorOf(session)
+		if factor ~= factors[session] then
+			Movement.setWalkFactor(session, factor)
+		end
+		Watch.check(session, Movement.positionOf(session), now)
+	end
+	debug.profileend()
+end
+
+-- The action SprintSet: the player starts or stops sprinting. NetRouter checked that `on` is a
+-- boolean and the pace of the requests.
+local function sprintSet(session: Session, args: Context.ActionArgs): Context.ActionResult
+	Movement.setSprint(session, args.on == true)
+	return Result.ok(true)
 end
 
 -- Stores dependencies and creates state. Must not yield.
 function Movement.init(context: ServerContext)
 	ctx = context
+	Watch.init(context)
 end
 
--- Follows every session, the ones already open included.
+-- Registers SprintSet, follows every session, the ones already open included, and starts the loop.
 function Movement.start()
+	lastCheck = ctx.deps.clock()
+	ctx.NetRouter.handle("SprintSet", sprintSet)
 	connections:Add(ctx.PlayerSession.observe(track))
+	connections:Connect(ctx.deps.frame, check)
 end
 
 -- Where the character of `session` is, or nil while the player has no character.
@@ -100,11 +164,13 @@ function Movement.isSprinting(session: Session): boolean
 	return sprinting[session] == true
 end
 
--- Moves the character of `session` to `to`, if the player has one.
+-- Moves the character of `session` to `to`, if the player has one. The watch takes the jump as
+-- valid: this is the way for the server to move a player who may carry a beast.
 function Movement.teleport(session: Session, to: CFrame)
 	local character = session.player.Character
 	if character then
 		character:PivotTo(to)
+		Watch.teleported(session, Movement.positionOf(session), ctx.deps.clock())
 	end
 end
 

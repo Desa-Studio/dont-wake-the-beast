@@ -1,0 +1,66 @@
+--!strict
+-- Hand-made Trip for the specs of services that only read what a player carries and cancel trips,
+-- such as Movement: a test says what each player carries, and the fake remembers every cancel.
+-- The harness takes it in `options.modules` in place of Trip.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Signal = require(ReplicatedStorage.Packages.Signal)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+
+type Session = Context.Session
+type Load = TripTypes.Load
+
+export type FakeTrip = Context.TripService & {
+	-- What the player of `session` carries from now on; nil, or no call, is nothing.
+	setLoad: (session: Session, load: Load?) -> (),
+	-- Every session whose trip was cancelled, in order.
+	cancelled: { Session },
+}
+
+-- The id the fake gives the one beast of a player it says carries something.
+local CARGO_ID = "fake-cargo"
+local EMPTY: Load = table.freeze({ weight = 0, restless = false })
+
+local FakeTrip = {}
+
+-- A Trip in which nobody carries anything until a test says so.
+function FakeTrip.new(): FakeTrip
+	local loads: { [Session]: Load } = {}
+	local cancelled: { Session } = {}
+	local fake: FakeTrip = {
+		name = "Trip",
+		init = function(_context: Context.ServerContext) end,
+		start = function() end,
+		cancelled = cancelled,
+		setLoad = function(session: Session, load: Load?)
+			loads[session] = load
+		end,
+		cargoOf = function(session: Session): { string }
+			return if loads[session] then { CARGO_ID } else {}
+		end,
+		-- Like Trip: what the player carries disappears.
+		cancel = function(session: Session)
+			table.insert(cancelled, session)
+			loads[session] = nil
+		end,
+		loadOf = function(session: Session): Load
+			return loads[session] or EMPTY
+		end,
+		metersOf = function(_session: Session): { TripTypes.TripBeast }
+			return {}
+		end,
+		calmChargesOf = function(_session: Session): number
+			return 0
+		end,
+		BeastLoaded = Signal.new() :: Packages.Signal<Session, string>,
+		BeastDelivered = Signal.new() :: Packages.Signal<Session, string>,
+		BeastEscaped = Signal.new() :: Packages.Signal<Session, string>,
+		TripStarted = Signal.new() :: Packages.Signal<Session>,
+		TripEnded = Signal.new() :: Packages.Signal<Session, TripTypes.EndReason>,
+	}
+	return fake
+end
+
+return FakeTrip

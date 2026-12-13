@@ -1,0 +1,150 @@
+--!strict
+-- Tests for the watch of Movement (decision D57): a player who carries a beast and moves farther
+-- than any walk could, as the server sees it, is put back; three times in 10 s ends the trip.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local FakeTrip = require(ReplicatedStorage.Tests.fakes.FakeTrip)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+type Session = Context.Session
+
+local SCOPE = "Movement"
+local USER_ID = 8000000001
+local START = Vector3.new(0, 3, -200)
+-- A step a little longer than CheckSeconds, so that it always runs one check.
+local CYCLE_SECONDS = Config.CheckSeconds * 1.25
+-- What the server pushes a character by in Studio: no walk covers it in one check.
+local PUSH = Vector3.new(60, 0, 0)
+local WEIGHT = 8
+
+local h: ServerHarness.Harness
+local trip: FakeTrip.FakeTrip
+-- Reason: required after `jest.resetModules`, so it is the copy the services count on.
+local Log: any
+
+-- Runs one check of Movement.
+local function cycle()
+	ServerHarness.step(h, CYCLE_SECONDS)
+end
+
+-- A player standing in Meadow with a beast in their arms, past the grace of their first
+-- character and already seen there by a check.
+local function carrying(): (Player, Session)
+	local player, session = ServerHarness.enter(h, USER_ID, START)
+	trip.setLoad(session, { weight = WEIGHT, restless = false })
+	ServerHarness.run(h, Config.RespawnGraceSeconds)
+	cycle()
+	return player, session
+end
+
+-- Moves the character of `player` by PUSH from the server, without telling Movement, and runs a
+-- check.
+local function push(player: Player)
+	local character = assert(player.Character, "expected a character")
+	character:PivotTo(character:GetPivot() + PUSH)
+	cycle()
+end
+
+local function positionOf(session: Session): Vector3?
+	return h.ctx.Movement.positionOf(session)
+end
+
+beforeEach(function()
+	-- The services keep their state in the module, so every test loads a fresh copy.
+	jest.resetModules()
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
+	trip = FakeTrip.new()
+	h = ServerHarness.boot({
+		modules = { "PlayerSession", "NetRouter", "Persistence", "Movement", trip },
+	})
+end)
+
+afterEach(function()
+	ServerHarness.destroy(h)
+end)
+
+describe("Movement watch on an impossible move", function()
+	it(
+		"puts back a carrying player who moved farther than possible and counts a warning",
+		function()
+			local player, session = carrying()
+
+			push(player)
+
+			expect(positionOf(session)).toEqual(START)
+			expect(Log.counter(SCOPE, "impossible_move")).toBe(1)
+			expect(#trip.cancelled).toBe(0)
+		end
+	)
+
+	it("cancels the trip at the third warning within 10 s and logs it", function()
+		local player, session = carrying()
+
+		for _ = 1, Config.MoveWarnings do
+			push(player)
+		end
+
+		expect(#trip.cancelled).toBe(1)
+		expect(trip.cancelled[1]).toBe(session)
+		expect(Log.counter(SCOPE, "trip_cancelled")).toBe(1)
+	end)
+
+	it("forgets warnings older than 10 s", function()
+		local player = carrying()
+		push(player)
+		push(player)
+
+		ServerHarness.run(h, Config.MoveWarnSeconds)
+		push(player)
+
+		expect(Log.counter(SCOPE, "impossible_move")).toBe(3)
+		expect(#trip.cancelled).toBe(0)
+	end)
+end)
+
+describe("Movement watch on moves that are not cheating", function()
+	it("does not count the first 2 s after a respawn", function()
+		local player, session = carrying()
+		h.players:spawn(player, START)
+		cycle()
+
+		push(player)
+
+		expect(positionOf(session)).toEqual(START + PUSH)
+		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
+	end)
+
+	it("does not count a teleport made through Movement.teleport", function()
+		local _, session = carrying()
+
+		h.ctx.Movement.teleport(session, CFrame.new(START + PUSH))
+		cycle()
+		cycle()
+
+		expect(positionOf(session)).toEqual(START + PUSH)
+		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
+	end)
+
+	it("watches nobody who carries nothing", function()
+		local player, session = ServerHarness.enter(h, USER_ID, START)
+		cycle()
+
+		for _ = 1, Config.MoveWarnings do
+			push(player)
+		end
+
+		expect(positionOf(session)).toEqual(START + PUSH * Config.MoveWarnings)
+		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
+		expect(#trip.cancelled).toBe(0)
+	end)
+end)
