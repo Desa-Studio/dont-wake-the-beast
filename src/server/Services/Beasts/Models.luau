@@ -1,7 +1,7 @@
 --!strict
--- Models: the model of each beast in the world, tagged `Beast`, with its id, species and state as
--- attributes for the client to draw. A carried one also has `Carrier`; a loose one, `LostBy` and
--- `Awake`; a carried one, `Mood`.
+-- Models: the model of each beast in the world, tagged `Beast`, with its id, species, mutation
+-- (if it has one) and state as attributes for the client to draw. A carried one also has
+-- `Carrier`; a loose one, `LostBy` and `Awake`; a carried one, `Mood`.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -57,6 +57,8 @@ function Models.build(record: Record)
 	model.PrimaryPart = body
 	model:SetAttribute("BeastId", record.id)
 	model:SetAttribute("Species", record.species)
+	-- Born with the beast and never changed: it goes wherever the beast goes (decision D67).
+	model:SetAttribute("Mutation", record.mutation)
 	model:SetAttribute("State", record.state)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder

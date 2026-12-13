@@ -74,6 +74,12 @@ local function watchEscape(entry: Entry, state: Beast.State?)
 	end
 end
 
+-- The text attribute `name` of `model`, or nil when it has none.
+local function textAttribute(model: Model, name: string): string?
+	local value = model:GetAttribute(name)
+	return if type(value) == "string" then value else nil
+end
+
 -- Draws or drops the blocks of `entry` after what the server shows of it now.
 local function refresh(entry: Entry)
 	local model = entry.model
@@ -85,7 +91,11 @@ local function refresh(entry: Entry)
 	local root = folder
 	if body and root and Queries.lies(state) then
 		if entry.drawing == nil then
-			local drawing, zzz = BeastBlocks.build(model.Name, Queries.speciesOf(model))
+			local drawing, zzz = BeastBlocks.build(
+				model.Name,
+				Queries.speciesOf(model),
+				textAttribute(model, "Mutation")
+			)
 			drawing:PivotTo(body.CFrame)
 			drawing.Parent = root
 			entry.drawing, entry.zzz = drawing, zzz
@@ -226,10 +236,10 @@ function BeastView.shake(model: Model, seconds: number)
 	end
 end
 
--- A new block drawing of a beast of `species`, named `name` and without a parent: the caller owns
--- it. Carry draws the carried beasts with it. `mutation` is ignored until R001-T040 draws it.
-function BeastView.buildDrawing(name: string, species: string?, _mutation: string?): Model
-	local drawing = BeastBlocks.build(name, species)
+-- A new block drawing of a beast of `species` with `mutation`, named `name` and without a parent:
+-- the caller owns it. Carry draws the carried beasts with it.
+function BeastView.buildDrawing(name: string, species: string?, mutation: string?): Model
+	local drawing = BeastBlocks.build(name, species, mutation)
 	return drawing
 end
 

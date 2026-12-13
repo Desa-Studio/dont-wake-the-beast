@@ -1,7 +1,10 @@
 --!strict
--- SpawnRules: where the beasts of a biome sleep and where its potholes are, from a seed. Along a
--- strip, a share of its length counts from the plaza; across it, x = 0 is the middle.
+-- SpawnRules: where the beasts of a biome sleep, which mutation each one is born with, and where
+-- its potholes are, from a seed. Along a strip, a share of its length counts from the plaza;
+-- across it, x = 0 is the middle.
 local Biomes = require(script.Parent.Parent.Config.Biomes)
+local Mutations = require(script.Parent.Parent.Config.Mutations)
+local Beast = require(script.Parent.Parent.Types.Beast)
 local WorldLayout = require(script.Parent.WorldLayout)
 
 type Point = WorldLayout.Point
@@ -88,6 +91,26 @@ function SpawnRules.respawnPoint(
 		end
 	end
 	error(`no point of the band of "{species}" is {config.RespawnShift} studs from the last`, 2)
+end
+
+-- Returns the mutation a beast is born with for `roll`, a number from 0 to 1: the rarest first,
+-- each one below the sum of its Chance and those of the rarer ones (decision D67), or nil above
+-- them all.
+function SpawnRules.mutationFor(roll: number): Beast.Mutation?
+	local below = 0
+	for index = #Beast.Mutations, 1, -1 do
+		local mutation = Beast.Mutations[index]
+		below += Mutations[mutation].Chance
+		if roll < below then
+			return mutation
+		end
+	end
+	return nil
+end
+
+-- Rolls the mutation of a beast that is born now, with the server's generator `rng`.
+function SpawnRules.rollMutation(rng: Random): Beast.Mutation?
+	return SpawnRules.mutationFor(rng:NextNumber())
 end
 
 -- Returns the potholes of `biome`: Rows rows spread evenly from From to To of the strip's length,

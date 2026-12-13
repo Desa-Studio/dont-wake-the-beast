@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
@@ -81,6 +82,17 @@ describe("Beasts loose", function()
 		expect(stateOf(id)).toBe("Gone")
 	end)
 
+	it("a frame after a capture at the instant of expiry leaves the beast carried", function()
+		local id = dropped(PLAZA, false)
+		local _, b = ServerHarness.enter(h, B, PLAZA - Vector3.new(5, 0, 0))
+		expect(start(b, id).ok).toBe(true)
+		h.clock:advance(Config.LooseSeconds)
+		local finished = ServerHarness.act(h, b, "CaptureFinish", { beastId = id })
+		ServerHarness.step(h, 1 / 60)
+
+		expect({ finished.ok, stateOf(id) }).toEqual({ true, "Carried" })
+	end)
+
 	it("keeps a loose beast Persistent for every client", function()
 		local id = dropped(PLAZA, false)
 		local model = assert(h.root:FindFirstChild(id, true), "expected the model")
@@ -109,6 +121,16 @@ describe("Beasts notice who sprints", function()
 			expect(start(a, id).ok).toBe(true)
 		end
 	)
+
+	it("a sprinting player at 13 studs is not noticed", function()
+		local id = h.ctx.Beasts.spawn(SPECIES, PLAZA)
+		local _, a = ServerHarness.enter(h, A, PLAZA + Vector3.new(13, 0, 0))
+		h.ctx.Movement.setSprint(a, true)
+		ServerHarness.step(h, CYCLE_SECONDS)
+
+		expect(h.ctx.Movement.isSprinting(a)).toBe(true)
+		expect(h.ctx.Beasts.noticedUntil(id, A)).toBeNil()
+	end)
 
 	it("a walking player within 12 studs is not noticed", function()
 		local id = h.ctx.Beasts.spawn(SPECIES, PLAZA)

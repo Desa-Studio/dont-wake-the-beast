@@ -156,6 +156,48 @@ describe("SpawnRules.potholes", function()
 	)
 end)
 
+describe("SpawnRules mutations", function()
+	it(
+		"rolls Shadow below 0.002, Crystal below 0.012, Golden below 0.062 and nothing above",
+		function()
+			local rolls = { 0, 0.0019, 0.002, 0.0119, 0.012, 0.0619, 0.062, 0.5, 0.9999 }
+			local got = {}
+			for index, roll in rolls do
+				got[index] = SpawnRules.mutationFor(roll) or "none"
+			end
+
+			expect(got).toEqual({
+				"Shadow",
+				"Shadow",
+				"Crystal",
+				"Crystal",
+				"Golden",
+				"Golden",
+				"none",
+				"none",
+				"none",
+			})
+		end
+	)
+
+	it("lands near 5%, 1% and 0.2% in 10,000 rolls of a fixed seed", function()
+		local rng = Random.new(42)
+		local counts: { [string]: number } = { Golden = 0, Crystal = 0, Shadow = 0 }
+		for _ = 1, 10000 do
+			local mutation = SpawnRules.rollMutation(rng)
+			if mutation then
+				counts[mutation] += 1
+			end
+		end
+
+		-- Tolerance: about four standard deviations around 500, 100 and 20 of 10,000 rolls, wide
+		-- enough that a fair roll never fails and narrow enough to catch a swapped threshold.
+		expect(counts.Golden >= 400 and counts.Golden <= 600).toBe(true)
+		expect(counts.Crystal >= 60 and counts.Crystal <= 140).toBe(true)
+		expect(counts.Shadow >= 5 and counts.Shadow <= 35).toBe(true)
+	end)
+end)
+
 describe("SpawnRules.seedOf", function()
 	it("takes the server's seed, or 1 when it has none", function()
 		expect(SpawnRules.seedOf({ seed = 7 })).toBe(7)

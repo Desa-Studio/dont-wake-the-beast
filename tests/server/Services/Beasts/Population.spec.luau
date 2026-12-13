@@ -16,8 +16,24 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local COMMON = "meadow_common"
+-- How many spots Meadow has: 5, 3, 2 and 1 of its four species.
+local SPOTS = 11
+-- A single step from the capture to past the refill at 45 s, so exactly one check runs there.
+local REFILL_SECONDS = 45.5
+-- A single step to the next check of Beasts (0.2 s), with room for the clock's rounding.
+local NEXT_CHECK_SECONDS = 0.5
 
 local h: ServerHarness.Harness
+-- Required again after each reset of the modules, so a spy reaches the copy the services use.
+local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
+local SpawnRules: typeof(require(ReplicatedStorage.Shared.Rules.SpawnRules))
+
+-- Resets the modules and requires the ones a test reads or spies on.
+local function freshModules()
+	jest.resetModules()
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
+	SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+end
 
 -- The sleeping beasts of `species`, in the order they were made.
 local function sleeping(species: string): { Beast.Record }
@@ -42,9 +58,53 @@ local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
 
+-- The mutation of every beast, in the order they were made; "none" for a beast without one.
+local function mutationsOf(harness: ServerHarness.Harness): { string }
+	local mutations = {}
+	for _, record in harness.ctx.Beasts.all() do
+		table.insert(mutations, record.mutation or "none")
+	end
+	return mutations
+end
+
+-- What SPOTS rolls of a generator seeded with `seed` give, in the text of `mutationsOf`.
+local function rolledFrom(seed: number): { string }
+	local rng = Random.new(seed)
+	local mutations = {}
+	for _ = 1, SPOTS do
+		table.insert(mutations, SpawnRules.mutationFor(rng:NextNumber()) or "none")
+	end
+	return mutations
+end
+
+-- The first seed whose rolls for Meadow give some beast a mutation, so a test of the roll cannot
+-- pass with none rolled.
+local function seedWithMutation(): number
+	for seed = 1, 100 do
+		for _, mutation in rolledFrom(seed) do
+			if mutation ~= "none" then
+				return seed
+			end
+		end
+	end
+	error("no seed from 1 to 100 rolls a mutation in Meadow")
+end
+
+-- The modules every test of this file boots, with `seed` if given.
+local function optionsWith(seed: number?): ServerHarness.Options
+	return { modules = { "PlayerSession", "Beasts" }, seed = seed }
+end
+
+-- Boots the modules again, fresh, with `seed`.
+local function rebootWith(seed: number)
+	ServerHarness.destroy(h)
+	freshModules()
+	h = ServerHarness.boot(optionsWith(seed))
+end
+
 beforeEach(function()
-	jest.resetModules()
-	h = ServerHarness.boot({ modules = { "PlayerSession", "Beasts" } })
+	freshModules()
+	h = ServerHarness.boot(optionsWith(nil))
 end)
 
 afterEach(function()
@@ -82,5 +142,60 @@ describe("Beasts population", function()
 		expect(h.ctx.Beasts.get(id)).never.toBeNil()
 		ServerHarness.run(h, 0.2)
 		expect(h.ctx.Beasts.get(id)).toBeNil()
+	end)
+end)
+
+describe("Beasts population edges", function()
+	it("drops a Gone record 60 s later", function()
+		local beast = sleeping(COMMON)[1]
+		h.ctx.Beasts.apply(beast.id, "Captured")
+		h.ctx.Beasts.apply(beast.id, "Cancelled")
+		ServerHarness.run(h, 59.9)
+		expect(h.ctx.Beasts.get(beast.id)).never.toBeNil()
+		ServerHarness.run(h, 0.2)
+		expect(h.ctx.Beasts.get(beast.id)).toBeNil()
+	end)
+
+	it("refills a spot once per capture", function()
+		local beast = sleeping(COMMON)[1]
+		h.ctx.Beasts.apply(beast.id, "Captured")
+		h.ctx.Beasts.release(beast.id, beast.position, 8000000001, false)
+		h.ctx.Beasts.apply(beast.id, "Caught")
+		ServerHarness.step(h, REFILL_SECONDS)
+		expect(#sleeping(COMMON)).toBe(5)
+		ServerHarness.run(h, 50)
+		expect(#sleeping(COMMON)).toBe(5)
+	end)
+
+	it("tries a spot again when its new point cannot be drawn", function()
+		jest.spyOn(SpawnRules, "respawnPoint").mockImplementationOnce(function()
+			error("no point of the band is far enough")
+		end)
+		h.ctx.Beasts.apply(sleeping(COMMON)[1].id, "Captured")
+		ServerHarness.step(h, REFILL_SECONDS)
+		expect({ #sleeping(COMMON), Log.counter("Beasts", "respawn_failed") }).toEqual({ 4, 1 })
+		ServerHarness.step(h, NEXT_CHECK_SECONDS)
+		expect(#sleeping(COMMON)).toBe(5)
+	end)
+end)
+
+describe("Beasts population mutations", function()
+	it("rolls each beast's mutation from the server's seed when it fills a spot", function()
+		local seed = seedWithMutation()
+		rebootWith(seed)
+		local first = mutationsOf(h)
+		rebootWith(seed)
+
+		expect(mutationsOf(h)).toEqual(first)
+		expect(first).toEqual(rolledFrom(seed))
+	end)
+
+	it("rolls a mutation for the new beast when it refills a spot", function()
+		jest.spyOn(SpawnRules, "rollMutation").mockReturnValue("Crystal")
+		h.ctx.Beasts.apply(sleeping(COMMON)[1].id, "Captured")
+		ServerHarness.step(h, REFILL_SECONDS)
+		local refilled = sleeping(COMMON)[5]
+
+		expect(refilled.mutation).toBe("Crystal")
 	end)
 end)

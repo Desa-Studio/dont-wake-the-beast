@@ -14,6 +14,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local MEADOW = { "meadow_common", "meadow_uncommon", "meadow_rare", "meadow_epic" }
+local CARRIER = 8000000002
 
 local harness: ClientHarness.Harness
 
@@ -67,6 +68,25 @@ local function hasNeon(drawing: Model, accent: Color3?): boolean
 	return false
 end
 
+-- The colors of the neon blocks of `drawing`.
+local function neonColors(drawing: Model): { Color3 }
+	local colors = {}
+	for _, part in drawing:GetChildren() do
+		if part:IsA("BasePart") and part.Material == Enum.Material.Neon then
+			table.insert(colors, part.Color)
+		end
+	end
+	return colors
+end
+
+-- The drawing of a sleeping `species` beast with `mutation`, `slot` beasts along a row.
+local function drawnMutated(species: string, mutation: string, slot: number): Model
+	local attributes = { Species = species, Mutation = mutation }
+	local model = beastOf(harness, "Sleeping", Vector3.new(slot * 10, 0, 0), attributes)
+	ClientHarness.check(harness)
+	return assert(drawingOf(harness, model), `expected a drawing of a {mutation} {species}`)
+end
+
 -- The names and sizes of the blocks of `drawing`, in one text.
 local function shapeOf(drawing: Model): string
 	local blocks = {}
@@ -87,14 +107,15 @@ local function countOf(set: { [string]: boolean }): number
 	return count
 end
 
--- The names and sizes of the default blocks of Config/BeastLook, in the text of `shapeOf`.
-local function defaultShape(): string
-	local blocks = {}
-	for _, block in BeastLook.Blocks do
-		table.insert(blocks, `{block.Name}:{block.Size}`)
+-- The names and sizes of `blocks`, in the text of `shapeOf`; the default ones of Config/BeastLook
+-- when none are given.
+local function shapeOfBlocks(blocks: { BeastLook.Block }?): string
+	local names = {}
+	for _, block in blocks or BeastLook.Blocks do
+		table.insert(names, `{block.Name}:{block.Size}`)
 	end
-	table.sort(blocks)
-	return table.concat(blocks, ";")
+	table.sort(names)
+	return table.concat(names, ";")
 end
 
 describe("BeastView looks", function()
@@ -112,7 +133,55 @@ describe("BeastView looks", function()
 	it("draws an unknown species with the default look", function()
 		local drawing = drawn("swamp_unknown", 1)
 
-		expect(shapeOf(drawing)).toBe(defaultShape())
+		expect(shapeOf(drawing)).toBe(shapeOfBlocks())
 		expect(hasNeon(drawing, nil)).toBe(false)
+	end)
+end)
+
+describe("BeastView mutation looks", function()
+	it("paints a Golden beast's accent gold, in Neon", function()
+		local gold = BeastLook.Mutations.Golden.Accent
+		for slot, species in MEADOW do
+			local colors = neonColors(drawnMutated(species, "Golden", slot))
+			expect(#colors > 0).toBe(true)
+			for _, color in colors do
+				expect(color).toEqual(gold)
+			end
+		end
+	end)
+
+	it("marks a mutated beast with one more neon block than its species draws", function()
+		local look = BeastLook.Species.meadow_epic
+		local drawing = drawnMutated("meadow_epic", "Shadow", 1)
+
+		expect(#drawing:GetChildren()).toBe(#look.Blocks + 1)
+		expect(#neonColors(drawing)).toBe(#neonColors(drawn("meadow_epic", 2)) + 1)
+	end)
+
+	it("draws a beast without mutation as before", function()
+		local look = BeastLook.Species.meadow_common
+		local drawing = drawn("meadow_common", 1)
+
+		expect(shapeOf(drawing)).toBe(shapeOfBlocks(look.Blocks))
+		for _, color in neonColors(drawing) do
+			expect(color).toEqual(look.Accent)
+		end
+	end)
+
+	it("draws a carried Crystal beast with its accent in its carrier's arms", function()
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
+		model:SetAttribute("Carrier", CARRIER)
+		model:SetAttribute("Mutation", "Crystal")
+		ClientHarness.character(harness, CARRIER, harness.here + Vector3.new(0, 0, 20))
+		ClientHarness.check(harness)
+		local found = harness.viewRoot:FindFirstChild(model.Name, true)
+		assert(found and found:IsA("Model"), "expected the drawing")
+		local drawing: Model = found
+
+		local colors = neonColors(drawing)
+		expect(#colors > 0).toBe(true)
+		for _, color in colors do
+			expect(color).toEqual(BeastLook.Mutations.Crystal.Accent)
+		end
 	end)
 end)

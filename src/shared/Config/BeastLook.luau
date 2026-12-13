@@ -1,7 +1,7 @@
 --!strict
 -- BeastLook: how the client draws a beast, in studs: its blocks around the server's body, the
--- look of each species, the Zzz over a sleeping one, where it sits in its carrier's arms and how
--- it moves and shows on the trip.
+-- look of each species and of each mutation, the Zzz over a sleeping one, where it sits in its
+-- carrier's arms and how it moves and shows on the trip.
 
 -- One block of the drawing. `Offset` is from the center of the server's body. Without a
 -- `Material` the block takes the one of the whole look.
@@ -16,10 +16,22 @@ export type Block = {
 -- The look of one species: its blocks, with at least one in neon `Accent`.
 export type SpeciesLook = { read Blocks: { Block }, read Accent: Color3 }
 
+-- The look of a mutation: the color its neon takes (decision D67).
+export type MutationLook = { read Accent: Color3 }
+
+-- The neon band round the body of a beast with a mutation: how far it stands out of the body on
+-- each side and how wide it is along the body.
+export type MutationBand = { read Thickness: number, read Width: number }
+
 export type BeastLookConfig = {
 	-- The look of a species that has no entry in `Species`.
 	read Blocks: { Block },
 	read Species: { [string]: SpeciesLook },
+	-- A beast with a mutation paints every neon block of its look in the mutation's accent and
+	-- wears a band of it round its body, so that it stands out even when its species' accent is
+	-- close to the mutation's.
+	read Mutations: { [string]: MutationLook },
+	read MutationBand: MutationBand,
 	read Material: Enum.Material,
 	-- How close to the camera a sleeping beast shows its Zzz.
 	read ZzzDistance: number,
@@ -185,10 +197,19 @@ local SPECIES: { [string]: SpeciesLook } = {
 }
 table.freeze(SPECIES)
 
+local MUTATIONS: { [string]: MutationLook } = {
+	Golden = table.freeze({ Accent = RGB(255, 200, 40) }),
+	Crystal = table.freeze({ Accent = RGB(120, 230, 255) }),
+	Shadow = table.freeze({ Accent = RGB(90, 40, 140) }),
+}
+table.freeze(MUTATIONS)
+
 -- Provisional: a first look for the grey world, until the art pass.
 local BeastLook: BeastLookConfig = table.freeze({
 	Blocks = Blocks,
 	Species = SPECIES,
+	Mutations = MUTATIONS,
+	MutationBand = table.freeze({ Thickness = 0.15, Width = 0.6 }),
 	Material = Enum.Material.SmoothPlastic,
 	ZzzDistance = 60,
 	ZzzLift = 3,

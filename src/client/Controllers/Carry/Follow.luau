@@ -57,12 +57,20 @@ local function refresh(model: Model, entry: Held)
 	end
 end
 
+-- The text attribute `name` of `model`, or nil when it has none.
+local function textAttribute(model: Model, name: string): string?
+	local value = model:GetAttribute(name)
+	return if type(value) == "string" then value else nil
+end
+
 -- Starts drawing `model` in the arms of `carrier`, whose character root is `root`.
 local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: Instance)
 	local trove = Trove.new()
-	local species = model:GetAttribute("Species")
-	local drawing =
-		ctx.BeastView.buildDrawing(model.Name, if type(species) == "string" then species else nil)
+	local drawing = ctx.BeastView.buildDrawing(
+		model.Name,
+		textAttribute(model, "Species"),
+		textAttribute(model, "Mutation")
+	)
 	trove:Add(drawing)
 	local entry: Held = {
 		drawing = drawing,

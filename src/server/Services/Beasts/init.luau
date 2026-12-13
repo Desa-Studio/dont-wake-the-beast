@@ -110,8 +110,12 @@ function Beasts.init(context: ServerContext)
 		end,
 	}, rng)
 	Population.init(context, {
-		spawn = function(speciesId: string, point: WorldLayout.Point): string
-			return create(speciesId, Vector3.new(point.x, GROUND_HEIGHT, point.z))
+		spawn = function(
+			speciesId: string,
+			point: WorldLayout.Point,
+			mutation: Beast.Mutation?
+		): string
+			return create(speciesId, Vector3.new(point.x, GROUND_HEIGHT, point.z), mutation)
 		end,
 		drop = drop,
 	}, rng)
