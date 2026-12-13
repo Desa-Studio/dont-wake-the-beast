@@ -1,7 +1,7 @@
 # 001 · Decisiones
 
-La numeración `Dnn` empieza en este repositorio y es compartida por todas sus specs. Todas son del
-2026-12-11.
+La numeración `Dnn` empieza en este repositorio y es compartida por todas sus specs. D01 a D35 son
+del 2026-12-11.
 
 - **D01 a D16** las tomó el usuario con sus palabras, en la conversación o en la entrevista.
 - **D17 a D30** son propuestas del agente que el usuario aprobó en la entrevista: respondió «sí a
@@ -10,10 +10,14 @@ La numeración `Dnn` empieza en este repositorio y es compartida por todas sus s
 - **D31** reúne los ajustes del agente tras la revisión independiente. El usuario los aprobó con la
   spec el 2026-12-11.
 - **D32 a D35** son decisiones de constructor tomadas al escribir el plan.
-- **D36 a D41** quedan reservadas para las seis pruebas técnicas del sprint 1, y **D43** para las
-  dos pruebas de recursos de R001-T009.
+- **D36 a D41** recogen las seis pruebas técnicas del sprint 1, corridas el 2026-12-12. Cada una
+  remite a su informe en `trials/`. **D43** queda reservada para las dos pruebas de recursos de
+  R001-T009.
 - **D42** fija el kit de recursos de terceros tras su auditoría.
-- **D44** la tomó el usuario el 2026-12-12.
+- **D44** y **D51** las tomó el usuario el 2026-12-12.
+- **D45 a D50 y D52** reúnen las decisiones que el agente tomó al ejecutar el sprint 1, sacadas
+  del registro de ejecución y agrupadas por tema. Solo quedan las que siguen obligando. D52 lleva
+  además dos reglas del usuario, marcadas como suyas.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -302,6 +306,113 @@ Decisión de constructor.
   mutaciones, en el 3; el carro se concede en el 4 y se juega en el 5.
 - **Coste si es un error:** mover una de estas piezas es mover una tarea.
 
+## D36 · Se quedan Rojo 7.7.1 y Wally 0.3.2
+
+Resultado de la prueba técnica de R001-T002, el 2026-12-12:
+[trials/D36-rojo-y-wally.md](trials/D36-rojo-y-wally.md).
+
+- **Regla:** Rojo 7.7.1 construye el juego y el proyecto de pruebas con archivos `.luau`. Wally
+  0.3.2 instala los paquetes, con `wally.lock` en git, y luau-lsp 1.70.1 resuelve sus tipos por
+  el mapa de fuentes de Rojo: un error sembrado sobre un `Trove` dio el tipo real, no `any`.
+  pesde no entra. Las versiones de Jest instaladas en esta prueba las cambia D38, y el origen de
+  las definiciones de Roblox para el analizador lo fija D37.
+- **Coste si es un error:** pasar a pesde, que instala del mismo registro; el código no cambia.
+
+## D37 · La puerta y el editor usan el analizador de tipos nuevo
+
+Resultado de la prueba técnica de R001-T005, el 2026-12-12:
+[trials/D37-analizador-de-tipos.md](trials/D37-analizador-de-tipos.md). La descarga de las
+definiciones la autorizó el usuario ese mismo día.
+
+- **Regla:** `luau-lsp analyze` corre con `LuauSolverV2` activado en `.luau-analyze.json`, sobre
+  `src`, `tests` y `tools`. Con él el repositorio da cero errores y ningún falso positivo obliga a
+  usar `any`; los cinco defectos sembrados (formato, linter, tipos, arquitectura, prueba rota)
+  fallan cada uno en su paso de `tools/check`.
+- **Regla:** la configuración congelada se tipa con campos `read`, y un diccionario se declara con
+  su tipo y se congela en una sentencia aparte. El analizador antiguo rechaza `read`, así que no
+  conviven.
+- **Regla:** `tools/check` descarga una vez a `.cache/` las definiciones `globalTypes.d.luau` de
+  luau-lsp, con la etiqueta de la versión que fija `rokit.toml`. Los tipos de Lune salen de
+  `lune setup`, que cada máquina corre una vez. El editor activa el mismo analizador en
+  `.vscode/settings.json` (R001-T008).
+- **Coste si es un error:** volver al antiguo (`--flag:LuauSolverV2=false`) obliga a quitar los
+  `read` de toda la configuración.
+
+## D38 · Pruebas con `roblox/jest` 3.21.0 y `jest-roblox` en Studio oculto
+
+Resultado de la prueba técnica de R001-T003, el 2026-12-12:
+[trials/D38-jest-roblox.md](trials/D38-jest-roblox.md). El usuario eligió ese día el paquete de
+Jest y subió el criterio de tiempo de 15 s a 30 s.
+
+- **Regla:** Jest-Lua es `roblox/jest` y `roblox/jest-globals` 3.21.0. `jsdotlua/jest` 3.10.0
+  queda descartado: devuelve el resultado al revés (`TestScheduler.lua`, línea 434) y la puerta
+  daría verde con pruebas rotas.
+- **Regla:** la puerta corre `jest-roblox` 0.4.12 con el backend `studio-cli`, que abre Studio
+  oculto; Studio tiene que estar instalado y con la sesión iniciada. Diez corridas seguidas dieron
+  el mismo resultado, entre 19,2 y 22,3 s, de los que unos 16,5 s son el arranque de Studio. El
+  criterio es 30 s por corrida.
+- **Coste si es un error:** cambiar el comando de pruebas en `tools/check`. La reserva, un script
+  `runCLI` propio, paga el mismo arranque con Studio cerrado.
+
+## D39 · Se publica con `tools/publish` por la API de Assets
+
+Resultado de la prueba técnica de R001-T006, el 2026-12-12:
+[trials/D39-publicacion-open-cloud.md](trials/D39-publicacion-open-cloud.md).
+
+- **Regla:** se publica con `lune run tools/publish -- <staging|production>`. El script sube el
+  lugar con `PATCH /assets/v1/assets/{lugar}` y espera a que termine la operación, con una clave
+  de usuario limitada a la experiencia y con el permiso `universe:publish`. El permiso
+  `universe-places:write` solo guarda una versión sin publicarla.
+- **Regla:** antes de publicar se cierra el lugar en Studio. Con el lugar abierto, la operación
+  falló con «Server is busy»; cerrado, el mismo comando publicó la versión 4. Lo apoya un solo
+  caso, y el script avisa de ello cuando el servidor responde así.
+- **Regla:** la publicación manual desde Studio queda como reserva. El flujo `publish` de GitHub
+  no se ha ejecutado todavía.
+- **Coste si es un error:** publicar a mano desde Studio mientras se arregla el script.
+
+## D40 · Server Authority para todo el proyecto
+
+Decisión del desarrollador que hizo la prueba técnica de R001-T013, el 2026-12-12:
+[trials/D40-server-authority.md](trials/D40-server-authority.md). Faltan las confirmaciones de los
+otros dos desarrolladores; R001-T014 ya se construyó sobre ella.
+
+- **Regla:** `default.project.json` activa en `Workspace` `AuthorityMode = Server`,
+  `NextGenerationReplication`, `PlayerScriptsUseInputActionSystem`, `SignalBehavior = Deferred`,
+  `UseFixedSimulation` y `StreamingEnabled`. El servidor simula y el cliente predice.
+- **Regla:** la lógica que afecta a la simulación (peso, sueño de la bestia) va en un
+  `ModuleScript` compartido atado con `RunService:BindToSimulation`, y la entrada se lee del Input
+  Action System.
+- **Probado:** en Studio, con 4G simulado (unos 116 ms) y 3G (371 ms), la caja en brazos y el carro
+  de prueba recorrieron la pista sin un solo salto, también a velocidad x1,4. Las tres trampas del
+  cliente (triplicar `WalkSpeed`, escribir su posición 40 studs más allá, darse 150 studs/s) no
+  movieron al personaje en el servidor; en el modo de reserva las dos primeras pasaron. El
+  desarrollador recorrió la pista publicada en su teléfono y la dio por buena («Estuvo bien»), sin
+  cifras, modelo ni capturas.
+- **Sin probar:** varios jugadores, el teléfono de referencia de gama baja y el carro del juego con
+  su lógica propia. Se revisa si la prueba de rendimiento con varios jugadores del sprint 3 muestra
+  saltos.
+- **Coste si es un error:** rehacer el movimiento sobre el modo de reserva (el cliente mueve, el
+  servidor vigila, reglas R-MOV del informe 04) y escribir la vigilancia que hoy hace el motor.
+
+## D41 · ProfileStore guarda en `PlayerProfiles` con la clave `Player_<UserId>`
+
+Resultado de la prueba técnica de R001-T017, jugada por el usuario en el lugar publicado entre
+las 01:00 y las 01:05 UTC del 2026-12-13: [trials/D41-profilestore.md](trials/D41-profilestore.md).
+El usuario confirmó el 2026-12-12 el almacén, la clave y el texto de sesión terminada.
+
+- **Regla:** el guardado es ProfileStore, copiado en `vendor/` del commit `45c9847` (2025-07-31),
+  con el almacén `PlayerProfiles` y la clave `Player_<UserId>`. Lo añadido al perfil se guarda al
+  terminar la sesión del perfil; el cierre del servidor lo hace el `BindToClose` del propio
+  ProfileStore. Al jugador expulsado se le muestra «Your session on this server ended. Your
+  progress is safe. Please rejoin.».
+- **Probado:** salir y volver, la misma cuenta en dos dispositivos y un reinicio de servidores. El
+  usuario informó «Listo, los tres recorridos funcionaron»; la entrada leída después por Open
+  Cloud tenía 9 bestias, la sesión liberada y la etiqueta `UserIds` del jugador.
+- **Sin ver:** los conteos de cada recorrido, qué mensaje leyó el dispositivo expulsado y por qué
+  el almacén cuenta tres sesiones donde los recorridos piden al menos cuatro.
+- **Coste si es un error:** cambiar el almacén o la clave deja atrás lo guardado; se cambia antes
+  de la primera publicación en producción o con una migración de datos.
+
 ## D42 · Kit de recursos de terceros
 
 Decisión del agente tras auditar los paquetes de FOLK REPO que el usuario eligió y descargó
@@ -329,3 +440,195 @@ de interfaz de la guía y la parte de interfaz de D42.
   interfaz. Los efectos por rareza de Toybox sirven de referencia.
 - **Coste si es un error:** las pantallas dependen de las piezas, no del kit de origen; cambiar de
   enfoque reescribe `UI/Primitives` y deja intactos el estado y los controladores.
+
+## D45 · Qué analiza la puerta y qué vigila `tools/arch`
+
+Decisión del agente al ejecutar el sprint 1 (registro de ejecución). Reúne lo decidido en
+R001-T004, R001-T005, R001-T007 y R001-T017 y en la revisión final de las herramientas.
+
+- **Regla:** el mapa de fuentes del análisis sale de `test.project.json`, que resuelve también
+  `tests/`. El paso de pruebas de `tools/check` corre además `lune run tools/tests/arch.test`, la
+  suite de los scripts de `tools/`, y acepta `--backend` para la integración continua.
+- **Regla:** las reglas de `tools/arch` viven en `tools/lib/`, para que su prueba las importe sin
+  ejecutar el programa. En `Services`, `Controllers` y `CrossCutting` un módulo no importa a otro
+  del mismo nivel; en las capas 0 a 3 y en `UI` y `State` sí puede. Un `require` que no se
+  resuelve a un archivo del repositorio es una infracción, y un `local` que no es una ruta
+  estática no sirve de alias para un `require`.
+- **Regla:** texto vetado en `Rules` y `Config`: `os.clock`, `os.time`, `os.date`, `tick()`,
+  `time()`, `DateTime.now`, `math.random`, `Random.new()` sin semilla, `Instance.new`,
+  `task.wait`, `task.delay`, `task.spawn`, `task.defer`, `game` y `workspace`.
+- **Regla:** tres reglas más: `placement` (todo archivo de `src/` es un `.luau` dentro de una
+  carpeta con capa), `game-project` (`default.project.json` no monta `tests/` ni `DevPackages` ni
+  activa `LoadStringEnabled`) y `dev-tools` (`Config/DevTools` nombra solo el universo de pruebas
+  de `docs/entorno.md`, que no puede ser el de producción).
+- **Regla:** el hook de git (`core.hooksPath`) se activa al integrar en `main`. Antes bloquearía los
+  commits de las sesiones que trabajan en `main`, donde `tools/check` aún no existe.
+- **Coste si es un error:** una regla de más bloquea código válido hasta que se ajusta su lista en
+  `tools/lib/`; una de menos deja pasar lo que la guía prohíbe.
+
+## D46 · Configuración de las pruebas y proyecto de pruebas
+
+Decisión del agente al ejecutar el sprint 1 (registro de ejecución). Reúne lo decidido en
+R001-T003, R001-T006, R001-T007, R001-T014 y R001-T018.
+
+- **Regla:** `jest.config.luau` declara un proyecto en línea con
+  `include = { "tests/**/*.spec.luau" }`. `jest-roblox` 0.4.12 no acepta un proyecto que apunte a
+  `ReplicatedStorage/Tests`.
+- **Regla:** `test.project.json` activa `LoadStringEnabled` en `ServerScriptService`, porque la
+  ejecución de Luau de Open Cloud no trae `loadstring` y Jest lo necesita. El juego no lo lleva
+  (D45).
+- **Regla:** de los ajustes de Server Authority, `test.project.json` lleva solo
+  `SignalBehavior = Deferred`. Con `AuthorityMode = Server`, o con los otros tres ajustes,
+  `jest-roblox` termina con «ExecuteRunModeAsync ended the test session early». El modo exacto del
+  juego se prueba jugando en Studio.
+- **Regla:** las pruebas de entrada disparan `InputAction` reales con un `InputBinding` de tipo
+  `Scriptable`. `GetConnections` no existe en el lugar de pruebas, así que el cableado de eventos
+  de la interfaz se prueba espiando `trove:Connect` y `Layers.wire`.
+- **Regla:** las pruebas de los scripts de `tools/` viven en `tools/tests/cases/` y corren en la
+  suite `arch.test`.
+- **Coste si es un error:** las pruebas no corren en el modo exacto del juego ni prueban que el
+  motor dispare los eventos; lo cubre la partida en Studio de cada tarea.
+
+## D47 · Arranque, sesiones y guardado en el servidor
+
+Decisión del agente al ejecutar el sprint 1 (registro de ejecución). Reúne lo decidido en
+R001-T010, R001-T014, R001-T015, R001-T017 y R001-T019 y en sus revisiones.
+
+- **Regla:** `Types/Context.luau` declara un tipo de interfaz por módulo y cada módulo se
+  comprueba contra el suyo al devolverse, para que la capa 0 no importe `Services`. Los tipos del
+  cliente van en `Types/ClientContext.luau`. `Types/Packages.luau` reexporta los tipos de Signal y
+  Trove desde `Packages._Index`, con su versión en la ruta.
+- **Regla:** `Lifecycle.run(modules, deps)` recibe las dependencias del motor (reloj, red,
+  fotograma, almacén). Cada `Main` pasa el registro tipado que espera y `Lifecycle.run` lo
+  comprueba antes de `init`.
+- **Regla:** `PlayerSession.markReady` es el único que pasa una sesión a lista, y solo desde
+  `loading`. `PlayerSession.observe` entrega también las sesiones que ya estaban abiertas.
+- **Regla:** la librería Signal llama primero a la conexión más nueva, así que un módulo puede
+  enterarse de una sesión antes que su dueño. Las consultas por sesión crean lo que falta
+  (`World.plotOf` asigna la parcela) y no pisan lo que otro ya puso (`Movement` guarda
+  `factors[session] or 1`).
+- **Regla:** guardado: la plantilla trae `createdAt = 0`, que `ProfileRules.markCreated` rellena
+  con la hora de creación del almacén; se migra y después se llama a `Reconcile`; `migrate`
+  trabaja sobre una copia y solo la vuelca si termina; la carga se intenta tres veces, 60 s cada
+  una, antes de expulsar; `vendor/` queda fuera del análisis de tipos. La entrega al corral guarda
+  en el acto con `Persistence.saveNow`.
+- **Regla:** `Services/DevTools` es un servicio más de `Main`, apagado (`deps.devTools == nil`)
+  fuera de Studio y del universo de pruebas. No guarda por su cuenta y escribe `profile.beasts`
+  directamente: es un atajo de ensayo, no una regla del perfil.
+- **Hueco conocido:** entre el fin de la sesión del perfil y la salida del jugador la sesión sigue
+  lista, y lo que un servicio escriba en ese instante no se guarda.
+- **Coste si es un error:** cada función pública se declara dos veces, en su módulo y en
+  `Context.luau`; al subir Signal o Trove la puerta falla en `Types/Packages.luau` hasta tocarlo.
+
+## D48 · Red: acciones, rechazos, `opId` y estado hacia el cliente
+
+Decisión del agente al ejecutar el sprint 1 (registro de ejecución). Reúne lo decidido en
+R001-T011, R001-T012, R001-T019 y R001-T020.
+
+- **Regla:** el transporte llega por `deps` (`ServerDeps.net`, `ClientDeps.net`) y sus tipos viven
+  en `Types/Context.luau`. Los remotos cuelgan del `ModuleScript` `Net`. Todo valor del cliente se
+  tipa `unknown` hasta validarlo.
+- **Regla:** además de los códigos de rechazo de la guía están `in_progress` (el mismo `opId`
+  mientras su primera ejecución sigue en curso), `too_soon` (terminar una captura antes de
+  tiempo; la captura sigue) y `no_capture`. `server_error` también se recuerda por `opId`. Sin
+  sesión, o con la sesión cerrándose, se responde `not_ready` tras comprobar la forma y antes del
+  límite de frecuencia.
+- **Regla:** el cliente usa un `opId` nuevo en cada reintento, porque el servidor repite la primera
+  respuesta, `too_soon` incluido. La espera de captura cuenta desde el `ok` de `CaptureStart`, y
+  un `too_soon` se reintenta una vez.
+- **Regla:** `PlayerStateSync` es un módulo de ciclo de vida en `Infra` con un único `Heartbeat`
+  que vacía los cambios; tras `ready`, el primer envío es la instantánea completa. El mensaje es
+  `{ values, cleared }`; un valor igual no cuenta como cambio y una tabla cuenta siempre. Si el
+  envío lanza, el mensaje se descarta y se cuenta `send_failed`: ese jugador queda atrasado en
+  esa clave hasta el siguiente cambio.
+- **Regla:** en el cliente, `useClientState(key, onChange)` devuelve una conexión; no hay
+  componentes de react-lua (D44).
+- **Coste si es un error:** un código de rechazo de más se quita con una línea y su prueba; cerrar
+  el hueco de `send_failed` pide guardar las claves no entregadas.
+
+## D49 · Mundo, movimiento y bestias
+
+Decisión del agente al ejecutar el sprint 1 (registro de ejecución). Reúne lo decidido en
+R001-T014, R001-T015, R001-T016, R001-T019 y R001-T020.
+
+- **Regla:** la velocidad del personaje la fija el servidor en el `Humanoid`, fuera de la
+  simulación, y el cliente la predice sin saltos (D40 lo vio a x1,4). Las teclas son datos de
+  `Config/Input`. El `InputContext` lo crea el cliente y el servidor no lo ve: si una tarea
+  necesita la entrada dentro de la simulación, el servidor crea el `InputContext` bajo cada
+  `Player`.
+- **Regla:** ningún `ProximityPrompt` usa una tecla de `Config/Input`, porque en rango se la quita
+  a la acción. El de `DevTools` usa `B` y `DPadUp`.
+- **Regla:** la fila de parcelas va sobre X con el frente en z = 0; la plaza y los biomas siguen
+  hacia z negativo, y `biome().start` es la distancia desde el frente de la fila.
+  `WorldLayout.plot` da también `penSize` y `treadmillSize`, y corral, zona de entrega y
+  caminadora son fracciones de la parcela. Una prueba exige `Game.MaxPlayers <= World.PlotCount`;
+  una parcela no se reasigna al liberarse.
+- **Regla:** `meadow_common` («Meadow Snoozer») tiene valores provisionales hasta el balance del
+  sprint 2. `canCapture` comprueba en el orden `too_far`, `no_room`, `not_available`, `noticed`,
+  `lost_it`. `BeastFsm` tiene `Penned` sin salidas, y el evento de captura sale del estado de la
+  bestia, de modo que una bestia suelta se vuelve a capturar.
+- **Regla:** el modelo de una bestia lleva la etiqueta `Beast` y los atributos `BeastId`,
+  `Species` y `State`. Cargada, sigue en el mundo con el atributo `Carrier` (el `UserId` de quien
+  la lleva), sin colisión y con `ModelStreamingMode = Persistent`; sale del mundo al entregarse.
+  Si el jugador sale, la carga queda suelta en el suelo donde estaba.
+- **Coste si es un error:** una corrección visible al cambiar la velocidad con latencia alta, y una
+  lectura de entrada en el servidor que siempre da falso si se olvida quién crea el
+  `InputContext`. Lo demás son datos o funciones de un solo módulo.
+
+## D50 · Cliente e interfaz
+
+Decisión del agente al ejecutar el sprint 1 (registro de ejecución). Reúne lo decidido en
+R001-T018 y R001-T020 y en sus revisiones.
+
+- **Regla:** la escala de la interfaz no baja de 0,8 y el área táctil mínima es de 56 px de
+  referencia, 44,8 px reales; el kit bajaba a 0,52. Ventanas y avisos van dentro de
+  `CoreUISafeInsets`, con tamaño relativo y un máximo.
+- **Regla:** `Motion.start` devuelve la función que para el bucle; cada pieza libera sus propios
+  registros de giro y pulso.
+- **Regla:** el cliente dibuja sus propios bloques de cada bestia y oculta en local el `Body` del
+  servidor; un modelo sin `Body` no se dibuja ni se captura. `BeastBlocks` vive dentro de
+  `Controllers/BeastView/`, y `Carry` lo usa por `ctx.BeastView.buildDrawing`.
+- **Regla:** el botón `Capture` pasa por `Input.bindButton`: toque, `E` y `ButtonX` llegan por el
+  mismo camino. El botón deja libre el de salto de Roblox. `Input.release` crea un `InputBinding`
+  `Scriptable` nuevo en cada llamada, porque uno reutilizado no soltaba la acción; no se sabe por
+  qué.
+- **Coste si es un error:** dos copias de cada bestia por cliente, y una interfaz que ocupa más en
+  un teléfono pequeño.
+
+## D51 · Solo horizontal
+
+Decisión del usuario el 2026-12-12: «Solo horizontal».
+
+- **Regla:** el juego no gira a vertical en el teléfono. `default.project.json` fija
+  `StarterGui.ScreenOrientation = LandscapeSensor`. Las pantallas se diseñan y se prueban solo en
+  horizontal; las capturas en vertical que pedía R001-T018 no aplican.
+- **Coste si es un error:** admitir vertical obliga a recolocar todas las pantallas y a probarlas en
+  las dos orientaciones.
+
+## D52 · Integración continua, publicación, claves y ramas
+
+Decisión del agente al ejecutar el sprint 1 (registro de ejecución). Reúne lo decidido en
+R001-T006, R001-T007, R001-T008, R001-T017 y en la revisión de R001-T007. Dos reglas son del
+usuario y lo dicen.
+
+- **Regla:** `ci.yml` corre la puerta en cada push y cada pull request, con las acciones fijadas
+  por SHA, `lune setup` y las pruebas por Open Cloud (`--backend open-cloud`) en el lugar de CI
+  cuyo id guarda `docs/entorno.md`.
+- **Regla:** la integración continua usa el entorno `ci` de GitHub, con la clave `dwtb-ci`,
+  limitada a la experiencia de pruebas y a `universe-places:write` y `luau-execution-session`. La
+  clave `dwtb-staging`, que publica, va en el entorno `staging`. Las dos las genera y guarda el
+  usuario; el secreto se llama `ROBLOX_OPEN_CLOUD_API_KEY` en los dos entornos.
+- **Regla:** la concurrencia de la CI es por rama (`ci-${{ github.ref }}`): una corrida nueva
+  cancela solo la anterior de su rama, y en `main` ninguna. La cambió el agente cuando el usuario
+  pidió «haz lo mejor».
+- **Regla (usuario, 2026-12-13):** publica en staging el agente, con
+  `lune run tools/publish -- staging` y la variable de usuario `ROBLOX_OPEN_CLOUD_API_KEY` cargada
+  en el proceso. `tools/publish` acepta además `--project <archivo>` y `--dry-run`.
+- **Regla (usuario, 2026-12-12):** las ramas del sprint 1 van apiladas: cada rama de tarea sale de
+  la anterior, en orden de ejecución, y `main` no se toca hasta que el usuario pida integrar.
+- **Regla:** `.mcp.json` registra el MCP de Roblox Studio, con el lanzador que instala Studio, y el
+  de Linear.
+- **Coste si es un error:** una clave con permisos de más deja que cualquier rama subida publique o
+  toque datos de prueba; con tres personas subiendo, una corrida cancelada es un commit sin probar
+  que se relanza a mano; y una corrección en una rama temprana de la pila hay que llevarla a todas
+  las siguientes.

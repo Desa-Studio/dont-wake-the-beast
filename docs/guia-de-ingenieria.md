@@ -9,7 +9,8 @@ porqué de una regla, un ejemplo de código o las fuentes; el apartado
 
 Cada elección lleva su estado:
 
-- **Verificado:** comprobado en una fuente primaria el 2026-12-11.
+- **Verificado:** comprobado en una fuente primaria el 2026-12-11, o en este repo con una prueba
+  del sprint 1, cuya decisión se cita (`Dnn`).
 - **Por probar:** elegido, pero falta comprobarlo en este repo. La prueba está en
   [Pruebas del primer sprint](#pruebas-del-primer-sprint).
 - **Criterio propio:** decisión del proyecto sin fuente externa; se ajusta al cerrar el sprint 1.
@@ -28,20 +29,21 @@ Cada elección lleva su estado:
 | Necesidad | Elegido | Estado | Reserva |
 | --- | --- | --- | --- |
 | Versiones de herramientas | Rokit, todo fijado en `rokit.toml` | Verificado | — |
-| Sincronización con Studio | Rojo 7.7.1 | Verificado; archivos `.luau` por probar | — |
-| Análisis de tipos | luau-lsp 1.70.1, modo estricto, analizador de tipos nuevo, que se activa en `.luau-analyze.json` | Probado el 2026-12-12 ([ensayo D37](../specs/001-lanzamiento/trials/D37-analizador-de-tipos.md)) | Analizador antiguo, disponible durante 2026; no acepta los campos `read` |
+| Sincronización con Studio | Rojo 7.7.1 | Verificado (D36): archivos `.luau` probados el 2026-12-12 ([ensayo D36](../specs/001-lanzamiento/trials/D36-rojo-y-wally.md)) | — |
+| Análisis de tipos | luau-lsp 1.70.1, modo estricto, analizador de tipos nuevo, que se activa en `.luau-analyze.json` | Verificado (D37): probado el 2026-12-12 ([ensayo D37](../specs/001-lanzamiento/trials/D37-analizador-de-tipos.md)) | Analizador antiguo, disponible durante 2026; no acepta los campos `read` |
 | Linter | Selene 0.33.0 | Verificado | Solo los lints de Luau |
 | Formato | StyLua 2.6.0 | Verificado | — |
 | Scripts del repo | Lune 0.11.2 | Verificado | — |
-| Paquetes | Wally 0.3.2 con `wally.lock` en git | Verificado: sin versión estable nueva desde 2023, registro activo | pesde 0.7.6, que instala del registro de Wally |
-| Pruebas | Jest-Lua 3.21.0 (`roblox/jest`) con `jest-roblox` 0.4.12 (binario por Rokit), backend `studio-cli` | Probado el 2026-12-12 ([ensayo D38](../specs/001-lanzamiento/trials/D38-jest-roblox.md)). `jsdotlua/jest` 3.10.0 queda descartado: devuelve el código de salida invertido | Script `runCLI` propio lanzado en Studio |
-| Guardado | ProfileStore, un módulo en `vendor/` fijado al commit del 2025-07-31 | API verificada | — |
+| Paquetes | Wally 0.3.2 con `wally.lock` en git | Verificado: sin versión estable nueva desde 2023, registro activo; tipos de paquetes probados el 2026-12-12 (D36) | pesde 0.7.6, que instala del registro de Wally |
+| Pruebas | Jest-Lua 3.21.0 (`roblox/jest`) con `jest-roblox` 0.4.12 (binario por Rokit), backend `studio-cli` | Verificado (D38): probado el 2026-12-12 ([ensayo D38](../specs/001-lanzamiento/trials/D38-jest-roblox.md)). `jsdotlua/jest` 3.10.0 queda descartado: devuelve el código de salida invertido | Script `runCLI` propio lanzado en Studio |
+| Guardado | ProfileStore, un módulo en `vendor/` fijado al commit del 2025-07-31, con el almacén `PlayerProfiles` y la clave `Player_<UserId>` | Verificado (D41): probado el 2026-12-12 en el lugar publicado ([ensayo D41](../specs/001-lanzamiento/trials/D41-profilestore.md)) | — |
+| Publicación | `lune run tools/publish -- <staging\|production>`, por la API de Assets de Open Cloud con una clave de usuario | Verificado (D39): probado el 2026-12-12 ([ensayo D39](../specs/001-lanzamiento/trials/D39-publicacion-open-cloud.md)) | Publicación manual desde Studio |
 | Red | Capa propia `Infra/Net`, tipada, con todas las acciones en un archivo | Criterio propio | Blink 0.18.9 o Zap 0.6.29 |
 | Estado del jugador hacia el cliente | Réplica propia tras la interfaz `PlayerStateSync` | Criterio propio | Charm 0.11.1 con charm-sync 0.4.1 |
 | Estado del mundo hacia el cliente | Instancias, atributos y etiquetas de CollectionService | Verificado como mecanismo nativo | — |
-| Interfaz | Piezas base propias, portadas de Stud UI Clean (licencia MIT); sin librería de interfaz | Decisión del usuario (D44); el porte está por hacer | — |
+| Interfaz | Piezas base propias, portadas de Stud UI Clean (licencia MIT); sin librería de interfaz | Decisión del usuario (D44); porte hecho en R001-T018 | — |
 | Limpieza y señales | Trove 1.8.0 y Signal 2.0.3 | Verificado | — |
-| Física del viaje | Modo Server Authority de Roblox | Publicado el 2026-07-09; caso del carro por probar | El cliente mueve el carro y el servidor lo vigila |
+| Física del viaje | Modo Server Authority de Roblox, para todo el proyecto (D40) | Probado el 2026-12-12 ([ensayo D40](../specs/001-lanzamiento/trials/D40-server-authority.md)): caja en brazos y carro de prueba en Studio con 4G y 3G simulados, sin saltos y con las trampas del cliente rechazadas; en el teléfono, el desarrollador lo dio por bueno sin cifras. Faltan dos firmas del equipo; por probar con varios jugadores (sprint 3) y con el carro del juego | El cliente mueve el carro y el servidor lo vigila |
 | Compras | `ProcessReceipt` con registro del `PurchaseId` en el perfil | Verificado | `BindReceiptHandler`, a evaluar tras el lanzamiento |
 
 Los recursos de terceros (vault, caminadoras, modelos y mapas) y sus condiciones de uso están en
@@ -112,6 +114,8 @@ Plantillas de servicio, de módulo de reglas y de máquina de estados: informe 0
 6. Texturas e iconos son copias propias subidas bajo el grupo; sus identificadores viven en
    `UI/Assets.luau`.
 7. Los nombres de las instancias van en inglés.
+8. En el teléfono el juego va solo en horizontal (`StarterGui.ScreenOrientation = LandscapeSensor`,
+   D51).
 
 ### Patrones del dominio
 
@@ -183,7 +187,8 @@ Plantillas de servicio, de módulo de reglas y de máquina de estados: informe 0
     avisos en diez segundos cancela el viaje y lo registra.
 
 El estado del viaje (sueño, vida del carro, fase) vive en el servidor en los dos caminos de
-física. Si la prueba de Server Authority falla, aplican las reglas R-MOV del informe 04.
+física. La prueba de Server Authority pasó (D40); si la de varios jugadores muestra saltos, aplican
+las reglas R-MOV del informe 04.
 
 ## Datos y compras
 
@@ -307,7 +312,9 @@ Los revisores leen con `git diff` y `git show`, porque Rojo sirve a Studio el á
 
 ## Pruebas del primer sprint
 
-Cada una decide una fila de la tabla de elecciones. Su resultado se anota como decisión.
+Cada una decide una fila de la tabla de elecciones. Su resultado se anota como decisión. Las seis
+se corrieron el 2026-12-12 y pasaron: sus decisiones son D36 a D41, y cada informe está en
+`specs/001-lanzamiento/trials/`. La de `jest-roblox` pasó con el criterio de 30 s.
 
 | Prueba | Pasa si | Si falla |
 | --- | --- | --- |
