@@ -64,6 +64,13 @@ local Actions: { [string]: Action } = {
 		rate = { 4, 2 },
 		mutating = true,
 	},
+	-- Gets on the player's own treadmill, or off it; the server checks where the player is.
+	TreadmillMount = { args = {}, rate = { 4, 2 }, mutating = false },
+	TreadmillDismount = { args = {}, rate = { 4, 2 }, mutating = false },
+	-- Buys an Energy Drink at the price of the player's treadmill level (decision D72).
+	BuyEnergyDrink = { args = {}, rate = { 4, 2 }, mutating = true },
+	-- Rebirths when the player meets the next row of Config/Rebirth (decision D73).
+	Rebirth = { args = {}, rate = { 2, 5 }, mutating = true },
 	-- There is no CollectCoins: the server sees a player on their plate itself (decision D62).
 }
 

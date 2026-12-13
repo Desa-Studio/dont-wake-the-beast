@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
+local StateKeys = require(ReplicatedStorage.Shared.Infra.StateKeys)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -107,5 +108,33 @@ describe("Net actions of the pen", function()
 
 	it("declares no CollectCoins: the server sees the plate itself (D62)", function()
 		expect(Actions.CollectCoins).toBeNil()
+	end)
+end)
+
+describe("Net actions of the progress", function()
+	it(
+		"declares TreadmillMount, TreadmillDismount, BuyEnergyDrink and Rebirth with their rate",
+		function()
+			local expected: { [string]: { mutating: boolean, rate: { number } } } = {
+				TreadmillMount = { mutating = false, rate = { 4, 2 } },
+				TreadmillDismount = { mutating = false, rate = { 4, 2 } },
+				BuyEnergyDrink = { mutating = true, rate = { 4, 2 } },
+				Rebirth = { mutating = true, rate = { 2, 5 } },
+			}
+			for name, want in expected do
+				local action = Actions[name]
+				expect(action).never.toBeNil()
+				expect((Schema.check(action.args, {}))).toBe(true)
+				expect((Schema.check(action.args, { level = 1 }))).toBe(false)
+				expect(action.mutating).toBe(want.mutating)
+				expect(action.rate).toEqual(want.rate)
+			end
+		end
+	)
+
+	it("replicates the Speed, the training, the drink, the rebirths and the carts", function()
+		for _, key in { "speed", "training", "drinkUntil", "rebirths", "carts" } do
+			expect(table.find(StateKeys, key)).never.toBeNil()
+		end
 	end)
 end)

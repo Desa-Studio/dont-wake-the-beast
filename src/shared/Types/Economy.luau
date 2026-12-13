@@ -21,7 +21,7 @@ export type UpgradeLevels = {
 }
 
 -- Why the coins changed: what the economy event of Wallet carries.
-export type CoinReason = "collect" | "sell" | "upgrade" | "dev"
+export type CoinReason = "collect" | "sell" | "upgrade" | "dev" | "rebirth" | "drink"
 
 -- Every upgrade, in the order the upgrades panel lists them.
 local UpgradeNames: { UpgradeName } =

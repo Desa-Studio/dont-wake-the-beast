@@ -15,7 +15,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 2
+local CURRENT_VERSION = 3
 
 -- Reason: read by the names of Types/Economy.UpgradeNames; its type UpgradesConfig has one field
 -- for each of them.
@@ -38,10 +38,22 @@ local function toVersion2(saved: Saved)
 	end
 end
 
+-- Version 3 adds the Speed trained, the rebirths done and the end of the Energy Drink (decision
+-- D74). Each field is set only when it is missing and nothing of version 2 is touched, so running
+-- it twice changes nothing. The carts are not saved: they follow from the rebirths.
+local function toVersion3(saved: Saved)
+	local added: Saved = { speed = 0, rebirths = 0, drinkUntil = 0 }
+	for field, value in added do
+		if saved[field] == nil then
+			saved[field] = value
+		end
+	end
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
-local MIGRATIONS: Migrations = { [1] = toVersion2 }
+local MIGRATIONS: Migrations = { [1] = toVersion2, [2] = toVersion3 }
 table.freeze(MIGRATIONS)
 
 local ProfileRules = {}
@@ -59,6 +71,9 @@ function ProfileRules.template(): Profile
 		uncollected = 0,
 		settledAt = 0,
 		upgrades = noUpgrades(),
+		speed = 0,
+		rebirths = 0,
+		drinkUntil = 0,
 	}
 end
 

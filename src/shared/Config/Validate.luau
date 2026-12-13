@@ -6,6 +6,7 @@ local Economy = require(script.Parent.Economy)
 local Mutations = require(script.Parent.Mutations)
 local Trip = require(script.Parent.Trip)
 local Upgrades = require(script.Parent.Upgrades)
+local ValidateProgress = require(script.Parent.ValidateProgress)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local EconomyTypes = require(script.Parent.Parent.Types.Economy)
 
@@ -272,6 +273,7 @@ function Validate.all(): { string }
 	append(problems, Validate.mutations(Mutations))
 	append(problems, Validate.economy(Economy))
 	append(problems, Validate.upgrades(Upgrades, Economy))
+	append(problems, ValidateProgress.all())
 	return problems
 end
 

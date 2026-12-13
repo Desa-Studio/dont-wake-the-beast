@@ -25,13 +25,16 @@ type Session = Context.Session
 
 local SCOPE = "NetRouter"
 local PROFILE: Profile.Profile = {
-	version = 2,
+	version = 3,
 	createdAt = 0,
 	beasts = {},
 	coins = 0,
 	uncollected = 0,
 	settledAt = 0,
 	upgrades = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
+	speed = 0,
+	rebirths = 0,
+	drinkUntil = 0,
 }
 local BAD_REQUEST = { ok = false, code = "bad_request" }
 local NOT_READY = { ok = false, code = "not_ready" }

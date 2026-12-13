@@ -1,0 +1,45 @@
+--!strict
+-- Treadmill: how much Speed each level of the treadmill trains and what the Energy Drink costs
+-- (decisions D71 and D72). The factors come from the spec; the rest are starting values.
+
+-- One level of the treadmill; the level is the number of rebirths (decision D10).
+export type TreadmillLevel = {
+	-- Speed per second with no ladder step, no VIP and no Energy Drink.
+	read SpeedPerSecond: number,
+	-- What an Energy Drink costs at this level, in coins.
+	read DrinkPrice: number,
+}
+
+export type TreadmillConfig = {
+	read Levels: { TreadmillLevel }, -- Levels[level + 1]
+	-- The steps of the shop's ladder that multiply the gain; 1 until sprint 6.
+	read Ladder: { number },
+	read VipFactor: number,
+	read DrinkFactor: number,
+	-- How long one Energy Drink lasts; another one bought adds this much to the one running.
+	read DrinkSeconds: number,
+	-- How often the server credits the Speed of every player who trains.
+	read TickSeconds: number,
+	-- Studs the treadmill's rectangle grows on each side, to get on it and to stay on it.
+	read MountReach: number,
+}
+
+local Treadmill: TreadmillConfig = table.freeze({
+	Levels = table.freeze({
+		table.freeze({ SpeedPerSecond = 5, DrinkPrice = 2000 }),
+		table.freeze({ SpeedPerSecond = 8, DrinkPrice = 15000 }),
+		table.freeze({ SpeedPerSecond = 12, DrinkPrice = 50000 }),
+		table.freeze({ SpeedPerSecond = 18, DrinkPrice = 150000 }),
+		table.freeze({ SpeedPerSecond = 27, DrinkPrice = 400000 }),
+		table.freeze({ SpeedPerSecond = 40, DrinkPrice = 1000000 }),
+		table.freeze({ SpeedPerSecond = 60, DrinkPrice = 2500000 }),
+	}),
+	Ladder = table.freeze({ 1, 2, 4, 8, 16 }),
+	VipFactor = 1.1,
+	DrinkFactor = 2,
+	DrinkSeconds = 300,
+	TickSeconds = 1,
+	MountReach = 2,
+})
+
+return Treadmill

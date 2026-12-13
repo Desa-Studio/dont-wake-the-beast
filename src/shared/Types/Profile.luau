@@ -15,6 +15,12 @@ export type Profile = {
 	-- When the pen was last settled, in seconds since the Unix epoch; 0 when it never was (D63).
 	settledAt: number,
 	upgrades: Economy.UpgradeLevels,
+	-- The Speed trained on the treadmill, a finite number of 0 or more (decision D74).
+	speed: number,
+	-- How many rebirths the player did, a whole number from 0 to the rows of Config/Rebirth.
+	rebirths: number,
+	-- When the Energy Drink ends, in seconds since the Unix epoch; 0 when there is none (D72).
+	drinkUntil: number,
 }
 
 return {}

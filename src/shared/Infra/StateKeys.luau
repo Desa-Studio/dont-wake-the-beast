@@ -28,6 +28,16 @@ local StateKeys: { string } = {
 	"fullPen",
 	-- What the pen made while the player was away, sent once after the profile loads.
 	"offlineEarned",
+	-- The player's Speed as last credited (decision D71).
+	"speed",
+	-- The training in progress, a Types/Progress.Training; cleared while the player does not train.
+	"training",
+	-- When the Energy Drink ends, in server time; cleared while there is none.
+	"drinkUntil",
+	-- How many rebirths the player did.
+	"rebirths",
+	-- How many carts the player has, as Rules/RebirthRules.cartsFor counts them (decision D74).
+	"carts",
 }
 table.freeze(StateKeys)
 
