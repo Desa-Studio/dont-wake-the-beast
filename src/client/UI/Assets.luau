@@ -37,8 +37,7 @@ local ICONS: { [string]: string } = {
 	SoftGrip = "rbxassetid://82062886396664",
 	-- End of R001-T042; Paw, Lock and Check below are drawn by it too.
 	-- R001-T055: the progress HUD and the rebirth panel, drawn by assets/ui/make-icons.ps1.
-	-- Upload: assets/ui/icon-speed.png
-	Speed = "",
+	Speed = "rbxassetid://98134486531157",
 	Sleep = "rbxassetid://120634784226196",
 	Capture = "",
 	Sprint = "rbxassetid://78275656657765",
@@ -47,8 +46,7 @@ local ICONS: { [string]: string } = {
 	Paw = "rbxassetid://78887368177384",
 	Shop = "",
 	Settings = "",
-	-- Upload: assets/ui/icon-rebirth.png
-	Rebirth = "",
+	Rebirth = "rbxassetid://111359991876853",
 	Index = "",
 	Lock = "rbxassetid://86211443599412",
 	Check = "rbxassetid://100537534429968",
@@ -59,11 +57,9 @@ local ICONS: { [string]: string } = {
 	-- Calm offered to another carrier.
 	Help = "rbxassetid://95988917633350",
 	-- R001-T055: the Train and Stop prompt and the reward of a rebirth.
-	-- Upload: assets/ui/icon-treadmill.png
-	Treadmill = "",
+	Treadmill = "rbxassetid://106935310089306",
 	-- R001-T055: the Energy Drink button.
-	-- Upload: assets/ui/icon-energydrink.png
-	EnergyDrink = "",
+	EnergyDrink = "rbxassetid://75362174183374",
 }
 table.freeze(ICONS)
 
