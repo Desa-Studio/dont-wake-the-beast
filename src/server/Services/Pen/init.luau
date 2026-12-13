@@ -1,20 +1,31 @@
 --!strict
 -- Pen: the pen of each player, the coins its beasts make and the plate that collects them
--- (decisions D62, D63). Publishes PenChanged and Collected. Until R001-T037 fills it, it is a
--- skeleton: every pen is empty, holds PenStart beasts and makes no coins.
+-- (decisions D62, D63, D66). It is the only module that writes the pen of a profile and the only
+-- one that publishes the `pen` key. The coins on each pen are in Ledger; the plate and the
+-- profile's checkpoint, in the loop of Plate. Publishes PenChanged and Collected.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
+local UpgradesConfig = require(ReplicatedStorage.Shared.Config.Upgrades)
+local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Ledger = require(script.Ledger)
+local Plate = require(script.Plate)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Result<T> = Result.Result<T>
 type Signal<T...> = Packages.Signal<T...>
+
+-- What the pen makes is multiplied by the passes (sprint 6); without any, by this.
+local NO_BONUS = 1
+local EMPTY: Economy.Uncollected = table.freeze({ value = 0, at = 0, rate = 0 })
 
 local penChanged: Signal<Session> = Signal.new()
 local collected: Signal<Session, number> = Signal.new()
@@ -23,33 +34,124 @@ local Pen = {}
 
 Pen.name = "Pen"
 
--- Fires when the beasts of a pen or what they make change.
+-- Fires when the beasts of a pen or the coins on it change.
 Pen.PenChanged = penChanged
 -- Fires after a collect that moved coins, with how many.
 Pen.Collected = collected
 
--- Stores dependencies and creates state. Must not yield. Throws without `deps.wallTime`: when the
--- pen was settled is saved in Unix time, and no other clock means the same on the next server.
+local ctx: ServerContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+
+-- The pen of `profile` as Rules/EconomyRules reads it.
+local function entriesIn(profile: Profile.Profile): { Economy.PenEntry }
+	-- Reason: saved data; ProfileRules.validate (R001-T039) checks each mutation on load.
+	return profile.beasts :: any
+end
+
+-- The coins per second the pen of `session` makes with `profile` as it is now.
+local function rateFor(session: Session, profile: Profile.Profile): number
+	local feeder = ctx.Upgrades.levelOf(session, "Feeder")
+	return EconomyRules.rate(entriesIn(profile), feeder, NO_BONUS)
+end
+
+-- Tells the client of `session` what its pen holds, a copy of each entry.
+local function publishPen(session: Session, profile: Profile.Profile)
+	local pen = {}
+	for _, entry in profile.beasts do
+		table.insert(pen, table.clone(entry))
+	end
+	ctx.PlayerStateSync.set(session, "pen", pen)
+end
+
+-- Opens the pen of `session` the first time anyone asks for it once the session is ready: adds
+-- what it made while the player was away and tells the client everything about it.
+local function open(session: Session, profile: Profile.Profile)
+	local offline = Ledger.open(session, profile, rateFor(session, profile))
+	Plate.track(session)
+	publishPen(session, profile)
+	ctx.PlayerStateSync.set(session, "penCapacity", Pen.capacityOf(session))
+	ctx.PlayerStateSync.set(session, "offlineEarned", offline)
+end
+
+-- The profile of `session` while it is ready, with its pen open; nil otherwise. A module that hears
+-- of a ready session before Pen does may already ask (decision D47), so any call opens it.
+local function profileOf(session: Session): Profile.Profile?
+	local profile = session.profile
+	if session.state ~= "ready" or profile == nil then
+		return nil
+	end
+	if not Ledger.isOpen(session) then
+		open(session, profile)
+	end
+	return profile
+end
+
+-- Brings the coins on the pen of `session` up to now at the rate it made until now, and makes it
+-- make what `profile` makes from now on.
+local function settleProfile(session: Session, profile: Profile.Profile)
+	local state =
+		EconomyRules.settle(Ledger.stateOf(session), Ledger.now(), rateFor(session, profile))
+	Ledger.write(session, profile, state)
+	penChanged:Fire(session)
+end
+
+-- The player of `session` is leaving: the pair of the profile keeps every coin until now, before
+-- the session's trove lets Persistence give the profile back.
+local function closing(session: Session)
+	Plate.forget(session)
+	Ledger.close(session, session.profile)
+end
+
+-- Stores dependencies and creates state. Must not yield. Throws without `deps.wallTime`.
 function Pen.init(context: ServerContext)
-	assert(context.deps.wallTime, "Pen needs deps.wallTime")
+	ctx = context
+	Ledger.init(context)
+	Plate.init(context, { profileOf = profileOf, collect = Pen.collect })
 end
 
--- Connects events and starts loops.
-function Pen.start() end
-
--- The beasts in the pen of `session`.
-function Pen.entriesOf(_session: Session): { Economy.PenEntry }
-	return {}
+-- Opens the pen of every session as it gets ready, the ones already ready included, settles it
+-- as the player leaves, and starts the loop of the plate.
+function Pen.start()
+	connections:Connect(ctx.PlayerSession.SessionReady, function(session: Session)
+		profileOf(session)
+	end)
+	connections:Connect(ctx.PlayerSession.SessionClosing, closing)
+	for _, session in ctx.PlayerSession.all() do
+		profileOf(session)
+	end
+	Plate.start()
 end
 
--- How many beasts the pen of `session` holds.
-function Pen.capacityOf(_session: Session): number
-	return EconomyConfig.PenStart
+-- A copy of each beast in the pen of `session`; none while the profile is not loaded.
+function Pen.entriesOf(session: Session): { Economy.PenEntry }
+	local entries = {}
+	local profile = profileOf(session)
+	for _, entry in if profile then entriesIn(profile) else {} do
+		table.insert(entries, table.clone(entry))
+	end
+	return entries
 end
 
--- Puts `entry` in the pen of `session`; false, and no change, when it is full.
-function Pen.admit(_session: Session, _entry: Economy.PenEntry): boolean
-	return false
+-- How many beasts the pen of `session` holds: PenStart plus Step per level of the Pen upgrade.
+function Pen.capacityOf(session: Session): number
+	return EconomyConfig.PenStart + UpgradesConfig.Pen.Step * ctx.Upgrades.levelOf(session, "Pen")
+end
+
+-- Puts `entry` in the pen of `session` and settles its coins, so the beast makes coins from now
+-- on; false, and no change, while the profile is not loaded or the pen is full. A pen loaded above
+-- its capacity keeps every beast and takes no other (decision D64). Throws for a species that
+-- Config/Beasts does not have, before the pen changes.
+function Pen.admit(session: Session, entry: Economy.PenEntry): boolean
+	EconomyRules.beastRate(entry)
+	local profile = profileOf(session)
+	if profile == nil or #profile.beasts >= Pen.capacityOf(session) then
+		return false
+	end
+	table.insert(profile.beasts, { species = entry.species, mutation = entry.mutation })
+	settleProfile(session, profile)
+	publishPen(session, profile)
+	return true
 end
 
 -- Sells the beast at `index` of the pen of `session` when it is `expected`; returns its price.
@@ -57,26 +159,60 @@ function Pen.sell(_session: Session, _index: number, _expected: Economy.PenEntry
 	return Result.fail("not_ready")
 end
 
--- Brings the coins on the pen of `session` up to now at the current rate.
-function Pen.settle(_session: Session) end
+-- Brings the coins on the pen of `session` up to now at the rate it made, and makes it make what
+-- its beasts make from now on.
+function Pen.settle(session: Session)
+	local profile = profileOf(session)
+	if profile then
+		settleProfile(session, profile)
+	end
+end
 
--- The coins on the pen of `session` as a function of time.
-function Pen.uncollectedOf(_session: Session): Economy.Uncollected
-	return { value = 0, at = 0, rate = 0 }
+-- The coins on the pen of `session` as a function of time; nothing while the profile is not loaded.
+function Pen.uncollectedOf(session: Session): Economy.Uncollected
+	return if profileOf(session) then Ledger.stateOf(session) else EMPTY
 end
 
 -- Coins per second the pen of `session` makes now.
-function Pen.rateOf(_session: Session): number
-	return 0
+function Pen.rateOf(session: Session): number
+	local profile = profileOf(session)
+	return if profile then rateFor(session, profile) else 0
 end
 
--- Moves the whole coins on the pen of `session` to its balance and returns how many it moved.
-function Pen.collect(_session: Session): number
-	return 0
+-- Moves the whole coins on the pen of `session` to its balance, leaves the fraction on the pen and
+-- returns how many it moved. With less than one whole coin it does nothing at all (decision D62).
+function Pen.collect(session: Session): number
+	local profile = profileOf(session)
+	if profile == nil then
+		return 0
+	end
+	local now = Ledger.now()
+	local settled = EconomyRules.settle(Ledger.stateOf(session), now, rateFor(session, profile))
+	local whole, rest = EconomyRules.collect(settled, now)
+	if whole < 1 or not ctx.Wallet.change(session, whole, "collect").ok then
+		return 0
+	end
+	Ledger.write(session, profile, rest)
+	penChanged:Fire(session)
+	collected:Fire(session, whole)
+	return whole
 end
 
--- Adds `amount` coins to the coins on the pen of `session`.
-function Pen.credit(_session: Session, _amount: number) end
+-- Adds `amount` coins to the coins on the pen of `session` (DevTools, conflict C14). Throws on an
+-- amount that is not a positive, finite number.
+function Pen.credit(session: Session, amount: number)
+	if not (amount > 0 and amount < math.huge) then
+		error(`Pen.credit: the amount must be a positive number, got {amount}`, 2)
+	end
+	local profile = profileOf(session)
+	if profile == nil then
+		return
+	end
+	local settled =
+		EconomyRules.settle(Ledger.stateOf(session), Ledger.now(), rateFor(session, profile))
+	Ledger.write(session, profile, Ledger.make(settled.value + amount, settled.at, settled.rate))
+	penChanged:Fire(session)
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.PenService = Pen

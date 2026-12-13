@@ -2,7 +2,6 @@
 -- Tests for DevTools: the shortcut that adds a beast to a profile, for trials of the save.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Signal = require(ReplicatedStorage.Packages.Signal)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
@@ -10,6 +9,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
+local FakeTrip = require(ReplicatedStorage.Tests.fakes.FakeTrip)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
 local afterEach = JestGlobals.afterEach
@@ -33,19 +33,33 @@ local delivered: Packages.Signal<Context.Session, string>
 -- Boots the services against the fakes. `withTools` is what Main decides from the universe.
 local function boot(withTools: boolean)
 	-- Stands in for Trip, of which DevTools only hears the deliveries.
-	local trip = {
-		name = "Trip",
-		init = function() end,
-		start = function() end,
-		BeastDelivered = delivered,
-	}
+	local trip = FakeTrip.new()
+	delivered = trip.BeastDelivered
+	-- DevTools puts beasts and coins in a pen through Pen, which needs these to run.
 	local harness = ServerHarness.boot({
-		modules = { "PlayerSession", "Persistence", trip, "DevTools" },
+		modules = {
+			"PlayerSession",
+			"NetRouter",
+			"PlayerStateSync",
+			"Persistence",
+			"Wallet",
+			"Upgrades",
+			"Movement",
+			"World",
+			"Pen",
+			trip,
+			"DevTools",
+		},
 		devTools = withTools,
 	})
 	h = harness
 	DevTools, PlayerSession = harness.ctx.DevTools, harness.ctx.PlayerSession
 	players, store, stage = harness.players, harness.store, harness.root
+end
+
+-- The harness of the test, once booted.
+local function harness(): ServerHarness.Harness
+	return assert(h, "expected a booted harness")
 end
 
 -- The text of the board that the stage shows, or nil when there is no board.
@@ -58,7 +72,6 @@ beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
 	h = nil
-	delivered = Signal.new()
 end)
 
 afterEach(function()
@@ -98,14 +111,35 @@ end)
 describe("DevTools prompt", function()
 	it("leaves the keys and buttons of the game actions alone", function()
 		boot(true)
-		local prompt = stage:FindFirstChildWhichIsA("ProximityPrompt", true)
-		assert(prompt, "expected a prompt on the stage")
+		local prompts: { ProximityPrompt } = {}
+		for _, item in stage:GetDescendants() do
+			if item:IsA("ProximityPrompt") then
+				table.insert(prompts, item)
+			end
+		end
+		expect(#prompts).toBe(2)
 
 		-- A prompt in range takes its key before the game's own actions see it.
-		for _, binding in { InputConfig.Capture, InputConfig.Sprint, InputConfig.Calm } do
-			expect(prompt.KeyboardKeyCode).never.toBe(binding.Keyboard)
-			expect(prompt.GamepadKeyCode).never.toBe(binding.Gamepad)
+		for _, prompt in prompts do
+			for _, binding in { InputConfig.Capture, InputConfig.Sprint, InputConfig.Calm } do
+				expect(prompt.KeyboardKeyCode).never.toBe(binding.Keyboard)
+				expect(prompt.GamepadKeyCode).never.toBe(binding.Gamepad)
+			end
 		end
+		expect(prompts[1].KeyboardKeyCode).never.toBe(prompts[2].KeyboardKeyCode)
+	end)
+
+	it("has a prompt that adds coins beside the one that adds a beast", function()
+		boot(true)
+		local texts = {}
+		for _, item in stage:GetDescendants() do
+			if item:IsA("ProximityPrompt") then
+				table.insert(texts, item.ActionText)
+			end
+		end
+		table.sort(texts)
+
+		expect(texts).toEqual({ DevToolsConfig.CoinsPromptText, DevToolsConfig.PromptText })
 	end)
 end)
 
@@ -192,5 +226,40 @@ describe("DevTools board", function()
 		store:answer()
 
 		expect(boardText()).toBe("Player8000000001: 1 beast")
+	end)
+end)
+
+describe("DevTools shortcuts through the pen", function()
+	it("adds a beast through the pen and refuses it when the pen is full", function()
+		boot(true)
+		local player = players:join(USER_ID)
+		store:answer()
+		for count = 1, 10 do
+			expect(DevTools.addBeast(player)).toEqual({ ok = true, value = count })
+		end
+
+		expect(DevTools.addBeast(player)).toEqual({ ok = false, code = "pen_full" })
+		local session = assert(PlayerSession.get(player), "expected a session")
+		expect(#assert(session.profile).beasts).toBe(10)
+	end)
+
+	it("adds 10,000 uncollected coins", function()
+		boot(true)
+		local player = players:join(USER_ID)
+		store:answer()
+		local session = assert(PlayerSession.get(player), "expected a session")
+		local Pen = assert(harness().ctx.Pen, "expected the pen")
+
+		expect(DevTools.addCoins(player)).toEqual({ ok = true, value = DevToolsConfig.TrialCoins })
+		expect(Pen.uncollectedOf(session).value).toBe(DevToolsConfig.TrialCoins)
+		expect(harness().ctx.Wallet.balanceOf(session)).toBe(0)
+	end)
+
+	it("adds no coins where the server has no shortcuts", function()
+		boot(false)
+		local player = players:join(USER_ID)
+		store:answer()
+
+		expect(DevTools.addCoins(player)).toEqual({ ok = false, code = "disabled" })
 	end)
 end)

@@ -1,7 +1,7 @@
 --!strict
 -- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza:
--- a prompt that adds a beast to the tester's profile and a board with what each loaded
--- profile holds. It exists only where Main hands it `deps.devTools` (Rules/DevToolsRules).
+-- a prompt that adds a beast to the tester's pen, one that adds coins to it, and a board with
+-- what each loaded profile holds. It exists only where Main hands it `deps.devTools` (Rules/DevToolsRules).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -14,6 +14,8 @@ local Result = require(ReplicatedStorage.Shared.Types.Result)
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Result<T> = Result.Result<T>
+-- The key and the gamepad button a prompt answers to.
+type Keys = { read keyboard: Enum.KeyCode, read gamepad: Enum.KeyCode }
 
 local SCOPE = "DevTools"
 local STAGE_NAME = "DevTrial"
@@ -73,7 +75,30 @@ local function buildBoard(pedestal: Part): TextLabel
 	return label
 end
 
--- The pedestal with the prompt that adds a beast to the profile of whoever uses it.
+-- A prompt on `pedestal` that says `text`, answers to `keys` and calls `use` with whoever holds it.
+local function buildPrompt(
+	pedestal: Part,
+	text: string,
+	keys: Keys,
+	use: (player: Player) -> Result<number>
+)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = text
+	prompt.ObjectText = Config.PromptObjectText
+	prompt.KeyboardKeyCode = keys.keyboard
+	prompt.GamepadKeyCode = keys.gamepad
+	prompt.HoldDuration = PROMPT_HOLD_SECONDS
+	prompt.MaxActivationDistance = PROMPT_DISTANCE
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = pedestal
+	connections:Add(prompt.Triggered:Connect(function(player: Player)
+		local result = use(player)
+		Log.info(SCOPE, `{player.Name} used "{text}": {if result.ok then "done" else result.code}`)
+	end))
+end
+
+-- The pedestal with the prompts that add a beast to the pen and coins to the pen of whoever uses
+-- them.
 local function buildPedestal(parent: Instance): Part
 	local pedestal = Instance.new("Part")
 	pedestal.Name = "Pedestal"
@@ -82,22 +107,14 @@ local function buildPedestal(parent: Instance): Part
 	pedestal.Position = PEDESTAL_POSITION
 	pedestal.Material = Enum.Material.Neon
 	pedestal.Color = PEDESTAL_COLOR
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = Config.PromptText
-	prompt.ObjectText = Config.PromptObjectText
-	prompt.KeyboardKeyCode = Config.PromptKey
-	prompt.GamepadKeyCode = Config.PromptGamepadKey
-	prompt.HoldDuration = PROMPT_HOLD_SECONDS
-	prompt.MaxActivationDistance = PROMPT_DISTANCE
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = pedestal
-	connections:Add(prompt.Triggered:Connect(function(player: Player)
-		local result = DevTools.addBeast(player)
-		Log.info(
-			SCOPE,
-			`{player.Name} used the prompt: {if result.ok then "added" else result.code}`
-		)
-	end))
+	local beastKeys = { keyboard = Config.PromptKey, gamepad = Config.PromptGamepadKey }
+	buildPrompt(pedestal, Config.PromptText, beastKeys, function(player: Player)
+		return DevTools.addBeast(player)
+	end)
+	local coinKeys = { keyboard = Config.CoinsPromptKey, gamepad = Config.CoinsPromptGamepadKey }
+	buildPrompt(pedestal, Config.CoinsPromptText, coinKeys, function(player: Player)
+		return DevTools.addCoins(player)
+	end)
 	pedestal.Parent = parent
 	return pedestal
 end
@@ -132,27 +149,45 @@ function DevTools.start()
 	Log.info(SCOPE, "development shortcuts are on in this server")
 end
 
--- Adds a beast of the trial species to the profile of `player` and returns how many it holds
--- now. The profile is not saved here: it is saved when its session ends, which is what a trial
--- of the save wants to see.
-function DevTools.addBeast(player: Player): Result<number>
+-- The session of `player` when the server has the shortcuts and the player's profile is loaded.
+local function readySession(player: Player): Result<Session>
 	if ctx.deps.devTools == nil then
 		return Result.fail("disabled")
 	end
 	local session = ctx.PlayerSession.get(player)
-	local profile = if session then session.profile else nil
-	if session == nil or session.state ~= "ready" or profile == nil then
+	if session == nil or session.state ~= "ready" or session.profile == nil then
 		return Result.fail("not_ready")
 	end
-	table.insert(profile.beasts, { species = Config.TrialSpecies })
-	refresh()
-	return Result.ok(#profile.beasts)
+	return Result.ok(session)
 end
 
--- Adds 10,000 coins to the coins on the pen of `player` (conflict C14). Until R001-T037 fills it
--- with Pen.credit it adds nothing and fails as a server without shortcuts does.
-function DevTools.addCoins(_player: Player): Result<number>
-	return Result.fail("disabled")
+-- Adds a beast of the trial species to the pen of `player`, by the same Pen.admit a delivery goes
+-- through, and returns how many beasts the pen holds now; pen_full when it has no room. The
+-- profile is not saved here: it is saved when its session ends, which is what a trial of the save
+-- wants to see.
+function DevTools.addBeast(player: Player): Result<number>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local session = found.value
+	if not ctx.Pen.admit(session, { species = Config.TrialSpecies }) then
+		return Result.fail("pen_full")
+	end
+	refresh()
+	return Result.ok(#ctx.Pen.entriesOf(session))
+end
+
+-- Adds TrialCoins to the coins on the pen of `player` (conflict C14), never to the balance: they
+-- reach it on the plate like any others. Returns the coins on the pen now.
+function DevTools.addCoins(player: Player): Result<number>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local session = found.value
+	ctx.Pen.credit(session, Config.TrialCoins)
+	return Result.ok(ctx.Pen.uncollectedOf(session).value)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

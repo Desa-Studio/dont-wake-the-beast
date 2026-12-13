@@ -13,6 +13,13 @@ export type DevToolsConfig = {
 	-- of the keys of Config/Input.
 	read PromptKey: Enum.KeyCode,
 	read PromptGamepadKey: Enum.KeyCode,
+	-- The second prompt adds TrialCoins to the coins on the tester's pen (conflict C14 of
+	-- plan-s3.md), for the trials that need thousands of them. Its keys stay clear of Config/Input
+	-- and of the first prompt.
+	read CoinsPromptText: string,
+	read TrialCoins: number,
+	read CoinsPromptKey: Enum.KeyCode,
+	read CoinsPromptGamepadKey: Enum.KeyCode,
 }
 
 local DevTools: DevToolsConfig = table.freeze({
@@ -22,6 +29,10 @@ local DevTools: DevToolsConfig = table.freeze({
 	PromptObjectText = "Dev trial",
 	PromptKey = Enum.KeyCode.B,
 	PromptGamepadKey = Enum.KeyCode.DPadUp,
+	CoinsPromptText = "Add 10,000 coins",
+	TrialCoins = 10000,
+	CoinsPromptKey = Enum.KeyCode.N,
+	CoinsPromptGamepadKey = Enum.KeyCode.DPadDown,
 })
 
 return DevTools

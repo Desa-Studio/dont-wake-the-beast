@@ -18,6 +18,7 @@ local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Calm = require(script.Calm)
 local Capture = require(script.Capture)
 local Deaths = require(script.Deaths)
+local Delivery = require(script.Delivery)
 local Meters = require(script.Meters)
 
 type ServerContext = Context.ServerContext
@@ -56,19 +57,6 @@ local sessions: { [Session]: true } = {}
 -- Where each session's player was at the last check, for when the character is gone.
 local lastSeen: { [Session]: Vector3 } = {}
 local lastCheck = 0
-
--- Tells the client of `session` what its pen holds, a copy of each entry.
-local function publishPen(session: Session)
-	local profile = session.profile
-	if profile == nil then
-		return
-	end
-	local pen = {}
-	for _, entry in profile.beasts do
-		table.insert(pen, table.clone(entry))
-	end
-	ctx.PlayerStateSync.set(session, "pen", pen)
-end
 
 -- Ends the trip of `session` with `reason` once nothing is left in the player's arms.
 local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
@@ -126,49 +114,6 @@ local function escape(session: Session, beastId: string)
 	endIfEmpty(session, "lost")
 end
 
--- Moves what `session` carries into its pen. A beast the pen cannot take because it was no longer
--- Carried leaves the arms too, and is counted.
-local function deliver(session: Session)
-	local profile = session.profile
-	if profile == nil or Meters.count(session) == 0 then
-		return
-	end
-	local deliveredIds = {}
-	for _, beastId in Meters.ids(session) do
-		local beast = ctx.Beasts.get(beastId)
-		Meters.remove(session, beastId)
-		if beast and ctx.Beasts.apply(beastId, "Delivered") then
-			table.insert(profile.beasts, { species = beast.species, mutation = beast.mutation })
-			table.insert(deliveredIds, beastId)
-		else
-			Log.count(SCOPE, "deliver_failed")
-		end
-	end
-	if #deliveredIds == 0 then
-		return
-	end
-	publishPen(session)
-	if not ctx.Persistence.saveNow(session) then
-		Log.count(SCOPE, "save_failed")
-	end
-	for _, beastId in deliveredIds do
-		beastDelivered:Fire(session, beastId)
-	end
-	endIfEmpty(session, "delivered")
-end
-
--- Holds the bars of `session` in the player's own delivery zone, and delivers there.
-local function checkZone(session: Session, position: Vector3?)
-	local inside = position ~= nil
-		and session.profile ~= nil
-		and ctx.World.isInDeliveryZone(session, position)
-	Meters.setZone(session, inside)
-	if inside then
-		Calm.refill(session)
-		deliver(session)
-	end
-end
-
 -- The one loop of the module: captures and Calm moves every frame; bars, zones and Calm
 -- completions a few times per second.
 -- A bar that reached 0 gets away before a Calm completes on it.
@@ -187,7 +132,7 @@ local function check()
 		for _, beastId in Meters.update(session) do
 			escape(session, beastId)
 		end
-		checkZone(session, position)
+		Delivery.check(session, position)
 	end
 	Calm.check()
 	debug.profileend()
@@ -246,6 +191,14 @@ function Trip.init(context: ServerContext)
 	Meters.init(context)
 	Calm.init(context)
 	Capture.init(context, { freeSlots = freeSlots, loaded = loaded })
+	Delivery.init(context, {
+		delivered = function(session: Session, beastId: string)
+			beastDelivered:Fire(session, beastId)
+		end,
+		finished = function(session: Session)
+			endIfEmpty(session, "delivered")
+		end,
+	})
 end
 
 -- Registers the actions, follows the sessions and the hazards, and starts the check loop.
