@@ -15,6 +15,7 @@ desde el menú de Roblox) y leer:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Pendiente | 22 | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 1: falta la medición en el teléfono |
 | Pendiente | 23 | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 2: falta la medición en el teléfono; compararla con la del sprint 1 cuando las dos existan |
+| Pendiente | 24 | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 3: faltan los dos casos de R001-T044 (Studio con MicroProfiler y corrales llenos al alcance de `PenViewDistance` con 10.000 monedas cada uno; luego el teléfono). No se midió en Studio: con la pantalla bloqueada no pinta |
 
 ## Lo que se midió en Studio, solo como referencia
 

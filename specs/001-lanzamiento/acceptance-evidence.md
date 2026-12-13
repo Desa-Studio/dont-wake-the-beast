@@ -306,3 +306,144 @@ Clases como en el sprint 1. Cada línea: clase · tarea de origen · defecto →
 - **aplazado** · R001-T099 (D61) · `Config/Input` aún tiene `Capture`, `Sprint` y `Calm` sueltos fuera de `Actions`; sin aviso si el contexto no llega → «Limpieza de Config/Input y de la llegada de GameActions»
 - **aplazado** · R001-T024 · `lowest` salta un NaN (no alcanzable) → con el anterior
 - **aplazado** · motor · con E mantenida sobre una acción que el servidor no conocía salía «Unknown action nil» cada fotograma: arreglado en D61; queda vigilar el registro del servidor en el teléfono
+
+## Sprint 3 · Corral y monedas
+
+Cierre redactado el 2026-12-13 sobre `main` en `0bff1ac`, en la misma sesión sin el usuario
+(«te autorizo a seguir todas tus recomendaciones»). **El sprint no está cerrado**: lo que pide
+personas, pantalla o un teléfono sigue pendiente.
+
+### Estado frente a la definición de terminado
+
+| Requisito | Estado |
+| --- | --- |
+| Todas sus tareas terminadas | Hechas, revisadas con contexto limpio e integradas: T035–T043 y T101–T103. T034 (el plan) sigue esperando a que los tres lo lean; T044 es este cierre |
+| Suite en verde en la rama principal | Hecho: `main` en `0bff1ac`, corrida `49115029858` `success`; las corridas de cada integración del sprint (`dce63a4` a `0bff1ac`) también |
+| Protocolo de cuatro niveles | Nivel 1 hecho en parte (abajo); nivel 4 publicado sin recorrido; niveles 2 y 3 pendientes |
+| Versión publicada en el universo de pruebas | Versión 24 del lugar `139512560352785`, construida de `0bff1ac` |
+| Migraciones ensayadas si cambió el perfil | **Pendiente**: el perfil pasa a la versión 2 (D64). El ensayo de [D64](trials/D64-migracion-perfil-v2.md) no pudo leer el almacén (abajo) |
+| Medición de rendimiento anotada | Pendiente: Studio no pinta con la pantalla bloqueada, así que el MicroProfiler no se pudo usar; fila de la versión 24 abierta en `docs/rendimiento.md` |
+| Capturas de las pantallas nuevas | Pendientes, por lo mismo |
+| Defectos clasificados | Abajo |
+| Issues de Linear | `001·S3`: DESA-273–275, DESA-281–286 y DESA-344–346 en Done; DESA-272 (T034) y DESA-287 (este cierre) en In Progress |
+
+### Puerta de calidad
+
+`lune run tools/check` en `0bff1ac`, el 2026-12-13; cabecera y resultado de cada paso:
+
+```text
+== 1. format ==
+== 2. lint ==
+0 errors
+0 warnings
+0 parse errors
+== 3. types ==
+== 4. architecture ==
+arch: 278 files, 0 errors, 0 warnings
+== 5. tests ==
+56 passed, 0 failed
+▶ tests  106 passed (823 tests)
+ Test Files  106 passed (106)
+      Tests  823 passed (823)
+== 6. build ==
+check: 6 steps passed in 40 s
+```
+
+La simulación de balance (T043, `tests/balance/`) corre dentro de esa suite: con los precios de
+partida de D65, la primera mejora (`Feeder` 1) llega a los 85,12 s, bajo la meta de 180 s. Los
+números y el ritmo de después están en `docs/balance.md`.
+
+### Protocolo de cuatro niveles
+
+Durante todo el cierre la pantalla del equipo estuvo bloqueada: Studio no pintaba el viewport, no
+avanzaban los fotogramas del cliente (`RunService.PreRender`, `TweenService`) y la entrada simulada
+no llegaba. Las acciones se mandaron por la red (`Action:InvokeServer` desde el cliente) y lo
+visible se comprobó leyendo instancias y el estado que recibe el cliente.
+
+1. **Solo en Studio — hecho en parte**, con builds de cada tarea y de `main`:
+   - **Entregar (T037):** una Common entregada pone `pen = [meadow_common]` y ritmo 1/s; con las
+     11 bestias de Meadow entregadas una a una en `main`, el corral llega a 10 (capacidad de
+     partida) con ritmo 42/s.
+   - **Cobrar (T037, T041):** pisar la placa (−145, 25) cobra lo acumulado: 22 monedas tras ~22 s
+     con una Common; en `Plot1`, `CoinsValue` baja a 0,60 y `CoinsAt` se pone al día. El cliente
+     recibe `coins` (468 tras cobrar una Epic en la build de T042).
+   - **Vender (T037):** `SellBeast` devuelve `{ok, 60}`; el mismo `opId` devuelve lo mismo sin
+     vender dos veces; una tercera venta da `no_such_beast`.
+   - **Comprar (T038):** `Feeder` cuesta 100 (223 → 123) y sube el ritmo de la Epic de 20 a 22;
+     el mismo `opId` no cobra dos veces; `Cage` responde `needs_cart`. `Pen`, `Calm Kit` y
+     `Soft Grip` quedan cubiertos por `Upgrades.spec` y `Holds.spec`, sin compra en Play.
+   - **Corral lleno (T037):** con 10 bestias, la undécima (Rare Golden) queda esperando:
+     `fullPen = {meadow_rare, Golden}`. `ResolveFullPen` fuera de la zona de entrega responde
+     `too_far`. La resolución dentro de la zona no se pudo jugar: el cliente sin fotogramas deja de
+     simular a su personaje y devuelve al sitio, en 0,3 s, cada movimiento que hace el servidor.
+     Mientras tanto la bestia que esperaba se escapó. El servidor respondió `nothing_waiting`,
+     pero la ventana «Your pen is full!» siguió con `Visible = true`, porque se oculta al terminar
+     su animación de cierre, y sin fotogramas esa animación no termina. **Hay que mirarlo en Play
+     con pantalla** (defecto abajo).
+   - **Corral en el mundo (T041):** `Plot1` lleva `OwnerUserId`, `CoinsRate`, `PenBeasts` con la
+     especie y la mutación, cartel con el nombre y «20.0/s», y la placa en `Neon`. Lo que dibuja
+     el cliente (pila de monedas, rótulo, destello) no se vio: su bucle va por fotogramas.
+   - **Mutaciones (T040):** colores leídos en el cliente: Golden 255,200,40 en hocico y banda;
+     Crystal 120,230,255; Shadow 90,40,140; sin mutación, solo el hocico.
+   - **HUD (T042):** contador con el icono subido y botones Pen y Upgrades. El texto del contador
+     sigue en 0 aunque el estado dice 468: la cuenta animada va por fotogramas.
+   - **Arranque:** «server started with 14 modules» y «client started with 12 modules», sin avisos
+     (ya no quedan acciones sin manejador).
+   - **E16 con «Add 10,000 coins»:** no se pudo. El atajo es un `ProximityPrompt` y
+     `InputHoldBegin` no lo dispara sin pantalla.
+   - **Vigía (T101):** cinco intentos de reproducir la cancelación del sprint 2; ninguno la
+     reprodujo.
+2. **Dos clientes en Studio — pendiente** (una persona): E09, el corral que se vacía al salir el
+   dueño, `ResolveFullPen` desde otra parcela y la prueba de Server Authority con varios jugadores
+   que pedía D40.
+3. **Teléfono de referencia — pendiente**: sigue sin teléfono elegido (R001-T001).
+4. **Lugar de pruebas publicado — publicado, sin recorrido.** Versión 24 en staging (perfil
+   versión 2). Falta E08 (3 bestias, salir 10 min, volver, pisar la placa) y el corral conservado
+   en otro servidor. Antes de entrar con la cuenta de D41 hay que hacer el paso 1 del ensayo D64
+   (abajo).
+
+Paso 4 de la ficha (publicar con el lugar abierto por otro desarrollador) pendiente: pide a otra
+persona con el lugar abierto en Studio.
+
+### Ensayo de la migración (D64)
+
+- Paso 2.1 hecho: versión 24 publicada desde `0bff1ac`, sin reiniciar servidores (no había nadie
+  jugando de madrugada; si alguien ve «We couldn't load your data», cae en un servidor de la 23).
+- Paso 1 bloqueado: la herramienta de Open Cloud del MCP de Studio no tiene concedidos
+  `universe-datastores.objects:read` ni `universe-datastores.versions:list` («Scope … has not been
+  granted»). Se conceden en Studio, en los ajustes del Assistant, «MCP Permissions».
+- **Hasta leer el perfil versión 1, la cuenta de D41 no debe entrar en staging**: al cargar en la
+  versión 24 el perfil migra y el paso 1 ya no puede hacerse.
+
+### Capturas
+
+Ninguna: Studio no pinta con la pantalla bloqueada. Faltan, en horizontal en el Galaxy A06
+simulado: HUD con contador y botones, panel Pen con «Sure? Sell for N», Upgrades tras comprar
+Feeder, «Your pen is full!», aviso «Welcome back!», pila de monedas con 10.000 y las tres
+mutaciones. La galería de iconos de la economía (siete, subidos) sí se revisó.
+
+### Defectos
+
+Clases como en los sprints anteriores. Cada línea: clase · tarea de origen · defecto → título
+propuesto.
+
+#### Bloqueantes
+
+- **bloqueante** · R001-T039 · el ensayo de la migración del perfil a la versión 2 no se ha hecho y staging ya sirve la versión 2 → «Ensayo D64 en staging» (conceder los permisos de lectura y hacer el paso 1 antes de que la cuenta de D41 entre)
+- **bloqueante** · R001-T041, R001-T042 · las pantallas y el corral del cliente no se han visto en Play con pantalla (pila de monedas, paneles, venta confirmada, aviso de regreso, animación del contador) → «Recorrido con pantalla y capturas del sprint 3»
+- **bloqueante** · R001-T037, R001-T042 · resolver el corral lleno dentro de la zona no se jugó, y queda por confirmar que «Your pen is full!» se cierra cuando la bestia que esperaba se va → con el anterior
+- **bloqueante** · R001-T044 · niveles 2 a 4 del protocolo, el MicroProfiler con los corrales llenos y la publicación con el lugar abierto por otro → «Protocolo de varios clientes y staging del sprint 3»
+- Siguen los bloqueantes de los sprints 1 y 2 (teléfono de referencia, firmas de D40, kit FOLK, control del viaje, varios clientes).
+
+#### Aplazados (para el plan del sprint 4)
+
+- **aplazado** · R001-T037 · cada venta guarda al momento y `ResolveFullPen` guarda dos veces: puede gastar presupuesto de DataStore → «Guardado agrupado (saveSoon) en Persistence», con su Dnn
+- **aplazado** · R001-T037 · índice > 30 no vendible; `entriesOf` clona para contar; tablero de DevTools sin refresco al vender; `coins` entero al cargar → «Pulido de Pen y Wallet»
+- **aplazado** · R001-T038 · `Pen.settle` tras el cobro; `Validate` no comprueba `SoftGrip.Step × MaxLevel < 1`; faltan pruebas de Calm Kit y del ayudante que sale a mitad del Calm → «Bordes de las mejoras»
+- **aplazado** · R001-T041 · una pila de ~2 M monedas pisa la placa; z-fighting entre monedas; vender la N recrea las siguientes; liberar la parcela sin protección si `PenShow.write` lanza → «Pulido del corral en el mundo»
+- **aplazado** · R001-T042 · doble pulsación manda dos peticiones; `nothing_waiting` sin texto; estados inválidos sin prueba; `CoinsCounter` conectado al fotograma sin contar → «Robustez de los paneles de la economía»
+- **aplazado** · R001-T043 · el ritmo tras la primera mejora es rápido (todas las mejoras sin carro a los 948 s; corral lleno a los 1.292 s) → «Revisar precios tras la primera mejora» (D65, pregunta 1 del plan)
+- **aplazado** · R001-T043 · sin prueba de C17 (dos tiradas distintas con un solo `Random`) → con el anterior
+- **aplazado** · R001-T101 · `PivotTo` directo en `World.assign` salta D57; Hazards cuenta un empujón ≤ 25 studs antes de la devolución → «Vigía: bordes restantes»
+- **aplazado** · R001-T035, R001-T036, R001-T039, R001-T040, R001-T102, R001-T103 · pruebas y comentarios que faltan, anotados en el registro del plan (`Final: minor (deferred)`) → repartidos cuando se toquen esos archivos
+- **aplazado** · motor · la cancelación del vigía del sprint 2 no se reprodujo en cinco intentos; el aviso detallado de T101 la explicará si vuelve → vigilar el registro del servidor

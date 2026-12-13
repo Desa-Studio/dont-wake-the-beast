@@ -103,17 +103,18 @@ sesión que no guardó al cerrarse.
 
 ## Resultados
 
-Pendiente: nadie ha ejecutado este protocolo todavía.
+Empezado el 2026-12-13 por el agente del cierre del sprint 3 (R001-T044), sin persona; parado
+en P1.
 
 ### Antes de empezar
 
 | # | Resultado |
 |---|---|
-| P1 | Pendiente |
-| P2 | Pendiente |
-| P3 | Pendiente |
-| P4 | Pendiente |
-| P5 | Pendiente |
+| P1 | Falla por la vía del MCP de Studio: `open_cloud_invoke` responde «Scope 'universe-datastores.objects:read' has not been granted» (y lo mismo con `versions:list`). Se conceden en Studio, ajustes del Assistant, «MCP Permissions». Los permisos de la clave `dwtb-staging` no se comprobaron |
+| P2 | 24, no 23: el agente publicó la versión 24 desde `0bff1ac` (paso 2.1) antes de leer el perfil. Nadie ha entrado en la 24 con la cuenta de D41, así que su perfil sigue siendo versión 1 hasta que entre: **el paso 1 va antes de esa entrada** |
+| P3 | Sí: `0bff1ac` lleva T035–T043 |
+| P4 | Sin comprobar (pide la lectura de P1) |
+| P5 | `check: 6 steps passed in 40 s`, 823 pruebas |
 
 ### Lecturas
 
