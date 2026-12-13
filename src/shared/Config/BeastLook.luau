@@ -53,6 +53,9 @@ export type BeastLookConfig = {
 	-- Degrees either way off straight up that the puffs fly; 180 throws them all around.
 	read TantrumSpread: number,
 	read TantrumColor: Color3,
+	-- How close to the camera another player's beast must get away for its tantrum to be heard;
+	-- the player always hears the one they lost.
+	read TantrumHearDistance: number,
 	-- How far above a loose beast its beacon floats, how it bobs there, its size on screen in px
 	-- and its color, also the glow of the beast it marks.
 	read BeaconHeight: number,
@@ -209,6 +212,7 @@ local BeastLook: BeastLookConfig = table.freeze({
 	TantrumSize = 0.8,
 	TantrumSpread = 180,
 	TantrumColor = Color3.fromRGB(255, 96, 64),
+	TantrumHearDistance = 60,
 	BeaconHeight = 8,
 	BeaconBobStuds = 0.6,
 	BeaconBobSpeed = 4,

@@ -1,10 +1,12 @@
 --!strict
 -- Audio: the sounds of the trip on this client, with Roblox's audio API: one AudioPlayer per
 -- sound, wired to the device output. It plays Bump with each bump notice and Tantrum with each
--- beast that gets away awake. A sound without an asset id stays silent, with one warning.
+-- beast that gets away awake from the local player, or near the camera. A sound without an asset
+-- id stays silent, with one warning.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -66,6 +68,22 @@ local function onNotice(notice: TripTypes.Notice)
 	end
 end
 
+-- Whether the local player hears the tantrum of `model`: they lost it, or it got away near the
+-- camera. The sound is not positional, so a far escape of another player would sound right here.
+local function hears(model: Model): boolean
+	local me = ctx.deps.userId
+	if me ~= nil and model:GetAttribute("LostBy") == me then
+		return true
+	end
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local body = model.PrimaryPart
+	local near = camera
+		and body
+		and (body.Position - camera).Magnitude <= BeastLook.TantrumHearDistance
+	return near == true
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function Audio.init(context: ClientContext)
 	ctx = context
@@ -81,8 +99,10 @@ function Audio.start()
 		folder.Parent = worldRoot
 	end
 	connections:Connect(ctx.NetClient.Noticed, onNotice)
-	connections:Connect(ctx.BeastView.Escaped, function()
-		play("Tantrum")
+	connections:Connect(ctx.BeastView.Escaped, function(model: Model)
+		if hears(model) then
+			play("Tantrum")
+		end
 	end)
 end
 

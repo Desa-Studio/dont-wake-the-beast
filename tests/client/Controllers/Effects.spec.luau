@@ -70,6 +70,21 @@ describe("Effects tantrum", function()
 		expect((spot.Position - body.Position).Magnitude < 0.01).toBe(true)
 	end)
 
+	it(
+		"plays the tantrum when the beast wakes in a later change than the one that let it go",
+		function()
+			local model = ClientHarness.beast(harness, "Carried", Vector3.new(20, 0, 0))
+			ClientHarness.check(harness)
+			model:SetAttribute("State", "Loose")
+			task.wait()
+			expect(#effectsOf("ParticleEmitter")).toBe(0)
+
+			model:SetAttribute("Awake", true)
+			task.wait()
+			expect(#effectsOf("ParticleEmitter")).toBe(1)
+		end
+	)
+
 	it("recycles its effects: a second tantrum makes no new emitter", function()
 		escape(Vector3.new(20, 0, 0))
 		harness.frame:Fire(BeastLook.TantrumSeconds + 0.1)

@@ -79,3 +79,32 @@ describe("Audio", function()
 		expect(warn).toHaveBeenCalledTimes(1)
 	end)
 end)
+
+-- A carried beast `offset` studs from the local character that gets away awake, lost by `lostBy`.
+local function escape(offset: Vector3, lostBy: number)
+	local model = ClientHarness.beast(harness, "Carried", offset)
+	ClientHarness.check(harness)
+	model:SetAttribute("State", "Loose")
+	model:SetAttribute("LostBy", lostBy)
+	model:SetAttribute("Awake", true)
+	task.wait()
+end
+
+describe("Audio of an escape", function()
+	it(
+		"plays the tantrum for an escape the player lost or one near the camera, not a far one of another",
+		function()
+			harness.sounds = SOUNDS
+			local ctx = ClientHarness.boot(harness)
+			local tantrum = players().Tantrum
+
+			escape(Vector3.new(500, 0, 0), 8000000002)
+			expect(tantrum.IsPlaying).toBe(false)
+			escape(Vector3.new(10, 0, 0), 8000000002)
+			expect(tantrum.IsPlaying).toBe(true)
+			tantrum:Stop()
+			escape(Vector3.new(-500, 0, 0), ctx.deps.userId :: number)
+			expect(tantrum.IsPlaying).toBe(true)
+		end
+	)
+end)
