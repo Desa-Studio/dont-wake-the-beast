@@ -169,7 +169,7 @@ Casos que la spec implica y que ningún escenario de aceptación ejerce. Cada un
 la tarea que se indica.
 
 1. **El servidor se cierra con un jugador a mitad de viaje y con monedas sin cobrar.** Las monedas
-   sin cobrar se guardan; la carga no. Prueba en R001-T039.
+   sin cobrar se guardan; la carga no. Prueba en R001-T037 (plan-s3.md, conflicto C8).
 2. **Un reintento de red repite un cobro o una entrega.** La misma petición con el mismo `opId`
    cambia el saldo una sola vez. Prueba en R001-T037.
 3. **El jugador se desconecta con la ventana de escape abierta y la compra en curso.** La carga
@@ -1348,10 +1348,13 @@ Hito `001·S3`, del 2026-12-18 a 2026-12-20. Al terminar:
 | Línea | Tareas, en orden |
 |---|---|
 | A | R001-T034, R001-T035, R001-T036, R001-T037, R001-T038 |
-| B | R001-T039, R001-T040, R001-T041 |
-| C | R001-T042, R001-T043, R001-T044 |
+| B | R001-T102, R001-T039, R001-T040, R001-T041 |
+| C | R001-T101, R001-T042, R001-T103, R001-T043, R001-T044 |
 
-Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
+Los pasos de estas tareas están en [plan-s3.md](plan-s3.md), escrito en R001-T034. Ese archivo
+manda sobre las fichas de abajo en archivos, dependencias y criterios: añade R001-T101, R001-T102 y
+R001-T103 con aplazados de los sprints 1 y 2, fija D62 a D67 y anota en «Conflictos» cada cambio
+frente a estas fichas.
 
 ### R001-T034 · Plan detallado del sprint 3
 
@@ -1381,10 +1384,11 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
   `src/client/UI/App.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
-  - Acciones CollectCoins, SellBeast, ResolveFullPen y BuyUpgrade declaradas
-  - Claves de estado coins, pen (bestias y capacidad), uncollected (valor, instante y ritmo) y
-    upgrades
-  - Tipo Profile con los campos del perfil versión 2
+  - Acciones SellBeast, ResolveFullPen y BuyUpgrade declaradas; no hay CollectCoins: el cobro lo
+    detecta el servidor en la placa (D62)
+  - Claves de estado coins, pen, penCapacity, uncollected (valor, instante y ritmo), upgrades,
+    fullPen y offlineEarned
+  - Perfil versión 2 completo: tipo, plantilla y migración 1 → 2 con su prueba y sus fixtures (D64)
   - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin
     errores
   - ServerContext y ClientContext incluyen los módulos nuevos, tipados
@@ -1394,8 +1398,9 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
 
 - **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T035 · **Recorte:** no
 - **Conducta:** Las cuentas del corral como funciones puras, por marca de tiempo.
-- **Archivos:** `src/shared/Rules/EconomyRules.luau`, `src/shared/Config/Economy.luau`,
-  `src/shared/Config/Mutations.luau`, `tests/shared/Rules/EconomyRules.spec.luau`
+- **Archivos:** `src/shared/Rules/EconomyRules.luau`, `src/shared/Config/Validate.luau`,
+  `tests/shared/Rules/EconomyRules.spec.luau` (`Config.Economy` y `Config.Mutations` los escribe
+  R001-T035)
 - **Escenarios:** E08, E16
 - **Terminado cuando:**
   - rate(beasts, feederLevel, multipliers) suma monedas por segundo por especie y mutación: Golden
@@ -1412,9 +1417,10 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
 
 - **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T036 · **Recorte:** no
 - **Conducta:** El único punto que cambia monedas, y el corral que las produce.
-- **Archivos:** `src/server/Services/Wallet.luau`, `src/server/Services/Pen.luau`,
-  `src/server/Services/Trip.luau`, `tests/server/Services/Wallet.spec.luau`,
-  `tests/server/Services/Pen.spec.luau`
+- **Archivos:** `src/server/Services/Wallet.luau`, `src/server/Services/Pen/`,
+  `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Delivery.luau`,
+  `src/server/Services/DevTools.luau`, `tests/server/Services/Wallet.spec.luau`,
+  `tests/server/Services/Pen/`, `tests/server/Services/Trip/FullPen.spec.luau`
 - **Escenarios:** E08, E16, E09
 - **Terminado cuando:**
   - Wallet.change(session, delta, reason) es la única función que toca el saldo; un cambio que lo
@@ -1422,11 +1428,12 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
   - Al entregar, cada bestia dormida o inquieta pasa al corral; Trip delega en Pen
   - Corral de 10 bestias; con el corral lleno, la entrega pide elegir una para vender, que puede ser
     la que llega, y la carga espera con las barras detenidas
-  - CollectCoins suma al saldo exactamente lo acumulado y lo deja en cero; pedirlo desde lejos de la
-    placa se rechaza
+  - El dueño sobre su placa cobra exactamente lo acumulado y lo deja en cero; la placa ajena no
+    cobra (D62); elegir qué vender con el corral lleno se rechaza fuera de la zona propia
   - Con 10.000 monedas acumuladas, cobrar sube el saldo exactamente 10.000
   - SellBeast paga el valor de venta y quita la bestia del corral
-  - CollectCoins o una entrega repetidos con el mismo opId cambian el saldo y el corral una sola vez
+  - SellBeast, ResolveFullPen o una entrega repetidos con el mismo opId cambian el saldo y el corral
+    una sola vez
 - **Verificación:** `lune run tools/check` completo; Play con dos clientes
 
 ### R001-T038 · Mejoras con monedas: Pen, Feeder, Calm Kit y Soft Grip
@@ -1434,9 +1441,10 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
 - **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T037 · **Recorte:** no
 - **Conducta:** La compra de mejoras, con precios y efectos en datos. Cage y Suspension quedan
   definidas y bloqueadas hasta tener carro.
-- **Archivos:** `src/shared/Rules/UpgradeRules.luau`, `src/shared/Config/Upgrades.luau`,
-  `src/server/Services/Upgrades.luau`, `src/server/Services/Trip.luau`,
+- **Archivos:** `src/shared/Rules/UpgradeRules.luau`, `src/server/Services/Upgrades.luau`,
+  `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Meters.luau`,
   `tests/shared/Rules/UpgradeRules.spec.luau`, `tests/server/Services/Upgrades.spec.luau`
+  (`Config.Upgrades` lo escribe R001-T035)
 - **Escenarios:** ninguno
 - **Terminado cuando:**
   - Niveles máximos: Pen 4, Feeder 5, Calm Kit 3, Soft Grip 5, Cage 5 y Suspension 5
@@ -1450,13 +1458,15 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
 
 ### R001-T039 · Perfil del corral: guardado, cierre y vuelta tras una desconexión
 
-- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T035 · **Recorte:** no
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T035, R001-T102 · **Recorte:** no
 - **Conducta:** Perfil versión 2 con monedas, corral y mejoras, y la liquidación de lo producido
-  sin conexión.
+  sin conexión. El esquema y la migración los hace R001-T035; la liquidación al cargar y el cierre
+  con monedas sin cobrar, R001-T037 (plan-s3.md, conflictos C7 y C8).
 - **Archivos:** `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`,
-  `tests/shared/Rules/ProfileRules.spec.luau`, `tests/server/Services/Persistence.spec.luau`,
-  `tests/fixtures/profile-v1.json`
-- **Escenarios:** E08, E12
+  `src/server/Services/PlayerSession.luau`, `tests/shared/Rules/ProfileRules.spec.luau`,
+  `tests/server/Services/PersistenceProfile.spec.luau`, `tests/fixtures/ProfileV1.luau` (existe
+  desde el sprint 1)
+- **Escenarios:** E12 (en su forma general; `Swamp` llega en el sprint 5)
 - **Terminado cuando:**
   - Migración de la versión 1 a la 2 con su prueba y su fixture; un perfil versión 1 real carga sin
     perder bestias
@@ -1471,11 +1481,11 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
 
 ### R001-T040 · Mutaciones al aparecer
 
-- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T036, R001-T039 · **Recorte:** no
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T035, R001-T039 · **Recorte:** no
 - **Conducta:** Cada bestia tira su mutación al aparecer, con azar sembrado, y la lleva a la
   vista.
-- **Archivos:** `src/shared/Rules/SpawnRules.luau`, `src/server/Services/Beasts.luau`,
-  `tests/shared/Rules/SpawnRules.spec.luau`
+- **Archivos:** `src/shared/Rules/SpawnRules.luau`, `src/server/Services/Beasts/`,
+  `src/client/Controllers/BeastView/`, `tests/shared/Rules/SpawnRules.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
   - SpawnRules.rollMutation(random) devuelve Golden, Crystal, Shadow o nada con 5 %, 1 % y 0,2 %
@@ -1487,11 +1497,11 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
 
 ### R001-T041 · Corral en el mundo: bestias a la vista, monedas dibujadas, placa y cartel
 
-- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T040 · **Recorte:** no
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T040, R001-T037 · **Recorte:** no
 - **Conducta:** Lo que se ve de un corral, propio o ajeno, con un número limitado de monedas
   dibujadas.
-- **Archivos:** `src/shared/Rules/CoinPileRules.luau`, `src/server/Services/World.luau`,
-  `src/client/Controllers/PenView.luau`, `tests/shared/Rules/CoinPileRules.spec.luau`
+- **Archivos:** `src/shared/Rules/CoinPileRules.luau`, `src/server/Services/World/`,
+  `src/client/Controllers/PenView/`, `tests/shared/Rules/CoinPileRules.spec.luau`
 - **Escenarios:** E16
 - **Terminado cuando:**
   - CoinPileRules.pile(value) devuelve cuántas monedas dibujar, nunca más de 20, y su escala, que
@@ -1519,7 +1529,7 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
   - Con el corral lleno aparece la elección de qué bestia vender
   - El contador de monedas anima cada cambio
   - Al volver con monedas producidas en la ausencia, un aviso dice cuántas esperan en el corral
-- **Verificación:** `lune run tools/check` completo; capturas en teléfono vertical y horizontal
+- **Verificación:** `lune run tools/check` completo; capturas en horizontal (D51)
 
 ### R001-T043 · Simulación de balance: primera mejora antes de 3 minutos
 
@@ -1539,10 +1549,10 @@ Los pasos de estas tareas se escriben en `plan-s3.md`, en R001-T034.
 
 ### R001-T044 · Cierre del sprint 3
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T043, R001-T041, R001-T038 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T043, R001-T041, R001-T038, R001-T103 · **Recorte:** no
 - **Conducta:** Aplica la definición de terminado de sprint de la guía.
 - **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
-- **Escenarios:** E08, E16
+- **Escenarios:** E08, E09, E16
 - **Terminado cuando:**
   - Todas las tareas del sprint terminadas y la suite en verde en la rama principal
   - Protocolo de cuatro niveles hecho y anotado: solo en Studio, varios clientes en Studio, teléfono

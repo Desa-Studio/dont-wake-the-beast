@@ -28,6 +28,9 @@ del 2026-12-11.
 - **D60** sale de la revisión de R001-T029 (2026-12-13).
 - **D61** sale de un defecto visto en Studio con R001-T099 (2026-12-13): las acciones del juego
   las crea el servidor.
+- **D62 a D67** son decisiones de constructor del plan del sprint 3
+  ([plan-s3.md](plan-s3.md#decisiones-de-este-plan)), escritas con él en R001-T034 (2026-12-13):
+  cobro en la placa, monedas sin cobrar, perfil versión 2, mejoras, corral lleno y mutaciones.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -844,3 +847,114 @@ de D40 y D50.
   en la primera partida. Volver atrás es devolver la construcción a `Input.start`. Si un botón
   táctil oculto bajo el dedo nunca avisa de que se levantó, la acción queda pulsada para el motor
   hasta el siguiente toque completo; se comprueba en el emulador de dispositivos.
+
+## D62 · El cobro lo detecta el servidor en la placa
+
+Decisión de constructor del plan del sprint 3 ([plan-s3.md](plan-s3.md#conflictos), conflicto C5).
+
+- **Problema:** las fichas de R001-T035 y R001-T037 declaraban una acción `CollectCoins` que el
+  cliente pediría al pisar la placa. La spec dice «las cobra pasando por una placa», y la
+  integración continua no tiene física: un `Touched` del cliente no se puede probar allí.
+- **Regla:** no hay acción de cobro. `Pen` mira, cada `Config.Movement.CheckSeconds` (0,2 s), la
+  posición que el servidor tiene de cada jugador; quien está sobre la placa de su propia parcela
+  (`World.isOnCollectPlate`) cobra la parte entera de lo acumulado por `Wallet.change`, y la
+  fracción se queda en el corral. La placa de otra parcela no cobra nada.
+- **Regla:** la placa es un rectángulo de 6 × 6 studs (0,15 del ancho y 0,12 del fondo de la
+  parcela) a la derecha de la zona de entrega: centro en `x = origen + 0,4 × PlotWidth`,
+  `z = 0,5 × PlotDepth`. No toca la zona de entrega ni la caminadora.
+- **Regla:** el pase `Auto Collect` (sprint 6) llama a la misma función de cobro sin mirar la placa.
+- **Coste si es un error:** si se prefiere cobrar con un botón, se añade una acción que llama a
+  `Pen.collect` con la comprobación de distancia; la regla de cobro no cambia.
+
+## D63 · Monedas sin cobrar como función del tiempo
+
+Decisión de constructor del plan del sprint 3. Aplica el patrón «Ingreso por marca de tiempo» de la
+guía y el reloj compartido de D53.
+
+- **Regla:** en la sesión, las monedas sin cobrar son `Uncollected = { value, at, rate }`, con `at`
+  medido en `serverTime`. El servidor las reescribe solo en eventos (cargar, entregar, cobrar,
+  vender, comprar, salir) y el cliente dibuja `value + rate × (ahora − at)` con la misma regla
+  (`EconomyRules.accrued`). Con el jugador conectado no hay tope.
+- **Regla:** el perfil guarda la pareja `uncollected` (lo acumulado hasta la última liquidación) y
+  `settledAt` (cuándo fue, en segundos Unix de `deps.wallTime`, que en `Main` es `os.time`). Al
+  cargar, se suma lo producido desde `settledAt` con el tope de `OfflineCapSeconds` (7.200 s);
+  con `settledAt = 0` (nunca liquidado) o con un reloj que va hacia atrás, nada. La pareja es
+  siempre válida: si un servidor cae, lo producido desde la última liquidación cuenta al volver
+  como ausencia, con su tope, y no se pierde nada más.
+- **Regla:** cobrar mueve la parte entera; la fracción se queda en el corral. El saldo es siempre
+  un entero.
+- **Regla:** vender una bestia paga `SellSeconds` (60) por su propia producción: especie por
+  mutación, sin `Feeder` ni pases.
+- **Coste si es un error:** cambiar el reloj guardado es tocar `Pen` y la migración siguiente; un
+  servidor con la hora adelantada deja a sus jugadores sin producción de ausencia hasta que el
+  reloj alcanza su `settledAt`, nunca con monedas de más.
+
+## D64 · Perfil versión 2 y su migración
+
+Decisión de constructor del plan del sprint 3 ([plan-s3.md](plan-s3.md#perfil-versión-2-y-su-migración)).
+
+- **Regla:** el perfil versión 2 añade `coins`, `uncollected`, `settledAt` (todos 0) y `upgrades`
+  (`Pen`, `Feeder`, `CalmKit`, `SoftGrip`, `Cage`, `Suspension`, todos 0). `beasts` es el corral y
+  no cambia de forma. La capacidad no se guarda: sale del nivel de `Pen`.
+- **Regla:** la migración 1 → 2 pone cada campo nuevo solo si falta y nunca toca `beasts`, así que
+  repetirla no cambia nada. Su prueba usa `tests/fixtures/ProfileV1.luau`; `ProfileV2.luau` queda
+  para la migración siguiente. Un perfil que no pasa `ProfileRules.validate` no se carga y queda
+  intacto.
+- **Regla:** un corral con más bestias que su capacidad (posible en la versión 1, que no tenía
+  tope) las conserva todas; no acepta otra hasta bajar de la capacidad.
+- **Regla:** la migración se ensaya en staging antes de cerrar el sprint, con un perfil versión 1
+  real, y el ensayo se anota en `trials/D64-migracion-perfil-v2.md`. Después del ensayo no se
+  publica en staging ninguna versión anterior, porque no lee un perfil versión 2.
+- **Coste si es un error:** un campo de más o de menos es otra migración, la 2 → 3.
+
+## D65 · Mejoras con monedas: precios, efectos y reglas de compra
+
+Decisión de constructor del plan del sprint 3. Los niveles y los efectos son de la spec; los
+precios son valores de partida.
+
+- **Regla:** precios en monedas, del nivel 1 al máximo: `Pen` 400, 1.200, 3.600, 10.000; `Feeder`
+  100, 300, 900, 2.700, 8.000; `Calm Kit` 150, 600, 2.400; `Soft Grip` 120, 360, 1.080, 3.240,
+  9.720; `Cage` 800, 2.400, 7.200, 21.600, 64.800; `Suspension` 600, 1.800, 5.400, 16.200, 48.600.
+  Viven en `Config.Upgrades` y `Validate` exige que crezcan con el nivel.
+- **Regla:** los efectos suman por nivel: `Pen` +5 de capacidad (10 a 30), `Feeder` +10 % de
+  producción, `Calm Kit` +1 carga (2 a 5), `Soft Grip` −5 % de ritmo de la barra, `Cage` +25 de
+  vida de la jaula, `Suspension` −10 % por tropiezo.
+- **Regla:** una compra se rechaza, en este orden, con `max_level`, `needs_cart` (`Cage` y
+  `Suspension` sin carro) y `no_coins`. El servidor calcula el precio, cobra por `Wallet`, sube el
+  nivel, liquida el corral para que lo producido antes cuente al ritmo viejo y pide un guardado.
+- **Regla:** `Calm Kit` da su carga al momento; `Soft Grip` vale para lo que se carga después de
+  comprarlo.
+- **Coste si es un error:** cambiar un precio es `Config.Upgrades` y volver a correr la simulación
+  de R001-T043, con su nota en `docs/balance.md`.
+
+## D66 · Corral lleno y venta
+
+Decisión de constructor del plan del sprint 3.
+
+- **Regla:** al entrar en la zona de entrega propia, una bestia que no cabe se queda en brazos con
+  la barra detenida, y el cliente recibe la clave `fullPen` con su especie y su mutación. Salir de
+  la zona la borra y la barra vuelve a bajar; salir del juego deja la bestia suelta, como cualquier
+  carga.
+- **Regla:** `ResolveFullPen { index, species, mutation }` se pide dentro de la zona propia:
+  `index = 0` vende la que llega, que cuenta como entregada; `index >= 1` vende esa bestia del
+  corral y deja entrar a la que llega.
+- **Regla:** `SellBeast { index, species, mutation }` se puede pedir desde cualquier sitio: el
+  corral es del perfil y vender lejos no da ventaja. La especie y la mutación son la guarda: si la
+  entrada de ese índice no coincide, se rechaza con `no_such_beast`. Dos entradas con la misma
+  especie y mutación son intercambiables, así que el índice no necesita un id propio.
+- **Coste si es un error:** pedir estar en el corral para vender es una comprobación de distancia
+  en el manejador.
+
+## D67 · Mutaciones al aparecer
+
+Decisión de constructor del plan del sprint 3. Aplica D35 (las mutaciones van en el sprint 3).
+
+- **Regla:** la mutación la tira `Population` con el `Random` sembrado del servidor (D53) cada vez
+  que puebla un punto, al arrancar y al reponer: con `r = Random:NextNumber()`, `Shadow` si
+  `r < 0,002`, `Crystal` si `r < 0,012`, `Golden` si `r < 0,062`, y nada en otro caso (5 %, 1 % y
+  0,2 %). `Beasts.spawn` no tira: recibe la mutación que se le pase, para pruebas, `DevTools` y la
+  `Legendary` del sprint 5.
+- **Regla:** la mutación viaja con la bestia del mundo a la carga y al corral, se ve como un acento
+  de color en material `Neon` (`Config.BeastLook.Mutations`) y se pierde con ella. Ninguna compra ni
+  acción del cliente toca la tirada.
+- **Coste si es un error:** son datos de `Config.Mutations` y una función pura de `SpawnRules`.
