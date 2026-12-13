@@ -74,7 +74,9 @@ local function rebirth(session: Session, _args: Context.ActionArgs): Context.Act
 	if refusal then
 		return Result.fail(refusal)
 	end
-	-- Pen settles the profile at wallTime too: with no yield below, both read the same second.
+	-- Pen settles the profile at wallTime too. Nothing below yields, so both reads fall within the
+	-- same moment; os.time() can still tick a second between them, which moves `settledAt` of an
+	-- empty pen by 1 s and nothing else.
 	local expected = RebirthRules.apply(profile, wallTime())
 	-- Whatever could throw halfway throws here, before the first write, and changes nothing: the
 	-- rate of the pen reads every beast in it, which Pen.resetCoins reads again after the payment.
