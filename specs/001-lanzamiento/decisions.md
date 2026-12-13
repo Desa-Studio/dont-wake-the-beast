@@ -33,6 +33,8 @@ del 2026-12-11.
   cobro en la placa, monedas sin cobrar, perfil versión 2, mejoras, corral lleno y mutaciones.
 - **D68** sale de la revisión con contexto limpio del plan del sprint 3 (2026-12-13): plazos de
   carga y mensajes de fin de sesión por causa. Su texto nuevo espera el visto bueno del usuario.
+- **D69** sale de R001-T040 (2026-12-13): la banda de neón que distingue a una bestia mutada.
+  Espera el visto bueno visual del usuario.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1002,3 +1004,19 @@ Modifica D47 (plazo de carga) y D41 (texto único de sesión terminada).
   porque `Persistence.kick` no expulsa una sesión que ya está cerrándose.
 - **Coste si es un error:** son valores de `Config.Persistence` y un texto; cambiarlos no toca datos
   guardados.
+
+## D69 · Banda de neón de las bestias mutadas
+
+Sale de R001-T040. Completa D67.
+
+- **Regla:** una bestia mutada, además de pintar sus bloques de neón con el color de su mutación,
+  lleva una banda de neón (`MutationBand`) alrededor del torso, con el mismo color; sus medidas
+  están en `Config.BeastLook.MutationBand` (grosor 0,15 y ancho 0,6). Se ve en el mundo y en brazos.
+- **Porque:** los acentos propios de Dandy Dozer (255, 244, 150) y Thundernap (255, 220, 60) son
+  casi del mismo color que `Golden` (255, 200, 40); solo repintando, una Golden no se distinguiría
+  de esas especies.
+- **Pendiente:** el visto bueno visual del usuario, como las demás decisiones de identidad visual
+  (pregunta 8 de plan-s3.md). En Studio se comprobó leyendo los objetos (nariz y banda de 255, 200,
+  40 en Golden; 120, 230, 255 en Crystal; 90, 40, 140 en Shadow), sin captura: el viewport no se
+  dibujaba con la pantalla del equipo bloqueada.
+- **Coste si es un error:** se borran la banda de `BeastBlocks` y un dato de `Config.BeastLook`.
