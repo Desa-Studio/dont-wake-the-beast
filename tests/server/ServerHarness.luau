@@ -189,6 +189,7 @@ function ServerHarness.moveTo(_h: Harness, player: Player, position: Vector3)
 	character:PivotTo(CFrame.new(position))
 end
 
+-- The Humanoid of the current character of `player`.
 local function humanoidOf(player: Player): Humanoid
 	local character = assert(player.Character, "expected a character")
 	return assert(character:FindFirstChildOfClass("Humanoid"), "expected a Humanoid")

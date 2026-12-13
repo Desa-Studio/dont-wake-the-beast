@@ -2,8 +2,9 @@
 -- Hazards: finds out, from where the server has each player, when someone carrying a beast runs
 -- into a hazard of the map, and publishes it as Bumped. Every frame, the step each player took
 -- since the last one goes through Rules/ZoneRules against the potholes of Meadow; a jump is what
--- `deps.humanoidEvents` reports of the character's Humanoid. A step longer than Config/World.MaxStepStuds, or the
--- first one of a new character, is a teleport or a respawn and counts nothing.
+-- `deps.humanoidEvents` reports of the character's Humanoid. A step longer than
+-- Config/World.MaxStepStuds, or the first one of a new character, is a teleport or a respawn and
+-- counts nothing.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
