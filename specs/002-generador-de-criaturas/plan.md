@@ -98,8 +98,8 @@ Los pasos de S1 están abajo. Los de cada hito siguiente se escriben en su prime
 - [x] **Paso 1:** marcar la spec como aprobada y anotar D83 en la spec 001.
 - [x] **Paso 2:** escribir este plan y registrar las tareas en `tasks.json` y `tasks.md`.
 - [x] **Paso 3:** autorrevisión de writing-plans.
-- [ ] **Paso 4: commit** `docs(002): plan del generador de criaturas (R002-T001)`.
-- [ ] **Paso 5:** subir el plan a Linear (hitos `002·S1` a `002·S4`, una issue por tarea) y anotar
+- [x] **Paso 4: commit** `docs(002): plan del generador de criaturas (R002-T001)`.
+- [x] **Paso 5:** subir el plan a Linear (hitos `002·S1` a `002·S4`, una issue por tarea) y anotar
   los identificadores aquí.
 
 ### R002-T002 · Blender sin interfaz en este equipo (prueba P1)
@@ -337,7 +337,13 @@ Fichas de tarea; sus pasos se escriben en R002-T006 con lo que mida S1.
 
 ## Linear
 
-Pendiente del paso 5 de R002-T001.
+Subido el 2026-12-13 al proyecto «Don't Wake the Beast», equipo `DESA`.
+
+- **Hitos:** `002·S1 Pruebas de base`, `002·S2 Meadow Snoozer`, `002·S3 Las cuatro de Meadow` y
+  `002·S4 Swamp, Canyon y Legendary`, sin fecha (D25).
+- **Issues:** las 33, en Backlog y sin asignar, con sus bloqueos. La tarea R002-T*nnn* es la issue
+  DESA-*(350 + nnn)*: de R002-T001 = DESA-351 a R002-T033 = DESA-383.
+- Leídas de vuelta con sus relaciones: DESA-356, DESA-368 y DESA-383.
 
 ## Autorrevisión de writing-plans
 
