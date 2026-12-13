@@ -59,6 +59,13 @@ local function bindingsOf(name: string): { InputBinding }
 	return found
 end
 
+-- A touch button placed in the game, as the interface's buttons are once mounted.
+local function placedButton(): TextButton
+	local button = Instance.new("TextButton")
+	button.Parent = owner
+	return button
+end
+
 local function keyCodesOf(name: string): { Enum.KeyCode }
 	local codes = {}
 	for _, child in actionOf(name):GetChildren() do
@@ -101,7 +108,7 @@ describe("Input bindings", function()
 	end)
 
 	it("binds a touch button to the action it is given", function()
-		local button = Instance.new("TextButton")
+		local button = placedButton()
 
 		Input.bindButton("Capture", button)
 
@@ -125,7 +132,7 @@ end)
 
 describe("Input.bindButton guards", function()
 	it("binds the same button to the same action once", function()
-		local button = Instance.new("TextButton")
+		local button = placedButton()
 
 		Input.bindButton("Capture", button)
 		Input.bindButton("Capture", button)
@@ -142,11 +149,42 @@ describe("Input.bindButton guards", function()
 
 	it("drops the binding of a button that is destroyed", function()
 		local before = #bindingsOf("Capture")
-		local button = Instance.new("TextButton")
+		local button = placedButton()
 		Input.bindButton("Capture", button)
 
 		button:Destroy()
 		-- Destroying reaches Input on the next resumption point.
+		task.wait()
+
+		expect(#bindingsOf("Capture")).toBe(before)
+	end)
+end)
+
+describe("Input.bindButton outside the game", function()
+	it("binds a button only while it is in the game", function()
+		local before = #bindingsOf("Capture")
+		local button = Instance.new("TextButton")
+
+		Input.bindButton("Capture", button)
+		task.wait()
+		expect(#bindingsOf("Capture")).toBe(before)
+
+		button.Parent = owner
+		task.wait()
+		expect(#bindingsOf("Capture")).toBe(before + 1)
+
+		button.Parent = nil
+		task.wait()
+		expect(#bindingsOf("Capture")).toBe(before)
+		button:Destroy()
+	end)
+
+	it("leaves no binding for a button that is already destroyed", function()
+		local before = #bindingsOf("Capture")
+		local button = placedButton()
+		button:Destroy()
+
+		Input.bindButton("Capture", button)
 		task.wait()
 
 		expect(#bindingsOf("Capture")).toBe(before)

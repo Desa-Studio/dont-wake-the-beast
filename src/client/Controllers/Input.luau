@@ -36,6 +36,8 @@ local owner: Instance
 local connections = Trove.new()
 local actions: { [GameAction]: InputAction } = {}
 local started = false
+-- The touch buttons bindButton follows, by the action each presses.
+local followed: { [GuiButton]: { [GameAction]: boolean } } = {}
 
 local function bindKey(action: InputAction, keyCode: Enum.KeyCode)
 	local binding = Instance.new("InputBinding")
@@ -80,36 +82,52 @@ function Input.start()
 	connections:Add(inputContext)
 end
 
--- Whether `button` already presses `target`.
-local function isBound(target: InputAction, button: GuiButton): boolean
-	for _, child in target:GetChildren() do
-		if child:IsA("InputBinding") and child.UIButton == button then
-			return true
+-- Keeps a binding from `button` to `target` while the button is in the game, and none while it
+-- is not: a button never placed, or already destroyed, leaves nothing behind it.
+local function follow(target: InputAction, button: GuiButton, scope: Packages.Trove)
+	local binding: InputBinding? = nil
+	local function sync()
+		local isPlaced = button:IsDescendantOf(game)
+		if isPlaced and binding == nil then
+			local made = Instance.new("InputBinding")
+			made.UIButton = button
+			made.Parent = target
+			binding = scope:Add(made)
+		elseif not isPlaced and binding then
+			scope:Remove(binding)
+			binding = nil
 		end
 	end
-	return false
+	scope:Connect(button.AncestryChanged, sync)
+	sync()
 end
 
 -- Makes `button` press and release `action`, for touch screens. The interface calls this with
--- each button it draws for an action; a pair already bound stays bound once, and the binding
--- goes away when the button leaves the tree.
+-- each button it draws for an action, placed or not yet; a pair is bound once, and only while
+-- the button is in the game.
 function Input.bindButton(action: GameAction, button: GuiButton)
 	local target = actions[action]
 	if target == nil then
 		-- The actions exist from `start` on; before that, or for another name, there is none.
 		error(`Input.bindButton: no action "{action}" yet; call it after Input.start`, 2)
 	end
-	if isBound(target, button) then
+	local byAction = followed[button] or {}
+	if byAction[action] then
 		return
 	end
-	local binding = Instance.new("InputBinding")
-	binding.UIButton = button
-	binding.Parent = target
+	byAction[action] = true
+	followed[button] = byAction
 	local scope = connections:Extend()
-	scope:Add(binding)
+	scope:Add(function()
+		byAction[action] = nil
+		if next(byAction) == nil then
+			followed[button] = nil
+		end
+	end)
 	scope:Connect(button.Destroying, function()
 		connections:Remove(scope)
 	end)
+	follow(target, button, scope)
 end
 
 -- Lets go of `action` if anything holds it down; ActionEnded fires then. The interface calls this

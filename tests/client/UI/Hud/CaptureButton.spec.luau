@@ -88,10 +88,16 @@ describe("CaptureButton hold", function()
 		local action = harness.inputOwner:FindFirstChild("Capture", true)
 		assert(button and action, "expected the button and the Capture action")
 
-		local bound = false
-		for _, child in action:GetChildren() do
-			bound = bound or (child:IsA("InputBinding") and child.UIButton == button)
-		end
+		-- Input binds a button once it is in the game: here, a resumption point after the build
+		-- placed it on the stage.
+		local bound = Stage.waitFor(function()
+			for _, child in action:GetChildren() do
+				if child:IsA("InputBinding") and child.UIButton == button then
+					return true
+				end
+			end
+			return false
+		end)
 		expect(bound).toBe(true)
 	end)
 end)

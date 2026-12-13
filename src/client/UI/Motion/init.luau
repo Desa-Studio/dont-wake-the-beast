@@ -20,8 +20,15 @@ export type WindowTarget = Windows.WindowTarget
 export type Selection = Windows.Selection
 
 -- `apply` writes a value on what pulses; `base` is the value it had when it registered.
--- `instance` is the scale or outline, drawn when its parent is.
-type Pulse = { instance: Instance, apply: (value: number) -> (), base: number, amount: number }
+-- `instance` is the scale or outline, drawn when its parent is; `isShown`, whether it was drawn
+-- at the last check.
+type Pulse = {
+	instance: Instance,
+	apply: (value: number) -> (),
+	base: number,
+	amount: number,
+	isShown: boolean,
+}
 
 local Motion = {}
 
@@ -34,7 +41,7 @@ local pulsing: { Pulse } = {}
 -- The registrations that were drawn at the last check: the only ones the loop moves.
 local shownSpinning: { GuiObject } = {}
 local shownPulsing: { Pulse } = {}
--- Seconds since the last check, and whether a registration changed since then.
+-- Seconds since the last check, and whether something registered since then.
 local sinceCheck = 0
 local isStale = true
 
@@ -44,14 +51,18 @@ local function remove<T>(list: { T }, item: T)
 	if index then
 		list[index] = list[#list]
 		list[#list] = nil
-		isStale = true
 	end
 end
 
--- Whether `instance` is drawn: a GuiObject itself, a scale or an outline through its parent.
+-- Whether `instance` is drawn: a GuiObject itself, a scale or an outline through its parent, in
+-- a screen that is enabled.
 local function isDrawn(instance: Instance): boolean
 	local object = if instance:IsA("GuiObject") then instance else instance.Parent
-	return object ~= nil and object:IsA("GuiObject") and Windows.isShown(object)
+	if object == nil or not object:IsA("GuiObject") or not Windows.isShown(object) then
+		return false
+	end
+	local screen = object:FindFirstAncestorWhichIsA("LayerCollector")
+	return screen ~= nil and screen.Enabled
 end
 
 -- Works out again which registrations are drawn.
@@ -64,15 +75,21 @@ local function check()
 	end
 	table.clear(shownPulsing)
 	for _, pulse in pulsing do
-		if isDrawn(pulse.instance) then
+		local drawn = isDrawn(pulse.instance)
+		if drawn then
 			table.insert(shownPulsing, pulse)
+		elseif pulse.isShown then
+			-- Hidden mid-wave: back to its own value, so it never shows a stale one when it is
+			-- drawn again before the next check.
+			pulse.apply(pulse.base)
 		end
+		pulse.isShown = drawn
 	end
 	sinceCheck, isStale = 0, false
 end
 
 -- Moves what is drawn. What is hidden is found again every VisibilityCheckSeconds, and at once
--- after a registration changes.
+-- after something registers; a release leaves the lists without a check.
 local function step(dt: number)
 	debug.profilebegin(PROFILE_LABEL)
 	clock += dt
@@ -125,6 +142,7 @@ function Motion.spin(instance: GuiObject): () -> ()
 	isStale = true
 	return function()
 		remove(spinning, instance)
+		remove(shownSpinning, instance)
 	end
 end
 
@@ -135,6 +153,7 @@ local function addPulse(pulse: Pulse): () -> ()
 	return function()
 		if table.find(pulsing, pulse) then
 			remove(pulsing, pulse)
+			remove(shownPulsing, pulse)
 			pulse.apply(pulse.base)
 		end
 	end
@@ -153,6 +172,7 @@ function Motion.pulse(instance: UIScale | UIStroke): () -> ()
 			apply = apply,
 			base = instance.Scale,
 			amount = amount,
+			isShown = false,
 		})
 	end
 	local function apply(value: number)
@@ -164,6 +184,7 @@ function Motion.pulse(instance: UIScale | UIStroke): () -> ()
 		apply = apply,
 		base = instance.Thickness,
 		amount = amount,
+		isShown = false,
 	})
 end
 

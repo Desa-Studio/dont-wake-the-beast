@@ -142,29 +142,41 @@ describe("Motion registrations", function()
 	end)
 end)
 
+-- An outline of `thickness` on a drawn frame inside `holder`: drawn only while `holder` is.
+local function strokeInside(holder: Frame, thickness: number): UIStroke
+	local inner = Instance.new("Frame")
+	inner.Parent = holder
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = thickness
+	stroke.Parent = inner
+	return stroke
+end
+
 describe("Motion visibility", function()
 	it("does not turn or pulse an instance that is hidden", function()
-		local hidden = shownFrame()
-		hidden.Visible = false
-		-- The outline sits on a drawn frame inside a hidden one: its parent is not drawn either.
-		local holder = shownFrame()
-		holder.Visible = false
-		local inner = Instance.new("Frame")
-		inner.Parent = holder
-		local stroke = Instance.new("UIStroke")
-		stroke.Thickness = 3
-		stroke.Parent = inner
-
+		local spinning, other, holder = shownFrame(), shownFrame(), shownFrame()
+		local stroke = strokeInside(holder, 3)
 		Motion.start(frame)
-		Motion.spin(hidden)
+		Motion.spin(spinning)
+		local releaseOther = Motion.spin(other)
 		Motion.pulse(stroke)
+		frame:Fire(STEP)
+
+		-- Hidden after a check, it moves until the next one: releasing another does not hurry it.
+		spinning.Visible = false
+		holder.Visible = false
+		releaseOther()
+		frame:Fire(STEP)
+		expect(spinning.Rotation).toBeCloseTo(Theme.Motion.SpinSpeed * 2 * STEP, 3)
+
 		frame:Fire(CHECK)
+		local rotation, thickness = spinning.Rotation, stroke.Thickness
 		frame:Fire(STEP)
 		frame:Fire(STEP)
 
 		expect(Motion.activeCount()).toBe(2)
-		expect(hidden.Rotation).toBe(0)
-		expect(stroke.Thickness).toBe(3)
+		expect(spinning.Rotation).toBe(rotation)
+		expect(stroke.Thickness).toBe(thickness)
 	end)
 
 	it("moves it again once it is shown", function()
@@ -179,5 +191,37 @@ describe("Motion visibility", function()
 		frame:Fire(CHECK)
 
 		expect(hidden.Rotation).toBeCloseTo(Theme.Motion.SpinSpeed * CHECK, 3)
+	end)
+end)
+
+describe("Motion visibility edges", function()
+	it("puts a pulse hidden mid-wave back to its value until it is shown again", function()
+		local holder = shownFrame()
+		local stroke = strokeInside(holder, 3)
+		Motion.start(frame)
+		Motion.pulse(stroke)
+		frame:Fire(STEP)
+		expect(stroke.Thickness).toBeGreaterThan(3)
+
+		holder.Visible = false
+		frame:Fire(CHECK)
+		expect(stroke.Thickness).toBe(3)
+		frame:Fire(STEP)
+		expect(stroke.Thickness).toBe(3)
+
+		holder.Visible = true
+		frame:Fire(CHECK)
+		expect(stroke.Thickness).toBeGreaterThan(3)
+	end)
+
+	it("does not move what is in a disabled screen", function()
+		local spinning = shownFrame()
+		root.Enabled = false
+
+		Motion.start(frame)
+		Motion.spin(spinning)
+		frame:Fire(STEP)
+
+		expect(spinning.Rotation).toBe(0)
 	end)
 end)
