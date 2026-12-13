@@ -143,7 +143,13 @@ describe("Hazards jumps", function()
 		local humanoid = standInWorkspace(carry(h, 8000000001))
 
 		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
-		task.wait()
+		-- The engine reports the state on a later frame, one or several under load.
+		for _ = 1, 30 do
+			if #bumps > 0 then
+				break
+			end
+			task.wait()
+		end
 
 		expect(bumps).toEqual({ "jump" })
 	end)
