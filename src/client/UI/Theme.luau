@@ -178,6 +178,8 @@ local Motion = frozen({
 	SpinSpeed = 20,
 	-- A pulse grows a scale or a stroke by a fraction, at `Speed` radians per second.
 	Pulse = frozen({ Scale = 0.08, Stroke = 0.5, Speed = 4 }),
+	-- How often the loop looks again at what is hidden: what is not drawn does not move.
+	VisibilityCheckSeconds = 0.25,
 	-- A label pops when its text changes.
 	Pop = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 	PopScale = 1.1,

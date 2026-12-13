@@ -35,6 +35,7 @@ local owner: Instance
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local actions: { [GameAction]: InputAction } = {}
+local started = false
 
 local function bindKey(action: InputAction, keyCode: Enum.KeyCode)
 	local binding = Instance.new("InputBinding")
@@ -63,8 +64,13 @@ function Input.init(context: ClientContext)
 	owner = assert(context.deps.inputOwner, "Input: deps.inputOwner is missing")
 end
 
--- Builds the actions under the owner and starts listening to them.
+-- Builds the actions under the owner and starts listening to them. Runs once: a second set of
+-- actions would fire every press twice.
 function Input.start()
+	if started then
+		error("Input.start: already started", 2)
+	end
+	started = true
 	local inputContext = Instance.new("InputContext")
 	inputContext.Name = CONTEXT_NAME
 	build("Capture", Config.Capture, inputContext)
@@ -74,17 +80,36 @@ function Input.start()
 	connections:Add(inputContext)
 end
 
+-- Whether `button` already presses `target`.
+local function isBound(target: InputAction, button: GuiButton): boolean
+	for _, child in target:GetChildren() do
+		if child:IsA("InputBinding") and child.UIButton == button then
+			return true
+		end
+	end
+	return false
+end
+
 -- Makes `button` press and release `action`, for touch screens. The interface calls this with
--- each button it draws for an action.
+-- each button it draws for an action; a pair already bound stays bound once, and the binding
+-- goes away when the button leaves the tree.
 function Input.bindButton(action: GameAction, button: GuiButton)
 	local target = actions[action]
 	if target == nil then
 		-- The actions exist from `start` on; before that, or for another name, there is none.
 		error(`Input.bindButton: no action "{action}" yet; call it after Input.start`, 2)
 	end
+	if isBound(target, button) then
+		return
+	end
 	local binding = Instance.new("InputBinding")
 	binding.UIButton = button
 	binding.Parent = target
+	local scope = connections:Extend()
+	scope:Add(binding)
+	scope:Connect(button.Destroying, function()
+		connections:Remove(scope)
+	end)
 end
 
 -- Lets go of `action` if anything holds it down; ActionEnded fires then. The interface calls this

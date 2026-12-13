@@ -8,49 +8,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Assets = require(script.Parent.Parent.Assets)
 local Theme = require(script.Parent.Parent.Theme)
+local Base = require(script.Base)
+local TextLayer = require(script.Text)
 
 local COLORS = Theme.Colors
 local SIZES = Theme.Sizes
-local FULL = UDim2.fromScale(1, 1)
+local FULL = Base.FULL
 local CENTER = Vector2.new(0.5, 0.5)
 -- The gap between the two edges of a reflection band: narrow enough to look like a hard edge.
 local BAND_EDGE = 0.001
--- The order of the layers of a piece, from the back to the front. An icon goes over the
--- background of its piece; a sticker, over everything of the piece it is stuck on.
-local Z = table.freeze({
-	Fill = 1,
-	Gloss = 2,
-	Icon = 2,
-	Shine = 3,
-	Studs = 4,
-	Line = 5,
-	Shadow = 6,
-	Text = 7,
-	Sticker = 8,
-})
+local Z = Base.Z
 
-export type TextSpec = {
-	-- The name of the label; its offset copy is `<name>Shadow`.
-	read name: string,
-	read text: string,
-	read font: Font,
-	-- The largest size: a text that does not fit its box shrinks.
-	read size: number,
-	read stroke: number,
-	-- The color of the outline and of the offset copy.
-	read tint: Color3,
-	read extruded: boolean,
-	read align: Enum.TextXAlignment?,
-	read fill: ColorSequence?,
-}
-
-export type Text = {
-	read box: Frame,
-	read front: TextLabel,
-	read shadow: TextLabel?,
-	-- The outlines of the label and of its copy.
-	read outlines: { UIStroke },
-}
+export type TextSpec = TextLayer.TextSpec
+export type Text = TextLayer.Text
 
 -- What a pressable piece is made of: the button takes the touch and keeps its size while the
 -- body grows and shrinks inside it, so a press moves no neighbor and loses no touch area.
@@ -84,37 +54,11 @@ function Layers.own(trove: Packages.Trove, piece: { read destroy: () -> () })
 end
 
 -- A frame that covers its parent and draws nothing but what is put in it.
-function Layers.frame(name: string, parent: Instance?): Frame
-	local frame = Instance.new("Frame")
-	frame.Name = name
-	frame.BackgroundTransparency = 1
-	frame.BorderSizePixel = 0
-	frame.Size = FULL
-	frame.Parent = parent
-	return frame
-end
-
+Layers.frame = Base.frame
 -- Rounds the corners of `parent`; a radius of 0 or less leaves them sharp.
-function Layers.corner(parent: Instance, radius: number)
-	if radius <= 0 then
-		return
-	end
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radius)
-	corner.Parent = parent
-end
-
+Layers.corner = Base.corner
 -- An outline around `parent`.
-function Layers.stroke(parent: Instance, color: Color3, thickness: number, fade: number?): UIStroke
-	local stroke = Instance.new("UIStroke")
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.LineJoinMode = Enum.LineJoinMode.Round
-	stroke.Color = color
-	stroke.Thickness = thickness
-	stroke.Transparency = fade or 0
-	stroke.Parent = parent
-	return stroke
-end
+Layers.stroke = Base.stroke
 
 -- Paints `frame` itself with a gradient, top to bottom unless `turn` says otherwise. The
 -- gradient keeps the corners of the frame, which a frame laid over it would not.
@@ -204,68 +148,12 @@ function Layers.line(parent: Instance, inset: number, color: Color3, fade: numbe
 	return stroke
 end
 
-local function labelOf(spec: TextSpec, name: string, color: Color3): (TextLabel, UIStroke)
-	local label = Instance.new("TextLabel")
-	label.Name = name
-	label.BackgroundTransparency = 1
-	label.Size = FULL
-	label.FontFace = spec.font
-	label.Text = spec.text
-	label.TextColor3 = color
-	label.TextScaled = true
-	label.TextXAlignment = spec.align or Enum.TextXAlignment.Center
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = spec.size
-	limit.Parent = label
-	local outline = Layers.stroke(label, spec.tint, spec.stroke)
-	outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-	return label, outline
-end
-
 -- Outlined text in a box the caller sizes and places. An extruded text has its offset copy.
-function Layers.text(parent: Instance, spec: TextSpec): Text
-	local box = Layers.frame(spec.name .. "Box", nil)
-	box.ZIndex = Z.Text
-	local front, outline = labelOf(spec, spec.name, COLORS.White)
-	front.ZIndex = Z.Text
-	if spec.fill then
-		local gradient = Instance.new("UIGradient")
-		gradient.Color = spec.fill
-		gradient.Rotation = 90
-		gradient.Parent = front
-	end
-	local outlines = { outline }
-	local shadow: TextLabel? = nil
-	if spec.extruded then
-		local copy, copyOutline = labelOf(spec, spec.name .. "Shadow", spec.tint)
-		copy.Position = UDim2.fromOffset(0, SIZES.TextOffset)
-		copy.ZIndex = Z.Shadow
-		copy.Parent = box
-		table.insert(outlines, copyOutline)
-		shadow = copy
-	end
-	front.Parent = box
-	box.Parent = parent
-	return table.freeze({ box = box, front = front, shadow = shadow, outlines = outlines })
-end
-
+Layers.text = TextLayer.text
 -- Writes `value` on a text and on its offset copy.
-function Layers.write(text: Text, value: string)
-	text.front.Text = value
-	if text.shadow then
-		text.shadow.Text = value
-	end
-end
-
+Layers.write = TextLayer.write
 -- Gives the outline of a text, and its offset copy, another color.
-function Layers.tint(text: Text, color: Color3)
-	for _, outline in text.outlines do
-		outline.Color = color
-	end
-	if text.shadow then
-		text.shadow.TextColor3 = color
-	end
-end
+Layers.tint = TextLayer.tint
 
 -- The ring the engine draws around the piece that has the gamepad focus.
 local function ringOf(corner: number): Frame

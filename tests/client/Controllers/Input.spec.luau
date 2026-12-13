@@ -48,6 +48,17 @@ local function press(name: string, down: boolean)
 	binding:Destroy()
 end
 
+-- Every engine binding under the action of `name`: keys, gamepad buttons and touch buttons.
+local function bindingsOf(name: string): { InputBinding }
+	local found = {}
+	for _, child in actionOf(name):GetChildren() do
+		if child:IsA("InputBinding") then
+			table.insert(found, child)
+		end
+	end
+	return found
+end
+
 local function keyCodesOf(name: string): { Enum.KeyCode }
 	local codes = {}
 	for _, child in actionOf(name):GetChildren() do
@@ -109,6 +120,44 @@ describe("Input bindings", function()
 		expect(function()
 			Lifecycle.run({ fresh }, {})
 		end).toThrow("deps.inputOwner is missing")
+	end)
+end)
+
+describe("Input.bindButton guards", function()
+	it("binds the same button to the same action once", function()
+		local button = Instance.new("TextButton")
+
+		Input.bindButton("Capture", button)
+		Input.bindButton("Capture", button)
+
+		local withButton = 0
+		for _, binding in bindingsOf("Capture") do
+			if binding.UIButton == button then
+				withButton += 1
+			end
+		end
+		expect(withButton).toBe(1)
+		button:Destroy()
+	end)
+
+	it("drops the binding of a button that is destroyed", function()
+		local before = #bindingsOf("Capture")
+		local button = Instance.new("TextButton")
+		Input.bindButton("Capture", button)
+
+		button:Destroy()
+		-- Destroying reaches Input on the next resumption point.
+		task.wait()
+
+		expect(#bindingsOf("Capture")).toBe(before)
+	end)
+end)
+
+describe("Input lifecycle", function()
+	it("throws when started twice", function()
+		expect(function()
+			Input.start()
+		end).toThrow("Input.start: already started")
 	end)
 end)
 
