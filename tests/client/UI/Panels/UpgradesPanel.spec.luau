@@ -71,6 +71,8 @@ describe("UpgradesPanel", function()
 		expect(Probe.isEnabled(row("SoftGrip"), "BuyButton")).toBe(true)
 		expect(Probe.isEnabled(row("Pen"), "BuyButton")).toBe(false)
 		expect(Probe.buttonText(row("CalmKit"), "BuyButton")).toBe("MAX")
+		-- At the top level there is no next level to describe.
+		expect(Probe.shows(row("CalmKit"), "+1 Calm charge")).toBe(false)
 		expect(Probe.isEnabled(row("CalmKit"), "BuyButton")).toBe(false)
 
 		pushState({ coins = 400 })

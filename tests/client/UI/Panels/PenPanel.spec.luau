@@ -67,6 +67,15 @@ describe("PenPanel", function()
 		expect(Probe.shows(root, "Your pen is empty. Bring a beast home!")).toBe(false)
 	end)
 
+	it("tells the player how to fill an empty pen", function()
+		pushState({ pen = {}, penCapacity = 10 })
+
+		expect(Probe.shows(screen.instance, "Your pen is empty. Bring a beast home!")).toBe(true)
+		expect(Probe.shows(screen.instance, "0/10")).toBe(true)
+	end)
+end)
+
+describe("PenPanel sale", function()
 	it("sells only on a second press within 3 s", function()
 		pushState({ pen = PEN, penCapacity = 10 })
 		press("Slot2")
@@ -98,10 +107,15 @@ describe("PenPanel", function()
 		expect(ClientHarness.sentNames(harness)).toEqual({})
 	end)
 
-	it("tells the player how to fill an empty pen", function()
-		pushState({ pen = {}, penCapacity = 10 })
+	it("keeps each card on its own place after a sale from the middle", function()
+		local common, uncommon = { species = "meadow_common" }, { species = "meadow_uncommon" }
+		pushState({ pen = { common, uncommon, common, common }, penCapacity = 10 })
+		pushState({ pen = { common, common, common } })
 
-		expect(Probe.shows(screen.instance, "Your pen is empty. Bring a beast home!")).toBe(true)
-		expect(Probe.shows(screen.instance, "0/10")).toBe(true)
+		press("Slot2")
+		press("SellButton")
+		press("SellButton")
+
+		expect(harness.sent[1].args).toEqual({ index = 2, species = "meadow_common" })
 	end)
 end)

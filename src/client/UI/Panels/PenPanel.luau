@@ -95,23 +95,26 @@ local function showChoice(view: View)
 	view.column.show(if choice then choice.entry else nil, confirming)
 end
 
--- Brings the grid in line with the pen: a card whose place now holds another kind of beast is
--- built again, the others stay. A choice whose beast left its place is dropped.
+-- Brings the grid in line with the pen, place by place: a card whose place now holds another
+-- kind of beast, or none, goes and a new one is built there; the others stay where they are. A
+-- choice whose beast left its place is dropped.
 local function refresh(view: View)
 	local pen = view.economy.pen()
 	local cards = view.cards
-	for index = #cards, 1, -1 do
-		if not PanelWindow.same(cards[index].entry, pen[index]) then
-			cards[index].trove:Destroy()
-			table.remove(cards, index)
+	for index = 1, math.max(#cards, #pen) do
+		local card = cards[index]
+		if card and not PanelWindow.same(card.entry, pen[index]) then
+			card.trove:Destroy()
+			card = nil
 		end
-	end
-	for index, entry in pen do
-		cards[index] = cards[index]
-			or buildCard(view.grid, index, entry, function(chosen: number)
+		local entry = pen[index]
+		if card == nil and entry then
+			card = buildCard(view.grid, index, entry, function(chosen: number)
 				view.chosen = { index = chosen, entry = view.cards[chosen].entry }
 				showChoice(view)
 			end)
+		end
+		cards[index] = card
 	end
 	local choice = view.chosen
 	if choice and not PanelWindow.same(choice.entry, pen[choice.index]) then

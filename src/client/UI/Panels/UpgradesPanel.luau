@@ -46,6 +46,7 @@ table.freeze(ICONS)
 type Row = {
 	name: UpgradeName,
 	level: Label.Handle,
+	effect: Label.Handle,
 	buy: Button.Handle,
 	maxed: Frame,
 	locked: Frame,
@@ -87,8 +88,13 @@ local function label(
 	return handle
 end
 
--- The name over the level, after the icon, and the effect in the middle; returns the level.
-local function buildInfo(row: Frame, name: UpgradeName, trove: Packages.Trove): Label.Handle
+-- The name over the level, after the icon, and the effect in the middle; returns the level and
+-- the effect.
+local function buildInfo(
+	row: Frame,
+	name: UpgradeName,
+	trove: Packages.Trove
+): (Label.Handle, Label.Handle)
 	local left = 2 * PANELS.Gap + ROW.Icon
 	local body, small = SIZES.Text.body.Height, SIZES.Text.small.Height
 	local title = label(row, trove, "body", CONFIGS[name].DisplayName)
@@ -101,7 +107,7 @@ local function buildInfo(row: Frame, name: UpgradeName, trove: Packages.Trove): 
 	effect.instance.AnchorPoint = Vector2.new(0, 0.5)
 	effect.instance.Position = UDim2.new(ROW.Info, PANELS.Gap, 0.5, 0)
 	effect.instance.Size = UDim2.new(1 - ROW.Info, -(ROW.Button.X + 3 * PANELS.Gap), 0, small)
-	return level
+	return level, effect
 end
 
 -- The row of upgrade `name` in `list`, at `order`, owned by `trove`; its button calls `onBuy`.
@@ -121,7 +127,7 @@ local function buildRow(
 	Layers.stroke(frame, COLORS.SlotStroke, SIZES.Outline)
 	Layers.line(frame, SIZES.Outline, COLORS.SlotLine, SIZES.Slot.LineFade)
 	local maxed, locked = buildIcon(frame, name, trove)
-	local level = buildInfo(frame, name, trove)
+	local level, effect = buildInfo(frame, name, trove)
 	local buy =
 		Button.new(frame, { text = "", theme = "cash", style = "Glossy", onActivated = onBuy })
 	Layers.own(trove, buy)
@@ -130,7 +136,7 @@ local function buildRow(
 	buy.instance.Position = UDim2.new(1, -PANELS.Gap, 0.5, 0)
 	buy.instance.Size = UDim2.fromOffset(ROW.Button.X, ROW.Button.Y)
 	frame.Parent = list
-	return { name = name, level = level, buy = buy, maxed = maxed, locked = locked }
+	return { name = name, level = level, effect = effect, buy = buy, maxed = maxed, locked = locked }
 end
 
 -- Writes a row for the player's level and balance. The client has no cart until sprint 5, so an
@@ -144,6 +150,8 @@ local function update(row: Row, levels: Economy.UpgradeLevels, coins: number)
 		UpgradeRules.canBuy({ name = row.name, level = level, coins = coins, hasCart = false })
 	local price = UpgradeRules.price(row.name, level)
 	row.maxed.Visible = reason == "max_level"
+	-- The effect is that of the next level: at the top level there is none to show.
+	row.effect.instance.Visible = reason ~= "max_level"
 	row.locked.Visible = reason == "needs_cart"
 	row.buy.setText(
 		if reason == "max_level"
