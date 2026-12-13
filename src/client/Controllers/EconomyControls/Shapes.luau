@@ -1,0 +1,109 @@
+--!strict
+-- Shapes: reads the economy state that crossed the wire into the types of Types/Economy, or
+-- returns nil when a value does not have that shape.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+
+type PenEntry = Economy.PenEntry
+
+-- Reason: Config/Upgrades is a record of the six upgrades; read here by their names.
+local UPGRADES = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
+
+local Shapes = {}
+
+-- Whether `value` is a finite number of 0 or more.
+function Shapes.isAmount(value: unknown): boolean
+	return type(value) == "number" and value == value and value >= 0 and value ~= math.huge
+end
+
+-- Reads one beast of a pen as an entry, or returns nil when it is not one this client knows.
+function Shapes.entryOf(value: unknown): PenEntry?
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; each field is checked before it is kept.
+	local fields = value :: { [string]: unknown }
+	local species, mutation = fields.species, fields.mutation
+	if type(species) ~= "string" or not BeastRegistry.has(species) then
+		return nil
+	end
+	-- Reason: Config/Mutations is keyed by mutation name; an unknown string finds nothing.
+	local mutations = Mutations :: { [string]: unknown }
+	if mutation ~= nil and (type(mutation) ~= "string" or mutations[mutation] == nil) then
+		return nil
+	end
+	-- Reason: species is known and mutation is nil or a known mutation, checked above.
+	return table.freeze({ species = species, mutation = mutation :: any })
+end
+
+-- Reads the pen state as a list of entries, or returns nil when it is not one. No state is none.
+function Shapes.entriesOf(value: unknown): { PenEntry }?
+	if value == nil then
+		return {}
+	end
+	if type(value) ~= "table" then
+		return nil
+	end
+	local entries: { PenEntry } = {}
+	-- Reason: a list of tables, each read by entryOf before it is kept.
+	for index, item in value :: { [unknown]: unknown } do
+		local entry = Shapes.entryOf(item)
+		if type(index) ~= "number" or entry == nil then
+			return nil
+		end
+		entries[index] = entry
+	end
+	return entries
+end
+
+-- Reads the upgrades state as a level per upgrade, or returns nil when it is not one.
+function Shapes.levelsOf(value: unknown): Economy.UpgradeLevels?
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; each level is checked before it is kept.
+	local fields = value :: { [string]: unknown }
+	local read: { [string]: number } = {}
+	for _, name in Economy.UpgradeNames do
+		local level = fields[name]
+		if type(level) ~= "number" or level % 1 ~= 0 or level < 0 then
+			return nil
+		end
+		if level > UPGRADES[name].MaxLevel then
+			return nil
+		end
+		read[name] = level
+	end
+	-- Reason: `read` holds one whole level in range for every upgrade name.
+	return read :: any
+end
+
+-- Reads the coins on the pen as value, instant and rate, or returns nil when it is not that.
+function Shapes.uncollectedOf(value: unknown): Economy.Uncollected?
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; each field is checked before it is kept.
+	local fields = value :: { [string]: unknown }
+	if
+		not (
+			Shapes.isAmount(fields.value)
+			and Shapes.isAmount(fields.at)
+			and Shapes.isAmount(fields.rate)
+		)
+	then
+		return nil
+	end
+	-- Reason: value, at and rate are finite numbers of 0 or more, checked above.
+	return table.freeze({
+		value = fields.value :: any,
+		at = fields.at :: any,
+		rate = fields.rate :: any,
+	})
+end
+
+return Shapes

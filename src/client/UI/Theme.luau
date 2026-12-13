@@ -207,6 +207,39 @@ local Motion = frozen({
 	Toast = frozen({ InScale = 0.6, OutScale = 0.5, Seconds = 3.2 }),
 })
 
+-- R001-T042: the economy HUD and the panels of the pen. Pixels on the reference screen.
+local Panels = frozen({
+	-- How long the second press that confirms a sale may wait, and how long the coin counter
+	-- takes to reach a new balance.
+	ConfirmSeconds = 3,
+	CountSeconds = 0.4,
+	-- The coin counter: a pill in the top-right corner with the coin as a tilted sticker.
+	Counter = frozen({
+		Size = Vector2.new(210, 52),
+		Margin = 16,
+		Icon = 64,
+		Tilt = -10,
+		Corner = 12,
+		Stroke = 3,
+		Padding = 10,
+	}),
+	-- The buttons that open the panels: a column at the left edge, under the top bar.
+	Buttons = frozen({ Margin = 16, Gap = 10 }),
+	-- Inside a window: the space around the content, and between rows and cards.
+	Padding = 12,
+	Gap = 8,
+	-- One beast of the pen: its slot over its name and what it makes.
+	Card = Vector2.new(120, 140),
+	-- The column of the pen panel with the count, the chosen beast and the sale.
+	Detail = 220,
+	-- One row of the upgrades panel and the badge over its icon.
+	Row = frozen({ Height = 72, Icon = 60, Badge = 28, Info = 0.5, Button = Vector2.new(190, 52) }),
+	-- What a list of the full pen prompt holds per beast.
+	Choice = frozen({ Height = 64, Button = Vector2.new(200, 52), Tag = 70 }),
+	-- The sale button pulses while it waits for the press that confirms.
+	ConfirmPulse = frozen({ Stroke = 3 }),
+})
+
 local Fonts = frozen({
 	-- The HUD and the labels of the stud buttons.
 	Hud = HUD_FONT,
@@ -223,4 +256,5 @@ return frozen({
 	Fonts = Fonts,
 	Sizes = Sizes,
 	Motion = Motion,
+	Panels = Panels,
 })

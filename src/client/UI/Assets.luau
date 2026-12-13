@@ -27,19 +27,31 @@ table.freeze(TEXTURES)
 
 -- While an id is empty, Icon draws a tile with the first letter of the name.
 local ICONS: { [string]: string } = {
+	-- R001-T042: the economy HUD and panels. Drawn by assets/ui/make-icons.ps1, not uploaded yet.
+	-- Upload: assets/ui/icon-coin.png
 	Coin = "",
+	-- Upload: assets/ui/icon-upgrades.png
+	Upgrades = "",
+	-- Upload: assets/ui/icon-feeder.png
+	Feeder = "",
+	-- Upload: assets/ui/icon-softgrip.png
+	SoftGrip = "",
+	-- End of R001-T042; Paw, Lock and Check below are drawn by it too.
 	Speed = "",
 	Sleep = "rbxassetid://120634784226196",
 	Capture = "",
 	Sprint = "rbxassetid://78275656657765",
 	Calm = "rbxassetid://110467313817951",
 	Cart = "",
+	-- Upload: assets/ui/icon-paw.png (R001-T042)
 	Paw = "",
 	Shop = "",
 	Settings = "",
 	Rebirth = "",
 	Index = "",
+	-- Upload: assets/ui/icon-lock.png (R001-T042)
 	Lock = "",
+	-- Upload: assets/ui/icon-check.png (R001-T042)
 	Check = "",
 	-- The weight mark over a sleeping beast: it reaches home asleep, just in time or too heavy.
 	Reach = "rbxassetid://75919921121731",

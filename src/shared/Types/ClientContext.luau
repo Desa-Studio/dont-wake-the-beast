@@ -187,6 +187,7 @@ export type EconomyControlsController = {
 	read PenChanged: Signal<>,
 	read UpgradesChanged: Signal<>,
 	read FullPenChanged: Signal<Economy.PenEntry?>,
+	read OfflineEarnedChanged: Signal<number>,
 	-- Fires with the code of the server's refusal of a sale or a purchase.
 	read Refused: Signal<string>,
 }

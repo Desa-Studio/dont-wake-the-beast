@@ -1,0 +1,115 @@
+--!strict
+-- Tests for EconomyControls: what the economy HUD and panels read and ask for.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local COMMON = table.freeze({ species = "meadow_common" })
+local GOLDEN_RARE: Economy.PenEntry = { species = "meadow_rare", mutation = "Golden" }
+local LEVELS =
+	table.freeze({ Pen = 1, Feeder = 2, CalmKit = 0, SoftGrip = 3, Cage = 0, Suspension = 0 })
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+
+beforeEach(function()
+	-- The controllers keep their state in the module, so every test loads a fresh copy.
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+end)
+
+afterEach(function()
+	ClientHarness.destroy(harness)
+end)
+
+-- Delivers a state message with `values` to the client, the way the server's state sync does.
+local function pushState(target: ClientHarness.Harness, values: { [string]: unknown })
+	local listener = assert(target.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = {} })
+end
+
+-- The arguments of the last request named `name`, or nil when there was none.
+local function sentArgs(target: ClientHarness.Harness, name: string): Context.ActionArgs?
+	local found: Context.ActionArgs? = nil
+	for _, sent in target.sent do
+		found = if sent.name == name then sent.args else found
+	end
+	return found
+end
+
+describe("EconomyControls state", function()
+	it("reads coins, pen, capacity and upgrades from the state", function()
+		pushState(harness, {
+			coins = 3500,
+			pen = { COMMON, GOLDEN_RARE },
+			penCapacity = 15,
+			upgrades = LEVELS,
+			uncollected = { value = 4.5, at = 1000, rate = 2 },
+			offlineEarned = 720,
+		})
+
+		local economy = ctx.EconomyControls
+		expect(economy.coins()).toBe(3500)
+		expect(economy.pen()).toEqual({ COMMON, GOLDEN_RARE })
+		expect(economy.penCapacity()).toBe(15)
+		expect(economy.upgrades()).toEqual(LEVELS)
+		expect(economy.uncollected()).toEqual({ value = 4.5, at = 1000, rate = 2 })
+		expect(economy.offlineEarned()).toBe(720)
+	end)
+
+	it("ignores a pen state that is not a list of entries", function()
+		pushState(harness, { pen = { COMMON } })
+
+		pushState(harness, { pen = { { species = 7 } } })
+		pushState(harness, { pen = { { species = "no_such_species" } } })
+		pushState(harness, { pen = { { species = "meadow_common", mutation = "Plaid" } } })
+		pushState(harness, { pen = "meadow_common" })
+
+		expect(ctx.EconomyControls.pen()).toEqual({ COMMON })
+	end)
+end)
+
+describe("EconomyControls intents", function()
+	it("sell sends SellBeast with index, species and mutation", function()
+		ctx.EconomyControls.sell(2, GOLDEN_RARE)
+
+		expect(sentArgs(harness, "SellBeast")).toEqual({
+			index = 2,
+			species = "meadow_rare",
+			mutation = "Golden",
+		})
+	end)
+
+	it("buy sends BuyUpgrade with the name", function()
+		ctx.EconomyControls.buy("Feeder")
+
+		expect(sentArgs(harness, "BuyUpgrade")).toEqual({ name = "Feeder" })
+	end)
+
+	it("fires Refused with the code of a refused buy", function()
+		harness.answers.BuyUpgrade = function()
+			return Result.fail("no_coins")
+		end
+		local codes: { string } = {}
+		ctx.EconomyControls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+
+		ctx.EconomyControls.buy("Pen")
+
+		expect(codes).toEqual({ "no_coins" })
+	end)
+end)

@@ -1,0 +1,219 @@
+--!strict
+-- EconomyControls: what the economy HUD and panels read and ask for: the coins, the pen, the
+-- coins on it, the upgrades and the beast waiting for room. It reads the economy state the server
+-- sends, checks its shape, and turns a sale or a purchase into a request; a refusal comes back
+-- through Refused.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Shapes = require(script.Shapes)
+
+type ClientContext = ClientContext.ClientContext
+type PenEntry = Economy.PenEntry
+type Signal<T...> = Packages.Signal<T...>
+
+local SCOPE = "EconomyControls"
+
+local coinsChanged: Signal<number> = Signal.new()
+local penChanged: Signal<> = Signal.new()
+local upgradesChanged: Signal<> = Signal.new()
+local fullPenChanged: Signal<PenEntry?> = Signal.new()
+local offlineEarnedChanged: Signal<number> = Signal.new()
+local refused: Signal<string> = Signal.new()
+
+local EconomyControls = {}
+
+EconomyControls.name = "EconomyControls"
+
+-- Each fires when what it names changes; Refused, with the code of a refusal of the server.
+EconomyControls.CoinsChanged = coinsChanged
+EconomyControls.PenChanged = penChanged
+EconomyControls.UpgradesChanged = upgradesChanged
+EconomyControls.FullPenChanged = fullPenChanged
+EconomyControls.OfflineEarnedChanged = offlineEarnedChanged
+EconomyControls.Refused = refused
+
+local ctx: ClientContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+local coins = 0
+local pen: { PenEntry } = {}
+local capacity = EconomyConfig.PenStart
+local uncollected: Economy.Uncollected? = nil
+local levels: Economy.UpgradeLevels =
+	{ Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
+local fullPen: PenEntry? = nil
+local offlineEarned = 0
+
+local function onCoins(value: unknown)
+	local amount = if value == nil then 0 else value
+	if not Shapes.isAmount(amount) then
+		Log.warn(SCOPE, "ignored a coins state that is not a number of 0 or more")
+		return
+	end
+	-- Reason: checked to be a number above.
+	local balance = amount :: number
+	if balance ~= coins then
+		coins = balance
+		coinsChanged:Fire(balance)
+	end
+end
+
+local function onPen(value: unknown)
+	local entries = Shapes.entriesOf(value)
+	if entries == nil then
+		Log.warn(SCOPE, "ignored a pen state that is not a list of entries")
+		return
+	end
+	pen = entries
+	penChanged:Fire()
+end
+
+local function onCapacity(value: unknown)
+	local size = if value == nil then EconomyConfig.PenStart else value
+	if not Shapes.isAmount(size) then
+		Log.warn(SCOPE, "ignored a penCapacity state that is not a number")
+		return
+	end
+	-- Reason: checked to be a number above.
+	capacity = size :: number
+	penChanged:Fire()
+end
+
+local function onUncollected(value: unknown)
+	local state = Shapes.uncollectedOf(value)
+	if value ~= nil and state == nil then
+		Log.warn(SCOPE, "ignored an uncollected state that is not value, instant and rate")
+		return
+	end
+	uncollected = state
+end
+
+local function onUpgrades(value: unknown)
+	local read = if value == nil then nil else Shapes.levelsOf(value)
+	if value ~= nil and read == nil then
+		Log.warn(SCOPE, "ignored an upgrades state that is not a level per upgrade")
+		return
+	end
+	levels = read or { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
+	upgradesChanged:Fire()
+end
+
+local function onFullPen(value: unknown)
+	local entry = if value == nil then nil else Shapes.entryOf(value)
+	if value ~= nil and entry == nil then
+		Log.warn(SCOPE, "ignored a fullPen state that is not an entry")
+		return
+	end
+	fullPen = entry
+	fullPenChanged:Fire(entry)
+end
+
+local function onOfflineEarned(value: unknown)
+	local amount = if value == nil then 0 else value
+	if not Shapes.isAmount(amount) then
+		Log.warn(SCOPE, "ignored an offlineEarned state that is not a number of 0 or more")
+		return
+	end
+	-- Reason: checked to be a number above.
+	offlineEarned = amount :: number
+	offlineEarnedChanged:Fire(offlineEarned)
+end
+
+-- What each key of the state is read with.
+local READERS: { [string]: (value: unknown) -> () } = {
+	coins = onCoins,
+	pen = onPen,
+	penCapacity = onCapacity,
+	uncollected = onUncollected,
+	upgrades = onUpgrades,
+	fullPen = onFullPen,
+	offlineEarned = onOfflineEarned,
+}
+table.freeze(READERS)
+
+-- Sends `action` with `args` in a thread of its own and fires Refused if the server refuses it.
+local function ask(action: string, args: { [string]: unknown })
+	task.spawn(function()
+		local result = ctx.NetClient.request(action, args)
+		if not result.ok then
+			refused:Fire(result.code)
+		end
+	end)
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function EconomyControls.init(context: ClientContext)
+	ctx = context
+end
+
+-- Follows every key of the economy state, starting from what already arrived.
+function EconomyControls.start()
+	local state = ctx.ClientState
+	for key, read in READERS do
+		connections:Connect(state.changed(key), read)
+		read(state.get(key))
+	end
+end
+
+-- The player's balance of coins.
+function EconomyControls.coins(): number
+	return coins
+end
+
+-- The beasts in the player's pen.
+function EconomyControls.pen(): { PenEntry }
+	return pen
+end
+
+-- How many beasts the player's pen holds.
+function EconomyControls.penCapacity(): number
+	return capacity
+end
+
+-- The coins on the player's pen as a function of time, or nil until the server sent them.
+function EconomyControls.uncollected(): Economy.Uncollected?
+	return uncollected
+end
+
+-- The level of every upgrade of the player.
+function EconomyControls.upgrades(): Economy.UpgradeLevels
+	return levels
+end
+
+-- The beast waiting in the player's arms for room in a full pen, or nil when none waits.
+function EconomyControls.fullPen(): PenEntry?
+	return fullPen
+end
+
+-- What the pen made while the player was away.
+function EconomyControls.offlineEarned(): number
+	return offlineEarned
+end
+
+-- Asks the server to sell the beast `entry` at `index` of the pen.
+function EconomyControls.sell(index: number, entry: PenEntry)
+	ask("SellBeast", { index = index, species = entry.species, mutation = entry.mutation })
+end
+
+-- Asks the server to make room for the beast that waits: `index` 0 sells it, another index sells
+-- that beast of the pen.
+function EconomyControls.resolveFullPen(index: number, entry: PenEntry)
+	ask("ResolveFullPen", { index = index, species = entry.species, mutation = entry.mutation })
+end
+
+-- Asks the server for the next level of upgrade `name`.
+function EconomyControls.buy(name: Economy.UpgradeName)
+	ask("BuyUpgrade", { name = name })
+end
+
+-- Checked here so that a drift from the interface the peers see fails in this file.
+local controller: ClientContext.EconomyControlsController = EconomyControls
+
+return controller

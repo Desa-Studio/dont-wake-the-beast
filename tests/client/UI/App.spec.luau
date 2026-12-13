@@ -80,6 +80,8 @@ local function bootClient(deps: ClientContext.ClientDeps)
 		require(Client.Controllers.BeastView),
 		require(Client.Controllers.Carry),
 		require(Client.Controllers.TripControls),
+		require(Client.Controllers.EconomyControls),
+		require(Client.Controllers.PanelControls),
 		App,
 	}, deps)
 end
