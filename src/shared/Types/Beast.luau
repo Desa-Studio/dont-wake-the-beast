@@ -42,4 +42,9 @@ export type Record = {
 -- The model of a beast also shows, for the clients: `Mood` while it is Carried, and `LostBy` and
 -- `Awake` while it is Loose.
 
-return {}
+-- Every rarity, from the most common to the rarest: the order Config/Validate checks the balance
+-- in and Rules/BeastRegistry lists the species in.
+local Rarities: { Rarity } = { "Common", "Uncommon", "Rare", "Epic", "Legendary" }
+table.freeze(Rarities)
+
+return { Rarities = Rarities }

@@ -7,6 +7,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Workspace = game:GetService("Workspace")
 
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
+local Validate = require(ReplicatedStorage.Shared.Config.Validate)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -90,5 +91,7 @@ local expected: Context.ServerContext = {
 	DevTools = DevTools,
 }
 
+-- Broken config stops the boot here, naming each problem, before any module runs.
+Validate.assert()
 Lifecycle.run(MODULES, deps, expected)
 Log.info("Main", `server started with {#MODULES} modules`)

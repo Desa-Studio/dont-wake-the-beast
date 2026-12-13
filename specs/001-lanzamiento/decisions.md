@@ -655,6 +655,32 @@ escribe R001-T023.
   milisegundos por detrás o por delante; la barra del cliente se recalcula en cada evento del
   servidor, así que el error no se acumula. Cambiar de reloj es tocar los dos `Main`.
 
+## D54 · Balance de partida de Meadow
+
+Decisión de constructor que propone [plan-s2.md](plan-s2.md#decisiones-propuestas) y escribe
+R001-T026. Sustituye los valores provisionales de `meadow_common` de D49.
+
+- **Regla:** `Config/Beasts` tiene las cuatro especies de `Meadow`, en este orden, con estos
+  valores de partida (`weight`, `sleepDrain` por segundo, `cageDamage`, `coinsPerSecond`):
+  `meadow_common` «Meadow Snoozer», `Common`: 8, 1,8, 5, 1; `meadow_uncommon` «Dandy Dozer»,
+  `Uncommon`: 20, 2,2, 8, 3; `meadow_rare` «Snorehorn», `Rare`: 35, 2,4, 12, 8; `meadow_epic`
+  «Thundernap», `Epic`: 70, 3,0, 18, 20. La curva de `Speed` y peso, las bandas de aparición y el
+  pasillo de baches son los de las tablas de partida de `plan-s2.md`.
+- **Regla:** son valores de partida: el control del viaje de R001-T033 los ajusta, y cada ajuste
+  cambia `Config` y `docs/balance.md`, que guarda las tablas y lo que dan con `FixedSpeed = 0`.
+- **Regla:** `Config/Validate` impide arrancar el servidor con datos rotos: `Main` llama a
+  `Validate.assert()` antes de `Lifecycle.run`, que lanza `Config is invalid:` con un problema por
+  línea. Comprueba cada campo de cada especie, que los números sean finitos y mayores que 0, que el
+  `id` sea único, que el bioma exista (`Meadow`, `Swamp`, `Canyon`) y que, dentro de un bioma, cada
+  rareza más alta tenga más de los cuatro números que las anteriores. El orden de las rarezas es
+  `Beast.Rarities` en `Types/Beast`, que también usa `BeastRegistry.inBiome`.
+- **Regla:** con el cálculo por tramos de `estimateSleep` (R001-T025), la bestia inquieta frena a
+  quien la lleva pasado `RestlessAt`. Las cifras que el plan daba sin ese frenazo bajan: la `Rare`
+  llega con 13,3 y no con 16, y la `Uncommon` con cuatro baches con 17,1 y no con 19. Ningún
+  indicador cambia; `docs/balance.md` tiene las cifras recalculadas.
+- **Coste si es un error:** cambiar un número es tocar `Config/Beasts` y `docs/balance.md`; si el
+  control del viaje cambia la relación entre rarezas, `Validate` lo detecta al arrancar.
+
 ## D58 · Respuestas del usuario al plan del sprint 2
 
 Decisión del usuario el 2026-12-13, al responder las cuatro preguntas abiertas de
