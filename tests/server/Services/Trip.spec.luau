@@ -110,6 +110,11 @@ local function stateOf(beastId: string): string?
 	return if record then record.state else nil
 end
 
+local function carrierOf(beastId: string): number?
+	local record = Beasts.get(beastId)
+	return if record then record.carrier else nil
+end
+
 local function deliveryOf(plot: number): Vector3
 	local center = WorldLayout.plot(plot).delivery.center
 	return Vector3.new(center.x, 3, center.z)
@@ -350,5 +355,39 @@ describe("Trip when a player leaves", function()
 		expect(finished.ok).toBe(true)
 		expect(stateOf(beastId)).toBe("Carried")
 		expect(Trip.cargoOf(session)).toEqual({ beastId })
+	end)
+end)
+
+describe("Trip carrier", function()
+	it("names the player as the carrier of the beast they load", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local _, session = enter(8000000001, MEADOW + Vector3.new(2, 0, 0))
+
+		capture(session, beastId)
+
+		expect(carrierOf(beastId)).toBe(8000000001)
+	end)
+
+	it("leaves the beast with no carrier once it is delivered", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local player, session = enter(8000000001, MEADOW + Vector3.new(2, 0, 0))
+		capture(session, beastId)
+
+		moveTo(player, deliveryOf(1))
+		check()
+
+		expect(stateOf(beastId)).toBe("Penned")
+		expect(carrierOf(beastId)).toBeNil()
+	end)
+
+	it("leaves the beast with no carrier when its carrier leaves the game", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local player, session = enter(8000000001, MEADOW + Vector3.new(2, 0, 0))
+		capture(session, beastId)
+
+		players:leave(player)
+
+		expect(stateOf(beastId)).toBe("Loose")
+		expect(carrierOf(beastId)).toBeNil()
 	end)
 end)

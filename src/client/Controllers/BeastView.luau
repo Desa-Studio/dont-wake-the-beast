@@ -1,21 +1,214 @@
 --!strict
--- BeastView: shows the beasts of the world and the one in the player's arms.
--- Skeleton: only the lifecycle so far; R001-T020 fills it.
+-- BeastView: draws the beasts the server tags `Beast` in the world, a block model each where the
+-- server's stand-in body is, and knows which one the local player can capture. A beast in
+-- somebody's arms is Carry's to draw. The world streams in, so a tagged model may come without
+-- its body: it is neither drawn nor capturable until the body arrives.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local BeastBlocks = require(script.Parent.Parent.UI.World.BeastBlocks)
 
 type ClientContext = Context.ClientContext
+
+local TAG = "Beast"
+local BODY_NAME = "Body"
+local FOLDER_NAME = "BeastViews"
+-- The states in which a beast lies in the world, where it is drawn and can be captured.
+local LYING: { [string]: boolean } = { Sleeping = true, Loose = true }
+local STATES: { [string]: Beast.State } = {
+	Sleeping = "Sleeping",
+	Carried = "Carried",
+	Loose = "Loose",
+	Penned = "Penned",
+	Gone = "Gone",
+}
+
+-- One tagged model and what this client draws for it.
+type Entry = {
+	model: Model,
+	trove: Packages.Trove,
+	drawing: Model?,
+	zzz: BillboardGui?,
+}
 
 local BeastView = {}
 
 BeastView.name = "BeastView"
 
--- Stores dependencies and creates state. Must not yield.
-function BeastView.init(_ctx: ClientContext) end
+local ctx: ClientContext
+-- Every connection and instance of the module goes into a trove when it is made.
+local connections = Trove.new()
+local entries: { [Model]: Entry } = {}
+local folder: Folder? = nil
+-- Seconds since the last look at which beasts snore.
+local sinceCheck = 0
 
--- Connects events and starts loops.
-function BeastView.start() end
+local function bodyOf(model: Model): BasePart?
+	local body = model:FindFirstChild(BODY_NAME)
+	return if body and body:IsA("BasePart") then body else nil
+end
+
+local function stateOfModel(model: Model): Beast.State?
+	local state = model:GetAttribute("State")
+	return if type(state) == "string" then STATES[state] else nil
+end
+
+local function dropDrawing(entry: Entry)
+	if entry.drawing then
+		entry.drawing:Destroy()
+		entry.drawing, entry.zzz = nil, nil
+	end
+end
+
+-- Draws or drops the blocks of `entry` after what the server shows of it now.
+local function refresh(entry: Entry)
+	local body = bodyOf(entry.model)
+	local state = stateOfModel(entry.model)
+	if body then
+		-- The grey stand-in is the server's; this client shows its own blocks instead.
+		body.LocalTransparencyModifier = 1
+	end
+	local root = folder
+	if not (body and root and state and LYING[state]) then
+		dropDrawing(entry)
+		return
+	end
+	if entry.drawing == nil then
+		local drawing, zzz = BeastBlocks.build(entry.model.Name)
+		drawing:PivotTo(body.CFrame)
+		drawing.Parent = root
+		entry.drawing, entry.zzz = drawing, zzz
+	end
+end
+
+local function track(instance: Instance)
+	if not instance:IsA("Model") or entries[instance] then
+		return
+	end
+	local entry: Entry = { model = instance, trove = Trove.new() }
+	entries[instance] = entry
+	local function onChange()
+		refresh(entry)
+	end
+	entry.trove:Connect(instance:GetAttributeChangedSignal("State"), onChange)
+	entry.trove:Connect(instance.ChildAdded, onChange)
+	entry.trove:Connect(instance.ChildRemoved, onChange)
+	refresh(entry)
+end
+
+local function untrack(instance: Instance)
+	if not instance:IsA("Model") then
+		return
+	end
+	local entry = entries[instance]
+	if entry then
+		entries[instance] = nil
+		dropDrawing(entry)
+		entry.trove:Destroy()
+	end
+end
+
+-- Follows each drawing to its body, which the server moves when it puts a beast down, and shows
+-- the Zzz over the sleeping beasts near the camera.
+local function look(camera: Vector3?)
+	for model, entry in entries do
+		local body, drawing, zzz = bodyOf(model), entry.drawing, entry.zzz
+		if body and drawing and zzz then
+			if drawing:GetPivot() ~= body.CFrame then
+				drawing:PivotTo(body.CFrame)
+			end
+			local near = camera ~= nil
+				and (camera - body.Position).Magnitude <= BeastLook.ZzzDistance
+			zzz.Enabled = near and stateOfModel(model) == "Sleeping"
+		end
+	end
+end
+
+-- The one loop of the module, a few times per second rather than every frame.
+local function step(seconds: number)
+	sinceCheck += seconds
+	if sinceCheck < BeastLook.ViewCheckSeconds then
+		return
+	end
+	sinceCheck = 0
+	debug.profilebegin("BeastView")
+	local cameraPosition = ctx.deps.cameraPosition
+	look(if cameraPosition then cameraPosition() else nil)
+	debug.profileend()
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function BeastView.init(context: ClientContext)
+	ctx = context
+end
+
+-- Makes the folder of the drawings, follows the tagged models and starts the view loop.
+function BeastView.start()
+	local worldRoot = ctx.deps.worldRoot
+	if worldRoot then
+		local views: Folder = connections:Add(Instance.new("Folder"))
+		views.Name = FOLDER_NAME
+		views.Parent = worldRoot
+		folder = views
+	end
+	connections:Connect(CollectionService:GetInstanceAddedSignal(TAG), track)
+	connections:Connect(CollectionService:GetInstanceRemovedSignal(TAG), untrack)
+	for _, instance in CollectionService:GetTagged(TAG) do
+		track(instance)
+	end
+	local frame = ctx.deps.frame
+	if frame then
+		connections:Connect(frame, step)
+	end
+end
+
+-- The id of the nearest beast the local player can capture: Sleeping or Loose, with its body
+-- streamed in, within Config/Trip.CaptureDistance of the local character. nil when none is.
+function BeastView.nearestCapturable(): string?
+	local ownPosition = ctx.deps.ownPosition
+	local here = if ownPosition then ownPosition() else nil
+	if here == nil then
+		return nil
+	end
+	local nearest: string? = nil
+	local best = TripConfig.CaptureDistance
+	for model in entries do
+		local body, state, id = bodyOf(model), stateOfModel(model), model:GetAttribute("BeastId")
+		local distance = if body then (body.Position - here).Magnitude else math.huge
+		if state and LYING[state] and type(id) == "string" and distance <= best then
+			nearest, best = id, distance
+		end
+	end
+	return nearest
+end
+
+-- The state of the beast with that id as the server last showed it, or nil when unknown.
+function BeastView.stateOf(beastId: string): Beast.State?
+	for model in entries do
+		if model:GetAttribute("BeastId") == beastId then
+			return stateOfModel(model)
+		end
+	end
+	return nil
+end
+
+-- Every model of a Carried beast with a carrier, and that carrier's UserId.
+function BeastView.carried(): { [Model]: number }
+	local found: { [Model]: number } = {}
+	for model in entries do
+		local carrier = model:GetAttribute("Carrier")
+		if stateOfModel(model) == "Carried" and type(carrier) == "number" then
+			found[model] = carrier
+		end
+	end
+	return found
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: Context.BeastViewController = BeastView

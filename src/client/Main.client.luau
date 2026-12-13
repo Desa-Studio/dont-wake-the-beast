@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
@@ -28,15 +29,37 @@ local MODULES: { Lifecycle.Module } = {
 	App,
 }
 
+local localPlayer = Players.LocalPlayer
+
+-- The root part of the character of the player with that UserId, while it is in the world.
+local function rootOf(userId: number): BasePart?
+	local player = Players:GetPlayerByUserId(userId)
+	local character = player and player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root else nil
+end
+
 -- What the controllers receive from outside; tests replace these with doubles. `Net.client`
 -- waits here, before the lifecycle, for the remotes the server created.
 local deps: Context.ClientDeps = {
 	net = Net.client(),
 	-- The engine reads a player's input from the actions that hang from that Player.
-	inputOwner = Players.LocalPlayer,
+	inputOwner = localPlayer,
 	-- The interface lives in the PlayerGui, which the engine creates with the player.
-	guiRoot = Players.LocalPlayer:WaitForChild("PlayerGui"),
+	guiRoot = localPlayer:WaitForChild("PlayerGui"),
 	frame = RunService.PreRender,
+	-- The blocks of the beasts are local parts in the world.
+	worldRoot = Workspace,
+	ownPosition = function()
+		local root = rootOf(localPlayer.UserId)
+		return if root then root.Position else nil
+	end,
+	cameraPosition = function()
+		local camera = Workspace.CurrentCamera
+		return if camera then camera.CFrame.Position else nil
+	end,
+	rootOf = rootOf,
+	clock = os.clock,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of

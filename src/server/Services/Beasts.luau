@@ -1,7 +1,8 @@
 --!strict
 -- Beasts: owns the beasts of the world: where each one is and where it is in its life. Every
 -- change of state goes through Rules/BeastFsm. Each beast has a model in the world, tagged
--- `Beast`, with its id, species and state as attributes, for the client to draw.
+-- `Beast`, with its id, species and state as attributes, for the client to draw; a carried one
+-- also has `Carrier`, the UserId of whoever carries it.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -36,6 +37,8 @@ local BODY_COLOR = Color3.fromRGB(120, 170, 120)
 local GROUND_HEIGHT = BODY_SIZE.Y / 2
 -- Which states have the beast lying in the world, where its model shows.
 local IN_WORLD: { [Beast.State]: boolean } = { Sleeping = true, Loose = true }
+-- A carried beast keeps its model in the world, so every client can draw it in its carrier's arms.
+local VISIBLE: { [Beast.State]: boolean } = { Sleeping = true, Loose = true, Carried = true }
 
 local Beasts = {}
 
@@ -90,11 +93,22 @@ end
 -- Shows on the model of `record` what the record says now.
 local function showState(record: Record)
 	local model = models[record.id]
-	if model then
-		model:SetAttribute("State", record.state)
-		-- A beast in somebody's arms or in a pen is not lying in the world any more.
-		model.Parent = if IN_WORLD[record.state] then folder else nil
+	if model == nil then
+		return
 	end
+	model:SetAttribute("State", record.state)
+	model:SetAttribute("Carrier", record.carrier)
+	-- The stand-in of a beast in somebody's arms stays where it was caught: nothing may bump
+	-- into it, touch it or hit it there.
+	local body = model.PrimaryPart
+	if body then
+		local lying = IN_WORLD[record.state] == true
+		body.CanCollide = lying
+		body.CanTouch = lying
+		body.CanQuery = lying
+	end
+	-- A beast in a pen is not in the world any more.
+	model.Parent = if VISIBLE[record.state] then folder else nil
 end
 
 -- Stores dependencies and creates state. Must not yield.
@@ -168,6 +182,9 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 	end
 	local state: Beast.State = nextState
 	record.state = state
+	if state ~= "Carried" then
+		record.carrier = nil
+	end
 	showState(record)
 	return true
 end
@@ -184,6 +201,17 @@ function Beasts.moveTo(beastId: string, position: Vector3)
 			model:PivotTo(CFrame.new(onGround))
 		end
 	end
+end
+
+-- Names `userId` as the carrier of a Carried beast, or clears it with nil. Does nothing for a
+-- beast that is not Carried, since only a carried beast has a carrier.
+function Beasts.setCarrier(beastId: string, userId: number?)
+	local record = records[beastId]
+	if record == nil or record.state ~= "Carried" then
+		return
+	end
+	record.carrier = userId
+	showState(record)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

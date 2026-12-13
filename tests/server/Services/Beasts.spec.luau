@@ -129,8 +129,6 @@ describe("Beasts.apply", function()
 		local record = Beasts.get(id)
 		expect(record and record.state).toBe("Carried")
 		expect(model:GetAttribute("State")).toBe("Carried")
-		-- A beast in somebody's arms is not lying in the world any more.
-		expect(model.Parent).toBeNil()
 	end)
 
 	it("puts the model back in the world when the beast is loose again", function()
@@ -148,6 +146,79 @@ describe("Beasts.apply", function()
 		expect(model:GetPivot().Position).toEqual(Vector3.new(7, 1, -80))
 		local record = Beasts.get(id)
 		expect(record and record.position).toEqual(Vector3.new(7, 1, -80))
+	end)
+end)
+
+describe("Beasts penned", function()
+	it("takes the model out of the world when the beast is penned", function()
+		boot(true)
+		local id = Beasts.spawn(SPECIES, Vector3.zero)
+		local model = root:FindFirstChild(id, true)
+		assert(model, "expected a model for the beast")
+		Beasts.apply(id, "Captured")
+
+		Beasts.apply(id, "Delivered")
+
+		expect(model.Parent).toBeNil()
+	end)
+end)
+
+-- The stand-in body of the beast of `id`, as the server built it.
+local function bodyOf(id: string): BasePart
+	local model = root:FindFirstChild(id, true)
+	local body = model and model:FindFirstChild("Body")
+	assert(body and body:IsA("BasePart"), "expected the body of the beast")
+	return body
+end
+
+describe("Beasts carried", function()
+	it("keeps a carried beast in the world with its Carrier, out of everyone's way", function()
+		boot(true)
+		local id = Beasts.spawn(SPECIES, Vector3.zero)
+		local model = root:FindFirstChild(id, true)
+		assert(model, "expected a model for the beast")
+		Beasts.apply(id, "Captured")
+
+		Beasts.setCarrier(id, 8000000001)
+
+		local body = bodyOf(id)
+		expect(model.Parent).never.toBeNil()
+		expect(model:GetAttribute("Carrier")).toBe(8000000001)
+		local record = Beasts.get(id)
+		expect(record and record.carrier).toBe(8000000001)
+		expect(body.CanCollide or body.CanTouch or body.CanQuery).toBe(false)
+	end)
+
+	it("clears the Carrier and restores the body when the beast is back on the ground", function()
+		boot(true)
+		local id = Beasts.spawn(SPECIES, Vector3.zero)
+		local model = root:FindFirstChild(id, true)
+		assert(model, "expected a model for the beast")
+		Beasts.apply(id, "Captured")
+		Beasts.setCarrier(id, 8000000001)
+
+		Beasts.apply(id, "Escaped")
+
+		local body = bodyOf(id)
+		expect(model:GetAttribute("Carrier")).toBeNil()
+		local record = Beasts.get(id)
+		expect(record and record.carrier).toBeNil()
+		expect(body.CanCollide and body.CanTouch and body.CanQuery).toBe(true)
+	end)
+
+	it("clears the Carrier when the beast goes into a pen", function()
+		boot(true)
+		local id = Beasts.spawn(SPECIES, Vector3.zero)
+		local model = root:FindFirstChild(id, true)
+		assert(model, "expected a model for the beast")
+		Beasts.apply(id, "Captured")
+		Beasts.setCarrier(id, 8000000001)
+
+		Beasts.apply(id, "Delivered")
+
+		expect(model:GetAttribute("Carrier")).toBeNil()
+		local record = Beasts.get(id)
+		expect(record and record.carrier).toBeNil()
 	end)
 end)
 

@@ -156,6 +156,9 @@ local Sizes = frozen({
 	IconTile = frozen({ Corner = 0.22, Stroke = 2, Letter = 0.6 }),
 	Toast = frozen({ Size = Vector2.new(360, 52), Rows = 3, Gap = 8, Top = 16, ZIndex = 100 }),
 	ToastPanel = frozen({ Corner = 6, Stroke = 3, Padding = 14, LineFade = 0.35 }),
+	-- The Capture button sits in the bottom-right corner of the HUD, clear of the edge, with the
+	-- bar of the hold over it.
+	CaptureButton = frozen({ Margin = 24, Gap = 8 }),
 })
 
 local Motion = frozen({

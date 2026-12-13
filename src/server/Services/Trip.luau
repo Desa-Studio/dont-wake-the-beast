@@ -99,6 +99,8 @@ local function captureFinish(session: Session, args: ActionArgs): ActionResult
 	if code or not ctx.Beasts.apply(pending.beastId, event) then
 		return Result.fail(code or "not_available")
 	end
+	-- Every client draws the beast in the arms of whoever this names; leaving Carried clears it.
+	ctx.Beasts.setCarrier(pending.beastId, session.userId)
 	table.insert(cargos[session], pending.beastId)
 	publish(session)
 	beastLoaded:Fire(session, pending.beastId)

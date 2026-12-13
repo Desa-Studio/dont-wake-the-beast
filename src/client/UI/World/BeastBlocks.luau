@@ -1,0 +1,68 @@
+--!strict
+-- BeastBlocks: builds the local drawing of a beast, a few blocks in its look, and the Zzz that
+-- floats over it while it sleeps. Only the client sees what this builds.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Theme = require(script.Parent.Parent.Theme)
+
+local ZZZ_TEXT = "Zzz"
+
+local BeastBlocks = {}
+
+-- A block that is only seen: anchored and out of the way of physics, touches and raycasts.
+local function block(spec: BeastLook.Block, parent: Model): BasePart
+	local part = Instance.new("Part")
+	part.Name = spec.Name
+	part.Size = spec.Size
+	part.Color = spec.Color
+	part.Material = Enum.Material.SmoothPlastic
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CFrame = CFrame.new(spec.Offset)
+	part.Parent = parent
+	return part
+end
+
+local function zzzOf(adornee: BasePart): BillboardGui
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Zzz"
+	gui.Size = UDim2.fromScale(BeastLook.ZzzSize.X, BeastLook.ZzzSize.Y)
+	gui.StudsOffset = Vector3.new(0, BeastLook.ZzzLift, 0)
+	gui.Enabled = false
+	local label = Instance.new("TextLabel")
+	label.Name = "Text"
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Text = ZZZ_TEXT
+	label.TextScaled = true
+	label.FontFace = Theme.Fonts.Hud
+	label.TextColor3 = Theme.Colors.White
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Theme.Colors.StrokeDark
+	stroke.Thickness = Theme.Sizes.Text.small.Stroke
+	stroke.Parent = label
+	label.Parent = gui
+	gui.Adornee = adornee
+	gui.Parent = adornee
+	return gui
+end
+
+-- Builds the drawing named `name`, pivoted at the origin and without a parent: the caller places
+-- it and owns it. Its Zzz starts hidden.
+function BeastBlocks.build(name: string): (Model, BillboardGui)
+	local model = Instance.new("Model")
+	model.Name = name
+	local root: BasePart? = nil
+	for _, spec in BeastLook.Blocks do
+		local part = block(spec, model)
+		root = root or part
+	end
+	local primary = assert(root, "BeastBlocks: Config/BeastLook has no blocks")
+	model.PrimaryPart = primary
+	return model, zzzOf(primary)
+end
+
+return BeastBlocks

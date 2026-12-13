@@ -229,6 +229,9 @@ export type BeastsService = {
 	read apply: (beastId: string, event: Beast.Event) -> boolean,
 	-- Puts a beast down on the ground at a position.
 	read moveTo: (beastId: string, position: Vector3) -> (),
+	-- Names the player who carries a Carried beast, for every client to draw it in their arms.
+	-- Leaving the Carried state clears it.
+	read setCarrier: (beastId: string, userId: number?) -> (),
 }
 
 export type TripService = {
@@ -268,6 +271,17 @@ export type ClientDeps = {
 	-- Fires before every rendered frame: `RunService.PreRender` in the game, a Signal that a test
 	-- fires by hand. It drives the one loop of UI/Motion; without it nothing spins or pulses.
 	read frame: FrameSignal?,
+	-- Where BeastView and Carry put the blocks they draw: the Workspace in the game, a folder in a
+	-- test. Without it they draw nothing, but still know where every beast is.
+	read worldRoot: Instance?,
+	-- Where the local character stands, or nil while it has none.
+	read ownPosition: (() -> Vector3?)?,
+	-- Where the camera is, or nil while there is none.
+	read cameraPosition: (() -> Vector3?)?,
+	-- The root part of the character of the player with that UserId, or nil while there is none.
+	read rootOf: ((userId: number) -> BasePart?)?,
+	-- Seconds on a clock that only moves forward: `os.clock` in the game, a FakeClock in a test.
+	read clock: (() -> number)?,
 }
 
 -- A controller that only has its lifecycle so far; filled the same way as ServerModule.
@@ -308,8 +322,35 @@ export type InputController = {
 	-- Makes a button of the interface press and release an action, for touch screens.
 	read bindButton: (action: GameAction, button: GuiButton) -> (),
 }
-export type BeastViewController = ClientModule
-export type CarryController = ClientModule
+export type BeastViewController = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	-- The id of the nearest beast the local player can capture: Sleeping or Loose, with its body
+	-- streamed in, within Config/Trip.CaptureDistance. nil when there is none.
+	read nearestCapturable: () -> string?,
+	-- The state of the beast with that id as the server last showed it, or nil when unknown.
+	read stateOf: (beastId: string) -> Beast.State?,
+	-- Every model of a Carried beast with a carrier, and that carrier's UserId.
+	read carried: () -> { [Model]: number },
+}
+
+export type CarryController = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	-- How many more beasts the local player's arms can take.
+	read freeSlots: () -> number,
+	-- What the Capture action does: pressing starts a capture of the nearest capturable beast,
+	-- releasing before the hold is over cancels it.
+	read beginCapture: () -> (),
+	read endCapture: () -> (),
+	-- Whether Capture has something to do: a capture in progress, or a beast in reach and a free arm.
+	read canCapture: () -> boolean,
+	read CapturableChanged: Signal<boolean>,
+	-- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
+	read CaptureProgress: Signal<number>,
+}
 
 -- What a mounted screen hands back: its root and the way to take it down.
 export type ScreenHandle = {

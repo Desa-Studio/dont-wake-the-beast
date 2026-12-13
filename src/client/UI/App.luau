@@ -8,6 +8,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Gallery = require(script.Parent.Gallery)
+local CaptureButton = require(script.Parent.Hud.CaptureButton)
 local Motion = require(script.Parent.Motion)
 local Toast = require(script.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Theme)
@@ -31,6 +32,7 @@ table.freeze(LAYERS)
 
 -- The only place where a screen is registered, in the order in which a layer mounts them.
 local screens: { Screen } = {
+	{ name = "CaptureButton", layer = "hud", build = CaptureButton.build },
 	{
 		name = "Toasts",
 		layer = "panel",

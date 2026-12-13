@@ -17,7 +17,8 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
-local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local Client = StarterPlayer.StarterPlayerScripts.Client
+local UI = Client.UI
 local LayersTypes = require(UI.Primitives.Layers)
 
 type Handlers = LayersTypes.Handlers
@@ -30,6 +31,7 @@ local Toast: typeof(require(UI.Primitives.Toast))
 local Layers: typeof(require(UI.Primitives.Layers))
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 local guiRoot: Folder
+local inputOwner: Folder
 local frame: Packages.Signal<number>
 
 local function depsWithoutFrame(root: Instance?): Context.ClientDeps
@@ -45,6 +47,7 @@ local function depsWithoutFrame(root: Instance?): Context.ClientDeps
 				return function() end
 			end,
 		},
+		inputOwner = inputOwner,
 		guiRoot = root,
 	}
 end
@@ -62,9 +65,22 @@ local function depsWith(root: Instance?): Context.ClientDeps
 				return function() end
 			end,
 		},
+		inputOwner = inputOwner,
 		guiRoot = root,
 		frame = frame,
 	}
+end
+
+-- Boots App with the controllers and the state its screens use, in the order of Main.
+local function bootClient(deps: Context.ClientDeps)
+	Lifecycle.run({
+		require(Client.Controllers.NetClient),
+		require(Client.State.ClientState),
+		require(Client.Controllers.Input),
+		require(Client.Controllers.BeastView),
+		require(Client.Controllers.Carry),
+		App,
+	}, deps)
 end
 
 local function layerOf(name: string): ScreenGui
@@ -89,16 +105,19 @@ beforeEach(function()
 	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	guiRoot = Instance.new("Folder")
 	guiRoot.Parent = ReplicatedStorage
+	inputOwner = Instance.new("Folder")
+	inputOwner.Parent = ReplicatedStorage
 	frame = Signal.new()
 end)
 
 afterEach(function()
 	guiRoot:Destroy()
+	inputOwner:Destroy()
 end)
 
 describe("App", function()
 	it("mounts every registered screen in the ScreenGui of its layer", function()
-		Lifecycle.run({ App }, depsWith(guiRoot))
+		bootClient(depsWith(guiRoot))
 
 		for _, screen in App.screens do
 			local layer = layerOf(if screen.layer == "hud" then "Hud" else "Panel")
@@ -109,13 +128,17 @@ describe("App", function()
 	end)
 
 	it("starts the one loop of Motion on the frame it is given", function()
-		Lifecycle.run({ App }, depsWith(guiRoot))
+		local Motion = require(UI.Motion)
+		local start = jest.spyOn(Motion, "start")
 
-		expect(#frame:GetConnections()).toBe(1)
+		bootClient(depsWith(guiRoot))
+
+		expect(start).toHaveBeenCalledTimes(1)
+		expect(start).toHaveBeenCalledWith(frame)
 	end)
 
 	it("mounts the toast stack, so a toast reaches the player from anywhere", function()
-		Lifecycle.run({ App }, depsWith(guiRoot))
+		bootClient(depsWith(guiRoot))
 
 		Toast.show("Welcome back", "info")
 
@@ -140,9 +163,22 @@ describe("App", function()
 	end)
 end)
 
+describe("App screens", function()
+	it("registers the Capture button in the HUD", function()
+		local layerOfCapture: string? = nil
+		for _, screen in App.screens do
+			if screen.name == "CaptureButton" then
+				layerOfCapture = screen.layer
+			end
+		end
+
+		expect(layerOfCapture).toBe("hud")
+	end)
+end)
+
 describe("App layers", function()
 	it("mounts every layer inside the safe area clear of Roblox's top bar", function()
-		Lifecycle.run({ App }, depsWith(guiRoot))
+		bootClient(depsWith(guiRoot))
 
 		expect(layerOf("Hud").ScreenInsets).toBe(Enum.ScreenInsets.CoreUISafeInsets)
 		expect(layerOf("Panel").ScreenInsets).toBe(Enum.ScreenInsets.CoreUISafeInsets)
@@ -151,7 +187,7 @@ describe("App layers", function()
 	it("warns when it has a place to mount but no frame to animate", function()
 		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
 
-		Lifecycle.run({ App }, depsWithoutFrame(guiRoot))
+		bootClient(depsWithoutFrame(guiRoot))
 
 		expect(warn).toHaveBeenCalledTimes(1)
 		expect(layerOf("Panel")).never.toBeNil()
@@ -163,7 +199,7 @@ describe("App layers", function()
 			error("the toast stack broke")
 		end)
 
-		Lifecycle.run({ App }, depsWith(guiRoot))
+		bootClient(depsWith(guiRoot))
 
 		expect(warn).toHaveBeenCalledWith("App", expect.stringContaining("Toasts"))
 		local panel = layerOf("Panel")

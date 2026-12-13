@@ -5,6 +5,8 @@ export type TripConfig = {
 	read CaptureDistance: number,
 	read CaptureHoldSeconds: number,
 	read LooseHoldSeconds: number,
+	-- How long the client waits to ask again for a CaptureFinish the server found too soon.
+	read CaptureRetrySeconds: number,
 	read NoticeDistance: number,
 	read NoticeSeconds: number,
 	read LooseSeconds: number,
@@ -18,6 +20,7 @@ local Trip: TripConfig = table.freeze({
 	CaptureDistance = 8,
 	CaptureHoldSeconds = 2,
 	LooseHoldSeconds = 1.5,
+	CaptureRetrySeconds = 0.2,
 	NoticeDistance = 12,
 	NoticeSeconds = 10,
 	LooseSeconds = 10,

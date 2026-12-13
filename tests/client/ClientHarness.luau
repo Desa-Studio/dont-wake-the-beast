@@ -1,0 +1,185 @@
+--!strict
+-- ClientHarness: boots the client's controllers against doubles, the way Main boots them in the
+-- game, for the specs of what sits on top of them. The server is a table of scripted answers,
+-- time is a FakeClock and frames are fired by hand. The spec calls `jest.resetModules()` before
+-- `new` and `destroy` after each test.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+local Workspace = game:GetService("Workspace")
+
+local Signal = require(ReplicatedStorage.Packages.Signal)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
+
+-- Where the local character stands and where the camera is, unless a test moves them: far from
+-- the beasts the game's own server puts in Meadow, which share this DataModel.
+local HERE = Vector3.new(3000, 3, 3000)
+
+export type Sent = { name: string, args: Context.ActionArgs, opId: string }
+
+-- What the fake server answers to one action. Without one, an action is answered ok.
+export type Answer = (args: Context.ActionArgs) -> unknown
+
+export type Harness = {
+	here: Vector3,
+	ownPosition: Vector3?,
+	clock: FakeClock.FakeClock,
+	frame: Packages.Signal<number>,
+	sent: { Sent },
+	answers: { [string]: Answer },
+	-- The root part of each player's character, by UserId.
+	roots: { [number]: BasePart },
+	serverRoot: Folder,
+	viewRoot: Folder,
+	inputOwner: Folder,
+	stateListener: ((payload: unknown) -> ())?,
+	made: number,
+}
+
+local ClientHarness = {}
+
+function ClientHarness.new(): Harness
+	local function folder(name: string): Folder
+		local made = Instance.new("Folder")
+		made.Name = name
+		made.Parent = Workspace
+		return made
+	end
+	return {
+		here = HERE,
+		ownPosition = HERE,
+		clock = FakeClock.new(1000),
+		frame = Signal.new(),
+		sent = {},
+		answers = {},
+		roots = {},
+		serverRoot = folder("HarnessServer"),
+		viewRoot = folder("HarnessView"),
+		inputOwner = folder("HarnessInput"),
+		stateListener = nil,
+		made = 0,
+	}
+end
+
+local function transportOf(harness: Harness): Context.ClientTransport
+	return {
+		invokeAction = function(name: string, args: Context.ActionArgs, opId: string): unknown
+			table.insert(harness.sent, { name = name, args = args, opId = opId })
+			local answer = harness.answers[name]
+			return if answer then answer(args) else { ok = true, value = true }
+		end,
+		onState = function(listener: (payload: unknown) -> ())
+			harness.stateListener = listener
+			return function() end
+		end,
+		onNotice = function()
+			return function() end
+		end,
+	}
+end
+
+function ClientHarness.deps(harness: Harness): Context.ClientDeps
+	return {
+		net = transportOf(harness),
+		inputOwner = harness.inputOwner,
+		frame = harness.frame,
+		worldRoot = harness.viewRoot,
+		ownPosition = function()
+			return harness.ownPosition
+		end,
+		cameraPosition = function()
+			return harness.here
+		end,
+		rootOf = function(userId: number)
+			return harness.roots[userId]
+		end,
+		clock = function()
+			return harness.clock:now()
+		end,
+	}
+end
+
+-- Boots every client module but App, in the order of Main, and returns their context.
+function ClientHarness.boot(harness: Harness): Context.ClientContext
+	local Client = StarterPlayer.StarterPlayerScripts.Client
+	local modules: { Lifecycle.Module } = {
+		require(Client.Controllers.NetClient),
+		require(Client.State.ClientState),
+		require(Client.Controllers.Input),
+		require(Client.Controllers.BeastView),
+		require(Client.Controllers.Carry),
+	}
+	-- Reason: Lifecycle builds the context by name; these are the modules ClientContext lists.
+	return Lifecycle.run(modules, ClientHarness.deps(harness)) :: any
+end
+
+-- A beast's model as the server builds it, `offset` studs from where the local character stands.
+function ClientHarness.beast(harness: Harness, state: string, offset: Vector3): Model
+	harness.made += 1
+	local model = Instance.new("Model")
+	model.Name = `test-beast-{harness.made}`
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Anchored = true
+	body.Position = harness.here + offset
+	body.Parent = model
+	model.PrimaryPart = body
+	model:SetAttribute("BeastId", model.Name)
+	model:SetAttribute("Species", "meadow_common")
+	model:SetAttribute("State", state)
+	CollectionService:AddTag(model, "Beast")
+	model.Parent = harness.serverRoot
+	return model
+end
+
+-- The character root of the player `userId`, standing at `position`.
+function ClientHarness.character(harness: Harness, userId: number, position: Vector3): BasePart
+	local root = Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Anchored = true
+	root.CFrame = CFrame.new(position)
+	root.Parent = harness.serverRoot
+	harness.roots[userId] = root
+	return root
+end
+
+-- Sends the local player's cargo the way the server's state sync would.
+function ClientHarness.setCargo(harness: Harness, beastIds: { string })
+	local listener = assert(harness.stateListener, "ClientHarness: ClientState is not listening")
+	listener({ values = { cargo = beastIds }, cleared = {} })
+end
+
+-- Lets the deferred engine signals run, then fires one frame long enough for a look of the
+-- controllers that check a few times per second.
+function ClientHarness.check(harness: Harness)
+	task.wait()
+	harness.frame:Fire(BeastLook.ViewCheckSeconds)
+end
+
+-- Moves the fake time on by `seconds` and fires one short frame.
+function ClientHarness.advance(harness: Harness, seconds: number)
+	harness.clock:advance(seconds)
+	harness.frame:Fire(1 / 60)
+end
+
+-- The names of the actions sent so far, in order.
+function ClientHarness.sentNames(harness: Harness): { string }
+	local names = {}
+	for _, sent in harness.sent do
+		table.insert(names, sent.name)
+	end
+	return names
+end
+
+function ClientHarness.destroy(harness: Harness)
+	-- Destroying the models takes their tags out of CollectionService.
+	harness.serverRoot:Destroy()
+	harness.viewRoot:Destroy()
+	harness.inputOwner:Destroy()
+end
+
+return ClientHarness

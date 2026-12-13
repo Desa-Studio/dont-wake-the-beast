@@ -32,6 +32,8 @@ export type Record = {
 	mutation: string?,
 	state: State,
 	position: Vector3,
+	-- The UserId of the player whose arms the beast is in; only while it is Carried.
+	carrier: number?,
 }
 
 return {}
