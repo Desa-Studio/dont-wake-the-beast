@@ -1873,10 +1873,13 @@ Hito `001·S5`, del 2026-12-24 a 2026-12-26. Al terminar:
 | Línea | Tareas, en orden |
 |---|---|
 | A | R001-T058, R001-T059, R001-T060, R001-T062, R001-T067 (`legendary`), R001-T068 (`progresion-tardia`) |
-| B | R001-T061, R001-T063, R001-T066 (`canyon`) |
-| C | R001-T064, R001-T065, R001-T069, R001-T070 |
+| B | R001-T061, R001-T063, R001-T105, R001-T106, R001-T066 (`canyon`) |
+| C | R001-T064, R001-T065, R001-T107, R001-T069, R001-T070 |
 
-Los pasos de estas tareas se escriben en `plan-s5.md`, en R001-T058.
+Los pasos de estas tareas están en [plan-s5.md](plan-s5.md), escrito en R001-T058. Ese archivo manda
+sobre las fichas de abajo en archivos, dependencias y criterios: añade R001-T105 a R001-T107 (barro,
+aplazados de los sprints 2 a 4 y balance de biomas y carros), fija D77 a D82 y anota en «Conflictos»
+cada cambio frente a estas fichas.
 
 ### R001-T058 · Plan detallado del sprint 5
 
@@ -1884,7 +1887,9 @@ Los pasos de estas tareas se escriben en `plan-s5.md`, en R001-T058.
 - **Conducta:** Escribe, con superpowers:writing-plans, los pasos de cada tarea del sprint 5:
   pruebas con sus valores, firmas exactas y comandos. Parte de lo que dejó el sprint anterior y de
   las decisiones tomadas.
-- **Archivos:** `specs/001-lanzamiento/plan-s5.md`
+- **Archivos:** `specs/001-lanzamiento/plan-s5.md`, `specs/001-lanzamiento/decisions.md`,
+  `specs/001-lanzamiento/plan.md`, `specs/001-lanzamiento/tasks.json`,
+  `specs/001-lanzamiento/tasks.md`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
   - plan-s5.md tiene, por cada tarea del sprint, sus archivos, sus interfaces y sus pasos con
@@ -1892,222 +1897,304 @@ Los pasos de estas tareas se escriben en `plan-s5.md`, en R001-T058.
   - Cada valor numérico viene de la spec o queda anotado como valor de partida en Config
   - Los tres desarrolladores lo leyeron y el alcance del sprint queda fijado
   - Precios de partida de Swamp y de Canyon, y números de partida de las ocho especies nuevas
-- **Verificación:** Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin
-  ambigüedad y nombres coherentes con los sprints anteriores
+  - Perfil versión 4 con su migración y su ensayo encadenado con D64 y D74 (D79); D77 a D82 escritas
+- **Verificación:** Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin ambigüedad
+  y nombres coherentes con los sprints anteriores
 
 ### R001-T059 · Contratos del sprint 5: acciones, claves de estado, tipos y módulos
 
 - **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T058 · **Recorte:** no
-- **Conducta:** Declara primero todo lo que comparten las tareas del sprint, para que después cada
-  una toque solo sus archivos: acciones de red con su esquema, claves de estado, tipos, y el
-  registro de los módulos y pantallas nuevos como esqueletos.
-- **Archivos:** `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`,
-  `src/shared/Types/`, `src/server/Main.server.luau`, `src/client/Main.client.luau`,
-  `src/client/UI/App.luau`
+- **Conducta:** Declara todo lo que comparten las tareas del sprint, para que después cada una toque
+  solo sus archivos: acciones, claves, tipos, el perfil versión 4 entero, los Config nuevos con su
+  validación y el registro de los módulos y pantallas nuevos como esqueletos. Deja reales las piezas
+  pequeñas que otras tareas necesitan antes de su dueño. Tres entregas.
+- **Archivos:** `src/shared/Types/`, `src/shared/Config/Carts.luau`,
+  `src/shared/Config/CartLooks.luau`, `src/shared/Config/BiomePrices.luau`,
+  `src/shared/Config/Legendary.luau`, `src/shared/Config/ValidateWorld.luau`,
+  `src/shared/Config/Validate.luau`, `src/shared/Config/World.luau`,
+  `src/shared/Config/Biomes.luau`, `src/shared/Config/Trip.luau`, `src/shared/Config/DevTools.luau`,
+  `src/shared/Rules/BeastRegistry.luau`, `src/shared/Rules/ProfileRules.luau`,
+  `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`,
+  `src/server/Services/Carts/`, `src/server/Services/Biomes.luau`,
+  `src/server/Services/WildBeasts.luau`, `src/server/Services/Legendary.luau`,
+  `src/server/Services/Rebirth.luau`, `src/server/Services/World/init.luau`,
+  `src/server/Services/Beasts/init.luau`, `src/server/Services/Beasts/Models.luau`,
+  `src/server/Services/Hazards.luau`, `src/server/Services/Movement/init.luau`,
+  `src/server/Services/DevTools.luau`, `src/server/Main.server.luau`,
+  `src/client/Controllers/CartControls.luau`, `src/client/Controllers/BiomeControls.luau`,
+  `src/client/Controllers/CartView.luau`, `src/client/Controllers/WildBeastView.luau`,
+  `src/client/Controllers/Carry/init.luau`, `src/client/UI/Hud/CartHud.luau`,
+  `src/client/UI/Hud/BarrierHint.luau`, `src/client/UI/Hud/Announcement.luau`,
+  `src/client/UI/Panels/BiomesPanel.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`,
+  `tests/fixtures/ProfileV4.luau`, `tests/shared/Config/ValidateWorld.spec.luau`,
+  `tests/server/HarnessModules.luau`, `tests/server/ServerHarness.luau`,
+  `tests/client/ClientHarness.luau`, `tests/server/Services/WorldContracts.spec.luau`,
+  `tests/server/Services/DevToolsWorld.spec.luau`,
+  `tests/client/Controllers/WorldContracts.spec.luau`, `tests/balance/BalanceSim.luau`,
+  `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`,
+  `tests/shared/Rules/BeastRegistry.spec.luau`, `tests/client/UI/AppScreens.spec.luau`,
+  `tests/server/Services/NetRouter.spec.luau`, `tests/server/Services/NetRouterChecks.spec.luau`,
+  `tests/server/Services/PlayerSession.spec.luau`, `tests/shared/Infra/PlayerStateSync.spec.luau`,
+  `tests/shared/Infra/PlayerStateSyncResend.spec.luau`,
+  `tests/shared/Infra/PlayerStateSyncSend.spec.luau`,
+  `tests/server/Services/PersistenceMigration.spec.luau`,
+  `tests/server/Services/PersistenceProfile.spec.luau`,
+  `tests/server/Services/ProgressContracts.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
-  - Acciones CartTakeOut, CartPark, CartRepair y BuyBiome declaradas
-  - Claves de estado cart (aparcado, fuera o roto, y vida de la jaula), biomes y legendary
-  - Tipo Profile con los campos del perfil versión 4; tipo Trip.Cargo ampliado a varios huecos
+  - Acciones CartTakeOut, CartPark, CartRepair y BuyBiome declaradas con su ritmo
+  - Claves de estado cart, biomes y legendary
+  - Perfil versión 4 entero: tipo, plantilla, migración 3 → 4 con su prueba y el fixture ProfileV4
+    (D79)
+  - Config.Carts, Config.CartLooks, Config.BiomePrices y Config.Legendary con los valores de
+    partida, validados al arrancar por ValidateWorld
   - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin
-    errores
-  - ServerContext y ClientContext incluyen los módulos nuevos, tipados
-- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+    errores; Biomes.isOpen/open, Rebirth.grant, World.isInOwnPlot, Beasts.setSlot, Hazards.bump,
+    Movement.Teleported y tres atajos de DevTools son reales
+  - ServerContext y ClientContext incluyen los módulos nuevos, tipados, y los dos archivos quedan
+    por debajo de 300 líneas
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola salvo
+  los cuatro avisos de acciones sin manejador
 
 ### R001-T060 · CartRules: huecos, jaula, peso a la mitad y bestia despierta
 
 - **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
-- **Conducta:** Las reglas del carro como funciones puras.
-- **Archivos:** `src/shared/Rules/CartRules.luau`, `src/shared/Config/Carts.luau`,
-  `tests/shared/Rules/CartRules.spec.luau`
+- **Conducta:** Las reglas del carro como funciones puras: el carro de cada número de carros, la
+  vida máxima de la jaula, el peso a la mitad, el ritmo de las barras y de la jaula con una bestia
+  despierta, y la jaula como función del tiempo (D77).
+- **Archivos:** `src/shared/Rules/CartRules.luau`, `tests/shared/Rules/CartRules.spec.luau`
 - **Escenarios:** E15
 - **Terminado cuando:**
-  - Config.Carts: carros de los renacimientos 2, 4 y 6 con 2, 3 y 4 huecos y 100, 150 y 200 de vida
-    de jaula
-  - bestCart(profile) devuelve el carro más avanzado que el jugador tiene
-  - loadWeight(beasts) suma los pesos y devuelve la mitad
-  - cageDamage(awakeBeasts, dt) resta vida según el daño de cada especie despierta
-  - drainFactor(cargo) sube un 50 % el ritmo de las demás barras mientras haya una bestia despierta
-  - Calm sobre una bestia despierta la deja dormida con Sleep a 35
-  - cageMax(cart, cageLevel) suma 25 por nivel de Cage
+  - cartFor da la fila del carro más avanzado y la última fila pasada la tabla
+  - La jaula máxima suma 25 por nivel de Cage
+  - El peso de la carga del carro cuenta la mitad
+  - Con una bestia despierta las demás barras bajan un 50 % más rápido y la jaula pierde la suma del
+    cageDamage de las despiertas
+  - La jaula es una función del tiempo que no baja de 0, y emptyAt dice cuándo se acaba
+  - El carro roto vuelve 20 s después de que llegue su dueño
 - **Verificación:** `lune run tools/check` completo
 
 ### R001-T061 · Carro en el mundo: enganche, movimiento y tres aspectos
 
 - **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
-- **Conducta:** El carro tirado a pie, construido sobre el modo de movimiento que eligió D40.
-- **Archivos:** `src/server/Services/Movement.luau`, `src/client/Controllers/CartView.luau`,
-  `src/shared/Config/CartLooks.luau`, `tests/server/Services/Movement.spec.luau`
+- **Conducta:** El carro físico del servidor, enganchado como el de la prueba D40, y su dibujo en
+  cada cliente con las bestias en sus huecos (D77).
+- **Archivos:** `src/server/Services/Carts/Rig.luau`, `src/server/Services/World/Characters.luau`,
+  `src/shared/Rules/WorldLayout.luau`, `src/client/Controllers/CartView.luau`,
+  `src/client/Controllers/Carry/init.luau`, `src/client/Controllers/Carry/Follow.luau`,
+  `tests/server/Services/Carts/Rig.spec.luau`, `tests/shared/Rules/WorldLayout.spec.luau`,
+  `tests/client/Controllers/CartView.spec.luau`, `tests/client/Controllers/Carry/Follow.spec.luau`,
+  `tests/client/Controllers/CarryCart.spec.luau`
 - **Escenarios:** E15, E11
 - **Terminado cuando:**
-  - El carro sigue al personaje sin saltos visibles en el teléfono de referencia, al andar, al girar
-    y con Sprint
-  - Un solo ensamble, con las piezas decorativas sin masa y las ruedas solo visuales
-  - El carro no choca con otros jugadores ni con carros ajenos; sí con las rocas
-  - El peso de la carga frena al jugador según CartRules.loadWeight
-  - Tres aspectos de bloques con neón, generados desde Config.CartLooks
-  - El temblor del carro con una bestia inquieta es solo visual
-- **Verificación:** `lune run tools/check` completo; vídeo del teléfono de referencia
+  - El carro va detrás del personaje con un RodConstraint de 4 studs, sin saltos andando, girando y
+    con Sprint
+  - Los carros no chocan con personajes ni con otros carros
+  - Cada cliente dibuja los tres primeros carros con su aspecto, y el dibujo tiembla con una bestia
+    inquieta
+  - Las bestias cargadas se ven en los huecos del carro
+  - Carry cuenta los huecos del carro fuera y los brazos si no
+- **Verificación:** `lune run tools/check` completo; vídeo en el teléfono de referencia o, sin él,
+  en el Galaxy A06 simulado con 4G
 
 ### R001-T062 · Servicio de carros: sacar, aparcar, cargar, jaula, rotura y reparación
 
-- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T060 · **Recorte:** no
-- **Conducta:** El carro en el servidor, de la salida del corral a la rotura.
-- **Archivos:** `src/server/Services/Carts.luau`, `src/server/Services/Trip.luau`,
-  `src/server/Services/Upgrades.luau`, `tests/server/Services/Carts.spec.luau`,
-  `tests/server/Services/Trip.spec.luau`
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T060, R001-T061 · **Recorte:** no
+- **Conducta:** El carro en el servidor, de la salida del corral a la rotura, y la carga que va en
+  él (D77, D79). Recoge «Pen.settle tras el cobro» y «ayudante que sale a mitad del Calm» del sprint
+  3, y «Pruebas de entrega múltiple» y el Calm de un muerto del sprint 2.
+- **Archivos:** `src/server/Services/Carts/init.luau`, `src/server/Services/Trip/init.luau`,
+  `src/server/Services/Trip/Meters.luau`, `src/server/Services/Trip/Delivery.luau`,
+  `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Cage.luau`,
+  `src/server/Services/Upgrades.luau`, `tests/server/Services/Carts/CartSteps.luau`,
+  `tests/server/Services/Carts/Carts.spec.luau`, `tests/server/Services/Carts/CartRepair.spec.luau`,
+  `tests/server/Services/Trip/CartCargo.spec.luau`,
+  `tests/server/Services/Trip/CalmCancel.spec.luau`, `tests/server/Services/Upgrades.spec.luau`
 - **Escenarios:** E15
 - **Terminado cuando:**
-  - Quien tiene carro sale del corral con él; CartPark lo deja en el corral y CartTakeOut lo vuelve
-    a sacar, los dos solo dentro de la parcela propia y sin carga
-  - Con el carro fuera, la capacidad es la de sus huecos y los brazos no cargan
-  - Una bestia despierta en el carro resta vida a la jaula cada segundo; con la jaula en 0, toda la
-    carga queda suelta y el carro se rompe
-  - El carro roto reaparece en el corral 20 s después de que su dueño llegue, o al momento con
-    CartRepair, que cobra por Wallet y solo se acepta en el corral
-  - Cage y Suspension se pueden comprar al tener carro; Suspension resta un 10 % por nivel a lo que
-    quita un tropiezo
-  - Una bestia despierta no se entrega hasta calmarla; las demás sí
-  - Ninguna acción de otro jugador cambia la vida de la jaula
-- **Verificación:** `lune run tools/check` completo; recorrido en Play: dos bestias, una
-  despierta, Calm, entrega
+  - El carro sale enganchado al entrar; sacarlo y aparcarlo solo en la parcela propia y sin carga
+  - Con el carro fuera la carga admite sus huecos y su peso cuenta la mitad
+  - Una bestia despierta sigue en el carro, la jaula pierde su cageDamage por segundo y las demás
+    barras bajan un 50 % más rápido (E15)
+  - Calm sobre la despierta la deja dormida a 35 (E15)
+  - Jaula a 0: el carro se rompe, la carga queda suelta y cartBroken se guarda
+  - El roto reaparece 20 s después de que su dueño llegue a su parcela, o al momento pagando su
+    precio
+  - Cage y Suspension se venden a quien tiene carro; Suspension solo reduce con el carro fuera
+  - Las acciones de un jugador no cambian la jaula de otro
+- **Verificación:** `lune run tools/check` completo; recorrido en Play: dos bestias en el carro, una
+  despierta, la jaula baja, Calm, entrega
 
-### R001-T063 · Swamp: franja, barrera por jugador, barro y sus cuatro especies
+### R001-T063 · Swamp: franja, barrera, cuatro especies y paso máximo
 
 - **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T061 · **Recorte:** no
-- **Conducta:** El segundo bioma, a continuación de Meadow.
-- **Archivos:** `src/shared/Config/Biomes.luau`, `src/shared/Config/World.luau`,
-  `src/shared/Config/Beasts.luau`, `src/shared/Rules/WorldLayout.luau`,
-  `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/HazardRules.luau`,
-  `src/server/Services/World.luau`, `src/server/Services/Hazards.luau`,
-  `tests/shared/Rules/WorldLayout.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`,
+- **Conducta:** Los biomas en línea según BiomeOrder, la franja de Swamp con sus baches y sus cuatro
+  especies, y la barrera que solo deja pasar a quien lo abrió (D78). Recoge el paso máximo de
+  Hazards (D80) y las pruebas de la costura del Humanoid.
+- **Archivos:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`,
+  `src/shared/Config/World.luau`, `src/shared/Config/Validate.luau`,
+  `src/shared/Rules/WorldLayout.luau`, `src/shared/Rules/SpawnRules.luau`,
+  `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`,
+  `src/server/Services/World/Strips.luau`, `src/server/Services/World/Characters.luau`,
+  `src/server/Services/Beasts/Population.luau`, `src/server/Services/Hazards.luau`,
+  `tests/shared/Rules/WorldLayout.spec.luau`, `tests/shared/Rules/WorldLayoutBiomes.spec.luau`,
+  `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`,
+  `tests/server/Services/World/Gates.spec.luau`, `tests/server/Services/HazardsBiomes.spec.luau`,
   `tests/server/Services/Hazards.spec.luau`
 - **Escenarios:** E12
 - **Terminado cuando:**
-  - Swamp empieza donde acaba Meadow; volver de Swamp cruza Meadow
-  - La barrera entre los dos se abre solo para quien compró Swamp, según Biomes.isOpen
-  - El barro frena un 40 % a quien lo pisa y no quita Sleep
-  - Swamp conserva los baches
-  - Cuatro especies de Swamp, de Common a Epic, más valiosas y más pesadas que las de Meadow
-  - Los obstáculos salen de la semilla del servidor
-- **Verificación:** `lune run tools/check` completo; Play en el teléfono
+  - Swamp empieza donde acaba Meadow, conserva sus baches y tiene cuatro especies de Common a Epic
+  - La barrera de Swamp para a quien no lo abrió y deja pasar a quien sí, también tras recargar el
+    perfil (E12)
+  - Abrir un bioma cambia el grupo de colisión del personaje en el acto
+  - Hazards no cuenta un paso más largo de lo que un fotograma puede andar (D80)
+  - Con Canyon fuera de Config.Biomes, el mundo tiene dos biomas
+- **Verificación:** `lune run tools/check` completo; recorrido en Play con dos clientes: la barrera
+  para a uno y deja pasar al otro
 
-### R001-T064 · HUD del carro y panel de biomas
+### R001-T064 · Interfaz del carro, de las barreras y del panel de biomas
 
 - **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
-- **Conducta:** Las pantallas del carro y de los biomas.
-- **Archivos:** `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`,
-  `src/client/UI/Panels/BiomesPanel.luau`, `tests/client/UI/Hud/CartHud.spec.luau`
-- **Escenarios:** E15, E12
+- **Conducta:** El HUD del carro (jaula, sacar y aparcar, reparar, cuenta atrás), las filas del
+  Sleep por hueco, el aviso de la barrera y el panel Biomes, en horizontal (D51). Recoge «Robustez
+  del HUD del viaje» (sprint 2) y «Robustez de las pantallas de progreso» (sprint 4).
+- **Archivos:** `src/client/Controllers/CartControls.luau`, `src/client/UI/Hud/CartHud.luau`,
+  `src/client/UI/Hud/BarrierHint.luau`, `src/client/UI/Panels/BiomesPanel.luau`,
+  `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`,
+  `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Hud/PanelButtons.luau`,
+  `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`,
+  `src/client/UI/Motion/Pulse.luau`, `src/client/Controllers/TripControls.luau`,
+  `src/client/UI/Theme.luau`, `src/client/UI/Assets.luau`, `src/shared/Rules/SleepRules.luau`,
+  `tests/client/UI/Hud/CartHud.spec.luau`, `tests/client/UI/Hud/BarrierHint.spec.luau`,
+  `tests/client/UI/Panels/BiomesPanel.spec.luau`, `tests/client/Controllers/CartControls.spec.luau`,
+  `tests/client/UI/Motion/Pulse.spec.luau`, `tests/client/UI/Hud/SleepBar.spec.luau`,
+  `tests/client/UI/Hud/CalmButton.spec.luau`, `tests/client/UI/World/WeightIndicator.spec.luau`,
+  `tests/client/UI/Hud/PanelButtons.spec.luau`, `tests/client/UI/Panels/RebirthPanel.spec.luau`,
+  `tests/client/Controllers/TripControls.spec.luau`, `tests/shared/Rules/SleepRules.spec.luau`
+- **Escenarios:** E15
 - **Terminado cuando:**
-  - Con carro, una barra Sleep por hueco y una barra de vida de la jaula
-  - La bestia despierta se distingue de las demás y Calm la señala como destino
-  - El panel de biomas muestra precio, estado y qué obstáculo añade cada uno
-  - Al acercarse a una barrera cerrada aparece el precio del bioma
-  - Botones de aparcar y de reparar el carro, visibles solo en el corral
-- **Verificación:** `lune run tools/check` completo; capturas en teléfono vertical y horizontal
+  - Barra de la jaula con su vida y su máximo, en rojo por debajo del 30 %
+  - Botones Park cart y Take cart en la parcela propia; con el carro roto, cuenta atrás y Repair con
+    su precio
+  - Una fila del Sleep por bestia del carro, con la despierta marcada
+  - Cerca de una barrera cerrada se ve su precio
+  - Panel Biomes con cada bioma, sus obstáculos y su estado (abierto, precio o necesita el anterior)
+  - El pulso de los botones vive en un solo módulo; SleepRules.lowest salta un NaN; Sprint se suelta
+    al morir
+  - Capturas en horizontal
+- **Verificación:** `lune run tools/check` completo; capturas en horizontal
 
-### R001-T065 · Compra de biomas con monedas y su guardado
+### R001-T065 · Compra de biomas, captura en bioma cerrado y ensayo D79
 
 - **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T064 · **Recorte:** no
-- **Conducta:** Abrir Swamp y Canyon con monedas, y conservarlo entre servidores. Perfil versión
-  4.
+- **Conducta:** Comprar un bioma con monedas desde el panel, que la compra sobreviva entre
+  servidores (E12) y que capturar en un bioma no abierto se rechace; valida los campos de la versión
+  4 y escribe el ensayo de la migración (D78, D79).
 - **Archivos:** `src/shared/Rules/BiomeRules.luau`, `src/server/Services/Biomes.luau`,
-  `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Persistence.luau`,
-  `tests/shared/Rules/BiomeRules.spec.luau`, `tests/server/Services/Biomes.spec.luau`,
-  `tests/shared/Rules/ProfileRules.spec.luau`, `tests/fixtures/profile-v3.json`
+  `src/server/Services/Trip/Capture.luau`, `src/shared/Rules/ProfileRules.luau`,
+  `src/client/Controllers/BiomeControls.luau`, `src/client/UI/Hud/CaptureButton.luau`,
+  `tests/shared/Rules/BiomeRules.spec.luau`, `tests/server/Services/BuyBiome.spec.luau`,
+  `tests/client/Controllers/BiomeControls.spec.luau`,
+  `tests/shared/Rules/ProfileRulesValidate.spec.luau`,
+  `tests/server/Services/PersistenceProfile.spec.luau`,
+  `tests/server/Services/Trip/Capture.spec.luau`,
+  `specs/001-lanzamiento/trials/D79-migracion-perfil-v4.md`
 - **Escenarios:** E12
 - **Terminado cuando:**
-  - BuyBiome cobra por Wallet, abre el bioma y pide un guardado; sin saldo se rechaza
-  - Canyon exige tener Swamp
-  - Biomes.isOpen(session, biome) es lo que consultan la barrera y la captura
-  - Capturar en un bioma sin abrir se rechaza aunque el cliente lo pida
-  - Migración de la versión 3 a la 4 con su prueba y su fixture, ensayada en el universo de pruebas
-  - El estado del carro aparcado o roto no se guarda: al entrar, el carro está entero en el corral
-- **Verificación:** `lune run tools/check` completo; recorrido en el lugar publicado: abrir Swamp,
-  salir y entrar en otro servidor
+  - BuyBiome cobra 40.000 por Swamp y 750.000 por Canyon, que exige Swamp, con el motivo biome
+  - Rechaza con not_available, already_open, needs_previous y no_coins, en ese orden
+  - Un bioma comprado sigue abierto al volver en otro servidor (E12)
+  - Capturar en un bioma no abierto se rechaza con locked
+  - ProfileRules.validate acepta biomes y cartBroken de la versión 4 y rechaza listas con Meadow,
+    repetidos o nombres desconocidos
+  - Ensayo D79 escrito; su paso 1 hecho o anotado como pendiente
+- **Verificación:** `lune run tools/check` completo; ensayo D79 escrito y su paso 1 hecho o anotado
 
 ### R001-T066 · Canyon: franja, barrera, rocas, bestias salvajes y sus cuatro especies
 
-- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T063 · **Recorte:** `canyon`
-- **Conducta:** El tercer bioma, con los dos obstáculos que faltan. Es el cuarto bloque del orden
-  de recorte.
-- **Archivos:** `src/shared/Config/Biomes.luau`, `src/shared/Config/World.luau`,
-  `src/shared/Config/Beasts.luau`, `src/shared/Rules/WorldLayout.luau`,
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T106, R001-T105, R001-T063 · **Recorte:** `canyon`
+- **Conducta:** El tercer bioma, con baches, barro, rocas y bestias salvajes (D80). Es el cuarto
+  bloque del orden de recorte.
+- **Archivos:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`,
   `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/PatrolRules.luau`,
-  `src/server/Services/World.luau`, `src/server/Services/Hazards.luau`,
-  `src/server/Services/WildBeasts.luau`, `tests/shared/Rules/PatrolRules.spec.luau`,
-  `tests/server/Services/WildBeasts.spec.luau`
+  `src/server/Services/WildBeasts.luau`, `src/server/Services/Hazards.luau`,
+  `src/server/Services/World/Strips.luau`, `src/client/Controllers/WildBeastView.luau`,
+  `tests/shared/Rules/PatrolRules.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`,
+  `tests/server/Services/WildBeasts.spec.luau`, `tests/server/Services/Rocks.spec.luau`,
+  `tests/server/Services/World/Gates.spec.luau`, `tests/client/Controllers/WildBeastView.spec.luau`
 - **Escenarios:** E11
 - **Terminado cuando:**
   - Canyon empieza donde acaba Swamp y su barrera se abre solo para quien lo compró
   - Las rocas bloquean el paso; chocar con una quita 12 de Sleep
-  - Las bestias salvajes patrullan un tramo fijo y embisten a quien entra en él con carga: quitan 20
-  - Las bestias salvajes no usan Humanoid, se mueven desde un único ciclo y no atacan a quien va sin
-    carga
+  - Las bestias salvajes patrullan un tramo fijo y embisten a quien lleva carga a 6 studs: quitan
+    20, una vez cada 5 s
+  - Las bestias salvajes no usan Humanoid, el servidor no las mueve y no atacan a quien va sin carga
   - Canyon conserva los baches y el barro
   - Cuatro especies de Canyon, de Common a Epic
   - Con Canyon fuera de Config.Biomes, el juego funciona con dos biomas
-- **Verificación:** `lune run tools/check` completo; viaje de vuelta desde Canyon en el teléfono
-  de referencia
+- **Verificación:** `lune run tools/check` completo; E11 con 8 clientes en Studio; viaje de vuelta
+  desde Canyon en el teléfono de referencia o anotado como pendiente
 
 ### R001-T067 · Bestia Legendary: aparición cada 10 a 15 minutos y aviso al servidor
 
-- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T065, R001-T063 · **Recorte:** `legendary`
-- **Conducta:** El momento que reúne al servidor. Es el primer bloque del orden de recorte.
-- **Archivos:** `src/shared/Rules/LegendaryRules.luau`, `src/shared/Config/Legendary.luau`,
-  `src/server/Services/Legendary.luau`, `src/client/UI/Hud/Announcement.luau`,
-  `tests/shared/Rules/LegendaryRules.spec.luau`, `tests/server/Services/Legendary.spec.luau`
+- **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T065, R001-T063, R001-T062 · **Recorte:** `legendary`
+- **Conducta:** Una Legendary por bioma; cada 600 a 900 s aparece una en un bioma al azar, se
+  anuncia a todo el servidor y, si nadie la capturó cuando toca la siguiente, desaparece (D81). Es
+  el primer bloque del orden de recorte.
+- **Archivos:** `src/shared/Config/Legendary.luau`, `src/shared/Rules/LegendaryRules.luau`,
+  `src/shared/Rules/BeastFsm.luau`, `src/server/Services/Legendary.luau`,
+  `src/client/UI/Hud/Announcement.luau`, `tests/shared/Rules/LegendaryRules.spec.luau`,
+  `tests/shared/Rules/BeastFsm.spec.luau`, `tests/server/Services/Legendary.spec.luau`,
+  `tests/client/UI/Hud/Announcement.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
-  - Una especie Legendary por bioma en Config.Legendary, con un peso que pide varios renacimientos
-  - LegendaryRules.nextSpawn(random, now) cae entre 600 y 900 s después del anterior, en un bioma al
-    azar
-  - Como mucho una Legendary viva a la vez; si nadie la captura, desaparece al tocar la siguiente
-  - Un aviso a todo el servidor dice en qué bioma apareció
-  - Sigue las mismas reglas de captura, viaje y escape que cualquier bestia
-  - Con el servicio sin registrar, el resto del juego funciona igual
-- **Verificación:** `lune run tools/check` completo; Play con el intervalo reducido por
-  configuración
+  - Aparece una Legendary cada 600 a 900 s en un bioma que existe, con su mutación tirada
+  - Todo el servidor ve el aviso, también quien entra después
+  - La dormida desaparece al llegar la siguiente; la que alguien lleva sigue
+  - Solo la captura quien tiene su bioma abierto
+- **Verificación:** `lune run tools/check` completo
 
 ### R001-T068 · Carros cuarto y quinto
 
 - **Línea:** A · **Dueño:** equipo · **Depende de:** R001-T062, R001-T061 · **Recorte:** `progresion-tardia`
-- **Conducta:** Los carros de los renacimientos 8 y 10. Sale junto con los renacimientos 7 a 10.
+- **Conducta:** Las filas 4 y 5 de Config.Carts y Config.CartLooks. Sin ellas, los renacimientos 8 y
+  10 de R001-T051 siguen dando el tercer carro. Sale con el bloque progresion-tardia.
 - **Archivos:** `src/shared/Config/Carts.luau`, `src/shared/Config/CartLooks.luau`,
-  `tests/shared/Config/LateCarts.spec.luau`
+  `tests/server/Services/Carts/CartRepair.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
-  - Carros de los renacimientos 8 y 10 con 5 y 6 huecos y 250 y 300 de vida de jaula
-  - Cada uno con su aspecto propio
-  - Sin estas filas el juego funciona con tres carros
+  - El renacimiento 8 da un carro de 5 huecos y jaula 250, y el 10 uno de 6 huecos y jaula 300
+  - ValidateWorld acepta las filas nuevas
 - **Verificación:** `lune run tools/check` completo
 
-### R001-T069 · Aspecto de las especies de Swamp y Canyon y sonidos del carro
+### R001-T069 · Aspecto y sonido de los biomas, especies y carros
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T064, R001-T063 · **Recorte:** no
-- **Conducta:** El contenido visual y sonoro de los biomas nuevos, producido con las herramientas
-  del kit.
-- **Archivos:** `src/shared/Config/BeastLooks.luau`, `src/client/Controllers/BeastView.luau`,
-  `src/client/Controllers/Audio.luau`
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T107, R001-T064, R001-T063 · **Recorte:** no
+- **Conducta:** Las once especies nuevas con su aspecto de bloques (D17) y los sonidos del carro.
+  Los aspectos se mudan a Config/SpeciesLooks.luau.
+- **Archivos:** `src/shared/Config/SpeciesLooks.luau`, `src/shared/Config/BeastLook.luau`,
+  `src/client/Controllers/Audio.luau`, `tests/client/Controllers/BeastView/Looks.spec.luau`,
+  `tests/client/Controllers/Audio.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
-  - Las especies de Swamp y de Canyon tienen aspecto propio, coherente con las de Meadow
-  - El carro suena al rodar, al recibir un golpe y al romperse
-  - Las mallas y texturas se reutilizan por identificador; ninguna textura pasa de 512 px
-- **Verificación:** `lune run tools/check` completo; capturas de las ocho especies
+  - Cada especie del registro, las Legendary incluidas, tiene su aspecto
+  - Suenan sacar y aparcar el carro, la jaula baja y la rotura
+  - Capturas de las especies y de los carros en horizontal
+- **Verificación:** `lune run tools/check` completo; capturas de las especies
 
 ### R001-T070 · Cierre del sprint 5
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T068, R001-T066, R001-T069 · **Recorte:** no
-- **Conducta:** Aplica la definición de terminado de sprint de la guía.
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T069, R001-T106, R001-T062, R001-T066, R001-T067, R001-T068 · **Recorte:** no
+- **Conducta:** Aplica la definición de terminado de sprint de la guía, con el ensayo D79 encadenado
+  a D64 y D74.
 - **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
 - **Escenarios:** E11, E12, E15
 - **Terminado cuando:**
   - Todas las tareas del sprint terminadas y la suite en verde en la rama principal
   - Protocolo de cuatro niveles hecho y anotado: solo en Studio, varios clientes en Studio, teléfono
     de referencia y lugar de pruebas publicado
-  - Versión del sprint publicada en el universo de pruebas; migración ensayada si cambió el perfil
+  - Versión del sprint publicada en el universo de pruebas después del paso 1 del ensayo D79, y el
+    ensayo hecho o anotado con su motivo
   - Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada
     con la del sprint anterior
   - Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran

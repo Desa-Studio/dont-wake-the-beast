@@ -42,6 +42,9 @@ del 2026-12-11.
   entrenamiento, caminadora y bebida, renacimiento, perfil versión 3 y guardado agrupado.
 - **D76** sale de R001-T054 (2026-12-13): cuándo coloca `Characters.place` un personaje con
   `Movement.teleport` y cuándo con `PivotTo`. Precisa D57.
+- **D77 a D82** son decisiones de constructor del plan del sprint 5
+  ([plan-s5.md](plan-s5.md#decisiones-de-este-plan)), escritas con él en R001-T058 (2026-12-13):
+  carro, biomas y barreras, perfil versión 4, obstáculos, especies y `Legendary`, y ritmo.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1168,3 +1171,124 @@ salta D57». Precisa D57.
   fallaban ocho pruebas de `Trip`.
 - **Coste si es un error:** ninguno en partida. Si se quiere `teleport` siempre, el arnés de
   pruebas tiene que avisar al vigía en `moveTo`.
+
+## D77 · El carro: enganche físico, estados y jaula como función del tiempo
+
+Decisión de constructor del plan del sprint 5 ([plan-s5.md](plan-s5.md#carros-configcarts-d77)).
+Aplica D13, D19, D22, D23, D40, D50 y D74.
+
+- **Regla:** el carro es un ensamble del servidor: un único cuerpo invisible con las propiedades
+  físicas de la prueba D40, enganchado a la raíz del personaje con un `RodConstraint` de 4 studs, sin
+  `SetNetworkOwner`, en el grupo de colisión `Carts`, que no choca con personajes ni con otros
+  carros. Cada cliente dibuja su aspecto encima (`Config.CartLooks`); el temblor es solo del dibujo.
+- **Regla:** el carro de un jugador es la fila `min(carros, filas)` de `Config.Carts`, con los
+  carros de `RebirthRules.cartsFor` (D74). Estados: `out` (enganchado; por defecto al entrar),
+  `parked` (en su sitio de la parcela) y `broken`. Sacar y aparcar solo en la parcela propia y sin
+  carga.
+- **Regla:** con el carro fuera, la carga admite sus huecos y su peso cuenta la mitad
+  (`WeightFactor` 0,5); aparcado o roto, se lleva en brazos (`ArmSlots`). `Suspension` reduce los
+  tropiezos solo con el carro fuera.
+- **Regla:** la jaula es una función del tiempo, como la barra `Sleep`: `{ value, at, rate }`, con
+  `rate` igual a la suma del `cageDamage` de las bestias despiertas del carro. Mientras haya una
+  despierta, las demás barras bajan ×1,5. Una despierta sigue en el carro y no se entrega; `Calm`
+  sobre la más baja la deja dormida a 35. La jaula vuelve a su máximo en la zona de entrega propia.
+- **Regla:** jaula a 0: el carro se rompe, toda la carga queda suelta (las despiertas, corriendo) y
+  el viaje termina perdido. El roto reaparece 20 s después de que su dueño llegue a su parcela, o al
+  momento pagando `RepairPrice` (`Wallet`, motivo `repair`). Reaparece enganchado si su dueño está
+  en la parcela y aparcado si no.
+- **Camino de reserva:** si el enganche físico salta con teletransportes o varios jugadores, un
+  cuerpo anclado que el servidor coloca por la estela del jugador, en `Carts/Rig.luau`.
+- **Coste si es un error:** el carro es un servicio y un módulo de montaje; cambiar el enganche no
+  toca `Trip` ni las reglas.
+
+## D78 · Tres biomas en línea, barreras por jugador y precios
+
+Decisión de constructor del plan del sprint 5 ([plan-s5.md](plan-s5.md#mundo-y-biomas-configworld-configbiomes-configbiomeprices-d78)).
+Aplica D02, D11 y D28.
+
+- **Regla:** los biomas van uno tras otro en el orden de `Config.World.BiomeOrder` (`Meadow`,
+  `Swamp`, `Canyon`), 400 studs cada uno. Un bioma que no está en `Config.Biomes` no existe para
+  nadie: así se recorta `Canyon`.
+- **Regla:** cada bioma tras el primero tiene una barrera al borde cercano. Es una pared en un grupo
+  de colisión propio (`GateSwamp`, `GateCanyon`) que choca solo con el grupo de personaje de quien no
+  lo abrió (`Characters`, `CharactersSwamp`, `CharactersCanyon`). Abrir un bioma cambia el grupo del
+  personaje en el acto.
+- **Regla:** precios de partida 40.000 (`Swamp`) y 750.000 (`Canyon`, que exige `Swamp`), en
+  `Config.BiomePrices`, puestos para que el jugador simulado abra `Swamp` tras el primer
+  renacimiento y `Canyon` tras el tercero. `BuyBiome` rechaza con `not_available`, `already_open`,
+  `needs_previous` y `no_coins`, en ese orden, y cobra con `Wallet` (motivo `biome`).
+- **Regla:** capturar una bestia de un bioma no abierto se rechaza con `locked`.
+- **Camino de reserva:** si los grupos de colisión por jugador fallan con Server Authority, el
+  servidor devuelve con `Movement.teleport` a quien cruza una barrera cerrada.
+- **Coste si es un error:** precios en `Config`; la barrera es un grupo de colisión y un montaje.
+
+## D79 · Perfil versión 4
+
+Decisión de constructor del plan del sprint 5 ([plan-s5.md](plan-s5.md#perfil-versión-4-y-su-migración)).
+Aplica D24 y D74; precisa la ficha de R001-T065 («el estado del carro no se guarda»).
+
+- **Regla:** la versión 4 añade `biomes` (los biomas comprados, sin `Meadow`, sin repetir) y
+  `cartBroken`. La migración 3 → 4 pone `{}` y `false` solo si faltan. Lo aparcado no se guarda: al
+  entrar, el carro sale enganchado.
+- **Regla:** el carro roto **sí** se guarda, para que salir y volver no sea una reparación gratis.
+- **Regla:** un nombre de bioma conocido pero ausente de `Config.Biomes` (un `Canyon` recortado)
+  vale en el perfil y no abre nada.
+- **Regla:** ensayo en staging encadenado con D64 y D74 (`trials/D79-migracion-perfil-v4.md`):
+  ninguna build con R001-T059 se publica en staging antes de su paso 1, y después ninguna sin él. Lo
+  preferido es hacer D74 con una build del sprint 4 antes; si no, D79 lleva el perfil de 1 o 2 a 4 en
+  una carga y su paso 1 cuenta para los ensayos anteriores.
+- **Coste si es un error:** el perfil cambia de versión y una vuelta atrás exige otra migración.
+
+## D80 · Obstáculos de Swamp y Canyon
+
+Decisión de constructor del plan del sprint 5 ([plan-s5.md](plan-s5.md#obstáculos-configbiomes-configtrip-d80)).
+Aplica D57 y la spec («Biomas y obstáculos»). Recoge el aplazado del sprint 3 «`Hazards` cuenta un
+empujón ≤ 25 studs».
+
+- **Regla:** cada bioma conserva los obstáculos de los anteriores (`Swamp` y `Canyon` tienen 4 filas
+  de baches). Barro: charcos que quitan `MudSlow` (40 %) del ritmo a cualquiera, con o sin carga, sin
+  bajar el `Sleep`. Rocas: piezas sólidas; un paso que entra en su huella ampliada `RockMargin`
+  cuenta un tropiezo `rock`, una vez por segundo y roca. Bestias salvajes: patrullan un tramo como
+  función del tiempo (el servidor no las mueve; el cliente las dibuja) y embisten (`ram`) a quien
+  lleva carga a `RamReach` studs, cada `RamCooldownSeconds` por jugador.
+- **Regla:** `Hazards` cuenta un paso solo si cabe en un fotograma:
+  `BaseWalkSpeed × MaxFactor × dt + StepSlackStuds`. Sustituye a `MaxStepStuds`.
+- **Coste si es un error:** números en `Config`; las bestias salvajes no tienen `Humanoid` ni física.
+
+## D81 · Especies de Swamp y Canyon, y la Legendary
+
+Decisión de constructor del plan del sprint 5 ([plan-s5.md](plan-s5.md#las-ocho-especies-nuevas-y-las-tres-legendary)).
+Aplica D54.
+
+- **Regla:** ocho especies y tres `Legendary` de partida con los números de la tabla de plan-s5.md.
+  Dentro de cada bioma, cada rareza tiene más de los cuatro números que la anterior; cada especie de
+  un bioma vale y pesa más que la `Epic` del anterior. Las especies de `Canyon` bajan su barra más
+  despacio que la `Epic` de `Meadow` porque están más lejos.
+- **Regla:** las `Legendary` viven en `Config.Legendary`, que `BeastRegistry` lee después de
+  `Config.Beasts`. Una viva a la vez: cada 600 a 900 s aparece una en un bioma al azar de los que
+  existen, en la banda 0,85–0,97, con su mutación tirada, y se avisa a todo el servidor (clave
+  `legendary`). Si sigue dormida cuando toca la siguiente, desaparece (`Vanished`); llevada o suelta,
+  sigue su camino.
+- **Coste si es un error:** números y nombres en `Config`; esperan el visto bueno del usuario.
+
+## D82 · Ritmo con biomas y carros
+
+Decisión de constructor del plan del sprint 5 ([plan-s5.md](plan-s5.md#ritmo-esperado-d82)).
+Cambia D65 (precios de `Cage` y `Suspension`) y D73 (renacimiento 9). Recoge el aplazado de
+R001-T056 sobre el margen del ritmo.
+
+- **Regla:** la simulación amplía la política de D73: renace si puede; si no, compra el bioma
+  siguiente si le llega; después la mejora más barata; con el corral lleno caza lo que más da y
+  vende lo peor; con carro trae tantas bestias como caben mientras la primera llega dormida, con el
+  peso a la mitad.
+- **Regla:** metas: `Swamp` se compra entre el 1.er y el 2.º renacimiento; `Canyon`, entre el 3.º y
+  el 4.º; las ventanas de los renacimientos 1 y 2 se cumplen desde las parcelas 1, 4 y 8; cada
+  renacimiento tarda más que el anterior (del 1 al 10 con `Canyon`, del 1 al 6 sin él).
+- **Regla:** las ventanas se miden con el jugador de D73 (30 s de caminadora por viaje). Con 15 s el
+  2.º renacimiento cae fuera (2.864 s): se anota en `docs/balance.md` y queda como pregunta al
+  equipo.
+- **Regla:** `Cage` 2.000, 6.000, 18.000, 54.000 y 162.000; `Suspension` 1.500, 4.500, 13.500, 40.500
+  y 121.500 (2,5 veces D65), y el renacimiento 9 pide 600.000 de `Speed` (antes 550.000, que lo
+  hacía más corto que el 8.º).
+- **Coste si es un error:** números en `Config`; las pruebas de `tests/balance/` dicen al momento si
+  una meta se rompe.
