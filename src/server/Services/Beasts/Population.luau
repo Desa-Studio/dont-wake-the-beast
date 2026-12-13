@@ -1,9 +1,10 @@
 --!strict
 -- Population: the beasts of every biome and the records the server keeps. At start each spot of
--- SpawnRules.points of each biome of Rules/WorldLayout, in order, holds a sleeping beast; RespawnSeconds after its beast is captured, the spot
--- holds a new beast, with a new id, at another point of its band (decision D56). Each beast rolls
--- its mutation from the server's generator when it fills a spot (decision D67). The record of a
--- beast that is Penned or Gone is dropped RecordKeepSeconds later.
+-- SpawnRules.points of each biome of Rules/WorldLayout, in order, holds a sleeping beast;
+-- RespawnSeconds after its beast is captured, the spot holds a new beast, with a new id, at
+-- another point of its band (decision D56). Each beast rolls its mutation from the server's
+-- generator when it fills a spot (decision D67). The record of a beast that is Penned or Gone is
+-- dropped RecordKeepSeconds later.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)

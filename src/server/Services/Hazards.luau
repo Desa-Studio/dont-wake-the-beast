@@ -47,9 +47,11 @@ Hazards.Bumped = bumped
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
-local potholes: { WorldLayout.Zone } = {}
--- The z range the potholes take: a step wholly on one side of it meets none.
-local corridorNear, corridorFar = 0, 0
+-- The potholes of each biome and the z range they take, from `near` (the plaza side) to `far`: a
+-- step wholly on one side of that range meets none of them, so the beast bands between the
+-- potholes of two biomes cost no zone check.
+type Corridor = { zones: { WorldLayout.Zone }, near: number, far: number }
+local corridors: { Corridor } = {}
 -- Reused by every step, so the frame loop allocates nothing.
 local stepFrom = { x = 0, z = 0 }
 local stepTo = { x = 0, z = 0 }
@@ -105,37 +107,40 @@ local function longestStep(dt: number): number
 	return TOP_SPEED * dt + WorldConfig.StepSlackStuds
 end
 
--- Whether the step from (fromX, fromZ) to (toX, toZ), taken in a frame of `dt` seconds, is a walk
--- that could meet a pothole: not longer than longestStep(dt) and not wholly on one side of the
--- corridor.
-local function mayMeetPothole(
-	fromX: number,
-	fromZ: number,
-	toX: number,
-	toZ: number,
-	dt: number
-): boolean
-	if (toX - fromX) ^ 2 + (toZ - fromZ) ^ 2 > longestStep(dt) ^ 2 then
-		return false
-	end
-	local nearSide = fromZ > corridorNear and toZ > corridorNear
-	local farSide = fromZ < corridorFar and toZ < corridorFar
+-- Whether the step from (fromX, fromZ) to (toX, toZ), taken in a frame of `dt` seconds, is a walk:
+-- not longer than longestStep(dt).
+local function isWalk(fromX: number, fromZ: number, toX: number, toZ: number, dt: number): boolean
+	return (toX - fromX) ^ 2 + (toZ - fromZ) ^ 2 <= longestStep(dt) ^ 2
+end
+
+-- Whether a step from `fromZ` to `toZ` is not wholly on one side of `corridor`.
+local function meetsCorridor(corridor: Corridor, fromZ: number, toZ: number): boolean
+	local nearSide = fromZ > corridor.near and toZ > corridor.near
+	local farSide = fromZ < corridor.far and toZ < corridor.far
 	return not (nearSide or farSide)
 end
 
 -- Fires a pothole for every pothole the step of `session` walked into this frame of `dt` seconds.
+-- Whether the player carries is asked only once the step meets the potholes of some biome.
 local function checkStep(session: Session, track: Track, position: Vector3, dt: number)
 	local fromX, fromZ = track.lastX, track.lastZ
 	track.lastX, track.lastZ = position.X, position.Z
-	if not (fromX and fromZ) or not mayMeetPothole(fromX, fromZ, position.X, position.Z, dt) then
-		return
-	end
-	if not isCarrying(session) then
+	if not (fromX and fromZ) or not isWalk(fromX, fromZ, position.X, position.Z, dt) then
 		return
 	end
 	stepFrom.x, stepFrom.z, stepTo.x, stepTo.z = fromX, fromZ, position.X, position.Z
-	for _ in ZoneRules.entered(stepFrom, stepTo, potholes, hits) do
-		bumped:Fire(session, "pothole")
+	local carrying: boolean? = nil
+	for _, corridor in corridors do
+		if not meetsCorridor(corridor, fromZ, position.Z) then
+			continue
+		end
+		carrying = if carrying == nil then isCarrying(session) else carrying
+		if not carrying then
+			return
+		end
+		for _ in ZoneRules.entered(stepFrom, stepTo, corridor.zones, hits) do
+			bumped:Fire(session, "pothole")
+		end
 	end
 end
 
@@ -188,15 +193,15 @@ end
 function Hazards.init(context: ServerContext)
 	ctx = context
 	local seed = SpawnRules.seedOf(ctx.deps)
-	potholes = {}
+	corridors = {}
 	for _, biome in WorldLayout.biomes() do
-		local found = SpawnRules.potholes(seed, biome)
-		table.move(found, 1, #found, #potholes + 1, potholes)
-	end
-	corridorNear, corridorFar = -math.huge, math.huge
-	for _, zone in potholes do
-		corridorNear = math.max(corridorNear, zone.center.z + zone.size.z / 2)
-		corridorFar = math.min(corridorFar, zone.center.z - zone.size.z / 2)
+		local corridor: Corridor = { zones = SpawnRules.potholes(seed, biome), near = 0, far = 0 }
+		corridor.near, corridor.far = -math.huge, math.huge
+		for _, zone in corridor.zones do
+			corridor.near = math.max(corridor.near, zone.center.z + zone.size.z / 2)
+			corridor.far = math.min(corridor.far, zone.center.z - zone.size.z / 2)
+		end
+		table.insert(corridors, corridor)
 	end
 end
 

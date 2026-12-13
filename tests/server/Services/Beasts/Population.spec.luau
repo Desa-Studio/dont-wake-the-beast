@@ -1,6 +1,6 @@
 --!strict
--- Tests for Beasts, population: every biome fills from the seed at start, each spot refills 45 s after
--- its beast is captured, and the records of beasts that left the world are dropped.
+-- Tests for Beasts, population: every biome fills from the seed at start, each spot refills 45 s
+-- after its beast is captured, and the records of beasts that left the world are dropped.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -82,8 +82,8 @@ local function rolledFrom(seed: number): { string }
 	return mutations
 end
 
--- The first seed whose rolls for the biomes give some beast a mutation, so a test of the roll cannot
--- pass with none rolled.
+-- The first seed whose rolls for the biomes give some beast a mutation, so a test of the roll
+-- cannot pass with none rolled.
 local function seedWithMutation(): number
 	for seed = 1, 100 do
 		for _, mutation in rolledFrom(seed) do

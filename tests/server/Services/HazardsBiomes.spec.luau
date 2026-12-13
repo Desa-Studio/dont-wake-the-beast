@@ -30,6 +30,8 @@ local FRAME_SECONDS = HazardSteps.FRAME_SECONDS
 
 local h: ServerHarness.Harness
 local bumps: { TripTypes.Hazard }
+-- Reason: required after `jest.resetModules`, so it is the copy Hazards calls.
+local ZoneRules: any
 
 -- The first whole pothole of `biome` for the harness's seed: the walls cut those at the ends.
 local function firstPothole(biome: string): WorldLayout.Zone
@@ -51,6 +53,7 @@ end
 beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
+	ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
 	h = ServerHarness.boot()
 	bumps = {}
 	h.ctx.Hazards.Bumped:Connect(function(_session: Session, hazard: TripTypes.Hazard)
@@ -75,6 +78,20 @@ describe("Hazards in Swamp", function()
 		)
 
 		expect(bumps).toEqual({ "pothole" })
+	end)
+end)
+
+describe("Hazards between the biomes", function()
+	it("skips the pothole check of a step far from the potholes of every biome", function()
+		-- Halfway between the last pothole of Meadow and the first of Swamp: the beast bands.
+		local from = Vector3.new(0, HEIGHT, -300)
+		local player = HazardSteps.carry(h, USER_ID, from, SPECIES)
+		local entered = jest.spyOn(ZoneRules, "entered")
+
+		HazardSteps.walk(h, player, from, from - Vector3.new(0, 0, 0.7), FRAME_SECONDS)
+
+		expect(entered).never.toHaveBeenCalled()
+		expect(bumps).toEqual({})
 	end)
 end)
 

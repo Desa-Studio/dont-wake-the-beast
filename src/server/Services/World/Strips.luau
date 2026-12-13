@@ -20,6 +20,7 @@ local GATE_TRANSPARENCY = 0.5
 
 local Strips = {}
 
+-- The ground of biome `name`, in its colour of Config/Biomes, the whole strip long and wide.
 local function buildGround(name: string, model: Model)
 	local strip = WorldLayout.biome(name)
 	local center = { x = 0, z = -(strip.start + strip.length / 2) }

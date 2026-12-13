@@ -195,6 +195,18 @@ describe("World/Characters at the gate", function()
 end)
 
 describe("World/Characters after a load", function()
+	it("forgets the group of a session that closed, even one set after", function()
+		local harness = boot()
+		local player, session = PenSteps.seeded(harness, USER_ID, { biomes = { "Swamp" } })
+		local Characters = characters()
+		expect(Characters.groupOf(session)).toBe("CharactersSwamp")
+
+		harness.players:leave(player)
+		Characters.setGroup(session, "CharactersSwamp")
+
+		expect(Characters.groupOf(session)).toBeNil()
+	end)
+
 	it("keeps the group of a reloaded profile with Swamp", function()
 		local harness = boot()
 		local player = PenSteps.seeded(harness, USER_ID, { biomes = { "Swamp" } })

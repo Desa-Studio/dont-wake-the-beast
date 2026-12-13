@@ -27,12 +27,18 @@ local SPAWN_HEIGHT = 4
 
 local Characters = {}
 
--- The group of each followed session; GROUP until setGroup gives it another. No other module
--- writes it.
+-- The group of each followed session, from `follow` until the session closes: GROUP until
+-- setGroup gives it another. No other module writes it.
 local groups: { [Session]: string } = {}
 
 local function groupOf(session: Session): string
 	return groups[session] or GROUP
+end
+
+-- Returns the collision group of `session`, or nil when World does not follow it (yet or any
+-- more).
+function Characters.groupOf(session: Session): string?
+	return groups[session]
 end
 
 -- Puts every part of `character` in `group`.
@@ -117,8 +123,12 @@ function Characters.registerGroup(biomes: BiomeTable?)
 end
 
 -- Keeps `group` as the collision group of `session` and puts every part of its current character
--- in it at once; the parts and the characters that come later get it too (follow).
+-- in it at once; the parts and the characters that come later get it too (follow). A session that
+-- is not followed, such as one that closed, is left alone, so nothing keeps it.
 function Characters.setGroup(session: Session, group: string)
+	if groups[session] == nil then
+		return
+	end
 	groups[session] = group
 	local character = session.player.Character
 	if character then
@@ -146,10 +156,11 @@ end
 
 -- Follows the characters of `session` until it closes: every part of each one, also the parts
 -- that come later, goes into the group of the session, and each new character goes on the plot
--- `plotOf` gives,
--- if any. A new character goes there with PivotTo: Movement's watch has just forgotten where the
--- last one was and grants it RespawnGraceSeconds (D57), so there is nothing to skip.
+-- `plotOf` gives, if any. A new character goes there with PivotTo: Movement's watch has just
+-- forgotten where the last one was and grants it RespawnGraceSeconds (D57), so there is nothing
+-- to skip.
 function Characters.follow(session: Session, plotOf: () -> number?)
+	groups[session] = groups[session] or GROUP
 	session.trove:Add(function()
 		groups[session] = nil
 	end)
