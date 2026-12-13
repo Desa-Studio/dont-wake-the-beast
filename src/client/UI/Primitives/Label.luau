@@ -1,0 +1,83 @@
+--!strict
+-- Label: outlined text with its offset copy, in the three sizes of the interface. It pops when
+-- its text changes, so a number that moves catches the eye.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Theme = require(script.Parent.Parent.Theme)
+local Layers = require(script.Parent.Layers)
+
+local COLORS = Theme.Colors
+local TIMING = Theme.Motion
+
+export type Size = "small" | "body" | "title"
+export type Align = "left" | "center" | "right"
+
+export type Props = {
+	read text: string,
+	read size: Size,
+	-- Where the text sits in the width of the label; centered when absent.
+	read align: Align?,
+}
+
+export type Handle = {
+	-- As wide as its parent and as tall as its size asks: the screen resizes and places it.
+	read instance: Frame,
+	read setText: (text: string) -> (),
+	read destroy: () -> (),
+}
+
+local ALIGNMENTS: { [string]: Enum.TextXAlignment } = {
+	left = Enum.TextXAlignment.Left,
+	center = Enum.TextXAlignment.Center,
+	right = Enum.TextXAlignment.Right,
+}
+table.freeze(ALIGNMENTS)
+
+local Label = {}
+
+-- Creates the label under `parent` and returns its handle.
+function Label.new(parent: Instance, props: Props): Handle
+	local shape = Theme.Sizes.Text[props.size]
+	local trove = Trove.new()
+	local frame: Frame = trove:Add(Layers.frame("Label", nil))
+	frame.Size = UDim2.new(1, 0, 0, shape.Height)
+
+	local text = Layers.text(frame, {
+		name = "Text",
+		text = props.text,
+		font = Theme.Fonts.Heavy,
+		size = shape.Size,
+		stroke = shape.Stroke,
+		tint = COLORS.StrokeDark,
+		extruded = true,
+		align = ALIGNMENTS[props.align or "center"],
+		fill = COLORS.TextFill,
+	})
+	-- The text scales around the center of its box, so a pop does not move the label.
+	text.box.AnchorPoint = Vector2.new(0.5, 0.5)
+	text.box.Position = UDim2.fromScale(0.5, 0.5)
+	local scale = Instance.new("UIScale")
+	scale.Name = "Scale"
+	scale.Parent = text.box
+	local pop: Tween = trove:Add(TweenService:Create(scale, TIMING.Pop, { Scale = 1 }))
+	frame.Parent = parent
+
+	return table.freeze({
+		instance = frame,
+		setText = function(value: string)
+			if value == text.front.Text then
+				return
+			end
+			Layers.write(text, value)
+			scale.Scale = TIMING.PopScale
+			pop:Play()
+		end,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return Label

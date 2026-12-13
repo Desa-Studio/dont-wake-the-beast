@@ -1,0 +1,191 @@
+--!strict
+-- Theme: every color, font, size and timing of the interface, ported from the design tokens of
+-- Stud UI Clean (MIT, decision D44). A piece reads its numbers here and nowhere else. Sizes are
+-- pixels on the reference screen; App scales a whole layer to the real one.
+local Palette = require(script.Parent.Palette)
+
+export type ButtonTheme = Palette.ButtonTheme
+export type Rarity = Palette.Rarity
+export type Tone = Palette.Tone
+
+-- A diagonal reflection: `Bands` holds from, to and transparency of each band, one after another.
+export type Shine = { read Turn: number, read Bands: { number } }
+
+-- A face is a gradient under reflections, studs or gloss, a double bevel and a glow line.
+export type FaceShape = {
+	-- 0 leaves the corners sharp, which is the look of a stud button.
+	read Corner: number,
+	read Studs: boolean,
+	read Gloss: boolean,
+	-- The light reflection first, the dark streak second.
+	read Shines: { Shine },
+}
+
+-- `Lift` is how far above the center of the button its label sits.
+export type TextShape =
+	{ read Font: Font, read Size: number, read Stroke: number, read Lift: number }
+
+export type ButtonStyle = "Stud" | "Glossy" | "Chunky"
+
+export type ButtonShape = {
+	read Size: Vector2,
+	read Corner: number,
+	read Lip: number,
+	-- How much shorter than the button its face is: the outline, the lip and what shows of it.
+	read FaceCut: number,
+	read Face: FaceShape,
+	read Text: TextShape,
+}
+
+export type TextSize = { read Height: number, read Size: number, read Stroke: number }
+
+local frozen = table.freeze
+
+local function shine(turn: number, ...: number): Shine
+	return frozen({ Turn = turn, Bands = frozen({ ... }) })
+end
+
+local function face(
+	corner: number,
+	finish: "studs" | "gloss" | "plain",
+	shines: { Shine }
+): FaceShape
+	local shape: FaceShape =
+		{ Corner = corner, Studs = finish == "studs", Gloss = finish == "gloss", Shines = shines }
+	return frozen(shape)
+end
+
+local HUD_FONT = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy)
+local HEAVY_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+local BOLD_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
+
+local STUD_SHINES = {
+	shine(60.57, 0.326, 0.391, 0.74, 0.538, 0.572, 0.76, 0.641, 0.694, 0.79),
+	shine(60.57, 0.448, 0.494, 0.92),
+}
+local GLOSSY_SHINES = { shine(62.2, 0.28, 0.33, 0.8, 0.34, 0.35, 0.82, 0.54, 0.58, 0.84) }
+local CHUNKY_SHINES = { shine(34.14, 0.002, 0.239, 0.86, 0.242, 0.28, 0.86) }
+local HEADER_SHINES = {
+	shine(78.61, 0.287, 0.301, 0.74, 0.304, 0.306, 0.69, 0.317, 0.326, 0.79),
+	shine(78.61, 0.31, 0.316, 0.93, 0.363, 0.369, 0.93, 0.415, 0.422, 0.93),
+}
+
+-- Stud is the button of the HUD and the menus, Glossy the one that buys, Chunky the one of
+-- the header of a window. The label of a glossy face has no offset copy.
+local BUTTONS: { [string]: ButtonShape } = {
+	Stud = frozen({
+		Size = Vector2.new(179, 65),
+		Corner = 0,
+		Lip = 4,
+		FaceCut = 8,
+		Face = face(0, "studs", STUD_SHINES),
+		Text = frozen({ Font = HUD_FONT, Size = 30, Stroke = 3, Lift = 3 }),
+	}),
+	Glossy = frozen({
+		Size = Vector2.new(142, 49),
+		Corner = 5,
+		Lip = 8,
+		FaceCut = 7,
+		Face = face(3, "gloss", GLOSSY_SHINES),
+		Text = frozen({ Font = HEAVY_FONT, Size = 32, Stroke = 2.6, Lift = 3 }),
+	}),
+	Chunky = frozen({
+		Size = Vector2.new(146, 56),
+		Corner = 6,
+		Lip = 10,
+		FaceCut = 8,
+		Face = face(4, "plain", CHUNKY_SHINES),
+		Text = frozen({ Font = HEAVY_FONT, Size = 31, Stroke = 3, Lift = 1 }),
+	}),
+}
+frozen(BUTTONS)
+
+local TEXT_SIZES: { [string]: TextSize } = {
+	small = frozen({ Height = 22, Size = 16, Stroke = 2 }),
+	body = frozen({ Height = 30, Size = 22, Stroke = 2.6 }),
+	title = frozen({ Height = 60, Size = 50, Stroke = 4 }),
+}
+frozen(TEXT_SIZES)
+
+-- Pixels on the reference screen; a number below 1 is a fraction of the piece or a transparency.
+local Sizes = frozen({
+	-- The reference screen and how far a layer may shrink or grow away from it.
+	Reference = Vector2.new(1050, 620),
+	MinScale = 0.52,
+	MaxScale = 1.18,
+	-- The smallest area a finger hits reliably.
+	MinTouch = 44,
+	Outline = 2,
+	-- How far below a label its offset copy sits.
+	TextOffset = 2,
+	Bevel = frozen({ Inset = 2, Stroke = 1, Fade = 0.3, Faint = 0.72 }),
+	-- The glow line under a face: strong in the theme's own color, faint in white.
+	Glow = frozen({ Height = 2, Fade = 0.25, Faint = 0.6 }),
+	Studs = frozen({ Tile = 56, Turn = 55, Fade = 0.45, Flat = 0.82 }),
+	-- A glossy face runs diagonally under a classic gloss.
+	Gloss = frozen({ Height = 0.55, Fade = 0.8, Turn = 28 }),
+	Focus = frozen({ Stroke = 3, Gap = 4 }),
+	Buttons = BUTTONS,
+	-- The icon of a button is a tilted sticker at its left; the label takes the rest.
+	ButtonIcon = frozen({ Size = 0.74, Center = 0.58, Tilt = -8, Lift = 2 }),
+	ButtonText = frozen({ Start = 1.05, Height = 0.62, Padding = 9, DisabledFade = 0.45 }),
+	Text = TEXT_SIZES,
+	Window = frozen({ Size = Vector2.new(640, 470), Header = 78, Corner = 4, BodyFade = 0.5 }),
+	WindowLine = frozen({ Stroke = 1.5, Fade = 0.62, Rise = 21 }),
+	WindowIcon = frozen({ Size = 96, Tilt = -10, Overflow = 14 }),
+	WindowTitle = frozen({ Start = 86, Padding = 24 }),
+	-- `Order` puts the close button after the content when the gamepad focus enters a window.
+	WindowClose = frozen({ Size = 55, Inset = 41, Lift = 2, Order = 100 }),
+	HeaderFace = face(2, "studs", HEADER_SHINES),
+	Bar = frozen({ Size = Vector2.new(240, 30), Corner = 6, Stroke = 2.5, LineFade = 0.45 }),
+	BarGloss = frozen({ Height = 0.28, Inset = 3, Fade = 0.55 }),
+	BarPulse = frozen({ Stroke = 2, Fade = 0.35 }),
+	Slot = frozen({ Size = 80, Stroke = 3, Line = 1.4, LineFade = 0.15, Inset = 8, Fade = 0.35 }),
+	SlotContent = frozen({ Icon = 0.62, Lift = 0.06, Tint = 0.6, Rays = 1.6, RaysFade = 0.45 }),
+	SlotQuantity = frozen({ Width = 44, Height = 20, Inset = 6, Size = 15, Stroke = 2.4 }),
+	IconTile = frozen({ Corner = 0.22, Stroke = 2, Letter = 0.6 }),
+	Toast = frozen({ Size = Vector2.new(360, 52), Rows = 3, Gap = 8, Top = 16, ZIndex = 100 }),
+	ToastPanel = frozen({ Corner = 6, Stroke = 3, Padding = 14, LineFade = 0.35 }),
+})
+
+local Motion = frozen({
+	-- An instant press and a springy release are the feel of the style.
+	Hover = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	Press = TweenInfo.new(0.05, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	Release = TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+	HoverScale = 1.05,
+	PressScale = 0.92,
+	-- A window bounces in from below and leaves faster than it came.
+	WindowOpen = TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+	WindowSlide = TweenInfo.new(0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+	WindowClose = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+	Window = frozen({ OpenScale = 0.86, CloseScale = 0.88, OpenOffset = 24, CloseOffset = 18 }),
+	-- Degrees per second of everything that spins.
+	SpinSpeed = 20,
+	-- A pulse grows a scale or a stroke by a fraction, at `Speed` radians per second.
+	Pulse = frozen({ Scale = 0.08, Stroke = 0.5, Speed = 4 }),
+	-- A label pops when its text changes.
+	Pop = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+	PopScale = 1.1,
+	ToastIn = TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+	ToastOut = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+	Toast = frozen({ InScale = 0.6, OutScale = 0.5, Seconds = 3.2 }),
+})
+
+local Fonts = frozen({
+	-- The HUD and the labels of the stud buttons.
+	Hud = HUD_FONT,
+	-- Everything inside a window.
+	Heavy = HEAVY_FONT,
+	-- Descriptions: the only text that breathes.
+	Bold = BOLD_FONT,
+})
+
+return frozen({
+	Colors = Palette.Colors,
+	ButtonThemes = Palette.ButtonThemes,
+	Rarities = Palette.Rarities,
+	Fonts = Fonts,
+	Sizes = Sizes,
+	Motion = Motion,
+})

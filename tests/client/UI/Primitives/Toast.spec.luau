@@ -1,0 +1,95 @@
+--!strict
+-- Tests for Toast: short messages that show on a stack built once and reuse its rows.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local Theme = require(UI.Theme)
+
+local Toast: typeof(require(UI.Primitives.Toast))
+local root: ScreenGui
+
+-- The texts of the toasts the player can see, in no particular order.
+local function visibleTexts(stack: Instance): { string }
+	local texts = {}
+	for _, row in stack:GetChildren() do
+		if row:IsA("GuiObject") and row.Visible then
+			local label = row:FindFirstChild("Text", true)
+			assert(label and label:IsA("TextLabel"), "expected a TextLabel named Text")
+			table.insert(texts, label.Text)
+		end
+	end
+	table.sort(texts)
+	return texts
+end
+
+beforeEach(function()
+	jest.resetModules()
+	Toast = require(UI.Primitives.Toast)
+	root = Stage.mount()
+end)
+
+afterEach(function()
+	root:Destroy()
+end)
+
+describe("Toast", function()
+	it("shows a message on the stack", function()
+		local toasts = Toast.new(root, {})
+		expect(visibleTexts(toasts.instance)).toEqual({})
+
+		Toast.show("Beast delivered", "good")
+
+		expect(visibleTexts(toasts.instance)).toEqual({ "Beast delivered" })
+	end)
+
+	it("reuses its rows: the oldest message gives way and no instance is created", function()
+		local toasts = Toast.new(root, {})
+		local before = #toasts.instance:GetDescendants()
+
+		for index = 1, Theme.Sizes.Toast.Rows + 1 do
+			Toast.show(`Message {index}`, "info")
+		end
+
+		local texts = visibleTexts(toasts.instance)
+		expect(#texts).toBe(Theme.Sizes.Toast.Rows)
+		expect(table.find(texts, "Message 1")).toBeNil()
+		expect(table.find(texts, `Message {Theme.Sizes.Toast.Rows + 1}`)).never.toBeNil()
+		expect(#toasts.instance:GetDescendants()).toBe(before)
+	end)
+
+	it("hides a message once its time is over", function()
+		local toasts = Toast.new(root, { seconds = 0.05 })
+
+		Toast.show("Short", "bad")
+
+		local function isEmpty(): boolean
+			return #visibleTexts(toasts.instance) == 0
+		end
+		expect(Stage.waitFor(isEmpty)).toBe(true)
+	end)
+
+	it("shows on the stack created last and nowhere without one", function()
+		local first = Toast.new(root, {})
+		local second = Toast.new(root, {})
+
+		Toast.show("Here", "info")
+		expect(visibleTexts(first.instance)).toEqual({})
+		expect(visibleTexts(second.instance)).toEqual({ "Here" })
+
+		second.destroy()
+		first.destroy()
+		Toast.show("Nowhere", "info")
+		expect(#root:GetChildren()).toBe(0)
+	end)
+end)

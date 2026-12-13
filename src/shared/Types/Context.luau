@@ -262,6 +262,12 @@ export type ClientDeps = {
 	-- a folder in a test. Optional for the tests of the other controllers; Input refuses to boot
 	-- without it.
 	read inputOwner: Instance?,
+	-- Under which instance App mounts the interface: the PlayerGui in the game, a folder in a
+	-- test. Optional for the tests of the controllers; App then mounts nothing.
+	read guiRoot: Instance?,
+	-- Fires before every rendered frame: `RunService.PreRender` in the game, a Signal that a test
+	-- fires by hand. It drives the one loop of UI/Motion; without it nothing spins or pulses.
+	read frame: FrameSignal?,
 }
 
 -- A controller that only has its lifecycle so far; filled the same way as ServerModule.
@@ -304,7 +310,30 @@ export type InputController = {
 }
 export type BeastViewController = ClientModule
 export type CarryController = ClientModule
-export type AppInterface = ClientModule
+
+-- What a mounted screen hands back: its root and the way to take it down.
+export type ScreenHandle = {
+	read instance: Instance,
+	read destroy: () -> (),
+}
+
+-- The HUD stays on screen while the player plays; a panel opens over it.
+export type ScreenLayer = "hud" | "panel"
+
+export type Screen = {
+	read name: string,
+	read layer: ScreenLayer,
+	-- Builds the screen under `parent`, the root of its layer, with the pieces of UI/Primitives.
+	read build: (parent: Instance, ctx: ClientContext) -> ScreenHandle,
+}
+
+export type AppInterface = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	-- The only place where a screen is registered: App mounts each one in its layer.
+	read screens: { Screen },
+}
 
 -- One field per client module, in the boot order of src/client/Main.client.luau.
 export type ClientContext = {

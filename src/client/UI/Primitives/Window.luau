@@ -1,0 +1,199 @@
+--!strict
+-- Window: the frame of every panel: a bright header with a title, a sticker icon and a close
+-- button, over a body of dark glass. It opens with a bounce and keeps the gamepad inside it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Assets = require(script.Parent.Parent.Assets)
+local Motion = require(script.Parent.Parent.Motion)
+local Theme = require(script.Parent.Parent.Theme)
+local Button = require(script.Parent.Button)
+local Face = require(script.Parent.Face)
+local Icon = require(script.Parent.Icon)
+local Layers = require(script.Parent.Layers)
+
+local COLORS = Theme.Colors
+local SIZES = Theme.Sizes
+local WINDOW = SIZES.Window
+local LINE = SIZES.WindowLine
+local ICON = SIZES.WindowIcon
+local TITLE = SIZES.WindowTitle
+local CLOSE = SIZES.WindowClose
+local CENTER = Vector2.new(0.5, 0.5)
+-- The header goes over the body and the line behind it.
+local HEADER_Z = 2
+
+export type Props = {
+	read title: string,
+	-- A key of Theme.Colors.Headers; "image" draws the header texture of Assets.
+	read header: string,
+	-- A key of Assets.Icons: a sticker that overflows the top left corner.
+	read icon: string?,
+	-- Called when the player closes the window with its close button.
+	read onClose: (() -> ())?,
+}
+
+export type Handle = {
+	-- Born hidden, centered and with the default size; a screen may resize and place it.
+	read instance: Frame,
+	-- Where the screen puts its content.
+	read body: Frame,
+	read closeButton: Button.Handle,
+	read open: () -> (),
+	-- Closes without calling `onClose`: whoever calls already knows.
+	read close: () -> (),
+	read destroy: () -> (),
+}
+
+local Window = {}
+
+local function buildBody(content: Frame): Frame
+	local outline = SIZES.Outline
+	-- A second, thinner frame that peeks out behind the header.
+	local line = Layers.frame("BodyLine", content)
+	line.Position = UDim2.fromOffset(outline + 1, WINDOW.Header - LINE.Rise)
+	line.Size = UDim2.new(1, -2 * (outline + 1) - 3, 1, LINE.Rise - WINDOW.Header - 4)
+	Layers.stroke(line, COLORS.White, LINE.Stroke, LINE.Fade)
+
+	local body = Layers.frame("Body", content)
+	body.BackgroundTransparency = WINDOW.BodyFade
+	body.BackgroundColor3 = COLORS.Body
+	body.Position = UDim2.fromOffset(outline, WINDOW.Header)
+	body.Size = UDim2.new(1, -2 * outline - 1, 1, -WINDOW.Header - outline)
+	Layers.corner(body, outline)
+	Layers.stroke(body, COLORS.BodyStroke, outline)
+	return body
+end
+
+local function buildHeader(content: Frame, props: Props): Frame
+	local gradient = COLORS.Headers[props.header]
+	if gradient == nil then
+		error(`Window: unknown header "{props.header}"`, 3)
+	end
+	local outline = SIZES.Outline
+	local header = Layers.frame("Header", content)
+	header.BackgroundTransparency = 0
+	header.BackgroundColor3 = COLORS.HeaderBase
+	header.Size = UDim2.new(1, 0, 0, WINDOW.Header)
+	header.ZIndex = HEADER_Z
+	Layers.corner(header, WINDOW.Corner)
+
+	local face = Face.new(header, SIZES.HeaderFace, { Face = gradient, Outline = COLORS.Black })
+	face.group.Position = UDim2.fromOffset(outline, outline)
+	face.group.Size = UDim2.new(1, -2 * outline, 1, -2 * outline)
+	if props.header == "image" then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Texture"
+		image.BackgroundTransparency = 1
+		image.Image = Assets.Textures.Header
+		image.Size = UDim2.fromScale(1, 1)
+		image.ZIndex = Layers.Z.Studs
+		image.Parent = face.group
+	end
+	return header
+end
+
+-- The title, between the sticker and the close button.
+local function buildTitle(header: Frame, props: Props)
+	local left = if props.icon then TITLE.Start else TITLE.Padding
+	local title = Layers.text(header, {
+		name = "Title",
+		text = props.title,
+		font = Theme.Fonts.Heavy,
+		size = SIZES.Text.title.Size,
+		stroke = SIZES.Text.title.Stroke,
+		tint = COLORS.StrokeTitle,
+		extruded = false,
+		align = Enum.TextXAlignment.Left,
+	})
+	title.box.AnchorPoint = Vector2.new(0, 0.5)
+	title.box.Position = UDim2.new(0, left, 0.5, 0)
+	title.box.Size = UDim2.new(1, -(left + 2 * CLOSE.Inset), 0, SIZES.Text.title.Height)
+end
+
+local function buildIcon(header: Frame, name: string): Icon.Handle
+	local icon = Icon.new(header, { name = name, size = ICON.Size })
+	icon.instance.Position = UDim2.fromOffset(-ICON.Overflow, -ICON.Overflow)
+	icon.instance.Rotation = ICON.Tilt
+	icon.instance.ZIndex = Layers.Z.Sticker
+	return icon
+end
+
+local function buildClose(header: Frame, onActivated: () -> ()): Button.Handle
+	local close = Button.new(header, {
+		text = "X",
+		theme = "close",
+		style = "Chunky",
+		onActivated = onActivated,
+	})
+	close.instance.Name = "Close"
+	close.instance.AnchorPoint = CENTER
+	close.instance.Position = UDim2.new(1, -CLOSE.Inset, 0.5, -CLOSE.Lift)
+	close.instance.Size = UDim2.fromOffset(CLOSE.Size, CLOSE.Size)
+	close.instance.ZIndex = Layers.Z.Sticker
+	close.instance.SelectionOrder = CLOSE.Order
+	return close
+end
+
+-- The window and, inside it, what slides and scales when it opens and closes.
+local function buildRoot(): (Frame, Frame, UIScale)
+	local frame = Layers.frame("Window", nil)
+	frame.AnchorPoint = CENTER
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.Size = UDim2.fromOffset(WINDOW.Size.X, WINDOW.Size.Y)
+	frame.Visible = false
+	-- The gamepad moves among what is inside the window and does not leave it.
+	frame.SelectionGroup = true
+	frame.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+	frame.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	local content = Layers.frame("Content", frame)
+	content.AnchorPoint = CENTER
+	content.Position = UDim2.fromScale(0.5, 0.5)
+	local scale = Instance.new("UIScale")
+	scale.Name = "Scale"
+	scale.Parent = content
+	return frame, content, scale
+end
+
+-- Creates the window under `parent`, hidden, and returns its handle. Throws for an unknown
+-- header or icon.
+function Window.new(parent: Instance, props: Props): Handle
+	local trove = Trove.new()
+	local frame, content, scale = buildRoot()
+	trove:Add(frame)
+	local target: Motion.WindowTarget =
+		{ instance = frame, content = content, scale = scale, trove = trove }
+	local body = buildBody(content)
+	local header = buildHeader(content, props)
+	buildTitle(header, props)
+	if props.icon then
+		Layers.own(trove, buildIcon(header, props.icon))
+	end
+	local closeButton = buildClose(header, function()
+		Motion.closeWindow(target)
+		if props.onClose then
+			props.onClose()
+		end
+	end)
+	Layers.own(trove, closeButton)
+	frame.Parent = parent
+
+	return table.freeze({
+		instance = frame,
+		body = body,
+		closeButton = closeButton,
+		open = function()
+			Motion.openWindow(target)
+		end,
+		close = function()
+			Motion.closeWindow(target)
+		end,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return Window

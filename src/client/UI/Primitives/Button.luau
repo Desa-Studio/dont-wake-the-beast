@@ -1,0 +1,167 @@
+--!strict
+-- Button: the chunky button of the interface, in three styles. Stud is the button of the HUD
+-- and the menus, Glossy the one that buys, Chunky the one in the header of a window. It grows
+-- under the pointer or the gamepad focus, drops on a press and fades when disabled.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Motion = require(script.Parent.Parent.Motion)
+local Theme = require(script.Parent.Parent.Theme)
+local Face = require(script.Parent.Face)
+local Icon = require(script.Parent.Icon)
+local Layers = require(script.Parent.Layers)
+
+local COLORS = Theme.Colors
+local SIZES = Theme.Sizes
+local ICON = SIZES.ButtonIcon
+local TEXT = SIZES.ButtonText
+
+export type Props = {
+	read text: string,
+	-- A key of Theme.ButtonThemes.
+	read theme: string,
+	read style: Theme.ButtonStyle,
+	-- A key of Assets.Icons: a tilted sticker at the left of the label.
+	read icon: string?,
+	read onActivated: () -> (),
+}
+
+export type Handle = {
+	-- Born with the size of its style; a screen may resize and place it, never under 44 px.
+	read instance: ImageButton,
+	read setText: (text: string) -> (),
+	read setDisabled: (disabled: boolean) -> (),
+	read setTheme: (theme: string) -> (),
+	-- What the engine events call, so a screen or a test can drive the button without input.
+	read activate: () -> (),
+	read hover: (over: boolean) -> (),
+	read press: () -> (),
+	read release: () -> (),
+	read destroy: () -> (),
+}
+
+-- The layers that change after the button is built.
+type Parts = {
+	body: Frame,
+	lip: UIGradient,
+	face: Face.Parts,
+	text: Layers.Text,
+}
+
+local Button = {}
+
+local function themeOf(name: string): Theme.ButtonTheme
+	local theme = Theme.ButtonThemes[name]
+	if theme == nil then
+		error(`Button: unknown theme "{name}"`, 3)
+	end
+	return theme
+end
+
+-- The label, in the space the icon leaves. Its box follows the button when a screen resizes it.
+local function buildText(body: Frame, props: Props, shape: Theme.ButtonShape): Layers.Text
+	local theme = themeOf(props.theme)
+	local text = Layers.text(body, {
+		name = "Text",
+		text = props.text,
+		font = shape.Text.Font,
+		size = shape.Text.Size,
+		stroke = shape.Text.Stroke,
+		tint = theme.Text,
+		extruded = not shape.Face.Gloss,
+	})
+	local left = if props.icon then math.floor(shape.Size.Y * TEXT.Start) else TEXT.Padding
+	text.box.AnchorPoint = Vector2.new(0, 0.5)
+	text.box.Position = UDim2.new(0, left, 0.5, -shape.Text.Lift)
+	text.box.Size = UDim2.new(1, -(left + TEXT.Padding), TEXT.Height, 0)
+	return text
+end
+
+local function buildIcon(body: Frame, name: string, shape: Theme.ButtonShape): Icon.Handle
+	local height = shape.Size.Y
+	local icon = Icon.new(body, { name = name, size = math.floor(height * ICON.Size) })
+	icon.instance.AnchorPoint = Vector2.new(0.5, 0.5)
+	icon.instance.Position = UDim2.new(0, math.floor(height * ICON.Center), 0.5, -ICON.Lift)
+	icon.instance.Rotation = ICON.Tilt
+	icon.instance.ZIndex = Layers.Z.Icon
+	return icon
+end
+
+-- The body is the outline; over it go the lip that gives the thickness and the face.
+local function build(body: Frame, props: Props, shape: Theme.ButtonShape): Parts
+	local theme = themeOf(props.theme)
+	local outline = SIZES.Outline
+	body.BackgroundTransparency = 0
+	body.BackgroundColor3 = theme.Outline
+	Layers.corner(body, shape.Corner)
+
+	local lipFrame = Layers.frame("Lip", body)
+	lipFrame.Position = UDim2.new(0, outline, 1, -(shape.Lip + outline))
+	lipFrame.Size = UDim2.new(1, -2 * outline, 0, shape.Lip)
+	Layers.corner(lipFrame, shape.Face.Corner)
+	local lip = Layers.paint(lipFrame, theme.Lip)
+
+	local face = Face.new(body, shape.Face, theme)
+	face.group.Position = UDim2.fromOffset(outline, outline)
+	face.group.Size = UDim2.new(1, -2 * outline, 1, -shape.FaceCut)
+
+	return { body = body, lip = lip, face = face, text = buildText(body, props, shape) }
+end
+
+local function recolor(parts: Parts, theme: Theme.ButtonTheme)
+	parts.body.BackgroundColor3 = theme.Outline
+	parts.lip.Color = theme.Lip
+	Face.recolor(parts.face, theme)
+	Layers.tint(parts.text, theme.Text)
+end
+
+-- Creates the button under `parent` and returns its handle. Throws for an unknown theme or icon.
+function Button.new(parent: Instance, props: Props): Handle
+	local shape = SIZES.Buttons[props.style]
+	local trove = Trove.new()
+	local pressable = Layers.pressable("Button", shape.Size, shape.Corner)
+	local button: ImageButton = trove:Add(pressable.button)
+	trove:Add(pressable.ring)
+	local parts = build(pressable.body, props, shape)
+	if props.icon then
+		Layers.own(trove, buildIcon(pressable.body, props.icon, shape))
+	end
+	local motion = Motion.bindButton({ instance = button, scale = pressable.scale, trove = trove })
+
+	local function activate()
+		if button.Active then
+			motion.tap()
+			props.onActivated()
+		end
+	end
+	trove:Connect(button.Activated, activate)
+	button.Parent = parent
+
+	return table.freeze({
+		instance = button,
+		setText = function(text: string)
+			Layers.write(parts.text, text)
+		end,
+		setDisabled = function(disabled: boolean)
+			button.Active = not disabled
+			button.Selectable = not disabled
+			parts.face.group.GroupTransparency = if disabled then TEXT.DisabledFade else 0
+			parts.text.front.TextColor3 = if disabled then COLORS.TextDisabled else COLORS.White
+			if disabled then
+				motion.reset()
+			end
+		end,
+		setTheme = function(theme: string)
+			recolor(parts, themeOf(theme))
+		end,
+		activate = activate,
+		hover = motion.hover,
+		press = motion.press,
+		release = motion.release,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return Button
