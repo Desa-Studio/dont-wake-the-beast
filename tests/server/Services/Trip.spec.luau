@@ -26,6 +26,8 @@ type Session = Context.Session
 local SPECIES = "meadow_common"
 -- Where the test beasts sleep, far from every plot.
 local MEADOW = Vector3.new(0, 3, -200)
+-- The height at which a beast rests on the ground.
+local MEADOW_GROUND = 1
 -- The delivery check runs five times per second.
 local CHECK_SECONDS = 0.2
 
@@ -316,14 +318,37 @@ describe("Trip delivery aftermath", function()
 end)
 
 describe("Trip when a player leaves", function()
-	it("leaves a carried beast loose and forgets the cargo", function()
+	it("leaves a carried beast loose on the ground where the player was", function()
 		local beastId = Beasts.spawn(SPECIES, MEADOW)
 		local player, session = enter(8000000001, MEADOW + Vector3.new(2, 0, 0))
 		capture(session, beastId)
+		moveTo(player, Vector3.new(20, 3, -150))
 
 		players:leave(player)
 
 		expect(stateOf(beastId)).toBe("Loose")
 		expect(Trip.cargoOf(session)).toEqual({})
+		local record = Beasts.get(beastId)
+		assert(record, "expected the beast")
+		expect(record.position.X).toBe(20)
+		expect(record.position.Z).toBe(-150)
+		-- On the ground, like the beasts that sleep, not at the height of the player's chest.
+		expect(record.position.Y).toBe(MEADOW_GROUND)
+	end)
+
+	it("lets another player catch the loose beast, with the shorter hold", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local leaver, leaving = enter(8000000001, MEADOW + Vector3.new(2, 0, 0))
+		capture(leaving, beastId)
+		players:leave(leaver)
+		local _, session = enter(8000000002, MEADOW + Vector3.new(4, 0, 0))
+
+		expect(act(session, "CaptureStart", { beastId = beastId }).ok).toBe(true)
+		clock:advance(1.5)
+		local finished = act(session, "CaptureFinish", { beastId = beastId })
+
+		expect(finished.ok).toBe(true)
+		expect(stateOf(beastId)).toBe("Carried")
+		expect(Trip.cargoOf(session)).toEqual({ beastId })
 	end)
 end)

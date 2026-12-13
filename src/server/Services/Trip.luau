@@ -8,6 +8,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
@@ -93,7 +94,9 @@ local function captureFinish(session: Session, args: ActionArgs): ActionResult
 	end
 	pendings[session] = nil
 	local code = refusal(session, pending.beastId)
-	if code or not ctx.Beasts.apply(pending.beastId, "Captured") then
+	-- A sleeping beast is captured; one that somebody lost is caught again.
+	local event: Beast.Event = if beast and beast.state == "Loose" then "Caught" else "Captured"
+	if code or not ctx.Beasts.apply(pending.beastId, event) then
 		return Result.fail(code or "not_available")
 	end
 	table.insert(cargos[session], pending.beastId)

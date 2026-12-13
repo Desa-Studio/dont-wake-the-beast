@@ -227,7 +227,7 @@ export type BeastsService = {
 	read all: () -> { Beast.Record },
 	-- Moves the beast along an event if Rules/BeastFsm allows it; false, and no change, if not.
 	read apply: (beastId: string, event: Beast.Event) -> boolean,
-	-- Records where a beast is now.
+	-- Puts a beast down on the ground at a position.
 	read moveTo: (beastId: string, position: Vector3) -> (),
 }
 

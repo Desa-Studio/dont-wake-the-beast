@@ -172,14 +172,16 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 	return true
 end
 
--- Records where a beast is now, for the beasts that are put down somewhere else.
+-- Puts a beast down at `position`, on the ground: only where it is on the map counts, not the
+-- height of whoever was carrying it.
 function Beasts.moveTo(beastId: string, position: Vector3)
 	local record = records[beastId]
 	if record then
-		record.position = position
+		local onGround = Vector3.new(position.X, GROUND_HEIGHT, position.Z)
+		record.position = onGround
 		local model = models[beastId]
 		if model then
-			model:PivotTo(CFrame.new(position))
+			model:PivotTo(CFrame.new(onGround))
 		end
 	end
 end
