@@ -2,6 +2,8 @@
 -- ClientContext: what a client module sees of its peers through `ctx`. Each controller, the
 -- client state and App check themselves against their interface type here where they return.
 local Beast = require(script.Parent.Beast)
+local BiomeTypes = require(script.Parent.Biome)
+local CartTypes = require(script.Parent.Cart)
 local Context = require(script.Parent.Context)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
@@ -199,7 +201,12 @@ export type ProgressControlsController = ClientModule & {
 	read Refused: Signal<string>,
 }
 
-export type PanelName = "Pen" | "Upgrades" | "FullPen" | "Rebirth"
+-- What the cart HUD reads and asks for, and what the biomes panel and the Legendary announcement
+-- read and ask for: their functions are in Types/Cart and Types/Biome.
+export type CartControlsController = ClientModule & CartTypes.CartControlsApi
+export type BiomeControlsController = ClientModule & BiomeTypes.BiomeControlsApi
+
+export type PanelName = "Pen" | "Upgrades" | "FullPen" | "Rebirth" | "Biomes"
 
 -- Which panel is open: at most one at a time.
 export type PanelControlsController = ClientModule & {
@@ -215,6 +222,10 @@ export type PenViewController = ClientModule
 
 -- Draws each treadmill's belt moving and the player who trains on it running in place.
 export type TreadmillViewController = ClientModule
+
+-- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
+export type CartViewController = ClientModule
+export type WildBeastViewController = ClientModule
 
 export type EffectsController = ClientModule
 export type AudioController = ClientModule
@@ -253,9 +264,13 @@ export type ClientContext = {
 	read TripControls: TripControlsController,
 	read EconomyControls: EconomyControlsController,
 	read ProgressControls: ProgressControlsController,
+	read CartControls: CartControlsController,
+	read BiomeControls: BiomeControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read TreadmillView: TreadmillViewController,
+	read CartView: CartViewController,
+	read WildBeastView: WildBeastViewController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read App: AppInterface,

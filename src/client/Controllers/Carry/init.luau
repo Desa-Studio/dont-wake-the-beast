@@ -35,8 +35,10 @@ type Capture = {
 
 local MAX_FINISH_ATTEMPTS = 2
 -- The refusals the player is told about. A beast that is not available any more was caught by
--- somebody else only when it lay loose; a sleeping one is simply gone from reach.
-local TOLD: { [string]: boolean } = { not_available = true, lost_it = true, noticed = true }
+-- somebody else only when it lay loose; a sleeping one is simply gone from reach. `locked`: the
+-- beast sleeps in a biome the player has not opened (decision D78).
+local TOLD: { [string]: boolean } =
+	{ not_available = true, lost_it = true, noticed = true, locked = true }
 table.freeze(TOLD)
 
 local capturableChanged: Signal<boolean> = Signal.new()

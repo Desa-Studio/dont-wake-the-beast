@@ -8,8 +8,11 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Gallery = require(script.Parent.Gallery)
+local Announcement = require(script.Parent.Hud.Announcement)
+local BarrierHint = require(script.Parent.Hud.BarrierHint)
 local CalmButton = require(script.Parent.Hud.CalmButton)
 local CaptureButton = require(script.Parent.Hud.CaptureButton)
+local CartHud = require(script.Parent.Hud.CartHud)
 local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
@@ -19,6 +22,7 @@ local SprintButton = require(script.Parent.Hud.SprintButton)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
 local Motion = require(script.Parent.Motion)
+local BiomesPanel = require(script.Parent.Panels.BiomesPanel)
 local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
 local PenPanel = require(script.Parent.Panels.PenPanel)
 local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
@@ -57,11 +61,15 @@ local screens: { Screen } = {
 	{ name = "SpeedCounter", layer = "hud", build = SpeedCounter.build },
 	{ name = "TreadmillPrompt", layer = "hud", build = TreadmillPrompt.build },
 	{ name = "EnergyDrinkButton", layer = "hud", build = EnergyDrinkButton.build },
+	{ name = "CartHud", layer = "hud", build = CartHud.build },
+	{ name = "BarrierHint", layer = "hud", build = BarrierHint.build },
+	{ name = "Announcement", layer = "hud", build = Announcement.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
 	{ name = "UpgradesPanel", layer = "panel", build = UpgradesPanel.build },
 	{ name = "FullPenPrompt", layer = "panel", build = FullPenPrompt.build },
 	{ name = "RebirthPanel", layer = "panel", build = RebirthPanel.build },
+	{ name = "BiomesPanel", layer = "panel", build = BiomesPanel.build },
 	{
 		name = "Toasts",
 		layer = "panel",

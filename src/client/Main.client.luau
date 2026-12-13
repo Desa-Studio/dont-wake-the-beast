@@ -13,6 +13,9 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local Controllers = script.Parent.Controllers
 local BeastView = require(Controllers.BeastView)
+local BiomeControls = require(Controllers.BiomeControls)
+local CartControls = require(Controllers.CartControls)
+local CartView = require(Controllers.CartView)
 local Carry = require(Controllers.Carry)
 local Audio = require(Controllers.Audio)
 local EconomyControls = require(Controllers.EconomyControls)
@@ -24,6 +27,7 @@ local PenView = require(Controllers.PenView)
 local ProgressControls = require(Controllers.ProgressControls)
 local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
+local WildBeastView = require(Controllers.WildBeastView)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
 local Assets = require(script.Parent.UI.Assets)
@@ -39,9 +43,13 @@ local MODULES: { Lifecycle.Module } = {
 	TripControls,
 	EconomyControls,
 	ProgressControls,
+	CartControls,
+	BiomeControls,
 	PanelControls,
 	PenView,
 	TreadmillView,
+	CartView,
+	WildBeastView,
 	Effects,
 	Audio,
 	App,
@@ -102,9 +110,13 @@ local expected: ClientContext.ClientContext = {
 	TripControls = TripControls,
 	EconomyControls = EconomyControls,
 	ProgressControls = ProgressControls,
+	CartControls = CartControls,
+	BiomeControls = BiomeControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
 	TreadmillView = TreadmillView,
+	CartView = CartView,
+	WildBeastView = WildBeastView,
 	Effects = Effects,
 	Audio = Audio,
 	App = App,

@@ -86,3 +86,34 @@ describe("App.screens of the progress", function()
 		expect(layers.RebirthPanel).toBe("panel")
 	end)
 end)
+
+describe("App.screens of the carts and the biomes", function()
+	it(
+		"registers the cart HUD after the progress HUD and the biomes panel before the toasts",
+		function()
+			local expected = {
+				"EnergyDrinkButton",
+				"CartHud",
+				"BarrierHint",
+				"Announcement",
+				"RebirthPanel",
+				"BiomesPanel",
+				"Toasts",
+			}
+			local found = {}
+			local layers: { [string]: ClientContext.ScreenLayer } = {}
+			for _, screen in App.screens do
+				layers[screen.name] = screen.layer
+				if table.find(expected, screen.name) then
+					table.insert(found, screen.name)
+				end
+			end
+
+			expect(found).toEqual(expected)
+			for _, name in { "CartHud", "BarrierHint", "Announcement" } do
+				expect(layers[name]).toBe("hud")
+			end
+			expect(layers.BiomesPanel).toBe("panel")
+		end
+	)
+end)
