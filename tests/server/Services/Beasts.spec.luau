@@ -54,6 +54,16 @@ describe("Beasts.spawn", function()
 		})
 	end)
 
+	it("keeps the mutation it is given in the beast's record, and rolls none itself", function()
+		boot(false)
+
+		local golden = Beasts.spawn(SPECIES, Vector3.zero, "Golden")
+		local plain = Beasts.spawn(SPECIES, Vector3.zero)
+
+		expect(assert(Beasts.get(golden)).mutation).toBe("Golden")
+		expect(assert(Beasts.get(plain)).mutation).toBeNil()
+	end)
+
 	it("gives every beast its own id", function()
 		boot(false)
 

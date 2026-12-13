@@ -30,6 +30,10 @@ export type ServerDeps = {
 	-- instant a client computes with, such as a sleep bar's, is measured on it (decision D53).
 	-- Without it, whoever needs it falls back on `clock`.
 	read serverTime: (() -> number)?,
+	-- Seconds since the Unix epoch, `os.time` in the game: when the pen was last settled is saved
+	-- on it (decision D63). Optional because only Pen needs it, and Pen refuses to boot without it:
+	-- no other clock gives a time that means the same on the next server.
+	read wallTime: (() -> number)?,
 	-- The seed of the server's randomness, such as where beasts spawn. Without it, 1.
 	read seed: number?,
 	-- Fires once per frame: `RunService.Heartbeat` in the game, a Signal that a test fires by hand.

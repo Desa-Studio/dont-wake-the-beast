@@ -26,8 +26,11 @@ local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
 local PlayerInput = require(Services.PlayerInput)
+local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
 local Trip = require(Services.Trip)
+local Upgrades = require(Services.Upgrades)
+local Wallet = require(Services.Wallet)
 local World = require(Services.World)
 
 -- Broken config stops the boot here, naming each problem, before the profile store or any module
@@ -45,10 +48,13 @@ local MODULES: { Lifecycle.Module } = {
 	NetRouter,
 	PlayerStateSync,
 	Persistence,
+	Wallet,
+	Upgrades,
 	Movement,
 	World,
 	Hazards,
 	Beasts,
+	Pen,
 	Trip,
 	DevTools,
 }
@@ -70,6 +76,10 @@ local deps: Context.ServerDeps = {
 	-- The clock every client shares with the server (decision D53).
 	serverTime = function()
 		return Workspace:GetServerTimeNow()
+	end,
+	-- Seconds since the Unix epoch in UTC: when a pen was last settled is saved on it (D63).
+	wallTime = function()
+		return os.time()
 	end,
 	seed = Random.new():NextInteger(1, SEED_MAX),
 	frame = RunService.Heartbeat,
@@ -96,10 +106,13 @@ local expected: Context.ServerContext = {
 	NetRouter = NetRouter,
 	PlayerStateSync = PlayerStateSync,
 	Persistence = Persistence,
+	Wallet = Wallet,
+	Upgrades = Upgrades,
 	Movement = Movement,
 	World = World,
 	Hazards = Hazards,
 	Beasts = Beasts,
+	Pen = Pen,
 	Trip = Trip,
 	DevTools = DevTools,
 }

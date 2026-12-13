@@ -96,15 +96,33 @@ function World.plotOf(session: Session): number?
 	return plotOfSession[session]
 end
 
--- Whether `position` is inside the delivery zone of the plot of `session`. The zone of another
--- player's plot does not count. Only the place on the ground matters, not the height.
-function World.isInDeliveryZone(session: Session, position: Vector3): boolean
+-- Whether `position` is inside the zone that `pick` takes from the plot of `session`. The plot
+-- of another player does not count. Only the place on the ground matters, not the height.
+local function isInOwnZone(
+	session: Session,
+	position: Vector3,
+	pick: (plot: WorldLayout.Plot) -> WorldLayout.Zone
+): boolean
 	local index = World.plotOf(session)
 	if index == nil then
 		return false
 	end
-	local zone = WorldLayout.plot(index).delivery
+	local zone = pick(WorldLayout.plot(index))
 	return WorldLayout.inRectangle({ x = position.X, z = position.Z }, zone.center, zone.size)
+end
+
+-- Whether `position` is inside the delivery zone of the plot of `session`.
+function World.isInDeliveryZone(session: Session, position: Vector3): boolean
+	return isInOwnZone(session, position, function(plot)
+		return plot.delivery
+	end)
+end
+
+-- Whether `position` is on the collect plate of the plot of `session` (decision D62).
+function World.isOnCollectPlate(session: Session, position: Vector3): boolean
+	return isInOwnZone(session, position, function(plot)
+		return plot.plate
+	end)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

@@ -149,6 +149,12 @@ function DevTools.addBeast(player: Player): Result<number>
 	return Result.ok(#profile.beasts)
 end
 
+-- Adds 10,000 coins to the coins on the pen of `player` (conflict C14). Until R001-T037 fills it
+-- with Pen.credit it adds nothing and fails as a server without shortcuts does.
+function DevTools.addCoins(_player: Player): Result<number>
+	return Result.fail("disabled")
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.DevToolsService = DevTools
 

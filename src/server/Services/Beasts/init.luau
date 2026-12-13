@@ -51,13 +51,15 @@ local function copyOf(record: Record): Record
 	return table.clone(record)
 end
 
--- Makes a sleeping beast of a species that exists at `position` and returns its id.
-local function create(speciesId: string, position: Vector3): string
+-- Makes a sleeping beast of a species that exists at `position`, with `mutation` if any, and
+-- returns its id.
+local function create(speciesId: string, position: Vector3, mutation: Beast.Mutation?): string
 	made += 1
 	local id = ID_PREFIX .. made
 	local record: Record = {
 		id = id,
 		species = speciesId,
+		mutation = mutation,
 		state = "Sleeping",
 		position = position,
 	}
@@ -127,13 +129,14 @@ function Beasts.start()
 	connections:Connect(ctx.deps.frame, check)
 end
 
--- Makes a sleeping beast of `speciesId` at `position` and returns its id. Throws for a species
--- that Config/Beasts does not have.
-function Beasts.spawn(speciesId: string, position: Vector3): string
+-- Makes a sleeping beast of `speciesId` at `position` and returns its id. It has `mutation` when
+-- one is given and rolls none itself (decision D67). Throws for a species that Config/Beasts does
+-- not have.
+function Beasts.spawn(speciesId: string, position: Vector3, mutation: Beast.Mutation?): string
 	if not known(speciesId) then
 		error(`Beasts.spawn: the species "{speciesId}" is not in Config/Beasts`, 2)
 	end
-	return create(speciesId, position)
+	return create(speciesId, position, mutation)
 end
 
 -- A copy of the record of `beastId`, or nil for an id no beast has.

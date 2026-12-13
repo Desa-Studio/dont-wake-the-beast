@@ -5,6 +5,7 @@
 -- each service has its interface type here and checks itself against it where it returns.
 local Beast = require(script.Parent.Beast)
 local Deps = require(script.Parent.Deps)
+local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
@@ -108,6 +109,9 @@ export type DevToolsService = {
 	-- Fails with "disabled" where the server has no development shortcuts and with "not_ready"
 	-- when the player has no loaded profile.
 	read addBeast: (player: Player) -> Result.Result<number>,
+	-- Adds 10,000 coins to the coins on the player's pen and returns how many it holds now
+	-- (conflict C14). Fails as addBeast does.
+	read addCoins: (player: Player) -> Result.Result<number>,
 }
 export type MovementService = {
 	read name: string,
@@ -123,6 +127,8 @@ export type MovementService = {
 	read isSprinting: (session: Session) -> boolean,
 	-- Moves the character of the session to `to`, if it has one.
 	read teleport: (session: Session, to: CFrame) -> (),
+	-- Fires when the watch puts a player back where the server last saw them.
+	read PutBack: Signal<Session>,
 }
 export type WorldService = {
 	read name: string,
@@ -132,6 +138,8 @@ export type WorldService = {
 	read plotOf: (session: Session) -> number?,
 	-- Whether a position is inside the delivery zone of the session's own plot.
 	read isInDeliveryZone: (session: Session, position: Vector3) -> boolean,
+	-- Whether a position is on the collect plate of the session's own plot (decision D62).
+	read isOnCollectPlate: (session: Session, position: Vector3) -> boolean,
 }
 export type HazardsService = {
 	read name: string,
@@ -144,8 +152,9 @@ export type BeastsService = {
 	read name: string,
 	read init: (ctx: ServerContext) -> (),
 	read start: () -> (),
-	-- Makes a sleeping beast and returns its id. Throws for a species Config/Beasts does not have.
-	read spawn: (speciesId: string, position: Vector3) -> string,
+	-- Makes a sleeping beast, with the mutation it is given, and returns its id. It rolls no
+	-- mutation itself (decision D67). Throws for a species Config/Beasts does not have.
+	read spawn: (speciesId: string, position: Vector3, mutation: Beast.Mutation?) -> string,
 	-- A copy of the beast's record, or nil for an id no beast has.
 	read get: (beastId: string) -> Beast.Record?,
 	read all: () -> { Beast.Record },
@@ -188,6 +197,64 @@ export type TripService = {
 	read TripEnded: Signal<Session, TripTypes.EndReason>,
 }
 
+-- The only module that changes a player's coins.
+export type WalletService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	read balanceOf: (session: Session) -> number,
+	-- Adds `delta` to the balance and returns the new one. Fails, and changes nothing, when the
+	-- balance would go below 0 or the session has no profile.
+	read change: (
+		session: Session,
+		delta: number,
+		reason: Economy.CoinReason
+	) -> Result.Result<number>,
+	-- Fires after each change with the delta, its reason and the new balance.
+	read CoinsChanged: Signal<Session, number, Economy.CoinReason, number>,
+}
+
+-- The levels of the upgrades a player bought with coins and what they give.
+export type UpgradesService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	read levelOf: (session: Session, name: Economy.UpgradeName) -> number,
+	-- What the upgrade gives at the player's level, as Rules/UpgradeRules computes it.
+	read effect: (session: Session, name: Economy.UpgradeName) -> number,
+	-- Fires after a purchase with the upgrade and its new level.
+	read UpgradeBought: Signal<Session, Economy.UpgradeName, number>,
+}
+
+-- The pen of each player: its beasts, the coins they make and the plate that collects them.
+export type PenService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	read entriesOf: (session: Session) -> { Economy.PenEntry },
+	read capacityOf: (session: Session) -> number,
+	-- Puts a beast in the pen; false, and no change, when it is full.
+	read admit: (session: Session, entry: Economy.PenEntry) -> boolean,
+	-- Sells the beast at `index` when it is `expected` and returns the coins it paid.
+	read sell: (
+		session: Session,
+		index: number,
+		expected: Economy.PenEntry
+	) -> Result.Result<number>,
+	-- Brings the coins on the pen up to now at the current rate.
+	read settle: (session: Session) -> (),
+	read uncollectedOf: (session: Session) -> Economy.Uncollected,
+	-- Coins per second the pen makes now.
+	read rateOf: (session: Session) -> number,
+	-- Moves the whole coins on the pen to the balance and returns how many it moved.
+	read collect: (session: Session) -> number,
+	-- Adds `amount` coins to the coins on the pen.
+	read credit: (session: Session, amount: number) -> (),
+	read PenChanged: Signal<Session>,
+	-- Fires after a collect that moved coins, with how many.
+	read Collected: Signal<Session, number>,
+}
+
 -- Puts the game's input actions under every player; it only has its lifecycle.
 export type PlayerInputService = ServerModule
 
@@ -199,10 +266,13 @@ export type ServerContext = {
 	read NetRouter: NetRouterService,
 	read PlayerStateSync: PlayerStateSync,
 	read Persistence: PersistenceService,
+	read Wallet: WalletService,
+	read Upgrades: UpgradesService,
 	read Movement: MovementService,
 	read World: WorldService,
 	read Hazards: HazardsService,
 	read Beasts: BeastsService,
+	read Pen: PenService,
 	read Trip: TripService,
 	read DevTools: DevToolsService,
 }

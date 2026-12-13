@@ -6,6 +6,7 @@
 -- Watch looks for a move no walk explains (decision D57).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -17,13 +18,20 @@ local Watch = require(script.Watch)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
+type Signal<T...> = Packages.Signal<T...>
 
 local SCOPE = "Movement"
 local ROOT_NAME = "HumanoidRootPart"
 
+local putBack: Signal<Session> = Signal.new()
+
 local Movement = {}
 
 Movement.name = "Movement"
+
+-- Fires when the watch puts a player back where the server last saw them. It exists from sprint
+-- 3 on; R001-T101 makes the watch fire it.
+Movement.PutBack = putBack
 
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.

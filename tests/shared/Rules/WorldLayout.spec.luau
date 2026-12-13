@@ -86,6 +86,27 @@ describe("WorldLayout.plot zones", function()
 		end
 	end)
 
+	it("puts the collect plate beside the delivery zone, inside its plot", function()
+		local plot = WorldLayout.plot(1)
+		local plate = plot.plate
+
+		expect(plate.center).toEqual({ x = plot.origin.x + 16, z = 25 })
+		expect(plate.size).toEqual({ x = 6, z = 6 })
+		-- Two rectangles are apart when they are apart along x or along z.
+		local function apart(a: WorldLayout.Zone, b: WorldLayout.Zone): boolean
+			local dx = math.abs(a.center.x - b.center.x) - (a.size.x + b.size.x) / 2
+			local dz = math.abs(a.center.z - b.center.z) - (a.size.z + b.size.z) / 2
+			return dx > 0 or dz > 0
+		end
+		expect(apart(plate, plot.delivery)).toBe(true)
+		expect(apart(plate, { center = plot.treadmill, size = plot.treadmillSize })).toBe(true)
+		expect(math.abs(plate.center.x - plot.origin.x) + plate.size.x / 2 <= Config.PlotWidth / 2).toBe(
+			true
+		)
+		expect(plate.center.z - plate.size.z / 2 >= 0).toBe(true)
+		expect(plate.center.z + plate.size.z / 2 <= Config.PlotDepth).toBe(true)
+	end)
+
 	it("has a plot for every player of a full server", function()
 		expect(Game.MaxPlayers <= Config.PlotCount).toBe(true)
 	end)

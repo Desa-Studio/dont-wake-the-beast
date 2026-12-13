@@ -43,6 +43,9 @@ export type Harness = {
 	notices: { [Player]: { unknown } },
 	operations: number,
 	seed: number?,
+	-- Seconds since the Unix epoch: WALL_START plus the fake clock, so it moves with `step` and
+	-- `run`. It is the `deps.wallTime` of the services.
+	wallNow: () -> number,
 	-- What NetRouter handed to the transport: the entry point of a real client call.
 	answer: Answer?,
 }
@@ -54,20 +57,29 @@ local BOOT_ORDER = table.freeze({
 	"NetRouter",
 	"PlayerStateSync",
 	"Persistence",
+	"Wallet",
+	"Upgrades",
 	"Movement",
 	"World",
 	"Hazards",
 	"Beasts",
+	"Pen",
 	"Trip",
 })
 -- Where the fake clock starts.
 local CLOCK_START = 1000
+-- The Unix time the fake clock's 0 stands for: realistic, so that a `settledAt` hours back is still
+-- a time after 1970.
+local WALL_START = 1765000000
 -- The length of one frame, as the frame signal reports it.
 local FRAME_SECONDS = 1 / 60
 -- What `run` lets pass in each step: the pace of the delivery check of Trip.
 local RUN_STEP_SECONDS = 0.2
 
 local ServerHarness = {}
+
+-- The Unix time of the fake clock's 0, for a spec that builds a saved `settledAt`.
+ServerHarness.WALL_START = WALL_START
 
 -- The modules a harness can boot, by name. Built on each call, after the spec reset the modules,
 -- so that every boot gets fresh copies.
@@ -79,10 +91,13 @@ local function catalog(): { [string]: Lifecycle.Module }
 		NetRouter = require(Services.NetRouter),
 		PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync),
 		Persistence = require(Services.Persistence),
+		Wallet = require(Services.Wallet),
+		Upgrades = require(Services.Upgrades),
 		Movement = require(Services.Movement),
 		World = require(Services.World),
 		Hazards = require(Services.Hazards),
 		Beasts = require(Services.Beasts),
+		Pen = require(Services.Pen),
 		Trip = require(Services.Trip),
 		DevTools = require(Services.DevTools),
 	}
@@ -145,6 +160,9 @@ function ServerHarness.boot(options: Options?): Harness
 	}
 	-- Reason: `ctx` is filled below, once the modules have booted against the harness.
 	local harness = (h :: any) :: Harness
+	harness.wallNow = function(): number
+		return WALL_START + harness.clock:now()
+	end
 	local deps: Context.ServerDeps = {
 		players = h.players:asService(),
 		clock = function()
@@ -154,6 +172,7 @@ function ServerHarness.boot(options: Options?): Harness
 		serverTime = function()
 			return h.clock:now()
 		end,
+		wallTime = harness.wallNow,
 		seed = chosen.seed or 1,
 		frame = h.frame,
 		net = transportOf(harness),

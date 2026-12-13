@@ -16,6 +16,8 @@ export type Plot = {
 	read pen: Point,
 	read penSize: Point,
 	read delivery: Zone,
+	-- Where the owner collects the coins of the pen, beside the delivery zone (decision D62).
+	read plate: Zone,
 	read treadmill: Point,
 	read treadmillSize: Point,
 	read sign: Point,
@@ -37,6 +39,10 @@ local PEN_DEPTH = 0.75
 local TREADMILL_SHARE: Point = { x = 0.15, z = 0.2 }
 local DELIVERY_SHARE: Point = { x = 0.6, z = 0.12 }
 local PEN_SHARE: Point = { x = 0.65, z = 0.36 }
+-- The collect plate sits at the depth of the delivery zone, to its right: the zone reaches 0.3 of
+-- the width from the middle, and the plate takes 0.325..0.475 of it.
+local PLATE_RIGHT = 0.4
+local PLATE_SHARE: Point = { x = 0.15, z = 0.12 }
 -- The sign stands on the front edge, this far in from the left side and from the front.
 local SIGN_INSET = 4
 local SIGN_FRONT = 2
@@ -58,6 +64,13 @@ function WorldLayout.plot(index: number): Plot
 		pen = spot(PEN_DEPTH),
 		penSize = sized(PEN_SHARE),
 		delivery = { center = spot(DELIVERY_DEPTH), size = sized(DELIVERY_SHARE) },
+		plate = {
+			center = {
+				x = x + Config.PlotWidth * PLATE_RIGHT,
+				z = Config.PlotDepth * DELIVERY_DEPTH,
+			},
+			size = sized(PLATE_SHARE),
+		},
 		treadmill = spot(TREADMILL_DEPTH),
 		treadmillSize = sized(TREADMILL_SHARE),
 		sign = { x = x - Config.PlotWidth / 2 + SIGN_INSET, z = SIGN_FRONT },
