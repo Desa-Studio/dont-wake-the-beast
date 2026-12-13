@@ -5,6 +5,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -51,5 +52,23 @@ describe("PanelButtons", function()
 
 		handlers.UpgradesButton.activate(nil)
 		expect(ctx.PanelControls.current()).toBe("Upgrades")
+	end)
+
+	it("shows each refusal of a sale or a purchase as a bad toast", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		harness.answers.BuyUpgrade = function()
+			return Result.fail("no_coins")
+		end
+		harness.answers.ResolveFullPen = function()
+			return Result.fail("still_full")
+		end
+
+		ctx.EconomyControls.buy("Pen")
+		ctx.EconomyControls.resolveFullPen(1, { species = "meadow_common" })
+
+		expect(show.mock.calls).toEqual({
+			{ "Not enough coins!", "bad" },
+			{ "Still no room. Sell the new beast instead.", "bad" },
+		})
 	end)
 end)
