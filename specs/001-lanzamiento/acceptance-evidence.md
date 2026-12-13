@@ -192,3 +192,117 @@ Clases: **bloqueante** se arregla o se comprueba antes de cerrar el sprint 1 o a
 - R001-T019 · `opId` nuevo en cada reintento de `CaptureFinish`: hecho en R001-T020 (D48).
 - R001-T002 · D36 no remitía a D38: corregido en decisions.md (R001-T021).
 - R001-T020 · el botón `Capture` tapaba el de salto: corregido en d7edc7d.
+
+## Sprint 2 · El viaje a pie
+
+Cierre redactado el 2026-12-13 sobre `main` en `668afa9`, en una sesión que el usuario dejó en
+marcha sin él («te autorizo a seguir todas tus recomendaciones»). **El sprint no está cerrado**:
+lo que pide personas o un teléfono sigue pendiente, y también el control del viaje.
+
+### Estado frente a la definición de terminado
+
+| Requisito | Estado |
+| --- | --- |
+| Todas sus tareas terminadas | Hechas, revisadas con contexto limpio e integradas: T022–T032, T099 y T100. T033 es este cierre |
+| Suite en verde en la rama principal | Hecho: `main` en `668afa9`, corrida `49096441537` `success` (606 pasan y 2 se saltan: las dos pruebas del motor de `HumanoidEvents.spec`, que solo corren en Studio) |
+| Protocolo de cuatro niveles | Nivel 1 hecho; nivel 4 publicado sin recorrido; niveles 2 y 3 pendientes (abajo) |
+| Versión publicada en el universo de pruebas | Versión 23 del lugar `139512560352785`, construida de `668afa9` |
+| Migraciones ensayadas si cambió el perfil | No aplica: el perfil no cambia de versión (las cargas de `Calm` no se guardan, D55) |
+| Medición de rendimiento anotada | Pendiente en el teléfono; fila de la versión 23 abierta en `docs/rendimiento.md` |
+| Control del viaje | Pendiente: los tres juegan cinco viajes cada uno en un teléfono |
+| Defectos clasificados | Abajo |
+| Issues de Linear | `001·S2`: DESA-260–270, DESA-342 y DESA-343 en Done; DESA-271 (este cierre) en In Progress |
+
+### Puerta de calidad
+
+`lune run tools/check` en `668afa9`, el 2026-12-13; cabecera y resultado de cada paso:
+
+```text
+== 1. format ==
+== 2. lint ==
+0 errors
+0 warnings
+0 parse errors
+== 3. types ==
+== 4. architecture ==
+arch: 210 files, 0 errors, 0 warnings
+== 5. tests ==
+56 passed, 0 failed
+▶ tests  76 passed (608 tests)
+ Test Files  76 passed (76)
+      Tests  608 passed (608)
+== 6. build ==
+check: 6 steps passed in 37 s
+```
+
+La integración continua estuvo en rojo de `3b6c869` a `b5cc8a7` (corridas `49091282752` a
+`49095230152`): corre Jest en Open Cloud, sin física, y las pruebas del salto (T029) y de la muerte
+(T028) esperaban eventos del `Humanoid` que allí no llegan. Se arregló con una costura
+(`deps.humanoidEvents`) en `fd8d7fd`; la corrida `49096441537` volvió a verde.
+
+### Protocolo de cuatro niveles
+
+1. **Solo en Studio — hecho**, con builds de cada tarea y de `main`, en escritorio y en un Galaxy
+   A06 simulado en horizontal:
+   - **E02:** con una Common en brazos, la bestia pasa a `Restless` a los ~39 s de la captura y
+     escapa a los ~55,6 s (100 / 1,8): queda `Loose` donde está el jugador, con `LostBy` y
+     `Awake`, corre a ~10 studs/s y desaparece a los 10 s.
+   - **E03:** movido desde el servidor a ~18 studs/s a través del pasillo de baches, la barra baja
+     de 100 % a 47 % en ~8 s (≈15 de desgaste y cuatro o cinco baches de 8).
+   - **E04 y Calm:** Q con carga gasta una carga (x2 → x1) y la barra sube hasta el tope.
+   - **Velocidad (T030):** `WalkSpeed` 14,72 con la Common; con LeftShift, 20,6 (×1,4).
+   - **Vigía (T030):** tres empujones de 60 studs desde el servidor: los dos primeros se deshacen y
+     el tercero cancela el viaje.
+   - **Población (T028):** Meadow arranca con 11 bestias (5, 3, 2 y 1; las raras más lejos) y la
+     capturada se repone a los ~45 s con un id nuevo en otro punto.
+   - **Configuración rota (T026):** sin el peso de una especie el servidor no arranca y nombra el
+     campo.
+   - **Acciones (D61):** `GameActions` lo crea el servidor, una vez; con E o LeftShift mantenidas no
+     sale «Unknown action nil» y Capture se suelta tras capturar.
+   - **Mayús (D58):** `MouseLockSwitchAction` del PlayerModule usa LeftShift, así que
+     `EnableMouseLockOption` queda apagado.
+
+   No se pudo en Studio con las herramientas del agente: con Server Authority, la entrada simulada
+   (W, Space) mueve y hace saltar al personaje solo en el cliente, así que **el salto con carga
+   como tropiezo** y andar de verdad quedan para el nivel 2 o 3. E13 lo cubren las pruebas de
+   `MovementRules` y el indicador se vio en pantalla («Easy»).
+2. **Tres clientes en Studio — pendiente.** E05, E06 y E07 (atrapar la bestia de otro, la carrera
+   por una suelta, salir con carga) y la ayuda con `Calm` piden varios clientes: Probar → Clientes
+   y servidores → 3 jugadores.
+3. **Teléfono de referencia — pendiente**: sin teléfono elegido (R001-T001). Falta un viaje de cada
+   especie con toques reales, incluido el botón Capture mantenido hasta capturar y vuelto a tocar.
+4. **Lugar de pruebas publicado — publicado, sin recorrido.** Versión 23 en staging; falta un viaje,
+   salir y volver con una persona.
+
+### Capturas
+
+Enviadas al usuario como archivo (en `.superpowers/guia-ci/galeria/`, fuera de git):
+`viaje-1.png` (marca de peso «Easy» y baches), `viaje-2.png` (barra Sleep con la bestia en
+brazos), `viaje-calm.png` (Calm gastado y barra recuperada). Falta la bestia suelta con su baliza:
+solo la ve quien no la perdió, así que pide dos clientes.
+
+### Defectos
+
+Clases como en el sprint 1. Cada línea: clase · tarea de origen · defecto → título propuesto.
+
+#### Bloqueantes
+
+- **bloqueante** · R001-T029 · el salto con carga como tropiezo no se ha visto con un personaje real bajo Server Authority (la prueba usa un doble) → «Probar el salto con carga en Studio con teclado real o en el teléfono»
+- **bloqueante** · R001-T027, R001-T028 · E05, E06, E07 y la ayuda con `Calm` nunca se jugaron con varios clientes → «Protocolo de varios clientes del sprint 2»
+- **bloqueante** · R001-T099 (D61) · el botón táctil Capture mantenido hasta capturar y vuelto a tocar no se ha probado; si el engine no ve levantarse el dedo, el toque siguiente no empieza nada → «Recorrido táctil de Capture en el teléfono»
+- **bloqueante** · R001-T033 · control del viaje (cinco viajes por persona en un teléfono) sin hacer → «Control del viaje del sprint 2»
+- Siguen los bloqueantes del sprint 1: teléfono de referencia, firmas de D40, kit FOLK (R001-T009).
+
+#### Aplazados (para el plan del sprint 3)
+
+- **aplazado** · R001-T030 · visto una vez y no reproducido: el vigía canceló un viaje justo tras capturar, después de un teletransporte desde el servidor nada más arrancar → «Investigar cancelaciones del vigía tras teletransportes del servidor»
+- **aplazado** · R001-T030 · una devolución del vigía de 19,6–25 studs puede contar como paso en Hazards y cruzar un bache; sin `pcall` por sesión en el bucle → «Vigía y Hazards: devolución y robustez del bucle»
+- **aplazado** · R001-T028 · el aviso por Sprint se muestrea cada 0,2 s; `respawnPoint` que lanza deja el punto vacío; sin respaldo si reaparece sin `Died`; `Calm.start` no rechaza a un muerto → «Bordes de bestias sueltas y muerte»
+- **aplazado** · R001-T028 · faltan pruebas: registro `Gone` borrado, punto no rellenado dos veces, Sprint a 13 studs, fotograma tras la captura al expirar → «Pruebas pendientes de Population y Loose»
+- **aplazado** · R001-T027 · dos causas que paran la misma barra: cancelar una resta también el tiempo de la otra (D59); `pen` solo se publica al entregar (E08 lo necesitará) → «Barras con varias causas y publicación de pen»
+- **aplazado** · R001-T029 · ninguna prueba del corte de la escucha de `humanoidEvents` (reaparición, cierre) → «Pruebas de la costura del Humanoid»
+- **aplazado** · R001-T031 · la validación del estado del viaje en el cliente no rechaza NaN; Sprint puede quedar activo si `ActionEnded` no llega; marcas repintadas sin cambios → «Robustez del HUD del viaje»
+- **aplazado** · R001-T032 · `Highlight` sin `Adornee` hasta 0,25 s; desplazamiento de cámara que se queda con dos `Humanoid`; `buildDrawing` crea un Zzz sin uso → «Pulido de efectos del viaje»
+- **aplazado** · R001-T099 (D61) · `Config/Input` aún tiene `Capture`, `Sprint` y `Calm` sueltos fuera de `Actions`; sin aviso si el contexto no llega → «Limpieza de Config/Input y de la llegada de GameActions»
+- **aplazado** · R001-T024 · `lowest` salta un NaN (no alcanzable) → con el anterior
+- **aplazado** · motor · con E mantenida sobre una acción que el servidor no conocía salía «Unknown action nil» cada fotograma: arreglado en D61; queda vigilar el registro del servidor en el teléfono

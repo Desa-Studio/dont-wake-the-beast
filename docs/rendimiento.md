@@ -14,6 +14,7 @@ desde el menú de Roblox) y leer:
 | Fecha | Versión | Teléfono | FPS andando | FPS cargando | Luau 2 min | Luau 10 min | Instancias | Notas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Pendiente | 22 | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 1: falta la medición en el teléfono |
+| Pendiente | 23 | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 2: falta la medición en el teléfono; compararla con la del sprint 1 cuando las dos existan |
 
 ## Lo que se midió en Studio, solo como referencia
 
