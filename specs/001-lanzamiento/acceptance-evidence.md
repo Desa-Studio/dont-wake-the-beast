@@ -447,3 +447,131 @@ propuesto.
 - **aplazado** · R001-T101 · `PivotTo` directo en `World.assign` salta D57; Hazards cuenta un empujón ≤ 25 studs antes de la devolución → «Vigía: bordes restantes»
 - **aplazado** · R001-T035, R001-T036, R001-T039, R001-T040, R001-T102, R001-T103 · pruebas y comentarios que faltan, anotados en el registro del plan (`Final: minor (deferred)`) → repartidos cuando se toquen esos archivos
 - **aplazado** · motor · la cancelación del vigía del sprint 2 no se reprodujo en cinco intentos; el aviso detallado de T101 la explicará si vuelve → vigilar el registro del servidor
+
+## Sprint 4 · Caminadora y renacimientos
+
+Cierre redactado el 2026-12-13 sobre `main` en `6ed63cb`, en la misma sesión sin el usuario
+(«te autorizo a seguir todas tus recomendaciones»). **El sprint no está cerrado**: lo que pide
+personas, pantalla, un teléfono o el ensayo de la migración sigue pendiente.
+
+### Estado frente a la definición de terminado
+
+| Requisito | Estado |
+| --- | --- |
+| Todas sus tareas terminadas | Hechas, revisadas con contexto limpio e integradas: T046–T056 y T104. T045 (el plan) sigue esperando a que los tres lo lean; T053 está construida, pero su ensayo en staging falta; T057 es este cierre |
+| Suite en verde en la rama principal | Hecho: `main` en `6ed63cb`, corrida `49132190540` `success`; las corridas de cada integración del sprint también |
+| Protocolo de cuatro niveles | Nivel 1 hecho en parte (abajo); niveles 2 a 4 pendientes |
+| Versión publicada en el universo de pruebas | **No publicada**: staging sigue en la versión 24 (perfil versión 2). Publicar una build con el perfil versión 3 antes del paso 1 de D64 dejaría el ensayo sin hacer |
+| Migraciones ensayadas si cambió el perfil | **Pendiente**: el perfil pasa a la versión 3 (D74). El protocolo, encadenado con D64, está en [D74](trials/D74-migracion-perfil-v3.md) |
+| Medición de rendimiento anotada | Pendiente: Studio no pinta con la pantalla bloqueada; fila del sprint 4 abierta en `docs/rendimiento.md` |
+| Capturas de las pantallas nuevas | Pendientes, por lo mismo |
+| Defectos clasificados | Abajo |
+| Issues de Linear | `001·S4`: DESA-289–295, DESA-297–299 y DESA-347 en Done; DESA-288 (T045), DESA-296 (T053) y DESA-300 (este cierre) en In Progress |
+
+### Puerta de calidad
+
+`lune run tools/check` en `6ed63cb`, el 2026-12-13; cabecera y resultado de cada paso:
+
+```text
+== 1. format ==
+== 2. lint ==
+0 errors
+0 warnings
+0 parse errors
+== 3. types ==
+== 4. architecture ==
+arch: 321 files, 0 errors, 0 warnings
+== 5. tests ==
+56 passed, 0 failed
+▶ tests  127 passed (984 tests)
+ Test Files  127 passed (127)
+      Tests  984 passed (984)
+== 6. build ==
+check: 6 steps passed in 42 s
+```
+
+La simulación de balance (T056, `tests/balance/Rebirths.spec.luau`) corre dentro de esa suite con
+las reglas reales. Con 30 s de caminadora por viaje: primera mejora a los 124,4 s, primer
+renacimiento a los 918,3 s y segundo a los 2.399,9 s (ventanas 720–1.080 s y 2.100–2.700 s; el
+modelo del plan daba 918 y 2.433). Detalle en `docs/balance.md`.
+
+### Protocolo de cuatro niveles
+
+La pantalla del equipo siguió bloqueada, como en el cierre del sprint 3: sin fotogramas en el
+cliente ni entrada simulada. Las acciones se mandaron por la red (`Action:InvokeServer`) y lo
+visible se comprobó leyendo instancias y el estado que recibe el cliente.
+
+1. **Solo en Studio — hecho en parte**, con la build de cada tarea:
+   - **Caminadora (T048):** `TreadmillMount` pone `training` en el cliente y el Speed sube unos
+     5/s (19,8 tras 4 s); al bajar se borra `training` y el Speed queda fijo (46,36). La bebida sin
+     monedas responde `no_coins`.
+   - **Velocidad real (T052):** `WalkSpeed` pasa de 16 a 0 al subir y a 16,71 al bajar, con el
+     Speed ganado. La primera mejora de la simulación sigue a los 85,12 s con el jugador de Speed 0.
+   - **Pantallas (T055):** el HUD tiene `SpeedCounter`, el aviso de la caminadora, el botón de la
+     bebida con «2,000», el botón Rebirth y su panel, con los iconos subidos. Su animación no se vio.
+   - **Renacimiento (T050):** sin requisitos responde `needs_speed`; entrenando, `training`. El
+     renacimiento completo (2.000 de Speed y 20.000 monedas) no se jugó: los atajos de DevTools son
+     `ProximityPrompt` y no se disparan sin pantalla. Lo cubren `Rebirth.spec` y `RebirthKeeps.spec`.
+   - **Perfil versión 3 (T053):** un perfil nuevo carga y el jugador queda en el juego.
+   - **Guardado agrupado (T104):** capturar, entregar una Common y venderla (60 monedas) sin
+     errores.
+   - **Caminadora en el mundo (T054):** `Plot1.Treadmill` es un `Model` de nivel 0 (5 piezas, 1 de
+     neón), `Plot2` tiene la suya y el cartel dice «Rebirths: 0». La carrera en el sitio y la cinta
+     van por fotogramas del cliente: no se vieron.
+   - **Arranque:** «server started with 16 modules» y «client started with 14 modules», sin avisos
+     de acciones sin manejador.
+   - **E13 y E14 en Play:** no se jugaron (piden Speed y monedas que solo dan los atajos).
+2. **Dos clientes en Studio — pendiente** (una persona): E09 en la caminadora ajena, cada uno ve
+   correr al otro, el cartel tras el renacimiento del otro, y lo pendiente de los sprints 2 y 3.
+3. **Teléfono de referencia — pendiente**: sigue sin teléfono elegido (R001-T001).
+4. **Lugar de pruebas publicado — pendiente**: no se publicó (ver arriba). E14 en otro servidor y
+   E08 del sprint 3 esperan al ensayo.
+
+Paso 4 de la ficha (publicar con el lugar abierto por otro desarrollador) pendiente, como en el
+sprint 3.
+
+### Ensayo de las migraciones (D64 y D74)
+
+- Ninguno hecho. Los dos se encadenan en [D74](trials/D74-migracion-perfil-v3.md): camino A
+  (v2 → 3, si D64 se termina antes) o camino B (v1 → 3 en una carga).
+- Sigue bloqueado el paso 1: la herramienta de Open Cloud del MCP de Studio no tiene concedidos
+  `universe-datastores.objects:read` ni `universe-datastores.versions:list` (Studio, ajustes del
+  Assistant, «MCP Permissions»).
+- **Hasta leer el perfil de la cuenta de D41, esa cuenta no entra en staging** y no se publica una
+  versión con el perfil 3.
+
+### Vigía (T101)
+
+En las sesiones de Studio de este sprint (T048, T050, T052–T055, T104) el registro del servidor
+solo mostró las líneas de arranque: ni la cancelación del vigía del sprint 2 ni el aviso detallado
+de T101.
+
+### Capturas
+
+Ninguna: Studio no pinta con la pantalla bloqueada. Faltan, en horizontal: caminadoras de nivel 0, 3
+y 6 con el jugador corriendo, HUD con el contador de Speed y el botón de la bebida, panel Rebirth
+con su confirmación, y las del sprint 3. La galería de los cuatro iconos de progreso (subidos) sí se
+revisó.
+
+### Defectos
+
+Clases como en los sprints anteriores. Cada línea: clase · tarea de origen · defecto → título
+propuesto.
+
+#### Bloqueantes
+
+- **bloqueante** · R001-T053 · el ensayo de las migraciones v2 y v3 no se ha hecho; staging sigue en la versión 24 → «Ensayo D64 y D74 en staging» (conceder los permisos de lectura, leer el perfil de la cuenta de D41, publicar y seguir el protocolo)
+- **bloqueante** · R001-T048, R001-T054, R001-T055 · la caminadora, la bebida, el panel Rebirth y la carrera en el sitio no se han visto en Play con pantalla; E13 y E14 sin jugar → «Recorrido con pantalla y capturas de los sprints 3 y 4»
+- **bloqueante** · R001-T057 · niveles 2 a 4 del protocolo, el MicroProfiler con ocho jugadores entrenando y la publicación con el lugar abierto por otro → «Protocolo de varios clientes y staging de los sprints 3 y 4»
+- Siguen los bloqueantes de los sprints 1 a 3 (teléfono de referencia, firmas de D40, kit FOLK, control del viaje, varios clientes, «Your pen is full!» por confirmar).
+
+#### Aplazados (para el plan del sprint 5)
+
+- **aplazado** · R001-T056 · con 15 s de caminadora por viaje el primer renacimiento cae a 0,3 s del límite y desde las parcelas 1 y 8 sale de las ventanas; el segundo lo frena el Speed, no las monedas → «Margen del ritmo de renacimiento» (pregunta 1 del plan del sprint 4)
+- **aplazado** · R001-T050 · `Upgrades.restore` solo conoce seis nombres; faltan pruebas de `Trip` sin `ctx.Rebirth`, de la publicación a sesiones listas y del Calm de un ayudante al renacer → «Bordes del renacimiento»
+- **aplazado** · R001-T048, R001-T052 · montar con el Humanoid muerto abona hasta reaparecer; un ciclo que lanza deja montado; `WalkSpeed` 0 heredado al reaparecer; `stand()` sin guarda de cierre → «Bordes de la caminadora»
+- **aplazado** · R001-T104 · `savePending` sin `pcall` por guardado; `lastSaves` con una entrada de más si otra limpieza lanza; D68 y D47 sin la nota de la caminadora; `Validate` no exige `SaveGapSeconds > 0` → «Pulido del guardado agrupado»
+- **aplazado** · R001-T055 · el bloqueo de doble pulsación sin prueba tras un rechazo; `setPulse` copiado en tres pantallas; confirmación que sobrevive a cerrar y abrir → «Robustez de las pantallas de progreso»
+- **aplazado** · R001-T054 · la cinta queda quieta ~0,25 s tras reconstruir; piezas colocadas una a una en un modelo ya en el mundo; el corral se reescribe dos veces al renacer → «Pulido de la caminadora en el mundo»
+- **aplazado** · R001-T053 · decidir si la guarda de `Treadmill.ready` ante una bebida no finita se conserva → con «Bordes de la caminadora»
+- **aplazado** · R001-T046, R001-T047, R001-T049, R001-T051, R001-T053, R001-T056 · pruebas y comentarios que faltan, anotados en el registro del plan (`Final: minor (deferred)`) → repartidos cuando se toquen esos archivos
