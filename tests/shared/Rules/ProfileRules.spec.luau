@@ -5,15 +5,24 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
+local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 describe("ProfileRules.template", function()
-	it("template is version 1 with no beasts", function()
-		expect(ProfileRules.CURRENT_VERSION).toBe(1)
-		expect(ProfileRules.template()).toEqual({ version = 1, createdAt = 0, beasts = {} })
+	it("template is version 2 with no beasts, no coins and every upgrade at 0", function()
+		expect(ProfileRules.CURRENT_VERSION).toBe(2)
+		expect(ProfileRules.template()).toEqual({
+			version = 2,
+			createdAt = 0,
+			beasts = {},
+			coins = 0,
+			uncollected = 0,
+			settledAt = 0,
+			upgrades = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
+		})
 	end)
 
 	it(
@@ -28,24 +37,24 @@ describe("ProfileRules.template", function()
 end)
 
 describe("ProfileRules.migrate", function()
-	it("returns a version 1 profile as it was saved, in the same table", function()
-		local saved = profileV1()
+	it("returns a version 2 profile as it was saved, in the same table", function()
+		local saved = profileV2()
 
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile).toBe(saved)
-		expect(profile).toEqual(profileV1())
+		expect(profile).toEqual(profileV2())
 	end)
 
 	it("migrate fills missing fields and keeps existing beasts", function()
-		local saved = profileV1()
+		local saved = profileV2()
 		saved.createdAt = nil
 
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.createdAt).toBe(0)
-		expect(profile.version).toBe(1)
-		expect(profile.beasts).toEqual(profileV1().beasts)
+		expect(profile.version).toBe(2)
+		expect(profile.beasts).toEqual(profileV2().beasts)
 	end)
 
 	it("migrate throws on a version newer than CURRENT_VERSION", function()
@@ -70,6 +79,38 @@ describe("ProfileRules.migrate", function()
 		expect(function()
 			ProfileRules.migrate(saved)
 		end).toThrow("no migration from version 0")
+	end)
+end)
+
+describe("ProfileRules.migrate from version 1", function()
+	it("migrates a version 1 profile to version 2 and keeps its beasts", function()
+		local profile = ProfileRules.migrate(profileV1())
+
+		expect(profile.version).toBe(2)
+		expect(profile.beasts).toEqual({
+			{ species = "meadow_common" },
+			{ species = "meadow_common", mutation = "Golden" },
+		})
+		expect(profile.coins).toBe(0)
+		expect(profile.uncollected).toBe(0)
+		expect(profile.settledAt).toBe(0)
+		expect(profile.upgrades).toEqual({
+			Pen = 0,
+			Feeder = 0,
+			CalmKit = 0,
+			SoftGrip = 0,
+			Cage = 0,
+			Suspension = 0,
+		})
+	end)
+
+	it("keeps a version 2 field that a version 1 profile already had", function()
+		local saved = profileV1()
+		saved.coins = 50
+
+		local profile = ProfileRules.migrate(saved)
+
+		expect(profile.coins).toBe(50)
 	end)
 end)
 
@@ -136,9 +177,8 @@ describe("ProfileRules.migrate when it fails halfway", function()
 
 	it("leaves the table as it came when a migration throws after changing it", function()
 		local saved = profileV1()
-		saved.version = 0
 		local migrations: ProfileRules.Migrations = {
-			[0] = function(old)
+			[1] = function(old)
 				old.beasts[1].species = "converted"
 				old.pens = {}
 				error("unexpected data in the second beast")
@@ -148,20 +188,17 @@ describe("ProfileRules.migrate when it fails halfway", function()
 		expect(function()
 			ProfileRules.migrate(saved, migrations)
 		end).toThrow("unexpected data in the second beast")
-		-- Still version 0 and with nothing converted: the next load runs the step from the start.
-		local untouched = profileV1()
-		untouched.version = 0
-		expect(saved).toEqual(untouched)
+		-- Still version 1 and with nothing converted: the next load runs the step from the start.
+		expect(saved).toEqual(profileV1())
 	end)
 end)
 
 describe("ProfileRules.migrate with a migration to run", function()
 	it("returns what the migration made, in the table it was given", function()
 		local saved = profileV1()
-		saved.version = 0
 		saved.legacyCoins = 12
 		local migrations: ProfileRules.Migrations = {
-			[0] = function(old)
+			[1] = function(old)
 				old.legacyCoins = nil
 				old.beasts = { old.beasts[2] }
 			end,
@@ -171,11 +208,11 @@ describe("ProfileRules.migrate with a migration to run", function()
 
 		-- The same table, because it is the one the store saves; a field the step dropped is gone.
 		expect(profile).toBe(saved)
-		expect(saved).toEqual({
-			version = 1,
-			createdAt = 1765497600,
-			beasts = { { species = "meadow_common", mutation = "Golden" } },
-		})
+		-- The fields of version 2 that the step did not set come from the template.
+		local expected = ProfileRules.template()
+		expected.createdAt = 1765497600
+		expected.beasts = { { species = "meadow_common", mutation = "Golden" } }
+		expect(saved).toEqual(expected)
 	end)
 end)
 

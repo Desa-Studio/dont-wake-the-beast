@@ -1,5 +1,6 @@
 --!strict
 -- ProfileRules: what a new profile holds and how a saved one is brought to the current version.
+local Economy = require(script.Parent.Parent.Types.Economy)
 local Profile = require(script.Parent.Parent.Types.Profile)
 
 type Profile = Profile.Profile
@@ -10,12 +11,29 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 1
+local CURRENT_VERSION = 2
+
+-- Returns every upgrade at level 0, in a new table on every call.
+local function noUpgrades(): Economy.UpgradeLevels
+	return { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
+end
+
+-- Version 2 adds the coins, the coins left on the pen and the upgrades (decision D64). Each field
+-- is set only when it is missing, and the beasts are never touched, so running it twice changes
+-- nothing.
+local function toVersion2(saved: Saved)
+	local added: Saved = { coins = 0, uncollected = 0, settledAt = 0, upgrades = noUpgrades() }
+	for field, value in added do
+		if saved[field] == nil then
+			saved[field] = value
+		end
+	end
+end
 
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
-local MIGRATIONS: Migrations = {}
+local MIGRATIONS: Migrations = { [1] = toVersion2 }
 table.freeze(MIGRATIONS)
 
 local ProfileRules = {}
@@ -25,7 +43,15 @@ ProfileRules.CURRENT_VERSION = CURRENT_VERSION
 -- Returns the profile of a player who has never played, in a new table on every call.
 -- `createdAt` is 0 until `markCreated` sets it: the template is built once, before any player.
 function ProfileRules.template(): Profile
-	return { version = CURRENT_VERSION, createdAt = 0, beasts = {} }
+	return {
+		version = CURRENT_VERSION,
+		createdAt = 0,
+		beasts = {},
+		coins = 0,
+		uncollected = 0,
+		settledAt = 0,
+		upgrades = noUpgrades(),
+	}
 end
 
 -- Returns the steps of `migrations` that take a profile from `version` to CURRENT_VERSION, in

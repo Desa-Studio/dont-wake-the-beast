@@ -1,10 +1,20 @@
 --!strict
 -- Profile: the saved data of one player. Its template and migrations live in Rules/ProfileRules.
+local Economy = require(script.Parent.Economy)
 
 export type Profile = {
 	version: number,
 	createdAt: number,
+	-- The pen. Saved data, so `mutation` is whatever was written until ProfileRules.validate
+	-- (R001-T039) checks it on load.
 	beasts: { { species: string, mutation: string? } },
+	-- The balance, always a whole number of 0 or more.
+	coins: number,
+	-- The coins the pen had made and nobody collected when it was last settled, at `settledAt`.
+	uncollected: number,
+	-- When the pen was last settled, in seconds since the Unix epoch; 0 when it never was (D63).
+	settledAt: number,
+	upgrades: Economy.UpgradeLevels,
 }
 
 return {}

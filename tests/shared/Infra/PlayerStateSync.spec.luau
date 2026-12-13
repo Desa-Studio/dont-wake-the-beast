@@ -22,7 +22,15 @@ local jest = JestGlobals.jest
 type Session = Context.Session
 type Sent = { player: Player, message: unknown }
 
-local PROFILE: Profile.Profile = { version = 1, createdAt = 0, beasts = {} }
+local PROFILE: Profile.Profile = {
+	version = 2,
+	createdAt = 0,
+	beasts = {},
+	coins = 0,
+	uncollected = 0,
+	settledAt = 0,
+	upgrades = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
+}
 
 local PlayerStateSync: Context.PlayerStateSync
 local PlayerSession: Context.PlayerSessionService

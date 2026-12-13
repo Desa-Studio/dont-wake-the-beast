@@ -18,7 +18,15 @@ local jest = JestGlobals.jest
 
 type Session = Context.Session
 
-local PROFILE: Profile.Profile = { version = 1, createdAt = 0, beasts = {} }
+local PROFILE: Profile.Profile = {
+	version = 2,
+	createdAt = 0,
+	beasts = {},
+	coins = 0,
+	uncollected = 0,
+	settledAt = 0,
+	upgrades = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
+}
 
 local PlayerSession: Context.PlayerSessionService
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))

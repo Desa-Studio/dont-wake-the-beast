@@ -13,6 +13,7 @@ local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
+local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -108,7 +109,9 @@ describe("Persistence when a player joins", function()
 		local session = sessionOf(players:join(102))
 		store:answer()
 
-		expect(session.profile).toEqual({ version = 1, createdAt = 1765500000, beasts = {} })
+		local expected = ProfileRules.template()
+		expected.createdAt = 1765500000
+		expect(session.profile).toEqual(expected)
 	end)
 
 	it("loads the profile of a player who was in the server before it started", function()
@@ -237,14 +240,14 @@ end)
 describe("Persistence with a profile saved earlier", function()
 	it("hands a returning player the profile as it was saved", function()
 		boot()
-		store:seed("Player_103", profileV1(), 1765497600)
+		store:seed("Player_103", profileV2(), 1765497600)
 		store.now = 1800000000
 
 		local session = sessionOf(players:join(103))
 		store:answer()
 
 		expect(session.state).toBe("ready")
-		expect(session.profile).toEqual(profileV1())
+		expect(session.profile).toEqual(profileV2())
 	end)
 
 	it("kicks the player and leaves a profile of a newer version as it was", function()
