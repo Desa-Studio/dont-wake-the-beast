@@ -86,7 +86,7 @@ local function marks(): { [string]: string }
 	return found
 end
 
-describe("WeightIndicator", function()
+describe("WeightIndicator marks", function()
 	it(
 		"shows Easy, Risky or Too heavy with its icon over each sleeping beast near the camera",
 		function()
@@ -109,6 +109,18 @@ describe("WeightIndicator", function()
 		expect(marks()).toEqual({ meadow_common = "Easy/Reach" })
 
 		model:SetAttribute("State", "Carried")
+		ClientHarness.check(harness)
+
+		expect(marks()).toEqual({})
+	end)
+end)
+
+describe("WeightIndicator upkeep", function()
+	it("shows no mark while the player has no plot", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = {}, cleared = { "plot" } })
+		sleeper("meadow_common", 0)
+
 		ClientHarness.check(harness)
 
 		expect(marks()).toEqual({})
