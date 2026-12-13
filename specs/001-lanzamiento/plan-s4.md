@@ -488,8 +488,9 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   puerta rápida).
 - [x] **Paso 5:** revisión con contexto limpio y commit de sus correcciones
   (`docs(001): hallazgos de la revisión del plan del sprint 4 (R001-T045)`).
-- [ ] **Paso 6:** subir el plan a Linear (hito `001·S4`, R001-T104 nueva, bloqueos nuevos) como pide
-  `AGENTS.md`, y anotar aquí el identificador de la issue nueva.
+- [x] **Paso 6:** subir el plan a Linear (hito `001·S4`, R001-T104 nueva, bloqueos nuevos) como pide
+  `AGENTS.md`, y anotar aquí el identificador de la issue nueva. Hecho el 2026-12-13: R001-T104 es
+  DESA-347; DESA-288 a DESA-300 actualizadas con la ficha y los bloqueos de este plan.
 - [ ] **Paso 7:** los tres desarrolladores leen este plan; con eso el alcance del sprint queda
   fijado. **Pendiente: solo pueden hacerlo ellos.**
 
