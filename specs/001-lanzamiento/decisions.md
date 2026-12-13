@@ -557,11 +557,13 @@ R001-T011, R001-T012, R001-T019 y R001-T020.
   que vacía los cambios; tras `ready`, el primer envío es la instantánea completa. El mensaje es
   `{ values, cleared }`; un valor igual no cuenta como cambio y una tabla cuenta siempre. Si el
   envío lanza, el mensaje se descarta y se cuenta `send_failed`: ese jugador queda atrasado en
-  esa clave hasta el siguiente cambio.
+  esa clave hasta el siguiente cambio. (Modificado por R001-T103: si el envío lanza, cada clave
+  va en un mensaje propio; las que fallan siguen marcadas como cambiadas y se reintentan en cada
+  envío siguiente; `send_failed` y su aviso cuentan una vez por racha de fallos.)
 - **Regla:** en el cliente, `useClientState(key, onChange)` devuelve una conexión; no hay
   componentes de react-lua (D44).
 - **Coste si es un error:** un código de rechazo de más se quita con una línea y su prueba; cerrar
-  el hueco de `send_failed` pide guardar las claves no entregadas.
+  el hueco de `send_failed` pide guardar las claves no entregadas (cerrado por R001-T103).
 
 ## D49 · Mundo, movimiento y bestias
 
