@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -112,6 +113,37 @@ describe("WeightIndicator marks", function()
 		ClientHarness.check(harness)
 
 		expect(marks()).toEqual({})
+	end)
+end)
+
+describe("WeightIndicator and the Speed", function()
+	it("recomputes a mark when the Speed changes (E13)", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		-- 439.6 studs from the delivery zone of plot 4, as from the band of Thundernap, but to the
+		-- side, far from the beasts the game's own server puts in Meadow.
+		local home = WorldLayout.plot(4).delivery.center
+		local spot = Vector3.new(home.x + 439.6, 3, home.z)
+		harness.here, harness.ownPosition = spot, spot
+		listener({ values = { plot = 4 }, cleared = {} })
+		sleeper("meadow_epic", 0)
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ meadow_epic = "Too heavy/Heavy" })
+
+		listener({ values = { speed = 700 }, cleared = {} })
+		ClientHarness.check(harness)
+
+		expect(marks()).toEqual({ meadow_epic = "Risky/Tight" })
+	end)
+
+	it("reads a Speed that is not a finite number of 0 or more as a new player's", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		sleeper("meadow_rare", 0)
+
+		for _, broken in { 0 / 0, -5, math.huge } do
+			listener({ values = { speed = broken }, cleared = {} })
+			ClientHarness.check(harness)
+			expect(marks()).toEqual({ meadow_rare = "Risky/Tight" })
+		end
 	end)
 end)
 

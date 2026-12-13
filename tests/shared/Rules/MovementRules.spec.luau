@@ -125,6 +125,20 @@ describe("MovementRules.indicator", function()
 	it("passes through tight on the way from heavy to reach (E13)", function()
 		expect(MovementRules.indicator(1000, 70, 3.0, 420)).toBe("tight")
 	end)
+
+	it("turns Thundernap from heavy to tight and reach as Speed grows (E13)", function()
+		-- Its weight and drain, from the middle of its band to the delivery zone of plot 4.
+		expect(MovementRules.indicator(0, 70, 3.0, 439.6)).toBe("heavy")
+		expect(MovementRules.indicator(700, 70, 3.0, 439.6)).toBe("tight")
+		expect(MovementRules.indicator(1200, 70, 3.0, 439.6)).toBe("reach")
+	end)
+end)
+
+describe("MovementRules speed cap", function()
+	it("never walks above three times the base speed, with any Speed", function()
+		expect(MovementRules.speedFactor(1e9) < 3).toBe(true)
+		expect(MovementRules.walkFactor(pace(1e9, 0, true, false))).toBe(3)
+	end)
 end)
 
 describe("MovementRules input", function()

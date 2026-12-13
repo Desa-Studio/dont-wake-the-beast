@@ -1,13 +1,12 @@
 --!strict
 -- BalanceSim: a deterministic new player of Meadow, built on the real rules and Config, that turns
 -- the pace goal "the first upgrade within 3 minutes" into a test (task R001-T043). The player walks
--- at FixedSpeed, hunts the species with the most coinsPerSecond whose indicator is reach, carries
+-- with the Speed of a new player, hunts the species with the most coinsPerSecond whose indicator is reach, carries
 -- it home without bumps, Sprint or Calm, collects on the plate and buys the cheapest upgrade it
 -- can pay, never one that needs a cart.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
-local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
@@ -54,6 +53,9 @@ type State = {
 local BIOME = "Meadow"
 -- No passes before sprint 6.
 local BONUS = 1
+-- The Speed of the simulated player, who never trains: that of a new player (R001-T052). R001-T056
+-- adds the treadmill to the simulation.
+local NEW_PLAYER_SPEED = 0
 
 local BalanceSim = {}
 
@@ -78,7 +80,7 @@ local function chooseTarget(home: Point): Target
 	for _, species in BeastRegistry.inBiome(BIOME) do
 		local point = bandCenter(species.id)
 		local mark = MovementRules.indicator(
-			Movement.FixedSpeed,
+			NEW_PLAYER_SPEED,
 			species.weight,
 			species.sleepDrain,
 			distance(point, home)
@@ -113,7 +115,7 @@ end
 -- Walks to the target, captures a beast with the mutation it rolls and carries it home. False when
 -- the time runs out before it is delivered.
 local function hunt(state: State): boolean
-	local species, speed = state.target.species, Movement.FixedSpeed
+	local species, speed = state.target.species, NEW_PLAYER_SPEED
 	walkTo(state, state.target.point, MovementRules.walkSpeed(speed))
 	state.now += Trip.CaptureHoldSeconds
 	local mutation = SpawnRules.rollMutation(state.rng)
@@ -139,7 +141,7 @@ end
 
 -- Walks to the plate and collects the whole coins on the pen. False when the time runs out first.
 local function collect(state: State): boolean
-	walkTo(state, state.plot.plate.center, MovementRules.walkSpeed(Movement.FixedSpeed))
+	walkTo(state, state.plot.plate.center, MovementRules.walkSpeed(NEW_PLAYER_SPEED))
 	if state.now > state.seconds then
 		return false
 	end

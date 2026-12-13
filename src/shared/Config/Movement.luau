@@ -10,8 +10,6 @@ export type MovementConfig = {
 	read MaxFactor: number,
 	-- The most a Common beast of Meadow may slow down a new player, as a share of the speed.
 	read CommonMeadowMaxSlow: number,
-	-- The Speed every player has in sprint 2: that of a new player (decision D58).
-	read FixedSpeed: number,
 	-- The Speed at which a player walks twice as fast as a new one.
 	read SpeedHalf: number,
 	-- How much weight a player can carry: CarryBase plus CarryPerSpeed for each point of Speed.
@@ -33,7 +31,6 @@ local Movement: MovementConfig = table.freeze({
 	MinFactor = 0.35,
 	MaxFactor = 3,
 	CommonMeadowMaxSlow = 0.1,
-	FixedSpeed = 0,
 	SpeedHalf = 2000,
 	CarryBase = 100,
 	CarryPerSpeed = 0.1,

@@ -2,8 +2,9 @@
 -- Movement: knows where each player is and owns how fast each player may walk. Under Server
 -- Authority (trial D40) the server sets the speed on the character and every client predicts
 -- with it; a speed a client writes for itself never reaches the server. Every CheckSeconds the
--- speed follows Rules/MovementRules from what the player carries and whether they sprint, and
--- Watch looks for a move no walk explains (decision D57).
+-- speed follows Rules/MovementRules from the player's Speed, what they carry and whether they
+-- sprint; a player who trains stands still on the belt (D71). Watch looks for a move no walk
+-- explains (decision D57).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -23,6 +24,11 @@ type Signal<T...> = Packages.Signal<T...>
 
 local SCOPE = "Movement"
 local ROOT_NAME = "HumanoidRootPart"
+-- The factor of a player who trains: they run on the spot (D71). No rule gives it, since the rules
+-- never go below MinFactor, so the first check after getting off always writes the rules' factor.
+local STANDING = 0
+-- The Speed of a new player, for a context without Treadmill or a Speed that is not a number.
+local NEW_PLAYER_SPEED = 0
 
 local putBack: Signal<Session> = Signal.new()
 
@@ -45,7 +51,7 @@ local sprinting: { [Session]: true } = {}
 local failing: { [Session]: true } = {}
 local lastCheck = 0
 -- Reused by every check, so the loop allocates no pace of its own.
-local pace = { speed = Config.FixedSpeed, weight = 0, sprinting = false, restless = false }
+local pace = { speed = NEW_PLAYER_SPEED, weight = 0, sprinting = false, restless = false }
 
 -- Writes the speed of `session` on the character it has now, if it has one.
 local function apply(session: Session)
@@ -92,19 +98,39 @@ local function track(session: Session)
 	end
 end
 
+-- The Speed of the player of `session` from Treadmill: that of a new player without Treadmill in
+-- the context, and for a Speed that is not a finite number of 0 or more (NaN compares false).
+local function speedOf(session: Session, treadmill: Context.TreadmillService?): number
+	local speed = if treadmill then treadmill.speedOf(session) else NEW_PLAYER_SPEED
+	return if speed >= 0 and speed < math.huge then speed else NEW_PLAYER_SPEED
+end
+
 -- The walk factor the rules give the player of `session` now, who carries `load`.
-local function factorOf(session: Session, load: TripTypes.Load): number
-	pace.weight, pace.restless = load.weight, load.restless
+local function factorOf(session: Session, load: TripTypes.Load, speed: number): number
+	pace.speed, pace.weight, pace.restless = speed, load.weight, load.restless
 	pace.sprinting = sprinting[session] == true
 	return MovementRules.walkFactor(pace)
+end
+
+-- Stops the player of `session` on the spot, writing the walk speed only when it changes.
+local function stand(session: Session)
+	if factors[session] ~= STANDING then
+		factors[session] = STANDING
+		apply(session)
+	end
 end
 
 -- The speed of the player of `session` and the watch, at the check of `now`.
 local function checkSession(session: Session, now: number)
 	local load = ctx.Trip.loadOf(session)
-	local factor = factorOf(session, load)
-	if factor ~= factors[session] then
-		Movement.setWalkFactor(session, factor)
+	local treadmill: Context.TreadmillService? = ctx.Treadmill
+	if treadmill and treadmill.isTraining(session) then
+		stand(session)
+	else
+		local factor = factorOf(session, load, speedOf(session, treadmill))
+		if factor ~= factors[session] then
+			Movement.setWalkFactor(session, factor)
+		end
 	end
 	-- Every species weighs more than 0 (Config/Validate), so weight means cargo.
 	Watch.check(session, Movement.positionOf(session), load.weight > 0, now)

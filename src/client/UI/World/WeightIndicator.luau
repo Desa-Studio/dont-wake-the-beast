@@ -1,14 +1,13 @@
 --!strict
 -- WeightIndicator: a mark over each sleeping beast near the camera that says whether the local
 -- player would bring it home asleep (Easy), restless (Risky) or not at all (Too heavy), after
--- MovementRules with the Speed of sprint 2, the species' weight and drain, and the straight way
--- to the delivery zone of the player's own plot. The marks are BillboardGuis in a folder of
+-- MovementRules with the player's Speed (the state key `speed`), the species' weight and drain, and
+-- the straight way to the delivery zone of the player's own plot. The marks are BillboardGuis in a folder of
 -- their own under the PlayerGui, made as more beasts come near and reused after that.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
-local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -27,6 +26,8 @@ local NAME = "WeightIndicator"
 local FOLDER_NAME = "WeightMarks"
 local MARK = Theme.Sizes.WeightMark
 local COLORS = Theme.Colors
+-- The Speed of a new player, while the server has sent none or sent one that is not a number.
+local NEW_PLAYER_SPEED = 0
 
 -- What a mark shows for each indicator: its icon in Assets, its text and its colors.
 type Look = { read icon: string, read text: string, read colors: ColorSequence }
@@ -149,14 +150,29 @@ local function deliveryOf(plot: unknown): Vector2?
 	return Vector2.new(center.x, center.z)
 end
 
--- The indicator of a beast of `speciesId` at `position`, `home` being the own delivery zone.
-local function indicatorOf(speciesId: string, position: Vector3, home: Vector2): Indicator?
+-- The Speed the server sent for the local player: that of a new player while it is missing or is
+-- not a finite number of 0 or more (NaN compares false).
+local function speedOf(speed: unknown): number
+	return if type(speed) == "number"
+			and speed >= 0
+			and speed < math.huge
+		then speed
+		else NEW_PLAYER_SPEED
+end
+
+-- The indicator of a beast of `speciesId` at `position` for a player of `speed`, `home` being the
+-- own delivery zone.
+local function indicatorOf(
+	speciesId: string,
+	position: Vector3,
+	home: Vector2,
+	speed: number
+): Indicator?
 	if not BeastRegistry.has(speciesId) then
 		return nil
 	end
 	local species = BeastRegistry.get(speciesId)
 	local distance = (Vector2.new(position.X, position.Z) - home).Magnitude
-	local speed = MovementConfig.FixedSpeed
 	return MovementRules.indicator(speed, species.weight, species.sleepDrain, distance)
 end
 
@@ -177,9 +193,12 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 	local sinceCheck = 0
 	local function refresh()
 		local home = deliveryOf(ctx.ClientState.get("plot"))
+		local speed = speedOf(ctx.ClientState.get("speed"))
 		local used = 0
 		for _, beast in if home then ctx.BeastView.sleepingNear(BeastLook.ZzzDistance) else {} do
-			local indicator = if home then indicatorOf(beast.species, beast.position, home) else nil
+			local indicator = if home
+				then indicatorOf(beast.species, beast.position, home, speed)
+				else nil
 			if indicator then
 				used += 1
 				marks[used] = marks[used] or buildMark(folder, trove)
