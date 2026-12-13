@@ -3601,7 +3601,8 @@
         "tests/shared/Infra/PlayerStateSyncSend.spec.luau",
         "tests/server/Services/PersistenceMigration.spec.luau",
         "tests/server/Services/PersistenceProfile.spec.luau",
-        "tests/server/Services/ProgressContracts.spec.luau"
+        "tests/server/Services/ProgressContracts.spec.luau",
+        "tests/shared/Rules/ProfileRulesMigrate.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -3758,7 +3759,8 @@
         "tests/server/Services/Carts/CartRepair.spec.luau",
         "tests/server/Services/Trip/CartCargo.spec.luau",
         "tests/server/Services/Trip/CalmCancel.spec.luau",
-        "tests/server/Services/Upgrades.spec.luau"
+        "tests/server/Services/Upgrades.spec.luau",
+        "src/server/Services/Trip/MeterViews.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -3823,7 +3825,8 @@
         "tests/shared/Rules/BeastRegistry.spec.luau",
         "tests/server/Services/World/Gates.spec.luau",
         "tests/server/Services/HazardsBiomes.spec.luau",
-        "tests/server/Services/Hazards.spec.luau"
+        "tests/server/Services/Hazards.spec.luau",
+        "src/server/Services/Hazards/"
       ],
       "cwd": ".",
       "sandbox": {
@@ -3837,7 +3840,8 @@
         "La barrera de Swamp para a quien no lo abrió y deja pasar a quien sí, también tras recargar el perfil (E12)",
         "Abrir un bioma cambia el grupo de colisión del personaje en el acto",
         "Hazards no cuenta un paso más largo de lo que un fotograma puede andar (D80)",
-        "Con Canyon fuera de Config.Biomes, el mundo tiene dos biomas"
+        "Con Canyon fuera de Config.Biomes, el mundo tiene dos biomas",
+        "Los grupos de personaje no chocan entre sí, y los carros no chocan con personajes ni con barreras"
       ],
       "verify": "`lune run tools/check` completo; recorrido en Play con dos clientes: la barrera para a uno y deja pasar al otro",
       "scenario_ids": [
@@ -3855,7 +3859,9 @@
       "title": "Interfaz del carro, de las barreras y del panel de biomas",
       "prompt": "Sigue la ficha de R001-T064 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s5.md.",
       "depends_on": [
-        "R001-T059"
+        "R001-T106",
+        "R001-T060",
+        "R001-T063"
       ],
       "status": "planned",
       "profile": "standard",
@@ -3893,7 +3899,9 @@
         "tests/client/UI/Hud/PanelButtons.spec.luau",
         "tests/client/UI/Panels/RebirthPanel.spec.luau",
         "tests/client/Controllers/TripControls.spec.luau",
-        "tests/shared/Rules/SleepRules.spec.luau"
+        "tests/shared/Rules/SleepRules.spec.luau",
+        "src/client/UI/Hud/TreadmillPrompt.luau",
+        "specs/001-lanzamiento/acceptance-evidence.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -3908,7 +3916,7 @@
         "Una fila del Sleep por bestia del carro, con la despierta marcada",
         "Cerca de una barrera cerrada se ve su precio",
         "Panel Biomes con cada bioma, sus obstáculos y su estado (abierto, precio o necesita el anterior)",
-        "El pulso de los botones vive en un solo módulo; SleepRules.lowest salta un NaN; Sprint se suelta al morir",
+        "El pulso de los botones vive en un solo módulo; SleepRules.lowest y el estado del viaje en el cliente rechazan un NaN; Sprint se suelta al morir",
         "Capturas en horizontal"
       ],
       "verify": "`lune run tools/check` completo; capturas en horizontal",
@@ -3951,7 +3959,8 @@
         "tests/shared/Rules/ProfileRulesValidate.spec.luau",
         "tests/server/Services/PersistenceProfile.spec.luau",
         "tests/server/Services/Trip/Capture.spec.luau",
-        "specs/001-lanzamiento/trials/D79-migracion-perfil-v4.md"
+        "specs/001-lanzamiento/trials/D79-migracion-perfil-v4.md",
+        "specs/001-lanzamiento/acceptance-evidence.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -3984,7 +3993,6 @@
       "title": "Canyon: franja, barrera, rocas, bestias salvajes y sus cuatro especies",
       "prompt": "Sigue la ficha de R001-T066 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s5.md.",
       "depends_on": [
-        "R001-T106",
         "R001-T105",
         "R001-T063"
       ],
@@ -4011,7 +4019,9 @@
         "tests/server/Services/WildBeasts.spec.luau",
         "tests/server/Services/Rocks.spec.luau",
         "tests/server/Services/World/Gates.spec.luau",
-        "tests/client/Controllers/WildBeastView.spec.luau"
+        "tests/client/Controllers/WildBeastView.spec.luau",
+        "src/server/Services/Hazards/",
+        "tests/server/Services/BuyBiome.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4067,7 +4077,8 @@
         "tests/shared/Rules/LegendaryRules.spec.luau",
         "tests/shared/Rules/BeastFsm.spec.luau",
         "tests/server/Services/Legendary.spec.luau",
-        "tests/client/UI/Hud/Announcement.spec.luau"
+        "tests/client/UI/Hud/Announcement.spec.luau",
+        "tests/shared/Rules/BeastRegistry.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4156,7 +4167,9 @@
         "src/shared/Config/BeastLook.luau",
         "src/client/Controllers/Audio.luau",
         "tests/client/Controllers/BeastView/Looks.spec.luau",
-        "tests/client/Controllers/Audio.spec.luau"
+        "tests/client/Controllers/Audio.spec.luau",
+        "src/client/UI/Assets.luau",
+        "specs/001-lanzamiento/acceptance-evidence.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4185,7 +4198,6 @@
       "prompt": "Sigue la ficha de R001-T070 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s5.md.",
       "depends_on": [
         "R001-T069",
-        "R001-T106",
         "R001-T062",
         "R001-T066",
         "R001-T067",
@@ -5803,7 +5815,8 @@
       "title": "Barro",
       "prompt": "Sigue la ficha de R001-T105 en specs/001-lanzamiento/plan-s5.md.",
       "depends_on": [
-        "R001-T063"
+        "R001-T063",
+        "R001-T106"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5823,7 +5836,8 @@
         "src/server/Services/World/Strips.luau",
         "tests/shared/Rules/SpawnRules.spec.luau",
         "tests/shared/Rules/MovementRules.spec.luau",
-        "tests/server/Services/Mud.spec.luau"
+        "tests/server/Services/Mud.spec.luau",
+        "src/server/Services/Hazards/"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5851,7 +5865,7 @@
       "title": "Bordes de la caminadora, del renacimiento y del guardado agrupado",
       "prompt": "Sigue la ficha de R001-T106 en specs/001-lanzamiento/plan-s5.md.",
       "depends_on": [
-        "R001-T105"
+        "R001-T059"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5859,7 +5873,7 @@
       "effort": "high",
       "approval": "not_required",
       "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
-      "lane": "B",
+      "lane": "C",
       "owner": "equipo",
       "cut_block": null,
       "scope": [
@@ -5904,7 +5918,7 @@
       "prompt": "Sigue la ficha de R001-T107 en specs/001-lanzamiento/plan-s5.md.",
       "depends_on": [
         "R001-T065",
-        "R001-T063",
+        "R001-T066",
         "R001-T060"
       ],
       "status": "planned",
@@ -5924,7 +5938,8 @@
         "src/shared/Config/Upgrades.luau",
         "src/shared/Config/Rebirth.luau",
         "src/shared/Config/BiomePrices.luau",
-        "docs/balance.md"
+        "docs/balance.md",
+        "tests/balance/ProgressPolicy.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5938,7 +5953,8 @@
         "Las ventanas de los renacimientos 1 y 2 se cumplen desde las parcelas 1, 4 y 8 con 30 s por viaje",
         "Cada renacimiento tarda más que el anterior (1 a 10 con Canyon, 1 a 6 sin él)",
         "Sin biomas ni carros la simulación da las cifras del sprint 4",
-        "docs/balance.md con el ritmo de 15, 30 y 60 s por viaje"
+        "docs/balance.md con el ritmo de 15, 30 y 60 s por viaje",
+        "Si canyon sale, mide sin Canyon y las metas de los renacimientos 1 a 6"
       ],
       "verify": "`lune run tools/check` completo",
       "scenario_ids": [],
@@ -5981,7 +5997,7 @@
     {
       "version": 5,
       "date": "2026-12-13",
-      "reason": "Plan detallado del sprint 5 (R001-T058, plan-s5.md): fichas del sprint 5 al día con el código del sprint 4 (Trip, World, Movement, Persistence y Treadmill son carpetas; los fixtures son Luau), perfil versión 4 y Config de carros y biomas enteros en los contratos (R001-T059), carro físico con jaula como función del tiempo (D77), biomas con barreras por jugador (D78), perfil versión 4 (D79), obstáculos (D80), especies y Legendary (D81) y ritmo (D82), dependencias nuevas (T062, T066, T067, T069 y T070) y tres tareas nuevas: R001-T105 (barro), R001-T106 (bordes de la caminadora, del renacimiento y del guardado agrupado) y R001-T107 (balance de biomas y carros). Decisiones D77 a D82.",
+      "reason": "Plan detallado del sprint 5 (R001-T058, plan-s5.md): fichas del sprint 5 al día con el código del sprint 4 (Trip, World, Movement, Persistence y Treadmill son carpetas; los fixtures son Luau), perfil versión 4 y Config de carros y biomas enteros en los contratos (R001-T059), carro físico con jaula como función del tiempo (D77), biomas con barreras por jugador (D78), perfil versión 4 (D79), obstáculos (D80), especies y Legendary (D81) y ritmo (D82), dependencias nuevas (T062, T064, T066, T067, T069 y T070) y tres tareas nuevas: R001-T105 (barro), R001-T106 (bordes de la caminadora, del renacimiento y del guardado agrupado) y R001-T107 (balance de biomas y carros). Decisiones D77 a D82.",
       "previous_contract": 4,
       "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
     }

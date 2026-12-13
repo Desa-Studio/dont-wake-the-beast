@@ -1873,8 +1873,8 @@ Hito `001·S5`, del 2026-12-24 a 2026-12-26. Al terminar:
 | Línea | Tareas, en orden |
 |---|---|
 | A | R001-T058, R001-T059, R001-T060, R001-T062, R001-T067 (`legendary`), R001-T068 (`progresion-tardia`) |
-| B | R001-T061, R001-T063, R001-T105, R001-T106, R001-T066 (`canyon`) |
-| C | R001-T064, R001-T065, R001-T107, R001-T069, R001-T070 |
+| B | R001-T061, R001-T063, R001-T105, R001-T066 (`canyon`) |
+| C | R001-T106, R001-T064, R001-T065, R001-T107, R001-T069, R001-T070 |
 
 Los pasos de estas tareas están en [plan-s5.md](plan-s5.md), escrito en R001-T058. Ese archivo manda
 sobre las fichas de abajo en archivos, dependencias y criterios: añade R001-T105 a R001-T107 (barro,
@@ -1939,7 +1939,8 @@ cada cambio frente a estas fichas.
   `tests/shared/Infra/PlayerStateSyncSend.spec.luau`,
   `tests/server/Services/PersistenceMigration.spec.luau`,
   `tests/server/Services/PersistenceProfile.spec.luau`,
-  `tests/server/Services/ProgressContracts.spec.luau`
+  `tests/server/Services/ProgressContracts.spec.luau`,
+  `tests/shared/Rules/ProfileRulesMigrate.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
   - Acciones CartTakeOut, CartPark, CartRepair y BuyBiome declaradas con su ritmo
@@ -2009,7 +2010,8 @@ cada cambio frente a estas fichas.
   `src/server/Services/Upgrades.luau`, `tests/server/Services/Carts/CartSteps.luau`,
   `tests/server/Services/Carts/Carts.spec.luau`, `tests/server/Services/Carts/CartRepair.spec.luau`,
   `tests/server/Services/Trip/CartCargo.spec.luau`,
-  `tests/server/Services/Trip/CalmCancel.spec.luau`, `tests/server/Services/Upgrades.spec.luau`
+  `tests/server/Services/Trip/CalmCancel.spec.luau`, `tests/server/Services/Upgrades.spec.luau`,
+  `src/server/Services/Trip/MeterViews.luau`
 - **Escenarios:** E15
 - **Terminado cuando:**
   - El carro sale enganchado al entrar; sacarlo y aparcarlo solo en la parcela propia y sin carga
@@ -2040,7 +2042,7 @@ cada cambio frente a estas fichas.
   `tests/shared/Rules/WorldLayout.spec.luau`, `tests/shared/Rules/WorldLayoutBiomes.spec.luau`,
   `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`,
   `tests/server/Services/World/Gates.spec.luau`, `tests/server/Services/HazardsBiomes.spec.luau`,
-  `tests/server/Services/Hazards.spec.luau`
+  `tests/server/Services/Hazards.spec.luau`, `src/server/Services/Hazards/`
 - **Escenarios:** E12
 - **Terminado cuando:**
   - Swamp empieza donde acaba Meadow, conserva sus baches y tiene cuatro especies de Common a Epic
@@ -2049,12 +2051,14 @@ cada cambio frente a estas fichas.
   - Abrir un bioma cambia el grupo de colisión del personaje en el acto
   - Hazards no cuenta un paso más largo de lo que un fotograma puede andar (D80)
   - Con Canyon fuera de Config.Biomes, el mundo tiene dos biomas
+  - Los grupos de personaje no chocan entre sí, y los carros no chocan con personajes ni con
+    barreras
 - **Verificación:** `lune run tools/check` completo; recorrido en Play con dos clientes: la barrera
   para a uno y deja pasar al otro
 
 ### R001-T064 · Interfaz del carro, de las barreras y del panel de biomas
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T106, R001-T060, R001-T063 · **Recorte:** no
 - **Conducta:** El HUD del carro (jaula, sacar y aparcar, reparar, cuenta atrás), las filas del
   Sleep por hueco, el aviso de la barrera y el panel Biomes, en horizontal (D51). Recoge «Robustez
   del HUD del viaje» (sprint 2) y «Robustez de las pantallas de progreso» (sprint 4).
@@ -2070,7 +2074,8 @@ cada cambio frente a estas fichas.
   `tests/client/UI/Motion/Pulse.spec.luau`, `tests/client/UI/Hud/SleepBar.spec.luau`,
   `tests/client/UI/Hud/CalmButton.spec.luau`, `tests/client/UI/World/WeightIndicator.spec.luau`,
   `tests/client/UI/Hud/PanelButtons.spec.luau`, `tests/client/UI/Panels/RebirthPanel.spec.luau`,
-  `tests/client/Controllers/TripControls.spec.luau`, `tests/shared/Rules/SleepRules.spec.luau`
+  `tests/client/Controllers/TripControls.spec.luau`, `tests/shared/Rules/SleepRules.spec.luau`,
+  `src/client/UI/Hud/TreadmillPrompt.luau`, `specs/001-lanzamiento/acceptance-evidence.md`
 - **Escenarios:** E15
 - **Terminado cuando:**
   - Barra de la jaula con su vida y su máximo, en rojo por debajo del 30 %
@@ -2079,8 +2084,8 @@ cada cambio frente a estas fichas.
   - Una fila del Sleep por bestia del carro, con la despierta marcada
   - Cerca de una barrera cerrada se ve su precio
   - Panel Biomes con cada bioma, sus obstáculos y su estado (abierto, precio o necesita el anterior)
-  - El pulso de los botones vive en un solo módulo; SleepRules.lowest salta un NaN; Sprint se suelta
-    al morir
+  - El pulso de los botones vive en un solo módulo; SleepRules.lowest y el estado del viaje en el
+    cliente rechazan un NaN; Sprint se suelta al morir
   - Capturas en horizontal
 - **Verificación:** `lune run tools/check` completo; capturas en horizontal
 
@@ -2098,7 +2103,8 @@ cada cambio frente a estas fichas.
   `tests/shared/Rules/ProfileRulesValidate.spec.luau`,
   `tests/server/Services/PersistenceProfile.spec.luau`,
   `tests/server/Services/Trip/Capture.spec.luau`,
-  `specs/001-lanzamiento/trials/D79-migracion-perfil-v4.md`
+  `specs/001-lanzamiento/trials/D79-migracion-perfil-v4.md`,
+  `specs/001-lanzamiento/acceptance-evidence.md`
 - **Escenarios:** E12
 - **Terminado cuando:**
   - BuyBiome cobra 40.000 por Swamp y 750.000 por Canyon, que exige Swamp, con el motivo biome
@@ -2112,7 +2118,7 @@ cada cambio frente a estas fichas.
 
 ### R001-T066 · Canyon: franja, barrera, rocas, bestias salvajes y sus cuatro especies
 
-- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T106, R001-T105, R001-T063 · **Recorte:** `canyon`
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T105, R001-T063 · **Recorte:** `canyon`
 - **Conducta:** El tercer bioma, con baches, barro, rocas y bestias salvajes (D80). Es el cuarto
   bloque del orden de recorte.
 - **Archivos:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`,
@@ -2121,7 +2127,8 @@ cada cambio frente a estas fichas.
   `src/server/Services/World/Strips.luau`, `src/client/Controllers/WildBeastView.luau`,
   `tests/shared/Rules/PatrolRules.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`,
   `tests/server/Services/WildBeasts.spec.luau`, `tests/server/Services/Rocks.spec.luau`,
-  `tests/server/Services/World/Gates.spec.luau`, `tests/client/Controllers/WildBeastView.spec.luau`
+  `tests/server/Services/World/Gates.spec.luau`, `tests/client/Controllers/WildBeastView.spec.luau`,
+  `src/server/Services/Hazards/`, `tests/server/Services/BuyBiome.spec.luau`
 - **Escenarios:** E11
 - **Terminado cuando:**
   - Canyon empieza donde acaba Swamp y su barrera se abre solo para quien lo compró
@@ -2145,7 +2152,7 @@ cada cambio frente a estas fichas.
   `src/shared/Rules/BeastFsm.luau`, `src/server/Services/Legendary.luau`,
   `src/client/UI/Hud/Announcement.luau`, `tests/shared/Rules/LegendaryRules.spec.luau`,
   `tests/shared/Rules/BeastFsm.spec.luau`, `tests/server/Services/Legendary.spec.luau`,
-  `tests/client/UI/Hud/Announcement.spec.luau`
+  `tests/client/UI/Hud/Announcement.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
   - Aparece una Legendary cada 600 a 900 s en un bioma que existe, con su mutación tirada
@@ -2174,7 +2181,8 @@ cada cambio frente a estas fichas.
   Los aspectos se mudan a Config/SpeciesLooks.luau.
 - **Archivos:** `src/shared/Config/SpeciesLooks.luau`, `src/shared/Config/BeastLook.luau`,
   `src/client/Controllers/Audio.luau`, `tests/client/Controllers/BeastView/Looks.spec.luau`,
-  `tests/client/Controllers/Audio.spec.luau`
+  `tests/client/Controllers/Audio.spec.luau`, `src/client/UI/Assets.luau`,
+  `specs/001-lanzamiento/acceptance-evidence.md`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
   - Cada especie del registro, las Legendary incluidas, tiene su aspecto
@@ -2184,7 +2192,7 @@ cada cambio frente a estas fichas.
 
 ### R001-T070 · Cierre del sprint 5
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T069, R001-T106, R001-T062, R001-T066, R001-T067, R001-T068 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T069, R001-T062, R001-T066, R001-T067, R001-T068 · **Recorte:** no
 - **Conducta:** Aplica la definición de terminado de sprint de la guía, con el ensayo D79 encadenado
   a D64 y D74.
 - **Archivos:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`

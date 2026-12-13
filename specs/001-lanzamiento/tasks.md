@@ -975,7 +975,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T058
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Types/`, `src/shared/Config/Carts.luau`, `src/shared/Config/CartLooks.luau`, `src/shared/Config/BiomePrices.luau`, `src/shared/Config/Legendary.luau`, `src/shared/Config/ValidateWorld.luau`, `src/shared/Config/Validate.luau`, `src/shared/Config/World.luau`, `src/shared/Config/Biomes.luau`, `src/shared/Config/Trip.luau`, `src/shared/Config/DevTools.luau`, `src/shared/Rules/BeastRegistry.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/server/Services/Carts/`, `src/server/Services/Biomes.luau`, `src/server/Services/WildBeasts.luau`, `src/server/Services/Legendary.luau`, `src/server/Services/Rebirth.luau`, `src/server/Services/World/init.luau`, `src/server/Services/Beasts/init.luau`, `src/server/Services/Beasts/Models.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/DevTools.luau`, `src/server/Main.server.luau`, `src/client/Controllers/CartControls.luau`, `src/client/Controllers/BiomeControls.luau`, `src/client/Controllers/CartView.luau`, `src/client/Controllers/WildBeastView.luau`, `src/client/Controllers/Carry/init.luau`, `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`, `src/client/UI/Hud/Announcement.luau`, `src/client/UI/Panels/BiomesPanel.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/fixtures/ProfileV4.luau`, `tests/shared/Config/ValidateWorld.spec.luau`, `tests/server/HarnessModules.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/server/Services/WorldContracts.spec.luau`, `tests/server/Services/DevToolsWorld.spec.luau`, `tests/client/Controllers/WorldContracts.spec.luau`, `tests/balance/BalanceSim.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`, `tests/client/UI/AppScreens.spec.luau`, `tests/server/Services/NetRouter.spec.luau`, `tests/server/Services/NetRouterChecks.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`, `tests/shared/Infra/PlayerStateSync.spec.luau`, `tests/shared/Infra/PlayerStateSyncResend.spec.luau`, `tests/shared/Infra/PlayerStateSyncSend.spec.luau`, `tests/server/Services/PersistenceMigration.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/ProgressContracts.spec.luau`
+- **Alcance:** `src/shared/Types/`, `src/shared/Config/Carts.luau`, `src/shared/Config/CartLooks.luau`, `src/shared/Config/BiomePrices.luau`, `src/shared/Config/Legendary.luau`, `src/shared/Config/ValidateWorld.luau`, `src/shared/Config/Validate.luau`, `src/shared/Config/World.luau`, `src/shared/Config/Biomes.luau`, `src/shared/Config/Trip.luau`, `src/shared/Config/DevTools.luau`, `src/shared/Rules/BeastRegistry.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/server/Services/Carts/`, `src/server/Services/Biomes.luau`, `src/server/Services/WildBeasts.luau`, `src/server/Services/Legendary.luau`, `src/server/Services/Rebirth.luau`, `src/server/Services/World/init.luau`, `src/server/Services/Beasts/init.luau`, `src/server/Services/Beasts/Models.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/DevTools.luau`, `src/server/Main.server.luau`, `src/client/Controllers/CartControls.luau`, `src/client/Controllers/BiomeControls.luau`, `src/client/Controllers/CartView.luau`, `src/client/Controllers/WildBeastView.luau`, `src/client/Controllers/Carry/init.luau`, `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`, `src/client/UI/Hud/Announcement.luau`, `src/client/UI/Panels/BiomesPanel.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `tests/fixtures/ProfileV4.luau`, `tests/shared/Config/ValidateWorld.spec.luau`, `tests/server/HarnessModules.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/server/Services/WorldContracts.spec.luau`, `tests/server/Services/DevToolsWorld.spec.luau`, `tests/client/Controllers/WorldContracts.spec.luau`, `tests/balance/BalanceSim.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`, `tests/client/UI/AppScreens.spec.luau`, `tests/server/Services/NetRouter.spec.luau`, `tests/server/Services/NetRouterChecks.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`, `tests/shared/Infra/PlayerStateSync.spec.luau`, `tests/shared/Infra/PlayerStateSyncResend.spec.luau`, `tests/shared/Infra/PlayerStateSyncSend.spec.luau`, `tests/server/Services/PersistenceMigration.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/ProgressContracts.spec.luau`, `tests/shared/Rules/ProfileRulesMigrate.spec.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Acciones CartTakeOut, CartPark, CartRepair y BuyBiome declaradas con su ritmo
@@ -1022,7 +1022,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T060, R001-T061
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/server/Services/Carts/init.luau`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Meters.luau`, `src/server/Services/Trip/Delivery.luau`, `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Cage.luau`, `src/server/Services/Upgrades.luau`, `tests/server/Services/Carts/CartSteps.luau`, `tests/server/Services/Carts/Carts.spec.luau`, `tests/server/Services/Carts/CartRepair.spec.luau`, `tests/server/Services/Trip/CartCargo.spec.luau`, `tests/server/Services/Trip/CalmCancel.spec.luau`, `tests/server/Services/Upgrades.spec.luau`
+- **Alcance:** `src/server/Services/Carts/init.luau`, `src/server/Services/Trip/init.luau`, `src/server/Services/Trip/Meters.luau`, `src/server/Services/Trip/Delivery.luau`, `src/server/Services/Trip/Calm.luau`, `src/server/Services/Trip/Cage.luau`, `src/server/Services/Upgrades.luau`, `tests/server/Services/Carts/CartSteps.luau`, `tests/server/Services/Carts/Carts.spec.luau`, `tests/server/Services/Carts/CartRepair.spec.luau`, `tests/server/Services/Trip/CartCargo.spec.luau`, `tests/server/Services/Trip/CalmCancel.spec.luau`, `tests/server/Services/Upgrades.spec.luau`, `src/server/Services/Trip/MeterViews.luau`
 - **Escenarios:** E15
 - **Aceptación:**
   - El carro sale enganchado al entrar; sacarlo y aparcarlo solo en la parcela propia y sin carga
@@ -1040,7 +1040,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T061
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`, `src/shared/Config/World.luau`, `src/shared/Config/Validate.luau`, `src/shared/Rules/WorldLayout.luau`, `src/shared/Rules/SpawnRules.luau`, `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`, `src/server/Services/World/Strips.luau`, `src/server/Services/World/Characters.luau`, `src/server/Services/Beasts/Population.luau`, `src/server/Services/Hazards.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/shared/Rules/WorldLayoutBiomes.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`, `tests/server/Services/World/Gates.spec.luau`, `tests/server/Services/HazardsBiomes.spec.luau`, `tests/server/Services/Hazards.spec.luau`
+- **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`, `src/shared/Config/World.luau`, `src/shared/Config/Validate.luau`, `src/shared/Rules/WorldLayout.luau`, `src/shared/Rules/SpawnRules.luau`, `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`, `src/server/Services/World/Strips.luau`, `src/server/Services/World/Characters.luau`, `src/server/Services/Beasts/Population.luau`, `src/server/Services/Hazards.luau`, `tests/shared/Rules/WorldLayout.spec.luau`, `tests/shared/Rules/WorldLayoutBiomes.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`, `tests/server/Services/World/Gates.spec.luau`, `tests/server/Services/HazardsBiomes.spec.luau`, `tests/server/Services/Hazards.spec.luau`, `src/server/Services/Hazards/`
 - **Escenarios:** E12
 - **Aceptación:**
   - Swamp empieza donde acaba Meadow, conserva sus baches y tiene cuatro especies de Common a Epic
@@ -1048,14 +1048,15 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Abrir un bioma cambia el grupo de colisión del personaje en el acto
   - Hazards no cuenta un paso más largo de lo que un fotograma puede andar (D80)
   - Con Canyon fuera de Config.Biomes, el mundo tiene dos biomas
+  - Los grupos de personaje no chocan entre sí, y los carros no chocan con personajes ni con barreras
 - **Verificación:** `lune run tools/check` completo; recorrido en Play con dos clientes: la barrera para a uno y deja pasar al otro
 
 ### R001-T064 · Interfaz del carro, de las barreras y del panel de biomas
 
-- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T059
+- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T106, R001-T060, R001-T063
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/client/Controllers/CartControls.luau`, `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`, `src/client/UI/Panels/BiomesPanel.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `src/client/UI/Motion/Pulse.luau`, `src/client/Controllers/TripControls.luau`, `src/client/UI/Theme.luau`, `src/client/UI/Assets.luau`, `src/shared/Rules/SleepRules.luau`, `tests/client/UI/Hud/CartHud.spec.luau`, `tests/client/UI/Hud/BarrierHint.spec.luau`, `tests/client/UI/Panels/BiomesPanel.spec.luau`, `tests/client/Controllers/CartControls.spec.luau`, `tests/client/UI/Motion/Pulse.spec.luau`, `tests/client/UI/Hud/SleepBar.spec.luau`, `tests/client/UI/Hud/CalmButton.spec.luau`, `tests/client/UI/World/WeightIndicator.spec.luau`, `tests/client/UI/Hud/PanelButtons.spec.luau`, `tests/client/UI/Panels/RebirthPanel.spec.luau`, `tests/client/Controllers/TripControls.spec.luau`, `tests/shared/Rules/SleepRules.spec.luau`
+- **Alcance:** `src/client/Controllers/CartControls.luau`, `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`, `src/client/UI/Panels/BiomesPanel.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `src/client/UI/Motion/Pulse.luau`, `src/client/Controllers/TripControls.luau`, `src/client/UI/Theme.luau`, `src/client/UI/Assets.luau`, `src/shared/Rules/SleepRules.luau`, `tests/client/UI/Hud/CartHud.spec.luau`, `tests/client/UI/Hud/BarrierHint.spec.luau`, `tests/client/UI/Panels/BiomesPanel.spec.luau`, `tests/client/Controllers/CartControls.spec.luau`, `tests/client/UI/Motion/Pulse.spec.luau`, `tests/client/UI/Hud/SleepBar.spec.luau`, `tests/client/UI/Hud/CalmButton.spec.luau`, `tests/client/UI/World/WeightIndicator.spec.luau`, `tests/client/UI/Hud/PanelButtons.spec.luau`, `tests/client/UI/Panels/RebirthPanel.spec.luau`, `tests/client/Controllers/TripControls.spec.luau`, `tests/shared/Rules/SleepRules.spec.luau`, `src/client/UI/Hud/TreadmillPrompt.luau`, `specs/001-lanzamiento/acceptance-evidence.md`
 - **Escenarios:** E15
 - **Aceptación:**
   - Barra de la jaula con su vida y su máximo, en rojo por debajo del 30 %
@@ -1063,7 +1064,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Una fila del Sleep por bestia del carro, con la despierta marcada
   - Cerca de una barrera cerrada se ve su precio
   - Panel Biomes con cada bioma, sus obstáculos y su estado (abierto, precio o necesita el anterior)
-  - El pulso de los botones vive en un solo módulo; SleepRules.lowest salta un NaN; Sprint se suelta al morir
+  - El pulso de los botones vive en un solo módulo; SleepRules.lowest y el estado del viaje en el cliente rechazan un NaN; Sprint se suelta al morir
   - Capturas en horizontal
 - **Verificación:** `lune run tools/check` completo; capturas en horizontal
 
@@ -1072,7 +1073,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T064
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Rules/BiomeRules.luau`, `src/server/Services/Biomes.luau`, `src/server/Services/Trip/Capture.luau`, `src/shared/Rules/ProfileRules.luau`, `src/client/Controllers/BiomeControls.luau`, `src/client/UI/Hud/CaptureButton.luau`, `tests/shared/Rules/BiomeRules.spec.luau`, `tests/server/Services/BuyBiome.spec.luau`, `tests/client/Controllers/BiomeControls.spec.luau`, `tests/shared/Rules/ProfileRulesValidate.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/Trip/Capture.spec.luau`, `specs/001-lanzamiento/trials/D79-migracion-perfil-v4.md`
+- **Alcance:** `src/shared/Rules/BiomeRules.luau`, `src/server/Services/Biomes.luau`, `src/server/Services/Trip/Capture.luau`, `src/shared/Rules/ProfileRules.luau`, `src/client/Controllers/BiomeControls.luau`, `src/client/UI/Hud/CaptureButton.luau`, `tests/shared/Rules/BiomeRules.spec.luau`, `tests/server/Services/BuyBiome.spec.luau`, `tests/client/Controllers/BiomeControls.spec.luau`, `tests/shared/Rules/ProfileRulesValidate.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/Trip/Capture.spec.luau`, `specs/001-lanzamiento/trials/D79-migracion-perfil-v4.md`, `specs/001-lanzamiento/acceptance-evidence.md`
 - **Escenarios:** E12
 - **Aceptación:**
   - BuyBiome cobra 40.000 por Swamp y 750.000 por Canyon, que exige Swamp, con el motivo biome
@@ -1085,10 +1086,10 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T066 · Canyon: franja, barrera, rocas, bestias salvajes y sus cuatro especies
 
-- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T106, R001-T105, R001-T063
+- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T105, R001-T063
 - **Recorte:** `canyon`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/PatrolRules.luau`, `src/server/Services/WildBeasts.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/World/Strips.luau`, `src/client/Controllers/WildBeastView.luau`, `tests/shared/Rules/PatrolRules.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/server/Services/WildBeasts.spec.luau`, `tests/server/Services/Rocks.spec.luau`, `tests/server/Services/World/Gates.spec.luau`, `tests/client/Controllers/WildBeastView.spec.luau`
+- **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/PatrolRules.luau`, `src/server/Services/WildBeasts.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/World/Strips.luau`, `src/client/Controllers/WildBeastView.luau`, `tests/shared/Rules/PatrolRules.spec.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/server/Services/WildBeasts.spec.luau`, `tests/server/Services/Rocks.spec.luau`, `tests/server/Services/World/Gates.spec.luau`, `tests/client/Controllers/WildBeastView.spec.luau`, `src/server/Services/Hazards/`, `tests/server/Services/BuyBiome.spec.luau`
 - **Escenarios:** E11
 - **Aceptación:**
   - Canyon empieza donde acaba Swamp y su barrera se abre solo para quien lo compró
@@ -1105,7 +1106,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T065, R001-T063, R001-T062
 - **Recorte:** `legendary`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Config/Legendary.luau`, `src/shared/Rules/LegendaryRules.luau`, `src/shared/Rules/BeastFsm.luau`, `src/server/Services/Legendary.luau`, `src/client/UI/Hud/Announcement.luau`, `tests/shared/Rules/LegendaryRules.spec.luau`, `tests/shared/Rules/BeastFsm.spec.luau`, `tests/server/Services/Legendary.spec.luau`, `tests/client/UI/Hud/Announcement.spec.luau`
+- **Alcance:** `src/shared/Config/Legendary.luau`, `src/shared/Rules/LegendaryRules.luau`, `src/shared/Rules/BeastFsm.luau`, `src/server/Services/Legendary.luau`, `src/client/UI/Hud/Announcement.luau`, `tests/shared/Rules/LegendaryRules.spec.luau`, `tests/shared/Rules/BeastFsm.spec.luau`, `tests/server/Services/Legendary.spec.luau`, `tests/client/UI/Hud/Announcement.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Aparece una Legendary cada 600 a 900 s en un bioma que existe, con su mutación tirada
@@ -1131,7 +1132,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T107, R001-T064, R001-T063
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Config/SpeciesLooks.luau`, `src/shared/Config/BeastLook.luau`, `src/client/Controllers/Audio.luau`, `tests/client/Controllers/BeastView/Looks.spec.luau`, `tests/client/Controllers/Audio.spec.luau`
+- **Alcance:** `src/shared/Config/SpeciesLooks.luau`, `src/shared/Config/BeastLook.luau`, `src/client/Controllers/Audio.luau`, `tests/client/Controllers/BeastView/Looks.spec.luau`, `tests/client/Controllers/Audio.spec.luau`, `src/client/UI/Assets.luau`, `specs/001-lanzamiento/acceptance-evidence.md`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Cada especie del registro, las Legendary incluidas, tiene su aspecto
@@ -1141,7 +1142,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T070 · Cierre del sprint 5
 
-- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T069, R001-T106, R001-T062, R001-T066, R001-T067, R001-T068
+- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T069, R001-T062, R001-T066, R001-T067, R001-T068
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/rendimiento.md`
@@ -1651,10 +1652,10 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T105 · Barro
 
-- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T063
+- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T063, R001-T106
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/MovementRules.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/World/Strips.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/MovementRules.spec.luau`, `tests/server/Services/Mud.spec.luau`
+- **Alcance:** `src/shared/Config/Biomes.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/MovementRules.luau`, `src/server/Services/Hazards.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/World/Strips.luau`, `tests/shared/Rules/SpawnRules.spec.luau`, `tests/shared/Rules/MovementRules.spec.luau`, `tests/server/Services/Mud.spec.luau`, `src/server/Services/Hazards/`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Swamp tiene 16 charcos de barro; Meadow ninguno
@@ -1664,7 +1665,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T106 · Bordes de la caminadora, del renacimiento y del guardado agrupado
 
-- **Hito:** S5 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T105
+- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T059
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/Treadmill/init.luau`, `src/server/Services/Treadmill/Training.luau`, `src/server/Services/Movement/init.luau`, `src/server/Services/Persistence/init.luau`, `src/server/Services/Persistence/SaveGap.luau`, `tests/server/Services/TreadmillEdges.spec.luau`, `tests/server/Services/RebirthEdges.spec.luau`, `tests/server/Services/PersistenceSaveSoon.spec.luau`, `specs/001-lanzamiento/decisions.md`
@@ -1681,10 +1682,10 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T107 · Balance de los biomas y los carros
 
-- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T065, R001-T063, R001-T060
+- **Hito:** S5 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T065, R001-T066, R001-T060
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `tests/balance/BalanceSim.luau`, `tests/balance/ProgressSim.luau`, `tests/balance/Biomes.spec.luau`, `tests/balance/Rebirths.spec.luau`, `src/shared/Config/Upgrades.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/BiomePrices.luau`, `docs/balance.md`
+- **Alcance:** `tests/balance/BalanceSim.luau`, `tests/balance/ProgressSim.luau`, `tests/balance/Biomes.spec.luau`, `tests/balance/Rebirths.spec.luau`, `src/shared/Config/Upgrades.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/BiomePrices.luau`, `docs/balance.md`, `tests/balance/ProgressPolicy.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - La simulación compra Swamp entre el 1.er y el 2.º renacimiento y Canyon entre el 3.º y el 4.º
@@ -1692,4 +1693,5 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Cada renacimiento tarda más que el anterior (1 a 10 con Canyon, 1 a 6 sin él)
   - Sin biomas ni carros la simulación da las cifras del sprint 4
   - docs/balance.md con el ritmo de 15, 30 y 60 s por viaje
+  - Si canyon sale, mide sin Canyon y las metas de los renacimientos 1 a 6
 - **Verificación:** `lune run tools/check` completo

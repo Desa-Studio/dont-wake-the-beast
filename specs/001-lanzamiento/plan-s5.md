@@ -159,11 +159,12 @@ fichas de `plan.md` y `tasks.json` ya están corregidas; la columna «Resolució
 | C6 | R001-T063 | Nombra `Services/World.luau`; el barro en la misma tarea | `World/init.luau`, `World/Map.luau`, `World/Strips.luau` (nuevo) y `World/Characters.luau`; `Beasts/Population.luau` puebla todos los biomas. El barro pasa a R001-T105, nueva, para que el bioma y su obstáculo se revisen por separado. `Config.World.MeadowLength` desaparece: la longitud va en cada bioma |
 | C7 | R001-T064 | Capturas «en vertical y horizontal»; lista solo tres pantallas | Solo horizontal (D51). Toca además `SleepBar`, `CalmButton`, `WeightIndicator`, `TripControls`, `PanelButtons`, `Theme`, `Assets`, `CartControls` y recoge «Robustez del HUD del viaje» (sprint 2) y «Robustez de las pantallas de progreso» (sprint 4) |
 | C8 | R001-T065 | Hace la migración 3 → 4 y nombra `tests/fixtures/profile-v3.json`; «el estado del carro aparcado o roto no se guarda» | El esquema versión 4 es de R001-T059 (como C3 del sprint 4) y los fixtures son Luau (`ProfileV3.luau`, `ProfileV4.luau`). D79: el carro roto **sí** se guarda (`cartBroken`); el aparcado no. R001-T065 valida los campos nuevos, prueba la vuelta del perfil, bloquea la captura en un bioma cerrado (`Trip/Capture.luau`) y escribe el ensayo D79 |
-| C9 | R001-T066 | Nombra `Services/World.luau`; las embestidas sin dueño claro | `World/Strips.luau`; `WildBeasts` embiste con `Hazards.bump` (el `Bumped` sigue siendo de `Hazards`) y el cliente dibuja las bestias salvajes (`WildBeastView`). Depende también de R001-T105 (barro en `Canyon`) y, por el orden de la línea, de R001-T106 |
+| C9 | R001-T066 | Nombra `Services/World.luau`; las embestidas sin dueño claro | `World/Strips.luau`; `WildBeasts` embiste con `Hazards.bump` (el `Bumped` sigue siendo de `Hazards`) y el cliente dibuja las bestias salvajes (`WildBeastView`). Depende también de R001-T105 (barro en `Canyon`) |
 | C10 | R001-T067 | Pone las especies `Legendary` en `Config.Beasts`, que tocan a la vez R001-T066 (línea B) y esta (línea A) | Van en `Config/Legendary.luau`, que `BeastRegistry` lee junto a `Config.Beasts` desde R001-T059. El aviso es la clave `legendary` (no un aviso de red). `BeastFsm` gana `Sleeping → Vanished → Gone`. Depende también de R001-T062 por el orden de la línea |
 | C11 | R001-T068 | «Carros cuarto y quinto» frente a R001-T051, que ya concede carros en los renacimientos 8 y 10 | `RebirthRules.cartsFor` ya cuenta cinco carros. Sin las filas 4 y 5, `CartRules.cartFor` usa la última fila que haya (el tercer carro): el juego funciona con tres carros. R001-T068 solo añade filas a `Config.Carts` y `Config.CartLooks` |
 | C12 | R001-T069 | Nombra `Config/BeastLooks.luau` y `BeastView.luau` | `Config/BeastLook.luau` tiene 245 líneas: los aspectos de las especies se mudan a `Config/SpeciesLooks.luau`, nuevo, con los once nuevos (las tres `Legendary` incluidas). `BeastView` no cambia: ya dibuja desde `BeastLook.Species` |
-| C13 | R001-T070 | Depende solo de R001-T068, R001-T066 y R001-T069 | Depende también de R001-T062, R001-T067, R001-T106 y R001-T107; comprueba el ensayo D79 |
+| C13 | R001-T070 | Depende solo de R001-T068, R001-T066 y R001-T069 | Depende también de R001-T062 y R001-T067 (R001-T106 y R001-T107 le llegan por la línea C); comprueba el ensayo D79 |
+| C17 | R001-T064, R001-T065 | Dependen solo de la tarea anterior de su línea | R001-T064 depende también de R001-T060 (`CartRules.cageAt`) y R001-T063 (`WorldLayout.gate`, `Swamp` en `Config`); la línea C empieza por R001-T106 mientras tanto |
 | C14 | `plan.md`, «Valores de partida» | `CartWeightFactor` y `AwakeNeighborDrain` en `Config.Movement` | Van en `Config.Carts` (`WeightFactor`, `AwakeDrainFactor`): todo lo del carro en un sitio |
 | C15 | — | Aplazados de los sprints 2 a 4 sin tarea | Tres tareas nuevas: R001-T105 (barro), R001-T106 (bordes de la caminadora, del renacimiento y del guardado agrupado) y R001-T107 (balance de biomas y carros). Ver [defectos](#defectos-del-sprint-4-dónde-cae-cada-uno) |
 | C16 | R001-T064, R001-T065 | Las acciones y la red no tienen códigos de rechazo ni ritmo | Tabla de [red](#red-r001-t059) |
@@ -202,7 +203,7 @@ Ninguna bloquea empezar; cada una tiene la opción que el plan toma mientras tan
 5. **El carro roto reaparece enganchado** si su dueño está en su parcela, y aparcado si no (D77).
 6. **`Cage` y `Suspension` a 2,5 veces los precios de D65** (D82): cuestan entre 1.500 y 162.000;
    con la producción del 2.º renacimiento (unas 450 monedas por segundo) la línea entera de las dos
-   es unos 14 min. ¿Más caras, o tal cual estaban?
+   es unos 16 min (423.500 monedas). ¿Más caras, o tal cual estaban?
 7. **Renacimiento 9 a 600.000 de `Speed`** (D82): con 550.000 tardaba menos que el 8.º y rompía
    «cada uno tarda más que el anterior».
 8. **Las bestias salvajes embisten por cercanía** (6 studs) y como mucho una vez cada 5 s a cada
@@ -264,7 +265,7 @@ modelo de [ritmo](#ritmo-esperado-d82)), para que pagar ahorre los 20 s de esper
 | `WeightFactor` (lo que cuenta el peso de la carga del carro) | 0,5 | Spec |
 | `AwakeDrainFactor` (ritmo de las demás barras con una despierta en el carro) | 1,5 | Spec |
 | `RespawnSeconds` (el roto reaparece tras la llegada de su dueño) | 20 | Spec |
-| `CheckSeconds` (bucle de `Carts`) | 0,2 | Partida, el de `Trip` |
+| `CheckSeconds` (bucle de `Carts`) | 0,2 | Partida, el `CHECK_SECONDS` de `Trip/init.luau` |
 | `HitchLength` (studs del `RodConstraint`) | 4 | Prueba D40 |
 | `CollisionGroup` | `"Carts"` | Partida |
 | `Cage` por nivel de la mejora | +25 | Spec (`Config.Upgrades.Cage.Step`, ya escrito) |
@@ -493,7 +494,7 @@ DPadUp, DPadDown, DPadRight).
 | aplazado · T056 · margen del ritmo de renacimiento (15 s por viaje; el 2.º lo frena el `Speed`) | **D82**, **R001-T107** (prueba de las parcelas 1, 4 y 8) y pregunta 2 | El sprint cambia el ritmo con los biomas; la decisión de qué jugador mide la meta es del equipo |
 | aplazado · T050 · `Upgrades.restore` solo conoce seis nombres | Sprint 7 (R001-T093) | Este sprint no añade mejoras: con seis nombres no hay caso |
 | aplazado · T050 · pruebas de `Trip` sin `ctx.Rebirth`, publicación a sesiones listas, `Calm` de un ayudante al renacer | **R001-T106** | Pruebas sueltas en un archivo nuevo |
-| aplazado · T048, T052 · montar muerto, ciclo que lanza deja montado, `WalkSpeed` 0 al reaparecer, `stand()` sin guarda de cierre | **R001-T106** | Toca `Treadmill` y `Movement`, que en la línea B ya toca R001-T105 |
+| aplazado · T048, T052 · montar muerto, ciclo que lanza deja montado, `WalkSpeed` 0 al reaparecer, `stand()` sin guarda de cierre | **R001-T106** | Toca `Treadmill` y `Movement`; abre la línea C mientras R001-T064 espera, y va antes de R001-T105, que también toca `Movement` |
 | aplazado · T104 · `savePending` sin `pcall` por guardado; `lastSaves` con una entrada de más | **R001-T106** | Toca `Persistence` |
 | aplazado · T104 · D68 y D47 sin la nota de la caminadora | **R001-T106** | Una nota en `decisions.md` |
 | aplazado · T104 · `Validate` no exige `SaveGapSeconds > 0` | Sprint 7 (R001-T093) | `Validate.luau` está a 297 líneas y el valor es una constante (6) |
@@ -522,8 +523,8 @@ Aplazados de sprints anteriores que el sprint 4 dejó para este:
 | Línea | Tareas, en orden |
 |---|---|
 | A | R001-T058, R001-T059, R001-T060, R001-T062, R001-T067 (`legendary`), R001-T068 (`progresion-tardia`) |
-| B | R001-T061, R001-T063, R001-T105, R001-T106, R001-T066 (`canyon`) |
-| C | R001-T064, R001-T065, R001-T107, R001-T069, R001-T070 |
+| B | R001-T061, R001-T063, R001-T105, R001-T066 (`canyon`) |
+| C | R001-T106, R001-T064, R001-T065, R001-T107, R001-T069, R001-T070 |
 
 | Tarea | Depende de | Cambio frente a `plan.md` |
 |---|---|---|
@@ -532,19 +533,27 @@ Aplazados de sprints anteriores que el sprint 4 dejó para este:
 | R001-T061 | R001-T059 | — |
 | R001-T062 | R001-T060, R001-T061 | + R001-T061 (C5) |
 | R001-T063 | R001-T061 | — |
-| R001-T105 (nueva) | R001-T063 | Nueva (C6) |
-| R001-T106 (nueva) | R001-T105 | Nueva |
-| R001-T066 | R001-T106, R001-T105, R001-T063 | + R001-T105, + R001-T106 (C9) |
-| R001-T064 | R001-T059 | — |
-| R001-T065 | R001-T064 | — |
-| R001-T107 (nueva) | R001-T065, R001-T063, R001-T060 | Nueva |
+| R001-T106 (nueva) | R001-T059 | Nueva |
+| R001-T105 (nueva) | R001-T063, R001-T106 | Nueva (C6); tras R001-T106 por `Movement/init.luau` |
+| R001-T066 | R001-T105, R001-T063 | + R001-T105 (C9) |
+| R001-T064 | R001-T106, R001-T060, R001-T063 | + R001-T060 (`CartRules.cageAt`), + R001-T063 (`WorldLayout.gate`, `Swamp` en `Config`) |
+| R001-T065 | R001-T064 | — (llega a R001-T063 por R001-T064) |
+| R001-T107 (nueva) | R001-T065, R001-T066, R001-T060 | Nueva. Si `canyon` sale, deja de depender de R001-T066 y mide sin `Canyon` |
 | R001-T067 | R001-T065, R001-T063, R001-T062 | + R001-T062 (C10) |
 | R001-T068 | R001-T062, R001-T061 | — |
 | R001-T069 | R001-T107, R001-T064, R001-T063 | + R001-T107 (orden de la línea) |
-| R001-T070 | R001-T069, R001-T106, R001-T062, R001-T066, R001-T067, R001-T068 | + R001-T106, + R001-T062, + R001-T067 (C13) |
+| R001-T070 | R001-T069, R001-T062, R001-T066, R001-T067, R001-T068 | + R001-T062, + R001-T067 (C13) |
 
-R001-T059 entrega en tres commits; las líneas esperan a la entrega que necesitan: R001-T060 y
-R001-T064 a la 1; R001-T061, R001-T062 y R001-T063 a la 2; R001-T064 sus pasos de pantalla, a la 3.
+R001-T059 entrega en tres commits; las líneas esperan a la entrega que necesitan: R001-T060 a la 1;
+R001-T061, R001-T062, R001-T063 y R001-T106 a la 2. La línea C empieza por R001-T106 porque
+R001-T064 espera a `CartRules` (R001-T060) y a la franja de `Swamp` (R001-T063).
+
+**Un bioma ausente se prueba con tablas.** `Config` está congelado y no se puede quitar `Canyon` en
+una prueba de servicio. Recortar `Canyon` es no hacer R001-T066: el estado de dos biomas es el que
+prueban R001-T063, R001-T105 y R001-T106 con el juego entero. Las reglas que dependen de qué biomas
+hay toman la tabla como parámetro opcional (`WorldLayout`, `BiomeRules`), y sus pruebas pasan una
+sin `Canyon`; los servicios y pantallas recorren `WorldLayout.biomes()` y no nombran un bioma salvo
+`Meadow`, y la revisión de cada tarea lo comprueba.
 
 Archivos que dos líneas podrían tocar, y quién los toca:
 
@@ -557,22 +566,24 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   R001-T107): R001-T059 primero.
 - `Config/Carts.luau` y `Config/CartLooks.luau`: R001-T059 y después R001-T068 (línea A, que espera
   a R001-T061).
-- `Config/Biomes.luau`, `Config/Beasts.luau`, `Config/Trip.luau`, `Rules/WorldLayout.luau`,
+- `Config/Biomes.luau`, `Config/Beasts.luau`, `Rules/WorldLayout.luau`,
   `Rules/SpawnRules.luau`, `Hazards.luau`, `World/`, `Beasts/Population.luau`, `Movement/init.luau`:
-  solo la línea B (R001-T061, R001-T063, R001-T105, R001-T106, R001-T066, en ese orden), después de
-  R001-T059.
+  solo la línea B (R001-T061, R001-T063, R001-T105, R001-T066, en ese orden), después de
+  R001-T059; `Movement/init.luau` también R001-T106 (línea C), antes de R001-T105.
 - `Trip/init.luau`, `Trip/Meters.luau`, `Trip/Delivery.luau`, `Trip/Calm.luau`, `Trip/Cage.luau`,
   `Upgrades.luau`, `Carts/init.luau`: solo R001-T062. `Trip/Capture.luau`: solo R001-T065.
   `Carts/Rig.luau`: R001-T059 (esqueleto) y R001-T061.
-- `Carry/init.luau`, `Carry/Follow.luau`, `CartView.luau`: solo R001-T061. `WildBeastView.luau`:
+- `Carry/init.luau`, `Carry/Follow.luau`, `CartView.luau`: solo R001-T061 (tras R001-T059). `WildBeastView.luau`:
   solo R001-T066. `UI/Hud/Announcement.luau`: solo R001-T067.
-- `SleepBar`, `CalmButton`, `TripControls`, `WeightIndicator`, `PanelButtons`, `Theme`, `Assets`,
-  `CartControls`, `CartHud`, `BarrierHint`, `BiomesPanel`, `UI/Motion/Pulse.luau`: solo R001-T064.
+- `SleepBar`, `CalmButton`, `TripControls`, `WeightIndicator`, `PanelButtons`, `TreadmillPrompt`,
+  `Theme`, `CartControls`, `CartHud`, `BarrierHint`, `BiomesPanel`, `UI/Motion/Pulse.luau`: solo
+  R001-T064.
   `BiomeControls`, `CaptureButton`: solo R001-T065. `Audio`, `Config/SpeciesLooks.luau`,
   `Config/BeastLook.luau`: solo R001-T069.
 - `Rules/SleepRules.luau`: solo R001-T064 (`lowest`). `Rules/MovementRules.luau`: solo R001-T105.
   `Rules/BeastFsm.luau`: solo R001-T067.
-- `Persistence/`, `Treadmill/`: solo R001-T106. `Config/Upgrades.luau`, `Config/Rebirth.luau`,
+- `Persistence/`, `Treadmill/`: solo R001-T106. `BeastRegistry.spec`: R001-T059, R001-T063 y
+  R001-T067, en ese orden. `Assets`: R001-T064 y después R001-T069. `Config/Upgrades.luau`, `Config/Rebirth.luau`,
   `Config/BiomePrices.luau` (tras R001-T059) y `tests/balance/`: solo R001-T107.
 - `docs/balance.md`: solo R001-T107. `decisions.md`: cada tarea añade su `Dnn` al final; R001-T106
   anota D47 y D68.
@@ -634,7 +645,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `src/client/UI/Hud/CartHud.luau`, `src/client/UI/Hud/BarrierHint.luau`,
   `src/client/UI/Hud/Announcement.luau`, `src/client/UI/Panels/BiomesPanel.luau`,
   `tests/fixtures/ProfileV4.luau`, `tests/shared/Config/ValidateWorld.spec.luau`,
-  `tests/server/HarnessModules.luau`, `tests/server/Services/WorldContracts.spec.luau`,
+  `tests/shared/Rules/ProfileRulesMigrate.spec.luau`, `tests/server/HarnessModules.luau`, `tests/server/Services/WorldContracts.spec.luau`,
   `tests/server/Services/DevToolsWorld.spec.luau`, `tests/client/Controllers/WorldContracts.spec.luau`
 - Modificar: `src/shared/Types/Context.luau`, `src/shared/Types/ClientContext.luau`,
   `src/shared/Types/Economy.luau`, `src/shared/Types/Profile.luau`, `src/shared/Types/Beast.luau`,
@@ -738,7 +749,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     dentro del rectángulo `PlotWidth × PlotDepth` de su parcela, como `isInDeliveryZone`).
   - `RebirthService` + `read grant: (session: Session) -> ()` (real, solo para `DevTools`: suma un
     renacimiento hasta el último, publica `rebirths` y `carts`, dispara `Rebirthed` y pide
-    `saveSoon`; no cobra ni reinicia nada).
+    `saveSoon`; no cobra ni reinicia el `Speed`, las mejoras ni el corral; como todo `Rebirthed`,
+    `Trip` recarga el `Calm`).
   - `DevToolsService` + `read addRebirth: (player: Player) -> Result.Result<number>`,
     `read openBiomes: (player: Player) -> Result.Result<number>` (cuántos abiertos) y
     `read spawnLegendary: (player: Player) -> Result.Result<string>` (falla con `none` mientras
@@ -858,8 +870,9 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     tres del carro aceptan `{}` y rechazan `{ index = 1 }`; `BuyBiome` acepta `{ name = "Swamp" }` y
     rechaza `{ name = "Meadow" }` y `{}`; `CartTakeOut` y `CartPark` con `mutating == false`,
     `CartRepair` y `BuyBiome` con `mutating == true`, todas con `rate` `{ 4, 2 }`.
-  - `ProfileRules.spec`: `it("template is version 4 with no biome bought and the cart whole")`
-    (sustituye a la de la versión 3); `it("migrates a version 3 profile to version 4 and keeps everything it had")`
+  - `ProfileRules.spec` (295 líneas: solo cambia la de la plantilla, `it("template is version 4 with
+    no biome bought and the cart whole")`, que sustituye a la de la versión 3) y
+    `ProfileRulesMigrate.spec`, nuevo, con las de la migración: `it("migrates a version 3 profile to version 4 and keeps everything it had")`
     (con `ProfileV3()`: `version == 4`, `speed == 1234.5`, `rebirths == 1`, `drinkUntil ==
     1765501500`, las mismas bestias, `biomes` vacío, `cartBroken == false`);
     `it("migrates a version 1 profile straight to version 4")`;
@@ -882,12 +895,14 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   - `BeastRegistry.spec`: `it("knows the Legendary species after the species of Config.Beasts")`
     (con una lista de `Config.Legendary` de prueba no se puede: la prueba comprueba que
     `BeastRegistry.inBiome("Meadow")` tiene tantas entradas como `Config.Beasts` y
-    `Config.Legendary.Species` de `Meadow` juntas).
+    `Config.Legendary.Species` de `Meadow` juntas). La prueba que hoy espera exactamente las cuatro
+    de `Meadow` filtra la rareza `Legendary`, para no romperse en R001-T067.
   - `WorldContracts.spec` (servidor):
     `it("opens Meadow to everyone and Swamp only to whoever has it in the profile")`;
-    `it("opens a biome once, publishes it and saves soon")` (`Biomes.open` dos veces: `true` y
-    `false`; clave `biomes == { "Meadow", "Swamp" }`; `BiomeOpened` una vez; un guardado);
-    `it("grants a rebirth that charges and resets nothing")` (con 500 monedas y `speed = 100`:
+    `it("opens nothing that is not in Config.Biomes")` (`Biomes.open(session, "Swamp")` da `false`
+    mientras `Swamp` no está en `Config`: la clave `biomes` sigue `{ "Meadow" }`, sin `BiomeOpened`
+    ni guardado; abrirlo de verdad lo prueba R001-T063);
+    `it("grants a rebirth that charges and resets nothing but the Calm charges")` (con 500 monedas y `speed = 100`:
     `rebirths` 1, monedas y `Speed` iguales, `carts` 0; otro: `rebirths` 2 y `carts` 1);
     `it("knows whether a position is inside the own plot")` (parcela 1: centro en `(−161, 3, 25)`
     sí; `(−115, 3, 25)` no);
@@ -897,8 +912,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     `it("boots twenty modules with the four new ones as fillers")` (`Carts.slotsOf == 1`,
     `Carts.viewOf == nil`, `Legendary.current() == nil`).
   - `DevToolsWorld.spec`: `it("adds a rebirth, opens every biome and asks for a Legendary")`
-    (`addRebirth` da `ok(1)`; `openBiomes` da `ok` con los biomas que abrió; `spawnLegendary` falla
-    con `none`); `it("builds three more prompts with keys clear of the game's")`.
+    (`addRebirth` da `ok(1)`; `openBiomes` da `ok(0)` mientras solo hay `Meadow`; `spawnLegendary`
+    falla con `none`); `it("builds three more prompts with keys clear of the game's")`.
   - `WorldContracts.spec` (cliente): `it("boots the four new controllers as fillers")`.
   - `AppScreens.spec`: `it("registers the cart HUD after the progress HUD and the biomes panel before the toasts")`:
     los nombres de `App.screens` contienen en este orden `EnergyDrinkButton`, `CartHud`,
@@ -1017,14 +1032,17 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   [tabla](#aspecto-de-los-carros-configcartlooks-d77); un `Attachment` `Hitch` y uno `Slot{k}` por
   hueco, repartidos a lo largo del cuerpo; todo en el grupo `Config.Carts.CollisionGroup`. Sin
   `SetNetworkOwner` (D40). `hitch`: crea en la raíz un `Attachment` `CartHitch` y un
-  `RodConstraint` de `HitchLength`, coloca el cuerpo a `root.CFrame * CFrame.new(0, -1.6,
-  HitchLength + Size.Z / 2)` y lo desancla. `park` ancla en `at` y quita la vara. `destroy` quita
+  `RodConstraint` de `HitchLength`, coloca el cuerpo a `root.CFrame * CFrame.new(0, -1.6, 0.6 +
+  HitchLength + Size.Z / 2)` (los dos enganches quedan a `HitchLength`, como en la prueba D40) y lo
+  desancla. `park` ancla en `at` y quita la vara. `destroy` quita
   también el `CartHitch` del personaje.
 - `World/Characters.luau`: `registerGroup` registra además `Config.Carts.CollisionGroup`, que no
-  choca consigo ni con `Characters`.
+  choca consigo ni con `Characters` (R001-T063 lo extiende a los grupos de personaje y barreras
+  nuevos).
 - `WorldLayout.plot(i)` gana `cart: Point` y `cartSize: Point`: el sitio del carro aparcado, a la
   altura de la caminadora y a su izquierda (`x − PlotWidth × 0,3`, `z = PlotDepth × 0,3`), de
-  `PlotWidth × 0,15` por `PlotDepth × 0,2`; no toca ninguna otra zona.
+  `PlotWidth × 0,2` por `PlotDepth × 0,25` (8 × 12,5, donde cabe el carro 5, de 7 × 11); no toca
+  ninguna otra zona.
 - `CartView` (cliente, D50): sigue los modelos con la etiqueta `Cart`; para cada uno construye bajo
   `deps.worldRoot` el dibujo de `Config.CartLooks.Looks[Index]` (cuerpo, barandillas de neón con
   `Accent`, `Wheels` ruedas de `WheelSize`) y en `deps.frame` lo coloca sobre `Body.CFrame`; con
@@ -1042,7 +1060,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   - `Rig.spec`: `it("builds one invisible body that is the only part with mass")`;
     `it("gives the cart one slot attachment per slot of its row")` (índice 2: tres `Slot`);
     `it("hitches the cart behind the character with a rod of 4 studs")` (personaje del arnés en
-    `(0, 3, 0)` mirando a −z: cuerpo en `z ≈ 7,5`, `RodConstraint.Length == 4`, `Anchored ==
+    `(0, 3, 0)` mirando a −z: cuerpo en `z ≈ 8,1`, `RodConstraint.Length == 4`, `Anchored ==
     false`); `it("puts every part in the Carts group, which collides with no character nor other cart")`
     (`PhysicsService:CollisionGroupsAreCollidable("Carts", "Characters") == false`, y con `"Carts"`
     también `false`); `it("parks the cart anchored without its rod")`;
@@ -1084,7 +1102,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `src/server/Services/Trip/Meters.luau`, `src/server/Services/Trip/Delivery.luau`,
   `src/server/Services/Trip/Calm.luau`, `src/server/Services/Upgrades.luau`,
   `tests/server/Services/Trip/CalmCancel.spec.luau`, `tests/server/Services/Upgrades.spec.luau`
-- Crear: `src/server/Services/Trip/Cage.luau`, `tests/server/Services/Carts/CartSteps.luau`,
+- Crear: `src/server/Services/Trip/Cage.luau` (y `Trip/MeterViews.luau` solo si `Meters.luau`
+  pasa de 300 líneas), `tests/server/Services/Carts/CartSteps.luau`,
   `tests/server/Services/Carts/Carts.spec.luau`, `tests/server/Services/Carts/CartRepair.spec.luau`,
   `tests/server/Services/Trip/CartCargo.spec.luau`
 
@@ -1221,6 +1240,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 **Archivos:**
 - Crear: `src/server/Services/World/Strips.luau`, `tests/server/Services/World/Gates.spec.luau`,
+  `src/server/Services/Hazards/init.luau` y `src/server/Services/Hazards/Zones.luau` solo si
+  `Hazards.luau` pasa de 300 líneas,
   `tests/server/Services/HazardsBiomes.spec.luau`, `tests/shared/Rules/WorldLayoutBiomes.spec.luau`
 - Modificar: `src/shared/Config/Biomes.luau`, `src/shared/Config/Beasts.luau`,
   `src/shared/Config/World.luau`, `src/shared/Config/Validate.luau` (solo la lectura de
@@ -1238,32 +1259,47 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `MaxStepStuds` (los lee quien los leía, desde `Config.Biomes.Meadow.Length` y `StepSlackStuds`).
 - `WorldLayout`:
   ```luau
-  WorldLayout.biomes(): { string }          -- BiomeOrder filtered by Config.Biomes, in order
-  WorldLayout.biome(name: string): Biome    -- start = PlazaDepth + the lengths before it; throws if absent
-  WorldLayout.biomeAt(z: number): string?   -- the biome whose strip holds z, nil on the plaza or the plots
-  WorldLayout.gate(name: string): Zone      -- the wall at the near edge of a biome after the first; throws for the first
-  WorldLayout.bounds(): Zone                -- now to the far end of the last biome
+  -- `biomes` defaults to Config.Biomes: a test passes a table without Canyon.
+  type Biomes = { [string]: Biomes.BiomeConfig }
+  WorldLayout.biomes(biomes: Biomes?): { string }       -- BiomeOrder filtered by `biomes`, in order
+  WorldLayout.biome(name: string, biomes: Biomes?): Biome -- start = PlazaDepth + the lengths before it; throws if absent
+  WorldLayout.biomeAt(z: number, biomes: Biomes?): string? -- the biome whose strip holds z, nil on the plaza or the plots
+  WorldLayout.gate(name: string, biomes: Biomes?): Zone -- the wall at the near edge of a biome after the first; throws for the first
+  WorldLayout.bounds(biomes: Biomes?): Zone             -- now to the far end of the last biome
   ```
-- `SpawnRules`: `pointIn(seed: number, biome: string, salt: string, index: number, from: number,
-  to: number): Point` (la `drawPoint` de hoy, pública, para el barro, las rocas, las bestias
-  salvajes y la `Legendary`); `potholes(seed, biome)` lee `Config.Biomes[biome].Potholes` de cada
-  bioma. Las semillas de `Meadow` no cambian (mismo `salt`): sus pruebas siguen.
+- `SpawnRules`: `drawIn(rng: Random, biome: string, from: number, to: number): Point` (la
+  `drawPoint` de hoy, pública: un punto al azar de la franja entre las fracciones `from` y `to`,
+  dentro de `EdgeMargin`) y `rngFor(seed: number, biome: string, kind: string): Random`, que siembra
+  `Random.new(seed + BIOME_SALT[biome] + KIND_SALT[kind])` con constantes locales: `BIOME_SALT`
+  `Meadow = 0`, `Swamp = 1000`, `Canyon = 2000`; `KIND_SALT` `spawns = 0`, `mud = 101`,
+  `rocks = 202`, `patrols = 303`. `points` y `potholes` usan `rngFor(seed, biome, "spawns")` y
+  `Config.Biomes[biome]`: `Meadow` sigue sacando los mismos puntos y baches de la misma semilla, y
+  sus pruebas no cambian.
 - `World/Strips.luau` (nuevo): `Strips.plan(map: Instance, seed: number, steps: { () -> () })`
   añade, por cada bioma de `WorldLayout.biomes()`, el suelo de su `Color`, sus baches y, tras el
   primero, la barrera de `WorldLayout.gate` (`Neon`, `Transparency = 0,5`, en el grupo
   `Gate<Biome>`); `Map.plan` lo llama en lugar de dibujar `Meadow` y sus baches. Las paredes de los
   lados y del fondo llegan al último bioma.
-- `World/Characters.luau`: `registerGroup` registra además, por cada bioma tras el primero, el grupo
-  `Gate<Biome>` y los grupos de personaje que hacen falta (`Characters`, `CharactersSwamp`,
-  `CharactersCanyon`): `Gate<B>` choca con cada grupo de personaje que no incluye `B`. Los nombres
-  salen de los biomas abiertos en orden: `Characters` + los nombres concatenados.
-  `Characters.groupFor(open: { string }): string` (puro, probado aparte).
-  `Characters.place(character, group)` ya existe y se reutiliza.
-- `World/init.luau`: al estar lista la sesión, al aparecer un personaje y en `Biomes.BiomeOpened`,
-  pone el personaje en `Characters.groupFor(ctx.Biomes.ownedOf(session))` (sin `ctx.Biomes`,
-  `Characters`).
-- `Beasts/Population.luau`: puebla cada bioma de `WorldLayout.biomes()` (hoy solo `Meadow`), con su
-  semilla.
+- `World/Characters.luau`:
+  - `Characters.groupFor(open: { string }): string`: `Characters` más, en el orden de
+    `WorldLayout.biomes()`, el nombre de cada bioma tras el primero mientras esté en `open` (para en
+    el primero que falta): `Characters`, `CharactersSwamp` y `CharactersSwampCanyon`. Una lista
+    desordenada da lo mismo; una con `Canyon` sin `Swamp` da `Characters` (la validación de R001-T065
+    la rechaza igualmente).
+  - `registerGroup` registra los grupos de personaje de esos prefijos y un grupo `Gate<Biome>` por
+    bioma tras el primero. Matriz: los grupos de personaje no chocan entre sí ni consigo (spec: los
+    jugadores no chocan); `Carts` no choca con ningún grupo de personaje ni con ninguna barrera;
+    `Gate<B>` choca solo con los grupos de personaje que no incluyen `B`. Todo lo demás, como hoy.
+  - `Characters.setGroup(session: Session, group: string)`: guarda el grupo de la sesión y lo pone
+    en todas las piezas del personaje actual. `join` y `follow` usan el grupo guardado de la sesión
+    (hoy, la constante `GROUP`), así que las piezas que llegan después y los personajes nuevos lo
+    reciben. `Characters.place` no cambia.
+- `World/init.luau`: al estar lista la sesión y en `Biomes.BiomeOpened`, llama a
+  `Characters.setGroup(session, Characters.groupFor(ctx.Biomes.ownedOf(session)))` (sin
+  `ctx.Biomes`, `Characters`).
+- `Beasts/Population.luau`: puebla cada bioma de `WorldLayout.biomes()` (hoy solo `Meadow`), con
+  `SpawnRules.points(seed, biome)`.
+- `Biomes.open` (R001-T059) ya abre `Swamp`, que ahora está en `Config.Biomes`.
 - `Hazards`: baches de todos los biomas; `mayMeetPothole` deja `MaxStepStuds` y usa un paso máximo
   por fotograma: `Movement.BaseWalkSpeed × Movement.MaxFactor × dt + World.StepSlackStuds`, con el
   `dt` que trae `deps.frame` (D80). Un paso más largo no cuenta (teletransporte o empujón). Si
@@ -1272,25 +1308,34 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `WorldLayoutBiomes.spec`: `it("lays the biomes one after the other in BiomeOrder")`
-    (`biome("Swamp").start == 460`; con `Canyon` ausente, `biomes()` da `{ "Meadow", "Swamp" }`);
+    (`biome("Swamp").start == 460`; con una tabla de prueba sin `Canyon`, `biomes(tabla)` da
+    `{ "Meadow", "Swamp" }` y `bounds(tabla)` acaba en `z = −860`);
     `it("puts the Swamp gate at the near edge of Swamp, across the whole field")`;
     `it("knows which biome holds a z")` (`biomeAt(-100) == "Meadow"`, `biomeAt(-500) == "Swamp"`,
     `biomeAt(0) == nil`); `it("refuses the gate of the first biome")`.
   - `SpawnRules.spec`: `it("keeps the Meadow spawn points of the same seed")` (las de antes, sin
     cambio); `it("draws the Swamp spawn points inside Swamp")`; `it("lays Swamp's four rows of potholes in its middle")`.
-  - `Gates.spec`: `it("puts a player without Swamp in the group the Swamp gate stops")`;
+  - `Gates.spec`: `it("opens Swamp once, publishes it and saves soon")` (`Biomes.open` dos veces:
+    `true` y `false`; clave `biomes == { "Meadow", "Swamp" }`; `BiomeOpened` una vez; un guardado);
+    `it("gives the group in the order of the biomes")` (`groupFor({ "Swamp" }) == "CharactersSwamp"`,
+    `groupFor({ "Canyon", "Swamp" }) == "CharactersSwampCanyon"`, `groupFor({ "Canyon" }) ==
+    "Characters"`);
+    `it("lets no two character groups collide and no cart collide with a character or a gate")`;
+    `it("puts a player without Swamp in the group the Swamp gate stops")`;
     `it("moves a player to the open group when Swamp opens, without a new character")`
-    (`Biomes.open`: el grupo cambia en el mismo ciclo); `it("keeps the group of a reloaded profile with Swamp")` (E12);
-    `it("works with two biomes when Canyon is not in Config")`.
+    (`Biomes.open`: el grupo cambia en el mismo ciclo, también en una pieza que se añade después);
+    `it("keeps the group of a reloaded profile with Swamp")` (E12);
+    `it("builds one gate per biome after the first")` (cuenta las de `WorldLayout.biomes()`).
   - `HazardsBiomes.spec`: `it("bumps on a Swamp pothole")`;
     `it("does not count a step longer than one frame can walk")` (sprint 3: un salto de 20 studs en
     un fotograma de 1/60 s no cuenta un bache que cruza);
-    `it("counts a fast step that a frame can walk")` (con `Sprint` y `Speed` alto, 1,5 studs por
-    fotograma, sí).
+    `it("counts a fast step that a frame can walk")` (0,7 studs en un fotograma de 1/60 s, por
+    debajo del máximo de `16 × 3 / 60 = 0,8`, sí).
   - `Hazards.spec` (costura del Humanoid, sprint 2): `it("stops counting the jumps of a character that died")`
     y `it("stops listening to the jumps when the session closes")`. Si el archivo pasa de 300
     líneas, van en `HazardsBiomes.spec`.
-  - `BeastRegistry.spec`: `inBiome("Swamp")` tiene las cuatro especies de `Swamp`, de Common a Epic.
+  - `BeastRegistry.spec`: `inBiome("Swamp")`, sin la rareza `Legendary`, tiene las cuatro especies
+    de `Swamp`, de Common a Epic (sustituye a la línea que lo esperaba vacío).
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "WorldLayout|SpawnRules|Gates|Hazards|BeastRegistry"`.
   Expected: FAIL en las nuevas.
 - [ ] **Paso 3: implementar** `Config`, `WorldLayout`, `SpawnRules`, `Strips`, `Map`,
@@ -1305,7 +1350,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 ### R001-T105 · Barro
 
-- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T063 · **Recorte:** no
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T063, R001-T106 · **Recorte:** no
 - **Conducta:** charcos de barro en `Swamp` (y en `Canyon` cuando exista) que quitan un 40 % de la
   velocidad a cualquiera que esté en ellos, con o sin carga, y no bajan el `Sleep` (spec, D80). Lo
   dibuja el servidor como parte de la franja.
@@ -1321,7 +1366,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 **Interfaces:**
 - `SpawnRules.mud(seed: number, biome: string): { Zone }`: `Count` charcos de `Width × Depth` con
-  `pointIn(seed, biome, "mud", i, From, To)`; `{}` sin `Mud`.
+  `drawIn(rngFor(seed, biome, "mud"), biome, From, To)`; `{}` sin `Mud`.
 - `MovementRules.Pace` gana `read mud: boolean?`; `walkFactor` multiplica por
   `1 − Config.Trip.MudSlow` cuando es `true`, después de todo lo demás y sin bajar de `MinFactor`
   (que se aplica al final como hoy).
@@ -1350,7 +1395,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 ### R001-T106 · Bordes de la caminadora, del renacimiento y del guardado agrupado
 
-- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T105 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
 - **Conducta:** cierra los aplazados del sprint 4 que tocan `Treadmill`, `Movement`, `Persistence` y
   las pruebas del renacimiento ([defectos](#defectos-del-sprint-4-dónde-cae-cada-uno)). Sin conducta
   nueva para el jugador.
@@ -1404,7 +1449,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 ### R001-T064 · Interfaz del carro, de las barreras y del panel de biomas
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T059 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T106, R001-T060, R001-T063 ·
+  **Recorte:** no
 - **Conducta:** el HUD del carro (jaula, sacar y aparcar, reparar, cuenta atrás), las filas del
   `Sleep` por hueco, el aviso de la barrera y el panel `Biomes` (que compra en R001-T065), en
   horizontal (D51, C7). Recoge «Robustez del HUD del viaje» (sprint 2) y «Robustez de las pantallas
@@ -1421,6 +1467,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`,
   `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Hud/PanelButtons.luau`,
   `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`,
+  `src/client/UI/Hud/TreadmillPrompt.luau`, `specs/001-lanzamiento/acceptance-evidence.md`,
   `src/client/Controllers/TripControls.luau`, `src/client/UI/Theme.luau`,
   `src/client/UI/Assets.luau`, `src/shared/Rules/SleepRules.luau`, y sus pruebas
   (`SleepBar.spec`, `CalmButton.spec`, `WeightIndicator.spec`, `PanelButtons.spec`,
@@ -1430,9 +1477,10 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - `CartControls` llena `CartControlsApi`: `view` lee la clave `cart`; `cageAt(now)` con
   `CartRules.cageAt`; `takeOut/park/repair` mandan la acción y disparan `Refused(code)` con el
   rechazo; `Changed` en cada cambio de la clave.
-- `UI/Motion/Pulse.luau`: `Pulse.toggle(holder: { stopPulse: (() -> ())? }, scale: UIScale, on: boolean)`,
-  el `setPulse` que hoy copian `EnergyDrinkButton` y `RebirthPanel` sobre `Motion.pulse`; los dos
-  pasan a usarlo, y `CartHud` y `BarrierHint` también.
+- `UI/Motion/Pulse.luau`: `Pulse.toggle(holder: { stopPulse: (() -> ())? }, target: UIScale |
+  UIStroke, on: boolean)`, el `setPulse` que hoy copian `EnergyDrinkButton`, `RebirthPanel` y
+  `TreadmillPrompt` (este sobre un `UIStroke`) sobre `Motion.pulse`; los tres pasan a usarlo, y
+  `CartHud` y `BarrierHint` también.
 - `CartHud`: con carro, la barra de la jaula (`Cage {n}/{max}`, en `danger` por debajo del 30 %),
   un botón `Park cart` o `Take cart` según el modo (solo en la parcela propia; fuera, oculto), y
   roto, `Your cart broke!` una vez, `Back in {s}s` con `repairAt` y `Repair ({price})` con el
@@ -1449,7 +1497,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   textos de los rechazos de la [tabla](#interfaz-themecart-r001-t064-r001-t065-r001-t067) para
   `CartControls.Refused`.
 - `SleepRules.lowest` salta las barras cuyo valor no es finito (NaN, sprint 2) y lo dice su
-  comentario; `TripControls` suelta `Sprint` cuando el personaje muere o se va (sprint 2).
+  comentario; la comprobación de la clave del viaje en `TripControls` rechaza un número que no es
+  finito; `TripControls` suelta `Sprint` cuando el personaje muere o se va (sprint 2).
 - `Theme.Cart` con los valores de la tabla; `Assets` con los iconos del carro, de los tres biomas y
   de la `Legendary` (este último lo usa R001-T067).
 
@@ -1462,22 +1511,24 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   - `CalmButton.spec`: `it("marks an awake lowest bar")`.
   - `WeightIndicator.spec`: `it("counts half the weight with the cart out and repaints only on change")`.
   - `BarrierHint.spec`: `it("shows the price of a closed biome near its gate and nothing once open")`.
-  - `BiomesPanel.spec`: `it("lists the biomes in order with open, price or needs previous")`;
-    `it("lists only two biomes when Canyon is not in Config")`.
+  - `BiomesPanel.spec`: `it("lists every biome of WorldLayout.biomes() in order with open, price or needs previous")`
+    (sin contar cuántos: con `Swamp`, una tarjeta `Open` y una `Unlock` de 40.000).
   - `CartControls.spec`: `it("tells a refusal with its code")`.
-  - `Pulse.spec`: `it("starts one pulse, does not stack a second and stops when told")`.
+  - `Pulse.spec`: `it("starts one pulse, does not stack a second and stops when told")`, con un
+    `UIScale` y con un `UIStroke`.
   - `RebirthPanel.spec` (sprint 4): `it("keeps the double-press lock after a refusal")`;
     `it("forgets the confirmation when the panel closes")`.
   - `SleepRules.spec`: `it("skips a bar whose meter is not a number")`.
-  - `TripControls.spec`: `it("lets go of Sprint when the character dies")`.
+  - `TripControls.spec`: `it("lets go of Sprint when the character dies")`;
+    `it("ignores a trip state with a number that is not finite")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "CartHud|SleepBar|CalmButton|WeightIndicator|BarrierHint|BiomesPanel|CartControls|Pulse|RebirthPanel|SleepRules|TripControls"`.
   Expected: FAIL en las nuevas.
 - [ ] **Paso 3: implementar.**
 - [ ] **Paso 4: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 5:** capturas en horizontal con la pantalla desbloqueada: carro fuera con dos bestias
-  (una despierta), carro roto con la cuenta atrás, barrera de `Swamp` y panel `Biomes`. Guardarlas
-  en `specs/001-lanzamiento/evidence/` y anotarlas en `acceptance-evidence.md`. Si no hay pantalla,
-  queda pendiente y se anota.
+  (una despierta), carro roto con la cuenta atrás, barrera de `Swamp` y panel `Biomes`. Como en los
+  sprints anteriores: en `.superpowers/guia-ci/galeria/` (fuera de git), enviadas al usuario como
+  archivo y anotadas en `acceptance-evidence.md`. Si no hay pantalla, queda pendiente y se anota.
 - [ ] **Paso 6: commit** `feat(001): interfaz del carro, barreras y panel de biomas (R001-T064)`.
 
 ---
@@ -1499,43 +1550,52 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - Modificar: `src/server/Services/Biomes.luau`, `src/server/Services/Trip/Capture.luau`,
   `src/shared/Rules/ProfileRules.luau` (solo `validate`), `src/client/Controllers/BiomeControls.luau`,
   `src/client/UI/Hud/CaptureButton.luau`, `tests/shared/Rules/ProfileRulesValidate.spec.luau`,
-  `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/Trip/Capture.spec.luau`
+  `tests/server/Services/PersistenceProfile.spec.luau`, `tests/server/Services/Trip/Capture.spec.luau`,
+  `specs/001-lanzamiento/acceptance-evidence.md`
 
 **Interfaces:**
 - `BiomeRules` (pura):
   ```luau
   -- Like UpgradeRules.canBuy: true, or false and the first refusal of "not_available",
-  -- "already_open", "needs_previous" and "no_coins", in that order.
-  BiomeRules.canBuy(owned: { string }, name: string, coins: number): (boolean, string?)
+  -- "already_open", "needs_previous" and "no_coins", in that order. `available` is the list of
+  -- WorldLayout.biomes(): a test passes one without Canyon.
+  BiomeRules.canBuy(owned: { string }, name: string, coins: number, available: { string }): (boolean, string?)
   BiomeRules.priceOf(name: string): number? -- Config.BiomePrices; nil for the first biome
   BiomeRules.isOpen(owned: { string }, name: string): boolean -- the first biome of the order always
   ```
-  `not_available` si `name` no está en `Config.Biomes`; `needs_previous` si el bioma anterior de
-  `WorldLayout.biomes()` no está abierto.
-- `Biomes` registra `BuyBiome`: `BiomeRules.canBuy` con `profile.biomes` y el saldo,
+  `not_available` si `name` no está en `available`; `needs_previous` si el bioma anterior de
+  `available` no está abierto.
+- `Biomes` registra `BuyBiome`: `BiomeRules.canBuy` con `profile.biomes`, el saldo y
+  `WorldLayout.biomes()`,
   `Wallet.change(session, −BiomeRules.priceOf(name), "biome")`, `Biomes.open` (que publica, dispara `BiomeOpened` y
   pide `saveSoon`).
 - `Trip/Capture`: `CaptureStart` y `CaptureFinish` rechazan con `locked` una bestia cuyo bioma
   (`BeastRegistry.get(species).biome`, o el atributo de su modelo) no está abierto para la sesión
   (`ctx.Biomes.isOpen`, opcional). `CaptureButton` gana el texto de `locked`.
-- `ProfileRules.validate`: `biomes` y `cartBroken` como dice [Perfil versión 4](#perfil-versión-4-y-su-migración).
+- `ProfileRules.validate`: `biomes` y `cartBroken` como dice [Perfil versión 4](#perfil-versión-4-y-su-migración);
+  además, cada bioma de `biomes` tiene abierto el anterior de `Biome.Names` salvo el primero.
 - `BiomeControls` llena `BiomeControlsApi`: `owned` y `isOpen` leen la clave `biomes`; `legendary`
   lee la clave `legendary`; `buy(name)` manda `BuyBiome` y dispara `Refused(code)`; `Changed` y
   `LegendaryChanged` con sus claves.
 
 - [ ] **Paso 1: pruebas que fallan.**
-  - `BiomeRules.spec`: `it("sells Swamp for 40,000 to a player with the coins")`;
-    `it("refuses Canyon before Swamp")`; `it("refuses a biome already open")`;
-    `it("refuses a biome that is not in Config")`; `it("refuses without the coins")`.
+  - `BiomeRules.spec` (con `available = { "Meadow", "Swamp", "Canyon" }` salvo que se diga):
+    `it("sells Swamp for 40,000 to a player with the coins")`; `it("refuses Canyon before Swamp")`
+    (`needs_previous`); `it("refuses a biome already open")`;
+    `it("refuses a biome the server does not have")` (foco 4: `owned = { "Swamp", "Canyon" }`,
+    `available = { "Meadow", "Swamp" }`: `Canyon` da `not_available` y `isOpen` da `false`);
+    `it("refuses without the coins")`.
   - `BuyBiome.spec`: `it("opens Swamp, takes its price with reason biome and saves soon")`;
     `it("keeps Swamp open after leaving and joining another server (E12)")` (sale, la tienda
     guarda, vuelve con otra sesión: clave `biomes` con `Swamp` y grupo de colisión abierto);
-    `it("a profile with Canyon in a server without Canyon loads and refuses to buy it")` (foco 4:
-    `not_available`, saldo igual); `it("refuses before the profile is ready")` (`not_ready`).
+    `it("refuses Canyon while Canyon is not in Config")` (`not_available`, saldo igual; antes de
+    R001-T066; esa tarea la cambia por `needs_previous`); `it("refuses before the profile is ready")`
+    (`not_ready`).
   - `Capture.spec`: `it("refuses to capture in a biome that is not open")` (`locked`, la bestia sigue
     `Sleeping`).
   - `ProfileRulesValidate.spec`: `it("accepts a version 4 profile")` (`ProfileV4()`);
-    `it("refuses a biomes list with Meadow, a repeated name or an unknown name")`;
+    `it("accepts Canyon in a profile whatever the server has")` (foco 4);
+    `it("refuses a biomes list with Meadow, a repeated name, an unknown name or Canyon without Swamp")`;
     `it("refuses a cartBroken that is not a boolean")`. Las de `profileV3()` pasan a `ProfileV4()`
     donde validan un perfil vigente.
   - `PersistenceProfile.spec`: `it("saves and loads biomes and a broken cart")` (foco 3).
@@ -1556,7 +1616,9 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 ### R001-T107 · Balance de los biomas y los carros
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T065, R001-T063, R001-T060 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T065, R001-T066, R001-T060 · **Recorte:** no
+  (si `canyon` sale, deja de depender de R001-T066 y las metas de `Canyon` y de los renacimientos 7
+  a 10 no se prueban)
 - **Conducta:** la simulación del ritmo entiende biomas y carros (política de D82) y las pruebas de
   balance fijan sus metas; ajusta los precios de `Cage` y `Suspension` y el renacimiento 9 (D82).
   Cierra el aplazado de T056 con la prueba de las parcelas 1, 4 y 8.
@@ -1569,7 +1631,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - Modificar: `tests/balance/BalanceSim.luau`, `tests/balance/ProgressSim.luau`,
   `tests/balance/Rebirths.spec.luau`, `src/shared/Config/Upgrades.luau` (precios de `Cage` y
   `Suspension`), `src/shared/Config/Rebirth.luau` (renacimiento 9), `docs/balance.md`; puede cambiar
-  `src/shared/Config/BiomePrices.luau`, nunca las especies ni `Config.Biomes`
+  `src/shared/Config/BiomePrices.luau`, nunca las especies ni `Config.Biomes`. Crear
+  `tests/balance/ProgressPolicy.luau` solo si `ProgressSim.luau` pasa de 300 líneas
 
 **Interfaces:**
 - `ProgressSim` gana la política de D82: tras cobrar, renace si puede; si no, compra el bioma
@@ -1605,8 +1668,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 ### R001-T066 · Canyon: franja, barrera, rocas, bestias salvajes y sus cuatro especies
 
-- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T106, R001-T105, R001-T063 ·
-  **Recorte:** `canyon`
+- **Línea:** B · **Dueño:** equipo · **Depende de:** R001-T105, R001-T063 · **Recorte:** `canyon`
 - **Conducta:** `Canyon` tras `Swamp`, con baches, barro, rocas sólidas que hacen tropezar y
   bestias salvajes que embisten a quien lleva carga (D80, C9). Con `Canyon` fuera de
   `Config.Biomes`, el juego funciona con dos biomas.
@@ -1618,15 +1680,17 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 **Archivos:**
 - Crear: `src/shared/Rules/PatrolRules.luau`, `tests/shared/Rules/PatrolRules.spec.luau`,
   `tests/server/Services/WildBeasts.spec.luau`, `tests/server/Services/Rocks.spec.luau`,
-  `tests/client/Controllers/WildBeastView.spec.luau`
+  `tests/client/Controllers/WildBeastView.spec.luau`; modificar también
+  `tests/server/Services/World/Gates.spec.luau` y `tests/server/Services/BuyBiome.spec.luau`
 - Modificar: `src/shared/Config/Biomes.luau` (`Canyon`), `src/shared/Config/Beasts.luau` (las cuatro
   de `Canyon`), `src/shared/Rules/SpawnRules.luau`, `src/server/Services/WildBeasts.luau`,
   `src/server/Services/Hazards.luau` (o `Hazards/`), `src/server/Services/World/Strips.luau`,
   `src/client/Controllers/WildBeastView.luau`, `tests/shared/Rules/SpawnRules.spec.luau`
 
 **Interfaces:**
-- `SpawnRules.rocks(seed: number, biome: string): { Zone }` (tamaño entre `MinSize` y `MaxSize`)
-  y `SpawnRules.patrols(seed: number, biome: string): { Point }` (centro de cada tramo).
+- `SpawnRules.rocks(seed: number, biome: string): { Zone }` (tamaño entre `MinSize` y `MaxSize`,
+  con `rngFor(seed, biome, "rocks")`) y `SpawnRules.patrols(seed: number, biome: string): { Point }`
+  (centro de cada tramo, con `rngFor(seed, biome, "patrols")`).
 - `PatrolRules` (pura, función del tiempo):
   ```luau
   PatrolRules.positionAt(center: Point, length: number, seconds: number, phase: number, now: number): Point
@@ -1635,7 +1699,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   ```
 - `WildBeasts`: con `Canyon.Wild`, crea un modelo por tramo (la especie de `Wild.Species`, con la
   etiqueta `WildBeast` y los atributos `CenterX`, `CenterZ`, `Length`, `Seconds` y `Phase`), anclado
-  y sin `Humanoid`; no lo mueve. Un único bucle cada `Config.Trip.CheckSeconds`: para cada sesión con
+  y sin `Humanoid`; no lo mueve. Un único bucle cada `Config.Movement.CheckSeconds` (0,2): para cada sesión con
   carga, si alguna bestia salvaje está a `RamReach` y su enfriamiento por jugador pasó,
   `ctx.Hazards.bump(session, "ram")`. No hace nada a quien va sin carga.
 - `WildBeastView` (cliente): coloca cada modelo `WildBeast` en `PatrolRules.positionAt` con
@@ -1655,6 +1719,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     `it("leaves a player without cargo alone")`; `it("builds no wild beast without Canyon")`.
   - `WildBeastView.spec`: `it("places each wild beast where its patrol is now")`.
   - `Gates.spec`: `it("keeps Canyon closed until Swamp and Canyon are open")`.
+  - `BuyBiome.spec`: la prueba de `Canyon` sin `Config` pasa a
+    `it("refuses Canyon before Swamp")` (`needs_previous`).
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "PatrolRules|SpawnRules|Rocks|WildBeasts|WildBeastView|Gates"`.
   Expected: FAIL en las nuevas.
 - [ ] **Paso 3: implementar.**
@@ -1683,7 +1749,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `tests/server/Services/Legendary.spec.luau`, `tests/client/UI/Hud/Announcement.spec.luau`
 - Modificar: `src/shared/Config/Legendary.luau` (las tres especies), `src/shared/Rules/BeastFsm.luau`,
   `src/server/Services/Legendary.luau`, `src/client/UI/Hud/Announcement.luau`,
-  `tests/shared/Rules/BeastFsm.spec.luau`
+  `tests/shared/Rules/BeastFsm.spec.luau`, `tests/shared/Rules/BeastRegistry.spec.luau`
 
 **Interfaces:**
 - `LegendaryRules` (pura):
@@ -1696,7 +1762,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - `Legendary` llena `LegendaryApi`: un reloj `nextAt`; al llegar, si la anterior sigue `Sleeping`,
   `Beasts.apply(id, "Vanished")`; si la llevan o está suelta, sigue su camino; elige bioma
   (`WorldLayout.biomes()` con `Legendary`), crea la bestia con `Beasts.spawn` en
-  `SpawnRules.pointIn(seed, biome, "legendary", n, From, To)` con su mutación tirada
+  `SpawnRules.drawIn(rng, biome, From, To)` (su `Random`, sembrado con `SpawnRules.seedOf(deps)`)
+  con su mutación tirada
   (`SpawnRules.rollMutation`), publica `legendary` a todas las sesiones (y a cada una que se pone
   lista) y la borra cuando la capturan o desaparece. `spawnNow` adelanta el reloj.
 - `Announcement`: con `BiomeControls.LegendaryChanged` con valor,
@@ -1706,6 +1773,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   - `LegendaryRules.spec`: `it("spawns the next one between 600 and 900 s")`;
     `it("picks only among the biomes that exist")`.
   - `BeastFsm.spec`: `it("lets a sleeping beast vanish and nothing else")`.
+  - `BeastRegistry.spec`: `it("lists one Legendary in each biome after its four species")`.
   - `Legendary.spec`: `it("spawns a Legendary and tells every session")`;
     `it("vanishes the sleeping one when the next one comes")`;
     `it("keeps the one a player is carrying when the next one comes")` (foco 5);
@@ -1757,7 +1825,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 **Archivos:**
 - Crear: `src/shared/Config/SpeciesLooks.luau`
 - Modificar: `src/shared/Config/BeastLook.luau` (lee los aspectos de `SpeciesLooks`),
-  `src/client/Controllers/Audio.luau`, `tests/client/Controllers/BeastView/Looks.spec.luau`,
+  `src/client/Controllers/Audio.luau`, `src/client/UI/Assets.luau` (ids de sonido),
+  `specs/001-lanzamiento/acceptance-evidence.md`, `tests/client/Controllers/BeastView/Looks.spec.luau`,
   `tests/client/Controllers/Audio.spec.luau`
 
 **Interfaces:**
@@ -1781,8 +1850,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 ### R001-T070 · Cierre del sprint 5
 
-- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T069, R001-T106, R001-T062, R001-T066,
-  R001-T067, R001-T068 · **Recorte:** no
+- **Línea:** C · **Dueño:** equipo · **Depende de:** R001-T069, R001-T062, R001-T066, R001-T067,
+  R001-T068 · **Recorte:** no
 - **Conducta:** como el cierre del sprint 4: la puerta completa en `main`, el protocolo de
   `docs/guia-de-ingenieria.md` y la entrada en `acceptance-evidence.md`, con E11, E12 y E15, el
   ensayo D79 y lo que siga pendiente de personas (C13).

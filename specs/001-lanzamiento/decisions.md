@@ -1211,13 +1211,15 @@ Aplica D02, D11 y D28.
   nadie: así se recorta `Canyon`.
 - **Regla:** cada bioma tras el primero tiene una barrera al borde cercano. Es una pared en un grupo
   de colisión propio (`GateSwamp`, `GateCanyon`) que choca solo con el grupo de personaje de quien no
-  lo abrió (`Characters`, `CharactersSwamp`, `CharactersCanyon`). Abrir un bioma cambia el grupo del
-  personaje en el acto.
+  lo abrió (`Characters`, `CharactersSwamp`, `CharactersSwampCanyon`, uno por cada prefijo de los
+  biomas abiertos). Los grupos de personaje no chocan entre sí, y los carros no chocan con ninguno
+  ni con las barreras. Abrir un bioma cambia el grupo del personaje en el acto.
 - **Regla:** precios de partida 40.000 (`Swamp`) y 750.000 (`Canyon`, que exige `Swamp`), en
   `Config.BiomePrices`, puestos para que el jugador simulado abra `Swamp` tras el primer
   renacimiento y `Canyon` tras el tercero. `BuyBiome` rechaza con `not_available`, `already_open`,
   `needs_previous` y `no_coins`, en ese orden, y cobra con `Wallet` (motivo `biome`).
-- **Regla:** capturar una bestia de un bioma no abierto se rechaza con `locked`.
+- **Regla:** capturar una bestia de un bioma no abierto se rechaza con `locked`. Un perfil no puede
+  tener `Canyon` sin `Swamp`.
 - **Camino de reserva:** si los grupos de colisión por jugador fallan con Server Authority, el
   servidor devuelve con `Movement.teleport` a quien cruza una barrera cerrada.
 - **Coste si es un error:** precios en `Config`; la barrera es un grupo de colisión y un montaje.
