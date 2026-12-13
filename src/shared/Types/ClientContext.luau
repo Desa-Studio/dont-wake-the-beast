@@ -3,6 +3,7 @@
 -- client state and App check themselves against their interface type here where they return.
 local Beast = require(script.Parent.Beast)
 local Context = require(script.Parent.Context)
+local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
 local TripTypes = require(script.Parent.Trip)
 
@@ -40,6 +41,9 @@ export type ClientDeps = {
 	-- The asset id of each sound Audio plays, by name: UI/Assets.Sounds in the game, a table in a
 	-- test. Without it Audio plays nothing.
 	read sounds: { [string]: string }?,
+	-- Shows or hides the engine's touch controls, `GuiService.TouchControlsEnabled` in the game:
+	-- a panel hides them while it is open. Without it, they stay as they are.
+	read setTouchControls: ((on: boolean) -> ())?,
 }
 
 -- A controller that only has its lifecycle so far; filled the same way as ServerModule.
@@ -106,9 +110,9 @@ export type BeastViewController = {
 	read carried: () -> { [Model]: number },
 	-- The Sleeping beasts with a body and a species within `radius` studs of the camera.
 	read sleepingNear: (radius: number) -> { NearBeast },
-	-- A new block drawing of a beast of `species`, named `name` and without a parent: the caller
-	-- owns it.
-	read buildDrawing: (name: string, species: string?) -> Model,
+	-- A new block drawing of a beast of `species` with `mutation`, named `name` and without a
+	-- parent: the caller owns it. The mutation is not drawn until R001-T040.
+	read buildDrawing: (name: string, species: string?, mutation: string?) -> Model,
 	-- The drawing of a beast that lies in the world, or nil while it has none.
 	read drawingOf: (model: Model) -> Model?,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
@@ -160,6 +164,50 @@ export type TripControlsController = {
 	read HelpTargetChanged: Signal<number?>,
 }
 
+-- What the economy HUD and panels read and ask for: the coins, the pen and the upgrades. The
+-- requests are fire and forget; a refusal comes back through Refused with its code.
+export type EconomyControlsController = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	read coins: () -> number,
+	read pen: () -> { Economy.PenEntry },
+	read penCapacity: () -> number,
+	-- The coins on the pen as a function of time, or nil until the server sent them.
+	read uncollected: () -> Economy.Uncollected?,
+	read upgrades: () -> Economy.UpgradeLevels,
+	-- The beast waiting in the player's arms for room in a full pen, or nil when none waits.
+	read fullPen: () -> Economy.PenEntry?,
+	-- What the pen made while the player was away, as the server sent it once after the load.
+	read offlineEarned: () -> number,
+	read sell: (index: number, entry: Economy.PenEntry) -> (),
+	read resolveFullPen: (index: number, entry: Economy.PenEntry) -> (),
+	read buy: (name: Economy.UpgradeName) -> (),
+	read CoinsChanged: Signal<number>,
+	read PenChanged: Signal<>,
+	read UpgradesChanged: Signal<>,
+	read FullPenChanged: Signal<Economy.PenEntry?>,
+	-- Fires with the code of the server's refusal of a sale or a purchase.
+	read Refused: Signal<string>,
+}
+
+export type PanelName = "Pen" | "Upgrades" | "FullPen"
+
+-- Which panel is open: at most one at a time.
+export type PanelControlsController = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	read open: (name: PanelName) -> (),
+	read close: () -> (),
+	read current: () -> PanelName?,
+	-- Fires with the panel that is open now, or nil when none is.
+	read Changed: Signal<PanelName?>,
+}
+
+-- Draws the beasts and the coins of the pens near the camera.
+export type PenViewController = ClientModule
+
 export type EffectsController = ClientModule
 export type AudioController = ClientModule
 
@@ -198,6 +246,9 @@ export type ClientContext = {
 	read BeastView: BeastViewController,
 	read Carry: CarryController,
 	read TripControls: TripControlsController,
+	read EconomyControls: EconomyControlsController,
+	read PanelControls: PanelControlsController,
+	read PenView: PenViewController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read App: AppInterface,

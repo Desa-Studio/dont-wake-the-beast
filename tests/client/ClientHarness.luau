@@ -48,6 +48,8 @@ export type Harness = {
 	noticeListener: ((payload: unknown) -> ())?,
 	-- The asset ids of the sounds Audio plays: none unless a spec sets them before `boot`.
 	sounds: { [string]: string },
+	-- Every call to `deps.setTouchControls`, in order.
+	touchControls: { boolean },
 	made: number,
 }
 
@@ -79,6 +81,7 @@ function ClientHarness.new(): Harness
 		stateListener = nil,
 		noticeListener = nil,
 		sounds = {},
+		touchControls = {},
 		made = 0,
 	}
 end
@@ -127,6 +130,9 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		end,
 		userId = LOCAL_USER_ID,
 		sounds = harness.sounds,
+		setTouchControls = function(on: boolean)
+			table.insert(harness.touchControls, on)
+		end,
 	}
 end
 
@@ -140,6 +146,9 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.BeastView),
 		require(Client.Controllers.Carry),
 		require(Client.Controllers.TripControls),
+		require(Client.Controllers.EconomyControls),
+		require(Client.Controllers.PanelControls),
+		require(Client.Controllers.PenView),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
 	}

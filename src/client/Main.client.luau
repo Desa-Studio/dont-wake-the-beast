@@ -1,5 +1,6 @@
 --!strict
 -- Main: the only LocalScript of the client. Lists every module in boot order and runs the lifecycle.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,9 +15,12 @@ local Controllers = script.Parent.Controllers
 local BeastView = require(Controllers.BeastView)
 local Carry = require(Controllers.Carry)
 local Audio = require(Controllers.Audio)
+local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local Input = require(Controllers.Input)
 local NetClient = require(Controllers.NetClient)
+local PanelControls = require(Controllers.PanelControls)
+local PenView = require(Controllers.PenView)
 local TripControls = require(Controllers.TripControls)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
@@ -31,6 +35,9 @@ local MODULES: { Lifecycle.Module } = {
 	BeastView,
 	Carry,
 	TripControls,
+	EconomyControls,
+	PanelControls,
+	PenView,
 	Effects,
 	Audio,
 	App,
@@ -73,6 +80,10 @@ local deps: ClientContext.ClientDeps = {
 	end,
 	userId = localPlayer.UserId,
 	sounds = Assets.Sounds,
+	-- Shows or hides the engine's touch controls and their UI (GuiService.TouchControlsEnabled).
+	setTouchControls = function(on: boolean)
+		GuiService.TouchControlsEnabled = on
+	end,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -85,6 +96,9 @@ local expected: ClientContext.ClientContext = {
 	BeastView = BeastView,
 	Carry = Carry,
 	TripControls = TripControls,
+	EconomyControls = EconomyControls,
+	PanelControls = PanelControls,
+	PenView = PenView,
 	Effects = Effects,
 	Audio = Audio,
 	App = App,

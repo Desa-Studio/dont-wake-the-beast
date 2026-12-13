@@ -10,9 +10,15 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Gallery = require(script.Parent.Gallery)
 local CalmButton = require(script.Parent.Hud.CalmButton)
 local CaptureButton = require(script.Parent.Hud.CaptureButton)
+local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
+local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local SleepBar = require(script.Parent.Hud.SleepBar)
 local SprintButton = require(script.Parent.Hud.SprintButton)
+local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
 local Motion = require(script.Parent.Motion)
+local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
+local PenPanel = require(script.Parent.Panels.PenPanel)
+local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
 local Toast = require(script.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Theme)
 local WeightIndicator = require(script.Parent.World.WeightIndicator)
@@ -41,6 +47,13 @@ local screens: { Screen } = {
 	{ name = "CalmButton", layer = "hud", build = CalmButton.build },
 	{ name = "SprintButton", layer = "hud", build = SprintButton.build },
 	{ name = "WeightIndicator", layer = "hud", build = WeightIndicator.build },
+	{ name = "CoinsCounter", layer = "hud", build = CoinsCounter.build },
+	{ name = "PanelButtons", layer = "hud", build = PanelButtons.build },
+	{ name = "WelcomeBack", layer = "hud", build = WelcomeBack.build },
+	-- The panels go before the toasts, so a toast shows over an open panel.
+	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
+	{ name = "UpgradesPanel", layer = "panel", build = UpgradesPanel.build },
+	{ name = "FullPenPrompt", layer = "panel", build = FullPenPrompt.build },
 	{
 		name = "Toasts",
 		layer = "panel",

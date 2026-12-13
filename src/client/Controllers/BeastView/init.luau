@@ -227,8 +227,8 @@ function BeastView.shake(model: Model, seconds: number)
 end
 
 -- A new block drawing of a beast of `species`, named `name` and without a parent: the caller owns
--- it. Carry draws the carried beasts with it.
-function BeastView.buildDrawing(name: string, species: string?): Model
+-- it. Carry draws the carried beasts with it. `mutation` is ignored until R001-T040 draws it.
+function BeastView.buildDrawing(name: string, species: string?, _mutation: string?): Model
 	local drawing = BeastBlocks.build(name, species)
 	return drawing
 end
