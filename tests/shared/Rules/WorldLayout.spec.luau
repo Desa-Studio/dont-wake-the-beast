@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Config = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
@@ -62,6 +63,31 @@ describe("WorldLayout.plot limits", function()
 		expect(function()
 			WorldLayout.plot(1.5)
 		end).toThrow("plot")
+	end)
+end)
+
+describe("WorldLayout.plot zones", function()
+	it("keeps the treadmill, the delivery zone and the pen inside the plot and apart", function()
+		for index = 1, Config.PlotCount do
+			local plot = WorldLayout.plot(index)
+			-- From the front of the plot to its back.
+			local zones = {
+				{ center = plot.treadmill, size = plot.treadmillSize },
+				{ center = plot.delivery.center, size = plot.delivery.size },
+				{ center = plot.pen, size = plot.penSize },
+			}
+			local edge = 0
+			for _, zone in zones do
+				expect(zone.size.x <= Config.PlotWidth).toBe(true)
+				expect(zone.center.z - zone.size.z / 2 >= edge).toBe(true)
+				edge = zone.center.z + zone.size.z / 2
+			end
+			expect(edge <= Config.PlotDepth).toBe(true)
+		end
+	end)
+
+	it("has a plot for every player of a full server", function()
+		expect(Game.MaxPlayers <= Config.PlotCount).toBe(true)
 	end)
 end)
 

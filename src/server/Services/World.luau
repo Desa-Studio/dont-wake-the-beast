@@ -21,10 +21,7 @@ local GROUND_THICKNESS = 1
 local MARK_THICKNESS = 0.2
 -- How high above the ground a character is put, so it lands on its feet.
 local SPAWN_HEIGHT = 4
-local PEN_SIZE: Point = { x = 26, z = 18 }
-local TREADMILL_SIZE: Point = { x = 6, z = 10 }
 local SIGN_SIZE = Vector3.new(6, 4, 0.5)
-local SIGN_HEIGHT = 4
 local GROUND = Color3.fromRGB(163, 166, 175)
 local PLOT = Color3.fromRGB(140, 143, 152)
 local MARK = Color3.fromRGB(110, 113, 122)
@@ -71,7 +68,8 @@ local function buildSign(index: number, at: Point, parent: Instance)
 	board.Name = "Sign"
 	board.Anchored = true
 	board.Size = SIGN_SIZE
-	board.Position = Vector3.new(at.x, SIGN_HEIGHT, at.z)
+	-- The board stands on the ground.
+	board.Position = Vector3.new(at.x, SIGN_SIZE.Y / 2, at.z)
 	board.Color = MARK
 	local gui = Instance.new("SurfaceGui")
 	-- The row faces the plaza, towards the smaller z.
@@ -88,66 +86,69 @@ local function buildSign(index: number, at: Point, parent: Instance)
 	writeSign(index)
 end
 
--- Adds the steps that build plot `index` under `map`: one part per step.
+-- Builds the ground of plot `index` under `map` at once, so nobody is put on a plot that is not
+-- there yet, and adds the steps for the rest of the plot: one part per step.
 local function planPlot(index: number, map: Instance)
 	local plot = WorldLayout.plot(index)
 	local model = Instance.new("Model")
 	model.Name = `Plot{index}`
-	local function mark(name: string, center: Point, size: Point)
+	local size = { x = Config.PlotWidth, z = Config.PlotDepth }
+	local base = slab("Ground", plot.origin, size, 0, GROUND_THICKNESS)
+	base.Color = PLOT
+	base.Parent = model
+	model.Parent = map
+	local function mark(name: string, center: Point, markSize: Point)
 		table.insert(steps, function()
-			local part = slab(name, center, size, MARK_THICKNESS, MARK_THICKNESS)
+			local part = slab(name, center, markSize, MARK_THICKNESS, MARK_THICKNESS)
 			part.Color = MARK
 			part.Parent = model
 		end)
 	end
-	table.insert(steps, function()
-		local size = { x = Config.PlotWidth, z = Config.PlotDepth }
-		local base = slab("Ground", plot.origin, size, 0, GROUND_THICKNESS)
-		base.Color = PLOT
-		base.Parent = model
-		model.Parent = map
-	end)
-	mark("Pen", plot.pen, PEN_SIZE)
+	mark("Pen", plot.pen, plot.penSize)
 	mark("Delivery", plot.delivery.center, plot.delivery.size)
-	mark("Treadmill", plot.treadmill, TREADMILL_SIZE)
+	mark("Treadmill", plot.treadmill, plot.treadmillSize)
 	table.insert(steps, function()
 		buildSign(index, plot.sign, model)
 	end)
 end
 
--- Lists the steps that build the whole map under `map`.
+-- Builds the ground a player can be standing on at once, under `map`, and lists the steps that
+-- build everything else.
 local function plan(map: Instance)
 	local rowWidth = Config.PlotCount * (Config.PlotWidth + Config.PlotGap)
 	local width = math.max(rowWidth, Config.StripWidth)
-	table.insert(steps, function()
-		local center = { x = 0, z = -Config.PlazaDepth / 2 }
-		local plaza =
-			slab("Plaza", center, { x = width, z = Config.PlazaDepth }, 0, GROUND_THICKNESS)
-		plaza.Color = GROUND
-		plaza.Parent = map
-	end)
+	local center = { x = 0, z = -Config.PlazaDepth / 2 }
+	local plaza = slab("Plaza", center, { x = width, z = Config.PlazaDepth }, 0, GROUND_THICKNESS)
+	plaza.Color = GROUND
+	plaza.Parent = map
 	for index = 1, Config.PlotCount do
 		planPlot(index, map)
 	end
 	table.insert(steps, function()
 		local meadow = WorldLayout.biome("Meadow")
-		local center = { x = 0, z = -(meadow.start + meadow.length / 2) }
+		local meadowCenter = { x = 0, z = -(meadow.start + meadow.length / 2) }
 		local size = { x = meadow.width, z = meadow.length }
-		local strip = slab("Meadow", center, size, 0, GROUND_THICKNESS)
+		local strip = slab("Meadow", meadowCenter, size, 0, GROUND_THICKNESS)
 		strip.Color = MEADOW
 		strip.Parent = map
 	end)
 end
 
--- Runs build steps until the slice of this frame is spent or none is left.
+-- Runs build steps until the slice of this frame is spent or none is left. A frame always runs
+-- one step, however late it already is, so the map gets done.
 local function buildSlice()
 	if nextStep > #steps then
 		return
 	end
 	local deadline = ctx.deps.clock() + BUILD_SLICE_SECONDS
-	while nextStep <= #steps and ctx.deps.clock() < deadline do
+	repeat
 		steps[nextStep]()
 		nextStep += 1
+	until nextStep > #steps or ctx.deps.clock() >= deadline
+	if nextStep > #steps then
+		-- Done: let go of the steps and of what they hold.
+		table.clear(steps)
+		nextStep = 1
 	end
 end
 
@@ -157,8 +158,12 @@ local function place(index: number, character: Model)
 	character:PivotTo(CFrame.new(spawn.x, SPAWN_HEIGHT, spawn.z))
 end
 
--- Gives `session` the first free plot, if any, until the session closes.
+-- Gives `session` the first free plot, if any, until the session closes. A session that has a
+-- plot, or that is no longer the open session of its player, is left as it is.
 local function assign(session: Session)
+	if plotOfSession[session] or ctx.PlayerSession.get(session.player) ~= session then
+		return
+	end
 	for index = 1, Config.PlotCount do
 		if owners[index] == nil then
 			owners[index] = session
@@ -201,15 +206,18 @@ function World.start()
 	connections:Add(ctx.PlayerSession.observe(assign))
 end
 
--- The plot of `session`, from 1 to PlotCount, or nil when the row was full.
+-- The plot of `session`, from 1 to PlotCount, or nil when the row was full or the session has
+-- closed. A session gets its plot here if it has none yet: a module that hears of a session
+-- before this one does can already ask.
 function World.plotOf(session: Session): number?
+	assign(session)
 	return plotOfSession[session]
 end
 
 -- Whether `position` is inside the delivery zone of the plot of `session`. The zone of another
--- player's plot does not count.
+-- player's plot does not count. Only the place on the ground matters, not the height.
 function World.isInDeliveryZone(session: Session, position: Vector3): boolean
-	local index = plotOfSession[session]
+	local index = World.plotOf(session)
 	if index == nil then
 		return false
 	end

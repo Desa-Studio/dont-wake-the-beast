@@ -30,6 +30,7 @@ local players: FakePlayers.FakePlayers
 local frame: Packages.Signal<number>
 local root: Folder
 local now: number
+local clockCost: number
 
 local function sessionOf(player: Player): Session
 	local session = PlayerSession.get(player)
@@ -41,9 +42,9 @@ end
 local function boot(withRoot: boolean)
 	Lifecycle.run({ PlayerSession, World }, {
 		players = players:asService(),
-		-- Every look at the clock costs a millisecond, so a slice of 3 ms is a few parts.
+		-- Every look at the clock costs `clockCost`: at a millisecond, a slice of 3 ms is a few parts.
 		clock = function(): number
-			now += 0.001
+			now += clockCost
 			return now
 		end,
 		frame = frame,
@@ -77,6 +78,7 @@ beforeEach(function()
 	frame = Signal.new()
 	root = Instance.new("Folder")
 	now = 0
+	clockCost = 0.001
 end)
 
 afterEach(function()
@@ -96,6 +98,30 @@ describe("World plots", function()
 
 		expect(World.plotOf(sessionOf(third))).toBe(1)
 		expect(World.plotOf(sessionOf(second))).toBe(2)
+	end)
+
+	it("knows the plot of a session inside a listener that hears of the session first", function()
+		boot(false)
+		local seen: { number? } = {}
+		-- The Signal library runs the newest connection first: this one runs before World's.
+		PlayerSession.SessionAdded:Connect(function(session: Session)
+			table.insert(seen, World.plotOf(session))
+		end)
+
+		players:join(8000000001)
+		players:join(8000000002)
+
+		expect(seen).toEqual({ 1, 2 })
+	end)
+
+	it("has no plot for a session that already closed", function()
+		boot(false)
+		local player = players:join(8000000001)
+		local session = sessionOf(player)
+		players:leave(player)
+
+		expect(World.plotOf(session)).toBeNil()
+		expect(World.plotOf(sessionOf(players:join(8000000002)))).toBe(1)
 	end)
 
 	it("has no plot for a player beyond the last one", function()
@@ -158,26 +184,59 @@ describe("World map", function()
 		expect(#root:GetChildren()).toBe(0)
 	end)
 
+	it("has ground under the plaza and every plot before the first frame", function()
+		boot(true)
+
+		local map = root:FindFirstChild("World")
+		assert(map, "expected the map under the root")
+		expect(map:FindFirstChild("Plaza")).never.toBeNil()
+		for index = 1, Config.PlotCount do
+			local plot = map:FindFirstChild(`Plot{index}`)
+			expect(plot and plot:FindFirstChild("Ground")).never.toBeNil()
+		end
+	end)
+end)
+
+describe("World map pace", function()
 	it("builds a few parts per frame, and all of them in the end", function()
 		boot(true)
+		local atStart = #root:GetDescendants()
 		frame:Fire(1 / 60)
-		local afterOneFrame = #root:GetDescendants()
+		local afterOne = #root:GetDescendants()
+		frame:Fire(1 / 60)
+		local afterTwo = #root:GetDescendants()
 
 		finishBuilding()
 
 		local map = root:FindFirstChild("World")
 		assert(map, "expected the map under the root")
-		expect(afterOneFrame < 12).toBe(true)
-		expect(map:FindFirstChild("Plaza")).never.toBeNil()
+		expect(afterOne > atStart).toBe(true)
+		expect(afterOne - atStart < 12).toBe(true)
+		expect(afterTwo > afterOne).toBe(true)
 		expect(map:FindFirstChild("Meadow")).never.toBeNil()
 		for index = 1, Config.PlotCount do
-			expect(map:FindFirstChild(`Plot{index}`)).never.toBeNil()
+			local plot = map:FindFirstChild(`Plot{index}`)
+			assert(plot, "expected every plot")
+			for _, name in { "Pen", "Delivery", "Treadmill", "Sign" } do
+				expect(plot:FindFirstChild(name)).never.toBeNil()
+			end
 		end
 		for _, item in map:GetDescendants() do
 			if item:IsA("BasePart") then
 				expect(item.Anchored).toBe(true)
 			end
 		end
+	end)
+
+	it("keeps building, one step per frame, when every frame is already late", function()
+		-- Each look at the clock costs more than a whole slice.
+		clockCost = 0.005
+		boot(true)
+
+		finishBuilding()
+
+		local map = root:FindFirstChild("World")
+		expect(map and map:FindFirstChild("Meadow")).never.toBeNil()
 	end)
 end)
 

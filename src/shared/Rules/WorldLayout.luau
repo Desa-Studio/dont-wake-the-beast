@@ -9,9 +9,12 @@ export type Point = { read x: number, read z: number }
 export type Plot = {
 	-- The center of the plot.
 	read origin: Point,
+	-- The pen, the delivery zone and the treadmill spot are rectangles: a center and a size.
 	read pen: Point,
+	read penSize: Point,
 	read delivery: { read center: Point, read size: Point },
 	read treadmill: Point,
+	read treadmillSize: Point,
 	read sign: Point,
 	read spawn: Point,
 }
@@ -26,9 +29,11 @@ local SPAWN_DEPTH = 0.1
 local TREADMILL_DEPTH = 0.3
 local DELIVERY_DEPTH = 0.5
 local PEN_DEPTH = 0.75
--- The delivery zone, as a share of the plot's width, and its depth in studs.
-local DELIVERY_WIDTH = 0.6
-local DELIVERY_STUDS = 6
+-- The size of each zone, as shares of the plot's width and depth. From front to back they take
+-- 0.2..0.4, 0.44..0.56 and 0.57..0.93 of the depth, so they never touch, whatever the plot's size.
+local TREADMILL_SHARE: Point = { x = 0.15, z = 0.2 }
+local DELIVERY_SHARE: Point = { x = 0.6, z = 0.12 }
+local PEN_SHARE: Point = { x = 0.65, z = 0.36 }
 -- The sign stands on the front edge, this far in from the left side and from the front.
 local SIGN_INSET = 4
 local SIGN_FRONT = 2
@@ -42,14 +47,16 @@ function WorldLayout.plot(index: number): Plot
 	local function spot(depth: number): Point
 		return { x = x, z = Config.PlotDepth * depth }
 	end
+	local function sized(share: Point): Point
+		return { x = Config.PlotWidth * share.x, z = Config.PlotDepth * share.z }
+	end
 	return {
 		origin = { x = x, z = Config.PlotDepth / 2 },
 		pen = spot(PEN_DEPTH),
-		delivery = {
-			center = spot(DELIVERY_DEPTH),
-			size = { x = Config.PlotWidth * DELIVERY_WIDTH, z = DELIVERY_STUDS },
-		},
+		penSize = sized(PEN_SHARE),
+		delivery = { center = spot(DELIVERY_DEPTH), size = sized(DELIVERY_SHARE) },
 		treadmill = spot(TREADMILL_DEPTH),
+		treadmillSize = sized(TREADMILL_SHARE),
 		sign = { x = x - Config.PlotWidth / 2 + SIGN_INSET, z = SIGN_FRONT },
 		spawn = spot(SPAWN_DEPTH),
 	}
