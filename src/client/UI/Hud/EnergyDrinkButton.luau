@@ -1,27 +1,142 @@
 --!strict
--- EnergyDrinkButton: the button that buys an Energy Drink and shows the time it has left. Until
--- R001-T055 builds it, it mounts an empty frame with its name, so App already has its place in the
--- order of the screens.
+-- EnergyDrinkButton: the button that buys an Energy Drink, under the Speed counter. It shows near
+-- the player's own treadmill, while they train and while a drink runs. Its caption says Energy
+-- Drink, or the time the drink has left, which pulses; the glossy button below says the price at
+-- the player's treadmill level and greys out while they cannot pay it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Button = require(script.Parent.Parent.Primitives.Button)
+local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Motion = require(script.Parent.Parent.Motion)
+local Theme = require(script.Parent.Parent.Theme)
+local SpeedCounter = require(script.Parent.SpeedCounter)
+local TreadmillPrompt = require(script.Parent.TreadmillPrompt)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "EnergyDrinkButton"
+local CAPTION = "Energy Drink"
+local ICON = "EnergyDrink"
+local THEME = "cash"
+local COUNTER = Theme.Panels.Counter
+local PROGRESS = Theme.Progress
+local DRINK = PROGRESS.Drink
+local SECONDS_PER_MINUTE = 60
+
+-- What the screen changes after it is built.
+type View = {
+	root: Frame,
+	caption: Label.Handle,
+	captionScale: UIScale,
+	button: Button.Handle,
+	stopPulse: (() -> ())?,
+}
 
 local EnergyDrinkButton = {}
 
--- Builds the screen under `parent`, the root of its layer, and returns its handle.
-function EnergyDrinkButton.build(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
-	local root = Layers.frame(NAME, parent)
-	return {
-		instance = root,
+-- The time a drink has left, as the player reads it: minutes and seconds, "2:05".
+local function timeLeft(seconds: number): string
+	local whole = math.ceil(seconds)
+	return string.format("%d:%02d", whole // SECONDS_PER_MINUTE, whole % SECONDS_PER_MINUTE)
+end
+
+-- The root under the Speed counter, the caption and the button that buys, owned by `trove`.
+local function build(trove: Packages.Trove, onBuy: () -> ()): View
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	root.AnchorPoint = Vector2.new(1, 0)
+	local top = SpeedCounter.top + COUNTER.Size.Y + PROGRESS.Counter.Gap
+	root.Position = UDim2.new(1, -COUNTER.Margin, 0, top)
+	root.Size = UDim2.fromOffset(DRINK.Button.X, DRINK.Caption + DRINK.Button.Y)
+	root.Visible = false
+	local caption = Label.new(root, { text = CAPTION, size = "body" })
+	Layers.own(trove, caption)
+	caption.instance.Name = "Caption"
+	caption.instance.Size = UDim2.new(1, 0, 0, DRINK.Caption)
+	local captionScale = Instance.new("UIScale")
+	captionScale.Parent = caption.instance
+	local button = Button.new(
+		root,
+		{ text = "", theme = THEME, style = "Glossy", icon = ICON, onActivated = onBuy }
+	)
+	Layers.own(trove, button)
+	button.instance.Name = "DrinkButton"
+	button.instance.Position = UDim2.fromOffset(0, DRINK.Caption)
+	button.instance.Size = UDim2.fromOffset(DRINK.Button.X, DRINK.Button.Y)
+	return { root = root, caption = caption, captionScale = captionScale, button = button }
+end
+
+-- Makes the caption pulse while a drink runs, and stop when it ends.
+local function setPulse(view: View, pulses: boolean)
+	if pulses and view.stopPulse == nil then
+		view.stopPulse = Motion.pulse(view.captionScale)
+	elseif not pulses and view.stopPulse then
+		local stop = view.stopPulse
+		view.stopPulse = nil
+		stop()
+	end
+end
+
+-- Writes the screen for the progress, the balance and where the character stands at `now`.
+local function refresh(view: View, ctx: ClientContext, now: number)
+	local progress = ctx.ProgressControls
+	local drinkUntil = progress.drinkUntil()
+	local left = if drinkUntil then drinkUntil - now else 0
+	local drinking = left > 0
+	view.root.Visible = drinking
+		or progress.training() ~= nil
+		or TreadmillPrompt.nearOwnTreadmill(ctx)
+	view.caption.setText(if drinking then timeLeft(left) else CAPTION)
+	setPulse(view, drinking and view.root.Visible)
+	local price = TreadmillRules.drinkPrice(progress.rebirths())
+	view.button.setText(Format.thousands(price))
+	view.button.setDisabled(ctx.EconomyControls.coins() < price)
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local progress = ctx.ProgressControls
+	local view = build(trove, function()
+		progress.buyDrink()
+	end)
+	trove:Add(function()
+		setPulse(view, false)
+	end)
+	local serverTime = ctx.deps.serverTime
+	local function look()
+		refresh(view, ctx, if serverTime then serverTime() else 0)
+	end
+	trove:Connect(progress.DrinkChanged, look)
+	trove:Connect(progress.TrainingChanged, look)
+	trove:Connect(progress.RebirthsChanged, look)
+	trove:Connect(ctx.EconomyControls.CoinsChanged, look)
+	trove:Connect(ctx.ClientState.changed("plot"), look)
+	-- Where the character stands and the time left change without an event: looked at again
+	-- every CheckSeconds; the caption changes once a second.
+	local clock, frame = ctx.deps.clock, ctx.deps.frame
+	if clock and frame then
+		local lastLook = clock()
+		trove:Connect(frame, function()
+			if clock() - lastLook >= PROGRESS.CheckSeconds then
+				lastLook = clock()
+				look()
+			end
+		end)
+	end
+	look()
+	view.root.Parent = parent
+	return table.freeze({
+		instance = view.root,
 		destroy = function()
-			root:Destroy()
+			trove:Destroy()
 		end,
-	}
+	})
 end
 
 return EnergyDrinkButton

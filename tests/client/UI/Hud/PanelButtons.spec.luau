@@ -72,3 +72,38 @@ describe("PanelButtons", function()
 		})
 	end)
 end)
+
+describe("PanelButtons of the progress", function()
+	it("opens the rebirth panel", function()
+		handlers.RebirthButton.activate(nil)
+
+		expect(ctx.PanelControls.current()).toBe("Rebirth")
+	end)
+
+	it("explains a refused rebirth and a beast that is gone", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		local codes = { "needs_speed", "needs_coins", "carrying", "training", "max_rebirths" }
+		local served = 0
+		harness.answers.Rebirth = function()
+			served += 1
+			return Result.fail(codes[served])
+		end
+		harness.answers.ResolveFullPen = function()
+			return Result.fail("nothing_waiting")
+		end
+
+		for _ in codes do
+			ctx.ProgressControls.rebirth()
+		end
+		ctx.EconomyControls.resolveFullPen(0, { species = "meadow_common" })
+
+		expect(show.mock.calls).toEqual({
+			{ "Train more Speed first.", "bad" },
+			{ "Not enough coins!", "bad" },
+			{ "Drop off your beast first.", "bad" },
+			{ "Step off the treadmill first.", "bad" },
+			{ "Max rebirths reached!", "bad" },
+			{ "That beast is gone.", "bad" },
+		})
+	end)
+end)

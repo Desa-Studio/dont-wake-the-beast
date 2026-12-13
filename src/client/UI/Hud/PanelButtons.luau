@@ -1,8 +1,8 @@
 --!strict
--- PanelButtons: the HUD buttons that open the pen and the upgrades panels, a column at the left
--- edge under Roblox's top bar, clear of the thumbstick that holds the bottom-left corner on touch.
--- The economy belongs to them, so they also tell the player why the server refused a sale or a
--- purchase, as a bad toast.
+-- PanelButtons: the HUD buttons that open the pen, the upgrades and the rebirth panels, a column at
+-- the left edge under Roblox's top bar, clear of the thumbstick that holds the bottom-left corner on
+-- touch. The economy and the progress belong to them, so they also tell the player why the server
+-- refused a sale, a purchase, a drink, the treadmill or a rebirth, as a bad toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -26,8 +26,20 @@ local REFUSALS: { [string]: string } = {
 	no_such_beast = "That beast is gone. Try again.",
 	too_far = "Go to your pen to choose.",
 	still_full = "Still no room. Sell the new beast instead.",
+	nothing_waiting = "That beast is gone.",
 }
 table.freeze(REFUSALS)
+-- The same for the treadmill, the Energy Drink and the rebirth.
+local PROGRESS_REFUSALS: { [string]: string } = {
+	no_coins = "Not enough coins!",
+	needs_coins = "Not enough coins!",
+	needs_speed = "Train more Speed first.",
+	carrying = "Drop off your beast first.",
+	training = "Step off the treadmill first.",
+	max_rebirths = "Max rebirths reached!",
+	too_far = "Step onto your treadmill first.",
+}
+table.freeze(PROGRESS_REFUSALS)
 
 -- Each button, top to bottom: its name, label, icon, theme and the panel it opens.
 type Spec = {
@@ -47,10 +59,25 @@ local BUTTONS: { Spec } = {
 		theme = "green",
 		panel = "Upgrades",
 	},
+	{
+		name = "RebirthButton",
+		text = "Rebirth",
+		icon = "Rebirth",
+		theme = "orange",
+		panel = "Rebirth",
+	},
 }
 table.freeze(BUTTONS)
 
 local PanelButtons = {}
+
+-- Tells the player why the server refused, as a bad toast, when `texts` has words for `code`.
+local function explain(texts: { [string]: string }, code: string)
+	local text = texts[code]
+	if text then
+		Toast.show(text, "bad")
+	end
+end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
@@ -73,10 +100,10 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 		button.instance.Position = UDim2.fromOffset(0, (index - 1) * (BUTTON_SIZE.Y + PLACE.Gap))
 	end
 	trove:Connect(ctx.EconomyControls.Refused, function(code: string)
-		local text = REFUSALS[code]
-		if text then
-			Toast.show(text, "bad")
-		end
+		explain(REFUSALS, code)
+	end)
+	trove:Connect(ctx.ProgressControls.Refused, function(code: string)
+		explain(PROGRESS_REFUSALS, code)
 	end)
 	root.Parent = parent
 	return table.freeze({
