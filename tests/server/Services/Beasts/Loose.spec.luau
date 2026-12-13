@@ -74,6 +74,13 @@ describe("Beasts loose", function()
 		expect(ran > 9 and ran <= 10.01).toBe(true)
 	end)
 
+	it("a loose beast is gone at its 10 s even between two checks", function()
+		local id = dropped(PLAZA, false)
+		ServerHarness.step(h, 9.95)
+		ServerHarness.step(h, 0.1)
+		expect(stateOf(id)).toBe("Gone")
+	end)
+
 	it("keeps a loose beast Persistent for every client", function()
 		local id = dropped(PLAZA, false)
 		local model = assert(h.root:FindFirstChild(id, true), "expected the model")
@@ -96,7 +103,9 @@ describe("Beasts notice who sprints", function()
 				{ ok = false, code = "noticed" },
 				{ ok = true, value = true },
 			})
-			ServerHarness.step(h, 10)
+			ServerHarness.step(h, 9.9)
+			expect(start(a, id)).toEqual({ ok = false, code = "noticed" })
+			ServerHarness.step(h, 0.2)
 			expect(start(a, id).ok).toBe(true)
 		end
 	)

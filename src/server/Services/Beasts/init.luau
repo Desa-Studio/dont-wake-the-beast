@@ -78,9 +78,10 @@ local function drop(beastId: string)
 	Loose.drop(beastId)
 end
 
--- The one check of the module, a few times per second.
+-- The one check of the module: loose beasts expire every frame, the rest a few times per second.
 local function check()
 	local now = ctx.deps.clock()
+	Loose.expire(now)
 	if now - lastCheck < MovementConfig.CheckSeconds then
 		return
 	end

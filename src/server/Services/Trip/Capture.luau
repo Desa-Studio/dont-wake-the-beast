@@ -9,6 +9,7 @@ local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Deaths = require(script.Parent.Deaths)
 
 type ActionArgs = Context.ActionArgs
 type ActionResult = Context.ActionResult
@@ -21,8 +22,8 @@ export type Hooks = {
 	read loaded: (session: Session, beastId: string, wasLoose: boolean) -> (),
 }
 
--- A capture a player started and has not finished yet.
-type Pending = { beastId: string, startedAt: number }
+-- A capture a player started and has not finished yet, and the state the beast was in then.
+type Pending = { beastId: string, state: Beast.State, startedAt: number }
 
 local Capture = {}
 
@@ -40,7 +41,7 @@ end
 local function refusal(session: Session, beastId: string): string?
 	local beast = ctx.Beasts.get(beastId)
 	local position = ctx.Movement.positionOf(session)
-	if beast == nil or position == nil then
+	if beast == nil or position == nil or Deaths.isDead(session) then
 		return "not_available"
 	end
 	local allowed, code = CaptureRules.canCapture({
@@ -63,10 +64,12 @@ end
 -- The action CaptureStart: starts holding next to `args.beastId`.
 function Capture.start(session: Session, args: ActionArgs): ActionResult
 	local code = refusal(session, args.beastId)
-	if code then
-		return Result.fail(code)
+	local beast = ctx.Beasts.get(args.beastId)
+	if code or beast == nil then
+		return Result.fail(code or "not_available")
 	end
-	pendings[session] = { beastId = args.beastId, startedAt = ctx.deps.clock() }
+	pendings[session] =
+		{ beastId = args.beastId, state = beast.state, startedAt = ctx.deps.clock() }
 	return Result.ok(true)
 end
 
@@ -83,6 +86,11 @@ function Capture.finish(session: Session, args: ActionArgs): ActionResult
 	if code or beast == nil then
 		pendings[session] = nil
 		return Result.fail(code or "not_available")
+	end
+	if beast.state ~= pending.state then
+		-- The beast was caught and lost again since this hold began: that hold does not count.
+		pendings[session] = nil
+		return Result.fail("no_capture")
 	end
 	if ctx.deps.clock() - pending.startedAt < CaptureRules.holdSeconds(beast.state) then
 		-- The capture goes on: the client may ask again once the hold is complete.

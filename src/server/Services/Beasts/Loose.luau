@@ -111,15 +111,24 @@ local function notice(now: number)
 	end
 end
 
--- Lets every loose beast whose time is up disappear and moves the ones that run.
+-- Lets every loose beast whose time is up disappear. Runs every frame, so that no capture lands
+-- on a beast whose time ran out between two checks.
+function Loose.expire(now: number)
+	local records = hooks.records()
+	for beastId, running in loose do
+		if now >= running.expiresAt or records[beastId] == nil then
+			hooks.expire(beastId)
+			loose[beastId] = nil
+		end
+	end
+end
+
+-- Moves the loose beasts that run.
 local function runLoose(now: number)
 	local records = hooks.records()
 	for beastId, running in loose do
 		local record = records[beastId]
-		if now >= running.expiresAt or record == nil then
-			hooks.expire(beastId)
-			loose[beastId] = nil
-		elseif running.heading then
+		if record and running.heading then
 			local from = { x = record.position.X, z = record.position.Z }
 			local seconds = now - running.movedAt
 			local at, heading = LooseRules.run(from, running.heading, seconds, WorldLayout.bounds())
