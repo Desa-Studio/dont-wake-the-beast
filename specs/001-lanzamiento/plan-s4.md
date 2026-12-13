@@ -109,7 +109,7 @@ Riesgos del sprint:
 
 - **Una versión anterior no lee un perfil versión 3.** `ProfileRules` rechaza una versión más nueva
   y expulsa con el perfil intacto. Ninguna rama con R001-T046 se publica en staging antes del paso
-  7.1 de R001-T053 (la lectura del perfil versión 2), y después no se publica ninguna anterior.
+  6 de R001-T053 (la lectura del perfil versión 2), y después no se publica ninguna anterior.
   R001-T053 reinicia los servidores del universo tras publicar, o espera a que no quede ninguno viejo.
 - **`WalkSpeed` 0 con Server Authority** (D71) no se ha visto en un teléfono. Si el personaje tiembla
   o se desliza, D71 dice el camino de reserva: anclar la raíz.
@@ -165,7 +165,10 @@ Ninguna bloquea empezar; cada una tiene la opción que el plan toma mientras tan
 1. **`Speed` por segundo y requisitos de los renacimientos** ([tablas](#valores-de-partida-del-sprint-4)).
    El plan los fija para el primer renacimiento hacia el minuto 15 y el segundo hacia el 40 con un
    jugador que entrena 30 s por viaje. ¿Sirven como punto de partida, y es esa la forma de jugar
-   que se espera?
+   que se espera? Ojo: D19 y la spec dicen que el `Speed` «crece hasta los miles»; con estas tablas
+   llega a los miles en el primer renacimiento y a cientos de miles en los últimos (130.000 en el 6.º,
+   850.000 en el 10.º). La velocidad real no cambia (tope del triple); si se quiere el `Speed` en
+   miles hasta el final, se dividen las dos tablas por la misma cifra.
 2. **Precio de la `Energy Drink`**: cerca del 10 % de las monedas del renacimiento siguiente (2.000
    en el nivel 0). ¿O un precio fijo?
 3. **La bebida se gasta también sin conexión** (D72) y **renacer no la quita**. ¿Se prefiere que se
@@ -174,7 +177,7 @@ Ninguna bloquea empezar; cada una tiene la opción que el plan toma mientras tan
    mientras entrena. ¿O se prefiere que andar fuera de la cinta lo baje?
 5. **Paso 4 del tutorial** («entrena medio minuto y una bestia más rara deja de pesar demasiado»).
    Con 5 de `Speed` por segundo, 30 s dan 150: la `Rare` pasa de `tight` a `reach`; la `Epic` pasa de
-   `heavy` a `tight` a los 660 (132 s). Cumplirlo al pie de la letra pide 22 por segundo en el nivel
+   `heavy` a `tight` hacia los 657 (unos 131 s). Cumplirlo al pie de la letra pide 22 por segundo en el nivel
    0, que adelanta todo el ritmo. El plan deja 5 y el sprint 6 decide si el tutorial señala la `Rare`.
 6. **Aspecto de los once niveles de la caminadora** ([tabla](#aspecto-de-la-caminadora-configtreadmilllooks)):
    pendiente del visto bueno, como las demás decisiones de identidad visual.
@@ -196,8 +199,9 @@ indicada.
 
 1. **La bebida se acaba a mitad de un segundo de entrenamiento:** lo ganado se parte en el instante
    exacto; con 10 s con bebida y 10 s sin ella a 5 por segundo, 150. Pruebas en R001-T047 y R001-T048.
-2. **Renacer con el mismo `opId` dos veces, o dos peticiones seguidas con saldo para una:** un solo
-   renacimiento, y la segunda se rechaza con `needs_coins` sin tocar nada. Prueba en R001-T050.
+2. **Renacer con el mismo `opId` dos veces, o dos peticiones seguidas:** un solo renacimiento; la
+   segunda, con otro `opId`, se rechaza con `needs_speed` (el `Speed` ya es 0) sin tocar nada. Prueba
+   en R001-T050.
 3. **Salir del juego entrenando:** lo ganado hasta salir se guarda, nada más; al volver no entrena.
    Prueba en R001-T048.
 4. **Un perfil cargado con `rebirths` por encima de las filas de `Config.Rebirth`** (de una versión
@@ -230,7 +234,7 @@ constructor, que `docs/balance.md` recoge y el balance puede cambiar. Todos vive
 | `VipFactor` | 1,1 | Spec |
 | `DrinkFactor`, `DrinkSeconds` | 2, 300 | Spec |
 | `TickSeconds` | 1 | Spec (ficha de R001-T048) |
-| `MountReach` (studs que se amplía el rectángulo de la caminadora para subir y seguir encima) | 6 | Partida |
+| `MountReach` (studs que se amplía el rectángulo de la caminadora por cada lado, para subir y seguir encima: de 6 × 10 a 10 × 14, sin llegar al punto de aparición, en `z = 5`) | 2 | Partida |
 
 | Nivel (renacimientos) | `SpeedPerSecond` | `DrinkPrice` | Segundos de entrenamiento hasta el `Speed` del renacimiento siguiente |
 |---|---|---|---|
@@ -241,15 +245,16 @@ constructor, que `docs/balance.md` recoge y el balance puede cambiar. Todos vive
 | 4 | 27 | 400.000 | 2.778 |
 | 5 | 40 | 1.000.000 | 3.250 |
 | 6 | 60 | 2.500.000 | 3.667 (renacimiento 7, de R001-T051) |
-| 7 a 10 (R001-T051) | 90, 135, 200, 300 | 6.000.000, 15.000.000, 35.000.000, 80.000.000 | — |
+| 7 a 10 (R001-T051) | 90, 135, 200, 300 | 6.000.000, 14.000.000, 32.000.000, 80.000.000 (el 10 no tiene renacimiento siguiente) | — |
 
 Todo es partida salvo los factores. `gainPerSecond(level, ladder, vip, drink) = SpeedPerSecond ×
 ladder × (VipFactor si vip) × (DrinkFactor si drink)`. Hasta el sprint 6, `ladder = 1` y `vip = false`.
 
 Qué abre el `Speed` en `Meadow` (indicador desde el centro de cada banda a la zona de entrega de la
 parcela 4, con `MovementRules.indicator` y los números de D54): `Meadow Snoozer` y `Dandy Dozer`,
-`reach` desde 0; `Snorehorn`, `tight` hasta 150 y `reach` desde ahí (30 s de entrenamiento en el
-nivel 0); `Thundernap`, `heavy` hasta 660 (132 s), `tight` hasta 1.180 y `reach` desde ahí. Con
+`reach` desde 0; `Snorehorn`, `tight` hasta ≈ 141 y `reach` desde ahí (unos 28 s de entrenamiento
+en el nivel 0); `Thundernap`, `heavy` hasta ≈ 657 (unos 131 s), `tight` hasta ≈ 1.171 y `reach` desde
+ahí. Con
 `Speed` 2.000 (`SpeedHalf`) se anda al doble; el tope sigue siendo 3 (`MaxFactor`).
 
 ### Renacimientos (`Config.Rebirth`)
@@ -453,8 +458,9 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - `src/server/Services/Persistence.luau`: R001-T046 (relleno de `saveSoon`) y R001-T104.
 - `src/server/Services/Movement/init.luau`, `UI/World/WeightIndicator.luau`: solo R001-T052.
 - `tests/balance/BalanceSim.luau`: R001-T052 y después R001-T056 (que depende de ella).
-- `src/server/Services/World/`, `DevTools.luau`: R001-T054; `DevTools.luau` también R001-T046 y
-  R001-T048, antes.
+- `src/server/Services/World/`: solo R001-T054. `DevTools.luau`: R001-T046 y después R001-T048.
+- `src/shared/Config/Validate.luau`: R001-T046 (la llamada a `ValidateProgress.all`) y después
+  R001-T104 (`Soft Grip`); R001-T054 no lo toca.
 - `src/client/UI/Hud/PanelButtons.luau`, `Controllers/EconomyControls/`: solo R001-T055.
 - `docs/balance.md`: solo R001-T056.
 
@@ -474,12 +480,13 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 
 - [x] **Paso 1:** leer el sprint 3 (código de `main` en `980d7b2`, decisiones, evidencia, balance) y
   escribir este plan.
-- [x] **Paso 2:** registrar R001-T104, corregir fichas y dependencias en `tasks.json`, `tasks.md` y
-  `plan.md`, y escribir D71 a D75.
+- [x] **Paso 2:** registrar R001-T104 en `tasks.json` y `tasks.md` (en `plan.md`, en la tabla de
+  líneas; su ficha vive aquí, como R001-T101 a R001-T103), corregir fichas y dependencias, y escribir
+  D71 a D75.
 - [x] **Paso 3:** autorrevisión de writing-plans.
 - [x] **Paso 4: commit** `docs(001): plan detallado del sprint 4 (R001-T045)` (el hook corre la
   puerta rápida).
-- [ ] **Paso 5:** revisión con contexto limpio y commit de sus correcciones
+- [x] **Paso 5:** revisión con contexto limpio y commit de sus correcciones
   (`docs(001): hallazgos de la revisión del plan del sprint 4 (R001-T045)`).
 - [ ] **Paso 6:** subir el plan a Linear (hito `001·S4`, R001-T104 nueva, bloqueos nuevos) como pide
   `AGENTS.md`, y anotar aquí el identificador de la issue nueva.
@@ -519,7 +526,11 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`,
   `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`,
   `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`,
-  `tests/client/UI/AppScreens.spec.luau`
+  `tests/client/UI/AppScreens.spec.luau`, y las pruebas que dan por hecho el perfil versión 2:
+  `tests/server/Services/Persistence.spec.luau` (línea 250, `toEqual(profileV2())`),
+  `tests/server/Services/PersistenceMigration.spec.luau` (línea 49, `version` 2) y el `PROFILE`
+  versión 2 de `NetRouter.spec`, `NetRouterChecks.spec`, `PlayerSession.spec`,
+  `PlayerStateSync.spec`, `PlayerStateSyncResend.spec` y `PlayerStateSyncSend.spec`
 
 **Interfaces:**
 - Produce `Types/Progress.luau`:
@@ -556,8 +567,9 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `treadmill`: al menos un nivel; `SpeedPerSecond` y `DrinkPrice` finitos, > 0 y crecientes nivel a
   nivel; `Ladder` exactamente `{ 1, 2, 4, 8, 16 }`; `VipFactor` y `DrinkFactor` > 1; `DrinkSeconds`,
   `TickSeconds` y `MountReach` > 0. `rebirth`: `Speed` y `Coins` enteros, > 0 y crecientes; `Cart`
-  solo en renacimientos pares; `#treadmill.Levels == #config.Steps + 1`. `Validate.all` les concatena
-  sus problemas (dos líneas en `Validate.luau`).
+  solo en renacimientos pares; `#treadmill.Levels == #config.Steps + 1`. `ValidateProgress.all(): { string }` las concatena y
+  `Validate.all` la llama (una línea en `Validate.luau`); R001-T054 añade los aspectos dentro de
+  `ValidateProgress.all`, sin tocar `Validate.luau`.
 - Produce en `Actions` las cuatro de la [tabla de red](#red-r001-t046), con `args = {}`.
 - Produce en `StateKeys` las cinco [claves](#claves-de-estado-r001-t046).
 - Produce en `Types/Context.luau` (firmas exactas; los rellenos entre paréntesis). Cada tipo de
@@ -617,7 +629,12 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     Con `CURRENT_VERSION = 3` se rompen las pruebas que pasan sus propias migraciones desde la
     versión 1 («leaves the table as it came when a migration throws…» y «returns what the migration
     made…»): se reescriben con el perfil en `version = 2` y el paso propio en `[2]`, esperando
-    `version = 3`. Las que esperan `version == 2` del perfil migrado pasan a 3.
+    `version = 3`. Las que esperan `version == 2` del perfil migrado pasan a 3, y «returns a version
+    2 profile as it was saved» (línea 40) desaparece: la sustituye la de `ProfileV3`.
+  - Las pruebas que dan por hecho la versión 2 (lista de archivos): los seis `PROFILE` de prueba pasan
+    a `version = 3` con `speed = 0`, `rebirths = 0` y `drinkUntil = 0` (el tipo los exige y la puerta
+    analiza `tests/`); `PersistenceMigration.spec` espera `version` 3; en `Persistence.spec` la línea
+    250 pasa a `toEqual(ProfileRules.migrate(profileV2()))`, en el sitio, sin crecer de 299 líneas.
   - `ValidateProgress.spec`: `it("passes the game's own Treadmill and Rebirth")`;
     `it("refuses a level that gains no more than the one before")` (copia con el nivel 2 a 8);
     `it("refuses a ladder other than 1, 2, 4, 8 and 16")` (`{ 1, 2, 4, 8 }`);
@@ -633,6 +650,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `ProfileV3`, los esqueletos con sus rellenos, los dos `Main`, `App.screens` y los dos arneses.
 - [ ] **Paso 5: correr** `lune run tools/check`. Expected: `check: 6 steps passed`;
   `Types/Context.luau`, `Types/ClientContext.luau` y `ServerHarness.luau` por debajo de 300 líneas.
+  Si `ClientContext.luau` (258) pasa de 300 con `ProgressControlsController`, sus controladores se
+  compactan como el paso 1 hace con `Context.luau` (`ClientModule & { … }`).
   Los pasos 2 a 5 se hacen una vez por entrega, con las pruebas y los archivos de esa entrega.
 - [ ] **Paso 6:** Play en Studio con un cliente. Expected: `server started with 16 modules`,
   `client started with 14 modules` y, como únicos avisos, uno de `NetRouter` por cada una de
@@ -641,7 +660,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `feat(001): tipos, configuración y perfil versión 3 del sprint 4 (R001-T046)`,
   `feat(001): esqueletos de la caminadora y del renacimiento (R001-T046)` y
   `feat(001): esqueletos de cliente y pantallas del progreso (R001-T046)`.
-  Ninguna de estas ramas se publica en staging antes del paso 7.1 de R001-T053.
+  Ninguna de estas ramas se publica en staging antes del paso 6 de R001-T053.
 
 ---
 
@@ -730,11 +749,15 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   `boostedUntil` nuevo; `saveSoon`).
 - El bucle: cada `TickSeconds` por `deps.clock`, con `debug.profilebegin("Treadmill")`, abona a cada
   sesión que entrena y la baja si su posición sale del rectángulo ampliado o no tiene personaje.
-  También baja al jugador en `Trip.BeastLoaded`, al saltar y en `SessionClosing` (abonando antes).
+  También baja al jugador, abonando antes, en `Trip.BeastLoaded`, al saltar
+  (`deps.humanoidEvents.onJumped`), al morir (`deps.humanoidEvents.onDied`), cuando llega un personaje
+  nuevo (`CharacterAdded`) y en `SessionClosing`. Las dos escuchas del `Humanoid` se abren al montar y
+  se paran al bajar.
   Una sesión que lanza en el bucle se cuenta (`Log.count("Treadmill", "tick_failed")`) y no para a
   las demás, como `Movement`.
 - `resetSpeed(session)`: para sin abonar, `profile.speed = 0`, publica `speed`. `addSpeed(session,
-  amount)`: suma y publica. `DevTools.addSpeed(player)`: `Treadmill.addSpeed(session, TrialSpeed)` y
+  amount)`: si entrena, abona primero; suma, publica y, si entrena, empieza un `Training` nuevo desde
+  el valor sumado, para que el abono siguiente no lo pise. `DevTools.addSpeed(player)`: `Treadmill.addSpeed(session, TrialSpeed)` y
   devuelve el `Speed` nuevo; un tercer aviso en el escenario con los [valores](#atajos-de-desarrollo-configdevtools-r001-t048).
 - Hasta el sprint 6 el escalón es 1 y no hay VIP: dos constantes del módulo, como `NO_BONUS` en `Pen`.
 
@@ -745,7 +768,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     `TreadmillMount` da `ok`, `isTraining == true`, la posición es `(−161, 3, 15)`, `training` llega
     con `speed = 0`, `rate = 5` y `at = h.clock:now()`, y `TrainingChanged` se disparó con `true`;
     `it("refuses another player's treadmill and a spot too far from the own one (E09)")`: en
-    `(−115, 3, 15)` (la de la parcela 2) y en `(−161, 3, 27)`, `too_far`, sin entrenar y `speedOf == 0`;
+    `(−115, 3, 15)` (la de la parcela 2), en `(−161, 3, 27)` y en `(−161, 3, 22.5)` (medio stud fuera del
+    rectángulo ampliado), `too_far`, sin entrenar y `speedOf == 0`;
     `it("refuses a player who carries a beast")` (con `FakeTrip` en lugar de `Trip` y
     `setLoad(session, { weight = 8, restless = false })`: `carrying`);
     `it("gains 5 Speed a second at level 0 without pressing anything")`: monta,
@@ -755,6 +779,10 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     `it("stops training on a jump, off the treadmill and on loading a beast")` (tres casos:
     `ServerHarness.jump`; `moveTo` a 20 studs y un ciclo; `Trip.BeastLoaded:Fire(session, "b1")`):
     `isTraining == false` y `training` borrada;
+    `it("stops training when the character dies or is replaced")` (`ServerHarness.die`; y
+    `h.players:spawn(player)` con un personaje nuevo): sin entrenar y sin ganar nada después;
+    `it("keeps Speed added by DevTools while training")` (monta, 2 s, `addSpeed(session, 100)`, 2 s,
+    baja: ≈ 120);
     `it("keeps what was gained when the player leaves and gains nothing while away")` (foco 3):
     monta, 5 s, sale; el perfil guardado tiene `speed` ≈ 25; vuelve tras `run(h, 100)`: `speedOf`
     ≈ 25 y `isTraining == false`;
@@ -763,7 +791,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     `it("charges 2,000 coins for a drink through Wallet and doubles the gain")`: con 2.500 monedas,
     `BuyEnergyDrink` da `ok`, saldo 500, `CoinsChanged` con motivo `drink`, `drinkUntil` llega con
     `h.clock:now() + 300`; 10 s entrenando dan 100;
-    `it("adds 300 s to the end of a drink that runs")`: otra a los 100 s deja el fin en `inicio + 600`;
+    `it("adds 300 s to the end of a drink that runs")`: con 4.500 monedas, otra a los 100 s deja el
+    fin en `inicio + 600`;
     `it("refuses a drink without the coins and changes nothing")` (`no_coins`, saldo igual);
     `it("splits the gain where the drink runs out")` (foco 1): bebida, `run(h, 290)`, monta, 20 s:
     `speedOf` ≈ 150;
@@ -886,7 +915,9 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     `speed = 1999` → `needs_speed`; `coins = 19999` → `needs_coins`; montado → `training`; con
     `FakeTrip` y carga → `carrying`; en cada caso el perfil guardado es igual al de antes;
     `it("refuses once every rebirth is done")` (`rebirths = #Steps`, `max_rebirths`);
-    `it("rebirths once for a repeated opId and refuses a second request without the coins")` (foco 2);
+    `it("rebirths once for a repeated opId and refuses a second request with needs_speed")` (foco 2:
+    el mismo `opId` devuelve `ok(1)` otra vez y `rebirths` sigue en 1; otro `opId` justo después da
+    `needs_speed` y el perfil no cambia);
     `it("gives the first cart on the second rebirth (E15)")`: `rebirths = 1`, `speed = 9000`,
     `coins = 150000` → `carts` 1.
   - `RebirthKeeps.spec`:
@@ -936,7 +967,9 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   nota lo dice.
 - Pasan a `saveSoon`: `Pen.sell`, la entrega y `ResolveFullPen` de `Trip/Delivery`, `Upgrades.buy` y
   `BuyEnergyDrink`. `Rebirth` sigue con `saveNow`.
-- `Validate.economy` comprueba además `SoftGrip.Step × MaxLevel < 1`.
+- `Validate.upgrades` comprueba además `SoftGrip.Step × MaxLevel < 1`, junto a `capacityProblems`
+  (`Validate.luau` sigue por debajo de 300 líneas; si no, la comprobación va en una función local
+  nueva del mismo archivo y se compacta lo que haga falta).
 - Si `Persistence.luau` pasa de 300 líneas, se hace carpeta (`Persistence/init.luau` y
   `Persistence/SaveGap.luau`) en el mismo commit, sin cambiar conducta.
 
@@ -947,7 +980,9 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     t + 1: un guardado en t y otro en t + 6, dos en total);
     `it("saveNow always saves and counts as the last save")`;
     `it("forgets a pending save of a player who leaves")`;
-    `it("ResolveFullPen that sells one beast and lets the other in saves once")`.
+    `it("ResolveFullPen that sells one beast and lets the other in saves once at once")` (la venta y
+    la entrega piden `saveSoon` en el mismo instante: un guardado en t y uno pendiente en t + 6, dos
+    en total, y no dos en t como hoy).
   - `Validate.spec`: `it("refuses a Soft Grip that would stop the bar at its last level")`
     (`Step = 0.2` con 5 niveles).
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "PersistenceSaveSoon|Validate.spec"`.
@@ -1000,14 +1035,16 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 **Archivos:**
 - Modificar: `src/server/Services/Movement/init.luau`, `src/shared/Config/Movement.luau`,
   `src/client/UI/World/WeightIndicator.luau`, `tests/balance/BalanceSim.luau`,
-  `tests/shared/Rules/MovementRules.spec.luau`
+  `tests/shared/Rules/MovementRules.spec.luau`, `tests/client/UI/World/WeightIndicator.spec.luau`
 - Crear: `tests/server/Services/MovementSpeed.spec.luau`
 
 **Interfaces:**
 - `Movement` toma `pace.speed` de `ctx.Treadmill.speedOf(session)` en cada comprobación (0 sin
   `ctx.Treadmill`, contexto 2). Si `ctx.Treadmill.isTraining(session)`, escribe `WalkSpeed = 0` en el
-  `Humanoid` y no pasa por `setWalkFactor` (que sigue rechazando un factor fuera de rango); al dejar de
-  entrenar, la comprobación siguiente vuelve al factor de las reglas.
+  `Humanoid` y no pasa por `setWalkFactor` (que sigue rechazando un factor fuera de rango). Al empezar
+  a entrenar borra `factors[session]`, así que la primera comprobación tras bajarse ve un factor
+  distinto y vuelve a escribir el de las reglas (D57 solo escribe cuando el factor cambia; D71 lo
+  modifica).
 - `Config.Movement.FixedSpeed` desaparece. `WeightIndicator` lee la clave `speed` de `ClientState`
   (0 si falta o no es un número finito ≥ 0) en cada refresco. `BalanceSim` usa una constante propia
   `NEW_PLAYER_SPEED = 0`; su resultado no cambia.
@@ -1024,7 +1061,11 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     `it("stands still while training and walks again after")` (`WalkSpeed` 0 montado; 16 al bajarse);
     `it("walks at the speed of a new player without Treadmill in the context")` (lista de módulos
     sin `Treadmill`: 16).
-- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "MovementRules|MovementSpeed"`.
+  - `WeightIndicator.spec`: `it("recomputes a mark when the Speed changes (E13)")`: con el arnés de
+    esa spec, `plot = 4` y una `meadow_epic` dormida a 439,6 studs de la zona de entrega de la parcela
+    4, la marca muestra `Heavy` con `speed` 0; tras recibir `speed = 700` y un refresco
+    (`ViewCheckSeconds`), `Tight`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "MovementRules|MovementSpeed|WeightIndicator"`.
   Expected: FAIL en las de servicio (las de `MovementRules` pueden pasar ya: lo dice la nota).
 - [ ] **Paso 3: implementar** `Movement`, el indicador y el cambio de `BalanceSim`, y borrar
   `FixedSpeed`.
@@ -1047,6 +1088,7 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - Modificar: `src/shared/Rules/ProfileRules.luau`, `tests/shared/Rules/ProfileRulesValidate.spec.luau`,
   `tests/server/Services/PersistenceProfile.spec.luau`
 - Crear: `specs/001-lanzamiento/trials/D74-migracion-perfil-v3.md`
+- Modificar, si la precondición 2 faltaba: `specs/001-lanzamiento/trials/D64-migracion-perfil-v2.md`
 
 **Interfaces:**
 - `ProfileRules.validate` comprueba además, con [estas reglas](#perfil-versión-3-y-su-migración):
@@ -1069,15 +1111,16 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - [ ] **Paso 6:** con la precondición 1 hecha, leer por Open Cloud (skills `rbx-open-cloud-usage` y
   `rbx-permissions`, `open_cloud_invoke`) la entrada `Player_<UserId>` de `PlayerProfiles` de la
   cuenta de prueba y anotar versión, bestias, `coins` y `upgrades`. Si la precondición 2 no se hizo,
-  es versión 1: anotarlo también en `trials/D64-migracion-perfil-v2.md`.
+  es versión 1: anotarlo también en `trials/D64-migracion-perfil-v2.md` (que esta tarea modifica en
+  ese caso).
 - [ ] **Paso 7: ensayo** (una persona entra):
   1. publicar la rama con `lune run tools/publish -- staging` (D52), anotar la versión del lugar y
      reiniciar los servidores del universo (la llamada se busca antes con `rbx-open-cloud-usage`; si
      no existe o la clave no tiene permiso, esperar a que no quede servidor viejo);
-  2. la persona entra, entrena 30 s, compra la bebida si llega (o usa `DevTools.addCoins` y cobra) y
-     sale;
-  3. leer otra vez: `version == 3`, las mismas bestias, `speed` > 0, `rebirths == 0` y, si compró,
-     `drinkUntil` > 0;
+  2. la persona entra, usa el aviso «Add 5,000 Speed» de `DevTools` (R001-T048; los botones de la
+     caminadora llegan con R001-T055 y esta rama no los tiene) y sale;
+  3. leer otra vez: `version == 3`, las mismas bestias, `speed == 5000`, `rebirths == 0` y
+     `drinkUntil == 0`;
   4. vuelve a entrar en otro servidor: el mismo `Speed`;
   5. anotar cada lectura y las revisiones de la entrada en `trials/D74-migracion-perfil-v3.md`.
 - [ ] **Paso 8: commit** `docs(001): ensayo de la migración del perfil versión 3 (R001-T053)`.
@@ -1099,14 +1142,15 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - Modificar: `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`,
   `src/server/Services/World/PenShow.luau`, `src/server/Services/World/Characters.luau`,
   `src/client/Controllers/TreadmillView.luau`, `src/shared/Config/ValidateProgress.luau`,
-  `tests/shared/Config/ValidateProgress.spec.luau`, `tests/server/Services/World/PenShow.spec.luau`
+  `tests/shared/Config/ValidateProgress.spec.luau`, `tests/server/Services/World/PenShow.spec.luau`,
+  `tests/server/Services/World/Map.spec.luau`
 
 **Interfaces:**
 - `Config.TreadmillLooks`: `{ read Levels: { TreadmillLook }, read BeltColor: Color3, read BeltSpeed: number }`
   con `TreadmillLook = { read Frame: Color3, read Accent: Color3, read Stripes: number, read RailHeight: number }`,
   los once de la [tabla](#aspecto-de-la-caminadora-configtreadmilllooks).
   `ValidateProgress.treadmillLooks(looks): { string }`: once niveles (0 a 10), `Stripes` entero de 0
-  a 6, `RailHeight` en (0, 5], `BeltSpeed` > 0; `Validate.all` la suma.
+  a 6, `RailHeight` en (0, 5], `BeltSpeed` > 0; `ValidateProgress.all` la suma.
 - `TreadmillShow` (como `PenShow`): `plot(index, model)`, `has(index)` y
   `write(index, view: { level: number, trainingUserId: number? }?)`. Dentro del modelo de la parcela,
   un `Model` `Treadmill` con una base `Frame`, una cinta `Belt` (`BeltColor`), dos barandillas de
@@ -1116,8 +1160,10 @@ Archivos que dos líneas podrían tocar, y quién los toca:
 - `World` escribe la caminadora al estar lista la sesión, en `Treadmill.TrainingChanged` y en
   `Rebirth.Rebirthed` (con `ctx.Treadmill` y `ctx.Rebirth` opcionales, contexto 2), y vacía la de la
   parcela al liberarla.
-- `PenShow.View` + `rebirths: number?`; `Map.buildSign` añade la línea `Rebirths` y `SignLabels`
-  + `rebirths: TextLabel`; el cartel muestra `Rebirths: {n}` (vacío en una parcela libre).
+- `Map.planPlot` deja de poner la marca plana `Treadmill` en la parcela: su sitio lo ocupa el modelo
+  `Treadmill` de `TreadmillShow`, y dos hijos con el mismo nombre confundirían a `TreadmillView`.
+- `PenShow.View` + `rebirths: number?` (de `ctx.Rebirth.rebirthsOf`); la función local `buildSign` de
+  `Map` añade la línea `Rebirths` y `Map.SignLabels` + `rebirths: TextLabel`; el cartel muestra `Rebirths: {n}` (vacío en una parcela libre).
 - La limpieza de la parcela al cerrarse la sesión envuelve `PenShow.write` y `TreadmillShow.write`
   en `pcall` y libera la parcela aunque lancen (cuenta `Log.count("World", "release_failed")`).
 - `Characters.place` mueve con `ctx.Movement.teleport` cuando hay sesión y `ctx.Movement`, y con
@@ -1202,7 +1248,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   your beast first.», `training` «Step off the treadmill first.», `max_rebirths` «Max rebirths
   reached!» y `nothing_waiting` «That beast is gone.» (aplazado del sprint 3). Escucha también
   `ProgressControls.Refused`.
-- Iconos nuevos en `Assets`: `Speed`, `Treadmill`, `EnergyDrink`, `Rebirth` (vacíos hasta subirlos).
+- Iconos: `Speed` y `Rebirth` ya tienen clave en `Assets` (vacía); se añaden `Treadmill` y
+  `EnergyDrink`. Todos se dibujan y se suben en esta tarea; vacíos, la pieza muestra la inicial.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `ProgressControls.spec`: `it("reads speed, training, rebirths, carts and drink from the state")`;
@@ -1211,7 +1258,10 @@ Archivos que dos líneas podrían tocar, y quién los toca:
     (`{ speed = 100, at = 10, rate = 5, boostedUntil = 0 }` a las 20: 150);
     `it("sends each request once while it waits for its answer")` (dos `rebirth()` seguidos: un
     `Rebirth` enviado).
-  - `EconomyControls.spec`: `it("sends a purchase once while it waits for its answer")`.
+  - `EconomyControls.spec`: `it("sends a purchase once while it waits for its answer")`;
+    `it("ignores upgrades, coins on the pen, a waiting beast and offline coins of the wrong shape")`
+    (`upgrades = { Pen = "x" }`, `uncollected = { value = -1 }`, `fullPen = { species = 3 }`,
+    `offlineEarned = -5`: los valores anteriores siguen y cada uno avisa una vez).
   - `SpeedCounter.spec`: `it("shows the live Speed while training and stops following frames after")`.
   - `CoinsCounter.spec`: `it("follows frames only while it counts")`.
   - `TreadmillPrompt.spec`: `it("offers Train on the own treadmill, Stop while training and nothing elsewhere")`.
@@ -1260,6 +1310,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   ProgressSim.run(options: Options): { Event }
   ProgressSim.rebirthsAt(events: { Event }): { number }
   ```
+  `BalanceSim.EventKind` gana `"trained"` y `"rebirth"`. Para `RebirthRules.canRebirth`, la simulación
+  arma un perfil desde `ProfileRules.template()` con su `speed`, `coins` y `rebirths`.
 - La política (D73), en cada vuelta: si cabe otra bestia, `hunt`; `collect`; si
   `RebirthRules.canRebirth` con su `speed`, `coins` y `rebirths`, renace (saldo, monedas sin cobrar,
   `Speed` y mejoras salvo `Pen` a 0, nivel + 1) y empieza otra vuelta; si no, `buyAll`; después, si
@@ -1314,8 +1366,11 @@ Archivos que dos líneas podrían tocar, y quién los toca:
      resuelto dentro de la zona y «Your pen is full!» cerrándose;
   2. dos clientes en Studio (dos personas): E09 en la caminadora ajena, cada uno ve correr al otro,
      el cartel del otro tras su renacimiento; y lo pendiente del sprint 3 (E09 del corral, corral que
-     se vacía, `ResolveFullPen` desde otra parcela, Server Authority con varios jugadores de D40);
+     se vacía, `ResolveFullPen` desde otra parcela, Server Authority con varios jugadores de D40) y
+     del sprint 2 (E05 a E07 con varios clientes);
   3. teléfono de referencia: entrenar, `WalkSpeed` 0 sin temblor (riesgo de D71), panel con toques;
+     y lo que sigue abierto del sprint 2: el botón `Capture` táctil y el salto con carga en un
+     personaje real;
   4. lugar de pruebas publicado con `lune run tools/publish -- staging`: E14 en otro servidor (el
      perfil renacido vuelve igual) y E08 del sprint 3.
 - [ ] **Paso 3:** comprobar que los ensayos D64 y D74 están anotados y que staging sirve la versión 3;
@@ -1324,7 +1379,8 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   anotar qué pasa.
 - [ ] **Paso 5:** medir con el MicroProfiler (skill `rbx-perf-profiling`) ocho jugadores entrenando a
   la vez (el bucle de `Treadmill` y la cinta de `TreadmillView`) y el peor caso de corrales del sprint
-  3; con teléfono de referencia, también en él. Añadir la fila del sprint 4 a `docs/rendimiento.md`.
+  3; con teléfono de referencia, también en él. Añadir la fila del sprint 4 a `docs/rendimiento.md`
+  y compararla con la del sprint 3.
 - [ ] **Paso 6:** capturas PNG en horizontal de las pantallas nuevas (las de R001-T054 y R001-T055
   si faltan), enviadas al usuario como archivo.
 - [ ] **Paso 7:** mirar en el registro del servidor si volvió la cancelación del vigía (aviso
@@ -1378,9 +1434,9 @@ Hecha el 2026-12-13 sobre este archivo, con la spec y el código de `main` (`980
    `Upgrades.levelOf/effect/UpgradeBought`, `Pen.settle/rateOf/uncollectedOf/PenChanged`,
    `Pen/Ledger.write/make/now`, `Trip.cargoOf/BeastLoaded`, `Trip/Calm.refill`, `Movement.positionOf/teleport/setWalkFactor`,
    `World.plotOf`, `WorldLayout.plot/inRectangle` (con `treadmill` y `treadmillSize`), `PenShow.View/write`,
-   `Map.SignLabels/buildSign`, `Persistence.saveNow`, `PlayerStateSync.set`, `NetRouter.handle/dispatch`,
+   `Map.SignLabels` (y su función local `buildSign`), `Persistence.saveNow`, `PlayerStateSync.set`, `NetRouter.handle/dispatch`,
    `MovementRules.indicator/speedFactor/walkFactor`, `ProfileRules.migrate/validate/CURRENT_VERSION`,
-   `BalanceSim.run/firstPurchaseAt`, `ServerHarness.enter/jump/run/act/wallNow`,
+   `BalanceSim.run/firstPurchaseAt`, `ServerHarness.enter/jump/die/run/act` y `h.wallNow`,
    `FakeProfileStore.seed/active(...).saves`, `FakeTrip.setLoad` y `Theme.Panels.Counter/ConfirmSeconds`
    existen con esas firmas. Los nombres nuevos se declaran una vez en R001-T046 y las tareas
    siguientes los usan igual (`Training`, `RebirthRefusal`, `Treadmill.speedOf/levelOf/isTraining/resetSpeed/addSpeed`,
@@ -1389,3 +1445,13 @@ Hecha el 2026-12-13 sobre este archivo, con la spec y el código de `main` (`980
 4. **Foco de revisión.** Cinco casos, cada uno con su prueba en la tarea dueña.
 5. **Proporción.** El plan fija firmas, valores y nombres de prueba; ningún cuerpo de función, salvo
    los tipos compartidos de R001-T046, que son el contrato.
+6. **Tras la revisión con contexto limpio** (`980d7b2..14804bf`, 2026-12-13): cada hallazgo se
+   comprobó contra el código antes de aplicarlo. Cambiaron el rechazo del segundo renacimiento
+   (`needs_speed`, foco 2), las pruebas que daban por hecho el perfil versión 2 (R001-T046), bajar de
+   la caminadora al morir o con un personaje nuevo y `addSpeed` mientras se entrena (R001-T048, D71),
+   la vuelta del `WalkSpeed` tras entrenar y la nota de que D71 modifica D57 (R001-T052), la marca
+   plana `Treadmill` que el modelo nuevo sustituye (R001-T054), `ValidateProgress.all` para que solo
+   R001-T046 y R001-T104 toquen `Validate.luau`, el ensayo de R001-T053 con el aviso de `DevTools`, la
+   prueba del indicador vivo, el recuento de guardados de `ResolveFullPen`, la prueba de estados rotos
+   de la economía, `MountReach` por lado (2), los umbrales del indicador, los precios de la bebida 8
+   y 9, la escala del `Speed` (pregunta 1) y los bloqueantes del sprint 2 en el protocolo de R001-T057.

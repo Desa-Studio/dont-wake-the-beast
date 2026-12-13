@@ -760,7 +760,8 @@ escribe R001-T030.
   destino. Todo código del servidor que mueva a un jugador que puede llevar carga usa
   `Movement.teleport`. Los segundos se miden desde la última comprobación, así que un servidor que
   se retrasa da más margen, no menos.
-- **Regla:** el mismo bucle fija la velocidad: `MovementRules.walkFactor` con `FixedSpeed`, el peso
+- **Regla:** el mismo bucle fija la velocidad (modificada por D71: con el `Speed` del jugador, y
+  `WalkSpeed` 0 mientras entrena): `MovementRules.walkFactor` con `FixedSpeed`, el peso
   y la inquietud de `Trip.loadOf` y la bandera de `Sprint`, y escribe el `WalkSpeed` solo si el
   factor cambió. Un factor puesto a mano con `Movement.setWalkFactor` dura hasta la comprobación
   siguiente: lo que cambie la velocidad (mejoras de `Speed`) entra por las reglas, no por ahí. `SprintSet { on }` llama a `Movement.setSprint`. Un `Humanoid` que llega tarde
@@ -1044,7 +1045,8 @@ Sale de la revisión de R001-T038. Precisa D59.
 ## D71 · El entrenamiento es una función del tiempo
 
 Decisión de constructor del plan del sprint 4 ([plan-s4.md](plan-s4.md#entrenamiento-d71)).
-Aplica D10, D26 y el patrón «barra como función del tiempo» de la guía.
+Aplica D10, D26 y el patrón «barra como función del tiempo» de la guía. Modifica D57: el bucle de
+`Movement` deja de usar `FixedSpeed` y escribe `WalkSpeed` 0 a quien entrena.
 
 - **Regla:** mientras un jugador entrena, su `Speed` es `Training = { speed, at, rate, boostedUntil }`
   con `at` y `boostedUntil` en `serverTime` (D53). `rate` es la ganancia por segundo sin la bebida;
@@ -1056,12 +1058,13 @@ Aplica D10, D26 y el patrón «barra como función del tiempo» de la guía.
   hasta ese instante. Sin conexión no se entrena ni se abona nada.
 - **Regla:** `TreadmillMount {}` se acepta solo con la sesión lista, sin carga (`carrying`) y con el
   personaje dentro del rectángulo de la caminadora de su propia parcela ampliado `MountReach` studs
-  (`too_far` en cualquier otro sitio, también en la caminadora de otro: E09). Montado, el servidor lo
+  por cada lado (2, valor de partida; `too_far` en cualquier otro sitio, también en la caminadora de otro: E09). Montado, el servidor lo
   coloca en el centro de la cinta con `Movement.teleport` (D57) y `Movement` le pone `WalkSpeed` 0:
   corre en el sitio. Un jugador que ya entrena recibe `ok` sin cambios.
-- **Regla:** deja de entrenar con `TreadmillDismount {}`, al saltar (`deps.humanoidEvents`), al salir
-  del rectángulo ampliado, al cargar una bestia, al morir o perder el personaje y al cerrarse la
-  sesión. El juego no hace nada contra la desconexión por inactividad de Roblox (D26).
+- **Regla:** deja de entrenar con `TreadmillDismount {}`, al saltar o morir (`deps.humanoidEvents`),
+  al salir del rectángulo ampliado, al cargar una bestia, al llegar un personaje nuevo o quedarse
+  sin él y al cerrarse la sesión. Sumar `Speed` por otra vía mientras entrena (`DevTools`) abona antes
+  y empieza un `Training` nuevo. El juego no hace nada contra la desconexión por inactividad de Roblox (D26).
 - **Coste si es un error:** si `WalkSpeed` 0 se ve mal con Server Authority en el teléfono, se cambia
   por anclar la raíz del personaje; es una línea de `Movement` y su prueba.
 
@@ -1076,7 +1079,8 @@ Decisión de constructor del plan del sprint 4 ([plan-s4.md](plan-s4.md#caminado
   escalón es 1, 2, 4, 8 o 16 (spec). Hasta el sprint 6 el escalón es 1 y no hay VIP.
 - **Regla:** la Energy Drink dura 300 s (spec) y cuesta, según el nivel de la caminadora, 2.000,
   15.000, 50.000, 150.000, 400.000, 1.000.000 y 2.500.000 monedas en los niveles 0 a 6 (cerca del
-  10 % de las monedas del renacimiento siguiente); R001-T051 añade los niveles 7 a 10. Comprar otra
+  10 % de las monedas del renacimiento siguiente); R001-T051 añade los niveles 7 a 10 (6.000.000,
+  14.000.000, 32.000.000 y 80.000.000). Comprar otra
   con una activa suma 300 s al final de la que corre.
 - **Regla:** el perfil guarda el fin de la bebida en hora Unix (`drinkUntil`, 0 = ninguna): la
   bebida se gasta también sin conexión. Renacer no la quita: no es una mejora.
@@ -1088,7 +1092,9 @@ Decisión de constructor del plan del sprint 4 ([plan-s4.md](plan-s4.md#caminado
 Decisión de constructor del plan del sprint 4 ([plan-s4.md](plan-s4.md#renacimientos-configrebirth)).
 Aplica D11, D21 y D31.
 
-- **Regla:** requisitos de partida (`Speed` mínimo y monedas en el saldo) de los renacimientos 1 a 6:
+- **Regla:** requisitos de partida (`Speed` mínimo y monedas en el saldo) de los renacimientos 1 a 6
+  (el `Speed` pasa de los miles del primero a cientos de miles en los últimos; la velocidad real no
+  pasa del triple; pregunta 1 de plan-s4.md):
   2.000 y 20.000; 9.000 y 150.000; 20.000 y 500.000; 40.000 y 1.500.000; 75.000 y 4.000.000;
   130.000 y 10.000.000. Los renacimientos 2, 4 y 6 dan un carro. R001-T051 añade del 7 al 10. Viven
   en `Config.Rebirth`; `Validate` exige que los dos requisitos crezcan.

@@ -782,7 +782,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T045
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Types/`, `src/shared/Config/Treadmill.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/ValidateProgress.luau`, `src/shared/Config/Validate.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Treadmill.luau`, `src/server/Services/Rebirth.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Persistence.luau`, `src/server/Services/DevTools.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `src/client/Controllers/ProgressControls.luau`, `src/client/Controllers/TreadmillView.luau`, `src/client/UI/Hud/SpeedCounter.luau`, `src/client/UI/Hud/TreadmillPrompt.luau`, `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `tests/fixtures/ProfileV3.luau`, `tests/shared/Config/ValidateProgress.spec.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/client/UI/AppScreens.spec.luau`
+- **Alcance:** `src/shared/Types/`, `src/shared/Config/Treadmill.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/ValidateProgress.luau`, `src/shared/Config/Validate.luau`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/server/Services/Treadmill.luau`, `src/server/Services/Rebirth.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Pen/init.luau`, `src/server/Services/Persistence.luau`, `src/server/Services/DevTools.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/UI/App.luau`, `src/client/Controllers/ProgressControls.luau`, `src/client/Controllers/TreadmillView.luau`, `src/client/UI/Hud/SpeedCounter.luau`, `src/client/UI/Hud/TreadmillPrompt.luau`, `src/client/UI/Hud/EnergyDrinkButton.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `tests/fixtures/ProfileV3.luau`, `tests/shared/Config/ValidateProgress.spec.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`, `tests/client/UI/AppScreens.spec.luau`, `tests/server/Services/Persistence.spec.luau`, `tests/server/Services/PersistenceMigration.spec.luau`, `tests/server/Services/NetRouter.spec.luau`, `tests/server/Services/NetRouterChecks.spec.luau`, `tests/server/Services/PlayerSession.spec.luau`, `tests/shared/Infra/PlayerStateSync.spec.luau`, `tests/shared/Infra/PlayerStateSyncResend.spec.luau`, `tests/shared/Infra/PlayerStateSyncSend.spec.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Acciones TreadmillMount, TreadmillDismount, BuyEnergyDrink y Rebirth declaradas con su ritmo
@@ -818,7 +818,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - TreadmillMount se acepta solo en la caminadora de la parcela propia y a su distancia; en la de otro se rechaza con too_far (E09)
   - Con carga se rechaza con carrying
   - Un solo ciclo de 1 s suma Speed a todos los que entrenan
-  - El jugador sigue ganando Speed sin pulsar nada mientras siga encima; salta, se baja, sale de la cinta o carga una bestia y deja de entrenar
+  - El jugador sigue ganando Speed sin pulsar nada mientras siga encima; salta, muere, se baja, sale de la cinta o carga una bestia y deja de entrenar
   - BuyEnergyDrink cobra por Wallet y duplica la ganancia durante 300 s; comprar otra con una activa alarga el tiempo
   - El Speed nunca crece con el jugador desconectado
   - DevTools tiene un aviso que suma 5.000 de Speed
@@ -872,7 +872,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T046, R001-T048
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/server/Services/Movement/init.luau`, `src/shared/Config/Movement.luau`, `src/client/UI/World/WeightIndicator.luau`, `tests/balance/BalanceSim.luau`, `tests/server/Services/MovementSpeed.spec.luau`, `tests/shared/Rules/MovementRules.spec.luau`
+- **Alcance:** `src/server/Services/Movement/init.luau`, `src/shared/Config/Movement.luau`, `src/client/UI/World/WeightIndicator.luau`, `tests/balance/BalanceSim.luau`, `tests/server/Services/MovementSpeed.spec.luau`, `tests/shared/Rules/MovementRules.spec.luau`, `tests/client/UI/World/WeightIndicator.spec.luau`
 - **Escenarios:** E13
 - **Aceptación:**
   - La velocidad del personaje usa el Speed del perfil; Config.Movement.FixedSpeed desaparece, también de BalanceSim
@@ -887,7 +887,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T052
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Rules/ProfileRules.luau`, `tests/shared/Rules/ProfileRulesValidate.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `specs/001-lanzamiento/trials/D74-migracion-perfil-v3.md`
+- **Alcance:** `src/shared/Rules/ProfileRules.luau`, `tests/shared/Rules/ProfileRulesValidate.spec.luau`, `tests/server/Services/PersistenceProfile.spec.luau`, `specs/001-lanzamiento/trials/D74-migracion-perfil-v3.md`, `specs/001-lanzamiento/trials/D64-migracion-perfil-v2.md`
 - **Escenarios:** E14
 - **Aceptación:**
   - ProfileRules.validate comprueba Speed, renacimientos, fin de la bebida y monedas enteras
@@ -900,7 +900,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S4 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T053
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Config/TreadmillLooks.luau`, `src/shared/Config/ValidateProgress.luau`, `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`, `src/server/Services/World/PenShow.luau`, `src/server/Services/World/TreadmillShow.luau`, `src/server/Services/World/Characters.luau`, `src/client/Controllers/TreadmillView.luau`, `tests/server/Services/World/TreadmillShow.spec.luau`, `tests/server/Services/World/PenShow.spec.luau`, `tests/shared/Config/ValidateProgress.spec.luau`, `tests/client/Controllers/TreadmillView.spec.luau`
+- **Alcance:** `src/shared/Config/TreadmillLooks.luau`, `src/shared/Config/ValidateProgress.luau`, `src/server/Services/World/init.luau`, `src/server/Services/World/Map.luau`, `src/server/Services/World/PenShow.luau`, `src/server/Services/World/TreadmillShow.luau`, `src/server/Services/World/Characters.luau`, `src/client/Controllers/TreadmillView.luau`, `tests/server/Services/World/TreadmillShow.spec.luau`, `tests/server/Services/World/PenShow.spec.luau`, `tests/shared/Config/ValidateProgress.spec.luau`, `tests/client/Controllers/TreadmillView.spec.luau`, `tests/server/Services/World/Map.spec.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Cada parcela tiene su caminadora en el punto que marca WorldLayout
@@ -922,7 +922,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - El panel de renacimiento muestra los dos requisitos con su progreso, lo que se pierde y lo que se conserva
   - Antes de confirmar avisa de que se borran todas las monedas, también las compradas
   - El botón de Energy Drink muestra el tiempo que queda
-  - Una petición no se envía dos veces mientras espera respuesta, y cada rechazo tiene su texto
+  - Una petición no se envía dos veces mientras espera respuesta, cada rechazo tiene su texto y un estado roto de la economía se ignora con aviso
 - **Verificación:** `lune run tools/check` completo; capturas en horizontal (D51)
 
 ### R001-T056 · Balance del progreso: primer renacimiento hacia el minuto 15 y segundo hacia el 40
@@ -1646,6 +1646,6 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Aceptación:**
   - Persistence.saveSoon guarda como mucho una vez cada 6 s por sesión y deja un solo guardado pendiente (D75)
   - Entregar, vender, resolver el corral lleno, comprar una mejora y comprar la bebida usan saveSoon; renacer sigue con saveNow
-  - ResolveFullPen guarda una sola vez
+  - ResolveFullPen ya no guarda dos veces en el mismo instante
   - Validate rechaza un Soft Grip cuyo último nivel detendría la barra
 - **Verificación:** `lune run tools/check` completo

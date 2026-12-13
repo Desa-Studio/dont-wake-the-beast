@@ -1633,7 +1633,12 @@ del sprint 3, fija D71 a D75 y anota en «Conflictos» cada cambio frente a esta
   `tests/fixtures/ProfileV3.luau`, `tests/shared/Config/ValidateProgress.spec.luau`,
   `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`,
   `tests/shared/Infra/Net.spec.luau`, `tests/shared/Rules/ProfileRules.spec.luau`,
-  `tests/client/UI/AppScreens.spec.luau`
+  `tests/client/UI/AppScreens.spec.luau`, `tests/server/Services/Persistence.spec.luau`,
+  `tests/server/Services/PersistenceMigration.spec.luau`,
+  `tests/server/Services/NetRouter.spec.luau`, `tests/server/Services/NetRouterChecks.spec.luau`,
+  `tests/server/Services/PlayerSession.spec.luau`, `tests/shared/Infra/PlayerStateSync.spec.luau`,
+  `tests/shared/Infra/PlayerStateSyncResend.spec.luau`,
+  `tests/shared/Infra/PlayerStateSyncSend.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
   - Acciones TreadmillMount, TreadmillDismount, BuyEnergyDrink y Rebirth declaradas con su ritmo
@@ -1679,8 +1684,8 @@ del sprint 3, fija D71 a D75 y anota en «Conflictos» cada cambio frente a esta
     otro se rechaza con too_far (E09)
   - Con carga se rechaza con carrying
   - Un solo ciclo de 1 s suma Speed a todos los que entrenan
-  - El jugador sigue ganando Speed sin pulsar nada mientras siga encima; salta, se baja, sale de la
-    cinta o carga una bestia y deja de entrenar
+  - El jugador sigue ganando Speed sin pulsar nada mientras siga encima; salta, muere, se baja, sale
+    de la cinta o carga una bestia y deja de entrenar
   - BuyEnergyDrink cobra por Wallet y duplica la ganancia durante 300 s; comprar otra con una activa
     alarga el tiempo
   - El Speed nunca crece con el jugador desconectado
@@ -1746,7 +1751,8 @@ del sprint 3, fija D71 a D75 y anota en «Conflictos» cada cambio frente a esta
 - **Conducta:** Sustituye el Speed fijo del sprint 2 por el del jugador.
 - **Archivos:** `src/server/Services/Movement/init.luau`, `src/shared/Config/Movement.luau`,
   `src/client/UI/World/WeightIndicator.luau`, `tests/balance/BalanceSim.luau`,
-  `tests/server/Services/MovementSpeed.spec.luau`, `tests/shared/Rules/MovementRules.spec.luau`
+  `tests/server/Services/MovementSpeed.spec.luau`, `tests/shared/Rules/MovementRules.spec.luau`,
+  `tests/client/UI/World/WeightIndicator.spec.luau`
 - **Escenarios:** E13
 - **Terminado cuando:**
   - La velocidad del personaje usa el Speed del perfil; Config.Movement.FixedSpeed desaparece,
@@ -1764,7 +1770,8 @@ del sprint 3, fija D71 a D75 y anota en «Conflictos» cada cambio frente a esta
 - **Archivos:** `src/shared/Rules/ProfileRules.luau`,
   `tests/shared/Rules/ProfileRulesValidate.spec.luau`,
   `tests/server/Services/PersistenceProfile.spec.luau`,
-  `specs/001-lanzamiento/trials/D74-migracion-perfil-v3.md`
+  `specs/001-lanzamiento/trials/D74-migracion-perfil-v3.md`,
+  `specs/001-lanzamiento/trials/D64-migracion-perfil-v2.md`
 - **Escenarios:** E14
 - **Terminado cuando:**
   - ProfileRules.validate comprueba Speed, renacimientos, fin de la bebida y monedas enteras
@@ -1784,7 +1791,7 @@ del sprint 3, fija D71 a D75 y anota en «Conflictos» cada cambio frente a esta
   `src/server/Services/World/Characters.luau`, `src/client/Controllers/TreadmillView.luau`,
   `tests/server/Services/World/TreadmillShow.spec.luau`,
   `tests/server/Services/World/PenShow.spec.luau`, `tests/shared/Config/ValidateProgress.spec.luau`,
-  `tests/client/Controllers/TreadmillView.spec.luau`
+  `tests/client/Controllers/TreadmillView.spec.luau`, `tests/server/Services/World/Map.spec.luau`
 - **Escenarios:** ninguno
 - **Terminado cuando:**
   - Cada parcela tiene su caminadora en el punto que marca WorldLayout
@@ -1816,7 +1823,8 @@ del sprint 3, fija D71 a D75 y anota en «Conflictos» cada cambio frente a esta
     se conserva
   - Antes de confirmar avisa de que se borran todas las monedas, también las compradas
   - El botón de Energy Drink muestra el tiempo que queda
-  - Una petición no se envía dos veces mientras espera respuesta, y cada rechazo tiene su texto
+  - Una petición no se envía dos veces mientras espera respuesta, cada rechazo tiene su texto y un
+    estado roto de la economía se ignora con aviso
 - **Verificación:** `lune run tools/check` completo; capturas en horizontal (D51)
 
 ### R001-T056 · Balance del progreso: primer renacimiento hacia el minuto 15 y segundo hacia el 40
