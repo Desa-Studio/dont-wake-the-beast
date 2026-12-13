@@ -2,6 +2,7 @@
 -- Tests for the edges of the rebirth (sprint 4 leftover of R001-T050): a server without Rebirth
 -- still ends a trip as before, a rebirth publishes its reset only to its own ready session, and a
 -- Calm a helper has in progress on someone else's cargo when they rebirth ends without spending.
+-- The first two pin behaviour the sprint 4 code already had and its review asked to see tested.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)

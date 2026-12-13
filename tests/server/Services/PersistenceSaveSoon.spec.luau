@@ -171,20 +171,29 @@ describe("Persistence.saveSoon edges", function()
 			end
 		end
 		local failed = Log.counter("Persistence", "save_failed")
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
 
 		ServerHarness.step(h, 5)
 
 		expect(thrown).toBe(true)
 		expect(saves(A) + saves(B)).toBe(3)
 		expect(Log.counter("Persistence", "save_failed")).toBe(failed + 1)
+		expect(warn).toHaveBeenCalledWith(
+			"Persistence",
+			expect.stringContaining("the store failed")
+		)
 	end)
+end)
 
+describe("Persistence.saveSoon edges of a closed session", function()
 	it("forgets the last save of a session that closed", function()
 		local SaveGap = require(ServerScriptService.Server.Services.Persistence.SaveGap)
 		local player, session = ServerHarness.enter(h, A, SPAWN)
 		expect(saveSoon(session)).toBe(true)
 		-- A cleanup of another module that throws stops the ones after it, Persistence's included;
-		-- Trove does not promise an order, so here the whole trove fails at once.
+		-- Trove does not promise an order, so here the whole trove fails at once. PlayerSession.close
+		-- runs the trove in a pcall and closes the session all the same. SaveGap is the copy
+		-- Persistence loaded: the spec reset the modules before booting.
 		-- Reason: shadows the method of this one trove, which the session typed as Packages.Trove.
 		local trove: any = session.trove
 		trove.Destroy = function()

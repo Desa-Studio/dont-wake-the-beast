@@ -194,12 +194,17 @@ end
 
 -- Credits every player who trains until `at`. A session that throws is counted and taken off
 -- without a credit, so it does not stay on the belt gaining nothing; the others are still credited.
+-- Getting it off runs in its own pcall too: `stop` forgets the rider first, so a throw after that
+-- still leaves the player off, and the loop goes on.
 function Training.tick(at: number)
 	for session in riders do
 		local ok, failure = pcall(tickSession, session, at)
 		if not ok then
 			tickFailed(session, failure)
-			Training.stop(session, false)
+			local stopped, stopFailure = pcall(Training.stop, session, false)
+			if not stopped then
+				tickFailed(session, stopFailure)
+			end
 		end
 	end
 end

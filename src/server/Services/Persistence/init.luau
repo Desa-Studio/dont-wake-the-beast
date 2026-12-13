@@ -227,6 +227,9 @@ local function savePending()
 	debug.profilebegin(SCOPE)
 	for _, session in SaveGap.due(ctx.deps.clock()) do
 		local ok, saved = pcall(Persistence.saveNow, session)
+		if not ok then
+			Log.warn(SCOPE, `the save of user {session.userId} failed: {tostring(saved)}`)
+		end
 		if not (ok and saved) then
 			Log.count(SCOPE, "save_failed")
 		end

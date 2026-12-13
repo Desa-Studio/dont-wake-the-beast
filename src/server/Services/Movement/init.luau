@@ -123,8 +123,8 @@ local function track(session: Session)
 end
 
 -- Stops the player of `session` on the spot, writing the walk speed only when it changes. Does
--- nothing for a session that is closing, as setWalkFactor: a session the store ended (D68) is not
--- left frozen on the belt until the player is out.
+-- nothing for a session that is closing, as setWalkFactor: nothing would forget the factor, and a
+-- session the store ended (D68) is not frozen afresh while its player is on the way out.
 local function stand(session: Session)
 	if session.state == "closing" then
 		return

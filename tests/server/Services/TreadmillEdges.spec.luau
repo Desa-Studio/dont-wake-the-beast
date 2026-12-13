@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -115,5 +116,31 @@ describe("Treadmill edges of the walk", function()
 		ServerHarness.step(h, ONE_CHECK)
 
 		expect(humanoidOf(player).WalkSpeed).toBe(walking)
+	end)
+end)
+
+describe("Treadmill edges of a failing tick", function()
+	it("still ends the drinks when getting a failing player off throws", function()
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		h.store:seed(PenSteps.keyOf(A), PenSteps.profile({ drinkUntil = h.wallNow() + 0.5 }))
+		local player, session = ServerHarness.enter(h, A, ON_TREADMILL)
+		act(session, "TreadmillMount")
+		assert(session.profile, "expected a profile").rebirths = 99
+		local sync = h.ctx.PlayerStateSync
+		local set = sync.set
+		-- Telling the client that the training ended throws, as a bug there would.
+		jest.spyOn(sync, "set")
+			.mockImplementation(function(on: Session, key: string, value: unknown)
+				if key == "training" and value == nil then
+					error("the state failed")
+				end
+				set(on, key, value)
+			end)
+
+		ServerHarness.step(h, 1)
+		ServerHarness.step(h, SEND_SECONDS)
+
+		expect(treadmill().isTraining(session)).toBe(false)
+		expect(ServerHarness.lastState(h, player, "drinkUntil")).toBeNil()
 	end)
 end)
