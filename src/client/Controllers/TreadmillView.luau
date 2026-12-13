@@ -70,9 +70,10 @@ local function placeMarks(plot: Plot, belt: BasePart)
 	local length = belt.Size.Z
 	local gap = length / MARK_COUNT
 	local lift = belt.Size.Y / 2 + MARK_THICKNESS / 2
+	local base = belt.CFrame
 	for at, mark in plot.marks do
 		local along = (gap * (at - 0.5) + plot.phase) % length - length / 2
-		mark.CFrame = belt.CFrame * CFrame.new(0, lift, along)
+		mark.CFrame = base * CFrame.new(0, lift, along)
 	end
 end
 

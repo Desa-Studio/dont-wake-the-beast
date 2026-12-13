@@ -114,4 +114,18 @@ describe("World/Characters with Movement", function()
 		expect(teleport.mock.calls[1][1]).toBe(session)
 		expectOnSpawn(character, 1)
 	end)
+
+	it(
+		"puts a respawned character on its plot with PivotTo: the watch forgot the last one",
+		function()
+			local player = h.players:join(FIRST_USER)
+			h.players:spawn(player)
+			local teleport = jest.spyOn(h.ctx.Movement, "teleport")
+
+			local next = h.players:spawn(player)
+
+			expect(teleport).never.toHaveBeenCalled()
+			expectOnSpawn(next, 1)
+		end
+	)
 end)

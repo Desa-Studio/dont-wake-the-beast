@@ -139,10 +139,11 @@ local function assign(session: Session)
 		if owners[index] == nil then
 			owners[index] = session
 			plotOfSession[session] = index
-			showPlot(index)
+			-- Before anything that can throw, so that the plot is freed whatever happens next.
 			session.trove:Add(function()
 				release(index, session)
 			end)
+			showPlot(index)
 			local character = session.player.Character
 			if character then
 				-- Through Movement: a player who waited for a plot may be carrying a beast (D57).

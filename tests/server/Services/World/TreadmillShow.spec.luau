@@ -145,6 +145,35 @@ describe("World/TreadmillShow look", function()
 	end)
 end)
 
+describe("World/TreadmillShow levels", function()
+	it(
+		"keeps the look of every level inside the spot, and above level 10 shows level 10",
+		function()
+			local TreadmillShow = require(ServerScriptService.Server.Services.World.TreadmillShow)
+			local treadmill = treadmillOf(1)
+			for level = 0, #Looks.Levels - 1 do
+				TreadmillShow.write(1, { level = level, trainingUserId = nil })
+
+				expectLook(treadmill, level)
+				for _, item in treadmill:GetDescendants() do
+					if item:IsA("BasePart") then
+						expect({ item.Anchored, item.CanQuery, item.CanTouch }).toEqual({
+							true,
+							false,
+							false,
+						})
+						expect(isInside(item, 1)).toBe(true)
+					end
+				end
+			end
+
+			TreadmillShow.write(1, { level = #Looks.Levels + 1, trainingUserId = nil })
+
+			expect(#partsNamed(treadmill, "Stripe")).toBe(Looks.Levels[#Looks.Levels].Stripes)
+		end
+	)
+end)
+
 describe("World/TreadmillShow runner", function()
 	it("marks who trains and clears it when they stop", function()
 		local _, session = enter(OWNER, ON_FIRST)
@@ -198,5 +227,20 @@ describe("World/TreadmillShow release", function()
 		local _, session = enter(NEXT, AWAY)
 		expect(h.ctx.World.plotOf(session)).toBe(1)
 		expect(treadmillOf(1):GetAttribute("Level")).toBe(0)
+	end)
+
+	it("frees the plot of a session whose first show threw", function()
+		local TreadmillShow = require(ServerScriptService.Server.Services.World.TreadmillShow)
+		local write = jest.spyOn(TreadmillShow, "write").mockImplementation(function()
+			error("the treadmill broke")
+		end)
+		-- World hears of the new session in a thread of its own, which the throw ends.
+		local player = h.players:join(OWNER)
+		write:mockRestore()
+
+		h.players:leave(player)
+
+		local _, session = enter(NEXT, AWAY)
+		expect(h.ctx.World.plotOf(session)).toBe(1)
 	end)
 end)
