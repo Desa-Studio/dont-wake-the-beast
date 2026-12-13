@@ -7,10 +7,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
-local UpgradesConfig = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -102,6 +101,14 @@ local function settleProfile(session: Session, profile: Profile.Profile)
 	penChanged:Fire(session)
 end
 
+-- A Pen bought makes the pen of `session` bigger: its client hears the new capacity. The beast
+-- that waits on the full pen goes in at the next check of the delivery zone.
+local function upgraded(session: Session, name: Economy.UpgradeName)
+	if name == "Pen" and profileOf(session) then
+		ctx.PlayerStateSync.set(session, "penCapacity", Pen.capacityOf(session))
+	end
+end
+
 -- The player of `session` is leaving: the pair of the profile keeps every coin until now, before
 -- the session's trove lets Persistence give the profile back.
 local function closing(session: Session)
@@ -117,13 +124,14 @@ function Pen.init(context: ServerContext)
 end
 
 -- Opens the pen of every session as it gets ready, the ones already ready included, settles it
--- as the player leaves, answers SellBeast from anywhere (decision D66) and starts the loop of the
+-- as the player leaves, tells the client of a bigger pen, answers SellBeast from anywhere (decision D66) and starts the loop of the
 -- plate.
 function Pen.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, function(session: Session)
 		profileOf(session)
 	end)
 	connections:Connect(ctx.PlayerSession.SessionClosing, closing)
+	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
 	ctx.NetRouter.handle("SellBeast", function(session: Session, args: Context.ActionArgs)
 		return Pen.sell(session, args.index, { species = args.species, mutation = args.mutation })
 	end)
@@ -143,9 +151,9 @@ function Pen.entriesOf(session: Session): { Economy.PenEntry }
 	return entries
 end
 
--- How many beasts the pen of `session` holds: PenStart plus Step per level of the Pen upgrade.
+-- How many beasts the pen of `session` holds at the level of its Pen upgrade.
 function Pen.capacityOf(session: Session): number
-	return EconomyConfig.PenStart + UpgradesConfig.Pen.Step * ctx.Upgrades.levelOf(session, "Pen")
+	return UpgradeRules.penCapacity(ctx.Upgrades.levelOf(session, "Pen"))
 end
 
 -- Puts `entry` in the pen of `session` and settles its coins, so the beast makes coins from now

@@ -1,17 +1,27 @@
 --!strict
--- Upgrades: the level of each upgrade a player bought with coins and what it gives; publishes
--- each purchase as UpgradeBought. Until R001-T038 fills it, it is a skeleton: every upgrade is at
--- level 0 and gives nothing.
+-- Upgrades: the level of each upgrade a player bought with coins and what it gives (decision
+-- D65). It is the only module that writes the upgrades of a profile and the only one that
+-- publishes the `upgrades` key. Answers BuyUpgrade and publishes each purchase as UpgradeBought.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Signal<T...> = Packages.Signal<T...>
+
+local SCOPE = "Upgrades"
+-- Nobody has a cart until sprint 4, which makes this a question to the carts (R001-T062): until
+-- then Cage and Suspension stay locked.
+local HAS_CART = false
 
 local upgradeBought: Signal<Session, Economy.UpgradeName, number> = Signal.new()
 
@@ -22,20 +32,88 @@ Upgrades.name = "Upgrades"
 -- Fires after a purchase with the upgrade and its new level.
 Upgrades.UpgradeBought = upgradeBought
 
+local ctx: ServerContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+
+-- Tells the client of a ready `session` the level of every upgrade, a copy of them.
+local function publish(session: Session)
+	local profile = session.profile
+	if session.state == "ready" and profile then
+		ctx.PlayerStateSync.set(session, "upgrades", table.clone(profile.upgrades))
+	end
+end
+
+-- The levels of `profile` by the names of the upgrades.
+local function levelsIn(profile: Profile.Profile): { [string]: number }
+	-- Reason: UpgradeLevels is a record of the six upgrades; read and written here by their names.
+	return profile.upgrades :: any
+end
+
+-- The level of upgrade `name` of the player of `session`; 0 while the profile is not loaded.
+local function levelOf(session: Session, name: Economy.UpgradeName): number
+	local profile = session.profile
+	return if profile then levelsIn(profile)[name] else 0
+end
+
+-- Buys the next level of upgrade `name` for the player of `session`: charges its price through
+-- Wallet, raises the level, settles the pen so the coins made until now count at the old rate,
+-- tells the client, fires UpgradeBought and asks for a save. Returns the new level; max_level,
+-- needs_cart or no_coins (UpgradeRules.canBuy), and no change, when it cannot be bought.
+local function buy(session: Session, name: Economy.UpgradeName): Result.Result<number>
+	local profile = session.profile
+	if session.state ~= "ready" or profile == nil then
+		return Result.fail("not_ready")
+	end
+	local level = levelOf(session, name)
+	local coins = ctx.Wallet.balanceOf(session)
+	local can, code =
+		UpgradeRules.canBuy({ name = name, level = level, coins = coins, hasCart = HAS_CART })
+	local price = UpgradeRules.price(name, level)
+	if not can or price == nil then
+		return Result.fail(code or "max_level")
+	end
+	-- From the payment to the save nothing yields: no second request sees the coins gone and the
+	-- level not raised yet.
+	local paid = ctx.Wallet.change(session, -price, "upgrade")
+	if not paid.ok then
+		return Result.fail(if paid.code == "insufficient" then "no_coins" else paid.code)
+	end
+	levelsIn(profile)[name] = level + 1
+	ctx.Pen.settle(session)
+	publish(session)
+	upgradeBought:Fire(session, name, level + 1)
+	if not ctx.Persistence.saveNow(session) then
+		Log.count(SCOPE, "save_failed")
+	end
+	return Result.ok(level + 1)
+end
+
 -- Stores dependencies and creates state. Must not yield.
-function Upgrades.init(_context: ServerContext) end
+function Upgrades.init(context: ServerContext)
+	ctx = context
+end
 
--- Connects events and starts loops.
-function Upgrades.start() end
+-- Publishes the levels of every session once it is ready, the ones already ready included, and
+-- answers BuyUpgrade.
+function Upgrades.start()
+	connections:Connect(ctx.PlayerSession.SessionReady, publish)
+	for _, session in ctx.PlayerSession.all() do
+		publish(session)
+	end
+	ctx.NetRouter.handle("BuyUpgrade", function(session: Session, args: Context.ActionArgs)
+		return buy(session, args.name)
+	end)
+end
 
--- The level of upgrade `name` of the player of `session`.
-function Upgrades.levelOf(_session: Session, _name: Economy.UpgradeName): number
-	return 0
+-- The level of upgrade `name` of the player of `session`; 0 while the profile is not loaded.
+function Upgrades.levelOf(session: Session, name: Economy.UpgradeName): number
+	return levelOf(session, name)
 end
 
 -- What upgrade `name` gives the player of `session` at their level.
-function Upgrades.effect(_session: Session, _name: Economy.UpgradeName): number
-	return 0
+function Upgrades.effect(session: Session, name: Economy.UpgradeName): number
+	return UpgradeRules.effect(name, levelOf(session, name))
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

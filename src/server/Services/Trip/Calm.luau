@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -37,6 +38,11 @@ end
 -- How far `a` is from `b` on the ground: jumping in place does not count as moving.
 local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+-- How many charges the player of `session` holds at most: the level of their Calm Kit decides.
+local function maxOf(session: Session): number
+	return UpgradeRules.calmCharges(ctx.Upgrades.levelOf(session, "CalmKit"))
 end
 
 local function publishCharges(session: Session)
@@ -101,9 +107,11 @@ local function stop(session: Session, completed: boolean)
 		charges[session] -= 1
 		publishCharges(session)
 	end
-	Holds.hold(calming.target, causeOf(session), false)
+	-- Only the seconds in which this Calm alone held the cargo: the zone or another Calm would have
+	-- held it anyway.
+	local alone = Holds.release(calming.target, causeOf(session))
 	if not completed then
-		Meters.drain(calming.target, Meters.now() - calming.startedAt)
+		Meters.drain(calming.target, alone)
 	end
 	ctx.PlayerStateSync.set(session, "calm", nil)
 end
@@ -124,9 +132,9 @@ function Calm.init(context: ServerContext)
 	ctx = context
 end
 
--- Gives a session that opened every charge.
+-- Gives a session that opened every charge it has room for.
 function Calm.track(session: Session)
-	charges[session] = Config.CalmCharges
+	charges[session] = maxOf(session)
 	publishCharges(session)
 end
 
@@ -152,10 +160,21 @@ function Calm.chargesOf(session: Session): number
 	return charges[session] or 0
 end
 
--- Fills the charges of `session` up to CalmCharges: its player is in their own delivery zone.
+-- Fills the charges of `session` up to the most its Calm Kit allows: its player is in their own
+-- delivery zone, or their profile just loaded.
 function Calm.refill(session: Session)
 	if charges[session] then
-		charges[session] = Config.CalmCharges
+		charges[session] = maxOf(session)
+		publishCharges(session)
+	end
+end
+
+-- Gives `session` one more charge at once, never above the most its Calm Kit allows: its player
+-- just bought a level of it (decision D65).
+function Calm.grant(session: Session)
+	local held = charges[session]
+	if held then
+		charges[session] = math.min(held + 1, maxOf(session))
 		publishCharges(session)
 	end
 end

@@ -6,6 +6,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 
 local describe = JestGlobals.describe
@@ -140,6 +141,53 @@ describe("Validate.mutations and Validate.economy", function()
 			})
 		end
 	)
+end)
+
+-- A copy of the game's Upgrades with `fields` laid over the entry of `name`.
+-- Reason: the copy breaks the type on purpose, as a broken Config would.
+local function upgradesWith(name: string, fields: { [string]: any }): any
+	local copy: { [string]: any } = table.clone(Upgrades) :: any
+	local entry: { [string]: any } = table.clone(copy[name])
+	for field, value in fields do
+		entry[field] = value
+	end
+	copy[name] = entry
+	return copy
+end
+
+describe("Validate.upgrades", function()
+	it("passes the game's own Upgrades", function()
+		expect(Validate.upgrades(Upgrades, Economy)).toEqual({})
+	end)
+
+	it("refuses prices that do not grow with the level", function()
+		local flat = upgradesWith("Feeder", { Prices = { 100, 300, 300, 2700, 8000 } })
+
+		expect(Validate.upgrades(flat, Economy)).toEqual({
+			"upgrade Feeder: the price of level 3 must be above that of level 2",
+		})
+	end)
+
+	it("refuses a price list that is not one whole price per level", function()
+		local short = upgradesWith("Cage", { Prices = { 800, 2400.5, 7200 } })
+
+		expect(Validate.upgrades(short, Economy)).toEqual({
+			"upgrade Cage: Prices has 3 entries, not one per level (5)",
+			"upgrade Cage: the price of level 2 is not a positive whole number",
+		})
+	end)
+
+	it("refuses a Pen that does not reach PenMax and a Calm Kit above CalmChargesMax", function()
+		local pen = upgradesWith("Pen", { Step = 4 })
+		local calmKit = upgradesWith("CalmKit", { Step = 2 })
+
+		expect(Validate.upgrades(pen, Economy)).toEqual({
+			"upgrades: PenStart + Pen.Step * Pen.MaxLevel must be PenMax (30), got 26",
+		})
+		expect(Validate.upgrades(calmKit, Economy)).toEqual({
+			"upgrades: CalmCharges + CalmKit.Step * CalmKit.MaxLevel must not be above CalmChargesMax (5), got 8",
+		})
+	end)
 end)
 
 describe("Validate.all and Validate.assert", function()

@@ -85,7 +85,7 @@ end
 -- Stores the context. Must not yield.
 function Meters.init(context: ServerContext)
 	ctx = context
-	Holds.init({ changed = applyHolds })
+	Holds.init({ now = Meters.now, changed = applyHolds })
 end
 
 -- The time every bar is measured on: the clock the clients share (decision D53).
@@ -123,14 +123,16 @@ function Meters.count(session: Session): number
 end
 
 -- Puts `beastId`, of `species`, in the arms of `session` with its bar at `value`, falling at the
--- drain of its species unless something holds the cargo.
+-- drain of its species, slowed by the player's Soft Grip as it is now (decision D65), unless
+-- something holds the cargo.
 function Meters.add(session: Session, beastId: string, species: string, value: number)
 	local cargo = cargos[session]
 	if cargo == nil then
 		return
 	end
 	local now = Meters.now()
-	local baseRate = SleepRules.rateFor(BeastRegistry.get(species).sleepDrain, 0)
+	local softGrip = ctx.Upgrades.effect(session, "SoftGrip")
+	local baseRate = SleepRules.rateFor(BeastRegistry.get(species).sleepDrain, softGrip)
 	local state = SleepRules.start(value, now, baseRate)
 	local mood = SleepRules.stateOf(state.value)
 	table.insert(cargo.bars, {

@@ -4,7 +4,10 @@
 local Beasts = require(script.Parent.Beasts)
 local Economy = require(script.Parent.Economy)
 local Mutations = require(script.Parent.Mutations)
+local Trip = require(script.Parent.Trip)
+local Upgrades = require(script.Parent.Upgrades)
 local Beast = require(script.Parent.Parent.Types.Beast)
+local EconomyTypes = require(script.Parent.Parent.Types.Economy)
 
 -- The biomes the world has, in the order a player reaches them.
 local BIOMES = table.freeze({ "Meadow", "Swamp", "Canyon" })
@@ -187,11 +190,88 @@ function Validate.economy(economy: Economy.EconomyConfig): { string }
 	return problems
 end
 
+-- The problems of the prices of upgrade `name`: one whole price above 0 per level, each above the
+-- one before.
+-- Reason: the entry arrives unchecked, as a broken Config would hand it.
+local function priceProblems(name: string, upgrade: { [string]: any }): { string }
+	local problems = {}
+	-- Reason: a list of prices of a broken Config may hold anything; each one is checked below.
+	local prices: { unknown } = if type(upgrade.Prices) == "table"
+		then upgrade.Prices :: any
+		else {}
+	if #prices ~= upgrade.MaxLevel then
+		local message = `upgrade {name}: Prices has {#prices} entries, not one per level`
+		table.insert(problems, `{message} ({tostring(upgrade.MaxLevel)})`)
+	end
+	local before = 0
+	for level, price in prices do
+		local value = if type(price) == "number" then price else 0
+		if not (isPositive(value) and value % 1 == 0) then
+			local message = `upgrade {name}: the price of level {level} is not a positive whole`
+			table.insert(problems, `{message} number`)
+			continue
+		end
+		if value <= before then
+			local message = `upgrade {name}: the price of level {level} must be above that of level`
+			table.insert(problems, `{message} {level - 1}`)
+		end
+		before = value
+	end
+	return problems
+end
+
+-- The problems of what the last levels of Pen and Calm Kit give: the pen reaches PenMax and the
+-- charges stay within CalmChargesMax. An upgrade whose numbers are broken is skipped here.
+-- Reason: the entries arrive unchecked, as a broken Config would hand them.
+local function capacityProblems(pen: any, calmKit: any, economy: Economy.EconomyConfig): { string }
+	local problems = {}
+	local function sized(upgrade: any): boolean
+		return type(upgrade) == "table"
+			and isPositive(upgrade.Step)
+			and isPositive(upgrade.MaxLevel)
+	end
+	if sized(pen) and economy.PenStart + pen.Step * pen.MaxLevel ~= economy.PenMax then
+		local rule = "PenStart + Pen.Step * Pen.MaxLevel must be PenMax"
+		local got = economy.PenStart + pen.Step * pen.MaxLevel
+		table.insert(problems, `upgrades: {rule} ({economy.PenMax}), got {got}`)
+	end
+	local charges = if sized(calmKit) then Trip.CalmCharges + calmKit.Step * calmKit.MaxLevel else 0
+	if charges > economy.CalmChargesMax then
+		local rule =
+			"CalmCharges + CalmKit.Step * CalmKit.MaxLevel must not be above CalmChargesMax"
+		table.insert(problems, `upgrades: {rule} ({economy.CalmChargesMax}), got {charges}`)
+	end
+	return problems
+end
+
+-- Returns one message per problem of `upgrades`, or an empty list when it has none: one whole,
+-- growing price per level of each upgrade; the last Pen level reaching `economy.PenMax`; and the
+-- last Calm Kit level not above `economy.CalmChargesMax`.
+function Validate.upgrades(
+	upgrades: Upgrades.UpgradesConfig,
+	economy: Economy.EconomyConfig
+): { string }
+	local problems = {}
+	-- Reason: a broken Config breaks the type too; this is where that gets checked.
+	local raw = upgrades :: any
+	for _, name in EconomyTypes.UpgradeNames do
+		local upgrade = raw[name]
+		if type(upgrade) ~= "table" then
+			table.insert(problems, `upgrade {name}: is missing`)
+			continue
+		end
+		append(problems, priceProblems(name, upgrade))
+	end
+	append(problems, capacityProblems(raw.Pen, raw.CalmKit, economy))
+	return problems
+end
+
 -- Returns every problem of the game's config, or an empty list when it has none.
 function Validate.all(): { string }
 	local problems = Validate.species(Beasts)
 	append(problems, Validate.mutations(Mutations))
 	append(problems, Validate.economy(Economy))
+	append(problems, Validate.upgrades(Upgrades, Economy))
 	return problems
 end
 

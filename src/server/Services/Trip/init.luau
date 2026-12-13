@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Calm = require(script.Calm)
@@ -186,6 +187,13 @@ local function track(session: Session)
 	end)
 end
 
+-- A Calm Kit bought gives its player one more charge at once (decision D65).
+local function upgraded(session: Session, name: Economy.UpgradeName)
+	if name == "CalmKit" then
+		Calm.grant(session)
+	end
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function Trip.init(context: ServerContext)
 	ctx = context
@@ -202,7 +210,8 @@ function Trip.init(context: ServerContext)
 	})
 end
 
--- Registers the actions, follows the sessions and the hazards, and starts the check loop.
+-- Registers the actions, follows the sessions, the hazards and the upgrades, and starts the check
+-- loop. A session gets every Calm charge its Calm Kit allows once its profile is loaded.
 function Trip.start()
 	lastCheck = ctx.deps.clock()
 	ctx.NetRouter.handle("CaptureStart", Capture.start)
@@ -212,6 +221,8 @@ function Trip.start()
 	ctx.NetRouter.handle("CalmCancel", Calm.cancel)
 	ctx.NetRouter.handle("ResolveFullPen", Delivery.resolve)
 	connections:Add(ctx.PlayerSession.observe(track))
+	connections:Connect(ctx.PlayerSession.SessionReady, Calm.refill)
+	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
 	connections:Connect(ctx.Hazards.Bumped, bumped)
 	connections:Connect(ctx.deps.frame, check)
 end
