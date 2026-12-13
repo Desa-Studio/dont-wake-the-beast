@@ -1,0 +1,27 @@
+{
+	"name": "dwtb-spike-fallback",
+	"tree": {
+		"$className": "DataModel",
+		"ServerScriptService": {
+			"Server": {
+				"$path": "Server.server.luau"
+			}
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"Client": {
+					"$path": "Client.client.luau"
+				}
+			}
+		},
+		"Workspace": {
+			"$properties": {
+				"SignalBehavior": "Deferred",
+				"StreamingEnabled": true
+			},
+			"$attributes": {
+				"SpikeMode": "fallback"
+			}
+		}
+	}
+}
