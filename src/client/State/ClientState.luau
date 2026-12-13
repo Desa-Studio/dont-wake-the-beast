@@ -67,7 +67,9 @@ local function apply(payload: unknown)
 		end
 	end
 	for _, key in message.cleared do
-		if signals[key] then
+		-- A key set and cleared before the server's first message arrives cleared without ever
+		-- having had a value here: nothing changed for its listeners.
+		if signals[key] and values[key] ~= nil then
 			values[key] = nil
 			table.insert(touched, key)
 		end

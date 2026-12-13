@@ -9,6 +9,7 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
+local jest = JestGlobals.jest
 
 type Step = "init" | "start"
 
@@ -66,6 +67,51 @@ describe("Lifecycle.run order and failures", function()
 
 		expect(calls).toEqual({ "A.init", "Broken.init", "C.init", "A.start", "C.start" })
 		expect(Log.counter("Lifecycle", "start_failed")).toBe(failuresBefore + 1)
+	end)
+end)
+
+describe("Lifecycle.run with a step that yields", function()
+	it("throws naming a module whose init yields", function()
+		local calls = {}
+		local slow: Lifecycle.Module = {
+			name = "Slow",
+			init = function()
+				task.wait()
+				table.insert(calls, "Slow.init")
+			end,
+			start = function() end,
+		}
+
+		local ok, problem = pcall(Lifecycle.run, { slow, recorder("C", calls) }, nil, nil)
+		-- Long enough for the init to resume if nothing stopped it.
+		task.wait()
+		task.wait()
+
+		expect(ok).toBe(false)
+		expect(problem).toContain("Lifecycle: Slow.init yielded")
+		expect(calls).toEqual({})
+	end)
+
+	it("a start that yields does not hold back the next module's start, and is counted", function()
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local calls = {}
+		local yieldsBefore = Log.counter("Lifecycle", "start_yielded")
+		local slow: Lifecycle.Module = {
+			name = "Slow",
+			init = function() end,
+			start = function()
+				task.wait()
+				table.insert(calls, "Slow.start")
+			end,
+		}
+
+		Lifecycle.run({ slow, recorder("C", calls) })
+
+		expect(calls).toEqual({ "C.init", "C.start" })
+		expect(Log.counter("Lifecycle", "start_yielded")).toBe(yieldsBefore + 1)
+		expect(warn).toHaveBeenCalledTimes(1)
+		expect(warn.mock.calls[1][2]).toContain("Slow.start yielded")
+		warn.mockRestore()
 	end)
 end)
 

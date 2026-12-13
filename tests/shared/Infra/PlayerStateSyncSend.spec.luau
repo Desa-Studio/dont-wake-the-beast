@@ -40,15 +40,14 @@ local clock: FakeClock.FakeClock
 -- Every message the transport took, in order.
 local sent: { Sent }
 -- The players whose messages the transport refuses by throwing, as FireClient does with a value
--- it cannot send; and how many times it was asked to send to each player.
+-- it cannot send.
 local refused: { [Player]: true }
-local attempts: { [Player]: number }
 -- The double of the engine's frame signal: a test fires it instead of waiting for a frame.
 local frame: Packages.Signal<number>
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 
 local function boot()
-	sent, refused, attempts = {}, {}, {}
+	sent, refused = {}, {}
 	clock = FakeClock.new(500)
 	frame = Signal.new()
 	local deps: Context.ServerDeps = {
@@ -60,7 +59,6 @@ local function boot()
 		net = {
 			onAction = function() end,
 			sendState = function(player: Player, message: unknown)
-				attempts[player] = (attempts[player] or 0) + 1
 				if refused[player] then
 					error("transport refused the value")
 				end
@@ -228,22 +226,6 @@ describe("PlayerStateSync.flush when the transport throws", function()
 		expect(Log.counter("PlayerStateSync", "send_failed")).toBe(1)
 		expect(warn).toHaveBeenCalledTimes(1)
 		expect(warn.mock.calls[1][2]).toContain("transport refused")
-	end)
-
-	it("drops the message that failed instead of trying it again every frame", function()
-		jest.spyOn(Log, "warn").mockImplementation(function() end)
-		local broken = joinReady(1)
-		local healthy = joinReady(2)
-		refused[broken.player] = true
-		PlayerStateSync.set(broken, "cargo", "b1")
-		flush()
-
-		clock:advance(1)
-		PlayerStateSync.set(healthy, "cargo", "b2")
-		flush()
-
-		expect(attempts[broken.player]).toBe(1)
-		expect(sent).toEqual({ { player = healthy.player, message = message({ cargo = "b2" }) } })
 	end)
 
 	it("sends the next change of a player whose message failed", function()

@@ -19,6 +19,8 @@ type Entry = {
 	values: { [string]: unknown },
 	-- The keys whose value the client does not have yet.
 	changed: { [string]: true },
+	-- The keys the transport refused on their last attempt; one is reported when it starts failing.
+	failing: { [string]: true },
 	-- When the last message left, on the clock `flush` is called with.
 	sentAt: number?,
 }
@@ -43,7 +45,7 @@ local function entryOf(session: Session): Entry
 	if known then
 		return known
 	end
-	local entry: Entry = { values = {}, changed = {}, sentAt = nil }
+	local entry: Entry = { values = {}, changed = {}, failing = {}, sentAt = nil }
 	entries[session] = entry
 	-- Per-player state hangs from the session: its trove drops this when the player leaves.
 	session.trove:Add(function()
@@ -52,11 +54,11 @@ local function entryOf(session: Session): Entry
 	return entry
 end
 
--- Builds the message with the keys of `entry` that changed.
-local function messageOf(entry: Entry): StateMessage
+-- Builds the message with the current value of each of `keys` of `entry`.
+local function messageOf(entry: Entry, keys: { [string]: true }): StateMessage
 	local values: { [string]: unknown } = {}
 	local cleared: { string } = {}
-	for key in entry.changed do
+	for key in keys do
 		local value = entry.values[key]
 		if value == nil then
 			table.insert(cleared, key)
@@ -67,19 +69,44 @@ local function messageOf(entry: Entry): StateMessage
 	return { values = values, cleared = cleared }
 end
 
--- Sends `session` the keys of `entry` that changed. The transport throws on a value it cannot
--- send; that must not cost the other players their state, so the failure stops here.
+-- Sends `message` to the player of `session` and returns what the transport raised, or nil.
+-- The transport throws on a value it cannot send; that must not cost the other players their
+-- state, so the failure stops here.
+local function trySend(session: Session, message: StateMessage): string?
+	local sent, problem = pcall(send, session.player, message)
+	return if sent then nil else tostring(problem)
+end
+
+-- Sends `session` the keys of `entry` that changed. When the transport refuses the message, each
+-- key goes in a message of its own: the ones that pass arrive, and each one that fails stays
+-- changed, so the next flush tries it again (closes the gap of decision D48).
 local function sendChanges(session: Session, entry: Entry, now: number)
-	local sent, problem = pcall(send, session.player, messageOf(entry))
-	if not sent then
-		Log.count(SCOPE, "send_failed")
-		Log.warn(SCOPE, `the state of {session.userId} was not sent: {problem}`)
-	end
-	-- A message that failed is dropped, not kept for the next frame: the same values would fail
-	-- the same way on every frame. Its keys leave again when they are set to another value, or
-	-- all at once with `snapshot`.
-	table.clear(entry.changed)
 	entry.sentAt = now
+	local problem = trySend(session, messageOf(entry, entry.changed))
+	if not problem then
+		table.clear(entry.changed)
+		table.clear(entry.failing)
+		return
+	end
+	local keys: { string } = {}
+	for key in entry.changed do
+		table.insert(keys, key)
+	end
+	for _, key in keys do
+		-- A message of one key already failed as itself.
+		local keyProblem = if #keys == 1
+			then problem
+			else trySend(session, messageOf(entry, { [key] = true }))
+		if not keyProblem then
+			entry.changed[key] = nil
+			entry.failing[key] = nil
+		elseif not entry.failing[key] then
+			-- Retried on every flush that is due: a run of failures is one problem, told once.
+			entry.failing[key] = true
+			Log.count(SCOPE, "send_failed")
+			Log.warn(SCOPE, `the key "{key}" of {session.userId} was not sent: {keyProblem}`)
+		end
+	end
 end
 
 -- Stores the server's end of the wire, the clock and the frame signal. Must not yield.

@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Failure = require(ReplicatedStorage.Shared.Infra.Failure)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
@@ -65,11 +66,12 @@ local function run(name: string, session: Session, args: ActionArgs): ActionResu
 		return reject("server_error")
 	end
 	local result: ActionResult? = nil
-	xpcall(function()
+	local failure = Failure.of(function()
 		result = handler(session, args)
-	end, function(raised: unknown)
-		Log.warn(SCOPE, `{name} failed: {debug.traceback(tostring(raised), 2)}`)
 	end)
+	if failure then
+		Log.warn(SCOPE, `{name} failed: {failure}`)
+	end
 	local answer = result
 	if not answer then
 		return reject("server_error")

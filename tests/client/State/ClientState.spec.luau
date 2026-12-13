@@ -139,6 +139,28 @@ describe("ClientState on a message with several keys or none it knows", function
 	end)
 end)
 
+describe("ClientState edge cases of a message", function()
+	it("a key cleared before it ever had a value fires nothing", function()
+		-- The server lists as cleared a key that was set and cleared before its first message.
+		local fullPen = record("fullPen")
+		local coins = record("coins")
+
+		receive({ values = { coins = 5 }, cleared = { "fullPen" } })
+
+		expect(fullPen).toEqual({})
+		expect(coins).toEqual({ { value = 5 } })
+	end)
+
+	it("keeps an empty pen as an empty table", function()
+		local pen = record("pen")
+
+		receive({ values = { pen = {} }, cleared = {} })
+
+		expect(ClientState.get("pen")).toEqual({})
+		expect(pen).toEqual({ { value = {} } })
+	end)
+end)
+
 describe("ClientState for its readers", function()
 	it("throws on a key that is not in StateKeys", function()
 		expect(function()
