@@ -15,6 +15,9 @@ export type WorldConfig = {
 	read StripWidth: number,
 	-- How high the invisible walls around the map are.
 	read EdgeHeight: number,
+	-- The longest step on the ground that Services/Hazards counts as walking from one frame to
+	-- the next; a longer one is a teleport. A sprint covers about 22 studs a second.
+	read MaxStepStuds: number,
 }
 
 -- Provisional: a first guess for the grey world, until the playtests of sprint 2.
@@ -27,6 +30,7 @@ local World: WorldConfig = table.freeze({
 	MeadowLength = 400,
 	StripWidth = 120,
 	EdgeHeight = 50,
+	MaxStepStuds = 25,
 })
 
 return World

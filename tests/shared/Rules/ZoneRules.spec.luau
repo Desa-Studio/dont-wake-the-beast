@@ -35,3 +35,14 @@ describe("ZoneRules.entered", function()
 		expect(ZoneRules.entered({ x = -20, z = 0 }, { x = -6, z = 0 }, ZONES)).toEqual({})
 	end)
 end)
+
+describe("ZoneRules.entered into a buffer", function()
+	it("empties the buffer it is given, fills it and returns it", function()
+		local buffer = { 99, 98 }
+
+		local found = ZoneRules.entered({ x = 0, z = 5 }, { x = 0, z = -15 }, ZONES, buffer)
+
+		expect(found).toBe(buffer)
+		expect(buffer).toEqual({ 1, 2 })
+	end)
+end)

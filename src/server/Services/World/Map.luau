@@ -204,7 +204,7 @@ function Map.build(deps: Context.ServerDeps, trove: Trove, onSign: SignHandler)
 	map.Name = MAP_NAME
 	map.Parent = root
 	trove:Add(map)
-	local steps = plan(map, deps.seed or 1, onSign)
+	local steps = plan(map, SpawnRules.seedOf(deps), onSign)
 	local nextStep = 1
 	local connection
 	connection = trove:Connect(deps.frame, function()

@@ -5,7 +5,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -25,13 +27,21 @@ type Harness = ServerHarness.Harness
 local SPECIES = "meadow_common"
 local HEIGHT = 3
 local FRAME_SECONDS = 1 / 60
+-- A long step at sprint speed on a slow frame: it reaches the second row of the first pair,
+-- whose potholes leave the middle of the first one free, and stops short of the next pair.
+local SPRINT_STEP = 20
 
 local h: Harness
 local bumps: { TripTypes.Hazard }
 
--- The first pothole of the harness's seed.
+-- The first whole pothole of the harness's seed: the walls cut the ones at the ends of a row.
 local function firstPothole(harness: Harness): WorldLayout.Zone
-	return SpawnRules.potholes(harness.seed or 1, "Meadow")[1]
+	for _, zone in SpawnRules.potholes(harness.seed or 1, "Meadow") do
+		if zone.size.x == Biomes.Meadow.Potholes.Width then
+			return zone
+		end
+	end
+	error("expected a whole pothole")
 end
 
 -- A spot `offset` studs along z from the middle of the first pothole: towards the plaza when
@@ -136,5 +146,64 @@ describe("Hazards jumps", function()
 		task.wait()
 
 		expect(bumps).toEqual({ "jump" })
+	end)
+end)
+
+describe("Hazards steps that are not walking", function()
+	it("forgets where a player was when their character respawns", function()
+		local player = carry(h, 8000000001)
+		walk(h, player, besidePothole(), besidePothole())
+		h.players:spawn(player)
+
+		-- The new character is across the pothole before the next frame.
+		ServerHarness.moveTo(h, player, nearPothole(-firstPothole(h).size.z / 2 - 1))
+		ServerHarness.step(h, FRAME_SECONDS)
+
+		expect(bumps).toEqual({})
+	end)
+
+	it("ignores a jump of position longer than a step, as a teleport does", function()
+		local player = carry(h, 8000000001)
+
+		walk(h, player, besidePothole(), nearPothole(-60))
+
+		expect(bumps).toEqual({})
+	end)
+
+	it("still counts a pothole on a long sprint step under the step limit", function()
+		local player = carry(h, 8000000001)
+		local from = besidePothole()
+		expect(SPRINT_STEP < WorldConfig.MaxStepStuds).toBe(true)
+
+		walk(h, player, from, from - Vector3.new(0, 0, SPRINT_STEP))
+
+		expect(bumps).toEqual({ "pothole" })
+	end)
+end)
+
+describe("Hazards edge cases", function()
+	it("emits again when the player walks out and back into the same pothole", function()
+		local player = carry(h, 8000000001)
+		walk(h, player, besidePothole(), nearPothole(0))
+		walk(h, player, nearPothole(0), besidePothole())
+
+		walk(h, player, besidePothole(), nearPothole(0))
+
+		expect(bumps).toEqual({ "pothole", "pothole" })
+	end)
+
+	it("skips a character without a root, then counts again once it has one", function()
+		local player = carry(h, 8000000001)
+		local character = assert(player.Character, "expected a character")
+		local root = assert(character.PrimaryPart, "expected a root part")
+		root.Parent = nil
+		walk(h, player, besidePothole(), nearPothole(0))
+		root.Parent = character
+		character.PrimaryPart = root
+
+		walk(h, player, nearPothole(0), nearPothole(0))
+		walk(h, player, besidePothole(), nearPothole(0))
+
+		expect(bumps).toEqual({ "pothole" })
 	end)
 end)

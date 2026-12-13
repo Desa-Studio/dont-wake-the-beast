@@ -19,7 +19,8 @@ type Point = WorldLayout.Point
 local MEADOW = Biomes.Meadow
 local STRIP = WorldLayout.biome("Meadow")
 local SEEDS = 20
-local WALK_XS = { -150, -75, 0, 75, 150 }
+-- Across the strip, up to where a character standing against a wall can be (decision D60).
+local WALK_XS = { -(STRIP.width / 2 - 2), -150, -75, 0, 75, 150, STRIP.width / 2 - 2 }
 
 -- How far `point` is from the plaza, along the strip.
 local function fromPlaza(point: Point): number
@@ -110,24 +111,29 @@ end)
 
 describe("SpawnRules.potholes", function()
 	it(
-		"places 8 rows of 10 by 4 stud potholes, 22 per row, between 8 and 72 studs from the plaza",
+		"places 8 rows of 10 by 4 stud potholes, cut by the walls, between 8 and 72 studs from the plaza",
 		function()
 			local rows: { [number]: number } = {}
-			local potholes = SpawnRules.potholes(1, "Meadow")
-			for _, zone in potholes do
+			for _, zone in SpawnRules.potholes(1, "Meadow") do
 				local along = math.round(fromPlaza(zone.center) * 1000) / 1000
 				rows[along] = (rows[along] or 0) + 1
-				expect(zone.size).toEqual({ x = 10, z = 4 })
+				expect(zone.size.z).toBe(4)
 				expect(along >= 8 and along <= 72).toBe(true)
+				expect(math.abs(zone.center.x) + zone.size.x / 2 <= STRIP.width / 2 + 1e-6).toBe(
+					true
+				)
+				expect(
+					zone.size.x == 10
+						or math.abs(zone.center.x) + zone.size.x / 2 > STRIP.width / 2 - 1e-6
+				).toBe(true)
 			end
 
 			local rowCount = 0
 			for _, count in rows do
 				rowCount += 1
-				expect(count).toBe(22)
+				expect(count == 23 or count == 24).toBe(true)
 			end
 			expect(rowCount).toBe(8)
-			expect(#potholes).toBe(176)
 		end
 	)
 
@@ -148,4 +154,11 @@ describe("SpawnRules.potholes", function()
 			end
 		end
 	)
+end)
+
+describe("SpawnRules.seedOf", function()
+	it("takes the server's seed, or 1 when it has none", function()
+		expect(SpawnRules.seedOf({ seed = 7 })).toBe(7)
+		expect(SpawnRules.seedOf({})).toBe(1)
+	end)
 end)

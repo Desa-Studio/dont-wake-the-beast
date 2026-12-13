@@ -10,9 +10,10 @@ export type SpawnBand = {
 	read to: number,
 }
 
--- Rows of potholes across the strip between `From` and `To` of its length, from the plaza. The
--- rows go in pairs, the second shifted half a period: as `Gap` is smaller than `Width`, each pair
--- covers the whole width, and a straight walk to the plaza crosses at least one pothole per pair.
+-- Rows of potholes across the strip between `From` and `To` of its length, from the plaza, from
+-- wall to wall. The rows go in pairs, the second shifted half a period: as `Gap` is smaller than
+-- `Width`, each pair covers the whole width, and a straight walk to the plaza crosses at least
+-- one pothole per pair (decision D60).
 export type PotholeConfig = {
 	read Rows: number,
 	read From: number,
@@ -28,7 +29,7 @@ export type BiomeConfig = {
 	-- From the most common species to the rarest, each farther from the plaza.
 	read Species: { SpawnBand },
 	read Potholes: PotholeConfig,
-	-- How close to the sides of the strip a beast may sleep or a pothole be centered, in studs.
+	-- How close to the sides of the strip a beast may sleep, in studs.
 	read EdgeMargin: number,
 	-- How far, at least, a beast respawns from where the last one slept, in studs.
 	read RespawnShift: number,

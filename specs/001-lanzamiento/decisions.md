@@ -23,6 +23,7 @@ del 2026-12-11.
   implementa.
 - **D58** la tomó el usuario el 2026-12-13, al responder las preguntas del plan del sprint 2.
 - **D59** sale de la revisión con contexto limpio de R001-T027, el 2026-12-13.
+- **D60** sale de la revisión de R001-T029 (2026-12-13).
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -735,3 +736,21 @@ Decisión de constructor tomada en la revisión de R001-T027. Completa D58.
   en la zona propia), cancelar una le quita también el tiempo que la otra la habría detenido. Con
   `ArmSlots = 1` y la entrega inmediata del sprint 2 el caso es raro; afinarlo es guardar por barra
   el tiempo detenido solo por cada causa.
+
+## D60 · Los baches cubren hasta los muros
+
+Decisión de constructor tras la revisión de R001-T029. Corrige la tabla de Meadow de
+[plan-s2.md](plan-s2.md#meadow-r001-t029-y-r001-t028).
+
+- **Problema:** la tabla pedía 22 baches por fila dentro de `EdgeMargin` y la segunda fila de cada
+  par desplazada medio periodo. Las dos cosas no caben a la vez (22 baches ocupan 346 de los 352
+  studs útiles y el desplazamiento es de 8), y con los centros a `EdgeMargin` de los lados quedaba
+  un carril sin baches junto a cada muro: un camino recto pegado al muro no cruzaba ninguno.
+- **Regla:** cada fila es un bache cada `Width + Gap` studs de muro a muro, empezando donde dice la
+  semilla. Los baches de los extremos se recortan a los lados de la franja y pueden quedar más
+  estrechos. Cada fila tiene 23 o 24 baches. `EdgeMargin` vale solo para las bestias.
+- **Garantía:** todo camino recto hacia la plaza, con cualquier semilla y en cualquier x donde
+  quepa un personaje (`|x| ≤` ancho / 2 − 2), cruza al menos cuatro baches. Lo prueba
+  `SpawnRules.spec` con 20 semillas.
+- **Coste si es un error:** son datos y una función pura; volver atrás es tocar
+  `SpawnRules.potholes` y su prueba.

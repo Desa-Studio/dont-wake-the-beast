@@ -55,3 +55,12 @@ están al final, en el pasillo junto a la plaza, y se llega igual o con algo má
   mínimos quitan el doble, 64. Llega inquieta, con unos 16 o 17 según dónde caigan los baches (el
   último tramo, ya inquieta, va más lento). Con tres baches llegaría por encima de 30, todavía
   dormida; por eso la regla de los baches garantiza cuatro, no tres.
+
+## Meadow: el pasillo de baches
+
+`src/shared/Config/Biomes.luau` y `SpawnRules.potholes`. Ocho filas de baches de 10 × 4 studs,
+con 6 de hueco, entre 8 y 72 studs desde la plaza. Las filas van por pares y la segunda se desplaza
+medio periodo (8 studs), así que cada par tapa todo el ancho. Las filas van de muro a muro (D60):
+los baches de los extremos quedan recortados por los lados de la franja, y cada fila tiene 23 o 24
+según la semilla. Así todo camino recto hacia la plaza cruza al menos cuatro baches, también
+pegado a un muro.

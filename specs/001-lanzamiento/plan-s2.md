@@ -261,7 +261,7 @@ que todo camino recto cruza como mínimo (tabla de Meadow, abajo):
 | `EdgeMargin` (distancia mínima a los lados de la franja) | 8 studs | Partida | `Config.Biomes.Meadow` |
 | `RespawnShift` (distancia mínima entre el punto viejo y el nuevo) | 20 studs | Partida | `Config.Biomes.Meadow` |
 | Baches: el pasillo entre las bandas y la plaza | 8 filas de lado a lado entre 0,02 y 0,18 de la longitud (de 8 a 72 studs desde la plaza) | Partida | `Config.Biomes.Meadow.Potholes` (`Rows = 8`, `From = 0.02`, `To = 0.18`) |
-| Baches: tamaño y hueco | 10 studs de ancho (x) por 4 de fondo (z), con 6 studs de hueco entre dos de una fila (22 por fila, 176 en total) | Partida | `Config.Biomes.Meadow.Potholes` (`Width = 10`, `Depth = 4`, `Gap = 6`) |
+| Baches: tamaño y hueco | 10 studs de ancho (x) por 4 de fondo (z), con 6 studs de hueco entre dos de una fila, de muro a muro: 23 o 24 por fila según la semilla, y los de los extremos, recortados por los lados de la franja (D60) | Partida | `Config.Biomes.Meadow.Potholes` (`Width = 10`, `Depth = 4`, `Gap = 6`) |
 | Baches: lo que garantizan | Las filas van por pares, la segunda desplazada medio periodo (8 studs): como el hueco (6) es menor que el ancho (10), cada par tapa todo x, y un camino recto hacia la plaza desde cualquier banda cruza al menos 4 baches. La semilla elige el desfase de cada par | Partida; el mínimo de 4 sale de E03 (arriba) | `SpawnRules.potholes` |
 | Ancho de `Meadow` | El de la fila de corrales (368 studs) | Aplazado del sprint 1 («al ancho de la plaza») | `WorldLayout.biome` |
 | Altura de los muros del borde | 50 studs | Partida | `Config.World.EdgeHeight` |

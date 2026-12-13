@@ -8,9 +8,9 @@ type Zone = WorldLayout.Zone
 
 local ZoneRules = {}
 
--- On one axis, the range of t for which `start + t · delta` lies within `half` of `center`: from
--- -inf to inf when the step does not move on that axis and stays inside, from inf (none) when it
--- does not move and stays outside.
+-- On one axis, the range of t for which `start + t · delta` lies within `half` of `center`, edges
+-- included. A step that does not move on the axis gets (-inf, inf) when it lies inside the slab
+-- and (inf, inf), an empty range, when it lies outside.
 local function span(start: number, delta: number, center: number, half: number): (number, number)
 	if delta == 0 then
 		return if math.abs(start - center) <= half then -math.huge else math.huge, math.huge
@@ -27,9 +27,11 @@ local function touches(from: Point, to: Point, zone: Zone): boolean
 end
 
 -- Returns, in order, the indices of the zones that the step `from → to` touches and that `from`
--- was not already inside.
-function ZoneRules.entered(from: Point, to: Point, zones: { Zone }): { number }
-	local found = {}
+-- was not already inside; a zone's edge counts as inside. With `into`, the indices go there,
+-- after emptying it, and `into` is returned: a loop that runs every frame allocates nothing.
+function ZoneRules.entered(from: Point, to: Point, zones: { Zone }, into: { number }?): { number }
+	local found = into or {}
+	table.clear(found)
 	for index, zone in zones do
 		if
 			not WorldLayout.inRectangle(from, zone.center, zone.size) and touches(from, to, zone)

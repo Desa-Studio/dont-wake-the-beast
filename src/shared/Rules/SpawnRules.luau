@@ -13,6 +13,8 @@ export type Spawn = { read species: string, read point: Point }
 -- How many points respawnPoint draws before it gives up: with a band far wider than
 -- RespawnShift, the first one almost always fits.
 local RESPAWN_TRIES = 64
+-- The seed of a server that was given none (decision D53).
+local DEFAULT_SEED = 1
 
 local SpawnRules = {}
 
@@ -89,28 +91,43 @@ function SpawnRules.respawnPoint(
 end
 
 -- Returns the potholes of `biome`: Rows rows spread evenly from From to To of the strip's length,
--- in pairs. The seed picks where the first row of each pair starts; the second is shifted half
--- a period, so the pair covers the whole width. Centers stay at least EdgeMargin from the sides
--- and the start of a row moves less than one period, so every row holds the same number of
--- potholes. The same seed gives the same potholes.
+-- in pairs. A row is one pothole every Width + Gap studs, from wall to wall; the seed picks where
+-- the first row of each pair starts and the second is shifted half a period, so the pair covers
+-- the whole width. The potholes at the ends of a row are cut by the sides of the strip, so they
+-- can be narrower (decision D60). The same seed gives the same potholes.
 function SpawnRules.potholes(seed: number, biome: string): { Zone }
 	local config, strip = configOf(biome), WorldLayout.biome(biome)
 	local holes = config.Potholes
-	local period = holes.Width + holes.Gap
-	local half = strip.width / 2 - config.EdgeMargin
-	local size = { x = holes.Width, z = holes.Depth }
+	if holes.Rows < 2 then
+		error(`biome "{biome}" needs 2 or more rows of potholes, has {holes.Rows}`, 2)
+	end
+	local period, half, edge = holes.Width + holes.Gap, holes.Width / 2, strip.width / 2
 	local rng = Random.new(seed)
 	local potholes: { Zone } = {}
 	local offset = 0
 	for row = 1, holes.Rows do
 		local along = holes.From + (holes.To - holes.From) * (row - 1) / (holes.Rows - 1)
 		offset = if row % 2 == 1 then rng:NextNumber(0, period) else (offset + period / 2) % period
-		for k = 0, math.floor(2 * half / period) - 1 do
-			local center = pointAt(strip, along, -half + offset + k * period)
-			table.insert(potholes, { center = center, size = size })
+		-- The pothole at x = -edge + offset + k · period, for every k that reaches into the strip.
+		local first = math.floor(-(offset + half) / period) + 1
+		local last = math.ceil((2 * edge - offset + half) / period) - 1
+		for k = first, last do
+			local x = -edge + offset + k * period
+			local left, right = math.max(x - half, -edge), math.min(x + half, edge)
+			local size = { x = right - left, z = holes.Depth }
+			table.insert(
+				potholes,
+				{ center = pointAt(strip, along, (left + right) / 2), size = size }
+			)
 		end
 	end
 	return potholes
+end
+
+-- Returns the seed the server's randomness starts from: `deps.seed`, or 1 when it has none, as in
+-- the tests (decision D53). Every module that draws from the seed asks here.
+function SpawnRules.seedOf(deps: { read seed: number? }): number
+	return deps.seed or DEFAULT_SEED
 end
 
 return SpawnRules
