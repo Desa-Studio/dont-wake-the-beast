@@ -158,6 +158,26 @@ describe("World/Map plots", function()
 	end)
 end)
 
+describe("World/Map treadmills", function()
+	it("leaves the treadmill's spot to the one model of World/TreadmillShow", function()
+		local harness = boot()
+		finishBuilding(harness)
+
+		for index = 1, Config.PlotCount do
+			local plot = mapOf(harness):FindFirstChild(`Plot{index}`)
+			assert(plot, "expected every plot")
+			local named: { Instance } = {}
+			for _, child in plot:GetChildren() do
+				if child.Name == "Treadmill" then
+					table.insert(named, child)
+				end
+			end
+			expect(#named).toBe(1)
+			expect(named[1]:IsA("Model")).toBe(true)
+		end
+	end)
+end)
+
 describe("World/Map potholes and pace", function()
 	it("draws the potholes of the seed in Meadow", function()
 		local harness = boot()

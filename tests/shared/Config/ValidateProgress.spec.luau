@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local TreadmillLooks = require(ReplicatedStorage.Shared.Config.TreadmillLooks)
 local ValidateProgress = require(ReplicatedStorage.Shared.Config.ValidateProgress)
 
 local describe = JestGlobals.describe
@@ -63,6 +64,51 @@ describe("ValidateProgress.treadmill", function()
 
 		expect(#problems).toBe(1)
 		expect(problems[1]).toMatch("Ladder")
+	end)
+end)
+
+describe("ValidateProgress.treadmillLooks", function()
+	it("passes the game's own treadmill looks", function()
+		expect(#TreadmillLooks.Levels).toBe(11)
+		expect(ValidateProgress.treadmillLooks(TreadmillLooks)).toEqual({})
+		expect(ValidateProgress.all()).toEqual({})
+	end)
+
+	it("refuses looks that are not one per level from 0 to 10", function()
+		-- Reason: the frozen config is read as plain tables to copy it.
+		local short = copy(TreadmillLooks :: any)
+		table.remove(short.Levels)
+		local long = copy(TreadmillLooks :: any)
+		table.insert(long.Levels, copy(long.Levels[1]))
+
+		-- Reason: the broken copies stand in for the config type on purpose.
+		local shortProblems = ValidateProgress.treadmillLooks(short :: any)
+		local longProblems = ValidateProgress.treadmillLooks(long :: any)
+
+		expect(#shortProblems).toBe(1)
+		expect(shortProblems[1]).toMatch("11 levels")
+		expect(#longProblems).toBe(1)
+		expect(longProblems[1]).toMatch("11 levels")
+	end)
+
+	it("refuses stripes, rails and a belt out of range", function()
+		-- Reason: the frozen config is read as plain tables to copy it.
+		local broken = copy(TreadmillLooks :: any)
+		broken.Levels[2].Stripes = 1.5
+		broken.Levels[3].Stripes = 7
+		broken.Levels[4].RailHeight = 0
+		broken.Levels[5].RailHeight = 5.5
+		broken.BeltSpeed = 0
+
+		-- Reason: the broken copy stands in for the config type on purpose.
+		local problems = ValidateProgress.treadmillLooks(broken :: any)
+
+		expect(#problems).toBe(5)
+		expect(problems[1]).toMatch("level 1: Stripes")
+		expect(problems[2]).toMatch("level 2: Stripes")
+		expect(problems[3]).toMatch("level 3: RailHeight")
+		expect(problems[4]).toMatch("level 4: RailHeight")
+		expect(problems[5]).toMatch("BeltSpeed")
 	end)
 end)
 

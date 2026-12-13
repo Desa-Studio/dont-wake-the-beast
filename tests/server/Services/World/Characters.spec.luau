@@ -97,3 +97,21 @@ describe("World/Characters", function()
 		expect(ServerHarness.lastState(h, player, "plot")).toBe(2)
 	end)
 end)
+
+describe("World/Characters with Movement", function()
+	it("puts a waiting character on its new plot through Movement.teleport (D57)", function()
+		local first = fillRow()[1]
+		local waiting = h.players:join(FIRST_USER + 100)
+		local character = h.players:spawn(waiting)
+		local session = assert(h.ctx.PlayerSession.get(waiting), "expected a session")
+		local teleport = jest.spyOn(h.ctx.Movement, "teleport")
+		h.players:leave(first)
+
+		expect(h.ctx.World.plotOf(session)).toBe(1)
+
+		-- The watch takes the spawn as the last valid place: a waiting player may carry a beast.
+		expect(teleport).toHaveBeenCalledTimes(1)
+		expect(teleport.mock.calls[1][1]).toBe(session)
+		expectOnSpawn(character, 1)
+	end)
+end)

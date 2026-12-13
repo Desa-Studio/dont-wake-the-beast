@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -130,6 +131,14 @@ describe("World/PenShow sign and owner", function()
 		expect(signText(1, "Rate")).toBe("4.0/s")
 		expect(signText(2, "Name")).toBe("Free plot")
 		expect(signText(2, "Rate")).toBe("")
+	end)
+
+	it("writes the owner's rebirths on the sign", function()
+		h.store:seed(PenSteps.keyOf(OWNER), PenSteps.profile({ rebirths = 3 }))
+		ServerHarness.enter(h, OWNER, AWAY)
+
+		expect(signText(1, "Rebirths")).toBe("Rebirths: 3")
+		expect(signText(2, "Rebirths")).toBe("")
 	end)
 
 	it("empties the plot to view when its owner leaves, before another player gets it", function()

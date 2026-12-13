@@ -2,7 +2,8 @@
 -- PenShow: what every client sees of the pen on each plot. On the plot's model, the owner and the
 -- coins on the pen as a function of time (`OwnerUserId`, `CoinsValue`, `CoinsAt`, `CoinsRate`);
 -- in its folder `PenBeasts`, an invisible part per beast on the spots of WorldLayout.penSpots,
--- with its `Species` and `Mutation`; and on the sign, the owner's name and the coins per second.
+-- with its `Species` and `Mutation`; and on the sign, the owner's name, the coins per second and
+-- the owner's rebirths.
 -- World tells it what to show, only when something changes (guide, "Red y autoridad", 9).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,14 +12,15 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Map = require(script.Parent.Map)
 
--- What a plot with an owner shows. `coins` and `rate` are nil when nobody knows them, such as
--- in a test that boots World without Pen.
+-- What a plot with an owner shows. `coins`, `rate` and `rebirths` are nil when nobody knows them,
+-- such as in a test that boots World without Pen or Rebirth.
 export type View = {
 	read userId: number,
 	read name: string,
 	read entries: { Economy.PenEntry },
 	read coins: Economy.Uncollected?,
 	read rate: number?,
+	read rebirths: number?,
 }
 
 -- One plot of the map: its model, the folder of its beasts, the part of each spot, its sign.
@@ -99,8 +101,10 @@ local function showSign(plot: Shown)
 		return
 	end
 	local rate = if view then view.rate else nil
+	local rebirths = if view then view.rebirths else nil
 	labels.name.Text = if view then view.name else FREE_SIGN
 	labels.rate.Text = if rate then `{Format.thousands(rate, 1)}/s` else ""
+	labels.rebirths.Text = if rebirths then `Rebirths: {rebirths}` else ""
 end
 
 -- Takes the model of plot `index` as the map builds it, with a folder for its beasts.

@@ -1,8 +1,10 @@
 --!strict
--- ValidateProgress: checks the treadmill and the rebirths before the server starts (conflict C4
--- of plan-s4.md). Validate.all calls `all`; a later check of the progress goes into `all` too.
+-- ValidateProgress: checks the treadmill, its looks and the rebirths before the server starts
+-- (conflict C4 of plan-s4.md). Validate.all calls `all`; a later check of the progress goes into
+-- `all` too.
 local Rebirth = require(script.Parent.Rebirth)
 local Treadmill = require(script.Parent.Treadmill)
+local TreadmillLooks = require(script.Parent.TreadmillLooks)
 
 -- The steps of the shop's ladder, from the spec. Written here on purpose, not read from
 -- Config/Treadmill: the rule is that the config holds exactly these.
@@ -11,6 +13,11 @@ local LADDER = table.freeze({ 1, 2, 4, 8, 16 })
 local POSITIVE_FIELDS = table.freeze({ "DrinkSeconds", "TickSeconds", "MountReach" })
 -- The factors of Config/Treadmill, each one finite and above 1.
 local FACTOR_FIELDS = table.freeze({ "VipFactor", "DrinkFactor" })
+-- The treadmill has a look for each level from 0 to 10 (spec, "Caminadora").
+local LOOK_LEVELS = 11
+-- The most neon stripes and the tallest rails a look may have: more would not fit the treadmill.
+local MAX_STRIPES = 6
+local MAX_RAIL_HEIGHT = 5
 
 local ValidateProgress = {}
 
@@ -130,10 +137,56 @@ function ValidateProgress.rebirth(
 	return problems
 end
 
--- Returns every problem of the game's own treadmill and rebirths, or an empty list.
+-- The problems of one look of the treadmill, named `label` in a message.
+-- Reason: the look arrives unchecked, as a broken Config would hand it.
+local function lookProblems(look: any, label: string): { string }
+	local problems = {}
+	local row = if type(look) == "table" then look else {}
+	for _, field in { "Frame", "Accent" } do
+		if typeof(row[field]) ~= "Color3" then
+			table.insert(problems, `{label}: {field} is missing or not a Color3`)
+		end
+	end
+	local stripes = row.Stripes
+	if type(stripes) ~= "number" or stripes % 1 ~= 0 or stripes < 0 or stripes > MAX_STRIPES then
+		table.insert(problems, `{label}: Stripes must be a whole number from 0 to {MAX_STRIPES}`)
+	end
+	local rail = row.RailHeight
+	if not isPositive(rail) or rail > MAX_RAIL_HEIGHT then
+		table.insert(problems, `{label}: RailHeight must be above 0 and at most {MAX_RAIL_HEIGHT}`)
+	end
+	return problems
+end
+
+-- Returns one message per problem of `looks`, or an empty list when it has none: one look per
+-- level from 0 to 10, each with its two colours, whole Stripes from 0 to 6 and RailHeight above 0
+-- and at most 5; a BeltColor and a BeltSpeed above 0.
+function ValidateProgress.treadmillLooks(looks: TreadmillLooks.TreadmillLooksConfig): { string }
+	-- Reason: a broken Config breaks the type too; this is where that gets checked.
+	local raw = looks :: any
+	local problems = {}
+	local levels = if type(raw.Levels) == "table" then raw.Levels else {}
+	if #levels ~= LOOK_LEVELS then
+		local rule = `has {#levels} levels, not {LOOK_LEVELS} levels (0 to {LOOK_LEVELS - 1})`
+		table.insert(problems, `treadmill looks: {rule}`)
+	end
+	for index, look in levels do
+		append(problems, lookProblems(look, `treadmill looks: level {index - 1}`))
+	end
+	if typeof(raw.BeltColor) ~= "Color3" then
+		table.insert(problems, "treadmill looks: BeltColor is missing or not a Color3")
+	end
+	if not isPositive(raw.BeltSpeed) then
+		table.insert(problems, "treadmill looks: BeltSpeed is missing or not a positive number")
+	end
+	return problems
+end
+
+-- Returns every problem of the game's own treadmill, its looks and the rebirths, or an empty list.
 function ValidateProgress.all(): { string }
 	local problems = ValidateProgress.treadmill(Treadmill)
 	append(problems, ValidateProgress.rebirth(Rebirth, Treadmill))
+	append(problems, ValidateProgress.treadmillLooks(TreadmillLooks))
 	return problems
 end
 

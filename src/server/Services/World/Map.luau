@@ -1,9 +1,9 @@
 --!strict
 -- Map: builds the grey map of World under `deps.worldRoot`, a few parts per frame. The map comes
 -- from Rules/WorldLayout: eight plots in a row, each a Model tagged `Plot` with its PlotIndex, its
--- pen, delivery zone, collect plate, treadmill spot and sign; the plaza in front of them, with a
--- spawn of last resort; the strip of Meadow with its potholes (Rules/SpawnRules); and an invisible
--- wall on every edge.
+-- pen, delivery zone, collect plate and sign, and the treadmill that World/TreadmillShow builds;
+-- the plaza in front of them, with a spawn of last resort; the strip of Meadow with its potholes
+-- (Rules/SpawnRules); and an invisible wall on every edge.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,8 +16,9 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 type Point = WorldLayout.Point
 type Trove = Packages.Trove
 
--- The two lines of a plot's sign: its owner's name and what the owner's pen makes.
-export type SignLabels = { read name: TextLabel, read rate: TextLabel }
+-- The three lines of a plot's sign: its owner's name, what the owner's pen makes and how many
+-- times the owner was reborn.
+export type SignLabels = { read name: TextLabel, read rate: TextLabel, read rebirths: TextLabel }
 
 -- What World hears of the map as it gets built: each plot's model as soon as it exists, and the
 -- labels of each plot's sign once the sign exists.
@@ -47,8 +48,11 @@ local POTHOLE = Color3.fromRGB(105, 90, 75)
 -- The collect plate shines gold, the colour of the coins it collects.
 local PLATE = Color3.fromRGB(255, 200, 40)
 local RATE_TEXT = Color3.fromRGB(255, 220, 110)
--- The share of the sign's height that the owner's name takes; the rate takes the rest.
-local NAME_SHARE = 0.6
+-- The share of the sign's height that the owner's name takes; the rate and the rebirths share the
+-- rest.
+local NAME_SHARE = 0.5
+local RATE_SHARE = 0.25
+local REBIRTHS_TEXT = Color3.fromRGB(200, 230, 255)
 
 local Map = {}
 
@@ -97,10 +101,12 @@ local function buildSign(at: Point, parent: Instance): SignLabels
 	gui.Face = Enum.NormalId.Front
 	-- The name goes first: it is the first label anyone looks for on the sign.
 	local name = signLine("Name", 0, NAME_SHARE, Color3.fromRGB(255, 255, 255), gui)
-	local rate = signLine("Rate", NAME_SHARE, 1 - NAME_SHARE, RATE_TEXT, gui)
+	local rate = signLine("Rate", NAME_SHARE, RATE_SHARE, RATE_TEXT, gui)
+	local rebirthsTop = NAME_SHARE + RATE_SHARE
+	local rebirths = signLine("Rebirths", rebirthsTop, 1 - rebirthsTop, REBIRTHS_TEXT, gui)
 	gui.Parent = board
 	board.Parent = parent
-	return { name = name, rate = rate }
+	return { name = name, rate = rate, rebirths = rebirths }
 end
 
 -- A flat mark on the ground that nothing bumps into, hits or touches.
@@ -191,7 +197,6 @@ local function planPlot(index: number, map: Instance, steps: { () -> () }, handl
 	end
 	mark("Pen", plot.pen, plot.penSize)
 	mark("Delivery", plot.delivery.center, plot.delivery.size)
-	mark("Treadmill", plot.treadmill, plot.treadmillSize)
 	table.insert(steps, function()
 		local plate = flatMark("Plate", plot.plate, PLATE)
 		plate.Material = Enum.Material.Neon

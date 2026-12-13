@@ -9,6 +9,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
 type Session = Context.Session
+type MovementService = Context.MovementService
 
 local GROUP = "Characters"
 -- How high above the ground a character is put, so it lands on its feet.
@@ -30,15 +31,28 @@ function Characters.registerGroup()
 	PhysicsService:CollisionGroupSetCollidable(GROUP, GROUP, false)
 end
 
--- Puts `character` on the spawn of plot `index`.
-function Characters.place(index: number, character: Model)
+-- Puts `character` on the spawn of plot `index`: through `movement`, so its watch takes the spawn as
+-- the last valid place (decision D57), when it is the current character of `session`; with PivotTo
+-- otherwise, such as in a test that boots World without Movement.
+function Characters.place(
+	index: number,
+	character: Model,
+	session: Session,
+	movement: MovementService?
+)
 	local spawn = WorldLayout.plot(index).spawn
-	character:PivotTo(CFrame.new(spawn.x, SPAWN_HEIGHT, spawn.z))
+	local to = CFrame.new(spawn.x, SPAWN_HEIGHT, spawn.z)
+	if movement and session.player.Character == character then
+		movement.teleport(session, to)
+	else
+		character:PivotTo(to)
+	end
 end
 
 -- Follows the characters of `session` until it closes: every part of each one, also the parts
 -- that come later, goes into the group, and each new character goes on the plot `plotOf` gives,
--- if any.
+-- if any. A new character goes there with PivotTo: Movement's watch has just forgotten where the
+-- last one was and grants it RespawnGraceSeconds (D57), so there is nothing to skip.
 function Characters.follow(session: Session, plotOf: () -> number?)
 	-- What watches the current character; cleaned when the next one comes.
 	local current = session.trove:Extend()
@@ -53,7 +67,7 @@ function Characters.follow(session: Session, plotOf: () -> number?)
 		adopt(character)
 		local index = plotOf()
 		if index then
-			Characters.place(index, character)
+			Characters.place(index, character, session, nil)
 		end
 	end)
 	local character = session.player.Character
