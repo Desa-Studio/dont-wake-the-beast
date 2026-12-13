@@ -4,7 +4,8 @@
 local Rebirth = require(script.Parent.Rebirth)
 local Treadmill = require(script.Parent.Treadmill)
 
--- The steps of the shop's ladder, from the spec.
+-- The steps of the shop's ladder, from the spec. Written here on purpose, not read from
+-- Config/Treadmill: the rule is that the config holds exactly these.
 local LADDER = table.freeze({ 1, 2, 4, 8, 16 })
 -- The numbers of Config/Treadmill that only have to be finite and above 0.
 local POSITIVE_FIELDS = table.freeze({ "DrinkSeconds", "TickSeconds", "MountReach" })
@@ -107,7 +108,7 @@ function ValidateProgress.rebirth(
 	local raw = config :: any
 	local steps = if type(raw.Steps) == "table" then raw.Steps else {}
 	local function label(index: number): string
-		return if index == 0 then "no rebirth" else `rebirth {index}`
+		return `rebirth {index}`
 	end
 	local problems = growingProblems(steps, "Speed", true, label)
 	append(problems, growingProblems(steps, "Coins", true, label))

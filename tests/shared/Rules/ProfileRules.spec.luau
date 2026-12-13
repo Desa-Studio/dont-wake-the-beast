@@ -115,11 +115,22 @@ describe("ProfileRules.migrate from version 2", function()
 	it("keeps a version 3 field that a version 2 profile already had", function()
 		local saved = profileV2()
 		saved.speed = 40
+		saved.rebirths = 2
+		saved.drinkUntil = 1765501500
 
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.speed).toBe(40)
-		expect(profile.rebirths).toBe(0)
+		expect(profile.rebirths).toBe(2)
+		expect(profile.drinkUntil).toBe(1765501500)
+	end)
+
+	it("changes nothing when it runs again on what it made", function()
+		local once = ProfileRules.migrate(profileV2())
+		local again = table.clone(once)
+		again.version = 2
+
+		expect(ProfileRules.migrate(again)).toEqual(ProfileRules.migrate(profileV2()))
 	end)
 end)
 
