@@ -44,6 +44,16 @@ export type TripConfig = {
 	read LooseRunSpeed: number,
 	-- How long the server keeps the record of a beast that is Penned or Gone.
 	read RecordKeepSeconds: number,
+	-- The share of the speed that mud takes from whoever walks in it (decision D80).
+	read MudSlow: number,
+	-- How many studs each rock is widened by to count a bump, and how long the same rock does
+	-- not count again.
+	read RockMargin: number,
+	read RockRepeatSeconds: number,
+	-- How close a wild beast rams a player who carries a load, and how long before the same beast
+	-- rams the same player again.
+	read RamReach: number,
+	read RamCooldownSeconds: number,
 }
 
 local Trip: TripConfig = table.freeze({
@@ -70,6 +80,11 @@ local Trip: TripConfig = table.freeze({
 	CalmMoveTolerance = 1,
 	LooseRunSpeed = 10,
 	RecordKeepSeconds = 60,
+	MudSlow = 0.4,
+	RockMargin = 1.5,
+	RockRepeatSeconds = 1,
+	RamReach = 6,
+	RamCooldownSeconds = 5,
 })
 
 return Trip

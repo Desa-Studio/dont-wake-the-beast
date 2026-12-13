@@ -138,3 +138,30 @@ describe("Net actions of the progress", function()
 		end
 	end)
 end)
+
+describe("Net actions of the cart and the biomes", function()
+	it("declares CartTakeOut, CartPark, CartRepair and BuyBiome with their rate", function()
+		local expected: { [string]: boolean } =
+			{ CartTakeOut = false, CartPark = false, CartRepair = true, BuyBiome = true }
+		for name, mutating in expected do
+			local action = Actions[name]
+			expect(action).never.toBeNil()
+			expect(action.mutating).toBe(mutating)
+			expect(action.rate).toEqual({ 4, 2 })
+		end
+		for _, name in { "CartTakeOut", "CartPark", "CartRepair" } do
+			expect((Schema.check(Actions[name].args, {}))).toBe(true)
+			expect((Schema.check(Actions[name].args, { index = 1 }))).toBe(false)
+		end
+		local buy = Actions.BuyBiome.args
+		expect((Schema.check(buy, { name = "Swamp" }))).toBe(true)
+		expect((Schema.check(buy, { name = "Meadow" }))).toBe(false)
+		expect((Schema.check(buy, {}))).toBe(false)
+	end)
+
+	it("replicates the cart, the biomes and the Legendary", function()
+		for _, key in { "cart", "biomes", "legendary" } do
+			expect(table.find(StateKeys, key)).never.toBeNil()
+		end
+	end)
+end)

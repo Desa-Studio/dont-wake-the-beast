@@ -25,7 +25,43 @@ export type PotholeConfig = {
 	read Gap: number,
 }
 
+-- Puddles of mud that slow whoever walks in them by Config/Trip.MudSlow (decision D80): `Count`
+-- of them between `From` and `To` of the strip's length, each `Width` across and `Depth` along.
+export type MudConfig = {
+	read Count: number,
+	read From: number,
+	read To: number,
+	read Width: number,
+	read Depth: number,
+}
+
+-- Solid rocks a player bumps into (decision D80): `Count` of them between `From` and `To` of the
+-- strip's length, each from MinSize to MaxSize studs wide and `Height` studs high.
+export type RockConfig = {
+	read Count: number,
+	read From: number,
+	read To: number,
+	read MinSize: number,
+	read MaxSize: number,
+	read Height: number,
+}
+
+-- Wild beasts of `Species` that pace back and forth across the strip and ram whoever carries a
+-- load (decision D80): `Count` of them between `From` and `To`, each over `Length` studs, there
+-- and back in `Seconds`.
+export type WildConfig = {
+	read Count: number,
+	read From: number,
+	read To: number,
+	read Species: string,
+	read Length: number,
+	read Seconds: number,
+}
+
 export type BiomeConfig = {
+	-- How long its strip is, in studs, and the colour of its ground (decision D78).
+	read Length: number,
+	read Color: Color3,
 	-- From the most common species to the rarest, each farther from the plaza.
 	read Species: { SpawnBand },
 	read Potholes: PotholeConfig,
@@ -33,10 +69,16 @@ export type BiomeConfig = {
 	read EdgeMargin: number,
 	-- How far, at least, a beast respawns from where the last one slept, in studs.
 	read RespawnShift: number,
+	-- The hazards a biome adds to its potholes; nil when it has none of that kind.
+	read Mud: MudConfig?,
+	read Rocks: RockConfig?,
+	read Wild: WildConfig?,
 }
 
 local Biomes: { [string]: BiomeConfig } = {
 	Meadow = table.freeze({
+		Length = 400,
+		Color = Color3.fromRGB(150, 160, 150),
 		Species = table.freeze({
 			table.freeze({ species = "meadow_common", count = 5, from = 0.2, to = 0.4 }),
 			table.freeze({ species = "meadow_uncommon", count = 3, from = 0.4, to = 0.6 }),

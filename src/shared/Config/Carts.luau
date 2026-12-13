@@ -1,0 +1,44 @@
+--!strict
+-- Carts: what each cart holds and what its cage takes, and how a cart behaves (decision D77).
+-- The rebirths, slots and cages come from the spec; the repair prices are starting values.
+
+-- One cart: the rebirth that gives it, its slots, the life of its cage and the coins that bring
+-- it back at once when it is broken.
+export type CartRow = {
+	read Rebirth: number,
+	read Slots: number,
+	read Cage: number,
+	read RepairPrice: number,
+}
+
+export type CartsConfig = {
+	read Carts: { CartRow }, -- Carts[n] is the n-th cart a player gets
+	-- How much the weight of the load in a cart counts, as a share of it.
+	read WeightFactor: number,
+	-- How much faster the other sleep bars drain while a beast in the cart is awake.
+	read AwakeDrainFactor: number,
+	-- Seconds after its owner reaches their plot before a broken cart comes back.
+	read RespawnSeconds: number,
+	-- Seconds between two passes of the loop of Services/Carts.
+	read CheckSeconds: number,
+	-- Studs of the rod that hitches the cart to its owner (trial D40).
+	read HitchLength: number,
+	-- The collision group of every cart: carts hit neither characters nor other carts (D31).
+	read CollisionGroup: string,
+}
+
+local Carts: CartsConfig = table.freeze({
+	Carts = table.freeze({
+		table.freeze({ Rebirth = 2, Slots = 2, Cage = 100, RepairPrice = 7500 }),
+		table.freeze({ Rebirth = 4, Slots = 3, Cage = 150, RepairPrice = 60000 }),
+		table.freeze({ Rebirth = 6, Slots = 4, Cage = 200, RepairPrice = 180000 }),
+	}),
+	WeightFactor = 0.5,
+	AwakeDrainFactor = 1.5,
+	RespawnSeconds = 20,
+	CheckSeconds = 0.2,
+	HitchLength = 4,
+	CollisionGroup = "Carts",
+})
+
+return Carts

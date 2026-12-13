@@ -29,10 +29,11 @@ local function append(into: { string }, from: { string })
 	table.move(from, 1, #from, #into + 1, into)
 end
 
--- The problems of field `field` along `rows`: each one finite and above 0, whole when `whole`,
--- and above the one before. `label(i)` names row i in a message.
+-- Returns the problems of field `field` along `rows`: each one finite and above 0, whole when
+-- `whole`, and above the one before. `label(i)` names row i in a message. ValidateWorld uses it
+-- for the carts.
 -- Reason: the rows arrive unchecked, as a broken Config would hand them.
-local function growingProblems(
+function ValidateProgress.growing(
 	rows: { any },
 	field: string,
 	whole: boolean,
@@ -86,8 +87,8 @@ function ValidateProgress.treadmill(config: Treadmill.TreadmillConfig): { string
 	local function label(index: number): string
 		return `treadmill: level {index - 1}`
 	end
-	append(problems, growingProblems(levels, "SpeedPerSecond", false, label))
-	append(problems, growingProblems(levels, "DrinkPrice", false, label))
+	append(problems, ValidateProgress.growing(levels, "SpeedPerSecond", false, label))
+	append(problems, ValidateProgress.growing(levels, "DrinkPrice", false, label))
 	if not isSpecLadder(raw.Ladder) then
 		table.insert(problems, "treadmill: Ladder must be 1, 2, 4, 8, 16")
 	end
@@ -117,8 +118,8 @@ function ValidateProgress.rebirth(
 	local function label(index: number): string
 		return `rebirth {index}`
 	end
-	local problems = growingProblems(steps, "Speed", true, label)
-	append(problems, growingProblems(steps, "Coins", true, label))
+	local problems = ValidateProgress.growing(steps, "Speed", true, label)
+	append(problems, ValidateProgress.growing(steps, "Coins", true, label))
 	for index, step in steps do
 		local cart = if type(step) == "table" then step.Cart else nil
 		if type(cart) ~= "boolean" then

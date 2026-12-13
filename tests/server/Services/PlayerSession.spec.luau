@@ -19,7 +19,7 @@ local jest = JestGlobals.jest
 type Session = Context.Session
 
 local PROFILE: Profile.Profile = {
-	version = 3,
+	version = 4,
 	createdAt = 0,
 	beasts = {},
 	coins = 0,
@@ -29,6 +29,8 @@ local PROFILE: Profile.Profile = {
 	speed = 0,
 	rebirths = 0,
 	drinkUntil = 0,
+	biomes = {},
+	cartBroken = false,
 }
 
 local PlayerSession: Context.PlayerSessionService

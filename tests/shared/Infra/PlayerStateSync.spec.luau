@@ -23,7 +23,7 @@ type Session = Context.Session
 type Sent = { player: Player, message: unknown }
 
 local PROFILE: Profile.Profile = {
-	version = 3,
+	version = 4,
 	createdAt = 0,
 	beasts = {},
 	coins = 0,
@@ -33,6 +33,8 @@ local PROFILE: Profile.Profile = {
 	speed = 0,
 	rebirths = 0,
 	drinkUntil = 0,
+	biomes = {},
+	cartBroken = false,
 }
 
 local PlayerStateSync: Context.PlayerStateSync

@@ -2,6 +2,7 @@
 -- Actions: every action a client can ask the server for. NetRouter refuses any name that is not
 -- declared here, and checks each call against what its entry says.
 local Beast = require(script.Parent.Parent.Parent.Types.Beast)
+local Biome = require(script.Parent.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Parent.Types.Economy)
 local EconomyConfig = require(script.Parent.Parent.Parent.Config.Economy)
 local Schema = require(script.Parent.Schema)
@@ -20,6 +21,11 @@ export type Action = {
 local species = Schema.id()
 -- Reason: Schema.enum takes plain strings; these lists hold only string literals.
 local mutation = Schema.optional(Schema.enum(Beast.Mutations :: { string }))
+
+-- Every biome but the first, which is always open: those a player may ask to open.
+local BUYABLE_BIOMES: { string } = table.clone(Biome.Names :: { string })
+table.remove(BUYABLE_BIOMES, 1)
+table.freeze(BUYABLE_BIOMES)
 
 local Actions: { [string]: Action } = {
 	Ping = { args = {}, rate = { 5, 5 }, mutating = false },
@@ -71,6 +77,13 @@ local Actions: { [string]: Action } = {
 	BuyEnergyDrink = { args = {}, rate = { 4, 2 }, mutating = true },
 	-- Rebirths when the player meets the next row of Config/Rebirth (decision D73).
 	Rebirth = { args = {}, rate = { 2, 5 }, mutating = true },
+	-- Takes the player's cart out hitched, or parks it, on the player's own plot (decision D77).
+	CartTakeOut = { args = {}, rate = { 4, 2 }, mutating = false },
+	CartPark = { args = {}, rate = { 4, 2 }, mutating = false },
+	-- Pays to bring a broken cart back now; the server works out the price.
+	CartRepair = { args = {}, rate = { 4, 2 }, mutating = true },
+	-- Opens a biome after the first for coins (decision D78); the server works out the price.
+	BuyBiome = { args = { name = Schema.enum(BUYABLE_BIOMES) }, rate = { 4, 2 }, mutating = true },
 	-- There is no CollectCoins: the server sees a player on their plate itself (decision D62).
 }
 

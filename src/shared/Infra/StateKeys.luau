@@ -38,6 +38,12 @@ local StateKeys: { string } = {
 	"rebirths",
 	-- How many carts the player has, as Rules/RebirthRules.cartsFor counts them (decision D74).
 	"carts",
+	-- The player's cart, a Types/Cart.CartView; cleared while the player has none (decision D77).
+	"cart",
+	-- The open biomes, Meadow included, in the order of Config/World.BiomeOrder (decision D78).
+	"biomes",
+	-- The Legendary alive, a Types/Biome.LegendaryView; cleared while there is none (decision D81).
+	"legendary",
 }
 table.freeze(StateKeys)
 

@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Beasts = require(ReplicatedStorage.Shared.Config.Beasts)
+local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 
 local describe = JestGlobals.describe
@@ -28,6 +30,10 @@ describe("BeastRegistry", function()
 	it("lists the four species of Meadow from Common to Epic", function()
 		local ids, rarities = {}, {}
 		for _, species in BeastRegistry.inBiome("Meadow") do
+			-- The Legendary of Meadow comes from Config.Legendary (R001-T067); the next test counts it.
+			if species.rarity == "Legendary" then
+				continue
+			end
 			table.insert(ids, species.id)
 			table.insert(rarities, species.rarity)
 		end
@@ -35,5 +41,21 @@ describe("BeastRegistry", function()
 		expect(ids).toEqual({ "meadow_common", "meadow_uncommon", "meadow_rare", "meadow_epic" })
 		expect(rarities).toEqual({ "Common", "Uncommon", "Rare", "Epic" })
 		expect(BeastRegistry.inBiome("Swamp")).toEqual({})
+	end)
+
+	it("knows the Legendary species after the species of Config.Beasts", function()
+		local expected = 0
+		for _, list in { Beasts, Legendary.Species } do
+			for _, species in list do
+				if species.biome == "Meadow" then
+					expected += 1
+				end
+			end
+		end
+
+		expect(#BeastRegistry.inBiome("Meadow")).toBe(expected)
+		for _, species in Legendary.Species do
+			expect(BeastRegistry.get(species.id)).toBe(species)
+		end
 	end)
 end)

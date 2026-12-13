@@ -11,6 +11,9 @@ export type WorldConfig = {
 	read PlotGap: number,
 	read PlazaDepth: number,
 	read MeadowLength: number,
+	-- The biomes in the order the strips follow each other from the plaza (decision D78). One that
+	-- Config/Biomes lacks does not exist for anybody.
+	read BiomeOrder: { string },
 	-- How wide the strip of every biome is, at least: never narrower than the row of plots.
 	read StripWidth: number,
 	-- How high the invisible walls around the map are.
@@ -18,6 +21,10 @@ export type WorldConfig = {
 	-- The longest step on the ground that Services/Hazards counts as walking from one frame to
 	-- the next; a longer one is a teleport. A sprint covers about 22 studs a second.
 	read MaxStepStuds: number,
+	-- How many studs a step on the ground may go beyond what the player's speed covers in that
+	-- frame before Services/Hazards counts it as a teleport (decision D80); replaces MaxStepStuds
+	-- from R001-T063.
+	read StepSlackStuds: number,
 	-- The spots of a pen where its beasts are shown: a grid of PenColumns by PenRows, as many as
 	-- the biggest pen holds (Config/Economy.PenMax).
 	read PenColumns: number,
@@ -38,9 +45,11 @@ local World: WorldConfig = table.freeze({
 	PlotGap = 6,
 	PlazaDepth = 60,
 	MeadowLength = 400,
+	BiomeOrder = table.freeze({ "Meadow", "Swamp", "Canyon" }),
 	StripWidth = 120,
 	EdgeHeight = 50,
 	MaxStepStuds = 25,
+	StepSlackStuds = 2,
 	PenColumns = 6,
 	PenRows = 5,
 	-- Three plot widths: the plots on each side and a little more (plan of sprint 3).

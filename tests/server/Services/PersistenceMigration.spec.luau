@@ -1,6 +1,6 @@
 --!strict
 -- Tests for Persistence with a profile an older version of the game saved: it loads migrated to
--- the current version, and the store keeps the migrated profile (decisions D64 and D74).
+-- the current version, and the store keeps the migrated profile (decisions D64, D74 and D79).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -14,6 +14,7 @@ local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
 local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
+local profileV3 = require(ReplicatedStorage.Tests.fixtures.ProfileV3)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -53,12 +54,12 @@ local function load(userId: number, saved: Saved)
 end
 
 describe("Persistence with a version 1 profile", function()
-	it("loads it as version 3 with the same beasts, and saves it so on the way out", function()
+	it("loads it as version 4 with the same beasts, and saves it so on the way out", function()
 		local player, session, store, players = load(104, profileV1())
 
 		expect(session.state).toBe("ready")
 		local migrated = ProfileRules.migrate(profileV1())
-		expect(migrated.version).toBe(3)
+		expect(migrated.version).toBe(4)
 		expect(migrated.beasts).toEqual(profileV1().beasts)
 		expect(session.profile).toEqual(migrated)
 		players:leave(player)
@@ -67,17 +68,34 @@ describe("Persistence with a version 1 profile", function()
 end)
 
 describe("Persistence with a version 2 profile", function()
-	it("loads it as version 3 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 4 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(105, profileV2())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV2()
-		expected.version = 3
+		expected.version = 4
 		expected.speed = 0
 		expected.rebirths = 0
 		expected.drinkUntil = 0
+		expected.biomes = {}
+		expected.cartBroken = false
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_105")).toEqual(expected)
+	end)
+end)
+
+describe("Persistence with a version 3 profile", function()
+	it("loads it as version 4 with every field it had, and saves it so on the way out", function()
+		local player, session, store, players = load(106, profileV3())
+
+		expect(session.state).toBe("ready")
+		local expected = profileV3()
+		expected.version = 4
+		expected.biomes = {}
+		expected.cartBroken = false
+		expect(session.profile).toEqual(expected)
+		players:leave(player)
+		expect(store:saved("Player_106")).toEqual(expected)
 	end)
 end)

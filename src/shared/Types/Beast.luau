@@ -27,6 +27,7 @@ export type Event =
 	| "Expired"
 	| "Cancelled"
 	| "Respawned"
+	| "Vanished"
 
 -- One beast of the world, as the server holds it.
 export type Record = {

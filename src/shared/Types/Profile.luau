@@ -21,6 +21,10 @@ export type Profile = {
 	rebirths: number,
 	-- When the Energy Drink ends, in seconds since the Unix epoch; 0 when there is none (D72).
 	drinkUntil: number,
+	-- The biomes bought, without Meadow: names of Types/Biome.Names, never twice (decision D79).
+	biomes: { string },
+	-- Whether the cart was left broken; a parked one is not saved (decision D79).
+	cartBroken: boolean,
 }
 
 return {}

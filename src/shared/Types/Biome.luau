@@ -1,0 +1,53 @@
+--!strict
+-- Biome: the biomes a profile may name, the Legendary alive and what the services and the
+-- controller of the biomes offer their peers (decisions D78 and D81).
+local Packages = require(script.Parent.Packages)
+local SessionTypes = require(script.Parent.Session)
+
+type Signal<T...> = Packages.Signal<T...>
+type Session = SessionTypes.Session
+
+export type BiomeName = "Meadow" | "Swamp" | "Canyon"
+
+-- A Legendary alive somewhere: state key `legendary` (decision D81).
+export type LegendaryView = { read species: string, read biome: string }
+
+-- What a client's biomes and Legendary controller reads and asks for; ClientContext wraps it.
+export type BiomeControlsApi = {
+	-- The open biomes, Meadow first, as the server last sent them.
+	read owned: () -> { string },
+	read isOpen: (biome: string) -> boolean,
+	-- The Legendary alive, or nil while there is none.
+	read legendary: () -> LegendaryView?,
+	-- Asks the server to open `biome` for coins; a refusal comes back through Refused.
+	read buy: (biome: string) -> (),
+	read Changed: Signal<>,
+	read LegendaryChanged: Signal<LegendaryView?>,
+	-- Fires with the code of the server's refusal of a purchase.
+	read Refused: Signal<string>,
+}
+
+export type BiomesApi = {
+	-- Meadow always; another one when the profile bought it. False without a loaded profile.
+	read isOpen: (session: Session, biome: string) -> boolean,
+	-- The open biomes, Meadow first, in the order of Config.World.BiomeOrder.
+	read ownedOf: (session: Session) -> { string },
+	-- Opens `biome` without charging (BuyBiome after Wallet, DevTools): adds it to the profile,
+	-- publishes, fires BiomeOpened and asks for saveSoon. False, and no change, when it is open
+	-- already, is not in Config.Biomes or the session is not ready.
+	read open: (session: Session, biome: string) -> boolean,
+	read BiomeOpened: Signal<Session, string>,
+}
+
+export type LegendaryApi = {
+	-- The id of the Legendary alive, or nil.
+	read current: () -> string?,
+	-- Spawns the next one now; nil when it cannot.
+	read spawnNow: () -> string?,
+}
+
+-- Every biome a profile may name, in the order a player reaches them (spec).
+local Names: { BiomeName } = { "Meadow", "Swamp", "Canyon" }
+table.freeze(Names)
+
+return { Names = Names }

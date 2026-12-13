@@ -1,6 +1,11 @@
 --!strict
--- Economy: the shared types of the pen, its coins and the upgrades bought with them.
+-- Economy: the shared types of the pen, its coins and the upgrades bought with them, and what the
+-- services that own them offer their peers.
 local Beast = require(script.Parent.Beast)
+local Packages = require(script.Parent.Packages)
+local Result = require(script.Parent.Result)
+
+type Signal<T...> = Packages.Signal<T...>
 
 -- One beast of a pen, as the profile keeps it and the clients see it.
 export type PenEntry = { read species: string, read mutation: Beast.Mutation? }
@@ -21,7 +26,63 @@ export type UpgradeLevels = {
 }
 
 -- Why the coins changed: what the economy event of Wallet carries.
-export type CoinReason = "collect" | "sell" | "upgrade" | "dev" | "rebirth" | "drink"
+export type CoinReason =
+	"collect"
+	| "sell"
+	| "upgrade"
+	| "dev"
+	| "rebirth"
+	| "drink"
+	| "biome"
+	| "repair"
+
+-- The interfaces below take the session type as `S`: Types/Session needs Types/Profile, which
+-- needs this file, so this file cannot name it. Types/Context passes Session.
+
+-- The only module that changes a player's coins.
+export type WalletApi<S> = {
+	read balanceOf: (session: S) -> number,
+	-- Adds `delta` to the balance and returns the new one. Fails, and changes nothing, when the
+	-- balance would go below 0 or the session has no profile.
+	read change: (session: S, delta: number, reason: CoinReason) -> Result.Result<number>,
+	-- Fires after each change with the delta, its reason and the new balance.
+	read CoinsChanged: Signal<S, number, CoinReason, number>,
+}
+
+-- The levels of the upgrades a player bought with coins and what they give.
+export type UpgradesApi<S> = {
+	read levelOf: (session: S, name: UpgradeName) -> number,
+	-- What the upgrade gives at the player's level, as Rules/UpgradeRules computes it.
+	read effect: (session: S, name: UpgradeName) -> number,
+	-- Sets every upgrade to the level of `levels`, as a rebirth leaves them (decision D73).
+	read restore: (session: S, levels: UpgradeLevels) -> (),
+	-- Fires after a purchase with the upgrade and its new level.
+	read UpgradeBought: Signal<S, UpgradeName, number>,
+}
+
+-- The pen of each player: its beasts, the coins they make and the plate that collects them.
+export type PenApi<S> = {
+	read entriesOf: (session: S) -> { PenEntry },
+	read capacityOf: (session: S) -> number,
+	-- Puts a beast in the pen; false, and no change, when it is full.
+	read admit: (session: S, entry: PenEntry) -> boolean,
+	-- Sells the beast at `index` when it is `expected` and returns the coins it paid.
+	read sell: (session: S, index: number, expected: PenEntry) -> Result.Result<number>,
+	-- Brings the coins on the pen up to now at the current rate.
+	read settle: (session: S) -> (),
+	read uncollectedOf: (session: S) -> Uncollected,
+	-- Coins per second the pen makes now.
+	read rateOf: (session: S) -> number,
+	-- Moves the whole coins on the pen to the balance and returns how many it moved.
+	read collect: (session: S) -> number,
+	-- Adds `amount` coins to the coins on the pen.
+	read credit: (session: S, amount: number) -> (),
+	-- Drops the coins on the pen and settles it at the current rate, as a rebirth does (D73).
+	read resetCoins: (session: S) -> (),
+	read PenChanged: Signal<S>,
+	-- Fires after a collect that moved coins, with how many.
+	read Collected: Signal<S, number>,
+}
 
 -- Every upgrade, in the order the upgrades panel lists them.
 local UpgradeNames: { UpgradeName } =

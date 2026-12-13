@@ -1,17 +1,19 @@
 --!strict
 -- Validate: checks the game's config before the server starts, so broken data stops the boot
 -- with a message that names the field instead of failing later in the middle of a trip.
-local Beasts = require(script.Parent.Beasts)
 local Economy = require(script.Parent.Economy)
 local Mutations = require(script.Parent.Mutations)
 local Trip = require(script.Parent.Trip)
 local Upgrades = require(script.Parent.Upgrades)
 local ValidateProgress = require(script.Parent.ValidateProgress)
+local ValidateWorld = require(script.Parent.ValidateWorld)
 local Beast = require(script.Parent.Parent.Types.Beast)
+local Biome = require(script.Parent.Parent.Types.Biome)
 local EconomyTypes = require(script.Parent.Parent.Types.Economy)
 
 -- The biomes the world has, in the order a player reaches them.
-local BIOMES = table.freeze({ "Meadow", "Swamp", "Canyon" })
+-- Reason: table.find and table.concat take plain strings; this list holds only string literals.
+local BIOMES = Biome.Names :: { string }
 -- The fields of a species that hold text, and those that hold a number above 0.
 local TEXT_FIELDS = table.freeze({ "id", "name" })
 -- A rarer species has more of each of these than the rarities before it in its biome.
@@ -277,11 +279,12 @@ end
 
 -- Returns every problem of the game's config, or an empty list when it has none.
 function Validate.all(): { string }
-	local problems = Validate.species(Beasts)
+	local problems = Validate.species(ValidateWorld.allSpecies())
 	append(problems, Validate.mutations(Mutations))
 	append(problems, Validate.economy(Economy))
 	append(problems, Validate.upgrades(Upgrades, Economy))
 	append(problems, ValidateProgress.all())
+	append(problems, ValidateWorld.all())
 	return problems
 end
 

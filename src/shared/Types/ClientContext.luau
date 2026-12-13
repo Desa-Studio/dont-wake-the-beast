@@ -47,17 +47,15 @@ export type ClientDeps = {
 	read setTouchControls: ((on: boolean) -> ())?,
 }
 
--- A controller that only has its lifecycle so far; filled the same way as ServerModule.
+-- The lifecycle every client module has. Each controller below is `ClientModule & { ... }` with
+-- its own fields only, the same way as ServerModule.
 export type ClientModule = {
 	read name: string,
 	read init: (ctx: ClientContext) -> (),
 	read start: () -> (),
 }
 
-export type NetClientController = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type NetClientController = ClientModule & {
 	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
 	-- Fires with each notice the server sent about the local player's trip, once checked.
 	read Noticed: Signal<TripTypes.Notice>,
@@ -65,10 +63,7 @@ export type NetClientController = {
 
 -- The player's own state as the server last sent it. It has no way to write: the interface reads
 -- it and sends intents to a controller. `get` and `changed` throw on a key outside Infra/StateKeys.
-export type ClientState = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type ClientState = ClientModule & {
 	read get: (key: string) -> unknown,
 	-- Fires with the new value of `key`, or with nil when the key lost it.
 	read changed: (key: string) -> Signal<unknown>,
@@ -77,10 +72,7 @@ export type ClientState = {
 -- What the player can ask for besides moving.
 export type GameAction = "Capture" | "Sprint" | "Calm"
 
-export type InputController = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type InputController = ClientModule & {
 	-- Each fires once per press, whatever the device: when it begins and when it ends.
 	read ActionBegan: Signal<GameAction>,
 	read ActionEnded: Signal<GameAction>,
@@ -98,10 +90,7 @@ export type NearBeast = {
 	read body: BasePart,
 }
 
-export type BeastViewController = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type BeastViewController = ClientModule & {
 	-- The id of the nearest beast the local player can capture: Sleeping or Loose, with its body
 	-- streamed in, within Config/Trip.CaptureDistance. nil when there is none.
 	read nearestCapturable: () -> string?,
@@ -125,10 +114,7 @@ export type BeastViewController = {
 	read Escaped: Signal<Model>,
 }
 
-export type CarryController = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type CarryController = ClientModule & {
 	-- How many more beasts the local player's arms can take.
 	read freeSlots: () -> number,
 	-- What the Capture action does: pressing starts a capture of the nearest capturable beast,
@@ -145,10 +131,7 @@ export type CarryController = {
 }
 
 -- What the trip HUD reads and asks for: the cargo, the Calm, Sprint and whom to help.
-export type TripControlsController = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type TripControlsController = ClientModule & {
 	read cargo: () -> { TripTypes.TripBeast },
 	read calmCharges: () -> number,
 	-- The Calm in progress, or nil when there is none.
@@ -167,10 +150,7 @@ export type TripControlsController = {
 
 -- What the economy HUD and panels read and ask for: the coins, the pen and the upgrades. The
 -- requests are fire and forget; a refusal comes back through Refused with its code.
-export type EconomyControlsController = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type EconomyControlsController = ClientModule & {
 	read coins: () -> number,
 	read pen: () -> { Economy.PenEntry },
 	read penCapacity: () -> number,
@@ -222,10 +202,7 @@ export type ProgressControlsController = ClientModule & {
 export type PanelName = "Pen" | "Upgrades" | "FullPen" | "Rebirth"
 
 -- Which panel is open: at most one at a time.
-export type PanelControlsController = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type PanelControlsController = ClientModule & {
 	read open: (name: PanelName) -> (),
 	read close: () -> (),
 	read current: () -> PanelName?,
@@ -258,10 +235,7 @@ export type Screen = {
 	read build: (parent: Instance, ctx: ClientContext) -> ScreenHandle,
 }
 
-export type AppInterface = {
-	read name: string,
-	read init: (ctx: ClientContext) -> (),
-	read start: () -> (),
+export type AppInterface = ClientModule & {
 	-- The only place where a screen is registered: App mounts each one in its layer.
 	read screens: { Screen },
 	-- The scale of a layer on a screen of `size` real px, within the limits of the Theme.

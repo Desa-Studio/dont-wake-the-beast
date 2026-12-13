@@ -176,58 +176,10 @@ export type TripService = ServerModule & {
 	read TripEnded: Signal<Session, TripTypes.EndReason>,
 }
 
--- The only module that changes a player's coins.
-export type WalletService = ServerModule & {
-	read balanceOf: (session: Session) -> number,
-	-- Adds `delta` to the balance and returns the new one. Fails, and changes nothing, when the
-	-- balance would go below 0 or the session has no profile.
-	read change: (
-		session: Session,
-		delta: number,
-		reason: Economy.CoinReason
-	) -> Result.Result<number>,
-	-- Fires after each change with the delta, its reason and the new balance.
-	read CoinsChanged: Signal<Session, number, Economy.CoinReason, number>,
-}
-
--- The levels of the upgrades a player bought with coins and what they give.
-export type UpgradesService = ServerModule & {
-	read levelOf: (session: Session, name: Economy.UpgradeName) -> number,
-	-- What the upgrade gives at the player's level, as Rules/UpgradeRules computes it.
-	read effect: (session: Session, name: Economy.UpgradeName) -> number,
-	-- Sets every upgrade to the level of `levels`, as a rebirth leaves them (decision D73).
-	read restore: (session: Session, levels: Economy.UpgradeLevels) -> (),
-	-- Fires after a purchase with the upgrade and its new level.
-	read UpgradeBought: Signal<Session, Economy.UpgradeName, number>,
-}
-
--- The pen of each player: its beasts, the coins they make and the plate that collects them.
-export type PenService = ServerModule & {
-	read entriesOf: (session: Session) -> { Economy.PenEntry },
-	read capacityOf: (session: Session) -> number,
-	-- Puts a beast in the pen; false, and no change, when it is full.
-	read admit: (session: Session, entry: Economy.PenEntry) -> boolean,
-	-- Sells the beast at `index` when it is `expected` and returns the coins it paid.
-	read sell: (
-		session: Session,
-		index: number,
-		expected: Economy.PenEntry
-	) -> Result.Result<number>,
-	-- Brings the coins on the pen up to now at the current rate.
-	read settle: (session: Session) -> (),
-	read uncollectedOf: (session: Session) -> Economy.Uncollected,
-	-- Coins per second the pen makes now.
-	read rateOf: (session: Session) -> number,
-	-- Moves the whole coins on the pen to the balance and returns how many it moved.
-	read collect: (session: Session) -> number,
-	-- Adds `amount` coins to the coins on the pen.
-	read credit: (session: Session, amount: number) -> (),
-	-- Drops the coins on the pen and settles it at the current rate, as a rebirth does (D73).
-	read resetCoins: (session: Session) -> (),
-	read PenChanged: Signal<Session>,
-	-- Fires after a collect that moved coins, with how many.
-	read Collected: Signal<Session, number>,
-}
+-- The coins, the upgrades and the pen: their functions are in Types/Economy.
+export type WalletService = ServerModule & Economy.WalletApi<Session>
+export type UpgradesService = ServerModule & Economy.UpgradesApi<Session>
+export type PenService = ServerModule & Economy.PenApi<Session>
 
 -- The treadmill of each player: the Speed it trains, the treadmill level and who is training on it
 -- (decision D71). Owns `profile.speed` and `profile.drinkUntil`.

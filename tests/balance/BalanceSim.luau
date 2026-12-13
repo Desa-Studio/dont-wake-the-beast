@@ -80,6 +80,9 @@ end
 local function chooseTarget(home: Point, speed: number): Target
 	local best: Target? = nil
 	for _, species in BeastRegistry.inBiome(BIOME) do
+		if species.rarity == "Legendary" then
+			continue -- no band: it appears on its own (decision D81)
+		end
 		local point = bandCenter(species.id)
 		local mark = MovementRules.indicator(
 			speed,

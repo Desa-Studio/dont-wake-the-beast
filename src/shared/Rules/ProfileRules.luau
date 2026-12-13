@@ -16,7 +16,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 3
+local CURRENT_VERSION = 4
 
 -- Reason: read by the names of Types/Economy.UpgradeNames; its type UpgradesConfig has one field
 -- for each of them.
@@ -51,10 +51,22 @@ local function toVersion3(saved: Saved)
 	end
 end
 
+-- Version 4 adds the biomes bought and whether the cart was left broken (decision D79). Each field
+-- is set only when it is missing and nothing of version 3 is touched, so running it twice changes
+-- nothing. A parked cart is not saved: the cart comes out hitched on the next load.
+local function toVersion4(saved: Saved)
+	if saved.biomes == nil then
+		saved.biomes = {}
+	end
+	if saved.cartBroken == nil then
+		saved.cartBroken = false
+	end
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
-local MIGRATIONS: Migrations = { [1] = toVersion2, [2] = toVersion3 }
+local MIGRATIONS: Migrations = { [1] = toVersion2, [2] = toVersion3, [3] = toVersion4 }
 table.freeze(MIGRATIONS)
 
 local ProfileRules = {}
@@ -75,6 +87,8 @@ function ProfileRules.template(): Profile
 		speed = 0,
 		rebirths = 0,
 		drinkUntil = 0,
+		biomes = {},
+		cartBroken = false,
 	}
 end
 
