@@ -81,7 +81,8 @@ export type InputController = {
 	read ActionEnded: Signal<GameAction>,
 	-- Makes a button of the interface press and release an action, for touch screens.
 	read bindButton: (action: GameAction, button: GuiButton) -> (),
-	-- Lets go of an action if anything holds it down, such as a button hidden under a finger.
+	-- Ends an action for the game if it began, such as one under a button that hides; the engine's
+	-- state stays the device's, and the next press after it lets go begins the action again.
 	read release: (action: GameAction) -> (),
 }
 -- A sleeping beast near the camera, and the server's body of it, which a mark over it adorns.

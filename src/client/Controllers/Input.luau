@@ -18,9 +18,6 @@ type Signal<T...> = Packages.Signal<T...>
 -- A touch button handed over for an action that has not reached the client yet.
 type Waiting = { button: GuiButton, scope: Packages.Trove }
 
--- How long a release binding stays, long enough for the engine to read it.
-local RELEASE_SECONDS = 1
-
 local actionBegan: Signal<GameAction> = Signal.new()
 local actionEnded: Signal<GameAction> = Signal.new()
 
@@ -40,6 +37,11 @@ local connections = Trove.new()
 local actions: { [GameAction]: InputAction } = {}
 local started = false
 local adopted = false
+-- The actions that began and have not ended for the game, whatever the engine says.
+local held: { [GameAction]: boolean } = {}
+-- The actions `release` ended while a device still held them: the engine's own release of them
+-- is already told and ends nothing.
+local released: { [GameAction]: boolean } = {}
 -- The touch buttons bindButton follows, by the action each presses.
 local followed: { [GuiButton]: { [GameAction]: boolean } } = {}
 -- The touch buttons waiting for their action to arrive, by action.
@@ -83,10 +85,17 @@ local function attach(name: GameAction, action: InputAction)
 	end
 	actions[name] = action
 	connections:Connect(action.Pressed, function()
+		released[name] = nil
+		held[name] = true
 		actionBegan:Fire(name)
 	end)
 	connections:Connect(action.Released, function()
-		actionEnded:Fire(name)
+		if released[name] then
+			released[name] = nil
+		elseif held[name] then
+			held[name] = nil
+			actionEnded:Fire(name)
+		end
 	end)
 	local list = waiting[name] or {}
 	waiting[name] = nil
@@ -177,22 +186,18 @@ function Input.bindButton(action: GameAction, button: GuiButton)
 	end
 end
 
--- Lets go of `action` if anything holds it down; ActionEnded fires then. The interface calls this
--- when it hides the button of an action, which may be under a finger at that moment.
+-- Ends `action` for the game if it began; ActionEnded fires at once. The interface calls this
+-- when it hides the button of an action, which may be under a finger or a held key at that moment.
+-- The engine's state is left to the device: the next press after the device lets go begins the
+-- action again. Writing it from code instead (a Scriptable binding firing false) was seen in
+-- Studio to leave Capture pressed after the key went up (decision D61).
 function Input.release(action: GameAction)
-	local target = actions[action]
-	if target == nil then
+	if not held[action] then
 		return
 	end
-	-- A binding that only code fires: a new one firing false lets go of the action whatever
-	-- binding pressed it, which a button hidden under a finger may never do.
-	local releaser = Instance.new("InputBinding")
-	releaser.Name = "Release"
-	releaser.Type = Enum.InputBindingType.Scriptable
-	releaser.Parent = target
-	releaser:Fire(false)
-	-- Kept until the engine has read it.
-	task.delay(RELEASE_SECONDS, releaser.Destroy, releaser)
+	held[action] = nil
+	released[action] = true
+	actionEnded:Fire(action)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

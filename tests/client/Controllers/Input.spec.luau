@@ -233,3 +233,39 @@ describe("Input.release", function()
 		expect(released).toBe(false)
 	end)
 end)
+
+describe("Input.release under a held key", function()
+	-- Seen in Studio: after a capture released Capture under a held E, letting go of E left the
+	-- action pressed and the next press began nothing. The device's state is the device's.
+	it("ends the action and leaves the key to say when it lets go and presses again", function()
+		local key = Instance.new("InputBinding")
+		key.Type = Enum.InputBindingType.Scriptable
+		key.Parent = actionOf("Capture")
+		key:Fire(true)
+		task.wait()
+
+		Input.release("Capture")
+		Stage.waitFor(function()
+			return #ended > 0
+		end)
+		expect(ended).toEqual({ "Capture" })
+		expect(actionOf("Capture"):GetState()).toBe(true)
+
+		key:Fire(false)
+		task.wait()
+		expect(ended).toEqual({ "Capture" })
+		key:Fire(true)
+		Stage.waitFor(function()
+			return #began > 1
+		end)
+		key:Fire(false)
+		Stage.waitFor(function()
+			return #ended > 1
+		end)
+
+		expect(began).toEqual({ "Capture", "Capture" })
+		expect(ended).toEqual({ "Capture", "Capture" })
+		expect(actionOf("Capture"):GetState()).toBe(false)
+		key:Destroy()
+	end)
+end)

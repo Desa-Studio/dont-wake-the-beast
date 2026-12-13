@@ -830,5 +830,17 @@ de D40 y D50.
   el `Player` o cuando llega (`ChildAdded`), y cada acción si llega después que el contexto.
   `Input.bindButton` vale antes y después de que lleguen: guarda el botón y lo enlaza al llegar su
   acción. Los enlaces de los botones táctiles siguen en el cliente, porque apuntan a su interfaz.
+- **Regla:** `Input.release` ya no escribe el estado del motor (sustituye la regla de D50 sobre el
+  `InputBinding` `Scriptable`): termina la acción para el juego, dispara `ActionEnded` en el acto y
+  descarta el `Released` del motor que llega después. El estado de la acción es siempre el del
+  dispositivo. Problema visto en Studio: tras completar una captura con `E` mantenida, al soltar
+  `E` la acción `Capture` seguía pulsada (`GetState()` verdadero) y la pulsación siguiente no
+  empezaba nada. Las pruebas en Studio oculto, con enlaces `Scriptable`, no lo reproducen; la causa
+  probable es que, con Server Authority, un cambio de estado escrito por código se pierde al
+  resimular y la tecla soltada ya no cambiaba nada. Además, en Studio oculto destruir el enlace
+  que sostiene una acción no la suelta, y un enlace reutilizado que dispara `false` dos veces no
+  hace nada la segunda: eso explica el «no se sabe por qué» de D50.
 - **Coste si es un error:** si el contexto no llega, ninguna acción responde y no hay aviso; se ve
-  en la primera partida. Volver atrás es devolver la construcción a `Input.start`.
+  en la primera partida. Volver atrás es devolver la construcción a `Input.start`. Si un botón
+  táctil oculto bajo el dedo nunca avisa de que se levantó, la acción queda pulsada para el motor
+  hasta el siguiente toque completo; se comprueba en el emulador de dispositivos.
