@@ -21,6 +21,8 @@ local Input = require(Controllers.Input)
 local NetClient = require(Controllers.NetClient)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
+local ProgressControls = require(Controllers.ProgressControls)
+local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
@@ -36,8 +38,10 @@ local MODULES: { Lifecycle.Module } = {
 	Carry,
 	TripControls,
 	EconomyControls,
+	ProgressControls,
 	PanelControls,
 	PenView,
+	TreadmillView,
 	Effects,
 	Audio,
 	App,
@@ -97,8 +101,10 @@ local expected: ClientContext.ClientContext = {
 	Carry = Carry,
 	TripControls = TripControls,
 	EconomyControls = EconomyControls,
+	ProgressControls = ProgressControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
+	TreadmillView = TreadmillView,
 	Effects = Effects,
 	Audio = Audio,
 	App = App,

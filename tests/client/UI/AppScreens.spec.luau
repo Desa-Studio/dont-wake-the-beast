@@ -49,3 +49,40 @@ describe("App.screens", function()
 		end
 	end)
 end)
+
+describe("App.screens of the progress", function()
+	it(
+		"registers the progress HUD after the economy HUD and the rebirth panel before the toasts",
+		function()
+			local expected = {
+				"WelcomeBack",
+				"SpeedCounter",
+				"TreadmillPrompt",
+				"EnergyDrinkButton",
+				"FullPenPrompt",
+				"RebirthPanel",
+				"Toasts",
+			}
+			local found = {}
+			for _, screen in App.screens do
+				if table.find(expected, screen.name) then
+					table.insert(found, screen.name)
+				end
+			end
+
+			expect(found).toEqual(expected)
+		end
+	)
+
+	it("puts the progress counters in the HUD and the rebirth panel over it", function()
+		local layers: { [string]: ClientContext.ScreenLayer } = {}
+		for _, screen in App.screens do
+			layers[screen.name] = screen.layer
+		end
+
+		for _, name in { "SpeedCounter", "TreadmillPrompt", "EnergyDrinkButton" } do
+			expect(layers[name]).toBe("hud")
+		end
+		expect(layers.RebirthPanel).toBe("panel")
+	end)
+end)

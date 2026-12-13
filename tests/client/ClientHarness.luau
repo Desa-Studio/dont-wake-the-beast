@@ -147,8 +147,10 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.Carry),
 		require(Client.Controllers.TripControls),
 		require(Client.Controllers.EconomyControls),
+		require(Client.Controllers.ProgressControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
+		require(Client.Controllers.TreadmillView),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
 	}

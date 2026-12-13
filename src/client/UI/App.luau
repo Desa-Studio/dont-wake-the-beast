@@ -11,13 +11,17 @@ local Gallery = require(script.Parent.Gallery)
 local CalmButton = require(script.Parent.Hud.CalmButton)
 local CaptureButton = require(script.Parent.Hud.CaptureButton)
 local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
+local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local SleepBar = require(script.Parent.Hud.SleepBar)
+local SpeedCounter = require(script.Parent.Hud.SpeedCounter)
 local SprintButton = require(script.Parent.Hud.SprintButton)
+local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
 local Motion = require(script.Parent.Motion)
 local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
 local PenPanel = require(script.Parent.Panels.PenPanel)
+local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
 local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
 local Toast = require(script.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Theme)
@@ -50,10 +54,14 @@ local screens: { Screen } = {
 	{ name = "CoinsCounter", layer = "hud", build = CoinsCounter.build },
 	{ name = "PanelButtons", layer = "hud", build = PanelButtons.build },
 	{ name = "WelcomeBack", layer = "hud", build = WelcomeBack.build },
+	{ name = "SpeedCounter", layer = "hud", build = SpeedCounter.build },
+	{ name = "TreadmillPrompt", layer = "hud", build = TreadmillPrompt.build },
+	{ name = "EnergyDrinkButton", layer = "hud", build = EnergyDrinkButton.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
 	{ name = "UpgradesPanel", layer = "panel", build = UpgradesPanel.build },
 	{ name = "FullPenPrompt", layer = "panel", build = FullPenPrompt.build },
+	{ name = "RebirthPanel", layer = "panel", build = RebirthPanel.build },
 	{
 		name = "Toasts",
 		layer = "panel",

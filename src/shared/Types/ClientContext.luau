@@ -5,6 +5,7 @@ local Beast = require(script.Parent.Beast)
 local Context = require(script.Parent.Context)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
+local Progress = require(script.Parent.Progress)
 local TripTypes = require(script.Parent.Trip)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -192,7 +193,33 @@ export type EconomyControlsController = {
 	read Refused: Signal<string>,
 }
 
-export type PanelName = "Pen" | "Upgrades" | "FullPen"
+-- What the progress HUD and the rebirth panel read and ask for: the Speed, the training, the
+-- Energy Drink and the rebirths. The requests are fire and forget; a refusal comes back through
+-- Refused with its code.
+export type ProgressControlsController = ClientModule & {
+	-- The Speed as the server last credited it.
+	read speed: () -> number,
+	-- The Speed at `now`, server time, as the training in progress makes it grow (decision D71).
+	read speedAt: (now: number) -> number,
+	-- The training in progress, or nil while the player does not train.
+	read training: () -> Progress.Training?,
+	read rebirths: () -> number,
+	read carts: () -> number,
+	-- When the Energy Drink ends, in server time, or nil while there is none.
+	read drinkUntil: () -> number?,
+	read mount: () -> (),
+	read dismount: () -> (),
+	read buyDrink: () -> (),
+	read rebirth: () -> (),
+	read SpeedChanged: Signal<number>,
+	read TrainingChanged: Signal<Progress.Training?>,
+	read RebirthsChanged: Signal<number>,
+	read DrinkChanged: Signal<number?>,
+	-- Fires with the code of the server's refusal of a request.
+	read Refused: Signal<string>,
+}
+
+export type PanelName = "Pen" | "Upgrades" | "FullPen" | "Rebirth"
 
 -- Which panel is open: at most one at a time.
 export type PanelControlsController = {
@@ -208,6 +235,9 @@ export type PanelControlsController = {
 
 -- Draws the beasts and the coins of the pens near the camera.
 export type PenViewController = ClientModule
+
+-- Draws each treadmill's belt moving and the player who trains on it running in place.
+export type TreadmillViewController = ClientModule
 
 export type EffectsController = ClientModule
 export type AudioController = ClientModule
@@ -248,8 +278,10 @@ export type ClientContext = {
 	read Carry: CarryController,
 	read TripControls: TripControlsController,
 	read EconomyControls: EconomyControlsController,
+	read ProgressControls: ProgressControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
+	read TreadmillView: TreadmillViewController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read App: AppInterface,
