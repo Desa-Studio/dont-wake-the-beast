@@ -37,6 +37,9 @@ export type ClientDeps = {
 	read serverTime: (() -> number)?,
 	-- The UserId of the local player.
 	read userId: number?,
+	-- The asset id of each sound Audio plays, by name: UI/Assets.Sounds in the game, a table in a
+	-- test. Without it Audio plays nothing.
+	read sounds: { [string]: string }?,
 }
 
 -- A controller that only has its lifecycle so far; filled the same way as ServerModule.
@@ -105,6 +108,15 @@ export type BeastViewController = {
 	-- A new block drawing of a beast of `species`, named `name` and without a parent: the caller
 	-- owns it.
 	read buildDrawing: (name: string, species: string?) -> Model,
+	-- The drawing of a beast that lies in the world, or nil while it has none.
+	read drawingOf: (model: Model) -> Model?,
+	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
+	read catchable: () -> { [Model]: BasePart },
+	-- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.
+	read shake: (model: Model, seconds: number) -> (),
+	-- Fires with the model of a carried beast that got away awake, once its drawing is in the
+	-- world.
+	read Escaped: Signal<Model>,
 }
 
 export type CarryController = {

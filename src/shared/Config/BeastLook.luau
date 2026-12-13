@@ -38,13 +38,29 @@ export type BeastLookConfig = {
 	-- wobble moving on at `WritheSpeed` radians per second.
 	read WritheDegrees: number,
 	read WritheSpeed: number,
-	-- A bump shakes the camera of the carrier for `ShakeSeconds`, by up to `ShakeStuds`.
+	-- A bump shakes the camera of the carrier for `ShakeSeconds`, by up to `ShakeStuds`, fading
+	-- out; a beast in a tantrum shakes the same way. The jitter turns at `ShakeSpeed` radians per
+	-- second.
 	read ShakeSeconds: number,
 	read ShakeStuds: number,
-	-- How long a beast that gets away awake throws its tantrum.
+	read ShakeSpeed: number,
+	-- How long a beast that gets away awake throws its tantrum, and the puffs it throws then.
 	read TantrumSeconds: number,
-	-- How far above a loose beast its beacon floats.
+	read TantrumRate: number,
+	read TantrumLifetime: number,
+	read TantrumSpeed: number,
+	read TantrumSize: number,
+	-- Degrees either way off straight up that the puffs fly; 180 throws them all around.
+	read TantrumSpread: number,
+	read TantrumColor: Color3,
+	-- How far above a loose beast its beacon floats, how it bobs there, its size on screen in px
+	-- and its color, also the glow of the beast it marks.
 	read BeaconHeight: number,
+	read BeaconBobStuds: number,
+	read BeaconBobSpeed: number,
+	read BeaconSize: Vector2,
+	read BeaconColor: Color3,
+	read BeaconFill: number,
 }
 
 -- A block of a species look.
@@ -185,8 +201,20 @@ local BeastLook: BeastLookConfig = table.freeze({
 	WritheSpeed = 8,
 	ShakeSeconds = 0.3,
 	ShakeStuds = 0.4,
+	ShakeSpeed = 45,
 	TantrumSeconds = 1.2,
+	TantrumRate = 40,
+	TantrumLifetime = 0.6,
+	TantrumSpeed = 10,
+	TantrumSize = 0.8,
+	TantrumSpread = 180,
+	TantrumColor = Color3.fromRGB(255, 96, 64),
 	BeaconHeight = 8,
+	BeaconBobStuds = 0.6,
+	BeaconBobSpeed = 4,
+	BeaconSize = Vector2.new(48, 48),
+	BeaconColor = Color3.fromRGB(255, 214, 64),
+	BeaconFill = 0.6,
 })
 
 return BeastLook

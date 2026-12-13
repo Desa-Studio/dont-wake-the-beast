@@ -1,0 +1,31 @@
+# Sonidos del viaje
+
+Audios gratuitos de la Creator Store de Roblox, o subidos por el equipo bajo el grupo Desa Studio.
+Sus identificadores viven en `Assets.Sounds` de `src/client/UI/Assets.luau`, el único archivo del
+juego que los nombra. `Controllers/Audio` los toca con la API de audio actual de Roblox: un
+`AudioPlayer` por sonido, conectado con un `Wire` a un `AudioDeviceOutput`.
+
+Mientras un identificador está vacío, ese sonido calla y `Audio` lo avisa una sola vez al
+arrancar (`[Audio] the sound <nombre> has no asset id yet`).
+
+| Sonido | Cuándo suena | Identificador | Nombre en la tienda | Creador |
+|---|---|---|---|---|
+| `Bump` | Cada tropiezo del jugador (bache, piedra, embestida, salto) | pendiente | — | — |
+| `Tantrum` | Cada bestia cargada que escapa despierta | pendiente | — | — |
+
+## Cómo elegir uno
+
+1. Buscar en la Creator Store con la herramienta `search_asset` del MCP de Roblox Studio
+   (`assetType = Audio`, `priceFilter = free`, duración corta): para `Bump`, un golpe cómico de
+   menos de 2 s; para `Tantrum`, una rabieta o un gruñido cómico de menos de 4 s.
+2. Comprobar en Studio con `insert_asset` que suena y que no es de un creador con nombre de marca.
+3. Anotar aquí el identificador, el nombre en la tienda y el creador, y ponerlo en
+   `Assets.Sounds`.
+
+Si ninguno sirve y hay que subir un audio propio, la subida la confirma el usuario en el chat
+antes de hacerla.
+
+## Estado
+
+El 2026-12-13 (R001-T032) no había ningún Studio conectado al MCP mientras se hacía la tarea:
+los dos identificadores quedan vacíos y el juego calla esos sonidos hasta que alguien los elija.

@@ -44,6 +44,9 @@ export type Harness = {
 	-- Where App and the screens that need it mount: nil unless a spec sets it before `boot`.
 	guiRoot: Instance?,
 	stateListener: ((payload: unknown) -> ())?,
+	noticeListener: ((payload: unknown) -> ())?,
+	-- The asset ids of the sounds Audio plays: none unless a spec sets them before `boot`.
+	sounds: { [string]: string },
 	made: number,
 }
 
@@ -70,6 +73,8 @@ function ClientHarness.new(): Harness
 		inputOwner = folder("HarnessInput"),
 		guiRoot = nil,
 		stateListener = nil,
+		noticeListener = nil,
+		sounds = {},
 		made = 0,
 	}
 end
@@ -85,7 +90,8 @@ local function transportOf(harness: Harness): Context.ClientTransport
 			harness.stateListener = listener
 			return function() end
 		end,
-		onNotice = function()
+		onNotice = function(listener: (payload: unknown) -> ())
+			harness.noticeListener = listener
 			return function() end
 		end,
 	}
@@ -116,6 +122,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 			return harness.clock:now()
 		end,
 		userId = LOCAL_USER_ID,
+		sounds = harness.sounds,
 	}
 end
 
@@ -170,6 +177,12 @@ end
 function ClientHarness.setCargo(harness: Harness, beastIds: { string })
 	local listener = assert(harness.stateListener, "ClientHarness: ClientState is not listening")
 	listener({ values = { cargo = beastIds }, cleared = {} })
+end
+
+-- Sends a notice about the local player's trip the way the server would.
+function ClientHarness.notice(harness: Harness, payload: unknown)
+	local listener = assert(harness.noticeListener, "ClientHarness: NetClient is not listening")
+	listener(payload)
 end
 
 -- Lets the deferred engine signals run, then fires one frame long enough for a look of the

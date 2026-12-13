@@ -20,6 +20,7 @@ local NetClient = require(Controllers.NetClient)
 local TripControls = require(Controllers.TripControls)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
+local Assets = require(script.Parent.UI.Assets)
 
 -- Boot order. Every `init` runs before any `start`, each phase in this order: the interface goes
 -- last because it reads what the controllers and ClientState set up.
@@ -71,6 +72,7 @@ local deps: ClientContext.ClientDeps = {
 		return Workspace:GetServerTimeNow()
 	end,
 	userId = localPlayer.UserId,
+	sounds = Assets.Sounds,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of

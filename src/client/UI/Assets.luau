@@ -50,7 +50,18 @@ local ICONS: { [string]: string } = {
 }
 table.freeze(ICONS)
 
+-- The sounds of the trip, which Audio plays; assets/audio/README.md says where each comes from.
+-- While an id is empty, that sound stays silent.
+local SOUNDS: { [string]: string } = {
+	-- A short comic thud, on each bump of the trip.
+	Bump = "",
+	-- A comic grumble, when a carried beast gets away awake.
+	Tantrum = "",
+}
+table.freeze(SOUNDS)
+
 return table.freeze({
 	Textures = TEXTURES,
 	Icons = ICONS,
+	Sounds = SOUNDS,
 })
