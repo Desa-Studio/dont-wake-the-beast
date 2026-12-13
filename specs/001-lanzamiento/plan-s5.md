@@ -612,8 +612,11 @@ Archivos que dos líneas podrían tocar, y quién los toca:
   rápida).
 - [x] **Paso 5:** revisión con contexto limpio y commit de sus correcciones
   (`docs(001): hallazgos de la revisión del plan del sprint 5 (R001-T058)`).
-- [ ] **Paso 6:** subir el plan a Linear (hito `001·S5`, R001-T105 a R001-T107 nuevas, bloqueos
-  nuevos) como pide `AGENTS.md`, y anotar aquí los identificadores de las issues nuevas.
+- [x] **Paso 6:** subir el plan a Linear (hito `001·S5`, R001-T105 a R001-T107 nuevas, bloqueos
+  nuevos) como pide `AGENTS.md`, y anotar aquí los identificadores de las issues nuevas. Hecho el
+  2026-12-13: DESA-301 a DESA-313 actualizadas (título, descripción y bloqueos) y creadas R001-T105
+  = DESA-349, R001-T106 = DESA-348 y R001-T107 = DESA-350, en Backlog y sin asignar; DESA-301 en
+  In Progress hasta el paso 7. Leídas de vuelta las relaciones de DESA-305, DESA-313 y DESA-349.
 - [ ] **Paso 7:** los tres desarrolladores leen este plan; con eso el alcance del sprint queda
   fijado. **Pendiente: solo pueden hacerlo ellos.**
 
