@@ -47,12 +47,17 @@ local function carrying(): (Player, Session)
 	return player, session
 end
 
--- Moves the character of `player` by PUSH from the server, without telling Movement, and runs a
--- check.
-local function push(player: Player)
+-- Moves the character of `player` by `by` from the server, without telling Movement, and runs a
+-- check `seconds` after the last one.
+local function shove(player: Player, by: Vector3, seconds: number)
 	local character = assert(player.Character, "expected a character")
-	character:PivotTo(character:GetPivot() + PUSH)
-	cycle()
+	character:PivotTo(character:GetPivot() + by)
+	ServerHarness.step(h, seconds)
+end
+
+-- Moves the character of `player` by PUSH and runs the next check.
+local function push(player: Player)
+	shove(player, PUSH, CYCLE_SECONDS)
 end
 
 local function positionOf(session: Session): Vector3?
@@ -146,5 +151,26 @@ describe("Movement watch on moves that are not cheating", function()
 		expect(positionOf(session)).toEqual(START + PUSH * Config.MoveWarnings)
 		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
 		expect(#trip.cancelled).toBe(0)
+	end)
+end)
+
+describe("Movement watch on moves that only look fast", function()
+	it("does not count a fall", function()
+		local player, session = carrying()
+
+		shove(player, Vector3.new(0, -60, 0), CYCLE_SECONDS)
+
+		expect(positionOf(session)).toEqual(START - Vector3.new(0, 60, 0))
+		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
+	end)
+
+	it("gives a check that comes late the distance its time allows", function()
+		local player, session = carrying()
+
+		-- A server frame two seconds long: 60 studs is less than a walk at top speed.
+		shove(player, PUSH, 2)
+
+		expect(positionOf(session)).toEqual(START + PUSH)
+		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
 	end)
 end)

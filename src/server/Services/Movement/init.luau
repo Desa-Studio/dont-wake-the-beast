@@ -12,6 +12,7 @@ local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Watch = require(script.Watch)
 
 type ServerContext = Context.ServerContext
@@ -79,9 +80,8 @@ local function track(session: Session)
 	end
 end
 
--- The walk factor the rules give the player of `session` now.
-local function factorOf(session: Session): number
-	local load = ctx.Trip.loadOf(session)
+-- The walk factor the rules give the player of `session` now, who carries `load`.
+local function factorOf(session: Session, load: TripTypes.Load): number
 	pace.weight, pace.restless = load.weight, load.restless
 	pace.sprinting = sprinting[session] == true
 	return MovementRules.walkFactor(pace)
@@ -96,11 +96,13 @@ local function check()
 	lastCheck = now
 	debug.profilebegin(SCOPE)
 	for session in factors do
-		local factor = factorOf(session)
+		local load = ctx.Trip.loadOf(session)
+		local factor = factorOf(session, load)
 		if factor ~= factors[session] then
 			Movement.setWalkFactor(session, factor)
 		end
-		Watch.check(session, Movement.positionOf(session), now)
+		-- Every species weighs more than 0 (Config/Validate), so weight means cargo.
+		Watch.check(session, Movement.positionOf(session), load.weight > 0, now)
 	end
 	debug.profileend()
 end
@@ -134,8 +136,9 @@ function Movement.positionOf(session: Session): Vector3?
 end
 
 -- Makes the player of `session` walk at the base speed times `factor`, on this character and on
--- the ones that follow. Throws on a factor outside the range of Config/Movement: a caller that
--- computes one out of range has a bug. Does nothing for a session that is closing.
+-- the ones that follow, until the next check of the loop, which sets the factor of the rules
+-- again whenever it differs. Throws on a factor outside the range of Config/Movement: a caller
+-- that computes one out of range has a bug. Does nothing for a session that is closing.
 function Movement.setWalkFactor(session: Session, factor: number)
 	-- Written so that NaN, which compares false with everything, is refused too.
 	if not (factor >= Config.MinFactor and factor <= Config.MaxFactor) then

@@ -105,8 +105,8 @@ function Watch.teleported(session: Session, position: Vector3?, now: number)
 end
 
 -- Checks where the server has the player of `session` now, at `position` (nil without a
--- character), against where it last saw them.
-function Watch.check(session: Session, position: Vector3?, now: number)
+-- character), against where it last saw them. Only a player `carrying` a beast is judged.
+function Watch.check(session: Session, position: Vector3?, carrying: boolean, now: number)
 	local guard = guards[session]
 	local character = session.player.Character
 	if guard == nil then
@@ -116,7 +116,7 @@ function Watch.check(session: Session, position: Vector3?, now: number)
 		guard.pivot, guard.position = nil, nil
 		return
 	end
-	local judged = now >= guard.graceUntil and #ctx.Trip.cargoOf(session) > 0
+	local judged = carrying and now >= guard.graceUntil
 	if judged and guard.pivot and tooFar(guard, position, now) then
 		character:PivotTo(guard.pivot)
 		guard.at = now
