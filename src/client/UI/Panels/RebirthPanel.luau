@@ -2,8 +2,8 @@
 -- RebirthPanel: the panel of the next rebirth (E14): a bar for the Speed and one for the coins it
 -- asks, the reward, what the player loses and what they keep, and the button. A rebirth asks for a
 -- second press within ConfirmSeconds, while a warning says every coin goes, bought ones too, and
--- the button turns red and pulses; it also pulses, to invite, once both requirements are met.
--- After the last rebirth the panel says so and the button is off.
+-- the button turns red. The button is off until both requirements are met, and then it pulses to
+-- invite. After the last rebirth the panel says so and the button stays off.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -159,16 +159,18 @@ end
 -- Writes the panel for `speed`, `coins` and the rebirths done.
 local function refresh(view: View, speed: number, coins: number, rebirths: number)
 	local step = RebirthRules.next(rebirths)
-	for _, piece in
-		{ view.speed.instance, view.coins.instance, view.level.instance } :: { GuiObject }
-	do
+	local pieces: { GuiObject } = { view.speed.instance, view.coins.instance, view.level.instance }
+	for _, piece in pieces do
 		piece.Visible = step ~= nil
 	end
 	view.cart.Visible = step ~= nil and step.Cart
 	view.max.instance.Visible = step == nil
-	local confirming = step ~= nil and view.confirmUntil ~= nil
+	-- The button is off until both requirements are met, so the warning about every coin only
+	-- shows for a rebirth that can happen; the server still checks them.
+	local ready = step ~= nil and speed >= step.Speed and coins >= step.Coins
+	local confirming = ready and view.confirmUntil ~= nil
 	view.warning.instance.Visible = confirming
-	view.button.setDisabled(step == nil)
+	view.button.setDisabled(not ready)
 	view.button.setText(if confirming then CONFIRM_BUTTON_TEXT else BUTTON_TEXT)
 	view.button.setTheme(
 		if step == nil then THEMES.max elseif confirming then THEMES.confirm else THEMES.ready
@@ -182,7 +184,7 @@ local function refresh(view: View, speed: number, coins: number, rebirths: numbe
 	view.coins.setValue(coins / step.Coins)
 	view.coins.setText(`Coins {Format.thousands(coins)} / {Format.thousands(step.Coins)}`)
 	view.level.setText(`Treadmill level {rebirths + 1}`)
-	setPulse(view, confirming or (speed >= step.Speed and coins >= step.Coins))
+	setPulse(view, ready)
 end
 
 -- Answers a press of the button: the first asks for confirmation for ConfirmSeconds, following

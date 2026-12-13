@@ -110,6 +110,20 @@ describe("RebirthPanel confirmation", function()
 		expect(rebirthsSent()).toBe(1)
 	end)
 
+	it("never warns nor asks while a requirement is missing", function()
+		pushState({ speed = 1500, coins = 30000, rebirths = 0 })
+
+		pressRebirth()
+		local enabled = Probe.isEnabled(screen.instance, "RebirthButton")
+		local warned = Probe.shows(screen.instance, CONFIRM)
+		pushState({ speed = 2000 })
+
+		expect(enabled).toBe(false)
+		expect(warned).toBe(false)
+		expect(rebirthsSent()).toBe(0)
+		expect(Probe.isEnabled(screen.instance, "RebirthButton")).toBe(true)
+	end)
+
 	it("lets the confirmation run out after ConfirmSeconds", function()
 		pushState({ speed = 2500, coins = 30000, rebirths = 0 })
 
