@@ -22,8 +22,8 @@ type Session = Context.Session
 local SCOPE = "NetRouter"
 -- How many opIds are remembered per player (guide, «Red y autoridad», rule 5).
 local OP_LOG_LIMIT = 64
--- What a repeat gets while the first run of its opId has not answered yet.
-local IN_PROGRESS = table.freeze(Result.fail("in_progress"))
+-- What OpLog answers to a repeat while the first run of its opId has not answered yet.
+local IN_PROGRESS = "in_progress"
 
 local NetRouter = {}
 
@@ -70,7 +70,15 @@ local function run(name: string, session: Session, args: ActionArgs): ActionResu
 	end, function(raised: unknown)
 		Log.warn(SCOPE, `{name} failed: {debug.traceback(tostring(raised), 2)}`)
 	end)
-	return result or reject("server_error")
+	local answer = result
+	if not answer then
+		return reject("server_error")
+	end
+	-- A refusal of the handler (ownership, distance, cooldown) is counted like the router's own.
+	if answer.ok == false then
+		Log.count(SCOPE, answer.code)
+	end
+	return answer
 end
 
 -- Runs `name` for a request that passed every check. Under an opId the answer is remembered,
@@ -87,10 +95,22 @@ local function execute(
 	-- Taken before the handler runs: if the player leaves meanwhile, the answer lands in a log
 	-- that nobody holds, instead of in a new one for a session that is gone.
 	local log = opLogOf(session)
-	log:remember(opId, IN_PROGRESS)
+	log:begin(opId)
 	local result = run(name, session, args)
 	log:remember(opId, result)
 	return result
+end
+
+-- Counts and warns once for every declared action that no module handles. It runs a moment after
+-- `start`, once every module has registered its handlers, so a missing one shows at boot and not
+-- at the first client who asks for it.
+local function checkHandlers()
+	for name in Actions do
+		if not handlers[name] then
+			Log.count(SCOPE, "missing_handler")
+			Log.warn(SCOPE, `no handler for the declared action "{name}"`)
+		end
+	end
 end
 
 -- Drops everything kept for a player who is leaving.
@@ -118,6 +138,7 @@ function NetRouter.start()
 	ctx.deps.net.onAction(function(player: Player, name: unknown, args: unknown, opId: unknown)
 		return NetRouter.dispatch(ctx.PlayerSession.get(player), name, args, opId)
 	end)
+	task.defer(checkHandlers)
 end
 
 -- Registers the function that runs the action `name`. It receives arguments that already passed
@@ -163,6 +184,11 @@ function NetRouter.dispatch(
 	local log = opLogs[session]
 	local known = if op and log then log:find(op) else nil
 	if known then
+		-- A repeat gets the answer of its first run, counted when it was given; only the refusal
+		-- of a repeat that arrives while that run goes on is new.
+		if known.ok == false and known.code == IN_PROGRESS then
+			Log.count(SCOPE, IN_PROGRESS)
+		end
 		return known
 	end
 	if session.state ~= "ready" then

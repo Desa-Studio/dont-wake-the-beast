@@ -1,16 +1,14 @@
 --!strict
 -- Tests for World: who gets which plot, where a delivery counts and how the map gets built.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 
-local Signal = require(ReplicatedStorage.Packages.Signal)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.World)
-local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -24,6 +22,7 @@ type Session = Context.Session
 -- More frames than the map needs, at the pace of the fake clock below.
 local FRAMES_TO_FINISH = 400
 
+local h: ServerHarness.Harness?
 local World: Context.WorldService
 local PlayerSession: Context.PlayerSessionService
 local players: FakePlayers.FakePlayers
@@ -40,16 +39,16 @@ end
 
 -- Boots the services. `withRoot` is false for the tests that need no map.
 local function boot(withRoot: boolean)
-	Lifecycle.run({ PlayerSession, World }, {
-		players = players:asService(),
-		-- Every look at the clock costs `clockCost`: at a millisecond, a slice of 3 ms is a few parts.
-		clock = function(): number
-			now += clockCost
-			return now
-		end,
-		frame = frame,
-		worldRoot = if withRoot then root else nil,
-	})
+	local harness = ServerHarness.boot({ modules = { "PlayerSession", "World" }, world = withRoot })
+	h = harness
+	World, PlayerSession = harness.ctx.World, harness.ctx.PlayerSession
+	players, frame, root = harness.players, harness.frame, harness.root
+	-- Every look at the clock costs `clockCost`: at a millisecond, a slice of 3 ms is a few parts.
+	-- World reads the clock only while it builds, on the frames that come after the boot.
+	jest.spyOn(harness.clock, "now").mockImplementation(function(): number
+		now += clockCost
+		return now
+	end)
 end
 
 local function finishBuilding()
@@ -72,17 +71,15 @@ end
 beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
-	PlayerSession = require(ServerScriptService.Server.Services.PlayerSession)
-	World = require(ServerScriptService.Server.Services.World)
-	players = FakePlayers.new()
-	frame = Signal.new()
-	root = Instance.new("Folder")
+	h = nil
 	now = 0
 	clockCost = 0.001
 end)
 
 afterEach(function()
-	root:Destroy()
+	if h then
+		ServerHarness.destroy(h)
+	end
 end)
 
 describe("World plots", function()

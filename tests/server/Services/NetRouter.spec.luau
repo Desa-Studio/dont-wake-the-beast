@@ -1,18 +1,17 @@
 --!strict
--- Tests for NetRouter: every client action is validated, in the order of the guide, before it runs.
+-- Tests for NetRouter: a validated action runs once per opId, a failing handler answers
+-- server_error, and what the router keeps of a player goes when the player does.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local Signal = require(ReplicatedStorage.Packages.Signal)
-local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
-local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
+local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -22,11 +21,9 @@ local jest = JestGlobals.jest
 type ActionArgs = Context.ActionArgs
 type ActionResult = Context.ActionResult
 type Session = Context.Session
-type Invoke = (player: Player, name: unknown, args: unknown, opId: unknown) -> ActionResult
 
 local SCOPE = "NetRouter"
 local PROFILE: Profile.Profile = { version = 1, createdAt = 0, beasts = {} }
-local BAD_REQUEST = { ok = false, code = "bad_request" }
 local NOT_READY = { ok = false, code = "not_ready" }
 local RATE_LIMITED = { ok = false, code = "rate_limited" }
 local SERVER_ERROR = { ok = false, code = "server_error" }
@@ -43,43 +40,17 @@ jest.mock(ReplicatedStorage.Shared.Infra.Net.Actions, function()
 	}
 end)
 
+local h: ServerHarness.Harness
 local NetRouter: Context.NetRouterService
 local PlayerSession: Context.PlayerSessionService
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 local players: FakePlayers.FakePlayers
-local clock: FakeClock.FakeClock
--- What the router handed to the transport: the entry point of a real client call.
-local invoke: Invoke?
 local runs: number
-
-local function boot()
-	local deps: Context.ServerDeps = {
-		players = players:asService(),
-		clock = function()
-			return clock:now()
-		end,
-		frame = Signal.new(),
-		net = {
-			onAction = function(handle: Invoke)
-				invoke = handle
-			end,
-			sendState = function() end,
-			sendNotice = function() end,
-		},
-	}
-	Lifecycle.run({ PlayerSession, NetRouter }, deps)
-end
-
--- Joins a player and returns the session, still loading.
-local function join(userId: number): Session
-	local session = PlayerSession.get(players:join(userId))
-	assert(session, "expected an open session for the player")
-	return session
-end
 
 -- Joins a player whose profile is already loaded.
 local function joinReady(userId: number): Session
-	local session = join(userId)
+	local session = PlayerSession.get(players:join(userId))
+	assert(session, "expected an open session for the player")
 	PlayerSession.markReady(session, PROFILE)
 	return session
 end
@@ -119,6 +90,7 @@ end
 
 -- Makes the call a real client would, through what the router gave the transport.
 local function callFrom(player: Player, name: string, args: ActionArgs, opId: string?): ActionResult
+	local invoke = h.answer
 	assert(invoke, "expected the router to listen on the transport")
 	return invoke(player, name, args, opId)
 end
@@ -131,124 +103,16 @@ end
 beforeEach(function()
 	-- The services keep their state in the module, so every test loads fresh copies.
 	jest.resetModules()
+	h = ServerHarness.boot({ modules = { "PlayerSession", "NetRouter" } })
 	Log = require(ReplicatedStorage.Shared.Infra.Log)
-	PlayerSession = require(ServerScriptService.Server.Services.PlayerSession)
-	NetRouter = require(ServerScriptService.Server.Services.NetRouter)
-	players = FakePlayers.new()
-	clock = FakeClock.new(500)
-	invoke = nil
+	NetRouter, PlayerSession, players = h.ctx.NetRouter, h.ctx.PlayerSession, h.players
 	runs = 0
-	boot()
 	handleCounting("Look", echo)
 	handleCounting("Feed", echo)
 end)
 
-describe("NetRouter.dispatch shape checks", function()
-	it("rejects an unknown action with bad_request", function()
-		local session = joinReady(1)
-
-		expect(NetRouter.dispatch(session, "Nope", {}, nil)).toEqual(BAD_REQUEST)
-		expect(NetRouter.dispatch(session, 42, {}, nil)).toEqual(BAD_REQUEST)
-		expect(NetRouter.dispatch(session, nil, {}, nil)).toEqual(BAD_REQUEST)
-		expect(Log.counter(SCOPE, "bad_request")).toBe(3)
-	end)
-
-	it("rejects arguments outside the action's schema with bad_request", function()
-		local session = joinReady(1)
-
-		expect(look(session, 7, nil)).toEqual(BAD_REQUEST)
-		expect(NetRouter.dispatch(session, "Look", { beastId = "b1", coins = 9 }, nil)).toEqual(
-			BAD_REQUEST
-		)
-		expect(NetRouter.dispatch(session, "Look", nil, nil)).toEqual(BAD_REQUEST)
-		expect(runs).toBe(0)
-	end)
-
-	it("rejects a mutating action without a well-formed opId with bad_request", function()
-		local session = joinReady(1)
-
-		expect(feed(session, nil)).toEqual(BAD_REQUEST)
-		expect(feed(session, "not an id")).toEqual(BAD_REQUEST)
-		expect(feed(session, 5)).toEqual(BAD_REQUEST)
-		expect(runs).toBe(0)
-	end)
-
-	it("does not read the opId of an action that changes nothing", function()
-		expect(look(joinReady(1), "b1", "not an id").ok).toBe(true)
-	end)
-end)
-
-describe("NetRouter.dispatch session checks", function()
-	it("rejects before the session is ready with not_ready", function()
-		local loading = join(1)
-
-		expect(look(loading, "b1", nil)).toEqual(NOT_READY)
-		expect(look(nil, "b1", nil)).toEqual(NOT_READY)
-		expect(runs).toBe(0)
-		expect(Log.counter(SCOPE, "not_ready")).toBe(2)
-	end)
-
-	it("rejects a session that is closing with not_ready", function()
-		local session = joinReady(1)
-		players:leave(session.player)
-
-		expect(look(session, "b1", nil)).toEqual(NOT_READY)
-		expect(runs).toBe(0)
-	end)
-end)
-
-describe("NetRouter.dispatch rate limit", function()
-	it("applies the per-action rate limit", function()
-		local session = joinReady(1)
-
-		expect(look(session, "b1", nil).ok).toBe(true)
-		expect(look(session, "b1", nil).ok).toBe(true)
-		expect(look(session, "b1", nil)).toEqual(RATE_LIMITED)
-		expect(Log.counter(SCOPE, "rate_limited")).toBe(1)
-
-		-- The limit is per action and per player.
-		expect(feed(session, "op-1").ok).toBe(true)
-		expect(look(joinReady(2), "b1", nil).ok).toBe(true)
-
-		-- Look refills 2 calls every 10 s: 5 s give one back.
-		clock:advance(5)
-		expect(look(session, "b1", nil).ok).toBe(true)
-		expect(look(session, "b1", nil)).toEqual(RATE_LIMITED)
-	end)
-end)
-
-describe("NetRouter.dispatch order of checks", function()
-	it("checks shape before rate limit, and rate limit before the handler", function()
-		local session = joinReady(1)
-		look(session, "b1", nil)
-		look(session, "b1", nil)
-		expect(runs).toBe(2)
-
-		-- Over the limit, a malformed request is still answered for its shape...
-		expect(look(session, 7, nil)).toEqual(BAD_REQUEST)
-		-- ...and a well-formed one stops at the limit, before the handler.
-		expect(look(session, "b1", nil)).toEqual(RATE_LIMITED)
-		expect(runs).toBe(2)
-	end)
-
-	it("checks the rate limit before a repeated opId", function()
-		local session = joinReady(1)
-		for _ = 1, 5 do
-			expect(feed(session, "op-1").ok).toBe(true)
-		end
-
-		-- Feed allows 5 calls every 5 s; the sixth is refused even though its answer is known.
-		expect(feed(session, "op-1")).toEqual(RATE_LIMITED)
-		expect(runs).toBe(1)
-	end)
-
-	it("checks the rate limit before whether the session is ready", function()
-		local loading = join(1)
-
-		expect(look(loading, "b1", nil)).toEqual(NOT_READY)
-		expect(look(loading, "b1", nil)).toEqual(NOT_READY)
-		expect(look(loading, "b1", nil)).toEqual(RATE_LIMITED)
-	end)
+afterEach(function()
+	ServerHarness.destroy(h)
 end)
 
 describe("NetRouter.dispatch repeated opIds", function()

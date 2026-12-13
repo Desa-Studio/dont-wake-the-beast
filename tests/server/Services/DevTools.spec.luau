@@ -1,19 +1,16 @@
 --!strict
 -- Tests for DevTools: the shortcut that adds a beast to a profile, for trials of the save.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
-local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
-local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -25,12 +22,11 @@ local jest = JestGlobals.jest
 local USER_ID = 8000000001
 local KEY = "Player_8000000001"
 
+local h: ServerHarness.Harness?
 local DevTools: Context.DevToolsService
-local Persistence: Context.PersistenceService
 local PlayerSession: Context.PlayerSessionService
 local players: FakePlayers.FakePlayers
 local store: FakeProfileStore.FakeProfileStore
-local clock: FakeClock.FakeClock
 local stage: Folder
 local delivered: Packages.Signal<Context.Session, string>
 
@@ -43,14 +39,13 @@ local function boot(withTools: boolean)
 		start = function() end,
 		BeastDelivered = delivered,
 	}
-	Lifecycle.run({ PlayerSession, Persistence, trip, DevTools }, {
-		players = players:asService(),
-		clock = function()
-			return clock:now()
-		end,
-		profileStore = store:asStore(),
-		devTools = if withTools then { stage = stage } else nil,
+	local harness = ServerHarness.boot({
+		modules = { "PlayerSession", "Persistence", trip, "DevTools" },
+		devTools = withTools,
 	})
+	h = harness
+	DevTools, PlayerSession = harness.ctx.DevTools, harness.ctx.PlayerSession
+	players, store, stage = harness.players, harness.store, harness.root
 end
 
 -- The text of the board that the stage shows, or nil when there is no board.
@@ -62,18 +57,14 @@ end
 beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
-	PlayerSession = require(ServerScriptService.Server.Services.PlayerSession)
-	Persistence = require(ServerScriptService.Server.Services.Persistence)
-	DevTools = require(ServerScriptService.Server.Services.DevTools)
-	players = FakePlayers.new()
-	store = FakeProfileStore.new(ProfileRules.template())
-	clock = FakeClock.new(1000)
-	stage = Instance.new("Folder")
+	h = nil
 	delivered = Signal.new()
 end)
 
 afterEach(function()
-	stage:Destroy()
+	if h then
+		ServerHarness.destroy(h)
+	end
 end)
 
 describe("DevTools without the tools", function()
@@ -191,12 +182,12 @@ describe("DevTools board", function()
 	end)
 
 	it("shows the beasts a returning player had saved", function()
+		boot(true)
 		store:seed(KEY, {
 			version = 1,
 			createdAt = 1765500000,
 			beasts = { { species = DevToolsConfig.TrialSpecies } },
 		})
-		boot(true)
 		players:join(USER_ID)
 		store:answer()
 

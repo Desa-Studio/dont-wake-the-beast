@@ -49,3 +49,22 @@ describe("OpLog", function()
 		expect(log:find("op-1")).toEqual({ ok = true, value = "done" })
 	end)
 end)
+
+describe("OpLog.begin", function()
+	it("keeps an operation in progress while 64 newer ones are remembered", function()
+		local log = OpLog.new(LIMIT)
+		log:begin("op-0")
+
+		for index = 1, LIMIT do
+			log:remember(`op-{index}`, Result.ok(index))
+		end
+
+		expect(log:find("op-0")).toEqual({ ok = false, code = "in_progress" })
+		-- The oldest finished one went instead.
+		expect(log:find("op-1")).toBeNil()
+		expect(log:find(`op-{LIMIT}`)).toEqual({ ok = true, value = LIMIT })
+
+		log:remember("op-0", Result.ok("done"))
+		expect(log:find("op-0")).toEqual({ ok = true, value = "done" })
+	end)
+end)

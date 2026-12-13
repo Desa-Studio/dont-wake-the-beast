@@ -18,7 +18,15 @@ type Fields = {
 export type RateLimiter = typeof(setmetatable({} :: Fields, RateLimiter))
 
 -- Creates a limiter that lets each key make `capacity` calls per `windowSeconds`, read from `now`.
+-- Throws on a capacity below one call or a window that is not longer than 0 seconds: either would
+-- refuse every call, or divide by zero, without saying why.
 function RateLimiter.new(capacity: number, windowSeconds: number, now: () -> number): RateLimiter
+	if not (capacity >= 1) then
+		error(`RateLimiter: the capacity must be at least 1, got {capacity}`, 2)
+	end
+	if not (windowSeconds > 0) then
+		error(`RateLimiter: the window must be longer than 0 seconds, got {windowSeconds}`, 2)
+	end
 	return setmetatable({
 		_capacity = capacity,
 		_perSecond = capacity / windowSeconds,

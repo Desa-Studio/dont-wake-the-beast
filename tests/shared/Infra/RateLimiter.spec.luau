@@ -75,3 +75,21 @@ describe("RateLimiter", function()
 		expect(allowed("ana", CAPACITY + 1)).toBe(CAPACITY)
 	end)
 end)
+
+describe("RateLimiter.new", function()
+	it("throws on a window of 0 seconds or a capacity below 1", function()
+		local function now(): number
+			return clock:now()
+		end
+
+		expect(function()
+			RateLimiter.new(CAPACITY, 0, now)
+		end).toThrow("window")
+		expect(function()
+			RateLimiter.new(0.5, WINDOW_SECONDS, now)
+		end).toThrow("capacity")
+		expect(function()
+			RateLimiter.new(0, WINDOW_SECONDS, now)
+		end).toThrow("capacity")
+	end)
+end)

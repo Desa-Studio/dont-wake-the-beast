@@ -2,13 +2,11 @@
 -- Tests for Beasts: the beasts of the world, their place and where each is in its life.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
-local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
-local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -19,26 +17,28 @@ local jest = JestGlobals.jest
 
 local SPECIES = "meadow_common"
 
+local h: ServerHarness.Harness?
 local Beasts: Context.BeastsService
 local root: Folder
 
+-- Boots the services; `withRoot` gives Beasts a folder to put its models in.
 local function boot(withRoot: boolean)
-	local PlayerSession = require(ServerScriptService.Server.Services.PlayerSession)
-	Lifecycle.run({ PlayerSession, Beasts }, {
-		players = FakePlayers.new():asService(),
-		worldRoot = if withRoot then root else nil,
-	})
+	local harness =
+		ServerHarness.boot({ modules = { "PlayerSession", "Beasts" }, world = withRoot })
+	h = harness
+	Beasts, root = harness.ctx.Beasts, harness.root
 end
 
 beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
-	Beasts = require(ServerScriptService.Server.Services.Beasts)
-	root = Instance.new("Folder")
+	h = nil
 end)
 
 afterEach(function()
-	root:Destroy()
+	if h then
+		ServerHarness.destroy(h)
+	end
 end)
 
 describe("Beasts.spawn", function()
