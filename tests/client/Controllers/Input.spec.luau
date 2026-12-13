@@ -1,0 +1,130 @@
+--!strict
+-- Tests for Input: a press on any device becomes one game action that began and then ended.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
+local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local ACTIONS: { Context.GameAction } = { "Capture", "Sprint", "Calm" }
+-- The config is a record of fixed fields; the tests walk it by action name.
+local BINDINGS: { [string]: InputConfig.Binding } = {
+	Capture = InputConfig.Capture,
+	Sprint = InputConfig.Sprint,
+	Calm = InputConfig.Calm,
+}
+
+local Input: Context.InputController
+local owner: Folder
+local began: { string }
+local ended: { string }
+
+-- The engine action behind a game action, as Input built it under the owner.
+local function actionOf(name: string): InputAction
+	local action = owner:FindFirstChild(name, true)
+	assert(action and action:IsA("InputAction"), `expected an InputAction named {name}`)
+	return action
+end
+
+-- Presses and releases `name` the way a device would, through a binding a script can fire.
+local function press(name: string, down: boolean)
+	local binding = Instance.new("InputBinding")
+	binding.Type = Enum.InputBindingType.Scriptable
+	binding.Parent = actionOf(name)
+	binding:Fire(down)
+	-- The engine may deliver the change on the next resumption point.
+	task.wait()
+	binding:Destroy()
+end
+
+local function keyCodesOf(name: string): { Enum.KeyCode }
+	local codes = {}
+	for _, child in actionOf(name):GetChildren() do
+		if child:IsA("InputBinding") and child.KeyCode ~= Enum.KeyCode.None then
+			table.insert(codes, child.KeyCode)
+		end
+	end
+	return codes
+end
+
+beforeEach(function()
+	jest.resetModules()
+	Input = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.Input)
+	owner = Instance.new("Folder")
+	owner.Parent = ReplicatedStorage
+	began, ended = {}, {}
+	Lifecycle.run({ Input }, { inputOwner = owner })
+	Input.ActionBegan:Connect(function(action: Context.GameAction)
+		table.insert(began, action)
+	end)
+	Input.ActionEnded:Connect(function(action: Context.GameAction)
+		table.insert(ended, action)
+	end)
+end)
+
+afterEach(function()
+	owner:Destroy()
+end)
+
+describe("Input bindings", function()
+	it("binds every game action to its key and to its gamepad button", function()
+		for _, name in ACTIONS do
+			local binding = BINDINGS[name]
+			local codes = keyCodesOf(name)
+
+			expect(actionOf(name).Type).toBe(Enum.InputActionType.Bool)
+			expect(table.find(codes, binding.Keyboard)).never.toBeNil()
+			expect(table.find(codes, binding.Gamepad)).never.toBeNil()
+		end
+	end)
+
+	it("binds a touch button to the action it is given", function()
+		local button = Instance.new("TextButton")
+
+		Input.bindButton("Capture", button)
+
+		local bound = false
+		for _, child in actionOf("Capture"):GetChildren() do
+			bound = bound or (child:IsA("InputBinding") and child.UIButton == button)
+		end
+		expect(bound).toBe(true)
+		button:Destroy()
+	end)
+
+	it("refuses to boot without an owner for its actions", function()
+		jest.resetModules()
+		local fresh = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.Input)
+
+		expect(function()
+			Lifecycle.run({ fresh }, {})
+		end).toThrow("deps.inputOwner is missing")
+	end)
+end)
+
+describe("Input signals", function()
+	it(
+		"fires ActionBegan and ActionEnded once per press, from touch, keyboard and gamepad",
+		function()
+			for _, name in ACTIONS do
+				began, ended = {}, {}
+
+				press(name, true)
+				expect(began).toEqual({ name })
+				expect(ended).toEqual({})
+
+				press(name, false)
+				expect(began).toEqual({ name })
+				expect(ended).toEqual({ name })
+			end
+		end
+	)
+end)

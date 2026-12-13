@@ -1,5 +1,6 @@
 --!strict
 -- Main: the only LocalScript of the client. Lists every module in boot order and runs the lifecycle.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
@@ -30,6 +31,8 @@ local MODULES: { Lifecycle.Module } = {
 -- waits here, before the lifecycle, for the remotes the server created.
 local deps: Context.ClientDeps = {
 	net = Net.client(),
+	-- The engine reads a player's input from the actions that hang from that Player.
+	inputOwner = Players.LocalPlayer,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of

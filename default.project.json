@@ -27,6 +27,11 @@
 		},
 		"Workspace": {
 			"$properties": {
+				"AuthorityMode": "Server",
+				"NextGenerationReplication": "Enabled",
+				"PlayerScriptsUseInputActionSystem": "Enabled",
+				"SignalBehavior": "Deferred",
+				"UseFixedSimulation": "Enabled",
 				"StreamingEnabled": true
 			}
 		}

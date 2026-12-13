@@ -1,21 +1,88 @@
 --!strict
--- Input: turns touch, keyboard and gamepad into game actions.
--- Skeleton: only the lifecycle so far; R001-T014 fills it.
+-- Input: turns touch, keyboard and gamepad into game actions. It owns the engine's input actions
+-- of the game: one per action, with its key and its gamepad button from Config/Input and the
+-- touch buttons the interface hands over. Server Authority reads input through these actions.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Config = require(ReplicatedStorage.Shared.Config.Input)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ClientContext = Context.ClientContext
+type GameAction = Context.GameAction
+type Signal<T...> = Packages.Signal<T...>
+
+local CONTEXT_NAME = "GameActions"
+
+local actionBegan: Signal<GameAction> = Signal.new()
+local actionEnded: Signal<GameAction> = Signal.new()
 
 local Input = {}
 
 Input.name = "Input"
 
--- Stores dependencies and creates state. Must not yield.
-function Input.init(_ctx: ClientContext) end
+-- Fires once when an action goes from released to pressed, on whatever device.
+Input.ActionBegan = actionBegan
+-- Fires once when that action is released.
+Input.ActionEnded = actionEnded
 
--- Connects events and starts loops.
-function Input.start() end
+-- Under which instance the actions live: the engine reads input from the actions of a Player.
+local owner: Instance
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+local actions: { [GameAction]: InputAction } = {}
+
+local function bindKey(action: InputAction, keyCode: Enum.KeyCode)
+	local binding = Instance.new("InputBinding")
+	binding.KeyCode = keyCode
+	binding.Parent = action
+end
+
+local function build(name: GameAction, binding: Config.Binding, parent: InputContext)
+	local action = Instance.new("InputAction")
+	action.Name = name
+	action.Type = Enum.InputActionType.Bool
+	bindKey(action, binding.Keyboard)
+	bindKey(action, binding.Gamepad)
+	connections:Connect(action.Pressed, function()
+		actionBegan:Fire(name)
+	end)
+	connections:Connect(action.Released, function()
+		actionEnded:Fire(name)
+	end)
+	action.Parent = parent
+	actions[name] = action
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function Input.init(context: ClientContext)
+	owner = assert(context.deps.inputOwner, "Input: deps.inputOwner is missing")
+end
+
+-- Builds the actions under the owner and starts listening to them.
+function Input.start()
+	local inputContext = Instance.new("InputContext")
+	inputContext.Name = CONTEXT_NAME
+	build("Capture", Config.Capture, inputContext)
+	build("Sprint", Config.Sprint, inputContext)
+	build("Calm", Config.Calm, inputContext)
+	inputContext.Parent = owner
+	connections:Add(inputContext)
+end
+
+-- Makes `button` press and release `action`, for touch screens. The interface calls this with
+-- each button it draws for an action.
+function Input.bindButton(action: GameAction, button: GuiButton)
+	local target = actions[action]
+	if target == nil then
+		error(`Input.bindButton: "{action}" is not a game action`, 2)
+	end
+	local binding = Instance.new("InputBinding")
+	binding.UIButton = button
+	binding.Parent = target
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: Context.InputController = Input

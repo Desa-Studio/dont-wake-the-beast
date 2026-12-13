@@ -193,7 +193,16 @@ export type DevToolsService = {
 	-- when the player has no loaded profile.
 	read addBeast: (player: Player) -> Result.Result<number>,
 }
-export type MovementService = ServerModule
+export type MovementService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	-- Where the character of the session is, or nil while the player has no character.
+	read positionOf: (session: Session) -> Vector3?,
+	-- Makes the player walk at the base speed times `factor`, from now on. Throws on a factor
+	-- outside the range of Config/Movement.
+	read setWalkFactor: (session: Session, factor: number) -> (),
+}
 export type WorldService = ServerModule
 export type BeastsService = ServerModule
 export type TripService = ServerModule
@@ -215,6 +224,10 @@ export type ServerContext = {
 -- What the client receives from outside, so tests can replace it with doubles.
 export type ClientDeps = {
 	read net: ClientTransport,
+	-- Under which instance Input builds the engine's input actions: the local Player in the game,
+	-- a folder in a test. Optional for the tests of the other controllers; Input refuses to boot
+	-- without it.
+	read inputOwner: Instance?,
 }
 
 -- A controller that only has its lifecycle so far; filled the same way as ServerModule.
@@ -242,7 +255,19 @@ export type ClientState = {
 	read changed: (key: string) -> Signal<unknown>,
 }
 
-export type InputController = ClientModule
+-- What the player can ask for besides moving.
+export type GameAction = "Capture" | "Sprint" | "Calm"
+
+export type InputController = {
+	read name: string,
+	read init: (ctx: ClientContext) -> (),
+	read start: () -> (),
+	-- Each fires once per press, whatever the device: when it begins and when it ends.
+	read ActionBegan: Signal<GameAction>,
+	read ActionEnded: Signal<GameAction>,
+	-- Makes a button of the interface press and release an action, for touch screens.
+	read bindButton: (action: GameAction, button: GuiButton) -> (),
+}
 export type BeastViewController = ClientModule
 export type CarryController = ClientModule
 export type AppInterface = ClientModule

@@ -38,7 +38,13 @@ end
 
 -- Adds a player with `userId`, fires PlayerAdded and returns the player.
 function FakePlayers.join(self: FakePlayers, userId: number): Player
-	local fields = { UserId = userId, Name = `Player{userId}` }
+	local characterAdded: Signal<Model> = Signal.new()
+	local fields = {
+		UserId = userId,
+		Name = `Player{userId}`,
+		Character = nil :: Model?,
+		CharacterAdded = characterAdded,
+	}
 	-- Reason: a test cannot create a real Player; services read only the fields set here.
 	local player = (fields :: any) :: Player
 	-- `player:Kick(message)`: the fake remembers the message and the player leaves at once. The
@@ -52,6 +58,28 @@ function FakePlayers.join(self: FakePlayers, userId: number): Player
 	table.insert(self._players, player)
 	self.PlayerAdded:Fire(player)
 	return player
+end
+
+-- Gives `player` a new character, with a Humanoid and a root part at `position`, and fires the
+-- player's CharacterAdded. The character it replaces is destroyed, as on a respawn.
+function FakePlayers.spawn(_self: FakePlayers, player: Player, position: Vector3?): Model
+	-- Reason: the fake player is a table; these are the fields `join` gave it.
+	local fields = player :: any
+	if fields.Character then
+		fields.Character:Destroy()
+	end
+	local character = Instance.new("Model")
+	character.Name = player.Name
+	local root = Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Anchored = true
+	root.Position = position or Vector3.zero
+	root.Parent = character
+	character.PrimaryPart = root
+	Instance.new("Humanoid").Parent = character
+	fields.Character = character
+	fields.CharacterAdded:Fire(character)
+	return character
 end
 
 -- Fires PlayerRemoving for `player` and then takes the player out of the server.
