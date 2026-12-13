@@ -259,9 +259,16 @@ function Pen.credit(session: Session, amount: number)
 	penChanged:Fire(session)
 end
 
--- Drops the coins on the pen of `session` and settles it at the current rate, as a rebirth does
--- (decision D73). Filled by R001-T050; until then it changes nothing.
-function Pen.resetCoins(_session: Session) end
+-- Drops the coins on the pen of `session` and settles it now at the rate it makes now, as a rebirth
+-- does (decision D73): the profile's pair becomes 0 coins at this Unix time. Does nothing while the
+-- profile is not loaded.
+function Pen.resetCoins(session: Session)
+	local profile = profileOf(session)
+	if profile then
+		Ledger.write(session, profile, Ledger.make(0, Ledger.now(), rateFor(session, profile)))
+		penChanged:Fire(session)
+	end
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.PenService = Pen

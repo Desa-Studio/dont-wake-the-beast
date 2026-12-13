@@ -117,8 +117,26 @@ function Upgrades.effect(session: Session, name: Economy.UpgradeName): number
 end
 
 -- Sets every upgrade of `session` to the level of `levels`, as a rebirth leaves them (decision
--- D73). Filled by R001-T050; until then it changes nothing.
-function Upgrades.restore(_session: Session, _levels: Economy.UpgradeLevels) end
+-- D73), and tells the client. Fires no UpgradeBought: nothing was bought. Does nothing while the
+-- profile is not loaded. Throws, before it writes any level, for a level that is not a whole
+-- number from 0 to the upgrade's MaxLevel.
+function Upgrades.restore(session: Session, levels: Economy.UpgradeLevels)
+	-- Reason: UpgradeLevels is a record of the six upgrades; read here by their names.
+	local wanted = (levels :: any) :: { [string]: number }
+	for _, name in Economy.UpgradeNames do
+		-- UpgradeRules throws for a level the upgrade does not have.
+		UpgradeRules.effect(name, wanted[name])
+	end
+	local profile = session.profile
+	if session.state ~= "ready" or profile == nil then
+		return
+	end
+	local held = levelsIn(profile)
+	for _, name in Economy.UpgradeNames do
+		held[name] = wanted[name]
+	end
+	publish(session)
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.UpgradesService = Upgrades
