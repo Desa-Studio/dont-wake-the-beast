@@ -98,8 +98,8 @@ describe("ValidateProgress.rebirth", function()
 		-- Reason: the broken copy stands in for the config type on purpose.
 		local problems = ValidateProgress.rebirth(Rebirth, short :: any)
 
-		expect(#Rebirth.Steps).toBe(6)
-		expect(#short.Levels).toBe(6)
+		-- One level short: as many levels as rebirths, without level 0's.
+		expect(#short.Levels).toBe(#Rebirth.Steps)
 		expect(#problems).toBe(1)
 		expect(problems[1]).toMatch("level")
 	end)
