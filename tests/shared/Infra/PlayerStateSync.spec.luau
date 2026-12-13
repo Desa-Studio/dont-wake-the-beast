@@ -135,8 +135,8 @@ describe("PlayerStateSync.set", function()
 		local session = joinReady(1)
 
 		expect(function()
-			PlayerStateSync.set(session, "coins", 5)
-		end).toThrow("coins")
+			PlayerStateSync.set(session, "gems", 5)
+		end).toThrow("gems")
 	end)
 
 	it("drops the state of a session when its trove is destroyed", function()

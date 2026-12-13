@@ -1,29 +1,27 @@
 --!strict
--- Context: what a server module sees of its peers through `ctx` and the session of one player.
--- The client's half is in ClientContext; the wire is in Wire and the profile store in
--- ProfileStore. This layer cannot require the modules it describes, so each service has its
--- interface type here and checks itself against it where it returns.
+-- Context: what a server module sees of its peers through `ctx`. The client's half is in
+-- ClientContext; the session is in Session, the server's dependencies in Deps, the wire in Wire
+-- and the profile store in ProfileStore. This layer cannot require the modules it describes, so
+-- each service has its interface type here and checks itself against it where it returns.
 local Beast = require(script.Parent.Beast)
+local Deps = require(script.Parent.Deps)
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Result = require(script.Parent.Result)
+local SessionTypes = require(script.Parent.Session)
 local TripTypes = require(script.Parent.Trip)
 local Wire = require(script.Parent.Wire)
 
 type Signal<T...> = Packages.Signal<T...>
 
-export type SessionState = "loading" | "ready" | "closing"
-
--- Everything that belongs to one player hangs from the session and is released by its trove.
--- Only PlayerSession writes `profile` and `state`: a session becomes ready through its `markReady`.
-export type Session = {
-	read player: Player,
-	read userId: number,
-	read trove: Packages.Trove,
-	read profile: Profile.Profile?,
-	read state: SessionState,
-}
+-- The session and the server's dependencies have their own files; their types keep their names.
+export type SessionState = SessionTypes.SessionState
+export type Session = SessionTypes.Session
+export type DevToolsDeps = Deps.DevToolsDeps
+export type HumanoidListen = Deps.HumanoidListen
+export type HumanoidEvents = Deps.HumanoidEvents
+export type ServerDeps = Deps.ServerDeps
 
 -- The wire and the store of saved profiles have their own files; their types keep their names here.
 export type ActionArgs = Wire.ActionArgs
@@ -41,52 +39,6 @@ export type StartSessionParams = ProfileStoreTypes.StartSessionParams
 export type ProfileStore = ProfileStoreTypes.ProfileStore
 
 export type ActionHandler = (session: Session, args: ActionArgs) -> ActionResult
-
--- What DevTools needs, present only where the server has development shortcuts: Studio and the
--- test universe (Rules/DevToolsRules.isEnabled).
-export type DevToolsDeps = {
-	-- Where the trial stage is built: the Workspace in the game, a folder in a test.
-	read stage: Instance,
-}
-
--- Calls `fn` each time a Humanoid jumps or dies, and returns what stops the calls.
-export type HumanoidListen = (humanoid: Humanoid, fn: () -> ()) -> () -> ()
-
--- What happens to a character's Humanoid. The engine reports it only where it steps humanoids,
--- which the cloud place of the CI does not, so services hear it through here and tests fire it.
-export type HumanoidEvents = {
-	read onJumped: HumanoidListen,
-	read onDied: HumanoidListen,
-}
-
--- What the server receives from outside, so tests can replace it with doubles.
-export type ServerDeps = {
-	read players: Players,
-	-- Seconds on a clock that only moves forward, such as `os.clock`.
-	read clock: () -> number,
-	-- Seconds on the clock the clients share with the server, `Workspace:GetServerTimeNow()`: every
-	-- instant a client computes with, such as a sleep bar's, is measured on it (decision D53).
-	-- Without it, whoever needs it falls back on `clock`.
-	read serverTime: (() -> number)?,
-	-- The seed of the server's randomness, such as where beasts spawn. Without it, 1.
-	read seed: number?,
-	-- Fires once per frame: `RunService.Heartbeat` in the game, a Signal that a test fires by hand.
-	read frame: FrameSignal,
-	read net: ServerTransport,
-	-- Jumps and deaths of Humanoids: Infra/HumanoidEvents in the game, a double in a test.
-	read humanoidEvents: HumanoidEvents,
-	-- Optional so that a test of a module that never saves can leave it out; Persistence refuses
-	-- to boot without it.
-	read profileStore: ProfileStore?,
-	-- Where World builds the map: the Workspace in the game, a folder in a test. Optional so that
-	-- a test that needs no map can leave it out; World then builds nothing.
-	read worldRoot: Instance?,
-	-- Under which instance PlayerInput puts a player's input actions: the Player itself in the
-	-- game, a folder in a test. Without it PlayerInput builds nothing (decision D61).
-	read inputOwnerOf: ((player: Player) -> Instance)?,
-	-- nil in a published server of any universe but the test one: DevTools then does nothing.
-	read devTools: DevToolsDeps?,
-}
 
 -- A service that only has its lifecycle so far. The task that fills a service replaces its alias
 -- below with `ServerModule & { ... }` or with a full record.

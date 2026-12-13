@@ -5,7 +5,7 @@
 local StateKeys: { string } = {
 	-- The beasts the player is carrying.
 	"cargo",
-	-- The beasts in the player's pen.
+	-- The beasts in the player's pen: a list of Types/Economy.PenEntry.
 	"pen",
 	-- The sleep bar of each beast the player carries: a list of Types/Trip.TripBeast.
 	"trip",
@@ -15,6 +15,19 @@ local StateKeys: { string } = {
 	"calm",
 	-- The number of the player's plot, for the weight indicator.
 	"plot",
+	-- The player's balance of coins.
+	"coins",
+	-- How many beasts the player's pen holds.
+	"penCapacity",
+	-- The coins on the player's pen, a Types/Economy.Uncollected; `at` is server time.
+	"uncollected",
+	-- The level of each upgrade, a Types/Economy.UpgradeLevels.
+	"upgrades",
+	-- The beast waiting in the player's arms for room in a full pen, a Types/Economy.PenEntry;
+	-- cleared while none waits.
+	"fullPen",
+	-- What the pen made while the player was away, sent once after the profile loads.
+	"offlineEarned",
 }
 table.freeze(StateKeys)
 

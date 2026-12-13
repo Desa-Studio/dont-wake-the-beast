@@ -82,3 +82,30 @@ describe("Net actions of the trip", function()
 		expect(calmStart.rate).toEqual({ 2, 2 })
 	end)
 end)
+
+describe("Net actions of the pen", function()
+	it("declares SellBeast, ResolveFullPen and BuyUpgrade with their schema and rate", function()
+		local sell = Actions.SellBeast.args
+		expect((Schema.check(sell, { index = 1, species = "meadow_common" }))).toBe(true)
+		local golden = { index = 30, species = "meadow_rare", mutation = "Golden" }
+		expect((Schema.check(sell, golden))).toBe(true)
+		expect((Schema.check(sell, { index = 0, species = "meadow_common" }))).toBe(false)
+		expect((Schema.check(sell, { index = 31, species = "meadow_common" }))).toBe(false)
+		expect((Schema.check(sell, { index = 1.5, species = "meadow_common" }))).toBe(false)
+		local rainbow = { index = 1, species = "meadow_common", mutation = "Rainbow" }
+		expect((Schema.check(sell, rainbow))).toBe(false)
+		local resolve = Actions.ResolveFullPen.args
+		expect((Schema.check(resolve, { index = 0, species = "meadow_common" }))).toBe(true)
+		expect((Schema.check(resolve, { index = 31, species = "meadow_common" }))).toBe(false)
+		expect((Schema.check(Actions.BuyUpgrade.args, { name = "Feeder" }))).toBe(true)
+		expect((Schema.check(Actions.BuyUpgrade.args, { name = "Speed" }))).toBe(false)
+		for _, name in { "SellBeast", "ResolveFullPen", "BuyUpgrade" } do
+			expect(Actions[name].mutating).toBe(true)
+			expect(Actions[name].rate).toEqual({ 4, 2 })
+		end
+	end)
+
+	it("declares no CollectCoins: the server sees the plate itself (D62)", function()
+		expect(Actions.CollectCoins).toBeNil()
+	end)
+end)

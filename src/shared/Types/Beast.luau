@@ -14,6 +14,9 @@ export type Species = {
 	read coinsPerSecond: number,
 }
 
+-- A rare variant a beast may spawn with; it multiplies the coins the beast gives (decision D67).
+export type Mutation = "Golden" | "Crystal" | "Shadow"
+
 export type State = "Sleeping" | "Carried" | "Loose" | "Penned" | "Gone"
 
 export type Event =
@@ -29,7 +32,7 @@ export type Event =
 export type Record = {
 	id: string,
 	species: string,
-	mutation: string?,
+	mutation: Mutation?,
 	state: State,
 	position: Vector3,
 	-- The UserId of the player whose arms the beast is in; only while it is Carried.
@@ -47,4 +50,8 @@ export type Record = {
 local Rarities: { Rarity } = { "Common", "Uncommon", "Rare", "Epic", "Legendary" }
 table.freeze(Rarities)
 
-return { Rarities = Rarities }
+-- Every mutation, from the most common to the rarest.
+local Mutations: { Mutation } = { "Golden", "Crystal", "Shadow" }
+table.freeze(Mutations)
+
+return { Rarities = Rarities, Mutations = Mutations }

@@ -1,6 +1,9 @@
 --!strict
 -- Actions: every action a client can ask the server for. NetRouter refuses any name that is not
 -- declared here, and checks each call against what its entry says.
+local Beast = require(script.Parent.Parent.Parent.Types.Beast)
+local Economy = require(script.Parent.Parent.Parent.Types.Economy)
+local EconomyConfig = require(script.Parent.Parent.Parent.Config.Economy)
 local Schema = require(script.Parent.Schema)
 
 export type Action = {
@@ -11,6 +14,12 @@ export type Action = {
 	-- Whether it changes state: such an action needs an opId and never runs twice for the same one.
 	read mutating: boolean,
 }
+
+-- A beast of the pen as the client names it: the species and the mutation guard the index, and
+-- a handler reads `mutation` back as a Beast.Mutation once this check accepted it (decision D66).
+local species = Schema.id()
+-- Reason: Schema.enum takes plain strings; these lists hold only string literals.
+local mutation = Schema.optional(Schema.enum(Beast.Mutations :: { string }))
 
 local Actions: { [string]: Action } = {
 	Ping = { args = {}, rate = { 5, 5 }, mutating = false },
@@ -27,6 +36,35 @@ local Actions: { [string]: Action } = {
 	CalmCancel = { args = {}, rate = { 4, 2 }, mutating = false },
 	-- Turns Sprint on or off.
 	SprintSet = { args = { on = Schema.bool() }, rate = { 10, 2 }, mutating = false },
+	-- Sells the beast at `index` of the player's pen, from anywhere.
+	SellBeast = {
+		args = {
+			index = Schema.int(1, EconomyConfig.PenMax),
+			species = species,
+			mutation = mutation,
+		},
+		rate = { 4, 2 },
+		mutating = true,
+	},
+	-- With the pen full, in the own delivery zone: sells the beast that arrives (`index` 0) or the
+	-- one at `index` of the pen, to make room for it.
+	ResolveFullPen = {
+		args = {
+			index = Schema.int(0, EconomyConfig.PenMax),
+			species = species,
+			mutation = mutation,
+		},
+		rate = { 4, 2 },
+		mutating = true,
+	},
+	-- Buys the next level of an upgrade; the server works out the price.
+	BuyUpgrade = {
+		-- Reason: Schema.enum takes plain strings; these lists hold only string literals.
+		args = { name = Schema.enum(Economy.UpgradeNames :: { string }) },
+		rate = { 4, 2 },
+		mutating = true,
+	},
+	-- There is no CollectCoins: the server sees a player on their plate itself (decision D62).
 }
 
 for _, action in Actions do
