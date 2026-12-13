@@ -6,9 +6,6 @@ local Economy = require(script.Parent.Economy)
 local Mutations = require(script.Parent.Mutations)
 local Beast = require(script.Parent.Parent.Types.Beast)
 
--- Config/Mutations exports the type of one entry; this is the type of the whole table.
-type MutationsConfig = { [Beast.Mutation]: Mutations.MutationConfig }
-
 -- The biomes the world has, in the order a player reaches them.
 local BIOMES = table.freeze({ "Meadow", "Swamp", "Canyon" })
 -- The fields of a species that hold text, and those that hold a number above 0.
@@ -29,6 +26,9 @@ local ECONOMY_FIELDS = table.freeze({
 	"CheckpointSeconds",
 	"CalmChargesMax",
 })
+
+-- Config/Mutations exports the type of one entry; this is the type of the whole table.
+type MutationsConfig = { [Beast.Mutation]: Mutations.MutationConfig }
 
 local Validate = {}
 
@@ -57,7 +57,7 @@ local function fieldProblems(species: { [string]: unknown }, label: string): { s
 		end
 	end
 	local coins = species.coinsPerSecond
-	if isPositive(coins) and (coins :: number) % 1 ~= 0 then
+	if type(coins) == "number" and isPositive(coins) and coins % 1 ~= 0 then
 		-- A sale pays SellSeconds of it and the balance stays whole (decision D63).
 		table.insert(problems, `species {label}: coinsPerSecond must be a whole number`)
 	end

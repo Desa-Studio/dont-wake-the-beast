@@ -97,6 +97,7 @@ describe("Validate.species, between entries", function()
 end)
 
 -- The game's mutations with `name` replaced by `entry` (nil drops it); a test breaks what it needs.
+-- Reason: the copy breaks the type on purpose, as a broken Config would.
 local function mutationsWith(name: string, entry: { [string]: any }?): any
 	local copy: { [string]: any } = table.clone(Mutations) :: any
 	copy[name] = entry
@@ -128,6 +129,7 @@ describe("Validate.mutations and Validate.economy", function()
 	it(
 		"refuses an Economy number that is not positive, and a pen that starts above its max",
 		function()
+			-- Reason: the copy breaks the type on purpose, as a broken Config would.
 			local broken: any = table.clone(Economy)
 			broken.SellSeconds = 0
 			broken.PenStart = 40

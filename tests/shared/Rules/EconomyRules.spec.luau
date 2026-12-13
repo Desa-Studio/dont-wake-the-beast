@@ -70,6 +70,17 @@ describe("EconomyRules.accrued and settle", function()
 
 		expect(settled).toEqual({ value = 40, at = 110, rate = 5 })
 	end)
+
+	it("never moves the instant back, so no second is counted twice", function()
+		local state = uncollected(10, 100, 3)
+
+		local settled = EconomyRules.settle(state, 90, 5)
+		local coins, rest = EconomyRules.collect(state, 90)
+
+		expect(settled).toEqual({ value = 10, at = 100, rate = 5 })
+		expect(coins).toBe(10)
+		expect(rest).toEqual({ value = 0, at = 100, rate = 3 })
+	end)
 end)
 
 describe("EconomyRules.offline", function()

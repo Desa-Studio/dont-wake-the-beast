@@ -52,9 +52,15 @@ function EconomyRules.accrued(state: Uncollected, now: number): number
 	return state.value + state.rate * math.max(0, now - state.at)
 end
 
+-- The instant a state rewritten at `now` starts from: never before `state.at`, so a `now` behind it
+-- does not count the seconds between them twice.
+local function settledAt(state: Uncollected, now: number): number
+	return math.max(now, state.at)
+end
+
 -- The coins accrued until `now`, making `rate` coins per second from then on.
 function EconomyRules.settle(state: Uncollected, now: number, rate: number): Uncollected
-	return make(EconomyRules.accrued(state, now), now, rate)
+	return make(EconomyRules.accrued(state, now), settledAt(state, now), rate)
 end
 
 -- What a pen making `rate` coins per second made between `last` and `now` (Unix time), for at
@@ -70,7 +76,7 @@ end
 function EconomyRules.collect(state: Uncollected, now: number): (number, Uncollected)
 	local total = EconomyRules.accrued(state, now)
 	local whole = math.floor(total)
-	return whole, make(total - whole, now, state.rate)
+	return whole, make(total - whole, settledAt(state, now), state.rate)
 end
 
 -- What selling a beast pays: SellSeconds of what the beast itself makes, without Feeder or passes,
