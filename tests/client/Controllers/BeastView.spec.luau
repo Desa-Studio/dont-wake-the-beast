@@ -10,7 +10,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 local afterEach = JestGlobals.afterEach
@@ -24,7 +24,7 @@ local jest = JestGlobals.jest
 -- the beasts the game's own server puts in Meadow, which share this DataModel.
 local HERE = Vector3.new(3000, 3, 3000)
 
-local BeastView: Context.BeastViewController
+local BeastView: ClientContext.BeastViewController
 -- What the server put in the world, and where BeastView draws.
 local serverRoot: Folder
 local viewRoot: Folder
@@ -34,7 +34,7 @@ local cameraPosition: Vector3?
 local made = 0
 
 local function boot()
-	local deps: Context.ClientDeps = {
+	local deps: ClientContext.ClientDeps = {
 		net = {
 			invokeAction = function(): unknown
 				return nil

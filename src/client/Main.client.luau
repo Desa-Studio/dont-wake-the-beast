@@ -8,7 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local Controllers = script.Parent.Controllers
 local BeastView = require(Controllers.BeastView)
@@ -41,7 +41,7 @@ end
 
 -- What the controllers receive from outside; tests replace these with doubles. `Net.client`
 -- waits here, before the lifecycle, for the remotes the server created.
-local deps: Context.ClientDeps = {
+local deps: ClientContext.ClientDeps = {
 	net = Net.client(),
 	-- The engine reads a player's input from the actions that hang from that Player.
 	inputOwner = localPlayer,
@@ -64,7 +64,7 @@ local deps: Context.ClientDeps = {
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
 -- ClientContext has no module; Lifecycle fails at boot when MODULES does not build exactly this.
-local expected: Context.ClientContext = {
+local expected: ClientContext.ClientContext = {
 	deps = deps,
 	NetClient = NetClient,
 	ClientState = ClientState,

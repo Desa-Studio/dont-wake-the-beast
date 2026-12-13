@@ -12,11 +12,16 @@ export type Block = {
 
 export type BeastLookConfig = {
 	read Blocks: { Block },
+	read Material: Enum.Material,
 	-- How close to the camera a sleeping beast shows its Zzz.
 	read ZzzDistance: number,
 	-- How far above the body the Zzz floats, and its size.
 	read ZzzLift: number,
 	read ZzzSize: Vector2,
+	read ZzzFont: Font,
+	read ZzzColor: Color3,
+	read ZzzStroke: Color3,
+	read ZzzStrokeThickness: number,
 	-- How often the client looks again at which beasts snore and which one is in reach.
 	read ViewCheckSeconds: number,
 	-- Where a carried beast sits, from its carrier's root part: up at the chest, in front.
@@ -70,9 +75,15 @@ table.freeze(Blocks)
 -- Provisional: a first look for the grey world, until the art pass.
 local BeastLook: BeastLookConfig = table.freeze({
 	Blocks = Blocks,
+	Material = Enum.Material.SmoothPlastic,
 	ZzzDistance = 60,
 	ZzzLift = 3,
 	ZzzSize = Vector2.new(3, 1.5),
+	-- The font and colors of the HUD, so the Zzz reads as part of the interface.
+	ZzzFont = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy),
+	ZzzColor = Color3.fromRGB(255, 255, 255),
+	ZzzStroke = Color3.fromRGB(12, 20, 26),
+	ZzzStrokeThickness = 2,
 	ViewCheckSeconds = 0.25,
 	CarryOffset = Vector3.new(0, 0.5, -3),
 })

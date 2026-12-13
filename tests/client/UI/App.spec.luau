@@ -7,7 +7,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 local afterEach = JestGlobals.afterEach
@@ -26,7 +26,7 @@ type Handlers = LayersTypes.Handlers
 -- A landscape phone: the Galaxy A06 the interface was checked on, in real pixels.
 local PHONE = Vector2.new(705, 338)
 
-local App: Context.AppInterface
+local App: ClientContext.AppInterface
 local Toast: typeof(require(UI.Primitives.Toast))
 local Layers: typeof(require(UI.Primitives.Layers))
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
@@ -34,7 +34,7 @@ local guiRoot: Folder
 local inputOwner: Folder
 local frame: Packages.Signal<number>
 
-local function depsWithoutFrame(root: Instance?): Context.ClientDeps
+local function depsWithoutFrame(root: Instance?): ClientContext.ClientDeps
 	return {
 		net = {
 			invokeAction = function(): unknown
@@ -52,7 +52,7 @@ local function depsWithoutFrame(root: Instance?): Context.ClientDeps
 	}
 end
 
-local function depsWith(root: Instance?): Context.ClientDeps
+local function depsWith(root: Instance?): ClientContext.ClientDeps
 	return {
 		net = {
 			invokeAction = function(): unknown
@@ -72,7 +72,7 @@ local function depsWith(root: Instance?): Context.ClientDeps
 end
 
 -- Boots App with the controllers and the state its screens use, in the order of Main.
-local function bootClient(deps: Context.ClientDeps)
+local function bootClient(deps: ClientContext.ClientDeps)
 	Lifecycle.run({
 		require(Client.Controllers.NetClient),
 		require(Client.State.ClientState),
@@ -209,7 +209,7 @@ end)
 
 -- Builds the gallery on a layer the size a landscape phone gives it, and returns the gallery,
 -- the layer and the handlers of each button, by name, caught on their way to Layers.wire.
-local function galleryOnPhone(): (Context.ScreenHandle, Frame, { [string]: Handlers })
+local function galleryOnPhone(): (ClientContext.ScreenHandle, Frame, { [string]: Handlers })
 	local Gallery = require(UI.Gallery)
 	local wire = jest.spyOn(Layers, "wire")
 	local ctx = Lifecycle.run({ App }, depsWith(nil))

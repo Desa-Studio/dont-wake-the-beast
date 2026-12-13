@@ -1,10 +1,10 @@
 --!strict
 -- BeastBlocks: builds the local drawing of a beast, a few blocks in its look, and the Zzz that
--- floats over it while it sleeps. Only the client sees what this builds.
+-- floats over it while it sleeps. Only the client sees what this builds. BeastView owns it and
+-- hands drawings to Carry through `ctx`.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
-local Theme = require(script.Parent.Parent.Theme)
 
 local ZZZ_TEXT = "Zzz"
 
@@ -16,7 +16,7 @@ local function block(spec: BeastLook.Block, parent: Model): BasePart
 	part.Name = spec.Name
 	part.Size = spec.Size
 	part.Color = spec.Color
-	part.Material = Enum.Material.SmoothPlastic
+	part.Material = BeastLook.Material
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
@@ -38,11 +38,11 @@ local function zzzOf(adornee: BasePart): BillboardGui
 	label.Size = UDim2.fromScale(1, 1)
 	label.Text = ZZZ_TEXT
 	label.TextScaled = true
-	label.FontFace = Theme.Fonts.Hud
-	label.TextColor3 = Theme.Colors.White
+	label.FontFace = BeastLook.ZzzFont
+	label.TextColor3 = BeastLook.ZzzColor
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = Theme.Colors.StrokeDark
-	stroke.Thickness = Theme.Sizes.Text.small.Stroke
+	stroke.Color = BeastLook.ZzzStroke
+	stroke.Thickness = BeastLook.ZzzStrokeThickness
 	stroke.Parent = label
 	label.Parent = gui
 	gui.Adornee = adornee

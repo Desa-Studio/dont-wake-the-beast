@@ -5,7 +5,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -16,14 +16,14 @@ local jest = JestGlobals.jest
 -- One firing of a `changed` signal; `value` is absent when the key was cleared.
 type Change = { value: unknown }
 
-local ClientState: Context.ClientState
+local ClientState: ClientContext.ClientState
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 -- What ClientState handed to the transport: where a message from the server comes in.
 local deliver: ((payload: unknown) -> ())?
 local listening: boolean
 
 local function boot()
-	local deps: Context.ClientDeps = {
+	local deps: ClientContext.ClientDeps = {
 		net = {
 			invokeAction = function(): unknown
 				return nil

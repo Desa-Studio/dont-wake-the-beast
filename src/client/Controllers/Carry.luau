@@ -9,11 +9,10 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local BeastBlocks = require(script.Parent.Parent.UI.World.BeastBlocks)
 
-type ClientContext = Context.ClientContext
+type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
 
 -- Where the local capture is. `starting` waits for the server's ok, `holding` counts the hold,
@@ -111,14 +110,19 @@ local function finish()
 			return
 		end
 		reset()
+		-- After a refusal the server may still hold the capture; no_capture says it holds none.
+		if not result.ok and result.code ~= "no_capture" then
+			ctx.NetClient.request("CaptureCancel", {})
+		end
 	end)
 end
 
 local function sendStart(token: number, beastId: string)
 	local result = ctx.NetClient.request("CaptureStart", { beastId = beastId })
 	if capture.token ~= token or capture.phase ~= "starting" then
-		-- Released while the start was on its way: the server may be holding a capture now.
-		if result.ok then
+		-- Released while the start was on its way: the server may be holding a capture now. A
+		-- newer capture in progress has replaced it there, and a cancel would end that one.
+		if result.ok and capture.phase == "idle" then
 			ctx.NetClient.request("CaptureCancel", {})
 		end
 		return
@@ -207,10 +211,21 @@ local function pickUp()
 	end
 	for model, carrier in ctx.BeastView.carried() do
 		if held[model] == nil and rootOf(carrier) then
-			local drawing = BeastBlocks.build(model.Name)
+			local drawing = ctx.BeastView.buildDrawing(model.Name)
 			connections:Add(drawing)
 			drawing.Parent = worldRoot
 			held[model] = { drawing = drawing, carrier = carrier }
+		end
+	end
+end
+
+-- Gives up a capture whose beast is no longer the one in reach, or whose player has no
+-- character: the hold would only end in a refusal.
+local function checkReach()
+	local phase = capture.phase
+	if phase == "starting" or phase == "holding" then
+		if ctx.BeastView.nearestCapturable() ~= capture.beastId then
+			Carry.endCapture()
 		end
 	end
 end
@@ -219,13 +234,14 @@ end
 -- per second.
 local function step(seconds: number)
 	debug.profilebegin("Carry")
-	stepCapture()
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
+		checkReach()
 		pickUp()
 		evaluate()
 	end
+	stepCapture()
 	follow()
 	debug.profileend()
 end
@@ -237,12 +253,12 @@ end
 
 -- Listens to the Capture action and to the cargo, and starts the loop.
 function Carry.start()
-	connections:Connect(ctx.Input.ActionBegan, function(action: Context.GameAction)
+	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
 		if action == "Capture" then
 			Carry.beginCapture()
 		end
 	end)
-	connections:Connect(ctx.Input.ActionEnded, function(action: Context.GameAction)
+	connections:Connect(ctx.Input.ActionEnded, function(action: ClientContext.GameAction)
 		if action == "Capture" then
 			Carry.endCapture()
 		end
@@ -268,6 +284,6 @@ function Carry.canCapture(): boolean
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
-local controller: Context.CarryController = Carry
+local controller: ClientContext.CarryController = Carry
 
 return controller

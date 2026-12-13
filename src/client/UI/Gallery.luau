@@ -4,7 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Assets = require(script.Parent.Assets)
 local Theme = require(script.Parent.Theme)
@@ -17,6 +17,7 @@ local ProgressBar = require(script.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Primitives.Toast)
 local Window = require(script.Parent.Primitives.Window)
 
+type ScreenHandle = ClientContext.ScreenHandle
 type Trove = Packages.Trove
 
 local WINDOW_SIZE = Vector2.new(1000, 580)
@@ -167,7 +168,7 @@ end
 
 -- Builds the gallery under `parent`: a button at the left edge that opens a window with every
 -- piece, which its close button closes. Closed by default, so it stays out of the way of play.
-function Gallery.build(parent: Instance, _ctx: Context.ClientContext): Context.ScreenHandle
+function Gallery.build(parent: Instance, _ctx: ClientContext.ClientContext): ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Instance.new("Frame"))
 	root.Name = "Gallery"

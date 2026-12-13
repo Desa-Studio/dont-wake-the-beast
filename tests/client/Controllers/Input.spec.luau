@@ -6,7 +6,9 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -15,7 +17,7 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
-local ACTIONS: { Context.GameAction } = { "Capture", "Sprint", "Calm" }
+local ACTIONS: { ClientContext.GameAction } = { "Capture", "Sprint", "Calm" }
 -- The config is a record of fixed fields; the tests walk it by action name.
 local BINDINGS: { [string]: InputConfig.Binding } = {
 	Capture = InputConfig.Capture,
@@ -23,7 +25,7 @@ local BINDINGS: { [string]: InputConfig.Binding } = {
 	Calm = InputConfig.Calm,
 }
 
-local Input: Context.InputController
+local Input: ClientContext.InputController
 local owner: Folder
 local began: { string }
 local ended: { string }
@@ -63,10 +65,10 @@ beforeEach(function()
 	owner.Parent = ReplicatedStorage
 	began, ended = {}, {}
 	Lifecycle.run({ Input }, { inputOwner = owner })
-	Input.ActionBegan:Connect(function(action: Context.GameAction)
+	Input.ActionBegan:Connect(function(action: ClientContext.GameAction)
 		table.insert(began, action)
 	end)
-	Input.ActionEnded:Connect(function(action: Context.GameAction)
+	Input.ActionEnded:Connect(function(action: ClientContext.GameAction)
 		table.insert(ended, action)
 	end)
 end)
@@ -127,4 +129,33 @@ describe("Input signals", function()
 			end
 		end
 	)
+end)
+
+describe("Input.release", function()
+	it("lets go of an action that a binding still holds down", function()
+		local binding = Instance.new("InputBinding")
+		binding.Type = Enum.InputBindingType.Scriptable
+		binding.Parent = actionOf("Capture")
+		binding:Fire(true)
+		task.wait()
+
+		Input.release("Capture")
+		-- The engine delivers the release a few resumption points later.
+		Stage.waitFor(function()
+			return #ended > 0
+		end)
+
+		expect(began).toEqual({ "Capture" })
+		expect(ended).toEqual({ "Capture" })
+		binding:Destroy()
+	end)
+
+	it("does nothing to an action nobody holds", function()
+		Input.release("Capture")
+		local released = Stage.waitFor(function()
+			return #ended > 0
+		end)
+
+		expect(released).toBe(false)
+	end)
 end)

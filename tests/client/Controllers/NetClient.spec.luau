@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
 local beforeEach = JestGlobals.beforeEach
@@ -18,7 +19,7 @@ type Sent = { name: string, args: Context.ActionArgs, opId: string }
 
 local SERVER_ERROR = { ok = false, code = "server_error" }
 
-local NetClient: Context.NetClientController
+local NetClient: ClientContext.NetClientController
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 local sent: { Sent }
 -- What the fake server does with a call: its return travels back, and it may throw.
@@ -31,7 +32,7 @@ local function respondWith(answer: unknown)
 end
 
 local function boot()
-	local deps: Context.ClientDeps = {
+	local deps: ClientContext.ClientDeps = {
 		net = {
 			invokeAction = function(name: string, args: Context.ActionArgs, opId: string): unknown
 				table.insert(sent, { name = name, args = args, opId = opId })

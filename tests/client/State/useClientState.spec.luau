@@ -5,7 +5,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -23,8 +23,8 @@ local useClientState: typeof(require(State.useClientState))
 local deliver: ((payload: unknown) -> ())?
 local calls: { Call }
 
-local function boot(clientState: Context.ClientState)
-	local deps: Context.ClientDeps = {
+local function boot(clientState: ClientContext.ClientState)
+	local deps: ClientContext.ClientDeps = {
 		net = {
 			invokeAction = function(): unknown
 				return nil

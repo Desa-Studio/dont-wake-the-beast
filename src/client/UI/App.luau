@@ -6,15 +6,15 @@ local RunService = game:GetService("RunService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Gallery = require(script.Parent.Gallery)
 local CaptureButton = require(script.Parent.Hud.CaptureButton)
 local Motion = require(script.Parent.Motion)
 local Toast = require(script.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Theme)
 
-type ClientContext = Context.ClientContext
-type Screen = Context.Screen
+type ClientContext = ClientContext.ClientContext
+type Screen = ClientContext.Screen
 
 type LayerSpec = { read Name: string, read Order: number }
 
@@ -36,7 +36,7 @@ local screens: { Screen } = {
 	{
 		name = "Toasts",
 		layer = "panel",
-		build = function(parent: Instance, _ctx: ClientContext): Context.ScreenHandle
+		build = function(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
 			return Toast.new(parent, {})
 		end,
 	},
@@ -145,6 +145,6 @@ function App.start()
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
-local app: Context.AppInterface = App
+local app: ClientContext.AppInterface = App
 
 return app

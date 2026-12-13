@@ -4,12 +4,13 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 
 type ActionArgs = Context.ActionArgs
 type ActionResult = Context.ActionResult
-type ClientContext = Context.ClientContext
+type ClientContext = ClientContext.ClientContext
 
 local SCOPE = "NetClient"
 
@@ -64,6 +65,6 @@ function NetClient.request(name: string, args: ActionArgs?): ActionResult
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
-local controller: Context.NetClientController = NetClient
+local controller: ClientContext.NetClientController = NetClient
 
 return controller

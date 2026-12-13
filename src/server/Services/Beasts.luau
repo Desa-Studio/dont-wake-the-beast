@@ -107,6 +107,11 @@ local function showState(record: Record)
 		body.CanTouch = lying
 		body.CanQuery = lying
 	end
+	-- A carried beast's model stays where it was caught, so the world would stream it out for
+	-- its own carrier as they walk away: it goes to every client while it is carried.
+	model.ModelStreamingMode = if record.state == "Carried"
+		then Enum.ModelStreamingMode.Persistent
+		else Enum.ModelStreamingMode.Default
 	-- A beast in a pen is not in the world any more.
 	model.Parent = if VISIBLE[record.state] then folder else nil
 end

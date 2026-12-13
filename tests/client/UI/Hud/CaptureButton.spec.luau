@@ -6,7 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -18,18 +18,20 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local HOLD = TripConfig.CaptureHoldSeconds
+local PLACE = require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme).Sizes.CaptureButton
 
 local harness: ClientHarness.Harness
-local ctx: Context.ClientContext
+local ctx: ClientContext.ClientContext
 local stage: ScreenGui
-local screen: Context.ScreenHandle
+local screen: ClientContext.ScreenHandle
+local CaptureButton: typeof(require(StarterPlayer.StarterPlayerScripts.Client.UI.Hud.CaptureButton))
 
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
 	ctx = ClientHarness.boot(harness)
 	stage = Stage.mount()
-	local CaptureButton = require(StarterPlayer.StarterPlayerScripts.Client.UI.Hud.CaptureButton)
+	CaptureButton = require(StarterPlayer.StarterPlayerScripts.Client.UI.Hud.CaptureButton)
 	screen = CaptureButton.build(stage, ctx)
 end)
 
@@ -91,5 +93,53 @@ describe("CaptureButton hold", function()
 			bound = bound or (child:IsA("InputBinding") and child.UIButton == button)
 		end
 		expect(bound).toBe(true)
+	end)
+end)
+
+describe("CaptureButton under a finger", function()
+	it("lets go of the Capture action when it hides, so a hidden button cannot hold it", function()
+		beastInReach()
+		local ended = 0
+		ctx.Input.ActionEnded:Connect(function(action: ClientContext.GameAction)
+			ended += if action == "Capture" then 1 else 0
+		end)
+		local action = harness.inputOwner:FindFirstChild("Capture", true)
+		assert(action, "expected the Capture action")
+		local finger = Instance.new("InputBinding")
+		finger.Type = Enum.InputBindingType.Scriptable
+		finger.Parent = action
+		finger:Fire(true)
+		task.wait()
+
+		harness.ownPosition = harness.here + Vector3.new(40, 0, 0)
+		ClientHarness.check(harness)
+
+		expect(root().Visible).toBe(false)
+		expect(Stage.waitFor(function()
+			return ended > 0
+		end)).toBe(true)
+		finger:Destroy()
+	end)
+end)
+
+describe("CaptureButton placement", function()
+	it("keeps to the margin when the player does not play by touch", function()
+		expect(CaptureButton.clearance(Enum.PreferredInput.KeyboardAndMouse, nil)).toBe(
+			PLACE.Margin
+		)
+		expect(CaptureButton.clearance(Enum.PreferredInput.Gamepad, nil)).toBe(PLACE.Margin)
+	end)
+
+	it("sits above Roblox's jump button on touch, measured from it", function()
+		-- The jump button's top is 160 real px above the bottom of a layer scaled to 0.8.
+		local jump = { top = 178, layerBottom = 338, scale = 0.8 }
+
+		local clearance = CaptureButton.clearance(Enum.PreferredInput.Touch, jump)
+
+		expect(clearance).toBe(160 / 0.8 + PLACE.Gap)
+	end)
+
+	it("falls back to the Theme clearance on touch when there is no jump button", function()
+		expect(CaptureButton.clearance(Enum.PreferredInput.Touch, nil)).toBe(PLACE.TouchClearance)
 	end)
 end)

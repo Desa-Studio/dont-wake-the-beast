@@ -6,7 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Signal = require(ReplicatedStorage.Packages.Signal)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -37,7 +37,7 @@ local ProgressBar: typeof(require(Primitives.ProgressBar))
 local Toast: typeof(require(Primitives.Toast))
 local Window: typeof(require(Primitives.Window))
 local Layers: typeof(require(Primitives.Layers))
-local App: Context.AppInterface
+local App: ClientContext.AppInterface
 local Motion: typeof(require(UI.Motion))
 local root: ScreenGui
 local frame: Packages.Signal<number>

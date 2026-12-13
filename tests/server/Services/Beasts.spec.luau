@@ -222,6 +222,24 @@ describe("Beasts carried", function()
 	end)
 end)
 
+describe("Beasts carried streaming", function()
+	it(
+		"keeps a carried beast streamed to every client, and lets it stream again once down",
+		function()
+			boot(true)
+			local id = Beasts.spawn(SPECIES, Vector3.zero)
+			local model = root:FindFirstChild(id, true)
+			assert(model and model:IsA("Model"), "expected a model for the beast")
+
+			Beasts.apply(id, "Captured")
+			expect(model.ModelStreamingMode).toBe(Enum.ModelStreamingMode.Persistent)
+
+			Beasts.apply(id, "Escaped")
+			expect(model.ModelStreamingMode).toBe(Enum.ModelStreamingMode.Default)
+		end
+	)
+end)
+
 describe("Beasts at start", function()
 	it("puts six sleeping beasts of the sprint's species in Meadow", function()
 		boot(false)

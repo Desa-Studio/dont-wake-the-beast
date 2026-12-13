@@ -10,11 +10,11 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local BeastBlocks = require(script.Parent.Parent.UI.World.BeastBlocks)
+local BeastBlocks = require(script.BeastBlocks)
 
-type ClientContext = Context.ClientContext
+type ClientContext = ClientContext.ClientContext
 
 local TAG = "Beast"
 local BODY_NAME = "Body"
@@ -210,7 +210,14 @@ function BeastView.carried(): { [Model]: number }
 	return found
 end
 
+-- A new block drawing of a beast, named `name` and without a parent: the caller owns it. Carry
+-- draws the carried beasts with it.
+function BeastView.buildDrawing(name: string): Model
+	local drawing = BeastBlocks.build(name)
+	return drawing
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
-local controller: Context.BeastViewController = BeastView
+local controller: ClientContext.BeastViewController = BeastView
 
 return controller

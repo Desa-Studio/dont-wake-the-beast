@@ -7,14 +7,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Input)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
-type ClientContext = Context.ClientContext
-type GameAction = Context.GameAction
+type ClientContext = ClientContext.ClientContext
+type GameAction = ClientContext.GameAction
 type Signal<T...> = Packages.Signal<T...>
 
 local CONTEXT_NAME = "GameActions"
+-- How long a release binding stays, long enough for the engine to read it.
+local RELEASE_SECONDS = 1
 
 local actionBegan: Signal<GameAction> = Signal.new()
 local actionEnded: Signal<GameAction> = Signal.new()
@@ -85,7 +87,25 @@ function Input.bindButton(action: GameAction, button: GuiButton)
 	binding.Parent = target
 end
 
+-- Lets go of `action` if anything holds it down; ActionEnded fires then. The interface calls this
+-- when it hides the button of an action, which may be under a finger at that moment.
+function Input.release(action: GameAction)
+	local target = actions[action]
+	if target == nil then
+		return
+	end
+	-- A binding that only code fires: a new one firing false lets go of the action whatever
+	-- binding pressed it, which a button hidden under a finger may never do.
+	local releaser = Instance.new("InputBinding")
+	releaser.Name = "Release"
+	releaser.Type = Enum.InputBindingType.Scriptable
+	releaser.Parent = target
+	releaser:Fire(false)
+	-- Kept until the engine has read it.
+	task.delay(RELEASE_SECONDS, releaser.Destroy, releaser)
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
-local controller: Context.InputController = Input
+local controller: ClientContext.InputController = Input
 
 return controller

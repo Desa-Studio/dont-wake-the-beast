@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
 local afterEach = JestGlobals.afterEach
@@ -22,7 +22,7 @@ local HOLD = TripConfig.CaptureHoldSeconds
 local LATENCY = 0.5
 
 local harness: ClientHarness.Harness
-local ctx: Context.ClientContext
+local ctx: ClientContext.ClientContext
 local progress: { number }
 
 beforeEach(function()
@@ -150,7 +150,8 @@ describe("Carry capture retry", function()
 		ClientHarness.advance(harness, TripConfig.CaptureRetrySeconds)
 
 		local names = ClientHarness.sentNames(harness)
-		expect(names).toEqual({ "CaptureStart", "CaptureFinish", "CaptureFinish" })
+		-- The server still holds the capture after a too_soon: the last one is cancelled there.
+		expect(names).toEqual({ "CaptureStart", "CaptureFinish", "CaptureFinish", "CaptureCancel" })
 		expect(harness.sent[2].opId).never.toBe(harness.sent[3].opId)
 		expect(progress[#progress]).toBe(0)
 	end)
@@ -208,6 +209,93 @@ describe("Carry capture edges", function()
 		ClientHarness.advance(harness, TripConfig.LooseHoldSeconds)
 
 		expect(ClientHarness.sentNames(harness)).toEqual({ "CaptureStart", "CaptureFinish" })
+	end)
+end)
+
+-- Makes the fake server hold every CaptureStart until the test lets its answer go, and returns
+-- the waiting answers in the order they were asked.
+local function holdStarts(): { thread }
+	local waiting: { thread } = {}
+	harness.answers.CaptureStart = function()
+		table.insert(waiting, coroutine.running())
+		coroutine.yield()
+		return { ok = true, value = true }
+	end
+	return waiting
+end
+
+describe("Carry capture stale answers", function()
+	it("does not cancel a newer capture when the ok of a released one arrives late", function()
+		beastInReach()
+		local waiting = holdStarts()
+
+		ctx.Carry.beginCapture()
+		ctx.Carry.endCapture()
+		ctx.Carry.beginCapture()
+		task.spawn(waiting[1])
+		task.spawn(waiting[2])
+		ClientHarness.advance(harness, HOLD)
+
+		local names = ClientHarness.sentNames(harness)
+		expect(names).toEqual({ "CaptureStart", "CaptureStart", "CaptureFinish" })
+	end)
+end)
+
+-- Answers every CaptureFinish with the failure `code`.
+local function refuseFinish(code: string)
+	harness.answers.CaptureFinish = function()
+		return { ok = false, code = code }
+	end
+end
+
+describe("Carry capture refused at the finish", function()
+	it("cancels on the server when CaptureFinish is refused", function()
+		beastInReach()
+		refuseFinish("too_far")
+
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, HOLD)
+
+		local names = ClientHarness.sentNames(harness)
+		expect(names).toEqual({ "CaptureStart", "CaptureFinish", "CaptureCancel" })
+	end)
+
+	it("sends no cancel when the server already holds no capture", function()
+		beastInReach()
+		refuseFinish("no_capture")
+
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, HOLD)
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CaptureStart", "CaptureFinish" })
+	end)
+end)
+
+describe("Carry capture when things change", function()
+	it("cancels the hold when the beast is no longer in reach", function()
+		beastInReach()
+
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, HOLD / 4)
+		harness.ownPosition = harness.here + Vector3.new(40, 0, 0)
+		ClientHarness.check(harness)
+		ClientHarness.advance(harness, HOLD)
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CaptureStart", "CaptureCancel" })
+		expect(progress[#progress]).toBe(0)
+	end)
+
+	it("cancels the hold when the local character goes", function()
+		beastInReach()
+
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, HOLD / 4)
+		harness.ownPosition = nil
+		ClientHarness.check(harness)
+		ClientHarness.advance(harness, HOLD)
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CaptureStart", "CaptureCancel" })
+		expect(progress[#progress]).toBe(0)
 	end)
 end)
 

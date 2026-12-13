@@ -1,17 +1,20 @@
 --!strict
 -- CaptureButton: the HUD button that captures the beast in reach, with a bar over it that fills
 -- over the hold. It shows only while Carry has something to capture. The button belongs to the
--- Capture action of Input, so a touch goes the same way as E and ButtonX.
+-- Capture action of Input, so a touch goes the same way as E and ButtonX. On a touch screen it
+-- sits above Roblox's jump button, which holds the bottom-right corner there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 
-type ClientContext = Context.ClientContext
+type ClientContext = ClientContext.ClientContext
 
 local NAME = "CaptureButton"
 local TEXT = "Capture"
@@ -21,24 +24,57 @@ local SIZES = Theme.Sizes
 local PLACE = SIZES.CaptureButton
 local BUTTON_SIZE = SIZES.Buttons[STYLE].Size
 local BAR_SIZE = SIZES.Bar.Size
+-- Where Roblox's touch controls draw the jump button, under the PlayerGui.
+local JUMP_PATH = { "TouchGui", "TouchControlFrame", "JumpButton" }
+
+-- Roblox's jump button as the HUD layer sees it: its top and the layer's bottom in real px, and
+-- the scale of the layer.
+export type JumpButton = { read top: number, read layerBottom: number, read scale: number }
 
 local CaptureButton = {}
+
+-- How far above the bottom of the HUD layer the button sits, in layer px, for a player whose
+-- preferred input is `preferred`, with Roblox's jump button where `jump` says, if it is drawn.
+function CaptureButton.clearance(preferred: Enum.PreferredInput, jump: JumpButton?): number
+	if preferred ~= Enum.PreferredInput.Touch then
+		return PLACE.Margin
+	end
+	if jump == nil then
+		return PLACE.TouchClearance
+	end
+	local above = (jump.layerBottom - jump.top) / jump.scale + PLACE.Gap
+	return math.max(above, PLACE.Margin)
+end
+
+-- Measures Roblox's jump button against `layer`, the root of the HUD, or nil when it is not drawn.
+local function jumpOf(guiRoot: Instance?, layer: Instance): JumpButton?
+	local found: Instance? = guiRoot
+	for _, name in JUMP_PATH do
+		found = found and found:FindFirstChild(name)
+	end
+	local scale = layer:FindFirstChildWhichIsA("UIScale")
+	if not (found and found:IsA("GuiObject") and found.Visible and layer:IsA("GuiObject")) then
+		return nil
+	end
+	return {
+		top = found.AbsolutePosition.Y,
+		layerBottom = layer.AbsolutePosition.Y + layer.AbsoluteSize.Y,
+		scale = if scale then scale.Scale else 1,
+	}
+end
 
 -- The frame that holds the button and its bar, for the bottom-right corner of the HUD.
 local function buildRoot(): Frame
 	local root = Layers.frame(NAME, nil)
 	root.AnchorPoint = Vector2.new(1, 1)
-	root.Position = UDim2.new(1, -PLACE.Margin, 1, -PLACE.Margin)
 	local width = math.max(BUTTON_SIZE.X, BAR_SIZE.X)
 	root.Size = UDim2.fromOffset(width, BUTTON_SIZE.Y + PLACE.Gap + BAR_SIZE.Y)
 	root.Visible = false
 	return root
 end
 
--- Builds the button under `parent`, the root of the HUD, and returns its handle.
-function CaptureButton.build(parent: Instance, ctx: ClientContext): Context.ScreenHandle
-	local trove = Trove.new()
-	local root: Frame = trove:Add(buildRoot())
+-- The button and the bar of the hold inside `root`, owned by `trove`.
+local function buildPieces(root: Frame, trove: Packages.Trove): (Button.Handle, ProgressBar.Handle)
 	local button = Button.new(root, {
 		text = TEXT,
 		theme = BUTTON_THEME,
@@ -53,20 +89,40 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): Context.Scre
 	Layers.own(trove, bar)
 	bar.instance.AnchorPoint = Vector2.new(0.5, 0)
 	bar.instance.Position = UDim2.fromScale(0.5, 0)
+	return button, bar
+end
 
+-- Builds the button under `parent`, the root of the HUD, and returns its handle.
+function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local root: Frame = trove:Add(buildRoot())
+	local button, bar = buildPieces(root, trove)
 	local function showProgress(value: number)
 		bar.setValue(value)
 		bar.instance.Visible = value > 0
 	end
-	showProgress(0)
+	local function place()
+		local jump = jumpOf(ctx.deps.guiRoot, parent)
+		local clearance = CaptureButton.clearance(UserInputService.PreferredInput, jump)
+		root.Position = UDim2.new(1, -PLACE.Margin, 1, -clearance)
+	end
 	ctx.Input.bindButton("Capture", button.instance)
 	trove:Connect(ctx.Carry.CaptureProgress, showProgress)
 	trove:Connect(ctx.Carry.CapturableChanged, function(can: boolean)
 		root.Visible = can
+		if can then
+			-- The touch controls may have come or moved since the button last showed.
+			place()
+		else
+			-- A finger may be on the button: hidden, it might never tell the action it let go.
+			ctx.Input.release("Capture")
+		end
 	end)
+	trove:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), place)
+	showProgress(0)
+	place()
 	root.Visible = ctx.Carry.canCapture()
 	root.Parent = parent
-
 	return table.freeze({
 		instance = root,
 		destroy = function()

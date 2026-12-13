@@ -7,10 +7,11 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local StateKeys = require(ReplicatedStorage.Shared.Infra.StateKeys)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
-type ClientContext = Context.ClientContext
+type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
 
 local SCOPE = "ClientState"
@@ -105,6 +106,6 @@ function ClientState.changed(key: string): Signal<unknown>
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
-local module: Context.ClientState = ClientState
+local module: ClientContext.ClientState = ClientState
 
 return module

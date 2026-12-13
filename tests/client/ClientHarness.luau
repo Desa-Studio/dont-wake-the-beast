@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
@@ -82,7 +83,7 @@ local function transportOf(harness: Harness): Context.ClientTransport
 	}
 end
 
-function ClientHarness.deps(harness: Harness): Context.ClientDeps
+function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	return {
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
@@ -104,7 +105,7 @@ function ClientHarness.deps(harness: Harness): Context.ClientDeps
 end
 
 -- Boots every client module but App, in the order of Main, and returns their context.
-function ClientHarness.boot(harness: Harness): Context.ClientContext
+function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 	local Client = StarterPlayer.StarterPlayerScripts.Client
 	local modules: { Lifecycle.Module } = {
 		require(Client.Controllers.NetClient),
