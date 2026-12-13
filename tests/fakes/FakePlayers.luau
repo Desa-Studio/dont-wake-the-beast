@@ -13,6 +13,8 @@ FakePlayers.__index = FakePlayers
 type Fields = {
 	PlayerAdded: Signal<Player>,
 	PlayerRemoving: Signal<Player>,
+	-- The WalkSpeed a new character comes with, like StarterPlayer.CharacterWalkSpeed of a place.
+	characterWalkSpeed: number,
 	_players: { Player },
 	_kicks: { [Player]: string },
 }
@@ -26,6 +28,7 @@ function FakePlayers.new(): FakePlayers
 	return setmetatable({
 		PlayerAdded = playerAdded,
 		PlayerRemoving = playerRemoving,
+		characterWalkSpeed = 16,
 		_players = {},
 		_kicks = {},
 	}, FakePlayers)
@@ -62,7 +65,7 @@ end
 
 -- Gives `player` a new character, with a Humanoid and a root part at `position`, and fires the
 -- player's CharacterAdded. The character it replaces is destroyed, as on a respawn.
-function FakePlayers.spawn(_self: FakePlayers, player: Player, position: Vector3?): Model
+function FakePlayers.spawn(self: FakePlayers, player: Player, position: Vector3?): Model
 	-- Reason: the fake player is a table; these are the fields `join` gave it.
 	local fields = player :: any
 	if fields.Character then
@@ -76,7 +79,9 @@ function FakePlayers.spawn(_self: FakePlayers, player: Player, position: Vector3
 	root.Position = position or Vector3.zero
 	root.Parent = character
 	character.PrimaryPart = root
-	Instance.new("Humanoid").Parent = character
+	local humanoid = Instance.new("Humanoid")
+	humanoid.WalkSpeed = self.characterWalkSpeed
+	humanoid.Parent = character
 	fields.Character = character
 	fields.CharacterAdded:Fire(character)
 	return character

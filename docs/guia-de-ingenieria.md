@@ -88,6 +88,8 @@ specs/                     una carpeta por spec, con su decisions.md
 7. Cada servicio publica sus hechos como señales tipadas en pasado: `BeastDelivered`, `CartBroke`.
 8. Un manejador de señal que necesita esperar abre su propio hilo con `task.spawn`.
 9. El código funciona con señales diferidas, que es el modo que exige Server Authority.
+   Las acciones del jugador son `InputAction` de `Config/Input`; un `ProximityPrompt` en rango se
+   queda con su tecla antes que ellas, así que ningún aviso usa una tecla de esa tabla.
 10. Todo lo que es por jugador cuelga de un objeto `PlayerSession`, dueño de un `Trove`.
 11. Cada conexión, hilo, instancia y tween se registra en un `Trove` al crearse.
 12. La interfaz lee estado y envía intenciones a un controlador. Las reglas viven en `Rules`.

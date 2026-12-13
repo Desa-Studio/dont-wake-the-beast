@@ -77,7 +77,8 @@ end
 function Input.bindButton(action: GameAction, button: GuiButton)
 	local target = actions[action]
 	if target == nil then
-		error(`Input.bindButton: "{action}" is not a game action`, 2)
+		-- The actions exist from `start` on; before that, or for another name, there is none.
+		error(`Input.bindButton: no action "{action}" yet; call it after Input.start`, 2)
 	end
 	local binding = Instance.new("InputBinding")
 	binding.UIButton = button

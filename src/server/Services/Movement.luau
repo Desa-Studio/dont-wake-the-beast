@@ -36,7 +36,8 @@ end
 
 -- Follows the characters of `session`: every new one starts at the speed the session has.
 local function track(session: Session)
-	factors[session] = 1
+	-- A module that heard of the session first may already have set its factor.
+	factors[session] = factors[session] or 1
 	session.trove:Add(function()
 		factors[session] = nil
 	end)
@@ -67,11 +68,16 @@ end
 
 -- Makes the player of `session` walk at the base speed times `factor`, on this character and on
 -- the ones that follow. Throws on a factor outside the range of Config/Movement: a caller that
--- computes one out of range has a bug.
+-- computes one out of range has a bug. Does nothing for a session that is closing.
 function Movement.setWalkFactor(session: Session, factor: number)
 	-- Written so that NaN, which compares false with everything, is refused too.
 	if not (factor >= Config.MinFactor and factor <= Config.MaxFactor) then
 		error(`walk factor {factor} is outside {Config.MinFactor}..{Config.MaxFactor}`, 2)
+	end
+	if session.state == "closing" then
+		-- The player is on the way out: nothing is left to speed up, and nothing would forget
+		-- the factor afterwards.
+		return
 	end
 	factors[session] = factor
 	apply(session)

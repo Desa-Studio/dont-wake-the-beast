@@ -89,6 +89,7 @@ end)
 
 describe("Movement across characters", function()
 	it("gives a new character the base speed, whatever the place sets by default", function()
+		players.characterWalkSpeed = 24
 		local player = players:join(8000000001)
 		local character = players:spawn(player)
 
@@ -110,6 +111,31 @@ describe("Movement across characters", function()
 		Movement.setWalkFactor(sessionOf(player), 2)
 
 		expect(walkSpeedOf(players:spawn(player))).toBe(32)
+	end)
+end)
+
+describe("Movement and the other modules", function()
+	it("keeps a factor that a module set from a listener that ran before its own", function()
+		-- The Signal library runs the newest connection first, so a module that starts after
+		-- Movement hears of a session before Movement does.
+		PlayerSession.SessionAdded:Connect(function(session: Session)
+			Movement.setWalkFactor(session, 2)
+		end)
+
+		local player = players:join(8000000001)
+
+		expect(walkSpeedOf(players:spawn(player))).toBe(32)
+	end)
+
+	it("ignores a factor for a session that already closed", function()
+		local player = players:join(8000000001)
+		local character = players:spawn(player)
+		local session = sessionOf(player)
+		players:leave(player)
+
+		Movement.setWalkFactor(session, 2)
+
+		expect(walkSpeedOf(character)).toBe(16)
 	end)
 end)
 
