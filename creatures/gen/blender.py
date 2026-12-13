@@ -60,7 +60,8 @@ def run(
 ) -> str:
     """Run `script` in Blender with no window and no user settings, and return what it printed.
 
-    A run that fails removes the files named in `outputs`, so nothing half-written is left.
+    `outputs` names the files the script must write. A run that fails removes them, so nothing
+    half-written is left, and a run that ends well without writing one of them is a failure too.
     """
     command = [
         str(find_blender()),
@@ -82,9 +83,12 @@ def run(
     except subprocess.TimeoutExpired as late:
         printed = f"Blender did not finish in {timeout:g} s\n{late.stdout or ''}"
         failed = True
-    if failed:
+    missing = [Path(path).name for path in outputs if not Path(path).is_file()]
+    if failed or missing:
         for path in outputs:
             Path(path).unlink(missing_ok=True)
         tail = "\n".join(printed.splitlines()[-TAIL_LINES:])
+        if not failed:
+            raise BlenderFailed(f"{script.name} did not write {', '.join(missing)}:\n{tail}")
         raise BlenderFailed(f"{script.name} failed in Blender:\n{tail}")
     return printed

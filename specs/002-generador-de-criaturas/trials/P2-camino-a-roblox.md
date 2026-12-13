@@ -36,7 +36,7 @@ Se siguió la skill `rbx-import-asset` del MCP de Studio.
 | Paso | Qué pasó |
 |---|---|
 | Sondeo de permisos | Sin conceder al principio; el usuario los activó en el laboratorio |
-| Subida con `creator.userId` (la cuenta de los iconos) | **403 «User not authenticated»**, dos veces: el permiso del MCP actúa por el dueño del lugar |
+| Subida con `creator.userId` (la cuenta de los iconos) | **403 «User not authenticated»**, dos veces. Explicación probable, sin comprobar: el permiso del MCP actúa por el dueño del lugar |
 | Subida con `creator.groupId = 592844336` | Aceptada |
 | Moderación | `Approved` en unos 10 s, las dos veces |
 | Primera subida, recurso `84606596261560` | Llegó, con dos defectos (abajo) |
@@ -59,7 +59,7 @@ Los dos defectos de la primera subida, ya corregidos en `gen/bpy_export.py` y fi
 
 1. **Colores oscuros.** Roblox enseña el color de los vértices tal como está guardado, sin pasarlo
    por la curva de gamma. El exportador de Blender lo guardaba ya convertido, y el verde
-   (104, 124, 84) se veía como (45, 65, 15). Ahora se guardan los bytes de la paleta.
+   (104, 124, 84) se veía mucho más oscuro. Ahora se guardan los bytes de la paleta.
 2. **Medio giro.** El importador gira un `.glb` media vuelta alrededor del eje vertical. Ahora el
    modelo se exporta ya girado.
 
@@ -81,11 +81,22 @@ Lo que dicen los números:
 
 - **Las llamadas de dibujo no crecen con las copias.** 720 piezas son 9 llamadas: Roblox dibuja
   junta cada malla repetida. Cuentan las mallas distintas a la vista, no las criaturas.
-- **Lo que cuesta es mover piezas.** 600 piezas movidas son 1,2 ms por fotograma en el PC de
-  desarrollo: unos 2 µs por pieza. En un teléfono de gama baja será varias veces más.
-- **Los dos niveles reducen ese coste** en proporción a las copias que dejan de moverse.
-- **Teñir piezas o ponerlas en `Neon` no añade llamadas** (9 antes y después, con tres cuartos de
-  las piezas cambiadas).
+- **El paso de animación sí crece con las piezas movidas.** 600 piezas son 1,2 ms por fotograma
+  en el PC de desarrollo: unos 2 µs por pieza. Es lo único medido que crece con las copias.
+- **Los dos niveles reducen ese paso** en proporción a las copias que dejan de moverse (de 1,20 a
+  0,51 ms con el cambio a 60 studs).
+- **Teñir piezas o ponerlas en `Neon` no añadió llamadas.** Comprobado a mano desde la consola,
+  en Play y en la variante `pieces`, fuera del guion guardado: 9 llamadas antes, 9 con tres
+  tintes repartidos por tres cuartos de las 720 piezas, y 9 con el 10 % en `Neon`.
+
+### Lo que no se midió
+
+- **El coste en un teléfono.** Ni el del paso de animación ni el de dibujar.
+- **Lo que le cuesta al motor** recolocar las piezas y dibujarlas: el paso de animación es solo el
+  tiempo del guion.
+- **Un modelo de tamaño real.** El de prueba tiene 6 piezas y 80 triángulos. La prueba no dice
+  cuántos triángulos ni cuántas piezas aguanta una criatura.
+- **Otros materiales.** Las piezas tenían `Color` blanco y material `SmoothPlastic`.
 
 ### Límite de esta medición
 

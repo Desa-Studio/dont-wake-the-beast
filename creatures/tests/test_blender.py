@@ -81,6 +81,29 @@ class Run(unittest.TestCase):
             self.assertIn("boom", str(raised.exception))
             self.assertFalse(out.exists())
 
+    def test_a_script_that_takes_too_long_fails_and_leaves_no_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "late.txt"
+            body = (
+                "import sys, time\n"
+                "open(sys.argv[-1], 'w').write('half')\n"
+                "print('started', flush=True)\n"
+                "time.sleep(60)\n"
+            )
+            with self.assertRaises(blender.BlenderFailed) as raised:
+                blender.run(self.script(tmp, body), [str(out)], timeout=8.0, outputs=[out])
+            message = str(raised.exception)
+            self.assertIn("did not finish in 8 s", message)
+            self.assertNotIn("b'", message)
+            self.assertFalse(out.exists())
+
+    def test_a_run_that_writes_no_output_fails_by_its_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "missing.glb"
+            with self.assertRaises(blender.BlenderFailed) as raised:
+                blender.run(self.script(tmp, 'print("GEN_OK")\n'), [], outputs=[out])
+            self.assertIn("missing.glb", str(raised.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

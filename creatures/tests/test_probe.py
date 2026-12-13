@@ -100,6 +100,24 @@ class Probe(unittest.TestCase):
         self.assertGreater(head["positions"][yellow][:, 2].min(), head["positions"][:, 2].mean())
         self.assertGreater(head["positions"][:, 2].mean(), 0.0)
 
+    @unittest.skipUnless(blender_available(), "needs Blender")
+    def test_every_piece_is_written_turned_half_a_turn(self):
+        # (x, y, z) leaves as (-x, y, -z): a mirror, or a swapped axis, would not pass.
+        grid = probe_model.make()
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(
+                [sys.executable, "-m", "gen.probe", tmp], cwd=CREATURES, check=True, capture_output=True
+            )
+            written = read_glb(Path(tmp) / "probe.glb")
+        self.assertEqual(sorted(written), sorted([*grid.bones, "Whole"]))
+        for index, name in enumerate(grid.bones):
+            ours = mesh.build(grid, bone=index).positions.astype(np.float64)
+            expected = np.unique(np.round(ours * [-1.0, 1.0, -1.0], 3), axis=0)
+            theirs = np.unique(np.round(written[name]["positions"], 3), axis=0)
+            self.assertEqual(theirs.tolist(), expected.tolist(), name)
+        # The creature's left legs are at -x in the grid, so at +x in the file.
+        self.assertGreater(written["LegFL"]["positions"][:, 0].min(), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
