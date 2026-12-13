@@ -31,10 +31,13 @@ export type Props = {
 	read icon: string?,
 	-- Called when the player closes the window with its close button.
 	read onClose: (() -> ())?,
+	-- The largest size the window takes, in reference px; Theme's when absent. Where its layer
+	-- is smaller, the window shrinks to fit inside it.
+	read size: Vector2?,
 }
 
 export type Handle = {
-	-- Born hidden, centered and with the default size; a screen may resize and place it.
+	-- Born hidden and centered in its layer, as large as `size` and never larger than the layer.
 	read instance: Frame,
 	-- Where the screen puts its content.
 	read body: Frame,
@@ -135,13 +138,20 @@ local function buildClose(header: Frame, onActivated: () -> ()): Button.Handle
 	return close
 end
 
--- The window and, inside it, what slides and scales when it opens and closes.
-local function buildRoot(): (Frame, Frame, UIScale)
+-- The window and, inside it, what slides and scales when it opens and closes. It takes `size`
+-- where its layer has room and shrinks with the layer where it has not, so it never spills off
+-- a small screen.
+local function buildRoot(size: Vector2): (Frame, Frame, UIScale)
 	local frame = Layers.frame("Window", nil)
 	frame.AnchorPoint = CENTER
 	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = UDim2.fromOffset(WINDOW.Size.X, WINDOW.Size.Y)
+	frame.Size = UDim2.new(1, -2 * WINDOW.Margin, 1, -2 * WINDOW.Margin)
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = size
+	limit.Parent = frame
 	frame.Visible = false
+	-- A tap on the panel stops here instead of reaching the game under it.
+	frame.Active = true
 	-- The gamepad moves among what is inside the window and does not leave it.
 	frame.SelectionGroup = true
 	frame.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
@@ -161,7 +171,7 @@ end
 -- header or icon.
 function Window.new(parent: Instance, props: Props): Handle
 	local trove = Trove.new()
-	local frame, content, scale = buildRoot()
+	local frame, content, scale = buildRoot(props.size or WINDOW.Size)
 	trove:Add(frame)
 	local target: Motion.WindowTarget =
 		{ instance = frame, content = content, scale = scale, trove = trove }
@@ -171,8 +181,15 @@ function Window.new(parent: Instance, props: Props): Handle
 	if props.icon then
 		Layers.own(trove, buildIcon(header, props.icon))
 	end
+	-- A handle kept after `destroy` must not build tweens in a trove that is gone.
+	local destroyed = false
+	local function close()
+		if not destroyed then
+			Motion.closeWindow(target)
+		end
+	end
 	local closeButton = buildClose(header, function()
-		Motion.closeWindow(target)
+		close()
 		if props.onClose then
 			props.onClose()
 		end
@@ -185,12 +202,13 @@ function Window.new(parent: Instance, props: Props): Handle
 		body = body,
 		closeButton = closeButton,
 		open = function()
-			Motion.openWindow(target)
+			if not destroyed then
+				Motion.openWindow(target)
+			end
 		end,
-		close = function()
-			Motion.closeWindow(target)
-		end,
+		close = close,
 		destroy = function()
+			destroyed = true
 			trove:Destroy()
 		end,
 	})

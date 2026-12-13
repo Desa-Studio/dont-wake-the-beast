@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Gallery = require(script.Parent.Gallery)
 local Motion = require(script.Parent.Motion)
@@ -19,6 +20,7 @@ type LayerSpec = { read Name: string, read Order: number }
 -- A layer as mounted: its ScreenGui and the root the screens hang from, which is what scales.
 type Layer = { gui: ScreenGui, root: Frame, scale: UIScale }
 
+local SCOPE = "App"
 local SIZES = Theme.Sizes
 -- The ScreenGui of each layer and its place in the drawing order: panels go over the HUD.
 local LAYERS: { [string]: LayerSpec } = {
@@ -55,7 +57,7 @@ local mounted = Trove.new()
 
 -- How much of the reference screen fits in `size`, within the limits of the Theme. The pieces
 -- are measured in pixels of the reference screen, so a whole layer scales at once.
-local function scaleFor(size: Vector2): number
+function App.scaleFor(size: Vector2): number
 	if size.X <= 0 or size.Y <= 0 then
 		return 1
 	end
@@ -65,7 +67,7 @@ end
 
 -- Keeps the root of a layer covering its ScreenGui whatever its scale.
 local function fit(layer: Layer)
-	local factor = scaleFor(layer.gui.AbsoluteSize)
+	local factor = App.scaleFor(layer.gui.AbsoluteSize)
 	layer.scale.Scale = factor
 	layer.root.Size = UDim2.fromScale(1 / factor, 1 / factor)
 end
@@ -76,7 +78,8 @@ local function buildLayer(spec: LayerSpec): Layer
 	gui.DisplayOrder = spec.Order
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	-- Clear of the notch and of Roblox's own top bar buttons, which DeviceSafeInsets is not.
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	local root = Instance.new("Frame")
 	root.Name = "Root"
 	root.BackgroundTransparency = 1
@@ -98,6 +101,19 @@ function App.init(ctx: ClientContext)
 	context = ctx
 end
 
+-- Builds one screen in its layer. A screen that throws is left out with a warning, so one broken
+-- screen does not take the rest of the interface down with it.
+local function mount(screen: Screen, layer: Layer)
+	local built, result = pcall(screen.build, layer.root, context)
+	if not built then
+		Log.warn(SCOPE, `the screen {screen.name} failed to build: {result}`)
+		return
+	end
+	mounted:Add(function()
+		result.destroy()
+	end)
+end
+
 -- Mounts every screen under `deps.guiRoot` and starts Motion on `deps.frame`. Without a place
 -- to mount, as in the test of a controller, it does nothing.
 function App.start()
@@ -105,18 +121,21 @@ function App.start()
 	if guiRoot == nil then
 		return
 	end
-	if context.deps.frame then
-		Motion.start(context.deps.frame)
+	local frame = context.deps.frame
+	if frame then
+		local stopMotion = Motion.start(frame)
+		mounted:Add(function()
+			stopMotion()
+		end)
+	else
+		Log.warn(SCOPE, "no frame signal: nothing in the interface will spin or pulse")
 	end
 	local layers: { [string]: Layer } = {}
 	for name, spec in LAYERS do
 		layers[name] = buildLayer(spec)
 	end
 	for _, screen in screens do
-		local handle = screen.build(layers[screen.layer].root, context)
-		mounted:Add(function()
-			handle.destroy()
-		end)
+		mount(screen, layers[screen.layer])
 	end
 	for _, layer in layers do
 		layer.gui.Parent = guiRoot

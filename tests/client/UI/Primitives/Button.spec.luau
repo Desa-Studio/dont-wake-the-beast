@@ -73,12 +73,13 @@ describe("Button activation", function()
 		expect(activations).toBe(2)
 	end)
 
-	it("takes a disabled button out of the reach of touch and gamepad", function()
+	it("takes a disabled button out of the gamepad's reach but keeps it sinking input", function()
 		local button = newButton("green")
 
 		button.setDisabled(true)
 
-		expect(button.instance.Active).toBe(false)
+		-- A tap on a disabled button must not fall through to the game under it.
+		expect(button.instance.Active).toBe(true)
 		expect(button.instance.Selectable).toBe(false)
 	end)
 
@@ -116,6 +117,22 @@ describe("Button states", function()
 
 		button.hover(false)
 		expect(Stage.settle(read, 1)).toBeCloseTo(1, 3)
+	end)
+end)
+
+describe("Button input", function()
+	it("bounces on a gamepad activation and not again on a pointer one", function()
+		local button = newButton("blue")
+		local scale = scaleOf(button.instance)
+
+		-- A click or a tap already pressed and released the button: no second bounce.
+		button.activate(Enum.UserInputType.MouseButton1)
+		expect(scale.Scale).toBe(1)
+		button.activate(Enum.UserInputType.Touch)
+		expect(scale.Scale).toBe(1)
+
+		button.activate(Enum.UserInputType.Gamepad1)
+		expect(scale.Scale).toBeCloseTo(Theme.Motion.PressScale, 3)
 	end)
 
 	it("does not react to a press while disabled", function()
@@ -155,5 +172,18 @@ describe("Button updates", function()
 		expect(body.BackgroundColor3).toBe(red.Outline)
 		expect(shadow.TextColor3).toBe(red.Text)
 		expect(#button.instance:GetDescendants()).toBe(before)
+	end)
+
+	it("gives its label the rest colour back when enabled again under another theme", function()
+		local button = newButton("green")
+		local front = textOf(button.instance, "Text")
+		local rest = front.TextColor3
+
+		button.setDisabled(true)
+		button.setTheme("red")
+		button.setDisabled(false)
+
+		expect(front.TextColor3).toBe(rest)
+		expect(textOf(button.instance, "TextShadow").TextColor3).toBe(Theme.ButtonThemes.red.Text)
 	end)
 end)

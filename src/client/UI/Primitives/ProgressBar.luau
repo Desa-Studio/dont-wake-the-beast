@@ -57,9 +57,17 @@ local function buildTrack(): Frame
 	return track
 end
 
--- Creates the bar under `parent`, full, and returns its handle.
+local function toneOf(name: string): Theme.Tone
+	local tone = Theme.Colors.Tones[name]
+	if tone == nil then
+		error(`ProgressBar: unknown tone "{name}"`, 3)
+	end
+	return tone
+end
+
+-- Creates the bar under `parent`, full, and returns its handle. Throws for an unknown tone.
 function ProgressBar.new(parent: Instance, props: Props): Handle
-	local tone = Theme.Colors.Tones[props.tone]
+	local tone = toneOf(props.tone)
 	local trove = Trove.new()
 	local track: Frame = trove:Add(buildTrack())
 	local fill = buildFill(track, tone)

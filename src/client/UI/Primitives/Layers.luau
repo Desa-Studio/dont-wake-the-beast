@@ -61,6 +61,17 @@ export type Pressable = {
 	read ring: Frame,
 }
 
+-- What the engine events of a pressable piece call. Its handle exposes these same functions, so
+-- a screen or a test drives the piece exactly as the engine does.
+export type Handlers = {
+	-- The pointer or the gamepad focus is on the piece, or left it.
+	read hover: (over: boolean) -> (),
+	read press: () -> (),
+	read release: () -> (),
+	-- `inputType` is what activated the piece; nil when code activates it.
+	read activate: (inputType: Enum.UserInputType?) -> (),
+}
+
 local Layers = {}
 
 Layers.Z = Z
@@ -291,6 +302,42 @@ function Layers.pressable(name: string, size: Vector2, corner: number): Pressabl
 	scale.Parent = body
 	body.Parent = button
 	return table.freeze({ button = button, body = body, scale = scale, ring = ring })
+end
+
+-- Connects the engine events of `button` to `handlers`, in `trove`. Only a mouse hovers: a touch
+-- that counted as a hover would leave the piece grown after the finger is gone.
+function Layers.wire(button: GuiButton, trove: Packages.Trove, handlers: Handlers)
+	local function leave()
+		handlers.hover(false)
+		-- A pointer or a focus that leaves the piece lets go of it.
+		handlers.release()
+	end
+	trove:Connect(button.InputBegan, function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseMovement then
+			handlers.hover(true)
+		end
+	end)
+	trove:Connect(button.InputEnded, function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseMovement then
+			leave()
+		elseif input.UserInputType == Enum.UserInputType.Touch then
+			-- A finger that slides off the piece never gets to MouseButton1Up.
+			handlers.release()
+		end
+	end)
+	trove:Connect(button.SelectionGained, function()
+		handlers.hover(true)
+	end)
+	trove:Connect(button.SelectionLost, leave)
+	trove:Connect(button.MouseButton1Down, function()
+		handlers.press()
+	end)
+	trove:Connect(button.MouseButton1Up, function()
+		handlers.release()
+	end)
+	trove:Connect(button.Activated, function(input: InputObject)
+		handlers.activate(input.UserInputType)
+	end)
 end
 
 return Layers

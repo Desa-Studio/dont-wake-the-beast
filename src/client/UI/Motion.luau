@@ -23,15 +23,16 @@ export type ButtonTarget = {
 	read trove: Packages.Trove,
 }
 
--- What the engine events of a button call; a piece exposes them so that a screen can drive it.
+-- How a button moves; the piece calls it from the handlers Layers.wire connects.
 export type ButtonMotion = {
 	-- The pointer or the gamepad focus is on the button, or left it.
 	read hover: (over: boolean) -> (),
 	read press: () -> (),
 	read release: () -> (),
-	-- An activation that came without a press, as from a gamepad: the same bounce.
-	read tap: () -> (),
-	-- Back to rest at once, for a button that stops taking input.
+	-- The bounce of an activation that came without a press, as from a gamepad. A click or a
+	-- tap already pressed and released the button, so `inputType` of a pointer does nothing.
+	read tap: (inputType: Enum.UserInputType?) -> (),
+	-- Back to rest at once, for a button that stops taking input or leaves the screen.
 	read reset: () -> (),
 }
 
@@ -46,8 +47,19 @@ export type WindowTarget = {
 -- `apply` writes a value on what pulses; `base` is the value it had when it registered.
 type Pulse = { apply: (value: number) -> (), base: number, amount: number }
 
+-- How Motion reaches the gamepad focus: GuiService in the game. The engine only lets it move
+-- inside a PlayerGui, so a test passes a stand-in through `Motion.setSelection`.
+export type Selection = {
+	read get: () -> GuiObject?,
+	read set: (object: GuiObject?) -> (),
+	-- Moves the focus onto the first selectable piece inside `parent`.
+	read enter: (parent: GuiObject) -> (),
+}
+
 type WindowState = {
 	isOpen: boolean,
+	-- Where the focus was when the window opened, to give it back when it closes.
+	returnTo: GuiObject?,
 	openScale: Tween,
 	openSlide: Tween,
 	closeScale: Tween,
@@ -63,6 +75,19 @@ local clock = 0
 local spinning: { GuiObject } = {}
 local pulsing: { Pulse } = {}
 local windows: { [WindowTarget]: WindowState } = {}
+local buttons: { [GuiButton]: ButtonMotion } = {}
+-- Where the gamepad focus is read and written.
+local selection: Selection = {
+	get = function(): GuiObject?
+		return GuiService.SelectedObject
+	end,
+	set = function(object: GuiObject?)
+		GuiService.SelectedObject = object
+	end,
+	enter = function(parent: GuiObject)
+		GuiService:Select(parent)
+	end,
+}
 
 local function step(dt: number)
 	debug.profilebegin(PROFILE_LABEL)
@@ -87,14 +112,25 @@ local function remove<T>(list: { T }, item: T)
 	end
 end
 
--- Starts the one loop, on a signal that fires every frame with the seconds since the last one.
--- Starting again does nothing.
-function Motion.start(frame: Context.FrameSignal)
+local function stop()
+	connections:Clean()
+	started = false
+	clock = 0
+end
+
+local function alreadyStarted() end
+
+-- Starts the one loop, on a signal that fires every frame with the seconds since the last one,
+-- and returns the function that stops it. Starting again while it runs does nothing and returns
+-- a function that does nothing. What registered stays registered: each piece owns and releases
+-- its own registrations, so a loop started again moves them again.
+function Motion.start(frame: Context.FrameSignal): () -> ()
 	if started then
-		return
+		return alreadyStarted
 	end
 	started = true
 	connections:Connect(frame, step)
+	return stop
 end
 
 -- How many instances the loop is moving.
@@ -136,40 +172,25 @@ function Motion.pulse(instance: UIScale | UIStroke): () -> ()
 	return addPulse({ apply = apply, base = instance.Thickness, amount = TIMING.Pulse.Stroke })
 end
 
--- Connects the engine events of a button to its motion. Only a mouse hovers: a touch that
--- counted as a hover would leave the button grown after the finger is gone.
-local function wireButton(target: ButtonTarget, motion: ButtonMotion)
-	local button, trove = target.instance, target.trove
-	local function leave()
-		motion.hover(false)
-		-- A pointer or a focus that leaves the button lets go of it.
-		motion.release()
-	end
-	trove:Connect(button.InputBegan, function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseMovement then
-			motion.hover(true)
-		end
+-- Keeps the motion of a button while its piece lives, so a window that closes can put the
+-- buttons inside it back to rest.
+local function register(target: ButtonTarget, motion: ButtonMotion)
+	local instance = target.instance
+	buttons[instance] = motion
+	target.trove:Add(function()
+		buttons[instance] = nil
 	end)
-	trove:Connect(button.InputEnded, function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseMovement then
-			leave()
-		elseif input.UserInputType == Enum.UserInputType.Touch then
-			-- A finger that slides off the button never gets to MouseButton1Up.
-			motion.release()
-		end
-	end)
-	trove:Connect(button.SelectionGained, function()
-		motion.hover(true)
-	end)
-	trove:Connect(button.SelectionLost, leave)
-	trove:Connect(button.MouseButton1Down, motion.press)
-	trove:Connect(button.MouseButton1Up, motion.release)
+end
+
+-- Whether an activation came from a pointer, whose press and release already moved the button.
+local function isPointer(inputType: Enum.UserInputType?): boolean
+	return inputType == Enum.UserInputType.MouseButton1 or inputType == Enum.UserInputType.Touch
 end
 
 -- Hover, press and focus of a button: its scale grows under the pointer or the gamepad focus,
 -- drops at once on a press and springs back on release.
 function Motion.bindButton(target: ButtonTarget): ButtonMotion
-	local button, trove = target.instance, target.trove
+	local trove = target.trove
 	local function tween(info: TweenInfo, scale: number): Tween
 		return trove:Add(TweenService:Create(target.scale, info, { Scale = scale }))
 	end
@@ -181,17 +202,15 @@ function Motion.bindButton(target: ButtonTarget): ButtonMotion
 
 	local motion: ButtonMotion = table.freeze({
 		hover = function(over: boolean)
-			isOver = over and button.Active
+			isOver = over
 			if not isHeld then
 				local settle = if isOver then toHover else toRest
 				settle:Play()
 			end
 		end,
 		press = function()
-			if button.Active then
-				isHeld = true
-				toPressed:Play()
-			end
+			isHeld = true
+			toPressed:Play()
 		end,
 		release = function()
 			if isHeld then
@@ -200,8 +219,8 @@ function Motion.bindButton(target: ButtonTarget): ButtonMotion
 				spring:Play()
 			end
 		end,
-		tap = function()
-			if not isHeld then
+		tap = function(inputType: Enum.UserInputType?)
+			if not isHeld and not isPointer(inputType) then
 				target.scale.Scale = TIMING.PressScale
 				local spring = if isOver then backToHover else backToRest
 				spring:Play()
@@ -212,7 +231,7 @@ function Motion.bindButton(target: ButtonTarget): ButtonMotion
 			toRest:Play()
 		end,
 	})
-	wireButton(target, motion)
+	register(target, motion)
 	return motion
 end
 
@@ -251,13 +270,30 @@ local function stateOf(target: WindowTarget): WindowState
 	return state
 end
 
--- Whether the player is moving through the interface with a gamepad.
-local function usesGamepad(): boolean
-	return GuiService.SelectedObject ~= nil
-		or UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+-- Replaces where Motion reads and writes the gamepad focus; GuiService until it is called.
+function Motion.setSelection(access: Selection)
+	selection = access
 end
 
--- Shows a window with a bounce from below and takes the gamepad focus into it.
+-- Whether the player is moving through the interface with a gamepad.
+local function usesGamepad(): boolean
+	return selection.get() ~= nil or UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+end
+
+-- Whether `object` is still in a screen and drawn, so the focus can land on it.
+local function isShown(object: GuiObject): boolean
+	local current: Instance? = object
+	while current and current:IsA("GuiObject") do
+		if not current.Visible then
+			return false
+		end
+		current = current.Parent
+	end
+	return current ~= nil and current:IsA("LayerCollector")
+end
+
+-- Shows a window with a bounce from below and takes the gamepad focus into it, remembering
+-- where the focus was.
 function Motion.openWindow(target: WindowTarget)
 	local state = stateOf(target)
 	if state.isOpen then
@@ -270,11 +306,27 @@ function Motion.openWindow(target: WindowTarget)
 	state.openScale:Play()
 	state.openSlide:Play()
 	if usesGamepad() then
-		GuiService:Select(target.instance)
+		local current = selection.get()
+		local isOutside = current and not current:IsDescendantOf(target.instance)
+		state.returnTo = if isOutside then current else nil
+		selection.enter(target.instance)
 	end
 end
 
--- Hides a window once it has shrunk away, and lets go of the gamepad focus it held.
+-- Gives the focus a window held back to where it was before the window opened, or lets go of
+-- it when that piece is gone or hidden.
+local function giveFocusBack(target: WindowTarget, state: WindowState)
+	local current = selection.get()
+	local returnTo = state.returnTo
+	state.returnTo = nil
+	if current and not current:IsDescendantOf(target.instance) then
+		return
+	end
+	selection.set(if returnTo and isShown(returnTo) then returnTo else nil)
+end
+
+-- Hides a window once it has shrunk away, puts its buttons back to rest and gives back the
+-- gamepad focus it held.
 function Motion.closeWindow(target: WindowTarget)
 	local state = stateOf(target)
 	if not state.isOpen then
@@ -283,10 +335,12 @@ function Motion.closeWindow(target: WindowTarget)
 	state.isOpen = false
 	state.closeScale:Play()
 	state.closeSlide:Play()
-	local selected = GuiService.SelectedObject
-	if selected and selected:IsDescendantOf(target.instance) then
-		GuiService.SelectedObject = nil
+	for button, motion in buttons do
+		if button:IsDescendantOf(target.instance) then
+			motion.reset()
+		end
 	end
+	giveFocusBack(target, state)
 end
 
 return Motion

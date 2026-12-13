@@ -31,8 +31,9 @@ export type Handle = {
 	-- Shows "x<quantity>" in the corner, and nothing for a quantity of 0 or less.
 	read setQuantity: (quantity: number) -> (),
 	read setSelected: (selected: boolean) -> (),
-	-- What the engine's Activated calls, so a screen or a test can pick the slot without input.
-	read activate: () -> (),
+	-- What the engine's Activated calls (Layers.wire), so a screen or a test can pick the slot
+	-- without input. `inputType` is what activated it; nil when code does.
+	read activate: (inputType: Enum.UserInputType?) -> (),
 	read destroy: () -> (),
 }
 
@@ -147,13 +148,18 @@ function ItemSlot.new(parent: Instance, props: Props): Handle
 			stopPulse = Motion.pulse(selection)
 		end
 	end
-	local function activate()
-		motion.tap()
+	local function activate(inputType: Enum.UserInputType?)
+		motion.tap(inputType)
 		if props.onActivated then
 			props.onActivated()
 		end
 	end
-	trove:Connect(button.Activated, activate)
+	Layers.wire(button, trove, {
+		hover = motion.hover,
+		press = motion.press,
+		release = motion.release,
+		activate = activate,
+	})
 	trove:Add(function()
 		setSelected(false)
 	end)

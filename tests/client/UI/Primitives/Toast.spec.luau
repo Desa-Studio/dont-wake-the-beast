@@ -78,6 +78,23 @@ describe("Toast", function()
 		end
 		expect(Stage.waitFor(isEmpty)).toBe(true)
 	end)
+end)
+
+describe("Toast lifetime", function()
+	it("does nothing when a retained handle shows a message after destroy", function()
+		local toasts = Toast.new(root, { seconds = 0.05 })
+		local rows = toasts.instance:GetChildren()
+
+		toasts.destroy()
+		toasts.show("Late", "info")
+		task.wait(0.1)
+
+		for _, row in rows do
+			if row:IsA("GuiObject") then
+				expect(row.Visible).toBe(false)
+			end
+		end
+	end)
 
 	it("shows on the stack created last and nowhere without one", function()
 		local first = Toast.new(root, {})

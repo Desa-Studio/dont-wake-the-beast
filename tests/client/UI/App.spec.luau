@@ -18,11 +18,36 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local LayersTypes = require(UI.Primitives.Layers)
+
+type Handlers = LayersTypes.Handlers
+
+-- A landscape phone: the Galaxy A06 the interface was checked on, in real pixels.
+local PHONE = Vector2.new(705, 338)
 
 local App: Context.AppInterface
 local Toast: typeof(require(UI.Primitives.Toast))
+local Layers: typeof(require(UI.Primitives.Layers))
+local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 local guiRoot: Folder
 local frame: Packages.Signal<number>
+
+local function depsWithoutFrame(root: Instance?): Context.ClientDeps
+	return {
+		net = {
+			invokeAction = function(): unknown
+				return nil
+			end,
+			onState = function()
+				return function() end
+			end,
+			onNotice = function()
+				return function() end
+			end,
+		},
+		guiRoot = root,
+	}
+end
 
 local function depsWith(root: Instance?): Context.ClientDeps
 	return {
@@ -60,6 +85,8 @@ beforeEach(function()
 	jest.resetModules()
 	App = require(UI.App)
 	Toast = require(UI.Primitives.Toast)
+	Layers = require(UI.Primitives.Layers)
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	guiRoot = Instance.new("Folder")
 	guiRoot.Parent = ReplicatedStorage
 	frame = Signal.new()
@@ -110,6 +137,90 @@ describe("App", function()
 
 		expect(#guiRoot:GetChildren()).toBe(0)
 		expect(#frame:GetConnections()).toBe(0)
+	end)
+end)
+
+describe("App layers", function()
+	it("mounts every layer inside the safe area clear of Roblox's top bar", function()
+		Lifecycle.run({ App }, depsWith(guiRoot))
+
+		expect(layerOf("Hud").ScreenInsets).toBe(Enum.ScreenInsets.CoreUISafeInsets)
+		expect(layerOf("Panel").ScreenInsets).toBe(Enum.ScreenInsets.CoreUISafeInsets)
+	end)
+
+	it("warns when it has a place to mount but no frame to animate", function()
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+
+		Lifecycle.run({ App }, depsWithoutFrame(guiRoot))
+
+		expect(warn).toHaveBeenCalledTimes(1)
+		expect(layerOf("Panel")).never.toBeNil()
+	end)
+
+	it("keeps mounting the other screens when one fails to build", function()
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		jest.spyOn(Toast, "new").mockImplementation(function()
+			error("the toast stack broke")
+		end)
+
+		Lifecycle.run({ App }, depsWith(guiRoot))
+
+		expect(warn).toHaveBeenCalledWith("App", expect.stringContaining("Toasts"))
+		local panel = layerOf("Panel")
+		expect(panel:FindFirstChild("Gallery", true) ~= nil).toBe(RunService:IsStudio())
+	end)
+end)
+
+-- Builds the gallery on a layer the size a landscape phone gives it, and returns the gallery,
+-- the layer and the handlers of each button, by name, caught on their way to Layers.wire.
+local function galleryOnPhone(): (Context.ScreenHandle, Frame, { [string]: Handlers })
+	local Gallery = require(UI.Gallery)
+	local wire = jest.spyOn(Layers, "wire")
+	local ctx = Lifecycle.run({ App }, depsWith(nil))
+	local screen = Instance.new("ScreenGui")
+	screen.Parent = guiRoot
+	local layer = Instance.new("Frame")
+	layer.Size = UDim2.fromOffset(PHONE.X / App.scaleFor(PHONE), PHONE.Y / App.scaleFor(PHONE))
+	layer.Parent = screen
+	local gallery = Gallery.build(layer, ctx)
+	local handlers: { [string]: Handlers } = {}
+	for _, call in wire.mock.calls do
+		handlers[call[1].Name] = call[3]
+	end
+	return gallery, layer, handlers
+end
+
+local function isInside(piece: GuiObject, layer: GuiObject): boolean
+	local from, to = piece.AbsolutePosition, piece.AbsolutePosition + piece.AbsoluteSize
+	local min, max = layer.AbsolutePosition, layer.AbsolutePosition + layer.AbsoluteSize
+	return from.X >= min.X and from.Y >= min.Y and to.X <= max.X and to.Y <= max.Y
+end
+
+describe("Gallery on a phone", function()
+	it("fits its launcher and its open window inside a landscape phone", function()
+		local gallery, layer, handlers = galleryOnPhone()
+		local launcher = gallery.instance:FindFirstChild("Launcher", true)
+		local window = gallery.instance:FindFirstChild("Window", true)
+		assert(launcher and launcher:IsA("GuiObject"), "expected a GuiObject named Launcher")
+		assert(window and window:IsA("GuiObject"), "expected a GuiObject named Window")
+
+		task.wait()
+		expect(isInside(launcher, layer)).toBe(true)
+		handlers.Launcher.activate(nil)
+		task.wait()
+		expect(isInside(window, layer)).toBe(true)
+	end)
+
+	it("hides its launcher while its window is open, so it never draws over it", function()
+		local gallery, _, handlers = galleryOnPhone()
+		local launcher = gallery.instance:FindFirstChild("Launcher", true)
+		assert(launcher and launcher:IsA("GuiObject"), "expected a GuiObject named Launcher")
+
+		handlers.Launcher.activate(nil)
+		expect(launcher.Visible).toBe(false)
+
+		handlers.Close.activate(nil)
+		expect(launcher.Visible).toBe(true)
 	end)
 end)
 

@@ -19,7 +19,7 @@ local Window = require(script.Parent.Primitives.Window)
 
 type Trove = Packages.Trove
 
-local WINDOW_SIZE = UDim2.fromOffset(1000, 580)
+local WINDOW_SIZE = Vector2.new(1000, 580)
 local LAUNCHER_SIZE = UDim2.fromOffset(140, 52)
 local MARGIN = 12
 local ICON_SIZE = 56
@@ -165,8 +165,8 @@ local function buildSections(body: Instance): ScrollingFrame
 	return sections
 end
 
--- Builds the gallery under `parent`: a button at the left edge that opens and closes a window
--- with every piece. Closed by default, so it stays out of the way of a play session.
+-- Builds the gallery under `parent`: a button at the left edge that opens a window with every
+-- piece, which its close button closes. Closed by default, so it stays out of the way of play.
 function Gallery.build(parent: Instance, _ctx: Context.ClientContext): Context.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Instance.new("Frame"))
@@ -174,16 +174,17 @@ function Gallery.build(parent: Instance, _ctx: Context.ClientContext): Context.S
 	root.BackgroundTransparency = 1
 	root.Size = UDim2.fromScale(1, 1)
 
-	local isOpen = false
+	-- The launcher hides while the window is open: drawn after it, it would sit on top of it.
+	local launcher: Button.Handle
 	local window = Window.new(root, {
 		title = "Gallery",
 		header = "purple",
 		icon = "Index",
+		size = WINDOW_SIZE,
 		onClose = function()
-			isOpen = false
+			launcher.instance.Visible = true
 		end,
 	})
-	window.instance.Size = WINDOW_SIZE
 	Layers.own(trove, window)
 	local sections = buildSections(window.body)
 	buildButtons(sections, trove)
@@ -192,19 +193,16 @@ function Gallery.build(parent: Instance, _ctx: Context.ClientContext): Context.S
 	buildIcons(sections, trove)
 	buildToasts(sections, trove)
 
-	local launcher = button(root, trove, {
+	launcher = button(root, trove, {
 		text = "Gallery",
 		theme = "purple",
 		style = "Stud",
 		onActivated = function()
-			isOpen = not isOpen
-			if isOpen then
-				window.open()
-			else
-				window.close()
-			end
+			launcher.instance.Visible = false
+			window.open()
 		end,
 	})
+	launcher.instance.Name = "Launcher"
 	launcher.instance.AnchorPoint = Vector2.new(0, 0.5)
 	launcher.instance.Position = UDim2.new(0, MARGIN, 0.5, 0)
 	launcher.instance.Size = LAUNCHER_SIZE

@@ -32,8 +32,9 @@ export type Handle = {
 	read setText: (text: string) -> (),
 	read setDisabled: (disabled: boolean) -> (),
 	read setTheme: (theme: string) -> (),
-	-- What the engine events call, so a screen or a test can drive the button without input.
-	read activate: () -> (),
+	-- What the engine events call (Layers.wire), so a screen or a test can drive the button
+	-- without input. `inputType` is what activated it; nil when code does.
+	read activate: (inputType: Enum.UserInputType?) -> (),
 	read hover: (over: boolean) -> (),
 	read press: () -> (),
 	read release: () -> (),
@@ -47,6 +48,8 @@ type Parts = {
 	face: Face.Parts,
 	text: Layers.Text,
 }
+
+type State = { disabled: boolean }
 
 local Button = {}
 
@@ -115,6 +118,28 @@ local function recolor(parts: Parts, theme: Theme.ButtonTheme)
 	Layers.tint(parts.text, theme.Text)
 end
 
+-- What the engine events call. A disabled button stays Active, so a tap on it never falls
+-- through to the game; `state.disabled` is what keeps it still and silent.
+local function handlersOf(motion: Motion.ButtonMotion, props: Props, state: State): Layers.Handlers
+	return table.freeze({
+		hover = function(over: boolean)
+			motion.hover(over and not state.disabled)
+		end,
+		press = function()
+			if not state.disabled then
+				motion.press()
+			end
+		end,
+		release = motion.release,
+		activate = function(inputType: Enum.UserInputType?)
+			if not state.disabled then
+				motion.tap(inputType)
+				props.onActivated()
+			end
+		end,
+	})
+end
+
 -- Creates the button under `parent` and returns its handle. Throws for an unknown theme or icon.
 function Button.new(parent: Instance, props: Props): Handle
 	local shape = SIZES.Buttons[props.style]
@@ -127,14 +152,9 @@ function Button.new(parent: Instance, props: Props): Handle
 		Layers.own(trove, buildIcon(pressable.body, props.icon, shape))
 	end
 	local motion = Motion.bindButton({ instance = button, scale = pressable.scale, trove = trove })
-
-	local function activate()
-		if button.Active then
-			motion.tap()
-			props.onActivated()
-		end
-	end
-	trove:Connect(button.Activated, activate)
+	local state: State = { disabled = false }
+	local handlers = handlersOf(motion, props, state)
+	Layers.wire(button, trove, handlers)
 	button.Parent = parent
 
 	return table.freeze({
@@ -143,7 +163,7 @@ function Button.new(parent: Instance, props: Props): Handle
 			Layers.write(parts.text, text)
 		end,
 		setDisabled = function(disabled: boolean)
-			button.Active = not disabled
+			state.disabled = disabled
 			button.Selectable = not disabled
 			parts.face.group.GroupTransparency = if disabled then TEXT.DisabledFade else 0
 			parts.text.front.TextColor3 = if disabled then COLORS.TextDisabled else COLORS.White
@@ -154,10 +174,10 @@ function Button.new(parent: Instance, props: Props): Handle
 		setTheme = function(theme: string)
 			recolor(parts, themeOf(theme))
 		end,
-		activate = activate,
-		hover = motion.hover,
-		press = motion.press,
-		release = motion.release,
+		activate = handlers.activate,
+		hover = handlers.hover,
+		press = handlers.press,
+		release = handlers.release,
 		destroy = function()
 			trove:Destroy()
 		end,

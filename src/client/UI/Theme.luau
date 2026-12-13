@@ -109,12 +109,14 @@ frozen(TEXT_SIZES)
 
 -- Pixels on the reference screen; a number below 1 is a fraction of the piece or a transparency.
 local Sizes = frozen({
-	-- The reference screen and how far a layer may shrink or grow away from it.
+	-- The reference screen and how far a layer may shrink or grow away from it. The floor keeps
+	-- a touch area real: below it, a small phone shows less of the layer instead of shrinking it.
 	Reference = Vector2.new(1050, 620),
-	MinScale = 0.52,
+	MinScale = 0.8,
 	MaxScale = 1.18,
-	-- The smallest area a finger hits reliably.
-	MinTouch = 44,
+	-- The smallest side of anything pressable: at MinScale it is still 44.8 real px, the area a
+	-- finger hits reliably.
+	MinTouch = 56,
 	Outline = 2,
 	-- How far below a label its offset copy sits.
 	TextOffset = 2,
@@ -130,7 +132,15 @@ local Sizes = frozen({
 	ButtonIcon = frozen({ Size = 0.74, Center = 0.58, Tilt = -8, Lift = 2 }),
 	ButtonText = frozen({ Start = 1.05, Height = 0.62, Padding = 9, DisabledFade = 0.45 }),
 	Text = TEXT_SIZES,
-	Window = frozen({ Size = Vector2.new(640, 470), Header = 78, Corner = 4, BodyFade = 0.5 }),
+	-- `Size` is the largest a window takes; `Margin` keeps it, and the sticker that overflows its
+	-- corner, inside a layer that is smaller.
+	Window = frozen({
+		Size = Vector2.new(640, 470),
+		Margin = 16,
+		Header = 78,
+		Corner = 4,
+		BodyFade = 0.5,
+	}),
 	WindowLine = frozen({ Stroke = 1.5, Fade = 0.62, Rise = 21 }),
 	WindowIcon = frozen({ Size = 96, Tilt = -10, Overflow = 14 }),
 	WindowTitle = frozen({ Start = 86, Padding = 24 }),

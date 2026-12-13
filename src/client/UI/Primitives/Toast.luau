@@ -141,8 +141,13 @@ function Toast.new(parent: Instance, props: Props): Handle
 	local seconds = props.seconds or TIMING.Toast.Seconds
 	local rows = buildRows(stack, trove)
 	local turn = 0
+	-- A handle kept after `destroy` must not schedule a timer nobody will cancel.
+	local destroyed = false
 
 	local function show(text: string, tone: Tone)
+		if destroyed then
+			return
+		end
 		local row = pick(rows)
 		dismiss(row)
 		turn += 1
@@ -164,6 +169,7 @@ function Toast.new(parent: Instance, props: Props): Handle
 		instance = stack,
 		show = show,
 		destroy = function()
+			destroyed = true
 			for _, row in rows do
 				dismiss(row)
 			end

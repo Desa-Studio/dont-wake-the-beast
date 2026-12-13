@@ -63,6 +63,15 @@ describe("ProgressBar", function()
 		expect(fill.Size.X.Scale).toBe(0)
 	end)
 
+	it("refuses a tone the Theme does not have", function()
+		-- Reason: the type forbids the tone a caller outside strict mode could still pass.
+		local props: any = { tone = "loud" }
+
+		expect(function()
+			ProgressBar.new(root, props)
+		end).toThrow("unknown tone")
+	end)
+
 	it("writes its text over the bar without creating instances", function()
 		local bar = ProgressBar.new(root, { tone = "calm" })
 		local before = #bar.instance:GetDescendants()

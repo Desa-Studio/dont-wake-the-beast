@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -18,8 +19,14 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local Theme = require(UI.Theme)
+local LayersTypes = require(UI.Primitives.Layers)
+
+type Handlers = LayersTypes.Handlers
 
 type Piece = { read instance: Instance, read destroy: () -> () }
+
+-- The smallest area a finger hits reliably, in real pixels of the screen.
+local REAL_TOUCH = 44
 
 local Primitives = UI.Primitives
 local Button: typeof(require(Primitives.Button))
@@ -29,6 +36,8 @@ local Label: typeof(require(Primitives.Label))
 local ProgressBar: typeof(require(Primitives.ProgressBar))
 local Toast: typeof(require(Primitives.Toast))
 local Window: typeof(require(Primitives.Window))
+local Layers: typeof(require(Primitives.Layers))
+local App: Context.AppInterface
 local Motion: typeof(require(UI.Motion))
 local root: ScreenGui
 local frame: Packages.Signal<number>
@@ -98,6 +107,8 @@ beforeEach(function()
 	ProgressBar = require(Primitives.ProgressBar)
 	Toast = require(Primitives.Toast)
 	Window = require(Primitives.Window)
+	Layers = require(Primitives.Layers)
+	App = require(UI.App)
 	Motion = require(UI.Motion)
 	root = Stage.mount()
 	frame = Signal.new()
@@ -117,19 +128,57 @@ describe("interactive primitives", function()
 		end
 	end)
 
-	it("every interactive primitive has a touch area of at least 44 px", function()
-		for _, button in buildInteractive() do
-			local limit = button:FindFirstChildOfClass("UISizeConstraint")
-			assert(limit, `expected {button.Name} to have a UISizeConstraint`)
+	it(
+		"every interactive primitive keeps 44 real px of touch area at the smallest scale",
+		function()
+			-- A layer never scales below this, however small the screen.
+			local smallest = App.scaleFor(Vector2.new(1, 1))
+			expect(App.scaleFor(Vector2.new(705, 338))).toBeGreaterThanOrEqual(smallest)
+			local buttons = buildInteractive()
+			task.wait()
+			for _, button in buttons do
+				local limit = button:FindFirstChildOfClass("UISizeConstraint")
+				assert(limit, `expected {button.Name} to have a UISizeConstraint`)
 
-			-- The size it is born with, and the floor a screen cannot resize it under.
-			expect(button.Size.X.Offset).toBeGreaterThanOrEqual(Theme.Sizes.MinTouch)
-			expect(button.Size.Y.Offset).toBeGreaterThanOrEqual(Theme.Sizes.MinTouch)
-			expect(limit.MinSize.X).toBeGreaterThanOrEqual(Theme.Sizes.MinTouch)
-			expect(limit.MinSize.Y).toBeGreaterThanOrEqual(Theme.Sizes.MinTouch)
+				-- The size it is drawn at, and the floor a screen cannot resize it under, in real px.
+				expect(button.AbsoluteSize.X * smallest).toBeGreaterThanOrEqual(REAL_TOUCH)
+				expect(button.AbsoluteSize.Y * smallest).toBeGreaterThanOrEqual(REAL_TOUCH)
+				expect(limit.MinSize.X * smallest).toBeGreaterThanOrEqual(REAL_TOUCH)
+				expect(limit.MinSize.Y * smallest).toBeGreaterThanOrEqual(REAL_TOUCH)
+			end
 		end
-		expect(Theme.Sizes.MinTouch).toBeGreaterThanOrEqual(44)
-	end)
+	)
+end)
+
+describe("interactive primitives wiring and navigation", function()
+	it(
+		"every interactive primitive wires its engine events to the handlers of its handle",
+		function()
+			local wire = jest.spyOn(Layers, "wire")
+			local button = Button.new(
+				root,
+				{ text = "Go", theme = "green", style = "Stud", onActivated = nothing }
+			)
+			local slot = ItemSlot.new(root, { icon = "Paw" })
+
+			local wiredTo: { [Instance]: Handlers } = {}
+			for _, call in wire.mock.calls do
+				wiredTo[call[1]] = call[3]
+			end
+			local buttonHandlers = wiredTo[button.instance]
+			local slotHandlers = wiredTo[slot.instance]
+			assert(
+				buttonHandlers and slotHandlers,
+				"expected Button and ItemSlot to call Layers.wire"
+			)
+			-- What a screen or a test calls on the handle is exactly what the engine events call.
+			expect(buttonHandlers.activate).toBe(button.activate)
+			expect(buttonHandlers.hover).toBe(button.hover)
+			expect(buttonHandlers.press).toBe(button.press)
+			expect(buttonHandlers.release).toBe(button.release)
+			expect(slotHandlers.activate).toBe(slot.activate)
+		end
+	)
 
 	it("keeps gamepad navigation inside a window", function()
 		local window = Window.new(root, { title = "Pen", header = "blue" })

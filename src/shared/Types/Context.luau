@@ -333,6 +333,8 @@ export type AppInterface = {
 	read start: () -> (),
 	-- The only place where a screen is registered: App mounts each one in its layer.
 	read screens: { Screen },
+	-- The scale of a layer on a screen of `size` real px, within the limits of the Theme.
+	read scaleFor: (size: Vector2) -> number,
 }
 
 -- One field per client module, in the boot order of src/client/Main.client.luau.

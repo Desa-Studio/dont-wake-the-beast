@@ -50,6 +50,22 @@ describe("Motion loop", function()
 		expect(stroke.Thickness).toBeGreaterThan(3)
 	end)
 
+	it("stops its loop when stopped and starts again on a single connection", function()
+		local spinning = Instance.new("Frame")
+		Motion.spin(spinning)
+
+		local stop = Motion.start(frame)
+		stop()
+		frame:Fire(STEP)
+		expect(#frame:GetConnections()).toBe(0)
+		expect(spinning.Rotation).toBe(0)
+
+		Motion.start(frame)
+		frame:Fire(STEP)
+		expect(#frame:GetConnections()).toBe(1)
+		expect(spinning.Rotation).toBeCloseTo(Theme.Motion.SpinSpeed * STEP, 3)
+	end)
+
 	it("moves nothing before it starts", function()
 		local spinning = Instance.new("Frame")
 
