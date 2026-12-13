@@ -31,7 +31,8 @@ publicar la versión 24 o anterior queda prohibido (ver «Vuelta atrás»).
 Estas cinco cosas son obligatorias. Si falta una, nadie entra.
 
 1. **Leer y anotar el perfil de partida** (paso 1). La cuenta de D41 (`Player_148009906`) no entra
-   en ningún servidor antes de esa lectura.
+   en ningún servidor desde antes de esa lectura hasta el paso 3. Si entrara (por ejemplo, en la
+   versión 24 en el camino B, que deja el perfil en versión 2), se repite el paso 1 y se rehace P4.
 2. **Comprobar que la versión 3 lo aceptará** (P6): un perfil que no pasa
    `ProfileRules.validate` no se carga. Queda intacto, pero el ensayo no prueba nada.
 3. **Guardar la lista de revisiones** de la entrada (paso 1, con P1). Es la copia desde la que el
@@ -97,13 +98,18 @@ La persona entra desde la página de la experiencia con la cuenta de D41 y, en e
 
 1. mira el corral, el contador de monedas y el de `Speed`: anota cuántas bestias ve, el saldo y el
    `Speed` (esperado: N bestias, C monedas en el camino A o 0 en el B, `Speed` 0);
-2. captura una bestia y la entrega en su zona: anota especie y mutación;
-3. espera a que el corral acumule monedas y pisa la placa de cobro: anota el saldo tras cobrar, K;
-4. usa los avisos de `DevTools` «Add 5,000 Speed» (tecla M) y «Add 10,000 coins» (tecla N): anota
-   el `Speed` (esperado: 5.000) y el saldo (esperado: K + 10.000);
+2. si el corral tiene sitio (menos de 10 bestias, la capacidad del nivel 0 de `Pen`), captura una
+   bestia y la entrega en su zona: anota especie y mutación, y E = 1. Con el corral lleno (el
+   camino A, si D64 lo dejó en 10) no entrega nada: E = 0, porque una entrega con el corral lleno
+   pide vender y eso mueve el saldo;
+3. usa los avisos de `DevTools` «Add 5,000 Speed» (tecla M) y «Add 10,000 coins» (tecla N): anota
+   el `Speed` (esperado: 5.000). Las 10.000 monedas van al corral, no al saldo (`Pen.credit`): el
+   contador de monedas no cambia todavía;
+4. pisa la placa de cobro: anota el saldo tras cobrar, K (esperado: al menos el saldo del punto 1
+   más 10.000);
 5. compra una `Energy Drink` con su botón, sin subir a la caminadora: anota la hora y el saldo
-   (esperado: K + 8.000, porque cuesta 2.000 en el nivel 0) y la cuenta atrás del botón (300 s);
-6. sale del juego antes de que la bebida termine y anota la hora.
+   (esperado: K − 2.000, el precio del nivel 0) y la cuenta atrás del botón (300 s);
+6. sale del juego enseguida y anota la hora.
 
 Ni pisa otra vez la placa ni entrena: así el `Speed` y el saldo guardados son cifras exactas.
 
@@ -111,25 +117,27 @@ Ni pisa otra vez la placa ni entrena: así el `Speed` y el saldo guardados son c
 
 La misma lectura del paso 1, un minuto después de salir.
 
-Esperado: `version = 3`; las bestias del paso 1 en el mismo orden y, al final, la entregada;
-`coins = K + 8000`; `uncollected` ≥ 0; `settledAt` distinto de 0 y cercano a la hora de salida;
-`upgrades` iguales a los del paso 1 (todos 0 en el B); `speed = 5000`; `rebirths = 0`;
+Esperado: `version = 3`; las bestias del paso 1 en el mismo orden y, al final, la entregada si
+E = 1; `coins = K − 2000`; `uncollected` ≥ 0; `settledAt` distinto de 0 y cercano a la hora de
+salida; `upgrades` iguales a los del paso 1 (todos 0 en el B); `speed = 5000`; `rebirths = 0`;
 `drinkUntil` = hora Unix de la compra + 300 (± 2 s); `createdAt` igual al del paso 1 (en el B,
 el de la versión 1); `SessionLoadCount` uno más; sin `ActiveSession`; `UserIds` con la cuenta.
 
 ### 5. Volver en otro servidor
 
 Con el servidor anterior cerrado (un servidor vacío se cierra solo; si la lista aún lo muestra, se
-espera), la persona vuelve a entrar antes de que pasen los 300 s de la bebida.
+espera), la persona vuelve a entrar; mejor antes de que pasen los 300 s de la bebida.
 
 Anotar: el contador de `Speed` (esperado: 5.000), el saldo (esperado: el `coins` del paso 4) y la
-cuenta atrás de la bebida (esperado: lo que quedaba de los 300 s; la bebida corre también sin
-conexión, D72). Después sube a su caminadora con `Train`, entrena unos 10 s con la bebida activa,
-baja con `Stop`, anota el `Speed` que muestra el contador y sale.
+cuenta atrás de la bebida (esperado: lo que quedaba de los 300 s, porque la bebida corre también
+sin conexión, D72; si ya pasaron, el botón no muestra ninguna). Después sube a su caminadora con
+`Train`, entrena unos 10 s, baja con `Stop`, anota el `Speed` que muestra el contador y si la
+bebida seguía activa, y sale.
 
-Una lectura más, un minuto después: `speed` igual al que mostró el contador (más de 5.000; unos
-5.100, a 5 por segundo por 2 de la bebida), `drinkUntil` igual al del paso 4, `coins` igual o
-mayor, `SessionLoadCount` uno más, sin `ActiveSession`.
+Una lectura más, un minuto después: `speed` igual al que mostró el contador (más de 5.000: unos
+5.100 con la bebida activa, a 5 por segundo por 2; unos 5.050 sin ella), `drinkUntil` igual al del
+paso 4 (la bebida que se acaba no lo borra), `coins` igual o mayor, `SessionLoadCount` uno más,
+sin `ActiveSession`.
 
 ### 6. Revisiones
 
@@ -141,14 +149,14 @@ bebida (`saveSoon`, D75). Una revisión de menos indica una sesión que no guard
 
 ## Conteos esperados
 
-N, C y S salen del paso 1; K, del paso 3.
+N, C y S salen del paso 1; E y K, del paso 3.
 
 | Lectura | `version` | Bestias | `coins` | `settledAt` | `upgrades` | `speed` | `rebirths` | `drinkUntil` | `SessionLoadCount` | `ActiveSession` |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Paso 1, camino A | 2 | N | C | ≠ 0 | todos 0 | — | — | — | S | ninguna |
 | Paso 1, camino B | 1 | 9 | — | — | — | — | — | — | S | ninguna |
-| Paso 4 | 3 | N + 1 | K + 8.000 | ≠ 0 | los del paso 1 | 5.000 | 0 | compra + 300 | S + 1 | ninguna |
-| Paso 5 | 3 | N + 1 | ≥ K + 8.000 | ≥ el del paso 4 | los del paso 1 | el del contador, > 5.000 | 0 | el del paso 4 | S + 2 | ninguna |
+| Paso 4 | 3 | N + E | K − 2.000 | ≠ 0 | los del paso 1 | 5.000 | 0 | compra + 300 | S + 1 | ninguna |
+| Paso 5 | 3 | N + E | ≥ K − 2.000 | ≥ el del paso 4 | los del paso 1 | el del contador, > 5.000 | 0 | el del paso 4 | S + 2 | ninguna |
 
 ## Si algo sale mal
 
@@ -171,11 +179,12 @@ sin R001-T046.
   `drinkUntil == 0` como pedía el paso 7 de la ficha — la ficha supone que la rama no tiene los
   botones de R001-T055, pero `main` ya los tiene, y así el ensayo comprueba `drinkUntil` y el
   entrenamiento, como pide el apartado del perfil versión 3 de plan-s4 — si fuera un error, basta
-  con saltar los pasos 3.5 y la parte de entrenar del paso 5: la tabla queda con `drinkUntil = 0`
-  y `speed = 5000`.
-- **Ruling:** la entrega y el cobro de D64 entran en el paso 3 de los dos caminos — en el camino
-  B son la única forma de ver los conteos de D64, y en el A no estorban — si fuera un error, el
-  camino A los salta y K = C.
+  con saltar el punto 3.5 y la parte de entrenar del paso 5: la tabla queda con `drinkUntil = 0`,
+  `coins = K` y `speed = 5000`.
+- **Ruling:** la entrega y el cobro de D64 entran en el paso 3 de los dos caminos; la entrega,
+  solo con sitio en el corral — en el camino B son la única forma de ver los conteos de D64, y el
+  cobro es además lo que pasa al saldo las 10.000 monedas de `DevTools`, que van al corral — si
+  fuera un error, el camino A salta la entrega y la tabla lo recoge con E = 0.
 - **Ruling:** R001-T053 toca también `tests/server/Services/TreadmillDrink.spec.luau`, que no está
   en su ficha — dos pruebas de R001-T048 sembraban un perfil con `speed` infinito o `drinkUntil`
   no finito, que la validación ya no carga: la de `speed` lo escribe tras cargar y la de la bebida
