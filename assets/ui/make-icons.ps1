@@ -1,4 +1,4 @@
-# Draws the trip and economy icons of Don't Wake the Beast!: our own images, made from scratch, white on
+# Draws the trip, economy and progress icons of Don't Wake the Beast!: our own images, made from scratch, white on
 # transparent at 256 px with a dark outline so they read over any colour.
 # Usage: powershell -File make-icons.ps1 -OutDir <folder>
 param([string]$OutDir)
@@ -285,3 +285,76 @@ $tick.StartCap = 'Round'; $tick.EndCap = 'Round'; $tick.LineJoin = 'Round'
 $g.DrawLines($tick, (Get-Points @(70, 134, 112, 176, 188, 88)))
 $tick.Dispose()
 Save-Canvas $bitmap $g 'icon-check.png'
+
+# ==== The progress icons (R001-T055): the Speed counter, the treadmill, the Energy Drink and the
+# rebirth.
+
+# Strokes the arc of the ellipse in x, y, w, h from `start` over `sweep` degrees as a thick white
+# line over a dark one.
+function Add-Arc($g, [single]$x, [single]$y, [single]$w, [single]$h, [single]$start, [single]$sweep, [single]$width) {
+    $dark = New-Object System.Drawing.Pen $Outline, ($width + $OutlineWidth)
+    $dark.StartCap = 'Round'; $dark.EndCap = 'Round'
+    $g.DrawArc($dark, $x, $y, $w, $h, $start, $sweep)
+    $dark.Dispose()
+    $light = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), $width
+    $light.StartCap = 'Round'; $light.EndCap = 'Round'
+    $g.DrawArc($light, $x, $y, $w, $h, $start, $sweep)
+    $light.Dispose()
+}
+
+# ---- Speed: a speedometer, its needle far to the right.
+$bitmap, $g = New-Canvas
+$dial = New-Object System.Drawing.Drawing2D.GraphicsPath
+$dial.AddPie(20, 72, 216, 216, 180, 180)
+Add-Sticker $g $dial
+$tick = New-Object System.Drawing.Pen $Outline, 10
+$tick.StartCap = 'Round'; $tick.EndCap = 'Round'
+foreach ($degrees in @(200, 235, 270, 305, 340)) {
+    $angle = $degrees * [Math]::PI / 180
+    $g.DrawLine($tick, (128 + 78 * [Math]::Cos($angle)), (180 + 78 * [Math]::Sin($angle)), (128 + 98 * [Math]::Cos($angle)), (180 + 98 * [Math]::Sin($angle)))
+}
+$tick.Dispose()
+$needle = New-Object System.Drawing.Pen $Outline, 16
+$needle.StartCap = 'Round'; $needle.EndCap = 'Round'
+$g.DrawLine($needle, 128, 180, 196, 116)
+$needle.Dispose()
+$hub = New-Object System.Drawing.SolidBrush $Outline
+$g.FillEllipse($hub, 108, 160, 40, 40)
+$hub.Dispose()
+Save-Canvas $bitmap $g 'icon-speed.png'
+
+# ---- Treadmill: a belt on the floor with the upright and the handle bar of its console.
+$bitmap, $g = New-Canvas
+Add-Line $g (Get-Points @(200, 182, 176, 56, 112, 56)) 22
+$belt = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $belt 20 170 216 52 26
+Add-Sticker $g $belt
+$marks = New-Object System.Drawing.Pen $Outline, 8
+$marks.StartCap = 'Round'; $marks.EndCap = 'Round'
+foreach ($x in @(62, 102, 142, 182)) {
+    $g.DrawLine($marks, $x, 184, ($x - 10), 208)
+}
+$marks.Dispose()
+Save-Canvas $bitmap $g 'icon-treadmill.png'
+
+# ---- Energy Drink: a can with a bolt on its side.
+$bitmap, $g = New-Canvas
+$can = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $can 64 26 128 212 26
+Add-Sticker $g $can
+$rim = New-Object System.Drawing.Pen $Outline, 8
+$g.DrawLine($rim, 72, 62, 184, 62)
+$g.DrawLine($rim, 72, 204, 184, 204)
+$rim.Dispose()
+$bolt = New-Object System.Drawing.SolidBrush $Outline
+$g.FillPolygon($bolt, (Get-Points @(142, 76, 98, 144, 126, 144, 110, 192, 160, 120, 132, 120, 150, 76)))
+$bolt.Dispose()
+Save-Canvas $bitmap $g 'icon-energydrink.png'
+
+# ---- Rebirth: two arrows that chase each other round a circle.
+$bitmap, $g = New-Canvas
+Add-Arc $g 40 40 176 176 200 120 24
+Add-Arc $g 40 40 176 176 20 120 24
+Add-Sticker $g (New-Polygon @(200, 66, 236, 132, 162, 120))
+Add-Sticker $g (New-Polygon @(56, 190, 20, 124, 94, 136))
+Save-Canvas $bitmap $g 'icon-rebirth.png'

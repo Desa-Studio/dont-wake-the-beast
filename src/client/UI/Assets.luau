@@ -6,7 +6,8 @@
 -- under the group on 2026-12-12. The trip icons (Sleep, Sprint, Calm, Reach, Tight, Heavy, Help)
 -- were drawn by the team the same way and uploaded on 2026-12-13. The economy icons of R001-T042
 -- (Coin, Upgrades, Feeder, SoftGrip, Paw, Lock, Check) were drawn on 2026-12-13 and wait to be
--- uploaded; the rest are not drawn yet.
+-- uploaded; the rest are not drawn yet. The progress icons of R001-T055 (Speed, Rebirth, Treadmill,
+-- EnergyDrink) were drawn on 2026-12-13 and wait to be uploaded: each says which file goes.
 
 local TEXTURES: { [string]: string } = {
 	-- A tile of studs, laid over the faces and the panels.
@@ -35,6 +36,8 @@ local ICONS: { [string]: string } = {
 	Feeder = "rbxassetid://76361654800125",
 	SoftGrip = "rbxassetid://82062886396664",
 	-- End of R001-T042; Paw, Lock and Check below are drawn by it too.
+	-- R001-T055: the progress HUD and the rebirth panel, drawn by assets/ui/make-icons.ps1.
+	-- Upload: assets/ui/icon-speed.png
 	Speed = "",
 	Sleep = "rbxassetid://120634784226196",
 	Capture = "",
@@ -44,6 +47,7 @@ local ICONS: { [string]: string } = {
 	Paw = "rbxassetid://78887368177384",
 	Shop = "",
 	Settings = "",
+	-- Upload: assets/ui/icon-rebirth.png
 	Rebirth = "",
 	Index = "",
 	Lock = "rbxassetid://86211443599412",
@@ -54,6 +58,12 @@ local ICONS: { [string]: string } = {
 	Heavy = "rbxassetid://126614664224236",
 	-- Calm offered to another carrier.
 	Help = "rbxassetid://95988917633350",
+	-- R001-T055: the Train and Stop prompt and the reward of a rebirth.
+	-- Upload: assets/ui/icon-treadmill.png
+	Treadmill = "",
+	-- R001-T055: the Energy Drink button.
+	-- Upload: assets/ui/icon-energydrink.png
+	EnergyDrink = "",
 }
 table.freeze(ICONS)
 

@@ -57,7 +57,21 @@ viaje.
 | `icon-lock.png` | Mejora bloqueada hasta tener carro (candado) | `86211443599412` |
 | `icon-check.png` | Mejora en su nivel máximo (insignia con visto) | `100537534429968` |
 
-`Calm Kit` usa `icon-calm.png`; `Cage` y `Suspension` usarán `Cart`, que aún no existe.
+`Calm Kit` usa `icon-calm.png`; `Cage` y `Suspension` usarán `Cart`, que aún no existe (el panel de
+renacimiento también lo usa para `+ Cart`).
+
+## Iconos del progreso (R001-T055)
+
+Dibujados por el mismo `make-icons.ps1` el 2026-12-13. **Pendientes de subir:** su identificador en
+`Assets.luau` está vacío, con un comentario `-- Upload: assets/ui/<archivo>.png` encima; mientras
+tanto la pieza `Icon` dibuja la inicial. Al subirlos, el identificador va aquí y en `Assets.luau`.
+
+| Archivo | Para qué | Identificador |
+|---|---|---|
+| `icon-speed.png` | Contador de `Speed` (velocímetro) | pendiente |
+| `icon-treadmill.png` | Botón `Train`/`Stop` y recompensa `Treadmill level` del renacimiento (caminadora) | pendiente |
+| `icon-energydrink.png` | Botón `Energy Drink` (lata con rayo) | pendiente |
+| `icon-rebirth.png` | Botón y panel `Rebirth` (dos flechas en círculo) | pendiente |
 
 Los demás iconos de `Assets.Icons` aún no existen: mientras su identificador esté vacío, la pieza
 `Icon` dibuja una ficha con la inicial del nombre.
