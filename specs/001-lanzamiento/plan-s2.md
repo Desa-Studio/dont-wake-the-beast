@@ -35,8 +35,9 @@ Valen las de [plan.md](plan.md#restricciones-globales). Además, en este sprint:
 - **Ningún número suelto:** cada número de este plan viene de la spec o está en la tabla de
   [valores de partida](#valores-de-partida-del-sprint-2) y vive en `Config`.
 - **Texto del jugador en inglés de EE. UU.**; documentación en español; código en inglés.
-- **Un `Dnn` por decisión** que cambie código, datos o balance, en `decisions.md`, con el siguiente
-  número libre (hoy D53).
+- **Un `Dnn` por decisión** que cambie código, datos o balance, en `decisions.md`. D53 a D57 están
+  reservadas para las [decisiones propuestas](#decisiones-propuestas) y D58 son las respuestas del
+  usuario; una decisión nueva toma la siguiente libre (hoy D59).
 
 ## Contexto que deja el sprint 1
 
@@ -124,7 +125,7 @@ Ninguno cambia la spec ni las decisiones; la columna «Resolución» es lo que e
 | C4 | R001-T027, R001-T030 | Las dos fichas reclaman `Sprint`: T027 «Sprint» en el viaje, T030 «SprintSet cambia el estado» | R001-T023 da a `Movement` la bandera (`setSprint`, `isSprinting`, cuatro líneas); R001-T030 registra `SprintSet` y aplica la velocidad; R001-T027 dobla los tropiezos |
 | C5 | R001-T030 | «Según D40, corrige o impide el movimiento imposible». Con Server Authority el motor ya ignora la posición que escribe el cliente (D40 lo probó), y la guía de buenas prácticas de Roblox dice que Server Authority sustituye las comprobaciones de velocidad y teletransporte del servidor | Se mantiene un vigía mínimo, como pide la guía («Red y autoridad», regla 10) y la spec («Viaje cancelado»): mide la posición del propio servidor solo con carga, corrige y cuenta. Es una red contra fallos del servidor y empujones de física. Las pruebas en Studio teletransportan con `Movement.teleport` o sin carga |
 | C6 | R001-T031, R001-T032 | «La barra se calcula en el cliente con la misma regla que el servidor»: el reloj del servidor (`os.clock`) no lo ve el cliente | Dependencia nueva `serverTime` (`Workspace:GetServerTimeNow()`) en `ServerDeps` y `ClientDeps`; R001-T023 lo anota como D53 |
-| C7 | R001-T027 | E04 pide «con la barra en 20, `Calm` la sube a 55», pero la barra sigue bajando durante los 2 s del `Calm` | Lectura literal de la spec: la barra no se detiene; `Calm` suma 35 al valor que la barra tiene cuando se completa, y la prueba de E04 pide `Calm` de modo que la barra valga 20 en ese instante. Detener la barra durante el `Calm` es una regla de balance que la spec no tiene: es la [pregunta abierta 1](#preguntas-abiertas-para-el-usuario) |
+| C7 | R001-T027 | E04 pide «con la barra en 20, `Calm` la sube a 55», pero la spec no dice si la barra sigue bajando durante los 2 s del `Calm` | Resuelto por el usuario el 2026-12-13 (D58, [respuesta 1](#respuestas-del-usuario-2026-12-13)): la barra de la carga calmada, propia o ayudada, se detiene mientras dura el `Calm`; con la barra en 20 al empezar, queda en 55 |
 | C8 | R001-T023 a R001-T030 | Dependencias que las fichas no declaran: T023 añade `Hazards` al arnés de R001-T100; T027, T029 y T030 usan ese arnés; T028 usa `SpawnRules` y los bordes de R001-T029; T031 usa `MovementRules` y las especies | `tasks.json` añade esas dependencias (tabla de [líneas](#líneas-y-dependencias)) |
 | C9 | R001-T027, R001-T031, R001-T032 | Cada una pasa de las 400 líneas de cambio real de la lista de revisión | Cada una se entrega en dos commits, cada uno con su revisión; los pasos marcan el corte |
 | C10 | R001-T028 | «Una bestia capturada reaparece»: `BeastFsm` tiene `Gone → Respawned → Sleeping`, pero una bestia capturada acaba `Penned`, nunca `Gone` | Cada punto de aparición vuelve a poblarse 45 s después de la captura con una bestia nueva, de id nuevo. `Respawned` queda sin uso en este sprint; `BeastFsm` no cambia |
@@ -133,8 +134,9 @@ Ninguno cambia la spec ni las decisiones; la columna «Resolución» es lo que e
 ## Decisiones propuestas
 
 Decisiones de constructor que este plan propone. Ninguna está en `decisions.md` todavía: la
-escribe, con el formato de la casa, la tarea que la implementa y en su mismo commit. El número es
-la propuesta; si al hacer el commit ya está tomado, se usa el siguiente libre y se corrige aquí.
+escribe, con el formato de la casa, la tarea que la implementa y en su mismo commit. Sus números
+(D53 a D57) quedan reservados en la cabecera de `decisions.md`; D58 ya la ocupan las respuestas
+del usuario.
 
 | Propuesta | Regla | La escribe |
 |---|---|---|
@@ -144,17 +146,17 @@ la propuesta; si al hacer el commit ya está tomado, se usa el siguiente libre y
 | D56 · Reaparición por punto, con id nuevo | Cada punto de aparición se vuelve a poblar `RespawnSeconds` después de que su bestia se captura, con una bestia nueva de id nuevo en otro punto de su banda; `Gone → Respawned → Sleeping` de `BeastFsm` queda sin uso (C10) | R001-T028 |
 | D57 · Vigía de movimiento bajo Server Authority | El servidor vigila su propia posición del personaje solo con carga: más de `BaseWalkSpeed · MaxFactor · segundos + MoveSlack` (10) studs en XZ por comprobación corrige y cuenta un aviso, y `MoveWarnings` (3) avisos en `MoveWarnSeconds` (10) cancelan el viaje; no cuentan `RespawnGraceSeconds` (2) tras reaparecer ni `Movement.teleport` (C5) | R001-T030 |
 
-## Preguntas abiertas para el usuario
+## Respuestas del usuario (2026-12-13)
 
-Lo que decide el usuario, no el constructor. Hasta que responda, el plan sigue la columna «Por
-defecto».
+El usuario respondió a las cuatro preguntas abiertas del plan aceptando cada recomendación: «Sí,
+acepto tus recomendaciones». Están en `decisions.md` como **D58**, y las tareas las cumplen.
 
-| # | Pregunta | Por defecto | Recomendación |
+| # | Pregunta | Respuesta | Dónde se aplica |
 |---|---|---|---|
-| 1 | ¿La barra se detiene mientras dura un `Calm` (2 s)? La spec no lo dice; E04 («con la barra en 20, `Calm` la sube a 55») se lee mejor si se detiene | No se detiene (lectura literal); la prueba de E04 pide `Calm` con la barra en 23,6 para que valga 20 al completarse | **Sí, que se detenga:** el jugador ve exactamente +35, como dice la spec, y quedarse quieto 2 s ya es el precio de `Calm`. Si dice sí, R001-T027 lo anota como su propio `Dnn` |
-| 2 | ¿El `Speed` del sprint 2 es el de un jugador nuevo (`FixedSpeed = 0`)? | 0 | Sí: el control del viaje prueba el primer viaje, que es el que tiene que divertir |
-| 3 | Si `LeftShift` (tecla de `Sprint`) activa el bloqueo del ratón de Roblox: ¿se apaga `StarterPlayer.EnableMouseLockOption` o se cambia la tecla? | Solo se pregunta si la prueba de R001-T031 muestra el choque | Mantener `LeftShift` y apagar el bloqueo del ratón: es la tecla de correr que esperan los jugadores |
-| 4 | ¿Ayudar con `Calm` a otro jugador exige no llevar carga propia? | No en el servidor; el HUD solo ofrece ayudar sin carga propia | Dejarlo así: el servidor no lo impide y la interfaz evita la confusión |
+| 1 | ¿La barra se detiene mientras dura un `Calm` (2 s)? | Sí, para quien se calma y para el jugador al que se ayuda: con la barra en 20 al empezar, queda en 55 (E04) | R001-T024 (`pause` y `resume` sirven también para el `Calm`), R001-T027 (regla y pruebas) |
+| 2 | ¿El `Speed` del sprint 2 es el de un jugador nuevo? | Sí, `Config.Movement.FixedSpeed = 0` | R001-T023 (`Config.Movement`), R001-T025, R001-T030, R001-T031 |
+| 3 | ¿Qué se hace si `LeftShift` (tecla de `Sprint`) activa el bloqueo del ratón de Roblox? | `Sprint` sigue en `LeftShift`; si la prueba de R001-T031 muestra el choque, se apaga `StarterPlayer.EnableMouseLockOption` en `default.project.json` | R001-T031, paso 10 |
+| 4 | ¿Ayudar con `Calm` a otro jugador exige no llevar carga propia? | No: el servidor deja ayudar aunque se lleve carga; el HUD ofrece ayudar solo con los brazos vacíos | R001-T027 (servidor), R001-T031 (`CalmButton`, `TripControls`) |
 
 ## Foco de revisión
 
@@ -164,7 +166,8 @@ indicada.
 1. **El cliente va por detrás del servidor:** la barra llega con un `at` posterior a la hora del
    cliente. `meterAt` devuelve el valor sin pasar de 100. Prueba en R001-T024.
 2. **El jugador sale o muere a mitad de un `Calm`, o lo hace el jugador al que ayudan:** nadie
-   gasta carga y nada queda a medias en `calm`. Pruebas en R001-T027 (salir) y R001-T028 (morir).
+   gasta carga, nada queda a medias en `calm` y las barras detenidas por ese `Calm` vuelven a bajar.
+   Pruebas en R001-T027 (salir) y R001-T028 (morir).
 3. **Un tropiezo y el desgaste vacían la barra en el mismo ciclo:** la bestia escapa una sola vez
    y el viaje termina una vez. Prueba en R001-T027.
 4. **Una bestia suelta despierta corre hacia el borde:** nunca sale del mapa. Prueba en R001-T028.
@@ -331,6 +334,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [x] **Paso 4: commit** `docs(001): plan detallado del sprint 2 (R001-T022)`.
 - [x] **Paso 4b:** revisión con contexto limpio y commit de sus correcciones,
   `docs(001): correcciones de la revisión del plan del sprint 2 (R001-T022)`.
+- [x] **Paso 4c:** respuestas del usuario a las cuatro preguntas abiertas, anotadas como D58 y
+  aplicadas a las fichas (`docs(001): respuestas del usuario al plan del sprint 2 (R001-T022)`).
 - [x] **Paso 5:** subir el plan a Linear (hito `001·S2`, R001-T099 y R001-T100 nuevas, bloqueos
   nuevos) como pide `AGENTS.md`, y anotar aquí los identificadores de las dos issues nuevas.
   Hecho: R001-T099 es DESA-342 y R001-T100 es DESA-343.
@@ -635,7 +640,7 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   SleepRules.meterAt(state: SleepState, now: number): number       -- entre 0 y SleepMax
   SleepRules.bump(state: SleepState, now: number, loss: number): SleepState
   SleepRules.calm(state: SleepState, now: number): SleepState      -- + CalmGain, tope SleepMax
-  SleepRules.pause(state: SleepState, now: number): SleepState     -- rate 0
+  SleepRules.pause(state: SleepState, now: number): SleepState     -- rate 0 (zona y Calm, D58)
   SleepRules.resume(state: SleepState, now: number, rate: number): SleepState
   SleepRules.rateFor(drain: number, reduction: number): number     -- drain · (1 − reduction)
   SleepRules.stateOf(meter: number): Mood
@@ -839,11 +844,15 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     rellena las cargas de `Calm` hasta `CalmCharges`, detiene las barras de lo que quede en brazos
     y entrega como hoy.
   - `Calm` (propio o con `targetUserId`): exige 2 s con el que calma a menos de
-    `CalmMoveTolerance` del punto donde empezó. Las barras siguen bajando mientras dura (lectura
-    literal, C7). Se completa en la primera comprobación con `CalmSeconds` o más desde el
-    `CalmStart`: `SleepRules.calm` sobre la barra más baja en ese instante y una carga menos. Si el
-    que calma se mueve, sale o pulsa `CalmCancel`, o el destino sale o se aleja más de
-    `CalmDistance`, se cancela sin gastar (la muerte la añade R001-T028).
+    `CalmMoveTolerance` del punto donde empezó. Mientras dura, las barras de la carga calmada (la
+    propia o la del jugador al que se ayuda) se detienen con `SleepRules.pause` (D58, decisión del
+    usuario). Una barra sigue detenida mientras quede al menos una causa: la zona de entrega propia
+    o cualquier `Calm` en curso sobre esa carga, también de dos jugadores a la vez; con la última
+    se reanuda con `SleepRules.resume` y su ritmo de especie. Se completa en la primera
+    comprobación con `CalmSeconds` o más desde el `CalmStart`: `SleepRules.calm` sobre la barra más
+    baja y una carga menos. Si el que calma se mueve, sale o pulsa `CalmCancel`, o el destino sale
+    o se aleja más de `CalmDistance`, se cancela sin gastar y las barras se reanudan (la muerte la
+    añade R001-T028).
   - Con la carga vacía otra vez, `TripEnded` con `"delivered"`, `"lost"` o `"cancelled"`.
   - `Trip.cancel(session)` aplica `Cancelled` a cada bestia de la carga (desaparece, no queda
     suelta) y termina el viaje.
@@ -921,24 +930,27 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   - `Trip/Calm.spec` (misma forma y mismos helpers, más `calmDone(h)`, que corre el arnés hasta la
     comprobación que completa el `Calm`):
     - `it("starts with 2 charges")`: `calmChargesOf(session) == 2` y el estado `calmCharges` es 2.
-    - `it("Calm on a bar that is at 20 when it completes raises it to 55, and spends one charge (E04)")`:
-      `barAt(h, session, 20 + 2 * drain)`, `CalmStart {}` ok, `calmDone(h)`: `meter(session)` ≈ 55
-      (`toBeCloseTo(55, 0)`: la comprobación de 0,2 s mueve como mucho 0,36), cargas 1, estado
-      `calm` borrado.
+    - `it("Calm on a bar at 20 raises it to 55 after 2 s still, and spends one charge (E04)")`:
+      `barAt(h, session, 20)`, `CalmStart {}` ok, `calmDone(h)`: `meter(session) == 55` (la barra
+      estuvo detenida), cargas 1, estado `calm` borrado.
+    - `it("stops the bar while Calm lasts")`: a 1 s de un `CalmStart` con la barra en 20,
+      `meter(session) == 20` y el ritmo publicado en `trip` es 0.
     - `it("moving before 2 s cancels Calm and keeps the charge (E04)")`: a 1 s, `moveTo` 2 studs:
-      cargas 2, `calm` borrado, y la barra es la que daba el desgaste sin `Calm`.
+      cargas 2, `calm` borrado, y la barra vuelve a bajar desde 20 al ritmo de su especie.
     - `it("CalmCancel stops a Calm in progress without spending")`.
     - `it("refuses Calm with no_charges and busy, spending nothing")`.
     - `it("refuses Calm with nothing_to_calm when every bar is at 100, spending nothing")`: recién
       cargada (barra 100 en el mismo instante), `CalmStart {}` da `nothing_to_calm` y las cargas
       siguen en 2.
     - `it("Calm on another player within 8 studs spends the helper's charge on that player's lowest bar")`:
-      B a 6 studs de A; `barAt(h, sessionA, 40 + 2 * drain)`; B pide `CalmStart { targetUserId = A }`;
-      tras `calmDone(h)` la barra de A está en ≈ 75 y B tiene 1 carga.
+      B a 6 studs de A; `barAt(h, sessionA, 40)`; B pide `CalmStart { targetUserId = A }`; la
+      barra de A se detiene en 40 y, tras `calmDone(h)`, está en 75; B tiene 1 carga.
+    - `it("keeps a bar stopped while two players calm it and resumes it after the last one")`.
     - `it("refuses to help a player farther than 8 studs with too_far")`.
     - `it("no action of another player lowers a bar")`: ayudar a una barra en 95 la deja en 100;
       los baches de B no tocan la carga de A.
     - `it("a target who leaves cancels the help and the helper keeps the charge")`.
+    - `it("a helper who walks away cancels the help and the target's bar falls again")`.
     - `it("a player who leaves while calming spends nothing")`.
   - `Trip/Delivery.spec`: `it("refills Calm charges in the own delivery zone and not in another player's")`.
 - [ ] **Paso 8: correr** `jest-roblox --backend studio-cli --testPathPattern "Trip/"`. Expected:
@@ -946,9 +958,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [ ] **Paso 9: implementar** `Trip/Calm.luau`, el registro de `CalmStart` y `CalmCancel` y la
   zona de entrega (relleno y pausa).
 - [ ] **Paso 10:** anotar en `decisions.md` la decisión propuesta **D55 · Las cargas de `Calm`
-  no se guardan** ([decisiones propuestas](#decisiones-propuestas)). Si el usuario respondió ya
-  a la pregunta abierta 1 con «sí», la barra se detiene durante el `Calm` y eso va en su propio
-  `Dnn` con la prueba de E04 sin el `+ 2 * drain`.
+  no se guardan** ([decisiones propuestas](#decisiones-propuestas)). La pausa durante el `Calm` ya
+  está anotada como D58 (decisión del usuario); esta tarea solo la cumple.
 - [ ] **Paso 11: correr** `lune run tools/check`. Expected: `check: 6 steps passed`. Play: una
   persona con dos clientes (o el agente con un cliente y teletransportes desde el servidor, sin
   carga o con `Movement.teleport`): capturar, ver bajar la barra en el estado `trip`, un `Calm`
@@ -1052,8 +1063,7 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   sustituye a los seis puntos fijos de `START_SPOTS`; la prueba `"puts six sleeping beasts"` de
   `Beasts.spec` pasa a la de población), los cambios de `CaptureRules`, `BeastFsm` y `Trip`.
 - [ ] **Paso 5:** anotar en `decisions.md` la decisión propuesta **D56 · Reaparición por punto,
-  con id nuevo** ([decisiones propuestas](#decisiones-propuestas)), con el siguiente número libre
-  si otra tarea ya tomó el 56.
+  con id nuevo** ([decisiones propuestas](#decisiones-propuestas)), con su número reservado.
 - [ ] **Paso 5b: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 6:** Play en Studio con un cliente: el agente teletransporta al jugador desde el
   servidor junto a una bestia, la captura, espera a que despierte y comprueba que queda suelta y
@@ -1245,8 +1255,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   FAIL en las nuevas.
 - [ ] **Paso 3: implementar** la partición, el bucle, `SprintSet`, el vigía y `FakeTrip`.
 - [ ] **Paso 3b:** anotar en `decisions.md` la decisión propuesta **D57 · Vigía de movimiento
-  bajo Server Authority** ([decisiones propuestas](#decisiones-propuestas)), con el siguiente
-  número libre si otra tarea ya tomó el 57.
+  bajo Server Authority** ([decisiones propuestas](#decisiones-propuestas)), con su número
+  reservado.
 - [ ] **Paso 4: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 5: Studio.** Play con un cliente y una bestia en brazos: la velocidad es la de la
   tabla (14,7 con la `Common`), `Sprint` la sube (`LeftShift`) y la bestia inquieta la baja; el
@@ -1275,6 +1285,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
   `tests/client/UI/Primitives/ProgressBar.spec.luau`, `tests/client/Controllers/BeastView.spec.luau`,
   `assets/ui/README.md`
 - Crear también: `assets/ui/make-icons.ps1` y los siete `assets/ui/icon-*.png` que dibuja
+- Modificar solo si el paso 10 ve el choque de `LeftShift`: `default.project.json`
+  (`StarterPlayer.EnableMouseLockOption = false`, D58)
 
 **Interfaces:**
 - Produce `TripControls` (tipos de R001-T023): lee y valida `trip`, `calmCharges` y `calm` de
@@ -1379,10 +1391,12 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [ ] **Paso 9: correr** `lune run tools/check`. Expected: `check: 6 steps passed`. Comprobar con
   `grep -rn "rbxassetid" src/` que todo identificador sale de `Assets.luau`.
 - [ ] **Paso 10: Studio.** Play en el Galaxy A06 simulado en horizontal: capturar con el
-  personaje llevado desde el servidor, ver bajar la barra, pulsar `Calm` y `Sprint`; comprobar que
-  `LeftShift` no activa el bloqueo del ratón de Roblox (si lo hace, es la pregunta 3 de este plan)
-  y que los botones no tapan el salto. Capturas PNG en horizontal, enviadas al usuario como
-  archivo.
+  personaje llevado desde el servidor, ver bajar la barra, pulsar `Calm` y `Sprint`, y comprobar
+  que los botones no tapan el salto. Comprobar también si `LeftShift` activa el bloqueo del ratón
+  de Roblox: si lo hace, poner `"EnableMouseLockOption": false` en `StarterPlayer` de
+  `default.project.json` (D58, respuesta 3), repetir la prueba y anotar el antes y el después en la
+  nota; si no lo hace, `default.project.json` no se toca. Capturas PNG en horizontal, enviadas al
+  usuario como archivo.
 - [ ] **Paso 11: commit** `feat(001): barra Sleep e indicador de peso (R001-T031)`, y su revisión.
 
 ---
@@ -1617,11 +1631,11 @@ Hecha el 2026-12-13 sobre este archivo, con la spec y el código de `main` (`d09
 - Distancias recalculadas desde `WorldLayout` (entrega en `z = 25`, `Meadow` desde `z = −60`) con
   las bandas nuevas; cada número de las tablas, de las pruebas de E03, E04 y del indicador sale de
   las fórmulas con esas distancias (`Common` a 205 studs: 75; con `Sprint` y cuatro baches: 18;
-  E04: 23,6 − 3,6 + 35 = 55; indicador a 340 studs: 58, 21,5 y por debajo de 0).
+  E04: 20 + 35 = 55 con la barra detenida; indicador a 340 studs: 58, 21,5 y por debajo de 0).
 - Baches: el pasillo de filas por pares garantiza cuatro cruces en un camino recto hacia la
   plaza, y `SpawnRules.spec` lo prueba para 20 semillas y cinco valores de `x`.
-- `Calm` sigue la lectura literal (la barra no se detiene); la alternativa es la pregunta abierta
-  1. Cada `Dnn` propuesto tiene la tarea que lo escribe.
+- `Calm` detiene la barra de la carga calmada, como respondió el usuario (D58, tercera pasada del
+  2026-12-13). Cada `Dnn` propuesto tiene la tarea que lo escribe.
 - Cada spec de servicio y de cliente con muchas pruebas dice su forma (`describe` de 5 pruebas
   como mucho, `it` de unas 8 líneas) y nombra sus helpers.
 - Iconos y sonidos tienen pasos ejecutables (script, `upload_image`, `search_asset`) y la reserva

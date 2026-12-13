@@ -18,6 +18,10 @@ del 2026-12-11.
 - **D45 a D50 y D52** reúnen las decisiones que el agente tomó al ejecutar el sprint 1, sacadas
   del registro de ejecución y agrupadas por tema. Solo quedan las que siguen obligando. D52 lleva
   además dos reglas del usuario, marcadas como suyas.
+- **D53 a D57** quedan reservadas para las decisiones de constructor que propone
+  [plan-s2.md](plan-s2.md#decisiones-propuestas); cada una la escribe aquí la tarea que la
+  implementa.
+- **D58** la tomó el usuario el 2026-12-13, al responder las preguntas del plan del sprint 2.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -633,3 +637,21 @@ usuario y lo dicen.
   toque datos de prueba; con tres personas subiendo, una corrida cancelada es un commit sin probar
   que se relanza a mano; y una corrección en una rama temprana de la pila hay que llevarla a todas
   las siguientes.
+
+## D58 · Respuestas del usuario al plan del sprint 2
+
+Decisión del usuario el 2026-12-13, al responder las cuatro preguntas abiertas de
+[plan-s2.md](plan-s2.md#respuestas-del-usuario-2026-12-13): «Sí, acepto tus recomendaciones».
+
+- **Regla:** la barra `Sleep` se detiene mientras dura un `Calm` (2 s), tanto la de quien se calma
+  como la del jugador al que se ayuda, y vuelve a bajar cuando el `Calm` se completa o se cancela.
+  Con la barra en 20 al empezar, `Calm` la deja en 55 (E04).
+- **Regla:** el sprint 2 se juega con el `Speed` de un jugador nuevo:
+  `Config.Movement.FixedSpeed = 0`.
+- **Regla:** `Sprint` sigue en `LeftShift`. Si la prueba de R001-T031 muestra que activa el
+  bloqueo del ratón de Roblox, `default.project.json` apaga `StarterPlayer.EnableMouseLockOption`.
+- **Regla:** el servidor deja ayudar con `Calm` a otro jugador aunque quien ayuda lleve carga; el
+  HUD ofrece ayudar solo con los brazos vacíos.
+- **Coste si es un error:** cada regla es un valor de configuración o una regla aislada de `Trip`
+  o del HUD. Quitar la pausa del `Calm` cambia la prueba de E04 y obliga a pedir el `Calm` antes,
+  con la barra más alta.

@@ -398,7 +398,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - meterAt(state, now) = valor − ritmo × (now − instante), nunca menor que 0 ni mayor que 100; con now anterior al instante devuelve el valor
   - bump(state, now, loss) y calm(state, now) devuelven un estado nuevo con el instante al día; Calm suma 35 con tope en 100
   - stateOf(meter): dormida por encima de 30, inquieta de 30 a más de 0, despierta en 0
-  - pause y resume congelan y reanudan la barra, para la zona de entrega
+  - pause y resume congelan y reanudan la barra, para la zona de entrega y para Calm (D58)
   - El ritmo admite un factor de reducción, que usará Soft Grip
   - Mismas entradas, misma salida: ninguna lectura de reloj ni de azar dentro del módulo
 - **Verificación:** `lune run tools/check` completo
@@ -451,7 +451,8 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Trip.cancel(session) hace desaparecer la carga sin soltarla
   - El cliente recibe valor, instante y ritmo de cada barra solo cuando cambian
   - CalmStart con otro jugador como destino, a 8 studs o menos, gasta una carga propia y suma 35 a la barra más baja de la carga de ese jugador; ninguna acción baja la barra de otro
-  - Calm suma 35 a la barra que haya cuando se completa, sin detenerla durante los 2 s (lectura literal; la alternativa es una pregunta abierta al usuario), de modo que una barra en 20 en ese instante sube a 55 (E04)
+  - Mientras dura un Calm, la barra de la carga calmada (propia o del jugador al que se ayuda) se detiene y vuelve a bajar al completarse o cancelarse: con la barra en 20 al empezar, Calm la deja en 55 (E04, D58)
+  - El servidor deja ayudar con Calm aunque quien ayuda lleve carga (D58)
   - CalmStart con todas las barras de la carga calmada en 100 se rechaza con nothing_to_calm sin gastar carga
   - Las cargas de Calm no se guardan en el perfil, anotado como D55
   - Quien tropieza con carga recibe un aviso de tropiezo
@@ -522,7 +523,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S2 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T023, R001-T025, R001-T026, R001-T099
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/client/Controllers/TripControls.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Primitives/ProgressBar.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/TripControls.spec.luau`, `tests/client/Controllers/BeastView.spec.luau`, `tests/client/UI/Hud/`, `tests/client/UI/World/`, `tests/client/UI/Primitives/ProgressBar.spec.luau`, `assets/ui/make-icons.ps1`, `assets/ui/README.md`, `assets/ui/`
+- **Alcance:** `src/client/Controllers/TripControls.luau`, `src/client/Controllers/BeastView/init.luau`, `src/client/UI/Hud/SleepBar.luau`, `src/client/UI/Hud/CalmButton.luau`, `src/client/UI/Hud/SprintButton.luau`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Primitives/ProgressBar.luau`, `src/client/UI/Assets.luau`, `tests/client/Controllers/TripControls.spec.luau`, `tests/client/Controllers/BeastView.spec.luau`, `tests/client/UI/Hud/`, `tests/client/UI/World/`, `tests/client/UI/Primitives/ProgressBar.spec.luau`, `assets/ui/make-icons.ps1`, `assets/ui/README.md`, `assets/ui/`, `default.project.json`
 - **Escenarios:** E04, E13
 - **Aceptación:**
   - La barra Sleep baja de forma continua usando SleepRules.meterAt y cambia de aspecto al pasar a inquieta
@@ -533,6 +534,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Sin carga propia y con otro jugador con carga a 8 studs o menos, el botón Calm ofrece ayudarle
   - TripControls manda SprintSet, CalmStart y CalmCancel por NetClient.request y entrega al HUD la carga, las cargas de Calm y el Calm en curso ya validados
   - Los iconos del viaje (Sleep, Sprint, Calm, Reach, Tight, Heavy y Help) están dibujados y subidos bajo el grupo, con sus identificadores en Assets.luau
+  - Sprint sigue en LeftShift; si la prueba en Studio muestra que activa el bloqueo del ratón de Roblox, default.project.json apaga StarterPlayer.EnableMouseLockOption (D58)
 - **Verificación:** `lune run tools/check` completo; capturas en teléfono en horizontal (D51; la ficha pedía también vertical)
 
 ### R001-T032 · Cliente del viaje: bestia inquieta, tropiezo, escape, bestia suelta y aspecto de las especies
