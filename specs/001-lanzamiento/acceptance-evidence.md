@@ -14,7 +14,7 @@ sprint. **El sprint no está cerrado**: faltan las piezas de la tabla siguiente 
 | Requisito | Estado |
 | --- | --- |
 | Todas sus tareas terminadas | Hechas y revisadas T002–T008, T010–T020. Pendientes: T001 (parte del usuario: acceso de Studio a las API, teléfono de referencia, acceso de los otros dos), T009 (kit FOLK: pide Blender y teléfono), T021 (este cierre) |
-| Suite en verde en la rama principal | Verde en la punta de la pila (salida abajo) y en la integración continua de cada rama. `main` sigue en `45502c7`: integrar la pila espera la orden del usuario |
+| Suite en verde en la rama principal | Hecho: el usuario pidió integrar la pila el 2026-12-13; `main` avanzó de `45502c7` a `4cdba8b` sin merge (avance directo) y su corrida de integración continua `49072604085` salió `success` |
 | Protocolo de cuatro niveles | Nivel 1 hecho; niveles 2, 3 y 4 pendientes (abajo) |
 | Versión publicada en el universo de pruebas | Versión 22 del lugar `139512560352785`, construida de `d7edc7d` |
 | Migraciones ensayadas si cambió el perfil | No aplica: el perfil nace en este sprint en su versión 1 (D41) |
@@ -106,7 +106,6 @@ Clases: **bloqueante** se arregla o se comprueba antes de cerrar el sprint 1 o a
 - **bloqueante** · R001-T018, R001-T020 · ningún toque real en un teléfono: el clic simulado no abrió la galería y la captura con el botón táctil no se ha jugado en un teléfono → «Recorrido del primer jugable en el teléfono, con toques reales»
 - **bloqueante** · R001-T001, R001-T013 · el teléfono Android de referencia de gama baja sigue sin elegir (`docs/entorno.md`); sin él no hay medición de rendimiento ni nivel de teléfono → «Elegir el teléfono de referencia y anotarlo en docs/entorno.md»
 - **bloqueante** · R001-T013 · D40 tiene la firma de un desarrollador de tres → «Confirmar D40 con los otros dos desarrolladores»
-- **bloqueante** · R001-T021 · las ramas del sprint están apiladas y ninguna está en `main`; la definición de terminado pide la suite en verde en la rama principal, y `core.hooksPath` se activa al integrar → «Integrar la pila del sprint 1 en main y activar el hook» (lo pide el usuario)
 - **bloqueante** · R001-T009 · el kit FOLK (Blender, subidas, medidas en el teléfono) no se ha hecho y R001-T021 depende de él → «R001-T009 · kit de recursos FOLK» (pide Blender y el teléfono)
 
 #### Aplazados: mundo, viaje y bestias
@@ -182,6 +181,7 @@ Clases: **bloqueante** se arregla o se comprueba antes de cerrar el sprint 1 o a
 
 #### Resueltos más tarde en el registro (no pasan)
 
+- R001-T021 · la pila del sprint no estaba en `main`: integrada el 2026-12-13 (CI `49072604085`). Queda activar `core.hooksPath` en cada máquina.
 - R001-T010 · Play con un cliente real: hecho en R001-T014 y siguientes.
 - R001-T011 · remotos reales y `Net.client()` en un cliente: hecho en R001-T019 y R001-T020.
 - R001-T012 · `State` hasta un cliente real: visto en R001-T019 («cargo=1 pen=0»).
