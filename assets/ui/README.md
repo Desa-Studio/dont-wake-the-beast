@@ -1,4 +1,4 @@
-# Texturas de la interfaz
+# Texturas e iconos de la interfaz
 
 Imágenes propias del equipo, dibujadas desde cero por `make-textures.ps1` (PowerShell con
 System.Drawing). Están subidas bajo el grupo Desa Studio; sus identificadores viven en
@@ -22,5 +22,25 @@ System.Drawing). Están subidas bajo el grupo Desa Studio; sus identificadores v
 
 Para rehacerlas: `powershell -File assets/ui/make-textures.ps1 -OutDir assets/ui`. Una imagen que
 cambia se sube de nuevo bajo el grupo y su identificador nuevo se anota aquí y en `Assets.luau`.
-Los iconos aún no existen: mientras su identificador esté vacío, la pieza `Icon` dibuja una
-ficha con la inicial del nombre.
+
+## Iconos del viaje
+
+`make-icons.ps1` dibuja desde cero, igual que las texturas, los iconos del viaje: blancos sobre
+transparente, a 256 px, con un contorno oscuro para que se lean sobre cualquier color. Se rehacen
+con `powershell -File assets/ui/make-icons.ps1 -OutDir assets/ui` y se suben con la herramienta
+`upload_image` del MCP de Roblox Studio, que solo acepta URL: se sirven un momento desde
+`http://127.0.0.1` (por ejemplo `python -m http.server`) sobre una copia de los PNG. Subidos el
+2026-12-13.
+
+| Archivo | Para qué | Identificador |
+|---|---|---|
+| `icon-sleep.png` | Barra `Sleep` (luna con dos Z) | `120634784226196` |
+| `icon-sprint.png` | Botón `Sprint` (rayo con líneas de velocidad) | `78275656657765` |
+| `icon-calm.png` | Botón `Calm` (dos notas de nana) | `110467313817951` |
+| `icon-reach.png` | Indicador de peso `Easy` (marca de visto) | `75919921121731` |
+| `icon-tight.png` | Indicador de peso `Risky` (reloj de arena) | `75863697092770` |
+| `icon-heavy.png` | Indicador de peso `Too heavy` (pesa) | `126614664224236` |
+| `icon-help.png` | `Calm` para otro jugador (corazón con más); subido, sin usar todavía | `95988917633350` |
+
+Los demás iconos de `Assets.Icons` aún no existen: mientras su identificador esté vacío, la pieza
+`Icon` dibuja una ficha con la inicial del nombre.

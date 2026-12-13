@@ -1,0 +1,130 @@
+--!strict
+-- Tests for WeightIndicator: a mark over each sleeping beast near the camera that says whether the
+-- local player would bring it home asleep, just in time or not at all.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+-- 340 studs behind the delivery zone of plot 1, whose center is at x = -161, z = 25, and far from
+-- the beasts the game's own server puts in Meadow.
+local FROM_PLOT_1 = Vector3.new(-161, 3, 25 + 340)
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	stage = Stage.mount()
+	harness.guiRoot = stage
+	harness.here, harness.ownPosition = FROM_PLOT_1, FROM_PLOT_1
+	ctx = ClientHarness.boot(harness)
+	screen = require(UI.World.WeightIndicator).build(stage, ctx)
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = { plot = 1 }, cleared = {} })
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- A sleeping beast of `species`, `x` studs to the side of the camera.
+local function sleeper(species: string, x: number): Model
+	local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(x, 0, 0))
+	model:SetAttribute("Species", species)
+	return model
+end
+
+local function billboards(): { BillboardGui }
+	local folder = stage:FindFirstChild("WeightMarks")
+	local found = {}
+	for _, child in if folder then folder:GetChildren() else {} do
+		if child:IsA("BillboardGui") then
+			table.insert(found, child)
+		end
+	end
+	return found
+end
+
+-- The name of the one icon a mark shows, or nil.
+local function iconOf(mark: BillboardGui): string?
+	local icons = mark:FindFirstChild("Icons", true)
+	for _, icon in if icons then icons:GetChildren() else {} do
+		if icon:IsA("GuiObject") and icon.Visible then
+			return icon.Name
+		end
+	end
+	return nil
+end
+
+-- What each shown mark says and which icon it shows, by the species of the beast it is over.
+local function marks(): { [string]: string }
+	local found = {}
+	for _, mark in billboards() do
+		local model = mark.Adornee and mark.Adornee.Parent
+		local text = mark:FindFirstChild("Text", true)
+		if mark.Enabled and model and text and text:IsA("TextLabel") then
+			found[tostring(model:GetAttribute("Species"))] = `{text.Text}/{iconOf(mark)}`
+		end
+	end
+	return found
+end
+
+describe("WeightIndicator", function()
+	it(
+		"shows Easy, Risky or Too heavy with its icon over each sleeping beast near the camera",
+		function()
+			sleeper("meadow_common", 0)
+			sleeper("meadow_rare", 5)
+			sleeper("meadow_epic", -5)
+			ClientHarness.check(harness)
+
+			expect(marks()).toEqual({
+				meadow_common = "Easy/Reach",
+				meadow_rare = "Risky/Tight",
+				meadow_epic = "Too heavy/Heavy",
+			})
+		end
+	)
+
+	it("hides the mark of a beast that is not Sleeping", function()
+		local model = sleeper("meadow_common", 0)
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ meadow_common = "Easy/Reach" })
+
+		model:SetAttribute("State", "Carried")
+		ClientHarness.check(harness)
+
+		expect(marks()).toEqual({})
+	end)
+
+	it("reuses its billboards instead of making new ones", function()
+		local first = sleeper("meadow_common", 0)
+		sleeper("meadow_rare", 5)
+		ClientHarness.check(harness)
+		local made = #billboards()
+
+		first:Destroy()
+		sleeper("meadow_epic", -5)
+		ClientHarness.check(harness)
+
+		expect(made).toBe(2)
+		expect(#billboards()).toBe(made)
+	end)
+end)

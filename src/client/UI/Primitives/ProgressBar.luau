@@ -25,15 +25,18 @@ export type Handle = {
 	read setValue: (value: number) -> (),
 	-- The text over the bar; empty by default.
 	read setText: (text: string) -> (),
+	-- Paints the fill in another tone and starts or stops its pulse, without new instances.
+	read setTone: (tone: Tone) -> (),
 	read destroy: () -> (),
 }
 
 local ProgressBar = {}
 
-local function buildFill(track: Frame, tone: Theme.Tone): Frame
+-- The fill and its gradient, which a change of tone repaints.
+local function buildFill(track: Frame, tone: Theme.Tone): (Frame, UIGradient)
 	local fill = Layers.frame("Fill", nil)
 	Layers.corner(fill, BAR.Corner - 1)
-	Layers.paint(fill, tone.Fill)
+	local gradient = Layers.paint(fill, tone.Fill)
 	-- A strip of light along the top makes the fill a tube and not a flat band.
 	local gloss = Layers.frame("Gloss", fill)
 	gloss.BackgroundTransparency = GLOSS.Fade
@@ -43,7 +46,7 @@ local function buildFill(track: Frame, tone: Theme.Tone): Frame
 	gloss.ZIndex = Layers.Z.Gloss
 	Layers.corner(gloss, GLOSS.Inset)
 	fill.Parent = track
-	return fill
+	return fill, gradient
 end
 
 local function buildTrack(): Frame
@@ -65,12 +68,27 @@ local function toneOf(name: string): Theme.Tone
 	return tone
 end
 
+-- The glow around the fill of a tone that asks for attention. It is built with every bar and
+-- shown only while it pulses, so a change of tone makes nothing.
+type Glow = { stroke: UIStroke, stop: (() -> ())? }
+
+local function setGlow(glow: Glow, pulses: boolean)
+	glow.stroke.Enabled = pulses
+	if pulses and glow.stop == nil then
+		glow.stop = Motion.pulse(glow.stroke)
+	elseif not pulses and glow.stop then
+		local stop = glow.stop
+		glow.stop = nil
+		stop()
+	end
+end
+
 -- Creates the bar under `parent`, full, and returns its handle. Throws for an unknown tone.
 function ProgressBar.new(parent: Instance, props: Props): Handle
 	local tone = toneOf(props.tone)
 	local trove = Trove.new()
 	local track: Frame = trove:Add(buildTrack())
-	local fill = buildFill(track, tone)
+	local fill, gradient = buildFill(track, tone)
 	Layers.line(track, Theme.Sizes.Bevel.Inset, COLORS.TrackLine, BAR.LineFade)
 	local text = Layers.text(track, {
 		name = "Text",
@@ -81,13 +99,11 @@ function ProgressBar.new(parent: Instance, props: Props): Handle
 		tint = COLORS.StrokeDark,
 		extruded = false,
 	})
-	if tone.Pulses then
-		local glow = Layers.stroke(fill, COLORS.White, PULSE.Stroke, PULSE.Fade)
-		local stopPulse = Motion.pulse(glow)
-		trove:Add(function()
-			stopPulse()
-		end)
-	end
+	local glow: Glow = { stroke = Layers.stroke(fill, COLORS.White, PULSE.Stroke, PULSE.Fade) }
+	setGlow(glow, tone.Pulses)
+	trove:Add(function()
+		setGlow(glow, false)
+	end)
 	track.Parent = parent
 
 	return table.freeze({
@@ -97,6 +113,11 @@ function ProgressBar.new(parent: Instance, props: Props): Handle
 		end,
 		setText = function(value: string)
 			Layers.write(text, value)
+		end,
+		setTone = function(name: Tone)
+			local chosen = toneOf(name)
+			gradient.Color = chosen.Fill
+			setGlow(glow, chosen.Pulses)
 		end,
 		destroy = function()
 			trove:Destroy()

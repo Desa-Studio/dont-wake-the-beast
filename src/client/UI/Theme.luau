@@ -163,6 +163,22 @@ local Sizes = frozen({
 	-- Sprint and then Calm stack over the Capture button and its bar, `Gap` apart, in its corner
 	-- and clear of the jump button the same way.
 	TripButtons = frozen({ Gap = 8 }),
+	-- The Sleep bars hang from the top center of the HUD, one row per carried beast, each with its
+	-- icon as a tilted sticker at the left.
+	SleepBar = frozen({ Top = 12, Icon = 44, Gap = 6, Tilt = -8 }),
+	-- The mark over a sleeping beast: a pill of `Size` px with the icon at its left, floating
+	-- `Lift` studs over the beast's body; a beast too heavy pulses.
+	WeightMark = frozen({
+		Size = Vector2.new(170, 48),
+		Lift = 7,
+		Icon = 44,
+		Corner = 12,
+		Stroke = 3,
+		Text = 26,
+		TextStroke = 2.6,
+		Padding = 6,
+		Tilt = -8,
+	}),
 })
 
 local Motion = frozen({

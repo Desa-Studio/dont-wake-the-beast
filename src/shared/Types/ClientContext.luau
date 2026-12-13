@@ -81,8 +81,13 @@ export type InputController = {
 	-- Lets go of an action if anything holds it down, such as a button hidden under a finger.
 	read release: (action: GameAction) -> (),
 }
--- A sleeping beast near the local player.
-export type NearBeast = { read id: string, read species: string, read position: Vector3 }
+-- A sleeping beast near the camera, and the server's body of it, which a mark over it adorns.
+export type NearBeast = {
+	read id: string,
+	read species: string,
+	read position: Vector3,
+	read body: BasePart,
+}
 
 export type BeastViewController = {
 	read name: string,
@@ -95,7 +100,7 @@ export type BeastViewController = {
 	read stateOf: (beastId: string) -> Beast.State?,
 	-- Every model of a Carried beast with a carrier, and that carrier's UserId.
 	read carried: () -> { [Model]: number },
-	-- The Sleeping beasts within `radius` studs of the local character.
+	-- The Sleeping beasts with a body and a species within `radius` studs of the camera.
 	read sleepingNear: (radius: number) -> { NearBeast },
 	-- A new block drawing of a beast of `species`, named `name` and without a parent: the caller
 	-- owns it.

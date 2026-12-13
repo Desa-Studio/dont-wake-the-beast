@@ -1,26 +1,213 @@
 --!strict
--- WeightIndicator: how the load the player carries compares with the way home: reach, tight or
--- heavy. Today an empty frame: R001-T031 builds it.
+-- WeightIndicator: a mark over each sleeping beast near the camera that says whether the local
+-- player would bring it home asleep (Easy), restless (Risky) or not at all (Too heavy), after
+-- MovementRules with the Speed of sprint 2, the species' weight and drain, and the straight way
+-- to the delivery zone of the player's own plot. The marks are BillboardGuis in a folder of
+-- their own under the PlayerGui, made as more beasts come near and reused after that.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Motion = require(script.Parent.Parent.Motion)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
+type Indicator = MovementRules.Indicator
 
 local NAME = "WeightIndicator"
+local FOLDER_NAME = "WeightMarks"
+local MARK = Theme.Sizes.WeightMark
+local COLORS = Theme.Colors
+
+-- What a mark shows for each indicator: its icon in Assets, its text and its colors.
+type Look = { read icon: string, read text: string, read colors: ColorSequence }
+
+local LOOKS: { [Indicator]: Look } = {
+	reach = table.freeze({ icon = "Reach", text = "Easy", colors = COLORS.Marks.reach }),
+	tight = table.freeze({ icon = "Tight", text = "Risky", colors = COLORS.Marks.tight }),
+	heavy = table.freeze({ icon = "Heavy", text = "Too heavy", colors = COLORS.Marks.heavy }),
+}
+table.freeze(LOOKS)
+
+-- One mark: the billboard, what changes in it, and the pulse it has while it says heavy.
+type Mark = {
+	gui: BillboardGui,
+	fill: UIGradient,
+	scale: UIScale,
+	text: Layers.Text,
+	icons: { [string]: GuiObject },
+	stopPulse: (() -> ())?,
+}
 
 local WeightIndicator = {}
 
--- Builds the screen under `parent`, the root of the HUD layer.
-function WeightIndicator.build(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
-	local root = Layers.frame(NAME, parent)
-	return {
+-- The pill of a mark: a gradient under studs, an outline, an inner line and its text.
+local function buildPanel(body: Frame): (UIGradient, Layers.Text)
+	local panel = Layers.frame("Panel", body)
+	Layers.corner(panel, MARK.Corner)
+	local fill = Layers.paint(panel, COLORS.Marks.reach)
+	Layers.stroke(panel, COLORS.StrokeDark, MARK.Stroke)
+	Layers.studs(panel, true)
+	Layers.line(panel, Theme.Sizes.Bevel.Inset, COLORS.White, Theme.Sizes.Bevel.Fade)
+	local text = Layers.text(panel, {
+		name = "Text",
+		text = "",
+		font = Theme.Fonts.Hud,
+		size = MARK.Text,
+		stroke = MARK.TextStroke,
+		tint = COLORS.StrokeDark,
+		extruded = true,
+	})
+	local left = MARK.Icon + MARK.Padding
+	text.box.Position = UDim2.fromOffset(left, 0)
+	text.box.Size = UDim2.new(1, -(left + MARK.Padding), 1, 0)
+	return fill, text
+end
+
+-- The three icons of a mark, stacked at its left as a tilted sticker; one shows at a time.
+local function buildIcons(body: Frame, trove: Packages.Trove): { [string]: GuiObject }
+	local holder = Layers.frame("Icons", body)
+	holder.Size = UDim2.fromOffset(MARK.Icon, MARK.Icon)
+	holder.AnchorPoint = Vector2.new(0, 0.5)
+	holder.Position = UDim2.new(0, MARK.Padding / 2, 0.5, 0)
+	holder.Rotation = MARK.Tilt
+	holder.ZIndex = Layers.Z.Sticker
+	local icons: { [string]: GuiObject } = {}
+	for _, look in LOOKS do
+		local icon = Icon.new(holder, { name = look.icon, size = MARK.Icon })
+		Layers.own(trove, icon)
+		icon.instance.Name = look.icon
+		icon.instance.Visible = false
+		icons[look.icon] = icon.instance
+	end
+	return icons
+end
+
+-- A new mark in `folder`, hidden until it is put over a beast.
+local function buildMark(folder: Folder, trove: Packages.Trove): Mark
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "WeightMark"
+	gui.Size = UDim2.fromOffset(MARK.Size.X, MARK.Size.Y)
+	gui.StudsOffset = Vector3.new(0, MARK.Lift, 0)
+	gui.LightInfluence = 0
+	gui.MaxDistance = BeastLook.ZzzDistance
+	gui.Enabled = false
+	local body = Layers.frame("Body", gui)
+	local scale = Instance.new("UIScale")
+	scale.Parent = body
+	local fill, text = buildPanel(body)
+	local icons = buildIcons(body, trove)
+	gui.Parent = folder
+	trove:Add(gui)
+	return { gui = gui, fill = fill, scale = scale, text = text, icons = icons }
+end
+
+local function setPulse(mark: Mark, pulses: boolean)
+	if pulses and mark.stopPulse == nil then
+		mark.stopPulse = Motion.pulse(mark.scale)
+	elseif not pulses and mark.stopPulse then
+		local stop = mark.stopPulse
+		mark.stopPulse = nil
+		stop()
+	end
+end
+
+-- Puts `mark` over `body` with the look of `indicator`.
+local function show(mark: Mark, body: BasePart, indicator: Indicator)
+	local look = LOOKS[indicator]
+	mark.gui.Adornee = body
+	mark.fill.Color = look.colors
+	Layers.write(mark.text, look.text)
+	for name, icon in mark.icons do
+		icon.Visible = name == look.icon
+	end
+	setPulse(mark, indicator == "heavy")
+	mark.gui.Enabled = true
+end
+
+local function hide(mark: Mark)
+	-- Disabled is enough: the next beast it shows over takes its Adornee.
+	mark.gui.Enabled = false
+	setPulse(mark, false)
+end
+
+-- The center of the delivery zone of `plot`, or nil when it is not a plot of the row.
+local function deliveryOf(plot: unknown): Vector2?
+	if type(plot) ~= "number" or plot % 1 ~= 0 or plot < 1 or plot > WorldConfig.PlotCount then
+		return nil
+	end
+	local center = WorldLayout.plot(plot).delivery.center
+	return Vector2.new(center.x, center.z)
+end
+
+-- The indicator of a beast of `speciesId` at `position`, `home` being the own delivery zone.
+local function indicatorOf(speciesId: string, position: Vector3, home: Vector2): Indicator?
+	if not BeastRegistry.has(speciesId) then
+		return nil
+	end
+	local species = BeastRegistry.get(speciesId)
+	local distance = (Vector2.new(position.X, position.Z) - home).Magnitude
+	local speed = MovementConfig.FixedSpeed
+	return MovementRules.indicator(speed, species.weight, species.sleepDrain, distance)
+end
+
+-- Builds the screen: an empty frame in the HUD, `parent`, and the folder of the marks under
+-- `deps.guiRoot`. Without a guiRoot, as in the test of a controller, it shows no mark.
+function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	local folder: Folder = trove:Add(Instance.new("Folder"))
+	folder.Name = FOLDER_NAME
+	local marks: { Mark } = {}
+	trove:Add(function()
+		-- What pulses leaves the loop of Motion with its mark.
+		for _, mark in marks do
+			setPulse(mark, false)
+		end
+	end)
+	local sinceCheck = 0
+	local function refresh()
+		local home = deliveryOf(ctx.ClientState.get("plot"))
+		local used = 0
+		for _, beast in if home then ctx.BeastView.sleepingNear(BeastLook.ZzzDistance) else {} do
+			local indicator = if home then indicatorOf(beast.species, beast.position, home) else nil
+			if indicator then
+				used += 1
+				marks[used] = marks[used] or buildMark(folder, trove)
+				show(marks[used], beast.body, indicator)
+			end
+		end
+		for index = used + 1, #marks do
+			hide(marks[index])
+		end
+	end
+	local frame = ctx.deps.frame
+	if frame and ctx.deps.guiRoot then
+		trove:Connect(frame, function(seconds: number)
+			sinceCheck += seconds
+			if sinceCheck >= BeastLook.ViewCheckSeconds then
+				sinceCheck = 0
+				refresh()
+			end
+		end)
+	end
+	root.Parent = parent
+	folder.Parent = ctx.deps.guiRoot
+	return table.freeze({
 		instance = root,
 		destroy = function()
-			root:Destroy()
+			trove:Destroy()
 		end,
-	}
+	})
 end
 
 return WeightIndicator

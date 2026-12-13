@@ -39,6 +39,8 @@ export type Harness = {
 	serverRoot: Folder,
 	viewRoot: Folder,
 	inputOwner: Folder,
+	-- Where App and the screens that need it mount: nil unless a spec sets it before `boot`.
+	guiRoot: Instance?,
 	stateListener: ((payload: unknown) -> ())?,
 	made: number,
 }
@@ -63,6 +65,7 @@ function ClientHarness.new(): Harness
 		serverRoot = folder("HarnessServer"),
 		viewRoot = folder("HarnessView"),
 		inputOwner = folder("HarnessInput"),
+		guiRoot = nil,
 		stateListener = nil,
 		made = 0,
 	}
@@ -89,6 +92,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	return {
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
+		guiRoot = harness.guiRoot,
 		frame = harness.frame,
 		worldRoot = harness.viewRoot,
 		ownPosition = function()

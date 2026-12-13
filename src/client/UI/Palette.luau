@@ -152,6 +152,15 @@ local TONES: { [string]: Tone } = {
 }
 frozen(TONES)
 
+-- The pill of the weight mark over a sleeping beast: green reaches home asleep, yellow just in
+-- time, red wakes up on the way.
+local MARKS: { [string]: ColorSequence } = {
+	reach = even(0xB2FF58, 0x66DE28, 0x34B012),
+	tight = even(0xFFF082, 0xFFCE32, 0xFFA000),
+	heavy = even(0xFF7C8A, 0xFF2A4C, 0xDE0A22),
+}
+frozen(MARKS)
+
 local TOASTS: { [string]: ColorSequence } = {
 	info = even(0x5AAAFF, 0x1E5AE6),
 	good = even(0x78E66E, 0x1E963C),
@@ -187,6 +196,7 @@ local Colors = frozen({
 	IconTile = even(0x6E8CA5, 0x2A3644),
 	Headers = HEADERS,
 	Tones = TONES,
+	Marks = MARKS,
 	Toasts = TOASTS,
 })
 

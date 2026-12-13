@@ -16,6 +16,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local Theme = require(UI.Theme)
 
 local ProgressBar: typeof(require(UI.Primitives.ProgressBar))
 local Motion: typeof(require(UI.Motion))
@@ -99,5 +100,19 @@ describe("ProgressBar tones", function()
 		calm.destroy()
 		danger.destroy()
 		expect(Motion.activeCount()).toBe(0)
+	end)
+
+	it("setTone changes the fill without new instances", function()
+		local bar = ProgressBar.new(root, { tone = "calm" })
+		local gradient = fillOf(bar.instance):FindFirstChildWhichIsA("UIGradient")
+		local before = #bar.instance:GetDescendants()
+
+		bar.setTone("danger")
+		expect(gradient and gradient.Color == Theme.Colors.Tones.danger.Fill).toBe(true)
+		expect(Motion.activeCount()).toBe(1)
+
+		bar.setTone("calm")
+		expect(Motion.activeCount()).toBe(0)
+		expect(#bar.instance:GetDescendants()).toBe(before)
 	end)
 end)

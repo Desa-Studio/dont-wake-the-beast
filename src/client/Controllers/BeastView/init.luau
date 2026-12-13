@@ -210,9 +210,28 @@ function BeastView.carried(): { [Model]: number }
 	return found
 end
 
--- The Sleeping beasts within `radius` studs of the local character. Stub: R001-T031 finds them.
-function BeastView.sleepingNear(_radius: number): { ClientContext.NearBeast }
-	return {}
+-- The Sleeping beasts with their body streamed in and a species, within `radius` studs of the
+-- camera: the ones whose Zzz can show. Empty while there is no camera.
+function BeastView.sleepingNear(radius: number): { ClientContext.NearBeast }
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local found: { ClientContext.NearBeast } = {}
+	if camera == nil then
+		return found
+	end
+	for model in entries do
+		local body, species = bodyOf(model), model:GetAttribute("Species")
+		local id = model:GetAttribute("BeastId")
+		local isNear = body ~= nil and (body.Position - camera).Magnitude <= radius
+		local isSleeping = isNear and stateOfModel(model) == "Sleeping"
+		if body and isSleeping and type(id) == "string" and type(species) == "string" then
+			table.insert(
+				found,
+				{ id = id, species = species, position = body.Position, body = body }
+			)
+		end
+	end
+	return found
 end
 
 -- A new block drawing of a beast, named `name` and without a parent: the caller owns it. Carry

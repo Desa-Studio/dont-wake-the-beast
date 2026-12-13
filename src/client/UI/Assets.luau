@@ -3,7 +3,8 @@
 -- uploaded under the group (D44); no id of the kit's author is used. An empty id draws nothing,
 -- and the pieces are finished without their images.
 -- The textures were drawn by the team (assets/ui, with the script that makes them) and uploaded
--- under the group on 2026-12-12. The icons are not drawn yet.
+-- under the group on 2026-12-12. The trip icons (Sleep, Sprint, Calm, Reach, Tight, Heavy, Help)
+-- were drawn by the team the same way and uploaded on 2026-12-13; the rest are not drawn yet.
 
 local TEXTURES: { [string]: string } = {
 	-- A tile of studs, laid over the faces and the panels.
@@ -28,10 +29,10 @@ table.freeze(TEXTURES)
 local ICONS: { [string]: string } = {
 	Coin = "",
 	Speed = "",
-	Sleep = "",
+	Sleep = "rbxassetid://120634784226196",
 	Capture = "",
-	Sprint = "",
-	Calm = "",
+	Sprint = "rbxassetid://78275656657765",
+	Calm = "rbxassetid://110467313817951",
 	Cart = "",
 	Paw = "",
 	Shop = "",
@@ -40,6 +41,12 @@ local ICONS: { [string]: string } = {
 	Index = "",
 	Lock = "",
 	Check = "",
+	-- The weight mark over a sleeping beast: it reaches home asleep, just in time or too heavy.
+	Reach = "rbxassetid://75919921121731",
+	Tight = "rbxassetid://75863697092770",
+	Heavy = "rbxassetid://126614664224236",
+	-- Calm offered to another carrier.
+	Help = "rbxassetid://95988917633350",
 }
 table.freeze(ICONS)
 

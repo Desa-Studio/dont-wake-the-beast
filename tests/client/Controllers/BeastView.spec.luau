@@ -226,4 +226,19 @@ describe("BeastView.sleepingNear", function()
 	it("lists no beast when none sleeps within the radius", function()
 		expect(BeastView.sleepingNear(TripConfig.CalmDistance)).toEqual({})
 	end)
+
+	it("sleepingNear lists the sleeping beasts within the radius with their species", function()
+		local near = beast("Sleeping", Vector3.new(0, 0, 9))
+		near:SetAttribute("Species", "meadow_rare")
+		beast("Sleeping", Vector3.new(11, 0, 0))
+		beast("Carried", Vector3.new(2, 0, 0))
+		beast("Sleeping", Vector3.new(1, 0, 0), false)
+		settle()
+
+		ownPosition = HERE + Vector3.new(0, 0, 40)
+		local body = near:FindFirstChild("Body") :: BasePart
+		expect(BeastView.sleepingNear(10)).toEqual({
+			{ id = near.Name, species = "meadow_rare", position = body.Position, body = body },
+		})
+	end)
 end)
