@@ -331,8 +331,9 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
 - [x] **Paso 4: commit** `docs(001): plan detallado del sprint 2 (R001-T022)`.
 - [x] **Paso 4b:** revisión con contexto limpio y commit de sus correcciones,
   `docs(001): correcciones de la revisión del plan del sprint 2 (R001-T022)`.
-- [ ] **Paso 5:** subir el plan a Linear (hito `001·S2`, R001-T099 y R001-T100 nuevas, bloqueos
+- [x] **Paso 5:** subir el plan a Linear (hito `001·S2`, R001-T099 y R001-T100 nuevas, bloqueos
   nuevos) como pide `AGENTS.md`, y anotar aquí los identificadores de las dos issues nuevas.
+  Hecho: R001-T099 es DESA-342 y R001-T100 es DESA-343.
 - [ ] **Paso 6:** los tres desarrolladores leen este plan; con eso el alcance del sprint queda
   fijado.
 
