@@ -10,6 +10,8 @@ export type TripConfig = {
 	read LooseSeconds: number,
 	read RespawnSeconds: number,
 	read LooseSleep: number,
+	-- How many beasts a player carries in their arms.
+	read ArmSlots: number,
 }
 
 local Trip: TripConfig = table.freeze({
@@ -21,6 +23,7 @@ local Trip: TripConfig = table.freeze({
 	LooseSeconds = 10,
 	RespawnSeconds = 45,
 	LooseSleep = 50,
+	ArmSlots = 1,
 })
 
 return Trip

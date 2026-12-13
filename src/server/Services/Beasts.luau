@@ -1,21 +1,188 @@
 --!strict
--- Beasts: owns every beast that lives in the server and its state.
--- Skeleton: only the lifecycle so far; R001-T019 fills it.
+-- Beasts: owns the beasts of the world: where each one is and where it is in its life. Every
+-- change of state goes through Rules/BeastFsm. Each beast has a model in the world, tagged
+-- `Beast`, with its id, species and state as attributes, for the client to draw.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Species = require(ReplicatedStorage.Shared.Config.Beasts)
+local BeastFsm = require(ReplicatedStorage.Shared.Rules.BeastFsm)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
 type ServerContext = Context.ServerContext
+type Record = Beast.Record
+
+local TAG = "Beast"
+local FOLDER_NAME = "Beasts"
+local ID_PREFIX = "beast-"
+-- The species of sprint 1 and where its six beasts sleep: across the strip and along it, as
+-- shares of the strip's width (from its middle) and of its length (from the plaza).
+local START_SPECIES = "meadow_common"
+local START_SPOTS: { { across: number, along: number } } = {
+	{ across = -0.3, along = 0.1 },
+	{ across = 0.25, along = 0.2 },
+	{ across = -0.1, along = 0.35 },
+	{ across = 0.3, along = 0.5 },
+	{ across = -0.25, along = 0.7 },
+	{ across = 0.1, along = 0.85 },
+}
+-- The grey stand-in of a beast, until the client draws the real one.
+local BODY_SIZE = Vector3.new(3, 2, 4)
+local BODY_COLOR = Color3.fromRGB(120, 170, 120)
+-- A beast rests on the ground: its middle is half its height up.
+local GROUND_HEIGHT = BODY_SIZE.Y / 2
+-- Which states have the beast lying in the world, where its model shows.
+local IN_WORLD: { [Beast.State]: boolean } = { Sleeping = true, Loose = true }
 
 local Beasts = {}
 
 Beasts.name = "Beasts"
 
--- Stores dependencies and creates state. Must not yield.
-function Beasts.init(_ctx: ServerContext) end
+local ctx: ServerContext
+-- Every instance of the module goes into a trove when it is made.
+local connections = Trove.new()
+-- The beasts by id, in the order they were made. No other module writes them.
+local records: { [string]: Record } = {}
+local order: { string } = {}
+local models: { [string]: Model } = {}
+local folder: Folder? = nil
+local made = 0
 
--- Connects events and starts loops.
-function Beasts.start() end
+local function known(speciesId: string): boolean
+	for _, species in Species do
+		if species.id == speciesId then
+			return true
+		end
+	end
+	return false
+end
+
+local function copyOf(record: Record): Record
+	return table.clone(record)
+end
+
+-- Builds the model of `record` in the world, where the server has one.
+local function buildModel(record: Record)
+	if folder == nil then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = record.id
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Anchored = true
+	body.Size = BODY_SIZE
+	body.Color = BODY_COLOR
+	body.Position = record.position
+	body.Parent = model
+	model.PrimaryPart = body
+	model:SetAttribute("BeastId", record.id)
+	model:SetAttribute("Species", record.species)
+	model:SetAttribute("State", record.state)
+	CollectionService:AddTag(model, TAG)
+	model.Parent = folder
+	models[record.id] = model
+end
+
+-- Shows on the model of `record` what the record says now.
+local function showState(record: Record)
+	local model = models[record.id]
+	if model then
+		model:SetAttribute("State", record.state)
+		-- A beast in somebody's arms or in a pen is not lying in the world any more.
+		model.Parent = if IN_WORLD[record.state] then folder else nil
+	end
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function Beasts.init(context: ServerContext)
+	ctx = context
+end
+
+-- Makes the folder of the beasts' models, where the server has a world, and the first beasts.
+function Beasts.start()
+	local root = ctx.deps.worldRoot
+	if root then
+		local beastsFolder = Instance.new("Folder")
+		beastsFolder.Name = FOLDER_NAME
+		beastsFolder.Parent = root
+		connections:Add(beastsFolder)
+		folder = beastsFolder
+	end
+	local meadow = WorldLayout.biome("Meadow")
+	for _, spot in START_SPOTS do
+		local x = meadow.width * spot.across
+		local z = -(meadow.start + meadow.length * spot.along)
+		Beasts.spawn(START_SPECIES, Vector3.new(x, GROUND_HEIGHT, z))
+	end
+end
+
+-- Makes a sleeping beast of `speciesId` at `position` and returns its id. Throws for a species
+-- that Config/Beasts does not have.
+function Beasts.spawn(speciesId: string, position: Vector3): string
+	if not known(speciesId) then
+		error(`Beasts.spawn: the species "{speciesId}" is not in Config/Beasts`, 2)
+	end
+	made += 1
+	local id = ID_PREFIX .. made
+	local record: Record = {
+		id = id,
+		species = speciesId,
+		state = "Sleeping",
+		position = position,
+	}
+	records[id] = record
+	table.insert(order, id)
+	buildModel(record)
+	return id
+end
+
+-- A copy of the record of `beastId`, or nil for an id no beast has.
+function Beasts.get(beastId: string): Record?
+	local record = records[beastId]
+	return if record then copyOf(record) else nil
+end
+
+-- A copy of the record of every beast, in the order they were made.
+function Beasts.all(): { Record }
+	local all = {}
+	for _, id in order do
+		table.insert(all, copyOf(records[id]))
+	end
+	return all
+end
+
+-- Moves the beast along `event` if Rules/BeastFsm allows it from its state. Returns false, and
+-- changes nothing, when it does not or when no beast has that id.
+function Beasts.apply(beastId: string, event: Beast.Event): boolean
+	local record = records[beastId]
+	if record == nil then
+		return false
+	end
+	local nextState: Beast.State? = BeastFsm.next(record.state, event)
+	if nextState == nil then
+		return false
+	end
+	local state: Beast.State = nextState
+	record.state = state
+	showState(record)
+	return true
+end
+
+-- Records where a beast is now, for the beasts that are put down somewhere else.
+function Beasts.moveTo(beastId: string, position: Vector3)
+	local record = records[beastId]
+	if record then
+		record.position = position
+		local model = models[beastId]
+		if model then
+			model:PivotTo(CFrame.new(position))
+		end
+	end
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.BeastsService = Beasts

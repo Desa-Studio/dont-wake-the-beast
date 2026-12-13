@@ -2,6 +2,7 @@
 -- Context: what a module sees of its peers through `ctx`, and the session of one player.
 -- This layer cannot require the modules it describes, so each service and controller has its
 -- interface type here and checks itself against it where it returns.
+local Beast = require(script.Parent.Beast)
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
 local Result = require(script.Parent.Result)
@@ -215,8 +216,30 @@ export type WorldService = {
 	-- Whether a position is inside the delivery zone of the session's own plot.
 	read isInDeliveryZone: (session: Session, position: Vector3) -> boolean,
 }
-export type BeastsService = ServerModule
-export type TripService = ServerModule
+export type BeastsService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	-- Makes a sleeping beast and returns its id. Throws for a species Config/Beasts does not have.
+	read spawn: (speciesId: string, position: Vector3) -> string,
+	-- A copy of the beast's record, or nil for an id no beast has.
+	read get: (beastId: string) -> Beast.Record?,
+	read all: () -> { Beast.Record },
+	-- Moves the beast along an event if Rules/BeastFsm allows it; false, and no change, if not.
+	read apply: (beastId: string, event: Beast.Event) -> boolean,
+	-- Records where a beast is now.
+	read moveTo: (beastId: string, position: Vector3) -> (),
+}
+
+export type TripService = {
+	read name: string,
+	read init: (ctx: ServerContext) -> (),
+	read start: () -> (),
+	-- The ids of the beasts the player is carrying.
+	read cargoOf: (session: Session) -> { string },
+	read BeastLoaded: Signal<Session, string>,
+	read BeastDelivered: Signal<Session, string>,
+}
 
 -- One field per server module, in the boot order of src/server/Main.server.luau.
 export type ServerContext = {

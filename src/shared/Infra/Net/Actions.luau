@@ -14,6 +14,10 @@ export type Action = {
 
 local Actions: { [string]: Action } = {
 	Ping = { args = {}, rate = { 5, 5 }, mutating = false },
+	-- Holding next to a beast: start, then finish once the hold is complete, or cancel.
+	CaptureStart = { args = { beastId = Schema.id() }, rate = { 4, 2 }, mutating = true },
+	CaptureFinish = { args = { beastId = Schema.id() }, rate = { 4, 2 }, mutating = true },
+	CaptureCancel = { args = {}, rate = { 4, 2 }, mutating = false },
 }
 
 for _, action in Actions do

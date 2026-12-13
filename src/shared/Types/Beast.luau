@@ -25,4 +25,13 @@ export type Event =
 	| "Cancelled"
 	| "Respawned"
 
+-- One beast of the world, as the server holds it.
+export type Record = {
+	id: string,
+	species: string,
+	mutation: string?,
+	state: State,
+	position: Vector3,
+}
+
 return {}
