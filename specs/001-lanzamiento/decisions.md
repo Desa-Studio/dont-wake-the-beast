@@ -534,7 +534,9 @@ R001-T010, R001-T014, R001-T015, R001-T017 y R001-T019 y en sus revisiones.
 - **Regla:** la librería Signal llama primero a la conexión más nueva, así que un módulo puede
   enterarse de una sesión antes que su dueño. Las consultas por sesión crean lo que falta
   (`World.plotOf` asigna la parcela) y no pisan lo que otro ya puso (`Movement` guarda
-  `factors[session] or 1`).
+  `factors[session] or 1`). Nota (R001-T106): por el mismo orden, la caminadora oye
+  `CharacterAdded` después de `Movement`; por eso `Movement` da al personaje nuevo el factor de
+  `MovementRules` en vez del 0 de la cinta, aunque la caminadora aún no lo haya bajado.
 - **Regla:** guardado: la plantilla trae `createdAt = 0`, que `ProfileRules.markCreated` rellena
   con la hora de creación del almacén; se migra y después se llama a `Reconcile`; `migrate`
   trabaja sobre una copia y solo la vuelca si termina; la carga se intenta tres veces, 60 s cada
@@ -1013,6 +1015,10 @@ Modifica D47 (plazo de carga) y D41 (texto único de sesión terminada).
   plan del sprint 3); hasta entonces se usa la propuesta.
 - **Regla:** se expulsa primero y la sesión pasa a `closing` después (`PlayerSession.markEnded`),
   porque `Persistence.kick` no expulsa una sesión que ya está cerrándose.
+- **Nota (R001-T106):** una sesión movida ya no está lista: `saveSoon` no guarda ni deja pendiente
+  para ella, el bucle de `Persistence` suelta lo que tenía pendiente y la caminadora la baja sin
+  abonar. Lo que esa sesión llegó a guardar fue con `saveNow` o con `saveSoon` antes del fin; lo
+  escrito después se pierde, como dice el problema de arriba.
 - **Coste si es un error:** son valores de `Config.Persistence` y un texto; cambiarlos no toca datos
   guardados.
 

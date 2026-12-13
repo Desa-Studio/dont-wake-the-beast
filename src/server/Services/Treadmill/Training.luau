@@ -37,8 +37,6 @@ local ctx: ServerContext
 local hooks: Hooks
 -- Who trains now. No other module writes it.
 local riders: { [Session]: Rider } = {}
--- The sessions whose tick threw and were warned about, so the warning is given once.
-local failing: { [Session]: true } = {}
 
 -- Stores the context and what the treadmill gives the training. Must not yield.
 function Training.init(context: ServerContext, treadmillHooks: Hooks)
@@ -98,7 +96,6 @@ function Training.stop(session: Session, credited: boolean)
 		return
 	end
 	riders[session] = nil
-	failing[session] = nil
 	for _, stopListening in rider.stops do
 		stopListening()
 	end
@@ -171,13 +168,10 @@ function Training.begin(session: Session, speed: number, belt: CFrame)
 	hooks.changed(session, true)
 end
 
--- Counts a session whose tick threw, and warns about it once per session.
+-- Counts and warns about a session whose tick threw. It is warned once per training: the tick
+-- takes that player off.
 local function tickFailed(session: Session, failure: unknown)
 	Log.count(SCOPE, "tick_failed")
-	if failing[session] then
-		return
-	end
-	failing[session] = true
 	Log.warn(SCOPE, `the tick of user {session.userId} failed: {tostring(failure)}`)
 end
 
@@ -198,13 +192,14 @@ local function tickSession(session: Session, at: number)
 	end
 end
 
--- Credits every player who trains until `at`. A session that throws is skipped and counted; the
--- others are still credited.
+-- Credits every player who trains until `at`. A session that throws is counted and taken off
+-- without a credit, so it does not stay on the belt gaining nothing; the others are still credited.
 function Training.tick(at: number)
 	for session in riders do
 		local ok, failure = pcall(tickSession, session, at)
 		if not ok then
 			tickFailed(session, failure)
+			Training.stop(session, false)
 		end
 	end
 end

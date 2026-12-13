@@ -66,10 +66,30 @@ local function apply(session: Session)
 	end
 end
 
+-- The Speed of the player of `session` from Treadmill: that of a new player without Treadmill in
+-- the context, and for a Speed that is not a finite number of 0 or more (NaN compares false).
+local function speedOf(session: Session, treadmill: Context.TreadmillService?): number
+	local speed = if treadmill then treadmill.speedOf(session) else NEW_PLAYER_SPEED
+	return if speed >= 0 and speed < math.huge then speed else NEW_PLAYER_SPEED
+end
+
+-- The walk factor the rules give the player of `session` now, who carries `load`.
+local function factorOf(session: Session, load: TripTypes.Load, speed: number): number
+	pace.speed, pace.weight, pace.restless = speed, load.weight, load.restless
+	pace.sprinting = sprinting[session] == true
+	return MovementRules.walkFactor(pace)
+end
+
 -- Gives `character` the speed of `session` now, or as soon as its Humanoid arrives, however late.
+-- A new character is off the treadmill (Treadmill hears CharacterAdded after this module, D47), so
+-- it walks at the factor of the rules instead of the belt's 0.
 local function adopt(session: Session, character: Model, trove: Packages.Trove)
 	trove:Clean()
 	Watch.respawned(session, ctx.deps.clock())
+	if factors[session] == STANDING then
+		factors[session] =
+			factorOf(session, ctx.Trip.loadOf(session), speedOf(session, ctx.Treadmill))
+	end
 	if character:FindFirstChildOfClass("Humanoid") then
 		apply(session)
 		return
@@ -102,22 +122,13 @@ local function track(session: Session)
 	end
 end
 
--- The Speed of the player of `session` from Treadmill: that of a new player without Treadmill in
--- the context, and for a Speed that is not a finite number of 0 or more (NaN compares false).
-local function speedOf(session: Session, treadmill: Context.TreadmillService?): number
-	local speed = if treadmill then treadmill.speedOf(session) else NEW_PLAYER_SPEED
-	return if speed >= 0 and speed < math.huge then speed else NEW_PLAYER_SPEED
-end
-
--- The walk factor the rules give the player of `session` now, who carries `load`.
-local function factorOf(session: Session, load: TripTypes.Load, speed: number): number
-	pace.speed, pace.weight, pace.restless = speed, load.weight, load.restless
-	pace.sprinting = sprinting[session] == true
-	return MovementRules.walkFactor(pace)
-end
-
--- Stops the player of `session` on the spot, writing the walk speed only when it changes.
+-- Stops the player of `session` on the spot, writing the walk speed only when it changes. Does
+-- nothing for a session that is closing, as setWalkFactor: a session the store ended (D68) is not
+-- left frozen on the belt until the player is out.
 local function stand(session: Session)
+	if session.state == "closing" then
+		return
+	end
 	if factors[session] ~= STANDING then
 		factors[session] = STANDING
 		apply(session)

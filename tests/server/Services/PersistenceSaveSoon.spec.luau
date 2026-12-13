@@ -2,6 +2,7 @@
 -- Tests for Persistence.saveSoon (decision D75): one save per SaveGapSeconds per session, the
 -- rest left pending, one at most, for the loop to make when the gap ends.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -17,7 +18,7 @@ local jest = JestGlobals.jest
 
 type Session = Context.Session
 
-local A = 8000000001
+local A, B = 8000000001, 8000000002
 local SPAWN = Vector3.new(0, 3, 0)
 local COMMON = "meadow_common"
 local UNCOMMON = "meadow_uncommon"
@@ -143,6 +144,56 @@ describe("Persistence.saveSoon when the session ends", function()
 
 		expect(saves(A)).toBe(1)
 		expect(saveSoon(session)).toBe(false)
+	end)
+end)
+
+describe("Persistence.saveSoon edges", function()
+	it("one due save that throws does not stop the others", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		local _, first = ServerHarness.enter(h, A, SPAWN)
+		local _, second = ServerHarness.enter(h, B, SPAWN)
+		saveSoon(first)
+		saveSoon(second)
+		ServerHarness.step(h, 1)
+		saveSoon(first)
+		saveSoon(second)
+		-- Whichever pending save the loop makes first throws; the other one goes through.
+		local thrown = false
+		for _, userId in { A, B } do
+			local stored = assert(h.store:active(PenSteps.keyOf(userId)), "expected a profile")
+			local save = stored.Save
+			stored.Save = function(self)
+				if not thrown then
+					thrown = true
+					error("the store failed")
+				end
+				save(self)
+			end
+		end
+		local failed = Log.counter("Persistence", "save_failed")
+
+		ServerHarness.step(h, 5)
+
+		expect(thrown).toBe(true)
+		expect(saves(A) + saves(B)).toBe(3)
+		expect(Log.counter("Persistence", "save_failed")).toBe(failed + 1)
+	end)
+
+	it("forgets the last save of a session that closed", function()
+		local SaveGap = require(ServerScriptService.Server.Services.Persistence.SaveGap)
+		local player, session = ServerHarness.enter(h, A, SPAWN)
+		expect(saveSoon(session)).toBe(true)
+		-- A cleanup of another module that throws stops the ones after it, Persistence's included;
+		-- Trove does not promise an order, so here the whole trove fails at once.
+		-- Reason: shadows the method of this one trove, which the session typed as Packages.Trove.
+		local trove: any = session.trove
+		trove.Destroy = function()
+			error("a cleanup failed")
+		end
+
+		h.players:leave(player)
+
+		expect(SaveGap.open(session, h.clock:now())).toBe(true)
 	end)
 end)
 

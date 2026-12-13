@@ -35,7 +35,8 @@ function SaveGap.defer(session: Session)
 	pending[session] = true
 end
 
--- Forgets the saves of `session`, whose profile session ended: the store saved it then.
+-- Forgets the saves of `session`, which is closing or whose profile session ended: the store
+-- saves it then. Persistence calls it at both, so no entry outlives the session.
 function SaveGap.forget(session: Session)
 	lastSaves[session] = nil
 	pending[session] = nil

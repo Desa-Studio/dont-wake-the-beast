@@ -221,11 +221,13 @@ local function listenToStore(events: Context.ProfileStoreEvents)
 end
 
 -- The loop of the module: makes each pending save whose gap ended. A session that is no longer
--- ready (the store ended its profile session, decision D68) has nothing left to save.
+-- ready (the store ended its profile session, decision D68) has nothing left to save. Each save
+-- runs on its own: one that throws is counted and the others still go.
 local function savePending()
 	debug.profilebegin(SCOPE)
 	for _, session in SaveGap.due(ctx.deps.clock()) do
-		if not Persistence.saveNow(session) then
+		local ok, saved = pcall(Persistence.saveNow, session)
+		if not (ok and saved) then
 			Log.count(SCOPE, "save_failed")
 		end
 	end
@@ -252,6 +254,9 @@ function Persistence.start()
 		-- In its own thread: the load waits for the store.
 		task.spawn(load, session)
 	end))
+	-- Also here, and not only in the trove: a cleanup that throws before the trove's release
+	-- would leave the session's last save behind.
+	connections:Connect(ctx.PlayerSession.SessionClosing, SaveGap.forget)
 	connections:Connect(ctx.deps.frame, savePending)
 end
 

@@ -46,8 +46,16 @@ local function readyProfile(session: Session): Profile.Profile?
 	return if session.state == "ready" then session.profile else nil
 end
 
--- The action TreadmillMount: refused without a loaded profile, with a beast in the arms, and
--- anywhere but the own treadmill (E09). A player who trains already gets ok and no change.
+-- Whether the character of `session` has a Humanoid that is alive. A dead one would train until
+-- the respawn, since its death was already heard.
+local function alive(session: Session): boolean
+	local character = session.player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
+end
+
+-- The action TreadmillMount: refused without a loaded profile, with a beast in the arms, without a
+-- living Humanoid and anywhere but the own treadmill (E09). A player who trains already gets ok.
 local function mount(session: Session, _args: Context.ActionArgs): Context.ActionResult
 	local profile = readyProfile(session)
 	if profile == nil then
@@ -56,6 +64,8 @@ local function mount(session: Session, _args: Context.ActionArgs): Context.Actio
 		return Result.ok(true)
 	elseif #ctx.Trip.cargoOf(session) > 0 then
 		return Result.fail("carrying")
+	elseif not alive(session) then
+		return Result.fail("not_available")
 	end
 	local position = ctx.Movement.positionOf(session)
 	local index = ctx.World.plotOf(session)
@@ -127,7 +137,8 @@ end
 
 -- Tells the client of a session that got ready its Speed and the end of a drink still running,
 -- moved from Unix time to the clock the clients share. A saved end that is not a finite number
--- (NaN compares false) is no drink.
+-- (NaN compares false) is no drink. ProfileRules.validate refuses such a profile today; the guard
+-- stays because it costs one comparison and keeps an endless drink out if that check ever changes.
 local function ready(session: Session)
 	local profile = readyProfile(session)
 	if profile == nil then
