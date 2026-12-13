@@ -190,6 +190,12 @@ function DevTools.addCoins(player: Player): Result<number>
 	return Result.ok(ctx.Pen.uncollectedOf(session).value)
 end
 
+-- Adds TrialSpeed to the Speed of `player`. Filled by R001-T048; until then it fails with
+-- "disabled" and changes nothing.
+function DevTools.addSpeed(_player: Player): Result<number>
+	return Result.fail("disabled")
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.DevToolsService = DevTools
 

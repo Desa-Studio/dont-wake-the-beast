@@ -68,6 +68,8 @@ local BOOT_ORDER = table.freeze({
 	"Beasts",
 	"Pen",
 	"Trip",
+	"Treadmill",
+	"Rebirth",
 })
 -- Where the fake clock starts.
 local CLOCK_START = 1000
@@ -102,6 +104,8 @@ local function catalog(): { [string]: Lifecycle.Module }
 		Beasts = require(Services.Beasts),
 		Pen = require(Services.Pen),
 		Trip = require(Services.Trip),
+		Treadmill = require(Services.Treadmill),
+		Rebirth = require(Services.Rebirth),
 		DevTools = require(Services.DevTools),
 	}
 end

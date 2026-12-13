@@ -28,6 +28,8 @@ local Persistence = require(Services.Persistence)
 local PlayerInput = require(Services.PlayerInput)
 local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
+local Rebirth = require(Services.Rebirth)
+local Treadmill = require(Services.Treadmill)
 local Trip = require(Services.Trip)
 local Upgrades = require(Services.Upgrades)
 local Wallet = require(Services.Wallet)
@@ -56,6 +58,8 @@ local MODULES: { Lifecycle.Module } = {
 	Beasts,
 	Pen,
 	Trip,
+	Treadmill,
+	Rebirth,
 	DevTools,
 }
 
@@ -124,6 +128,8 @@ local expected: Context.ServerContext = {
 	Beasts = Beasts,
 	Pen = Pen,
 	Trip = Trip,
+	Treadmill = Treadmill,
+	Rebirth = Rebirth,
 	DevTools = DevTools,
 }
 

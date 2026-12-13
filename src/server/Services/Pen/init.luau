@@ -259,6 +259,10 @@ function Pen.credit(session: Session, amount: number)
 	penChanged:Fire(session)
 end
 
+-- Drops the coins on the pen of `session` and settles it at the current rate, as a rebirth does
+-- (decision D73). Filled by R001-T050; until then it changes nothing.
+function Pen.resetCoins(_session: Session) end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.PenService = Pen
 

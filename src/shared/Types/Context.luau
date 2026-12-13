@@ -92,6 +92,9 @@ export type PersistenceService = ServerModule & {
 	-- Starts a save of the session's profile now, without waiting for it. Returns false, and
 	-- saves nothing, when the session has no profile loaded or its profile session has ended.
 	read saveNow: (session: Session) -> boolean,
+	-- Saves the session's profile soon: now, or once the gap since its last save has passed
+	-- (decision D75). Returns false, as saveNow does, when there is nothing to save.
+	read saveSoon: (session: Session) -> boolean,
 }
 export type DevToolsService = ServerModule & {
 	-- Adds a beast of the trial species to the player's profile and returns how many it holds.
@@ -101,6 +104,8 @@ export type DevToolsService = ServerModule & {
 	-- Adds 10,000 coins to the coins on the player's pen and returns how many it holds now
 	-- (conflict C14). Fails as addBeast does.
 	read addCoins: (player: Player) -> Result.Result<number>,
+	-- Adds Speed to the player's profile and returns the Speed it holds now. Fails as addBeast does.
+	read addSpeed: (player: Player) -> Result.Result<number>,
 }
 export type MovementService = ServerModule & {
 	-- Where the character of the session is, or nil while the player has no character.
@@ -190,6 +195,8 @@ export type UpgradesService = ServerModule & {
 	read levelOf: (session: Session, name: Economy.UpgradeName) -> number,
 	-- What the upgrade gives at the player's level, as Rules/UpgradeRules computes it.
 	read effect: (session: Session, name: Economy.UpgradeName) -> number,
+	-- Sets every upgrade to the level of `levels`, as a rebirth leaves them (decision D73).
+	read restore: (session: Session, levels: Economy.UpgradeLevels) -> (),
 	-- Fires after a purchase with the upgrade and its new level.
 	read UpgradeBought: Signal<Session, Economy.UpgradeName, number>,
 }
@@ -215,9 +222,37 @@ export type PenService = ServerModule & {
 	read collect: (session: Session) -> number,
 	-- Adds `amount` coins to the coins on the pen.
 	read credit: (session: Session, amount: number) -> (),
+	-- Drops the coins on the pen and settles it at the current rate, as a rebirth does (D73).
+	read resetCoins: (session: Session) -> (),
 	read PenChanged: Signal<Session>,
 	-- Fires after a collect that moved coins, with how many.
 	read Collected: Signal<Session, number>,
+}
+
+-- The treadmill of each player: the Speed it trains, the treadmill level and who is training on it
+-- (decision D71). Owns `profile.speed` and `profile.drinkUntil`.
+export type TreadmillService = ServerModule & {
+	-- The Speed the profile holds, 0 while the profile is not loaded.
+	read speedOf: (session: Session) -> number,
+	-- The treadmill level, which is the number of rebirths (D10); 0 while the profile is not loaded.
+	read levelOf: (session: Session) -> number,
+	read isTraining: (session: Session) -> boolean,
+	-- Sets the Speed to 0, as a rebirth does.
+	read resetSpeed: (session: Session) -> (),
+	-- Adds `amount` Speed. Throws on an amount that is not a finite number above 0.
+	read addSpeed: (session: Session, amount: number) -> (),
+	-- Fires when the player gets on the treadmill (true) or off it (false).
+	read TrainingChanged: Signal<Session, boolean>,
+}
+
+-- The rebirths of each player (decision D73). Owns `profile.rebirths`.
+export type RebirthService = ServerModule & {
+	-- The rebirths the profile holds, 0 while the profile is not loaded.
+	read rebirthsOf: (session: Session) -> number,
+	-- How many carts the rebirths done give (decision D74).
+	read cartsOf: (session: Session) -> number,
+	-- Fires after a rebirth with the number of rebirths the player has now.
+	read Rebirthed: Signal<Session, number>,
 }
 
 -- Puts the game's input actions under every player; it only has its lifecycle.
@@ -239,6 +274,8 @@ export type ServerContext = {
 	read Beasts: BeastsService,
 	read Pen: PenService,
 	read Trip: TripService,
+	read Treadmill: TreadmillService,
+	read Rebirth: RebirthService,
 	read DevTools: DevToolsService,
 }
 

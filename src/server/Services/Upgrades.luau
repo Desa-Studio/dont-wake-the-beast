@@ -116,6 +116,10 @@ function Upgrades.effect(session: Session, name: Economy.UpgradeName): number
 	return UpgradeRules.effect(name, levelOf(session, name))
 end
 
+-- Sets every upgrade of `session` to the level of `levels`, as a rebirth leaves them (decision
+-- D73). Filled by R001-T050; until then it changes nothing.
+function Upgrades.restore(_session: Session, _levels: Economy.UpgradeLevels) end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.UpgradesService = Upgrades
 

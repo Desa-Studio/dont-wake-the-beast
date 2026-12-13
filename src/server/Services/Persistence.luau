@@ -245,6 +245,12 @@ function Persistence.saveNow(session: Session): boolean
 	return true
 end
 
+-- Saves the profile of `session` soon (decision D75). Until R001-T104 groups the saves it saves now,
+-- as saveNow does, and returns what saveNow returns.
+function Persistence.saveSoon(session: Session): boolean
+	return Persistence.saveNow(session)
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.PersistenceService = Persistence
 
