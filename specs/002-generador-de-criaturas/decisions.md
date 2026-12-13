@@ -1,8 +1,8 @@
 # Decisiones de la spec 002 · Generador de criaturas
 
 Tomadas el 2026-12-13. D01 a D52 son del usuario: con sus palabras, o recomendaciones del agente
-que aprobó en la entrevista de 46 preguntas (P1 a P46). D53 a D65 son del constructor y esperan su
-visto bueno al aprobar la spec.
+que aprobó en la entrevista de 46 preguntas (P1 a P46). D53 a D65 son del constructor; el usuario las
+aprobó con la spec el 2026-12-13.
 
 ## Del usuario
 

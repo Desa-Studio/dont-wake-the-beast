@@ -12,3 +12,6 @@ sourcemap.json
 
 # Scratch output of the test runner.
 .jest-roblox/
+
+# Intermediate output of the creature generator.
+creatures/out/

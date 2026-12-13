@@ -45,6 +45,8 @@ del 2026-12-11.
 - **D77 a D82** son decisiones de constructor del plan del sprint 5
   ([plan-s5.md](plan-s5.md#decisiones-de-este-plan)), escritas con él en R001-T058 (2026-12-13):
   carro, biomas y barreras, perfil versión 4, obstáculos, especies y `Legendary`, y ritmo.
+- **D83** sale de la spec 002 (2026-12-13): el usuario abre el generador de criaturas y pone en
+  pausa el trabajo de bestias de esta spec. Modifica D17.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1300,3 +1302,22 @@ R001-T056 sobre el margen del ritmo.
   hacía más corto que el 8.º).
 - **Coste si es un error:** números en `Config`; las pruebas de `tests/balance/` dicen al momento si
   una meta se rompe.
+
+## D83 · Las bestias pasan a la spec 002 y su trabajo aquí queda en pausa
+
+Decisión del usuario del 2026-12-13, al aprobar la
+[spec 002](../002-generador-de-criaturas/spec.md). Modifica D17 para las bestias.
+
+- **Regla:** el aspecto de las bestias deja de ser «bloques con neón, cómico, de 9 a 14 años»: es
+  vóxel de tacos, nada infantil, y lo produce el generador de la spec 002. La interfaz no cambia.
+- **Regla:** el trabajo de bestias de esta spec queda en pausa hasta que el generador entregue las
+  cuatro de `Meadow`; entonces se vuelve a planificar el lanzamiento. Lo del sprint 5 que no
+  depende del aspecto puede seguir. Al pausar, `main` estaba en `a3470f8`, R001-T105 tenía un
+  commit sin revisar en su rama y R001-T064 cambios sin commit en su carpeta.
+- **Regla:** R001-T069 (aspecto de las once especies nuevas) se sustituye por los hitos de la
+  spec 002.
+- **Pendiente en esta spec,** como reglas nuevas del juego que nacen en la 002: el tamaño como
+  rasgo de la bestia (pequeña, normal y grande; la grande pesa más y paga más), el paseo de las
+  bestias despiertas por el corral, el ajuste «Beast effects» (Auto, High, Low) y quitar el «Zzz».
+- **Coste si es un error:** el lanzamiento previsto para el 2027-01-01 se retrasa lo que tarde el
+  generador.

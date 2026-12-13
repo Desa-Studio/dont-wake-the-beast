@@ -1,0 +1,1491 @@
+{
+ "spec_id": "002-generador-de-criaturas",
+ "version": 1,
+ "title": "Generador de criaturas",
+ "execution_policy": "Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin dependencia entre sí y que no tocan los mismos archivos pueden correr a la vez. Cada hito desde S2 abre con su plan detallado (plan-s<N>.md), escrito con lo que midió el anterior. Permisos permanentes dentro de esta spec (D24): ejecutar Blender y el generador, commits, integrar en main, subir modelos a Roblox y subir el plan a Linear. El aspecto de cada criatura espera la aprobación del usuario en tres puertas (D42). Una criatura hasta aprobar la primera; después, hasta tres en paralelo (D46).",
+ "milestones": [
+  {
+   "id": "S1",
+   "title": "Pruebas de base",
+   "status": "planned",
+   "window": "sin fecha (D25)",
+   "release_target": null,
+   "depends_on": [],
+   "task_ids": [
+    "R002-T001",
+    "R002-T002",
+    "R002-T003",
+    "R002-T004",
+    "R002-T005"
+   ],
+   "release_gate_task": "R002-T005",
+   "exit_criteria": [
+    "Blender corre en este equipo",
+    "Un modelo de prueba llega a Roblox y se anima desde el cliente",
+    "Presupuesto fijado con medidas"
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Meadow Snoozer",
+   "status": "planned",
+   "window": "sin fecha (D25)",
+   "release_target": null,
+   "depends_on": [
+    "S1"
+   ],
+   "task_ids": [
+    "R002-T006",
+    "R002-T007",
+    "R002-T008",
+    "R002-T009",
+    "R002-T010",
+    "R002-T011",
+    "R002-T012",
+    "R002-T013",
+    "R002-T014",
+    "R002-T015",
+    "R002-T016",
+    "R002-T017",
+    "R002-T018",
+    "R002-T019"
+   ],
+   "release_gate_task": "R002-T019",
+   "exit_criteria": [
+    "La Snoozer pasa sus tres puertas",
+    "Se ve dormida dentro del juego sin pasar de su presupuesto"
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Las cuatro de Meadow",
+   "status": "planned",
+   "window": "sin fecha (D25)",
+   "release_target": null,
+   "depends_on": [
+    "S2"
+   ],
+   "task_ids": [
+    "R002-T020",
+    "R002-T021",
+    "R002-T022",
+    "R002-T023",
+    "R002-T024",
+    "R002-T025",
+    "R002-T026",
+    "R002-T027"
+   ],
+   "release_gate_task": "R002-T027",
+   "exit_criteria": [
+    "Las cuatro, con mutaciones y tamaños, dentro del juego",
+    "Lanzamiento replanificado"
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "Swamp, Canyon y Legendary",
+   "status": "planned",
+   "window": "sin fecha (D25)",
+   "release_target": null,
+   "depends_on": [
+    "S3"
+   ],
+   "task_ids": [
+    "R002-T028",
+    "R002-T029",
+    "R002-T030",
+    "R002-T031",
+    "R002-T032",
+    "R002-T033"
+   ],
+   "release_gate_task": "R002-T033",
+   "exit_criteria": [
+    "Las once restantes dentro del juego"
+   ]
+  }
+ ],
+ "acceptance_scenarios": [],
+ "tasks": [
+  {
+   "id": "R002-T001",
+   "milestone": "S1",
+   "title": "Plan y registro de la spec 002",
+   "prompt": "Sigue la ficha de R002-T001 en specs/002-generador-de-criaturas/plan.md.",
+   "depends_on": [],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/plan.md",
+    "specs/002-generador-de-criaturas/tasks.json",
+    "specs/002-generador-de-criaturas/tasks.md",
+    "specs/002-generador-de-criaturas/spec.md",
+    "specs/002-generador-de-criaturas/decisions.md",
+    "specs/001-lanzamiento/decisions.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "La spec 002 figura como aprobada y su efecto está anotado en la spec 001 (D83)",
+    "plan.md tiene los pasos de S1 y las fichas de S2 a S4",
+    "El plan está en Linear con sus hitos y bloqueos"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T002",
+   "milestone": "S1",
+   "title": "Blender sin interfaz en este equipo (prueba P1)",
+   "prompt": "Sigue la ficha de R002-T002 en specs/002-generador-de-criaturas/plan.md.",
+   "depends_on": [
+    "R002-T001"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/blender.py",
+    "creatures/gen/bpy_probe.py",
+    "creatures/tests/test_blender.py",
+    "creatures/README.md",
+    ".gitignore"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "find_blender usa BLENDER_EXE o la versión más alta instalada, y si falta nombra la variable",
+    "run ejecuta Blender sin interfaz con --factory-startup y falla si el guion no imprime GEN_OK",
+    "El guion de prueba pinta una imagen de 256 × 256",
+    "Un guion que falla no deja archivos de salida"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T003",
+   "milestone": "S1",
+   "title": "Modelo de prueba: de la rejilla al archivo de mallas",
+   "prompt": "Sigue la ficha de R002-T003 en specs/002-generador-de-criaturas/plan.md.",
+   "depends_on": [
+    "R002-T002"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/grid.py",
+    "creatures/gen/mesh.py",
+    "creatures/gen/stud.py",
+    "creatures/gen/probe_model.py",
+    "creatures/gen/bpy_export.py",
+    "creatures/gen/probe.py",
+    "creatures/assets/stud_512.png",
+    "creatures/tests/test_mesh.py",
+    "creatures/tests/test_probe.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "mesh.build saca solo caras expuestas y funde las coplanarias del mismo color",
+    "La malla de un hueso sale cerrada; un hueso sin ladrillos lanza EmptyPiece con su nombre",
+    "Posiciones en studs y UV sobre una rejilla de tacos continua",
+    "El modelo de prueba tiene seis piezas dentro de 5.000 triángulos y se exporta a GLB con siete mallas"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T004",
+   "milestone": "S1",
+   "title": "El modelo de prueba llega a Roblox",
+   "prompt": "Sigue la ficha de R002-T004 en specs/002-generador-de-criaturas/plan.md.",
+   "depends_on": [
+    "R002-T003"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "probe.glb subido a Roblox y traído a Studio como siete MeshPart con su nombre",
+    "Anotado si se ven el color de los vértices y la textura de taco, el tamaño en studs y la orientación",
+    "Identificadores de los recursos y tiempo de moderación anotados",
+    "Captura enviada al usuario"
+   ],
+   "verify": "Ensayo P2 escrito con lo observado en Studio",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T005",
+   "milestone": "S1",
+   "title": "Animación desde el cliente y presupuesto medido (prueba P2)",
+   "prompt": "Sigue la ficha de R002-T005 en specs/002-generador-de-criaturas/plan.md.",
+   "depends_on": [
+    "R002-T004"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "spikes/creatures/Crowd.client.luau",
+    "spikes/creatures/README.md",
+    "specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md",
+    "specs/002-generador-de-criaturas/decisions.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "120 copias medidas en el Galaxy A06 simulado en tres variantes: piezas, dos niveles y una pieza",
+    "Presupuesto de piezas y triángulos y distancia de cambio de nivel fijados con medidas",
+    "Decidido cómo se tiñe una mutación y si las piezas rígidas bastan, con capturas",
+    "Decisiones anotadas desde D66; límite del simulador anotado"
+   ],
+   "verify": "Ensayo P2 completo; capturas y tabla enviadas al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T006",
+   "milestone": "S2",
+   "title": "Plan detallado de S2",
+   "prompt": "Sigue la ficha de R002-T006 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T005"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/plan-s2.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "plan-s2.md tiene, por cada tarea del hito, sus archivos, sus interfaces y sus pasos con casillas",
+    "Usa el presupuesto y las decisiones medidas en S1",
+    "Las líneas 3 a 5 del Review Focus tienen su prueba en la tarea dueña"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T007",
+   "milestone": "S2",
+   "title": "Bestiario de las 15 especies",
+   "prompt": "Sigue la ficha de R002-T007 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T006"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/bestiary.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Una línea por criatura: qué es, rasgos, qué brilla, cómo duerme y tamaño",
+    "Sigue el tema de cada bioma (D27) y los nombres de hoy (D22)",
+    "Aprobado por el usuario: primera puerta de las quince"
+   ],
+   "verify": "Aprobación del usuario anotada en creatures/bestiary.md",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T008",
+   "milestone": "S2",
+   "title": "Ficha: formato, carga y validación",
+   "prompt": "Sigue la ficha de R002-T008 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T006"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/fiche.py",
+    "creatures/fichas/meadow_common.toml",
+    "creatures/tests/test_fiche.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Una ficha describe medidas en studs, anatomía, paleta, huesos, postura de dormir y animaciones",
+    "Una ficha con un valor imposible se rechaza nombrando el campo",
+    "La ficha de la Meadow Snoozer carga"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T009",
+   "milestone": "S2",
+   "title": "Esculpido: de volúmenes a ladrillos",
+   "prompt": "Sigue la ficha de R002-T009 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T008"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/sculpt.py",
+    "creatures/tests/test_sculpt.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Volúmenes redondeados que se funden dan una rejilla de ladrillos",
+    "Cuatro formas de cuerpo: cuadrúpedo, bípedo, reptante y masa sin patas",
+    "Los ladrillos sueltos se eliminan y se avisa de cuántos",
+    "La resolución de la rejilla cambia detalle por peso"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T010",
+   "milestone": "S2",
+   "title": "Color y tacos",
+   "prompt": "Sigue la ficha de R002-T010 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T009"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/paint.py",
+    "creatures/tests/test_paint.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Paleta de 16 colores como máximo, con un papel fijo por tono",
+    "Un rasgo que brilla por criatura; ojos cerrados dormida y de un solo color brillante despierta",
+    "Cuerpos de tonos naturales y apagados; el color vivo solo en el brillo"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T011",
+   "milestone": "S2",
+   "title": "Huesos y piezas",
+   "prompt": "Sigue la ficha de R002-T011 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T009"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/bones.py",
+    "creatures/tests/test_bones.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Cada ladrillo va al hueso que le toca según la ficha",
+    "Un hueso sin ladrillos se rechaza con su nombre",
+    "Las piezas caben en el presupuesto medido en S1"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T012",
+   "milestone": "S2",
+   "title": "Animaciones",
+   "prompt": "Sigue la ficha de R002-T012 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T011"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/clips.py",
+    "creatures/tests/test_clips.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Sleep, Stir, Awake, Idle, Walk y Run como funciones del tiempo a 30 fotogramas por segundo",
+    "Cuatro posturas de dormir; dormir respira, ronca y a veces se sacude",
+    "Todas en bucle salvo Awake; los bucles cierran sin salto"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T013",
+   "milestone": "S2",
+   "title": "Vista previa: lámina, GIF y retrato",
+   "prompt": "Sigue la ficha de R002-T013 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T010",
+    "R002-T012"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/preview.py",
+    "creatures/gen/sheet.py",
+    "creatures/gen/bpy_preview.py",
+    "creatures/tests/test_sheet.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Lámina con frente, lado, detrás, tres cuartos y primeros planos, junto a una figura de tamaño de personaje",
+    "Un GIF por animación y uno dando la vuelta completa",
+    "Un retrato limpio por criatura",
+    "Sin contorno negro: la lámina enseña lo que verá el jugador"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T014",
+   "milestone": "S2",
+   "title": "Comprobaciones y regresión",
+   "prompt": "Sigue la ficha de R002-T014 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T011"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/checks.py",
+    "creatures/tests/test_checks.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Mide altura frente al personaje, proporción cabeza/cuerpo, colores, triángulos y piezas",
+    "Una criatura por encima del presupuesto se rechaza con las cifras antes de pintar",
+    "Una criatura aprobada que deja de generarse idéntica se reporta como regresión"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T015",
+   "milestone": "S2",
+   "title": "Exportación y subida",
+   "prompt": "Sigue la ficha de R002-T015 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T013",
+    "R002-T014"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/luau.py",
+    "creatures/gen/cli.py",
+    "creatures/gen/upload.py",
+    "creatures/tests/test_luau.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Un comando lleva de la ficha a las mallas, los módulos de datos y las imágenes",
+    "Los módulos de datos son Luau estricto y pasan la puerta",
+    "Las mallas se suben a Roblox y sus identificadores quedan en los datos"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T016",
+   "milestone": "S2",
+   "title": "Dibujante de criaturas del cliente",
+   "prompt": "Sigue la ficha de R002-T016 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T015"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Types/Creature.luau",
+    "src/shared/Config/Creatures/",
+    "src/client/Controllers/CreatureView/",
+    "tests/client/Controllers/CreatureView/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Dibuja una criatura con sus piezas y la mueve con los datos de cada animación",
+    "El cambio entre dos animaciones se funde en 0,2 s",
+    "De lejos o en Low, una pieza con la pose congelada",
+    "Las especies sin datos siguen dibujándose como hoy"
+   ],
+   "verify": "`lune run tools/check` completo; Play en Studio sin errores en la consola",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T017",
+   "milestone": "S2",
+   "title": "Skill creature-generator",
+   "prompt": "Sigue la ficha de R002-T017 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T015"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    ".claude/skills/creature-generator/",
+    "creatures/rounds.md",
+    "AGENTS.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "La skill cubre pedir ideas o partir de una referencia, escribir la ficha, generar, revisar y pasar las tres puertas",
+    "Lleva las reglas de aspecto vigentes y la lista de lo rechazado",
+    "Registro de rondas por criatura",
+    "Escrita con superpowers:writing-skills y probada con casos; AGENTS.md apunta a ella"
+   ],
+   "verify": "Casos de la skill pasados",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T018",
+   "milestone": "S2",
+   "title": "Meadow Snoozer",
+   "prompt": "Sigue la ficha de R002-T018 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T007",
+    "R002-T016",
+    "R002-T017"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/meadow_common.toml",
+    "creatures/approved/meadow_common/",
+    "src/shared/Config/Creatures/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Silueta en gris aprobada por el usuario (segunda puerta)",
+    "Versión con color y animaciones aprobada por el usuario (tercera puerta)",
+    "Subida a Roblox y vista dormida dentro del juego dentro de su presupuesto"
+   ],
+   "verify": "`lune run tools/check` completo; captura en el juego enviada al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T019",
+   "milestone": "S2",
+   "title": "Cierre de S2",
+   "prompt": "Sigue la ficha de R002-T019 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s2.md.",
+   "depends_on": [
+    "R002-T018"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/acceptance-evidence.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Puerta completa en main y pruebas del generador en verde",
+    "Evidencia de la Snoozer: lámina, GIF, medidas y captura en el juego",
+    "Pendientes clasificados"
+   ],
+   "verify": "Entrada de S2 en acceptance-evidence.md",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T020",
+   "milestone": "S3",
+   "title": "Plan detallado de S3",
+   "prompt": "Sigue la ficha de R002-T020 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "depends_on": [
+    "R002-T019"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/plan-s3.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "plan-s3.md tiene archivos, interfaces y pasos de cada tarea del hito"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T021",
+   "milestone": "S3",
+   "title": "Mutaciones",
+   "prompt": "Sigue la ficha de R002-T021 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "depends_on": [
+    "R002-T020"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/mutations.py",
+    "creatures/tests/test_mutations.py",
+    "src/client/Controllers/CreatureView/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Golden, Crystal y Shadow salen de la misma ficha: paleta y un rasgo de forma",
+    "Se ven con la bestia dormida",
+    "Se tiñen como decidió la prueba P2"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T022",
+   "milestone": "S3",
+   "title": "Tamaños",
+   "prompt": "Sigue la ficha de R002-T022 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "depends_on": [
+    "R002-T020"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/sizes.py",
+    "creatures/tests/test_sizes.py",
+    "src/client/Controllers/CreatureView/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Pequeña (−20 %), normal y grande (+25 %) estirando el modelo",
+    "El dibujo y el cuerpo del servidor se escalan juntos"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T023",
+   "milestone": "S3",
+   "title": "Dandy Dozer",
+   "prompt": "Sigue la ficha de R002-T023 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "depends_on": [
+    "R002-T021",
+    "R002-T022"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/meadow_uncommon.toml",
+    "creatures/approved/meadow_uncommon/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Sus tres puertas aprobadas por el usuario",
+    "Subida y dentro del juego"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T024",
+   "milestone": "S3",
+   "title": "Snorehorn",
+   "prompt": "Sigue la ficha de R002-T024 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "depends_on": [
+    "R002-T021",
+    "R002-T022"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/meadow_rare.toml",
+    "creatures/approved/meadow_rare/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Sus tres puertas aprobadas por el usuario",
+    "Subida y dentro del juego"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T025",
+   "milestone": "S3",
+   "title": "Thundernap",
+   "prompt": "Sigue la ficha de R002-T025 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "depends_on": [
+    "R002-T021",
+    "R002-T022"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/meadow_epic.toml",
+    "creatures/approved/meadow_epic/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Sus tres puertas aprobadas por el usuario",
+    "Subida y dentro del juego"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T026",
+   "milestone": "S3",
+   "title": "Meadow entero en el juego",
+   "prompt": "Sigue la ficha de R002-T026 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "depends_on": [
+    "R002-T023",
+    "R002-T024",
+    "R002-T025"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/Creatures/",
+    "specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Las cuatro de Meadow con mutaciones y tamaños dentro del juego",
+    "Peor caso medido con criaturas reales en el Galaxy A06 simulado"
+   ],
+   "verify": "`lune run tools/check` completo; medición anotada",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T027",
+   "milestone": "S3",
+   "title": "Cierre de S3",
+   "prompt": "Sigue la ficha de R002-T027 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "depends_on": [
+    "R002-T026"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/acceptance-evidence.md",
+    "specs/001-lanzamiento/decisions.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Evidencia de las cuatro de Meadow",
+    "El lanzamiento se vuelve a planificar en la spec 001 (D25)"
+   ],
+   "verify": "Entrada de S3 en acceptance-evidence.md",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T028",
+   "milestone": "S4",
+   "title": "Plan detallado de S4",
+   "prompt": "Sigue la ficha de R002-T028 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s4.md.",
+   "depends_on": [
+    "R002-T027"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/plan-s4.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "plan-s4.md tiene archivos, interfaces y pasos de cada tarea del hito"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T029",
+   "milestone": "S4",
+   "title": "Formas de cuerpo nuevas",
+   "prompt": "Sigue la ficha de R002-T029 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s4.md.",
+   "depends_on": [
+    "R002-T028"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/sculpt.py",
+    "creatures/tests/test_sculpt.py"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Alas, tentáculos y varias cabezas, dentro del presupuesto"
+   ],
+   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T030",
+   "milestone": "S4",
+   "title": "Las cuatro de Swamp",
+   "prompt": "Sigue la ficha de R002-T030 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s4.md.",
+   "depends_on": [
+    "R002-T028"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/",
+    "creatures/approved/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Mudnapper, Bogsnore, Mossy Mumbler y Gloomgator con sus tres puertas aprobadas",
+    "Subidas y dentro del juego"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T031",
+   "milestone": "S4",
+   "title": "Las cuatro de Canyon",
+   "prompt": "Sigue la ficha de R002-T031 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s4.md.",
+   "depends_on": [
+    "R002-T028"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/",
+    "creatures/approved/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Las cuatro especies de Canyon con sus tres puertas aprobadas",
+    "Subidas y dentro del juego"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T032",
+   "milestone": "S4",
+   "title": "Las tres Legendary",
+   "prompt": "Sigue la ficha de R002-T032 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s4.md.",
+   "depends_on": [
+    "R002-T029"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/",
+    "creatures/approved/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Una Legendary por bioma con sus tres puertas aprobadas",
+    "Subidas y dentro del juego"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T033",
+   "milestone": "S4",
+   "title": "Cierre de S4",
+   "prompt": "Sigue la ficha de R002-T033 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s4.md.",
+   "depends_on": [
+    "R002-T030",
+    "R002-T031",
+    "R002-T032"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/acceptance-evidence.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Las quince dentro del juego",
+    "Registro de rondas por criatura: cada una necesitó menos que la anterior, o se explica por qué no"
+   ],
+   "verify": "Entrada de S4 en acceptance-evidence.md",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  }
+ ],
+ "revision_history": [
+  {
+   "version": 1,
+   "date": "2026-12-13",
+   "reason": "Plan inicial tras aprobar la spec 002 (R002-T001): pasos de S1 en plan.md y fichas de S2 a S4."
+  }
+ ]
+}
