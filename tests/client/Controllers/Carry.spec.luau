@@ -1,10 +1,9 @@
 --!strict
--- Tests for Carry: every client draws a carried beast in its carrier's arms, and the local player
--- captures by holding Capture, with the hold counted from the server's ok.
+-- Tests for Carry: the local player captures by holding Capture, with the hold counted from the
+-- server's ok. Carry/Follow.spec covers the carried beasts' drawings.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -16,7 +15,6 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
-local CARRIER = 8000000002
 local HOLD = TripConfig.CaptureHoldSeconds
 -- How long the fake server takes to answer CaptureStart.
 local LATENCY = 0.5
@@ -37,55 +35,6 @@ end)
 
 afterEach(function()
 	ClientHarness.destroy(harness)
-end)
-
-local function drawingOf(model: Model): Model?
-	local drawing = harness.viewRoot:FindFirstChild(model.Name, true)
-	return if drawing and drawing:IsA("Model") then drawing else nil
-end
-
--- A beast that `CARRIER` carries, standing with it at `position`.
-local function carried(position: Vector3): (Model, BasePart)
-	local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
-	model:SetAttribute("Carrier", CARRIER)
-	local root = ClientHarness.character(harness, CARRIER, position)
-	ClientHarness.check(harness)
-	return model, root
-end
-
-describe("Carry drawing", function()
-	it("draws a carried beast at its carrier's chest and follows the carrier", function()
-		local model, root = carried(harness.here + Vector3.new(0, 0, 20))
-
-		local drawing = drawingOf(model)
-		assert(drawing, "expected the carried beast to be drawn")
-		local chest = root.CFrame * CFrame.new(BeastLook.CarryOffset)
-		expect((drawing:GetPivot().Position - chest.Position).Magnitude < 0.01).toBe(true)
-
-		root.CFrame = CFrame.new(harness.here + Vector3.new(10, 0, 20))
-		harness.frame:Fire(1 / 60)
-		local moved = root.CFrame * CFrame.new(BeastLook.CarryOffset)
-		expect((drawing:GetPivot().Position - moved.Position).Magnitude < 0.01).toBe(true)
-	end)
-
-	it("drops the carried beast once it is delivered", function()
-		local model = carried(harness.here)
-
-		model:SetAttribute("State", "Penned")
-		model:SetAttribute("Carrier", nil)
-		ClientHarness.check(harness)
-
-		expect(drawingOf(model)).toBeNil()
-	end)
-
-	it("drops the carried beast when its carrier's character goes", function()
-		local model = carried(harness.here)
-
-		harness.roots[CARRIER] = nil
-		harness.frame:Fire(1 / 60)
-
-		expect(drawingOf(model)).toBeNil()
-	end)
 end)
 
 describe("Carry slots", function()

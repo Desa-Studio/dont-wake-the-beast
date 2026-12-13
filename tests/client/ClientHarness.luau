@@ -34,8 +34,10 @@ export type Harness = {
 	frame: Packages.Signal<number>,
 	sent: { Sent },
 	answers: { [string]: Answer },
-	-- The root part of each player's character, by UserId.
+	-- The root part of each player's character, by UserId, and how many times a controller
+	-- looked one up.
 	roots: { [number]: BasePart },
+	lookups: number,
 	serverRoot: Folder,
 	viewRoot: Folder,
 	inputOwner: Folder,
@@ -62,6 +64,7 @@ function ClientHarness.new(): Harness
 		sent = {},
 		answers = {},
 		roots = {},
+		lookups = 0,
 		serverRoot = folder("HarnessServer"),
 		viewRoot = folder("HarnessView"),
 		inputOwner = folder("HarnessInput"),
@@ -102,6 +105,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 			return harness.here
 		end,
 		rootOf = function(userId: number)
+			harness.lookups += 1
 			return harness.roots[userId]
 		end,
 		clock = function()

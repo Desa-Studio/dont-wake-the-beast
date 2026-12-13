@@ -16,7 +16,7 @@ local function block(spec: BeastLook.Block, parent: Model): BasePart
 	part.Name = spec.Name
 	part.Size = spec.Size
 	part.Color = spec.Color
-	part.Material = BeastLook.Material
+	part.Material = spec.Material or BeastLook.Material
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
@@ -50,13 +50,19 @@ local function zzzOf(adornee: BasePart): BillboardGui
 	return gui
 end
 
--- Builds the drawing named `name`, pivoted at the origin and without a parent: the caller places
--- it and owns it. Its Zzz starts hidden.
-function BeastBlocks.build(name: string): (Model, BillboardGui)
+-- The blocks of `species`, or the default ones of Config/BeastLook for a species without a look.
+local function blocksOf(species: string?): { BeastLook.Block }
+	local look = if species then BeastLook.Species[species] else nil
+	return if look then look.Blocks else BeastLook.Blocks
+end
+
+-- Builds the drawing of a beast of `species` named `name`, pivoted at the origin and without a
+-- parent: the caller places it and owns it. Its Zzz starts hidden.
+function BeastBlocks.build(name: string, species: string?): (Model, BillboardGui)
 	local model = Instance.new("Model")
 	model.Name = name
 	local root: BasePart? = nil
-	for _, spec in BeastLook.Blocks do
+	for _, spec in blocksOf(species) do
 		local part = block(spec, model)
 		root = root or part
 	end

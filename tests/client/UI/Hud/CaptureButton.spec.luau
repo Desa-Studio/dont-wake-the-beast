@@ -25,6 +25,7 @@ local ctx: ClientContext.ClientContext
 local stage: ScreenGui
 local screen: ClientContext.ScreenHandle
 local CaptureButton: typeof(require(StarterPlayer.StarterPlayerScripts.Client.UI.Hud.CaptureButton))
+local toasts: { read destroy: () -> () }
 
 beforeEach(function()
 	jest.resetModules()
@@ -32,11 +33,14 @@ beforeEach(function()
 	ctx = ClientHarness.boot(harness)
 	stage = Stage.mount()
 	CaptureButton = require(StarterPlayer.StarterPlayerScripts.Client.UI.Hud.CaptureButton)
+	-- The same Toast module CaptureButton speaks through, after the reset of the modules.
+	toasts = require(StarterPlayer.StarterPlayerScripts.Client.UI.Primitives.Toast).new(stage, {})
 	screen = CaptureButton.build(stage, ctx)
 end)
 
 afterEach(function()
 	screen.destroy()
+	toasts.destroy()
 	stage:Destroy()
 	ClientHarness.destroy(harness)
 end)
@@ -147,5 +151,71 @@ describe("CaptureButton placement", function()
 
 	it("falls back to the Theme clearance on touch when there is no jump button", function()
 		expect(CaptureButton.clearance(Enum.PreferredInput.Touch, nil)).toBe(PLACE.TouchClearance)
+	end)
+end)
+
+-- Whether a toast on the stage shows `text`.
+local function toasted(text: string): boolean
+	for _, label in stage:GetDescendants() do
+		if label:IsA("TextLabel") and label.Text == text then
+			return true
+		end
+	end
+	return false
+end
+
+-- A beast in `state` in reach, whose CaptureStart the fake server refuses with `code`.
+local function refusedAtStart(state: string, code: string)
+	ClientHarness.beast(harness, state, Vector3.new(3, 0, 0))
+	ClientHarness.check(harness)
+	harness.answers.CaptureStart = function()
+		return { ok = false, code = code }
+	end
+end
+
+describe("CaptureButton refusals", function()
+	it("shows Someone else caught it! when the race for a loose beast is lost", function()
+		refusedAtStart("Loose", "not_available")
+
+		ctx.Carry.beginCapture()
+
+		expect(toasted("Someone else caught it!")).toBe(true)
+	end)
+
+	it("shows It got away from you! for lost_it", function()
+		refusedAtStart("Loose", "lost_it")
+
+		ctx.Carry.beginCapture()
+
+		expect(toasted("It got away from you!")).toBe(true)
+	end)
+
+	it("shows It noticed you! Wait a moment. for noticed", function()
+		beastInReach()
+		harness.answers.CaptureFinish = function()
+			return { ok = false, code = "noticed" }
+		end
+
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, HOLD)
+
+		expect(toasted("It noticed you! Wait a moment.")).toBe(true)
+	end)
+end)
+
+describe("CaptureButton after a capture", function()
+	it("does not flicker after a capture", function()
+		beastInReach()
+		local changes: { boolean } = {}
+		ctx.Carry.CapturableChanged:Connect(function(can: boolean)
+			table.insert(changes, can)
+		end)
+
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, HOLD)
+		ClientHarness.check(harness)
+
+		expect(root().Visible).toBe(false)
+		expect(changes).toEqual({ false })
 	end)
 end)

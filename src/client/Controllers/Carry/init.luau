@@ -1,7 +1,7 @@
 --!strict
--- Carry: draws every carried beast in its carrier's arms, on every client, and runs the local
--- player's capture: CaptureStart on the press, CaptureFinish once the hold has passed since the
--- server's ok, CaptureCancel on an early release. The server checks all of it again.
+-- Carry: runs the local player's capture: CaptureStart on the press, CaptureFinish once the hold
+-- has passed since the server's ok, CaptureCancel on an early release. The server checks all of it
+-- again. Its submodule Follow draws every carried beast in its carrier's arms, on every client.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -11,6 +11,7 @@ local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Follow = require(script.Follow)
 
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
@@ -28,13 +29,15 @@ type Capture = {
 	okAt: number,
 	retryAt: number,
 	attempts: number,
+	-- Whether the beast lay loose when the capture began: losing the race for it is news.
+	loose: boolean,
 }
 
--- A carried beast this client draws, and whose arms it is in.
-type Held = { drawing: Model, carrier: number }
-
-local CARRY_OFFSET = CFrame.new(BeastLook.CarryOffset)
 local MAX_FINISH_ATTEMPTS = 2
+-- The refusals the player is told about. A beast that is not available any more was caught by
+-- somebody else only when it lay loose; a sleeping one is simply gone from reach.
+local TOLD: { [string]: boolean } = { not_available = true, lost_it = true, noticed = true }
+table.freeze(TOLD)
 
 local capturableChanged: Signal<boolean> = Signal.new()
 local captureProgress: Signal<number> = Signal.new()
@@ -48,29 +51,49 @@ Carry.name = "Carry"
 Carry.CapturableChanged = capturableChanged
 -- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 Carry.CaptureProgress = captureProgress
--- Fires with the code of the server's refusal when a capture is refused. Nothing fires it until
--- R001-T032.
+-- Fires with the code of the server's refusal when a capture is refused for a reason the player
+-- is told: not_available (for a loose beast), lost_it or noticed.
 Carry.CaptureRefused = captureRefused
 
 local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
-local capture: Capture =
-	{ phase = "idle", token = 0, beastId = "", hold = 0, okAt = 0, retryAt = 0, attempts = 0 }
-local held: { [Model]: Held } = {}
+local capture: Capture = {
+	phase = "idle",
+	token = 0,
+	beastId = "",
+	hold = 0,
+	okAt = 0,
+	retryAt = 0,
+	attempts = 0,
+	loose = false,
+}
+-- The beast the server just gave the local player, until the cargo it sends next shows it: its
+-- arm is already taken, so Capture does not show again for that moment.
+local taken: string? = nil
 local capturable = false
 local lastProgress = 0
 -- Seconds since the last look at who is carried and what is in reach.
 local sinceCheck = 0
 
+-- The client's clock, which Main always passes. Without it, as in the specs that boot Carry
+-- without a frame either, no hold is ever counted.
 local function now(): number
 	local clock = ctx.deps.clock
-	return if clock then clock() else os.clock()
+	return if clock then clock() else 0
 end
 
-local function rootOf(userId: number): BasePart?
-	local find = ctx.deps.rootOf
-	return if find then find(userId) else nil
+local function cargo(): { unknown }
+	local value = ctx.ClientState.get("cargo")
+	-- Reason: the server's state sync sends the cargo as a list of beast ids.
+	return if type(value) == "table" then value :: { unknown } else {}
+end
+
+-- Tells the player about a refusal worth telling.
+local function tellRefusal(code: string)
+	if TOLD[code] and (code ~= "not_available" or capture.loose) then
+		captureRefused:Fire(code)
+	end
 end
 
 local function setProgress(value: number)
@@ -113,9 +136,16 @@ local function finish()
 			capture.retryAt = now() + TripConfig.CaptureRetrySeconds
 			return
 		end
+		if result.ok and not table.find(cargo(), beastId) then
+			taken = beastId
+		end
 		reset()
+		if result.ok then
+			return
+		end
+		tellRefusal(result.code)
 		-- After a refusal the server may still hold the capture; no_capture says it holds none.
-		if not result.ok and result.code ~= "no_capture" then
+		if result.code ~= "no_capture" then
 			ctx.NetClient.request("CaptureCancel", {})
 		end
 	end)
@@ -133,6 +163,7 @@ local function sendStart(token: number, beastId: string)
 	end
 	if not result.ok then
 		reset()
+		tellRefusal(result.code)
 		return
 	end
 	capture.phase = "holding"
@@ -152,6 +183,7 @@ function Carry.beginCapture()
 	capture.phase = "starting"
 	capture.beastId = beastId
 	capture.attempts = 0
+	capture.loose = ctx.BeastView.stateOf(beastId) == "Loose"
 	capture.hold = CaptureRules.holdSeconds(ctx.BeastView.stateOf(beastId) or "Sleeping")
 	evaluate()
 	task.spawn(sendStart, capture.token, beastId)
@@ -184,45 +216,6 @@ local function stepCapture()
 	end
 end
 
-local function drop(model: Model)
-	local entry = held[model]
-	if entry then
-		held[model] = nil
-		connections:Remove(entry.drawing)
-	end
-end
-
--- Moves every carried beast to its carrier's chest, and drops it once it is not carried there.
-local function follow()
-	for model, entry in held do
-		local root = rootOf(entry.carrier)
-		local stillCarried = model.Parent ~= nil
-			and model:GetAttribute("State") == "Carried"
-			and model:GetAttribute("Carrier") == entry.carrier
-		if root and stillCarried then
-			entry.drawing:PivotTo(root.CFrame * CARRY_OFFSET)
-		else
-			drop(model)
-		end
-	end
-end
-
--- Starts drawing the beasts that became carried by somebody with a character.
-local function pickUp()
-	local worldRoot = ctx.deps.worldRoot
-	if worldRoot == nil then
-		return
-	end
-	for model, carrier in ctx.BeastView.carried() do
-		if held[model] == nil and rootOf(carrier) then
-			local drawing = ctx.BeastView.buildDrawing(model.Name)
-			connections:Add(drawing)
-			drawing.Parent = worldRoot
-			held[model] = { drawing = drawing, carrier = carrier }
-		end
-	end
-end
-
 -- Gives up a capture whose beast is no longer the one in reach, or whose player has no
 -- character: the hold would only end in a refusal.
 local function checkReach()
@@ -242,17 +235,18 @@ local function step(seconds: number)
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
 		checkReach()
-		pickUp()
+		Follow.check()
 		evaluate()
 	end
 	stepCapture()
-	follow()
+	Follow.step(seconds)
 	debug.profileend()
 end
 
 -- Stores dependencies and creates state. Must not yield.
 function Carry.init(context: ClientContext)
 	ctx = context
+	Follow.init(context)
 end
 
 -- Listens to the Capture action and to the cargo, and starts the loop.
@@ -267,17 +261,21 @@ function Carry.start()
 			Carry.endCapture()
 		end
 	end)
-	connections:Connect(ctx.ClientState.changed("cargo"), evaluate)
+	connections:Connect(ctx.ClientState.changed("cargo"), function()
+		-- The cargo the server sent after a capture counts the beast it gave.
+		taken = nil
+		evaluate()
+	end)
 	local frame = ctx.deps.frame
 	if frame then
 		connections:Connect(frame, step)
 	end
 end
 
--- How many more beasts the local player's arms can take, after the cargo the server sent.
+-- How many more beasts the local player's arms can take, after the cargo the server sent and the
+-- beast it has just given.
 function Carry.freeSlots(): number
-	local cargo = ctx.ClientState.get("cargo")
-	local carrying = if type(cargo) == "table" then #cargo else 0
+	local carrying = #cargo() + (if taken then 1 else 0)
 	return math.max(TripConfig.ArmSlots - carrying, 0)
 end
 

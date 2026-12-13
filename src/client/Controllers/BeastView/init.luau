@@ -45,6 +45,8 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local entries: { [Model]: Entry } = {}
+-- The drawn beasts that run loose and awake: their drawings follow their bodies every frame.
+local running: { [Model]: Entry } = {}
 local folder: Folder? = nil
 -- Seconds since the last look at which beasts snore.
 local sinceCheck = 0
@@ -59,7 +61,13 @@ local function stateOfModel(model: Model): Beast.State?
 	return if type(state) == "string" then STATES[state] else nil
 end
 
+local function speciesOf(model: Model): string?
+	local species = model:GetAttribute("Species")
+	return if type(species) == "string" then species else nil
+end
+
 local function dropDrawing(entry: Entry)
+	running[entry.model] = nil
 	if entry.drawing then
 		entry.drawing:Destroy()
 		entry.drawing, entry.zzz = nil, nil
@@ -80,11 +88,13 @@ local function refresh(entry: Entry)
 		return
 	end
 	if entry.drawing == nil then
-		local drawing, zzz = BeastBlocks.build(entry.model.Name)
+		local drawing, zzz = BeastBlocks.build(entry.model.Name, speciesOf(entry.model))
 		drawing:PivotTo(body.CFrame)
 		drawing.Parent = root
 		entry.drawing, entry.zzz = drawing, zzz
 	end
+	local runs = state == "Loose" and entry.model:GetAttribute("Awake") == true
+	running[entry.model] = if runs then entry else nil
 end
 
 local function track(instance: Instance)
@@ -97,6 +107,7 @@ local function track(instance: Instance)
 		refresh(entry)
 	end
 	entry.trove:Connect(instance:GetAttributeChangedSignal("State"), onChange)
+	entry.trove:Connect(instance:GetAttributeChangedSignal("Awake"), onChange)
 	entry.trove:Connect(instance.ChildAdded, onChange)
 	entry.trove:Connect(instance.ChildRemoved, onChange)
 	refresh(entry)
@@ -130,16 +141,26 @@ local function look(camera: Vector3?)
 	end
 end
 
--- The one loop of the module, a few times per second rather than every frame.
-local function step(seconds: number)
-	sinceCheck += seconds
-	if sinceCheck < BeastLook.ViewCheckSeconds then
-		return
+-- Keeps the drawing of each beast that runs loose on its body, which the server moves.
+local function chase()
+	for model, entry in running do
+		local body, drawing = bodyOf(model), entry.drawing
+		if body and drawing then
+			drawing:PivotTo(body.CFrame)
+		end
 	end
-	sinceCheck = 0
+end
+
+-- The one loop of the module: the running beasts every frame, the rest a few times per second.
+local function step(seconds: number)
 	debug.profilebegin("BeastView")
-	local cameraPosition = ctx.deps.cameraPosition
-	look(if cameraPosition then cameraPosition() else nil)
+	chase()
+	sinceCheck += seconds
+	if sinceCheck >= BeastLook.ViewCheckSeconds then
+		sinceCheck = 0
+		local cameraPosition = ctx.deps.cameraPosition
+		look(if cameraPosition then cameraPosition() else nil)
+	end
 	debug.profileend()
 end
 
@@ -168,8 +189,23 @@ function BeastView.start()
 	end
 end
 
--- The id of the nearest beast the local player can capture: Sleeping or Loose, with its body
--- streamed in, within Config/Trip.CaptureDistance of the local character. nil when none is.
+-- Whether the local player may capture `model`, wherever it is: it lies in the world and it is
+-- not a loose beast they lost themselves, which the server refuses with lost_it.
+local function mayCapture(model: Model): boolean
+	local state = stateOfModel(model)
+	local me = ctx.deps.userId
+	local lostByMe = me ~= nil and model:GetAttribute("LostBy") == me
+	return state ~= nil and LYING[state] == true and not (state == "Loose" and lostByMe)
+end
+
+-- How far apart two points are on the ground, as the server measures reach.
+local function groundDistance(a: Vector3, b: Vector3): number
+	return Vector2.new(a.X - b.X, a.Z - b.Z).Magnitude
+end
+
+-- The id of the nearest beast the local player can capture: Sleeping, or Loose and not lost by
+-- them, with its body streamed in, within Config/Trip.CaptureDistance of the local character on
+-- the ground. nil when none is.
 function BeastView.nearestCapturable(): string?
 	local ownPosition = ctx.deps.ownPosition
 	local here = if ownPosition then ownPosition() else nil
@@ -179,9 +215,9 @@ function BeastView.nearestCapturable(): string?
 	local nearest: string? = nil
 	local best = TripConfig.CaptureDistance
 	for model in entries do
-		local body, state, id = bodyOf(model), stateOfModel(model), model:GetAttribute("BeastId")
-		local distance = if body then (body.Position - here).Magnitude else math.huge
-		if state and LYING[state] and type(id) == "string" and distance <= best then
+		local body, id = bodyOf(model), model:GetAttribute("BeastId")
+		local distance = if body then groundDistance(body.Position, here) else math.huge
+		if type(id) == "string" and distance <= best and mayCapture(model) then
 			nearest, best = id, distance
 		end
 	end
@@ -234,10 +270,10 @@ function BeastView.sleepingNear(radius: number): { ClientContext.NearBeast }
 	return found
 end
 
--- A new block drawing of a beast, named `name` and without a parent: the caller owns it. Carry
--- draws the carried beasts with it. Every species looks the same until R001-T032.
-function BeastView.buildDrawing(name: string, _species: string?): Model
-	local drawing = BeastBlocks.build(name)
+-- A new block drawing of a beast of `species`, named `name` and without a parent: the caller owns
+-- it. Carry draws the carried beasts with it.
+function BeastView.buildDrawing(name: string, species: string?): Model
+	local drawing = BeastBlocks.build(name, species)
 	return drawing
 end
 

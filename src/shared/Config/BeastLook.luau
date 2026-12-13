@@ -1,17 +1,25 @@
 --!strict
 -- BeastLook: how the client draws a beast, in studs: its blocks around the server's body, the
--- Zzz over a sleeping one and where it sits in its carrier's arms.
+-- look of each species, the Zzz over a sleeping one, where it sits in its carrier's arms and how
+-- it moves and shows on the trip.
 
--- One block of the drawing. `Offset` is from the center of the server's body.
+-- One block of the drawing. `Offset` is from the center of the server's body. Without a
+-- `Material` the block takes the one of the whole look.
 export type Block = {
 	read Name: string,
 	read Size: Vector3,
 	read Offset: Vector3,
 	read Color: Color3,
+	read Material: Enum.Material?,
 }
 
+-- The look of one species: its blocks, with at least one in neon `Accent`.
+export type SpeciesLook = { read Blocks: { Block }, read Accent: Color3 }
+
 export type BeastLookConfig = {
+	-- The look of a species that has no entry in `Species`.
 	read Blocks: { Block },
+	read Species: { [string]: SpeciesLook },
 	read Material: Enum.Material,
 	-- How close to the camera a sleeping beast shows its Zzz.
 	read ZzzDistance: number,
@@ -26,7 +34,39 @@ export type BeastLookConfig = {
 	read ViewCheckSeconds: number,
 	-- Where a carried beast sits, from its carrier's root part: up at the chest, in front.
 	read CarryOffset: Vector3,
+	-- A restless beast in somebody's arms writhes: it turns up to `WritheDegrees` either way, its
+	-- wobble moving on at `WritheSpeed` radians per second.
+	read WritheDegrees: number,
+	read WritheSpeed: number,
+	-- A bump shakes the camera of the carrier for `ShakeSeconds`, by up to `ShakeStuds`.
+	read ShakeSeconds: number,
+	read ShakeStuds: number,
+	-- How long a beast that gets away awake throws its tantrum.
+	read TantrumSeconds: number,
+	-- How far above a loose beast its beacon floats.
+	read BeaconHeight: number,
 }
+
+-- A block of a species look.
+local function block(name: string, size: Vector3, offset: Vector3, color: Color3): Block
+	return table.freeze({ Name = name, Size = size, Offset = offset, Color = color })
+end
+
+-- The neon block of a species look, in its accent.
+local function glow(name: string, size: Vector3, offset: Vector3, accent: Color3): Block
+	return table.freeze({
+		Name = name,
+		Size = size,
+		Offset = offset,
+		Color = accent,
+		Material = Enum.Material.Neon,
+	})
+end
+
+local function look(blocks: { Block }, accent: Color3): SpeciesLook
+	table.freeze(blocks)
+	return table.freeze({ Blocks = blocks, Accent = accent })
+end
 
 local GREEN = Color3.fromRGB(126, 196, 98)
 local DARK = Color3.fromRGB(78, 140, 64)
@@ -72,9 +112,64 @@ local Blocks: { Block } = {
 }
 table.freeze(Blocks)
 
+local V = Vector3.new
+local RGB = Color3.fromRGB
+
+-- Meadow Snoozer: a small round green dozer with a glowing nose.
+local SNOOZER_ACCENT = RGB(120, 255, 200)
+local SNOOZER = look({
+	block("Torso", V(3, 2, 3.4), V(0, 0, 0), RGB(140, 206, 104)),
+	block("Head", V(2.2, 2, 2), V(0, 0.6, -2.2), RGB(140, 206, 104)),
+	glow("Nose", V(0.8, 0.6, 0.4), V(0, 0.3, -3.4), SNOOZER_ACCENT),
+	block("LeftEar", V(0.5, 0.8, 0.4), V(-0.7, 1.9, -2.2), RGB(86, 150, 70)),
+	block("RightEar", V(0.5, 0.8, 0.4), V(0.7, 1.9, -2.2), RGB(86, 150, 70)),
+	block("Tail", V(0.6, 0.6, 1), V(0, 0.5, 2.2), RGB(86, 150, 70)),
+}, SNOOZER_ACCENT)
+
+-- Dandy Dozer: a yellow fluff with a mane and a glowing puff on its tail.
+local DOZER_ACCENT = RGB(255, 244, 150)
+local DOZER = look({
+	block("Torso", V(3.2, 2.2, 4), V(0, 0.1, 0), RGB(240, 196, 72)),
+	block("Mane", V(3.6, 2.8, 1.2), V(0, 0.6, -1.9), RGB(255, 226, 120)),
+	block("Head", V(2.2, 2, 2), V(0, 0.8, -3), RGB(240, 196, 72)),
+	block("Snout", V(1.2, 0.8, 0.6), V(0, 0.4, -4.2), RGB(250, 170, 130)),
+	glow("Puff", V(1.2, 1.2, 1.2), V(0, 1, 2.6), DOZER_ACCENT),
+}, DOZER_ACCENT)
+
+-- Snorehorn: a heavy blue-grey sleeper with a glowing horn.
+local SNOREHORN_ACCENT = RGB(110, 190, 255)
+local SNOREHORN = look({
+	block("Torso", V(3.6, 2.6, 4.6), V(0, 0.3, 0), RGB(104, 124, 150)),
+	block("Head", V(2.6, 2.2, 2.4), V(0, 0.7, -3.2), RGB(104, 124, 150)),
+	glow("Horn", V(0.6, 1.6, 0.6), V(0, 2.4, -3.6), SNOREHORN_ACCENT),
+	block("LeftEar", V(0.8, 0.5, 0.5), V(-1.4, 1.6, -3), RGB(70, 86, 110)),
+	block("RightEar", V(0.8, 0.5, 0.5), V(1.4, 1.6, -3), RGB(70, 86, 110)),
+	block("Tail", V(0.8, 0.8, 1.2), V(0, 0.8, 2.8), RGB(70, 86, 110)),
+}, SNOREHORN_ACCENT)
+
+-- Thundernap: a big storm-purple brute with glowing bolts down its back.
+local THUNDERNAP_ACCENT = RGB(255, 220, 60)
+local THUNDERNAP = look({
+	block("Torso", V(4.4, 3, 5.6), V(0, 0.5, 0), RGB(84, 62, 130)),
+	block("Head", V(3, 2.6, 2.6), V(0, 1, -3.9), RGB(84, 62, 130)),
+	block("Jaw", V(2.4, 0.8, 1), V(0, -0.1, -4.6), RGB(56, 40, 92)),
+	glow("BoltFront", V(0.6, 0.5, 1.6), V(0, 2.2, -1.2), THUNDERNAP_ACCENT),
+	glow("BoltBack", V(0.6, 0.5, 1.6), V(0, 2.2, 1.2), THUNDERNAP_ACCENT),
+	block("Tail", V(1, 1, 1.6), V(0, 1.2, 3.4), RGB(56, 40, 92)),
+}, THUNDERNAP_ACCENT)
+
+local SPECIES: { [string]: SpeciesLook } = {
+	meadow_common = SNOOZER,
+	meadow_uncommon = DOZER,
+	meadow_rare = SNOREHORN,
+	meadow_epic = THUNDERNAP,
+}
+table.freeze(SPECIES)
+
 -- Provisional: a first look for the grey world, until the art pass.
 local BeastLook: BeastLookConfig = table.freeze({
 	Blocks = Blocks,
+	Species = SPECIES,
 	Material = Enum.Material.SmoothPlastic,
 	ZzzDistance = 60,
 	ZzzLift = 3,
@@ -86,6 +181,12 @@ local BeastLook: BeastLookConfig = table.freeze({
 	ZzzStrokeThickness = 2,
 	ViewCheckSeconds = 0.25,
 	CarryOffset = Vector3.new(0, 0.5, -3),
+	WritheDegrees = 12,
+	WritheSpeed = 8,
+	ShakeSeconds = 0.3,
+	ShakeStuds = 0.4,
+	TantrumSeconds = 1.2,
+	BeaconHeight = 8,
 })
 
 return BeastLook

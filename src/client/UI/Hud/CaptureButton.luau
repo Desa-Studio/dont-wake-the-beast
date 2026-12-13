@@ -2,7 +2,8 @@
 -- CaptureButton: the HUD button that captures the beast in reach, with a bar over it that fills
 -- over the hold. It shows only while Carry has something to capture. The button belongs to the
 -- Capture action of Input, so a touch goes the same way as E and ButtonX. On a touch screen it
--- sits above Roblox's jump button, which holds the bottom-right corner there.
+-- sits above Roblox's jump button, which holds the bottom-right corner there. A refusal the
+-- player should hear about shows as a toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -12,6 +13,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
+local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
@@ -26,6 +28,13 @@ local BUTTON_SIZE = SIZES.Buttons[STYLE].Size
 local BAR_SIZE = SIZES.Bar.Size
 -- Where Roblox's touch controls draw the jump button, under the PlayerGui.
 local JUMP_PATH = { "TouchGui", "TouchControlFrame", "JumpButton" }
+-- What the player reads when the server refuses a capture, by the code of the refusal.
+local REFUSALS: { [string]: string } = {
+	not_available = "Someone else caught it!",
+	lost_it = "It got away from you!",
+	noticed = "It noticed you! Wait a moment.",
+}
+table.freeze(REFUSALS)
 
 -- Roblox's jump button as the HUD layer sees it: its top and the layer's bottom in real px, and
 -- the scale of the layer.
@@ -116,6 +125,12 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 	end
 	ctx.Input.bindButton("Capture", button.instance)
 	trove:Connect(ctx.Carry.CaptureProgress, showProgress)
+	trove:Connect(ctx.Carry.CaptureRefused, function(code: string)
+		local text = REFUSALS[code]
+		if text then
+			Toast.show(text, "bad")
+		end
+	end)
 	trove:Connect(ctx.Carry.CapturableChanged, function(can: boolean)
 		root.Visible = can
 		if can then
