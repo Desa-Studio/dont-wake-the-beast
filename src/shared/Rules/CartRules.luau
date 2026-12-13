@@ -22,6 +22,20 @@ local function checkAmount(value: number, what: string, caller: string)
 	end
 end
 
+-- Throws unless `value` is a whole number of 0 or more.
+local function checkCount(value: number, what: string, caller: string)
+	if not (isFinite(value) and value >= 0 and value % 1 == 0) then
+		error(`CartRules.{caller}: {what} must be a whole number of 0 or more, got {value}`, 3)
+	end
+end
+
+-- Throws unless `now` is a finite moment.
+local function checkMoment(now: number, caller: string)
+	if not isFinite(now) then
+		error(`CartRules.{caller}: now must be a finite number, got {now}`, 3)
+	end
+end
+
 local function make(value: number, at: number, rate: number): CageState
 	return table.freeze({ value = value, at = at, rate = rate })
 end
@@ -29,15 +43,14 @@ end
 -- The number of the cart a player with `carts` carts pulls: the last row of Config.Carts past the
 -- table, 0 without a cart. Throws unless `carts` is a whole number of 0 or more.
 function CartRules.indexFor(carts: number): number
-	if not (isFinite(carts) and carts >= 0 and carts % 1 == 0) then
-		error(`CartRules: carts must be a whole number of 0 or more, got {carts}`, 2)
-	end
+	checkCount(carts, "carts", "indexFor")
 	return math.min(carts, #Carts.Carts)
 end
 
 -- The cart a player with `carts` carts pulls (the most advanced one), or nil without a cart.
 function CartRules.cartFor(carts: number): CartRow?
-	local index = CartRules.indexFor(carts)
+	checkCount(carts, "carts", "cartFor")
+	local index = math.min(carts, #Carts.Carts)
 	return if index > 0 then Carts.Carts[index] else nil
 end
 
@@ -55,9 +68,7 @@ end
 -- How much faster the other sleep bars of the cart drain with `awake` beasts awake in it: once,
 -- however many are awake.
 function CartRules.drainFactor(awake: number): number
-	if not (isFinite(awake) and awake >= 0 and awake % 1 == 0) then
-		error(`CartRules.drainFactor: awake must be a whole number of 0 or more, got {awake}`, 2)
-	end
+	checkCount(awake, "awake", "drainFactor")
 	return if awake >= 1 then Carts.AwakeDrainFactor else 1
 end
 
@@ -74,6 +85,7 @@ end
 -- A cage holding `value` at `now` that loses `rate` points per second.
 function CartRules.cageStart(value: number, now: number, rate: number): CageState
 	checkAmount(value, "value", "cageStart")
+	checkMoment(now, "cageStart")
 	checkAmount(rate, "rate", "cageStart")
 	return make(value, now, rate)
 end
@@ -88,6 +100,7 @@ end
 -- The cage losing `rate` from `now`, from what it holds at `now`. The same rate returns the same
 -- state.
 function CartRules.cageSet(state: CageState, now: number, rate: number): CageState
+	checkMoment(now, "cageSet")
 	checkAmount(rate, "rate", "cageSet")
 	if state.rate == rate then
 		return state
@@ -95,8 +108,12 @@ function CartRules.cageSet(state: CageState, now: number, rate: number): CageSta
 	return make(CartRules.cageAt(state, now), now, rate)
 end
 
--- The moment the cage reaches 0; math.huge while it loses nothing.
+-- The moment the cage reaches 0: `state.at` for a cage already empty, math.huge while a cage
+-- with life left loses nothing.
 function CartRules.emptyAt(state: CageState): number
+	if state.value <= 0 then
+		return state.at
+	end
 	if state.rate <= 0 then
 		return math.huge
 	end
