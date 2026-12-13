@@ -4,7 +4,6 @@
 -- A spec calls `jest.resetModules()` before `boot`, so every test gets fresh modules, and
 -- `destroy` after each test.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
@@ -16,6 +15,7 @@ local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEve
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
 local FakeStoreEvents = require(ReplicatedStorage.Tests.fakes.FakeStoreEvents)
+local HarnessModules = require(script.Parent.HarnessModules)
 
 type Answer = (player: Player, name: unknown, args: unknown, opId: unknown) -> Context.ActionResult
 -- One message of PlayerStateSync on the wire.
@@ -53,24 +53,6 @@ export type Harness = {
 	answer: Answer?,
 }
 
--- The boot order of Main, without DevTools, which only Studio boots.
-local BOOT_ORDER = table.freeze({
-	"PlayerSession",
-	"PlayerInput",
-	"NetRouter",
-	"PlayerStateSync",
-	"Persistence",
-	"Wallet",
-	"Upgrades",
-	"Movement",
-	"World",
-	"Hazards",
-	"Beasts",
-	"Pen",
-	"Trip",
-	"Treadmill",
-	"Rebirth",
-})
 -- Where the fake clock starts.
 local CLOCK_START = 1000
 -- The Unix time the fake clock's 0 stands for: realistic, so that a `settledAt` hours back is still
@@ -86,34 +68,10 @@ local ServerHarness = {}
 -- The Unix time of the fake clock's 0, for a spec that builds a saved `settledAt`.
 ServerHarness.WALL_START = WALL_START
 
--- The modules a harness can boot, by name. Built on each call, after the spec reset the modules,
--- so that every boot gets fresh copies.
-local function catalog(): { [string]: Lifecycle.Module }
-	local Services = ServerScriptService.Server.Services
-	return {
-		PlayerSession = require(Services.PlayerSession),
-		PlayerInput = require(Services.PlayerInput),
-		NetRouter = require(Services.NetRouter),
-		PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync),
-		Persistence = require(Services.Persistence),
-		Wallet = require(Services.Wallet),
-		Upgrades = require(Services.Upgrades),
-		Movement = require(Services.Movement),
-		World = require(Services.World),
-		Hazards = require(Services.Hazards),
-		Beasts = require(Services.Beasts),
-		Pen = require(Services.Pen),
-		Trip = require(Services.Trip),
-		Treadmill = require(Services.Treadmill),
-		Rebirth = require(Services.Rebirth),
-		DevTools = require(Services.DevTools),
-	}
-end
-
 local function modulesOf(options: Options): { Lifecycle.Module }
-	local known = catalog()
+	local known = HarnessModules.catalog()
 	local modules: { Lifecycle.Module } = {}
-	for _, entry in options.modules or BOOT_ORDER do
+	for _, entry in options.modules or HarnessModules.BOOT_ORDER do
 		if type(entry) == "string" then
 			local module = known[entry]
 			if not module then

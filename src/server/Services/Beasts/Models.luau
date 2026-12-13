@@ -1,7 +1,8 @@
 --!strict
 -- Models: the model of each beast in the world, tagged `Beast`, with its id, species, mutation
 -- (if it has one) and state as attributes for the client to draw. A carried one also has
--- `Carrier`; a loose one, `LostBy` and `Awake`; a carried one, `Mood`.
+-- `Carrier`; a loose one, `LostBy` and `Awake`; a carried one, `Mood`, and `CartSlot` while it
+-- rides in a cart.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -77,6 +78,7 @@ function Models.show(record: Record)
 	model:SetAttribute("Awake", record.awake)
 	if record.state ~= "Carried" then
 		model:SetAttribute("Mood", nil)
+		model:SetAttribute("CartSlot", nil)
 	end
 	-- The stand-in of a beast in somebody's arms stays where it was caught: nothing may bump
 	-- into it, touch it or hit it there.
@@ -119,6 +121,14 @@ function Models.setMood(beastId: string, mood: TripTypes.Mood)
 	local model = models[beastId]
 	if model then
 		model:SetAttribute("Mood", mood)
+	end
+end
+
+-- Shows on the model of `beastId` the slot of the cart it rides in, or none with nil.
+function Models.setSlot(beastId: string, slot: number?)
+	local model = models[beastId]
+	if model then
+		model:SetAttribute("CartSlot", slot)
 	end
 end
 

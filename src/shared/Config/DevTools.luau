@@ -26,6 +26,18 @@ export type DevToolsConfig = {
 	read TrialSpeed: number,
 	read SpeedPromptKey: Enum.KeyCode,
 	read SpeedPromptGamepadKey: Enum.KeyCode,
+	-- Three more prompts for the trials of sprint 5 (conflict C1 of plan-s5.md): a rebirth for
+	-- free, to have a cart; every biome open; and a Legendary now. Their keys stay clear of
+	-- Config/Input and of the other prompts.
+	read RebirthPromptText: string,
+	read RebirthPromptKey: Enum.KeyCode,
+	read RebirthPromptGamepadKey: Enum.KeyCode,
+	read BiomesPromptText: string,
+	read BiomesPromptKey: Enum.KeyCode,
+	read BiomesPromptGamepadKey: Enum.KeyCode,
+	read LegendaryPromptText: string,
+	read LegendaryPromptKey: Enum.KeyCode,
+	read LegendaryPromptGamepadKey: Enum.KeyCode,
 }
 
 local DevTools: DevToolsConfig = table.freeze({
@@ -43,6 +55,15 @@ local DevTools: DevToolsConfig = table.freeze({
 	TrialSpeed = 5000,
 	SpeedPromptKey = Enum.KeyCode.M,
 	SpeedPromptGamepadKey = Enum.KeyCode.DPadRight,
+	RebirthPromptText = "Add a rebirth",
+	RebirthPromptKey = Enum.KeyCode.J,
+	RebirthPromptGamepadKey = Enum.KeyCode.ButtonR1,
+	BiomesPromptText = "Open every biome",
+	BiomesPromptKey = Enum.KeyCode.K,
+	BiomesPromptGamepadKey = Enum.KeyCode.ButtonL1,
+	LegendaryPromptText = "Spawn a Legendary",
+	LegendaryPromptKey = Enum.KeyCode.L,
+	LegendaryPromptGamepadKey = Enum.KeyCode.DPadLeft,
 })
 
 return DevTools

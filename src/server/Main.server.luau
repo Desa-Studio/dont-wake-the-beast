@@ -20,8 +20,11 @@ local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
 
 local Services = script.Parent.Services
 local Beasts = require(Services.Beasts)
+local Biomes = require(Services.Biomes)
+local Carts = require(Services.Carts)
 local DevTools = require(Services.DevTools)
 local Hazards = require(Services.Hazards)
+local Legendary = require(Services.Legendary)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
@@ -33,6 +36,7 @@ local Treadmill = require(Services.Treadmill)
 local Trip = require(Services.Trip)
 local Upgrades = require(Services.Upgrades)
 local Wallet = require(Services.Wallet)
+local WildBeasts = require(Services.WildBeasts)
 local World = require(Services.World)
 
 -- Broken config stops the boot here, naming each problem, before the profile store or any module
@@ -60,6 +64,10 @@ local MODULES: { Lifecycle.Module } = {
 	Trip,
 	Treadmill,
 	Rebirth,
+	Biomes,
+	Carts,
+	WildBeasts,
+	Legendary,
 	DevTools,
 }
 
@@ -130,6 +138,10 @@ local expected: Context.ServerContext = {
 	Trip = Trip,
 	Treadmill = Treadmill,
 	Rebirth = Rebirth,
+	Biomes = Biomes,
+	Carts = Carts,
+	WildBeasts = WildBeasts,
+	Legendary = Legendary,
 	DevTools = DevTools,
 }
 

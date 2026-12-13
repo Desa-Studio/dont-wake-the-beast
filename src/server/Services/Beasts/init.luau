@@ -248,6 +248,15 @@ function Beasts.setMood(beastId: string, mood: TripTypes.Mood)
 	end
 end
 
+-- Shows on the model of the carried beast `beastId` the slot of the cart it rides in, or none
+-- with nil. Does nothing for a beast that is not Carried: leaving that state clears it.
+function Beasts.setSlot(beastId: string, slot: number?)
+	local record = records[beastId]
+	if record and record.state == "Carried" then
+		Models.setSlot(beastId, slot)
+	end
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.BeastsService = Beasts
 

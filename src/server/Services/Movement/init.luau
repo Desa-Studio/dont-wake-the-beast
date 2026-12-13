@@ -31,6 +31,7 @@ local STANDING = 0
 local NEW_PLAYER_SPEED = 0
 
 local putBack: Signal<Session> = Signal.new()
+local teleported: Signal<Session> = Signal.new()
 
 local Movement = {}
 
@@ -39,6 +40,9 @@ Movement.name = "Movement"
 -- Fires when the watch puts a player back where the server last saw them: that jump is no step
 -- of theirs (Hazards starts their next step there).
 Movement.PutBack = putBack
+
+-- Fires after `teleport` moved the character of a session: a cart follows it there (D77).
+Movement.Teleported = teleported
 
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
@@ -232,6 +236,7 @@ function Movement.teleport(session: Session, to: CFrame)
 	if character then
 		character:PivotTo(to)
 		Watch.teleported(session, Movement.positionOf(session), ctx.deps.clock())
+		teleported:Fire(session)
 	end
 end
 

@@ -1,0 +1,73 @@
+--!strict
+-- HarnessModules: the server modules ServerHarness boots, in the order of Main, and where each
+-- one is found. A task that adds a service adds it to both lists.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
+
+local HarnessModules = {}
+
+-- The boot order of Main, without DevTools, which only Studio boots.
+HarnessModules.BOOT_ORDER = table.freeze({
+	"PlayerSession",
+	"PlayerInput",
+	"NetRouter",
+	"PlayerStateSync",
+	"Persistence",
+	"Wallet",
+	"Upgrades",
+	"Movement",
+	"World",
+	"Hazards",
+	"Beasts",
+	"Pen",
+	"Trip",
+	"Treadmill",
+	"Rebirth",
+	"Biomes",
+	"Carts",
+	"WildBeasts",
+	"Legendary",
+})
+
+-- Every module of Main in its boot order, DevTools last: what a server with the development
+-- shortcuts boots. A new list on every call.
+function HarnessModules.withDevTools(): { string | Lifecycle.Module }
+	local modules: { string | Lifecycle.Module } = {}
+	for _, name in HarnessModules.BOOT_ORDER do
+		table.insert(modules, name)
+	end
+	table.insert(modules, "DevTools")
+	return modules
+end
+
+-- The modules a harness can boot, by name. Built on each call, after the spec reset the modules,
+-- so that every boot gets fresh copies.
+function HarnessModules.catalog(): { [string]: Lifecycle.Module }
+	local Services = ServerScriptService.Server.Services
+	return {
+		PlayerSession = require(Services.PlayerSession),
+		PlayerInput = require(Services.PlayerInput),
+		NetRouter = require(Services.NetRouter),
+		PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync),
+		Persistence = require(Services.Persistence),
+		Wallet = require(Services.Wallet),
+		Upgrades = require(Services.Upgrades),
+		Movement = require(Services.Movement),
+		World = require(Services.World),
+		Hazards = require(Services.Hazards),
+		Beasts = require(Services.Beasts),
+		Pen = require(Services.Pen),
+		Trip = require(Services.Trip),
+		Treadmill = require(Services.Treadmill),
+		Rebirth = require(Services.Rebirth),
+		Biomes = require(Services.Biomes),
+		Carts = require(Services.Carts),
+		WildBeasts = require(Services.WildBeasts),
+		Legendary = require(Services.Legendary),
+		DevTools = require(Services.DevTools),
+	}
+end
+
+return HarnessModules

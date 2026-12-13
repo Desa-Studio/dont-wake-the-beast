@@ -124,6 +124,20 @@ function Rebirth.rebirthsOf(session: Session): number
 	return if profile then profile.rebirths else 0
 end
 
+-- Gives a ready `session` one more rebirth, up to the last of Config.Rebirth, without charging or
+-- resetting anything: the shortcut of DevTools for a trial that needs a cart. Publishes, fires
+-- Rebirthed (Trip refills the Calm charges on it, as on any rebirth) and asks for a save soon.
+function Rebirth.grant(session: Session)
+	local profile = readyProfile(session)
+	if profile == nil or RebirthRules.next(profile.rebirths) == nil then
+		return
+	end
+	profile.rebirths += 1
+	publish(session)
+	rebirthed:Fire(session, profile.rebirths)
+	ctx.Persistence.saveSoon(session)
+end
+
 -- How many carts the rebirths of `session` give (decision D74).
 function Rebirth.cartsOf(session: Session): number
 	return RebirthRules.cartsFor(Rebirth.rebirthsOf(session))

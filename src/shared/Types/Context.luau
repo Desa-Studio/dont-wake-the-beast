@@ -4,6 +4,8 @@
 -- and the profile store in ProfileStore. This layer cannot require the modules it describes, so
 -- each service has its interface type here and checks itself against it where it returns.
 local Beast = require(script.Parent.Beast)
+local BiomeTypes = require(script.Parent.Biome)
+local CartTypes = require(script.Parent.Cart)
 local Deps = require(script.Parent.Deps)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
@@ -106,6 +108,12 @@ export type DevToolsService = ServerModule & {
 	read addCoins: (player: Player) -> Result.Result<number>,
 	-- Adds Speed to the player's profile and returns the Speed it holds now. Fails as addBeast does.
 	read addSpeed: (player: Player) -> Result.Result<number>,
+	-- Grants a rebirth through Rebirth.grant and returns the rebirths the profile holds now.
+	read addRebirth: (player: Player) -> Result.Result<number>,
+	-- Opens every biome of Config/Biomes without charging and returns how many it opened.
+	read openBiomes: (player: Player) -> Result.Result<number>,
+	-- Spawns a Legendary now and returns its id; fails with "none" when none can spawn.
+	read spawnLegendary: (player: Player) -> Result.Result<string>,
 }
 export type MovementService = ServerModule & {
 	-- Where the character of the session is, or nil while the player has no character.
@@ -120,6 +128,8 @@ export type MovementService = ServerModule & {
 	read teleport: (session: Session, to: CFrame) -> (),
 	-- Fires when the watch puts a player back where the server last saw them.
 	read PutBack: Signal<Session>,
+	-- Fires after `teleport` moved the character of the session.
+	read Teleported: Signal<Session>,
 }
 export type WorldService = ServerModule & {
 	-- The plot of the session, from 1 to Config/World.PlotCount, or nil when the row was full.
@@ -128,10 +138,17 @@ export type WorldService = ServerModule & {
 	read isInDeliveryZone: (session: Session, position: Vector3) -> boolean,
 	-- Whether a position is on the collect plate of the session's own plot (decision D62).
 	read isOnCollectPlate: (session: Session, position: Vector3) -> boolean,
+	-- Whether a position is inside the plot of the session, PlotWidth by PlotDepth.
+	read isInOwnPlot: (session: Session, position: Vector3) -> boolean,
 }
 export type HazardsService = ServerModule & {
 	-- Fires when a player carrying a beast runs into a hazard, as the server sees them.
 	read Bumped: Signal<Session, TripTypes.Hazard>,
+	-- Whether the player stands in mud (decision D80).
+	read inMud: (session: Session) -> boolean,
+	-- A hazard another module saw, such as a wild beast's ram: fires Bumped while the player
+	-- carries, as the hazards Hazards sees itself.
+	read bump: (session: Session, kind: TripTypes.Hazard) -> (),
 }
 export type BeastsService = ServerModule & {
 	-- Makes a sleeping beast, with the mutation it is given, and returns its id. It rolls no
@@ -155,6 +172,9 @@ export type BeastsService = ServerModule & {
 	read noticedUntil: (beastId: string, userId: number) -> number?,
 	-- Shows the mood of a carried beast on its model, for every client to draw it.
 	read setMood: (beastId: string, mood: TripTypes.Mood) -> (),
+	-- Shows the slot of the cart a carried beast rides in, or none with nil. Leaving the Carried
+	-- state clears it.
+	read setSlot: (beastId: string, slot: number?) -> (),
 }
 
 export type TripService = ServerModule & {
@@ -203,9 +223,17 @@ export type RebirthService = ServerModule & {
 	read rebirthsOf: (session: Session) -> number,
 	-- How many carts the rebirths done give (decision D74).
 	read cartsOf: (session: Session) -> number,
+	-- Grants one more rebirth, up to the last, without charging or resetting anything (DevTools).
+	read grant: (session: Session) -> (),
 	-- Fires after a rebirth with the number of rebirths the player has now.
 	read Rebirthed: Signal<Session, number>,
 }
+
+-- The services of sprint 5: their functions are in Types/Cart and Types/Biome.
+export type BiomesService = ServerModule & BiomeTypes.BiomesApi
+export type CartsService = ServerModule & CartTypes.CartsApi
+export type WildBeastsService = ServerModule
+export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 
 -- Puts the game's input actions under every player; it only has its lifecycle.
 export type PlayerInputService = ServerModule
@@ -228,6 +256,10 @@ export type ServerContext = {
 	read Trip: TripService,
 	read Treadmill: TreadmillService,
 	read Rebirth: RebirthService,
+	read Biomes: BiomesService,
+	read Carts: CartsService,
+	read WildBeasts: WildBeastsService,
+	read Legendary: LegendaryService,
 	read DevTools: DevToolsService,
 }
 

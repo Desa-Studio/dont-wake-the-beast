@@ -186,6 +186,19 @@ function Hazards.start()
 	connections:Connect(ctx.deps.frame, scan)
 end
 
+-- Whether the player of `session` stands in mud. None yet: R001-T105 lays the mud (D80).
+function Hazards.inMud(_session: Session): boolean
+	return false
+end
+
+-- A hazard another module saw, such as the ram of a wild beast (conflict C9): fires Bumped for
+-- `session` while its player carries, as the hazards this module sees itself.
+function Hazards.bump(session: Session, kind: TripTypes.Hazard)
+	if isCarrying(session) then
+		bumped:Fire(session, kind)
+	end
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.HazardsService = Hazards
 

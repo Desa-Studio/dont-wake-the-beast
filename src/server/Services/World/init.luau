@@ -227,6 +227,13 @@ function World.isOnCollectPlate(session: Session, position: Vector3): boolean
 	end)
 end
 
+-- Whether `position` is inside the plot of `session`, PlotWidth by PlotDepth around its middle.
+function World.isInOwnPlot(session: Session, position: Vector3): boolean
+	return isInOwnZone(session, position, function(plot)
+		return { center = plot.origin, size = { x = Config.PlotWidth, z = Config.PlotDepth } }
+	end)
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.WorldService = World
 

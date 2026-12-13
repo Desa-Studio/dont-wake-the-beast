@@ -118,7 +118,8 @@ describe("DevTools prompt", function()
 				table.insert(prompts, item)
 			end
 		end
-		expect(#prompts).toBe(3)
+		-- Three of sprints 3 and 4 and three of sprint 5 (DevToolsWorld.spec).
+		expect(#prompts).toBe(6)
 
 		-- A prompt in range takes its key before the game's own actions see it.
 		for _, prompt in prompts do
@@ -143,13 +144,16 @@ describe("DevTools prompt", function()
 				table.insert(texts, item.ActionText)
 			end
 		end
-		table.sort(texts)
 
-		expect(texts).toEqual({
-			DevToolsConfig.CoinsPromptText,
-			DevToolsConfig.SpeedPromptText,
-			DevToolsConfig.PromptText,
-		})
+		for _, text in
+			{
+				DevToolsConfig.CoinsPromptText,
+				DevToolsConfig.SpeedPromptText,
+				DevToolsConfig.PromptText,
+			}
+		do
+			expect(table.find(texts, text)).never.toBeNil()
+		end
 	end)
 end)
 

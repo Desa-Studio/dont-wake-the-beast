@@ -1,11 +1,14 @@
 --!strict
 -- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza:
--- a prompt that adds a beast to the tester's pen, one that adds coins to it, one that adds Speed,
--- and a board with what each loaded profile holds. It exists only where Main hands it `deps.devTools` (Rules/DevToolsRules).
+-- prompts that add a beast to the tester's pen, coins to it, Speed, a rebirth, every biome and a
+-- Legendary, and a board with what each loaded profile holds. It exists only where Main hands it
+-- `deps.devTools` (Rules/DevToolsRules).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local BiomesConfig = require(ReplicatedStorage.Shared.Config.Biomes)
 local Config = require(ReplicatedStorage.Shared.Config.DevTools)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -14,8 +17,14 @@ local Result = require(ReplicatedStorage.Shared.Types.Result)
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Result<T> = Result.Result<T>
--- The key and the gamepad button a prompt answers to.
-type Keys = { read keyboard: Enum.KeyCode, read gamepad: Enum.KeyCode }
+-- One prompt of the stage: what it says, the key and the gamepad button it answers to, and what
+-- it does for whoever holds it.
+type Prompt = {
+	read text: string,
+	read keyboard: Enum.KeyCode,
+	read gamepad: Enum.KeyCode,
+	read use: (player: Player) -> Result<unknown>,
+}
 
 local SCOPE = "DevTools"
 local STAGE_NAME = "DevTrial"
@@ -75,30 +84,69 @@ local function buildBoard(pedestal: Part): TextLabel
 	return label
 end
 
--- A prompt on `pedestal` that says `text`, answers to `keys` and calls `use` with whoever holds it.
-local function buildPrompt(
-	pedestal: Part,
-	text: string,
-	keys: Keys,
-	use: (player: Player) -> Result<number>
-)
+-- A prompt on `pedestal` that says `spec.text`, answers to its keys and calls `spec.use` with
+-- whoever holds it.
+local function buildPrompt(pedestal: Part, spec: Prompt)
+	local text = spec.text
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = text
 	prompt.ObjectText = Config.PromptObjectText
-	prompt.KeyboardKeyCode = keys.keyboard
-	prompt.GamepadKeyCode = keys.gamepad
+	prompt.KeyboardKeyCode = spec.keyboard
+	prompt.GamepadKeyCode = spec.gamepad
 	prompt.HoldDuration = PROMPT_HOLD_SECONDS
 	prompt.MaxActivationDistance = PROMPT_DISTANCE
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = pedestal
 	connections:Add(prompt.Triggered:Connect(function(player: Player)
-		local result = use(player)
+		local result = spec.use(player)
 		Log.info(SCOPE, `{player.Name} used "{text}": {if result.ok then "done" else result.code}`)
 	end))
 end
 
--- The pedestal with the prompts that add a beast to the pen, coins to the pen and Speed to whoever
--- uses them.
+-- Every prompt of the stage, in the order they were added sprint after sprint.
+local function prompts(): { Prompt }
+	local c = Config
+	return {
+		{
+			text = c.PromptText,
+			keyboard = c.PromptKey,
+			gamepad = c.PromptGamepadKey,
+			use = DevTools.addBeast,
+		},
+		{
+			text = c.CoinsPromptText,
+			keyboard = c.CoinsPromptKey,
+			gamepad = c.CoinsPromptGamepadKey,
+			use = DevTools.addCoins,
+		},
+		{
+			text = c.SpeedPromptText,
+			keyboard = c.SpeedPromptKey,
+			gamepad = c.SpeedPromptGamepadKey,
+			use = DevTools.addSpeed,
+		},
+		{
+			text = c.RebirthPromptText,
+			keyboard = c.RebirthPromptKey,
+			gamepad = c.RebirthPromptGamepadKey,
+			use = DevTools.addRebirth,
+		},
+		{
+			text = c.BiomesPromptText,
+			keyboard = c.BiomesPromptKey,
+			gamepad = c.BiomesPromptGamepadKey,
+			use = DevTools.openBiomes,
+		},
+		{
+			text = c.LegendaryPromptText,
+			keyboard = c.LegendaryPromptKey,
+			gamepad = c.LegendaryPromptGamepadKey,
+			use = DevTools.spawnLegendary,
+		},
+	}
+end
+
+-- The pedestal with every prompt of the stage.
 local function buildPedestal(parent: Instance): Part
 	local pedestal = Instance.new("Part")
 	pedestal.Name = "Pedestal"
@@ -107,18 +155,9 @@ local function buildPedestal(parent: Instance): Part
 	pedestal.Position = PEDESTAL_POSITION
 	pedestal.Material = Enum.Material.Neon
 	pedestal.Color = PEDESTAL_COLOR
-	local beastKeys = { keyboard = Config.PromptKey, gamepad = Config.PromptGamepadKey }
-	buildPrompt(pedestal, Config.PromptText, beastKeys, function(player: Player)
-		return DevTools.addBeast(player)
-	end)
-	local coinKeys = { keyboard = Config.CoinsPromptKey, gamepad = Config.CoinsPromptGamepadKey }
-	buildPrompt(pedestal, Config.CoinsPromptText, coinKeys, function(player: Player)
-		return DevTools.addCoins(player)
-	end)
-	local speedKeys = { keyboard = Config.SpeedPromptKey, gamepad = Config.SpeedPromptGamepadKey }
-	buildPrompt(pedestal, Config.SpeedPromptText, speedKeys, function(player: Player)
-		return DevTools.addSpeed(player)
-	end)
+	for _, spec in prompts() do
+		buildPrompt(pedestal, spec)
+	end
 	pedestal.Parent = parent
 	return pedestal
 end
@@ -204,6 +243,45 @@ function DevTools.addSpeed(player: Player): Result<number>
 	local session = found.value
 	ctx.Treadmill.addSpeed(session, Config.TrialSpeed)
 	return Result.ok(ctx.Treadmill.speedOf(session))
+end
+
+-- Grants `player` one more rebirth through Rebirth.grant, without paying or resetting anything, and
+-- returns the rebirths the profile holds now: a trial that needs a cart gets one this way.
+function DevTools.addRebirth(player: Player): Result<number>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local session = found.value
+	ctx.Rebirth.grant(session)
+	return Result.ok(ctx.Rebirth.rebirthsOf(session))
+end
+
+-- Opens to `player`, without charging, every biome of Config/Biomes through Biomes.open, and
+-- returns how many it opened.
+function DevTools.openBiomes(player: Player): Result<number>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local opened = 0
+	for _, biome in WorldConfig.BiomeOrder do
+		if BiomesConfig[biome] and ctx.Biomes.open(found.value, biome) then
+			opened += 1
+		end
+	end
+	return Result.ok(opened)
+end
+
+-- Spawns a Legendary now through Legendary.spawnNow and returns its id; fails with "none" when
+-- none can spawn.
+function DevTools.spawnLegendary(player: Player): Result<string>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local id = ctx.Legendary.spawnNow()
+	return if id then Result.ok(id) else Result.fail("none")
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
