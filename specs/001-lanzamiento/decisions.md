@@ -602,7 +602,7 @@ R001-T018 y R001-T020 y en sus revisiones.
 - **Regla:** el botón `Capture` pasa por `Input.bindButton`: toque, `E` y `ButtonX` llegan por el
   mismo camino. El botón deja libre el de salto de Roblox. `Input.release` crea un `InputBinding`
   `Scriptable` nuevo en cada llamada, porque uno reutilizado no soltaba la acción; no se sabe por
-  qué.
+  qué. (Sustituida por D61: `Input.release` ya no escribe el estado del motor.)
 - **Coste si es un error:** dos copias de cada bestia por cliente, y una interfaz que ocupa más en
   un teléfono pequeño.
 
@@ -832,8 +832,8 @@ de D40 y D50.
   acción. Los enlaces de los botones táctiles siguen en el cliente, porque apuntan a su interfaz.
 - **Regla:** `Input.release` ya no escribe el estado del motor (sustituye la regla de D50 sobre el
   `InputBinding` `Scriptable`): termina la acción para el juego, dispara `ActionEnded` en el acto y
-  descarta el `Released` del motor que llega después. El estado de la acción es siempre el del
-  dispositivo. Problema visto en Studio: tras completar una captura con `E` mantenida, al soltar
+  el `Released` del motor que llega después no termina nada. El estado de la acción es siempre el
+  del dispositivo. Problema visto en Studio: tras completar una captura con `E` mantenida, al soltar
   `E` la acción `Capture` seguía pulsada (`GetState()` verdadero) y la pulsación siguiente no
   empezaba nada. Las pruebas en Studio oculto, con enlaces `Scriptable`, no lo reproducen; la causa
   probable es que, con Server Authority, un cambio de estado escrito por código se pierde al

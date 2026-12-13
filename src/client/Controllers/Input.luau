@@ -37,11 +37,9 @@ local connections = Trove.new()
 local actions: { [GameAction]: InputAction } = {}
 local started = false
 local adopted = false
--- The actions that began and have not ended for the game, whatever the engine says.
+-- The actions that began and have not ended for the game. `release` ends one while a device may
+-- still hold it, so the engine's own release that follows finds it ended and ends nothing.
 local held: { [GameAction]: boolean } = {}
--- The actions `release` ended while a device still held them: the engine's own release of them
--- is already told and ends nothing.
-local released: { [GameAction]: boolean } = {}
 -- The touch buttons bindButton follows, by the action each presses.
 local followed: { [GuiButton]: { [GameAction]: boolean } } = {}
 -- The touch buttons waiting for their action to arrive, by action.
@@ -85,14 +83,11 @@ local function attach(name: GameAction, action: InputAction)
 	end
 	actions[name] = action
 	connections:Connect(action.Pressed, function()
-		released[name] = nil
 		held[name] = true
 		actionBegan:Fire(name)
 	end)
 	connections:Connect(action.Released, function()
-		if released[name] then
-			released[name] = nil
-		elseif held[name] then
+		if held[name] then
 			held[name] = nil
 			actionEnded:Fire(name)
 		end
@@ -196,7 +191,6 @@ function Input.release(action: GameAction)
 		return
 	end
 	held[action] = nil
-	released[action] = true
 	actionEnded:Fire(action)
 end
 

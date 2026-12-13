@@ -252,6 +252,10 @@ describe("Input.release under a held key", function()
 		expect(actionOf("Capture"):GetState()).toBe(true)
 
 		key:Fire(false)
+		expect(Stage.waitFor(function()
+			return actionOf("Capture"):GetState() == false
+		end)).toBe(true)
+		-- The engine's Released reaches Input on the next resumption point.
 		task.wait()
 		expect(ended).toEqual({ "Capture" })
 		key:Fire(true)
