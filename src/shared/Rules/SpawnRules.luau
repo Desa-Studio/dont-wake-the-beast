@@ -18,6 +18,12 @@ export type Spawn = { read species: string, read point: Point }
 local RESPAWN_TRIES = 64
 -- The seed of a server that was given none (decision D53).
 local DEFAULT_SEED = 1
+-- What rngFor adds to the seed for each biome and for each kind of thing it places, so that every
+-- pair draws its own numbers and Meadow's spawns and potholes keep the seed as it is.
+local BIOME_SALT: { [string]: number } = { Meadow = 0, Swamp = 1000, Canyon = 2000 }
+table.freeze(BIOME_SALT)
+local KIND_SALT: { [string]: number } = { spawns = 0, mud = 101, rocks = 202, patrols = 303 }
+table.freeze(KIND_SALT)
 
 local SpawnRules = {}
 
@@ -34,29 +40,34 @@ local function pointAt(strip: WorldLayout.Biome, along: number, x: number): Poin
 	return { x = x, z = -(strip.start + along * strip.length) }
 end
 
--- A random point of `band`, at least EdgeMargin from the sides of the strip.
-local function drawPoint(
-	rng: Random,
-	config: BiomeConfig,
-	band: Biomes.SpawnBand,
-	strip: WorldLayout.Biome
-): Point
+-- Returns a generator for the things of `kind` (spawns, mud, rocks or patrols) in `biome`, seeded
+-- with `seed` plus the salts of both. Throws for a biome or a kind without a salt.
+function SpawnRules.rngFor(seed: number, biome: string, kind: string): Random
+	local biomeSalt, kindSalt = BIOME_SALT[biome], KIND_SALT[kind]
+	if biomeSalt == nil or kindSalt == nil then
+		error(`no generator for the {kind} of biome "{biome}"`, 2)
+	end
+	return Random.new(seed + biomeSalt + kindSalt)
+end
+
+-- Returns a random point of the strip of `biome` between the shares `from` and `to` of its length
+-- and at least EdgeMargin from its sides: first the share along, then the x across.
+function SpawnRules.drawIn(rng: Random, biome: string, from: number, to: number): Point
+	local config, strip = configOf(biome), WorldLayout.biome(biome)
 	local half = strip.width / 2 - config.EdgeMargin
-	return pointAt(strip, rng:NextNumber(band.from, band.to), rng:NextNumber(-half, half))
+	return pointAt(strip, rng:NextNumber(from, to), rng:NextNumber(-half, half))
 end
 
 -- Returns where every beast of `biome` sleeps at the start: `count` of each species of
 -- Config/Biomes, each inside its band. The same seed gives the same points.
 function SpawnRules.points(seed: number, biome: string): { Spawn }
-	local config, strip = configOf(biome), WorldLayout.biome(biome)
-	local rng = Random.new(seed)
+	local config = configOf(biome)
+	local rng = SpawnRules.rngFor(seed, biome, "spawns")
 	local spawns: { Spawn } = {}
 	for _, band in config.Species do
 		for _ = 1, band.count do
-			table.insert(
-				spawns,
-				{ species = band.species, point = drawPoint(rng, config, band, strip) }
-			)
+			local point = SpawnRules.drawIn(rng, biome, band.from, band.to)
+			table.insert(spawns, { species = band.species, point = point })
 		end
 	end
 	return spawns
@@ -79,10 +90,10 @@ function SpawnRules.respawnPoint(
 	biome: string,
 	previous: Point
 ): Point
-	local config, strip = configOf(biome), WorldLayout.biome(biome)
+	local config = configOf(biome)
 	local band = bandOf(config, species, biome)
 	for _ = 1, RESPAWN_TRIES do
-		local point = drawPoint(rng, config, band, strip)
+		local point = SpawnRules.drawIn(rng, biome, band.from, band.to)
 		if
 			math.sqrt((point.x - previous.x) ^ 2 + (point.z - previous.z) ^ 2)
 			>= config.RespawnShift
@@ -125,7 +136,7 @@ function SpawnRules.potholes(seed: number, biome: string): { Zone }
 		error(`biome "{biome}" needs 2 or more rows of potholes, has {holes.Rows}`, 2)
 	end
 	local period, half, edge = holes.Width + holes.Gap, holes.Width / 2, strip.width / 2
-	local rng = Random.new(seed)
+	local rng = SpawnRules.rngFor(seed, biome, "spawns")
 	local potholes: { Zone } = {}
 	local offset = 0
 	for row = 1, holes.Rows do

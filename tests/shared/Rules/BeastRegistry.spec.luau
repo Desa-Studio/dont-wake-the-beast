@@ -40,7 +40,6 @@ describe("BeastRegistry", function()
 
 		expect(ids).toEqual({ "meadow_common", "meadow_uncommon", "meadow_rare", "meadow_epic" })
 		expect(rarities).toEqual({ "Common", "Uncommon", "Rare", "Epic" })
-		expect(BeastRegistry.inBiome("Swamp")).toEqual({})
 	end)
 
 	it("knows the Legendary species after the species of Config.Beasts", function()
@@ -57,5 +56,22 @@ describe("BeastRegistry", function()
 		for _, species in Legendary.Species do
 			expect(BeastRegistry.get(species.id)).toBe(species)
 		end
+	end)
+end)
+
+describe("BeastRegistry in Swamp", function()
+	it("lists the four species of Swamp from Common to Epic", function()
+		local ids, rarities = {}, {}
+		for _, species in BeastRegistry.inBiome("Swamp") do
+			-- The Legendary of Swamp comes from Config.Legendary (R001-T067).
+			if species.rarity == "Legendary" then
+				continue
+			end
+			table.insert(ids, species.id)
+			table.insert(rarities, species.rarity)
+		end
+
+		expect(ids).toEqual({ "swamp_common", "swamp_uncommon", "swamp_rare", "swamp_epic" })
+		expect(rarities).toEqual({ "Common", "Uncommon", "Rare", "Epic" })
 	end)
 end)

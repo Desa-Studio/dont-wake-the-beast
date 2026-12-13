@@ -1,9 +1,11 @@
 --!strict
 -- World: owns who has which plot and builds the grey map. The map and its pace are in World/Map;
 -- where each character goes, in World/Characters; what every client sees of each pen, in
--- World/PenShow, and of each treadmill, in World/TreadmillShow. World updates them when a plot
--- changes hands, when a session gets ready, when Pen says a pen changed, when somebody gets on or
--- off a treadmill and when somebody is reborn.
+-- World/PenShow, and of each treadmill, in World/TreadmillShow; the biomes and their gates, in
+-- World/Strips. World updates them when a plot changes hands, when a session gets ready, when Pen
+-- says a pen changed, when somebody gets on or off a treadmill and when somebody is reborn, and
+-- moves a character into the collision group of its biomes when its session gets ready and when
+-- Biomes opens one (decision D78).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -155,6 +157,15 @@ local function assign(session: Session)
 	end
 end
 
+-- Puts the characters of `session` in the collision group of the biomes its player has open. A
+-- spec that boots World without Biomes leaves everybody in the group of the first biome.
+local function applyGroup(session: Session)
+	local biomes: Context.BiomesService? = ctx.Biomes
+	if biomes then
+		Characters.setGroup(session, Characters.groupFor(biomes.ownedOf(session)))
+	end
+end
+
 -- Hands out a plot to `session` and follows its characters.
 local function admit(session: Session)
 	assign(session)
@@ -169,12 +180,18 @@ function World.init(context: ServerContext)
 end
 
 -- Starts building the map, where the server has a root for it, hands out the plots and shows
--- each plot again when its session gets ready and each pen, treadmill and sign when they change.
+-- each plot again when its session gets ready and each pen, treadmill and sign when they change;
+-- keeps each character in the collision group of its player's biomes.
 function World.start()
 	Characters.registerGroup()
 	Map.build(ctx.deps, connections, { plot = onPlot, sign = onSign })
 	connections:Add(ctx.PlayerSession.observe(admit))
 	connections:Connect(ctx.PlayerSession.SessionReady, onPlotOf(showPlot))
+	connections:Connect(ctx.PlayerSession.SessionReady, applyGroup)
+	local biomes: Context.BiomesService? = ctx.Biomes
+	if biomes then
+		connections:Connect(biomes.BiomeOpened, applyGroup)
+	end
 	local pen: Context.PenService? = ctx.Pen
 	local treadmill: Context.TreadmillService? = ctx.Treadmill
 	local rebirth: Context.RebirthService? = ctx.Rebirth

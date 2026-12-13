@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Config = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -179,7 +180,7 @@ describe("WorldLayout.biome", function()
 		local meadow = WorldLayout.biome("Meadow")
 
 		expect(meadow.start).toBe(Config.PlazaDepth)
-		expect(meadow.length).toBe(Config.MeadowLength)
+		expect(meadow.length).toBe(Biomes.Meadow.Length)
 	end)
 
 	it("makes Meadow as wide as the row of plots", function()
@@ -195,20 +196,22 @@ describe("WorldLayout.biome", function()
 end)
 
 describe("WorldLayout.bounds", function()
-	it("bounds cover the row, the plaza and Meadow", function()
+	it("bounds cover the row, the plaza and every biome", function()
 		local bounds = WorldLayout.bounds()
-		local meadow = WorldLayout.biome("Meadow")
+		local order = WorldLayout.biomes()
+		local farthest = WorldLayout.biome(order[#order])
 		local last = WorldLayout.plot(Config.PlotCount)
 		local corners = {
 			{ x = last.origin.x + Config.PlotWidth / 2, z = Config.PlotDepth },
-			{ x = -meadow.width / 2, z = -Config.PlazaDepth / 2 },
-			{ x = meadow.width / 2, z = -(meadow.start + meadow.length) },
+			{ x = -farthest.width / 2, z = -Config.PlazaDepth / 2 },
+			{ x = farthest.width / 2, z = -(farthest.start + farthest.length) },
 		}
 
 		for _, corner in corners do
 			expect(WorldLayout.inRectangle(corner, bounds.center, bounds.size)).toBe(true)
 		end
-		expect(bounds.size).toEqual({ x = 368, z = Config.PlotDepth + meadow.start + meadow.length })
+		local far = farthest.start + farthest.length
+		expect(bounds.size).toEqual({ x = 368, z = Config.PlotDepth + far })
 	end)
 end)
 

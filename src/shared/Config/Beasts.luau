@@ -47,6 +47,48 @@ local Beasts: { Beast.Species } = {
 		cageDamage = 18,
 		coinsPerSecond = 20,
 	}),
+	-- Starting balance of Swamp (decision D81): each species weighs and gives more than the Epic of
+	-- Meadow; inside Swamp, the rarer the more of each number, as in Meadow.
+	table.freeze({
+		id = "swamp_common",
+		name = "Mudnapper",
+		biome = "Swamp",
+		rarity = "Common" :: Beast.Rarity,
+		weight = 80,
+		sleepDrain = 2,
+		cageDamage = 8,
+		coinsPerSecond = 35,
+	}),
+	table.freeze({
+		id = "swamp_uncommon",
+		name = "Bogsnore",
+		biome = "Swamp",
+		rarity = "Uncommon" :: Beast.Rarity,
+		weight = 110,
+		sleepDrain = 2.3,
+		cageDamage = 11,
+		coinsPerSecond = 60,
+	}),
+	table.freeze({
+		id = "swamp_rare",
+		name = "Mossy Mumbler",
+		biome = "Swamp",
+		rarity = "Rare" :: Beast.Rarity,
+		weight = 150,
+		sleepDrain = 2.6,
+		cageDamage = 15,
+		coinsPerSecond = 100,
+	}),
+	table.freeze({
+		id = "swamp_epic",
+		name = "Gloomgator",
+		biome = "Swamp",
+		rarity = "Epic" :: Beast.Rarity,
+		weight = 220,
+		sleepDrain = 3,
+		cageDamage = 20,
+		coinsPerSecond = 170,
+	}),
 }
 table.freeze(Beasts)
 

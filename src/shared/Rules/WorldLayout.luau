@@ -1,7 +1,9 @@
 --!strict
 -- WorldLayout: where each plot, the plaza and the biomes are, in numbers only. The row of plots
 -- runs along X with its front edge on z = 0 and its back on z = PlotDepth; the plaza and then the
--- biomes lie in front, towards the smaller z.
+-- biomes lie in front, towards the smaller z, one strip after the other in Config/World.BiomeOrder
+-- (decision D78). A biome that Config/Biomes lacks has no strip: the next one takes its place.
+local Biomes = require(script.Parent.Parent.Config.Biomes)
 local Config = require(script.Parent.Parent.Config.World)
 
 export type Point = { read x: number, read z: number }
@@ -30,6 +32,9 @@ export type Plot = {
 -- A strip in front of the plaza: `start` is how far its near edge is from the front of the row.
 export type Biome = { read start: number, read length: number, read width: number }
 
+-- The biomes a world has, by name: Config/Biomes in the game, a smaller table in a test.
+export type BiomeTable = { [string]: Biomes.BiomeConfig }
+
 local WorldLayout = {}
 
 -- How far from the front edge of a plot each of its spots is, as a share of the plot's depth.
@@ -53,6 +58,8 @@ local CART_SHARE: Point = { x = 0.2, z = 0.25 }
 -- The sign stands on the front edge, this far in from the left side and from the front.
 local SIGN_INSET = 4
 local SIGN_FRONT = 2
+-- How thick the gate of a biome is along the strip, in studs: it stands just inside the biome.
+local GATE_THICKNESS = 2
 
 -- Returns the layout of plot `index`, from 1 on the left to PlotCount on the right.
 function WorldLayout.plot(index: number): Plot
@@ -115,18 +122,79 @@ local function fieldWidth(): number
 	return math.max(WorldLayout.rowWidth(), Config.StripWidth)
 end
 
--- Returns the strip of biome `name`. Meadow is the first one, right after the plaza.
-function WorldLayout.biome(name: string): Biome
-	if name ~= "Meadow" then
+-- Returns the biomes of `biomes` (Config/Biomes by default) in the order of BiomeOrder.
+function WorldLayout.biomes(biomes: BiomeTable?): { string }
+	local all = biomes or Biomes
+	local order = {}
+	for _, name in Config.BiomeOrder do
+		if all[name] then
+			table.insert(order, name)
+		end
+	end
+	return order
+end
+
+-- The strip of `name` in the world `all`, or nil when that world does not have it.
+local function stripOf(name: string, all: BiomeTable): Biome?
+	local start = Config.PlazaDepth
+	for _, other in WorldLayout.biomes(all) do
+		local length = all[other].Length
+		if other == name then
+			return { start = start, length = length, width = fieldWidth() }
+		end
+		start += length
+	end
+	return nil
+end
+
+-- Returns the strip of biome `name`: it starts where the plaza ends plus the lengths of the
+-- biomes before it. `biomes` is Config/Biomes by default. Throws for a biome the world lacks.
+function WorldLayout.biome(name: string, biomes: BiomeTable?): Biome
+	local strip = stripOf(name, biomes or Biomes)
+	if strip == nil then
 		error(`biome "{name}" does not exist in this world`, 2)
 	end
-	return { start = Config.PlazaDepth, length = Config.MeadowLength, width = fieldWidth() }
+	return strip
+end
+
+-- Returns the biome whose strip holds `z`, from its near edge up to its far one, or nil on the
+-- plaza, on the plots or beyond the last biome.
+function WorldLayout.biomeAt(z: number, biomes: BiomeTable?): string?
+	local all = biomes or Biomes
+	local along, start = -z, Config.PlazaDepth
+	for _, name in WorldLayout.biomes(all) do
+		local length = all[name].Length
+		if along >= start and along < start + length then
+			return name
+		end
+		start += length
+	end
+	return nil
+end
+
+-- Returns the gate of biome `name`: a wall from side to side of the strip, GATE_THICKNESS deep,
+-- whose near face is the near edge of the biome. Throws for the first biome, which has none, and
+-- for a biome the world lacks.
+function WorldLayout.gate(name: string, biomes: BiomeTable?): Zone
+	if WorldLayout.biomes(biomes)[1] == name then
+		error(`biome "{name}" is the first one and has no gate`, 2)
+	end
+	local strip = stripOf(name, biomes or Biomes)
+	if strip == nil then
+		error(`biome "{name}" does not exist in this world`, 2)
+	end
+	return {
+		center = { x = 0, z = -(strip.start + GATE_THICKNESS / 2) },
+		size = { x = strip.width, z = GATE_THICKNESS },
+	}
 end
 
 -- Returns the ground a player may walk on: from the back of the row (z = PlotDepth) to the far
--- end of Meadow, and from side to side of the row.
-function WorldLayout.bounds(): Zone
-	local far = -(Config.PlazaDepth + Config.MeadowLength)
+-- end of the last biome, and from side to side of the row.
+function WorldLayout.bounds(biomes: BiomeTable?): Zone
+	local order = WorldLayout.biomes(biomes)
+	local last = WorldLayout.biome(order[#order], biomes)
+	local far = -(last.start + last.length)
 	return {
 		center = { x = 0, z = (Config.PlotDepth + far) / 2 },
 		size = { x = fieldWidth(), z = Config.PlotDepth - far },

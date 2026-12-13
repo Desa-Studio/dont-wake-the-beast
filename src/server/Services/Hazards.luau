@@ -1,14 +1,16 @@
 --!strict
 -- Hazards: finds out, from where the server has each player, when someone carrying a beast runs
 -- into a hazard of the map, and publishes it as Bumped. Every frame, the step each player took
--- since the last one goes through Rules/ZoneRules against the potholes of Meadow; a jump is what
--- `deps.humanoidEvents` reports of the character's Humanoid. A step longer than
--- Config/World.MaxStepStuds, or the first one of a new character, is a teleport or a respawn and
--- counts nothing, and so does the jump of a player Movement's watch puts back (PutBack).
+-- since the last one goes through Rules/ZoneRules against the potholes of every biome; a jump is
+-- what `deps.humanoidEvents` reports of the character's Humanoid. A step longer than the fastest
+-- player walks in that frame plus Config/World.StepSlackStuds (decision D80), or the first one of
+-- a new character, is a teleport, a push or a respawn and counts nothing, and so does the jump of
+-- a player Movement's watch puts back (PutBack).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -30,6 +32,8 @@ local SCOPE = "Hazards"
 
 -- How long a new character may take to get its Humanoid before its jumps are left unwatched.
 local HUMANOID_WAIT_SECONDS = 5
+-- How fast the fastest player walks, in studs per second (decision D80).
+local TOP_SPEED = MovementConfig.BaseWalkSpeed * MovementConfig.MaxFactor
 
 local bumped: Signal<Session, TripTypes.Hazard> = Signal.new()
 
@@ -96,10 +100,22 @@ local function follow(session: Session)
 	end
 end
 
--- Whether the step from (fromX, fromZ) to (toX, toZ) is a walk that could meet a pothole: not
--- longer than MaxStepStuds and not wholly on one side of the corridor.
-local function mayMeetPothole(fromX: number, fromZ: number, toX: number, toZ: number): boolean
-	if (toX - fromX) ^ 2 + (toZ - fromZ) ^ 2 > WorldConfig.MaxStepStuds ^ 2 then
+-- The longest step on the ground that counts as walking in a frame of `dt` seconds (D80).
+local function longestStep(dt: number): number
+	return TOP_SPEED * dt + WorldConfig.StepSlackStuds
+end
+
+-- Whether the step from (fromX, fromZ) to (toX, toZ), taken in a frame of `dt` seconds, is a walk
+-- that could meet a pothole: not longer than longestStep(dt) and not wholly on one side of the
+-- corridor.
+local function mayMeetPothole(
+	fromX: number,
+	fromZ: number,
+	toX: number,
+	toZ: number,
+	dt: number
+): boolean
+	if (toX - fromX) ^ 2 + (toZ - fromZ) ^ 2 > longestStep(dt) ^ 2 then
 		return false
 	end
 	local nearSide = fromZ > corridorNear and toZ > corridorNear
@@ -107,11 +123,11 @@ local function mayMeetPothole(fromX: number, fromZ: number, toX: number, toZ: nu
 	return not (nearSide or farSide)
 end
 
--- Fires a pothole for every pothole the step of `session` walked into this frame.
-local function checkStep(session: Session, track: Track, position: Vector3)
+-- Fires a pothole for every pothole the step of `session` walked into this frame of `dt` seconds.
+local function checkStep(session: Session, track: Track, position: Vector3, dt: number)
 	local fromX, fromZ = track.lastX, track.lastZ
 	track.lastX, track.lastZ = position.X, position.Z
-	if not (fromX and fromZ) or not mayMeetPothole(fromX, fromZ, position.X, position.Z) then
+	if not (fromX and fromZ) or not mayMeetPothole(fromX, fromZ, position.X, position.Z, dt) then
 		return
 	end
 	if not isCarrying(session) then
@@ -123,11 +139,11 @@ local function checkStep(session: Session, track: Track, position: Vector3)
 	end
 end
 
--- Checks the step of the player of `session` this frame.
-local function scanSession(session: Session, track: Track)
+-- Checks the step of the player of `session` this frame of `dt` seconds.
+local function scanSession(session: Session, track: Track, dt: number)
 	local position = ctx.Movement.positionOf(session)
 	if position then
-		checkStep(session, track, position)
+		checkStep(session, track, position, dt)
 	else
 		track.lastX, track.lastZ = nil, nil
 	end
@@ -143,12 +159,12 @@ local function scanFailed(session: Session, track: Track, failure: unknown)
 	Log.warn(SCOPE, `the scan of user {session.userId} failed: {tostring(failure)}`)
 end
 
--- Checks the step of every followed player once per frame. A session that throws is skipped and
--- counted; the others are still scanned.
-local function scan()
+-- Checks the step of every followed player once per frame of `dt` seconds. A session that throws
+-- is skipped and counted; the others are still scanned.
+local function scan(dt: number)
 	debug.profilebegin(SCOPE)
 	for session, track in tracks do
-		local ok, failure = pcall(scanSession, session, track)
+		local ok, failure = pcall(scanSession, session, track, dt)
 		if not ok then
 			scanFailed(session, track, failure)
 		end
@@ -168,10 +184,15 @@ local function putBack(session: Session)
 	track.lastZ = if position then position.Z else nil
 end
 
--- Stores dependencies and works out where the potholes are. Must not yield.
+-- Stores dependencies and works out where the potholes of every biome are. Must not yield.
 function Hazards.init(context: ServerContext)
 	ctx = context
-	potholes = SpawnRules.potholes(SpawnRules.seedOf(ctx.deps), "Meadow")
+	local seed = SpawnRules.seedOf(ctx.deps)
+	potholes = {}
+	for _, biome in WorldLayout.biomes() do
+		local found = SpawnRules.potholes(seed, biome)
+		table.move(found, 1, #found, #potholes + 1, potholes)
+	end
 	corridorNear, corridorFar = -math.huge, math.huge
 	for _, zone in potholes do
 		corridorNear = math.max(corridorNear, zone.center.z + zone.size.z / 2)

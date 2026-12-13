@@ -1,9 +1,11 @@
 --!strict
--- Tests for Beasts, population: Meadow fills from the seed at start, each spot refills 45 s after
+-- Tests for Beasts, population: every biome fills from the seed at start, each spot refills 45 s after
 -- its beast is captured, and the records of beasts that left the world are dropped.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -16,8 +18,13 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local COMMON = "meadow_common"
--- How many spots Meadow has: 5, 3, 2 and 1 of its four species.
-local SPOTS = 11
+-- How many spots the biomes have together: 5, 3, 2 and 1 of the four species of each.
+local SPOTS = 0
+for _, biome in WorldLayout.biomes() do
+	for _, band in Biomes[biome].Species do
+		SPOTS += band.count
+	end
+end
 -- A single step from the capture to past the refill at 45 s, so exactly one check runs there.
 local REFILL_SECONDS = 45.5
 -- A single step to the next check of Beasts (0.2 s), with room for the clock's rounding.
@@ -46,12 +53,10 @@ local function sleeping(species: string): { Beast.Record }
 	return found
 end
 
--- Whether `position` is on the strip of Meadow.
-local function inMeadow(position: Vector3): boolean
-	local meadow = WorldLayout.biome("Meadow")
-	return position.Z <= -meadow.start
-		and position.Z >= -(meadow.start + meadow.length)
-		and math.abs(position.X) <= meadow.width / 2
+-- Whether `position` is on the strip of `biome`.
+local function isIn(position: Vector3, biome: string): boolean
+	local strip = WorldLayout.biome(biome)
+	return WorldLayout.biomeAt(position.Z) == biome and math.abs(position.X) <= strip.width / 2
 end
 
 local function flatDistance(a: Vector3, b: Vector3): number
@@ -77,7 +82,7 @@ local function rolledFrom(seed: number): { string }
 	return mutations
 end
 
--- The first seed whose rolls for Meadow give some beast a mutation, so a test of the roll cannot
+-- The first seed whose rolls for the biomes give some beast a mutation, so a test of the roll cannot
 -- pass with none rolled.
 local function seedWithMutation(): number
 	for seed = 1, 100 do
@@ -87,7 +92,7 @@ local function seedWithMutation(): number
 			end
 		end
 	end
-	error("no seed from 1 to 100 rolls a mutation in Meadow")
+	error("no seed from 1 to 100 rolls a mutation")
 end
 
 -- The modules every test of this file boots, with `seed` if given.
@@ -112,16 +117,22 @@ afterEach(function()
 end)
 
 describe("Beasts population", function()
-	it("puts 5, 3, 2 and 1 sleeping beasts of the four species in Meadow at start", function()
-		local counts = {}
-		for _, species in { COMMON, "meadow_uncommon", "meadow_rare", "meadow_epic" } do
-			table.insert(counts, #sleeping(species))
+	it(
+		"puts 5, 3, 2 and 1 sleeping beasts of the four species of each biome in it at start",
+		function()
+			for _, biome in WorldLayout.biomes() do
+				local counts = {}
+				for _, band in Biomes[biome].Species do
+					table.insert(counts, #sleeping(band.species))
+				end
+				expect(counts).toEqual({ 5, 3, 2, 1 })
+			end
+			expect(#h.ctx.Beasts.all()).toBe(SPOTS)
+			for _, record in h.ctx.Beasts.all() do
+				expect(isIn(record.position, BeastRegistry.get(record.species).biome)).toBe(true)
+			end
 		end
-		expect(counts).toEqual({ 5, 3, 2, 1 })
-		for _, record in h.ctx.Beasts.all() do
-			expect(inMeadow(record.position)).toBe(true)
-		end
-	end)
+	)
 
 	it("refills a captured beast's spot 45 s after the capture, at another point", function()
 		local old = sleeping(COMMON)[1]

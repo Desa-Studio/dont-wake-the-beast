@@ -1,10 +1,11 @@
 --!strict
 -- Tests for World/Map: the edges of the map, its fallback spawn, the plots and their plates, the
--- potholes of Meadow and the frame connection that builds it all.
+-- potholes of each biome and the frame connection that builds it all.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Config = require(ReplicatedStorage.Shared.Config.World)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -179,20 +180,26 @@ describe("World/Map treadmills", function()
 end)
 
 describe("World/Map potholes and pace", function()
-	it("draws the potholes of the seed in Meadow", function()
+	it("draws the ground and the potholes of the seed of each biome", function()
 		local harness = boot()
 		finishBuilding(harness)
 
-		local marks = partsNamed(mapOf(harness), "Pothole")
-		local zones = SpawnRules.potholes(SEED, "Meadow")
-		expect(#marks).toBe(#zones)
-		for _, zone in zones do
-			local at = Vector3.new(zone.center.x, 0, zone.center.z)
-			local found = false
-			for _, mark in marks do
-				found = found or (touches(mark, at) and not mark.CanCollide)
+		for _, biome in WorldLayout.biomes() do
+			local strip = assert(mapOf(harness):FindFirstChild(biome), `expected {biome}`)
+			local ground = partsNamed(strip, "Ground")
+			local marks = partsNamed(strip, "Pothole")
+			local zones = SpawnRules.potholes(SEED, biome)
+			expect(#ground).toBe(1)
+			expect(ground[1].Color).toEqual(Biomes[biome].Color)
+			expect(#marks).toBe(#zones)
+			for _, zone in zones do
+				local at = Vector3.new(zone.center.x, 0, zone.center.z)
+				local found = false
+				for _, mark in marks do
+					found = found or (touches(mark, at) and not mark.CanCollide)
+				end
+				expect(found).toBe(true)
 			end
-			expect(found).toBe(true)
 		end
 	end)
 

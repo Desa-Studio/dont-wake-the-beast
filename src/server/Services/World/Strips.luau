@@ -1,0 +1,69 @@
+--!strict
+-- Strips: the biomes of the map, one strip after the other in the order of Rules/WorldLayout
+-- (decision D78). Each biome is a Model named after it with its ground, in the colour of
+-- Config/Biomes, and its potholes (Rules/SpawnRules); each biome after the first also has its
+-- gate: a translucent neon wall from side to side that only the characters of the players who
+-- opened the biome walk through (World/Characters).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local Config = require(ReplicatedStorage.Shared.Config.World)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Characters = require(script.Parent.Characters)
+local Parts = require(script.Parent.Parts)
+
+local POTHOLE = Color3.fromRGB(105, 90, 75)
+-- The gates glow mint: a light that reads as "closed" without the red of a danger.
+local GATE = Color3.fromRGB(120, 255, 200)
+local GATE_TRANSPARENCY = 0.5
+
+local Strips = {}
+
+local function buildGround(name: string, model: Model)
+	local strip = WorldLayout.biome(name)
+	local center = { x = 0, z = -(strip.start + strip.length / 2) }
+	local size = { x = strip.width, z = strip.length }
+	local ground = Parts.slab("Ground", center, size, 0, Parts.GROUND_THICKNESS)
+	ground.Color = Biomes[name].Color
+	ground.Parent = model
+end
+
+-- The gate of biome `name`: from the ground up to EdgeHeight, in the gate group of the biome.
+local function buildGate(name: string, model: Model)
+	local zone = WorldLayout.gate(name)
+	local top = Config.EdgeHeight - Parts.GROUND_THICKNESS
+	local gate = Parts.slab("Gate", zone.center, zone.size, top, Config.EdgeHeight)
+	gate.Material = Enum.Material.Neon
+	gate.Color = GATE
+	gate.Transparency = GATE_TRANSPARENCY
+	gate.CanQuery = false
+	gate.CanTouch = false
+	gate.CollisionGroup = Characters.gateGroup(name)
+	gate.Parent = model
+end
+
+-- Adds to `steps` every biome of the map under `map`: its ground, its potholes for `seed` and,
+-- after the first, its gate. The Model of each biome is there at once; its parts, one per step.
+function Strips.plan(map: Instance, seed: number, steps: { () -> () })
+	for index, name in WorldLayout.biomes() do
+		local model = Instance.new("Model")
+		model.Name = name
+		model.Parent = map
+		table.insert(steps, function()
+			buildGround(name, model)
+		end)
+		for _, zone in SpawnRules.potholes(seed, name) do
+			table.insert(steps, function()
+				Parts.flatMark("Pothole", zone, POTHOLE).Parent = model
+			end)
+		end
+		if index > 1 then
+			table.insert(steps, function()
+				buildGate(name, model)
+			end)
+		end
+	end
+end
+
+return Strips

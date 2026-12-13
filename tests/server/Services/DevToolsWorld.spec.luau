@@ -52,7 +52,8 @@ describe("DevTools for the carts, the biomes and the Legendary", function()
 		local player = ServerHarness.enter(h, USER_ID, SPAWN)
 
 		expect(h.ctx.DevTools.addRebirth(player)).toEqual({ ok = true, value = 1 })
-		expect(h.ctx.DevTools.openBiomes(player)).toEqual({ ok = true, value = 0 })
+		-- Swamp, the only biome after Meadow until Canyon comes (R001-T066).
+		expect(h.ctx.DevTools.openBiomes(player)).toEqual({ ok = true, value = 1 })
 		expect(h.ctx.DevTools.spawnLegendary(player)).toEqual({ ok = false, code = "none" })
 	end)
 

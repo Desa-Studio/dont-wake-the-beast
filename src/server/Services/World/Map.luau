@@ -2,8 +2,8 @@
 -- Map: builds the grey map of World under `deps.worldRoot`, a few parts per frame. The map comes
 -- from Rules/WorldLayout: eight plots in a row, each a Model tagged `Plot` with its PlotIndex, its
 -- pen, delivery zone, collect plate and sign, and the treadmill that World/TreadmillShow builds;
--- the plaza in front of them, with a spawn of last resort; the strip of Meadow with its potholes
--- (Rules/SpawnRules); and an invisible wall on every edge.
+-- the plaza in front of them, with a spawn of last resort; the strips of the biomes with their
+-- potholes and gates (World/Strips); and an invisible wall on every edge.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,6 +12,8 @@ local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Parts = require(script.Parent.Parts)
+local Strips = require(script.Parent.Strips)
 
 type Point = WorldLayout.Point
 type Trove = Packages.Trove
@@ -33,8 +35,8 @@ local PLOT_TAG = "Plot"
 local PLOT_INDEX = "PlotIndex"
 -- How long one frame may spend building the map.
 local BUILD_SLICE_SECONDS = 0.003
-local GROUND_THICKNESS = 1
-local MARK_THICKNESS = 0.2
+local GROUND_THICKNESS = Parts.GROUND_THICKNESS
+local MARK_THICKNESS = Parts.MARK_THICKNESS
 -- The ground between the plots lies this far below theirs, so the two do not flicker.
 local ROW_DROP = 0.05
 local SIGN_SIZE = Vector3.new(6, 4, 0.5)
@@ -43,8 +45,6 @@ local WALL_THICKNESS = 2
 local GROUND = Color3.fromRGB(163, 166, 175)
 local PLOT = Color3.fromRGB(140, 143, 152)
 local MARK = Color3.fromRGB(110, 113, 122)
-local MEADOW = Color3.fromRGB(150, 160, 150)
-local POTHOLE = Color3.fromRGB(105, 90, 75)
 -- The collect plate shines gold, the colour of the coins it collects.
 local PLATE = Color3.fromRGB(255, 200, 40)
 local RATE_TEXT = Color3.fromRGB(255, 220, 110)
@@ -56,17 +56,8 @@ local REBIRTHS_TEXT = Color3.fromRGB(200, 230, 255)
 
 local Map = {}
 
--- A flat anchored part of `size` around `center`, with its top at `top`.
-local function slab(name: string, center: Point, size: Point, top: number, thickness: number): Part
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Anchored = true
-	part.TopSurface = Enum.SurfaceType.Smooth
-	part.BottomSurface = Enum.SurfaceType.Smooth
-	part.Size = Vector3.new(size.x, thickness, size.z)
-	part.Position = Vector3.new(center.x, top - thickness / 2, center.z)
-	return part
-end
+local slab = Parts.slab
+local flatMark = Parts.flatMark
 
 -- A line of the sign, `share` of its height from `top` down.
 local function signLine(
@@ -109,16 +100,6 @@ local function buildSign(at: Point, parent: Instance): SignLabels
 	return { name = name, rate = rate, rebirths = rebirths }
 end
 
--- A flat mark on the ground that nothing bumps into, hits or touches.
-local function flatMark(name: string, zone: WorldLayout.Zone, color: Color3): Part
-	local part = slab(name, zone.center, zone.size, MARK_THICKNESS, MARK_THICKNESS)
-	part.Color = color
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	return part
-end
-
 -- An invisible wall from the bottom of the ground up to EdgeHeight, around `center`.
 local function wall(center: Point, size: Point): Part
 	local part = slab("Wall", center, size, Config.EdgeHeight - GROUND_THICKNESS, Config.EdgeHeight)
@@ -144,18 +125,6 @@ local function planWalls(map: Instance, steps: { () -> () })
 		local center = { x = bounds.center.x + side[1].x, z = bounds.center.z + side[1].z }
 		table.insert(steps, function()
 			wall(center, side[2]).Parent = map
-		end)
-	end
-end
-
--- Adds to `steps` the potholes of Meadow for `seed`, under a folder of `map`.
-local function planPotholes(map: Instance, steps: { () -> () }, seed: number)
-	local folder = Instance.new("Folder")
-	folder.Name = "Potholes"
-	folder.Parent = map
-	for _, zone in SpawnRules.potholes(seed, "Meadow") do
-		table.insert(steps, function()
-			flatMark("Pothole", zone, POTHOLE).Parent = folder
 		end)
 	end
 end
@@ -211,7 +180,7 @@ end
 -- build everything else.
 local function plan(map: Instance, seed: number, handlers: Handlers): { () -> () }
 	local steps: { () -> () } = {}
-	local width = WorldLayout.biome("Meadow").width
+	local width = WorldLayout.biome(WorldLayout.biomes()[1]).width
 	local center = { x = 0, z = -Config.PlazaDepth / 2 }
 	local plaza = slab("Plaza", center, { x = width, z = Config.PlazaDepth }, 0, GROUND_THICKNESS)
 	plaza.Color = GROUND
@@ -226,15 +195,7 @@ local function plan(map: Instance, seed: number, handlers: Handlers): { () -> ()
 	for index = 1, Config.PlotCount do
 		planPlot(index, map, steps, handlers)
 	end
-	table.insert(steps, function()
-		local meadow = WorldLayout.biome("Meadow")
-		local meadowCenter = { x = 0, z = -(meadow.start + meadow.length / 2) }
-		local size = { x = meadow.width, z = meadow.length }
-		local strip = slab("Meadow", meadowCenter, size, 0, GROUND_THICKNESS)
-		strip.Color = MEADOW
-		strip.Parent = map
-	end)
-	planPotholes(map, steps, seed)
+	Strips.plan(map, seed, steps)
 	planWalls(map, steps)
 	return steps
 end

@@ -5,13 +5,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
-local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local HazardSteps = require(ReplicatedStorage.Tests.server.Services.HazardSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -25,10 +26,12 @@ type Harness = ServerHarness.Harness
 
 local SPECIES = "meadow_common"
 local HEIGHT = 3
-local FRAME_SECONDS = 1 / 60
+local FRAME_SECONDS = HazardSteps.FRAME_SECONDS
 -- A long step at sprint speed on a slow frame: it reaches the second row of the first pair,
 -- whose potholes leave the middle of the first one free, and stops short of the next pair.
 local SPRINT_STEP = 20
+-- A frame slow enough for a sprinting player to cover SPRINT_STEP in it (D80).
+local SLOW_FRAME_SECONDS = 0.4
 
 local h: Harness
 local bumps: { TripTypes.Hazard }
@@ -52,30 +55,28 @@ local function nearPothole(offset: number): Vector3
 	return Vector3.new(zone.center.x, HEIGHT, zone.center.z + offset)
 end
 
--- Two studs short of the first pothole, on the side of the plaza.
+-- Half a stud short of the first pothole, on the side of the plaza: from here to its middle is a
+-- step a sprinting player covers in one frame (D80).
 local function besidePothole(): Vector3
-	return nearPothole(firstPothole(h).size.z / 2 + 2)
+	return nearPothole(firstPothole(h).size.z / 2 + 0.5)
 end
 
 -- A player standing beside the first pothole with a beast in their arms.
 local function carry(harness: Harness, userId: number): (Player, Session)
-	local start = besidePothole()
-	local beastId = harness.ctx.Beasts.spawn(SPECIES, start)
-	local player, session = ServerHarness.enter(harness, userId, start)
-	expect(ServerHarness.act(harness, session, "CaptureStart", { beastId = beastId }).ok).toBe(true)
-	harness.clock:advance(TripConfig.CaptureHoldSeconds)
-	expect(ServerHarness.act(harness, session, "CaptureFinish", { beastId = beastId }).ok).toBe(
-		true
-	)
-	return player, session
+	return HazardSteps.carry(harness, userId, besidePothole(), SPECIES)
 end
 
--- Puts the character of `player` at `from`, runs a frame, puts it at `to` and runs another.
-local function walk(harness: Harness, player: Player, from: Vector3, to: Vector3)
-	ServerHarness.moveTo(harness, player, from)
-	ServerHarness.step(harness, FRAME_SECONDS)
-	ServerHarness.moveTo(harness, player, to)
-	ServerHarness.step(harness, FRAME_SECONDS)
+local walk = HazardSteps.walk
+
+-- The Humanoid of the current character of `player`.
+local function humanoidOf(player: Player): Humanoid
+	local character = assert(player.Character, "expected a character")
+	return assert(character:FindFirstChildWhichIsA("Humanoid"), "expected a Humanoid")
+end
+
+-- From now on, Trip says every session carries a beast: a jump heard counts whoever it is.
+local function alwaysCarrying(harness: Harness)
+	jest.spyOn(harness.ctx.Trip, "cargoOf").mockReturnValue({ "beast" })
 end
 
 beforeEach(function()
@@ -119,11 +120,11 @@ describe("Hazards potholes", function()
 		expect(bumps).toEqual({})
 	end)
 
-	it("catches a pothole crossed in a single frame at sprint speed", function()
+	it("catches a pothole crossed in a single slow frame at sprint speed", function()
 		local player = carry(h, 8000000001)
 		local depth = firstPothole(h).size.z
 
-		walk(h, player, nearPothole(depth / 2 + 1), nearPothole(-depth / 2 - 1))
+		walk(h, player, nearPothole(depth / 2 + 1), nearPothole(-depth / 2 - 1), SLOW_FRAME_SECONDS)
 
 		expect(bumps).toEqual({ "pothole" })
 	end)
@@ -137,6 +138,31 @@ describe("Hazards jumps", function()
 
 		expect(bumps).toEqual({ "jump" })
 	end)
+
+	it("stops counting the jumps of a character that died", function()
+		local player = carry(h, 8000000001)
+		local dead = humanoidOf(player)
+		ServerHarness.die(h, player)
+		h.players:spawn(player)
+		alwaysCarrying(h)
+
+		h.humanoidEvents:jump(dead)
+		ServerHarness.jump(h, player)
+
+		-- Only the jump of the new character counts.
+		expect(bumps).toEqual({ "jump" })
+	end)
+
+	it("stops listening to the jumps when the session closes", function()
+		local player = carry(h, 8000000001)
+		local humanoid = humanoidOf(player)
+		alwaysCarrying(h)
+
+		h.players:leave(player)
+		h.humanoidEvents:jump(humanoid)
+
+		expect(bumps).toEqual({})
+	end)
 end)
 
 describe("Hazards steps that are not walking", function()
@@ -145,8 +171,9 @@ describe("Hazards steps that are not walking", function()
 		walk(h, player, besidePothole(), besidePothole())
 		h.players:spawn(player)
 
-		-- The new character is across the pothole before the next frame.
-		ServerHarness.moveTo(h, player, nearPothole(-firstPothole(h).size.z / 2 - 1))
+		-- The new character is in the pothole before the next frame: a step from where the last
+		-- one stood would count.
+		ServerHarness.moveTo(h, player, nearPothole(0))
 		ServerHarness.step(h, FRAME_SECONDS)
 
 		expect(bumps).toEqual({})
@@ -160,12 +187,13 @@ describe("Hazards steps that are not walking", function()
 		expect(bumps).toEqual({})
 	end)
 
-	it("still counts a pothole on a long sprint step under the step limit", function()
+	it("still counts a pothole on a long sprint step that a slow frame can walk", function()
 		local player = carry(h, 8000000001)
-		local from = besidePothole()
-		expect(SPRINT_STEP < WorldConfig.MaxStepStuds).toBe(true)
+		local from = nearPothole(firstPothole(h).size.z / 2 + 2)
+		local most = MovementConfig.BaseWalkSpeed * MovementConfig.MaxFactor * SLOW_FRAME_SECONDS
+		expect(SPRINT_STEP < most + WorldConfig.StepSlackStuds).toBe(true)
 
-		walk(h, player, from, from - Vector3.new(0, 0, SPRINT_STEP))
+		walk(h, player, from, from - Vector3.new(0, 0, SPRINT_STEP), SLOW_FRAME_SECONDS)
 
 		expect(bumps).toEqual({ "pothole" })
 	end)

@@ -204,3 +204,64 @@ describe("SpawnRules.seedOf", function()
 		expect(SpawnRules.seedOf({})).toBe(1)
 	end)
 end)
+
+describe("SpawnRules biomes", function()
+	it("keeps the Meadow spawn points of the same seed", function()
+		-- The draw of sprint 2, written out: one generator of the seed, band after band, the
+		-- share along the strip and then the x across it.
+		local rng = Random.new(7)
+		local half = STRIP.width / 2 - MEADOW.EdgeMargin
+		local before = {}
+		for _, band in MEADOW.Species do
+			for _ = 1, band.count do
+				local along = rng:NextNumber(band.from, band.to)
+				local x = rng:NextNumber(-half, half)
+				table.insert(before, {
+					species = band.species,
+					point = { x = x, z = -(STRIP.start + along * STRIP.length) },
+				})
+			end
+		end
+
+		expect(SpawnRules.points(7, "Meadow")).toEqual(before)
+	end)
+end)
+
+describe("SpawnRules in Swamp", function()
+	it("draws the Swamp spawn points inside Swamp", function()
+		local swamp, config = WorldLayout.biome("Swamp"), Biomes.Swamp
+		local counts: { [string]: number } = {}
+		for seed = 1, SEEDS do
+			for _, spawn in SpawnRules.points(seed, "Swamp") do
+				local along = (-spawn.point.z - swamp.start) / swamp.length
+				expect(BeastRegistry.get(spawn.species).biome).toBe("Swamp")
+				expect(along >= 0.2 and along <= 0.97).toBe(true)
+				expect(math.abs(spawn.point.x) <= swamp.width / 2 - config.EdgeMargin).toBe(true)
+				if seed == 1 then
+					local rarity = BeastRegistry.get(spawn.species).rarity
+					counts[rarity] = (counts[rarity] or 0) + 1
+				end
+			end
+		end
+
+		expect(counts).toEqual({ Common = 5, Uncommon = 3, Rare = 2, Epic = 1 })
+		expect(SpawnRules.points(1, "Swamp")).never.toEqual(SpawnRules.points(1, "Meadow"))
+	end)
+
+	it("lays Swamp's four rows of potholes in its middle", function()
+		local swamp, holes = WorldLayout.biome("Swamp"), Biomes.Swamp.Potholes
+		local rows: { [number]: boolean } = {}
+		for _, zone in SpawnRules.potholes(1, "Swamp") do
+			local along = (-zone.center.z - swamp.start) / swamp.length
+			rows[math.round(along * 1000)] = true
+			expect(along >= 0.45 - 1e-9 and along <= 0.55 + 1e-9).toBe(true)
+		end
+
+		local rowCount = 0
+		for _ in rows do
+			rowCount += 1
+		end
+		expect(holes.Rows).toBe(4)
+		expect(rowCount).toBe(4)
+	end)
+end)

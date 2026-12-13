@@ -1,6 +1,6 @@
 --!strict
--- Population: the beasts of Meadow and the records the server keeps. At start each spot of
--- SpawnRules.points holds a sleeping beast; RespawnSeconds after its beast is captured, the spot
+-- Population: the beasts of every biome and the records the server keeps. At start each spot of
+-- SpawnRules.points of each biome of Rules/WorldLayout, in order, holds a sleeping beast; RespawnSeconds after its beast is captured, the spot
 -- holds a new beast, with a new id, at another point of its band (decision D56). Each beast rolls
 -- its mutation from the server's generator when it fills a spot (decision D67). The record of a
 -- beast that is Penned or Gone is dropped RecordKeepSeconds later.
@@ -21,10 +21,9 @@ export type Hooks = {
 	read drop: (beastId: string) -> (),
 }
 
--- A spot of the biome: its species, where its beast sleeps and, while empty, when it refills.
-type Spot = { species: string, point: WorldLayout.Point, refillAt: number? }
+-- A spot of a biome: its species, where its beast sleeps and, while empty, when it refills.
+type Spot = { biome: string, species: string, point: WorldLayout.Point, refillAt: number? }
 
-local BIOME = "Meadow"
 local SCOPE = "Beasts"
 
 local Population = {}
@@ -50,12 +49,16 @@ local function fill(spot: Spot)
 	spotOf[hooks.spawn(spot.species, spot.point, mutation)] = spot
 end
 
--- Fills every spot of the biome with a sleeping beast, from the server's seed.
+-- Fills every spot of every biome with a sleeping beast, from the server's seed: Meadow first,
+-- so it rolls what it rolled when it was the only biome.
 function Population.start()
-	for _, spawn in SpawnRules.points(SpawnRules.seedOf(ctx.deps), BIOME) do
-		local spot: Spot = { species = spawn.species, point = spawn.point }
-		table.insert(spots, spot)
-		fill(spot)
+	local seed = SpawnRules.seedOf(ctx.deps)
+	for _, biome in WorldLayout.biomes() do
+		for _, spawn in SpawnRules.points(seed, biome) do
+			local spot: Spot = { biome = biome, species = spawn.species, point = spawn.point }
+			table.insert(spots, spot)
+			fill(spot)
+		end
 	end
 end
 
@@ -78,7 +81,7 @@ end
 -- Refills `spot` at a new point of its band. When no point can be drawn the spot stays empty and
 -- waiting, so the next check tries again, and the failure is counted.
 local function refill(spot: Spot)
-	local drawn, point = pcall(SpawnRules.respawnPoint, rng, spot.species, BIOME, spot.point)
+	local drawn, point = pcall(SpawnRules.respawnPoint, rng, spot.species, spot.biome, spot.point)
 	if not drawn then
 		Log.count(SCOPE, "respawn_failed")
 		Log.warn(SCOPE, `no new point for a {spot.species}: {point}`)
