@@ -274,11 +274,11 @@ function Carry.start()
 	end
 end
 
--- How many more beasts the local player's arms can take, after the cargo the server sent and the
--- beast it has just given.
+-- How many more beasts the local player can take, in their cart while it is out and in their
+-- arms otherwise, after the cargo the server sent and the beast it has just given.
 function Carry.freeSlots(): number
 	local carrying = #cargo() + (if taken then 1 else 0)
-	return math.max(TripConfig.ArmSlots - carrying, 0)
+	return math.max(Follow.capacity() - carrying, 0)
 end
 
 -- Whether Capture has something to do: a capture in progress, or a beast in reach and a free arm.

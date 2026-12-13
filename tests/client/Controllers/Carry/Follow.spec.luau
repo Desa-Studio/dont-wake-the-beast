@@ -1,5 +1,7 @@
 --!strict
--- Tests for Carry/Follow: every client draws a carried beast in its carrier's arms.
+-- Tests for Carry/Follow: every client draws a carried beast in its carrier's arms, or in the
+-- slot of their cart.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -144,5 +146,46 @@ describe("Carry drawing as the carrier changes", function()
 		end
 
 		expect(harness.lookups).toBe(before)
+	end)
+end)
+
+describe("Carry drawing in a cart", function()
+	it("draws a beast in its carrier's cart slot", function()
+		local cart = Instance.new("Model")
+		cart.Name = "Cart"
+		local body = Instance.new("Part")
+		body.Name = "Body"
+		body.Anchored = true
+		body.CFrame = CFrame.new(harness.here + Vector3.new(0, 0, 28))
+		local slot = Instance.new("Attachment")
+		slot.Name = "Slot2"
+		slot.CFrame = CFrame.new(0, 1.6, 1.5) * CFrame.Angles(0, math.rad(90), 0)
+		slot.Parent = body
+		body.Parent = cart
+		cart:SetAttribute("OwnerUserId", CARRIER)
+		CollectionService:AddTag(cart, "Cart")
+		cart.Parent = harness.serverRoot
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
+		model:SetAttribute("Carrier", CARRIER)
+		model:SetAttribute("CartSlot", 2)
+		ClientHarness.character(harness, CARRIER, harness.here)
+		ClientHarness.check(harness)
+
+		harness.frame:Fire(1 / 60)
+
+		local drawing = assert(drawingOf(model), "expected the carried beast to be drawn")
+		local seat = body.CFrame * slot.CFrame
+		expect((drawing:GetPivot().Position - seat.Position).Magnitude < 0.01).toBe(true)
+		expect(drawing:GetPivot().LookVector:Dot(seat.LookVector)).toBeCloseTo(1, 3)
+
+		body.CFrame = CFrame.new(harness.here + Vector3.new(5, 0, 30))
+		model:SetAttribute("Mood", "Restless")
+		task.wait()
+		harness.frame:Fire(0.1)
+
+		local moved = body.CFrame * slot.CFrame
+		expect((drawing:GetPivot().Position - moved.Position).Magnitude < 0.01).toBe(true)
+		-- The cart shakes; the beast in it does not writhe on its own.
+		expect(drawing:GetPivot().LookVector:Dot(moved.LookVector)).toBeCloseTo(1, 3)
 	end)
 end)
