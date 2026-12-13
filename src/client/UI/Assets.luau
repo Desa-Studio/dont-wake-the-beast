@@ -54,9 +54,9 @@ table.freeze(ICONS)
 -- While an id is empty, that sound stays silent.
 local SOUNDS: { [string]: string } = {
 	-- A short comic thud, on each bump of the trip.
-	Bump = "",
+	Bump = "rbxassetid://3765689841",
 	-- A comic grumble, when a carried beast gets away awake.
-	Tantrum = "",
+	Tantrum = "rbxassetid://9125475729",
 }
 table.freeze(SOUNDS)
 

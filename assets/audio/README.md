@@ -10,8 +10,8 @@ arrancar (`[Audio] the sound <nombre> has no asset id yet`).
 
 | Sonido | Cuándo suena | Identificador | Nombre en la tienda | Creador |
 |---|---|---|---|---|
-| `Bump` | Cada tropiezo del jugador (bache, piedra, embestida, salto) | pendiente | — | — |
-| `Tantrum` | Cada bestia cargada que escapa despierta | pendiente | — | — |
+| `Bump` | Cada tropiezo del jugador (bache, piedra, embestida, salto) | 3765689841 | Cartoon Bonk (0,7 s) | Phantomazing |
+| `Tantrum` | Cada bestia cargada que escapa despierta | 9125475729 | Creature Vocal Spider Growl Belch Hiss Snarl (SFX) (1,4 s) | ProSoundEffects |
 
 ## Cómo elegir uno
 
@@ -29,3 +29,6 @@ antes de hacerla.
 
 El 2026-12-13 (R001-T032) no había ningún Studio conectado al MCP mientras se hacía la tarea:
 los dos identificadores quedan vacíos y el juego calla esos sonidos hasta que alguien los elija.
+
+El 2026-12-13, después de R001-T032, se eligieron los dos con `search_asset` (gratis, cortos) y se
+comprobó en Studio con `insert_asset` que cargan (`IsLoaded`, 0,73 s y 1,39 s).
