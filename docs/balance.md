@@ -143,8 +143,9 @@ Con la semilla 1, la parcela 4 y 600 s, cada viaje dura 43,2 s y la segunda best
 
 - **La primera mejora llega a los 85,1 s**, por debajo de la meta de 180 s y donde el plan la
   esperaba (hacia los 85 s). Sin la `Golden` llegaría igual: con 3 monedas por segundo ya hay 132
-  al cobrar. Desde las parcelas de los extremos (1 y 8) llega a los 96,5 y 97,5 s. Las semillas 1,
-  2 y 3 dan las mismas horas: la mutación cambia cuánto, no cuándo.
+  al cobrar. Desde las parcelas de los extremos (1 y 8) llega a los 96,5 y 97,5 s. Con las semillas 1,
+  2 y 3 la primera compra llega a la misma hora en cada parcela: la mutación cambia cuánto se
+  cobra, no cuándo se entrega, y la hora de las compras siguientes sí puede moverse.
 - **El corral no se llena en los 600 s:** termina con 13 bestias y 20 plazas. En una partida
   más larga, `Pen` 3 llega a los 603 s y `Pen` 4 a los 948 s, cuando ya no queda mejora sin carro
   por comprar; el corral se llena (30) a los 1.292 s. Por eso la simulación termina al llenarse el
