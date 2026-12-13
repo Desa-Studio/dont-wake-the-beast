@@ -5,6 +5,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
+local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -89,6 +90,20 @@ describe("DevTools with the tools", function()
 		assert(prompt, "expected a prompt on the stage")
 		expect(prompt.ActionText).toBe(DevToolsConfig.PromptText)
 		expect(boardText()).toBe("No profiles loaded")
+	end)
+end)
+
+describe("DevTools prompt", function()
+	it("leaves the keys and buttons of the game actions alone", function()
+		boot(true)
+		local prompt = stage:FindFirstChildWhichIsA("ProximityPrompt", true)
+		assert(prompt, "expected a prompt on the stage")
+
+		-- A prompt in range takes its key before the game's own actions see it.
+		for _, binding in { InputConfig.Capture, InputConfig.Sprint, InputConfig.Calm } do
+			expect(prompt.KeyboardKeyCode).never.toBe(binding.Keyboard)
+			expect(prompt.GamepadKeyCode).never.toBe(binding.Gamepad)
+		end
 	end)
 end)
 

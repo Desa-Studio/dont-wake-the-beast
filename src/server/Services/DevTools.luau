@@ -86,6 +86,8 @@ local function buildPedestal(parent: Instance): Part
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = Config.PromptText
 	prompt.ObjectText = Config.PromptObjectText
+	prompt.KeyboardKeyCode = Config.PromptKey
+	prompt.GamepadKeyCode = Config.PromptGamepadKey
 	prompt.HoldDuration = PROMPT_HOLD_SECONDS
 	prompt.MaxActivationDistance = PROMPT_DISTANCE
 	prompt.RequiresLineOfSight = false
