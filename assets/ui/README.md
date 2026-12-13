@@ -44,19 +44,18 @@ con `powershell -File assets/ui/make-icons.ps1 -OutDir assets/ui` y se suben con
 
 ## Iconos de la economía (R001-T042)
 
-Dibujados por el mismo `make-icons.ps1` el 2026-12-13. **Pendientes de subir:** su identificador en
-`Assets.luau` está vacío, con un comentario `-- Upload:` que nombra el PNG; mientras tanto `Icon`
-dibuja la inicial. Al subirlos se anota aquí su identificador y se rellena `Assets.luau`.
+Dibujados por el mismo `make-icons.ps1` y subidos con `upload_image` el 2026-12-13, como los del
+viaje.
 
 | Archivo | Para qué | Identificador |
 |---|---|---|
-| `icon-coin.png` | Contador de monedas (moneda con estrella) | pendiente |
-| `icon-paw.png` | Botón y panel `Pen`, bestias del corral (huella) | pendiente |
-| `icon-upgrades.png` | Botón y panel `Upgrades` (flecha hacia arriba) | pendiente |
-| `icon-feeder.png` | Mejora `Feeder` (cuenco con comida) | pendiente |
-| `icon-softgrip.png` | Mejora `Soft Grip` (manopla acolchada) | pendiente |
-| `icon-lock.png` | Mejora bloqueada hasta tener carro (candado) | pendiente |
-| `icon-check.png` | Mejora en su nivel máximo (insignia con visto) | pendiente |
+| `icon-coin.png` | Contador de monedas (moneda con estrella) | `125655748358833` |
+| `icon-paw.png` | Botón y panel `Pen`, bestias del corral (huella) | `78887368177384` |
+| `icon-upgrades.png` | Botón y panel `Upgrades` (flecha hacia arriba) | `82661825144513` |
+| `icon-feeder.png` | Mejora `Feeder` (cuenco con comida) | `76361654800125` |
+| `icon-softgrip.png` | Mejora `Soft Grip` (manopla acolchada) | `82062886396664` |
+| `icon-lock.png` | Mejora bloqueada hasta tener carro (candado) | `86211443599412` |
+| `icon-check.png` | Mejora en su nivel máximo (insignia con visto) | `100537534429968` |
 
 `Calm Kit` usa `icon-calm.png`; `Cage` y `Suspension` usarán `Cart`, que aún no existe.
 
