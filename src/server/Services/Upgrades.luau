@@ -83,7 +83,7 @@ local function buy(session: Session, name: Economy.UpgradeName): Result.Result<n
 	ctx.Pen.settle(session)
 	publish(session)
 	upgradeBought:Fire(session, name, level + 1)
-	if not ctx.Persistence.saveNow(session) then
+	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
 	end
 	return Result.ok(level + 1)

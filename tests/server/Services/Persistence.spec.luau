@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Config = require(ReplicatedStorage.Shared.Config.Persistence)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
@@ -43,6 +44,7 @@ local function boot()
 			return clock:now()
 		end,
 		profileStore = store:asStore(),
+		frame = Signal.new(),
 	})
 end
 
@@ -56,9 +58,7 @@ end
 
 -- Returns the session of `player` and fails the test when there is none.
 local function sessionOf(player: Player): Session
-	local session = PlayerSession.get(player)
-	assert(session, "expected an open session for the player")
-	return session
+	return assert(PlayerSession.get(player), "expected an open session for the player")
 end
 
 beforeEach(function()

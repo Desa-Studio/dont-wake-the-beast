@@ -69,9 +69,10 @@ local function takeIn(session: Session, beastId: string)
 	end
 end
 
--- Saves what was delivered at once and tells Trip, beast by beast and then the end of the batch.
+-- Asks for a save of what was delivered, grouped with the others of the session (decision D75),
+-- and tells Trip, beast by beast and then the end of the batch.
 local function finish(session: Session, deliveredIds: { string })
-	if not ctx.Persistence.saveNow(session) then
+	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
 	end
 	for _, beastId in deliveredIds do
@@ -98,7 +99,7 @@ local function deliverOne(session: Session, beastId: string): boolean
 	return true
 end
 
--- Moves what `session` carries into its pen, as far as it has room, and saves at once.
+-- Moves what `session` carries into its pen, as far as it has room, and asks for a save.
 local function deliver(session: Session)
 	if session.state ~= "ready" or session.profile == nil or Meters.count(session) == 0 then
 		return

@@ -119,6 +119,22 @@ describe("Treadmill stops", function()
 	end)
 end)
 
+describe("Treadmill once the profile session ended", function()
+	it("stops the training of a session the store ended and writes no more Speed", function()
+		local _, session = ServerHarness.enter(h, A, ON_TREADMILL)
+		act(session, "TreadmillMount")
+		ServerHarness.run(h, 2)
+
+		-- What Persistence does when the store ends the profile session (decision D68).
+		h.ctx.PlayerSession.markEnded(session)
+		local before = treadmill().speedOf(session)
+		ServerHarness.run(h, 5)
+
+		expect(treadmill().isTraining(session)).toBe(false)
+		expect(treadmill().speedOf(session)).toBe(before)
+	end)
+end)
+
 describe("Treadmill Speed by other means", function()
 	it("keeps Speed added by DevTools while training", function()
 		local _, session = ServerHarness.enter(h, A, ON_TREADMILL)

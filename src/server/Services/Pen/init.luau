@@ -198,7 +198,7 @@ function Pen.sell(session: Session, index: number, expected: Economy.PenEntry): 
 	Ledger.write(session, profile, state)
 	penChanged:Fire(session)
 	publishPen(session, profile)
-	if not ctx.Persistence.saveNow(session) then
+	if not ctx.Persistence.saveSoon(session) then
 		Log.count(SCOPE, "save_failed")
 	end
 	return Result.ok(price)

@@ -1,6 +1,7 @@
 --!strict
 -- Persistence: owns the saved profile of each session. It loads the profile when the player
 -- enters, holds its session in the store while the player is here and gives it back on the way out.
+-- In between it saves on demand: at once (saveNow) or grouped, one save per gap (saveSoon, D75).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -9,6 +10,7 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
+local SaveGap = require(script.SaveGap)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
@@ -28,12 +30,18 @@ local connections = Trove.new()
 -- profile session ends, whoever ended it. No other module writes it.
 local profiles: { [Session]: StoredProfile } = {}
 
+-- Lets go of the profile session of `session` and of the saves it was waiting for.
+local function forget(session: Session)
+	profiles[session] = nil
+	SaveGap.forget(session)
+end
+
 -- Ends the profile session of `session` if this server still holds it: the store saves for the
 -- last time and frees the profile for the next server. Does not wait for that save.
 local function release(session: Session)
 	local stored = profiles[session]
 	if stored then
-		profiles[session] = nil
+		forget(session)
 		stored:EndSession()
 	end
 end
@@ -113,7 +121,7 @@ local function watchEnd(session: Session, stored: StoredProfile): () -> ()
 	end)
 	local onSessionEnd = stored.OnSessionEnd:Connect(function()
 		-- From here on nothing the player does would be saved.
-		profiles[session] = nil
+		forget(session)
 		Log.count(SCOPE, "session_ended")
 		local closing = lastSave == "Shutdown"
 		kick(session, if closing then Config.ServerClosingMessage else Config.SessionMovedMessage)
@@ -212,6 +220,18 @@ local function listenToStore(events: Context.ProfileStoreEvents)
 	end))
 end
 
+-- The loop of the module: makes each pending save whose gap ended. A session that is no longer
+-- ready (the store ended its profile session, decision D68) has nothing left to save.
+local function savePending()
+	debug.profilebegin(SCOPE)
+	for _, session in SaveGap.due(ctx.deps.clock()) do
+		if not Persistence.saveNow(session) then
+			Log.count(SCOPE, "save_failed")
+		end
+	end
+	debug.profileend()
+end
+
 -- Stores dependencies. Must not yield.
 function Persistence.init(context: ServerContext)
 	ctx = context
@@ -222,7 +242,7 @@ end
 -- nothing to the close of the server: the store does (vendor/ProfileStore.luau). On a live server
 -- its BindToClose ends every profile session with a last save, and this module hears each end
 -- through OnLastSave and OnSessionEnd. In Studio without DataStore access it only sets IsClosing:
--- sessions stay open and nothing is saved.
+-- sessions stay open and nothing is saved. Each frame it makes the pending saves whose gap ended.
 function Persistence.start()
 	local events = ctx.deps.profileStoreEvents
 	if events then
@@ -232,23 +252,35 @@ function Persistence.start()
 		-- In its own thread: the load waits for the store.
 		task.spawn(load, session)
 	end))
+	connections:Connect(ctx.deps.frame, savePending)
 end
 
--- Starts a save of the session's profile now, without waiting for it. Returns false, and saves
--- nothing, when the session has no profile loaded or its profile session has ended.
+-- Starts a save of the session's profile now, without waiting for it; it counts as the session's
+-- last save and takes along the one left pending. Returns false, and saves nothing, when the
+-- session has no profile loaded or its profile session has ended.
 function Persistence.saveNow(session: Session): boolean
 	local stored = profiles[session]
 	if not stored or not stored:IsActive() then
 		return false
 	end
 	stored:Save()
+	SaveGap.saved(session, ctx.deps.clock())
 	return true
 end
 
--- Saves the profile of `session` soon (decision D75). Until R001-T104 groups the saves it saves now,
--- as saveNow does, and returns what saveNow returns.
+-- Saves the profile of `session` now if its last save was SaveGapSeconds ago or more, and otherwise
+-- leaves one save pending, which the loop makes when the gap ends (decision D75). Returns false,
+-- and leaves nothing pending, when the session is not ready or has no profile to save.
 function Persistence.saveSoon(session: Session): boolean
-	return Persistence.saveNow(session)
+	local stored = profiles[session]
+	if session.state ~= "ready" or not stored or not stored:IsActive() then
+		return false
+	end
+	if SaveGap.open(session, ctx.deps.clock()) then
+		return Persistence.saveNow(session)
+	end
+	SaveGap.defer(session)
+	return true
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

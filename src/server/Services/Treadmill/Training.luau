@@ -182,8 +182,13 @@ local function tickFailed(session: Session, failure: unknown)
 end
 
 -- Credits the player of `session` until `at`, or takes them off, credited, once they left their
--- treadmill or have no character.
+-- treadmill or have no character. A session that is no longer ready (the store ended its profile
+-- session, decision D68) gets off without a credit: nothing written from then on is saved.
 local function tickSession(session: Session, at: number)
+	if session.state ~= "ready" then
+		Training.stop(session, false)
+		return
+	end
 	local position = ctx.Movement.positionOf(session)
 	local index = ctx.World.plotOf(session)
 	if position and index and Training.onTreadmill(index, position) then

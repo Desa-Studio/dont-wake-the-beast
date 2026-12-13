@@ -221,16 +221,19 @@ local function priceProblems(name: string, upgrade: { [string]: any }): { string
 	return problems
 end
 
--- The problems of what the last levels of Pen and Calm Kit give: the pen reaches PenMax and the
--- charges stay within CalmChargesMax. An upgrade whose numbers are broken is skipped here.
+-- Whether a raw upgrade entry has a Step and a MaxLevel above 0, so its last level can be checked.
+-- Reason: the entry arrives unchecked, as a broken Config would hand it.
+local function sized(upgrade: any): boolean
+	return type(upgrade) == "table" and isPositive(upgrade.Step) and isPositive(upgrade.MaxLevel)
+end
+
+-- The problems of what the last levels give: the pen reaches PenMax, the Calm charges stay within
+-- CalmChargesMax and Soft Grip slows the sleep bar by less than all of it, so the bar never stops
+-- while carrying. An upgrade whose numbers are broken is skipped here.
 -- Reason: the entries arrive unchecked, as a broken Config would hand them.
-local function capacityProblems(pen: any, calmKit: any, economy: Economy.EconomyConfig): { string }
+local function capacityProblems(upgrades: any, economy: Economy.EconomyConfig): { string }
 	local problems = {}
-	local function sized(upgrade: any): boolean
-		return type(upgrade) == "table"
-			and isPositive(upgrade.Step)
-			and isPositive(upgrade.MaxLevel)
-	end
+	local pen, calmKit, softGrip = upgrades.Pen, upgrades.CalmKit, upgrades.SoftGrip
 	if sized(pen) and economy.PenStart + pen.Step * pen.MaxLevel ~= economy.PenMax then
 		local rule = "PenStart + Pen.Step * Pen.MaxLevel must be PenMax"
 		local got = economy.PenStart + pen.Step * pen.MaxLevel
@@ -242,12 +245,17 @@ local function capacityProblems(pen: any, calmKit: any, economy: Economy.Economy
 			"CalmCharges + CalmKit.Step * CalmKit.MaxLevel must not be above CalmChargesMax"
 		table.insert(problems, `upgrades: {rule} ({economy.CalmChargesMax}), got {charges}`)
 	end
+	local grip = if sized(softGrip) then softGrip.Step * softGrip.MaxLevel else 0
+	if grip >= 1 then
+		local rule = "SoftGrip.Step * SoftGrip.MaxLevel must be below 1"
+		table.insert(problems, `upgrades: {rule}, got {grip}`)
+	end
 	return problems
 end
 
 -- Returns one message per problem of `upgrades`, or an empty list when it has none: one whole,
--- growing price per level of each upgrade; the last Pen level reaching `economy.PenMax`; and the
--- last Calm Kit level not above `economy.CalmChargesMax`.
+-- growing price per level of each upgrade; the last Pen level reaching `economy.PenMax`; the last
+-- Calm Kit level not above `economy.CalmChargesMax`; and the last Soft Grip level below 1.
 function Validate.upgrades(
 	upgrades: Upgrades.UpgradesConfig,
 	economy: Economy.EconomyConfig
@@ -263,7 +271,7 @@ function Validate.upgrades(
 		end
 		append(problems, priceProblems(name, upgrade))
 	end
-	append(problems, capacityProblems(raw.Pen, raw.CalmKit, economy))
+	append(problems, capacityProblems(raw, economy))
 	return problems
 end
 

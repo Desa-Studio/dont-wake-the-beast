@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -40,6 +41,7 @@ local function load(userId: number, saved: Saved)
 			return clock:now()
 		end,
 		profileStore = store:asStore(),
+		frame = Signal.new(),
 	})
 	store:seed(`Player_{userId}`, saved, 1765497600)
 

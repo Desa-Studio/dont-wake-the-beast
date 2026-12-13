@@ -188,6 +188,14 @@ describe("Validate.upgrades", function()
 			"upgrades: CalmCharges + CalmKit.Step * CalmKit.MaxLevel must not be above CalmChargesMax (5), got 8",
 		})
 	end)
+
+	it("refuses a Soft Grip that would stop the bar at its last level", function()
+		local softGrip = upgradesWith("SoftGrip", { Step = 0.2 })
+
+		expect(Validate.upgrades(softGrip, Economy)).toEqual({
+			"upgrades: SoftGrip.Step * SoftGrip.MaxLevel must be below 1, got 1",
+		})
+	end)
 end)
 
 describe("Validate.all and Validate.assert", function()

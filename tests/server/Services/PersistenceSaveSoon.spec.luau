@@ -1,0 +1,166 @@
+--!strict
+-- Tests for Persistence.saveSoon (decision D75): one save per SaveGapSeconds per session, the
+-- rest left pending, one at most, for the loop to make when the gap ends.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+type Session = Context.Session
+
+local A = 8000000001
+local SPAWN = Vector3.new(0, 3, 0)
+local COMMON = "meadow_common"
+local UNCOMMON = "meadow_uncommon"
+
+local h: ServerHarness.Harness
+
+-- How many times the profile session the store holds now for `userId` saved.
+local function saves(userId: number): number
+	return assert(h.store:active(PenSteps.keyOf(userId)), "expected an open profile").saves
+end
+
+local function saveSoon(session: Session): boolean
+	return h.ctx.Persistence.saveSoon(session)
+end
+
+local function profileOf(session: Session): { [string]: any }
+	-- Reason: the test writes a field straight into the profile to see which save carried it.
+	return assert(session.profile, "expected the profile") :: any
+end
+
+beforeEach(function()
+	-- The services keep their state in the module, so every test loads a fresh copy.
+	jest.resetModules()
+	h = ServerHarness.boot()
+end)
+
+afterEach(function()
+	ServerHarness.destroy(h)
+end)
+
+describe("Persistence.saveSoon", function()
+	it("saves at once when the last save was 6 s ago or more", function()
+		local _, session = ServerHarness.enter(h, A, SPAWN)
+
+		expect(saveSoon(session)).toBe(true)
+		expect(saves(A)).toBe(1)
+		h.clock:advance(6)
+		expect(saveSoon(session)).toBe(true)
+
+		expect(saves(A)).toBe(2)
+		ServerHarness.step(h, 10)
+		expect(saves(A)).toBe(2)
+	end)
+
+	it("leaves one save pending inside 6 s and makes it when the gap ends", function()
+		local _, session = ServerHarness.enter(h, A, SPAWN)
+
+		saveSoon(session)
+		ServerHarness.step(h, 1)
+		profileOf(session).coins = 77
+		expect(saveSoon(session)).toBe(true)
+		ServerHarness.step(h, 4)
+		expect(saves(A)).toBe(1)
+		ServerHarness.step(h, 1)
+
+		expect(saves(A)).toBe(2)
+		expect(PenSteps.saved(h, A).coins).toBe(77)
+		ServerHarness.step(h, 10)
+		expect(saves(A)).toBe(2)
+	end)
+end)
+
+describe("Persistence.saveNow beside saveSoon", function()
+	it("saveNow always saves and counts as the last save", function()
+		local _, session = ServerHarness.enter(h, A, SPAWN)
+
+		saveSoon(session)
+		ServerHarness.step(h, 1)
+		expect(h.ctx.Persistence.saveNow(session)).toBe(true)
+		expect(saves(A)).toBe(2)
+		ServerHarness.step(h, 1)
+		saveSoon(session)
+		ServerHarness.step(h, 4)
+		expect(saves(A)).toBe(2)
+		ServerHarness.step(h, 1)
+
+		expect(saves(A)).toBe(3)
+	end)
+
+	it("a saveNow takes along the save left pending", function()
+		local _, session = ServerHarness.enter(h, A, SPAWN)
+
+		saveSoon(session)
+		ServerHarness.step(h, 1)
+		saveSoon(session)
+		h.ctx.Persistence.saveNow(session)
+		ServerHarness.step(h, 10)
+
+		expect(saves(A)).toBe(2)
+	end)
+end)
+
+describe("Persistence.saveSoon when the session ends", function()
+	it("forgets a pending save of a player who leaves", function()
+		local player, session = ServerHarness.enter(h, A, SPAWN)
+		local first = assert(h.store:active(PenSteps.keyOf(A)), "expected an open profile")
+
+		saveSoon(session)
+		ServerHarness.step(h, 1)
+		profileOf(session).coins = 77
+		saveSoon(session)
+		h.players:leave(player)
+		ServerHarness.step(h, 10)
+
+		-- The store saved it on the way out; nothing more was asked of the closed profile.
+		expect(first.saves).toBe(1)
+		expect(PenSteps.saved(h, A).coins).toBe(77)
+		-- Back on the same server inside the gap: the new session saves at once.
+		local _, again = ServerHarness.enter(h, A, SPAWN)
+		expect(saveSoon(again)).toBe(true)
+		expect(saves(A)).toBe(1)
+	end)
+
+	it("forgets a pending save, and takes none, once the store ended the session", function()
+		local _, session = ServerHarness.enter(h, A, SPAWN)
+
+		saveSoon(session)
+		ServerHarness.step(h, 1)
+		saveSoon(session)
+		-- What Persistence does when the store ends the profile session (decision D68).
+		h.ctx.PlayerSession.markEnded(session)
+		ServerHarness.step(h, 10)
+
+		expect(saves(A)).toBe(1)
+		expect(saveSoon(session)).toBe(false)
+	end)
+end)
+
+describe("Persistence.saveSoon from the game", function()
+	it("ResolveFullPen that sells one beast and lets the other in saves once at once", function()
+		local beasts = PenSteps.beasts(9, COMMON)
+		local uncommon: PenSteps.Saved = { species = UNCOMMON }
+		table.insert(beasts, 3, uncommon)
+		local player, session = PenSteps.seeded(h, A, { beasts = beasts })
+		PenSteps.carryHome(h, player, session)
+		local before = saves(A)
+
+		local result =
+			ServerHarness.act(h, session, "ResolveFullPen", { index = 3, species = UNCOMMON })
+
+		expect(result.ok).toBe(true)
+		expect(saves(A)).toBe(before + 1)
+		ServerHarness.step(h, 6)
+		expect(saves(A)).toBe(before + 2)
+	end)
+end)

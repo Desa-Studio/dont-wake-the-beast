@@ -118,7 +118,7 @@ describe("Upgrades.buy refused or repeated", function()
 	it("refuses no_coins, max_level and needs_cart, and changes nothing", function()
 		local upgrades = levels({ SoftGrip = 5 })
 		local player, session = PenSteps.seeded(h, A, { coins = 99, upgrades = upgrades })
-		local saveNow = jest.spyOn(h.ctx.Persistence, "saveNow")
+		local saveSoon = jest.spyOn(h.ctx.Persistence, "saveSoon")
 
 		expect(buy(session, "SoftGrip")).toEqual({ ok = false, code = "max_level" })
 		expect(buy(session, "Feeder")).toEqual({ ok = false, code = "no_coins" })
@@ -127,7 +127,7 @@ describe("Upgrades.buy refused or repeated", function()
 		expect(Wallet.balanceOf(session)).toBe(99)
 		expect(ServerHarness.lastState(h, player, "upgrades")).toEqual(upgrades)
 		expect({ #bought, #balances }).toEqual({ 0, 0 })
-		expect(saveNow).never.toHaveBeenCalled()
+		expect(saveSoon).never.toHaveBeenCalled()
 	end)
 
 	it(

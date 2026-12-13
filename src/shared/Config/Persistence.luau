@@ -23,6 +23,10 @@ export type PersistenceConfig = {
 	-- Shown when the store ends a player's profile session for any other reason, usually another
 	-- server opening the profile: what was done since the last save stays behind (D68).
 	read SessionMovedMessage: string,
+	-- The least time between two saves that saveSoon makes for one session; a save asked for sooner
+	-- waits until then (D75). DataStore documents no write frequency per key, only 4 MB per minute
+	-- per key: a profile saved every 6 s stays far below it.
+	read SaveGapSeconds: number,
 }
 
 local Persistence: PersistenceConfig = table.freeze({
@@ -35,6 +39,7 @@ local Persistence: PersistenceConfig = table.freeze({
 	ServerClosingMessage = "Your session on this server ended. Your progress is safe. Please rejoin.",
 	-- Proposal pending the user's approval (question 3 of plan-s3.md); change it only here.
 	SessionMovedMessage = "Your game was opened on another server. Please rejoin.",
+	SaveGapSeconds = 6,
 })
 
 return Persistence
