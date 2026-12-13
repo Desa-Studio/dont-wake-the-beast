@@ -18,10 +18,11 @@ a un jugador nuevo un 10 % como mucho (`Config.Movement.CommonMeadowMaxSlow`, co
 | `meadow_rare` | Snorehorn | `Rare` | 35 | 2,4 | 12 | 8 |
 | `meadow_epic` | Thundernap | `Epic` | 70 | 3,0 | 18 | 20 |
 
-## Lo que dan con `FixedSpeed = 0`
+## Lo que dan con `Speed` 0
 
-El sprint 2 se juega con el `Speed` de un jugador nuevo (D58). Distancia: recta desde el centro de
-la banda de cada especie (`x = 0`) hasta la zona de entrega de una parcela del centro de la fila.
+Un jugador nuevo tiene `Speed` 0 (D58); desde R001-T052 la velocidad sale del `Speed` del perfil.
+Distancia: recta desde el centro de la banda de cada especie (`x = 0`) hasta la zona de entrega de
+una parcela del centro de la fila.
 Con `WorldLayout`, la zona de entrega está en `z = 25` y `Meadow` empieza en `z = −60`, así que los
 centros de banda (0,30, 0,50, 0,70 y 0,885 de la longitud) quedan a 205, 285, 365 y 439 studs.
 
@@ -113,7 +114,8 @@ común (D67).
 
 `tests/balance/BalanceSim.luau` juega con las reglas y los `Config` reales, así que un cambio de
 números cambia el resultado y `tests/balance/FirstUpgrade.spec.luau` lo comprueba. El jugador
-simulado sale del punto de aparición de su parcela, con `FixedSpeed` (0), y repite:
+simulado sale del punto de aparición de su parcela, con el `Speed` de un jugador nuevo (0), sin
+entrenar, y repite:
 
 1. Elige la especie de más monedas por segundo cuyo indicador desde el centro de su banda
    (`x = 0`) hasta su zona de entrega es `reach`: Dandy Dozer (Snorehorn es `tight`).
@@ -151,4 +153,106 @@ Con la semilla 1, la parcela 4 y 600 s, cada viaje dura 43,2 s y la segunda best
   por comprar; el corral se llena (30) a los 1.292 s. Por eso la simulación termina al llenarse el
   corral: no modela la venta (D66).
 - **El ritmo de después es rápido:** una compra cada viaje o dos, y todas las mejoras sin carro
-  compradas a los 948 s. El sprint 4 mide con estos precios el ritmo hacia el primer renacimiento.
+  compradas a los 948 s. El renacimiento lo absorbe: ver
+  [Caminadora y renacimientos](#caminadora-y-renacimientos).
+
+## Caminadora y renacimientos
+
+`src/shared/Config/Treadmill.luau` y `Rebirth.luau` (D71, D72, D73). La regla de cada número vive
+en `TreadmillRules` y `RebirthRules`. Todo es valor de partida salvo los factores, que son de la
+spec.
+
+### `Speed` por segundo y Energy Drink
+
+`gainPerSecond = SpeedPerSecond del nivel × escalón × 1,1 con VIP × 2 con Energy Drink`. El nivel de
+la caminadora es el número de renacimientos (D10). Hasta el sprint 6 el escalón es 1 y no hay VIP.
+La bebida dura 300 s; otra comprada con una activa suma 300 s al final. Se gasta también sin
+conexión y renacer no la quita (D72).
+
+| Nivel (renacimientos) | `SpeedPerSecond` | Precio de la bebida |
+|---|---|---|
+| 0 | 5 | 2.000 |
+| 1 | 8 | 15.000 |
+| 2 | 12 | 50.000 |
+| 3 | 18 | 150.000 |
+| 4 | 27 | 400.000 |
+| 5 | 40 | 1.000.000 |
+| 6 | 60 | 2.500.000 |
+
+R001-T051 añade los niveles 7 a 10.
+
+### Requisitos de los renacimientos
+
+Renacer pide el `Speed` mínimo y las monedas del paso, y se lleva el saldo entero. Deja a 0 el
+`Speed`, las monedas sin cobrar y las mejoras salvo `Pen`; las bestias del corral se quedan (D21,
+D73). Los renacimientos 2, 4 y 6 dan un carro (D74).
+
+| Renacimiento | `Speed` | Monedas | Carro |
+|---|---|---|---|
+| 1 | 2.000 | 20.000 | — |
+| 2 | 9.000 | 150.000 | 1.º |
+| 3 | 20.000 | 500.000 | — |
+| 4 | 40.000 | 1.500.000 | 2.º |
+| 5 | 75.000 | 4.000.000 | — |
+| 6 | 130.000 | 10.000.000 | 3.º |
+
+R001-T051 añade del 7 al 10.
+
+### Qué abre el `Speed` en `Meadow`
+
+Indicador desde el centro de cada banda hasta la zona de entrega de la parcela 4, con
+`MovementRules.indicator` (cifras de plan-s4.md): `Meadow Snoozer` y `Dandy Dozer` son `reach` desde
+0; `Snorehorn` es `tight` hasta unos 141 y `reach` desde ahí (unos 28 s de caminadora en el nivel 0);
+`Thundernap` es `heavy` hasta unos 657, `tight` hasta unos 1.171 y `reach` desde ahí. Con 2.000
+(`SpeedHalf`) se anda al doble, y el tope sigue siendo el triple (`MaxFactor`).
+
+### Simulación de los renacimientos (R001-T056)
+
+`tests/balance/ProgressSim.luau` reutiliza los pasos de `BalanceSim` con `TreadmillRules`,
+`RebirthRules`, `ProfileRules` y los `Config` reales; `tests/balance/Rebirths.spec.luau` comprueba
+las metas. La política (D73), en cada vuelta:
+
+1. Si cabe otra bestia en el corral, caza la especie de más monedas por segundo que es `reach` con su
+   `Speed` de ese momento, y la entrega.
+2. Cobra en la placa.
+3. Si `RebirthRules.canRebirth` lo deja, renace con `RebirthRules.apply` y empieza otra vuelta.
+4. Si no, compra la mejora más barata que puede pagar, sin las que piden carro, mientras pueda.
+5. Anda a su caminadora. Si ya tiene las monedas del renacimiento siguiente y le falta `Speed`,
+   entrena seguido lo que falta (en segundos enteros, `TickSeconds`), vuelve a cobrar y renace. Si
+   no, entrena `trainPerTrip` segundos. El corral produce mientras entrena; no compra bebida.
+
+Un solo `Random` sembrado tira todas las mutaciones (C17, con su prueba en `FirstUpgrade.spec`).
+
+Resultado con la semilla 1 y la parcela 4, en segundos, frente al modelo del plan (plan-s4.md,
+«Ritmo esperado»), que no tira mutaciones:
+
+| Caminadora por viaje | Primera mejora | 1.er renacimiento | 2.º renacimiento | Bestias al 1.º / 2.º | Modelo del plan |
+|---|---|---|---|---|---|
+| 15 s | 97,6 | 1.079,7 | 2.680,7 | 17 / 29 | 1.080 / 2.719 |
+| **30 s (la de la prueba)** | **124,4** | **918,3** | **2.399,9** | **13 / 22** | **918 / 2.433** |
+| 60 s | 148,4 | 823,6 | 2.262,9 | 9 / 18 | 824 / 2.263 |
+
+Del 1.º al 6.º con 30 s por viaje (ventanas de la prueba: el 1.º entre 720 y 1.080, el 2.º entre
+2.100 y 2.700):
+
+| Renacimiento | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Segundo | 918,3 | 2.399,9 | 4.377,0 | 6.663,8 | 12.335,7 | 26.411,0 |
+| Lo que tarda | 918,3 | 1.481,6 | 1.977,1 | 2.286,8 | 5.671,8 | 14.075,3 |
+| Modelo del plan | 918 | 1.515 | 1.952 | 2.717 | 7.089 | 17.585 |
+
+- **Las metas se cumplen con la política de la prueba:** primera mejora a los 124,4 s, 1.er
+  renacimiento a los 15,3 min, 2.º a los 40,0 min, y cada uno tarda más que el anterior.
+- **El 2.º renacimiento lo pone el `Speed`, no las monedas:** con 30 s por viaje las 150.000 monedas
+  llegan hacia los 1.515 s con unos 1.920 de `Speed`, y el jugador entrena 885 s seguidos a 8 por
+  segundo. El 1.º está casi equilibrado: las 20.000 monedas llegan con 1.800 de `Speed`.
+- **Con 15 s por viaje el margen es mínimo:** el 1.º renacimiento cae a 0,3 s del límite de 1.080.
+  Con las semillas 1 a 3 y las parcelas 1, 4 y 8, 30 s y 60 s quedan siempre dentro de las dos
+  ventanas (1.º entre 731 y 973 s, 2.º entre 2.196 y 2.474 s); 15 s se sale desde las parcelas 1 y
+  8 (1.º hacia 1.083–1.117 s, 2.º hacia 2.791–2.798 s).
+- **Los precios de las mejoras de D65 no cambian (D73):** el jugador simulado compra todas las
+  mejoras sin carro antes del 1.er renacimiento (`Pen` 4 a los 744,5 s) y renacer las devuelve a 0
+  salvo `Pen`. Tras cada renacimiento las vuelve a comprar en dos o tres viajes; ese es el ritmo
+  rápido de después de la primera mejora que vio R001-T043, y el renacimiento lo absorbe.
+- **Del 3.º en adelante el corral está lleno (30)** y el ritmo lo ponen las especies de `Meadow`;
+  con `Swamp` y `Canyon` el sprint 5 los revisa.
