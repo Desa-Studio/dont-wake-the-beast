@@ -1,9 +1,10 @@
 --!strict
 -- WeightIndicator: a mark over each sleeping beast near the camera that says whether the local
 -- player would bring it home asleep (Easy), restless (Risky) or not at all (Too heavy), after
--- MovementRules with the player's Speed (the state key `speed`), the species' weight and drain, and
--- the straight way to the delivery zone of the player's own plot. The marks are BillboardGuis in a folder of
--- their own under the PlayerGui, made as more beasts come near and reused after that.
+-- MovementRules with the player's Speed (the state key `speed`), the species' weight and drain,
+-- and the straight way to the delivery zone of the player's own plot. The marks are BillboardGuis
+-- in a folder of their own under the PlayerGui, made as more beasts come near and reused after
+-- that.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)

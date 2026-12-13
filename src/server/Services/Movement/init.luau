@@ -194,8 +194,9 @@ end
 
 -- Makes the player of `session` walk at the base speed times `factor`, on this character and on
 -- the ones that follow, until the next check of the loop, which sets the factor of the rules
--- again whenever it differs. Throws on a factor outside the range of Config/Movement: a caller
--- that computes one out of range has a bug. Does nothing for a session that is closing.
+-- again whenever it differs (or 0 while the player trains). Throws on a factor outside the range
+-- of Config/Movement: a caller that computes one out of range has a bug. Does nothing for a
+-- session that is closing.
 function Movement.setWalkFactor(session: Session, factor: number)
 	-- Written so that NaN, which compares false with everything, is refused too.
 	if not (factor >= Config.MinFactor and factor <= Config.MaxFactor) then

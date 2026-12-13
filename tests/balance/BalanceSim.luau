@@ -1,9 +1,9 @@
 --!strict
 -- BalanceSim: a deterministic new player of Meadow, built on the real rules and Config, that turns
 -- the pace goal "the first upgrade within 3 minutes" into a test (task R001-T043). The player walks
--- with the Speed of a new player, hunts the species with the most coinsPerSecond whose indicator is reach, carries
--- it home without bumps, Sprint or Calm, collects on the plate and buys the cheapest upgrade it
--- can pay, never one that needs a cart.
+-- with the Speed of a new player, hunts the species with the most coinsPerSecond whose indicator
+-- is reach, carries it home without bumps, Sprint or Calm, collects on the plate and buys the
+-- cheapest upgrade it can pay, never one that needs a cart.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
