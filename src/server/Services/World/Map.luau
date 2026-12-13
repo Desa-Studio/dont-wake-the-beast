@@ -1,8 +1,9 @@
 --!strict
 -- Map: builds the grey map of World under `deps.worldRoot`, a few parts per frame. The map comes
 -- from Rules/WorldLayout: eight plots in a row, each a Model tagged `Plot` with its PlotIndex, its
--- pen, delivery zone, collect plate, treadmill spot and sign; the plaza in front of them, with a spawn of last resort; the strip of Meadow with its
--- potholes (Rules/SpawnRules); and an invisible wall on every edge.
+-- pen, delivery zone, collect plate, treadmill spot and sign; the plaza in front of them, with a
+-- spawn of last resort; the strip of Meadow with its potholes (Rules/SpawnRules); and an invisible
+-- wall on every edge.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

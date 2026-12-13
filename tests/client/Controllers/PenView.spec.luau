@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
@@ -169,6 +170,23 @@ describe("PenView coins", function()
 		expect(#pileOf(harness, 1)).toBe(5)
 		expect(labelOf(harness, 1)).toBe("50")
 	end)
+
+	it("spins the top coin of the pile on its edge", function()
+		plotWith(harness, 1, coins(OWN, 100), {})
+		ClientHarness.check(harness)
+		local top = pileOf(harness, 1)[1]
+		for _, coin in pileOf(harness, 1) do
+			top = if coin.Position.Y > top.Position.Y then coin else top
+		end
+		-- A coin is a cylinder: its axis is its RightVector, level while it stands on its edge.
+		local before = top.CFrame.RightVector
+		expect(math.abs(before.Y) < 0.01).toBe(true)
+
+		harness.frame:Fire(0.1)
+
+		expect(math.abs(top.CFrame.RightVector.Y) < 0.01).toBe(true)
+		expect(top.CFrame.RightVector:Dot(before) < 0.999).toBe(true)
+	end)
 end)
 
 describe("PenView reserve", function()
@@ -224,13 +242,29 @@ describe("PenView reach", function()
 			expect(#drawingsOf(harness, 2)).toBe(1)
 			expect(#pileOf(harness, 2)).toBe(10)
 
-			cameraNear(harness, 2, 130)
+			cameraNear(harness, 2, 140)
 			ClientHarness.check(harness)
 			expect(#drawingsOf(harness, 2)).toBe(0)
 			expect(#pileOf(harness, 2)).toBe(0)
 			expect(#drawingsOf(harness, 1)).toBe(1)
 		end
 	)
+
+	it("keeps drawing a plot until the camera is PenViewMargin past the reach", function()
+		plotWith(harness, 2, coins(OTHER, 100), { { species = "meadow_common" } })
+		cameraNear(harness, 2, 110)
+		ClientHarness.check(harness)
+		local view = viewOf(harness, 2)
+		expect(view).never.toBeNil()
+
+		cameraNear(harness, 2, WorldConfig.PenViewDistance + WorldConfig.PenViewMargin / 2)
+		ClientHarness.check(harness)
+		expect(viewOf(harness, 2)).toBe(view)
+
+		cameraNear(harness, 2, WorldConfig.PenViewDistance + WorldConfig.PenViewMargin * 1.5)
+		ClientHarness.check(harness)
+		expect(viewOf(harness, 2)).toBeNil()
+	end)
 end)
 
 describe("PenView flash", function()

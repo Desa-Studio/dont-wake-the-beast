@@ -64,6 +64,7 @@ local function isOwn(plot: Plot): boolean
 end
 
 -- Whether `plot` is drawn now: it has an owner, and it is the player's own or near the camera.
+-- A plot already drawn stays drawn until PenViewMargin past the reach.
 local function inReach(plot: Plot, camera: Vector3?): boolean
 	if numberAttribute(plot.model, "OwnerUserId") == nil then
 		return false
@@ -72,8 +73,8 @@ local function inReach(plot: Plot, camera: Vector3?): boolean
 		return true
 	end
 	local pen = WorldLayout.plot(plot.index).pen
-	return camera ~= nil
-		and (camera - Vector3.new(pen.x, 0, pen.z)).Magnitude < WorldConfig.PenViewDistance
+	local reach = WorldConfig.PenViewDistance + if plot.view then WorldConfig.PenViewMargin else 0
+	return camera ~= nil and (camera - Vector3.new(pen.x, 0, pen.z)).Magnitude < reach
 end
 
 local function drawingKey(part: BasePart): string

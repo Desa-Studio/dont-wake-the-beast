@@ -146,19 +146,34 @@ function CoinPile.new(name: string, base: CFrame, parent: Instance): Pile
 	}
 end
 
--- Puts coin `at` of `pile` where it lies, at `grow` of its full size.
+-- Puts coin `at` of `pile` where it lies, at `grow` of its full size. The top coin stands on its
+-- edge and turns by the pile's spin, so it shows its face and then its edge as it spins.
 local function place(pile: Pile, at: number, grow: number)
 	local coin = pile.coins[at]
 	local size = pile.scale * math.max(grow, 0.05)
 	local spot = SPOTS[at]
 	coin.Size = COIN_SIZE * size
-	coin.CFrame = pile.base * CFrame.new(spot.Position * pile.scale) * spot.Rotation
+	local lift = pile.base * CFrame.new(spot.Position * pile.scale)
+	if at == #pile.coins then
+		-- Standing, its middle is a radius above the ground instead of half its thickness.
+		local stand = Vector3.new(0, (COIN_SIZE.Y - COIN_SIZE.X) / 2 * size, 0)
+		coin.CFrame = lift * CFrame.new(stand) * CFrame.Angles(0, pile.spin, 0)
+	else
+		coin.CFrame = lift * spot.Rotation
+	end
+end
+
+-- Puts every coin of `pile` where it lies: a new top coin stands up and the old one lies down.
+local function placeAll(pile: Pile)
+	for at in pile.coins do
+		place(pile, at, math.min(1, pile.ages[at] / POP_SECONDS))
+	end
 end
 
 -- Shows `value` coins on `pile`: CoinPileRules.pile of them, the rest back in the reserve.
 function CoinPile.set(pile: Pile, value: number)
 	local wanted = CoinPileRules.pile(value)
-	local rescale = wanted.scale ~= pile.scale
+	local changed = wanted.scale ~= pile.scale or wanted.count ~= #pile.coins
 	pile.scale = wanted.scale
 	if wanted.count > #pile.coins then
 		pile.swelling = SWELL_SECONDS
@@ -173,31 +188,23 @@ function CoinPile.set(pile: Pile, value: number)
 		local coin = table.remove(reserve) or newCoin()
 		table.insert(pile.coins, coin)
 		table.insert(pile.ages, 0)
-		place(pile, #pile.coins, 0)
 		coin.Parent = pile.model
 	end
-	if rescale then
-		for at in pile.coins do
-			place(pile, at, math.min(1, pile.ages[at] / POP_SECONDS))
-		end
+	if changed then
+		placeAll(pile)
 	end
 	pile.label.Text = Format.thousands(math.max(0, math.floor(value)))
 end
 
 -- Moves the pops, the spin of the top coin and the swell of the label on by `seconds`.
 function CoinPile.step(pile: Pile, seconds: number)
+	pile.spin = (pile.spin + seconds * SPIN_SPEED) % (2 * math.pi)
+	local top = #pile.coins
 	for at, age in pile.ages do
-		if age < POP_SECONDS then
-			pile.ages[at] = age + seconds
-			place(pile, at, math.min(1, pile.ages[at] / POP_SECONDS))
+		if age < POP_SECONDS or at == top then
+			pile.ages[at] = math.min(age + seconds, POP_SECONDS)
+			place(pile, at, pile.ages[at] / POP_SECONDS)
 		end
-	end
-	local top = pile.coins[#pile.coins]
-	if top then
-		pile.spin = (pile.spin + seconds * SPIN_SPEED) % (2 * math.pi)
-		local spot = SPOTS[#pile.coins]
-		local lift = CFrame.new(spot.Position * pile.scale)
-		top.CFrame = pile.base * lift * CFrame.Angles(0, pile.spin, 0) * spot.Rotation
 	end
 	if pile.swelling > 0 then
 		pile.swelling = math.max(0, pile.swelling - seconds)

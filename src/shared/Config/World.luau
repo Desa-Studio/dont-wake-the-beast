@@ -25,6 +25,9 @@ export type WorldConfig = {
 	-- How close the camera must be to the middle of a pen for a client to draw its beasts and its
 	-- coins; the player's own pen is always drawn.
 	read PenViewDistance: number,
+	-- How much farther the camera must go before a client stops drawing a pen it draws, so a
+	-- camera at the edge of the reach does not build and drop it over and over.
+	read PenViewMargin: number,
 }
 
 -- Provisional: a first guess for the grey world, until the playtests of sprint 2.
@@ -42,6 +45,7 @@ local World: WorldConfig = table.freeze({
 	PenRows = 5,
 	-- Three plot widths: the plots on each side and a little more (plan of sprint 3).
 	PenViewDistance = 120,
+	PenViewMargin = 10,
 })
 
 return World
