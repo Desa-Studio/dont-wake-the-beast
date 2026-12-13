@@ -1,8 +1,8 @@
 --!strict
 -- Meters: what each player carries, in the order it was loaded, with the sleep bar of each beast.
 -- A bar is a function of server time (SleepRules, decision D53): it is rewritten only on events,
--- and only then sent to its carrier's client. A bar stops while anything holds it: the own
--- delivery zone or a Calm on that cargo (decision D58).
+-- and only then sent to its carrier's client. A bar stops while anything holds its cargo: the own
+-- delivery zone or a Calm on it (decision D58); Holds keeps those causes.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
@@ -10,23 +10,23 @@ local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Holds = require(script.Parent.Holds)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 
--- One carried beast: its bar, the drain of its species, how many causes stop it and the mood its
--- model shows.
+-- One carried beast: its bar, the drain it falls at when nothing holds it and the mood its model
+-- shows.
 type Bar = {
 	id: string,
 	species: string,
 	state: TripTypes.SleepState,
 	baseRate: number,
-	holds: number,
 	mood: TripTypes.Mood,
 }
 
--- The cargo of one session: its bars, how many causes stop them and whether one is the zone.
-type Cargo = { bars: { Bar }, holds: number, inZone: boolean }
+-- The cargo of one session: its bars.
+type Cargo = { bars: { Bar } }
 
 local Meters = {}
 
@@ -57,9 +57,35 @@ local function publish(session: Session, cargo: Cargo)
 	ctx.PlayerStateSync.set(session, "trip", views)
 end
 
+-- How many causes SleepRules.hold sees for the cargo of `session`: any, or none.
+local function holdsOf(session: Session): number
+	return if Holds.isHeld(session) then 1 else 0
+end
+
+-- Stops every bar of `session`, or lets it fall again at its drain, as its cargo starts or stops
+-- being held.
+local function applyHolds(session: Session)
+	local cargo = cargos[session]
+	if cargo == nil then
+		return
+	end
+	local now = Meters.now()
+	local holds = holdsOf(session)
+	local changed = false
+	for _, bar in cargo.bars do
+		local before = bar.state
+		bar.state = SleepRules.hold(before, now, bar.baseRate, holds)
+		changed = changed or bar.state ~= before
+	end
+	if changed then
+		publish(session, cargo)
+	end
+end
+
 -- Stores the context. Must not yield.
 function Meters.init(context: ServerContext)
 	ctx = context
+	Holds.init({ changed = applyHolds })
 end
 
 -- The time every bar is measured on: the clock the clients share (decision D53).
@@ -70,12 +96,14 @@ end
 
 -- Starts the empty cargo of a session that opened.
 function Meters.track(session: Session)
-	cargos[session] = { bars = {}, holds = 0, inZone = false }
+	cargos[session] = { bars = {} }
+	Holds.track(session)
 end
 
 -- Forgets the cargo of a session that is closing.
 function Meters.forget(session: Session)
 	cargos[session] = nil
+	Holds.forget(session)
 end
 
 -- The ids of what the player of `session` carries, in the order it was loaded.
@@ -108,9 +136,8 @@ function Meters.add(session: Session, beastId: string, species: string, value: n
 	table.insert(cargo.bars, {
 		id = beastId,
 		species = species,
-		state = SleepRules.hold(state, now, baseRate, cargo.holds),
+		state = SleepRules.hold(state, now, baseRate, holdsOf(session)),
 		baseRate = baseRate,
-		holds = cargo.holds,
 		mood = mood,
 	})
 	ctx.Beasts.setMood(beastId, mood)
@@ -168,27 +195,6 @@ function Meters.drain(session: Session, seconds: number)
 	publish(session, cargo)
 end
 
--- Adds `delta` (1 or -1) to the causes that stop the bars of `session`: a bar stops with the
--- first cause and falls again at its species' drain once the last one is gone.
-function Meters.hold(session: Session, delta: number)
-	local cargo = cargos[session]
-	if cargo == nil then
-		return
-	end
-	cargo.holds += delta
-	local now = Meters.now()
-	local changed = false
-	for _, bar in cargo.bars do
-		local before = bar.state
-		bar.holds = cargo.holds
-		bar.state = SleepRules.hold(before, now, bar.baseRate, bar.holds)
-		changed = changed or bar.state ~= before
-	end
-	if changed then
-		publish(session, cargo)
-	end
-end
-
 -- Whether any bar of `session` is below SleepMax now: something a Calm can raise.
 function Meters.belowMax(session: Session): boolean
 	local cargo = cargos[session]
@@ -222,12 +228,7 @@ end
 
 -- Says whether the player of `session` stands in their own delivery zone, which holds the bars.
 function Meters.setZone(session: Session, inside: boolean)
-	local cargo = cargos[session]
-	if cargo == nil or cargo.inZone == inside then
-		return
-	end
-	cargo.inZone = inside
-	Meters.hold(session, if inside then 1 else -1)
+	Holds.hold(session, "zone", inside)
 end
 
 -- Shows the mood of every bar of `session` that changed on its model, and returns the ids of the

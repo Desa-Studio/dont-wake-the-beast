@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
 
 type ActionArgs = Context.ActionArgs
@@ -27,6 +28,11 @@ local ctx: ServerContext
 -- writes them.
 local charges: { [Session]: number } = {}
 local calms: { [Session]: Calming } = {}
+
+-- The name of the hold the Calm of `session` puts on the cargo it calms.
+local function causeOf(session: Session): string
+	return `calm:{session.userId}`
+end
 
 -- How far `a` is from `b` on the ground: jumping in place does not count as moving.
 local function flatDistance(a: Vector3, b: Vector3): number
@@ -95,7 +101,7 @@ local function stop(session: Session, completed: boolean)
 		charges[session] -= 1
 		publishCharges(session)
 	end
-	Meters.hold(calming.target, -1)
+	Holds.hold(calming.target, causeOf(session), false)
 	if not completed then
 		Meters.drain(calming.target, Meters.now() - calming.startedAt)
 	end
@@ -165,7 +171,7 @@ function Calm.start(session: Session, args: ActionArgs): ActionResult
 	local startedAt = Meters.now()
 	local endsAt = startedAt + Config.CalmSeconds
 	calms[session] = { target = target, origin = origin, startedAt = startedAt, endsAt = endsAt }
-	Meters.hold(target, 1)
+	Holds.hold(target, causeOf(session), true)
 	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = args.targetUserId }
 	ctx.PlayerStateSync.set(session, "calm", view)
 	return Result.ok(true)
