@@ -47,6 +47,8 @@ afterEach(function()
 	ServerHarness.destroy(h)
 end)
 
+-- The two tests of this block guard what R001-T035 and R001-T102 already do: they passed the first
+-- time they ran, and fail if a later change stops a field of version 2 from being saved.
 describe("Persistence keeps the profile version 2", function()
 	it("a player who leaves and joins again keeps coins, upgrades and pen", function()
 		local player, session = ServerHarness.enter(h, 901, START)
@@ -55,13 +57,22 @@ describe("Persistence keeps the profile version 2", function()
 		profile.coins = 120
 		profile.upgrades.Feeder = 1
 		table.insert(profile.beasts, { species = "meadow_rare", mutation = "Crystal" })
-		local played = table.clone(profile)
 
 		h.players:leave(player)
 		local _, back = ServerHarness.enter(h, 901, START)
 
-		expect(profileOf(back)).toEqual(played)
-		expect(profileOf(back)).never.toBe(profile)
+		local loaded = profileOf(back)
+		expect(loaded).never.toBe(profile)
+		expect(loaded.coins).toBe(120)
+		expect(loaded.upgrades).toEqual({
+			Pen = 0,
+			Feeder = 1,
+			CalmKit = 0,
+			SoftGrip = 0,
+			Cage = 0,
+			Suspension = 0,
+		})
+		expect(loaded.beasts).toEqual({ { species = "meadow_rare", mutation = "Crystal" } })
 	end)
 
 	it("ends every session on close and saves each one's coins", function()

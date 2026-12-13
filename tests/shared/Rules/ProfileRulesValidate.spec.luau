@@ -90,6 +90,21 @@ describe("ProfileRules.validate with the pen", function()
 		expect(problemAbout(problems, "beasts[1]")).toContain("meadow_dragon")
 		expect(problemAbout(problems, "beasts[2]")).toContain("Rainbow")
 	end)
+
+	it("refuses a pen that is not a list", function()
+		-- Reason: the cases mix the key types a broken save could hold.
+		for _, beasts in { { [1] = {}, [3] = {} } :: any, { pet = {} } } do
+			local saved = profileV2()
+			for _, beast in beasts do
+				beast.species = "meadow_common"
+			end
+			saved.beasts = beasts
+
+			local problems = ProfileRules.validate(saved)
+
+			expect(problems).toEqual({ "beasts is not a list" })
+		end
+	end)
 end)
 
 describe("ProfileRules.migrate with nested data", function()

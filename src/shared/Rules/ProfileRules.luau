@@ -138,6 +138,16 @@ local function checkBeasts(beasts: unknown, problems: { string })
 		table.insert(problems, "beasts is not a table")
 		return
 	end
+	-- A list holds exactly the positions 1 to its length: a hole or another key would hide a beast
+	-- from whoever walks the pen in order.
+	local keys = 0
+	for _ in beasts do
+		keys += 1
+	end
+	if keys ~= #beasts then
+		table.insert(problems, "beasts is not a list")
+		return
+	end
 	-- Reason: saved data, read entry by entry.
 	for index, beast in beasts :: { [unknown]: any } do
 		local at = `beasts[{tostring(index)}]`

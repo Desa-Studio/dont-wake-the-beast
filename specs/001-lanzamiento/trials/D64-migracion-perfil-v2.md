@@ -18,7 +18,7 @@ Cada punto se comprueba y se anota en «Resultados». Si uno falla, el ensayo no
 |---|---|---|
 | P1 | La clave de staging (variable `ROBLOX_OPEN_CLOUD_API_KEY`, clave `dwtb-staging`) tiene `universe-datastores.objects:read` y `universe-datastores.versions:list` (precondición 1 de [plan-s3.md](../plan-s3.md#precondiciones-y-riesgos)) | Sí. Si falta, se sigue con el tablero de `DevTools` en lugar de las lecturas por Open Cloud y la nota lo dice |
 | P2 | La versión publicada del lugar de staging es la del sprint 2 | 23. Si es mayor, alguien publicó una rama con R001-T035 y el perfil de partida puede ser ya versión 2: se anota y se busca otra cuenta con perfil versión 1 |
-| P3 | La rama que se publica tiene R001-T035, R001-T039 y la línea A hasta R001-T037 (`Wallet`, `Pen`, placa de cobro) | Sí. Sin R001-T037 no hay monedas: el paso 3 no puede cobrar y el paso 4 no puede pedir `coins > 0` |
+| P3 | La rama que se publica tiene R001-T035, R001-T039 y la línea A hasta R001-T037 (`Wallet`, `Pen`, placa de cobro, con `EconomyRules` de R001-T036) | Sí. Sin R001-T037 no hay monedas ni nadie escribe `settledAt` (lo pone al día `Pen` en sus liquidaciones y al salir, D63): el paso 3 no puede cobrar y el paso 4 no puede pedir `coins > 0` ni `settledAt` distinto de 0 |
 | P4 | Una cuenta de prueba con perfil versión 1 en staging (precondición 2) | La del desarrollador de D41, con 9 bestias, si nadie la tocó desde el 2026-12-13 |
 | P5 | `lune run tools/check` en la rama que se publica | `check: 6 steps passed` |
 
