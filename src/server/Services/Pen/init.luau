@@ -9,6 +9,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
 local UpgradesConfig = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -23,6 +24,7 @@ type Session = Context.Session
 type Result<T> = Result.Result<T>
 type Signal<T...> = Packages.Signal<T...>
 
+local SCOPE = "Pen"
 -- What the pen makes is multiplied by the passes (sprint 6); without any, by this.
 local NO_BONUS = 1
 local EMPTY: Economy.Uncollected = table.freeze({ value = 0, at = 0, rate = 0 })
@@ -111,12 +113,16 @@ function Pen.init(context: ServerContext)
 end
 
 -- Opens the pen of every session as it gets ready, the ones already ready included, settles it
--- as the player leaves, and starts the loop of the plate.
+-- as the player leaves, answers SellBeast from anywhere (decision D66) and starts the loop of the
+-- plate.
 function Pen.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, function(session: Session)
 		profileOf(session)
 	end)
 	connections:Connect(ctx.PlayerSession.SessionClosing, closing)
+	ctx.NetRouter.handle("SellBeast", function(session: Session, args: Context.ActionArgs)
+		return Pen.sell(session, args.index, { species = args.species, mutation = args.mutation })
+	end)
 	for _, session in ctx.PlayerSession.all() do
 		profileOf(session)
 	end
@@ -154,9 +160,31 @@ function Pen.admit(session: Session, entry: Economy.PenEntry): boolean
 	return true
 end
 
--- Sells the beast at `index` of the pen of `session` when it is `expected`; returns its price.
-function Pen.sell(_session: Session, _index: number, _expected: Economy.PenEntry): Result<number>
-	return Result.fail("not_ready")
+-- Sells the beast at `index` of the pen of `session` when it is `expected` (same species and
+-- mutation, decision D66), pays SellSeconds of what it makes, settles the coins on the pen and asks
+-- for a save. Returns the price; no_such_beast, and no change, when that index holds another beast
+-- or none, and not_ready while the profile is not loaded.
+function Pen.sell(session: Session, index: number, expected: Economy.PenEntry): Result<number>
+	local profile = profileOf(session)
+	if profile == nil then
+		return Result.fail("not_ready")
+	end
+	local entry = entriesIn(profile)[index]
+	if entry == nil or entry.species ~= expected.species or entry.mutation ~= expected.mutation then
+		return Result.fail("no_such_beast")
+	end
+	local price = EconomyRules.sellValue(entry)
+	local paid = ctx.Wallet.change(session, price, "sell")
+	if not paid.ok then
+		return paid
+	end
+	table.remove(profile.beasts, index)
+	settleProfile(session, profile)
+	publishPen(session, profile)
+	if not ctx.Persistence.saveNow(session) then
+		Log.count(SCOPE, "save_failed")
+	end
+	return Result.ok(price)
 end
 
 -- Brings the coins on the pen of `session` up to now at the rate it made, and makes it make what

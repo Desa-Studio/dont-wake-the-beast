@@ -93,11 +93,15 @@ function PenSteps.onPlateOf(h: Harness, player: Player, index: number)
 	ServerHarness.run(h, 0.2)
 end
 
+-- Moves the character of `session` to `position` the way the server does on purpose, so that
+-- the watch of Movement does not put back a player who carries.
+local function teleport(h: Harness, session: Session, position: Vector3)
+	h.ctx.Movement.teleport(session, CFrame.new(position))
+end
+
 -- A new Common sleeps next to `player` in Meadow, and the player captures it. Returns its id.
-function PenSteps.carry(h: Harness, player: Player, session: Session): string
-	-- One check with empty arms, so that the watch of Movement takes Meadow as where the player is.
-	ServerHarness.moveTo(h, player, MEADOW)
-	ServerHarness.run(h, 0.2)
+function PenSteps.carry(h: Harness, _player: Player, session: Session): string
+	teleport(h, session, MEADOW)
 	local beastId = h.ctx.Beasts.spawn("meadow_common", MEADOW + Vector3.new(0, 0, 2))
 	assert(ServerHarness.act(h, session, "CaptureStart", { beastId = beastId }).ok, "capture")
 	h.clock:advance(CaptureConfig.CaptureHoldSeconds)
@@ -105,9 +109,15 @@ function PenSteps.carry(h: Harness, player: Player, session: Session): string
 	return beastId
 end
 
--- Puts `player` in the centre of their own delivery zone and lets one check of Trip pass.
-function PenSteps.home(h: Harness, player: Player, session: Session)
-	ServerHarness.moveTo(h, player, at(plotOf(h, session).delivery.center))
+-- Puts the player of `session` in the centre of their own delivery zone and lets one check pass.
+function PenSteps.home(h: Harness, _player: Player, session: Session)
+	teleport(h, session, at(plotOf(h, session).delivery.center))
+	ServerHarness.run(h, 0.2)
+end
+
+-- Puts the player of `session` in Meadow, far from every plot, and lets one check pass.
+function PenSteps.away(h: Harness, session: Session)
+	teleport(h, session, MEADOW)
 	ServerHarness.run(h, 0.2)
 end
 
@@ -116,6 +126,19 @@ function PenSteps.carryHome(h: Harness, player: Player, session: Session): strin
 	local beastId = PenSteps.carry(h, player, session)
 	PenSteps.home(h, player, session)
 	return beastId
+end
+
+-- Sends `name` twice with the same operation id, as a client that retries does.
+function PenSteps.dispatchTwice(
+	h: Harness,
+	session: Session,
+	name: string,
+	args: Context.ActionArgs
+): (Context.ActionResult, Context.ActionResult)
+	h.operations += 1
+	local opId = `op-{h.operations}`
+	local first = h.ctx.NetRouter.dispatch(session, name, args, opId)
+	return first, h.ctx.NetRouter.dispatch(session, name, args, opId)
 end
 
 -- The last coins on the pen that reached the client of `player`.

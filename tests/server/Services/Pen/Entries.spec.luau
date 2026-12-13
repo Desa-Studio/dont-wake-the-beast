@@ -133,3 +133,50 @@ describe("Pen loop", function()
 		expect(Log.counter("Pen", "tick_failed")).toBe(1)
 	end)
 end)
+
+describe("Pen sale", function()
+	it("SellBeast pays 60 s of the beast's coins, removes it and saves", function()
+		local beasts = PenSteps.beasts(1, "meadow_rare", "Crystal")
+		local _, session = PenSteps.seeded(h, A, { beasts = beasts, settledAt = h.wallNow() })
+		local stored = assert(h.store:active(PenSteps.keyOf(A)), "expected an open profile")
+		local saves = stored.saves
+
+		local args = { index = 1, species = "meadow_rare", mutation = "Crystal" }
+		local result = ServerHarness.act(h, session, "SellBeast", args)
+
+		expect(result).toEqual({ ok = true, value = 1920 })
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(1920)
+		expect(Pen.entriesOf(session)).toEqual({})
+		expect(stored.saves).toBe(saves + 1)
+	end)
+
+	it("refuses a sale whose index no longer holds that beast with no_such_beast", function()
+		local beasts = { { species = COMMON }, { species = COMMON, mutation = "Golden" } }
+		local _, session = PenSteps.seeded(h, A, { beasts = beasts })
+
+		local wrongMutation = { index = 1, species = COMMON, mutation = "Golden" }
+		local pastTheEnd = { index = 3, species = COMMON }
+
+		expect(ServerHarness.act(h, session, "SellBeast", wrongMutation)).toEqual({
+			ok = false,
+			code = "no_such_beast",
+		})
+		expect(ServerHarness.act(h, session, "SellBeast", pastTheEnd)).toEqual({
+			ok = false,
+			code = "no_such_beast",
+		})
+		expect(#Pen.entriesOf(session)).toBe(2)
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(0)
+	end)
+
+	it("the same SellBeast twice with one opId sells once", function()
+		local _, session = PenSteps.seeded(h, A, { beasts = PenSteps.beasts(2, COMMON) })
+
+		local args = { index = 1, species = COMMON }
+		local first, second = PenSteps.dispatchTwice(h, session, "SellBeast", args)
+
+		expect(second).toEqual(first)
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(60)
+		expect(#Pen.entriesOf(session)).toBe(1)
+	end)
+end)
