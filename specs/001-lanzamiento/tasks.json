@@ -1,6 +1,6 @@
 {
   "spec_id": "001-lanzamiento",
-  "version": 3,
+  "version": 4,
   "title": "Lanzamiento de Don't Wake the Beast!",
   "execution_policy": "Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus agentes; dentro de una línea, en orden de número. Dos tareas de líneas distintas que pueden correr a la vez no tocan los mismos archivos. Cada sprint abre con su plan detallado (plan-s<N>.md) y su tarea de contratos, y cierra con la definición de terminado de la guía. Una tarea con cut_block sale entera si el tiempo no alcanza, en el orden legendary, coleccion, vip, canyon, progresion-tardia (D28). Las tareas con owner usuario las hace el usuario. Push, merge y PR, solo cuando el desarrollador lo pide; publicar en producción, solo cuando el usuario lo pide.",
   "milestones": [
@@ -126,7 +126,8 @@
         "R001-T054",
         "R001-T055",
         "R001-T056",
-        "R001-T057"
+        "R001-T057",
+        "R001-T104"
       ],
       "release_gate_task": "R001-T057",
       "exit_criteria": [
@@ -2868,12 +2869,36 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
+        "src/shared/Types/",
+        "src/shared/Config/Treadmill.luau",
+        "src/shared/Config/Rebirth.luau",
+        "src/shared/Config/ValidateProgress.luau",
+        "src/shared/Config/Validate.luau",
         "src/shared/Infra/Net/Actions.luau",
         "src/shared/Infra/StateKeys.luau",
-        "src/shared/Types/",
+        "src/shared/Rules/ProfileRules.luau",
+        "src/server/Services/Treadmill.luau",
+        "src/server/Services/Rebirth.luau",
+        "src/server/Services/Upgrades.luau",
+        "src/server/Services/Pen/init.luau",
+        "src/server/Services/Persistence.luau",
+        "src/server/Services/DevTools.luau",
         "src/server/Main.server.luau",
         "src/client/Main.client.luau",
-        "src/client/UI/App.luau"
+        "src/client/UI/App.luau",
+        "src/client/Controllers/ProgressControls.luau",
+        "src/client/Controllers/TreadmillView.luau",
+        "src/client/UI/Hud/SpeedCounter.luau",
+        "src/client/UI/Hud/TreadmillPrompt.luau",
+        "src/client/UI/Hud/EnergyDrinkButton.luau",
+        "src/client/UI/Panels/RebirthPanel.luau",
+        "tests/fixtures/ProfileV3.luau",
+        "tests/shared/Config/ValidateProgress.spec.luau",
+        "tests/server/ServerHarness.luau",
+        "tests/client/ClientHarness.luau",
+        "tests/shared/Infra/Net.spec.luau",
+        "tests/shared/Rules/ProfileRules.spec.luau",
+        "tests/client/UI/AppScreens.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -2883,11 +2908,12 @@
         ]
       },
       "acceptance": [
-        "Acciones TreadmillMount, TreadmillDismount, BuyEnergyDrink y Rebirth declaradas",
+        "Acciones TreadmillMount, TreadmillDismount, BuyEnergyDrink y Rebirth declaradas con su ritmo",
         "Claves de estado speed, rebirths, drinkUntil, training y carts",
-        "Tipo Profile con los campos del perfil versión 3",
-        "Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin errores",
-        "ServerContext y ClientContext incluyen los módulos nuevos, tipados"
+        "Perfil versión 3 entero: tipo, plantilla, migración 2 → 3 con su prueba y el fixture ProfileV3 (D74)",
+        "Config.Treadmill y Config.Rebirth con los valores de partida de los niveles 0 a 6 y los renacimientos 1 a 6, validados al arrancar (D72, D73)",
+        "Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin errores, con los rellenos de Upgrades.restore, Pen.resetCoins, Persistence.saveSoon y DevTools.addSpeed",
+        "ServerContext y ClientContext incluyen los módulos nuevos, tipados, y Types/Context.luau queda por debajo de 300 líneas"
       ],
       "verify": "`lune run tools/check` completo; Play en Studio sin errores en la consola",
       "scenario_ids": [],
@@ -2916,7 +2942,6 @@
       "cut_block": null,
       "scope": [
         "src/shared/Rules/TreadmillRules.luau",
-        "src/shared/Config/Treadmill.luau",
         "tests/shared/Rules/TreadmillRules.spec.luau"
       ],
       "cwd": ".",
@@ -2928,8 +2953,9 @@
       },
       "acceptance": [
         "gainPerSecond(level, ladder, vip, drinkActive) = base del nivel × escalón × 1,1 con VIP × 2 con Energy Drink",
-        "Niveles 0 a 6 en Config.Treadmill, cada uno con más Speed por segundo que el anterior",
-        "El escalón admite 1, 2, 4, 8 y 16"
+        "El escalón admite 1, 2, 4, 8 y 16; con el x4, el entrenamiento se multiplica por 4 (E17)",
+        "speedAt calcula el Speed de quien entrena como función del tiempo, partiendo lo ganado donde acaba la bebida (D71)",
+        "extendDrink alarga una bebida activa desde su fin y drinkPrice da el precio del nivel"
       ],
       "verify": "`lune run tools/check` completo",
       "scenario_ids": [
@@ -2961,7 +2987,11 @@
       "cut_block": null,
       "scope": [
         "src/server/Services/Treadmill.luau",
-        "tests/server/Services/Treadmill.spec.luau"
+        "src/server/Services/DevTools.luau",
+        "src/shared/Config/DevTools.luau",
+        "tests/server/Services/Treadmill.spec.luau",
+        "tests/server/Services/TreadmillDrink.spec.luau",
+        "tests/server/Services/DevTools.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -2971,12 +3001,13 @@
         ]
       },
       "acceptance": [
-        "TreadmillMount se acepta solo en la caminadora de la parcela propia y a su distancia; en la de otro se rechaza",
-        "Con carga en brazos o en el carro se rechaza",
+        "TreadmillMount se acepta solo en la caminadora de la parcela propia y a su distancia; en la de otro se rechaza con too_far (E09)",
+        "Con carga se rechaza con carrying",
         "Un solo ciclo de 1 s suma Speed a todos los que entrenan",
-        "El jugador sigue ganando Speed sin pulsar nada mientras siga encima",
+        "El jugador sigue ganando Speed sin pulsar nada mientras siga encima; salta, se baja, sale de la cinta o carga una bestia y deja de entrenar",
         "BuyEnergyDrink cobra por Wallet y duplica la ganancia durante 300 s; comprar otra con una activa alarga el tiempo",
-        "El Speed nunca crece con el jugador desconectado"
+        "El Speed nunca crece con el jugador desconectado",
+        "DevTools tiene un aviso que suma 5.000 de Speed"
       ],
       "verify": "`lune run tools/check` completo; Play con dos clientes",
       "scenario_ids": [
@@ -3008,7 +3039,6 @@
       "cut_block": null,
       "scope": [
         "src/shared/Rules/RebirthRules.luau",
-        "src/shared/Config/Rebirth.luau",
         "tests/shared/Rules/RebirthRules.spec.luau"
       ],
       "cwd": ".",
@@ -3019,11 +3049,10 @@
         ]
       },
       "acceptance": [
-        "canRebirth(profile) exige el Speed mínimo y las monedas del siguiente renacimiento, los dos crecientes",
-        "apply(profile) deja Speed 0, saldo 0, monedas sin cobrar 0 y las mejoras a nivel 0 salvo Pen",
-        "Conserva bestias, capacidad del corral, colección, carros, biomas, pases, escalón de Speed, Second Chance guardados y paso del tutorial",
-        "Suma un renacimiento y, en los renacimientos 2, 4 y 6, concede el carro que corresponde",
-        "Renacimientos 1 a 6 en Config.Rebirth"
+        "canRebirth(profile) exige el Speed mínimo y las monedas del siguiente renacimiento, y rechaza con max_rebirths tras el último",
+        "apply(profile, now) deja Speed 0, saldo 0, monedas sin cobrar 0 y las mejoras a nivel 0 salvo Pen, en un perfil nuevo",
+        "Conserva todo lo demás: bestias, capacidad del corral, bebida y cualquier campo que no reinicia (colección, pases, escalón, Second Chance y tutorial cuando existan)",
+        "Suma un renacimiento; cartsFor da un carro por cada renacimiento con carro hecho (2, 4 y 6) (D74)"
       ],
       "verify": "`lune run tools/check` completo",
       "scenario_ids": [
@@ -3056,8 +3085,10 @@
       "scope": [
         "src/server/Services/Rebirth.luau",
         "src/server/Services/Upgrades.luau",
-        "src/server/Services/Pen.luau",
-        "tests/server/Services/Rebirth.spec.luau"
+        "src/server/Services/Pen/init.luau",
+        "src/server/Services/Trip/init.luau",
+        "tests/server/Services/Rebirth.spec.luau",
+        "tests/server/Services/RebirthKeeps.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -3067,15 +3098,17 @@
         ]
       },
       "acceptance": [
-        "Rebirth se rechaza sin los requisitos, con carga o entrenando",
-        "El perfil cambia en un solo bloque y se guarda a continuación",
-        "La caminadora del jugador sube un nivel y el cartel de su corral muestra el renacimiento nuevo",
-        "El carro concedido queda en el perfil; se juega a partir del sprint 5",
+        "Rebirth se rechaza sin los requisitos, con carga o entrenando, y tras el último renacimiento, sin cambiar nada",
+        "El perfil cambia en un solo bloque, queda igual que RebirthRules.apply y se guarda con saveNow (D73)",
+        "Las monedas salen por Wallet; las mejoras, el Speed y las monedas del corral los cambia su dueño",
+        "Treadmill.levelOf sube un nivel y el cliente recibe rebirths y carts; el carro del renacimiento 2 cuenta",
+        "Las cargas de Calm vuelven al máximo del Calm Kit nuevo",
         "Emite Rebirthed(session, count)"
       ],
       "verify": "`lune run tools/check` completo; recorrido en Play: renacer y comprobar cada punto de E14",
       "scenario_ids": [
-        "E14"
+        "E14",
+        "E15"
       ],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -3114,7 +3147,7 @@
       },
       "acceptance": [
         "Renacimientos 7 a 10 con requisitos crecientes; los carros de los renacimientos 8 y 10 se conceden",
-        "Niveles de caminadora 7 a 10",
+        "Niveles de caminadora 7 a 10 con su Speed por segundo y el precio de la bebida",
         "Sin estas filas el juego termina en el renacimiento 6 sin errores"
       ],
       "verify": "`lune run tools/check` completo",
@@ -3131,7 +3164,8 @@
       "title": "Velocidad real desde el Speed del perfil e indicador vivo",
       "prompt": "Sigue la ficha de R001-T052 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s4.md.",
       "depends_on": [
-        "R001-T046"
+        "R001-T046",
+        "R001-T048"
       ],
       "status": "planned",
       "profile": "standard",
@@ -3143,10 +3177,11 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "src/server/Services/Movement.luau",
+        "src/server/Services/Movement/init.luau",
         "src/shared/Config/Movement.luau",
-        "src/shared/Rules/MovementRules.luau",
-        "tests/server/Services/Movement.spec.luau",
+        "src/client/UI/World/WeightIndicator.luau",
+        "tests/balance/BalanceSim.luau",
+        "tests/server/Services/MovementSpeed.spec.luau",
         "tests/shared/Rules/MovementRules.spec.luau"
       ],
       "cwd": ".",
@@ -3157,10 +3192,11 @@
         ]
       },
       "acceptance": [
-        "La velocidad del personaje usa el Speed del perfil; Config.Movement.FixedSpeed desaparece",
+        "La velocidad del personaje usa el Speed del perfil; Config.Movement.FixedSpeed desaparece, también de BalanceSim",
         "Al cambiar el Speed, el indicador de cada bestia se recalcula",
         "Una bestia marcada heavy pasa a tight o reach tras entrenar lo suficiente",
-        "La velocidad real nunca pasa del triple de la normal, con cualquier Speed"
+        "La velocidad real nunca pasa del triple de la normal, con cualquier Speed",
+        "Quien entrena se queda quieto (WalkSpeed 0) y vuelve a andar al bajarse"
       ],
       "verify": "`lune run tools/check` completo",
       "scenario_ids": [
@@ -3191,9 +3227,9 @@
       "cut_block": null,
       "scope": [
         "src/shared/Rules/ProfileRules.luau",
-        "src/server/Services/Persistence.luau",
-        "tests/shared/Rules/ProfileRules.spec.luau",
-        "tests/fixtures/profile-v2.json"
+        "tests/shared/Rules/ProfileRulesValidate.spec.luau",
+        "tests/server/Services/PersistenceProfile.spec.luau",
+        "specs/001-lanzamiento/trials/D74-migracion-perfil-v3.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -3203,12 +3239,11 @@
         ]
       },
       "acceptance": [
-        "Migración de la versión 2 a la 3 con su prueba y su fixture",
-        "Speed, renacimientos, fin de la bebida y carros concedidos se guardan y vuelven",
-        "Renacer pide un guardado sin esperar al periódico",
-        "Migración ensayada en el universo de pruebas con un perfil del sprint anterior"
+        "ProfileRules.validate comprueba Speed, renacimientos, fin de la bebida y monedas enteras",
+        "Speed, renacimientos y fin de la bebida se guardan y vuelven; los carros salen de los renacimientos (D74)",
+        "Migración ensayada en el universo de pruebas con un perfil del sprint anterior y anotada en trials/D74-migracion-perfil-v3.md"
       ],
-      "verify": "`lune run tools/check` completo; recorrido en el lugar publicado",
+      "verify": "`lune run tools/check` completo; ensayo en el lugar publicado",
       "scenario_ids": [
         "E14"
       ],
@@ -3237,8 +3272,17 @@
       "cut_block": null,
       "scope": [
         "src/shared/Config/TreadmillLooks.luau",
-        "src/server/Services/World.luau",
-        "src/client/Controllers/TreadmillView.luau"
+        "src/shared/Config/ValidateProgress.luau",
+        "src/server/Services/World/init.luau",
+        "src/server/Services/World/Map.luau",
+        "src/server/Services/World/PenShow.luau",
+        "src/server/Services/World/TreadmillShow.luau",
+        "src/server/Services/World/Characters.luau",
+        "src/client/Controllers/TreadmillView.luau",
+        "tests/server/Services/World/TreadmillShow.spec.luau",
+        "tests/server/Services/World/PenShow.spec.luau",
+        "tests/shared/Config/ValidateProgress.spec.luau",
+        "tests/client/Controllers/TreadmillView.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -3251,7 +3295,8 @@
         "Cada parcela tiene su caminadora en el punto que marca WorldLayout",
         "Once aspectos, del nivel 0 al 10, de bloques con neón, generados desde Config.TreadmillLooks",
         "Al subirse, el personaje corre en el sitio y la cinta se anima; los demás jugadores lo ven",
-        "El cartel del corral muestra los renacimientos del dueño"
+        "El cartel del corral muestra los renacimientos del dueño",
+        "La parcela se libera aunque lo que muestra lance, y colocar un personaje pasa por Movement.teleport"
       ],
       "verify": "`lune run tools/check` completo; capturas de tres niveles distintos",
       "scenario_ids": [],
@@ -3267,7 +3312,9 @@
       "title": "Contador de Speed, aviso de caminadora, panel de renacimiento y Energy Drink",
       "prompt": "Sigue la ficha de R001-T055 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s4.md.",
       "depends_on": [
-        "R001-T046"
+        "R001-T046",
+        "R001-T047",
+        "R001-T049"
       ],
       "status": "planned",
       "profile": "standard",
@@ -3279,10 +3326,23 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
+        "src/client/Controllers/ProgressControls.luau",
+        "src/client/Controllers/EconomyControls/init.luau",
         "src/client/UI/Hud/SpeedCounter.luau",
         "src/client/UI/Hud/TreadmillPrompt.luau",
         "src/client/UI/Hud/EnergyDrinkButton.luau",
+        "src/client/UI/Hud/PanelButtons.luau",
+        "src/client/UI/Hud/CoinsCounter.luau",
         "src/client/UI/Panels/RebirthPanel.luau",
+        "src/client/UI/Theme.luau",
+        "src/client/UI/Assets.luau",
+        "tests/client/Controllers/ProgressControls.spec.luau",
+        "tests/client/Controllers/EconomyControls.spec.luau",
+        "tests/client/UI/Hud/SpeedCounter.spec.luau",
+        "tests/client/UI/Hud/TreadmillPrompt.spec.luau",
+        "tests/client/UI/Hud/EnergyDrinkButton.spec.luau",
+        "tests/client/UI/Hud/PanelButtons.spec.luau",
+        "tests/client/UI/Hud/CoinsCounter.spec.luau",
         "tests/client/UI/Panels/RebirthPanel.spec.luau"
       ],
       "cwd": ".",
@@ -3296,9 +3356,10 @@
         "El contador de Speed sube de forma continua mientras se entrena",
         "El panel de renacimiento muestra los dos requisitos con su progreso, lo que se pierde y lo que se conserva",
         "Antes de confirmar avisa de que se borran todas las monedas, también las compradas",
-        "El botón de Energy Drink muestra el tiempo que queda"
+        "El botón de Energy Drink muestra el tiempo que queda",
+        "Una petición no se envía dos veces mientras espera respuesta, y cada rechazo tiene su texto"
       ],
-      "verify": "`lune run tools/check` completo; capturas en teléfono vertical y horizontal",
+      "verify": "`lune run tools/check` completo; capturas en horizontal (D51)",
       "scenario_ids": [
         "E14"
       ],
@@ -3315,7 +3376,9 @@
       "prompt": "Sigue la ficha de R001-T056 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s4.md.",
       "depends_on": [
         "R001-T055",
-        "R001-T050"
+        "R001-T047",
+        "R001-T049",
+        "R001-T052"
       ],
       "status": "planned",
       "profile": "standard",
@@ -3340,7 +3403,8 @@
       "acceptance": [
         "El jugador simulado renace por primera vez entre los minutos 12 y 18 y por segunda entre los minutos 35 y 45",
         "Cada renacimiento tarda más que el anterior",
-        "docs/balance.md recoge las tablas y el resultado"
+        "La primera mejora sigue antes de 3 min y hay prueba de que cada bestia tira su mutación del mismo Random (C17 del sprint 3)",
+        "docs/balance.md recoge las tablas, la política del jugador simulado y el resultado"
       ],
       "verify": "`lune run tools/check` completo",
       "scenario_ids": [],
@@ -3358,7 +3422,8 @@
       "depends_on": [
         "R001-T056",
         "R001-T054",
-        "R001-T051"
+        "R001-T051",
+        "R001-T104"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5545,6 +5610,56 @@
       "run_id": null,
       "evidence": [],
       "release_target": null
+    },
+    {
+      "id": "R001-T104",
+      "milestone": "S4",
+      "title": "Guardado agrupado y tope de Soft Grip",
+      "prompt": "Sigue la ficha de R001-T104 en specs/001-lanzamiento/plan-s4.md.",
+      "depends_on": [
+        "R001-T050",
+        "R001-T048"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "A",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/server/Services/Persistence.luau",
+        "src/shared/Config/Persistence.luau",
+        "src/server/Services/Pen/init.luau",
+        "src/server/Services/Upgrades.luau",
+        "src/server/Services/Trip/Delivery.luau",
+        "src/server/Services/Treadmill.luau",
+        "src/shared/Config/Validate.luau",
+        "tests/shared/Config/Validate.spec.luau",
+        "tests/server/Services/PersistenceSaveSoon.spec.luau"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Persistence.saveSoon guarda como mucho una vez cada 6 s por sesión y deja un solo guardado pendiente (D75)",
+        "Entregar, vender, resolver el corral lleno, comprar una mejora y comprar la bebida usan saveSoon; renacer sigue con saveNow",
+        "ResolveFullPen guarda una sola vez",
+        "Validate rechaza un Soft Grip cuyo último nivel detendría la barra"
+      ],
+      "verify": "`lune run tools/check` completo",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
     }
   ],
   "revision_history": [
@@ -5567,6 +5682,13 @@
       "date": "2026-12-13",
       "reason": "Plan detallado del sprint 3 (R001-T034, plan-s3.md): fichas del sprint 3 al día con el código del sprint 2 (Trip, Beasts y World son carpetas; el fixture de la versión 1 es ProfileV1.luau), sin acción CollectCoins (D62), perfil versión 2 entero en los contratos (R001-T035), dependencias nuevas (T039, T040, T041 y T044) y tres tareas nuevas con aplazados de los sprints 1 y 2: R001-T101 (vigía y Hazards), R001-T102 (guardado endurecido) y R001-T103 (infraestructura). Decisiones D62 a D67. Revisión con contexto limpio del plan: D68, dependencias C16 (T042 con T036 y T038) y C17 (T043 con T040), y criterios de T035, T037, T038, T039, T041 y T044 al día.",
       "previous_contract": 2,
+      "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
+    },
+    {
+      "version": 4,
+      "date": "2026-12-13",
+      "reason": "Plan detallado del sprint 4 (R001-T045, plan-s4.md): fichas del sprint 4 al día con el código del sprint 3 (Movement, World y Pen son carpetas; el fixture de la versión 2 es ProfileV2.luau), perfil versión 3 y Config del progreso enteros en los contratos (R001-T046), carros deducidos de los renacimientos (D74), dependencias nuevas (T052, T055, T056 y T057) y una tarea nueva con aplazados del sprint 3: R001-T104 (guardado agrupado y tope de Soft Grip). Decisiones D71 a D75.",
+      "previous_contract": 3,
       "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
     }
   ]

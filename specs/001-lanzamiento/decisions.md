@@ -37,6 +37,9 @@ del 2026-12-11.
   Espera el visto bueno visual del usuario.
 - **D70** sale de la revisión de R001-T038 (2026-12-13): qué tiempo devuelve un Calm cancelado
   cuando varias causas detienen la misma barra. Precisa D59.
+- **D71 a D75** son decisiones de constructor del plan del sprint 4
+  ([plan-s4.md](plan-s4.md#decisiones-de-este-plan)), escritas con él en R001-T045 (2026-12-13):
+  entrenamiento, caminadora y bebida, renacimiento, perfil versión 3 y guardado agrupado.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -532,7 +535,7 @@ R001-T010, R001-T014, R001-T015, R001-T017 y R001-T019 y en sus revisiones.
   trabaja sobre una copia y solo la vuelca si termina; la carga se intenta tres veces, 60 s cada
   una, antes de expulsar (Modificada por D68: 90 s por intento y 5 s entre dos que fallan al
   momento); `vendor/` queda fuera del análisis de tipos. La entrega al corral guarda
-  en el acto con `Persistence.saveNow`.
+  en el acto con `Persistence.saveNow` (Modificada por D75: con `Persistence.saveSoon`).
 - **Regla:** `Services/DevTools` es un servicio más de `Main`, apagado (`deps.devTools == nil`)
   fuera de Studio y del universo de pruebas. No guarda por su cuenta y escribe `profile.beasts`
   directamente: es un atajo de ensayo, no una regla del perfil.
@@ -1037,3 +1040,107 @@ Sale de la revisión de R001-T038. Precisa D59.
   los dos se solapaban.
 - **Coste si es un error:** un `Calm` cancelado mientras otro se completa no devuelve su tiempo;
   es la regla de un módulo (`Holds.release`) y sus pruebas en `Trip/Holds.spec`.
+
+## D71 · El entrenamiento es una función del tiempo
+
+Decisión de constructor del plan del sprint 4 ([plan-s4.md](plan-s4.md#entrenamiento-d71)).
+Aplica D10, D26 y el patrón «barra como función del tiempo» de la guía.
+
+- **Regla:** mientras un jugador entrena, su `Speed` es `Training = { speed, at, rate, boostedUntil }`
+  con `at` y `boostedUntil` en `serverTime` (D53). `rate` es la ganancia por segundo sin la bebida;
+  hasta `boostedUntil` se gana `DrinkFactor` veces `rate`. Servidor y cliente calculan el valor con
+  la misma función, `TreadmillRules.speedAt`; el cliente lo dibuja sin esperar al servidor.
+- **Regla:** un único bucle de `Treadmill`, cada `TickSeconds` (1 s), abona a cada jugador que
+  entrena lo ganado desde su último abono (también la parte de un segundo), lo escribe en
+  `profile.speed`, publica `speed` y `training` y comprueba que sigue encima. Al bajarse se abona
+  hasta ese instante. Sin conexión no se entrena ni se abona nada.
+- **Regla:** `TreadmillMount {}` se acepta solo con la sesión lista, sin carga (`carrying`) y con el
+  personaje dentro del rectángulo de la caminadora de su propia parcela ampliado `MountReach` studs
+  (`too_far` en cualquier otro sitio, también en la caminadora de otro: E09). Montado, el servidor lo
+  coloca en el centro de la cinta con `Movement.teleport` (D57) y `Movement` le pone `WalkSpeed` 0:
+  corre en el sitio. Un jugador que ya entrena recibe `ok` sin cambios.
+- **Regla:** deja de entrenar con `TreadmillDismount {}`, al saltar (`deps.humanoidEvents`), al salir
+  del rectángulo ampliado, al cargar una bestia, al morir o perder el personaje y al cerrarse la
+  sesión. El juego no hace nada contra la desconexión por inactividad de Roblox (D26).
+- **Coste si es un error:** si `WalkSpeed` 0 se ve mal con Server Authority en el teléfono, se cambia
+  por anclar la raíz del personaje; es una línea de `Movement` y su prueba.
+
+## D72 · Caminadora y Energy Drink: valores de partida
+
+Decisión de constructor del plan del sprint 4 ([plan-s4.md](plan-s4.md#caminadora-configtreadmill)).
+
+- **Regla:** `Speed` por segundo en el nivel 0 a 6 de la caminadora: 5, 8, 12, 18, 27, 40 y 60
+  (cada nivel, ×1,5 redondeado); 90, 135, 200 y 300 en los niveles 7 a 10, que escribe R001-T051. El
+  nivel es el número de renacimientos (D10). Son valores de partida en `Config.Treadmill`.
+- **Regla:** `gainPerSecond = base del nivel × escalón × 1,1 con VIP × 2 con Energy Drink`; el
+  escalón es 1, 2, 4, 8 o 16 (spec). Hasta el sprint 6 el escalón es 1 y no hay VIP.
+- **Regla:** la Energy Drink dura 300 s (spec) y cuesta, según el nivel de la caminadora, 2.000,
+  15.000, 50.000, 150.000, 400.000, 1.000.000 y 2.500.000 monedas en los niveles 0 a 6 (cerca del
+  10 % de las monedas del renacimiento siguiente); R001-T051 añade los niveles 7 a 10. Comprar otra
+  con una activa suma 300 s al final de la que corre.
+- **Regla:** el perfil guarda el fin de la bebida en hora Unix (`drinkUntil`, 0 = ninguna): la
+  bebida se gasta también sin conexión. Renacer no la quita: no es una mejora.
+- **Coste si es un error:** son datos de `Config.Treadmill`. Que la bebida se pause sin conexión
+  pediría guardar los segundos que quedan y ponerlos al día en cada guardado, como `Pen`.
+
+## D73 · Renacimiento: requisitos, pago y orden del bloque
+
+Decisión de constructor del plan del sprint 4 ([plan-s4.md](plan-s4.md#renacimientos-configrebirth)).
+Aplica D11, D21 y D31.
+
+- **Regla:** requisitos de partida (`Speed` mínimo y monedas en el saldo) de los renacimientos 1 a 6:
+  2.000 y 20.000; 9.000 y 150.000; 20.000 y 500.000; 40.000 y 1.500.000; 75.000 y 4.000.000;
+  130.000 y 10.000.000. Los renacimientos 2, 4 y 6 dan un carro. R001-T051 añade del 7 al 10. Viven
+  en `Config.Rebirth`; `Validate` exige que los dos requisitos crezcan.
+- **Regla:** las monedas que pide son el pago y el saldo entero se va con ellas: `Wallet.change`
+  con todo el saldo y el motivo `rebirth`. Las monedas sin cobrar se pierden (spec); el panel avisa
+  de las dos cosas.
+- **Regla:** `Rebirth` rechaza, en este orden, con `max_rebirths`, `carrying`, `training`,
+  `needs_speed` y `needs_coins`. Aceptado, en un bloque sin esperas: cobra por `Wallet`, deja las
+  mejoras salvo `Pen` a 0 (`Upgrades.restore`), pone el `Speed` a 0 (`Treadmill.resetSpeed`), borra
+  las monedas del corral y lo liquida al ritmo nuevo (`Pen.resetCoins`), suma el renacimiento,
+  dispara `Rebirthed` y guarda con `Persistence.saveNow`. El perfil queda igual que
+  `RebirthRules.apply` del perfil de antes.
+- **Regla:** al renacer, las cargas de `Calm` vuelven al máximo del `Calm Kit` nuevo. La bebida
+  sigue.
+- **Regla:** los precios de las mejoras de D65 no cambian: con ellos el jugador simulado compra
+  todas las mejoras sin carro antes del primer renacimiento, y renacer las devuelve a 0. Ese es el
+  ritmo de después de la primera mejora que R001-T043 vio rápido.
+- **Regla:** la simulación de R001-T056 juega un jugador activo que entrena 30 s tras cada viaje,
+  compra la mejora más barata que puede pagar, renace en cuanto puede y, con las monedas ya
+  reunidas, entrena seguido hasta el `Speed` que falta. Con los valores de D72 y D73 el modelo del
+  plan da el primer renacimiento hacia los 918 s y el segundo hacia los 2.433 s, y cada uno tarda
+  más que el anterior. Solo hay `Meadow`: los renacimientos 3 a 6 se revisan en el sprint 5, con
+  los biomas.
+- **Coste si es un error:** son datos de `Config.Rebirth` y una función pura; cambiar el orden del
+  bloque es tocar `Services/Rebirth` y su prueba contra `RebirthRules.apply`.
+
+## D74 · Perfil versión 3; los carros se deducen de los renacimientos
+
+Decisión de constructor del plan del sprint 4 ([plan-s4.md](plan-s4.md#perfil-versión-3-y-su-migración)).
+
+- **Regla:** el perfil versión 3 añade `speed` (número finito ≥ 0), `rebirths` (entero de 0 al
+  número de renacimientos de `Config.Rebirth`) y `drinkUntil` (hora Unix, 0 = ninguna). La
+  migración 2 → 3 pone cada uno a 0 solo si falta. `ProfileRules.validate` los comprueba y exige
+  además que `coins` sea entero.
+- **Regla:** los carros no se guardan: el jugador tiene uno por cada renacimiento con carro que ya
+  hizo (`RebirthRules.cartsFor`). La spec no los lista en «Guardado» y nada los quita.
+- **Regla:** la migración se ensaya en staging antes de cerrar el sprint con un perfil versión 2
+  real, y se anota en `trials/D74-migracion-perfil-v3.md`. Después no se publica en staging ninguna
+  versión anterior.
+- **Coste si es un error:** si un carro llega a tener estado propio que guardar, es la migración
+  3 → 4 con un campo `carts`.
+
+## D75 · Guardado agrupado
+
+Decisión de constructor del plan del sprint 4. Recoge el aplazado del sprint 3 «Guardado agrupado
+(saveSoon) en Persistence». Modifica D47 («la entrega al corral guarda en el acto»).
+
+- **Regla:** `Persistence.saveSoon(session)` guarda al momento si el último guardado de esa sesión
+  fue hace `SaveGapSeconds` (6 s, valor de partida que se comprueba contra el límite de escritura
+  por clave de DataStore) o más; si no, deja uno pendiente, uno solo, que el bucle de `Persistence`
+  hace al cumplirse el plazo. `saveNow` guarda siempre y cuenta como último guardado.
+- **Regla:** entregar, vender, resolver el corral lleno, comprar una mejora y comprar la bebida usan
+  `saveSoon`. Renacer usa `saveNow`.
+- **Coste si es un error:** si el servidor cae, se pierde como mucho lo de los últimos 6 s; al
+  salir el jugador o cerrarse el servidor ProfileStore guarda de todos modos.
