@@ -63,16 +63,24 @@ describe("Treadmill and Rebirth contracts", function()
 				h.ctx.Treadmill.addSpeed(session, amount)
 			end).toThrow("amount")
 		end
+		expect(function()
+			h.ctx.Treadmill.addSpeed(session, 1)
+		end).never.toThrow()
 	end)
 end)
 
+-- Only what holds once R001-T104 groups the saves: whether there is a profile to save.
 describe("Persistence.saveSoon", function()
-	it("saves the profile of a ready session", function()
+	it("takes a save for a session with a loaded profile", function()
 		local _, session = ServerHarness.enter(h, USER_ID, SPAWN)
-		local stored = assert(h.store:active(KEY), "expected an active profile")
-		local before = stored.saves
 
 		expect(h.ctx.Persistence.saveSoon(session)).toBe(true)
-		expect(stored.saves).toBe(before + 1)
+	end)
+
+	it("refuses a session whose profile is not loaded", function()
+		local player = h.players:join(USER_ID)
+		local session = assert(h.ctx.PlayerSession.get(player), "expected an open session")
+
+		expect(h.ctx.Persistence.saveSoon(session)).toBe(false)
 	end)
 end)
