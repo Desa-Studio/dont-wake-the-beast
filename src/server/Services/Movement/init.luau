@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -29,8 +30,8 @@ local Movement = {}
 
 Movement.name = "Movement"
 
--- Fires when the watch puts a player back where the server last saw them. It exists from sprint
--- 3 on; R001-T101 makes the watch fire it.
+-- Fires when the watch puts a player back where the server last saw them: that jump is no step
+-- of theirs (Hazards starts their next step there).
 Movement.PutBack = putBack
 
 local ctx: ServerContext
@@ -40,6 +41,8 @@ local connections = Trove.new()
 local factors: { [Session]: number } = {}
 -- The sessions whose player asked to sprint. No other module writes it.
 local sprinting: { [Session]: true } = {}
+-- The sessions whose check threw and were warned about, so the warning is given once.
+local failing: { [Session]: true } = {}
 local lastCheck = 0
 -- Reused by every check, so the loop allocates no pace of its own.
 local pace = { speed = Config.FixedSpeed, weight = 0, sprinting = false, restless = false }
@@ -75,6 +78,7 @@ local function track(session: Session)
 	session.trove:Add(function()
 		factors[session] = nil
 		sprinting[session] = nil
+		failing[session] = nil
 	end)
 	Watch.track(session)
 	-- What waits for the Humanoid of the current character; cleaned when the next one comes.
@@ -95,7 +99,29 @@ local function factorOf(session: Session, load: TripTypes.Load): number
 	return MovementRules.walkFactor(pace)
 end
 
--- The loop of the module: every CheckSeconds, the speed of each player and the watch.
+-- The speed of the player of `session` and the watch, at the check of `now`.
+local function checkSession(session: Session, now: number)
+	local load = ctx.Trip.loadOf(session)
+	local factor = factorOf(session, load)
+	if factor ~= factors[session] then
+		Movement.setWalkFactor(session, factor)
+	end
+	-- Every species weighs more than 0 (Config/Validate), so weight means cargo.
+	Watch.check(session, Movement.positionOf(session), load.weight > 0, now)
+end
+
+-- Counts a session whose check threw, and warns about it once per session.
+local function checkFailed(session: Session, failure: unknown)
+	Log.count(SCOPE, "check_failed")
+	if failing[session] then
+		return
+	end
+	failing[session] = true
+	Log.warn(SCOPE, `the check of user {session.userId} failed: {tostring(failure)}`)
+end
+
+-- The loop of the module: every CheckSeconds, the speed of each player and the watch. A session
+-- that throws is skipped and counted; the others are still checked.
 local function check()
 	local now = ctx.deps.clock()
 	if now - lastCheck < Config.CheckSeconds then
@@ -104,13 +130,10 @@ local function check()
 	lastCheck = now
 	debug.profilebegin(SCOPE)
 	for session in factors do
-		local load = ctx.Trip.loadOf(session)
-		local factor = factorOf(session, load)
-		if factor ~= factors[session] then
-			Movement.setWalkFactor(session, factor)
+		local ok, failure = pcall(checkSession, session, now)
+		if not ok then
+			checkFailed(session, failure)
 		end
-		-- Every species weighs more than 0 (Config/Validate), so weight means cargo.
-		Watch.check(session, Movement.positionOf(session), load.weight > 0, now)
 	end
 	debug.profileend()
 end
@@ -125,7 +148,7 @@ end
 -- Stores dependencies and creates state. Must not yield.
 function Movement.init(context: ServerContext)
 	ctx = context
-	Watch.init(context)
+	Watch.init(context, putBack)
 end
 
 -- Registers SprintSet, follows every session, the ones already open included, and starts the loop.

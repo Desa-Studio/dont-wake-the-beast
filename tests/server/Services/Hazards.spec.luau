@@ -32,6 +32,8 @@ local SPRINT_STEP = 20
 
 local h: Harness
 local bumps: { TripTypes.Hazard }
+-- Reason: required after `jest.resetModules`, so it is the copy the services count on.
+local Log: any
 
 -- The first whole pothole of the harness's seed: the walls cut the ones at the ends of a row.
 local function firstPothole(harness: Harness): WorldLayout.Zone
@@ -79,6 +81,7 @@ end
 beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	h = ServerHarness.boot()
 	bumps = {}
 	h.ctx.Hazards.Bumped:Connect(function(_session: Session, hazard: TripTypes.Hazard)
@@ -168,6 +171,21 @@ describe("Hazards steps that are not walking", function()
 	end)
 end)
 
+describe("Hazards put-backs", function()
+	it("a put-back across a row of potholes is not a step and bumps nothing", function()
+		local player, session = carry(h, 8000000001)
+		local past = nearPothole(-firstPothole(h).size.z / 2 - 1)
+		walk(h, player, past, past)
+
+		-- What the watch of Movement does: 22 studs back across the row, then PutBack.
+		ServerHarness.moveTo(h, player, past + Vector3.new(0, 0, 22))
+		h.ctx.Movement.PutBack:Fire(session)
+		ServerHarness.step(h, FRAME_SECONDS)
+
+		expect(bumps).toEqual({})
+	end)
+end)
+
 describe("Hazards edge cases", function()
 	it("emits again when the player walks out and back into the same pothole", function()
 		local player = carry(h, 8000000001)
@@ -191,6 +209,33 @@ describe("Hazards edge cases", function()
 		walk(h, player, nearPothole(0), nearPothole(0))
 		walk(h, player, besidePothole(), nearPothole(0))
 
+		expect(bumps).toEqual({ "pothole" })
+	end)
+end)
+
+describe("Hazards scan failures", function()
+	it("skips and counts a session whose scan throws, and still scans the others", function()
+		local brokenPlayer, broken = carry(h, 8000000001)
+		local player = carry(h, 8000000002)
+		local cargoOf = h.ctx.Trip.cargoOf
+		jest.spyOn(h.ctx.Trip, "cargoOf").mockImplementation(function(session: Session): { string }
+			if session == broken then
+				error("the cargo cannot be read")
+			end
+			return cargoOf(session)
+		end)
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+
+		for _, who in { brokenPlayer, player } do
+			ServerHarness.moveTo(h, who, besidePothole())
+		end
+		ServerHarness.step(h, FRAME_SECONDS)
+		for _, who in { brokenPlayer, player } do
+			ServerHarness.moveTo(h, who, nearPothole(0))
+		end
+		ServerHarness.step(h, FRAME_SECONDS)
+
+		expect(Log.counter("Hazards", "scan_failed")).toBe(1)
 		expect(bumps).toEqual({ "pothole" })
 	end)
 end)

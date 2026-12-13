@@ -15,6 +15,8 @@ type Load = TripTypes.Load
 export type FakeTrip = Context.TripService & {
 	-- What the player of `session` carries from now on; nil, or no call, is nothing.
 	setLoad: (session: Session, load: Load?) -> (),
+	-- From now on `loadOf` throws for `session`, as a bug in Trip would.
+	breakLoad: (session: Session) -> (),
 	-- Every session whose trip was cancelled, in order.
 	cancelled: { Session },
 }
@@ -29,6 +31,7 @@ local FakeTrip = {}
 function FakeTrip.new(): FakeTrip
 	local loads: { [Session]: Load } = {}
 	local cancelled: { Session } = {}
+	local broken: { [Session]: true } = {}
 	local fake: FakeTrip = {
 		name = "Trip",
 		init = function(_context: Context.ServerContext) end,
@@ -36,6 +39,9 @@ function FakeTrip.new(): FakeTrip
 		cancelled = cancelled,
 		setLoad = function(session: Session, load: Load?)
 			loads[session] = load
+		end,
+		breakLoad = function(session: Session)
+			broken[session] = true
 		end,
 		cargoOf = function(session: Session): { string }
 			return if loads[session] then { CARGO_ID } else {}
@@ -46,6 +52,9 @@ function FakeTrip.new(): FakeTrip
 			loads[session] = nil
 		end,
 		loadOf = function(session: Session): Load
+			if broken[session] then
+				error(`the load of user {session.userId} cannot be read`)
+			end
 			return loads[session] or EMPTY
 		end,
 		metersOf = function(_session: Session): { TripTypes.TripBeast }

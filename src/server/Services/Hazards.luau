@@ -4,12 +4,13 @@
 -- since the last one goes through Rules/ZoneRules against the potholes of Meadow; a jump is what
 -- `deps.humanoidEvents` reports of the character's Humanoid. A step longer than
 -- Config/World.MaxStepStuds, or the first one of a new character, is a teleport or a respawn and
--- counts nothing.
+-- counts nothing, and so does the jump of a player Movement's watch puts back (PutBack).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
@@ -22,8 +23,10 @@ type Session = Context.Session
 type Signal<T...> = Packages.Signal<T...>
 
 -- Where a followed player was on the last frame, on the ground; nil before the first frame of
--- each character and while it has no root.
-type Track = { lastX: number?, lastZ: number? }
+-- each character and while it has no root. `warned` once a scan of the session threw.
+type Track = { lastX: number?, lastZ: number?, warned: boolean }
+
+local SCOPE = "Hazards"
 
 -- How long a new character may take to get its Humanoid before its jumps are left unwatched.
 local HUMANOID_WAIT_SECONDS = 5
@@ -72,7 +75,7 @@ end
 
 -- Follows `session` until it closes: where it is, and the jumps of each of its characters.
 local function follow(session: Session)
-	local track: Track = { lastX = nil, lastZ = nil }
+	local track: Track = { lastX = nil, lastZ = nil, warned = false }
 	tracks[session] = track
 	session.trove:Add(function()
 		tracks[session] = nil
@@ -120,18 +123,49 @@ local function checkStep(session: Session, track: Track, position: Vector3)
 	end
 end
 
--- Checks the step of every followed player once per frame.
+-- Checks the step of the player of `session` this frame.
+local function scanSession(session: Session, track: Track)
+	local position = ctx.Movement.positionOf(session)
+	if position then
+		checkStep(session, track, position)
+	else
+		track.lastX, track.lastZ = nil, nil
+	end
+end
+
+-- Counts a session whose scan threw, and warns about it once per session.
+local function scanFailed(session: Session, track: Track, failure: unknown)
+	Log.count(SCOPE, "scan_failed")
+	if track.warned then
+		return
+	end
+	track.warned = true
+	Log.warn(SCOPE, `the scan of user {session.userId} failed: {tostring(failure)}`)
+end
+
+-- Checks the step of every followed player once per frame. A session that throws is skipped and
+-- counted; the others are still scanned.
 local function scan()
-	debug.profilebegin("Hazards")
+	debug.profilebegin(SCOPE)
 	for session, track in tracks do
-		local position = ctx.Movement.positionOf(session)
-		if position then
-			checkStep(session, track, position)
-		else
-			track.lastX, track.lastZ = nil, nil
+		local ok, failure = pcall(scanSession, session, track)
+		if not ok then
+			scanFailed(session, track, failure)
 		end
 	end
 	debug.profileend()
+end
+
+-- Movement's watch put the player of `session` back: where they are now starts their next step,
+-- so the jump back, which may cross potholes, is no step.
+local function putBack(session: Session)
+	local track = tracks[session]
+	if track == nil then
+		return
+	end
+	local position = ctx.Movement.positionOf(session)
+	track.lastX = if position then position.X else nil
+	track.lastZ = if position then position.Z else nil
 end
 
 -- Stores dependencies and works out where the potholes are. Must not yield.
@@ -148,6 +182,7 @@ end
 -- Follows every session and checks their steps once per frame.
 function Hazards.start()
 	connections:Add(ctx.PlayerSession.observe(follow))
+	connections:Add(ctx.Movement.PutBack:Connect(putBack))
 	connections:Connect(ctx.deps.frame, scan)
 end
 

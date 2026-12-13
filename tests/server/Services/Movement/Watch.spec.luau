@@ -117,6 +117,60 @@ describe("Movement watch on an impossible move", function()
 	end)
 end)
 
+describe("Movement watch put-backs", function()
+	it("fires PutBack when it puts a player back", function()
+		local player, session = carrying()
+		local fired: { Session } = {}
+		h.ctx.Movement.PutBack:Connect(function(who: Session)
+			table.insert(fired, who)
+		end)
+
+		push(player)
+
+		expect(#fired).toBe(1)
+		expect(fired[1]).toBe(session)
+	end)
+end)
+
+describe("Movement watch cancel warning", function()
+	it(
+		"says in the cancel warning each move, its seconds and that no teleport came first",
+		function()
+			local player = carrying()
+			local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+
+			for _ = 1, Config.MoveWarnings do
+				push(player)
+			end
+
+			expect(warn).toHaveBeenCalledTimes(1)
+			expect(warn).toHaveBeenCalledWith(
+				SCOPE,
+				expect.stringContaining("60.0 studs in 0.25 s")
+			)
+			expect(warn).toHaveBeenCalledWith(
+				SCOPE,
+				expect.stringContaining("no Movement.teleport")
+			)
+		end
+	)
+
+	it("says in the cancel warning that a Movement.teleport came first", function()
+		local player, session = carrying()
+		h.ctx.Movement.teleport(session, CFrame.new(START))
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+
+		for _ = 1, Config.MoveWarnings do
+			push(player)
+		end
+
+		expect(warn).toHaveBeenCalledWith(
+			SCOPE,
+			expect.stringContaining("the last Movement.teleport was")
+		)
+	end)
+end)
+
 describe("Movement watch on moves that are not cheating", function()
 	it("does not count the first 2 s after a respawn", function()
 		local player, session = carrying()
@@ -151,6 +205,57 @@ describe("Movement watch on moves that are not cheating", function()
 		expect(positionOf(session)).toEqual(START + PUSH * Config.MoveWarnings)
 		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
 		expect(#trip.cancelled).toBe(0)
+	end)
+end)
+
+describe("Movement watch around a capture", function()
+	it("a teleport right before a capture never counts as a warning", function()
+		local _, session = ServerHarness.enter(h, USER_ID, START)
+		ServerHarness.run(h, Config.RespawnGraceSeconds)
+		cycle()
+
+		h.ctx.Movement.teleport(session, CFrame.new(START + PUSH))
+		-- The capture lands before the next check sees the player there.
+		trip.setLoad(session, { weight = WEIGHT, restless = false })
+		ServerHarness.run(h, Config.MoveWarnSeconds)
+
+		expect(positionOf(session)).toEqual(START + PUSH)
+		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
+		expect(#trip.cancelled).toBe(0)
+	end)
+end)
+
+describe("Movement watch on a session that throws", function()
+	it(
+		"skips and counts a session whose load cannot be read, and still checks the others",
+		function()
+			local _, broken = ServerHarness.enter(h, USER_ID, START)
+			local player, session = ServerHarness.enter(h, USER_ID + 1, START)
+			trip.setLoad(session, { weight = WEIGHT, restless = false })
+			ServerHarness.run(h, Config.RespawnGraceSeconds)
+			cycle()
+			trip.breakLoad(broken)
+			jest.spyOn(Log, "warn").mockImplementation(function() end)
+
+			push(player)
+
+			expect(Log.counter(SCOPE, "check_failed")).toBe(1)
+			expect(positionOf(session)).toEqual(START)
+			expect(Log.counter(SCOPE, "impossible_move")).toBe(1)
+		end
+	)
+
+	it("warns once for a session that keeps throwing", function()
+		local _, broken = ServerHarness.enter(h, USER_ID, START)
+		cycle()
+		trip.breakLoad(broken)
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+
+		cycle()
+		cycle()
+
+		expect(Log.counter(SCOPE, "check_failed")).toBe(2)
+		expect(warn).toHaveBeenCalledTimes(1)
 	end)
 end)
 
