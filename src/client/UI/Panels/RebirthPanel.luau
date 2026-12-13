@@ -1,6 +1,7 @@
 --!strict
--- RebirthPanel: the panel of the next rebirth: what it asks, what it takes and what stays. Until R001-T055 builds it, it mounts an empty frame with its
--- name, so App already has its place in the order of the screens.
+-- RebirthPanel: the panel of the next rebirth: what it asks, what it takes and what stays. Until
+-- R001-T055 builds it, it mounts an empty frame with its name, so App already has its place in the
+-- order of the screens.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)

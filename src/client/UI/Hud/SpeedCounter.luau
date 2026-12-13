@@ -1,6 +1,6 @@
 --!strict
--- SpeedCounter: the counter of the player's Speed. Until R001-T055 builds it, it mounts an empty frame with its
--- name, so App already has its place in the order of the screens.
+-- SpeedCounter: the counter of the player's Speed. Until R001-T055 builds it, it mounts an empty
+-- frame with its name, so App already has its place in the order of the screens.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)

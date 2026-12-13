@@ -1,6 +1,7 @@
 --!strict
--- EnergyDrinkButton: the button that buys an Energy Drink and shows the time it has left. Until R001-T055 builds it, it mounts an empty frame with its
--- name, so App already has its place in the order of the screens.
+-- EnergyDrinkButton: the button that buys an Energy Drink and shows the time it has left. Until
+-- R001-T055 builds it, it mounts an empty frame with its name, so App already has its place in the
+-- order of the screens.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
