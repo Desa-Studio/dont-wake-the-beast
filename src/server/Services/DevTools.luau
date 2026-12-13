@@ -126,6 +126,8 @@ function DevTools.start()
 	connections:Add(ctx.PlayerSession.SessionReady:Connect(refresh))
 	-- A closing session is no longer ready, so its line leaves the board at once.
 	connections:Add(ctx.PlayerSession.SessionClosing:Connect(refresh))
+	-- A delivery puts a beast in a profile, which is what the board counts.
+	connections:Add(ctx.Trip.BeastDelivered:Connect(refresh))
 	refresh()
 	Log.info(SCOPE, "development shortcuts are on in this server")
 end

@@ -19,6 +19,8 @@ local FREE_SIGN = "Free plot"
 local BUILD_SLICE_SECONDS = 0.003
 local GROUND_THICKNESS = 1
 local MARK_THICKNESS = 0.2
+-- The ground between the plots lies this far below theirs, so the two do not flicker.
+local ROW_DROP = 0.05
 -- How high above the ground a character is put, so it lands on its feet.
 local SPAWN_HEIGHT = 4
 local SIGN_SIZE = Vector3.new(6, 4, 0.5)
@@ -121,6 +123,12 @@ local function plan(map: Instance)
 	local plaza = slab("Plaza", center, { x = width, z = Config.PlazaDepth }, 0, GROUND_THICKNESS)
 	plaza.Color = GROUND
 	plaza.Parent = map
+	-- The ground of the whole row, just under the plots: the gaps between them are not pits.
+	local rowCenter = { x = 0, z = Config.PlotDepth / 2 }
+	local rowSize = { x = width, z = Config.PlotDepth }
+	local row = slab("Row", rowCenter, rowSize, -ROW_DROP, GROUND_THICKNESS)
+	row.Color = GROUND
+	row.Parent = map
 	for index = 1, Config.PlotCount do
 		planPlot(index, map)
 	end

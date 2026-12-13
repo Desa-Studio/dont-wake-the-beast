@@ -184,6 +184,27 @@ describe("World map", function()
 		expect(#root:GetChildren()).toBe(0)
 	end)
 
+	it("has ground between one plot and the next, so nobody falls through the row", function()
+		boot(true)
+		local first, second = WorldLayout.plot(1), WorldLayout.plot(2)
+		local gap = Vector3.new((first.origin.x + second.origin.x) / 2, 0, first.origin.z)
+
+		local covered = false
+		for _, item in root:GetDescendants() do
+			if item:IsA("BasePart") then
+				local offset = gap - item.Position
+				local top = item.Position.Y + item.Size.Y / 2
+				covered = covered
+					or (
+						math.abs(offset.X) <= item.Size.X / 2
+						and math.abs(offset.Z) <= item.Size.Z / 2
+						and math.abs(top) < 0.1
+					)
+			end
+		end
+		expect(covered).toBe(true)
+	end)
+
 	it("has ground under the plaza and every plot before the first frame", function()
 		boot(true)
 

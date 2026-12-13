@@ -3,12 +3,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
@@ -30,10 +32,18 @@ local players: FakePlayers.FakePlayers
 local store: FakeProfileStore.FakeProfileStore
 local clock: FakeClock.FakeClock
 local stage: Folder
+local delivered: Packages.Signal<Context.Session, string>
 
 -- Boots the services against the fakes. `withTools` is what Main decides from the universe.
 local function boot(withTools: boolean)
-	Lifecycle.run({ PlayerSession, Persistence, DevTools }, {
+	-- Stands in for Trip, of which DevTools only hears the deliveries.
+	local trip = {
+		name = "Trip",
+		init = function() end,
+		start = function() end,
+		BeastDelivered = delivered,
+	}
+	Lifecycle.run({ PlayerSession, Persistence, trip, DevTools }, {
 		players = players:asService(),
 		clock = function()
 			return clock:now()
@@ -59,6 +69,7 @@ beforeEach(function()
 	store = FakeProfileStore.new(ProfileRules.template())
 	clock = FakeClock.new(1000)
 	stage = Instance.new("Folder")
+	delivered = Signal.new()
 end)
 
 afterEach(function()
@@ -162,6 +173,21 @@ describe("DevTools board", function()
 
 		players:leave(player)
 		expect(boardText()).toBe("No profiles loaded")
+	end)
+
+	it("shows a beast that the player delivered to the pen", function()
+		boot(true)
+		local player = players:join(USER_ID)
+		store:answer()
+		local session = PlayerSession.get(player)
+		local profile = session and session.profile
+		assert(session and profile, "expected a loaded profile")
+
+		-- What Trip does on a delivery: the beast goes into the profile and the fact is published.
+		table.insert(profile.beasts, { species = DevToolsConfig.TrialSpecies })
+		delivered:Fire(session, "beast-1")
+
+		expect(boardText()).toBe("Player8000000001: 1 beast")
 	end)
 
 	it("shows the beasts a returning player had saved", function()
