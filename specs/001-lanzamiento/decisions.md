@@ -35,6 +35,8 @@ del 2026-12-11.
   carga y mensajes de fin de sesión por causa. Su texto nuevo espera el visto bueno del usuario.
 - **D69** sale de R001-T040 (2026-12-13): la banda de neón que distingue a una bestia mutada.
   Espera el visto bueno visual del usuario.
+- **D70** sale de la revisión de R001-T038 (2026-12-13): qué tiempo devuelve un Calm cancelado
+  cuando varias causas detienen la misma barra. Precisa D59.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1020,3 +1022,18 @@ Sale de R001-T040. Completa D67.
   40 en Golden; 120, 230, 255 en Crystal; 90, 40, 140 en Shadow), sin captura: el viewport no se
   dibujaba con la pantalla del equipo bloqueada.
 - **Coste si es un error:** se borran la banda de `BeastBlocks` y un dato de `Config.BeastLook`.
+
+## D70 · Calm cancelado con varias causas a la vez
+
+Sale de la revisión de R001-T038. Precisa D59.
+
+- **Regla:** `Trip/Holds` guarda, por cada carga, los segundos detenidos agrupados por el conjunto de
+  causas que los detenían (la zona propia, cada `Calm` en curso). Un segundo es gratis si alguna de
+  sus causas sale pagada: la zona propia o un `Calm` que se completa. Al cancelarse un `Calm`, la
+  barra devuelve los segundos que ninguna causa pagada cubrió y que ningún otro `Calm` en curso
+  sigue sosteniendo; los que aún sostiene otro `Calm` los devolverá ese si también se cancela.
+- **Porque:** con la regla de D59 aplicada causa a causa, dos jugadores que cancelan y reempiezan
+  `Calm` por turnos dejaban una barra detenida sin gastar cargas: nadie devolvía el tiempo en que
+  los dos se solapaban.
+- **Coste si es un error:** un `Calm` cancelado mientras otro se completa no devuelve su tiempo;
+  es la regla de un módulo (`Holds.release`) y sus pruebas en `Trip/Holds.spec`.
