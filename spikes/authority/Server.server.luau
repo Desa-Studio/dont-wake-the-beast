@@ -281,6 +281,9 @@ local function watch()
 			local character = player.Character
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 			if root and character and humanoid then
+				-- Under Server Authority nobody owns the character but the server.
+				local owned, owner = pcall(root.GetNetworkOwner, root)
+				character:SetAttribute("ServerOwned", owned and owner == nil)
 				local flat = Vector3.new(root.Position.X, 0, root.Position.Z)
 				local before = last[player]
 				if before then

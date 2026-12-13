@@ -18,7 +18,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 8)
-label.Size = UDim2.new(0.92, 0, 0, 86)
+label.Size = UDim2.new(0.96, 0, 0, 96)
 label.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
 label.BackgroundTransparency = 0.2
 label.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -86,9 +86,15 @@ RunService.RenderStepped:Connect(function(dt: number)
 	end
 	local ping = math.round(player:GetNetworkPing() * 1000)
 	local memory = math.round(Stats:GetTotalMemoryUsageMb())
+	-- What the engine itself says, so a published server proves the mode instead of the project.
+	local read, engineMode = pcall(function(): string
+		return workspace.AuthorityMode.Name
+	end)
 	label.Text = string.format(
-		"%s | %s | speed %.1f | ping %d ms | %d fps | %d MB\njumps %d (worst %.1f) | cart jumps %d (worst %.1f)\nserver sees %.1f studs/s (peak %.1f) | violations %d",
+		"%s (engine %s, server-owned %s) | %s | speed %.1f | ping %d ms | %d fps | %d MB\njumps %d (worst %.1f) | cart jumps %d (worst %.1f)\nserver sees %.1f studs/s (peak %.1f) | violations %d",
 		workspace:GetAttribute("SpikeMode") or "?",
+		if read then engineMode else "?",
+		tostring(character:GetAttribute("ServerOwned")),
 		case,
 		humanoid.WalkSpeed,
 		ping,
