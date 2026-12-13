@@ -50,6 +50,8 @@ local levels: Economy.UpgradeLevels =
 	{ Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
 local fullPen: PenEntry? = nil
 local offlineEarned = 0
+-- The requests sent that have not been answered yet, by key.
+local waiting: { [string]: boolean } = {}
 
 local function onCoins(value: unknown)
 	local amount = if value == nil then 0 else value
@@ -138,10 +140,16 @@ local READERS: { [string]: (value: unknown) -> () } = {
 }
 table.freeze(READERS)
 
--- Sends `action` with `args` in a thread of its own and fires Refused if the server refuses it.
-local function ask(action: string, args: { [string]: unknown })
+-- Sends `action` with `args` in a thread of its own, unless a request with the same `key` still
+-- waits for its answer, so a double tap sends one; fires Refused if the server refuses it.
+local function ask(action: string, args: { [string]: unknown }, key: string)
+	if waiting[key] then
+		return
+	end
+	waiting[key] = true
 	task.spawn(function()
 		local result = ctx.NetClient.request(action, args)
+		waiting[key] = nil
 		if not result.ok then
 			refused:Fire(result.code)
 		end
@@ -199,18 +207,20 @@ end
 
 -- Asks the server to sell the beast `entry` at `index` of the pen.
 function EconomyControls.sell(index: number, entry: PenEntry)
-	ask("SellBeast", { index = index, species = entry.species, mutation = entry.mutation })
+	-- Any sale waits for the one before: it moves the places of the pen.
+	ask("SellBeast", { index = index, species = entry.species, mutation = entry.mutation }, "sell")
 end
 
 -- Asks the server to make room for the beast that waits: `index` 0 sells it, another index sells
 -- that beast of the pen.
 function EconomyControls.resolveFullPen(index: number, entry: PenEntry)
-	ask("ResolveFullPen", { index = index, species = entry.species, mutation = entry.mutation })
+	local args = { index = index, species = entry.species, mutation = entry.mutation }
+	ask("ResolveFullPen", args, "resolve")
 end
 
 -- Asks the server for the next level of upgrade `name`.
 function EconomyControls.buy(name: Economy.UpgradeName)
-	ask("BuyUpgrade", { name = name })
+	ask("BuyUpgrade", { name = name }, `buy:{name}`)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

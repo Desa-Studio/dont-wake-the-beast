@@ -82,6 +82,35 @@ describe("EconomyControls state", function()
 	end)
 end)
 
+describe("EconomyControls state of the wrong shape", function()
+	it(
+		"ignores upgrades, coins on the pen, a waiting beast and offline coins of the wrong shape",
+		function()
+			local Log = require(ReplicatedStorage.Shared.Infra.Log)
+			local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+			local uncollected = { value = 4.5, at = 1000, rate = 2 }
+			pushState(harness, {
+				upgrades = LEVELS,
+				uncollected = uncollected,
+				fullPen = COMMON,
+				offlineEarned = 720,
+			})
+
+			pushState(harness, { upgrades = { Pen = "x" } })
+			pushState(harness, { uncollected = { value = -1, at = 1000, rate = 2 } })
+			pushState(harness, { fullPen = { species = 3 } })
+			pushState(harness, { offlineEarned = -5 })
+
+			local economy = ctx.EconomyControls
+			expect(economy.upgrades()).toEqual(LEVELS)
+			expect(economy.uncollected()).toEqual(uncollected)
+			expect(economy.fullPen()).toEqual(COMMON)
+			expect(economy.offlineEarned()).toBe(720)
+			expect(#warn.mock.calls).toBe(4)
+		end
+	)
+end)
+
 describe("EconomyControls intents", function()
 	it("sell sends SellBeast with index, species and mutation", function()
 		ctx.EconomyControls.sell(2, GOLDEN_RARE)
@@ -111,5 +140,29 @@ describe("EconomyControls intents", function()
 		ctx.EconomyControls.buy("Pen")
 
 		expect(codes).toEqual({ "no_coins" })
+	end)
+end)
+
+describe("EconomyControls double taps", function()
+	it("sends a purchase once while it waits for its answer", function()
+		local released = false
+		harness.answers.BuyUpgrade = function()
+			while not released do
+				task.wait()
+			end
+			return Result.ok(true)
+		end
+
+		ctx.EconomyControls.buy("Pen")
+		ctx.EconomyControls.buy("Pen")
+		local first = #harness.sent
+
+		released = true
+		task.wait()
+		task.wait()
+		ctx.EconomyControls.buy("Pen")
+
+		expect(first).toBe(1)
+		expect(#harness.sent).toBe(2)
 	end)
 end)

@@ -1,19 +1,27 @@
 --!strict
--- ProgressControls: what the progress HUD and the rebirth panel read and ask for, the Speed, the
--- training, the Energy Drink and the rebirths. Until R001-T055 fills it, it is a skeleton: it
--- reads nothing and asks for nothing.
+-- ProgressControls: what the progress HUD and the rebirth panel read and ask for: the Speed, the
+-- training, the Energy Drink and the rebirths. It reads the progress state the server sends,
+-- checks its shape, and turns a press into a request; a refusal comes back through Refused. A
+-- request is not sent again while the same one waits for its answer, so a double tap sends one.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Progress = require(ReplicatedStorage.Shared.Types.Progress)
 
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
+type Training = Progress.Training
+
+local SCOPE = "ProgressControls"
 
 local speedChanged: Signal<number> = Signal.new()
-local trainingChanged: Signal<Progress.Training?> = Signal.new()
+local trainingChanged: Signal<Training?> = Signal.new()
 local rebirthsChanged: Signal<number> = Signal.new()
 local drinkChanged: Signal<number?> = Signal.new()
 local refused: Signal<string> = Signal.new()
@@ -22,60 +30,200 @@ local ProgressControls = {}
 
 ProgressControls.name = "ProgressControls"
 
+-- Each fires when what it names changes; Refused, with the code of a refusal of the server.
 ProgressControls.SpeedChanged = speedChanged
 ProgressControls.TrainingChanged = trainingChanged
 ProgressControls.RebirthsChanged = rebirthsChanged
 ProgressControls.DrinkChanged = drinkChanged
--- Fires with the code of the server's refusal of a request.
 ProgressControls.Refused = refused
 
--- Stores dependencies and creates state. Must not yield.
-function ProgressControls.init(_context: ClientContext) end
+local ctx: ClientContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+local speed = 0
+local training: Training? = nil
+local rebirths = 0
+local carts = 0
+local drinkUntil: number? = nil
+-- The actions sent that have not been answered yet.
+local waiting: { [string]: boolean } = {}
 
--- Connects events and starts loops.
-function ProgressControls.start() end
+-- Whether `value` is a finite number of 0 or more.
+local function isAmount(value: unknown): boolean
+	return type(value) == "number" and value == value and value >= 0 and value ~= math.huge
+end
+
+-- Whether `value` is a whole number from 0 to `top`.
+local function isCount(value: unknown, top: number): boolean
+	-- Reason: read as a number only once isAmount said it is one.
+	return isAmount(value) and (value :: number) % 1 == 0 and (value :: number) <= top
+end
+
+-- Reads a training that crossed the wire, or returns nil when it is not one.
+local function trainingOf(value: unknown): Training?
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; each field is checked before it is kept.
+	local fields = value :: { [string]: unknown }
+	for _, field in { "speed", "at", "rate", "boostedUntil" } do
+		if not isAmount(fields[field]) then
+			return nil
+		end
+	end
+	-- Reason: the four fields are finite numbers of 0 or more, checked above.
+	return table.freeze({
+		speed = fields.speed :: any,
+		at = fields.at :: any,
+		rate = fields.rate :: any,
+		boostedUntil = fields.boostedUntil :: any,
+	})
+end
+
+local function onSpeed(value: unknown)
+	local amount = if value == nil then 0 else value
+	if not isAmount(amount) then
+		Log.warn(SCOPE, "ignored a speed state that is not a number of 0 or more")
+		return
+	end
+	-- Reason: checked to be a number above.
+	local credited = amount :: number
+	if credited ~= speed then
+		speed = credited
+		speedChanged:Fire(credited)
+	end
+end
+
+local function onTraining(value: unknown)
+	local read = if value == nil then nil else trainingOf(value)
+	if value ~= nil and read == nil then
+		Log.warn(SCOPE, "ignored a training state that is not speed, instant, rate and boost")
+		return
+	end
+	training = read
+	trainingChanged:Fire(read)
+end
+
+local function onRebirths(value: unknown)
+	local count = if value == nil then 0 else value
+	if not isCount(count, #Rebirth.Steps) then
+		Log.warn(SCOPE, "ignored a rebirths state that is not a whole number in range")
+		return
+	end
+	-- Reason: checked to be a number above.
+	rebirths = count :: number
+	rebirthsChanged:Fire(rebirths)
+end
+
+local function onCarts(value: unknown)
+	local count = if value == nil then 0 else value
+	if not isCount(count, #Rebirth.Steps) then
+		Log.warn(SCOPE, "ignored a carts state that is not a whole number in range")
+		return
+	end
+	-- Reason: checked to be a number above.
+	carts = count :: number
+end
+
+local function onDrink(value: unknown)
+	if value ~= nil and not isAmount(value) then
+		Log.warn(SCOPE, "ignored a drinkUntil state that is not a number of 0 or more")
+		return
+	end
+	-- Reason: nil or a number, checked above.
+	drinkUntil = value :: number?
+	drinkChanged:Fire(drinkUntil)
+end
+
+-- What each key of the state is read with.
+local READERS: { [string]: (value: unknown) -> () } = {
+	speed = onSpeed,
+	training = onTraining,
+	rebirths = onRebirths,
+	carts = onCarts,
+	drinkUntil = onDrink,
+}
+table.freeze(READERS)
+
+-- Sends `action` in a thread of its own, unless the same one still waits for its answer, and
+-- fires Refused if the server refuses it.
+local function ask(action: string)
+	if waiting[action] then
+		return
+	end
+	waiting[action] = true
+	task.spawn(function()
+		local result = ctx.NetClient.request(action)
+		waiting[action] = nil
+		if not result.ok then
+			refused:Fire(result.code)
+		end
+	end)
+end
+
+-- Stores dependencies and creates state. Must not yield.
+function ProgressControls.init(context: ClientContext)
+	ctx = context
+end
+
+-- Follows every key of the progress state, starting from what already arrived.
+function ProgressControls.start()
+	local state = ctx.ClientState
+	for key, read in READERS do
+		connections:Connect(state.changed(key), read)
+		read(state.get(key))
+	end
+end
 
 -- The Speed as the server last credited it.
 function ProgressControls.speed(): number
-	return 0
+	return speed
 end
 
 -- The Speed at `now`, server time, as the training in progress makes it grow (decision D71).
-function ProgressControls.speedAt(_now: number): number
-	return 0
+function ProgressControls.speedAt(now: number): number
+	return if training then TreadmillRules.speedAt(training, now) else speed
 end
 
 -- The training in progress, or nil while the player does not train.
-function ProgressControls.training(): Progress.Training?
-	return nil
+function ProgressControls.training(): Training?
+	return training
 end
 
 -- How many rebirths the player did.
 function ProgressControls.rebirths(): number
-	return 0
+	return rebirths
 end
 
 -- How many carts the player has.
 function ProgressControls.carts(): number
-	return 0
+	return carts
 end
 
 -- When the Energy Drink ends, in server time, or nil while there is none.
 function ProgressControls.drinkUntil(): number?
-	return nil
+	return drinkUntil
 end
 
 -- Asks the server to put the player on their treadmill.
-function ProgressControls.mount() end
+function ProgressControls.mount()
+	ask("TreadmillMount")
+end
 
 -- Asks the server to take the player off the treadmill.
-function ProgressControls.dismount() end
+function ProgressControls.dismount()
+	ask("TreadmillDismount")
+end
 
 -- Asks the server for an Energy Drink.
-function ProgressControls.buyDrink() end
+function ProgressControls.buyDrink()
+	ask("BuyEnergyDrink")
+end
 
 -- Asks the server for a rebirth.
-function ProgressControls.rebirth() end
+function ProgressControls.rebirth()
+	ask("Rebirth")
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.ProgressControlsController = ProgressControls
