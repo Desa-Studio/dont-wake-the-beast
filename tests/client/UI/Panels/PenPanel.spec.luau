@@ -1,0 +1,107 @@
+--!strict
+-- Tests for PenPanel: the panel of the player's pen, its beasts, what they make and their sale.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+-- A Common, a Golden Rare (8 x 2 = 16 coins per second, sold for 960) and an Uncommon.
+local PEN = {
+	{ species = "meadow_common" },
+	{ species = "meadow_rare", mutation = "Golden" },
+	{ species = "meadow_uncommon" },
+}
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+local watch: Probe.Watch
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	watch = Probe.watch()
+	screen = require(UI.Panels.PenPanel).build(stage, ctx)
+	ctx.PanelControls.open("Pen")
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function pushState(values: { [string]: unknown })
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = {} })
+end
+
+local function press(name: string)
+	Probe.handlers(watch, screen.instance, name).activate(nil)
+end
+
+describe("PenPanel", function()
+	it("lists each beast with its name and coins per second, and the pen as 3/10", function()
+		pushState({ pen = PEN, penCapacity = 10 })
+
+		local root = screen.instance
+		for _, text in { "Meadow Snoozer", "1/s", "Golden Snorehorn", "16/s", "Dandy Dozer", "3/s" } do
+			expect(Probe.shows(root, text)).toBe(true)
+		end
+		expect(Probe.shows(root, "3/10")).toBe(true)
+		expect(Probe.shows(root, "Your pen is empty. Bring a beast home!")).toBe(false)
+	end)
+
+	it("sells only on a second press within 3 s", function()
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 960")
+
+		press("SellButton")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sure? Sell for 960")
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+
+		ClientHarness.advance(harness, 2)
+		press("SellButton")
+
+		expect(harness.sent[1].args).toEqual({
+			index = 2,
+			species = "meadow_rare",
+			mutation = "Golden",
+		})
+	end)
+
+	it("goes back to Sell after 3 s without the second press", function()
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+		press("SellButton")
+
+		ClientHarness.advance(harness, 3)
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 960")
+
+		press("SellButton")
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+	end)
+
+	it("tells the player how to fill an empty pen", function()
+		pushState({ pen = {}, penCapacity = 10 })
+
+		expect(Probe.shows(screen.instance, "Your pen is empty. Bring a beast home!")).toBe(true)
+		expect(Probe.shows(screen.instance, "0/10")).toBe(true)
+	end)
+end)

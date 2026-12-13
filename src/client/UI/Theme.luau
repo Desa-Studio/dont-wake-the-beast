@@ -236,8 +236,6 @@ local Panels = frozen({
 	Row = frozen({ Height = 72, Icon = 60, Badge = 28, Info = 0.5, Button = Vector2.new(190, 52) }),
 	-- What a list of the full pen prompt holds per beast.
 	Choice = frozen({ Height = 64, Button = Vector2.new(200, 52), Tag = 70 }),
-	-- The sale button pulses while it waits for the press that confirms.
-	ConfirmPulse = frozen({ Stroke = 3 }),
 })
 
 local Fonts = frozen({

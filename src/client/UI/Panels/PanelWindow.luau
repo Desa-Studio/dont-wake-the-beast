@@ -1,0 +1,114 @@
+--!strict
+-- PanelWindow: what the panels of the pen share: a Window that opens and closes with
+-- PanelControls, a scrolling list in its body, and how a beast of the pen is named and valued.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Window = require(script.Parent.Parent.Primitives.Window)
+local Theme = require(script.Parent.Parent.Theme)
+
+type ClientContext = ClientContext.ClientContext
+
+local PANELS = Theme.Panels
+local SCROLL_BAR = PANELS.Padding / 2
+
+export type Props = {
+	read title: string,
+	-- A key of Theme.Colors.Headers.
+	read header: string,
+	-- A key of Assets.Icons.
+	read icon: string,
+	-- The panel of PanelControls the window shows.
+	read panel: ClientContext.PanelName,
+}
+
+local PanelWindow = {}
+
+-- A window under `parent`, owned by `trove`, open while PanelControls has its panel open. Its
+-- close button closes the panel.
+function PanelWindow.new(
+	parent: Instance,
+	ctx: ClientContext,
+	props: Props,
+	trove: Packages.Trove
+): Window.Handle
+	local panels = ctx.PanelControls
+	local window = Window.new(parent, {
+		title = props.title,
+		header = props.header,
+		icon = props.icon,
+		onClose = function()
+			panels.close()
+		end,
+	})
+	Layers.own(trove, window)
+	local function follow(current: ClientContext.PanelName?)
+		if current == props.panel then
+			window.open()
+		else
+			window.close()
+		end
+	end
+	trove:Connect(panels.Changed, follow)
+	follow(panels.current())
+	return window
+end
+
+-- A list that scrolls up and down inside `parent`, `inset` px from its edges, with what is put in
+-- it laid out by `layout` (a UIListLayout or a UIGridLayout, without a parent yet).
+function PanelWindow.scroller(
+	parent: Instance,
+	name: string,
+	layout: UIGridStyleLayout
+): ScrollingFrame
+	local list = Instance.new("ScrollingFrame")
+	list.Name = name
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.Size = UDim2.fromScale(1, 1)
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.CanvasSize = UDim2.new()
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.ScrollBarThickness = SCROLL_BAR
+	list.ScrollBarImageColor3 = Theme.Colors.Highlight
+	list.SelectionGroup = true
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = list
+	local padding = Instance.new("UIPadding")
+	padding.PaddingTop = UDim.new(0, PANELS.Gap)
+	padding.PaddingBottom = UDim.new(0, PANELS.Gap)
+	padding.PaddingLeft = UDim.new(0, PANELS.Gap)
+	padding.PaddingRight = UDim.new(0, PANELS.Gap + SCROLL_BAR)
+	padding.Parent = list
+	list.Parent = parent
+	return list
+end
+
+-- What the player calls a beast of the pen: its mutation before its species' name.
+function PanelWindow.nameOf(entry: Economy.PenEntry): string
+	local name = BeastRegistry.get(entry.species).name
+	return if entry.mutation then `{entry.mutation} {name}` else name
+end
+
+-- What a beast of the pen makes, as the panels write it: "16/s".
+function PanelWindow.rateOf(entry: Economy.PenEntry): string
+	return `{Format.thousands(EconomyRules.beastRate(entry))}/s`
+end
+
+-- What selling a beast of the pen pays, as its button says it.
+function PanelWindow.sellText(entry: Economy.PenEntry): string
+	return `Sell for {Format.thousands(EconomyRules.sellValue(entry))}`
+end
+
+-- Whether two entries are the same kind of beast: same species and same mutation.
+function PanelWindow.same(a: Economy.PenEntry?, b: Economy.PenEntry?): boolean
+	return a ~= nil and b ~= nil and a.species == b.species and a.mutation == b.mutation
+end
+
+return PanelWindow
