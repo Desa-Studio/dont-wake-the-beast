@@ -40,6 +40,8 @@ del 2026-12-11.
 - **D71 a D75** son decisiones de constructor del plan del sprint 4
   ([plan-s4.md](plan-s4.md#decisiones-de-este-plan)), escritas con él en R001-T045 (2026-12-13):
   entrenamiento, caminadora y bebida, renacimiento, perfil versión 3 y guardado agrupado.
+- **D76** sale de R001-T054 (2026-12-13): cuándo coloca `Characters.place` un personaje con
+  `Movement.teleport` y cuándo con `PivotTo`. Precisa D57.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1150,3 +1152,19 @@ Decisión de constructor del plan del sprint 4. Recoge el aplazado del sprint 3 
   `saveSoon`. Renacer usa `saveNow`.
 - **Coste si es un error:** si el servidor cae, se pierde como mucho lo de los últimos 6 s; al
   salir el jugador o cerrarse el servidor ProfileStore guarda de todos modos.
+
+## D76 · Colocar un personaje: teletransporte solo para el que ya existía
+
+Sale de R001-T054 (2026-12-13), que recoge del sprint 3 «el `PivotTo` directo de `World.assign`
+salta D57». Precisa D57.
+
+- **Regla:** cuando `World.assign` da parcela a un jugador que ya tenía personaje (esperaba
+  parcela y puede llevar carga), `Characters.place` lo mueve con `Movement.teleport`, para que el
+  vigía de D57 sepa que el salto es del servidor.
+- **Regla:** un personaje que aparece o reaparece se sigue colocando con `PivotTo`: el vigía ya
+  olvida su última posición al reaparecer y le da `RespawnGraceSeconds`, así que no hay salto que
+  castigar.
+- **Motivo:** con `teleport` también al reaparecer, el vigía recordaba el punto de aparición y
+  fallaban ocho pruebas de `Trip`.
+- **Coste si es un error:** ninguno en partida. Si se quiere `teleport` siempre, el arnés de
+  pruebas tiene que avisar al vigía en `moveTo`.
