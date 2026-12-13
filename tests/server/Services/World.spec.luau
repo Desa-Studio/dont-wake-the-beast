@@ -39,7 +39,10 @@ end
 
 -- Boots the services. `withRoot` is false for the tests that need no map.
 local function boot(withRoot: boolean)
-	local harness = ServerHarness.boot({ modules = { "PlayerSession", "World" }, world = withRoot })
+	local harness = ServerHarness.boot({
+		modules = { "PlayerSession", "PlayerStateSync", "World" },
+		world = withRoot,
+	})
 	h = harness
 	World, PlayerSession = harness.ctx.World, harness.ctx.PlayerSession
 	players, frame, root = harness.players, harness.frame, harness.root

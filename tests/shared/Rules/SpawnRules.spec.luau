@@ -1,0 +1,151 @@
+--!strict
+-- Tests for SpawnRules: where the beasts of a biome sleep and where its potholes are, from a seed.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+type Point = WorldLayout.Point
+
+local MEADOW = Biomes.Meadow
+local STRIP = WorldLayout.biome("Meadow")
+local SEEDS = 20
+local WALK_XS = { -150, -75, 0, 75, 150 }
+
+-- How far `point` is from the plaza, along the strip.
+local function fromPlaza(point: Point): number
+	return -point.z - STRIP.start
+end
+
+local function rankOf(species: string): number
+	return assert(table.find(Beast.Rarities, BeastRegistry.get(species).rarity), "unknown rarity")
+end
+
+local function bandOf(species: string): Biomes.SpawnBand
+	for _, band in MEADOW.Species do
+		if band.species == species then
+			return band
+		end
+	end
+	error(`no band for {species}`)
+end
+
+local function isInBand(point: Point, band: Biomes.SpawnBand): boolean
+	local along = fromPlaza(point)
+	local half = STRIP.width / 2 - MEADOW.EdgeMargin
+	return along >= band.from * STRIP.length
+		and along <= band.to * STRIP.length
+		and math.abs(point.x) <= half
+end
+
+-- How many potholes of `seed` a straight walk crosses, from the middle of `band` to the plaza.
+local function crossings(seed: number, band: Biomes.SpawnBand, x: number): number
+	local middle = STRIP.start + (band.from + band.to) / 2 * STRIP.length
+	local from, to = { x = x, z = -middle }, { x = x, z = -STRIP.start }
+	return #ZoneRules.entered(from, to, SpawnRules.potholes(seed, "Meadow"))
+end
+
+describe("SpawnRules.points", function()
+	it("gives the same points for the same seed", function()
+		expect(SpawnRules.points(7, "Meadow")).toEqual(SpawnRules.points(7, "Meadow"))
+		expect(SpawnRules.points(7, "Meadow")).never.toEqual(SpawnRules.points(8, "Meadow"))
+	end)
+
+	it("gives 5 Common, 3 Uncommon, 2 Rare and 1 Epic in Meadow", function()
+		local counts: { [string]: number } = {}
+		for _, spawn in SpawnRules.points(1, "Meadow") do
+			local rarity = BeastRegistry.get(spawn.species).rarity
+			counts[rarity] = (counts[rarity] or 0) + 1
+		end
+
+		expect(counts).toEqual({ Common = 5, Uncommon = 3, Rare = 2, Epic = 1 })
+	end)
+
+	it("puts every rarer beast farther from the plaza than every commoner one", function()
+		for seed = 1, SEEDS do
+			local spawns = SpawnRules.points(seed, "Meadow")
+			for _, near in spawns do
+				for _, far in spawns do
+					if rankOf(far.species) > rankOf(near.species) then
+						expect(fromPlaza(far.point) > fromPlaza(near.point)).toBe(true)
+					end
+				end
+			end
+		end
+	end)
+end)
+
+describe("SpawnRules.points limits", function()
+	it("keeps every point inside the strip, 8 studs from its sides", function()
+		for seed = 1, SEEDS do
+			for _, spawn in SpawnRules.points(seed, "Meadow") do
+				expect(math.abs(spawn.point.x) <= STRIP.width / 2 - 8).toBe(true)
+				expect(isInBand(spawn.point, bandOf(spawn.species))).toBe(true)
+			end
+		end
+	end)
+
+	it("respawns inside the species' band and at least 20 studs from the previous point", function()
+		for seed = 1, SEEDS do
+			local rng = Random.new(seed)
+			for _, spawn in SpawnRules.points(seed, "Meadow") do
+				local point = SpawnRules.respawnPoint(rng, spawn.species, "Meadow", spawn.point)
+				local shift = Vector2.new(point.x - spawn.point.x, point.z - spawn.point.z)
+
+				expect(isInBand(point, bandOf(spawn.species))).toBe(true)
+				expect(shift.Magnitude >= 20).toBe(true)
+			end
+		end
+	end)
+end)
+
+describe("SpawnRules.potholes", function()
+	it(
+		"places 8 rows of 10 by 4 stud potholes, 22 per row, between 8 and 72 studs from the plaza",
+		function()
+			local rows: { [number]: number } = {}
+			local potholes = SpawnRules.potholes(1, "Meadow")
+			for _, zone in potholes do
+				local along = math.round(fromPlaza(zone.center) * 1000) / 1000
+				rows[along] = (rows[along] or 0) + 1
+				expect(zone.size).toEqual({ x = 10, z = 4 })
+				expect(along >= 8 and along <= 72).toBe(true)
+			end
+
+			local rowCount = 0
+			for _, count in rows do
+				rowCount += 1
+				expect(count).toBe(22)
+			end
+			expect(rowCount).toBe(8)
+			expect(#potholes).toBe(176)
+		end
+	)
+
+	it("places other potholes for another seed", function()
+		expect(SpawnRules.potholes(1, "Meadow")).toEqual(SpawnRules.potholes(1, "Meadow"))
+		expect(SpawnRules.potholes(1, "Meadow")).never.toEqual(SpawnRules.potholes(2, "Meadow"))
+	end)
+
+	it(
+		"a straight walk from each band to the plaza crosses at least 4 potholes, for any seed",
+		function()
+			for seed = 1, SEEDS do
+				for _, band in MEADOW.Species do
+					for _, x in WALK_XS do
+						expect(crossings(seed, band, x) >= 4).toBe(true)
+					end
+				end
+			end
+		end
+	)
+end)

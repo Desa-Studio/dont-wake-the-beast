@@ -1,0 +1,43 @@
+--!strict
+-- ZoneRules: which zones on the ground a step walks into. A step is a straight segment between
+-- two positions, so a zone crossed between two frames, at any speed, still counts.
+local WorldLayout = require(script.Parent.WorldLayout)
+
+type Point = WorldLayout.Point
+type Zone = WorldLayout.Zone
+
+local ZoneRules = {}
+
+-- On one axis, the range of t for which `start + t · delta` lies within `half` of `center`: from
+-- -inf to inf when the step does not move on that axis and stays inside, from inf (none) when it
+-- does not move and stays outside.
+local function span(start: number, delta: number, center: number, half: number): (number, number)
+	if delta == 0 then
+		return if math.abs(start - center) <= half then -math.huge else math.huge, math.huge
+	end
+	local a, b = (center - half - start) / delta, (center + half - start) / delta
+	return math.min(a, b), math.max(a, b)
+end
+
+-- Whether the segment `from → to` touches `zone`, edges included.
+local function touches(from: Point, to: Point, zone: Zone): boolean
+	local lowX, highX = span(from.x, to.x - from.x, zone.center.x, zone.size.x / 2)
+	local lowZ, highZ = span(from.z, to.z - from.z, zone.center.z, zone.size.z / 2)
+	return math.max(0, lowX, lowZ) <= math.min(1, highX, highZ)
+end
+
+-- Returns, in order, the indices of the zones that the step `from → to` touches and that `from`
+-- was not already inside.
+function ZoneRules.entered(from: Point, to: Point, zones: { Zone }): { number }
+	local found = {}
+	for index, zone in zones do
+		if
+			not WorldLayout.inRectangle(from, zone.center, zone.size) and touches(from, to, zone)
+		then
+			table.insert(found, index)
+		end
+	end
+	return found
+end
+
+return ZoneRules

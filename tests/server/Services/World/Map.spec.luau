@@ -1,0 +1,173 @@
+--!strict
+-- Tests for World/Map: the edges of the map, its fallback spawn, the potholes of Meadow and the
+-- frame connection that builds it all.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.World)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+-- More frames than the map needs, at the pace of the fake clock below.
+local FRAMES_TO_FINISH = 1000
+local SEED = 7
+-- How close a part must be to where it should be, in studs.
+local CLOSE = 0.01
+
+local h: ServerHarness.Harness?
+local now: number
+
+-- Boots World with a root for its map. Every look at the clock costs a millisecond.
+local function boot(): ServerHarness.Harness
+	local harness = ServerHarness.boot({
+		modules = { "PlayerSession", "PlayerStateSync", "World" },
+		world = true,
+		seed = SEED,
+	})
+	h = harness
+	jest.spyOn(harness.clock, "now").mockImplementation(function(): number
+		now += 0.001
+		return now
+	end)
+	return harness
+end
+
+local function finishBuilding(harness: ServerHarness.Harness)
+	for _ = 1, FRAMES_TO_FINISH do
+		harness.frame:Fire(1 / 60)
+	end
+end
+
+local function mapOf(harness: ServerHarness.Harness): Instance
+	return assert(harness.root:FindFirstChild("World"), "expected the map under the root")
+end
+
+local function partsNamed(map: Instance, name: string): { BasePart }
+	local found = {}
+	for _, item in map:GetDescendants() do
+		if item:IsA("BasePart") and item.Name == name then
+			table.insert(found, item)
+		end
+	end
+	return found
+end
+
+local function touches(part: BasePart, point: Vector3): boolean
+	local offset = point - part.Position
+	return math.abs(offset.X) <= part.Size.X / 2 + CLOSE
+		and math.abs(offset.Y) <= part.Size.Y / 2 + CLOSE
+		and math.abs(offset.Z) <= part.Size.Z / 2 + CLOSE
+end
+
+-- Points along every side of the bounds: both corners and the middle, halfway up a wall.
+local function edgePoints(): { { Vector3 } }
+	local bounds = WorldLayout.bounds()
+	local x, z = bounds.size.x / 2, bounds.size.z / 2
+	local cx, cz, y = bounds.center.x, bounds.center.z, Config.EdgeHeight / 2 - 1
+	local function side(ax: number, az: number, bx: number, bz: number): { Vector3 }
+		local a, b = Vector3.new(cx + ax, y, cz + az), Vector3.new(cx + bx, y, cz + bz)
+		return { a, b, a:Lerp(b, 0.5) }
+	end
+	return { side(-x, -z, x, -z), side(-x, z, x, z), side(-x, -z, -x, z), side(x, -z, x, z) }
+end
+
+local function isWalled(walls: { BasePart }, points: { Vector3 }): boolean
+	for _, wall in walls do
+		local all = true
+		for _, point in points do
+			all = all and touches(wall, point)
+		end
+		if all then
+			return true
+		end
+	end
+	return false
+end
+
+beforeEach(function()
+	-- The services keep their state in the module, so every test loads a fresh copy.
+	jest.resetModules()
+	h = nil
+	now = 0
+end)
+
+afterEach(function()
+	if h then
+		ServerHarness.destroy(h)
+	end
+end)
+
+describe("World/Map edges", function()
+	it("closes the map with a wall on every side", function()
+		local harness = boot()
+		finishBuilding(harness)
+
+		local walls = partsNamed(mapOf(harness), "Wall")
+		expect(#walls).toBe(4)
+		for _, wall in walls do
+			expect({ wall.Transparency, wall.CanCollide, wall.CanQuery }).toEqual({ 1, true, false })
+			expect(wall.Size.Y).toBe(Config.EdgeHeight)
+		end
+		for _, side in edgePoints() do
+			expect(isWalled(walls, side)).toBe(true)
+		end
+	end)
+
+	it("has a SpawnLocation in the plaza before the first frame", function()
+		local harness = boot()
+
+		local spawn = mapOf(harness):FindFirstChildWhichIsA("SpawnLocation", true)
+		assert(spawn, "expected a SpawnLocation")
+		expect(spawn.Neutral).toBe(true)
+		expect(spawn.Position.X).toBeCloseTo(0, 3)
+		expect(spawn.Position.Z).toBeCloseTo(-Config.PlazaDepth / 2, 3)
+	end)
+end)
+
+describe("World/Map potholes and pace", function()
+	it("draws the potholes of the seed in Meadow", function()
+		local harness = boot()
+		finishBuilding(harness)
+
+		local marks = partsNamed(mapOf(harness), "Pothole")
+		local zones = SpawnRules.potholes(SEED, "Meadow")
+		expect(#marks).toBe(#zones)
+		for _, zone in zones do
+			local at = Vector3.new(zone.center.x, 0, zone.center.z)
+			local found = false
+			for _, mark in marks do
+				found = found or (touches(mark, at) and not mark.CanCollide)
+			end
+			expect(found).toBe(true)
+		end
+	end)
+
+	it("lets go of its frame connection once the map is built", function()
+		-- World loads this same copy of Trove: the modules were reset before this test. The package
+		-- exports only `new`; its methods live on the metatable of every trove.
+		local Trove = require(ReplicatedStorage.Packages.Trove)
+		local connect = jest.spyOn(getmetatable(Trove.new()), "Connect")
+		local harness = boot()
+		-- World boots after PlayerStateSync, so its connection to the frame is the last one.
+		local frameConnection
+		for index, call in connect.mock.calls do
+			if call[2] == harness.frame then
+				frameConnection = connect.mock.results[index].value
+			end
+		end
+		assert(frameConnection, "expected World to connect to the frame")
+		expect(frameConnection.Connected).toBe(true)
+
+		finishBuilding(harness)
+
+		expect(frameConnection.Connected).toBe(false)
+	end)
+end)

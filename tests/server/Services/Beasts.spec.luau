@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
@@ -255,7 +256,7 @@ describe("Beasts at start", function()
 			expect(record.position.Z > -(WorldConfig.PlazaDepth + WorldConfig.MeadowLength)).toBe(
 				true
 			)
-			expect(math.abs(record.position.X) < WorldConfig.StripWidth / 2).toBe(true)
+			expect(math.abs(record.position.X) < WorldLayout.biome("Meadow").width / 2).toBe(true)
 		end
 	end)
 end)

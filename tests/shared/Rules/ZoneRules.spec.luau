@@ -1,0 +1,37 @@
+--!strict
+-- Tests for ZoneRules: which zones a step on the ground walks into.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+-- Two zones 10 by 4 studs, one behind the other along z.
+local ZONES: { WorldLayout.Zone } = {
+	{ center = { x = 0, z = 0 }, size = { x = 10, z = 4 } },
+	{ center = { x = 0, z = -10 }, size = { x = 10, z = 4 } },
+}
+
+describe("ZoneRules.entered", function()
+	it("reports a zone the step walks into", function()
+		expect(ZoneRules.entered({ x = 0, z = 5 }, { x = 1, z = 0 }, ZONES)).toEqual({ 1 })
+	end)
+
+	it("reports nothing for a step that stays inside a zone", function()
+		expect(ZoneRules.entered({ x = -3, z = 1 }, { x = 3, z = -1 }, ZONES)).toEqual({})
+	end)
+
+	it("catches a zone crossed between two points outside it, as at sprint speed", function()
+		expect(ZoneRules.entered({ x = 2, z = 3 }, { x = 2, z = -3 }, ZONES)).toEqual({ 1 })
+		expect(ZoneRules.entered({ x = 0, z = 5 }, { x = 0, z = -15 }, ZONES)).toEqual({ 1, 2 })
+	end)
+
+	it("reports nothing for a step that misses every zone", function()
+		expect(ZoneRules.entered({ x = 6, z = 5 }, { x = 6, z = -15 }, ZONES)).toEqual({})
+		expect(ZoneRules.entered({ x = -20, z = 0 }, { x = -6, z = 0 }, ZONES)).toEqual({})
+	end)
+end)

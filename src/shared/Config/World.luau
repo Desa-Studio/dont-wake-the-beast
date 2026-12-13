@@ -11,8 +11,10 @@ export type WorldConfig = {
 	read PlotGap: number,
 	read PlazaDepth: number,
 	read MeadowLength: number,
-	-- How wide the strip of every biome is.
+	-- How wide the strip of every biome is, at least: never narrower than the row of plots.
 	read StripWidth: number,
+	-- How high the invisible walls around the map are.
+	read EdgeHeight: number,
 }
 
 -- Provisional: a first guess for the grey world, until the playtests of sprint 2.
@@ -24,6 +26,7 @@ local World: WorldConfig = table.freeze({
 	PlazaDepth = 60,
 	MeadowLength = 400,
 	StripWidth = 120,
+	EdgeHeight = 50,
 })
 
 return World

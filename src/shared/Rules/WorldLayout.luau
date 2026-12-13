@@ -6,13 +6,16 @@ local Config = require(script.Parent.Parent.Config.World)
 
 export type Point = { read x: number, read z: number }
 
+-- A rectangle on the ground: its center and its size.
+export type Zone = { read center: Point, read size: Point }
+
 export type Plot = {
 	-- The center of the plot.
 	read origin: Point,
 	-- The pen, the delivery zone and the treadmill spot are rectangles: a center and a size.
 	read pen: Point,
 	read penSize: Point,
-	read delivery: { read center: Point, read size: Point },
+	read delivery: Zone,
 	read treadmill: Point,
 	read treadmillSize: Point,
 	read sign: Point,
@@ -62,12 +65,32 @@ function WorldLayout.plot(index: number): Plot
 	}
 end
 
+-- Returns how wide the row of plots is, gaps included: PlotCount · (PlotWidth + PlotGap).
+function WorldLayout.rowWidth(): number
+	return Config.PlotCount * (Config.PlotWidth + Config.PlotGap)
+end
+
+-- How wide the plaza and the strips are: as the row of plots, or StripWidth if that is wider.
+local function fieldWidth(): number
+	return math.max(WorldLayout.rowWidth(), Config.StripWidth)
+end
+
 -- Returns the strip of biome `name`. Meadow is the first one, right after the plaza.
 function WorldLayout.biome(name: string): Biome
 	if name ~= "Meadow" then
 		error(`biome "{name}" does not exist in this world`, 2)
 	end
-	return { start = Config.PlazaDepth, length = Config.MeadowLength, width = Config.StripWidth }
+	return { start = Config.PlazaDepth, length = Config.MeadowLength, width = fieldWidth() }
+end
+
+-- Returns the ground a player may walk on: from the back of the row (z = PlotDepth) to the far
+-- end of Meadow, and from side to side of the row.
+function WorldLayout.bounds(): Zone
+	local far = -(Config.PlazaDepth + Config.MeadowLength)
+	return {
+		center = { x = 0, z = (Config.PlotDepth + far) / 2 },
+		size = { x = fieldWidth(), z = Config.PlotDepth - far },
+	}
 end
 
 -- Whether `point` is inside the rectangle of `size` around `center`, edges included.

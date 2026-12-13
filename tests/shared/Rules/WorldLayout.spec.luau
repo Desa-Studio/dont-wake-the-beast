@@ -97,13 +97,35 @@ describe("WorldLayout.biome", function()
 
 		expect(meadow.start).toBe(Config.PlazaDepth)
 		expect(meadow.length).toBe(Config.MeadowLength)
-		expect(meadow.width).toBe(Config.StripWidth)
+	end)
+
+	it("makes Meadow as wide as the row of plots", function()
+		expect(WorldLayout.rowWidth()).toBe(368)
+		expect(WorldLayout.biome("Meadow").width).toBe(368)
 	end)
 
 	it("throws for a biome that the world does not have", function()
 		expect(function()
 			WorldLayout.biome("Atlantis")
 		end).toThrow("biome")
+	end)
+end)
+
+describe("WorldLayout.bounds", function()
+	it("bounds cover the row, the plaza and Meadow", function()
+		local bounds = WorldLayout.bounds()
+		local meadow = WorldLayout.biome("Meadow")
+		local last = WorldLayout.plot(Config.PlotCount)
+		local corners = {
+			{ x = last.origin.x + Config.PlotWidth / 2, z = Config.PlotDepth },
+			{ x = -meadow.width / 2, z = -Config.PlazaDepth / 2 },
+			{ x = meadow.width / 2, z = -(meadow.start + meadow.length) },
+		}
+
+		for _, corner in corners do
+			expect(WorldLayout.inRectangle(corner, bounds.center, bounds.size)).toBe(true)
+		end
+		expect(bounds.size).toEqual({ x = 368, z = Config.PlotDepth + meadow.start + meadow.length })
 	end)
 end)
 
