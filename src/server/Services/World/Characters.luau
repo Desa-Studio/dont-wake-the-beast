@@ -1,10 +1,12 @@
 --!strict
 -- Characters: puts the characters of World's players where they belong: each on the spawn of
 -- its owner's plot, and every part of every character in a collision group that does not collide
--- with itself, so players walk through each other.
+-- with itself, so players walk through each other. Carts have their own group, which hits
+-- neither characters nor other carts.
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
@@ -12,6 +14,7 @@ type Session = Context.Session
 type MovementService = Context.MovementService
 
 local GROUP = "Characters"
+local CARTS = CartsConfig.CollisionGroup
 -- How high above the ground a character is put, so it lands on its feet.
 local SPAWN_HEIGHT = 4
 
@@ -23,12 +26,20 @@ local function join(item: Instance)
 	end
 end
 
--- Registers the collision group of the characters, which does not collide with itself.
-function Characters.registerGroup()
-	if not PhysicsService:IsCollisionGroupRegistered(GROUP) then
-		PhysicsService:RegisterCollisionGroup(GROUP)
+local function register(group: string)
+	if not PhysicsService:IsCollisionGroupRegistered(group) then
+		PhysicsService:RegisterCollisionGroup(group)
 	end
+end
+
+-- Registers the collision group of the characters, which does not collide with itself, and the
+-- one of the carts, which collides with neither itself nor the characters (decisions D31, D77).
+function Characters.registerGroup()
+	register(GROUP)
 	PhysicsService:CollisionGroupSetCollidable(GROUP, GROUP, false)
+	register(CARTS)
+	PhysicsService:CollisionGroupSetCollidable(CARTS, CARTS, false)
+	PhysicsService:CollisionGroupSetCollidable(CARTS, GROUP, false)
 end
 
 -- Puts `character` on the spawn of plot `index`: through `movement`, so its watch takes the spawn as

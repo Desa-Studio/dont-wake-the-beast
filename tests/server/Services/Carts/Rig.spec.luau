@@ -1,0 +1,229 @@
+--!strict
+-- Tests for Carts/Rig: the server's body of a cart, hitched to its owner by a rod as in trial D40.
+local CollectionService = game:GetService("CollectionService")
+local PhysicsService = game:GetService("PhysicsService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
+local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local Rig = require(ServerScriptService.Server.Services.Carts.Rig)
+local Characters = require(ServerScriptService.Server.Services.World.Characters)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+local OWNER = 8000000001
+local GROUP = CartsConfig.CollisionGroup
+
+-- Out of the Workspace, so no physics step moves what a test looks at.
+local root: Folder
+
+beforeEach(function()
+	-- Rig and Characters keep no state; World registers the groups when the game boots.
+	Characters.registerGroup()
+	root = Instance.new("Folder")
+end)
+
+afterEach(function()
+	root:Destroy()
+end)
+
+-- A character like the harness's: a model whose anchored root part stands at `cframe`.
+local function character(cframe: CFrame): (Model, BasePart)
+	local model = Instance.new("Model")
+	local part = Instance.new("Part")
+	part.Name = "HumanoidRootPart"
+	part.Anchored = true
+	part.CFrame = cframe
+	part.Parent = model
+	model.PrimaryPart = part
+	model.Parent = root
+	return model, part
+end
+
+local function partsOf(model: Model): { BasePart }
+	local parts = {}
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") then
+			table.insert(parts, item)
+		end
+	end
+	return parts
+end
+
+local function rodOf(rig: Rig.Rig): RodConstraint?
+	return rig.model:FindFirstChildWhichIsA("RodConstraint", true)
+end
+
+describe("Carts/Rig.build", function()
+	it("builds one invisible body that is the only part with mass", function()
+		local rig = Rig.build(1, OWNER, root)
+
+		local parts = partsOf(rig.model)
+		expect(#parts).toBe(1)
+		expect(parts[1]).toBe(rig.body)
+		expect(rig.body.Transparency).toBe(1)
+		expect(rig.body.Massless).toBe(false)
+		expect(rig.body.Size).toEqual(CartLooks.Looks[1].Size)
+		expect(rig.body.CustomPhysicalProperties).toEqual(
+			PhysicalProperties.new(0.5, 0.08, 0.1, 1, 1)
+		)
+		expect(rig.model.Name).toBe("Cart")
+		expect(CollectionService:HasTag(rig.model, "Cart")).toBe(true)
+		expect(rig.model:GetAttribute("OwnerUserId")).toBe(OWNER)
+		expect(rig.model:GetAttribute("Index")).toBe(1)
+		expect(rig.model:GetAttribute("Slots")).toBe(2)
+		expect(rig.model:GetAttribute("Mode")).toBe("parked")
+	end)
+
+	it("gives the cart one slot attachment per slot of its row", function()
+		local rig = Rig.build(2, OWNER, root)
+
+		local slots = {}
+		for _, item in rig.body:GetChildren() do
+			if item:IsA("Attachment") and string.match(item.Name, "^Slot%d+$") then
+				table.insert(slots, item)
+			end
+		end
+		expect(#slots).toBe(3)
+		local size = CartLooks.Looks[2].Size
+		for k = 1, 3 do
+			local slot = rig.body:FindFirstChild(`Slot{k}`)
+			assert(slot and slot:IsA("Attachment"), `expected Slot{k}`)
+			expect(math.abs(slot.Position.Z) < size.Z / 2).toBe(true)
+			expect(slot.Position.Y >= size.Y / 2).toBe(true)
+		end
+		-- Spread along the body, front to back.
+		local first, last = rig.body:FindFirstChild("Slot1"), rig.body:FindFirstChild("Slot3")
+		assert(first and first:IsA("Attachment"), "expected Slot1")
+		assert(last and last:IsA("Attachment"), "expected Slot3")
+		expect(first.Position.Z < last.Position.Z).toBe(true)
+		expect(rig.body:FindFirstChild("Hitch")).never.toBeNil()
+	end)
+end)
+
+describe("Carts/Rig.hitch", function()
+	it("hitches the cart behind the character with a rod of 4 studs", function()
+		local rig = Rig.build(1, OWNER, root)
+		local model = character(CFrame.new(0, 3, 0))
+
+		Rig.hitch(rig, model)
+
+		local position = rig.body.Position
+		expect(position.Z).toBeCloseTo(8.1, 3)
+		expect(position.X).toBeCloseTo(0, 3)
+		expect(position.Y).toBeCloseTo(1.4, 3)
+		local rod = rodOf(rig)
+		assert(rod, "expected a rod")
+		expect(rod.Length).toBe(4)
+		expect(CartsConfig.HitchLength).toBe(4)
+		expect(rig.body.Anchored).toBe(false)
+		expect(rig.hitchedTo).toBe(model)
+		local onRoot = assert(rod.Attachment0, "expected the rod on the root")
+		local onCart = assert(rod.Attachment1, "expected the rod on the cart")
+		expect(onRoot.Name).toBe("CartHitch")
+		expect(onRoot.Parent).toBe(model.PrimaryPart)
+		expect(onCart.Parent).toBe(rig.body)
+		expect((onRoot.WorldPosition - onCart.WorldPosition).Magnitude).toBeCloseTo(4, 1)
+	end)
+
+	it(
+		"puts every part in the Carts group, which collides with no character nor other cart",
+		function()
+			local rig = Rig.build(3, OWNER, root)
+
+			for _, part in partsOf(rig.model) do
+				expect(part.CollisionGroup).toBe(GROUP)
+			end
+			expect(GROUP).toBe("Carts")
+			expect(PhysicsService:IsCollisionGroupRegistered(GROUP)).toBe(true)
+			expect(PhysicsService:CollisionGroupsAreCollidable(GROUP, "Characters")).toBe(false)
+			expect(PhysicsService:CollisionGroupsAreCollidable(GROUP, GROUP)).toBe(false)
+			expect(PhysicsService:CollisionGroupsAreCollidable(GROUP, "Default")).toBe(true)
+		end
+	)
+end)
+
+describe("Carts/Rig.park and placeBehind", function()
+	it("parks the cart anchored without its rod", function()
+		local rig = Rig.build(1, OWNER, root)
+		local model, rootPart = character(CFrame.new(0, 3, 0))
+		Rig.hitch(rig, model)
+		local at = CFrame.new(-12, 1, 15)
+
+		Rig.park(rig, at)
+
+		expect(rig.body.Anchored).toBe(true)
+		expect((rig.body.Position - at.Position).Magnitude < 0.001).toBe(true)
+		expect(rodOf(rig)).toBeNil()
+		expect(rootPart:FindFirstChild("CartHitch")).toBeNil()
+		expect(rig.hitchedTo).toBeNil()
+	end)
+
+	it("places the cart behind the character after a teleport", function()
+		local rig = Rig.build(1, OWNER, root)
+		local model, rootPart = character(CFrame.new(0, 3, 0))
+		Rig.hitch(rig, model)
+		local to = CFrame.new(50, 3, -100) * CFrame.Angles(0, math.rad(90), 0)
+		rootPart.CFrame = to
+
+		Rig.placeBehind(rig, model)
+
+		local behind = to * CFrame.new(0, -1.6, 8.1)
+		expect((rig.body.Position - behind.Position).Magnitude < 0.001).toBe(true)
+		expect(rig.body.CFrame.LookVector:Dot(to.LookVector)).toBeCloseTo(1, 3)
+		expect(rig.body.Anchored).toBe(false)
+		local count = 0
+		for _, item in rootPart:GetChildren() do
+			if item.Name == "CartHitch" then
+				count += 1
+			end
+		end
+		expect(count).toBe(1)
+		expect(assert(rodOf(rig)).Length).toBe(4)
+	end)
+end)
+
+describe("Carts/Rig on a new character", function()
+	it("moves the hitch to a new character", function()
+		local rig = Rig.build(1, OWNER, root)
+		local old, oldRoot = character(CFrame.new(0, 3, 0))
+		Rig.hitch(rig, old)
+		local new, newRoot = character(CFrame.new(20, 3, 0))
+
+		Rig.placeBehind(rig, new)
+
+		expect(oldRoot:FindFirstChild("CartHitch")).toBeNil()
+		local rod = assert(rodOf(rig))
+		expect(rod.Attachment0).toBe(newRoot:FindFirstChild("CartHitch"))
+		expect(rig.hitchedTo).toBe(new)
+	end)
+end)
+
+describe("Carts/Rig.setFlags and destroy", function()
+	it("shows the mode and the mood of the cart on its model", function()
+		local rig = Rig.build(1, OWNER, root)
+
+		Rig.setFlags(rig, "out", true, false)
+
+		expect(rig.model:GetAttribute("Mode")).toBe("out")
+		expect(rig.model:GetAttribute("Restless")).toBe(true)
+		expect(rig.model:GetAttribute("Awake")).toBe(false)
+	end)
+
+	it("destroys the cart and the hitch on the character", function()
+		local rig = Rig.build(1, OWNER, root)
+		local model, rootPart = character(CFrame.new(0, 3, 0))
+		Rig.hitch(rig, model)
+
+		Rig.destroy(rig)
+
+		expect(rig.model.Parent).toBeNil()
+		expect(rootPart:FindFirstChild("CartHitch")).toBeNil()
+	end)
+end)

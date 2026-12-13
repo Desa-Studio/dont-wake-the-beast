@@ -20,6 +20,9 @@ export type Plot = {
 	read plate: Zone,
 	read treadmill: Point,
 	read treadmillSize: Point,
+	-- Where the owner's cart stands parked: at the depth of the treadmill, to its left (D77).
+	read cart: Point,
+	read cartSize: Point,
 	read sign: Point,
 	read spawn: Point,
 }
@@ -43,6 +46,10 @@ local PEN_SHARE: Point = { x = 0.65, z = 0.36 }
 -- the width from the middle, and the plate takes 0.325..0.475 of it.
 local PLATE_RIGHT = 0.4
 local PLATE_SHARE: Point = { x = 0.15, z = 0.12 }
+-- The parked cart stands at the depth of the treadmill, this far to its left as a share of the
+-- width: it takes -0.4..-0.2 of the width from the middle, and the treadmill -0.075..0.075.
+local CART_LEFT = 0.3
+local CART_SHARE: Point = { x = 0.2, z = 0.25 }
 -- The sign stands on the front edge, this far in from the left side and from the front.
 local SIGN_INSET = 4
 local SIGN_FRONT = 2
@@ -73,6 +80,8 @@ function WorldLayout.plot(index: number): Plot
 		},
 		treadmill = spot(TREADMILL_DEPTH),
 		treadmillSize = sized(TREADMILL_SHARE),
+		cart = { x = x - Config.PlotWidth * CART_LEFT, z = Config.PlotDepth * TREADMILL_DEPTH },
+		cartSize = sized(CART_SHARE),
 		sign = { x = x - Config.PlotWidth / 2 + SIGN_INSET, z = SIGN_FRONT },
 		spawn = spot(SPAWN_DEPTH),
 	}

@@ -112,6 +112,46 @@ describe("WorldLayout.plot zones", function()
 	end)
 end)
 
+describe("WorldLayout.plot cart", function()
+	it(
+		"puts the cart spot beside the treadmill, inside the plot and clear of the other zones",
+		function()
+			for index = 1, Config.PlotCount do
+				local plot = WorldLayout.plot(index)
+				local cart: WorldLayout.Zone = { center = plot.cart, size = plot.cartSize }
+
+				expect(plot.cart).toEqual({ x = plot.origin.x - 12, z = 15 })
+				expect(plot.cartSize).toEqual({ x = 8, z = 12.5 })
+				-- At the depth of the treadmill, to its left; the biggest cart (7 by 11) fits.
+				expect(plot.cart.z).toBe(plot.treadmill.z)
+				expect(plot.cart.x < plot.treadmill.x).toBe(true)
+				expect(plot.cartSize.x >= 7 and plot.cartSize.z >= 11).toBe(true)
+				expect(
+					math.abs(plot.cart.x - plot.origin.x) + plot.cartSize.x / 2
+						<= Config.PlotWidth / 2
+				).toBe(true)
+				expect(plot.cart.z - plot.cartSize.z / 2 >= 0).toBe(true)
+				local others: { WorldLayout.Zone } = {
+					{ center = plot.treadmill, size = plot.treadmillSize },
+					plot.delivery,
+					plot.plate,
+					{ center = plot.pen, size = plot.penSize },
+				}
+				for _, zone in others do
+					local dx = math.abs(cart.center.x - zone.center.x)
+						- (cart.size.x + zone.size.x) / 2
+					local dz = math.abs(cart.center.z - zone.center.z)
+						- (cart.size.z + zone.size.z) / 2
+					expect(dx > 0 or dz > 0).toBe(true)
+				end
+				for _, point in { plot.spawn, plot.sign } do
+					expect(WorldLayout.inRectangle(point, cart.center, cart.size)).toBe(false)
+				end
+			end
+		end
+	)
+end)
+
 describe("WorldLayout.penSpots", function()
 	it("lays out 30 pen spots inside the pen, no two closer than 3 studs", function()
 		for _, index in { 1, Config.PlotCount } do
