@@ -25,7 +25,8 @@ function DevToolsRules.boardText(entries: { BoardEntry }): string
 	end)
 	local lines = {}
 	for _, entry in sorted do
-		table.insert(lines, `{entry.name}: {entry.beasts} beasts`)
+		local noun = if entry.beasts == 1 then "beast" else "beasts"
+		table.insert(lines, `{entry.name}: {entry.beasts} {noun}`)
 	end
 	return table.concat(lines, "\n")
 end

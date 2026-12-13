@@ -5,6 +5,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 
 local Checks = require("./lib/Checks")
+local DevToolsGuard = require("./lib/DevToolsGuard")
 local Files = require("./lib/Files")
 local GameProject = require("./lib/GameProject")
 
@@ -13,6 +14,9 @@ local SCANNED = { "src", "tests", "tools" }
 local EXCLUDED = { "tools/tests/fixtures" }
 -- The Rojo project that tools/publish builds and uploads.
 local GAME_PROJECT = "default.project.json"
+-- Where the development shortcuts say which universe has them, and the document they answer to.
+local DEV_TOOLS_CONFIG = "src/shared/Config/DevTools.luau"
+local ENVIRONMENT_DOC = "docs/entorno.md"
 
 local files = Files.collect(".", SCANNED, EXCLUDED)
 local errors = 0
@@ -20,6 +24,14 @@ local warnings = 0
 
 local violations = Checks.all(files)
 for _, found in GameProject.check(GAME_PROJECT, fs.readFile(GAME_PROJECT)) do
+	table.insert(violations, found)
+end
+local devTools = DevToolsGuard.check(
+	DEV_TOOLS_CONFIG,
+	fs.readFile(DEV_TOOLS_CONFIG),
+	fs.readFile(ENVIRONMENT_DOC)
+)
+for _, found in devTools do
 	table.insert(violations, found)
 end
 

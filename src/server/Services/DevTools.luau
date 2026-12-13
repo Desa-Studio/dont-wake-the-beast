@@ -22,6 +22,13 @@ local PEDESTAL_SIZE = Vector3.new(3, 4, 3)
 local PEDESTAL_POSITION = Vector3.new(0, 2.5, -10)
 local BOARD_SIZE = UDim2.fromScale(14, 5)
 local BOARD_OFFSET = Vector3.new(0, 6, 0)
+local BOARD_COLOR = Color3.fromRGB(24, 26, 32)
+local BOARD_TRANSPARENCY = 0.25
+local BOARD_TEXT_COLOR = Color3.fromRGB(255, 255, 255)
+local PEDESTAL_COLOR = Color3.fromRGB(255, 196, 61)
+-- Long enough that walking past the pedestal adds nothing, short enough for a thumb.
+local PROMPT_HOLD_SECONDS = 0.5
+local PROMPT_DISTANCE = 14
 
 local DevTools = {}
 
@@ -58,9 +65,9 @@ local function buildBoard(pedestal: Part): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = "Text"
 	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(24, 26, 32)
-	label.BackgroundTransparency = 0.25
-	label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	label.BackgroundColor3 = BOARD_COLOR
+	label.BackgroundTransparency = BOARD_TRANSPARENCY
+	label.TextColor3 = BOARD_TEXT_COLOR
 	label.TextScaled = true
 	label.Parent = gui
 	gui.Parent = pedestal
@@ -75,12 +82,12 @@ local function buildPedestal(parent: Instance): Part
 	pedestal.Size = PEDESTAL_SIZE
 	pedestal.Position = PEDESTAL_POSITION
 	pedestal.Material = Enum.Material.Neon
-	pedestal.Color = Color3.fromRGB(255, 196, 61)
+	pedestal.Color = PEDESTAL_COLOR
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = Config.PromptText
 	prompt.ObjectText = Config.PromptObjectText
-	prompt.HoldDuration = 0.5
-	prompt.MaxActivationDistance = 14
+	prompt.HoldDuration = PROMPT_HOLD_SECONDS
+	prompt.MaxActivationDistance = PROMPT_DISTANCE
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = pedestal
 	connections:Add(prompt.Triggered:Connect(function(player: Player)
@@ -123,11 +130,8 @@ function DevTools.start()
 	end
 	buildStage(tools.stage)
 	connections:Add(ctx.PlayerSession.SessionReady:Connect(refresh))
-	connections:Add(ctx.PlayerSession.SessionClosing:Connect(function(session: Session)
-		-- The session is still listed while it closes; its line leaves once it is gone.
-		session.trove:Add(refresh)
-		refresh()
-	end))
+	-- A closing session is no longer ready, so its line leaves the board at once.
+	connections:Add(ctx.PlayerSession.SessionClosing:Connect(refresh))
 	refresh()
 	Log.info(SCOPE, "development shortcuts are on in this server")
 end

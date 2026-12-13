@@ -143,7 +143,7 @@ describe("DevTools board", function()
 		expect(boardText()).toBe("Player8000000001: 0 beasts")
 
 		DevTools.addBeast(player)
-		expect(boardText()).toBe("Player8000000001: 1 beasts")
+		expect(boardText()).toBe("Player8000000001: 1 beast")
 
 		players:leave(player)
 		expect(boardText()).toBe("No profiles loaded")
@@ -159,6 +159,6 @@ describe("DevTools board", function()
 		players:join(USER_ID)
 		store:answer()
 
-		expect(boardText()).toBe("Player8000000001: 1 beasts")
+		expect(boardText()).toBe("Player8000000001: 1 beast")
 	end)
 end)

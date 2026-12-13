@@ -258,7 +258,9 @@ repositorio o a un paquete; un módulo de `Services`, `Controllers` o `CrossCutt
 otro de su nivel; `src/` no importa `tests/` ni `DevPackages`; todo archivo de `src/` es un
 `.luau` dentro de una carpeta con capa; y `default.project.json`, el proyecto que se publica, no
 monta `tests/` ni `DevPackages` ni activa `LoadStringEnabled`, que solo lleva el proyecto de
-pruebas porque Jest lo necesita.
+pruebas porque Jest lo necesita. Los atajos de desarrollo (`Services/DevTools`) existen en Studio y
+en un solo universo: `tools/arch` falla si `Config/DevTools` nombra otro que el de pruebas de
+`docs/entorno.md`, o si ese universo es también el de producción.
 
 ## Definición de terminado
 

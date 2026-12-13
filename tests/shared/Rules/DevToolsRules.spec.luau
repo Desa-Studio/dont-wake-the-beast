@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Beasts = require(ReplicatedStorage.Shared.Config.Beasts)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 
@@ -26,6 +27,17 @@ describe("DevToolsRules.isEnabled", function()
 	end)
 end)
 
+describe("Config.DevTools", function()
+	it("adds a beast of a species that the catalog has", function()
+		local known = false
+		for _, species in Beasts do
+			known = known or species.id == DevToolsConfig.TrialSpecies
+		end
+
+		expect(known).toBe(true)
+	end)
+end)
+
 describe("DevToolsRules.boardText", function()
 	it("lists each player with the beasts of their profile, by name", function()
 		local text = DevToolsRules.boardText({
@@ -34,6 +46,10 @@ describe("DevToolsRules.boardText", function()
 		})
 
 		expect(text).toBe("Ada: 0 beasts\nZoe: 2 beasts")
+	end)
+
+	it("counts one beast in the singular", function()
+		expect(DevToolsRules.boardText({ { name = "Ada", beasts = 1 } })).toBe("Ada: 1 beast")
 	end)
 
 	it("says so when no profile is loaded", function()
