@@ -1,0 +1,39 @@
+--!strict
+-- Tests for HazardRules: how much of the sleep bar each hazard of the way home takes.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+local loss = HazardRules.loss
+
+describe("HazardRules.loss", function()
+	it("loses 8 for a pothole, 12 for a rock, 20 for a ram and 5 for a jump", function()
+		expect(loss("pothole", false, 0)).toBe(8)
+		expect(loss("rock", false, 0)).toBe(12)
+		expect(loss("ram", false, 0)).toBe(20)
+		expect(loss("jump", false, 0)).toBe(5)
+	end)
+
+	it("loses twice as much while sprinting", function()
+		expect(loss("pothole", true, 0)).toBe(16)
+		expect(loss("jump", true, 0)).toBe(10)
+	end)
+
+	it("takes the reduction off, for Suspension", function()
+		expect(loss("pothole", false, 0.1)).toBeCloseTo(7.2)
+	end)
+
+	it("throws on an unknown hazard", function()
+		-- Reason: a caller outside the type checker can still pass any string.
+		local unknown = ("puddle" :: any) :: TripTypes.Hazard
+		expect(function()
+			loss(unknown, false, 0)
+		end).toThrow(`unknown hazard "puddle"`)
+	end)
+end)

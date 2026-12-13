@@ -1,0 +1,125 @@
+--!strict
+-- Capture: the capture each player has in progress. A beast is captured by holding next to it;
+-- the hold is timed on the server and every distance is measured from where the server has the
+-- player. What happens once a beast is loaded is Trip's: it arrives through `Hooks.loaded`.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
+
+type ActionArgs = Context.ActionArgs
+type ActionResult = Context.ActionResult
+type ServerContext = Context.ServerContext
+type Session = Context.Session
+
+-- What Capture asks of Trip: how much room a player has left and what to do with a loaded beast.
+export type Hooks = {
+	read freeSlots: (session: Session) -> number,
+	read loaded: (session: Session, beastId: string, wasLoose: boolean) -> (),
+}
+
+-- A capture a player started and has not finished yet.
+type Pending = { beastId: string, startedAt: number }
+
+local Capture = {}
+
+local ctx: ServerContext
+local hooks: Hooks
+-- The capture each session has in progress. No other module writes it.
+local pendings: { [Session]: Pending } = {}
+
+-- How far `a` is from `b` on the ground: the height of a player's chest does not count.
+local function flatDistance(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+-- Why the player of `session` cannot capture `beastId` right now, or nil when they can.
+local function refusal(session: Session, beastId: string): string?
+	local beast = ctx.Beasts.get(beastId)
+	local position = ctx.Movement.positionOf(session)
+	if beast == nil or position == nil then
+		return "not_available"
+	end
+	local allowed, code = CaptureRules.canCapture({
+		distance = flatDistance(position, beast.position),
+		freeSlots = hooks.freeSlots(session),
+		state = beast.state,
+		noticedUntil = nil,
+		now = ctx.deps.clock(),
+		lostByMe = false,
+	})
+	return if allowed then nil else code or "not_available"
+end
+
+-- Stores the context and what Trip does with a loaded beast. Must not yield.
+function Capture.init(context: ServerContext, tripHooks: Hooks)
+	ctx = context
+	hooks = tripHooks
+end
+
+-- The action CaptureStart: starts holding next to `args.beastId`.
+function Capture.start(session: Session, args: ActionArgs): ActionResult
+	local code = refusal(session, args.beastId)
+	if code then
+		return Result.fail(code)
+	end
+	pendings[session] = { beastId = args.beastId, startedAt = ctx.deps.clock() }
+	return Result.ok(true)
+end
+
+-- The action CaptureFinish: loads the beast once the hold is complete.
+function Capture.finish(session: Session, args: ActionArgs): ActionResult
+	local pending = pendings[session]
+	if pending == nil or pending.beastId ~= args.beastId then
+		return Result.fail("no_capture")
+	end
+	local beast = ctx.Beasts.get(pending.beastId)
+	local held = ctx.deps.clock() - pending.startedAt
+	if beast and held < CaptureRules.holdSeconds(beast.state) then
+		-- The capture goes on: the client may ask again once the hold is complete.
+		return Result.fail("too_soon")
+	end
+	pendings[session] = nil
+	local code = refusal(session, pending.beastId)
+	-- A sleeping beast is captured; one that somebody lost is caught again.
+	local wasLoose = beast ~= nil and beast.state == "Loose"
+	local event: Beast.Event = if wasLoose then "Caught" else "Captured"
+	if code or not ctx.Beasts.apply(pending.beastId, event) then
+		return Result.fail(code or "not_available")
+	end
+	-- Every client draws the beast in the arms of whoever this names; leaving Carried clears it.
+	ctx.Beasts.setCarrier(pending.beastId, session.userId)
+	hooks.loaded(session, pending.beastId, wasLoose)
+	return Result.ok(true)
+end
+
+-- The action CaptureCancel: drops the capture in progress.
+function Capture.cancel(session: Session, _args: ActionArgs): ActionResult
+	pendings[session] = nil
+	return Result.ok(true)
+end
+
+-- Drops every capture whose player walked out of reach of the beast. Runs every frame: a hold
+-- that left the beast's reach for a moment is not a hold.
+function Capture.check()
+	for session, pending in pendings do
+		local beast = ctx.Beasts.get(pending.beastId)
+		local position = ctx.Movement.positionOf(session)
+		local inReach = beast ~= nil
+			and position ~= nil
+			and flatDistance(position, beast.position) <= Config.CaptureDistance
+		if not inReach then
+			pendings[session] = nil
+		end
+	end
+end
+
+-- Forgets the capture of a session that is closing.
+function Capture.forget(session: Session)
+	pendings[session] = nil
+end
+
+return Capture

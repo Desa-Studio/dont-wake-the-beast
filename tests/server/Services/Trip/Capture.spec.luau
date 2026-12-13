@@ -119,6 +119,20 @@ describe("Trip capture in progress", function()
 		expect(stateOf(beastId)).toBe("Sleeping")
 	end)
 
+	it("drops a capture whose player walked out of reach for a single frame", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local player, session = enter(8000000001, MEADOW + Vector3.new(5, 0, 0))
+		check()
+
+		act(session, "CaptureStart", { beastId = beastId })
+		moveTo(player, MEADOW + Vector3.new(9, 0, 0))
+		ServerHarness.step(h, 1 / 60)
+		moveTo(player, MEADOW + Vector3.new(5, 0, 0))
+		clock:advance(2)
+
+		expect(act(session, "CaptureFinish", { beastId = beastId }).ok).toBe(false)
+	end)
+
 	it("CaptureCancel drops the capture in progress", function()
 		local beastId = Beasts.spawn(SPECIES, MEADOW)
 		local _, session = enter(8000000001, MEADOW + Vector3.new(5, 0, 0))
@@ -154,6 +168,15 @@ describe("Trip capture refusals", function()
 		local started = act(session, "CaptureStart", { beastId = beastId })
 
 		expect(started).toEqual({ ok = false, code = "too_far" })
+	end)
+
+	it("measures the reach on the ground, whatever the height of the player", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local _, session = enter(8000000001, MEADOW + Vector3.new(7, 6, 0))
+
+		local started = act(session, "CaptureStart", { beastId = beastId })
+
+		expect(started.ok).toBe(true)
 	end)
 end)
 

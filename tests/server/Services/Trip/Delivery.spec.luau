@@ -37,6 +37,7 @@ local store: FakeProfileStore.FakeProfileStore
 local clock: FakeClock.FakeClock
 local frame: Packages.Signal<number>
 local delivered: { string }
+local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 
 local function enter(userId: number, position: Vector3): (Player, Session)
 	return ServerHarness.enter(h, userId, position)
@@ -81,6 +82,7 @@ beforeEach(function()
 	-- The services keep their state in the module, so every test loads a fresh copy.
 	jest.resetModules()
 	h = ServerHarness.boot()
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	Beasts, Trip = h.ctx.Beasts, h.ctx.Trip
 	players, store, clock, frame = h.players, h.store, h.clock, h.frame
 	delivered = {}
@@ -153,6 +155,35 @@ describe("Trip delivery aftermath", function()
 		frame:Fire(1 / 60)
 
 		expect(delivered).toEqual({})
+	end)
+end)
+
+describe("Trip delivery bookkeeping", function()
+	it("publishes the pen with a copy of each entry", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local player, session = enter(8000000001, MEADOW + Vector3.new(2, 0, 0))
+		capture(session, beastId)
+		moveTo(player, deliveryOf(1))
+		check()
+		check()
+		-- Reason: the pen the harness's transport took is the list Trip published.
+		local pen = ServerHarness.lastState(h, player, "pen") :: { unknown }
+		local profile = assert(session.profile, "expected the profile")
+		expect(pen[1]).toEqual(profile.beasts[1])
+		expect(pen[1]).never.toBe(profile.beasts[1])
+	end)
+
+	it("counts a delivery whose save could not start", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local player, session = enter(8000000001, MEADOW + Vector3.new(2, 0, 0))
+		capture(session, beastId)
+		local stored = assert(store:active("Player_8000000001"), "expected an open profile")
+		stored.IsActive = function()
+			return false
+		end
+		moveTo(player, deliveryOf(1))
+		check()
+		expect(Log.counter("Trip", "save_failed")).toBe(1)
 	end)
 end)
 

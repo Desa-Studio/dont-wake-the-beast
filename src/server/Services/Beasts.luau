@@ -99,6 +99,11 @@ local function showState(record: Record)
 	end
 	model:SetAttribute("State", record.state)
 	model:SetAttribute("Carrier", record.carrier)
+	model:SetAttribute("LostBy", record.lostBy)
+	model:SetAttribute("Awake", record.awake)
+	if record.state ~= "Carried" then
+		model:SetAttribute("Mood", nil)
+	end
 	-- The stand-in of a beast in somebody's arms stays where it was caught: nothing may bump
 	-- into it, touch it or hit it there.
 	local body = model.PrimaryPart
@@ -191,6 +196,10 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 	if state ~= "Carried" then
 		record.carrier = nil
 	end
+	if state ~= "Loose" then
+		record.lostBy = nil
+		record.awake = nil
+	end
 	showState(record)
 	return true
 end
@@ -220,15 +229,24 @@ function Beasts.setCarrier(beastId: string, userId: number?)
 	showState(record)
 end
 
--- Lets the carried beast `beastId` go at `position`, lost by `lostBy` and running if `awake`.
--- Returns false, and changes nothing, when it cannot. Stub: R001-T027 lets it go.
+-- Lets the carried beast `beastId` go on the ground at `position`: Loose, lost by `lostBy` and
+-- running if `awake`. Returns false, and changes nothing, when it is not Carried.
 function Beasts.release(
-	_beastId: string,
-	_position: Vector3,
-	_lostBy: number?,
-	_awake: boolean
+	beastId: string,
+	position: Vector3,
+	lostBy: number?,
+	awake: boolean
 ): boolean
-	return false
+	local record = records[beastId]
+	if record == nil or BeastFsm.next(record.state, "Escaped") == nil then
+		return false
+	end
+	Beasts.moveTo(beastId, position)
+	Beasts.apply(beastId, "Escaped")
+	record.lostBy = lostBy
+	record.awake = awake
+	showState(record)
+	return true
 end
 
 -- Until when, on the server's clock, the player `userId` has noticed `beastId`; nil when they
@@ -237,8 +255,15 @@ function Beasts.noticedUntil(_beastId: string, _userId: number): number?
 	return nil
 end
 
--- Shows `mood` on the model of the carried beast `beastId`. Stub: R001-T027 shows it.
-function Beasts.setMood(_beastId: string, _mood: TripTypes.Mood) end
+-- Shows `mood` on the model of the carried beast `beastId`. Does nothing for a beast that is not
+-- Carried: only a carried beast has a mood.
+function Beasts.setMood(beastId: string, mood: TripTypes.Mood)
+	local record = records[beastId]
+	local model = models[beastId]
+	if record and model and record.state == "Carried" then
+		model:SetAttribute("Mood", mood)
+	end
+end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.BeastsService = Beasts
