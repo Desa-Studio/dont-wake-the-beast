@@ -1,9 +1,11 @@
 --!strict
 -- Holds: what stops the sleep bars of each cargo (decision D58). Every cause has a name: "zone"
 -- for the own delivery zone, "calm:<userId>" for the Calm of that player. A cargo is held while it
--- has any cause, and Meters hears each time that starts or stops. Each cause also counts the
--- seconds in which it alone held the cargo: what a Calm that did not complete gives back is only
--- that (closes the gap of decision D59).
+-- has any cause, and Meters hears each time that starts or stops.
+-- A cause leaves paid (the zone, a Calm that completed) or unpaid (a Calm that did not complete).
+-- A second of hold is free when any cause that held it leaves paid; a second whose causes all
+-- leave unpaid is owed, and the last of them to leave gives it back (closes the gap of D59: two
+-- Calms cancelled in turns never keep a bar stopped for free).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -17,13 +19,16 @@ export type Hooks = {
 	read changed: (session: Session) -> (),
 }
 
--- The causes that hold one cargo, each with the seconds it alone held it; how many they are; and,
--- while there is only one, which and since when.
+-- Seconds of hold not settled yet, and the causes that held the cargo during them.
+type Span = { seconds: number, causes: { string } }
+
+-- The causes that hold one cargo and how many they are; since when the holds were last counted;
+-- and the seconds not settled yet, one span per set of causes.
 type Book = {
-	causes: { [string]: number },
+	causes: { [string]: true },
 	count: number,
-	sole: string?,
 	since: number,
+	spans: { [string]: Span },
 }
 
 local Holds = {}
@@ -32,30 +37,68 @@ local hooks: Hooks
 -- The book of each open session. No other module writes it.
 local books: { [Session]: Book } = {}
 
--- Adds to the cause that alone holds the cargo of `book`, if one does, the seconds until `now`.
-local function credit(book: Book, now: number)
-	local sole = book.sole
-	if sole then
-		book.causes[sole] += math.max(0, now - book.since)
-		book.since = now
+-- The key of the span of `causes`: the same set always gives the same key.
+local function keyOf(causes: { string }): string
+	table.sort(causes)
+	return table.concat(causes, "|")
+end
+
+-- Adds `seconds` held by `causes` to `spans`.
+local function addSpan(spans: { [string]: Span }, causes: { string }, seconds: number)
+	local key = keyOf(causes)
+	local span = spans[key]
+	if span then
+		span.seconds += seconds
+	else
+		spans[key] = { seconds = seconds, causes = causes }
 	end
 end
 
--- Puts `cause` on the cargo of `session` or takes it off at `now`, and tells Meters when the cargo
--- starts or stops being held.
-local function change(session: Session, book: Book, cause: string, on: boolean, now: number)
-	local before = book.count > 0
-	credit(book, now)
-	book.causes[cause] = if on then 0 else nil
-	book.count += if on then 1 else -1
-	book.sole = nil
-	if book.count == 1 then
-		book.sole = next(book.causes)
-		book.since = now
+-- Counts the seconds since the last count as held by the causes the cargo of `book` has now.
+local function count(book: Book, now: number)
+	local seconds = now - book.since
+	book.since = now
+	if book.count == 0 or seconds <= 0 then
+		return
 	end
+	local causes = {}
+	for cause in book.causes do
+		table.insert(causes, cause)
+	end
+	addSpan(book.spans, causes, seconds)
+end
+
+-- Puts `cause` on the cargo of `session` or takes it off, and tells Meters when the cargo starts
+-- or stops being held. The holds must be counted up to now first.
+local function change(session: Session, book: Book, cause: string, on: boolean)
+	local before = book.count > 0
+	book.causes[cause] = if on then true else nil
+	book.count += if on then 1 else -1
 	if (book.count > 0) ~= before then
 		hooks.changed(session)
 	end
+end
+
+-- Takes `cause` out of every span of `book`: when `paid`, its spans are free; when not, the spans it
+-- alone held are owed. Returns the seconds owed.
+local function settle(book: Book, cause: string, paid: boolean): number
+	local owed = 0
+	local spans = {}
+	for _, span in book.spans do
+		local at = table.find(span.causes, cause)
+		if at == nil then
+			addSpan(spans, span.causes, span.seconds)
+		elseif not paid then
+			table.remove(span.causes, at)
+			if #span.causes == 0 then
+				owed += span.seconds
+			else
+				addSpan(spans, span.causes, span.seconds)
+			end
+		end
+	end
+	book.spans = spans
+	return owed
 end
 
 -- Stores what Meters gives the holds. Must not yield.
@@ -65,7 +108,7 @@ end
 
 -- Starts the book of a session that opened: nothing holds its cargo.
 function Holds.track(session: Session)
-	books[session] = { causes = {}, count = 0, sole = nil, since = 0 }
+	books[session] = { causes = {}, count = 0, since = 0, spans = {} }
 end
 
 -- Forgets the book of a session that is closing.
@@ -80,27 +123,31 @@ function Holds.isHeld(session: Session): boolean
 end
 
 -- Says whether `cause` holds the cargo of `session` (`on`) or not. Saying what is already so
--- changes nothing.
+-- changes nothing. A cause taken off this way leaves paid: every second it held is free.
 function Holds.hold(session: Session, cause: string, on: boolean)
 	local book = books[session]
 	if book == nil or (book.causes[cause] ~= nil) == on then
 		return
 	end
-	change(session, book, cause, on, hooks.now())
+	count(book, hooks.now())
+	if not on then
+		settle(book, cause, true)
+	end
+	change(session, book, cause, on)
 end
 
--- Takes `cause` off the cargo of `session` and returns the seconds in which it alone held it; 0
--- for a cause that was not holding it.
+-- Takes `cause` off the cargo of `session` unpaid, and returns the seconds now owed: those it held
+-- with no other cause, or only with causes that already left unpaid. 0 for a cause that was not
+-- holding it.
 function Holds.release(session: Session, cause: string): number
 	local book = books[session]
 	if book == nil or book.causes[cause] == nil then
 		return 0
 	end
-	local now = hooks.now()
-	credit(book, now)
-	local alone = book.causes[cause]
-	change(session, book, cause, false, now)
-	return alone
+	count(book, hooks.now())
+	local owed = settle(book, cause, false)
+	change(session, book, cause, false)
+	return owed
 end
 
 return Holds

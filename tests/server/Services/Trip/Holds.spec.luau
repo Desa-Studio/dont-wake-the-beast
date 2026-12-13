@@ -123,7 +123,9 @@ describe("Trip, a Calm cancelled among other holds", function()
 		expect(bar(target)).toBeCloseTo(left - DRAIN * (h.clock:now() - atLeave))
 		expect(rateOf(target)).toBe(DRAIN)
 	end)
+end)
 
+describe("Trip, two Calms on one cargo", function()
 	it("cancelling one of two Calms on a cargo takes nothing while the other goes on", function()
 		local player, target = PenSteps.seeded(h, A, {})
 		PenSteps.carry(h, player, target)
@@ -141,4 +143,35 @@ describe("Trip, a Calm cancelled among other holds", function()
 		expect(bar(target)).toBeCloseTo(before)
 		expect(rateOf(target)).toBe(0)
 	end)
+	it(
+		"two Calms cancelled in turns take every second back, so neither keeps the bar stopped",
+		function()
+			local player, target = PenSteps.seeded(h, A, {})
+			PenSteps.carry(h, player, target)
+			ServerHarness.run(h, (bar(target) - 50) / rateOf(target))
+			local character = assert(player.Character, "expected a character")
+			local _, helper =
+				ServerHarness.enter(h, B, character:GetPivot().Position + Vector3.new(4, 0, 0))
+			local from = h.clock:now()
+			expect(calm(target).ok).toBe(true)
+			ServerHarness.run(h, 1)
+			expect(calm(helper, A).ok).toBe(true)
+			-- Each one cancels and starts again while the other still holds the cargo.
+			for _ = 1, 3 do
+				ServerHarness.run(h, 0.9)
+				cancel(target)
+				expect(calm(target).ok).toBe(true)
+				ServerHarness.run(h, 0.9)
+				cancel(helper)
+				expect(calm(helper, A).ok).toBe(true)
+			end
+			ServerHarness.run(h, 0.9)
+
+			cancel(target)
+			cancel(helper)
+
+			expect(bar(target)).toBeCloseTo(50 - DRAIN * (h.clock:now() - from))
+			expect(h.ctx.Trip.calmChargesOf(target)).toBe(2)
+		end
+	)
 end)

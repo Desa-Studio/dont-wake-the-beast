@@ -107,11 +107,12 @@ local function stop(session: Session, completed: boolean)
 		charges[session] -= 1
 		publishCharges(session)
 	end
-	-- Only the seconds in which this Calm alone held the cargo: the zone or another Calm would have
-	-- held it anyway.
-	local alone = Holds.release(calming.target, causeOf(session))
-	if not completed then
-		Meters.drain(calming.target, alone)
+	-- A completed Calm paid for the seconds it held. One that did not gives back the seconds no paid
+	-- cause held and no other Calm still holds (Holds).
+	if completed then
+		Holds.hold(calming.target, causeOf(session), false)
+	else
+		Meters.drain(calming.target, Holds.release(calming.target, causeOf(session)))
 	end
 	ctx.PlayerStateSync.set(session, "calm", nil)
 end
