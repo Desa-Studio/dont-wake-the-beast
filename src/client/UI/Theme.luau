@@ -238,6 +238,22 @@ local Panels = frozen({
 	Choice = frozen({ Height = 64, Button = Vector2.new(200, 52), Tag = 70 }),
 })
 
+-- R001-T055: the progress HUD and the rebirth panel. Pixels on the reference screen.
+local Progress = frozen({
+	-- The Speed counter is a pill of the size of Panels.Counter, `Gap` px under the coins, and
+	-- the Energy Drink sits `Gap` px under it.
+	Counter = frozen({ Gap = 8 }),
+	-- The Energy Drink: its caption over a glossy button that buys.
+	Drink = frozen({ Caption = 26, Button = Vector2.new(170, 52) }),
+	-- px from the bottom edge of the HUD to the Train and Stop button, centered.
+	PromptBottom = 140,
+	-- How often the prompt and the drink look again at where the character stands.
+	CheckSeconds = 0.25,
+	-- The rebirth panel: the share of the body the requirements take, the height of a bar, of a
+	-- reward row and of the button, and the side of a reward's icon.
+	Rebirth = frozen({ Split = 0.55, Bar = 34, Row = 40, Icon = 36, Button = Vector2.new(220, 56) }),
+})
+
 local Fonts = frozen({
 	-- The HUD and the labels of the stud buttons.
 	Hud = HUD_FONT,
@@ -255,4 +271,5 @@ return frozen({
 	Sizes = Sizes,
 	Motion = Motion,
 	Panels = Panels,
+	Progress = Progress,
 })

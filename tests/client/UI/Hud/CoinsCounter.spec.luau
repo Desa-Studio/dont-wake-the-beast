@@ -74,4 +74,16 @@ describe("CoinsCounter", function()
 		ClientHarness.advance(harness, countSeconds / 2)
 		expect(shown()).toBe("1,000")
 	end)
+
+	it("follows frames only while it counts", function()
+		local idle = #harness.frame:GetConnections()
+
+		pushState({ coins = 1000 })
+		local counting = #harness.frame:GetConnections()
+		ClientHarness.advance(harness, countSeconds)
+
+		expect(counting).toBe(idle + 1)
+		expect(#harness.frame:GetConnections()).toBe(idle)
+		expect(shown()).toBe("1,000")
+	end)
 end)

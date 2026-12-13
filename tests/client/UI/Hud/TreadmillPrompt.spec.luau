@@ -1,0 +1,122 @@
+--!strict
+-- Tests for TreadmillPrompt: the Train and Stop button of the player's own treadmill (E14).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local OWN_PLOT = 1
+local OTHER_PLOT = 2
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+local watch: Probe.Watch
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	watch = Probe.watch()
+	screen = require(UI.Hud.TreadmillPrompt).build(stage, ctx)
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function pushState(values: { [string]: unknown }, cleared: { string }?)
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = cleared or {} })
+end
+
+-- Puts the local character `dx` studs to the right of the center of the treadmill of `plot`.
+local function standAt(plot: number, dx: number)
+	local center = WorldLayout.plot(plot).treadmill
+	harness.ownPosition = Vector3.new(center.x + dx, 3, center.z)
+	ClientHarness.advance(harness, require(UI.Theme).Progress.CheckSeconds)
+end
+
+-- What the prompt offers: the text of its button, or nil while it is hidden.
+local function offered(): string?
+	local button = screen.instance:FindFirstChild("PromptButton", true)
+	assert(button and button:IsA("GuiButton"), "expected the PromptButton")
+	local root = screen.instance :: GuiObject
+	if not (root.Visible and button.Visible) then
+		return nil
+	end
+	return Probe.buttonText(screen.instance, "PromptButton")
+end
+
+describe("TreadmillPrompt", function()
+	it("offers Train on the own treadmill, Stop while training and nothing elsewhere", function()
+		pushState({ plot = OWN_PLOT })
+		local edge = WorldLayout.plot(OWN_PLOT).treadmillSize.x / 2 + Treadmill.MountReach
+
+		standAt(OWN_PLOT, 0)
+		local onIt = offered()
+		standAt(OWN_PLOT, edge - 0.5)
+		local atTheEdge = offered()
+		standAt(OWN_PLOT, edge + 1)
+		local beyond = offered()
+		standAt(OTHER_PLOT, 0)
+		local onAnother = offered()
+
+		standAt(OWN_PLOT, 0)
+		pushState({ training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 } })
+		local training = offered()
+		standAt(OTHER_PLOT, 0)
+		local trainingAway = offered()
+
+		expect(onIt).toBe("Train")
+		expect(atTheEdge).toBe("Train")
+		expect(beyond).toBeNil()
+		expect(onAnother).toBeNil()
+		expect(training).toBe("Stop")
+		expect(trainingAway).toBe("Stop")
+	end)
+end)
+
+describe("TreadmillPrompt with a beast or a press", function()
+	it("offers nothing while the player carries a beast", function()
+		pushState({ plot = OWN_PLOT })
+		pushState({
+			trip = {
+				{ id = "beast-1", species = "meadow_common", value = 100, at = 1000, rate = 2 },
+			},
+		})
+
+		standAt(OWN_PLOT, 0)
+
+		expect(offered()).toBeNil()
+	end)
+
+	it("Train asks to mount and Stop asks to dismount", function()
+		pushState({ plot = OWN_PLOT })
+		standAt(OWN_PLOT, 0)
+		Probe.handlers(watch, screen.instance, "PromptButton").activate(nil)
+
+		pushState({ training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 } })
+		Probe.handlers(watch, screen.instance, "PromptButton").activate(nil)
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "TreadmillMount", "TreadmillDismount" })
+	end)
+end)

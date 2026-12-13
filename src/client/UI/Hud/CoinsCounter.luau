@@ -1,7 +1,7 @@
 --!strict
 -- CoinsCounter: the HUD counter of the player's coins, a pill in the top-right corner with the
 -- coin as a tilted sticker. A new balance is counted up (or down) to over CountSeconds, while
--- the coin pulses and the number pops.
+-- the coin pulses and the number pops; it follows the frames only while it counts.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -29,8 +29,15 @@ type Count = { from: number, to: number, startedAt: number }
 
 local CoinsCounter = {}
 
--- The pill and, over its left end, the coin; returns the coin's scale and the label.
-local function build(root: Frame, trove: Packages.Trove): (UIScale, Label.Handle)
+-- The pill of a HUD counter in `root` and, over its left end, the icon `icon` as a tilted
+-- sticker named `iconName`; returns the icon's scale, for a pulse, and the label of the amount.
+-- The Speed counter is the same pill.
+function CoinsCounter.pill(
+	root: Frame,
+	icon: string,
+	iconName: string,
+	trove: Packages.Trove
+): (UIScale, Label.Handle)
 	local pill = Layers.frame("Pill", root)
 	pill.BackgroundTransparency = 0
 	Layers.corner(pill, COUNTER.Corner)
@@ -39,16 +46,16 @@ local function build(root: Frame, trove: Packages.Trove): (UIScale, Label.Handle
 	Layers.studs(pill, false)
 	Layers.line(pill, COUNTER.Stroke, COLORS.White, Theme.Sizes.WindowLine.Fade)
 
-	local icon = Icon.new(root, { name = ICON, size = COUNTER.Icon })
-	Layers.own(trove, icon)
-	icon.instance.Name = "CoinIcon"
-	icon.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	icon.instance.Position = UDim2.fromScale(0, 0.5)
-	icon.instance.Rotation = COUNTER.Tilt
-	icon.instance.ZIndex = Layers.Z.Sticker
+	local sticker = Icon.new(root, { name = icon, size = COUNTER.Icon })
+	Layers.own(trove, sticker)
+	sticker.instance.Name = iconName
+	sticker.instance.AnchorPoint = Vector2.new(0.5, 0.5)
+	sticker.instance.Position = UDim2.fromScale(0, 0.5)
+	sticker.instance.Rotation = COUNTER.Tilt
+	sticker.instance.ZIndex = Layers.Z.Sticker
 	local scale = Instance.new("UIScale")
 	scale.Name = "Scale"
-	scale.Parent = icon.instance
+	scale.Parent = sticker.instance
 
 	local amount = Label.new(pill, { text = "0", size = "body", align = "right" })
 	Layers.own(trove, amount)
@@ -80,39 +87,37 @@ local function follow(
 	local clock, frame = ctx.deps.clock, ctx.deps.frame
 	local shown = economy.coins()
 	local count: Count? = nil
-	local stopPulse: (() -> ())? = nil
+	-- What a count holds while it runs: the pulse of the coin and the frames it follows.
+	local counting = trove:Extend()
 	local function show(value: number)
 		shown = value
 		amount.setText(Format.thousands(math.floor(value)))
 	end
-	local function finish()
-		count = nil
-		if stopPulse then
-			stopPulse()
-			stopPulse = nil
-		end
-	end
-	trove:Add(finish)
-	trove:Connect(economy.CoinsChanged, function(balance: number)
-		if clock == nil or frame == nil then
-			show(balance)
-			return
-		end
-		count = { from = shown, to = balance, startedAt = clock() }
-		stopPulse = stopPulse or Motion.pulse(scale)
-	end)
-	if clock and frame then
-		trove:Connect(frame, function()
-			local going = count
-			if going then
-				local progress = progressOf(clock() - going.startedAt)
-				show(going.from + (going.to - going.from) * progress)
-				if progress >= 1 then
-					finish()
-				end
+	local function onFrame()
+		local going = count
+		if going and clock then
+			local progress = progressOf(clock() - going.startedAt)
+			show(going.from + (going.to - going.from) * progress)
+			if progress >= 1 then
+				count = nil
+				counting:Clean()
 			end
-		end)
+		end
 	end
+	trove:Connect(economy.CoinsChanged, function(balance: number)
+		if clock and frame then
+			if count == nil then
+				local stopPulse = Motion.pulse(scale)
+				counting:Add(function()
+					stopPulse()
+				end)
+				counting:Connect(frame, onFrame)
+			end
+			count = { from = shown, to = balance, startedAt = clock() }
+		else
+			show(balance)
+		end
+	end)
 	show(shown)
 end
 
@@ -123,7 +128,7 @@ function CoinsCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 	root.AnchorPoint = Vector2.new(1, 0)
 	root.Position = UDim2.new(1, -COUNTER.Margin, 0, COUNTER.Margin)
 	root.Size = UDim2.fromOffset(COUNTER.Size.X, COUNTER.Size.Y)
-	local scale, amount = build(root, trove)
+	local scale, amount = CoinsCounter.pill(root, ICON, "CoinIcon", trove)
 	follow(amount, scale, ctx, trove)
 	root.Parent = parent
 	return table.freeze({
