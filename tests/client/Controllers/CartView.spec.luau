@@ -123,18 +123,38 @@ describe("CartView motion", function()
 		expect((bed.CFrame.Position - body.Position).Magnitude < 0.001).toBe(true)
 	end)
 
-	it("turns the wheels as the body goes forward", function()
+	it("rolls the wheels forward as the body goes forward, with a spoke that shows it", function()
 		local at = CFrame.new(harness.here + Vector3.new(0, 0, 20))
 		local _, body = cart(1, at)
-		local wheel = partsNamed(assert(drawing()), "^Wheel1$")[1]
-		local before = body.CFrame:ToObjectSpace(wheel.CFrame)
+		local drawn = assert(drawing())
+		local wheel = partsNamed(drawn, "^Wheel1$")[1]
+		local spoke = partsNamed(drawn, "^Spoke1$")[1]
+		assert(spoke, "expected a spoke on the wheel")
+		expect(spoke.Material).toBe(Enum.Material.Neon)
 
 		body.CFrame = at * CFrame.new(0, 0, -1)
 		harness.frame:Fire(1 / 60)
 
-		local after = body.CFrame:ToObjectSpace(wheel.CFrame)
-		local _, turned = before:ToObjectSpace(after):ToAxisAngle()
-		expect(math.abs(turned) > 0.1).toBe(true)
+		-- Rolling towards the front (-Z), the top of a wheel turns to the front too.
+		local up = body.CFrame:VectorToObjectSpace(wheel.CFrame.UpVector)
+		expect(up.Z < -0.5).toBe(true)
+		local spokeUp = body.CFrame:VectorToObjectSpace(spoke.CFrame.UpVector)
+		expect(spokeUp:Dot(up)).toBeCloseTo(1, 3)
+	end)
+end)
+
+describe("CartView at rest", function()
+	it("leaves the drawing of a still cart where it is", function()
+		local at = CFrame.new(harness.here + Vector3.new(0, 0, 20))
+		cart(1, at)
+		local bed = bedOf(assert(drawing()))
+		harness.frame:Fire(1 / 60)
+		local aside = at * CFrame.new(0, 50, 0)
+		bed.CFrame = aside
+
+		harness.frame:Fire(1 / 60)
+
+		expect(bed.CFrame).toEqual(aside)
 	end)
 end)
 

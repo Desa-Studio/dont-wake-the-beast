@@ -24,6 +24,11 @@ local RAIL_THICKNESS = 0.25
 local WHEEL_THICKNESS = 0.4
 local TONGUE_SIZE = 0.3
 local WHEEL_COLOR = Color3.fromRGB(40, 36, 34)
+-- The spoke of a wheel: how far it stands out of both faces, its length as a share of the
+-- wheel's diameter, and its width.
+local SPOKE_PROUD = 0.1
+local SPOKE_SHARE = 0.85
+local SPOKE_WIDTH = 0.25
 
 local CartBlocks = {}
 
@@ -94,6 +99,13 @@ local function buildWheels(drawing: Drawing)
 		wheel.Color = WHEEL_COLOR
 		wheel.Material = Enum.Material.Slate
 		drawing.wheels[wheel] = true
+		-- A neon bar across the wheel's face, which turns with it so the rolling shows.
+		local bar = Vector3.new(WHEEL_THICKNESS + SPOKE_PROUD, diameter * SPOKE_SHARE, SPOKE_WIDTH)
+		local spoke = block(drawing, `Spoke{k}`, bar, CFrame.new(side * x, y, z))
+		spoke.Color = look.Accent
+		spoke.Material = Enum.Material.Neon
+		spoke.CastShadow = false
+		drawing.wheels[spoke] = true
 	end
 end
 

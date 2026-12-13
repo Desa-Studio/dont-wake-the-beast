@@ -28,8 +28,10 @@ type Cart = {
 	shake: number,
 	pulse: number,
 	spin: number,
-	-- Where the body was on the last frame, to know how far it went.
-	last: Vector3?,
+	-- Where the body was on the last frame, to know how far it went, and whether the drawing must
+	-- be put on it again even if it did not move: its shake just stopped.
+	last: CFrame?,
+	dirty: boolean,
 	trove: Packages.Trove,
 }
 
@@ -67,7 +69,7 @@ local function draw(cart: Cart, body: BasePart, root: Folder)
 		return
 	end
 	local drawing = CartBlocks.build(look, `Cart_{cart.model:GetAttribute("OwnerUserId")}`)
-	cart.body, cart.drawing, cart.last = body, drawing, body.Position
+	cart.body, cart.drawing, cart.last = body, drawing, body.CFrame
 	place(cart, drawing, body)
 	drawing.model.Parent = root
 end
@@ -85,6 +87,7 @@ local function refresh(cart: Cart)
 	cart.awake = cart.model:GetAttribute("Awake") == true
 	if not cart.restless then
 		cart.shake = 0
+		cart.dirty = true
 	end
 	local drawing = cart.drawing
 	if not cart.awake and drawing then
@@ -109,21 +112,26 @@ local function check(root: Folder)
 	end
 end
 
--- Moves one drawn cart on with its body: turns its wheels by how far the body went forward, and
--- runs its shake and its pulse.
+-- Moves one drawn cart on with its body: rolls its wheels by how far the body went forward, and
+-- runs its shake and its pulse. A still, calm cart is left where it is.
 local function follow(cart: Cart, drawing: CartBlocks.Drawing, body: BasePart, seconds: number)
-	local position = body.Position
-	local forward = (position - (cart.last or position)):Dot(body.CFrame.LookVector)
-	cart.spin = (cart.spin + forward / WHEEL_RADIUS) % (2 * math.pi)
-	cart.last = position
-	if cart.restless then
-		cart.shake += seconds * CartLooks.ShakeSpeed
-	end
+	local now = body.CFrame
+	local last = cart.last or now
+	-- Rolling towards the front (-Z) turns the top of a wheel to the front: a negative turn on X.
+	local forward = (now.Position - last.Position):Dot(now.LookVector)
+	cart.spin = (cart.spin - forward / WHEEL_RADIUS) % (2 * math.pi)
+	cart.last = now
 	if cart.awake then
 		cart.pulse += seconds * PULSE_SPEED
 		local alpha = (1 - math.cos(cart.pulse)) / 2
 		CartBlocks.paintRails(drawing, drawing.look.Accent:Lerp(DANGER, alpha))
 	end
+	if cart.restless then
+		cart.shake += seconds * CartLooks.ShakeSpeed
+	elseif now == last and not cart.dirty then
+		return
+	end
+	cart.dirty = false
 	place(cart, drawing, body)
 end
 
@@ -150,7 +158,8 @@ local function track(instance: Instance)
 	if not instance:IsA("Model") or carts[instance] then
 		return
 	end
-	local trove = connections:Extend()
+	-- Its own trove, not one of `connections`: carts come and go with streaming all session.
+	local trove = Trove.new()
 	local cart: Cart = {
 		model = instance,
 		body = nil,
@@ -161,6 +170,7 @@ local function track(instance: Instance)
 		pulse = 0,
 		spin = 0,
 		last = nil,
+		dirty = false,
 		trove = trove,
 	}
 	carts[instance] = cart

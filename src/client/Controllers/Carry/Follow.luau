@@ -97,10 +97,10 @@ local function textAttribute(model: Model, name: string): string?
 	return if type(value) == "string" then value else nil
 end
 
--- Whether `seat` is still on a body in the world.
-local function seated(seat: Attachment?): boolean
+-- The body `seat` is on, while that body is still in the world.
+local function bodyOf(seat: Attachment?): BasePart?
 	local body = if seat then seat.Parent else nil
-	return body ~= nil and body.Parent ~= nil
+	return if body and body:IsA("BasePart") and body.Parent then body else nil
 end
 
 -- Starts drawing `model` in the arms of `carrier`, whose character root is `root`.
@@ -156,7 +156,7 @@ function Follow.check()
 		local root = if entry == nil then rootOf(carrier) else nil
 		if root then
 			pickUp(model, carrier, root, worldRoot)
-		elseif entry and entry.slot and not seated(entry.seat) then
+		elseif entry and entry.slot and bodyOf(entry.seat) == nil then
 			entry.seat = seatOf(entry)
 		end
 	end
@@ -183,9 +183,9 @@ function Follow.step(seconds: number)
 			continue
 		end
 		local seat = entry.seat
-		if seat and seated(seat) then
-			-- Reason: `seated` checked that the seat hangs from a body.
-			entry.drawing:PivotTo((seat.Parent :: BasePart).CFrame * seat.CFrame)
+		local body = bodyOf(seat)
+		if seat and body then
+			entry.drawing:PivotTo(body.CFrame * seat.CFrame)
 			continue
 		end
 		local chest = root.CFrame * CARRY_OFFSET
