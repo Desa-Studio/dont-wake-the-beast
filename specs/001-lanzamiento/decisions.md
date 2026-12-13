@@ -396,7 +396,7 @@ otros dos desarrolladores; R001-T014 ya se construyó sobre ella.
 
 ## D41 · ProfileStore guarda en `PlayerProfiles` con la clave `Player_<UserId>`
 
-Resultado de la prueba técnica de R001-T017, jugada por el usuario en el lugar publicado entre
+Resultado de la prueba técnica de R001-T017, jugada por el usuario (el desarrollador de D40) en el lugar publicado entre
 las 01:00 y las 01:05 UTC del 2026-12-13: [trials/D41-profilestore.md](trials/D41-profilestore.md).
 El usuario confirmó el 2026-12-12 el almacén, la clave y el texto de sesión terminada.
 
@@ -455,7 +455,7 @@ R001-T004, R001-T005, R001-T007 y R001-T017 y en la revisión final de las herra
   resuelve a un archivo del repositorio es una infracción, y un `local` que no es una ruta
   estática no sirve de alias para un `require`.
 - **Regla:** texto vetado en `Rules` y `Config`: `os.clock`, `os.time`, `os.date`, `tick()`,
-  `time()`, `DateTime.now`, `math.random`, `Random.new()` sin semilla, `Instance.new`,
+  `time()`, `DateTime.now`, `math.random`, `math.randomseed`, `Random.new()` sin semilla, `Instance.new`,
   `task.wait`, `task.delay`, `task.spawn`, `task.defer`, `game` y `workspace`.
 - **Regla:** tres reglas más: `placement` (todo archivo de `src/` es un `.luau` dentro de una
   carpeta con capa), `game-project` (`default.project.json` no monta `tests/` ni `DevPackages` ni
@@ -478,7 +478,7 @@ R001-T003, R001-T006, R001-T007, R001-T014 y R001-T018.
   ejecución de Luau de Open Cloud no trae `loadstring` y Jest lo necesita. El juego no lo lleva
   (D45).
 - **Regla:** de los ajustes de Server Authority, `test.project.json` lleva solo
-  `SignalBehavior = Deferred`. Con `AuthorityMode = Server`, o con los otros tres ajustes,
+  `SignalBehavior = Deferred` y `StreamingEnabled`. Con `AuthorityMode = Server`, o con los otros tres ajustes,
   `jest-roblox` termina con «ExecuteRunModeAsync ended the test session early». El modo exacto del
   juego se prueba jugando en Studio.
 - **Regla:** las pruebas de entrada disparan `InputAction` reales con un `InputBinding` de tipo
@@ -552,7 +552,8 @@ Decisión del agente al ejecutar el sprint 1 (registro de ejecución). Reúne lo
 R001-T014, R001-T015, R001-T016, R001-T019 y R001-T020.
 
 - **Regla:** la velocidad del personaje la fija el servidor en el `Humanoid`, fuera de la
-  simulación, y el cliente la predice sin saltos (D40 lo vio a x1,4). Las teclas son datos de
+  simulación, y el cliente la predice sin saltos (D40 lo vio a x1,4). Es una excepción a la regla
+  de D40 de pasar por `BindToSimulation`: no se mueve ni se marca como fallo. Las teclas son datos de
   `Config/Input`. El `InputContext` lo crea el cliente y el servidor no lo ve: si una tarea
   necesita la entrada dentro de la simulación, el servidor crea el `InputContext` bajo cada
   `Player`.
