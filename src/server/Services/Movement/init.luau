@@ -3,8 +3,8 @@
 -- Authority (trial D40) the server sets the speed on the character and every client predicts
 -- with it; a speed a client writes for itself never reaches the server. Every CheckSeconds the
 -- speed follows Rules/MovementRules from the player's Speed, what they carry and whether they
--- sprint; a player who trains stands still on the belt (D71). Watch looks for a move no walk
--- explains (decision D57).
+-- sprint, and whether they stand in mud (Hazards, D80); a player who trains stands still on the
+-- belt (D71). Watch looks for a move no walk explains (decision D57).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -55,7 +55,13 @@ local sprinting: { [Session]: true } = {}
 local failing: { [Session]: true } = {}
 local lastCheck = 0
 -- Reused by every check, so the loop allocates no pace of its own.
-local pace = { speed = NEW_PLAYER_SPEED, weight = 0, sprinting = false, restless = false }
+local pace = {
+	speed = NEW_PLAYER_SPEED,
+	weight = 0,
+	sprinting = false,
+	restless = false,
+	mud = false,
+}
 
 -- Writes the speed of `session` on the character it has now, if it has one.
 local function apply(session: Session)
@@ -73,10 +79,13 @@ local function speedOf(session: Session, treadmill: Context.TreadmillService?): 
 	return if speed >= 0 and speed < math.huge then speed else NEW_PLAYER_SPEED
 end
 
--- The walk factor the rules give the player of `session` now, who carries `load`.
+-- The walk factor the rules give the player of `session` now, who carries `load`: mud slows
+-- anyone, carrying or not. Without Hazards in the context there is no mud.
 local function factorOf(session: Session, load: TripTypes.Load, speed: number): number
+	local hazards: Context.HazardsService? = ctx.Hazards
 	pace.speed, pace.weight, pace.restless = speed, load.weight, load.restless
 	pace.sprinting = sprinting[session] == true
+	pace.mud = hazards ~= nil and hazards.inMud(session)
 	return MovementRules.walkFactor(pace)
 end
 

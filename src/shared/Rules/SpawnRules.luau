@@ -1,7 +1,7 @@
 --!strict
 -- SpawnRules: where the beasts of a biome sleep, which mutation each one is born with, and where
--- its potholes are, from a seed. Along a strip, a share of its length counts from the plaza;
--- across it, x = 0 is the middle.
+-- its potholes and its mud are, from a seed. Along a strip, a share of its length counts from the
+-- plaza; across it, x = 0 is the middle.
 local Biomes = require(script.Parent.Parent.Config.Biomes)
 local Mutations = require(script.Parent.Parent.Config.Mutations)
 local Beast = require(script.Parent.Parent.Types.Beast)
@@ -156,6 +156,30 @@ function SpawnRules.potholes(seed: number, biome: string): { Zone }
 		end
 	end
 	return potholes
+end
+
+-- Returns the mud pools of `biome` (decision D80), or none for a biome without Mud: Count pools of
+-- Width by Depth, each centred on a point drawIn gives between From and To of the strip's length,
+-- from its own generator. A pool that reaches past a side of the strip is cut there, as the
+-- potholes are, so no mud lies beyond the walls. The same seed gives the same pools.
+function SpawnRules.mud(seed: number, biome: string): { Zone }
+	local mud = configOf(biome).Mud
+	if mud == nil then
+		return {}
+	end
+	local edge = WorldLayout.biome(biome).width / 2
+	local rng = SpawnRules.rngFor(seed, biome, "mud")
+	local pools: { Zone } = {}
+	for _ = 1, mud.Count do
+		local center = SpawnRules.drawIn(rng, biome, mud.From, mud.To)
+		local left = math.max(center.x - mud.Width / 2, -edge)
+		local right = math.min(center.x + mud.Width / 2, edge)
+		table.insert(pools, {
+			center = { x = (left + right) / 2, z = center.z },
+			size = { x = right - left, z = mud.Depth },
+		})
+	end
+	return pools
 end
 
 -- Returns the seed the server's randomness starts from: `deps.seed`, or 1 when it has none, as in

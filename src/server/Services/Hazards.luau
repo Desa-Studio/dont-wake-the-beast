@@ -5,7 +5,8 @@
 -- what `deps.humanoidEvents` reports of the character's Humanoid. A step longer than the fastest
 -- player walks in that frame plus Config/World.StepSlackStuds (decision D80), or the first one of
 -- a new character, is a teleport, a push or a respawn and counts nothing, and so does the jump of
--- a player Movement's watch puts back (PutBack).
+-- a player Movement's watch puts back (PutBack). Whether a player stands in mud is asked by
+-- Movement at each of its checks, not every frame: inMud works it out from where they are then.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -47,11 +48,15 @@ Hazards.Bumped = bumped
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
--- The potholes of each biome and the z range they take, from `near` (the plaza side) to `far`: a
--- step wholly on one side of that range meets none of them, so the beast bands between the
--- potholes of two biomes cost no zone check.
+-- The potholes (or the mud) of each biome and the z range they take, from `near` (the plaza side)
+-- to `far`: a step or a spot wholly on one side of that range meets none of them, so the beast
+-- bands between the potholes of two biomes cost no zone check.
 type Corridor = { zones: { WorldLayout.Zone }, near: number, far: number }
 local corridors: { Corridor } = {}
+-- The mud pools of each biome that has them (decision D80), as corridors.
+local mudCorridors: { Corridor } = {}
+-- Reused by inMud, so a check allocates nothing.
+local probe = { x = 0, z = 0 }
 -- Reused by every step, so the frame loop allocates nothing.
 local stepFrom = { x = 0, z = 0 }
 local stepTo = { x = 0, z = 0 }
@@ -189,19 +194,28 @@ local function putBack(session: Session)
 	track.lastZ = if position then position.Z else nil
 end
 
--- Stores dependencies and works out where the potholes of every biome are. Must not yield.
+-- The corridor of `zones`: they and the z range from the nearest edge to the farthest.
+local function corridorOf(zones: { WorldLayout.Zone }): Corridor
+	local corridor: Corridor = { zones = zones, near = -math.huge, far = math.huge }
+	for _, zone in zones do
+		corridor.near = math.max(corridor.near, zone.center.z + zone.size.z / 2)
+		corridor.far = math.min(corridor.far, zone.center.z - zone.size.z / 2)
+	end
+	return corridor
+end
+
+-- Stores dependencies and works out where the potholes and the mud of every biome are. Must not
+-- yield.
 function Hazards.init(context: ServerContext)
 	ctx = context
 	local seed = SpawnRules.seedOf(ctx.deps)
-	corridors = {}
+	corridors, mudCorridors = {}, {}
 	for _, biome in WorldLayout.biomes() do
-		local corridor: Corridor = { zones = SpawnRules.potholes(seed, biome), near = 0, far = 0 }
-		corridor.near, corridor.far = -math.huge, math.huge
-		for _, zone in corridor.zones do
-			corridor.near = math.max(corridor.near, zone.center.z + zone.size.z / 2)
-			corridor.far = math.min(corridor.far, zone.center.z - zone.size.z / 2)
+		table.insert(corridors, corridorOf(SpawnRules.potholes(seed, biome)))
+		local pools = SpawnRules.mud(seed, biome)
+		if #pools > 0 then
+			table.insert(mudCorridors, corridorOf(pools))
 		end
-		table.insert(corridors, corridor)
 	end
 end
 
@@ -212,8 +226,24 @@ function Hazards.start()
 	connections:Connect(ctx.deps.frame, scan)
 end
 
--- Whether the player of `session` stands in mud. None yet: R001-T105 lays the mud (D80).
-function Hazards.inMud(_session: Session): boolean
+-- Whether the player of `session` stands in a mud pool now, edges included (D80): false while
+-- they have no character.
+function Hazards.inMud(session: Session): boolean
+	local position = ctx.Movement.positionOf(session)
+	if position == nil then
+		return false
+	end
+	probe.x, probe.z = position.X, position.Z
+	for _, corridor in mudCorridors do
+		if probe.z > corridor.near or probe.z < corridor.far then
+			continue
+		end
+		for _, pool in corridor.zones do
+			if WorldLayout.inRectangle(probe, pool.center, pool.size) then
+				return true
+			end
+		end
+	end
 	return false
 end
 

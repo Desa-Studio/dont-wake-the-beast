@@ -13,6 +13,8 @@ export type Pace = {
 	read weight: number,
 	read sprinting: boolean,
 	read restless: boolean,
+	-- Whether the player stands in mud (decision D80); nil counts as no mud.
+	read mud: boolean?,
 }
 
 local MovementRules = {}
@@ -47,7 +49,8 @@ function MovementRules.loadFactor(speed: number, weight: number): number
 end
 
 -- Returns the factor of the base speed a player walks at: Speed, weight, Sprint and a restless
--- beast together, kept within [MinFactor, MaxFactor].
+-- beast together, kept within [MinFactor, MaxFactor]. Mud then takes MudSlow of that, after the
+-- cap, so that it takes the same share of the top speed, and never below MinFactor (D80).
 function MovementRules.walkFactor(pace: Pace): number
 	local factor = MovementRules.speedFactor(pace.speed)
 		* MovementRules.loadFactor(pace.speed, pace.weight)
@@ -57,7 +60,11 @@ function MovementRules.walkFactor(pace: Pace): number
 	if pace.restless then
 		factor *= 1 - Trip.RestlessSlow
 	end
-	return math.clamp(factor, Movement.MinFactor, Movement.MaxFactor)
+	factor = math.clamp(factor, Movement.MinFactor, Movement.MaxFactor)
+	if pace.mud then
+		factor = math.max(factor * (1 - Trip.MudSlow), Movement.MinFactor)
+	end
+	return factor
 end
 
 -- Returns the studs per second of a player who walks without Sprint.

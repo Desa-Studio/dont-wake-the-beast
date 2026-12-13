@@ -97,8 +97,8 @@ local Biomes: { [string]: BiomeConfig } = {
 		RespawnShift = 20,
 	}),
 	-- Starting values (decision D78): the bands of Meadow, and four rows of potholes in the middle
-	-- of the strip, as each biome keeps the hazards of the ones before it (spec). Its mud comes
-	-- with R001-T105.
+	-- of the strip, as each biome keeps the hazards of the ones before it (spec), and 16 pools of
+	-- mud: a straight walk across the strip meets a little more than one of them (decision D80).
 	Swamp = table.freeze({
 		Length = 400,
 		Color = Color3.fromRGB(95, 120, 90),
@@ -118,6 +118,13 @@ local Biomes: { [string]: BiomeConfig } = {
 		}),
 		EdgeMargin = 8,
 		RespawnShift = 20,
+		Mud = table.freeze({
+			Count = 16,
+			From = 0.05,
+			To = 0.95,
+			Width = 30,
+			Depth = 14,
+		}),
 	}),
 }
 table.freeze(Biomes)

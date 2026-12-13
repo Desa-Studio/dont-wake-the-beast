@@ -265,3 +265,22 @@ describe("SpawnRules in Swamp", function()
 		expect(rowCount).toBe(4)
 	end)
 end)
+
+describe("SpawnRules.mud", function()
+	it("lays 16 mud pools inside Swamp and none in Meadow", function()
+		local swamp, mud = WorldLayout.biome("Swamp"), assert(Biomes.Swamp.Mud, "Swamp has mud")
+		local pools = SpawnRules.mud(1, "Swamp")
+		for _, pool in pools do
+			local along = (-pool.center.z - swamp.start) / swamp.length
+			expect(along >= mud.From and along <= mud.To).toBe(true)
+			-- Cut by the sides of the strip, as the potholes are.
+			expect(math.abs(pool.center.x) + pool.size.x / 2 <= swamp.width / 2 + 1e-9).toBe(true)
+			expect(pool.size.z).toBe(mud.Depth)
+		end
+
+		expect(#pools).toBe(16)
+		expect(SpawnRules.mud(1, "Swamp")).toEqual(pools)
+		expect(SpawnRules.mud(2, "Swamp")).never.toEqual(pools)
+		expect(SpawnRules.mud(1, "Meadow")).toEqual({})
+	end)
+end)

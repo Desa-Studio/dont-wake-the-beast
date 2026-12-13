@@ -91,6 +91,50 @@ describe("MovementRules.walkFactor", function()
 	end)
 end)
 
+-- `base` with the mud of decision D80.
+local function inMud(base: MovementRules.Pace): MovementRules.Pace
+	return {
+		speed = base.speed,
+		weight = base.weight,
+		sprinting = base.sprinting,
+		restless = base.restless,
+		mud = true,
+	}
+end
+
+describe("MovementRules.walkFactor in mud", function()
+	it("takes 40 % of the pace in mud", function()
+		-- Speed 2000 with 50 of weight walks at 2 × 5/6: well inside the range of the factor.
+		local loaded = pace(2000, 50, false, false)
+		local factor = MovementRules.walkFactor(loaded)
+
+		expect(MovementRules.walkFactor(inMud(loaded))).toBeCloseTo(factor * 0.6, DIGITS)
+	end)
+
+	it("takes 40 % of the top speed, after the cap", function()
+		-- A sprinter far above MaxFactor before the cap walks at 3; mud leaves 1.8, not 0.6 × 4.2.
+		expect(MovementRules.walkFactor(inMud(pace(1e9, 0, true, false)))).toBeCloseTo(1.8, DIGITS)
+	end)
+
+	it("never slows a player in mud below 35 %", function()
+		expect(MovementRules.walkFactor(inMud(pace(0, 1000, false, true)))).toBe(0.35)
+	end)
+
+	it("keeps the pace of a Pace without mud", function()
+		local loaded = pace(2000, 50, true, true)
+		local dry: MovementRules.Pace = {
+			speed = 2000,
+			weight = 50,
+			sprinting = true,
+			restless = true,
+			mud = false,
+		}
+
+		expect(MovementRules.walkFactor(dry)).toBe(MovementRules.walkFactor(loaded))
+		expect(MovementRules.walkFactor(loaded)).toBeCloseTo(2 * (5 / 6) * 1.4 * 0.85, DIGITS)
+	end)
+end)
+
 describe("MovementRules.estimateSleep", function()
 	it("estimates the Sleep left on arrival", function()
 		expect(MovementRules.estimateSleep(0, 8, 1.8, 200)).toBeCloseTo(75.54, 2)
