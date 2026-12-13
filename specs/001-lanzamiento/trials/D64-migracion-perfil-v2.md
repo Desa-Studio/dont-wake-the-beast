@@ -9,6 +9,13 @@
   nueva, el saldo y `settledAt`; y al volver en otro servidor el saldo es el mismo.
 - **Recoge:** el aplazado del sprint 1 «Repetir el ensayo de guardado con conteos y permiso de
   revisiones» (ver [D41-profilestore.md](D41-profilestore.md), «Lo que no se vio»).
+- **Encadenado con D74:** el ensayo del perfil versión 3
+  ([D74-migracion-perfil-v3.md](D74-migracion-perfil-v3.md)) va detrás de este. Si este no está
+  terminado cuando se publique en staging una versión con R001-T046 (perfil versión 3), ya no se
+  puede seguir: publicar la versión 24 queda prohibido y el perfil versión 1 pasa a la 3 en una
+  carga. Entonces lo cubre el camino B de D74: su paso 1 es el paso 1 de este ensayo (se anota en
+  «Lecturas», abajo) y su paso 3 incluye la entrega y el cobro de este. Lo único que no se ve es un
+  perfil versión 2 guardado por la versión 24, y se anota en «Lo que no se vio».
 
 ## Antes de empezar
 
