@@ -11,7 +11,6 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
-local Failure = require(ReplicatedStorage.Shared.Infra.Failure)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
@@ -82,8 +81,8 @@ local function breakCart(session: Session, state: State)
 end
 
 -- One pass over the cart of `session` at `at`: a cage that ran out breaks it, the own delivery zone
--- fills it, and a broken one counts down from its owner's arrival at the plot.
-local function checkOne(session: Session, state: State, at: number)
+-- fills it, and, when `due`, a broken one counts down from its owner's arrival at the plot.
+local function checkOne(session: Session, state: State, at: number, due: boolean)
 	if state.mode == "out" then
 		if CartRules.emptyAt(state.cage) <= at then
 			breakCart(session, state)
@@ -95,7 +94,7 @@ local function checkOne(session: Session, state: State, at: number)
 			state.cage = Body.cageOf(state, state.cageMax, state.cage.rate)
 			publish(session, state)
 		end
-	elseif state.mode == "broken" then
+	elseif state.mode == "broken" and due then
 		if state.repairAt == nil and Body.onOwnPlot(session) then
 			state.repairAt = CartRules.repairAt(at)
 			publish(session, state)
@@ -105,23 +104,22 @@ local function checkOne(session: Session, state: State, at: number)
 	end
 end
 
--- The one loop of the module, every CheckSeconds: a session that throws is counted and the others
--- go on.
+-- The one loop of the module. A cart that is out is looked at every frame, so its cage is decided
+-- on the frame its owner reaches the zone, whichever of Carts and Trip runs first; a broken one
+-- every CheckSeconds. A session that throws is counted and the others go on.
 local function check()
 	local clock = ctx.deps.clock()
-	if clock - lastCheck < CartsConfig.CheckSeconds then
-		return
+	local due = clock - lastCheck >= CartsConfig.CheckSeconds
+	if due then
+		lastCheck = clock
 	end
-	lastCheck = clock
 	debug.profilebegin(SCOPE)
 	local at = Body.now()
 	for session, state in carts do
-		local failure = Failure.of(function()
-			checkOne(session, state, at)
-		end)
-		if failure then
+		local ok, problem = pcall(checkOne, session, state, at, due)
+		if not ok then
 			Log.count(SCOPE, "check_failed")
-			Log.warn(SCOPE, failure)
+			Log.warn(SCOPE, tostring(problem))
 		end
 	end
 	debug.profileend()

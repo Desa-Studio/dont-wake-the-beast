@@ -5,6 +5,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -75,7 +77,7 @@ describe("Trip with the cart out", function()
 	end)
 
 	it("keeps an awake beast in the cart until it is calmed", function()
-		local _, session = CartSteps.enter(h, A)
+		local player, session = CartSteps.enter(h, A)
 		local awake = CartSteps.capture(h, session)
 		ServerHarness.run(h, 30)
 		CartSteps.capture(h, session)
@@ -83,6 +85,7 @@ describe("Trip with the cart out", function()
 
 		CartSteps.home(h, session)
 		expect(h.ctx.Trip.cargoOf(session)).toEqual({ awake })
+		expect(ServerHarness.lastState(h, player, "fullPen")).toBeNil()
 		ServerHarness.run(h, 1)
 		expect(h.ctx.Trip.cargoOf(session)).toEqual({ awake })
 		expect(ServerHarness.act(h, session, "CalmStart", {}).ok).toBe(true)
@@ -90,6 +93,43 @@ describe("Trip with the cart out", function()
 
 		expect(h.ctx.Trip.cargoOf(session)).toEqual({})
 		expect(#h.ctx.Pen.entriesOf(session)).toBe(2)
+	end)
+end)
+
+describe("Trip with the cart out at a full pen", function()
+	it("offers the sleeping beast for the full pen, never the awake one", function()
+		local player, session = CartSteps.enter(h, A, { beasts = PenSteps.beasts(10, COMMON) })
+		local awake = CartSteps.capture(h, session)
+		ServerHarness.run(h, 30)
+		CartSteps.capture(h, session)
+		CartSteps.untilAwake(h, session, 1)
+		CartSteps.home(h, session)
+
+		expect(ServerHarness.lastState(h, player, "fullPen")).toEqual({ species = COMMON })
+		local sold =
+			ServerHarness.act(h, session, "ResolveFullPen", { index = 0, species = COMMON })
+
+		expect(sold.ok).toBe(true)
+		expect(h.ctx.Trip.cargoOf(session)).toEqual({ awake })
+	end)
+
+	it("delivers nothing from a cart whose cage is spent", function()
+		local _, session = CartSteps.enter(h, A)
+		local beastId = CartSteps.capture(h, session)
+		local view = CartSteps.view(h, session)
+		local spent: CartTypes.CartView = {
+			index = view.index,
+			slots = view.slots,
+			mode = view.mode,
+			cage = CartRules.cageStart(0, h.clock:now(), 0),
+			cageMax = view.cageMax,
+		}
+		-- Carts breaks the cart on its own check; Trip must not deliver from it meanwhile.
+		jest.spyOn(h.ctx.Carts, "viewOf").mockReturnValue(spent)
+
+		CartSteps.home(h, session)
+
+		expect(h.ctx.Trip.cargoOf(session)).toEqual({ beastId })
 	end)
 end)
 

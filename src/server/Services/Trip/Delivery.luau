@@ -99,6 +99,16 @@ local function deliverOne(session: Session, beastId: string): boolean
 	return true
 end
 
+-- The first beast `session` carries that may go into the pen: an awake one stays in the cart.
+local function firstAsleep(session: Session): string?
+	for _, beastId in Meters.ids(session) do
+		if not Meters.isAwake(session, beastId) then
+			return beastId
+		end
+	end
+	return nil
+end
+
 -- Moves what `session` carries into its pen, as far as it has room, and asks for a save. An awake
 -- beast in the cart does not go in: it waits there until a Calm puts it back to sleep (D77).
 local function deliver(session: Session)
@@ -178,7 +188,7 @@ function Delivery.check(session: Session, position: Vector3?)
 		Calm.refill(session)
 		deliver(session)
 	end
-	setWaiting(session, if inside then Meters.ids(session)[1] else nil)
+	setWaiting(session, if inside then firstAsleep(session) else nil)
 end
 
 -- The handler of ResolveFullPen { index, species, mutation }, in the own delivery zone, as the
@@ -194,7 +204,7 @@ function Delivery.resolve(session: Session, args: ActionArgs): ActionResult
 	end
 	local beastId = waiting[session]
 	local entry = if beastId then carriedEntry(session, beastId) else nil
-	if beastId == nil or entry == nil then
+	if beastId == nil or entry == nil or Meters.isAwake(session, beastId) then
 		return Result.fail("nothing_waiting")
 	end
 	local expected: Economy.PenEntry = { species = args.species, mutation = args.mutation }

@@ -141,7 +141,7 @@ local function check()
 				escape(session, beastId)
 			end
 		end
-		Delivery.check(session, position)
+		Delivery.check(session, if Cage.spent(session) then nil else position)
 	end
 	Calm.check()
 	debug.profileend()
@@ -177,11 +177,11 @@ local function dropAll(session: Session, wakeful: boolean)
 end
 
 -- The player of `session` died: their Calm and their capture end without spending, and their
--- cargo stays where they fell.
+-- cargo stays where they fell; an awake beast of their cart runs (spec, «Bestias sueltas»).
 local function died(session: Session)
 	Calm.drop(session)
 	Capture.forget(session)
-	dropAll(session, false)
+	dropAll(session, true)
 end
 
 -- Follows `session`: what it carries stays behind, loose and asleep, when the player dies or
@@ -269,6 +269,7 @@ end
 -- Ends the trip of `session` as cancelled: what the player carries disappears, it is not left
 -- loose.
 function Trip.cancel(session: Session)
+	Cage.forget(session)
 	local ids = Meters.clear(session)
 	for _, beastId in ids do
 		ctx.Beasts.apply(beastId, "Cancelled")

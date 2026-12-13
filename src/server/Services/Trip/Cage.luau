@@ -58,6 +58,14 @@ function Cage.loadOf(session: Session): TripTypes.Load
 	return { weight = CartRules.loadWeight(load.weight), restless = load.restless }
 end
 
+-- Whether the cage of the cart `session` pulls ran out: Carts breaks it on its own check, and
+-- meanwhile nothing in it goes into the pen.
+function Cage.spent(session: Session): boolean
+	local carts = cartsOf()
+	local view = if carts and carts.isOut(session) then carts.viewOf(session) else nil
+	return view ~= nil and CartRules.emptyAt(view.cage) <= Meters.now()
+end
+
 -- One check of Trip with the cart of `session` out and `awakeIds` awake in it, in cargo order:
 -- when the awake ones change, the other bars drain faster or back at their pace and the cage loses
 -- what they take; the cart shows whether anything is restless or awake.

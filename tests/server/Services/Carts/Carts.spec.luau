@@ -178,25 +178,6 @@ describe("Carts break", function()
 		expect(ended).toEqual({ "lost" })
 		expect(h.ctx.Trip.cargoOf(session)).toEqual({})
 	end)
-
-	it(
-		"a death with an awake beast in the cart stops the cage and leaves the cart whole",
-		function()
-			local player, session = CartSteps.enter(h, A)
-			CartSteps.capture(h, session)
-			CartSteps.untilAwake(h, session, 1)
-
-			ServerHarness.die(h, player)
-			ServerHarness.run(h, 0.4)
-
-			local view = CartSteps.view(h, session)
-			expect({ view.mode, view.cage.rate, #h.ctx.Trip.cargoOf(session) }).toEqual({
-				"out",
-				0,
-				0,
-			})
-		end
-	)
 end)
 
 describe("Carts cage at the delivery zone", function()
