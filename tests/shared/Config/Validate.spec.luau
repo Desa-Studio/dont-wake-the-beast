@@ -4,6 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
+local Economy = require(ReplicatedStorage.Shared.Config.Economy)
+local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 
 local describe = JestGlobals.describe
@@ -50,6 +52,15 @@ describe("Validate.species, each entry", function()
 		expect(problems[1]).toMatch("Lava")
 	end)
 
+	it("refuses a species whose coins per second is not a whole number", function()
+		local odd = species("odd", "Common", 1)
+		odd.coinsPerSecond = 1.5
+
+		expect(Validate.species(asList({ odd }))).toEqual({
+			"species odd: coinsPerSecond must be a whole number",
+		})
+	end)
+
 	it("names an entry that is not a species", function()
 		local list: { any } = { 5, species("ok", "Common", 1), true }
 
@@ -83,6 +94,50 @@ describe("Validate.species, between entries", function()
 		expect(#problems).toBe(1)
 		expect(problems[1]).toMatch("twin")
 	end)
+end)
+
+-- The game's mutations with `name` replaced by `entry` (nil drops it); a test breaks what it needs.
+local function mutationsWith(name: string, entry: { [string]: any }?): any
+	local copy: { [string]: any } = table.clone(Mutations) :: any
+	copy[name] = entry
+	return copy
+end
+
+describe("Validate.mutations and Validate.economy", function()
+	it("passes the game's own Economy and Mutations", function()
+		expect(Validate.mutations(Mutations)).toEqual({})
+		expect(Validate.economy(Economy)).toEqual({})
+	end)
+
+	it("refuses mutation chances that add up to 1 or more", function()
+		local greedy = mutationsWith("Golden", { Chance = 0.99, Coins = 2 })
+
+		expect(Validate.mutations(greedy)).toEqual({
+			"mutations: the chances add up to 1 or more",
+		})
+	end)
+
+	it("names a missing mutation and one that does not multiply the coins", function()
+		local problems = Validate.mutations(mutationsWith("Crystal", nil))
+		local flat = Validate.mutations(mutationsWith("Shadow", { Chance = 0.002, Coins = 1 }))
+
+		expect(problems).toEqual({ "mutation Crystal: is missing" })
+		expect(flat).toEqual({ "mutation Shadow: Coins must be above 1" })
+	end)
+
+	it(
+		"refuses an Economy number that is not positive, and a pen that starts above its max",
+		function()
+			local broken: any = table.clone(Economy)
+			broken.SellSeconds = 0
+			broken.PenStart = 40
+
+			expect(Validate.economy(broken)).toEqual({
+				"economy: SellSeconds is missing or not a positive number",
+				"economy: PenStart must not be above PenMax",
+			})
+		end
+	)
 end)
 
 describe("Validate.all and Validate.assert", function()
