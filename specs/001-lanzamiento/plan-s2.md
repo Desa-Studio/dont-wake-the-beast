@@ -853,6 +853,8 @@ Archivos que dos líneas podrían tocar a la vez, y quién los toca:
     baja y una carga menos. Si el que calma se mueve, sale o pulsa `CalmCancel`, o el destino sale
     o se aleja más de `CalmDistance`, se cancela sin gastar y las barras se reanudan (la muerte la
     añade R001-T028).
+    El servicio guarda por barra su `baseRate` y un contador de causas que la detienen, y aplica
+    cada cambio del contador con `SleepRules.hold(state, now, baseRate, holds)`.
   - Con la carga vacía otra vez, `TripEnded` con `"delivered"`, `"lost"` o `"cancelled"`.
   - `Trip.cancel(session)` aplica `Cancelled` a cada bestia de la carga (desaparece, no queda
     suelta) y termina el viaje.

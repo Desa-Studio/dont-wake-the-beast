@@ -5,6 +5,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+
+type SleepState = TripTypes.SleepState
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -24,6 +27,12 @@ describe("SleepRules.meterAt", function()
 
 	it("reads the value at a moment before at, as a client behind the server", function()
 		expect(meterAt(start(100, 10, 2), 5)).toBe(100)
+	end)
+
+	it("starts no higher than SleepMax and no lower than 0", function()
+		expect(start(150, 0, 2).value).toBe(100)
+		expect(SleepRules.emptyAt(start(150, 0, 2))).toBe(50)
+		expect(start(-5, 0, 2).value).toBe(0)
 	end)
 end)
 
@@ -45,6 +54,12 @@ describe("SleepRules.bump and calm", function()
 	it("calm never goes above 100", function()
 		expect(SleepRules.calm(start(80, 0, 0), 0).value).toBe(100)
 	end)
+
+	it("refuses a negative loss", function()
+		expect(function()
+			SleepRules.bump(start(90, 0, 0), 0, -20)
+		end).toThrow("loss")
+	end)
 end)
 
 describe("SleepRules.pause, resume and emptyAt", function()
@@ -61,6 +76,63 @@ describe("SleepRules.pause, resume and emptyAt", function()
 	it("empties at the moment the bar reaches 0, and never while paused", function()
 		expect(SleepRules.emptyAt(start(100, 10, 2))).toBe(60)
 		expect(SleepRules.emptyAt(SleepRules.pause(start(100, 0, 2), 0))).toBe(math.huge)
+	end)
+
+	it("a bump on a paused bar takes the loss and leaves it paused", function()
+		local paused = SleepRules.pause(start(100, 0, 2), 10)
+
+		expect(SleepRules.bump(paused, 20, 8)).toEqual({ value = 72, at = 20, rate = 0 })
+	end)
+
+	it("a calm on a paused bar adds CalmGain and leaves it paused", function()
+		local paused = SleepRules.pause(start(50, 0, 2), 10)
+
+		expect(SleepRules.calm(paused, 20)).toEqual({ value = 65, at = 20, rate = 0 })
+	end)
+end)
+
+-- Holds a bar that falls 2 per second: the service's count of causes that stop it (D58).
+local function hold(state: SleepState, now: number, holds: number): SleepState
+	return SleepRules.hold(state, now, 2, holds)
+end
+
+describe("SleepRules.hold", function()
+	it("keeps a bar stopped in the delivery zone after a Calm in it ends", function()
+		local zone = hold(start(50, 0, 2), 10, 1) -- 30 at t=10
+		local calming = hold(zone, 11, 2)
+		local calmed = hold(SleepRules.calm(calming, 13), 13, 1)
+
+		expect(meterAt(calmed, 14)).toBe(65)
+		expect(calmed.rate).toBe(0)
+	end)
+
+	it("keeps a bar stopped while two Calms overlap and resumes it after the last", function()
+		local first = hold(start(100, 0, 2), 10, 1) -- 80 at t=10
+		local firstEnds = hold(hold(first, 11, 2), 12, 1)
+		local lastEnds = hold(firstEnds, 13, 0)
+
+		expect(meterAt(firstEnds, 12.5)).toBe(80)
+		expect(meterAt(lastEnds, 15)).toBe(76)
+	end)
+
+	it("resumes at baseRate from the moment the last hold is released", function()
+		local held = SleepRules.hold(start(100, 0, 2), 10, 3, 1)
+
+		expect(meterAt(SleepRules.hold(held, 500, 3, 0), 510)).toBe(50)
+	end)
+
+	it("changes nothing when called again with the same holds", function()
+		local held = hold(start(100, 0, 2), 10, 1)
+		local running = start(100, 0, 2)
+
+		expect(hold(held, 20, 1)).toEqual({ value = 80, at = 10, rate = 0 })
+		expect(hold(running, 20, 0)).toEqual({ value = 100, at = 0, rate = 2 })
+	end)
+
+	it("refuses a negative hold count", function()
+		expect(function()
+			hold(start(100, 0, 2), 10, -1)
+		end).toThrow("holds")
 	end)
 end)
 
@@ -82,6 +154,12 @@ describe("SleepRules.stateOf and rateFor", function()
 			SleepRules.rateFor(2, -0.1)
 		end).toThrow("reduction")
 	end)
+
+	it("refuses a negative drain, which would make the bar grow", function()
+		expect(function()
+			SleepRules.rateFor(-2, 0)
+		end).toThrow("drain")
+	end)
 end)
 
 describe("SleepRules.lowest and immutability", function()
@@ -90,6 +168,12 @@ describe("SleepRules.lowest and immutability", function()
 
 		expect(SleepRules.lowest(states, 5)).toBe(3)
 		expect(SleepRules.lowest({}, 5)).toBeNil()
+	end)
+
+	it("picks the first of two equal bars", function()
+		local states = { start(70, 0, 0), start(40, 0, 0), start(40, 0, 0) }
+
+		expect(SleepRules.lowest(states, 5)).toBe(2)
 	end)
 
 	it("returns new states and leaves the given one untouched", function()

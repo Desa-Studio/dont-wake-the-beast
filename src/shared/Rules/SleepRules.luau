@@ -13,9 +13,10 @@ local function make(value: number, at: number, rate: number): SleepState
 	return table.freeze({ value = value, at = at, rate = rate })
 end
 
--- A bar holding `value` at `now` that falls by `rate` points per second.
+-- A bar holding `value` (kept between 0 and SleepMax) at `now` that falls by `rate` points per
+-- second.
 function SleepRules.start(value: number, now: number, rate: number): SleepState
-	return make(value, now, rate)
+	return make(math.clamp(value, 0, Trip.SleepMax), now, rate)
 end
 
 -- The bar at `now`, between 0 and SleepMax. A moment before `state.at` (a client behind the
@@ -25,8 +26,11 @@ function SleepRules.meterAt(state: SleepState, now: number): number
 	return math.clamp(state.value - state.rate * elapsed, 0, Trip.SleepMax)
 end
 
--- The bar after a bump at `now` that takes `loss` points, never below 0.
+-- The bar after a bump at `now` that takes `loss` points (0 or more), never below 0.
 function SleepRules.bump(state: SleepState, now: number, loss: number): SleepState
+	if not (loss >= 0) then
+		error(`SleepRules.bump: loss must be 0 or more, got {loss}`)
+	end
 	local value = math.max(0, SleepRules.meterAt(state, now) - loss)
 	return make(value, now, state.rate)
 end
@@ -47,8 +51,30 @@ function SleepRules.resume(state: SleepState, now: number, rate: number): SleepS
 	return make(SleepRules.meterAt(state, now), now, rate)
 end
 
--- The drain of a species slowed by `reduction` (Soft Grip), which must be in [0, 1).
+-- The bar given how many causes stop it at `now` (the own delivery zone, each Calm on it: D58):
+-- stopped while `holds` is above 0, falling by `baseRate` from `now` once it is 0. A call that
+-- does not change whether the bar is stopped returns the same state.
+function SleepRules.hold(
+	state: SleepState,
+	now: number,
+	baseRate: number,
+	holds: number
+): SleepState
+	if not (holds >= 0) then
+		error(`SleepRules.hold: holds must be 0 or more, got {holds}`)
+	end
+	local rate = if holds > 0 then 0 else baseRate
+	if state.rate == rate then
+		return state
+	end
+	return SleepRules.resume(state, now, rate)
+end
+
+-- The drain of a species (0 or more) slowed by `reduction` (Soft Grip), which must be in [0, 1).
 function SleepRules.rateFor(drain: number, reduction: number): number
+	if not (drain >= 0) then
+		error(`SleepRules.rateFor: drain must be 0 or more, got {drain}`)
+	end
 	if not (reduction >= 0 and reduction < 1) then
 		error(`SleepRules.rateFor: reduction must be in [0, 1), got {reduction}`)
 	end
