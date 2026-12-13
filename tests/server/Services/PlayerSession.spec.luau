@@ -21,6 +21,7 @@ type Session = Context.Session
 local PROFILE: Profile.Profile = { version = 1, createdAt = 0, beasts = {} }
 
 local PlayerSession: Context.PlayerSessionService
+local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
 local players: FakePlayers.FakePlayers
 
 -- Boots the service against the fake server, the way Main does against the real one.
@@ -48,6 +49,7 @@ beforeEach(function()
 	-- The service keeps its state in the module, so every test loads a fresh copy.
 	jest.resetModules()
 	PlayerSession = require(ServerScriptService.Server.Services.PlayerSession)
+	Log = require(ReplicatedStorage.Shared.Infra.Log)
 	players = FakePlayers.new()
 end)
 
@@ -219,5 +221,29 @@ describe("PlayerSession when a player leaves", function()
 
 		expect(stateSeen).toBe("closing")
 		expect(cleanedSeen).toBe(false)
+	end)
+end)
+
+describe("PlayerSession when a cleanup throws", function()
+	it("counts and warns a cleanup that throws, and the player still leaves", function()
+		boot()
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local player = players:join(406)
+		-- An object whose Destroy throws: Trove runs a cleanup function in its own thread, but calls
+		-- an object's Destroy in its own, so that error reaches whoever destroys the trove.
+		-- Reason: Trove's `T & Trackable` parameter rejects a plain table literal under the new solver.
+		local breaking: any = {
+			Destroy = function()
+				error("a cleanup that breaks")
+			end,
+		}
+		sessionOf(player).trove:Add(breaking)
+
+		players:leave(player)
+
+		expect(Log.counter("PlayerSession", "cleanup_failed")).toBe(1)
+		expect(warn).toHaveBeenCalledTimes(1)
+		expect(PlayerSession.get(player)).toBeNil()
+		expect(PlayerSession.all()).toEqual({})
 	end)
 end)

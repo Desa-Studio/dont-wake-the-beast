@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
@@ -12,6 +13,8 @@ local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Signal<T...> = Packages.Signal<T...>
+
+local SCOPE = "PlayerSession"
 
 -- A session as its owner holds it. The peers see it as Context.Session, where `profile` and
 -- `state` are read-only: this module is the only one that writes them.
@@ -67,7 +70,13 @@ local function close(player: Player)
 	session.state = "closing"
 	sessionClosing:Fire(session)
 	sessions[player] = nil
-	session.trove:Destroy()
+	-- A cleanup that throws stops the ones after it (Trove does not go on); the session is closed
+	-- all the same, and the failure is counted so that it shows.
+	local ok, failure = pcall(session.trove.Destroy, session.trove)
+	if not ok then
+		Log.count(SCOPE, "cleanup_failed")
+		Log.warn(SCOPE, `a cleanup of user {session.userId} failed: {tostring(failure)}`)
+	end
 end
 
 -- Stores the players service. Must not yield.

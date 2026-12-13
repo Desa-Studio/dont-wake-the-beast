@@ -45,10 +45,28 @@ local function kick(session: Session, message: string)
 	end
 end
 
--- One attempt to start the profile session of `key`. Returns nil when the store could not start
--- it, when the attempt ran out of time or when the player left meanwhile. Yields.
-local function startSession(session: Session, key: string): StoredProfile?
-	local deadline = ctx.deps.clock() + Config.LoadAttemptSeconds
+-- Whether a load still has a reason to go on: the player is waiting for it and the store will
+-- still start sessions. A closing store answers nil to every start.
+local function loadWanted(session: Session): boolean
+	return session.state == "loading" and not store.IsClosing
+end
+
+-- Ends a load that has no reason to go on: returns false, and does nothing, while it has one.
+-- A player still waiting while the server closes goes out with the closing message.
+local function dropUnwanted(session: Session): boolean
+	if loadWanted(session) then
+		return false
+	end
+	if session.state == "loading" then
+		kick(session, Config.ServerClosingMessage)
+	end
+	return true
+end
+
+-- One attempt to start the profile session of `key`, which has until `deadline`. Returns nil when
+-- the store could not start it, when the attempt ran out of time or when the player left
+-- meanwhile. Yields.
+local function startSession(session: Session, key: string, deadline: number): StoredProfile?
 	-- The store keeps trying for as long as this returns false, and gives the profile back by
 	-- itself when it turns true after the session was already taken.
 	local function cancel(): boolean
@@ -83,27 +101,57 @@ local function prepare(session: Session, stored: StoredProfile): Profile.Profile
 	return profile
 end
 
--- Hands the loaded profile to the session and ties the profile session to the player's stay.
-local function adopt(session: Session, stored: StoredProfile, profile: Profile.Profile)
-	profiles[session] = stored
-	if not ctx.PlayerSession.markReady(session, profile) then
-		-- The player left while the store was answering: nobody will play with this profile.
-		release(session)
-		return
-	end
-	local connection = stored.OnSessionEnd:Connect(function()
-		-- The store ended the session without this module asking: another server took the
-		-- profile, or the server is closing. From here on nothing the player does would be saved.
+-- Listens for the store ending the profile session of `session` without this module asking, and
+-- sends the player out with the message of its cause. Returns a function that stops listening.
+local function watchEnd(session: Session, stored: StoredProfile): () -> ()
+	-- The real store does not always say why (it may find out at a save that another server took
+	-- the profile), so anything but "Shutdown" reads as the profile having moved.
+	local lastSave: Context.LastSaveReason? = nil
+	local onLastSave = stored.OnLastSave:Connect(function(reason: Context.LastSaveReason)
+		lastSave = reason
+	end)
+	local onSessionEnd = stored.OnSessionEnd:Connect(function()
+		-- From here on nothing the player does would be saved.
 		profiles[session] = nil
 		Log.count(SCOPE, "session_ended")
-		kick(session, Config.SessionEndedMessage)
+		local closing = lastSave == "Shutdown"
+		kick(session, if closing then Config.ServerClosingMessage else Config.SessionMovedMessage)
 	end)
+	return function()
+		onLastSave:Disconnect()
+		onSessionEnd:Disconnect()
+	end
+end
+
+-- Hands the loaded profile to the session and ties the profile session to the player's stay.
+local function adopt(session: Session, stored: StoredProfile, profile: Profile.Profile)
+	if session.state ~= "loading" then
+		-- The player left while the store was answering: nobody will play with this profile.
+		stored:EndSession()
+		return
+	end
+	profiles[session] = stored
+	local unwatch = watchEnd(session, stored)
+	-- Registered before markReady: a listener of SessionReady may already send the player out.
 	-- Runs after every listener of SessionClosing, so what they write on the way out is saved.
 	-- It stops listening first: the end it asks for itself is not news.
-	session.trove:Add(function()
-		connection:Disconnect()
+	local function cleanUp()
+		unwatch()
 		release(session)
-	end)
+	end
+	session.trove:Add(cleanUp)
+	if not ctx.PlayerSession.markReady(session, profile) then
+		cleanUp()
+	end
+end
+
+-- Waits Config.LoadRetrySeconds before the next attempt, frame by frame on the server clock, so a
+-- test moves it with its fake clock. Stops early once the load is no longer wanted.
+local function waitToRetry(session: Session)
+	local retryAt = ctx.deps.clock() + Config.LoadRetrySeconds
+	while loadWanted(session) and ctx.deps.clock() < retryAt do
+		task.wait()
+	end
 end
 
 -- Loads the profile of `session`, in up to Config.LoadAttempts attempts, and makes the session
@@ -112,8 +160,9 @@ end
 -- profile session that nobody holds.
 local function load(session: Session)
 	local key = string.format(Config.KeyFormat, session.userId)
-	for _ = 1, Config.LoadAttempts do
-		local stored = startSession(session, key)
+	for attempt = 1, Config.LoadAttempts do
+		local deadline = ctx.deps.clock() + Config.LoadAttemptSeconds
+		local stored = startSession(session, key, deadline)
 		if stored then
 			local profile = prepare(session, stored)
 			if profile then
@@ -125,10 +174,17 @@ local function load(session: Session)
 			end
 			return
 		end
-		if session.state ~= "loading" then
+		if dropUnwanted(session) then
 			return
 		end
 		Log.count(SCOPE, "load_attempt_failed")
+		-- An attempt that used up its time already waited; one that failed at once waits here.
+		if attempt < Config.LoadAttempts and ctx.deps.clock() < deadline then
+			waitToRetry(session)
+			if dropUnwanted(session) then
+				return
+			end
+		end
 	end
 	Log.count(SCOPE, "load_failed")
 	Log.warn(SCOPE, `gave up loading the profile of user {session.userId}`)
@@ -141,9 +197,11 @@ function Persistence.init(context: ServerContext)
 	store = assert(context.deps.profileStore, "Persistence: deps.profileStore is missing")
 end
 
--- Starts loading the profile of every session, the ones already open included. The store closes
--- every profile session by itself when the server closes (vendor/ProfileStore.luau binds to the
--- close of the server), so this module binds nothing: it hears each end through OnSessionEnd.
+-- Starts loading the profile of every session, the ones already open included. This module binds
+-- nothing to the close of the server: the store does (vendor/ProfileStore.luau). On a live server
+-- its BindToClose ends every profile session with a last save, and this module hears each end
+-- through OnLastSave and OnSessionEnd. In Studio without DataStore access it only sets IsClosing:
+-- sessions stay open and nothing is saved.
 function Persistence.start()
 	connections:Add(ctx.PlayerSession.observe(function(session: Session)
 		-- In its own thread: the load waits for the store.

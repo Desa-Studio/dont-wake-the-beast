@@ -1,18 +1,35 @@
 --!strict
 -- Hand-made profile store for tests, with the shape of what `ProfileStore.New` returns
 -- (vendor/ProfileStore.luau) and the part of its behavior that Persistence relies on:
---   * StartSessionAsync always yields. Here the call stays pending until the test calls `answer`.
---   * It returns nil when the load failed, when the server is closing or when `Cancel` returns
---     true by the time the answer arrives, and it throws for a key whose session is already open
---     in this server. A profile that did not exist is written as soon as its session starts.
---   * Ending a session (EndSession, another server taking it, the server closing) saves the data,
---     makes the profile inactive and fires OnSessionEnd, also when this server asked for the end.
+--   * StartSessionAsync returns nil at once when the server is closing (`IsClosing`), and throws
+--     for a key whose session is already open in this server. Otherwise it yields: here the call
+--     stays pending until the test calls `answer`.
+--   * It returns nil when the load failed, when the server started closing or `Cancel` returns
+--     true by the time the answer arrives, and to the earlier of two calls for the same key: the
+--     newer call takes the answer. A profile that did not exist is written as its session starts.
+--   * Ending a session with a last save (EndSession, another server asking for it, the server
+--     closing) saves the data, makes the profile inactive and fires OnLastSave with "Manual",
+--     "External" or "Shutdown" and then OnSessionEnd, also when this server asked for the end.
+--     A session lost without asking (`loseSession`) fires only OnSessionEnd and saves nothing.
 --   * Save and EndSession do nothing on a profile that is no longer active.
+-- Where the real store differs, and the tests here do not follow it:
+--   * It waits for the DataStore to be ready before the "already open" check, so it may yield
+--     before it throws; here it throws at once.
+--   * It fires OnLastSave and OnSessionEnd when the last save starts and writes the data after;
+--     here the data is written first. Nothing reads the store between the two.
+--   * A failed DataStore call is retried inside one StartSessionAsync with its own backoff, until
+--     `Cancel` turns true; `failNext` stands for the call that gave up.
+--   * In Studio without DataStore access its BindToClose only sets IsClosing and ends no session;
+--     `close` ends them all, as a live server does.
+--   * Save and EndSession of the real store run their DataStore call in a new thread, and Save on
+--     an inactive profile warns.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+
+type LastSaveReason = Context.LastSaveReason
 
 -- Reason: saved data is whatever the test or the code under test put in the profile.
 type Data = { [string]: any }
@@ -21,6 +38,7 @@ export type FakeProfile = {
 	Data: Data,
 	FirstSessionTime: number,
 	UserIds: { number },
+	OnLastSave: Packages.Signal<LastSaveReason>,
 	OnSessionEnd: Packages.Signal<>,
 	-- How many times Save wrote the data while the session was active.
 	saves: number,
@@ -40,6 +58,8 @@ FakeProfileStore.__index = FakeProfileStore
 type Fields = {
 	-- The time the store gives a profile that it creates, as `Profile.FirstSessionTime`.
 	now: number,
+	-- True once `close` ran, like the real store's flag after its BindToClose.
+	IsClosing: boolean,
 	-- False imitates a store that read `Cancel` before it turned true: the profile comes back.
 	honorsCancel: boolean,
 	_template: Data,
@@ -48,8 +68,9 @@ type Fields = {
 	_active: { [string]: FakeProfile },
 	_starts: { [string]: number },
 	_pending: { thread },
+	-- The newest StartSessionAsync waiting for each key: the one that takes the answer.
+	_newest: { [string]: thread },
 	_failures: number,
-	_closed: boolean,
 }
 
 export type FakeProfileStore = typeof(setmetatable({} :: Fields, FakeProfileStore))
@@ -76,10 +97,19 @@ local function reconcile(target: Data, template: Data)
 	end
 end
 
--- Ends the session of `profile`: the last save, then OnSessionEnd, as the store does it.
-local function finish(self: FakeProfileStore, key: string, profile: FakeProfile)
+-- Ends the session of `profile`. With a `reason`, as the store does it: the last save, OnLastSave
+-- and then OnSessionEnd. Without one, the session was lost: only OnSessionEnd, nothing saved.
+local function finish(
+	self: FakeProfileStore,
+	key: string,
+	profile: FakeProfile,
+	reason: LastSaveReason?
+)
 	self._active[key] = nil
-	self._saved[key] = deepCopy(profile.Data)
+	if reason then
+		self._saved[key] = deepCopy(profile.Data)
+		profile.OnLastSave:Fire(reason)
+	end
 	profile.OnSessionEnd:Fire()
 end
 
@@ -89,11 +119,13 @@ local function open(store: FakeProfileStore, key: string): FakeProfile
 		store._saved[key] = deepCopy(store._template)
 		store._created[key] = store.now
 	end
+	local onLastSave: Packages.Signal<LastSaveReason> = Signal.new()
 	local onSessionEnd: Packages.Signal<> = Signal.new()
 	local profile: FakeProfile = {
 		Data = deepCopy(store._saved[key]),
 		FirstSessionTime = store._created[key] or 0,
 		UserIds = {},
+		OnLastSave = onLastSave,
 		OnSessionEnd = onSessionEnd,
 		saves = 0,
 		IsActive = function(self: FakeProfile): boolean
@@ -109,7 +141,7 @@ local function open(store: FakeProfileStore, key: string): FakeProfile
 		end,
 		EndSession = function(self: FakeProfile)
 			if self:IsActive() then
-				finish(store, key, self)
+				finish(store, key, self, "Manual")
 			end
 		end,
 		Save = function(self: FakeProfile)
@@ -128,6 +160,7 @@ end
 function FakeProfileStore.new(template: any?): FakeProfileStore
 	return setmetatable({
 		now = 0,
+		IsClosing = false,
 		honorsCancel = true,
 		_template = deepCopy(template or {}),
 		_saved = {},
@@ -135,24 +168,34 @@ function FakeProfileStore.new(template: any?): FakeProfileStore
 		_active = {},
 		_starts = {},
 		_pending = {},
+		_newest = {},
 		_failures = 0,
-		_closed = false,
 	}, FakeProfileStore)
 end
 
--- The store's own call. Yields until the test calls `answer`.
+-- The store's own call. Yields until the test calls `answer`, unless the server is closing.
 function FakeProfileStore.StartSessionAsync(
 	self: FakeProfileStore,
 	key: string,
 	params: Context.StartSessionParams?
 ): FakeProfile?
 	self._starts[key] = (self._starts[key] or 0) + 1
+	if self.IsClosing then
+		return nil
+	end
 	if self._active[key] then
 		error(`FakeProfileStore: the profile "{key}" is already loaded in this session`)
 	end
-	table.insert(self._pending, coroutine.running())
+	local thread = coroutine.running()
+	self._newest[key] = thread
+	table.insert(self._pending, thread)
 	coroutine.yield()
-	if self._closed then
+	if self._newest[key] ~= thread then
+		-- A newer call for the same key took this answer.
+		return nil
+	end
+	self._newest[key] = nil
+	if self.IsClosing then
 		return nil
 	end
 	if self._failures > 0 then
@@ -190,19 +233,28 @@ function FakeProfileStore.failNext(self: FakeProfileStore, count: number)
 	self._failures = count
 end
 
--- Another server takes the session of `key`: its profile here saves, ends and fires OnSessionEnd.
+-- Another server asks for the session of `key`: the profile here saves for the last time with
+-- the reason "External" and ends.
 function FakeProfileStore.stealSession(self: FakeProfileStore, key: string)
 	local profile = self._active[key]
 	assert(profile, `FakeProfileStore: no active session for "{key}"`)
-	finish(self, key, profile)
+	finish(self, key, profile, "External")
+end
+
+-- Another server took the session of `key` without asking, and the store finds out at a save:
+-- the profile here ends without a last save, and OnLastSave does not fire.
+function FakeProfileStore.loseSession(self: FakeProfileStore, key: string)
+	local profile = self._active[key]
+	assert(profile, `FakeProfileStore: no active session for "{key}"`)
+	finish(self, key, profile, nil)
 end
 
 -- The server is closing, as the store sees it through its own BindToClose: every active session
--- ends with its last save and no session starts from here on.
+-- ends with its last save, with the reason "Shutdown", and no session starts from here on.
 function FakeProfileStore.close(self: FakeProfileStore)
-	self._closed = true
+	self.IsClosing = true
 	for key, profile in table.clone(self._active) do
-		finish(self, key, profile)
+		finish(self, key, profile, "Shutdown")
 	end
 end
 

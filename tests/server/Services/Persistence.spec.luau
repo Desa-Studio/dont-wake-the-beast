@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Config = require(ReplicatedStorage.Shared.Config.Persistence)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -23,6 +24,8 @@ type Session = Context.Session
 
 -- The text of the task sheet, word for word: it is what the player reads.
 local LOAD_FAILED = "We couldn't load your data. Your progress is safe. Please rejoin."
+-- Seconds between two attempts that come back without a profile before their time (D68).
+local RETRY_SECONDS = 5
 
 local Persistence: Context.PersistenceService
 local PlayerSession: Context.PlayerSessionService
@@ -40,6 +43,14 @@ local function boot()
 		end,
 		profileStore = store:asStore(),
 	})
+end
+
+-- Lets the wait before the next attempt run out, as the server clock would, and answers that
+-- attempt. Persistence waits frame by frame, so one frame passes after the clock moves.
+local function answerAfterRetryWait()
+	clock:advance(RETRY_SECONDS)
+	task.wait()
+	store:answer()
 end
 
 -- Returns the session of `player` and fails the test when there is none.
@@ -117,6 +128,8 @@ describe("Persistence when the load fails", function()
 
 		local player = players:join(201)
 		store:answer()
+		answerAfterRetryWait()
+		answerAfterRetryWait()
 
 		expect(players:kickMessage(player)).toBe(LOAD_FAILED)
 		expect(store:starts("Player_201")).toBe(3)
@@ -132,6 +145,8 @@ describe("Persistence when the load fails", function()
 
 		local player = players:join(202)
 		store:answer()
+		answerAfterRetryWait()
+		answerAfterRetryWait()
 
 		expect(store:starts("Player_202")).toBe(3)
 		expect(sessionOf(player).state).toBe("ready")
@@ -144,12 +159,25 @@ describe("Persistence when one attempt goes wrong", function()
 		boot()
 		local player = players:join(203)
 
-		-- The store is still silent an hour later, far past what one attempt may take.
-		clock:advance(3600)
+		-- The store is still silent when the 90 s of one attempt are up.
+		clock:advance(90)
 		store:answer()
 
-		-- The first call was told to cancel; the second, which started at the new time, got through.
+		-- The first call was told to cancel; the second started at once, since the first one used
+		-- up its time, and got through.
 		expect(store:starts("Player_203")).toBe(2)
+		expect(sessionOf(player).state).toBe("ready")
+	end)
+
+	it("lets one attempt run for up to 90 s", function()
+		boot()
+		local player = players:join(205)
+
+		-- What the store needs to take the session of a server that crashed, and some margin.
+		clock:advance(89)
+		store:answer()
+
+		expect(store:starts("Player_205")).toBe(1)
 		expect(sessionOf(player).state).toBe("ready")
 	end)
 
@@ -161,11 +189,48 @@ describe("Persistence when one attempt goes wrong", function()
 		-- The same account again while its profile is still open here: the store throws.
 		local second = players:join(204)
 		store:answer()
+		answerAfterRetryWait()
+		answerAfterRetryWait()
 
 		expect(players:kickMessage(second)).toBe(LOAD_FAILED)
 		expect(store:starts("Player_204")).toBe(4)
 		expect(sessionOf(first).state).toBe("ready")
 		expect(players:kickMessage(first)).toBeNil()
+	end)
+end)
+
+describe("Persistence between two attempts", function()
+	it("waits 5 s before trying again when the store answers nil at once", function()
+		boot()
+		store:failNext(1)
+		local player = players:join(206)
+
+		store:answer()
+		task.wait()
+		expect(store:starts("Player_206")).toBe(1)
+		clock:advance(RETRY_SECONDS - 1)
+		task.wait()
+		expect(store:starts("Player_206")).toBe(1)
+
+		clock:advance(1)
+		task.wait()
+		expect(store:starts("Player_206")).toBe(2)
+		store:answer()
+		expect(sessionOf(player).state).toBe("ready")
+	end)
+
+	it("does not try again once the store is closing", function()
+		boot()
+		local player = players:join(207)
+
+		store:close()
+		store:answer()
+		clock:advance(RETRY_SECONDS)
+		task.wait()
+
+		expect(store:starts("Player_207")).toBe(1)
+		expect(players:kickMessage(player)).toBe(Config.ServerClosingMessage)
+		expect(Log.counter("Persistence", "load_failed")).toBe(0)
 	end)
 end)
 

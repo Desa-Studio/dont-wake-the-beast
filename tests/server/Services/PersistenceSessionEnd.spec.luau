@@ -81,15 +81,47 @@ beforeEach(function()
 end)
 
 describe("Persistence when a profile session ends", function()
-	it("kicks the player when another server takes the session", function()
+	it("kicks with the moved message when another server takes the session", function()
 		local session = joinReady(401)
 
 		store:stealSession("Player_401")
 
-		local message = players:kickMessage(session.player)
-		expect(message).toEqual(expect.any("string"))
-		expect(message).never.toBe(LOAD_FAILED)
+		-- What the player did since the last save stays on this server: "safe" would not be true.
+		expect(players:kickMessage(session.player)).toBe(Config.SessionMovedMessage)
+		expect(players:kickMessage(session.player)).never.toBe(LOAD_FAILED)
 		expect(Persistence.saveNow(session)).toBe(false)
+	end)
+
+	it("kicks with the moved message when the store ends the session without a reason", function()
+		-- The real store does not always say why: it may find out at a save that it lost the profile.
+		local session = joinReady(404)
+
+		store:loseSession("Player_404")
+
+		expect(players:kickMessage(session.player)).toBe(Config.SessionMovedMessage)
+	end)
+
+	it("kicks with the closing message when this server closes", function()
+		local session = joinReady(405)
+
+		store:close()
+
+		expect(players:kickMessage(session.player)).toBe(Config.ServerClosingMessage)
+	end)
+end)
+
+describe("Persistence when the player leaves right as the session gets ready", function()
+	it("ends the profile session of a player who leaves inside a SessionReady listener", function()
+		PlayerSession.SessionReady:Connect(function(ready: Session)
+			players:leave(ready.player)
+		end)
+		local player = players:join(406)
+
+		store:answer()
+
+		expect(PlayerSession.get(player)).toBeNil()
+		expect(store:active("Player_406")).toBeNil()
+		expect(players:kickMessage(player)).toBeNil()
 	end)
 
 	it("ends the session when the player leaves", function()
@@ -135,8 +167,8 @@ describe("Persistence when the server closes", function()
 		expect(savedBeasts(502)).toEqual({})
 		-- All of the above is the store's doing. What Persistence does when it hears each end:
 		-- it sends the player out, since nothing they did from here on would be saved, and counts it.
-		expect(players:kickMessage(first.player)).toBe(Config.SessionEndedMessage)
-		expect(players:kickMessage(second.player)).toBe(Config.SessionEndedMessage)
+		expect(players:kickMessage(first.player)).toBe(Config.ServerClosingMessage)
+		expect(players:kickMessage(second.player)).toBe(Config.ServerClosingMessage)
 		expect(Log.counter("Persistence", "session_ended")).toBe(2)
 		-- Persistence let go of them: it has nothing left to save or to end when the players go.
 		expect(Persistence.saveNow(first)).toBe(false)
