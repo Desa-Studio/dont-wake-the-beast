@@ -5,6 +5,7 @@
 -- delivery zone or a Calm on that cargo (decision D58).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -170,6 +171,37 @@ function Meters.hold(session: Session, delta: number)
 		changed = changed or bar.state ~= before
 	end
 	if changed then
+		publish(session, cargo)
+	end
+end
+
+-- Whether any bar of `session` is below SleepMax now: something a Calm can raise.
+function Meters.belowMax(session: Session): boolean
+	local cargo = cargos[session]
+	local now = Meters.now()
+	for _, bar in if cargo then cargo.bars else {} do
+		if SleepRules.meterAt(bar.state, now) < Config.SleepMax then
+			return true
+		end
+	end
+	return false
+end
+
+-- Raises the lowest bar of `session` by a Calm that completed now.
+function Meters.calm(session: Session)
+	local cargo = cargos[session]
+	if cargo == nil then
+		return
+	end
+	local now = Meters.now()
+	local states = {}
+	for _, bar in cargo.bars do
+		table.insert(states, bar.state)
+	end
+	local index = SleepRules.lowest(states, now)
+	if index then
+		local bar = cargo.bars[index]
+		bar.state = SleepRules.calm(bar.state, now)
 		publish(session, cargo)
 	end
 end

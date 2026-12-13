@@ -681,6 +681,22 @@ R001-T026. Sustituye los valores provisionales de `meadow_common` de D49.
 - **Coste si es un error:** cambiar un número es tocar `Config/Beasts` y `docs/balance.md`; si el
   control del viaje cambia la relación entre rarezas, `Validate` lo detecta al arrancar.
 
+## D55 · Las cargas de `Calm` no se guardan
+
+Decisión de constructor que propone [plan-s2.md](plan-s2.md#decisiones-propuestas) y escribe
+R001-T027.
+
+- **Regla:** cada sesión empieza con `CalmCharges` (2) cargas de `Calm`. Viven en el servidor
+  (`Trip/Calm`), se publican en la clave `calmCharges` y no entran en el perfil: la spec no las
+  lista en «Guardado».
+- **Regla:** la zona de entrega del propio corral las rellena hasta `CalmCharges`, con carga o
+  sin ella; la de otro jugador no.
+- **Regla:** un `Calm` gasta su carga solo al completarse. Si se cancela (el que calma se mueve,
+  pulsa `CalmCancel` o sale; el destino sale, se aleja más de `CalmDistance` o se queda sin
+  carga), no gasta nada.
+- **Coste si es un error:** salir y volver a entrar devuelve las dos cargas. Guardarlas sería un
+  campo del perfil con su migración y su prueba.
+
 ## D58 · Respuestas del usuario al plan del sprint 2
 
 Decisión del usuario el 2026-12-13, al responder las cuatro preguntas abiertas de

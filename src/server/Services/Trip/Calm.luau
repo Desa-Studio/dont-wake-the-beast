@@ -1,0 +1,181 @@
+--!strict
+-- Calm: the Calm charges of each player and the Calm each one has in progress, on their own cargo
+-- or on that of a player nearby (decision D58: a player may help while carrying). A Calm takes
+-- CalmSeconds standing still; while it lasts the bars of the calmed cargo stop. It spends a charge
+-- only when it completes. The charges are not saved (decision D55).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Meters = require(script.Parent.Meters)
+
+type ActionArgs = Context.ActionArgs
+type ActionResult = Context.ActionResult
+type ServerContext = Context.ServerContext
+type Session = Context.Session
+
+-- A Calm in progress: whose cargo it calms, where its player stood and when it completes, on the
+-- clock the clients share.
+type Calming = { target: Session, origin: Vector3, endsAt: number }
+
+local Calm = {}
+
+local ctx: ServerContext
+-- The charges each open session has left, and the Calm each one has in progress. No other module
+-- writes them.
+local charges: { [Session]: number } = {}
+local calms: { [Session]: Calming } = {}
+
+-- How far `a` is from `b` on the ground: jumping in place does not count as moving.
+local function flatDistance(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+local function publishCharges(session: Session)
+	ctx.PlayerStateSync.set(session, "calmCharges", charges[session])
+end
+
+-- The session whose cargo `targetUserId` names: the caller's own when it is nil, otherwise
+-- another player who is in the game. nil for anyone else.
+local function targetOf(session: Session, targetUserId: number?): Session?
+	if targetUserId == nil then
+		return session
+	end
+	if targetUserId == session.userId then
+		return nil
+	end
+	for _, other in ctx.PlayerSession.all() do
+		if other.userId == targetUserId and other.state == "ready" then
+			return other
+		end
+	end
+	return nil
+end
+
+-- Whether the players of `session` and `target` are within CalmDistance of each other.
+local function near(session: Session, target: Session): boolean
+	local from = ctx.Movement.positionOf(session)
+	local to = ctx.Movement.positionOf(target)
+	return from ~= nil and to ~= nil and flatDistance(from, to) <= Config.CalmDistance
+end
+
+-- Why `session` cannot calm the cargo of `target` now, or nil when it can.
+local function refusal(session: Session, target: Session?): string?
+	if calms[session] then
+		return "busy"
+	end
+	if (charges[session] or 0) < 1 then
+		return "no_charges"
+	end
+	if target == nil then
+		return "not_available"
+	end
+	if not Meters.belowMax(target) then
+		return "nothing_to_calm"
+	end
+	if target ~= session and not near(session, target) then
+		return "too_far"
+	end
+	return nil
+end
+
+-- Ends the Calm of `session`: the calmed bars fall again, and a completed Calm raises the lowest
+-- one and spends a charge.
+local function stop(session: Session, completed: boolean)
+	local calming = calms[session]
+	if calming == nil then
+		return
+	end
+	calms[session] = nil
+	if completed and Meters.count(calming.target) > 0 then
+		Meters.calm(calming.target)
+		charges[session] -= 1
+		publishCharges(session)
+	end
+	Meters.hold(calming.target, -1)
+	ctx.PlayerStateSync.set(session, "calm", nil)
+end
+
+-- Whether the Calm of `session` can go on: its player stands still, near the player they help,
+-- who still carries something.
+local function holds(session: Session, calming: Calming): boolean
+	local position = ctx.Movement.positionOf(session)
+	if position == nil or flatDistance(position, calming.origin) > Config.CalmMoveTolerance then
+		return false
+	end
+	local target = calming.target
+	return Meters.count(target) > 0 and (target == session or near(session, target))
+end
+
+-- Stores the context. Must not yield.
+function Calm.init(context: ServerContext)
+	ctx = context
+end
+
+-- Gives a session that opened every charge.
+function Calm.track(session: Session)
+	charges[session] = Config.CalmCharges
+	publishCharges(session)
+end
+
+-- Cancels, without spending, the Calm of a session that is closing and every Calm on its cargo.
+function Calm.forget(session: Session)
+	stop(session, false)
+	for helper, calming in calms do
+		if calming.target == session then
+			stop(helper, false)
+		end
+	end
+	charges[session] = nil
+end
+
+-- How many charges the player of `session` has left.
+function Calm.chargesOf(session: Session): number
+	return charges[session] or 0
+end
+
+-- Fills the charges of `session` up to CalmCharges: its player is in their own delivery zone.
+function Calm.refill(session: Session)
+	if charges[session] then
+		charges[session] = Config.CalmCharges
+		publishCharges(session)
+	end
+end
+
+-- The action CalmStart: calms the own cargo, or that of the player `args.targetUserId`.
+function Calm.start(session: Session, args: ActionArgs): ActionResult
+	local target = targetOf(session, args.targetUserId)
+	local code = refusal(session, target)
+	local origin = ctx.Movement.positionOf(session)
+	if code or target == nil or origin == nil then
+		return Result.fail(code or "not_available")
+	end
+	local endsAt = Meters.now() + Config.CalmSeconds
+	calms[session] = { target = target, origin = origin, endsAt = endsAt }
+	Meters.hold(target, 1)
+	local view: TripTypes.CalmView = { endsAt = endsAt, targetUserId = args.targetUserId }
+	ctx.PlayerStateSync.set(session, "calm", view)
+	return Result.ok(true)
+end
+
+-- The action CalmCancel: stops the Calm in progress without spending.
+function Calm.cancel(session: Session, _args: ActionArgs): ActionResult
+	stop(session, false)
+	return Result.ok(true)
+end
+
+-- Completes every Calm that lasted CalmSeconds and cancels every one that cannot go on.
+function Calm.check()
+	local now = Meters.now()
+	for session, calming in calms do
+		if not holds(session, calming) then
+			stop(session, false)
+		elseif now >= calming.endsAt then
+			stop(session, true)
+		end
+	end
+end
+
+return Calm

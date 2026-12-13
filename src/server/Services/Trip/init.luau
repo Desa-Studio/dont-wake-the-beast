@@ -1,8 +1,8 @@
 --!strict
 -- Trip: owns the trip of each player on foot. A beast is captured by holding next to it
 -- (Capture), travels in the player's arms with its sleep bar falling (Meters) and goes into the
--- pen when the player walks into the delivery zone of their own plot. A beast whose bar reaches 0
--- gets away at once (decision D32). Every distance is measured from where the server has the
+-- pen when the player walks into the delivery zone of their own plot, which also refills the Calm
+-- charges (Calm). A beast whose bar reaches 0 gets away at once (decision D32). Every distance is measured from where the server has the
 -- player, and every bar on the clock the clients share (decision D53).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,6 +14,7 @@ local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Calm = require(script.Calm)
 local Capture = require(script.Capture)
 local Meters = require(script.Meters)
 
@@ -149,11 +150,13 @@ local function checkZone(session: Session)
 		and ctx.World.isInDeliveryZone(session, position)
 	Meters.setZone(session, inside)
 	if inside then
+		Calm.refill(session)
 		deliver(session)
 	end
 end
 
--- The one loop of the module: captures every frame; bars and zones a few times per second.
+-- The one loop of the module: captures every frame; bars, zones and Calm a few times per second.
+-- A bar that reached 0 gets away before a Calm completes on it.
 local function check()
 	Capture.check()
 	local now = ctx.deps.clock()
@@ -168,6 +171,7 @@ local function check()
 		end
 		checkZone(session)
 	end
+	Calm.check()
 	debug.profileend()
 end
 
@@ -185,7 +189,9 @@ end
 local function track(session: Session)
 	sessions[session] = true
 	Meters.track(session)
+	Calm.track(session)
 	session.trove:Add(function()
+		Calm.forget(session)
 		local ids = Meters.clear(session)
 		for _, beastId in ids do
 			ctx.Beasts.release(beastId, dropPoint(session, beastId), session.userId, false)
@@ -203,6 +209,7 @@ end
 function Trip.init(context: ServerContext)
 	ctx = context
 	Meters.init(context)
+	Calm.init(context)
 	Capture.init(context, { freeSlots = freeSlots, loaded = loaded })
 end
 
@@ -212,6 +219,8 @@ function Trip.start()
 	ctx.NetRouter.handle("CaptureStart", Capture.start)
 	ctx.NetRouter.handle("CaptureFinish", Capture.finish)
 	ctx.NetRouter.handle("CaptureCancel", Capture.cancel)
+	ctx.NetRouter.handle("CalmStart", Calm.start)
+	ctx.NetRouter.handle("CalmCancel", Calm.cancel)
 	connections:Add(ctx.PlayerSession.observe(track))
 	connections:Connect(ctx.Hazards.Bumped, bumped)
 	connections:Connect(ctx.deps.frame, check)
@@ -244,10 +253,9 @@ function Trip.metersOf(session: Session): { TripTypes.TripBeast }
 	return Meters.views(session)
 end
 
--- How many Calm charges the player of `session` has left. Stub: the second half of R001-T027
--- spends them.
-function Trip.calmChargesOf(_session: Session): number
-	return Config.CalmCharges
+-- How many Calm charges the player of `session` has left.
+function Trip.calmChargesOf(session: Session): number
+	return Calm.chargesOf(session)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
