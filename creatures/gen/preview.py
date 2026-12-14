@@ -1,0 +1,198 @@
+"""The pictures a creature is judged by: the sheet, the full turn, a GIF per clip and a portrait.
+
+Blender paints every frame in one run (bpy_preview.py); this module says which frames, and puts
+them together.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from . import blender, clips, mesh, sheet, stud
+from .pipeline import Build
+
+HERE = Path(__file__).resolve().parent
+TURN_STEPS = 24
+FIGURE_HEIGHT = 5.0  # a character, in studs
+FIGURE_HALF_WIDTH = 1.95
+# yaw and pitch of the camera in degrees: yaw 0 looks at the face, 90 at the creature's right side.
+VIEW_ANGLES = {
+    "front": (0.0, 0.0), "three_quarter": (35.0, 20.0), "left": (270.0, 0.0),
+    "back": (180.0, 0.0), "right": (90.0, 0.0), "top": (0.0, 89.0),
+}  # fmt: skip
+CLIP_ANGLE = (35.0, 18.0)
+PORTRAIT_ANGLE = (30.0, 8.0)
+PORTRAIT_SIZE = 512
+FRAMES = "_frames"
+
+
+@dataclass(frozen=True)
+class Preview:
+    sheet: Path
+    turn: Path
+    clips: dict[str, Path]
+    portrait: Path | None
+
+
+def _right(yaw: float) -> np.ndarray:
+    """The direction that points to the right of the picture, for a camera at `yaw`."""
+    angle = math.radians(yaw)
+    return np.array([-math.cos(angle), 0.0, -math.sin(angle)])
+
+
+def _piece_matrices(build: Build, bones: dict[str, np.ndarray]) -> dict[str, list[float]]:
+    found = {}
+    for piece in build.pieces:
+        at_pivot = np.eye(4)
+        at_pivot[:3, 3] = piece.pivot
+        found[piece.name] = (bones[piece.name] @ at_pivot).reshape(-1).tolist()
+    return found
+
+
+def _box(build: Build) -> tuple[np.ndarray, np.ndarray]:
+    """The middle and the half sizes, in studs, of the standing creature."""
+    grid = build.grid
+    where = np.argwhere(grid.occ)
+    low = (where.min(axis=0) - np.asarray(grid.origin)) * grid.studs_per_brick
+    high = (where.max(axis=0) + 1 - np.asarray(grid.origin)) * grid.studs_per_brick
+    return (low + high) / 2.0, (high - low) / 2.0
+
+
+def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
+    """What Blender has to paint: every shot with its camera, its pose and its file."""
+    fiche = build.fiche
+    middle, half = _box(build)
+    sleep = build.clips["Sleep"]
+    asleep = _piece_matrices(build, clips.pose_at(fiche, sleep, 0.0))
+    standing = _piece_matrices(build, clips.pose_at(fiche, build.clips["Idle"], 0.0))
+    shots = []
+
+    def shot(name, angle, pose, hidden, target, reach, figure=None, bubble=None, pixels=size):
+        shots.append({
+            "out": str(frames / f"{name}.png"), "size": pixels, "yaw": angle[0], "pitch": angle[1],
+            "target": [float(v) for v in target], "half": float(reach), "pose": pose,
+            "hidden": list(hidden), "bubble": bubble, "figure": figure is not None,
+            "figure_at": [float(v) for v in figure] if figure is not None else [0.0, 0.0, 0.0],
+        })  # fmt: skip
+
+    # The six views: standing, awake, with a character beside it for scale.
+    tall = max(2.0 * half[1], FIGURE_HEIGHT)
+    for name in sheet.VIEWS:
+        angle = VIEW_ANGLES[name]
+        right = _right(angle[0])
+        along = abs(right[0]) * half[0] + abs(right[2]) * half[2]
+        figure = np.array([middle[0], 0.0, middle[2]]) + right * (along + 0.6 + FIGURE_HALF_WIDTH)
+        target = np.array([middle[0], tall / 2.0, middle[2]]) + right * 1.9
+        reach = max(half[0], half[2], tall / 2.0) + 2.8
+        shot(f"view_{name}", angle, standing, (), target, reach, figure=figure)
+
+    # The full turn: asleep, as it is met in the game.
+    around = max(float(np.hypot(half[0], half[2])), half[1]) + 0.6
+    for step in range(TURN_STEPS):
+        shot(f"turn_{step:02d}", (360.0 * step / TURN_STEPS, 15.0), asleep, sleep.hidden, middle, around)
+
+    if not grey:
+        snout = fiche.points.get("snout")
+        for name, clip in build.clips.items():
+            keys = round(clip.seconds * clips.FPS) + (0 if clip.loop else 1)
+            for key in range(keys):
+                bones = clips.pose_at(fiche, clip, key / clips.FPS)
+                bubble = None
+                if clip.bubble is not None and snout is not None and clip.bubble[key] > 0:
+                    radius = float(clip.bubble[key])
+                    at = bones[snout[0]] @ np.append(np.asarray(snout[1]), 1.0)
+                    bubble = [float(at[0]), float(at[1] + 0.6 * radius), float(at[2]), radius]
+                shot(f"clip_{name}_{key:03d}", CLIP_ANGLE, _piece_matrices(build, bones), clip.hidden,
+                     middle, around, bubble=bubble)  # fmt: skip
+        head = next((piece for piece in build.pieces if piece.name == "Head"), build.pieces[0])
+        low, high = head.mesh.positions.min(axis=0), head.mesh.positions.max(axis=0)
+        centre = np.asarray(head.pivot) + (low + high) / 2.0
+        shot("portrait", PORTRAIT_ANGLE, standing, (), centre, float((high - low).max()) * 0.75, pixels=PORTRAIT_SIZE)
+
+    return {
+        "npz": str(frames / "pieces.npz"),
+        "tile": str(frames / "stud_512.png"),
+        "grey": grey,
+        "glow": [piece.name for piece in build.pieces if piece.glow],
+        "figure_height": FIGURE_HEIGHT,
+        "shots": shots,
+    }
+
+
+def _pack(build: Build) -> dict[str, np.ndarray]:
+    arrays: dict[str, np.ndarray] = {"names": np.asarray([piece.name for piece in build.pieces])}
+    for piece in build.pieces:
+        arrays[f"{piece.name}/positions"] = piece.mesh.positions
+        arrays[f"{piece.name}/colors"] = piece.mesh.colors
+        arrays[f"{piece.name}/uvs"] = piece.mesh.uvs
+        arrays[f"{piece.name}/triangles"] = piece.mesh.triangles
+    return arrays
+
+
+def render(build: Build, outdir: Path, grey: bool = False, size: int = 512, title: str | None = None) -> Preview:
+    """Paint and put together the pictures of a creature in `outdir`.
+
+    In grey only the silhouette is judged: a sheet and a turn, without colours, studs, clips or
+    portrait. A render that fails leaves nothing behind.
+    """
+    outdir = outdir.resolve()
+    outdir.mkdir(parents=True, exist_ok=True)
+    frames = outdir / FRAMES
+    made: list[Path] = []
+    done = False
+    try:
+        frames.mkdir(exist_ok=True)
+        todo = job(build, frames, grey, size)
+        np.savez(todo["npz"], **_pack(build))
+        stud.make_tile().save(todo["tile"])
+        job_file = frames / "job.json"
+        job_file.write_text(json.dumps(todo), encoding="utf-8")
+        outputs = [Path(shot["out"]) for shot in todo["shots"]]
+        blender.run(HERE / "bpy_preview.py", [str(job_file)], timeout=3600.0, outputs=outputs)
+
+        def frame(name: str) -> Image.Image:
+            with Image.open(frames / f"{name}.png") as image:
+                return sheet.on_background(image)
+
+        fiche = build.fiche
+        near = sum(mesh.triangle_count(piece.mesh) for piece in build.pieces)
+        far = max(mesh.triangle_count(build.far_sleep), mesh.triangle_count(build.far_stand))
+        lines = [
+            f"{fiche.size[0]:g} × {fiche.size[1]:g} × {fiche.size[2]:g} studs (ancho × alto × largo)"
+            f" · ladrillo de {fiche.studs_per_brick:g} · la figura gris es un personaje",
+            f"{near} triángulos de cerca · {far} de lejos · {len(build.pieces)} piezas"
+            f" · {len(build.grid.palette)} colores",
+        ]
+        heading = (title or fiche.name) + (" · silueta" if grey else "")
+        sheet_path = outdir / "sheet.png"
+        made.append(sheet_path)
+        sheet.compose({name: frame(f"view_{name}") for name in sheet.VIEWS}, heading, lines).save(sheet_path)
+        turn_path = outdir / "turn.gif"
+        made.append(turn_path)
+        sheet.gif([frame(f"turn_{step:02d}") for step in range(TURN_STEPS)], turn_path, fps=8)
+
+        clip_paths: dict[str, Path] = {}
+        portrait = None
+        if not grey:
+            for name, clip in build.clips.items():
+                keys = round(clip.seconds * clips.FPS) + (0 if clip.loop else 1)
+                clip_paths[name] = outdir / f"{name}.gif"
+                made.append(clip_paths[name])
+                sheet.gif([frame(f"clip_{name}_{key:03d}") for key in range(keys)], clip_paths[name], fps=clips.FPS)
+            portrait = outdir / "portrait.png"
+            made.append(portrait)
+            frame("portrait").save(portrait)
+        done = True
+        return Preview(sheet_path, turn_path, clip_paths, portrait)
+    finally:
+        shutil.rmtree(frames, ignore_errors=True)
+        if not done:
+            for path in made:
+                path.unlink(missing_ok=True)

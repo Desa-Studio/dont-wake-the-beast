@@ -1,0 +1,215 @@
+"""Runs inside Blender: paints every shot of a preview job.
+
+Usage: blender -b --factory-startup --python bpy_preview.py -- <job.json>
+
+The job lists the pieces (an .npz with their meshes, in studs from each bone's pivot) and the
+shots: for each, where the camera is, the 4 x 4 matrix of every piece, what is hidden and the file
+to write. Our space is Y-up with the front at -z; Blender's is Z-up, so every matrix and point goes
+through TO_BLENDER.
+"""
+
+import json
+import math
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+# (x, y, z) -> (x, -z, y): a turn, not a mirror.
+TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+# The light every surface gets from all around; the sun adds the shading.
+AMBIENT = (1.0, 1.0, 1.0, 1.0)
+AMBIENT_STRENGTH = 0.42
+GREY = (0.42, 0.42, 0.44, 1.0)
+FIGURE = (0.30, 0.32, 0.36, 1.0)
+BUBBLE = (0.82, 0.93, 1.0, 1.0)
+CAMERA_DISTANCE = 60.0
+
+
+def use_eevee(scene) -> None:
+    for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+        try:
+            scene.render.engine = engine
+            return
+        except TypeError:
+            continue
+    raise RuntimeError("this Blender has no EEVEE engine")
+
+
+def plain(name: str, color, emission: float = 0.0):
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    shader = material.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = color
+    shader.inputs["Roughness"].default_value = 0.85
+    if emission:
+        shader.inputs["Emission Color"].default_value = color
+        shader.inputs["Emission Strength"].default_value = emission
+    return material
+
+
+def bricks(stud_png: str, glow: bool):
+    """The stud tile times the brick's colour; a glow piece also gives off its colour."""
+    material = bpy.data.materials.new("Glow" if glow else "Bricks")
+    material.use_nodes = True
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader = nodes["Principled BSDF"]
+    shader.inputs["Roughness"].default_value = 0.85
+    image = nodes.new("ShaderNodeTexImage")
+    image.image = bpy.data.images.load(stud_png)
+    tint = nodes.new("ShaderNodeVertexColor")
+    tint.layer_name = "Color"
+    mix = nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    links.new(image.outputs["Color"], mix.inputs["A"])
+    links.new(tint.outputs["Color"], mix.inputs["B"])
+    links.new(mix.outputs["Result"], shader.inputs["Base Color"])
+    if glow:
+        links.new(tint.outputs["Color"], shader.inputs["Emission Color"])
+        shader.inputs["Emission Strength"].default_value = 1.0
+    return material
+
+
+def add_piece(name: str, arrays, material):
+    points = [tuple(float(v) for v in point) for point in arrays[f"{name}/positions"]]
+    faces = [tuple(int(i) for i in tri) for tri in arrays[f"{name}/triangles"]]
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(points, [], faces)
+    data.update()
+    uv_layer = data.uv_layers.new(name="UVMap")
+    uvs = arrays[f"{name}/uvs"]
+    # The palette is sRGB and Blender shades in linear light: without this step every colour
+    # comes out pale. (The export keeps the bytes as they are, because Roblox reads them raw.)
+    encoded = arrays[f"{name}/colors"].astype(np.float32) / 255.0
+    colors = np.where(encoded > 0.04045, ((encoded + 0.055) / 1.055) ** 2.4, encoded / 12.92)
+    paint = data.color_attributes.new(name="Color", type="BYTE_COLOR", domain="CORNER")
+    for loop in data.loops:
+        vertex = loop.vertex_index
+        uv_layer.data[loop.index].uv = (float(uvs[vertex][0]), float(uvs[vertex][1]))
+        r, g, b = (float(c) for c in colors[vertex])
+        paint.data[loop.index].color = (r, g, b, 1.0)
+    data.color_attributes.active_color = paint
+    data.materials.append(material)
+    piece = bpy.data.objects.new(name, data)
+    bpy.context.scene.collection.objects.link(piece)
+    return piece
+
+
+def add_box(name: str, size, at, material, parent):
+    bpy.ops.mesh.primitive_cube_add(size=1.0)
+    box = bpy.context.object
+    box.name = name
+    box.scale = size
+    box.location = at
+    box.data.materials.append(material)
+    box.parent = parent
+    return box
+
+
+def add_figure(height: float, material):
+    """A character of blocks, standing on the origin, `height` studs tall."""
+    unit = height / 5.0
+    root = bpy.data.objects.new("Figure", None)
+    bpy.context.scene.collection.objects.link(root)
+    for side in (-1, 1):
+        add_box("Leg", (0.9 * unit, 0.9 * unit, 2 * unit), (0.5 * side * unit, 0, 1 * unit), material, root)
+        add_box("Arm", (0.9 * unit, 0.9 * unit, 2 * unit), (1.5 * side * unit, 0, 3 * unit), material, root)
+    add_box("Torso", (2 * unit, 1 * unit, 2 * unit), (0, 0, 3 * unit), material, root)
+    add_box("Head", (1.2 * unit, 1.2 * unit, 1 * unit), (0, 0, 4.5 * unit), material, root)
+    return root
+
+
+def show(thing, shown: bool) -> None:
+    thing.hide_render = not shown
+    for child in thing.children:
+        child.hide_render = not shown
+
+
+def main(job_path: str) -> None:
+    with open(job_path, encoding="utf-8") as handle:
+        job = json.load(handle)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    use_eevee(scene)
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    # A clear film: the sheet lays each frame on its own background.
+    scene.render.film_transparent = True
+    scene.view_settings.view_transform = "Standard"
+    try:
+        scene.eevee.taa_render_samples = 16
+    except AttributeError:
+        pass
+
+    world = bpy.data.worlds.new("World")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = AMBIENT
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = AMBIENT_STRENGTH
+    scene.world = world
+
+    arrays = np.load(job["npz"])
+    grey = plain("Grey", GREY)
+    materials = {False: grey, True: grey}
+    if not job["grey"]:
+        materials = {False: bricks(job["tile"], False), True: bricks(job["tile"], True)}
+    pieces = {}
+    for name in (str(n) for n in arrays["names"]):
+        pieces[name] = add_piece(name, arrays, materials[name in job["glow"]])
+
+    figure = add_figure(job["figure_height"], plain("Figure", FIGURE))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=20, ring_count=10)
+    bubble = bpy.context.object
+    bubble.data.materials.append(plain("Bubble", BUBBLE, emission=0.6))
+    for face in bubble.data.polygons:
+        face.use_smooth = True
+
+    camera_data = bpy.data.cameras.new("Camera")
+    camera_data.type = "ORTHO"
+    camera_data.clip_end = 4.0 * CAMERA_DISTANCE
+    camera = bpy.data.objects.new("Camera", camera_data)
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    sun_data = bpy.data.lights.new("Sun", "SUN")
+    sun_data.energy = 3.2
+    sun = bpy.data.objects.new("Sun", sun_data)
+    scene.collection.objects.link(sun)
+
+    for shot in job["shots"]:
+        for name, piece in pieces.items():
+            rows = shot["pose"][name]
+            piece.matrix_world = TO_BLENDER @ Matrix([rows[0:4], rows[4:8], rows[8:12], rows[12:16]])
+            show(piece, name not in shot["hidden"])
+        show(figure, shot["figure"])
+        figure.location = TO_BLENDER @ Vector(shot["figure_at"])
+        show(bubble, shot["bubble"] is not None)
+        if shot["bubble"] is not None:
+            x, y, z, radius = shot["bubble"]
+            bubble.location = TO_BLENDER @ Vector((x, y, z))
+            bubble.scale = (radius, radius, radius)
+
+        yaw, pitch = math.radians(shot["yaw"]), math.radians(shot["pitch"])
+        target = Vector(shot["target"])
+        away = Vector((math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch)))
+        right = Vector((-math.cos(yaw), 0.0, -math.sin(yaw)))
+        eye = TO_BLENDER @ (target + away * CAMERA_DISTANCE)
+        aim = TO_BLENDER @ target
+        camera.location = eye
+        camera.rotation_euler = (aim - eye).to_track_quat("-Z", "Y").to_euler()
+        camera_data.ortho_scale = 2.0 * shot["half"]
+        # The sun comes from over the viewer's left shoulder, so every view is lit alike.
+        lamp = TO_BLENDER @ (target + (away + Vector((0, 0.7, 0)) - right * 0.5) * CAMERA_DISTANCE)
+        sun.rotation_euler = (aim - lamp).to_track_quat("-Z", "Y").to_euler()
+
+        scene.render.resolution_x = scene.render.resolution_y = int(shot["size"])
+        scene.render.filepath = shot["out"]
+        bpy.ops.render.render(write_still=True)
+
+    print(f"SHOTS {len(job['shots'])}")
+    print("GEN_OK")
+
+
+main(sys.argv[sys.argv.index("--") + 1])
