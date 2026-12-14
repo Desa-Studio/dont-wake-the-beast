@@ -4,80 +4,9 @@ from pathlib import Path
 
 from gen import fiche
 
+from .helpers import VALID
+
 FICHAS = Path(__file__).resolve().parents[1] / "fichas"
-
-# A small quadruped that loads: the tests below break one thing of it at a time.
-VALID = """
-id = "test_beast"
-name = "Test Beast"
-plan = "quadruped"
-studs_per_brick = 0.25
-size = [2.0, 2.0, 3.0]
-body = [1.5, 1.5, 2.5]
-sleep = "curl"
-
-[materials.fur]
-main = "#646464"
-
-[[bone]]
-name = "Body"
-pivot = [0.0, 1.2, 0.0]
-
-[[bone]]
-name = "Head"
-parent = "Body"
-pivot = [0.0, 1.3, -1.0]
-
-[[bone]]
-name = "LegF"
-parent = "Body"
-pivot = [-0.5, 0.8, -0.7]
-mirror = true
-
-[[bone]]
-name = "LegB"
-parent = "Body"
-pivot = [-0.5, 0.8, 0.7]
-mirror = true
-
-[[volume]]
-name = "torso"
-bone = "Body"
-shape = "ellipsoid"
-a = [0.0, 1.2, 0.0]
-radii = [0.7, 0.6, 1.1]
-material = "fur"
-blend = 0.2
-
-[[volume]]
-name = "head"
-bone = "Head"
-shape = "ellipsoid"
-a = [0.0, 1.3, -1.3]
-radii = [0.45, 0.4, 0.45]
-material = "fur"
-
-[[volume]]
-name = "leg_f"
-bone = "LegF"
-shape = "capsule"
-a = [-0.5, 0.8, -0.7]
-b = [-0.5, 0.2, -0.7]
-radii = [0.25, 0.25, 0.25]
-material = "fur"
-mirror = true
-
-[[volume]]
-name = "leg_b"
-bone = "LegB"
-shape = "capsule"
-a = [-0.5, 0.8, 0.7]
-b = [-0.5, 0.2, 0.7]
-radii = [0.25, 0.25, 0.25]
-material = "fur"
-mirror = true
-"""
-
 
 def load_text(text: str) -> fiche.Fiche:
     with tempfile.TemporaryDirectory() as tmp:

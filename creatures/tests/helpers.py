@@ -1,0 +1,108 @@
+"""What the generator tests share: a small quadruped that loads, and fiches built in code."""
+
+from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+
+from gen import fiche
+from gen.fiche import Bone, Fiche, Material, Volume
+
+# A small quadruped that loads: the tests below break one thing of it at a time.
+VALID = """
+id = "test_beast"
+name = "Test Beast"
+plan = "quadruped"
+studs_per_brick = 0.25
+size = [2.0, 2.0, 3.0]
+body = [1.5, 1.5, 2.5]
+sleep = "curl"
+
+[materials.fur]
+main = "#646464"
+
+[[bone]]
+name = "Body"
+pivot = [0.0, 1.2, 0.0]
+
+[[bone]]
+name = "Head"
+parent = "Body"
+pivot = [0.0, 1.3, -1.0]
+
+[[bone]]
+name = "LegF"
+parent = "Body"
+pivot = [-0.5, 0.8, -0.7]
+mirror = true
+
+[[bone]]
+name = "LegB"
+parent = "Body"
+pivot = [-0.5, 0.8, 0.7]
+mirror = true
+
+[[volume]]
+name = "torso"
+bone = "Body"
+shape = "ellipsoid"
+a = [0.0, 1.2, 0.0]
+radii = [0.7, 0.6, 1.1]
+material = "fur"
+blend = 0.2
+
+[[volume]]
+name = "head"
+bone = "Head"
+shape = "ellipsoid"
+a = [0.0, 1.3, -1.3]
+radii = [0.45, 0.4, 0.45]
+material = "fur"
+
+[[volume]]
+name = "leg_f"
+bone = "LegF"
+shape = "capsule"
+a = [-0.5, 0.8, -0.7]
+b = [-0.5, 0.2, -0.7]
+radii = [0.25, 0.25, 0.25]
+material = "fur"
+mirror = true
+
+[[volume]]
+name = "leg_b"
+bone = "LegB"
+shape = "capsule"
+a = [-0.5, 0.8, 0.7]
+b = [-0.5, 0.2, 0.7]
+radii = [0.25, 0.25, 0.25]
+material = "fur"
+mirror = true
+"""
+
+
+def quadruped(text: str = VALID) -> Fiche:
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "test_beast.toml"
+        path.write_text(text, encoding="utf-8")
+        return fiche.load(path)
+
+
+FUR = Material("fur", (120, 120, 120), (100, 100, 100), (75, 75, 75), False)
+SPARK = Material("spark", (255, 204, 0), (255, 204, 0), (255, 204, 0), True)
+
+
+def vol(name, bone="Body", shape="ellipsoid", a=(0.0, 1.0, 0.0), b=None, radii=(1.0, 1.0, 1.0),
+        material="fur", blend=0.0, cut=False, paint=False) -> Volume:  # fmt: skip
+    return Volume(name, bone, shape, a, b, radii, material, blend, cut, paint)
+
+
+def fiche_of(volumes, bones=(Bone("Body", None, (0.0, 1.0, 0.0), False),), studs_per_brick=0.125,
+             materials=(FUR, SPARK), plan="mass", sleep="standing", size=(4.0, 4.0, 4.0),
+             joint_overlap=1) -> Fiche:  # fmt: skip
+    """A fiche made in code, without the checks of `fiche.load`."""
+    return Fiche(
+        id="test_beast", name="Test Beast", plan=plan, studs_per_brick=studs_per_brick, size=size,
+        body=(1.0, 1.0, 1.0), sleep=sleep, materials=tuple(materials), bones=tuple(bones),
+        volumes=tuple(volumes), points={}, joint_overlap=joint_overlap,
+    )  # fmt: skip
