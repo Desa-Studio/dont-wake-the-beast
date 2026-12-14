@@ -25,11 +25,17 @@ describe("BeastView while a creature cannot be drawn", function()
 		ClientHarness.destroy(late)
 	end)
 
+	-- The drawing of `model`. Other beasts may be drawn in the same folder, so it is found by
+	-- its name and never by its place in the folder.
+	local function drawingOf(model: Model): Model
+		local views = assert(late.viewRoot:FindFirstChild("BeastViews"), "no BeastViews folder")
+		return assert(views:FindFirstChild(model.Name), `no drawing of {model.Name}`) :: Model
+	end
+
 	local function sleeping(): Model
 		local model = ClientHarness.beast(late, "Sleeping", Vector3.new(10, 0, 0))
 		ClientHarness.check(late)
-		local views = assert(late.viewRoot:FindFirstChild("BeastViews"), "no BeastViews folder")
-		return assert(views:FindFirstChild(model.Name), "no drawing") :: Model
+		return model
 	end
 
 	it("draws the blocks of a species whose mesh fails, without an error", function()
@@ -40,7 +46,7 @@ describe("BeastView while a creature cannot be drawn", function()
 		end
 		ClientHarness.boot(late)
 		task.wait()
-		local drawing = sleeping()
+		local drawing = drawingOf(sleeping())
 		expect(drawing:FindFirstChild("FarSleep")).toBeNil()
 		expect(drawing:FindFirstChildWhichIsA("BillboardGui", true)).never.toBeNil()
 	end)
@@ -58,12 +64,15 @@ describe("BeastView while a creature cannot be drawn", function()
 			return part
 		end
 		ClientHarness.boot(late)
-		expect(sleeping():FindFirstChild("FarSleep")).toBeNil()
+		local model = sleeping()
+		expect(drawingOf(model):FindFirstChild("FarSleep")).toBeNil()
 		arrived = true
-		task.wait(0.1)
-		ClientHarness.check(late)
-		local views = assert(late.viewRoot:FindFirstChild("BeastViews"), "no BeastViews folder")
-		local drawing = views:GetChildren()[1]
+		-- The meshes arrive in their own threads: wait for the creature, not for a while.
+		local deadline = os.clock() + 2
+		repeat
+			ClientHarness.check(late)
+		until drawingOf(model):FindFirstChild("FarSleep") or os.clock() > deadline
+		local drawing = drawingOf(model)
 		expect(drawing:FindFirstChild("FarSleep")).never.toBeNil()
 		expect(drawing:FindFirstChildWhichIsA("BillboardGui", true)).toBeNil()
 	end)
