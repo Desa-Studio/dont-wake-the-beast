@@ -41,6 +41,22 @@ class Paint(unittest.TestCase):
         self.assertIn(DARK.light, used)
         self.assertIn(FUR.light, used)
 
+    def test_paint_does_not_reach_what_glows(self):
+        # An ember inside a block, under a patch of paint: the ember keeps its own colour.
+        fiche = fiche_of(
+            [
+                vol("block", shape="box", a=(0.0, 0.5, 0.0), radii=(0.5, 0.5, 0.5)),
+                vol("ember", shape="box", a=(0.0, 0.9, 0.0), radii=(0.2, 0.1, 0.2), material="spark"),
+                vol("patch", a=(0.0, 1.0, 0.0), radii=(0.6, 0.6, 0.6), material="dark", paint=True),
+            ],
+            materials=(FUR, SPARK, DARK),
+        )
+        made = sculpt.sculpt(fiche)
+        color, palette = paint.paint(fiche, made)
+        ember = made.occ & (made.owner == 1)
+        self.assertTrue(ember.any())
+        self.assertEqual({palette[i] for i in np.unique(color[ember])}, {SPARK.main})
+
     def test_a_glow_material_keeps_one_colour(self):
         fiche = fiche_of([vol("ember", material="spark")])
         made = sculpt.sculpt(fiche)

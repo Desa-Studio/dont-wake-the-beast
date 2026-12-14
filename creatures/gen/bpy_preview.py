@@ -69,7 +69,7 @@ def bricks(stud_png: str, glow: bool):
     links.new(mix.outputs["Result"], shader.inputs["Base Color"])
     if glow:
         links.new(tint.outputs["Color"], shader.inputs["Emission Color"])
-        shader.inputs["Emission Strength"].default_value = 1.0
+        shader.inputs["Emission Strength"].default_value = 0.55
     return material
 
 
@@ -163,7 +163,7 @@ def main(job_path: str) -> None:
     figure = add_figure(job["figure_height"], plain("Figure", FIGURE))
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=20, ring_count=10)
     bubble = bpy.context.object
-    bubble.data.materials.append(plain("Bubble", BUBBLE, emission=0.6))
+    bubble.data.materials.append(plain("Bubble", BUBBLE, emission=0.25))
     for face in bubble.data.polygons:
         face.use_smooth = True
 

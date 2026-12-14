@@ -11,13 +11,17 @@ from .sculpt import Sculpt
 def paint(fiche: Fiche, made: Sculpt) -> tuple[np.ndarray, tuple[RGB, ...]]:
     """The palette index of every brick (uint8) and the palette, with only the colours in use.
 
-    A brick takes the material of its volume, or of the last painting volume that holds it. With
+    A brick takes the material of its volume, or of the last painting volume that holds it,
+    unless its own material glows. With
     nothing above it shows the material's light, with something above and nothing below its
     shade, and its main colour otherwise. A glowing material has one colour.
     """
     materials = {material.name: index for index, material in enumerate(fiche.materials)}
     of_volume = np.asarray([materials[volume.material] for volume in fiche.volumes], dtype=np.int16)
-    material = np.where(made.paint >= 0, of_volume[made.paint], of_volume[made.owner])
+    own = of_volume[made.owner]
+    glows = np.asarray([entry.glow for entry in fiche.materials])[own]
+    # Paint recolours fur and hide; what glows keeps its own colour under it.
+    material = np.where((made.paint >= 0) & ~glows, of_volume[made.paint], own)
 
     occ = made.occ
     above = np.zeros_like(occ)
