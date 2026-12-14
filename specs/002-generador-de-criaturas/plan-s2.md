@@ -648,12 +648,12 @@ A 2026-12-14, en `main`:
 | Tarea | Estado |
 |---|---|
 | R002-T006 | Hecha |
-| R002-T007 | Bestiario propuesto; espera al usuario (primera puerta) |
-| R002-T008 a R002-T015 | Hechas y revisadas con contexto limpio. 135 pruebas de Python en verde |
+| R002-T007 | Hecha: bestiario aprobado por el usuario el 2026-12-14, sin cambios |
+| R002-T008 a R002-T015 | Hechas y revisadas con contexto limpio. 144 pruebas de Python en verde |
 | R002-T016 | Hecha y revisada. Puerta del juego: 6 pasos, 1.147 pruebas. Vista en Studio con el modelo de prueba |
 | R002-T017 | Hecha: skill probada con agentes de control antes y después de escribirla |
-| R002-T018 | Pendiente: necesita las puertas del usuario |
-| R002-T019 | Pendiente |
+| R002-T018 | Hecha: tres puertas aprobadas, subida (recurso `74036466992747`) y vista dentro del juego |
+| R002-T019 | Hecha: evidencia en `acceptance-evidence.md` |
 
 Lo que se construyó distinto de lo que dice este plan, y por qué:
 

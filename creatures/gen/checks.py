@@ -20,8 +20,9 @@ MIN_BRICKS_LONG = 50
 MAX_HEAD_SHARE, MAX_EYE_SHARE, MAX_GLOW_SHARE = 0.45, 0.04, 0.10
 # How far from the ground, in studs, the lowest brick of a standing creature may be.
 GROUND = 0.05
-# The same asleep, measured on the far mesh, whose bricks are bigger: one of them is the margin.
-GROUND_ASLEEP_BRICKS = 1.0
+# The same asleep, measured on the far mesh, whose bricks are bigger: half of one is the margin,
+# so that it passes only when its lowest brick stands on the ground.
+GROUND_ASLEEP_BRICKS = 0.5
 IDENTITY_FILE = "identity.json"
 
 

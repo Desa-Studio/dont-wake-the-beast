@@ -201,6 +201,8 @@ def _bones(tables, plan: str) -> tuple[Bone, ...]:
         joint = _number(table.get("joint", 0.0), where + "joint")
         if joint < 0:
             raise FicheError(where + "joint", f"must be 0 or more, got {joint}")
+        if joint > 0 and (parent is None or glow):
+            raise FicheError(where + "joint", "only a bone that hangs from another and does not glow turns on a joint")
         sides = ("L", "R") if _flag(table, "mirror", where) else ("",)
         for side in sides:
             # A mirrored bone hangs from the bone of its own side when its parent is mirrored too.

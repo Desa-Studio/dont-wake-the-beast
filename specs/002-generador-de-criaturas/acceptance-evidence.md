@@ -49,3 +49,53 @@ Hallazgos menores sin corregir:
 - Repetir la medición en un teléfono real.
 - Aclarar si `MeshPart.Color` actúa sobre una pieza con textura (D72).
 - Comprobar que el juego de pruebas, que es de usuario, carga mallas del grupo (D71).
+
+## S2 · Meadow Snoozer
+
+Cierre redactado el 2026-12-14. Salida del hito según `tasks.md`: la Snoozer pasa sus tres
+puertas; se ve dormida dentro del juego sin pasar de su presupuesto.
+
+| Salida | Estado |
+| --- | --- |
+| La Snoozer pasa sus tres puertas | Hecho. Bestiario aprobado sin cambios; silueta aprobada en su segunda ronda (v04); color y animaciones aprobados a la primera (v05) |
+| Se ve dormida dentro del juego | Hecho en Studio, con una copia local del juego: 5 bestias de la especie dibujadas como criatura y 17 con bloques; dormida en ovillo, apoyada en el suelo, con las púas brillando y la burbuja |
+| Sin pasar de su presupuesto | Dentro de los topes vigentes: 13.734 triángulos de cerca (tope 16.000), 1.852 y 1.920 de lejos (tope 2.500), 9 piezas, 13 colores. **Los topes siguen sin medir en un teléfono** (D91) |
+
+### Rondas con el usuario (D45)
+
+| Puerta | Rondas | Qué pidió |
+| --- | --- | --- |
+| 1 · Bestiario | 1 | Nada: aprobado tal cual |
+| 2 · Silueta | 2 | «Las articulaciones y las patas se ven planas, parece más un mob de Minecraft» y «mayor nivel de detalle, polígonos, voxels» |
+| 3 · Color | 1 | Nada: «súbela» |
+
+Las dos correcciones quedaron como reglas en `creatures/rules.md` y como cambios del generador
+(rótulas, D90; detalle y topes, D91). Detalle en `creatures/rounds.md`.
+
+### Lo que encontró verla dentro del juego
+
+Dormida se hundía unos 0,26 studs en el suelo: la postura bajaba el cuerpo más de lo que deja la
+barriga, y las láminas, sin suelo, no lo enseñaban. Corregido en el generador, con una
+comprobación nueva y con un suelo en los GIF (D93). Costó una segunda subida: el recurso bueno es
+`74036466992747`; el `78434778794917` queda sin usar (D94).
+
+### Pruebas
+
+- `py -m unittest discover -s creatures/tests -t creatures`: 144 pruebas, `OK`.
+- `py -m gen check meadow_common --all`: `meadow_common: no problems`.
+- `lune run tools/check` con los datos de la Snoozer: `check: 6 steps passed`, 1.147 pruebas.
+
+### Revisiones
+
+Tres con contexto limpio durante el hito (núcleo de Python, dibujante del cliente y cambios de
+las rondas). Lo importante quedó corregido con prueba; los menores sin corregir están en el
+registro de la ejecución.
+
+### Pendiente
+
+- Medir en un teléfono real y confirmar o bajar los topes de D91.
+- Verla en un servidor publicado: no se publica en staging antes del ensayo D64 de la spec 001.
+- Animar la criatura en brazos y en el corral, y dibujar las mutaciones sobre ella (S3).
+- Que el servidor use el cuerpo de la ficha (D59): es de la spec 001.
+- Animaciones de bípedo, reptante y masa, cuando llegue su primera criatura (D78).
+

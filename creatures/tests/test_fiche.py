@@ -130,6 +130,12 @@ class Refuse(unittest.TestCase):
         self.assertEqual(bones["LegFL"].joint, 0.0)
         self.assertEqual(self.refused(jointed.replace("joint = 0.3", "joint = -1")).field, "bone[1].joint")
 
+    def test_a_joint_on_the_body_or_on_a_glow_piece_is_refused(self):
+        on_root = VALID.replace('name = "Body"\npivot', 'name = "Body"\njoint = 0.3\npivot')
+        self.assertEqual(self.refused(on_root).field, "bone[0].joint")
+        glowing = VALID.replace('name = "Head"\nparent = "Body"', 'name = "Head"\njoint = 0.3\nglow = true\nparent = "Body"')
+        self.assertEqual(self.refused(glowing).field, "bone[1].joint")
+
     def test_the_old_joint_overlap_key_is_refused(self):
         error = self.refused(VALID.replace('sleep = "curl"', 'sleep = "curl"\njoint_overlap = 1'))
         self.assertEqual(error.field, "joint_overlap")

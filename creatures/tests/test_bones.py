@@ -13,6 +13,12 @@ def by_name(pieces):
     return {piece.name: piece for piece in pieces}
 
 
+def centres_of(grid) -> np.ndarray:
+    """The centre of every cell of a grid, in studs."""
+    axes = [(np.arange(grid.occ.shape[i]) + 0.5 - grid.origin[i]) * grid.studs_per_brick for i in range(3)]
+    return np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1)
+
+
 def with_joint(fiche, bone_name: str, radius: float):
     """The fiche with a joint of `radius` studs on one of its bones."""
     changed = tuple(dataclasses.replace(bone, joint=radius) if bone.name == bone_name else bone for bone in fiche.bones)
@@ -61,6 +67,32 @@ class Pieces(unittest.TestCase):
         # And it reaches as far behind the pivot as its radius, give or take a brick.
         behind = float(joined["Head"].mesh.positions[:, 2].max())
         self.assertAlmostEqual(behind, 0.3, delta=plain.studs_per_brick)
+
+    def test_a_ball_leaves_alone_the_bricks_that_glow(self):
+        # An ember buried in the body, inside the ball of the head: it stays out of the head's
+        # piece, which does not glow and would show it dull.
+        fiche = fiche_of(
+            [
+                vol("body", radii=(0.9, 0.9, 0.9)),
+                vol("head", bone="Head", a=(0.0, 1.0, -1.1), radii=(0.5, 0.5, 0.5)),
+                vol("ember", bone="Ember", a=(0.0, 1.0, -0.4), radii=(0.15, 0.15, 0.15), material="spark"),
+            ],
+            bones=(
+                Bone("Body", None, (0.0, 1.0, 0.0), False),
+                Bone("Head", "Body", (0.0, 1.0, -0.7), False, 0.6),
+                Bone("Ember", "Body", (0.0, 1.0, -0.4), True),
+            ),
+        )
+        grid, _ = grid_from(fiche)
+        ember = grid.occ & (grid.bone == 2)
+        self.assertTrue(ember.any())
+        head = by_name(bones.pieces(fiche, grid))["Head"]
+        without = by_name(bones.pieces(dataclasses.replace(fiche, bones=(fiche.bones[0], dataclasses.replace(fiche.bones[1], joint=0.0), fiche.bones[2])), grid))["Head"]
+        ball = np.linalg.norm(centres_of(grid) - np.asarray((0.0, 1.0, -0.7)), axis=-1) <= 0.6
+        hidden = bones._hidden(grid.occ)
+        own = grid.occ & (grid.bone == 1)
+        self.assertTrue((ember & ball & hidden).any())
+        self.assertEqual(head.bricks - without.bricks, int((hidden & ball & ~own & ~ember).sum()))
 
     def test_a_bigger_joint_takes_more_bricks(self):
         plain = quadruped()

@@ -97,6 +97,14 @@ class Check(unittest.TestCase):
             problem = next(p for p in checks.check(pipeline.build(quadruped())) if p.rule == "sleeps_on_ground")
         self.assertLess(problem.value, -1.0)
 
+    def test_a_creature_that_sleeps_in_the_air_is_a_problem(self):
+        floating = clips.posture(quadruped())
+        # The far bricks of the test creature are half a stud: it has to float by more than that.
+        floating["Body"][4] += 0.8
+        with mock.patch.object(clips, "posture", return_value=floating):
+            problem = next(p for p in checks.check(pipeline.build(quadruped())) if p.rule == "sleeps_on_ground")
+        self.assertGreater(problem.value, 0.0)
+
     def test_loose_bricks_are_a_problem(self):
         text = VALID + '\n[[volume]]\nname = "crumb"\nbone = "Body"\nshape = "ellipsoid"\na = [0.0, 1.2, 1.35]\nradii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'
         text = text.replace("a = [0.0, 1.2, 1.35]", "a = [0.0, 1.6, 1.45]")
