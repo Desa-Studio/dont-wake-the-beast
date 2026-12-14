@@ -83,6 +83,16 @@ class Make(unittest.TestCase):
                     if bone != fiche.ROOT:
                         self.assertLessEqual(float(np.abs(keys[:, :3]).max()), clips.MAX_TURN, f"{sleep} {clip.name} {bone}")
 
+    def test_a_lying_creature_rests_its_belly_on_the_ground(self):
+        # The belly of the test creature is 0.6 studs over the ground: lying, it comes down that
+        # much and no more, or it would sink into the ground.
+        flat = clips.posture(dataclasses.replace(self.fiche, sleep="head_on_paws"))
+        self.assertAlmostEqual(float(flat["Body"][4]), -0.6, places=6)
+        # Curled up it leans on one flank, so it comes down a little less: the low flank rests.
+        curled = clips.posture(dataclasses.replace(self.fiche, sleep="curl"))
+        self.assertGreater(float(curled["Body"][4]), -0.6)
+        self.assertLess(float(curled["Body"][4]), -0.4)
+
     def test_each_posture_is_different(self):
         poses = []
         for sleep in fiche.POSTURES:

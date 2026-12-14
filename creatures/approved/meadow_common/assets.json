@@ -1,0 +1,17 @@
+{
+ "model": "rbxassetid://74036466992747",
+ "texture": "rbxassetid://71088668027415",
+ "meshes": {
+  "Body": "rbxassetid://90747710248500",
+  "Head": "rbxassetid://83987068539038",
+  "LegFL": "rbxassetid://104946725994061",
+  "LegFR": "rbxassetid://140385050982577",
+  "LegBL": "rbxassetid://71822446115001",
+  "LegBR": "rbxassetid://137470186307931",
+  "Tail": "rbxassetid://92923663156064",
+  "Mane": "rbxassetid://89908808244998",
+  "Eyes": "rbxassetid://140681666013986",
+  "FarSleep": "rbxassetid://110492130810422",
+  "FarStand": "rbxassetid://86405838372056"
+ }
+}

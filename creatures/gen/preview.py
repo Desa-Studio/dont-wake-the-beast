@@ -79,12 +79,14 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
     standing = _piece_matrices(build, clips.pose_at(fiche, build.clips["Idle"], 0.0))
     shots = []
 
-    def shot(name, angle, pose, hidden, target, reach, figure=None, bubble=None, pixels=size):
+    def shot(name, angle, pose, hidden, target, reach, figure=None, bubble=None, pixels=size, ground=0.0):
         shots.append({
             "out": str(frames / f"{name}.png"), "size": pixels, "yaw": angle[0], "pitch": angle[1],
             "target": [float(v) for v in target], "half": float(reach), "pose": pose,
             "hidden": list(hidden), "bubble": bubble, "figure": figure is not None,
             "figure_at": [float(v) for v in figure] if figure is not None else [0.0, 0.0, 0.0],
+            # The radius of the round ground under the creature; 0 is none.
+            "ground": float(ground),
         })  # fmt: skip
 
     # The six views: standing, awake. Two of them with a character beside it for scale.
@@ -105,7 +107,8 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
 
     # The full turn: asleep, as it is met in the game.
     for step in range(TURN_STEPS):
-        shot(f"turn_{step:02d}", (360.0 * step / TURN_STEPS, 15.0), asleep, sleep.hidden, middle, around)
+        shot(f"turn_{step:02d}", (360.0 * step / TURN_STEPS, 15.0), asleep, sleep.hidden, middle, around,
+             ground=0.8 * around)  # fmt: skip
 
     if not grey:
         snout = fiche.points.get("snout")
@@ -119,7 +122,7 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
                     at = bones[snout[0]] @ np.append(np.asarray(snout[1]), 1.0)
                     bubble = [float(at[0]), float(at[1] + 0.6 * radius), float(at[2]), radius]
                 shot(f"clip_{name}_{key:03d}", CLIP_ANGLE, _piece_matrices(build, bones), clip.hidden,
-                     middle, around, bubble=bubble)  # fmt: skip
+                     middle, around, bubble=bubble, ground=0.8 * around)  # fmt: skip
         head = next((piece for piece in build.pieces if piece.name == "Head"), build.pieces[0])
         low, high = head.mesh.positions.min(axis=0), head.mesh.positions.max(axis=0)
         centre = np.asarray(head.pivot) + (low + high) / 2.0

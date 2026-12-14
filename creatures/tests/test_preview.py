@@ -40,6 +40,16 @@ class Shots(unittest.TestCase):
         self.assertFalse(turn["figure"])
         self.assertTrue(job["shots"][0]["figure"])
 
+    def test_the_turn_and_the_clips_stand_on_a_ground_and_the_views_do_not(self):
+        built = pipeline.build(quadruped())
+        with tempfile.TemporaryDirectory() as tmp:
+            job = preview.job(built, Path(tmp), grey=False, size=96)
+        ground = {Path(shot["out"]).stem: shot["ground"] for shot in job["shots"]}
+        self.assertGreater(ground["turn_00"], 0.0)
+        self.assertGreater(ground["clip_Sleep_000"], 0.0)
+        self.assertEqual(ground["view_front"], 0.0)
+        self.assertEqual(ground["portrait"], 0.0)
+
     def test_two_views_carry_the_character_and_the_rest_frame_the_creature_closely(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:

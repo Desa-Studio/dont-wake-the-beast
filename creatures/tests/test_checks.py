@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gen import checks, mesh, pipeline
+from gen import checks, clips, mesh, pipeline
 
 from .helpers import VALID, quadruped
 
@@ -88,6 +88,14 @@ class Check(unittest.TestCase):
     def test_feet_off_the_ground_are_a_problem(self):
         text = VALID.replace("b = [-0.5, 0.2, -0.7]", "b = [-0.5, 0.6, -0.7]").replace("b = [-0.5, 0.2, 0.7]", "b = [-0.5, 0.6, 0.7]")
         self.assertIn("feet_on_ground", rules(checks.check(pipeline.build(quadruped(text)))))
+
+    def test_a_creature_that_sleeps_under_the_ground_is_a_problem(self):
+        self.assertNotIn("sleeps_on_ground", rules(checks.check(pipeline.build(quadruped()))))
+        sunk = clips.posture(quadruped())
+        sunk["Body"][4] -= 1.5
+        with mock.patch.object(clips, "posture", return_value=sunk):
+            problem = next(p for p in checks.check(pipeline.build(quadruped())) if p.rule == "sleeps_on_ground")
+        self.assertLess(problem.value, -1.0)
 
     def test_loose_bricks_are_a_problem(self):
         text = VALID + '\n[[volume]]\nname = "crumb"\nbone = "Body"\nshape = "ellipsoid"\na = [0.0, 1.2, 1.35]\nradii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'

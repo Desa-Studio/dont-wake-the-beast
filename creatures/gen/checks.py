@@ -20,6 +20,8 @@ MIN_BRICKS_LONG = 50
 MAX_HEAD_SHARE, MAX_EYE_SHARE, MAX_GLOW_SHARE = 0.45, 0.04, 0.10
 # How far from the ground, in studs, the lowest brick of a standing creature may be.
 GROUND = 0.05
+# The same asleep, measured on the far mesh, whose bricks are bigger: one of them is the margin.
+GROUND_ASLEEP_BRICKS = 1.0
 IDENTITY_FILE = "identity.json"
 
 
@@ -73,6 +75,11 @@ def check(build: pipeline.Build) -> list[Problem]:
     lowest = float((where[:, 1].min() - grid.origin[1]) * side)
     if abs(lowest) > GROUND:
         found.append(Problem("feet_on_ground", lowest, GROUND, f"the lowest brick is {lowest:g} studs from the ground"))
+    resting = float(build.far_sleep.positions[:, 1].min())
+    margin = GROUND_ASLEEP_BRICKS * side * pipeline.FAR_COARSE
+    if abs(resting) > margin:
+        found.append(Problem("sleeps_on_ground", resting, margin,
+                             f"asleep, its lowest point is {resting:g} studs from the ground: it floats or sinks"))  # fmt: skip
     if build.removed:
         found.append(Problem("loose_bricks", build.removed, 0, f"{build.removed} loose bricks were taken away"))
     return found

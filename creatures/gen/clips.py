@@ -40,6 +40,19 @@ def _legs(fiche: Fiche) -> float:
     return float(np.mean(pivots))
 
 
+def _belly(fiche: Fiche) -> float:
+    """How far over the ground the underside of the body is: how far it can come down to lie."""
+    lows = []
+    for volume in fiche.volumes:
+        if volume.bone != ROOT or volume.cut or volume.paint:
+            continue
+        if volume.shape == "capsule":
+            lows.append(min(volume.a[1], volume.b[1]) - volume.radii[0])
+        else:
+            lows.append(volume.a[1] - volume.radii[1])
+    return max(min(lows), 0.0) if lows else 0.6 * _legs(fiche)
+
+
 def posture(fiche: Fiche) -> dict[str, np.ndarray]:
     """The pose the creature sleeps in: six numbers per bone, as a key of a clip."""
     if fiche.plan != "quadruped":
@@ -52,9 +65,13 @@ def posture(fiche: Fiche) -> dict[str, np.ndarray]:
                 for key, value in values.items():
                     pose[bone][{"rx": RX, "ry": RY, "rz": RZ, "ty": TY}[key]] = value
 
-    lying = -0.6 * _legs(fiche)
+    # Lying, the body comes down until its belly is on the ground, and the legs fold beside it.
+    lying = -_belly(fiche)
     if fiche.sleep == "curl":
-        put([ROOT], ty=lying, rz=8.0)
+        # It leans on one flank, which would dip under the ground: it comes down that much less.
+        lean = 8.0
+        dip = math.sin(math.radians(lean)) * fiche.size[0] / 2.0 * 0.8
+        put([ROOT], ty=lying + dip, rz=lean)
         put(_FRONT_LEGS + _BACK_LEGS, rx=70.0)
         put(["Head"], ry=55.0, rx=20.0)
         put(["Tail"], ry=-60.0)

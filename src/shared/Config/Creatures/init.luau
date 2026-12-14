@@ -3,7 +3,9 @@
 -- The creatures that have a model of their own, by species id.
 local Creature = require(script.Parent.Parent.Types.Creature)
 
-local Creatures: { [string]: Creature.Creature } = {}
+local Creatures: { [string]: Creature.Creature } = {
+	meadow_common = require(script.MeadowCommon),
+}
 table.freeze(Creatures)
 
 return Creatures

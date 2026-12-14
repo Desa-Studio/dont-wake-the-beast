@@ -24,6 +24,7 @@ AMBIENT_STRENGTH = 0.3
 GREY = (0.26, 0.26, 0.28, 1.0)
 FIGURE = (0.50, 0.56, 0.66, 1.0)
 BUBBLE = (0.82, 0.93, 1.0, 1.0)
+GROUND = (0.50, 0.52, 0.46, 1.0)
 CAMERA_DISTANCE = 60.0
 
 
@@ -167,6 +168,11 @@ def main(job_path: str) -> None:
     for face in bubble.data.polygons:
         face.use_smooth = True
 
+    # A round ground, so that a creature that floats or sinks shows it.
+    bpy.ops.mesh.primitive_circle_add(vertices=48, radius=1.0, fill_type="NGON")
+    ground = bpy.context.object
+    ground.data.materials.append(plain("Ground", GROUND))
+
     camera_data = bpy.data.cameras.new("Camera")
     camera_data.type = "ORTHO"
     camera_data.clip_end = 4.0 * CAMERA_DISTANCE
@@ -188,6 +194,12 @@ def main(job_path: str) -> None:
             show(piece, name not in shot["hidden"])
         show(figure, shot["figure"])
         figure.location = TO_BLENDER @ Vector(shot["figure_at"])
+        radius = shot.get("ground", 0.0)
+        show(ground, radius > 0)
+        if radius > 0:
+            centre = shot["target"]
+            ground.location = TO_BLENDER @ Vector((centre[0], 0.0, centre[2]))
+            ground.scale = (radius, radius, 1.0)
         show(bubble, shot["bubble"] is not None)
         if shot["bubble"] is not None:
             x, y, z, radius = shot["bubble"]
