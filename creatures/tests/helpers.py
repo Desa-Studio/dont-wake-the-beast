@@ -5,8 +5,12 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from gen import fiche
+from gen import checks, fiche
 from gen.fiche import Bone, Fiche, Material, Volume
+
+# The creatures of the tests are small on purpose: a few bricks are quick to build and easy to
+# reason about. The floor of detail is checked by its own test.
+checks.MIN_BRICKS_LONG = 0
 
 # A small quadruped that loads: the tests below break one thing of it at a time.
 VALID = """
@@ -99,12 +103,12 @@ def vol(name, bone="Body", shape="ellipsoid", a=(0.0, 1.0, 0.0), b=None, radii=(
 
 def fiche_of(volumes, bones=(Bone("Body", None, (0.0, 1.0, 0.0), False),), studs_per_brick=0.125,
              materials=(FUR, SPARK), plan="mass", sleep="standing", size=(4.0, 4.0, 4.0),
-             joint_overlap=1) -> Fiche:  # fmt: skip
+             ) -> Fiche:  # fmt: skip
     """A fiche made in code, without the checks of `fiche.load`."""
     return Fiche(
         id="test_beast", name="Test Beast", plan=plan, studs_per_brick=studs_per_brick, size=size,
         body=(1.0, 1.0, 1.0), sleep=sleep, materials=tuple(materials), bones=tuple(bones),
-        volumes=tuple(volumes), points={}, joint_overlap=joint_overlap,
+        volumes=tuple(volumes), points={},
     )  # fmt: skip
 
 

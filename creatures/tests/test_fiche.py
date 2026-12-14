@@ -123,6 +123,17 @@ class Refuse(unittest.TestCase):
         text = VALID.replace('material = "fur"', 'material = "fur"\npaint = true')
         self.assertEqual(self.refused(text).field, "volume")
 
+    def test_a_bone_reads_its_joint_and_refuses_a_negative_one(self):
+        jointed = VALID.replace('name = "Head"\nparent = "Body"', 'name = "Head"\njoint = 0.3\nparent = "Body"')
+        bones = {bone.name: bone for bone in load_text(jointed).bones}
+        self.assertEqual(bones["Head"].joint, 0.3)
+        self.assertEqual(bones["LegFL"].joint, 0.0)
+        self.assertEqual(self.refused(jointed.replace("joint = 0.3", "joint = -1")).field, "bone[1].joint")
+
+    def test_the_old_joint_overlap_key_is_refused(self):
+        error = self.refused(VALID.replace('sleep = "curl"', 'sleep = "curl"\njoint_overlap = 1'))
+        self.assertEqual(error.field, "joint_overlap")
+
     def test_a_file_that_is_not_toml_is_named(self):
         error = self.refused("id = = 3")
         self.assertEqual(error.field, "file")

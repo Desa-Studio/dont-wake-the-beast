@@ -13,6 +13,12 @@ def by_name(pieces):
     return {piece.name: piece for piece in pieces}
 
 
+def with_joint(fiche, bone_name: str, radius: float):
+    """The fiche with a joint of `radius` studs on one of its bones."""
+    changed = tuple(dataclasses.replace(bone, joint=radius) if bone.name == bone_name else bone for bone in fiche.bones)
+    return dataclasses.replace(fiche, bones=changed)
+
+
 class Assign(unittest.TestCase):
     def test_every_brick_goes_to_the_bone_of_its_volume(self):
         fiche = quadruped()
@@ -29,7 +35,7 @@ class Pieces(unittest.TestCase):
         self.assertEqual([piece.name for piece in bones.pieces(fiche, grid)], [bone.name for bone in fiche.bones])
 
     def test_a_piece_is_measured_from_its_pivot(self):
-        fiche = dataclasses.replace(quadruped(), joint_overlap=0)
+        fiche = quadruped()
         grid, _ = grid_from(fiche)
         head = by_name(bones.pieces(fiche, grid))["Head"]
         index = fiche.bone_index("Head")
@@ -37,19 +43,31 @@ class Pieces(unittest.TestCase):
         self.assertEqual(head.pivot, fiche.bones[index].pivot)
         self.assertTrue(np.allclose(head.mesh.positions + np.asarray(head.pivot), from_origin, atol=1e-5))
 
-    def test_a_child_piece_repeats_one_layer_of_its_parent(self):
+    def test_without_joints_the_pieces_are_disjoint(self):
         fiche = quadruped()
         grid, _ = grid_from(fiche)
-        joined = by_name(bones.pieces(fiche, grid))
-        apart = by_name(bones.pieces(dataclasses.replace(fiche, joint_overlap=0), grid))
-        self.assertGreater(joined["Head"].bricks, apart["Head"].bricks)
-        self.assertGreater(joined["LegFL"].bricks, apart["LegFL"].bricks)
-        self.assertEqual(joined["Body"].bricks, apart["Body"].bricks)
-
-    def test_overlap_zero_gives_disjoint_pieces(self):
-        fiche = dataclasses.replace(quadruped(), joint_overlap=0)
-        grid, _ = grid_from(fiche)
         self.assertEqual(sum(piece.bricks for piece in bones.pieces(fiche, grid)), int(grid.occ.sum()))
+
+    def test_a_joint_gives_its_piece_a_ball_of_hidden_bricks_round_the_pivot(self):
+        plain = quadruped()
+        jointed = with_joint(plain, "Head", 0.3)
+        grid, _ = grid_from(plain)
+        apart, joined = by_name(bones.pieces(plain, grid)), by_name(bones.pieces(jointed, grid))
+        self.assertGreater(joined["Head"].bricks, apart["Head"].bricks)
+        self.assertEqual(joined["Body"].bricks, apart["Body"].bricks)
+        self.assertEqual(joined["LegFL"].bricks, apart["LegFL"].bricks)
+        # The ball is hidden at rest: nothing of the head sticks out farther than before.
+        self.assertTrue(np.allclose(joined["Head"].mesh.positions.min(axis=0), apart["Head"].mesh.positions.min(axis=0)))
+        # And it reaches as far behind the pivot as its radius, give or take a brick.
+        behind = float(joined["Head"].mesh.positions[:, 2].max())
+        self.assertAlmostEqual(behind, 0.3, delta=plain.studs_per_brick)
+
+    def test_a_bigger_joint_takes_more_bricks(self):
+        plain = quadruped()
+        grid, _ = grid_from(plain)
+        small = by_name(bones.pieces(with_joint(plain, "Head", 0.2), grid))["Head"].bricks
+        big = by_name(bones.pieces(with_joint(plain, "Head", 0.4), grid))["Head"].bricks
+        self.assertGreater(big, small)
 
     def test_a_bone_without_bricks_is_named(self):
         fiche = fiche_of(
@@ -61,10 +79,10 @@ class Pieces(unittest.TestCase):
             bones.pieces(fiche, grid)
         self.assertIn("Tail", str(raised.exception))
 
-    def test_a_glow_bone_gives_a_glow_piece_that_repeats_nothing(self):
+    def test_a_glow_bone_gives_a_glow_piece_without_a_ball(self):
         fiche = fiche_of(
             [vol("ball"), vol("ember", bone="Ember", a=(0.0, 2.0, 0.0), radii=(0.3, 0.3, 0.3), material="spark")],
-            bones=(Bone("Body", None, (0.0, 1.0, 0.0), False), Bone("Ember", "Body", (0.0, 2.0, 0.0), True)),
+            bones=(Bone("Body", None, (0.0, 1.0, 0.0), False), Bone("Ember", "Body", (0.0, 2.0, 0.0), True, 0.5)),
         )
         grid, _ = grid_from(fiche)
         ember = by_name(bones.pieces(fiche, grid))["Ember"]

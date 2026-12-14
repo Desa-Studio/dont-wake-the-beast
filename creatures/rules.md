@@ -37,7 +37,11 @@ que valga para una sola va a su ficha.
 
 ## Añadidas por el usuario
 
-Ninguna todavía.
+- **Nada de aspecto de mob de Minecraft** (2026-12-14). Las patas y las articulaciones no son
+  cajas ni cortes planos: son masas redondeadas, con hombro o anca, codo o corvejón, y garra. Una
+  pata que gira enseña una rótula redonda, no una cara plana.
+- **Mucho detalle** (2026-12-14). Ladrillo pequeño y muchos de ellos: una criatura mide al menos
+  50 ladrillos en su lado más largo. La común del prado va a 0,075 studs por ladrillo.
 
 ## Rechazado
 

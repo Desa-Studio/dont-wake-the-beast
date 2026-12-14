@@ -64,7 +64,7 @@ def compose(views: dict[str, Image.Image], title: str, lines: Sequence[str]) -> 
     )
     draw = ImageDraw.Draw(made)
     draw.text((GAP, GAP), title, fill=INK, font=font(28))
-    small = font(16)
+    small = font(17)
     for number, line in enumerate(lines):
         draw.text((GAP, GAP + TITLE + number * LINE), line, fill=INK, font=small)
     for index, name in enumerate(VIEWS):

@@ -64,6 +64,15 @@ class Check(unittest.TestCase):
         with mock.patch.object(checks, "MAX_TRIS_FAR", 10):
             self.assertIn("triangles_far", rules(checks.check(pipeline.build(quadruped()))))
 
+    def test_a_creature_of_few_bricks_is_a_problem(self):
+        built = pipeline.build(quadruped())
+        with mock.patch.object(checks, "MIN_BRICKS_LONG", 20):
+            problem = next(p for p in checks.check(built) if p.rule == "detail")
+        self.assertLess(problem.value, 20)
+        self.assertEqual(problem.limit, 20)
+        with mock.patch.object(checks, "MIN_BRICKS_LONG", 10):
+            self.assertNotIn("detail", rules(checks.check(built)))
+
     def test_a_big_head_is_a_problem(self):
         text = VALID.replace("radii = [0.45, 0.4, 0.45]", "radii = [0.9, 0.9, 0.9]")
         self.assertIn("head_share", rules(checks.check(pipeline.build(quadruped(text)))))
@@ -101,8 +110,8 @@ class Identity(unittest.TestCase):
         first = checks.identity(pipeline.build(quadruped()))
         moved = quadruped(VALID.replace("pivot = [0.0, 1.3, -1.0]", "pivot = [0.0, 1.3, -0.9]"))
         self.assertNotEqual(first, checks.identity(pipeline.build(moved)))
-        apart = quadruped(VALID.replace('sleep = "curl"', 'sleep = "curl"\njoint_overlap = 0'))
-        self.assertNotEqual(first, checks.identity(pipeline.build(apart)))
+        jointed = quadruped(VALID.replace('name = "Head"\nparent = "Body"', 'name = "Head"\njoint = 0.3\nparent = "Body"'))
+        self.assertNotEqual(first, checks.identity(pipeline.build(jointed)))
         other_body = quadruped(VALID.replace("body = [1.5, 1.5, 2.5]", "body = [1.5, 1.5, 2.4]"))
         self.assertNotEqual(first, checks.identity(pipeline.build(other_body)))
 

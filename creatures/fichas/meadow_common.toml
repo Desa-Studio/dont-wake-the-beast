@@ -4,11 +4,10 @@
 id = "meadow_common"
 name = "Meadow Snoozer"
 plan = "quadruped"
-studs_per_brick = 0.15
+studs_per_brick = 0.075
 size = [2.6, 2.8, 4.5]
 body = [2.4, 2.0, 4.2]
 sleep = "curl"
-joint_overlap = 0
 
 [materials.fur]
 main = "#6E6A5C"
@@ -31,6 +30,7 @@ main = "#FFD05A"
 glow = true
 
 # --- bones ---------------------------------------------------------------------------------
+# A joint is the radius of the ball the piece turns on, hidden inside the body at rest.
 
 [[bone]]
 name = "Body"
@@ -39,24 +39,28 @@ pivot = [0.0, 1.2, 0.2]
 [[bone]]
 name = "Head"
 parent = "Body"
-pivot = [0.0, 1.25, -1.05]
+pivot = [0.0, 1.25, -1.0]
+joint = 0.55
 
 [[bone]]
 name = "LegF"
 parent = "Body"
-pivot = [-0.72, 0.85, -0.7]
+pivot = [-0.7, 1.0, -0.7]
+joint = 0.42
 mirror = true
 
 [[bone]]
 name = "LegB"
 parent = "Body"
-pivot = [-0.75, 0.85, 0.95]
+pivot = [-0.72, 1.0, 0.95]
+joint = 0.46
 mirror = true
 
 [[bone]]
 name = "Tail"
 parent = "Body"
 pivot = [0.0, 1.2, 1.5]
+joint = 0.24
 
 [[bone]]
 name = "Mane"
@@ -77,7 +81,7 @@ name = "belly"
 bone = "Body"
 shape = "ellipsoid"
 a = [0.0, 0.92, 0.15]
-radii = [1.05, 0.58, 1.4]
+radii = [1.02, 0.58, 1.4]
 material = "belly"
 
 [[volume]]
@@ -85,7 +89,7 @@ name = "torso"
 bone = "Body"
 shape = "ellipsoid"
 a = [0.0, 1.3, 0.2]
-radii = [1.15, 0.8, 1.45]
+radii = [1.1, 0.8, 1.45]
 material = "fur"
 blend = 0.3
 
@@ -94,7 +98,7 @@ name = "shoulders"
 bone = "Body"
 shape = "ellipsoid"
 a = [0.0, 1.5, -0.6]
-radii = [1.05, 0.85, 0.8]
+radii = [1.0, 0.85, 0.8]
 material = "fur"
 blend = 0.3
 
@@ -103,9 +107,19 @@ name = "rump"
 bone = "Body"
 shape = "ellipsoid"
 a = [0.0, 1.25, 0.95]
-radii = [1.1, 0.78, 0.78]
+radii = [1.05, 0.78, 0.78]
 material = "fur"
 blend = 0.3
+
+[[volume]]
+name = "neck"
+bone = "Body"
+shape = "capsule"
+a = [0.0, 1.35, -0.9]
+b = [0.0, 1.28, -1.2]
+radii = [0.62, 0.62, 0.62]
+material = "fur"
+blend = 0.25
 
 # --- head ----------------------------------------------------------------------------------
 
@@ -113,35 +127,55 @@ blend = 0.3
 name = "skull"
 bone = "Head"
 shape = "ellipsoid"
-a = [0.0, 1.25, -1.5]
-radii = [0.74, 0.6, 0.7]
+a = [0.0, 1.27, -1.5]
+radii = [0.7, 0.58, 0.68]
 material = "fur"
-blend = 0.25
+blend = 0.2
+
+[[volume]]
+name = "brow"
+bone = "Head"
+shape = "capsule"
+a = [-0.34, 1.6, -1.78]
+b = [0.34, 1.6, -1.78]
+radii = [0.17, 0.17, 0.17]
+material = "fur"
+blend = 0.12
 
 [[volume]]
 name = "snout"
 bone = "Head"
 shape = "capsule"
-a = [0.0, 1.12, -1.9]
-b = [0.0, 1.06, -2.24]
+a = [0.0, 1.14, -1.9]
+b = [0.0, 1.06, -2.22]
 radii = [0.3, 0.3, 0.3]
 material = "stripe"
-blend = 0.15
+blend = 0.18
+
+[[volume]]
+name = "jaw"
+bone = "Head"
+shape = "capsule"
+a = [0.0, 0.9, -1.55]
+b = [0.0, 0.88, -2.1]
+radii = [0.24, 0.24, 0.24]
+material = "mask"
+blend = 0.12
 
 [[volume]]
 name = "nose"
 bone = "Head"
-shape = "box"
-a = [0.0, 1.12, -2.44]
-radii = [0.18, 0.13, 0.1]
+shape = "ellipsoid"
+a = [0.0, 1.14, -2.42]
+radii = [0.2, 0.15, 0.12]
 material = "mask"
 
 [[volume]]
 name = "ear"
 bone = "Head"
-shape = "box"
-a = [-0.52, 1.78, -1.3]
-radii = [0.16, 0.18, 0.1]
+shape = "ellipsoid"
+a = [-0.54, 1.78, -1.28]
+radii = [0.17, 0.2, 0.1]
 material = "mask"
 mirror = true
 
@@ -167,57 +201,132 @@ radii = [0.14, 0.35, 0.8]
 material = "stripe"
 paint = true
 
-# --- legs ----------------------------------------------------------------------------------
+# --- front legs: shoulder, upper arm back to the elbow, forearm down to the wrist, paw, claws --
 
 [[volume]]
-name = "leg_f"
+name = "shoulder"
+bone = "LegF"
+shape = "ellipsoid"
+a = [-0.78, 1.02, -0.7]
+radii = [0.4, 0.5, 0.46]
+material = "fur"
+blend = 0.15
+mirror = true
+
+[[volume]]
+name = "arm"
 bone = "LegF"
 shape = "capsule"
-a = [-0.72, 0.85, -0.7]
-b = [-0.78, 0.36, -0.75]
-radii = [0.38, 0.38, 0.38]
+a = [-0.82, 0.9, -0.68]
+b = [-0.84, 0.52, -0.5]
+radii = [0.3, 0.3, 0.3]
 material = "mask"
 blend = 0.12
+mirror = true
+
+[[volume]]
+name = "forearm"
+bone = "LegF"
+shape = "capsule"
+a = [-0.84, 0.52, -0.5]
+b = [-0.84, 0.2, -0.88]
+radii = [0.23, 0.23, 0.23]
+material = "mask"
+blend = 0.08
 mirror = true
 
 [[volume]]
 name = "paw_f"
 bone = "LegF"
-shape = "box"
-a = [-0.78, 0.15, -0.95]
-radii = [0.4, 0.15, 0.5]
+shape = "ellipsoid"
+a = [-0.84, 0.15, -1.06]
+radii = [0.3, 0.15, 0.36]
 material = "mask"
 blend = 0.06
 mirror = true
 
 [[volume]]
-name = "claws_f"
+name = "claw_f_in"
 bone = "LegF"
-shape = "box"
-a = [-0.78, 0.09, -1.55]
-radii = [0.32, 0.09, 0.14]
+shape = "capsule"
+a = [-0.66, 0.13, -1.3]
+b = [-0.64, 0.05, -1.62]
+radii = [0.06, 0.06, 0.06]
 material = "stripe"
 mirror = true
 
 [[volume]]
-name = "leg_b"
+name = "claw_f_mid"
+bone = "LegF"
+shape = "capsule"
+a = [-0.84, 0.14, -1.34]
+b = [-0.84, 0.05, -1.7]
+radii = [0.06, 0.06, 0.06]
+material = "stripe"
+mirror = true
+
+[[volume]]
+name = "claw_f_out"
+bone = "LegF"
+shape = "capsule"
+a = [-1.02, 0.13, -1.3]
+b = [-1.05, 0.05, -1.62]
+radii = [0.06, 0.06, 0.06]
+material = "stripe"
+mirror = true
+
+# --- back legs: haunch, shank forward to the knee, hock back and down, foot ------------------
+
+[[volume]]
+name = "haunch"
+bone = "LegB"
+shape = "ellipsoid"
+a = [-0.8, 1.0, 0.95]
+radii = [0.44, 0.56, 0.56]
+material = "fur"
+blend = 0.15
+mirror = true
+
+[[volume]]
+name = "shank"
 bone = "LegB"
 shape = "capsule"
-a = [-0.75, 0.85, 0.95]
-b = [-0.8, 0.36, 1.0]
-radii = [0.4, 0.4, 0.4]
+a = [-0.84, 0.82, 0.86]
+b = [-0.86, 0.56, 0.72]
+radii = [0.3, 0.3, 0.3]
 material = "mask"
 blend = 0.12
 mirror = true
 
 [[volume]]
-name = "paw_b"
+name = "hock"
 bone = "LegB"
-shape = "box"
-a = [-0.8, 0.15, 0.85]
-radii = [0.4, 0.15, 0.45]
+shape = "capsule"
+a = [-0.86, 0.56, 0.72]
+b = [-0.86, 0.26, 1.12]
+radii = [0.22, 0.22, 0.22]
+material = "mask"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "foot_b"
+bone = "LegB"
+shape = "capsule"
+a = [-0.86, 0.16, 1.14]
+b = [-0.86, 0.14, 0.66]
+radii = [0.17, 0.17, 0.17]
 material = "mask"
 blend = 0.06
+mirror = true
+
+[[volume]]
+name = "toes_b"
+bone = "LegB"
+shape = "ellipsoid"
+a = [-0.86, 0.12, 0.56]
+radii = [0.24, 0.12, 0.16]
+material = "stripe"
 mirror = true
 
 # --- tail, mane and eyes -------------------------------------------------------------------
@@ -227,74 +336,119 @@ name = "tail"
 bone = "Tail"
 shape = "capsule"
 a = [0.0, 1.2, 1.55]
-b = [0.0, 0.95, 1.85]
-radii = [0.24, 0.24, 0.24]
+b = [0.0, 0.95, 1.8]
+radii = [0.2, 0.2, 0.2]
 material = "fur"
 blend = 0.12
 
-# The bristling strip: a low ridge along the back with tufts of uneven height, one brick thick.
+# The bristling strip: a low ridge along the back and thin spikes of uneven height that lean
+# back, like raised hackles.
 [[volume]]
 name = "ridge"
 bone = "Mane"
-shape = "box"
-a = [0.0, 2.12, 0.1]
-radii = [0.12, 0.12, 1.15]
+shape = "capsule"
+a = [0.0, 2.1, -0.95]
+b = [0.0, 1.98, 1.2]
+radii = [0.1, 0.1, 0.1]
 material = "bristle"
 
 [[volume]]
-name = "tuft_a"
+name = "spike_a"
 bone = "Mane"
-shape = "box"
-a = [0.0, 2.54, -0.85]
-radii = [0.12, 0.34, 0.07]
+shape = "capsule"
+a = [0.0, 2.10, -0.95]
+b = [0.0, 2.40, -0.79]
+radii = [0.065, 0.065, 0.065]
 material = "bristle"
 
 [[volume]]
-name = "tuft_b"
+name = "spike_b"
 bone = "Mane"
-shape = "box"
-a = [0.0, 2.40, -0.5]
-radii = [0.12, 0.20, 0.07]
+shape = "capsule"
+a = [0.0, 2.09, -0.72]
+b = [0.0, 2.55, -0.53]
+radii = [0.065, 0.065, 0.065]
 material = "bristle"
 
 [[volume]]
-name = "tuft_c"
+name = "spike_c"
 bone = "Mane"
-shape = "box"
-a = [0.0, 2.50, -0.2]
-radii = [0.12, 0.30, 0.07]
+shape = "capsule"
+a = [0.0, 2.08, -0.5]
+b = [0.0, 2.34, -0.35]
+radii = [0.065, 0.065, 0.065]
 material = "bristle"
 
 [[volume]]
-name = "tuft_d"
+name = "spike_d"
 bone = "Mane"
-shape = "box"
-a = [0.0, 2.36, 0.12]
-radii = [0.12, 0.16, 0.07]
+shape = "capsule"
+a = [0.0, 2.06, -0.3]
+b = [0.0, 2.46, -0.12]
+radii = [0.065, 0.065, 0.065]
 material = "bristle"
 
 [[volume]]
-name = "tuft_e"
+name = "spike_e"
 bone = "Mane"
-shape = "box"
-a = [0.0, 2.48, 0.42]
-radii = [0.12, 0.28, 0.07]
+shape = "capsule"
+a = [0.0, 2.05, -0.08]
+b = [0.0, 2.27, 0.06]
+radii = [0.065, 0.065, 0.065]
 material = "bristle"
 
 [[volume]]
-name = "tuft_f"
+name = "spike_f"
 bone = "Mane"
-shape = "box"
-a = [0.0, 2.38, 0.72]
-radii = [0.12, 0.18, 0.07]
+shape = "capsule"
+a = [0.0, 2.04, 0.14]
+b = [0.0, 2.40, 0.31]
+radii = [0.065, 0.065, 0.065]
 material = "bristle"
 
 [[volume]]
-name = "tuft_g"
+name = "spike_g"
 bone = "Mane"
-shape = "box"
-a = [0.0, 2.32, 1.0]
-radii = [0.12, 0.12, 0.07]
+shape = "capsule"
+a = [0.0, 2.03, 0.36]
+b = [0.0, 2.23, 0.50]
+radii = [0.065, 0.065, 0.065]
+material = "bristle"
+
+[[volume]]
+name = "spike_h"
+bone = "Mane"
+shape = "capsule"
+a = [0.0, 2.02, 0.58]
+b = [0.0, 2.34, 0.74]
+radii = [0.065, 0.065, 0.065]
+material = "bristle"
+
+[[volume]]
+name = "spike_i"
+bone = "Mane"
+shape = "capsule"
+a = [0.0, 2.00, 0.8]
+b = [0.0, 2.18, 0.94]
+radii = [0.065, 0.065, 0.065]
+material = "bristle"
+
+[[volume]]
+name = "spike_j"
+bone = "Mane"
+shape = "capsule"
+a = [0.0, 1.99, 1.0]
+b = [0.0, 2.23, 1.15]
+radii = [0.065, 0.065, 0.065]
+material = "bristle"
+
+[[volume]]
+name = "spike_k"
+bone = "Mane"
+shape = "capsule"
+a = [0.0, 1.98, 1.18]
+b = [0.0, 2.10, 1.30]
+radii = [0.065, 0.065, 0.065]
 material = "bristle"
 
 [[volume]]

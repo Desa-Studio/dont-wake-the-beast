@@ -145,7 +145,7 @@ def _pack(build: Build) -> dict[str, np.ndarray]:
     return arrays
 
 
-def render(build: Build, outdir: Path, grey: bool = False, size: int = 512, title: str | None = None) -> Preview:
+def render(build: Build, outdir: Path, grey: bool = False, size: int = 768, title: str | None = None) -> Preview:
     """Paint and put together the pictures of a creature in `outdir`.
 
     In grey only the silhouette is judged: a sheet and a turn, without colours, studs, clips or

@@ -29,10 +29,10 @@ MAX_BONES, MAX_GLOW, MAX_COLORS = 8, 2, 16
 # How a material's light and shade come from its main colour when the fiche gives only that.
 LIGHTEN, DARKEN = 0.12, 0.25
 
-_TOP = {"id", "name", "plan", "studs_per_brick", "size", "body", "sleep", "joint_overlap",
+_TOP = {"id", "name", "plan", "studs_per_brick", "size", "body", "sleep",
         "materials", "bone", "volume", "points"}  # fmt: skip
 _MATERIAL = {"main", "light", "shade", "glow"}
-_BONE = {"name", "parent", "pivot", "glow", "mirror"}
+_BONE = {"name", "parent", "pivot", "glow", "mirror", "joint"}
 _VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror"}
 _POINT = {"bone", "at"}
 
@@ -60,6 +60,9 @@ class Bone:
     parent: str | None
     pivot: Vec3
     glow: bool
+    # The radius, in studs, of the ball joint round the pivot: 0 is none. The piece carries the
+    # hidden bricks inside it, so that when it turns it shows a round joint and not a flat cut.
+    joint: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -89,7 +92,6 @@ class Fiche:
     bones: tuple[Bone, ...]
     volumes: tuple[Volume, ...]
     points: dict[str, tuple[str, Vec3]]  # a named point: its bone and where it is
-    joint_overlap: int  # layers of its parent a piece repeats at its joint: 0 or 1
 
     def bone_index(self, name: str) -> int:
         return next(index for index, bone in enumerate(self.bones) if bone.name == name)
@@ -196,13 +198,16 @@ def _bones(tables, plan: str) -> tuple[Bone, ...]:
         if parent is not None:
             _word(parent, where + "parent")
         glow = _flag(table, "glow", where)
+        joint = _number(table.get("joint", 0.0), where + "joint")
+        if joint < 0:
+            raise FicheError(where + "joint", f"must be 0 or more, got {joint}")
         sides = ("L", "R") if _flag(table, "mirror", where) else ("",)
         for side in sides:
             # A mirrored bone hangs from the bone of its own side when its parent is mirrored too.
             parent_name = parent + side if parent is not None and parent + side in names else parent
             if parent_name is not None and parent_name not in names:
                 raise FicheError(where + "parent", f"{parent_name} is not a bone declared before {name}")
-            add(Bone(name + side, parent_name, _mirrored(pivot) if side == "R" else pivot, glow), where)
+            add(Bone(name + side, parent_name, _mirrored(pivot) if side == "R" else pivot, glow, joint), where)
 
     roots = [bone.name for bone in found if bone.parent is None]
     if roots != [ROOT]:
@@ -296,9 +301,6 @@ def load(path: Path) -> Fiche:
     sleep = _need(data, "sleep", "")
     if sleep not in POSTURES:
         raise FicheError("sleep", f"must be one of {POSTURES}, got {sleep!r}")
-    joint_overlap = data.get("joint_overlap", 1)
-    if joint_overlap not in (0, 1):
-        raise FicheError("joint_overlap", f"must be 0 or 1, got {joint_overlap!r}")
 
     materials = _materials(_need(data, "materials", ""), "materials")
     bones = _bones(data.get("bone"), plan)
@@ -325,5 +327,4 @@ def load(path: Path) -> Fiche:
         bones=bones,
         volumes=volumes,
         points=points,
-        joint_overlap=int(joint_overlap),
     )

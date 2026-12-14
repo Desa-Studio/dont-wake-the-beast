@@ -205,7 +205,7 @@ def main(job_path: str) -> None:
         camera_data.ortho_scale = 2.0 * shot["half"]
         # The sun comes from over the viewer's left shoulder, so every view is lit alike.
         # High and well to the side, so that top, front and flank each take their own tone.
-        lamp = TO_BLENDER @ (target + (away * 0.55 + Vector((0, 1.0, 0)) + right * 0.75) * CAMERA_DISTANCE)
+        lamp = TO_BLENDER @ (target + (away * 0.9 + Vector((0, 0.9, 0)) + right * 0.6) * CAMERA_DISTANCE)
         sun.rotation_euler = (aim - lamp).to_track_quat("-Z", "Y").to_euler()
 
         scene.render.resolution_x = scene.render.resolution_y = int(shot["size"])

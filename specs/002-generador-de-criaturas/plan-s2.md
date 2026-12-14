@@ -20,8 +20,9 @@ Luau estricto, MCP de Studio para subir las mallas.
 
 Valen las de `plan.md`. Además, de lo medido y decidido en S1:
 
-- Topes de partida, sin medir (D67, D73): hasta 8 huesos y 2 piezas que brillan por criatura;
-  5.000 triángulos de cerca y 2.000 en cada malla lejana; 16 colores; 40 criaturas animadas a la vez.
+- Topes de partida, sin medir (D67, D73, D91): hasta 8 huesos y 2 piezas que brillan por criatura;
+  16.000 triángulos de cerca y 2.500 en cada malla lejana (eran 5.000 y 2.000 hasta D91); al menos
+  50 ladrillos en el lado más largo; 16 colores; 40 criaturas animadas a la vez.
 - Una unidad del archivo de mallas es un stud. El color de los vértices se guarda sin gamma y el
   modelo se exporta girado media vuelta (D72). Eso ya lo hace `gen/bpy_export.py`.
 - Un taco por ladrillo (D74). La textura de taco es blanca y solo oscurece.

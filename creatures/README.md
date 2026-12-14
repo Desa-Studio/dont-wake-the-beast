@@ -47,7 +47,9 @@ frente es −z y su lado izquierdo es −x.
   el material brilla y tiene un solo color. Como mucho 16 colores en total.
 - **Huesos** (`[[bone]]`): nombre, padre y pivote. Con `mirror = true` se desdobla en izquierdo
   (`…L`, tal como está escrito) y derecho (`…R`). Con `glow = true` es una pieza que brilla.
-  Hasta 8 huesos y 2 piezas que brillan.
+  Hasta 8 huesos y 2 piezas que brillan. `joint` es el radio, en studs, de la rótula del hueso:
+  la pieza lleva además los ladrillos ocultos a esa distancia de su pivote, y al girar enseña
+  una bola y no un corte plano. Conviene que el pivote esté en el centro del hombro o del anca.
 - **Volúmenes** (`[[volume]]`): `ellipsoid`, `capsule` o `box`, con su hueso y su material. Se
   funden entre sí en `blend` studs. Un ladrillo es del último volumen de la ficha que lo
   contiene. Con `cut = true` el volumen quita ladrillos; con `paint = true` solo cambia el color.

@@ -12,7 +12,10 @@ import numpy as np
 from . import fiche as fiches
 from . import mesh, pipeline
 
-MAX_TRIS_NEAR, MAX_TRIS_FAR = 5000, 2000
+# Starting caps, not measured on a phone (decisions D67 and D91 of spec 002).
+MAX_TRIS_NEAR, MAX_TRIS_FAR = 16000, 2500
+# The fewest bricks along the longest side: under it a creature reads as a few big blocks.
+MIN_BRICKS_LONG = 50
 # Shares of bricks. A big head and big eyes read as cute; the vivid colour is kept scarce.
 MAX_HEAD_SHARE, MAX_EYE_SHARE, MAX_GLOW_SHARE = 0.45, 0.04, 0.10
 # How far from the ground, in studs, the lowest brick of a standing creature may be.
@@ -54,6 +57,10 @@ def check(build: pipeline.Build) -> list[Problem]:
     spans = (where.max(axis=0) + 1 - where.min(axis=0)) * side
     for axis, name in enumerate(("width", "height", "length")):
         over("fits_size", float(spans[axis]), fiche.size[axis] + side, f"{name} in studs")
+    longest = int((where.max(axis=0) + 1 - where.min(axis=0)).max())
+    if longest < MIN_BRICKS_LONG:
+        found.append(Problem("detail", longest, MIN_BRICKS_LONG,
+                             f"{longest} bricks along its longest side, and it needs {MIN_BRICKS_LONG}: use smaller bricks"))  # fmt: skip
 
     body, head, eyes = _bricks(build, "Body"), _bricks(build, "Head"), _bricks(build, "Eyes")
     if head and body:
@@ -85,7 +92,7 @@ def identity(build: pipeline.Build) -> str:
         return (np.round(np.asarray(values, dtype=np.float64), 4) + 0.0).tobytes()
 
     fiche = build.fiche
-    feed(fiche.id, fiche.body, fiche.size, fiche.joint_overlap, fiche.bones, sorted(fiche.points.items()))
+    feed(fiche.id, fiche.body, fiche.size, fiche.bones, sorted(fiche.points.items()))
     feed(grid.occ.shape, np.packbits(grid.occ).tobytes(), grid.color[grid.occ].tobytes())
     feed(grid.bone[grid.occ].tobytes(), grid.palette, grid.bones, grid.studs_per_brick, grid.origin)
     for piece in build.pieces:
