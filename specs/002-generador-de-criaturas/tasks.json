@@ -1,6 +1,6 @@
 {
  "spec_id": "002-generador-de-criaturas",
- "version": 2,
+ "version": 3,
  "title": "Generador de criaturas",
  "execution_policy": "Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin dependencia entre sí y que no tocan los mismos archivos pueden correr a la vez. Cada hito desde S2 abre con su plan detallado (plan-s<N>.md), escrito con lo que midió el anterior. Permisos permanentes dentro de esta spec (D24): ejecutar Blender y el generador, commits, integrar en main, subir modelos a Roblox y subir el plan a Linear. El aspecto de cada criatura espera la aprobación del usuario en tres puertas (D42). Una criatura hasta aprobar la primera; después, hasta tres en paralelo (D46).",
  "milestones": [
@@ -782,11 +782,13 @@
    "owner": "equipo",
    "cut_block": null,
    "scope": [
-    "src/shared/Rules/CreaturePose.luau",
-    "src/shared/Config/CreatureView.luau",
-    "src/server/Services/CreatureTemplates.luau",
-    "src/client/Controllers/CreatureView/",
+    "src/client/Controllers/BeastView/CreaturePose.luau",
+    "src/client/Controllers/BeastView/CreatureTemplates.luau",
+    "src/client/Controllers/BeastView/CreatureDrawings.luau",
     "src/client/Controllers/BeastView/init.luau",
+    "src/shared/Config/CreatureView.luau",
+    "src/shared/Config/Creatures/",
+    "src/client/Main.client.luau",
     "src/shared/Types/ClientContext.luau",
     "tests/",
     "specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md"
@@ -800,7 +802,7 @@
    },
    "acceptance": [
     "Comprobado en el lugar de pruebas del juego que una malla del grupo carga (D71) y aclarado D72",
-    "El servidor crea las plantillas y el cliente las clona (D79)",
+    "El cliente crea las plantillas de las piezas al arrancar (D84, que cambia D79)",
     "Dos niveles de dibujo con cambio a 60 studs y margen; como mucho 40 animadas; un BulkMoveTo por fotograma",
     "Fundido de 0,2 s entre animaciones",
     "Una especie sin plantillas, o cuya malla falla, se dibuja con bloques y sin errores",
@@ -1519,6 +1521,11 @@
    "version": 2,
    "date": "2026-12-13",
    "reason": "Plan detallado de S2 (R002-T006): alcance y criterios de R002-T006 a R002-T019 según plan-s2.md; R002-T013 pasa a depender de R002-T014, y R002-T014 de R002-T012."
+  },
+  {
+   "version": 3,
+   "date": "2026-12-14",
+   "reason": "R002-T016 construida sin servicio en el servidor (D84): alcance y criterio actualizados."
   }
  ]
 }

@@ -1,4 +1,4 @@
-# 002 · Tareas (versión 2)
+# 002 · Tareas (versión 3)
 
 Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md) y [plan-s2.md](plan-s2.md) (2026-12-13).
 
@@ -195,10 +195,10 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T015
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `src/shared/Rules/CreaturePose.luau`, `src/shared/Config/CreatureView.luau`, `src/server/Services/CreatureTemplates.luau`, `src/client/Controllers/CreatureView/`, `src/client/Controllers/BeastView/init.luau`, `src/shared/Types/ClientContext.luau`, `tests/`, `specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md`
+- **Alcance:** `src/client/Controllers/BeastView/CreaturePose.luau`, `src/client/Controllers/BeastView/CreatureTemplates.luau`, `src/client/Controllers/BeastView/CreatureDrawings.luau`, `src/client/Controllers/BeastView/init.luau`, `src/shared/Config/CreatureView.luau`, `src/shared/Config/Creatures/`, `src/client/Main.client.luau`, `src/shared/Types/ClientContext.luau`, `tests/`, `specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md`
 - **Aceptación:**
   - Comprobado en el lugar de pruebas del juego que una malla del grupo carga (D71) y aclarado D72
-  - El servidor crea las plantillas y el cliente las clona (D79)
+  - El cliente crea las plantillas de las piezas al arrancar (D84, que cambia D79)
   - Dos niveles de dibujo con cambio a 60 studs y margen; como mucho 40 animadas; un BulkMoveTo por fotograma
   - Fundido de 0,2 s entre animaciones
   - Una especie sin plantillas, o cuya malla falla, se dibuja con bloques y sin errores
