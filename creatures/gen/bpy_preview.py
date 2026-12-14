@@ -20,9 +20,9 @@ from mathutils import Matrix, Vector
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 # The light every surface gets from all around; the sun adds the shading.
 AMBIENT = (1.0, 1.0, 1.0, 1.0)
-AMBIENT_STRENGTH = 0.42
-GREY = (0.42, 0.42, 0.44, 1.0)
-FIGURE = (0.30, 0.32, 0.36, 1.0)
+AMBIENT_STRENGTH = 0.3
+GREY = (0.26, 0.26, 0.28, 1.0)
+FIGURE = (0.50, 0.56, 0.66, 1.0)
 BUBBLE = (0.82, 0.93, 1.0, 1.0)
 CAMERA_DISTANCE = 60.0
 
@@ -174,7 +174,10 @@ def main(job_path: str) -> None:
     scene.collection.objects.link(camera)
     scene.camera = camera
     sun_data = bpy.data.lights.new("Sun", "SUN")
-    sun_data.energy = 3.2
+    sun_data.energy = 3.6
+    # No cast shadows: the pieces of a creature meet face to face, and the sun leaks through
+    # those seams as bright specks. The shape reads from how each face is turned to the light.
+    sun_data.use_shadow = False
     sun = bpy.data.objects.new("Sun", sun_data)
     scene.collection.objects.link(sun)
 
@@ -201,7 +204,8 @@ def main(job_path: str) -> None:
         camera.rotation_euler = (aim - eye).to_track_quat("-Z", "Y").to_euler()
         camera_data.ortho_scale = 2.0 * shot["half"]
         # The sun comes from over the viewer's left shoulder, so every view is lit alike.
-        lamp = TO_BLENDER @ (target + (away + Vector((0, 0.7, 0)) - right * 0.5) * CAMERA_DISTANCE)
+        # High and well to the side, so that top, front and flank each take their own tone.
+        lamp = TO_BLENDER @ (target + (away * 0.55 + Vector((0, 1.0, 0)) + right * 0.75) * CAMERA_DISTANCE)
         sun.rotation_euler = (aim - lamp).to_track_quat("-Z", "Y").to_euler()
 
         scene.render.resolution_x = scene.render.resolution_y = int(shot["size"])

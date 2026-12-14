@@ -40,6 +40,15 @@ class Shots(unittest.TestCase):
         self.assertFalse(turn["figure"])
         self.assertTrue(job["shots"][0]["figure"])
 
+    def test_two_views_carry_the_character_and_the_rest_frame_the_creature_closely(self):
+        built = pipeline.build(quadruped())
+        with tempfile.TemporaryDirectory() as tmp:
+            job = preview.job(built, Path(tmp), grey=True, size=96)
+        views = {Path(shot["out"]).stem[5:]: shot for shot in job["shots"] if Path(shot["out"]).stem.startswith("view_")}
+        self.assertEqual([name for name, shot in views.items() if shot["figure"]], ["front", "left"])
+        self.assertLess(views["three_quarter"]["half"], views["front"]["half"] * 0.75)
+        self.assertEqual(views["back"]["half"], views["right"]["half"])
+
 
 class Render(unittest.TestCase):
     @unittest.skipUnless(blender_available(), "needs Blender")

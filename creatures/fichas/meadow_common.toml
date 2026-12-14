@@ -1,28 +1,26 @@
-# provisional: follows the bestiary line as proposed on 2026-12-13, before the user's first gate.
-# Its proportions are a first draft: it is 6 studs long and the bestiary says 4.5. They are tuned
-# with the user at the second gate.
 # Meadow Snoozer: a burrow badger, wide and low. Short blunt snout, long digging claws, a dark
 # mask over the face and a strip of bristling fur along the back, which is what glows.
+# Bestiary line approved on 2026-12-14: quadruped, sleeps curled up, 2.8 tall x 4.5 long.
 id = "meadow_common"
 name = "Meadow Snoozer"
 plan = "quadruped"
-studs_per_brick = 0.2
-size = [2.8, 2.6, 6.2]
+studs_per_brick = 0.15
+size = [2.6, 2.8, 4.5]
 body = [2.4, 2.0, 4.2]
 sleep = "curl"
-joint_overlap = 1
+joint_overlap = 0
 
 [materials.fur]
 main = "#6E6A5C"
 
 [materials.belly]
-main = "#4A473F"
+main = "#3F3C36"
 
 [materials.mask]
-main = "#2E2C29"
+main = "#2A2826"
 
 [materials.stripe]
-main = "#B9B4A2"
+main = "#C9C3AE"
 
 [materials.bristle]
 main = "#E0A63C"
@@ -36,40 +34,40 @@ glow = true
 
 [[bone]]
 name = "Body"
-pivot = [0.0, 1.3, 0.2]
+pivot = [0.0, 1.2, 0.2]
 
 [[bone]]
 name = "Head"
 parent = "Body"
-pivot = [0.0, 1.35, -1.45]
+pivot = [0.0, 1.25, -1.05]
 
 [[bone]]
 name = "LegF"
 parent = "Body"
-pivot = [-0.75, 1.0, -0.95]
+pivot = [-0.72, 0.85, -0.7]
 mirror = true
 
 [[bone]]
 name = "LegB"
 parent = "Body"
-pivot = [-0.8, 1.0, 1.25]
+pivot = [-0.75, 0.85, 0.95]
 mirror = true
 
 [[bone]]
 name = "Tail"
 parent = "Body"
-pivot = [0.0, 1.3, 1.95]
+pivot = [0.0, 1.2, 1.5]
 
 [[bone]]
 name = "Mane"
 parent = "Body"
-pivot = [0.0, 2.0, 0.2]
+pivot = [0.0, 2.1, 0.1]
 glow = true
 
 [[bone]]
 name = "Eyes"
 parent = "Head"
-pivot = [0.0, 1.45, -2.3]
+pivot = [0.0, 1.36, -1.9]
 glow = true
 
 # --- body ----------------------------------------------------------------------------------
@@ -78,16 +76,16 @@ glow = true
 name = "belly"
 bone = "Body"
 shape = "ellipsoid"
-a = [0.0, 1.15, 0.25]
-radii = [1.1, 0.7, 1.75]
+a = [0.0, 0.92, 0.15]
+radii = [1.05, 0.58, 1.4]
 material = "belly"
 
 [[volume]]
 name = "torso"
 bone = "Body"
 shape = "ellipsoid"
-a = [0.0, 1.45, 0.3]
-radii = [1.15, 0.75, 1.8]
+a = [0.0, 1.3, 0.2]
+radii = [1.15, 0.8, 1.45]
 material = "fur"
 blend = 0.3
 
@@ -95,19 +93,19 @@ blend = 0.3
 name = "shoulders"
 bone = "Body"
 shape = "ellipsoid"
-a = [0.0, 1.5, -0.85]
-radii = [1.0, 0.75, 0.8]
+a = [0.0, 1.5, -0.6]
+radii = [1.05, 0.85, 0.8]
 material = "fur"
-blend = 0.35
+blend = 0.3
 
 [[volume]]
 name = "rump"
 bone = "Body"
 shape = "ellipsoid"
-a = [0.0, 1.4, 1.3]
-radii = [1.1, 0.8, 0.85]
+a = [0.0, 1.25, 0.95]
+radii = [1.1, 0.78, 0.78]
 material = "fur"
-blend = 0.35
+blend = 0.3
 
 # --- head ----------------------------------------------------------------------------------
 
@@ -115,8 +113,8 @@ blend = 0.35
 name = "skull"
 bone = "Head"
 shape = "ellipsoid"
-a = [0.0, 1.35, -1.9]
-radii = [0.72, 0.6, 0.7]
+a = [0.0, 1.25, -1.5]
+radii = [0.74, 0.6, 0.7]
 material = "fur"
 blend = 0.25
 
@@ -124,28 +122,27 @@ blend = 0.25
 name = "snout"
 bone = "Head"
 shape = "capsule"
-a = [0.0, 1.15, -2.3]
-b = [0.0, 1.1, -2.75]
-radii = [0.34, 0.34, 0.34]
+a = [0.0, 1.12, -1.9]
+b = [0.0, 1.06, -2.24]
+radii = [0.3, 0.3, 0.3]
 material = "stripe"
-blend = 0.2
+blend = 0.15
 
 [[volume]]
 name = "nose"
 bone = "Head"
 shape = "box"
-a = [0.0, 1.2, -3.05]
-radii = [0.2, 0.14, 0.12]
+a = [0.0, 1.12, -2.44]
+radii = [0.18, 0.13, 0.1]
 material = "mask"
 
 [[volume]]
 name = "ear"
 bone = "Head"
-shape = "ellipsoid"
-a = [-0.52, 1.9, -1.75]
-radii = [0.2, 0.22, 0.16]
+shape = "box"
+a = [-0.52, 1.78, -1.3]
+radii = [0.16, 0.18, 0.1]
 material = "mask"
-blend = 0.1
 mirror = true
 
 # The dark mask: a band over each eye, from the snout back to the ear.
@@ -153,12 +150,22 @@ mirror = true
 name = "mask"
 bone = "Head"
 shape = "capsule"
-a = [-0.42, 1.45, -2.55]
-b = [-0.55, 1.6, -1.7]
-radii = [0.22, 0.22, 0.22]
+a = [-0.4, 1.34, -2.05]
+b = [-0.54, 1.5, -1.25]
+radii = [0.2, 0.2, 0.2]
 material = "mask"
 paint = true
 mirror = true
+
+# The pale stripe badgers wear from the nose over the head.
+[[volume]]
+name = "stripe"
+bone = "Head"
+shape = "box"
+a = [0.0, 1.65, -1.7]
+radii = [0.14, 0.35, 0.8]
+material = "stripe"
+paint = true
 
 # --- legs ----------------------------------------------------------------------------------
 
@@ -166,29 +173,29 @@ mirror = true
 name = "leg_f"
 bone = "LegF"
 shape = "capsule"
-a = [-0.75, 1.05, -0.95]
-b = [-0.8, 0.35, -1.0]
-radii = [0.36, 0.36, 0.36]
+a = [-0.72, 0.85, -0.7]
+b = [-0.78, 0.36, -0.75]
+radii = [0.38, 0.38, 0.38]
 material = "mask"
-blend = 0.15
+blend = 0.12
 mirror = true
 
 [[volume]]
 name = "paw_f"
 bone = "LegF"
 shape = "box"
-a = [-0.8, 0.16, -1.2]
-radii = [0.38, 0.16, 0.5]
+a = [-0.78, 0.15, -0.95]
+radii = [0.4, 0.15, 0.5]
 material = "mask"
-blend = 0.08
+blend = 0.06
 mirror = true
 
 [[volume]]
 name = "claws_f"
 bone = "LegF"
 shape = "box"
-a = [-0.8, 0.1, -1.78]
-radii = [0.3, 0.1, 0.14]
+a = [-0.78, 0.09, -1.55]
+radii = [0.32, 0.09, 0.14]
 material = "stripe"
 mirror = true
 
@@ -196,21 +203,21 @@ mirror = true
 name = "leg_b"
 bone = "LegB"
 shape = "capsule"
-a = [-0.8, 1.05, 1.25]
-b = [-0.85, 0.35, 1.3]
-radii = [0.38, 0.38, 0.38]
+a = [-0.75, 0.85, 0.95]
+b = [-0.8, 0.36, 1.0]
+radii = [0.4, 0.4, 0.4]
 material = "mask"
-blend = 0.15
+blend = 0.12
 mirror = true
 
 [[volume]]
 name = "paw_b"
 bone = "LegB"
 shape = "box"
-a = [-0.85, 0.16, 1.1]
-radii = [0.38, 0.16, 0.45]
+a = [-0.8, 0.15, 0.85]
+radii = [0.4, 0.15, 0.45]
 material = "mask"
-blend = 0.08
+blend = 0.06
 mirror = true
 
 # --- tail, mane and eyes -------------------------------------------------------------------
@@ -219,36 +226,83 @@ mirror = true
 name = "tail"
 bone = "Tail"
 shape = "capsule"
-a = [0.0, 1.3, 2.0]
-b = [0.0, 1.05, 2.5]
-radii = [0.3, 0.3, 0.3]
+a = [0.0, 1.2, 1.55]
+b = [0.0, 0.95, 1.85]
+radii = [0.24, 0.24, 0.24]
 material = "fur"
-blend = 0.15
+blend = 0.12
 
-# The pale stripe badgers wear from the nose over the head.
+# The bristling strip: a low ridge along the back with tufts of uneven height, one brick thick.
 [[volume]]
-name = "stripe"
-bone = "Head"
-shape = "box"
-a = [0.0, 1.75, -2.1]
-radii = [0.16, 0.4, 0.75]
-material = "stripe"
-paint = true
-
-[[volume]]
-name = "bristles"
+name = "ridge"
 bone = "Mane"
 shape = "box"
-a = [0.0, 2.3, 0.3]
-radii = [0.14, 0.2, 1.5]
+a = [0.0, 2.12, 0.1]
+radii = [0.12, 0.12, 1.15]
+material = "bristle"
+
+[[volume]]
+name = "tuft_a"
+bone = "Mane"
+shape = "box"
+a = [0.0, 2.54, -0.85]
+radii = [0.12, 0.34, 0.07]
+material = "bristle"
+
+[[volume]]
+name = "tuft_b"
+bone = "Mane"
+shape = "box"
+a = [0.0, 2.40, -0.5]
+radii = [0.12, 0.20, 0.07]
+material = "bristle"
+
+[[volume]]
+name = "tuft_c"
+bone = "Mane"
+shape = "box"
+a = [0.0, 2.50, -0.2]
+radii = [0.12, 0.30, 0.07]
+material = "bristle"
+
+[[volume]]
+name = "tuft_d"
+bone = "Mane"
+shape = "box"
+a = [0.0, 2.36, 0.12]
+radii = [0.12, 0.16, 0.07]
+material = "bristle"
+
+[[volume]]
+name = "tuft_e"
+bone = "Mane"
+shape = "box"
+a = [0.0, 2.48, 0.42]
+radii = [0.12, 0.28, 0.07]
+material = "bristle"
+
+[[volume]]
+name = "tuft_f"
+bone = "Mane"
+shape = "box"
+a = [0.0, 2.38, 0.72]
+radii = [0.12, 0.18, 0.07]
+material = "bristle"
+
+[[volume]]
+name = "tuft_g"
+bone = "Mane"
+shape = "box"
+a = [0.0, 2.32, 1.0]
+radii = [0.12, 0.12, 0.07]
 material = "bristle"
 
 [[volume]]
 name = "socket"
 bone = "Head"
 shape = "box"
-a = [-0.42, 1.48, -2.62]
-radii = [0.14, 0.09, 0.14]
+a = [-0.4, 1.36, -2.08]
+radii = [0.12, 0.08, 0.14]
 material = "mask"
 cut = true
 mirror = true
@@ -257,11 +311,11 @@ mirror = true
 name = "eye"
 bone = "Eyes"
 shape = "box"
-a = [-0.42, 1.48, -2.38]
-radii = [0.14, 0.09, 0.1]
+a = [-0.4, 1.36, -1.86]
+radii = [0.12, 0.08, 0.09]
 material = "eye"
 mirror = true
 
 [points.snout]
 bone = "Head"
-at = [0.0, 1.35, -3.15]
+at = [0.0, 1.22, -2.56]

@@ -23,10 +23,15 @@ TURN_STEPS = 24
 FIGURE_HEIGHT = 5.0  # a character, in studs
 FIGURE_HALF_WIDTH = 1.95
 # yaw and pitch of the camera in degrees: yaw 0 looks at the face, 90 at the creature's right side.
+# The four side views look a little from above: dead level, every face in sight is turned the
+# same way and the creature comes out as a flat cut-out.
 VIEW_ANGLES = {
-    "front": (0.0, 0.0), "three_quarter": (35.0, 20.0), "left": (270.0, 0.0),
-    "back": (180.0, 0.0), "right": (90.0, 0.0), "top": (0.0, 89.0),
+    "front": (0.0, 10.0), "three_quarter": (35.0, 20.0), "left": (270.0, 10.0),
+    "back": (180.0, 10.0), "right": (90.0, 10.0), "top": (0.0, 89.0),
 }  # fmt: skip
+# The views that show a character beside the creature, for scale. The rest frame the creature
+# closely, so that its shape fills the picture.
+FIGURE_VIEWS = ("front", "left")
 CLIP_ANGLE = (35.0, 18.0)
 PORTRAIT_ANGLE = (30.0, 8.0)
 PORTRAIT_SIZE = 512
@@ -82,10 +87,15 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
             "figure_at": [float(v) for v in figure] if figure is not None else [0.0, 0.0, 0.0],
         })  # fmt: skip
 
-    # The six views: standing, awake, with a character beside it for scale.
+    # The six views: standing, awake. Two of them with a character beside it for scale.
     tall = max(2.0 * half[1], FIGURE_HEIGHT)
+    around = max(float(np.hypot(half[0], half[2])), half[1]) + 0.6
+    close = max(half[0], half[1], half[2]) + 0.5
     for name in sheet.VIEWS:
         angle = VIEW_ANGLES[name]
+        if name not in FIGURE_VIEWS:
+            shot(f"view_{name}", angle, standing, (), middle, around if name == "three_quarter" else close)
+            continue
         right = _right(angle[0])
         along = abs(right[0]) * half[0] + abs(right[2]) * half[2]
         figure = np.array([middle[0], 0.0, middle[2]]) + right * (along + 0.6 + FIGURE_HALF_WIDTH)
@@ -94,7 +104,6 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
         shot(f"view_{name}", angle, standing, (), target, reach, figure=figure)
 
     # The full turn: asleep, as it is met in the game.
-    around = max(float(np.hypot(half[0], half[2])), half[1]) + 0.6
     for step in range(TURN_STEPS):
         shot(f"turn_{step:02d}", (360.0 * step / TURN_STEPS, 15.0), asleep, sleep.hidden, middle, around)
 
@@ -167,7 +176,7 @@ def render(build: Build, outdir: Path, grey: bool = False, size: int = 512, titl
         far = max(mesh.triangle_count(build.far_sleep), mesh.triangle_count(build.far_stand))
         lines = [
             f"{fiche.size[0]:g} × {fiche.size[1]:g} × {fiche.size[2]:g} studs (ancho × alto × largo)"
-            f" · ladrillo de {fiche.studs_per_brick:g} · la figura gris es un personaje",
+            f" · ladrillo de {fiche.studs_per_brick:g} · la figura es un personaje, para la escala",
             f"{near} triángulos de cerca · {far} de lejos · {len(build.pieces)} piezas"
             f" · {len(build.grid.palette)} colores",
         ]
