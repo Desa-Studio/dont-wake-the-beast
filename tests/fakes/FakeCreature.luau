@@ -12,20 +12,27 @@ local BONES: { Creature.Bone } = {
 }
 table.freeze(BONES)
 
-local function piece(name: string, offset: Vector3, size: Vector3, glow: boolean): Creature.Piece
+local function piece(
+	name: string,
+	offset: Vector3,
+	size: Vector3,
+	glow: boolean,
+	glowLevel: number?
+): Creature.Piece
 	return table.freeze({
 		Name = name,
 		MeshId = `mesh://{name}`,
 		Offset = offset,
 		Size = size,
 		Glow = glow,
+		GlowLevel = glowLevel or 1,
 	})
 end
 
 local PIECES: { Creature.Piece } = {
 	piece("Body", Vector3.zero, Vector3.new(2, 1, 2), false),
 	piece("Head", Vector3.new(0, 0, -0.5), Vector3.one, false),
-	piece("Eyes", Vector3.zero, Vector3.new(0.5, 0.2, 0.2), true),
+	piece("Eyes", Vector3.zero, Vector3.new(0.5, 0.2, 0.2), true, 0.5),
 }
 table.freeze(PIECES)
 

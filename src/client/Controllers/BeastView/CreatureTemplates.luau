@@ -40,15 +40,18 @@ function CreatureTemplates.seenOnly(part: BasePart, name: string)
 	part.CanQuery = false
 end
 
--- A glow piece is neon without the stud texture, which would put its glow out; any other piece
--- wears the texture, under which its own Color does nothing (decision D83 of spec 002).
-local function templateOf(creature: Creature, meshId: string, name: string, glow: boolean): BasePart
+-- A glow piece is neon without the stud texture, which would put its glow out; its Color is a
+-- grey that dims the colours of its mesh to its glow level. Any other piece wears the texture,
+-- under which its own Color does nothing (decisions D83 and D103 of spec 002). `glow` is the
+-- glow level of a glow piece, and nil for any other.
+local function templateOf(creature: Creature, meshId: string, name: string, glow: number?): BasePart
 	local make = assert(deps.createMeshPart, "CreatureDrawings: no way to make a mesh part")
 	local part = make(meshId)
 	CreatureTemplates.seenOnly(part, name)
 	part.Color = WHITE
 	if glow then
 		part.Material = Enum.Material.Neon
+		part.Color = Color3.new(glow, glow, glow)
 	else
 		part.Material = CreatureView.Material
 		if part:IsA("MeshPart") then
@@ -61,12 +64,13 @@ end
 local function templatesOf(creature: Creature): Templates
 	local pieces = {}
 	for _, piece in creature.Pieces do
-		pieces[piece.Name] = templateOf(creature, piece.MeshId, piece.Name, piece.Glow)
+		local glow = if piece.Glow then piece.GlowLevel else nil
+		pieces[piece.Name] = templateOf(creature, piece.MeshId, piece.Name, glow)
 	end
 	return {
 		pieces = pieces,
-		farSleep = templateOf(creature, creature.FarSleepMeshId, FAR_SLEEP, false),
-		farStand = templateOf(creature, creature.FarStandMeshId, FAR_STAND, false),
+		farSleep = templateOf(creature, creature.FarSleepMeshId, FAR_SLEEP, nil),
+		farStand = templateOf(creature, creature.FarStandMeshId, FAR_STAND, nil),
 	}
 end
 

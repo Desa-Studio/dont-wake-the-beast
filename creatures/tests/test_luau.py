@@ -5,7 +5,7 @@ import numpy as np
 
 from gen import luau, pipeline
 
-from .helpers import quadruped
+from .helpers import glowing, quadruped
 
 
 def assets_of(built) -> dict:
@@ -60,6 +60,14 @@ class Module(unittest.TestCase):
             self.assertIn(f"\t{name} = table.freeze({{", self.text)
         self.assertIn('Id = "test_beast"', self.text)
         self.assertIn('FarSleepMeshId = "rbxassetid://900"', self.text)
+
+    def test_a_piece_carries_how_bright_it_glows(self):
+        built = pipeline.build(quadruped(glowing("glow_level = 0.5")))
+        text = luau.data_module(built, assets_of(built))
+        self.assertRegex(text, r'Name = "Spark", .*Glow = true, GlowLevel = 0\.5 \}')
+        self.assertRegex(text, r'Name = "Body", .*Glow = false, GlowLevel = 1 \}')
+        plain = pipeline.build(quadruped(glowing()))
+        self.assertRegex(luau.data_module(plain, assets_of(plain)), r'Name = "Spark", .*Glow = true, GlowLevel = 1 \}')
 
     def test_a_piece_without_its_mesh_id_is_named(self):
         assets = assets_of(self.built)

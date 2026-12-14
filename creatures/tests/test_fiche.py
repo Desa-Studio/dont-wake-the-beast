@@ -4,7 +4,7 @@ from pathlib import Path
 
 from gen import fiche
 
-from .helpers import VALID
+from .helpers import VALID, glowing
 
 FICHAS = Path(__file__).resolve().parents[1] / "fichas"
 
@@ -83,6 +83,14 @@ class Refuse(unittest.TestCase):
         # The six of a quadruped and three more: a back in three pieces, or ears and a tail.
         self.assertEqual(len(load_text(with_extra(3)).bones), 9)
         self.assertEqual(self.refused(with_extra(4)).field, "bones")
+
+    def test_a_glow_piece_can_be_dimmed_for_the_game(self):
+        self.assertEqual(load_text(glowing("glow_level = 0.5")).glow_level, {"Spark": 0.5})
+        self.assertEqual(load_text(glowing()).glow_level, {})
+        self.assertEqual(self.refused(glowing("glow_level = 0")).field, "bone[4].glow_level")
+        self.assertEqual(self.refused(glowing("glow_level = 1.5")).field, "bone[4].glow_level")
+        dim_head = VALID.replace('pivot = [0.0, 1.3, -1.0]', 'pivot = [0.0, 1.3, -1.0]\nglow_level = 0.5')
+        self.assertEqual(self.refused(dim_head).field, "bone[1].glow_level")
 
     def test_a_third_glow_piece_is_refused(self):
         extra = "".join(f'\n[[bone]]\nname = "Glow{i}"\nparent = "Body"\npivot = [0.0, 1.0, 0.0]\nglow = true\n' for i in range(3))

@@ -25,6 +25,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0, 0.025, -0.088),
 		Size = Vector3.new(1.2, 1.5, 1.425),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "Chest",
@@ -32,6 +33,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0, 0.025, -0.325),
 		Size = Vector3.new(1.2, 1.65, 1.8),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "Hips",
@@ -39,6 +41,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0, -0.088, 0.337),
 		Size = Vector3.new(1.2, 1.425, 1.875),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "Head",
@@ -46,6 +49,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0, 0.2, -0.375),
 		Size = Vector3.new(0.75, 1.2, 1.5),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "Ears",
@@ -53,6 +57,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0, 0.375, 0.288),
 		Size = Vector3.new(1.05, 1.2, 0.975),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "LegFL",
@@ -60,6 +65,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(-0.03, -0.625, -0.05),
 		Size = Vector3.new(0.6, 1.95, 0.75),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "LegFR",
@@ -67,6 +73,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0.03, -0.625, -0.05),
 		Size = Vector3.new(0.6, 1.95, 0.75),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "LegBL",
@@ -74,6 +81,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0.013, -0.525, -0.088),
 		Size = Vector3.new(0.825, 1.95, 1.275),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "LegBR",
@@ -81,6 +89,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(-0.013, -0.525, -0.088),
 		Size = Vector3.new(0.825, 1.95, 1.275),
 		Glow = false,
+		GlowLevel = 1,
 	}),
 	table.freeze({
 		Name = "Tufts",
@@ -88,6 +97,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0, 0.112, -0.075),
 		Size = Vector3.new(1.05, 0.375, 0.6),
 		Glow = true,
+		GlowLevel = 0.7,
 	}),
 	table.freeze({
 		Name = "Eyes",
@@ -95,6 +105,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0, 0.005, 0.013),
 		Size = Vector3.new(0.45, 0.15, 0.225),
 		Glow = true,
+		GlowLevel = 1,
 	}),
 }
 table.freeze(PIECES)

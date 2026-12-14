@@ -15,6 +15,8 @@ export type Piece = {
 	read Offset: Vector3,
 	read Size: Vector3,
 	read Glow: boolean,
+	-- How bright a glow piece is drawn, from just over 0 to 1: its colours times this.
+	read GlowLevel: number,
 }
 
 -- An animation. Every track holds `Seconds * Fps + 1` keys of six numbers: the turn about x, y

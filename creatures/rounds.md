@@ -16,3 +16,4 @@ menos rondas que la anterior (D45).
 | Dandy Dozer | 2 | 2 | 2026-12-14 | «Debe ser tal cual como la foto, ACURRUDA es una posición más natural» | `regla` «Acurrucada es acurrucada de verdad»; ficha (lomo en tres piezas, cola unida a las caderas, patas recogidas debajo); tope de huesos de 8 a 9 (D101) |
 | Dandy Dozer | 2 | 3 | 2026-12-14 | «Sí, apruebo» | Silueta v03 aprobada. Para el color, el ovillo pasa al lado derecho, para que la cara se vea en las vistas de revisión |
 | Dandy Dozer | 3 | 1 | 2026-12-14 | «Apruebo» | Color y animaciones v04 aprobados; subida como recurso `84456516581840` |
+| Dandy Dozer | 3 | 2 | 2026-12-14 | «Sí, baja el brillo» (tras verla en el juego: los penachos se quemaban en blanco y tapaban la cabeza) | `ficha`: `glow_level = 0.7` en los penachos; el juego lo aplica (D103) |

@@ -85,6 +85,18 @@ mirror = true
 """
 
 
+# VALID with a glowing spark on its head; `bone` goes into the table of that bone.
+def glowing(bone: str = "") -> str:
+    material = '\n[materials.spark]\nmain = "#FFCC00"\nglow = true\n'
+    spark = f'\n[[bone]]\nname = "Spark"\nparent = "Head"\npivot = [0.0, 1.8, -1.3]\nglow = true\n{bone}\n'
+    volume = (
+        '\n[[volume]]\nname = "spark"\nbone = "Spark"\nshape = "ellipsoid"\na = [0.0, 1.9, -1.3]\n'
+        'radii = [0.25, 0.25, 0.25]\nmaterial = "spark"\n'
+    )
+    text = VALID.replace("\n[[bone]]", material + "\n[[bone]]", 1)
+    return text.replace("\n[[volume]]", spark + "\n[[volume]]", 1) + volume
+
+
 def quadruped(text: str = VALID) -> Fiche:
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "test_beast.toml"

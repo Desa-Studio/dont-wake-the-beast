@@ -35,7 +35,7 @@ _TOP = {"id", "name", "plan", "studs_per_brick", "size", "body", "sleep", "sleep
 # How far a rigid piece may turn on its joint, in degrees, before its cut shows.
 MAX_TURN = 75.0
 _MATERIAL = {"main", "light", "shade", "glow"}
-_BONE = {"name", "parent", "pivot", "glow", "mirror", "joint"}
+_BONE = {"name", "parent", "pivot", "glow", "mirror", "joint", "glow_level"}
 _VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror"}
 _POINT = {"bone", "at"}
 
@@ -98,6 +98,9 @@ class Fiche:
     # How a bone is turned in the sleep posture, in degrees about x, y and z, when the posture
     # of the fiche does not suit this creature: long ears, antlers, a heavy tail.
     sleep_pose: dict[str, Vec3] = dataclasses.field(default_factory=dict)
+    # How bright the game draws a glow piece, from just over 0 to 1; a piece that is not here is
+    # drawn at 1. The meshes do not change with it, so neither does the creature's identity.
+    glow_level: dict[str, float] = dataclasses.field(default_factory=dict)
 
     def bone_index(self, name: str) -> int:
         return next(index for index, bone in enumerate(self.bones) if bone.name == name)
@@ -183,10 +186,12 @@ def _mirrored(vec: Vec3) -> Vec3:
     return (-vec[0], vec[1], vec[2])
 
 
-def _bones(tables, plan: str) -> tuple[Bone, ...]:
+def _bones(tables, plan: str) -> tuple[tuple[Bone, ...], dict[str, float]]:
+    """The bones of the fiche, and how bright each glow piece that says so is drawn."""
     if not isinstance(tables, list) or not tables:
         raise FicheError("bones", "a creature needs bones")
     found: list[Bone] = []
+    glow_level: dict[str, float] = {}
     names: set[str] = set()
 
     def add(bone: Bone, where: str) -> None:
@@ -209,6 +214,11 @@ def _bones(tables, plan: str) -> tuple[Bone, ...]:
             raise FicheError(where + "joint", f"must be 0 or more, got {joint}")
         if joint > 0 and (parent is None or glow):
             raise FicheError(where + "joint", "only a bone that hangs from another and does not glow turns on a joint")
+        level = _number(table.get("glow_level", 1.0), where + "glow_level")
+        if "glow_level" in table and not glow:
+            raise FicheError(where + "glow_level", "only a bone that glows has a glow level")
+        if not 0.0 < level <= 1.0:
+            raise FicheError(where + "glow_level", f"must be over 0 and at most 1, got {level:g}")
         sides = ("L", "R") if _flag(table, "mirror", where) else ("",)
         for side in sides:
             # A mirrored bone hangs from the bone of its own side when its parent is mirrored too.
@@ -216,6 +226,8 @@ def _bones(tables, plan: str) -> tuple[Bone, ...]:
             if parent_name is not None and parent_name not in names:
                 raise FicheError(where + "parent", f"{parent_name} is not a bone declared before {name}")
             add(Bone(name + side, parent_name, _mirrored(pivot) if side == "R" else pivot, glow, joint), where)
+            if "glow_level" in table:
+                glow_level[name + side] = level
 
     roots = [bone.name for bone in found if bone.parent is None]
     if roots != [ROOT]:
@@ -229,7 +241,7 @@ def _bones(tables, plan: str) -> tuple[Bone, ...]:
         raise FicheError("bones", f"{moving} bones, and a creature has at most {MAX_BONES}")
     if glowing > MAX_GLOW:
         raise FicheError("bones", f"{glowing} glow pieces, and a creature has at most {MAX_GLOW}")
-    return tuple(found)
+    return tuple(found), glow_level
 
 
 def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -> tuple[Volume, ...]:
@@ -311,7 +323,7 @@ def load(path: Path) -> Fiche:
         raise FicheError("sleep", f"must be one of {POSTURES}, got {sleep!r}")
 
     materials = _materials(_need(data, "materials", ""), "materials")
-    bones = _bones(data.get("bone"), plan)
+    bones, glow_level = _bones(data.get("bone"), plan)
     volumes = _volumes(data.get("volume"), bones, materials)
 
     points: dict[str, tuple[str, Vec3]] = {}
@@ -349,4 +361,5 @@ def load(path: Path) -> Fiche:
         volumes=volumes,
         points=points,
         sleep_pose=sleep_pose,
+        glow_level=glow_level,
     )

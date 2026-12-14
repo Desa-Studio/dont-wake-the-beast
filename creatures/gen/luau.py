@@ -93,7 +93,8 @@ def data_module(build: Build, assets: dict) -> str:
         middle, size = _box(piece.mesh)
         pieces.append(
             f'\ttable.freeze({{ Name = "{piece.name}", MeshId = "{_mesh_id(assets, piece.name)}", '
-            f"Offset = {_vector(middle)}, Size = {_vector(size)}, Glow = {str(piece.glow).lower()} }}),"
+            f"Offset = {_vector(middle)}, Size = {_vector(size)}, Glow = {str(piece.glow).lower()}, "
+            f"GlowLevel = {number(fiche.glow_level.get(piece.name, 1.0), 2)} }}),"
         )
     declare("PIECES", "{ Creature.Piece }", pieces)
 

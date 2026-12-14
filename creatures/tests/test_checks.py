@@ -6,7 +6,7 @@ from unittest import mock
 
 from gen import checks, clips, mesh, pipeline
 
-from .helpers import VALID, quadruped
+from .helpers import VALID, glowing, quadruped
 
 EYES = """
 [[bone]]
@@ -117,6 +117,11 @@ class Identity(unittest.TestCase):
         self.assertEqual(first, checks.identity(pipeline.build(quadruped())))
         other = quadruped(VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.2]"))
         self.assertNotEqual(first, checks.identity(pipeline.build(other)))
+
+    def test_identity_is_the_same_however_bright_the_game_draws_the_glow(self):
+        # The game dims the piece when it draws it: the bricks and the meshes are the same.
+        full = checks.identity(pipeline.build(quadruped(glowing())))
+        self.assertEqual(full, checks.identity(pipeline.build(quadruped(glowing("glow_level = 0.5")))))
 
     def test_identity_changes_with_the_sleep_posture(self):
         other = quadruped(VALID.replace('sleep = "curl"', 'sleep = "standing"'))

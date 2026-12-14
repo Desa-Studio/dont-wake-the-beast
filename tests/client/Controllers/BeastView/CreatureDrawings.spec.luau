@@ -102,12 +102,18 @@ describe("CreatureDrawings parts", function()
 		expect(drawing.PrimaryPart).never.toBeNil()
 	end)
 
-	it("makes a glow piece neon and white", function()
+	it("makes a glow piece neon, as bright as its glow level says", function()
 		boot()
 		local eyes = part(drawn(10), "Eyes")
 		expect(eyes.Material).toBe(Enum.Material.Neon)
-		expect(eyes.Color).toBe(Color3.new(1, 1, 1))
-		expect(part(drawn(10), "Body").Material).never.toBe(Enum.Material.Neon)
+		-- The fake's eyes glow at half: the grey dims the colours of the mesh. A part keeps its
+		-- colour in 255 steps, so the half is not exact.
+		expect(eyes.Color.R).toBeCloseTo(0.5, 2)
+		expect(eyes.Color.G).toBeCloseTo(0.5, 2)
+		expect(eyes.Color.B).toBeCloseTo(0.5, 2)
+		local body = part(drawn(10), "Body")
+		expect(body.Material).never.toBe(Enum.Material.Neon)
+		expect(body.Color).toBe(Color3.new(1, 1, 1))
 	end)
 end)
 
