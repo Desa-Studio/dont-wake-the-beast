@@ -1,0 +1,295 @@
+"""The fiche of a creature: the one file that says what it is, in studs.
+
+Axes as in the grid: x to the creature's right, y up, z to its back; its front is -z and its left
+side is -x. The origin is on the ground, under the middle of the body.
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+RGB = tuple[int, int, int]
+Vec3 = tuple[float, float, float]
+
+# The bones every creature of a body plan must have.
+PLANS: dict[str, tuple[str, ...]] = {
+    "quadruped": ("Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR"),
+    "biped": ("Body", "Head", "ArmL", "ArmR", "LegL", "LegR"),
+    "crawler": ("Body", "Head", "Tail"),
+    "mass": ("Body",),
+}
+POSTURES = ("curl", "belly_up", "head_on_paws", "standing")
+SHAPES = ("ellipsoid", "capsule", "box")
+ROOT = "Body"
+MAX_BONES, MAX_GLOW, MAX_COLORS = 8, 2, 16
+# How a material's light and shade come from its main colour when the fiche gives only that.
+LIGHTEN, DARKEN = 0.12, 0.25
+
+_TOP = {"id", "name", "plan", "studs_per_brick", "size", "body", "sleep", "joint_overlap",
+        "materials", "bone", "volume", "points"}  # fmt: skip
+_MATERIAL = {"main", "light", "shade", "glow"}
+_BONE = {"name", "parent", "pivot", "glow", "mirror"}
+_VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror"}
+_POINT = {"bone", "at"}
+
+
+class FicheError(ValueError):
+    """A fiche that cannot be built. `field` is the path of the value that is wrong."""
+
+    def __init__(self, field: str, message: str):
+        super().__init__(f"{field}: {message}")
+        self.field = field
+
+
+@dataclass(frozen=True)
+class Material:
+    name: str
+    light: RGB
+    main: RGB
+    shade: RGB
+    glow: bool
+
+
+@dataclass(frozen=True)
+class Bone:
+    name: str
+    parent: str | None
+    pivot: Vec3
+    glow: bool
+
+
+@dataclass(frozen=True)
+class Volume:
+    name: str
+    bone: str
+    shape: str
+    a: Vec3  # the centre, or the first end of a capsule
+    b: Vec3 | None  # the second end of a capsule
+    radii: Vec3  # half-sizes; a capsule uses the first
+    material: str
+    blend: float  # studs over which it melts into the volumes before it
+    cut: bool  # it carves bricks away instead of adding them
+    paint: bool  # it only recolours the bricks inside it
+
+
+@dataclass(frozen=True)
+class Fiche:
+    id: str
+    name: str
+    plan: str
+    studs_per_brick: float
+    size: Vec3  # the box the standing creature fits in: width, height, length
+    body: Vec3  # the server's stand-in body
+    sleep: str
+    materials: tuple[Material, ...]
+    bones: tuple[Bone, ...]
+    volumes: tuple[Volume, ...]
+    points: dict[str, tuple[str, Vec3]]  # a named point: its bone and where it is
+    joint_overlap: int  # layers of its parent a piece repeats at its joint: 0 or 1
+
+    def bone_index(self, name: str) -> int:
+        return next(index for index, bone in enumerate(self.bones) if bone.name == name)
+
+
+def _keys(table: dict, allowed: set[str], where: str) -> None:
+    for key in table:
+        if key not in allowed:
+            raise FicheError(f"{where}{key}", "is not a key of a fiche")
+
+
+def _need(table: dict, key: str, where: str):
+    if key not in table:
+        raise FicheError(f"{where}{key}", "is missing")
+    return table[key]
+
+
+def _vec3(value, field: str, positive: bool = False) -> Vec3:
+    numbers = isinstance(value, list) and len(value) == 3
+    if not numbers or not all(isinstance(n, (int, float)) and not isinstance(n, bool) for n in value):
+        raise FicheError(field, "must be three numbers")
+    if positive and min(value) <= 0:
+        raise FicheError(field, f"must be greater than 0, got {value}")
+    return (float(value[0]), float(value[1]), float(value[2]))
+
+
+def _colour(value, field: str) -> RGB:
+    if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        raise FicheError(field, f'must be a colour like "#6B6557", got {value!r}')
+    return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
+
+
+def _materials(tables, field: str) -> tuple[Material, ...]:
+    if not isinstance(tables, dict) or not tables:
+        raise FicheError(field, "needs at least one material")
+    found = []
+    for name, table in tables.items():
+        where = f"{field}.{name}."
+        _keys(table, _MATERIAL, where)
+        main = _colour(_need(table, "main", where), where + "main")
+        glow = bool(table.get("glow", False))
+        if glow:
+            light = shade = main
+        else:
+            light = tuple(round(c + (255 - c) * LIGHTEN) for c in main)
+            shade = tuple(round(c * (1 - DARKEN)) for c in main)
+            if "light" in table:
+                light = _colour(table["light"], where + "light")
+            if "shade" in table:
+                shade = _colour(table["shade"], where + "shade")
+        found.append(Material(name, light, main, shade, glow))
+    colours = {tone for material in found for tone in (material.light, material.main, material.shade)}
+    if len(colours) > MAX_COLORS:
+        raise FicheError(field, f"{len(colours)} colours, and a creature has at most {MAX_COLORS}")
+    return tuple(found)
+
+
+def _mirrored(vec: Vec3) -> Vec3:
+    return (-vec[0], vec[1], vec[2])
+
+
+def _bones(tables, plan: str) -> tuple[Bone, ...]:
+    if not isinstance(tables, list) or not tables:
+        raise FicheError("bones", "a creature needs bones")
+    found: list[Bone] = []
+    names: set[str] = set()
+
+    def add(bone: Bone, where: str) -> None:
+        if bone.name in names:
+            raise FicheError(where + "name", f"{bone.name} is there twice")
+        names.add(bone.name)
+        found.append(bone)
+
+    for index, table in enumerate(tables):
+        where = f"bone[{index}]."
+        _keys(table, _BONE, where)
+        name = _need(table, "name", where)
+        pivot = _vec3(_need(table, "pivot", where), where + "pivot")
+        parent = table.get("parent")
+        glow = bool(table.get("glow", False))
+        sides = ("L", "R") if table.get("mirror", False) else ("",)
+        for side in sides:
+            # A mirrored bone hangs from the bone of its own side when its parent is mirrored too.
+            parent_name = parent + side if parent is not None and parent + side in names else parent
+            if parent_name is not None and parent_name not in names:
+                raise FicheError(where + "parent", f"{parent_name} is not a bone declared before {name}")
+            add(Bone(name + side, parent_name, _mirrored(pivot) if side == "R" else pivot, glow), where)
+
+    roots = [bone.name for bone in found if bone.parent is None]
+    if roots != [ROOT]:
+        raise FicheError("bones", f"the one bone without a parent must be {ROOT}, got {roots}")
+    for required in PLANS[plan]:
+        if required not in names:
+            raise FicheError("bones", f"a {plan} needs the bone {required}")
+    moving = sum(1 for bone in found if not bone.glow)
+    glowing = len(found) - moving
+    if moving > MAX_BONES:
+        raise FicheError("bones", f"{moving} bones, and a creature has at most {MAX_BONES}")
+    if glowing > MAX_GLOW:
+        raise FicheError("bones", f"{glowing} glow pieces, and a creature has at most {MAX_GLOW}")
+    return tuple(found)
+
+
+def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -> tuple[Volume, ...]:
+    if not isinstance(tables, list) or not tables:
+        raise FicheError("volumes", "a creature needs volumes")
+    bone_names = {bone.name for bone in bones}
+    material_names = {material.name for material in materials}
+    found = []
+    for index, table in enumerate(tables):
+        where = f"volume[{index}]."
+        _keys(table, _VOLUME, where)
+        name = _need(table, "name", where)
+        shape = _need(table, "shape", where)
+        if shape not in SHAPES:
+            raise FicheError(where + "shape", f"must be one of {SHAPES}, got {shape!r}")
+        a = _vec3(_need(table, "a", where), where + "a")
+        b = None
+        if shape == "capsule":
+            b = _vec3(_need(table, "b", where), where + "b")
+        radii = _vec3(_need(table, "radii", where), where + "radii", positive=True)
+        material = _need(table, "material", where)
+        if material not in material_names:
+            raise FicheError(where + "material", f"{material} is not a material of this fiche")
+        blend = float(table.get("blend", 0.0))
+        if blend < 0:
+            raise FicheError(where + "blend", f"must be 0 or more, got {blend}")
+        bone = _need(table, "bone", where)
+        cut, paint = bool(table.get("cut", False)), bool(table.get("paint", False))
+        sides = ("L", "R") if table.get("mirror", False) else ("",)
+        for side in sides:
+            side_bone = bone + side if bone + side in bone_names else bone
+            if side_bone not in bone_names:
+                raise FicheError(where + "bone", f"{side_bone} is not a bone of this fiche")
+            right = side == "R"
+            found.append(
+                Volume(
+                    name=name + side,
+                    bone=side_bone,
+                    shape=shape,
+                    a=_mirrored(a) if right else a,
+                    b=_mirrored(b) if right and b is not None else b,
+                    radii=radii,
+                    material=material,
+                    blend=blend,
+                    cut=cut,
+                    paint=paint,
+                )
+            )
+    return tuple(found)
+
+
+def load(path: Path) -> Fiche:
+    """Read and check a fiche. Anything that cannot be built raises FicheError naming its field."""
+    with open(path, "rb") as handle:
+        data = tomllib.load(handle)
+    _keys(data, _TOP, "")
+
+    creature_id = _need(data, "id", "")
+    if not isinstance(creature_id, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", creature_id):
+        raise FicheError("id", f"must be lower case words joined by _, got {creature_id!r}")
+    name = _need(data, "name", "")
+    if not isinstance(name, str) or not name.strip():
+        raise FicheError("name", "must be the creature's name")
+    plan = _need(data, "plan", "")
+    if plan not in PLANS:
+        raise FicheError("plan", f"must be one of {tuple(PLANS)}, got {plan!r}")
+    studs_per_brick = _need(data, "studs_per_brick", "")
+    if not isinstance(studs_per_brick, (int, float)) or not 0 < studs_per_brick <= 1:
+        raise FicheError("studs_per_brick", f"must be over 0 and at most 1, got {studs_per_brick!r}")
+    sleep = _need(data, "sleep", "")
+    if sleep not in POSTURES:
+        raise FicheError("sleep", f"must be one of {POSTURES}, got {sleep!r}")
+    joint_overlap = data.get("joint_overlap", 1)
+    if joint_overlap not in (0, 1):
+        raise FicheError("joint_overlap", f"must be 0 or 1, got {joint_overlap!r}")
+
+    materials = _materials(_need(data, "materials", ""), "materials")
+    bones = _bones(data.get("bone"), plan)
+    volumes = _volumes(data.get("volume"), bones, materials)
+
+    points: dict[str, tuple[str, Vec3]] = {}
+    for point, table in data.get("points", {}).items():
+        where = f"points.{point}."
+        _keys(table, _POINT, where)
+        bone = _need(table, "bone", where)
+        if bone not in {b.name for b in bones}:
+            raise FicheError(where + "bone", f"{bone} is not a bone of this fiche")
+        points[point] = (bone, _vec3(_need(table, "at", where), where + "at"))
+
+    return Fiche(
+        id=creature_id,
+        name=name,
+        plan=plan,
+        studs_per_brick=float(studs_per_brick),
+        size=_vec3(_need(data, "size", ""), "size", positive=True),
+        body=_vec3(_need(data, "body", ""), "body", positive=True),
+        sleep=sleep,
+        materials=materials,
+        bones=bones,
+        volumes=volumes,
+        points=points,
+        joint_overlap=int(joint_overlap),
+    )
