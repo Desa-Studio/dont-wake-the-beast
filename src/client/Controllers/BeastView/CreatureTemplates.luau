@@ -64,7 +64,8 @@ end
 local function templatesOf(creature: Creature): Templates
 	local pieces = {}
 	for _, piece in creature.Pieces do
-		local glow = if piece.Glow then piece.GlowLevel else nil
+		-- At level zero a glow piece does not glow in the game: it is drawn like any other.
+		local glow = if piece.Glow and piece.GlowLevel > 0 then piece.GlowLevel else nil
 		pieces[piece.Name] = templateOf(creature, piece.MeshId, piece.Name, glow)
 	end
 	return {

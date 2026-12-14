@@ -15,7 +15,8 @@ export type Piece = {
 	read Offset: Vector3,
 	read Size: Vector3,
 	read Glow: boolean,
-	-- How bright a glow piece is drawn, from just over 0 to 1: its colours times this.
+	-- How bright a glow piece is drawn, from 0 to 1: its colours times this. At 0 it is drawn
+	-- like any other piece, without glow.
 	read GlowLevel: number,
 }
 

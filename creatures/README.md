@@ -50,7 +50,8 @@ frente es −z y su lado izquierdo es −x.
   Hasta 9 huesos y 2 piezas que brillan. `joint` es el radio, en studs, de la rótula del hueso:
   la pieza lleva además los ladrillos ocultos a esa distancia de su pivote, y al girar enseña
   una bola y no un corte plano. Conviene que el pivote esté en el centro del hombro o del anca.
-  `glow_level`, de más de 0 a 1, es cuánto brilla en el juego una pieza que brilla: las vistas
+  `glow_level`, de 0 a 1, es cuánto brilla en el juego una pieza que brilla (a 0 no brilla y se
+  dibuja como las demás): las vistas
   previas no lo enseñan, se elige mirándolo en Studio, y cambiarlo no pide subir el modelo otra
   vez ni deshace la aprobación.
 - **Volúmenes** (`[[volume]]`): `ellipsoid`, `capsule` o `box`, con su hueso y su material. Se

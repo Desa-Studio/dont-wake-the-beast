@@ -28,10 +28,10 @@ local warnings: { string }
 local ready: { string }
 local failing: string?
 
-local function boot(maxAnimated: number?)
+local function boot(maxAnimated: number?, creature: any?)
 	CreatureDrawings = require(BeastView.CreatureDrawings)
 	CreatureDrawings.configure({
-		creatures = { meadow_common = FakeCreature },
+		creatures = { meadow_common = creature or FakeCreature },
 		createMeshPart = function(meshId: string): BasePart
 			if meshId == failing then
 				error("no such mesh")
@@ -101,7 +101,9 @@ describe("CreatureDrawings parts", function()
 		end
 		expect(drawing.PrimaryPart).never.toBeNil()
 	end)
+end)
 
+describe("CreatureDrawings glow", function()
 	it("makes a glow piece neon, as bright as its glow level says", function()
 		boot()
 		local eyes = part(drawn(10), "Eyes")
@@ -114,6 +116,23 @@ describe("CreatureDrawings parts", function()
 		local body = part(drawn(10), "Body")
 		expect(body.Material).never.toBe(Enum.Material.Neon)
 		expect(body.Color).toBe(Color3.new(1, 1, 1))
+	end)
+
+	it("draws a glow piece whose level is zero like any other piece", function()
+		local pieces = table.clone(FakeCreature.Pieces) :: { any }
+		for index, piece in pieces do
+			if piece.Name == "Eyes" then
+				local dull = table.clone(piece)
+				dull.GlowLevel = 0
+				pieces[index] = dull
+			end
+		end
+		local creature = table.clone(FakeCreature) :: any
+		creature.Pieces = pieces
+		boot(nil, creature)
+		local eyes = part(drawn(10), "Eyes")
+		expect(eyes.Material).toBe(CreatureView.Material)
+		expect(eyes.Color).toBe(Color3.new(1, 1, 1))
 	end)
 end)
 

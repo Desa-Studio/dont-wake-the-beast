@@ -97,7 +97,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(0, 0.112, -0.075),
 		Size = Vector3.new(1.05, 0.375, 0.6),
 		Glow = true,
-		GlowLevel = 0.7,
+		GlowLevel = 0,
 	}),
 	table.freeze({
 		Name = "Eyes",

@@ -82,9 +82,9 @@ name = "Tufts"
 parent = "Head"
 pivot = [0.0, 3.0, -2.1]
 glow = true
-# Nearly white, at full they wash out in the game and hide the head: tried at 0.5 (no glow left),
-# 0.65, 0.75 and 1 in Studio.
-glow_level = 0.7
+# The user wants them not to glow in the game: at full they washed out and hid the head, and
+# at 0.7 they still glowed. At 0 the game draws them like the rest of the body.
+glow_level = 0
 
 [[bone]]
 name = "Eyes"

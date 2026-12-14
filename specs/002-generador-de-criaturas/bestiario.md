@@ -66,3 +66,5 @@ una bestia más grande que el personaje y cómo cabe en el carro son reglas de l
 
 - **2026-12-14 · Dandy Dozer:** dormía panza arriba y al usuario le resultó rara en la silueta.
   Pasa a dormir en ovillo, como un perro acurrucado.
+- **2026-12-14 · Dandy Dozer:** en el juego los penachos no brillan (D104); el usuario lo pidió
+  al verlos brillar dentro del juego.

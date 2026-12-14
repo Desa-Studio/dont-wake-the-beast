@@ -87,7 +87,9 @@ class Refuse(unittest.TestCase):
     def test_a_glow_piece_can_be_dimmed_for_the_game(self):
         self.assertEqual(load_text(glowing("glow_level = 0.5")).glow_level, {"Spark": 0.5})
         self.assertEqual(load_text(glowing()).glow_level, {})
-        self.assertEqual(self.refused(glowing("glow_level = 0")).field, "bone[4].glow_level")
+        # At 0 the game draws the piece like any other: it does not glow there at all.
+        self.assertEqual(load_text(glowing("glow_level = 0")).glow_level, {"Spark": 0.0})
+        self.assertEqual(self.refused(glowing("glow_level = -0.1")).field, "bone[4].glow_level")
         self.assertEqual(self.refused(glowing("glow_level = 1.5")).field, "bone[4].glow_level")
         dim_head = VALID.replace('pivot = [0.0, 1.3, -1.0]', 'pivot = [0.0, 1.3, -1.0]\nglow_level = 0.5')
         self.assertEqual(self.refused(dim_head).field, "bone[1].glow_level")

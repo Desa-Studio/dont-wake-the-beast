@@ -98,8 +98,9 @@ class Fiche:
     # How a bone is turned in the sleep posture, in degrees about x, y and z, when the posture
     # of the fiche does not suit this creature: long ears, antlers, a heavy tail.
     sleep_pose: dict[str, Vec3] = dataclasses.field(default_factory=dict)
-    # How bright the game draws a glow piece, from just over 0 to 1; a piece that is not here is
-    # drawn at 1. The meshes do not change with it, so neither does the creature's identity.
+    # How bright the game draws a glow piece, from 0 to 1; a piece that is not here is drawn at
+    # 1, and at 0 the game draws it like any other piece, without glow. The meshes do not change
+    # with it, so neither does the creature's identity.
     glow_level: dict[str, float] = dataclasses.field(default_factory=dict)
 
     def bone_index(self, name: str) -> int:
@@ -217,8 +218,8 @@ def _bones(tables, plan: str) -> tuple[tuple[Bone, ...], dict[str, float]]:
         level = _number(table.get("glow_level", 1.0), where + "glow_level")
         if "glow_level" in table and not glow:
             raise FicheError(where + "glow_level", "only a bone that glows has a glow level")
-        if not 0.0 < level <= 1.0:
-            raise FicheError(where + "glow_level", f"must be over 0 and at most 1, got {level:g}")
+        if not 0.0 <= level <= 1.0:
+            raise FicheError(where + "glow_level", f"must be from 0 to 1, got {level:g}")
         sides = ("L", "R") if _flag(table, "mirror", where) else ("",)
         for side in sides:
             # A mirrored bone hangs from the bone of its own side when its parent is mirrored too.
