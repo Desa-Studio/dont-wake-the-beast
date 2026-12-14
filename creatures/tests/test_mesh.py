@@ -54,9 +54,10 @@ class Build(unittest.TestCase):
         width = built.positions[:, 0].max() - built.positions[:, 0].min()
         self.assertAlmostEqual(float(width), 1.0)
 
-    def test_uvs_follow_the_stud_grid(self):
+    def test_one_stud_tile_covers_one_brick(self):
+        # Half-stud bricks: the top of 2 x 2 of them spans two tiles each way, not one.
         cells = {(x, 0, z): (0, 0) for x in range(2) for z in range(2)}
-        built = mesh.build(grid_of(cells))
+        built = mesh.build(grid_of(cells, studs_per_brick=0.5))
         top = np.isclose(built.normals[:, 1], 1.0)
         span = built.uvs[top].max(axis=0) - built.uvs[top].min(axis=0)
         self.assertEqual(span.tolist(), [2.0, 2.0])

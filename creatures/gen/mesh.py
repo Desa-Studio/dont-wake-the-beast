@@ -18,7 +18,7 @@ class Mesh:
     positions: np.ndarray  # (n, 3) float32, studs from the grid's origin
     normals: np.ndarray  # (n, 3) float32
     colors: np.ndarray  # (n, 3) uint8
-    uvs: np.ndarray  # (n, 2) float32, studs along the face, so one stud is one tile
+    uvs: np.ndarray  # (n, 2) float32, bricks along the face, so one brick is one stud tile
     triangles: np.ndarray  # (m, 3) uint32
 
 
@@ -97,7 +97,7 @@ def build(grid: Grid, bone: int | None = None) -> Mesh:
             positions.append(studs)
             normals.append(normal)
             colors.append(grid.palette[index])
-            uvs.append((point[u_axis] * grid.studs_per_brick, point[v_axis] * grid.studs_per_brick))
+            uvs.append((point[u_axis], point[v_axis]))
         triangles.append((first, first + 1, first + 2))
         triangles.append((first, first + 2, first + 3))
 
