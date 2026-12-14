@@ -81,7 +81,7 @@ comprobación nueva y con un suelo en los GIF (D93). Costó una segunda subida: 
 
 ### Pruebas
 
-- `py -m unittest discover -s creatures/tests -t creatures`: 144 pruebas, `OK`.
+- `py -m unittest discover -s creatures/tests -t creatures`: 147 pruebas, `OK`.
 - `py -m gen check meadow_common --all`: `meadow_common: no problems`.
 - `lune run tools/check` con los datos de la Snoozer: `check: 6 steps passed`, 1.147 pruebas.
 
