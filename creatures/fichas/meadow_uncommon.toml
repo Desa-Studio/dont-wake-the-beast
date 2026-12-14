@@ -1,0 +1,388 @@
+# Dandy Dozer: a big, bony hare with long hind legs and short antlers that grow dandelion tufts.
+# Long, torn ears. The tufts are what glows.
+# Bestiary line approved on 2026-12-14: quadruped, sleeps belly up, 3.8 tall x 4.5 long.
+id = "meadow_uncommon"
+name = "Dandy Dozer"
+plan = "quadruped"
+studs_per_brick = 0.075
+size = [2.0, 3.8, 4.5]
+body = [1.6, 2.4, 3.6]
+sleep = "belly_up"
+
+[materials.fur]
+main = "#8A7B62"
+
+[materials.pale]
+main = "#C8BFA8"
+
+[materials.dark]
+main = "#3A342C"
+
+[materials.horn]
+main = "#5E5246"
+
+[materials.tuft]
+main = "#DDF2C4"
+glow = true
+
+[materials.eye]
+main = "#C4F27E"
+glow = true
+
+# --- bones ---------------------------------------------------------------------------------
+
+[[bone]]
+name = "Body"
+pivot = [0.0, 1.7, 0.2]
+
+[[bone]]
+name = "Head"
+parent = "Body"
+pivot = [0.0, 2.2, -1.5]
+joint = 0.36
+
+# The ears turn on their own, so that they can lie flat when it sleeps on its back.
+[[bone]]
+name = "Ears"
+parent = "Head"
+pivot = [0.0, 2.55, -1.6]
+joint = 0.22
+
+[[bone]]
+name = "LegF"
+parent = "Body"
+pivot = [-0.42, 1.6, -0.85]
+joint = 0.3
+mirror = true
+
+[[bone]]
+name = "LegB"
+parent = "Body"
+pivot = [-0.5, 1.5, 0.95]
+joint = 0.4
+mirror = true
+
+[[bone]]
+name = "Tail"
+parent = "Body"
+pivot = [0.0, 1.7, 1.55]
+joint = 0.16
+
+[[bone]]
+name = "Tufts"
+parent = "Head"
+pivot = [0.0, 3.0, -2.1]
+glow = true
+
+[[bone]]
+name = "Eyes"
+parent = "Head"
+pivot = [0.0, 2.32, -2.0]
+glow = true
+
+# --- body: deep chest, arched back, tucked belly ---------------------------------------------
+
+[[volume]]
+name = "belly"
+bone = "Body"
+shape = "ellipsoid"
+a = [0.0, 1.38, 0.1]
+radii = [0.5, 0.4, 1.1]
+material = "pale"
+
+[[volume]]
+name = "chest"
+bone = "Body"
+shape = "ellipsoid"
+a = [0.0, 1.7, -0.7]
+radii = [0.62, 0.72, 0.85]
+material = "fur"
+blend = 0.25
+
+[[volume]]
+name = "barrel"
+bone = "Body"
+shape = "ellipsoid"
+a = [0.0, 1.8, 0.2]
+radii = [0.58, 0.62, 1.0]
+material = "fur"
+blend = 0.3
+
+[[volume]]
+name = "rump"
+bone = "Body"
+shape = "ellipsoid"
+a = [0.0, 1.62, 1.05]
+radii = [0.66, 0.7, 0.75]
+material = "fur"
+blend = 0.3
+
+[[volume]]
+name = "neck"
+bone = "Body"
+shape = "capsule"
+a = [0.0, 1.9, -1.2]
+b = [0.0, 2.18, -1.5]
+radii = [0.36, 0.36, 0.36]
+material = "fur"
+blend = 0.2
+
+# --- head: long skull, pale muzzle, long torn ears, short antlers ----------------------------
+
+[[volume]]
+name = "skull"
+bone = "Head"
+shape = "ellipsoid"
+a = [0.0, 2.25, -1.85]
+radii = [0.36, 0.38, 0.5]
+material = "fur"
+blend = 0.15
+
+[[volume]]
+name = "muzzle"
+bone = "Head"
+shape = "capsule"
+a = [0.0, 2.12, -2.15]
+b = [0.0, 2.02, -2.42]
+radii = [0.22, 0.22, 0.22]
+material = "pale"
+blend = 0.12
+
+[[volume]]
+name = "nose"
+bone = "Head"
+shape = "ellipsoid"
+a = [0.0, 2.06, -2.58]
+radii = [0.1, 0.08, 0.08]
+material = "dark"
+
+# Each ear is a blade: two edges side by side, leaning back and out.
+[[volume]]
+name = "ear_front"
+bone = "Ears"
+shape = "capsule"
+a = [-0.2, 2.5, -1.7]
+b = [-0.44, 3.4, -1.16]
+radii = [0.1, 0.1, 0.1]
+material = "fur"
+mirror = true
+
+[[volume]]
+name = "ear_back"
+bone = "Ears"
+shape = "capsule"
+a = [-0.2, 2.5, -1.52]
+b = [-0.46, 3.34, -0.94]
+radii = [0.1, 0.1, 0.1]
+material = "fur"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "antler"
+bone = "Head"
+shape = "capsule"
+a = [-0.14, 2.58, -1.92]
+b = [-0.32, 2.98, -2.06]
+radii = [0.075, 0.075, 0.075]
+material = "horn"
+mirror = true
+
+[[volume]]
+name = "prong"
+bone = "Head"
+shape = "capsule"
+a = [-0.25, 2.84, -2.02]
+b = [-0.16, 3.0, -2.32]
+radii = [0.065, 0.065, 0.065]
+material = "horn"
+mirror = true
+
+# The dark tips of the ears.
+[[volume]]
+name = "ear_tip"
+bone = "Ears"
+shape = "ellipsoid"
+a = [-0.42, 3.38, -1.08]
+radii = [0.22, 0.26, 0.24]
+material = "dark"
+paint = true
+mirror = true
+
+# --- front legs: thin and straight under the chest --------------------------------------------
+
+[[volume]]
+name = "shoulder"
+bone = "LegF"
+shape = "ellipsoid"
+a = [-0.46, 1.55, -0.85]
+radii = [0.26, 0.42, 0.34]
+material = "fur"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "arm"
+bone = "LegF"
+shape = "capsule"
+a = [-0.48, 1.3, -0.85]
+b = [-0.5, 0.72, -0.76]
+radii = [0.17, 0.17, 0.17]
+material = "fur"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "forearm"
+bone = "LegF"
+shape = "capsule"
+a = [-0.5, 0.72, -0.76]
+b = [-0.5, 0.2, -0.9]
+radii = [0.13, 0.13, 0.13]
+material = "fur"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "paw_f"
+bone = "LegF"
+shape = "ellipsoid"
+a = [-0.5, 0.1, -1.02]
+radii = [0.16, 0.1, 0.24]
+material = "pale"
+mirror = true
+
+# --- hind legs: big haunch, knee forward, hock back, long foot along the ground ---------------
+
+[[volume]]
+name = "haunch"
+bone = "LegB"
+shape = "ellipsoid"
+a = [-0.56, 1.4, 0.95]
+radii = [0.34, 0.56, 0.55]
+material = "fur"
+blend = 0.15
+mirror = true
+
+[[volume]]
+name = "thigh"
+bone = "LegB"
+shape = "capsule"
+a = [-0.6, 1.2, 0.85]
+b = [-0.62, 0.78, 0.45]
+radii = [0.22, 0.22, 0.22]
+material = "fur"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "shank"
+bone = "LegB"
+shape = "capsule"
+a = [-0.62, 0.78, 0.45]
+b = [-0.62, 0.36, 1.18]
+radii = [0.15, 0.15, 0.15]
+material = "fur"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "foot_b"
+bone = "LegB"
+shape = "capsule"
+a = [-0.62, 0.15, 1.22]
+b = [-0.62, 0.12, 0.38]
+radii = [0.12, 0.12, 0.12]
+material = "pale"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "heel"
+bone = "LegB"
+shape = "capsule"
+a = [-0.62, 0.36, 1.18]
+b = [-0.62, 0.15, 1.22]
+radii = [0.13, 0.13, 0.13]
+material = "fur"
+mirror = true
+
+# --- tail, tufts and eyes ----------------------------------------------------------------------
+
+[[volume]]
+name = "tail"
+bone = "Tail"
+shape = "ellipsoid"
+a = [0.0, 1.76, 1.68]
+radii = [0.18, 0.2, 0.17]
+material = "pale"
+
+[[volume]]
+name = "tuft_back"
+bone = "Tufts"
+shape = "ellipsoid"
+a = [-0.33, 3.12, -2.08]
+radii = [0.17, 0.17, 0.17]
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front"
+bone = "Tufts"
+shape = "ellipsoid"
+a = [-0.15, 3.12, -2.36]
+radii = [0.14, 0.14, 0.14]
+material = "tuft"
+mirror = true
+
+# The tears in the ears: a notch out of the back edge of each.
+[[volume]]
+name = "tear_high"
+bone = "Ears"
+shape = "ellipsoid"
+a = [-0.44, 3.1, -0.98]
+radii = [0.2, 0.07, 0.09]
+material = "dark"
+cut = true
+mirror = true
+
+[[volume]]
+name = "tear_low"
+bone = "Ears"
+shape = "ellipsoid"
+a = [-0.3, 2.8, -1.22]
+radii = [0.2, 0.06, 0.08]
+material = "dark"
+cut = true
+mirror = true
+
+[[volume]]
+name = "socket"
+bone = "Head"
+shape = "box"
+a = [-0.36, 2.32, -2.0]
+radii = [0.1, 0.07, 0.11]
+material = "dark"
+cut = true
+mirror = true
+
+[[volume]]
+name = "eye"
+bone = "Eyes"
+shape = "box"
+a = [-0.2, 2.32, -2.0]
+radii = [0.07, 0.06, 0.1]
+material = "eye"
+mirror = true
+
+# On its back: chin to its chest, so that the antlers point up, and the ears flopped forward
+# along the ground.
+[sleep_pose.Head]
+rx = -70.0
+
+[sleep_pose.Ears]
+rx = -55.0
+
+[points.snout]
+bone = "Head"
+at = [0.0, 2.12, -2.7]

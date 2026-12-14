@@ -101,6 +101,9 @@ def identity(build: pipeline.Build) -> str:
 
     fiche = build.fiche
     feed(fiche.id, fiche.body, fiche.size, fiche.bones, sorted(fiche.points.items()))
+    if fiche.sleep_pose:
+        # Fed only when there is one, so that the creatures approved before it keep their identity.
+        feed(sorted(fiche.sleep_pose.items()))
     feed(grid.occ.shape, np.packbits(grid.occ).tobytes(), grid.color[grid.occ].tobytes())
     feed(grid.bone[grid.occ].tobytes(), grid.palette, grid.bones, grid.studs_per_brick, grid.origin)
     for piece in build.pieces:

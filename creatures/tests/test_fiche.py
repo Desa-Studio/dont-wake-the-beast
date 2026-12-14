@@ -136,6 +136,14 @@ class Refuse(unittest.TestCase):
         glowing = VALID.replace('name = "Head"\nparent = "Body"', 'name = "Head"\njoint = 0.3\nglow = true\nparent = "Body"')
         self.assertEqual(self.refused(glowing).field, "bone[1].joint")
 
+    def test_a_fiche_can_turn_a_bone_in_its_sleep(self):
+        posed = VALID + '\n[sleep_pose.Head]\nrx = -60.0\nry = 10\n'
+        self.assertEqual(load_text(posed).sleep_pose, {"Head": (-60.0, 10.0, 0.0)})
+        self.assertEqual(load_text(VALID).sleep_pose, {})
+        self.assertEqual(self.refused(VALID + '\n[sleep_pose.Wing]\nrx = 10\n').field, "sleep_pose.Wing")
+        self.assertEqual(self.refused(VALID + '\n[sleep_pose.Head]\nrx = 80\n').field, "sleep_pose.Head.rx")
+        self.assertEqual(self.refused(VALID + '\n[sleep_pose.Head]\ntx = 1\n').field, "sleep_pose.Head.tx")
+
     def test_the_old_joint_overlap_key_is_refused(self):
         error = self.refused(VALID.replace('sleep = "curl"', 'sleep = "curl"\njoint_overlap = 1'))
         self.assertEqual(error.field, "joint_overlap")

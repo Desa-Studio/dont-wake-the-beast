@@ -93,6 +93,30 @@ class Make(unittest.TestCase):
         self.assertGreater(float(curled["Body"][4]), -0.6)
         self.assertLess(float(curled["Body"][4]), -0.4)
 
+    def test_a_creature_on_its_back_rests_on_its_lowest_point(self):
+        # Rolled over, with its legs in the air and its head back: whatever ends up lowest, the
+        # back or the head, is on the ground, neither under it nor over it.
+        on_back = dataclasses.replace(self.fiche, sleep="belly_up")
+        pose = clips.posture(on_back)
+        self.assertEqual(float(pose["Body"][2]), 180.0)
+        self.assertAlmostEqual(clips.lowest(on_back, pose), 0.0, places=6)
+        self.assertGreater(float(pose["LegFL"][0]), 0.0)
+        self.assertLess(float(pose["LegBL"][0]), 0.0)
+
+    def test_a_fiche_that_poses_its_sleep_is_turned_so_and_let_down_to_the_ground(self):
+        posed = dataclasses.replace(self.fiche, sleep="curl", sleep_pose={"Head": (-40.0, 0.0, 0.0)})
+        pose = clips.posture(posed)
+        self.assertEqual(pose["Head"][:3].tolist(), [-40.0, 0.0, 0.0])
+        self.assertAlmostEqual(clips.lowest(posed, pose), 0.0, places=6)
+        # A fiche that says nothing keeps the posture as it always was.
+        plain = clips.posture(dataclasses.replace(self.fiche, sleep="curl"))
+        self.assertEqual(plain["Head"][:3].tolist(), [20.0, 55.0, 0.0])
+
+    def test_the_lowest_point_of_a_standing_creature_is_its_feet(self):
+        # The legs of the test creature are capsules that end 0.2 up with a radius of 0.25.
+        standing = {bone.name: np.zeros(6) for bone in self.fiche.bones}
+        self.assertAlmostEqual(clips.lowest(self.fiche, standing), -0.05, places=6)
+
     def test_each_posture_is_different(self):
         poses = []
         for sleep in fiche.POSTURES:

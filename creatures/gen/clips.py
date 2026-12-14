@@ -12,12 +12,13 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .fiche import MAX_TURN as fiches_max_turn
 from .fiche import ROOT, Fiche, FicheError
 
 CLIPS = ("Sleep", "Stir", "Awake", "Idle", "Walk", "Run")
 FPS = 15
 # The pieces are rigid: past this a joint shows its cut.
-MAX_TURN = 75.0
+MAX_TURN = fiches_max_turn
 EYES = "Eyes"
 
 RX, RY, RZ, TX, TY, TZ = range(6)
@@ -76,12 +77,13 @@ def posture(fiche: Fiche) -> dict[str, np.ndarray]:
         put(["Head"], ry=55.0, rx=20.0)
         put(["Tail"], ry=-60.0)
     elif fiche.sleep == "belly_up":
-        # Rolled right over its pivot: what was its top now rests on the ground.
-        pivot = next(bone.pivot[1] for bone in fiche.bones if bone.name == ROOT)
-        put([ROOT], rz=180.0, ty=fiche.size[1] - 2.0 * pivot)
+        # Rolled right over, its legs in the air and its head back; then let down until whatever
+        # ends up lowest, its back or its head, is on the ground.
+        put([ROOT], rz=180.0)
         put(_FRONT_LEGS, rx=35.0)
         put(_BACK_LEGS, rx=-35.0)
-        put(["Head"], rx=-25.0)
+        put(["Head"], rx=40.0)
+        pose[ROOT][TY] = -lowest(fiche, pose)
     elif fiche.sleep == "head_on_paws":
         put([ROOT], ty=lying)
         put(_FRONT_LEGS + _BACK_LEGS, rx=72.0)
@@ -89,7 +91,40 @@ def posture(fiche: Fiche) -> dict[str, np.ndarray]:
         put(["Tail"], ry=-25.0)
     else:  # standing
         put(["Head"], rx=28.0)
+    if fiche.sleep_pose:
+        # The fiche turns some bones its own way; the body is then let down, or lifted, until
+        # the lowest point of that pose is on the ground.
+        for bone, turns in fiche.sleep_pose.items():
+            pose[bone][:3] = turns
+        pose[ROOT][TY] -= lowest(fiche, pose)
     return pose
+
+
+def lowest(fiche: Fiche, pose: dict[str, np.ndarray]) -> float:
+    """How high the lowest point of the creature is in `pose`, from its volumes.
+
+    Each solid volume is taken as it is written, without the melting between them: an ellipsoid
+    and a box turned with their bone, a capsule by its two ends.
+    """
+    found = math.inf
+    matrices = key_matrices(fiche, pose)
+    for volume in fiche.volumes:
+        if volume.cut or volume.paint:
+            continue
+        matrix = matrices[volume.bone]
+        up = matrix[1, :3]  # how much each of the volume's own axes points up
+        radii = np.asarray(volume.radii)
+        ends = [np.asarray(volume.a)] + ([np.asarray(volume.b)] if volume.b is not None else [])
+        for end in ends:
+            height = float(matrix[1, :3] @ end + matrix[1, 3])
+            if volume.shape == "capsule":
+                reach = float(radii[0])
+            elif volume.shape == "box":
+                reach = float(np.abs(up) @ radii)
+            else:
+                reach = float(np.linalg.norm(up * radii))
+            found = min(found, height - reach)
+    return found
 
 
 def _times(seconds: float) -> np.ndarray:

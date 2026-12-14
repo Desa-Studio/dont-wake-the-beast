@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import re
 import tomllib
+import dataclasses
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,8 +30,10 @@ MAX_BONES, MAX_GLOW, MAX_COLORS = 8, 2, 16
 # How a material's light and shade come from its main colour when the fiche gives only that.
 LIGHTEN, DARKEN = 0.12, 0.25
 
-_TOP = {"id", "name", "plan", "studs_per_brick", "size", "body", "sleep",
+_TOP = {"id", "name", "plan", "studs_per_brick", "size", "body", "sleep", "sleep_pose",
         "materials", "bone", "volume", "points"}  # fmt: skip
+# How far a rigid piece may turn on its joint, in degrees, before its cut shows.
+MAX_TURN = 75.0
 _MATERIAL = {"main", "light", "shade", "glow"}
 _BONE = {"name", "parent", "pivot", "glow", "mirror", "joint"}
 _VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror"}
@@ -92,6 +95,9 @@ class Fiche:
     bones: tuple[Bone, ...]
     volumes: tuple[Volume, ...]
     points: dict[str, tuple[str, Vec3]]  # a named point: its bone and where it is
+    # How a bone is turned in the sleep posture, in degrees about x, y and z, when the posture
+    # of the fiche does not suit this creature: long ears, antlers, a heavy tail.
+    sleep_pose: dict[str, Vec3] = dataclasses.field(default_factory=dict)
 
     def bone_index(self, name: str) -> int:
         return next(index for index, bone in enumerate(self.bones) if bone.name == name)
@@ -317,6 +323,19 @@ def load(path: Path) -> Fiche:
             raise FicheError(where + "bone", f"{bone} is not a bone of this fiche")
         points[point] = (bone, _vec3(_need(table, "at", where), where + "at"))
 
+    sleep_pose: dict[str, Vec3] = {}
+    for bone, table in data.get("sleep_pose", {}).items():
+        if bone not in {b.name for b in bones}:
+            raise FicheError(f"sleep_pose.{bone}", f"{bone} is not a bone of this fiche")
+        _keys(table, {"rx", "ry", "rz"}, f"sleep_pose.{bone}.")
+        turns = []
+        for axis in ("rx", "ry", "rz"):
+            turn = _number(table.get(axis, 0.0), f"sleep_pose.{bone}.{axis}")
+            if abs(turn) > MAX_TURN and bone != ROOT:
+                raise FicheError(f"sleep_pose.{bone}.{axis}", f"a piece turns at most {MAX_TURN:g} degrees, got {turn:g}")
+            turns.append(turn)
+        sleep_pose[bone] = (turns[0], turns[1], turns[2])
+
     return Fiche(
         id=creature_id,
         name=name,
@@ -329,4 +348,5 @@ def load(path: Path) -> Fiche:
         bones=bones,
         volumes=volumes,
         points=points,
+        sleep_pose=sleep_pose,
     )

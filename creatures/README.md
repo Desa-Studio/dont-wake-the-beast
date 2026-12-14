@@ -54,6 +54,8 @@ frente es −z y su lado izquierdo es −x.
   funden entre sí en `blend` studs. Un ladrillo es del último volumen de la ficha que lo
   contiene. Con `cut = true` el volumen quita ladrillos; con `paint = true` solo cambia el color.
 - **Postura de dormir** (`sleep`): `curl`, `belly_up`, `head_on_paws` o `standing`.
+  `[sleep_pose.<Hueso>]` con `rx`, `ry` y `rz` gira ese hueso a su manera al dormir (hasta 75°);
+  el cuerpo se asienta entonces sobre el punto más bajo de la pose.
 
 [fichas/meadow_common.toml](fichas/meadow_common.toml) sirve de ejemplo.
 
