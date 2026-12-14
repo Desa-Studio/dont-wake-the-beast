@@ -18,26 +18,26 @@ beforeEach(function()
 	jest.resetModules()
 end)
 
+local late: ClientHarness.Harness
+
+afterEach(function()
+	ClientHarness.destroy(late)
+end)
+
+-- The drawing of `model`. Other beasts may be drawn in the same folder, so it is found by
+-- its name and never by its place in the folder.
+local function drawingOf(model: Model): Model
+	local views = assert(late.viewRoot:FindFirstChild("BeastViews"), "no BeastViews folder")
+	return assert(views:FindFirstChild(model.Name), `no drawing of {model.Name}`) :: Model
+end
+
+local function sleeping(): Model
+	local model = ClientHarness.beast(late, "Sleeping", Vector3.new(10, 0, 0))
+	ClientHarness.check(late)
+	return model
+end
+
 describe("BeastView while a creature cannot be drawn", function()
-	local late: ClientHarness.Harness
-
-	afterEach(function()
-		ClientHarness.destroy(late)
-	end)
-
-	-- The drawing of `model`. Other beasts may be drawn in the same folder, so it is found by
-	-- its name and never by its place in the folder.
-	local function drawingOf(model: Model): Model
-		local views = assert(late.viewRoot:FindFirstChild("BeastViews"), "no BeastViews folder")
-		return assert(views:FindFirstChild(model.Name), `no drawing of {model.Name}`) :: Model
-	end
-
-	local function sleeping(): Model
-		local model = ClientHarness.beast(late, "Sleeping", Vector3.new(10, 0, 0))
-		ClientHarness.check(late)
-		return model
-	end
-
 	it("draws the blocks of a species whose mesh fails, without an error", function()
 		late = ClientHarness.new()
 		late.creatures = { meadow_common = FakeCreature }
