@@ -30,6 +30,23 @@ local function keyAt(clip: Creature.Clip, seconds: number): (number, number)
 	return first, at - first
 end
 
+-- What is wrong with the data of `creature`, or nil when every clip has the keys it says it has.
+-- `sample` and `bubble` trust that, so a creature with a problem is not drawn at all.
+function CreaturePose.problem(creature: Creature.Creature): string?
+	for name, clip in creature.Clips do
+		local keys = math.round(clip.Seconds * clip.Fps) + 1
+		for bone, track in clip.Tracks do
+			if #track ~= keys * KEY then
+				return `clip {name}: the track of {bone} has {#track} numbers, not {keys * KEY}`
+			end
+		end
+		if #clip.Bubble ~= 0 and #clip.Bubble ~= keys then
+			return `clip {name}: the bubble has {#clip.Bubble} keys, not {keys}`
+		end
+	end
+	return nil
+end
+
 -- The pose `seconds` into the clip `clipName`. A clip that loops wraps and one that plays once
 -- holds its end. A bone without a track, and every bone of a clip the creature does not have,
 -- stays at rest.

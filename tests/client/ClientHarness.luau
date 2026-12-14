@@ -53,6 +53,8 @@ export type Harness = {
 	touchControls: { boolean },
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,
+	-- How the part of a mesh is made: a plain part at once unless a spec sets it before `boot`.
+	createMeshPart: ((meshId: string) -> BasePart)?,
 	made: number,
 }
 
@@ -138,7 +140,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		end,
 		creatures = harness.creatures,
 		-- A plain part named after its mesh stands in for the mesh part the engine would make.
-		createMeshPart = function(meshId: string): BasePart
+		createMeshPart = harness.createMeshPart or function(meshId: string): BasePart
 			local part = Instance.new("Part")
 			part.Name = meshId
 			return part

@@ -211,6 +211,11 @@ function CreatureDrawings.clipOf(model: Model): string?
 	return if drawing then drawing.clip else nil
 end
 
+-- Whether there is any drawing to move: without one, a frame costs nothing here.
+function CreatureDrawings.any(): boolean
+	return next(drawings) ~= nil
+end
+
 -- Stops moving the drawing `model`. Destroying it does the same.
 function CreatureDrawings.release(model: Model)
 	drawings[model] = nil
@@ -256,6 +261,9 @@ end
 -- The one loop of the module, every frame: picks each drawing's level by how far it is from
 -- `camera`, and moves the nearest ones, all in one call to the engine.
 function CreatureDrawings.step(seconds: number, camera: Vector3?)
+	if next(drawings) == nil then
+		return
+	end
 	local order: { Ordered } = {}
 	for model, drawing in drawings do
 		local distance = if camera then (camera - model:GetPivot().Position).Magnitude else 0

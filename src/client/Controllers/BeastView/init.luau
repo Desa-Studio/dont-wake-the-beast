@@ -95,8 +95,7 @@ local function creatureOf(
 	if species == nil or mutation ~= nil then
 		return nil
 	end
-	-- Over a body in the world it moves, standing on that body's ground; in somebody's arms or
-	-- in a pen it is still.
+	-- Over a body it moves and stands on that body's ground; without one it is still.
 	return CreatureDrawings.build(name, species, body ~= nil, if body then body.Size.Y else nil)
 end
 
@@ -185,14 +184,15 @@ local function step(seconds: number)
 	debug.profilebegin("BeastView")
 	Chase.step(seconds, BeastView.drawingOf)
 	local cameraPosition = ctx.deps.cameraPosition
-	local camera = if cameraPosition then cameraPosition() else nil
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
-		look(camera)
+		look(if cameraPosition then cameraPosition() else nil)
 	end
-	-- After the drawings are where they go this frame, the creatures move their pieces.
-	CreatureDrawings.step(seconds, camera)
+	-- The creatures move their pieces last; while none is drawn, this costs nothing.
+	if CreatureDrawings.any() then
+		CreatureDrawings.step(seconds, if cameraPosition then cameraPosition() else nil)
+	end
 	debug.profileend()
 end
 
@@ -211,7 +211,8 @@ end
 -- Draws again the beasts of `species`, whose creature can be drawn from now on.
 local function redraw(species: string)
 	for model, entry in entries do
-		if Queries.speciesOf(model) == species then
+		-- A beast with a mutation keeps the blocks it already wears.
+		if textAttribute(model, "Mutation") == nil and Queries.speciesOf(model) == species then
 			dropDrawing(entry)
 			refresh(entry)
 		end

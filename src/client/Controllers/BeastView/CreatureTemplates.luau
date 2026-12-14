@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local CreaturePose = require(script.Parent.CreaturePose)
 
 type Creature = Creature.Creature
 
@@ -83,12 +84,17 @@ function CreatureTemplates.load(ready: (species: string) -> ())
 	end
 	for species, creature in deps.creatures do
 		task.spawn(function()
-			local ok, made = pcall(templatesOf, creature)
+			local problem = CreaturePose.problem(creature)
+			local ok, made = false, nil :: any
+			if problem == nil then
+				ok, made = pcall(templatesOf, creature)
+				problem = if ok then nil else tostring(made)
+			end
 			if ok then
 				templates[species] = made
 				ready(species)
 			elseif deps.warn then
-				deps.warn(`CreatureDrawings: {species} keeps its blocks: {made}`)
+				deps.warn(`CreatureDrawings: {species} keeps its blocks: {problem}`)
 			end
 		end)
 	end
