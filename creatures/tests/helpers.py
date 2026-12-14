@@ -106,3 +106,21 @@ def fiche_of(volumes, bones=(Bone("Body", None, (0.0, 1.0, 0.0), False),), studs
         body=(1.0, 1.0, 1.0), sleep=sleep, materials=tuple(materials), bones=tuple(bones),
         volumes=tuple(volumes), points={}, joint_overlap=joint_overlap,
     )  # fmt: skip
+
+
+def grid_from(made_fiche: Fiche):
+    """The painted grid of a fiche, with every brick on its bone."""
+    from gen import bones, paint, sculpt
+    from gen.grid import Grid
+
+    made = sculpt.sculpt(made_fiche)
+    color, palette = paint.paint(made_fiche, made)
+    return Grid(
+        occ=made.occ,
+        color=color,
+        bone=bones.assign(made_fiche, made),
+        palette=palette,
+        bones=tuple(bone.name for bone in made_fiche.bones),
+        studs_per_brick=made.studs_per_brick,
+        origin=made.origin,
+    ), made

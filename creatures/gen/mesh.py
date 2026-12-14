@@ -63,11 +63,19 @@ def _faces(mask: np.ndarray, color: np.ndarray):
                         yield axis, sign, int(layer), int(index), u0, v0, u1, v1
 
 
-def build(grid: Grid, bone: int | None = None) -> Mesh:
-    """The mesh of one bone, closed on every side, or of the whole grid as one piece."""
-    mask = grid.occ if bone is None else grid.occ & (grid.bone == bone)
+def build(grid: Grid, bone: int | None = None, mask: np.ndarray | None = None) -> Mesh:
+    """The mesh of one bone, closed on every side, or of the whole grid as one piece.
+
+    `mask` picks the bricks instead of `bone`: any set of them, closed the same way.
+    """
+    if mask is not None:
+        mask = grid.occ & mask
+        name = "the mask"
+    elif bone is None:
+        mask, name = grid.occ, "the grid"
+    else:
+        mask, name = grid.occ & (grid.bone == bone), grid.bones[bone]
     if not mask.any():
-        name = "the grid" if bone is None else grid.bones[bone]
         raise EmptyPiece(f"{name} has no bricks")
 
     positions, normals, colors, uvs, triangles = [], [], [], [], []
