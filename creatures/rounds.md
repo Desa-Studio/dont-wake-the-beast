@@ -12,3 +12,4 @@ menos rondas que la anterior (D45).
 |---|---|---|---|---|---|
 | Meadow Snoozer | 2 | 1 | 2026-12-14 | «Las articulaciones y las patas en general se ven planas, parece más un mob de Minecraft.» | `regla` «Nada de aspecto de mob de Minecraft»; ficha (patas con hombro, codo y garra); generador (rótulas, D90) |
 | Meadow Snoozer | 2 | 1 | 2026-12-14 | «Necesitamos mayor nivel de detalle, polígonos, voxels.» | `regla` «Mucho detalle»; ficha (ladrillo de 0,075); comprobación `detail` y topes nuevos (D91) |
+| Dandy Dozer | 2 | 1 | 2026-12-14 | «Dormida hacia arriba es muy rara, acurrucado como en la imagen se vería mejor» (foto de un perro acurrucado) | `ficha`: duerme en ovillo, con su propia pose (`sleep_pose`); línea del bestiario cambiada |

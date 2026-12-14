@@ -25,7 +25,7 @@ Cómo leerlo:
 | Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
 |---|---|---|---|---|---|---|
 | **Meadow Snoozer** | Common | Tejón de madriguera, ancho y de lomo bajo. Hocico corto y chato, garras largas de cavar, máscara oscura en la cara y una franja de pelo erizado por el lomo. | Cuadrúpedo | La franja del lomo, ámbar tenue | En ovillo, con el hocico bajo la cola | 2,8 × 4,5 |
-| **Dandy Dozer** | Uncommon | Liebre grande y huesuda, de patas traseras largas, con una cornamenta corta de la que crecen penachos de diente de león. Orejas largas y rasgadas. | Cuadrúpedo | Los penachos de la cornamenta, blanco verdoso | Panza arriba, con las patas al aire y una que da patadas | 3,8 × 4,5 |
+| **Dandy Dozer** | Uncommon | Liebre grande y huesuda, de patas traseras largas, con una cornamenta corta de la que crecen penachos de diente de león. Orejas largas y rasgadas. | Cuadrúpedo | Los penachos de la cornamenta, blanco verdoso | En ovillo, con la cabeza girada sobre el flanco y las orejas tumbadas | 3,8 × 4,5 |
 | **Snorehorn** | Rare | Jabalí de pradera con cabeza de carnero: un cuerno frontal grueso y curvo, colmillos hacia arriba y una joroba de cerdas duras. | Cuadrúpedo | El cuerno, naranja | Cabeza sobre las patas, con el cuerno clavado en la hierba | 4,5 × 6,5 |
 | **Thundernap** | Epic | Bisonte de tormenta. Hombros enormes, cuartos traseros estrechos, cuernos hacia delante y una melena oscura y pesada. | Cuadrúpedo | Vetas de rayo en la melena, azul eléctrico | De pie, cabeceando hasta casi caerse | 7 × 9 |
 
@@ -64,4 +64,5 @@ una bestia más grande que el personaje y cómo cabe en el carro son reglas de l
 
 ## Correcciones del usuario
 
-Ninguna: aprobado tal como se propuso.
+- **2026-12-14 · Dandy Dozer:** dormía panza arriba y al usuario le resultó rara en la silueta.
+  Pasa a dormir en ovillo, como un perro acurrucado.

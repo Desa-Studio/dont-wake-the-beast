@@ -1,13 +1,14 @@
 # Dandy Dozer: a big, bony hare with long hind legs and short antlers that grow dandelion tufts.
 # Long, torn ears. The tufts are what glows.
-# Bestiary line approved on 2026-12-14: quadruped, sleeps belly up, 3.8 tall x 4.5 long.
+# Bestiary line approved on 2026-12-14: quadruped, 3.8 tall x 4.5 long. It sleeps curled up
+# (the user changed it from belly up at the second gate).
 id = "meadow_uncommon"
 name = "Dandy Dozer"
 plan = "quadruped"
 studs_per_brick = 0.075
 size = [2.0, 3.8, 4.5]
 body = [1.6, 2.4, 3.6]
-sleep = "belly_up"
+sleep = "curl"
 
 [materials.fur]
 main = "#8A7B62"
@@ -375,13 +376,28 @@ radii = [0.07, 0.06, 0.1]
 material = "eye"
 mirror = true
 
-# On its back: chin to its chest, so that the antlers point up, and the ears flopped forward
-# along the ground.
+# Curled up as a dog sleeps: on its belly, its front legs out before it, its long hind legs
+# laid flat and swung forward along its flanks, its head turned back along its flank and its ears flat on its neck.
 [sleep_pose.Head]
-rx = -70.0
+rx = 28.0
+ry = 68.0
 
 [sleep_pose.Ears]
-rx = -55.0
+rx = 55.0
+
+[sleep_pose.LegFL]
+rx = 75.0
+
+[sleep_pose.LegFR]
+rx = 75.0
+
+[sleep_pose.LegBL]
+ry = -62.0
+rz = -70.0
+
+[sleep_pose.LegBR]
+ry = 62.0
+rz = 70.0
 
 [points.snout]
 bone = "Head"
