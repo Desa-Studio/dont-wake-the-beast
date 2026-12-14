@@ -1,11 +1,13 @@
 --!strict
 -- Main: the only LocalScript of the client. Lists every module in boot order and runs the lifecycle.
+local AssetService = game:GetService("AssetService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -95,6 +97,14 @@ local deps: ClientContext.ClientDeps = {
 	-- Shows or hides the engine's touch controls and their UI (GuiService.TouchControlsEnabled).
 	setTouchControls = function(on: boolean)
 		GuiService.TouchControlsEnabled = on
+	end,
+	creatures = Creatures,
+	-- The pieces of a creature are only seen: a box is all their collision needs.
+	createMeshPart = function(meshId: string): BasePart
+		return AssetService:CreateMeshPartAsync(
+			Content.fromUri(meshId),
+			{ CollisionFidelity = Enum.CollisionFidelity.Box }
+		)
 	end,
 }
 

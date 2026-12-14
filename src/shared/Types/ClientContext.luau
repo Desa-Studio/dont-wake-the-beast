@@ -5,6 +5,7 @@ local Beast = require(script.Parent.Beast)
 local BiomeTypes = require(script.Parent.Biome)
 local CartTypes = require(script.Parent.Cart)
 local Context = require(script.Parent.Context)
+local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
 local Progress = require(script.Parent.Progress)
@@ -47,6 +48,12 @@ export type ClientDeps = {
 	-- Shows or hides the engine's touch controls, `GuiService.TouchControlsEnabled` in the game:
 	-- a panel hides them while it is open. Without it, they stay as they are.
 	read setTouchControls: ((on: boolean) -> ())?,
+	-- The creatures that have a model of their own, by species: Config/Creatures in the game.
+	-- Without them, or without `createMeshPart`, every beast is drawn with its blocks.
+	read creatures: { [string]: Creature.Creature }?,
+	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
+	-- plain part in a test.
+	read createMeshPart: ((meshId: string) -> BasePart)?,
 }
 
 -- The lifecycle every client module has. Each controller below is `ClientModule & { ... }` with

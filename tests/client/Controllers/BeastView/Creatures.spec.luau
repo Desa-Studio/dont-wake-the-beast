@@ -1,0 +1,79 @@
+--!strict
+-- Tests for BeastView with creatures that have a model of their own: when it draws one and when
+-- it keeps the blocks.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	harness.creatures = { meadow_common = FakeCreature }
+	ctx = ClientHarness.boot(harness)
+	task.wait()
+end)
+
+afterEach(function()
+	ClientHarness.destroy(harness)
+end)
+
+local function drawingOf(model: Model): Model
+	local views = assert(harness.viewRoot:FindFirstChild("BeastViews"), "no BeastViews folder")
+	return assert(views:FindFirstChild(model.Name), `no drawing of {model.Name}`) :: Model
+end
+
+describe("BeastView with creatures", function()
+	it("draws a species that has templates as its creature, without a Zzz", function()
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
+		ClientHarness.check(harness)
+		local drawing = drawingOf(model)
+		expect(drawing:FindFirstChild("Head")).never.toBeNil()
+		expect(drawing:FindFirstChild("FarSleep")).never.toBeNil()
+		expect(drawing:FindFirstChildWhichIsA("BillboardGui", true)).toBeNil()
+	end)
+
+	it("keeps the blocks of a species without templates", function()
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
+		model:SetAttribute("Species", "meadow_rare")
+		ClientHarness.check(harness)
+		expect(drawingOf(model):FindFirstChildWhichIsA("BillboardGui", true)).never.toBeNil()
+	end)
+
+	it("keeps the blocks of a beast with a mutation", function()
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
+		model:SetAttribute("Mutation", "Golden")
+		ClientHarness.check(harness)
+		expect(drawingOf(model):FindFirstChild("FarSleep")).toBeNil()
+		expect(drawingOf(model):FindFirstChildWhichIsA("BillboardGui", true)).never.toBeNil()
+	end)
+
+	it("keeps a creature over its body when the server moves it", function()
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
+		ClientHarness.check(harness)
+		local body = assert(model.PrimaryPart, "the beast has no body")
+		body.CFrame = body.CFrame + Vector3.new(0, 0, 7)
+		ClientHarness.check(harness)
+		expect(drawingOf(model):GetPivot().Position:FuzzyEq(body.Position, 1e-3)).toBe(true)
+	end)
+
+	it("hands the arms a creature that stays in its sleeping pose", function()
+		local drawing = ctx.BeastView.buildDrawing("carried", "meadow_common", nil)
+		expect(drawing:FindFirstChild("FarSleep")).never.toBeNil()
+		-- With a mutation it is the blocks, which have no far mesh.
+		local mutated = ctx.BeastView.buildDrawing("carried", "meadow_common", "Golden")
+		expect(mutated:FindFirstChild("FarSleep")).toBeNil()
+	end)
+end)

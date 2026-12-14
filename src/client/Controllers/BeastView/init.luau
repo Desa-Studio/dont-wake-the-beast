@@ -10,11 +10,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local BeastBlocks = require(script.BeastBlocks)
 local Chase = require(script.Chase)
+local CreatureDrawings = require(script.CreatureDrawings)
+local CreaturePose = require(script.CreaturePose)
 local Queries = require(script.Queries)
 
 type ClientContext = ClientContext.ClientContext
@@ -55,6 +58,7 @@ local sinceCheck = 0
 local function dropDrawing(entry: Entry)
 	Chase.forget(entry.model)
 	if entry.drawing then
+		CreatureDrawings.release(entry.drawing)
 		entry.drawing:Destroy()
 		entry.drawing, entry.zzz = nil, nil
 	end
@@ -80,7 +84,23 @@ local function textAttribute(model: Model, name: string): string?
 	return if type(value) == "string" then value else nil
 end
 
--- Draws or drops the blocks of `entry` after what the server shows of it now.
+-- The drawing of a beast as the creature of its species, when that has a model of its own and
+-- the beast no mutation: a mutation is drawn on the blocks until spec 002 draws it on creatures.
+local function creatureOf(
+	name: string,
+	species: string?,
+	mutation: string?,
+	body: BasePart?
+): Model?
+	if species == nil or mutation ~= nil then
+		return nil
+	end
+	-- Over a body in the world it moves, standing on that body's ground; in somebody's arms or
+	-- in a pen it is still.
+	return CreatureDrawings.build(name, species, body ~= nil, if body then body.Size.Y else nil)
+end
+
+-- Draws or drops the drawing of `entry` after what the server shows of it now.
 local function refresh(entry: Entry)
 	local model = entry.model
 	local body, state = Queries.bodyOf(model), Queries.stateOf(model)
@@ -90,17 +110,22 @@ local function refresh(entry: Entry)
 	end
 	local root = folder
 	if body and root and Queries.lies(state) then
+		local awake = state == "Loose" and model:GetAttribute("Awake") == true
 		if entry.drawing == nil then
-			local drawing, zzz = BeastBlocks.build(
-				model.Name,
-				Queries.speciesOf(model),
-				textAttribute(model, "Mutation")
-			)
-			drawing:PivotTo(body.CFrame)
-			drawing.Parent = root
-			entry.drawing, entry.zzz = drawing, zzz
+			local species, mutation = Queries.speciesOf(model), textAttribute(model, "Mutation")
+			-- A creature snores with its bubble: it has no Zzz (decision D30 of spec 002).
+			local drawing: Model?, zzz: BillboardGui? =
+				creatureOf(model.Name, species, mutation, body), nil
+			if drawing == nil then
+				drawing, zzz = BeastBlocks.build(model.Name, species, mutation)
+			end
+			local made = drawing :: Model
+			made:PivotTo(body.CFrame)
+			made.Parent = root
+			entry.drawing, entry.zzz = made, zzz
 		end
-		Chase.run(model, state == "Loose" and model:GetAttribute("Awake") == true)
+		CreatureDrawings.play(entry.drawing :: Model, CreaturePose.clipFor(state, awake))
+		Chase.run(model, awake)
 	else
 		dropDrawing(entry)
 	end
@@ -141,13 +166,15 @@ end
 local function look(camera: Vector3?)
 	for model, entry in entries do
 		local body, drawing, zzz = Queries.bodyOf(model), entry.drawing, entry.zzz
-		if body and drawing and zzz then
+		if body and drawing then
 			if not Chase.owns(model) and drawing:GetPivot() ~= body.CFrame then
 				drawing:PivotTo(body.CFrame)
 			end
-			local near = camera ~= nil
-				and (camera - body.Position).Magnitude <= BeastLook.ZzzDistance
-			zzz.Enabled = near and Queries.stateOf(model) == "Sleeping"
+			if zzz then
+				local near = camera ~= nil
+					and (camera - body.Position).Magnitude <= BeastLook.ZzzDistance
+				zzz.Enabled = near and Queries.stateOf(model) == "Sleeping"
+			end
 		end
 	end
 end
@@ -157,18 +184,38 @@ end
 local function step(seconds: number)
 	debug.profilebegin("BeastView")
 	Chase.step(seconds, BeastView.drawingOf)
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
-		local cameraPosition = ctx.deps.cameraPosition
-		look(if cameraPosition then cameraPosition() else nil)
+		look(camera)
 	end
+	-- After the drawings are where they go this frame, the creatures move their pieces.
+	CreatureDrawings.step(seconds, camera)
 	debug.profileend()
 end
 
 -- Stores dependencies and creates state. Must not yield.
 function BeastView.init(context: ClientContext)
 	ctx = context
+	CreatureDrawings.configure({
+		creatures = ctx.deps.creatures,
+		createMeshPart = ctx.deps.createMeshPart,
+		warn = function(message: string)
+			Log.warn("BeastView", message)
+		end,
+	})
+end
+
+-- Draws again the beasts of `species`, whose creature can be drawn from now on.
+local function redraw(species: string)
+	for model, entry in entries do
+		if Queries.speciesOf(model) == species then
+			dropDrawing(entry)
+			refresh(entry)
+		end
+	end
 end
 
 -- Makes the folder of the drawings, follows the tagged models and starts the view loop.
@@ -185,6 +232,8 @@ function BeastView.start()
 	for _, instance in CollectionService:GetTagged(TAG) do
 		track(instance)
 	end
+	-- Making the parts of a creature takes a moment: its species wears blocks until then.
+	CreatureDrawings.load(redraw)
 	local frame = ctx.deps.frame
 	if frame then
 		connections:Connect(frame, step)
@@ -236,11 +285,12 @@ function BeastView.shake(model: Model, seconds: number)
 	end
 end
 
--- A new block drawing of a beast of `species` with `mutation`, named `name` and without a parent:
--- the caller owns it. Carry draws the carried beasts with it.
+-- A new drawing of a beast of `species` with `mutation`, named `name` and without a parent: the
+-- caller owns it. Carry and PenView draw theirs with it. A creature comes in its sleeping pose
+-- and does not move (decision D82 of spec 002).
 function BeastView.buildDrawing(name: string, species: string?, mutation: string?): Model
-	local drawing = BeastBlocks.build(name, species, mutation)
-	return drawing
+	-- The parentheses keep the first of the two things BeastBlocks returns.
+	return creatureOf(name, species, mutation, nil) or (BeastBlocks.build(name, species, mutation))
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

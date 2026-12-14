@@ -1,0 +1,116 @@
+--!strict
+-- CreatureTemplates: one template part per piece of every creature that has a model of its own,
+-- made once from the meshes of Config/Creatures. CreatureDrawings clones them. Making a mesh
+-- part yields, so a species has no templates for a moment after the client starts, and never if
+-- one of its meshes fails: it is drawn with its blocks meanwhile.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+
+type Creature = Creature.Creature
+
+-- What comes from outside. Without creatures or without a way to make their parts, nothing has
+-- a drawing of its own.
+export type Deps = {
+	read creatures: { [string]: Creature }?,
+	-- Makes the part of a mesh; it yields. AssetService:CreateMeshPartAsync in the game.
+	read createMeshPart: ((meshId: string) -> BasePart)?,
+	read maxAnimated: number?,
+	read warn: ((message: string) -> ())?,
+}
+
+export type Templates = { pieces: { [string]: BasePart }, farSleep: BasePart, farStand: BasePart }
+
+local FAR_SLEEP, FAR_STAND = "FarSleep", "FarStand"
+local WHITE = Color3.new(1, 1, 1)
+
+local CreatureTemplates = {}
+
+local deps: Deps = {}
+local templates: { [string]: Templates } = {}
+
+-- A part that is only seen: anchored and out of the way of physics, touches and raycasts.
+function CreatureTemplates.seenOnly(part: BasePart, name: string)
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+end
+
+-- A glow piece is neon without the stud texture, which would put its glow out; any other piece
+-- wears the texture, under which its own Color does nothing (decision D83 of spec 002).
+local function templateOf(creature: Creature, meshId: string, name: string, glow: boolean): BasePart
+	local make = assert(deps.createMeshPart, "CreatureDrawings: no way to make a mesh part")
+	local part = make(meshId)
+	CreatureTemplates.seenOnly(part, name)
+	part.Color = WHITE
+	if glow then
+		part.Material = Enum.Material.Neon
+	else
+		part.Material = CreatureView.Material
+		if part:IsA("MeshPart") then
+			part.TextureID = creature.TextureId
+		end
+	end
+	return part
+end
+
+local function templatesOf(creature: Creature): Templates
+	local pieces = {}
+	for _, piece in creature.Pieces do
+		pieces[piece.Name] = templateOf(creature, piece.MeshId, piece.Name, piece.Glow)
+	end
+	return {
+		pieces = pieces,
+		farSleep = templateOf(creature, creature.FarSleepMeshId, FAR_SLEEP, false),
+		farStand = templateOf(creature, creature.FarStandMeshId, FAR_STAND, false),
+	}
+end
+
+-- Stores what comes from outside. A test passes doubles; BeastView passes the client's.
+function CreatureTemplates.configure(given: Deps)
+	deps = given
+end
+
+-- Makes the templates of every creature, each in its own thread because making a mesh part
+-- yields, and calls `ready` with a species once it can be drawn. A species whose mesh fails is
+-- left to its blocks.
+function CreatureTemplates.load(ready: (species: string) -> ())
+	if deps.creatures == nil or deps.createMeshPart == nil then
+		return
+	end
+	for species, creature in deps.creatures do
+		task.spawn(function()
+			local ok, made = pcall(templatesOf, creature)
+			if ok then
+				templates[species] = made
+				ready(species)
+			elseif deps.warn then
+				deps.warn(`CreatureDrawings: {species} keeps its blocks: {made}`)
+			end
+		end)
+	end
+end
+
+-- Whether `species` can be drawn as its creature yet.
+function CreatureTemplates.has(species: string?): boolean
+	return species ~= nil and templates[species] ~= nil
+end
+
+-- The templates of `species` and its data, or nothing while it cannot be drawn.
+function CreatureTemplates.of(species: string): (Templates?, Creature?)
+	local made, creatures = templates[species], deps.creatures
+	if made == nil or creatures == nil then
+		return nil, nil
+	end
+	return made, creatures[species]
+end
+
+-- How many creatures may move at once.
+function CreatureTemplates.maxAnimated(): number
+	return deps.maxAnimated or CreatureView.MaxAnimated
+end
+
+return CreatureTemplates

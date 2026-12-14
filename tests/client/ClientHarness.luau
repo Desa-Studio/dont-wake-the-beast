@@ -13,6 +13,7 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local GameActions = require(ReplicatedStorage.Shared.Infra.GameActions)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
@@ -50,6 +51,8 @@ export type Harness = {
 	sounds: { [string]: string },
 	-- Every call to `deps.setTouchControls`, in order.
 	touchControls: { boolean },
+	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
+	creatures: { [string]: Creature.Creature }?,
 	made: number,
 }
 
@@ -132,6 +135,13 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		sounds = harness.sounds,
 		setTouchControls = function(on: boolean)
 			table.insert(harness.touchControls, on)
+		end,
+		creatures = harness.creatures,
+		-- A plain part named after its mesh stands in for the mesh part the engine would make.
+		createMeshPart = function(meshId: string): BasePart
+			local part = Instance.new("Part")
+			part.Name = meshId
+			return part
 		end,
 	}
 end

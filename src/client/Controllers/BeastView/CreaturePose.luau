@@ -1,0 +1,100 @@
+--!strict
+-- CreaturePose: where every bone of a creature is at an instant of a clip. Pure: it reads the
+-- data creatures/gen wrote (Types/Creature) and returns CFrames in the creature's own space,
+-- whose origin is on the ground under the middle of its body.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+
+-- The CFrame of each bone, by name: what moves a point of the rest pose to where it is now.
+export type Pose = { [string]: CFrame }
+
+-- Numbers per key of a track: the turn about x, y and z in degrees, then the shift in studs.
+local KEY = 6
+local ASLEEP: { [string]: boolean } = { Sleep = true, Stir = true }
+table.freeze(ASLEEP)
+
+local CreaturePose = {}
+
+-- The key `seconds` into `clip` falls after, from 0, and how far towards the next one it is.
+local function keyAt(clip: Creature.Clip, seconds: number): (number, number)
+	local last = math.round(clip.Seconds * clip.Fps)
+	local at = seconds * clip.Fps
+	if clip.Loop and last > 0 then
+		at %= last
+	else
+		at = math.clamp(at, 0, last)
+	end
+	local first = math.min(math.floor(at), math.max(last - 1, 0))
+	return first, at - first
+end
+
+-- The pose `seconds` into the clip `clipName`. A clip that loops wraps and one that plays once
+-- holds its end. A bone without a track, and every bone of a clip the creature does not have,
+-- stays at rest.
+function CreaturePose.sample(creature: Creature.Creature, clipName: string, seconds: number): Pose
+	local clip = creature.Clips[clipName]
+	local first, share = 0, 0
+	if clip then
+		first, share = keyAt(clip, seconds)
+	end
+	local pose: Pose = {}
+	for _, bone in creature.Bones do
+		local track = if clip then clip.Tracks[bone.Name] else nil
+		local moved = CFrame.identity
+		if track then
+			local a = first * KEY
+			local b = math.min(a + KEY, #track - KEY)
+			local function value(index: number): number
+				return track[a + index] + (track[b + index] - track[a + index]) * share
+			end
+			-- The same turn creatures/gen/clips.py applies: about the pivot, then the shift.
+			moved = CFrame.new(bone.Pivot + Vector3.new(value(4), value(5), value(6)))
+				* CFrame.Angles(math.rad(value(1)), math.rad(value(2)), math.rad(value(3)))
+				* CFrame.new(-bone.Pivot)
+		end
+		local parent = pose[bone.Parent]
+		pose[bone.Name] = if parent then parent * moved else moved
+	end
+	return pose
+end
+
+-- The pose `alpha` of the way from `from` to `to`: 0 is the first and 1 the second.
+function CreaturePose.blend(from: Pose, to: Pose, alpha: number): Pose
+	local pose: Pose = {}
+	for name, target in to do
+		local start = from[name]
+		pose[name] = if start then start:Lerp(target, alpha) else target
+	end
+	return pose
+end
+
+-- The clip a beast in `state` plays: asleep unless it runs loose and awake or walks its pen.
+function CreaturePose.clipFor(state: Beast.State?, awake: boolean): string
+	if state == "Loose" and awake then
+		return "Run"
+	elseif state == "Penned" then
+		return "Idle"
+	end
+	return "Sleep"
+end
+
+-- Whether a creature playing `clipName` is asleep, which picks its far mesh.
+function CreaturePose.asleep(clipName: string): boolean
+	return ASLEEP[clipName] == true
+end
+
+-- The radius of the snore bubble `seconds` into the clip; 0 when there is none.
+function CreaturePose.bubble(creature: Creature.Creature, clipName: string, seconds: number): number
+	local clip = creature.Clips[clipName]
+	if clip == nil or #clip.Bubble == 0 then
+		return 0
+	end
+	local first, share = keyAt(clip, seconds)
+	local a = clip.Bubble[first + 1]
+	local b = clip.Bubble[math.min(first + 2, #clip.Bubble)]
+	return a + (b - a) * share
+end
+
+return CreaturePose
