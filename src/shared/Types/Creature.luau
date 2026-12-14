@@ -1,0 +1,57 @@
+--!strict
+-- Creature: the data of a creature's own model, as creatures/gen writes it into
+-- Config/Creatures. Lengths are studs and turns are degrees. A creature is a set of rigid pieces,
+-- one per bone, that the client moves with the keys of a clip (spec 002, decision D65).
+
+-- A joint. Its pivot is where it turns, from the creature's origin on the ground under the
+-- middle of its body, at rest. Only the body has no parent: its `Parent` is empty.
+export type Bone = { read Name: string, read Parent: string, read Pivot: Vector3 }
+
+-- The rigid piece of the bone of the same name. A mesh part has its origin at the middle of its
+-- box: `Offset` is where that middle is from the bone's pivot. A glow piece is drawn in neon.
+export type Piece = {
+	read Name: string,
+	read MeshId: string,
+	read Offset: Vector3,
+	read Size: Vector3,
+	read Glow: boolean,
+}
+
+-- An animation. Every track holds `Seconds * Fps + 1` keys of six numbers: the turn about x, y
+-- and z, then the shift along them, both from rest. A bone without a track stays at rest. A
+-- clip that loops ends on its first key.
+export type Clip = {
+	read Seconds: number,
+	read Loop: boolean,
+	read Fps: number,
+	read Tracks: { [string]: { number } },
+	-- The pieces that are not shown while it plays.
+	read Hidden: { string },
+	-- The radius of the snore bubble at every key; 0 is no bubble, and so is an empty list.
+	read Bubble: { number },
+}
+
+export type Creature = {
+	-- The species id of Config/Beasts.
+	read Id: string,
+	-- The size of the server's stand-in body.
+	read Body: Vector3,
+	read TextureId: string,
+	-- The far level: the whole creature as one mesh, asleep and standing. `Offset` is where the
+	-- middle of its box is from the creature's origin.
+	read FarSleepMeshId: string,
+	read FarSleepOffset: Vector3,
+	read FarSleepSize: Vector3,
+	read FarStandMeshId: string,
+	read FarStandOffset: Vector3,
+	read FarStandSize: Vector3,
+	-- Where the snore bubble grows: a point that moves with `SnoutBone`. A creature without a
+	-- snout has an empty `SnoutBone`.
+	read SnoutBone: string,
+	read Snout: Vector3,
+	read Bones: { Bone },
+	read Pieces: { Piece },
+	read Clips: { [string]: Clip },
+}
+
+return nil
