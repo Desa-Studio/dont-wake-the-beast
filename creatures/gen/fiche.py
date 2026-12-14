@@ -6,6 +6,7 @@ side is -x. The origin is on the ground, under the middle of the body.
 
 from __future__ import annotations
 
+import math
 import re
 import tomllib
 from dataclasses import dataclass
@@ -106,10 +107,33 @@ def _need(table: dict, key: str, where: str):
     return table[key]
 
 
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _number(value, field: str) -> float:
+    if not _is_number(value):
+        raise FicheError(field, f"must be a number, got {value!r}")
+    return float(value)
+
+
+def _flag(table: dict, key: str, where: str) -> bool:
+    value = table.get(key, False)
+    if not isinstance(value, bool):
+        raise FicheError(where + key, f"must be true or false, got {value!r}")
+    return value
+
+
+def _word(value, field: str) -> str:
+    """A name the generator can use as a file name and as a key of a Luau table."""
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", value):
+        raise FicheError(field, f"must be a plain word of letters, digits and _, got {value!r}")
+    return value
+
+
 def _vec3(value, field: str, positive: bool = False) -> Vec3:
-    numbers = isinstance(value, list) and len(value) == 3
-    if not numbers or not all(isinstance(n, (int, float)) and not isinstance(n, bool) for n in value):
-        raise FicheError(field, "must be three numbers")
+    if not isinstance(value, list) or len(value) != 3 or not all(_is_number(n) for n in value):
+        raise FicheError(field, f"must be three numbers, got {value!r}")
     if positive and min(value) <= 0:
         raise FicheError(field, f"must be greater than 0, got {value}")
     return (float(value[0]), float(value[1]), float(value[2]))
@@ -127,9 +151,10 @@ def _materials(tables, field: str) -> tuple[Material, ...]:
     found = []
     for name, table in tables.items():
         where = f"{field}.{name}."
+        _word(name, f"{field}.{name}")
         _keys(table, _MATERIAL, where)
         main = _colour(_need(table, "main", where), where + "main")
-        glow = bool(table.get("glow", False))
+        glow = _flag(table, "glow", where)
         if glow:
             light = shade = main
         else:
@@ -165,11 +190,13 @@ def _bones(tables, plan: str) -> tuple[Bone, ...]:
     for index, table in enumerate(tables):
         where = f"bone[{index}]."
         _keys(table, _BONE, where)
-        name = _need(table, "name", where)
+        name = _word(_need(table, "name", where), where + "name")
         pivot = _vec3(_need(table, "pivot", where), where + "pivot")
         parent = table.get("parent")
-        glow = bool(table.get("glow", False))
-        sides = ("L", "R") if table.get("mirror", False) else ("",)
+        if parent is not None:
+            _word(parent, where + "parent")
+        glow = _flag(table, "glow", where)
+        sides = ("L", "R") if _flag(table, "mirror", where) else ("",)
         for side in sides:
             # A mirrored bone hangs from the bone of its own side when its parent is mirrored too.
             parent_name = parent + side if parent is not None and parent + side in names else parent
@@ -201,7 +228,7 @@ def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -
     for index, table in enumerate(tables):
         where = f"volume[{index}]."
         _keys(table, _VOLUME, where)
-        name = _need(table, "name", where)
+        name = _word(_need(table, "name", where), where + "name")
         shape = _need(table, "shape", where)
         if shape not in SHAPES:
             raise FicheError(where + "shape", f"must be one of {SHAPES}, got {shape!r}")
@@ -209,16 +236,18 @@ def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -
         b = None
         if shape == "capsule":
             b = _vec3(_need(table, "b", where), where + "b")
+            if b == a:
+                raise FicheError(where + "b", "the two ends of a capsule must be apart")
         radii = _vec3(_need(table, "radii", where), where + "radii", positive=True)
         material = _need(table, "material", where)
         if material not in material_names:
             raise FicheError(where + "material", f"{material} is not a material of this fiche")
-        blend = float(table.get("blend", 0.0))
+        blend = _number(table.get("blend", 0.0), where + "blend")
         if blend < 0:
             raise FicheError(where + "blend", f"must be 0 or more, got {blend}")
         bone = _need(table, "bone", where)
-        cut, paint = bool(table.get("cut", False)), bool(table.get("paint", False))
-        sides = ("L", "R") if table.get("mirror", False) else ("",)
+        cut, paint = _flag(table, "cut", where), _flag(table, "paint", where)
+        sides = ("L", "R") if _flag(table, "mirror", where) else ("",)
         for side in sides:
             side_bone = bone + side if bone + side in bone_names else bone
             if side_bone not in bone_names:
@@ -238,13 +267,18 @@ def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -
                     paint=paint,
                 )
             )
+    if all(volume.cut or volume.paint for volume in found):
+        raise FicheError("volume", "a creature needs a volume that is neither a cut nor paint")
     return tuple(found)
 
 
 def load(path: Path) -> Fiche:
     """Read and check a fiche. Anything that cannot be built raises FicheError naming its field."""
     with open(path, "rb") as handle:
-        data = tomllib.load(handle)
+        try:
+            data = tomllib.load(handle)
+        except tomllib.TOMLDecodeError as error:
+            raise FicheError("file", f"{Path(path).name} is not valid TOML: {error}") from error
     _keys(data, _TOP, "")
 
     creature_id = _need(data, "id", "")
@@ -257,7 +291,7 @@ def load(path: Path) -> Fiche:
     if plan not in PLANS:
         raise FicheError("plan", f"must be one of {tuple(PLANS)}, got {plan!r}")
     studs_per_brick = _need(data, "studs_per_brick", "")
-    if not isinstance(studs_per_brick, (int, float)) or not 0 < studs_per_brick <= 1:
+    if not _is_number(studs_per_brick) or not 0 < studs_per_brick <= 1:
         raise FicheError("studs_per_brick", f"must be over 0 and at most 1, got {studs_per_brick!r}")
     sleep = _need(data, "sleep", "")
     if sleep not in POSTURES:

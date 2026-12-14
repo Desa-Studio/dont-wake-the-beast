@@ -97,6 +97,26 @@ class Identity(unittest.TestCase):
         other = quadruped(VALID.replace('sleep = "curl"', 'sleep = "standing"'))
         self.assertNotEqual(checks.identity(pipeline.build(quadruped())), checks.identity(pipeline.build(other)))
 
+    def test_identity_changes_with_a_pivot_and_with_the_joints(self):
+        first = checks.identity(pipeline.build(quadruped()))
+        moved = quadruped(VALID.replace("pivot = [0.0, 1.3, -1.0]", "pivot = [0.0, 1.3, -0.9]"))
+        self.assertNotEqual(first, checks.identity(pipeline.build(moved)))
+        apart = quadruped(VALID.replace('sleep = "curl"', 'sleep = "curl"\njoint_overlap = 0'))
+        self.assertNotEqual(first, checks.identity(pipeline.build(apart)))
+        other_body = quadruped(VALID.replace("body = [1.5, 1.5, 2.5]", "body = [1.5, 1.5, 2.4]"))
+        self.assertNotEqual(first, checks.identity(pipeline.build(other_body)))
+
+    def test_an_approved_creature_whose_fiche_no_longer_builds_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fichas, approved = Path(tmp) / "fichas", Path(tmp) / "approved"
+            fichas.mkdir()
+            (approved / "test_beast").mkdir(parents=True)
+            (approved / "gone_beast").mkdir(parents=True)
+            (fichas / "test_beast.toml").write_text(VALID.replace('sleep = "curl"', 'sleep = "flying"'), encoding="utf-8")
+            for creature in ("test_beast", "gone_beast"):
+                (approved / creature / "identity.json").write_text(json.dumps({"identity": "x"}), encoding="utf-8")
+            self.assertEqual(checks.regressions(approved, fichas), ["gone_beast", "test_beast"])
+
     def test_a_changed_approved_creature_is_named(self):
         with tempfile.TemporaryDirectory() as tmp:
             fichas, approved = Path(tmp) / "fichas", Path(tmp) / "approved"

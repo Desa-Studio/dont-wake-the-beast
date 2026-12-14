@@ -111,3 +111,15 @@ Tomadas el 2026-12-13 al escribir [plan-s2.md](plan-s2.md) (R002-T006). Son del 
 | D81 | La burbuja del ronquido es una sola pieza del cliente que cambia de tamaño. Los ojos son una pieza que brilla y que se oculta mientras duerme: se ve el hueco hundido. | Las piezas de una criatura son rígidas y no cambian de tamaño. | Los ojos cerrados pueden no leerse; se juzga en la tercera puerta. |
 | D82 | En S2 se animan las bestias sueltas en el mundo. En brazos y en el corral se ven en una pose fija. | La salida del hito es verla dormida dentro del juego; animar en brazos y en el corral toca las reglas de la spec 001. | Ninguno: es orden de trabajo. |
 
+## De la construcción de S2
+
+Tomadas el 2026-12-14 al construir el hito. Son del constructor.
+
+| Decisión | Regla | Qué confirma o cambia | Evidencia |
+|---|---|---|---|
+| D83 | Las piezas que brillan van sin textura de tacos, en `Neon` y con `Color` blanco: brillan con el color de sus vértices. Las demás llevan la textura, y su `Color` no se toca. | Cierra la duda de D72 | Ensayo P2, comprobaciones del 2026-12-14: con textura, `Color` no actúa y `Neon` no brilla |
+| D84 | Las plantillas de las piezas las crea el cliente al arrancar, con `CreateMeshPartAsync`, sin pasar por el servidor. Mientras una especie no tiene sus plantillas, o si una malla falla, se dibuja con sus bloques de siempre. | Cambia D79: no hace falta un servicio en el servidor | Un `LocalScript` lo llama sin error (1,6 s la primera vez) |
+| D85 | El lugar de pruebas del juego es del grupo `592844336`, como las mallas: cargan allí sin más permisos. | Cierra la comprobación pendiente de D71 | `game.CreatorType` y `game.CreatorId` leídos en el lugar `139512560352785` |
+| D86 | Un ladrillo es del último volumen de la ficha que lo contiene; si ninguno lo contiene, del más cercano. | Precisa D75 | Con «el más cercano», un volumen pequeño dentro de uno grande (ojos, hocico) nunca tenía ladrillos |
+| D87 | `approve` y `luau` se niegan si la criatura incumple un tope o si su ficha cambió desde que se pintó o se aprobó. La identidad de una criatura cubre también pivotes, padres, capa repetida, cuerpo y tamaño. | Refuerza D56 y D60 | Hallazgos críticos de la revisión del 2026-12-14 |
+

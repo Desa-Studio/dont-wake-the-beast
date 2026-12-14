@@ -143,6 +143,7 @@ def render(build: Build, outdir: Path, grey: bool = False, size: int = 512, titl
     portrait. A render that fails leaves nothing behind.
     """
     outdir = outdir.resolve()
+    new_folder = not outdir.exists()
     outdir.mkdir(parents=True, exist_ok=True)
     frames = outdir / FRAMES
     made: list[Path] = []
@@ -196,3 +197,5 @@ def render(build: Build, outdir: Path, grey: bool = False, size: int = 512, titl
         if not done:
             for path in made:
                 path.unlink(missing_ok=True)
+            if new_folder:
+                shutil.rmtree(outdir, ignore_errors=True)

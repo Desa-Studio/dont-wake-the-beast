@@ -101,6 +101,32 @@ class Refuse(unittest.TestCase):
         error = self.refused(VALID.replace('name = "Head"\nparent = "Body"', 'name = "Head"\nparent = "LegFL"'))
         self.assertEqual(error.field, "bone[1].parent")
 
+    def test_a_number_that_is_not_one_names_its_field(self):
+        self.assertEqual(self.refused(VALID.replace("size = [2.0, 2.0, 3.0]", "size = [nan, 2.0, 3.0]")).field, "size")
+        self.assertEqual(self.refused(VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, inf, 1.1]")).field, "volume[0].radii")
+        self.assertEqual(self.refused(VALID.replace("blend = 0.2", 'blend = "soft"')).field, "volume[0].blend")
+        self.assertEqual(self.refused(VALID.replace("studs_per_brick = 0.25", "studs_per_brick = true")).field, "studs_per_brick")
+
+    def test_a_flag_that_is_not_true_or_false_names_its_field(self):
+        error = self.refused(VALID.replace('pivot = [-0.5, 0.8, -0.7]\nmirror = true', 'pivot = [-0.5, 0.8, -0.7]\nmirror = "no"'))
+        self.assertEqual(error.field, "bone[2].mirror")
+
+    def test_a_name_must_be_a_plain_word(self):
+        self.assertEqual(self.refused(VALID.replace('name = "Head"\nparent', 'name = 5\nparent')).field, "bone[1].name")
+        self.assertEqual(self.refused(VALID.replace('name = "torso"', 'name = "tor so"')).field, "volume[0].name")
+
+    def test_a_capsule_with_both_ends_together_is_named(self):
+        error = self.refused(VALID.replace("b = [-0.5, 0.2, -0.7]", "b = [-0.5, 0.8, -0.7]"))
+        self.assertEqual(error.field, "volume[2].b")
+
+    def test_a_fiche_with_only_cuts_and_paint_is_refused(self):
+        text = VALID.replace('material = "fur"', 'material = "fur"\npaint = true')
+        self.assertEqual(self.refused(text).field, "volume")
+
+    def test_a_file_that_is_not_toml_is_named(self):
+        error = self.refused("id = = 3")
+        self.assertEqual(error.field, "file")
+
 
 if __name__ == "__main__":
     unittest.main()

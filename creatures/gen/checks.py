@@ -80,14 +80,24 @@ def identity(build: pipeline.Build) -> str:
         for value in values:
             digest.update(value if isinstance(value, bytes) else repr(value).encode())
 
+    def rounded(values: np.ndarray) -> bytes:
+        # Adding zero turns a -0.0 into 0.0, which has other bytes.
+        return (np.round(np.asarray(values, dtype=np.float64), 4) + 0.0).tobytes()
+
+    fiche = build.fiche
+    feed(fiche.id, fiche.body, fiche.size, fiche.joint_overlap, fiche.bones, sorted(fiche.points.items()))
     feed(grid.occ.shape, np.packbits(grid.occ).tobytes(), grid.color[grid.occ].tobytes())
     feed(grid.bone[grid.occ].tobytes(), grid.palette, grid.bones, grid.studs_per_brick, grid.origin)
+    for piece in build.pieces:
+        feed(piece.name, piece.bricks, piece.glow, len(piece.mesh.triangles))
+    for far in (build.far_sleep, build.far_stand):
+        feed(len(far.triangles), rounded(far.positions.min(axis=0)), rounded(far.positions.max(axis=0)))
     for name, clip in build.clips.items():
         feed(name, clip.seconds, clip.loop, clip.hidden)
         for bone in sorted(clip.tracks):
-            feed(bone, np.round(clip.tracks[bone], 4).tobytes())
+            feed(bone, rounded(clip.tracks[bone]))
         if clip.bubble is not None:
-            feed(np.round(clip.bubble, 4).tobytes())
+            feed(rounded(clip.bubble))
     return digest.hexdigest()
 
 
@@ -96,8 +106,12 @@ def regressions(approved: Path, fichas: Path) -> list[str]:
     changed = []
     for stored in sorted(approved.glob(f"*/{IDENTITY_FILE}")):
         creature = stored.parent.name
-        source = fichas / f"{creature}.toml"
-        expected = json.loads(stored.read_text(encoding="utf-8"))["identity"]
-        if not source.is_file() or identity(pipeline.build(fiches.load(source))) != expected:
+        try:
+            expected = json.loads(stored.read_text(encoding="utf-8"))["identity"]
+            same = identity(pipeline.build(fiches.load(fichas / f"{creature}.toml"))) == expected
+        except (OSError, ValueError, KeyError):
+            # A fiche that is gone or no longer builds is not what was approved either.
+            same = False
+        if not same:
             changed.append(creature)
     return changed

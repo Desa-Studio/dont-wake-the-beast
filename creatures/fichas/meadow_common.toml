@@ -1,11 +1,13 @@
 # provisional: follows the bestiary line as proposed on 2026-12-13, before the user's first gate.
+# Its proportions are a first draft: it is 6 studs long and the bestiary says 4.5. They are tuned
+# with the user at the second gate.
 # Meadow Snoozer: a burrow badger, wide and low. Short blunt snout, long digging claws, a dark
 # mask over the face and a strip of bristling fur along the back, which is what glows.
 id = "meadow_common"
 name = "Meadow Snoozer"
 plan = "quadruped"
 studs_per_brick = 0.2
-size = [2.8, 2.8, 5.2]
+size = [2.8, 2.6, 6.2]
 body = [2.4, 2.0, 4.2]
 sleep = "curl"
 joint_overlap = 1

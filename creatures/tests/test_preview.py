@@ -63,6 +63,14 @@ class Render(unittest.TestCase):
                     preview.render(built, Path(tmp), grey=True, size=96)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
+    def test_a_failed_render_takes_away_the_folder_it_made(self):
+        built = pipeline.build(quadruped())
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(blender, "run", side_effect=blender.BlenderFailed("boom")):
+                with self.assertRaises(blender.BlenderFailed):
+                    preview.render(built, Path(tmp) / "v01", grey=True, size=96)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

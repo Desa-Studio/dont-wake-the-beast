@@ -177,7 +177,10 @@ def make(fiche: Fiche) -> dict[str, Clip]:
 
 
 def _turn(rx: float, ry: float, rz: float) -> np.ndarray:
-    """The turn about x, then y, then z, as CFrame.Angles gives it in Roblox."""
+    """The matrix Rx . Ry . Rz: the same turn CFrame.Angles(rx, ry, rz) gives in Roblox.
+
+    Read as moves of the piece, that is the turn about z first, then about y, then about x.
+    """
     cx, sx = math.cos(math.radians(rx)), math.sin(math.radians(rx))
     cy, sy = math.cos(math.radians(ry)), math.sin(math.radians(ry))
     cz, sz = math.cos(math.radians(rz)), math.sin(math.radians(rz))

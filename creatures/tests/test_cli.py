@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gen import blender, cli, preview
+from gen import blender, checks, cli, preview
 
 from .helpers import VALID
 
@@ -105,17 +105,78 @@ class Cli(unittest.TestCase):
         self.assertIn("test_beast is no longer what was approved", printed)
 
     def test_luau_writes_the_module_and_the_index(self):
-        approved = self.root / "approved" / "test_beast"
-        approved.mkdir(parents=True)
-        names = ["Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR", "FarSleep", "FarStand"]
-        assets = {"texture": "rbxassetid://7", "meshes": {name: f"rbxassetid://{i + 1}" for i, name in enumerate(names)}}
-        (approved / "assets.json").write_text(json.dumps(assets), encoding="utf-8")
+        self.approve_a_preview()
+        self.write_assets()
         with mock.patch.object(cli, "format_luau") as formatted:
             code, _ = self.run_cli("luau", "test_beast")
         self.assertEqual(code, 0)
         self.assertIn('Id = "test_beast"', (self.game / "TestBeast.luau").read_text(encoding="utf-8"))
         self.assertIn("require(script.TestBeast)", (self.game / "init.luau").read_text(encoding="utf-8"))
         formatted.assert_called_once()
+
+    def approve_a_preview(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.run_cli("preview", "test_beast")
+        self.assertEqual(self.run_cli("approve", "test_beast")[0], 0)
+
+    def write_assets(self):
+        approved = self.root / "approved" / "test_beast"
+        names = ["Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR", "FarSleep", "FarStand"]
+        assets = {"texture": "rbxassetid://7", "meshes": {name: f"rbxassetid://{i + 1}" for i, name in enumerate(names)}}
+        (approved / "assets.json").write_text(json.dumps(assets), encoding="utf-8")
+
+    def test_a_creature_over_its_triangles_is_not_exported(self):
+        with mock.patch.object(checks, "MAX_TRIS_NEAR", 10), mock.patch.object(blender, "run") as run:
+            code, printed = self.run_cli("export", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertIn("triangles_near", printed)
+        run.assert_not_called()
+
+    def test_approve_refuses_a_creature_with_problems(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.run_cli("preview", "test_beast")
+        with mock.patch.object(checks, "MAX_TRIS_NEAR", 10):
+            code, printed = self.run_cli("approve", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertIn("triangles_near", printed)
+        self.assertFalse((self.root / "approved").exists())
+
+    def test_approve_refuses_a_fiche_that_changed_since_it_was_painted(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.run_cli("preview", "test_beast")
+        self.write(VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]"))
+        code, printed = self.run_cli("approve", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertIn("changed since v01 was painted", printed)
+        self.assertFalse((self.root / "approved").exists())
+
+    def test_luau_refuses_a_fiche_that_changed_since_it_was_approved(self):
+        self.approve_a_preview()
+        self.write_assets()
+        self.write(VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]"))
+        with mock.patch.object(cli, "format_luau"):
+            code, printed = self.run_cli("luau", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertIn("is no longer what was approved", printed)
+        self.assertFalse(self.game.exists())
+
+    def test_a_failed_render_is_told_in_a_line_and_leaves_no_version(self):
+        with mock.patch.object(blender, "run", side_effect=blender.BlenderFailed("boom in Blender")):
+            code, printed = self.run_cli("silhouette", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertIn("boom in Blender", printed)
+        self.assertEqual(list((self.root / "out" / "test_beast").glob("v*")), [])
+
+    def test_a_bone_left_without_bricks_is_told_in_a_line(self):
+        self.write(VALID + '\n[[bone]]\nname = "Tail"\nparent = "Body"\npivot = [0.0, 1.2, 1.0]\n')
+        code, printed = self.run_cli("check", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertIn("Tail has no bricks", printed)
+
+    def test_a_creature_id_that_is_a_path_is_refused(self):
+        code, printed = self.run_cli("check", "../test_beast")
+        self.assertEqual(code, 1)
+        self.assertIn("not the id of a creature", printed)
 
     def test_luau_without_assets_says_what_is_missing(self):
         code, printed = self.run_cli("luau", "test_beast")

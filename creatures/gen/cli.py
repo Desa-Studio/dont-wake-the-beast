@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
 import numpy as np
 
-from . import blender, checks, fiche as fiches, luau, pipeline, preview, stud
+from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, stud
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
@@ -64,6 +65,9 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     parser.add_argument("--all", action="store_true", help="with check: also every approved creature")
     args = parser.parse_args(argv)
     creature = args.creature
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", creature):
+        print(f"{creature!r} is not the id of a creature: it is the name of a fiche, as meadow_common")
+        return 1
     approved = root / "approved" / creature
     out = root / "out" / creature
 
@@ -75,12 +79,31 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
 
     try:
         build = pipeline.build(fiches.load(root / "fichas" / f"{creature}.toml"))
-    except (fiches.FicheError, FileNotFoundError) as error:
+    except (fiches.FicheError, FileNotFoundError, mesh.EmptyPiece) as error:
         print(f"{creature}: {error}")
         return 1
     problems = checks.check(build)
+    for problem in problems:
+        print(f"{creature}: {problem.rule}: {problem.message}")
+
+    if args.command == "check":
+        changed = checks.regressions(root / "approved", root / "fichas") if args.all else []
+        for other in changed:
+            print(f"{other} is no longer what was approved: its fiche or the generator changed")
+        if not problems and not changed:
+            print(f"{creature}: no problems")
+        return 1 if problems or changed else 0
+    if problems:
+        print(f"{creature}: nothing was made; fix the fiche first")
+        return 1
+    identity = checks.identity(build)
 
     if args.command == "luau":
+        stored = approved / checks.IDENTITY_FILE
+        if not stored.is_file() or json.loads(stored.read_text(encoding="utf-8")).get("identity") != identity:
+            print(f"{creature} is no longer what was approved: its fiche or the generator changed. "
+                  "Paint it, have it approved and upload it again before writing its modules")  # fmt: skip
+            return 1
         assets = json.loads((approved / ASSETS_FILE).read_text(encoding="utf-8"))
         game.mkdir(parents=True, exist_ok=True)
         module = game / f"{luau.module_name(creature)}.luau"
@@ -98,34 +121,36 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         if last is None or not (last / "portrait.png").is_file():
             print(f"{creature}: the last version is not a colour preview; run `preview` first")
             return 1
+        painted = json.loads((last / checks.IDENTITY_FILE).read_text(encoding="utf-8"))
+        if painted.get("identity") != identity:
+            print(f"{creature}: the fiche changed since v{versions[-1]:02d} was painted; run `preview` again")
+            return 1
+        # Only what this version is: an older approval leaves nothing behind.
+        if approved.is_dir():
+            for path in approved.iterdir():
+                if path.name != ASSETS_FILE:
+                    path.unlink()
         approved.mkdir(parents=True, exist_ok=True)
         for path in last.iterdir():
             shutil.copy2(path, approved / path.name)
-        stored = {"identity": checks.identity(build), "version": versions[-1]}
-        (approved / checks.IDENTITY_FILE).write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")
         print(f"approved {creature} v{versions[-1]:02d} in {approved}")
         return 0
 
-    for problem in problems:
-        print(f"{creature}: {problem.rule}: {problem.message}")
-    if args.command == "check":
-        changed = checks.regressions(root / "approved", root / "fichas") if args.all else []
-        for other in changed:
-            print(f"{other} is no longer what was approved: its fiche or the generator changed")
-        if not problems and not changed:
-            print(f"{creature}: no problems")
-        return 1 if problems or changed else 0
-    if problems:
-        print(f"{creature}: nothing was made; fix the fiche first")
+    try:
+        if args.command == "export":
+            print(f"wrote {_export(build, out / 'upload')}")
+            return 0
+
+        # silhouette or preview: a new version folder each time, so the one before stays beside it.
+        version = (_versions(out) or [0])[-1] + 1
+        folder = out / f"v{version:02d}"
+        grey = args.command == "silhouette"
+        made = preview.render(build, folder, grey=grey, title=f"{build.fiche.name} · v{version:02d}")
+    except blender.BlenderFailed as error:
+        print(f"{creature}: {error}")
         return 1
-
-    if args.command == "export":
-        print(f"wrote {_export(build, out / 'upload')}")
-        return 0
-
-    # silhouette or preview: a new version folder each time, so the one before stays beside it.
-    version = (_versions(out) or [0])[-1] + 1
-    folder = out / f"v{version:02d}"
-    made = preview.render(build, folder, grey=args.command == "silhouette", title=f"{build.fiche.name} · v{version:02d}")
+    # What was painted, so that `approve` can tell a fiche that changed afterwards.
+    painted = {"identity": identity, "version": version, "grey": grey}
+    (folder / checks.IDENTITY_FILE).write_text(json.dumps(painted, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {made.sheet.parent}")
     return 0

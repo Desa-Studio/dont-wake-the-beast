@@ -128,3 +128,38 @@ cajas tan simples no se puede juzgar más. Lo decide D66.
 
 Enviadas al usuario el 2026-12-13: la llegada del modelo junto a una figura de tamaño de
 personaje, las 120 copias, la pata doblada y los tintes.
+
+## Comprobaciones del 2026-12-14 (R002-T016, pasos 1 y 2)
+
+Hechas en Studio antes de escribir el dibujante del juego.
+
+**En el lugar de pruebas del juego** (`139512560352785`, abierto en modo edición y cerrado sin
+guardar ni jugar, para no tocar los perfiles del ensayo D64):
+
+- El lugar es del grupo `592844336`, el mismo dueño que las mallas. La duda de D71 queda resuelta.
+- `AssetService:CreateMeshPartAsync` crea la pieza con su tamaño (2 × 2 × 2 la cabeza de prueba).
+  Nace en `Plastic`, con `Color` gris y sin desplazamiento de pivote: su origen es el centro de
+  su caja. Por eso los datos de cada pieza llevan dónde queda ese centro respecto al pivote de su
+  hueso.
+
+Ocho copias de la cabeza de prueba, una al lado de otra, con captura:
+
+| Pieza | Se ve |
+|---|---|
+| Con textura, `Color` gris de nacimiento | Verde de la paleta, con tacos |
+| Con textura, `Color` blanco | Igual |
+| Con textura, `Color` rojo | Igual: con textura, `Color` no actúa |
+| Sin textura, `Color` blanco | Verde de la paleta, sin tacos |
+| Sin textura, `Color` rojo | Rojo oscuro: sin textura, `Color` multiplica el color de los vértices |
+| Con textura, material `Neon` | Verde normal: con textura, `Neon` no brilla |
+| Sin textura, `Neon`, `Color` blanco | Brilla con el color de sus vértices |
+| Sin textura, `Neon`, `Color` ámbar | Brilla con el color de los vértices teñido |
+
+**En una copia local del juego**, en Play:
+
+- Un `LocalScript` puede llamar a `CreateMeshPartAsync`: tardó 1,6 s la primera vez.
+- Una pieza creada en el servidor y dejada en `ReplicatedStorage` llega al cliente, y el cliente
+  la clona con su malla.
+
+Lo que no se probó: un servidor publicado. Queda para cuando se publique la primera criatura.
+

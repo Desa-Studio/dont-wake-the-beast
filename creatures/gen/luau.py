@@ -102,7 +102,7 @@ def data_module(build: Build, assets: dict) -> str:
         clip = build.clips[clip_name]
         upper = clip_name.upper()
         tracks = [
-            f"\t{bone} = table.freeze({{ " + ", ".join(key(values) for values in clip.tracks[bone]) + " }),"
+            f'\t["{bone}"] = table.freeze({{ ' + ", ".join(key(values) for values in clip.tracks[bone]) + " }),"
             for bone in sorted(clip.tracks)
         ]
         declare(f"{upper}_TRACKS", "{ [string]: { number } }", tracks, packed=True)
