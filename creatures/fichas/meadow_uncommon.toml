@@ -36,13 +36,27 @@ glow = true
 name = "Body"
 pivot = [0.0, 1.7, 0.2]
 
+# The body is in three pieces, chest, waist and hips, so that its back bends round when it
+# curls up. The waist is the root.
+[[bone]]
+name = "Chest"
+parent = "Body"
+pivot = [0.0, 1.7, -0.5]
+joint = 0.58
+
+[[bone]]
+name = "Hips"
+parent = "Body"
+pivot = [0.0, 1.7, 0.6]
+joint = 0.58
+
 [[bone]]
 name = "Head"
-parent = "Body"
+parent = "Chest"
 pivot = [0.0, 2.2, -1.5]
 joint = 0.36
 
-# The ears turn on their own, so that they can lie flat when it sleeps on its back.
+# The ears turn on their own, so that they can lie flat on its neck when it sleeps.
 [[bone]]
 name = "Ears"
 parent = "Head"
@@ -51,23 +65,17 @@ joint = 0.22
 
 [[bone]]
 name = "LegF"
-parent = "Body"
+parent = "Chest"
 pivot = [-0.42, 1.6, -0.85]
 joint = 0.3
 mirror = true
 
 [[bone]]
 name = "LegB"
-parent = "Body"
+parent = "Hips"
 pivot = [-0.5, 1.5, 0.95]
 joint = 0.4
 mirror = true
-
-[[bone]]
-name = "Tail"
-parent = "Body"
-pivot = [0.0, 1.7, 1.55]
-joint = 0.16
 
 [[bone]]
 name = "Tufts"
@@ -84,34 +92,8 @@ glow = true
 # --- body: deep chest, arched back, tucked belly ---------------------------------------------
 
 [[volume]]
-name = "belly"
-bone = "Body"
-shape = "ellipsoid"
-a = [0.0, 1.38, 0.1]
-radii = [0.5, 0.4, 1.1]
-material = "pale"
-
-[[volume]]
-name = "chest"
-bone = "Body"
-shape = "ellipsoid"
-a = [0.0, 1.7, -0.7]
-radii = [0.62, 0.72, 0.85]
-material = "fur"
-blend = 0.25
-
-[[volume]]
-name = "barrel"
-bone = "Body"
-shape = "ellipsoid"
-a = [0.0, 1.8, 0.2]
-radii = [0.58, 0.62, 1.0]
-material = "fur"
-blend = 0.3
-
-[[volume]]
 name = "rump"
-bone = "Body"
+bone = "Hips"
 shape = "ellipsoid"
 a = [0.0, 1.62, 1.05]
 radii = [0.66, 0.7, 0.75]
@@ -119,8 +101,43 @@ material = "fur"
 blend = 0.3
 
 [[volume]]
-name = "neck"
+name = "brisket"
+bone = "Chest"
+shape = "ellipsoid"
+a = [0.0, 1.4, -0.6]
+radii = [0.48, 0.4, 0.55]
+material = "pale"
+
+[[volume]]
+name = "chest"
+bone = "Chest"
+shape = "ellipsoid"
+a = [0.0, 1.7, -0.7]
+radii = [0.62, 0.72, 0.85]
+material = "fur"
+blend = 0.25
+
+# The waist comes after the chest and the rump, so that where they meet the bricks are its own.
+[[volume]]
+name = "belly"
 bone = "Body"
+shape = "ellipsoid"
+a = [0.0, 1.38, 0.1]
+radii = [0.5, 0.4, 0.7]
+material = "pale"
+
+[[volume]]
+name = "barrel"
+bone = "Body"
+shape = "ellipsoid"
+a = [0.0, 1.8, 0.05]
+radii = [0.6, 0.64, 0.66]
+material = "fur"
+blend = 0.3
+
+[[volume]]
+name = "neck"
+bone = "Chest"
 shape = "capsule"
 a = [0.0, 1.9, -1.2]
 b = [0.0, 2.18, -1.5]
@@ -312,7 +329,7 @@ mirror = true
 
 [[volume]]
 name = "tail"
-bone = "Tail"
+bone = "Hips"
 shape = "ellipsoid"
 a = [0.0, 1.76, 1.68]
 radii = [0.18, 0.2, 0.17]
@@ -376,28 +393,37 @@ radii = [0.07, 0.06, 0.1]
 material = "eye"
 mirror = true
 
-# Curled up as a dog sleeps: on its belly, its front legs out before it, its long hind legs
-# laid flat and swung forward along its flanks, its head turned back along its flank and its ears flat on its neck.
+# Curled up as a dog sleeps: on its belly, its chest and its hips both bent round to its left,
+# its head turned further round and down beside its hips, its ears flat on its neck and its
+# four legs laid flat and tucked in under it, so that only the paws show inside the curl.
+[sleep_pose.Chest]
+ry = 75.0
+
+[sleep_pose.Hips]
+ry = -75.0
+
+# Turned 75 to its left and then 22 nose down, written as the three turns of the piece.
 [sleep_pose.Head]
-rx = 28.0
-ry = 68.0
+rx = -57.4
+ry = 63.6
+rz = 54.4
 
 [sleep_pose.Ears]
 rx = 55.0
 
 [sleep_pose.LegFL]
-rx = 75.0
+ry = 20.0
+rz = -75.0
 
 [sleep_pose.LegFR]
-rx = 75.0
+rz = -75.0
 
 [sleep_pose.LegBL]
-ry = -62.0
-rz = -70.0
+ry = -30.0
+rz = -75.0
 
 [sleep_pose.LegBR]
-ry = 62.0
-rz = 70.0
+rz = -75.0
 
 [points.snout]
 bone = "Head"

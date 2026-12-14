@@ -26,7 +26,7 @@ PLANS: dict[str, tuple[str, ...]] = {
 POSTURES = ("curl", "belly_up", "head_on_paws", "standing")
 SHAPES = ("ellipsoid", "capsule", "box")
 ROOT = "Body"
-MAX_BONES, MAX_GLOW, MAX_COLORS = 8, 2, 16
+MAX_BONES, MAX_GLOW, MAX_COLORS = 9, 2, 16
 # How a material's light and shade come from its main colour when the fiche gives only that.
 LIGHTEN, DARKEN = 0.12, 0.25
 

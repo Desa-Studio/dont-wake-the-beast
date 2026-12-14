@@ -7,7 +7,7 @@
 | Status | Aprobada por el usuario el 2026-12-13 |
 | Fuente | Conversación con el usuario del 2026-12-13 y entrevista de 46 preguntas en tres rondas |
 | Norma técnica | [Guía de ingeniería](../../docs/guia-de-ingenieria.md) |
-| Decisiones | [decisions.md](decisions.md) (D01 a D100) |
+| Decisiones | [decisions.md](decisions.md) (D01 a D101) |
 | Tareas | [plan.md](plan.md), [tasks.json](tasks.json) (autoritativo) y [tasks.md](tasks.md) |
 | Referencia de aspecto | Stud Voxel Pack de LihFolk, en `kit-folk/` (fuera de git); su auditoría está en [docs/kit-auditoria/03-modelos-de-bloques.md](../../docs/kit-auditoria/03-modelos-de-bloques.md) |
 

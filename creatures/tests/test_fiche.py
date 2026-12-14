@@ -75,10 +75,14 @@ class Refuse(unittest.TestCase):
         error = self.refused(VALID.replace('[[bone]]\nname = "Body"', extra + '\n[[bone]]\nname = "Body"', 1))
         self.assertEqual(error.field, "materials")
 
-    def test_a_ninth_bone_is_refused(self):
-        extra = "".join(f'\n[[bone]]\nname = "Extra{i}"\nparent = "Body"\npivot = [0.0, 1.0, 0.0]\n' for i in range(3))
-        error = self.refused(VALID.replace("[[volume]]", extra + "\n[[volume]]", 1))
-        self.assertEqual(error.field, "bones")
+    def test_a_creature_has_up_to_nine_bones(self):
+        def with_extra(count):
+            extra = "".join(f'\n[[bone]]\nname = "Extra{i}"\nparent = "Body"\npivot = [0.0, 1.0, 0.0]\n' for i in range(count))
+            return VALID.replace("[[volume]]", extra + "\n[[volume]]", 1)
+
+        # The six of a quadruped and three more: a back in three pieces, or ears and a tail.
+        self.assertEqual(len(load_text(with_extra(3)).bones), 9)
+        self.assertEqual(self.refused(with_extra(4)).field, "bones")
 
     def test_a_third_glow_piece_is_refused(self):
         extra = "".join(f'\n[[bone]]\nname = "Glow{i}"\nparent = "Body"\npivot = [0.0, 1.0, 0.0]\nglow = true\n' for i in range(3))

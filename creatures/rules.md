@@ -42,6 +42,11 @@ que valga para una sola va a su ficha.
   pata que gira enseña una rótula redonda, no una cara plana.
 - **Mucho detalle** (2026-12-14). Ladrillo pequeño y muchos de ellos: una criatura mide al menos
   50 ladrillos en su lado más largo. La común del prado va a 0,075 studs por ladrillo.
+- **Acurrucada es acurrucada de verdad** (2026-12-14). Una criatura que duerme en ovillo curva el
+  lomo, como un perro acurrucado: el cuerpo va en tres piezas (pecho, cintura y caderas) que se
+  doblan hacia el mismo lado, la cabeza sigue la curva hasta quedar junto a las caderas y las
+  patas se recogen debajo. Un cuerpo recto con la cabeza girada no es un ovillo. Vale para las
+  criaturas nuevas; la Snoozer se aprobó antes.
 
 ## Rechazado
 
