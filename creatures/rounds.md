@@ -14,3 +14,4 @@ menos rondas que la anterior (D45).
 | Meadow Snoozer | 2 | 1 | 2026-12-14 | «Necesitamos mayor nivel de detalle, polígonos, voxels.» | `regla` «Mucho detalle»; ficha (ladrillo de 0,075); comprobación `detail` y topes nuevos (D91) |
 | Dandy Dozer | 2 | 1 | 2026-12-14 | «Dormida hacia arriba es muy rara, acurrucado como en la imagen se vería mejor» (foto de un perro acurrucado) | `ficha`: duerme en ovillo, con su propia pose (`sleep_pose`); línea del bestiario cambiada |
 | Dandy Dozer | 2 | 2 | 2026-12-14 | «Debe ser tal cual como la foto, ACURRUDA es una posición más natural» | `regla` «Acurrucada es acurrucada de verdad»; ficha (lomo en tres piezas, cola unida a las caderas, patas recogidas debajo); tope de huesos de 8 a 9 (D101) |
+| Dandy Dozer | 2 | 3 | 2026-12-14 | «Sí, apruebo» | Silueta v03 aprobada. Para el color, el ovillo pasa al lado derecho, para que la cara se vea en las vistas de revisión |
