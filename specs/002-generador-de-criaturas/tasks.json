@@ -1,6 +1,6 @@
 {
  "spec_id": "002-generador-de-criaturas",
- "version": 3,
+ "version": 4,
  "title": "Generador de criaturas",
  "execution_policy": "Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin dependencia entre sí y que no tocan los mismos archivos pueden correr a la vez. Cada hito desde S2 abre con su plan detallado (plan-s<N>.md), escrito con lo que midió el anterior. Permisos permanentes dentro de esta spec (D24): ejecutar Blender y el generador, commits, integrar en main, subir modelos a Roblox y subir el plan a Linear. El aspecto de cada criatura espera la aprobación del usuario en tres puertas (D42). Una criatura hasta aprobar la primera; después, hasta tres en paralelo (D46).",
  "milestones": [
@@ -964,7 +964,10 @@
    "owner": "equipo",
    "cut_block": null,
    "scope": [
-    "specs/002-generador-de-criaturas/plan-s3.md"
+    "specs/002-generador-de-criaturas/plan-s3.md",
+    "specs/002-generador-de-criaturas/decisions.md",
+    "specs/002-generador-de-criaturas/tasks.json",
+    "specs/002-generador-de-criaturas/tasks.md"
    ],
    "cwd": ".",
    "sandbox": {
@@ -974,7 +977,9 @@
     ]
    },
    "acceptance": [
-    "plan-s3.md tiene archivos, interfaces y pasos de cada tarea del hito"
+    "plan-s3.md tiene archivos, interfaces y pasos de cada tarea del hito",
+    "Decisiones D95 a D99 anotadas",
+    "El plan está en Linear"
    ],
    "verify": "Autorrevisión de writing-plans hecha",
    "scenario_ids": [],
@@ -1002,9 +1007,19 @@
    "owner": "equipo",
    "cut_block": null,
    "scope": [
-    "creatures/gen/mutations.py",
-    "creatures/tests/test_mutations.py",
-    "src/client/Controllers/CreatureView/"
+    "creatures/gen/fiche.py",
+    "creatures/gen/pipeline.py",
+    "creatures/gen/checks.py",
+    "creatures/gen/preview.py",
+    "creatures/gen/sheet.py",
+    "creatures/gen/luau.py",
+    "creatures/gen/cli.py",
+    "src/shared/Types/Creature.luau",
+    "src/client/Controllers/BeastView/",
+    "creatures/fichas/meadow_common.toml",
+    "creatures/approved/meadow_common/",
+    "tests/",
+    "creatures/tests/"
    ],
    "cwd": ".",
    "sandbox": {
@@ -1014,11 +1029,13 @@
     ]
    },
    "acceptance": [
-    "Golden, Crystal y Shadow salen de la misma ficha: paleta y un rasgo de forma",
-    "Se ven con la bestia dormida",
-    "Se tiñen como decidió la prueba P2"
+    "Una mutación es una variante de la ficha: materiales sustituidos y volúmenes añadidos, con mallas propias (D96)",
+    "Añadir mutaciones no cambia la identidad de la criatura base (D97)",
+    "El juego dibuja una bestia mutada con su variante; si no la tiene o no carga, con la criatura base",
+    "Las tres mutaciones de la Snoozer aprobadas por el usuario, que elige entre mallas propias y el recoloreado plano (D69)",
+    "Subidas y vistas en el juego"
    ],
-   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check` completo",
+   "verify": "`lune run tools/check` completo; mutations.png aprobada por el usuario",
    "scenario_ids": [],
    "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
    "route_id": null,
@@ -1044,9 +1061,12 @@
    "owner": "equipo",
    "cut_block": null,
    "scope": [
-    "creatures/gen/sizes.py",
-    "creatures/tests/test_sizes.py",
-    "src/client/Controllers/CreatureView/"
+    "src/shared/Config/CreatureView.luau",
+    "src/client/Controllers/BeastView/",
+    "creatures/gen/preview.py",
+    "creatures/gen/cli.py",
+    "tests/",
+    "creatures/tests/"
    ],
    "cwd": ".",
    "sandbox": {
@@ -1056,10 +1076,11 @@
     ]
    },
    "acceptance": [
-    "Pequeña (−20 %), normal y grande (+25 %) estirando el modelo",
-    "El dibujo y el cuerpo del servidor se escalan juntos"
+    "El cliente escala el dibujo a 0,8 o 1,25 según el atributo Size de la bestia (D98)",
+    "Un tamaño desconocido se dibuja normal",
+    "La vista previa enseña los tres tamaños junto al personaje"
    ],
-   "verify": "`py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check` completo",
+   "verify": "`lune run tools/check` completo",
    "scenario_ids": [],
    "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
    "route_id": null,
@@ -1087,7 +1108,9 @@
    "cut_block": null,
    "scope": [
     "creatures/fichas/meadow_uncommon.toml",
-    "creatures/approved/meadow_uncommon/"
+    "creatures/approved/meadow_uncommon/",
+    "src/shared/Config/Creatures/",
+    "creatures/rounds.md"
    ],
    "cwd": ".",
    "sandbox": {
@@ -1097,10 +1120,12 @@
     ]
    },
    "acceptance": [
-    "Sus tres puertas aprobadas por el usuario",
-    "Subida y dentro del juego"
+    "Silueta aprobada por el usuario (segunda puerta)",
+    "Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)",
+    "Subida y dentro del juego, dentro de los topes",
+    "Rondas anotadas"
    ],
-   "verify": "`lune run tools/check` completo",
+   "verify": "`lune run tools/check` completo; captura dentro del juego enviada al usuario",
    "scenario_ids": [],
    "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
    "route_id": null,
@@ -1128,7 +1153,9 @@
    "cut_block": null,
    "scope": [
     "creatures/fichas/meadow_rare.toml",
-    "creatures/approved/meadow_rare/"
+    "creatures/approved/meadow_rare/",
+    "src/shared/Config/Creatures/",
+    "creatures/rounds.md"
    ],
    "cwd": ".",
    "sandbox": {
@@ -1138,10 +1165,12 @@
     ]
    },
    "acceptance": [
-    "Sus tres puertas aprobadas por el usuario",
-    "Subida y dentro del juego"
+    "Silueta aprobada por el usuario (segunda puerta)",
+    "Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)",
+    "Subida y dentro del juego, dentro de los topes",
+    "Rondas anotadas"
    ],
-   "verify": "`lune run tools/check` completo",
+   "verify": "`lune run tools/check` completo; captura dentro del juego enviada al usuario",
    "scenario_ids": [],
    "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
    "route_id": null,
@@ -1169,7 +1198,9 @@
    "cut_block": null,
    "scope": [
     "creatures/fichas/meadow_epic.toml",
-    "creatures/approved/meadow_epic/"
+    "creatures/approved/meadow_epic/",
+    "src/shared/Config/Creatures/",
+    "creatures/rounds.md"
    ],
    "cwd": ".",
    "sandbox": {
@@ -1179,10 +1210,12 @@
     ]
    },
    "acceptance": [
-    "Sus tres puertas aprobadas por el usuario",
-    "Subida y dentro del juego"
+    "Silueta aprobada por el usuario (segunda puerta)",
+    "Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)",
+    "Subida y dentro del juego, dentro de los topes",
+    "Rondas anotadas"
    ],
-   "verify": "`lune run tools/check` completo",
+   "verify": "`lune run tools/check` completo; captura dentro del juego enviada al usuario",
    "scenario_ids": [],
    "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
    "route_id": null,
@@ -1210,8 +1243,12 @@
    "owner": "equipo",
    "cut_block": null,
    "scope": [
-    "src/shared/Config/Creatures/",
-    "specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md"
+    "src/client/Controllers/BeastView/init.luau",
+    "src/client/Controllers/Carry/Follow.luau",
+    "src/client/Controllers/PenView/init.luau",
+    "src/shared/Types/ClientContext.luau",
+    "tests/",
+    "specs/002-generador-de-criaturas/trials/P3-meadow-en-el-juego.md"
    ],
    "cwd": ".",
    "sandbox": {
@@ -1221,10 +1258,12 @@
     ]
    },
    "acceptance": [
-    "Las cuatro de Meadow con mutaciones y tamaños dentro del juego",
-    "Peor caso medido con criaturas reales en el Galaxy A06 simulado"
+    "En brazos la criatura duerme o se revuelve; en el corral está despierta (D99)",
+    "Un dibujo entregado deja de animarse al destruirse",
+    "Medido en Studio con las cuatro especies, mutaciones y tamaños: llamadas de dibujo, triángulos y paso de animación",
+    "Anotado lo que sigue sin medirse"
    ],
-   "verify": "`lune run tools/check` completo; medición anotada",
+   "verify": "`lune run tools/check` completo; ensayo P3 escrito",
    "scenario_ids": [],
    "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
    "route_id": null,
@@ -1261,8 +1300,9 @@
     ]
    },
    "acceptance": [
-    "Evidencia de las cuatro de Meadow",
-    "El lanzamiento se vuelve a planificar en la spec 001 (D25)"
+    "Revisión con contexto limpio hecha y lo importante corregido",
+    "Evidencia de S3 con las rondas de cada criatura",
+    "Anotado en la spec 001 que el lanzamiento se vuelve a planificar (D25) y qué reglas del juego esperan"
    ],
    "verify": "Entrada de S3 en acceptance-evidence.md",
    "scenario_ids": [],
@@ -1526,6 +1566,11 @@
    "version": 3,
    "date": "2026-12-14",
    "reason": "R002-T016 construida sin servicio en el servidor (D84): alcance y criterio actualizados."
+  },
+  {
+   "version": 4,
+   "date": "2026-12-14",
+   "reason": "Plan detallado de S3 (R002-T020): alcance y criterios de R002-T020 a R002-T027 según plan-s3.md."
   }
  ]
 }

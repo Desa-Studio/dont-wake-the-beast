@@ -313,6 +313,8 @@ Fichas de tarea. Sus archivos, interfaces y pasos están en [plan-s2.md](plan-s2
 
 ## S3 · Las cuatro de Meadow
 
+Sus archivos, interfaces y pasos están en [plan-s3.md](plan-s3.md).
+
 | Tarea | Qué entrega | Depende de |
 |---|---|---|
 | R002-T020 · Plan detallado de S3 | `plan-s3.md` | R002-T019 |

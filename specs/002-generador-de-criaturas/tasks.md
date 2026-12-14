@@ -1,6 +1,6 @@
-# 002 · Tareas (versión 3)
+# 002 · Tareas (versión 4)
 
-Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md) y [plan-s2.md](plan-s2.md) (2026-12-13).
+Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md), [plan-s2.md](plan-s2.md) y [plan-s3.md](plan-s3.md).
 
 ## Contrato de ejecución
 
@@ -244,71 +244,84 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T019
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `specs/002-generador-de-criaturas/plan-s3.md`
+- **Alcance:** `specs/002-generador-de-criaturas/plan-s3.md`, `specs/002-generador-de-criaturas/decisions.md`, `specs/002-generador-de-criaturas/tasks.json`, `specs/002-generador-de-criaturas/tasks.md`
 - **Aceptación:**
   - plan-s3.md tiene archivos, interfaces y pasos de cada tarea del hito
+  - Decisiones D95 a D99 anotadas
+  - El plan está en Linear
 - **Verificación:** Autorrevisión de writing-plans hecha
 
 ### R002-T021 · Mutaciones
 
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `creatures/gen/mutations.py`, `creatures/tests/test_mutations.py`, `src/client/Controllers/CreatureView/`
+- **Alcance:** `creatures/gen/fiche.py`, `creatures/gen/pipeline.py`, `creatures/gen/checks.py`, `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/gen/luau.py`, `creatures/gen/cli.py`, `src/shared/Types/Creature.luau`, `src/client/Controllers/BeastView/`, `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `tests/`, `creatures/tests/`
 - **Aceptación:**
-  - Golden, Crystal y Shadow salen de la misma ficha: paleta y un rasgo de forma
-  - Se ven con la bestia dormida
-  - Se tiñen como decidió la prueba P2
-- **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check` completo
+  - Una mutación es una variante de la ficha: materiales sustituidos y volúmenes añadidos, con mallas propias (D96)
+  - Añadir mutaciones no cambia la identidad de la criatura base (D97)
+  - El juego dibuja una bestia mutada con su variante; si no la tiene o no carga, con la criatura base
+  - Las tres mutaciones de la Snoozer aprobadas por el usuario, que elige entre mallas propias y el recoloreado plano (D69)
+  - Subidas y vistas en el juego
+- **Verificación:** `lune run tools/check` completo; mutations.png aprobada por el usuario
 
 ### R002-T022 · Tamaños
 
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `creatures/gen/sizes.py`, `creatures/tests/test_sizes.py`, `src/client/Controllers/CreatureView/`
+- **Alcance:** `src/shared/Config/CreatureView.luau`, `src/client/Controllers/BeastView/`, `creatures/gen/preview.py`, `creatures/gen/cli.py`, `tests/`, `creatures/tests/`
 - **Aceptación:**
-  - Pequeña (−20 %), normal y grande (+25 %) estirando el modelo
-  - El dibujo y el cuerpo del servidor se escalan juntos
-- **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check` completo
+  - El cliente escala el dibujo a 0,8 o 1,25 según el atributo Size de la bestia (D98)
+  - Un tamaño desconocido se dibuja normal
+  - La vista previa enseña los tres tamaños junto al personaje
+- **Verificación:** `lune run tools/check` completo
 
 ### R002-T023 · Dandy Dozer
 
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T021, R002-T022
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
-- **Alcance:** `creatures/fichas/meadow_uncommon.toml`, `creatures/approved/meadow_uncommon/`
+- **Alcance:** `creatures/fichas/meadow_uncommon.toml`, `creatures/approved/meadow_uncommon/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
-  - Sus tres puertas aprobadas por el usuario
-  - Subida y dentro del juego
-- **Verificación:** `lune run tools/check` completo
+  - Silueta aprobada por el usuario (segunda puerta)
+  - Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)
+  - Subida y dentro del juego, dentro de los topes
+  - Rondas anotadas
+- **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
 
 ### R002-T024 · Snorehorn
 
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T021, R002-T022
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
-- **Alcance:** `creatures/fichas/meadow_rare.toml`, `creatures/approved/meadow_rare/`
+- **Alcance:** `creatures/fichas/meadow_rare.toml`, `creatures/approved/meadow_rare/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
-  - Sus tres puertas aprobadas por el usuario
-  - Subida y dentro del juego
-- **Verificación:** `lune run tools/check` completo
+  - Silueta aprobada por el usuario (segunda puerta)
+  - Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)
+  - Subida y dentro del juego, dentro de los topes
+  - Rondas anotadas
+- **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
 
 ### R002-T025 · Thundernap
 
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T021, R002-T022
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
-- **Alcance:** `creatures/fichas/meadow_epic.toml`, `creatures/approved/meadow_epic/`
+- **Alcance:** `creatures/fichas/meadow_epic.toml`, `creatures/approved/meadow_epic/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
-  - Sus tres puertas aprobadas por el usuario
-  - Subida y dentro del juego
-- **Verificación:** `lune run tools/check` completo
+  - Silueta aprobada por el usuario (segunda puerta)
+  - Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)
+  - Subida y dentro del juego, dentro de los topes
+  - Rondas anotadas
+- **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
 
 ### R002-T026 · Meadow entero en el juego
 
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T023, R002-T024, R002-T025
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `src/shared/Config/Creatures/`, `specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md`
+- **Alcance:** `src/client/Controllers/BeastView/init.luau`, `src/client/Controllers/Carry/Follow.luau`, `src/client/Controllers/PenView/init.luau`, `src/shared/Types/ClientContext.luau`, `tests/`, `specs/002-generador-de-criaturas/trials/P3-meadow-en-el-juego.md`
 - **Aceptación:**
-  - Las cuatro de Meadow con mutaciones y tamaños dentro del juego
-  - Peor caso medido con criaturas reales en el Galaxy A06 simulado
-- **Verificación:** `lune run tools/check` completo; medición anotada
+  - En brazos la criatura duerme o se revuelve; en el corral está despierta (D99)
+  - Un dibujo entregado deja de animarse al destruirse
+  - Medido en Studio con las cuatro especies, mutaciones y tamaños: llamadas de dibujo, triángulos y paso de animación
+  - Anotado lo que sigue sin medirse
+- **Verificación:** `lune run tools/check` completo; ensayo P3 escrito
 
 ### R002-T027 · Cierre de S3
 
@@ -316,8 +329,9 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/acceptance-evidence.md`, `specs/001-lanzamiento/decisions.md`
 - **Aceptación:**
-  - Evidencia de las cuatro de Meadow
-  - El lanzamiento se vuelve a planificar en la spec 001 (D25)
+  - Revisión con contexto limpio hecha y lo importante corregido
+  - Evidencia de S3 con las rondas de cada criatura
+  - Anotado en la spec 001 que el lanzamiento se vuelve a planificar (D25) y qué reglas del juego esperan
 - **Verificación:** Entrada de S3 en acceptance-evidence.md
 
 ### R002-T028 · Plan detallado de S4

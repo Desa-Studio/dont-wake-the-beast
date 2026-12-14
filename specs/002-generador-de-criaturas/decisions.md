@@ -130,3 +130,15 @@ Tomadas el 2026-12-14 al construir el hito. Son del constructor.
 | D93 | Tumbada, una criatura baja hasta apoyar la barriga, ni más ni menos. El generador lo comprueba (`sleeps_on_ground`) y los GIF llevan un suelo dibujado para que se vea. | Corrige D30 en su construcción | Vista en el juego el 2026-12-14: la Snoozer dormida se hundía unos 0,26 studs y las láminas, sin suelo, no lo enseñaban |
 | D94 | La Meadow Snoozer aprobada es el recurso `74036466992747`. El `78434778794917` es la misma criatura antes de corregir la altura al dormir, y queda sin usar: Open Cloud no borra recursos. | Registro de la subida (D62, D71) | Las dos subidas pasaron la moderación al momento; Roblox reutilizó diez de las once mallas |
 
+## Del plan de S3
+
+Tomadas el 2026-12-14 al escribir [plan-s3.md](plan-s3.md) (R002-T020). Son del constructor.
+
+| Decisión | Regla | Motivo | Coste si es un error |
+|---|---|---|---|
+| D95 | **Abierta, la decide el usuario:** si todas las bestias usan el mismo ladrillo de 0,075 studs, o si el ladrillo crece con la bestia para que todas tengan unos 60 o 70 ladrillos de largo. El constructor recomienda lo segundo. | Con el mismo ladrillo, la Thundernap pasa de 50.000 triángulos; D11 se escribió antes de pedir más detalle. | Rehacer las fichas de las bestias grandes con otro ladrillo. |
+| D96 | Una mutación es una variante de la ficha: materiales sustituidos y volúmenes añadidos a huesos que la base ya tiene. Sale con mallas propias para todas sus piezas y comparte las animaciones de la base. | D69: el tinte en el cliente no sirve. Compartir huesos evita otro juego de animaciones. | Si una mutación pide un hueso nuevo, se añade a la base, escondido. |
+| D97 | La identidad de una criatura no mira sus mutaciones; cada mutación tiene su propia identidad. | Añadir mutaciones a una criatura aprobada no debe deshacer su aprobación. | Ninguno. |
+| D98 | El tamaño lo aplica el cliente escalando el dibujo: 0,8 la pequeña y 1,25 la grande, según un atributo `Size` de la bestia. Poner ese atributo y lo que pesa o paga cada tamaño es de la spec 001. | D32: los tamaños se hacen estirando el modelo. | Ninguno: son dos números. |
+| D99 | En brazos la criatura duerme o se revuelve (`Stir`), y en el corral está despierta y quieta (`Idle`). Pasear por el corral sigue siendo una regla de la spec 001. | Lo aplazado por D82. | Ninguno. |
+
