@@ -1,0 +1,215 @@
+"""Sleep postures and the six animations, as data.
+
+A clip holds, for every bone that moves, one key each 1/15 s: its turn about x, y and z in degrees
+and its shift in studs, both from the rest pose of the fiche. A bone turns about its pivot and is
+carried by its parent. The game interpolates between keys.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+from .fiche import ROOT, Fiche, FicheError
+
+CLIPS = ("Sleep", "Stir", "Awake", "Idle", "Walk", "Run")
+FPS = 15
+# The pieces are rigid: past this a joint shows its cut.
+MAX_TURN = 75.0
+EYES = "Eyes"
+
+RX, RY, RZ, TX, TY, TZ = range(6)
+_FRONT_LEGS, _BACK_LEGS = ("LegFL", "LegFR"), ("LegBL", "LegBR")
+
+
+@dataclass(frozen=True)
+class Clip:
+    name: str
+    seconds: float
+    loop: bool
+    tracks: dict[str, np.ndarray]  # bone -> (keys, 6)
+    hidden: tuple[str, ...]  # pieces not shown while it plays
+    bubble: np.ndarray | None  # the snore bubble's radius in studs, one per key
+
+
+def _legs(fiche: Fiche) -> float:
+    """How long the legs are: how high their pivots stand."""
+    pivots = [bone.pivot[1] for bone in fiche.bones if bone.name in _FRONT_LEGS + _BACK_LEGS]
+    return float(np.mean(pivots))
+
+
+def posture(fiche: Fiche) -> dict[str, np.ndarray]:
+    """The pose the creature sleeps in: six numbers per bone, as a key of a clip."""
+    if fiche.plan != "quadruped":
+        raise FicheError("plan", f"a {fiche.plan} has no animations yet")
+    pose = {bone.name: np.zeros(6) for bone in fiche.bones}
+
+    def put(bones, **values):
+        for bone in bones:
+            if bone in pose:
+                for key, value in values.items():
+                    pose[bone][{"rx": RX, "ry": RY, "rz": RZ, "ty": TY}[key]] = value
+
+    lying = -0.6 * _legs(fiche)
+    if fiche.sleep == "curl":
+        put([ROOT], ty=lying, rz=8.0)
+        put(_FRONT_LEGS + _BACK_LEGS, rx=70.0)
+        put(["Head"], ry=55.0, rx=20.0)
+        put(["Tail"], ry=-60.0)
+    elif fiche.sleep == "belly_up":
+        # Rolled right over its pivot: what was its top now rests on the ground.
+        pivot = next(bone.pivot[1] for bone in fiche.bones if bone.name == ROOT)
+        put([ROOT], rz=180.0, ty=fiche.size[1] - 2.0 * pivot)
+        put(_FRONT_LEGS, rx=35.0)
+        put(_BACK_LEGS, rx=-35.0)
+        put(["Head"], rx=-25.0)
+    elif fiche.sleep == "head_on_paws":
+        put([ROOT], ty=lying)
+        put(_FRONT_LEGS + _BACK_LEGS, rx=72.0)
+        put(["Head"], rx=22.0)
+        put(["Tail"], ry=-25.0)
+    else:  # standing
+        put(["Head"], rx=28.0)
+    return pose
+
+
+def _times(seconds: float) -> np.ndarray:
+    return np.arange(round(seconds * FPS) + 1) / FPS
+
+
+def _clip(fiche: Fiche, name: str, seconds: float, loop: bool, keys: dict[str, np.ndarray],
+          asleep: bool, bubble: np.ndarray | None = None) -> Clip:  # fmt: skip
+    tracks = {}
+    for bone, values in keys.items():
+        if loop:
+            values[-1] = values[0]
+        if np.abs(values).max() > 0:
+            tracks[bone] = values
+    has_eyes = any(bone.name == EYES for bone in fiche.bones)
+    return Clip(name, seconds, loop, tracks, (EYES,) if asleep and has_eyes else (), bubble)
+
+
+def make(fiche: Fiche) -> dict[str, Clip]:
+    """The six clips of a creature."""
+    rest = posture(fiche)
+    height = fiche.size[1]
+
+    def start(seconds: float, base: dict[str, np.ndarray] | None = None):
+        times = _times(seconds)
+        keys = {bone.name: np.zeros((len(times), 6)) for bone in fiche.bones}
+        if base is not None:
+            for bone, values in base.items():
+                keys[bone] += values
+        return times, keys
+
+    def add(keys, bones, channel, values):
+        for bone in bones:
+            if bone in keys:
+                keys[bone][:, channel] += values
+
+    made: dict[str, Clip] = {}
+
+    # Sleep: two slow breaths, a snore bubble on each, and one twitch of a back leg.
+    t, keys = start(4.0, rest)
+    breath = np.sin(2 * math.pi * t / 2.0)
+    add(keys, [ROOT], TY, 0.02 * height * breath)
+    add(keys, ["Head"], RX, 1.5 * breath)
+    twitch = np.where((t >= 3.0) & (t <= 3.4), np.sin(math.pi * (t - 3.0) / 0.4) ** 2, 0.0)
+    add(keys, ["LegBL"], RX, -14.0 * twitch)
+    phase = (t % 2.0) / 2.0
+    bubble = np.where(phase < 0.75, 0.12 * height * phase / 0.75, 0.0)
+    bubble[-1] = bubble[0]
+    made["Sleep"] = _clip(fiche, "Sleep", 4.0, True, keys, asleep=True, bubble=bubble)
+
+    # Stir: restless, it rolls from side to side without getting up.
+    t, keys = start(1.2, rest)
+    fast, slow = np.sin(2 * math.pi * t / 0.6), np.sin(2 * math.pi * t / 1.2)
+    add(keys, [ROOT], RZ, 5.0 * fast)
+    add(keys, [ROOT], RY, 3.0 * slow)
+    add(keys, ["Head"], RY, 8.0 * slow)
+    add(keys, _FRONT_LEGS + _BACK_LEGS, RX, -5.0 * (1.0 + fast))
+    made["Stir"] = _clip(fiche, "Stir", 1.2, True, keys, asleep=True)
+
+    # Awake: up from the sleep posture, shaking its head, into the first key of Idle.
+    t, keys = start(1.0)
+    u = t / 1.0
+    ease = u * u * (3.0 - 2.0 * u)
+    for bone, values in rest.items():
+        keys[bone] += np.outer(1.0 - ease, values)
+    add(keys, ["Head"], RY, 14.0 * np.sin(4 * math.pi * u) * (1.0 - u))
+    for values in keys.values():
+        values[-1] = 0.0
+    made["Awake"] = _clip(fiche, "Awake", 1.0, False, keys, asleep=False)
+
+    # Idle: standing, breathing, looking about.
+    t, keys = start(3.0)
+    add(keys, [ROOT], TY, 0.012 * height * np.sin(2 * math.pi * t / 3.0))
+    add(keys, ["Head"], RY, 6.0 * np.sin(2 * math.pi * t / 3.0))
+    add(keys, ["Head"], RX, 2.0 * np.sin(4 * math.pi * t / 3.0))
+    add(keys, ["Tail"], RY, 12.0 * np.sin(4 * math.pi * t / 3.0))
+    made["Idle"] = _clip(fiche, "Idle", 3.0, True, keys, asleep=False)
+
+    # Walk: the legs of a diagonal swing together.
+    t, keys = start(1.0)
+    step = np.sin(2 * math.pi * t / 1.0)
+    add(keys, ["LegFL", "LegBR"], RX, 24.0 * step)
+    add(keys, ["LegFR", "LegBL"], RX, -24.0 * step)
+    add(keys, [ROOT], TY, 0.01 * height * np.sin(4 * math.pi * t / 1.0))
+    add(keys, ["Head"], RX, 2.0 * np.sin(4 * math.pi * t / 1.0))
+    add(keys, ["Tail"], RY, 8.0 * step)
+    made["Walk"] = _clip(fiche, "Walk", 1.0, True, keys, asleep=False)
+
+    # Run: a gallop, front legs against back legs, the body pitching with them.
+    t, keys = start(0.6)
+    angle = 2 * math.pi * t / 0.6
+    add(keys, ["LegFL"], RX, 38.0 * np.sin(angle))
+    add(keys, ["LegFR"], RX, 38.0 * np.sin(angle - 0.5))
+    add(keys, ["LegBL"], RX, -38.0 * np.sin(angle))
+    add(keys, ["LegBR"], RX, -38.0 * np.sin(angle - 0.5))
+    add(keys, [ROOT], RX, 4.0 * np.sin(angle))
+    add(keys, [ROOT], TY, 0.02 * height * np.sin(angle))
+    add(keys, ["Tail"], RX, -10.0 * np.sin(angle))
+    made["Run"] = _clip(fiche, "Run", 0.6, True, keys, asleep=False)
+
+    return made
+
+
+def _turn(rx: float, ry: float, rz: float) -> np.ndarray:
+    """The turn about x, then y, then z, as CFrame.Angles gives it in Roblox."""
+    cx, sx = math.cos(math.radians(rx)), math.sin(math.radians(rx))
+    cy, sy = math.cos(math.radians(ry)), math.sin(math.radians(ry))
+    cz, sz = math.cos(math.radians(rz)), math.sin(math.radians(rz))
+    about_x = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    about_y = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    about_z = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return about_x @ about_y @ about_z
+
+
+def key_matrices(fiche: Fiche, key: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """The 4 x 4 matrix of every bone, in model space, for one key of six numbers per bone."""
+    found: dict[str, np.ndarray] = {}
+    for bone in fiche.bones:
+        values = key.get(bone.name, np.zeros(6))
+        pivot = np.asarray(bone.pivot, dtype=np.float64)
+        local = np.eye(4)
+        local[:3, :3] = _turn(values[RX], values[RY], values[RZ])
+        # Turn about the pivot, then shift.
+        local[:3, 3] = pivot + values[TX:] - local[:3, :3] @ pivot
+        found[bone.name] = local if bone.parent is None else found[bone.parent] @ local
+    return found
+
+
+def pose_at(fiche: Fiche, clip: Clip, seconds: float) -> dict[str, np.ndarray]:
+    """The matrix of every bone at `seconds` into the clip. A loop wraps; the rest hold their end."""
+    last = round(clip.seconds * FPS)
+    at = seconds * FPS
+    at = at % last if clip.loop and last > 0 else min(max(at, 0.0), float(last))
+    first = min(int(math.floor(at)), max(last - 1, 0))
+    share = at - first
+    key = {}
+    for bone, values in clip.tracks.items():
+        following = values[min(first + 1, len(values) - 1)]
+        key[bone] = values[first] * (1.0 - share) + following * share
+    return key_matrices(fiche, key)
