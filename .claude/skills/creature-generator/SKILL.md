@@ -1,0 +1,92 @@
+---
+name: creature-generator
+description: Usar cuando el usuario pide una criatura, bestia o animal nuevo para el juego, pide ideas de criaturas, da una referencia para una, corrige el aspecto de una lámina o un GIF de criatura, o hay que generar, enseñar, aprobar o subir a Roblox una criatura con `py -m gen` (creatures/, fichas, bestiario, silueta, lámina, puertas).
+---
+
+# Generador de criaturas
+
+De la ficha de una criatura salen su modelo, sus animaciones, las imágenes para revisarla y los
+archivos del juego. El aspecto lo aprueba **solo el usuario**, en tres puertas. Tu trabajo entre
+puerta y puerta es que le llegue la mejor versión que sabes hacer, y que cada corrección suya
+quede escrita para que la criatura siguiente necesite menos rondas.
+
+Las órdenes, el formato de la ficha y la subida están en [creatures/README.md](../../../creatures/README.md).
+Las reglas de aspecto vigentes están en [creatures/rules.md](../../../creatures/rules.md): léelas
+antes de escribir una ficha y antes de enseñar una lámina.
+
+## Las tres puertas
+
+| Puerta | Qué ve el usuario | Cómo se genera | Qué sigue si aprueba |
+|---|---|---|---|
+| 1 · Línea | Una línea en el formato del bestiario | A mano, en `specs/002-generador-de-criaturas/bestiario.md` | Escribir la ficha |
+| 2 · Silueta | Lámina y vuelta en gris | `py -m gen silhouette <id>` | Color y animaciones |
+| 3 · Color | Lámina, vuelta, seis GIF y retrato | `py -m gen preview <id>` | `approve`, `export`, subida, `luau` |
+
+En cada puerta se corre **solo su orden**: cada orden gasta un número de versión.
+
+## Cuando el usuario pide una criatura
+
+1. Abre el bestiario y mira qué tiene ya ese bioma y qué formas de cuerpo y posturas de dormir
+   están usadas.
+2. Si no dio referencia, respóndele en el mismo mensaje con **tres ideas**, cada una en una línea
+   del formato del bestiario: qué es y sus rasgos, forma de cuerpo, lo único que brilla, cómo
+   duerme y tamaño (alto × largo en studs; un personaje mide 5). Di cuál harías tú y por qué en
+   una frase.
+   Junto a cada idea cuya forma de cuerpo no tenga animaciones todavía, dilo: hoy solo el
+   cuadrúpedo las tiene (`creatures/gen/clips.py`), y otra forma pide animarla antes.
+3. Si dio una referencia (texto largo o imagen), tradúcela tú a **una** línea de ese formato y
+   enséñasela.
+4. Con la línea aprobada, añádela al bestiario y escribe la ficha.
+
+Lo que el usuario juzga en la primera puerta es esa línea. La ficha TOML es tuya: él no la lee.
+
+## Antes de enseñar una lámina
+
+Haz esto cada vez, en este orden:
+
+1. `py -m gen check <id>` sin problemas.
+2. Genera con la orden de la puerta.
+3. **Abre tú la lámina** (y el retrato, en la tercera puerta) con la herramienta de leer imágenes
+   y recórrela contra `creatures/rules.md`, regla por regla, y contra la línea del bestiario.
+4. Si ves algo que tú mismo rechazarías, corrige la ficha y vuelve al paso 1. No cuenta como
+   ronda del usuario.
+5. Envía al usuario los archivos (`sheet.png`, los GIF) de la versión que das por buena y, a su
+   lado, la lámina de la versión anterior que vio. Di en dos o tres líneas qué cambió.
+
+## Cuando el usuario corrige
+
+Separa cada frase suya en una de dos clases y dale a cada una su sitio:
+
+| La corrección… | Va a | Y además |
+|---|---|---|
+| …habla de **esta** criatura («la cabeza es muy grande») | Su ficha, `creatures/fichas/<id>.toml` | — |
+| …vale para **todas** («ninguna con orejas redondas») | Una regla nueva en `creatures/rules.md` | Cita al usuario la regla tal como la escribiste, para que la confirme |
+
+Después:
+
+1. Añade una fila a [creatures/rounds.md](../../../creatures/rounds.md) por cada corrección:
+   criatura, puerta, ronda, fecha, la corrección con sus palabras y dónde quedó.
+2. Si la regla nueva la incumple una criatura **ya aprobada**, no la toques: dile al usuario
+   cuáles son y pregúntale si las rehaces. Cambiar su ficha deshace su aprobación.
+3. Regenera solo la criatura en curso, repasa la lámina tú y enséñasela.
+
+Una regla va a `checks.py` solo si se puede medir en los ladrillos (una proporción, un recuento).
+«Orejas en punta» no se mide: vive en `rules.md` y la comprueban tus ojos en el paso 3 de arriba.
+
+## Después de la tercera puerta
+
+Solo con el sí del usuario a la versión en color: `approve`, `export`, la subida y `luau`, como
+dice el README, y `lune run tools/check`. `approve` y `luau` se niegan si la ficha cambió desde
+que se pintó: vuelve a `preview` y a la puerta.
+
+## Errores frecuentes
+
+| Lo que apetece hacer | Lo que toca |
+|---|---|
+| Preguntarle al usuario tamaño, paleta y postura una por una | Proponer tres líneas completas y que elija o corrija |
+| Enseñarle la ficha TOML para que la apruebe | Enseñarle la línea del bestiario |
+| Anotar una corrección de aspecto como `Dnn` en `decisions.md` | Regla en `creatures/rules.md` o cambio en la ficha |
+| Escribir una comprobación automática para una regla de gusto | Regla en `rules.md` |
+| Arreglar de paso las criaturas aprobadas que incumplen la regla nueva | Listarlas y preguntar |
+| Enseñar la lámina recién salida sin abrirla | Repasarla tú contra `rules.md` primero |
+| Correr `silhouette` y luego `preview` «para validar» | Solo la orden de la puerta en la que estás |

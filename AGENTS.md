@@ -74,6 +74,7 @@ Si la ficha contradice la guía o la spec, anótalo y pregunta antes de seguir.
 | Antes de decir «hecho» | `superpowers:verification-before-completion` |
 | Pedir revisión | `superpowers:requesting-code-review` |
 | Cualquier API de Roblox | Las skills del MCP de Studio (`list_roblox_skills`) y su documentación, antes que la memoria |
+| Pedir, generar, corregir o subir una criatura | `creature-generator`, en `.claude/skills/creature-generator/SKILL.md`: léela entera aunque tu herramienta no cargue skills |
 
 ## Tipos y tablas congeladas
 

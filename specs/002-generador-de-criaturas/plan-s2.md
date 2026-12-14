@@ -640,6 +640,37 @@ tests/client/Controllers/BeastView.spec.luau
   (`unittest` y `lune run tools/check`), rondas que necesitó la Snoozer, lo que quedó sin medir.
 - [ ] **Paso 3:** integrar en `main`, Linear al día y traspaso.
 
+## Estado de la ejecución
+
+A 2026-12-14, en `main`:
+
+| Tarea | Estado |
+|---|---|
+| R002-T006 | Hecha |
+| R002-T007 | Bestiario propuesto; espera al usuario (primera puerta) |
+| R002-T008 a R002-T015 | Hechas y revisadas con contexto limpio. 135 pruebas de Python en verde |
+| R002-T016 | Hecha y revisada. Puerta del juego: 6 pasos, 1.147 pruebas. Vista en Studio con el modelo de prueba |
+| R002-T017 | Hecha: skill probada con agentes de control antes y después de escribirla |
+| R002-T018 | Pendiente: necesita las puertas del usuario |
+| R002-T019 | Pendiente |
+
+Lo que se construyó distinto de lo que dice este plan, y por qué:
+
+- **Dueño de cada ladrillo (T009).** El último volumen de la ficha que lo contiene, no el más
+  cercano (D86). El campo se llama `owner`.
+- **Sin servicio en el servidor (T016).** Las plantillas las crea el cliente (D84). El dibujante
+  vive en `src/client/Controllers/BeastView/` (`CreaturePose`, `CreatureTemplates`,
+  `CreatureDrawings`), no en una carpeta `CreatureView` ni en `shared/Rules`.
+- **Piezas que brillan, sin tacos (T016).** Con textura, el neón no brilla (D83).
+- **Módulo de datos (T015).** Listas y diccionarios declarados con su tipo y congelados aparte, y
+  una pista por línea: lo exigen el comprobador de tipos y el tope de 400 líneas por archivo.
+- **`approve` y `luau` (T015).** Se niegan si la criatura incumple un tope o si la ficha cambió
+  desde que se pintó o se aprobó (D87).
+- **Mutaciones (T016).** Una bestia con mutación sigue con sus bloques hasta S3.
+- **Altura del suelo (T016).** La criatura se apoya según la altura real del cuerpo que pone el
+  servidor, que hoy es igual para todas las especies. Que el servidor use el cuerpo de la ficha
+  (D59) queda para la spec 001.
+
 ## Orden y paralelismo
 
 `T008 → T009 → (T010 ‖ T011) → T012 → T014 → T013 → T015 → (T016 ‖ T017) → T018 → T019`.
