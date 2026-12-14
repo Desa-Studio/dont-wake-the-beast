@@ -1,0 +1,103 @@
+"""What can be measured of a creature before anybody looks at it, and what makes it the same."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from . import fiche as fiches
+from . import mesh, pipeline
+
+MAX_TRIS_NEAR, MAX_TRIS_FAR = 5000, 2000
+# Shares of bricks. A big head and big eyes read as cute; the vivid colour is kept scarce.
+MAX_HEAD_SHARE, MAX_EYE_SHARE, MAX_GLOW_SHARE = 0.45, 0.04, 0.10
+# How far from the ground, in studs, the lowest brick of a standing creature may be.
+GROUND = 0.05
+IDENTITY_FILE = "identity.json"
+
+
+@dataclass(frozen=True)
+class Problem:
+    rule: str
+    value: float
+    limit: float
+    message: str
+
+
+def _bricks(build: pipeline.Build, bone: str) -> int:
+    names = build.grid.bones
+    if bone not in names:
+        return 0
+    return int((build.grid.occ & (build.grid.bone == names.index(bone))).sum())
+
+
+def check(build: pipeline.Build) -> list[Problem]:
+    """Every measurable rule the creature breaks, with its figure and its limit."""
+    found: list[Problem] = []
+
+    def over(rule: str, value: float, limit: float, what: str) -> None:
+        if value > limit:
+            found.append(Problem(rule, value, limit, f"{what}: {value:g}, and the limit is {limit:g}"))
+
+    fiche, grid = build.fiche, build.grid
+    near = sum(mesh.triangle_count(piece.mesh) for piece in build.pieces)
+    over("triangles_near", near, MAX_TRIS_NEAR, "triangles of the pieces")
+    for name, far in (("asleep", build.far_sleep), ("standing", build.far_stand)):
+        over("triangles_far", mesh.triangle_count(far), MAX_TRIS_FAR, f"triangles of the far mesh {name}")
+
+    where = np.argwhere(grid.occ)
+    side = grid.studs_per_brick
+    spans = (where.max(axis=0) + 1 - where.min(axis=0)) * side
+    for axis, name in enumerate(("width", "height", "length")):
+        over("fits_size", float(spans[axis]), fiche.size[axis] + side, f"{name} in studs")
+
+    body, head, eyes = _bricks(build, "Body"), _bricks(build, "Head"), _bricks(build, "Eyes")
+    if head and body:
+        over("head_share", round(head / body, 3), MAX_HEAD_SHARE, "bricks of the head for each one of the body")
+    if eyes and head:
+        over("eye_share", round(eyes / head, 3), MAX_EYE_SHARE, "bricks of the eyes for each one of the head")
+    glowing = sum(_bricks(build, bone.name) for bone in fiche.bones if bone.glow)
+    over("glow_share", round(glowing / len(where), 3), MAX_GLOW_SHARE, "share of bricks that glow")
+
+    lowest = float((where[:, 1].min() - grid.origin[1]) * side)
+    if abs(lowest) > GROUND:
+        found.append(Problem("feet_on_ground", lowest, GROUND, f"the lowest brick is {lowest:g} studs from the ground"))
+    if build.removed:
+        found.append(Problem("loose_bricks", build.removed, 0, f"{build.removed} loose bricks were taken away"))
+    return found
+
+
+def identity(build: pipeline.Build) -> str:
+    """A fingerprint of the bricks and of the clips: what «the same creature» means (decision D60)."""
+    digest = hashlib.sha256()
+    grid = build.grid
+
+    def feed(*values) -> None:
+        for value in values:
+            digest.update(value if isinstance(value, bytes) else repr(value).encode())
+
+    feed(grid.occ.shape, np.packbits(grid.occ).tobytes(), grid.color[grid.occ].tobytes())
+    feed(grid.bone[grid.occ].tobytes(), grid.palette, grid.bones, grid.studs_per_brick, grid.origin)
+    for name, clip in build.clips.items():
+        feed(name, clip.seconds, clip.loop, clip.hidden)
+        for bone in sorted(clip.tracks):
+            feed(bone, np.round(clip.tracks[bone], 4).tobytes())
+        if clip.bubble is not None:
+            feed(np.round(clip.bubble, 4).tobytes())
+    return digest.hexdigest()
+
+
+def regressions(approved: Path, fichas: Path) -> list[str]:
+    """The approved creatures whose fiche no longer builds what was approved."""
+    changed = []
+    for stored in sorted(approved.glob(f"*/{IDENTITY_FILE}")):
+        creature = stored.parent.name
+        source = fichas / f"{creature}.toml"
+        expected = json.loads(stored.read_text(encoding="utf-8"))["identity"]
+        if not source.is_file() or identity(pipeline.build(fiches.load(source))) != expected:
+            changed.append(creature)
+    return changed
