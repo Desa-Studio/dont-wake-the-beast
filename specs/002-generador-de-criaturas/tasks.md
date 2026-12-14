@@ -1,6 +1,6 @@
-# 002 · Tareas (versión 1)
+# 002 · Tareas (versión 2)
 
-Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md) (2026-12-13).
+Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md) y [plan-s2.md](plan-s2.md) (2026-12-13).
 
 ## Contrato de ejecución
 
@@ -78,23 +78,23 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T005
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `specs/002-generador-de-criaturas/plan-s2.md`
+- **Alcance:** `specs/002-generador-de-criaturas/plan-s2.md`, `specs/002-generador-de-criaturas/decisions.md`, `specs/002-generador-de-criaturas/tasks.json`, `specs/002-generador-de-criaturas/tasks.md`
 - **Aceptación:**
-  - plan-s2.md tiene, por cada tarea del hito, sus archivos, sus interfaces y sus pasos con casillas
-  - Usa el presupuesto y las decisiones medidas en S1
-  - Las líneas 3 a 5 del Review Focus tienen su prueba en la tarea dueña
+  - plan-s2.md tiene archivos, interfaces y pasos de cada tarea del hito
+  - Decisiones D73 a D82 anotadas
+  - El plan está en Linear
 - **Verificación:** Autorrevisión de writing-plans hecha
 
 ### R002-T007 · Bestiario de las 15 especies
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T006
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
-- **Alcance:** `creatures/bestiary.md`
+- **Alcance:** `specs/002-generador-de-criaturas/bestiario.md`
 - **Aceptación:**
-  - Una línea por criatura: qué es, rasgos, qué brilla, cómo duerme y tamaño
-  - Sigue el tema de cada bioma (D27) y los nombres de hoy (D22)
-  - Aprobado por el usuario: primera puerta de las quince
-- **Verificación:** Aprobación del usuario anotada en creatures/bestiary.md
+  - Una línea por cada una de las 15 especies: qué es, forma de cuerpo, rasgos, qué brilla, cómo duerme y tamaño
+  - Los nombres existentes no cambian; los de Canyon y Legendary se proponen
+  - Aprobado por el usuario: primera puerta de las quince (D23)
+- **Verificación:** Bestiario aprobado por el usuario en el chat
 
 ### R002-T008 · Ficha: formato, carga y validación
 
@@ -102,9 +102,9 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/fiche.py`, `creatures/fichas/meadow_common.toml`, `creatures/tests/test_fiche.py`
 - **Aceptación:**
-  - Una ficha describe medidas en studs, anatomía, paleta, huesos, postura de dormir y animaciones
-  - Una ficha con un valor imposible se rechaza nombrando el campo
-  - La ficha de la Meadow Snoozer carga
+  - La ficha de la Snoozer carga: TOML con volúmenes, huesos, materiales y postura (D75)
+  - Un hueso o volumen con espejo se desdobla en izquierdo y derecho
+  - Un valor imposible lanza FicheError con la ruta del campo: tamaño 0, hueso desconocido, forma sin sus huesos, más de 16 colores, noveno hueso, tercera pieza que brilla, clave desconocida
 - **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde
 
 ### R002-T009 · Esculpido: de volúmenes a ladrillos
@@ -113,32 +113,34 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/sculpt.py`, `creatures/tests/test_sculpt.py`
 - **Aceptación:**
-  - Volúmenes redondeados que se funden dan una rejilla de ladrillos
-  - Cuatro formas de cuerpo: cuadrúpedo, bípedo, reptante y masa sin patas
-  - Los ladrillos sueltos se eliminan y se avisa de cuántos
-  - La resolución de la rejilla cambia detalle por peso
+  - Los volúmenes se funden con una unión suave y se convierten en ladrillos simétricos
+  - Los ladrillos sueltos se eliminan y se cuentan
+  - Cada ladrillo sabe su volumen más cercano
+  - Con una pose se mueven los volúmenes de cada hueso; con coarse=2 sale el nivel lejano (D76)
 - **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde
 
 ### R002-T010 · Color y tacos
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T009
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `creatures/gen/paint.py`, `creatures/tests/test_paint.py`
+- **Alcance:** `creatures/gen/paint.py`, `creatures/gen/mesh.py`, `creatures/tests/test_paint.py`, `creatures/tests/test_mesh.py`
 - **Aceptación:**
-  - Paleta de 16 colores como máximo, con un papel fijo por tono
-  - Un rasgo que brilla por criatura; ojos cerrados dormida y de un solo color brillante despierta
-  - Cuerpos de tonos naturales y apagados; el color vivo solo en el brillo
+  - Cada ladrillo toma el material de su volumen y el tono de cómo está expuesto: claro arriba, sombra debajo
+  - Un volumen de pintura cambia el color sin añadir ladrillos
+  - Lo que brilla tiene un solo color; la paleta no pasa de 16
+  - Un taco por ladrillo (D74)
 - **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde
 
 ### R002-T011 · Huesos y piezas
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T009
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `creatures/gen/bones.py`, `creatures/tests/test_bones.py`
+- **Alcance:** `creatures/gen/bones.py`, `creatures/gen/mesh.py`, `creatures/tests/test_bones.py`
 - **Aceptación:**
-  - Cada ladrillo va al hueso que le toca según la ficha
-  - Un hueso sin ladrillos se rechaza con su nombre
-  - Las piezas caben en el presupuesto medido en S1
+  - Cada ladrillo va al hueso de su volumen más cercano
+  - Una pieza por hueso, medida desde su pivote
+  - La pieza hija repite una capa de su padre en la articulación (D66)
+  - Un hueso sin ladrillos lanza EmptyPiece con su nombre
 - **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde
 
 ### R002-T012 · Animaciones
@@ -147,79 +149,85 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/clips.py`, `creatures/tests/test_clips.py`
 - **Aceptación:**
-  - Sleep, Stir, Awake, Idle, Walk y Run como funciones del tiempo a 30 fotogramas por segundo
-  - Cuatro posturas de dormir; dormir respira, ronca y a veces se sacude
-  - Todas en bucle salvo Awake; los bucles cierran sin salto
+  - Seis animaciones como datos, con una clave cada 1/15 s (D77); solo Awake suena una vez
+  - Cuatro posturas de dormir distintas; Sleep respira, ronca con burbuja y oculta los ojos
+  - El cuadrúpedo anda en diagonales y ningún giro pasa de 75°
+  - Una forma de cuerpo sin animaciones todavía se rechaza nombrando el campo (D78)
 - **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde
 
 ### R002-T013 · Vista previa: lámina, GIF y retrato
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T010, R002-T012
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T010, R002-T012, R002-T014
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/gen/bpy_preview.py`, `creatures/tests/test_sheet.py`
+- **Alcance:** `creatures/gen/bpy_preview.py`, `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/tests/test_sheet.py`, `creatures/tests/test_preview.py`
 - **Aceptación:**
-  - Lámina con frente, lado, detrás, tres cuartos y primeros planos, junto a una figura de tamaño de personaje
-  - Un GIF por animación y uno dando la vuelta completa
-  - Un retrato limpio por criatura
-  - Sin contorno negro: la lámina enseña lo que verá el jugador
-- **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde
+  - Lámina con seis vistas, figura de escala y medidas; sin contorno (D36)
+  - Vuelta completa, un GIF por animación y retrato
+  - Modo silueta en gris para la segunda puerta
+  - Un render que falla no deja archivos
+- **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde; lámina gris de prueba mirada
 
 ### R002-T014 · Comprobaciones y regresión
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T011
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T011, R002-T012
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `creatures/gen/checks.py`, `creatures/tests/test_checks.py`
+- **Alcance:** `creatures/gen/checks.py`, `creatures/gen/pipeline.py`, `creatures/tests/test_checks.py`
 - **Aceptación:**
-  - Mide altura frente al personaje, proporción cabeza/cuerpo, colores, triángulos y piezas
-  - Una criatura por encima del presupuesto se rechaza con las cifras antes de pintar
-  - Una criatura aprobada que deja de generarse idéntica se reporta como regresión
+  - pipeline.build lleva de la ficha a rejilla, piezas, mallas lejanas y animaciones
+  - check devuelve cada problema con su cifra y su tope: triángulos, caja, cabeza, ojos, brillo, pies y ladrillos sueltos
+  - identity es estable y cambia con un ladrillo; una criatura aprobada que cambia se nombra (D60)
 - **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde
 
 ### R002-T015 · Exportación y subida
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T013, R002-T014
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `creatures/gen/luau.py`, `creatures/gen/cli.py`, `creatures/gen/upload.py`, `creatures/tests/test_luau.py`
+- **Alcance:** `creatures/gen/luau.py`, `creatures/gen/cli.py`, `creatures/gen/__main__.py`, `creatures/gen/bpy_export.py`, `creatures/tests/test_luau.py`, `creatures/tests/test_cli.py`, `src/shared/Types/Creature.luau`, `creatures/README.md`
 - **Aceptación:**
-  - Un comando lleva de la ficha a las mallas, los módulos de datos y las imágenes
-  - Los módulos de datos son Luau estricto y pasan la puerta
-  - Las mallas se suben a Roblox y sus identificadores quedan en los datos
-- **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check` completo
+  - py -m gen con check, silhouette, preview, export, approve y luau
+  - Nada se pinta ni se exporta si check da problemas
+  - Cada versión va a su carpeta v<NN>, con la anterior al lado (D43)
+  - El módulo de datos generado es Luau estricto, congelado y determinista
+  - La subida con el MCP de Studio está escrita en el README (D80)
+- **Verificación:** `py -m unittest discover -s creatures/tests -t creatures -v` en verde; `lune run tools/check -- --fast` sobre un módulo generado
 
 ### R002-T016 · Dibujante de criaturas del cliente
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T015
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `src/shared/Types/Creature.luau`, `src/shared/Config/Creatures/`, `src/client/Controllers/CreatureView/`, `tests/client/Controllers/CreatureView/`
+- **Alcance:** `src/shared/Rules/CreaturePose.luau`, `src/shared/Config/CreatureView.luau`, `src/server/Services/CreatureTemplates.luau`, `src/client/Controllers/CreatureView/`, `src/client/Controllers/BeastView/init.luau`, `src/shared/Types/ClientContext.luau`, `tests/`, `specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md`
 - **Aceptación:**
-  - Dibuja una criatura con sus piezas y la mueve con los datos de cada animación
-  - El cambio entre dos animaciones se funde en 0,2 s
-  - De lejos o en Low, una pieza con la pose congelada
-  - Las especies sin datos siguen dibujándose como hoy
-- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
+  - Comprobado en el lugar de pruebas del juego que una malla del grupo carga (D71) y aclarado D72
+  - El servidor crea las plantillas y el cliente las clona (D79)
+  - Dos niveles de dibujo con cambio a 60 studs y margen; como mucho 40 animadas; un BulkMoveTo por fotograma
+  - Fundido de 0,2 s entre animaciones
+  - Una especie sin plantillas, o cuya malla falla, se dibuja con bloques y sin errores
+  - Una criatura con datos no lleva Zzz (D30)
+- **Verificación:** `lune run tools/check` completo; visto en Studio con captura
 
 ### R002-T017 · Skill creature-generator
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T015
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
-- **Alcance:** `.claude/skills/creature-generator/`, `creatures/rounds.md`, `AGENTS.md`
+- **Alcance:** `.claude/skills/creature-generator/SKILL.md`, `creatures/rules.md`, `creatures/rounds.md`, `AGENTS.md`
 - **Aceptación:**
-  - La skill cubre pedir ideas o partir de una referencia, escribir la ficha, generar, revisar y pasar las tres puertas
-  - Lleva las reglas de aspecto vigentes y la lista de lo rechazado
-  - Registro de rondas por criatura
-  - Escrita con superpowers:writing-skills y probada con casos; AGENTS.md apunta a ella
-- **Verificación:** Casos de la skill pasados
+  - La skill cubre petición, tres puertas, órdenes, revisión de la lámina, subida y correcciones
+  - creatures/rules.md con las reglas de aspecto y la lista de lo rechazado
+  - creatures/rounds.md registra las rondas por criatura (D45)
+  - Puntero en AGENTS.md (D10)
+- **Verificación:** Casos de prueba de la skill según superpowers:writing-skills
 
 ### R002-T018 · Meadow Snoozer
 
 - **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T007, R002-T016, R002-T017
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
-- **Alcance:** `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `src/shared/Config/Creatures/`
+- **Alcance:** `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
-  - Silueta en gris aprobada por el usuario (segunda puerta)
+  - Silueta en gris aprobada por el usuario (segunda puerta), con las articulaciones juzgadas (D66)
   - Versión con color y animaciones aprobada por el usuario (tercera puerta)
-  - Subida a Roblox y vista dormida dentro del juego dentro de su presupuesto
-- **Verificación:** `lune run tools/check` completo; captura en el juego enviada al usuario
+  - Subida a Roblox y vista dormida dentro del juego, dentro de los topes de D67
+  - Rondas anotadas
+- **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
 
 ### R002-T019 · Cierre de S2
 
@@ -227,9 +235,9 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `specs/002-generador-de-criaturas/acceptance-evidence.md`
 - **Aceptación:**
-  - Puerta completa en main y pruebas del generador en verde
-  - Evidencia de la Snoozer: lámina, GIF, medidas y captura en el juego
-  - Pendientes clasificados
+  - Revisión con contexto limpio hecha y lo importante corregido
+  - Puerta completa en main
+  - Evidencia de S2 y lo que quede pendiente
 - **Verificación:** Entrada de S2 en acceptance-evidence.md
 
 ### R002-T020 · Plan detallado de S3

@@ -292,7 +292,7 @@ triángulos máximos por criatura, distancia de cambio de nivel, y la forma de t
 
 ## S2 · Meadow Snoozer
 
-Fichas de tarea; sus pasos se escriben en R002-T006 con lo que mida S1.
+Fichas de tarea. Sus archivos, interfaces y pasos están en [plan-s2.md](plan-s2.md), escrito en R002-T006 con lo que midió S1.
 
 | Tarea | Qué entrega | Depende de |
 |---|---|---|
@@ -303,8 +303,8 @@ Fichas de tarea; sus pasos se escriben en R002-T006 con lo que mida S1.
 | R002-T010 · Color y tacos | `paint.py`: paleta corta con un papel por tono, brillo, ojos (D14, D37, D38) | R002-T009 |
 | R002-T011 · Huesos y piezas | `bones.py`: cada ladrillo a su hueso; piezas dentro del presupuesto medido | R002-T009 |
 | R002-T012 · Animaciones | `clips.py`: las seis animaciones como funciones del tiempo y sus datos; cuatro posturas de dormir (D30, D39, D57) | R002-T011 |
-| R002-T013 · Vista previa | `preview.py` y `sheet.py`: lámina, GIF por animación, vuelta completa, figura de escala y retrato (D20, D40, D50) | R002-T010, R002-T012 |
-| R002-T014 · Comprobaciones y regresión | `checks.py`: reglas medibles, presupuesto y «idéntica» (D56, D60) | R002-T011 |
+| R002-T013 · Vista previa | `preview.py` y `sheet.py`: lámina, GIF por animación, vuelta completa, figura de escala y retrato (D20, D40, D50) | R002-T010, R002-T012, R002-T014 |
+| R002-T014 · Comprobaciones y regresión | `checks.py`: reglas medibles, presupuesto y «idéntica» (D56, D60) | R002-T011, R002-T012 |
 | R002-T015 · Exportación y subida | `luau.py` y `cli.py`: un comando de la ficha a los archivos del juego, y la subida a Roblox (D62) | R002-T013, R002-T014 |
 | R002-T016 · Dibujante de criaturas del cliente | `CreatureView`: piezas, animación con fundido de 0,2 s y dos niveles de dibujo; sustituye a `BeastBlocks` para las especies con datos (D53, D61) | R002-T015 |
 | R002-T017 · Skill `creature-generator` | La skill, el registro de rondas por criatura y el puntero en `AGENTS.md` (D10, D44, D45) | R002-T015 |
