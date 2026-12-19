@@ -701,6 +701,9 @@ rx = 70.0
 [sleep_pose.LegBR]
 rx = 70.0
 
+# Where the snore bubble grows: the right nostril, high on the disc of the nose. Asleep the nose
+# is turned to the ground between the front legs, and a bubble from the middle of it grows under
+# the head; from this nostril it comes out beside the muzzle, clear of the head and the horn.
 [points.snout]
 bone = "Head"
-at = [0.0, 2.0, -3.42]
+at = [0.15, 2.2, -3.45]
