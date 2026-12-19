@@ -5,14 +5,12 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from gen import checks, fiche
+from gen import fiche, mesh, pipeline, reduce, smooth
 from gen.fiche import Bone, Fiche, Material, Volume
 
 # The creatures of the tests are small on purpose: a few bricks are quick to build and easy to
-# reason about. The floor of detail is checked by its own test.
-checks.MIN_BRICKS_LONG = 0
-# A fiche that is loaded gets this many cells along its longest side, and not the 128 of a real
-# creature: the test quadruped, 3 studs long, has cells of 0.1875.
+# reason about. A fiche that is loaded gets this many cells along its longest side, and not the
+# 128 of a real creature: the test quadruped, 3 studs long, has cells of 0.1875.
 fiche.CELLS_LONG = 16
 
 # A small quadruped that loads: the tests below break one thing of it at a time.
@@ -105,6 +103,31 @@ def quadruped(text: str = VALID) -> Fiche:
         path = Path(tmp) / "test_beast.toml"
         path.write_text(text, encoding="utf-8")
         return fiche.load(path)
+
+
+def fake_reduce(build: pipeline.Build) -> reduce.Reduced:
+    """What `reduce.reduce` gives, without Blender: every shell with flat faces, cut to its budget.
+
+    The cut keeps the first triangles and drops the rest, so the meshes are open: they are good
+    to count and to measure, not to look at.
+    """
+
+    def cut(shell: smooth.Shell, most: int) -> mesh.Mesh:
+        built = smooth.as_mesh(shell)
+        return mesh.Mesh(
+            positions=built.positions[: 3 * most],
+            normals=built.normals[: 3 * most],
+            colors=built.colors[: 3 * most],
+            uvs=built.uvs[: 3 * most],
+            triangles=built.triangles[:most],
+        )
+
+    budgets, far = reduce.budgets(build), reduce.far_budget(build.fiche)
+    return reduce.Reduced(
+        pieces={piece.name: cut(piece.shell, budgets[piece.name]) for piece in build.pieces},
+        far_sleep=cut(build.far_sleep, far),
+        far_stand=cut(build.far_stand, far),
+    )
 
 
 FUR = Material("fur", (100, 100, 100), False)

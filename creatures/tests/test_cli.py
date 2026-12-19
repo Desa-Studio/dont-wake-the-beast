@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gen import blender, checks, cli, preview
+from gen import blender, checks, cli, preview, reduce, smooth
 
-from .helpers import VALID
+from .helpers import VALID, fake_reduce
 
 TOO_SMALL = VALID.replace("size = [2.0, 2.0, 3.0]", "size = [1.0, 2.0, 3.0]")
 
@@ -21,6 +21,10 @@ class Cli(unittest.TestCase):
         self.game = Path(tmp.name) / "game"
         (self.root / "fichas").mkdir(parents=True)
         self.write(VALID)
+        # The commands reduce the meshes in Blender: here they are cut to their budgets instead.
+        reducing = mock.patch.object(reduce, "reduce", side_effect=fake_reduce)
+        self.reduce = reducing.start()
+        self.addCleanup(reducing.stop)
 
     def write(self, text: str) -> None:
         (self.root / "fichas" / "test_beast.toml").write_text(text, encoding="utf-8")
@@ -48,6 +52,25 @@ class Cli(unittest.TestCase):
         code, printed = self.run_cli("check", "test_beast")
         self.assertEqual(code, 1)
         self.assertIn("fits_size", printed)
+
+    def test_check_judges_the_reduced_meshes(self):
+        self.assertEqual(self.run_cli("check", "test_beast")[0], 0)
+        self.reduce.assert_called_once()
+
+        def unreduced(build):
+            made = fake_reduce(build)
+            return reduce.Reduced(made.pieces, made.far_sleep, smooth.as_mesh(build.far_stand))
+
+        self.reduce.side_effect = unreduced
+        code, printed = self.run_cli("check", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertIn("triangles_far", printed)
+
+    def test_a_failed_reduction_is_told_in_a_line(self):
+        self.reduce.side_effect = blender.BlenderFailed("boom while reducing")
+        code, printed = self.run_cli("check", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertEqual(printed.strip(), "test_beast: boom while reducing")
 
     def test_a_fiche_that_does_not_load_is_named_by_its_field(self):
         self.write(VALID.replace('sleep = "curl"', 'sleep = "flying"'))
@@ -86,6 +109,7 @@ class Cli(unittest.TestCase):
         stored = json.loads((approved / "identity.json").read_text(encoding="utf-8"))
         self.assertEqual(stored["version"], 1)
         self.assertEqual(len(stored["identity"]), 64)
+        self.assertEqual(stored["style"], checks.STYLE)
 
     def test_approve_refuses_a_silhouette(self):
         with mock.patch.object(preview, "render", side_effect=self.fake_render):
@@ -103,6 +127,14 @@ class Cli(unittest.TestCase):
         code, printed = self.run_cli("check", "test_beast", "--all")
         self.assertEqual(code, 1)
         self.assertIn("test_beast is no longer what was approved", printed)
+
+    def test_check_all_passes_with_an_approved_creature_of_the_voxel_style(self):
+        old = self.root / "approved" / "old_beast"
+        old.mkdir(parents=True)
+        (old / "identity.json").write_text(json.dumps({"identity": "x", "version": 6, "grey": False}), encoding="utf-8")
+        code, printed = self.run_cli("check", "test_beast", "--all")
+        self.assertEqual(code, 0)
+        self.assertNotIn("no longer what was approved", printed)
 
     def test_luau_writes_the_module_and_the_index(self):
         self.approve_a_preview()

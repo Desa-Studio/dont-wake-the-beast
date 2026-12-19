@@ -10,12 +10,11 @@ from pathlib import Path
 import numpy as np
 
 from . import fiche as fiches
-from . import mesh, pipeline, smooth
+from . import mesh, pipeline, reduce
 
-# Starting caps, not measured on a phone (decisions D67 and D91 of spec 002).
-MAX_TRIS_NEAR, MAX_TRIS_FAR = 16000, 2500
-# The fewest bricks along the longest side: under it a creature reads as a few big blocks.
-MIN_BRICKS_LONG = 50
+# The most triangles of any creature: its near pieces together, and each of its far meshes. Not
+# measured on a phone (decision D109 of spec 002). A creature has a ceiling of its own under them.
+MAX_TRIS_NEAR, MAX_TRIS_FAR = fiches.MAX_TRIS, reduce.MAX_FAR_TRIS
 # Shares of bricks. A big head and big eyes read as cute; the vivid colour is kept scarce.
 MAX_HEAD_SHARE, MAX_EYE_SHARE, MAX_GLOW_SHARE = 0.45, 0.04, 0.10
 # How far from the ground, in studs, the lowest brick of a standing creature may be.
@@ -24,6 +23,8 @@ GROUND = 0.05
 # so that it passes only when its lowest brick stands on the ground.
 GROUND_ASLEEP_BRICKS = 0.5
 IDENTITY_FILE = "identity.json"
+# The mark of the style in an identity.json. One without it is of the voxel style (decision D113).
+STYLE = "lowpoly"
 
 
 @dataclass(frozen=True)
@@ -41,8 +42,12 @@ def _bricks(build: pipeline.Build, bone: str) -> int:
     return int((build.grid.occ & (build.grid.bone == names.index(bone))).sum())
 
 
-def check(build: pipeline.Build) -> list[Problem]:
-    """Every measurable rule the creature breaks, with its figure and its limit."""
+def check(build: pipeline.Build, reduced: reduce.Reduced) -> list[Problem]:
+    """Every measurable rule the creature breaks, with its figure and its limit.
+
+    The triangles are counted on the reduced meshes, which are what the game draws. The rest is
+    measured on the grid and on the far shell asleep.
+    """
     found: list[Problem] = []
 
     def over(rule: str, value: float, limit: float, what: str) -> None:
@@ -50,20 +55,20 @@ def check(build: pipeline.Build) -> list[Problem]:
             found.append(Problem(rule, value, limit, f"{what}: {value:g}, and the limit is {limit:g}"))
 
     fiche, grid = build.fiche, build.grid
-    near = sum(mesh.triangle_count(smooth.as_mesh(piece.shell)) for piece in build.pieces)
-    over("triangles_near", near, MAX_TRIS_NEAR, "triangles of the pieces")
-    for name, far in (("asleep", build.far_sleep), ("standing", build.far_stand)):
-        over("triangles_far", mesh.triangle_count(smooth.as_mesh(far)), MAX_TRIS_FAR, f"triangles of the far mesh {name}")
+    near = sum(mesh.triangle_count(piece) for piece in reduced.pieces.values())
+    ceiling, whose = fiche.triangles, "the ceiling of its fiche"
+    if MAX_TRIS_NEAR < ceiling:
+        ceiling, whose = MAX_TRIS_NEAR, "the cap of every creature"
+    over("triangles_near", near, ceiling, f"triangles of the pieces, against {whose}")
+    far_ceiling = min(reduce.far_budget(fiche), MAX_TRIS_FAR)
+    for name, far in (("asleep", reduced.far_sleep), ("standing", reduced.far_stand)):
+        over("triangles_far", mesh.triangle_count(far), far_ceiling, f"triangles of the far mesh {name}")
 
     where = np.argwhere(grid.occ)
     side = grid.studs_per_brick
     spans = (where.max(axis=0) + 1 - where.min(axis=0)) * side
     for axis, name in enumerate(("width", "height", "length")):
         over("fits_size", float(spans[axis]), fiche.size[axis] + side, f"{name} in studs")
-    longest = int((where.max(axis=0) + 1 - where.min(axis=0)).max())
-    if longest < MIN_BRICKS_LONG:
-        found.append(Problem("detail", longest, MIN_BRICKS_LONG,
-                             f"{longest} bricks along its longest side, and it needs {MIN_BRICKS_LONG}: use smaller bricks"))  # fmt: skip
 
     body, head, eyes = _bricks(build, "Body"), _bricks(build, "Head"), _bricks(build, "Eyes")
     if head and body:
@@ -87,7 +92,11 @@ def check(build: pipeline.Build) -> list[Problem]:
 
 
 def identity(build: pipeline.Build) -> str:
-    """A fingerprint of the bricks and of the clips: what «the same creature» means (decision D60)."""
+    """A fingerprint of the sculpted fiche: what «the same creature» means (decision D112).
+
+    Its bricks, its bones, its ceiling of triangles and its clips. The triangles of its meshes
+    are not in it: what another Blender reduces in another way is the same creature.
+    """
     digest = hashlib.sha256()
     grid = build.grid
 
@@ -100,16 +109,12 @@ def identity(build: pipeline.Build) -> str:
         return (np.round(np.asarray(values, dtype=np.float64), 4) + 0.0).tobytes()
 
     fiche = build.fiche
-    feed(fiche.id, fiche.body, fiche.size, fiche.bones, sorted(fiche.points.items()))
-    if fiche.sleep_pose:
-        # Fed only when there is one, so that the creatures approved before it keep their identity.
-        feed(sorted(fiche.sleep_pose.items()))
+    feed(fiche.id, fiche.body, fiche.size, fiche.bones, sorted(fiche.points.items()), fiche.triangles)
+    feed(sorted(fiche.sleep_pose.items()))
     feed(grid.occ.shape, np.packbits(grid.occ).tobytes(), grid.color[grid.occ].tobytes())
     feed(grid.bone[grid.occ].tobytes(), grid.palette, grid.bones, grid.studs_per_brick, grid.origin)
     for piece in build.pieces:
-        feed(piece.name, piece.bricks, piece.glow, len(smooth.as_mesh(piece.shell).triangles))
-    for far in (build.far_sleep, build.far_stand):
-        feed(len(far.triangles), rounded(far.positions.min(axis=0)), rounded(far.positions.max(axis=0)))
+        feed(piece.name, piece.bricks, piece.glow)
     for name, clip in build.clips.items():
         feed(name, clip.seconds, clip.loop, clip.hidden)
         for bone in sorted(clip.tracks):
@@ -119,17 +124,26 @@ def identity(build: pipeline.Build) -> str:
     return digest.hexdigest()
 
 
-def regressions(approved: Path, fichas: Path) -> list[str]:
-    """The approved creatures whose fiche no longer builds what was approved."""
-    changed = []
+def regressions(approved: Path, fichas: Path) -> tuple[list[str], list[str]]:
+    """The approved creatures whose fiche no longer builds what was approved, and the pending ones.
+
+    A creature approved in the voxel style is pending its low poly version: it is in the second
+    list and never in the first, whatever its fiche builds today (decision D113).
+    """
+    changed, pending = [], []
     for stored in sorted(approved.glob(f"*/{IDENTITY_FILE}")):
         creature = stored.parent.name
         try:
-            expected = json.loads(stored.read_text(encoding="utf-8"))["identity"]
-            same = identity(pipeline.build(fiches.load(fichas / f"{creature}.toml"))) == expected
+            kept = json.loads(stored.read_text(encoding="utf-8"))
+            if not isinstance(kept, dict):
+                raise ValueError(f"{stored} does not say what was approved")
+            if kept.get("style") != STYLE:
+                pending.append(creature)
+                continue
+            same = identity(pipeline.build(fiches.load(fichas / f"{creature}.toml"))) == kept["identity"]
         except (OSError, ValueError, KeyError):
             # A fiche that is gone or no longer builds is not what was approved either.
             same = False
         if not same:
             changed.append(creature)
-    return changed
+    return changed, pending

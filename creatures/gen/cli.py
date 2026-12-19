@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, smooth, stud
+from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce, smooth, stud
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
@@ -84,12 +84,18 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     except (fiches.FicheError, FileNotFoundError, mesh.EmptyPiece) as error:
         print(f"{creature}: {error}")
         return 1
-    problems = checks.check(build)
+    try:
+        reduced = reduce.reduce(build)
+    except blender.BlenderFailed as error:
+        print(f"{creature}: {error}")
+        return 1
+    problems = checks.check(build, reduced)
     for problem in problems:
         print(f"{creature}: {problem.rule}: {problem.message}")
 
     if args.command == "check":
-        changed = checks.regressions(root / "approved", root / "fichas") if args.all else []
+        # The second list, the creatures approved in the voxel style, does not fail the check.
+        changed, _ = checks.regressions(root / "approved", root / "fichas") if args.all else ([], [])
         for other in changed:
             print(f"{other} is no longer what was approved: its fiche or the generator changed")
         if not problems and not changed:
@@ -152,7 +158,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         print(f"{creature}: {error}")
         return 1
     # What was painted, so that `approve` can tell a fiche that changed afterwards.
-    painted = {"identity": identity, "version": version, "grey": grey}
+    painted = {"identity": identity, "version": version, "grey": grey, "style": checks.STYLE}
     (folder / checks.IDENTITY_FILE).write_text(json.dumps(painted, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {made.sheet.parent}")
     return 0

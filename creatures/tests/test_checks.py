@@ -1,12 +1,13 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from gen import checks, clips, pipeline, smooth
+from gen import checks, clips, fiche as fiches, pipeline, reduce, smooth
 
-from .helpers import VALID, glowing, quadruped
+from .helpers import VALID, fake_reduce, glowing, quadruped
 
 EYES = """
 [[bone]]
@@ -26,8 +27,22 @@ material = "spark"
 WITH_EYES = VALID.replace('[[bone]]\nname = "Body"', '[materials.spark]\nmain = "#FFCC00"\nglow = true\n\n[[bone]]\nname = "Body"', 1) + EYES
 
 
+VOXEL = 'studs_per_brick = 0.1\n' + VALID
+
+
 def rules(problems) -> set[str]:
     return {problem.rule for problem in problems}
+
+
+def checked(text: str = VALID) -> list[checks.Problem]:
+    """The problems of a fiche, with its meshes cut to their budgets without Blender."""
+    built = pipeline.build(quadruped(text))
+    return checks.check(built, fake_reduce(built))
+
+
+def halved(shell: smooth.Shell) -> smooth.Shell:
+    """A shell with every other triangle of it."""
+    return replace(shell, triangles=shell.triangles[::2], colors=shell.colors[::2], outer=shell.outer[::2])
 
 
 class Build(unittest.TestCase):
@@ -54,51 +69,86 @@ class Build(unittest.TestCase):
 
 class Check(unittest.TestCase):
     def test_a_small_creature_has_no_problems(self):
-        self.assertEqual(checks.check(pipeline.build(quadruped())), [])
+        self.assertEqual(checked(), [])
 
-    def test_too_many_triangles_give_the_count_and_the_limit(self):
+    def test_the_caps_are_the_ones_of_the_fiche_and_of_the_reduction(self):
+        self.assertEqual((checks.MAX_TRIS_NEAR, checks.MAX_TRIS_FAR), (8000, 1000))
+        self.assertEqual((checks.MAX_TRIS_NEAR, checks.MAX_TRIS_FAR), (fiches.MAX_TRIS, reduce.MAX_FAR_TRIS))
+
+    def test_a_creature_over_its_own_ceiling_is_a_problem(self):
         built = pipeline.build(quadruped())
+        made = fake_reduce(built)
+        # One piece as it was sculpted, not reduced: alone it has more triangles than the ceiling.
+        heavy = replace(made, pieces={**made.pieces, "Body": smooth.as_mesh(built.pieces[0].shell)})
+        count = sum(len(piece.triangles) for piece in heavy.pieces.values())
+        self.assertGreater(count, built.fiche.triangles)
+        problem = next(p for p in checks.check(built, heavy) if p.rule == "triangles_near")
+        self.assertEqual(problem.value, count)
+        self.assertEqual(problem.limit, 800)
+        self.assertIn(str(count), problem.message)
+        self.assertIn("800", problem.message)
+
+    def test_a_creature_over_the_cap_is_a_problem(self):
+        built = pipeline.build(quadruped())
+        made = fake_reduce(built)
+        count = sum(len(piece.triangles) for piece in made.pieces.values())
+        self.assertNotIn("triangles_near", rules(checks.check(built, made)))
+        # Under the ceiling of its fiche, and over the most any creature may have.
         with mock.patch.object(checks, "MAX_TRIS_NEAR", 10):
-            problem = next(p for p in checks.check(built) if p.rule == "triangles_near")
-        self.assertEqual(problem.value, sum(len(piece.shell.triangles) for piece in built.pieces))
+            problem = next(p for p in checks.check(built, made) if p.rule == "triangles_near")
+        self.assertEqual(problem.value, count)
         self.assertEqual(problem.limit, 10)
         self.assertIn("10", problem.message)
 
     def test_a_heavy_far_mesh_is_a_problem(self):
-        with mock.patch.object(checks, "MAX_TRIS_FAR", 10):
-            self.assertIn("triangles_far", rules(checks.check(pipeline.build(quadruped()))))
-
-    def test_a_creature_of_few_bricks_is_a_problem(self):
         built = pipeline.build(quadruped())
-        with mock.patch.object(checks, "MIN_BRICKS_LONG", 20):
-            problem = next(p for p in checks.check(built) if p.rule == "detail")
-        self.assertLess(problem.value, 20)
-        self.assertEqual(problem.limit, 20)
-        with mock.patch.object(checks, "MIN_BRICKS_LONG", 10):
-            self.assertNotIn("detail", rules(checks.check(built)))
+        made = fake_reduce(built)
+        budget = reduce.far_budget(built.fiche)
+        heavy = replace(made, far_stand=smooth.as_mesh(built.far_stand))
+        self.assertGreater(len(heavy.far_stand.triangles), budget)
+        found = [p for p in checks.check(built, heavy) if p.rule == "triangles_far"]
+        self.assertEqual([(p.value, p.limit) for p in found], [(len(heavy.far_stand.triangles), budget)])
+        self.assertIn("standing", found[0].message)
+        with mock.patch.object(checks, "MAX_TRIS_FAR", 10):
+            self.assertEqual([p.limit for p in checks.check(built, made) if p.rule == "triangles_far"], [10, 10])
+
+    def test_the_triangles_counted_are_the_ones_of_the_reduced_meshes(self):
+        # The shells of the test creature have more triangles than its ceiling before they are
+        # reduced: they are not what is counted.
+        built = pipeline.build(quadruped())
+        self.assertGreater(sum(len(piece.shell.triangles) for piece in built.pieces), built.fiche.triangles)
+        self.assertGreater(len(built.far_stand.triangles), reduce.far_budget(built.fiche))
+        self.assertEqual(checks.check(built, fake_reduce(built)), [])
+
+    def test_there_is_no_floor_of_bricks(self):
+        # The test creature is 16 cells long: its detail is not counted in cells.
+        built = pipeline.build(quadruped())
+        self.assertLess(max(built.grid.occ.shape), 50)
+        self.assertNotIn("detail", rules(checks.check(built, fake_reduce(built))))
+        self.assertFalse(hasattr(checks, "MIN_BRICKS_LONG"))
 
     def test_a_big_head_is_a_problem(self):
         text = VALID.replace("radii = [0.45, 0.4, 0.45]", "radii = [0.9, 0.9, 0.9]")
-        self.assertIn("head_share", rules(checks.check(pipeline.build(quadruped(text)))))
+        self.assertIn("head_share", rules(checked(text)))
 
     def test_big_eyes_are_a_problem(self):
-        self.assertIn("eye_share", rules(checks.check(pipeline.build(quadruped(WITH_EYES)))))
+        self.assertIn("eye_share", rules(checked(WITH_EYES)))
 
     def test_a_creature_out_of_its_box_is_a_problem(self):
         text = VALID.replace("size = [2.0, 2.0, 3.0]", "size = [1.0, 2.0, 3.0]")
-        problem = next(p for p in checks.check(pipeline.build(quadruped(text))) if p.rule == "fits_size")
+        problem = next(p for p in checked(text) if p.rule == "fits_size")
         self.assertGreater(problem.value, problem.limit)
 
     def test_feet_off_the_ground_are_a_problem(self):
         text = VALID.replace("b = [-0.5, 0.2, -0.7]", "b = [-0.5, 0.6, -0.7]").replace("b = [-0.5, 0.2, 0.7]", "b = [-0.5, 0.6, 0.7]")
-        self.assertIn("feet_on_ground", rules(checks.check(pipeline.build(quadruped(text)))))
+        self.assertIn("feet_on_ground", rules(checked(text)))
 
     def test_a_creature_that_sleeps_under_the_ground_is_a_problem(self):
-        self.assertNotIn("sleeps_on_ground", rules(checks.check(pipeline.build(quadruped()))))
+        self.assertNotIn("sleeps_on_ground", rules(checked()))
         sunk = clips.posture(quadruped())
         sunk["Body"][4] -= 1.5
         with mock.patch.object(clips, "posture", return_value=sunk):
-            problem = next(p for p in checks.check(pipeline.build(quadruped())) if p.rule == "sleeps_on_ground")
+            problem = next(p for p in checked() if p.rule == "sleeps_on_ground")
         self.assertLess(problem.value, -1.0)
 
     def test_a_creature_that_sleeps_in_the_air_is_a_problem(self):
@@ -106,13 +156,13 @@ class Check(unittest.TestCase):
         # The far bricks of the test creature are half a stud: it has to float by more than that.
         floating["Body"][4] += 0.8
         with mock.patch.object(clips, "posture", return_value=floating):
-            problem = next(p for p in checks.check(pipeline.build(quadruped())) if p.rule == "sleeps_on_ground")
+            problem = next(p for p in checked() if p.rule == "sleeps_on_ground")
         self.assertGreater(problem.value, 0.0)
 
     def test_loose_bricks_are_a_problem(self):
         text = VALID + '\n[[volume]]\nname = "crumb"\nbone = "Body"\nshape = "ellipsoid"\na = [0.0, 1.2, 1.35]\nradii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'
         text = text.replace("a = [0.0, 1.2, 1.35]", "a = [0.0, 1.6, 1.45]")
-        self.assertIn("loose_bricks", rules(checks.check(pipeline.build(quadruped(text)))))
+        self.assertIn("loose_bricks", rules(checked(text)))
 
 
 class Identity(unittest.TestCase):
@@ -140,28 +190,84 @@ class Identity(unittest.TestCase):
         other_body = quadruped(VALID.replace("body = [1.5, 1.5, 2.5]", "body = [1.5, 1.5, 2.4]"))
         self.assertNotEqual(first, checks.identity(pipeline.build(other_body)))
 
+    def test_identity_does_not_change_with_the_reduced_meshes(self):
+        # It is told from the build alone, and not by the triangles of its shells either: another
+        # Blender, or another way of smoothing, makes the same creature.
+        built = pipeline.build(quadruped())
+        thinner = replace(
+            built,
+            pieces=tuple(replace(piece, shell=halved(piece.shell)) for piece in built.pieces),
+            far_sleep=halved(built.far_sleep),
+            far_stand=halved(built.far_stand),
+        )
+        self.assertNotEqual(len(thinner.far_stand.triangles), len(built.far_stand.triangles))
+        self.assertEqual(checks.identity(built), checks.identity(thinner))
+
+    def test_identity_changes_with_the_ceiling_of_triangles(self):
+        other = quadruped(VALID.replace("triangles = 800", "triangles = 900"))
+        self.assertNotEqual(checks.identity(pipeline.build(quadruped())), checks.identity(pipeline.build(other)))
+
+    def test_identity_changes_with_a_tip(self):
+        legs = 'b = [-0.5, 0.2, -0.7]\nradii = [0.25, 0.25, 0.25]'
+        self.assertIn(legs, VALID)
+        other = quadruped(VALID.replace(legs, legs + "\ntip = 0.05"))
+        self.assertNotEqual(checks.identity(pipeline.build(quadruped())), checks.identity(pipeline.build(other)))
+
+
+def approval(identity: str, voxel: bool = False) -> str:
+    """An identity.json: with the mark of its style, or as the voxel style wrote it, without."""
+    stored = {"identity": identity, "version": 1, "grey": False}
+    if not voxel:
+        stored["style"] = checks.STYLE
+    return json.dumps(stored)
+
+
+class Regressions(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.fichas, self.approved = Path(tmp.name) / "fichas", Path(tmp.name) / "approved"
+        self.fichas.mkdir()
+
+    def approve(self, creature: str, stored: str, fiche: str | None = None) -> Path:
+        (self.approved / creature).mkdir(parents=True)
+        if fiche is not None:
+            (self.fichas / f"{creature}.toml").write_text(fiche, encoding="utf-8")
+        path = self.approved / creature / "identity.json"
+        path.write_text(stored, encoding="utf-8")
+        return path
+
     def test_an_approved_creature_whose_fiche_no_longer_builds_is_named(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            fichas, approved = Path(tmp) / "fichas", Path(tmp) / "approved"
-            fichas.mkdir()
-            (approved / "test_beast").mkdir(parents=True)
-            (approved / "gone_beast").mkdir(parents=True)
-            (fichas / "test_beast.toml").write_text(VALID.replace('sleep = "curl"', 'sleep = "flying"'), encoding="utf-8")
-            for creature in ("test_beast", "gone_beast"):
-                (approved / creature / "identity.json").write_text(json.dumps({"identity": "x"}), encoding="utf-8")
-            self.assertEqual(checks.regressions(approved, fichas), ["gone_beast", "test_beast"])
+        self.approve("test_beast", approval("x"), VALID.replace('sleep = "curl"', 'sleep = "flying"'))
+        self.approve("gone_beast", approval("x"))
+        self.assertEqual(checks.regressions(self.approved, self.fichas), (["gone_beast", "test_beast"], []))
 
     def test_a_changed_approved_creature_is_named(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            fichas, approved = Path(tmp) / "fichas", Path(tmp) / "approved"
-            fichas.mkdir()
-            (approved / "test_beast").mkdir(parents=True)
-            (fichas / "test_beast.toml").write_text(VALID, encoding="utf-8")
-            stored = approved / "test_beast" / "identity.json"
-            stored.write_text(json.dumps({"identity": checks.identity(pipeline.build(quadruped()))}), encoding="utf-8")
-            self.assertEqual(checks.regressions(approved, fichas), [])
-            stored.write_text(json.dumps({"identity": "something else"}), encoding="utf-8")
-            self.assertEqual(checks.regressions(approved, fichas), ["test_beast"])
+        same = checks.identity(pipeline.build(quadruped()))
+        stored = self.approve("test_beast", approval(same), VALID)
+        self.assertEqual(checks.regressions(self.approved, self.fichas), ([], []))
+        stored.write_text(approval("something else"), encoding="utf-8")
+        self.assertEqual(checks.regressions(self.approved, self.fichas), (["test_beast"], []))
+
+    def test_an_approved_creature_of_the_voxel_style_is_pending(self):
+        # Its fiche is of the voxel style and no longer loads; another has no fiche left at all.
+        with self.assertRaises(fiches.FicheError):
+            quadruped(VOXEL)
+        self.approve("old_beast", approval("x", voxel=True), VOXEL.replace("test_beast", "old_beast"))
+        self.approve("lost_beast", approval("x", voxel=True))
+        self.approve("test_beast", approval("x"), VALID)
+        self.assertEqual(checks.STYLE, "lowpoly")
+        self.assertEqual(checks.regressions(self.approved, self.fichas), (["test_beast"], ["lost_beast", "old_beast"]))
+
+    def test_a_voxel_creature_whose_fiche_would_build_is_pending_all_the_same(self):
+        # What was approved is the voxel creature, whatever its fiche says today.
+        same = checks.identity(pipeline.build(quadruped()))
+        self.approve("test_beast", approval(same, voxel=True), VALID)
+        self.assertEqual(checks.regressions(self.approved, self.fichas), ([], ["test_beast"]))
+
+    def test_an_approval_that_cannot_be_read_is_named(self):
+        self.approve("test_beast", "not json", VALID)
+        self.assertEqual(checks.regressions(self.approved, self.fichas), (["test_beast"], []))
 
 
 if __name__ == "__main__":
