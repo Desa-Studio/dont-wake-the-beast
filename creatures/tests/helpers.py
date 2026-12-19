@@ -102,6 +102,16 @@ def glowing(bone: str = "") -> str:
     return text.replace("\n[[volume]]", spark + "\n[[volume]]", 1) + volume
 
 
+# VALID asleep face down: lying, its head tipped nose down until the point of a horn on it is on
+# the ground. That point is the lowest of the pose, and the folded legs lie just over the ground.
+FACE_DOWN = (
+    VALID.replace('sleep = "curl"', 'sleep = "head_on_paws"')
+    + '\n[[volume]]\nname = "horn"\nbone = "Head"\nshape = "capsule"\na = [0.0, 1.5, -1.6]\n'
+    'b = [0.0, 1.7, -2.6]\nradii = [0.15, 0.15, 0.15]\ntip = 0.05\nmaterial = "fur"\n'
+    "\n[sleep_pose.Head]\nrx = -48.0\n"
+)
+
+
 def quadruped(text: str = VALID) -> Fiche:
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "test_beast.toml"

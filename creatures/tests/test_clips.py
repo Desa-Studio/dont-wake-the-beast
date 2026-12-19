@@ -5,7 +5,7 @@ import numpy as np
 
 from gen import clips, fiche
 
-from .helpers import fiche_of, quadruped, vol
+from .helpers import FACE_DOWN, fiche_of, quadruped, vol
 
 LEGS = ("LegFL", "LegFR", "LegBL", "LegBR")
 
@@ -151,6 +151,75 @@ class Make(unittest.TestCase):
         with self.assertRaises(fiche.FicheError) as raised:
             clips.make(fiche_of([vol("ball")], plan="mass"))
         self.assertEqual(raised.exception.field, "plan")
+
+
+def keys_of(clip: clips.Clip) -> list[dict[str, np.ndarray]]:
+    """Every key of a clip: the six numbers of each bone that moves."""
+    count = round(clip.seconds * clips.FPS) + 1
+    return [{bone: values[at] for bone, values in clip.tracks.items()} for at in range(count)]
+
+
+class Asleep(unittest.TestCase):
+    """Sleep and Stir are played lying down: whatever moves, nothing of the creature goes under the ground."""
+
+    def setUp(self):
+        # It sleeps face down, on the point of the horn of its head.
+        self.fiche = quadruped(FACE_DOWN)
+        self.rest = clips.posture(self.fiche)
+        self.made = clips.make(self.fiche)
+
+    def test_nothing_goes_under_the_ground_while_it_sleeps(self):
+        hornless = dataclasses.replace(self.fiche, volumes=tuple(v for v in self.fiche.volumes if v.name != "horn"))
+        self.assertAlmostEqual(clips.lowest(self.fiche, self.rest), 0.0, places=6)
+        self.assertGreater(clips.lowest(hornless, self.rest), 0.01)
+        # Curled up, with a pose of its own: as every posture a fiche poses, it rests on the ground.
+        curled = dataclasses.replace(quadruped(), sleep_pose={"Head": (20.0, 55.0, 0.0)})
+        self.assertAlmostEqual(clips.lowest(curled, clips.posture(curled)), 0.0, places=6)
+        for name, creature in (("face down", self.fiche), ("curled up", curled)):
+            made = clips.make(creature)
+            for clip in (made["Sleep"], made["Stir"]):
+                for at, key in enumerate(keys_of(clip)):
+                    self.assertGreaterEqual(clips.lowest(creature, key), -1e-6, f"{name}, {clip.name}, key {at}")
+
+    def test_a_posture_under_the_ground_is_not_lifted_out_of_it(self):
+        # The test creature curls up with its folded legs under the ground. Sleep starts in that
+        # posture, where the check that it sleeps on the ground measures it, and Awake starts
+        # from it too; no key of the two clips goes deeper than it.
+        sunk = quadruped()
+        rest = clips.posture(sunk)
+        resting = clips.lowest(sunk, rest)
+        self.assertLess(resting, -0.1)
+        made = clips.make(sunk)
+        for bone in (b.name for b in sunk.bones):
+            self.assertTrue(np.allclose(track(made["Sleep"], bone)[0], rest[bone]), bone)
+        for clip in (made["Sleep"], made["Stir"]):
+            lows = [clips.lowest(sunk, key) for key in keys_of(clip)]
+            self.assertGreaterEqual(min(lows), resting - 1e-6, clip.name)
+
+    def test_a_sleeping_creature_still_breathes(self):
+        heights = track(self.made["Sleep"], "Body")[:, clips.TY]
+        at_rest = float(self.rest["Body"][clips.TY])
+        # Breathing in lifts it off the ground, and breathing out lets it down to where it rests:
+        # no lower, or the point it rests on would sink.
+        self.assertGreater(float(heights.max()), at_rest + 0.03)
+        self.assertAlmostEqual(float(heights.min()), at_rest, places=6)
+        out = int(np.argmin(heights))
+        self.assertAlmostEqual(clips.lowest(self.fiche, keys_of(self.made["Sleep"])[out]), 0.0, places=6)
+
+    def test_stir_lifts_the_body_when_the_legs_push(self):
+        at_rest = float(self.rest["Body"][clips.TY])
+        legless = dataclasses.replace(self.fiche, volumes=tuple(v for v in self.fiche.volumes if not v.name.startswith("leg")))
+        deepest, without_legs = 0.0, 0.0
+        for at, key in enumerate(keys_of(self.made["Stir"])):
+            # The same key with the body no higher than it rests: how far under the ground it would be.
+            unlifted = dict(key, Body=np.where(np.arange(6) == clips.TY, at_rest, key["Body"]))
+            under = -clips.lowest(self.fiche, unlifted)
+            self.assertAlmostEqual(float(key["Body"][clips.TY]) - at_rest, max(under, 0.0), places=6, msg=f"key {at}")
+            if under > deepest:
+                deepest, without_legs = under, -clips.lowest(legless, unlifted)
+        # Where it would be deepest it is a leg that pushes: without its legs it would hardly be under.
+        self.assertGreater(deepest, 0.05)
+        self.assertLess(without_legs, deepest / 4.0)
 
 
 class PoseAt(unittest.TestCase):

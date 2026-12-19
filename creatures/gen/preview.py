@@ -71,6 +71,26 @@ def _box(build: Build) -> tuple[np.ndarray, np.ndarray]:
     return (low + high) / 2.0, (high - low) / 2.0
 
 
+def _face(build: Build, reduced: Reduced) -> tuple[np.ndarray, np.ndarray]:
+    """The low and high corners, in studs, of what a portrait shows of the standing creature.
+
+    Its head, and with it every piece that glows on the head: one whose bone hangs from it,
+    directly or through other bones. The feature that glows is what tells the creature apart.
+    """
+    parents = {bone.name: bone.parent for bone in build.fiche.bones}
+
+    def on_head(name: str | None) -> bool:
+        while name is not None and name != "Head":
+            name = parents[name]
+        return name is not None
+
+    head = next((piece for piece in build.pieces if piece.name == "Head"), build.pieces[0])
+    shown = [head] + [piece for piece in build.pieces if piece.glow and piece is not head and on_head(piece.name)]
+    lows = [np.asarray(piece.pivot) + reduced.pieces[piece.name].positions.min(axis=0) for piece in shown]
+    highs = [np.asarray(piece.pivot) + reduced.pieces[piece.name].positions.max(axis=0) for piece in shown]
+    return np.min(lows, axis=0), np.max(highs, axis=0)
+
+
 def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> dict:
     """What Blender has to paint: every shot with its camera, its pose and its file."""
     fiche = build.fiche
@@ -124,11 +144,9 @@ def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> 
                     bubble = [float(at[0]), float(at[1] + 0.6 * radius), float(at[2]), radius]
                 shot(f"clip_{name}_{key:03d}", CLIP_ANGLE, _piece_matrices(build, bones), clip.hidden,
                      middle, around, bubble=bubble, ground=0.8 * around)  # fmt: skip
-        head = next((piece for piece in build.pieces if piece.name == "Head"), build.pieces[0])
-        built = reduced.pieces[head.name]
-        low, high = built.positions.min(axis=0), built.positions.max(axis=0)
-        centre = np.asarray(head.pivot) + (low + high) / 2.0
-        shot("portrait", PORTRAIT_ANGLE, standing, (), centre, float((high - low).max()) * 0.75, pixels=PORTRAIT_SIZE)
+        low, high = _face(build, reduced)
+        shot("portrait", PORTRAIT_ANGLE, standing, (), (low + high) / 2.0, float((high - low).max()) * 0.75,
+             pixels=PORTRAIT_SIZE)  # fmt: skip
 
     return {
         "npz": str(frames / "pieces.npz"),

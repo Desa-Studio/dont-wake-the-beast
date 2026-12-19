@@ -122,6 +122,47 @@ class Shots(unittest.TestCase):
         self.assertAlmostEqual(portrait["target"][0], pivot[0] + 2.0, places=5)
         self.assertAlmostEqual(portrait["half"], 2.0 * 0.75, places=5)
 
+    def test_the_portrait_frames_the_head_with_what_glows_on_it(self):
+        def box(low, high) -> mesh.Mesh:
+            """A mesh whose points fill the box from `low` to `high`, in studs from its pivot."""
+            made = triangles(8)
+            made.positions[:] = np.asarray(low) + made.positions * (np.asarray(high) - np.asarray(low))
+            made.positions[0], made.positions[1] = low, high
+            return made
+
+        def portrait(text: str) -> tuple[dict, dict[str, np.ndarray]]:
+            built = pipeline.build(quadruped(text))
+            made = fake_reduce(built)
+            # A head of one stud each way, and a spark as thin that rises three studs over its pivot.
+            pieces = {**made.pieces, "Head": box((-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)), "Spark": box((-0.1, 0.0, -0.1), (0.1, 3.0, 0.1))}
+            with tempfile.TemporaryDirectory() as tmp:
+                job = preview.job(built, reduce.Reduced(pieces, made.far_sleep, made.far_stand), Path(tmp), grey=False, size=96)
+            pivots = {piece.name: np.asarray(piece.pivot) for piece in built.pieces}
+            return next(shot for shot in job["shots"] if Path(shot["out"]).stem == "portrait"), pivots
+
+        # The spark hangs from the head, and so does one that hangs from a crest of the head.
+        crest = '\n[[bone]]\nname = "Crest"\nparent = "Head"\npivot = [0.0, 1.6, -1.3]\n'
+        spark = '\n[[bone]]\nname = "Spark"\nparent = "Head"'
+        through = glowing().replace(spark, crest + spark.replace("Head", "Crest")) + (
+            '\n[[volume]]\nname = "crest"\nbone = "Crest"\nshape = "ellipsoid"\na = [0.0, 1.7, -1.1]\n'
+            'radii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'
+        )
+        for name, text in (("on the head", glowing()), ("on a crest of the head", through)):
+            shot, pivots = portrait(text)
+            low = np.minimum(pivots["Head"] - 0.5, pivots["Spark"] + (-0.1, 0.0, -0.1))
+            high = np.maximum(pivots["Head"] + 0.5, pivots["Spark"] + (0.1, 3.0, 0.1))
+            np.testing.assert_allclose(shot["target"], (low + high) / 2.0, atol=1e-5, err_msg=name)
+            self.assertAlmostEqual(shot["half"], float((high - low).max()) * 0.75, places=5, msg=name)
+            # The whole spark is in the picture, whichever way it is looked at.
+            top = pivots["Spark"] + (0.0, 3.0, 0.0)
+            self.assertLess(float(np.linalg.norm(top - shot["target"])), shot["half"], name)
+
+        # What glows on the body is not of the face: the portrait is the one of the head alone.
+        on_body = glowing().replace('name = "Spark"\nparent = "Head"', 'name = "Spark"\nparent = "Body"')
+        shot, pivots = portrait(on_body)
+        np.testing.assert_allclose(shot["target"], pivots["Head"], atol=1e-5)
+        self.assertAlmostEqual(shot["half"], 0.75, places=5)
+
 
 class Handed(unittest.TestCase):
     def test_a_job_names_no_stud_tile(self):

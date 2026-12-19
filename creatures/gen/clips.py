@@ -133,6 +133,26 @@ def lowest(fiche: Fiche, pose: dict[str, np.ndarray]) -> float:
     return found
 
 
+def _on_the_ground(fiche: Fiche, keys: dict[str, np.ndarray], rest: dict[str, np.ndarray]) -> None:
+    """Lifts the body, key by key, just enough for nothing of the creature to be under the ground.
+
+    For the clips played lying down, which start from the posture `rest`. Whatever a key pushes
+    under the ground, a leg that unfolds or the point the creature rests on, lifts the whole
+    creature by that much. A key with nothing under the ground is left as it is: the body is
+    never let down to touch.
+
+    The ground is where the posture rests. One that a fiche poses rests on its lowest point, at
+    zero. One that is under the ground itself is not lifted out of it here, where the check that
+    it sleeps on the ground would no longer see it: its keys only go no deeper than it.
+    """
+    root = keys[ROOT]
+    ground = min(lowest(fiche, rest), 0.0)
+    for at in range(len(root)):
+        under = ground - lowest(fiche, {bone: values[at] for bone, values in keys.items()})
+        if under > 0.0:
+            root[at, TY] += under
+
+
 def _times(seconds: float) -> np.ndarray:
     return np.arange(round(seconds * FPS) + 1) / FPS
 
@@ -179,6 +199,8 @@ def make(fiche: Fiche) -> dict[str, Clip]:
     phase = (t % 2.0) / 2.0
     bubble = np.where(phase < 0.75, 0.12 * height * phase / 0.75, 0.0)
     bubble[-1] = bubble[0]
+    # Breathing in lifts it; breathing out lets it down as far as the ground and no further.
+    _on_the_ground(fiche, keys, rest)
     made["Sleep"] = _clip(fiche, "Sleep", 4.0, True, keys, asleep=True, bubble=bubble)
 
     # Stir: restless, it rolls from side to side without getting up.
@@ -188,6 +210,8 @@ def make(fiche: Fiche) -> dict[str, Clip]:
     add(keys, [ROOT], RY, 3.0 * slow)
     add(keys, ["Head"], RY, 8.0 * slow)
     add(keys, _FRONT_LEGS + _BACK_LEGS, RX, -5.0 * (1.0 + fast))
+    # The legs that unfold against the ground shove the body up.
+    _on_the_ground(fiche, keys, rest)
     made["Stir"] = _clip(fiche, "Stir", 1.2, True, keys, asleep=True)
 
     # Awake: up from the sleep posture, shaking its head, into the first key of Idle.
