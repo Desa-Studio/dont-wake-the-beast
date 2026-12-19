@@ -49,28 +49,95 @@ def _beyond(cells: np.ndarray, normal: tuple[int, int, int]) -> np.ndarray:
     ]
 
 
+def _fans(points: np.ndarray, inside: np.ndarray, outside: np.ndarray) -> np.ndarray:
+    """Which corners of the faces of a shell are one vertex: a number for each, alike for those.
+
+    `points` is the point of the grid each corner of each face is at, (faces, 4), and `inside`
+    and `outside` the cell each face is of and the one it looks at, as numbers.
+
+    Across each of its four sides a face goes on into one other face, and the two share the
+    vertices at the ends of that side. Corners at one point of the grid that are not joined so,
+    side after side round the point, are apart: the faces of two cells that touch only at a
+    corner, or along an edge. So every edge is of two faces and no more.
+
+    Four faces meet along an edge where two cells touch along it and nowhere else. There each
+    face goes on into the other face of its own cell, which parts the two cells. That alone
+    leaves the four on one edge when the cells are joined round both of its ends; then each face
+    goes on into the other face that looks at the same empty cell, which parts the two hollows.
+    """
+    count = points.size
+    start = np.arange(count)  # a side is known by the corner it starts at
+    end = np.roll(start.reshape(-1, 4), -1, axis=1).reshape(-1)
+    at = points.reshape(-1).astype(np.int64)
+    low, high = np.minimum(at, at[end]), np.maximum(at, at[end])
+    line = low * (int(at.max()) + 1) + high  # the edge of the grid a side lies on
+    of_cell, of_hollow = np.repeat(inside, 4), np.repeat(outside, 4)
+    by_hollow = np.zeros(count, dtype=bool)
+    while True:
+        # Sorted by their edge, and on it by their cell or their hollow, the two sides that go
+        # on into each other come one after the other.
+        order = np.lexsort((np.where(by_hollow, of_hollow, of_cell), line))
+        one, other = order[0::2], order[1::2]
+        # They run opposite ways, so the start of one is the end of the other.
+        across_start, across_end = np.empty(count, dtype=np.int64), np.empty(count, dtype=np.int64)
+        across_start[one], across_start[other] = end[other], end[one]
+        across_end[end[one]], across_end[end[other]] = other, one
+        # A corner takes the lowest number among those it is joined to, until none changes.
+        fan = start
+        while True:
+            spread = np.minimum(fan, np.minimum(fan[across_start], fan[across_end]))
+            spread = spread[spread]
+            if np.array_equal(spread, fan):
+                break
+            fan = spread
+        ends = np.sort(np.stack([fan, fan[end]], axis=1), axis=1)
+        _, edge_of, faces = np.unique(ends[:, 0] * count + ends[:, 1], return_inverse=True, return_counts=True)
+        crowded = faces[edge_of.reshape(-1)] > 2
+        if not crowded.any():
+            return fan.reshape(points.shape)
+        # An edge still of four faces has one fan at each end: its two cells are joined round
+        # it, through three more cells. Pairing its faces by hollow parts each of those fans in
+        # two. Cells that full leave no room for another edge of four faces at the same point,
+        # so the edges turned do not get in each other's way and a second round finds none.
+        if by_hollow[crowded].any():
+            raise RuntimeError("an edge of four faces stays so whichever way its faces are paired")
+        by_hollow |= crowded
+
+
 def blocks(grid: Grid, mask: np.ndarray) -> Shell:
     """The cells of `mask` as they stand on the grid: two triangles for each face that shows.
 
     A face shows when the cell beyond it is not of the mask. It is `outer` when that cell is
     empty in the whole grid; the others are the cut against the rest of the creature.
+
+    The mesh is closed, and every edge of it is of two faces: where cells touch only along an
+    edge or at a corner, there is a vertex for each of them at the same place (see `_fans`).
     """
     mask = grid.occ & mask
     if not mask.any():
         raise mesh.EmptyPiece("the mask has no cells")
-    corners, tints, outer = [], [], []
+    corners, cells, hollows, tints, outer = [], [], [], [], []
     for normal, offsets in _FACES.items():
         where = np.argwhere(mask & ~_beyond(mask, normal))
         at = tuple(where.T)
         corners.append(where[:, None, :] + np.asarray(offsets)[None, :, :])
+        cells.append(where)
+        hollows.append(where + np.asarray(normal))
         tints.append(grid.color[at])
         outer.append(~_beyond(grid.occ, normal)[at])
     corners = np.concatenate(corners)  # (faces, 4, 3), in cells
-    # The faces that meet at a corner of the grid share one vertex: that is what closes the mesh.
     across = np.asarray(mask.shape) + 1
     keys = (corners[..., 0] * across[1] + corners[..., 1]) * across[2] + corners[..., 2]
-    used, quads = np.unique(keys, return_inverse=True)
+    # A cell as a number; the cell a face looks at may be one step off the grid.
+    wide = np.asarray(mask.shape) + 2
+    cells, hollows = (np.concatenate(found) + 1 for found in (cells, hollows))
+    inside, outside = ((found[:, 0] * wide[1] + found[:, 1]) * wide[2] + found[:, 2] for found in (cells, hollows))
+    # The corners that are one vertex share it: that is what closes the mesh. They are told by
+    # their point of the grid and, where one point holds several vertices, by their fan.
+    fans = _fans(keys, inside, outside)
+    used, quads = np.unique(keys.astype(np.int64) * keys.size + fans, return_inverse=True)
     quads = quads.reshape(keys.shape)
+    used = used // keys.size
     on_grid = np.stack([used // (across[1] * across[2]), used // across[2] % across[1], used % across[2]], axis=1)
     positions = (on_grid - np.asarray(grid.origin)) * grid.studs_per_brick
     palette = np.asarray(grid.palette, dtype=np.uint8)

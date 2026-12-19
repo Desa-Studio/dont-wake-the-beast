@@ -29,6 +29,27 @@ def edges_of(triangles: np.ndarray) -> np.ndarray:
     return np.concatenate([triangles[:, [0, 1]], triangles[:, [1, 2]], triangles[:, [2, 0]]]).astype(np.int64)
 
 
+def faces_to_an_edge(triangles: np.ndarray) -> np.ndarray:
+    """How many triangles use each edge of a mesh, whichever way they run along it."""
+    _, uses = np.unique(np.sort(edges_of(triangles), axis=1), axis=0, return_counts=True)
+    return uses
+
+
+def grid_edges_of_four_faces(made: smooth.Shell) -> int:
+    """How many edges, told by where they are and not by their vertices, four triangles use."""
+    _, point_of = np.unique(made.positions, axis=0, return_inverse=True)
+    return int((faces_to_an_edge(point_of.reshape(-1)[made.triangles]) == 4).sum())
+
+
+def cells(*full: tuple[int, int, int], shape=(4, 4, 4)) -> tuple[Grid, np.ndarray]:
+    """A grid of cells of one stud with the cells of `full` in it, and nothing else."""
+    occ = np.zeros(shape, dtype=bool)
+    for cell in full:
+        occ[cell] = True
+    blank = np.zeros(shape, dtype=np.uint8)
+    return Grid(occ, blank, blank, ((200, 40, 40),), ("Body",), 1.0, (0.0, 0.0, 0.0)), occ
+
+
 def volume_of(made: smooth.Shell) -> float:
     """The volume the triangles enclose; negative when they face inwards."""
     a, b, c = (made.positions[made.triangles[:, i]].astype(np.float64) for i in range(3))
@@ -59,20 +80,79 @@ class Blocks(unittest.TestCase):
         self.assertAlmostEqual(volume_of(made), 0.125)
         self.assertTrue(made.outer.all())
 
+    def assert_closed(self, made: smooth.Shell, mask: np.ndarray):
+        """Two faces to every edge, one each way; and the cells are all there, where they were."""
+        self.assertTrue((faces_to_an_edge(made.triangles) == 2).all())
+        ways, there = np.unique(edges_of(made.triangles), axis=0, return_counts=True)
+        self.assertTrue((there == 1).all())
+        self.assertEqual({tuple(way) for way in ways.tolist()}, {tuple(way[::-1]) for way in ways.tolist()})
+        self.assertEqual(len(made.triangles), 2 * exposed(mask, mask))
+        self.assertAlmostEqual(volume_of(made), float(mask.sum()))
+        self.assertEqual(len(np.unique(made.triangles)), len(made.positions))
+
+    def test_two_cells_that_touch_only_along_an_edge_are_two_boxes(self):
+        grid, mask = cells((1, 1, 1), (2, 2, 1))
+        made = smooth.blocks(grid, mask)
+        self.assert_closed(made, mask)
+        # The two ends of that edge are there twice, once for each cell.
+        self.assertEqual(len(made.positions), 16)
+        points, times = np.unique(made.positions, axis=0, return_counts=True)
+        self.assertEqual(points[times == 2].tolist(), [[2.0, 2.0, 1.0], [2.0, 2.0, 2.0]])
+        self.assertEqual(grid_edges_of_four_faces(made), 1)
+
+    def test_two_cells_that_touch_only_at_a_corner_are_two_boxes(self):
+        grid, mask = cells((1, 1, 1), (2, 2, 2))
+        made = smooth.blocks(grid, mask)
+        self.assert_closed(made, mask)
+        self.assertEqual(len(made.positions), 16)
+
+    def test_a_long_edge_between_two_bars_is_split_all_along(self):
+        grid, mask = cells((1, 1, 0), (1, 1, 1), (1, 1, 2), (2, 2, 0), (2, 2, 1), (2, 2, 2))
+        made = smooth.blocks(grid, mask)
+        self.assert_closed(made, mask)
+        self.assertEqual(len(made.positions), 32)
+        self.assertEqual(grid_edges_of_four_faces(made), 3)
+
+    def test_a_pit_that_touches_the_outside_along_an_edge_is_closed_too(self):
+        # Two cells that touch along an edge, joined round both of its ends by an arch of three
+        # cells: there is one body, so its vertices cannot be shared out between two.
+        arch = [(1, 1), (2, 1), (2, 2)]
+        grid, mask = cells((1, 1, 2), (2, 2, 2), *[(x, y, z) for x, y in arch for z in (1, 3)], shape=(4, 4, 5))
+        made = smooth.blocks(grid, mask)
+        self.assert_closed(made, mask)
+        self.assertEqual(grid_edges_of_four_faces(made), 1)
+
+    def test_any_cells_at_all_make_a_mesh_of_two_faces_to_every_edge(self):
+        for seed in range(40):
+            random = np.random.default_rng(seed)
+            shape = tuple(int(n) for n in random.integers(2, 7, size=3))
+            occ = random.random(shape) < random.choice([0.3, 0.5, 0.7])
+            if not occ.any():
+                continue
+            blank = np.zeros(shape, dtype=np.uint8)
+            grid = Grid(occ, blank, blank, ((200, 40, 40),), ("Body",), 1.0, (0.0, 0.0, 0.0))
+            for mask in (occ, occ & (random.random(shape) < 0.6)):
+                if mask.any():
+                    with self.subTest(seed=seed, cells=int(mask.sum())):
+                        self.assert_closed(smooth.blocks(grid, mask), mask)
+
 
 class Shell(unittest.TestCase):
     def test_a_shell_is_closed(self):
         fiche, grid = ball()
-        for mask in (grid.occ, half(grid)[0]):
+        # The whole ball, half of it, and the ball with holes all through it: in the last, cells
+        # touch along an edge and nowhere else.
+        holed = grid.occ & (np.random.default_rng(7).random(grid.occ.shape) < 0.6)
+        self.assertGreater(grid_edges_of_four_faces(smooth.blocks(grid, holed)), 100)
+        for mask in (grid.occ, half(grid)[0], holed):
             made = smooth.shell(fiche, grid, mask)
             edges = edges_of(made.triangles)
-            # Two faces, or four where two cells touch along an edge and nowhere else.
-            _, uses = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
-            self.assertTrue((uses % 2 == 0).all())
-            # And as many run along it one way as the other: no face is turned over.
+            # Two faces to every edge, also where two cells touch along one and nowhere else.
+            self.assertTrue((faces_to_an_edge(made.triangles) == 2).all())
+            # And one runs along it one way and one the other: no face is turned over.
             ways, there = np.unique(edges, axis=0, return_counts=True)
-            back = dict(zip(map(tuple, ways[:, ::-1].tolist()), there.tolist()))
-            self.assertEqual(dict(zip(map(tuple, ways.tolist()), there.tolist())), back)
+            self.assertTrue((there == 1).all())
+            self.assertEqual({tuple(way) for way in ways.tolist()}, {tuple(way[::-1]) for way in ways.tolist()})
 
     def test_its_faces_look_outwards(self):
         fiche, grid = ball()
