@@ -97,7 +97,7 @@ Las de la spec, D105 a D115. Las que fija este plan para el constructor:
 
 - [x] Este documento, `spec.md` versión 3, las decisiones D105 a D115, `creatures/rules.md`, la
   línea de la Snorehorn en el bestiario, y `tasks.json` y `tasks.md` en su versión 5.
-- [ ] Linear: hito `002·S3`, una issue por tarea nueva (ver «Linear»).
+- [x] Linear: hito `002·S3`, una issue por tarea nueva (ver «Linear»).
 
 ### R002-T035 · Prueba P4: uniones, caras planas y color sin textura
 
@@ -501,10 +501,20 @@ ellas `T021`, `T022` y `T025`.
 
 ## Linear
 
-Hito `002·S3 Las cuatro de Meadow`. Issues nuevas, en Backlog y sin asignar, con sus dependencias
-como bloqueos y `DESA-35` de modelo para la descripción: R002-T034 a R002-T045 (R002-T024 ya
-existe: DESA-374, se actualiza). **Pendiente:** la sesión que escribió este plan no tenía el
-conector de Linear; los IDs se anotan aquí al subirlo.
+Hito `002·S3 Las cuatro de Meadow`, subido y leído de vuelta el 2026-12-19. Issues en Backlog y
+sin asignar, con sus dependencias como bloqueos:
+
+| Tarea | Issue | | Tarea | Issue |
+|---|---|---|---|---|
+| R002-T034 | DESA-384 (Done) | | R002-T040 | DESA-390 |
+| R002-T035 | DESA-385 (In Progress) | | R002-T041 | DESA-391 |
+| R002-T036 | DESA-386 | | R002-T042 | DESA-392 |
+| R002-T037 | DESA-387 | | R002-T043 | DESA-393 |
+| R002-T038 | DESA-388 | | R002-T044 | DESA-394 |
+| R002-T039 | DESA-389 | | R002-T045 | DESA-395 |
+
+Actualizadas: DESA-374 (R002-T024, In Progress, descripción y bloqueos nuevos) y los bloqueos de
+DESA-371, DESA-372, DESA-375 y DESA-376. La descripción sigue el formato de DESA-373.
 
 ## Autorrevisión de writing-plans
 
