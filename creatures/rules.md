@@ -51,7 +51,7 @@ que valga para una sola va a su ficha.
   doblan hacia el mismo lado, la cabeza sigue la curva hasta quedar junto a las caderas y las
   patas se recogen debajo. Un cuerpo recto con la cabeza girada no es un ovillo. Vale para las
   criaturas nuevas; la Snoozer se aprobó antes.
-- **Dormir como un animal de verdad** (2026-12-19, pendiente de que el usuario confirme el texto).
+- **Dormir como un animal de verdad** (2026-12-19).
   La postura y la animación de dormir se copian de cómo duerme el animal real en que se basa la
   bestia: las patas se recogen por sus articulaciones, el peso descansa en el suelo y la
   respiración es lenta y de costillas. Nada de posturas forzadas, de gestos sin motivo ni de
