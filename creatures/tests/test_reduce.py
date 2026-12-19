@@ -9,7 +9,7 @@ import numpy as np
 
 from gen import blender, mesh, pipeline, reduce, smooth
 
-from .helpers import glowing, quadruped
+from .helpers import as_mesh, fake_reduce, glowing, quadruped
 from .test_blender import blender_available
 
 FIELDS = ("positions", "normals", "colors", "uvs", "triangles")
@@ -18,9 +18,9 @@ FIELDS = ("positions", "normals", "colors", "uvs", "triangles")
 def unreduced(build: pipeline.Build) -> reduce.Reduced:
     """The shells of a build as they are, with flat faces: what `reduce` gives, but not reduced."""
     return reduce.Reduced(
-        pieces={piece.name: smooth.as_mesh(piece.shell) for piece in build.pieces},
-        far_sleep=smooth.as_mesh(build.far_sleep),
-        far_stand=smooth.as_mesh(build.far_stand),
+        pieces={piece.name: as_mesh(piece.shell) for piece in build.pieces},
+        far_sleep=as_mesh(build.far_sleep),
+        far_stand=as_mesh(build.far_stand),
     )
 
 
@@ -45,7 +45,7 @@ def flat(corners) -> mesh.Mesh:
         colors=np.full((count, 3), 100, dtype=np.uint8),
         outer=np.ones(count, dtype=bool),
     )
-    return smooth.as_mesh(made)
+    return as_mesh(made)
 
 
 def tetrahedron(at: float = 0.0) -> list:
@@ -159,6 +159,33 @@ class SaveAndLoad(unittest.TestCase):
                 self.assertEqual(getattr(loaded, field).dtype, getattr(saved, field).dtype, field)
 
 
+class Match(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.build = pipeline.build(quadruped())
+        cls.made = fake_reduce(cls.build)
+
+    def test_the_meshes_of_a_build_are_its_own(self):
+        reduce.match(self.build, self.made)
+        # Whatever the order they are kept in.
+        reduce.match(self.build, replace(self.made, pieces=dict(reversed(self.made.pieces.items()))))
+
+    def test_a_piece_without_its_mesh_is_named(self):
+        pieces = {name: built for name, built in self.made.pieces.items() if name != "Head"}
+        with self.assertRaises(reduce.Mismatch) as raised:
+            reduce.match(self.build, replace(self.made, pieces=pieces))
+        self.assertIn("Head", str(raised.exception))
+        self.assertNotIn("\n", str(raised.exception))
+
+    def test_a_mesh_of_no_piece_is_named(self):
+        pieces = {**self.made.pieces, "Tail": self.made.pieces["Head"]}
+        with self.assertRaises(reduce.Mismatch) as raised:
+            reduce.match(self.build, replace(self.made, pieces=pieces))
+        self.assertIn("Tail", str(raised.exception))
+        self.assertNotIn("Head", str(raised.exception))
+        self.assertNotIn("\n", str(raised.exception))
+
+
 class WithoutBlender(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -257,7 +284,7 @@ class Reduce(unittest.TestCase):
             self.assertTrue(np.allclose(np.linalg.norm(normals[~flat_ones, 0], axis=1), 1.0, atol=1e-5), name)
             self.assertTrue((np.einsum("ij,ij->i", facing[~flat_ones], normals[~flat_ones, 0]) > 0).all(), name)
             # And the faces look outwards, round about the volume the shell had.
-            had = volume_of(smooth.as_mesh(shell))
+            had = volume_of(as_mesh(shell))
             self.assertGreater(volume_of(built), 0.6 * had, name)
             self.assertLess(volume_of(built), 1.05 * had, name)
 
@@ -292,7 +319,7 @@ class Reduce(unittest.TestCase):
             built = made.pieces[piece.name]
             self.assertEqual(mesh.triangle_count(built), len(piece.shell.triangles), piece.name)
             # Smoothing rounds the steps of the grid off, so the piece comes back a little smaller.
-            had = volume_of(smooth.as_mesh(piece.shell))
+            had = volume_of(as_mesh(piece.shell))
             self.assertLess(volume_of(built), 0.99 * had, piece.name)
             self.assertGreater(volume_of(built), 0.5 * had, piece.name)
 

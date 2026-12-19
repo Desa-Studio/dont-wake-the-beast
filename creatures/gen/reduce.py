@@ -42,6 +42,30 @@ class Reduced:
     far_stand: mesh.Mesh  # the whole creature, standing
 
 
+class Mismatch(ValueError):
+    """Reduced meshes that are not of the pieces of the build they are put with."""
+
+
+def match(build: Build, made: Reduced) -> None:
+    """Mismatch unless `made` has a mesh for every piece of the build, and for nothing else.
+
+    Meshes that were kept in a file meet their build again here: the ones of another fiche, or
+    of this one before a bone was added or taken away, are not to be painted, measured or
+    uploaded as if they were its own.
+    """
+    pieces = [piece.name for piece in build.pieces]
+    missing = [name for name in pieces if name not in made.pieces]
+    spare = [name for name in made.pieces if name not in pieces]
+    if not missing and not spare:
+        return
+    wrong = []
+    if missing:
+        wrong.append(f"no mesh for {', '.join(missing)}")
+    if spare:
+        wrong.append(f"no piece named {', '.join(spare)}")
+    raise Mismatch(f"the reduced meshes are not those of this fiche ({'; '.join(wrong)})")
+
+
 def _of_piece(name: str) -> str:
     """The name a piece goes under in a file: no bone can take that of a far mesh."""
     return f"pieces/{name}"

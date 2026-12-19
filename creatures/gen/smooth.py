@@ -193,18 +193,3 @@ def area(made: Shell) -> float:
     """The surface of the outer faces of a shell, in square studs."""
     a, b, c = (made.positions[made.triangles[made.outer][:, i]].astype(np.float64) for i in range(3))
     return float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2.0)
-
-
-def as_mesh(made: Shell) -> mesh.Mesh:
-    """A shell as a mesh of flat faces: every triangle with its own corners, normal and colour."""
-    count = len(made.triangles)
-    corners = made.positions[made.triangles]  # (m, 3, 3)
-    facing = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]).astype(np.float64)
-    facing /= np.maximum(np.linalg.norm(facing, axis=1, keepdims=True), 1e-12)
-    return mesh.Mesh(
-        positions=corners.reshape(-1, 3).astype(np.float32),
-        normals=np.repeat(facing, 3, axis=0).astype(np.float32),
-        colors=np.repeat(made.colors, 3, axis=0),
-        uvs=np.zeros((3 * count, 2), dtype=np.float32),
-        triangles=np.arange(3 * count, dtype=np.uint32).reshape(count, 3),
-    )

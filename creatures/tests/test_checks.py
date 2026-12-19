@@ -7,7 +7,7 @@ from unittest import mock
 
 from gen import checks, clips, fiche as fiches, pipeline, reduce, smooth
 
-from .helpers import VALID, fake_reduce, glowing, quadruped
+from .helpers import VALID, as_mesh, fake_reduce, glowing, quadruped
 
 EYES = """
 [[bone]]
@@ -79,7 +79,7 @@ class Check(unittest.TestCase):
         built = pipeline.build(quadruped())
         made = fake_reduce(built)
         # One piece as it was sculpted, not reduced: alone it has more triangles than the ceiling.
-        heavy = replace(made, pieces={**made.pieces, "Body": smooth.as_mesh(built.pieces[0].shell)})
+        heavy = replace(made, pieces={**made.pieces, "Body": as_mesh(built.pieces[0].shell)})
         count = sum(len(piece.triangles) for piece in heavy.pieces.values())
         self.assertGreater(count, built.fiche.triangles)
         problem = next(p for p in checks.check(built, heavy) if p.rule == "triangles_near")
@@ -104,7 +104,7 @@ class Check(unittest.TestCase):
         built = pipeline.build(quadruped())
         made = fake_reduce(built)
         budget = reduce.far_budget(built.fiche)
-        heavy = replace(made, far_stand=smooth.as_mesh(built.far_stand))
+        heavy = replace(made, far_stand=as_mesh(built.far_stand))
         self.assertGreater(len(heavy.far_stand.triangles), budget)
         found = [p for p in checks.check(built, heavy) if p.rule == "triangles_far"]
         self.assertEqual([(p.value, p.limit) for p in found], [(len(heavy.far_stand.triangles), budget)])

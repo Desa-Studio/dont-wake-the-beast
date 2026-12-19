@@ -7,10 +7,10 @@ from unittest import mock
 import numpy as np
 from PIL import Image
 
-from gen import blender, mesh, pipeline, preview, reduce, smooth
+from gen import blender, mesh, pipeline, preview, reduce
 from tests.test_blender import blender_available
 
-from .helpers import VALID, fake_reduce, glowing, quadruped
+from .helpers import VALID, as_mesh, fake_reduce, glowing, quadruped
 
 
 def triangles(count: int) -> mesh.Mesh:
@@ -28,9 +28,9 @@ def triangles(count: int) -> mesh.Mesh:
 def unreduced(built: pipeline.Build) -> reduce.Reduced:
     """The whole shells of a build with flat faces: closed meshes to paint, without a reduction."""
     return reduce.Reduced(
-        pieces={piece.name: smooth.as_mesh(piece.shell) for piece in built.pieces},
-        far_sleep=smooth.as_mesh(built.far_sleep),
-        far_stand=smooth.as_mesh(built.far_stand),
+        pieces={piece.name: as_mesh(piece.shell) for piece in built.pieces},
+        far_sleep=as_mesh(built.far_sleep),
+        far_stand=as_mesh(built.far_stand),
     )
 
 

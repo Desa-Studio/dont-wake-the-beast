@@ -1,4 +1,10 @@
-"""The commands of the generator: py -m gen <command> <creature id>, run from creatures/."""
+"""The commands of the generator: py -m gen <command> <creature id>, run from creatures/.
+
+`check`, `silhouette` and `preview` reduce the creature in Blender as they run, and the two that
+paint keep the meshes they painted beside the pictures. `approve` copies them with the rest, and
+`export` and `luau` work with the approved ones: what is uploaded is what was approved, triangle
+by triangle (decision D112).
+"""
 
 from __future__ import annotations
 
@@ -7,17 +13,24 @@ import json
 import re
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 import numpy as np
 
-from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce, smooth
+from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
 GAME = ROOT.parent / "src" / "shared" / "Config" / "Creatures"
 ASSETS_FILE = "assets.json"
 COMMANDS = ("check", "silhouette", "preview", "export", "approve", "luau")
+# What a command that needs Blender may meet: it is not installed, or its run fails.
+BLENDER_ERRORS = (blender.BlenderNotFound, blender.BlenderFailed)
+
+
+class Refused(Exception):
+    """A command that does not go on. What it says is the line to print."""
 
 
 def format_luau(paths: list[Path]) -> None:
@@ -35,26 +48,58 @@ def _versions(folder: Path) -> list[int]:
     return sorted(int(p.name[1:]) for p in folder.iterdir() if p.is_dir() and p.name[1:].isdigit() and p.name[0] == "v")
 
 
-def _export(build: pipeline.Build, folder: Path) -> Path:
-    """The .glb to upload: every piece where it stands, and the two far meshes beside them."""
+def _stored(path: Path) -> dict:
+    """What an identity.json says of what was painted; nothing when it is missing or is not one."""
+    try:
+        kept = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return kept if isinstance(kept, dict) else {}
+
+
+def _kept(folder: Path, identity: str, missing: str, changed: str) -> reduce.Reduced:
+    """The meshes kept in a folder with its pictures, when they are of the creature of `identity`.
+
+    Refused with `missing` when the folder has no meshes, and with `changed` when what was
+    painted there is not what the fiche builds today.
+    """
+    file = folder / reduce.FILE
+    if not file.is_file():
+        raise Refused(missing)
+    if _stored(folder / checks.IDENTITY_FILE).get("identity") != identity:
+        raise Refused(changed)
+    try:
+        return reduce.load(file)
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
+        raise Refused(f"{file} does not load: {error}") from None
+
+
+def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path) -> Path:
+    """The .glb to upload: every piece where it stands, and the two far meshes beside them.
+
+    The meshes go to Blender as they are, three corners of its own for every triangle, so the
+    faces are flat in the file too.
+    """
     folder.mkdir(parents=True, exist_ok=True)
     creature = build.fiche.id
     aside = np.array([2.0 * build.fiche.size[0], 0.0, 0.0], dtype=np.float32)
     meshes = {
-        piece.name: (smooth.as_mesh(piece.shell), np.asarray(piece.pivot, dtype=np.float32)) for piece in build.pieces
+        piece.name: (reduced.pieces[piece.name], np.asarray(piece.pivot, dtype=np.float32)) for piece in build.pieces
     }
-    meshes[luau.FAR_SLEEP] = (smooth.as_mesh(build.far_sleep), aside)
-    meshes[luau.FAR_STAND] = (smooth.as_mesh(build.far_stand), -aside)
+    meshes[luau.FAR_SLEEP] = (reduced.far_sleep, aside)
+    meshes[luau.FAR_STAND] = (reduced.far_stand, -aside)
+    # What bpy_export.py reads of a mesh, and nothing else.
     arrays: dict[str, np.ndarray] = {"names": np.asarray(list(meshes))}
     for name, (built, shift) in meshes.items():
         arrays[f"{name}/positions"] = built.positions + shift
-        arrays[f"{name}/normals"] = built.normals
         arrays[f"{name}/colors"] = built.colors
         arrays[f"{name}/triangles"] = built.triangles
     npz, glb = folder / f"{creature}.npz", folder / f"{creature}.glb"
     np.savez(npz, **arrays)
-    blender.run(HERE / "bpy_export.py", [str(npz), str(glb)], outputs=[glb])
-    npz.unlink()
+    try:
+        blender.run(HERE / "bpy_export.py", [str(npz), str(glb)], outputs=[glb])
+    finally:
+        npz.unlink()
     return glb
 
 
@@ -72,6 +117,12 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     out = root / "out" / creature
 
     if args.command == "luau":
+        # Before its fiche is read: the one of a creature of the voxel style no longer loads.
+        stored = approved / checks.IDENTITY_FILE
+        if stored.is_file() and _stored(stored).get("style") != checks.STYLE:
+            print(f"{creature} is approved in the voxel style, and its module stays as it is: "
+                  "paint it in low poly, have it approved and upload it before writing its module")  # fmt: skip
+            return 1
         assets_path = approved / ASSETS_FILE
         if not assets_path.is_file():
             print(f"{assets_path} is missing: upload the meshes of {creature} and write their ids there")
@@ -82,9 +133,38 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     except (fiches.FicheError, FileNotFoundError, mesh.EmptyPiece) as error:
         print(f"{creature}: {error}")
         return 1
+    identity = checks.identity(build)
+
+    # The meshes of the command: the ones it reduces now, or the ones kept when they were painted.
+    last = None
     try:
-        reduced = reduce.reduce(build)
-    except blender.BlenderFailed as error:
+        if args.command == "approve":
+            versions = _versions(out)
+            last = out / f"v{versions[-1]:02d}" if versions else None
+            if last is None or not (last / "portrait.png").is_file():
+                raise Refused(f"{creature}: the last version is not a colour preview; run `preview` first")
+            reduced = _kept(
+                last, identity,
+                missing=f"{creature}: {last.name} was painted without keeping its meshes, "
+                        f"{reduce.FILE}; run `preview` again",
+                changed=f"{creature}: the fiche changed since {last.name} was painted; run `preview` again",
+            )  # fmt: skip
+        elif args.command in ("export", "luau"):
+            after = "exporting it" if args.command == "export" else "writing its modules"
+            reduced = _kept(
+                approved, identity,
+                missing=f"{approved / reduce.FILE} is missing: {creature} has no approved meshes. "
+                        "Paint it with `preview` and have it approved first",
+                changed=f"{creature} is no longer what was approved: its fiche or the generator changed. "
+                        f"Paint it, have it approved and upload it again before {after}",
+            )  # fmt: skip
+        else:
+            reduced = reduce.reduce(build)
+        reduce.match(build, reduced)
+    except Refused as refusal:
+        print(refusal)
+        return 1
+    except (*BLENDER_ERRORS, reduce.Mismatch) as error:
         print(f"{creature}: {error}")
         return 1
     problems = checks.check(build, reduced)
@@ -92,28 +172,25 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         print(f"{creature}: {problem.rule}: {problem.message}")
 
     if args.command == "check":
-        # The second list, the creatures approved in the voxel style, does not fail the check.
-        changed, _ = checks.regressions(root / "approved", root / "fichas") if args.all else ([], [])
+        changed, pending = checks.regressions(root / "approved", root / "fichas") if args.all else ([], [])
         for other in changed:
             print(f"{other} is no longer what was approved: its fiche or the generator changed")
+        # A creature approved in the voxel style is named, and does not fail the check (D113).
+        for other in pending:
+            print(f"{other} is pending its low poly version: it stays in the game as approved, in the voxel style")
         if not problems and not changed:
             print(f"{creature}: no problems")
         return 1 if problems or changed else 0
     if problems:
         print(f"{creature}: nothing was made; fix the fiche first")
         return 1
-    identity = checks.identity(build)
 
     if args.command == "luau":
-        stored = approved / checks.IDENTITY_FILE
-        if not stored.is_file() or json.loads(stored.read_text(encoding="utf-8")).get("identity") != identity:
-            print(f"{creature} is no longer what was approved: its fiche or the generator changed. "
-                  "Paint it, have it approved and upload it again before writing its modules")  # fmt: skip
-            return 1
         assets = json.loads((approved / ASSETS_FILE).read_text(encoding="utf-8"))
         game.mkdir(parents=True, exist_ok=True)
         module = game / f"{luau.module_name(creature)}.luau"
-        module.write_text(luau.data_module(build, assets), encoding="utf-8", newline="\n")
+        module.write_text(luau.data_module(build, reduced, assets), encoding="utf-8", newline="\n")
+        # Every creature with uploaded meshes, the ones of the voxel style too (D113).
         with_assets = [p.parent.name for p in sorted((root / "approved").glob(f"*/{ASSETS_FILE}"))]
         index = game / "init.luau"
         index.write_text(luau.index_module(with_assets), encoding="utf-8", newline="\n")
@@ -122,15 +199,6 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         return 0
 
     if args.command == "approve":
-        versions = _versions(out)
-        last = out / f"v{versions[-1]:02d}" if versions else None
-        if last is None or not (last / "portrait.png").is_file():
-            print(f"{creature}: the last version is not a colour preview; run `preview` first")
-            return 1
-        painted = json.loads((last / checks.IDENTITY_FILE).read_text(encoding="utf-8"))
-        if painted.get("identity") != identity:
-            print(f"{creature}: the fiche changed since v{versions[-1]:02d} was painted; run `preview` again")
-            return 1
         # Only what this version is: an older approval leaves nothing behind.
         if approved.is_dir():
             for path in approved.iterdir():
@@ -139,12 +207,12 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         approved.mkdir(parents=True, exist_ok=True)
         for path in last.iterdir():
             shutil.copy2(path, approved / path.name)
-        print(f"approved {creature} v{versions[-1]:02d} in {approved}")
+        print(f"approved {creature} {last.name} in {approved}")
         return 0
 
     try:
         if args.command == "export":
-            print(f"wrote {_export(build, out / 'upload')}")
+            print(f"wrote {_export(build, reduced, out / 'upload')}")
             return 0
 
         # silhouette or preview: a new version folder each time, so the one before stays beside it.
@@ -152,9 +220,11 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         folder = out / f"v{version:02d}"
         grey = args.command == "silhouette"
         made = preview.render(build, reduced, folder, grey=grey, title=f"{build.fiche.name} · v{version:02d}")
-    except blender.BlenderFailed as error:
+    except BLENDER_ERRORS as error:
         print(f"{creature}: {error}")
         return 1
+    # The meshes that were painted, for `approve` to keep and `export` to upload.
+    reduce.save(reduced, folder / reduce.FILE)
     # What was painted, so that `approve` can tell a fiche that changed afterwards.
     painted = {"identity": identity, "version": version, "grey": grey, "style": checks.STYLE}
     (folder / checks.IDENTITY_FILE).write_text(json.dumps(painted, indent=1) + "\n", encoding="utf-8")

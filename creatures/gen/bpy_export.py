@@ -2,6 +2,11 @@
 
 Usage: blender -b --factory-startup --python bpy_export.py -- <in.npz> <out.glb>
 
+The .npz holds `names` and, for every mesh named there, `<name>/positions`, `<name>/colors` and
+`<name>/triangles`: the reduced meshes that were approved, each where it goes in the model. They
+come with three corners of its own for every triangle, so no two faces share a vertex and each
+one is flat in the file, with the normal of its face: Roblox shows them so (trial P4).
+
 Our meshes are Y-up with the front at -z; Blender is Z-up, and the exporter turns it back.
 
 Two things come from trial P2 (specs/002-generador-de-criaturas/trials/P2-camino-a-roblox.md):

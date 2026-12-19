@@ -1,17 +1,33 @@
 import re
 import unittest
+from dataclasses import replace
 
 import numpy as np
 
-from gen import luau, pipeline
+from gen import luau, mesh, pipeline
 
-from .helpers import glowing, quadruped
+from .helpers import fake_reduce, glowing, quadruped
 
 
 def assets_of(built) -> dict:
     meshes = {piece.name: f"rbxassetid://{100 + index}" for index, piece in enumerate(built.pieces)}
     meshes.update(FarSleep="rbxassetid://900", FarStand="rbxassetid://901")
-    return {"texture": "rbxassetid://7", "meshes": meshes}
+    return {"meshes": meshes}
+
+
+def module_of(built, assets: dict | None = None) -> str:
+    return luau.data_module(built, fake_reduce(built), assets_of(built) if assets is None else assets)
+
+
+def triangle(*corners) -> mesh.Mesh:
+    """A mesh of one triangle, to know its box by."""
+    return mesh.Mesh(
+        positions=np.asarray(corners, dtype=np.float32),
+        normals=np.zeros((3, 3), dtype=np.float32),
+        colors=np.full((3, 3), 100, dtype=np.uint8),
+        uvs=np.zeros((3, 2), dtype=np.float32),
+        triangles=np.arange(3, dtype=np.uint32).reshape(1, 3),
+    )
 
 
 class Numbers(unittest.TestCase):
@@ -28,7 +44,7 @@ class Numbers(unittest.TestCase):
 class Module(unittest.TestCase):
     def setUp(self):
         self.built = pipeline.build(quadruped())
-        self.text = luau.data_module(self.built, assets_of(self.built))
+        self.text = module_of(self.built)
 
     def test_the_module_is_strict_and_frozen(self):
         self.assertTrue(self.text.startswith("--!strict\n"))
@@ -51,7 +67,7 @@ class Module(unittest.TestCase):
 
     def test_the_module_is_the_same_twice(self):
         again = pipeline.build(quadruped())
-        self.assertEqual(self.text, luau.data_module(again, assets_of(again)))
+        self.assertEqual(self.text, module_of(again))
 
     def test_the_module_names_every_piece_bone_and_clip(self):
         for piece in self.built.pieces:
@@ -63,18 +79,43 @@ class Module(unittest.TestCase):
 
     def test_a_piece_carries_how_bright_it_glows(self):
         built = pipeline.build(quadruped(glowing("glow_level = 0.5")))
-        text = luau.data_module(built, assets_of(built))
+        text = module_of(built)
         self.assertRegex(text, r'Name = "Spark", .*Glow = true, GlowLevel = 0\.5 \}')
         self.assertRegex(text, r'Name = "Body", .*Glow = false, GlowLevel = 1 \}')
         plain = pipeline.build(quadruped(glowing()))
-        self.assertRegex(luau.data_module(plain, assets_of(plain)), r'Name = "Spark", .*Glow = true, GlowLevel = 1 \}')
+        self.assertRegex(module_of(plain), r'Name = "Spark", .*Glow = true, GlowLevel = 1 \}')
 
     def test_a_piece_without_its_mesh_id_is_named(self):
         assets = assets_of(self.built)
         del assets["meshes"]["Head"]
         with self.assertRaises(KeyError) as raised:
-            luau.data_module(self.built, assets)
+            module_of(self.built, assets)
         self.assertIn("Head", str(raised.exception))
+
+    def test_a_creature_without_a_texture_has_an_empty_texture_id(self):
+        # Low poly: the colour is in the vertices, and assets.json names no texture.
+        self.assertIn('\tTextureId = "",\n', self.text)
+        textured = {**assets_of(self.built), "texture": "rbxassetid://7"}
+        self.assertIn('\tTextureId = "rbxassetid://7",\n', module_of(self.built, textured))
+
+    def test_the_boxes_are_of_the_reduced_meshes(self):
+        made = fake_reduce(self.built)
+        # A head, a far mesh asleep and one standing whose boxes no shell of the build has.
+        head = triangle((0, 0, 0), (1, 0, 0), (0, 2, 4))
+        asleep = triangle((-1, 0, -3), (1, 0, -3), (0, 0.5, 3))
+        standing = triangle((-2, 0, 0), (2, 0, 0), (0, 3, 1))
+        made = replace(made, pieces={**made.pieces, "Head": head}, far_sleep=asleep, far_stand=standing)
+        text = luau.data_module(self.built, made, assets_of(self.built))
+        # From the pivot of its bone to the middle of its box, and the size of the box.
+        self.assertRegex(text, r'Name = "Head", .*Offset = Vector3\.new\(0\.5, 1, 2\), Size = Vector3\.new\(1, 2, 4\)')
+        self.assertIn("\tFarSleepOffset = Vector3.new(0, 0.25, 0),\n\tFarSleepSize = Vector3.new(2, 0.5, 6),", text)
+        self.assertIn("\tFarStandOffset = Vector3.new(0, 1.5, 0.5),\n\tFarStandSize = Vector3.new(4, 3, 1),", text)
+        # The rest are those of the meshes it was given, not of the shells of the build.
+        body = made.pieces["Body"].positions
+        size = body.max(axis=0) - body.min(axis=0)
+        self.assertRegex(text, r'Name = "Body", .*Size = ' + re.escape(luau._vector(size)))
+        whole = self.built.pieces[0].shell.positions
+        self.assertNotEqual(luau._vector(size), luau._vector(whole.max(axis=0) - whole.min(axis=0)))
 
     def test_the_index_requires_each_creature(self):
         index = luau.index_module(["swamp_rare", "meadow_common"])

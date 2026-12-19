@@ -249,29 +249,5 @@ class Area(unittest.TestCase):
         self.assertAlmostEqual(smooth.area(smooth.shell(fiche, grid, mask)), 2.0 * np.pi * (1.0 + cut), delta=0.3)
 
 
-class AsMesh(unittest.TestCase):
-    def test_every_triangle_has_its_own_corners_its_normal_and_its_colour(self):
-        fiche = fiche_of([vol("body"), vol("ember", a=(0.0, 1.6, 0.0), radii=(0.5, 0.5, 0.5), material="spark")])
-        grid, _ = grid_from(fiche)
-        made = smooth.shell(fiche, grid, grid.occ)
-        built = smooth.as_mesh(made)
-        count = len(made.triangles)
-        self.assertEqual(mesh.triangle_count(built), count)
-        self.assertEqual(len(built.positions), 3 * count)
-        self.assertEqual(built.triangles.tolist(), np.arange(3 * count).reshape(count, 3).tolist())
-        self.assertTrue(np.array_equal(built.positions.reshape(count, 3, 3), made.positions[made.triangles]))
-        self.assertTrue(np.array_equal(built.colors.reshape(count, 3, 3), np.repeat(made.colors[:, None], 3, axis=1)))
-        self.assertFalse(built.uvs.any())
-        self.assertEqual(built.uvs.shape, (3 * count, 2))
-        # One normal for the three corners of a triangle: a unit, the way the triangle winds.
-        normals = built.normals.reshape(count, 3, 3)
-        self.assertTrue((normals == normals[:, :1]).all())
-        a, b, c = (built.positions[built.triangles[:, i]].astype(np.float64) for i in range(3))
-        facing = np.cross(b - a, c - a)
-        flat = np.linalg.norm(facing, axis=1) < 1e-9
-        self.assertTrue(np.allclose(np.linalg.norm(normals[~flat, 0], axis=1), 1.0, atol=1e-5))
-        self.assertTrue((np.einsum("ij,ij->i", facing[~flat], normals[~flat, 0]) > 0).all())
-
-
 if __name__ == "__main__":
     unittest.main()

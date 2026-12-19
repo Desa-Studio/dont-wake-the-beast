@@ -3,16 +3,19 @@ import io
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
 import numpy as np
 
-from gen import blender, checks, cli, preview, reduce, smooth
+from gen import blender, checks, cli, mesh, preview, reduce
 from tests.test_blender import blender_available
 
-from .helpers import VALID, fake_reduce, read_glb
+from .helpers import VALID, as_mesh, fake_reduce, read_glb
 
+PIECES = ["Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR"]
+THINNER = VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]")
 TOO_SMALL = VALID.replace("size = [2.0, 2.0, 3.0]", "size = [1.0, 2.0, 3.0]")
 
 
@@ -25,6 +28,7 @@ class Cli(unittest.TestCase):
         (self.root / "fichas").mkdir(parents=True)
         self.write(VALID)
         # The commands reduce the meshes in Blender: here they are cut to their budgets instead.
+        self.reduce_in_blender = reduce.reduce
         reducing = mock.patch.object(reduce, "reduce", side_effect=fake_reduce)
         self.reduce = reducing.start()
         self.addCleanup(reducing.stop)
@@ -45,6 +49,36 @@ class Cli(unittest.TestCase):
             (outdir / name).write_bytes(b"x")
         return preview.Preview(outdir / "sheet.png", outdir / "turn.gif", {}, None if grey else outdir / "portrait.png")
 
+    def fake_export(self, script, args, timeout=600.0, outputs=()):
+        """Stands in for Blender when it exports: keeps the arrays it is handed and writes the file."""
+        with np.load(args[0]) as arrays:
+            self.handed = {name: arrays[name] for name in arrays.files}
+        for path in outputs:
+            Path(path).write_bytes(b"glb")
+        return "GEN_OK"
+
+    def approve_a_preview(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.run_cli("preview", "test_beast")
+        self.assertEqual(self.run_cli("approve", "test_beast")[0], 0)
+        self.reduce.reset_mock()
+
+    def write_assets(self, creature: str = "test_beast"):
+        names = [*PIECES, "FarSleep", "FarStand"]
+        assets = {"meshes": {name: f"rbxassetid://{i + 1}" for i, name in enumerate(names)}}
+        (self.root / "approved" / creature / "assets.json").write_text(json.dumps(assets), encoding="utf-8")
+
+    def approve_in_the_voxel_style(self, creature: str):
+        """An approval of before the low poly: its identity.json does not say its style."""
+        old = self.root / "approved" / creature
+        old.mkdir(parents=True)
+        (old / "identity.json").write_text(json.dumps({"identity": "x", "version": 6, "grey": False}), encoding="utf-8")
+        return old
+
+    def assertOneLine(self, printed: str):
+        self.assertEqual(len(printed.strip().splitlines()), 1, printed)
+        self.assertNotIn("Traceback", printed)
+
     def test_check_passes_a_good_creature(self):
         code, printed = self.run_cli("check", "test_beast")
         self.assertEqual(code, 0)
@@ -62,7 +96,7 @@ class Cli(unittest.TestCase):
 
         def unreduced(build):
             made = fake_reduce(build)
-            return reduce.Reduced(made.pieces, made.far_sleep, smooth.as_mesh(build.far_stand))
+            return reduce.Reduced(made.pieces, made.far_sleep, as_mesh(build.far_stand))
 
         self.reduce.side_effect = unreduced
         code, printed = self.run_cli("check", "test_beast")
@@ -74,6 +108,15 @@ class Cli(unittest.TestCase):
         code, printed = self.run_cli("check", "test_beast")
         self.assertEqual(code, 1)
         self.assertEqual(printed.strip(), "test_beast: boom while reducing")
+
+    def test_check_without_blender_says_so_in_a_line(self):
+        self.reduce.side_effect = self.reduce_in_blender
+        missing = blender.BlenderNotFound("Blender not found: set BLENDER_EXE to its blender.exe")
+        with mock.patch.object(blender, "find_blender", side_effect=missing):
+            code, printed = self.run_cli("check", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("Blender", printed)
 
     def test_a_fiche_that_does_not_load_is_named_by_its_field(self):
         self.write(VALID.replace('sleep = "curl"', 'sleep = "flying"'))
@@ -99,19 +142,134 @@ class Cli(unittest.TestCase):
         self.assertEqual(len(reduced), 1)
         self.assertIs(render.call_args.args[1], reduced[0])
 
+    def test_a_painted_version_keeps_its_reduced_meshes(self):
+        reduced = []
+        self.reduce.side_effect = lambda build: reduced.append(fake_reduce(build)) or reduced[-1]
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.assertEqual(self.run_cli("silhouette", "test_beast")[0], 0)
+            self.assertEqual(self.run_cli("preview", "test_beast")[0], 0)
+        for version, made in zip(("v01", "v02"), reduced, strict=True):
+            folder = self.root / "out" / "test_beast" / version
+            self.assertTrue((folder / reduce.FILE).is_file(), version)
+            kept = reduce.load(folder / reduce.FILE)
+            self.assertEqual(list(kept.pieces), PIECES)
+            for name in PIECES:
+                self.assertTrue(np.array_equal(kept.pieces[name].positions, made.pieces[name].positions), name)
+            self.assertTrue(np.array_equal(kept.far_sleep.positions, made.far_sleep.positions))
+            self.assertTrue(np.array_equal(kept.far_stand.triangles, made.far_stand.triangles))
+            stored = json.loads((folder / "identity.json").read_text(encoding="utf-8"))
+            self.assertEqual(stored["style"], checks.STYLE)
+
+    def test_export_uses_the_approved_meshes(self):
+        self.approve_a_preview()
+        # The approved head, cut to two triangles: told apart from one reduced again.
+        approved = self.root / "approved" / "test_beast" / reduce.FILE
+        kept = reduce.load(approved)
+        head = kept.pieces["Head"]
+        short = mesh.Mesh(head.positions[:6], head.normals[:6], head.colors[:6], head.uvs[:6], head.triangles[:2])
+        kept = replace(kept, pieces={**kept.pieces, "Head": short})
+        reduce.save(kept, approved)
+        with mock.patch.object(blender, "run", side_effect=self.fake_export) as run:
+            code, printed = self.run_cli("export", "test_beast")
+        self.assertEqual(code, 0, printed)
+        self.reduce.assert_not_called()
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0].name, "bpy_export.py")
+        names = [*PIECES, "FarSleep", "FarStand"]
+        self.assertEqual(self.handed["names"].tolist(), names)
+        # Only what the script reads: where every corner is, its colour and its triangle.
+        fields = ("positions", "colors", "triangles")
+        self.assertEqual(sorted(self.handed), sorted(["names", *[f"{name}/{field}" for name in names for field in fields]]))
+        self.assertEqual(len(self.handed["Head/triangles"]), 2)
+        # A piece goes where it stands: from its pivot, [0.0, 1.3, -1.0] for the head.
+        at = short.positions + np.array([0.0, 1.3, -1.0], dtype=np.float32)
+        self.assertTrue(np.allclose(self.handed["Head/positions"], at))
+        self.assertTrue(np.array_equal(self.handed["LegFL/colors"], kept.pieces["LegFL"].colors))
+        # The far meshes, either side of it: twice its width away.
+        self.assertTrue(np.allclose(self.handed["FarSleep/positions"], kept.far_sleep.positions + np.float32([4, 0, 0])))
+        self.assertTrue(np.allclose(self.handed["FarStand/positions"], kept.far_stand.positions - np.float32([4, 0, 0])))
+        self.assertIn("test_beast.glb", printed)
+
+    def test_export_refuses_without_approved_meshes(self):
+        with mock.patch.object(blender, "run") as run:
+            code, printed = self.run_cli("export", "test_beast")
+            self.assertEqual(code, 1)
+            self.assertOneLine(printed)
+            self.assertIn("reduced.npz", printed)
+            # Approved, but its meshes were not kept.
+            self.approve_a_preview()
+            (self.root / "approved" / "test_beast" / reduce.FILE).unlink()
+            code, printed = self.run_cli("export", "test_beast")
+            self.assertEqual(code, 1)
+            self.assertOneLine(printed)
+            self.assertIn("reduced.npz", printed)
+        run.assert_not_called()
+        self.reduce.assert_not_called()
+
+    def test_export_refuses_meshes_of_another_fiche(self):
+        self.approve_a_preview()
+        self.write(THINNER)
+        with mock.patch.object(blender, "run") as run:
+            code, printed = self.run_cli("export", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("is no longer what was approved", printed)
+        run.assert_not_called()
+        self.reduce.assert_not_called()
+
+    def test_meshes_that_are_not_of_the_pieces_of_the_fiche_are_refused_in_a_line(self):
+        self.approve_a_preview()
+        approved = self.root / "approved" / "test_beast" / reduce.FILE
+        kept = reduce.load(approved)
+        pieces = {("Tail" if name == "Head" else name): built for name, built in kept.pieces.items()}
+        reduce.save(replace(kept, pieces=pieces), approved)
+        with mock.patch.object(blender, "run") as run:
+            code, printed = self.run_cli("export", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("Head", printed)
+        self.assertIn("Tail", printed)
+        run.assert_not_called()
+
+    def test_export_without_blender_says_so_in_a_line(self):
+        self.approve_a_preview()
+        missing = blender.BlenderNotFound("Blender not found: set BLENDER_EXE to its blender.exe")
+        with mock.patch.object(blender, "find_blender", side_effect=missing):
+            code, printed = self.run_cli("export", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("Blender", printed)
+        self.assertFalse((self.root / "out" / "test_beast" / "upload" / "test_beast.glb").exists())
+
     @unittest.skipUnless(blender_available(), "needs Blender")
     def test_export_writes_the_colours_in_the_vertices_and_no_image(self):
+        self.approve_a_preview()
         code, printed = self.run_cli("export", "test_beast")
         self.assertEqual(code, 0, printed)
         upload = self.root / "out" / "test_beast" / "upload"
         self.assertEqual([path.name for path in upload.iterdir()], ["test_beast.glb"])
-        document, meshes = read_glb(upload / "test_beast.glb")
-        pieces = ["Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR"]
-        self.assertEqual(sorted(meshes), sorted([*pieces, "FarSleep", "FarStand"]))
+        document, meshes, triangles = read_glb(upload / "test_beast.glb")
+        self.assertEqual(sorted(meshes), sorted([*PIECES, "FarSleep", "FarStand"]))
         self.assertNotIn("images", document)
         self.assertNotIn("textures", document)
+        approved = reduce.load(self.root / "approved" / "test_beast" / reduce.FILE)
+        counts = {**{name: len(built.triangles) for name, built in approved.pieces.items()},
+                  "FarSleep": len(approved.far_sleep.triangles), "FarStand": len(approved.far_stand.triangles)}  # fmt: skip
         for name, written in meshes.items():
             self.assertEqual(sorted(written), ["COLOR_0", "NORMAL", "POSITION"], name)
+            # The faces arrive flat (trial P4): every triangle of the approved mesh is in the
+            # file with three vertices of its own, and each carries the normal of its face.
+            corners = triangles[name]
+            self.assertEqual(len(corners), counts[name], name)
+            self.assertEqual(len(written["POSITION"]), 3 * counts[name], name)
+            self.assertEqual(len(np.unique(corners)), 3 * counts[name], name)
+            a, b, c = (written["POSITION"][corners[:, i]] for i in range(3))
+            facing = np.cross(b - a, c - a)
+            length = np.linalg.norm(facing, axis=1)
+            solid = length > 1e-9
+            for i in range(3):
+                along = np.einsum("ij,ij->i", written["NORMAL"][corners[:, i]], facing)[solid] / length[solid]
+                self.assertGreater(float(along.min()), 0.999, name)
             # Trial P2: Roblox reads the vertex colours as they are stored, with no gamma step,
             # so the file carries the bytes of the palette: the fur is #646464.
             self.assertEqual(np.unique(np.round(written["COLOR_0"][:, :3] * 255.0)).tolist(), [100.0], name)
@@ -123,10 +281,10 @@ class Cli(unittest.TestCase):
         self.assertLess(meshes["LegFR"]["POSITION"][:, 0].max(), 0.0)
         self.assertAlmostEqual(meshes["Body"]["POSITION"][:, 1].max(), 1.8, delta=0.2)
 
-    def test_nothing_is_painted_or_exported_with_problems(self):
+    def test_nothing_is_painted_with_problems(self):
         self.write(TOO_SMALL)
         with mock.patch.object(preview, "render") as render, mock.patch.object(blender, "run") as run:
-            for command in ("silhouette", "preview", "export"):
+            for command in ("silhouette", "preview"):
                 code, printed = self.run_cli(command, "test_beast")
                 self.assertEqual(code, 1, command)
                 self.assertIn("fits_size", printed)
@@ -140,11 +298,34 @@ class Cli(unittest.TestCase):
         code, _ = self.run_cli("approve", "test_beast")
         self.assertEqual(code, 0)
         approved = self.root / "approved" / "test_beast"
-        self.assertEqual(sorted(p.name for p in approved.iterdir()), ["Sleep.gif", "identity.json", "portrait.png", "sheet.png", "turn.gif"])
+        kept = ["Sleep.gif", "identity.json", "portrait.png", "reduced.npz", "sheet.png", "turn.gif"]
+        self.assertEqual(sorted(p.name for p in approved.iterdir()), kept)
         stored = json.loads((approved / "identity.json").read_text(encoding="utf-8"))
         self.assertEqual(stored["version"], 1)
         self.assertEqual(len(stored["identity"]), 64)
         self.assertEqual(stored["style"], checks.STYLE)
+
+    def test_approve_keeps_the_reduced_meshes(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.run_cli("preview", "test_beast")
+        painted = self.root / "out" / "test_beast" / "v01" / reduce.FILE
+        self.assertTrue(painted.is_file())
+        self.assertEqual(self.run_cli("approve", "test_beast")[0], 0)
+        approved = self.root / "approved" / "test_beast" / reduce.FILE
+        self.assertTrue(approved.is_file())
+        # The meshes that were painted, byte by byte: not ones reduced again.
+        self.assertEqual(approved.read_bytes(), painted.read_bytes())
+        self.assertEqual(list(reduce.load(approved).pieces), PIECES)
+
+    def test_approve_refuses_a_version_without_its_meshes(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.run_cli("preview", "test_beast")
+        (self.root / "out" / "test_beast" / "v01" / reduce.FILE).unlink()
+        code, printed = self.run_cli("approve", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("reduced.npz", printed)
+        self.assertFalse((self.root / "approved").exists())
 
     def test_approve_refuses_a_silhouette(self):
         with mock.patch.object(preview, "render", side_effect=self.fake_render):
@@ -158,18 +339,20 @@ class Cli(unittest.TestCase):
             self.run_cli("preview", "test_beast")
         self.run_cli("approve", "test_beast")
         self.assertEqual(self.run_cli("check", "test_beast", "--all")[0], 0)
-        self.write(VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]"))
+        self.write(THINNER)
         code, printed = self.run_cli("check", "test_beast", "--all")
         self.assertEqual(code, 1)
         self.assertIn("test_beast is no longer what was approved", printed)
 
-    def test_check_all_passes_with_an_approved_creature_of_the_voxel_style(self):
-        old = self.root / "approved" / "old_beast"
-        old.mkdir(parents=True)
-        (old / "identity.json").write_text(json.dumps({"identity": "x", "version": 6, "grey": False}), encoding="utf-8")
+    def test_check_all_names_the_pending_ones_and_passes(self):
+        self.approve_in_the_voxel_style("old_beast")
         code, printed = self.run_cli("check", "test_beast", "--all")
         self.assertEqual(code, 0)
+        self.assertIn("old_beast is pending its low poly version", printed)
         self.assertNotIn("no longer what was approved", printed)
+        self.assertIn("test_beast: no problems", printed)
+        # Without --all nobody else is looked at.
+        self.assertNotIn("old_beast", self.run_cli("check", "test_beast")[1])
 
     def test_luau_writes_the_module_and_the_index(self):
         self.approve_a_preview()
@@ -181,18 +364,66 @@ class Cli(unittest.TestCase):
         self.assertIn("require(script.TestBeast)", (self.game / "init.luau").read_text(encoding="utf-8"))
         formatted.assert_called_once()
 
-    def approve_a_preview(self):
-        with mock.patch.object(preview, "render", side_effect=self.fake_render):
-            self.run_cli("preview", "test_beast")
-        self.assertEqual(self.run_cli("approve", "test_beast")[0], 0)
+    def test_luau_uses_the_approved_meshes(self):
+        self.approve_a_preview()
+        self.write_assets()
+        # The approved head, as one triangle with a box nothing else would have.
+        approved = self.root / "approved" / "test_beast" / reduce.FILE
+        kept = reduce.load(approved)
+        head = kept.pieces["Head"]
+        corners = np.float32([[0, 0, 0], [1, 0, 0], [0, 2, 4]])
+        one = mesh.Mesh(corners, head.normals[:3], head.colors[:3], head.uvs[:3], head.triangles[:1])
+        reduce.save(replace(kept, pieces={**kept.pieces, "Head": one}), approved)
+        with mock.patch.object(cli, "format_luau"):
+            code, printed = self.run_cli("luau", "test_beast")
+        self.assertEqual(code, 0, printed)
+        self.reduce.assert_not_called()
+        text = (self.game / "TestBeast.luau").read_text(encoding="utf-8")
+        self.assertRegex(text, r'Name = "Head", .*Offset = Vector3\.new\(0\.5, 1, 2\), Size = Vector3\.new\(1, 2, 4\)')
+        self.assertIn('TextureId = ""', text)
 
-    def write_assets(self):
-        approved = self.root / "approved" / "test_beast"
-        names = ["Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR", "FarSleep", "FarStand"]
-        assets = {"texture": "rbxassetid://7", "meshes": {name: f"rbxassetid://{i + 1}" for i, name in enumerate(names)}}
-        (approved / "assets.json").write_text(json.dumps(assets), encoding="utf-8")
+    def test_luau_refuses_without_approved_meshes(self):
+        self.approve_a_preview()
+        self.write_assets()
+        (self.root / "approved" / "test_beast" / reduce.FILE).unlink()
+        with mock.patch.object(cli, "format_luau"):
+            code, printed = self.run_cli("luau", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("reduced.npz", printed)
+        self.assertFalse(self.game.exists())
+        self.reduce.assert_not_called()
+
+    def test_luau_refuses_a_creature_of_the_voxel_style(self):
+        self.approve_in_the_voxel_style("test_beast")
+        self.write_assets()
+        # Whether its fiche builds low poly by now, or is one that no longer loads: it is said
+        # of the approval, before the fiche is read.
+        for fiche in (VALID, "this is not a fiche"):
+            self.write(fiche)
+            with mock.patch.object(cli, "format_luau"):
+                code, printed = self.run_cli("luau", "test_beast")
+            self.assertEqual(code, 1)
+            self.assertOneLine(printed)
+            self.assertIn("test_beast is approved in the voxel style", printed)
+        self.assertFalse(self.game.exists())
+        self.reduce.assert_not_called()
+
+    def test_the_index_lists_a_creature_of_the_voxel_style_and_its_module_stays(self):
+        self.approve_in_the_voxel_style("old_beast")
+        self.write_assets("old_beast")
+        self.game.mkdir()
+        (self.game / "OldBeast.luau").write_text("-- as it was uploaded\n", encoding="utf-8")
+        self.approve_a_preview()
+        self.write_assets()
+        with mock.patch.object(cli, "format_luau"):
+            self.assertEqual(self.run_cli("luau", "test_beast")[0], 0)
+        index = (self.game / "init.luau").read_text(encoding="utf-8")
+        self.assertIn("\told_beast = require(script.OldBeast),\n\ttest_beast = require(script.TestBeast),", index)
+        self.assertEqual((self.game / "OldBeast.luau").read_text(encoding="utf-8"), "-- as it was uploaded\n")
 
     def test_a_creature_over_its_triangles_is_not_exported(self):
+        self.approve_a_preview()
         with mock.patch.object(checks, "MAX_TRIS_NEAR", 10), mock.patch.object(blender, "run") as run:
             code, printed = self.run_cli("export", "test_beast")
         self.assertEqual(code, 1)
@@ -211,7 +442,7 @@ class Cli(unittest.TestCase):
     def test_approve_refuses_a_fiche_that_changed_since_it_was_painted(self):
         with mock.patch.object(preview, "render", side_effect=self.fake_render):
             self.run_cli("preview", "test_beast")
-        self.write(VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]"))
+        self.write(THINNER)
         code, printed = self.run_cli("approve", "test_beast")
         self.assertEqual(code, 1)
         self.assertIn("changed since v01 was painted", printed)
@@ -220,7 +451,7 @@ class Cli(unittest.TestCase):
     def test_luau_refuses_a_fiche_that_changed_since_it_was_approved(self):
         self.approve_a_preview()
         self.write_assets()
-        self.write(VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]"))
+        self.write(THINNER)
         with mock.patch.object(cli, "format_luau"):
             code, printed = self.run_cli("luau", "test_beast")
         self.assertEqual(code, 1)

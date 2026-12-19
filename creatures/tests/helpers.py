@@ -109,6 +109,24 @@ def quadruped(text: str = VALID) -> Fiche:
         return fiche.load(path)
 
 
+def as_mesh(made: smooth.Shell) -> mesh.Mesh:
+    """A shell as a mesh of flat faces: every triangle with its own corners, normal and colour.
+
+    What Blender gives back of a shell, but with every triangle it went in with.
+    """
+    count = len(made.triangles)
+    corners = made.positions[made.triangles]  # (m, 3, 3)
+    facing = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]).astype(np.float64)
+    facing /= np.maximum(np.linalg.norm(facing, axis=1, keepdims=True), 1e-12)
+    return mesh.Mesh(
+        positions=corners.reshape(-1, 3).astype(np.float32),
+        normals=np.repeat(facing, 3, axis=0).astype(np.float32),
+        colors=np.repeat(made.colors, 3, axis=0),
+        uvs=np.zeros((3 * count, 2), dtype=np.float32),
+        triangles=np.arange(3 * count, dtype=np.uint32).reshape(count, 3),
+    )
+
+
 def fake_reduce(build: pipeline.Build) -> reduce.Reduced:
     """What `reduce.reduce` gives, without Blender: every shell with flat faces, cut to its budget.
 
@@ -117,7 +135,7 @@ def fake_reduce(build: pipeline.Build) -> reduce.Reduced:
     """
 
     def cut(shell: smooth.Shell, most: int) -> mesh.Mesh:
-        built = smooth.as_mesh(shell)
+        built = as_mesh(shell)
         return mesh.Mesh(
             positions=built.positions[: 3 * most],
             normals=built.normals[: 3 * most],
@@ -134,14 +152,17 @@ def fake_reduce(build: pipeline.Build) -> reduce.Reduced:
     )
 
 
-def read_glb(path: Path) -> tuple[dict, dict[str, dict[str, np.ndarray]]]:
-    """The JSON of a .glb, and what every mesh of it has for each attribute, by mesh name."""
+def read_glb(path: Path) -> tuple[dict, dict[str, dict[str, np.ndarray]], dict[str, np.ndarray]]:
+    """The JSON of a .glb, and what every mesh of it has, by mesh name.
+
+    For each mesh, the rows of every attribute, and the three vertices of each of its triangles.
+    """
     data = path.read_bytes()
     json_length = struct.unpack_from("<I", data, 12)[0]
     document = json.loads(data[20 : 20 + json_length])
     binary = data[20 + json_length + 8 :]
-    kinds = {5121: np.uint8, 5123: np.uint16, 5126: np.float32}
-    widths = {"VEC2": 2, "VEC3": 3, "VEC4": 4}
+    kinds = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+    widths = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
     def accessor(index: int) -> np.ndarray:
         spec = document["accessors"][index]
@@ -159,7 +180,11 @@ def read_glb(path: Path) -> tuple[dict, dict[str, dict[str, np.ndarray]]]:
         entry["name"]: {name: accessor(index) for name, index in entry["primitives"][0]["attributes"].items()}
         for entry in document["meshes"]
     }
-    return document, meshes
+    triangles = {
+        entry["name"]: accessor(entry["primitives"][0]["indices"]).astype(np.int64).reshape(-1, 3)
+        for entry in document["meshes"]
+    }
+    return document, meshes, triangles
 
 
 FUR = Material("fur", (100, 100, 100), False)

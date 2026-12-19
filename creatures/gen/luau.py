@@ -6,9 +6,10 @@ from typing import Sequence
 
 import numpy as np
 
-from . import clips, smooth
+from . import clips
 from .mesh import Mesh
 from .pipeline import Build
+from .reduce import Reduced
 
 FAR_SLEEP, FAR_STAND = "FarSleep", "FarStand"
 DEGREES, STUDS = 1, 3  # decimals kept
@@ -48,12 +49,16 @@ def _mesh_id(assets: dict, name: str) -> str:
     return assets["meshes"][name]
 
 
-def data_module(build: Build, assets: dict) -> str:
+def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
     """The text of src/shared/Config/Creatures/<Name>.luau for a creature and its uploaded meshes.
 
-    `assets` is {"texture": id, "meshes": {piece name, FarSleep and FarStand: id}}. A mesh part in
-    Roblox has its origin at the middle of its box, so every piece says where that middle is from
-    its bone's pivot, and every far mesh where it is from the creature's origin on the ground.
+    `reduced` are the meshes that were uploaded, and `assets` what they are in Roblox:
+    {"meshes": {piece name, FarSleep and FarStand: id}}, and "texture": id for a creature that
+    has one. A low poly creature has none, and its TextureId is empty.
+
+    A mesh part in Roblox has its origin at the middle of its box, so every piece says where
+    that middle is from its bone's pivot, and every far mesh where it is from the creature's
+    origin on the ground.
     """
     fiche = build.fiche
     name = module_name(fiche.id)
@@ -90,7 +95,7 @@ def data_module(build: Build, assets: dict) -> str:
 
     pieces = []
     for piece in build.pieces:
-        middle, size = _box(smooth.as_mesh(piece.shell))
+        middle, size = _box(reduced.pieces[piece.name])
         pieces.append(
             f'\ttable.freeze({{ Name = "{piece.name}", MeshId = "{_mesh_id(assets, piece.name)}", '
             f"Offset = {_vector(middle)}, Size = {_vector(size)}, Glow = {str(piece.glow).lower()}, "
@@ -124,10 +129,10 @@ def data_module(build: Build, assets: dict) -> str:
         f"local {name}: Creature.Creature = table.freeze({{",
         f'\tId = "{fiche.id}",',
         f"\tBody = {_vector(fiche.body)},",
-        f'\tTextureId = "{assets["texture"]}",',
+        f'\tTextureId = "{assets.get("texture", "")}",',
     ]
-    for label, far in ((FAR_SLEEP, build.far_sleep), (FAR_STAND, build.far_stand)):
-        middle, size = _box(smooth.as_mesh(far))
+    for label, far in ((FAR_SLEEP, reduced.far_sleep), (FAR_STAND, reduced.far_stand)):
+        middle, size = _box(far)
         lines.append(f'\t{label}MeshId = "{_mesh_id(assets, label)}",')
         lines.append(f"\t{label}Offset = {_vector(middle)},")
         lines.append(f"\t{label}Size = {_vector(size)},")
