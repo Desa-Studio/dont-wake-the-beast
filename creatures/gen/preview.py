@@ -1,7 +1,7 @@
 """The pictures a creature is judged by: the sheet, the full turn, a GIF per clip and a portrait.
 
-Blender paints every frame in one run (bpy_preview.py); this module says which frames, and puts
-them together.
+Blender paints every frame in one run (bpy_preview.py), from the reduced meshes of the creature;
+this module says which frames, and puts them together.
 """
 
 from __future__ import annotations
@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from . import blender, clips, mesh, sheet, smooth, stud
+from . import blender, clips, mesh, sheet
 from .pipeline import Build
+from .reduce import Reduced
 
 HERE = Path(__file__).resolve().parent
 TURN_STEPS = 24
@@ -70,7 +71,7 @@ def _box(build: Build) -> tuple[np.ndarray, np.ndarray]:
     return (low + high) / 2.0, (high - low) / 2.0
 
 
-def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
+def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> dict:
     """What Blender has to paint: every shot with its camera, its pose and its file."""
     fiche = build.fiche
     middle, half = _box(build)
@@ -124,14 +125,13 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
                 shot(f"clip_{name}_{key:03d}", CLIP_ANGLE, _piece_matrices(build, bones), clip.hidden,
                      middle, around, bubble=bubble, ground=0.8 * around)  # fmt: skip
         head = next((piece for piece in build.pieces if piece.name == "Head"), build.pieces[0])
-        built = smooth.as_mesh(head.shell)
+        built = reduced.pieces[head.name]
         low, high = built.positions.min(axis=0), built.positions.max(axis=0)
         centre = np.asarray(head.pivot) + (low + high) / 2.0
         shot("portrait", PORTRAIT_ANGLE, standing, (), centre, float((high - low).max()) * 0.75, pixels=PORTRAIT_SIZE)
 
     return {
         "npz": str(frames / "pieces.npz"),
-        "tile": str(frames / "stud_512.png"),
         "grey": grey,
         "glow": [piece.name for piece in build.pieces if piece.glow],
         "figure_height": FIGURE_HEIGHT,
@@ -139,21 +139,40 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
     }
 
 
-def _pack(build: Build) -> dict[str, np.ndarray]:
-    arrays: dict[str, np.ndarray] = {"names": np.asarray([piece.name for piece in build.pieces])}
-    for piece in build.pieces:
-        built = smooth.as_mesh(piece.shell)
-        arrays[f"{piece.name}/positions"] = built.positions
-        arrays[f"{piece.name}/colors"] = built.colors
-        arrays[f"{piece.name}/uvs"] = built.uvs
-        arrays[f"{piece.name}/triangles"] = built.triangles
+def pack(reduced: Reduced) -> dict[str, np.ndarray]:
+    """The near pieces as bpy_preview.py reads them: their points, triangles and colours."""
+    arrays: dict[str, np.ndarray] = {"names": np.asarray(list(reduced.pieces))}
+    for name, built in reduced.pieces.items():
+        arrays[f"{name}/positions"] = built.positions
+        arrays[f"{name}/colors"] = built.colors
+        arrays[f"{name}/triangles"] = built.triangles
     return arrays
 
 
-def render(build: Build, outdir: Path, grey: bool = False, size: int = 768, title: str | None = None) -> Preview:
-    """Paint and put together the pictures of a creature in `outdir`.
+def _thousands(count: int) -> str:
+    """A count as the user reads it: 2940 is 2.940."""
+    return f"{count:,}".replace(",", ".")
 
-    In grey only the silhouette is judged: a sheet and a turn, without colours, studs, clips or
+
+def header(build: Build, reduced: Reduced) -> list[str]:
+    """The lines under the title of a sheet: how big the creature is, and what it is made of."""
+    fiche = build.fiche
+    near = sum(mesh.triangle_count(built) for built in reduced.pieces.values())
+    far = max(mesh.triangle_count(whole) for whole in (reduced.far_sleep, reduced.far_stand))
+    return [
+        f"{fiche.size[0]:g} × {fiche.size[1]:g} × {fiche.size[2]:g} studs (ancho × alto × largo)"
+        " · la figura es un personaje, para la escala",
+        f"{_thousands(near)} de {_thousands(fiche.triangles)} triángulos de cerca · {_thousands(far)} de lejos"
+        f" · {len(reduced.pieces)} piezas · {len(build.grid.palette)} colores",
+    ]
+
+
+def render(
+    build: Build, reduced: Reduced, outdir: Path, grey: bool = False, size: int = 768, title: str | None = None
+) -> Preview:
+    """Paint and put together the pictures of a creature in `outdir`, from its reduced meshes.
+
+    In grey only the silhouette is judged: a sheet and a turn, without colours, clips or
     portrait. A render that fails leaves nothing behind.
     """
     outdir = outdir.resolve()
@@ -164,9 +183,8 @@ def render(build: Build, outdir: Path, grey: bool = False, size: int = 768, titl
     done = False
     try:
         frames.mkdir(exist_ok=True)
-        todo = job(build, frames, grey, size)
-        np.savez(todo["npz"], **_pack(build))
-        stud.make_tile().save(todo["tile"])
+        todo = job(build, reduced, frames, grey, size)
+        np.savez(todo["npz"], **pack(reduced))
         job_file = frames / "job.json"
         job_file.write_text(json.dumps(todo), encoding="utf-8")
         outputs = [Path(shot["out"]) for shot in todo["shots"]]
@@ -176,19 +194,11 @@ def render(build: Build, outdir: Path, grey: bool = False, size: int = 768, titl
             with Image.open(frames / f"{name}.png") as image:
                 return sheet.on_background(image)
 
-        fiche = build.fiche
-        near = sum(mesh.triangle_count(smooth.as_mesh(piece.shell)) for piece in build.pieces)
-        far = max(mesh.triangle_count(smooth.as_mesh(whole)) for whole in (build.far_sleep, build.far_stand))
-        lines = [
-            f"{fiche.size[0]:g} × {fiche.size[1]:g} × {fiche.size[2]:g} studs (ancho × alto × largo)"
-            f" · ladrillo de {fiche.studs_per_brick:g} · la figura es un personaje, para la escala",
-            f"{near} triángulos de cerca · {far} de lejos · {len(build.pieces)} piezas"
-            f" · {len(build.grid.palette)} colores",
-        ]
-        heading = (title or fiche.name) + (" · silueta" if grey else "")
+        heading = (title or build.fiche.name) + (" · silueta" if grey else "")
         sheet_path = outdir / "sheet.png"
         made.append(sheet_path)
-        sheet.compose({name: frame(f"view_{name}") for name in sheet.VIEWS}, heading, lines).save(sheet_path)
+        views = {name: frame(f"view_{name}") for name in sheet.VIEWS}
+        sheet.compose(views, heading, header(build, reduced)).save(sheet_path)
         turn_path = outdir / "turn.gif"
         made.append(turn_path)
         sheet.gif([frame(f"turn_{step:02d}") for step in range(TURN_STEPS)], turn_path, fps=8)

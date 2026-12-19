@@ -6,9 +6,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gen import blender, checks, cli, preview, reduce, smooth
+import numpy as np
 
-from .helpers import VALID, fake_reduce
+from gen import blender, checks, cli, preview, reduce, smooth
+from tests.test_blender import blender_available
+
+from .helpers import VALID, fake_reduce, read_glb
 
 TOO_SMALL = VALID.replace("size = [2.0, 2.0, 3.0]", "size = [1.0, 2.0, 3.0]")
 
@@ -35,7 +38,7 @@ class Cli(unittest.TestCase):
             code = cli.main(list(argv), root=self.root, game=self.game)
         return code, printed.getvalue()
 
-    def fake_render(self, built, outdir, grey=False, size=512, title=None):
+    def fake_render(self, built, reduced, outdir, grey=False, size=512, title=None):
         outdir.mkdir(parents=True, exist_ok=True)
         names = ["sheet.png", "turn.gif"] + ([] if grey else ["Sleep.gif", "portrait.png"])
         for name in names:
@@ -87,6 +90,38 @@ class Cli(unittest.TestCase):
         self.assertTrue(render.call_args_list[0].kwargs["grey"])
         self.assertFalse(render.call_args_list[1].kwargs["grey"])
         self.assertIn("v02", render.call_args_list[1].kwargs["title"])
+
+    def test_the_pictures_are_of_the_reduced_meshes(self):
+        reduced = []
+        self.reduce.side_effect = lambda build: reduced.append(fake_reduce(build)) or reduced[-1]
+        with mock.patch.object(preview, "render", side_effect=self.fake_render) as render:
+            self.assertEqual(self.run_cli("silhouette", "test_beast")[0], 0)
+        self.assertEqual(len(reduced), 1)
+        self.assertIs(render.call_args.args[1], reduced[0])
+
+    @unittest.skipUnless(blender_available(), "needs Blender")
+    def test_export_writes_the_colours_in_the_vertices_and_no_image(self):
+        code, printed = self.run_cli("export", "test_beast")
+        self.assertEqual(code, 0, printed)
+        upload = self.root / "out" / "test_beast" / "upload"
+        self.assertEqual([path.name for path in upload.iterdir()], ["test_beast.glb"])
+        document, meshes = read_glb(upload / "test_beast.glb")
+        pieces = ["Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR"]
+        self.assertEqual(sorted(meshes), sorted([*pieces, "FarSleep", "FarStand"]))
+        self.assertNotIn("images", document)
+        self.assertNotIn("textures", document)
+        for name, written in meshes.items():
+            self.assertEqual(sorted(written), ["COLOR_0", "NORMAL", "POSITION"], name)
+            # Trial P2: Roblox reads the vertex colours as they are stored, with no gamma step,
+            # so the file carries the bytes of the palette: the fur is #646464.
+            self.assertEqual(np.unique(np.round(written["COLOR_0"][:, :3] * 255.0)).tolist(), [100.0], name)
+        # Trial P2: Roblox's importer turns a .glb half a turn about the vertical axis, so every
+        # piece is written turned, (x, y, z) as (-x, y, -z). The head is at the front, -z, and
+        # the left legs at -x; a mirror or a swapped axis would move only one of the two.
+        self.assertGreater(meshes["Head"]["POSITION"][:, 2].min(), 0.5)
+        self.assertGreater(meshes["LegFL"]["POSITION"][:, 0].min(), 0.0)
+        self.assertLess(meshes["LegFR"]["POSITION"][:, 0].max(), 0.0)
+        self.assertAlmostEqual(meshes["Body"]["POSITION"][:, 1].max(), 1.8, delta=0.2)
 
     def test_nothing_is_painted_or_exported_with_problems(self):
         self.write(TOO_SMALL)

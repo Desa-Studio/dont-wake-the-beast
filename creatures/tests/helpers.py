@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import struct
 import tempfile
 from pathlib import Path
+
+import numpy as np
 
 from gen import fiche, mesh, pipeline, reduce, smooth
 from gen.fiche import Bone, Fiche, Material, Volume
@@ -128,6 +132,34 @@ def fake_reduce(build: pipeline.Build) -> reduce.Reduced:
         far_sleep=cut(build.far_sleep, far),
         far_stand=cut(build.far_stand, far),
     )
+
+
+def read_glb(path: Path) -> tuple[dict, dict[str, dict[str, np.ndarray]]]:
+    """The JSON of a .glb, and what every mesh of it has for each attribute, by mesh name."""
+    data = path.read_bytes()
+    json_length = struct.unpack_from("<I", data, 12)[0]
+    document = json.loads(data[20 : 20 + json_length])
+    binary = data[20 + json_length + 8 :]
+    kinds = {5121: np.uint8, 5123: np.uint16, 5126: np.float32}
+    widths = {"VEC2": 2, "VEC3": 3, "VEC4": 4}
+
+    def accessor(index: int) -> np.ndarray:
+        spec = document["accessors"][index]
+        view = document["bufferViews"][spec["bufferView"]]
+        kind, width = kinds[spec["componentType"]], widths[spec["type"]]
+        start = view.get("byteOffset", 0) + spec.get("byteOffset", 0)
+        stride = view.get("byteStride") or np.dtype(kind).itemsize * width
+        rows = [np.frombuffer(binary, dtype=kind, count=width, offset=start + i * stride) for i in range(spec["count"])]
+        values = np.asarray(rows, dtype=np.float64)
+        if spec.get("normalized"):
+            values /= np.iinfo(kind).max
+        return values
+
+    meshes = {
+        entry["name"]: {name: accessor(index) for name, index in entry["primitives"][0]["attributes"].items()}
+        for entry in document["meshes"]
+    }
+    return document, meshes
 
 
 FUR = Material("fur", (100, 100, 100), False)

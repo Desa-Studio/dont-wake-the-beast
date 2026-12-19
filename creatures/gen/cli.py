@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce, smooth, stud
+from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce, smooth
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
@@ -50,12 +50,10 @@ def _export(build: pipeline.Build, folder: Path) -> Path:
         arrays[f"{name}/positions"] = built.positions + shift
         arrays[f"{name}/normals"] = built.normals
         arrays[f"{name}/colors"] = built.colors
-        arrays[f"{name}/uvs"] = built.uvs
         arrays[f"{name}/triangles"] = built.triangles
-    npz, glb, tile = folder / f"{creature}.npz", folder / f"{creature}.glb", folder / "stud_512.png"
+    npz, glb = folder / f"{creature}.npz", folder / f"{creature}.glb"
     np.savez(npz, **arrays)
-    stud.make_tile().save(tile)
-    blender.run(HERE / "bpy_export.py", [str(npz), str(glb), str(tile)], outputs=[glb])
+    blender.run(HERE / "bpy_export.py", [str(npz), str(glb)], outputs=[glb])
     npz.unlink()
     return glb
 
@@ -153,7 +151,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         version = (_versions(out) or [0])[-1] + 1
         folder = out / f"v{version:02d}"
         grey = args.command == "silhouette"
-        made = preview.render(build, folder, grey=grey, title=f"{build.fiche.name} · v{version:02d}")
+        made = preview.render(build, reduced, folder, grey=grey, title=f"{build.fiche.name} · v{version:02d}")
     except blender.BlenderFailed as error:
         print(f"{creature}: {error}")
         return 1

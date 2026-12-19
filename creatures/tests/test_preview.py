@@ -1,21 +1,70 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import numpy as np
 from PIL import Image
 
-from gen import blender, pipeline, preview
+from gen import blender, mesh, pipeline, preview, reduce, smooth
 from tests.test_blender import blender_available
 
-from .helpers import quadruped
+from .helpers import VALID, fake_reduce, glowing, quadruped
+
+
+def triangles(count: int) -> mesh.Mesh:
+    """A mesh of `count` triangles, each with three corners of its own, to be counted."""
+    corners = np.random.default_rng(count).random((3 * count, 3)).astype(np.float32)
+    return mesh.Mesh(
+        positions=corners,
+        normals=np.zeros_like(corners),
+        colors=np.full((3 * count, 3), 100, dtype=np.uint8),
+        uvs=np.zeros((3 * count, 2), dtype=np.float32),
+        triangles=np.arange(3 * count, dtype=np.uint32).reshape(-1, 3),
+    )
+
+
+def unreduced(built: pipeline.Build) -> reduce.Reduced:
+    """The whole shells of a build with flat faces: closed meshes to paint, without a reduction."""
+    return reduce.Reduced(
+        pieces={piece.name: smooth.as_mesh(piece.shell) for piece in built.pieces},
+        far_sleep=smooth.as_mesh(built.far_sleep),
+        far_stand=smooth.as_mesh(built.far_stand),
+    )
+
+
+class Painter:
+    """Stands in for Blender: keeps what a preview hands it and writes an empty frame per shot."""
+
+    def __init__(self):
+        self.job: dict = {}
+        self.arrays: dict[str, np.ndarray] = {}
+        self.handed: list[str] = []
+
+    def __call__(self, script, args, timeout=600.0, outputs=()):
+        job_file = Path(args[0])
+        self.job = json.loads(job_file.read_text(encoding="utf-8"))
+        self.handed = sorted(path.name for path in job_file.parent.iterdir())
+        with np.load(self.job["npz"]) as arrays:
+            self.arrays = {name: arrays[name] for name in arrays.files}
+        for shot in self.job["shots"]:
+            Image.new("RGBA", (shot["size"], shot["size"])).save(shot["out"])
+        return blender.OK_LINE
+
+
+def handed_to_blender(built: pipeline.Build, made: reduce.Reduced) -> Painter:
+    painter = Painter()
+    with tempfile.TemporaryDirectory() as tmp, mock.patch.object(blender, "run", side_effect=painter):
+        preview.render(built, made, Path(tmp), grey=True, size=16)
+    return painter
 
 
 class Shots(unittest.TestCase):
     def test_the_job_has_a_shot_for_every_view_and_turn_step(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:
-            job = preview.job(built, Path(tmp), grey=True, size=96)
+            job = preview.job(built, fake_reduce(built), Path(tmp), grey=True, size=96)
         names = [Path(shot["out"]).stem for shot in job["shots"]]
         self.assertEqual(names[:6], ["view_front", "view_three_quarter", "view_left", "view_back", "view_right", "view_top"])
         self.assertEqual(sum(1 for name in names if name.startswith("turn_")), preview.TURN_STEPS)
@@ -24,7 +73,7 @@ class Shots(unittest.TestCase):
     def test_a_colour_job_also_has_every_key_of_every_clip_and_a_portrait(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:
-            job = preview.job(built, Path(tmp), grey=False, size=96)
+            job = preview.job(built, fake_reduce(built), Path(tmp), grey=False, size=96)
         names = [Path(shot["out"]).stem for shot in job["shots"]]
         for name, clip in built.clips.items():
             keys = round(clip.seconds * 15) + (0 if clip.loop else 1)
@@ -34,7 +83,7 @@ class Shots(unittest.TestCase):
     def test_the_sleeping_shots_hide_what_sleep_hides(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:
-            job = preview.job(built, Path(tmp), grey=True, size=96)
+            job = preview.job(built, fake_reduce(built), Path(tmp), grey=True, size=96)
         turn = next(shot for shot in job["shots"] if Path(shot["out"]).stem == "turn_00")
         self.assertEqual(turn["hidden"], list(built.clips["Sleep"].hidden))
         self.assertFalse(turn["figure"])
@@ -43,7 +92,7 @@ class Shots(unittest.TestCase):
     def test_the_turn_and_the_clips_stand_on_a_ground_and_the_views_do_not(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:
-            job = preview.job(built, Path(tmp), grey=False, size=96)
+            job = preview.job(built, fake_reduce(built), Path(tmp), grey=False, size=96)
         ground = {Path(shot["out"]).stem: shot["ground"] for shot in job["shots"]}
         self.assertGreater(ground["turn_00"], 0.0)
         self.assertGreater(ground["clip_Sleep_000"], 0.0)
@@ -53,19 +102,81 @@ class Shots(unittest.TestCase):
     def test_two_views_carry_the_character_and_the_rest_frame_the_creature_closely(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:
-            job = preview.job(built, Path(tmp), grey=True, size=96)
+            job = preview.job(built, fake_reduce(built), Path(tmp), grey=True, size=96)
         views = {Path(shot["out"]).stem[5:]: shot for shot in job["shots"] if Path(shot["out"]).stem.startswith("view_")}
         self.assertEqual([name for name, shot in views.items() if shot["figure"]], ["front", "left"])
         self.assertLess(views["three_quarter"]["half"], views["front"]["half"] * 0.75)
         self.assertEqual(views["back"]["half"], views["right"]["half"])
 
+    def test_the_portrait_frames_the_reduced_head(self):
+        built = pipeline.build(quadruped())
+        made = fake_reduce(built)
+        # A head that reaches from 1 to 3 studs past its pivot along x, and is thin otherwise.
+        head = triangles(8)
+        head.positions[:, 0] = 1.0 + 2.0 * (np.arange(len(head.positions)) % 2)
+        head.positions[:, 1:] *= 0.5
+        made = reduce.Reduced({**made.pieces, "Head": head}, made.far_sleep, made.far_stand)
+        with tempfile.TemporaryDirectory() as tmp:
+            job = preview.job(built, made, Path(tmp), grey=False, size=96)
+        portrait = next(shot for shot in job["shots"] if Path(shot["out"]).stem == "portrait")
+        pivot = next(piece.pivot for piece in built.pieces if piece.name == "Head")
+        self.assertAlmostEqual(portrait["target"][0], pivot[0] + 2.0, places=5)
+        self.assertAlmostEqual(portrait["half"], 2.0 * 0.75, places=5)
+
+
+class Handed(unittest.TestCase):
+    def test_a_job_names_no_stud_tile(self):
+        built = pipeline.build(quadruped())
+        made = fake_reduce(built)
+        with tempfile.TemporaryDirectory() as tmp:
+            job = preview.job(built, made, Path(tmp), grey=False, size=96)
+        self.assertNotIn("tile", job)
+        # Blender gets the job and the meshes: no image, and no UVs to lay one by.
+        painter = handed_to_blender(built, made)
+        self.assertEqual(painter.handed, ["job.json", "pieces.npz"])
+        self.assertEqual([name for name in painter.arrays if name.endswith("/uvs")], [])
+
+    def test_the_pieces_painted_are_the_reduced_ones(self):
+        built = pipeline.build(quadruped())
+        made = fake_reduce(built)
+        # The cut to its budget tells a reduced piece from the shell it comes from.
+        self.assertLess(len(made.pieces["Body"].triangles), len(built.pieces[0].shell.triangles))
+        painter = handed_to_blender(built, made)
+        self.assertEqual([str(name) for name in painter.arrays["names"]], [piece.name for piece in built.pieces])
+        for name, piece in made.pieces.items():
+            for field in ("positions", "colors", "triangles"):
+                np.testing.assert_array_equal(painter.arrays[f"{name}/{field}"], getattr(piece, field), f"{name}/{field}")
+
+    def test_the_sheet_says_the_triangles_and_the_ceiling(self):
+        built = pipeline.build(quadruped(VALID.replace("triangles = 800", "triangles = 3000")))
+        made = reduce.Reduced(
+            pieces={piece.name: triangles(490) for piece in built.pieces},
+            far_sleep=triangles(580),
+            far_stand=triangles(600),
+        )
+        self.assertEqual(len(made.pieces), 6)
+        size, counts = preview.header(built, made)
+        self.assertEqual(counts, "2.940 de 3.000 triángulos de cerca · 600 de lejos · 6 piezas · 1 colores")
+        self.assertEqual(size, "2 × 2 × 3 studs (ancho × alto × largo) · la figura es un personaje, para la escala")
+
+    def test_the_sheet_carries_those_lines(self):
+        built = pipeline.build(quadruped())
+        made = fake_reduce(built)
+        painter = Painter()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(blender, "run", side_effect=painter):
+            with mock.patch.object(preview.sheet, "compose", wraps=preview.sheet.compose) as compose:
+                preview.render(built, made, Path(tmp), grey=True, size=16, title="Test Beast · v03")
+        title, lines = compose.call_args.args[1:]
+        self.assertEqual(title, "Test Beast · v03 · silueta")
+        self.assertEqual(list(lines), preview.header(built, made))
+
 
 class Render(unittest.TestCase):
     @unittest.skipUnless(blender_available(), "needs Blender")
-    def test_a_grey_preview_writes_a_sheet_and_a_turn(self):
+    def test_a_silhouette_is_a_sheet_and_a_turn(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:
-            made = preview.render(built, Path(tmp), grey=True, size=96)
+            made = preview.render(built, reduce.reduce(built), Path(tmp), grey=True, size=96)
             self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), ["sheet.png", "turn.gif"])
             with Image.open(made.sheet) as sheet_image:
                 self.assertGreater(len(sheet_image.convert("RGB").getcolors(1 << 20)), 8)
@@ -74,12 +185,40 @@ class Render(unittest.TestCase):
             self.assertEqual(made.clips, {})
             self.assertIsNone(made.portrait)
 
+    @unittest.skipUnless(blender_available(), "needs Blender")
+    def test_a_colour_frame_has_the_colours_of_the_palette_and_what_glows_gives_off_its_own(self):
+        built = pipeline.build(quadruped(glowing()))
+        made = unreduced(built)
+        with tempfile.TemporaryDirectory() as tmp:
+            job = preview.job(built, made, Path(tmp), grey=False, size=96)
+            # One shot, close on the spark and the top of the head under it.
+            close = dict(job["shots"][1], out=str(Path(tmp) / "close.png"), target=[0.0, 1.8, -1.3], half=0.5)
+            job["shots"] = [close]
+            np.savez(job["npz"], **preview.pack(made))
+            job_file = Path(tmp) / "job.json"
+            job_file.write_text(json.dumps(job), encoding="utf-8")
+            blender.run(preview.HERE / "bpy_preview.py", [str(job_file)], outputs=[Path(close["out"])])
+            with Image.open(close["out"]) as image:
+                pixels = np.asarray(image.convert("RGBA")).astype(int)
+        solid = pixels[pixels[..., 3] == 255][:, :3]
+        red, green, blue = solid[:, 0], solid[:, 1], solid[:, 2]
+        # The fur is #646464: lit or not, a grey with no tint.
+        fur = (abs(red - green) <= 2) & (abs(green - blue) <= 2)
+        self.assertGreater(fur.sum(), 1000)
+        # The spark is #FFCC00 and glows: a yellow with next to no blue, and no face of it in
+        # the dark, not even the ones turned away from the sun (they would be near 148).
+        spark = 4 * blue < red
+        self.assertGreater(spark.sum(), 1000)
+        self.assertGreater(np.percentile(red[spark], 5), 215)
+        # Nothing else is in the picture but the pixels where the two meet: no image over them.
+        self.assertLess((~(fur | spark)).sum(), 0.05 * len(solid))
+
     def test_a_failed_render_leaves_no_files(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(blender, "run", side_effect=blender.BlenderFailed("boom")):
                 with self.assertRaises(blender.BlenderFailed):
-                    preview.render(built, Path(tmp), grey=True, size=96)
+                    preview.render(built, fake_reduce(built), Path(tmp), grey=True, size=96)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_a_failed_render_takes_away_the_folder_it_made(self):
@@ -87,7 +226,7 @@ class Render(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(blender, "run", side_effect=blender.BlenderFailed("boom")):
                 with self.assertRaises(blender.BlenderFailed):
-                    preview.render(built, Path(tmp) / "v01", grey=True, size=96)
+                    preview.render(built, fake_reduce(built), Path(tmp) / "v01", grey=True, size=96)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
 

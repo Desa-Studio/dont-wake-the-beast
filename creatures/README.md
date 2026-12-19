@@ -82,7 +82,6 @@ Solo después de su tercera puerta. La hace el agente con el MCP de Studio:
 |---|---|
 | `gen/` | El generador |
 | `tests/` | Sus pruebas |
-| `assets/` | Recursos propios, como la textura de taco |
 | `fichas/` | Una ficha por criatura |
 | `approved/` | Lo aprobado por el usuario: lámina, GIF, retrato, identidad e identificadores |
 | `out/` | Versiones intermedias; fuera de git |

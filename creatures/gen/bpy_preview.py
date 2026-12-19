@@ -2,10 +2,13 @@
 
 Usage: blender -b --factory-startup --python bpy_preview.py -- <job.json>
 
-The job lists the pieces (an .npz with their meshes, in studs from each bone's pivot) and the
-shots: for each, where the camera is, the 4 x 4 matrix of every piece, what is hidden and the file
-to write. Our space is Y-up with the front at -z; Blender's is Z-up, so every matrix and point goes
-through TO_BLENDER.
+The job lists the pieces (an .npz with their reduced meshes, in studs from each bone's pivot) and
+the shots: for each, where the camera is, the 4 x 4 matrix of every piece, what is hidden and the
+file to write. Our space is Y-up with the front at -z; Blender's is Z-up, so every matrix and point
+goes through TO_BLENDER.
+
+A piece is painted with flat faces, each of the one colour its corners carry, and no image over
+them.
 """
 
 import json
@@ -26,6 +29,9 @@ FIGURE = (0.50, 0.56, 0.66, 1.0)
 BUBBLE = (0.82, 0.93, 1.0, 1.0)
 GROUND = (0.50, 0.52, 0.46, 1.0)
 CAMERA_DISTANCE = 60.0
+COLOR = "Color"
+# How much of its own colour a piece that glows gives off, on top of the light it takes.
+GLOW_STRENGTH = 0.55
 
 
 def use_eevee(scene) -> None:
@@ -50,48 +56,40 @@ def plain(name: str, color, emission: float = 0.0):
     return material
 
 
-def bricks(stud_png: str, glow: bool):
-    """The stud tile times the brick's colour; a glow piece also gives off its colour."""
-    material = bpy.data.materials.new("Glow" if glow else "Bricks")
+def painted(glow: bool):
+    """The colour of the vertex and no image; a piece that glows also gives off that colour."""
+    material = bpy.data.materials.new("Glow" if glow else "Painted")
     material.use_nodes = True
     nodes, links = material.node_tree.nodes, material.node_tree.links
     shader = nodes["Principled BSDF"]
     shader.inputs["Roughness"].default_value = 0.85
-    image = nodes.new("ShaderNodeTexImage")
-    image.image = bpy.data.images.load(stud_png)
-    tint = nodes.new("ShaderNodeVertexColor")
-    tint.layer_name = "Color"
-    mix = nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    mix.blend_type = "MULTIPLY"
-    mix.inputs["Factor"].default_value = 1.0
-    links.new(image.outputs["Color"], mix.inputs["A"])
-    links.new(tint.outputs["Color"], mix.inputs["B"])
-    links.new(mix.outputs["Result"], shader.inputs["Base Color"])
+    paint = nodes.new("ShaderNodeVertexColor")
+    paint.layer_name = COLOR
+    links.new(paint.outputs["Color"], shader.inputs["Base Color"])
     if glow:
-        links.new(tint.outputs["Color"], shader.inputs["Emission Color"])
-        shader.inputs["Emission Strength"].default_value = 0.55
+        links.new(paint.outputs["Color"], shader.inputs["Emission Color"])
+        shader.inputs["Emission Strength"].default_value = GLOW_STRENGTH
     return material
 
 
 def add_piece(name: str, arrays, material):
-    points = [tuple(float(v) for v in point) for point in arrays[f"{name}/positions"]]
-    faces = [tuple(int(i) for i in tri) for tri in arrays[f"{name}/triangles"]]
+    faces = arrays[f"{name}/triangles"]
     data = bpy.data.meshes.new(name)
-    data.from_pydata(points, [], faces)
+    data.from_pydata(arrays[f"{name}/positions"].astype(np.float64).tolist(), [], faces.tolist())
     data.update()
-    uv_layer = data.uv_layers.new(name="UVMap")
-    uvs = arrays[f"{name}/uvs"]
+    # Flat faces: every triangle is lit whole, by how it is turned to the light.
+    data.polygons.foreach_set("use_smooth", np.zeros(len(data.polygons), dtype=bool))
     # The palette is sRGB and Blender shades in linear light: without this step every colour
     # comes out pale. (The export keeps the bytes as they are, because Roblox reads them raw.)
     encoded = arrays[f"{name}/colors"].astype(np.float32) / 255.0
     colors = np.where(encoded > 0.04045, ((encoded + 0.055) / 1.055) ** 2.4, encoded / 12.92)
-    paint = data.color_attributes.new(name="Color", type="BYTE_COLOR", domain="CORNER")
-    for loop in data.loops:
-        vertex = loop.vertex_index
-        uv_layer.data[loop.index].uv = (float(uvs[vertex][0]), float(uvs[vertex][1]))
-        r, g, b = (float(c) for c in colors[vertex])
-        paint.data[loop.index].color = (r, g, b, 1.0)
+    # As floats: a byte attribute brings some channels back one level off (trial P4).
+    paint = data.color_attributes.new(name=COLOR, type="FLOAT_COLOR", domain="CORNER")
+    corner_vertex = np.zeros(len(data.loops), dtype=np.int32)
+    data.loops.foreach_get("vertex_index", corner_vertex)
+    corners = np.ones((len(corner_vertex), 4), dtype=np.float32)
+    corners[:, :3] = colors[corner_vertex]
+    paint.data.foreach_set("color", corners.reshape(-1))
     data.color_attributes.active_color = paint
     data.materials.append(material)
     piece = bpy.data.objects.new(name, data)
@@ -156,7 +154,7 @@ def main(job_path: str) -> None:
     grey = plain("Grey", GREY)
     materials = {False: grey, True: grey}
     if not job["grey"]:
-        materials = {False: bricks(job["tile"], False), True: bricks(job["tile"], True)}
+        materials = {False: painted(False), True: painted(True)}
     pieces = {}
     for name in (str(n) for n in arrays["names"]):
         pieces[name] = add_piece(name, arrays, materials[name in job["glow"]])
