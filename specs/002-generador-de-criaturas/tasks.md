@@ -1,6 +1,6 @@
-# 002 · Tareas (versión 5)
+# 002 · Tareas (versión 6)
 
-Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md), [plan-s2.md](plan-s2.md), [plan-s3.md](plan-s3.md) y [plan-low-poly.md](plan-low-poly.md).
+Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md), [plan-s2.md](plan-s2.md), [plan-s3.md](plan-s3.md), [plan-low-poly.md](plan-low-poly.md) y [plan-dormir.md](plan-dormir.md).
 
 ## Contrato de ejecución
 
@@ -10,7 +10,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 - **S1 · Pruebas de base** (planned, sin fecha (D25)): R002-T001 a R002-T005. Puerta: R002-T005. Salida: Blender corre en este equipo; Un modelo de prueba llega a Roblox y se anima desde el cliente; Presupuesto fijado con medidas.
 - **S2 · Meadow Snoozer** (planned, sin fecha (D25)): R002-T006 a R002-T019. Puerta: R002-T019. Salida: La Snoozer pasa sus tres puertas; Se ve dormida dentro del juego sin pasar de su presupuesto.
-- **S3 · Las cuatro de Meadow** (planned, sin fecha (D25)): R002-T020 a R002-T027 y R002-T034 a R002-T045. Puerta: R002-T027. Salida: El generador hace low poly y las tres primeras están rehechas en ese estilo; Las cuatro, con mutaciones y tamaños, dentro del juego; Lanzamiento replanificado.
+- **S3 · Las cuatro de Meadow** (planned, sin fecha (D25)): R002-T020 a R002-T027 y R002-T034 a R002-T058. Puerta: R002-T027. Salida: El generador hace low poly y las tres primeras están rehechas en ese estilo; Las cuatro, con mutaciones y tamaños, dentro del juego; Lanzamiento replanificado.
 - **S4 · Swamp, Canyon y Legendary** (planned, sin fecha (D25)): R002-T028 a R002-T033. Puerta: R002-T033. Salida: Las once restantes dentro del juego.
 
 ## Tareas
@@ -253,12 +253,13 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T021 · Mutaciones
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020, R002-T041
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020, R002-T041, R002-T054
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/fiche.py`, `creatures/gen/pipeline.py`, `creatures/gen/checks.py`, `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/gen/luau.py`, `creatures/gen/cli.py`, `src/shared/Types/Creature.luau`, `src/client/Controllers/BeastView/`, `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `tests/`, `creatures/tests/`
 - **Aceptación:**
   - Una mutación es una variante de la ficha: materiales sustituidos y volúmenes añadidos, con mallas propias (D96)
   - Añadir mutaciones no cambia la identidad de la criatura base (D97)
+  - Cada variante lleva su cuerpo dormido
   - El juego dibuja una bestia mutada con su variante; si no la tiene o no carga, con la criatura base
   - Las tres mutaciones de la Snoozer aprobadas por el usuario, que elige entre mallas propias y el recoloreado plano (D69)
   - Subidas y vistas en el juego
@@ -266,11 +267,12 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T022 · Tamaños
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020, R002-T041
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020, R002-T041, R002-T057
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/shared/Config/CreatureView.luau`, `src/client/Controllers/BeastView/`, `creatures/gen/preview.py`, `creatures/gen/cli.py`, `tests/`, `creatures/tests/`
 - **Aceptación:**
   - El cliente escala el dibujo a 0,8 o 1,25 según el atributo Size de la bestia (D98)
+  - La escala vale también para el cuerpo dormido y su respiración
   - Un tamaño desconocido se dibuja normal
   - La vista previa enseña los tres tamaños junto al personaje
 - **Verificación:** `lune run tools/check` completo
@@ -289,25 +291,28 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T024 · Snorehorn
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T041, R002-T042
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T041, R002-T042, R002-T054, R002-T057, R002-T058
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_rare.toml`, `creatures/approved/meadow_rare/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
   - Ficha con la silueta C, el cuerno de ariete y 3.000 triángulos como máximo (D107)
   - Silueta aprobada por el usuario (segunda puerta)
-  - Color y animaciones aprobados, con captura dentro del juego (tercera puerta)
-  - Subida y dentro del juego, dentro de su techo
+  - Ficha con su esqueleto de esculpir y la postura sobre el vientre, como un jabalí (D120)
+  - Postura dormida aprobada por el usuario (segunda puerta)
+  - Color, respiración y despertar aprobados, con captura dentro del juego (tercera puerta)
+  - Subida, con su cuerpo dormido, y dentro del juego, dentro de su techo
   - Rondas anotadas
   - Sus mutaciones y tamaños, con puerta propia en R002-T021 y R002-T022
 - **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
 
 ### R002-T025 · Thundernap
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T021, R002-T022, R002-T041
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T021, R002-T022, R002-T041, R002-T054, R002-T057
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_epic.toml`, `creatures/approved/meadow_epic/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
-  - Silueta aprobada por el usuario (segunda puerta)
+  - Nace con su cuerpo dormido: echada sobre el vientre, como un bisonte (D126)
+  - Silueta y postura dormida aprobadas por el usuario (segunda puerta)
   - Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)
   - Subida y dentro del juego, dentro de los topes
   - Rondas anotadas
@@ -315,11 +320,11 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T026 · Meadow entero en el juego
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T023, R002-T024, R002-T025, R002-T044, R002-T045
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T023, R002-T024, R002-T025, R002-T044, R002-T045, R002-T057
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/client/Controllers/BeastView/init.luau`, `src/client/Controllers/Carry/Follow.luau`, `src/client/Controllers/PenView/init.luau`, `src/shared/Types/ClientContext.luau`, `tests/`, `specs/002-generador-de-criaturas/trials/P3-meadow-en-el-juego.md`
 - **Aceptación:**
-  - En brazos la criatura duerme o se revuelve; en el corral está despierta (D99)
+  - En brazos la criatura duerme o se revuelve: `Stir` es el cuerpo dormido respirando más rápido (D122); en el corral está despierta, con sus piezas (D99)
   - Un dibujo entregado deja de animarse al destruirse
   - Medido en Studio con las cuatro especies, mutaciones y tamaños: llamadas de dibujo, triángulos y paso de animación
   - Anotado lo que sigue sin medirse
@@ -510,24 +515,191 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T044 · Meadow Snoozer en low poly
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T024
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T024, R002-T054, R002-T057
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
-  - Silueta aprobada por el usuario (segunda puerta)
-  - Color y animaciones aprobados, con captura dentro del juego (tercera puerta)
+  - Nace con su cuerpo dormido: en ovillo, como un tejón (D126)
+  - Silueta y postura dormida aprobadas por el usuario (segunda puerta)
+  - Color, respiración y despertar aprobados, con captura dentro del juego (tercera puerta)
   - Subida y dentro del juego, en 2.000 triángulos o menos
   - Rondas anotadas
 - **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
 
 ### R002-T045 · Dandy Dozer en low poly
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T024
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T024, R002-T054, R002-T057
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_uncommon.toml`, `creatures/approved/meadow_uncommon/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
-  - Silueta aprobada por el usuario (segunda puerta)
-  - Color y animaciones aprobados, con captura dentro del juego (tercera puerta)
+  - Nace con su cuerpo dormido: acurrucada, como el perro de la foto del usuario (D126)
+  - Silueta y postura dormida aprobadas por el usuario (segunda puerta)
+  - Color, respiración y despertar aprobados, con captura dentro del juego (tercera puerta)
   - Subida y dentro del juego, en 2.500 triángulos o menos
   - Rondas anotadas
 - **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
+
+### R002-T046 · Plan de «dormir como un animal de verdad»
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T034
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `specs/002-generador-de-criaturas/`, `creatures/rules.md`
+- **Aceptación:**
+  - spec.md en su versión 4 y decisiones D119 a D126
+  - plan-dormir.md, tasks.json y tasks.md en su versión 6
+  - Columna «Duerme» del bestiario al día
+  - Tareas nuevas y cambios de las que ya existían, en Linear
+- **Verificación:** Lo subido a Linear, leído de vuelta
+
+### R002-T047 · Prueba P6: respirar por tamaño y despertar con cambio de malla
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T046
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `specs/002-generador-de-criaturas/trials/P6-respirar-y-despertar/`
+- **Aceptación:**
+  - El cuerpo dormido de la Snorehorn de la prueba P5 y sus piezas de pie, subidos al laboratorio
+  - P6-respirar-y-despertar.md contesta, con capturas y medidas: cómo se ve la respiración por tamaño a 12 y a 40 studs, cuánto cuestan 40 bestias respirando y qué gesto cubre mejor el cambio de malla
+  - Pasa si a 12 studs no se nota que crezcan la cabeza o el cuerno ni que algo resbale por el suelo, y si 40 bestias respirando añaden 0,5 ms por fotograma o menos
+  - Si no pasa, se prueba el cuerpo partido en un tronco que respira y el resto quieto; si tampoco, se para y se le cuenta al usuario (D125)
+  - Un GIF o una tira de fotogramas del despertar, enseñado al usuario salga como salga
+  - Anotados el gesto elegido y los ángulos de la postura de levantarse
+- **Verificación:** P6-respirar-y-despertar.md con sus capturas de Studio
+
+### R002-T048 · La ficha: esqueleto de esculpir y postura de dormir
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T047
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/fiche.py`, `creatures/tests/`
+- **Aceptación:**
+  - La ficha lleva `[asleep]`: articulaciones escritas a mano, la postura con el animal que copia y el lado, y la articulación de cada volumen y de cada punto
+  - No depende de la forma del cuerpo ni tiene el tope de 75° de las piezas
+  - Una ficha sin `[asleep]` carga como hoy; `sleep` y `sleep_pose` no cambian de formato
+  - Un esqueleto a medias es un error que nombra el campo
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T049 · Esculpido dormida: una malla que descansa en el suelo
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T048
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/asleep.py`, `creatures/gen/sculpt.py`, `creatures/gen/pipeline.py`, `creatures/tests/`
+- **Aceptación:**
+  - La bestia entera esculpida en su postura como una sola malla, con lo que queda bajo el suelo cortado plano
+  - Sin los ojos; lo que brilla, en una malla aparte
+  - Una segunda malla, lejana, de la misma postura
+  - Mide cuánto cortó el suelo, lo que no llega a él, su apoyo y su huella
+  - Con la postura vacía sale la criatura de pie
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T050 · Reducción del cuerpo dormido, de cerca y de lejos
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T049
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/reduce.py`, `creatures/tests/`
+- **Aceptación:**
+  - El cuerpo dormido y su brillo se reducen bajo el techo de la ficha, repartido por superficie
+  - La malla lejana dormida sale del cuerpo dormido, bajo el techo lejano
+  - Se guardan, se leen y entran en la huella de las mallas; un archivo sin ellas se lee como hoy
+  - Unas mallas sin el cuerpo dormido o sin su brillo no casan con su ficha
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T051 · La respiración como dato
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T050
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/clips.py`, `creatures/gen/pipeline.py`, `creatures/gen/preview.py`, `creatures/gen/luau.py`, `creatures/tests/`
+- **Aceptación:**
+  - `Sleep`: 4 s, 2,5 % más alta, 1,5 % más ancha, 1,6 s inspirando; `Stir`: 1,6 s y la mitad de recorrido (D122)
+  - La burbuja crece al espirar y revienta
+  - Una criatura con cuerpo dormido no tiene animaciones de huesos `Sleep` ni `Stir`
+  - `Awake` parte de la postura de levantarse, con el gesto que eligió P6
+  - Una criatura sin cuerpo dormido conserva sus seis animaciones
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T052 · Comprobaciones dormida e identidad con la postura
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T051
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/checks.py`, `creatures/tests/`
+- **Aceptación:**
+  - Una parte que flota, una bestia enterrada o apoyada en un punto, y un cuerpo dormido por encima del techo son problemas, con su regla y su cifra
+  - La identidad cambia con la postura y con el esqueleto, y no con el texto de lo que copia
+  - La identidad de una criatura sin cuerpo dormido es la de hoy
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T053 · Lámina, vuelta y GIF con la bestia dormida
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T052
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/tests/`
+- **Aceptación:**
+  - La lámina gana una fila con la bestia dormida: tres cuartos, de lado y desde arriba
+  - La lámina dice lo que copia, su huella y sus triángulos dormida
+  - La vuelta completa enseña el cuerpo dormido
+  - `Sleep.gif` y `Stir.gif` son la respiración; `Awake.gif` enseña el cambio de malla
+  - En gris, la fila dormida y la vuelta: la segunda puerta juzga la postura
+  - Una criatura sin cuerpo dormido se pinta como hoy
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T054 · Exportación, `assets.json`, módulo de datos y órdenes
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T053
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/luau.py`, `creatures/gen/cli.py`, `creatures/tests/`
+- **Aceptación:**
+  - El `.glb` lleva `SleepBody` y, si algo brilla, `SleepGlow`
+  - `luau` se niega si a `assets.json` le falta el identificador de alguna de las dos
+  - El módulo de datos lleva `Asleep`: mallas, cajas, punto del hocico dormida y respiraciones
+  - El módulo de una criatura sin cuerpo dormido es el de hoy (D124)
+  - `check` dice en una línea que una criatura no tiene cuerpo dormido y `approve` se niega con ella
+  - `py -m gen check meadow_rare` corre de principio a fin
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T055 · El tipo `Creature`, la respiración y las plantillas del cuerpo dormido
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T047
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `src/shared/Types/Creature.luau`, `src/client/Controllers/BeastView/CreaturePose.luau`, `src/client/Controllers/BeastView/CreatureTemplates.luau`, `tests/`
+- **Aceptación:**
+  - `Creature.Asleep` es opcional: los módulos de la Snoozer y la Dandy Dozer no se tocan (D124)
+  - Una sola función dice cuándo se dibuja el cuerpo dormido: con `Sleep` y con `Stir`
+  - La respiración y la burbuja son funciones puras, con la misma cuenta que el generador
+  - Hay plantilla del cuerpo dormido y de su brillo; si una malla falla, la especie se queda en sus bloques con un aviso
+  - Un cuerpo dormido sin sus respiraciones no se dibuja
+- **Verificación:** `lune run tools/check` completo
+
+### R002-T056 · El juego dibuja el cuerpo dormido: respira, en brazos, de lejos y la burbuja
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T055
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `src/client/Controllers/BeastView/CreatureDrawings.luau`, `tests/`
+- **Aceptación:**
+  - Dormida de cerca se ve el cuerpo dormido y ninguna pieza
+  - Respira cambiando de tamaño, apoyada en el suelo, dentro del bucle que ya existe y sin crear nada en caliente
+  - Más allá de las que se animan, y en brazos, está quieta; el dibujo quieto es solo el cuerpo dormido
+  - De lejos se ve la malla lejana dormida
+  - La burbuja sale del punto del hocico dormida
+  - Una criatura sin cuerpo dormido se dibuja como hoy, junto a una que lo tiene
+- **Verificación:** `lune run tools/check` completo
+
+### R002-T057 · El cambio de malla al despertar y de vuelta
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T056
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `src/client/Controllers/BeastView/CreatureDrawings.luau`, `tests/`
+- **Aceptación:**
+  - En el primer fotograma de `Awake` se esconde el cuerpo dormido y aparecen las piezas en su postura de levantarse, sin mezcla (D123)
+  - De despierta a dormida el cambio es seco
+  - Nunca se ven a la vez el cuerpo dormido y las piezas, ni ninguna de las dos cosas
+  - Una bestia que despierta lejos enseña su malla lejana de pie; una que despierta en brazos se dibuja suelta con sus piezas
+  - Entre dos animaciones de las piezas sigue la mezcla de 0,2 s
+- **Verificación:** `lune run tools/check` completo
+
+### R002-T058 · README y skill al día
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T054
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/README.md`, `.claude/skills/creature-generator/SKILL.md`
+- **Aceptación:**
+  - El README describe `[asleep]`, lo que enseñan la lámina y los GIF, y la subida del cuerpo dormido
+  - La skill dice que la segunda puerta juzga también la postura dormida, junto a una foto del animal
+- **Verificación:** Sin enlaces rotos; la skill, revisada con superpowers:writing-skills

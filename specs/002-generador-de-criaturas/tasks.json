@@ -1,6 +1,6 @@
 {
  "spec_id": "002-generador-de-criaturas",
- "version": 5,
+ "version": 6,
  "title": "Generador de criaturas",
  "execution_policy": "Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin dependencia entre sí y que no tocan los mismos archivos pueden correr a la vez. Cada hito desde S2 abre con su plan detallado (plan-s<N>.md), escrito con lo que midió el anterior. Permisos permanentes dentro de esta spec (D24): ejecutar Blender y el generador, commits, integrar en main, subir modelos a Roblox y subir el plan a Linear. El aspecto de cada criatura espera la aprobación del usuario en tres puertas (D42). Una criatura hasta aprobar la primera; después, hasta tres en paralelo (D46).",
  "milestones": [
@@ -85,7 +85,20 @@
     "R002-T042",
     "R002-T043",
     "R002-T044",
-    "R002-T045"
+    "R002-T045",
+    "R002-T046",
+    "R002-T047",
+    "R002-T048",
+    "R002-T049",
+    "R002-T050",
+    "R002-T051",
+    "R002-T052",
+    "R002-T053",
+    "R002-T054",
+    "R002-T055",
+    "R002-T056",
+    "R002-T057",
+    "R002-T058"
    ],
    "release_gate_task": "R002-T027",
    "exit_criteria": [
@@ -1009,7 +1022,8 @@
    "prompt": "Sigue la ficha de R002-T021 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
    "depends_on": [
     "R002-T020",
-    "R002-T041"
+    "R002-T041",
+    "R002-T054"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1045,6 +1059,7 @@
    "acceptance": [
     "Una mutación es una variante de la ficha: materiales sustituidos y volúmenes añadidos, con mallas propias (D96)",
     "Añadir mutaciones no cambia la identidad de la criatura base (D97)",
+    "Cada variante lleva su cuerpo dormido",
     "El juego dibuja una bestia mutada con su variante; si no la tiene o no carga, con la criatura base",
     "Las tres mutaciones de la Snoozer aprobadas por el usuario, que elige entre mallas propias y el recoloreado plano (D69)",
     "Subidas y vistas en el juego"
@@ -1064,7 +1079,8 @@
    "prompt": "Sigue la ficha de R002-T022 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
    "depends_on": [
     "R002-T020",
-    "R002-T041"
+    "R002-T041",
+    "R002-T057"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1092,6 +1108,7 @@
    },
    "acceptance": [
     "El cliente escala el dibujo a 0,8 o 1,25 según el atributo Size de la bestia (D98)",
+    "La escala vale también para el cuerpo dormido y su respiración",
     "Un tamaño desconocido se dibuja normal",
     "La vista previa enseña los tres tamaños junto al personaje"
    ],
@@ -1152,10 +1169,13 @@
    "id": "R002-T024",
    "milestone": "S3",
    "title": "Snorehorn",
-   "prompt": "Sigue la ficha de R002-T024 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "prompt": "Sigue la ficha de R002-T024 en specs/002-generador-de-criaturas/plan-dormir.md; lo anterior está en plan-low-poly.md.",
    "depends_on": [
     "R002-T041",
-    "R002-T042"
+    "R002-T042",
+    "R002-T054",
+    "R002-T057",
+    "R002-T058"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1182,8 +1202,10 @@
    "acceptance": [
     "Ficha con la silueta C, el cuerno de ariete y 3.000 triángulos como máximo (D107)",
     "Silueta aprobada por el usuario (segunda puerta)",
-    "Color y animaciones aprobados, con captura dentro del juego (tercera puerta)",
-    "Subida y dentro del juego, dentro de su techo",
+    "Ficha con su esqueleto de esculpir y la postura sobre el vientre, como un jabalí (D120)",
+    "Postura dormida aprobada por el usuario (segunda puerta)",
+    "Color, respiración y despertar aprobados, con captura dentro del juego (tercera puerta)",
+    "Subida, con su cuerpo dormido, y dentro del juego, dentro de su techo",
     "Rondas anotadas",
     "Sus mutaciones y tamaños, con puerta propia en R002-T021 y R002-T022"
    ],
@@ -1203,7 +1225,9 @@
    "depends_on": [
     "R002-T021",
     "R002-T022",
-    "R002-T041"
+    "R002-T041",
+    "R002-T054",
+    "R002-T057"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1228,7 +1252,8 @@
     ]
    },
    "acceptance": [
-    "Silueta aprobada por el usuario (segunda puerta)",
+    "Nace con su cuerpo dormido: echada sobre el vientre, como un bisonte (D126)",
+    "Silueta y postura dormida aprobadas por el usuario (segunda puerta)",
     "Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)",
     "Subida y dentro del juego, dentro de los topes",
     "Rondas anotadas"
@@ -1251,7 +1276,8 @@
     "R002-T024",
     "R002-T025",
     "R002-T044",
-    "R002-T045"
+    "R002-T045",
+    "R002-T057"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1278,7 +1304,7 @@
     ]
    },
    "acceptance": [
-    "En brazos la criatura duerme o se revuelve; en el corral está despierta (D99)",
+    "En brazos la criatura duerme o se revuelve: `Stir` es el cuerpo dormido respirando más rápido (D122); en el corral está despierta, con sus piezas (D99)",
     "Un dibujo entregado deja de animarse al destruirse",
     "Medido en Studio con las cuatro especies, mutaciones y tamaños: llamadas de dibujo, triángulos y paso de animación",
     "Anotado lo que sigue sin medirse"
@@ -1999,9 +2025,11 @@
    "id": "R002-T044",
    "milestone": "S3",
    "title": "Meadow Snoozer en low poly",
-   "prompt": "Sigue la ficha de R002-T044 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "prompt": "Sigue la ficha de R002-T044 en specs/002-generador-de-criaturas/plan-low-poly.md y lo que cambia en plan-dormir.md.",
    "depends_on": [
-    "R002-T024"
+    "R002-T024",
+    "R002-T054",
+    "R002-T057"
    ],
    "status": "planned",
    "profile": "standard",
@@ -2026,8 +2054,9 @@
     ]
    },
    "acceptance": [
-    "Silueta aprobada por el usuario (segunda puerta)",
-    "Color y animaciones aprobados, con captura dentro del juego (tercera puerta)",
+    "Nace con su cuerpo dormido: en ovillo, como un tejón (D126)",
+    "Silueta y postura dormida aprobadas por el usuario (segunda puerta)",
+    "Color, respiración y despertar aprobados, con captura dentro del juego (tercera puerta)",
     "Subida y dentro del juego, en 2.000 triángulos o menos",
     "Rondas anotadas"
    ],
@@ -2043,9 +2072,11 @@
    "id": "R002-T045",
    "milestone": "S3",
    "title": "Dandy Dozer en low poly",
-   "prompt": "Sigue la ficha de R002-T045 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "prompt": "Sigue la ficha de R002-T045 en specs/002-generador-de-criaturas/plan-low-poly.md y lo que cambia en plan-dormir.md.",
    "depends_on": [
-    "R002-T024"
+    "R002-T024",
+    "R002-T054",
+    "R002-T057"
    ],
    "status": "planned",
    "profile": "standard",
@@ -2070,12 +2101,576 @@
     ]
    },
    "acceptance": [
-    "Silueta aprobada por el usuario (segunda puerta)",
-    "Color y animaciones aprobados, con captura dentro del juego (tercera puerta)",
+    "Nace con su cuerpo dormido: acurrucada, como el perro de la foto del usuario (D126)",
+    "Silueta y postura dormida aprobadas por el usuario (segunda puerta)",
+    "Color, respiración y despertar aprobados, con captura dentro del juego (tercera puerta)",
     "Subida y dentro del juego, en 2.500 triángulos o menos",
     "Rondas anotadas"
    ],
    "verify": "`lune run tools/check` completo; captura dentro del juego enviada al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T046",
+   "milestone": "S3",
+   "title": "Plan de «dormir como un animal de verdad»",
+   "prompt": "Sigue la ficha de R002-T046 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T034"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/",
+    "creatures/rules.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "spec.md en su versión 4 y decisiones D119 a D126",
+    "plan-dormir.md, tasks.json y tasks.md en su versión 6",
+    "Columna «Duerme» del bestiario al día",
+    "Tareas nuevas y cambios de las que ya existían, en Linear"
+   ],
+   "verify": "Lo subido a Linear, leído de vuelta",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T047",
+   "milestone": "S3",
+   "title": "Prueba P6: respirar por tamaño y despertar con cambio de malla",
+   "prompt": "Sigue la ficha de R002-T047 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T046"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/trials/P6-respirar-y-despertar/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El cuerpo dormido de la Snorehorn de la prueba P5 y sus piezas de pie, subidos al laboratorio",
+    "P6-respirar-y-despertar.md contesta, con capturas y medidas: cómo se ve la respiración por tamaño a 12 y a 40 studs, cuánto cuestan 40 bestias respirando y qué gesto cubre mejor el cambio de malla",
+    "Pasa si a 12 studs no se nota que crezcan la cabeza o el cuerno ni que algo resbale por el suelo, y si 40 bestias respirando añaden 0,5 ms por fotograma o menos",
+    "Si no pasa, se prueba el cuerpo partido en un tronco que respira y el resto quieto; si tampoco, se para y se le cuenta al usuario (D125)",
+    "Un GIF o una tira de fotogramas del despertar, enseñado al usuario salga como salga",
+    "Anotados el gesto elegido y los ángulos de la postura de levantarse"
+   ],
+   "verify": "P6-respirar-y-despertar.md con sus capturas de Studio",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T048",
+   "milestone": "S3",
+   "title": "La ficha: esqueleto de esculpir y postura de dormir",
+   "prompt": "Sigue la ficha de R002-T048 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T047"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/fiche.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "La ficha lleva `[asleep]`: articulaciones escritas a mano, la postura con el animal que copia y el lado, y la articulación de cada volumen y de cada punto",
+    "No depende de la forma del cuerpo ni tiene el tope de 75° de las piezas",
+    "Una ficha sin `[asleep]` carga como hoy; `sleep` y `sleep_pose` no cambian de formato",
+    "Un esqueleto a medias es un error que nombra el campo"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T049",
+   "milestone": "S3",
+   "title": "Esculpido dormida: una malla que descansa en el suelo",
+   "prompt": "Sigue la ficha de R002-T049 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T048"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/asleep.py",
+    "creatures/gen/sculpt.py",
+    "creatures/gen/pipeline.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "La bestia entera esculpida en su postura como una sola malla, con lo que queda bajo el suelo cortado plano",
+    "Sin los ojos; lo que brilla, en una malla aparte",
+    "Una segunda malla, lejana, de la misma postura",
+    "Mide cuánto cortó el suelo, lo que no llega a él, su apoyo y su huella",
+    "Con la postura vacía sale la criatura de pie"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T050",
+   "milestone": "S3",
+   "title": "Reducción del cuerpo dormido, de cerca y de lejos",
+   "prompt": "Sigue la ficha de R002-T050 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T049"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/reduce.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El cuerpo dormido y su brillo se reducen bajo el techo de la ficha, repartido por superficie",
+    "La malla lejana dormida sale del cuerpo dormido, bajo el techo lejano",
+    "Se guardan, se leen y entran en la huella de las mallas; un archivo sin ellas se lee como hoy",
+    "Unas mallas sin el cuerpo dormido o sin su brillo no casan con su ficha"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T051",
+   "milestone": "S3",
+   "title": "La respiración como dato",
+   "prompt": "Sigue la ficha de R002-T051 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T050"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/clips.py",
+    "creatures/gen/pipeline.py",
+    "creatures/gen/preview.py",
+    "creatures/gen/luau.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "`Sleep`: 4 s, 2,5 % más alta, 1,5 % más ancha, 1,6 s inspirando; `Stir`: 1,6 s y la mitad de recorrido (D122)",
+    "La burbuja crece al espirar y revienta",
+    "Una criatura con cuerpo dormido no tiene animaciones de huesos `Sleep` ni `Stir`",
+    "`Awake` parte de la postura de levantarse, con el gesto que eligió P6",
+    "Una criatura sin cuerpo dormido conserva sus seis animaciones"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T052",
+   "milestone": "S3",
+   "title": "Comprobaciones dormida e identidad con la postura",
+   "prompt": "Sigue la ficha de R002-T052 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T051"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/checks.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Una parte que flota, una bestia enterrada o apoyada en un punto, y un cuerpo dormido por encima del techo son problemas, con su regla y su cifra",
+    "La identidad cambia con la postura y con el esqueleto, y no con el texto de lo que copia",
+    "La identidad de una criatura sin cuerpo dormido es la de hoy"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T053",
+   "milestone": "S3",
+   "title": "Lámina, vuelta y GIF con la bestia dormida",
+   "prompt": "Sigue la ficha de R002-T053 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T052"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/preview.py",
+    "creatures/gen/sheet.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "La lámina gana una fila con la bestia dormida: tres cuartos, de lado y desde arriba",
+    "La lámina dice lo que copia, su huella y sus triángulos dormida",
+    "La vuelta completa enseña el cuerpo dormido",
+    "`Sleep.gif` y `Stir.gif` son la respiración; `Awake.gif` enseña el cambio de malla",
+    "En gris, la fila dormida y la vuelta: la segunda puerta juzga la postura",
+    "Una criatura sin cuerpo dormido se pinta como hoy"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T054",
+   "milestone": "S3",
+   "title": "Exportación, `assets.json`, módulo de datos y órdenes",
+   "prompt": "Sigue la ficha de R002-T054 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T053"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/luau.py",
+    "creatures/gen/cli.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El `.glb` lleva `SleepBody` y, si algo brilla, `SleepGlow`",
+    "`luau` se niega si a `assets.json` le falta el identificador de alguna de las dos",
+    "El módulo de datos lleva `Asleep`: mallas, cajas, punto del hocico dormida y respiraciones",
+    "El módulo de una criatura sin cuerpo dormido es el de hoy (D124)",
+    "`check` dice en una línea que una criatura no tiene cuerpo dormido y `approve` se niega con ella",
+    "`py -m gen check meadow_rare` corre de principio a fin"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T055",
+   "milestone": "S3",
+   "title": "El tipo `Creature`, la respiración y las plantillas del cuerpo dormido",
+   "prompt": "Sigue la ficha de R002-T055 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T047"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Types/Creature.luau",
+    "src/client/Controllers/BeastView/CreaturePose.luau",
+    "src/client/Controllers/BeastView/CreatureTemplates.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "`Creature.Asleep` es opcional: los módulos de la Snoozer y la Dandy Dozer no se tocan (D124)",
+    "Una sola función dice cuándo se dibuja el cuerpo dormido: con `Sleep` y con `Stir`",
+    "La respiración y la burbuja son funciones puras, con la misma cuenta que el generador",
+    "Hay plantilla del cuerpo dormido y de su brillo; si una malla falla, la especie se queda en sus bloques con un aviso",
+    "Un cuerpo dormido sin sus respiraciones no se dibuja"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T056",
+   "milestone": "S3",
+   "title": "El juego dibuja el cuerpo dormido: respira, en brazos, de lejos y la burbuja",
+   "prompt": "Sigue la ficha de R002-T056 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T055"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/BeastView/CreatureDrawings.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Dormida de cerca se ve el cuerpo dormido y ninguna pieza",
+    "Respira cambiando de tamaño, apoyada en el suelo, dentro del bucle que ya existe y sin crear nada en caliente",
+    "Más allá de las que se animan, y en brazos, está quieta; el dibujo quieto es solo el cuerpo dormido",
+    "De lejos se ve la malla lejana dormida",
+    "La burbuja sale del punto del hocico dormida",
+    "Una criatura sin cuerpo dormido se dibuja como hoy, junto a una que lo tiene"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T057",
+   "milestone": "S3",
+   "title": "El cambio de malla al despertar y de vuelta",
+   "prompt": "Sigue la ficha de R002-T057 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T056"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/BeastView/CreatureDrawings.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "En el primer fotograma de `Awake` se esconde el cuerpo dormido y aparecen las piezas en su postura de levantarse, sin mezcla (D123)",
+    "De despierta a dormida el cambio es seco",
+    "Nunca se ven a la vez el cuerpo dormido y las piezas, ni ninguna de las dos cosas",
+    "Una bestia que despierta lejos enseña su malla lejana de pie; una que despierta en brazos se dibuja suelta con sus piezas",
+    "Entre dos animaciones de las piezas sigue la mezcla de 0,2 s"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T058",
+   "milestone": "S3",
+   "title": "README y skill al día",
+   "prompt": "Sigue la ficha de R002-T058 en specs/002-generador-de-criaturas/plan-dormir.md.",
+   "depends_on": [
+    "R002-T054"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/README.md",
+    ".claude/skills/creature-generator/SKILL.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El README describe `[asleep]`, lo que enseñan la lámina y los GIF, y la subida del cuerpo dormido",
+    "La skill dice que la segunda puerta juzga también la postura dormida, junto a una foto del animal"
+   ],
+   "verify": "Sin enlaces rotos; la skill, revisada con superpowers:writing-skills",
    "scenario_ids": [],
    "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
    "route_id": null,
@@ -2109,6 +2704,11 @@
    "version": 5,
    "date": "2026-12-19",
    "reason": "Cambio de estilo a low poly (spec versión 3, D105 a D115): tareas nuevas R002-T034 a R002-T045 en S3 según plan-low-poly.md; cambian las dependencias de R002-T021, T022, T024, T025 y T026 y la aceptación de R002-T024."
+  },
+  {
+   "version": 6,
+   "date": "2026-12-19",
+   "reason": "Dormir como un animal de verdad (spec versión 4, D119 a D126): tareas nuevas R002-T046 a R002-T058 en S3 según plan-dormir.md; cambian las dependencias y la aceptación de R002-T021, T022, T024, T025, T026, T044 y T045."
   }
  ]
 }
