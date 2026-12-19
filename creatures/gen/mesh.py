@@ -16,7 +16,6 @@ class Mesh:
     positions: np.ndarray  # (n, 3) float32, studs from the grid's origin
     normals: np.ndarray  # (n, 3) float32
     colors: np.ndarray  # (n, 3) uint8
-    uvs: np.ndarray  # (n, 2) float32, always zero: no image is laid over a mesh
     triangles: np.ndarray  # (m, 3) uint32
 
 

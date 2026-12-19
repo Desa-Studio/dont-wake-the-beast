@@ -46,9 +46,10 @@ def pieces(fiche: Fiche, grid: Grid) -> tuple[Piece, ...]:
     """One rigid piece per bone, in the order of the fiche.
 
     A bone with a `joint` also carries the hidden bricks within that many studs of its pivot,
-    whatever bone they hang from, but not the ones that glow. At rest they are buried in the creature. When the piece turns
-    about its pivot, that ball turns into the gap it leaves, so the joint shows round and not a
-    flat cut. A glow piece has no ball: what is round it does not glow.
+    whatever bone they hang from, but not the ones that glow. At rest they are buried in the
+    creature. When the piece turns about its pivot, that ball turns into the gap it leaves, so
+    the joint shows round and not a flat cut. A glow piece has no ball: what is round it does
+    not glow.
     """
     hidden = _hidden(grid.occ)
     # What glows stays in its own piece: in a ball of another it would turn into view dull.
@@ -62,7 +63,7 @@ def pieces(fiche: Fiche, grid: Grid) -> tuple[Piece, ...]:
     for index, bone in enumerate(fiche.bones):
         own = grid.occ & (grid.bone == index)
         if not own.any():
-            raise mesh.EmptyPiece(f"{bone.name} has no bricks")
+            raise mesh.EmptyPiece(f"{bone.name} has no cells")
         mask = own
         if bone.joint > 0 and bone.parent is not None and not bone.glow:
             ball = np.linalg.norm(centres - np.asarray(bone.pivot), axis=-1) <= bone.joint

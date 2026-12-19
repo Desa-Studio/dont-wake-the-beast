@@ -63,20 +63,44 @@ class Cli(unittest.TestCase):
         self.assertEqual(self.run_cli("approve", "test_beast")[0], 0)
         self.reduce.reset_mock()
 
-    def write_assets(self, creature: str = "test_beast", identity: str | None = "approved", without: str = ""):
+    def write_assets(self, creature: str = "test_beast", identity: str | None = "approved",
+                     reduced: str | None = "approved", without: str = "", **more):  # fmt: skip
         """The ids of the uploaded meshes of an approved creature, as of the version that is approved.
 
-        `identity` is what it says its ids are of, None to leave it unsaid; `without` is a mesh
-        that is left without its id.
+        `identity` and `reduced` are what it says its ids are of, the creature and its meshes:
+        None to leave one unsaid. `without` is a mesh that is left without its id, and `more`
+        goes into the file as it is.
         """
         approved = self.root / "approved" / creature
+        stored = json.loads((approved / "identity.json").read_text(encoding="utf-8"))
         names = [name for name in (*PIECES, "FarSleep", "FarStand") if name != without]
         assets: dict = {"meshes": {name: f"rbxassetid://{i + 1}" for i, name in enumerate(names)}}
         if identity == "approved":
-            identity = json.loads((approved / "identity.json").read_text(encoding="utf-8"))["identity"]
+            identity = stored["identity"]
         if identity is not None:
             assets["identity"] = identity
+        if reduced == "approved":
+            # An approval in the voxel style has no meshes to say.
+            reduced = stored.get("meshes")
+        if reduced is not None:
+            assets["reduced"] = reduced
+        assets.update(more)
         (approved / "assets.json").write_text(json.dumps(assets), encoding="utf-8")
+
+    def swap(self, folder: Path, made: reduce.Reduced) -> None:
+        """Other meshes in a folder, as if they were the ones painted there: its files say so too."""
+        reduce.save(made, folder / reduce.FILE)
+        digest = reduce.digest(made)
+        for name, key in (("identity.json", "meshes"), ("assets.json", "reduced")):
+            if (folder / name).is_file():
+                said = json.loads((folder / name).read_text(encoding="utf-8"))
+                (folder / name).write_text(json.dumps({**said, key: digest}), encoding="utf-8")
+
+    def preview_and_approve(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.assertEqual(self.run_cli("preview", "test_beast")[0], 0)
+        code, printed = self.run_cli("approve", "test_beast")
+        self.assertEqual(code, 0, printed)
 
     def refused_luau(self) -> str:
         """What `luau` prints when it refuses: one line, and nothing written for the game."""
@@ -179,16 +203,19 @@ class Cli(unittest.TestCase):
             self.assertTrue(np.array_equal(kept.far_stand.triangles, made.far_stand.triangles))
             stored = json.loads((folder / "identity.json").read_text(encoding="utf-8"))
             self.assertEqual(stored["style"], checks.STYLE)
+            # And which meshes they are, whatever the bytes of the file they are kept in.
+            self.assertEqual(stored["meshes"], reduce.digest(made), version)
+            self.assertRegex(stored["meshes"], r"^[0-9a-f]{64}$")
 
     def test_export_uses_the_approved_meshes(self):
         self.approve_a_preview()
         # The approved head, cut to two triangles: told apart from one reduced again.
-        approved = self.root / "approved" / "test_beast" / reduce.FILE
-        kept = reduce.load(approved)
+        approved = self.root / "approved" / "test_beast"
+        kept = reduce.load(approved / reduce.FILE)
         head = kept.pieces["Head"]
-        short = mesh.Mesh(head.positions[:6], head.normals[:6], head.colors[:6], head.uvs[:6], head.triangles[:2])
+        short = mesh.Mesh(head.positions[:6], head.normals[:6], head.colors[:6], head.triangles[:2])
         kept = replace(kept, pieces={**kept.pieces, "Head": short})
-        reduce.save(kept, approved)
+        self.swap(approved, kept)
         with mock.patch.object(blender, "run", side_effect=self.fake_export) as run:
             code, printed = self.run_cli("export", "test_beast")
         self.assertEqual(code, 0, printed)
@@ -239,10 +266,10 @@ class Cli(unittest.TestCase):
 
     def test_meshes_that_are_not_of_the_pieces_of_the_fiche_are_refused_in_a_line(self):
         self.approve_a_preview()
-        approved = self.root / "approved" / "test_beast" / reduce.FILE
-        kept = reduce.load(approved)
+        approved = self.root / "approved" / "test_beast"
+        kept = reduce.load(approved / reduce.FILE)
         pieces = {("Tail" if name == "Head" else name): built for name, built in kept.pieces.items()}
-        reduce.save(replace(kept, pieces=pieces), approved)
+        self.swap(approved, replace(kept, pieces=pieces))
         with mock.patch.object(blender, "run") as run:
             code, printed = self.run_cli("export", "test_beast")
         self.assertEqual(code, 1)
@@ -388,12 +415,12 @@ class Cli(unittest.TestCase):
         self.approve_a_preview()
         self.write_assets()
         # The approved head, as one triangle with a box nothing else would have.
-        approved = self.root / "approved" / "test_beast" / reduce.FILE
-        kept = reduce.load(approved)
+        approved = self.root / "approved" / "test_beast"
+        kept = reduce.load(approved / reduce.FILE)
         head = kept.pieces["Head"]
         corners = np.float32([[0, 0, 0], [1, 0, 0], [0, 2, 4]])
-        one = mesh.Mesh(corners, head.normals[:3], head.colors[:3], head.uvs[:3], head.triangles[:1])
-        reduce.save(replace(kept, pieces={**kept.pieces, "Head": one}), approved)
+        one = mesh.Mesh(corners, head.normals[:3], head.colors[:3], head.triangles[:1])
+        self.swap(approved, replace(kept, pieces={**kept.pieces, "Head": one}))
         with mock.patch.object(cli, "format_luau"):
             code, printed = self.run_cli("luau", "test_beast")
         self.assertEqual(code, 0, printed)
@@ -449,7 +476,8 @@ class Cli(unittest.TestCase):
         self.assertIn("FarStand", self.refused_luau())
         assets = self.root / "approved" / "test_beast" / "assets.json"
         kept = json.loads(assets.read_text(encoding="utf-8"))
-        assets.write_text(json.dumps({"identity": kept["identity"]}), encoding="utf-8")
+        said = {key: kept[key] for key in ("identity", "reduced")}
+        assets.write_text(json.dumps(said), encoding="utf-8")
         self.assertIn("Body, Head", self.refused_luau())
 
     def test_luau_says_that_the_assets_are_not_json(self):
@@ -537,7 +565,205 @@ class Cli(unittest.TestCase):
         self.write(VALID + '\n[[bone]]\nname = "Tail"\nparent = "Body"\npivot = [0.0, 1.2, 1.0]\n')
         code, printed = self.run_cli("check", "test_beast")
         self.assertEqual(code, 1)
-        self.assertIn("Tail has no bricks", printed)
+        self.assertOneLine(printed)
+        self.assertIn("Tail has no cells", printed)
+        self.assertNotIn("brick", printed)
+
+    def test_luau_refuses_the_ids_of_the_meshes_of_an_earlier_approval(self):
+        self.approve_a_preview()
+        self.write_assets()
+        with mock.patch.object(cli, "format_luau"):
+            self.assertEqual(self.run_cli("luau", "test_beast")[0], 0)
+        uploaded = (self.game / "TestBeast.luau").read_text(encoding="utf-8")
+        approved = self.root / "approved" / "test_beast"
+        before = json.loads((approved / "identity.json").read_text(encoding="utf-8"))
+        earlier = (approved / "assets.json").read_bytes()
+
+        # The same fiche, reduced another way: another Blender, another least share of a piece.
+        def another(build):
+            made = fake_reduce(build)
+            head = made.pieces["Head"]
+            fewer = mesh.Mesh(head.positions[:-30], head.normals[:-30], head.colors[:-30], head.triangles[:-10])
+            return replace(made, pieces={**made.pieces, "Head": fewer})
+
+        self.reduce.side_effect = another
+        self.preview_and_approve()
+        after = json.loads((approved / "identity.json").read_text(encoding="utf-8"))
+        self.assertEqual(after["identity"], before["identity"])
+        self.assertNotEqual(after["meshes"], before["meshes"])
+        self.assertEqual((approved / "assets.json").read_bytes(), earlier)
+        with mock.patch.object(cli, "format_luau") as formatted:
+            code, printed = self.run_cli("luau", "test_beast")
+        self.assertEqual(code, 1, printed)
+        self.assertOneLine(printed)
+        self.assertIn("assets.json", printed)
+        self.assertIn("other meshes of test_beast", printed)
+        self.assertIn("upload the approved meshes", printed)
+        self.assertIn('"reduced"', printed)
+        formatted.assert_not_called()
+        # The module of the meshes that are in Roblox stays as it was written.
+        self.assertEqual((self.game / "TestBeast.luau").read_text(encoding="utf-8"), uploaded)
+        # With the ids of the new ones, and what identity.json says of them, it writes.
+        self.write_assets()
+        with mock.patch.object(cli, "format_luau"):
+            self.assertEqual(self.run_cli("luau", "test_beast")[0], 0)
+        self.assertNotEqual((self.game / "TestBeast.luau").read_text(encoding="utf-8"), uploaded)
+
+    def test_luau_refuses_assets_that_do_not_say_their_meshes(self):
+        self.approve_a_preview()
+        self.write_assets(reduced=None)
+        printed = self.refused_luau()
+        self.assertIn("assets.json", printed)
+        self.assertIn('"reduced"', printed)
+        self.assertIn("other meshes of test_beast", printed)
+        self.assertIn("upload the approved meshes", printed)
+
+    def test_luau_refuses_a_texture(self):
+        self.approve_a_preview()
+        # What the assets.json of a creature of the voxel style has, left there when it is redone.
+        self.write_assets(texture="rbxassetid://7")
+        printed = self.refused_luau()
+        self.assertIn("assets.json", printed)
+        self.assertIn('"texture"', printed)
+        self.assertIn("a low poly creature has no texture", printed)
+        self.assertIn("remove", printed)
+        # Whatever it says: the key is not one of a low poly creature.
+        self.write_assets(texture="")
+        self.assertIn('"texture"', self.refused_luau())
+
+    def test_luau_refuses_a_mesh_id_that_is_not_a_filled_string(self):
+        self.approve_a_preview()
+        for wrong in (123456, "", "   ", None, ["rbxassetid://1"]):
+            self.write_assets()
+            assets = self.root / "approved" / "test_beast" / "assets.json"
+            said = json.loads(assets.read_text(encoding="utf-8"))
+            said["meshes"]["Head"] = wrong
+            said["meshes"]["FarSleep"] = wrong
+            assets.write_text(json.dumps(said), encoding="utf-8")
+            printed = self.refused_luau()
+            self.assertIn("assets.json", printed)
+            self.assertIn("not a non-empty string for Head, FarSleep", printed)
+            self.assertNotIn("Body", printed)
+
+    def test_approve_keeps_the_earlier_assets_and_nothing_else_of_the_earlier_approval(self):
+        self.approve_a_preview()
+        self.write_assets()
+        approved = self.root / "approved" / "test_beast"
+        earlier = (approved / "assets.json").read_bytes()
+        # What an older approval left there and no version has by now.
+        (approved / "Idle.gif").write_bytes(b"old")
+        (approved / "texture.png").write_bytes(b"old")
+        for name in ("sheet.png", "portrait.png", "turn.gif", "Sleep.gif"):
+            (approved / name).write_bytes(b"old")
+        self.preview_and_approve()
+        kept = ["Sleep.gif", "assets.json", "identity.json", "portrait.png", "reduced.npz", "sheet.png", "turn.gif"]
+        self.assertEqual(sorted(path.name for path in approved.iterdir()), kept)
+        self.assertEqual((approved / "assets.json").read_bytes(), earlier)
+        last = self.root / "out" / "test_beast" / "v02"
+        for name in kept:
+            if name != "assets.json":
+                self.assertEqual((approved / name).read_bytes(), (last / name).read_bytes(), name)
+        self.assertEqual(json.loads((approved / "identity.json").read_text(encoding="utf-8"))["version"], 2)
+
+    def test_approve_refuses_meshes_that_are_not_the_ones_painted(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.run_cli("preview", "test_beast")
+        painted = self.root / "out" / "test_beast" / "v01"
+        kept = reduce.load(painted / reduce.FILE)
+        # Swapped by hand for others that fit the fiche as well.
+        reduce.save(replace(kept, far_sleep=kept.far_stand), painted / reduce.FILE)
+        code, printed = self.run_cli("approve", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("reduced.npz", printed)
+        self.assertIn("v01", printed)
+        self.assertIn("run `preview` again", printed)
+        self.assertFalse((self.root / "approved").exists())
+
+    def test_approve_refuses_a_version_that_does_not_say_its_meshes(self):
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.run_cli("preview", "test_beast")
+        # As a version painted before the meshes were told apart.
+        stored = self.root / "out" / "test_beast" / "v01" / "identity.json"
+        said = json.loads(stored.read_text(encoding="utf-8"))
+        del said["meshes"]
+        stored.write_text(json.dumps(said), encoding="utf-8")
+        code, printed = self.run_cli("approve", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("run `preview` again", printed)
+        self.assertFalse((self.root / "approved").exists())
+
+    def test_export_and_luau_refuse_meshes_that_are_not_the_approved_ones(self):
+        self.approve_a_preview()
+        self.write_assets()
+        approved = self.root / "approved" / "test_beast"
+        kept = reduce.load(approved / reduce.FILE)
+        reduce.save(replace(kept, far_sleep=kept.far_stand), approved / reduce.FILE)
+        with mock.patch.object(blender, "run") as run:
+            code, printed = self.run_cli("export", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("reduced.npz", printed)
+        self.assertIn("is not the one that was approved", printed)
+        run.assert_not_called()
+        self.assertIn("is not the one that was approved", self.refused_luau())
+        self.reduce.assert_not_called()
+
+    def test_meshes_that_do_not_load_are_refused_in_a_line(self):
+        self.approve_a_preview()
+        self.write_assets()
+        approved = self.root / "approved" / "test_beast" / reduce.FILE
+        whole = approved.read_bytes()
+        # Empty, cut short, with its end scribbled over, and not a .zip at all.
+        for written in (b"", whole[: len(whole) // 2], whole[:-200] + bytes(200), b"meshes"):
+            approved.write_bytes(written)
+            with mock.patch.object(blender, "run") as run:
+                code, printed = self.run_cli("export", "test_beast")
+            self.assertEqual(code, 1)
+            self.assertOneLine(printed)
+            self.assertIn("reduced.npz does not load", printed)
+            run.assert_not_called()
+            self.assertIn("reduced.npz does not load", self.refused_luau())
+            # And the same of a painted version, when it is to be approved.
+            painted = self.root / "out" / "test_beast" / "v01" / reduce.FILE
+            painted.write_bytes(written)
+            code, printed = self.run_cli("approve", "test_beast")
+            self.assertEqual(code, 1)
+            self.assertOneLine(printed)
+            self.assertIn("reduced.npz does not load", printed)
+        # The approval before is still there, as it was left.
+        self.assertEqual(approved.read_bytes(), b"meshes")
+
+    def test_a_version_that_cannot_be_kept_is_told_in_a_line_and_leaves_no_version(self):
+        self.preview_and_approve()
+        approved = self.root / "approved" / "test_beast"
+        before = {path.name: path.read_bytes() for path in approved.iterdir()}
+
+        def render_and_block_the_identity(built, reduced, outdir, **more):
+            made = self.fake_render(built, reduced, outdir, **more)
+            # Something in the way of identity.json: it cannot be written.
+            (outdir / "identity.json").mkdir()
+            return made
+
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            with mock.patch.object(reduce, "save", side_effect=OSError(28, "No space left on device")):
+                saving = self.run_cli("preview", "test_beast")
+        with mock.patch.object(preview, "render", side_effect=render_and_block_the_identity):
+            writing = self.run_cli("preview", "test_beast")
+        for code, printed in (saving, writing):
+            self.assertEqual(code, 1, printed)
+            self.assertOneLine(printed)
+            self.assertIn("test_beast", printed)
+            self.assertIn("v02", printed)
+            self.assertNotIn("wrote", printed)
+        self.assertIn("No space left on device", saving[1])
+        # No folder of a version half kept: the last one is still the one that was approved.
+        self.assertEqual(sorted(path.name for path in (self.root / "out" / "test_beast").iterdir()), ["v01"])
+        code, printed = self.run_cli("approve", "test_beast")
+        self.assertEqual(code, 0, printed)
+        self.assertIn("v01", printed)
+        self.assertEqual({path.name: path.read_bytes() for path in approved.iterdir()}, before)
 
     def test_a_creature_id_that_is_a_path_is_refused(self):
         code, printed = self.run_cli("check", "../test_beast")

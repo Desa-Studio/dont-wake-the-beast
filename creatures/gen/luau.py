@@ -53,9 +53,10 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
     """The text of src/shared/Config/Creatures/<Name>.luau for a creature and its uploaded meshes.
 
     `reduced` are the meshes that were uploaded, and `assets` what they are in Roblox:
-    {"meshes": {piece name, FarSleep and FarStand: id}}, and "texture": id for a creature that
-    has one. A low poly creature has none, and its TextureId is empty. The file the command
-    reads them from also says the "identity" of the approved version they are of.
+    {"meshes": {piece name, FarSleep and FarStand: id}}. The file the command reads them from
+    also says what they are of: the "identity" of the approved creature and the digest of its
+    meshes, "reduced". A low poly creature has no texture: its TextureId is empty, whatever
+    else `assets` says.
 
     A mesh part in Roblox has its origin at the middle of its box, so every piece says where
     that middle is from its bone's pivot, and every far mesh where it is from the creature's
@@ -130,7 +131,7 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
         f"local {name}: Creature.Creature = table.freeze({{",
         f'\tId = "{fiche.id}",',
         f"\tBody = {_vector(fiche.body)},",
-        f'\tTextureId = "{assets.get("texture", "")}",',
+        '\tTextureId = "",',
     ]
     for label, far in ((FAR_SLEEP, reduced.far_sleep), (FAR_STAND, reduced.far_stand)):
         middle, size = _box(far)

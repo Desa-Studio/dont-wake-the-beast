@@ -20,7 +20,6 @@ def triangles(count: int) -> mesh.Mesh:
         positions=corners,
         normals=np.zeros_like(corners),
         colors=np.full((3 * count, 3), 100, dtype=np.uint8),
-        uvs=np.zeros((3 * count, 2), dtype=np.float32),
         triangles=np.arange(3 * count, dtype=np.uint32).reshape(-1, 3),
     )
 

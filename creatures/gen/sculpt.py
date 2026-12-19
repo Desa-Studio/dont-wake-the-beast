@@ -72,7 +72,8 @@ def _tapered(from_a: np.ndarray, along: np.ndarray, radius: float, tip: float) -
     at_tip = np.sqrt(x2 + z2) / length2 - tip
     at_root = np.sqrt(x2 + y2) / length2 - radius
     on_side = (np.sqrt(x2 * side2 / length2) + y * drop) / length2 - radius
-    return np.where(np.sign(z) * side2 * z2 > slope, at_tip, np.where(np.sign(y) * side2 * y2 < slope, at_root, on_side))
+    below_the_tip = np.where(np.sign(y) * side2 * y2 < slope, at_root, on_side)
+    return np.where(np.sign(z) * side2 * z2 > slope, at_tip, below_the_tip)
 
 
 def _melt(a: np.ndarray, b: np.ndarray, k: float) -> np.ndarray:

@@ -15,12 +15,13 @@ from . import mesh, pipeline, reduce
 # The most triangles of any creature: its near pieces together, and each of its far meshes. Not
 # measured on a phone (decision D109 of spec 002). A creature has a ceiling of its own under them.
 MAX_TRIS_NEAR, MAX_TRIS_FAR = fiches.MAX_TRIS, reduce.MAX_FAR_TRIS
-# Shares of bricks. A big head and big eyes read as cute; the vivid colour is kept scarce.
+# Shares of cells of the grid. A big head and big eyes read as cute; the vivid colour is kept
+# scarce.
 MAX_HEAD_SHARE, MAX_EYE_SHARE, MAX_GLOW_SHARE = 0.45, 0.04, 0.10
-# How far from the ground, in studs, the lowest brick of a standing creature may be.
+# How far from the ground, in studs, the lowest cell of a standing creature may be.
 GROUND = 0.05
-# The same asleep, measured on the far mesh, whose bricks are bigger: half of one is the margin,
-# so that it passes only when its lowest brick stands on the ground.
+# The same asleep, measured on the far mesh, whose cells are bigger: half of one is the margin,
+# so that it passes only when its lowest cell stands on the ground.
 GROUND_ASLEEP_BRICKS = 0.5
 IDENTITY_FILE = "identity.json"
 # The mark of the style in an identity.json. One without it is of the voxel style (decision D113).
@@ -72,30 +73,31 @@ def check(build: pipeline.Build, reduced: reduce.Reduced) -> list[Problem]:
 
     body, head, eyes = _bricks(build, "Body"), _bricks(build, "Head"), _bricks(build, "Eyes")
     if head and body:
-        over("head_share", round(head / body, 3), MAX_HEAD_SHARE, "bricks of the head for each one of the body")
+        over("head_share", round(head / body, 3), MAX_HEAD_SHARE, "cells of the head for each one of the body")
     if eyes and head:
-        over("eye_share", round(eyes / head, 3), MAX_EYE_SHARE, "bricks of the eyes for each one of the head")
+        over("eye_share", round(eyes / head, 3), MAX_EYE_SHARE, "cells of the eyes for each one of the head")
     glowing = sum(_bricks(build, bone.name) for bone in fiche.bones if bone.glow)
-    over("glow_share", round(glowing / len(where), 3), MAX_GLOW_SHARE, "share of bricks that glow")
+    over("glow_share", round(glowing / len(where), 3), MAX_GLOW_SHARE, "share of cells that glow")
 
     lowest = float((where[:, 1].min() - grid.origin[1]) * side)
     if abs(lowest) > GROUND:
-        found.append(Problem("feet_on_ground", lowest, GROUND, f"the lowest brick is {lowest:g} studs from the ground"))
+        found.append(Problem("feet_on_ground", lowest, GROUND, f"the lowest cell is {lowest:g} studs from the ground"))
     resting = float(build.far_sleep.positions[:, 1].min())
     margin = GROUND_ASLEEP_BRICKS * side * pipeline.FAR_COARSE
     if abs(resting) > margin:
         found.append(Problem("sleeps_on_ground", resting, margin,
                              f"asleep, its lowest point is {resting:g} studs from the ground: it floats or sinks"))  # fmt: skip
     if build.removed:
-        found.append(Problem("loose_bricks", build.removed, 0, f"{build.removed} loose bricks were taken away"))
+        found.append(Problem("loose_bricks", build.removed, 0, f"{build.removed} loose cells were taken away"))
     return found
 
 
 def identity(build: pipeline.Build) -> str:
     """A fingerprint of the sculpted fiche: what «the same creature» means (decision D112).
 
-    Its bricks, its bones, its ceiling of triangles and its clips. The triangles of its meshes
-    are not in it: what another Blender reduces in another way is the same creature.
+    Its cells, its bones, its ceiling of triangles and its clips. The triangles of its meshes
+    are not in it: what another Blender reduces in another way is the same creature, with other
+    meshes (`reduce.digest` tells those apart).
     """
     digest = hashlib.sha256()
     grid = build.grid

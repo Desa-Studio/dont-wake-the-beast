@@ -7,6 +7,7 @@ flat faces: every triangle with three vertices of its own, the normal of its fac
 
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 from dataclasses import dataclass
@@ -31,7 +32,7 @@ FILE = "reduced.npz"
 SCRIPT = Path(__file__).with_name("bpy_reduce.py")
 TIMEOUT = 300.0
 FAR_SLEEP, FAR_STAND = "far_sleep", "far_stand"
-_FIELDS = ("positions", "normals", "colors", "uvs", "triangles")
+_FIELDS = ("positions", "normals", "colors", "triangles")
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,10 @@ class Reduced:
 
 class Mismatch(ValueError):
     """Reduced meshes that are not of the pieces of the build they are put with."""
+
+
+class Unreadable(ValueError):
+    """A file of meshes that is not one `save` wrote: empty, cut short or of something else."""
 
 
 def match(build: Build, made: Reduced) -> None:
@@ -132,7 +137,6 @@ def without_slivers(built: mesh.Mesh) -> mesh.Mesh:
         positions=built.positions[corners],
         normals=built.normals[corners],
         colors=built.colors[corners],
-        uvs=built.uvs[corners],
         triangles=np.arange(len(corners), dtype=np.uint32).reshape(-1, 3),
     )
 
@@ -144,7 +148,6 @@ def _flat(arrays, name: str) -> mesh.Mesh:
         positions=positions,
         normals=arrays[f"{name}/normals"].astype(np.float32),
         colors=arrays[f"{name}/colors"].astype(np.uint8),
-        uvs=np.zeros((len(positions), 2), dtype=np.float32),
         triangles=np.arange(len(positions), dtype=np.uint32).reshape(-1, 3),
     )
 
@@ -199,12 +202,43 @@ def save(made: Reduced, path: Path) -> None:
 
 
 def load(path: Path) -> Reduced:
-    with np.load(path) as arrays:
-        pieces = [str(name) for name in arrays["names"]]
-        names = [_of_piece(name) for name in pieces] + [FAR_SLEEP, FAR_STAND]
-        made = {name: mesh.Mesh(**{field: arrays[f"{name}/{field}"] for field in _FIELDS}) for name in names}
+    """The meshes `save` wrote to `path`. OSError when it cannot be opened, Unreadable when it
+    is not such a file; either way it is closed by the time this returns or raises.
+    """
+    # Opened here and handed over: numpy does not close a file it opened itself when what it
+    # finds in it is not a whole .npz.
+    with open(path, "rb") as handle:
+        try:
+            with np.load(handle) as arrays:
+                pieces = [str(name) for name in arrays["names"]]
+                names = [_of_piece(name) for name in pieces] + [FAR_SLEEP, FAR_STAND]
+                made = {name: mesh.Mesh(**{field: arrays[f"{name}/{field}"] for field in _FIELDS}) for name in names}
+        except OSError:
+            raise
+        except Exception as error:
+            # numpy, zipfile and zlib each say it their own way, and not with a few errors that
+            # can be named: EOFError, BadZipFile, zlib.error, KeyError, ValueError, TokenError...
+            raise Unreadable(" ".join(f"{type(error).__name__}: {error}".split())) from error
     return Reduced(
         pieces={name: made[_of_piece(name)] for name in pieces},
         far_sleep=made[FAR_SLEEP],
         far_stand=made[FAR_STAND],
     )
+
+
+def digest(made: Reduced) -> str:
+    """A fingerprint of the meshes themselves: what «the same meshes» means (decision D117).
+
+    Of their arrays, not of the bytes of the file they are kept in: every piece by its name, in
+    the order of the names, and then the two far meshes; of each one, where its corners are,
+    their colours and its triangles. The normals are not in it: they follow from the corners.
+    """
+    found = hashlib.sha256()
+    meshes = [(_of_piece(name), made.pieces[name]) for name in sorted(made.pieces)]
+    meshes += [(FAR_SLEEP, made.far_sleep), (FAR_STAND, made.far_stand)]
+    for name, built in meshes:
+        for field, kind in (("positions", "<f4"), ("colors", "u1"), ("triangles", "<u4")):
+            rows = np.ascontiguousarray(getattr(built, field), dtype=kind)
+            found.update(repr((name, field, rows.shape)).encode())
+            found.update(rows.tobytes())
+    return found.hexdigest()

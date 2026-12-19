@@ -86,15 +86,16 @@ en el README.
 2. `py -m gen export <id>`: el `.glb` con esas mismas mallas.
 3. La subida a Roblox.
 4. Escribe `creatures/approved/<id>/assets.json` con los identificadores de las mallas subidas y
-   con `identity`, copiada de `creatures/approved/<id>/identity.json`.
+   con `identity` y `reduced`, copiados de `identity` y `meshes` de
+   `creatures/approved/<id>/identity.json`. Sin `texture`.
 5. `py -m gen luau <id>` y `lune run tools/check`.
 6. Captura la criatura dentro del juego, en Studio, y envíasela al usuario junto a la lámina que
    aprobó. Hasta que la vea ahí no la des por buena; lo que corrija se trata como en «Cuando el
    usuario corrige».
 
 Si la ficha cambió desde que se pintó, `approve`, `export` y `luau` se niegan: vuelve a `preview`
-y a la puerta. `luau` se niega también si `assets.json` no lleva `identity` o lleva la de otra
-versión: sube las mallas aprobadas y reescríbelo.
+y a la puerta. `luau` se niega también si a `assets.json` le falta `identity` o `reduced`, o si
+son de otra versión o de otras mallas: sube las mallas aprobadas y reescríbelo.
 
 ## Errores frecuentes
 

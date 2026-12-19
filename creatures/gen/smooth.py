@@ -2,8 +2,10 @@
 
 The grid says which cells are full; the field of the creature says where its surface is. A shell
 has a face for every face of its cells that shows, and the corners of the ones on the skin of the
-creature are moved from the grid onto the surface. A cut against another piece stays on the grid,
-where the piece on its other side has the same cut.
+creature are moved from the grid onto the surface. In the shell, a cut against another piece
+stays on the grid, where the piece on its other side has the same cut. It does not stay there
+in the mesh the game draws: the reduction (reduce.py) smooths and collapses the whole piece, its
+cut with the rest.
 """
 
 from __future__ import annotations

@@ -40,9 +40,9 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 | `py -m gen check <id>` | Construye la criatura, la reduce y lista lo que incumple. Con `--all`, además nombra toda criatura aprobada cuya ficha ya no construye lo aprobado, y como pendientes las aprobadas en el estilo anterior | Sí | — |
 | `py -m gen silhouette <id>` | Lámina (`sheet.png`) y vuelta completa dormida (`turn.gif`) en gris: la segunda puerta | Sí | La criatura incumple algo |
 | `py -m gen preview <id>` | Lámina, vuelta, un GIF por animación y retrato (`portrait.png`), en color: la tercera puerta | Sí | La criatura incumple algo |
-| `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` | No | La última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; esas mallas incumplen algo |
-| `py -m gen export <id>` | Escribe `out/<id>/upload/<id>.glb` con las mallas aprobadas: cada pieza en su sitio y las dos mallas lejanas a los lados | Sí | No hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; esas mallas incumplen algo |
-| `py -m gen luau <id>` | Escribe el módulo de la criatura en `src/shared/Config/Creatures/` y el índice `init.luau`, con las cajas de las mallas aprobadas y los identificadores de `approved/<id>/assets.json` | No | La criatura está aprobada en el estilo anterior; falta `assets.json`; no hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; `assets.json` no es JSON válido, no lleva `identity`, lleva la de otra versión o le falta el identificador de alguna malla; las mallas incumplen algo |
+| `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` | No | La última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; las mallas guardadas no son las que se pintaron; esas mallas incumplen algo |
+| `py -m gen export <id>` | Escribe `out/<id>/upload/<id>.glb` con las mallas aprobadas: cada pieza en su sitio y las dos mallas lejanas a los lados | Sí | No hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; esas mallas incumplen algo |
+| `py -m gen luau <id>` | Escribe el módulo de la criatura en `src/shared/Config/Creatures/` y el índice `init.luau`, con las cajas de las mallas aprobadas y los identificadores de `approved/<id>/assets.json` | No | La criatura está aprobada en el estilo anterior; falta `assets.json`; no hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; `assets.json` no es JSON válido, no lleva `identity` o `reduced`, lleva los de otra versión o de otras mallas, lleva `texture`, o el identificador de alguna malla falta o no es un texto con algo escrito; las mallas incumplen algo |
 
 - Toda orden se niega, además, si el identificador no es el de una ficha o si la ficha no carga
   (dice qué campo está mal). Las que usan Blender, también si Blender no está instalado o su
@@ -54,7 +54,10 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
   Snorehorn tarda unos 20 segundos.
 - `silhouette` y `preview` escriben en una carpeta nueva, `out/<id>/v01`, `v02`…, y la anterior
   queda al lado. Junto a las imágenes guardan las mallas que pintaron (`reduced.npz`) y su
-  identidad (`identity.json`).
+  identidad (`identity.json`): `identity` es la huella de la ficha esculpida y `meshes`, la de
+  esas mallas. Si no pueden guardarlas, lo dicen en una línea y no dejan la carpeta.
+- `approve`, `export` y `luau` comparan las mallas guardadas con ese `meshes`: un `reduced.npz`
+  cambiado a mano no pasa.
 - Lo que se aprueba es lo que se pintó, y lo que se sube es lo que se aprobó, triángulo por
   triángulo: `approve` copia las mallas de la versión pintada, y `export` y `luau` leen las de
   `approved/<id>/`. Ninguna de las tres las vuelve a reducir.
@@ -129,15 +132,24 @@ Solo después de su tercera puerta. La hace el agente con el MCP de Studio:
 4. Insertar el modelo y leer el `MeshId` de cada pieza. No hay textura que leer: el color va en
    los vértices y las piezas llegan con `TextureID` vacío.
 5. Escribir `approved/<id>/assets.json`:
-   `{"identity": "<la de approved/<id>/identity.json>", "meshes": {"Body": "rbxassetid://…", …, "FarSleep": "…", "FarStand": "…"}}`.
-   `meshes` lleva un identificador por pieza, con el nombre de su hueso, y los de las dos mallas
-   lejanas. `identity` dice de qué versión aprobada son esos identificadores: se copia del campo
-   `identity` de `approved/<id>/identity.json`.
+   `{"identity": "…", "reduced": "…", "meshes": {"Body": "rbxassetid://…", …, "FarSleep": "…", "FarStand": "…"}}`.
+   `identity` y `reduced` dicen de qué son esos identificadores, y los dos se copian de
+   `approved/<id>/identity.json`: `identity`, de su campo `identity` (la criatura), y `reduced`,
+   de su campo `meshes` (sus mallas). `meshes` lleva un identificador por pieza, con el nombre de
+   su hueso, y los de las dos mallas lejanas. No lleva `texture`.
 6. `py -m gen luau <id>` y la puerta del juego, `lune run tools/check`.
 
-`luau` se niega si `assets.json` no lleva `identity` o lleva la de otra versión. Al aprobar de
-nuevo una criatura que ya se subió, `approve` conserva su `assets.json` anterior, con los
-identificadores de las mallas viejas: hay que subir las nuevas y reescribirlo antes de `luau`.
+`luau` se niega si a `assets.json` le falta `identity` o `reduced`, o si alguno no es el de
+`approved/<id>/identity.json`. Al aprobar de nuevo una criatura que ya se subió, `approve`
+conserva su `assets.json` anterior, con los identificadores de las mallas viejas: hay que subir
+las nuevas y reescribirlo antes de `luau`. Eso vale también cuando la ficha no cambió y solo
+cambiaron las mallas (otra versión de Blender, otro reparto de triángulos): `identity` es el
+mismo y `reduced` ya no.
+
+`luau` se niega también si `assets.json` lleva `texture`, y el módulo sale siempre con
+`TextureId` vacío. El `assets.json` de las dos criaturas del estilo anterior la lleva: al
+rehacerlas hay que quitar esa clave, o la textura de taco se dibujaría sobre la criatura low
+poly.
 
 ## Carpetas
 

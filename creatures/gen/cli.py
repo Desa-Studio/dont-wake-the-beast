@@ -3,7 +3,8 @@
 `check`, `silhouette` and `preview` reduce the creature in Blender as they run, and the two that
 paint keep the meshes they painted beside the pictures. `approve` copies them with the rest, and
 `export` and `luau` work with the approved ones: what is uploaded is what was approved, triangle
-by triangle (decision D112).
+by triangle (decision D112). The ids `luau` writes are those of the approved meshes and of no
+others (decision D117).
 """
 
 from __future__ import annotations
@@ -13,7 +14,6 @@ import json
 import re
 import shutil
 import subprocess
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -57,28 +57,36 @@ def _stored(path: Path) -> dict:
     return kept if isinstance(kept, dict) else {}
 
 
-def _kept(folder: Path, identity: str, missing: str, changed: str) -> reduce.Reduced:
+def _kept(folder: Path, identity: str, missing: str, changed: str, swapped: str) -> reduce.Reduced:
     """The meshes kept in a folder with its pictures, when they are of the creature of `identity`.
 
-    Refused with `missing` when the folder has no meshes, and with `changed` when what was
-    painted there is not what the fiche builds today.
+    Refused with `missing` when the folder has no meshes, with `changed` when what was painted
+    there is not what the fiche builds today, and with `swapped` when the meshes in the file
+    are not the ones the folder says were painted.
     """
     file = folder / reduce.FILE
     if not file.is_file():
         raise Refused(missing)
-    if _stored(folder / checks.IDENTITY_FILE).get("identity") != identity:
+    stored = _stored(folder / checks.IDENTITY_FILE)
+    if stored.get("identity") != identity:
         raise Refused(changed)
     try:
-        return reduce.load(file)
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
+        made = reduce.load(file)
+    except (OSError, reduce.Unreadable) as error:
         raise Refused(f"{file} does not load: {error}") from None
+    if stored.get("meshes") != reduce.digest(made):
+        raise Refused(swapped)
+    return made
 
 
-def _assets(path: Path, build: pipeline.Build, identity: str) -> dict:
-    """What an assets.json says, when it has the ids of the meshes of the creature of `identity`.
+def _assets(path: Path, build: pipeline.Build, identity: str, reduced: str) -> dict:
+    """What an assets.json says, when it has the ids of the approved meshes of a creature.
 
-    `approve` keeps the assets.json of an approval before, whose ids are of other meshes: the
-    file says which approved version its ids are of, and they are used for that one only.
+    `approve` keeps the assets.json of an approval before, whose ids are of other meshes. So the
+    file says what its ids are of, with the two values of the identity.json of that approval:
+    the creature (`identity`) and its meshes (`reduced`, their digest). The same fiche reduced
+    another way is the same creature with other meshes, and the ids are used for those of the
+    file only.
     """
     creature = build.fiche.id
     try:
@@ -87,16 +95,29 @@ def _assets(path: Path, build: pipeline.Build, identity: str) -> dict:
         raise Refused(f"{path} is not valid JSON ({error}): write the ids of the meshes of {creature} there") from None
     if not isinstance(assets, dict):
         raise Refused(f"{path} is not a JSON object with the ids of the meshes of {creature}")
-    upload = f'upload the approved meshes and write their ids there, with the "identity" of {checks.IDENTITY_FILE}'
+    upload = ("upload the approved meshes and write their ids there, with the two values of "
+              f'{checks.IDENTITY_FILE}: its "identity", and its "meshes" as "reduced"')  # fmt: skip
     if "identity" not in assets:
         raise Refused(f'{path} has no "identity", so its ids count as of another version of {creature}: {upload}')
     if assets["identity"] != identity:
         raise Refused(f"{path} has the ids of another version of {creature}: {upload}")
+    if "reduced" not in assets:
+        raise Refused(f'{path} has no "reduced", so its ids count as of other meshes of {creature}: {upload}')
+    if assets["reduced"] != reduced:
+        raise Refused(f"{path} has the ids of other meshes of {creature}: {upload}")
+    # What the assets.json of a creature of the voxel style has, and stays in a file edited in
+    # place: it would lay the stud texture over a low poly creature.
+    if "texture" in assets:
+        raise Refused(f'{path} has a "texture", and a low poly creature has no texture: remove that key')
     meshes = assets.get("meshes")
     wanted = [*(piece.name for piece in build.pieces), luau.FAR_SLEEP, luau.FAR_STAND]
     missing = [name for name in wanted if not isinstance(meshes, dict) or name not in meshes]
     if missing:
         raise Refused(f"{path} has no mesh id for {', '.join(missing)}: upload them and write their ids there")
+    empty = [name for name in wanted if not isinstance(meshes[name], str) or not meshes[name].strip()]
+    if empty:
+        raise Refused(f"{path} has a mesh id that is not a non-empty string for {', '.join(empty)}: "
+                      'write the id Roblox gave each one, as "rbxassetid://123"')  # fmt: skip
     return assets
 
 
@@ -174,6 +195,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
                 missing=f"{creature}: {last.name} was painted without keeping its meshes, "
                         f"{reduce.FILE}; run `preview` again",
                 changed=f"{creature}: the fiche changed since {last.name} was painted; run `preview` again",
+                swapped=f"{creature}: the {reduce.FILE} of {last.name} is not the one its "
+                        f"{checks.IDENTITY_FILE} says was painted; run `preview` again",
             )  # fmt: skip
         elif args.command in ("export", "luau"):
             after = "exporting it" if args.command == "export" else "writing its modules"
@@ -183,12 +206,17 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
                         "Paint it with `preview` and have it approved first",
                 changed=f"{creature} is no longer what was approved: its fiche or the generator changed. "
                         f"Paint it, have it approved and upload it again before {after}",
+                swapped=f"{approved / reduce.FILE} is not the one that was approved, by what "
+                        f"{checks.IDENTITY_FILE} says of its meshes. "
+                        f"Paint {creature}, have it approved and upload it again before {after}",
             )  # fmt: skip
         else:
             reduced = reduce.reduce(build)
         reduce.match(build, reduced)
         # The ids are of these meshes, or no module is written with them.
-        assets = _assets(approved / ASSETS_FILE, build, identity) if args.command == "luau" else {}
+        assets = {}
+        if args.command == "luau":
+            assets = _assets(approved / ASSETS_FILE, build, identity, reduce.digest(reduced))
     except Refused as refusal:
         print(refusal)
         return 1
@@ -250,10 +278,20 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     except BLENDER_ERRORS as error:
         print(f"{creature}: {error}")
         return 1
-    # The meshes that were painted, for `approve` to keep and `export` to upload.
-    reduce.save(reduced, folder / reduce.FILE)
-    # What was painted, so that `approve` can tell a fiche that changed afterwards.
-    painted = {"identity": identity, "version": version, "grey": grey, "style": checks.STYLE}
-    (folder / checks.IDENTITY_FILE).write_text(json.dumps(painted, indent=1) + "\n", encoding="utf-8")
+    # What was painted, so that `approve` can tell a fiche that changed afterwards, and meshes
+    # that are not the ones kept here.
+    painted = {"identity": identity, "version": version, "grey": grey, "style": checks.STYLE,
+               "meshes": reduce.digest(reduced)}  # fmt: skip
+    try:
+        # The meshes that were painted, for `approve` to keep and `export` to upload.
+        reduce.save(reduced, folder / reduce.FILE)
+        (folder / checks.IDENTITY_FILE).write_text(json.dumps(painted, indent=1) + "\n", encoding="utf-8")
+    except OSError as error:
+        # Pictures without their meshes are no version: the one before stays the last. What
+        # might be left has no whole identity.json, so `approve` would not take it either.
+        shutil.rmtree(folder, ignore_errors=True)
+        left = f"; remove {folder} by hand" if folder.exists() else ""
+        print(f"{creature}: {folder.name} could not be kept ({error}){left}")
+        return 1
     print(f"wrote {made.sheet.parent}")
     return 0

@@ -361,7 +361,9 @@ def load(path: Path) -> Fiche:
         for axis in ("rx", "ry", "rz"):
             turn = _number(table.get(axis, 0.0), f"sleep_pose.{bone}.{axis}")
             if abs(turn) > MAX_TURN and bone != ROOT:
-                raise FicheError(f"sleep_pose.{bone}.{axis}", f"a piece turns at most {MAX_TURN:g} degrees, got {turn:g}")
+                raise FicheError(
+                    f"sleep_pose.{bone}.{axis}", f"a piece turns at most {MAX_TURN:g} degrees, got {turn:g}"
+                )
             turns.append(turn)
         sleep_pose[bone] = (turns[0], turns[1], turns[2])
 

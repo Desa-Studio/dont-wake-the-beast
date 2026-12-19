@@ -122,7 +122,6 @@ def as_mesh(made: smooth.Shell) -> mesh.Mesh:
         positions=corners.reshape(-1, 3).astype(np.float32),
         normals=np.repeat(facing, 3, axis=0).astype(np.float32),
         colors=np.repeat(made.colors, 3, axis=0),
-        uvs=np.zeros((3 * count, 2), dtype=np.float32),
         triangles=np.arange(3 * count, dtype=np.uint32).reshape(count, 3),
     )
 
@@ -140,7 +139,6 @@ def fake_reduce(build: pipeline.Build) -> reduce.Reduced:
             positions=built.positions[: 3 * most],
             normals=built.normals[: 3 * most],
             colors=built.colors[: 3 * most],
-            uvs=built.uvs[: 3 * most],
             triangles=built.triangles[:most],
         )
 

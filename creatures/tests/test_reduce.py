@@ -1,6 +1,8 @@
+import gc
 import json
 import tempfile
 import unittest
+import warnings
 from dataclasses import replace
 from pathlib import Path
 from unittest import mock
@@ -12,7 +14,7 @@ from gen import blender, mesh, pipeline, reduce, smooth
 from .helpers import as_mesh, fake_reduce, glowing, quadruped
 from .test_blender import blender_available
 
-FIELDS = ("positions", "normals", "colors", "uvs", "triangles")
+FIELDS = ("positions", "normals", "colors", "triangles")
 
 
 def unreduced(build: pipeline.Build) -> reduce.Reduced:
@@ -46,6 +48,12 @@ def flat(corners) -> mesh.Mesh:
         outer=np.ones(count, dtype=bool),
     )
     return as_mesh(made)
+
+
+def as_mesh_cut(built: mesh.Mesh, fewer: int) -> mesh.Mesh:
+    """A mesh of flat faces without its last `fewer` triangles."""
+    rows = 3 * (len(built.triangles) - fewer)
+    return mesh.Mesh(built.positions[:rows], built.normals[:rows], built.colors[:rows], built.triangles[: rows // 3])
 
 
 def tetrahedron(at: float = 0.0) -> list:
@@ -126,7 +134,7 @@ class Slivers(unittest.TestCase):
         self.assertEqual(reduce.MIN_ISLAND_TRIS, 4)
         self.assertEqual(mesh.triangle_count(kept), 4)
         self.assertEqual(kept.triangles.tolist(), np.arange(12).reshape(4, 3).tolist())
-        for field in ("positions", "normals", "colors", "uvs"):
+        for field in ("positions", "normals", "colors"):
             self.assertTrue(np.array_equal(getattr(kept, field), getattr(whole, field)[3:15]), field)
             self.assertEqual(getattr(kept, field).dtype, getattr(whole, field).dtype)
         self.assertEqual(kept.triangles.dtype, np.uint32)
@@ -157,6 +165,103 @@ class SaveAndLoad(unittest.TestCase):
             for field in FIELDS:
                 self.assertTrue(np.array_equal(getattr(loaded, field), getattr(saved, field)), field)
                 self.assertEqual(getattr(loaded, field).dtype, getattr(saved, field).dtype, field)
+
+    def test_a_file_keeps_no_uvs(self):
+        # No image is laid over a mesh: nothing reads where one would go.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / reduce.FILE
+            reduce.save(fake_reduce(pipeline.build(quadruped())), path)
+            with np.load(path) as arrays:
+                kept = {name.rsplit("/", 1)[-1] for name in arrays.files}
+        self.assertEqual(kept, {"names", *FIELDS})
+
+    def test_a_file_that_does_not_load_is_unreadable_and_is_not_left_open(self):
+        made = fake_reduce(pipeline.build(quadruped()))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / reduce.FILE
+            reduce.save(made, path)
+            whole = path.read_bytes()
+            # Empty, cut short, with its end scribbled over, the start of a .zip and no more,
+            # and not a .zip at all.
+            broken = (b"", whole[: len(whole) // 2], whole[:-200] + bytes(200), b"PK\x03\x04" + b"x" * 64, b"meshes")
+            for written in broken:
+                path.write_bytes(written)
+                with warnings.catch_warnings(record=True) as caught:
+                    warnings.simplefilter("always")
+                    try:
+                        reduce.load(path)
+                    except reduce.Unreadable as error:
+                        self.assertNotIn("\n", str(error))
+                        # Still in hand, with the frames it went through: the file is closed by
+                        # now, and Windows lets go of it.
+                        path.unlink()
+                    else:
+                        self.fail(f"a file of {len(written)} bytes loaded")
+                    gc.collect()
+                self.assertEqual([str(warning.message) for warning in caught], [])
+
+    def test_a_file_that_is_not_there_is_an_os_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError):
+                reduce.load(Path(tmp) / reduce.FILE)
+
+
+class Digest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.made = fake_reduce(pipeline.build(quadruped()))
+
+    def test_the_digest_is_a_sha256_of_the_arrays_and_not_of_a_file(self):
+        digest = reduce.digest(self.made)
+        self.assertRegex(digest, r"^[0-9a-f]{64}$")
+        self.assertEqual(reduce.digest(fake_reduce(pipeline.build(quadruped()))), digest)
+        with tempfile.TemporaryDirectory() as tmp:
+            packed, plain = Path(tmp) / "packed.npz", Path(tmp) / "plain.npz"
+            reduce.save(self.made, packed)
+            back = reduce.load(packed)
+            # The same arrays in a file of other bytes.
+            with np.load(packed) as arrays:
+                np.savez(plain, **{name: arrays[name] for name in arrays.files})
+            self.assertNotEqual(plain.read_bytes(), packed.read_bytes())
+            self.assertEqual(reduce.digest(reduce.load(plain)), digest)
+        self.assertEqual(reduce.digest(back), digest)
+
+    def test_the_digest_does_not_depend_on_the_order_the_pieces_were_saved_in(self):
+        turned = replace(self.made, pieces=dict(reversed(self.made.pieces.items())))
+        self.assertNotEqual(list(turned.pieces), list(self.made.pieces))
+        self.assertEqual(reduce.digest(turned), reduce.digest(self.made))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / reduce.FILE
+            reduce.save(turned, path)
+            back = reduce.load(path)
+        self.assertEqual(list(back.pieces), list(turned.pieces))
+        self.assertEqual(reduce.digest(back), reduce.digest(self.made))
+
+    def test_other_meshes_have_another_digest(self):
+        made, pieces = self.made, self.made.pieces
+        head, far = pieces["Head"], self.made.far_stand
+        moved = head.positions.copy()
+        moved[0, 0] += np.float32(0.001)
+        dyed = head.colors.copy()
+        dyed[0, 0] ^= 1
+        wound = head.triangles.copy()
+        wound[0] = wound[0][::-1]
+
+        def with_head(other: mesh.Mesh) -> reduce.Reduced:
+            return replace(made, pieces={**pieces, "Head": other})
+
+        others = {
+            "a corner moved": with_head(replace(head, positions=moved)),
+            "a corner dyed": with_head(replace(head, colors=dyed)),
+            "a triangle wound back": with_head(replace(head, triangles=wound)),
+            "a triangle fewer": with_head(as_mesh_cut(head, 1)),
+            "two pieces swapped": replace(made, pieces={**pieces, "LegFL": pieces["LegBL"], "LegBL": pieces["LegFL"]}),
+            "the far meshes swapped": replace(made, far_sleep=made.far_stand, far_stand=made.far_sleep),
+            "a far mesh moved": replace(made, far_stand=replace(far, positions=far.positions + np.float32(1.0))),
+        }
+        digest = reduce.digest(made)
+        for what, other in others.items():
+            self.assertNotEqual(reduce.digest(other), digest, what)
 
 
 class Match(unittest.TestCase):
@@ -270,10 +375,8 @@ class Reduce(unittest.TestCase):
             self.assertEqual(built.triangles.tolist(), np.arange(3 * count).reshape(count, 3).tolist(), name)
             self.assertEqual(
                 [getattr(built, field).dtype for field in FIELDS],
-                [np.float32, np.float32, np.uint8, np.float32, np.uint32],
+                [np.float32, np.float32, np.uint8, np.uint32],
             )
-            self.assertEqual(built.uvs.shape, (3 * count, 2))
-            self.assertFalse(built.uvs.any())
             # One normal for the three corners of a triangle: a unit, the way the triangle winds.
             normals = built.normals.reshape(count, 3, 3)
             self.assertTrue((normals == normals[:, :1]).all(), name)

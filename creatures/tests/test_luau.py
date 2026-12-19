@@ -25,7 +25,6 @@ def triangle(*corners) -> mesh.Mesh:
         positions=np.asarray(corners, dtype=np.float32),
         normals=np.zeros((3, 3), dtype=np.float32),
         colors=np.full((3, 3), 100, dtype=np.uint8),
-        uvs=np.zeros((3, 2), dtype=np.float32),
         triangles=np.arange(3, dtype=np.uint32).reshape(1, 3),
     )
 
@@ -92,11 +91,12 @@ class Module(unittest.TestCase):
             module_of(self.built, assets)
         self.assertIn("Head", str(raised.exception))
 
-    def test_a_creature_without_a_texture_has_an_empty_texture_id(self):
-        # Low poly: the colour is in the vertices, and assets.json names no texture.
+    def test_a_creature_has_an_empty_texture_id(self):
+        # Low poly: the colour is in the vertices, and no texture is laid over them.
         self.assertIn('\tTextureId = "",\n', self.text)
+        # Whatever is left in the assets of when the creature was of the voxel style.
         textured = {**assets_of(self.built), "texture": "rbxassetid://7"}
-        self.assertIn('\tTextureId = "rbxassetid://7",\n', module_of(self.built, textured))
+        self.assertEqual(module_of(self.built, textured), self.text)
 
     def test_the_boxes_are_of_the_reduced_meshes(self):
         made = fake_reduce(self.built)

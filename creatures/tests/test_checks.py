@@ -164,6 +164,19 @@ class Check(unittest.TestCase):
         text = text.replace("a = [0.0, 1.2, 1.35]", "a = [0.0, 1.6, 1.45]")
         self.assertIn("loose_bricks", rules(checked(text)))
 
+    def test_a_problem_speaks_of_cells_and_not_of_bricks(self):
+        # The grid is of cells since the creatures are low poly: a person reads these lines.
+        crumb = '\n[[volume]]\nname = "crumb"\nbone = "Body"\nshape = "ellipsoid"\na = [0.0, 1.6, 1.45]\n'
+        loose = WITH_EYES + crumb + 'radii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'
+        lifted = VALID.replace("b = [-0.5, 0.2, -0.7]", "b = [-0.5, 0.6, -0.7]")
+        lifted = lifted.replace("b = [-0.5, 0.2, 0.7]", "b = [-0.5, 0.6, 0.7]")
+        with mock.patch.multiple(checks, MAX_HEAD_SHARE=0.0, MAX_EYE_SHARE=0.0, MAX_GLOW_SHARE=0.0):
+            found = {problem.rule: problem.message for problem in checked(loose) + checked(lifted)}
+        for rule in ("head_share", "eye_share", "glow_share", "loose_bricks", "feet_on_ground"):
+            self.assertIn("cell", found[rule], rule)
+        for rule, message in found.items():
+            self.assertNotIn("brick", message, rule)
+
 
 class Identity(unittest.TestCase):
     def test_identity_is_stable_and_changes_with_a_brick(self):
