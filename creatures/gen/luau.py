@@ -6,7 +6,7 @@ from typing import Sequence
 
 import numpy as np
 
-from . import clips
+from . import clips, smooth
 from .mesh import Mesh
 from .pipeline import Build
 
@@ -90,7 +90,7 @@ def data_module(build: Build, assets: dict) -> str:
 
     pieces = []
     for piece in build.pieces:
-        middle, size = _box(piece.mesh)
+        middle, size = _box(smooth.as_mesh(piece.shell))
         pieces.append(
             f'\ttable.freeze({{ Name = "{piece.name}", MeshId = "{_mesh_id(assets, piece.name)}", '
             f"Offset = {_vector(middle)}, Size = {_vector(size)}, Glow = {str(piece.glow).lower()}, "
@@ -127,7 +127,7 @@ def data_module(build: Build, assets: dict) -> str:
         f'\tTextureId = "{assets["texture"]}",',
     ]
     for label, far in ((FAR_SLEEP, build.far_sleep), (FAR_STAND, build.far_stand)):
-        middle, size = _box(far)
+        middle, size = _box(smooth.as_mesh(far))
         lines.append(f'\t{label}MeshId = "{_mesh_id(assets, label)}",')
         lines.append(f"\t{label}Offset = {_vector(middle)},")
         lines.append(f"\t{label}Size = {_vector(size)},")

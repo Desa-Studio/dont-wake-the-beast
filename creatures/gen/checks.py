@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from . import fiche as fiches
-from . import mesh, pipeline
+from . import mesh, pipeline, smooth
 
 # Starting caps, not measured on a phone (decisions D67 and D91 of spec 002).
 MAX_TRIS_NEAR, MAX_TRIS_FAR = 16000, 2500
@@ -50,10 +50,10 @@ def check(build: pipeline.Build) -> list[Problem]:
             found.append(Problem(rule, value, limit, f"{what}: {value:g}, and the limit is {limit:g}"))
 
     fiche, grid = build.fiche, build.grid
-    near = sum(mesh.triangle_count(piece.mesh) for piece in build.pieces)
+    near = sum(mesh.triangle_count(smooth.as_mesh(piece.shell)) for piece in build.pieces)
     over("triangles_near", near, MAX_TRIS_NEAR, "triangles of the pieces")
     for name, far in (("asleep", build.far_sleep), ("standing", build.far_stand)):
-        over("triangles_far", mesh.triangle_count(far), MAX_TRIS_FAR, f"triangles of the far mesh {name}")
+        over("triangles_far", mesh.triangle_count(smooth.as_mesh(far)), MAX_TRIS_FAR, f"triangles of the far mesh {name}")
 
     where = np.argwhere(grid.occ)
     side = grid.studs_per_brick
@@ -107,7 +107,7 @@ def identity(build: pipeline.Build) -> str:
     feed(grid.occ.shape, np.packbits(grid.occ).tobytes(), grid.color[grid.occ].tobytes())
     feed(grid.bone[grid.occ].tobytes(), grid.palette, grid.bones, grid.studs_per_brick, grid.origin)
     for piece in build.pieces:
-        feed(piece.name, piece.bricks, piece.glow, len(piece.mesh.triangles))
+        feed(piece.name, piece.bricks, piece.glow, len(smooth.as_mesh(piece.shell).triangles))
     for far in (build.far_sleep, build.far_stand):
         feed(len(far.triangles), rounded(far.positions.min(axis=0)), rounded(far.positions.max(axis=0)))
     for name, clip in build.clips.items():

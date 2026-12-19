@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from gen import bones, mesh
+from gen import bones, mesh, smooth
 from gen.fiche import Bone
 
 from .helpers import fiche_of, grid_from, quadruped, vol
@@ -45,16 +45,16 @@ class Pieces(unittest.TestCase):
         grid, _ = grid_from(fiche)
         head = by_name(bones.pieces(fiche, grid))["Head"]
         index = fiche.bone_index("Head")
-        from_origin = mesh.build(grid, bone=index).positions
+        from_origin = smooth.shell(fiche, grid, grid.bone == index).positions
         self.assertEqual(head.pivot, fiche.bones[index].pivot)
-        self.assertTrue(np.allclose(head.mesh.positions + np.asarray(head.pivot), from_origin, atol=1e-5))
+        self.assertTrue(np.allclose(head.shell.positions + np.asarray(head.pivot), from_origin, atol=1e-5))
 
     def test_without_joints_the_pieces_are_disjoint(self):
         fiche = quadruped()
         grid, _ = grid_from(fiche)
         self.assertEqual(sum(piece.bricks for piece in bones.pieces(fiche, grid)), int(grid.occ.sum()))
 
-    def test_a_joint_gives_its_piece_a_ball_of_hidden_bricks_round_the_pivot(self):
+    def test_a_piece_carries_the_ball_of_its_joint(self):
         plain = quadruped()
         jointed = with_joint(plain, "Head", 0.3)
         grid, _ = grid_from(plain)
@@ -63,10 +63,12 @@ class Pieces(unittest.TestCase):
         self.assertEqual(joined["Body"].bricks, apart["Body"].bricks)
         self.assertEqual(joined["LegFL"].bricks, apart["LegFL"].bricks)
         # The ball is hidden at rest: nothing of the head sticks out farther than before.
-        self.assertTrue(np.allclose(joined["Head"].mesh.positions.min(axis=0), apart["Head"].mesh.positions.min(axis=0)))
+        self.assertTrue(np.allclose(joined["Head"].shell.positions.min(axis=0), apart["Head"].shell.positions.min(axis=0)))
         # And it reaches as far behind the pivot as its radius, give or take a brick.
-        behind = float(joined["Head"].mesh.positions[:, 2].max())
+        behind = float(joined["Head"].shell.positions[:, 2].max())
         self.assertAlmostEqual(behind, 0.3, delta=plain.studs_per_brick)
+        # The ball is a cut inside the creature: it adds no face to the skin of the piece.
+        self.assertEqual(int(joined["Head"].shell.outer.sum()), int(apart["Head"].shell.outer.sum()))
 
     def test_a_ball_leaves_alone_the_bricks_that_glow(self):
         # An ember buried in the body, inside the ball of the head: it stays out of the head's

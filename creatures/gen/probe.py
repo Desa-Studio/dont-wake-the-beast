@@ -7,16 +7,20 @@ from pathlib import Path
 
 import numpy as np
 
-from . import blender, mesh, probe_model, stud
+from . import blender, probe_model, smooth, stud
 
 HERE = Path(__file__).resolve().parent
 WHOLE = "Whole"
 
 
 def pack(grid) -> dict[str, np.ndarray]:
-    """Every piece of the grid, and the grid as one piece, as the arrays bpy_export reads."""
-    pieces = {name: mesh.build(grid, bone=index) for index, name in enumerate(grid.bones)}
-    pieces[WHOLE] = mesh.build(grid)
+    """Every piece of the grid, and the grid as one piece, as the arrays bpy_export reads.
+
+    The test model is cells set by hand, with no fiche and so no surface to bring them onto: its
+    pieces are the cells as they stand.
+    """
+    pieces = {name: smooth.as_mesh(smooth.blocks(grid, grid.bone == index)) for index, name in enumerate(grid.bones)}
+    pieces[WHOLE] = smooth.as_mesh(smooth.blocks(grid, grid.occ))
     arrays: dict[str, np.ndarray] = {"names": np.asarray(list(pieces))}
     for name, built in pieces.items():
         arrays[f"{name}/positions"] = built.positions

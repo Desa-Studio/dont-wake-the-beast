@@ -127,12 +127,12 @@ def fiche_of(volumes, bones=(Bone("Body", None, (0.0, 1.0, 0.0), False),), studs
     )  # fmt: skip
 
 
-def grid_from(made_fiche: Fiche):
-    """The painted grid of a fiche, with every brick on its bone."""
+def grid_from(made_fiche: Fiche, pose=None):
+    """The painted grid of a fiche, with every brick on its bone; in a pose, if one is given."""
     from gen import bones, paint, sculpt
     from gen.grid import Grid
 
-    made = sculpt.sculpt(made_fiche)
+    made = sculpt.sculpt(made_fiche, pose=pose)
     color, palette = paint.paint(made_fiche, made)
     return Grid(
         occ=made.occ,

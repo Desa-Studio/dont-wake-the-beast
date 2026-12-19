@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from gen import mesh, probe_model, stud
+from gen import mesh, probe_model, smooth, stud
 from tests.test_blender import blender_available
 
 CREATURES = Path(__file__).resolve().parents[1]
@@ -54,13 +54,13 @@ class Probe(unittest.TestCase):
         self.assertEqual(
             grid.bones, ("Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR")
         )
-        self.assertLessEqual(mesh.triangle_count(mesh.build(grid)), 5000)
+        self.assertLessEqual(mesh.triangle_count(smooth.as_mesh(smooth.blocks(grid, grid.occ))), 5000)
         for bone in range(len(grid.bones)):
-            self.assertGreater(mesh.triangle_count(mesh.build(grid, bone=bone)), 0)
+            self.assertGreater(mesh.triangle_count(smooth.as_mesh(smooth.blocks(grid, grid.bone == bone))), 0)
 
     def test_the_body_is_three_by_two_by_four_studs(self):
         grid = probe_model.make()
-        body = mesh.build(grid, bone=0)
+        body = smooth.blocks(grid, grid.bone == 0)
         size = body.positions.max(axis=0) - body.positions.min(axis=0)
         self.assertEqual(size.tolist(), [3.0, 2.0, 4.0])
 
@@ -111,7 +111,7 @@ class Probe(unittest.TestCase):
             written = read_glb(Path(tmp) / "probe.glb")
         self.assertEqual(sorted(written), sorted([*grid.bones, "Whole"]))
         for index, name in enumerate(grid.bones):
-            ours = mesh.build(grid, bone=index).positions.astype(np.float64)
+            ours = smooth.blocks(grid, grid.bone == index).positions.astype(np.float64)
             expected = np.unique(np.round(ours * [-1.0, 1.0, -1.0], 3), axis=0)
             theirs = np.unique(np.round(written[name]["positions"], 3), axis=0)
             self.assertEqual(theirs.tolist(), expected.tolist(), name)

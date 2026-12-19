@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gen import checks, clips, mesh, pipeline
+from gen import checks, clips, pipeline, smooth
 
 from .helpers import VALID, glowing, quadruped
 
@@ -37,10 +37,14 @@ class Build(unittest.TestCase):
         self.assertEqual([piece.name for piece in built.pieces], [bone.name for bone in fiche.bones])
         self.assertEqual(tuple(built.clips), ("Sleep", "Stir", "Awake", "Idle", "Walk", "Run"))
         self.assertEqual(built.grid.studs_per_brick, fiche.studs_per_brick)
-        near = sum(mesh.triangle_count(piece.mesh) for piece in built.pieces)
+        for piece in built.pieces:
+            self.assertIsInstance(piece.shell, smooth.Shell)
+        near = sum(len(piece.shell.triangles) for piece in built.pieces)
         for far in (built.far_sleep, built.far_stand):
-            self.assertGreater(mesh.triangle_count(far), 0)
-            self.assertLess(mesh.triangle_count(far), near)
+            self.assertIsInstance(far, smooth.Shell)
+            self.assertTrue(far.outer.all())
+            self.assertGreater(len(far.triangles), 0)
+            self.assertLess(len(far.triangles), near)
 
     def test_the_far_sleeping_mesh_lies_lower_than_the_standing_one(self):
         built = pipeline.build(quadruped())
@@ -56,7 +60,7 @@ class Check(unittest.TestCase):
         built = pipeline.build(quadruped())
         with mock.patch.object(checks, "MAX_TRIS_NEAR", 10):
             problem = next(p for p in checks.check(built) if p.rule == "triangles_near")
-        self.assertEqual(problem.value, sum(mesh.triangle_count(piece.mesh) for piece in built.pieces))
+        self.assertEqual(problem.value, sum(len(piece.shell.triangles) for piece in built.pieces))
         self.assertEqual(problem.limit, 10)
         self.assertIn("10", problem.message)
 

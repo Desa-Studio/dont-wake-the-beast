@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
-from . import mesh
+from . import mesh, smooth
 from .fiche import Fiche, Vec3
 from .grid import Grid
 from .sculpt import Sculpt
@@ -15,7 +15,7 @@ from .sculpt import Sculpt
 @dataclass(frozen=True)
 class Piece:
     name: str
-    mesh: mesh.Mesh  # positions in studs from the bone's pivot
+    shell: smooth.Shell  # closed and smooth outside; positions in studs from the bone's pivot
     pivot: Vec3
     glow: bool
     bricks: int
@@ -67,13 +67,7 @@ def pieces(fiche: Fiche, grid: Grid) -> tuple[Piece, ...]:
         if bone.joint > 0 and bone.parent is not None and not bone.glow:
             ball = np.linalg.norm(centres - np.asarray(bone.pivot), axis=-1) <= bone.joint
             mask = own | (hidden & ball)
-        built = mesh.build(grid, mask=mask)
-        moved = mesh.Mesh(
-            positions=(built.positions - np.asarray(bone.pivot, dtype=np.float32)).astype(np.float32),
-            normals=built.normals,
-            colors=built.colors,
-            uvs=built.uvs,
-            triangles=built.triangles,
-        )
+        built = smooth.shell(fiche, grid, mask)
+        moved = replace(built, positions=built.positions - np.asarray(bone.pivot, dtype=np.float32))
         found.append(Piece(bone.name, moved, bone.pivot, bone.glow, int(mask.sum())))
     return tuple(found)

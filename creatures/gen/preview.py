@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from . import blender, clips, mesh, sheet, stud
+from . import blender, clips, mesh, sheet, smooth, stud
 from .pipeline import Build
 
 HERE = Path(__file__).resolve().parent
@@ -124,7 +124,8 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
                 shot(f"clip_{name}_{key:03d}", CLIP_ANGLE, _piece_matrices(build, bones), clip.hidden,
                      middle, around, bubble=bubble, ground=0.8 * around)  # fmt: skip
         head = next((piece for piece in build.pieces if piece.name == "Head"), build.pieces[0])
-        low, high = head.mesh.positions.min(axis=0), head.mesh.positions.max(axis=0)
+        built = smooth.as_mesh(head.shell)
+        low, high = built.positions.min(axis=0), built.positions.max(axis=0)
         centre = np.asarray(head.pivot) + (low + high) / 2.0
         shot("portrait", PORTRAIT_ANGLE, standing, (), centre, float((high - low).max()) * 0.75, pixels=PORTRAIT_SIZE)
 
@@ -141,10 +142,11 @@ def job(build: Build, frames: Path, grey: bool, size: int) -> dict:
 def _pack(build: Build) -> dict[str, np.ndarray]:
     arrays: dict[str, np.ndarray] = {"names": np.asarray([piece.name for piece in build.pieces])}
     for piece in build.pieces:
-        arrays[f"{piece.name}/positions"] = piece.mesh.positions
-        arrays[f"{piece.name}/colors"] = piece.mesh.colors
-        arrays[f"{piece.name}/uvs"] = piece.mesh.uvs
-        arrays[f"{piece.name}/triangles"] = piece.mesh.triangles
+        built = smooth.as_mesh(piece.shell)
+        arrays[f"{piece.name}/positions"] = built.positions
+        arrays[f"{piece.name}/colors"] = built.colors
+        arrays[f"{piece.name}/uvs"] = built.uvs
+        arrays[f"{piece.name}/triangles"] = built.triangles
     return arrays
 
 
@@ -175,8 +177,8 @@ def render(build: Build, outdir: Path, grey: bool = False, size: int = 768, titl
                 return sheet.on_background(image)
 
         fiche = build.fiche
-        near = sum(mesh.triangle_count(piece.mesh) for piece in build.pieces)
-        far = max(mesh.triangle_count(build.far_sleep), mesh.triangle_count(build.far_stand))
+        near = sum(mesh.triangle_count(smooth.as_mesh(piece.shell)) for piece in build.pieces)
+        far = max(mesh.triangle_count(smooth.as_mesh(whole)) for whole in (build.far_sleep, build.far_stand))
         lines = [
             f"{fiche.size[0]:g} × {fiche.size[1]:g} × {fiche.size[2]:g} studs (ancho × alto × largo)"
             f" · ladrillo de {fiche.studs_per_brick:g} · la figura es un personaje, para la escala",

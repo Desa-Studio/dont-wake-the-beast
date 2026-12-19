@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, stud
+from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, smooth, stud
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
@@ -40,9 +40,11 @@ def _export(build: pipeline.Build, folder: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     creature = build.fiche.id
     aside = np.array([2.0 * build.fiche.size[0], 0.0, 0.0], dtype=np.float32)
-    meshes = {piece.name: (piece.mesh, np.asarray(piece.pivot, dtype=np.float32)) for piece in build.pieces}
-    meshes[luau.FAR_SLEEP] = (build.far_sleep, aside)
-    meshes[luau.FAR_STAND] = (build.far_stand, -aside)
+    meshes = {
+        piece.name: (smooth.as_mesh(piece.shell), np.asarray(piece.pivot, dtype=np.float32)) for piece in build.pieces
+    }
+    meshes[luau.FAR_SLEEP] = (smooth.as_mesh(build.far_sleep), aside)
+    meshes[luau.FAR_STAND] = (smooth.as_mesh(build.far_stand), -aside)
     arrays: dict[str, np.ndarray] = {"names": np.asarray(list(meshes))}
     for name, (built, shift) in meshes.items():
         arrays[f"{name}/positions"] = built.positions + shift
