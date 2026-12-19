@@ -775,21 +775,22 @@ anterior; y el juego, `T055 → T056 → T057`. `T058` tras `T054`. `T024` cuand
 
 ## Linear
 
-Pendiente de subir. Hito `002·S3 Las cuatro de Meadow`; issues en Backlog y sin asignar, con sus
-dependencias como bloqueos:
+Hito `002·S3 Las cuatro de Meadow`, subido y leído de vuelta el 2026-12-19. Issues en Backlog y
+sin asignar, con sus dependencias como bloqueos:
 
 | Tarea | Issue | | Tarea | Issue |
 |---|---|---|---|---|
-| R002-T046 | | | R002-T053 | |
-| R002-T047 | | | R002-T054 | |
-| R002-T048 | | | R002-T055 | |
-| R002-T049 | | | R002-T056 | |
-| R002-T050 | | | R002-T057 | |
-| R002-T051 | | | R002-T058 | |
-| R002-T052 | | | | |
+| R002-T046 | DESA-396 (Done) | | R002-T053 | DESA-403 |
+| R002-T047 | DESA-397 (In Progress) | | R002-T054 | DESA-404 |
+| R002-T048 | DESA-398 | | R002-T055 | DESA-405 |
+| R002-T049 | DESA-399 | | R002-T056 | DESA-406 |
+| R002-T050 | DESA-400 | | R002-T057 | DESA-407 |
+| R002-T051 | DESA-401 | | R002-T058 | DESA-408 |
+| R002-T052 | DESA-402 | | | |
 
-A actualizar: DESA-374 (R002-T024, descripción y bloqueos nuevos), DESA-394 y DESA-395
-(R002-T044 y R002-T045) y los bloqueos de R002-T021, T022, T025 y T026.
+Actualizadas: los bloqueos de DESA-371, DESA-372, DESA-374, DESA-375, DESA-376, DESA-394 y
+DESA-395, y la descripción de DESA-374, DESA-394 y DESA-395. La descripción sigue el formato de
+DESA-391.
 
 ## Autorrevisión de writing-plans
 
