@@ -1,0 +1,2 @@
+# Los GIF se regeneran con build.py; quedan fuera de git, como los de creatures/approved.
+*.gif
