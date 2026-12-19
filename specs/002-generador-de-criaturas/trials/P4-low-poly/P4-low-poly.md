@@ -25,6 +25,11 @@ carpeta. Se corre desde `creatures/`:
 py ../specs/002-generador-de-criaturas/trials/P4-low-poly/pieces.py meadow_rare out/p4
 ```
 
+> **Nota del 2026-12-19, tras R002-T040.** `pieces.py` y los demás guiones de exploración de esta
+> carpeta ya no corren: `horn_options.py`, `lowpoly_levels.py`, `lowpoly_proposals.py` y
+> `styles_build.py` importan `gen.stud`, la textura de taco, que se borró del generador, y
+> `pieces.py` se apoya en ellos. Se quedan como están, de referencia de lo que el usuario eligió.
+
 Hace lo que D110 describe, con los valores del plan:
 
 1. Esculpe la Snorehorn de la silueta C con el cuerno de ariete (`h2`) en una rejilla de celdas de

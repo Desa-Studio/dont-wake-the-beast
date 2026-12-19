@@ -7,7 +7,7 @@
 | Status | Aprobada por el usuario el 2026-12-13. La versión 3, el cambio de estilo a low poly, la aprobó el 2026-12-19 |
 | Fuente | Conversación con el usuario del 2026-12-13 y entrevista de 46 preguntas en tres rondas |
 | Norma técnica | [Guía de ingeniería](../../docs/guia-de-ingenieria.md) |
-| Decisiones | [decisions.md](decisions.md) (D01 a D115) |
+| Decisiones | [decisions.md](decisions.md) (D01 a D118) |
 | Tareas | [plan.md](plan.md), [plan-low-poly.md](plan-low-poly.md), [tasks.json](tasks.json) (autoritativo) y [tasks.md](tasks.md) |
 | Referencia de aspecto | Las láminas low poly que el usuario eligió, en [trials/P4-low-poly/](trials/P4-low-poly/). Hasta la versión 2 fue el Stud Voxel Pack de LihFolk, en `kit-folk/` (fuera de git), con su auditoría en [docs/kit-auditoria/03-modelos-de-bloques.md](../../docs/kit-auditoria/03-modelos-de-bloques.md) |
 
@@ -253,7 +253,8 @@ lista de lo rechazado. Se escribe con `superpowers:writing-skills` y se prueba c
 
 ## Versión 3: el cambio de estilo a low poly
 
-Aprobada por el usuario el 2026-12-19. Decisiones D105 a D115.
+Aprobada por el usuario el 2026-12-19. Decisiones D105 a D115; D116 a D118 las tomó el constructor
+al construirlo.
 
 **Por qué.** Con dos criaturas aprobadas en vóxel de tacos, el usuario pidió ver la Snorehorn en
 cada estilo de diseño de Roblox y eligió el low poly. Su motivo: «el diseño es la mejor
@@ -280,9 +281,10 @@ de referencia y no entran en el generador.
 3. **Una primitiva facetada por volumen.** Lo más simple, pero las formas no se funden y la
    criatura parece armada con bloques.
 
-**Blender (D110).** Sin Blender no hay mallas reducidas: `check`, `silhouette`, `preview`,
-`approve` y `export` lo piden y se niegan si falta. Las pruebas que lo usan se saltan cuando no
-está instalado. La puerta del juego, `lune run tools/check`, no corre el generador y no cambia.
+**Blender (D110, D116).** Sin Blender no hay mallas reducidas: `check`, `silhouette`, `preview` y
+`export` lo piden y se niegan si falta. `approve` no lo ejecuta: copia las mallas guardadas con la
+versión pintada. `luau` tampoco: lee las aprobadas. Las pruebas que usan Blender se saltan cuando
+no está instalado. La puerta del juego, `lune run tools/check`, no corre el generador y no cambia.
 
 **En el juego.** El dibujante de criaturas deja de poner textura a una criatura que no la trae:
 su módulo de datos lleva `TextureId` vacío. Lo demás no cambia: piezas, pivotes, animaciones,

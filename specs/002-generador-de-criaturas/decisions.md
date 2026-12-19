@@ -150,7 +150,8 @@ Tomadas el 2026-12-14 al escribir [plan-s3.md](plan-s3.md) (R002-T020). Son del 
 ## Del cambio de estilo a low poly
 
 Del 2026-12-19. D105 y D107 son del usuario, con sus palabras. Las demás son del constructor; el
-usuario las aprobó con el diseño ese mismo día («Apruebo»).
+usuario aprobó las que van hasta D115 con el diseño ese mismo día («Apruebo»). D116 a D118 las
+tomó el constructor después, al construir el generador.
 
 | Decisión | Regla | Motivo | Coste si es un error |
 |---|---|---|---|
@@ -165,3 +166,6 @@ usuario las aprobó con el diseño ese mismo día («Apruebo»).
 | D113 | Mientras se rehacen, la Snoozer y la Dandy Dozer siguen en el juego en vóxel: sus módulos de datos y sus recursos no se tocan. En el generador quedan marcadas como aprobadas en el estilo anterior: `check --all` las nombra como pendientes de rehacer sin fallar, y `luau` no reescribe su módulo y las sigue listando en el índice. | El juego no puede dejar de dibujarlas. | Dos estilos conviven en el juego hasta que las dos pasen su tercera puerta. |
 | D114 | La regla «Mucho detalle» de `creatures/rules.md` se reescribe: el detalle está en la silueta (púas, colmillos, pezuñas y articulaciones que se leen a la distancia de juego), no en cuántos ladrillos mide. La comprobación `detail` desaparece. Cambia la mitad de D91 que la creó. | Nació cuando el detalle se medía en ladrillos; a 3.000 triángulos no se puede cumplir. | Ninguno. |
 | D115 | Antes de construir el generador nuevo, una prueba corta (P4) con una pata y la cabeza de la Snorehorn, reducidas, subidas al laboratorio y giradas en Studio: si la unión entre piezas se ve limpia en reposo y al girar, si Roblox respeta las caras planas y el color de los vértices sin textura, y cuánto tarda la reducción. Si alguna sale mal, el constructor se detiene y se lo cuenta al usuario; no cambia de enfoque por su cuenta. | Son las tres dudas que pueden tumbar D110. | Una subida de prueba más, que queda en la cuenta. |
+| D116 | `approve` no ejecuta Blender: comprueba y copia las mallas guardadas con la versión pintada (`vNN/reduced.npz`). Corrige la última frase de D110: Blender hace falta para `check`, `silhouette`, `preview` y `export`. | D112: lo que se aprueba es lo que se pintó. | Ninguno. |
+| D117 | `assets.json` lleva `identity`, la de la versión aprobada cuyas mallas se subieron; `luau` se niega si falta o si es otra. | Cuando la Snoozer y la Dandy Dozer se rehagan, su `assets.json` anterior tendrá los identificadores de las mallas de vóxel, y un módulo con esos identificadores y las cajas de las mallas nuevas estaría mal. | Quien sube escribe una clave más. |
+| D118 | Una pieza lisa es una malla en la que cada arista la comparten exactamente dos caras: donde dos celdas se tocan solo por una arista o por una esquina, sus vértices se parten. | El reductor de Blender no colapsa las aristas compartidas por cuatro caras, y el 15 % de los triángulos del cuerpo de la Snorehorn (224 de 1.454) quedaba fijado en caras del tamaño de una celda. | Ninguno conocido. |

@@ -5,10 +5,11 @@ description: Usar cuando el usuario pide una criatura, bestia o animal nuevo par
 
 # Generador de criaturas
 
-De la ficha de una criatura salen su modelo, sus animaciones, las imágenes para revisarla y los
-archivos del juego. El aspecto lo aprueba **solo el usuario**, en tres puertas. Tu trabajo entre
-puerta y puerta es que le llegue la mejor versión que sabes hacer, y que cada corrección suya
-quede escrita para que la criatura siguiente necesite menos rondas.
+De la ficha de una criatura salen su modelo low poly (caras planas, un color liso por material,
+sin textura), sus animaciones, las imágenes para revisarla y los archivos del juego. El aspecto lo
+aprueba **solo el usuario**, en tres puertas. Tu trabajo entre puerta y puerta es que le llegue la
+mejor versión que sabes hacer, y que cada corrección suya quede escrita para que la criatura
+siguiente necesite menos rondas.
 
 Las órdenes, el formato de la ficha y la subida están en [creatures/README.md](../../../creatures/README.md).
 Las reglas de aspecto vigentes están en [creatures/rules.md](../../../creatures/rules.md): léelas
@@ -20,7 +21,7 @@ antes de escribir una ficha y antes de enseñar una lámina.
 |---|---|---|---|
 | 1 · Línea | Una línea en el formato del bestiario | A mano, en `specs/002-generador-de-criaturas/bestiario.md` | Escribir la ficha |
 | 2 · Silueta | Lámina y vuelta en gris | `py -m gen silhouette <id>` | Color y animaciones |
-| 3 · Color | Lámina, vuelta, seis GIF y retrato | `py -m gen preview <id>` | `approve`, `export`, subida, `luau` |
+| 3 · Color | Lámina, vuelta, seis GIF y retrato | `py -m gen preview <id>` | Los pasos de «Después de la tercera puerta» |
 
 En cada puerta se corre **solo su orden**: cada orden gasta un número de versión.
 
@@ -36,7 +37,9 @@ En cada puerta se corre **solo su orden**: cada orden gasta un número de versi�
    cuadrúpedo las tiene (`creatures/gen/clips.py`), y otra forma pide animarla antes.
 3. Si dio una referencia (texto largo o imagen), tradúcela tú a **una** línea de ese formato y
    enséñasela.
-4. Con la línea aprobada, añádela al bestiario y escribe la ficha.
+4. Con la línea aprobada, añádela al bestiario y escribe la ficha: `triangles` según su rareza y
+   `tip` en toda cápsula que acabe en punta (cuerno, púa, colmillo, garra, oreja). El README dice
+   cómo.
 
 Lo que el usuario juzga en la primera puerta es esa línea. La ficha TOML es tuya: él no la lee.
 
@@ -70,14 +73,28 @@ Después:
    cuáles son y pregúntale si las rehaces. Cambiar su ficha deshace su aprobación.
 3. Regenera solo la criatura en curso, repasa la lámina tú y enséñasela.
 
-Una regla va a `checks.py` solo si se puede medir en los ladrillos (una proporción, un recuento).
-«Orejas en punta» no se mide: vive en `rules.md` y la comprueban tus ojos en el paso 3 de arriba.
+Una regla va a `checks.py` solo si se puede medir en la criatura construida (una proporción, un
+recuento de triángulos). «Orejas en punta» no se mide: vive en `rules.md` y la comprueban tus ojos
+en el paso 3 de arriba.
 
 ## Después de la tercera puerta
 
-Solo con el sí del usuario a la versión en color: `approve`, `export`, la subida y `luau`, como
-dice el README, y `lune run tools/check`. `approve` y `luau` se niegan si la ficha cambió desde
-que se pintó: vuelve a `preview` y a la puerta.
+Solo con el sí del usuario a la versión en color, y en este orden. El detalle de cada paso está
+en el README.
+
+1. `py -m gen approve <id>`: guarda las mallas que el usuario vio pintadas.
+2. `py -m gen export <id>`: el `.glb` con esas mismas mallas.
+3. La subida a Roblox.
+4. Escribe `creatures/approved/<id>/assets.json` con los identificadores de las mallas subidas y
+   con `identity`, copiada de `creatures/approved/<id>/identity.json`.
+5. `py -m gen luau <id>` y `lune run tools/check`.
+6. Captura la criatura dentro del juego, en Studio, y envíasela al usuario junto a la lámina que
+   aprobó. Hasta que la vea ahí no la des por buena; lo que corrija se trata como en «Cuando el
+   usuario corrige».
+
+Si la ficha cambió desde que se pintó, `approve`, `export` y `luau` se niegan: vuelve a `preview`
+y a la puerta. `luau` se niega también si `assets.json` no lleva `identity` o lleva la de otra
+versión: sube las mallas aprobadas y reescríbelo.
 
 ## Errores frecuentes
 
@@ -90,3 +107,5 @@ que se pintó: vuelve a `preview` y a la puerta.
 | Arreglar de paso las criaturas aprobadas que incumplen la regla nueva | Listarlas y preguntar |
 | Enseñar la lámina recién salida sin abrirla | Repasarla tú contra `rules.md` primero |
 | Correr `silhouette` y luego `preview` «para validar» | Solo la orden de la puerta en la que estás |
+| Enseñar una criatura cuyo cuerno, púas o colmillos acaban romos | Afilarlos con `tip` en su cápsula y regenerar antes de enseñarla |
+| Dar por buena una criatura con solo su lámina aprobada | Enseñarle al usuario una captura de dentro del juego |
