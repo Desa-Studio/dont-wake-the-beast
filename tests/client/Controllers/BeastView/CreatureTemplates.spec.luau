@@ -1,6 +1,6 @@
 --!strict
 -- Tests for the templates of the creatures that have a model of their own: when a species can
--- be drawn as its creature and when it is left to its blocks.
+-- be drawn as its creature, when it is left to its blocks, and which of its parts wear a texture.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -20,16 +20,20 @@ local CreatureDrawings = require(BeastView.CreatureDrawings)
 local warnings: { string }
 local ready: { string }
 local failing: string?
+local creatures: { [string]: typeof(FakeCreature) }
+
+local STUDS = FakeCreature.TextureId
 
 local function boot(maxAnimated: number?)
 	CreatureDrawings = require(BeastView.CreatureDrawings)
 	CreatureDrawings.configure({
-		creatures = { meadow_common = FakeCreature },
+		creatures = creatures,
+		-- A mesh part, as the game makes: it is the only part that can wear a texture.
 		createMeshPart = function(meshId: string): BasePart
 			if meshId == failing then
 				error("no such mesh")
 			end
-			local part = Instance.new("Part")
+			local part = Instance.new("MeshPart")
 			part.Name = meshId
 			return part
 		end,
@@ -44,9 +48,33 @@ local function boot(maxAnimated: number?)
 	task.wait()
 end
 
+-- Boots with two species in the same session: the fake, which wears the stud texture, and a
+-- copy of it that comes without one, as a low poly creature does.
+local function bootBoth()
+	-- Reason: the fake is read-only by type; a copy without its texture is built loosely.
+	local plain: any = table.clone(FakeCreature)
+	plain.Id = "meadow_rare"
+	plain.TextureId = ""
+	creatures = { meadow_common = FakeCreature, meadow_rare = plain }
+	boot()
+end
+
+-- The texture of every mesh part of a drawing of `species`, by the name of the part.
+local function texturesOf(species: string): { [string]: string }
+	local drawing = assert(CreatureDrawings.build("beast", species, false), "expected a drawing")
+	local textures = {}
+	for _, child in drawing:GetChildren() do
+		if child:IsA("MeshPart") then
+			textures[child.Name] = child.TextureID
+		end
+	end
+	return textures
+end
+
 beforeEach(function()
 	jest.resetModules()
 	warnings, ready, failing = {}, {}, nil
+	creatures = { meadow_common = FakeCreature }
 end)
 
 describe("CreatureDrawings templates", function()
@@ -96,5 +124,27 @@ describe("CreatureDrawings templates", function()
 		task.wait()
 		expect(CreatureDrawings.has("meadow_common")).toBe(false)
 		expect((string.find(warnings[1], "Sleep", 1, true))).never.toBeNil()
+	end)
+end)
+
+describe("CreatureDrawings textures", function()
+	local BARE = { Body = "", Head = "", Eyes = "", FarSleep = "", FarStand = "" }
+
+	it("leaves a creature without a texture untextured", function()
+		bootBoth()
+		expect(texturesOf("meadow_rare")).toEqual(BARE)
+	end)
+
+	it("keeps the stud texture of a creature that has one", function()
+		bootBoth()
+		-- The eyes glow: they are neon and wear no texture in either creature.
+		expect(texturesOf("meadow_common")).toEqual({
+			Body = STUDS,
+			Head = STUDS,
+			Eyes = "",
+			FarSleep = STUDS,
+			FarStand = STUDS,
+		})
+		expect(texturesOf("meadow_rare")).toEqual(BARE)
 	end)
 end)

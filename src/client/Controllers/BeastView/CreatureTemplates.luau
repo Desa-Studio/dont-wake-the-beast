@@ -40,10 +40,11 @@ function CreatureTemplates.seenOnly(part: BasePart, name: string)
 	part.CanQuery = false
 end
 
--- A glow piece is neon without the stud texture, which would put its glow out; its Color is a
--- grey that dims the colours of its mesh to its glow level. Any other piece wears the texture,
--- under which its own Color does nothing (decisions D83 and D103 of spec 002). `glow` is the
--- glow level of a glow piece, and nil for any other.
+-- A glow piece is neon without a texture, which would put its glow out; its Color is a grey
+-- that dims the colours of its mesh to its glow level. Any other piece wears the texture of its
+-- creature, under which its own Color does nothing, or none when the creature comes without
+-- one: it then shows the colours of its mesh (decisions D83, D103 and D108 of spec 002). `glow`
+-- is the glow level of a glow piece, and nil for any other.
 local function templateOf(creature: Creature, meshId: string, name: string, glow: number?): BasePart
 	local make = assert(deps.createMeshPart, "CreatureDrawings: no way to make a mesh part")
 	local part = make(meshId)
@@ -54,7 +55,7 @@ local function templateOf(creature: Creature, meshId: string, name: string, glow
 		part.Color = Color3.new(glow, glow, glow)
 	else
 		part.Material = CreatureView.Material
-		if part:IsA("MeshPart") then
+		if creature.TextureId ~= "" and part:IsA("MeshPart") then
 			part.TextureID = creature.TextureId
 		end
 	end
