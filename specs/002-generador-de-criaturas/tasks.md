@@ -1,6 +1,6 @@
-# 002 · Tareas (versión 4)
+# 002 · Tareas (versión 5)
 
-Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md), [plan-s2.md](plan-s2.md) y [plan-s3.md](plan-s3.md).
+Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md), [plan-s2.md](plan-s2.md), [plan-s3.md](plan-s3.md) y [plan-low-poly.md](plan-low-poly.md).
 
 ## Contrato de ejecución
 
@@ -10,7 +10,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 - **S1 · Pruebas de base** (planned, sin fecha (D25)): R002-T001 a R002-T005. Puerta: R002-T005. Salida: Blender corre en este equipo; Un modelo de prueba llega a Roblox y se anima desde el cliente; Presupuesto fijado con medidas.
 - **S2 · Meadow Snoozer** (planned, sin fecha (D25)): R002-T006 a R002-T019. Puerta: R002-T019. Salida: La Snoozer pasa sus tres puertas; Se ve dormida dentro del juego sin pasar de su presupuesto.
-- **S3 · Las cuatro de Meadow** (planned, sin fecha (D25)): R002-T020 a R002-T027. Puerta: R002-T027. Salida: Las cuatro, con mutaciones y tamaños, dentro del juego; Lanzamiento replanificado.
+- **S3 · Las cuatro de Meadow** (planned, sin fecha (D25)): R002-T020 a R002-T027 y R002-T034 a R002-T045. Puerta: R002-T027. Salida: El generador hace low poly y las tres primeras están rehechas en ese estilo; Las cuatro, con mutaciones y tamaños, dentro del juego; Lanzamiento replanificado.
 - **S4 · Swamp, Canyon y Legendary** (planned, sin fecha (D25)): R002-T028 a R002-T033. Puerta: R002-T033. Salida: Las once restantes dentro del juego.
 
 ## Tareas
@@ -253,7 +253,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T021 · Mutaciones
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020, R002-T041
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `creatures/gen/fiche.py`, `creatures/gen/pipeline.py`, `creatures/gen/checks.py`, `creatures/gen/preview.py`, `creatures/gen/sheet.py`, `creatures/gen/luau.py`, `creatures/gen/cli.py`, `src/shared/Types/Creature.luau`, `src/client/Controllers/BeastView/`, `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `tests/`, `creatures/tests/`
 - **Aceptación:**
@@ -266,7 +266,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T022 · Tamaños
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020, R002-T041
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/shared/Config/CreatureView.luau`, `src/client/Controllers/BeastView/`, `creatures/gen/preview.py`, `creatures/gen/cli.py`, `tests/`, `creatures/tests/`
 - **Aceptación:**
@@ -289,19 +289,21 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T024 · Snorehorn
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T021, R002-T022
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T041, R002-T042
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_rare.toml`, `creatures/approved/meadow_rare/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
+  - Ficha con la silueta C, el cuerno de ariete y 3.000 triángulos como máximo (D107)
   - Silueta aprobada por el usuario (segunda puerta)
-  - Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)
-  - Subida y dentro del juego, dentro de los topes
+  - Color y animaciones aprobados, con captura dentro del juego (tercera puerta)
+  - Subida y dentro del juego, dentro de su techo
   - Rondas anotadas
+  - Sus mutaciones y tamaños, con puerta propia en R002-T021 y R002-T022
 - **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
 
 ### R002-T025 · Thundernap
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T021, R002-T022
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T021, R002-T022, R002-T041
 - **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
 - **Alcance:** `creatures/fichas/meadow_epic.toml`, `creatures/approved/meadow_epic/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
 - **Aceptación:**
@@ -313,7 +315,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R002-T026 · Meadow entero en el juego
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T023, R002-T024, R002-T025
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T023, R002-T024, R002-T025, R002-T044, R002-T045
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/client/Controllers/BeastView/init.luau`, `src/client/Controllers/Carry/Follow.luau`, `src/client/Controllers/PenView/init.luau`, `src/shared/Types/ClientContext.luau`, `tests/`, `specs/002-generador-de-criaturas/trials/P3-meadow-en-el-juego.md`
 - **Aceptación:**
@@ -391,3 +393,141 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
   - Las quince dentro del juego
   - Registro de rondas por criatura: cada una necesitó menos que la anterior, o se explica por qué no
 - **Verificación:** Entrada de S4 en acceptance-evidence.md
+
+### R002-T034 · Plan del cambio a low poly
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T020
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `specs/002-generador-de-criaturas/`, `creatures/rules.md`
+- **Aceptación:**
+  - spec.md en su versión 3 y decisiones D105 a D115
+  - plan-low-poly.md, tasks.json y tasks.md en su versión 5
+  - Reglas de aspecto y línea de la Snorehorn al día
+  - Hito y tareas en Linear
+- **Verificación:** Lo subido a Linear, leído de vuelta
+
+### R002-T035 · Prueba P4: uniones, caras planas y color sin textura
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T034
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `specs/002-generador-de-criaturas/trials/P4-low-poly/`
+- **Aceptación:**
+  - Cuatro piezas de la Snorehorn reducidas, subidas al laboratorio y giradas en Studio
+  - P4-low-poly.md contesta, con capturas: unión limpia en reposo y al girar, caras planas y color sin textura, tiempo de la reducción
+  - Si alguna respuesta es «no», se para y se le cuenta al usuario (D115)
+- **Verificación:** P4-low-poly.md con sus capturas de Studio
+
+### R002-T036 · La ficha: techo de triángulos, cápsula que se afila y celda calculada
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T035
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/fiche.py`, `creatures/gen/sculpt.py`, `creatures/gen/paint.py`, `creatures/gen/clips.py`, `creatures/tests/`
+- **Aceptación:**
+  - La ficha lleva `triangles` (500 a 8.000) y una cápsula puede llevar `tip`
+  - La celda sale del lado más largo: 128 celdas
+  - Un material es un solo color
+  - Una ficha del estilo anterior se rechaza nombrando el campo
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T037 · Piezas lisas
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T036
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/smooth.py`, `creatures/gen/bones.py`, `creatures/gen/pipeline.py`, `creatures/gen/mesh.py`, `creatures/tests/`
+- **Aceptación:**
+  - Una malla cerrada por hueso, con el reparto de celdas de hoy
+  - Los vértices de fuera quedan sobre la superficie lisa; los de los cortes, donde estaban
+  - La criatura entera, dormida y de pie, sale igual
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T038 · Reducción con Blender
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T037
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/reduce.py`, `creatures/gen/bpy_reduce.py`, `creatures/tests/`
+- **Aceptación:**
+  - El techo se reparte por superficie, con un mínimo de 24 triángulos por pieza
+  - Cada pieza y la criatura entera quedan en su techo o por debajo
+  - Cada triángulo sale con sus vértices, la normal de su cara y un solo color
+  - Las mallas reducidas se guardan y se leen iguales
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T039 · Comprobaciones e identidad
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T038
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/checks.py`, `creatures/tests/`
+- **Aceptación:**
+  - Topes nuevos: 8.000 de cerca, 1.000 de lejos y el techo de cada ficha
+  - La comprobación de ladrillos desaparece
+  - La identidad no mira los triángulos (D112)
+  - Una criatura aprobada en el estilo anterior queda como pendiente y no falla (D113)
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T040 · Lámina y GIF sin tacos
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T039
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/preview.py`, `creatures/gen/bpy_preview.py`, `creatures/gen/stud.py`, `creatures/assets/`, `creatures/tests/`
+- **Aceptación:**
+  - La lámina, la vuelta y los GIF se pintan con las mallas reducidas, con caras planas y sin textura
+  - La lámina dice los triángulos y el techo
+  - La textura de taco y su código se borran
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T041 · Órdenes, exportación y módulos de datos
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T040
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/gen/cli.py`, `creatures/gen/bpy_export.py`, `creatures/gen/luau.py`, `creatures/tests/`
+- **Aceptación:**
+  - Cada versión pintada guarda sus mallas reducidas; `approve` las conserva
+  - `export` y `luau` usan las mallas aprobadas y se niegan sin ellas
+  - Sin Blender, `check` lo dice en una línea
+  - `check --all` nombra a las del estilo anterior como pendientes y pasa
+  - `py -m gen check meadow_rare` corre de principio a fin
+- **Verificación:** `py -m unittest discover -s tests -t .` desde creatures/, entera en verde
+
+### R002-T042 · El juego dibuja una criatura sin textura
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T035
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `src/client/Controllers/BeastView/CreatureTemplates.luau`, `tests/client/Controllers/BeastView/`
+- **Aceptación:**
+  - Una criatura con `TextureId` vacío se dibuja sin textura
+  - Una con textura conserva sus tacos, en la misma partida
+- **Verificación:** `lune run tools/check` completo
+
+### R002-T043 · README y skill al día
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T041
+- **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
+- **Alcance:** `creatures/README.md`, `.claude/skills/creature-generator/SKILL.md`
+- **Aceptación:**
+  - El README describe las órdenes, la ficha y la subida del low poly
+  - La skill no habla de ladrillos ni de tacos
+- **Verificación:** Sin enlaces rotos; la skill, revisada con superpowers:writing-skills
+
+### R002-T044 · Meadow Snoozer en low poly
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T024
+- **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
+- **Alcance:** `creatures/fichas/meadow_common.toml`, `creatures/approved/meadow_common/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
+- **Aceptación:**
+  - Silueta aprobada por el usuario (segunda puerta)
+  - Color y animaciones aprobados, con captura dentro del juego (tercera puerta)
+  - Subida y dentro del juego, en 2.000 triángulos o menos
+  - Rondas anotadas
+- **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario
+
+### R002-T045 · Dandy Dozer en low poly
+
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T024
+- **Aprobación:** required. El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).
+- **Alcance:** `creatures/fichas/meadow_uncommon.toml`, `creatures/approved/meadow_uncommon/`, `src/shared/Config/Creatures/`, `creatures/rounds.md`
+- **Aceptación:**
+  - Silueta aprobada por el usuario (segunda puerta)
+  - Color y animaciones aprobados, con captura dentro del juego (tercera puerta)
+  - Subida y dentro del juego, en 2.500 triángulos o menos
+  - Rondas anotadas
+- **Verificación:** `lune run tools/check` completo; captura dentro del juego enviada al usuario

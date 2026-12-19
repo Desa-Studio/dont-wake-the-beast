@@ -1,6 +1,6 @@
 {
  "spec_id": "002-generador-de-criaturas",
- "version": 4,
+ "version": 5,
  "title": "Generador de criaturas",
  "execution_policy": "Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin dependencia entre sí y que no tocan los mismos archivos pueden correr a la vez. Cada hito desde S2 abre con su plan detallado (plan-s<N>.md), escrito con lo que midió el anterior. Permisos permanentes dentro de esta spec (D24): ejecutar Blender y el generador, commits, integrar en main, subir modelos a Roblox y subir el plan a Linear. El aspecto de cada criatura espera la aprobación del usuario en tres puertas (D42). Una criatura hasta aprobar la primera; después, hasta tres en paralelo (D46).",
  "milestones": [
@@ -73,10 +73,23 @@
     "R002-T024",
     "R002-T025",
     "R002-T026",
-    "R002-T027"
+    "R002-T027",
+    "R002-T034",
+    "R002-T035",
+    "R002-T036",
+    "R002-T037",
+    "R002-T038",
+    "R002-T039",
+    "R002-T040",
+    "R002-T041",
+    "R002-T042",
+    "R002-T043",
+    "R002-T044",
+    "R002-T045"
    ],
    "release_gate_task": "R002-T027",
    "exit_criteria": [
+    "El generador hace low poly y las tres primeras están rehechas en ese estilo",
     "Las cuatro, con mutaciones y tamaños, dentro del juego",
     "Lanzamiento replanificado"
    ]
@@ -995,7 +1008,8 @@
    "title": "Mutaciones",
    "prompt": "Sigue la ficha de R002-T021 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
    "depends_on": [
-    "R002-T020"
+    "R002-T020",
+    "R002-T041"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1049,7 +1063,8 @@
    "title": "Tamaños",
    "prompt": "Sigue la ficha de R002-T022 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
    "depends_on": [
-    "R002-T020"
+    "R002-T020",
+    "R002-T041"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1137,10 +1152,10 @@
    "id": "R002-T024",
    "milestone": "S3",
    "title": "Snorehorn",
-   "prompt": "Sigue la ficha de R002-T024 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
+   "prompt": "Sigue la ficha de R002-T024 en specs/002-generador-de-criaturas/plan-low-poly.md.",
    "depends_on": [
-    "R002-T021",
-    "R002-T022"
+    "R002-T041",
+    "R002-T042"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1165,10 +1180,12 @@
     ]
    },
    "acceptance": [
+    "Ficha con la silueta C, el cuerno de ariete y 3.000 triángulos como máximo (D107)",
     "Silueta aprobada por el usuario (segunda puerta)",
-    "Color, animaciones, mutaciones y tamaños aprobados (tercera puerta)",
-    "Subida y dentro del juego, dentro de los topes",
-    "Rondas anotadas"
+    "Color y animaciones aprobados, con captura dentro del juego (tercera puerta)",
+    "Subida y dentro del juego, dentro de su techo",
+    "Rondas anotadas",
+    "Sus mutaciones y tamaños, con puerta propia en R002-T021 y R002-T022"
    ],
    "verify": "`lune run tools/check` completo; captura dentro del juego enviada al usuario",
    "scenario_ids": [],
@@ -1185,7 +1202,8 @@
    "prompt": "Sigue la ficha de R002-T025 en specs/002-generador-de-criaturas/plan.md y sus pasos en plan-s3.md.",
    "depends_on": [
     "R002-T021",
-    "R002-T022"
+    "R002-T022",
+    "R002-T041"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1231,7 +1249,9 @@
    "depends_on": [
     "R002-T023",
     "R002-T024",
-    "R002-T025"
+    "R002-T025",
+    "R002-T044",
+    "R002-T045"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1549,6 +1569,519 @@
    "run_id": null,
    "evidence": [],
    "release_target": null
+  },
+  {
+   "id": "R002-T034",
+   "milestone": "S3",
+   "title": "Plan del cambio a low poly",
+   "prompt": "Sigue la ficha de R002-T034 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T020"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/",
+    "creatures/rules.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "spec.md en su versión 3 y decisiones D105 a D115",
+    "plan-low-poly.md, tasks.json y tasks.md en su versión 5",
+    "Reglas de aspecto y línea de la Snorehorn al día",
+    "Hito y tareas en Linear"
+   ],
+   "verify": "Lo subido a Linear, leído de vuelta",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T035",
+   "milestone": "S3",
+   "title": "Prueba P4: uniones, caras planas y color sin textura",
+   "prompt": "Sigue la ficha de R002-T035 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T034"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/002-generador-de-criaturas/trials/P4-low-poly/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Cuatro piezas de la Snorehorn reducidas, subidas al laboratorio y giradas en Studio",
+    "P4-low-poly.md contesta, con capturas: unión limpia en reposo y al girar, caras planas y color sin textura, tiempo de la reducción",
+    "Si alguna respuesta es «no», se para y se le cuenta al usuario (D115)"
+   ],
+   "verify": "P4-low-poly.md con sus capturas de Studio",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T036",
+   "milestone": "S3",
+   "title": "La ficha: techo de triángulos, cápsula que se afila y celda calculada",
+   "prompt": "Sigue la ficha de R002-T036 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T035"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/fiche.py",
+    "creatures/gen/sculpt.py",
+    "creatures/gen/paint.py",
+    "creatures/gen/clips.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "La ficha lleva `triangles` (500 a 8.000) y una cápsula puede llevar `tip`",
+    "La celda sale del lado más largo: 128 celdas",
+    "Un material es un solo color",
+    "Una ficha del estilo anterior se rechaza nombrando el campo"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T037",
+   "milestone": "S3",
+   "title": "Piezas lisas",
+   "prompt": "Sigue la ficha de R002-T037 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T036"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/smooth.py",
+    "creatures/gen/bones.py",
+    "creatures/gen/pipeline.py",
+    "creatures/gen/mesh.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Una malla cerrada por hueso, con el reparto de celdas de hoy",
+    "Los vértices de fuera quedan sobre la superficie lisa; los de los cortes, donde estaban",
+    "La criatura entera, dormida y de pie, sale igual"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T038",
+   "milestone": "S3",
+   "title": "Reducción con Blender",
+   "prompt": "Sigue la ficha de R002-T038 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T037"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/reduce.py",
+    "creatures/gen/bpy_reduce.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El techo se reparte por superficie, con un mínimo de 24 triángulos por pieza",
+    "Cada pieza y la criatura entera quedan en su techo o por debajo",
+    "Cada triángulo sale con sus vértices, la normal de su cara y un solo color",
+    "Las mallas reducidas se guardan y se leen iguales"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T039",
+   "milestone": "S3",
+   "title": "Comprobaciones e identidad",
+   "prompt": "Sigue la ficha de R002-T039 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T038"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/checks.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Topes nuevos: 8.000 de cerca, 1.000 de lejos y el techo de cada ficha",
+    "La comprobación de ladrillos desaparece",
+    "La identidad no mira los triángulos (D112)",
+    "Una criatura aprobada en el estilo anterior queda como pendiente y no falla (D113)"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T040",
+   "milestone": "S3",
+   "title": "Lámina y GIF sin tacos",
+   "prompt": "Sigue la ficha de R002-T040 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T039"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/preview.py",
+    "creatures/gen/bpy_preview.py",
+    "creatures/gen/stud.py",
+    "creatures/assets/",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "La lámina, la vuelta y los GIF se pintan con las mallas reducidas, con caras planas y sin textura",
+    "La lámina dice los triángulos y el techo",
+    "La textura de taco y su código se borran"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T041",
+   "milestone": "S3",
+   "title": "Órdenes, exportación y módulos de datos",
+   "prompt": "Sigue la ficha de R002-T041 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T040"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/gen/cli.py",
+    "creatures/gen/bpy_export.py",
+    "creatures/gen/luau.py",
+    "creatures/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Cada versión pintada guarda sus mallas reducidas; `approve` las conserva",
+    "`export` y `luau` usan las mallas aprobadas y se niegan sin ellas",
+    "Sin Blender, `check` lo dice en una línea",
+    "`check --all` nombra a las del estilo anterior como pendientes y pasa",
+    "`py -m gen check meadow_rare` corre de principio a fin"
+   ],
+   "verify": "`py -m unittest discover -s tests -t .` desde creatures/, entera en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T042",
+   "milestone": "S3",
+   "title": "El juego dibuja una criatura sin textura",
+   "prompt": "Sigue la ficha de R002-T042 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T035"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/BeastView/CreatureTemplates.luau",
+    "tests/client/Controllers/BeastView/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Una criatura con `TextureId` vacío se dibuja sin textura",
+    "Una con textura conserva sus tacos, en la misma partida"
+   ],
+   "verify": "`lune run tools/check` completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T043",
+   "milestone": "S3",
+   "title": "README y skill al día",
+   "prompt": "Sigue la ficha de R002-T043 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T041"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/README.md",
+    ".claude/skills/creature-generator/SKILL.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El README describe las órdenes, la ficha y la subida del low poly",
+    "La skill no habla de ladrillos ni de tacos"
+   ],
+   "verify": "Sin enlaces rotos; la skill, revisada con superpowers:writing-skills",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T044",
+   "milestone": "S3",
+   "title": "Meadow Snoozer en low poly",
+   "prompt": "Sigue la ficha de R002-T044 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T024"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/meadow_common.toml",
+    "creatures/approved/meadow_common/",
+    "src/shared/Config/Creatures/",
+    "creatures/rounds.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Silueta aprobada por el usuario (segunda puerta)",
+    "Color y animaciones aprobados, con captura dentro del juego (tercera puerta)",
+    "Subida y dentro del juego, en 2.000 triángulos o menos",
+    "Rondas anotadas"
+   ],
+   "verify": "`lune run tools/check` completo; captura dentro del juego enviada al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R002-T045",
+   "milestone": "S3",
+   "title": "Dandy Dozer en low poly",
+   "prompt": "Sigue la ficha de R002-T045 en specs/002-generador-de-criaturas/plan-low-poly.md.",
+   "depends_on": [
+    "R002-T024"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario en sus puertas (D21, D42); lo demás está autorizado de forma permanente (D24).",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "creatures/fichas/meadow_uncommon.toml",
+    "creatures/approved/meadow_uncommon/",
+    "src/shared/Config/Creatures/",
+    "creatures/rounds.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Silueta aprobada por el usuario (segunda puerta)",
+    "Color y animaciones aprobados, con captura dentro del juego (tercera puerta)",
+    "Subida y dentro del juego, en 2.500 triángulos o menos",
+    "Rondas anotadas"
+   ],
+   "verify": "`lune run tools/check` completo; captura dentro del juego enviada al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/002-generador-de-criaturas/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
   }
  ],
  "revision_history": [
@@ -1571,6 +2104,11 @@
    "version": 4,
    "date": "2026-12-14",
    "reason": "Plan detallado de S3 (R002-T020): alcance y criterios de R002-T020 a R002-T027 según plan-s3.md."
+  },
+  {
+   "version": 5,
+   "date": "2026-12-19",
+   "reason": "Cambio de estilo a low poly (spec versión 3, D105 a D115): tareas nuevas R002-T034 a R002-T045 en S3 según plan-low-poly.md; cambian las dependencias de R002-T021, T022, T024, T025 y T026 y la aceptación de R002-T024."
   }
  ]
 }

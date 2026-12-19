@@ -2,14 +2,14 @@
 
 | Campo | Valor |
 |---|---|
-| Version | 2 |
-| Date | 2026-12-13 |
-| Status | Aprobada por el usuario el 2026-12-13 |
+| Version | 3 |
+| Date | 2026-12-19 |
+| Status | Aprobada por el usuario el 2026-12-13. La versión 3, el cambio de estilo a low poly, la aprobó el 2026-12-19 |
 | Fuente | Conversación con el usuario del 2026-12-13 y entrevista de 46 preguntas en tres rondas |
 | Norma técnica | [Guía de ingeniería](../../docs/guia-de-ingenieria.md) |
-| Decisiones | [decisions.md](decisions.md) (D01 a D104) |
-| Tareas | [plan.md](plan.md), [tasks.json](tasks.json) (autoritativo) y [tasks.md](tasks.md) |
-| Referencia de aspecto | Stud Voxel Pack de LihFolk, en `kit-folk/` (fuera de git); su auditoría está en [docs/kit-auditoria/03-modelos-de-bloques.md](../../docs/kit-auditoria/03-modelos-de-bloques.md) |
+| Decisiones | [decisions.md](decisions.md) (D01 a D115) |
+| Tareas | [plan.md](plan.md), [plan-low-poly.md](plan-low-poly.md), [tasks.json](tasks.json) (autoritativo) y [tasks.md](tasks.md) |
+| Referencia de aspecto | Las láminas low poly que el usuario eligió, en [trials/P4-low-poly/](trials/P4-low-poly/). Hasta la versión 2 fue el Stud Voxel Pack de LihFolk, en `kit-folk/` (fuera de git), con su auditoría en [docs/kit-auditoria/03-modelos-de-bloques.md](../../docs/kit-auditoria/03-modelos-de-bloques.md) |
 
 ## Problema y resultado
 
@@ -26,6 +26,9 @@ Resultado: un generador propio de criaturas para Roblox y una skill que lo manej
 una criatura salen su modelo, sus animaciones, las imágenes para revisarla y los archivos que el
 juego necesita. Cada corrección del usuario queda escrita, así que el generador mejora con cada
 criatura.
+
+Desde la versión 3 el aspecto es low poly (D105): el usuario vio la Snorehorn en seis estilos y
+eligió ese como «un punto medio» entre algo de juego y realista. El apartado «Versión 3» lo cuenta.
 
 Éxito de la primera versión: la Meadow Snoozer, generada de principio a fin, aprobada por el
 usuario en sus tres puertas y vista dormida dentro del juego sin pasar de su presupuesto.
@@ -44,8 +47,11 @@ El detalle y el origen de cada una están en `decisions.md`.
   las cuatro bestias de Meadow estén dentro del juego (D25).
 
 **El aspecto**
-- Vóxel de tacos en la línea de los jefes del pack; nada infantil. Las interfaces no cambian (D01).
-- Una sola receta esculpida para todas; las pequeñas llevan menos ladrillos, no otro estilo (D11).
+- Low poly: el punto medio entre algo de «juego» y realista. Se lee como un animal de verdad
+  (anatomía, proporciones y postura creíbles) dibujado con la economía de un juego: caras planas a
+  la vista, colores lisos y sin textura. Nada infantil. Las interfaces no cambian (D105, que
+  cambia D01).
+- Una sola receta para todas; las pequeñas llevan menos triángulos, no otro estilo (D11, D106).
 - Cuerpo serio, sueño gracioso (D12). La base puede ser cualquier criatura, no solo un animal
   real (D13).
 - Un rasgo que brilla por bestia, más intenso cuanto más rara. Dormida, ojos cerrados; al
@@ -112,9 +118,11 @@ El usuario lo corrige al revisar este documento.
 - **Dos niveles de dibujo (D53).** De cerca, la criatura con sus piezas y su animación. De lejos o
   en Low, una sola pieza con la pose congelada. El peor caso son unas 120 bestias a la vista
   (cuatro corrales llenos de 30 más las del campo): con ocho piezas cada una no cabrían.
-- **Presupuesto de partida (D54):** ocho piezas y 5.000 triángulos por criatura de cerca, una
-  textura de taco de 512 px compartida por todas y el color en los vértices. La prueba P2 lo mide
-  y lo fija.
+- **Presupuesto (D109, que cambia D54 y D91).** Cada criatura lleva en su ficha su techo de
+  triángulos de cerca: de partida, Common 2.000, Uncommon 2.500, Rare 3.000, Epic 4.000 y
+  Legendary hasta 6.000. Tope de 8.000 de cerca y de 1.000 en cada malla lejana; hasta 9 huesos
+  y 2 piezas que brillan (D101). Sin textura: el color va en los vértices (D108). Siguen sin
+  medir en un teléfono.
 - **La ficha es la verdad (D55).** Un archivo por criatura con medidas en studs, anatomía, paleta,
   huesos, postura de dormir y animaciones. Si hay imagen de referencia, el agente la lee y la
   traduce a la ficha; desde la primera puerta manda la ficha.
@@ -128,8 +136,10 @@ El usuario lo corrige al revisar este documento.
 - **Origen y cuerpo (D59).** El modelo nace centrado en el cuerpo del servidor y mirando al
   frente. El tamaño del cuerpo del servidor sale de la ficha, y con el tamaño (pequeña, normal,
   grande) se escalan juntos el dibujo y el cuerpo.
-- **«Idéntica» (D60).** Una criatura aprobada es su rejilla de ladrillos y sus datos exportados.
-  Si un cambio del generador los altera, es una regresión; cambiar de versión de Blender no lo es.
+- **«Idéntica» (D112, que cambia D60).** Una criatura aprobada es su ficha esculpida (rejilla
+  fina, huesos, presupuesto y animaciones), no sus triángulos. Si un cambio del generador la
+  altera, es una regresión; cambiar de versión de Blender no lo es. Las mallas que se aprueban se
+  guardan, y son esas las que se suben.
 - **El dibujante del juego es de esta spec (D61).** El módulo de cliente que dibuja y anima las
   criaturas se escribe aquí, en Luau estricto, con pruebas y bajo `lune run tools/check`.
 - **Subida a Roblox (D62).** La hace el agente por Open Cloud a la cuenta donde están los iconos,
@@ -142,7 +152,7 @@ El usuario lo corrige al revisar este documento.
 ## Objetivos
 
 - Generar una criatura completa desde su ficha con un solo comando, sin retoques a mano.
-- El aspecto de los jefes del pack con un peso que quepa en un teléfono.
+- El aspecto low poly que el usuario eligió, con un peso que quepa en un teléfono.
 - Que el usuario juzgue cada criatura entera, por todos sus lados y en movimiento, antes de que
   entre en el juego.
 - Que cada ronda de revisión deje el generador mejor para la criatura siguiente.
@@ -159,6 +169,9 @@ El usuario lo corrige al revisar este documento.
 ## Qué sería un fracaso
 
 - Criaturas tiernas, de cabeza grande y ojos redondos.
+- Criaturas que parezcan armadas con bloques o con primitivas pegadas, o tan lisas que dejen de
+  leerse como low poly.
+- Que la pieza de una pata o de la cabeza enseñe un hueco al girar.
 - Criaturas que se ven bien en la lámina y no caben en el presupuesto, o que en el juego se ven
   distintas de la lámina.
 - Un generador que exige retocar cada modelo a mano.
@@ -193,19 +206,26 @@ con los sprints o hacer esperar solo al lanzamiento.
 2. **Ficha y primera puerta.** El agente escribe la ficha y enseña la línea del bestiario: qué
    es, sus rasgos, qué brilla, cómo duerme y su tamaño.
 3. **Esculpido y segunda puerta.** El generador modela la anatomía con volúmenes redondeados que
-   se funden y la convierte en ladrillos sobre una rejilla. La resolución de la rejilla es el
-   mando que cambia detalle por peso. El usuario ve la silueta en gris, por todos sus lados.
-4. **Color y tacos.** Cada ladrillo toma un color de una paleta corta, con un papel fijo por tono
-   (luces arriba, tono principal, lados, sombra debajo). Los tacos son una textura cuadrada sobre
-   una sola rejilla continua.
-5. **Piezas y huesos.** Cada ladrillo va al hueso que le toca y cada hueso sale como una pieza
-   rígida, sin caras ocultas y con las coplanarias fundidas. Sale también la versión de una pieza.
+   se funden, sobre una rejilla fina que solo sirve de andamio: de ella sale qué celda es de qué
+   volumen, de qué material y de qué hueso. Una cápsula puede afilarse hacia un extremo: cuernos,
+   púas, colmillos y orejas acaban en punta (D111). El usuario ve la silueta en gris, por todos
+   sus lados.
+4. **Piezas y reducción.** Cada hueso sale como una pieza rígida y cerrada: sus celdas, más las
+   celdas ocultas dentro de la bola de su articulación. Los vértices de su cara exterior se llevan
+   a la superficie lisa de los volúmenes; los de los cortes interiores se quedan donde están.
+   Blender reduce cada pieza a su parte del techo de triángulos de la ficha, repartido según la
+   superficie de cada una. Las mallas salen con caras planas. Sale también la versión de una
+   pieza, con un techo menor (D110).
+5. **Color.** Cada cara lleva el color principal de su material, en los vértices y sin textura.
+   La sombra la pone la luz del juego. Las piezas que brillan son de un solo color y de neón
+   (D108).
 6. **Animaciones.** Cada una es una función del tiempo que da el giro de cada hueso, a 30
    fotogramas por segundo, y se exporta como datos.
-7. **Vista previa y tercera puerta.** Blender pinta la lámina, un GIF por animación y el de la
+7. **Vista previa y tercera puerta.** Con las mallas ya reducidas, Blender pinta la lámina, un GIF por animación y el de la
    vuelta completa, con una figura de tamaño de personaje al lado. Antes de enseñarla, el agente
    la revisa, corrige y repite.
-8. **Exportación y subida.** Con la tercera puerta aprobada: mallas subidas a Roblox, módulos de
+8. **Exportación y subida.** Con la tercera puerta aprobada se guardan las mallas reducidas, y
+   son esas las que se exportan (D112): mallas subidas a Roblox, módulos de
    datos de piezas y de animaciones, variantes de mutación y de tamaño, y el retrato.
 
 ## Qué produce
@@ -227,8 +247,63 @@ lista de lo rechazado. Se escribe con `superpowers:writing-skills` y se prueba c
   textura de tacos, subido a Roblox y animado desde el cliente. Mide el peor caso de 120 copias en
   el Galaxy A06 simulado, fija el presupuesto y decide las dudas de D54 y D58.
 - **H1 · La Meadow Snoozer**, de principio a fin, aprobada en sus tres puertas y dentro del juego.
-- **H2 · Las cuatro de Meadow**, con mutaciones y tamaños, dentro del juego.
+- **H2 · Las cuatro de Meadow**, con mutaciones y tamaños, dentro del juego. Antes de terminarlo,
+  el generador pasa a low poly (versión 3) y las dos primeras se rehacen.
 - **H3 · Swamp, Canyon y Legendary** (once criaturas más).
+
+## Versión 3: el cambio de estilo a low poly
+
+Aprobada por el usuario el 2026-12-19. Decisiones D105 a D115.
+
+**Por qué.** Con dos criaturas aprobadas en vóxel de tacos, el usuario pidió ver la Snorehorn en
+cada estilo de diseño de Roblox y eligió el low poly. Su motivo: «el diseño es la mejor
+alternativa entre algo de "juego" y realista, es como un punto medio». Ese es el criterio para
+todo lo que esta spec no nombra.
+
+**Lo que eligió para la Snorehorn (D107).** La silueta C (joroba alta cubierta de púas cortas,
+barba y mechón en el pecho, cuartos traseros estrechos, colmillos más largos), el cuerno de
+ariete (nace de la frente, apunta hacia delante y sube en la punta) y 3.000 triángulos como
+máximo. Son dos láminas, guardadas con los guiones que las hicieron en
+[trials/P4-low-poly/](trials/P4-low-poly/): la fila C de `lowpoly_proposals.png`, con sus
+volúmenes en la función `design_c` de `lowpoly_proposals.py`, y la fila 2 de `horn_options.png`,
+con su recorrido en la entrada `h2` de `horn_options.py`. Los guiones son de exploración: sirven
+de referencia y no entran en el generador.
+
+**Enfoques considerados para construirlo.**
+
+1. **Suavizar y reducir con Blender.** El generador sigue esculpiendo la ficha; de cada pieza toma
+   su cáscara, la lleva a la superficie lisa y Blender la reduce. Es lo que produjo las láminas
+   elegidas y cambia una sola etapa. A cambio, Blender pasa a hacer falta para medir los
+   triángulos. **Elegido por el constructor** (D110): el usuario habla de resultados y deja el cómo.
+2. **Reductor propio en Python.** No depende de Blender para comprobar, pero es código delicado y
+   su resultado no es el que el usuario vio.
+3. **Una primitiva facetada por volumen.** Lo más simple, pero las formas no se funden y la
+   criatura parece armada con bloques.
+
+**Blender (D110).** Sin Blender no hay mallas reducidas: `check`, `silhouette`, `preview`,
+`approve` y `export` lo piden y se niegan si falta. Las pruebas que lo usan se saltan cuando no
+está instalado. La puerta del juego, `lune run tools/check`, no corre el generador y no cambia.
+
+**En el juego.** El dibujante de criaturas deja de poner textura a una criatura que no la trae:
+su módulo de datos lleva `TextureId` vacío. Lo demás no cambia: piezas, pivotes, animaciones,
+niveles de dibujo y nivel de brillo.
+
+**La Snoozer y la Dandy Dozer mientras tanto (D106, D113).** Se rehacen en low poly después de la
+Snorehorn y vuelven a pasar su segunda y su tercera puerta. Hasta entonces sus módulos de datos y
+sus recursos de Roblox no se tocan y el juego las sigue dibujando en vóxel. En el generador quedan
+marcadas como aprobadas en el estilo anterior: `check --all` las nombra como pendientes de rehacer
+y no falla por ellas, y `luau` no reescribe su módulo y las sigue listando en el índice. Los
+recursos de vóxel ya subidos se quedan en la cuenta, sin usar.
+
+**Fuera de alcance de este cambio.** Cómo se anima (D65), lo que las fichas dicen de anatomía,
+huesos, materiales y posturas, mantener el generador de vóxel como segunda opción, texturas
+pintadas, materiales PBR y piel con huesos. Mutaciones y tamaños siguen después, sin cambios de
+diseño.
+
+**Orden.** Una prueba corta con la Snorehorn (P4: una pata y la cabeza reducidas, subidas y
+giradas en Studio); el generador en low poly; el juego sin textura; la Snorehorn por sus puertas;
+la Snoozer y la Dandy Dozer; y sigue S3 donde estaba. Si la prueba sale mal, el constructor se
+detiene y se lo cuenta al usuario (D115). El detalle está en [plan-low-poly.md](plan-low-poly.md).
 
 ## Efecto en la spec 001
 

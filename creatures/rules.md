@@ -6,9 +6,12 @@ que valga para una sola va a su ficha.
 
 ## Estilo
 
-- Vóxel de tacos en la línea de los jefes del Stud Voxel Pack: anatomía esculpida, nada infantil
-  ni de dibujo animado (D01).
-- Una sola receta para todas: las pequeñas llevan menos ladrillos, no otro estilo (D11).
+- Low poly: el punto medio entre algo de «juego» y realista (D105, 2026-12-19). Se lee como un
+  animal de verdad, con anatomía, proporciones y postura creíbles; las caras planas se ven, los
+  colores son lisos y no hay textura. Nada infantil ni de dibujo animado.
+- Ni armada con bloques o primitivas pegadas, ni tan lisa que deje de leerse como low poly.
+- Lo que sobresale acaba en punta: cuernos, púas, colmillos y orejas (D111).
+- Una sola receta para todas: las pequeñas llevan menos triángulos, no otro estilo (D11, D106).
 - Cuerpo serio y sueño gracioso: lo cómico está en cómo duerme, no en su cara (D12).
 - Sin contorno negro (D36).
 - Amenazante sí: colmillos, garras, púas, hueso a la vista. Sangre, heridas y vísceras no (D28).
@@ -40,8 +43,9 @@ que valga para una sola va a su ficha.
 - **Nada de aspecto de mob de Minecraft** (2026-12-14). Las patas y las articulaciones no son
   cajas ni cortes planos: son masas redondeadas, con hombro o anca, codo o corvejón, y garra. Una
   pata que gira enseña una rótula redonda, no una cara plana.
-- **Mucho detalle** (2026-12-14). Ladrillo pequeño y muchos de ellos: una criatura mide al menos
-  50 ladrillos en su lado más largo. La común del prado va a 0,075 studs por ladrillo.
+- **Mucho detalle** (2026-12-14, reescrita el 2026-12-19 con el paso a low poly, D114). El
+  detalle está en la silueta: púas, colmillos, pezuñas y articulaciones que se leen a la distancia
+  de juego. Una criatura lleva los triángulos de su rareza (D109), no más.
 - **Acurrucada es acurrucada de verdad** (2026-12-14). Una criatura que duerme en ovillo curva el
   lomo, como un perro acurrucado: el cuerpo va en tres piezas (pecho, cintura y caderas) que se
   doblan hacia el mismo lado, la cabeza sigue la curva hasta quedar junto a las caderas y las
@@ -50,4 +54,9 @@ que valga para una sola va a su ficha.
 
 ## Rechazado
 
-Lo que el usuario ya vio y no quiere. Ninguna entrada todavía.
+Lo que el usuario ya vio y no quiere.
+
+- **Un cuerno que cuelga delante de la cara** (2026-12-19, Snorehorn): «se ve raro». Un cuerno
+  nace y termina como un cuerno; no baja en gancho por delante del hocico.
+- **Vóxel de tacos, bloques, cartoon, estilizado liso y realista** (2026-12-19): los vio junto al
+  low poly y eligió el low poly.

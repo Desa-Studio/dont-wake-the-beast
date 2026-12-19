@@ -26,7 +26,7 @@ Cómo leerlo:
 |---|---|---|---|---|---|---|
 | **Meadow Snoozer** | Common | Tejón de madriguera, ancho y de lomo bajo. Hocico corto y chato, garras largas de cavar, máscara oscura en la cara y una franja de pelo erizado por el lomo. | Cuadrúpedo | La franja del lomo, ámbar tenue | En ovillo, con el hocico bajo la cola | 2,8 × 4,5 |
 | **Dandy Dozer** | Uncommon | Liebre grande y huesuda, de patas traseras largas, con una cornamenta corta de la que crecen penachos de diente de león. Orejas largas y rasgadas. | Cuadrúpedo | Los penachos de la cornamenta, blanco verdoso | En ovillo, con la cabeza girada sobre el flanco y las orejas tumbadas | 3,8 × 4,5 |
-| **Snorehorn** | Rare | Jabalí de pradera con cabeza de carnero: un cuerno frontal grueso y curvo, colmillos hacia arriba y una joroba de cerdas duras. | Cuadrúpedo | El cuerno, naranja | Cabeza sobre las patas, con el cuerno clavado en la hierba | 4,5 × 6,5 |
+| **Snorehorn** | Rare | Jabalí de pradera con cabeza de carnero y joroba de bisonte: un cuerno de ariete que nace de la frente, apunta hacia delante y sube en la punta; colmillos largos hacia arriba; joroba alta cubierta de púas cortas; barba y mechón en el pecho; cuartos traseros estrechos. | Cuadrúpedo | El cuerno, naranja | De bruces: la cabeza entre las patas, la grupa algo levantada y el cuerno clavado en la hierba | 4,5 × 6,5 |
 | **Thundernap** | Epic | Bisonte de tormenta. Hombros enormes, cuartos traseros estrechos, cuernos hacia delante y una melena oscura y pesada. | Cuadrúpedo | Vetas de rayo en la melena, azul eléctrico | De pie, cabeceando hasta casi caerse | 7 × 9 |
 
 ## Swamp · anfibios, reptiles y barro
@@ -68,3 +68,7 @@ una bestia más grande que el personaje y cómo cabe en el carro son reglas de l
   Pasa a dormir en ovillo, como un perro acurrucado.
 - **2026-12-14 · Dandy Dozer:** en el juego los penachos no brillan (D104); el usuario lo pidió
   al verlos brillar dentro del juego.
+- **2026-12-19 · Snorehorn:** con el paso a low poly (D105) el usuario eligió la silueta C (joroba
+  de bisonte, barba, cuartos traseros estrechos) y, tras ver raro el cuerno en gancho, el cuerno
+  de ariete. Para que se clave en la hierba duerme de bruces: es «cabeza sobre las patas» con
+  su propia pose (D107).
