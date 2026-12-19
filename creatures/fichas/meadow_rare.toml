@@ -256,6 +256,16 @@ radii = [0.3, 0.27, 0.14]
 material = "dark"
 blend = 0.05
 
+# The bare disc of a boar's nose, painted on the end of the muzzle: the snout itself is inside it.
+[[volume]]
+name = "nose"
+bone = "Head"
+shape = "ellipsoid"
+a = [0.0, 2.02, -3.45]
+radii = [0.28, 0.24, 0.1]
+material = "dark"
+paint = true
+
 [[volume]]
 name = "brow"
 bone = "Head"
@@ -636,6 +646,17 @@ material = "dark"
 mirror = true
 
 # --- eyes: small, sunk under the brow ----------------------------------------------------------
+
+# The bone behind each eye, all of it inside the head. Without it the eye lies against the root of
+# the horn, and asleep, with the eyes hidden, the horn shows at the back of the socket.
+[[volume]]
+name = "orbit"
+bone = "Head"
+shape = "box"
+a = [-0.335, 2.61, -2.57]
+radii = [0.115, 0.11, 0.13]
+material = "dark"
+mirror = true
 
 [[volume]]
 name = "socket"
