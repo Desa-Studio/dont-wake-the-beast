@@ -54,7 +54,8 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
 
     `reduced` are the meshes that were uploaded, and `assets` what they are in Roblox:
     {"meshes": {piece name, FarSleep and FarStand: id}}, and "texture": id for a creature that
-    has one. A low poly creature has none, and its TextureId is empty.
+    has one. A low poly creature has none, and its TextureId is empty. The file the command
+    reads them from also says the "identity" of the approved version they are of.
 
     A mesh part in Roblox has its origin at the middle of its box, so every piece says where
     that middle is from its bone's pivot, and every far mesh where it is from the creature's

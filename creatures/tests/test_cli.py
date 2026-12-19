@@ -63,10 +63,30 @@ class Cli(unittest.TestCase):
         self.assertEqual(self.run_cli("approve", "test_beast")[0], 0)
         self.reduce.reset_mock()
 
-    def write_assets(self, creature: str = "test_beast"):
-        names = [*PIECES, "FarSleep", "FarStand"]
-        assets = {"meshes": {name: f"rbxassetid://{i + 1}" for i, name in enumerate(names)}}
-        (self.root / "approved" / creature / "assets.json").write_text(json.dumps(assets), encoding="utf-8")
+    def write_assets(self, creature: str = "test_beast", identity: str | None = "approved", without: str = ""):
+        """The ids of the uploaded meshes of an approved creature, as of the version that is approved.
+
+        `identity` is what it says its ids are of, None to leave it unsaid; `without` is a mesh
+        that is left without its id.
+        """
+        approved = self.root / "approved" / creature
+        names = [name for name in (*PIECES, "FarSleep", "FarStand") if name != without]
+        assets: dict = {"meshes": {name: f"rbxassetid://{i + 1}" for i, name in enumerate(names)}}
+        if identity == "approved":
+            identity = json.loads((approved / "identity.json").read_text(encoding="utf-8"))["identity"]
+        if identity is not None:
+            assets["identity"] = identity
+        (approved / "assets.json").write_text(json.dumps(assets), encoding="utf-8")
+
+    def refused_luau(self) -> str:
+        """What `luau` prints when it refuses: one line, and nothing written for the game."""
+        with mock.patch.object(cli, "format_luau") as formatted:
+            code, printed = self.run_cli("luau", "test_beast")
+        self.assertEqual(code, 1, printed)
+        self.assertOneLine(printed)
+        self.assertFalse(self.game.exists())
+        formatted.assert_not_called()
+        return printed
 
     def approve_in_the_voxel_style(self, creature: str):
         """An approval of before the low poly: its identity.json does not say its style."""
@@ -394,6 +414,53 @@ class Cli(unittest.TestCase):
         self.assertFalse(self.game.exists())
         self.reduce.assert_not_called()
 
+    def test_luau_refuses_assets_of_another_version_of_the_creature(self):
+        self.approve_a_preview()
+        # The ids of the meshes of an earlier approval, which `approve` keeps.
+        self.write_assets(identity="0" * 64)
+        printed = self.refused_luau()
+        self.assertIn("assets.json", printed)
+        self.assertIn("another version of test_beast", printed)
+        self.assertIn("upload the approved meshes", printed)
+        self.reduce.assert_not_called()
+        # With the ids of the approved one, it writes.
+        self.write_assets()
+        with mock.patch.object(cli, "format_luau"):
+            self.assertEqual(self.run_cli("luau", "test_beast")[0], 0)
+
+    def test_luau_refuses_assets_that_do_not_say_their_version(self):
+        self.approve_a_preview()
+        self.write_assets(identity=None)
+        printed = self.refused_luau()
+        self.assertIn("assets.json", printed)
+        self.assertIn('"identity"', printed)
+        self.assertIn("another version of test_beast", printed)
+        self.assertIn("upload the approved meshes", printed)
+
+    def test_luau_names_a_mesh_without_its_id(self):
+        self.approve_a_preview()
+        self.write_assets(without="Head")
+        printed = self.refused_luau()
+        self.assertIn("assets.json", printed)
+        self.assertIn("Head", printed)
+        self.assertNotIn("Body", printed)
+        # A far mesh is one of them, and a file without any is told the same way.
+        self.write_assets(without="FarStand")
+        self.assertIn("FarStand", self.refused_luau())
+        assets = self.root / "approved" / "test_beast" / "assets.json"
+        kept = json.loads(assets.read_text(encoding="utf-8"))
+        assets.write_text(json.dumps({"identity": kept["identity"]}), encoding="utf-8")
+        self.assertIn("Body, Head", self.refused_luau())
+
+    def test_luau_says_that_the_assets_are_not_json(self):
+        self.approve_a_preview()
+        assets = self.root / "approved" / "test_beast" / "assets.json"
+        for written in ('{"meshes": {"Body": "rbxassetid://1",}', "", '["rbxassetid://1"]'):
+            assets.write_text(written, encoding="utf-8")
+            printed = self.refused_luau()
+            self.assertIn("assets.json", printed)
+            self.assertIn("JSON", printed)
+
     def test_luau_refuses_a_creature_of_the_voxel_style(self):
         self.approve_in_the_voxel_style("test_beast")
         self.write_assets()
@@ -411,7 +478,8 @@ class Cli(unittest.TestCase):
 
     def test_the_index_lists_a_creature_of_the_voxel_style_and_its_module_stays(self):
         self.approve_in_the_voxel_style("old_beast")
-        self.write_assets("old_beast")
+        # Its assets are of before they said their version.
+        self.write_assets("old_beast", identity=None)
         self.game.mkdir()
         (self.game / "OldBeast.luau").write_text("-- as it was uploaded\n", encoding="utf-8")
         self.approve_a_preview()

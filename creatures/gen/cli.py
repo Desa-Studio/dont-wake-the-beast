@@ -74,6 +74,32 @@ def _kept(folder: Path, identity: str, missing: str, changed: str) -> reduce.Red
         raise Refused(f"{file} does not load: {error}") from None
 
 
+def _assets(path: Path, build: pipeline.Build, identity: str) -> dict:
+    """What an assets.json says, when it has the ids of the meshes of the creature of `identity`.
+
+    `approve` keeps the assets.json of an approval before, whose ids are of other meshes: the
+    file says which approved version its ids are of, and they are used for that one only.
+    """
+    creature = build.fiche.id
+    try:
+        assets = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise Refused(f"{path} is not valid JSON ({error}): write the ids of the meshes of {creature} there") from None
+    if not isinstance(assets, dict):
+        raise Refused(f"{path} is not a JSON object with the ids of the meshes of {creature}")
+    upload = f'upload the approved meshes and write their ids there, with the "identity" of {checks.IDENTITY_FILE}'
+    if "identity" not in assets:
+        raise Refused(f'{path} has no "identity", so its ids count as of another version of {creature}: {upload}')
+    if assets["identity"] != identity:
+        raise Refused(f"{path} has the ids of another version of {creature}: {upload}")
+    meshes = assets.get("meshes")
+    wanted = [*(piece.name for piece in build.pieces), luau.FAR_SLEEP, luau.FAR_STAND]
+    missing = [name for name in wanted if not isinstance(meshes, dict) or name not in meshes]
+    if missing:
+        raise Refused(f"{path} has no mesh id for {', '.join(missing)}: upload them and write their ids there")
+    return assets
+
+
 def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path) -> Path:
     """The .glb to upload: every piece where it stands, and the two far meshes beside them.
 
@@ -161,6 +187,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         else:
             reduced = reduce.reduce(build)
         reduce.match(build, reduced)
+        # The ids are of these meshes, or no module is written with them.
+        assets = _assets(approved / ASSETS_FILE, build, identity) if args.command == "luau" else {}
     except Refused as refusal:
         print(refusal)
         return 1
@@ -186,7 +214,6 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         return 1
 
     if args.command == "luau":
-        assets = json.loads((approved / ASSETS_FILE).read_text(encoding="utf-8"))
         game.mkdir(parents=True, exist_ok=True)
         module = game / f"{luau.module_name(creature)}.luau"
         module.write_text(luau.data_module(build, reduced, assets), encoding="utf-8", newline="\n")
