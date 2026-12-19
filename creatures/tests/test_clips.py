@@ -117,6 +117,29 @@ class Make(unittest.TestCase):
         standing = {bone.name: np.zeros(6) for bone in self.fiche.bones}
         self.assertAlmostEqual(clips.lowest(self.fiche, standing), -0.05, places=6)
 
+    def test_the_lowest_point_counts_the_tip_of_a_tapered_capsule(self):
+        # The same legs, 0.25 thick at the top, brought to a tip of 0.05 at the foot, 0.2 up.
+        def legs(change):
+            return dataclasses.replace(self.fiche, volumes=tuple(
+                change(volume) if volume.name.startswith("leg") else volume for volume in self.fiche.volumes
+            ))  # fmt: skip
+
+        standing = {bone.name: np.zeros(6) for bone in self.fiche.bones}
+        pointed = legs(lambda leg: dataclasses.replace(leg, tip=0.05))
+        self.assertAlmostEqual(clips.lowest(pointed, standing), 0.15, places=6)
+        # Upside down, with the tip at the hip, the thick end is the one on the ground.
+        upturned = legs(lambda leg: dataclasses.replace(leg, a=leg.b, b=leg.a, tip=0.05))
+        self.assertAlmostEqual(clips.lowest(upturned, standing), -0.05, places=6)
+
+    def test_a_lying_creature_counts_the_tip_of_a_tapered_belly(self):
+        # A body that is a capsule 0.6 thick at 1.2 up and 0.3 thick at 1.0 up: its underside is
+        # 0.6 up, under the thick end, and not the 0.4 of a capsule 0.6 thick all along.
+        torso = dataclasses.replace(
+            self.fiche.volumes[0], shape="capsule", a=(0.0, 1.2, -0.5), b=(0.0, 1.0, 0.5), radii=(0.6, 0.6, 0.6), tip=0.3
+        )
+        tapered = dataclasses.replace(self.fiche, sleep="head_on_paws", volumes=(torso, *self.fiche.volumes[1:]))
+        self.assertAlmostEqual(float(clips.posture(tapered)["Body"][4]), -0.6, places=6)
+
     def test_each_posture_is_different(self):
         poses = []
         for sleep in fiche.POSTURES:

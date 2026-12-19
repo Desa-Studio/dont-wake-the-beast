@@ -26,17 +26,23 @@ PLANS: dict[str, tuple[str, ...]] = {
 POSTURES = ("curl", "belly_up", "head_on_paws", "standing")
 SHAPES = ("ellipsoid", "capsule", "box")
 ROOT = "Body"
+# A material is one colour, so the colours of a creature are its materials.
 MAX_BONES, MAX_GLOW, MAX_COLORS = 9, 2, 16
-# How a material's light and shade come from its main colour when the fiche gives only that.
-LIGHTEN, DARKEN = 0.12, 0.25
+# The cells of the grid along the longest side of `size`, whatever the creature measures.
+CELLS_LONG = 128
+# The ceiling of triangles a fiche may ask for its near pieces. The top is the general cap of
+# decision D109; under the floor a creature no longer reads as one.
+MIN_TRIS, MAX_TRIS = 500, 8000
+# The key that said the side of a brick in the voxel style: a fiche that has it is of that style.
+_VOXEL = "studs_per_brick"
 
-_TOP = {"id", "name", "plan", "studs_per_brick", "size", "body", "sleep", "sleep_pose",
+_TOP = {"id", "name", "plan", "triangles", "size", "body", "sleep", "sleep_pose",
         "materials", "bone", "volume", "points"}  # fmt: skip
 # How far a rigid piece may turn on its joint, in degrees, before its cut shows.
 MAX_TURN = 75.0
-_MATERIAL = {"main", "light", "shade", "glow"}
+_MATERIAL = {"main", "glow"}
 _BONE = {"name", "parent", "pivot", "glow", "mirror", "joint", "glow_level"}
-_VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror"}
+_VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror", "tip"}
 _POINT = {"bone", "at"}
 
 
@@ -51,9 +57,7 @@ class FicheError(ValueError):
 @dataclass(frozen=True)
 class Material:
     name: str
-    light: RGB
-    main: RGB
-    shade: RGB
+    main: RGB  # its one colour: the faces of the mesh are flat and take their shading from the light
     glow: bool
 
 
@@ -75,11 +79,14 @@ class Volume:
     shape: str
     a: Vec3  # the centre, or the first end of a capsule
     b: Vec3 | None  # the second end of a capsule
-    radii: Vec3  # half-sizes; a capsule uses the first
+    radii: Vec3  # half-sizes; a capsule uses the first, its radius at `a`
     material: str
     blend: float  # studs over which it melts into the volumes before it
     cut: bool  # it carves bricks away instead of adding them
     paint: bool  # it only recolours the bricks inside it
+    # The radius of a capsule at `b`, when it is not the one at `a`: it tapers, or widens, from
+    # one end to the other. None is a capsule as thick all along, and any other shape.
+    tip: float | None = None
 
 
 @dataclass(frozen=True)
@@ -87,6 +94,9 @@ class Fiche:
     id: str
     name: str
     plan: str
+    triangles: int  # the most triangles its near pieces may add up to
+    # The side of a cell of the grid, in studs. No fiche says it: it is the longest side of `size`
+    # over CELLS_LONG. The name is from the voxel style, where a cell was a brick.
     studs_per_brick: float
     size: Vec3  # the box the standing creature fits in: width, height, length
     body: Vec3  # the server's stand-in body
@@ -166,20 +176,9 @@ def _materials(tables, field: str) -> tuple[Material, ...]:
         _word(name, f"{field}.{name}")
         _keys(table, _MATERIAL, where)
         main = _colour(_need(table, "main", where), where + "main")
-        glow = _flag(table, "glow", where)
-        if glow:
-            light = shade = main
-        else:
-            light = tuple(round(c + (255 - c) * LIGHTEN) for c in main)
-            shade = tuple(round(c * (1 - DARKEN)) for c in main)
-            if "light" in table:
-                light = _colour(table["light"], where + "light")
-            if "shade" in table:
-                shade = _colour(table["shade"], where + "shade")
-        found.append(Material(name, light, main, shade, glow))
-    colours = {tone for material in found for tone in (material.light, material.main, material.shade)}
-    if len(colours) > MAX_COLORS:
-        raise FicheError(field, f"{len(colours)} colours, and a creature has at most {MAX_COLORS}")
+        found.append(Material(name, main, _flag(table, "glow", where)))
+    if len(found) > MAX_COLORS:
+        raise FicheError(field, f"{len(found)} materials, and a creature has at most {MAX_COLORS}")
     return tuple(found)
 
 
@@ -265,6 +264,17 @@ def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -
             if b == a:
                 raise FicheError(where + "b", "the two ends of a capsule must be apart")
         radii = _vec3(_need(table, "radii", where), where + "radii", positive=True)
+        tip = None
+        if "tip" in table:
+            tip = _number(table["tip"], where + "tip")
+            if shape != "capsule":
+                raise FicheError(where + "tip", f"only a capsule has a tip, and this is {shape}")
+            if tip <= 0:
+                raise FicheError(where + "tip", f"must be greater than 0, got {tip:g}")
+            # Past this the ball of one end holds the other: what is left is a ball.
+            if abs(radii[0] - tip) >= math.dist(a, b):
+                raise FicheError(where + "tip", f"a tip of {tip:g} on a radius of {radii[0]:g} differs by more "
+                                 "than the capsule is long: one end would swallow the other")  # fmt: skip
         material = _need(table, "material", where)
         if material not in material_names:
             raise FicheError(where + "material", f"{material} is not a material of this fiche")
@@ -291,6 +301,7 @@ def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -
                     blend=blend,
                     cut=cut,
                     paint=paint,
+                    tip=tip,
                 )
             )
     if all(volume.cut or volume.paint for volume in found):
@@ -305,6 +316,10 @@ def load(path: Path) -> Fiche:
             data = tomllib.load(handle)
         except tomllib.TOMLDecodeError as error:
             raise FicheError("file", f"{Path(path).name} is not valid TOML: {error}") from error
+    if _VOXEL in data:
+        # Named before the keys are checked, so that it reads as what it is and not as a typo.
+        raise FicheError(_VOXEL, "this is a fiche of the voxel style, and the generator builds low poly now: "
+                         "a low poly fiche has no brick size and says its `triangles`")  # fmt: skip
     _keys(data, _TOP, "")
 
     creature_id = _need(data, "id", "")
@@ -316,9 +331,10 @@ def load(path: Path) -> Fiche:
     plan = _need(data, "plan", "")
     if plan not in PLANS:
         raise FicheError("plan", f"must be one of {tuple(PLANS)}, got {plan!r}")
-    studs_per_brick = _need(data, "studs_per_brick", "")
-    if not _is_number(studs_per_brick) or not 0 < studs_per_brick <= 1:
-        raise FicheError("studs_per_brick", f"must be over 0 and at most 1, got {studs_per_brick!r}")
+    triangles = _need(data, "triangles", "")
+    if not isinstance(triangles, int) or isinstance(triangles, bool) or not MIN_TRIS <= triangles <= MAX_TRIS:
+        raise FicheError("triangles", f"must be a whole number from {MIN_TRIS} to {MAX_TRIS}, got {triangles!r}")
+    size = _vec3(_need(data, "size", ""), "size", positive=True)
     sleep = _need(data, "sleep", "")
     if sleep not in POSTURES:
         raise FicheError("sleep", f"must be one of {POSTURES}, got {sleep!r}")
@@ -353,8 +369,9 @@ def load(path: Path) -> Fiche:
         id=creature_id,
         name=name,
         plan=plan,
-        studs_per_brick=float(studs_per_brick),
-        size=_vec3(_need(data, "size", ""), "size", positive=True),
+        triangles=triangles,
+        studs_per_brick=max(size) / CELLS_LONG,
+        size=size,
         body=_vec3(_need(data, "body", ""), "body", positive=True),
         sleep=sleep,
         materials=materials,

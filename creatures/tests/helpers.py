@@ -11,13 +11,16 @@ from gen.fiche import Bone, Fiche, Material, Volume
 # The creatures of the tests are small on purpose: a few bricks are quick to build and easy to
 # reason about. The floor of detail is checked by its own test.
 checks.MIN_BRICKS_LONG = 0
+# A fiche that is loaded gets this many cells along its longest side, and not the 128 of a real
+# creature: the test quadruped, 3 studs long, has cells of 0.1875.
+fiche.CELLS_LONG = 16
 
 # A small quadruped that loads: the tests below break one thing of it at a time.
 VALID = """
 id = "test_beast"
 name = "Test Beast"
 plan = "quadruped"
-studs_per_brick = 0.25
+triangles = 800
 size = [2.0, 2.0, 3.0]
 body = [1.5, 1.5, 2.5]
 sleep = "curl"
@@ -104,22 +107,22 @@ def quadruped(text: str = VALID) -> Fiche:
         return fiche.load(path)
 
 
-FUR = Material("fur", (120, 120, 120), (100, 100, 100), (75, 75, 75), False)
-SPARK = Material("spark", (255, 204, 0), (255, 204, 0), (255, 204, 0), True)
+FUR = Material("fur", (100, 100, 100), False)
+SPARK = Material("spark", (255, 204, 0), True)
 
 
 def vol(name, bone="Body", shape="ellipsoid", a=(0.0, 1.0, 0.0), b=None, radii=(1.0, 1.0, 1.0),
-        material="fur", blend=0.0, cut=False, paint=False) -> Volume:  # fmt: skip
-    return Volume(name, bone, shape, a, b, radii, material, blend, cut, paint)
+        material="fur", blend=0.0, cut=False, paint=False, tip=None) -> Volume:  # fmt: skip
+    return Volume(name, bone, shape, a, b, radii, material, blend, cut, paint, tip)
 
 
 def fiche_of(volumes, bones=(Bone("Body", None, (0.0, 1.0, 0.0), False),), studs_per_brick=0.125,
              materials=(FUR, SPARK), plan="mass", sleep="standing", size=(4.0, 4.0, 4.0),
              ) -> Fiche:  # fmt: skip
-    """A fiche made in code, without the checks of `fiche.load`."""
+    """A fiche made in code, without the checks of `fiche.load`: it says the side of its cells."""
     return Fiche(
-        id="test_beast", name="Test Beast", plan=plan, studs_per_brick=studs_per_brick, size=size,
-        body=(1.0, 1.0, 1.0), sleep=sleep, materials=tuple(materials), bones=tuple(bones),
+        id="test_beast", name="Test Beast", plan=plan, triangles=800, studs_per_brick=studs_per_brick,
+        size=size, body=(1.0, 1.0, 1.0), sleep=sleep, materials=tuple(materials), bones=tuple(bones),
         volumes=tuple(volumes), points={},
     )  # fmt: skip
 

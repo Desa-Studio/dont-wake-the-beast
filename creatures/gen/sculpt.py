@@ -1,12 +1,14 @@
 """From the fiche's rounded volumes to bricks on a grid.
 
-Each volume is a signed distance in studs. The solid ones melt into each other, the cutting ones
-carve, and a brick stands wherever the distance at its centre is under zero.
+Each volume is a signed distance in studs. The solid ones melt into each other and the cutting
+ones carve: that is the field of the creature, under zero inside it. A brick stands wherever the
+field at its centre is under zero.
 """
 
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -33,6 +35,8 @@ def _distance(volume: Volume, points: np.ndarray) -> np.ndarray:
     if volume.shape == "capsule":
         along = np.asarray(volume.b) - a
         from_a = points - a
+        if volume.tip is not None and volume.tip != radii[0]:
+            return _tapered(from_a, along, float(radii[0]), volume.tip)
         reach = np.clip(from_a @ along / float(along @ along), 0.0, 1.0)
         return np.linalg.norm(from_a - reach[:, None] * along, axis=1) - radii[0]
     if volume.shape == "box":
@@ -46,6 +50,29 @@ def _distance(volume: Volume, points: np.ndarray) -> np.ndarray:
     k0 = np.linalg.norm(scaled, axis=1)
     k1 = np.linalg.norm(scaled / radii, axis=1)
     return np.where(k1 > 1e-9, k0 * (k0 - 1.0) / np.maximum(k1, 1e-9), -float(radii.min()))
+
+
+def _tapered(from_a: np.ndarray, along: np.ndarray, radius: float, tip: float) -> np.ndarray:
+    """The distance to a capsule of `radius` at its first end and `tip` at its second.
+
+    It is a rounded cone: the ball of each end and the cone that touches both. A point is nearest
+    to the ball of the tip, to the ball of the first end or to the side of the cone, by where it
+    falls along the axis once the slope of the side is taken into account. The lengths are kept
+    multiplied by the squared length of the axis until the end, which spares making it a unit.
+    """
+    length2 = float(along @ along)
+    drop = radius - tip
+    # The squared length of the side of the cone, from one ball to the other.
+    side2 = length2 - drop * drop
+    y = from_a @ along  # how far along the axis, times its length
+    z = y - length2  # the same, from the second end
+    x2 = ((from_a * length2 - np.outer(y, along)) ** 2).sum(axis=1)  # the square of how far from the axis
+    y2, z2 = y * y * length2, z * z * length2
+    slope = np.sign(drop) * drop * drop * x2
+    at_tip = np.sqrt(x2 + z2) / length2 - tip
+    at_root = np.sqrt(x2 + y2) / length2 - radius
+    on_side = (np.sqrt(x2 * side2 / length2) + y * drop) / length2 - radius
+    return np.where(np.sign(z) * side2 * z2 > slope, at_tip, np.where(np.sign(y) * side2 * y2 < slope, at_root, on_side))
 
 
 def _melt(a: np.ndarray, b: np.ndarray, k: float) -> np.ndarray:
@@ -88,7 +115,7 @@ def _largest(occ: np.ndarray) -> np.ndarray:
 def _reach(volume: Volume) -> tuple[np.ndarray, float]:
     """A ball that holds the volume: its centre and its radius."""
     a = np.asarray(volume.a, dtype=np.float64)
-    radius = float(max(volume.radii)) + volume.blend
+    radius = float(max(*volume.radii, volume.tip or 0.0)) + volume.blend
     if volume.b is None:
         return a, radius
     b = np.asarray(volume.b, dtype=np.float64)
@@ -102,32 +129,25 @@ def centres(made: Sculpt) -> np.ndarray:
     return np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1)
 
 
-def sculpt(fiche: Fiche, pose: dict[str, np.ndarray] | None = None, coarse: int = 1) -> Sculpt:
-    """The bricks of a creature.
-
-    `pose` moves each bone's volumes by a 4 x 4 matrix in studs before the bricks are decided.
-    `coarse` multiplies the side of a brick: 2 gives the far level.
-    """
+def _moves(fiche: Fiche, pose: dict[str, np.ndarray] | None) -> list[np.ndarray]:
+    """The 4 x 4 matrix, in studs, that moves each volume of the fiche: the one of its bone."""
     pose = pose or {}
-    side = fiche.studs_per_brick * coarse
-    moves = [np.asarray(pose.get(volume.bone, np.eye(4)), dtype=np.float64) for volume in fiche.volumes]
+    return [np.asarray(pose.get(volume.bone, np.eye(4)), dtype=np.float64) for volume in fiche.volumes]
 
-    low, high = np.full(3, np.inf), np.full(3, -np.inf)
-    for volume, move in zip(fiche.volumes, moves):
-        centre, radius = _reach(volume)
-        centre = (move @ np.append(centre, 1.0))[:3]
-        low, high = np.minimum(low, centre - radius), np.maximum(high, centre + radius)
-    # Symmetric about x = 0, with a free brick on every side.
-    half = math.ceil(max(abs(low[0]), abs(high[0])) / side) + 1
-    first = [-half, math.floor(low[1] / side) - 1, math.floor(low[2] / side) - 1]
-    shape = (2 * half, math.ceil(high[1] / side) + 1 - first[1], math.ceil(high[2] / side) + 1 - first[2])
-    origin = (float(-first[0]), float(-first[1]), float(-first[2]))
 
-    blank = Sculpt(np.zeros(shape, dtype=bool), None, None, origin, side, 0)
-    points = centres(blank).reshape(-1, 3)
+def _shape(
+    fiche: Fiche, points: np.ndarray, moves: list[np.ndarray]
+) -> tuple[np.ndarray, list[tuple[int, np.ndarray]], Callable[[int], np.ndarray]]:
+    """The field of the creature at `points`, and what the bricks need to know besides it.
+
+    Gives the field, the distance to each solid volume as (index in `fiche.volumes`, distances),
+    and a function that gives the distance to any one volume by its index. `sculpt` takes all
+    three from here and not from `field`, which would have it measure every solid volume twice.
+    """
     homogeneous = np.concatenate([points, np.ones((len(points), 1))], axis=1)
 
     def distance(index: int) -> np.ndarray:
+        # The points go to where the volume was written, which is the same as moving the volume.
         local = (homogeneous @ np.linalg.inv(moves[index]).T)[:, :3]
         return _distance(fiche.volumes[index], local)
 
@@ -144,6 +164,43 @@ def sculpt(fiche: Fiche, pose: dict[str, np.ndarray] | None = None, coarse: int 
     for index, volume in enumerate(fiche.volumes):
         if volume.cut:
             total = np.maximum(total, -distance(index))
+    return total, solid, distance
+
+
+def field(fiche: Fiche, points: np.ndarray, pose: dict[str, np.ndarray] | None = None) -> np.ndarray:
+    """How far each of `points`, an array (n, 3) in studs, is from the surface of the creature.
+
+    Under zero inside it and over zero outside: its surface is where the field is zero. Paint
+    volumes do not count, as they add nothing. `pose` moves each bone's volumes as in `sculpt`.
+    """
+    points = np.asarray(points, dtype=np.float64)
+    return _shape(fiche, points, _moves(fiche, pose))[0]
+
+
+def sculpt(fiche: Fiche, pose: dict[str, np.ndarray] | None = None, coarse: int = 1) -> Sculpt:
+    """The bricks of a creature.
+
+    `pose` moves each bone's volumes by a 4 x 4 matrix in studs before the bricks are decided.
+    `coarse` multiplies the side of a brick: 2 gives the far level.
+    """
+    side = fiche.studs_per_brick * coarse
+    moves = _moves(fiche, pose)
+
+    low, high = np.full(3, np.inf), np.full(3, -np.inf)
+    for volume, move in zip(fiche.volumes, moves):
+        centre, radius = _reach(volume)
+        centre = (move @ np.append(centre, 1.0))[:3]
+        low, high = np.minimum(low, centre - radius), np.maximum(high, centre + radius)
+    # Symmetric about x = 0, with a free brick on every side.
+    half = math.ceil(max(abs(low[0]), abs(high[0])) / side) + 1
+    first = [-half, math.floor(low[1] / side) - 1, math.floor(low[2] / side) - 1]
+    shape = (2 * half, math.ceil(high[1] / side) + 1 - first[1], math.ceil(high[2] / side) + 1 - first[2])
+    origin = (float(-first[0]), float(-first[1]), float(-first[2]))
+
+    blank = Sculpt(np.zeros(shape, dtype=bool), None, None, origin, side, 0)
+    points = centres(blank).reshape(-1, 3)
+    # The field that `field` gives, with its parts: who owns each brick comes from them.
+    total, solid, distance = _shape(fiche, points, moves)
 
     occ = (total < 0).reshape(shape)
     kept = _largest(occ) if occ.any() else occ

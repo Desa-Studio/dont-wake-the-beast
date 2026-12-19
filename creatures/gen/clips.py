@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .fiche import MAX_TURN as fiches_max_turn
-from .fiche import ROOT, Fiche, FicheError
+from .fiche import ROOT, Fiche, FicheError, Vec3, Volume
 
 CLIPS = ("Sleep", "Stir", "Awake", "Idle", "Walk", "Run")
 FPS = 15
@@ -41,6 +41,12 @@ def _legs(fiche: Fiche) -> float:
     return float(np.mean(pivots))
 
 
+def _balls(capsule: Volume) -> tuple[tuple[Vec3, float], tuple[Vec3, float]]:
+    """The ball at each end of a capsule: its centre and its radius. The capsule is what they span."""
+    radius = capsule.radii[0]
+    return (capsule.a, radius), (capsule.b, radius if capsule.tip is None else capsule.tip)
+
+
 def _belly(fiche: Fiche) -> float:
     """How far over the ground the underside of the body is: how far it can come down to lie."""
     lows = []
@@ -48,7 +54,7 @@ def _belly(fiche: Fiche) -> float:
         if volume.bone != ROOT or volume.cut or volume.paint:
             continue
         if volume.shape == "capsule":
-            lows.append(min(volume.a[1], volume.b[1]) - volume.radii[0])
+            lows.append(min(end[1] - radius for end, radius in _balls(volume)))
         else:
             lows.append(volume.a[1] - volume.radii[1])
     return max(min(lows), 0.0) if lows else 0.6 * _legs(fiche)
@@ -104,7 +110,8 @@ def lowest(fiche: Fiche, pose: dict[str, np.ndarray]) -> float:
     """How high the lowest point of the creature is in `pose`, from its volumes.
 
     Each solid volume is taken as it is written, without the melting between them: an ellipsoid
-    and a box turned with their bone, a capsule by its two ends.
+    and a box turned with their bone, a capsule by the ball of each end, which for one that
+    tapers are of two sizes.
     """
     found = math.inf
     matrices = key_matrices(fiche, pose)
@@ -114,15 +121,14 @@ def lowest(fiche: Fiche, pose: dict[str, np.ndarray]) -> float:
         matrix = matrices[volume.bone]
         up = matrix[1, :3]  # how much each of the volume's own axes points up
         radii = np.asarray(volume.radii)
-        ends = [np.asarray(volume.a)] + ([np.asarray(volume.b)] if volume.b is not None else [])
-        for end in ends:
-            height = float(matrix[1, :3] @ end + matrix[1, 3])
-            if volume.shape == "capsule":
-                reach = float(radii[0])
-            elif volume.shape == "box":
-                reach = float(np.abs(up) @ radii)
-            else:
-                reach = float(np.linalg.norm(up * radii))
+        if volume.shape == "capsule":
+            ends = _balls(volume)
+        elif volume.shape == "box":
+            ends = ((volume.a, float(np.abs(up) @ radii)),)
+        else:
+            ends = ((volume.a, float(np.linalg.norm(up * radii))),)
+        for end, reach in ends:
+            height = float(up @ np.asarray(end) + matrix[1, 3])
             found = min(found, height - reach)
     return found
 

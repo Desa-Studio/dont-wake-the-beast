@@ -16,10 +16,31 @@ def load_text(text: str) -> fiche.Fiche:
 
 
 class Load(unittest.TestCase):
-    def test_the_snoozer_fiche_loads(self):
-        f = fiche.load(FICHAS / "meadow_common.toml")
-        self.assertEqual((f.id, f.name, f.plan), ("meadow_common", "Meadow Snoozer", "quadruped"))
+    def test_the_snorehorn_fiche_loads(self):
+        # The one fiche of the low poly style so far: the Snoozer and the Dandy Dozer stay in the
+        # voxel style until they are made again (decision D113).
+        f = fiche.load(FICHAS / "meadow_rare.toml")
+        self.assertEqual((f.id, f.name, f.plan), ("meadow_rare", "Snorehorn", "quadruped"))
         self.assertIn(f.sleep, fiche.POSTURES)
+        self.assertEqual(f.triangles, 3000)
+
+    def test_a_fiche_says_its_triangles(self):
+        self.assertEqual(load_text(VALID.replace("triangles = 800", "triangles = 1500")).triangles, 1500)
+
+    def test_the_cell_comes_from_the_longest_side(self):
+        # The tests set 16 cells along the longest side, and the test creature is 3 studs long.
+        self.assertEqual(fiche.CELLS_LONG, 16)
+        self.assertEqual(load_text(VALID).studs_per_brick, 3.0 / 16)
+        wide = VALID.replace("size = [2.0, 2.0, 3.0]", "size = [4.0, 2.0, 3.0]")
+        self.assertEqual(load_text(wide).studs_per_brick, 4.0 / 16)
+
+    def test_a_capsule_may_taper(self):
+        tapered = VALID.replace("b = [-0.5, 0.2, -0.7]", "b = [-0.5, 0.2, -0.7]\ntip = 0.05")
+        volumes = {volume.name: volume for volume in load_text(tapered).volumes}
+        self.assertEqual(volumes["leg_fL"].tip, 0.05)
+        self.assertEqual(volumes["leg_fR"].tip, 0.05)
+        self.assertIsNone(volumes["leg_bL"].tip)
+        self.assertIsNone(volumes["torso"].tip)
 
     def test_a_mirrored_bone_becomes_left_and_right(self):
         bones = {bone.name: bone for bone in load_text(VALID).bones}
@@ -35,17 +56,11 @@ class Load(unittest.TestCase):
         self.assertEqual(volumes["leg_fR"].a[0], 0.5)
         self.assertEqual(volumes["leg_fR"].b[0], 0.5)
 
-    def test_a_material_without_tones_derives_them(self):
-        fur = load_text(VALID).materials[0]
-        self.assertEqual(fur.main, (100, 100, 100))
-        self.assertGreater(fur.light, fur.main)
-        self.assertLess(fur.shade, fur.main)
-
-    def test_a_glow_material_has_one_colour(self):
+    def test_a_material_reads_its_colour_and_whether_it_glows(self):
         text = VALID.replace('main = "#646464"', 'main = "#646464"\n\n[materials.spark]\nmain = "#FFCC00"\nglow = true')
-        spark = load_text(text).materials[1]
-        self.assertTrue(spark.glow)
-        self.assertEqual({spark.light, spark.main, spark.shade}, {(255, 204, 0)})
+        fur, spark = load_text(text).materials
+        self.assertEqual(fur, fiche.Material("fur", (100, 100, 100), False))
+        self.assertEqual(spark, fiche.Material("spark", (255, 204, 0), True))
 
 
 class Refuse(unittest.TestCase):
@@ -71,9 +86,47 @@ class Refuse(unittest.TestCase):
         self.assertIn("LegBR", str(error))
 
     def test_too_many_colours_name_the_materials(self):
-        extra = "".join(f'\n[materials.m{i}]\nmain = "#{i:02X}{i * 3:02X}{i * 5:02X}"\n' for i in range(1, 6))
-        error = self.refused(VALID.replace('[[bone]]\nname = "Body"', extra + '\n[[bone]]\nname = "Body"', 1))
-        self.assertEqual(error.field, "materials")
+        def with_extra(count):
+            extra = "".join(f'\n[materials.m{i}]\nmain = "#{i:02X}{i * 3:02X}{i * 5:02X}"\n' for i in range(1, count + 1))
+            return VALID.replace('[[bone]]\nname = "Body"', extra + '\n[[bone]]\nname = "Body"', 1)
+
+        # A material is one colour: the fur and fifteen more are the sixteen a creature may have.
+        self.assertEqual(len(load_text(with_extra(15)).materials), 16)
+        self.assertEqual(self.refused(with_extra(16)).field, "materials")
+
+    def test_a_material_is_one_colour(self):
+        for tone in ("light", "shade"):
+            error = self.refused(VALID.replace('main = "#646464"', f'main = "#646464"\n{tone} = "#707070"'))
+            self.assertEqual(error.field, f"materials.fur.{tone}")
+            self.assertIn("is not a key", str(error))
+
+    def test_triangles_out_of_range_are_refused(self):
+        for count in ("499", "8001", "1500.5", '"many"', "true"):
+            error = self.refused(VALID.replace("triangles = 800", f"triangles = {count}"))
+            self.assertEqual(error.field, "triangles", count)
+        self.assertEqual(self.refused(VALID.replace("triangles = 800\n", "")).field, "triangles")
+        for count in (500, 8000):
+            self.assertEqual(load_text(VALID.replace("triangles = 800", f"triangles = {count}")).triangles, count)
+
+    def test_a_fiche_of_the_voxel_style_is_named(self):
+        voxel = VALID.replace("triangles = 800", "studs_per_brick = 0.25")
+        for text in (voxel, voxel.replace("studs_per_brick = 0.25", "studs_per_brick = 0.25\ntriangles = 800")):
+            error = self.refused(text)
+            self.assertEqual(error.field, "studs_per_brick")
+            self.assertIn("voxel style", str(error))
+
+    def test_a_tip_needs_a_capsule_and_a_size(self):
+        on_ellipsoid = VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.1]\ntip = 0.1")
+        self.assertEqual(self.refused(on_ellipsoid).field, "volume[0].tip")
+        for tip in ("0", "-1", '"sharp"'):
+            error = self.refused(VALID.replace("b = [-0.5, 0.2, -0.7]", f"b = [-0.5, 0.2, -0.7]\ntip = {tip}"))
+            self.assertEqual(error.field, "volume[2].tip", tip)
+
+    def test_a_tip_that_one_end_swallows_is_refused(self):
+        # The leg is 0.6 long and 0.25 thick: with a tip of 0.9 the ball of the tip holds the
+        # whole leg, and what is left is a ball and not a capsule.
+        error = self.refused(VALID.replace("b = [-0.5, 0.2, -0.7]", "b = [-0.5, 0.2, -0.7]\ntip = 0.9"))
+        self.assertEqual(error.field, "volume[2].tip")
 
     def test_a_creature_has_up_to_nine_bones(self):
         def with_extra(count):
@@ -119,7 +172,6 @@ class Refuse(unittest.TestCase):
         self.assertEqual(self.refused(VALID.replace("size = [2.0, 2.0, 3.0]", "size = [nan, 2.0, 3.0]")).field, "size")
         self.assertEqual(self.refused(VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, inf, 1.1]")).field, "volume[0].radii")
         self.assertEqual(self.refused(VALID.replace("blend = 0.2", 'blend = "soft"')).field, "volume[0].blend")
-        self.assertEqual(self.refused(VALID.replace("studs_per_brick = 0.25", "studs_per_brick = true")).field, "studs_per_brick")
 
     def test_a_flag_that_is_not_true_or_false_names_its_field(self):
         error = self.refused(VALID.replace('pivot = [-0.5, 0.8, -0.7]\nmirror = true', 'pivot = [-0.5, 0.8, -0.7]\nmirror = "no"'))

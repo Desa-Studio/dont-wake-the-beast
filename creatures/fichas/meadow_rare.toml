@@ -5,8 +5,8 @@
 id = "meadow_rare"
 name = "Snorehorn"
 plan = "quadruped"
-# The brick grows with the beast (D95): 65 bricks along its length.
-studs_per_brick = 0.1
+# The ceiling of a Rare (D109).
+triangles = 3000
 size = [2.9, 4.5, 6.5]
 body = [2.4, 3.0, 5.2]
 sleep = "head_on_paws"
