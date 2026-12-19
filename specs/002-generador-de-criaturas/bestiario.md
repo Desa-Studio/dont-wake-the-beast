@@ -13,8 +13,9 @@ Cómo leerlo:
   rareza (D15): la común es algo menor que un personaje y la Legendary llega a dos veces y media.
 - **Brilla:** un solo rasgo por bestia, que se ve también dormida. Despierta, además, los ojos
   (D14).
-- **Duerme:** una de las cuatro posturas (D30): en ovillo, panza arriba, cabeza sobre las patas o
-  de pie.
+- **Duerme:** en la postura del animal real en que se basa, que se nombra (D119, D126). Las
+  filas de Swamp, Canyon y Legendary conservan su postura de antes (D30) hasta que cada una
+  llegue a su segunda puerta.
 - **Forma:** cuadrúpedo, bípedo, reptante o masa sin patas (D26). Las Legendary añaden alas,
   varias cabezas o tentáculos.
 - Los nombres en **negrita** ya existían en el juego (D22). Los de Canyon y los de las tres
@@ -24,10 +25,10 @@ Cómo leerlo:
 
 | Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
 |---|---|---|---|---|---|---|
-| **Meadow Snoozer** | Common | Tejón de madriguera, ancho y de lomo bajo. Hocico corto y chato, garras largas de cavar, máscara oscura en la cara y una franja de pelo erizado por el lomo. | Cuadrúpedo | La franja del lomo, ámbar tenue | En ovillo, con el hocico bajo la cola | 2,8 × 4,5 |
-| **Dandy Dozer** | Uncommon | Liebre grande y huesuda, de patas traseras largas, con una cornamenta corta de la que crecen penachos de diente de león. Orejas largas y rasgadas. | Cuadrúpedo | Los penachos de la cornamenta, blanco verdoso | En ovillo, con la cabeza girada sobre el flanco y las orejas tumbadas | 3,8 × 4,5 |
-| **Snorehorn** | Rare | Jabalí de pradera con cabeza de carnero y joroba de bisonte: un cuerno de ariete que nace de la frente, apunta hacia delante y sube en la punta; colmillos largos hacia arriba; joroba alta cubierta de púas cortas; barba y mechón en el pecho; cuartos traseros estrechos. | Cuadrúpedo | El cuerno, naranja | De bruces: la cabeza entre las patas, la grupa algo levantada y el cuerno clavado en la hierba | 4,5 × 6,5 |
-| **Thundernap** | Epic | Bisonte de tormenta. Hombros enormes, cuartos traseros estrechos, cuernos hacia delante y una melena oscura y pesada. | Cuadrúpedo | Vetas de rayo en la melena, azul eléctrico | De pie, cabeceando hasta casi caerse | 7 × 9 |
+| **Meadow Snoozer** | Common | Tejón de madriguera, ancho y de lomo bajo. Hocico corto y chato, garras largas de cavar, máscara oscura en la cara y una franja de pelo erizado por el lomo. | Cuadrúpedo | La franja del lomo, ámbar tenue | En ovillo, como un tejón en su madriguera, con el hocico bajo la cola | 2,8 × 4,5 |
+| **Dandy Dozer** | Uncommon | Liebre grande y huesuda, de patas traseras largas, con una cornamenta corta de la que crecen penachos de diente de león. Orejas largas y rasgadas. | Cuadrúpedo | Los penachos de la cornamenta, blanco verdoso | Acurrucada como un perro (la foto del usuario), con la cabeza girada sobre el flanco y las orejas tumbadas | 3,8 × 4,5 |
+| **Snorehorn** | Rare | Jabalí de pradera con cabeza de carnero y joroba de bisonte: un cuerno de ariete que nace de la frente, apunta hacia delante y sube en la punta; colmillos largos hacia arriba; joroba alta cubierta de púas cortas; barba y mechón en el pecho; cuartos traseros estrechos. | Cuadrúpedo | El cuerno, naranja | Sobre el vientre, como un jabalí: las patas recogidas, echada sobre una cadera y la mandíbula apoyada en el suelo | 4,5 × 6,5 |
+| **Thundernap** | Epic | Bisonte de tormenta. Hombros enormes, cuartos traseros estrechos, cuernos hacia delante y una melena oscura y pesada. | Cuadrúpedo | Vetas de rayo en la melena, azul eléctrico | Echada sobre el vientre, como un bisonte, con las patas dobladas debajo | 7 × 9 |
 
 ## Swamp · anfibios, reptiles y barro
 
@@ -72,3 +73,6 @@ una bestia más grande que el personaje y cómo cabe en el carro son reglas de l
   de bisonte, barba, cuartos traseros estrechos) y, tras ver raro el cuerno en gancho, el cuerno
   de ariete. Para que se clave en la hierba duerme de bruces: es «cabeza sobre las patas» con
   su propia pose (D107).
+- **2026-12-19 · todas:** el usuario pidió que dormir se vea real («no se ven naturales, sino
+  animaciones sin sentido forzadas») y eligió el animal real como referencia (D119). La Snorehorn
+  pasa a dormir sobre el vientre (D120) y la Thundernap deja de dormir de pie (D126).
