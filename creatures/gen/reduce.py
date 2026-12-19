@@ -1,0 +1,186 @@
+"""From the smooth shells of a creature to the low poly meshes it is seen in.
+
+The ceiling of triangles of the fiche is shared out among its pieces by the skin each one shows,
+and Blender brings every shell down to its share (bpy_reduce.py) in one run. What comes back has
+flat faces: every triangle with three vertices of its own, the normal of its face and one colour.
+"""
+
+from __future__ import annotations
+
+import json
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from . import blender, mesh, smooth
+from .fiche import Fiche
+from .pipeline import Build
+
+# The fewest triangles a piece is given, however little skin it shows.
+MIN_PIECE_TRIS = 24
+# A far mesh gets a fifth of the ceiling of the near pieces, within these two.
+FAR_SHARE, MIN_FAR_TRIS, MAX_FAR_TRIS = 5, 200, 1000
+# The reduction may leave a few triangles joined to nothing else (trial P4). An island of fewer
+# than this many is taken away, unless it is the biggest of its mesh.
+MIN_ISLAND_TRIS = 4
+# The name the reduced meshes of a creature are kept under, beside its pictures.
+FILE = "reduced.npz"
+
+SCRIPT = Path(__file__).with_name("bpy_reduce.py")
+TIMEOUT = 300.0
+FAR_SLEEP, FAR_STAND = "far_sleep", "far_stand"
+_FIELDS = ("positions", "normals", "colors", "uvs", "triangles")
+
+
+@dataclass(frozen=True)
+class Reduced:
+    # By the name of its bone, in the order of the fiche; positions in studs from the pivot.
+    pieces: dict[str, mesh.Mesh]
+    far_sleep: mesh.Mesh  # the whole creature asleep; positions from the fiche's origin
+    far_stand: mesh.Mesh  # the whole creature, standing
+
+
+def _of_piece(name: str) -> str:
+    """The name a piece goes under in a file: no bone can take that of a far mesh."""
+    return f"pieces/{name}"
+
+
+def budgets(build: Build) -> dict[str, int]:
+    """The most triangles of every piece: its share of the fiche's ceiling, by `smooth.area`.
+
+    A piece whose share is under MIN_PIECE_TRIS gets that many, and the rest share out what is
+    left. Shares are rounded down, so they never add up to more than the ceiling: the lowest
+    ceiling a fiche may have is more than the minimum of all the pieces it may have.
+    """
+    areas = {piece.name: smooth.area(piece.shell) for piece in build.pieces}
+    small: set[str] = set()
+    while True:
+        left = build.fiche.triangles - MIN_PIECE_TRIS * len(small)
+        shared = sum(area for name, area in areas.items() if name not in small)
+        under = {
+            name
+            for name, area in areas.items()
+            if name not in small and (shared <= 0.0 or left * area < MIN_PIECE_TRIS * shared)
+        }
+        if not under:
+            break
+        small |= under
+    return {name: MIN_PIECE_TRIS if name in small else int(left * area / shared) for name, area in areas.items()}
+
+
+def far_budget(fiche: Fiche) -> int:
+    """The most triangles of each far mesh of a creature."""
+    return min(MAX_FAR_TRIS, max(MIN_FAR_TRIS, fiche.triangles // FAR_SHARE))
+
+
+def islands(built: mesh.Mesh) -> np.ndarray:
+    """For every triangle, the number of its island: the triangles joined to it, corner to corner.
+
+    Two triangles are joined when they have a corner at the same point: a mesh of flat faces has
+    no shared vertices to tell by.
+    """
+    corners = built.positions[built.triangles].reshape(-1, 3)
+    points, point_of = np.unique(corners, axis=0, return_inverse=True)
+    point_of = point_of.reshape(-1, 3)
+    # Every point starts as its own island and takes the lowest number among the points of its
+    # triangles, over and over, until none changes.
+    island = np.arange(len(points))
+    while True:
+        lowest = island[point_of].min(axis=1)
+        spread = island.copy()
+        np.minimum.at(spread, point_of.reshape(-1), np.repeat(lowest, 3))
+        spread = spread[spread]
+        if np.array_equal(spread, island):
+            return island[point_of[:, 0]]
+        island = spread
+
+
+def without_slivers(built: mesh.Mesh) -> mesh.Mesh:
+    """A mesh without its islands of fewer than MIN_ISLAND_TRIS triangles; the biggest stays."""
+    numbers, of, sizes = np.unique(islands(built), return_inverse=True, return_counts=True)
+    if len(numbers) == 1:
+        return built
+    keep = ((sizes >= MIN_ISLAND_TRIS) | (sizes == sizes.max()))[of.reshape(-1)]
+    corners = built.triangles[keep].reshape(-1)
+    return mesh.Mesh(
+        positions=built.positions[corners],
+        normals=built.normals[corners],
+        colors=built.colors[corners],
+        uvs=built.uvs[corners],
+        triangles=np.arange(len(corners), dtype=np.uint32).reshape(-1, 3),
+    )
+
+
+def _flat(arrays, name: str) -> mesh.Mesh:
+    """A mesh as bpy_reduce.py writes it: rows per corner, three for every triangle."""
+    positions = arrays[f"{name}/positions"].astype(np.float32)
+    return mesh.Mesh(
+        positions=positions,
+        normals=arrays[f"{name}/normals"].astype(np.float32),
+        colors=arrays[f"{name}/colors"].astype(np.uint8),
+        uvs=np.zeros((len(positions), 2), dtype=np.float32),
+        triangles=np.arange(len(positions), dtype=np.uint32).reshape(-1, 3),
+    )
+
+
+def reduce(build: Build) -> Reduced:
+    """Every piece of a build and its two far meshes, each brought down to its budget.
+
+    One run of Blender does them all. BlenderNotFound when there is no Blender, BlenderFailed
+    when the run fails or leaves a mesh out: it gives every mesh or none.
+    """
+    shells = {_of_piece(piece.name): piece.shell for piece in build.pieces}
+    shells[FAR_SLEEP], shells[FAR_STAND] = build.far_sleep, build.far_stand
+    ceilings = {_of_piece(name): share for name, share in budgets(build).items()}
+    ceilings[FAR_SLEEP] = ceilings[FAR_STAND] = far_budget(build.fiche)
+    given = {}
+    for name, shell in shells.items():
+        given[f"{name}/positions"] = shell.positions
+        given[f"{name}/triangles"] = shell.triangles
+        given[f"{name}/colors"] = shell.colors
+    with tempfile.TemporaryDirectory() as tmp:
+        smooth_file, job, low_file = (Path(tmp) / name for name in ("shells.npz", "ceilings.json", "low.npz"))
+        np.savez(smooth_file, **given)
+        job.write_text(json.dumps(ceilings), encoding="utf-8")
+        blender.run(SCRIPT, [str(smooth_file), str(job), str(low_file)], timeout=TIMEOUT, outputs=[low_file])
+        with np.load(low_file) as arrays:
+            missing = [name for name in shells if f"{name}/positions" not in arrays.files]
+            if missing:
+                raise blender.BlenderFailed(f"{SCRIPT.name} left out {', '.join(missing)}")
+            made = {name: without_slivers(_flat(arrays, name)) for name in shells}
+    return Reduced(
+        pieces={piece.name: made[_of_piece(piece.name)] for piece in build.pieces},
+        far_sleep=made[FAR_SLEEP],
+        far_stand=made[FAR_STAND],
+    )
+
+
+def _named(made: Reduced) -> dict[str, mesh.Mesh]:
+    """Every mesh of a creature under the name it has in a file."""
+    found = {_of_piece(name): built for name, built in made.pieces.items()}
+    found[FAR_SLEEP], found[FAR_STAND] = made.far_sleep, made.far_stand
+    return found
+
+
+def save(made: Reduced, path: Path) -> None:
+    """Write the meshes to `path` as they are: `load` gives them back the same."""
+    arrays = {"names": np.asarray(list(made.pieces), dtype=np.str_)}
+    for name, built in _named(made).items():
+        for field in _FIELDS:
+            arrays[f"{name}/{field}"] = getattr(built, field)
+    with open(path, "wb") as handle:
+        np.savez_compressed(handle, **arrays)
+
+
+def load(path: Path) -> Reduced:
+    with np.load(path) as arrays:
+        pieces = [str(name) for name in arrays["names"]]
+        names = [_of_piece(name) for name in pieces] + [FAR_SLEEP, FAR_STAND]
+        made = {name: mesh.Mesh(**{field: arrays[f"{name}/{field}"] for field in _FIELDS}) for name in names}
+    return Reduced(
+        pieces={name: made[_of_piece(name)] for name in pieces},
+        far_sleep=made[FAR_SLEEP],
+        far_stand=made[FAR_STAND],
+    )
