@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from gen import asleep, clips, mesh, pipeline, smooth
+from gen import asleep, clips, mesh, pipeline, sculpt, smooth
 from gen.fiche import Asleep, Bend, Fiche, Joint
 from gen.grid import Grid
 
@@ -65,6 +65,11 @@ def centres(grid: Grid) -> np.ndarray:
     shape = grid.occ.shape
     axes = [(np.arange(shape[i]) + 0.5 - grid.origin[i]) * grid.studs_per_brick for i in range(3)]
     return np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1)
+
+
+def far_cells(fiche: Fiche) -> sculpt.Sculpt:
+    """The creature lying, in cells FAR times bigger: the ones its far mesh is made of."""
+    return sculpt.sculpt(asleep.rig(fiche), pose=asleep.matrices(fiche), coarse=FAR, ground=asleep.GROUND)
 
 
 def flat_on_the_ground(made: smooth.Shell) -> tuple[np.ndarray, np.ndarray]:
@@ -245,27 +250,46 @@ class Lie(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(float(made.positions[:, 1].min()), 0.0)
 
-    def test_the_flat_faces_are_where_it_rests(self):
-        lying = asleep.lie(quadruped(ASLEEP), FAR)
-        side = lying.grid.studs_per_brick
-        # The cells of the lowest layer of the grid touch the ground: each rests on its face.
-        touching = int(lying.grid.occ[:, 0, :].sum())
-        self.assertGreater(touching, 0)
-        self.assertAlmostEqual(lying.rests, touching * side * side)
-        # The flat faces of the mesh are under those cells, and are fewer: at the rim the skin is
-        # round, and the corners of a cell there go up onto it.
-        _, corners = flat_on_the_ground(lying.body)
-        under = np.floor(corners.mean(axis=1) / side + np.asarray(lying.grid.origin)).astype(int)
-        self.assertTrue(lying.grid.occ[under[:, 0], 0, under[:, 2]].all())
-        twice = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
-        area = float(np.linalg.norm(twice, axis=1).sum() / 2.0)
-        self.assertGreater(area, 0.0)
-        self.assertLess(area, lying.rests)
-        # Nothing of it is in the air, and it lies on more than a tenth of what it takes up.
+    def test_it_rests_on_the_far_cells_that_touch_the_ground(self):
+        fiche = quadruped(ASLEEP)
+        lying = asleep.lie(fiche, FAR)
+        near, far = lying.grid, far_cells(fiche)
+        self.assertEqual(far.studs_per_brick, FAR * near.studs_per_brick)
+        # The cells of the lowest layer of a grid touch the ground: each rests on its face. They
+        # are counted on the far cells, as what the ground cut is: 20 of them, of 0.375 studs.
+        touching = int(far.occ[:, 0, :].sum())
+        self.assertEqual(touching, 20)
+        self.assertAlmostEqual(lying.rests, touching * far.studs_per_brick**2)
+        self.assertAlmostEqual(lying.rests, 2.8125)
+        # The cells of the near level are not the measure: of those, 82 touch it.
+        on_near = int(near.occ[:, 0, :].sum()) * near.studs_per_brick**2
+        self.assertEqual(int(near.occ[:, 0, :].sum()), 82)
+        self.assertNotAlmostEqual(lying.rests, on_near)
+        self.assertAlmostEqual(asleep.lie(fiche, 1).rests, on_near)
+        # It lies on more than a tenth of what it takes up.
+        self.assertGreater(lying.rests, 0.1 * lying.footprint[0] * lying.footprint[1])
+
+    def test_the_flat_faces_are_under_the_cells_it_rests_on(self):
+        fiche = quadruped(ASLEEP)
+        lying = asleep.lie(fiche, FAR)
+        # The flat faces of each mesh are under the cells of its grid that touch the ground, and
+        # are fewer: at the rim the skin is round, and the corners of a cell there go up onto it.
+        for name, made, occ, side, origin in (
+            ("body", lying.body, lying.grid.occ, lying.grid.studs_per_brick, lying.grid.origin),
+            ("far", lying.far, (far := far_cells(fiche)).occ, far.studs_per_brick, far.origin),
+        ):
+            with self.subTest(name):
+                _, corners = flat_on_the_ground(made)
+                under = np.floor(corners.mean(axis=1) / side + np.asarray(origin)).astype(int)
+                self.assertTrue(occ[under[:, 0], 0, under[:, 2]].all())
+                twice = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+                area = float(np.linalg.norm(twice, axis=1).sum() / 2.0)
+                self.assertGreater(area, 0.0)
+                self.assertLess(area, float(occ[:, 0, :].sum()) * side * side)
+        # Nothing of it is in the air, and its box is the one of its near mesh.
         self.assertEqual(lying.adrift, 0)
         low, high = box(lying.body)
         self.assertTrue(np.allclose(lying.footprint, (high[0] - low[0], high[2] - low[2])))
-        self.assertGreater(lying.rests, 0.1 * lying.footprint[0] * lying.footprint[1])
 
     def test_a_hoof_cut_off_by_the_ground_still_lies_there(self):
         lying = asleep.lie(buried_leg(), FAR)

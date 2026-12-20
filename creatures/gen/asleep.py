@@ -43,8 +43,8 @@ class Lying:
     grid: Grid  # its cells of the near level; its bones are the joints
     snout: Vec3 | None  # where the posture leaves the point `snout` of the fiche
     sunk: float  # the share of its cells the ground cut away, from 0 to 1, counted on far cells
-    adrift: int  # cells of the groups that do not reach the ground
-    rests: float  # square studs of the cells that touch the ground
+    adrift: int  # cells of the near level in the groups that do not reach the ground
+    rests: float  # square studs of the cells that touch the ground, counted on far cells as `sunk`
     footprint: tuple[float, float]  # how wide and how long its box is, in studs
 
 
@@ -186,7 +186,8 @@ def lie(fiche: Fiche, coarse: int) -> Lying:
         snout=snout,
         sunk=float(under.sum() / whole.occ.sum()),
         adrift=int(grid.occ.sum() - _grounded(grid.occ).sum()),
-        # The grid starts on the ground: its lowest layer is the cells that touch it.
-        rests=float(grid.occ[:, 0, :].sum() * grid.studs_per_brick**2),
+        # The grid starts on the ground: its lowest layer is the cells that touch it. The far
+        # one, as for `sunk`: the two are measured on the same cells.
+        rests=float(far_grid.occ[:, 0, :].sum() * far_grid.studs_per_brick**2),
         footprint=(float(spans[0]), float(spans[2])),
     )
