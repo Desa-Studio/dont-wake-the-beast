@@ -9,8 +9,9 @@ from pathlib import Path
 
 import numpy as np
 
-from gen import fiche, mesh, pipeline, reduce, smooth
+from gen import fiche, mesh, pipeline, reduce, sculpt, smooth
 from gen.fiche import Bone, Fiche, Material, Volume
+from gen.grid import painted
 
 # The creatures of the tests are small on purpose: a few bricks are quick to build and easy to
 # reason about. A fiche that is loaded gets this many cells along its longest side, and not the
@@ -301,19 +302,27 @@ def fiche_of(volumes, bones=(Bone("Body", None, (0.0, 1.0, 0.0), False),), studs
     )  # fmt: skip
 
 
+def groups(occ: np.ndarray) -> int:
+    """How many groups of bricks joined by faces there are."""
+    left = occ.copy()
+    count = 0
+    while left.any():
+        count += 1
+        stack = [tuple(np.argwhere(left)[0])]
+        left[stack[0]] = False
+        while stack:
+            at = stack.pop()
+            for axis in range(3):
+                for step in (-1, 1):
+                    near = list(at)
+                    near[axis] += step
+                    if 0 <= near[axis] < left.shape[axis] and left[tuple(near)]:
+                        left[tuple(near)] = False
+                        stack.append(tuple(near))
+    return count
+
+
 def grid_from(made_fiche: Fiche, pose=None):
     """The painted grid of a fiche, with every brick on its bone; in a pose, if one is given."""
-    from gen import bones, paint, sculpt
-    from gen.grid import Grid
-
     made = sculpt.sculpt(made_fiche, pose=pose)
-    color, palette = paint.paint(made_fiche, made)
-    return Grid(
-        occ=made.occ,
-        color=color,
-        bone=bones.assign(made_fiche, made),
-        palette=palette,
-        bones=tuple(bone.name for bone in made_fiche.bones),
-        studs_per_brick=made.studs_per_brick,
-        origin=made.origin,
-    ), made
+    return painted(made_fiche, made), made

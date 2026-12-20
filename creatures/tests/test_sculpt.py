@@ -6,27 +6,16 @@ import numpy as np
 from gen import sculpt
 from gen.fiche import Bone
 
-from .helpers import fiche_of, quadruped, vol
+from .helpers import fiche_of, groups, quadruped, vol
 
 
-def groups(occ: np.ndarray) -> int:
-    """How many groups of bricks joined by faces there are."""
-    left = occ.copy()
-    count = 0
-    while left.any():
-        count += 1
-        stack = [tuple(np.argwhere(left)[0])]
-        left[stack[0]] = False
-        while stack:
-            at = stack.pop()
-            for axis in range(3):
-                for step in (-1, 1):
-                    near = list(at)
-                    near[axis] += step
-                    if 0 <= near[axis] < left.shape[axis] and left[tuple(near)]:
-                        left[tuple(near)] = False
-                        stack.append(tuple(near))
-    return count
+# A ground 100 studs to each side: a cut that takes away everything under y = 0.
+GROUND = vol("ground", shape="box", a=(0.0, -50.0, 0.0), radii=(100.0, 50.0, 100.0), cut=True)
+
+
+def where(made: sculpt.Sculpt) -> list:
+    """Where the bricks of a sculpt are, in studs: grids of other sizes compare by it."""
+    return np.round(sculpt.centres(made)[made.occ], 4).tolist()
 
 
 def turn_x(degrees: float, pivot) -> np.ndarray:
@@ -92,9 +81,6 @@ class Sculpt(unittest.TestCase):
         plain = sculpt.sculpt(fiche_of([vol("ball")]))
         made = sculpt.sculpt(fiche_of([vol("ball"), vol("patch", a=(0.0, 2.0, 0.0), radii=(0.6, 0.6, 0.6), paint=True)]))
         # The grid grows to hold the patch, so the bricks are compared by where they are.
-        def where(sculpted):
-            return np.round(sculpt.centres(sculpted)[sculpted.occ], 4).tolist()
-
         self.assertEqual(where(made), where(plain))
         self.assertTrue((made.paint[made.occ] == 1).any())
         self.assertTrue((made.paint[made.occ] == -1).any())
@@ -198,6 +184,60 @@ class Sculpt(unittest.TestCase):
         coarse = sculpt.sculpt(fiche_of([vol("ball")]), coarse=2)
         self.assertEqual(coarse.studs_per_brick, 2 * fine.studs_per_brick)
         self.assertAlmostEqual(fine.occ.sum() / coarse.occ.sum(), 8.0, delta=2.0)
+
+    def test_the_ground_is_left_out_of_the_box_of_the_grid(self):
+        # A ball let half a stud into the ground.
+        ball = vol("ball", a=(0.0, 0.5, 0.0))
+        alone = sculpt.sculpt(fiche_of([ball]))
+        made = sculpt.sculpt(fiche_of([ball, GROUND]), ground="ground")
+        # The ground, 100 studs to each side, makes the grid no wider and no longer.
+        self.assertEqual((made.occ.shape[0], made.occ.shape[2]), (alone.occ.shape[0], alone.occ.shape[2]))
+        self.assertEqual((made.origin[0], made.origin[2]), (alone.origin[0], alone.origin[2]))
+        # It starts at the ground and ends where the grid of the ball alone does.
+        self.assertEqual(made.origin[1], 0.0)
+        self.assertEqual(made.occ.shape[1], alone.occ.shape[1] - alone.origin[1])
+        # No brick is under the ground, and over it the bricks are those of the ball.
+        centres = sculpt.centres(alone)
+        self.assertTrue((alone.occ & (centres[..., 1] < 0.0)).any())
+        self.assertGreater(float(sculpt.centres(made)[made.occ][:, 1].min()), 0.0)
+        self.assertEqual(where(made), np.round(centres[alone.occ & (centres[..., 1] > 0.0)], 4).tolist())
+        # The ball rests on the ground: the lowest layer of the grid has bricks.
+        self.assertTrue(made.occ[:, 0, :].any())
+
+    def test_a_ground_that_is_not_a_volume_is_an_error(self):
+        with self.assertRaises(ValueError) as caught:
+            sculpt.sculpt(fiche_of([vol("ball")]), ground="ground")
+        self.assertIn("ground", str(caught.exception))
+
+    def test_with_a_ground_nothing_loose_is_taken_away(self):
+        ball = vol("ball", a=(0.0, 0.5, 0.0), radii=(0.8, 0.8, 0.8))
+        crumb = vol("crumb", a=(0.0, 0.2, 3.0), radii=(0.3, 0.3, 0.3))
+        # Without a ground the crumb is loose and goes.
+        self.assertGreater(sculpt.sculpt(fiche_of([ball, crumb])).removed, 0)
+        made = sculpt.sculpt(fiche_of([ball, crumb, GROUND]), ground="ground")
+        self.assertEqual(made.removed, 0)
+        self.assertEqual(groups(made.occ), 2)
+        on_the_ground = sculpt.sculpt(fiche_of([crumb, GROUND]), ground="ground")
+        self.assertEqual(int((made.occ & (made.owner == 1)).sum()), int(on_the_ground.occ.sum()))
+
+    def test_a_ground_with_nothing_over_it_gives_a_grid_without_bricks(self):
+        made = sculpt.sculpt(fiche_of([vol("ball", a=(0.0, -3.0, 0.0)), GROUND]), ground="ground")
+        self.assertGreater(made.occ.size, 0)
+        self.assertFalse(made.occ.any())
+
+    def test_the_grid_holds_a_volume_its_pose_makes_bigger(self):
+        # Twice as tall about its centre, and the pose turns it too: its tall axis lies along z.
+        grow = np.diag([1.0, 2.0, 1.0, 1.0])
+        grow[1, 3] = -1.0
+        pose = {"Body": turn_x(90.0, (0.0, 1.0, 0.0)) @ grow}
+        rest, posed = sculpt.sculpt(fiche_of([vol("ball")])), sculpt.sculpt(fiche_of([vol("ball")]), pose=pose)
+        self.assertAlmostEqual(posed.occ.sum() / rest.occ.sum(), 2.0, delta=0.1)
+        centres = sculpt.centres(posed)[posed.occ]
+        self.assertAlmostEqual(float(centres[:, 2].max() - centres[:, 2].min()), 4.0, delta=2 * posed.studs_per_brick)
+        # Not one brick is cut short by the edge of the grid.
+        for axis in range(3):
+            edges = np.moveaxis(posed.occ, axis, 0)
+            self.assertFalse(edges[0].any() or edges[-1].any())
 
     def test_the_origin_is_the_ground_under_the_middle(self):
         made = sculpt.sculpt(fiche_of([vol("ball")]))

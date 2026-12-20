@@ -367,6 +367,29 @@ class Refuse(unittest.TestCase):
             with self.subTest(case):
                 self.assertEqual(self.refused(bent("ArmL", how)).field, field)
 
+    def test_the_ground_is_no_name_for_a_joint_nor_for_a_volume_of_a_sleeping_fiche(self):
+        # Sculpted asleep, the creature has the ground for a bone and for a volume, by that name.
+        self.assertEqual(fiche.GROUND, "Ground")
+        cases = {
+            "the root": (ASLEEP.replace("Trunk", "Ground"), "asleep.joint[0].name"),
+            "a joint that hangs from another": (
+                swap(ASLEEP, 'name = "Head"\nparent = "Trunk"', 'name = "Ground"\nparent = "Trunk"')
+                .replace('asleep = "Head"', 'asleep = "Ground"'),
+                "asleep.joint[1].name",
+            ),
+            "a volume": (swap(ASLEEP, 'name = "torso"\n', 'name = "Ground"\n'), "volume[0].name"),
+        }
+        for case, (text, field) in cases.items():
+            with self.subTest(case):
+                error = self.refused(text)
+                self.assertEqual(error.field, field)
+                self.assertIn("Ground", str(error))
+        with self.subTest("a mirrored joint is not the ground: it is GroundL and GroundR"):
+            sided = load_text(ASLEEP.replace("Thigh", "Ground"))
+            self.assertEqual([joint.name for joint in sided.asleep.joints][-2:], ["GroundL", "GroundR"])
+        with self.subTest("a fiche without a sculpting skeleton is not sculpted on a ground"):
+            self.assertEqual(load_text(swap(VALID, 'name = "torso"\n', 'name = "Ground"\n')).volumes[0].name, "Ground")
+
     def test_a_volume_without_its_joint_is_named(self):
         error = self.refused(swap(ASLEEP, 'name = "torso"\nasleep = "Trunk"\n', 'name = "torso"\n'))
         self.assertEqual(error.field, "volume[0].asleep")

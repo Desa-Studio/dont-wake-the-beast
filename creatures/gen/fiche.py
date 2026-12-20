@@ -28,6 +28,9 @@ SHAPES = ("ellipsoid", "capsule", "box")
 ROOT = "Body"
 # The bone of the eyes. Asleep they are shut: its volumes are left out of the sleeping body.
 EYES = "Eyes"
+# The ground the sleeping body is cut flat at: sculpted, it is a bone and a volume of its own by
+# this name, so no joint and no volume of a fiche with a sculpting skeleton may take it.
+GROUND = "Ground"
 # The sides a creature may lie on, and the axes a joint of its sleeping posture may turn about.
 SIDES = ("left", "right")
 AXES = ("x", "y", "z")
@@ -313,6 +316,8 @@ def _joints(tables) -> tuple[Joint, ...]:
                 raise FicheError(where + "parent", f"{parent_name} is not a joint declared before {name}")
             if name + side in names:
                 raise FicheError(where + "name", f"{name + side} is there twice")
+            if name + side == GROUND:
+                raise FicheError(where + "name", f"{GROUND} is the ground the sleeping body lies on, not a joint")
             names.add(name + side)
             found.append(Joint(name + side, parent_name, _mirrored(pivot) if side == "R" else pivot))
     roots = [joint.name for joint in found if joint.parent is None]
@@ -442,6 +447,9 @@ def _volumes(
             side_bone = bone + side if bone + side in bone_names else bone
             if side_bone not in bone_names:
                 raise FicheError(where + "bone", f"{side_bone} is not a bone of this fiche")
+            if name + side == GROUND and joints is not None:
+                raise FicheError(where + "name", f"{GROUND} is the ground the sleeping body lies on, not a volume: "
+                                 "in a fiche with [asleep] it needs another name")  # fmt: skip
             if side_bone == EYES and joints is not None:
                 if "asleep" in table:
                     raise FicheError(where + "asleep", f"a volume of the bone {EYES} takes no joint: asleep the "

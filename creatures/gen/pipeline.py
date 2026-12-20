@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from . import bones, clips, paint, sculpt, smooth
+from . import asleep, bones, clips, sculpt, smooth
 from .fiche import Fiche
-from .grid import Grid
+from .grid import Grid, painted
 
 # The far level is sculpted again with bricks this many times bigger (decision D76).
 FAR_COARSE = 2
@@ -17,37 +17,36 @@ class Build:
     fiche: Fiche
     grid: Grid  # standing, at rest
     pieces: tuple[bones.Piece, ...]
-    far_sleep: smooth.Shell  # the whole creature asleep; positions from the fiche's origin
+    # The creature lying asleep, sculpted whole in the posture of its fiche; None for a fiche
+    # without a sculpting skeleton, whose creature sleeps with its pieces.
+    lying: asleep.Lying | None
+    # The whole creature asleep; positions from the fiche's origin. The far mesh of `lying`, or
+    # without it the pieces as the first key of the clip Sleep leaves them.
+    far_sleep: smooth.Shell
     far_stand: smooth.Shell  # the whole creature, standing
     clips: dict[str, clips.Clip]
     removed: int  # loose bricks the sculpt took away
 
 
-def _grid(fiche: Fiche, made: sculpt.Sculpt) -> Grid:
-    color, palette = paint.paint(fiche, made)
-    return Grid(
-        occ=made.occ,
-        color=color,
-        bone=bones.assign(fiche, made),
-        palette=palette,
-        bones=tuple(bone.name for bone in fiche.bones),
-        studs_per_brick=made.studs_per_brick,
-        origin=made.origin,
-    )
+def _far_sleep(fiche: Fiche, sleep: clips.Clip) -> smooth.Shell:
+    """The far mesh asleep of a creature that sleeps with its pieces."""
+    pose = clips.pose_at(fiche, sleep, 0.0)
+    far = painted(fiche, sculpt.sculpt(fiche, pose=pose, coarse=FAR_COARSE))
+    return smooth.shell(fiche, far, far.occ, pose=pose)
 
 
 def build(fiche: Fiche) -> Build:
     made = sculpt.sculpt(fiche)
-    grid = _grid(fiche, made)
+    grid = painted(fiche, made)
     animations = clips.make(fiche)
-    asleep = clips.pose_at(fiche, animations["Sleep"], 0.0)
-    far_sleep = _grid(fiche, sculpt.sculpt(fiche, pose=asleep, coarse=FAR_COARSE))
-    far_stand = _grid(fiche, sculpt.sculpt(fiche, coarse=FAR_COARSE))
+    lying = asleep.lie(fiche, FAR_COARSE) if fiche.asleep is not None else None
+    far_stand = painted(fiche, sculpt.sculpt(fiche, coarse=FAR_COARSE))
     return Build(
         fiche=fiche,
         grid=grid,
         pieces=bones.pieces(fiche, grid),
-        far_sleep=smooth.shell(fiche, far_sleep, far_sleep.occ, pose=asleep),
+        lying=lying,
+        far_sleep=lying.far if lying is not None else _far_sleep(fiche, animations["Sleep"]),
         far_stand=smooth.shell(fiche, far_stand, far_stand.occ),
         clips=animations,
         removed=made.removed,

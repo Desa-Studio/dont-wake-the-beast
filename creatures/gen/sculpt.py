@@ -26,7 +26,7 @@ class Sculpt:
     paint: np.ndarray  # int16: the last painting volume that holds its centre, or -1
     origin: Vec3  # the point of the grid, in bricks, that is the fiche's origin
     studs_per_brick: float
-    removed: int  # loose bricks taken away
+    removed: int  # loose bricks taken away; always 0 over a ground, where nothing is loose
 
 
 def _distance(volume: Volume, points: np.ndarray) -> np.ndarray:
@@ -178,24 +178,41 @@ def field(fiche: Fiche, points: np.ndarray, pose: dict[str, np.ndarray] | None =
     return _shape(fiche, points, _moves(fiche, pose))[0]
 
 
-def sculpt(fiche: Fiche, pose: dict[str, np.ndarray] | None = None, coarse: int = 1) -> Sculpt:
+def sculpt(
+    fiche: Fiche, pose: dict[str, np.ndarray] | None = None, coarse: int = 1, ground: str | None = None
+) -> Sculpt:
     """The bricks of a creature.
 
-    `pose` moves each bone's volumes by a 4 x 4 matrix in studs before the bricks are decided.
-    `coarse` multiplies the side of a brick: 2 gives the far level.
+    `pose` moves each bone's volumes by a 4 x 4 matrix in studs before the bricks are decided; it
+    may also scale them. `coarse` multiplies the side of a brick: 2 gives the far level.
+
+    `ground` names the volume that cuts and is the ground the creature lies on. It does not count
+    for the box of the grid, which then starts at y = 0: its lowest layer is the bricks that touch
+    the ground. And nothing loose is taken away: a hoof whose leg is under the ground still lies
+    there.
     """
     side = fiche.studs_per_brick * coarse
     moves = _moves(fiche, pose)
+    if ground is not None and all(volume.name != ground for volume in fiche.volumes):
+        raise ValueError(f"{fiche.id} has no volume {ground} to be its ground")
 
     low, high = np.full(3, np.inf), np.full(3, -np.inf)
     for volume, move in zip(fiche.volumes, moves):
+        if volume.name == ground:
+            continue
         centre, radius = _reach(volume)
         centre = (move @ np.append(centre, 1.0))[:3]
+        # A move that scales the volume stretches its ball by at most the greatest of its scales.
+        radius *= float(np.linalg.norm(move[:3, :3], ord=2))
         low, high = np.minimum(low, centre - radius), np.maximum(high, centre + radius)
     # Symmetric about x = 0, with a free brick on every side.
     half = math.ceil(max(abs(low[0]), abs(high[0])) / side) + 1
     first = [-half, math.floor(low[1] / side) - 1, math.floor(low[2] / side) - 1]
-    shape = (2 * half, math.ceil(high[1] / side) + 1 - first[1], math.ceil(high[2] / side) + 1 - first[2])
+    top = math.ceil(high[1] / side) + 1
+    if ground is not None:
+        # Under the ground there is nothing: the grid starts on it, and has a layer at the least.
+        first[1], top = 0, max(top, 1)
+    shape = (2 * half, top - first[1], math.ceil(high[2] / side) + 1 - first[2])
     origin = (float(-first[0]), float(-first[1]), float(-first[2]))
 
     blank = Sculpt(np.zeros(shape, dtype=bool), None, None, origin, side, 0)
@@ -204,7 +221,7 @@ def sculpt(fiche: Fiche, pose: dict[str, np.ndarray] | None = None, coarse: int 
     total, solid, distance = _shape(fiche, points, moves)
 
     occ = (total < 0).reshape(shape)
-    kept = _largest(occ) if occ.any() else occ
+    kept = _largest(occ) if occ.any() and ground is None else occ
     removed = int(occ.sum() - kept.sum())
 
     nearest = np.argmin(np.stack([d for _, d in solid]), axis=0)
