@@ -26,6 +26,11 @@ PLANS: dict[str, tuple[str, ...]] = {
 POSTURES = ("curl", "belly_up", "head_on_paws", "standing")
 SHAPES = ("ellipsoid", "capsule", "box")
 ROOT = "Body"
+# The bone of the eyes. Asleep they are shut: its volumes are left out of the sleeping body.
+EYES = "Eyes"
+# The sides a creature may lie on, and the axes a joint of its sleeping posture may turn about.
+SIDES = ("left", "right")
+AXES = ("x", "y", "z")
 # A material is one colour, so the colours of a creature are its materials.
 MAX_BONES, MAX_GLOW, MAX_COLORS = 9, 2, 16
 # The cells of the grid along the longest side of `size`, whatever the creature measures.
@@ -37,13 +42,18 @@ MIN_TRIS, MAX_TRIS = 500, 8000
 _VOXEL = "studs_per_brick"
 
 _TOP = {"id", "name", "plan", "triangles", "size", "body", "sleep", "sleep_pose",
-        "materials", "bone", "volume", "points"}  # fmt: skip
+        "materials", "bone", "volume", "points", "asleep"}  # fmt: skip
 # How far a rigid piece may turn on its joint, in degrees, before its cut shows.
 MAX_TURN = 75.0
 _MATERIAL = {"main", "glow"}
 _BONE = {"name", "parent", "pivot", "glow", "mirror", "joint", "glow_level"}
-_VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror", "tip"}
-_POINT = {"bone", "at"}
+_VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror", "tip",
+           "asleep"}  # fmt: skip
+_POINT = {"bone", "at", "asleep"}
+_ASLEEP = {"copies", "side", "joint", "pose"}
+_JOINT = {"name", "parent", "pivot", "mirror"}
+_ANGLES, _SHIFTS, _SCALES = ("rx", "ry", "rz"), ("tx", "ty", "tz"), ("sx", "sy", "sz")
+_BEND = {*_ANGLES, *_SHIFTS, *_SCALES, "turns"}
 
 
 class FicheError(ValueError):
@@ -87,6 +97,38 @@ class Volume:
     # The radius of a capsule at `b`, when it is not the one at `a`: it tapers, or widens, from
     # one end to the other. None is a capsule as thick all along, and any other shape.
     tip: float | None = None
+    # The joint of the sculpting skeleton it hangs from asleep. None in a fiche without that
+    # skeleton, and on the bone of the eyes, which the sleeping body leaves out.
+    asleep: str | None = None
+
+
+@dataclass(frozen=True)
+class Joint:
+    """A joint of the sculpting skeleton: asleep, the creature is sculpted whole, bent at these."""
+
+    name: str
+    parent: str | None  # only the root has none
+    pivot: Vec3
+
+
+@dataclass(frozen=True)
+class Bend:
+    """How the sleeping posture leaves a joint: turned about its pivot, shifted and scaled."""
+
+    # (axis, degrees), in the order the turns are made, each about an axis of the parent.
+    turns: tuple[tuple[str, float], ...] = ()
+    shift: Vec3 = (0.0, 0.0, 0.0)  # in studs
+    scale: Vec3 = (1.0, 1.0, 1.0)  # a soft part that flattens under its weight
+
+
+@dataclass(frozen=True)
+class Asleep:
+    """The creature asleep: a skeleton with more joints than it has bones, and its posture."""
+
+    copies: str  # the animal and the behaviour the posture copies; the sheet shows it
+    side: str  # "left" or "right": the side it lies on
+    joints: tuple[Joint, ...]  # every parent before its children
+    pose: dict[str, Bend]  # only the joints the posture moves
 
 
 @dataclass(frozen=True)
@@ -112,6 +154,11 @@ class Fiche:
     # 1, and at 0 the game draws it like any other piece, without glow. The meshes do not change
     # with it, so neither does the creature's identity.
     glow_level: dict[str, float] = dataclasses.field(default_factory=dict)
+    # The sculpting skeleton and the posture the creature sleeps in. None is a fiche of before
+    # there was one: its creature sleeps with its pieces, turned as `sleep` and `sleep_pose` say.
+    asleep: Asleep | None = None
+    # The joint of that skeleton each point hangs from; empty without `asleep`.
+    points_asleep: dict[str, str] = dataclasses.field(default_factory=dict)
 
     def bone_index(self, name: str) -> int:
         return next(index for index, bone in enumerate(self.bones) if bone.name == name)
@@ -244,7 +291,114 @@ def _bones(tables, plan: str) -> tuple[tuple[Bone, ...], dict[str, float]]:
     return tuple(found), glow_level
 
 
-def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -> tuple[Volume, ...]:
+def _joints(tables) -> tuple[Joint, ...]:
+    """The joints of the sculpting skeleton, every one after its parent."""
+    if not isinstance(tables, list) or not tables:
+        raise FicheError("asleep.joint", "a sculpting skeleton needs joints")
+    found: list[Joint] = []
+    names: set[str] = set()
+    for index, table in enumerate(tables):
+        where = f"asleep.joint[{index}]."
+        _keys(table, _JOINT, where)
+        name = _word(_need(table, "name", where), where + "name")
+        pivot = _vec3(_need(table, "pivot", where), where + "pivot")
+        parent = table.get("parent")
+        if parent is not None:
+            _word(parent, where + "parent")
+        sides = ("L", "R") if _flag(table, "mirror", where) else ("",)
+        for side in sides:
+            # As with the bones: a mirrored joint hangs from the joint of its own side.
+            parent_name = parent + side if parent is not None and parent + side in names else parent
+            if parent_name is not None and parent_name not in names:
+                raise FicheError(where + "parent", f"{parent_name} is not a joint declared before {name}")
+            if name + side in names:
+                raise FicheError(where + "name", f"{name + side} is there twice")
+            names.add(name + side)
+            found.append(Joint(name + side, parent_name, _mirrored(pivot) if side == "R" else pivot))
+    roots = [joint.name for joint in found if joint.parent is None]
+    if len(roots) != 1:
+        raise FicheError("asleep.joint", f"one joint, the root, has no parent, and these have none: {roots}")
+    return tuple(found)
+
+
+def _three(table: dict, keys: tuple[str, str, str], default: float, where: str) -> Vec3:
+    x, y, z = (_number(table.get(key, default), where + key) for key in keys)
+    return (x, y, z)
+
+
+def _bend(table, where: str) -> Bend:
+    """How a joint is left in the sleeping posture. It may turn past MAX_TURN: nothing here is rigid."""
+    _keys(table, _BEND, where)
+    angles = [key for key in _ANGLES if key in table]
+    turns: list[tuple[str, float]] = []
+    if "turns" in table:
+        if angles:
+            raise FicheError(where + "turns", f"a joint turns by rx, ry and rz or by `turns`, not by both: {angles[0]}")
+        if not isinstance(table["turns"], list):
+            raise FicheError(where + "turns", f'must be a list of turns like [["y", 60.0]], got {table["turns"]!r}')
+        for turn in table["turns"]:
+            if not isinstance(turn, list) or len(turn) != 2 or turn[0] not in AXES or not _is_number(turn[1]):
+                raise FicheError(where + "turns", f'a turn is an axis of {AXES} and its degrees, got {turn!r}')
+            turns.append((turn[0], float(turn[1])))
+    elif angles:
+        # The turn of `clips._turn`: about z first, then about y, then about x.
+        rx, ry, rz = _three(table, _ANGLES, 0.0, where)
+        turns = [("z", rz), ("y", ry), ("x", rx)]
+    scale = _three(table, _SCALES, 1.0, where)
+    for key, value in zip(_SCALES, scale):
+        if value <= 0:
+            raise FicheError(where + key, f"must be greater than 0, got {value:g}")
+    return Bend(tuple(turns), _three(table, _SHIFTS, 0.0, where), scale)
+
+
+def _asleep(table) -> Asleep:
+    """The sculpting skeleton of the fiche and the posture its creature sleeps in."""
+    if not isinstance(table, dict):
+        raise FicheError("asleep", f"must be the table [asleep], got {table!r}")
+    _keys(table, _ASLEEP, "asleep.")
+    copies = _need(table, "copies", "asleep.")
+    if not isinstance(copies, str) or not copies.strip():
+        raise FicheError("asleep.copies", f"must say the animal and the behaviour the posture copies, got {copies!r}")
+    side = _need(table, "side", "asleep.")
+    if side not in SIDES:
+        raise FicheError("asleep.side", f"must be one of {SIDES}, the side the creature lies on, got {side!r}")
+    joints = _joints(table.get("joint"))
+    names = {joint.name for joint in joints}
+    bends = table.get("pose", {})
+    if not isinstance(bends, dict):
+        raise FicheError("asleep.pose", f"must be a table for each joint the posture moves, got {bends!r}")
+    pose: dict[str, Bend] = {}
+    for joint, bend in bends.items():
+        if joint not in names:
+            # Asleep the two sides seldom lie alike: a mirrored joint has no posture for both.
+            sided = f": mirrored, it is {joint}L and {joint}R" if joint + "L" in names else ""
+            raise FicheError(f"asleep.pose.{joint}", f"{joint} is not a joint of this fiche{sided}")
+        if not isinstance(bend, dict):
+            raise FicheError(f"asleep.pose.{joint}", f"must be a table, got {bend!r}")
+        pose[joint] = _bend(bend, f"asleep.pose.{joint}.")
+    return Asleep(copies, side, joints, pose)
+
+
+def _joint_of(table: dict, where: str, joints: set[str] | None, side: str = "") -> str | None:
+    """The joint a volume or a point says it hangs from asleep. `joints` is None without [asleep]."""
+    if joints is None:
+        if "asleep" in table:
+            raise FicheError(where + "asleep", "names a joint, and this fiche has no [asleep] to declare it")
+        return None
+    if "asleep" not in table:
+        raise FicheError(where + "asleep", "is missing: in a fiche with [asleep] it says the joint this hangs from")
+    joint = _word(table["asleep"], where + "asleep")
+    # As with the bones: what is mirrored hangs from the joint of its own side.
+    joint = joint + side if joint + side in joints else joint
+    if joint not in joints:
+        raise FicheError(where + "asleep", f"{joint} is not a joint of this fiche")
+    return joint
+
+
+def _volumes(
+    tables, bones: tuple[Bone, ...], materials: tuple[Material, ...], joints: set[str] | None
+) -> tuple[Volume, ...]:
+    """The volumes of the fiche. `joints` are the names of its sculpting skeleton; None without [asleep]."""
     if not isinstance(tables, list) or not tables:
         raise FicheError("volumes", "a creature needs volumes")
     bone_names = {bone.name for bone in bones}
@@ -288,6 +442,13 @@ def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -
             side_bone = bone + side if bone + side in bone_names else bone
             if side_bone not in bone_names:
                 raise FicheError(where + "bone", f"{side_bone} is not a bone of this fiche")
+            if side_bone == EYES and joints is not None:
+                if "asleep" in table:
+                    raise FicheError(where + "asleep", f"a volume of the bone {EYES} takes no joint: asleep the "
+                                     "eyes are shut, and the sleeping body leaves it out")  # fmt: skip
+                joint = None
+            else:
+                joint = _joint_of(table, where, joints, side)
             right = side == "R"
             found.append(
                 Volume(
@@ -302,6 +463,7 @@ def _volumes(tables, bones: tuple[Bone, ...], materials: tuple[Material, ...]) -
                     cut=cut,
                     paint=paint,
                     tip=tip,
+                    asleep=joint,
                 )
             )
     if all(volume.cut or volume.paint for volume in found):
@@ -341,9 +503,12 @@ def load(path: Path) -> Fiche:
 
     materials = _materials(_need(data, "materials", ""), "materials")
     bones, glow_level = _bones(data.get("bone"), plan)
-    volumes = _volumes(data.get("volume"), bones, materials)
+    asleep = _asleep(data["asleep"]) if "asleep" in data else None
+    joints = {joint.name for joint in asleep.joints} if asleep is not None else None
+    volumes = _volumes(data.get("volume"), bones, materials, joints)
 
     points: dict[str, tuple[str, Vec3]] = {}
+    points_asleep: dict[str, str] = {}
     for point, table in data.get("points", {}).items():
         where = f"points.{point}."
         _keys(table, _POINT, where)
@@ -351,6 +516,9 @@ def load(path: Path) -> Fiche:
         if bone not in {b.name for b in bones}:
             raise FicheError(where + "bone", f"{bone} is not a bone of this fiche")
         points[point] = (bone, _vec3(_need(table, "at", where), where + "at"))
+        joint = _joint_of(table, where, joints)
+        if joint is not None:
+            points_asleep[point] = joint
 
     sleep_pose: dict[str, Vec3] = {}
     for bone, table in data.get("sleep_pose", {}).items():
@@ -382,4 +550,6 @@ def load(path: Path) -> Fiche:
         points=points,
         sleep_pose=sleep_pose,
         glow_level=glow_level,
+        asleep=asleep,
+        points_asleep=points_asleep,
     )

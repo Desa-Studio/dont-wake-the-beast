@@ -90,15 +90,17 @@ mirror = true
 """
 
 
-# VALID with a glowing spark on its head; `bone` goes into the table of that bone.
-def glowing(bone: str = "") -> str:
+# `text` with a glowing spark on its head; `bone` goes into the table of that bone. On a fiche with
+# a sculpting skeleton the spark hangs from the joint of the head.
+def glowing(bone: str = "", text: str = VALID) -> str:
+    joint = 'asleep = "Head"\n' if "[asleep]" in text else ""
     material = '\n[materials.spark]\nmain = "#FFCC00"\nglow = true\n'
     spark = f'\n[[bone]]\nname = "Spark"\nparent = "Head"\npivot = [0.0, 1.8, -1.3]\nglow = true\n{bone}\n'
     volume = (
-        '\n[[volume]]\nname = "spark"\nbone = "Spark"\nshape = "ellipsoid"\na = [0.0, 1.9, -1.3]\n'
+        f'\n[[volume]]\nname = "spark"\nbone = "Spark"\n{joint}shape = "ellipsoid"\na = [0.0, 1.9, -1.3]\n'
         'radii = [0.25, 0.25, 0.25]\nmaterial = "spark"\n'
     )
-    text = VALID.replace("\n[[bone]]", material + "\n[[bone]]", 1)
+    text = text.replace("\n[[bone]]", material + "\n[[bone]]", 1)
     return text.replace("\n[[volume]]", spark + "\n[[volume]]", 1) + volume
 
 
@@ -109,6 +111,90 @@ FACE_DOWN = (
     + '\n[[volume]]\nname = "horn"\nbone = "Head"\nshape = "capsule"\na = [0.0, 1.5, -1.6]\n'
     'b = [0.0, 1.7, -2.6]\nradii = [0.15, 0.15, 0.15]\ntip = 0.05\nmaterial = "fur"\n'
     "\n[sleep_pose.Head]\nrx = -48.0\n"
+)
+
+
+def _hung(text: str, joints: dict[str, str]) -> str:
+    """`text` with each of these volumes hanging from its joint of the sculpting skeleton."""
+    for volume, joint in joints.items():
+        text = text.replace(f'name = "{volume}"\n', f'name = "{volume}"\nasleep = "{joint}"\n', 1)
+    return text
+
+
+# VALID with a hoof on each hand, a snout and a sculpting skeleton, which has one joint more than
+# the creature has bones: the wrist. Asleep it lies on its belly: the hands stretched forward with
+# their hooves bent back down, into the ground, and the hind legs drawn forward along the belly.
+ASLEEP = (
+    _hung(VALID, {"torso": "Trunk", "head": "Head", "leg_f": "Arm", "leg_b": "Thigh"})
+    + """
+[[volume]]
+name = "hoof_f"
+bone = "LegF"
+asleep = "Hoof"
+shape = "capsule"
+a = [-0.5, 0.3, -0.7]
+b = [-0.5, 0.15, -0.95]
+radii = [0.2, 0.2, 0.2]
+material = "fur"
+mirror = true
+
+[points.snout]
+bone = "Head"
+asleep = "Head"
+at = [0.0, 1.3, -1.75]
+
+[asleep]
+copies = "A dog asleep on its belly, its hands stretched forward"
+side = "left"
+
+[[asleep.joint]]
+name = "Trunk"
+pivot = [0.0, 1.2, 0.0]
+
+[[asleep.joint]]
+name = "Head"
+parent = "Trunk"
+pivot = [0.0, 1.3, -1.0]
+
+[[asleep.joint]]
+name = "Arm"
+parent = "Trunk"
+pivot = [-0.5, 0.8, -0.7]
+mirror = true
+
+[[asleep.joint]]
+name = "Hoof"
+parent = "Arm"
+pivot = [-0.5, 0.3, -0.7]
+mirror = true
+
+[[asleep.joint]]
+name = "Thigh"
+parent = "Trunk"
+pivot = [-0.5, 0.8, 0.7]
+mirror = true
+
+[asleep.pose.Trunk]
+ty = -0.65
+
+[asleep.pose.ArmL]
+rx = 80.0
+
+[asleep.pose.ArmR]
+rx = 80.0
+
+[asleep.pose.HoofL]
+rx = -80.0
+
+[asleep.pose.HoofR]
+rx = -80.0
+
+[asleep.pose.ThighL]
+rx = 80.0
+
+[asleep.pose.ThighR]
+rx = 80.0
+"""
 )
 
 

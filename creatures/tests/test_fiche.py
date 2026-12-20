@@ -4,15 +4,35 @@ from pathlib import Path
 
 from gen import fiche
 
-from .helpers import VALID, glowing
+from .helpers import ASLEEP, VALID, glowing
 
 FICHAS = Path(__file__).resolve().parents[1] / "fichas"
+# A bone of eyes and the two eyes on it: asleep they are shut, and no joint carries them.
+EYES = '\n[[bone]]\nname = "Eyes"\nparent = "Head"\npivot = [0.0, 1.4, -1.6]\n'
+EYE = (
+    '\n[[volume]]\nname = "eye"\nbone = "Eyes"\nshape = "box"\na = [-0.2, 1.4, -1.7]\n'
+    'radii = [0.1, 0.1, 0.1]\nmaterial = "fur"\nmirror = true\n'
+)
 
 def load_text(text: str) -> fiche.Fiche:
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "test_beast.toml"
         path.write_text(text, encoding="utf-8")
         return fiche.load(path)
+
+
+def swap(text: str, old: str, new: str) -> str:
+    """`text` with `old` changed for `new`. `old` must be there: a test that changes nothing tests nothing."""
+    if old not in text:
+        raise AssertionError(f"{old!r} is not in the fiche")
+    return text.replace(old, new)
+
+
+def bent(joint: str, how: str) -> str:
+    """ASLEEP with the joint `joint`, of those its posture moves, bent as `how` says instead."""
+    start = ASLEEP.index(f"[asleep.pose.{joint}]\n")
+    end = ASLEEP.find("\n[", start)
+    return ASLEEP[:start] + f"[asleep.pose.{joint}]\n{how}\n" + (ASLEEP[end:] if end >= 0 else "")
 
 
 class Load(unittest.TestCase):
@@ -61,6 +81,104 @@ class Load(unittest.TestCase):
         fur, spark = load_text(text).materials
         self.assertEqual(fur, fiche.Material("fur", (100, 100, 100), False))
         self.assertEqual(spark, fiche.Material("spark", (255, 204, 0), True))
+
+
+    def test_a_fiche_without_a_sleeping_skeleton_loads_as_before(self):
+        # The test quadruped, and the Snorehorn, whose fiche has a point and a bone of eyes.
+        for f in (load_text(VALID), fiche.load(FICHAS / "meadow_rare.toml")):
+            with self.subTest(f.id):
+                self.assertIsNone(f.asleep)
+                self.assertEqual({volume.asleep for volume in f.volumes}, {None})
+                self.assertEqual(f.points_asleep, {})
+
+    def test_a_fiche_says_its_sleeping_skeleton(self):
+        f = load_text(ASLEEP)
+        self.assertEqual(f.asleep.copies, "A dog asleep on its belly, its hands stretched forward")
+        self.assertEqual(f.asleep.side, "left")
+        # A mirrored joint is one on each side, and hangs from the joint of its own side.
+        self.assertEqual(
+            f.asleep.joints,
+            (
+                fiche.Joint("Trunk", None, (0.0, 1.2, 0.0)),
+                fiche.Joint("Head", "Trunk", (0.0, 1.3, -1.0)),
+                fiche.Joint("ArmL", "Trunk", (-0.5, 0.8, -0.7)),
+                fiche.Joint("ArmR", "Trunk", (0.5, 0.8, -0.7)),
+                fiche.Joint("HoofL", "ArmL", (-0.5, 0.3, -0.7)),
+                fiche.Joint("HoofR", "ArmR", (0.5, 0.3, -0.7)),
+                fiche.Joint("ThighL", "Trunk", (-0.5, 0.8, 0.7)),
+                fiche.Joint("ThighR", "Trunk", (0.5, 0.8, 0.7)),
+            ),
+        )
+        swung, folded = (("z", 0.0), ("y", 0.0), ("x", 80.0)), (("z", 0.0), ("y", 0.0), ("x", -80.0))
+        self.assertEqual(
+            f.asleep.pose,
+            {
+                "Trunk": fiche.Bend(shift=(0.0, -0.65, 0.0)),
+                "ArmL": fiche.Bend(turns=swung),
+                "ArmR": fiche.Bend(turns=swung),
+                "HoofL": fiche.Bend(turns=folded),
+                "HoofR": fiche.Bend(turns=folded),
+                "ThighL": fiche.Bend(turns=swung),
+                "ThighR": fiche.Bend(turns=swung),
+            },
+        )
+
+    def test_a_volume_and_a_point_say_their_joint(self):
+        f = load_text(ASLEEP)
+        # A mirrored volume hangs from the joint of its side, as it does from the bone of its side.
+        self.assertEqual(
+            {volume.name: volume.asleep for volume in f.volumes},
+            {
+                "torso": "Trunk", "head": "Head", "leg_fL": "ArmL", "leg_fR": "ArmR",
+                "leg_bL": "ThighL", "leg_bR": "ThighR", "hoof_fL": "HoofL", "hoof_fR": "HoofR",
+            },
+        )  # fmt: skip
+        self.assertEqual({volume.name: volume.bone for volume in f.volumes}["hoof_fR"], "LegFR")
+        self.assertEqual(f.points, {"snout": ("Head", (0.0, 1.3, -1.75))})
+        self.assertEqual(f.points_asleep, {"snout": "Head"})
+
+    def test_the_spark_of_a_sleeping_fiche_hangs_from_its_head(self):
+        volumes = {volume.name: volume for volume in load_text(glowing(text=ASLEEP)).volumes}
+        self.assertEqual((volumes["spark"].bone, volumes["spark"].asleep), ("Spark", "Head"))
+        self.assertIsNone({volume.name: volume for volume in load_text(glowing()).volumes}["spark"].asleep)
+
+    def test_turns_keep_the_order_they_are_written_in(self):
+        written = load_text(bent("ArmL", 'turns = [["y", 60], ["z", -46.0]]'))
+        self.assertEqual(written.asleep.pose["ArmL"].turns, (("y", 60.0), ("z", -46.0)))
+        # rx, ry and rz are the turn of `clips._turn`: about z first, then about y, then about x.
+        angles = load_text(bent("ArmL", "rx = 10\nrz = 4"))
+        self.assertEqual(angles.asleep.pose["ArmL"].turns, (("z", 4.0), ("y", 0.0), ("x", 10.0)))
+        # The same axis may come twice, and a joint that only shifts has no turn at all.
+        twice = load_text(bent("ArmL", 'turns = [["x", 30], ["y", 20], ["x", -30]]'))
+        self.assertEqual(twice.asleep.pose["ArmL"].turns, (("x", 30.0), ("y", 20.0), ("x", -30.0)))
+        self.assertEqual(load_text(ASLEEP).asleep.pose["Trunk"].turns, ())
+
+    def test_a_joint_may_shift_and_flatten(self):
+        soft = load_text(bent("Trunk", "tx = 0.1\nty = -0.65\ntz = -0.2\nsx = 1.1\nsy = 0.9")).asleep.pose["Trunk"]
+        self.assertEqual(soft, fiche.Bend(turns=(), shift=(0.1, -0.65, -0.2), scale=(1.1, 0.9, 1.0)))
+
+    def test_a_posture_may_turn_a_joint_past_75_degrees(self):
+        # A piece of the standing creature is rigid and turns 75 degrees at most; the creature
+        # asleep is sculpted whole in its posture, and a knee folds as far as the animal's does.
+        self.assertGreater(110.0, fiche.MAX_TURN)
+        folded = load_text(bent("HoofL", "rx = -110")).asleep.pose["HoofL"]
+        self.assertEqual(folded.turns, (("z", 0.0), ("y", 0.0), ("x", -110.0)))
+        wound = load_text(bent("ArmR", 'turns = [["y", 170.0]]')).asleep.pose["ArmR"]
+        self.assertEqual(wound.turns, (("y", 170.0),))
+
+    def test_a_skeleton_may_leave_every_joint_as_it_stands(self):
+        standing = ASLEEP[: ASLEEP.index("[asleep.pose.Trunk]")]
+        self.assertEqual(load_text(standing).asleep.pose, {})
+
+    def test_the_eyes_take_no_joint(self):
+        # Asleep the eyes are shut: what hangs from the bone Eyes is left out of the sleeping body.
+        volumes = {volume.name: volume for volume in load_text(ASLEEP + EYES + EYE).volumes}
+        self.assertEqual((volumes["eyeL"].bone, volumes["eyeL"].asleep), ("Eyes", None))
+        self.assertIsNone(volumes["eyeR"].asleep)
+        with self.assertRaises(fiche.FicheError) as raised:
+            load_text(ASLEEP + EYES + swap(EYE, 'bone = "Eyes"\n', 'bone = "Eyes"\nasleep = "Head"\n'))
+        self.assertEqual(raised.exception.field, "volume[5].asleep")
+        self.assertIn("Eyes", str(raised.exception))
 
 
 class Refuse(unittest.TestCase):
@@ -213,6 +331,126 @@ class Refuse(unittest.TestCase):
     def test_the_old_joint_overlap_key_is_refused(self):
         error = self.refused(VALID.replace('sleep = "curl"', 'sleep = "curl"\njoint_overlap = 1'))
         self.assertEqual(error.field, "joint_overlap")
+
+    def test_the_posture_says_what_it_copies_and_its_side(self):
+        copies, side = 'copies = "A dog asleep on its belly, its hands stretched forward"\n', 'side = "left"\n'
+        cases = {
+            "no copies": (swap(ASLEEP, copies, ""), "asleep.copies"),
+            "empty copies": (swap(ASLEEP, copies, 'copies = ""\n'), "asleep.copies"),
+            "blank copies": (swap(ASLEEP, copies, 'copies = "  "\n'), "asleep.copies"),
+            "copies that is not text": (swap(ASLEEP, copies, "copies = 3\n"), "asleep.copies"),
+            "no side": (swap(ASLEEP, side, ""), "asleep.side"),
+            "side up": (swap(ASLEEP, side, 'side = "up"\n'), "asleep.side"),
+            "side that is not text": (swap(ASLEEP, side, "side = true\n"), "asleep.side"),
+        }
+        for case, (text, field) in cases.items():
+            with self.subTest(case):
+                self.assertEqual(self.refused(text).field, field)
+        self.assertEqual(load_text(swap(ASLEEP, side, 'side = "right"\n')).asleep.side, "right")
+
+    def test_a_joint_turns_one_way_or_the_other(self):
+        cases = {
+            "rx and turns": ('rx = 10\nturns = [["y", 60]]', "asleep.pose.ArmL.turns"),
+            "rz and turns": ('turns = [["y", 60]]\nrz = 0', "asleep.pose.ArmL.turns"),
+            "an axis w": ('turns = [["y", 60], ["w", 10]]', "asleep.pose.ArmL.turns"),
+            "an axis rx": ('turns = [["rx", 60]]', "asleep.pose.ArmL.turns"),
+            "a turn without its degrees": ('turns = [["y"]]', "asleep.pose.ArmL.turns"),
+            "degrees that are not a number": ('turns = [["y", "far"]]', "asleep.pose.ArmL.turns"),
+            "turns that are not a list": ('turns = "y"', "asleep.pose.ArmL.turns"),
+            "an angle that is not a number": ('rx = "far"', "asleep.pose.ArmL.rx"),
+            "a shift that is not a number": ("ty = nan", "asleep.pose.ArmL.ty"),
+            "sy of zero": ("sy = 0", "asleep.pose.ArmL.sy"),
+            "sx under zero": ("rx = 10\nsx = -1.0", "asleep.pose.ArmL.sx"),
+            "a key that is not one": ("rw = 10", "asleep.pose.ArmL.rw"),
+        }
+        for case, (how, field) in cases.items():
+            with self.subTest(case):
+                self.assertEqual(self.refused(bent("ArmL", how)).field, field)
+
+    def test_a_volume_without_its_joint_is_named(self):
+        error = self.refused(swap(ASLEEP, 'name = "torso"\nasleep = "Trunk"\n', 'name = "torso"\n'))
+        self.assertEqual(error.field, "volume[0].asleep")
+        error = self.refused(swap(ASLEEP, 'bone = "LegF"\nasleep = "Hoof"\n', 'bone = "LegF"\n'))
+        self.assertEqual(error.field, "volume[4].asleep")
+
+    def test_a_joint_that_is_not_one_is_named(self):
+        head = 'name = "Head"\nparent = "Trunk"'
+        cases = {
+            "a volume on a joint that is not there": (
+                swap(ASLEEP, 'name = "torso"\nasleep = "Trunk"', 'name = "torso"\nasleep = "Wing"'),
+                "volume[0].asleep", "Wing",
+            ),
+            # Arm is mirrored: the joints are ArmL and ArmR, and the torso is on neither side.
+            "a volume of no side on a mirrored joint": (
+                swap(ASLEEP, 'name = "torso"\nasleep = "Trunk"', 'name = "torso"\nasleep = "Arm"'),
+                "volume[0].asleep", "Arm",
+            ),
+            "a joint that is not text": (
+                swap(ASLEEP, 'name = "torso"\nasleep = "Trunk"', 'name = "torso"\nasleep = 3'),
+                "volume[0].asleep", "3",
+            ),
+            "a point on a joint that is not there": (
+                swap(ASLEEP, 'bone = "Head"\nasleep = "Head"\nat', 'bone = "Head"\nasleep = "Wing"\nat'),
+                "points.snout.asleep", "Wing",
+            ),
+            "a posture for a joint that is not there": (
+                ASLEEP + "\n[asleep.pose.Wing]\nrx = 10\n", "asleep.pose.Wing", "Wing",
+            ),
+            "a posture for both sides at once": (ASLEEP + "\n[asleep.pose.Arm]\nrx = 10\n", "asleep.pose.Arm", "Arm"),
+            "a parent that is not declared": (
+                swap(ASLEEP, head, 'name = "Head"\nparent = "Neck"'), "asleep.joint[1].parent", "Neck",
+            ),
+            "a parent that comes later": (
+                swap(ASLEEP, head, 'name = "Head"\nparent = "ArmL"'), "asleep.joint[1].parent", "ArmL",
+            ),
+        }  # fmt: skip
+        for case, (text, field, named) in cases.items():
+            with self.subTest(case):
+                error = self.refused(text)
+                self.assertEqual(error.field, field)
+                self.assertIn(named, str(error))
+
+    def test_a_joint_without_a_skeleton_is_named(self):
+        on_volume = self.refused(swap(VALID, 'name = "torso"\n', 'name = "torso"\nasleep = "Trunk"\n'))
+        self.assertEqual(on_volume.field, "volume[0].asleep")
+        self.assertIn("[asleep]", str(on_volume))
+        point = '\n[points.snout]\nbone = "Head"\nat = [0.0, 1.3, -1.75]\n'
+        self.assertEqual(load_text(VALID + point).points_asleep, {})
+        on_point = self.refused(VALID + point + 'asleep = "Head"\n')
+        self.assertEqual(on_point.field, "points.snout.asleep")
+
+    def test_a_point_says_its_joint(self):
+        error = self.refused(swap(ASLEEP, 'bone = "Head"\nasleep = "Head"\nat', 'bone = "Head"\nat'))
+        self.assertEqual(error.field, "points.snout.asleep")
+
+    def test_the_skeleton_has_one_root(self):
+        joints = ASLEEP[ASLEEP.index("[[asleep.joint]]") : ASLEEP.index("[asleep.pose.Trunk]")]
+        cases = {
+            "two joints without a parent": swap(ASLEEP, 'name = "Head"\nparent = "Trunk"', 'name = "Head"'),
+            # A mirrored joint is two: without a parent, two roots.
+            "a root on each side": swap(
+                ASLEEP, joints, '[[asleep.joint]]\nname = "Trunk"\npivot = [-0.3, 1.2, 0.0]\nmirror = true\n\n'
+            ),
+            "no joints": swap(ASLEEP, joints, ""),
+        }
+        for case, text in cases.items():
+            with self.subTest(case):
+                self.assertEqual(self.refused(text).field, "asleep.joint")
+
+    def test_a_joint_is_declared_once_and_whole(self):
+        arm = 'name = "Arm"\nparent = "Trunk"\npivot = [-0.5, 0.8, -0.7]\n'
+        cases = {
+            "a name twice": (swap(ASLEEP, 'name = "Thigh"', 'name = "Arm"'), "asleep.joint[4].name"),
+            # HoofL is what the mirrored Hoof, declared after it, is called on the left.
+            "the name of one side twice": (swap(ASLEEP, 'name = "Head"\nparent = "Trunk"', 'name = "HoofL"\nparent = "Trunk"'), "asleep.joint[3].name"),
+            "a name that is not a plain word": (swap(ASLEEP, 'name = "Thigh"', 'name = "Thi gh"'), "asleep.joint[4].name"),
+            "no pivot": (swap(ASLEEP, arm, 'name = "Arm"\nparent = "Trunk"\n'), "asleep.joint[2].pivot"),
+            "a key that is not one": (swap(ASLEEP, arm, arm + "joint = 0.3\n"), "asleep.joint[2].joint"),
+            "a key of the skeleton that is not one": (swap(ASLEEP, 'side = "left"\n', 'side = "left"\nsleeps = 1\n'), "asleep.sleeps"),
+        }  # fmt: skip
+        for case, (text, field) in cases.items():
+            with self.subTest(case):
+                self.assertEqual(self.refused(text).field, field)
 
     def test_a_file_that_is_not_toml_is_named(self):
         error = self.refused("id = = 3")
