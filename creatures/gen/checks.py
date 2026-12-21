@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +23,10 @@ GROUND = 0.05
 # The same asleep, measured on the far mesh, whose cells are bigger: half of one is the margin,
 # so that it passes only when its lowest cell stands on the ground.
 GROUND_ASLEEP_BRICKS = 0.5
+# A sleeping body settles into the ground, and is not buried in it: the most of its cells that may
+# be under it. And it rests on patches, not on points: the least of its footprint that has to
+# touch the ground. Both are measured on its far cells (`asleep.Lying`).
+MAX_SUNK_SHARE, MIN_REST_SHARE = 0.06, 0.10
 IDENTITY_FILE = "identity.json"
 # The mark of the style in an identity.json. One without it is of the voxel style (decision D113).
 STYLE = "lowpoly"
@@ -47,7 +51,8 @@ def check(build: pipeline.Build, reduced: reduce.Reduced) -> list[Problem]:
     """Every measurable rule the creature breaks, with its figure and its limit.
 
     The triangles are counted on the reduced meshes, which are what the game draws. The rest is
-    measured on the grid and on the far shell asleep.
+    measured on the grid and on the far shell asleep, and on the creature lying when it has a
+    sleeping body.
     """
     found: list[Problem] = []
 
@@ -87,17 +92,51 @@ def check(build: pipeline.Build, reduced: reduce.Reduced) -> list[Problem]:
     if abs(resting) > margin:
         found.append(Problem("sleeps_on_ground", resting, margin,
                              f"asleep, its lowest point is {resting:g} studs from the ground: it floats or sinks"))  # fmt: skip
+    if build.lying is not None:
+        lying = build.lying
+        bodies = [made for made in (reduced.sleep_body, reduced.sleep_glow) if made is not None]
+        over("triangles_asleep", sum(mesh.triangle_count(made) for made in bodies), ceiling,
+             f"triangles of the sleeping body and its glow, against {whose}")  # fmt: skip
+        if lying.adrift:
+            found.append(Problem("asleep_floats", lying.adrift, 0,
+                                 f"asleep, {lying.adrift} cells float, joined to nothing that touches the ground, "
+                                 "and the limit is 0"))  # fmt: skip
+        over("asleep_sunk", round(lying.sunk, 3), MAX_SUNK_SHARE, "asleep, share of its cells under the ground")
+        wide, long = lying.footprint
+        rests = round(lying.rests / (wide * long), 3)
+        if rests < MIN_REST_SHARE:
+            found.append(Problem("asleep_rests", rests, MIN_REST_SHARE,
+                                 "asleep, it hardly rests on the ground: the share of its footprint that touches it "
+                                 f"is {rests:g}, and the least is {MIN_REST_SHARE:g}"))  # fmt: skip
     if build.removed:
         found.append(Problem("loose_bricks", build.removed, 0, f"{build.removed} loose cells were taken away"))
+    return found
+
+
+def _posture(skeleton: fiches.Asleep) -> list[tuple]:
+    """What the sleeping posture does to every joint it moves, in the order of their names.
+
+    A turn of no degrees and a joint that is left as it was say nothing: a fiche that writes them
+    down is the same creature as one that does not.
+    """
+    found = []
+    for joint, bend in sorted(skeleton.pose.items()):
+        turns = tuple(turn for turn in bend.turns if turn[1] != 0.0)
+        # Adding zero turns a -0.0 into 0.0, which is written another way.
+        shift = tuple(value + 0.0 for value in bend.shift)
+        if replace(bend, turns=turns) != fiches.Bend():
+            found.append((joint, turns, shift, bend.scale))
     return found
 
 
 def identity(build: pipeline.Build) -> str:
     """A fingerprint of the sculpted fiche: what «the same creature» means (decision D112).
 
-    Its cells, its bones, its ceiling of triangles and its clips. The triangles of its meshes
-    are not in it: what another Blender reduces in another way is the same creature, with other
-    meshes (`reduce.digest` tells those apart).
+    Its cells, its bones, its ceiling of triangles and its clips; and with a sleeping body, its
+    sculpting skeleton, its posture, its cells asleep and how it breathes. What that posture
+    copies and the side it lies on are only told to a person, so they are not in it. The
+    triangles of its meshes are not in it either: what another Blender reduces in another way is
+    the same creature, with other meshes (`reduce.digest` tells those apart).
     """
     digest = hashlib.sha256()
     grid = build.grid
@@ -123,6 +162,13 @@ def identity(build: pipeline.Build) -> str:
             feed(bone, rounded(clip.tracks[bone]))
         if clip.bubble is not None:
             feed(rounded(clip.bubble))
+    # All of it apart and at the end: a creature without a sleeping body keeps the identity it had.
+    if fiche.asleep is not None and build.lying is not None:
+        lying = build.lying.grid
+        feed(fiche.asleep.joints, _posture(fiche.asleep))
+        feed([volume.asleep for volume in fiche.volumes], sorted(fiche.points_asleep.items()))
+        feed(lying.occ.shape, np.packbits(lying.occ).tobytes(), lying.color[lying.occ].tobytes(), lying.palette)
+        feed(sorted(build.breaths.items()))
     return digest.hexdigest()
 
 

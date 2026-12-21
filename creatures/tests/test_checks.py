@@ -43,6 +43,20 @@ def checked(text: str = VALID) -> list[checks.Problem]:
     return checks.check(built, fake_reduce(built))
 
 
+def bent(joint: str, how: str, text: str = ASLEEP) -> str:
+    """`text` with another table for the posture of one of its joints."""
+    before, after = text.split(f"[asleep.pose.{joint}]\n", 1)
+    rest = after.partition("\n\n")[2]
+    return f"{before}[asleep.pose.{joint}]\n{how}\n\n{rest}"
+
+
+def swapped(old: str, new: str, text: str = ASLEEP) -> str:
+    """`text` with the first `old` of it changed for `new`; it has to be there."""
+    if old not in text:
+        raise AssertionError(f"{old!r} is not in the fiche")
+    return text.replace(old, new, 1)
+
+
 def halved(shell: smooth.Shell) -> smooth.Shell:
     """A shell with every other triangle of it."""
     return replace(shell, triangles=shell.triangles[::2], colors=shell.colors[::2], outer=shell.outer[::2])
@@ -94,9 +108,6 @@ class Build(unittest.TestCase):
             for field in ("positions", "triangles", "colors", "outer"):
                 self.assertTrue(np.array_equal(getattr(built.far_sleep, field), getattr(whole, field)), field)
 
-    def test_a_creature_lying_breaks_none_of_the_rules_of_a_creature(self):
-        self.assertEqual(checked(ASLEEP), [])
-
 
 class Check(unittest.TestCase):
     def test_a_small_creature_has_no_problems(self):
@@ -142,6 +153,13 @@ class Check(unittest.TestCase):
         self.assertIn("standing", found[0].message)
         with mock.patch.object(checks, "MAX_TRIS_FAR", 10):
             self.assertEqual([p.limit for p in checks.check(built, made) if p.rule == "triangles_far"], [10, 10])
+        with self.subTest("the one of a sleeping body"):
+            built = pipeline.build(quadruped(ASLEEP))
+            heavy = replace(fake_reduce(built), far_sleep=as_mesh(built.lying.far))
+            self.assertGreater(len(heavy.far_sleep.triangles), budget)
+            found = [p for p in checks.check(built, heavy) if p.rule == "triangles_far"]
+            self.assertEqual([(p.value, p.limit) for p in found], [(len(heavy.far_sleep.triangles), budget)])
+            self.assertIn("asleep", found[0].message)
 
     def test_the_triangles_counted_are_the_ones_of_the_reduced_meshes(self):
         # The shells of the test creature have more triangles than its ceiling before they are
@@ -190,6 +208,75 @@ class Check(unittest.TestCase):
             problem = next(p for p in checked() if p.rule == "sleeps_on_ground")
         self.assertGreater(problem.value, 0.0)
 
+    def test_a_small_creature_asleep_has_no_problems(self):
+        self.assertEqual(checked(ASLEEP), [])
+
+    def test_the_limits_asleep_are_the_ones_of_the_plan(self):
+        self.assertEqual((checks.MAX_SUNK_SHARE, checks.MIN_REST_SHARE), (0.06, 0.10))
+
+    def test_a_part_that_floats_asleep_is_a_problem(self):
+        with self.subTest("a leg turned up and off the body"):
+            built = pipeline.build(quadruped(bent("ArmL", "rx = 180.0\nty = 1.5")))
+            problem = next(p for p in checks.check(built, fake_reduce(built)) if p.rule == "asleep_floats")
+            # The cells of the leg, and none of the rest of the creature, which lies on the ground.
+            self.assertGreater(problem.value, 0)
+            self.assertLess(problem.value, 0.2 * built.lying.grid.occ.sum())
+            self.assertEqual((problem.value, problem.limit), (built.lying.adrift, 0))
+            self.assertIn(str(built.lying.adrift), problem.message)
+        with self.subTest("the whole creature, a stud over the ground"):
+            built = pipeline.build(quadruped(bent("Trunk", "ty = 1.0")))
+            problem = next(p for p in checks.check(built, fake_reduce(built)) if p.rule == "asleep_floats")
+            self.assertEqual((problem.value, problem.limit), (int(built.lying.grid.occ.sum()), 0))
+            self.assertIn(str(problem.value), problem.message)
+
+    def test_a_creature_buried_asleep_is_a_problem(self):
+        built = pipeline.build(quadruped(bent("Trunk", "ty = -1.5")))
+        problem = next(p for p in checks.check(built, fake_reduce(built)) if p.rule == "asleep_sunk")
+        self.assertAlmostEqual(problem.value, built.lying.sunk, places=3)
+        self.assertGreater(problem.value, 0.5)
+        self.assertEqual(problem.limit, 0.06)
+        self.assertIn(f"{problem.value:g}", problem.message)
+        self.assertIn("0.06", problem.message)
+
+    def test_a_creature_that_rests_on_a_point_is_a_problem(self):
+        # The trunk as high as when it stands, on one straight hind leg and nothing else.
+        built = pipeline.build(quadruped(bent("ThighL", "rx = 0.0", bent("Trunk", "ty = 0.0"))))
+        self.assertEqual(built.lying.adrift, 0)
+        wide, long = built.lying.footprint
+        problem = next(p for p in checks.check(built, fake_reduce(built)) if p.rule == "asleep_rests")
+        self.assertAlmostEqual(problem.value, built.lying.rests / (wide * long), places=3)
+        self.assertGreater(problem.value, 0.0)
+        self.assertLess(problem.value, 0.10)
+        self.assertEqual(problem.limit, 0.10)
+        self.assertIn(f"{problem.value:g}", problem.message)
+        self.assertIn("0.1", problem.message)
+
+    def test_a_sleeping_body_over_the_ceiling_is_a_problem(self):
+        built = pipeline.build(quadruped(glowing(text=ASLEEP)))
+        made = fake_reduce(built)
+        body, glow = len(made.sleep_body.triangles), len(made.sleep_glow.triangles)
+        self.assertNotIn("triangles_asleep", rules(checks.check(built, made)))
+        with self.subTest("over the ceiling of its fiche"):
+            # The body as it was sculpted, not reduced.
+            heavy = replace(made, sleep_body=as_mesh(built.lying.body))
+            count = len(heavy.sleep_body.triangles) + glow
+            self.assertGreater(count, 800)
+            problem = next(p for p in checks.check(built, heavy) if p.rule == "triangles_asleep")
+            self.assertEqual((problem.value, problem.limit), (count, 800))
+            self.assertIn(str(count), problem.message)
+            self.assertIn("800", problem.message)
+        with self.subTest("over the cap of every creature, and only with its glow"):
+            with mock.patch.object(checks, "MAX_TRIS_NEAR", body):
+                problem = next(p for p in checks.check(built, made) if p.rule == "triangles_asleep")
+            self.assertEqual((problem.value, problem.limit), (body + glow, body))
+
+    def test_a_creature_without_a_sleeping_body_is_checked_as_before(self):
+        # Limits nothing would pass: a creature that sleeps with its pieces is not held to them.
+        with mock.patch.multiple(checks, MAX_SUNK_SHARE=-1.0, MIN_REST_SHARE=2.0, MAX_TRIS_NEAR=0):
+            found, lying = rules(checked()), rules(checked(ASLEEP))
+        self.assertEqual(found, {"triangles_near"})
+        self.assertEqual(lying, {"triangles_near", "triangles_asleep", "asleep_sunk", "asleep_rests"})
+
     def test_loose_bricks_are_a_problem(self):
         text = VALID + '\n[[volume]]\nname = "crumb"\nbone = "Body"\nshape = "ellipsoid"\na = [0.0, 1.2, 1.35]\nradii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'
         text = text.replace("a = [0.0, 1.2, 1.35]", "a = [0.0, 1.6, 1.45]")
@@ -202,8 +289,10 @@ class Check(unittest.TestCase):
         lifted = VALID.replace("b = [-0.5, 0.2, -0.7]", "b = [-0.5, 0.6, -0.7]")
         lifted = lifted.replace("b = [-0.5, 0.2, 0.7]", "b = [-0.5, 0.6, 0.7]")
         with mock.patch.multiple(checks, MAX_HEAD_SHARE=0.0, MAX_EYE_SHARE=0.0, MAX_GLOW_SHARE=0.0):
-            found = {problem.rule: problem.message for problem in checked(loose) + checked(lifted)}
-        for rule in ("head_share", "eye_share", "glow_share", "loose_bricks", "feet_on_ground"):
+            asleep_too = checked(bent("Trunk", "ty = 1.0")) + checked(bent("Trunk", "ty = -1.5"))
+            found = {problem.rule: problem.message for problem in checked(loose) + checked(lifted) + asleep_too}
+        for rule in ("head_share", "eye_share", "glow_share", "loose_bricks", "feet_on_ground", "asleep_floats",
+                     "asleep_sunk"):  # fmt: skip
             self.assertIn("cell", found[rule], rule)
         for rule, message in found.items():
             self.assertNotIn("brick", message, rule)
@@ -263,6 +352,78 @@ class Identity(unittest.TestCase):
         self.assertIn(legs, VALID)
         other = quadruped(VALID.replace(legs, legs + "\ntip = 0.05"))
         self.assertNotEqual(checks.identity(pipeline.build(quadruped())), checks.identity(pipeline.build(other)))
+
+    def test_identity_changes_with_an_angle_of_the_posture(self):
+        first = pipeline.build(quadruped(ASLEEP))
+        other = pipeline.build(quadruped(bent("ArmL", "rx = 80.01")))
+        # So little that not one cell changes: it is the posture itself that is told.
+        self.assertTrue(np.array_equal(first.lying.grid.occ, other.lying.grid.occ))
+        self.assertNotEqual(checks.identity(first), checks.identity(other))
+
+    def test_identity_changes_with_the_shift_the_scale_and_the_order_of_the_turns(self):
+        found = {
+            checks.identity(pipeline.build(quadruped(bent("ArmL", how))))
+            for how in (
+                "rx = 80.0",
+                "rx = 80.0\nty = 0.01",
+                "rx = 80.0\nsx = 1.01",
+                'turns = [["x", 80.0], ["y", 1.0]]',
+                'turns = [["y", 1.0], ["x", 80.0]]',
+            )
+        }
+        self.assertEqual(len(found), 5)
+
+    def test_identity_changes_with_a_joint_and_with_the_joint_of_a_volume(self):
+        first = pipeline.build(quadruped(ASLEEP))
+        # The posture does not bend the joint of the head, so none of these moves a cell.
+        for what, text in {
+            "a joint": swapped('name = "Head"\nparent = "Trunk"\npivot = [0.0, 1.3, -1.0]',
+                               'name = "Head"\nparent = "Trunk"\npivot = [0.0, 1.3, -0.9]'),
+            "the joint of a volume": swapped('name = "head"\nasleep = "Head"', 'name = "head"\nasleep = "Trunk"'),
+            "the joint of a point": swapped('asleep = "Head"\nat = ', 'asleep = "Trunk"\nat = '),
+        }.items():  # fmt: skip
+            with self.subTest(what):
+                other = pipeline.build(quadruped(text))
+                self.assertTrue(np.array_equal(first.lying.grid.occ, other.lying.grid.occ))
+                self.assertNotEqual(checks.identity(first), checks.identity(other))
+
+    def test_identity_changes_with_the_cells_asleep_and_with_the_breath(self):
+        built = pipeline.build(quadruped(ASLEEP))
+        first, grid = checks.identity(built), built.lying.grid
+        occ, color = grid.occ.copy(), grid.color.copy()
+        cell = tuple(np.argwhere(occ)[0])
+        occ[cell], color[cell] = False, color[cell] + 1
+        breath = replace(built.breaths["Sleep"], taller=0.03)
+        for what, other in {
+            "a cell": replace(built, lying=replace(built.lying, grid=replace(grid, occ=occ))),
+            "the colour of a cell": replace(built, lying=replace(built.lying, grid=replace(grid, color=color))),
+            "a colour": replace(built, lying=replace(built.lying, grid=replace(grid, palette=((1, 2, 3),)))),
+            "the breath": replace(built, breaths={**built.breaths, "Sleep": breath}),
+        }.items():
+            with self.subTest(what):
+                self.assertNotEqual(first, checks.identity(other))
+
+    def test_identity_does_not_change_with_what_the_posture_copies_nor_its_side(self):
+        first = checks.identity(pipeline.build(quadruped(ASLEEP)))
+        for text in (swapped("A dog asleep on its belly", "A cat asleep"), swapped('side = "left"', 'side = "right"')):
+            self.assertEqual(first, checks.identity(pipeline.build(quadruped(text))))
+
+    def test_identity_does_not_change_with_a_posture_that_bends_nothing(self):
+        first = checks.identity(pipeline.build(quadruped(ASLEEP)))
+        for how in ("", "rx = 0.0\nty = 0.0\nsz = 1.0", "tx = -0.0"):
+            with self.subTest(how):
+                text = f"{ASLEEP}\n[asleep.pose.Head]\n{how}\n"
+                self.assertEqual(first, checks.identity(pipeline.build(quadruped(text))))
+
+    def test_identity_does_not_change_with_the_meshes_of_the_sleeping_body(self):
+        built = pipeline.build(quadruped(ASLEEP))
+        thinner = replace(built.lying, body=halved(built.lying.body), far=halved(built.lying.far))
+        self.assertEqual(checks.identity(built), checks.identity(replace(built, lying=thinner, far_sleep=thinner.far)))
+
+    def test_identity_of_a_creature_without_a_sleeping_body_is_what_it_was(self):
+        # The one it had before there was a sleeping body: what is approved without one still holds.
+        was = "177708af9d5ff46f7c124f6800aef7a8ad1efd74f3d4b3b41e7e1dd3c8849681"
+        self.assertEqual(checks.identity(pipeline.build(quadruped())), was)
 
 
 def approval(identity: str, voxel: bool = False) -> str:
