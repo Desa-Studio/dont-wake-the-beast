@@ -240,10 +240,14 @@ def fake_reduce(build: pipeline.Build) -> reduce.Reduced:
         )
 
     budgets, far = reduce.budgets(build), reduce.far_budget(build.fiche)
+    # The sleeping body and its glow, of a build that has them: `sleep_budgets` names those.
+    lying, asleep = build.lying, reduce.sleep_budgets(build)
     return reduce.Reduced(
         pieces={piece.name: cut(piece.shell, budgets[piece.name]) for piece in build.pieces},
         far_sleep=cut(build.far_sleep, far),
         far_stand=cut(build.far_stand, far),
+        sleep_body=cut(lying.body, asleep[reduce.SLEEP_BODY]) if reduce.SLEEP_BODY in asleep else None,
+        sleep_glow=cut(lying.glow, asleep[reduce.SLEEP_GLOW]) if reduce.SLEEP_GLOW in asleep else None,
     )
 
 

@@ -9,9 +9,9 @@ from unittest import mock
 
 import numpy as np
 
-from gen import blender, mesh, pipeline, reduce, smooth
+from gen import blender, checks, mesh, pipeline, reduce, smooth
 
-from .helpers import as_mesh, fake_reduce, glowing, quadruped
+from .helpers import ASLEEP, as_mesh, fake_reduce, glowing, quadruped
 from .test_blender import blender_available
 
 FIELDS = ("positions", "normals", "colors", "triangles")
@@ -19,11 +19,25 @@ FIELDS = ("positions", "normals", "colors", "triangles")
 
 def unreduced(build: pipeline.Build) -> reduce.Reduced:
     """The shells of a build as they are, with flat faces: what `reduce` gives, but not reduced."""
+    lying = build.lying
     return reduce.Reduced(
         pieces={piece.name: as_mesh(piece.shell) for piece in build.pieces},
         far_sleep=as_mesh(build.far_sleep),
         far_stand=as_mesh(build.far_stand),
+        sleep_body=as_mesh(lying.body) if lying is not None else None,
+        sleep_glow=as_mesh(lying.glow) if lying is not None and lying.glow is not None else None,
     )
+
+
+def same(one: mesh.Mesh, other: mesh.Mesh) -> bool:
+    """Whether two meshes have the same arrays, of the same kinds."""
+    pairs = [(getattr(one, field), getattr(other, field)) for field in FIELDS]
+    return all(np.array_equal(a, b) and a.dtype == b.dtype for a, b in pairs)
+
+
+def lifted(built: mesh.Mesh, by: float) -> mesh.Mesh:
+    """A mesh moved up."""
+    return replace(built, positions=built.positions + np.asarray([0.0, by, 0.0], dtype=np.float32))
 
 
 def scaled(build: pipeline.Build, name: str, by: float) -> pipeline.Build:
@@ -116,6 +130,67 @@ class Budgets(unittest.TestCase):
             self.assertEqual(reduce.far_budget(replace(fiche, triangles=ceiling)), far)
 
 
+class SleepingBudgets(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.build = pipeline.build(quadruped(glowing(text=ASLEEP)))
+
+    def test_the_sleeping_body_and_its_glow_share_the_ceiling(self):
+        lying = self.build.lying
+        body, glow = smooth.area(lying.body), smooth.area(lying.glow)
+        self.assertEqual(checks.MAX_TRIS_NEAR, 8000)
+        for triangles in (500, 800, 801, 3000, 8000, 9000):
+            build = replace(self.build, fiche=replace(self.build.fiche, triangles=triangles))
+            # The ceiling of the fiche under the cap of every creature, as `checks.check` counts.
+            ceiling = min(triangles, checks.MAX_TRIS_NEAR)
+            shares = reduce.sleep_budgets(build)
+            self.assertEqual(list(shares), [reduce.SLEEP_BODY, reduce.SLEEP_GLOW], triangles)
+            self.assertLessEqual(sum(shares.values()), ceiling, triangles)
+            self.assertGreater(sum(shares.values()), ceiling - 2, triangles)
+            self.assertGreaterEqual(shares[reduce.SLEEP_GLOW], reduce.MIN_PIECE_TRIS, triangles)
+            self.assertGreater(shares[reduce.SLEEP_BODY], shares[reduce.SLEEP_GLOW], triangles)
+        # By the skin each shows, where that gives the glow more than the least of a piece...
+        shares = reduce.sleep_budgets(replace(self.build, fiche=replace(self.build.fiche, triangles=8000)))
+        self.assertGreater(shares[reduce.SLEEP_GLOW], reduce.MIN_PIECE_TRIS)
+        self.assertAlmostEqual(shares[reduce.SLEEP_GLOW], 8000 * glow / (body + glow), delta=1.0)
+        self.assertAlmostEqual(shares[reduce.SLEEP_BODY], 8000 * body / (body + glow), delta=1.0)
+        # ... and where it gives it less, the glow has that least and the body what is left.
+        self.assertLess(500 * glow / (body + glow), reduce.MIN_PIECE_TRIS)
+        shares = reduce.sleep_budgets(replace(self.build, fiche=replace(self.build.fiche, triangles=500)))
+        self.assertEqual(shares[reduce.SLEEP_GLOW], 24)
+        # Rounded down, as every share: one triangle may be lost on the way.
+        self.assertIn(shares[reduce.SLEEP_BODY], (500 - 24 - 1, 500 - 24))
+
+    def test_a_sleeping_body_with_nothing_that_glows_has_the_whole_ceiling(self):
+        build = pipeline.build(quadruped(ASLEEP))
+        self.assertIsNone(build.lying.glow)
+        # Rounded down, as every share: one triangle may be lost on the way.
+        shares = reduce.sleep_budgets(build)
+        self.assertEqual(list(shares), [reduce.SLEEP_BODY])
+        self.assertIn(shares[reduce.SLEEP_BODY], (799, 800))
+        capped = reduce.sleep_budgets(replace(build, fiche=replace(build.fiche, triangles=9000)))
+        self.assertEqual(list(capped), [reduce.SLEEP_BODY])
+        self.assertIn(capped[reduce.SLEEP_BODY], (checks.MAX_TRIS_NEAR - 1, checks.MAX_TRIS_NEAR))
+
+    def test_a_creature_without_a_sleeping_body_has_no_sleeping_budgets(self):
+        build = pipeline.build(quadruped())
+        self.assertIsNone(build.lying)
+        self.assertEqual(reduce.sleep_budgets(build), {})
+
+    def test_the_stand_in_cuts_the_sleeping_meshes_to_their_budgets(self):
+        build, shares = self.build, reduce.sleep_budgets(self.build)
+        made = fake_reduce(build)
+        self.assertGreater(len(build.lying.body.triangles), shares[reduce.SLEEP_BODY])
+        self.assertEqual(mesh.triangle_count(made.sleep_body), shares[reduce.SLEEP_BODY])
+        most = min(len(build.lying.glow.triangles), shares[reduce.SLEEP_GLOW])
+        self.assertEqual(mesh.triangle_count(made.sleep_glow), most)
+        self.assertTrue(np.array_equal(made.sleep_glow.positions, as_mesh(build.lying.glow).positions[: 3 * most]))
+        self.assertIsNone(fake_reduce(pipeline.build(quadruped(ASLEEP))).sleep_glow)
+        plain = fake_reduce(pipeline.build(quadruped()))
+        self.assertIsNone(plain.sleep_body)
+        self.assertIsNone(plain.sleep_glow)
+
+
 class Slivers(unittest.TestCase):
     def test_islands_tell_apart_what_does_not_touch(self):
         loose = [((5, 5, 5), (6, 5, 5), (5, 6, 5))]
@@ -165,6 +240,56 @@ class SaveAndLoad(unittest.TestCase):
             for field in FIELDS:
                 self.assertTrue(np.array_equal(getattr(loaded, field), getattr(saved, field)), field)
                 self.assertEqual(getattr(loaded, field).dtype, getattr(saved, field).dtype, field)
+
+    def test_saved_sleeping_meshes_load_the_same(self):
+        for what, text in (("with a glow", glowing(text=ASLEEP)), ("without one", ASLEEP)):
+            made = unreduced(pipeline.build(quadruped(text)))
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / reduce.FILE
+                reduce.save(made, path)
+                back = reduce.load(path)
+            self.assertTrue(same(back.sleep_body, made.sleep_body), what)
+            self.assertGreater(mesh.triangle_count(back.sleep_body), 0, what)
+            self.assertEqual(made.sleep_glow is not None, what == "with a glow")
+            if made.sleep_glow is None:
+                self.assertIsNone(back.sleep_glow, what)
+            else:
+                self.assertTrue(same(back.sleep_glow, made.sleep_glow), what)
+                self.assertFalse(same(back.sleep_glow, back.sleep_body), what)
+            # And the rest of the creature is still there, as it was.
+            self.assertEqual(list(back.pieces), list(made.pieces), what)
+            for name in made.pieces:
+                self.assertTrue(same(back.pieces[name], made.pieces[name]), f"{what}: {name}")
+            self.assertTrue(same(back.far_sleep, made.far_sleep), what)
+            self.assertTrue(same(back.far_stand, made.far_stand), what)
+
+    def test_a_file_without_sleeping_meshes_loads_without_them(self):
+        # Written here by hand, array by array, as `save` wrote a file before there was a
+        # sleeping body: the files of the versions that are kept.
+        made = unreduced(pipeline.build(quadruped()))
+        arrays = {"names": np.asarray(list(made.pieces), dtype=np.str_)}
+        named = {f"pieces/{name}": built for name, built in made.pieces.items()}
+        named["far_sleep"], named["far_stand"] = made.far_sleep, made.far_stand
+        for name, built in named.items():
+            for field in FIELDS:
+                arrays[f"{name}/{field}"] = getattr(built, field)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / reduce.FILE
+            with open(path, "wb") as handle:
+                np.savez_compressed(handle, **arrays)
+            back = reduce.load(path)
+            # And `save` still writes that file, name by name, for a creature without one.
+            again = Path(tmp) / "again.npz"
+            reduce.save(made, again)
+            with np.load(again) as kept:
+                self.assertEqual(sorted(kept.files), sorted(arrays))
+        self.assertIsNone(back.sleep_body)
+        self.assertIsNone(back.sleep_glow)
+        self.assertEqual(list(back.pieces), list(made.pieces))
+        for name in made.pieces:
+            self.assertTrue(same(back.pieces[name], made.pieces[name]), name)
+        self.assertTrue(same(back.far_sleep, made.far_sleep))
+        self.assertTrue(same(back.far_stand, made.far_stand))
 
     def test_a_file_keeps_no_uvs(self):
         # No image is laid over a mesh: nothing reads where one would go.
@@ -264,6 +389,45 @@ class Digest(unittest.TestCase):
             self.assertNotEqual(reduce.digest(other), digest, what)
 
 
+    def test_the_digest_of_a_creature_without_a_sleeping_body_is_what_it_was(self):
+        # Meshes written out here, corner by corner, so that the figure does not depend on how a
+        # creature is sculpted. It is the digest they had before there was a sleeping body: the
+        # one an identity.json that is kept says of its meshes has to stay what it is.
+        made = reduce.Reduced(
+            pieces={"Body": flat(tetrahedron()), "Head": flat(tetrahedron(at=2.0))},
+            far_sleep=flat(tetrahedron(at=4.0)),
+            far_stand=flat(tetrahedron(at=6.0)),
+        )
+        self.assertIsNone(made.sleep_body)
+        self.assertIsNone(made.sleep_glow)
+        self.assertEqual(reduce.digest(made), "72431cc4b58ad6c79c6dda7d3979343bada089b9dab0cbdfd44687804498982f")
+
+    def test_the_digest_changes_with_the_sleeping_body(self):
+        made = fake_reduce(pipeline.build(quadruped(glowing(text=ASLEEP))))
+        body, glow = made.sleep_body, made.sleep_glow
+        dyed = glow.colors.copy()
+        dyed[0, 0] ^= 1
+        others = {
+            "no sleeping body": replace(made, sleep_body=None, sleep_glow=None),
+            "no glow": replace(made, sleep_glow=None),
+            "no body": replace(made, sleep_body=None),
+            "the body moved": replace(made, sleep_body=lifted(body, 0.001)),
+            "a triangle fewer": replace(made, sleep_body=as_mesh_cut(body, 1)),
+            "the glow moved": replace(made, sleep_glow=lifted(glow, 0.001)),
+            "the glow dyed": replace(made, sleep_glow=replace(glow, colors=dyed)),
+            "the body and its glow swapped": replace(made, sleep_body=glow, sleep_glow=body),
+            "the glow as the body": replace(made, sleep_body=glow, sleep_glow=None),
+            "the body as the far mesh": replace(made, sleep_body=made.far_sleep, far_sleep=body),
+        }
+        digests = {what: reduce.digest(other) for what, other in others.items()}
+        digests["as it is"] = reduce.digest(made)
+        self.assertEqual(len(set(digests.values())), len(digests), digests)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / reduce.FILE
+            reduce.save(made, path)
+            self.assertEqual(reduce.digest(reduce.load(path)), digests["as it is"])
+
+
 class Match(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -289,6 +453,44 @@ class Match(unittest.TestCase):
         self.assertIn("Tail", str(raised.exception))
         self.assertNotIn("Head", str(raised.exception))
         self.assertNotIn("\n", str(raised.exception))
+
+
+    def test_a_sleeping_body_without_its_mesh_is_named(self):
+        build = pipeline.build(quadruped(ASLEEP))
+        made = fake_reduce(build)
+        self.assertIsNotNone(made.sleep_body)
+        reduce.match(build, made)
+        with self.assertRaises(reduce.Mismatch) as raised:
+            reduce.match(build, replace(made, sleep_body=None))
+        self.assertIn("sleep_body", str(raised.exception))
+        self.assertNotIn("sleep_glow", str(raised.exception))
+        self.assertNotIn("\n", str(raised.exception))
+
+    def test_a_sleeping_glow_without_its_mesh_is_named(self):
+        build = pipeline.build(quadruped(glowing(text=ASLEEP)))
+        made = fake_reduce(build)
+        self.assertIsNotNone(made.sleep_glow)
+        reduce.match(build, made)
+        with self.assertRaises(reduce.Mismatch) as raised:
+            reduce.match(build, replace(made, sleep_glow=None))
+        self.assertIn("sleep_glow", str(raised.exception))
+        self.assertNotIn("sleep_body", str(raised.exception))
+        self.assertNotIn("\n", str(raised.exception))
+
+    def test_a_sleeping_mesh_of_a_creature_that_has_none_is_named(self):
+        asleep = fake_reduce(pipeline.build(quadruped(glowing(text=ASLEEP))))
+        # Meshes kept from when the fiche had a sleeping body, or a glow, that it has no more.
+        cases = {
+            "sleep_body": (self.build, replace(self.made, sleep_body=asleep.sleep_body)),
+            "sleep_glow": (pipeline.build(quadruped(ASLEEP)), replace(asleep, pieces=self.made.pieces)),
+        }
+        for name, (build, made) in cases.items():
+            with self.subTest(name):
+                with self.assertRaises(reduce.Mismatch) as raised:
+                    reduce.match(build, made)
+                self.assertIn(name, str(raised.exception))
+                self.assertNotIn("Head", str(raised.exception))
+                self.assertNotIn("\n", str(raised.exception))
 
 
 class WithoutBlender(unittest.TestCase):
@@ -334,6 +536,93 @@ class WithoutBlender(unittest.TestCase):
         for built in [*made.pieces.values(), made.far_sleep, made.far_stand]:
             self.assertEqual(mesh.triangle_count(built), 4)
             self.assertTrue(np.array_equal(built.positions, lump.positions[:12]))
+
+
+    def test_the_run_is_told_the_sleeping_meshes_too(self):
+        lump = flat(tetrahedron())
+        written = ("positions", "normals", "colors")
+        for what, text in (("with a glow", glowing(text=ASLEEP)), ("without one", ASLEEP), ("standing", "")):
+            build = pipeline.build(quadruped(text)) if text else self.build
+            told, given = {}, {}
+
+            def as_told(script, args, timeout=0.0, outputs=()):
+                with np.load(args[0]) as arrays:
+                    given.update({name: arrays[name] for name in arrays.files})
+                told.update(json.loads(Path(args[1]).read_text(encoding="utf-8")))
+                np.savez(outputs[0], **{f"{name}/{field}": getattr(lump, field) for name in told for field in written})
+                return "GEN_OK"
+
+            with mock.patch.object(blender, "run", side_effect=as_told) as run:
+                made = reduce.reduce(build)
+            # One run of Blender for the pieces, the far meshes and the sleeping body.
+            self.assertEqual(run.call_count, 1, what)
+            lying = build.lying
+            shells = {f"pieces/{piece.name}": piece.shell for piece in build.pieces}
+            shells["far_sleep"], shells["far_stand"] = build.far_sleep, build.far_stand
+            ceilings = {f"pieces/{name}": share for name, share in reduce.budgets(build).items()}
+            ceilings["far_sleep"] = ceilings["far_stand"] = reduce.far_budget(build.fiche)
+            if lying is not None:
+                self.assertIs(build.far_sleep, lying.far, what)
+                shells["sleep_body"] = lying.body
+                ceilings.update(reduce.sleep_budgets(build))
+                self.assertIn(800 - ceilings["sleep_body"] - ceilings.get("sleep_glow", 0), (0, 1), what)
+            if lying is not None and lying.glow is not None:
+                shells["sleep_glow"] = lying.glow
+            self.assertEqual(told, ceilings, what)
+            sent = ("positions", "triangles", "colors")
+            self.assertEqual(sorted(given), sorted(f"{name}/{field}" for name in shells for field in sent), what)
+            for name, shell in shells.items():
+                for field in sent:
+                    self.assertTrue(np.array_equal(given[f"{name}/{field}"], getattr(shell, field)), f"{what}: {name}")
+            self.assertEqual(made.sleep_body is not None, "sleep_body" in shells, what)
+            self.assertEqual(made.sleep_glow is not None, "sleep_glow" in shells, what)
+        self.assertIsNone(made.sleep_body)
+
+    def test_a_run_that_leaves_the_sleeping_body_out_fails_by_its_name(self):
+        def without_it(script, args, timeout=0.0, outputs=()):
+            lump, told = flat(tetrahedron()), json.loads(Path(args[1]).read_text(encoding="utf-8"))
+            names = [name for name in told if name != reduce.SLEEP_BODY]
+            np.savez(outputs[0], **{f"{name}/{f}": getattr(lump, f) for name in names for f in FIELDS[:3]})
+            return "GEN_OK"
+
+        with mock.patch.object(blender, "run", side_effect=without_it):
+            with self.assertRaises(blender.BlenderFailed) as raised:
+                reduce.reduce(pipeline.build(quadruped(ASLEEP)))
+        self.assertIn("sleep_body", str(raised.exception))
+
+    def test_the_sleeping_body_rests_at_zero(self):
+        # What comes back of the body floats 0.3 studs over the ground, with a sliver far under
+        # it; its glow is a stud over the ground, and the far mesh asleep and the pieces, 0.3.
+        loose = [((5, -5, 5), (6, -5, 5), (5, -4, 5))]
+        body, glow = lifted(flat(tetrahedron() + loose), 0.3), lifted(flat(tetrahedron(at=3.0)), 1.0)
+        other = lifted(flat(tetrahedron()), 0.3)
+        written = ("positions", "normals", "colors")
+
+        def afloat(script, args, timeout=0.0, outputs=()):
+            told = json.loads(Path(args[1]).read_text(encoding="utf-8"))
+            back = {name: other for name in told}
+            back[reduce.SLEEP_BODY], back[reduce.SLEEP_GLOW] = body, glow
+            np.savez(outputs[0], **{f"{name}/{f}": getattr(built, f) for name, built in back.items() for f in written})
+            return "GEN_OK"
+
+        with mock.patch.object(blender, "run", side_effect=afloat):
+            made = reduce.reduce(pipeline.build(quadruped(glowing(text=ASLEEP))))
+        # The sliver is gone before the lowest point is looked for: the body is set down by the
+        # 0.3 studs of what is left of it, and not lifted by the 4.7 the sliver was under.
+        self.assertEqual(mesh.triangle_count(made.sleep_body), 4)
+        self.assertEqual(float(made.sleep_body.positions[:, 1].min()), 0.0)
+        down = np.asarray([0.0, 0.3, 0.0], dtype=np.float32)
+        self.assertTrue(np.array_equal(made.sleep_body.positions, body.positions[:12] - down))
+        # Its glow goes down as far as the body does, and so stays where it was on it.
+        self.assertTrue(np.array_equal(made.sleep_glow.positions, glow.positions - down))
+        self.assertAlmostEqual(float(made.sleep_glow.positions[:, 1].min()), 0.7, places=6)
+        for moved, came in ((made.sleep_body, body), (made.sleep_glow, glow)):
+            self.assertEqual(moved.positions.dtype, np.float32)
+            self.assertTrue(np.array_equal(moved.normals, came.normals[: len(moved.normals)]))
+            self.assertTrue(np.array_equal(moved.colors, came.colors[: len(moved.colors)]))
+        # Nothing else is moved.
+        for name, built in [*made.pieces.items(), ("far_sleep", made.far_sleep), ("far_stand", made.far_stand)]:
+            self.assertTrue(np.array_equal(built.positions, other.positions), name)
 
 
 @unittest.skipUnless(blender_available(), "needs Blender")
@@ -439,6 +728,55 @@ class Reduce(unittest.TestCase):
         for name, _, built, _ in self.shells():
             _, sizes = np.unique(reduce.islands(built), return_counts=True)
             self.assertTrue(len(sizes) == 1 or sizes.min() >= reduce.MIN_ISLAND_TRIS, name)
+
+
+@unittest.skipUnless(blender_available(), "needs Blender")
+class ReduceAsleep(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # As in Reduce: cells half the size, so that the shells have several times their budget.
+        fiche = quadruped(glowing(text=ASLEEP))
+        cls.build = pipeline.build(replace(fiche, studs_per_brick=fiche.studs_per_brick / 2))
+        cls.budgets = reduce.sleep_budgets(cls.build)
+        cls.made = reduce.reduce(cls.build)
+
+    def test_the_sleeping_body_comes_back_at_or_under_its_budget(self):
+        lying, made = self.build.lying, self.made
+        body, glow = self.budgets[reduce.SLEEP_BODY], self.budgets[reduce.SLEEP_GLOW]
+        self.assertGreater(len(lying.body.triangles), 2 * body)
+        self.assertLessEqual(mesh.triangle_count(made.sleep_body), body)
+        self.assertGreater(mesh.triangle_count(made.sleep_body), 0.8 * body)
+        self.assertGreater(len(lying.glow.triangles), 2 * glow)
+        self.assertLessEqual(mesh.triangle_count(made.sleep_glow), glow)
+        self.assertGreater(mesh.triangle_count(made.sleep_glow), 0.8 * glow)
+        # The two together, under the ceiling of the fiche, as the pieces that came with them.
+        asleep = mesh.triangle_count(made.sleep_body) + mesh.triangle_count(made.sleep_glow)
+        self.assertLessEqual(asleep, min(self.build.fiche.triangles, checks.MAX_TRIS_NEAR))
+        self.assertEqual(list(made.pieces), [piece.name for piece in self.build.pieces])
+        for name, share in reduce.budgets(self.build).items():
+            self.assertLessEqual(mesh.triangle_count(made.pieces[name]), share, name)
+
+    def test_the_far_sleeping_mesh_is_at_or_under_the_far_budget(self):
+        far = reduce.far_budget(self.build.fiche)
+        self.assertIs(self.build.far_sleep, self.build.lying.far)
+        self.assertGreater(len(self.build.lying.far.triangles), 2 * far)
+        self.assertLessEqual(mesh.triangle_count(self.made.far_sleep), far)
+        self.assertGreater(mesh.triangle_count(self.made.far_sleep), 0.8 * far)
+
+    def test_the_reduced_sleeping_body_lies_on_the_ground_in_its_box_and_its_colours(self):
+        lying, made, side = self.build.lying, self.made, self.build.grid.studs_per_brick
+        self.assertEqual(float(made.sleep_body.positions[:, 1].min()), 0.0)
+        for name, shell, built in (("body", lying.body, made.sleep_body), ("glow", lying.glow, made.sleep_glow)):
+            self.assertLess(float(np.abs(box(built.positions) - box(shell.positions)).max()), 2.0 * side, name)
+            worn = {tuple(colour) for colour in built.colors.tolist()}
+            self.assertEqual(worn, {tuple(colour) for colour in np.unique(shell.colors, axis=0).tolist()}, name)
+            self.assertEqual(len(built.positions), 3 * mesh.triangle_count(built), name)
+            _, sizes = np.unique(reduce.islands(built), return_counts=True)
+            self.assertTrue(len(sizes) == 1 or sizes.min() >= reduce.MIN_ISLAND_TRIS, name)
+        self.assertNotEqual(
+            {tuple(colour) for colour in made.sleep_body.colors.tolist()},
+            {tuple(colour) for colour in made.sleep_glow.colors.tolist()},
+        )
 
 
 if __name__ == "__main__":

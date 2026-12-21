@@ -3,6 +3,9 @@
 The ceiling of triangles of the fiche is shared out among its pieces by the skin each one shows,
 and Blender brings every shell down to its share (bpy_reduce.py) in one run. What comes back has
 flat faces: every triangle with three vertices of its own, the normal of its face and one colour.
+
+A creature with a sleeping body is drawn asleep as that body and not as its pieces, so the body
+and what glows of it share the same ceiling again, between the two, and go in the same run.
 """
 
 from __future__ import annotations
@@ -10,13 +13,13 @@ from __future__ import annotations
 import hashlib
 import json
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
 
 from . import blender, mesh, smooth
-from .fiche import Fiche
+from .fiche import MAX_TRIS, Fiche
 from .pipeline import Build
 
 # The fewest triangles a piece is given, however little skin it shows.
@@ -32,6 +35,9 @@ FILE = "reduced.npz"
 SCRIPT = Path(__file__).with_name("bpy_reduce.py")
 TIMEOUT = 300.0
 FAR_SLEEP, FAR_STAND = "far_sleep", "far_stand"
+# The sleeping body and what glows of it, in a run and in a file. Outside the generator they are
+# `asleep.BODY` and `asleep.GLOW`.
+SLEEP_BODY, SLEEP_GLOW = "sleep_body", "sleep_glow"
 _FIELDS = ("positions", "normals", "colors", "triangles")
 
 
@@ -41,6 +47,11 @@ class Reduced:
     pieces: dict[str, mesh.Mesh]
     far_sleep: mesh.Mesh  # the whole creature asleep; positions from the fiche's origin
     far_stand: mesh.Mesh  # the whole creature, standing
+    # The creature lying asleep, near: what does not glow and what does. Positions from the
+    # fiche's origin, the lowest point of the body on the ground. None without a sleeping body,
+    # and the glow also when nothing of it glows.
+    sleep_body: mesh.Mesh | None = None
+    sleep_glow: mesh.Mesh | None = None
 
 
 class Mismatch(ValueError):
@@ -54,13 +65,18 @@ class Unreadable(ValueError):
 def match(build: Build, made: Reduced) -> None:
     """Mismatch unless `made` has a mesh for every piece of the build, and for nothing else.
 
+    The sleeping body and its glow count as two more: a build that has one has its mesh.
+
     Meshes that were kept in a file meet their build again here: the ones of another fiche, or
-    of this one before a bone was added or taken away, are not to be painted, measured or
-    uploaded as if they were its own.
+    of this one before a bone or its sleeping body was added or taken away, are not to be
+    painted, measured or uploaded as if they were its own.
     """
     pieces = [piece.name for piece in build.pieces]
     missing = [name for name in pieces if name not in made.pieces]
     spare = [name for name in made.pieces if name not in pieces]
+    asleep, kept = _sleeping(build), _asleep(made)
+    missing += [name for name in asleep if name not in kept]
+    spare += [name for name in kept if name not in asleep]
     if not missing and not spare:
         return
     wrong = []
@@ -76,17 +92,32 @@ def _of_piece(name: str) -> str:
     return f"pieces/{name}"
 
 
-def budgets(build: Build) -> dict[str, int]:
-    """The most triangles of every piece: its share of the fiche's ceiling, by `smooth.area`.
+def _sleeping(build: Build) -> dict[str, smooth.Shell]:
+    """The shells of the sleeping body of a build, by the name each has here; none without one."""
+    if build.lying is None:
+        return {}
+    found = {SLEEP_BODY: build.lying.body}
+    if build.lying.glow is not None:
+        found[SLEEP_GLOW] = build.lying.glow
+    return found
 
-    A piece whose share is under MIN_PIECE_TRIS gets that many, and the rest share out what is
+
+def _asleep(made: Reduced) -> dict[str, mesh.Mesh]:
+    """The meshes of the sleeping body among the reduced ones, by name; only those there are."""
+    found = {SLEEP_BODY: made.sleep_body, SLEEP_GLOW: made.sleep_glow}
+    return {name: built for name, built in found.items() if built is not None}
+
+
+def _shares(areas: dict[str, float], ceiling: int) -> dict[str, int]:
+    """A ceiling of triangles shared out among meshes by the skin each one shows.
+
+    One whose share is under MIN_PIECE_TRIS gets that many, and the rest share out what is
     left. Shares are rounded down, so they never add up to more than the ceiling: the lowest
     ceiling a fiche may have is more than the minimum of all the pieces it may have.
     """
-    areas = {piece.name: smooth.area(piece.shell) for piece in build.pieces}
     small: set[str] = set()
     while True:
-        left = build.fiche.triangles - MIN_PIECE_TRIS * len(small)
+        left = ceiling - MIN_PIECE_TRIS * len(small)
         shared = sum(area for name, area in areas.items() if name not in small)
         under = {
             name
@@ -97,6 +128,22 @@ def budgets(build: Build) -> dict[str, int]:
             break
         small |= under
     return {name: MIN_PIECE_TRIS if name in small else int(left * area / shared) for name, area in areas.items()}
+
+
+def budgets(build: Build) -> dict[str, int]:
+    """The most triangles of every piece: its share of the fiche's ceiling, by `smooth.area`."""
+    return _shares({piece.name: smooth.area(piece.shell) for piece in build.pieces}, build.fiche.triangles)
+
+
+def sleep_budgets(build: Build) -> dict[str, int]:
+    """The most triangles of the sleeping body and of its glow, by SLEEP_BODY and SLEEP_GLOW.
+
+    The two share out the ceiling the pieces are held to (`checks.check`): that of the fiche,
+    under the cap of every creature. Shared as among the pieces, by `smooth.area` and with the
+    same minimum. No glow when nothing of the body glows, and nothing without a sleeping body.
+    """
+    areas = {name: smooth.area(shell) for name, shell in _sleeping(build).items()}
+    return _shares(areas, min(build.fiche.triangles, MAX_TRIS))
 
 
 def far_budget(fiche: Fiche) -> int:
@@ -153,15 +200,20 @@ def _flat(arrays, name: str) -> mesh.Mesh:
 
 
 def reduce(build: Build) -> Reduced:
-    """Every piece of a build and its two far meshes, each brought down to its budget.
+    """Every piece of a build, its two far meshes and its sleeping body, each down to its budget.
 
     One run of Blender does them all. BlenderNotFound when there is no Blender, BlenderFailed
     when the run fails or leaves a mesh out: it gives every mesh or none.
+
+    The sleeping body comes back with its lowest point on the ground: the reduction may leave it
+    a little over or under y = 0, where its shell was cut flat. Its glow is moved as far.
     """
     shells = {_of_piece(piece.name): piece.shell for piece in build.pieces}
     shells[FAR_SLEEP], shells[FAR_STAND] = build.far_sleep, build.far_stand
+    shells.update(_sleeping(build))
     ceilings = {_of_piece(name): share for name, share in budgets(build).items()}
     ceilings[FAR_SLEEP] = ceilings[FAR_STAND] = far_budget(build.fiche)
+    ceilings.update(sleep_budgets(build))
     given = {}
     for name, shell in shells.items():
         given[f"{name}/positions"] = shell.positions
@@ -177,10 +229,16 @@ def reduce(build: Build) -> Reduced:
             if missing:
                 raise blender.BlenderFailed(f"{SCRIPT.name} left out {', '.join(missing)}")
             made = {name: without_slivers(_flat(arrays, name)) for name in shells}
+    if SLEEP_BODY in made:
+        off = np.asarray([0.0, made[SLEEP_BODY].positions[:, 1].min(), 0.0], dtype=np.float32)
+        for name in _sleeping(build):
+            made[name] = replace(made[name], positions=made[name].positions - off)
     return Reduced(
         pieces={piece.name: made[_of_piece(piece.name)] for piece in build.pieces},
         far_sleep=made[FAR_SLEEP],
         far_stand=made[FAR_STAND],
+        sleep_body=made.get(SLEEP_BODY),
+        sleep_glow=made.get(SLEEP_GLOW),
     )
 
 
@@ -188,6 +246,7 @@ def _named(made: Reduced) -> dict[str, mesh.Mesh]:
     """Every mesh of a creature under the name it has in a file."""
     found = {_of_piece(name): built for name, built in made.pieces.items()}
     found[FAR_SLEEP], found[FAR_STAND] = made.far_sleep, made.far_stand
+    found.update(_asleep(made))
     return found
 
 
@@ -212,6 +271,9 @@ def load(path: Path) -> Reduced:
             with np.load(handle) as arrays:
                 pieces = [str(name) for name in arrays["names"]]
                 names = [_of_piece(name) for name in pieces] + [FAR_SLEEP, FAR_STAND]
+                # A file written before there was a sleeping body, or of a creature without one,
+                # has neither of the two.
+                names += [name for name in (SLEEP_BODY, SLEEP_GLOW) if f"{name}/{_FIELDS[0]}" in arrays.files]
                 made = {name: mesh.Mesh(**{field: arrays[f"{name}/{field}"] for field in _FIELDS}) for name in names}
         except OSError:
             raise
@@ -223,6 +285,8 @@ def load(path: Path) -> Reduced:
         pieces={name: made[_of_piece(name)] for name in pieces},
         far_sleep=made[FAR_SLEEP],
         far_stand=made[FAR_STAND],
+        sleep_body=made.get(SLEEP_BODY),
+        sleep_glow=made.get(SLEEP_GLOW),
     )
 
 
@@ -230,12 +294,15 @@ def digest(made: Reduced) -> str:
     """A fingerprint of the meshes themselves: what «the same meshes» means (decision D117).
 
     Of their arrays, not of the bytes of the file they are kept in: every piece by its name, in
-    the order of the names, and then the two far meshes; of each one, where its corners are,
-    their colours and its triangles. The normals are not in it: they follow from the corners.
+    the order of the names, then the two far meshes, and then the sleeping body and its glow,
+    those there are; of each one, where its corners are, their colours and its triangles. The
+    normals are not in it: they follow from the corners. Without a sleeping body it is the
+    digest the creature had before there was such a thing.
     """
     found = hashlib.sha256()
     meshes = [(_of_piece(name), made.pieces[name]) for name in sorted(made.pieces)]
     meshes += [(FAR_SLEEP, made.far_sleep), (FAR_STAND, made.far_stand)]
+    meshes += _asleep(made).items()
     for name, built in meshes:
         for field, kind in (("positions", "<f4"), ("colors", "u1"), ("triangles", "<u4")):
             rows = np.ascontiguousarray(getattr(built, field), dtype=kind)
