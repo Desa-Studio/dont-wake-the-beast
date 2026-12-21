@@ -1,4 +1,4 @@
-"""Sleep postures and the six animations, as data.
+"""Sleep postures, the animations of the bones and the breath of a sleeping body, as data.
 
 A clip holds, for every bone that moves, one key each 1/15 s: its turn about x, y and z in degrees
 and its shift in studs, both from the rest pose of the fiche. A bone turns about its pivot and is
@@ -16,6 +16,9 @@ from .fiche import MAX_TURN as fiches_max_turn
 from .fiche import ROOT, Fiche, FicheError, Vec3, Volume
 
 CLIPS = ("Sleep", "Stir", "Awake", "Idle", "Walk", "Run")
+# The ones played lying. A creature with a sleeping body has no clips of bones for them: it
+# breathes (`breaths`).
+ASLEEP = ("Sleep", "Stir")
 FPS = 15
 # The pieces are rigid: past this a joint shows its cut.
 MAX_TURN = fiches_max_turn
@@ -23,6 +26,13 @@ EYES = "Eyes"
 
 RX, RY, RZ, TX, TY, TZ = range(6)
 _FRONT_LEGS, _BACK_LEGS = ("LegFL", "LegFR"), ("LegBL", "LegBR")
+_SHIFTS = {"tx": TX, "ty": TY, "tz": TZ}
+# The snore bubble: its radius for each stud the creature is tall, and the share of the time it
+# grows in after which it bursts.
+_BUBBLE, _BURST = 0.12, 0.75
+# How Awake opens when the pieces take the place of a sleeping body (trial P6, gesture B): a shove
+# that in so many seconds lifts the body this share of its height, and the nose these degrees.
+_SHOVE_SECONDS, _SHOVE_UP, _SHOVE_NOSE = 0.2, 0.06, 6.0
 
 
 @dataclass(frozen=True)
@@ -33,6 +43,42 @@ class Clip:
     tracks: dict[str, np.ndarray]  # bone -> (keys, 6)
     hidden: tuple[str, ...]  # pieces not shown while it plays
     bubble: np.ndarray | None  # the snore bubble's radius in studs, one per key
+
+
+@dataclass(frozen=True)
+class Breath:
+    """How a sleeping body breathes: it swells and comes back, over and over, and nothing else moves."""
+
+    seconds: float  # the whole breath
+    inhale: float  # how much of them it breathes in
+    taller: float  # how much its height grows at the top of the breath, as a share of 1
+    wider: float  # how much its width and its length do
+    bubble: float  # the radius the snore bubble reaches as it breathes out, in studs; 0 is no bubble
+
+
+def breaths(fiche: Fiche) -> dict[str, Breath]:
+    """How the sleeping body of a creature breathes asleep and restless (decision D122)."""
+    bubble = _BUBBLE * fiche.size[1] if "snout" in fiche.points else 0.0
+    sleep = Breath(seconds=4.0, inhale=1.6, taller=0.025, wider=0.015, bubble=bubble)
+    stir = Breath(seconds=1.6, inhale=0.64, taller=0.0125, wider=0.0075, bubble=0.0)
+    return dict(zip(ASLEEP, (sleep, stir)))
+
+
+def swell(breath: Breath, seconds: float) -> float:
+    """How far into its growth a breath is, from 0 to 1: up and down again, eased at both ends."""
+    at = seconds % breath.seconds
+    if at < breath.inhale:
+        return (1.0 - math.cos(math.pi * at / breath.inhale)) / 2.0
+    return (1.0 + math.cos(math.pi * (at - breath.inhale) / (breath.seconds - breath.inhale))) / 2.0
+
+
+def snore(breath: Breath, seconds: float) -> float:
+    """The radius of the snore bubble, in studs: it grows as the creature breathes out, and bursts."""
+    at = seconds % breath.seconds
+    burst = breath.inhale + _BURST * (breath.seconds - breath.inhale)
+    if not breath.inhale < at <= burst:
+        return 0.0
+    return breath.bubble * (at - breath.inhale) / (burst - breath.inhale)
 
 
 def _legs(fiche: Fiche) -> float:
@@ -61,7 +107,11 @@ def _belly(fiche: Fiche) -> float:
 
 
 def posture(fiche: Fiche) -> dict[str, np.ndarray]:
-    """The pose the creature sleeps in: six numbers per bone, as a key of a clip."""
+    """The pose the creature sleeps in: six numbers per bone, as a key of a clip.
+
+    One with a sleeping body does not sleep in it: its pieces rise from it, in the first key of
+    Awake, when they take the place of that body.
+    """
     if fiche.plan != "quadruped":
         raise FicheError("plan", f"a {fiche.plan} has no animations yet")
     pose = {bone.name: np.zeros(6) for bone in fiche.bones}
@@ -98,11 +148,17 @@ def posture(fiche: Fiche) -> dict[str, np.ndarray]:
     else:  # standing
         put(["Head"], rx=28.0)
     if fiche.sleep_pose:
-        # The fiche turns some bones its own way; the body is then let down, or lifted, until
-        # the lowest point of that pose is on the ground.
+        # The fiche turns some bones its own way, and may shift them; the body is then let down,
+        # or lifted, until the lowest point of that pose is on the ground.
         for bone, turns in fiche.sleep_pose.items():
             pose[bone][:3] = turns
-        pose[ROOT][TY] -= lowest(fiche, pose)
+        for bone, shift in fiche.sleep_shift.items():
+            for key, studs in shift.items():
+                pose[bone][_SHIFTS[key]] = studs
+        # A height the fiche says for the body is kept as it is, whatever it leaves under the
+        # ground: the sleeping body it has to match is cut by the ground too.
+        if "ty" not in fiche.sleep_shift.get(ROOT, {}):
+            pose[ROOT][TY] -= lowest(fiche, pose)
     return pose
 
 
@@ -153,6 +209,12 @@ def _on_the_ground(fiche: Fiche, keys: dict[str, np.ndarray], rest: dict[str, np
             root[at, TY] += under
 
 
+def _ease(share: np.ndarray) -> np.ndarray:
+    """From 0 to 1, slow at both ends; still before 0 and after 1."""
+    share = np.clip(share, 0.0, 1.0)
+    return share * share * (3.0 - 2.0 * share)
+
+
 def _times(seconds: float) -> np.ndarray:
     return np.arange(round(seconds * FPS) + 1) / FPS
 
@@ -170,7 +232,7 @@ def _clip(fiche: Fiche, name: str, seconds: float, loop: bool, keys: dict[str, n
 
 
 def make(fiche: Fiche) -> dict[str, Clip]:
-    """The six clips of a creature."""
+    """The six clips of a creature; without those of ASLEEP when it has a sleeping body."""
     rest = posture(fiche)
     height = fiche.size[1]
 
@@ -189,38 +251,46 @@ def make(fiche: Fiche) -> dict[str, Clip]:
 
     made: dict[str, Clip] = {}
 
-    # Sleep: two slow breaths, a snore bubble on each, and one twitch of a back leg.
-    t, keys = start(4.0, rest)
-    breath = np.sin(2 * math.pi * t / 2.0)
-    add(keys, [ROOT], TY, 0.02 * height * breath)
-    add(keys, ["Head"], RX, 1.5 * breath)
-    twitch = np.where((t >= 3.0) & (t <= 3.4), np.sin(math.pi * (t - 3.0) / 0.4) ** 2, 0.0)
-    add(keys, ["LegBL"], RX, -14.0 * twitch)
-    phase = (t % 2.0) / 2.0
-    bubble = np.where(phase < 0.75, 0.12 * height * phase / 0.75, 0.0)
-    bubble[-1] = bubble[0]
-    # Breathing in lifts it; breathing out lets it down as far as the ground and no further.
-    _on_the_ground(fiche, keys, rest)
-    made["Sleep"] = _clip(fiche, "Sleep", 4.0, True, keys, asleep=True, bubble=bubble)
+    if fiche.asleep is None:
+        # Sleep: two slow breaths, a snore bubble on each, and one twitch of a back leg.
+        t, keys = start(4.0, rest)
+        breath = np.sin(2 * math.pi * t / 2.0)
+        add(keys, [ROOT], TY, 0.02 * height * breath)
+        add(keys, ["Head"], RX, 1.5 * breath)
+        twitch = np.where((t >= 3.0) & (t <= 3.4), np.sin(math.pi * (t - 3.0) / 0.4) ** 2, 0.0)
+        add(keys, ["LegBL"], RX, -14.0 * twitch)
+        phase = (t % 2.0) / 2.0
+        bubble = np.where(phase < _BURST, _BUBBLE * height * phase / _BURST, 0.0)
+        bubble[-1] = bubble[0]
+        # Breathing in lifts it; breathing out lets it down as far as the ground and no further.
+        _on_the_ground(fiche, keys, rest)
+        made["Sleep"] = _clip(fiche, "Sleep", 4.0, True, keys, asleep=True, bubble=bubble)
 
-    # Stir: restless, it rolls from side to side without getting up.
-    t, keys = start(1.2, rest)
-    fast, slow = np.sin(2 * math.pi * t / 0.6), np.sin(2 * math.pi * t / 1.2)
-    add(keys, [ROOT], RZ, 5.0 * fast)
-    add(keys, [ROOT], RY, 3.0 * slow)
-    add(keys, ["Head"], RY, 8.0 * slow)
-    add(keys, _FRONT_LEGS + _BACK_LEGS, RX, -5.0 * (1.0 + fast))
-    # The legs that unfold against the ground shove the body up.
-    _on_the_ground(fiche, keys, rest)
-    made["Stir"] = _clip(fiche, "Stir", 1.2, True, keys, asleep=True)
+        # Stir: restless, it rolls from side to side without getting up.
+        t, keys = start(1.2, rest)
+        fast, slow = np.sin(2 * math.pi * t / 0.6), np.sin(2 * math.pi * t / 1.2)
+        add(keys, [ROOT], RZ, 5.0 * fast)
+        add(keys, [ROOT], RY, 3.0 * slow)
+        add(keys, ["Head"], RY, 8.0 * slow)
+        add(keys, _FRONT_LEGS + _BACK_LEGS, RX, -5.0 * (1.0 + fast))
+        # The legs that unfold against the ground shove the body up.
+        _on_the_ground(fiche, keys, rest)
+        made["Stir"] = _clip(fiche, "Stir", 1.2, True, keys, asleep=True)
 
     # Awake: up from the sleep posture, shaking its head, into the first key of Idle.
     t, keys = start(1.0)
     u = t / 1.0
-    ease = u * u * (3.0 - 2.0 * u)
+    ease = _ease(u)
     for bone, values in rest.items():
         keys[bone] += np.outer(1.0 - ease, values)
     add(keys, ["Head"], RY, 14.0 * np.sin(4 * math.pi * u) * (1.0 - u))
+    if fiche.asleep is not None:
+        # Its first key takes the place of the sleeping body, and the change shows: the body and
+        # the nose go up at once, and what they went up melts away over the rest of the clip.
+        s = np.minimum(t / _SHOVE_SECONDS, 1.0)
+        shove = (1.0 - (1.0 - s) ** 2) * (1.0 - _ease((t - _SHOVE_SECONDS) / (1.0 - _SHOVE_SECONDS)))
+        add(keys, [ROOT], TY, _SHOVE_UP * height * shove)
+        add(keys, ["Head"], RX, _SHOVE_NOSE * shove)
     for values in keys.values():
         values[-1] = 0.0
     made["Awake"] = _clip(fiche, "Awake", 1.0, False, keys, asleep=False)

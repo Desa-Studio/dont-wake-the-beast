@@ -7,10 +7,10 @@ from unittest import mock
 import numpy as np
 from PIL import Image
 
-from gen import blender, mesh, pipeline, preview, reduce
+from gen import blender, clips, mesh, pipeline, preview, reduce
 from tests.test_blender import blender_available
 
-from .helpers import VALID, as_mesh, fake_reduce, glowing, quadruped
+from .helpers import ASLEEP, VALID, as_mesh, fake_reduce, glowing, quadruped
 
 
 def triangles(count: int) -> mesh.Mesh:
@@ -87,6 +87,24 @@ class Shots(unittest.TestCase):
         self.assertEqual(turn["hidden"], list(built.clips["Sleep"].hidden))
         self.assertFalse(turn["figure"])
         self.assertTrue(job["shots"][0]["figure"])
+
+    def test_a_creature_without_a_clip_to_sleep_turns_in_the_posture_it_rises_from(self):
+        # For now: it sleeps as one mesh, which these pictures do not show yet.
+        eyes = '\n[[bone]]\nname = "Eyes"\nparent = "Head"\npivot = [0.0, 1.4, -1.6]\n'
+        eye = (
+            '\n[[volume]]\nname = "eye"\nbone = "Eyes"\nshape = "box"\na = [0.0, 1.4, -1.7]\n'
+            'radii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'
+        )
+        for text, hidden in ((ASLEEP, []), (ASLEEP + eyes + eye, ["Eyes"])):
+            built = pipeline.build(quadruped(text))
+            with tempfile.TemporaryDirectory() as tmp:
+                job = preview.job(built, fake_reduce(built), Path(tmp), grey=False, size=96)
+            shots = {Path(shot["out"]).stem: shot for shot in job["shots"]}
+            self.assertEqual(shots["turn_00"]["hidden"], hidden)
+            self.assertEqual(shots["turn_00"]["pose"], shots["clip_Awake_000"]["pose"])
+            self.assertNotEqual(shots["turn_00"]["pose"], shots["view_front"]["pose"])
+            named = {name.split("_")[1] for name in shots if name.startswith("clip_")}
+            self.assertEqual(named, {"Awake", "Idle", "Walk", "Run"})
 
     def test_the_turn_and_the_clips_stand_on_a_ground_and_the_views_do_not(self):
         built = pipeline.build(quadruped())

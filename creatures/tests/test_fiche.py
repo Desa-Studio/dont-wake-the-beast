@@ -328,6 +328,27 @@ class Refuse(unittest.TestCase):
         self.assertEqual(self.refused(VALID + '\n[sleep_pose.Head]\nrx = 80\n').field, "sleep_pose.Head.rx")
         self.assertEqual(self.refused(VALID + '\n[sleep_pose.Head]\ntx = 1\n').field, "sleep_pose.Head.tx")
 
+    def test_a_sleeping_fiche_can_shift_a_bone_of_the_posture_it_rises_from(self):
+        shifted = load_text(
+            ASLEEP + "\n[sleep_pose.Body]\nrx = -6\nty = -1.03\n\n[sleep_pose.Head]\ntz = 0.4\n\n[sleep_pose.LegFL]\nrx = 75\n"
+        )
+        # The turns stay as they were, and a shift is kept only where the fiche says it.
+        turns = {"Body": (-6.0, 0.0, 0.0), "Head": (0.0, 0.0, 0.0), "LegFL": (75.0, 0.0, 0.0)}
+        self.assertEqual(shifted.sleep_pose, turns)
+        self.assertEqual(shifted.sleep_shift, {"Body": {"ty": -1.03}, "Head": {"tz": 0.4}})
+        self.assertEqual(load_text(ASLEEP).sleep_shift, {})
+        self.assertEqual(self.refused(ASLEEP + '\n[sleep_pose.Head]\nty = "low"\n').field, "sleep_pose.Head.ty")
+        self.assertEqual(self.refused(ASLEEP + "\n[sleep_pose.Head]\nsx = 1\n").field, "sleep_pose.Head.sx")
+        self.assertEqual(self.refused(ASLEEP + "\n[sleep_pose.Head]\nrx = 80\n").field, "sleep_pose.Head.rx")
+
+    def test_a_shift_without_a_sleeping_body_is_refused(self):
+        for bone in ("Body", "Head"):
+            for key in ("tx", "ty", "tz"):
+                with self.subTest(f"{bone}.{key}"):
+                    error = self.refused(VALID + f"\n[sleep_pose.{bone}]\nrx = 10\n{key} = 0.1\n")
+                    self.assertEqual(error.field, f"sleep_pose.{bone}.{key}")
+                    self.assertIn("[asleep]", str(error))
+
     def test_the_old_joint_overlap_key_is_refused(self):
         error = self.refused(VALID.replace('sleep = "curl"', 'sleep = "curl"\njoint_overlap = 1'))
         self.assertEqual(error.field, "joint_overlap")

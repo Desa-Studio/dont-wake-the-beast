@@ -25,6 +25,7 @@ class Build:
     far_sleep: smooth.Shell
     far_stand: smooth.Shell  # the whole creature, standing
     clips: dict[str, clips.Clip]
+    breaths: dict[str, clips.Breath]  # how `lying` breathes, by the name of what it does; empty without it
     removed: int  # loose bricks the sculpt took away
 
 
@@ -49,5 +50,6 @@ def build(fiche: Fiche) -> Build:
         far_sleep=lying.far if lying is not None else _far_sleep(fiche, animations["Sleep"]),
         far_stand=smooth.shell(fiche, far_stand, far_stand.occ),
         clips=animations,
+        breaths=clips.breaths(fiche) if lying is not None else {},
         removed=made.removed,
     )

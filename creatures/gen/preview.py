@@ -95,8 +95,12 @@ def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> 
     """What Blender has to paint: every shot with its camera, its pose and its file."""
     fiche = build.fiche
     middle, half = _box(build)
-    sleep = build.clips["Sleep"]
-    asleep = _piece_matrices(build, clips.pose_at(fiche, sleep, 0.0))
+    if build.lying is None:
+        lying, hidden = build.clips["Sleep"], build.clips["Sleep"].hidden
+    else:
+        # The sleeping body is not painted yet: in its place, the posture its pieces rise from.
+        lying, hidden = build.clips["Awake"], tuple(piece.name for piece in build.pieces if piece.name == clips.EYES)
+    asleep = _piece_matrices(build, clips.pose_at(fiche, lying, 0.0))
     standing = _piece_matrices(build, clips.pose_at(fiche, build.clips["Idle"], 0.0))
     shots = []
 
@@ -128,7 +132,7 @@ def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> 
 
     # The full turn: asleep, as it is met in the game.
     for step in range(TURN_STEPS):
-        shot(f"turn_{step:02d}", (360.0 * step / TURN_STEPS, 15.0), asleep, sleep.hidden, middle, around,
+        shot(f"turn_{step:02d}", (360.0 * step / TURN_STEPS, 15.0), asleep, hidden, middle, around,
              ground=0.8 * around)  # fmt: skip
 
     if not grey:

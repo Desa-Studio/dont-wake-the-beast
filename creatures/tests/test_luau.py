@@ -6,7 +6,7 @@ import numpy as np
 
 from gen import luau, mesh, pipeline
 
-from .helpers import fake_reduce, glowing, quadruped
+from .helpers import ASLEEP, fake_reduce, glowing, quadruped
 
 
 def assets_of(built) -> dict:
@@ -75,6 +75,17 @@ class Module(unittest.TestCase):
             self.assertIn(f"\t{name} = table.freeze({{", self.text)
         self.assertIn('Id = "test_beast"', self.text)
         self.assertIn('FarSleepMeshId = "rbxassetid://900"', self.text)
+
+    def test_the_module_names_the_clips_the_creature_has(self):
+        def named(text: str) -> list[str]:
+            return re.findall(r"^\t(\w+) = table\.freeze\(\{\n\t\tSeconds", text, re.MULTILINE)
+
+        self.assertEqual(named(self.text), ["Sleep", "Stir", "Awake", "Idle", "Walk", "Run"])
+        # A creature with a sleeping body sleeps without clips of bones.
+        text = module_of(pipeline.build(quadruped(ASLEEP)))
+        self.assertEqual(named(text), ["Awake", "Idle", "Walk", "Run"])
+        for left in ("Sleep = ", "Stir = ", "SLEEP_", "STIR_"):
+            self.assertNotIn(left, text)
 
     def test_a_piece_carries_how_bright_it_glows(self):
         built = pipeline.build(quadruped(glowing("glow_level = 0.5")))

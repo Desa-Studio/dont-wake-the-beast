@@ -5,9 +5,14 @@ import numpy as np
 
 from gen import clips, fiche
 
-from .helpers import FACE_DOWN, fiche_of, quadruped, vol
+from .helpers import ASLEEP, FACE_DOWN, VALID, fiche_of, quadruped, vol
 
 LEGS = ("LegFL", "LegFR", "LegBL", "LegBR")
+
+
+def rising(**tables: str) -> fiche.Fiche:
+    """ASLEEP, with the posture its pieces rise from as `tables` say: what each bone has in `sleep_pose`."""
+    return quadruped(ASLEEP + "".join(f"\n[sleep_pose.{bone}]\n{how}\n" for bone, how in tables.items()))
 
 
 def track(clip: clips.Clip, bone: str) -> np.ndarray:
@@ -67,6 +72,19 @@ class Make(unittest.TestCase):
         for bone in (b.name for b in self.fiche.bones):
             self.assertTrue(np.allclose(track(awake, bone)[0], rest[bone]), bone)
             self.assertTrue(np.allclose(track(awake, bone)[-1], track(idle, bone)[0]), bone)
+
+    def test_a_creature_without_a_sleeping_body_keeps_its_six_clips(self):
+        self.assertIsNone(self.fiche.asleep)
+        self.assertEqual(tuple(self.made), ("Sleep", "Stir", "Awake", "Idle", "Walk", "Run"))
+        # And it gets up as it did: every bone straight from the posture to standing, eased at
+        # both ends, and the head shaking on top.
+        u = np.arange(16) / 15
+        left = 1.0 - u * u * (3.0 - 2.0 * u)
+        for bone, values in clips.posture(self.fiche).items():
+            expected = np.outer(left, values)
+            if bone == "Head":
+                expected[:, clips.RY] += 14.0 * np.sin(4 * np.pi * u) * (1.0 - u)
+            self.assertTrue(np.allclose(track(self.made["Awake"], bone), expected), bone)
 
     def test_a_quadruped_walks_on_diagonals(self):
         walk = self.made["Walk"]
@@ -220,6 +238,144 @@ class Asleep(unittest.TestCase):
         # Where it would be deepest it is a leg that pushes: without its legs it would hardly be under.
         self.assertGreater(deepest, 0.05)
         self.assertLess(without_legs, deepest / 4.0)
+
+
+class Breathing(unittest.TestCase):
+    """A creature with a sleeping body sleeps as one mesh, which breathes by its size."""
+
+    def setUp(self):
+        self.fiche = quadruped(ASLEEP)
+        self.sleep, self.stir = clips.breaths(self.fiche).values()
+
+    def test_sleep_breathes_in_four_seconds(self):
+        self.assertEqual(tuple(clips.breaths(self.fiche)), clips.ASLEEP)
+        self.assertEqual(clips.ASLEEP, ("Sleep", "Stir"))
+        # The test creature is 2 studs tall.
+        expected = clips.Breath(seconds=4.0, inhale=1.6, taller=0.025, wider=0.015, bubble=0.12 * 2.0)
+        self.assertEqual(self.sleep, expected)
+
+    def test_stir_breathes_faster_and_half_as_far(self):
+        self.assertEqual(self.stir, clips.Breath(seconds=1.6, inhale=0.64, taller=0.0125, wider=0.0075, bubble=0.0))
+
+    def test_a_breath_swells_to_one_and_comes_back(self):
+        for name, breath in clips.breaths(self.fiche).items():
+            out = breath.seconds - breath.inhale
+            cases = {
+                "at rest": (0.0, 0.0),
+                "half way in": (breath.inhale / 2.0, 0.5),
+                "full": (breath.inhale, 1.0),
+                "half way out": (breath.inhale + out / 2.0, 0.5),
+                "at rest again": (breath.seconds, 0.0),
+                "full, a breath later": (breath.seconds + breath.inhale, 1.0),
+                "half way in, ten breaths later": (10.0 * breath.seconds + breath.inhale / 2.0, 0.5),
+            }
+            for case, (seconds, expected) in cases.items():
+                with self.subTest(f"{name}, {case}"):
+                    self.assertAlmostEqual(clips.swell(breath, seconds), expected, places=9)
+            with self.subTest(f"{name}, eased at both ends"):
+                self.assertLess(clips.swell(breath, 0.1 * breath.inhale), 0.05)
+                self.assertGreater(clips.swell(breath, 0.9 * breath.inhale), 0.95)
+                self.assertGreater(clips.swell(breath, breath.inhale + 0.1 * out), 0.95)
+                self.assertLess(clips.swell(breath, breath.inhale + 0.9 * out), 0.05)
+
+    def test_the_bubble_grows_as_it_breathes_out_and_bursts(self):
+        burst = 1.6 + 0.75 * 2.4
+        for seconds in (0.0, 0.8, 1.6, burst + 0.01, 3.9, 4.0):
+            self.assertEqual(clips.snore(self.sleep, seconds), 0.0, seconds)
+        self.assertAlmostEqual(clips.snore(self.sleep, burst), self.sleep.bubble)
+        self.assertAlmostEqual(clips.snore(self.sleep, 1.6 + 0.375 * 2.4), self.sleep.bubble / 2.0)
+        # One for every breath.
+        self.assertAlmostEqual(clips.snore(self.sleep, 4.0 + 1.6 + 0.375 * 2.4), self.sleep.bubble / 2.0)
+        for seconds in np.arange(0.0, 1.6, 0.05):
+            self.assertEqual(clips.snore(self.stir, float(seconds)), 0.0, seconds)
+
+    def test_a_creature_without_a_snout_blows_no_bubble(self):
+        self.assertIn("snout", self.fiche.points)
+        mute = clips.breaths(dataclasses.replace(self.fiche, points={}, points_asleep={}))
+        self.assertEqual(mute["Sleep"], dataclasses.replace(self.sleep, bubble=0.0))
+        self.assertEqual(clips.snore(mute["Sleep"], 3.0), 0.0)
+
+
+class Rising(unittest.TestCase):
+    """The pieces of a creature with a sleeping body: shown as it wakes, they get up from a posture."""
+
+    def setUp(self):
+        self.fiche = quadruped(ASLEEP)
+
+    def first(self, creature: fiche.Fiche) -> dict[str, np.ndarray]:
+        """The first key of its clip Awake, for every bone."""
+        awake = clips.make(creature)["Awake"]
+        return {bone.name: track(awake, bone.name)[0] for bone in creature.bones}
+
+    def test_a_creature_with_a_sleeping_body_has_no_bone_clips_to_sleep(self):
+        made = clips.make(self.fiche)
+        self.assertEqual(tuple(made), ("Awake", "Idle", "Walk", "Run"))
+        # Awake, it moves as any other.
+        plain = clips.make(quadruped())
+        for name in ("Idle", "Walk", "Run"):
+            self.assertEqual(sorted(made[name].tracks), sorted(plain[name].tracks), name)
+            for bone, keys in made[name].tracks.items():
+                self.assertTrue(np.array_equal(keys, plain[name].tracks[bone]), f"{name} {bone}")
+
+    def test_awake_starts_from_the_posture_the_pieces_rise_from(self):
+        for sleep in fiche.POSTURES:
+            creature = dataclasses.replace(self.fiche, sleep=sleep)
+            rest, first = clips.posture(creature), self.first(creature)
+            self.assertTrue(np.allclose(first["Body"], rest["Body"]), sleep)
+            for bone in rest:
+                self.assertTrue(np.allclose(first[bone], rest[bone]), f"{sleep} {bone}")
+                last = track(clips.make(creature)["Awake"], bone)[-1]
+                self.assertTrue(np.array_equal(last, np.zeros(6)), f"{sleep} {bone}")
+
+    def test_awake_opens_with_a_shove(self):
+        # Against the same creature without a sleeping body: the body goes up 0.06 of its height,
+        # which is 2 studs, and the nose 6 degrees, in 0.2 s. Then both melt away.
+        shoved, plain = clips.make(self.fiche)["Awake"], clips.make(quadruped())["Awake"]
+        self.assertEqual((shoved.seconds, shoved.loop, shoved.hidden), (1.0, False, ()))
+        more = {bone.name: track(shoved, bone.name) - track(plain, bone.name) for bone in self.fiche.bones}
+        shove = more["Body"][:, clips.TY] / (0.06 * 2.0)
+        self.assertTrue(np.allclose(shove[:4], (0.0, 5 / 9, 8 / 9, 1.0)), shove[:4])
+        # Half way through the rest of the clip, at 0.6 s, half of it is left.
+        self.assertAlmostEqual(float(shove[9]), 0.5)
+        self.assertTrue((np.diff(shove[3:]) < 0.0).all())
+        self.assertAlmostEqual(float(shove[-1]), 0.0)
+        self.assertTrue(np.allclose(more["Head"][:, clips.RX], 6.0 * shove))
+        more["Body"][:, clips.TY] = more["Head"][:, clips.RX] = 0.0
+        for bone, values in more.items():
+            self.assertTrue(np.allclose(values, 0.0), bone)
+
+    def test_a_shift_reaches_the_first_key_of_awake(self):
+        shifted = rising(Head="rx = 21.0\nty = -0.25\ntz = 0.4")
+        self.assertEqual(self.first(shifted)["Head"].tolist(), [21.0, 0.0, 0.0, 0.0, -0.25, 0.4])
+        sideways = rising(LegFL="tx = -0.1")
+        self.assertEqual(self.first(sideways)["LegFL"].tolist(), [0.0, 0.0, 0.0, -0.1, 0.0, 0.0])
+
+    def test_a_height_of_the_body_is_kept_with_its_legs_under_the_ground(self):
+        sunk = rising(Body="rx = -6.0\nty = -1.03", LegFL="rx = 75.0", LegFR="rx = 75.0")
+        self.assertEqual(clips.posture(sunk)["Body"].tolist(), [-6.0, 0.0, 0.0, 0.0, -1.03, 0.0])
+        self.assertLess(clips.lowest(sunk, clips.posture(sunk)), -0.1)
+        # The pieces come out of the ground from there: the first key does not lift them either.
+        self.assertAlmostEqual(float(self.first(sunk)["Body"][clips.TY]), -1.03)
+        # A height of zero is a height too.
+        self.assertEqual(float(clips.posture(rising(Body="rx = 5.0\nty = 0"))["Body"][clips.TY]), 0.0)
+
+    def test_without_a_height_of_its_own_the_body_settles_as_ever(self):
+        turned = '\n[sleep_pose.Body]\nrx = -6.0\n\n[sleep_pose.Head]\nrx = -40.0\n'
+        # Without its hooves, ASLEEP is the plain creature: the turns alone leave it as they always did.
+        hoofless = quadruped(ASLEEP + turned)
+        hoofless = dataclasses.replace(hoofless, volumes=tuple(v for v in hoofless.volumes if "hoof" not in v.name))
+        plain = clips.posture(quadruped(VALID + turned))
+        for bone, values in clips.posture(hoofless).items():
+            self.assertTrue(np.array_equal(values, plain[bone]), bone)
+        # Shifts that say no height for the body leave it to settle, on the lowest point they give.
+        for case, creature in {
+            "the body to one side": rising(Body="rx = -6.0\ntx = 0.2\ntz = 0.1"),
+            "the head down": rising(Head="rx = -40.0\nty = -0.8"),
+        }.items():
+            with self.subTest(case):
+                self.assertAlmostEqual(clips.lowest(creature, clips.posture(creature)), 0.0, places=6)
+        aside = clips.posture(rising(Body="tx = 0.2\ntz = 0.1"))["Body"]
+        self.assertEqual((aside[clips.TX], aside[clips.TZ]), (0.2, 0.1))
 
 
 class PoseAt(unittest.TestCase):

@@ -78,28 +78,21 @@ class Build(unittest.TestCase):
             self.assertEqual(built.lying.grid.studs_per_brick, built.fiche.studs_per_brick)
             self.assertEqual(built.lying.sunk, asleep.lie(built.fiche, pipeline.FAR_COARSE).sunk)
             self.assertEqual(float(built.far_sleep.positions[:, 1].min()), 0.0)
+            # And it breathes: that is all it does asleep, so it has no clips of bones for it.
+            self.assertEqual(built.breaths, clips.breaths(built.fiche))
+            self.assertEqual(tuple(built.breaths), clips.ASLEEP)
+            self.assertEqual(tuple(built.clips), ("Awake", "Idle", "Walk", "Run"))
         with self.subTest("a fiche without one"):
             fiche = quadruped()
             built = pipeline.build(fiche)
             self.assertIsNone(built.lying)
+            self.assertEqual(built.breaths, {})
             # As before: its pieces as the first key of its clip Sleep leaves them, sculpted whole.
             pose = clips.pose_at(fiche, built.clips["Sleep"], 0.0)
             far = painted(fiche, sculpt.sculpt(fiche, pose=pose, coarse=pipeline.FAR_COARSE))
             whole = smooth.shell(fiche, far, far.occ, pose=pose)
             for field in ("positions", "triangles", "colors", "outer"):
                 self.assertTrue(np.array_equal(getattr(built.far_sleep, field), getattr(whole, field)), field)
-
-    def test_the_creature_lying_needs_no_clip_of_bones_to_sleep(self):
-        # A creature with a sleeping body is to lose its clips Sleep and Stir: it must build without them.
-        make = clips.make
-
-        def awake(fiche):
-            return {name: clip for name, clip in make(fiche).items() if name not in ("Sleep", "Stir")}
-
-        with mock.patch.object(clips, "make", awake):
-            built = pipeline.build(quadruped(ASLEEP))
-        self.assertEqual(tuple(built.clips), ("Awake", "Idle", "Walk", "Run"))
-        self.assertIs(built.far_sleep, built.lying.far)
 
     def test_a_creature_lying_breaks_none_of_the_rules_of_a_creature(self):
         self.assertEqual(checked(ASLEEP), [])
@@ -231,6 +224,13 @@ class Identity(unittest.TestCase):
     def test_identity_changes_with_the_sleep_posture(self):
         other = quadruped(VALID.replace('sleep = "curl"', 'sleep = "standing"'))
         self.assertNotEqual(checks.identity(pipeline.build(quadruped())), checks.identity(pipeline.build(other)))
+
+    def test_identity_changes_with_a_shift_of_the_posture_it_rises_from(self):
+        posed = ASLEEP + "\n[sleep_pose.Head]\nrx = 21.0\n\n[sleep_pose.Body]\nrx = -6.0\n"
+        head = posed.replace("rx = 21.0", "rx = 21.0\ntz = 0.4")
+        body = posed.replace("rx = -6.0", "rx = -6.0\nty = -1.03")
+        found = {checks.identity(pipeline.build(quadruped(text))) for text in (posed, head, body)}
+        self.assertEqual(len(found), 3)
 
     def test_identity_changes_with_a_pivot_and_with_the_joints(self):
         first = checks.identity(pipeline.build(quadruped()))

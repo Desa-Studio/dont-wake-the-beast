@@ -162,6 +162,10 @@ class Fiche:
     asleep: Asleep | None = None
     # The joint of that skeleton each point hangs from; empty without `asleep`.
     points_asleep: dict[str, str] = dataclasses.field(default_factory=dict)
+    # How far `[sleep_pose.<Bone>]` shifts a bone, in studs: "tx", "ty" and "tz", and only those
+    # the fiche says. The pieces of a creature with a sleeping body rise from that posture, and it
+    # has to match the body they take the place of; without `asleep` it is empty.
+    sleep_shift: dict[str, dict[str, float]] = dataclasses.field(default_factory=dict)
 
     def bone_index(self, name: str) -> int:
         return next(index for index, bone in enumerate(self.bones) if bone.name == name)
@@ -529,12 +533,19 @@ def load(path: Path) -> Fiche:
             points_asleep[point] = joint
 
     sleep_pose: dict[str, Vec3] = {}
+    sleep_shift: dict[str, dict[str, float]] = {}
     for bone, table in data.get("sleep_pose", {}).items():
         if bone not in {b.name for b in bones}:
             raise FicheError(f"sleep_pose.{bone}", f"{bone} is not a bone of this fiche")
-        _keys(table, {"rx", "ry", "rz"}, f"sleep_pose.{bone}.")
+        _keys(table, {*_ANGLES, *_SHIFTS}, f"sleep_pose.{bone}.")
+        shift = {key: _number(table[key], f"sleep_pose.{bone}.{key}") for key in _SHIFTS if key in table}
+        if shift and asleep is None:
+            raise FicheError(f"sleep_pose.{bone}.{next(iter(shift))}", "a bone is shifted to match the sleeping body, "
+                             "and this fiche has no [asleep] to sculpt one")  # fmt: skip
+        if shift:
+            sleep_shift[bone] = shift
         turns = []
-        for axis in ("rx", "ry", "rz"):
+        for axis in _ANGLES:
             turn = _number(table.get(axis, 0.0), f"sleep_pose.{bone}.{axis}")
             if abs(turn) > MAX_TURN and bone != ROOT:
                 raise FicheError(
@@ -560,4 +571,5 @@ def load(path: Path) -> Fiche:
         glow_level=glow_level,
         asleep=asleep,
         points_asleep=points_asleep,
+        sleep_shift=sleep_shift,
     )

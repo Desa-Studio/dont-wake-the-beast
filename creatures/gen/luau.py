@@ -106,8 +106,7 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
     declare("PIECES", "{ Creature.Piece }", pieces)
 
     entries = []
-    for clip_name in clips.CLIPS:
-        clip = build.clips[clip_name]
+    for clip_name, clip in build.clips.items():
         upper = clip_name.upper()
         tracks = [
             f'\t["{bone}"] = table.freeze({{ ' + ", ".join(key(values) for values in clip.tracks[bone]) + " }),"
