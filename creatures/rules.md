@@ -12,7 +12,7 @@ que valga para una sola va a su ficha.
 - Ni armada con bloques o primitivas pegadas, ni tan lisa que deje de leerse como low poly.
 - Lo que sobresale acaba en punta: cuernos, púas, colmillos y orejas (D111).
 - Una sola receta para todas: las pequeñas llevan menos triángulos, no otro estilo (D11, D106).
-- Cuerpo serio y sueño gracioso: lo cómico está en cómo duerme, no en su cara (D12).
+- Cuerpo serio, despierta y dormida: ni la cara ni la postura buscan hacer gracia (D12, D119).
 - Sin contorno negro (D36).
 - Amenazante sí: colmillos, garras, púas, hueso a la vista. Sangre, heridas y vísceras no (D28).
 
@@ -35,8 +35,8 @@ que valga para una sola va a su ficha.
 
 - Cada bioma tiene su tema: Meadow, pasto y madriguera; Swamp, anfibios, reptiles y barro;
   Canyon, acorazadas, roca y hueso; Legendary, las míticas (D27).
-- Duerme en una de cuatro posturas: en ovillo, panza arriba, cabeza sobre las patas o de pie.
-  Respira y ronca con una burbuja. Sin «Zzz» (D30).
+- Duerme en la postura del animal real en que se basa, que el bestiario nombra; ver «Dormir como
+  un animal de verdad», abajo. Respira despacio y ronca con una burbuja. Sin «Zzz» (D119, D122).
 
 ## Añadidas por el usuario
 
