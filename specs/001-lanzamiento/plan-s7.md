@@ -1844,6 +1844,8 @@ sprint 5.
 | Los tres recortes que más rinden, según la revisión de R001-T112: (1) guardar las posturas por criatura y clip en pasos de 1/60 s (`CreaturePose.luau:69`), que hoy se calculan enteras cada fotograma; (2) animar a medio ritmo las criaturas a más de 30 studs (`CreatureDrawings.luau:303`) y no recorrer las de reserva; (3) mover los bloques con un solo `BulkMoveTo` (`Herd.luau:102`) y no tocar las pilas lejanas | R001-T090 |
 | El tope de 40 criaturas animadas también corta en `High`: con el corral propio y dos vecinos a la vista, el resto se desliza | R001-T090 |
 | Medir otra vez los efectos con el PC libre: 0,29 ms de media, 39 ms el fotograma más largo y `Low` más caro que `High` (0,47 frente a 0,34), sin causa conocida (R001-T117) | R001-T090 |
+| De la revisión de R001-T117: en `Low`, `Effects/Celebrations.luau:203` busca bestias cuatro veces por segundo para una nube que no sale, y `remember` crea una tabla por bestia; ver en Studio el color de la columna de renacer en `Low` | R001-T090 |
+| Una sacudida floja corta a una fuerte (`Effects/CameraShake.luau:26`): ignorar la que sea menor que lo que queda. Y una prueba con `Low` puesto a media rabieta | R001-T116 |
 | `PlateFlash` sigue brillando y soltando chispas en `Low` (R001-T117) | R001-T110 |
 | En `Low` solo se animan 12 criaturas: en un corral propio lleno, el resto se desliza con las patas quietas | R001-T090 |
 | En la caminadora del tutorial nada dice cuánto falta ni que hay que pulsar `Stop`: es donde se pierde un niño de 10 años (R001-T084) | R001-T116 |

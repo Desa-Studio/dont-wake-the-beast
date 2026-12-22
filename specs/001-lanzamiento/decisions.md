@@ -1843,3 +1843,15 @@ D89 y extiende D90.
 - **Motivo:** a 50, una `Thundernap` duraba unos 17 s: comprada lejos de casa volvía a despertar y se perdía, ya
   sin otra ventana. Y dos amigos podían llevarla a casa por turnos de 30 s sin pagar.
 - **Coste si es un error:** una línea de `Escape.save` y otra de `Escape.open`, con sus pruebas.
+
+## D115 · El proyecto fija la luz y la versión del chat
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Sale de R001-T078 y R001-T117. Los dos valores viven en
+`default.project.json`.
+
+- **Regla:** `Lighting` lleva `Technology = Voxel`, aunque Roblox la da por superada, junto a `LightingStyle = Soft`; y la hora va
+  en `TimeOfDay`, porque `ClockTime` no se guarda.
+- **Motivo:** sin `Technology`, Studio cambia `Brightness` de 2,1 a 3,13 al abrir el lugar, y ninguna prueba lo nota.
+- **Regla:** `TextChatService.ChatVersion = TextChatService`.
+- **Motivo:** un lugar construido con Rojo sale con el chat antiguo: sin ventana de chat ni etiqueta `[VIP]`.
+- **Coste si es un error:** son líneas de un archivo. Al quitarlas hay que mirar la luz de los tres biomas y el chat en Studio.

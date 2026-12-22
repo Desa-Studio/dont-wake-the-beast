@@ -86,7 +86,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   que, al vender una, las de detrás dan un paso atrás raro: en arreglo.
 - **Efectos y luz** (R001-T117): nube al capturar, confeti al entregar, monedas que vuelan, anillo al mejorar, columna de luz al
   renacer y burbuja al rescatar. El mundo se ve más claro en los tres biomas. Vistos en PC y en un teléfono simulado; parte se
-  lanzó con un guion, no jugando. En revisión.
+  lanzó con un guion, no jugando. Revisado y aprobado.
 
 ## A medias
 
