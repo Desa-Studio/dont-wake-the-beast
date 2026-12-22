@@ -53,22 +53,8 @@ local function depsWithoutFrame(root: Instance?): ClientContext.ClientDeps
 end
 
 local function depsWith(root: Instance?): ClientContext.ClientDeps
-	return {
-		net = {
-			invokeAction = function(): unknown
-				return nil
-			end,
-			onState = function()
-				return function() end
-			end,
-			onNotice = function()
-				return function() end
-			end,
-		},
-		inputOwner = inputOwner,
-		guiRoot = root,
-		frame = frame,
-	}
+	local deps = depsWithoutFrame(root)
+	return { net = deps.net, inputOwner = deps.inputOwner, guiRoot = root, frame = frame }
 end
 
 -- Boots App with the controllers and the state its screens use, in the order of Main.
@@ -84,7 +70,9 @@ local function bootClient(deps: ClientContext.ClientDeps)
 		require(Client.Controllers.ProgressControls),
 		require(Client.Controllers.CartControls),
 		require(Client.Controllers.BiomeControls),
+		require(Client.Controllers.ShopControls),
 		require(Client.Controllers.PanelControls),
+		require(Client.Controllers.TutorialView),
 		App,
 	}, deps)
 end

@@ -16,16 +16,20 @@ local CartHud = require(script.Parent.Hud.CartHud)
 local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
+local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
+local ShopButton = require(script.Parent.Hud.ShopButton)
 local SleepBar = require(script.Parent.Hud.SleepBar)
 local SpeedCounter = require(script.Parent.Hud.SpeedCounter)
 local SprintButton = require(script.Parent.Hud.SprintButton)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
+local TutorialHint = require(script.Parent.Hud.TutorialHint)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
 local Motion = require(script.Parent.Motion)
 local BiomesPanel = require(script.Parent.Panels.BiomesPanel)
 local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
 local PenPanel = require(script.Parent.Panels.PenPanel)
 local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
+local ShopPanel = require(script.Parent.Panels.ShopPanel)
 local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
 local Toast = require(script.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Theme)
@@ -64,12 +68,16 @@ local screens: { Screen } = {
 	{ name = "CartHud", layer = "hud", build = CartHud.build },
 	{ name = "BarrierHint", layer = "hud", build = BarrierHint.build },
 	{ name = "Announcement", layer = "hud", build = Announcement.build },
+	{ name = "ShopButton", layer = "hud", build = ShopButton.build },
+	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
+	{ name = "TutorialHint", layer = "hud", build = TutorialHint.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
 	{ name = "UpgradesPanel", layer = "panel", build = UpgradesPanel.build },
 	{ name = "FullPenPrompt", layer = "panel", build = FullPenPrompt.build },
 	{ name = "RebirthPanel", layer = "panel", build = RebirthPanel.build },
 	{ name = "BiomesPanel", layer = "panel", build = BiomesPanel.build },
+	{ name = "ShopPanel", layer = "panel", build = ShopPanel.build },
 	{
 		name = "Toasts",
 		layer = "panel",

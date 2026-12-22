@@ -55,6 +55,11 @@ export type Harness = {
 	creatures: { [string]: Creature.Creature }?,
 	-- How the part of a mesh is made: a plain part at once unless a spec sets it before `boot`.
 	createMeshPart: ((meshId: string) -> BasePart)?,
+	-- The Robux price of a product or a pass, as Roblox answers it: none until a spec sets it.
+	priceOf: ((id: number, isPass: boolean) -> number?)?,
+	-- The tag of each player in the chat, by UserId, and what the last `deps.setChatPrefix` was given.
+	chatTags: { [number]: string },
+	chatPrefix: ((userId: number, prefix: string) -> string?)?,
 	made: number,
 }
 
@@ -87,6 +92,7 @@ function ClientHarness.new(): Harness
 		noticeListener = nil,
 		sounds = {},
 		touchControls = {},
+		chatTags = {},
 		made = 0,
 	}
 end
@@ -145,6 +151,16 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 			part.Name = meshId
 			return part
 		end,
+		priceOf = function(id: number, isPass: boolean): number?
+			local priceOf = harness.priceOf
+			return if priceOf then priceOf(id, isPass) else nil
+		end,
+		chatTagOf = function(userId: number): string?
+			return harness.chatTags[userId]
+		end,
+		setChatPrefix = function(prefixOf: (userId: number, prefix: string) -> string?)
+			harness.chatPrefix = prefixOf
+		end,
 	}
 end
 
@@ -162,14 +178,17 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.ProgressControls),
 		require(Client.Controllers.CartControls),
 		require(Client.Controllers.BiomeControls),
+		require(Client.Controllers.ShopControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.TreadmillView),
 		require(Client.Controllers.CartView),
 		require(Client.Controllers.WildBeastView),
 		require(Client.Controllers.GateView),
+		require(Client.Controllers.TutorialView),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
+		require(Client.Controllers.ChatTags),
 	}
 	-- Reason: Lifecycle builds the context by name; these are the modules ClientContext lists.
 	return Lifecycle.run(modules, ClientHarness.deps(harness)) :: any

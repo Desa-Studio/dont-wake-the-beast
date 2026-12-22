@@ -4,6 +4,8 @@
 -- pixels on the reference screen; App scales a whole layer to the real one.
 local CartTheme = require(script.Parent.CartTheme)
 local Palette = require(script.Parent.Palette)
+local ThemeGuide = require(script.Parent.ThemeGuide)
+local ThemeShop = require(script.Parent.ThemeShop)
 
 export type ButtonTheme = Palette.ButtonTheme
 export type Rarity = Palette.Rarity
@@ -285,4 +287,6 @@ return frozen({
 	Cart = CartTheme.Cart,
 	Biomes = CartTheme.Biomes,
 	Compact = CartTheme.Compact,
+	Shop = ThemeShop,
+	Guide = ThemeGuide,
 })

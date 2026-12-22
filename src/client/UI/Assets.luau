@@ -67,6 +67,20 @@ local ICONS: { [string]: string } = {
 	Treadmill = "rbxassetid://106935310089306",
 	-- R001-T055: the Energy Drink button.
 	EnergyDrink = "rbxassetid://75362174183374",
+	-- R001-T073: one per row of Config/Shop, by its Icon; R001-T082 draws them.
+	SpeedX2 = "",
+	SpeedX4 = "",
+	SpeedX8 = "",
+	SpeedX16 = "",
+	DoubleCoins = "",
+	AutoCollect = "",
+	Vip = "",
+	CoinsSmall = "",
+	CoinsMedium = "",
+	CoinsLarge = "",
+	CalmRefill = "",
+	InstantRepair = "",
+	SecondChance = "",
 }
 table.freeze(ICONS)
 

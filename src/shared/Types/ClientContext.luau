@@ -9,7 +9,9 @@ local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
 local Progress = require(script.Parent.Progress)
+local ShopTypes = require(script.Parent.Shop)
 local TripTypes = require(script.Parent.Trip)
+local TutorialTypes = require(script.Parent.Tutorial)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -54,6 +56,13 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- The Robux price of a product, or of a pass, for this player; it yields and may throw.
+	read priceOf: ((id: number, isPass: boolean) -> number?)?,
+	-- The tag the player with that UserId shows in the chat, or nil without one.
+	read chatTagOf: ((userId: number) -> string?)?,
+	-- Shows each chat message with the prefix `prefixOf` gives it, nil leaving it as it is:
+	-- Infra/ChatPrefix in the game.
+	read setChatPrefix: ((prefixOf: (userId: number, prefix: string) -> string?) -> ())?,
 }
 
 -- The lifecycle every client module has. Each controller below is `ClientModule & { ... }` with
@@ -68,6 +77,8 @@ export type NetClientController = ClientModule & {
 	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
 	-- Fires with each notice the server sent about the local player's trip, once checked.
 	read Noticed: Signal<TripTypes.Notice>,
+	-- Fires with each notice about something the player bought, once checked.
+	read PurchaseNoticed: Signal<ShopTypes.PurchaseNotice>,
 }
 
 -- The player's own state as the server last sent it. It has no way to write: the interface reads
@@ -182,38 +193,21 @@ export type EconomyControlsController = ClientModule & {
 	read Refused: Signal<string>,
 }
 
--- What the progress HUD and the rebirth panel read and ask for: the Speed, the training, the
--- Energy Drink and the rebirths. The requests are fire and forget; a refusal comes back through
--- Refused with its code.
-export type ProgressControlsController = ClientModule & {
-	-- The Speed as the server last credited it.
-	read speed: () -> number,
-	-- The Speed at `now`, server time, as the training in progress makes it grow (decision D71).
-	read speedAt: (now: number) -> number,
-	-- The training in progress, or nil while the player does not train.
-	read training: () -> Progress.Training?,
-	read rebirths: () -> number,
-	read carts: () -> number,
-	-- When the Energy Drink ends, in server time, or nil while there is none.
-	read drinkUntil: () -> number?,
-	read mount: () -> (),
-	read dismount: () -> (),
-	read buyDrink: () -> (),
-	read rebirth: () -> (),
-	read SpeedChanged: Signal<number>,
-	read TrainingChanged: Signal<Progress.Training?>,
-	read RebirthsChanged: Signal<number>,
-	read DrinkChanged: Signal<number?>,
-	-- Fires with the code of the server's refusal of a request.
-	read Refused: Signal<string>,
-}
+-- What the progress HUD and the rebirth panel read and ask for: its functions are in
+-- Types/Progress.
+export type ProgressControlsController = ClientModule & Progress.ProgressControlsApi
 
 -- What the cart HUD reads and asks for, and what the biomes panel and the Legendary announcement
 -- read and ask for: their functions are in Types/Cart and Types/Biome.
 export type CartControlsController = ClientModule & CartTypes.CartControlsApi
 export type BiomeControlsController = ClientModule & BiomeTypes.BiomeControlsApi
 
-export type PanelName = "Pen" | "Upgrades" | "FullPen" | "Rebirth" | "Biomes"
+-- What the shop panel, the Second Chance button and the hints of the tutorial read and ask for:
+-- their functions are in Types/Shop and Types/Tutorial.
+export type ShopControlsController = ClientModule & ShopTypes.ShopControlsApi
+export type TutorialViewController = ClientModule & TutorialTypes.TutorialViewApi
+
+export type PanelName = "Pen" | "Upgrades" | "FullPen" | "Rebirth" | "Biomes" | "Shop"
 
 -- Which panel is open: at most one at a time.
 export type PanelControlsController = ClientModule & {
@@ -238,6 +232,8 @@ export type GateViewController = ClientModule
 
 export type EffectsController = ClientModule
 export type AudioController = ClientModule
+-- Shows the tag of each player before their name in the chat.
+export type ChatTagsController = ClientModule
 
 -- What a mounted screen hands back: its root and the way to take it down.
 export type ScreenHandle = {
@@ -275,14 +271,17 @@ export type ClientContext = {
 	read ProgressControls: ProgressControlsController,
 	read CartControls: CartControlsController,
 	read BiomeControls: BiomeControlsController,
+	read ShopControls: ShopControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read TreadmillView: TreadmillViewController,
 	read CartView: CartViewController,
 	read WildBeastView: WildBeastViewController,
 	read GateView: GateViewController,
+	read TutorialView: TutorialViewController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
+	read ChatTags: ChatTagsController,
 	read App: AppInterface,
 }
 

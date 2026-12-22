@@ -1,5 +1,9 @@
 --!strict
--- Progress: the shared types of the treadmill, the Speed it trains and the rebirths.
+-- Progress: the shared types of the treadmill, the Speed it trains and the rebirths, and what the
+-- controller of the progress offers its peers.
+local Packages = require(script.Parent.Packages)
+
+type Signal<T...> = Packages.Signal<T...>
 
 -- Speed while a player trains, as a function of time (decision D71): `at` and `boostedUntil` are
 -- server time; until `boostedUntil` the player gains DrinkFactor times `rate`.
@@ -17,5 +21,31 @@ export type RebirthRefusal =
 	| "training"
 	| "needs_speed"
 	| "needs_coins"
+
+-- What the progress HUD and the rebirth panel read and ask for: the Speed, the training, the
+-- Energy Drink and the rebirths. The requests are fire and forget; a refusal comes back through
+-- Refused with its code. ClientContext wraps it.
+export type ProgressControlsApi = {
+	-- The Speed as the server last credited it.
+	read speed: () -> number,
+	-- The Speed at `now`, server time, as the training in progress makes it grow (decision D71).
+	read speedAt: (now: number) -> number,
+	-- The training in progress, or nil while the player does not train.
+	read training: () -> Training?,
+	read rebirths: () -> number,
+	read carts: () -> number,
+	-- When the Energy Drink ends, in server time, or nil while there is none.
+	read drinkUntil: () -> number?,
+	read mount: () -> (),
+	read dismount: () -> (),
+	read buyDrink: () -> (),
+	read rebirth: () -> (),
+	read SpeedChanged: Signal<number>,
+	read TrainingChanged: Signal<Training?>,
+	read RebirthsChanged: Signal<number>,
+	read DrinkChanged: Signal<number?>,
+	-- Fires with the code of the server's refusal of a request.
+	read Refused: Signal<string>,
+}
 
 return {}

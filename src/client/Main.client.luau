@@ -2,6 +2,7 @@
 -- Main: the only LocalScript of the client. Lists every module in boot order and runs the lifecycle.
 local AssetService = game:GetService("AssetService")
 local GuiService = game:GetService("GuiService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -9,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
+local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -21,6 +23,7 @@ local CartControls = require(Controllers.CartControls)
 local CartView = require(Controllers.CartView)
 local Carry = require(Controllers.Carry)
 local Audio = require(Controllers.Audio)
+local ChatTags = require(Controllers.ChatTags)
 local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
@@ -29,8 +32,10 @@ local NetClient = require(Controllers.NetClient)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
 local ProgressControls = require(Controllers.ProgressControls)
+local ShopControls = require(Controllers.ShopControls)
 local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
+local TutorialView = require(Controllers.TutorialView)
 local WildBeastView = require(Controllers.WildBeastView)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
@@ -49,14 +54,17 @@ local MODULES: { Lifecycle.Module } = {
 	ProgressControls,
 	CartControls,
 	BiomeControls,
+	ShopControls,
 	PanelControls,
 	PenView,
 	TreadmillView,
 	CartView,
 	WildBeastView,
 	GateView,
+	TutorialView,
 	Effects,
 	Audio,
+	ChatTags,
 	App,
 }
 
@@ -108,6 +116,18 @@ local deps: ClientContext.ClientDeps = {
 			{ CollisionFidelity = Enum.CollisionFidelity.Box }
 		)
 	end,
+	-- Asked by the client, so that each player sees their own price: Roblox may give a discount.
+	priceOf = function(id: number, isPass: boolean): number?
+		local kind = if isPass then Enum.InfoType.GamePass else Enum.InfoType.Product
+		local price = MarketplaceService:GetProductInfoAsync(id, kind).PriceInRobux
+		return if type(price) == "number" then price else nil
+	end,
+	chatTagOf = function(userId: number): string?
+		local player = Players:GetPlayerByUserId(userId)
+		local tag = player and player:GetAttribute(ChatPrefix.TAG_ATTRIBUTE)
+		return if type(tag) == "string" then tag else nil
+	end,
+	setChatPrefix = ChatPrefix.set,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -124,14 +144,17 @@ local expected: ClientContext.ClientContext = {
 	ProgressControls = ProgressControls,
 	CartControls = CartControls,
 	BiomeControls = BiomeControls,
+	ShopControls = ShopControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
 	TreadmillView = TreadmillView,
 	CartView = CartView,
 	WildBeastView = WildBeastView,
 	GateView = GateView,
+	TutorialView = TutorialView,
 	Effects = Effects,
 	Audio = Audio,
+	ChatTags = ChatTags,
 	App = App,
 }
 

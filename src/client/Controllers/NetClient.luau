@@ -1,6 +1,6 @@
 --!strict
 -- NetClient: sends the player's intents to the server and returns its answers, and hands on the
--- notices the server sends about the player's trip.
+-- notices the server sends about the player's trip and about what the player bought.
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,6 +11,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type ActionArgs = Context.ActionArgs
@@ -27,8 +28,18 @@ local HAZARDS: { [string]: TripTypes.Hazard } = {
 	jump = "jump",
 }
 table.freeze(HAZARDS)
+-- The outcomes a purchase notice may name, by name.
+local OUTCOMES: { [string]: Shop.Outcome } = {
+	granted = "granted",
+	coins = "coins",
+	saved = "saved",
+	rescued = "rescued",
+	waiting = "waiting",
+}
+table.freeze(OUTCOMES)
 
 local noticed: Signal<TripTypes.Notice> = Signal.new()
+local purchaseNoticed: Signal<Shop.PurchaseNotice> = Signal.new()
 
 local NetClient = {}
 
@@ -36,6 +47,9 @@ NetClient.name = "NetClient"
 
 -- Fires with each notice of the server that is a known kind about a known hazard.
 NetClient.Noticed = noticed
+-- Fires with each notice of the server about a purchase, with its key, a known outcome and, if it
+-- paid any, how many coins. Apart from Noticed: the effects of the trip do not hear it.
+NetClient.PurchaseNoticed = purchaseNoticed
 
 local transport: Context.ClientTransport
 -- Every connection of the module goes into a trove when it is made.
@@ -72,10 +86,38 @@ local function noticeOf(payload: unknown): TripTypes.Notice?
 	return { kind = "bump", hazard = hazard }
 end
 
+-- Whether `value` is a whole number of 0 or more.
+local function isCount(value: unknown): boolean
+	return type(value) == "number" and value >= 0 and value % 1 == 0 and value < math.huge
+end
+
+-- Reads a purchase notice that came over the wire, or returns nil when it is not one.
+local function purchaseOf(payload: unknown): Shop.PurchaseNotice?
+	if type(payload) ~= "table" then
+		return nil
+	end
+	-- Reason: the notice crossed the wire; each field is checked before it is used.
+	local fields = payload :: { [string]: unknown }
+	local key, coins = fields.key, fields.coins
+	local outcome = if type(fields.outcome) == "string" then OUTCOMES[fields.outcome] else nil
+	if fields.kind ~= "purchase" or type(key) ~= "string" or outcome == nil then
+		return nil
+	end
+	if coins ~= nil and not isCount(coins) then
+		return nil
+	end
+	-- Reason: nil or a number, checked above.
+	return { kind = "purchase", key = key, outcome = outcome, coins = coins :: number? }
+end
+
 local function onNotice(payload: unknown)
 	local notice = noticeOf(payload)
 	if notice then
 		noticed:Fire(notice)
+	end
+	local purchase = purchaseOf(payload)
+	if purchase then
+		purchaseNoticed:Fire(purchase)
 	end
 end
 

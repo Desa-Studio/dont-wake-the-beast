@@ -117,3 +117,27 @@ describe("App.screens of the carts and the biomes", function()
 		end
 	)
 end)
+
+describe("App.screens of the shop and the tutorial", function()
+	it("registers the shop, the Second Chance and the hint in their place", function()
+		local names = {}
+		local layers: { [string]: ClientContext.ScreenLayer } = {}
+		for _, screen in App.screens do
+			table.insert(names, screen.name)
+			layers[screen.name] = screen.layer
+		end
+		local at = assert(table.find(names, "Announcement"), "expected the Announcement")
+		local panel = assert(table.find(names, "BiomesPanel"), "expected the BiomesPanel")
+
+		expect(table.move(names, at + 1, at + 3, 1, {})).toEqual({
+			"ShopButton",
+			"SecondChanceButton",
+			"TutorialHint",
+		})
+		expect(names[panel + 1]).toBe("ShopPanel")
+		for _, name in { "ShopButton", "SecondChanceButton", "TutorialHint" } do
+			expect(layers[name]).toBe("hud")
+		end
+		expect(layers.ShopPanel).toBe("panel")
+	end)
+end)
