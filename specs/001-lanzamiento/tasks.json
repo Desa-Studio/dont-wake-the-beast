@@ -1,6 +1,6 @@
 {
   "spec_id": "001-lanzamiento",
-  "version": 6,
+  "version": 7,
   "title": "Lanzamiento de Don't Wake the Beast!",
   "execution_policy": "Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus agentes; dentro de una línea, en orden de número. Dos tareas de líneas distintas que pueden correr a la vez no tocan los mismos archivos. Cada sprint abre con su plan detallado (plan-s<N>.md) y su tarea de contratos, y cierra con la definición de terminado de la guía. Una tarea con cut_block sale entera si el tiempo no alcanza, en el orden legendary, coleccion, vip, canyon, progresion-tardia (D28). Las tareas con owner usuario las hace el usuario. Push, merge y PR, solo cuando el desarrollador lo pide; publicar en producción, solo cuando el usuario lo pide.",
   "milestones": [
@@ -224,11 +224,21 @@
         "R001-T095",
         "R001-T096",
         "R001-T097",
-        "R001-T098"
+        "R001-T098",
+        "R001-T110",
+        "R001-T111",
+        "R001-T112",
+        "R001-T113",
+        "R001-T114",
+        "R001-T115",
+        "R001-T116",
+        "R001-T117",
+        "R001-T118"
       ],
       "release_gate_task": "R001-T098",
       "exit_criteria": [
-        "E01 a E18 con evidencia",
+        "E01 a E18 con evidencia, y dicho lo que pide personas",
+        "Cada pantalla mirada en tres tamaños y en sus cinco estados",
         "Experiencia publicada y vigilada a los 15 min, a la hora y a las 24 h"
       ]
     }
@@ -5051,6 +5061,7 @@
       "title": "Contratos del sprint 7: acciones, claves de estado, tipos y módulos",
       "prompt": "Sigue la ficha de R001-T087 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
+        "R001-T084",
         "R001-T085"
       ],
       "status": "planned",
@@ -5063,12 +5074,23 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
+        "src/shared/Types/",
+        "src/shared/Config/",
         "src/shared/Infra/Net/Actions.luau",
         "src/shared/Infra/StateKeys.luau",
-        "src/shared/Types/",
+        "src/shared/Rules/ProfileRules.luau",
+        "src/shared/Rules/CollectionRules.luau",
+        "src/shared/Rules/AnalyticsMap.luau",
+        "src/server/Services/Collection.luau",
+        "src/server/Services/Settings.luau",
         "src/server/Main.server.luau",
         "src/client/Main.client.luau",
-        "src/client/UI/App.luau"
+        "src/client/Controllers/",
+        "src/client/UI/App.luau",
+        "src/client/UI/Refusal.luau",
+        "src/client/UI/Hud/PanelButtons.luau",
+        "src/client/UI/Primitives/Glyph.luau",
+        "tests/"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5078,11 +5100,11 @@
         ]
       },
       "acceptance": [
-        "Acción ClaimCollectionReward declarada",
-        "Clave de estado collection",
-        "Tipo Profile con los campos del perfil versión 6",
+        "Acciones ClaimCollectionReward y SetSettings declaradas; SellBeast y ResolveFullPen aceptan un tamaño opcional",
+        "Claves de estado collection y settings",
+        "Perfil versión 6 con su migración y su fixture: colección sacada del corral, ajustes y tamaño por bestia (D97)",
         "Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin errores",
-        "ServerContext y ClientContext incluyen los módulos nuevos, tipados"
+        "Una prueba monta cada pantalla en cuatro tamaños y falla si un botón se sale, tapa a otro o mide menos de 44 px (D106)"
       ],
       "verify": "`lune run tools/check` completo; Play en Studio sin errores en la consola",
       "scenario_ids": [],
@@ -5112,11 +5134,9 @@
       "scope": [
         "src/shared/Rules/CollectionRules.luau",
         "src/server/Services/Collection.luau",
-        "src/shared/Rules/ProfileRules.luau",
-        "src/server/Services/Persistence.luau",
         "tests/shared/Rules/CollectionRules.spec.luau",
         "tests/server/Services/Collection.spec.luau",
-        "tests/fixtures/profile-v5.json"
+        "specs/001-lanzamiento/trials/D97-migracion-perfil-v6.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5126,14 +5146,17 @@
         ]
       },
       "acceptance": [
-        "Cada especie y cada mutación entregadas quedan anotadas en el perfil",
-        "Completar las cuatro especies de un bioma permite cobrar una recompensa de monedas, una sola vez por bioma",
-        "isComplete(collection) es cierto con las doce especies; las Legendary y las mutaciones no cuentan",
-        "Migración de la versión 5 a la 6 con su prueba y su fixture; las bestias ya en el corral cuentan para la colección",
+        "Cada especie y mutación entregada queda anotada y se guarda, también la vendida en la puerta (D95)",
+        "Con las cuatro especies de un bioma el premio se cobra una sola vez, aunque se pida dos veces a la vez",
+        "isComplete es cierto con las doce especies; las Legendary y las mutaciones no cuentan",
+        "La colección y lo cobrado sobreviven a un renacimiento y a otra sesión",
+        "Ensayo D97 escrito; se corre con una persona",
         "Con el servicio sin registrar, el resto del juego funciona igual"
       ],
-      "verify": "`lune run tools/check` completo",
-      "scenario_ids": [],
+      "verify": "`lune run tools/check` completo; Meadow completado y cobrado en Play",
+      "scenario_ids": [
+        "E14"
+      ],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
       "run_id": null,
@@ -5146,7 +5169,8 @@
       "title": "Balance final y tablas de precios en monedas",
       "prompt": "Sigue la ficha de R001-T089 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
-        "R001-T087"
+        "R001-T088",
+        "R001-T111"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5158,13 +5182,19 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "src/shared/Config/Economy.luau",
+        "tests/balance/",
+        "src/shared/Rules/ShopRules.luau",
+        "src/shared/Config/Shop.luau",
+        "src/shared/Config/ValidateShop.luau",
+        "src/server/Services/Shop/Grants.luau",
+        "src/client/UI/Panels/ShopRows.luau",
+        "docs/balance.md",
+        "docs/precios.md",
         "src/shared/Config/Upgrades.luau",
         "src/shared/Config/Rebirth.luau",
-        "src/shared/Config/Treadmill.luau",
-        "src/shared/Config/Trip.luau",
-        "tests/balance/",
-        "docs/balance.md"
+        "src/shared/Config/BiomePrices.luau",
+        "src/shared/Config/Collection.luau",
+        "src/shared/Config/Sizes.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5174,12 +5204,12 @@
         ]
       },
       "acceptance": [
-        "La simulación cumple: primera mejora antes de 3 min, primer renacimiento hacia el minuto 15, segundo hacia el 40, Swamp tras el primero y Canyon tras el tercero",
-        "Cada renacimiento tarda más que el anterior hasta el último que quede en el alcance",
-        "Ningún paquete de monedas compra de golpe más que el coste del renacimiento siguiente del jugador medio",
-        "Cada cambio de número queda anotado con su motivo en docs/balance.md"
+        "La simulación, con tamaños y premios, cumple: primera mejora antes de 3 min, primer renacimiento hacia el minuto 15, segundo hacia el 40, Swamp tras el primero y Canyon tras el tercero",
+        "Cada renacimiento tarda más que el anterior",
+        "Ningún paquete de monedas da más de lo que cuesta el siguiente renacimiento (D105)",
+        "Las tablas de precios en monedas y cada cambio, en docs/balance.md"
       ],
-      "verify": "`lune run tools/check` completo",
+      "verify": "`lune run tools/check` completo; docs/balance.md con las tablas",
       "scenario_ids": [],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -5190,10 +5220,14 @@
     {
       "id": "R001-T090",
       "milestone": "S7",
-      "title": "Rendimiento en el teléfono de referencia",
+      "title": "Rendimiento medido en Studio",
       "prompt": "Sigue la ficha de R001-T090 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
-        "R001-T087"
+        "R001-T091",
+        "R001-T111",
+        "R001-T112",
+        "R001-T113",
+        "R001-T117"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5205,11 +5239,12 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "src/server/Services/World.luau",
-        "src/client/Controllers/BeastView.luau",
-        "src/client/Controllers/PenView.luau",
-        "src/client/Controllers/CartView.luau",
-        "docs/rendimiento.md"
+        "tests/perf/full-server.luau",
+        "docs/rendimiento.md",
+        "src/client/Controllers/",
+        "src/server/Services/World/",
+        "src/shared/Config/CreatureView.luau",
+        "src/shared/Config/PenWalk.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5219,13 +5254,12 @@
         ]
       },
       "acceptance": [
-        "Con 8 jugadores, un viaje de vuelta desde el bioma más lejano del alcance se mantiene en 30 fotogramas por segundo o más en el teléfono de referencia",
-        "Ningún fotograma de más de 100 ms durante el viaje",
-        "La memoria de Luau no crece tras 10 min de partida",
-        "Cada sistema aparece con su etiqueta en el MicroProfiler y ninguno pasa de 1,5 ms en el teléfono",
-        "Medición anotada en docs/rendimiento.md, con lo que se arregló"
+        "Cinco escenas medidas en Studio con sus cifras y su máquina, en High y las dos peores en Low (D104)",
+        "Cada bucle propio lleva su etiqueta de MicroProfiler y ninguna pasa de 0,3 ms en el PC",
+        "La memoria de Luau no crece más de 2 MB del minuto 2 al 10",
+        "La fila del teléfono queda Pendiente, con los pasos para medirla: E11 no se da por pasado"
       ],
-      "verify": "Sesión de 10 min con 8 jugadores medida con MicroProfiler y la consola de desarrollador",
+      "verify": "`lune run tools/check` completo; docs/rendimiento.md con las cifras de antes y después",
       "scenario_ids": [
         "E11"
       ],
@@ -5238,10 +5272,10 @@
     {
       "id": "R001-T091",
       "milestone": "S7",
-      "title": "Sonido y efectos finales",
+      "title": "Sonido final",
       "prompt": "Sigue la ficha de R001-T091 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
-        "R001-T090"
+        "R001-T087"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5253,9 +5287,11 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
+        "src/shared/Config/Sounds.luau",
         "src/client/Controllers/Audio.luau",
-        "src/client/Controllers/Effects.luau",
-        "src/shared/Config/Sounds.luau"
+        "src/client/UI/Assets.luau",
+        "assets/audio/README.md",
+        "tests/client/Controllers/Audio.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5265,11 +5301,11 @@
         ]
       },
       "acceptance": [
-        "Suenan: ronquido, tropiezo, bestia inquieta, rabieta de escape, captura, entrega, cobro de monedas, caminadora, renacimiento y compra",
-        "Música de fondo con volumen propio, y un ajuste para silenciar música y efectos por separado",
-        "Los efectos cosméticos corren solo en el cliente y se reciclan"
+        "Suenan ronquido, tropiezo, inquietud, rabieta, captura, entrega, cobro, caminadora, mejora, renacimiento, compra, rescate, premio, Legendary y botones",
+        "Música de fondo con su volumen; música y efectos se silencian por separado",
+        "Solo audio de Roblox, de sus socios o ya usado, sin subir nada; lo que falta calla y queda listado (D102)"
       ],
-      "verify": "`lune run tools/check` completo; recorrido completo en el teléfono con sonido",
+      "verify": "`lune run tools/check` completo; recorrido en Studio con sonido",
       "scenario_ids": [],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -5283,7 +5319,7 @@
       "title": "Teclado y mando",
       "prompt": "Sigue la ficha de R001-T092 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
-        "R001-T091"
+        "R001-T087"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5291,12 +5327,23 @@
       "effort": "high",
       "approval": "not_required",
       "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
-      "lane": "B",
+      "lane": "C",
       "owner": "equipo",
       "cut_block": null,
       "scope": [
+        "src/shared/Config/Input.luau",
+        "src/shared/Infra/GameActions.luau",
+        "src/shared/Types/ClientContext.luau",
         "src/client/Controllers/Input.luau",
-        "tests/client/Controllers/Input.spec.luau"
+        "src/client/Controllers/InterfaceActions.luau",
+        "src/client/Controllers/PanelControls.luau",
+        "src/client/UI/Primitives/KeyHint.luau",
+        "src/client/UI/Primitives/Window.luau",
+        "src/client/UI/Motion/",
+        "src/client/UI/Hud/",
+        "tests/client/Controllers/Input.spec.luau",
+        "tests/client/Controllers/PanelNavigation.spec.luau",
+        "tests/client/UI/Primitives/KeyHint.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5306,10 +5353,12 @@
         ]
       },
       "acceptance": [
-        "Capture, Sprint y Calm tienen tecla y botón de mando, y cada botón de pantalla muestra el que corresponde al dispositivo en uso",
-        "Todos los paneles se recorren y se cierran con teclado y con mando, con el foco siempre visible"
+        "Cada botón con acción muestra la tecla o el botón del dispositivo en uso y cambia con él",
+        "Todos los paneles se recorren, se cierran y se abren sin ratón, con teclado y con mando, y el foco siempre se ve",
+        "Al cerrar un panel el foco se suelta y se puede saltar, también si lo abrió el servidor",
+        "Config/Input sin campos sueltos y con aviso si las acciones no llegan"
       ],
-      "verify": "`lune run tools/check` completo; recorrido completo con teclado y con mando",
+      "verify": "`lune run tools/check` completo; el viaje y todos los paneles en Studio solo con teclado y solo con el emulador de mando",
       "scenario_ids": [],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -5323,7 +5372,9 @@
       "title": "Repaso de autoridad: cada rechazo de E09 con su prueba",
       "prompt": "Sigue la ficha de R001-T093 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
-        "R001-T092"
+        "R001-T088",
+        "R001-T110",
+        "R001-T115"
       ],
       "status": "planned",
       "profile": "deep",
@@ -5331,12 +5382,13 @@
       "effort": "high",
       "approval": "not_required",
       "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
-      "lane": "B",
+      "lane": "A",
       "owner": "equipo",
       "cut_block": null,
       "scope": [
         "tests/security/",
-        "src/server/Services/NetRouter.luau"
+        "src/server/Services/NetRouter.luau",
+        "src/shared/Infra/Net/"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5346,12 +5398,13 @@
         ]
       },
       "acceptance": [
-        "Una prueba por acción de Infra/Net/Actions con: argumentos de tipo erróneo, fuera de rango, desde lejos, sobre algo ajeno y repetida",
-        "Entregar desde lejos, capturar con los brazos ocupados, entrenar en la caminadora de otro, cobrar el corral de otro y comprar sin saldo dejan el estado igual",
-        "Cien peticiones por segundo de la misma acción no cambian el estado más que una dentro del límite",
-        "Cada rechazo queda contado por motivo, sin datos personales"
+        "Por cada acción: tipo equivocado, fuera de rango, desde lejos, sobre algo ajeno y repetida, con su rechazo y sin cambiar el estado de nadie",
+        "Entregar desde lejos, capturar con los brazos llenos, entrenar en la caminadora de otro, cobrar un corral ajeno y comprar sin saldo dejan el estado igual",
+        "100 peticiones por segundo no pasan de su límite",
+        "Cada rechazo se cuenta por su motivo y sin datos personales",
+        "Una acción nueva sin su prueba pone la puerta en rojo"
       ],
-      "verify": "`lune run tools/check` completo; sesión con un cliente modificado en el lugar publicado",
+      "verify": "`lune run tools/check` completo",
       "scenario_ids": [
         "E09"
       ],
@@ -5379,7 +5432,11 @@
       "owner": "equipo",
       "cut_block": "coleccion",
       "scope": [
+        "src/client/Controllers/CollectionControls.luau",
         "src/client/UI/Panels/CollectionPanel.luau",
+        "src/client/UI/Panels/CollectionCard.luau",
+        "src/client/UI/ThemeCollection.luau",
+        "tests/client/Controllers/CollectionControls.spec.luau",
         "tests/client/UI/Panels/CollectionPanel.spec.luau"
       ],
       "cwd": ".",
@@ -5390,10 +5447,11 @@
         ]
       },
       "acceptance": [
-        "Muestra cada especie por bioma, conseguida o en silueta, y cada mutación con su probabilidad",
-        "Muestra el progreso por bioma y el botón de cobrar la recompensa cuando toca"
+        "Cada especie por bioma, conseguida o en silueta, y cada mutación con su probabilidad leída de Config",
+        "Progreso por bioma y botón de premio: por conseguir, listo y cobrado",
+        "Estados cargando, vacío y bioma sin abrir"
       ],
-      "verify": "`lune run tools/check` completo; capturas en teléfono vertical y horizontal",
+      "verify": "`lune run tools/check` completo; capturas en 667 × 375, 1024 × 768 y 1920 × 1080",
       "scenario_ids": [],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -5404,10 +5462,14 @@
     {
       "id": "R001-T095",
       "milestone": "S7",
-      "title": "Repaso final de la interfaz",
+      "title": "Repaso de pantallas: los paneles y sus cinco estados",
       "prompt": "Sigue la ficha de R001-T095 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
-        "R001-T087"
+        "R001-T089",
+        "R001-T092",
+        "R001-T094",
+        "R001-T110",
+        "R001-T111"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5419,7 +5481,15 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "src/client/UI/"
+        "src/client/UI/Panels/",
+        "src/client/UI/Primitives/",
+        "src/client/UI/Theme.luau",
+        "src/client/UI/ThemeShop.luau",
+        "src/client/UI/ThemeCollection.luau",
+        "src/client/UI/ThemeSettings.luau",
+        "src/shared/Config/Copy/Panels.luau",
+        "tests/client/ScreenStates/",
+        "tests/client/UI/Panels/"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5429,12 +5499,12 @@
         ]
       },
       "acceptance": [
-        "Cada pantalla y cada elemento del HUD tiene textura, estados de pulsación y de foco, animación y efectos",
-        "Nada queda tapado por el recorte de la pantalla ni por los controles de Roblox, en teléfono vertical y horizontal, tableta y PC",
-        "Las correcciones del usuario a las capturas de los sprints 1 a 6 están aplicadas o respondidas",
-        "Todo el texto del jugador sale de una sola tabla y está en inglés de EE. UU."
+        "Los ocho paneles cumplen los doce criterios de D106 en 667 × 375, 1024 × 768 y 1920 × 1080",
+        "Cada panel tiene sus estados vacío, cargando, bloqueado, sin dinero y error",
+        "Un toque doble manda una petición y una confirmación no sobrevive a cerrar el panel",
+        "Todos los textos de los paneles salen de Config/Copy y están en inglés de EE. UU."
       ],
-      "verify": "`lune run tools/check` completo; capturas de todas las pantallas en los cuatro tamaños, enviadas al usuario",
+      "verify": "`lune run tools/check` completo; capturas de cada panel y estado en los tres tamaños, miradas una a una",
       "scenario_ids": [],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -5449,16 +5519,17 @@
       "prompt": "Sigue la ficha de R001-T096 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
         "R001-T095",
+        "R001-T116",
         "R001-T086"
       ],
       "status": "planned",
       "profile": "standard",
       "model": "claude-opus-5-5",
       "effort": "high",
-      "approval": "not_required",
-      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "approval": "user_action",
+      "approval_requirements": "La hace el usuario; el equipo no puede sustituirlo.",
       "lane": "C",
-      "owner": "equipo",
+      "owner": "usuario",
       "cut_block": null,
       "scope": [
         "docs/lanzamiento.md",
@@ -5492,9 +5563,12 @@
       "title": "Evidencia de aceptación E01 a E18",
       "prompt": "Sigue la ficha de R001-T097 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s7.md.",
       "depends_on": [
+        "R001-T089",
+        "R001-T090",
         "R001-T093",
-        "R001-T092",
-        "R001-T095"
+        "R001-T095",
+        "R001-T113",
+        "R001-T116"
       ],
       "status": "planned",
       "profile": "standard",
@@ -5502,11 +5576,12 @@
       "effort": "high",
       "approval": "not_required",
       "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
-      "lane": "A",
+      "lane": "C",
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "specs/001-lanzamiento/acceptance-evidence.md"
+        "specs/001-lanzamiento/acceptance-evidence.md",
+        "docs/lanzamiento.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -5516,9 +5591,10 @@
         ]
       },
       "acceptance": [
-        "E01 a E18 con PASA, PARCIAL o FALLA y su evidencia; los escenarios de un bloque recortado quedan anotados como fuera del alcance",
-        "Los ocho invariantes de la spec comprobados, cada uno con la prueba que lo cubre",
-        "Protocolo de cuatro niveles hecho sobre la versión candidata"
+        "E01 a E18 con PASA, PARCIAL o FALLA y su evidencia; lo que pide personas, teléfono o un lugar publicado queda PARCIAL y dice qué falta; un bloque recortado, fuera del alcance",
+        "Los ocho invariantes de la spec, cada uno con la prueba que lo cubre",
+        "Recorrido completo en Play de perfil nuevo a primer renacimiento sin atajos",
+        "La lista de lo que hace el usuario, en docs/lanzamiento.md"
       ],
       "verify": "acceptance-evidence.md completo; `lune run tools/check` completo sobre la versión candidata",
       "scenario_ids": [
@@ -5563,7 +5639,7 @@
       "approval": "required",
       "approval_requirements": "Se ejecuta solo cuando el usuario lo pide en el chat para esta ejecución.",
       "lane": "C",
-      "owner": "equipo",
+      "owner": "usuario",
       "cut_block": null,
       "scope": [
         "src/shared/Config/Shop.luau",
@@ -6135,6 +6211,446 @@
       "run_id": null,
       "evidence": [],
       "release_target": null
+    },
+    {
+      "id": "R001-T110",
+      "milestone": "S7",
+      "title": "Ajustes: sonido, música y Beast effects",
+      "prompt": "Sigue la ficha de R001-T110 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T087",
+        "R001-T114"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "C",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/server/Services/Settings.luau",
+        "src/shared/Rules/EffectsRules.luau",
+        "src/shared/Config/Effects.luau",
+        "src/client/Controllers/SettingsControls.luau",
+        "src/client/UI/Panels/SettingsPanel.luau",
+        "src/client/UI/Hud/SettingsButton.luau",
+        "src/client/UI/Primitives/Switch.luau",
+        "src/client/UI/ThemeSettings.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Sound, Music y Beast effects (Auto, High, Low) valen al instante y se conservan en la siguiente sesión (D98)",
+        "Auto baja a Low tras 5 s lentos, no por un tirón ni por la carga, y no vuelve a subir en la sesión",
+        "En Low se quitan partículas y animación lejana; el modelo, el sueño y el peso se siguen viendo",
+        "Quien silenció la música no la oye al volver a entrar"
+      ],
+      "verify": "`lune run tools/check` completo; capturas en los tres tamaños; salir y entrar en Play",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T111",
+      "milestone": "S7",
+      "title": "Tamaños: nacen, pesan, pagan y se leen",
+      "prompt": "Sigue la ficha de R001-T111 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T087",
+        "R001-T114"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "A",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/shared/Rules/SizeRules.luau",
+        "src/shared/Rules/SpawnRules.luau",
+        "src/shared/Rules/EconomyRules.luau",
+        "src/server/Services/Beasts/",
+        "src/server/Services/Trip/",
+        "src/server/Services/Pen/",
+        "src/server/Services/World/PenShow.luau",
+        "src/client/Controllers/EconomyControls/",
+        "src/client/UI/World/WeightIndicator.luau",
+        "src/client/UI/Panels/PanelWindow.luau",
+        "src/client/UI/Panels/PenPanel.luau",
+        "src/client/UI/Panels/FullPenPrompt.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Una bestia nace pequeña, normal o grande con las probabilidades de Config.Sizes, sin mover ninguna otra tirada (D96)",
+        "La grande pesa y paga más y la pequeña menos, en brazos, en la marca de peso, en el corral y al vender",
+        "El tamaño va en el atributo Size que lee la spec 002 (su D98) y se guarda con la bestia",
+        "Vender o hacer sitio nunca toca una bestia de otro tamaño",
+        "Una Common grande llega dormida con Speed 0"
+      ],
+      "verify": "`lune run tools/check` completo; una grande y una normal vistas en Studio en el mundo, en brazos y en el corral",
+      "scenario_ids": [
+        "E02"
+      ],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T112",
+      "milestone": "S7",
+      "title": "Bestias despiertas paseando por el corral",
+      "prompt": "Sigue la ficha de R001-T112 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T087",
+        "R001-T114"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "B",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/shared/Rules/PenWalkRules.luau",
+        "src/shared/Config/PenWalk.luau",
+        "src/client/Controllers/PenView/",
+        "tests/shared/Rules/PenWalkRules.spec.luau",
+        "tests/client/Controllers/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Las bestias andan y descansan por todo el corral, despiertas y sin salir de la valla (D99)",
+        "Dos clientes ven lo mismo sin tráfico de red",
+        "Vender una conserva los dibujos de las demás",
+        "En Low los corrales ajenos se quedan quietos",
+        "La pila de monedas no pisa la placa ni parpadea"
+      ],
+      "verify": "`lune run tools/check` completo; tres capturas separadas 5 s del corral con 30 bestias",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T113",
+      "milestone": "S7",
+      "title": "Bestias cogidas con los brazos",
+      "prompt": "Sigue la ficha de R001-T113 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T114"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "B",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/shared/Rules/HoldRules.luau",
+        "src/shared/Config/BeastLook.luau",
+        "src/client/Controllers/Carry/",
+        "tests/shared/Rules/HoldRules.spec.luau",
+        "tests/client/Controllers/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "La bestia va contra el pecho y las dos manos la tocan, con cualquier especie y tamaño y desde cualquier cliente (D100)",
+        "Dormida respira, inquieta se revuelve",
+        "Al entregar, morir o pasar al carro los brazos quedan libres y no queda nada en el personaje",
+        "Sin animaciones subidas; con un avatar sin brazos que mover, va pegada al pecho"
+      ],
+      "verify": "`lune run tools/check` completo; capturas de frente, de lado y por detrás en Studio",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T114",
+      "milestone": "S7",
+      "title": "Dibujo de las bestias: sin Zzz, con tamaño, con clip y con dos niveles de detalle",
+      "prompt": "Sigue la ficha de R001-T114 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T066",
+        "R001-T067"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "B",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/Controllers/BeastView/",
+        "src/shared/Config/BeastLook.luau",
+        "src/shared/Config/CreatureView.luau",
+        "src/shared/Types/ClientContext.luau",
+        "src/shared/Types/Creature.luau",
+        "src/client/Controllers/Effects.luau",
+        "src/client/Controllers/Carry/Follow.luau",
+        "src/client/Controllers/PenView/init.luau",
+        "tests/client/Controllers/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Ninguna bestia lleva Zzz; las de bloques también respiran con su burbuja (D101)",
+        "El dibujo se escala a 0,8 y 1,25 por el atributo Size, con los pies en el suelo; un tamaño desconocido es normal",
+        "buildDrawing recibe un DrawingSpec y playDrawing cambia de clip",
+        "setDetail baja a 12 criaturas animadas y 30 studs",
+        "La baliza de una bestia suelta es un contorno que no la tiñe"
+      ],
+      "verify": "`lune run tools/check` completo; capturas de una de malla y una de bloques en Studio",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T115",
+      "milestone": "S7",
+      "title": "Robustez: los defectos aplazados del servidor",
+      "prompt": "Sigue la ficha de R001-T115 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T111"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "A",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/server/Services/PlayerSession.luau",
+        "src/server/Services/Upgrades.luau",
+        "src/server/Services/Beasts/Loose.luau",
+        "src/server/Services/Trip/",
+        "src/server/Services/Pen/init.luau",
+        "src/server/Services/Treadmill/",
+        "src/server/Services/Persistence/SaveGap.luau",
+        "src/server/Services/DevTools/",
+        "src/shared/Config/ValidateProgress.luau",
+        "src/shared/Types/Economy.luau",
+        "tests/server/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Una limpieza de sesión que lanza no corta las demás ni deja sin guardar",
+        "Quien pasa corriendo entre dos comprobaciones también avisa a la bestia",
+        "Un personaje que se va sin morir deja su carga; al reaparecer se camina",
+        "Cada defecto de la tabla de la ficha tiene su prueba"
+      ],
+      "verify": "`lune run tools/check` completo",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T116",
+      "milestone": "S7",
+      "title": "Repaso de pantallas: HUD, avisos, tutorial y mundo",
+      "prompt": "Sigue la ficha de R001-T116 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T092",
+        "R001-T110",
+        "R001-T111"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "C",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/UI/Hud/",
+        "src/client/UI/World/WeightIndicator.luau",
+        "src/client/UI/Primitives/Toast.luau",
+        "src/client/UI/CartTheme.luau",
+        "src/client/UI/ThemeGuide.luau",
+        "src/client/Controllers/TutorialView.luau",
+        "src/shared/Config/Copy/Hud.luau",
+        "src/shared/Config/Copy/Refusals.luau",
+        "tests/client/",
+        "tests/shared/Config/Copy.spec.luau"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Cada pieza del HUD, cada aviso y cada meta del tutorial cumple los doce criterios de D106 en los tres tamaños",
+        "Ninguna pieza tapa a otra, ni los pulgares, ni la bestia, en ningún estado",
+        "Cada rechazo del servidor tiene su frase",
+        "Todos los textos del HUD salen de Config/Copy y están en inglés de EE. UU."
+      ],
+      "verify": "`lune run tools/check` completo; capturas de cada estado en 667 × 375, 1024 × 768 y 1920 × 1080, miradas una a una",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T117",
+      "milestone": "S7",
+      "title": "Efectos finales y luz",
+      "prompt": "Sigue la ficha de R001-T117 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T087",
+        "R001-T114"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "B",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/Controllers/Effects/",
+        "src/shared/Config/EffectLooks.luau",
+        "default.project.json",
+        "tests/client/Controllers/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Captura, entrega, cobro, mejora, renacimiento y rescate tienen su efecto, solo en el cliente y reciclado",
+        "En Low no hay confeti, destellos ni partículas de premio",
+        "La cámara vuelve a su sitio al cambiar de personaje y ningún contorno sale sin su bestia",
+        "La iluminación queda fijada en default.project.json"
+      ],
+      "verify": "`lune run tools/check` completo; captura de cada efecto y del mundo antes y después de la luz",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T118",
+      "milestone": "S7",
+      "title": "Herramientas: lo que la puerta aún deja pasar",
+      "prompt": "Sigue la ficha de R001-T118 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T085"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "B",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "tools/",
+        "tests/server/Services/DevToolsWiring.spec.luau"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Publicar se niega con LoadStringEnabled y, en producción, con un Id a 0 o sin universo anotado",
+        "La regla de función larga mira también las pruebas y State",
+        "Las plantillas y jest.config pasan por la puerta",
+        "Los atajos de desarrollo no llegan a un servidor publicado de otro universo"
+      ],
+      "verify": "`lune run tools/check` completo; `lune run tools/publish -- staging --dry-run`, nunca sin --dry-run",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
     }
   ],
   "revision_history": [
@@ -6178,6 +6694,13 @@
       "date": "2026-12-22",
       "reason": "Plan detallado del sprint 6 (R001-T071, plan-s6.md), escrito de noche sin el usuario: fichas al día con el código del sprint 5, perfil versión 5 entero en los contratos (R001-T073), ninguna tarea de código espera a los precios, los productos reales ni las subidas, R001-T081 antes que los recibos, y dos tareas nuevas: R001-T108 (botón Second Chance, flecha e indicaciones) y R001-T109 (compras de prueba en Studio). Decisiones provisionales D85 a D94.",
       "previous_contract": 5,
+      "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
+    },
+    {
+      "version": 7,
+      "date": "2026-12-22",
+      "reason": "Plan detallado del sprint 7 (R001-T085, plan-s7.md), escrito de noche sin el usuario y antes de construir el sprint 6: perfil versión 6 entero en los contratos (R001-T087), rendimiento medido en Studio, sonido y efectos separados, repaso de pantallas partido en paneles y HUD, dependencias nuevas (T087, T089 a T093, T095 a T097) y nueve tareas nuevas: R001-T110 (ajustes), R001-T111 (tamaños), R001-T112 (corral vivo), R001-T113 (brazos), R001-T114 (dibujo de bestias), R001-T115 (defectos del servidor), R001-T116 (repaso del HUD), R001-T117 (efectos y luz) y R001-T118 (herramientas). R001-T096 y R001-T098 pasan a dueño usuario. Decisiones provisionales D95 a D107.",
+      "previous_contract": 6,
       "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
     }
   ]

@@ -51,6 +51,10 @@ del 2026-12-11.
   ([plan-s6.md](plan-s6.md#decisiones-de-este-plan)), tomadas de noche el 2026-12-22 sin el usuario
   (R001-T071): tienda, recibos, pases, precios, ventana de escape, tutorial, analítica, perfil
   versión 5, compras de prueba y reparto. Esperan su visto bueno.
+- **D95 a D107** son decisiones provisionales del plan del sprint 7
+  ([plan-s7.md](plan-s7.md#decisiones-de-este-plan)), tomadas de noche el 2026-12-22 sin el usuario
+  (R001-T085): colección, tamaños, perfil versión 6, ajustes, corral vivo, brazos, sin Zzz, sonido,
+  teclas, medidas, tope de paquetes, repaso de pantallas y reparto. Esperan su visto bueno.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1496,4 +1500,160 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
   recorridos con todo junto son del cierre.
 - **Regla:** el cierre anota como pendientes la compra real, el ensayo, el panel de analítica y el
   teléfono; no los da por hechos.
+- **Coste si es un error:** ninguno en el código; es orden de trabajo.
+
+## D95 · La colección anota lo entregado y paga una vez por bioma
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** se anota cada especie y cada mutación que el jugador entrega, también la que vende en la puerta.
+  Las bestias que ya tenía en el corral cuentan. El tamaño no se anota.
+- **Regla:** con las cuatro especies de un bioma el jugador pide su premio, una vez en la vida: 5.000 en
+  `Meadow`, 40.000 en `Swamp` y 400.000 en `Canyon`. No llega solo: hay que tocar el botón.
+- **Motivo:** entregar es el hecho que cuesta; capturar premiaría perderla. Los premios son un cuarto del
+  renacimiento en el que se completa cada bioma: se notan y no lo saltan. Pedirlo lleva al panel.
+- **Coste si es un error:** tres números en `Config.Collection`; anotar al capturar es cambiar una señal.
+
+## D96 · Tres tamaños: la grande pesa y paga más
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. El usuario
+pidió los tres tamaños y que la grande pese y pague más; D16, D47 y D98 de la spec 002 dejaron los números
+a esta spec.
+
+- **Regla:** al nacer, 15 % `Small` y 10 % `Large`. Peso × 0,8 y × 1,25; monedas × 0,8 y × 1,5. Una
+  `Legendary` siempre es normal. El tamaño va con la bestia en `size`, en el atributo `Size` y en el perfil; sin
+  valor es normal.
+- **Regla:** el tamaño se tira con un generador propio, para que las semillas de siempre den lo mismo.
+- **Regla:** el dibujo a 0,8 y 1,25 y los nombres `CreatureView.Sizes`, `SizeAttribute` y `playDrawing` son los
+  de D98 y D99 de la 002. Se hacen aquí (R001-T114); a R002-T022 le queda la vista previa y a R002-T026 el
+  ensayo P3.
+- **Motivo:** la grande cansa más de lo que ocupa y compensa llevarla; la media de monedas sube solo un 2 %, y
+  una `Common` grande sigue llegando dormida con `Speed` 0 (E02).
+- **Coste si es un error:** seis números en `Config.Sizes`; quitarlos es poner las dos probabilidades a 0.
+
+## D97 · Perfil versión 6
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** gana `collection`, `collectionClaimed`, `settings` y `size` opcional en cada bestia, en una sola
+  migración de la 5 a la 6. Una especie anotada que ya no existe se ignora y no impide entrar; unos ajustes
+  imposibles vuelven a los de fábrica.
+- **Motivo:** una migración en vez de tres. Lo que no afecta a monedas ni a bestias no puede dejar a nadie
+  fuera.
+- **Regla:** ensayo encadenado con D92, D79, D74 y D64 antes de publicar en staging.
+- **Coste si es un error:** volver a la versión 5 exige otra migración.
+
+## D98 · Ajustes guardados y `Beast effects` que solo baja
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. `Auto`, `High` y
+`Low` son de D29 de la spec 002.
+
+- **Regla:** tres ajustes: `Sound`, `Music` y `Beast effects`. Valen al instante y se guardan en el perfil. La
+  música espera a los ajustes, o 5 s.
+- **Regla:** `Auto` empieza en `Low` si la calidad guardada del aparato es de 1 a 3, y si no en `High`. Baja a
+  `Low` tras 5 s seguidos por debajo de 28 fotogramas por segundo, sin contar los 15 primeros ni un tirón
+  suelto, y no vuelve a subir hasta la próxima sesión.
+- **Motivo:** Roblox no dice a un script el nivel automático en curso, así que se mide. Subir y bajar solo se
+  vería como un fallo.
+- **Coste si es un error:** cinco números en `Config.Effects`.
+
+## D99 · El corral está vivo y no gasta red
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Que las bestias
+paseen despiertas lo pidió el usuario (D39 y D99 de la spec 002).
+
+- **Regla:** cada bestia anda a 2,5 studs por segundo hasta un punto del corral y descansa, en tramos de 14 s.
+  El tramo sale de la parcela, el hueco y el reloj del servidor: todos ven lo mismo sin un solo mensaje.
+- **Regla:** no chocan entre sí. De lejos se mueven cuatro veces por segundo; en `Low`, los corrales ajenos se
+  quedan quietos.
+- **Motivo:** moverlas en el servidor serían hasta 240 piezas replicadas para un adorno.
+- **Coste si es un error:** dos bestias pueden cruzarse por dentro; separarlas es una regla más en
+  `PenWalkRules`.
+
+## D100 · La bestia se lleva abrazada
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** va de lado contra el pecho, apoyada en los antebrazos, y las dos manos la tocan.
+- **Regla:** los brazos los mueve `IKControl`. Si no sirve con el avatar, se giran los hombros por código; si
+  tampoco, la bestia va pegada al pecho sin mover los brazos. No se sube ninguna animación.
+- **Motivo:** hoy flota a 3 studs. De lado ocupa menos hacia delante y deja ver el camino.
+- **Coste si es un error:** seis números en `BeastLook.Hold`; una animación subida la sustituiría entera.
+
+## D101 · Sin `Zzz`, y la baliza es un contorno
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Quitar el
+`Zzz` lo pidió el usuario.
+
+- **Regla:** ninguna bestia lleva letras. Se sabe que duerme porque respira y hace una burbuja, también las de
+  bloques.
+- **Regla:** la bestia suelta que se puede coger se marca con contorno, flecha y texto, sin teñirla.
+- **Motivo:** el relleno amarillo escondía la mutación y la rareza justo al decidir si vale la pena.
+- **Coste si es un error:** un número (`FillTransparency`).
+
+## D102 · Sonido en dos grupos y sin subir nada
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** un volumen para la música y otro para los efectos. Ronca una sola bestia, la más cercana.
+- **Regla:** solo entra audio publicado por Roblox o por sus socios con licencia, o el que el juego ya usa. Lo que
+  no se encuentre calla y queda listado.
+- **Motivo:** el usuario no autorizó subir sonidos, y un audio de un particular puede desaparecer o reclamarse.
+- **Coste si es un error:** cambiar un id en `UI/Assets.luau`.
+
+## D103 · Teclas de la interfaz
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** `X` y `ButtonB` cierran el panel; `DPadUp` entra al menú con mando; `1` a `7` abren y cierran los
+  paneles. Las acciones de siempre no cambian. Cada botón enseña la tecla del aparato en uso.
+- **Regla:** las acciones de interfaz las crea el cliente; las del juego siguen siendo del servidor (D61).
+- **Regla:** con mando el foco entra en el panel al abrirse y se suelta al cerrarse, para poder saltar.
+- **Motivo:** `Escape` y `Tab` son de Roblox; `X` coincide con el dibujo del botón de cerrar.
+- **Coste si es un error:** una tabla en `Config/Input`.
+
+## D104 · Studio en PC con un quinto del presupuesto del teléfono
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** sin teléfono, cada sistema propio debe caber en 0,3 ms en el PC (1,5 ms en el teléfono) y ningún
+  fotograma pasar de 33 ms. E11 queda PARCIAL hasta medirlo en un teléfono.
+- **Motivo:** la proporción es una estimación prudente, no una medida. Un tope más duro avisa antes.
+- **Coste si es un error:** se corrige con la primera medida real.
+
+## D105 · Un paquete de monedas no salta el siguiente renacimiento
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Cambia una
+parte de D88.
+
+- **Regla:** los paquetes siguen dando 5 min, 30 min y 2 h de producción, pero no más del 10 %, el 40 % y el
+  100 % de lo que cuesta el siguiente renacimiento. Los mínimos bajan a lo que quepa. Con los diez hechos no
+  hay tope.
+- **Motivo:** la ficha de R001-T089 lo pide. Con D88 sola, 2 h de corral en el segundo renacimiento pasan del
+  millón y ese renacimiento cuesta 150.000: las monedas de más se perderían al renacer.
+- **Regla:** el panel enseña la cantidad exacta antes de comprar, y lo ya enseñado se respeta.
+- **Coste si es un error:** tres números en `Config.Shop`. Afecta al valor de los precios que el usuario aún no
+  aprobó (R001-T072).
+
+## D106 · Cada pantalla, en tres tamaños y con sus cinco estados
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** toda pantalla se mira en 667 × 375, 1024 × 768 y 1920 × 1080, en horizontal, vacía, cargando,
+  bloqueada, sin dinero y con error, contra doce criterios escritos. Solo se arregla lo que falla uno.
+- **Regla:** una prueba monta esos estados y falla si un botón se sale, tapa a otro o mide menos de 44 px.
+- **Regla:** los textos del jugador viven en `Config/Copy/`.
+- **Motivo:** los solapes de esta noche se vieron tarde y a ojo.
+- **Coste si es un error:** ninguno en el juego; son pruebas y textos movidos.
+
+## D107 · Reparto del sprint 7
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** nueve tareas nuevas: R001-T110 (ajustes), T111 (tamaños), T112 (corral vivo), T113 (brazos), T114
+  (dibujo de bestias), T115 (defectos del servidor), T116 (repaso del HUD), T117 (efectos y luz) y T118
+  (herramientas). T113, T114 y T118 no esperan al sprint 6.
+- **Regla:** R001-T086, R001-T096 y R001-T098 son del usuario; su lista está en plan-s7.md. Ninguna otra tarea
+  las espera.
+- **Regla:** si falta tiempo sale primero T118, luego la colección (D28), T117 y el paseo de los corrales ajenos.
 - **Coste si es un error:** ninguno en el código; es orden de trabajo.
