@@ -5,25 +5,30 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Terminado y cómo se comprobó
 
-Nada todavía.
+- **Meadow Snoozer dentro del juego** (R002-T044). Subida a Roblox (recurso `111480197177853`) y vista en
+  Studio dormida, respirando, al despertar, escapándose, de pie y en brazos. 40 dormidas cuestan entre
+  0,42 y 0,50 ms, dentro de la vara de 0,5.
+- **Barro de Swamp** (R001-T105). Frena un 40 %, no baja el sueño. Pruebas y revisión en verde; falta
+  verlo en Studio.
 
 ## A medias
 
-- La Meadow Snoozer dentro del juego (R002-T044): subida y vista en Studio en curso, en su rama
-  `r002-t044-snoozer-low-poly`.
-- Barro (R001-T105) e interfaz del carro (R001-T064): retomados.
+- Interfaz del carro, barreras y panel de biomas (R001-T064), Canyon y carros 4 y 5 (R001-T066, T068),
+  bestia Legendary (R001-T067) y plan del sprint 6 (R001-T071).
 
 ## Lo que decidí por ti
 
-Nada todavía.
+- **Brillo de la franja de la Snoozer a 0,7** (D130 de la spec 002): más alto se quema a amarillo.
 
 ## Fallos encontrados
 
-Nada todavía.
+- **En brazos, la bestia flota** delante del jugador, sin que las manos la toquen (todas las especies).
+- **Los ojos** de la Snoozer y la Snorehorn se queman a amarillo limón de cerca.
+- **El resalte amarillo** de una bestia suelta que puedes atrapar tiñe todo su cuerpo.
 
 ## Lo que necesita algo tuyo
 
-Nada todavía.
+- Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
 
 ## Siguiente paso
 
