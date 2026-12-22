@@ -79,7 +79,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   sonaron 20 de los 22, cada uno en su momento. Revisado y aprobado.
 - **Tamaños de bestia** (R001-T111): nacen pequeñas (15 %), normales o grandes (10 %). Una `Snorehorn` grande pesa un 25 %
   más y paga 12 monedas por segundo en vez de 8. Vistas en el juego: se distinguen en el campo y en el corral, pero en
-  brazos y en el carro casi no; se corrige en R001-T120, junto con la etiqueta de tamaño. En revisión.
+  brazos y en el carro casi no; se corrige en R001-T120, junto con la etiqueta de tamaño. Revisado y aprobado.
 
 ## A medias
 

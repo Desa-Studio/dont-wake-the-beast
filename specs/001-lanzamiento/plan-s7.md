@@ -1840,6 +1840,7 @@ sprint 5.
 | Andando no se sale de la caminadora | R001-T121 |
 | En brazos una `Large` se ve como una normal, y en el carro las tres tallas se ven iguales: el ajuste al hueco las iguala. Que la diferencia se note sin tapar la cámara ni salirse del asiento (`Controllers/Carry`, `Rules/HoldRules`), con su decisión (capturas `t111/pc-02` a `pc-05`) | R001-T120 |
 | En teléfono los carteles `Easy` de las bestias cercanas salen enormes, se pisan entre sí y tapan el HUD: tope de tamaño en px y solo el de la más cercana, o los que quepan (capturas `t111/tel667-01` a `03`) | R001-T120 |
+| Con `Beast effects` en `Low`, las quietas de un corral ajeno se pisan si hay grandes en dos filas (3,6 studs entre filas): mirarlo con una captura (revisión de R001-T111) | R001-T120 |
 | El corral redondea hacia abajo: una `Small` de la `Snoozer` dice `0/s`. Con un decimal por debajo de 10 | R001-T120 |
 | Los tamaños suben la media de monedas un 2 %, justo en el límite de la ficha, y las simulaciones no los tiran | R001-T089 |
 | Los botones que se mantienen (`Capture`, `Sprint`, `Calm`) hacen `Click` al soltarlos, a veces encima de `Capture`: una marca de silencio en su `ButtonTarget`; y probar que un botón apagado no suena (revisión de R001-T091) | R001-T092 |
