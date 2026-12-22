@@ -126,6 +126,8 @@ describe("ShopRules.packCoins across the game", function()
 
 	it("pays whole coins", function()
 		expect(ShopRules.packCoins("CoinsSmall", 3.337, 1)).toBe(1001)
+		-- 1001.7 coins: rounded down, never to the nearest.
+		expect(ShopRules.packCoins("CoinsSmall", 3.339, 1)).toBe(1001)
 		everyPlayer(function(coinsPerSecond, rebirths)
 			for _, amount in payouts(coinsPerSecond, rebirths) do
 				expect(amount % 1).toBe(0)
