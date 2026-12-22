@@ -14,6 +14,7 @@ local HumanoidEvents = require(ReplicatedStorage.Shared.Infra.HumanoidEvents)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Marketplace = require(ReplicatedStorage.Shared.Infra.Marketplace)
+local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local PlayerPresence = require(ReplicatedStorage.Shared.Infra.PlayerPresence)
 local PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync)
@@ -104,6 +105,15 @@ local profileStoreEvents: Context.ProfileStoreEvents = {
 	OnCriticalToggle = ProfileStore.OnCriticalToggle :: any,
 }
 
+-- Trial purchases of what has no id yet (decision D93), where the shortcuts of `devTools` exist and
+-- nowhere else: the simulator itself throws in any other server.
+local isTrialServer = DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())
+local liveMarketplace = Marketplace.live()
+local trialMarketplace: MarketplaceSim.Sim? = if isTrialServer
+	then MarketplaceSim.new(liveMarketplace, function(seconds: number, fn: () -> ())
+		task.delay(seconds, fn)
+	end)
+	else nil
 -- What the services receive from outside; tests replace these with the doubles of tests/fakes.
 local deps: Context.ServerDeps = {
 	players = Players,
@@ -129,9 +139,9 @@ local deps: Context.ServerDeps = {
 	end,
 	-- The trial stage and its shortcuts: in Studio and in the test universe, nowhere else.
 	devTools = if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())
-		then { stage = workspace }
+		then { stage = workspace, purchases = trialMarketplace }
 		else nil,
-	marketplace = Marketplace.live(),
+	marketplace = trialMarketplace or liveMarketplace,
 	-- Studio sends no analytics: there they go to the log.
 	analytics = if RunService:IsStudio() then AnalyticsSink.studio() else AnalyticsSink.live(),
 	whenConnected = PlayerPresence.whenConnected,

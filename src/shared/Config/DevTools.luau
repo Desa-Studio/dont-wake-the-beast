@@ -2,6 +2,16 @@
 -- DevTools: where the development shortcuts exist and what they show. They are for trials of
 -- the game in Studio and in the test universe; a published server of any other universe has none.
 
+-- The times of a trial purchase, in seconds.
+export type Purchases = {
+	-- From the request until its prompt closes.
+	read CloseSeconds: number,
+	-- From the close until the receipt of a late one: longer than the escape window can last.
+	read LateSeconds: number,
+	-- From the receipt of the next Speed step until that of the step bought.
+	read AheadSeconds: number,
+}
+
 export type DevToolsConfig = {
 	-- The universe of docs/entorno.md where a published server keeps the shortcuts.
 	read TestUniverseId: number,
@@ -38,6 +48,12 @@ export type DevToolsConfig = {
 	read LegendaryPromptText: string,
 	read LegendaryPromptKey: Enum.KeyCode,
 	read LegendaryPromptGamepadKey: Enum.KeyCode,
+	-- What the next trial purchase does (decision D93): the prompt says this and the mode. Its keys
+	-- stay clear of Config/Input and of the other prompts.
+	read PurchasesPromptText: string,
+	read PurchasesPromptKey: Enum.KeyCode,
+	read PurchasesPromptGamepadKey: Enum.KeyCode,
+	read Purchases: Purchases,
 }
 
 local DevTools: DevToolsConfig = table.freeze({
@@ -64,6 +80,10 @@ local DevTools: DevToolsConfig = table.freeze({
 	LegendaryPromptText = "Spawn a Legendary",
 	LegendaryPromptKey = Enum.KeyCode.L,
 	LegendaryPromptGamepadKey = Enum.KeyCode.DPadLeft,
+	PurchasesPromptText = "Purchases",
+	PurchasesPromptKey = Enum.KeyCode.T,
+	PurchasesPromptGamepadKey = Enum.KeyCode.ButtonR2,
+	Purchases = table.freeze({ CloseSeconds = 1.5, LateSeconds = 40, AheadSeconds = 5 }),
 })
 
 return DevTools

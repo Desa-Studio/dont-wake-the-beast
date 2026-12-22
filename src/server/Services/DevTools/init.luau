@@ -1,8 +1,9 @@
 --!strict
--- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza:
--- prompts that add a beast to the tester's pen, coins to it, Speed, a rebirth, every biome and a
--- Legendary, and a board with what each loaded profile holds. It exists only where Main hands it
--- `deps.devTools` (Rules/DevToolsRules).
+-- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza
+-- (DevTools/Stage): prompts that add a beast to the tester's pen, coins to it, Speed, a rebirth,
+-- every biome and a Legendary, one that chooses what the next trial purchase does, and a board
+-- with what each loaded profile holds. It exists only where Main hands it `deps.devTools`
+-- (Rules/DevToolsRules).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -10,35 +11,17 @@ local BiomesConfig = require(ReplicatedStorage.Shared.Config.Biomes)
 local Config = require(ReplicatedStorage.Shared.Config.DevTools)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local Stage = require(script.Stage)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Result<T> = Result.Result<T>
--- One prompt of the stage: what it says, the key and the gamepad button it answers to, and what
--- it does for whoever holds it.
-type Prompt = {
-	read text: string,
-	read keyboard: Enum.KeyCode,
-	read gamepad: Enum.KeyCode,
-	read use: (player: Player) -> Result<unknown>,
-}
 
 local SCOPE = "DevTools"
-local STAGE_NAME = "DevTrial"
-local PEDESTAL_SIZE = Vector3.new(3, 4, 3)
-local PEDESTAL_POSITION = Vector3.new(0, 2.5, -10)
-local BOARD_SIZE = UDim2.fromScale(14, 5)
-local BOARD_OFFSET = Vector3.new(0, 6, 0)
-local BOARD_COLOR = Color3.fromRGB(24, 26, 32)
-local BOARD_TRANSPARENCY = 0.25
-local BOARD_TEXT_COLOR = Color3.fromRGB(255, 255, 255)
-local PEDESTAL_COLOR = Color3.fromRGB(255, 196, 61)
--- Long enough that walking past the pedestal adds nothing, short enough for a thumb.
-local PROMPT_HOLD_SECONDS = 0.5
-local PROMPT_DISTANCE = 14
 
 local DevTools = {}
 
@@ -47,12 +30,14 @@ DevTools.name = "DevTools"
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
--- The label of the board; nil where the server has no development shortcuts.
-local board: TextLabel? = nil
+-- nil where the server has no development shortcuts.
+local stage: Stage.Stage? = nil
+-- Changes what the prompt of the trial purchases says; nil where there are none.
+local setPurchasesText: ((text: string) -> ())? = nil
 
 -- Writes on the board what each loaded profile holds now.
 local function refresh()
-	if board == nil then
+	if stage == nil then
 		return
 	end
 	local entries: { DevToolsRules.BoardEntry } = {}
@@ -62,49 +47,11 @@ local function refresh()
 			table.insert(entries, { name = session.player.Name, beasts = #profile.beasts })
 		end
 	end
-	board.Text = DevToolsRules.boardText(entries)
+	stage.setBoard(DevToolsRules.boardText(entries))
 end
 
--- The board above `pedestal`, readable from anywhere on the stage.
-local function buildBoard(pedestal: Part): TextLabel
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Board"
-	gui.Size = BOARD_SIZE
-	gui.StudsOffset = BOARD_OFFSET
-	gui.AlwaysOnTop = true
-	local label = Instance.new("TextLabel")
-	label.Name = "Text"
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = BOARD_COLOR
-	label.BackgroundTransparency = BOARD_TRANSPARENCY
-	label.TextColor3 = BOARD_TEXT_COLOR
-	label.TextScaled = true
-	label.Parent = gui
-	gui.Parent = pedestal
-	return label
-end
-
--- A prompt on `pedestal` that says `spec.text`, answers to its keys and calls `spec.use` with
--- whoever holds it.
-local function buildPrompt(pedestal: Part, spec: Prompt)
-	local text = spec.text
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = text
-	prompt.ObjectText = Config.PromptObjectText
-	prompt.KeyboardKeyCode = spec.keyboard
-	prompt.GamepadKeyCode = spec.gamepad
-	prompt.HoldDuration = PROMPT_HOLD_SECONDS
-	prompt.MaxActivationDistance = PROMPT_DISTANCE
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = pedestal
-	connections:Add(prompt.Triggered:Connect(function(player: Player)
-		local result = spec.use(player)
-		Log.info(SCOPE, `{player.Name} used "{text}": {if result.ok then "done" else result.code}`)
-	end))
-end
-
--- Every prompt of the stage, in the order they were added sprint after sprint.
-local function prompts(): { Prompt }
+-- Every prompt of the stage but that of the purchases, in the order they were added.
+local function prompts(): { Stage.Prompt }
 	local c = Config
 	return {
 		{
@@ -146,29 +93,19 @@ local function prompts(): { Prompt }
 	}
 end
 
--- The pedestal with every prompt of the stage.
-local function buildPedestal(parent: Instance): Part
-	local pedestal = Instance.new("Part")
-	pedestal.Name = "Pedestal"
-	pedestal.Anchored = true
-	pedestal.Size = PEDESTAL_SIZE
-	pedestal.Position = PEDESTAL_POSITION
-	pedestal.Material = Enum.Material.Neon
-	pedestal.Color = PEDESTAL_COLOR
-	for _, spec in prompts() do
-		buildPrompt(pedestal, spec)
-	end
-	pedestal.Parent = parent
-	return pedestal
+-- What the prompt of the trial purchases says while the next one does `mode`.
+local function purchasesText(mode: string): string
+	return `{Config.PurchasesPromptText}: {mode}`
 end
 
--- Builds the stage under `parent`. It stands on the plaza that World builds.
-local function buildStage(parent: Instance)
-	local stage = Instance.new("Model")
-	stage.Name = STAGE_NAME
-	board = buildBoard(buildPedestal(stage))
-	stage.Parent = parent
-	connections:Add(stage)
+local function purchasesPrompt(): Stage.Prompt
+	return {
+		-- A simulator starts in its first mode.
+		text = purchasesText(MarketplaceSim.MODES[1]),
+		keyboard = Config.PurchasesPromptKey,
+		gamepad = Config.PurchasesPromptGamepadKey,
+		use = DevTools.nextPurchase,
+	}
 end
 
 -- Stores dependencies and creates state. Must not yield.
@@ -182,7 +119,14 @@ function DevTools.start()
 	if tools == nil then
 		return
 	end
-	buildStage(tools.stage)
+	local built = Stage.build(tools.stage, connections)
+	stage = built
+	for _, prompt in prompts() do
+		built.addPrompt(prompt)
+	end
+	if tools.purchases then
+		setPurchasesText = built.addPrompt(purchasesPrompt())
+	end
 	connections:Add(ctx.PlayerSession.SessionReady:Connect(refresh))
 	-- A closing session is no longer ready, so its line leaves the board at once.
 	connections:Add(ctx.PlayerSession.SessionClosing:Connect(refresh))
@@ -284,11 +228,22 @@ function DevTools.spawnLegendary(player: Player): Result<string>
 	return if id then Result.ok(id) else Result.fail("none")
 end
 
--- Changes what the next trial purchase does. There are none until R001-T109.
-function DevTools.nextPurchase(_player: Player): Result<string>
-	return Result.fail("disabled")
+-- Changes what the next trial purchase does (decision D93), for the whole server, and returns the
+-- new mode, which its prompt then says; "disabled" where there are no trial purchases.
+function DevTools.nextPurchase(player: Player): Result<string>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local tools = ctx.deps.devTools
+	local purchases, setText = tools and tools.purchases, setPurchasesText
+	if purchases == nil or setText == nil then
+		return Result.fail("disabled")
+	end
+	local mode = purchases.nextMode()
+	setText(purchasesText(mode))
+	return Result.ok(mode)
 end
-
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.DevToolsService = DevTools
 
