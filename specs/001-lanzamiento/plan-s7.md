@@ -1813,6 +1813,7 @@ sprint 5.
 | Qué sufre el jugador | Tarea |
 |---|---|
 | `Park cart` está donde descansa el pulgar izquierdo: un arrastre que empieza ahí no mueve al personaje (`UI/Hud/CartHud.luau`). **Bloqueante en táctil** | R001-T119 |
+| El chat de Roblox se dibuja encima de `Pen`, `Shop` y los demás botones de la izquierda, y se queda con sus toques mientras está abierto (visto en R001-T078; las copias locales no tenían chat hasta entonces). Colocar la ventana del chat con `ChatWindowConfiguration` o mover la columna, y mirarlo con el chat abierto en los tres tamaños | R001-T119 |
 | Un carro lleno en `Canyon` casi nunca llega a casa sin mejoras y con dos `Calm`: el 1 entregó todo; el 3, una de cuatro; el 2, el 4 y el 5 se rompieron | R001-T089 |
 | Una bestia despierta en el carro se dibuja dormida | R001-T113 |
 | Las despiertas se quedan en el carro al llegar a casa (D77) y nada dice que hay que usar `Calm` | R001-T116 |

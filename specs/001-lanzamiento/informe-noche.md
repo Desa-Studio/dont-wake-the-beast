@@ -57,9 +57,11 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   tardío, doble y fuera de orden). La revisión no encontró forma de perder ni duplicar una compra, pero sí dos
   agujeros alrededor, en arreglo: se podía fingir la compra de un pase, y un arranque fallido del servidor daba por
   entregadas compras pagadas.
-- **En marcha del sprint 6:** Second Chance (R001-T077), pase VIP (R001-T078), y sus botones con las flechas y textos del
+- **En marcha del sprint 6:** Second Chance (R001-T077), y sus botones con las flechas y textos del
   tutorial (R001-T108).
-- **Bestias abrazadas** en vez de flotando delante (R001-T113): en marcha.
+- **Bestias abrazadas** en vez de flotando delante (R001-T113). Integradas; en revisión. De frente, una grande tapa casi
+  toda la cara de un avatar delgado (D111).
+- **Pase VIP** (R001-T078): etiqueta dorada en el chat y +10 % de `Speed` y de monedas. Integrado; en revisión.
 - **Cierre del sprint 5** (R001-T070). Jugado de principio a fin con teclado, ratón y toques, sin teletransportes: jugador
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Seis fallos arreglados (abajo), en revisión. No se puede cerrar del todo sin ti: faltan los ensayos en
@@ -91,6 +93,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Un solo toque vendía una Legendary** con el corral lleno. Ahora pide confirmar.
 - **El carro se enganchaba** en un escalón entre dos parcelas, y la pila de monedas tapaba su número. Arreglado.
 - **Sin arreglar todavía** (repartido en el plan del sprint 7):
+  - El chat de Roblox se escribe encima de los botones de la izquierda.
   - En teléfono, `Park cart` está donde descansa el pulgar izquierdo y corta el movimiento.
   - Un carro lleno en Canyon casi nunca llega a casa sin mejoras.
   - Capturar, entregar o perder una bestia no se celebra ni se siente.
@@ -111,7 +114,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   temporal de la sesión. No estaba en git y no se recupera; no era del juego ni del generador.
 - **Con mando, el marco del botón elegido salía desplazado** en todas las pantallas. Arreglado.
 - **En el tutorial, la `Snorehorn` se perdía casi siempre** por los baches. Arreglado (D109).
-- **En brazos, la bestia flota** delante del jugador, sin que las manos la toquen (todas las especies).
+- **En brazos, la bestia flotaba** delante del jugador, sin que las manos la tocaran. Arreglado.
 - **Los ojos** de la Snoozer y la Snorehorn se quemaban a amarillo limón de cerca. Arreglado.
 - **El resalte amarillo** de una bestia suelta que puedes atrapar teñía todo su cuerpo. Arreglado.
 
