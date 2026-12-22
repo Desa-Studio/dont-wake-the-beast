@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local CreaturePose = require(script.Parent.CreaturePose)
+local CreatureSleeper = require(script.Parent.CreatureSleeper)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
 
 type Creature = Creature.Creature
@@ -110,31 +111,6 @@ local function emptyDrawing(name: string): Model
 	return model
 end
 
--- The sleeping body of `creature` cloned under `model` at rest, and what glows on it; nothing for
--- a creature that sleeps with its pieces.
-local function sleeperOf(
-	model: Model,
-	creature: Creature,
-	made: CreatureTemplates.Templates,
-	origin: CFrame
-): (BasePart?, BasePart?)
-	local lying = creature.Asleep
-	if lying == nil or made.asleep == nil then
-		return nil, nil
-	end
-	local body = made.asleep:Clone()
-	body.Size = lying.Size
-	body.CFrame = origin * CFrame.new(lying.Offset)
-	body.Parent = model
-	local glow = if made.asleepGlow then made.asleepGlow:Clone() else nil
-	if glow then
-		glow.Size = lying.GlowSize
-		glow.CFrame = origin * CFrame.new(lying.GlowOffset)
-		glow.Parent = model
-	end
-	return body, glow
-end
-
 -- The pieces of `creature` cloned under `model` in `pose`, by name, and where each is at rest
 -- from the creature's origin. Those of a creature with a sleeping body wait hidden under it.
 local function piecesOf(
@@ -202,7 +178,7 @@ function CreatureDrawings.build(
 	local model = emptyDrawing(name)
 	local drop = (bodyHeight or creature.Body.Y) / 2
 	local origin = originOf(model, drop)
-	local asleep, asleepGlow = sleeperOf(model, creature, made, origin)
+	local asleep, asleepGlow = CreatureSleeper.build(model, creature, made, origin)
 	if asleep and not animated then
 		return model
 	end
@@ -286,26 +262,8 @@ local function blow(drawing: Drawing, radius: number, at: Vector3)
 	end
 end
 
--- Gives the sleeping body of `drawing`, and what glows on it, the size and the place of this
--- instant of its breath. Its pieces stay where they are, hidden.
-local function breathe(drawing: Drawing, lying: Creature.Asleep)
-	local breath = lying.Breaths[drawing.clip]
-	local growth = CreaturePose.growth(breath, drawing.seconds)
-	local origin = originOf(drawing.model, drawing.drop)
-	local body, glow = drawing.asleep, drawing.asleepGlow
-	if body then
-		body.Size = lying.Size * growth
-		send(body, origin * CFrame.new(CreaturePose.grown(lying, lying.Offset, growth)))
-	end
-	if glow then
-		glow.Size = lying.GlowSize * growth
-		send(glow, origin * CFrame.new(CreaturePose.grown(lying, lying.GlowOffset, growth)))
-	end
-	local snout = origin * CreaturePose.grown(lying, lying.Snout, growth)
-	blow(drawing, CreaturePose.snore(breath, drawing.seconds), snout)
-end
-
--- Moves `drawing` on by `seconds`: its sleeping body while it lies in it, or else its pieces.
+-- Moves `drawing` on by `seconds`: its sleeping body while it lies in it, with its pieces hidden
+-- where they are, or else its pieces.
 local function animate(drawing: Drawing, seconds: number)
 	local creature = drawing.creature
 	drawing.seconds += seconds
@@ -314,9 +272,10 @@ local function animate(drawing: Drawing, seconds: number)
 		drawing.from, drawing.blendLeft = drawing.pose, CreatureView.BlendSeconds
 		drawing.clip, drawing.after, drawing.seconds = drawing.after, nil, 0
 	end
+	local origin = originOf(drawing.model, drawing.drop)
 	local lying = CreaturePose.lying(creature, drawing.clip)
 	if lying then
-		breathe(drawing, lying)
+		blow(drawing, CreatureSleeper.breathe(drawing, lying, origin, send))
 		return
 	end
 	local pose = CreaturePose.sample(creature, drawing.clip, drawing.seconds)
@@ -330,7 +289,6 @@ local function animate(drawing: Drawing, seconds: number)
 	end
 	drawing.pose = pose
 
-	local origin = originOf(drawing.model, drawing.drop)
 	for name, part in drawing.pieces do
 		send(part, origin * pose[name] * drawing.rest[name])
 	end
