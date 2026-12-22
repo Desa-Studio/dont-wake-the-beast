@@ -103,6 +103,8 @@ export type ShopControlsApi = {
 	read priceOf: (key: string) -> number?,
 	-- For sale with an empty id: only a trial server.
 	read isTest: (key: string) -> boolean,
+	-- Whether a request for `key` waits for its answer.
+	read isAsking: (key: string) -> boolean,
 	-- A product or a pass; Second Chance goes to askSecondChance.
 	read buy: (key: string) -> (),
 	read askSecondChance: () -> (),
@@ -110,6 +112,8 @@ export type ShopControlsApi = {
 	read EscapeChanged: Signal<EscapeView?>,
 	-- Fires with the key whose price arrived.
 	read PriceChanged: Signal<string>,
+	-- Fires with the key whose request was sent, or answered.
+	read AskingChanged: Signal<string>,
 	read Refused: Signal<string>,
 }
 

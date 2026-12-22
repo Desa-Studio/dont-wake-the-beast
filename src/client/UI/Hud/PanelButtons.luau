@@ -111,6 +111,13 @@ local function explain(texts: { [string]: string }, code: string)
 	end
 end
 
+-- How far from the left edge of the HUD the piece at the right of the buttons goes, on a phone's
+-- layer or on a bigger one.
+function PanelButtons.right(compact: boolean): number
+	local columns = if compact then TILE_COLUMNS else 1
+	return PLACE.Margin + columns * ((if compact then TILE_SIZE.X else BUTTON_SIZE.X) + PLACE.Gap)
+end
+
 -- Puts the buttons in a column, or in two of tiles on a phone.
 local function arrange(root: Frame, buttons: { Button.Handle }, compact: boolean)
 	local size = if compact then TILE_SIZE else BUTTON_SIZE

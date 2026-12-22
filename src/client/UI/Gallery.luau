@@ -21,9 +21,10 @@ type ScreenHandle = ClientContext.ScreenHandle
 type Trove = Packages.Trove
 
 local WINDOW_SIZE = Vector2.new(1000, 580)
--- Between the buttons that open the panels and the Sleep bars, where a phone has room for it.
+-- Between the buttons that open the panels and the Sleep bars, under the button of the shop, where a
+-- phone has room for it.
 local LAUNCHER_SIZE = UDim2.fromOffset(60, 56)
-local LAUNCHER_PLACE = UDim2.fromOffset(204, 16)
+local LAUNCHER_PLACE = UDim2.fromOffset(204, 98)
 local MARGIN = 12
 local ICON_SIZE = 56
 -- The themes each style was drawn for.

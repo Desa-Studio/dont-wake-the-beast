@@ -67,7 +67,8 @@ local ICONS: { [string]: string } = {
 	Treadmill = "rbxassetid://106935310089306",
 	-- R001-T055: the Energy Drink button.
 	EnergyDrink = "rbxassetid://75362174183374",
-	-- R001-T073: one per row of Config/Shop, by its Icon; R001-T082 draws them.
+	-- R001-T082: one per row of Config/Shop, by its Icon, drawn by assets/ui/make-icons.ps1 as
+	-- icon-<name in lower case>.png, like that of Shop above; they wait to be uploaded.
 	SpeedX2 = "",
 	SpeedX4 = "",
 	SpeedX8 = "",

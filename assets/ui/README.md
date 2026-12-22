@@ -71,5 +71,28 @@ Dibujados por el mismo `make-icons.ps1` y subidos con `upload_image` el 2026-12-
 | `icon-energydrink.png` | Botón `Energy Drink` (lata con rayo) | `75362174183374` |
 | `icon-rebirth.png` | Botón y panel `Rebirth` (dos flechas en círculo) | `111359991876853` |
 
+## Iconos de la tienda (R001-T082)
+
+Dibujados por el mismo `make-icons.ps1` el 2026-12-22 y **sin subir**: no tienen identificador.
+Mientras tanto, `Glyph` dibuja la figura de cada uno (`GlyphFigures.luau`). Al subirlos, el
+identificador va a `Assets.Icons` con el nombre del icono y la figura deja de verse.
+
+| Archivo | Para qué |
+|---|---|
+| `icon-shop.png` | Botón y panel `Shop` (bolsa con estrella) |
+| `icon-speedx2.png` | `x2 Speed` |
+| `icon-speedx4.png` | `x4 Speed` |
+| `icon-speedx8.png` | `x8 Speed` |
+| `icon-speedx16.png` | `x16 Speed` |
+| `icon-doublecoins.png` | `2x Coins` (dos monedas) |
+| `icon-autocollect.png` | `Auto Collect` (imán con moneda) |
+| `icon-vip.png` | `VIP`, para T078 (corona) |
+| `icon-coinssmall.png` | `Bag of Coins` (saco) |
+| `icon-coinsmedium.png` | `Chest of Coins` (cofre) |
+| `icon-coinslarge.png` | `Vault of Coins` (caja fuerte) |
+| `icon-calmrefill.png` | `Calm Refill` (nota con más) |
+| `icon-instantrepair.png` | `Instant Repair` (martillo) |
+| `icon-secondchance.png` | `Second Chance`, para T108 (corazón con más) |
+
 Los demás iconos de `Assets.Icons` aún no existen: mientras su identificador esté vacío, la pieza
 `Icon` dibuja una ficha con la inicial del nombre.

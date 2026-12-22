@@ -49,13 +49,18 @@ function HudLayout.underCart(ctx: ClientContext, compact: boolean): number
 	return if cart and cart.mode ~= "parked" then top + SLEEP.Icon + CART.Gap else top
 end
 
--- Whether `layer`, the root of the HUD, is as low as a phone's. A layer without a size yet is not.
-function HudLayout.isCompact(layer: Instance): boolean
+-- The size of `layer`, the root of the HUD, in its own px; zero while it has none.
+function HudLayout.sizeOf(layer: Instance): Vector2
 	if not layer:IsA("GuiObject") then
-		return false
+		return Vector2.zero
 	end
 	local scale = layer:FindFirstChildWhichIsA("UIScale")
-	local height = layer.AbsoluteSize.Y / (if scale then scale.Scale else 1)
+	return layer.AbsoluteSize / (if scale then scale.Scale else 1)
+end
+
+-- Whether `layer`, the root of the HUD, is as low as a phone's. A layer without a size yet is not.
+function HudLayout.isCompact(layer: Instance): boolean
+	local height = HudLayout.sizeOf(layer).Y
 	return height > 0 and height < COMPACT.Height
 end
 

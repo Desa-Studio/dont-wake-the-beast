@@ -159,8 +159,8 @@ Layers.tint = TextLayer.tint
 local function ringOf(corner: number): Frame
 	local gap = SIZES.Focus.Gap
 	local ring = Layers.frame("Focus", nil)
-	ring.AnchorPoint = CENTER
-	ring.Position = UDim2.fromScale(0.5, 0.5)
+	-- The engine ignores the AnchorPoint of a selection image: it is placed by its corner.
+	ring.Position = UDim2.fromOffset(-gap, -gap)
 	ring.Size = UDim2.new(1, 2 * gap, 1, 2 * gap)
 	Layers.corner(ring, corner + gap)
 	Layers.stroke(ring, COLORS.Highlight, SIZES.Focus.Stroke)

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ShopConfig = require(ReplicatedStorage.Shared.Config.Shop)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
@@ -128,7 +129,13 @@ end)
 
 describe("Icon", function()
 	it("draws a figure for an icon that waits for its image, instead of its letter", function()
-		for _, name in { "Cart", "Meadow", "Swamp", "Canyon", "Legendary" } do
+		local waiting = { "Cart", "Meadow", "Swamp", "Canyon", "Legendary", "Shop", "SecondChance" }
+		for _, rows in { ShopConfig.Products, ShopConfig.Passes } do
+			for _, row in rows do
+				table.insert(waiting, row.Icon)
+			end
+		end
+		for _, name in waiting do
 			local icon = Icon.new(root, { name = name, size = 48 })
 
 			expect(icon.instance:FindFirstChild("Glyph")).never.toBeNil()
@@ -154,8 +161,8 @@ describe("Icon", function()
 	end)
 
 	it("draws a lettered tile while the image is not uploaded", function()
-		assert(Assets.Icons.Shop == "", "expected Shop not to be uploaded yet")
-		local icon = Icon.new(root, { name = "Shop", size = 48 })
+		assert(Assets.Icons.Settings == "", "expected Settings not to be uploaded yet")
+		local icon = Icon.new(root, { name = "Settings", size = 48 })
 		local tile = icon.instance:FindFirstChild("Tile")
 		assert(tile and tile:IsA("Frame"), "expected a Frame named Tile")
 

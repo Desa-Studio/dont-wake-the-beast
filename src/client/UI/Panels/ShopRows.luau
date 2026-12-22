@@ -1,0 +1,291 @@
+--!strict
+-- ShopRows: what the list of the shop panel is made of: the ribbon that names a group, with a note
+-- at its right, and one row per thing on sale: its picture with rays turning behind the icon, its
+-- name, what it does and the button that buys it. A check over the picture marks what the player
+-- has, a padlock the step that waits for another one.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Assets = require(script.Parent.Parent.Assets)
+local Motion = require(script.Parent.Parent.Motion)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local Button = require(script.Parent.Parent.Primitives.Button)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
+local Label = require(script.Parent.Parent.Primitives.Label)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+
+local COLORS = Theme.Colors
+local SIZES = Theme.Sizes
+local TIMING = Theme.Motion
+local GAP = Theme.Panels.Gap
+local ROW = Theme.Shop.Row
+local RIBBON = Theme.Shop.Ribbon
+local CENTER = Vector2.new(0.5, 0.5)
+local LEFT = ROW.Picture + 3 * GAP
+local TEST_TEXT = "TEST"
+
+-- What a row offers: nothing to press ("off"), what the player has, the step after one they lack, a
+-- pretend purchase of a trial server, or a real one.
+export type Look = "off" | "owned" | "locked" | "test" | "sale"
+
+export type Offer = {
+	read look: Look,
+	read text: string,
+	-- The step of the ladder the player is on.
+	read current: boolean?,
+	-- The step to buy now, which pulses.
+	read calls: boolean?,
+}
+
+export type Props = {
+	read key: string,
+	read name: string,
+	read effect: string,
+	-- Whether the effect is as large as the name: how many coins a pack pays.
+	read loud: boolean,
+	-- A key of Assets.Icons.
+	read icon: string,
+	-- A key of Theme.Shop.Scenes.
+	read group: string,
+	read order: number,
+	read onBuy: () -> (),
+}
+
+export type Handle = {
+	read update: (offer: Offer) -> (),
+	read setEffect: (text: string) -> (),
+}
+
+-- What `update` changes in the picture of a row.
+type Picture = { shade: Frame, lock: Frame, check: Frame, pop: UIScale, popIn: Tween }
+
+local ShopRows = {}
+
+-- The ribbon of `group` in `list`, with its name and, at its right, a note; returns what writes the
+-- note, which is empty at first.
+function ShopRows.ribbon(
+	list: Instance,
+	group: string,
+	order: number,
+	trove: Packages.Trove
+): (text: string) -> ()
+	local ribbon: Frame = trove:Add(Layers.frame(`{group}Ribbon`, nil))
+	ribbon.LayoutOrder = order
+	ribbon.Size = UDim2.new(1, 0, 0, RIBBON.Height)
+	Layers.corner(ribbon, RIBBON.Corner)
+	Layers.paint(ribbon, Theme.Shop.Scenes[group])
+	Layers.stroke(ribbon, COLORS.StrokeDark, SIZES.Outline)
+	Layers.studs(ribbon, true)
+	for _, shine in SIZES.HeaderFace.Shines do
+		Layers.shine(ribbon, shine, COLORS.White)
+	end
+	Layers.line(ribbon, SIZES.Outline, COLORS.White, SIZES.Bevel.Fade)
+	local title = Label.new(ribbon, { text = group, size = "body", align = "left" })
+	local note = Label.new(ribbon, { text = "", size = "small", align = "right" })
+	for index, label in { title, note } do
+		Layers.own(trove, label)
+		local share = if index == 1 then 1 - RIBBON.Note else RIBBON.Note
+		label.instance.AnchorPoint = Vector2.new(index - 1, 0.5)
+		label.instance.Position =
+			UDim2.new(index - 1, if index == 1 then RIBBON.Padding else -RIBBON.Padding, 0.5, 0)
+		label.instance.Size = UDim2.new(share, -RIBBON.Padding, 0, SIZES.Text.body.Height)
+		label.instance.ZIndex = Layers.Z.Text
+	end
+	ribbon.Parent = list
+	return note.setText
+end
+
+-- The card of a row: dark glass with studs and a light inner line, like those of the other panels.
+-- Returns it with the outline that marks the step the player is on.
+local function buildCard(list: Instance, props: Props, trove: Packages.Trove): (Frame, Frame)
+	local card: Frame = trove:Add(Layers.frame(`{props.key}Row`, nil))
+	card.LayoutOrder = props.order
+	card.Size = UDim2.new(1, 0, 0, ROW.Height)
+	card.BackgroundTransparency = SIZES.Slot.Fade
+	card.BackgroundColor3 = COLORS.Slot
+	Layers.corner(card, SIZES.Window.Corner)
+	Layers.stroke(card, COLORS.SlotStroke, SIZES.Outline)
+	Layers.studs(card, true)
+	Layers.line(card, SIZES.Outline, COLORS.SlotLine, SIZES.Slot.LineFade)
+	local current = Layers.frame("Current", card)
+	current.Visible = false
+	Layers.corner(current, SIZES.Window.Corner)
+	Layers.stroke(current, COLORS.Highlight, ROW.Current)
+	card.Parent = list
+	return card, current
+end
+
+-- Rays that turn behind the icon of `picture`, inside its edges.
+local function buildRays(picture: Frame, trove: Packages.Trove)
+	local clip = Layers.frame("Rays", picture)
+	clip.ClipsDescendants = true
+	local rays = Instance.new("ImageLabel")
+	rays.Name = "Sunburst"
+	rays.BackgroundTransparency = 1
+	rays.Image = Assets.Textures.Sunburst
+	rays.ImageTransparency = ROW.RaysFade
+	rays.AnchorPoint = CENTER
+	rays.Position = UDim2.fromScale(0.5, 0.5)
+	rays.Size = UDim2.fromScale(ROW.Rays, ROW.Rays)
+	rays.Parent = clip
+	local stopSpin = Motion.spin(rays)
+	trove:Add(function()
+		stopSpin()
+	end)
+end
+
+-- The icon `name` as a badge over the corner of `picture`, hidden until it applies.
+local function buildBadge(picture: Frame, name: string, trove: Packages.Trove): Frame
+	local badge = Icon.new(picture, { name = name, size = ROW.Badge })
+	Layers.own(trove, badge)
+	badge.instance.Name = `{name}Badge`
+	badge.instance.AnchorPoint = CENTER
+	badge.instance.Position = UDim2.new(1, -GAP / 2, 1, -GAP / 2)
+	badge.instance.ZIndex = Layers.Z.Sticker
+	badge.instance.Visible = false
+	return badge.instance
+end
+
+-- The picture at the left of the card: the colors of its group under studs, rays and the icon.
+local function buildPicture(card: Frame, props: Props, trove: Packages.Trove): Picture
+	local picture = Layers.frame("Picture", card)
+	-- Placed by its center, around which it springs when the player gets what the row sells.
+	picture.AnchorPoint = CENTER
+	picture.Position = UDim2.new(0, GAP * 1.5 + ROW.Picture / 2, 0.5, 0)
+	picture.Size = UDim2.fromOffset(ROW.Picture, ROW.Picture)
+	Layers.corner(picture, SIZES.Bar.Corner)
+	Layers.paint(picture, Theme.Shop.Scenes[props.group])
+	Layers.stroke(picture, COLORS.StrokeDark, SIZES.Slot.Stroke)
+	Layers.studs(picture, true)
+	buildRays(picture, trove)
+	Layers.line(picture, SIZES.Slot.Inset / 2, COLORS.White, SIZES.Bevel.Fade)
+	local icon = Icon.new(picture, { name = props.icon, size = ROW.Icon })
+	Layers.own(trove, icon)
+	icon.instance.AnchorPoint = CENTER
+	icon.instance.Position = UDim2.fromScale(0.5, 0.5)
+	icon.instance.Rotation = SIZES.WindowIcon.Tilt / 2
+	icon.instance.ZIndex = Layers.Z.Line
+	local shade = Layers.frame("Shade", picture)
+	shade.BackgroundTransparency = ROW.Shade
+	shade.BackgroundColor3 = COLORS.Black
+	shade.ZIndex = Layers.Z.Shadow
+	shade.Visible = false
+	Layers.corner(shade, SIZES.Bar.Corner)
+	local pop = Instance.new("UIScale")
+	pop.Parent = picture
+	return {
+		shade = shade,
+		lock = buildBadge(picture, "Lock", trove),
+		check = buildBadge(picture, "Check", trove),
+		pop = pop,
+		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
+	}
+end
+
+-- The name over what it does, in the middle of the card; returns what writes the second.
+local function buildWords(card: Frame, props: Props, trove: Packages.Trove): (text: string) -> ()
+	local size: Label.Size = if props.loud then "body" else "small"
+	local first, second = SIZES.Text.body.Height, SIZES.Text[size].Height
+	local name = Label.new(card, { text = props.name, size = "body", align = "left" })
+	local effect = Label.new(card, { text = props.effect, size = size, align = "left" })
+	local top = -(first + second) / 2
+	for index, label in { name, effect } do
+		Layers.own(trove, label)
+		label.instance.Position = UDim2.new(0, LEFT, 0.5, if index == 1 then top else top + first)
+		label.instance.Size =
+			UDim2.new(1, -(LEFT + ROW.Button.X + 4 * GAP), 0, if index == 1 then first else second)
+	end
+	return effect.setText
+end
+
+-- A button that fills `holder` and buys what the row sells.
+local function buildButton(
+	holder: Frame,
+	props: Props,
+	style: {
+		read name: string,
+		read theme: string,
+		read style: Theme.ButtonStyle,
+	},
+	trove: Packages.Trove
+): Button.Handle
+	local button = Button.new(
+		holder,
+		{ text = TEST_TEXT, theme = style.theme, style = style.style, onActivated = props.onBuy }
+	)
+	Layers.own(trove, button)
+	button.instance.Name = style.name
+	button.instance.Size = UDim2.fromScale(1, 1)
+	return button
+end
+
+-- The place at the right of the card, which pulses as one, and what writes an offer in it: the
+-- button that buys or, for a pretend purchase, one of another shape and color, made when the first
+-- one comes, so that nobody takes it for a price.
+local function buildAction(card: Frame, props: Props, trove: Packages.Trove): (offer: Offer) -> ()
+	local holder = Layers.frame("Action", card)
+	holder.AnchorPoint = CENTER
+	-- Far enough from the edge to pulse and grow under the pointer inside the card.
+	holder.Position = UDim2.new(1, -GAP * 2 - ROW.Button.X / 2, 0.5, 0)
+	holder.Size = UDim2.fromOffset(ROW.Button.X, ROW.Button.Y)
+	local scale = Instance.new("UIScale")
+	scale.Parent = holder
+	local pulse: Pulse.Holder = {}
+	trove:Add(function()
+		Pulse.toggle(pulse, scale, false)
+	end)
+	local buy =
+		buildButton(holder, props, { name = "BuyButton", theme = "gray", style = "Glossy" }, trove)
+	local test: Button.Handle? = nil
+	return function(offer: Offer)
+		local pretend = offer.look == "test"
+		if pretend and test == nil then
+			test = buildButton(
+				holder,
+				props,
+				{ name = "TestButton", theme = "yellow", style = "Chunky" },
+				trove
+			)
+		end
+		if test then
+			test.instance.Visible = pretend
+			test.setDisabled(not pretend)
+		end
+		buy.instance.Visible = not pretend
+		buy.setText(offer.text)
+		buy.setTheme(
+			if offer.look == "sale" then "robux" elseif offer.look == "owned" then "cash" else "gray"
+		)
+		buy.setDisabled(offer.look ~= "sale")
+		Pulse.toggle(pulse, scale, offer.calls == true)
+	end
+end
+
+-- Builds the row in `list`, owned by `trove`, and returns its handle.
+function ShopRows.new(list: Instance, props: Props, trove: Packages.Trove): Handle
+	local card, current = buildCard(list, props, trove)
+	local picture = buildPicture(card, props, trove)
+	local setEffect = buildWords(card, props, trove)
+	local offerAt = buildAction(card, props, trove)
+	local last: Look? = nil
+	return table.freeze({
+		setEffect = setEffect,
+		update = function(offer: Offer)
+			local owned, locked = offer.look == "owned", offer.look == "locked"
+			current.Visible = offer.current == true
+			picture.shade.Visible, picture.lock.Visible = locked, locked
+			picture.check.Visible = owned
+			offerAt(offer)
+			-- What was on sale and is now the player's springs.
+			if owned and (last == "sale" or last == "test") then
+				picture.pop.Scale = TIMING.Toast.InScale
+				picture.popIn:Play()
+			end
+			last = offer.look
+		end,
+	})
+end
+
+return ShopRows

@@ -108,20 +108,20 @@ local function tripState(count: number, more: { [string]: unknown }?): { [string
 	return values
 end
 
--- Always four panels, Sprint, Calm and two counters: 8. With cargo, its sleep bars and the cage; and
+-- Always four panels, the shop, Sprint, Calm and two counters: 9. With cargo, its sleep bars and the cage; and
 -- Park cart at home or the hint in front of the barrier. At the treadmill, Take cart, Train and the
 -- Energy Drink, whose caption counts too. In the wild, with a Calm and a drink running, the bar of
 -- the Calm, the time of the drink, and Capture with its bar.
 local SCENES: { Scene } = {
-	{ place = HOME, values = tripState(6), pieces = 16 },
-	{ place = AT_THE_BARRIER, values = tripState(6), pieces = 16 },
-	{ place = AT_THE_TREADMILL, values = tripState(0), pieces = 12 },
-	{ place = HOME, values = tripState(6, { calm = { endsAt = 1002 } }), pieces = 17 },
+	{ place = HOME, values = tripState(6), pieces = 17 },
+	{ place = AT_THE_BARRIER, values = tripState(6), pieces = 17 },
+	{ place = AT_THE_TREADMILL, values = tripState(0), pieces = 13 },
+	{ place = HOME, values = tripState(6, { calm = { endsAt = 1002 } }), pieces = 18 },
 	{
 		place = IN_THE_WILD,
 		values = tripState(5, { calm = { endsAt = 1002 }, drinkUntil = 1200 }),
 		-- The button of the drink adds one more where the HUD is not folded.
-		pieces = 18,
+		pieces = 19,
 		capturing = true,
 	},
 }
@@ -148,6 +148,7 @@ local function mountOn(size: Vector2, scene: Scene): Frame
 		require(UI.Hud.TreadmillPrompt).build(layer, ctx),
 		require(UI.Hud.EnergyDrinkButton).build(layer, ctx),
 		require(UI.Hud.CaptureButton).build(layer, ctx),
+		require(UI.Hud.ShopButton).build(layer, ctx),
 	}
 	if scene.capturing then
 		ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))

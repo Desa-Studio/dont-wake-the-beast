@@ -124,7 +124,12 @@ describe("interactive primitives", function()
 		for _, button in buildInteractive() do
 			expect(button.Selectable).toBe(true)
 			-- Its own focus ring, instead of the engine's default rectangle.
-			expect(button.SelectionImageObject).never.toBeNil()
+			local ring = button.SelectionImageObject
+			assert(ring, "no focus ring")
+			-- The engine ignores its AnchorPoint: only the corner can center it on the piece.
+			local gap = Theme.Sizes.Focus.Gap
+			expect(ring.AnchorPoint).toEqual(Vector2.zero)
+			expect(ring.Position).toEqual(UDim2.fromOffset(-gap, -gap))
 		end
 	end)
 

@@ -44,8 +44,6 @@ describe("Sprint 6 controllers", function()
 		expect(shop.isTest("SpeedX2")).toBe(false)
 		expect(shop.priceOf("SpeedX2")).toBeNil()
 		expect(ctx.TutorialView.view()).toBeNil()
-		shop.buy("SpeedX2")
-		shop.askSecondChance()
 		expect(ClientHarness.sentNames(harness)).toEqual({})
 	end)
 

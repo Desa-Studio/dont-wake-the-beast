@@ -358,3 +358,216 @@ Add-Arc $g 40 40 176 176 20 120 24
 Add-Sticker $g (New-Polygon @(200, 66, 236, 132, 162, 120))
 Add-Sticker $g (New-Polygon @(56, 190, 20, 124, 94, 136))
 Save-Canvas $bitmap $g 'icon-rebirth.png'
+
+# ==== The shop icons (R001-T082): the shop button, the Speed ladder, the passes, the coins and the
+# helpers. src/client/UI/Primitives/Glyph draws the same figures until these are uploaded.
+
+# Adds `text` to `path` as heavy letters that fill the box x, y, w, h.
+function Add-Letters($path, [string]$text, [single]$x, [single]$y, [single]$w, [single]$h) {
+    $letters = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $family = New-Object System.Drawing.FontFamily 'Arial Black'
+    $letters.AddString($text, $family, 0, 100, (New-Object System.Drawing.PointF(0, 0)), [System.Drawing.StringFormat]::GenericTypographic)
+    $box = $letters.GetBounds()
+    $fit = New-Object System.Drawing.Drawing2D.Matrix
+    $fit.Translate($x, $y)
+    $fit.Scale(($w / $box.Width), ($h / $box.Height))
+    $fit.Translate(-$box.X, -$box.Y)
+    $letters.Transform($fit)
+    $path.AddPath($letters, $false)
+    $family.Dispose()
+}
+
+# A coin of radius `r` around cx, cy, with its rim and a star, or `text` when there is one.
+function Add-Coin($g, [single]$cx, [single]$cy, [single]$r, [string]$text) {
+    $coin = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $coin.AddEllipse(($cx - $r), ($cy - $r), (2 * $r), (2 * $r))
+    Add-Sticker $g $coin
+    $rim = New-Object System.Drawing.Pen $Outline, ([Math]::Max(5, $r * 0.08))
+    $g.DrawEllipse($rim, ($cx - $r * 0.74), ($cy - $r * 0.74), ($r * 1.48), ($r * 1.48))
+    $rim.Dispose()
+    $ink = New-Object System.Drawing.SolidBrush $Outline
+    if ($text) {
+        $letters = New-Object System.Drawing.Drawing2D.GraphicsPath
+        Add-Letters $letters $text ($cx - $r * 0.5) ($cy - $r * 0.34) $r ($r * 0.68)
+        $g.FillPath($ink, $letters)
+    } else {
+        $g.FillPolygon($ink, (Get-Star $cx ($cy + $r * 0.04) ($r * 0.54) ($r * 0.23)))
+    }
+    $ink.Dispose()
+}
+
+# ---- Shop: a shopping bag with a star.
+$bitmap, $g = New-Canvas
+Add-Arc $g 84 24 88 110 180 180 20
+Add-Sticker $g (New-Polygon @(44, 84, 212, 84, 230, 234, 26, 234))
+$star = New-Object System.Drawing.SolidBrush $Outline
+$g.FillPolygon($star, (Get-Star 128 164 52 22))
+$star.Dispose()
+Save-Canvas $bitmap $g 'icon-shop.png'
+
+# ---- The Speed ladder: what each step multiplies by, over an arrow for each step climbed.
+$step = 0
+foreach ($factor in @(2, 4, 8, 16)) {
+    $step++
+    $bitmap, $g = New-Canvas
+    for ($i = 0; $i -lt $step; $i++) {
+        $left = 128 - $step * 26 + $i * 52
+        Add-Line $g (Get-Points @(($left + 10), 172, ($left + 38), 200, ($left + 10), 228)) 16
+    }
+    $number = New-Object System.Drawing.Drawing2D.GraphicsPath
+    if ($factor -lt 10) { Add-Letters $number "x$factor" 34 30 188 112 }
+    else { Add-Letters $number "x$factor" 16 36 224 104 }
+    $number.FillMode = 'Winding'
+    Add-Sticker $g $number
+    Save-Canvas $bitmap $g "icon-speedx$factor.png"
+}
+
+# ---- 2x Coins: a coin behind another one that says it.
+$bitmap, $g = New-Canvas
+Add-Coin $g 168 90 72 ''
+Add-Coin $g 102 154 86 '2x'
+Save-Canvas $bitmap $g 'icon-doublecoins.png'
+
+# ---- Auto Collect: a magnet that pulls a coin.
+$bitmap, $g = New-Canvas
+$magnet = New-Object System.Drawing.Drawing2D.GraphicsPath
+$magnet.AddArc(40, 14, 176, 176, 180, 180)
+$magnet.AddLine(216, 102, 216, 148)
+$magnet.AddLine(162, 148, 162, 102)
+$magnet.AddArc(94, 68, 68, 68, 0, -180)
+$magnet.AddLine(94, 102, 94, 148)
+$magnet.AddLine(40, 148, 40, 102)
+$magnet.CloseFigure()
+Add-Sticker $g $magnet
+$tips = New-Object System.Drawing.SolidBrush $Outline
+$g.FillRectangle($tips, 40, 112, 54, 9)
+$g.FillRectangle($tips, 162, 112, 54, 9)
+$tips.Dispose()
+Add-Coin $g 128 196 46 ''
+Save-Canvas $bitmap $g 'icon-autocollect.png'
+
+# ---- VIP: a crown.
+$bitmap, $g = New-Canvas
+$crown = New-Object System.Drawing.Drawing2D.GraphicsPath
+$crown.AddPolygon((Get-Points @(26, 78, 82, 126, 128, 46, 174, 126, 230, 78, 206, 188, 50, 188)))
+$crown.AddEllipse(8, 54, 42, 42)
+$crown.AddEllipse(107, 20, 42, 42)
+$crown.AddEllipse(206, 54, 42, 42)
+$crown.FillMode = 'Winding'
+Add-Sticker $g $crown
+$band = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $band 46 192 164 36 10
+Add-Sticker $g $band
+Save-Canvas $bitmap $g 'icon-vip.png'
+
+# ---- Bag of Coins: a tied sack with a star.
+$bitmap, $g = New-Canvas
+Add-Sticker $g (New-Polygon @(84, 22, 128, 40, 172, 22, 156, 78, 100, 78))
+$sack = New-Object System.Drawing.Drawing2D.GraphicsPath
+$sack.AddBezier(100, 78, 10, 130, 0, 234, 74, 236)
+$sack.AddLine(74, 236, 182, 236)
+$sack.AddBezier(182, 236, 256, 234, 246, 130, 156, 78)
+$sack.CloseFigure()
+Add-Sticker $g $sack
+Add-Line $g (Get-Points @(94, 82, 162, 82)) 14
+$star = New-Object System.Drawing.SolidBrush $Outline
+$g.FillPolygon($star, (Get-Star 128 166 48 20))
+$star.Dispose()
+Save-Canvas $bitmap $g 'icon-coinssmall.png'
+
+# ---- Chest of Coins: an open chest full of them.
+$bitmap, $g = New-Canvas
+$lid = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $lid 34 24 188 66 24
+Add-Sticker $g $lid
+Add-Coin $g 78 106 32 ''
+Add-Coin $g 178 106 32 ''
+Add-Coin $g 128 96 38 ''
+$chest = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $chest 22 122 212 108 14
+Add-Sticker $g $chest
+$bands = New-Object System.Drawing.SolidBrush $Outline
+$g.FillRectangle($bands, 58, 122, 9, 108)
+$g.FillRectangle($bands, 189, 122, 9, 108)
+$bands.Dispose()
+$clasp = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $clasp 106 112 44 56 10
+Add-Sticker $g $clasp
+Save-Canvas $bitmap $g 'icon-coinsmedium.png'
+
+# ---- Vault of Coins: the door of a safe with its wheel.
+$bitmap, $g = New-Canvas
+foreach ($x in @(48, 168)) {
+    $foot = New-Object System.Drawing.Drawing2D.GraphicsPath
+    Add-RoundRect $foot $x 208 40 34 8
+    Add-Sticker $g $foot
+}
+$safe = New-Object System.Drawing.Drawing2D.GraphicsPath
+Add-RoundRect $safe 20 18 216 202 24
+Add-Sticker $g $safe
+$door = New-Object System.Drawing.Pen $Outline, 9
+$g.DrawRectangle($door, 46, 44, 164, 150)
+$door.Dispose()
+$spokes = New-Object System.Drawing.Pen $Outline, 16
+$spokes.StartCap = 'Round'; $spokes.EndCap = 'Round'
+foreach ($degrees in @(30, 90, 150)) {
+    $angle = $degrees * [Math]::PI / 180
+    $dx, $dy = (58 * [Math]::Cos($angle)), (58 * [Math]::Sin($angle))
+    $g.DrawLine($spokes, (128 - $dx), (119 - $dy), (128 + $dx), (119 + $dy))
+}
+$g.DrawEllipse($spokes, 92, 83, 72, 72)
+$spokes.Dispose()
+Save-Canvas $bitmap $g 'icon-coinslarge.png'
+
+# A round badge with a plus, centred on cx, cy: more of what it is stuck on.
+function Add-Plus($g, [single]$cx, [single]$cy, [single]$r) {
+    $badge = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $badge.AddEllipse(($cx - $r), ($cy - $r), (2 * $r), (2 * $r))
+    Add-Sticker $g $badge
+    $plus = New-Object System.Drawing.Pen $Outline, ($r * 0.36)
+    $plus.StartCap = 'Round'; $plus.EndCap = 'Round'
+    $g.DrawLine($plus, ($cx - $r * 0.46), $cy, ($cx + $r * 0.46), $cy)
+    $g.DrawLine($plus, $cx, ($cy - $r * 0.46), $cx, ($cy + $r * 0.46))
+    $plus.Dispose()
+}
+
+# ---- Calm Refill: a note of the lullaby and a plus.
+$bitmap, $g = New-Canvas
+$note = New-Object System.Drawing.Drawing2D.GraphicsPath
+$note.AddEllipse(20, 158, 92, 70)
+$note.AddPolygon((Get-Points @(90, 192, 90, 26, 112, 26, 112, 192)))
+$note.AddPolygon((Get-Points @(90, 26, 118, 26, 186, 74, 186, 122, 112, 82)))
+$note.FillMode = 'Winding'
+Add-Sticker $g $note
+Add-Plus $g 184 182 52
+Save-Canvas $bitmap $g 'icon-calmrefill.png'
+
+# ---- Instant Repair: a wrench.
+$bitmap, $g = New-Canvas
+$g.TranslateTransform(128, 128)
+$g.RotateTransform(45)
+$g.TranslateTransform(-128, -128)
+$wrench = New-Object System.Drawing.Drawing2D.GraphicsPath
+$wrench.AddArc(74, -8, 108, 108, -60, 300)
+$wrench.AddLine(101, -4, 108, 46)
+$wrench.AddLine(148, 46, 155, -4)
+$wrench.CloseFigure()
+Add-RoundRect $wrench 104 76 48 184 24
+$wrench.FillMode = 'Winding'
+Add-Sticker $g $wrench
+$hole = New-Object System.Drawing.SolidBrush $Outline
+$g.FillEllipse($hole, 118, 222, 20, 20)
+$hole.Dispose()
+Save-Canvas $bitmap $g 'icon-instantrepair.png'
+
+# ---- Second Chance: a heart with the Z of a beast asleep again.
+$bitmap, $g = New-Canvas
+$g.TranslateTransform(-8, -8)
+Add-Sticker $g $heart
+$sleep = New-Object System.Drawing.Pen $Outline, 20
+$sleep.StartCap = 'Round'; $sleep.EndCap = 'Round'; $sleep.LineJoin = 'Round'
+$g.DrawLines($sleep, (Get-Points @(100, 94, 156, 94, 100, 156, 156, 156)))
+$sleep.Dispose()
+$g.ResetTransform()
+Add-Plus $g 204 204 40
+Save-Canvas $bitmap $g 'icon-secondchance.png'
