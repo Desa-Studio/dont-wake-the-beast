@@ -6,6 +6,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -56,6 +57,7 @@ function Models.build(record: Record)
 	body.Size = BODY_SIZE
 	body.Color = BODY_COLOR
 	body.Position = record.position
+	body.CollisionGroup = WorldConfig.BeastGroup
 	body.Parent = model
 	model.PrimaryPart = body
 	model:SetAttribute("BeastId", record.id)

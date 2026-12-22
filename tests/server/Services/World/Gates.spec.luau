@@ -9,6 +9,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -95,8 +96,11 @@ local function expectMatrix(biomes: BiomeTable?)
 		end
 		expect(collidable(PhysicsService, CARTS, a.group)).toBe(false)
 		expect(collidable(PhysicsService, a.group, "Default")).toBe(true)
+		expect(collidable(PhysicsService, a.group, WorldConfig.BeastGroup)).toBe(true)
 	end
 	expect(collidable(PhysicsService, CARTS, CARTS)).toBe(false)
+	-- A beast asleep under a cart would hold it there like an anchor.
+	expect(collidable(PhysicsService, CARTS, WorldConfig.BeastGroup)).toBe(false)
 	for index = 2, #order do
 		local gate = `Gate{order[index]}`
 		expect(collidable(PhysicsService, CARTS, gate)).toBe(false)

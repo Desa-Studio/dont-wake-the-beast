@@ -3,11 +3,12 @@
 -- its owner's plot, and every part of every character in the collision group of the biomes its
 -- player has open (decision D78). No two character groups collide, so players walk through each
 -- other; the gate of a biome stops only the groups without that biome. Carts have their own
--- group, which hits no character, no gate and no other cart.
+-- group, which hits no character, no gate, no sleeping beast and no other cart.
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local Config = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
@@ -101,12 +102,15 @@ end
 
 -- Registers the collision groups of the world `biomes` (Config/Biomes by default): one per
 -- character group, none of which collides with another or with itself; the one of the carts,
--- which collides with no character, no gate and no other cart (decisions D31, D77); and one per
--- gate of a biome after the first (decision D78). Every other pair collides, as by default.
+-- which collides with no character, no gate and no other cart (decisions D31, D77); the one of
+-- the sleeping beasts, which a cart caught on until it broke; and one per gate of a biome after
+-- the first (decision D78). Every other pair collides, as by default.
 function Characters.registerGroup(biomes: BiomeTable?)
 	local list = characterGroups(biomes)
 	register(CARTS)
 	PhysicsService:CollisionGroupSetCollidable(CARTS, CARTS, false)
+	register(Config.BeastGroup)
+	PhysicsService:CollisionGroupSetCollidable(CARTS, Config.BeastGroup, false)
 	for _, character in list do
 		register(character.name)
 		PhysicsService:CollisionGroupSetCollidable(CARTS, character.name, false)

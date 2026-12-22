@@ -21,6 +21,9 @@ export type WorldConfig = {
 	-- frame (Config/Movement.BaseWalkSpeed × MaxFactor × dt) before Services/Hazards counts it as a
 	-- teleport or a push, not a walk (decision D80).
 	read StepSlackStuds: number,
+	-- The collision group of the beasts asleep in the world: a character walks round them and a
+	-- cart goes through them.
+	read BeastGroup: string,
 	-- The spots of a pen where its beasts are shown: a grid of PenColumns by PenRows, as many as
 	-- the biggest pen holds (Config/Economy.PenMax).
 	read PenColumns: number,
@@ -44,6 +47,7 @@ local World: WorldConfig = table.freeze({
 	StripWidth = 120,
 	EdgeHeight = 50,
 	StepSlackStuds = 2,
+	BeastGroup = "Beasts",
 	PenColumns = 6,
 	PenRows = 5,
 	-- Three plot widths: the plots on each side and a little more (plan of sprint 3).

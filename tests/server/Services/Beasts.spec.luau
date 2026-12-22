@@ -4,6 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
@@ -179,6 +180,16 @@ local function bodyOf(id: string): BasePart
 	assert(body and body:IsA("BasePart"), "expected the body of the beast")
 	return body
 end
+
+describe("Beasts bodies", function()
+	it("is solid while it sleeps, but in the group that carts go through", function()
+		boot(true)
+		local body = bodyOf(Beasts.spawn(SPECIES, Vector3.zero))
+
+		expect(body.CanCollide).toBe(true)
+		expect(body.CollisionGroup).toBe(WorldConfig.BeastGroup)
+	end)
+end)
 
 describe("Beasts carried", function()
 	it("keeps a carried beast in the world with its Carrier, out of everyone's way", function()
