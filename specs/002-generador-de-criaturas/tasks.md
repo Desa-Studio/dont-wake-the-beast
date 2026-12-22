@@ -325,6 +325,8 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 - **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R002-T023, R002-T024, R002-T025, R002-T044, R002-T045, R002-T057
 - **Aprobación:** not_required. Autorizado de forma permanente dentro de la spec 002 (D24): commits, integrar en main, subir modelos a Roblox y Linear.
 - **Alcance:** `src/client/Controllers/BeastView/init.luau`, `src/client/Controllers/Carry/Follow.luau`, `src/client/Controllers/PenView/init.luau`, `src/shared/Types/ClientContext.luau`, `tests/`, `specs/002-generador-de-criaturas/trials/P3-meadow-en-el-juego.md`
+- **Hecho en R001-T112** (2026-12-22): deja las bestias del corral despiertas, con sus piezas y los clips `Walk` e `Idle` (D99), y
+  cambia sus bloques por la criatura cuando llegan sus mallas. Quedan aquí las cuatro especies, las mutaciones y la medida.
 - **Aceptación:**
   - En brazos la criatura duerme o se revuelve: `Stir` es el cuerpo dormido respirando más rápido (D122); en el corral está despierta, con sus piezas (D99)
   - Un dibujo entregado deja de animarse al destruirse

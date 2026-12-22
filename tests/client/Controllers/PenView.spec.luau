@@ -1,7 +1,6 @@
 --!strict
 -- Tests for PenView: the beasts and the coins this client draws on each plot near the camera, and
 -- always on its own, from a reserve it reuses; and the flash of the own plate after a collect.
-local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -9,6 +8,7 @@ local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local PenHarness = require(ReplicatedStorage.Tests.client.PenHarness)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -17,13 +17,10 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
--- The local player of ClientHarness, and another player of the server.
-local OWN, OTHER = 8000000001, 8000000002
--- When the harness's shared clock starts.
-local NOW = 1000
-
-type Attributes = { [string]: unknown }
-type Beast = { species: string, mutation: string?, size: string? }
+local OWN, OTHER = PenHarness.Own, PenHarness.Other
+local plotWith, coins = PenHarness.plotWith, PenHarness.coins
+local viewOf, drawingsOf = PenHarness.viewOf, PenHarness.drawingsOf
+local cameraNear = PenHarness.cameraNear
 
 local harness: ClientHarness.Harness
 
@@ -36,51 +33,6 @@ end)
 afterEach(function()
 	ClientHarness.destroy(harness)
 end)
-
--- A plot as the server shows it: a model tagged `Plot` with `attributes` and a part per beast
--- of `beasts` on the spots of its pen. Seen by PenView at the next check.
-local function plotWith(
-	h: ClientHarness.Harness,
-	index: number,
-	attributes: Attributes,
-	beasts: { Beast }
-): Model
-	local model = Instance.new("Model")
-	model.Name = `Plot{index}`
-	model:SetAttribute("PlotIndex", index)
-	for name, value in attributes do
-		model:SetAttribute(name, value)
-	end
-	local folder = Instance.new("Folder")
-	folder.Name = "PenBeasts"
-	local spots = WorldLayout.penSpots(index)
-	for at, beast in beasts do
-		local part = Instance.new("Part")
-		part.Name = `PenBeast{at}`
-		part.Anchored = true
-		part.Transparency = 1
-		part.CFrame = CFrame.new(spots[at].x, 1, spots[at].z)
-		part:SetAttribute("Species", beast.species)
-		part:SetAttribute("Mutation", beast.mutation)
-		part:SetAttribute("Size", beast.size)
-		part.Parent = folder
-	end
-	folder.Parent = model
-	CollectionService:AddTag(model, "Plot")
-	model.Parent = h.serverRoot
-	return model
-end
-
--- The coins with `value` on a plot owned by `userId`, settled now and making `rate` a second.
-local function coins(userId: number, value: number, rate: number?): Attributes
-	return { OwnerUserId = userId, CoinsValue = value, CoinsAt = NOW, CoinsRate = rate or 0 }
-end
-
--- What PenView drew for plot `index`, or nil when it draws nothing there.
-local function viewOf(h: ClientHarness.Harness, index: number): Instance?
-	local views = h.viewRoot:FindFirstChild("PenViews")
-	return if views then views:FindFirstChild(`Plot{index}`) else nil
-end
 
 -- The coins drawn on the pile of plot `index`.
 local function pileOf(h: ClientHarness.Harness, index: number): { BasePart }
@@ -95,30 +47,11 @@ local function pileOf(h: ClientHarness.Harness, index: number): { BasePart }
 	return found
 end
 
--- The beast drawings of plot `index`.
-local function drawingsOf(h: ClientHarness.Harness, index: number): { Model }
-	local view = viewOf(h, index)
-	local beasts = if view then view:FindFirstChild("Beasts") else nil
-	local found: { Model } = {}
-	for _, item in if beasts then beasts:GetChildren() else {} do
-		if item:IsA("Model") then
-			table.insert(found, item)
-		end
-	end
-	return found
-end
-
 -- The text of the label over the pile of plot `index`.
 local function labelOf(h: ClientHarness.Harness, index: number): string?
 	local view = viewOf(h, index)
 	local label = if view then view:FindFirstChild("Amount", true) else nil
 	return if label and label:IsA("TextLabel") then label.Text else nil
-end
-
--- Puts the camera `studs` from the middle of the pen of plot `index`, above it.
-local function cameraNear(h: ClientHarness.Harness, index: number, studs: number)
-	local pen = WorldLayout.plot(index).pen
-	h.here = Vector3.new(pen.x, studs, pen.z)
 end
 
 -- Gives the beasts of the pen of `model`, plot `index`, the sizes `sizes` while the camera is out of
@@ -127,30 +60,27 @@ local function expectSizes(h: ClientHarness.Harness, model: Model, index: number
 	cameraNear(h, index, WorldConfig.PenViewDistance + 2 * WorldConfig.PenViewMargin)
 	ClientHarness.check(h)
 	expect(#drawingsOf(h, index)).toBe(0)
-	local stands = assert(model:FindFirstChild("PenBeasts"), "no stands")
+	local stands = PenHarness.stands(model)
+	local wanted: { number } = {}
 	for at, size in sizes do
 		assert(stands:FindFirstChild(`PenBeast{at}`), "no stand"):SetAttribute("Size", size)
+		wanted[at] = CreatureView.Sizes[size]
 	end
 	cameraNear(h, index, 20)
 	ClientHarness.check(h)
 
-	local drawings = drawingsOf(h, index)
-	expect(#drawings).toBe(#sizes)
-	for at, size in sizes do
-		local stand = stands:FindFirstChild(`PenBeast{at}`) :: BasePart
-		local scale = 0
-		for _, drawing in drawings do
-			if (drawing:GetPivot().Position - stand.Position).Magnitude < 0.01 then
-				scale = drawing:GetScale()
-			end
-		end
-		expect(scale).toBeCloseTo(CreatureView.Sizes[size], 3)
+	local drawn: { number } = {}
+	for at, drawing in drawingsOf(h, index) do
+		drawn[at] = math.round(drawing:GetScale() * 1000) / 1000
 	end
+	table.sort(drawn)
+	table.sort(wanted)
+	expect(drawn).toEqual(wanted)
 end
 
 describe("PenView beasts", function()
 	it("draws the beasts of a pen with their mutation", function()
-		local model = plotWith(harness, 1, coins(OWN, 0), {
+		plotWith(harness, 1, coins(OWN, 0), {
 			{ species = "meadow_common" },
 			{ species = "meadow_rare", mutation = "Golden" },
 		})
@@ -163,13 +93,12 @@ describe("PenView beasts", function()
 			bands += if drawing:FindFirstChild("MutationBand", true) then 1 else 0
 		end
 		expect(bands).toBe(1)
-		local stands = assert(model:FindFirstChild("PenBeasts")):GetChildren() :: { BasePart }
+		local layout = WorldLayout.plot(1)
 		for _, drawing in drawings do
-			local near = false
-			for _, part in stands do
-				near = near or (drawing:GetPivot().Position - part.Position).Magnitude < 0.01
-			end
-			expect(near).toBe(true)
+			local at = drawing:GetPivot().Position
+			expect(WorldLayout.inRectangle({ x = at.X, z = at.Z }, layout.pen, layout.penSize)).toBe(
+				true
+			)
 		end
 	end)
 
@@ -226,6 +155,28 @@ describe("PenView coins", function()
 
 		expect(math.abs(top.CFrame.RightVector.Y) < 0.01).toBe(true)
 		expect(top.CFrame.RightVector:Dot(before) < 0.999).toBe(true)
+	end)
+end)
+
+describe("PenView heap", function()
+	it("never reaches over the plate, the fence or the next plot", function()
+		plotWith(harness, 1, coins(OWN, 2000000), {})
+		ClientHarness.check(harness)
+		-- Long enough for the coins to pop in.
+		harness.frame:Fire(1)
+
+		local layout = WorldLayout.plot(1)
+		local fence = layout.pen.x + layout.penSize.x / 2
+		local plateEdge = layout.plate.center.z + layout.plate.size.z / 2
+		local plotEdge = layout.origin.x + WorldConfig.PlotWidth / 2
+		local pile = pileOf(harness, 1)
+		expect(#pile).toBe(20)
+		for _, coin in pile do
+			local radius = coin.Size.Y / 2
+			expect(coin.Position.Z - radius).toBeGreaterThanOrEqual(plateEdge - 1e-3)
+			expect(coin.Position.X - radius).toBeGreaterThanOrEqual(fence - 1e-3)
+			expect(coin.Position.X + radius).toBeLessThanOrEqual(plotEdge + 1e-3)
+		end
 	end)
 end)
 

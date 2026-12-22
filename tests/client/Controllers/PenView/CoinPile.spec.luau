@@ -29,7 +29,36 @@ local function clearance(value: number): number
 	return bottom - top
 end
 
+-- The heights of the middles of the coins of a heap of `value` that lie flat, from the lowest.
+local function heights(value: number): { number }
+	local pile = CoinPile.new("Pile", CFrame.new(), ReplicatedStorage)
+	CoinPile.set(pile, value)
+	CoinPile.step(pile, FAR)
+	local found = {}
+	for _, coin in pile.coins do
+		-- The axis of a coin is its RightVector: upright while it lies flat.
+		if math.abs(coin.CFrame.RightVector.Y) > 0.99 then
+			table.insert(found, coin.Position.Y)
+		end
+	end
+	CoinPile.release(pile)
+	table.sort(found)
+	return found
+end
+
 describe("CoinPile", function()
+	it("puts no two coins in the same plane", function()
+		for _, value in { 200, 10000, 2000000 } do
+			local found = heights(value)
+			expect(#found).toBe(19)
+			local closest = math.huge
+			for at = 2, #found do
+				closest = math.min(closest, found[at] - found[at - 1])
+			end
+			expect(closest).toBeGreaterThanOrEqual(0.02 - 1e-4)
+		end
+	end)
+
 	it("keeps the amount over the top coin, however big the heap is", function()
 		for _, value in { 0, 10, 5313, 29931, 1000000 } do
 			expect({ value = value, over = clearance(value) > 0 }).toEqual({

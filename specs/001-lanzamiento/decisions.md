@@ -1629,6 +1629,19 @@ paseen despiertas lo pidió el usuario (D39 y D99 de la spec 002).
 - **Coste si es un error:** dos bestias pueden cruzarse por dentro; separarlas es una regla más en
   `PenWalkRules`.
 
+Precisada al construirla (R001-T112), también provisional:
+
+- **Regla:** los puntos de descanso son una rejilla de 35 que las bestias de una parcela recorren por turno, y cada una
+  sale 0,4 s después de la que ocupa su destino. Así dos centros en reposo quedan siempre a 2 studs o más. Con
+  puntos al azar, de 30 bestias había unas diez parejas descansando una dentro de otra.
+- **Regla:** media vuelta tarda 1,2 s, no 0,3, y una bestia avanza solo en la medida en que ya mira a donde va:
+  no se desliza de lado ni gira de golpe.
+- **Regla:** al vender una, las que cambian de hueco acaban antes el tramo que llevaban. Si no, medio corral se
+  daría la vuelta a la vez.
+- **Regla:** entre 30 y 60 studs, un corral se mueve un fotograma sí y otro no.
+- **Sabido:** las bestias mayores que ese hueco, sobre todo las `Epic` de bloques, siguen tocándose en un corral de 30: no
+  caben en 26 × 18 studs.
+
 ## D100 · La bestia se lleva abrazada
 
 Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.

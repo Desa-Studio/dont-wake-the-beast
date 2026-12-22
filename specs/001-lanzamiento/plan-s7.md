@@ -235,9 +235,10 @@ celebran (`Moments.SpeedStep`).
 
 ### Corral (`Config.PenWalk`, D99)
 
-`WalkStuds` 2,5 por segundo; `LegSeconds` 14 (camina y luego se queda); `Margin` 3 studs a la valla; `NearStuds`
-60 (más cerca, cada fotograma; más lejos, cada `BeastLook.ViewCheckSeconds`); `TurnSeconds` 0,3 (lo que tarda en
-girar). El tramo más largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
+`WalkStuds` 2,5 por segundo; `LegSeconds` 14 (camina y luego se queda); `Margin` 3 studs a la valla; `CloseStuds` 30
+(más cerca, cada fotograma), `NearStuds` 60 (hasta ahí, uno sí y otro no; más lejos, cada
+`BeastLook.ViewCheckSeconds`); `TurnSeconds` 1,2 (lo que tarda media vuelta). El tramo más largo posible, 23,3 studs, dura
+10,5 s con su giro y cabe en `LegSeconds`. Los puntos de descanso y los saltitos, en `Config/PenWalk`.
 
 ### Brazos (`BeastLook.Hold`, D100)
 
