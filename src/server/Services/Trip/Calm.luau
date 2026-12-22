@@ -8,9 +8,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Deaths = require(script.Parent.Deaths)
+local Escape = require(script.Parent.Escape)
 local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
 
@@ -82,7 +84,7 @@ local function refusal(session: Session, target: Session?): string?
 	if (charges[session] or 0) < 1 then
 		return "no_charges"
 	end
-	if target == nil then
+	if target == nil or Escape.isOpen(target) then
 		return "not_available"
 	end
 	if not Meters.belowMax(target) then
@@ -140,15 +142,19 @@ function Calm.track(session: Session)
 	publishCharges(session)
 end
 
--- Cancels, without spending, the Calm of `session` and every Calm on its cargo: its player died
--- or is leaving.
-function Calm.drop(session: Session)
-	stop(session, false)
+-- Cancels, without spending, every Calm on the cargo of `session`: its escape window opened.
+function Calm.release(session: Session)
 	for helper, calming in calms do
 		if calming.target == session then
 			stop(helper, false)
 		end
 	end
+end
+
+-- The same, and the Calm of `session` wherever it is: its player died or is leaving.
+function Calm.drop(session: Session)
+	stop(session, false)
+	Calm.release(session)
 end
 
 -- Cancels, without spending, every Calm of a session that is closing, and forgets its charges.
@@ -181,11 +187,11 @@ function Calm.top(session: Session): boolean
 	return true
 end
 
--- Gives `session` one more charge at once, never above the most its Calm Kit allows: its player
--- just bought a level of it (decision D65).
-function Calm.grant(session: Session)
+-- The player of `session` bought a level of `name`: one of the Calm Kit gives one more charge at
+-- once, never above the most it allows (decision D65).
+function Calm.upgraded(session: Session, name: Economy.UpgradeName)
 	local held = charges[session]
-	if held then
+	if name == "CalmKit" and held then
 		charges[session] = math.min(held + 1, maxOf(session))
 		publishCharges(session)
 	end
@@ -216,6 +222,14 @@ end
 function Calm.cancel(session: Session, _args: ActionArgs): ActionResult
 	stop(session, false)
 	return Result.ok(true)
+end
+
+-- The player of `session` was reborn: the Calm Kit is back at 0 and the charges go to what level 0
+-- gives (D73). A Calm they had in progress, helping someone, ends without spending, so it does not
+-- take a charge of the new ones.
+function Calm.reborn(session: Session)
+	stop(session, false)
+	Calm.refill(session)
 end
 
 -- Cancels every Calm that cannot go on. Runs every frame: a step out of place and back between

@@ -117,7 +117,8 @@ describe("The beast the tutorial points at", function()
 		h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(170, 1, -300))
 		h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(-161, 1, -300))
 		h.ctx.Movement.teleport(session, CFrame.new(165, 3, -300))
-		CartSteps.untilAwake(h, session, 1)
+		-- Protected (decision D109), it never wakes up: only a death loses it.
+		ServerHarness.die(h, player)
 		TutorialSteps.settle(h)
 
 		expect(TutorialSteps.shown(h, player)).toBe("5 rare")

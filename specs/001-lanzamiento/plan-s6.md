@@ -963,9 +963,12 @@ leído.
   de prueba en `Buy`, `Cancel`, `Late` y `Twice`, sin el botón (es de R001-T108)
 
 **Archivos:** crear `Rules/EscapeRules.luau`, `tests/shared/Rules/EscapeRules.spec.luau`,
-`tests/server/Services/Trip/{Window,WindowCart,Protection}.spec.luau`; modificar
-`Services/Trip/{Escape,init,Meters,Calm,Cage}.luau`, `Services/Carts/init.luau`,
-`tests/server/CrossCutting/Tutorial.spec.luau` (una prueba con el `Trip` real).
+`tests/server/Services/Trip/{Window,WindowReceipts,WindowCart,Protection}.spec.luau`,
+`tests/server/Services/Trip/EscapeSteps.luau` (pasos compartidos) y
+`tests/server/CrossCutting/TutorialTrip.spec.luau` (la prueba del tutorial con el `Trip` real, en su
+propio archivo porque R001-T079 cambiaba `Tutorial.spec.luau` a la vez); modificar una línea de
+`TutorialGoals.spec.luau` (la `Snorehorn` protegida ya solo se pierde al morir),
+`Services/Trip/{Escape,init,Meters,MeterViews,Calm,Cage}.luau` y `Services/Carts/init.luau`.
 
 **Presupuesto:** `Meters.luau` (290) une `bump` y `drain` en un ayudante local antes de ganar
 `raiseTo` y `lowest`; `Escape.luau` ≤ 220; `Trip/init` ≤ 300.
@@ -981,6 +984,7 @@ Meters.lowest(session: Session): number?                         -- nil without 
 Escape.onEmpty(session: Session): boolean                        -- true: the cargo stays for now
 Escape.isOpen(session: Session): boolean
 Escape.check(session: Session): ()                               -- each check of Trip: ends a window
+Escape.promptClosed(session: Session, key: string, isPurchased: boolean): ()  -- Shop.PromptClosed
 Escape.rescue(session: Session): boolean
 Escape.request(session: Session, args: ActionArgs): ActionResult -- SecondChanceRequest
 Escape.ended(session: Session): ()                               -- the trip ended, however it did
@@ -989,7 +993,8 @@ Escape.ended(session: Session): ()                               -- the trip end
 **Reglas:**
 1. `onEmpty` se llama cuando una barra llega a 0 en brazos y cuando la jaula de un carro está a 0
    (`Trip.holdsCage`, que `Carts.checkOne` consulta **antes** de `breakCart`). En este orden:
-   protegida → regla 6 y `true`; ventana abierta → `true`; carga sin valor o `used` → `false`;
+   protegida → regla 6 y `true`; ventana abierta → `true`; tutorial sin terminar (D109:
+   `profile.tutorialStep < TutorialRules.STEPS`), carga sin valor o `used` → `false`;
    `shop.takeSecondChance` → salva en el acto, aviso `rescued`, `true`; producto no a la venta →
    `false`; si no, abre la ventana y `true`. Sin `ctx.Shop`, siempre `false`.
 2. **Abierta:** `Holds.hold(session, "escape", true)`; daño de la jaula a 0; `escape` publicado; los
@@ -1014,6 +1019,11 @@ Escape.ended(session: Session): ()                               -- the trip end
    llama a `Escape.ended`. Suelta **siempre** las causas `escape` y `protected` (`Holds` es por sesión, no
    por viaje: una causa olvidada para la barra de la bestia siguiente), borra la clave `escape` y olvida
    la ventana, `used` y la protección. Al salir el jugador se borra su estado.
+8. **Con el tutorial sin terminar** no se ofrece `Second Chance` con ninguna bestia, ni se gasta el
+   guardado (D109).
+9. **Un carro que se rompe** dispara `BeastEscaped` por cada bestia que iba despierta en él, antes de
+   `TripEnded` (revisión de R001-T080). Morir o salir, no.
+10. **La mejora `Cage`** comprada con la ventana abierta sube el máximo y no rellena una jaula a 0.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `EscapeRules.spec`: `it("opens for a Rare, an Epic and a Legendary")`; `it("opens for a mutated
@@ -1041,10 +1051,10 @@ Escape.ended(session: Session): ()                               -- the trip end
   - `Protection.spec`: `it("stops a protected bar at 15")`; `it("survives a pothole that would empty
     it")`; `it("ends with the trip")`; `it("lets the bar of the next beast fall")` (tras un viaje
     protegido).
-  - `Tutorial.spec`: `it("never lets the first Common wake up")`, con el `Trip` real: una `Common` cargada
+  - `TutorialTrip.spec`: `it("never lets the first Common wake up")`, con el `Trip` real: una `Common` cargada
     por un jugador nuevo que no se mueve no baja de `ProtectedSleep` y sigue `Carried`; tras entregarla,
     la siguiente sí puede escapar.
-- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "EscapeRules|Window|Protection|CrossCutting/Tutorial"`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "EscapeRules|Trip/Window|Trip/Protection|TutorialTrip"`.
   Expected: FAIL.
 - [ ] **Paso 3: implementar.** `Escape.spec`, `CartCargo.spec` y `Carts.spec` siguen verdes **sin
   tocarlas**.

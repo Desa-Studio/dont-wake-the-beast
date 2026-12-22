@@ -37,6 +37,12 @@ local function publish(session: Session, cargo: Cargo)
 	ctx.PlayerStateSync.set(session, "trip", MeterViews.views(cargo.bars))
 end
 
+-- The bars of `session`, none for a session that is not tracked.
+local function barsOf(session: Session): { Bar }
+	local cargo = cargos[session]
+	return if cargo then cargo.bars else {}
+end
+
 -- How fast `bar` of `cargo` falls when nothing holds it.
 local function rateOf(cargo: Cargo, bar: Bar): number
 	return bar.baseRate * cargo.factor
@@ -94,8 +100,7 @@ end
 -- The ids of what the player of `session` carries, in the order it was loaded.
 function Meters.ids(session: Session): { string }
 	local ids = {}
-	local cargo = cargos[session]
-	for _, bar in if cargo then cargo.bars else {} do
+	for _, bar in barsOf(session) do
 		table.insert(ids, bar.id)
 	end
 	return ids
@@ -103,8 +108,7 @@ end
 
 -- How many beasts the player of `session` carries.
 function Meters.count(session: Session): number
-	local cargo = cargos[session]
-	return if cargo then #cargo.bars else 0
+	return #barsOf(session)
 end
 
 -- Puts `beastId`, of `species`, in the arms of `session` with its bar at `value`, falling at the
@@ -155,37 +159,52 @@ function Meters.clear(session: Session): { string }
 	return ids
 end
 
+-- Takes from every bar of `session`, now, `loss` points and what its species' drain takes in
+-- `seconds`. Never below 0.
+local function take(session: Session, loss: number, seconds: number)
+	local cargo = cargos[session]
+	if cargo == nil or #cargo.bars == 0 then
+		return
+	end
+	local now = Meters.now()
+	for _, bar in cargo.bars do
+		bar.state = SleepRules.bump(bar.state, now, loss + rateOf(cargo, bar) * seconds)
+	end
+	publish(session, cargo)
+end
+
 -- Takes `loss` points from every bar of `session`, now.
 function Meters.bump(session: Session, loss: number)
-	local cargo = cargos[session]
-	if cargo == nil or #cargo.bars == 0 then
-		return
-	end
-	local now = Meters.now()
-	for _, bar in cargo.bars do
-		bar.state = SleepRules.bump(bar.state, now, loss)
-	end
-	publish(session, cargo)
+	take(session, loss, 0)
 end
 
--- Takes from every bar of `session` what its species' drain takes in `seconds`: what a Calm that
--- did not complete held back (decision D59). Never below 0.
+-- Takes from every bar of `session` the drain of `seconds`: what a Calm that did not complete held
+-- back (decision D59).
 function Meters.drain(session: Session, seconds: number)
-	local cargo = cargos[session]
-	if cargo == nil or #cargo.bars == 0 then
-		return
-	end
-	local now = Meters.now()
-	for _, bar in cargo.bars do
-		bar.state = SleepRules.bump(bar.state, now, rateOf(cargo, bar) * math.max(0, seconds))
-	end
-	publish(session, cargo)
+	take(session, 0, math.max(0, seconds))
 end
 
--- The bars of `session`, none for a session that is not tracked.
-local function barsOf(session: Session): { Bar }
+-- Raises to `value`, now, every bar of `session` that is below it.
+function Meters.raiseTo(session: Session, value: number)
 	local cargo = cargos[session]
-	return if cargo then cargo.bars else {}
+	local now = Meters.now()
+	local changed = false
+	for _, bar in if cargo then cargo.bars else {} do
+		if SleepRules.meterAt(bar.state, now) < value then
+			bar.state = SleepRules.start(value, now, bar.state.rate)
+			changed = true
+		end
+	end
+	if cargo and changed then
+		publish(session, cargo)
+	end
+end
+
+-- What the lowest bar of `session` holds now, or nil without cargo.
+function Meters.lowest(session: Session): number?
+	local now = Meters.now()
+	local bar = MeterViews.lowest(barsOf(session), now)
+	return if bar then SleepRules.meterAt(bar.state, now) else nil
 end
 
 -- Whether any bar of `session` is below SleepMax now: something a Calm can raise.
@@ -195,18 +214,9 @@ end
 
 -- Raises the lowest bar of `session` by a Calm that completed now.
 function Meters.calm(session: Session)
-	local cargo = cargos[session]
-	if cargo == nil then
-		return
-	end
 	local now = Meters.now()
-	local states = {}
-	for _, bar in cargo.bars do
-		table.insert(states, bar.state)
-	end
-	local index = SleepRules.lowest(states, now)
-	if index then
-		local bar = cargo.bars[index]
+	local cargo, bar = cargos[session], MeterViews.lowest(barsOf(session), now)
+	if cargo and bar then
 		bar.state = SleepRules.calm(bar.state, now)
 		publish(session, cargo)
 	end
@@ -230,8 +240,7 @@ end
 
 -- The bar of `beastId` in the cargo of `session`, or nil when it is not there.
 local function barOf(session: Session, beastId: string): Bar?
-	local cargo = cargos[session]
-	for _, bar in if cargo then cargo.bars else {} do
+	for _, bar in barsOf(session) do
 		if bar.id == beastId then
 			return bar
 		end

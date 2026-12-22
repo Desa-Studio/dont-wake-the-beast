@@ -66,8 +66,7 @@ local function saveSoon(session: Session)
 	end
 end
 
--- The only way out of a cage at 0: the cart breaks, its body goes and Trip lets its load go
--- (CartBroke). The Second Chance of sprint 6 hooks in here.
+-- The cart breaks: its body goes and Trip lets its load go (CartBroke).
 local function breakCart(session: Session, state: State)
 	local profile = session.profile
 	state.cage = CartRules.cageStart(0, Body.now(), 0)
@@ -81,12 +80,14 @@ local function breakCart(session: Session, state: State)
 	saveSoon(session)
 end
 
--- One pass over the cart of `session` at `at`: a cage that ran out breaks it, the own delivery zone
--- fills it, and, when `due`, a broken one counts down from its owner's arrival at the plot.
+-- One pass over the cart of `session` at `at`: a cage that ran out breaks it, unless Trip holds its
+-- cargo; the own zone fills it; and, when `due`, a broken one counts down from its owner's arrival.
 local function checkOne(session: Session, state: State, at: number, due: boolean)
 	if state.mode == "out" then
 		if CartRules.emptyAt(state.cage) <= at then
-			breakCart(session, state)
+			if not ctx.Trip.holdsCage(session) then
+				breakCart(session, state)
+			end
 			return
 		end
 		local position = ctx.Movement.positionOf(session)
@@ -154,14 +155,15 @@ local function rebirthed(session: Session)
 	setMode(session, state, state.mode)
 end
 
--- A Cage level bought raises the maximum; a cage that loses nothing is filled to it.
+-- A Cage level bought raises the maximum; a cage that loses nothing is filled to it, but for one at
+-- 0, which waits for a Second Chance.
 local function upgraded(session: Session, name: Economy.UpgradeName)
 	local state = carts[session]
 	if name ~= "Cage" or state == nil then
 		return
 	end
 	state.cageMax = Body.maxOf(session, state.index)
-	if state.mode ~= "broken" and state.cage.rate == 0 then
+	if state.mode ~= "broken" and state.cage.rate == 0 and state.cage.value > 0 then
 		state.cage = Body.cageOf(state, state.cageMax, 0)
 	end
 	publish(session, state)

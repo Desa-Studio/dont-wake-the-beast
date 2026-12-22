@@ -62,4 +62,14 @@ function MeterViews.belowMax(bars: { Bar }, now: number): boolean
 	return false
 end
 
+-- The bar of `bars` that is lowest at `now`, the first of equals; nil without any.
+function MeterViews.lowest(bars: { Bar }, now: number): Bar?
+	local states = {}
+	for _, bar in bars do
+		table.insert(states, bar.state)
+	end
+	local index = SleepRules.lowest(states, now)
+	return if index then bars[index] else nil
+end
+
 return MeterViews

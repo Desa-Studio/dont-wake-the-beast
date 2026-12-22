@@ -1,7 +1,8 @@
 --!strict
 -- Holds: what stops the sleep bars of each cargo (decision D58). Every cause has a name: "zone"
--- for the own delivery zone, "calm:<userId>" for the Calm of that player. A cargo is held while it
--- has any cause, and Meters hears each time that starts or stops.
+-- for the own delivery zone, "calm:<userId>" for the Calm of that player, "escape" for the escape
+-- window and "protected" for a bar the tutorial keeps up. A cargo is held while it has any cause, and
+-- Meters hears each time that starts or stops.
 -- A cause leaves paid (the zone, a Calm that completed) or unpaid (a Calm that did not complete).
 -- A second of hold is free when any cause that held it leaves paid; a second whose causes all
 -- leave unpaid is owed, and the last of them to leave gives it back (closes the gap of D59: two

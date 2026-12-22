@@ -2,8 +2,9 @@
 -- Trip: owns the trip of each player on foot. A beast is captured by holding next to it
 -- (Capture), travels in the player's arms with its sleep bar falling (Meters) and goes into the
 -- pen when the player walks into the delivery zone of their own plot, which also refills the Calm
--- charges (Calm). A beast whose bar reaches 0 gets away at once (decision D32); a player who dies
--- or leaves drops what they carry (Deaths); with the cart out it rides there (Cage, decision D77).
+-- charges (Calm). A beast whose bar reaches 0 gets away, unless Escape keeps it (decision D89); a
+-- player who dies or leaves drops what they carry (Deaths); with the cart out it rides there (Cage,
+-- decision D77).
 -- Distances are measured where the server has the player, and every bar on the clock the clients
 -- share (decision D53).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,7 +14,6 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
-local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Cage = require(script.Cage)
@@ -47,7 +47,7 @@ Trip.name = "Trip"
 Trip.BeastLoaded = beastLoaded
 -- Fires when a beast goes from a player's arms into that player's pen.
 Trip.BeastDelivered = beastDelivered
--- Fires when a carried beast wakes up and gets away from a player.
+-- Fires when a carried beast wakes up and gets away from a player, or awake from a broken cart.
 Trip.BeastEscaped = beastEscaped
 -- Fires when a player who carried nothing loads a beast, and when that trip ends, with why.
 Trip.TripStarted = tripStarted
@@ -60,9 +60,11 @@ local connections = Trove.new()
 local sessions: { [Session]: true } = {}
 local lastCheck = 0
 
--- Ends the trip of `session` with `reason` once nothing is left in the player's arms.
+-- Ends the trip of `session` with `reason` once nothing is left in the player's arms: the only
+-- place that fires TripEnded.
 local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
 	if Meters.count(session) == 0 then
+		Escape.ended(session)
 		tripEnded:Fire(session, reason)
 	end
 end
@@ -84,9 +86,9 @@ local function loaded(session: Session, beastId: string, wasLoose: boolean)
 	beastLoaded:Fire(session, beastId)
 end
 
--- How many more beasts the player of `session` has room for.
+-- How many more beasts the player of `session` has room for: none in the escape window.
 local function freeSlots(session: Session): number
-	return Cage.slotsOf(session) - Meters.count(session)
+	return if Escape.isOpen(session) then 0 else Cage.slotsOf(session) - Meters.count(session)
 end
 
 -- The beast `beastId` woke up in the arms of `session`: it gets away, awake, beside their way.
@@ -99,8 +101,7 @@ local function escape(session: Session, beastId: string)
 	endIfEmpty(session, "lost")
 end
 
--- The one loop of the module: captures and Calm moves every frame; bars, zones and Calm
--- completions a few times per second.
+-- The one loop of the module: captures and Calm moves every frame; the rest a few times per second.
 -- A bar that reached 0 gets away before a Calm completes on it.
 local function check()
 	Capture.check()
@@ -114,46 +115,55 @@ local function check()
 	for session in sessions do
 		local position = ctx.Movement.positionOf(session)
 		Release.saw(session, position)
+		Escape.check(session)
 		local awake = Meters.update(session)
 		if Cage.isOut(session) then
 			Cage.check(session, awake)
-		else
+		elseif #awake > 0 and not Escape.onEmpty(session) then
 			for _, beastId in awake do
 				escape(session, beastId)
 			end
 		end
-		Delivery.check(session, if Cage.spent(session) then nil else position)
+		local stays = Cage.spent(session) or Escape.isOpen(session)
+		Delivery.check(session, if stays then nil else position)
 	end
 	Calm.check()
 	debug.profileend()
 end
 
--- A hazard takes from every bar of whoever ran into it with cargo, and tells that player.
+-- A hazard takes from every bar of whoever hits it with cargo and no window open, and tells them.
 local function bumped(session: Session, kind: TripTypes.Hazard)
-	if Meters.count(session) == 0 then
+	if Meters.count(session) == 0 or Escape.isOpen(session) then
 		return
 	end
 	local reduction = if Cage.isOut(session) then ctx.Upgrades.effect(session, "Suspension") else 0
 	Meters.bump(session, HazardRules.loss(kind, ctx.Movement.isSprinting(session), reduction))
+	Escape.check(session)
 	local notice: TripTypes.Notice = { kind = "bump", hazard = kind }
 	ctx.deps.net.sendNotice(session.player, notice)
 end
 
 -- Leaves what `session` carries where its player is, loose, and ends that trip as lost. The
--- player cannot catch it again. With `wakeful`, an awake beast runs (a broken cart); otherwise all
--- of it sleeps (a death or a player who leaves).
-local function dropAll(session: Session, wakeful: boolean)
+-- player cannot catch it again. An awake beast runs, unless the player left; from a broken cart it
+-- counts as an escape.
+local function dropAll(session: Session, cause: "broken" | "died" | "left")
 	local awake: { [string]: boolean } = {}
 	for _, beastId in Meters.ids(session) do
-		awake[beastId] = wakeful and Meters.isAwake(session, beastId)
+		awake[beastId] = cause ~= "left" and Meters.isAwake(session, beastId)
 	end
 	Cage.forget(session)
 	local dropped = false
 	for _, beastId in Meters.clear(session) do
-		dropped = Release.letGo(session, beastId, awake[beastId]) or dropped
+		if Release.letGo(session, beastId, awake[beastId]) then
+			dropped = true
+			if cause == "broken" and awake[beastId] then
+				beastEscaped:Fire(session, beastId)
+			end
+		end
 	end
+	Escape.ended(session)
 	if dropped then
-		tripEnded:Fire(session, "lost")
+		endIfEmpty(session, "lost")
 	end
 end
 
@@ -162,11 +172,10 @@ end
 local function died(session: Session)
 	Calm.drop(session)
 	Capture.forget(session)
-	dropAll(session, true)
+	dropAll(session, "died")
 end
 
--- Follows `session`: what it carries stays behind, loose and asleep, when the player dies or
--- leaves.
+-- Follows `session`: what it carries stays behind, loose, when the player dies or leaves.
 local function track(session: Session)
 	sessions[session] = true
 	Meters.track(session)
@@ -175,7 +184,7 @@ local function track(session: Session)
 	session.trove:Add(function()
 		Calm.forget(session)
 		Delivery.forget(session)
-		dropAll(session, false)
+		dropAll(session, "left")
 		Meters.forget(session)
 		Capture.forget(session)
 		sessions[session] = nil
@@ -183,18 +192,11 @@ local function track(session: Session)
 	end)
 end
 
--- A Calm Kit bought gives its player one more charge at once (decision D65).
-local function upgraded(session: Session, name: Economy.UpgradeName)
-	if name == "CalmKit" then
-		Calm.grant(session)
-	end
-end
-
 -- Stores dependencies and creates state. Must not yield.
 function Trip.init(context: ServerContext)
 	ctx = context
 	Release.init(context)
-	Escape.init(context)
+	Escape.init(context, { opened = Calm.release })
 	Meters.init(context)
 	Cage.init(context)
 	Calm.init(context)
@@ -220,26 +222,25 @@ function Trip.start()
 	ctx.NetRouter.handle("CalmStart", Calm.start)
 	ctx.NetRouter.handle("CalmCancel", Calm.cancel)
 	ctx.NetRouter.handle("ResolveFullPen", Delivery.resolve)
+	ctx.NetRouter.handle("SecondChanceRequest", Escape.request)
 	connections:Add(ctx.PlayerSession.observe(track))
 	connections:Connect(ctx.PlayerSession.SessionReady, Calm.refill)
-	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
+	connections:Connect(ctx.Upgrades.UpgradeBought, Calm.upgraded)
 	connections:Connect(ctx.Hazards.Bumped, bumped)
-	-- A rebirth takes the Calm Kit back to 0: the charges go to what level 0 gives (D73). A Calm
-	-- the player had in progress, helping someone, ends without spending, so it does not take a
-	-- charge of the new ones. A spec that boots without Rebirth has no rebirths.
 	local rebirth: Context.RebirthService? = ctx.Rebirth
 	if rebirth then
-		connections:Connect(rebirth.Rebirthed, function(session: Session)
-			Calm.cancel(session, {})
-			Calm.refill(session)
-		end)
+		connections:Connect(rebirth.Rebirthed, Calm.reborn)
 	end
 	local carts: Context.CartsService? = ctx.Carts
 	if carts then
 		connections:Connect(carts.CartBroke, function(session: Session)
-			dropAll(session, true)
+			dropAll(session, "broken")
 		end)
 		connections:Connect(carts.CartChanged, Cage.reslot)
+	end
+	local shop: Context.ShopService? = ctx.Shop
+	if shop then
+		connections:Connect(shop.PromptClosed, Escape.promptClosed)
 	end
 	connections:Connect(ctx.deps.frame, check)
 end
@@ -255,15 +256,18 @@ function Trip.countOf(session: Session): number
 end
 
 -- Ends the trip of `session` as cancelled: what the player carries disappears, it is not left
--- loose.
+-- loose. A cart whose cage is at 0, in the escape window, stays whole.
 function Trip.cancel(session: Session)
+	if Cage.spent(session) then
+		Cage.leaveAt(session, Config.SecondChanceCage)
+	end
 	Cage.forget(session)
 	local ids = Meters.clear(session)
 	for _, beastId in ids do
 		ctx.Beasts.apply(beastId, "Cancelled")
 	end
 	if #ids > 0 then
-		tripEnded:Fire(session, "cancelled")
+		endIfEmpty(session, "cancelled")
 	end
 end
 

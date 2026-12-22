@@ -94,6 +94,17 @@ function Cage.check(session: Session, awakeIds: { string })
 	seen[session] = now
 end
 
+-- Leaves the cage of the cart `session` pulls, if one is out, at `life` and losing nothing until the
+-- beasts awake in it change: 0 while its cargo waits in the escape window, SecondChanceCage once it
+-- sleeps again or is gone and the cart stays.
+function Cage.leaveAt(session: Session, life: number)
+	local carts = cartsOf()
+	if carts then
+		carts.setCageDamage(session, 0)
+		carts.setCage(session, life)
+	end
+end
+
 -- Shows on each beast of `session` the slot of the cart it rides in, 1 to n in cargo order, or
 -- none while the cart is not out.
 function Cage.reslot(session: Session)
