@@ -24,6 +24,7 @@ local NAME = "FullPenPrompt"
 local TITLE = "Your pen is full!"
 local MESSAGE = "Sell one to make room. The new beast can go too."
 local NEW_TAG = "New"
+local PANEL: ClientContext.PanelName = "FullPen"
 local BEAST_ICON = "Paw"
 local COLORS = Theme.Colors
 local SIZES = Theme.Sizes
@@ -53,22 +54,27 @@ local function forget(sales: Sales)
 end
 
 -- A press on `button`, which sells `entry`, the beast at `index`: the first one asks for another,
--- and the second one in time sells.
+-- and the second one in time sells, unless it comes so soon that it is a double tap.
 local function press(sales: Sales, index: number, entry: PenEntry, button: Button.Handle)
-	local asked = sales.asked
+	local asked, now = sales.asked, sales.clock()
+	local answer =
+		PanelWindow.answer(now, if asked and asked.index == index then asked.limit else nil)
+	if answer == "ignore" then
+		return
+	end
 	forget(sales)
-	if asked and asked.index == index and sales.clock() < asked.limit then
+	if answer == "confirm" then
 		sales.ctx.EconomyControls.resolveFullPen(index, entry)
 		return
 	end
 	local text = PanelWindow.sellText(entry)
-	local limit = sales.clock() + PANELS.ConfirmSeconds
+	local limit = now + PANELS.ConfirmSeconds
 	sales.asked = { index = index, button = button, text = text, limit = limit }
 	button.setText(`Sure? {text}`)
 	button.setTheme(CONFIRM_THEME)
 end
 
--- Forgets the sale that waits once its time to confirm has run out.
+-- Forgets the sale that waits once its time to confirm has run out or the prompt closes.
 local function expire(sales: Sales, trove: Packages.Trove)
 	local frame = sales.ctx.deps.frame
 	if frame then
@@ -78,6 +84,11 @@ local function expire(sales: Sales, trove: Packages.Trove)
 			end
 		end)
 	end
+	trove:Connect(sales.ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
+		if current ~= PANEL then
+			forget(sales)
+		end
+	end)
 end
 
 -- The button at the right of `row` that sells `entry`; `onPress` gets the button itself.
@@ -184,7 +195,7 @@ function FullPenPrompt.build(parent: Instance, ctx: ClientContext): ClientContex
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local windowProps: PanelWindow.Props =
-		{ title = TITLE, header = "gold", icon = BEAST_ICON, panel = "FullPen" }
+		{ title = TITLE, header = "gold", icon = BEAST_ICON, panel = PANEL }
 	local window = PanelWindow.new(root, ctx, windowProps, trove)
 	local list = buildBody(window.body, trove)
 	local economy = ctx.EconomyControls

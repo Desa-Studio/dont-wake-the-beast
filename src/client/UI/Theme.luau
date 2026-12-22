@@ -225,6 +225,8 @@ local Panels = frozen({
 	-- How long the second press that confirms a sale may wait, and how long the coin counter
 	-- takes to reach a new balance.
 	ConfirmSeconds = 3,
+	-- A second press sooner than this after the first is a double tap and confirms nothing.
+	DoubleTapSeconds = 0.3,
 	CountSeconds = 0.4,
 	-- The coin counter: a pill in the top-right corner with the coin as a tilted sticker.
 	Counter = frozen({

@@ -20,6 +20,9 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local CONFIRM = "Sure? All your coins will be gone, bought ones too."
+-- What a screen of 568 x 320 leaves for the column of the button, in pixels of the reference
+-- screen, as measured in Studio.
+local PHONE_COLUMN = UDim2.fromOffset(325, 189)
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -60,6 +63,14 @@ local function rebirthsSent(): number
 	return count
 end
 
+-- Whether the piece named `name` is whole between the top and the bottom of `column`.
+local function isInside(column: Frame, name: string): boolean
+	local piece = column:FindFirstChild(name, true)
+	assert(piece and piece:IsA("GuiObject"), `expected {name} in the column`)
+	local top = piece.AbsolutePosition.Y - column.AbsolutePosition.Y
+	return top >= 0 and top + piece.AbsoluteSize.Y <= column.AbsoluteSize.Y
+end
+
 describe("RebirthPanel on a phone", function()
 	it("scrolls down to the last thing that is kept", function()
 		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
@@ -80,6 +91,23 @@ describe("RebirthPanel on a phone", function()
 		end
 		expect(lowest).toBeGreaterThan(list.AbsoluteSize.Y)
 		expect(list.AbsoluteCanvasSize.Y).toBeGreaterThanOrEqual(lowest)
+	end)
+
+	it("keeps the whole Confirm button on screen for a rebirth that gives a cart", function()
+		pushState({ speed = 10000, coins = 1000000, rebirths = 1 })
+		local column = assert(screen.instance:FindFirstChild("Requirements", true), "no column")
+		assert(column:IsA("Frame"), "expected a frame")
+		column.Size = PHONE_COLUMN
+		task.wait()
+		expect(isInside(column, "RebirthButton")).toBe(true)
+
+		pressRebirth()
+		task.wait()
+
+		expect(isInside(column, "RebirthButton")).toBe(true)
+		expect(Probe.buttonText(screen.instance, "RebirthButton")).toBe("Confirm")
+		expect(Probe.shows(screen.instance, CONFIRM)).toBe(true)
+		expect(Probe.outside(column)).toEqual({})
 	end)
 end)
 

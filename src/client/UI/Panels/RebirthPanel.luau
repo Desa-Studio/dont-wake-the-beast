@@ -33,6 +33,8 @@ local CART_TEXT = "+ Cart"
 local THEMES = table.freeze({ ready = "orange", confirm = "red", max = "gray" })
 local PANELS = Theme.Panels
 local REBIRTH = Theme.Progress.Rebirth
+-- The height of the button with the room for its pulse.
+local HOLDER = REBIRTH.Button.Y + PANELS.Gap
 
 -- What the panel shows and what it remembers between events.
 type View = {
@@ -50,28 +52,29 @@ type View = {
 
 local RebirthPanel = {}
 
--- The column at the left of `body` where the requirements, the reward and the button go, one under
--- the other.
-local function buildColumn(body: Frame): Frame
+-- The column at the left of `body`, for the button, and the list over it, for the requirements,
+-- the reward and the warning. The list scrolls: a phone is not tall enough for all of it, and the
+-- button must be there whatever the list holds.
+local function buildColumn(body: Frame): (Frame, ScrollingFrame)
 	local column = Layers.frame("Requirements", body)
 	column.Position = UDim2.fromOffset(PANELS.Padding, PANELS.Padding)
 	column.Size = UDim2.new(REBIRTH.Split, -2 * PANELS.Padding, 1, -2 * PANELS.Padding)
 	local list = Instance.new("UIListLayout")
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	list.Padding = UDim.new(0, PANELS.Gap)
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = column
-	return column
+	local steps = PanelWindow.scroller(column, "Steps", list, PANELS.Gap / 2)
+	steps.Size = UDim2.new(1, 0, 1, -(HOLDER + PANELS.Gap))
+	return column, steps
 end
 
--- A bar in `column` at `order`, owned by `trove`.
+-- A bar in `list` at `order`, owned by `trove`.
 local function bar(
-	column: Frame,
+	list: ScrollingFrame,
 	trove: Packages.Trove,
 	name: string,
 	order: number
 ): ProgressBar.Handle
-	local handle = ProgressBar.new(column, { tone = "calm" })
+	local handle = ProgressBar.new(list, { tone = "calm" })
 	Layers.own(trove, handle)
 	handle.instance.Name = name
 	handle.instance.LayoutOrder = order
@@ -79,28 +82,30 @@ local function bar(
 	return handle
 end
 
--- A label in `column` at `order`, owned by `trove`.
+-- A label in `list` at `order`, owned by `trove`.
 local function line(
-	column: Frame,
+	list: ScrollingFrame,
 	trove: Packages.Trove,
 	size: Label.Size,
 	order: number
 ): Label.Handle
-	local handle = Label.new(column, { text = "", size = size })
+	local handle = Label.new(list, { text = "", size = size })
 	Layers.own(trove, handle)
 	handle.instance.LayoutOrder = order
 	return handle
 end
 
--- The holder of the button, which pulses as one, and the button, which calls `onPress`.
+-- The holder of the button at the bottom of `column`, which pulses as one, and the button, which
+-- calls `onPress`.
 local function buildButton(
 	column: Frame,
 	trove: Packages.Trove,
 	onPress: () -> ()
 ): (UIScale, Button.Handle)
 	local holder = Layers.frame("ButtonHolder", column)
-	holder.LayoutOrder = 7
-	holder.Size = UDim2.new(1, 0, 0, REBIRTH.Button.Y + PANELS.Gap)
+	holder.AnchorPoint = Vector2.new(0, 1)
+	holder.Position = UDim2.fromScale(0, 1)
+	holder.Size = UDim2.new(1, 0, 0, HOLDER)
 	local scale = Instance.new("UIScale")
 	scale.Parent = holder
 	local button = Button.new(holder, {
@@ -120,15 +125,15 @@ end
 
 -- Builds every piece of the panel in `body`; the button calls `onPress`.
 local function buildView(body: Frame, trove: Packages.Trove, onPress: () -> ()): View
-	local column = buildColumn(body)
-	local speed = bar(column, trove, "SpeedBar", 1)
-	local coins = bar(column, trove, "CoinsBar", 2)
-	local level = RebirthLists.reward(column, trove, "Treadmill", 3)
-	local cart = RebirthLists.reward(column, trove, "Cart", 4)
+	local column, steps = buildColumn(body)
+	local speed = bar(steps, trove, "SpeedBar", 1)
+	local coins = bar(steps, trove, "CoinsBar", 2)
+	local level = RebirthLists.reward(steps, trove, "Treadmill", 3)
+	local cart = RebirthLists.reward(steps, trove, "Cart", 4)
 	cart.setText(CART_TEXT)
-	local max = line(column, trove, "title", 5)
+	local max = line(steps, trove, "title", 5)
 	max.setText(MAX_TEXT)
-	local warning = line(column, trove, "body", 6)
+	local warning = line(steps, trove, "body", 6)
 	warning.setText(CONFIRM_TEXT)
 	local buttonScale, button = buildButton(column, trove, onPress)
 	RebirthLists.build(body, trove)
@@ -149,17 +154,17 @@ end
 -- Writes the panel for `speed`, `coins` and the rebirths done.
 local function refresh(view: View, speed: number, coins: number, rebirths: number)
 	local step = RebirthRules.next(rebirths)
-	local pieces: { GuiObject } = { view.speed.instance, view.coins.instance, view.level.instance }
-	for _, piece in pieces do
-		piece.Visible = step ~= nil
-	end
-	view.cart.Visible = step ~= nil and step.Cart
+	view.speed.instance.Visible = step ~= nil
+	view.coins.instance.Visible = step ~= nil
 	view.max.instance.Visible = step == nil
 	-- The button is off until both requirements are met, so the warning about every coin only
 	-- shows for a rebirth that can happen; the server still checks them.
 	local ready = step ~= nil and speed >= step.Speed and coins >= step.Coins
 	local confirming = ready and view.confirmUntil ~= nil
 	view.warning.instance.Visible = confirming
+	-- The warning takes the place of the reward: on a phone it would be under the end of the list.
+	view.level.instance.Visible = step ~= nil and not confirming
+	view.cart.Visible = step ~= nil and step.Cart and not confirming
 	view.button.setDisabled(not ready)
 	view.button.setText(if confirming then CONFIRM_BUTTON_TEXT else BUTTON_TEXT)
 	view.button.setTheme(

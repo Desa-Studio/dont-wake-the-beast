@@ -87,6 +87,35 @@ describe("FullPenPrompt sale", function()
 	end)
 end)
 
+describe("FullPenPrompt sale that waits", function()
+	it("takes a double tap for one press, and still sells at the next one", function()
+		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
+
+		pressSell(2)
+		ClientHarness.advance(harness, 0.2)
+		pressSell(2)
+		expect(harness.sent).toEqual({})
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sure? Sell for 480")
+
+		ClientHarness.advance(harness, 0.2)
+		pressSell(2)
+		expect(ClientHarness.sentNames(harness)).toEqual({ "ResolveFullPen" })
+	end)
+
+	it("forgets the sale that waits when the player closes it", function()
+		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
+		pressSell(2)
+
+		ctx.PanelControls.close()
+		ctx.PanelControls.open("FullPen")
+		ClientHarness.advance(harness, 1)
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sell for 480")
+		pressSell(2)
+
+		expect(harness.sent).toEqual({})
+	end)
+end)
+
 describe("FullPenPrompt", function()
 	it("lists the arriving beast first and the pen after, each with its sell value", function()
 		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
@@ -105,6 +134,7 @@ describe("FullPenPrompt", function()
 
 		for _, index in { 0, 0, 2, 2 } do
 			pressSell(index)
+			ClientHarness.advance(harness, 1)
 		end
 
 		expect(ClientHarness.sentNames(harness)).toEqual({ "ResolveFullPen", "ResolveFullPen" })

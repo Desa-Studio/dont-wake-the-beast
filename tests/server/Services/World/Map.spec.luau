@@ -23,6 +23,8 @@ local FRAMES_TO_FINISH = 1000
 local SEED = 7
 -- How close a part must be to where it should be, in studs.
 local CLOSE = 0.01
+-- Under this height, in studs, a solid part is a ledge: a player steps over it, a cart does not.
+local LEDGE = 0.5
 
 local h: ServerHarness.Harness?
 local now: number
@@ -150,6 +152,12 @@ local function levelsAt(map: Instance, x: number, z: number): number
 	return count
 end
 
+-- Whether `part` belongs to a treadmill, which a player climbs and no cart crosses.
+local function isOfTreadmill(part: BasePart): boolean
+	local model = part:FindFirstAncestorOfClass("Model")
+	return model ~= nil and model.Name == "Treadmill"
+end
+
 describe("World/Map row", function()
 	it("is level from wall to wall, so a cart between two plots has no edge to catch on", function()
 		local map = mapOf(boot())
@@ -162,6 +170,23 @@ describe("World/Map row", function()
 				levels = 1,
 			})
 		end
+	end)
+
+	it("has no solid part with its top just over the ground, where a cart catches", function()
+		local harness = boot()
+		finishBuilding(harness)
+
+		local ledges = {}
+		for _, item in mapOf(harness):GetDescendants() do
+			if item:IsA("BasePart") and item.CanCollide and not isOfTreadmill(item) then
+				local top = item.Position.Y + item.Size.Y / 2
+				-- A top within a thousandth of the ground is level with it.
+				if top > 0.001 and top < LEDGE then
+					ledges[item.Name] = top
+				end
+			end
+		end
+		expect(ledges).toEqual({})
 	end)
 end)
 

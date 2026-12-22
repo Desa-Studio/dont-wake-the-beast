@@ -60,13 +60,16 @@ function PanelWindow.new(
 	return window
 end
 
--- A list that scrolls up and down inside `parent`, `inset` px from its edges, with what is put in
--- it laid out by `layout` (a UIListLayout or a UIGridLayout, without a parent yet).
+-- A list that scrolls up and down inside `parent`, `inset` px from its edges (Gap when absent),
+-- with what is put in it laid out by `layout` (a UIListLayout or a UIGridLayout, without a parent
+-- yet).
 function PanelWindow.scroller(
 	parent: Instance,
 	name: string,
-	layout: UIGridStyleLayout
+	layout: UIGridStyleLayout,
+	inset: number?
 ): ScrollingFrame
+	local gap = inset or PANELS.Gap
 	local list = Instance.new("ScrollingFrame")
 	list.Name = name
 	list.BackgroundTransparency = 1
@@ -81,10 +84,10 @@ function PanelWindow.scroller(
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = list
 	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, PANELS.Gap)
-	padding.PaddingBottom = UDim.new(0, PANELS.Gap)
-	padding.PaddingLeft = UDim.new(0, PANELS.Gap)
-	padding.PaddingRight = UDim.new(0, PANELS.Gap + SCROLL_BAR)
+	padding.PaddingTop = UDim.new(0, gap)
+	padding.PaddingBottom = UDim.new(0, gap)
+	padding.PaddingLeft = UDim.new(0, gap)
+	padding.PaddingRight = UDim.new(0, gap + SCROLL_BAR)
 	padding.Parent = list
 	list.Parent = parent
 	return list
@@ -133,6 +136,16 @@ end
 -- What selling a beast of the pen pays, as its button says it.
 function PanelWindow.sellText(entry: Economy.PenEntry): string
 	return `Sell for {Format.thousands(EconomyRules.sellValue(entry))}`
+end
+
+-- What a press at `now` does to a sale that asks for two: "ask" when none waits, "confirm" when the
+-- one that waits until `limit` gets its second press, and "ignore" for the rest of a double tap.
+function PanelWindow.answer(now: number, limit: number?): "ask" | "confirm" | "ignore"
+	if limit == nil or now >= limit then
+		return "ask"
+	end
+	local pressedAt = limit - PANELS.ConfirmSeconds
+	return if now - pressedAt < PANELS.DoubleTapSeconds then "ignore" else "confirm"
 end
 
 -- Whether two entries are the same kind of beast: same species and same mutation.

@@ -140,6 +140,8 @@ local function buildSpawn(map: Instance)
 	spawn.Size = Vector3.new(SPAWN_SIZE.x, MARK_THICKNESS, SPAWN_SIZE.z)
 	spawn.Position = Vector3.new(0, MARK_THICKNESS / 2, -Config.PlazaDepth / 2)
 	spawn.Color = MARK
+	-- A solid pad is a ledge that holds a cart; who spawns stands on the plaza under it.
+	spawn.CanCollide = false
 	spawn.Parent = map
 end
 
@@ -157,15 +159,13 @@ local function planPlot(index: number, map: Instance, steps: { () -> () }, handl
 	base.Parent = model
 	model.Parent = map
 	handlers.plot(index, model)
-	local function mark(name: string, center: Point, markSize: Point)
+	local function mark(name: string, zone: WorldLayout.Zone)
 		table.insert(steps, function()
-			local part = slab(name, center, markSize, MARK_THICKNESS, MARK_THICKNESS)
-			part.Color = MARK
-			part.Parent = model
+			flatMark(name, zone, MARK).Parent = model
 		end)
 	end
-	mark("Pen", plot.pen, plot.penSize)
-	mark("Delivery", plot.delivery.center, plot.delivery.size)
+	mark("Pen", { center = plot.pen, size = plot.penSize })
+	mark("Delivery", plot.delivery)
 	table.insert(steps, function()
 		local plate = flatMark("Plate", plot.plate, PLATE)
 		plate.Material = Enum.Material.Neon

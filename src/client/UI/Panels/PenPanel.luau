@@ -126,17 +126,19 @@ local function refresh(view: View)
 	showChoice(view)
 end
 
--- The first press asks for confirmation; a second one before it runs out sells.
+-- The first press asks for confirmation; a second one before it runs out sells, unless it comes
+-- so soon that it is a double tap.
 local function pressSell(view: View)
 	local choice = view.chosen
 	if choice == nil then
 		return
 	end
 	local now = view.clock()
-	if choice.confirmUntil and now < choice.confirmUntil then
+	local answer = PanelWindow.answer(now, choice.confirmUntil)
+	if answer == "confirm" then
 		view.chosen = nil
 		view.economy.sell(choice.index, choice.entry)
-	else
+	elseif answer == "ask" then
 		choice.confirmUntil = now + PANELS.ConfirmSeconds
 	end
 	showChoice(view)

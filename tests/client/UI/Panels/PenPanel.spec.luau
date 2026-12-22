@@ -104,6 +104,23 @@ describe("PenPanel sale", function()
 			mutation = "Golden",
 		})
 	end)
+end)
+
+describe("PenPanel sale that waits", function()
+	it("takes a double tap for one press, and still sells at the next one", function()
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+
+		press("SellButton")
+		ClientHarness.advance(harness, 0.2)
+		press("SellButton")
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sure? Sell for 960")
+
+		ClientHarness.advance(harness, 0.2)
+		press("SellButton")
+		expect(ClientHarness.sentNames(harness)).toEqual({ "SellBeast" })
+	end)
 
 	it("goes back to Sell after 3 s without the second press", function()
 		pushState({ pen = PEN, penCapacity = 10 })
@@ -124,6 +141,7 @@ describe("PenPanel sale", function()
 
 		press("Slot2")
 		press("SellButton")
+		ClientHarness.advance(harness, 1)
 		press("SellButton")
 
 		expect(harness.sent[1].args).toEqual({ index = 2, species = "meadow_common" })

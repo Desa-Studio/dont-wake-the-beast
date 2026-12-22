@@ -57,6 +57,9 @@ del 2026-12-11.
   teclas, medidas, tope de paquetes, repaso de pantallas y reparto. Esperan su visto bueno.
 - **D108** sale de R001-T107 (2026-12-22), provisional, tomada de noche sin el usuario: cómo se mide
   que el 10.º renacimiento tarda más que el 9.º. Precisa D82.
+- **D112** sale de R001-T070 (2026-12-22), provisional, tomada de noche sin el usuario: el carro
+  atraviesa a las bestias dormidas y vender con el corral lleno pide dos pulsaciones. Precisa D77
+  y D66.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1760,3 +1763,17 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Completa D100 con lo 
 - **Sabido:** de frente, una `Large` tapa los brazos y casi toda la cara de un avatar delgado. Inquieta en brazos, una
   bestia con modelo propio casi no se mueve (D122 de la 002).
 - **Coste si es un error:** números en `Config/BeastLook` y `Rules/HoldRules`.
+
+## D112 · El carro atraviesa a las bestias dormidas y vender con el corral lleno pide dos pulsaciones
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor de R001-T070, al jugar el
+sprint 5. Precisa D77 y D66.
+
+- **Regla:** el carro y su carga pasan a través de las bestias dormidas (`BeastGroup`, en `Config/World`). Un
+  jugador a pie las sigue rodeando.
+- **Regla:** en el aviso de corral lleno, vender pide una segunda pulsación en cualquier fila, también en la de la
+  bestia que llega, igual que en `My Pen`. Cerrar el aviso olvida la venta a medias.
+- **Regla:** en los dos paneles, una segunda pulsación antes de 0,3 s no cuenta: es un doble toque.
+- **Motivo:** el carro se quedaba trabado contra una bestia dormida que el jugador ya había rodeado, y un solo toque
+  en la fila equivocada vendía una bestia sin vuelta atrás.
+- **Coste si es un error:** una línea en los grupos de colisión, y volver a una pulsación en `FullPenPrompt`.
