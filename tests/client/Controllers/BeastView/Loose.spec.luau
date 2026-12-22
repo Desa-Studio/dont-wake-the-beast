@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
@@ -56,18 +57,65 @@ local function bodyOf(model: Model): BasePart
 	return assert(model.PrimaryPart, "expected the beast's body")
 end
 
-describe("BeastView loose beasts", function()
-	it("moves the drawing of an awake loose beast every frame", function()
-		local model = beastOf(harness, "Loose", Vector3.new(20, 0, 0), { Awake = true })
-		ClientHarness.check(harness)
+-- An awake loose beast, its body and its drawing, once the drawing stands on the body.
+local function runner(): (BasePart, Model)
+	local model = beastOf(harness, "Loose", Vector3.new(20, 0, 0), { Awake = true })
+	ClientHarness.check(harness)
+	return bodyOf(model), assert(drawingOf(harness, model), "expected the loose beast drawn")
+end
 
-		bodyOf(model).Position += Vector3.new(0, 0, 5)
-		harness.frame:Fire(1 / 60)
+describe("BeastView running beasts", function()
+	it("glides between two places of the server instead of jumping", function()
+		local body, drawing = runner()
+		local frames = math.round(MovementConfig.CheckSeconds * 60)
+		local step = 2
+		local longest, last = 0, drawing:GetPivot().Position
+		for _ = 1, 10 do
+			body.CFrame += Vector3.new(0, 0, step)
+			for _ = 1, frames do
+				harness.frame:Fire(1 / 60)
+				local at = drawing:GetPivot().Position
+				longest, last = math.max(longest, (at - last).Magnitude), at
+			end
+		end
 
-		local drawing = assert(drawingOf(harness, model), "expected the loose beast drawn")
-		expect((drawing:GetPivot().Position - bodyOf(model).Position).Magnitude < 0.01).toBe(true)
+		expect(longest <= step / frames + 0.05).toBe(true)
+		expect((last - body.Position).Magnitude < step).toBe(true)
 	end)
 
+	it("reaches the place of a beast that stopped", function()
+		local body, drawing = runner()
+		body.CFrame += Vector3.new(0, 0, 2)
+		for _ = 1, 30 do
+			harness.frame:Fire(1 / 60)
+		end
+
+		expect((drawing:GetPivot().Position - body.Position).Magnitude < 0.01).toBe(true)
+	end)
+
+	it("turns little by little to where the beast runs", function()
+		local body, drawing = runner()
+		body.CFrame = CFrame.lookAlong(body.Position + Vector3.xAxis, Vector3.xAxis)
+		harness.frame:Fire(1 / 60)
+		local first = drawing:GetPivot().LookVector:Dot(Vector3.xAxis)
+		expect(first > 0 and first < 0.5).toBe(true)
+		for _ = 1, 30 do
+			harness.frame:Fire(1 / 60)
+		end
+
+		expect(drawing:GetPivot().LookVector:Dot(Vector3.xAxis) > 0.999).toBe(true)
+	end)
+
+	it("does not slide across the map to a beast that was put down far away", function()
+		local body, drawing = runner()
+		body.CFrame += Vector3.new(0, 0, 60)
+		harness.frame:Fire(1 / 60)
+
+		expect((drawing:GetPivot().Position - body.Position).Magnitude < 0.01).toBe(true)
+	end)
+end)
+
+describe("BeastView loose beasts", function()
 	it("does not offer a loose beast to the player who lost it", function()
 		local model = beastOf(harness, "Loose", Vector3.new(3, 0, 0), { LostBy = ctx.deps.userId })
 		ClientHarness.check(harness)

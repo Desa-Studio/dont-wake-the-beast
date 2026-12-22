@@ -118,6 +118,8 @@ export type DevToolsService = ServerModule & {
 export type MovementService = ServerModule & {
 	-- Where the character of the session is, or nil while the player has no character.
 	read positionOf: (session: Session) -> Vector3?,
+	-- The direction on the ground its character faces, of length 1, or nil without a character.
+	read facingOf: (session: Session) -> Vector3?,
 	-- Makes the player walk at the base speed times `factor`, from now on. Throws on a factor
 	-- outside the range of Config/Movement.
 	read setWalkFactor: (session: Session, factor: number) -> (),
@@ -159,14 +161,20 @@ export type BeastsService = ServerModule & {
 	read all: () -> { Beast.Record },
 	-- Moves the beast along an event if Rules/BeastFsm allows it; false, and no change, if not.
 	read apply: (beastId: string, event: Beast.Event) -> boolean,
-	-- Puts a beast down on the ground at a position.
-	read moveTo: (beastId: string, position: Vector3) -> (),
+	-- Puts a beast down on the ground at a position, facing a direction on the ground if given.
+	read moveTo: (beastId: string, position: Vector3, facing: Vector3?) -> (),
 	-- Names the player who carries a Carried beast, for every client to draw it in their arms.
 	-- Leaving the Carried state clears it.
 	read setCarrier: (beastId: string, userId: number?) -> (),
-	-- Lets a carried beast go at `position`: Loose, lost by `lostBy`, and running if `awake`.
-	-- false, and no change, when it cannot.
-	read release: (beastId: string, position: Vector3, lostBy: number?, awake: boolean) -> boolean,
+	-- Lets a carried beast go at `position`: Loose, lost by `lostBy`, and running if `awake`,
+	-- towards `facing` when given. false, and no change, when it cannot.
+	read release: (
+		beastId: string,
+		position: Vector3,
+		lostBy: number?,
+		awake: boolean,
+		facing: Vector3?
+	) -> boolean,
 	-- Until when, on the server's clock, the player with `userId` has noticed the beast; nil when
 	-- they have not.
 	read noticedUntil: (beastId: string, userId: number) -> number?,

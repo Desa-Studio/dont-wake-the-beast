@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -122,13 +123,14 @@ afterEach(function()
 end)
 
 describe("Trip escape", function()
-	it("leaves the beast loose and awake where the player is when its bar reaches 0", function()
+	it("leaves the beast loose and awake ahead of the player when its bar reaches 0", function()
 		local _, session, id = carry(h, 8000000001)
 		ServerHarness.run(h, 100 / DRAIN)
 		cycle()
 		local record = recordOf(id)
 		expect({ record.state, record.awake, record.lostBy }).toEqual({ "Loose", true, 8000000001 })
-		expect(record.position).toEqual(Vector3.new(MEADOW.X, GROUND, MEADOW.Z))
+		local ahead = MEADOW.Z - Config.LooseDropStuds
+		expect(record.position).toEqual(Vector3.new(MEADOW.X, GROUND, ahead))
 		expect(h.ctx.Trip.cargoOf(session)).toEqual({})
 		expect({ escaped, ended }).toEqual({ { id }, { "lost" } })
 	end)
@@ -209,6 +211,20 @@ describe("Trip escape, what others see", function()
 			8000000001,
 			true,
 		})
+	end)
+
+	it("lands facing the way its carrier did and runs away from them", function()
+		rebootWithWorld()
+		local player, _, id = carry(h, 8000000001)
+		local character = assert(player.Character, "expected a character")
+		character:PivotTo(CFrame.lookAlong(MEADOW, Vector3.xAxis))
+		ServerHarness.run(h, 100 / DRAIN)
+		cycle()
+		local model = assert(h.root:FindFirstChild(id, true), "expected the model") :: Model
+		expect(model:GetPivot().LookVector:Dot(Vector3.xAxis) > 0.999).toBe(true)
+
+		ServerHarness.run(h, Config.LooseRiseSeconds + 1)
+		expect(recordOf(id).position.X > MEADOW.X + Config.LooseDropStuds).toBe(true)
 	end)
 
 	it("clears the mood of a beast that is no longer carried", function()

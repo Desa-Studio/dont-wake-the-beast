@@ -200,11 +200,25 @@ function Movement.start()
 	connections:Connect(ctx.deps.frame, check)
 end
 
--- Where the character of `session` is, or nil while the player has no character.
-function Movement.positionOf(session: Session): Vector3?
+-- The part the character of `session` moves with, or nil while it has none.
+local function rootOf(session: Session): BasePart?
 	local character = session.player.Character
 	local root = character and character:FindFirstChild(ROOT_NAME)
-	return if root and root:IsA("BasePart") then root.Position else nil
+	return if root and root:IsA("BasePart") then root else nil
+end
+
+-- Where the character of `session` is, or nil while the player has no character.
+function Movement.positionOf(session: Session): Vector3?
+	local root = rootOf(session)
+	return if root then root.Position else nil
+end
+
+-- The direction on the ground the character of `session` faces, of length 1, or nil while it has
+-- none or it looks straight up or down.
+function Movement.facingOf(session: Session): Vector3?
+	local root = rootOf(session)
+	local look = if root then root.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.zero
+	return if look.Magnitude > 0.01 then look.Unit else nil
 end
 
 -- Makes the player of `session` walk at the base speed times `factor`, on this character and on

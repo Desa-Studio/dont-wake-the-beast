@@ -1,7 +1,7 @@
 --!strict
 -- Loose: the beasts that got loose and the notice of Sprint. A loose beast disappears
--- LooseSeconds after it got away; one that got away awake runs across the map meanwhile, inside
--- its bounds. A sleeping beast notices every player who sprints within NoticeDistance of it, and
+-- LooseSeconds after it got away; one that got away awake gets up and then runs across the map,
+-- inside its bounds. A sleeping beast notices every player who sprints within NoticeDistance of it, and
 -- that player alone cannot capture it for NoticeSeconds after the last time it noticed them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,11 +17,11 @@ type ServerContext = Context.ServerContext
 -- What Loose asks of Beasts: to read the beasts, to move one and to let one disappear.
 export type Hooks = {
 	read records: () -> { [string]: Record },
-	read moveTo: (beastId: string, position: Vector3) -> (),
+	read moveTo: (beastId: string, position: Vector3, facing: Vector3) -> (),
 	read expire: (beastId: string) -> (),
 }
 
--- A loose beast: when it disappears and, if it runs, where it heads and when it last moved.
+-- A loose beast: when it disappears and, if it runs, where it heads and since when it moves.
 type Running = { expiresAt: number, heading: WorldLayout.Point?, movedAt: number }
 
 local Loose = {}
@@ -43,12 +43,14 @@ function Loose.init(context: ServerContext, beastHooks: Hooks, generator: Random
 	ctx, hooks, rng = context, beastHooks, generator
 end
 
--- The beast `beastId` got loose at `now`: it disappears LooseSeconds later and runs if `awake`.
-function Loose.track(beastId: string, now: number, awake: boolean)
+-- The beast `beastId` got loose at `now`: it disappears LooseSeconds later and, if `awake`, runs
+-- once it got up, more or less towards `facing` when there is one.
+function Loose.track(beastId: string, now: number, awake: boolean, facing: Vector3?)
+	local away = if facing then { x = facing.X, z = facing.Z } else nil
 	loose[beastId] = {
 		expiresAt = LooseRules.expiresAt(now),
-		heading = if awake then LooseRules.heading(rng) else nil,
-		movedAt = now,
+		heading = if awake then LooseRules.heading(rng, away) else nil,
+		movedAt = now + Config.LooseRiseSeconds,
 	}
 end
 
@@ -123,17 +125,18 @@ function Loose.expire(now: number)
 	end
 end
 
--- Moves the loose beasts that run.
+-- Moves the loose beasts that run, each facing where it heads.
 local function runLoose(now: number)
 	local records = hooks.records()
 	for beastId, running in loose do
 		local record = records[beastId]
-		if record and running.heading then
+		if record and running.heading and now > running.movedAt then
 			local from = { x = record.position.X, z = record.position.Z }
 			local seconds = now - running.movedAt
 			local at, heading = LooseRules.run(from, running.heading, seconds, WorldLayout.bounds())
 			running.heading, running.movedAt = heading, now
-			hooks.moveTo(beastId, Vector3.new(at.x, record.position.Y, at.z))
+			local to = Vector3.new(at.x, record.position.Y, at.z)
+			hooks.moveTo(beastId, to, Vector3.new(heading.x, 0, heading.z))
 		end
 	end
 end

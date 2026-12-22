@@ -102,8 +102,8 @@ function Beasts.init(context: ServerContext)
 		records = function()
 			return records
 		end,
-		moveTo = function(beastId: string, position: Vector3)
-			Beasts.moveTo(beastId, position)
+		moveTo = function(beastId: string, position: Vector3, facing: Vector3)
+			Beasts.moveTo(beastId, position, facing)
 		end,
 		expire = function(beastId: string)
 			Beasts.apply(beastId, "Expired")
@@ -191,13 +191,13 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 end
 
 -- Puts a beast down at `position`, on the ground: only where it is on the map counts, not the
--- height of whoever was carrying it.
-function Beasts.moveTo(beastId: string, position: Vector3)
+-- height of whoever was carrying it. It faces `facing`, a direction on the ground, when given.
+function Beasts.moveTo(beastId: string, position: Vector3, facing: Vector3?)
 	local record = records[beastId]
 	if record then
 		local onGround = Vector3.new(position.X, GROUND_HEIGHT, position.Z)
 		record.position = onGround
-		Models.place(beastId, onGround)
+		Models.place(beastId, onGround, facing)
 	end
 end
 
@@ -213,22 +213,24 @@ function Beasts.setCarrier(beastId: string, userId: number?)
 end
 
 -- Lets the carried beast `beastId` go on the ground at `position`: Loose, lost by `lostBy` and
--- running if `awake`. Returns false, and changes nothing, when it is not Carried.
+-- running if `awake`. It lands facing `facing`, when given, and runs off that way. Returns false,
+-- and changes nothing, when it is not Carried.
 function Beasts.release(
 	beastId: string,
 	position: Vector3,
 	lostBy: number?,
-	awake: boolean
+	awake: boolean,
+	facing: Vector3?
 ): boolean
 	local record = records[beastId]
 	if record == nil or BeastFsm.next(record.state, "Escaped") == nil then
 		return false
 	end
-	Beasts.moveTo(beastId, position)
+	Beasts.moveTo(beastId, position, facing)
 	Beasts.apply(beastId, "Escaped")
 	record.lostBy = lostBy
 	record.awake = awake
-	Loose.track(beastId, ctx.deps.clock(), awake)
+	Loose.track(beastId, ctx.deps.clock(), awake, facing)
 	Models.show(record)
 	return true
 end

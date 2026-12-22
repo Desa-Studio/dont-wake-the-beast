@@ -1,23 +1,39 @@
 --!strict
--- Chase: the drawings BeastView moves every frame rather than a few times per second: a beast
--- that runs loose follows its body, which the server moves, and a beast in a tantrum shakes on
--- it. BeastView owns it and calls `step` every frame.
+-- Chase: the drawings BeastView moves every frame rather than a few times per second. The server
+-- moves the body of a beast that runs loose only every Config/Movement.CheckSeconds, so its drawing
+-- glides and turns from one place to the next; a beast in a tantrum shakes on its body. BeastView
+-- owns it and calls `step` every frame.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local Queries = require(script.Parent.Queries)
+
+-- How long a glide may take: what the server lets pass between two places, and half as much again
+-- for one that came late.
+local SHORTEST_GLIDE = MovementConfig.CheckSeconds
+local LONGEST_GLIDE = MovementConfig.CheckSeconds * 1.5
 
 -- How long a shake lasts and how much of it is left.
 type Shake = { total: number, left: number }
+-- A drawing on its way `from` a place `to` the last one the server gave: it has been `elapsed` of
+-- its `span` seconds on the way and is `at` now.
+type Glide = { from: CFrame, to: CFrame, at: CFrame, elapsed: number, span: number }
 
 local Chase = {}
 
-local running: { [Model]: boolean } = {}
+local running: { [Model]: Glide } = {}
 local shakes: { [Model]: Shake } = {}
 
 -- Makes the drawing of `model` follow its body every frame while `runs`, or stop.
 function Chase.run(model: Model, runs: boolean)
-	running[model] = if runs then true else nil
+	local body = if runs then Queries.bodyOf(model) else nil
+	if body == nil then
+		running[model] = nil
+	elseif running[model] == nil then
+		local at = body.CFrame
+		running[model] = { from = at, to = at, at = at, elapsed = 0, span = SHORTEST_GLIDE }
+	end
 end
 
 -- Shakes the drawing of `model` for `seconds`, fading out.
@@ -33,7 +49,7 @@ end
 
 -- Whether Chase moves the drawing of `model` this frame, so nothing else should.
 function Chase.owns(model: Model): boolean
-	return running[model] == true or shakes[model] ~= nil
+	return running[model] ~= nil or shakes[model] ~= nil
 end
 
 -- How far the drawing of a shaking beast is off its body now, after `seconds` more of `shake`.
@@ -47,26 +63,40 @@ local function jitterOf(shake: Shake, seconds: number): Vector3
 	return Vector3.new(math.sin(phase), 0, math.cos(phase)) * size
 end
 
-local function place(model: Model, drawing: Model?, offset: Vector3)
-	local body = Queries.bodyOf(model)
-	if body and drawing then
-		drawing:PivotTo(body.CFrame + offset)
+-- Moves `glide` on by `seconds` towards `place`, where the body is now. A new place starts another
+-- glide from where the drawing is, as long as the wait for that place was; one too far to be a
+-- step of a running beast is taken at once.
+local function advance(glide: Glide, place: CFrame, seconds: number)
+	if place ~= glide.to then
+		local far = (place.Position - glide.at.Position).Magnitude > BeastLook.GlideStuds
+		glide.from, glide.to = if far then place else glide.at, place
+		glide.span = math.clamp(glide.elapsed, SHORTEST_GLIDE, LONGEST_GLIDE)
+		glide.elapsed = 0
 	end
+	glide.elapsed += seconds
+	glide.at = glide.from:Lerp(glide.to, math.min(glide.elapsed / glide.span, 1))
 end
 
 -- Moves the drawings of the running and shaking beasts after `seconds` of frame. `drawingOf`
 -- gives the drawing of a model.
 function Chase.step(seconds: number, drawingOf: (model: Model) -> Model?)
+	for model, glide in running do
+		local body, drawing = Queries.bodyOf(model), drawingOf(model)
+		if body and drawing then
+			advance(glide, body.CFrame, seconds)
+			if shakes[model] == nil then
+				drawing:PivotTo(glide.at)
+			end
+		end
+	end
 	for model, shake in shakes do
 		local offset = jitterOf(shake, seconds)
 		if shake.left <= 0 then
 			shakes[model] = nil
 		end
-		place(model, drawingOf(model), offset)
-	end
-	for model in running do
-		if shakes[model] == nil then
-			place(model, drawingOf(model), Vector3.zero)
+		local body, drawing, glide = Queries.bodyOf(model), drawingOf(model), running[model]
+		if body and drawing then
+			drawing:PivotTo((if glide then glide.at else body.CFrame) + offset)
 		end
 	end
 end

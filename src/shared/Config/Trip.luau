@@ -42,6 +42,13 @@ export type TripConfig = {
 	read CalmMoveTolerance: number,
 	-- Studs per second of a loose beast that got away awake.
 	read LooseRunSpeed: number,
+	-- How long a loose beast that got away awake takes to get up before it runs: the longest clip
+	-- `Awake` of the creatures.
+	read LooseRiseSeconds: number,
+	-- How far ahead of who lost it such a beast lands, out of their body, and how many degrees to
+	-- each side of straight ahead it may run off.
+	read LooseDropStuds: number,
+	read LooseSpreadDegrees: number,
 	-- How long the server keeps the record of a beast that is Penned or Gone.
 	read RecordKeepSeconds: number,
 	-- The share of the speed that mud takes from whoever walks in it (decision D80).
@@ -79,6 +86,9 @@ local Trip: TripConfig = table.freeze({
 	CalmDistance = 8,
 	CalmMoveTolerance = 1,
 	LooseRunSpeed = 10,
+	LooseRiseSeconds = 1,
+	LooseDropStuds = 5,
+	LooseSpreadDegrees = 60,
 	RecordKeepSeconds = 60,
 	MudSlow = 0.4,
 	RockMargin = 1.5,

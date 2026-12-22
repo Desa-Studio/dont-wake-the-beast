@@ -21,6 +21,8 @@ local BODY_COLOR = Color3.fromRGB(120, 170, 120)
 local IN_WORLD: { [Beast.State]: boolean } = { Sleeping = true, Loose = true }
 -- A carried beast keeps its model in the world, so every client can draw it in its carrier's arms.
 local VISIBLE: { [Beast.State]: boolean } = { Sleeping = true, Loose = true, Carried = true }
+-- A loose beast blocks nobody: it lands next to whoever lost it and runs through a crowd.
+local SOLID: { [Beast.State]: boolean } = { Sleeping = true }
 -- Which states have the model streamed to every client.
 local PERSISTENT: { [Beast.State]: boolean } = { Carried = true, Loose = true }
 
@@ -85,7 +87,7 @@ function Models.show(record: Record)
 	local body = model.PrimaryPart
 	if body then
 		local lying = IN_WORLD[record.state] == true
-		body.CanCollide = lying
+		body.CanCollide = SOLID[record.state] == true
 		body.CanTouch = lying
 		body.CanQuery = lying
 	end
@@ -99,11 +101,16 @@ function Models.show(record: Record)
 	model.Parent = if VISIBLE[record.state] then folder else nil
 end
 
--- Moves the model of `beastId` to `position`.
-function Models.place(beastId: string, position: Vector3)
+-- Moves the model of `beastId` to `position`, facing `facing`, a direction on the ground, or the
+-- way it already did.
+function Models.place(beastId: string, position: Vector3, facing: Vector3?)
 	local model = models[beastId]
 	if model then
-		model:PivotTo(CFrame.new(position))
+		model:PivotTo(
+			if facing
+				then CFrame.lookAlong(position, facing)
+				else model:GetPivot().Rotation + position
+		)
 	end
 end
 

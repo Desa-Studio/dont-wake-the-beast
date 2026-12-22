@@ -13,6 +13,8 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
+local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -76,10 +78,18 @@ local function dropPoint(session: Session, beastId: string): Vector3
 	return position or (if beast then beast.position else Vector3.zero)
 end
 
--- Lets `beastId` go from the arms of `session`, awake or asleep. Returns false, and counts it,
--- when Beasts refuses: the beast was no longer Carried.
+-- Lets `beastId` go from the arms of `session`: asleep where the player is, or awake ahead of
+-- them, to run away from them. Returns false, and counts it, when Beasts refuses: the beast was no
+-- longer Carried.
 local function letGo(session: Session, beastId: string, awake: boolean): boolean
-	if ctx.Beasts.release(beastId, dropPoint(session, beastId), session.userId, awake) then
+	local at = dropPoint(session, beastId)
+	local facing = if awake then ctx.Movement.facingOf(session) else nil
+	if facing then
+		local from, ahead = { x = at.X, z = at.Z }, { x = facing.X, z = facing.Z }
+		local land = LooseRules.landing(from, ahead, WorldLayout.bounds())
+		at = Vector3.new(land.x, at.Y, land.z)
+	end
+	if ctx.Beasts.release(beastId, at, session.userId, awake, facing) then
 		return true
 	end
 	Log.count(SCOPE, "release_failed")
@@ -108,7 +118,7 @@ local function freeSlots(session: Session): number
 	return Cage.slotsOf(session) - Meters.count(session)
 end
 
--- The beast `beastId` woke up in the arms of `session`: it gets away, awake, where the player is.
+-- The beast `beastId` woke up in the arms of `session`: it gets away, awake, ahead of the player.
 -- A beast that was no longer Carried leaves the arms without an escape.
 local function escape(session: Session, beastId: string)
 	if not Meters.remove(session, beastId) or not letGo(session, beastId, true) then

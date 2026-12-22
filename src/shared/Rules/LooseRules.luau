@@ -13,10 +13,25 @@ function LooseRules.expiresAt(escapedAt: number): number
 	return escapedAt + Trip.LooseSeconds
 end
 
--- Returns a random direction on the ground, of length 1, from the caller's generator.
-function LooseRules.heading(rng: Random): Point
-	local angle = rng:NextNumber(0, 2 * math.pi)
+-- Returns a random direction on the ground, of length 1, from the caller's generator: within
+-- LooseSpreadDegrees of `away` when it is given, and any at all without it.
+function LooseRules.heading(rng: Random, away: Point?): Point
+	local spread = if away then math.rad(Trip.LooseSpreadDegrees) else math.pi
+	local ahead = if away then math.atan2(away.z, away.x) else 0
+	local angle = ahead + rng:NextNumber(-spread, spread)
 	return { x = math.cos(angle), z = math.sin(angle) }
+end
+
+-- Returns where a beast that gets away from someone at `from` who faces `facing`, of length 1,
+-- lands: LooseDropStuds ahead of them, inside `bounds`.
+function LooseRules.landing(from: Point, facing: Point, bounds: Zone): Point
+	local halfX, halfZ = bounds.size.x / 2, bounds.size.z / 2
+	local x = from.x + facing.x * Trip.LooseDropStuds
+	local z = from.z + facing.z * Trip.LooseDropStuds
+	return {
+		x = math.clamp(x, bounds.center.x - halfX, bounds.center.x + halfX),
+		z = math.clamp(z, bounds.center.z - halfZ, bounds.center.z + halfZ),
+	}
 end
 
 -- Folds `value` back into `low`..`high` as if it bounced off each end, and says whether it ends up

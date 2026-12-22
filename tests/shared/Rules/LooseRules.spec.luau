@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Trip = require(ReplicatedStorage.Shared.Config.Trip)
+local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
@@ -41,5 +43,36 @@ describe("LooseRules", function()
 
 		expect(first).toEqual(second)
 		expect(math.abs(first.x ^ 2 + first.z ^ 2 - 1) < 1e-9).toBe(true)
+	end)
+end)
+
+describe("LooseRules around who lost the beast", function()
+	it("heads away from who lost it, never back through them", function()
+		local rng = Random.new(7)
+		local narrowest = math.cos(math.rad(Trip.LooseSpreadDegrees))
+		local left, right = false, false
+		for _ = 1, 200 do
+			local heading = LooseRules.heading(rng, { x = 0, z = -1 })
+			expect(-heading.z >= narrowest - 1e-9).toBe(true)
+			left, right = left or heading.x < 0, right or heading.x > 0
+		end
+		expect(left and right).toBe(true)
+	end)
+
+	it("lands ahead of who lost it, inside the bounds", function()
+		local ahead = LooseRules.landing({ x = 0, z = 0 }, { x = 0, z = -1 }, BIG)
+		expect(ahead).toEqual({ x = 0, z = -Trip.LooseDropStuds })
+		local edge = LooseRules.landing({ x = 99, z = 0 }, { x = 1, z = 0 }, BOX)
+		expect(edge).toEqual({ x = 100, z = 0 })
+	end)
+
+	it("gives every creature the time to get up before it runs", function()
+		for name, creature in Creatures do
+			local awake = creature.Clips.Awake
+			expect({ name, awake ~= nil and awake.Seconds <= Trip.LooseRiseSeconds }).toEqual({
+				name,
+				true,
+			})
+		end
 	end)
 end)

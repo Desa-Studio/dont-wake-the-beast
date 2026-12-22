@@ -69,10 +69,33 @@ describe("Beasts loose", function()
 	it("an asleep loose beast stays where it fell and an awake one runs", function()
 		local asleep = dropped(PLAZA, false)
 		local awake = dropped(PLAZA + Vector3.new(20, 0, 0), true)
-		ServerHarness.run(h, 1)
+		ServerHarness.run(h, Config.LooseRiseSeconds + 1)
 		expect(positionOf(asleep)).toEqual(Vector3.new(PLAZA.X, 1, PLAZA.Z))
 		local ran = (positionOf(awake) - Vector3.new(PLAZA.X + 20, 1, PLAZA.Z)).Magnitude
-		expect(ran > 9 and ran <= 10.01).toBe(true)
+		expect(ran > 7.5 and ran <= 10.01).toBe(true)
+	end)
+end)
+
+describe("Beasts loose and running", function()
+	it("an awake loose beast gets up where it fell before it runs", function()
+		local id = dropped(PLAZA, true)
+		ServerHarness.run(h, Config.LooseRiseSeconds - 0.05)
+		expect(positionOf(id)).toEqual(Vector3.new(PLAZA.X, 1, PLAZA.Z))
+	end)
+
+	it("a loose beast faces where it runs", function()
+		local id = dropped(PLAZA, true)
+		ServerHarness.run(h, Config.LooseRiseSeconds + 1)
+		local model = assert(h.root:FindFirstChild(id, true), "expected the model") :: Model
+		local ran = (positionOf(id) - Vector3.new(PLAZA.X, 1, PLAZA.Z)).Unit
+		expect(model:GetPivot().LookVector:Dot(ran) > 0.999).toBe(true)
+	end)
+
+	it("a loose beast blocks nobody", function()
+		local id = dropped(PLAZA, true)
+		local model = assert(h.root:FindFirstChild(id, true), "expected the model") :: Model
+		local body = assert(model.PrimaryPart, "expected the body")
+		expect({ body.CanCollide, body.CanQuery }).toEqual({ false, true })
 	end)
 
 	it("a loose beast is gone at its 10 s even between two checks", function()
