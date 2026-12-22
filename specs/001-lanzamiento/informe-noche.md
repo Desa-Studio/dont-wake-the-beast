@@ -15,16 +15,22 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   PC. **El cartel aún no sale en el juego real:** le falta la pieza de la compra de biomas (R001-T065).
 - **Canyon** (R001-T066) y **carros cuarto y quinto** (R001-T068). Tercer bioma con 24 rocas, barro, cuatro
   bestias salvajes que embisten y sus cuatro especies. Jugado en Studio con un cliente: choque con roca,
-  embestida y barro con carga. Puerta completa con 1.272 pruebas; revisión en curso.
+  embestida y barro con carga. Puerta completa con 1.272 pruebas y revisión en verde. Sin medir con ocho
+  jugadores ni en teléfono.
+- **Interfaz del carro, las barreras y el panel de biomas** (R001-T064). Barra de la jaula, sacar, aparcar y
+  reparar, cuenta atrás del carro roto y panel de biomas. En teléfono el HUD se pliega en botones
+  cuadrados y ya nada se tapa. Puerta completa con 1.310 pruebas y 15 capturas en teléfono, tableta y PC;
+  las escenas se montaron con un guion, no en un viaje jugado. Revisión en curso.
+- **Plan del sprint 7** (R001-T085): escrito; revisión en curso.
 - **Plan del sprint 6** (R001-T071): escrito, revisado, corregido y subido a Linear (DESA-314 a DESA-327,
   DESA-409 y DESA-410).
 
 ## A medias
 
-- Interfaz del carro, barreras y panel de biomas (R001-T064).
+- Compra de biomas (R001-T065): `Unlock` todavía no hace nada.
+- Últimos bordes de Canyon, y herramientas de la puerta (R001-T118).
 - Aspecto de los biomas, las especies sin modelo y los carros (R001-T069): hoy el suelo es liso, las rocas
   son cubos y las especies nuevas, bloques verdes iguales.
-- Plan del sprint 7 (R001-T085).
 - Dandy Dozer en low poly (R002-T045), para que la juzgues a color.
 
 ## Lo que decidí por ti
@@ -36,10 +42,16 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   cifras. Son números en un archivo; no hay nada a la venta.
 - **Lo que no tiene identificador de Roblox dice «Coming soon»** (D85), y **el tutorial lo mueve el
   servidor** (D90). El resto, D86 a D94 en `decisions.md`.
+- **Todas las decisiones del sprint 7** (D95 a D107) son provisionales. La que más importa: un paquete de
+  monedas paga como mucho el 10, 40 o 100 % del siguiente renacimiento (D105), para que comprar no se
+  salte el juego.
 - **El cartel de la Legendary va abajo, en el centro:** arriba están las barras de sueño y los avisos.
 
 ## Fallos encontrados
 
+- **Las mejoras `Cage` y `Suspension` no se podían comprar nunca:** la pantalla creía siempre que no tenías
+  carro. Arreglado.
+- **En teléfono, los contadores tapaban `Calm` y `Sprint`.** Arreglado.
 - **El quinto carro no se podía mover** y el segundo y el tercero iban lentos, por su peso físico. Arreglado:
   todos pesan como el primero.
 - **La Legendary podía aparecer dentro de una roca** de Canyon. Arreglado, con prueba.
@@ -53,7 +65,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 - Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
-- Subir un icono y un sonido propios para la Legendary: ahora usa la huella y no suena.
+- Subir imágenes: carro, los tres biomas, Legendary, captura, tienda, ajustes e índice. Mientras tanto se
+  dibujan con piezas. Y un sonido para la Legendary.
 
 ## Siguiente paso
 
