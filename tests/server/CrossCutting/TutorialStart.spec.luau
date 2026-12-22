@@ -38,13 +38,22 @@ local function listen()
 	end)
 end
 
--- Boots every module with a FakeTrip in the place of Trip.
-local function bootWithFakeTrip()
+-- A wait for the game that ends only when a test calls `seen`.
+local function whenSeen(_player: Player, fn: () -> ()): () -> ()
+	seen = fn
+	return function()
+		stopped += 1
+	end
+end
+
+-- Boots every module with a FakeTrip in the place of Trip; with `held`, players see the game only
+-- when a test calls `seen`.
+local function bootWithFakeTrip(held: boolean)
 	jest.resetModules()
 	trip = FakeTrip.new()
 	local modules = HarnessModules.withDevTools()
 	modules[assert(table.find(modules, "Trip"), "expected Trip")] = trip
-	h = ServerHarness.boot({ modules = modules })
+	h = ServerHarness.boot({ modules = modules, whenConnected = if held then whenSeen else nil })
 	listen()
 end
 
@@ -52,15 +61,17 @@ end
 local function bootWithPresence()
 	jest.resetModules()
 	stopped = 0
-	h = ServerHarness.boot({
-		whenConnected = function(_player: Player, fn: () -> ()): () -> ()
-			seen = fn
-			return function()
-				stopped += 1
-			end
-		end,
-	})
+	h = ServerHarness.boot({ whenConnected = whenSeen })
 	listen()
+end
+
+-- From now on the FakeTrip says every player carries `beastId`, a beast of the world.
+local function carries(beastId: string)
+	-- Reason: `cargoOf` is read-only for the peers; the fake only knows a beast of its own.
+	local open = trip :: any
+	open.cargoOf = function(_session: Session): { string }
+		return { beastId }
+	end
 end
 
 -- Trip says the player of `session` loaded a new beast of `species`. Returns its id.
@@ -81,8 +92,10 @@ afterEach(function()
 	ServerHarness.destroy(h)
 end)
 
-describe("The protection of the first beast", function()
-	beforeEach(bootWithFakeTrip)
+describe("The protection of the tutorial beasts", function()
+	beforeEach(function()
+		bootWithFakeTrip(false)
+	end)
 
 	it("asks Trip to protect the first Common", function()
 		local _, session = TutorialSteps.enter(h, USER_ID, 0)
@@ -104,11 +117,61 @@ describe("The protection of the first beast", function()
 		expect(#trip.protections).toBe(2)
 	end)
 
+	it("protects every Snorehorn of the fifth step until one is home", function()
+		local _, session = TutorialSteps.enter(h, USER_ID, 4)
+		load(session, Config.RareSpecies)
+		trip.setLoad(session, nil)
+		local second = load(session, Config.RareSpecies)
+		expect(trip.protections).toEqual({
+			{ session = session, on = true },
+			{ session = session, on = true },
+		})
+
+		deliver(session, second)
+		load(session, Config.RareSpecies)
+		expect(#trip.protections).toBe(2)
+	end)
+end)
+
+describe("The protection of a beast already in the arms", function()
+	beforeEach(function()
+		bootWithFakeTrip(false)
+	end)
+
+	it("protects a Snorehorn already in the arms when the fifth step comes", function()
+		local _, session = TutorialSteps.enter(h, USER_ID, 3)
+		local beastId = load(session, Config.RareSpecies)
+		expect(trip.protections).toEqual({})
+		carries(beastId)
+		h.ctx.Treadmill.addSpeed(session, 150)
+		TutorialSteps.settle(h)
+
+		expect(h.ctx.Tutorial.stepOf(session)).toBe(4)
+		expect(trip.protections).toEqual({ { session = session, on = true } })
+	end)
+
+	it("protects the Common loaded before the player saw the game", function()
+		ServerHarness.destroy(h)
+		bootWithFakeTrip(true)
+		local _, session = TutorialSteps.enter(h, USER_ID, 0)
+		carries(load(session, Config.FirstSpecies))
+		expect(trip.protections).toEqual({})
+
+		seen()
+		expect(steps).toEqual({ 0, 1 })
+		expect(trip.protections).toEqual({ { session = session, on = true } })
+	end)
+
 	it("protects no other species and no player who finished", function()
 		local _, session = TutorialSteps.enter(h, USER_ID, 0)
 		load(session, "meadow_epic")
-		local _, veteran = TutorialSteps.enter(h, USER_ID + 1, 6)
+		load(session, Config.RareSpecies)
+		local _, rare = TutorialSteps.enter(h, USER_ID + 1, 4)
+		load(rare, "meadow_epic")
+		load(rare, Config.FirstSpecies)
+		local _, veteran = TutorialSteps.enter(h, USER_ID + 2, 6)
 		load(veteran, Config.FirstSpecies)
+		load(veteran, Config.RareSpecies)
 
 		expect(trip.protections).toEqual({})
 	end)
@@ -152,7 +215,9 @@ describe("The start of the tutorial", function()
 end)
 
 describe("A tutorial that fails", function()
-	beforeEach(bootWithFakeTrip)
+	beforeEach(function()
+		bootWithFakeTrip(false)
+	end)
 
 	it("does not stop those of the other players", function()
 		local _, broken = TutorialSteps.enter(h, USER_ID, 0)
@@ -172,5 +237,46 @@ describe("A tutorial that fails", function()
 
 		expect(TutorialSteps.shown(h, player)).toBe("2 deliver")
 		expect(Log.counter("Tutorial", "tick_failed") > 0).toBe(true)
+	end)
+end)
+
+describe("A tutorial that starts late", function()
+	it("does not leave the players already here without a tutorial as it starts", function()
+		jest.resetModules()
+		local modules = HarnessModules.withDevTools()
+		-- Analytics listens to Tutorial, so both stay out.
+		for _, name in { "Tutorial", "Analytics" } do
+			table.remove(modules, table.find(modules, name))
+		end
+		h = ServerHarness.boot({
+			modules = modules,
+			whenConnected = function(player: Player, fn: () -> ()): () -> ()
+				if player.UserId == USER_ID then
+					error("the presence cannot be read")
+				end
+				fn()
+				return function() end
+			end,
+		})
+		local players = {}
+		for index = 0, 3 do
+			table.insert(players, (TutorialSteps.enter(h, USER_ID + index, 0)))
+		end
+		-- The module starts late, as it would for players who got ready before it.
+		local late = HarnessModules.catalog().Tutorial
+		late.init(h.ctx)
+		late.start()
+		for _, beast in h.ctx.Beasts.all() do
+			if beast.species == Config.FirstSpecies then
+				h.ctx.Beasts.apply(beast.id, "Captured")
+			end
+		end
+		TutorialSteps.settle(h)
+
+		-- The place is gone: the loop runs for each of them.
+		for index = 2, #players do
+			local view = TutorialSteps.view(h, players[index])
+			expect(view).toEqual({ step = 1, goal = "capture" })
+		end
 	end)
 end)

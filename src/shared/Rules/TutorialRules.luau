@@ -8,6 +8,7 @@ local Beast = require(script.Parent.Parent.Types.Beast)
 local Tutorial = require(script.Parent.Parent.Types.Tutorial)
 local BeastRegistry = require(script.Parent.BeastRegistry)
 local TreadmillRules = require(script.Parent.TreadmillRules)
+local WorldLayout = require(script.Parent.WorldLayout)
 
 -- What the player has now, whenever they got it.
 export type Facts = {
@@ -18,19 +19,23 @@ export type Facts = {
 	read rares: number,
 }
 
--- One step: the fact that ends it and the goal it shows with empty arms and with a beast in them.
+type Point = WorldLayout.Point
+
+-- One step: the fact that ends it, the goal it shows with empty arms and with a beast in them, and
+-- the species that may not wake up on its way home, if any (decisions D90 and D109).
 type Step = {
 	read fact: Tutorial.Fact,
 	read goal: Tutorial.Goal,
 	read carrying: Tutorial.Goal,
+	read protects: string?,
 }
 
 local STEPS: { Step } = {
-	{ fact = "captured", goal = "capture", carrying = "capture" },
-	{ fact = "delivered", goal = "capture", carrying = "deliver" },
+	{ fact = "captured", goal = "capture", carrying = "capture", protects = Config.FirstSpecies },
+	{ fact = "delivered", goal = "capture", carrying = "deliver", protects = Config.FirstSpecies },
 	{ fact = "collected", goal = "collect", carrying = "collect" },
-	{ fact = "trained", goal = "train", carrying = "train" },
-	{ fact = "rare", goal = "rare", carrying = "bring" },
+	{ fact = "trained", goal = "train", carrying = "deliver" },
+	{ fact = "rare", goal = "rare", carrying = "bring", protects = Config.RareSpecies },
 	{ fact = "upgraded", goal = "upgrade", carrying = "upgrade" },
 }
 table.freeze(STEPS)
@@ -85,6 +90,56 @@ function TutorialRules.goalOf(done: number, carrying: boolean): Tutorial.Goal?
 		return nil
 	end
 	return if carrying then step.carrying else step.goal
+end
+
+-- Where `goal` is in `plot`, the player's own; nil for a sleeping beast and for one in the interface.
+function TutorialRules.placeIn(plot: WorldLayout.Plot, goal: Tutorial.Goal): Point?
+	if goal == "deliver" or goal == "bring" then
+		return plot.delivery.center
+	elseif goal == "collect" then
+		return plot.plate.center
+	elseif goal == "train" then
+		return plot.treadmill
+	end
+	return nil
+end
+
+-- Whether a client that was told `shown` already shows `view`.
+function TutorialRules.isShown(shown: Tutorial.TutorialView?, view: Tutorial.TutorialView): boolean
+	if shown == nil or shown.step ~= view.step or shown.goal ~= view.goal then
+		return false
+	end
+	local from, to = shown.at, view.at
+	return if from and to then from.x == to.x and from.z == to.z else from == to
+end
+
+-- The species that may not wake up in the arms of a player with `done` steps done; nil for none.
+function TutorialRules.protectedSpecies(done: number): string?
+	local step = STEPS[done + 1]
+	return if step then step.protects else nil
+end
+
+-- The sleeping beast of `species` among `beasts` with the shortest way to `home`: one that is not
+-- in `taken`, the beasts other players go to, or any when there is no other. nil when none sleeps.
+function TutorialRules.nearest(
+	beasts: { Beast.Record },
+	species: string,
+	home: Point,
+	taken: { [string]: true }
+): Beast.Record?
+	local found: Beast.Record? = nil
+	local isFree, least = false, math.huge
+	for _, beast in beasts do
+		if beast.species ~= species or beast.state ~= "Sleeping" then
+			continue
+		end
+		local free = taken[beast.id] == nil
+		local studs = (beast.position.X - home.x) ^ 2 + (beast.position.Z - home.z) ^ 2
+		if (free and not isFree) or (free == isFree and studs < least) then
+			found, isFree, least = beast, free, studs
+		end
+	end
+	return found
 end
 
 -- Whether species `id` ends the fifth step: Rare or better. Throws for a species the game lacks.

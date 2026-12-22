@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local TutorialSteps = require(ReplicatedStorage.Tests.server.CrossCutting.TutorialSteps)
 local CartSteps = require(ReplicatedStorage.Tests.server.Services.Carts.CartSteps)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -78,6 +79,24 @@ describe("Where the tutorial points", function()
 		expect(target.species).toBe(Config.FirstSpecies)
 		expect(pointedStuds(player)).toBeCloseTo(nearestStuds(player, Config.FirstSpecies), 3)
 	end)
+
+	it("points neighbours to different Snorehorns while there are enough", function()
+		for _, beast in h.ctx.Beasts.all() do
+			if beast.species == Config.RareSpecies then
+				h.ctx.Beasts.apply(beast.id, "Captured")
+			end
+		end
+		-- The first three plots are at the left: the first beast is the nearest to all of them.
+		local near = h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(-115, 1, -320))
+		local far = h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(100, 1, -320))
+		local ids = {}
+		for index = 0, 2 do
+			local player = TutorialSteps.enter(h, USER_ID + index, 4)
+			table.insert(ids, TutorialSteps.target(h, player).id)
+		end
+
+		expect(ids).toEqual({ near, far, near })
+	end)
 end)
 
 describe("The beast the tutorial points at", function()
@@ -129,10 +148,31 @@ describe("Where the tutorial points at home", function()
 		end
 	end)
 
+	it("takes a beast home before training and then points to the treadmill again", function()
+		local player, session = TutorialSteps.enter(h, USER_ID, 3)
+		PenSteps.carry(h, player, session)
+		TutorialSteps.settle(h)
+		local plot = CartSteps.plotOf(h, session)
+		expect(TutorialSteps.view(h, player)).toEqual({
+			step = 4,
+			goal = "deliver",
+			at = plot.delivery.center,
+		})
+
+		TutorialSteps.deliver(h, session)
+		expect(TutorialSteps.view(h, player)).toEqual({
+			step = 4,
+			goal = "train",
+			at = plot.treadmill,
+		})
+	end)
+end)
+
+describe("Where each step at home is", function()
 	it("points to the own plate, the own treadmill and no place for an upgrade", function()
 		local collecting, first = TutorialSteps.enter(h, USER_ID, 2)
 		local training, second = TutorialSteps.enter(h, USER_ID + 1, 3)
-		local buying = TutorialSteps.enter(h, USER_ID + 2, 5)
+		local buying = TutorialSteps.enter(h, USER_ID + 2, 5, { coins = 100 })
 
 		expect(TutorialSteps.view(h, collecting)).toEqual({
 			step = 3,
@@ -145,6 +185,20 @@ describe("Where the tutorial points at home", function()
 			at = CartSteps.plotOf(h, second).treadmill,
 		})
 		expect(TutorialSteps.view(h, buying)).toEqual({ step = 6, goal = "upgrade" })
+	end)
+
+	it("points to the plate in the last step until the player can pay an upgrade", function()
+		-- The cheapest one, the first level of the Feeder, costs 100.
+		local player, session = TutorialSteps.enter(h, USER_ID, 5, { coins = 99 })
+		expect(TutorialSteps.view(h, player)).toEqual({
+			step = 6,
+			goal = "collect",
+			at = CartSteps.plotOf(h, session).plate.center,
+		})
+
+		h.ctx.Wallet.change(session, 1, "dev")
+		TutorialSteps.settle(h)
+		expect(TutorialSteps.view(h, player)).toEqual({ step = 6, goal = "upgrade" })
 	end)
 
 	it("sends the goal only when it changes", function()

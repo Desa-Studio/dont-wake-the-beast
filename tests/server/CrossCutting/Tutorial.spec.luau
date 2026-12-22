@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Config = require(ReplicatedStorage.Shared.Config.Tutorial)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -67,15 +68,18 @@ describe("The six steps", function()
 		TutorialSteps.capturePointed(h, player, session)
 		expect(TutorialSteps.shown(h, player)).toBe("5 bring")
 		TutorialSteps.deliver(h, session)
-		expect(TutorialSteps.shown(h, player)).toBe("6 upgrade")
+		expect(TutorialSteps.shown(h, player)).toBe("6 collect")
 		TutorialSteps.collect(h, player, session, 12)
+		expect(TutorialSteps.shown(h, player)).toBe("6 upgrade")
 		TutorialSteps.upgrade(h, session)
 
 		expect(TutorialSteps.shown(h, player)).toBe("none")
 		expect(steps).toEqual({ 0, 1, 2, 3, 4, 5, 6 })
 		expect(h.ctx.Tutorial.stepOf(session)).toBe(6)
 	end)
+end)
 
+describe("The first beast", function()
 	it("brings the first beast home in under two minutes", function()
 		local player, session = TutorialSteps.enter(h, USER_ID, 0)
 		local start = h.clock:now()
@@ -94,7 +98,8 @@ describe("The six steps", function()
 	it("saves each step", function()
 		local player, session = TutorialSteps.enter(h, USER_ID, 0)
 		TutorialSteps.capturePointed(h, player, session)
-		h.players:leave(player)
+		-- With the player still in: the save that leaving always makes would hide a missing one.
+		ServerHarness.run(h, PersistenceConfig.SaveGapSeconds + 1)
 
 		expect(PenSteps.saved(h, USER_ID).tutorialStep).toBe(1)
 	end)
@@ -170,7 +175,7 @@ describe("A player who comes back", function()
 	end)
 
 	it("goes on where the player left it", function()
-		local goals = { "capture", "capture", "collect", "train", "rare", "upgrade" }
+		local goals = { "capture", "capture", "collect", "train", "rare", "collect" }
 		for done, goal in goals do
 			local userId = USER_ID + done
 			local first = TutorialSteps.enter(h, userId, done - 1)
@@ -196,7 +201,9 @@ describe("A player who comes back", function()
 		TutorialSteps.deliver(h, session)
 		expect(h.ctx.Tutorial.stepOf(session)).toBe(2)
 	end)
+end)
 
+describe("A rebirth in the tutorial", function()
 	it("keeps the step through a rebirth", function()
 		local player, session =
 			RebirthSteps.enter(h, USER_ID, RebirthSteps.e14(h, { tutorialStep = 2 }))
@@ -205,5 +212,29 @@ describe("A player who comes back", function()
 
 		expect(h.ctx.Tutorial.stepOf(session)).toBe(2)
 		expect(TutorialSteps.shown(h, player)).toBe("3 collect")
+	end)
+
+	it("keeps the last step through a rebirth, which takes the coins", function()
+		local player, session = RebirthSteps.enter(
+			h,
+			USER_ID,
+			RebirthSteps.e14(h, {
+				tutorialStep = 5,
+				upgrades = {
+					Pen = 0,
+					Feeder = 0,
+					CalmKit = 0,
+					SoftGrip = 0,
+					Cage = 0,
+					Suspension = 0,
+				},
+			})
+		)
+		expect(TutorialSteps.shown(h, player)).toBe("6 upgrade")
+		assert(RebirthSteps.act(h, session, "Rebirth").ok, "expected a rebirth")
+		TutorialSteps.settle(h)
+
+		expect(h.ctx.Tutorial.stepOf(session)).toBe(5)
+		expect(TutorialSteps.shown(h, player)).toBe("6 collect")
 	end)
 end)

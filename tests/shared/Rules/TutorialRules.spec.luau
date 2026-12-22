@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
 
 local describe = JestGlobals.describe
@@ -59,6 +60,63 @@ describe("TutorialRules steps", function()
 	end)
 end)
 
+-- A beast of `species` in `state` at `x`, on the line of the home of the test.
+local function beastAt(id: string, species: string, state: Beast.State, x: number): Beast.Record
+	return { id = id, species = species, state = state, position = Vector3.new(x, 1, 0) }
+end
+
+describe("TutorialRules.nearest", function()
+	local HOME = { x = 0, z = 0 }
+
+	it("finds the sleeping beast of the species with the shortest way home", function()
+		local beasts = {
+			beastAt("far", "meadow_rare", "Sleeping", -300),
+			beastAt("near", "meadow_rare", "Sleeping", 200),
+			beastAt("carried", "meadow_rare", "Carried", 100),
+			beastAt("other", "meadow_common", "Sleeping", 50),
+		}
+
+		local found = TutorialRules.nearest(beasts, "meadow_rare", HOME, {})
+		expect(found and found.id).toBe("near")
+	end)
+
+	it("prefers a beast nobody else goes to, and shares one when there is no other", function()
+		local beasts = {
+			beastAt("near", "meadow_rare", "Sleeping", 200),
+			beastAt("far", "meadow_rare", "Sleeping", 300),
+		}
+
+		local free = TutorialRules.nearest(beasts, "meadow_rare", HOME, { near = true })
+		expect(free and free.id).toBe("far")
+		local taken: { [string]: true } = { near = true, far = true }
+		local shared = TutorialRules.nearest(beasts, "meadow_rare", HOME, taken)
+		expect(shared and shared.id).toBe("near")
+	end)
+
+	it("finds none while no beast of the species sleeps", function()
+		local beasts = { beastAt("loose", "meadow_rare", "Loose", 10) }
+
+		expect(TutorialRules.nearest(beasts, "meadow_rare", HOME, {})).toBeNil()
+	end)
+end)
+
+describe("TutorialRules.isShown", function()
+	it("tells a view that changed its step, its goal or its place", function()
+		local view: Tutorial.TutorialView = { step = 5, goal = "rare", at = { x = 1, z = 2 } }
+
+		expect(TutorialRules.isShown(view, { step = 5, goal = "rare", at = { x = 1, z = 2 } })).toBe(
+			true
+		)
+		expect(TutorialRules.isShown(nil, view)).toBe(false)
+		expect(TutorialRules.isShown(view, { step = 4, goal = "rare", at = view.at })).toBe(false)
+		expect(TutorialRules.isShown(view, { step = 5, goal = "bring", at = view.at })).toBe(false)
+		expect(TutorialRules.isShown(view, { step = 5, goal = "rare", at = { x = 1, z = 3 } })).toBe(
+			false
+		)
+		expect(TutorialRules.isShown(view, { step = 5, goal = "rare" })).toBe(false)
+	end)
+end)
+
 describe("TutorialRules goals", function()
 	it("shows a goal for each step, with and without a beast in the arms", function()
 		local free: { Tutorial.Goal? } = {}
@@ -69,12 +127,34 @@ describe("TutorialRules goals", function()
 		end
 
 		expect(free).toEqual({ "capture", "capture", "collect", "train", "rare", "upgrade" })
-		expect(carrying).toEqual({ "capture", "deliver", "collect", "train", "bring", "upgrade" })
+		expect(carrying).toEqual({ "capture", "deliver", "collect", "deliver", "bring", "upgrade" })
 	end)
 
 	it("sends a player who dropped the beast back to capture", function()
 		expect(TutorialRules.goalOf(1, true)).toBe("deliver")
 		expect(TutorialRules.goalOf(1, false)).toBe("capture")
+	end)
+
+	it("sends a beast in the arms home before training", function()
+		expect(TutorialRules.goalOf(3, true)).toBe("deliver")
+		expect(TutorialRules.goalOf(3, false)).toBe("train")
+	end)
+
+	it("protects the first Common on its way home and the first Snorehorn on its", function()
+		local species: { string } = {}
+		for done = 0, TutorialRules.STEPS do
+			table.insert(species, TutorialRules.protectedSpecies(done) or "none")
+		end
+
+		expect(species).toEqual({
+			"meadow_common",
+			"meadow_common",
+			"none",
+			"none",
+			"meadow_rare",
+			"none",
+			"none",
+		})
 	end)
 
 	it("has no goal once done", function()

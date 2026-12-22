@@ -1108,6 +1108,10 @@ TutorialRules.next(done: number, fact: Tutorial.Fact): number
 -- Skips the steps whose result the player already has (4 train, 5 rare, 6 upgrade).
 TutorialRules.settle(done: number, facts: Facts): number
 TutorialRules.goalOf(done: number, carrying: boolean): Tutorial.Goal?   -- nil once done
+-- The species that may not wake up in the arms with `done` steps done.
+TutorialRules.protectedSpecies(done: number): string?
+-- The sleeping beast of `species` with the shortest way to `home`, not in `taken` if there is one.
+TutorialRules.nearest(beasts: { Beast.Record }, species: string, home: Point, taken: { [string]: true }): Beast.Record?
 TutorialRules.trainSpeed(): number   -- gainPerSecond(0, 1, false, false) × TrainSeconds = 150
 ```
 
@@ -1116,16 +1120,23 @@ TutorialRules.trainSpeed(): number   -- gainPerSecond(0, 1, false, false) × Tra
 | 0 | `captured` | `Trip.BeastLoaded` | `capture` | La `Common` dormida con el camino más corto a su zona |
 | 1 | `delivered` | `Trip.BeastDelivered` | `capture` / `deliver` | Igual / su zona de entrega |
 | 2 | `collected` | `Pen.Collected` | `collect` | Su placa |
-| 3 | `trained` | `speedOf ≥ trainSpeed()` | `train` | Su caminadora |
+| 3 | `trained` | `speedOf ≥ trainSpeed()` | `train` / `deliver` | Su caminadora / su zona: con una bestia en brazos no deja subir (D109) |
 | 4 | `rare` | `Trip.BeastDelivered` de `Rare` o mejor | `rare` / `bring` | La `Snorehorn` dormida con el camino más corto a su zona / su zona |
-| 5 | `upgraded` | `Upgrades.UpgradeBought` | `upgrade` | nil: la mejora es del panel |
+| 5 | `upgraded` | `Upgrades.UpgradeBought` | `upgrade`, o `collect` si `UpgradeRules.canBuy` no acepta ninguna con el saldo | nil: la mejora es del panel / su placa |
 
 - Empieza con el perfil listo **y** `whenConnected`; entonces, con 0 cumplidos, `StepDone(session, 0)`.
   Un hecho ocurrido antes no se pierde: al empezar se mira la carga y se aplica `settle`.
 - Un bucle cada `CheckSeconds` sobre las sesiones con el tutorial sin acabar: `settle`, meta y destino;
   publica solo si cambian. La bestia señalada se mantiene mientras siga `Sleeping`; la siguiente es la
   más cercana a la zona de entrega, no al jugador: lo que vacía la barra es el camino a casa.
-- Con menos de 2 cumplidos y una `Common` cargada, `Trip.setEscapeProtection(session, true)`.
+- Con menos de 2 cumplidos y una `Common` cargada, o en el paso 5 (4 cumplidos) y una `Snorehorn` cargada,
+  `Trip.setEscapeProtection(session, true)`, en cada intento hasta entregarla (D109). Vale también para la que ya iba
+  en brazos al empezar el paso.
+- Dos vecinos van a bestias distintas mientras haya bastantes; si no, comparten.
+- **R001-T077:** no se ofrece `Second Chance` de pago durante el tutorial. `Trip` lo sabe sin nombrar a este módulo:
+  `session.profile.tutorialStep < TutorialRules.STEPS`.
+- **R001-T108:** sin monedas para una mejora, el paso 6 llega como `collect` con la placa. Volver a casa sin cargas de
+  `Calm` lo decide el cliente: `TripControls.calmCharges()` y `UI/OwnPlot.layout(ctx).delivery`.
 - Cada paso cumplido escribe `profile.tutorialStep`, pide `saveSoon` y dispara `StepDone`. Si `settle`
   salta varios, `StepDone` se dispara **una vez por paso y en orden**: sin eso el embudo tendría huecos.
 - Sin parcela, o sin ninguna bestia dormida de esa especie, la meta va sin `at`. Un error en una sesión se cuenta y no para a las demás.
