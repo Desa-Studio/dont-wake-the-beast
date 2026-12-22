@@ -24,7 +24,12 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   pidió tres arreglos (doble toque, bebida sobre captura y `Calm` en rojo); hechos y aprobados.
 - **Compra de biomas** (R001-T065). Jugado en Studio: `Unlock` cobra 40.000, el muro se deshace, se entra en
   Swamp, se captura y se entrega. No deja capturar en un bioma cerrado, y dice cuánto te falta. Puerta
-  completa con 1.370 pruebas y 17 capturas; revisión en curso.
+  completa con 1.373 pruebas y 21 capturas; revisión aprobada. En teléfono, el panel se abre en el bioma que te
+  falta y el botón de capturar sale gris, con candado, ante una bestia de un bioma cerrado.
+- **Balance de biomas y carros** (R001-T107). El ritmo simulado sale casi igual al previsto en D82. Suben
+  `Cage`, `Suspension` y el `Speed` del renacimiento 9. Con suerte en las mutaciones, el 10.º renacimiento puede
+  ser más corto que el 9.º (2 de 25 simulaciones): D108, provisional; se corrige en R001-T089. Puerta completa
+  con 1.380 pruebas; revisión aprobada.
 - **Guardas al publicar** (R001-T118): publicar se niega si el proyecto lleva pruebas dentro, permite ejecutar
   código suelto o, en producción, si a un producto le falta su identificador. No se publicó nada.
 - **Plan del sprint 7** (R001-T085): escrito, revisado, corregido y subido a Linear (DESA-328 a DESA-341 y
@@ -34,7 +39,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## A medias
 
-- Balance de biomas y carros (R001-T107) y contratos del sprint 6 (R001-T073).
+- Sprint 6: contratos (R001-T073, falta la parte del cliente), reglas de la tienda (R001-T075), guardado
+  confirmado (R001-T081) y compras de prueba (R001-T109).
 - Aspecto de los biomas, las especies sin modelo y los carros (R001-T069): hoy el suelo es liso, las rocas
   son cubos y las especies nuevas, bloques verdes iguales.
 - Dandy Dozer (R002-T045) y Thundernap (R002-T025) en low poly, para que las juzgues a color.
