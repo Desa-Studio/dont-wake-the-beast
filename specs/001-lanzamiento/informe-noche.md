@@ -30,6 +30,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   `Cage`, `Suspension` y el `Speed` del renacimiento 9. Con suerte en las mutaciones, el 10.º renacimiento puede
   ser más corto que el 9.º (2 de 25 simulaciones): D108, provisional; se corrige en R001-T089. Puerta completa
   con 1.380 pruebas; revisión aprobada.
+- **Aspecto de los biomas, las especies y los carros** (R001-T069): hierba, pantano, desierto con mesetas, plaza
+  de piedra y once especies con forma propia, con el borde del mapa marcado y barreras translúcidas. Puerta
+  completa con 1.538 pruebas; revisión aprobada. Sin medir en teléfono, y los triángulos subieron (plaza, de
+  11.500 a 76.000). Las parcelas siguen en gris liso. Los sonidos del carro van en R001-T091.
 - **Guardas al publicar** (R001-T118): publicar se niega si el proyecto lleva pruebas dentro, permite ejecutar
   código suelto o, en producción, si a un producto le falta su identificador. No se publicó nada.
 - **Plan del sprint 7** (R001-T085): escrito, revisado, corregido y subido a Linear (DESA-328 a DESA-341 y
@@ -39,15 +43,11 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## A medias
 
-- **Aspecto de los biomas, las especies y los carros** (R001-T069). Construido e integrado: hierba, pantano,
-  desierto con mesetas, plaza de piedra y once especies con forma propia. La revisión pidió marcar el borde
-  del mapa y apagar las barreras, que tapan lo de detrás; en curso. Las escenas de carros
-  llenos se montaron con un guion. Sin medir en teléfono, y los triángulos subieron (plaza, de 11.500 a
-  76.000). Los sonidos del carro van en R001-T091.
 - **Sprint 6.** Integrados: contratos (R001-T073), reglas de la tienda (R001-T075, aprobada) y compras de prueba
   en Studio (R001-T109, aprobadas) y guardado confirmado (R001-T081, aprobado). En marcha: la tienda del
   servidor (R001-T076), el tutorial (R001-T079) y la analítica (R001-T080).
 - **Dibujo de las bestias** (R001-T114): sin "Zzz", con tamaños, y sin que el resalte tiña a la bestia.
+- **Cierre del sprint 5** (R001-T070): un agente juega el recorrido completo, también con dos jugadores.
 - **Mutaciones** (R002-T021): solo el generador y sus láminas a color; el juego, después.
 
 ## Lo que decidí por ti
