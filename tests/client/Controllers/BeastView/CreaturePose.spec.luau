@@ -4,7 +4,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
+local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -14,6 +16,9 @@ local BeastView = StarterPlayer.StarterPlayerScripts.Client.Controllers.BeastVie
 local CreaturePose = require(BeastView.CreaturePose)
 
 local HEAD_PIVOT = Vector3.new(0, 1, -1)
+local ASLEEP = assert(FakeSleeper.Asleep, "expected a sleeping body")
+-- Four seconds: 1.6 breathing in and 2.4 breathing out, with a bubble of 0.3.
+local BREATH = ASLEEP.Breaths.Sleep
 
 -- Whether two CFrames are the same place and the same turn, give or take rounding.
 local function same(a: CFrame, b: CFrame): boolean
@@ -24,6 +29,21 @@ end
 
 local function about(pivot: Vector3, turn: CFrame): CFrame
 	return CFrame.new(pivot) * turn * CFrame.new(-pivot)
+end
+
+-- What `problem` says of the sleeper once its breath `name` is `breath`, or is gone.
+local function problemWith(name: string, breath: Creature.Breath?): string?
+	-- Reason: the fake is read-only by type; a copy with another breath is built loosely.
+	local broken: any, asleep: any = table.clone(FakeSleeper), table.clone(ASLEEP)
+	local breaths: any = table.clone(ASLEEP.Breaths)
+	breaths[name] = breath
+	asleep.Breaths = breaths
+	broken.Asleep = asleep
+	return CreaturePose.problem(broken)
+end
+
+local function breathOf(seconds: number, inhale: number): Creature.Breath
+	return { Seconds = seconds, Inhale = inhale, Taller = 0.025, Wider = 0.015, Bubble = 0 }
 end
 
 describe("CreaturePose.sample", function()
@@ -89,5 +109,71 @@ describe("CreaturePose.bubble", function()
 
 	it("is nothing in a clip without one", function()
 		expect(CreaturePose.bubble(FakeCreature, "Idle", 0.5)).toBe(0)
+	end)
+end)
+
+describe("CreaturePose.lying", function()
+	it("draws the sleeping body for Sleep and Stir, and for no other clip", function()
+		expect(CreaturePose.lying(FakeSleeper, "Sleep")).toBe(ASLEEP)
+		expect(CreaturePose.lying(FakeSleeper, "Stir")).toBe(ASLEEP)
+		for _, clipName in { "Awake", "Idle", "Walk", "Run", "Fly" } do
+			expect(CreaturePose.lying(FakeSleeper, clipName)).toBeNil()
+		end
+	end)
+
+	it("draws no sleeping body for a creature that has none", function()
+		expect(CreaturePose.lying(FakeCreature, "Sleep")).toBeNil()
+	end)
+end)
+
+-- The figures are those of `swell` and `snore` in creatures/gen/clips.py.
+describe("CreaturePose.swell", function()
+	it("swells to one at the end of the breath in and back to nothing", function()
+		expect(CreaturePose.swell(BREATH, 0)).toBeCloseTo(0, 6)
+		expect(CreaturePose.swell(BREATH, 0.4)).toBeCloseTo(0.146447, 6)
+		expect(CreaturePose.swell(BREATH, 0.8)).toBeCloseTo(0.5, 6)
+		expect(CreaturePose.swell(BREATH, 1.6)).toBeCloseTo(1, 6)
+		expect(CreaturePose.swell(BREATH, 2.8)).toBeCloseTo(0.5, 6)
+		expect(CreaturePose.swell(BREATH, 3.4)).toBeCloseTo(0.146447, 6)
+		expect(CreaturePose.swell(BREATH, 4)).toBeCloseTo(0, 6)
+	end)
+
+	it("wraps a breath past its end", function()
+		expect(CreaturePose.swell(BREATH, 5.6)).toBeCloseTo(1, 6)
+		expect(CreaturePose.swell(BREATH, 8.4)).toBeCloseTo(0.146447, 6)
+		expect(CreaturePose.snore(BREATH, 6.5)).toBeCloseTo(0.15, 6)
+	end)
+end)
+
+describe("CreaturePose.snore", function()
+	it("grows the bubble while it breathes out and bursts it", function()
+		expect(CreaturePose.snore(BREATH, 0.8)).toBe(0)
+		expect(CreaturePose.snore(BREATH, 1.6)).toBe(0)
+		expect(CreaturePose.snore(BREATH, 2.5)).toBeCloseTo(0.15, 6)
+		-- It bursts at 3.4 seconds, three quarters into the breath out.
+		expect(CreaturePose.snore(BREATH, 3.39)).toBeCloseTo(0.298333, 6)
+		expect(CreaturePose.snore(BREATH, 3.41)).toBe(0)
+		expect(CreaturePose.snore(ASLEEP.Breaths.Stir, 1)).toBe(0)
+	end)
+end)
+
+describe("CreaturePose.problem", function()
+	it("finds nothing wrong with a creature with or without a sleeping body", function()
+		expect(CreaturePose.problem(FakeCreature)).toBeNil()
+		expect(CreaturePose.problem(FakeSleeper)).toBeNil()
+	end)
+
+	it("names a sleeping body without the breath of Sleep or of Stir", function()
+		for _, name in { "Sleep", "Stir" } do
+			local problem = assert(problemWith(name, nil), "expected a problem")
+			expect((string.find(problem, name, 1, true))).never.toBeNil()
+		end
+	end)
+
+	it("names a breath that is not longer than its breath in", function()
+		for _, breath in { breathOf(1.6, 1.6), breathOf(1, 1.6), breathOf(0, 0), breathOf(0, -1) } do
+			local problem = assert(problemWith("Stir", breath), "expected a problem")
+			expect((string.find(problem, "Stir", 1, true))).never.toBeNil()
+		end
 	end)
 end)

@@ -14,6 +14,8 @@ export type Pose = { [string]: CFrame }
 local KEY = 6
 local ASLEEP: { [string]: boolean } = { Sleep = true, Stir = true }
 table.freeze(ASLEEP)
+-- The share of the breath out in which the snore bubble grows, and after which it bursts.
+local BURST = 0.75
 
 local CreaturePose = {}
 
@@ -30,8 +32,22 @@ local function keyAt(clip: Creature.Clip, seconds: number): (number, number)
 	return first, at - first
 end
 
--- What is wrong with the data of `creature`, or nil when every clip has the keys it says it has.
--- `sample` and `bubble` trust that, so a creature with a problem is not drawn at all.
+-- What is wrong with the breaths of a sleeping body, or nil.
+local function breathProblem(asleep: Creature.Asleep): string?
+	for name in ASLEEP do
+		local breath = asleep.Breaths[name]
+		if breath == nil then
+			return `the sleeping body has no breath for {name}`
+		elseif breath.Seconds <= 0 or breath.Inhale >= breath.Seconds then
+			return `breath {name}: it lasts {breath.Seconds} s and breathes in for {breath.Inhale}`
+		end
+	end
+	return nil
+end
+
+-- What is wrong with the data of `creature`, or nil when every clip has the keys it says it has
+-- and its sleeping body, if any, can breathe. The functions below trust that, so a creature with
+-- a problem is not drawn at all.
 function CreaturePose.problem(creature: Creature.Creature): string?
 	for name, clip in creature.Clips do
 		local keys = math.round(clip.Seconds * clip.Fps) + 1
@@ -44,7 +60,7 @@ function CreaturePose.problem(creature: Creature.Creature): string?
 			return `clip {name}: the bubble has {#clip.Bubble} keys, not {keys}`
 		end
 	end
-	return nil
+	return if creature.Asleep then breathProblem(creature.Asleep) else nil
 end
 
 -- The pose `seconds` into the clip `clipName`. A clip that loops wraps and one that plays once
@@ -100,6 +116,31 @@ end
 -- Whether a creature playing `clipName` is asleep, which picks its far mesh.
 function CreaturePose.asleep(clipName: string): boolean
 	return ASLEEP[clipName] == true
+end
+
+-- The body to draw instead of the pieces while `creature` plays `clipName`, or nil when it is
+-- awake or has none.
+function CreaturePose.lying(creature: Creature.Creature, clipName: string): Creature.Asleep?
+	return if CreaturePose.asleep(clipName) then creature.Asleep else nil
+end
+
+-- How far into its growth a sleeping body is `seconds` into its breath, from 0 to 1: up and down
+-- again, eased at both ends, as `swell` of creatures/gen/clips.py.
+function CreaturePose.swell(breath: Creature.Breath, seconds: number): number
+	local at = seconds % breath.Seconds
+	if at < breath.Inhale then
+		return (1 - math.cos(math.pi * at / breath.Inhale)) / 2
+	end
+	local out = (at - breath.Inhale) / (breath.Seconds - breath.Inhale)
+	return (1 + math.cos(math.pi * out)) / 2
+end
+
+-- The radius of the snore bubble of a sleeping body `seconds` into its breath: it grows as the
+-- creature breathes out, and bursts, as `snore` of creatures/gen/clips.py.
+function CreaturePose.snore(breath: Creature.Breath, seconds: number): number
+	local grown = (seconds % breath.Seconds - breath.Inhale)
+		/ (BURST * (breath.Seconds - breath.Inhale))
+	return if grown > 0 and grown <= 1 then breath.Bubble * grown else 0
 end
 
 -- The radius of the snore bubble `seconds` into the clip; 0 when there is none.

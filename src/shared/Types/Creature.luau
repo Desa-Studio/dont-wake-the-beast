@@ -34,6 +34,36 @@ export type Clip = {
 	read Bubble: { number },
 }
 
+-- How a sleeping body breathes: it grows and comes back, over and over, and nothing else moves.
+export type Breath = {
+	-- The whole breath, and how much of it is breathing in.
+	read Seconds: number,
+	read Inhale: number,
+	-- How much its height, and its width and length, grow at the top of the breath: shares of 1.
+	read Taller: number,
+	read Wider: number,
+	-- The radius the snore bubble grows to as it breathes out; 0 is no bubble.
+	read Bubble: number,
+}
+
+-- The body a creature sleeps in: one mesh in the pose of the real animal, drawn instead of the
+-- pieces, and one more with all that glows on it (spec 002, decision D121). The offsets are where
+-- the middle of each box is from the creature's origin.
+export type Asleep = {
+	read MeshId: string,
+	read Offset: Vector3,
+	read Size: Vector3,
+	-- Empty when nothing glows.
+	read GlowMeshId: string,
+	read GlowOffset: Vector3,
+	read GlowSize: Vector3,
+	read GlowLevel: number,
+	-- Where the snore bubble grows, from the creature's origin.
+	read Snout: Vector3,
+	-- One for Sleep and one for Stir.
+	read Breaths: { [string]: Breath },
+}
+
 export type Creature = {
 	-- The species id of Config/Beasts.
 	read Id: string,
@@ -55,6 +85,8 @@ export type Creature = {
 	read Bones: { Bone },
 	read Pieces: { Piece },
 	read Clips: { [string]: Clip },
+	-- Without it the creature sleeps with its pieces, moved by its clips Sleep and Stir.
+	read Asleep: Asleep?,
 }
 
 return nil

@@ -1,8 +1,9 @@
 --!strict
 -- CreatureTemplates: one template part per piece of every creature that has a model of its own,
--- made once from the meshes of Config/Creatures. CreatureDrawings clones them. Making a mesh
--- part yields, so a species has no templates for a moment after the client starts, and never if
--- one of its meshes fails: it is drawn with its blocks meanwhile.
+-- and those of its sleeping body if it has one, made once from the meshes of Config/Creatures.
+-- CreatureDrawings clones them. Making a mesh part yields, so a species has no templates for a
+-- moment after the client starts, and never if one of its meshes fails: it is drawn with its
+-- blocks meanwhile.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
@@ -21,9 +22,17 @@ export type Deps = {
 	read warn: ((message: string) -> ())?,
 }
 
-export type Templates = { pieces: { [string]: BasePart }, farSleep: BasePart, farStand: BasePart }
+-- `asleep` is the sleeping body, for a creature that has one, and `asleepGlow` what glows on it.
+export type Templates = {
+	pieces: { [string]: BasePart },
+	farSleep: BasePart,
+	farStand: BasePart,
+	asleep: BasePart?,
+	asleepGlow: BasePart?,
+}
 
 local FAR_SLEEP, FAR_STAND = "FarSleep", "FarStand"
+local SLEEP_BODY, SLEEP_GLOW = "SleepBody", "SleepGlow"
 local WHITE = Color3.new(1, 1, 1)
 
 local CreatureTemplates = {}
@@ -62,17 +71,31 @@ local function templateOf(creature: Creature, meshId: string, name: string, glow
 	return part
 end
 
+-- At level zero what glows does not glow in the game: it is drawn like any other piece.
+local function glowAt(level: number): number?
+	return if level > 0 then level else nil
+end
+
 local function templatesOf(creature: Creature): Templates
 	local pieces = {}
 	for _, piece in creature.Pieces do
-		-- At level zero a glow piece does not glow in the game: it is drawn like any other.
-		local glow = if piece.Glow and piece.GlowLevel > 0 then piece.GlowLevel else nil
+		local glow = if piece.Glow then glowAt(piece.GlowLevel) else nil
 		pieces[piece.Name] = templateOf(creature, piece.MeshId, piece.Name, glow)
+	end
+	local lying = creature.Asleep
+	local asleep: BasePart?, asleepGlow: BasePart? = nil, nil
+	if lying then
+		asleep = templateOf(creature, lying.MeshId, SLEEP_BODY, nil)
+		if lying.GlowMeshId ~= "" then
+			asleepGlow = templateOf(creature, lying.GlowMeshId, SLEEP_GLOW, glowAt(lying.GlowLevel))
+		end
 	end
 	return {
 		pieces = pieces,
 		farSleep = templateOf(creature, creature.FarSleepMeshId, FAR_SLEEP, nil),
 		farStand = templateOf(creature, creature.FarStandMeshId, FAR_STAND, nil),
+		asleep = asleep,
+		asleepGlow = asleepGlow,
 	}
 end
 

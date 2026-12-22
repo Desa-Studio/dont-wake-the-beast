@@ -5,7 +5,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
+local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -17,6 +19,7 @@ local BeastView = StarterPlayer.StarterPlayerScripts.Client.Controllers.BeastVie
 
 -- Required again in every test, after the modules are reset, so that each starts without drawings.
 local CreatureDrawings = require(BeastView.CreatureDrawings)
+local CreatureTemplates = require(BeastView.CreatureTemplates)
 local warnings: { string }
 local ready: { string }
 local failing: string?
@@ -26,6 +29,7 @@ local STUDS = FakeCreature.TextureId
 
 local function boot(maxAnimated: number?)
 	CreatureDrawings = require(BeastView.CreatureDrawings)
+	CreatureTemplates = require(BeastView.CreatureTemplates)
 	CreatureDrawings.configure({
 		creatures = creatures,
 		-- A mesh part, as the game makes: it is the only part that can wear a texture.
@@ -69,6 +73,20 @@ local function texturesOf(species: string): { [string]: string }
 		end
 	end
 	return textures
+end
+
+-- The templates of the one species there is.
+local function templates(): CreatureTemplates.Templates
+	return assert((CreatureTemplates.of("meadow_common")), "expected templates")
+end
+
+-- The sleeper with another value in one field of its sleeping body.
+local function sleeperWith(field: string, value: any): typeof(FakeSleeper)
+	-- Reason: the fake is read-only by type; a copy with another field is built loosely.
+	local copy: any, asleep: any = table.clone(FakeSleeper), table.clone(FakeSleeper.Asleep :: any)
+	asleep[field] = value
+	copy.Asleep = asleep
+	return copy
 end
 
 beforeEach(function()
@@ -146,5 +164,60 @@ describe("CreatureDrawings textures", function()
 			FarStand = STUDS,
 		})
 		expect(texturesOf("meadow_rare")).toEqual(BARE)
+	end)
+end)
+
+describe("CreatureTemplates of a sleeping body", function()
+	it("makes the sleeping body and its glow, the glow in neon at its level", function()
+		creatures = { meadow_common = FakeSleeper }
+		boot()
+		local body = assert(templates().asleep, "expected a sleeping body")
+		local glow = assert(templates().asleepGlow, "expected its glow")
+		expect(body.Name).toBe("SleepBody")
+		expect(body.Material).toBe(CreatureView.Material)
+		expect((body :: MeshPart).TextureID).toBe(STUDS)
+		expect(glow.Name).toBe("SleepGlow")
+		expect(glow.Material).toBe(Enum.Material.Neon)
+		expect(glow.Color.R).toBeCloseTo(0.5, 2)
+		expect(glow.Color.G).toBeCloseTo(0.5, 2)
+		expect(glow.Color.B).toBeCloseTo(0.5, 2)
+		expect((glow :: MeshPart).TextureID).toBe("")
+		for _, part in { body, glow } do
+			expect(part.Anchored).toBe(true)
+			expect(part.CanCollide or part.CanTouch or part.CanQuery).toBe(false)
+		end
+	end)
+
+	it("draws a sleeping glow at level zero without neon, as any other piece", function()
+		creatures = { meadow_common = sleeperWith("GlowLevel", 0) }
+		boot()
+		local glow = assert(templates().asleepGlow, "expected its glow")
+		expect(glow.Material).toBe(CreatureView.Material)
+		expect((glow :: MeshPart).TextureID).toBe(STUDS)
+	end)
+
+	it("makes no glow for a sleeping body that does not glow", function()
+		creatures = { meadow_common = sleeperWith("GlowMeshId", "") }
+		boot()
+		expect(templates().asleep).never.toBeNil()
+		expect(templates().asleepGlow).toBeNil()
+	end)
+
+	it("leaves a species whose sleeping glow mesh fails without templates, and says so", function()
+		creatures = { meadow_common = FakeSleeper }
+		failing = "mesh://SleepGlow"
+		boot()
+		expect(CreatureTemplates.has("meadow_common")).toBe(false)
+		expect(ready).toEqual({})
+		expect(#warnings).toBe(1)
+		expect((string.find(warnings[1], "meadow_common", 1, true))).never.toBeNil()
+	end)
+end)
+
+describe("CreatureTemplates of a creature that sleeps with its pieces", function()
+	it("makes no sleeping body for a creature without one", function()
+		boot()
+		expect(templates().asleep).toBeNil()
+		expect(templates().asleepGlow).toBeNil()
 	end)
 end)
