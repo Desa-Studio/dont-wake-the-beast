@@ -10,10 +10,14 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from .fiche import Fiche, Vec3, Volume
+
+if TYPE_CHECKING:
+    from .grid import Grid
 
 
 @dataclass(frozen=True)
@@ -123,8 +127,8 @@ def _reach(volume: Volume) -> tuple[np.ndarray, float]:
     return (a + b) / 2.0, radius + float(np.linalg.norm(b - a)) / 2.0
 
 
-def centres(made: Sculpt) -> np.ndarray:
-    """The centre of every cell of the grid, in studs: an array of shape (nx, ny, nz, 3)."""
+def centres(made: Sculpt | Grid) -> np.ndarray:
+    """The centre of every cell of a sculpt or of its grid, in studs: an array of shape (nx, ny, nz, 3)."""
     shape = made.occ.shape
     axes = [(np.arange(shape[i]) + 0.5 - made.origin[i]) * made.studs_per_brick for i in range(3)]
     return np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1)

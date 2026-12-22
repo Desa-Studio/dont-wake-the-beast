@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from . import sculpt, smooth
+from . import mesh, sculpt, smooth
 from .fiche import AXES, EYES, Asleep, Bend, Bone, Fiche, Vec3, Volume
 from .fiche import GROUND as fiches_ground
 from .fiche import SLEEP_BODY, SLEEP_GLOW
@@ -42,6 +42,7 @@ class Lying:
     glow: smooth.Shell | None  # what glows, apart; None when nothing does
     far: smooth.Shell  # the whole of it, with cells `coarse` times bigger
     grid: Grid  # its cells of the near level; its bones are the joints
+    bone: np.ndarray  # for every cell of `grid`, the index in `fiche.bones` of what it hangs from awake
     snout: Vec3 | None  # where the posture leaves the point `snout` of the fiche
     sunk: float  # the share of its cells the ground cut away, from 0 to 1, counted on far cells
     adrift: int  # cells of the near level in the groups that do not reach the ground
@@ -151,20 +152,24 @@ def _shell(rigged: Fiche, grid: Grid, mask: np.ndarray, moves: dict[str, np.ndar
 def lie(fiche: Fiche, coarse: int) -> Lying:
     """The creature of a fiche lying asleep, near and far; the far cells are `coarse` times bigger.
 
-    `mesh.EmptyPiece` when the posture leaves nothing of it over the ground, or nothing that does
-    not glow.
+    `mesh.EmptyPiece`, which says what to raise, when the posture leaves nothing of it over the
+    ground, or nothing that does not glow.
     """
     rigged, moves = rig(fiche), matrices(fiche)
     made = sculpt.sculpt(rigged, pose=moves, ground=GROUND)
     grid = painted(rigged, made)
-    # What glows is told by the bone each volume hangs from awake: the joints do not say it.
-    glowing = {bone.name for bone in fiche.bones if bone.glow}
-    lit = np.asarray([volume.bone in glowing for volume in _shown(fiche)] + [False])
-    glows = grid.occ & lit[made.owner]
+    # What glows is told by the bone each volume hangs from awake: the joints do not say it. The
+    # ground, which cuts, owns no cell.
+    awake = np.asarray([fiche.bone_index(volume.bone) for volume in _shown(fiche)], dtype=np.uint8)[made.owner]
+    glows = grid.occ & np.asarray([bone.glow for bone in fiche.bones])[awake]
+    far_grid = painted(rigged, sculpt.sculpt(rigged, pose=moves, coarse=coarse, ground=GROUND))
+    if not (grid.occ & ~glows).any() or not far_grid.occ.any():
+        root = next(joint.name for joint in _skeleton(fiche).joints if joint.parent is None)
+        left = "only what glows of it" if glows.any() else "nothing of it"
+        raise mesh.EmptyPiece(f"[asleep] leaves {left} over the ground: raise the `ty` of its root joint, {root}")
     body = _shell(rigged, grid, grid.occ & ~glows, moves)
     glow = _shell(rigged, grid, glows, moves) if glows.any() else None
 
-    far_grid = painted(rigged, sculpt.sculpt(rigged, pose=moves, coarse=coarse, ground=GROUND))
     far = _shell(rigged, far_grid, far_grid.occ, moves)
 
     # What the ground cut is counted on the creature sculpted once more without it, with far
@@ -184,6 +189,7 @@ def lie(fiche: Fiche, coarse: int) -> Lying:
         glow=glow,
         far=far,
         grid=grid,
+        bone=awake,
         snout=snout,
         sunk=float(under.sum() / whole.occ.sum()),
         adrift=int(grid.occ.sum() - _grounded(grid.occ).sum()),

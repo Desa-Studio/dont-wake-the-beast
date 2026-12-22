@@ -420,9 +420,32 @@ class Lie(unittest.TestCase):
         self.assertGreater(int(cells.sum()), 0)
         self.assertEqual(lying.adrift, int(cells.sum()))
 
-    def test_a_creature_wholly_under_the_ground_is_no_creature(self):
-        with self.assertRaises(mesh.EmptyPiece):
+    def test_a_creature_wholly_under_the_ground_is_told_what_to_raise(self):
+        with self.assertRaises(mesh.EmptyPiece) as raised:
             asleep.lie(posed(Trunk="ty = -10.0"), FAR)
+        self.assertIn("[asleep] leaves nothing of it over the ground", str(raised.exception))
+        self.assertIn("raise the `ty` of its root joint, Trunk", str(raised.exception))
+
+    def test_a_creature_with_only_its_glow_over_the_ground_is_told_what_to_raise(self):
+        # A spark two studs over the head is the only thing left when the rest goes under.
+        fiche = quadruped(glowing(text=SKELETON + "\n[asleep.pose.Trunk]\nty = -2.5\n"))
+        volumes = [replace(v, a=(0.0, 3.9, -1.3)) if v.name == "spark" else v for v in fiche.volumes]
+        with self.assertRaises(mesh.EmptyPiece) as raised:
+            asleep.lie(replace(fiche, volumes=tuple(volumes)), FAR)
+        self.assertIn("[asleep] leaves only what glows of it over the ground", str(raised.exception))
+        self.assertIn("raise the `ty` of its root joint, Trunk", str(raised.exception))
+
+    def test_every_cell_says_the_bone_it_hangs_from_awake(self):
+        fiche = quadruped(glowing(text=ASLEEP))
+        lying = asleep.lie(fiche, FAR)
+        self.assertEqual(lying.bone.shape, lying.grid.occ.shape)
+        found = {fiche.bones[index].name for index in np.unique(lying.bone[lying.grid.occ])}
+        self.assertEqual(found, {bone.name for bone in fiche.bones})
+        # The spark and the head hang from one joint, and are told apart by their bones.
+        joint = lying.grid.bone == lying.grid.bones.index("Head")
+        for name in ("Head", "Spark"):
+            cells = lying.grid.occ & (lying.bone == fiche.bone_index(name))
+            self.assertTrue(cells.any() and joint[cells].all(), name)
 
 
 if __name__ == "__main__":

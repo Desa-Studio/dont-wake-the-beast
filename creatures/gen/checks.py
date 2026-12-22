@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from . import fiche as fiches
-from . import mesh, pipeline, reduce
+from . import clips, mesh, pipeline, reduce, sculpt
 
 # The most triangles of any creature: its near pieces together, and each of its far meshes. Not
 # measured on a phone (decision D109 of spec 002). A creature has a ceiling of its own under them.
@@ -110,6 +110,64 @@ def check(build: pipeline.Build, reduced: reduce.Reduced) -> list[Problem]:
                                  f"is {rests:g}, and the least is {MIN_REST_SHARE:g}"))  # fmt: skip
     if build.removed:
         found.append(Problem("loose_bricks", build.removed, 0, f"{build.removed} loose cells were taken away"))
+    return found
+
+
+def _middle(points: np.ndarray) -> np.ndarray | None:
+    """The middle of the box of those points that are not under the ground; None when all are."""
+    shown = points[points[:, 1] >= 0.0]
+    return (shown.min(axis=0) + shown.max(axis=0)) / 2.0 if len(shown) else None
+
+
+def swap(build: pipeline.Build) -> tuple[float, np.ndarray | None]:
+    """How far the pieces are from the sleeping body in the frame they take its place, in studs.
+
+    The pieces are where the first key of Awake puts them. First, how much higher their highest
+    point is than the one of the sleeping body, on the unreduced shells. Then where the middle of
+    their head is, seen from the middle of the head asleep: (x, y, z), or None when there is no
+    head over the ground in one of the two. The middle is that of the box of the centres of the
+    cells of the bone Head, without the ones under the ground, which nobody sees.
+    """
+    fiche, lying = build.fiche, build.lying
+    moves = clips.pose_at(fiche, build.clips["Awake"], 0.0)
+
+    def moved(bone: str, points: np.ndarray) -> np.ndarray:
+        return points @ moves[bone][:3, :3].T + moves[bone][:3, 3]
+
+    top = max(float(moved(piece.name, piece.shell.positions + np.asarray(piece.pivot))[:, 1].max())
+              for piece in build.pieces)  # fmt: skip
+    slept = max(float(made.positions[:, 1].max()) for made in (lying.body, lying.glow) if made is not None)
+    apart = None
+    if "Head" in build.grid.bones:
+        head = fiche.bone_index("Head")
+        rises = _middle(moved("Head", sculpt.centres(build.grid)[build.grid.occ & (build.grid.bone == head)]))
+        lies = _middle(sculpt.centres(lying.grid)[lying.grid.occ & (lying.bone == head)])
+        if rises is not None and lies is not None:
+            apart = rises - lies
+    return top - slept, apart
+
+
+def notices(build: pipeline.Build) -> list[str]:
+    """What a person writing the sleep of a creature should know, and is no problem of it."""
+    fiche, lying = build.fiche, build.lying
+    if lying is None:
+        return [f"{fiche.id} has no sleeping body yet: it needs its `[asleep]` before it is approved"]
+    found = []
+    if not _posture(fiche.asleep):
+        found.append(f"{fiche.id}: its `[asleep]` bends no joint, so its sleeping body is the standing one: "
+                     "write its posture in `[asleep.pose.<Joint>]`")  # fmt: skip
+    glowing = [bone.name for bone in fiche.bones if bone.glow and bone.name != fiches.EYES]
+    if glowing and lying.glow is None:
+        found.append(f"{fiche.id}: awake it glows ({', '.join(glowing)}), and nothing of it glows asleep: "
+                     "its posture leaves that under the ground or inside the body")  # fmt: skip
+    higher, apart = swap(build)
+    said = (f"{fiche.id}: when its pieces take the place of the sleeping body, their highest point is "
+            f"{abs(higher):.2f} studs {'under' if higher < 0 else 'over'} that of the sleeping body")  # fmt: skip
+    if apart is not None:
+        x, y, z = apart
+        said += (f", and the middle of the head {np.linalg.norm(apart):.2f} studs from where it slept "
+                 f"(x {x:+.2f}, y {y:+.2f}, z {z:+.2f})")  # fmt: skip
+    found.append(f"{said}; `[sleep_pose]` moves them")
     return found
 
 

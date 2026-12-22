@@ -142,6 +142,19 @@ class Cli(unittest.TestCase):
         # It is no problem of the creature: until it is approved it may go without.
         self.assertIn("test_beast: no problems", printed)
 
+    def test_check_prints_the_notices_and_they_do_not_fail_it(self):
+        code, printed = self.run_cli("check", "test_beast")
+        self.assertEqual(code, 0, printed)
+        self.assertEqual(sum("take the place" in line for line in printed.splitlines()), 1, printed)
+        self.assertIn("test_beast: no problems", printed)
+
+    def test_a_body_let_down_under_the_ground_is_told_in_a_line(self):
+        self.write(ASLEEP.replace("ty = -0.65", "ty = -10.0"))
+        code, printed = self.run_cli("check", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertOneLine(printed)
+        self.assertIn("test_beast: [asleep] leaves nothing of it over the ground", printed)
+
     def test_check_exits_one_and_prints_the_problem(self):
         self.write(TOO_SMALL)
         code, printed = self.run_cli("check", "test_beast")

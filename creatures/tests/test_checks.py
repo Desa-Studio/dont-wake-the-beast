@@ -298,6 +298,84 @@ class Check(unittest.TestCase):
             self.assertNotIn("brick", message, rule)
 
 
+# ASLEEP with its skeleton and no posture, and pieces that rise from where they stand.
+STILL = ASLEEP.split("\n[asleep.pose.")[0].replace('sleep = "curl"', 'sleep = "standing"')
+
+
+def told(text: str) -> list[str]:
+    """What `check` says of a fiche besides its problems."""
+    return checks.notices(pipeline.build(quadruped(text)))
+
+
+class Notices(unittest.TestCase):
+    def swap(self, text: str) -> str:
+        """The notice of how far the pieces are from the sleeping body when they take its place."""
+        found = [line for line in told(text) if "take the place" in line]
+        self.assertEqual(len(found), 1, found)
+        return found[0]
+
+    def test_a_creature_without_a_sleeping_body_is_told_only_that(self):
+        said = "test_beast has no sleeping body yet: it needs its `[asleep]` before it is approved"
+        self.assertEqual(told(VALID), [said])
+
+    def test_the_swap_is_measured_between_the_pieces_and_the_sleeping_body(self):
+        # With nothing turned asleep nor as it rises, the two are the standing creature.
+        rising = "\n[sleep_pose.Body]\nty = {}\n\n[sleep_pose.Head]\ntz = {}\n"
+        with self.subTest("in the same place"):
+            higher, apart = checks.swap(pipeline.build(quadruped(STILL + rising.format("0.0", "0.0"))))
+            self.assertAlmostEqual(higher, 0.0, places=5)
+            self.assertTrue(np.allclose(apart, 0.0, atol=1e-5), apart)
+        with self.subTest("the body higher, and the head further back on it"):
+            text = STILL + rising.format("0.5", "0.25")
+            higher, apart = checks.swap(pipeline.build(quadruped(text)))
+            self.assertAlmostEqual(higher, 0.5, places=5)
+            self.assertTrue(np.allclose(apart, (0.0, 0.5, 0.25), atol=1e-5), apart)
+            said = self.swap(text)
+            self.assertIn("their highest point is 0.50 studs over that of the sleeping body", said)
+            self.assertIn("0.56 studs from where it slept (x +0.00, y +0.50, z +0.25)", said)
+
+    def test_what_is_under_the_ground_does_not_count_for_the_swap(self):
+        # The pieces as deep as the sleeping body, six whole cells: what the ground hides is no distance.
+        text = STILL + "\n[sleep_pose.Body]\nty = -1.125\n\n[sleep_pose.Head]\nrx = 0.0\n"
+        text += "\n[asleep.pose.Trunk]\nty = -1.125\n"
+        higher, apart = checks.swap(pipeline.build(quadruped(text)))
+        self.assertAlmostEqual(higher, 0.0, places=5)
+        self.assertTrue(np.allclose(apart, 0.0, atol=1e-5), apart)
+
+    def test_a_head_under_the_ground_leaves_only_the_height(self):
+        said = self.swap(ASLEEP + "\n[sleep_pose.Body]\nty = 0.0\n\n[sleep_pose.Head]\nty = -5.0\n")
+        self.assertIn("their highest point is", said)
+        self.assertNotIn("head", said)
+
+    def test_a_glow_lost_asleep_is_told(self):
+        lost = "nothing of it glows asleep"
+        with self.subTest("the spark is under the ground"):
+            text = glowing(text=ASLEEP)
+            spark = text.index('[[volume]]\nname = "spark"')
+            text = text[:spark] + text[spark:].replace('asleep = "Head"', 'asleep = "Spark"', 1)
+            text += (
+                '\n[[asleep.joint]]\nname = "Spark"\nparent = "Head"\npivot = [0.0, 1.8, -1.3]\n'
+                "\n[asleep.pose.Spark]\nty = -5.0\n"
+            )
+            said = [line for line in told(text) if lost in line]
+            self.assertEqual(len(said), 1, said)
+            self.assertIn("Spark", said[0])
+        with self.subTest("it still glows"):
+            self.assertFalse(any(lost in line for line in told(glowing(text=ASLEEP))))
+        with self.subTest("only its eyes glow awake"):
+            spark = '\n[materials.spark]\nmain = "#FFCC00"\nglow = true\n\n[[bone]]'
+            self.assertFalse(any(lost in line for line in told(ASLEEP.replace("\n[[bone]]", spark, 1) + EYES)))
+
+    def test_a_skeleton_without_a_posture_is_told(self):
+        def count(text: str) -> int:
+            return sum("its sleeping body is the standing one" in line for line in told(text))
+
+        self.assertEqual(count(STILL), 1)
+        # A table that turns nothing is no posture either.
+        self.assertEqual(count(STILL + "\n[asleep.pose.Trunk]\nrx = 0.0\n"), 1)
+        self.assertEqual(count(ASLEEP), 0)
+
+
 class Identity(unittest.TestCase):
     def test_identity_is_stable_and_changes_with_a_brick(self):
         first = checks.identity(pipeline.build(quadruped()))

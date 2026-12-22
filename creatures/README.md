@@ -63,6 +63,18 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 
   `silhouette` y `preview` la pintan igualmente, dormida con sus piezas. `approve` se niega: una
   criatura se aprueba viendo cómo duerme de verdad, y eso es su cuerpo dormido.
+- Con `[asleep]`, `check` avisa de lo que ayuda a escribir la postura. Ninguno de estos avisos
+  cuenta como fallo:
+  - Cuánto saltan las piezas al ocupar el sitio del cuerpo dormido, en la primera clave de `Awake`:
+    la diferencia de altura entre los puntos más altos, y la distancia entre los centros de la caja
+    de la cabeza (las celdas del hueso `Head` que no quedan bajo el suelo). Entre paréntesis dice
+    dónde está la cabeza de las piezas respecto a la dormida, en los ejes de la ficha: es lo que
+    hay que quitarle con `tx`, `ty` y `tz`, que además giran con el cuerpo. Mide sitio y no giro: dos cabezas centradas igual pueden
+    mirar a otro lado. Siempre sale.
+  - La criatura brilla despierta, sin contar los ojos, y dormida no brilla nada.
+  - Hay articulaciones y ninguna postura: el cuerpo dormido sería el de pie.
+- Si la postura baja tanto a la bestia que no queda nada sobre el suelo, o solo lo que brilla, toda
+  orden se niega y dice que hay que subir el `ty` de la articulación raíz.
 - Toda orden construye antes la criatura desde su ficha, que es lo lento: `check` con la
   Snorehorn tarda unos 45 segundos sin cuerpo dormido y algo más de un minuto con él.
 - `silhouette` y `preview` escriben en una carpeta nueva, `out/<id>/v01`, `v02`…, y la anterior

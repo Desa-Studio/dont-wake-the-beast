@@ -242,8 +242,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         print(f"{creature}: {problem.rule}: {problem.message}")
 
     if args.command == "check":
-        if build.lying is None:
-            print(f"{creature} has no sleeping body yet: it needs its `[asleep]` before it is approved")
+        for notice in checks.notices(build):
+            print(notice)
         changed, pending = checks.regressions(root / "approved", root / "fichas") if args.all else ([], [])
         for other in changed:
             print(f"{other} is no longer what was approved: its fiche or the generator changed")
