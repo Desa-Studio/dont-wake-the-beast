@@ -1,8 +1,9 @@
 --!strict
 -- CartHud: the player's cart on the HUD (decision D77). While it is out, the bar of its cage hangs
 -- under the Sleep bars, on the clock shared with the server, and turns to danger when little is
--- left. Broken, a bar fills in its place until the cart is back. At home, a button at the left edge
--- takes the cart out, parks it or repairs it for coins. Without a cart it shows nothing.
+-- left. Broken, a bar fills in its place until the cart is back. At home, a button under that of the
+-- shop, away from the thumb that moves the player, takes the cart out, parks it or repairs it for
+-- coins; on a phone, a tile. Without a cart it shows nothing.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -21,6 +22,7 @@ local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 type CartView = CartTypes.CartView
@@ -30,6 +32,9 @@ type Offer = "take" | "park" | "repair"
 
 local NAME = "CartHud"
 local ICON = "Cart"
+-- A hammer, so that on a phone the price alone says what it is for.
+local REPAIR_ICON = "InstantRepair"
+local REPAIR = "RepairButton"
 local BROKE_TEXT = "Your cart broke!"
 local HOME_TEXT = "Go home to fix it"
 local PLACE = Theme.Cart
@@ -80,11 +85,9 @@ local function buildRow(root: Frame, name: string, trove: Packages.Trove): Row
 	return { frame = frame, bar = bar }
 end
 
--- The place of the buttons at the left edge, which pulses, and its holder, which pops in.
+-- The place of the buttons, which pulses, and its holder, which pops in.
 local function buildSlot(root: Frame): (Frame, UIScale, Frame, UIScale)
 	local slot = Layers.frame("Buttons", root)
-	slot.AnchorPoint = Vector2.new(0, 1)
-	slot.Size = UDim2.fromOffset(PLACE.Button.X, PLACE.Button.Y)
 	slot.Visible = false
 	local pulse = Instance.new("UIScale")
 	pulse.Name = "Pulse"
@@ -102,13 +105,13 @@ local function buildButton(
 	trove: Packages.Trove,
 	onPress: () -> ()
 ): Button.Handle
+	local icon = if name == REPAIR then REPAIR_ICON else ICON
 	local button = Button.new(
 		holder,
-		{ text = "", theme = "green", style = "Stud", icon = ICON, onActivated = onPress }
+		{ text = "", theme = "green", style = "Stud", icon = icon, onActivated = onPress }
 	)
 	Layers.own(trove, button)
 	button.instance.Name = name
-	button.instance.Size = UDim2.fromOffset(PLACE.Button.X, PLACE.Button.Y)
 	button.instance.Visible = false
 	return button
 end
@@ -136,7 +139,7 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 		countdown = countdown,
 		home = home,
 		cart = cart,
-		repair = buildButton(holder, "RepairButton", trove, controls.repair),
+		repair = buildButton(holder, REPAIR, trove, controls.repair),
 		slot = slot,
 		pop = pop,
 		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
@@ -170,6 +173,13 @@ local function showBars(view: View, cart: CartView?, cage: number, now: number)
 	end
 end
 
+-- What repairing `cart` costs.
+local function priceOf(cart: CartView): number
+	-- Reason: a cart newer than this client's Config has no row, and then no price to show.
+	local row: Carts.CartRow? = Carts.Carts[cart.index]
+	return if row then row.RepairPrice else 0
+end
+
 -- What the button offers for `cart` to a player who is home; nothing without a cart.
 local function offerOf(cart: CartView?): Offer?
 	if cart == nil then
@@ -178,7 +188,29 @@ local function offerOf(cart: CartView?): Offer?
 	return if cart.mode == "broken" then "repair" elseif cart.mode == "out" then "park" else "take"
 end
 
--- Shows `offer` at the left edge, or hides the buttons; an offer that appears pops in, and one that
+-- What the buttons say for `cart`, which a tile says in a word or a price beside its icon.
+local function writeButtons(view: View, cart: CartView, compact: boolean)
+	local verb = if cart.mode == "out" then "Park" else "Take"
+	view.cart.setText(if compact then verb else `{verb} cart`)
+	local price = Format.thousands(priceOf(cart))
+	view.repair.setText(if compact then price else `Repair ({price})`)
+end
+
+-- Puts the buttons in their place of `layer`.
+local function arrange(view: View, layer: Instance, compact: boolean)
+	ShopButton.under(
+		view.slot,
+		layer,
+		if compact then Theme.Compact.CartRow else PLACE.ButtonsRow,
+		PLACE.Button
+	)
+	for _, button in { view.cart, view.repair } do
+		button.setTile(compact)
+		button.instance.Size = UDim2.fromScale(1, 1)
+	end
+end
+
+-- Shows `offer` in the place of the buttons, or hides them; an offer that appears pops in, and one that
 -- the player can take up pulses, but for parking, which is no invitation.
 local function showOffer(view: View, offer: Offer?, ready: boolean)
 	view.slot.Visible = offer ~= nil
@@ -208,13 +240,9 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 
 	local ready = #ctx.TripControls.cargo() == 0
 	if cart then
-		view.cart.setText(if cart.mode == "out" then "Park cart" else "Take cart")
-		-- Reason: a cart newer than this client's Config has no row, and then no price to show.
-		local row: Carts.CartRow? = Carts.Carts[cart.index]
-		local price = if row then row.RepairPrice else 0
-		view.repair.setText(`Repair ({Format.thousands(price)})`)
+		writeButtons(view, cart, compact)
 		if cart.mode == "broken" then
-			ready = ctx.EconomyControls.coins() >= price
+			ready = ctx.EconomyControls.coins() >= priceOf(cart)
 		end
 	end
 	showOffer(view, if OwnPlot.isHome(ctx) then offerOf(cart) else nil, ready)
@@ -237,10 +265,9 @@ function CartHud.build(parent: Instance, ctx: ClientContext): ClientContext.Scre
 	local function look()
 		refresh(view, ctx, if serverTime then serverTime() else 0, HudLayout.isCompact(parent))
 	end
-	-- Over the thumbstick, which is lower on a phone.
 	HudLayout.follow(parent, trove, function(compact: boolean)
-		local bottom = if compact then Theme.Compact.CartBottom else PLACE.ButtonsBottom
-		view.slot.Position = UDim2.new(0, PLACE.Margin, 1, -bottom)
+		arrange(view, parent, compact)
+		look()
 	end)
 	trove:Connect(ctx.CartControls.Changed, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)

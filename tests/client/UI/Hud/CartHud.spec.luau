@@ -196,6 +196,26 @@ describe("CartHud of a broken cart", function()
 	end)
 end)
 
+describe("CartHud on a phone", function()
+	it("folds to a tile that says it in a word or a price", function()
+		screen.destroy()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		task.wait()
+		screen = require(UI.Hud.CartHud).build(layer, ctx)
+		harness.ownPosition = ON_PLOT
+		pushState({ plot = 1, cart = cart("out", 0) })
+		local out = Probe.buttonText(screen.instance, "CartButton")
+		pushState({ cart = cart("parked", 0) })
+		local parked = Probe.buttonText(screen.instance, "CartButton")
+		pushState({ cart = cart("broken", 0) })
+
+		expect({ out, parked }).toEqual({ "Park", "Take" })
+		expect(Probe.buttonText(screen.instance, "RepairButton")).toBe("7,500")
+	end)
+end)
+
 describe("CartHud upkeep", function()
 	it("lets go of its pulse when the screen closes", function()
 		local Motion = require(UI.Motion)

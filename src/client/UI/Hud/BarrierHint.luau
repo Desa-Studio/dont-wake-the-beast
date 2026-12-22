@@ -1,8 +1,9 @@
 --!strict
 -- BarrierHint: the price of the biome behind the closed barrier the player walks up to (decision
 -- D78), under whatever hangs from the top center of the HUD; on a phone, where that is the character
--- and Calm, in the place of the cart button, which only shows at home. It is a button that opens the biomes
--- panel, where the biome is bought; it pops in when the barrier is near and pulses while it shows.
+-- and Calm, a tile with a lock and the price in the place of the cart button, which only shows at
+-- home. It is a button that opens the biomes panel, where the biome is bought; it pops in when the
+-- barrier is near and pulses while it shows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -18,6 +19,7 @@ local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -38,6 +40,8 @@ type View = {
 	pop: UIScale,
 	popIn: Tween,
 	biome: string?,
+	-- Whether it is a tile now, or nil before it has a place.
+	tile: boolean?,
 	stopPulse: (() -> ())?,
 }
 
@@ -93,7 +97,6 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 	})
 	Layers.own(trove, button)
 	button.instance.Name = "HintButton"
-	button.instance.Size = UDim2.fromScale(1, 1)
 	return {
 		root = root,
 		button = button,
@@ -101,22 +104,33 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 		pop = pop,
 		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
 		biome = nil,
+		tile = nil,
 		stopPulse = nil,
 	}
 end
 
--- Puts the hint `top` px from the top of the HUD or, on a phone, in the place of the cart button.
-local function arrange(view: View, compact: boolean, top: number)
-	local size = if compact then PLACE.Button else PLACE.Hint
-	view.root.Size = UDim2.fromOffset(size.X, size.Y)
-	view.root.AnchorPoint = if compact then Vector2.new(0, 1) else Vector2.new(0.5, 0)
-	view.root.Position = if compact
-		then UDim2.new(0, PLACE.Margin, 1, -Theme.Compact.CartBottom)
-		else UDim2.new(0.5, 0, 0, top)
+-- Puts the hint `top` px from the top of `layer` or, on a phone, in the place of the cart button.
+local function arrange(view: View, layer: Instance, compact: boolean, top: number)
+	if compact ~= view.tile then
+		view.tile = compact
+		view.button.setTile(compact)
+		view.button.instance.Size = UDim2.fromScale(1, 1)
+	end
+	if compact then
+		ShopButton.under(view.root, layer, Theme.Compact.CartRow, PLACE.Hint)
+		return
+	end
+	view.root.Size = UDim2.fromOffset(PLACE.Hint.X, PLACE.Hint.Y)
+	view.root.AnchorPoint = Vector2.new(0.5, 0)
+	view.root.Position = UDim2.new(0.5, 0, 0, top)
 end
 
 -- Shows the price of `biome`, or hides the hint.
 local function show(view: View, biome: string?)
+	if biome then
+		local price = Format.thousands(BiomePrices[biome])
+		view.button.setText(if view.tile then price else `Unlock {biome} for {price} coins`)
+	end
 	if biome == view.biome then
 		return
 	end
@@ -124,7 +138,6 @@ local function show(view: View, biome: string?)
 	view.root.Visible = biome ~= nil
 	Pulse.toggle(view, view.pulse, biome ~= nil)
 	if biome then
-		view.button.setText(`Unlock {biome} for {Format.thousands(BiomePrices[biome])} coins`)
 		view.pop.Scale = TIMING.Toast.InScale
 		view.popIn:Play()
 	end
@@ -140,7 +153,7 @@ function BarrierHint.build(parent: Instance, ctx: ClientContext): ClientContext.
 	end)
 	local function look()
 		local compact = HudLayout.isCompact(parent)
-		arrange(view, compact, HudLayout.underCart(ctx, compact))
+		arrange(view, parent, compact, HudLayout.underCart(ctx, compact))
 		show(view, closedNear(ctx, all))
 	end
 	trove:Connect(ctx.BiomeControls.Changed, look)
