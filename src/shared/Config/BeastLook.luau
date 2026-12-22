@@ -1,7 +1,7 @@
 --!strict
 -- BeastLook: how the client draws a beast, in studs: the look of each species (SpeciesLooks) and of
--- each mutation around the server's body, where it sits in its carrier's arms and
--- how it moves and shows on the trip.
+-- each mutation around the server's body, how its carrier holds it and how it moves and shows on
+-- the trip.
 local BlockTypes = require(script.Parent.Parent.Types.Block)
 local SpeciesLooks = require(script.Parent.SpeciesLooks)
 
@@ -16,6 +16,23 @@ export type MutationLook = { read Accent: Color3 }
 -- The neon band round the body of a beast with a mutation: how far it stands out of the body on
 -- each side and how wide it is along the body.
 export type MutationBand = { read Thickness: number, read Width: number }
+
+-- How a carried beast is held (decision D100), from the middle of its carrier: it lies across the
+-- chest, on the forearms, with both hands under its belly.
+export type HoldLook = {
+	-- From the middle of the carrier to the front of their chest, and how far into it the side of the
+	-- beast goes.
+	read BodyDepth: number,
+	read Overlap: number,
+	-- How high its belly is, and the hands under it.
+	read Forearm: number,
+	-- How far each hand is to its side, and in front.
+	read HandSpread: number,
+	read HandDepth: number,
+	-- How long a hand takes to follow the chest. With any time at all it slides on the beast at
+	-- every step: 0.7 studs with 0.1 seconds, 0.1 with none.
+	read SmoothTime: number,
+}
 
 export type BeastLookConfig = {
 	-- The look of a species that has no entry in `Species`.
@@ -37,13 +54,10 @@ export type BeastLookConfig = {
 	read LabelStrokeThickness: number,
 	-- How often the client looks again at where the beasts are and which one is in reach.
 	read ViewCheckSeconds: number,
-	-- Where a carried beast sits, from its carrier's root part: up at the chest, in front.
-	read CarryOffset: Vector3,
-	-- The room a beast is drawn in in the arms, in studs: a bigger one is drawn smaller, so its
-	-- carrier sees where they go. And how far from the carrier's middle the near end
-	-- of one of those stays.
+	read Hold: HoldLook,
+	-- The room a beast is drawn in in the arms, in studs, X and Z along the beast's own: a bigger one
+	-- is drawn smaller, so that two arms can hold it and its carrier sees where they go.
 	read CarryRoom: Vector3,
-	read CarryGap: number,
 	-- How far a new place of a loose beast may be for its drawing to glide there: farther than a
 	-- running beast gets between two of them, it was put down somewhere else.
 	read GlideStuds: number,
@@ -143,9 +157,15 @@ local BeastLook: BeastLookConfig = table.freeze({
 	LabelStroke = Color3.fromRGB(12, 20, 26),
 	LabelStrokeThickness = 2,
 	ViewCheckSeconds = 0.25,
-	CarryOffset = Vector3.new(0, 0.5, -3),
-	CarryRoom = Vector3.new(6, 5, 8),
-	CarryGap = 0.8,
+	Hold = table.freeze({
+		BodyDepth = 0.5,
+		Overlap = 0.3,
+		Forearm = -0.2,
+		HandSpread = 1.1,
+		HandDepth = 1.4,
+		SmoothTime = 0,
+	}),
+	CarryRoom = Vector3.new(4.2, 2.8, 6.5),
 	GlideStuds = 8,
 	WritheDegrees = 12,
 	WritheSpeed = 8,

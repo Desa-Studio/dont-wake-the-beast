@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local HoldRules = require(ReplicatedStorage.Shared.Rules.HoldRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -16,6 +18,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local CARRIER = 8000000002
+-- How far a breath may move the side of a beast.
+local BREATH_STUDS = 0.05
 
 local harness: ClientHarness.Harness
 
@@ -34,6 +38,10 @@ local function drawingOf(model: Model): Model?
 	return if drawing and drawing:IsA("Model") then drawing else nil
 end
 
+local function rootOf(): BasePart
+	return assert(harness.roots[CARRIER], "expected the carrier to have a character")
+end
+
 -- A beast that `CARRIER` carries, standing with it at `position`.
 local function carried(position: Vector3): (Model, BasePart)
 	local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
@@ -43,19 +51,48 @@ local function carried(position: Vector3): (Model, BasePart)
 	return model, root
 end
 
+-- The least and the greatest corners of the parts of `drawing` that show, along the axes of the world.
+local function cornersOf(drawing: Model): (Vector3, Vector3)
+	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, part in drawing:GetDescendants() do
+		if part:IsA("BasePart") and part.Transparency < 1 then
+			for _, x in { -0.5, 0.5 } do
+				for _, y in { -0.5, 0.5 } do
+					for _, z in { -0.5, 0.5 } do
+						local corner = part.CFrame * (part.Size * Vector3.new(x, y, z))
+						low = low:Min(corner)
+						high = high:Max(corner)
+					end
+				end
+			end
+		end
+	end
+	return low, high
+end
+
+-- Expects `drawing` to lie against the chest of the carrier at `root`, who faces -Z: across it, its
+-- near side as far into it as Config/BeastLook says, and on the forearms. It is asleep, so its
+-- breath moves its sides a little.
+local function expectAtChest(drawing: Model, root: BasePart)
+	local look = BeastLook.Hold
+	local low, high = cornersOf(drawing)
+	local near = Vector3.new((low.X + high.X) / 2, low.Y, high.Z) - root.Position
+	local wanted = Vector3.new(0, look.Forearm, look.Overlap - look.BodyDepth)
+	expect((near - wanted).Magnitude < BREATH_STUDS).toBe(true)
+end
+
 describe("Carry drawing", function()
 	it("draws a carried beast at its carrier's chest and follows the carrier", function()
 		local model, root = carried(harness.here + Vector3.new(0, 0, 20))
 
 		local drawing = drawingOf(model)
 		assert(drawing, "expected the carried beast to be drawn")
-		local chest = root.CFrame * CFrame.new(BeastLook.CarryOffset)
-		expect((drawing:GetPivot().Position - chest.Position).Magnitude < 0.01).toBe(true)
+		harness.frame:Fire(1 / 60)
+		expectAtChest(drawing, root)
 
 		root.CFrame = CFrame.new(harness.here + Vector3.new(10, 0, 20))
 		harness.frame:Fire(1 / 60)
-		local moved = root.CFrame * CFrame.new(BeastLook.CarryOffset)
-		expect((drawing:GetPivot().Position - moved.Position).Magnitude < 0.01).toBe(true)
+		expectAtChest(drawing, root)
 	end)
 
 	it("drops the carried beast once it is delivered", function()
@@ -79,10 +116,10 @@ describe("Carry drawing", function()
 	end)
 end)
 
--- How far, in degrees, the drawing of `model` is turned from its carrier's chest at `root`.
+-- How far, in degrees, the drawing of `model` is turned from how the carrier at `root` holds it.
 local function turnOf(model: Model, root: BasePart): number
 	local drawing = assert(drawingOf(model), "expected the carried beast to be drawn")
-	local chest = root.CFrame * CFrame.new(BeastLook.CarryOffset)
+	local chest = root.CFrame * HoldRules.pose(Vector3.one).beast
 	local _, angle = chest:ToObjectSpace(drawing:GetPivot()):ToAxisAngle()
 	return math.deg(angle)
 end
@@ -121,10 +158,7 @@ describe("Carry drawing as the carrier changes", function()
 		harness.frame:Fire(1 / 60)
 
 		expect(turnOf(model, respawned) < 0.01).toBe(true)
-		local chest = respawned.CFrame * CFrame.new(BeastLook.CarryOffset)
-		expect((assert(drawingOf(model)):GetPivot().Position - chest.Position).Magnitude < 0.01).toBe(
-			true
-		)
+		expectAtChest(assert(drawingOf(model)), respawned)
 	end)
 
 	it("stops drawing a carried beast whose carrier left", function()
@@ -135,6 +169,19 @@ describe("Carry drawing as the carrier changes", function()
 		harness.frame:Fire(1 / 60)
 
 		expect(drawingOf(model)).toBeNil()
+	end)
+
+	it("leaves the drawing alone while its carrier stands still", function()
+		local model = carried(harness.here)
+		harness.frame:Fire(1 / 60)
+		local drawing = assert(drawingOf(model), "expected the carried beast to be drawn")
+		local elsewhere = CFrame.new(harness.here + Vector3.new(0, 50, 0))
+
+		drawing:PivotTo(elsewhere)
+		harness.frame:Fire(1 / 60)
+
+		local moved = (drawing:GetPivot().Position - elsewhere.Position).Magnitude
+		expect(moved).toBeCloseTo(0, 2)
 	end)
 
 	it("does not look up its carrier's root every frame", function()
@@ -209,25 +256,6 @@ local function cartWith(room: Vector3, up: number): (BasePart, Attachment)
 	return body, slot
 end
 
--- The least and the greatest corners of the parts of `drawing`, along the axes of the world.
-local function cornersOf(drawing: Model): (Vector3, Vector3)
-	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
-	for _, part in drawing:GetDescendants() do
-		if part:IsA("BasePart") then
-			for _, x in { -0.5, 0.5 } do
-				for _, y in { -0.5, 0.5 } do
-					for _, z in { -0.5, 0.5 } do
-						local corner = part.CFrame * (part.Size * Vector3.new(x, y, z))
-						low = low:Min(corner)
-						high = high:Max(corner)
-					end
-				end
-			end
-		end
-	end
-	return low, high
-end
-
 describe("Carry drawing in the room of a slot", function()
 	it("shrinks a big beast to the room and rests it on the floor of the slot", function()
 		local room = Vector3.new(4, 5, 4)
@@ -263,15 +291,16 @@ describe("Carry drawing of a big beast in the arms", function()
 		return model
 	end
 
-	it("holds it in front of its carrier and not through them", function()
+	it("holds it against the chest of its carrier, no bigger than the arms can", function()
 		local model = big(nil)
 
-		local low, high = cornersOf(assert(drawingOf(model), "expected the beast to be drawn"))
-		local room = BeastLook.CarryRoom
-		-- The carrier faces -Z and is a stud thick.
-		expect(high.Z <= harness.here.Z - 0.5).toBe(true)
-		local size = high - low
-		expect(size.X <= room.X + 0.01 and size.Z <= room.Z + 0.01).toBe(true)
+		local drawing = assert(drawingOf(model), "expected the beast to be drawn")
+		expectAtChest(drawing, rootOf())
+		local low, high = cornersOf(drawing)
+		local size, room = high - low, BeastLook.CarryRoom
+		-- It lies across the chest, so its length goes along X.
+		expect(size.Z <= room.X + 0.01 and size.X <= room.Z + 0.01).toBe(true)
+		expect(size.Y <= room.Y + 0.01).toBe(true)
 	end)
 
 	it("draws it bigger in the arms than in a cart", function()
@@ -287,28 +316,60 @@ describe("Carry drawing of a big beast in the arms", function()
 	end)
 end)
 
-describe("Carry drawing by size", function()
-	-- The drawing of a beast of `species` and `size` that CARRIER carries, in slot 1 if `inCart`.
-	local function held(species: string, size: string?, inCart: boolean): Model
-		local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
-		model:SetAttribute("Species", species)
-		model:SetAttribute("Size", size)
-		model:SetAttribute("Carrier", CARRIER)
-		model:SetAttribute("CartSlot", if inCart then 1 else nil)
-		ClientHarness.character(harness, CARRIER, harness.here)
-		ClientHarness.check(harness)
-		return assert(drawingOf(model), "expected the carried beast to be drawn")
-	end
+-- The drawing of a beast of `species` and `size` that CARRIER carries, in slot 1 if `inCart`.
+local function heldAs(species: string, size: string?, inCart: boolean): (Model, Model)
+	local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
+	model:SetAttribute("Species", species)
+	model:SetAttribute("Size", size)
+	model:SetAttribute("Carrier", CARRIER)
+	model:SetAttribute("CartSlot", if inCart then 1 else nil)
+	ClientHarness.character(harness, CARRIER, harness.here)
+	ClientHarness.check(harness)
+	return assert(drawingOf(model), "expected the carried beast to be drawn"), model
+end
 
-	it("draws a beast that fits the arms at the scale of its size", function()
-		expect(held("meadow_common", "Large", false):GetScale()).toBeCloseTo(1.25, 4)
-		expect(held("meadow_common", "Small", false):GetScale()).toBeCloseTo(0.8, 4)
+describe("Carry drawing of a creature by size", function()
+	-- Curled up in its sleeping body it fits the arms at any size; as blocks it would not.
+	beforeEach(function()
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		harness = ClientHarness.new()
+		harness.creatures = { meadow_common = FakeSleeper }
+		ClientHarness.boot(harness)
+		task.wait()
 	end)
 
-	it("draws a large beast no bigger than the room of its seat", function()
-		cartWith(Vector3.new(4, 5, 4), 1.5)
-		local normal, large = held("swamp_epic", nil, true), held("swamp_epic", "Large", true)
+	it("draws a beast that fits the arms at the scale of its size", function()
+		expect((heldAs("meadow_common", "Large", false)):GetScale()).toBeCloseTo(1.25, 4)
+		expect((heldAs("meadow_common", "Small", false)):GetScale()).toBeCloseTo(0.8, 4)
+	end)
+
+	it("gives a large beast its own scale back from the cart to the arms", function()
+		cartWith(Vector3.new(2, 2, 2), 1.5)
+		local drawing, model = heldAs("meadow_common", "Large", true)
+		expect(drawing:GetScale() < 1).toBe(true)
+
+		model:SetAttribute("CartSlot", nil)
+		task.wait()
+		harness.frame:Fire(1 / 60)
+
+		expect(drawing:GetScale()).toBeCloseTo(1.25, 4)
+		expectAtChest(drawing, rootOf())
+	end)
+end)
+
+describe("Carry drawing by size in a cart", function()
+	it("draws a large beast no bigger than its seat, on its floor and in its middle", function()
+		local body, slot = cartWith(Vector3.new(4, 5, 4), 1.5)
+		local normal = heldAs("swamp_epic", nil, true)
+		local large = heldAs("swamp_epic", "Large", true)
+		harness.frame:Fire(1 / 60)
+
 		expect(normal:GetScale() < 1).toBe(true)
 		expect(large:GetScale()).toBeCloseTo(normal:GetScale(), 3)
+		local low, high = cornersOf(large)
+		local middle, floor = (low + high) / 2, (body.CFrame * slot.CFrame).Position
+		local found = Vector3.new(middle.X, low.Y, middle.Z)
+		expect((found - floor).Magnitude < BREATH_STUDS).toBe(true)
 	end)
 end)

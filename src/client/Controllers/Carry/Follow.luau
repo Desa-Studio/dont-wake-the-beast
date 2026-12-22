@@ -1,10 +1,12 @@
 --!strict
--- Follow: draws every carried beast in its carrier's arms, on every client, and makes a restless
--- one writhe there; a beast the server put in slot `CartSlot` of its carrier's cart sits on that
--- slot instead, still (the cart shakes, decision D77) and no bigger than the room of that slot. Carry owns it and calls `check` a few times
--- per second and `step` every frame. What a frame needs is kept on the beast's entry: the
--- carrier's root and the cart's slot, found again only when they go, and the attributes,
--- refreshed when the server changes them. It also reads how many beasts the local player holds.
+-- Follow: draws every carried beast held by its carrier, on every client: across the chest, with
+-- both arms round it (Arms). It breathes asleep and stirs when it is restless; one of blocks, which
+-- cannot, writhes. A beast the server put in slot `CartSlot` of its carrier's cart sits on that slot
+-- instead, still (the cart shakes, decision D77) and no bigger than the room of that slot, and the
+-- arms are free. Carry owns it and calls `check` a few times per second and `step` every frame. What
+-- a frame needs is kept on the beast's entry: the carrier's root and the cart's slot, found again
+-- only when they go, and the attributes, refreshed when the server changes them. It also reads how
+-- many beasts the local player holds.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,8 +14,10 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local HoldRules = require(ReplicatedStorage.Shared.Rules.HoldRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Arms = require(script.Parent.Arms)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -29,15 +33,21 @@ type Held = {
 	-- The slot of the carrier's cart the beast is in, and that slot's attachment once found.
 	slot: number?,
 	seat: Attachment?,
-	-- Where the pivot of the drawing goes from the seat, or from the chest, for the beast to rest there.
+	-- How it is held while it is not in a seat, and the arms that do it, for a carrier with arms.
+	hold: HoldRules.Hold,
+	arms: Arms.Arms?,
+	-- Where the pivot of the drawing goes from the seat, or from the middle of the held beast.
 	rest: CFrame,
+	-- Where that pivot was last put.
+	place: CFrame?,
 	restless: boolean,
+	-- Whether it is drawn with blocks: those have no clip to stir with.
+	blocks: boolean,
 	-- How far its writhe has gone, in radians of the wobble.
 	phase: number,
 	trove: Packages.Trove,
 }
 
-local CARRY_OFFSET = CFrame.new(BeastLook.CarryOffset)
 local CART_TAG = "Cart"
 local WRITHE = math.rad(BeastLook.WritheDegrees)
 
@@ -55,6 +65,9 @@ local function drop(model: Model)
 	local entry = held[model]
 	if entry then
 		held[model] = nil
+		if entry.arms then
+			Arms.release(entry.arms)
+		end
 		entry.trove:Destroy()
 	end
 end
@@ -94,13 +107,42 @@ local function boxOf(drawing: Model): (Vector3, Vector3)
 	return low, high
 end
 
+-- The root of the carrier of `entry`, looked up again only when the one it had left the world,
+-- as a character does when it dies.
+local function rootFor(entry: Held): BasePart?
+	local root = entry.root
+	if root == nil or root.Parent == nil then
+		root = rootOf(entry.carrier)
+		entry.root = root
+	end
+	return root
+end
+
+-- Has the arms of the carrier of `entry` hold its beast, or frees them while it is in a seat. Arms
+-- that are not the carrier's any more, after a respawn or a change of avatar, are taken again.
+local function embrace(entry: Held)
+	local arms = entry.arms
+	local root = if entry.seat == nil then rootFor(entry) else nil
+	local character = if root then root.Parent else nil
+	if arms and not Arms.areOf(arms, character) then
+		Arms.release(arms)
+		arms = nil
+	end
+	if arms == nil and character then
+		arms = Arms.take(character)
+		if arms then
+			Arms.reach(arms, entry.hold.left, entry.hold.right)
+		end
+	end
+	entry.arms = arms
+end
+
 -- Looks for the seat of `entry` and draws its beast at the scale of its size, or smaller if it does
 -- not fit its room: that of the seat, in the middle of it and on its floor, or that of the arms,
--- where a big one goes in front of the carrier and not through them.
+-- which hold it against the chest.
 local function settle(entry: Held)
 	local seat, drawing = seatOf(entry), entry.drawing
 	entry.seat = seat
-	entry.rest = CFrame.identity
 	local found = if seat then seat:GetAttribute("Room") else BeastLook.CarryRoom
 	local low, high = entry.low, entry.high
 	local size = high - low
@@ -109,19 +151,27 @@ local function settle(entry: Held)
 	if typeof(found) == "Vector3" and size.X > 0 and size.Y > 0 and size.Z > 0 then
 		local fits = found / size
 		share = math.min(1, fits.X, fits.Y, fits.Z)
-	else
-		seat = nil
 	end
 	drawing:ScaleTo(entry.scale * share)
-	if seat then
-		local middle = (low + high) / 2
+	local middle = (low + high) / 2
+	if seat == nil then
+		entry.hold = HoldRules.pose(size * share)
+		entry.rest = CFrame.new(-middle * share)
+	elseif found then
 		entry.rest = CFrame.new(-Vector3.new(middle.X, low.Y, middle.Z) * share)
-	elseif share < 1 then
-		-- One that fits the arms is held by its middle, as ever. The near end of a big one is
-		-- `high.Z` behind its pivot, which goes to CarryOffset.
-		local over = high.Z * share + BeastLook.CarryOffset.Z + BeastLook.CarryGap
-		entry.rest = CFrame.new(0, 0, -math.max(0, over))
+	else
+		entry.rest = CFrame.identity
 	end
+	embrace(entry)
+end
+
+-- The clip of a carried beast in `mood`: in the arms even one that has just woken stirs, since the
+-- server takes it out of them; in a cart it is awake (decisions D99 and D122 of spec 002).
+local function clipFor(mood: unknown, inCart: boolean): string
+	if mood == "Awake" and inCart then
+		return "Awake"
+	end
+	return if mood == "Restless" or mood == "Awake" then "Stir" else "Sleep"
 end
 
 -- Reads again what the server shows of `model`, and drops it once it is not in those arms.
@@ -131,7 +181,8 @@ local function refresh(model: Model, entry: Held)
 		drop(model)
 		return
 	end
-	entry.restless = model:GetAttribute("Mood") == "Restless"
+	local mood = model:GetAttribute("Mood")
+	entry.restless = mood == "Restless"
 	local value = model:GetAttribute("CartSlot")
 	local slot = if type(value) == "number" then value else nil
 	if slot ~= entry.slot then
@@ -142,6 +193,7 @@ local function refresh(model: Model, entry: Held)
 	if not entry.restless then
 		entry.phase = 0
 	end
+	ctx.BeastView.playDrawing(entry.drawing, clipFor(mood, slot ~= nil))
 end
 
 -- The text attribute `name` of `model`, or nil when it has none.
@@ -164,9 +216,12 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		species = textAttribute(model, "Species"),
 		mutation = textAttribute(model, "Mutation"),
 		size = textAttribute(model, CreatureView.SizeAttribute),
+		clip = "Sleep",
 	})
 	trove:Add(drawing)
 	local low, high = boxOf(drawing)
+	-- A creature turns about a part nobody sees; a drawing of blocks, about its body.
+	local pivot = drawing.PrimaryPart
 	local entry: Held = {
 		drawing = drawing,
 		scale = drawing:GetScale(),
@@ -176,8 +231,12 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		root = root,
 		slot = nil,
 		seat = nil,
+		hold = HoldRules.pose(high - low),
+		arms = nil,
 		rest = CFrame.identity,
+		place = nil,
 		restless = false,
+		blocks = pivot ~= nil and pivot.Transparency < 1,
 		phase = 0,
 		trove = trove,
 	}
@@ -218,23 +277,30 @@ function Follow.check()
 			pickUp(model, carrier, root, worldRoot)
 		elseif entry and entry.slot and bodyOf(entry.seat) == nil then
 			settle(entry)
+		elseif entry then
+			embrace(entry)
 		end
 	end
 end
 
--- The root of the carrier of `entry`, looked up again only when the one it had left the world,
--- as a character does when it dies.
-local function rootFor(entry: Held): BasePart?
-	local root = entry.root
-	if root == nil or root.Parent == nil then
-		root = rootOf(entry.carrier)
-		entry.root = root
+-- Where the pivot of the drawing of `entry` goes now, `seconds` after the last frame: on its seat, or
+-- against the chest of the carrier, whose root is `root`.
+local function placeOf(entry: Held, root: BasePart, seconds: number): CFrame
+	local seat = entry.seat
+	local body = bodyOf(seat)
+	if seat and body then
+		return body.CFrame * seat.CFrame * entry.rest
 	end
-	return root
+	local chest = root.CFrame * entry.hold.beast
+	if entry.restless and entry.blocks then
+		entry.phase += seconds * BeastLook.WritheSpeed
+		chest *= CFrame.Angles(0, 0, WRITHE * math.sin(entry.phase))
+	end
+	return chest * entry.rest
 end
 
--- Moves every carried beast to its carrier's chest, writhing if it is restless, and drops it
--- once its carrier has no character.
+-- Moves every carried beast with its carrier or its cart, and drops it once its carrier has no
+-- character.
 function Follow.step(seconds: number)
 	for model, entry in held do
 		local root = rootFor(entry)
@@ -242,18 +308,12 @@ function Follow.step(seconds: number)
 			drop(model)
 			continue
 		end
-		local seat = entry.seat
-		local body = bodyOf(seat)
-		if seat and body then
-			entry.drawing:PivotTo(body.CFrame * seat.CFrame * entry.rest)
-			continue
+		-- Moving a drawing is nearly all this loop costs: one whose carrier stands still stays.
+		local place = placeOf(entry, root, seconds)
+		if place ~= entry.place then
+			entry.place = place
+			entry.drawing:PivotTo(place)
 		end
-		local chest = root.CFrame * CARRY_OFFSET
-		if entry.restless then
-			entry.phase += seconds * BeastLook.WritheSpeed
-			chest *= CFrame.Angles(0, 0, WRITHE * math.sin(entry.phase))
-		end
-		entry.drawing:PivotTo(chest * entry.rest)
 	end
 end
 

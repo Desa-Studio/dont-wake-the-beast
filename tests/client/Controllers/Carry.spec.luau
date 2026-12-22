@@ -280,3 +280,60 @@ describe("Carry capture input", function()
 		expect(ctx.Carry.canCapture()).toBe(false)
 	end)
 end)
+
+-- A beast in the arms of somebody with a character, and what Carry asked BeastView for it: the
+-- drawings and the clips they then play, in order.
+local function watched(size: string?): (Model, { ClientContext.DrawingSpec }, { string })
+	local asked: { ClientContext.DrawingSpec }, played: { string } = {}, {}
+	-- Reason: the interface of a peer is read-only; the spy goes in the module itself.
+	local view = ctx.BeastView :: any
+	local build, play = view.buildDrawing, view.playDrawing
+	view.buildDrawing = function(spec: ClientContext.DrawingSpec): Model
+		table.insert(asked, spec)
+		return build(spec)
+	end
+	view.playDrawing = function(drawing: Model, clip: string)
+		table.insert(played, clip)
+		play(drawing, clip)
+	end
+	local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
+	model:SetAttribute("Size", size)
+	model:SetAttribute("Carrier", 8000000002)
+	ClientHarness.character(harness, 8000000002, harness.here)
+	ClientHarness.check(harness)
+	return model, asked, played
+end
+
+describe("Carry clips", function()
+	it("asks for the drawing with its size", function()
+		local _, asked = watched("Large")
+
+		expect(#asked).toBe(1)
+		expect(asked[1].size).toBe("Large")
+		expect(asked[1].clip).toBe("Sleep")
+	end)
+
+	it("plays Stir while the beast is restless", function()
+		local model, _, played = watched(nil)
+
+		model:SetAttribute("Mood", "Restless")
+		task.wait()
+		expect(played[#played]).toBe("Stir")
+
+		model:SetAttribute("Mood", "Asleep")
+		task.wait()
+		expect(played[#played]).toBe("Sleep")
+	end)
+
+	it("plays Awake only in the cart", function()
+		local model, _, played = watched(nil)
+
+		model:SetAttribute("Mood", "Awake")
+		task.wait()
+		expect(played[#played]).toBe("Stir")
+
+		model:SetAttribute("CartSlot", 1)
+		task.wait()
+		expect(played[#played]).toBe("Awake")
+	end)
+end)
