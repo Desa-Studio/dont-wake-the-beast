@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- How long a tween may take to reach its goal before the test gives up waiting.
 local SETTLE_TIMEOUT = 2
-local SETTLE_TOLERANCE = 0.001
+local SETTLE_TOLERANCE = 0.0004
 
 local Stage = {}
 
