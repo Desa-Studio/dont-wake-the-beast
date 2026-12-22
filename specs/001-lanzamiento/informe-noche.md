@@ -55,8 +55,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 - **Tienda, parte del servidor** (R001-T076). Integrada y probada con compras simuladas (normal, cancelada, recibo
   tardío, doble y fuera de orden). La revisión no encontró forma de perder ni duplicar una compra, pero sí dos
-  agujeros alrededor, en arreglo: se podía fingir la compra de un pase, y un arranque fallido del servidor daba por
-  entregadas compras pagadas.
+  agujeros alrededor: se podía fingir la compra de un pase, y un arranque fallido del servidor daba por entregadas
+  compras pagadas. Los dos arreglados; quien los encontró los está volviendo a mirar.
 - **Second Chance, la parte del servidor** (R001-T077): en marcha.
 - **Botón de Second Chance y las indicaciones del tutorial** (R001-T108): flecha, rastro en el suelo y una frase corta por
   paso. Integrados; en revisión. Vistos en teléfono, tableta y PC con datos preparados, todavía sin el servidor de verdad.
@@ -68,7 +68,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   otro en tableta. Seis fallos arreglados (abajo), en revisión. No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
 - **Cimientos del sprint 7** (R001-T087): colección, tamaños, ajustes y perfil versión 6. Empezados.
-- **Mutaciones** (R002-T021): solo el generador y sus láminas a color; el juego, después.
+- **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
+  láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
 
 ## Lo que decidí por ti
 
@@ -135,6 +136,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
     delanteras.
   - **Dandy Dozer**, versión 4, 2.488 triángulos: dormida en ovillo como un perro. Flojo: dormida en diagonal, el
     hocico claro se confunde con una pata clara. Las dos posturas se compararon con fotos reales.
+  - **Mutaciones**, versión 1 (D131–D134). Flojo: la cara de la Thundernap dorada sale turbia, las placas de la Dandy Dozer
+    dorada casi no se ven y algunas lenguas de humo de `Shadow` parecen cuernos. En `Shadow`, los penachos de la Dandy
+    Dozer sí brillan, aunque en la normal pediste que no. Los colores solo se han visto en láminas, no en Roblox.
   - No borres `.worktrees/n-thunder` ni `.worktrees/n-dandy`: aprobarlas usa archivos que solo están ahí.
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
 - Subir los 14 iconos de la tienda (`assets/ui/icon-*.png`), ya dibujados.
