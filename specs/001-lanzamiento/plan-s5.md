@@ -284,7 +284,8 @@ pendiente del visto bueno (pregunta 10).
 | 5 (R001-T068) | 30, 30, 30 | 255, 160, 0 | 7, 1,6, 11 | 8 |
 
 Comunes: `ShakeStuds = 0,15`, `ShakeSpeed = 30` (radianes por segundo) mientras el carro está
-inquieto, `WheelSize = 1,6`. Cuerpo del servidor: `CustomPhysicalProperties(0.5, 0.08, 0.1, 1, 1)`
+inquieto, `WheelSize = 1,6`. Cuerpo del servidor: `CustomPhysicalProperties(densidad, 0.08, 0.1, 1, 1)`,
+con la densidad que deja cada carro en 21 de masa (nota de D77)
 (prueba D40), `Transparency = 1`; enganche en la raíz a `(0, −1,2, 0,6)` y en el carro a
 `(0, 0,2, −Size.Z / 2)`.
 
@@ -321,7 +322,7 @@ inquieto, `WheelSize = 1,6`. Cuerpo del servidor: `CustomPhysicalProperties(0.5,
 | `Trip.RockRepeatSeconds` (una misma roca no cuenta dos veces) | 1 | Partida |
 | `Canyon.Wild` (`Count`, `From`, `To`, `Species`, `Length`, `Seconds`) | 4, 0,2, 0,9, `canyon_rare`, 80, 10 | Partida: tramo de 80 studs a lo ancho, ida y vuelta en 10 s (16 studs/s) |
 | `Trip.RamReach` (studs a los que embiste) | 6 | Partida |
-| `Trip.RamCooldownSeconds` (por jugador y bestia) | 5 | Partida |
+| `Trip.RamCooldownSeconds` (por jugador, D80) | 5 | Partida |
 | Tropiezos `rock` y `ram` | −12, −20 | Spec (`Trip.Bumps`, ya escrito) |
 
 ### Las ocho especies nuevas y las tres `Legendary`

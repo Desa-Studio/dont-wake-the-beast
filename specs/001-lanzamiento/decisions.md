@@ -1208,6 +1208,10 @@ Aplica D13, D19, D22, D23, D40, D50 y D74.
   el viaje termina perdido. El roto reaparece 20 s después de que su dueño llegue a su parcela, o al
   momento pagando `RepairPrice` (`Wallet`, motivo `repair`). Reaparece enganchado si su dueño está
   en la parcela y aparcado si no.
+- **Nota (2026-12-22, provisional, tomada de noche sin el usuario):** los cinco carros pesan lo mismo,
+  21 (`Config.Carts.BodyMass`), que es lo que pesaba el primero. Con la densidad de la prueba D40 el
+  peso crecía con el tamaño: el quinto pesaba 62 y no se movía, y el segundo y el tercero iban
+  lentos. Lo que frena al jugador es el peso de la carga, no el del carro.
 - **Camino de reserva:** si el enganche físico salta con teletransportes o varios jugadores, un
   cuerpo anclado que el servidor coloca por la estela del jugador, en `Carts/Rig.luau`.
 - **Coste si es un error:** el carro es un servicio y un módulo de montaje; cambiar el enganche no
