@@ -49,7 +49,7 @@ end
 
 -- Whether the body of `sleeper` has to be written at `height`, being `rest` studs tall at rest: it
 -- was hidden, its origin moved, or its height did by enough to matter since it was last written. A
--- breath that ends always leaves it at its rest height.
+-- frame that falls exactly at rest writes the rest height; any other leaves it within a step of it.
 local function isDue(sleeper: Sleeper, height: number, rest: number, origin: CFrame): boolean
 	local written = sleeper.writtenHeight
 	if written == nil or sleeper.writtenOrigin ~= origin then

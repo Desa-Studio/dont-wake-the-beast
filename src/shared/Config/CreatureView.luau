@@ -16,7 +16,8 @@ export type CreatureViewConfig = {
 	read BlendSeconds: number,
 	-- How far the height of a sleeping body moves before its new size is written: writing one is
 	-- what a breath costs. It cannot be seen: the height shown is never further than this from that
-	-- of the breath, about a thirtieth of a pixel at 12 studs on a screen 1080 pixels high.
+	-- of the breath, about a thirtieth of a pixel at 12 studs on a screen 1080 pixels high. Only the
+	-- height is watched: a body much longer than tall is off by more in its length.
 	read BreathStep: number,
 	-- The material of the pieces that do not glow.
 	read Material: Enum.Material,
