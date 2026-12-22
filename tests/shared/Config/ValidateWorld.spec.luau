@@ -69,6 +69,24 @@ describe("ValidateWorld.biomes", function()
 		expect(mentions(twice, "Swamp")).toBe(true)
 	end)
 
+	it("refuses a biome whose previous one is missing or comes later", function()
+		local without = loose(Biomes)
+		without.Swamp = nil
+
+		-- Reason: the broken copy stands in for the config type on purpose.
+		local cut = ValidateWorld.biomes(World.BiomeOrder, without :: any, BiomePrices)
+		local unlisted = ValidateWorld.biomes({ "Meadow", "Canyon" }, Biomes, BiomePrices)
+		local prices = { Canyon = 40000, Swamp = 750000 }
+		local swapped = ValidateWorld.biomes({ "Meadow", "Canyon", "Swamp" }, Biomes, prices)
+
+		for _, problems in { cut, unlisted, swapped } do
+			expect(mentions(problems, "Canyon needs Swamp before it")).toBe(true)
+		end
+		without.Canyon = nil
+		-- Reason: as above. Canyon cut alone is the cut the game allows (decision D78).
+		expect(ValidateWorld.biomes(World.BiomeOrder, without :: any, BiomePrices)).toEqual({})
+	end)
+
 	it("refuses prices that do not grow along the order", function()
 		local biomes = loose(Biomes)
 		biomes.Swamp = swamp()

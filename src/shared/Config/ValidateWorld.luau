@@ -61,6 +61,28 @@ local function orderProblems(order: { string }): { string }
 	return problems
 end
 
+-- The problems of the way from one biome to the next: each biome of `order` that `biomes` has comes
+-- after the one before it in Types/Biome.Names. A player buys them in that order and the profile is
+-- refused without it (Rules/BiomeRules and ProfileRules), so only the last ones can be cut.
+local function chainProblems(
+	order: { string },
+	biomes: { [string]: Biomes.BiomeConfig }
+): { string }
+	local problems = {}
+	local names = Biome.Names :: { string }
+	local seen: { [string]: boolean } = {}
+	for _, name in order do
+		local index = table.find(names, name)
+		if index and biomes[name] ~= nil then
+			if index > 1 and not seen[names[index - 1]] then
+				table.insert(problems, `biomes: {name} needs {names[index - 1]} before it`)
+			end
+			seen[name] = true
+		end
+	end
+	return problems
+end
+
 -- Whether the game has a species `id`, of Config/Beasts or Config/Legendary, that lives in
 -- `biome`, or anywhere when `biome` is nil.
 local function isSpeciesOf(id: unknown, biome: string?): boolean
@@ -151,7 +173,8 @@ local function priceProblems(
 end
 
 -- Returns the problems of the biomes: `order` (Config/World.BiomeOrder), each entry of `biomes`
--- named in it and Meadow among them, and the prices of the biomes after the first.
+-- named in it, Meadow among them and none without the one before it, and the prices of the biomes
+-- after the first.
 function ValidateWorld.biomes(
 	order: { string },
 	biomes: { [string]: Biomes.BiomeConfig },
@@ -167,6 +190,7 @@ function ValidateWorld.biomes(
 		end
 		append(problems, biomeProblems(name, biome))
 	end
+	append(problems, chainProblems(order, biomes))
 	append(problems, priceProblems(order, biomes, prices))
 	return problems
 end

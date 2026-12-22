@@ -171,6 +171,32 @@ describe("BiomesPanel once a biome is bought", function()
 	end)
 end)
 
+describe("BiomesPanel on a phone", function()
+	it("opens on the first closed card, where only two cards fit", function()
+		screen.destroy()
+		ctx.PanelControls.close()
+		local phone = Instance.new("Frame")
+		phone.Size = UDim2.fromOffset(700, 380)
+		phone.Parent = stage
+		screen = require(UI.Panels.BiomesPanel).build(phone, ctx)
+		push({ biomes = { "Meadow", "Swamp" } })
+		local list = assert(screen.instance:FindFirstChild("Cards", true), "expected the list")
+		assert(list:IsA("ScrollingFrame"), "expected the list to scroll")
+		local function isWhole(biome: string): boolean
+			local top = card(biome).AbsolutePosition.Y - list.AbsolutePosition.Y
+			local bottom = top + card(biome).AbsoluteSize.Y
+			return top >= 0 and bottom <= list.AbsoluteWindowSize.Y
+		end
+
+		ctx.PanelControls.open("Biomes")
+
+		expect(Stage.waitFor(function()
+			return isWhole("Canyon")
+		end)).toBe(true)
+		expect(isWhole("Meadow")).toBe(false)
+	end)
+end)
+
 describe("BiomesPanel words", function()
 	it("asks for the biome before a closed one", function()
 		local BiomesPanel = require(UI.Panels.BiomesPanel)

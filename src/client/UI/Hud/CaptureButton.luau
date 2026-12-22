@@ -3,7 +3,8 @@
 -- over the hold. It shows only while Carry has something to capture. The button belongs to the
 -- Capture action of Input, so a touch goes the same way as E and ButtonX. On a touch screen it
 -- sits above Roblox's jump button, which holds the bottom-right corner there, and on a phone's
--- layer always, clear of the Sprint tile. A refusal the player should hear about shows as a toast.
+-- layer always, clear of the Sprint tile. A refusal the player should hear about shows as a toast,
+-- and CaptureLock paints the button for a beast of a closed biome.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -15,6 +16,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
+local CaptureLock = require(script.Parent.CaptureLock)
 local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
@@ -30,13 +32,12 @@ local BAR_SIZE = SIZES.Bar.Size
 local COMPACT = Theme.Compact
 -- Where Roblox's touch controls draw the jump button, under the PlayerGui.
 local JUMP_PATH = { "TouchGui", "TouchControlFrame", "JumpButton" }
--- What the player reads when the server refuses a capture, by the code of the refusal.
+-- What the player reads when the server refuses a capture, by the code of the refusal. `locked` is
+-- CaptureLock's, which names the biome.
 local REFUSALS: { [string]: string } = {
 	not_available = "Someone else caught it!",
 	lost_it = "It got away from you!",
 	noticed = "It noticed you! Wait a moment.",
-	-- "Its", not "this": a beast from a closed biome may lie loose in an open one.
-	locked = "Unlock its biome first!",
 	vanished = "It vanished!",
 }
 table.freeze(REFUSALS)
@@ -119,11 +120,22 @@ local function buildPieces(root: Frame, trove: Packages.Trove): (Button.Handle, 
 	return button, bar
 end
 
+-- Tells the player why the server refused a capture.
+local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
+	trove:Connect(ctx.Carry.CaptureRefused, function(code: string)
+		local text = if code == "locked" then CaptureLock.refusal(ctx) else REFUSALS[code]
+		if text then
+			Toast.show(text, "bad")
+		end
+	end)
+end
+
 -- Builds the button under `parent`, the root of the HUD, and returns its handle.
 function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(buildRoot())
 	local button, bar = buildPieces(root, trove)
+	local showLock = CaptureLock.new(button, { text = TEXT, theme = BUTTON_THEME }, ctx, trove)
 	local function showProgress(value: number)
 		bar.setValue(value)
 		bar.instance.Visible = value > 0
@@ -138,17 +150,14 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 	end
 	ctx.Input.bindButton("Capture", button.instance)
 	trove:Connect(ctx.Carry.CaptureProgress, showProgress)
-	trove:Connect(ctx.Carry.CaptureRefused, function(code: string)
-		local text = REFUSALS[code]
-		if text then
-			Toast.show(text, "bad")
-		end
-	end)
+	explainRefusals(ctx, trove)
+	trove:Connect(ctx.BiomeControls.Changed, showLock)
 	trove:Connect(ctx.Carry.CapturableChanged, function(can: boolean)
 		root.Visible = can
 		if can then
 			-- The touch controls may have come or moved since the button last showed.
 			place()
+			showLock()
 		else
 			-- A finger may be on the button: hidden, it might never tell the action it let go.
 			ctx.Input.release("Capture")
@@ -156,6 +165,7 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 	end)
 	trove:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), place)
 	showProgress(0)
+	showLock()
 	HudLayout.follow(parent, trove, place)
 	root.Visible = ctx.Carry.canCapture()
 	root.Parent = parent

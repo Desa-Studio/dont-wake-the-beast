@@ -192,14 +192,6 @@ describe("CaptureButton refusals", function()
 end)
 
 describe("CaptureButton with a beast nobody else has", function()
-	it("says to unlock the biome when the beast comes from a closed one", function()
-		refusedAtStart("Loose", "locked")
-
-		ctx.Carry.beginCapture()
-
-		expect(toasted("Unlock its biome first!")).toBe(true)
-	end)
-
 	it("shows It vanished! when the beast disappears during the hold", function()
 		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
 		ClientHarness.check(harness)
@@ -221,6 +213,62 @@ describe("CaptureButton with a beast nobody else has", function()
 		ClientHarness.check(harness)
 
 		expect(toasted("It vanished!")).toBe(false)
+	end)
+end)
+
+-- What the button reads, and whether its padlock shows.
+local function face(): { text: string, padlock: boolean }
+	local button = root():FindFirstChildWhichIsA("GuiButton", true)
+	local text = button and button:FindFirstChild("Text", true)
+	local padlock = root():FindFirstChild("LockBadge", true)
+	assert(text and text:IsA("TextLabel"), "expected the label of the button")
+	assert(padlock and padlock:IsA("GuiObject"), "expected the padlock of the button")
+	return { text = text.Text, padlock = padlock.Visible }
+end
+
+-- A beast of Swamp in `state` at `offset`, seen by the controllers.
+local function swampBeast(state: string, offset: Vector3)
+	ClientHarness.beast(harness, state, offset):SetAttribute("Species", "swamp_common")
+	ClientHarness.check(harness)
+end
+
+local LOCKED = { text = "Locked", padlock = true }
+local FREE = { text = "Capture", padlock = false }
+
+describe("CaptureButton and a beast of a closed biome", function()
+	it("shows it is locked before the press, asleep or loose, until the biome opens", function()
+		swampBeast("Sleeping", Vector3.new(4, 0, 0))
+		local asleep = face()
+		swampBeast("Loose", Vector3.new(3, 0, 0))
+		local loose = face()
+
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = { biomes = { "Meadow", "Swamp" } }, cleared = {} })
+
+		expect(asleep).toEqual(LOCKED)
+		expect(loose).toEqual(LOCKED)
+		expect(face()).toEqual(FREE)
+	end)
+
+	it("follows the nearest beast from an open biome to a closed one", function()
+		beastInReach()
+		local open = face()
+
+		swampBeast("Sleeping", Vector3.new(1, 0, 0))
+
+		expect(open).toEqual(FREE)
+		expect(face()).toEqual(LOCKED)
+	end)
+
+	it("names the biome to unlock when the player presses it all the same", function()
+		harness.answers.CaptureStart = function()
+			return { ok = false, code = "locked" }
+		end
+		swampBeast("Loose", Vector3.new(3, 0, 0))
+
+		ctx.Carry.beginCapture()
+
+		expect(toasted("Unlock Swamp first!")).toBe(true)
 	end)
 end)
 

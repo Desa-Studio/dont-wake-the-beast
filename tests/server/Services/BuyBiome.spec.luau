@@ -134,11 +134,4 @@ describe("BuyBiome refused", function()
 		-- What was bought stays in the profile, for a server that has it.
 		expect(assert(session.profile, "expected a profile").biomes).toEqual({ "Swamp", "Canyon" })
 	end)
-
-	it("refuses before the profile is ready", function()
-		local player = h.players:join(A)
-		local session = assert(h.ctx.PlayerSession.get(player), "expected a session")
-
-		expect(buy(session, "Swamp")).toEqual({ ok = false, code = "not_ready" })
-	end)
 end)

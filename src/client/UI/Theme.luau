@@ -168,7 +168,7 @@ local Sizes = frozen({
 	-- The Capture button sits in the bottom-right corner of the HUD, clear of the edge, with the
 	-- bar of the hold over it. On touch it goes above Roblox's jump button: `Gap` over it when the
 	-- button can be measured, `TouchClearance` off the bottom when it cannot.
-	CaptureButton = frozen({ Margin = 24, Gap = 8, TouchClearance = 200 }),
+	CaptureButton = frozen({ Margin = 24, Gap = 8, TouchClearance = 200, Badge = 36 }),
 	-- Sprint and then Calm stack over the Capture button and its bar, `Gap` apart, in its corner
 	-- and clear of the jump button the same way.
 	TripButtons = frozen({ Gap = 8 }),

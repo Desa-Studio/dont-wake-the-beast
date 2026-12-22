@@ -50,7 +50,7 @@ local Carry = {}
 
 Carry.name = "Carry"
 
--- Fires when Capture gets or loses something to do.
+-- Fires when Capture gets or loses something to do, and when the beast in reach is another one.
 Carry.CapturableChanged = capturableChanged
 -- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 Carry.CaptureProgress = captureProgress
@@ -75,6 +75,8 @@ local capture: Capture = {
 -- arm is already taken, so Capture does not show again for that moment.
 local taken: string? = nil
 local capturable = false
+-- The beast in reach at the last look.
+local inReach: string? = nil
 local lastProgress = 0
 -- Seconds since the last look at who is carried and what is in reach.
 local sinceCheck = 0
@@ -106,11 +108,14 @@ local function setProgress(value: number)
 	end
 end
 
--- Looks again at whether Capture has something to do, and tells the listeners when it changed.
+-- Looks again at whether Capture has something to do and with which beast, and tells the listeners
+-- when either changed.
 local function evaluate()
-	local can = capture.phase ~= "idle"
-		or (Carry.freeSlots() > 0 and ctx.BeastView.nearestCapturable() ~= nil)
-	if can ~= capturable then
+	local nearest = ctx.BeastView.nearestCapturable()
+	local can = capture.phase ~= "idle" or (Carry.freeSlots() > 0 and nearest ~= nil)
+	local isOther = can and nearest ~= inReach
+	inReach = nearest
+	if can ~= capturable or isOther then
 		capturable = can
 		capturableChanged:Fire(can)
 	end

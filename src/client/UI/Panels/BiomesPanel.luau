@@ -2,7 +2,7 @@
 -- BiomesPanel: the panel of the biomes (decision D78): one card per biome of the world, in the
 -- order a player reaches them, with its obstacles and whether it is open, on sale for coins or
 -- waits for the one before it. Unlocking goes through BiomeControls; the card of a biome the player
--- has just bought celebrates it.
+-- has just bought celebrates it. It opens scrolled to the first closed biome: a phone fits two cards.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -10,6 +10,7 @@ local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local BiomeCard = require(script.Parent.BiomeCard)
@@ -18,6 +19,7 @@ local PanelWindow = require(script.Parent.PanelWindow)
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "BiomesPanel"
+local PANEL: ClientContext.PanelName = "Biomes"
 
 local BiomesPanel = {}
 
@@ -49,12 +51,38 @@ function BiomesPanel.obstaclesOf(config: Biomes.BiomeConfig): string
 	return if #names > 0 then `{table.concat(names, ", ")} and {last}` else last
 end
 
+-- Scrolls `list` to the card of the first closed biome of `order` whenever the panel opens. It aims
+-- again each time the canvas changes size, which it does while the window grows into place and not
+-- while the player scrolls.
+local function aimAtClosed(
+	list: ScrollingFrame,
+	order: { string },
+	ctx: ClientContext,
+	trove: Packages.Trove
+)
+	local function aim()
+		if ctx.PanelControls.current() ~= PANEL then
+			return
+		end
+		for _, biome in order do
+			local card = list:FindFirstChild(`{biome}Card`)
+			if card and card:IsA("GuiObject") and not ctx.BiomeControls.isOpen(biome) then
+				local down = card.AbsolutePosition.Y - list.AbsolutePosition.Y
+				list.CanvasPosition += Vector2.new(0, down - Theme.Panels.Gap)
+				return
+			end
+		end
+	end
+	trove:Connect(ctx.PanelControls.Changed, aim)
+	trove:Connect(list:GetPropertyChangedSignal("AbsoluteCanvasSize"), aim)
+end
+
 -- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
 function BiomesPanel.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local windowProps: PanelWindow.Props =
-		{ title = "Biomes", header = "green", icon = "Meadow", panel = "Biomes" }
+		{ title = "Biomes", header = "green", icon = "Meadow", panel = PANEL }
 	local window = PanelWindow.new(root, ctx, windowProps, trove)
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, Theme.Panels.Gap)
@@ -91,6 +119,7 @@ function BiomesPanel.build(parent: Instance, ctx: ClientContext): ClientContext.
 	end)
 	trove:Connect(economy.CoinsChanged, refresh)
 	refresh()
+	aimAtClosed(list, order, ctx, trove)
 	root.Parent = parent
 	return table.freeze({
 		instance = root,
