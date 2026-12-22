@@ -1826,6 +1826,7 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| Sin efecto a la vista: en `WindowRepair.spec:66` el jugador está en la zona de entrega, que rellena la jaula; probarlo fuera de ella (revisión de R001-T077) | R001-T121 |
 | Con rocas por los doce lados (0,01 % de los puntos de `Canyon`), el carro reaparece dentro de una: usar el lado que menos se solape, con un caso de `Canyon` en `CartPlace.spec` (revisión de R001-T070) | R001-T121 |
 | Sin efecto a la vista: falta en `Seats.spec` una bestia `Large` despierta en su asiento; quitar la escala de `standingBox` pasaría las pruebas (revisión de R001-T113) | R001-T111 |
 | En PC a 1920×1080, la frase del tutorial y los textos de la ventana de `Second Chance` se ven pequeños (capturas de R001-T108) | R001-T116 |

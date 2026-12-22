@@ -59,16 +59,18 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   en el carro se levanta y encoge un poco, para caber en su sitio. De frente, una grande tapa casi
   toda la cara de un avatar delgado (D111).
 - **Pase VIP** (R001-T078): etiqueta dorada en el chat y +10 % de `Speed` y de monedas. Integrado y aprobado.
-
-## A medias
-
 - **Second Chance, la parte del servidor** (R001-T077). Integrada y jugada con compras simuladas: a tiempo, caducada,
   cerrada con la X y pagada tarde (queda guardada para el siguiente viaje). La
-  revisión encontró dos formas de no pagar, en arreglo. **Decidido por mí:** lo que se salva pagando aguanta hasta casa
-  (no baja de 15); antes, una Thundernap salvada lejos se volvía a perder a los 17 s, sin segunda oferta.
+  revisión encontró dos formas de no pagar, ya cerradas; aprobada. **Decidido por mí (D114):** lo que se salva pagando aguanta hasta casa
+  (no baja de 15); antes, una Thundernap salvada lejos se volvía a perder a los 17 s, sin segunda oferta. Jugado
+  desde 445 studs: llega a casa.
 - **Botón de Second Chance y las indicaciones del tutorial** (R001-T108): flecha, rastro en el suelo y una frase corta por
   paso. Integrados y aprobados. Al despertar la bestia se cierra el panel abierto, que tapaba la oferta. El botón del
   mando (`R1`) solo lo cubren las pruebas: falta un mando de verdad.
+
+## A medias
+
+- **Cierre del sprint 6** (R001-T084): un agente juega el tutorial, la tienda y los rescates de principio a fin.
 - **Cierre del sprint 5** (R001-T070). Jugado de principio a fin con teclado, ratón y toques, sin teletransportes: jugador
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
