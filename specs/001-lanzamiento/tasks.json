@@ -4336,7 +4336,9 @@
       "title": "Contratos del sprint 6: acciones, claves de estado, tipos y módulos",
       "prompt": "Sigue la ficha de R001-T073 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
-        "R001-T071"
+        "R001-T071",
+        "R001-T064",
+        "R001-T065"
       ],
       "status": "planned",
       "profile": "standard",
@@ -4359,11 +4361,13 @@
         "src/client/UI/",
         "src/client/Main.client.luau",
         "docs/precios.md",
+        "docs/guia-de-ingenieria.md",
         "tests/fakes/",
         "tests/fixtures/ProfileV5.luau",
         "tests/server/HarnessModules.luau",
         "tests/server/ServerHarness.luau",
-        "tests/client/ClientHarness.luau"
+        "tests/client/ClientHarness.luau",
+        "tests/server/Services/WorldContracts.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4379,7 +4383,8 @@
         "Config.Shop con pases, productos, paquetes y precios provisionales, y todos los Id a 0; el servidor arranca así",
         "Trip.setEscapeProtection, holdsCage, rescue y refillCalm, y Carts.repairHere, setCage e isBroken declarados",
         "Cada módulo y cada pantalla nuevos existen como esqueleto registrado, los dos Main cableados, y el juego se comporta como antes",
-        "docs/precios.md con la tabla provisional de plan-s6.md"
+        "docs/precios.md con la tabla provisional de plan-s6.md",
+        "Reglas 7 y 8 de «Datos y compras» de la guía al día, marcadas como provisionales con D86 y D87"
       ],
       "verify": "`lune run tools/check` completo en cada una de las tres entregas; Play en Studio sin errores, salvo los tres avisos esperados de acciones sin manejador",
       "scenario_ids": [],
@@ -4466,7 +4471,8 @@
         "coinsMultiplier(has2x, hasVip) devuelve el factor de producción",
         "Ninguna función de la tienda recibe ni devuelve un resultado al azar",
         "packCoins da los segundos de producción del paquete, con su mínimo, en monedas enteras (D88)",
-        "remember conserva los 300 identificadores más recientes"
+        "remember conserva los 300 identificadores más recientes",
+        "packForOwnedStep da el paquete con el que se paga un escalón repetido: x2 y x4, CoinsMedium; x8 y x16, CoinsLarge"
       ],
       "verify": "`lune run tools/check` completo",
       "scenario_ids": [
@@ -4485,7 +4491,8 @@
       "prompt": "Sigue la ficha de R001-T076 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
         "R001-T075",
-        "R001-T081"
+        "R001-T081",
+        "R001-T109"
       ],
       "status": "planned",
       "profile": "deep",
@@ -4522,12 +4529,15 @@
         "El mismo recibo entrega una sola vez: repetido, a la vez y en otra sesión (E10)",
         "Con el perfil cargando espera; con el jugador ausente o la carga fallida responde NotProcessedYet (D86)",
         "Si el jugador se va durante el guardado, el último guardado de la sesión confirma la compra",
-        "Un recibo de un escalón cuyo anterior no está comprado no se concede ni se marca (E17)",
+        "Un recibo de un escalón cuyo anterior no está comprado no se concede ni se marca, se le dice al jugador y se entrega solo en cuanto tiene el anterior (E17)",
         "Calm Refill con las cargas llenas e Instant Repair sin carro roto pagan monedas",
         "Los pases se consultan con GetPassOwnershipAsync (Active, D87), se aplican en tiempo de ejecución, no se guardan y cuentan para la ausencia",
         "Con Auto Collect las monedas pasan al saldo sin pisar la placa",
         "Con un Id a 0 responde coming_soon y no abre ningún aviso",
-        "Cada compra entregada emite Purchased(session, productKey)"
+        "Cada compra entregada emite Purchased(session, productKey)",
+        "Un recibo pagado da siempre algo visible, exactamente una vez, o queda sin confirmar para que Roblox lo vuelva a entregar; nunca acaba en nada para siempre, tampoco el de un escalón que ya se tiene, que paga monedas",
+        "Un producto pagado no se vuelve a vender hasta que su recibo se procesa",
+        "Un pase recién comprado no se pierde por una lectura atrasada, y la ausencia se paga una vez con el factor correcto aunque los pases se lean de uno en uno"
       ],
       "verify": "`lune run tools/check` completo; compras de prueba de R001-T109 en Play. Compra real pendiente de R001-T074",
       "scenario_ids": [
@@ -4546,7 +4556,8 @@
       "title": "Ventana de escape y Second Chance",
       "prompt": "Sigue la ficha de R001-T077 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
-        "R001-T076"
+        "R001-T076",
+        "R001-T079"
       ],
       "status": "planned",
       "profile": "deep",
@@ -4564,7 +4575,8 @@
         "tests/shared/Rules/EscapeRules.spec.luau",
         "tests/server/Services/Trip/Window.spec.luau",
         "tests/server/Services/Trip/WindowCart.spec.luau",
-        "tests/server/Services/Trip/Protection.spec.luau"
+        "tests/server/Services/Trip/Protection.spec.luau",
+        "tests/server/CrossCutting/Tutorial.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4582,11 +4594,15 @@
         "Un recibo que llega con la ventana cerrada se guarda en el perfil y se aplica solo en el siguiente escape que cumpla la condición, contando como el uso de ese viaje",
         "Trip.setEscapeProtection impide el escape de la carga mientras esté activo",
         "Si el jugador se desconecta con la ventana abierta y la compra en curso, la carga queda suelta y el recibo, al llegar, se guarda como Second Chance",
-        "La ventana se abre solo si Second Chance está a la venta; si no, el escape es inmediato y Escape.spec sigue verde sin tocarla (D89)"
+        "La ventana se abre solo si Second Chance está a la venta; si no, el escape es inmediato y Escape.spec sigue verde sin tocarla (D89)",
+        "Al terminar el viaje, por lo que sea, no queda ninguna causa que detenga la barra de la bestia siguiente",
+        "Trip.cancel con la ventana abierta deja el carro entero",
+        "La primera Common del tutorial no despierta, probado con el Trip real"
       ],
-      "verify": "`lune run tools/check` completo; recorrido en Play con una bestia valiosa y los cuatro modos de compra de prueba",
+      "verify": "`lune run tools/check` completo; recorrido en Play, sin el botón, con una bestia valiosa y la compra de prueba en Buy, Cancel, Late y Twice",
       "scenario_ids": [
-        "E18"
+        "E18",
+        "E01"
       ],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -4626,7 +4642,7 @@
         ]
       },
       "acceptance": [
-        "La fila Vip de Config.Shop.Passes, con Id a 0, es todo lo que hay que quitar para recortarlo, además de sus dos módulos",
+        "La fila Vip de Config.Shop.Passes, con Id a 0, es todo lo que hay que quitar para recortarlo: sus dos módulos quedan como esqueletos",
         "Con el pase: etiqueta VIP en el chat, +10 % de Speed ganado en la caminadora y +10 % de producción",
         "Se consulta en el servidor y se aplica en tiempo de ejecución",
         "Con el servicio sin registrar, el resto de la tienda funciona igual"
@@ -4675,12 +4691,12 @@
         "Seis pasos en orden: capturar, entregar en brazos, cobrar, llegar a 150 de Speed (30 s de caminadora), entregar una Rare o mejor y comprar una mejora (D90)",
         "TutorialRules.next(done, fact) avanza solo con el hecho que corresponde al paso",
         "Los servicios de dominio no conocen al tutorial: escucha sus señales y usa sus funciones públicas",
-        "La primera Common no puede escapar",
+        "El tutorial pide a Trip que proteja la primera Common; la prueba con el Trip real es de R001-T077",
         "El servidor publica la meta y el destino de cada paso, y solo cuando cambian",
-        "Un jugador que ya lo terminó no lo vuelve a ver, y quien sale a medias sigue donde estaba",
+        "Cada paso cumplido se anuncia una vez y en orden, también los que se saltan; un jugador que ya lo terminó no lo vuelve a ver, y quien sale a medias sigue donde estaba",
         "Un jugador nuevo entrega su primera bestia en menos de 2 min"
       ],
-      "verify": "`lune run tools/check` completo; un recorrido cronometrado en Play con perfil nuevo; los tres en teléfono, pendientes",
+      "verify": "`lune run tools/check` completo; los seis pasos en Play con perfil nuevo. El recorrido cronometrado es de R001-T084; los tres en teléfono, pendientes",
       "scenario_ids": [
         "E01"
       ],
@@ -4831,7 +4847,10 @@
         "La escalera de Speed muestra el escalón actual y ofrece solo el siguiente",
         "Un pase ya comprado se muestra como activo",
         "Un paquete muestra las monedas exactas que da ahora",
-        "El jugador lee qué recibió y por qué se rechazó una compra"
+        "El jugador lee qué recibió y por qué se rechazó una compra",
+        "Mientras no llega el estado dice Loading…, y un error del servidor se explica con un texto",
+        "El botón de la tienda no toca las barras Sleep, el contador, los demás botones ni el joystick en 667 × 375, 844 × 390 con márgenes de 47 px y 1024 × 768, con prueba y capturas",
+        "El precio de Second Chance se pide antes de que haga falta, y los guardados se ven en el panel"
       ],
       "verify": "`lune run tools/check` completo; capturas en teléfono pequeño, tableta y PC, solo en horizontal (D51)",
       "scenario_ids": [
@@ -4921,13 +4940,13 @@
         ]
       },
       "acceptance": [
-        "Todas las tareas del sprint terminadas y la suite en verde en la rama principal",
-        "Protocolo de cuatro niveles hecho y anotado: solo en Studio, varios clientes en Studio, teléfono de referencia y lugar de pruebas publicado",
-        "Versión del sprint publicada en el universo de pruebas; migración ensayada si cambió el perfil",
-        "Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada con la del sprint anterior",
+        "Todas las tareas del sprint terminadas y la suite en verde en la rama de la noche, noche-2026-12-22",
+        "Protocolo de cuatro niveles anotado: solo en Studio, hecho; varios clientes, teléfono de referencia y lugar publicado, hechos o pendientes con su motivo",
+        "Publicación en el universo de pruebas y ensayo de la migración, cuando el usuario los autorice; mientras tanto, anotados como pendientes",
+        "Medición de rendimiento en el teléfono de referencia, o pendiente con su motivo, anotada en docs/rendimiento.md y comparada con la del sprint anterior",
         "Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran como tareas del sprint siguiente",
         "Defectos abiertos clasificados como bloqueantes o aplazados",
-        "Cada producto comprado una vez con la compra de prueba, y un recibo repetido a propósito",
+        "Cada producto comprado una vez con la compra de prueba, un recibo repetido a propósito y un x4 que llega antes que su x2",
         "Compra real, ensayo D92, panel de analítica, recursos por subir y teléfono, anotados como pendientes si siguen esperando al usuario"
       ],
       "verify": "Entrada del sprint 6 en acceptance-evidence.md con la salida real de `lune run tools/check` completo y el recorrido de los cuatro niveles",
@@ -6053,9 +6072,10 @@
         "El botón Second Chance aparece durante la ventana, con la cuenta atrás y su precio, y pide una sola vez",
         "Cada meta del tutorial muestra una indicación corta, sin bloquear el juego ni tapar los pulgares",
         "Una flecha y una guía señalan el destino de cada paso y siguen sus cambios",
-        "Un jugador veterano no ve nada del tutorial al entrar"
+        "Un jugador veterano no ve nada del tutorial al entrar",
+        "El botón Second Chance funciona sin precio, se puede volver a pulsar tras un rechazo y no baja de la mitad de la pantalla con el carro lleno"
       ],
-      "verify": "`lune run tools/check` completo; capturas en teléfono pequeño, tableta y PC, en horizontal; recorrido en Play tras R001-T077 y R001-T079",
+      "verify": "`lune run tools/check` completo; capturas con estados sembrados en teléfono pequeño, tableta y PC, en horizontal. El recorrido en Play es de R001-T084",
       "scenario_ids": [
         "E18",
         "E01"
@@ -6100,9 +6120,9 @@
       },
       "acceptance": [
         "En Studio y en el universo de pruebas, lo que tiene Id a 0 se compra de mentira por el mismo camino que un recibo real (D93)",
-        "Lo que tiene Id va siempre al mercado de Roblox",
+        "Lo que tiene Id va siempre al mercado de Roblox, que recibe el mismo manejador de recibos y cuyos avisos de cierre se reenvían",
         "En cualquier otro universo el mercado simulado no existe",
-        "Un atajo elige si la siguiente compra se hace, se cancela, llega tarde o llega dos veces"
+        "Un atajo elige si la siguiente compra se hace, se cancela, llega tarde, llega dos veces o llega detrás del recibo del escalón siguiente"
       ],
       "verify": "`lune run tools/check` completo; el atajo visto en Play",
       "scenario_ids": [

@@ -1368,12 +1368,19 @@ de «Datos y compras» de la guía.
 - **Regla:** si el perfil está cargando, el recibo espera. Roblox no repite un recibo por tiempo: solo
   con otra compra o al volver a entrar, así que un `NotProcessedYet` inmediato dejaría al jugador sin
   lo que pagó. Con el jugador ausente o la carga fallida, `NotProcessedYet`.
+- **Regla:** un recibo pagado da siempre algo visible, exactamente una vez, o queda sin confirmar para
+  que Roblox lo vuelva a entregar; nunca acaba en «nada para siempre». Roblox no reembolsa lo que queda
+  sin confirmar (documentación de `MarketplaceService`, 2026-12-22).
 - **Regla:** entregar y anotar el `PurchaseId` van juntos, sin esperas. Se responde `PurchaseGranted`
   cuando los datos que el almacén dice haber guardado contienen ese identificador
   (`Persistence.saveConfirmed`). Un recibo ya anotado no entrega nada: solo confirma.
 - **Regla:** nada pagado se pierde. `Calm Refill` con las cargas llenas e `Instant Repair` sin carro
-  roto pagan monedas (2 min de producción, 400 como mínimo) y se lo dicen al jugador. Un escalón cuyo
-  anterior falta queda pendiente en Roblox hasta que el jugador lo compre.
+  roto pagan monedas (2 min de producción, 400 como mínimo) y se lo dicen al jugador. Un escalón de
+  `Speed` que ya se tiene paga las monedas de un paquete: x2 y x4, `CoinsMedium`; x8 y x16, `CoinsLarge`.
+  Uno cuyo anterior falta queda sin confirmar, el jugador lee que espera, y se entrega solo en cuanto
+  tenga el anterior.
+- **Regla:** un producto pagado no se vuelve a ofrecer hasta que su recibo se procesa (60 s como máximo).
+  La fila de un producto no se quita de `Config.Shop` mientras exista en Roblox.
 - **Coste si es un error:** cada regla es una rama de `Shop/Receipts` o `Shop/Grants`.
 
 ## D87 · Los pases se leen vivos y también cuentan para la ausencia
@@ -1383,11 +1390,12 @@ de la guía; cambia «exigen `Owned`» de la ficha de R001-T076.
 
 - **Regla:** vale `Active` de `GetPassOwnershipAsync`, que incluye a quien está en una prueba gratuita:
   Roblox pide darle lo mismo que a un comprador, y aquí ningún beneficio de un pase se guarda. Se lee
-  al entrar, al comprar y cada 60 s; si una lectura falla, sigue lo último que se supo.
+  al entrar, al comprar y cada 60 s; si una lectura falla, sigue lo último que se supo. Un pase recién
+  comprado aguanta 5 min una lectura que diga que no.
 - **Regla:** los factores se multiplican: `2x Coins` × `VIP` (×2,2), y escalera × `VIP` en la
   caminadora. `Auto Collect` cobra cada 3 s.
 - **Regla:** si el pase se lee después de abrir el corral, lo producido en la ausencia se completa al
-  saberlo, una sola vez.
+  saberlo, una sola vez y solo por la diferencia con el factor que ya se pagó.
 - **Coste si es un error:** pasar a `Owned` es una palabra en `Infra/Marketplace.luau`.
 
 ## D88 · Precios de partida en Robux y paquetes que crecen con el corral
@@ -1399,7 +1407,8 @@ cifras: las propone el constructor y las aprueba el usuario (R001-T072).
   monedas 49, 199 y 499; `Calm Refill` 19, `Instant Repair` 29 y `Second Chance` 39.
 - **Regla:** un paquete da los segundos de producción del corral de quien compra (5 min, 30 min y 2 h),
   con mínimos de 1.000, 8.000 y 40.000. El panel enseña la cantidad exacta antes de comprar, y el
-  jugador recibe esa o más. No hay azar.
+  jugador recibe esa o más mientras siga en la sesión; si el recibo llega en otra, lo que valga el
+  paquete en ese momento. No hay azar.
 - **Motivo:** la producción crece miles de veces entre el primer renacimiento y el décimo; una cantidad
   fija sería un regalo al principio y nada al final.
 - **Coste si es un error:** números en `Config.Shop`; hacer fijos los paquetes es una línea de
@@ -1415,7 +1424,8 @@ precisa «Escape» de la spec.
 - **Regla:** los 30 s se cuentan desde que se abrió. Si el jugador cierra el aviso sin comprar, la carga
   queda suelta en ese momento.
 - **Regla:** mientras está abierta no hay tropiezos, `Calm`, entrega ni capturas con esa carga, y la
-  jaula de un carro no se rompe ni se rellena.
+  jaula de un carro no se rompe ni se rellena. Si el servidor cancela el viaje, la jaula queda a 50: el
+  carro sigue entero, como pide la spec.
 - **Regla:** salvar sube a 50 las barras que estén por debajo; una bestia del carro dormida a 80 se
   queda en 80. La spec dice «`Sleep` a 50», que en brazos es lo mismo.
 - **Coste si es un error:** condiciones de `Trip/Escape.luau`, cada una con su prueba.
@@ -1453,7 +1463,8 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
 
 - **Regla:** añade `speedStep` (0 a 4), `secondChances`, `tutorialStep` (pasos cumplidos, 0 a 6) y
   `purchaseIds` (los 300 últimos). La migración 4 → 5 pone cada uno solo si falta, y da por hecho el
-  tutorial a quien tenga bestias, monedas, `Speed` o renacimientos. Renacer conserva los cuatro.
+  tutorial a quien tenga bestias, monedas (en el saldo o en el corral), mejoras, `Speed` o
+  renacimientos. Renacer conserva los cuatro.
 - **Regla:** ensayo en staging encadenado con D64, D74 y D79 (`trials/D92-migracion-perfil-v5.md`):
   ninguna build con R001-T073 se publica allí antes de su paso 1, y después ninguna sin él.
 - **Coste si es un error:** el perfil cambia de versión y una vuelta atrás exige otra migración.
@@ -1464,7 +1475,7 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
 
 - **Regla:** donde existe `DevTools` (Studio y el universo de pruebas), lo que tiene `Id` 0 se vende de
   mentira: el recibo falso recorre el mismo camino que uno real. Un atajo elige si la compra se hace,
-  se cancela, llega tarde o llega dos veces. Lo que tiene `Id` va siempre al mercado real.
+  se cancela, llega tarde, llega dos veces o llega detrás del recibo del escalón siguiente. Lo que tiene `Id` va siempre al mercado real.
 - **Motivo:** permite ver E10, E17 y E18 sin crear productos ni gastar.
 - **Coste si es un error:** una línea en `Main.server.luau`; en cualquier otro universo no se crea.
 
@@ -1476,6 +1487,9 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
   (R001-T072, R001-T074 y R001-T083, del usuario). R001-T081 va antes que los recibos, que necesitan
   saber si un guardado terminó. Dos tareas nuevas: R001-T108 (botón `Second Chance`, flecha e
   indicaciones, que salen de R001-T082) y R001-T109 (compras de prueba).
+- **Regla:** ninguna tarea necesita otra integrada que no esté en sus dependencias. R001-T076 espera a
+  R001-T109; R001-T077, a R001-T079, y prueba la protección de la primera `Common` con el `Trip` real. Los
+  recorridos con todo junto son del cierre.
 - **Regla:** el cierre anota como pendientes la compra real, el ensayo, el panel de analítica y el
   teléfono; no los da por hechos.
 - **Coste si es un error:** ninguno en el código; es orden de trabajo.
