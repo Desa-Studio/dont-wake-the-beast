@@ -3,15 +3,20 @@
 Genera criaturas low poly para Roblox a partir de una ficha: mallas de caras planas, con un color
 liso por material y sin textura. El diseño está en
 [specs/002-generador-de-criaturas/spec.md](../specs/002-generador-de-criaturas/spec.md) (el paso a
-low poly, en su apartado «Versión 3») y el plan, en
+low poly, en su apartado «Versión 3»; cómo duermen, en «Versión 4») y el plan, en
 [plan.md](../specs/002-generador-de-criaturas/plan.md),
-[plan-s2.md](../specs/002-generador-de-criaturas/plan-s2.md) y
-[plan-low-poly.md](../specs/002-generador-de-criaturas/plan-low-poly.md).
+[plan-s2.md](../specs/002-generador-de-criaturas/plan-s2.md),
+[plan-low-poly.md](../specs/002-generador-de-criaturas/plan-low-poly.md) y
+[plan-dormir.md](../specs/002-generador-de-criaturas/plan-dormir.md).
 
 De la ficha a la malla hay cuatro pasos. El generador esculpe los volúmenes de la ficha en una
 rejilla fina de celdas, saca de ella una pieza cerrada por hueso, lleva su cara exterior a la
 superficie lisa de los volúmenes y Blender reduce cada pieza a su parte del techo de triángulos de
 la ficha.
+
+Dormida, la criatura tiene otro cuerpo: el **cuerpo dormido**, una malla esculpida entera en la
+postura en que duerme el animal real que copia. Respira cambiando de tamaño y no mueve nada más.
+Al despertar, el juego lo cambia en un fotograma por las piezas, que son las que se animan.
 
 ## Qué hace falta
 
@@ -38,10 +43,10 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 | Orden | Qué hace | Usa Blender | Se niega si |
 |---|---|---|---|
 | `py -m gen check <id>` | Construye la criatura, la reduce y lista lo que incumple. Con `--all`, además nombra toda criatura aprobada cuya ficha ya no construye lo aprobado, y como pendientes las aprobadas en el estilo anterior | Sí | — |
-| `py -m gen silhouette <id>` | Lámina (`sheet.png`) y vuelta completa dormida (`turn.gif`) en gris: la segunda puerta | Sí | La criatura incumple algo |
-| `py -m gen preview <id>` | Lámina, vuelta, un GIF por animación y retrato (`portrait.png`), en color: la tercera puerta | Sí | La criatura incumple algo |
-| `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` | No | La última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; las mallas guardadas no son las que se pintaron; esas mallas incumplen algo |
-| `py -m gen export <id>` | Escribe `out/<id>/upload/<id>.glb` con las mallas aprobadas: cada pieza en su sitio y las dos mallas lejanas a los lados | Sí | No hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; esas mallas incumplen algo |
+| `py -m gen silhouette <id>` | Lámina (`sheet.png`) y vuelta completa dormida (`turn.gif`), en gris: la segunda puerta | Sí | La criatura incumple algo |
+| `py -m gen preview <id>` | Lámina, vuelta, seis GIF (`Sleep`, `Stir`, `Awake`, `Idle`, `Walk` y `Run`) y retrato (`portrait.png`), en color: la tercera puerta | Sí | La criatura incumple algo |
+| `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` | No | La ficha no tiene `[asleep]`; la última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; las mallas guardadas no son las que se pintaron; esas mallas incumplen algo |
+| `py -m gen export <id>` | Escribe `out/<id>/upload/<id>.glb` con las mallas aprobadas: cada pieza en su sitio, las dos mallas lejanas a los lados y, detrás, el cuerpo dormido (`SleepBody`) con lo que brilla de él (`SleepGlow`) | Sí | No hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; esas mallas incumplen algo |
 | `py -m gen luau <id>` | Escribe el módulo de la criatura en `src/shared/Config/Creatures/` y el índice `init.luau`, con las cajas de las mallas aprobadas y los identificadores de `approved/<id>/assets.json` | No | La criatura está aprobada en el estilo anterior; falta `assets.json`; no hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; `assets.json` no es JSON válido, no lleva `identity` o `reduced`, lleva los de otra versión o de otras mallas, lleva `texture`, o el identificador de alguna malla falta o no es un texto con algo escrito; las mallas incumplen algo |
 
 - Toda orden se niega, además, si el identificador no es el de una ficha o si la ficha no carga
@@ -50,8 +55,16 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
   puede leer o sus mallas no son las de las piezas de la ficha.
 - Una orden que se niega lo dice en una línea, sale con 1 y no escribe nada.
 - `check` sale con 1 si la criatura incumple algo o si una aprobada cambió, y con 0 si no.
+- Si la ficha no tiene `[asleep]`, `check` lo avisa con esta línea, que no cuenta como fallo:
+
+  ```
+  meadow_rare has no sleeping body yet: it needs its `[asleep]` before it is approved
+  ```
+
+  `silhouette` y `preview` la pintan igualmente, dormida con sus piezas. `approve` se niega: una
+  criatura se aprueba viendo cómo duerme de verdad, y eso es su cuerpo dormido.
 - Toda orden construye antes la criatura desde su ficha, que es lo lento: `check` con la
-  Snorehorn tarda unos 20 segundos.
+  Snorehorn tarda unos 45 segundos sin cuerpo dormido y algo más de un minuto con él.
 - `silhouette` y `preview` escriben en una carpeta nueva, `out/<id>/v01`, `v02`…, y la anterior
   queda al lado. Junto a las imágenes guardan las mallas que pintaron (`reduced.npz`) y su
   identidad (`identity.json`): `identity` es la huella de la ficha esculpida y `meshes`, la de
@@ -61,6 +74,40 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 - Lo que se aprueba es lo que se pintó, y lo que se sube es lo que se aprobó, triángulo por
   triángulo: `approve` copia las mallas de la versión pintada, y `export` y `luau` leen las de
   `approved/<id>/`. Ninguna de las tres las vuelve a reducir.
+
+### Qué mide `check` de la bestia dormida
+
+Además de lo que mide de pie, en una ficha con `[asleep]`:
+
+| Regla | Falla si |
+|---|---|
+| `triangles_asleep` | El cuerpo dormido y su brillo suman más triángulos que el techo de la ficha |
+| `asleep_floats` | Alguna parte queda en el aire, sin unión con nada que toque el suelo |
+| `asleep_sunk` | Más del 6 % de sus celdas queda bajo el suelo: está enterrada |
+| `asleep_rests` | Lo que toca el suelo es menos del 10 % de su huella, el ancho por el largo de la bestia echada: se apoya en puntos |
+
+`check` no sabe si la postura es la de un animal. Eso se mira en la lámina, junto a una foto.
+
+### Qué enseñan las imágenes
+
+Con `[asleep]` en la ficha:
+
+- **`sheet.png`:** las seis vistas de pie y, debajo, una fila con la bestia dormida: tres cuartos,
+  de lado y desde arriba. La vista de lado mira el costado en que quedan las patas, el contrario al
+  que dice `side`. La cabecera gana una línea con lo que dice `copies`, la huella y los triángulos
+  del cuerpo dormido.
+- **`turn.gif`:** la vuelta completa del cuerpo dormido, quieto.
+- **`Sleep.gif`:** una respiración, de 4 segundos: sube un 2,5 % y se ensancha un 1,5 %, apoyada en
+  el suelo. La burbuja del ronquido crece en el hocico al espirar y revienta; sin un punto
+  `[points.snout]` en la ficha no hay burbuja.
+- **`Stir.gif`:** inquieta. La misma malla respira en 1,6 segundos, con la mitad de recorrido y sin
+  burbuja.
+- **`Awake.gif`:** el cuerpo dormido, quieto algo más de medio segundo, y el cambio por las piezas
+  en un solo fotograma, como en el juego. Las piezas dan un empujón hacia arriba, que disimula el
+  cambio, y se levantan.
+
+Sin `[asleep]`, la lámina no lleva esa fila ni esa línea, y la vuelta, `Sleep.gif` y `Stir.gif`
+enseñan las piezas en la postura de `sleep`.
 
 ### Las dos criaturas del estilo anterior
 
@@ -90,9 +137,10 @@ frente es −z y su lado izquierdo es −x.
 - **Triángulos** (`triangles`): los que pueden sumar, como mucho, las piezas de la criatura vista
   de cerca. Es obligatorio, un entero de 500 a 8.000. De partida, por rareza: Common 2.000,
   Uncommon 2.500, Rare 3.000, Epic 4.000 y Legendary hasta 6.000. El generador lo reparte entre
-  las piezas según la superficie que enseña cada una; `check` falla si la criatura lo supera. Cada
-  una de las dos mallas lejanas (dormida y de pie) lleva un quinto de ese número, entre 200 y
-  1.000.
+  las piezas según la superficie que enseña cada una; `check` falla si la criatura lo supera. El
+  cuerpo dormido y su brillo se reparten otro tanto, porque nunca se ven a la vez que las piezas.
+  Cada una de las dos mallas lejanas (dormida y de pie) lleva un quinto de ese número, entre 200
+  y 1.000.
 - **Tamaño** (`size`): ancho, alto y largo de la caja en la que cabe la criatura de pie. La celda
   de la rejilla sale de ahí: el lado más largo, entre 128. Una ficha ya no dice
   `studs_per_brick`; la que lo lleva es del estilo anterior y no carga.
@@ -105,7 +153,8 @@ frente es −z y su lado izquierdo es −x.
   una bola y no un corte plano. Conviene que el pivote esté en el centro del hombro o del anca.
   `glow_level`, de 0 a 1, es cuánto brilla en el juego una pieza que brilla (a 0 no brilla y se
   dibuja como las demás): las vistas previas no lo enseñan, se elige mirándolo en Studio, y
-  cambiarlo no pide subir el modelo otra vez ni deshace la aprobación.
+  cambiarlo no pide subir el modelo otra vez ni deshace la aprobación. Lo que brilla del cuerpo
+  dormido es una sola malla, y toma el nivel más alto de sus huesos, sin contar `Eyes`.
 - **Volúmenes** (`[[volume]]`): `ellipsoid`, `capsule` o `box`, con su hueso y su material. Se
   funden entre sí en `blend` studs. Una celda es del último volumen de la ficha que la
   contiene. Con `cut = true` el volumen quita celdas; con `paint = true` solo cambia el color.
@@ -114,11 +163,116 @@ frente es −z y su lado izquierdo es −x.
   acaban en punta un cuerno, una púa, un colmillo o una oreja. Solo lo lleva una cápsula, es mayor
   que 0 (una punta es un radio pequeño) y su diferencia con `radii[0]` es menor que el largo de la
   cápsula.
-- **Postura de dormir** (`sleep`): `curl`, `belly_up`, `head_on_paws` o `standing`.
-  `[sleep_pose.<Hueso>]` con `rx`, `ry` y `rz` gira ese hueso a su manera al dormir (hasta 75°);
-  el cuerpo se asienta entonces sobre el punto más bajo de la pose.
+- **Cómo duerme** (`[asleep]`): su propio apartado, aquí debajo.
+- **Postura de levantarse** (`sleep` y `[sleep_pose.<Hueso>]`): cómo están las piezas al empezar a
+  levantarse. También tiene apartado.
 
-[fichas/meadow_rare.toml](fichas/meadow_rare.toml) sirve de ejemplo del formato.
+[fichas/meadow_rare.toml](fichas/meadow_rare.toml) sirve de ejemplo del formato; su `[asleep]`
+llega con la tarea R002-T024.
+
+### Cómo duerme: `[asleep]`
+
+Las piezas son rígidas: una pata de una sola pieza no se dobla por el codo. Por eso la ficha
+describe aparte un **esqueleto de esculpir**, con las articulaciones que haga falta (codo, muñeca,
+rodilla, lomo en tramos), y la postura en que duerme. Solo sirve para esculpir el cuerpo dormido:
+el juego no lo ve. Este ejemplo es un trozo de ficha, con el tronco y las patas delanteras:
+
+```toml
+[asleep]
+copies = "el descanso de un perro: echado sobre el vientre, las manos recogidas bajo el pecho"
+side = "left"
+
+[[asleep.joint]]
+name = "Trunk"
+pivot = [0.0, 1.2, 0.0]
+
+[[asleep.joint]]
+name = "Arm"
+parent = "Trunk"
+pivot = [-0.5, 0.8, -0.7]
+mirror = true
+
+[[asleep.joint]]
+name = "Forearm"
+parent = "Arm"
+pivot = [-0.5, 0.45, -0.7]
+mirror = true
+
+[asleep.pose.Trunk]
+ty = -0.6
+
+[asleep.pose.ArmL]
+rx = -70.0
+
+[asleep.pose.ForearmL]
+rx = 150.0
+
+[asleep.pose.ArmR]
+rx = -65.0
+
+[asleep.pose.ForearmR]
+turns = [["x", 145.0], ["y", 10.0]]
+
+[[volume]]
+name = "forearm"
+bone = "LegF"
+asleep = "Forearm"
+shape = "capsule"
+a = [-0.5, 0.45, -0.7]
+b = [-0.5, 0.2, -0.7]
+radii = [0.2, 0.2, 0.2]
+material = "fur"
+mirror = true
+```
+
+- **`copies`** dice qué animal y qué conducta copia la postura. Sale en la lámina, en una línea
+  que no se parte: escríbela corta.
+- **`side`**, `"left"` o `"right"`, es el lado sobre el que se echa. Solo elige desde dónde se pinta
+  la vista de lado: quien tumba a la bestia es la postura. Cambiar `copies` o `side` no deshace una
+  aprobación; cambiar las articulaciones o la postura, sí.
+- **Articulaciones** (`[[asleep.joint]]`): nombre, padre y pivote, medidos con la criatura de pie.
+  Una sola, la raíz, no tiene padre, y cada padre se escribe antes que sus hijas. `mirror = true`
+  la desdobla en `…L` y `…R`, como a un hueso.
+- **Postura** (`[asleep.pose.<Articulación>]`): solo de las que se mueven. Lo que se le hace a una
+  articulación arrastra a las que cuelgan de ella. La de una articulación con `mirror` se escribe
+  por lado (`ArmL` y `ArmR`), porque un animal echado casi nunca es simétrico.
+  - `rx`, `ry` y `rz` son giros en grados, sin el tope de 75° de las piezas. En positivo, `rx`
+    lleva una pata hacia delante y levanta el hocico, `ry` gira el hocico hacia la izquierda de la
+    criatura y `rz` la tumba sobre su lado izquierdo. Se hacen en el orden z, y, x.
+  - `turns` es la lista de giros en el orden en que se hacen, para cuando ese orden no sirve. Va en
+    lugar de `rx`, `ry` y `rz`, no junto a ellos.
+  - `tx`, `ty` y `tz` desplazan, en studs. `sx`, `sy` y `sz` escalan: un vientre con `sy = 0.94` se
+    aplasta un poco bajo su peso.
+- **`asleep = "<Articulación>"`** en cada `[[volume]]` y en cada punto (`[points.snout]`) dice de
+  qué articulación cuelga. Es obligatorio en todos, menos en los volúmenes del hueso `Eyes`, que no
+  lo llevan: dormida tiene los ojos cerrados y el cuerpo dormido va sin ellos.
+
+**Cómo se asienta.** El cuerpo no baja al suelo por sí mismo: lo baja el `ty` de la articulación
+raíz. Lo que queda por debajo de y = 0 se corta, y así la bestia descansa sobre zonas planas y no
+sobre puntos. Si baja poco, `check` da `asleep_floats` o `asleep_rests`; si baja demasiado,
+`asleep_sunk`.
+
+Hay nombres reservados: `Ground` no vale para una articulación ni, en una ficha con `[asleep]`,
+para un volumen; `SleepBody` y `SleepGlow` no valen para un hueso.
+
+### Postura de levantarse: `sleep` y `sleep_pose`
+
+En una ficha con `[asleep]`, estas claves ya no dicen cómo duerme la bestia. Dicen cómo están sus
+piezas en el primer fotograma de `Awake`, cuando ocupan el sitio del cuerpo dormido. Cuanto más se
+le parezcan, menos se nota el cambio. En una ficha sin `[asleep]` siguen siendo la postura de
+dormir.
+
+- `sleep` es el punto de partida: `curl`, `belly_up`, `head_on_paws` o `standing`.
+- `[sleep_pose.<Hueso>]` coloca un hueso a su manera: lo gira con `rx`, `ry` y `rz` (hasta 75°,
+  salvo `Body`) y, solo si la ficha tiene `[asleep]`, lo desplaza con `tx`, `ty` y `tz`, en studs.
+- **Una tabla fija los tres giros del hueso, y el que no se escribe vale 0.** Una tabla que solo
+  tiene desplazamientos deja ese hueso sin ningún giro, tampoco los de `sleep`: escribe también los
+  que quieras conservar.
+- Con alguna tabla de `sleep_pose`, el generador sube o baja el cuerpo hasta que su punto más bajo
+  toca el suelo. Si `[sleep_pose.Body]` dice `ty`, se usa tal cual y no se asienta: así las piezas
+  quedan a la altura del cuerpo dormido, aunque algo de ellas empiece bajo el suelo.
+- Deja `Head.rx` en 72 o menos: el empujón de `Awake` le suma hasta 6 grados, y ninguna
+  comprobación mira si así pasa de 75.
 
 ## Subir una criatura a Roblox
 
@@ -129,14 +283,16 @@ Solo después de su tercera puerta. La hace el agente con el MCP de Studio:
    `creatures/out/upload/` del checkout principal.
 3. Con el lugar «DWTB Creature Lab» abierto en Studio, seguir la skill `rbx-import-asset`: subir
    el `.glb` como modelo con `creator.groupId = 592844336` y esperar a la moderación.
-4. Insertar el modelo y leer el `MeshId` de cada pieza. No hay textura que leer: el color va en
-   los vértices y las piezas llegan con `TextureID` vacío.
+4. Insertar el modelo y leer el `MeshId` de cada malla, también los de `SleepBody` y `SleepGlow`.
+   No hay textura que leer: el color va en los vértices y las piezas llegan con `TextureID` vacío.
 5. Escribir `approved/<id>/assets.json`:
-   `{"identity": "…", "reduced": "…", "meshes": {"Body": "rbxassetid://…", …, "FarSleep": "…", "FarStand": "…"}}`.
+   `{"identity": "…", "reduced": "…", "meshes": {"Body": "rbxassetid://…", …, "FarSleep": "…", "FarStand": "…", "SleepBody": "…", "SleepGlow": "…"}}`.
    `identity` y `reduced` dicen de qué son esos identificadores, y los dos se copian de
    `approved/<id>/identity.json`: `identity`, de su campo `identity` (la criatura), y `reduced`,
    de su campo `meshes` (sus mallas). `meshes` lleva un identificador por pieza, con el nombre de
-   su hueso, y los de las dos mallas lejanas. No lleva `texture`.
+   su hueso, los de las dos mallas lejanas, el del cuerpo dormido (`SleepBody`) y el de lo que
+   brilla de él (`SleepGlow`). Si nada brilla dormida, sin contar los ojos, el `.glb` no trae
+   `SleepGlow` y no se escribe. No lleva `texture`.
 6. `py -m gen luau <id>` y la puerta del juego, `lune run tools/check`.
 
 `luau` se niega si a `assets.json` le falta `identity` o `reduced`, o si alguno no es el de
