@@ -29,8 +29,10 @@ export type State = {
 }
 
 local FOLDER_NAME = "Carts"
--- The top of the ground of a plot (World/Map lays it from 0 to 1 stud): a parked cart rests on it.
-local GROUND_TOP = 1
+-- The model World/Map builds under the root of the world.
+local MAP_NAME = "World"
+-- The top of the ground of a plot, as of all the map: a parked cart rests on it.
+local GROUND_TOP = 0
 
 local Body = {}
 
@@ -148,7 +150,8 @@ function Body.place(session: Session, state: State)
 	assert(rig, "Carts: the body was just built")
 	local character = session.player.Character
 	if state.mode == "out" and character and character:FindFirstChild("HumanoidRootPart") then
-		Rig.hitch(rig, character)
+		local root = ctx.deps.worldRoot
+		Rig.hitch(rig, character, if root then root:FindFirstChild(MAP_NAME) else nil)
 	elseif state.mode == "parked" then
 		Rig.park(rig, parkedAt(session, rig))
 	end

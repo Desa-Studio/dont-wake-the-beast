@@ -1221,6 +1221,9 @@ Aplica D13, D19, D22, D23, D40, D50 y D74.
   21 (`Config.Carts.BodyMass`), que es lo que pesaba el primero. Con la densidad de la prueba D40 el
   peso crecía con el tamaño: el quinto pesaba 62 y no se movía, y el segundo y el tercero iban
   lentos. Lo que frena al jugador es el peso de la carga, no el del carro.
+- **Nota (2026-12-22, provisional, tomada de noche sin el usuario):** el carro aparece detrás de su dueño o, si ahí
+  hay algo sólido, al lado libre más cercano, siempre por la misma regla (`Rules/CartRoom`). Detrás de donde se
+  reaparece está la caminadora, y un carro dentro de ella no dejaba andar a su dueño (R001-T070).
 - **Camino de reserva:** si el enganche físico salta con teletransportes o varios jugadores, un
   cuerpo anclado que el servidor coloca por la estela del jugador, en `Carts/Rig.luau`.
 - **Coste si es un error:** el carro es un servicio y un módulo de montaje; cambiar el enganche no
@@ -1780,7 +1783,7 @@ sprint 5. Precisa D77 y D66.
   jugador a pie las sigue rodeando.
 - **Regla:** en el aviso de corral lleno, vender pide una segunda pulsación en cualquier fila, también en la de la
   bestia que llega, igual que en `My Pen`. Cerrar el aviso olvida la venta a medias.
-- **Regla:** en los dos paneles, una segunda pulsación antes de 0,3 s no cuenta: es un doble toque.
+- **Regla:** en los dos paneles y en `Rebirth`, una segunda pulsación antes de 0,3 s no cuenta: es un doble toque.
 - **Motivo:** el carro se quedaba trabado contra una bestia dormida que el jugador ya había rodeado, y un solo toque
   en la fila equivocada vendía una bestia sin vuelta atrás.
 - **Coste si es un error:** una línea en los grupos de colisión, y volver a una pulsación en `FullPenPrompt`.

@@ -1,0 +1,137 @@
+--!strict
+-- Tests for where a cart that is out appears: clear of everything solid the map builds, from any
+-- point of any plot, with any cart (R001-T070). The map is the real one, asked by the engine.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local Config = require(ReplicatedStorage.Shared.Config.World)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local CartSteps = require(script.Parent.CartSteps)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local A = 8000000001
+-- More frames than the map needs to be whole.
+local FRAMES_TO_FINISH = 1000
+-- The root of a character on the ground and on the belt of a treadmill.
+local ON_GROUND, ON_BELT = 2.7, 3.5
+-- How near an edge of the plot a character stands: its own half width.
+local EDGE = 1
+local TURNS = 8
+
+local h: ServerHarness.Harness
+
+beforeEach(function()
+	jest.resetModules()
+	h = ServerHarness.boot({ world = true })
+	for _ = 1, FRAMES_TO_FINISH do
+		h.frame:Fire(1 / 60)
+	end
+	-- The engine only answers for what is in the Workspace and lets itself be asked about.
+	h.root.Parent = workspace
+	for _, item in h.root:GetDescendants() do
+		if item:IsA("BasePart") and item.CanCollide then
+			item.CanQuery = true
+		end
+	end
+end)
+
+afterEach(function()
+	ServerHarness.destroy(h)
+end)
+
+-- The solid parts of the map that `body` stands in, and "outside" when it is off the map.
+local function hits(body: BasePart): { string }
+	local asked = OverlapParams.new()
+	asked.FilterType = Enum.RaycastFilterType.Include
+	local map = assert(h.root:FindFirstChild("World"), "expected the map")
+	asked.FilterDescendantsInstances = { map }
+	asked.CollisionGroup = CartsConfig.CollisionGroup
+	asked.RespectCanCollide = true
+	local names = {}
+	for _, part in workspace:GetPartsInPart(body, asked) do
+		table.insert(names, part.Name)
+	end
+	local bounds = WorldLayout.bounds()
+	local at = { x = body.Position.X, z = body.Position.Z }
+	if not WorldLayout.inRectangle(at, bounds.center, bounds.size) then
+		table.insert(names, "outside")
+	end
+	return names
+end
+
+-- Where a player may be on plot `index` when a cart comes to them, by name.
+local function spotsOf(index: number): { [string]: Vector3 }
+	local plot = WorldLayout.plot(index)
+	local x, wide = plot.origin.x, Config.PlotWidth / 2 - EDGE
+	local back = Config.PlotDepth - EDGE
+	local function on(point: WorldLayout.Point): Vector3
+		return Vector3.new(point.x, ON_GROUND, point.z)
+	end
+	return {
+		spawn = on(plot.spawn),
+		treadmill = Vector3.new(plot.treadmill.x, ON_BELT, plot.treadmill.z),
+		parked = on(plot.cart),
+		delivery = on(plot.delivery.center),
+		plate = on(plot.plate.center),
+		pen = on(plot.pen),
+		sign = on({ x = plot.sign.x, z = plot.sign.z + 1.5 }),
+		frontLeft = on({ x = x - wide, z = EDGE }),
+		frontRight = on({ x = x + wide, z = EDGE }),
+		backLeft = on({ x = x - wide, z = back }),
+		backRight = on({ x = x + wide, z = back }),
+	}
+end
+
+-- What the cart of `session` stands in from every spot of every plot, facing every way.
+local function sweep(session: Context.Session, cart: number): { string }
+	local found = {}
+	for index = 1, Config.PlotCount do
+		for name, spot in spotsOf(index) do
+			for turn = 0, TURNS - 1 do
+				local yaw = turn * 360 / TURNS
+				local to = CFrame.new(spot) * CFrame.Angles(0, math.rad(yaw), 0)
+				h.ctx.Movement.teleport(session, to)
+				local body = CartSteps.body(h)
+				body.Anchored = true
+				for _, hit in hits(body) do
+					table.insert(found, `cart {cart}, plot {index}, {name}, {yaw} deg: {hit}`)
+				end
+			end
+		end
+	end
+	return found
+end
+
+describe("Carts out on a plot", function()
+	for cart = 1, #CartsConfig.Carts do
+		it(`never puts cart {cart} inside something solid`, function()
+			local _, session = CartSteps.enter(h, A, { rebirths = CartsConfig.Carts[cart].Rebirth })
+
+			expect(sweep(session, cart)).toEqual({})
+		end)
+	end
+end)
+
+describe("Carts taken out and parked", function()
+	it("stands on the ground of the plot while it is parked, and clear when taken out", function()
+		local _, session = CartSteps.enter(h, A)
+		CartSteps.toPlot(h, session)
+
+		assert(ServerHarness.act(h, session, "CartPark", {}).ok, "expected it parked")
+		local body = CartSteps.body(h)
+		expect(body.Position.Y - body.Size.Y / 2).toBeCloseTo(0, 3)
+
+		h.clock:advance(2)
+		assert(ServerHarness.act(h, session, "CartTakeOut", {}).ok, "expected it out")
+		expect(hits(body)).toEqual({})
+	end)
+end)

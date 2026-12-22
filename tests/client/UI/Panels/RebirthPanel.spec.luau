@@ -161,11 +161,30 @@ describe("RebirthPanel confirmation", function()
 		pressRebirth()
 		local warned = Probe.shows(screen.instance, CONFIRM)
 		local sentAfterOne = rebirthsSent()
+		ClientHarness.advance(harness, 1)
 		pressRebirth()
 
 		expect(before).toBe(false)
 		expect(warned).toBe(true)
 		expect(sentAfterOne).toBe(0)
+		expect(rebirthsSent()).toBe(1)
+	end)
+end)
+
+describe("RebirthPanel confirmation that waits", function()
+	it("takes a double tap for one press, and still rebirths at the next one", function()
+		pushState({ speed = 2500, coins = 30000, rebirths = 0 })
+
+		pressRebirth()
+		ClientHarness.advance(harness, 0.2)
+		pressRebirth()
+		local sentAfterTap = rebirthsSent()
+		local warned = Probe.shows(screen.instance, CONFIRM)
+		ClientHarness.advance(harness, 0.2)
+		pressRebirth()
+
+		expect(sentAfterTap).toBe(0)
+		expect(warned).toBe(true)
 		expect(rebirthsSent()).toBe(1)
 	end)
 
@@ -210,6 +229,7 @@ describe("RebirthPanel robustness", function()
 		-- Two confirmed rebirths while the first one waits for its answer.
 		local function confirmTwice()
 			for _ = 1, 4 do
+				ClientHarness.advance(harness, 1)
 				pressRebirth()
 			end
 		end

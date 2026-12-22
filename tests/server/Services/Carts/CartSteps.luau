@@ -84,6 +84,13 @@ function CartSteps.view(h: Harness, session: Session): CartTypes.CartView
 	return assert(h.ctx.Carts.viewOf(session), "expected a cart")
 end
 
+-- The body of the only cart in the world, in a harness booted with one.
+function CartSteps.body(h: Harness): BasePart
+	local carts = assert(h.root:FindFirstChild("Carts"), "expected the folder of the carts")
+	local cart = assert(carts:FindFirstChildWhichIsA("Model"), "expected a cart")
+	return assert(cart.PrimaryPart, "expected its body")
+end
+
 -- The cage of the cart of `session` now.
 function CartSteps.cage(h: Harness, session: Session): number
 	return CartRules.cageAt(CartSteps.view(h, session).cage, h.clock:now())

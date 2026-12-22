@@ -4,11 +4,14 @@
 -- over it (CartView) and the carried beasts on its slots (Carry/Follow). Server Authority
 -- simulates it with the character, so it never gets a network owner (D40).
 local CollectionService = game:GetService("CollectionService")
+local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local CartRoom = require(ReplicatedStorage.Shared.Rules.CartRoom)
 local CartSeats = require(ReplicatedStorage.Shared.Rules.CartSeats)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 
 -- A cart in the world: its model, its one body with mass and the character it is hitched to.
@@ -26,6 +29,11 @@ local ROOT_HITCH_AT = Vector3.new(0, -1.2, 0.6)
 local BEHIND_DROP = -1.6
 -- How high the hitch is on the front of the body.
 local CART_HITCH_HEIGHT = 0.2
+-- Every ground of the map has its top at 0: what a cart rests on ends under this height, and what is
+-- in its way does not.
+local GROUND_LIMIT = 0.05
+-- What stands farther than this from the owner, in studs, is out of reach of any cart.
+local REACH = 24
 local SLOT_TURN = CFrame.Angles(0, math.rad(CartLooks.SeatTurn), 0)
 
 local Rig = {}
@@ -121,9 +129,65 @@ local function rodOf(rig: Rig): RodConstraint
 	return rod
 end
 
--- Hitches the cart behind the root of `character`, unanchored, with a rod of HitchLength. The
--- body goes where the two hitches are HitchLength apart, facing where the character faces.
-function Rig.hitch(rig: Rig, character: Model)
+-- The rectangle `part` takes on the ground, whichever way it is turned.
+local function zoneOf(part: BasePart): WorldLayout.Zone
+	local frame, size = part.CFrame, part.Size
+	local reach = frame.RightVector:Abs() * size.X
+		+ frame.UpVector:Abs() * size.Y
+		+ frame.LookVector:Abs() * size.Z
+	return {
+		center = { x = frame.Position.X, z = frame.Position.Z },
+		size = { x = reach.X, z = reach.Z },
+	}
+end
+
+-- What stands in `map` near `at` and stops a cart. The parts are read one by one because the
+-- engine does not answer for those with CanQuery off, such as a treadmill or the edge of the map.
+local function solidsNear(map: Instance, at: Vector3): { WorldLayout.Zone }
+	local solids: { WorldLayout.Zone } = {}
+	for _, part in map:GetDescendants() do
+		if not (part:IsA("BasePart") and part.CanCollide) then
+			continue
+		end
+		if part.Position.Y + part.Size.Y / 2 <= GROUND_LIMIT then
+			continue
+		end
+		local zone = zoneOf(part)
+		local isNear = math.abs(zone.center.x - at.X) <= zone.size.x / 2 + REACH
+			and math.abs(zone.center.z - at.Z) <= zone.size.z / 2 + REACH
+		local group = CartsConfig.CollisionGroup
+		if isNear and PhysicsService:CollisionGroupsAreCollidable(part.CollisionGroup, group) then
+			table.insert(solids, zone)
+		end
+	end
+	return solids
+end
+
+-- Where the body of `rig` goes on the root of its owner: its hitch HitchLength from the one of the
+-- owner, facing it, behind them or on the nearest side with room among what stands in `map`.
+local function placeOf(rig: Rig, root: BasePart, map: Instance?): CFrame
+	local hitch = root.CFrame * ROOT_HITCH_AT
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(-look.X, 0, -look.Z)
+	-- Lying down, a character looks at the sky or at the ground: any side is behind it.
+	local back = if flat.Magnitude > 0.01 then flat.Unit else Vector3.zAxis
+	local size = rig.body.Size
+	local side = CartRoom.side(
+		{ x = hitch.X, z = hitch.Z },
+		{ x = back.X, z = back.Z },
+		{ x = size.X, z = size.Z },
+		if map then solidsNear(map, hitch) else {}
+	)
+	local towards = Vector3.new(side.x, 0, side.z)
+	local at = Vector3.new(hitch.X, root.Position.Y + BEHIND_DROP, hitch.Z)
+		+ towards * (CartsConfig.HitchLength + size.Z / 2)
+	return CFrame.lookAlong(at, -towards)
+end
+
+-- Hitches the cart to the root of `character`, unanchored, with a rod of HitchLength. It appears
+-- behind them, or beside them where something solid of `map` stands: a cart inside a treadmill
+-- holds its owner (R001-T070).
+function Rig.hitch(rig: Rig, character: Model, map: Instance?)
 	local root = rootOf(character)
 	if rig.hitchedTo ~= character then
 		unhitchCharacter(rig)
@@ -133,8 +197,7 @@ function Rig.hitch(rig: Rig, character: Model)
 		then found
 		else attach(ROOT_HITCH, CFrame.new(ROOT_HITCH_AT), root)
 	rodOf(rig).Attachment0 = onRoot
-	local back = ROOT_HITCH_AT.Z + CartsConfig.HitchLength + rig.body.Size.Z / 2
-	rig.body.CFrame = root.CFrame * CFrame.new(0, BEHIND_DROP, back)
+	rig.body.CFrame = placeOf(rig, root, map)
 	rig.body.AssemblyLinearVelocity = Vector3.zero
 	rig.body.AssemblyAngularVelocity = Vector3.zero
 	rig.body.Anchored = false

@@ -184,7 +184,7 @@ end
 
 -- Answers a press of the button: the first asks for confirmation for ConfirmSeconds, following
 -- the frames of `ctx` in `confirming` to let it run out; a second one before then asks for the
--- rebirth. `endConfirm` forgets the confirmation and `update` writes the panel again.
+-- rebirth, unless it comes so soon that it is a double tap. `endConfirm` forgets the confirmation and `update` writes the panel again.
 local function press(
 	view: View,
 	ctx: ClientContext,
@@ -193,7 +193,10 @@ local function press(
 )
 	local clock = ctx.deps.clock or os.clock
 	local now = clock()
-	if view.confirmUntil and now < view.confirmUntil then
+	local answer = PanelWindow.answer(now, view.confirmUntil)
+	if answer == "ignore" then
+		return
+	elseif answer == "confirm" then
 		answers.endConfirm()
 		ctx.ProgressControls.rebirth()
 		return

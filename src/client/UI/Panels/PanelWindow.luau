@@ -138,8 +138,9 @@ function PanelWindow.sellText(entry: Economy.PenEntry): string
 	return `Sell for {Format.thousands(EconomyRules.sellValue(entry))}`
 end
 
--- What a press at `now` does to a sale that asks for two: "ask" when none waits, "confirm" when the
--- one that waits until `limit` gets its second press, and "ignore" for the rest of a double tap.
+-- What a press at `now` does to a sale or a rebirth that asks for two: "ask" when none waits,
+-- "confirm" when the one that waits until `limit` gets its second press, and "ignore" for the rest
+-- of a double tap.
 function PanelWindow.answer(now: number, limit: number?): "ask" | "confirm" | "ignore"
 	if limit == nil or now >= limit then
 		return "ask"
