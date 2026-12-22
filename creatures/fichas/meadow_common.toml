@@ -1,10 +1,13 @@
 # Meadow Snoozer: a burrow badger, wide and low. Short blunt snout, long digging claws, a dark
 # mask over the face and a strip of bristling fur along the back, which is what glows.
-# Bestiary line approved on 2026-12-14: quadruped, sleeps curled up, 2.8 tall x 4.5 long.
+# Bestiary line approved on 2026-12-14: quadruped, 2.8 tall x 4.5 long. It sleeps curled up as a
+# badger does in its sett (D126): rolled onto its left side, the back bent in an arc from the hips
+# to the nape, the head beside the hips and the snout at the tip of the tail.
 id = "meadow_common"
 name = "Meadow Snoozer"
 plan = "quadruped"
-studs_per_brick = 0.075
+# The ceiling of a Common (D109).
+triangles = 2000
 size = [2.6, 2.8, 4.5]
 body = [2.4, 2.0, 4.2]
 sleep = "curl"
@@ -79,6 +82,7 @@ glow = true
 [[volume]]
 name = "belly"
 bone = "Body"
+asleep = "Barrel"
 shape = "ellipsoid"
 a = [0.0, 0.92, 0.15]
 radii = [1.02, 0.58, 1.4]
@@ -87,6 +91,7 @@ material = "belly"
 [[volume]]
 name = "torso"
 bone = "Body"
+asleep = "Barrel"
 shape = "ellipsoid"
 a = [0.0, 1.3, 0.2]
 radii = [1.1, 0.8, 1.45]
@@ -96,6 +101,7 @@ blend = 0.3
 [[volume]]
 name = "shoulders"
 bone = "Body"
+asleep = "Chest"
 shape = "ellipsoid"
 a = [0.0, 1.5, -0.6]
 radii = [1.0, 0.85, 0.8]
@@ -105,6 +111,7 @@ blend = 0.3
 [[volume]]
 name = "rump"
 bone = "Body"
+asleep = "Hips"
 shape = "ellipsoid"
 a = [0.0, 1.25, 0.95]
 radii = [1.05, 0.78, 0.78]
@@ -114,6 +121,7 @@ blend = 0.3
 [[volume]]
 name = "neck"
 bone = "Body"
+asleep = "Neck"
 shape = "capsule"
 a = [0.0, 1.35, -0.9]
 b = [0.0, 1.28, -1.2]
@@ -126,63 +134,74 @@ blend = 0.25
 [[volume]]
 name = "skull"
 bone = "Head"
+asleep = "Head"
 shape = "ellipsoid"
 a = [0.0, 1.27, -1.5]
 radii = [0.7, 0.58, 0.68]
 material = "fur"
-blend = 0.2
+blend = 0.12
 
 [[volume]]
 name = "brow"
 bone = "Head"
+asleep = "Head"
 shape = "capsule"
 a = [-0.34, 1.6, -1.78]
 b = [0.34, 1.6, -1.78]
 radii = [0.17, 0.17, 0.17]
 material = "fur"
-blend = 0.12
+blend = 0.08
 
 [[volume]]
 name = "snout"
 bone = "Head"
+asleep = "Head"
 shape = "capsule"
 a = [0.0, 1.14, -1.9]
 b = [0.0, 1.06, -2.22]
 radii = [0.3, 0.3, 0.3]
 material = "stripe"
-blend = 0.18
+blend = 0.1
 
 [[volume]]
 name = "jaw"
 bone = "Head"
+asleep = "Head"
 shape = "capsule"
 a = [0.0, 0.9, -1.55]
 b = [0.0, 0.88, -2.1]
 radii = [0.24, 0.24, 0.24]
 material = "mask"
-blend = 0.12
+blend = 0.06
 
 [[volume]]
 name = "nose"
 bone = "Head"
+asleep = "Head"
 shape = "ellipsoid"
 a = [0.0, 1.14, -2.42]
 radii = [0.2, 0.15, 0.12]
 material = "mask"
 
+# Small pointed ears.
 [[volume]]
 name = "ear"
 bone = "Head"
-shape = "ellipsoid"
-a = [-0.54, 1.78, -1.28]
-radii = [0.17, 0.2, 0.1]
+asleep = "Head"
+shape = "capsule"
+a = [-0.5, 1.62, -1.3]
+b = [-0.6, 2.02, -1.2]
+radii = [0.18, 0.18, 0.18]
+tip = 0.05
 material = "mask"
+blend = 0.05
 mirror = true
 
 # The dark mask: a band over each eye, from the snout back to the ear.
 [[volume]]
 name = "mask"
 bone = "Head"
+asleep = "Head"
 shape = "capsule"
 a = [-0.4, 1.34, -2.05]
 b = [-0.54, 1.5, -1.25]
@@ -191,13 +210,37 @@ material = "mask"
 paint = true
 mirror = true
 
-# The pale stripe badgers wear from the nose over the head.
+# The pale stripe badgers wear from the nose over the head: a low rib on the skull, so that its
+# edges are edges of the mesh, and paint for the rest.
+[[volume]]
+name = "blaze_a"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 1.75, -1.45]
+b = [0.0, 1.71, -1.84]
+radii = [0.155, 0.155, 0.155]
+material = "stripe"
+blend = 0.03
+
+[[volume]]
+name = "blaze_b"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 1.7, -1.86]
+b = [0.0, 1.31, -2.2]
+radii = [0.15, 0.15, 0.15]
+material = "stripe"
+blend = 0.03
+
 [[volume]]
 name = "stripe"
 bone = "Head"
+asleep = "Head"
 shape = "box"
-a = [0.0, 1.65, -1.7]
-radii = [0.14, 0.35, 0.8]
+a = [0.0, 1.65, -1.85]
+radii = [0.17, 0.35, 0.65]
 material = "stripe"
 paint = true
 
@@ -206,6 +249,7 @@ paint = true
 [[volume]]
 name = "shoulder"
 bone = "LegF"
+asleep = "Shoulder"
 shape = "ellipsoid"
 a = [-0.78, 1.02, -0.7]
 radii = [0.4, 0.5, 0.46]
@@ -216,6 +260,7 @@ mirror = true
 [[volume]]
 name = "arm"
 bone = "LegF"
+asleep = "Arm"
 shape = "capsule"
 a = [-0.82, 0.9, -0.68]
 b = [-0.84, 0.52, -0.5]
@@ -227,6 +272,7 @@ mirror = true
 [[volume]]
 name = "forearm"
 bone = "LegF"
+asleep = "Forearm"
 shape = "capsule"
 a = [-0.84, 0.52, -0.5]
 b = [-0.84, 0.2, -0.88]
@@ -238,6 +284,7 @@ mirror = true
 [[volume]]
 name = "paw_f"
 bone = "LegF"
+asleep = "PawF"
 shape = "ellipsoid"
 a = [-0.84, 0.15, -1.06]
 radii = [0.3, 0.15, 0.36]
@@ -245,41 +292,49 @@ material = "mask"
 blend = 0.06
 mirror = true
 
+# The long digging claws: each one grows out of the paw and ends in a point.
 [[volume]]
 name = "claw_f_in"
 bone = "LegF"
+asleep = "PawF"
 shape = "capsule"
-a = [-0.66, 0.13, -1.3]
-b = [-0.64, 0.05, -1.62]
-radii = [0.06, 0.06, 0.06]
+a = [-0.67, 0.15, -1.24]
+b = [-0.65, 0.04, -1.64]
+radii = [0.075, 0.075, 0.075]
+tip = 0.03
 material = "stripe"
 mirror = true
 
 [[volume]]
 name = "claw_f_mid"
 bone = "LegF"
+asleep = "PawF"
 shape = "capsule"
-a = [-0.84, 0.14, -1.34]
-b = [-0.84, 0.05, -1.7]
-radii = [0.06, 0.06, 0.06]
+a = [-0.84, 0.15, -1.28]
+b = [-0.84, 0.04, -1.72]
+radii = [0.075, 0.075, 0.075]
+tip = 0.03
 material = "stripe"
 mirror = true
 
 [[volume]]
 name = "claw_f_out"
 bone = "LegF"
+asleep = "PawF"
 shape = "capsule"
-a = [-1.02, 0.13, -1.3]
-b = [-1.05, 0.05, -1.62]
-radii = [0.06, 0.06, 0.06]
+a = [-1.01, 0.15, -1.24]
+b = [-1.04, 0.04, -1.64]
+radii = [0.075, 0.075, 0.075]
+tip = 0.03
 material = "stripe"
 mirror = true
 
-# --- back legs: haunch, shank forward to the knee, hock back and down, foot ------------------
+# --- back legs: haunch, shank forward to the knee, hock back and down, foot, claws -----------
 
 [[volume]]
 name = "haunch"
 bone = "LegB"
+asleep = "Haunch"
 shape = "ellipsoid"
 a = [-0.8, 1.0, 0.95]
 radii = [0.44, 0.56, 0.56]
@@ -290,6 +345,7 @@ mirror = true
 [[volume]]
 name = "shank"
 bone = "LegB"
+asleep = "Shank"
 shape = "capsule"
 a = [-0.84, 0.82, 0.86]
 b = [-0.86, 0.56, 0.72]
@@ -301,6 +357,7 @@ mirror = true
 [[volume]]
 name = "hock"
 bone = "LegB"
+asleep = "Hock"
 shape = "capsule"
 a = [-0.86, 0.56, 0.72]
 b = [-0.86, 0.26, 1.12]
@@ -312,6 +369,7 @@ mirror = true
 [[volume]]
 name = "foot_b"
 bone = "LegB"
+asleep = "PawB"
 shape = "capsule"
 a = [-0.86, 0.16, 1.14]
 b = [-0.86, 0.14, 0.66]
@@ -323,137 +381,255 @@ mirror = true
 [[volume]]
 name = "toes_b"
 bone = "LegB"
+asleep = "PawB"
 shape = "ellipsoid"
-a = [-0.86, 0.12, 0.56]
-radii = [0.24, 0.12, 0.16]
+a = [-0.86, 0.13, 0.6]
+radii = [0.24, 0.13, 0.2]
+material = "mask"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "claw_b_in"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.72, 0.11, 0.54]
+b = [-0.71, 0.035, 0.3]
+radii = [0.065, 0.065, 0.065]
+tip = 0.03
+material = "stripe"
+mirror = true
+
+[[volume]]
+name = "claw_b_mid"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.86, 0.11, 0.5]
+b = [-0.86, 0.035, 0.24]
+radii = [0.065, 0.065, 0.065]
+tip = 0.03
+material = "stripe"
+mirror = true
+
+[[volume]]
+name = "claw_b_out"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-1.0, 0.11, 0.54]
+b = [-1.02, 0.035, 0.3]
+radii = [0.065, 0.065, 0.065]
+tip = 0.03
 material = "stripe"
 mirror = true
 
 # --- tail, mane and eyes -------------------------------------------------------------------
 
+# The tail hangs from the rump in two parts, to bend asleep, and ends in a point.
 [[volume]]
 name = "tail"
 bone = "Tail"
+asleep = "Tail"
 shape = "capsule"
-a = [0.0, 1.2, 1.55]
-b = [0.0, 0.95, 1.8]
+a = [0.0, 1.2, 1.5]
+b = [0.0, 0.92, 1.78]
 radii = [0.2, 0.2, 0.2]
+tip = 0.17
 material = "fur"
-blend = 0.12
+blend = 0.06
 
-# The bristling strip: a low ridge along the back and thin spikes of uneven height that lean
-# back, like raised hackles.
 [[volume]]
-name = "ridge"
-bone = "Mane"
+name = "tail_tip"
+bone = "Tail"
+asleep = "TailTip"
 shape = "capsule"
-a = [0.0, 2.1, -0.95]
-b = [0.0, 1.98, 1.2]
+a = [0.0, 0.92, 1.78]
+b = [0.0, 0.58, 1.93]
+radii = [0.17, 0.17, 0.17]
+tip = 0.05
+material = "fur"
+blend = 0.03
+
+# The bristling strip: a low ridge along the back, just over the skin, and thin spikes of uneven
+# height that lean back, like raised hackles. It is in five stretches only for the sleeping body,
+# where each one follows its own part of the bent back; standing, they are one ridge.
+[[volume]]
+name = "ridge_a"
+bone = "Mane"
+asleep = "CrestA"
+shape = "capsule"
+a = [0.0, 2.22, -0.98]
+b = [0.0, 2.32, -0.6]
+radii = [0.1, 0.1, 0.1]
+material = "bristle"
+
+[[volume]]
+name = "ridge_b"
+bone = "Mane"
+asleep = "CrestB"
+shape = "capsule"
+a = [0.0, 2.32, -0.6]
+b = [0.0, 2.21, -0.18]
+radii = [0.1, 0.1, 0.1]
+material = "bristle"
+
+[[volume]]
+name = "ridge_c"
+bone = "Mane"
+asleep = "CrestC"
+shape = "capsule"
+a = [0.0, 2.21, -0.18]
+b = [0.0, 2.07, 0.26]
+radii = [0.1, 0.1, 0.1]
+material = "bristle"
+
+[[volume]]
+name = "ridge_d"
+bone = "Mane"
+asleep = "CrestD"
+shape = "capsule"
+a = [0.0, 2.07, 0.26]
+b = [0.0, 2.07, 0.7]
+radii = [0.1, 0.1, 0.1]
+material = "bristle"
+
+[[volume]]
+name = "ridge_e"
+bone = "Mane"
+asleep = "CrestE"
+shape = "capsule"
+a = [0.0, 2.07, 0.7]
+b = [0.0, 1.98, 1.24]
 radii = [0.1, 0.1, 0.1]
 material = "bristle"
 
 [[volume]]
 name = "spike_a"
 bone = "Mane"
+asleep = "CrestA"
 shape = "capsule"
-a = [0.0, 2.10, -0.95]
-b = [0.0, 2.40, -0.79]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.2, -0.95]
+b = [0.0, 2.52, -0.78]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_b"
 bone = "Mane"
+asleep = "CrestA"
 shape = "capsule"
-a = [0.0, 2.09, -0.72]
-b = [0.0, 2.55, -0.53]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.27, -0.74]
+b = [0.0, 2.69, -0.55]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_c"
 bone = "Mane"
+asleep = "CrestB"
 shape = "capsule"
-a = [0.0, 2.08, -0.5]
-b = [0.0, 2.34, -0.35]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.28, -0.52]
+b = [0.0, 2.56, -0.37]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_d"
 bone = "Mane"
+asleep = "CrestB"
 shape = "capsule"
-a = [0.0, 2.06, -0.3]
-b = [0.0, 2.46, -0.12]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.23, -0.31]
+b = [0.0, 2.67, -0.11]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_e"
 bone = "Mane"
+asleep = "CrestC"
 shape = "capsule"
-a = [0.0, 2.05, -0.08]
-b = [0.0, 2.27, 0.06]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.15, -0.09]
+b = [0.0, 2.41, 0.06]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_f"
 bone = "Mane"
+asleep = "CrestC"
 shape = "capsule"
-a = [0.0, 2.04, 0.14]
-b = [0.0, 2.40, 0.31]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.07, 0.13]
+b = [0.0, 2.47, 0.32]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_g"
 bone = "Mane"
+asleep = "CrestD"
 shape = "capsule"
-a = [0.0, 2.03, 0.36]
-b = [0.0, 2.23, 0.50]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.04, 0.35]
+b = [0.0, 2.28, 0.49]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_h"
 bone = "Mane"
+asleep = "CrestD"
 shape = "capsule"
-a = [0.0, 2.02, 0.58]
-b = [0.0, 2.34, 0.74]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.04, 0.57]
+b = [0.0, 2.4, 0.74]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_i"
 bone = "Mane"
+asleep = "CrestE"
 shape = "capsule"
-a = [0.0, 2.00, 0.8]
-b = [0.0, 2.18, 0.94]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.04, 0.79]
+b = [0.0, 2.26, 0.93]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_j"
 bone = "Mane"
+asleep = "CrestE"
 shape = "capsule"
-a = [0.0, 1.99, 1.0]
-b = [0.0, 2.23, 1.15]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 2.02, 0.99]
+b = [0.0, 2.32, 1.15]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "spike_k"
 bone = "Mane"
+asleep = "CrestE"
 shape = "capsule"
-a = [0.0, 1.98, 1.18]
-b = [0.0, 2.10, 1.30]
-radii = [0.065, 0.065, 0.065]
+a = [0.0, 1.97, 1.18]
+b = [0.0, 2.16, 1.31]
+radii = [0.115, 0.115, 0.115]
+tip = 0.034
 material = "bristle"
 
 [[volume]]
 name = "socket"
 bone = "Head"
+asleep = "Lids"
 shape = "box"
 a = [-0.4, 1.36, -2.08]
 radii = [0.12, 0.08, 0.14]
@@ -470,6 +646,437 @@ radii = [0.12, 0.08, 0.09]
 material = "eye"
 mirror = true
 
+# How its pieces lie in the first key of Awake, when they take the place of the sleeping body. The
+# trunk is rigid and does not curl: it is turned to lie across the ball, let down as deep as the
+# sleeping body, and its head goes back to where the bent neck left it.
+[sleep_pose.Body]
+ry = -32.0
+rz = 35.0
+ty = -0.56
+tx = 0.05
+
+[sleep_pose.Head]
+rx = -60.0
+ry = -65.0
+rz = -5.0
+tx = -0.27
+ty = 0.03
+tz = 0.16
+
+# The legs are of one piece: they are folded and shifted in under the belly.
+[sleep_pose.LegFL]
+rx = -65.0
+tx = 0.4
+ty = 0.45
+
+[sleep_pose.LegFR]
+rx = -72.0
+tx = -0.3
+ty = 0.3
+
+[sleep_pose.LegBL]
+rx = 65.0
+tx = 0.5
+ty = 0.2
+
+[sleep_pose.LegBR]
+rx = 65.0
+ry = 25.0
+ty = -0.15
+
+[sleep_pose.Tail]
+ry = 75.0
+
+# Where the snore bubble grows: over the nose.
 [points.snout]
 bone = "Head"
+asleep = "Head"
 at = [0.0, 1.22, -2.56]
+
+# --- asleep: curled up on its left side, as a badger ----------------------------------------------
+
+[asleep]
+copies = "un tejón dormido en ovillo: de costado, el lomo en arco y el hocico contra la cola"
+side = "left"
+
+# The sculpting skeleton: only the sleeping body has these joints. The spine bends at Chest, Neck
+# and Head one way and at Loin, Hips and Tail the other. Barrel is the trunk alone, to shorten it
+# as the belly of a curled animal is. Lids are the sockets of the eyes. CrestA to CrestE carry the
+# bristling strip.
+
+[[asleep.joint]]
+name = "Back"
+pivot = [0.0, 1.3, 0.0]
+
+[[asleep.joint]]
+name = "Barrel"
+parent = "Back"
+pivot = [0.0, 1.3, 0.2]
+
+[[asleep.joint]]
+name = "Chest"
+parent = "Back"
+pivot = [0.0, 1.5, -0.6]
+
+[[asleep.joint]]
+name = "Neck"
+parent = "Chest"
+pivot = [0.0, 1.3, -1.0]
+
+[[asleep.joint]]
+name = "Head"
+parent = "Neck"
+pivot = [0.0, 1.27, -1.5]
+
+[[asleep.joint]]
+name = "Lids"
+parent = "Head"
+pivot = [0.0, 1.36, -2.08]
+
+[[asleep.joint]]
+name = "Loin"
+parent = "Back"
+pivot = [0.0, 1.3, 0.45]
+
+[[asleep.joint]]
+name = "Hips"
+parent = "Loin"
+pivot = [0.0, 1.25, 0.95]
+
+[[asleep.joint]]
+name = "Tail"
+parent = "Hips"
+pivot = [0.0, 1.2, 1.5]
+
+[[asleep.joint]]
+name = "TailTip"
+parent = "Tail"
+pivot = [0.0, 0.92, 1.78]
+
+[[asleep.joint]]
+name = "Shoulder"
+parent = "Chest"
+pivot = [-0.78, 1.02, -0.7]
+mirror = true
+
+[[asleep.joint]]
+name = "Arm"
+parent = "Shoulder"
+pivot = [-0.82, 0.9, -0.68]
+mirror = true
+
+[[asleep.joint]]
+name = "Forearm"
+parent = "Arm"
+pivot = [-0.84, 0.52, -0.5]
+mirror = true
+
+[[asleep.joint]]
+name = "PawF"
+parent = "Forearm"
+pivot = [-0.84, 0.2, -0.88]
+mirror = true
+
+[[asleep.joint]]
+name = "Haunch"
+parent = "Hips"
+pivot = [-0.8, 1.0, 0.95]
+mirror = true
+
+[[asleep.joint]]
+name = "Shank"
+parent = "Haunch"
+pivot = [-0.84, 0.82, 0.86]
+mirror = true
+
+[[asleep.joint]]
+name = "Hock"
+parent = "Shank"
+pivot = [-0.86, 0.56, 0.72]
+mirror = true
+
+[[asleep.joint]]
+name = "PawB"
+parent = "Hock"
+pivot = [-0.86, 0.2, 1.12]
+mirror = true
+
+[[asleep.joint]]
+name = "CrestA"
+parent = "Chest"
+pivot = [0.0, 2.29, -0.79]
+
+[[asleep.joint]]
+name = "CrestB"
+parent = "Chest"
+pivot = [0.0, 2.27, -0.39]
+
+[[asleep.joint]]
+name = "CrestC"
+parent = "Back"
+pivot = [0.0, 2.12, 0.04]
+
+[[asleep.joint]]
+name = "CrestD"
+parent = "Loin"
+pivot = [0.0, 2.07, 0.48]
+
+[[asleep.joint]]
+name = "CrestE"
+parent = "Hips"
+pivot = [0.0, 2.03, 0.97]
+
+# Every part of the spine lies on an arc of 0.8 to 1.2 studs round one point of the ground, rolled
+# 42 to 55 degrees onto the left side, the belly inwards. From hips to skull it turns 199 degrees.
+[asleep.pose.Back]
+ry = -12.0
+rz = 42.0
+tx = -0.46
+ty = -0.42
+tz = -0.11
+
+[asleep.pose.Barrel]
+rx = 8.0
+ry = 9.0
+rz = -1.0
+tx = 0.02
+ty = -0.04
+tz = -0.05
+sz = 0.72
+
+[asleep.pose.Chest]
+rx = -23.0
+ry = -24.0
+rz = -2.0
+tx = 0.09
+ty = -0.26
+tz = 0.16
+
+[asleep.pose.Neck]
+rx = -31.0
+ry = -27.0
+rz = -2.0
+tx = -0.07
+ty = 0.02
+tz = -0.21
+
+[asleep.pose.Head]
+rx = -67.0
+ry = -26.0
+rz = -18.0
+tx = -0.09
+ty = -0.09
+tz = -0.21
+
+# The eyes are shut: their sockets shrink to nothing inside the skull.
+[asleep.pose.Lids]
+tz = -1.0
+sx = 0.1
+sy = 0.1
+sz = 0.1
+
+[asleep.pose.Loin]
+rx = 29.0
+ry = 29.0
+rz = -8.0
+tx = 0.12
+ty = -0.13
+tz = 0.05
+
+[asleep.pose.Hips]
+rx = 24.0
+ry = 24.0
+rz = -5.0
+tx = 0.09
+ty = -0.05
+tz = -0.06
+
+# The tail comes round the haunch, along the ground, to the snout. It is stretched, for the
+# bent rump swallows its root: 1.1 studs long, against 0.8 standing.
+[asleep.pose.Tail]
+rx = 20.0
+ry = 16.0
+rz = 41.0
+tx = -0.21
+ty = -0.54
+tz = 0.63
+sx = 1.25
+sy = 1.3
+sz = 1.3
+
+[asleep.pose.TailTip]
+rx = 18.0
+ry = 10.0
+rz = 9.0
+tx = 0.01
+sx = 1.1
+sy = 1.25
+sz = 1.25
+
+# The left legs are under the body it lies on: nothing of them shows.
+[asleep.pose.ShoulderL]
+tx = 0.81
+ty = 0.03
+tz = 0.07
+
+# The right shoulder blade shows between the flank and the head.
+[asleep.pose.ShoulderR]
+tx = -0.25
+ty = 0.52
+tz = -0.1
+
+[asleep.pose.ArmL]
+rx = 50.0
+ry = 25.0
+rz = 1.0
+tx = 0.07
+ty = -0.05
+tz = -0.02
+
+# The right front leg is folded between the chest and the cheek: only its claws come out.
+[asleep.pose.ArmR]
+rx = 35.0
+ry = 11.0
+rz = 1.0
+tx = -0.09
+ty = -0.67
+tz = -0.02
+
+[asleep.pose.ForearmL]
+rx = -74.0
+ry = -12.0
+rz = 9.0
+tx = 0.08
+ty = 0.1
+tz = -0.01
+
+[asleep.pose.ForearmR]
+rx = -50.0
+ry = 7.0
+rz = 20.0
+tx = -0.21
+ty = 0.09
+tz = -0.01
+
+[asleep.pose.PawFL]
+rx = 15.0
+ry = -6.0
+rz = 11.0
+tx = -0.12
+ty = 0.35
+tz = 0.45
+
+[asleep.pose.PawFR]
+rx = -3.0
+ry = -21.0
+rz = 15.0
+tx = 0.02
+ty = 0.18
+tz = 0.04
+
+[asleep.pose.HaunchL]
+rz = 1.0
+tx = 0.84
+ty = -0.12
+tz = 0.21
+
+# The right haunch lies over the folded leg, whose foot is under it.
+[asleep.pose.HaunchR]
+rz = -11.0
+tx = -0.65
+ty = -0.11
+tz = 0.77
+sx = 1.1
+sy = 1.1
+sz = 1.1
+
+[asleep.pose.ShankL]
+rx = -29.0
+ry = -16.0
+rz = 23.0
+tx = 0.09
+tz = 0.18
+
+[asleep.pose.ShankR]
+rx = -26.0
+ry = -24.0
+rz = 35.0
+tx = -0.11
+ty = -0.13
+tz = 0.17
+
+[asleep.pose.HockL]
+rx = -95.0
+ry = -22.0
+rz = -14.0
+ty = 0.06
+
+[asleep.pose.HockR]
+rx = -92.0
+ry = -24.0
+rz = -12.0
+tx = -0.04
+ty = 0.09
+tz = 0.01
+
+[asleep.pose.PawBL]
+rx = 57.0
+ry = 6.0
+rz = -2.0
+tx = -0.06
+ty = 0.18
+tz = -0.08
+
+[asleep.pose.PawBR]
+rx = 93.0
+ry = 3.0
+rz = -8.0
+tx = -0.06
+ty = 0.3
+tz = -0.31
+
+# Each stretch of the strip is laid on the skin of the bent back, and is longer there: the outside
+# of a bend stretches.
+[asleep.pose.CrestA]
+rx = -5.0
+ry = -8.0
+rz = -3.0
+tx = 0.08
+ty = -0.08
+tz = -0.06
+sz = 1.6
+
+[asleep.pose.CrestB]
+rx = 2.0
+ry = 11.0
+rz = -2.0
+tx = 0.1
+ty = -0.05
+tz = 0.12
+sz = 1.45
+
+[asleep.pose.CrestC]
+rx = -8.0
+ry = 7.0
+rz = 1.0
+tx = 0.04
+ty = -0.1
+tz = 0.16
+sz = 1.32
+
+[asleep.pose.CrestD]
+rx = 1.0
+ry = -2.0
+rz = 1.0
+tx = 0.04
+ty = -0.07
+tz = -0.08
+sz = 1.46
+
+[asleep.pose.CrestE]
+rx = -8.0
+ry = -1.0
+tx = 0.07
+ty = -0.13
+tz = -0.06
+sz = 1.57
