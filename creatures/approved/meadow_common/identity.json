@@ -1,5 +1,7 @@
 {
- "identity": "86e75eb50e021492a69bdce072105c0d0fe8617f45e136c9e51c309e3d06a654",
- "version": 6,
- "grey": false
+ "identity": "fc820b7d1d1815276ed200e451bd53a1f6b43bdbf9efbe4631c15238b57110ee",
+ "version": 11,
+ "grey": false,
+ "style": "lowpoly",
+ "meshes": "efa02e4d2eacb5a8fdec96228b729463f8cd2af0a78ce8fe9d6bf08b39a1f338"
 }

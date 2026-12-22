@@ -27,3 +27,4 @@ menos rondas que la anterior (D45).
 | Snorehorn | 3 | 3 | 2026-12-21 | «Apruebo» | Color, respiración, despertar y demás animaciones v10 aprobados; falta verla dentro del juego |
 | Snorehorn | 3 | 4 | 2026-12-21 | Sin corrección del usuario: el agente vio en el juego que el cuerno se quemaba a amarillo | `ficha`: `glow_level = 0.7` en el cuerno, el naranja de la lámina aprobada; enviado al usuario con capturas del juego. Subida como recurso `89945608247675` |
 | Meadow Snoozer | 2 | 2 | 2026-12-22 | «Apruebo la silueta» (en low poly y dormida en ovillo, junto a la foto de un tejón) | Silueta v10 aprobada, con la cola corta: el bestiario pasa de «el hocico bajo la cola» a «junto a la cola». Antes de enseñarla se acortaron las orejas, que dormida parecían cuernos |
+| Meadow Snoozer | 3 | 1 | 2026-12-22 | «Sí, apruebo» | Color, respiración, despertar y demás animaciones v11 aprobados; falta verla dentro del juego |
