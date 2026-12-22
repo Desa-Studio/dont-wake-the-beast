@@ -109,13 +109,15 @@ local function buyProduct(session: Session, args: Context.ActionArgs): Context.A
 	return if code then Result.fail(code) else Shop.prompt(session, args.key)
 end
 
--- The action BuyPass.
+-- The action BuyPass. The player may own already a pass that was not read yet: no prompt until it is.
 local function buyPass(session: Session, args: Context.ActionArgs): Context.ActionResult
 	local code = refusalOf(session, args.key)
 	if code == nil and Shop.hasPass(session, args.key) then
 		code = "already_owned"
 	elseif code == nil and Passes.isPending(session, args.key) then
 		code = "busy"
+	elseif code == nil and Passes.isUnread(session, args.key) then
+		code = "not_ready"
 	end
 	return if code then Result.fail(code) else Shop.prompt(session, args.key)
 end

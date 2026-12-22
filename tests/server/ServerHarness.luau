@@ -11,6 +11,7 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
+local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 local FakeAnalytics = require(ReplicatedStorage.Tests.fakes.FakeAnalytics)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEvents)
@@ -36,6 +37,8 @@ export type Options = {
 	read devTools: boolean?,
 	read sharedAhead: number?,
 	read purchases: { read nextMode: () -> string }?,
+	-- What sells instead of `marketplace` of the harness.
+	read marketplace: ShopTypes.Marketplace?,
 	read whenConnected: ((player: Player, fn: () -> ()) -> () -> ())?,
 }
 
@@ -146,7 +149,7 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 		devTools = if chosen.devTools
 			then { stage = h.root, purchases = chosen.purchases }
 			else nil,
-		marketplace = h.marketplace:asMarketplace(),
+		marketplace = chosen.marketplace or h.marketplace:asMarketplace(),
 		analytics = h.analytics:asSink(),
 		whenConnected = chosen.whenConnected,
 		setChatTag = function(player: Player, tag: string?)

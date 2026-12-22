@@ -22,6 +22,7 @@ local POSITIVE_FIELDS = table.freeze({
 	"AutoCollectSeconds",
 	"PassCheckSeconds",
 	"PassRetrySeconds",
+	"PassReadSeconds",
 	"PassPendingSeconds",
 	"PassConfirmSeconds",
 	"PassStraySeconds",

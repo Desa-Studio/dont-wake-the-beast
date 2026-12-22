@@ -2,8 +2,8 @@
 -- Passes: which passes each player has now (decision D87). They are read from Roblox, never saved:
 -- when the player joins, every PassCheckSeconds and when a prompt closes as bought. That close is the
 -- word of the client, so it gives nothing: the pass is pending, and it is read every
--- PassConfirmSeconds until Roblox says yes or PassPendingSeconds pass. A read that fails keeps what
--- was known and is tried again soon.
+-- PassConfirmSeconds until Roblox says yes or PassPendingSeconds pass. A read that fails, or that says
+-- nothing in PassReadSeconds, keeps what was known and is tried again soon.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -16,14 +16,18 @@ type Session = Context.Session
 type PassKey = ShopTypes.PassKey
 
 -- What is known of one pass of one player. `pendingUntil` is set while Roblox has to confirm its
--- purchase. `cameWith`: the first read said yes, with no purchase before it.
+-- purchase. `cameWith`: the first read said yes, with no purchase before it. The reads are numbered:
+-- `asked` is the last one, `answered` the last one that said something and `readUntil`, while one is
+-- on its way, when it is given up.
 type Entry = {
 	isOwned: boolean,
 	isRead: boolean,
 	wasHinted: boolean,
 	cameWith: boolean,
-	isReading: boolean,
 	isFailing: boolean,
+	asked: number,
+	answered: number,
+	readUntil: number?,
 	nextAt: number,
 	pendingUntil: number?,
 }
@@ -95,35 +99,60 @@ local function wait(entry: Entry, seconds: number)
 	entry.nextAt = math.min(entry.nextAt, ctx.deps.clock() + seconds)
 end
 
--- Reads `key` once from Roblox. Yields.
+-- Ends the read of `key` on its way, which failed because of `why`: it is tried again soon.
+local function fail(session: Session, key: PassKey, entry: Entry, why: string)
+	entry.readUntil = nil
+	wait(entry, Config.PassRetrySeconds)
+	Log.count(SCOPE, "pass_read_failed")
+	-- A run of failures is one problem, told once.
+	if not entry.isFailing then
+		Log.warn(SCOPE, `cannot read {key} of {session.userId}: {why}`)
+	end
+	entry.isFailing = true
+end
+
+-- Reads `key` once from Roblox. Yields, maybe for ever.
 local function read(session: Session, book: Book, key: PassKey, entry: Entry)
 	local marketplace = assert(ctx.deps.marketplace, "Passes: a pass for sale without marketplace")
-	entry.isReading = true
+	entry.asked += 1
+	local turn = entry.asked
+	entry.readUntil = ctx.deps.clock() + Config.PassReadSeconds
 	-- A hint that comes during the read asks for another one, by setting an earlier time.
 	entry.nextAt = math.huge
 	local ok, answer = pcall(marketplace.ownsPass, session.player, key)
-	entry.isReading = false
 	-- The player may have left meanwhile.
 	if books[session] ~= book then
 		return
 	end
-	if ok then
-		local wasOwned, wasRead = entry.isOwned, entry.isRead
-		take(entry, answer == true)
-		entry.isFailing = false
+	local isLate = turn ~= entry.asked or entry.readUntil == nil
+	-- Given up: a yes still counts, unless a newer read said something since.
+	if isLate and not (ok and answer == true and turn > entry.answered) then
+		return
+	elseif not ok then
+		fail(session, key, entry, tostring(answer))
+		return
+	end
+	local wasOwned, wasRead = entry.isOwned, entry.isRead
+	entry.answered = turn
+	take(entry, answer == true)
+	entry.isFailing = false
+	-- The next read of a late one is on its way or has its time already.
+	if not isLate then
+		entry.readUntil = nil
 		wait(
 			entry,
 			if entry.pendingUntil then Config.PassConfirmSeconds else Config.PassCheckSeconds
 		)
-		report(session, book, entry.isOwned ~= wasOwned, not wasRead)
-	else
-		wait(entry, Config.PassRetrySeconds)
-		Log.count(SCOPE, "pass_read_failed")
-		-- A run of failures is one problem, told once.
-		if not entry.isFailing then
-			Log.warn(SCOPE, `cannot read {key} of {session.userId}: {tostring(answer)}`)
+	end
+	report(session, book, entry.isOwned ~= wasOwned, not wasRead)
+end
+
+-- Gives up the reads of `book` that said nothing in time.
+local function giveUp(session: Session, book: Book, now: number)
+	for key, entry in book.entries do
+		if entry.readUntil and now >= entry.readUntil then
+			fail(session, key, entry, `no answer in {Config.PassReadSeconds} s`)
 		end
-		entry.isFailing = true
 	end
 end
 
@@ -143,7 +172,7 @@ local function readDue(session: Session, book: Book)
 	local now = ctx.deps.clock()
 	local pendingKey: PassKey?, pending: Entry? = nil, nil
 	for key, entry in book.entries do
-		if entry.isReading or now < entry.nextAt then
+		if entry.readUntil or now < entry.nextAt then
 			continue
 		elseif entry.pendingUntil == nil then
 			task.spawn(read, session, book, key, entry)
@@ -163,7 +192,9 @@ function Passes.start()
 		debug.profilebegin("Passes")
 		for session, book in books do
 			if session.state ~= "closing" then
-				expire(session, book, ctx.deps.clock())
+				local now = ctx.deps.clock()
+				giveUp(session, book, now)
+				expire(session, book, now)
 				readDue(session, book)
 			end
 		end
@@ -182,8 +213,10 @@ function Passes.track(session: Session)
 				isRead = false,
 				wasHinted = false,
 				cameWith = false,
-				isReading = false,
 				isFailing = false,
+				asked = 0,
+				answered = 0,
+				readUntil = nil,
 				nextAt = 0,
 				pendingUntil = nil,
 			}
