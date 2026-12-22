@@ -58,7 +58,7 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 - Si la ficha no tiene `[asleep]`, `check` lo avisa con esta línea, que no cuenta como fallo:
 
   ```
-  meadow_rare has no sleeping body yet: it needs its `[asleep]` before it is approved
+  meadow_epic has no sleeping body yet: it needs its `[asleep]` before it is approved
   ```
 
   `silhouette` y `preview` la pintan igualmente, dormida con sus piezas. `approve` se niega: una
@@ -69,14 +69,14 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
     la diferencia de altura entre los puntos más altos, y la distancia entre los centros de la caja
     de la cabeza (las celdas del hueso `Head` que no quedan bajo el suelo). Entre paréntesis dice
     dónde está la cabeza de las piezas respecto a la dormida, en los ejes de la ficha: es lo que
-    hay que quitarle con `tx`, `ty` y `tz`, que además giran con el cuerpo. Mide sitio y no giro: dos cabezas centradas igual pueden
-    mirar a otro lado. Siempre sale.
+    hay que quitarle con `tx`, `ty` y `tz`, que además giran con el cuerpo. Mide sitio y no giro:
+    dos cabezas centradas igual pueden mirar a otro lado. Siempre sale.
   - La criatura brilla despierta, sin contar los ojos, y dormida no brilla nada.
   - Hay articulaciones y ninguna postura: el cuerpo dormido sería el de pie.
 - Si la postura baja tanto a la bestia que no queda nada sobre el suelo, o solo lo que brilla, toda
   orden se niega y dice que hay que subir el `ty` de la articulación raíz.
 - Toda orden construye antes la criatura desde su ficha, que es lo lento: `check` con la
-  Snorehorn tarda unos 45 segundos sin cuerpo dormido y algo más de un minuto con él.
+  Snorehorn, que tiene cuerpo dormido, tarda entre uno y dos minutos.
 - `silhouette` y `preview` escriben en una carpeta nueva, `out/<id>/v01`, `v02`…, y la anterior
   queda al lado. Junto a las imágenes guardan las mallas que pintaron (`reduced.npz`) y su
   identidad (`identity.json`): `identity` es la huella de la ficha esculpida y `meshes`, la de
