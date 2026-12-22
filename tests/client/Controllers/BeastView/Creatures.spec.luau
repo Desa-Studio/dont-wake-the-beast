@@ -85,3 +85,20 @@ describe("BeastView with creatures", function()
 		expect(drawing:FindFirstChild("Head")).toBeNil()
 	end)
 end)
+
+describe("BeastView with a creature that has a sleeping body", function()
+	it("draws a beast that wakes in somebody's arms with its pieces", function()
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(10, 0, 0))
+		model:SetAttribute("Species", "meadow_uncommon")
+		ClientHarness.check(harness)
+		model:SetAttribute("State", "Loose")
+		model:SetAttribute("Awake", true)
+		ClientHarness.check(harness)
+		local drawing = drawingOf(model)
+		local wanted: { [string]: number } = { SleepBody = 1, SleepGlow = 1, Body = 0, Head = 0 }
+		for name, transparency in wanted do
+			local part = assert(drawing:FindFirstChild(name), `no {name}`) :: BasePart
+			expect({ name, part.Transparency }).toEqual({ name, transparency })
+		end
+	end)
+end)

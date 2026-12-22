@@ -1,12 +1,14 @@
 --!strict
 -- Tests for the drawings of the creatures that sleep in a body of their own: when that body is
--- shown, how it breathes, and that the creatures without one are drawn as before beside them.
+-- shown, how it breathes, how it gives way to the pieces and back, and that the creatures without
+-- one are drawn as before beside them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
 local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
@@ -19,22 +21,37 @@ local jest = JestGlobals.jest
 
 local BeastView = StarterPlayer.StarterPlayerScripts.Client.Controllers.BeastView
 
+local CreaturePose = require(BeastView.CreaturePose)
+
 local HERE = Vector3.new(0, 500, 0)
 local FRAME = 1 / 60
 local ASLEEP = assert(FakeSleeper.Asleep, "expected a sleeping body")
 local INHALE = ASLEEP.Breaths.Sleep.Inhale
 -- How much a sleeping body grows by the top of its breath.
 local GROWN = Vector3.new(1.015, 1.025, 1.015)
+local BODY, PIECES = { "SleepBody", "SleepGlow" }, { "Body", "Head", "Eyes" }
+
+-- FakeSleeper without the clip that wakes it.
+local function withoutAwake(): Creature.Creature
+	local clips = table.clone(FakeSleeper.Clips)
+	clips.Awake = nil
+	-- Reason: the fake is read-only by type; a copy with other clips is built loosely.
+	local copy: any = table.clone(FakeSleeper)
+	copy.Clips = table.freeze(clips)
+	return table.freeze(copy)
+end
+local SUDDEN_SLEEPER = withoutAwake()
 
 -- Required again in every test, after the modules are reset, so that each starts without drawings.
 local CreatureDrawings = require(BeastView.CreatureDrawings)
 local root: Folder
 
--- Loads two species: `sleeper` has a sleeping body and `plain` has none.
+-- Loads three species: `sleeper` has a sleeping body, `sudden` has one and no clip to wake with,
+-- and `plain` has none.
 local function boot(maxAnimated: number?)
 	CreatureDrawings = require(BeastView.CreatureDrawings)
 	CreatureDrawings.configure({
-		creatures = { sleeper = FakeSleeper, plain = FakeCreature },
+		creatures = { sleeper = FakeSleeper, sudden = SUDDEN_SLEEPER, plain = FakeCreature },
 		createMeshPart = function(meshId: string): BasePart
 			local made = Instance.new("Part")
 			made.Name = meshId
@@ -73,6 +90,31 @@ end
 -- body is 2 studs tall, so its ground is 1 under the middle.
 local function inWorld(point: Vector3): Vector3
 	return HERE + Vector3.new(0, -1, -10) + point
+end
+
+-- Expects every piece of `drawing`, 10 studs in front of HERE, where `clip` has it `seconds` in.
+local function expectPose(drawing: Model, clip: string, seconds: number)
+	local pose = CreaturePose.sample(FakeSleeper, clip, seconds)
+	local pivots = {}
+	for _, bone in FakeSleeper.Bones do
+		pivots[bone.Name] = bone.Pivot
+	end
+	for _, piece in FakeSleeper.Pieces do
+		local rest = CFrame.new(pivots[piece.Name] + piece.Offset)
+		local wanted = CFrame.new(inWorld(Vector3.zero)) * pose[piece.Name] * rest
+		local off = wanted:ToObjectSpace(part(drawing, piece.Name).CFrame)
+		expect(off.Position.Magnitude).toBeCloseTo(0, 3)
+		expect((off.LookVector + Vector3.zAxis).Magnitude).toBeCloseTo(0, 3)
+	end
+end
+
+-- Has `drawing` run until its body is at the top of its hop, a stud up.
+local function runToTheTop(drawing: Model)
+	CreatureDrawings.play(drawing, "Run")
+	-- All of Awake, and then a second of Run.
+	CreatureDrawings.step(1.5, HERE)
+	CreatureDrawings.step(1, HERE)
+	expectPose(drawing, "Run", 1)
 end
 
 beforeEach(function()
@@ -202,5 +244,140 @@ describe("CreatureDrawings snore and neighbours", function()
 		expect(part(plain, "Head").CFrame.LookVector:FuzzyEq(head.LookVector, 1e-3)).toBe(false)
 		expectShown(sleeper, { "SleepBody" }, true)
 		expect(part(sleeper, "SleepBody").Size.Y).toBeGreaterThan(ASLEEP.Size.Y)
+	end)
+end)
+
+describe("CreatureDrawings waking from a body of its own", function()
+	it("swaps the body for the pieces on the first frame of Awake, without a blend", function()
+		boot()
+		local drawing = drawn(10, "sleeper")
+		-- It has run before, so that its pieces come from a pose that is not that of Awake.
+		runToTheTop(drawing)
+		CreatureDrawings.play(drawing, "Sleep")
+		CreatureDrawings.step(1, HERE)
+		CreatureDrawings.play(drawing, "Run")
+		CreatureDrawings.step(FRAME, HERE)
+		expect(CreatureDrawings.clipOf(drawing)).toBe("Awake")
+		expectShown(drawing, BODY, false)
+		expectShown(drawing, PIECES, true)
+		expectPose(drawing, "Awake", FRAME)
+	end)
+
+	it("never shows the body and the pieces together, nor neither of them", function()
+		boot()
+		local drawing = drawn(10, "sleeper")
+		local function watch(clip: string, frames: number, lies: boolean)
+			CreatureDrawings.play(drawing, clip)
+			for _ = 1, frames do
+				CreatureDrawings.step(FRAME, HERE)
+				expectShown(drawing, BODY, lies)
+				expectShown(drawing, PIECES, not lies)
+			end
+		end
+		watch("Sleep", 5, true)
+		-- Long enough to go through Awake and into Run.
+		watch("Run", 80, false)
+		expect(CreatureDrawings.clipOf(drawing)).toBe("Run")
+		watch("Sleep", 20, true)
+	end)
+end)
+
+describe("CreatureDrawings waking without playing Awake", function()
+	it("wakes a creature without an Awake clip straight into its pieces", function()
+		boot()
+		local drawing = drawn(10, "sudden")
+		CreatureDrawings.step(FRAME, HERE)
+		CreatureDrawings.play(drawing, "Run")
+		CreatureDrawings.step(FRAME, HERE)
+		expect(CreatureDrawings.clipOf(drawing)).toBe("Run")
+		expectShown(drawing, BODY, false)
+		expectShown(drawing, PIECES, true)
+		expectPose(drawing, "Run", FRAME)
+	end)
+
+	it("does not melt from a pose nobody saw when its clip changes twice in a frame", function()
+		boot()
+		local drawing = drawn(10, "sleeper")
+		runToTheTop(drawing)
+		CreatureDrawings.play(drawing, "Sleep")
+		CreatureDrawings.step(1, HERE)
+		CreatureDrawings.play(drawing, "Run")
+		CreatureDrawings.play(drawing, "Idle")
+		CreatureDrawings.step(FRAME, HERE)
+		expectPose(drawing, "Idle", FRAME)
+	end)
+end)
+
+describe("CreatureDrawings between its body, its pieces and its far meshes", function()
+	it("goes back to its sleeping body at once when it sleeps again", function()
+		boot()
+		local drawing = drawn(10, "sleeper")
+		CreatureDrawings.step(INHALE, HERE)
+		runToTheTop(drawing)
+		CreatureDrawings.play(drawing, "Sleep")
+		CreatureDrawings.step(FRAME, HERE)
+		expectShown(drawing, PIECES, false)
+		expectShown(drawing, BODY, true)
+		local body = part(drawing, "SleepBody")
+		expect((body.Size - ASLEEP.Size).Magnitude).toBeCloseTo(0, 3)
+		expect((body.Position - inWorld(ASLEEP.Offset)).Magnitude).toBeCloseTo(0, 3)
+	end)
+
+	it(
+		"shows the standing far mesh of a far creature that wakes, and its pieces once it is near",
+		function()
+			boot()
+			local drawing = drawn(200, "sleeper")
+			CreatureDrawings.step(FRAME, HERE)
+			CreatureDrawings.play(drawing, "Run")
+			CreatureDrawings.step(FRAME, HERE)
+			expectShown(drawing, { "FarStand" }, true)
+			expectShown(drawing, { "FarSleep", "SleepBody", "SleepGlow" }, false)
+			expectShown(drawing, PIECES, false)
+			drawing:PivotTo(CFrame.new(HERE + Vector3.new(0, 0, -10)))
+			CreatureDrawings.step(FRAME, HERE)
+			expectShown(drawing, PIECES, true)
+			expectShown(drawing, { "FarStand", "FarSleep", "SleepBody", "SleepGlow" }, false)
+			expectPose(drawing, "Awake", FRAME)
+		end
+	)
+
+	it("hides the snore bubble of one that wakes beyond the nearest it may animate", function()
+		boot(1)
+		local drawing = drawn(10, "sleeper")
+		CreatureDrawings.step(2.5, HERE)
+		expectShown(drawing, { "Bubble" }, true)
+		-- From now on the one that may move is another, nearer.
+		drawn(5, "sleeper")
+		CreatureDrawings.play(drawing, "Run")
+		CreatureDrawings.step(FRAME, HERE)
+		expectShown(drawing, PIECES, true)
+		expectShown(drawing, { "Bubble", "SleepBody", "SleepGlow" }, false)
+	end)
+end)
+
+describe("CreatureDrawings blend", function()
+	it("still melts between two clips of the pieces", function()
+		boot()
+		local drawing = drawn(10, "sleeper")
+		runToTheTop(drawing)
+		CreatureDrawings.play(drawing, "Idle")
+		-- The body comes down from its hop in the 0.2 seconds of the blend.
+		for _, up in { 1, 0.5, 0 } do
+			CreatureDrawings.step(CreatureView.BlendSeconds / 2, HERE)
+			local ground = inWorld(Vector3.zero).Y
+			expect(part(drawing, "Body").Position.Y - ground).toBeCloseTo(1 + up, 3)
+		end
+	end)
+
+	it("still melts a creature without a sleeping body as it wakes", function()
+		boot()
+		local drawing = drawn(10, "plain")
+		CreatureDrawings.step(1, HERE)
+		CreatureDrawings.play(drawing, "Run")
+		CreatureDrawings.step(FRAME, HERE)
+		expect(CreatureDrawings.clipOf(drawing)).toBe("Awake")
+		-- Asleep it had nodded a quarter turn: it looks up, not ahead as Awake begins.
+		expect(part(drawing, "Head").CFrame.LookVector.Y).toBeCloseTo(1, 3)
 	end)
 end)

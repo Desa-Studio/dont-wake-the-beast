@@ -2,8 +2,8 @@
 -- CreatureDrawings: the local drawing of a beast whose species has a model of its own (spec 002).
 -- It clones the template parts CreatureTemplates makes into a drawing, and moves the pieces of
 -- the nearest drawings with their clip. A creature with a sleeping body shows it instead of the
--- pieces while it sleeps, and breathes by changing its size (decisions D121 and D122). Far from
--- the camera a drawing shows one mesh in a still pose instead. BeastView owns the drawings: it
+-- pieces while it sleeps, and changes one for the other in a single frame (decision D123). Far
+-- from the camera a drawing shows one mesh in a still pose instead. BeastView owns the drawings: it
 -- builds them, places them with PivotTo and tells them which clip to play.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -34,7 +34,8 @@ type Drawing = {
 	-- The clip to play once the one that plays once is over.
 	after: string?,
 	seconds: number,
-	pose: CreaturePose.Pose,
+	-- The pose its pieces were last seen in, to melt from; nil while its sleeping body hides them.
+	pose: CreaturePose.Pose?,
 	from: CreaturePose.Pose?,
 	blendLeft: number,
 	near: boolean,
@@ -93,7 +94,7 @@ local function showLevel(drawing: Drawing)
 	local asleep = CreaturePose.asleep(drawing.clip)
 	show(drawing.farSleep, not drawing.near and asleep)
 	show(drawing.farStand, not drawing.near and not asleep)
-	if not drawing.near then
+	if not drawing.near or not asleep then
 		show(drawing.bubble, false)
 	end
 end
@@ -200,7 +201,7 @@ function CreatureDrawings.build(
 			clip = SLEEP,
 			after = nil,
 			seconds = 0,
-			pose = pose,
+			pose = if asleep then nil else pose,
 			from = nil,
 			blendLeft = 0,
 			near = true,
@@ -213,21 +214,28 @@ function CreatureDrawings.build(
 	return model
 end
 
--- Has the drawing `model` play `clipName` from now on, melting into it. A creature that was
--- asleep wakes up first.
+-- Has `drawing` play `clip` from its start, and `after` once that is over. Its pieces melt into it
+-- from the pose they were seen in; to and from its sleeping body, what shows changes in one frame.
+local function change(drawing: Drawing, clip: string, after: string?)
+	drawing.clip, drawing.after, drawing.seconds = clip, after, 0
+	if CreaturePose.lying(drawing.creature, clip) then
+		drawing.pose = nil
+	end
+	drawing.from = drawing.pose
+	drawing.blendLeft = if drawing.from then CreatureView.BlendSeconds else 0
+end
+
+-- Has the drawing `model` play `clipName` from now on. A creature that was asleep wakes up first.
 function CreatureDrawings.play(model: Model, clipName: string)
 	local drawing = drawings[model]
 	if drawing == nil or drawing.clip == clipName or drawing.after == clipName then
 		return
 	end
 	local waking = CreaturePose.asleep(drawing.clip) and not CreaturePose.asleep(clipName)
-	drawing.from = drawing.pose
-	drawing.blendLeft = CreatureView.BlendSeconds
-	drawing.seconds = 0
 	if waking and drawing.creature.Clips[AWAKE] then
-		drawing.clip, drawing.after = AWAKE, clipName
+		change(drawing, AWAKE, clipName)
 	else
-		drawing.clip, drawing.after = clipName, nil
+		change(drawing, clipName, nil)
 	end
 end
 
@@ -253,10 +261,11 @@ local function send(part: BasePart, place: CFrame)
 	table.insert(places, place)
 end
 
--- Draws the snore bubble of `drawing` with `radius` over the snout, which is at `at` in the world.
-local function blow(drawing: Drawing, radius: number, at: Vector3)
-	show(drawing.bubble, radius > 0)
-	if radius > 0 then
+-- Draws the snore bubble of `drawing` with `radius` over the snout, which is at `at` in the world;
+-- without a place there is no bubble.
+local function blow(drawing: Drawing, radius: number, at: Vector3?)
+	show(drawing.bubble, at ~= nil)
+	if at then
 		drawing.bubble.Size = Vector3.one * (2 * radius)
 		send(drawing.bubble, CFrame.new(at + Vector3.new(0, CreatureView.BubbleLift * radius, 0)))
 	end
@@ -269,8 +278,7 @@ local function animate(drawing: Drawing, seconds: number)
 	drawing.seconds += seconds
 	local clip = creature.Clips[drawing.clip]
 	if clip and not clip.Loop and drawing.after and drawing.seconds >= clip.Seconds then
-		drawing.from, drawing.blendLeft = drawing.pose, CreatureView.BlendSeconds
-		drawing.clip, drawing.after, drawing.seconds = drawing.after, nil, 0
+		change(drawing, drawing.after, nil)
 	end
 	local origin = originOf(drawing.model, drawing.drop)
 	local lying = CreaturePose.lying(creature, drawing.clip)
@@ -280,11 +288,8 @@ local function animate(drawing: Drawing, seconds: number)
 	end
 	local pose = CreaturePose.sample(creature, drawing.clip, drawing.seconds)
 	if drawing.from and drawing.blendLeft > 0 then
-		pose = CreaturePose.blend(
-			drawing.from,
-			pose,
-			1 - drawing.blendLeft / CreatureView.BlendSeconds
-		)
+		local share = 1 - drawing.blendLeft / CreatureView.BlendSeconds
+		pose = CreaturePose.blend(drawing.from, pose, share)
 		drawing.blendLeft -= seconds
 	end
 	drawing.pose = pose
@@ -294,7 +299,7 @@ local function animate(drawing: Drawing, seconds: number)
 	end
 	local snout = pose[creature.SnoutBone]
 	local radius = if snout then CreaturePose.bubble(creature, drawing.clip, drawing.seconds) else 0
-	blow(drawing, radius, if snout then origin * snout * creature.Snout else origin.Position)
+	blow(drawing, radius, if radius > 0 then origin * snout * creature.Snout else nil)
 end
 
 -- The one loop of the module, every frame: picks each drawing's level by how far it is from
@@ -311,8 +316,6 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	table.sort(order, function(a: Ordered, b: Ordered)
 		return a.distance < b.distance
 	end)
-	table.clear(parts)
-	table.clear(places)
 	local allowed = CreatureTemplates.maxAnimated()
 	for _, entry in order do
 		local drawing = entry.drawing
@@ -329,6 +332,9 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	end
 	if #parts > 0 then
 		Workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
+		-- Emptied now, not at the next step: they would keep parts that are destroyed meanwhile.
+		table.clear(parts)
+		table.clear(places)
 	end
 end
 
