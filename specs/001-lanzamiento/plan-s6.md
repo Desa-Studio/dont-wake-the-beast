@@ -87,8 +87,8 @@ R001-T107 siguen en curso: cada tarea vuelve a medir sus archivos antes de empez
    devuelve su instante, así que el bucle vuelve a preguntar en cada fotograma: ahí entra la ventana.
 9. **`Treadmill/Training.luau`** tiene `LADDER_STEP = 1` y `NO_VIP = false`; `Pen/init.luau`,
    `NO_BONUS = 1`. `Config.Treadmill` ya tiene `Ladder {1, 2, 4, 8, 16}` y `VipFactor` 1,1.
-10. **Teclas de `DevTools` ocupadas:** B, N, M, J, K, L; cruceta, `ButtonR1`, `ButtonL1`. Del juego: E,
-    Q, `LeftShift`, `ButtonX`, `ButtonY`, `ButtonL2`.
+10. **Teclas de `DevTools` ocupadas:** B, N, M, J, K, L; cruceta, `ButtonR3` (antes `ButtonR1`), `ButtonL1`.
+    Del juego: E, Q, R, `LeftShift`, `ButtonX`, `ButtonY`, `ButtonL2`, `ButtonR1`.
 
 ### Lo que dice Roblox hoy (documentación leída el 2026-12-22)
 
@@ -318,8 +318,9 @@ Aviso `PurchaseNotice` (por `net.sendNotice`), que el cliente enseña como toast
 |---|---|
 | `ShopButton` | `Glossy`, tema `robux`. **Se define por lo que no toca:** `SleepBar` con seis bestias, el contador de monedas y su icono, los demás botones de panel, `Sprint`, `Calm`, `Capture` y el joystick, en 667 × 375, en 844 × 390 con márgenes de 47 px a los lados y en 1024 × 768. Junto al contador no cabe: pisa las barras `Sleep` en los tres. El sitio y el tamaño (44 px reales como mínimo) los elige quien lo implementa, sobre la columna que deje R001-T064, y los prueba con capturas |
 | `ShopPanel` | Ventana de siempre (640 × 470), lista con cuatro grupos: `Speed`, `Passes`, `Coins`, `Helpers`; filas de 72 como `UpgradesPanel`, botón de 190 × 52. `Second Chance` no tiene fila: se ofrece en la ventana |
-| `SecondChanceButton` | 320 × 96, `Chunky`, arriba en el centro, bajo las barras `Sleep`, con cuenta atrás; fuera de los pulgares y del camino. Su borde inferior no pasa de la mitad de la capa: con el carro lleno sube y tapa las últimas barras, que están paradas mientras dura la ventana |
-| `TutorialHint` | 420 × 56, arriba en el centro, bajo las barras; se aparta mientras hay ventana de escape o panel abierto |
+| `SecondChanceButton` | 320 × 96, `Chunky`, arriba en el centro, bajo las barras `Sleep`, con cuenta atrás y una `X` igual de alta; fuera de los pulgares y del camino. Su borde inferior no pasa de la mitad de la capa: con el carro lleno sube y tapa las últimas barras, que están paradas mientras dura la ventana. En teléfono acaba siempre en la mitad, para dejar sitio a un aviso encima |
+| `TutorialHint` | 440 × 56. En tableta y PC, arriba en el centro, bajo las barras; en teléfono, abajo en el centro, a 24 px del borde, porque arriba tapaba la flecha. Se aparta mientras hay ventana de escape o panel abierto y, en teléfono, mientras sale el cartel de una `Legendary` |
+| Toasts (`TopToasts`) | Arriba en el centro, debajo de la frase o de la ventana si están. En teléfono, con la ventana, sale uno solo y encima de ella |
 
 ### Atajo de desarrollo (R001-T109)
 
@@ -1405,7 +1406,10 @@ vista del cliente), `UI/Hud/ShopButton.luau` (`widthBeside`), `UI/Primitives/Toa
   `Second Chance` y Roblox lo enseña en su aviso. Una petición rechazada lo deja otra vez pulsable, con el
   texto del rechazo. Entra con rebote y late; se va al borrarse
   `escape`. A su lado, una `X` igual de alta la cierra en este cliente: la ventana del servidor sigue
-  hasta `endsAt` y la siguiente vuelve a salir.
+  hasta `endsAt` y la siguiente vuelve a salir. Al empezar una ventana se cierra el panel abierto, una vez;
+  los primeros 0,4 s el botón no hace caso, y sin tiempo o tras la `X` no se puede comprar.
+- **Sin dedo:** la acción `SaveBeast` de `Config/Input` (`R`, `ButtonR1`) pide lo mismo que el botón, que la
+  enseña con `UI/Primitives/KeyHint`. El foco nunca va solo al botón: `ButtonA`, que salta, lo pulsaría.
 - `TutorialView`: flecha de neón que sube y baja sobre `at` y una guía (`Beam`) desde el personaje;
   piezas locales, ancladas, sin colisión; se quitan sin `at`. Para `upgrade`, `TutorialHint` hace latir
   el botón `Upgrades` (busca `UpgradesButton` en la capa; si no está, solo el texto).

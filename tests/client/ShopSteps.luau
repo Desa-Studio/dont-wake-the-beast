@@ -50,4 +50,15 @@ function ShopSteps.push(harness: ClientHarness.Harness, view: { [string]: unknow
 	ShopSteps.pushRaw(harness, { shop = shop })
 end
 
+-- Has the player carry `count` beasts, all awake: more than one, in the biggest cart.
+function ShopSteps.carry(harness: ClientHarness.Harness, count: number)
+	local cargo = {}
+	for index = 1, count do
+		cargo[index] = { id = `b{index}`, species = "meadow_rare", value = 0, at = 1000, rate = 0 }
+	end
+	local cage = { value = 0, at = 1000, rate = 0 }
+	local cart = { index = 5, slots = 6, mode = "out", cage = cage, cageMax = 300 }
+	ShopSteps.pushRaw(harness, { trip = cargo, cart = if count > 1 then cart else nil })
+end
+
 return ShopSteps

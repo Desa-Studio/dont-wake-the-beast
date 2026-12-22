@@ -40,6 +40,8 @@ local SIZES = table.freeze({
 })
 -- The smallest a finger hits reliably, in real px.
 local TOUCH = 44
+-- Longer than the button ignores presses once a window started, and less than it.
+local READY, TOO_SOON = 0.5, 0.3
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -72,14 +74,20 @@ local function mount(size: Vector2?): Frame
 	return layer
 end
 
--- Opens the window the way the server does, or changes it.
-local function open(more: { [string]: unknown }?)
+-- Starts a window the way the server does.
+local function arrive(more: { [string]: unknown }?)
 	local now = harness.clock:now()
 	local window: { [string]: unknown } = { openedAt = now, endsAt = now + 5, requested = false }
 	for key, value in more or {} do
 		window[key] = value
 	end
 	ShopSteps.pushRaw(harness, { escape = window })
+end
+
+-- The same, and lets the moment pass in which the button ignores presses.
+local function open(more: { [string]: unknown }?)
+	arrive(more)
+	harness.clock:advance(READY)
 end
 
 local function rootOf(layer: Instance): Frame
@@ -212,6 +220,7 @@ describe("SecondChanceButton going away", function()
 	it("goes away when the window closes", function()
 		local root = rootOf(mount())
 		open()
+		expect(root.Visible).toBe(true)
 
 		ShopSteps.pushRaw(harness, {}, { "escape" })
 
@@ -241,32 +250,113 @@ describe("SecondChanceButton going away", function()
 	end)
 end)
 
--- Six beasts in the biggest cart, or one in the arms.
-local function carry(count: number)
-	local cargo = {}
-	for index = 1, count do
-		table.insert(cargo, {
-			id = `b{index}`,
-			species = "meadow_rare",
-			value = 0,
-			at = 1000,
-			rate = 0,
-		})
-	end
-	local cage = { value = 0, at = 1000, rate = 0 }
-	local cart = { index = 5, slots = 6, mode = "out", cage = cage, cageMax = 300 }
-	ShopSteps.pushRaw(harness, { trip = cargo, cart = if count > 1 then cart else nil })
-end
+describe("SecondChanceButton over a panel", function()
+	it("closes the panel that is open when a window starts, once", function()
+		mount()
+		ctx.PanelControls.open("Pen")
+		local openedAt = harness.clock:now()
+		arrive()
+		expect(ctx.PanelControls.current()).toBeNil()
 
-local function covers(one: GuiObject, other: GuiObject): boolean
-	local from, to = one.AbsolutePosition, one.AbsolutePosition + one.AbsoluteSize
-	local start, stop = other.AbsolutePosition, other.AbsolutePosition + other.AbsoluteSize
-	return from.X < stop.X and start.X < to.X and from.Y < stop.Y and start.Y < to.Y
+		-- The player opens another one: this window leaves it alone.
+		ctx.PanelControls.open("Upgrades")
+		ClientHarness.advance(harness, 1)
+		arrive({ openedAt = openedAt })
+		expect(ctx.PanelControls.current()).toBe("Upgrades")
+		-- Nor does a key buy what the panel hides.
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+		expect(asks()).toBe(0)
+
+		ShopSteps.pushRaw(harness, {}, { "escape" })
+		arrive()
+		expect(ctx.PanelControls.current()).toBeNil()
+	end)
+
+	it("ignores the press of a finger that was already coming down", function()
+		local root = rootOf(mount())
+		arrive()
+
+		Probe.handlers(watch, root, BUY).activate(nil)
+		harness.clock:advance(TOO_SOON)
+		Probe.handlers(watch, root, BUY).activate(nil)
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+		expect(asks()).toBe(0)
+
+		harness.clock:advance(READY - TOO_SOON)
+		Probe.handlers(watch, root, BUY).activate(nil)
+		expect(asks()).toBe(1)
+	end)
+end)
+
+describe("SecondChanceButton with nothing to sell", function()
+	it("sells nothing once the time is up", function()
+		local root = rootOf(mount())
+		open()
+		-- Before the frame that turns the button off, too.
+		harness.clock:advance(5)
+		Probe.handlers(watch, root, BUY).activate(nil)
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+		expect(asks()).toBe(0)
+
+		ClientHarness.advance(harness, 0)
+		expect(root.Visible).toBe(true)
+		expect(Probe.isEnabled(root, BUY)).toBe(false)
+		expect(Probe.isEnabled(root, CLOSE)).toBe(true)
+		expect(require(UI.Motion).activeCount()).toBe(0)
+	end)
+
+	it("sells nothing after it was closed, nor without a window", function()
+		local root = rootOf(mount())
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+		open()
+		Probe.handlers(watch, root, CLOSE).activate(nil)
+		Probe.handlers(watch, root, BUY).activate(nil)
+		ctx.Input.ActionBegan:Fire("SaveBeast")
+
+		expect(asks()).toBe(0)
+	end)
+end)
+
+describe("SecondChanceButton without a finger", function()
+	it("asks with the key or the gamepad button of its own action", function()
+		local root = rootOf(mount())
+		open()
+		local action = assert(harness.inputOwner:FindFirstChild("SaveBeast", true), "no action")
+		local key = Instance.new("InputBinding")
+		key.Type = Enum.InputBindingType.Scriptable
+		key.Parent = action
+
+		key:Fire(true)
+
+		expect(Stage.waitFor(function()
+			return asks() == 1
+		end)).toBe(true)
+		expect(root:FindFirstChild("KeyHint", true)).never.toBeNil()
+		key:Destroy()
+	end)
+end)
+
+-- What shares the top of `layer` with the offer: the counters with their icons, and a toast.
+local function surround(layer: Frame): { GuiObject }
+	table.insert(built, require(UI.Hud.CoinsCounter).build(layer, ctx))
+	table.insert(built, require(UI.Hud.SpeedCounter).build(layer, ctx))
+	table.insert(built, require(UI.Hud.TopToasts).build(layer, layer))
+	require(UI.Primitives.Toast).show("Message", "info")
+	task.wait()
+	local pieces: { GuiObject } = {}
+	for _, piece in layer:GetDescendants() do
+		local counts = string.find("Pill Toast", piece.Name) or string.find(piece.Name, "Icon$")
+		if piece:IsA("GuiObject") and piece.Visible and counts then
+			table.insert(pieces, piece)
+		end
+	end
+	assert(#pieces >= 5, "expected two counters with their icons, and a toast")
+	return pieces
 end
 
 describe("SecondChanceButton in the HUD", function()
 	it("stays in the top half with six beasts", function()
-		carry(6)
+		ShopSteps.carry(harness, 6)
 		open()
 		for _, size in SIZES do
 			local layer = mount(size)
@@ -279,7 +369,7 @@ describe("SecondChanceButton in the HUD", function()
 	end)
 
 	it("clears the shop button and is as easy to close as to press", function()
-		carry(1)
+		ShopSteps.carry(harness, 1)
 		open()
 		local smallest = require(UI.Theme).Sizes.MinScale
 		for _, size in SIZES do
@@ -295,8 +385,11 @@ describe("SecondChanceButton in the HUD", function()
 				return buy.AbsoluteSize.Y
 			end, close.Size.Y.Offset)
 
-			expect(covers(rootOf(layer), shop)).toBe(false)
-			expect(covers(buy, close)).toBe(false)
+			expect(Stage.covers(rootOf(layer), shop)).toBe(false)
+			for _, piece in surround(layer) do
+				expect(`{piece} {Stage.covers(rootOf(layer), piece)}`).toBe(`{piece} false`)
+			end
+			expect(Stage.covers(buy, close)).toBe(false)
 			for _, button in { buy, close } do
 				expect(button.AbsoluteSize.X * smallest).toBeGreaterThanOrEqual(TOUCH)
 				expect(button.AbsoluteSize.Y * smallest).toBeGreaterThanOrEqual(TOUCH)

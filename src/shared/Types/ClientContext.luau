@@ -90,7 +90,7 @@ export type ClientState = ClientModule & {
 }
 
 -- What the player can ask for besides moving.
-export type GameAction = "Capture" | "Sprint" | "Calm"
+export type GameAction = "Capture" | "Sprint" | "Calm" | "SaveBeast"
 
 export type InputController = ClientModule & {
 	-- Each fires once per press, whatever the device: when it begins and when it ends.

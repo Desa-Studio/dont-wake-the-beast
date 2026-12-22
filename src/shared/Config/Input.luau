@@ -15,6 +15,7 @@ export type InputConfig = {
 	read Capture: Binding,
 	read Sprint: Binding,
 	read Calm: Binding,
+	read SaveBeast: Binding,
 	-- Every game action, in the order they are built: the one list the server builds from.
 	read Actions: { Action },
 }
@@ -24,11 +25,16 @@ local CAPTURE: Binding = table.freeze({ Keyboard = Enum.KeyCode.E, Gamepad = Enu
 local SPRINT: Binding =
 	table.freeze({ Keyboard = Enum.KeyCode.LeftShift, Gamepad = Enum.KeyCode.ButtonL2 })
 local CALM: Binding = table.freeze({ Keyboard = Enum.KeyCode.Q, Gamepad = Enum.KeyCode.ButtonY })
+-- Asks for the Second Chance on offer. It has a button of its own so that nobody has to move the focus
+-- there in 5 s, nor finds it there when they press A to jump.
+local SAVE_BEAST: Binding =
+	table.freeze({ Keyboard = Enum.KeyCode.R, Gamepad = Enum.KeyCode.ButtonR1 })
 
 local ACTIONS: { Action } = {
 	{ Name = "Capture", Binding = CAPTURE },
 	{ Name = "Sprint", Binding = SPRINT },
 	{ Name = "Calm", Binding = CALM },
+	{ Name = "SaveBeast", Binding = SAVE_BEAST },
 }
 for _, entry in ACTIONS do
 	table.freeze(entry)
@@ -40,6 +46,7 @@ local Input: InputConfig = table.freeze({
 	Capture = CAPTURE,
 	Sprint = SPRINT,
 	Calm = CALM,
+	SaveBeast = SAVE_BEAST,
 	Actions = ACTIONS,
 })
 

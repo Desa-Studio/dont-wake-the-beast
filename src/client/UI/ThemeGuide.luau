@@ -16,7 +16,9 @@ local BRIGHT, DEEP, DARK = hex(0xFF6FC4), hex(0xF01E92), hex(0x3A0326)
 return frozen({
 	-- The offer to save the beast: `Bar` px of title and time left over a row with the button that
 	-- buys and, as tall as it, the one that closes. `Backing` is how far the dark glass behind sticks
-	-- out, and `Order` puts it all over the hints and the bars it may cover.
+	-- out, and `Order` puts it all over the hints and the bars it may cover. The button that buys takes
+	-- no press in the first `Ready` seconds: the panel it closes may vanish under a finger. `Key` is
+	-- where the middle of its KeyHint goes from its top left corner, clear of its label.
 	Chance = frozen({
 		Size = Vector2.new(320, 96),
 		Bar = 34,
@@ -27,7 +29,11 @@ return frozen({
 		Fade = 0.35,
 		Stroke = 2,
 		Order = 6,
+		Ready = 0.4,
+		Key = Vector2.new(8, -2),
 	}),
+	-- The key or the gamepad button of an action: a dark badge on a corner of the button it presses.
+	Key = frozen({ Size = 30, Corner = 8, Stroke = 2, Text = 18, TextStroke = 2, Face = DARK }),
 	-- The sentence of the tutorial: a pill with the icon of the goal as a tilted sticker. On a phone it
 	-- goes `Bottom` px off the bottom edge, between the thumbs, where the banner of a Legendary also
 	-- goes: at the top it would hide the arrow, which is at the height of the horizon.
@@ -48,9 +54,10 @@ return frozen({
 	-- What rings the button the tutorial asks to press.
 	Ring = frozen({ Gap = 5, Stroke = 5, Color = BRIGHT }),
 	-- The arrow: a head and a shaft `Thick` studs thick, its tip `Lift` studs over what it points at,
-	-- clear of a player who stands there, or `BeastLift`, clear of the mark over a beast. It bobs, comes down from `Drop` studs higher when it appears and
-	-- gets to a new target at `Speed`, the share of the way per second. From `FullSize` studs away it
-	-- grows with the distance, up to `Most` times, so a phone still shows it.
+	-- clear of a player who stands there, or `BeastLift`, clear of the mark over a beast. It bobs,
+	-- comes down from `Drop` studs higher when it appears and gets to a new target at `Speed`, the
+	-- share of the way per second. From `FullSize` studs away it grows with the distance, up to `Most`
+	-- times, so a phone still shows it.
 	Arrow = frozen({
 		Head = Vector2.new(4.2, 2.6),
 		Shaft = Vector2.new(1.8, 2.4),

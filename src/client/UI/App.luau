@@ -15,13 +15,13 @@ local CaptureButton = require(script.Parent.Hud.CaptureButton)
 local CartHud = require(script.Parent.Hud.CartHud)
 local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
-local HudLayout = require(script.Parent.Hud.HudLayout)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
 local ShopButton = require(script.Parent.Hud.ShopButton)
 local SleepBar = require(script.Parent.Hud.SleepBar)
 local SpeedCounter = require(script.Parent.Hud.SpeedCounter)
 local SprintButton = require(script.Parent.Hud.SprintButton)
+local TopToasts = require(script.Parent.Hud.TopToasts)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local TutorialHint = require(script.Parent.Hud.TutorialHint)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
@@ -32,8 +32,6 @@ local PenPanel = require(script.Parent.Panels.PenPanel)
 local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
 local ShopPanel = require(script.Parent.Panels.ShopPanel)
 local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
-local Layers = require(script.Parent.Primitives.Layers)
-local Toast = require(script.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Theme)
 local WeightIndicator = require(script.Parent.World.WeightIndicator)
 
@@ -54,20 +52,11 @@ local LAYERS: { [string]: LayerSpec } = {
 }
 table.freeze(LAYERS)
 
--- The stack of toasts, as wide as the shop button leaves at the top center.
+-- The root of the HUD, which App mounts first: the toasts stay clear of what shows there.
+local hud: Instance? = nil
+
 local function buildToasts(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
-	local trove = Trove.new()
-	local toasts = Toast.new(parent, {})
-	Layers.own(trove, toasts)
-	HudLayout.follow(parent, trove, function()
-		toasts.setWidth(ShopButton.widthBeside(parent, SIZES.Toast.Size.X))
-	end)
-	return table.freeze({
-		instance = toasts.instance,
-		destroy = function()
-			trove:Destroy()
-		end,
-	})
+	return TopToasts.build(parent, hud or parent)
 end
 
 -- The only place where a screen is registered, in the order in which a layer mounts them.
@@ -193,6 +182,7 @@ function App.start()
 	for name, spec in LAYERS do
 		layers[name] = buildLayer(spec)
 	end
+	hud = layers.hud.root
 	for _, screen in screens do
 		mount(screen, layers[screen.layer])
 	end

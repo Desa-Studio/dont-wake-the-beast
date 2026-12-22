@@ -270,6 +270,7 @@ R001-T065 esta noche. Aquí no se añade otro.
 | Acción | Teclado | Mando | Qué hace |
 |---|---|---|---|
 | `Capture`, `Sprint`, `Calm` | `E`, `LeftShift`, `Q` | `ButtonX`, `ButtonL2`, `ButtonY` | Como hoy; las crea el servidor (D61) |
+| `SaveBeast` | `R` | `ButtonR1` | Pide el `Second Chance` que se ofrece (R001-T108, ya hecha, con su `KeyHint`); la crea el servidor |
 | `Back` | `X` | `ButtonB` | Cierra el panel abierto. Solo existe con un panel abierto |
 | `Menu` | — | `DPadUp` | Enfoca el primer botón de `PanelButtons`. Solo sin panel abierto |
 | Paneles | `1` a `7` | — | `Pen`, `Upgrades`, `Rebirth`, `Biomes`, `Shop`, `Index`, `Settings`; la misma tecla cierra |
@@ -1275,7 +1276,7 @@ La señal es de `Controllers/Moments` si no se dice otra cosa.
 - **Verificación:** `lune run tools/check` completo; el viaje entero y todos los paneles en Studio solo con
   teclado, y con el emulador de mando de Studio solo con mando
 
-**Archivos:** crear `UI/Primitives/KeyHint.luau`, `Controllers/InterfaceActions.luau` (parte de `Input`: el
+**Archivos:** ampliar `UI/Primitives/KeyHint.luau` (lo creó R001-T108), crear `Controllers/InterfaceActions.luau` (parte de `Input`: el
 contexto del cliente), `tests/client/UI/Primitives/KeyHint.spec.luau`,
 `tests/client/Controllers/PanelNavigation.spec.luau`; modificar `Config/Input.luau`, `Infra/GameActions.luau`,
 `Controllers/{Input,PanelControls}.luau`, `Types/ClientContext.luau`, `UI/Primitives/Window.luau`,

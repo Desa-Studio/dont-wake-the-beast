@@ -55,10 +55,40 @@ local function tip(): Vector3
 	return assert(arrow(), "expected the arrow"):GetPivot().Position
 end
 
--- Whether the trail is drawn.
+-- Checks that `beam` lies flat on the ground and runs from the player to under the arrow, short of
+-- both.
+local function expectOnTheWay(beam: Beam)
+	local from = assert(beam.Attachment0, "expected where the trail starts")
+	local to = assert(beam.Attachment1, "expected where the trail ends")
+	local here = assert(harness.ownPosition, "expected a player") * Vector3.new(1, 0, 1)
+	local way = tip() * Vector3.new(1, 0, 1) - here
+	expect(beam.FaceCamera).toBe(false)
+	for _, attachment in { from, to } do
+		-- It goes along the X axis and is as wide as the Y axis says, so both are level.
+		expect(attachment.WorldAxis:Dot(way.Unit)).toBeCloseTo(1, 3)
+		expect(attachment.WorldSecondaryAxis.Y).toBeCloseTo(0, 3)
+		local offset = attachment.WorldPosition * Vector3.new(1, 0, 1) - here
+		expect(offset:Cross(way.Unit).Magnitude).toBeCloseTo(0, 2)
+		expect(attachment.WorldPosition.Y).toBeLessThan(1)
+	end
+	local start = (from.WorldPosition * Vector3.new(1, 0, 1) - here).Magnitude
+	local stop = (to.WorldPosition * Vector3.new(1, 0, 1) - here).Magnitude
+	expect(start).toBeLessThan(8)
+	expect(stop).toBeGreaterThan(start)
+	expect(stop).toBeLessThan(way.Magnitude)
+	expect(way.Magnitude - stop).toBeLessThan(8)
+end
+
+-- Whether the trail is drawn, once every beam of it is checked.
 local function trail(): boolean
-	local beam = harness.viewRoot:FindFirstChildWhichIsA("Beam", true)
-	return beam ~= nil and beam.Enabled
+	local drawn = 0
+	for _, beam in harness.viewRoot:GetDescendants() do
+		if beam:IsA("Beam") and beam.Enabled then
+			drawn += 1
+			expectOnTheWay(beam)
+		end
+	end
+	return drawn > 0
 end
 
 describe("TutorialView", function()

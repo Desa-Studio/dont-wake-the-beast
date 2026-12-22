@@ -25,8 +25,10 @@ export type Handle = {
 	-- Covers its parent and takes no input; the messages pile up at its top.
 	read instance: Frame,
 	read show: (text: string, tone: Tone) -> (),
-	-- How wide the messages are, for a screen without room for a whole one.
-	read setWidth: (width: number) -> (),
+	-- Where the messages go among what shares the top with them: how wide they are, how far from the
+	-- top the first one goes and how many show at once, up to the rows of the stack. The oldest that
+	-- no longer fit leave at once.
+	read setPlace: (width: number, top: number, count: number) -> (),
 	read destroy: () -> (),
 }
 
@@ -85,7 +87,7 @@ local function buildRow(stack: Frame, trove: Packages.Trove): Row
 	}
 end
 
-local function buildStack(): Frame
+local function buildStack(): (Frame, UIPadding)
 	local stack = Layers.frame("Toasts", nil)
 	stack.ZIndex = TOAST.ZIndex
 	local list = Instance.new("UIListLayout")
@@ -97,7 +99,7 @@ local function buildStack(): Frame
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, TOAST.Top)
 	padding.Parent = stack
-	return stack
+	return stack, padding
 end
 
 -- Every row of a stack, built once. A row hides itself when it has finished leaving.
@@ -117,15 +119,32 @@ local function buildRows(stack: Frame, trove: Packages.Trove): { Row }
 	return rows
 end
 
--- The row a new message takes: a free one, or the one that has shown its message the longest.
-local function pick(rows: { Row }): Row
-	local chosen = rows[1]
+-- The row that has shown its message the longest and how many show one; no row while none does.
+local function oldest(rows: { Row }): (Row?, number)
+	local chosen: Row?, showing = nil, 0
 	for _, row in rows do
-		if row.turn < chosen.turn then
-			chosen = row
+		if row.turn > 0 then
+			showing += 1
+			if chosen == nil or row.turn < chosen.turn then
+				chosen = row
+			end
 		end
 	end
-	return chosen
+	return chosen, showing
+end
+
+-- The row a new message takes where `count` show at once: a free one, or the oldest.
+local function pick(rows: { Row }, count: number): Row
+	local old, showing = oldest(rows)
+	if old and showing >= count then
+		return old
+	end
+	for _, row in rows do
+		if row.turn == 0 then
+			return row
+		end
+	end
+	return old or rows[1]
 end
 
 local function dismiss(row: Row)
@@ -141,6 +160,29 @@ local function resize(rows: { Row }, width: number)
 	end
 end
 
+-- Takes the oldest messages away until no more than `count` show.
+local function trim(rows: { Row }, count: number)
+	local old, showing = oldest(rows)
+	while old and showing > count do
+		dismiss(old)
+		old.leave:Cancel()
+		old.frame.Visible = false
+		old.turn = 0
+		old, showing = oldest(rows)
+	end
+end
+
+-- Writes the message number `turn` on `row` and drops it in.
+local function enter(row: Row, turn: number, text: string, tone: Tone)
+	row.turn = turn
+	row.fill.Color = COLORS.Toasts[tone]
+	Layers.write(row.text, text)
+	row.frame.LayoutOrder = turn
+	row.frame.Visible = true
+	row.scale.Scale = TIMING.Toast.InScale
+	row.enter:Play()
+end
+
 -- Takes a stack out of those `Toast.show` may speak through.
 local function forget(handle: Handle)
 	local index = table.find(stacks, handle)
@@ -153,10 +195,11 @@ end
 -- created last.
 function Toast.new(parent: Instance, props: Props): Handle
 	local trove = Trove.new()
-	local stack: Frame = trove:Add(buildStack())
+	local stack, padding = buildStack()
+	trove:Add(stack)
 	local seconds = props.seconds or TIMING.Toast.Seconds
 	local rows = buildRows(stack, trove)
-	local turn = 0
+	local turn, limit = 0, TOAST.Rows
 	-- A handle kept after `destroy` must not schedule a timer nobody will cancel.
 	local destroyed = false
 
@@ -164,16 +207,10 @@ function Toast.new(parent: Instance, props: Props): Handle
 		if destroyed then
 			return
 		end
-		local row = pick(rows)
+		local row = pick(rows, limit)
 		dismiss(row)
 		turn += 1
-		row.turn = turn
-		row.fill.Color = COLORS.Toasts[tone]
-		Layers.write(row.text, text)
-		row.frame.LayoutOrder = turn
-		row.frame.Visible = true
-		row.scale.Scale = TIMING.Toast.InScale
-		row.enter:Play()
+		enter(row, turn, text, tone)
 		row.timer = task.delay(seconds, function()
 			row.timer = nil
 			row.leave:Play()
@@ -184,8 +221,11 @@ function Toast.new(parent: Instance, props: Props): Handle
 	handle = table.freeze({
 		instance = stack,
 		show = show,
-		setWidth = function(width: number)
+		setPlace = function(width: number, top: number, count: number)
+			limit = count
+			padding.PaddingTop = UDim.new(0, top)
 			resize(rows, width)
+			trim(rows, count)
 		end,
 		destroy = function()
 			destroyed = true

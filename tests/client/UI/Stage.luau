@@ -43,4 +43,11 @@ function Stage.waitFor(isDone: () -> boolean): boolean
 	return isDone()
 end
 
+-- Whether `one` and `other` share any part of the screen.
+function Stage.covers(one: GuiObject, other: GuiObject): boolean
+	local from, to = one.AbsolutePosition, one.AbsolutePosition + one.AbsoluteSize
+	local start, stop = other.AbsolutePosition, other.AbsolutePosition + other.AbsoluteSize
+	return from.X < stop.X and start.X < to.X and from.Y < stop.Y and start.Y < to.Y
+end
+
 return Stage

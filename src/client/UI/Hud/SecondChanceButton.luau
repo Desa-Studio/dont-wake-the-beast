@@ -2,18 +2,21 @@
 -- SecondChanceButton: offers to save the beast that woke up while the escape window is open (decision
 -- D89): what it is for with the time left, the button that asks for it with its price, and one as
 -- tall that closes it. It springs in at the top center, away from the thumbs, and leaves with the
--- window. Once asked it waits, still and without a clock. A refusal lets it be pressed again;
--- ShopPanel says why, as for everything the shop refuses.
+-- window; a panel that is open closes for it, once. The SaveBeast action of Input presses it too. Once
+-- asked it waits, still and without a clock. A refusal lets it be pressed again; ShopPanel says why,
+-- as for everything the shop refuses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Input = require(ReplicatedStorage.Shared.Config.Input)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
@@ -24,6 +27,7 @@ type ClientContext = ClientContext.ClientContext
 
 local NAME = "SecondChanceButton"
 local KEY: Shop.ProductKey = "SecondChance"
+local ACTION: ClientContext.GameAction = "SaveBeast"
 local TITLE = "Save your beast!"
 local TEXT = "Second Chance"
 local WAITING = "Waiting…"
@@ -46,10 +50,13 @@ type View = {
 	pulse: UIScale,
 	stopPulse: (() -> ())?,
 	shown: boolean,
-	-- The window on screen, by when it opened; whether the player asked in it or closed it.
+	-- The window on screen, by when it opened, and from when it takes presses, on the client's clock;
+	-- whether the player asked in it or closed it, and whether its time is up.
 	openedAt: number?,
+	readyAt: number,
 	asked: boolean,
 	closed: boolean,
+	over: boolean,
 }
 
 local SecondChanceButton = {}
@@ -106,6 +113,10 @@ local function buildButtons(
 	Layers.own(trove, buy)
 	buy.instance.Name = "SaveBeast"
 	buy.instance.Size = UDim2.fromScale(1, 1)
+	local hint = KeyHint.new(pulsing, Input.SaveBeast)
+	Layers.own(trove, hint)
+	hint.instance.AnchorPoint = Vector2.new(0.5, 0.5)
+	hint.instance.Position = UDim2.fromOffset(PLACE.Key.X, PLACE.Key.Y)
 	return buy, pulse
 end
 
@@ -133,8 +144,10 @@ local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()):
 		stopPulse = nil,
 		shown = false,
 		openedAt = nil,
+		readyAt = 0,
 		asked = false,
 		closed = false,
+		over = false,
 	}
 end
 
@@ -168,10 +181,21 @@ local function isWaiting(view: View, ctx: ClientContext, window: Shop.EscapeView
 	return window.requested or view.asked or ctx.ShopControls.isAsking(KEY)
 end
 
+-- How many seconds `window` has left.
+local function timeLeft(ctx: ClientContext, window: Shop.EscapeView): number
+	local serverTime = ctx.deps.serverTime
+	return window.endsAt - (if serverTime then serverTime() else window.openedAt)
+end
+
+-- The client's clock, or 0 without one.
+local function nowOf(ctx: ClientContext): number
+	local clock = ctx.deps.clock
+	return if clock then clock() else 0
+end
+
 -- Writes how long `window` has left, or only what the offer is for once it waits.
 local function tick(view: View, ctx: ClientContext, window: Shop.EscapeView)
-	local serverTime = ctx.deps.serverTime
-	local left = window.endsAt - (if serverTime then serverTime() else window.openedAt)
+	local left = timeLeft(ctx, window)
 	if left <= 0 or isWaiting(view, ctx, window) then
 		view.bar.setValue(if left <= 0 then 0 else 1)
 		view.bar.setText(TITLE)
@@ -181,13 +205,35 @@ local function tick(view: View, ctx: ClientContext, window: Shop.EscapeView)
 	view.bar.setText(`{TITLE} {math.ceil(left)}`)
 end
 
+-- Starts over for the window that opened at `openedAt`, if any: what the player pressed in the last
+-- one is past, and a panel would hide this one.
+local function startWindow(view: View, ctx: ClientContext, openedAt: number?)
+	view.openedAt = openedAt
+	view.asked, view.closed = false, false
+	if openedAt then
+		view.readyAt = nowOf(ctx) + PLACE.Ready
+		ctx.PanelControls.close()
+	end
+end
+
+-- Whether a press asks for a Second Chance now: whatever the button looks like, only while it is on
+-- offer, with time left, not asked for yet and not right after it came up.
+local function canAsk(view: View, ctx: ClientContext): boolean
+	local window = ctx.ShopControls.escape()
+	return window ~= nil
+		and view.shown
+		and not view.closed
+		and not isWaiting(view, ctx, window)
+		and timeLeft(ctx, window) > 0
+		and nowOf(ctx) >= view.readyAt
+end
+
 -- Writes the whole offer for the window that is open, if any.
 local function refresh(view: View, ctx: ClientContext)
 	local window = ctx.ShopControls.escape()
 	local openedAt = if window then window.openedAt else nil
 	if openedAt ~= view.openedAt then
-		view.openedAt = openedAt
-		view.asked, view.closed = false, false
+		startWindow(view, ctx, openedAt)
 	end
 	local offered = window ~= nil and not view.closed
 	setShown(view, offered)
@@ -196,20 +242,23 @@ local function refresh(view: View, ctx: ClientContext)
 		return
 	end
 	local waiting = isWaiting(view, ctx, window)
-	view.buy.setDisabled(waiting)
+	view.over = timeLeft(ctx, window) <= 0
+	view.buy.setDisabled(waiting or view.over)
 	view.buy.setText(if waiting then WAITING else labelOf(ctx))
 	view.buy.setTheme(if ctx.ShopControls.isTest(KEY) then TEST_THEME else THEME)
-	Pulse.toggle(view, view.pulse, not waiting)
+	Pulse.toggle(view, view.pulse, not (waiting or view.over))
 	tick(view, ctx, window)
 end
 
 -- Puts the offer under the Sleep bars of `layer` and, where that would take it past the middle, up
--- over the last of them: they stand still while the window is open.
+-- over the last of them: they stand still while the window is open. On a phone it always ends at the
+-- middle, to leave room for a toast over it.
 local function arrange(view: View, ctx: ClientContext, layer: Instance, compact: boolean)
 	local height = HudLayout.sizeOf(layer).Y
 	local top = HudLayout.underCart(ctx, compact) + PLACE.Backing
 	if height > 0 then
-		top = math.min(top, math.floor(height / 2) - PLACE.Size.Y - PLACE.Backing)
+		local lowest = math.floor(height / 2) - PLACE.Size.Y - PLACE.Backing
+		top = if compact then lowest else math.min(top, lowest)
 	end
 	view.root.Position = UDim2.new(0.5, 0, 0, top)
 	view.root.Size = UDim2.fromOffset(ShopButton.widthBeside(layer, PLACE.Size.X), PLACE.Size.Y)
@@ -242,7 +291,12 @@ local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
 	if frame then
 		trove:Connect(frame, function()
 			local window = controls.escape()
-			if window and view.shown then
+			if window == nil or not view.shown then
+				return
+			end
+			if view.over ~= (timeLeft(ctx, window) <= 0) then
+				update()
+			else
 				tick(view, ctx, window)
 			end
 		end)
@@ -254,16 +308,22 @@ end
 function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local view: View
-	view = build(trove, function()
-		-- Until the server answers, or says that it was asked: a double tap asks once.
-		if not view.asked then
+	local function askOnce()
+		if canAsk(view, ctx) then
 			view.asked = true
 			ctx.ShopControls.askSecondChance()
 			refresh(view, ctx)
 		end
-	end, function()
+	end
+	view = build(trove, askOnce, function()
 		view.closed = true
 		refresh(view, ctx)
+	end)
+	trove:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
+		-- Under a panel the player does not see what they would be asking for.
+		if action == ACTION and ctx.PanelControls.current() == nil then
+			askOnce()
+		end
 	end)
 	local function place(compact: boolean)
 		arrange(view, ctx, parent, compact)

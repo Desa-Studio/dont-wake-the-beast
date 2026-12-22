@@ -1784,3 +1784,18 @@ sprint 5. Precisa D77 y D66.
 - **Motivo:** el carro se quedaba trabado contra una bestia dormida que el jugador ya había rodeado, y un solo toque
   en la fila equivocada vendía una bestia sin vuelta atrás.
 - **Coste si es un error:** una línea en los grupos de colisión, y volver a una pulsación en `FullPenPrompt`.
+
+## D113 · Cómo se ofrece el `Second Chance` y dónde guía el tutorial
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor de R001-T108. Precisa D89 y D90.
+
+- **Regla:** la ventana lleva una `X` tan alta como el botón de compra. Cierra la oferta en ese cliente; el servidor
+  espera hasta `endsAt`. Decir que no cuesta lo mismo que decir que sí.
+- **Regla:** al empezar una ventana se cierra el panel que esté abierto, una vez: tapaba la oferta y la bestia se perdía
+  sin que el jugador lo viera. Durante 0,4 s el botón no hace caso, por si el dedo iba a otro sitio.
+- **Regla:** con teclado y mando se pide con `R` y `ButtonR1`. El foco no va solo al botón, porque `ButtonA` es saltar.
+- **Regla:** en teléfono la frase del tutorial va abajo en el centro. Arriba tapaba la flecha.
+- **Regla:** quien va a por la `Rare` del paso 5 sin usos de `Calm` pasa antes por casa: `Out of Calm! Go home to refill
+  it.` y la flecha a la entrega. La meta del servidor no cambia.
+- **Coste si es un error:** cada regla es una condición o un número del cliente. El atajo de `Add a rebirth` pasó de
+  `ButtonR1` a `ButtonR3`.

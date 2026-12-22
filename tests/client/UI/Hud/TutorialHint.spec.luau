@@ -92,6 +92,8 @@ local function mount(size: Vector2?): Frame
 		require(UI.Hud.CalmButton).build(layer, ctx),
 		require(UI.Hud.TreadmillPrompt).build(layer, ctx),
 		require(UI.Hud.Announcement).build(layer, ctx),
+		require(UI.Hud.CaptureButton).build(layer, ctx),
+		require(UI.Hud.CartHud).build(layer, ctx),
 		require(UI.Hud.TutorialHint).build(layer, ctx),
 	}
 	task.wait()
@@ -221,8 +223,9 @@ local function isShown(piece: Instance): boolean
 	return current == layer
 end
 
--- The pieces the hint would cover: what is pressed, the bars, the pills and their icons.
-local function covered(root: Frame): { string }
+-- The pieces the hint would cover: what is pressed, the bars, the pills and their icons. Writes in
+-- `seen` the screen of each piece it looked at.
+local function covered(root: Frame, seen: { [string]: boolean }): { string }
 	local found = {}
 	local from, to = root.AbsolutePosition, root.AbsolutePosition + root.AbsoluteSize
 	for _, piece in layer:GetDescendants() do
@@ -234,6 +237,9 @@ local function covered(root: Frame): { string }
 			local start = piece.AbsolutePosition
 			local stop = start + piece.AbsoluteSize
 			local shown = isShown(piece)
+			if shown then
+				seen[string.split(piece:GetFullName(), ".")[4]] = true
+			end
 			if
 				shown
 				and from.X < stop.X
@@ -246,6 +252,20 @@ local function covered(root: Frame): { string }
 		end
 	end
 	return found
+end
+
+-- Far from everything, near a barrier and on the own treadmill, for a player with a cart out.
+local function placesOf(): { Vector3 }
+	local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+	local gate, home = WorldLayout.gate("Swamp"), WorldLayout.plot(1).treadmill
+	local cage = { value = 200, at = 1000, rate = 0 }
+	local cart = { index = 5, slots = 6, mode = "out", cage = cage, cageMax = 300 }
+	ShopSteps.pushRaw(harness, { plot = 1, cart = cart })
+	return {
+		harness.here,
+		Vector3.new(0, 3, gate.center.z + gate.size.z / 2 + 18),
+		Vector3.new(home.x, 3, home.z),
+	}
 end
 
 describe("TutorialHint in the HUD", function()
@@ -261,27 +281,36 @@ describe("TutorialHint in the HUD", function()
 		end
 	end)
 
-	it("covers no other piece at any size, with empty arms, a beast or a barrier near", function()
-		local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
-		local gate = WorldLayout.gate("Swamp")
-		local beast = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
-		push("capture")
-		local wrong = {}
-		for _, size in SIZES do
-			for _, trip in { {}, { beast } } do
-				ShopSteps.pushRaw(harness, { trip = trip })
-				for _, place in
-					{ harness.here, Vector3.new(0, 3, gate.center.z + gate.size.z / 2 + 18) }
-				do
-					harness.ownPosition = place
-					local root = mount(size)
-					for _, name in covered(root) do
-						table.insert(wrong, `{size} {#trip}: {name}`)
+	it(
+		"covers no other piece at any size, wherever the player is and whatever they carry",
+		function()
+			local places = placesOf()
+			local beast = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
+			ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
+			push("capture")
+			local wrong, seen = {}, {}
+			for _, size in SIZES do
+				for _, trip in { {}, { beast } } do
+					ShopSteps.pushRaw(harness, { trip = trip })
+					for index, place in places do
+						harness.ownPosition = place
+						ClientHarness.check(harness)
+						local root = mount(size)
+						for _, name in covered(root, seen) do
+							table.insert(wrong, `{size} {#trip} {index}: {name}`)
+						end
 					end
 				end
 			end
-		end
 
-		expect(table.concat(wrong, " | ")).toBe("")
-	end, 20000)
+			expect(table.concat(wrong, " | ")).toBe("")
+			-- None of them was hidden all along.
+			for _, name in
+				{ "CaptureButton", "CartHud", "TreadmillPrompt", "BarrierHint", "SleepBar" }
+			do
+				expect(`{name} {seen[name]}`).toBe(`{name} true`)
+			end
+		end,
+		30000
+	)
 end)

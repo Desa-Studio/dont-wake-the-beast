@@ -17,7 +17,7 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
-local ACTIONS: { ClientContext.GameAction } = { "Capture", "Sprint", "Calm" }
+local ACTIONS: { ClientContext.GameAction } = { "Capture", "Sprint", "Calm", "SaveBeast" }
 
 local Input: ClientContext.InputController
 local owner: Folder
@@ -91,7 +91,7 @@ describe("Input bindings", function()
 		end
 		table.sort(contexts)
 
-		expect(contexts).toEqual({ "Calm", "Capture", "GameActions", "Sprint" })
+		expect(contexts).toEqual({ "Calm", "Capture", "GameActions", "SaveBeast", "Sprint" })
 	end)
 
 	it("binds a touch button to the action it is given", function()

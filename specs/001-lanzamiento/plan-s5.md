@@ -445,7 +445,7 @@ nada nuevo.
 
 | Aviso | Hace | Teclas | Origen |
 |---|---|---|---|
-| `Add a rebirth` | `Rebirth.grant`: un renacimiento más, sin pagar ni reiniciar nada (para tener carro) | `J`, `ButtonR1` | Partida |
+| `Add a rebirth` | `Rebirth.grant`: un renacimiento más, sin pagar ni reiniciar nada (para tener carro) | `J`, `ButtonR3` (R001-T108) | Partida |
 | `Open every biome` | `Biomes.open` de cada bioma de `Config.Biomes`, sin pagar | `K`, `ButtonL1` | Partida |
 | `Spawn a Legendary` | `Legendary.spawnNow` | `L`, `DPadLeft` | Partida |
 
