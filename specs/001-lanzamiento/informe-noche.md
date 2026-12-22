@@ -50,24 +50,24 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   DESA-411 a DESA-423).
 - **Plan del sprint 6** (R001-T071): escrito, revisado, corregido y subido a Linear (DESA-314 a DESA-327,
   DESA-409 y DESA-410).
-
-## A medias
-
 - **Tienda, parte del servidor** (R001-T076). Integrada y probada con compras simuladas (normal, cancelada, recibo
   tardío, doble y fuera de orden). La revisión no encontró forma de perder ni duplicar una compra, pero sí dos
   agujeros alrededor: se podía fingir la compra de un pase, y un arranque fallido del servidor daba por entregadas
   compras pagadas. Los dos arreglados y aprobados. Un pase solo lo da Roblox al confirmarlo: cuánto tarda se sabrá con la
   primera compra real, que hay que cronometrar en el lugar de pruebas.
+- **Bestias abrazadas** en vez de flotando delante (R001-T113). Integradas y aprobadas. La que despierta
+  en el carro se levanta y encoge un poco, para caber en su sitio. De frente, una grande tapa casi
+  toda la cara de un avatar delgado (D111).
+- **Pase VIP** (R001-T078): etiqueta dorada en el chat y +10 % de `Speed` y de monedas. Integrado y aprobado.
+
+## A medias
+
 - **Second Chance, la parte del servidor** (R001-T077). Integrada y jugada con compras simuladas: a tiempo, caducada,
   cerrada con la X y pagada tarde (queda guardada para el siguiente viaje). La
   revisión encontró dos formas de no pagar, en arreglo. **Decidido por mí:** lo que se salva pagando aguanta hasta casa
   (no baja de 15); antes, una Thundernap salvada lejos se volvía a perder a los 17 s, sin segunda oferta.
 - **Botón de Second Chance y las indicaciones del tutorial** (R001-T108): flecha, rastro en el suelo y una frase corta por
   paso. Integrados; en revisión. Vistos en teléfono, tableta y PC con datos preparados, todavía sin el servidor de verdad.
-- **Bestias abrazadas** en vez de flotando delante (R001-T113). Integradas y aprobadas. La que despierta
-  en el carro se levanta y encoge un poco, para caber en su sitio. De frente, una grande tapa casi
-  toda la cara de un avatar delgado (D111).
-- **Pase VIP** (R001-T078): etiqueta dorada en el chat y +10 % de `Speed` y de monedas. Integrado y aprobado.
 - **Cierre del sprint 5** (R001-T070). Jugado de principio a fin con teclado, ratón y toques, sin teletransportes: jugador
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Seis fallos arreglados (abajo), en revisión. No se puede cerrar del todo sin ti: faltan los ensayos en
