@@ -852,7 +852,8 @@ recorridos del tutorial que se cronometran.
 **No comprobado, y no se da por bueno:** una compra real, con su ventana y su recibo; staging; el ensayo
 D92; el panel de analítica (los embudos solo se han visto en el registro local); dos clientes; un teléfono
 de verdad; mando; los recursos subidos y su moderación; `Welcome back` (la copia local no guarda perfiles); el
-chat abierto en tableta y PC.
+chat abierto en tableta y PC; y el arreglo del carro con los carros 2 a 5, que solo cubre la prueba de choques: lo
+jugado, los 14 caminos, fue con el carro 1.
 
 ### Capturas
 

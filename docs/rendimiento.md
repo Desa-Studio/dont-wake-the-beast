@@ -60,4 +60,5 @@ El 2026-12-22, con la build de `n-t084` en Play, un jugador, en el PC de desarro
 otros agentes en marcha. El tamaño es el del simulador: mide este PC, no un teléfono. Andando 3 a 9 s por la
 parcela, la plaza y `Meadow`, la media del fotograma quedó entre 14 y 20 ms en 667x375, entre 13 y 20 en 1024x768 y
 entre 13 y 19 en 1920x1080, con el p95 casi siempre bajo 25 ms y picos sueltos de hasta 282 ms sin causa
-buscada. No se comparó con el sprint 5 en las mismas condiciones.
+buscada. No se comparó con el sprint 5 en las mismas condiciones. Se anotaron mientras se jugaba y no se guardó
+el registro: no se pueden repasar. Las que cuentan salen de R001-T090.
