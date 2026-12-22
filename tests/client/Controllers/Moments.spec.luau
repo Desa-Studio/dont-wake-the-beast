@@ -5,6 +5,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local EffectsConfig = require(ReplicatedStorage.Shared.Config.Effects)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -23,6 +25,8 @@ type Values = { [string]: any }
 local COMMON = "meadow_common"
 local RARE = "meadow_rare"
 local USER_ID = 7101
+-- The plot of the local player in the state.
+local PLOT = 3
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -58,7 +62,14 @@ local function join()
 		carts = 1,
 		penCapacity = 14,
 		biomes = { "Meadow" },
+		plot = PLOT,
 	})
+end
+
+-- Puts the local character `x` studs to the side of the middle of the plate of plot `plot`.
+local function standByPlate(plot: number, x: number)
+	local center = WorldLayout.plot(plot).plate.center
+	harness.ownPosition = Vector3.new(center.x + x, 3, center.z)
 end
 
 beforeEach(function()
@@ -175,7 +186,8 @@ describe("Moments of a full pen", function()
 
 		send({ trip = {}, coins = 5060 }, { "fullPen" })
 
-		expect(told).toEqual({ { "Collected", 60 } })
+		-- The door is far from the plate, and the player is the one who sold it.
+		expect(told).toEqual({ { "Collected", 60, true } })
 	end)
 
 	it("tells the delivery when a beast of the pen makes room for it", function()
@@ -197,6 +209,10 @@ describe("Moments of a full pen", function()
 end)
 
 describe("Moments of the coins", function()
+	beforeEach(function()
+		standByPlate(PLOT, 0)
+	end)
+
 	it("tells the coins of the plate once", function()
 		join()
 
@@ -204,7 +220,7 @@ describe("Moments of the coins", function()
 		send({ calmCharges = 2 })
 		send({ coins = 5350 })
 
-		expect(told).toEqual({ { "Collected", 350 } })
+		expect(told).toEqual({ { "Collected", 350, true } })
 	end)
 
 	it("tells the coins of the plate even when they are spent at once", function()
@@ -216,7 +232,7 @@ describe("Moments of the coins", function()
 			upgrades = levels(3, 1),
 		})
 
-		expect(told).toEqual({ { "Upgraded", "Feeder" }, { "Collected", 350 } })
+		expect(told).toEqual({ { "Upgraded", "Feeder" }, { "Collected", 350, true } })
 	end)
 
 	it("does not take coins that were bought for those of the plate", function()
@@ -225,6 +241,50 @@ describe("Moments of the coins", function()
 		send({ coins = 15000 })
 
 		expect(told).toEqual({})
+	end)
+
+	it("leaves out of the plate the coins bought in the same message", function()
+		join()
+
+		send({ coins = 15350, uncollected = { value = 0, at = 5, rate = 10 } })
+
+		expect(told).toEqual({ { "Collected", 350, true } })
+	end)
+end)
+
+describe("Moments of who collects", function()
+	-- The plate empties while the player stands `x` studs to the side of the plate of `plot`.
+	local function collectAt(plot: number, x: number)
+		join()
+		standByPlate(plot, x)
+		send({ coins = 5350, uncollected = { value = 0, at = 5, rate = 10 } })
+	end
+
+	it("says that Auto Collect brought the coins to a player who is away", function()
+		collectAt(PLOT, 200)
+
+		expect(told).toEqual({ { "Collected", 350, false } })
+	end)
+
+	it("still counts a player who ran over the plate before the news came", function()
+		collectAt(PLOT, 3 + EffectsConfig.PlateStuds - 1)
+
+		expect(told).toEqual({ { "Collected", 350, true } })
+	end)
+
+	it("does not count the plate of another player", function()
+		collectAt(PLOT + 1, 0)
+
+		expect(told).toEqual({ { "Collected", 350, false } })
+	end)
+
+	it("does not count a player without a character", function()
+		join()
+		harness.ownPosition = nil
+
+		send({ coins = 5350, uncollected = { value = 0, at = 5, rate = 10 } })
+
+		expect(told).toEqual({ { "Collected", 350, false } })
 	end)
 end)
 
@@ -311,9 +371,12 @@ describe("Moments with the services of the server", function()
 
 		table.clear(told)
 		ServerHarness.run(h, 20)
+		local plot = ctx.ClientState.get("plot")
+		assert(type(plot) == "number", "expected the server to send the plot")
+		standByPlate(plot, 0)
 		PenSteps.onPlate(h, player)
 		sync(player)
-		expect(told).toEqual({ { "Collected", h.ctx.Wallet.balanceOf(session) } })
+		expect(told).toEqual({ { "Collected", h.ctx.Wallet.balanceOf(session), true } })
 	end)
 
 	it("tells a door sale from a beast that takes the place of another", function()
@@ -327,7 +390,7 @@ describe("Moments with the services of the server", function()
 			assert(ServerHarness.act(h, session, "ResolveFullPen", args).ok, "expected a sale")
 			sync(player)
 			expect(told).toEqual(
-				if index == 0 then { { "Collected", 60 } } else { { "Delivered", COMMON } }
+				if index == 0 then { { "Collected", 60, true } } else { { "Delivered", COMMON } }
 			)
 		end
 	end)
