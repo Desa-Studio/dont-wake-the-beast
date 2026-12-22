@@ -68,6 +68,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Botón de Second Chance y las indicaciones del tutorial** (R001-T108): flecha, rastro en el suelo y una frase corta por
   paso. Integrados y aprobados. Al despertar la bestia se cierra el panel abierto, que tapaba la oferta. El botón del
   mando (`R1`) solo lo cubren las pruebas: falta un mando de verdad.
+- **Cimientos del sprint 7** (R001-T087): perfil versión 6, colección, tamaños, ajustes, textos y momentos. Las tres
+  entregas están integradas y ningún guardado antiguo pierde nada. Falta el ensayo de la migración (D97) en el lugar de pruebas.
 
 ## A medias
 
@@ -76,8 +78,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
-- **Cimientos del sprint 7** (R001-T087): colección, tamaños, ajustes y perfil versión 6. La
-  primera de tres entregas, con el guardado nuevo, está integrada y aprobada: ningún guardado antiguo pierde nada.
+- **Sprint 7, primera tanda:** tamaños de bestia en el servidor (R001-T111), colección y su premio (R001-T088), menú
+  `More` del teléfono y el chat que tapaba los botones (R001-T119), bestias paseando por el corral (R001-T112) y sonido
+  (R001-T091). Cada una con su agente.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
   láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
 
@@ -162,4 +165,4 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 ## Siguiente paso
 
 Terminar de jugar el cierre del sprint 6 (R001-T084) y seguir con
-el sprint 7. Última puerta completa de la rama: 1.738 pruebas en verde.
+el sprint 7. Última puerta completa de la rama: 1.992 pruebas en verde.
