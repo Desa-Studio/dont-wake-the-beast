@@ -4,7 +4,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CaptureConfig = require(ReplicatedStorage.Shared.Config.Trip)
-local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -30,10 +29,11 @@ function PenSteps.keyOf(userId: number): string
 	return `Player_{userId}`
 end
 
--- A full profile of version 2 with the fields of `fields` in place of the template's.
+-- A full profile of the current version with the fields of `fields` over those of a player who did
+-- the tutorial. A spec of the tutorial passes `tutorialStep = 0`.
 function PenSteps.profile(fields: Saved): Saved
 	-- Reason: the template is read as plain data, to lay the test's fields over it.
-	local data: Saved = ProfileRules.template() :: any
+	local data: Saved = ServerHarness.veteran() :: any
 	data.createdAt = CREATED_AT
 	for field, value in fields do
 		data[field] = value

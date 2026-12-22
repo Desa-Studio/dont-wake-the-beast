@@ -10,9 +10,13 @@ local Tutorial = require(ReplicatedStorage.Shared.Config.Tutorial)
 local ValidateProgress = require(ReplicatedStorage.Shared.Config.ValidateProgress)
 local ValidateShop = require(ReplicatedStorage.Shared.Config.ValidateShop)
 
+local afterEach = JestGlobals.afterEach
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local Config = ReplicatedStorage.Shared.Config
 
 -- Reason: the copies are plain tables that a test breaks on purpose, as a broken Config would.
 type Loose = { [any]: any }
@@ -50,6 +54,26 @@ describe("ValidateShop.all", function()
 		end
 		expect(ValidateShop.all()).toEqual({})
 		expect(ValidateProgress.all()).toEqual({})
+	end)
+end)
+
+describe("ValidateProgress.all with a broken shop", function()
+	afterEach(function()
+		jest.unmock(Config.Shop)
+		jest.resetModules()
+	end)
+
+	it("reports what ValidateShop finds, as the server does at its start", function()
+		-- Reason: the broken copy stands in for the frozen config on purpose.
+		local broken = copy(Shop :: any)
+		broken.Products.SpeedX4.Id = -1
+		jest.resetModules()
+		jest.mock(Config.Shop, function()
+			return broken
+		end)
+		local fresh = require(Config.ValidateProgress) :: typeof(ValidateProgress)
+
+		expect(only(fresh.all())).toMatch("SpeedX4")
 	end)
 end)
 

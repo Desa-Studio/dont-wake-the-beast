@@ -10,6 +10,7 @@ local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local FakeAnalytics = require(ReplicatedStorage.Tests.fakes.FakeAnalytics)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEvents)
@@ -76,6 +77,8 @@ local WALL_START = 1765000000
 local FRAME_SECONDS = 1 / 60
 -- What `run` lets pass in each step: the pace of the delivery check of Trip.
 local RUN_STEP_SECONDS = 0.2
+-- The steps of the tutorial (decision D90): a player with all of them did it.
+local TUTORIAL_DONE = 6
 
 local ServerHarness = {}
 
@@ -152,6 +155,15 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 	}
 end
 
+-- The profile a player of the harness starts with: the template of the game with the tutorial done,
+-- so that its protection of the first beast and its steps stay out of the specs of everything
+-- else. A spec of the tutorial seeds `tutorialStep = 0` itself, with PenSteps.seeded.
+function ServerHarness.veteran(): Profile.Profile
+	local profile = ProfileRules.template()
+	profile.tutorialStep = TUTORIAL_DONE
+	return profile
+end
+
 -- Boots the modules of `options` (Main's boot order by default) against fresh doubles.
 function ServerHarness.boot(options: Options?): Harness
 	local chosen: Options = options or {}
@@ -160,7 +172,7 @@ function ServerHarness.boot(options: Options?): Harness
 		frame = Signal.new() :: Packages.Signal<number>,
 		players = FakePlayers.new(),
 		humanoidEvents = FakeHumanoidEvents.new(),
-		store = FakeProfileStore.new(ProfileRules.template()),
+		store = FakeProfileStore.new(ServerHarness.veteran()),
 		storeEvents = FakeStoreEvents.new(),
 		marketplace = FakeMarketplace.new(),
 		analytics = FakeAnalytics.new(),
