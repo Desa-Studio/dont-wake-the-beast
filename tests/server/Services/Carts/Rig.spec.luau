@@ -70,15 +70,29 @@ describe("Carts/Rig.build", function()
 		expect(rig.body.Transparency).toBe(1)
 		expect(rig.body.Massless).toBe(false)
 		expect(rig.body.Size).toEqual(CartLooks.Looks[1].Size)
-		expect(rig.body.CustomPhysicalProperties).toEqual(
-			PhysicalProperties.new(0.5, 0.08, 0.1, 1, 1)
-		)
+		-- The skids of trial D40, at the density of its cart.
+		local physics = assert(rig.body.CustomPhysicalProperties, "expected its own physics")
+		expect(physics.Density).toBeCloseTo(0.5, 4)
+		expect(physics.Friction).toBeCloseTo(0.08, 4)
+		expect({ physics.FrictionWeight, physics.ElasticityWeight }).toEqual({ 1, 1 })
 		expect(rig.model.Name).toBe("Cart")
 		expect(CollectionService:HasTag(rig.model, "Cart")).toBe(true)
 		expect(rig.model:GetAttribute("OwnerUserId")).toBe(OWNER)
 		expect(rig.model:GetAttribute("Index")).toBe(1)
 		expect(rig.model:GetAttribute("Slots")).toBe(2)
 		expect(rig.model:GetAttribute("Mode")).toBe("parked")
+	end)
+end)
+
+describe("Carts/Rig.build for each cart", function()
+	it("weighs the same whatever its size, so a player pulls the biggest as the first", function()
+		-- A cart of 62, what the fifth weighed at the density of the first, does not move.
+		local first = Rig.build(1, OWNER, root).body.Mass
+
+		for index = 2, #CartsConfig.Carts do
+			expect(Rig.build(index, OWNER, root).body.Mass).toBeCloseTo(first, 2)
+		end
+		expect(first).toBeCloseTo(CartsConfig.BodyMass, 2)
 	end)
 
 	it("gives the cart one slot attachment per slot of its row", function()

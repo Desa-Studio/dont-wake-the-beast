@@ -217,7 +217,7 @@ function ValidateWorld.carts(
 	if not (isPositive(raw.AwakeDrainFactor) and raw.AwakeDrainFactor >= 1) then
 		table.insert(problems, "carts: AwakeDrainFactor must be a finite number of 1 or more")
 	end
-	for _, field in { "RespawnSeconds", "CheckSeconds", "HitchLength" } do
+	for _, field in { "RespawnSeconds", "CheckSeconds", "HitchLength", "BodyMass" } do
 		if not isPositive(raw[field]) then
 			table.insert(problems, `carts: {field} is missing or not a positive number`)
 		end

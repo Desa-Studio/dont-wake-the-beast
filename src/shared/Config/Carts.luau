@@ -23,6 +23,9 @@ export type CartsConfig = {
 	read CheckSeconds: number,
 	-- Studs of the rod that hitches the cart to its owner (trial D40).
 	read HitchLength: number,
+	-- What the body of every cart weighs, the load aside: that of the first cart, the one of trial
+	-- D40. A player barely pulls twice as much, and does not move three times as much.
+	read BodyMass: number,
 	-- The collision group of every cart: carts hit neither characters nor other carts (D31).
 	read CollisionGroup: string,
 }
@@ -32,12 +35,15 @@ local Carts: CartsConfig = table.freeze({
 		table.freeze({ Rebirth = 2, Slots = 2, Cage = 100, RepairPrice = 7500 }),
 		table.freeze({ Rebirth = 4, Slots = 3, Cage = 150, RepairPrice = 60000 }),
 		table.freeze({ Rebirth = 6, Slots = 4, Cage = 200, RepairPrice = 180000 }),
+		table.freeze({ Rebirth = 8, Slots = 5, Cage = 250, RepairPrice = 450000 }),
+		table.freeze({ Rebirth = 10, Slots = 6, Cage = 300, RepairPrice = 600000 }),
 	}),
 	WeightFactor = 0.5,
 	AwakeDrainFactor = 1.5,
 	RespawnSeconds = 20,
 	CheckSeconds = 0.2,
 	HitchLength = 4,
+	BodyMass = 21,
 	CollisionGroup = "Carts",
 })
 

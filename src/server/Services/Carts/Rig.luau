@@ -16,8 +16,9 @@ export type Rig = { read model: Model, read body: BasePart, hitchedTo: Model? }
 local TAG = "Cart"
 local MODEL_NAME = "Cart"
 local ROOT_HITCH = "CartHitch"
--- The skids of trial D40: light and slippery, so the character pulls the cart without effort.
-local BODY_PHYSICS = PhysicalProperties.new(0.5, 0.08, 0.1, 1, 1)
+-- The skids of trial D40: slippery, so the character pulls the cart without effort.
+local SKID_FRICTION = 0.08
+local SKID_ELASTICITY = 0.1
 -- Where the hitch sits on the character's root (trial D40): low and just behind it.
 local ROOT_HITCH_AT = Vector3.new(0, -1.2, 0.6)
 -- Where the body goes from the root: low enough for its skids to rest on the ground.
@@ -43,12 +44,19 @@ local function attach(name: string, at: CFrame, parent: Instance): Attachment
 	return attachment
 end
 
+-- What a body of `size` is made of: as dense as it takes to weigh BodyMass, whatever its size. At
+-- one density for all, the bigger carts of the later rebirths are too heavy to pull.
+local function physicsOf(size: Vector3): PhysicalProperties
+	local density = CartsConfig.BodyMass / (size.X * size.Y * size.Z)
+	return PhysicalProperties.new(density, SKID_FRICTION, SKID_ELASTICITY, 1, 1)
+end
+
 local function makeBody(size: Vector3, slots: number): BasePart
 	local body = Instance.new("Part")
 	body.Name = "Body"
 	body.Size = size
 	body.Transparency = 1
-	body.CustomPhysicalProperties = BODY_PHYSICS
+	body.CustomPhysicalProperties = physicsOf(size)
 	body.CollisionGroup = CartsConfig.CollisionGroup
 	-- The client's drawing is what players see: the body is not in the way of touches or rays.
 	body.CanTouch = false

@@ -130,6 +130,18 @@ describe("Carts change with the player", function()
 		})
 	end)
 
+	it("gives the fifth cart six slots and 300 cage on rebirth 10", function()
+		local _, session = CartSteps.enter(h, A, { rebirths = 9 })
+		local before = CartSteps.view(h, session)
+		expect({ before.index, before.slots, before.cageMax }).toEqual({ 4, 5, 250 })
+
+		h.ctx.Rebirth.grant(session)
+
+		local view = CartSteps.view(h, session)
+		expect({ view.index, view.slots, view.cageMax, view.mode }).toEqual({ 5, 6, 300, "out" })
+		expect(CartSteps.cage(h, session)).toBe(300)
+	end)
+
 	it("raises the cage maximum when Cage is bought", function()
 		local _, session = CartSteps.enter(h, A, { coins = 800 })
 
