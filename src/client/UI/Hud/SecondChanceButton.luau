@@ -316,8 +316,11 @@ function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientC
 		end
 	end
 	view = build(trove, askOnce, function()
-		view.closed = true
-		refresh(view, ctx)
+		-- The finger that comes down first was going to the panel that just closed.
+		if nowOf(ctx) >= view.readyAt then
+			view.closed = true
+			refresh(view, ctx)
+		end
 	end)
 	trove:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
 		-- Under a panel the player does not see what they would be asking for.

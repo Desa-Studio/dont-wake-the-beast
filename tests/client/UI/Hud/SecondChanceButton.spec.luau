@@ -276,6 +276,7 @@ describe("SecondChanceButton over a panel", function()
 		local root = rootOf(mount())
 		arrive()
 
+		Probe.handlers(watch, root, CLOSE).activate(nil)
 		Probe.handlers(watch, root, BUY).activate(nil)
 		harness.clock:advance(TOO_SOON)
 		Probe.handlers(watch, root, BUY).activate(nil)
