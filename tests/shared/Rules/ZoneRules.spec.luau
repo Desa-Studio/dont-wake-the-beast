@@ -46,3 +46,18 @@ describe("ZoneRules.entered into a buffer", function()
 		expect(buffer).toEqual({ 1, 2 })
 	end)
 end)
+
+describe("ZoneRules.grown", function()
+	it(
+		"widens every zone by the room on each side and leaves the given ones as they were",
+		function()
+			local zones: { WorldLayout.Zone } =
+				{ { center = { x = 5, z = -9 }, size = { x = 6, z = 8 } } }
+
+			local wider = ZoneRules.grown(zones, 1.5)
+
+			expect(wider).toEqual({ { center = { x = 5, z = -9 }, size = { x = 9, z = 11 } } })
+			expect(zones[1].size).toEqual({ x = 6, z = 8 })
+		end
+	)
+end)

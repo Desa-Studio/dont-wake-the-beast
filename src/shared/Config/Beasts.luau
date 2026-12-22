@@ -89,6 +89,48 @@ local Beasts: { Beast.Species } = {
 		cageDamage = 20,
 		coinsPerSecond = 170,
 	}),
+	-- Starting balance of Canyon (decision D81): each species weighs and gives more than the Epic of
+	-- Swamp; their bars drain slower than that of the Epic of Meadow, as they sleep much farther.
+	table.freeze({
+		id = "canyon_common",
+		name = "Pebble Puff",
+		biome = "Canyon",
+		rarity = "Common" :: Beast.Rarity,
+		weight = 300,
+		sleepDrain = 1.6,
+		cageDamage = 10,
+		coinsPerSecond = 300,
+	}),
+	table.freeze({
+		id = "canyon_uncommon",
+		name = "Dusty Drowse",
+		biome = "Canyon",
+		rarity = "Uncommon" :: Beast.Rarity,
+		weight = 400,
+		sleepDrain = 1.8,
+		cageDamage = 14,
+		coinsPerSecond = 450,
+	}),
+	table.freeze({
+		id = "canyon_rare",
+		name = "Cliffsnorer",
+		biome = "Canyon",
+		rarity = "Rare" :: Beast.Rarity,
+		weight = 550,
+		sleepDrain = 2,
+		cageDamage = 19,
+		coinsPerSecond = 700,
+	}),
+	table.freeze({
+		id = "canyon_epic",
+		name = "Boulderdream",
+		biome = "Canyon",
+		rarity = "Epic" :: Beast.Rarity,
+		weight = 800,
+		sleepDrain = 2.2,
+		cageDamage = 25,
+		coinsPerSecond = 1100,
+	}),
 }
 table.freeze(Beasts)
 

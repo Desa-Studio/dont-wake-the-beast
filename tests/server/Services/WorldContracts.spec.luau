@@ -74,8 +74,7 @@ describe("Biomes", function()
 		end)
 		local saves = assert(harness.store:active(PenSteps.keyOf(USER_ID))).saves
 
-		-- Canyon stays out of Config.Biomes until R001-T066.
-		expect(harness.ctx.Biomes.open(session, "Canyon")).toBe(false)
+		expect(harness.ctx.Biomes.open(session, "Volcano")).toBe(false)
 		expect(harness.ctx.Biomes.open(session, "Meadow")).toBe(false)
 		PenSteps.flush(harness)
 		expect(ServerHarness.lastState(harness, player, "biomes")).toEqual({ "Meadow" })

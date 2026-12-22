@@ -99,7 +99,10 @@ describe("SpawnRules.points limits", function()
 		for seed = 1, SEEDS do
 			local rng = Random.new(seed)
 			for _, spawn in SpawnRules.points(seed, "Meadow") do
-				local point = SpawnRules.respawnPoint(rng, spawn.species, "Meadow", spawn.point)
+				local point = SpawnRules.respawnPoint(rng, spawn.species, "Meadow", {
+					previous = spawn.point,
+					blocked = {},
+				})
 				local shift = Vector2.new(point.x - spawn.point.x, point.z - spawn.point.z)
 
 				expect(isInBand(point, bandOf(spawn.species))).toBe(true)

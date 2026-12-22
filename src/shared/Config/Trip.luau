@@ -57,7 +57,7 @@ export type TripConfig = {
 	-- not count again.
 	read RockMargin: number,
 	read RockRepeatSeconds: number,
-	-- How close a wild beast rams a player who carries a load, and how long before the same beast
+	-- How close a wild beast rams a player who carries a load, and how long before any of them
 	-- rams the same player again.
 	read RamReach: number,
 	read RamCooldownSeconds: number,

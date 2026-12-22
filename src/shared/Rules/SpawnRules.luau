@@ -1,11 +1,12 @@
 --!strict
 -- SpawnRules: where the beasts of a biome sleep, which mutation each one is born with, and where
--- its potholes and its mud are, from a seed. Along a strip, a share of its length counts from the
--- plaza; across it, x = 0 is the middle.
+-- its potholes, its mud, its rocks and its wild beasts are, from a seed. Along a strip, a share of
+-- its length counts from the plaza; across it, x = 0 is the middle.
 local Biomes = require(script.Parent.Parent.Config.Biomes)
 local Mutations = require(script.Parent.Parent.Config.Mutations)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local WorldLayout = require(script.Parent.WorldLayout)
+local ZoneRules = require(script.Parent.ZoneRules)
 
 type Point = WorldLayout.Point
 type Zone = WorldLayout.Zone
@@ -13,9 +14,17 @@ type BiomeConfig = Biomes.BiomeConfig
 
 export type Spawn = { read species: string, read point: Point }
 
--- How many points respawnPoint draws before it gives up: with a band far wider than
--- RespawnShift, the first one almost always fits.
-local RESPAWN_TRIES = 64
+-- What a new point keeps away from: the last one, and the `blocked` zones of its biome.
+export type Avoid = { read previous: Point, read blocked: { Zone } }
+
+-- How many points a draw takes before it gives up: with a band far wider than RespawnShift and
+-- than what is blocked in it, the first one almost always fits.
+local DRAW_TRIES = 64
+-- How deep the ground a wild beast runs over is, in studs: its body and a little more.
+local LANE_DEPTH = 8
+-- How far from the edge of a rock or of a patrol a beast sleeps, in studs: a player gets round it,
+-- and a wild beast does not reach whoever captures it (Config/Trip.RamReach).
+local SLEEP_ROOM = 4
 -- The seed of a server that was given none (decision D53).
 local DEFAULT_SEED = 1
 -- What rngFor adds to the seed for each biome and for each kind of thing it places, so that every
@@ -58,15 +67,110 @@ function SpawnRules.drawIn(rng: Random, biome: string, from: number, to: number)
 	return pointAt(strip, rng:NextNumber(from, to), rng:NextNumber(-half, half))
 end
 
+-- Whether `point` is in none of `zones`.
+local function isClear(point: Point, zones: { Zone }): boolean
+	for _, zone in zones do
+		if WorldLayout.inRectangle(point, zone.center, zone.size) then
+			return false
+		end
+	end
+	return true
+end
+
+-- As drawIn over the shares of `band`, but draws again until the point is in none of `zones`: with
+-- SpawnRules.blocked, clear of the rocks and the patrols of `biome`. Throws when DRAW_TRIES points
+-- were all in one.
+function SpawnRules.drawClear(
+	rng: Random,
+	biome: string,
+	band: { read from: number, read to: number },
+	zones: { Zone }
+): Point
+	for _ = 1, DRAW_TRIES do
+		local point = SpawnRules.drawIn(rng, biome, band.from, band.to)
+		if isClear(point, zones) then
+			return point
+		end
+	end
+	error(`no clear point of "{biome}" between {band.from} and {band.to}`, 3)
+end
+
+-- Returns the middle of the patrol of each wild beast of `biome` (decision D80), or none for a
+-- biome without Wild: Count of them, one in each of as many equal stretches between From and To of
+-- the strip's length, and each whole patrol at least EdgeMargin from the sides. The same seed
+-- gives the same patrols.
+function SpawnRules.patrols(seed: number, biome: string): { Point }
+	local config = configOf(biome)
+	local wild = config.Wild
+	if wild == nil then
+		return {}
+	end
+	local half = WorldLayout.biome(biome).width / 2 - config.EdgeMargin
+	local rng = SpawnRules.rngFor(seed, biome, "patrols")
+	local stretch = (wild.To - wild.From) / wild.Count
+	local patrols: { Point } = {}
+	for index = 1, wild.Count do
+		local from = wild.From + (index - 1) * stretch
+		local point = SpawnRules.drawIn(rng, biome, from, from + stretch)
+		-- Brought in from the sides by the half of the patrol that goes past its middle.
+		table.insert(patrols, { x = point.x * (half - wild.Length / 2) / half, z = point.z })
+	end
+	return patrols
+end
+
+-- The ground each wild beast of `biome` runs over.
+local function lanes(seed: number, biome: string): { Zone }
+	local wild = configOf(biome).Wild
+	local zones: { Zone } = {}
+	for _, center in SpawnRules.patrols(seed, biome) do
+		local length = if wild then wild.Length else 0
+		table.insert(zones, { center = center, size = { x = length + LANE_DEPTH, z = LANE_DEPTH } })
+	end
+	return zones
+end
+
+-- Returns the rocks of `biome` (decision D80), or none for a biome without Rocks: Count of them,
+-- each side from MinSize to MaxSize, between From and To of the strip's length and out of the way
+-- of its wild beasts. The same seed gives the same rocks.
+function SpawnRules.rocks(seed: number, biome: string): { Zone }
+	local rocks = configOf(biome).Rocks
+	if rocks == nil then
+		return {}
+	end
+	local rng = SpawnRules.rngFor(seed, biome, "rocks")
+	local taken = ZoneRules.grown(lanes(seed, biome), rocks.MaxSize / 2)
+	local band = { from = rocks.From, to = rocks.To }
+	local zones: { Zone } = {}
+	for _ = 1, rocks.Count do
+		local size = {
+			x = rng:NextNumber(rocks.MinSize, rocks.MaxSize),
+			z = rng:NextNumber(rocks.MinSize, rocks.MaxSize),
+		}
+		table.insert(zones, { center = SpawnRules.drawClear(rng, biome, band, taken), size = size })
+	end
+	return zones
+end
+
+-- Returns where no beast of `biome` may sleep: its rocks and the ground of its wild beasts, with
+-- SLEEP_ROOM around each. Empty for a biome with neither.
+function SpawnRules.blocked(seed: number, biome: string): { Zone }
+	local zones = SpawnRules.rocks(seed, biome)
+	local ground = lanes(seed, biome)
+	table.move(ground, 1, #ground, #zones + 1, zones)
+	return ZoneRules.grown(zones, SLEEP_ROOM)
+end
+
 -- Returns where every beast of `biome` sleeps at the start: `count` of each species of
--- Config/Biomes, each inside its band. The same seed gives the same points.
+-- Config/Biomes, each inside its band and in none of the zones of `blocked`. The same seed gives
+-- the same points.
 function SpawnRules.points(seed: number, biome: string): { Spawn }
 	local config = configOf(biome)
+	local blocked = SpawnRules.blocked(seed, biome)
 	local rng = SpawnRules.rngFor(seed, biome, "spawns")
 	local spawns: { Spawn } = {}
 	for _, band in config.Species do
 		for _ = 1, band.count do
-			local point = SpawnRules.drawIn(rng, biome, band.from, band.to)
+			local point = SpawnRules.drawClear(rng, biome, band, blocked)
 			table.insert(spawns, { species = band.species, point = point })
 		end
 	end
@@ -83,17 +187,12 @@ local function bandOf(config: BiomeConfig, species: string, biome: string): Biom
 end
 
 -- Returns a new point for a beast of `species` inside its band, RespawnShift or more from
--- `previous`. Throws for a species without a band in `biome`.
-function SpawnRules.respawnPoint(
-	rng: Random,
-	species: string,
-	biome: string,
-	previous: Point
-): Point
-	local config = configOf(biome)
+-- `avoid.previous` and in none of `avoid.blocked`. Throws for a species without a band in `biome`.
+function SpawnRules.respawnPoint(rng: Random, species: string, biome: string, avoid: Avoid): Point
+	local config, previous = configOf(biome), avoid.previous
 	local band = bandOf(config, species, biome)
-	for _ = 1, RESPAWN_TRIES do
-		local point = SpawnRules.drawIn(rng, biome, band.from, band.to)
+	for _ = 1, DRAW_TRIES do
+		local point = SpawnRules.drawClear(rng, biome, band, avoid.blocked)
 		if
 			math.sqrt((point.x - previous.x) ^ 2 + (point.z - previous.z) ^ 2)
 			>= config.RespawnShift

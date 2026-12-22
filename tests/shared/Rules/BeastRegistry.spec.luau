@@ -89,3 +89,20 @@ describe("BeastRegistry with the Legendary", function()
 		end
 	end)
 end)
+
+describe("BeastRegistry in Canyon", function()
+	it("lists the four species of Canyon from Common to Epic", function()
+		local ids, rarities = {}, {}
+		for _, species in BeastRegistry.inBiome("Canyon") do
+			-- The Legendary of Canyon comes from Config.Legendary (R001-T067).
+			if species.rarity == "Legendary" then
+				continue
+			end
+			table.insert(ids, species.id)
+			table.insert(rarities, species.rarity)
+		end
+
+		expect(ids).toEqual({ "canyon_common", "canyon_uncommon", "canyon_rare", "canyon_epic" })
+		expect(rarities).toEqual({ "Common", "Uncommon", "Rare", "Epic" })
+	end)
+end)

@@ -126,6 +126,52 @@ local Biomes: { [string]: BiomeConfig } = {
 			Depth = 14,
 		}),
 	}),
+	-- Starting values (decisions D78 and D80): the bands and the potholes of Swamp, half its mud, rocks
+	-- that leave the way open (each at most 12 of the 368 studs across) and wild beasts at 16 studs
+	-- per second, the pace of a new player.
+	Canyon = table.freeze({
+		Length = 400,
+		Color = Color3.fromRGB(180, 140, 100),
+		Species = table.freeze({
+			table.freeze({ species = "canyon_common", count = 5, from = 0.2, to = 0.4 }),
+			table.freeze({ species = "canyon_uncommon", count = 3, from = 0.4, to = 0.6 }),
+			table.freeze({ species = "canyon_rare", count = 2, from = 0.6, to = 0.8 }),
+			table.freeze({ species = "canyon_epic", count = 1, from = 0.8, to = 0.97 }),
+		}),
+		Potholes = table.freeze({
+			Rows = 4,
+			From = 0.45,
+			To = 0.55,
+			Width = 10,
+			Depth = 4,
+			Gap = 6,
+		}),
+		EdgeMargin = 8,
+		RespawnShift = 20,
+		Mud = table.freeze({
+			Count = 8,
+			From = 0.05,
+			To = 0.95,
+			Width = 30,
+			Depth = 14,
+		}),
+		Rocks = table.freeze({
+			Count = 24,
+			From = 0.05,
+			To = 0.95,
+			MinSize = 6,
+			MaxSize = 12,
+			Height = 8,
+		}),
+		Wild = table.freeze({
+			Count = 4,
+			From = 0.2,
+			To = 0.9,
+			Species = "canyon_rare",
+			Length = 80,
+			Seconds = 10,
+		}),
+	}),
 }
 table.freeze(Biomes)
 

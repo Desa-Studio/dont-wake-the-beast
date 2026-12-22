@@ -1,8 +1,8 @@
 --!strict
 -- Strips: the biomes of the map, one strip after the other in the order of Rules/WorldLayout
 -- (decision D78). Each biome is a Model named after it with its ground, in the colour of
--- Config/Biomes, its potholes and its mud pools (Rules/SpawnRules); each biome after the first
--- also has its gate: a translucent neon wall from side to side that only the characters of the
+-- Config/Biomes, its potholes, its mud pools and its rocks (Rules/SpawnRules); each biome after the
+-- first also has its gate: a translucent neon wall from side to side that only the characters of the
 -- players who opened the biome walk through (World/Characters).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,6 +18,10 @@ local POTHOLE = Color3.fromRGB(105, 90, 75)
 -- a pool and a pothole overlap the pothole shows and nothing flickers.
 local MUD = Color3.fromRGB(70, 55, 40)
 local MUD_THICKNESS = Parts.MARK_THICKNESS / 2
+-- The rocks are a warm grey that stands out from the ground of Canyon and from the mud. Each goes
+-- this far into the ground, so no seam shows under it.
+local ROCK = Color3.fromRGB(205, 175, 150)
+local ROCK_ROOT = 0.5
 -- The gates glow mint: a light that reads as "closed" without the red of a danger.
 local GATE = Color3.fromRGB(120, 255, 200)
 local GATE_TRANSPARENCY = 0.5
@@ -60,8 +64,18 @@ local function buildMud(zone: WorldLayout.Zone, model: Model)
 	pool.Parent = model
 end
 
--- Adds to `steps` every biome of the map under `map`: its ground, its potholes and mud pools for
--- `seed` and, after the first, its gate. The Model of each biome is there at once; its parts,
+-- A rock of `zone`, `height` studs over the ground: solid to the characters and to their carts
+-- (decision D80); Hazards finds who walks into it from the same zone.
+local function buildRock(zone: WorldLayout.Zone, height: number, model: Model)
+	local rock = Parts.slab("Rock", zone.center, zone.size, height, height + ROCK_ROOT)
+	rock.Material = Enum.Material.Rock
+	rock.Color = ROCK
+	rock.CanTouch = false
+	rock.Parent = model
+end
+
+-- Adds to `steps` every biome of the map under `map`: its ground, its potholes, mud pools and rocks
+-- for `seed` and, after the first, its gate. The Model of each biome is there at once; its parts,
 -- one per step.
 function Strips.plan(map: Instance, seed: number, steps: { () -> () })
 	for index, name in WorldLayout.biomes() do
@@ -79,6 +93,12 @@ function Strips.plan(map: Instance, seed: number, steps: { () -> () })
 		for _, zone in SpawnRules.mud(seed, name) do
 			table.insert(steps, function()
 				buildMud(zone, model)
+			end)
+		end
+		local rocks = Biomes[name].Rocks
+		for _, zone in SpawnRules.rocks(seed, name) do
+			table.insert(steps, function()
+				buildRock(zone, if rocks then rocks.Height else 0, model)
 			end)
 		end
 		if index > 1 then

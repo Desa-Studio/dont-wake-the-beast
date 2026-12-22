@@ -1,7 +1,8 @@
 --!strict
 -- Hazards: finds out, from where the server has each player, when someone carrying a beast runs
 -- into a hazard of the map, and publishes it as Bumped. Every frame, the step each player took
--- since the last one goes through Rules/ZoneRules against the potholes of every biome; a jump is
+-- since the last one goes through Rules/ZoneRules against the potholes of every biome and its
+-- rocks, each RockMargin wider and counted once every RockRepeatSeconds (decision D80); a jump is
 -- what `deps.humanoidEvents` reports of the character's Humanoid. A step longer than the fastest
 -- player walks in that frame plus Config/World.StepSlackStuds (decision D80), or the first one of
 -- a new character, is a teleport, a push or a respawn and counts nothing, and so does the jump of
@@ -12,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -26,8 +28,14 @@ type Session = Context.Session
 type Signal<T...> = Packages.Signal<T...>
 
 -- Where a followed player was on the last frame, on the ground; nil before the first frame of
--- each character and while it has no root. `warned` once a scan of the session threw.
-type Track = { lastX: number?, lastZ: number?, warned: boolean }
+-- each character and while it has no root. `rockAgainAt` is when each rock they walked into counts
+-- again. `warned` once a scan of the session threw.
+type Track = {
+	lastX: number?,
+	lastZ: number?,
+	rockAgainAt: { [WorldLayout.Zone]: number },
+	warned: boolean,
+}
 
 local SCOPE = "Hazards"
 
@@ -48,11 +56,13 @@ Hazards.Bumped = bumped
 local ctx: ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
--- The potholes (or the mud) of each biome and the z range they take, from `near` (the plaza side)
--- to `far`: a step or a spot wholly on one side of that range meets none of them, so the beast
--- bands between the potholes of two biomes cost no zone check.
+-- The potholes (or the mud, or the rocks) of each biome and the z range they take, from `near` (the
+-- plaza side) to `far`: a step or a spot wholly on one side of that range meets none of them, so
+-- the beast bands between the potholes of two biomes cost no zone check.
 type Corridor = { zones: { WorldLayout.Zone }, near: number, far: number }
-local corridors: { Corridor } = {}
+-- What a step may walk into in each biome: its potholes and its rocks.
+type StepCorridor = { kind: "pothole" | "rock", corridor: Corridor }
+local corridors: { StepCorridor } = {}
 -- The mud pools of each biome that has them (decision D80), as corridors.
 local mudCorridors: { Corridor } = {}
 -- Reused by inMud, so a check allocates nothing.
@@ -86,7 +96,7 @@ end
 
 -- Follows `session` until it closes: where it is, and the jumps of each of its characters.
 local function follow(session: Session)
-	local track: Track = { lastX = nil, lastZ = nil, warned = false }
+	local track: Track = { lastX = nil, lastZ = nil, rockAgainAt = {}, warned = false }
 	tracks[session] = track
 	session.trove:Add(function()
 		tracks[session] = nil
@@ -125,8 +135,19 @@ local function meetsCorridor(corridor: Corridor, fromZ: number, toZ: number): bo
 	return not (nearSide or farSide)
 end
 
--- Fires a pothole for every pothole the step of `session` walked into this frame of `dt` seconds.
--- Whether the player carries is asked only once the step meets the potholes of some biome.
+-- Whether walking into `rock` counts now for the player of `track`; if so, it does not again for
+-- RockRepeatSeconds.
+local function countsRock(track: Track, rock: WorldLayout.Zone): boolean
+	local now = ctx.deps.clock()
+	if now < (track.rockAgainAt[rock] or 0) then
+		return false
+	end
+	track.rockAgainAt[rock] = now + TripConfig.RockRepeatSeconds
+	return true
+end
+
+-- Fires a hazard for every pothole and every rock the step of `session` walked into this frame of
+-- `dt` seconds. Whether the player carries is asked only once the step meets those of some biome.
 local function checkStep(session: Session, track: Track, position: Vector3, dt: number)
 	local fromX, fromZ = track.lastX, track.lastZ
 	track.lastX, track.lastZ = position.X, position.Z
@@ -135,7 +156,8 @@ local function checkStep(session: Session, track: Track, position: Vector3, dt: 
 	end
 	stepFrom.x, stepFrom.z, stepTo.x, stepTo.z = fromX, fromZ, position.X, position.Z
 	local carrying: boolean? = nil
-	for _, corridor in corridors do
+	for _, entry in corridors do
+		local kind, corridor = entry.kind, entry.corridor
 		if not meetsCorridor(corridor, fromZ, position.Z) then
 			continue
 		end
@@ -143,8 +165,10 @@ local function checkStep(session: Session, track: Track, position: Vector3, dt: 
 		if not carrying then
 			return
 		end
-		for _ in ZoneRules.entered(stepFrom, stepTo, corridor.zones, hits) do
-			bumped:Fire(session, "pothole")
+		for _, index in ZoneRules.entered(stepFrom, stepTo, corridor.zones, hits) do
+			if kind == "pothole" or countsRock(track, corridor.zones[index]) then
+				bumped:Fire(session, kind)
+			end
 		end
 	end
 end
@@ -204,14 +228,20 @@ local function corridorOf(zones: { WorldLayout.Zone }): Corridor
 	return corridor
 end
 
--- Stores dependencies and works out where the potholes and the mud of every biome are. Must not
--- yield.
+-- Stores dependencies and works out where the potholes, the rocks and the mud of every biome are.
+-- Must not yield.
 function Hazards.init(context: ServerContext)
 	ctx = context
 	local seed = SpawnRules.seedOf(ctx.deps)
 	corridors, mudCorridors = {}, {}
 	for _, biome in WorldLayout.biomes() do
-		table.insert(corridors, corridorOf(SpawnRules.potholes(seed, biome)))
+		local potholes = corridorOf(SpawnRules.potholes(seed, biome))
+		table.insert(corridors, { kind = "pothole" :: "pothole", corridor = potholes })
+		-- The character bumps before its middle gets to the rock.
+		local rocks = ZoneRules.grown(SpawnRules.rocks(seed, biome), TripConfig.RockMargin)
+		if #rocks > 0 then
+			table.insert(corridors, { kind = "rock" :: "rock", corridor = corridorOf(rocks) })
+		end
 		local pools = SpawnRules.mud(seed, biome)
 		if #pools > 0 then
 			table.insert(mudCorridors, corridorOf(pools))

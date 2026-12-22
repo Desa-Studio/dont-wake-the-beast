@@ -37,6 +37,8 @@ local rng: Random
 local spots: { Spot } = {}
 local spotOf: { [string]: Spot } = {}
 local dropAt: { [string]: number } = {}
+-- Where no beast sleeps in each biome: its rocks and the patrols of its wild beasts.
+local blocked: { [string]: { WorldLayout.Zone } } = {}
 
 -- Stores the context, what Population asks of Beasts and the generator of the new points. Must
 -- not yield.
@@ -55,6 +57,7 @@ end
 function Population.start()
 	local seed = SpawnRules.seedOf(ctx.deps)
 	for _, biome in WorldLayout.biomes() do
+		blocked[biome] = SpawnRules.blocked(seed, biome)
 		for _, spawn in SpawnRules.points(seed, biome) do
 			local spot: Spot = { biome = biome, species = spawn.species, point = spawn.point }
 			table.insert(spots, spot)
@@ -82,7 +85,8 @@ end
 -- Refills `spot` at a new point of its band. When no point can be drawn the spot stays empty and
 -- waiting, so the next check tries again, and the failure is counted.
 local function refill(spot: Spot)
-	local drawn, point = pcall(SpawnRules.respawnPoint, rng, spot.species, spot.biome, spot.point)
+	local avoid: SpawnRules.Avoid = { previous = spot.point, blocked = blocked[spot.biome] }
+	local drawn, point = pcall(SpawnRules.respawnPoint, rng, spot.species, spot.biome, avoid)
 	if not drawn then
 		Log.count(SCOPE, "respawn_failed")
 		Log.warn(SCOPE, `no new point for a {spot.species}: {point}`)

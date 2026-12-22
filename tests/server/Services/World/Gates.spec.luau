@@ -29,12 +29,8 @@ local SEND_SECONDS = 0.1
 local CARTS = CartsConfig.CollisionGroup
 -- More frames than the map needs, at the pace of the fake clock of `bootWithMap`.
 local FRAMES_TO_FINISH = 2000
--- A world with Canyon, as R001-T066 will have it: every biome as long as Meadow.
-local WITH_CANYON: BiomeTable = {
-	Meadow = Biomes.Meadow,
-	Swamp = Biomes.Meadow,
-	Canyon = Biomes.Meadow,
-}
+-- A world whose Canyon was cut (plan-s5.md, risks).
+local WITHOUT_CANYON: BiomeTable = { Meadow = Biomes.Meadow, Swamp = Biomes.Swamp }
 
 local h: ServerHarness.Harness?
 
@@ -144,12 +140,10 @@ describe("World/Characters groups", function()
 
 		expect(Characters.groupFor({ "Meadow" })).toBe("Characters")
 		expect(Characters.groupFor({ "Swamp" })).toBe("CharactersSwamp")
-		expect(Characters.groupFor({ "Canyon", "Swamp" }, WITH_CANYON)).toBe(
-			"CharactersSwampCanyon"
-		)
-		expect(Characters.groupFor({ "Canyon" }, WITH_CANYON)).toBe("Characters")
-		-- Without Canyon in Config.Biomes, an open Canyon gives nothing more.
-		expect(Characters.groupFor({ "Canyon", "Swamp" })).toBe("CharactersSwamp")
+		expect(Characters.groupFor({ "Canyon", "Swamp" })).toBe("CharactersSwampCanyon")
+		expect(Characters.groupFor({ "Canyon" })).toBe("Characters")
+		-- Without Canyon in the world, an open Canyon gives nothing more.
+		expect(Characters.groupFor({ "Canyon", "Swamp" }, WITHOUT_CANYON)).toBe("CharactersSwamp")
 	end)
 
 	it(
@@ -158,8 +152,8 @@ describe("World/Characters groups", function()
 			boot()
 			expectMatrix(nil)
 
-			characters().registerGroup(WITH_CANYON)
-			expectMatrix(WITH_CANYON)
+			characters().registerGroup(WITHOUT_CANYON)
+			expectMatrix(WITHOUT_CANYON)
 		end
 	)
 end)
@@ -191,6 +185,27 @@ describe("World/Characters at the gate", function()
 		expect(PhysicsService:CollisionGroupsAreCollidable("GateSwamp", "CharactersSwamp")).toBe(
 			false
 		)
+	end)
+end)
+
+describe("World/Characters at the Canyon gate", function()
+	it("keeps Canyon closed until Swamp and Canyon are open", function()
+		local harness = boot()
+		local player, session = PenSteps.seeded(harness, USER_ID, {})
+		local character = assert(player.Character, "expected a character")
+		-- Whether the gate of Canyon stops the group the character is in now.
+		local function isStopped(): boolean
+			local group = groupsOf(character)[1]
+			return PhysicsService:CollisionGroupsAreCollidable("GateCanyon", group)
+		end
+
+		expect(isStopped()).toBe(true)
+		harness.ctx.Biomes.open(session, "Swamp")
+		expect(isStopped()).toBe(true)
+		harness.ctx.Biomes.open(session, "Canyon")
+
+		expect(groupsOf(character)).toEqual({ "CharactersSwampCanyon" })
+		expect(isStopped()).toBe(false)
 	end)
 end)
 

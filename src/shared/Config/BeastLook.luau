@@ -192,11 +192,24 @@ local THUNDERNAP = look({
 	block("Tail", V(1, 1, 1.6), V(0, 1.2, 3.4), RGB(56, 40, 92)),
 }, THUNDERNAP_ACCENT)
 
+-- Cliffsnorer: a broad rust-red ram with glowing horns; the wild beasts of Canyon are of this species.
+local CLIFFSNORER_ACCENT = RGB(255, 120, 40)
+local CLIFFSNORER = look({
+	block("Torso", V(3.6, 2, 4.8), V(0, 0, 0), RGB(158, 62, 44)),
+	block("Hump", V(3, 0.9, 2.4), V(0, 1.3, -0.8), RGB(104, 38, 30)),
+	block("Head", V(2.4, 2, 2.2), V(0, 0.7, -3.3), RGB(158, 62, 44)),
+	block("Snout", V(1.6, 1, 0.6), V(0, 0.2, -4.6), RGB(224, 178, 128)),
+	glow("LeftHorn", V(0.7, 0.7, 1.8), V(-1.5, 1.6, -3.7), CLIFFSNORER_ACCENT),
+	glow("RightHorn", V(0.7, 0.7, 1.8), V(1.5, 1.6, -3.7), CLIFFSNORER_ACCENT),
+	block("Tail", V(0.7, 0.7, 1), V(0, 0.6, 2.8), RGB(104, 38, 30)),
+}, CLIFFSNORER_ACCENT)
+
 local SPECIES: { [string]: SpeciesLook } = {
 	meadow_common = SNOOZER,
 	meadow_uncommon = DOZER,
 	meadow_rare = SNOREHORN,
 	meadow_epic = THUNDERNAP,
+	canyon_rare = CLIFFSNORER,
 }
 table.freeze(SPECIES)
 

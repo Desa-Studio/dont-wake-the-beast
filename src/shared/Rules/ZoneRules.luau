@@ -1,6 +1,6 @@
 --!strict
 -- ZoneRules: which zones on the ground a step walks into. A step is a straight segment between
--- two positions, so a zone crossed between two frames, at any speed, still counts.
+-- two positions, so a zone crossed between two frames, at any speed, still counts. Also widens zones.
 local WorldLayout = require(script.Parent.WorldLayout)
 
 type Point = WorldLayout.Point
@@ -40,6 +40,16 @@ function ZoneRules.entered(from: Point, to: Point, zones: { Zone }, into: { numb
 		end
 	end
 	return found
+end
+
+-- Returns `zones`, each `room` studs wider on every side.
+function ZoneRules.grown(zones: { Zone }, room: number): { Zone }
+	local wider: { Zone } = {}
+	for _, zone in zones do
+		local size = { x = zone.size.x + 2 * room, z = zone.size.z + 2 * room }
+		table.insert(wider, { center = zone.center, size = size })
+	end
+	return wider
 end
 
 return ZoneRules
