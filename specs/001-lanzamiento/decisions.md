@@ -1734,3 +1734,15 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
 - **Regla:** las bestias de bloques respiran como las criaturas (D122 de la spec 002): crece solo el bloque del
   cuerpo, apoyado en su base, un 2,5 % de alto y un 1,5 % de ancho en 4 s. La burbuja crece los últimos 3 s.
 - **Coste si es un error:** unos números en `Config/BeastLook` y `Config/CreatureView`.
+
+## D111 · Cómo se abraza a una bestia
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Completa D100 con lo que se midió en Studio (R001-T113).
+
+- **Regla:** un avatar R15 mueve los brazos con dos `IKControl` sin suavizado y sin guía de codo, porque las dos cosas
+  hacían resbalar las manos; uno R6 gira los hombros; uno sin brazos lleva la bestia pegada al pecho.
+- **Regla:** en brazos una bestia ocupa como mucho 4,2 × 2,8 × 6,5 studs. Una `Epic` normal y una `Large` se ven casi del
+  mismo tamaño ahí; en el suelo y en el corral, no.
+- **Sabido:** de frente, una `Large` tapa los brazos y casi toda la cara de un avatar delgado. Inquieta en brazos, una
+  bestia con modelo propio casi no se mueve (D122 de la 002).
+- **Coste si es un error:** números en `Config/BeastLook` y `Rules/HoldRules`.
