@@ -76,7 +76,7 @@ describe("UpgradeRules.canBuy", function()
 
 	it("lets a player with a cart buy Cage", function()
 		local input =
-			{ name = "Cage" :: Economy.UpgradeName, level = 0, coins = 800, hasCart = true }
+			{ name = "Cage" :: Economy.UpgradeName, level = 0, coins = 2000, hasCart = true }
 		expect({ UpgradeRules.canBuy(input) }).toEqual({ true })
 	end)
 end)

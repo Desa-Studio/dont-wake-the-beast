@@ -107,8 +107,10 @@ común (D67).
 | `Feeder` | +10 % de monedas | 100, 300, 900, 2.700, 8.000 |
 | `CalmKit` | +1 carga de `Calm` | 150, 600, 2.400 |
 | `SoftGrip` | la barra baja un 5 % más despacio | 120, 360, 1.080, 3.240, 9.720 |
-| `Cage` | +25 de vida de la jaula, pide carro | 800, 2.400, 7.200, 21.600, 64.800 |
-| `Suspension` | −10 % por tropiezo, pide carro | 600, 1.800, 5.400, 16.200, 48.600 |
+| `Cage` | +25 de vida de la jaula, pide carro | 2.000, 6.000, 18.000, 54.000, 162.000 |
+| `Suspension` | −10 % por tropiezo, pide carro | 1.500, 4.500, 13.500, 40.500, 121.500 |
+
+`Cage` y `Suspension` valen 2,5 veces lo que ponía D65 (D82, R001-T107).
 
 ### Simulación del jugador nuevo (R001-T043)
 
@@ -255,4 +257,91 @@ Del 1.º al 6.º con 30 s por viaje (ventanas de la prueba: el 1.º entre 720 y 
   salvo `Pen`. Tras cada renacimiento las vuelve a comprar en dos o tres viajes; ese es el ritmo
   rápido de después de la primera mejora que vio R001-T043, y el renacimiento lo absorbe.
 - **Del 3.º en adelante el corral está lleno (30)** y el ritmo lo ponen las especies de `Meadow`;
-  con `Swamp` y `Canyon` el sprint 5 los revisa.
+  con `Swamp`, `Canyon` y los carros cambia: ver [Biomas y carros](#biomas-y-carros). Estas cifras
+  son las de un juego sin ellos, y `tests/balance/Biomes.spec.luau` las conserva.
+
+## Biomas y carros
+
+`src/shared/Config/BiomePrices.luau`, `Carts.luau`, `Upgrades.luau` y `Rebirth.luau` (D77, D78, D82 y
+D108). Todo es valor de partida; R001-T089 hace el balance final, con los tamaños y la colección.
+
+| Qué | Precio en monedas |
+|---|---|
+| `Swamp` | 40.000 |
+| `Canyon` (exige `Swamp`) | 750.000 |
+| Reparar el carro 1 a 5 | 7.500, 60.000, 180.000, 450.000, 600.000 |
+
+Requisitos de los renacimientos 7 a 10. El 9.º pide 600.000 de `Speed` y no 550.000: con 550.000
+tardaba menos que el 8.º (4.831 s frente a 5.133 s).
+
+| Renacimiento | `Speed` | Monedas | Carro |
+|---|---|---|---|
+| 7 | 220.000 | 25.000.000 | — |
+| 8 | 350.000 | 60.000.000 | 4.º |
+| 9 | 600.000 | 140.000.000 | — |
+| 10 | 850.000 | 320.000.000 | 5.º |
+
+### Simulación con biomas y carros (R001-T107)
+
+`ProgressSim` amplía la política de D73 con la de D82:
+
+1. Caza la especie `reach` que más da entre los biomas abiertos. Con el corral lleno solo la caza si da
+   más que la peor del corral, y al entregarla vende la peor.
+2. Con carro trae tantas como caben y el corral quiere, mientras la primera llega dormida, con el peso
+   a la mitad. Cada captura de más cuesta 2 s.
+3. Tras cobrar, renace si puede; si no, compra el bioma siguiente si le llega; después, la mejora más
+   barata, también `Cage` y `Suspension` si tiene carro.
+
+**Sin mutaciones**, para comparar con el modelo del plan (plan-s5.md, «Ritmo esperado»), que tampoco las
+tira. Segundo de cada renacimiento, y entre paréntesis lo que esperaba el plan:
+
+| Política | 1.º | 2.º | 3.º | 4.º | 5.º | 6.º | `Swamp` | `Canyon` |
+|---|---|---|---|---|---|---|---|---|
+| **30 s, parcela 4** | 918 (918) | 2.506 (2.506) | 4.836 (4.830) | 7.784 (7.786) | 11.062 (11.073) | 14.949 (14.982) | 1.242 (1.242) | 5.507 (5.497) |
+| 30 s, parcela 1 | 973 (973) | 2.561 (2.561) | 4.953 (4.948) | 7.861 (7.859) | 11.186 (11.190) | 15.079 (15.106) | 1.315 (1.315) | 5.550 (5.544) |
+| 15 s, parcela 4 | 1.080 (1.080) | 2.864 (2.864) | 5.316 (5.310) | 8.433 (8.458) | 11.885 (11.910) | 16.015 (15.999) | 1.462 (1.462) | 5.960 (6.010) |
+| 60 s, parcela 4 | 824 (824) | 2.338 (2.338) | 4.512 (4.509) | 7.283 (7.211) | 10.506 (10.392) | 14.246 (14.153) | 1.256 (1.256) | 5.109 (5.156) |
+| 30 s, sin `Canyon` | 918 (918) | 2.506 (2.506) | 4.836 (4.830) | 7.600 (7.635) | 11.075 (11.158) | 15.077 (15.201) | 1.242 (1.242) | — |
+| Sprint 4 (solo `Meadow`) | 918 (918) | 2.433 (2.433) | 4.385 (4.385) | 7.103 (7.103) | 14.191 (14.191) | 31.776 (31.776) | — | — |
+
+Todas quedan a menos del 1,2 % del plan.
+
+**Con mutaciones**, semilla 1, que es lo que corren las pruebas:
+
+| Política | 1.º | 2.º | 3.º | 4.º | 5.º | 6.º | `Swamp` | `Canyon` |
+|---|---|---|---|---|---|---|---|---|
+| **30 s, parcela 4** | 918 | 2.503 | 4.787 | 7.690 | 11.025 | 14.912 | 1.242 | 5.383 |
+| 30 s, parcela 1 | 973 | 2.514 | 4.859 | 7.812 | 11.074 | 15.015 | 1.249 | 5.532 |
+| 30 s, parcela 8 | 973 | 2.516 | 4.862 | 7.815 | 11.077 | 15.018 | 1.250 | 5.535 |
+| 15 s, parcela 4 | 1.080 | **2.811** | 5.264 | 8.381 | 11.772 | 15.902 | 1.410 | 5.908 |
+| 60 s, parcela 4 | 824 | 2.338 | 4.417 | 7.128 | 10.351 | 14.138 | 1.256 | 5.013 |
+| 30 s, sin `Canyon` | 918 | 2.503 | 4.787 | 7.551 | 11.026 | 14.979 | 1.242 | — |
+
+Lo que tarda cada renacimiento (30 s, parcela 4):
+
+| Renacimiento | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Plan | 918 | 1.587 | 2.324 | 2.956 | 3.287 | 3.909 | 4.597 | 5.193 | 5.318 | 6.498 |
+| Sin mutaciones | 918 | 1.587 | 2.330 | 2.948 | 3.279 | 3.887 | 4.585 | 5.133 | 5.201 | 6.498 |
+| Semilla 1 | 918 | 1.585 | 2.284 | 2.903 | 3.335 | 3.887 | 4.524 | 5.076 | 5.240 | **4.620** |
+| Semilla 2 | 918 | 1.587 | 2.330 | 2.903 | 3.279 | 3.887 | 4.524 | 5.019 | 5.256 | 6.190 |
+
+- **`Swamp` se compra entre el 1.º y el 2.º, y `Canyon`, entre el 3.º y el 4.º.** Con la semilla 1, la
+  primera bestia de `Swamp` llega a los 1.330 s, la de `Canyon` a los 5.476 s y el primer viaje con
+  dos en el carro, a los 2.633 s.
+- **Las dos ventanas se cumplen con 30 s por viaje** desde las parcelas 1, 4 y 8 (semillas 1 a 3): el 1.º
+  entre 918 y 973 s, el 2.º entre 2.503 y 2.570 s. Recoge el aplazado de R001-T056.
+- **Con 15 s por viaje no se cumplen** (pregunta 2 de plan-s5.md, sin responder): el 2.º llega entre
+  2.778 y 2.811 s, y la ventana acaba en 2.700. Lo frena el `Speed` del 2.º renacimiento (9.000).
+- **El 10.º puede tardar menos que el 9.º si el corral tiene suerte** (D108): pasa en 2 de las semillas 1 a
+  25 (la 1 y la 19). El 10.º depende de reunir 320 millones, y con un corral muy mutado llegan antes;
+  entonces lo pone el `Speed`: 850.000 a 200 por segundo son 4.250 s de caminadora. Del 1.º al 9.º, cada
+  uno tarda más que el anterior en las 25. La prueba exige eso en las semillas 1 a 9 y mide el 10.º con
+  la mediana. **Pendiente de R001-T089:** con 1.000.000 de `Speed` en el 10.º las dos semillas siguen
+  fallando por poco (5.120 s frente a 5.240, y 5.133 frente a 5.239); hace falta algo más.
+- **`Cage` y `Suspension` se compran enteras en unos 8 min** tras el 2.º renacimiento (de los 2.556 a los
+  3.054 s), y cada renacimiento las devuelve a 0.
+- **Lo que la simulación no cuenta,** y en el juego alarga los viajes: baches, barro, rocas, embestidas y
+  la rotura del carro. Tampoco cuenta lo que los acorta: `Sprint`, la bebida y las `Legendary`. Y trae
+  varias de la misma especie aunque haya menos en el mapa: con el tope de cada banda (una `Epic` por
+  bioma) el 9.º tarda unos 100 a 150 s más y lo demás no cambia.

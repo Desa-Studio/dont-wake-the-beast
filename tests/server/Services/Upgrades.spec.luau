@@ -164,7 +164,7 @@ end)
 
 describe("Upgrades with a cart", function()
 	it("sells Cage and Suspension to a player with a cart", function()
-		local _, session = PenSteps.seeded(h, A, { coins = 1400, rebirths = 2 })
+		local _, session = PenSteps.seeded(h, A, { coins = 3500, rebirths = 2 })
 
 		expect(buy(session, "Cage")).toEqual({ ok = true, value = 1 })
 		expect(buy(session, "Suspension")).toEqual({ ok = true, value = 1 })

@@ -18,7 +18,7 @@ local Rebirth: RebirthConfig = table.freeze({
 		table.freeze({ Speed = 130000, Coins = 10000000, Cart = true }),
 		table.freeze({ Speed = 220000, Coins = 25000000, Cart = false }),
 		table.freeze({ Speed = 350000, Coins = 60000000, Cart = true }),
-		table.freeze({ Speed = 550000, Coins = 140000000, Cart = false }),
+		table.freeze({ Speed = 600000, Coins = 140000000, Cart = false }),
 		table.freeze({ Speed = 850000, Coins = 320000000, Cart = true }),
 	}),
 })

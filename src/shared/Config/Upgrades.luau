@@ -59,13 +59,14 @@ local Upgrades: UpgradesConfig = table.freeze({
 		Prices = table.freeze({ 120, 360, 1080, 3240, 9720 }),
 		NeedsCart = false,
 	}),
-	-- Cage and Suspension stay locked until the player has a cart; sprint 5 revises their prices.
+	-- Cage and Suspension stay locked until the player has a cart, so they cost what a player of the
+	-- second rebirth makes (decision D82).
 	Cage = table.freeze({
 		DisplayName = "Cage",
 		EffectText = "+25 cage health",
 		MaxLevel = 5,
 		Step = 25,
-		Prices = table.freeze({ 800, 2400, 7200, 21600, 64800 }),
+		Prices = table.freeze({ 2000, 6000, 18000, 54000, 162000 }),
 		NeedsCart = true,
 	}),
 	Suspension = table.freeze({
@@ -73,7 +74,7 @@ local Upgrades: UpgradesConfig = table.freeze({
 		EffectText = "Bumps hurt 10% less",
 		MaxLevel = 5,
 		Step = 0.1,
-		Prices = table.freeze({ 600, 1800, 5400, 16200, 48600 }),
+		Prices = table.freeze({ 1500, 4500, 13500, 40500, 121500 }),
 		NeedsCart = true,
 	}),
 })

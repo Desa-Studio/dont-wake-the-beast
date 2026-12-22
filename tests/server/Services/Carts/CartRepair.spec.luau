@@ -143,7 +143,7 @@ describe("Carts change with the player", function()
 	end)
 
 	it("raises the cage maximum when Cage is bought", function()
-		local _, session = CartSteps.enter(h, A, { coins = 800 })
+		local _, session = CartSteps.enter(h, A, { coins = 2000 })
 
 		expect(act(session, "BuyUpgrade", { name = "Cage" })).toEqual({ ok = true, value = 1 })
 

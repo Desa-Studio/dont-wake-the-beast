@@ -55,6 +55,8 @@ del 2026-12-11.
   ([plan-s7.md](plan-s7.md#decisiones-de-este-plan)), tomadas de noche el 2026-12-22 sin el usuario
   (R001-T085): colección, tamaños, perfil versión 6, ajustes, corral vivo, brazos, sin Zzz, sonido,
   teclas, medidas, tope de paquetes, repaso de pantallas y reparto. Esperan su visto bueno.
+- **D108** sale de R001-T107 (2026-12-22), provisional, tomada de noche sin el usuario: cómo se mide
+  que el 10.º renacimiento tarda más que el 9.º. Precisa D82.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1692,3 +1694,20 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
   las espera.
 - **Regla:** si falta tiempo sale primero la colección (D28), luego T117 y el paseo de los corrales ajenos.
 - **Coste si es un error:** ninguno en el código; es orden de trabajo.
+
+## D108 · El ritmo del 10.º renacimiento se mide con el jugador mediano
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor de R001-T107. Precisa D82.
+
+- **Regla:** del 1.º al 9.º, cada renacimiento tarda más que el anterior con cualquiera de las semillas 1 a 9.
+  El 10.º se compara con el 9.º por la mediana de esas nueve partidas.
+- **Regla:** los números quedan como los puso D82: `Swamp` 40.000, `Canyon` 750.000, `Cage` y `Suspension` a 2,5
+  veces D65 y el renacimiento 9 con 600.000 de `Speed`.
+- **Motivo:** el modelo de D82 no tira mutaciones y la simulación sí. Con un corral muy mutado los 320 millones
+  de monedas del 10.º llegan antes: en 2 de 25 semillas (la 1 y la 19) tarda menos que el 9.º (4.620 s frente a
+  5.240 s con la 1). Ningún número que R001-T107 puede cambiar lo arregla: el 9.º tendría que durar más que el
+  8.º (5.076 s) y menos que el 10.º (4.620 s).
+- **Queda para R001-T089:** subir el `Speed` del 10.º. Probado con 1.000.000: las dos semillas siguen fallando
+  por unos 110 s, así que hace falta algo más.
+- **Coste si es un error:** una prueba. Mientras tanto, un jugador con mucha suerte hace el último renacimiento
+  algo más rápido que el penúltimo.
