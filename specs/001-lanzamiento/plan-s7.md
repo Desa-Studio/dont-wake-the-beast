@@ -865,7 +865,7 @@ CollectionRules.isComplete(obtained: Collection.Obtained): boolean   -- every no
   rechaza, su código vuelve al jugador y el premio sigue por cobrar.
 - **Atajo de `DevTools`:** `Deliver this biome's four`, con `U` y `ButtonL3`. Para cada especie del bioma en que
   está el jugador (en su parcela, `Meadow`), hace nacer la bestia con `Beasts.spawn`, la mete en la carga y la
-  entrega **por el mismo camino que una captura** (`Trip`), de una en una: así prueba la anotación de verdad y
+  entrega **por el mismo camino que una captura** (`Trip.bringHome`, que añade R001-T111), de una en una: así prueba la anotación de verdad y
   no la salta.
 - **Recorte:** R001-T089 y R001-T093 siguen sin sus pruebas de premio. Quitar `Collection` de `Main` y de
   `HarnessModules`, el botón `Index` de `PanelButtons` y de `MorePanel`, su punto rojo (R001-T116), la tecla `6`
@@ -1836,6 +1836,7 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| `FinishContracts.spec` «lists every code a handler can answer» prueba un código por acción y salta `SecondChanceRequest`: añadir los que faltan (revisión de R001-T087) | R001-T093 |
 | Sin efecto a la vista: en `WindowRepair.spec:66` el jugador está en la zona de entrega, que rellena la jaula; probarlo fuera de ella (revisión de R001-T077) | R001-T121 |
 | Con rocas por los doce lados (0,01 % de los puntos de `Canyon`), el carro reaparece dentro de una: usar el lado que menos se solape, con un caso de `Canyon` en `CartPlace.spec` (revisión de R001-T070) | R001-T121 |
 | Sin efecto a la vista: falta en `Seats.spec` una bestia `Large` despierta en su asiento; quitar la escala de `standingBox` pasaría las pruebas (revisión de R001-T113) | R001-T111 |
