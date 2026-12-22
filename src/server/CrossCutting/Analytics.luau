@@ -61,12 +61,14 @@ local function flush(session: Session)
 	end
 end
 
--- The one loop of the module: sends each batch BatchSeconds after its first collect.
+-- The one loop of the module: sends each batch BatchSeconds after its first collect, or now if its
+-- session is over. That is how the close of the server shows here: the store ends every profile
+-- (PlayerSession.markEnded), and Roblox does not promise that PlayerRemoving follows for everybody.
 local function check()
 	local now = ctx.deps.clock()
 	debug.profilebegin(SCOPE)
 	for session, batch in batches do
-		if now - batch.since >= Config.BatchSeconds then
+		if session.state ~= "ready" or now - batch.since >= Config.BatchSeconds then
 			flush(session)
 		end
 	end
@@ -80,6 +82,10 @@ local function coinsChanged(
 	balance: number
 )
 	if reason ~= "collect" then
+		-- A rebirth takes every coin: the collects before it go first, with the balance they left.
+		if reason == "rebirth" then
+			flush(session)
+		end
 		send(session, AnalyticsMap.economy(reason, delta, balance))
 		return
 	end

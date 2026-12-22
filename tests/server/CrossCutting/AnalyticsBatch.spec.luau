@@ -10,6 +10,7 @@ local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
+local RebirthSteps = require(ReplicatedStorage.Tests.server.Services.RebirthSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -105,6 +106,41 @@ describe("Analytics of the collects", function()
 		-- And nothing more of that player later.
 		ServerHarness.step(h, Config.BatchSeconds * 2)
 		expect(#collects()).toBe(1)
+	end)
+end)
+
+describe("Analytics of the collects before an end", function()
+	it("sends the collects before the rebirth that takes the coins", function()
+		local player, session = PenSteps.seeded(h, USER_ID, RebirthSteps.e14(h))
+		PenSteps.toPlate(h, player)
+		pay(3)
+		local balance = h.ctx.Wallet.balanceOf(session)
+		assert(ServerHarness.act(h, session, "Rebirth", {}).ok, "expected a rebirth")
+
+		local coins = {}
+		for _, entry in h.analytics.sent do
+			local event = entry.event
+			if event.kind == "economy" then
+				table.insert(coins, { event.sku, event.amount, event.balance } :: { unknown })
+			end
+		end
+		expect(coins).toEqual({
+			{ "Collect", collected[USER_ID].coins, balance },
+			{ "Rebirth", balance, 0 },
+		})
+	end)
+
+	it("sends what is left when the server closes, before anybody leaves", function()
+		local _, session = onPlate(USER_ID)
+		pay(3)
+		-- What Persistence does as the store ends every profile: the engine may remove the player later,
+		-- or never.
+		h.ctx.PlayerSession.markEnded(session)
+		pay(1)
+
+		local balance = h.ctx.Wallet.balanceOf(session)
+		local expected = { userId = USER_ID, amount = collected[USER_ID].coins, balance = balance }
+		expect(collects()).toEqual({ expected })
 	end)
 end)
 
