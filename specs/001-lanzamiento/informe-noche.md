@@ -71,6 +71,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   mando (`R1`) solo lo cubren las pruebas: falta un mando de verdad.
 - **Cimientos del sprint 7** (R001-T087): perfil versión 6, colección, tamaños, ajustes, textos y momentos. Las tres
   entregas están integradas y ningún guardado antiguo pierde nada. Falta el ensayo de la migración (D97) en el lugar de pruebas.
+- **Colección, la parte del servidor** (R001-T088): anota cada especie y mutación que entregas y paga una sola vez por bioma
+  completo (5.000, 40.000 o 400.000 monedas). Jugado en Meadow con un atajo de prueba; volver a entrar solo lo cubren las
+  pruebas. Revisada y aprobada. El panel para verla y cobrar va en R001-T094.
 
 ## A medias
 
@@ -79,7 +82,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
-- **Sprint 7, primera tanda:** tamaños de bestia en el servidor (R001-T111), colección y su premio (R001-T088), menú
+- **Sprint 7, primera tanda:** tamaños de bestia en el servidor (R001-T111), que un fallo no deje a nadie sin guardar (R001-T115), menú
   `More` del teléfono y el chat que tapaba los botones (R001-T119), bestias paseando por el corral (R001-T112) y sonido
   (R001-T091), y efectos y luz (R001-T117). Cada una con su agente.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
