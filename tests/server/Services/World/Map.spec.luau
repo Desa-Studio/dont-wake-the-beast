@@ -63,7 +63,7 @@ local function partsNamed(map: Instance, name: string): { BasePart }
 end
 
 local function touches(part: BasePart, point: Vector3): boolean
-	local offset = point - part.Position
+	local offset = part.CFrame:PointToObjectSpace(point)
 	return math.abs(offset.X) <= part.Size.X / 2 + CLOSE
 		and math.abs(offset.Y) <= part.Size.Y / 2 + CLOSE
 		and math.abs(offset.Z) <= part.Size.Z / 2 + CLOSE
@@ -179,6 +179,42 @@ describe("World/Map treadmills", function()
 	end)
 end)
 
+describe("World/Map biomes for the clients", function()
+	it("says a biome is built only with its last part, and keeps it on every client", function()
+		local harness = boot()
+		local strip = assert(mapOf(harness):FindFirstChild("Canyon"), "expected Canyon")
+		assert(strip:IsA("Model"), "expected a model")
+		expect(CollectionService:HasTag(strip, "Biome")).toBe(true)
+		expect(strip.ModelStreamingMode).toBe(Enum.ModelStreamingMode.Persistent)
+		expect(strip:GetAttribute("Built")).toBeNil()
+
+		finishBuilding(harness)
+
+		expect(strip:GetAttribute("Built")).toBe(true)
+	end)
+
+	it("marks the lane of each wild beast with something nobody bumps into", function()
+		local harness = boot()
+		finishBuilding(harness)
+
+		for _, biome in WorldLayout.biomes() do
+			local strip = assert(mapOf(harness):FindFirstChild(biome), `expected {biome}`)
+			local lanes = partsNamed(strip, "Lane")
+			expect(#lanes).toBe(#SpawnRules.lanes(SEED, biome))
+			for index, zone in SpawnRules.lanes(SEED, biome) do
+				local lane = lanes[index]
+				expect(lane.Position.X).toBeCloseTo(zone.center.x, 2)
+				expect(lane.Size.X).toBeCloseTo(zone.size.x, 2)
+				expect({ lane.CanCollide, lane.CanTouch, lane.CanQuery }).toEqual({
+					false,
+					false,
+					false,
+				})
+			end
+		end
+	end)
+end)
+
 describe("World/Map potholes and pace", function()
 	it("draws the ground and the potholes of the seed of each biome", function()
 		local harness = boot()
@@ -193,7 +229,7 @@ describe("World/Map potholes and pace", function()
 			expect(ground[1].Color).toEqual(Biomes[biome].Color)
 			expect(#marks).toBe(#zones)
 			for _, zone in zones do
-				local at = Vector3.new(zone.center.x, 0, zone.center.z)
+				local at = Vector3.new(zone.center.x, 0.04, zone.center.z)
 				local found = false
 				for _, mark in marks do
 					found = found or (touches(mark, at) and not mark.CanCollide)

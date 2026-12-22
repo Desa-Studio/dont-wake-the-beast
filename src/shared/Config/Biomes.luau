@@ -78,7 +78,7 @@ export type BiomeConfig = {
 local Biomes: { [string]: BiomeConfig } = {
 	Meadow = table.freeze({
 		Length = 400,
-		Color = Color3.fromRGB(150, 160, 150),
+		Color = Color3.fromRGB(166, 226, 100),
 		Species = table.freeze({
 			table.freeze({ species = "meadow_common", count = 5, from = 0.2, to = 0.4 }),
 			table.freeze({ species = "meadow_uncommon", count = 3, from = 0.4, to = 0.6 }),
@@ -101,7 +101,7 @@ local Biomes: { [string]: BiomeConfig } = {
 	-- mud: a straight walk across the strip meets a little more than one of them (decision D80).
 	Swamp = table.freeze({
 		Length = 400,
-		Color = Color3.fromRGB(95, 120, 90),
+		Color = Color3.fromRGB(128, 140, 84),
 		Species = table.freeze({
 			table.freeze({ species = "swamp_common", count = 5, from = 0.2, to = 0.4 }),
 			table.freeze({ species = "swamp_uncommon", count = 3, from = 0.4, to = 0.6 }),
@@ -131,7 +131,7 @@ local Biomes: { [string]: BiomeConfig } = {
 	-- per second, the pace of a new player.
 	Canyon = table.freeze({
 		Length = 400,
-		Color = Color3.fromRGB(180, 140, 100),
+		Color = Color3.fromRGB(214, 150, 98),
 		Species = table.freeze({
 			table.freeze({ species = "canyon_common", count = 5, from = 0.2, to = 0.4 }),
 			table.freeze({ species = "canyon_uncommon", count = 3, from = 0.4, to = 0.6 }),

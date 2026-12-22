@@ -108,8 +108,8 @@ function SpawnRules.patrols(seed: number, biome: string): { Point }
 	return patrols
 end
 
--- The ground each wild beast of `biome` runs over.
-local function lanes(seed: number, biome: string): { Zone }
+-- Returns the ground each wild beast of `biome` runs over, or none for a biome without Wild.
+function SpawnRules.lanes(seed: number, biome: string): { Zone }
 	local wild = configOf(biome).Wild
 	local zones: { Zone } = {}
 	for _, center in SpawnRules.patrols(seed, biome) do
@@ -128,7 +128,7 @@ function SpawnRules.rocks(seed: number, biome: string): { Zone }
 		return {}
 	end
 	local rng = SpawnRules.rngFor(seed, biome, "rocks")
-	local taken = ZoneRules.grown(lanes(seed, biome), rocks.MaxSize / 2)
+	local taken = ZoneRules.grown(SpawnRules.lanes(seed, biome), rocks.MaxSize / 2)
 	local band = { from = rocks.From, to = rocks.To }
 	local zones: { Zone } = {}
 	for _ = 1, rocks.Count do
@@ -145,7 +145,7 @@ end
 -- SLEEP_ROOM around each. Empty for a biome with neither.
 function SpawnRules.blocked(seed: number, biome: string): { Zone }
 	local zones = SpawnRules.rocks(seed, biome)
-	local ground = lanes(seed, biome)
+	local ground = SpawnRules.lanes(seed, biome)
 	table.move(ground, 1, #ground, #zones + 1, zones)
 	return ZoneRules.grown(zones, SLEEP_ROOM)
 end

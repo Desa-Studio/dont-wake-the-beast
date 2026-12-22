@@ -7,6 +7,8 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Config = require(ReplicatedStorage.Shared.Config.World)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -42,7 +44,7 @@ local ROW_DROP = 0.05
 local SIGN_SIZE = Vector3.new(6, 4, 0.5)
 local SPAWN_SIZE = { x = 6, z = 6 }
 local WALL_THICKNESS = 2
-local GROUND = Color3.fromRGB(163, 166, 175)
+local GROUND = Color3.fromRGB(214, 200, 176)
 local PLOT = Color3.fromRGB(140, 143, 152)
 local MARK = Color3.fromRGB(110, 113, 122)
 -- The collect plate shines gold, the colour of the coins it collects.
@@ -180,16 +182,20 @@ end
 -- build everything else.
 local function plan(map: Instance, seed: number, handlers: Handlers): { () -> () }
 	local steps: { () -> () } = {}
-	local width = WorldLayout.biome(WorldLayout.biomes()[1]).width
+	local first = WorldLayout.biomes()[1]
+	local width = WorldLayout.biome(first).width
 	local center = { x = 0, z = -Config.PlazaDepth / 2 }
 	local plaza = slab("Plaza", center, { x = width, z = Config.PlazaDepth }, 0, GROUND_THICKNESS)
 	plaza.Color = GROUND
+	plaza.Material = Enum.Material.Cobblestone
 	plaza.Parent = map
 	-- The ground of the whole row, just under the plots: the gaps between them are not pits.
 	local rowCenter = { x = 0, z = Config.PlotDepth / 2 }
 	local rowSize = { x = width, z = Config.PlotDepth }
 	local row = slab("Row", rowCenter, rowSize, -ROW_DROP, GROUND_THICKNESS)
-	row.Color = GROUND
+	-- What shows between the plots is the ground of the first biome.
+	row.Color = Biomes[first].Color
+	row.Material = BiomeLooks[first].Ground
 	row.Parent = map
 	buildSpawn(map)
 	for index = 1, Config.PlotCount do

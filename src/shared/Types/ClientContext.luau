@@ -230,6 +230,9 @@ export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
 export type GateViewController = ClientModule
 
+-- Dresses each biome over what the server lays in it: its ground, plants, borders, rocks and mud.
+export type BiomeViewController = ClientModule
+
 export type EffectsController = ClientModule
 export type AudioController = ClientModule
 -- Shows the tag of each player before their name in the chat.
@@ -279,6 +282,7 @@ export type ClientContext = {
 	read WildBeastView: WildBeastViewController,
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
+	read BiomeView: BiomeViewController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read ChatTags: ChatTagsController,

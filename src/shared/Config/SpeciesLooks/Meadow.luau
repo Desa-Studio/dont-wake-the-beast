@@ -1,9 +1,9 @@
 --!strict
 -- The looks of the species of Meadow: grass and burrows.
-local Kit = require(script.Parent.Kit)
+local BlockKit = require(script.Parent.Parent.BlockKit)
 
-local block, glow, look = Kit.block, Kit.glow, Kit.look
-local turned, wedge = Kit.turned, Kit.wedge
+local block, glow, look = BlockKit.block, BlockKit.glow, BlockKit.look
+local turned, wedge = BlockKit.turned, BlockKit.wedge
 local V = Vector3.new
 local RGB = Color3.fromRGB
 

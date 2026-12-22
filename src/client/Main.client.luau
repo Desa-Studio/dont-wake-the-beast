@@ -19,6 +19,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Controllers = script.Parent.Controllers
 local BeastView = require(Controllers.BeastView)
 local BiomeControls = require(Controllers.BiomeControls)
+local BiomeView = require(Controllers.BiomeView)
 local CartControls = require(Controllers.CartControls)
 local CartView = require(Controllers.CartView)
 local Carry = require(Controllers.Carry)
@@ -62,6 +63,7 @@ local MODULES: { Lifecycle.Module } = {
 	WildBeastView,
 	GateView,
 	TutorialView,
+	BiomeView,
 	Effects,
 	Audio,
 	ChatTags,
@@ -152,6 +154,7 @@ local expected: ClientContext.ClientContext = {
 	WildBeastView = WildBeastView,
 	GateView = GateView,
 	TutorialView = TutorialView,
+	BiomeView = BiomeView,
 	Effects = Effects,
 	Audio = Audio,
 	ChatTags = ChatTags,
