@@ -37,7 +37,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Tutorial de seis pasos, en el servidor** (R001-T079). Jugado con dos perfiles nuevos: el recorrido entero lleva unos
   2 min 20 s y nadie se atasca. Revisado y aprobado. Sus flechas y textos en pantalla van en R001-T108.
 - **Panel de la tienda** (R001-T082). Todos los estados vistos en teléfono, tableta y PC (61 capturas), también
-  `Confirming…` y `Loading…`, estos con datos preparados: con Roblox de verdad no se han visto. Revisado y
+  `Confirming…` y `Loading…`, estos con datos preparados: con Roblox de verdad no se han visto. Un pase que aún no
+  se ha podido leer no abre la ventana de pago, ni desde el panel ni pidiéndolo al servidor. Revisado y
   aprobado. Sin probar con precios reales ni en un teléfono de verdad.
 - **Dibujo de las bestias** (R001-T114): sin "Zzz", con tres tamaños, contorno blanco sin teñir (D110) y ojos ámbar.
   Revisado y aprobado. Los tamaños aún no salen en el juego: faltan las reglas del servidor (R001-T111).
@@ -80,7 +81,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   el lugar de pruebas, un teléfono real y ocho jugadores.
 - **Sprint 7, primera tanda:** tamaños de bestia en el servidor (R001-T111), colección y su premio (R001-T088), menú
   `More` del teléfono y el chat que tapaba los botones (R001-T119), bestias paseando por el corral (R001-T112) y sonido
-  (R001-T091). Cada una con su agente.
+  (R001-T091), y efectos y luz (R001-T117). Cada una con su agente.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
   láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
 

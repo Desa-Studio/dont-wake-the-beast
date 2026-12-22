@@ -1838,6 +1838,7 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| Dos pases comprados con el botón de Roblox en menos de 5 s, antes de la primera lectura, pueden aplicar el segundo a la ausencia (2 h como mucho, a favor del jugador): subir `entry.wasHinted = true` por encima del `if isPrompted` en `Shop/Passes.luau:249` (revisión de R001-T082) | R001-T115 |
 | `FinishContracts.spec` «lists every code a handler can answer» prueba un código por acción y salta `SecondChanceRequest`: añadir los que faltan (revisión de R001-T087) | R001-T093 |
 | Sin efecto a la vista: en `WindowRepair.spec:66` el jugador está en la zona de entrega, que rellena la jaula; probarlo fuera de ella (revisión de R001-T077) | R001-T121 |
 | Con rocas por los doce lados (0,01 % de los puntos de `Canyon`), el carro reaparece dentro de una: usar el lado que menos se solape, con un caso de `Canyon` en `CartPlace.spec` (revisión de R001-T070) | R001-T121 |
