@@ -345,3 +345,39 @@ Lo que tarda cada renacimiento (30 s, parcela 4):
   la rotura del carro. Tampoco cuenta lo que los acorta: `Sprint`, la bebida y las `Legendary`. Y trae
   varias de la misma especie aunque haya menos en el mapa: con el tope de cada banda (una `Epic` por
   bioma) el 9.º tarda unos 100 a 150 s más y lo demás no cambia.
+
+## Tienda
+
+`src/shared/Config/Shop.luau` y `src/shared/Rules/ShopRules.luau` (D85, D88 y D105). Precios en Robux:
+`docs/precios.md`. Todo es valor de partida; R001-T089 ajusta los números.
+
+La escalera de `Speed` es la de `Config.Treadmill.Ladder` (x2, x4, x8 y x16) y se compra de un escalón en
+un escalón. `2x Coins` multiplica por 2 las monedas del corral y `VIP` suma un 10 % encima (x2,2 con los
+dos).
+
+### Paquetes de monedas
+
+Un paquete paga las monedas enteras, redondeadas hacia abajo, del mayor entre su mínimo y la producción
+del corral en sus segundos, y **nunca más que su tope**: una parte de las monedas que pide el siguiente
+renacimiento. Con los diez hechos no hay tope.
+
+| Paquete | Producción | Mínimo | Tope | Jugador nuevo |
+|---|---|---|---|---|
+| `Bag of Coins` | 5 min | 1.000 | 10 % | 1.000 |
+| `Chest of Coins` | 30 min | 8.000 | 40 % | 8.000 |
+| `Vault of Coins` | 2 h | 40.000 | 100 % | 20.000 (el tope) |
+
+| Renacimientos hechos, monedas por segundo | `Bag` | `Chest` | `Vault` |
+|---|---|---|---|
+| 0, 25 | 2.000 | 8.000 | 20.000 |
+| 1, 25 | 7.500 | 45.000 | 150.000 |
+| 1, 250 | 15.000 | 60.000 | 150.000 |
+
+### Compensación
+
+- **Un producto sin nada que hacer** paga 2 min de producción, mínimo 400, y nunca más que la
+  `Bag of Coins` de ese jugador: comprar lo que no toca no sale mejor que comprar monedas.
+- **Un escalón de `Speed` que el jugador ya tiene** paga un paquete, con su mismo tope: x2 y x4, el
+  `Chest of Coins`; x8 y x16, el `Vault of Coins`.
+
+La simulación no compra nada: sus ritmos son los de quien no paga.
