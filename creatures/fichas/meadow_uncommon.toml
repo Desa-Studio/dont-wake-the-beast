@@ -1,11 +1,13 @@
 # Dandy Dozer: a big, bony hare with long hind legs and short antlers that grow dandelion tufts.
-# Long, torn ears. The tufts are what glows.
-# Bestiary line approved on 2026-12-14: quadruped, 3.8 tall x 4.5 long. It sleeps curled up
-# (the user changed it from belly up at the second gate).
+# Long, torn ears. The tufts are of the material that glows; in the game they do not (D104).
+# Bestiary line approved on 2026-12-14: quadruped, 3.8 tall x 4.5 long. It sleeps curled up as the
+# dog of the user's photo does (D126): on its left side, the back bent in an arc from the hips to
+# the nape, the head turned round to the knees and the ears laid back on the neck.
 id = "meadow_uncommon"
 name = "Dandy Dozer"
 plan = "quadruped"
-studs_per_brick = 0.075
+# The ceiling of an Uncommon (D109).
+triangles = 2500
 size = [2.0, 3.8, 4.5]
 body = [1.6, 2.4, 3.6]
 sleep = "curl"
@@ -32,31 +34,19 @@ glow = true
 
 # --- bones ---------------------------------------------------------------------------------
 
+# The trunk is one piece, with no seam across the back: asleep it bends in the sleeping body.
 [[bone]]
 name = "Body"
 pivot = [0.0, 1.7, 0.2]
 
-# The body is in three pieces, chest, waist and hips, so that its back bends round when it
-# curls up. The waist is the root.
-[[bone]]
-name = "Chest"
-parent = "Body"
-pivot = [0.0, 1.7, -0.5]
-joint = 0.58
-
-[[bone]]
-name = "Hips"
-parent = "Body"
-pivot = [0.0, 1.7, 0.6]
-joint = 0.58
-
+# The head turns with its neck, from the shoulders.
 [[bone]]
 name = "Head"
-parent = "Chest"
-pivot = [0.0, 2.2, -1.5]
-joint = 0.36
+parent = "Body"
+pivot = [0.0, 1.88, -1.12]
+joint = 0.44
 
-# The ears turn on their own, so that they can lie flat on its neck when it sleeps.
+# The ears turn on their own, so that they can lie flat on its neck as it starts to get up.
 [[bone]]
 name = "Ears"
 parent = "Head"
@@ -65,17 +55,23 @@ joint = 0.22
 
 [[bone]]
 name = "LegF"
-parent = "Chest"
+parent = "Body"
 pivot = [-0.42, 1.6, -0.85]
 joint = 0.3
 mirror = true
 
 [[bone]]
 name = "LegB"
-parent = "Hips"
+parent = "Body"
 pivot = [-0.5, 1.5, 0.95]
 joint = 0.4
 mirror = true
+
+[[bone]]
+name = "Tail"
+parent = "Body"
+pivot = [0.0, 1.78, 1.62]
+joint = 0.16
 
 [[bone]]
 name = "Tufts"
@@ -94,150 +90,291 @@ glow = true
 
 # --- body: deep chest, arched back, tucked belly ---------------------------------------------
 
+# The neck comes before the chest: where the two meet the cells are of the chest, and no collar
+# shows round the shoulders.
+[[volume]]
+name = "neck"
+bone = "Head"
+asleep = "Neck"
+shape = "capsule"
+a = [0.0, 1.86, -1.15]
+b = [0.0, 2.2, -1.55]
+radii = [0.42, 0.42, 0.42]
+tip = 0.32
+material = "fur"
+
 [[volume]]
 name = "rump"
-bone = "Hips"
+bone = "Body"
+asleep = "Hips"
 shape = "ellipsoid"
-a = [0.0, 1.62, 1.05]
-radii = [0.66, 0.7, 0.75]
+a = [0.0, 1.66, 1.05]
+radii = [0.64, 0.72, 0.75]
 material = "fur"
 blend = 0.3
 
 [[volume]]
 name = "brisket"
-bone = "Chest"
+bone = "Body"
+asleep = "Chest"
 shape = "ellipsoid"
-a = [0.0, 1.4, -0.6]
-radii = [0.48, 0.4, 0.55]
+a = [0.0, 1.36, -0.72]
+radii = [0.42, 0.4, 0.6]
 material = "pale"
 
 [[volume]]
 name = "chest"
-bone = "Chest"
+bone = "Body"
+asleep = "Chest"
 shape = "ellipsoid"
 a = [0.0, 1.7, -0.7]
-radii = [0.62, 0.72, 0.85]
+radii = [0.6, 0.72, 0.85]
 material = "fur"
-blend = 0.25
+blend = 0.2
 
-# The waist comes after the chest and the rump, so that where they meet the bricks are its own.
 [[volume]]
 name = "belly"
 bone = "Body"
+asleep = "Barrel"
 shape = "ellipsoid"
-a = [0.0, 1.38, 0.1]
-radii = [0.5, 0.4, 0.7]
+a = [0.0, 1.44, 0.1]
+radii = [0.46, 0.38, 0.7]
 material = "pale"
 
 [[volume]]
 name = "barrel"
 bone = "Body"
+asleep = "Barrel"
 shape = "ellipsoid"
 a = [0.0, 1.8, 0.05]
-radii = [0.6, 0.64, 0.66]
+radii = [0.58, 0.62, 0.66]
 material = "fur"
 blend = 0.3
-
-[[volume]]
-name = "neck"
-bone = "Chest"
-shape = "capsule"
-a = [0.0, 1.9, -1.2]
-b = [0.0, 2.18, -1.5]
-radii = [0.36, 0.36, 0.36]
-material = "fur"
-blend = 0.2
 
 # --- head: long skull, pale muzzle, long torn ears, short antlers ----------------------------
 
 [[volume]]
 name = "skull"
 bone = "Head"
+asleep = "Head"
 shape = "ellipsoid"
-a = [0.0, 2.25, -1.85]
-radii = [0.36, 0.38, 0.5]
+a = [0.0, 2.27, -1.82]
+radii = [0.34, 0.37, 0.48]
 material = "fur"
 blend = 0.15
 
 [[volume]]
+name = "cheek"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [-0.17, 2.1, -1.88]
+radii = [0.2, 0.22, 0.32]
+material = "fur"
+blend = 0.08
+mirror = true
+
+# The bridge of the nose, long and straight from the forehead.
+[[volume]]
+name = "bridge"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 2.36, -2.0]
+b = [0.0, 2.16, -2.36]
+radii = [0.24, 0.24, 0.24]
+tip = 0.15
+material = "fur"
+blend = 0.1
+
+[[volume]]
 name = "muzzle"
 bone = "Head"
+asleep = "Head"
 shape = "capsule"
-a = [0.0, 2.12, -2.15]
-b = [0.0, 2.02, -2.42]
-radii = [0.22, 0.22, 0.22]
+a = [0.0, 2.05, -2.27]
+b = [0.0, 2.02, -2.33]
+radii = [0.2, 0.2, 0.2]
+tip = 0.17
 material = "pale"
-blend = 0.12
+blend = 0.1
 
 [[volume]]
 name = "nose"
 bone = "Head"
+asleep = "Head"
 shape = "ellipsoid"
-a = [0.0, 2.06, -2.58]
-radii = [0.1, 0.08, 0.08]
+a = [0.0, 2.1, -2.5]
+radii = [0.16, 0.14, 0.14]
 material = "dark"
 
-# Each ear is a blade: two edges side by side, leaning back and out.
+# The frown: a ridge over each eye that comes down to the nose.
 [[volume]]
-name = "ear_front"
-bone = "Ears"
+name = "brow"
+bone = "Head"
+asleep = "Head"
 shape = "capsule"
-a = [-0.2, 2.5, -1.7]
-b = [-0.44, 3.4, -1.16]
-radii = [0.1, 0.1, 0.1]
+a = [-0.32, 2.45, -1.82]
+b = [-0.19, 2.36, -2.18]
+radii = [0.08, 0.08, 0.08]
+tip = 0.06
 material = "fur"
+blend = 0.05
+mirror = true
+
+# The dark rim under each eye, a low rib so that its edges are edges of the mesh: asleep it is all
+# that shows of the shut eye.
+[[volume]]
+name = "rim"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.355, 2.225, -1.86]
+b = [-0.265, 2.2, -2.14]
+radii = [0.05, 0.05, 0.05]
+tip = 0.036
+material = "dark"
+blend = 0.02
+mirror = true
+
+# Each ear is a leaf, narrow at the root, wide in the middle and pointed, leaning back and out:
+# two edges side by side that part from the root and meet again at the point.
+[[volume]]
+name = "ear_root"
+bone = "Ears"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.18, 2.46, -1.62]
+b = [-0.28, 2.84, -1.44]
+radii = [0.13, 0.13, 0.13]
+material = "fur"
+blend = 0.06
 mirror = true
 
 [[volume]]
-name = "ear_back"
+name = "ear_front"
 bone = "Ears"
+asleep = "Ear"
 shape = "capsule"
-a = [-0.2, 2.5, -1.52]
-b = [-0.46, 3.34, -0.94]
+a = [-0.26, 2.86, -1.48]
+b = [-0.31, 3.3, -1.32]
 radii = [0.1, 0.1, 0.1]
 material = "fur"
 blend = 0.08
 mirror = true
 
 [[volume]]
+name = "ear_back"
+bone = "Ears"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.32, 2.84, -1.4]
+b = [-0.57, 3.28, -1.08]
+radii = [0.1, 0.1, 0.1]
+material = "fur"
+blend = 0.08
+mirror = true
+
+[[volume]]
+name = "ear_middle"
+bone = "Ears"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.28, 2.84, -1.44]
+b = [-0.44, 3.34, -1.18]
+radii = [0.1, 0.1, 0.1]
+material = "fur"
+blend = 0.08
+mirror = true
+
+# The dark points of the ears.
+[[volume]]
+name = "ear_front_tip"
+bone = "Ears"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.31, 3.3, -1.32]
+b = [-0.56, 3.74, -1.0]
+radii = [0.1, 0.1, 0.1]
+tip = 0.036
+material = "dark"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "ear_back_tip"
+bone = "Ears"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.57, 3.32, -1.07]
+b = [-0.56, 3.74, -1.0]
+radii = [0.1, 0.1, 0.1]
+tip = 0.036
+material = "dark"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "ear_middle_tip"
+bone = "Ears"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.44, 3.32, -1.19]
+b = [-0.56, 3.74, -1.0]
+radii = [0.1, 0.1, 0.1]
+tip = 0.036
+material = "dark"
+blend = 0.05
+mirror = true
+
+# The inside of the ear, pale: a rib on the face that looks forward and out.
+[[volume]]
+name = "ear_inside"
+bone = "Ears"
+asleep = "Ear"
+shape = "capsule"
+a = [-0.33, 2.9, -1.49]
+b = [-0.49, 3.35, -1.24]
+radii = [0.09, 0.09, 0.09]
+tip = 0.05
+material = "pale"
+blend = 0.02
+mirror = true
+
+# The antlers fork: a beam that goes up and out, and a tine that goes forward.
+[[volume]]
 name = "antler"
 bone = "Head"
+asleep = "Head"
 shape = "capsule"
-a = [-0.14, 2.58, -1.92]
-b = [-0.32, 2.98, -2.06]
-radii = [0.075, 0.075, 0.075]
+a = [-0.15, 2.55, -1.9]
+b = [-0.42, 3.06, -1.98]
+radii = [0.095, 0.095, 0.095]
+tip = 0.055
 material = "horn"
 mirror = true
 
 [[volume]]
 name = "prong"
 bone = "Head"
+asleep = "Head"
 shape = "capsule"
-a = [-0.25, 2.84, -2.02]
-b = [-0.16, 3.0, -2.32]
-radii = [0.065, 0.065, 0.065]
+a = [-0.25, 2.74, -1.94]
+b = [-0.22, 2.96, -2.32]
+radii = [0.075, 0.075, 0.075]
+tip = 0.05
 material = "horn"
 mirror = true
 
-# The dark tips of the ears.
-[[volume]]
-name = "ear_tip"
-bone = "Ears"
-shape = "ellipsoid"
-a = [-0.42, 3.38, -1.08]
-radii = [0.22, 0.26, 0.24]
-material = "dark"
-paint = true
-mirror = true
-
-# --- front legs: thin and straight under the chest --------------------------------------------
+# --- front legs: shoulder, arm back to the elbow, forearm down to the wrist, paw ---------------
 
 [[volume]]
 name = "shoulder"
 bone = "LegF"
+asleep = "Shoulder"
 shape = "ellipsoid"
-a = [-0.46, 1.55, -0.85]
-radii = [0.26, 0.42, 0.34]
+a = [-0.44, 1.56, -0.86]
+radii = [0.26, 0.46, 0.36]
 material = "fur"
 blend = 0.12
 mirror = true
@@ -245,10 +382,12 @@ mirror = true
 [[volume]]
 name = "arm"
 bone = "LegF"
+asleep = "Arm"
 shape = "capsule"
-a = [-0.48, 1.3, -0.85]
-b = [-0.5, 0.72, -0.76]
-radii = [0.17, 0.17, 0.17]
+a = [-0.47, 1.36, -0.96]
+b = [-0.5, 0.86, -0.68]
+radii = [0.21, 0.21, 0.21]
+tip = 0.14
 material = "fur"
 blend = 0.1
 mirror = true
@@ -256,10 +395,12 @@ mirror = true
 [[volume]]
 name = "forearm"
 bone = "LegF"
+asleep = "Forearm"
 shape = "capsule"
-a = [-0.5, 0.72, -0.76]
+a = [-0.5, 0.86, -0.68]
 b = [-0.5, 0.2, -0.9]
-radii = [0.13, 0.13, 0.13]
+radii = [0.14, 0.14, 0.14]
+tip = 0.105
 material = "fur"
 blend = 0.06
 mirror = true
@@ -267,10 +408,36 @@ mirror = true
 [[volume]]
 name = "paw_f"
 bone = "LegF"
+asleep = "PawF"
 shape = "ellipsoid"
-a = [-0.5, 0.1, -1.02]
-radii = [0.16, 0.1, 0.24]
+a = [-0.5, 0.11, -1.02]
+radii = [0.16, 0.11, 0.25]
 material = "pale"
+blend = 0.04
+mirror = true
+
+[[volume]]
+name = "claw_f_in"
+bone = "LegF"
+asleep = "PawF"
+shape = "capsule"
+a = [-0.43, 0.09, -1.2]
+b = [-0.42, 0.04, -1.38]
+radii = [0.055, 0.055, 0.055]
+tip = 0.03
+material = "dark"
+mirror = true
+
+[[volume]]
+name = "claw_f_out"
+bone = "LegF"
+asleep = "PawF"
+shape = "capsule"
+a = [-0.57, 0.09, -1.2]
+b = [-0.58, 0.04, -1.38]
+radii = [0.055, 0.055, 0.055]
+tip = 0.03
+material = "dark"
 mirror = true
 
 # --- hind legs: big haunch, knee forward, hock back, long foot along the ground ---------------
@@ -278,9 +445,10 @@ mirror = true
 [[volume]]
 name = "haunch"
 bone = "LegB"
+asleep = "Haunch"
 shape = "ellipsoid"
-a = [-0.56, 1.4, 0.95]
-radii = [0.34, 0.56, 0.55]
+a = [-0.54, 1.42, 0.97]
+radii = [0.34, 0.6, 0.58]
 material = "fur"
 blend = 0.15
 mirror = true
@@ -288,21 +456,25 @@ mirror = true
 [[volume]]
 name = "thigh"
 bone = "LegB"
+asleep = "Haunch"
 shape = "capsule"
-a = [-0.6, 1.2, 0.85]
-b = [-0.62, 0.78, 0.45]
-radii = [0.22, 0.22, 0.22]
+a = [-0.58, 1.22, 0.85]
+b = [-0.62, 0.8, 0.42]
+radii = [0.3, 0.3, 0.3]
+tip = 0.19
 material = "fur"
-blend = 0.1
+blend = 0.12
 mirror = true
 
 [[volume]]
 name = "shank"
 bone = "LegB"
+asleep = "Shank"
 shape = "capsule"
-a = [-0.62, 0.78, 0.45]
-b = [-0.62, 0.36, 1.18]
-radii = [0.15, 0.15, 0.15]
+a = [-0.62, 0.8, 0.42]
+b = [-0.62, 0.32, 1.2]
+radii = [0.17, 0.17, 0.17]
+tip = 0.11
 material = "fur"
 blend = 0.06
 mirror = true
@@ -310,10 +482,12 @@ mirror = true
 [[volume]]
 name = "foot_b"
 bone = "LegB"
+asleep = "PawB"
 shape = "capsule"
-a = [-0.62, 0.15, 1.22]
-b = [-0.62, 0.12, 0.38]
+a = [-0.62, 0.17, 1.24]
+b = [-0.62, 0.13, 0.42]
 radii = [0.12, 0.12, 0.12]
+tip = 0.13
 material = "pale"
 blend = 0.05
 mirror = true
@@ -321,48 +495,348 @@ mirror = true
 [[volume]]
 name = "heel"
 bone = "LegB"
+asleep = "PawB"
 shape = "capsule"
-a = [-0.62, 0.36, 1.18]
-b = [-0.62, 0.15, 1.22]
-radii = [0.13, 0.13, 0.13]
+a = [-0.62, 0.32, 1.2]
+b = [-0.62, 0.16, 1.24]
+radii = [0.12, 0.12, 0.12]
 material = "fur"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "claw_b_in"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.55, 0.1, 0.34]
+b = [-0.54, 0.04, 0.13]
+radii = [0.06, 0.06, 0.06]
+tip = 0.03
+material = "dark"
+mirror = true
+
+[[volume]]
+name = "claw_b_out"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.69, 0.1, 0.34]
+b = [-0.7, 0.04, 0.13]
+radii = [0.06, 0.06, 0.06]
+tip = 0.03
+material = "dark"
 mirror = true
 
 # --- tail, tufts and eyes ----------------------------------------------------------------------
 
+# The scut: short, turned up and pointed.
 [[volume]]
 name = "tail"
-bone = "Hips"
-shape = "ellipsoid"
-a = [0.0, 1.76, 1.68]
-radii = [0.18, 0.2, 0.17]
+bone = "Tail"
+asleep = "Tail"
+shape = "capsule"
+a = [0.0, 1.78, 1.66]
+b = [0.0, 2.08, 1.79]
+radii = [0.17, 0.17, 0.17]
+tip = 0.05
 material = "pale"
+blend = 0.04
+
+# Each tine of the antlers ends in a dandelion clock: a small ball of thin points.
 
 [[volume]]
 name = "tuft_back"
 bone = "Tufts"
+asleep = "Head"
 shape = "ellipsoid"
-a = [-0.33, 3.12, -2.08]
-radii = [0.17, 0.17, 0.17]
+a = [-0.46, 3.2, -1.99]
+radii = [0.16, 0.16, 0.16]
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_a"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.486, 3.275, -1.998]
+b = [-0.546, 3.444, -2.014]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_b"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.474, 3.233, -2.061]
+b = [-0.505, 3.308, -2.222]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_c"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.535, 3.217, -2.013]
+b = [-0.703, 3.254, -2.064]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_d"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.512, 3.232, -1.938]
+b = [-0.628, 3.305, -1.821]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_e"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.436, 3.258, -1.941]
+b = [-0.383, 3.39, -1.83]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_f"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.413, 3.259, -2.017]
+b = [-0.307, 3.391, -2.078]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_g"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.494, 3.156, -2.047]
+b = [-0.571, 3.057, -2.177]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_h"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.52, 3.155, -1.962]
+b = [-0.656, 3.055, -1.899]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_i"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.452, 3.184, -1.912]
+b = [-0.434, 3.149, -1.736]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_j"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.384, 3.203, -1.967]
+b = [-0.211, 3.209, -1.914]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_back_k"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.41, 3.185, -2.05]
+b = [-0.296, 3.152, -2.186]
+radii = [0.08, 0.08, 0.08]
+tip = 0.034
 material = "tuft"
 mirror = true
 
 [[volume]]
 name = "tuft_front"
 bone = "Tufts"
+asleep = "Head"
 shape = "ellipsoid"
-a = [-0.15, 3.12, -2.36]
-radii = [0.14, 0.14, 0.14]
+a = [-0.215, 3.05, -2.42]
+radii = [0.13, 0.13, 0.13]
 material = "tuft"
 mirror = true
 
-# The tears in the ears: a notch out of the back edge of each.
+[[volume]]
+name = "tuft_front_a"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.218, 3.097, -2.464]
+b = [-0.225, 3.207, -2.567]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_b"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.249, 3.044, -2.475]
+b = [-0.328, 3.029, -2.602]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_c"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.269, 3.085, -2.429]
+b = [-0.394, 3.165, -2.451]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_d"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.217, 3.113, -2.403]
+b = [-0.221, 3.258, -2.364]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_e"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.164, 3.089, -2.433]
+b = [-0.047, 3.178, -2.462]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_f"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.184, 3.046, -2.477]
+b = [-0.114, 3.036, -2.609]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_g"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.273, 3.02, -2.418]
+b = [-0.406, 2.951, -2.414]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_h"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.25, 3.068, -2.369]
+b = [-0.332, 3.11, -2.25]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_i"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.178, 3.071, -2.371]
+b = [-0.092, 3.119, -2.258]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_j"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.155, 3.024, -2.422]
+b = [-0.018, 2.965, -2.427]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+[[volume]]
+name = "tuft_front_k"
+bone = "Tufts"
+asleep = "Head"
+shape = "capsule"
+a = [-0.214, 2.993, -2.452]
+b = [-0.212, 2.862, -2.524]
+radii = [0.065, 0.065, 0.065]
+tip = 0.034
+material = "tuft"
+mirror = true
+
+# The tears in the ears: two bites out of the back edge of each, deeper than the ear is thick.
 [[volume]]
 name = "tear_high"
 bone = "Ears"
+asleep = "Ear"
 shape = "ellipsoid"
-a = [-0.44, 3.1, -0.98]
-radii = [0.2, 0.07, 0.09]
+a = [-0.6, 3.5, -1.0]
+radii = [0.13, 0.055, 0.13]
 material = "dark"
 cut = true
 mirror = true
@@ -370,9 +844,10 @@ mirror = true
 [[volume]]
 name = "tear_low"
 bone = "Ears"
+asleep = "Ear"
 shape = "ellipsoid"
-a = [-0.3, 2.8, -1.22]
-radii = [0.2, 0.06, 0.08]
+a = [-0.53, 3.13, -1.14]
+radii = [0.17, 0.075, 0.17]
 material = "dark"
 cut = true
 mirror = true
@@ -380,9 +855,10 @@ mirror = true
 [[volume]]
 name = "socket"
 bone = "Head"
+asleep = "Lids"
 shape = "box"
-a = [-0.36, 2.32, -2.0]
-radii = [0.1, 0.07, 0.11]
+a = [-0.36, 2.3, -2.0]
+radii = [0.13, 0.055, 0.12]
 material = "dark"
 cut = true
 mirror = true
@@ -391,46 +867,333 @@ mirror = true
 name = "eye"
 bone = "Eyes"
 shape = "box"
-a = [-0.2, 2.32, -2.0]
-radii = [0.07, 0.06, 0.1]
+a = [-0.2, 2.3, -2.0]
+radii = [0.1, 0.05, 0.1]
 material = "eye"
 mirror = true
 
-# Curled up as a dog sleeps: on its belly, its chest and its hips both bent round to its right,
-# its head turned further round and down beside its hips, its ears flat on its neck and its
-# four legs laid flat and tucked in under it, so that only the paws show inside the curl.
+# How its pieces lie in the first key of Awake, when they take the place of the sleeping body: the
+# trunk lies across the ball, the head is where it slept and the legs are folded under the belly.
 [sleep_pose.Body]
-rz = -8.0
+rx = 2.0
+ry = -14.0
+rz = 40.0
+tx = -0.16
+ty = -1.14
+tz = 0.1
 
-[sleep_pose.Chest]
-ry = -75.0
-
-[sleep_pose.Hips]
-ry = 75.0
-
-# Turned 75 to its right and then 22 nose down, written as the three turns of the piece.
 [sleep_pose.Head]
-rx = -57.4
-ry = -63.6
-rz = -54.4
+rx = -75.0
+ry = -28.0
+rz = -67.0
+tx = -0.01
+ty = -0.07
+tz = -0.13
 
 [sleep_pose.Ears]
-rx = 55.0
+rx = 58.0
+ry = -11.0
+rz = 22.0
+tx = -0.08
+ty = 0.03
+tz = -0.07
 
 [sleep_pose.LegFL]
-rz = 75.0
+rx = -59.0
+ry = -28.0
+rz = 27.0
+tx = 0.08
+ty = 0.08
 
 [sleep_pose.LegFR]
-ry = -20.0
-rz = 75.0
+rx = -62.0
+ry = -26.0
+rz = -7.0
+tx = 0.08
+ty = 0.09
 
 [sleep_pose.LegBL]
-rz = 75.0
+rx = 29.0
+ry = 14.0
+rz = 46.0
+tx = 0.14
+ty = 0.16
+tz = -0.01
 
 [sleep_pose.LegBR]
-ry = 30.0
-rz = 75.0
+rx = 38.0
+ry = 22.0
+rz = 15.0
 
+[sleep_pose.Tail]
+rx = 75.0
+ry = 52.0
+rz = -25.0
+tx = 0.82
+ty = -0.57
+tz = -0.94
+
+# Where the snore bubble grows: over the nose.
 [points.snout]
 bone = "Head"
-at = [0.0, 2.12, -2.7]
+asleep = "Head"
+at = [0.0, 2.14, -2.68]
+
+# --- asleep: curled up on its left side, as a dog -------------------------------------------------
+
+[asleep]
+copies = "un perro dormido en ovillo: de costado, el lomo en arco y la cabeza junto a las rodillas"
+side = "left"
+
+# The sculpting skeleton: only the sleeping body has these joints. The spine bends at Chest, Neck and
+# Head one way and at Hips the other. Barrel is the waist alone. Lids are the sockets of the eyes.
+
+[[asleep.joint]]
+name = "Back"
+pivot = [0.0, 1.75, 0.05]
+
+[[asleep.joint]]
+name = "Barrel"
+parent = "Back"
+pivot = [0.0, 1.75, 0.05]
+
+[[asleep.joint]]
+name = "Chest"
+parent = "Back"
+pivot = [0.0, 1.7, -0.7]
+
+[[asleep.joint]]
+name = "Neck"
+parent = "Chest"
+pivot = [0.0, 1.86, -1.15]
+
+[[asleep.joint]]
+name = "Head"
+parent = "Neck"
+pivot = [0.0, 2.2, -1.55]
+
+[[asleep.joint]]
+name = "Lids"
+parent = "Head"
+pivot = [0.0, 2.31, -2.02]
+
+[[asleep.joint]]
+name = "Hips"
+parent = "Back"
+pivot = [0.0, 1.66, 1.05]
+
+[[asleep.joint]]
+name = "Tail"
+parent = "Hips"
+pivot = [0.0, 1.78, 1.66]
+
+[[asleep.joint]]
+name = "Ear"
+parent = "Head"
+pivot = [-0.18, 2.46, -1.62]
+mirror = true
+
+[[asleep.joint]]
+name = "Shoulder"
+parent = "Chest"
+pivot = [-0.44, 1.7, -0.86]
+mirror = true
+
+[[asleep.joint]]
+name = "Arm"
+parent = "Shoulder"
+pivot = [-0.47, 1.36, -0.96]
+mirror = true
+
+[[asleep.joint]]
+name = "Forearm"
+parent = "Arm"
+pivot = [-0.5, 0.86, -0.68]
+mirror = true
+
+[[asleep.joint]]
+name = "PawF"
+parent = "Forearm"
+pivot = [-0.5, 0.2, -0.9]
+mirror = true
+
+[[asleep.joint]]
+name = "Haunch"
+parent = "Hips"
+pivot = [-0.54, 1.5, 1.05]
+mirror = true
+
+[[asleep.joint]]
+name = "Shank"
+parent = "Haunch"
+pivot = [-0.62, 0.8, 0.42]
+mirror = true
+
+[[asleep.joint]]
+name = "PawB"
+parent = "Shank"
+pivot = [-0.62, 0.32, 1.2]
+mirror = true
+
+# The trunk lies on an arc of 0.8 studs round one point of the ground, rolled 34 to 55 degrees onto
+# the left side, the belly inwards. From the hips to the skull it turns 194 degrees.
+[asleep.pose.Back]
+ry = 2.0
+rz = 42.0
+tx = -0.49
+ty = -1.13
+tz = -0.02
+
+[asleep.pose.Chest]
+rx = -53.0
+ry = -37.0
+rz = -29.0
+tx = 0.3
+ty = -0.22
+tz = 0.06
+
+[asleep.pose.Neck]
+rx = -21.0
+ry = -2.0
+rz = -6.0
+
+[asleep.pose.Head]
+rx = -32.0
+ry = -27.0
+rz = -37.0
+tz = -0.01
+
+# The eyes are shut: their sockets shrink to nothing inside the skull.
+[asleep.pose.Lids]
+tz = 0.5
+sx = 0.1
+sy = 0.1
+sz = 0.1
+
+[asleep.pose.Hips]
+rx = 67.0
+ry = 46.0
+rz = -18.0
+tx = 0.43
+ty = -0.29
+tz = -0.24
+
+[asleep.pose.Tail]
+tx = -0.01
+ty = -0.01
+
+# The ears are laid back along the neck.
+[asleep.pose.EarL]
+rx = 104.0
+ry = -8.0
+rz = -27.0
+tx = 0.01
+
+[asleep.pose.ShoulderL]
+rx = -17.0
+ry = 7.0
+rz = 51.0
+
+[asleep.pose.ArmL]
+rx = 32.0
+ry = -1.0
+rz = 3.0
+
+[asleep.pose.ForearmL]
+rx = 39.0
+ry = -7.0
+rz = 13.0
+
+[asleep.pose.PawFL]
+rx = -34.0
+ry = 2.0
+rz = 6.0
+
+# The left legs are under the body it lies on.
+[asleep.pose.HaunchL]
+rx = -50.0
+ry = -52.0
+rz = 19.0
+tz = -0.01
+
+[asleep.pose.ShankL]
+rx = -55.0
+ry = 18.0
+rz = 5.0
+
+[asleep.pose.PawBL]
+rx = 29.0
+ry = 2.0
+rz = 6.0
+tx = -0.01
+ty = -0.01
+tz = 0.05
+
+[asleep.pose.EarR]
+rx = 103.0
+ry = 29.0
+rz = -13.0
+tx = 0.01
+tz = 0.01
+
+[asleep.pose.ShoulderR]
+rx = 87.0
+ry = 67.0
+rz = -47.0
+tx = 0.06
+tz = -0.01
+sx = 1.08
+sy = 1.08
+sz = 1.08
+
+[asleep.pose.ArmR]
+rx = -32.0
+ry = -45.0
+rz = -8.0
+tx = -0.02
+ty = 0.01
+tz = -0.04
+sx = 0.93
+sy = 0.93
+sz = 0.93
+
+# The chin rests on this forearm: it comes out of the ball under the head, as in the dog.
+[asleep.pose.ForearmR]
+rx = 47.0
+ry = 28.0
+rz = 15.0
+tx = -0.01
+
+[asleep.pose.PawFR]
+rx = -60.0
+ry = -4.0
+rz = 9.0
+
+# The upper haunch covers the flank, with the knee near the elbow and the foot under the shank.
+[asleep.pose.HaunchR]
+rx = -91.0
+ry = -24.0
+rz = -33.0
+tx = 0.07
+ty = -0.01
+sx = 1.1
+sy = 1.1
+sz = 1.1
+
+[asleep.pose.ShankR]
+rx = -9.0
+ry = -28.0
+rz = 4.0
+tx = -0.05
+ty = 0.03
+tz = 0.09
+sx = 0.91
+sy = 0.91
+sz = 0.91
+
+[asleep.pose.PawBR]
+rx = 24.0
+ry = 22.0
+rz = 8.0
+tx = -0.03
+tz = 0.05
