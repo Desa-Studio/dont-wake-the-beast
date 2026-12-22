@@ -43,9 +43,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## A medias
 
-- **Sprint 6.** Integrados: contratos (R001-T073), reglas de la tienda (R001-T075, aprobada) y compras de prueba
-  en Studio (R001-T109, aprobadas) y guardado confirmado (R001-T081, aprobado). En marcha: la tienda del
-  servidor (R001-T076), el tutorial (R001-T079) y la analítica (R001-T080).
+- **Sprint 6.** Integrados y aprobados: contratos (R001-T073), reglas de la tienda (R001-T075), compras de prueba
+  en Studio (R001-T109) y guardado confirmado (R001-T081). Integrada, con dos arreglos en curso: la analítica
+  (R001-T080); no envía ningún dato personal, y que los datos lleguen a Roblox solo se puede comprobar con el
+  juego publicado. En marcha: la tienda del servidor (R001-T076), su panel (R001-T082) y el tutorial (R001-T079).
 - **Dibujo de las bestias** (R001-T114): sin "Zzz", con tamaños, y sin que el resalte tiña a la bestia.
 - **Cierre del sprint 5** (R001-T070): un agente juega el recorrido completo, también con dos jugadores.
 - **Mutaciones** (R002-T021): solo el generador y sus láminas a color; el juego, después.
