@@ -40,15 +40,15 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 ## A medias
 
 - **Aspecto de los biomas, las especies y los carros** (R001-T069). Construido e integrado: hierba, pantano,
-  desierto con mesetas, plaza de piedra y once especies con forma propia. En revisión. Las escenas de carros
+  desierto con mesetas, plaza de piedra y once especies con forma propia. La revisión pidió marcar el borde
+  del mapa y apagar las barreras, que tapan lo de detrás; en curso. Las escenas de carros
   llenos se montaron con un guion. Sin medir en teléfono, y los triángulos subieron (plaza, de 11.500 a
   76.000). Los sonidos del carro van en R001-T091.
 - **Sprint 6.** Integrados: contratos (R001-T073), reglas de la tienda (R001-T075, aprobada) y compras de prueba
-  en Studio (R001-T109, con una corrección en curso). En marcha: guardado confirmado (R001-T081) y
-  analítica (R001-T080).
+  en Studio (R001-T109, aprobadas) y guardado confirmado (R001-T081, aprobado). En marcha: la tienda del
+  servidor (R001-T076), el tutorial (R001-T079) y la analítica (R001-T080).
 - **Dibujo de las bestias** (R001-T114): sin "Zzz", con tamaños, y sin que el resalte tiña a la bestia.
-- **Dandy Dozer** (R002-T045) en low poly, lista para que la juzgues a color (versión 4). La Thundernap
-  (R002-T025), en marcha. Ninguna se aprueba ni se sube.
+- **Mutaciones** (R002-T021): solo el generador y sus láminas a color; el juego, después.
 
 ## Lo que decidí por ti
 
@@ -77,7 +77,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **El plan de la tienda cobraba sin dar nada** en un caso raro (una mejora de `Speed` ya comprada). Corregido
   en el plan antes de programarlo.
 - **El plan de la tienda dejaba un producto bloqueado un minuto** si el recibo llega antes de cerrar el aviso de
-  compra. Corrigiéndose en el plan y en las compras de prueba.
+  compra. Corregido en el plan y en las compras de prueba.
 - **Descuido de un agente:** sobrescribió sin mirar un guion auxiliar (`view.py`, del 19 de diciembre) de la carpeta
   temporal de la sesión. No estaba en git y no se recupera; no era del juego ni del generador.
 - **En brazos, la bestia flota** delante del jugador, sin que las manos la toquen (todas las especies).
@@ -94,6 +94,13 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   Roblox daría por entregadas las compras.
 - Escuchar el sonido de abrir un bioma: es de la tienda de Roblox y nadie lo ha oído.
 - Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
+- **Juzgar dos criaturas en low poly, ya a color** (láminas y GIF enviados; ninguna aprobada ni subida):
+  - **Thundernap**, versión 2, 3.960 triángulos: bisonte negro con rayos azules, dormido con la barbilla en el
+    suelo. Flojo: al despertar se abre un instante una muesca en la nuca, y dormida cuesta ver las patas
+    delanteras.
+  - **Dandy Dozer**, versión 4, 2.488 triángulos: dormida en ovillo como un perro. Flojo: dormida en diagonal, el
+    hocico claro se confunde con una pata clara. Las dos posturas se compararon con fotos reales.
+  - No borres `.worktrees/n-thunder` ni `.worktrees/n-dandy`: aprobarlas usa archivos que solo están ahí.
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
 - Subir imágenes: carro, los tres biomas, Legendary, captura, tienda, ajustes e índice. Mientras tanto se
   dibujan con piezas. Y un sonido para la Legendary.
