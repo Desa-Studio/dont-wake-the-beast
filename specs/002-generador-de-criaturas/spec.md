@@ -7,7 +7,7 @@
 | Status | Aprobada por el usuario el 2026-12-13. Las versiones 3 (el cambio de estilo a low poly) y 4 (dormir como un animal de verdad) las aprobó el 2026-12-19 |
 | Fuente | Conversación con el usuario del 2026-12-13 y entrevista de 46 preguntas en tres rondas |
 | Norma técnica | [Guía de ingeniería](../../docs/guia-de-ingenieria.md) |
-| Decisiones | [decisions.md](decisions.md) (D01 a D126) |
+| Decisiones | [decisions.md](decisions.md) (D01 a D129) |
 | Tareas | [plan.md](plan.md), [plan-low-poly.md](plan-low-poly.md), [plan-dormir.md](plan-dormir.md), [tasks.json](tasks.json) (autoritativo) y [tasks.md](tasks.md) |
 | Referencia de aspecto | Las láminas low poly que el usuario eligió, en [trials/P4-low-poly/](trials/P4-low-poly/). Hasta la versión 2 fue el Stud Voxel Pack de LihFolk, en `kit-folk/` (fuera de git), con su auditoría en [docs/kit-auditoria/03-modelos-de-bloques.md](../../docs/kit-auditoria/03-modelos-de-bloques.md) |
 
