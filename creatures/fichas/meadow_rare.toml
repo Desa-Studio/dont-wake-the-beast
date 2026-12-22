@@ -74,6 +74,8 @@ name = "Horn"
 parent = "Head"
 pivot = [0.0, 2.92, -2.5]
 glow = true
+# Seen in the game: at 1 the neon burns to yellow; at 0.7 it is the orange of the approved sheet.
+glow_level = 0.7
 
 [[bone]]
 name = "Eyes"

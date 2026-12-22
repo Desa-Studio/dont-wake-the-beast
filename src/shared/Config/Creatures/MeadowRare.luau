@@ -79,7 +79,7 @@ local PIECES: { Creature.Piece } = {
 		Offset = Vector3.new(-0.002, 0.333, -0.527),
 		Size = Vector3.new(0.83, 1.525, 1.841),
 		Glow = true,
-		GlowLevel = 1,
+		GlowLevel = 0.7,
 	}),
 	table.freeze({
 		Name = "Eyes",
@@ -239,7 +239,7 @@ local MeadowRare: Creature.Creature = table.freeze({
 		GlowMeshId = "rbxassetid://108904570904765",
 		GlowOffset = Vector3.new(0.106, 1.737, -2.383),
 		GlowSize = Vector3.new(0.795, 1.802, 1.61),
-		GlowLevel = 1,
+		GlowLevel = 0.7,
 		Snout = Vector3.new(0.451, 0.787, -3.044),
 		Breaths = BREATHS,
 	}),
