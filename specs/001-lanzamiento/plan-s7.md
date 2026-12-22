@@ -1839,6 +1839,9 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| Un corral lleno, con 30 bestias, queda apretado y se atraviesan al pasear: agrandar el recinto hacia el hueco libre de delante de la parcela, sin pisar la entrega ni la placa (`capturas/t112/pc-0s`) | R001-T116 |
+| Con un corral lleno a la vista, `PenView` cuesta 0,31–0,38 ms y `BeastView` 1,6–1,8; con ocho, 1,28 y 3,4 (D104 pide 0,3): animar uno sí y otro no las que están a más de 30 studs, o bajar `MaxAnimated` | R001-T090 |
+| En `Low` solo se animan 12 criaturas: en un corral propio lleno, el resto se desliza con las patas quietas | R001-T090 |
 | En la caminadora del tutorial nada dice cuánto falta ni que hay que pulsar `Stop`: es donde se pierde un niño de 10 años (R001-T084) | R001-T116 |
 | La marca de peso se dibuja debajo de `Gallery`, los contadores y la oferta de `Second Chance` (R001-T084) | R001-T116 |
 | En PC, «Hold Capture…» no dice la tecla `E` (R001-T084) | R001-T092 |

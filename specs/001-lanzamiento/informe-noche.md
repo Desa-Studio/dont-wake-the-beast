@@ -80,6 +80,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Tamaños de bestia** (R001-T111): nacen pequeñas (15 %), normales o grandes (10 %). Una `Snorehorn` grande pesa un 25 %
   más y paga 12 monedas por segundo en vez de 8. Vistas en el juego: se distinguen en el campo y en el corral, pero en
   brazos y en el carro casi no; se corrige en R001-T120, junto con la etiqueta de tamaño. Revisado y aprobado.
+- **Bestias paseando por el corral** (R001-T112): andan, se paran, miran y vuelven a andar, igual para todos los jugadores. Las
+  monedas ya no tapan la placa. Visto en el juego con 30 bestias. **Cuesta más de lo previsto** (hasta seis veces, con un
+  corral lleno) y queda apretado; las dos cosas tienen tarea (R001-T090 y R001-T116). En revisión.
 
 ## A medias
 
@@ -91,8 +94,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
 - **Sprint 7, primera tanda:** que un fallo no deje a nadie sin guardar (R001-T115), menú
-  `More` del teléfono y el chat que tapaba los botones (R001-T119), bestias paseando por el corral (R001-T112), y
-  efectos y luz (R001-T117). Cada una con su agente.
+  `More` del teléfono y el chat que tapaba los botones (R001-T119), efectos
+  y luz (R001-T117), fallos raros del viaje (R001-T121) y balance final (R001-T089). Cada una con su agente.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
   láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
 
