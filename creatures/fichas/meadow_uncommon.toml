@@ -174,28 +174,29 @@ material = "fur"
 blend = 0.08
 mirror = true
 
-# The bridge of the nose, long and straight from the forehead.
+# The bridge of the nose, from the forehead to where the muzzle starts.
 [[volume]]
 name = "bridge"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
 a = [0.0, 2.36, -2.0]
-b = [0.0, 2.16, -2.36]
+b = [0.0, 2.26, -2.14]
 radii = [0.24, 0.24, 0.24]
-tip = 0.15
+tip = 0.19
 material = "fur"
 blend = 0.1
 
+# The whole muzzle is pale, with a small dark nose at its point.
 [[volume]]
 name = "muzzle"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [0.0, 2.05, -2.27]
-b = [0.0, 2.02, -2.33]
-radii = [0.2, 0.2, 0.2]
-tip = 0.17
+a = [0.0, 2.14, -2.12]
+b = [0.0, 2.04, -2.41]
+radii = [0.24, 0.24, 0.24]
+tip = 0.18
 material = "pale"
 blend = 0.1
 
@@ -204,8 +205,8 @@ name = "nose"
 bone = "Head"
 asleep = "Head"
 shape = "ellipsoid"
-a = [0.0, 2.1, -2.5]
-radii = [0.16, 0.14, 0.14]
+a = [0.0, 2.13, -2.56]
+radii = [0.12, 0.09, 0.09]
 material = "dark"
 
 # The frown: a ridge over each eye that comes down to the nose.

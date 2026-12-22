@@ -122,24 +122,22 @@ Con `[asleep]` en la ficha:
 Sin `[asleep]`, la lámina no lleva esa fila ni esa línea, y la vuelta, `Sleep.gif` y `Stir.gif`
 enseñan las piezas en la postura de `sleep`.
 
-### Las dos criaturas del estilo anterior
+### La criatura que sigue en el estilo anterior
 
-La Meadow Snoozer (`meadow_common`) y la Dandy Dozer (`meadow_uncommon`) se aprobaron en vóxel de
-tacos y siguen así en el juego hasta que se rehagan en low poly y pasen otra vez su segunda y su
-tercera puerta. Mientras tanto:
+La Dandy Dozer (`meadow_uncommon`) se aprobó en vóxel de tacos. Su ficha ya está rehecha en low
+poly, con su cuerpo dormido, y pintada en color: espera a que el usuario la juzgue en su segunda y su
+tercera puerta. Hasta entonces el juego sigue con la versión vóxel aprobada, y:
 
-- `check --all` las nombra como pendientes y no falla por ellas. Con cualquier criatura, como en
-  `py -m gen check meadow_rare --all`, imprime estas dos líneas:
+- `check`, `silhouette` y `preview` trabajan con la ficha nueva, como con cualquier otra.
+- `check --all` la nombra como pendiente y no falla por ella. Con cualquier criatura, como en
+  `py -m gen check meadow_rare --all`, imprime esta línea:
 
   ```
-  meadow_common is pending its low poly version: it stays in the game as approved, in the voxel style
   meadow_uncommon is pending its low poly version: it stays in the game as approved, in the voxel style
   ```
 
-- `luau` se niega con ellas y no reescribe su módulo. El índice las sigue listando cuando `luau`
+- `luau` se niega con ella y no reescribe su módulo. El índice la sigue listando cuando `luau`
   escribe el de otra criatura.
-- Sus fichas llevan todavía `studs_per_brick`, así que no cargan: cualquier otra orden lo dice y
-  se niega.
 
 ## La ficha
 
@@ -316,9 +314,9 @@ cambiaron las mallas (otra versión de Blender, otro reparto de triángulos): `i
 mismo y `reduced` ya no.
 
 `luau` se niega también si `assets.json` lleva `texture`, y el módulo sale siempre con
-`TextureId` vacío. El `assets.json` de las dos criaturas del estilo anterior la lleva: al
-rehacerlas hay que quitar esa clave, o la textura de taco se dibujaría sobre la criatura low
-poly.
+`TextureId` vacío. El `assets.json` de la Dandy Dozer, aprobada en el estilo anterior, la lleva:
+al aprobar su versión low poly hay que quitar esa clave, o la textura de taco se dibujaría sobre
+la criatura nueva.
 
 ## Carpetas
 
