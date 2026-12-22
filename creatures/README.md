@@ -45,6 +45,7 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 | `py -m gen check <id>` | Construye la criatura, la reduce y lista lo que incumple. Con `--all`, además nombra toda criatura aprobada cuya ficha ya no construye lo aprobado, y como pendientes las aprobadas en el estilo anterior | Sí | — |
 | `py -m gen silhouette <id>` | Lámina (`sheet.png`) y vuelta completa dormida (`turn.gif`), en gris: la segunda puerta | Sí | La criatura incumple algo |
 | `py -m gen preview <id>` | Lámina, vuelta, seis GIF (`Sleep`, `Stir`, `Awake`, `Idle`, `Walk` y `Run`) y retrato (`portrait.png`), en color: la tercera puerta | Sí | La criatura incumple algo |
+| `py -m gen mutations <id>` | Pinta la criatura junto a sus mutaciones, de pie y dormida, en `out/<id>/mutations/vNN/mutations.png`, y guarda las mallas de cada una. Con `--all`, junta además las últimas de todas en `out/mutations.png` | Sí | La ficha no tiene ninguna mutación; alguna incumple algo |
 | `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` | No | La ficha no tiene `[asleep]`; la última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; las mallas guardadas no son las que se pintaron; esas mallas incumplen algo |
 | `py -m gen export <id>` | Escribe `out/<id>/upload/<id>.glb` con las mallas aprobadas: cada pieza en su sitio, las dos mallas lejanas a los lados y, detrás, el cuerpo dormido (`SleepBody`) con lo que brilla de él (`SleepGlow`) | Sí | No hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; esas mallas incumplen algo |
 | `py -m gen luau <id>` | Escribe el módulo de la criatura en `src/shared/Config/Creatures/` y el índice `init.luau`, con las cajas de las mallas aprobadas y los identificadores de `approved/<id>/assets.json` | No | La criatura está aprobada en el estilo anterior; falta `assets.json`; no hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; `assets.json` no es JSON válido, no lleva `identity` o `reduced`, lleva los de otra versión o de otras mallas, lleva `texture`, o el identificador de alguna malla falta o no es un texto con algo escrito; las mallas incumplen algo |
@@ -53,6 +54,11 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
   (dice qué campo está mal). Las que usan Blender, también si Blender no está instalado o su
   ejecución falla. `approve`, `export` y `luau`, también si el archivo de mallas guardado no se
   puede leer o sus mallas no son las de las piezas de la ficha.
+- Con `--mutations`, `approve` y `export` hacen lo suyo con las mutaciones y no con la criatura:
+  `approve` copia la última versión pintada a `approved/<id>/mutations/`, y se niega si la criatura no
+  está aprobada tal como la construye hoy su ficha; `export` escribe un `.glb` por mutación,
+  `out/<id>/upload/<id>_<Mutación>.glb`. Las dos comprueban de cada mutación lo mismo que de una
+  criatura. `luau` todavía no escribe las mutaciones: es la parte del juego de R002-T021.
 - Una orden que se niega lo dice en una línea, sale con 1 y no escribe nada.
 - `check` sale con 1 si la criatura incumple algo o si una aprobada cambió, y con 0 si no.
 - Si la ficha no tiene `[asleep]`, `check` lo avisa con esta línea, que no cuenta como fallo:
@@ -166,7 +172,8 @@ frente es −z y su lado izquierdo es −x.
   dibuja como las demás): las vistas previas no lo enseñan, se elige mirándolo en Studio, y
   cambiarlo no pide subir el modelo otra vez ni deshace la aprobación. Lo que brilla del cuerpo
   dormido es una sola malla, y toma el nivel más alto de sus huesos, sin contar `Eyes`.
-- **Volúmenes** (`[[volume]]`): `ellipsoid`, `capsule` o `box`, con su hueso y su material. Se
+- **Volúmenes** (`[[volume]]`): `ellipsoid`, `capsule`, `box` o `crystal` (un prisma de seis lados que
+  va de `a` a `b` y acaba en punta), con su hueso y su material. Se
   funden entre sí en `blend` studs. Una celda es del último volumen de la ficha que la
   contiene. Con `cut = true` el volumen quita celdas; con `paint = true` solo cambia el color.
 - **Puntas** (`tip`): una cápsula va de `a` a `b` con el radio `radii[0]`. Con `tip`, ese es su
@@ -284,6 +291,55 @@ dormir.
   quedan a la altura del cuerpo dormido, aunque algo de ellas empiece bajo el suelo.
 - Deja `Head.rx` en 72 o menos: el empujón de `Awake` le suma hasta 6 grados, y ninguna
   comprobación mira si así pasa de 75.
+
+## Las mutaciones
+
+Cada mutación del juego (`Golden`, `Crystal`, `Shadow`) es la misma ficha con otra paleta y algo que
+le crece. Sale con mallas propias, también dormida, dentro del mismo techo de triángulos, y se mueve
+con las animaciones de su criatura. **Añadirlas a una ficha aprobada no deshace su aprobación.**
+
+Lo común está en la receta, `gen/recipes.py`: los colores, los tonos de las caras y la forma de lo
+que crece. La ficha solo dice dónde crece y qué color de la receta no le va:
+
+| Mutación | Qué hace la receta | Qué crece y con qué clave |
+|---|---|---|
+| `Golden` | Oro viejo con caras de metal batido y bronce donde era oscura. No da luz: brilla lo mismo que en la base | Placas que levantan la piel, `plate` |
+| `Crystal` | Mineral azul hielo, con caras de varios tonos | Racimos de cristales de seis lados, `cluster` |
+| `Shadow` | Casi negra, con una sola luz fría, violeta | Lenguas de humo, `wisp` |
+
+```toml
+[mutation.Golden]                        # con esta línea sola ya tiene la paleta entera
+
+[mutation.Golden.materials.bristle]      # un color propio en lugar del de la receta
+main = "#D9541E"
+
+[[mutation.Golden.plate]]                # la piel que queda dentro del volumen sube `lift` studs
+name = "haunch"
+bone = "LegBR"
+asleep = "HaunchR"
+shape = "ellipsoid"
+a = [0.85, 1.55, 0.95]
+radii = [0.4, 0.42, 0.42]
+lift = 0.07
+
+[[mutation.Crystal.cluster]]             # `wisp` se escribe igual
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.5, 1.98, 0.85]                   # un punto de la piel
+toward = [0.5, 1.0, 0.45]                # hacia dónde crece
+size = 0.75                              # lo que mide el cristal mayor, en studs
+```
+
+- `[[mutation.<Nombre>.volume]]` añade un volumen corriente, con el formato de `[[volume]]`.
+- Todo va a huesos y articulaciones que la ficha ya tiene. `mirror = true` lo repite al otro lado.
+- Una criatura que duerme de costado aplasta lo que le crezca en el lado sobre el que se echa: pon ahí
+  poco, y lo grande en el lomo y en el otro costado.
+- Un material que brilla sigue brillando y uno que no, no. `Shadow` pone lo que brilla a 0,7, también si
+  la base lo lleva a 0.
+- Una mutación puede salirse hasta un 15 % de la caja de `size`.
+- En `mutations.png`, una pieza con `glow_level = 0` se pinta sin brillo, como en el juego. La última
+  fila enseña cada una del tamaño que tiene a 20 studs.
 
 ## Subir una criatura a Roblox
 

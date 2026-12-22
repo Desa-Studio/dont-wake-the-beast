@@ -97,6 +97,11 @@ en el README.
    capturas al usuario junto a la lámina que aprobó. Hasta que la vea ahí no la des por buena; lo
    que corrija se trata como en «Cuando el usuario corrige».
 
+Las mutaciones (`Golden`, `Crystal`, `Shadow`) tienen su propia puerta, y no tocan la aprobación de la
+criatura: escribe en la ficha dónde crece cada una («Las mutaciones», en el README), corre
+`py -m gen mutations <id>` y repasa tú `mutations.png`, de pie, dormida y en la fila de 20 studs, antes
+de enseñarla. Una corrección que valga para todas las criaturas va a `creatures/gen/recipes.py`.
+
 Si la ficha cambió desde que se pintó, `approve`, `export` y `luau` se niegan: vuelve a `preview`
 y a la puerta. `luau` se niega también si a `assets.json` le falta `identity` o `reduced`, o si
 son de otra versión o de otras mallas: sube las mallas aprobadas y reescríbelo.

@@ -1198,3 +1198,165 @@ ry = 22.0
 rz = 8.0
 tx = -0.03
 tz = 0.05
+
+# Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
+
+[mutation.Golden]
+
+[[mutation.Golden.plate]]
+name = "haunch"
+bone = "LegBL"
+asleep = "HaunchL"
+shape = "ellipsoid"
+a = [-0.85, 1.55, 0.95]
+radii = [0.4, 0.42, 0.42]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "haunch_r"
+bone = "LegBR"
+asleep = "HaunchR"
+shape = "ellipsoid"
+a = [0.85, 1.55, 0.95]
+radii = [0.4, 0.42, 0.42]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "shoulder"
+bone = "LegFL"
+asleep = "ShoulderL"
+shape = "ellipsoid"
+a = [-0.7, 1.75, -0.85]
+radii = [0.35, 0.4, 0.3]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "shoulder_r"
+bone = "LegFR"
+asleep = "ShoulderR"
+shape = "ellipsoid"
+a = [0.7, 1.75, -0.85]
+radii = [0.35, 0.4, 0.3]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "back_a"
+bone = "Body"
+asleep = "Chest"
+shape = "box"
+a = [0.0, 2.4, -0.75]
+radii = [0.34, 0.3, 0.17]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "back_b"
+bone = "Body"
+asleep = "Chest"
+shape = "box"
+a = [0.0, 2.4, -0.33]
+radii = [0.34, 0.3, 0.17]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "back_c"
+bone = "Body"
+asleep = "Barrel"
+shape = "box"
+a = [0.0, 2.4, 0.09]
+radii = [0.34, 0.3, 0.17]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "back_d"
+bone = "Body"
+asleep = "Barrel"
+shape = "box"
+a = [0.0, 2.4, 0.51]
+radii = [0.34, 0.3, 0.17]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "back_e"
+bone = "Body"
+asleep = "Hips"
+shape = "box"
+a = [0.0, 2.4, 0.93]
+radii = [0.34, 0.3, 0.17]
+lift = 0.07
+
+[[mutation.Golden.plate]]
+name = "back_f"
+bone = "Body"
+asleep = "Hips"
+shape = "box"
+a = [0.0, 2.4, 1.35]
+radii = [0.34, 0.3, 0.17]
+lift = 0.07
+
+[mutation.Crystal]
+
+[[mutation.Crystal.cluster]]
+name = "withers"
+bone = "Body"
+asleep = "Chest"
+at = [0.25, 2.35, -0.55]
+toward = [0.4, 1.0, 0.1]
+size = 0.75
+
+[[mutation.Crystal.cluster]]
+name = "loin"
+bone = "Body"
+asleep = "Barrel"
+at = [-0.2, 2.35, 0.15]
+toward = [-0.35, 1.0, 0.25]
+size = 0.6
+
+[[mutation.Crystal.cluster]]
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.3, 2.28, 1.0]
+toward = [0.45, 1.0, 0.4]
+size = 0.75
+
+[mutation.Shadow]
+
+[[mutation.Shadow.wisp]]
+name = "withers"
+bone = "Body"
+asleep = "Chest"
+at = [0.2, 2.35, -0.5]
+toward = [0.25, 1.0, 0.6]
+size = 0.7
+
+[[mutation.Shadow.wisp]]
+name = "loin"
+bone = "Body"
+asleep = "Barrel"
+at = [-0.2, 2.35, 0.2]
+toward = [-0.2, 1.0, 0.7]
+size = 0.6
+
+[[mutation.Shadow.wisp]]
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.2, 2.3, 1.15]
+toward = [0.2, 1.0, 1.0]
+size = 0.75
+
+[[mutation.Shadow.wisp]]
+name = "heel"
+bone = "LegBL"
+asleep = "ShankL"
+at = [-0.65, 0.55, 1.15]
+toward = [-0.2, 0.6, 1.0]
+size = 0.45
+
+[[mutation.Shadow.wisp]]
+name = "heel_r"
+bone = "LegBR"
+asleep = "ShankR"
+at = [0.65, 0.55, 1.15]
+toward = [0.2, 0.6, 1.0]
+size = 0.45

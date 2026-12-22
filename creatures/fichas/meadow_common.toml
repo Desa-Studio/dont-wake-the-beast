@@ -1117,3 +1117,129 @@ tx = 0.07
 ty = -0.13
 tz = -0.06
 sz = 1.57
+
+# Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
+
+# Su franja es ámbar, y sobre el oro se perdería: aquí es de brasa.
+[mutation.Golden]
+
+[mutation.Golden.materials.bristle]
+main = "#D9541E"
+
+[[mutation.Golden.plate]]
+name = "band_a"
+bone = "Body"
+asleep = "Chest"
+shape = "box"
+a = [-0.95, 1.95, -0.88]
+radii = [0.72, 0.7, 0.16]
+lift = 0.08
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_b"
+bone = "Body"
+asleep = "Chest"
+shape = "box"
+a = [-0.95, 1.95, -0.44]
+radii = [0.72, 0.7, 0.16]
+lift = 0.08
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_c"
+bone = "Body"
+asleep = "Barrel"
+shape = "box"
+a = [-0.95, 1.95, 0.0]
+radii = [0.72, 0.7, 0.16]
+lift = 0.08
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_d"
+bone = "Body"
+asleep = "Barrel"
+shape = "box"
+a = [-0.95, 1.95, 0.44]
+radii = [0.72, 0.7, 0.16]
+lift = 0.08
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_e"
+bone = "Body"
+asleep = "Hips"
+shape = "box"
+a = [-0.95, 1.95, 0.88]
+radii = [0.72, 0.7, 0.16]
+lift = 0.08
+mirror = true
+
+[mutation.Crystal]
+
+[[mutation.Crystal.cluster]]
+name = "shoulder"
+bone = "Body"
+asleep = "Chest"
+at = [0.55, 2.15, -0.55]
+toward = [0.55, 1.0, 0.1]
+size = 0.85
+
+[[mutation.Crystal.cluster]]
+name = "back"
+bone = "Body"
+asleep = "Barrel"
+at = [-0.45, 2.05, 0.05]
+toward = [-0.45, 1.0, 0.25]
+size = 0.7
+
+[[mutation.Crystal.cluster]]
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.5, 1.98, 0.85]
+toward = [0.5, 1.0, 0.45]
+size = 0.75
+
+[mutation.Shadow]
+
+[[mutation.Shadow.wisp]]
+name = "shoulder"
+bone = "Body"
+asleep = "Chest"
+at = [0.5, 2.15, -0.4]
+toward = [0.35, 1.0, 0.5]
+size = 0.7
+
+[[mutation.Shadow.wisp]]
+name = "back"
+bone = "Body"
+asleep = "Barrel"
+at = [-0.45, 2.0, 0.3]
+toward = [-0.3, 1.0, 0.6]
+size = 0.7
+
+[[mutation.Shadow.wisp]]
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.4, 1.95, 1.05]
+toward = [0.3, 1.0, 1.0]
+size = 0.75
+
+[[mutation.Shadow.wisp]]
+name = "heel"
+bone = "LegBL"
+asleep = "HockL"
+at = [-0.9, 0.5, 1.1]
+toward = [-0.2, 0.5, 1.0]
+size = 0.5
+
+[[mutation.Shadow.wisp]]
+name = "heel_r"
+bone = "LegBR"
+asleep = "HockR"
+at = [0.9, 0.5, 1.1]
+toward = [0.2, 0.5, 1.0]
+size = 0.5
