@@ -793,7 +793,8 @@ read saveConfirmed: (session: Session, isSaved: (saved: any) -> boolean) -> bool
   compra real queda pendiente de R001-T074
 - **Entregas:** dos commits con su revisión: (1) recibos; (2) pases y factores.
 
-**Archivos:** crear `Services/Shop/Receipts.luau`, `Shop/Grants.luau`, `Shop/Passes.luau`,
+**Archivos:** crear `Services/Shop/Receipts.luau`, `Shop/Grants.luau`, `Shop/Passes.luau`, `Shop/Prompts.luau`,
+`tests/shared/Infra/Marketplace.spec.luau`,
 `Services/Carts/Repair.luau`, `tests/server/Services/Shop/ShopSteps.luau`, `Receipts.spec.luau`,
 `ReceiptTiming.spec.luau`, `Grants.spec.luau`, `Prompts.spec.luau`, `Passes.spec.luau`,
 `Bonus.spec.luau`; modificar `Services/Shop/init.luau`, `Infra/Marketplace.luau`,
@@ -813,7 +814,9 @@ Shop.Marketplace` traduce clave ↔ `Id` de `Config.Shop`; `isForSale(key)` es `
 3. Busca la sesión del `userId`. Sin sesión pero con el jugador en `players:GetPlayers()`, espera
    hasta `JoinWaitSeconds`; con la sesión `loading`, espera a que cambie; ausente o `closing`, `false`.
 4. `purchaseId` ya en `profile.purchaseIds` → no entrega nada; va al paso 6.
-5. **Sin ninguna espera:** `Grants.give(session, key)`; si devuelve nil, `false` sin anotar (y, si es un
+5. **Sin ninguna espera** (el id se anota antes de entregar y se quita si no se entregó nada: así ningún
+   guardado que otro servicio pida a mitad lleva lo entregado sin su id, y `Carts.repairHere` no guarda por su
+   cuenta)**:** `Grants.give(session, key)`; si devuelve nil, `false` sin anotar (y, si es un
    escalón al que le falta el anterior, lo de **Escalones que esperan**); si no,
    `profile.purchaseIds = ShopRules.remember(…)`, publica `shop`, manda el `PurchaseNotice` y dispara
    `Purchased`. Un error dentro de `give` se cuenta (`grant_failed`) y es `false` sin anotar: cada
@@ -847,6 +850,12 @@ suyo termina de procesarse, con el resultado que sea. Al llegar `PromptClosed(ke
 - si su recibo ya terminó, la clave queda libre en el acto;
 - si no (no ha llegado, o sigue guardando), sigue en `busy` hasta que termine o pasen `PromptBusySeconds`
   desde el cierre: así no se vende dos veces el mismo escalón.
+
+**Solo cuenta un recibo nuevo para este servidor.** Uno que ya pasó por aquí, o cuyo id ya está en el perfil,
+puede volver con el aviso nuevo de su misma clave abierto: se entrega o se confirma por su propio id, y ni
+libera la clave ni gasta la cantidad mostrada. Queda un hueco sin dinero en juego: una compra hecha fuera del
+juego que llega por primera vez con ese aviso abierto libera la clave antes de tiempo, porque un recibo no
+dice de qué aviso viene.
 
 Las demás claves quedan libres con el cierre. La cantidad mostrada de un paquete se olvida al terminar su
 recibo o al cerrarse el aviso sin compra, nunca por un cierre con `true`.

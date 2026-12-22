@@ -171,6 +171,16 @@ function Calm.refill(session: Session)
 	end
 end
 
+-- As `refill`, for the shop: false, and no change, when no charge is missing.
+function Calm.top(session: Session): boolean
+	local held = charges[session]
+	if held == nil or held >= maxOf(session) then
+		return false
+	end
+	Calm.refill(session)
+	return true
+end
+
 -- Gives `session` one more charge at once, never above the most its Calm Kit allows: its player
 -- just bought a level of it (decision D65).
 function Calm.grant(session: Session)

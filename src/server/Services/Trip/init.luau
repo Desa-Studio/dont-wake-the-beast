@@ -282,11 +282,8 @@ function Trip.calmChargesOf(session: Session): number
 	return Calm.chargesOf(session)
 end
 
--- Fills the Calm charges of `session`; false when they are all there already. Nothing until
--- R001-T076.
-function Trip.refillCalm(_session: Session): boolean
-	return false
-end
+-- Fills the Calm charges of `session`; false when they are all there already.
+Trip.refillCalm = Calm.top
 
 -- The escape window and the protection of the tutorial: Types/Trip says what each one does.
 Trip.setEscapeProtection = Escape.protect

@@ -19,6 +19,7 @@ local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Actions = require(script.Actions)
 local Body = require(script.Body)
+local Repair = require(script.Repair)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
@@ -99,7 +100,7 @@ local function checkOne(session: Session, state: State, at: number, due: boolean
 			state.repairAt = CartRules.repairAt(at)
 			publish(session, state)
 		elseif state.repairAt and state.repairAt <= at then
-			Carts.repair(session)
+			Repair.home(session)
 		end
 	end
 end
@@ -201,13 +202,11 @@ end
 function Carts.init(context: ServerContext)
 	ctx = context
 	Body.init(context, connections)
-	Actions.init(context, {
-		stateOf = function(session: Session): State?
-			return carts[session]
-		end,
-		setMode = setMode,
-		repair = Carts.repair,
-	})
+	local function stateOf(session: Session): State?
+		return carts[session]
+	end
+	Repair.init({ stateOf = stateOf, setMode = setMode, saveSoon = saveSoon })
+	Actions.init(context, { stateOf = stateOf, setMode = setMode, repair = Repair.home })
 end
 
 -- Answers the cart actions, follows the sessions and what changes a cart, and starts the loop.
@@ -272,26 +271,10 @@ function Carts.setRestless(session: Session, restless: boolean, awake: boolean)
 	end
 end
 
--- Brings a broken cart back now, with its cage full: out behind its owner on their plot, parked
--- there otherwise. false when it is not broken.
-function Carts.repair(session: Session): boolean
-	local state = carts[session]
-	local profile = session.profile
-	if state == nil or profile == nil or state.mode ~= "broken" then
-		return false
-	end
-	state.cage = Body.cageOf(state, state.cageMax, 0)
-	state.repairAt = nil
-	profile.cartBroken = false
-	setMode(session, state, if Body.onOwnPlot(session) then "out" else "parked")
-	saveSoon(session)
-	return true
-end
-
--- As `repair`, but the cart comes out hitched wherever its owner is. Nothing until R001-T076.
-function Carts.repairHere(_session: Session): boolean
-	return false
-end
+-- Brings a broken cart back now, with its cage full, on the plot or, for Instant Repair, beside its
+-- owner wherever they are. false when it is not broken. `repairHere` leaves the save to its caller.
+Carts.repair = Repair.home
+Carts.repairHere = Repair.here
 
 -- Leaves the cage of a cart that is out at `value`, up to its maximum; it goes on losing what the
 -- awake beasts take.

@@ -2,18 +2,27 @@
 -- Shop: what each player bought with Robux: the steps of the Speed ladder, the passes and the
 -- Second Chances saved. The only service that talks to the marketplace, through
 -- `deps.marketplace`, and the only one that writes `speedStep`, `secondChances` and `purchaseIds`
--- of the profile. A skeleton until R001-T076: it sells nothing and every factor is 1.
+-- of the profile. The client asks by key and the server opens the prompt of Roblox (decision D85);
+-- what was paid arrives as a receipt (Receipts) and gives what Grants says. Publishes `shop`.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
+local Grants = require(script.Grants)
+local Prompts = require(script.Prompts)
+local Receipts = require(script.Receipts)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Signal<T...> = Packages.Signal<T...>
+
+local SCOPE = "Shop"
 
 local purchased: Signal<Session, ShopTypes.ProductKey> = Signal.new()
 local promptClosed: Signal<Session, string, boolean> = Signal.new()
@@ -31,13 +40,126 @@ Shop.PromptClosed = promptClosed
 Shop.BonusChanged = bonusChanged
 
 local ctx: ServerContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
+
+-- The keys of `keys` that `accepts`, in their order.
+local function filter(keys: { string }, accepts: (key: string) -> boolean): { string }
+	local kept = {}
+	for _, key in keys do
+		if accepts(key) then
+			table.insert(kept, key)
+		end
+	end
+	return kept
+end
+
+-- Every key a player can buy now, products first.
+local function keysForSale(): { string }
+	-- Reason: `filter` takes plain strings; these lists hold only string literals.
+	local products = filter(ShopTypes.ProductKeys :: { string }, Shop.isForSale)
+	local passes = filter(ShopTypes.PassKeys :: { string }, Shop.isForSale)
+	return table.move(passes, 1, #passes, #products + 1, products)
+end
+
+-- Tells the client of a ready `session` what its player bought and what is for sale.
+local function publish(session: Session)
+	local profile = session.profile
+	if session.state ~= "ready" or profile == nil then
+		return
+	end
+	local view: ShopTypes.ShopView = {
+		step = profile.speedStep,
+		-- Reason: as in `keysForSale`.
+		passes = filter(ShopTypes.PassKeys :: { string }, function(key: string): boolean
+			return Shop.hasPass(session, key :: ShopTypes.PassKey)
+		end),
+		forSale = keysForSale(),
+		secondChances = profile.secondChances,
+	}
+	ctx.PlayerStateSync.set(session, "shop", view)
+end
+
+-- Why no prompt of `key` can open now, whatever it is; nil when it can.
+local function refusalOf(session: Session, key: string): string?
+	if not Shop.isForSale(key) then
+		return "coming_soon"
+	elseif Prompts.isBusy(session, key) then
+		return "busy"
+	end
+	return nil
+end
+
+-- The action BuyProduct: opens the prompt of `args.key`, or says why not.
+local function buyProduct(session: Session, args: Context.ActionArgs): Context.ActionResult
+	local code = refusalOf(session, args.key) or Grants.refusalOf(session, args.key)
+	return if code then Result.fail(code) else Shop.prompt(session, args.key)
+end
+
+-- The action BuyPass.
+local function buyPass(session: Session, args: Context.ActionArgs): Context.ActionResult
+	local code = refusalOf(session, args.key)
+	if code == nil and Shop.hasPass(session, args.key) then
+		code = "already_owned"
+	end
+	return if code then Result.fail(code) else Shop.prompt(session, args.key)
+end
+
+-- The prompt of `key` closed. A product bought waits for its receipt.
+local function closed(player: Player, key: string, isPurchased: boolean)
+	local session = ctx.PlayerSession.get(player)
+	if session == nil then
+		return
+	end
+	local isPass = table.find(ShopTypes.PassKeys :: { string }, key) ~= nil
+	Prompts.closed(session, key, isPurchased and not isPass)
+	promptClosed:Fire(session, key, isPurchased)
+end
+
+local function track(session: Session)
+	Prompts.track(session)
+	Receipts.track(session)
+	session.trove:Add(function()
+		Prompts.forget(session)
+		Receipts.forget(session)
+	end)
+end
 
 -- Stores dependencies. Must not yield.
 function Shop.init(context: ServerContext)
 	ctx = context
+	Prompts.init(context)
+	Grants.init(context, {
+		shownOf = Prompts.shownOf,
+		bonusChanged = function(session: Session)
+			bonusChanged:Fire(session)
+		end,
+	})
+	Receipts.init(context, {
+		granted = function(session: Session, key: ShopTypes.ProductKey)
+			publish(session)
+			purchased:Fire(session, key)
+		end,
+		processed = Prompts.received,
+	})
 end
 
-function Shop.start() end
+-- Answers BuyProduct and BuyPass, follows the sessions and the prompts, and takes the receipts:
+-- the only place that asks for them.
+function Shop.start()
+	ctx.NetRouter.handle("BuyProduct", buyProduct)
+	ctx.NetRouter.handle("BuyPass", buyPass)
+	connections:Add(ctx.PlayerSession.observe(track))
+	connections:Connect(ctx.PlayerSession.SessionReady, publish)
+	for _, session in ctx.PlayerSession.all() do
+		publish(session)
+	end
+	local marketplace = ctx.deps.marketplace
+	if marketplace then
+		connections:Connect(marketplace.PromptClosed, closed)
+		marketplace.onReceipt(Receipts.process)
+	end
+end
 
 -- The steps of the Speed ladder the player of `session` bought; 0 without a profile.
 function Shop.speedStep(session: Session): number
@@ -46,8 +168,8 @@ function Shop.speedStep(session: Session): number
 end
 
 -- What the ladder multiplies the training of `session` by.
-function Shop.speedMultiplier(_session: Session): number
-	return 1
+function Shop.speedMultiplier(session: Session): number
+	return ShopRules.speedMultiplier(Shop.speedStep(session))
 end
 
 -- What the passes of `session` multiply its pen by.
@@ -72,13 +194,31 @@ function Shop.isForSale(key: string): boolean
 end
 
 -- Opens the prompt of `key` to the player of `session`; fails with coming_soon or busy.
-function Shop.prompt(_session: Session, _key: string): Result.Result<boolean>
-	return Result.fail("coming_soon")
+function Shop.prompt(session: Session, key: string): Result.Result<boolean>
+	local code = refusalOf(session, key)
+	local marketplace = ctx.deps.marketplace
+	if code or marketplace == nil then
+		return Result.fail(code or "coming_soon")
+	end
+	-- Both can throw, and then no prompt opened.
+	local shown = Grants.packWorth(session, key)
+	marketplace.prompt(session.player, key)
+	Prompts.opened(session, key, shown)
+	return Result.ok(true)
 end
 
 -- Spends one Second Chance saved by the player of `session`; false when there is none.
-function Shop.takeSecondChance(_session: Session): boolean
-	return false
+function Shop.takeSecondChance(session: Session): boolean
+	local profile = session.profile
+	if session.state ~= "ready" or profile == nil or profile.secondChances < 1 then
+		return false
+	end
+	profile.secondChances -= 1
+	publish(session)
+	if not ctx.Persistence.saveSoon(session) then
+		Log.count(SCOPE, "save_failed")
+	end
+	return true
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
