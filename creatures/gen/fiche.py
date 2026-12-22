@@ -31,6 +31,10 @@ EYES = "Eyes"
 # The ground the sleeping body is cut flat at: sculpted, it is a bone and a volume of its own by
 # this name, so no joint and no volume of a fiche with a sculpting skeleton may take it.
 GROUND = "Ground"
+# The sleeping body and what glows of it, outside the generator: they stand among the pieces, which
+# have the names of their bones, in the sheet, in the .glb and in assets.json. So no bone may take
+# one of the two.
+SLEEP_BODY, SLEEP_GLOW = "SleepBody", "SleepGlow"
 # The sides a creature may lie on, and the axes a joint of its sleeping posture may turn about.
 SIDES = ("left", "right")
 AXES = ("x", "y", "z")
@@ -251,6 +255,8 @@ def _bones(tables, plan: str) -> tuple[tuple[Bone, ...], dict[str, float]]:
     def add(bone: Bone, where: str) -> None:
         if bone.name in names:
             raise FicheError(where + "name", f"{bone.name} is there twice")
+        if bone.name in (SLEEP_BODY, SLEEP_GLOW):
+            raise FicheError(where + "name", f"{bone.name} is the name of a mesh of the sleeping body, not of a bone")
         names.add(bone.name)
         found.append(bone)
 

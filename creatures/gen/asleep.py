@@ -20,14 +20,15 @@ import numpy as np
 from . import sculpt, smooth
 from .fiche import AXES, EYES, Asleep, Bend, Bone, Fiche, Vec3, Volume
 from .fiche import GROUND as fiches_ground
+from .fiche import SLEEP_BODY, SLEEP_GLOW
 from .grid import Grid, painted
 
 # The bone and the volume of the ground in the rig. No joint and no volume of a fiche with a
 # sculpting skeleton has this name: `fiche.load` refuses it.
 GROUND = fiches_ground
 # The names of the sleeping body and of what glows of it outside the generator: among the pieces
-# of a sheet, in the .glb and in assets.json.
-BODY, GLOW = "SleepBody", "SleepGlow"
+# of a sheet, in the .glb and in assets.json. No bone has one of them: `fiche.load` refuses it.
+BODY, GLOW = SLEEP_BODY, SLEEP_GLOW
 # The ground is a box with its top at y = 0. Half its sides, in studs: more than any creature.
 _GROUND_HALF = (100.0, 50.0, 100.0)
 _SNOUT = "snout"

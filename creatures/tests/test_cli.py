@@ -12,11 +12,13 @@ import numpy as np
 from gen import blender, checks, cli, mesh, preview, reduce
 from tests.test_blender import blender_available
 
-from .helpers import VALID, as_mesh, fake_reduce, read_glb
+from .helpers import ASLEEP, VALID, as_mesh, fake_reduce, glowing, read_glb
 
 PIECES = ["Body", "Head", "LegFL", "LegFR", "LegBL", "LegBR"]
-THINNER = VALID.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]")
-TOO_SMALL = VALID.replace("size = [2.0, 2.0, 3.0]", "size = [1.0, 2.0, 3.0]")
+# Every mesh of the creature of ASLEEP that is uploaded: nothing of it glows.
+MESHES = [*PIECES, "FarSleep", "FarStand", "SleepBody"]
+THINNER = ASLEEP.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]")
+TOO_SMALL = ASLEEP.replace("size = [2.0, 2.0, 3.0]", "size = [1.0, 2.0, 3.0]")
 
 
 class Cli(unittest.TestCase):
@@ -26,7 +28,7 @@ class Cli(unittest.TestCase):
         self.root = Path(tmp.name) / "creatures"
         self.game = Path(tmp.name) / "game"
         (self.root / "fichas").mkdir(parents=True)
-        self.write(VALID)
+        self.write(ASLEEP)
         # The commands reduce the meshes in Blender: here they are cut to their budgets instead.
         self.reduce_in_blender = reduce.reduce
         reducing = mock.patch.object(reduce, "reduce", side_effect=fake_reduce)
@@ -64,16 +66,17 @@ class Cli(unittest.TestCase):
         self.reduce.reset_mock()
 
     def write_assets(self, creature: str = "test_beast", identity: str | None = "approved",
-                     reduced: str | None = "approved", without: str = "", **more):  # fmt: skip
+                     reduced: str | None = "approved", without: str = "",
+                     also: tuple[str, ...] = (), **more):  # fmt: skip
         """The ids of the uploaded meshes of an approved creature, as of the version that is approved.
 
         `identity` and `reduced` are what it says its ids are of, the creature and its meshes:
-        None to leave one unsaid. `without` is a mesh that is left without its id, and `more`
-        goes into the file as it is.
+        None to leave one unsaid. `without` is a mesh that is left without its id, `also`
+        are more meshes that have one, and `more` goes into the file as it is.
         """
         approved = self.root / "approved" / creature
         stored = json.loads((approved / "identity.json").read_text(encoding="utf-8"))
-        names = [name for name in (*PIECES, "FarSleep", "FarStand") if name != without]
+        names = [name for name in (*MESHES, *also) if name != without]
         assets: dict = {"meshes": {name: f"rbxassetid://{i + 1}" for i, name in enumerate(names)}}
         if identity == "approved":
             identity = stored["identity"]
@@ -128,6 +131,17 @@ class Cli(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("test_beast", printed)
 
+    def test_check_says_a_creature_has_no_sleeping_body(self):
+        self.assertNotIn("no sleeping body", self.run_cli("check", "test_beast")[1])
+        self.write(VALID)
+        code, printed = self.run_cli("check", "test_beast")
+        self.assertEqual(code, 0, printed)
+        said = [line for line in printed.splitlines() if "no sleeping body" in line]
+        self.assertEqual(len(said), 1, printed)
+        self.assertIn("test_beast", said[0])
+        # It is no problem of the creature: until it is approved it may go without.
+        self.assertIn("test_beast: no problems", printed)
+
     def test_check_exits_one_and_prints_the_problem(self):
         self.write(TOO_SMALL)
         code, printed = self.run_cli("check", "test_beast")
@@ -140,7 +154,7 @@ class Cli(unittest.TestCase):
 
         def unreduced(build):
             made = fake_reduce(build)
-            return reduce.Reduced(made.pieces, made.far_sleep, as_mesh(build.far_stand))
+            return replace(made, far_stand=as_mesh(build.far_stand))
 
         self.reduce.side_effect = unreduced
         code, printed = self.run_cli("check", "test_beast")
@@ -201,6 +215,7 @@ class Cli(unittest.TestCase):
                 self.assertTrue(np.array_equal(kept.pieces[name].positions, made.pieces[name].positions), name)
             self.assertTrue(np.array_equal(kept.far_sleep.positions, made.far_sleep.positions))
             self.assertTrue(np.array_equal(kept.far_stand.triangles, made.far_stand.triangles))
+            self.assertTrue(np.array_equal(kept.sleep_body.positions, made.sleep_body.positions))
             stored = json.loads((folder / "identity.json").read_text(encoding="utf-8"))
             self.assertEqual(stored["style"], checks.STYLE)
             # And which meshes they are, whatever the bytes of the file they are kept in.
@@ -222,11 +237,10 @@ class Cli(unittest.TestCase):
         self.reduce.assert_not_called()
         run.assert_called_once()
         self.assertEqual(run.call_args.args[0].name, "bpy_export.py")
-        names = [*PIECES, "FarSleep", "FarStand"]
-        self.assertEqual(self.handed["names"].tolist(), names)
+        self.assertEqual(self.handed["names"].tolist(), MESHES)
         # Only what the script reads: where every corner is, its colour and its triangle.
         fields = ("positions", "colors", "triangles")
-        self.assertEqual(sorted(self.handed), sorted(["names", *[f"{name}/{field}" for name in names for field in fields]]))
+        self.assertEqual(sorted(self.handed), sorted(["names", *[f"{name}/{field}" for name in MESHES for field in fields]]))
         self.assertEqual(len(self.handed["Head/triangles"]), 2)
         # A piece goes where it stands: from its pivot, [0.0, 1.3, -1.0] for the head.
         at = short.positions + np.array([0.0, 1.3, -1.0], dtype=np.float32)
@@ -235,6 +249,8 @@ class Cli(unittest.TestCase):
         # The far meshes, either side of it: twice its width away.
         self.assertTrue(np.allclose(self.handed["FarSleep/positions"], kept.far_sleep.positions + np.float32([4, 0, 0])))
         self.assertTrue(np.allclose(self.handed["FarStand/positions"], kept.far_stand.positions - np.float32([4, 0, 0])))
+        # The sleeping body, behind it: twice its length away.
+        self.assertTrue(np.allclose(self.handed["SleepBody/positions"], kept.sleep_body.positions + np.float32([0, 0, 6])))
         self.assertIn("test_beast.glb", printed)
 
     def test_export_refuses_without_approved_meshes(self):
@@ -296,12 +312,13 @@ class Cli(unittest.TestCase):
         upload = self.root / "out" / "test_beast" / "upload"
         self.assertEqual([path.name for path in upload.iterdir()], ["test_beast.glb"])
         document, meshes, triangles = read_glb(upload / "test_beast.glb")
-        self.assertEqual(sorted(meshes), sorted([*PIECES, "FarSleep", "FarStand"]))
+        self.assertEqual(sorted(meshes), sorted(MESHES))
         self.assertNotIn("images", document)
         self.assertNotIn("textures", document)
         approved = reduce.load(self.root / "approved" / "test_beast" / reduce.FILE)
         counts = {**{name: len(built.triangles) for name, built in approved.pieces.items()},
-                  "FarSleep": len(approved.far_sleep.triangles), "FarStand": len(approved.far_stand.triangles)}  # fmt: skip
+                  "FarSleep": len(approved.far_sleep.triangles), "FarStand": len(approved.far_stand.triangles),
+                  "SleepBody": len(approved.sleep_body.triangles)}  # fmt: skip
         for name, written in meshes.items():
             self.assertEqual(sorted(written), ["COLOR_0", "NORMAL", "POSITION"], name)
             # The faces arrive flat (trial P4): every triangle of the approved mesh is in the
@@ -327,6 +344,29 @@ class Cli(unittest.TestCase):
         self.assertGreater(meshes["LegFL"]["POSITION"][:, 0].min(), 0.0)
         self.assertLess(meshes["LegFR"]["POSITION"][:, 0].max(), 0.0)
         self.assertAlmostEqual(meshes["Body"]["POSITION"][:, 1].max(), 1.8, delta=0.2)
+
+    @unittest.skipUnless(blender_available(), "needs Blender")
+    def test_the_glb_carries_the_sleeping_body_and_its_glow(self):
+        self.write(glowing(text=ASLEEP))
+        self.approve_a_preview()
+        code, printed = self.run_cli("export", "test_beast")
+        self.assertEqual(code, 0, printed)
+        _, meshes, triangles = read_glb(self.root / "out" / "test_beast" / "upload" / "test_beast.glb")
+        self.assertEqual(sorted(meshes), sorted([*MESHES, "Spark", "SleepGlow"]))
+        approved = reduce.load(self.root / "approved" / "test_beast" / reduce.FILE)
+        behind = np.array([0.0, 0.0, 6.0])  # twice its length
+        for name, kept in (("SleepBody", approved.sleep_body), ("SleepGlow", approved.sleep_glow)):
+            corners, written = triangles[name], meshes[name]["POSITION"]
+            self.assertEqual(len(corners), len(kept.triangles), name)
+            self.assertEqual(len(np.unique(corners)), 3 * len(kept.triangles), name)
+            # Both moved alike, so the glow is where it was on the body. The file is half a turn
+            # about the vertical axis: (x, y, z) is there as (-x, y, -z).
+            at = (kept.positions + behind) * [-1.0, 1.0, -1.0]
+            self.assertTrue(np.allclose(written.min(axis=0), at.min(axis=0), atol=1e-4), name)
+            self.assertTrue(np.allclose(written.max(axis=0), at.max(axis=0), atol=1e-4), name)
+            # And clear of everything that stands, and of the two far meshes.
+            for other in [*PIECES, "Spark", "FarSleep", "FarStand"]:
+                self.assertLess(written[:, 2].max(), meshes[other]["POSITION"][:, 2].min(), f"{name}, {other}")
 
     def test_nothing_is_painted_with_problems(self):
         self.write(TOO_SMALL)
@@ -373,6 +413,21 @@ class Cli(unittest.TestCase):
         self.assertOneLine(printed)
         self.assertIn("reduced.npz", printed)
         self.assertFalse((self.root / "approved").exists())
+
+    def test_approve_refuses_a_creature_without_a_sleeping_body(self):
+        # An approval of before, which stays as it is.
+        self.approve_a_preview()
+        approved = self.root / "approved" / "test_beast"
+        before = {path.name: path.read_bytes() for path in approved.iterdir()}
+        self.write(VALID)
+        with mock.patch.object(preview, "render", side_effect=self.fake_render):
+            self.assertEqual(self.run_cli("preview", "test_beast")[0], 0)
+        code, printed = self.run_cli("approve", "test_beast")
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            printed.strip(), "test_beast has no sleeping body: write its `[asleep]` and paint it again"
+        )
+        self.assertEqual({path.name: path.read_bytes() for path in approved.iterdir()}, before)
 
     def test_approve_refuses_a_silhouette(self):
         with mock.patch.object(preview, "render", side_effect=self.fake_render):
@@ -479,6 +534,34 @@ class Cli(unittest.TestCase):
         said = {key: kept[key] for key in ("identity", "reduced")}
         assets.write_text(json.dumps(said), encoding="utf-8")
         self.assertIn("Body, Head", self.refused_luau())
+
+    def test_luau_refuses_assets_without_the_sleeping_body(self):
+        self.approve_a_preview()
+        self.write_assets(without="SleepBody")
+        printed = self.refused_luau()
+        self.assertIn("assets.json", printed)
+        self.assertIn("no mesh id for SleepBody:", printed)
+
+    def test_luau_refuses_assets_without_the_sleeping_glow(self):
+        self.write(glowing(text=ASLEEP))
+        self.approve_a_preview()
+        self.write_assets(also=("Spark",))
+        printed = self.refused_luau()
+        self.assertIn("assets.json", printed)
+        self.assertIn("no mesh id for SleepGlow:", printed)
+        self.write_assets(also=("Spark", "SleepGlow"))
+        with mock.patch.object(cli, "format_luau"):
+            code, printed = self.run_cli("luau", "test_beast")
+        self.assertEqual(code, 0, printed)
+        self.assertRegex((self.game / "TestBeast.luau").read_text(encoding="utf-8"), r'GlowMeshId = "rbxassetid://\d+"')
+
+    def test_luau_asks_no_sleeping_glow_of_a_creature_that_does_not_glow(self):
+        self.approve_a_preview()
+        self.write_assets()
+        with mock.patch.object(cli, "format_luau"):
+            code, printed = self.run_cli("luau", "test_beast")
+        self.assertEqual(code, 0, printed)
+        self.assertIn('GlowMeshId = ""', (self.game / "TestBeast.luau").read_text(encoding="utf-8"))
 
     def test_luau_says_that_the_assets_are_not_json(self):
         self.approve_a_preview()

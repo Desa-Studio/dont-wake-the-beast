@@ -6,12 +6,16 @@ import numpy as np
 
 from gen import luau, mesh, pipeline
 
-from .helpers import ASLEEP, fake_reduce, glowing, quadruped
+from .helpers import ASLEEP, VALID, fake_reduce, glowing, quadruped
 
 
 def assets_of(built) -> dict:
     meshes = {piece.name: f"rbxassetid://{100 + index}" for index, piece in enumerate(built.pieces)}
     meshes.update(FarSleep="rbxassetid://900", FarStand="rbxassetid://901")
+    if built.lying is not None:
+        meshes["SleepBody"] = "rbxassetid://902"
+        if built.lying.glow is not None:
+            meshes["SleepGlow"] = "rbxassetid://903"
     return {"meshes": meshes}
 
 
@@ -38,6 +42,11 @@ class Numbers(unittest.TestCase):
 
     def test_tracks_keep_one_decimal_for_degrees_and_three_for_studs(self):
         self.assertEqual(luau.key(np.array([12.34, 0.0, -5.06, 0.01234, 0.0, -1.5])), "12.3, 0, -5.1, 0.012, 0, -1.5")
+
+
+def asleep_of(text: str) -> str:
+    """The field `Asleep` of a module, as it is written."""
+    return text[text.index("\tAsleep = table.freeze({") : text.index("\n\t}),\n})") + len("\n\t}),")]
 
 
 class Module(unittest.TestCase):
@@ -84,7 +93,10 @@ class Module(unittest.TestCase):
         # A creature with a sleeping body sleeps without clips of bones.
         text = module_of(pipeline.build(quadruped(ASLEEP)))
         self.assertEqual(named(text), ["Awake", "Idle", "Walk", "Run"])
-        for left in ("Sleep = ", "Stir = ", "SLEEP_", "STIR_"):
+        animated = text[text.index("local CLIPS") : text.index("table.freeze(CLIPS)")]
+        for left in ("Sleep", "Stir"):
+            self.assertNotIn(left, animated)
+        for left in ("SLEEP_", "STIR_"):
             self.assertNotIn(left, text)
 
     def test_a_piece_carries_how_bright_it_glows(self):
@@ -133,6 +145,98 @@ class Module(unittest.TestCase):
         self.assertTrue(index.startswith("--!strict\n"))
         self.assertIn("\tmeadow_common = require(script.MeadowCommon),\n\tswamp_rare = require(script.SwampRare),", index)
         self.assertEqual(luau.module_name("meadow_common"), "MeadowCommon")
+
+
+class Sleeping(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.built = pipeline.build(quadruped(ASLEEP))
+        cls.lit = pipeline.build(quadruped(glowing("glow_level = 0.5", ASLEEP)))
+
+    def test_a_creature_with_a_sleeping_body_says_it(self):
+        # A body and a glow whose boxes no shell of the build has.
+        body = triangle((-1, 0, -3), (1, 0, -3), (0, 0.5, 4))
+        glow = triangle((0, 1, 0), (1, 1, 0), (0, 3, 4))
+        made = replace(fake_reduce(self.lit), sleep_body=body, sleep_glow=glow)
+        text = luau.data_module(self.lit, made, assets_of(self.lit))
+        said = asleep_of(text)
+        self.assertIn('\t\tMeshId = "rbxassetid://902",', said)
+        self.assertIn("\t\tOffset = Vector3.new(0, 0.25, 0.5),\n\t\tSize = Vector3.new(2, 0.5, 7),", said)
+        self.assertIn('\t\tGlowMeshId = "rbxassetid://903",', said)
+        self.assertIn("\t\tGlowOffset = Vector3.new(0.5, 2, 2),\n\t\tGlowSize = Vector3.new(1, 2, 4),", said)
+        self.assertIn("\t\tBreaths = BREATHS,", said)
+        # Every field of the type `Creature.Asleep`, and no other.
+        fields = ["MeshId", "Offset", "Size", "GlowMeshId", "GlowOffset", "GlowSize", "GlowLevel", "Snout", "Breaths"]
+        self.assertEqual(re.findall(r"^\t\t(\w+) = ", said, re.MULTILINE), fields)
+        # A record is frozen where it is written, and the dictionary by its name.
+        self.assertIn("table.freeze(BREATHS)\n", text)
+        self.assertLess(text.index("table.freeze(BREATHS)"), text.index("Breaths = BREATHS"))
+
+    def test_its_breaths_are_the_ones_of_the_build(self):
+        text = module_of(self.built)
+        block = text[text.index("local BREATHS: { [string]: Creature.Breath } = {") : text.index("table.freeze(BREATHS)")]
+        said = {
+            name: dict(re.findall(r"(\w+) = ([\d.]+)", fields))
+            for name, fields in re.findall(r"^\t(\w+) = table\.freeze\(\{ (.*) \}\),$", block, re.MULTILINE)
+        }
+        self.assertEqual(list(said), ["Sleep", "Stir"])
+        for name, breath in self.built.breaths.items():
+            wanted = {"Seconds": breath.seconds, "Inhale": breath.inhale, "Taller": breath.taller,
+                      "Wider": breath.wider, "Bubble": breath.bubble}  # fmt: skip
+            # Whole: a share of a few thousandths is not rounded to the thousandth of a stud.
+            self.assertEqual({field: float(value) for field, value in said[name].items()}, wanted, name)
+        self.assertEqual((said["Stir"]["Taller"], said["Stir"]["Wider"]), ("0.0125", "0.0075"))
+
+    def test_the_sleeping_snout_is_where_the_posture_puts_it(self):
+        snout = self.built.lying.snout
+        self.assertNotEqual(luau._vector(snout), luau._vector(self.built.fiche.points["snout"][1]))
+        self.assertIn(f"\t\tSnout = {luau._vector(snout)},", asleep_of(module_of(self.built)))
+        # One without a snout blows no bubble, and says the origin as awake.
+        start, end = ASLEEP.index("[points.snout]"), ASLEEP.index("[asleep]")
+        without = pipeline.build(quadruped(ASLEEP[:start] + ASLEEP[end:]))
+        self.assertIn("\t\tSnout = Vector3.new(0, 0, 0),", asleep_of(module_of(without)))
+
+    def test_the_sleeping_glow_is_as_bright_as_its_brightest_bone(self):
+        self.assertIn("\t\tGlowLevel = 0.5,", asleep_of(module_of(self.lit)))
+
+        def level(*levels: tuple[str, float]) -> str:
+            """What it says with one more glowing bone, and these levels."""
+            tail = replace(self.lit.fiche.bones[-1], name="Tail")
+            eyes = replace(tail, name="Eyes")
+            fiche = replace(self.lit.fiche, bones=(*self.lit.fiche.bones, tail, eyes), glow_level=dict(levels))
+            said = asleep_of(module_of(replace(self.lit, fiche=fiche)))
+            return re.search(r"GlowLevel = (.*),", said).group(1)
+
+        self.assertEqual(level(("Spark", 0.25), ("Tail", 0.75), ("Eyes", 0.5)), "0.75")
+        # One that says no level is drawn at 1.
+        self.assertEqual(level(("Spark", 0.25), ("Eyes", 0.5)), "1")
+        # The eyes are shut: they are not in that mesh, however bright they are awake.
+        self.assertEqual(level(("Spark", 0.25), ("Tail", 0.5), ("Eyes", 1.0)), "0.5")
+
+    def test_a_sleeping_body_that_does_not_glow_has_an_empty_glow_id(self):
+        assets = assets_of(self.built)
+        # Whatever is left there of when something of it glowed.
+        assets["meshes"]["SleepGlow"] = "rbxassetid://7"
+        said = asleep_of(module_of(self.built, assets))
+        self.assertIn(
+            '\t\tGlowMeshId = "",\n\t\tGlowOffset = Vector3.new(0, 0, 0),\n'
+            "\t\tGlowSize = Vector3.new(0, 0, 0),\n\t\tGlowLevel = 0,",
+            said,
+        )
+
+    def test_a_sleeping_body_without_its_mesh_id_is_named(self):
+        for name in ("SleepBody", "SleepGlow"):
+            assets = assets_of(self.lit)
+            del assets["meshes"][name]
+            with self.assertRaises(KeyError) as raised:
+                module_of(self.lit, assets)
+            self.assertIn(name, str(raised.exception))
+
+    def test_a_creature_without_a_sleeping_body_has_the_module_it_had(self):
+        text = module_of(pipeline.build(quadruped(VALID)))
+        for left in ("Asleep", "BREATHS", "Breath", "SleepBody", "SleepGlow"):
+            self.assertNotIn(left, text)
+        self.assertTrue(text.endswith("\tPieces = PIECES,\n\tClips = CLIPS,\n})\n\nreturn TestBeast\n"))
 
 
 if __name__ == "__main__":

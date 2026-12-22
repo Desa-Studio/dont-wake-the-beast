@@ -5,6 +5,9 @@ paint keep the meshes they painted beside the pictures. `approve` copies them wi
 `export` and `luau` work with the approved ones: what is uploaded is what was approved, triangle
 by triangle (decision D112). The ids `luau` writes are those of the approved meshes and of no
 others (decision D117).
+
+A creature is approved with its sleeping body (decision D119): `check` says that a fiche has none
+yet, and `approve` refuses it.
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce
+from . import asleep, blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
@@ -111,6 +114,10 @@ def _assets(path: Path, build: pipeline.Build, identity: str, reduced: str) -> d
         raise Refused(f'{path} has a "texture", and a low poly creature has no texture: remove that key')
     meshes = assets.get("meshes")
     wanted = [*(piece.name for piece in build.pieces), luau.FAR_SLEEP, luau.FAR_STAND]
+    if build.lying is not None:
+        wanted.append(asleep.BODY)
+        if build.lying.glow is not None:
+            wanted.append(asleep.GLOW)
     missing = [name for name in wanted if not isinstance(meshes, dict) or name not in meshes]
     if missing:
         raise Refused(f"{path} has no mesh id for {', '.join(missing)}: upload them and write their ids there")
@@ -122,7 +129,8 @@ def _assets(path: Path, build: pipeline.Build, identity: str, reduced: str) -> d
 
 
 def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path) -> Path:
-    """The .glb to upload: every piece where it stands, and the two far meshes beside them.
+    """The .glb to upload: every piece where it stands, the two far meshes beside them, and the
+    sleeping body with its glow behind them, when there is one.
 
     The meshes go to Blender as they are, three corners of its own for every triangle, so the
     faces are flat in the file too.
@@ -135,6 +143,10 @@ def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path) -> Pat
     }
     meshes[luau.FAR_SLEEP] = (reduced.far_sleep, aside)
     meshes[luau.FAR_STAND] = (reduced.far_stand, -aside)
+    behind = np.array([0.0, 0.0, 2.0 * build.fiche.size[2]], dtype=np.float32)
+    for name, made in ((asleep.BODY, reduced.sleep_body), (asleep.GLOW, reduced.sleep_glow)):
+        if made is not None:
+            meshes[name] = (made, behind)
     # What bpy_export.py reads of a mesh, and nothing else.
     arrays: dict[str, np.ndarray] = {"names": np.asarray(list(meshes))}
     for name, (built, shift) in meshes.items():
@@ -186,6 +198,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     last = None
     try:
         if args.command == "approve":
+            if build.lying is None:
+                raise Refused(f"{creature} has no sleeping body: write its `[asleep]` and paint it again")
             versions = _versions(out)
             last = out / f"v{versions[-1]:02d}" if versions else None
             if last is None or not (last / "portrait.png").is_file():
@@ -228,6 +242,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         print(f"{creature}: {problem.rule}: {problem.message}")
 
     if args.command == "check":
+        if build.lying is None:
+            print(f"{creature} has no sleeping body yet: it needs its `[asleep]` before it is approved")
         changed, pending = checks.regressions(root / "approved", root / "fichas") if args.all else ([], [])
         for other in changed:
             print(f"{other} is no longer what was approved: its fiche or the generator changed")

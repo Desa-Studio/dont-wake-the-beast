@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gen import fiche
+from gen import asleep, fiche
 
 from .helpers import ASLEEP, VALID, glowing
 
@@ -410,6 +410,16 @@ class Refuse(unittest.TestCase):
             self.assertEqual([joint.name for joint in sided.asleep.joints][-2:], ["GroundL", "GroundR"])
         with self.subTest("a fiche without a sculpting skeleton is not sculpted on a ground"):
             self.assertEqual(load_text(swap(VALID, 'name = "torso"\n', 'name = "Ground"\n')).volumes[0].name, "Ground")
+
+    def test_no_bone_takes_the_name_of_a_sleeping_mesh(self):
+        # They are pieces beside the others in the sheet, in the .glb and in assets.json.
+        for name in (asleep.BODY, asleep.GLOW):
+            bone = f'[[bone]]\nname = "{name}"\nparent = "Body"\npivot = [0.0, 1.2, 1.0]\n\n[[volume]]'
+            for text in (VALID, ASLEEP):
+                with self.subTest(name, asleep="[asleep]" in text):
+                    error = self.refused(text.replace("[[volume]]", bone, 1))
+                    self.assertEqual(error.field, "bone[4].name")
+                    self.assertIn(name, str(error))
 
     def test_a_volume_without_its_joint_is_named(self):
         error = self.refused(swap(ASLEEP, 'name = "torso"\nasleep = "Trunk"\n', 'name = "torso"\n'))

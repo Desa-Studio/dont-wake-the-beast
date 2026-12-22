@@ -6,13 +6,14 @@ from typing import Sequence
 
 import numpy as np
 
-from . import clips
+from . import asleep, clips
+from .fiche import EYES, Fiche
 from .mesh import Mesh
 from .pipeline import Build
 from .reduce import Reduced
 
 FAR_SLEEP, FAR_STAND = "FarSleep", "FarStand"
-DEGREES, STUDS = 1, 3  # decimals kept
+DEGREES, STUDS, SHARE = 1, 3, 4  # decimals kept: a breath grows by shares as small as 0.0075
 
 
 def module_name(creature_id: str) -> str:
@@ -49,18 +50,52 @@ def _mesh_id(assets: dict, name: str) -> str:
     return assets["meshes"][name]
 
 
+def _sleep_glow_level(fiche: Fiche) -> float:
+    """How bright the glow of the sleeping body is drawn: as its brightest bone.
+
+    That glow is one mesh, whatever bones it comes from. The eyes are shut, so they do not count.
+    """
+    return max(fiche.glow_level.get(bone.name, 1.0) for bone in fiche.bones if bone.glow and bone.name != EYES)
+
+
+def _asleep(build: Build, reduced: Reduced, assets: dict) -> list[str]:
+    """The field `Asleep` of a creature with a sleeping body: its meshes, its snout and its breaths."""
+    middle, size = _box(reduced.sleep_body)
+    glow_id, glow_middle, glow_size, level = "", np.zeros(3), np.zeros(3), 0.0
+    if reduced.sleep_glow is not None:
+        glow_id, level = _mesh_id(assets, asleep.GLOW), _sleep_glow_level(build.fiche)
+        glow_middle, glow_size = _box(reduced.sleep_glow)
+    # Without a snout there is no bubble either (`clips.breaths`): any place will do.
+    snout = build.lying.snout or (0.0, 0.0, 0.0)
+    return [
+        "\tAsleep = table.freeze({",
+        f'\t\tMeshId = "{_mesh_id(assets, asleep.BODY)}",',
+        f"\t\tOffset = {_vector(middle)},",
+        f"\t\tSize = {_vector(size)},",
+        f'\t\tGlowMeshId = "{glow_id}",',
+        f"\t\tGlowOffset = {_vector(glow_middle)},",
+        f"\t\tGlowSize = {_vector(glow_size)},",
+        f"\t\tGlowLevel = {number(level, 2)},",
+        f"\t\tSnout = {_vector(snout)},",
+        "\t\tBreaths = BREATHS,",
+        "\t}),",
+    ]
+
+
 def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
     """The text of src/shared/Config/Creatures/<Name>.luau for a creature and its uploaded meshes.
 
     `reduced` are the meshes that were uploaded, and `assets` what they are in Roblox:
-    {"meshes": {piece name, FarSleep and FarStand: id}}. The file the command reads them from
+    {"meshes": {piece name, FarSleep and FarStand: id}}, and with a sleeping body those of
+    `asleep.BODY` and, when something of it glows, `asleep.GLOW`. The file the command reads them from
     also says what they are of: the "identity" of the approved creature and the digest of its
     meshes, "reduced". A low poly creature has no texture: its TextureId is empty, whatever
     else `assets` says.
 
     A mesh part in Roblox has its origin at the middle of its box, so every piece says where
-    that middle is from its bone's pivot, and every far mesh where it is from the creature's
-    origin on the ground.
+    that middle is from its bone's pivot, and every far mesh and the sleeping body where it is
+    from the creature's origin on the ground. A creature without a sleeping body has no field
+    `Asleep`.
     """
     fiche = build.fiche
     name = module_name(fiche.id)
@@ -125,6 +160,13 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
         entries.append(f"\t\tBubble = {upper}_BUBBLE,")
         entries.append("\t}),")
     declare("CLIPS", "{ [string]: Creature.Clip }", entries)
+    if build.lying is not None:
+        declare("BREATHS", "{ [string]: Creature.Breath }", [
+            f"\t{breath_name} = table.freeze({{ Seconds = {number(breath.seconds, STUDS)}, "
+            f"Inhale = {number(breath.inhale, STUDS)}, Taller = {number(breath.taller, SHARE)}, "
+            f"Wider = {number(breath.wider, SHARE)}, Bubble = {number(breath.bubble, STUDS)} }}),"
+            for breath_name, breath in build.breaths.items()
+        ])  # fmt: skip
 
     lines += [
         f"local {name}: Creature.Creature = table.freeze({{",
@@ -144,6 +186,7 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
         "\tBones = BONES,",
         "\tPieces = PIECES,",
         "\tClips = CLIPS,",
+        *(_asleep(build, reduced, assets) if build.lying is not None else []),
         "})",
         "",
         f"return {name}",
