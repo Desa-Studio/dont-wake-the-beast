@@ -83,6 +83,7 @@ describe("The tag of the VIP pass", function()
 	it("takes the tag away with the pass", function()
 		ownVip(A)
 		local player = enter(A, 0)
+		expect(h.chatTags[player]).toBe("VIP")
 
 		h.marketplace:own(A, "Vip", false)
 		ServerHarness.step(h, ShopConfig.PassCheckSeconds)
