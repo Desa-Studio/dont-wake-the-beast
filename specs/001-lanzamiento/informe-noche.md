@@ -60,7 +60,11 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **En marcha del sprint 6:** Second Chance (R001-T077), pase VIP (R001-T078), y sus botones con las flechas y textos del
   tutorial (R001-T108).
 - **Bestias abrazadas** en vez de flotando delante (R001-T113): en marcha.
-- **Cierre del sprint 5** (R001-T070): un agente juega el recorrido completo, también con dos jugadores.
+- **Cierre del sprint 5** (R001-T070). Jugado de principio a fin con teclado, ratón y toques, sin teletransportes: jugador
+  nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
+  otro en tableta. Seis fallos arreglados (abajo), en revisión. No se puede cerrar del todo sin ti: faltan los ensayos en
+  el lugar de pruebas, un teléfono real y ocho jugadores.
+- **Cimientos del sprint 7** (R001-T087): colección, tamaños, ajustes y perfil versión 6. Empezados.
 - **Mutaciones** (R002-T021): solo el generador y sus láminas a color; el juego, después.
 
 ## Lo que decidí por ti
@@ -81,6 +85,16 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Fallos encontrados
 
+- **No se podía vender ninguna bestia:** el botón de `My Pen` quedaba fuera de la pantalla desde el sprint 3, igual que las
+  listas de lo que pierdes y conservas al renacer. Arreglado.
+- **Una bestia dormida frenaba el carro como un ancla.** Arreglado: el carro la atraviesa; andando se la rodea.
+- **Un solo toque vendía una Legendary** con el corral lleno. Ahora pide confirmar.
+- **El carro se enganchaba** en un escalón entre dos parcelas, y la pila de monedas tapaba su número. Arreglado.
+- **Sin arreglar todavía** (repartido en el plan del sprint 7):
+  - En teléfono, `Park cart` está donde descansa el pulgar izquierdo y corta el movimiento.
+  - Un carro lleno en Canyon casi nunca llega a casa sin mejoras.
+  - Capturar, entregar o perder una bestia no se celebra ni se siente.
+  - Un niño no sabe por qué una bestia le ha notado, ni que esperar a que se repare el carro es gratis.
 - **Las mejoras `Cage` y `Suspension` no se podían comprar nunca:** la pantalla creía siempre que no tenías
   carro. Arreglado.
 - **En teléfono, los contadores tapaban `Calm` y `Sprint`.** Arreglado.
@@ -125,4 +139,5 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Siguiente paso
 
-Cerrar el sprint 5 (R001-T070) y montar la tienda (R001-T076). Última puerta completa de la rama: 1.708 pruebas en verde.
+Terminar la tienda y sus botones (R001-T076, R001-T077, R001-T108), jugar el cierre del sprint 6 (R001-T084) y seguir con
+el sprint 7. Última puerta completa de la rama: 1.738 pruebas en verde.
