@@ -12,7 +12,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   verlo en Studio.
 - **Bestia Legendary** (R001-T067). Aparece una cada 10 a 15 minutos y un cartel dorado lo anuncia a todos.
   Puerta completa con 1.241 pruebas, revisión en verde y cartel visto en Studio en teléfono, tableta y
-  PC. **El cartel aún no sale en el juego real:** le falta la pieza de la compra de biomas (R001-T065).
+  PC. Ya sale en el juego.
 - **Canyon** (R001-T066) y **carros cuarto y quinto** (R001-T068). Tercer bioma con 24 rocas, barro, cuatro
   bestias salvajes que embisten y sus cuatro especies. Jugado en Studio con un cliente: choque con roca,
   embestida y barro con carga. Puerta completa con 1.272 pruebas y revisión en verde. Sin medir con ocho
@@ -22,6 +22,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   cuadrados y ya nada se tapa. Puerta completa con 1.329 pruebas y 21 capturas en teléfono, tableta y PC;
   las escenas se montaron con un guion, no en un viaje jugado. La revisión
   pidió tres arreglos (doble toque, bebida sobre captura y `Calm` en rojo); hechos y aprobados.
+- **Compra de biomas** (R001-T065). Jugado en Studio: `Unlock` cobra 40.000, el muro se deshace, se entra en
+  Swamp, se captura y se entrega. No deja capturar en un bioma cerrado, y dice cuánto te falta. Puerta
+  completa con 1.370 pruebas y 17 capturas; revisión en curso.
 - **Guardas al publicar** (R001-T118): publicar se niega si el proyecto lleva pruebas dentro, permite ejecutar
   código suelto o, en producción, si a un producto le falta su identificador. No se publicó nada.
 - **Plan del sprint 7** (R001-T085): escrito, revisado, corregido y subido a Linear (DESA-328 a DESA-341 y
@@ -31,7 +34,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## A medias
 
-- Compra de biomas (R001-T065): `Unlock` todavía no hace nada.
+- Balance de biomas y carros (R001-T107) y contratos del sprint 6 (R001-T073).
 - Aspecto de los biomas, las especies sin modelo y los carros (R001-T069): hoy el suelo es liso, las rocas
   son cubos y las especies nuevas, bloques verdes iguales.
 - Dandy Dozer (R002-T045) y Thundernap (R002-T025) en low poly, para que las juzgues a color.
@@ -68,6 +71,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Lo que necesita algo tuyo
 
+- Correr el ensayo del guardado nuevo (D79, y antes D64 y D74) en el lugar de pruebas: está escrito, pero esta
+  noche no podía tocar ese lugar. **Hasta entonces no publiques esta rama ahí.**
+- Escuchar el sonido de abrir un bioma: es de la tienda de Roblox y nadie lo ha oído.
 - Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
 - Subir imágenes: carro, los tres biomas, Legendary, captura, tienda, ajustes e índice. Mientras tanto se
