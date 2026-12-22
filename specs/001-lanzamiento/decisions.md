@@ -47,6 +47,10 @@ del 2026-12-11.
   carro, biomas y barreras, perfil versión 4, obstáculos, especies y `Legendary`, y ritmo.
 - **D83** sale de la spec 002 (2026-12-13): el usuario abre el generador de criaturas y pone en
   pausa el trabajo de bestias de esta spec. Modifica D17.
+- **D85 a D94** son decisiones provisionales del plan del sprint 6
+  ([plan-s6.md](plan-s6.md#decisiones-de-este-plan)), tomadas de noche el 2026-12-22 sin el usuario
+  (R001-T071): tienda, recibos, pases, precios, ventana de escape, tutorial, analítica, perfil
+  versión 5, compras de prueba y reparto. Esperan su visto bueno.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1341,3 +1345,137 @@ del jugador. Las reglas concretas son del constructor.
   punto al siguiente en 0,25 s, así que va unos 3 studs por detrás. La marca `!` cuelga del dibujo.
 - **Coste si es un error:** durante ese segundo quieta es más fácil de capturar para los demás; se
   corrige con `LooseRiseSeconds`, que no puede bajar de lo que dura el gesto de levantarse.
+
+## D85 · La tienda trabaja por claves, y lo que no tiene identificador dice «Coming soon»
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor del plan del
+sprint 6 ([plan-s6.md](plan-s6.md#tienda-configshop)). Aplica D15 y D25; cambia la ficha de R001-T074.
+
+- **Regla:** el código nombra cada pase y producto por su clave (`SpeedX2`, `DoubleCoins`); solo
+  `Infra/Marketplace.luau` sabe su identificador de Roblox. Un `Id` a 0 quiere decir que no está a la
+  venta: el servidor arranca, el panel dice `Coming soon` y no hay botón que pulsar.
+- **Regla:** el cliente pide (`BuyProduct`, `BuyPass`, `SecondChanceRequest`); el servidor comprueba
+  si puede comprarse y abre él el aviso de Roblox. Un aviso a la vez por jugador.
+- **Motivo:** los pases reales no se pueden crear sin el usuario, y un botón que falla es peor que uno
+  que no está. Que producción no salga con identificadores a 0 lo comprueba R001-T086.
+- **Coste si es un error:** exigir los identificadores es una comprobación en `Config/ValidateShop`.
+
+## D86 · Un recibo se entrega una vez y se confirma solo cuando quedó guardado
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Precisa la regla 7
+de «Datos y compras» de la guía.
+
+- **Regla:** si el perfil está cargando, el recibo espera. Roblox no repite un recibo por tiempo: solo
+  con otra compra o al volver a entrar, así que un `NotProcessedYet` inmediato dejaría al jugador sin
+  lo que pagó. Con el jugador ausente o la carga fallida, `NotProcessedYet`.
+- **Regla:** entregar y anotar el `PurchaseId` van juntos, sin esperas. Se responde `PurchaseGranted`
+  cuando los datos que el almacén dice haber guardado contienen ese identificador
+  (`Persistence.saveConfirmed`). Un recibo ya anotado no entrega nada: solo confirma.
+- **Regla:** nada pagado se pierde. `Calm Refill` con las cargas llenas e `Instant Repair` sin carro
+  roto pagan monedas (2 min de producción, 400 como mínimo) y se lo dicen al jugador. Un escalón cuyo
+  anterior falta queda pendiente en Roblox hasta que el jugador lo compre.
+- **Coste si es un error:** cada regla es una rama de `Shop/Receipts` o `Shop/Grants`.
+
+## D87 · Los pases se leen vivos y también cuentan para la ausencia
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Aplica la regla 8
+de la guía; cambia «exigen `Owned`» de la ficha de R001-T076.
+
+- **Regla:** vale `Active` de `GetPassOwnershipAsync`, que incluye a quien está en una prueba gratuita:
+  Roblox pide darle lo mismo que a un comprador, y aquí ningún beneficio de un pase se guarda. Se lee
+  al entrar, al comprar y cada 60 s; si una lectura falla, sigue lo último que se supo.
+- **Regla:** los factores se multiplican: `2x Coins` × `VIP` (×2,2), y escalera × `VIP` en la
+  caminadora. `Auto Collect` cobra cada 3 s.
+- **Regla:** si el pase se lee después de abrir el corral, lo producido en la ausencia se completa al
+  saberlo, una sola vez.
+- **Coste si es un error:** pasar a `Owned` es una palabra en `Infra/Marketplace.luau`.
+
+## D88 · Precios de partida en Robux y paquetes que crecen con el corral
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. La spec no da
+cifras: las propone el constructor y las aprueba el usuario (R001-T072).
+
+- **Regla:** `Speed` x2 99, x4 249, x8 599 y x16 1.299; `2x Coins` 299, `Auto Collect` 149, `VIP` 199;
+  monedas 49, 199 y 499; `Calm Refill` 19, `Instant Repair` 29 y `Second Chance` 39.
+- **Regla:** un paquete da los segundos de producción del corral de quien compra (5 min, 30 min y 2 h),
+  con mínimos de 1.000, 8.000 y 40.000. El panel enseña la cantidad exacta antes de comprar, y el
+  jugador recibe esa o más. No hay azar.
+- **Motivo:** la producción crece miles de veces entre el primer renacimiento y el décimo; una cantidad
+  fija sería un regalo al principio y nada al final.
+- **Coste si es un error:** números en `Config.Shop`; hacer fijos los paquetes es una línea de
+  `ShopRules.packCoins`.
+
+## D89 · La ventana de escape se abre solo si hay forma de salvar la bestia
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Sustituye a D32 y
+precisa «Escape» de la spec.
+
+- **Regla:** se abre como dice la spec, pero solo si `Second Chance` está a la venta. Con uno guardado
+  no hay ventana: se aplica en el acto. Sin nada de eso, el escape es inmediato, como en D32.
+- **Regla:** los 30 s se cuentan desde que se abrió. Si el jugador cierra el aviso sin comprar, la carga
+  queda suelta en ese momento.
+- **Regla:** mientras está abierta no hay tropiezos, `Calm`, entrega ni capturas con esa carga, y la
+  jaula de un carro no se rompe ni se rellena.
+- **Regla:** salvar sube a 50 las barras que estén por debajo; una bestia del carro dormida a 80 se
+  queda en 80. La spec dice «`Sleep` a 50», que en brazos es lo mismo.
+- **Coste si es un error:** condiciones de `Trip/Escape.luau`, cada una con su prueba.
+
+## D90 · El tutorial lo mueve el servidor con lo que ve
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Aplica D09 y D27;
+quita la acción `TutorialAdvance` de la ficha de R001-T073.
+
+- **Regla:** seis hechos que el servidor ya conoce: cargar, entregar, cobrar, llegar a 150 de `Speed`
+  (30 s de caminadora), entregar una `Rare` o mejor y comprar una mejora. El cliente no dice que
+  terminó un paso (invariante 1). Lo que el jugador ya hizo no se le vuelve a pedir.
+- **Regla:** el paso 5 señala la `Snorehorn`, que con 150 de `Speed` llega dormida. Enseña `Calm` y no
+  lo exige. Mientras no se entrega la primera, una `Common` cargada no baja de 15.
+- **Regla:** empieza cuando el jugador ve el juego (`Player.Presence`), no bloquea nada, y un perfil que
+  ya jugó antes de la versión 5 lo tiene por hecho.
+- **Coste si es un error:** hechos y textos en una tabla; exigir `Calm` es un hecho más.
+
+## D91 · Qué se mide y cómo no pasarse del límite
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** embudo de entrada de siete marcas: `Start` y los seis pasos, para ver cuántos no llegan ni
+  a la primera captura. Cada cambio de `Wallet` es un evento de economía, salvo los de `DevTools`; los
+  cobros se juntan cada 60 s. Eventos propios: `TripEnd`, `Breakout` y `Rebirth`.
+- **Motivo:** Roblox admite 120 + 20 por jugador llamadas por minuto, y la placa cobra dos veces por
+  segundo.
+- **Regla:** ningún evento lleva nombre ni identificador del jugador en sus campos. En Studio van al
+  registro local.
+- **Coste si es un error:** una tabla en `Rules/AnalyticsMap`.
+
+## D92 · Perfil versión 5
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor. Aplica D24 y D79.
+
+- **Regla:** añade `speedStep` (0 a 4), `secondChances`, `tutorialStep` (pasos cumplidos, 0 a 6) y
+  `purchaseIds` (los 300 últimos). La migración 4 → 5 pone cada uno solo si falta, y da por hecho el
+  tutorial a quien tenga bestias, monedas, `Speed` o renacimientos. Renacer conserva los cuatro.
+- **Regla:** ensayo en staging encadenado con D64, D74 y D79 (`trials/D92-migracion-perfil-v5.md`):
+  ninguna build con R001-T073 se publica allí antes de su paso 1, y después ninguna sin él.
+- **Coste si es un error:** el perfil cambia de versión y una vuelta atrás exige otra migración.
+
+## D93 · Las compras se prueban con un mercado simulado
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** donde existe `DevTools` (Studio y el universo de pruebas), lo que tiene `Id` 0 se vende de
+  mentira: el recibo falso recorre el mismo camino que uno real. Un atajo elige si la compra se hace,
+  se cancela, llega tarde o llega dos veces. Lo que tiene `Id` va siempre al mercado real.
+- **Motivo:** permite ver E10, E17 y E18 sin crear productos ni gastar.
+- **Coste si es un error:** una línea en `Main.server.luau`; en cualquier otro universo no se crea.
+
+## D94 · Reparto del sprint 6
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
+
+- **Regla:** ninguna tarea de código espera a los precios, los productos reales ni las subidas
+  (R001-T072, R001-T074 y R001-T083, del usuario). R001-T081 va antes que los recibos, que necesitan
+  saber si un guardado terminó. Dos tareas nuevas: R001-T108 (botón `Second Chance`, flecha e
+  indicaciones, que salen de R001-T082) y R001-T109 (compras de prueba).
+- **Regla:** el cierre anota como pendientes la compra real, el ensayo, el panel de analítica y el
+  teléfono; no los da por hechos.
+- **Coste si es un error:** ninguno en el código; es orden de trabajo.

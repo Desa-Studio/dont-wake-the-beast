@@ -1,6 +1,6 @@
 {
   "spec_id": "001-lanzamiento",
-  "version": 5,
+  "version": 6,
   "title": "Lanzamiento de Don't Wake the Beast!",
   "execution_policy": "Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus agentes; dentro de una línea, en orden de número. Dos tareas de líneas distintas que pueden correr a la vez no tocan los mismos archivos. Cada sprint abre con su plan detallado (plan-s<N>.md) y su tarea de contratos, y cierra con la definición de terminado de la guía. Una tarea con cut_block sale entera si el tiempo no alcanza, en el orden legendary, coleccion, vip, canyon, progresion-tardia (D28). Las tareas con owner usuario las hace el usuario. Push, merge y PR, solo cuando el desarrollador lo pide; publicar en producción, solo cuando el usuario lo pide.",
   "milestones": [
@@ -191,7 +191,9 @@
         "R001-T081",
         "R001-T082",
         "R001-T083",
-        "R001-T084"
+        "R001-T084",
+        "R001-T108",
+        "R001-T109"
       ],
       "release_gate_task": "R001-T084",
       "exit_criteria": [
@@ -4263,7 +4265,9 @@
       "cut_block": null,
       "scope": [
         "specs/001-lanzamiento/plan-s6.md",
-        "docs/precios.md"
+        "specs/001-lanzamiento/decisions.md",
+        "specs/001-lanzamiento/tasks.json",
+        "specs/001-lanzamiento/tasks.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4276,7 +4280,8 @@
         "plan-s6.md tiene, por cada tarea del sprint, sus archivos, sus interfaces y sus pasos con casillas",
         "Cada valor numérico viene de la spec o queda anotado como valor de partida en Config",
         "Los tres desarrolladores lo leyeron y el alcance del sprint queda fijado",
-        "Propuesta de precios en Robux de cada pase y producto escrita en docs/precios.md, con su razonamiento"
+        "Propuesta de precios en Robux de cada pase y producto en plan-s6.md, con su razonamiento; R001-T073 la lleva a docs/precios.md",
+        "Decisiones D85 a D94 escritas en decisions.md como provisionales"
       ],
       "verify": "Autorrevisión de writing-plans hecha: cobertura de la spec, pasos sin ambigüedad y nombres coherentes con los sprints anteriores",
       "scenario_ids": [],
@@ -4329,7 +4334,7 @@
       "id": "R001-T073",
       "milestone": "S6",
       "title": "Contratos del sprint 6: acciones, claves de estado, tipos y módulos",
-      "prompt": "Sigue la ficha de R001-T073 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T073 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
         "R001-T071"
       ],
@@ -4343,12 +4348,22 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "src/shared/Infra/Net/Actions.luau",
-        "src/shared/Infra/StateKeys.luau",
         "src/shared/Types/",
+        "src/shared/Config/",
+        "src/shared/Infra/",
+        "src/shared/Rules/ProfileRules.luau",
+        "src/server/Services/",
+        "src/server/CrossCutting/",
         "src/server/Main.server.luau",
+        "src/client/Controllers/",
+        "src/client/UI/",
         "src/client/Main.client.luau",
-        "src/client/UI/App.luau"
+        "docs/precios.md",
+        "tests/fakes/",
+        "tests/fixtures/ProfileV5.luau",
+        "tests/server/HarnessModules.luau",
+        "tests/server/ServerHarness.luau",
+        "tests/client/ClientHarness.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4358,14 +4373,15 @@
         ]
       },
       "acceptance": [
-        "Acciones SecondChanceRequest y TutorialAdvance declaradas",
-        "Claves de estado shop (escalón de Speed y pases), escape (ventana abierta y hasta cuándo) y tutorial",
-        "Tipo Profile con los campos del perfil versión 5; Config.Shop con la estructura de pases y productos y los identificadores a 0",
-        "Trip.setEscapeProtection(session, on) declarado en el esqueleto",
-        "Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin errores",
-        "ServerContext y ClientContext incluyen los módulos nuevos, tipados"
+        "Acciones BuyProduct, BuyPass y SecondChanceRequest declaradas; no existe TutorialAdvance (D90)",
+        "Claves de estado shop, escape y tutorial, con sus tipos en Types/Shop.luau y Types/Tutorial.luau",
+        "Perfil versión 5 entero: tipo, plantilla y migración 4 → 5; quien ya jugó tiene el tutorial por hecho (D92)",
+        "Config.Shop con pases, productos, paquetes y precios provisionales, y todos los Id a 0; el servidor arranca así",
+        "Trip.setEscapeProtection, holdsCage, rescue y refillCalm, y Carts.repairHere, setCage e isBroken declarados",
+        "Cada módulo y cada pantalla nuevos existen como esqueleto registrado, los dos Main cableados, y el juego se comporta como antes",
+        "docs/precios.md con la tabla provisional de plan-s6.md"
       ],
-      "verify": "`lune run tools/check` completo; Play en Studio sin errores en la consola",
+      "verify": "`lune run tools/check` completo en cada una de las tres entregas; Play en Studio sin errores, salvo los tres avisos esperados de acciones sin manejador",
       "scenario_ids": [],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -4377,7 +4393,7 @@
       "id": "R001-T074",
       "milestone": "S6",
       "title": "Crear los pases y productos en el universo de pruebas",
-      "prompt": "Sigue la ficha de R001-T074 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T074 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
         "R001-T072",
         "R001-T073"
@@ -4403,10 +4419,9 @@
         ]
       },
       "acceptance": [
-        "Pases 2x Coins y Auto Collect, y productos de los cuatro escalones de Speed, los tres paquetes de monedas, Calm Refill, Instant Repair y Second Chance, creados en el universo de pruebas con los precios de docs/precios.md",
-        "Las pruebas gratuitas de pases quedan desactivadas",
-        "Config.Shop tiene los identificadores del universo de pruebas; los de producción quedan a 0 hasta el sprint 7",
-        "Config.Validate falla el arranque si un identificador del entorno activo es 0"
+        "Pases 2x Coins, Auto Collect y VIP, y productos de los cuatro escalones de Speed, los tres paquetes de monedas, Calm Refill, Instant Repair y Second Chance, creados en el universo de pruebas con los precios aprobados de docs/precios.md",
+        "Las pruebas gratuitas de pases quedan desactivadas y ningún producto queda como Listed",
+        "Config.Shop tiene los identificadores del universo de pruebas; los de producción quedan a 0 hasta el sprint 7"
       ],
       "verify": "`lune run tools/check` completo; lista de pases y productos leída de vuelta del universo de pruebas",
       "scenario_ids": [],
@@ -4420,7 +4435,7 @@
       "id": "R001-T075",
       "milestone": "S6",
       "title": "ShopRules: escalera de Speed y multiplicadores",
-      "prompt": "Sigue la ficha de R001-T075 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T075 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
         "R001-T073"
       ],
@@ -4435,7 +4450,8 @@
       "cut_block": null,
       "scope": [
         "src/shared/Rules/ShopRules.luau",
-        "tests/shared/Rules/ShopRules.spec.luau"
+        "tests/shared/Rules/ShopRules.spec.luau",
+        "docs/balance.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4448,7 +4464,9 @@
         "canBuyStep(currentStep, step) es cierto solo para el escalón siguiente al que el jugador tiene: x2 sin nada, x4 con x2, x8 con x4 y x16 con x8",
         "speedMultiplier(step) devuelve 1, 2, 4, 8 o 16: vale el más alto comprado",
         "coinsMultiplier(has2x, hasVip) devuelve el factor de producción",
-        "Ninguna función de la tienda recibe ni devuelve un resultado al azar"
+        "Ninguna función de la tienda recibe ni devuelve un resultado al azar",
+        "packCoins da los segundos de producción del paquete, con su mínimo, en monedas enteras (D88)",
+        "remember conserva los 300 identificadores más recientes"
       ],
       "verify": "`lune run tools/check` completo",
       "scenario_ids": [
@@ -4464,9 +4482,10 @@
       "id": "R001-T076",
       "milestone": "S6",
       "title": "Compras: recibos sin duplicados y pases consultados en el servidor",
-      "prompt": "Sigue la ficha de R001-T076 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T076 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
-        "R001-T075"
+        "R001-T075",
+        "R001-T081"
       ],
       "status": "planned",
       "profile": "deep",
@@ -4478,10 +4497,17 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "src/server/Services/Shop.luau",
-        "src/server/Services/Pen.luau",
-        "tests/server/Services/Shop.spec.luau",
-        "tests/fakes/FakeMarketplace.luau"
+        "src/server/Services/Shop/",
+        "src/shared/Infra/Marketplace.luau",
+        "src/server/Services/Pen/init.luau",
+        "src/server/Services/Pen/Plate.luau",
+        "src/server/Services/Treadmill/init.luau",
+        "src/server/Services/Treadmill/Training.luau",
+        "src/server/Services/Carts/init.luau",
+        "src/server/Services/Carts/Repair.luau",
+        "src/server/Services/Trip/init.luau",
+        "src/server/Services/Trip/Calm.luau",
+        "tests/server/Services/Shop/"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4491,16 +4517,19 @@
         ]
       },
       "acceptance": [
-        "Un solo ProcessReceipt, con un manejador por producto",
-        "Concede y anota el PurchaseId en el perfil en el mismo bloque, guarda, y responde PurchaseGranted cuando el guardado termina",
-        "El mismo recibo procesado dos veces entrega una sola vez",
-        "Con el jugador ausente o el perfil sin cargar responde NotProcessedYet",
-        "Un recibo de un escalón de Speed cuyo anterior no está comprado no se concede ni se marca; el botón no se ofrece",
-        "Manejadores: paquetes de monedas por Wallet, Calm Refill, Instant Repair junto al jugador y escalones de Speed",
-        "2x Coins y Auto Collect se consultan con GetPassOwnershipAsync, exigen Owned y se aplican en tiempo de ejecución; con Auto Collect las monedas pasan al saldo sin pisar la placa",
+        "Un solo ProcessReceipt, asignado en Infra/Marketplace.luau también con todos los Id a 0, con una entrega por producto",
+        "Entrega y anota el PurchaseId en el mismo bloque sin esperas, y responde PurchaseGranted cuando el almacén guardó ese PurchaseId",
+        "El mismo recibo entrega una sola vez: repetido, a la vez y en otra sesión (E10)",
+        "Con el perfil cargando espera; con el jugador ausente o la carga fallida responde NotProcessedYet (D86)",
+        "Si el jugador se va durante el guardado, el último guardado de la sesión confirma la compra",
+        "Un recibo de un escalón cuyo anterior no está comprado no se concede ni se marca (E17)",
+        "Calm Refill con las cargas llenas e Instant Repair sin carro roto pagan monedas",
+        "Los pases se consultan con GetPassOwnershipAsync (Active, D87), se aplican en tiempo de ejecución, no se guardan y cuentan para la ausencia",
+        "Con Auto Collect las monedas pasan al saldo sin pisar la placa",
+        "Con un Id a 0 responde coming_soon y no abre ningún aviso",
         "Cada compra entregada emite Purchased(session, productKey)"
       ],
-      "verify": "`lune run tools/check` completo; compra real de un producto con una cuenta de prueba en el lugar publicado",
+      "verify": "`lune run tools/check` completo; compras de prueba de R001-T109 en Play. Compra real pendiente de R001-T074",
       "scenario_ids": [
         "E10",
         "E17"
@@ -4515,7 +4544,7 @@
       "id": "R001-T077",
       "milestone": "S6",
       "title": "Ventana de escape y Second Chance",
-      "prompt": "Sigue la ficha de R001-T077 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T077 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
         "R001-T076"
       ],
@@ -4530,10 +4559,12 @@
       "cut_block": null,
       "scope": [
         "src/shared/Rules/EscapeRules.luau",
-        "src/server/Services/Trip.luau",
-        "src/server/Services/Carts.luau",
+        "src/server/Services/Trip/",
+        "src/server/Services/Carts/init.luau",
         "tests/shared/Rules/EscapeRules.spec.luau",
-        "tests/server/Services/Trip.spec.luau"
+        "tests/server/Services/Trip/Window.spec.luau",
+        "tests/server/Services/Trip/WindowCart.spec.luau",
+        "tests/server/Services/Trip/Protection.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4550,9 +4581,10 @@
         "Al cerrarse sin compra, la carga queda suelta",
         "Un recibo que llega con la ventana cerrada se guarda en el perfil y se aplica solo en el siguiente escape que cumpla la condición, contando como el uso de ese viaje",
         "Trip.setEscapeProtection impide el escape de la carga mientras esté activo",
-        "Si el jugador se desconecta con la ventana abierta y la compra en curso, la carga queda suelta y el recibo, al llegar, se guarda como Second Chance"
+        "Si el jugador se desconecta con la ventana abierta y la compra en curso, la carga queda suelta y el recibo, al llegar, se guarda como Second Chance",
+        "La ventana se abre solo si Second Chance está a la venta; si no, el escape es inmediato y Escape.spec sigue verde sin tocarla (D89)"
       ],
-      "verify": "`lune run tools/check` completo; recorrido en el lugar publicado con una bestia Rare",
+      "verify": "`lune run tools/check` completo; recorrido en Play con una bestia valiosa y los cuatro modos de compra de prueba",
       "scenario_ids": [
         "E18"
       ],
@@ -4566,10 +4598,9 @@
       "id": "R001-T078",
       "milestone": "S6",
       "title": "Pase VIP: etiqueta en el chat y +10 % de Speed y de producción",
-      "prompt": "Sigue la ficha de R001-T078 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T078 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
-        "R001-T077",
-        "R001-T074"
+        "R001-T076"
       ],
       "status": "planned",
       "profile": "standard",
@@ -4577,13 +4608,15 @@
       "effort": "high",
       "approval": "not_required",
       "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
-      "lane": "A",
+      "lane": "B",
       "owner": "equipo",
       "cut_block": "vip",
       "scope": [
         "src/server/Services/Vip.luau",
+        "src/client/Controllers/ChatTags.luau",
+        "src/shared/Config/Shop.luau",
         "tests/server/Services/Vip.spec.luau",
-        "src/shared/Config/Shop.luau"
+        "tests/client/Controllers/ChatTags.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4593,12 +4626,12 @@
         ]
       },
       "acceptance": [
-        "El pase VIP existe en el universo de pruebas con su precio aprobado",
+        "La fila Vip de Config.Shop.Passes, con Id a 0, es todo lo que hay que quitar para recortarlo, además de sus dos módulos",
         "Con el pase: etiqueta VIP en el chat, +10 % de Speed ganado en la caminadora y +10 % de producción",
         "Se consulta en el servidor y se aplica en tiempo de ejecución",
         "Con el servicio sin registrar, el resto de la tienda funciona igual"
       ],
-      "verify": "`lune run tools/check` completo",
+      "verify": "`lune run tools/check` completo; la etiqueta vista en el chat de Studio con el pase de prueba",
       "scenario_ids": [],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -4609,8 +4642,8 @@
     {
       "id": "R001-T079",
       "milestone": "S6",
-      "title": "Tutorial de seis pasos",
-      "prompt": "Sigue la ficha de R001-T079 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "title": "Tutorial de seis pasos (servidor)",
+      "prompt": "Sigue la ficha de R001-T079 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
         "R001-T073"
       ],
@@ -4627,9 +4660,9 @@
         "src/shared/Rules/TutorialRules.luau",
         "src/shared/Config/Tutorial.luau",
         "src/server/CrossCutting/Tutorial.luau",
-        "src/client/Controllers/TutorialView.luau",
         "tests/shared/Rules/TutorialRules.spec.luau",
-        "tests/server/CrossCutting/Tutorial.spec.luau"
+        "tests/server/CrossCutting/Tutorial.spec.luau",
+        "tests/server/CrossCutting/TutorialGoals.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4639,15 +4672,15 @@
         ]
       },
       "acceptance": [
-        "Seis pasos en orden: capturar, entregar en brazos, cobrar e ir a la caminadora, entrenar 30 s, traer una bestia más rara con Calm y comprar una mejora",
-        "TutorialRules.next(step, event) avanza solo con el hecho que corresponde al paso",
+        "Seis pasos en orden: capturar, entregar en brazos, cobrar, llegar a 150 de Speed (30 s de caminadora), entregar una Rare o mejor y comprar una mejora (D90)",
+        "TutorialRules.next(done, fact) avanza solo con el hecho que corresponde al paso",
         "Los servicios de dominio no conocen al tutorial: escucha sus señales y usa sus funciones públicas",
-        "La bestia del paso 2 no puede escapar",
-        "Una flecha señala el destino de cada paso",
-        "Un jugador que ya lo terminó no lo vuelve a ver",
+        "La primera Common no puede escapar",
+        "El servidor publica la meta y el destino de cada paso, y solo cuando cambian",
+        "Un jugador que ya lo terminó no lo vuelve a ver, y quien sale a medias sigue donde estaba",
         "Un jugador nuevo entrega su primera bestia en menos de 2 min"
       ],
-      "verify": "`lune run tools/check` completo; tres recorridos cronometrados con perfil nuevo en el teléfono",
+      "verify": "`lune run tools/check` completo; un recorrido cronometrado en Play con perfil nuevo; los tres en teléfono, pendientes",
       "scenario_ids": [
         "E01"
       ],
@@ -4661,9 +4694,9 @@
       "id": "R001-T080",
       "milestone": "S6",
       "title": "Analítica: embudo de la primera sesión, economía y eventos del viaje",
-      "prompt": "Sigue la ficha de R001-T080 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T080 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
-        "R001-T079"
+        "R001-T073"
       ],
       "status": "planned",
       "profile": "standard",
@@ -4678,7 +4711,9 @@
         "src/shared/Rules/AnalyticsMap.luau",
         "src/server/CrossCutting/Analytics.luau",
         "tests/shared/Rules/AnalyticsMap.spec.luau",
-        "tests/server/CrossCutting/Analytics.spec.luau"
+        "tests/server/CrossCutting/Analytics.spec.luau",
+        "tests/server/CrossCutting/AnalyticsBatch.spec.luau",
+        "src/shared/Infra/AnalyticsSink.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4688,13 +4723,13 @@
         ]
       },
       "acceptance": [
-        "Cada paso del tutorial emite su paso del embudo de entrada con LogOnboardingFunnelStepEvent",
-        "Cada cambio de Wallet emite LogEconomyEvent como fuente o sumidero, con su tipo de transacción",
+        "Embudo de entrada de siete marcas con LogOnboardingFunnelStepEvent: Start y los seis pasos (D91)",
+        "Cada cambio de Wallet, salvo los de DevTools, emite LogEconomyEvent como fuente o sumidero con su tipo de transacción; los cobros se juntan cada 60 s",
         "Eventos propios con campos: TripEnd (resultado y bioma), Breakout (bioma) y Rebirth (número)",
         "En Studio no se llama al servicio de analítica: los eventos van a un registro local que las pruebas leen",
         "Ningún evento lleva datos personales"
       ],
-      "verify": "`lune run tools/check` completo; eventos vistos en el panel de analítica tras jugar en el lugar publicado",
+      "verify": "`lune run tools/check` completo; registro local en Play. Panel de analítica, pendiente de un lugar publicado",
       "scenario_ids": [],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -4705,10 +4740,10 @@
     {
       "id": "R001-T081",
       "milestone": "S6",
-      "title": "Perfil con compras, escalón, Second Chance guardado y tutorial: migración y ensayo",
-      "prompt": "Sigue la ficha de R001-T081 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "title": "Perfil versión 5: validación, guardado confirmado y ensayo",
+      "prompt": "Sigue la ficha de R001-T081 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
-        "R001-T080"
+        "R001-T073"
       ],
       "status": "planned",
       "profile": "deep",
@@ -4721,9 +4756,15 @@
       "cut_block": null,
       "scope": [
         "src/shared/Rules/ProfileRules.luau",
-        "src/server/Services/Persistence.luau",
-        "tests/shared/Rules/ProfileRules.spec.luau",
-        "tests/fixtures/profile-v4.json"
+        "src/shared/Rules/ProfileChecks.luau",
+        "src/server/Services/Persistence/",
+        "src/shared/Types/ProfileStore.luau",
+        "src/shared/Config/Persistence.luau",
+        "tests/fakes/FakeProfileStore.luau",
+        "tests/fakes/StoreData.luau",
+        "tests/server/Services/PersistenceConfirm.spec.luau",
+        "tests/shared/Rules/ProfileRulesShop.spec.luau",
+        "specs/001-lanzamiento/trials/D92-migracion-perfil-v5.md"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4733,12 +4774,12 @@
         ]
       },
       "acceptance": [
-        "Migración de la versión 4 a la 5 con su prueba y su fixture",
-        "Identificadores de compras entregadas, con recorte a los 300 más recientes, escalón de Speed, Second Chance guardados y paso del tutorial se guardan y vuelven",
-        "Persistence.saveNow(session) devuelve si el guardado terminó, que es lo que espera el manejo de recibos",
-        "Migración ensayada en el universo de pruebas con un perfil del sprint anterior"
+        "Un perfil con escalón, Second Chance, paso o identificadores de compra rotos no entra",
+        "Persistence.saveConfirmed(session, isSaved) espera y dice si el almacén guardó ese dato, también si el jugador se va; saveNow no cambia",
+        "Un guardado que falla se repite, y tras tres responde false",
+        "Protocolo del ensayo D92 escrito, encadenado con D64, D74 y D79; el ensayo lo hace una persona"
       ],
-      "verify": "`lune run tools/check` completo; recorrido en el lugar publicado",
+      "verify": "`lune run tools/check` completo; ensayo en staging pendiente",
       "scenario_ids": [
         "E10"
       ],
@@ -4751,10 +4792,10 @@
     {
       "id": "R001-T082",
       "milestone": "S6",
-      "title": "Panel de tienda, botón Second Chance e indicaciones del tutorial",
-      "prompt": "Sigue la ficha de R001-T082 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "title": "Panel de tienda",
+      "prompt": "Sigue la ficha de R001-T082 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
-        "R001-T074"
+        "R001-T075"
       ],
       "status": "planned",
       "profile": "standard",
@@ -4766,10 +4807,16 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
+        "src/client/Controllers/ShopControls.luau",
         "src/client/UI/Panels/ShopPanel.luau",
-        "src/client/UI/Hud/SecondChanceButton.luau",
-        "src/client/UI/Hud/TutorialHint.luau",
-        "tests/client/UI/Panels/ShopPanel.spec.luau"
+        "src/client/UI/Panels/ShopRows.luau",
+        "src/client/UI/Hud/ShopButton.luau",
+        "src/client/UI/ThemeShop.luau",
+        "src/client/UI/Assets.luau",
+        "assets/ui/",
+        "tests/client/Controllers/ShopControls.spec.luau",
+        "tests/client/UI/Panels/ShopPanel.spec.luau",
+        "tests/client/UI/Hud/ShopButton.spec.luau"
       ],
       "cwd": ".",
       "sandbox": {
@@ -4779,17 +4826,16 @@
         ]
       },
       "acceptance": [
-        "El panel de tienda muestra cada producto con su efecto y su precio leído de Roblox",
+        "El panel de tienda muestra cada producto con su efecto y su precio leído de Roblox en el cliente",
+        "Lo que no está a la venta dice Coming soon y no tiene acción",
         "La escalera de Speed muestra el escalón actual y ofrece solo el siguiente",
-        "El botón Second Chance aparece durante la ventana, con la cuenta atrás",
-        "Cada paso del tutorial muestra una indicación corta, sin bloquear el juego",
-        "Un pase ya comprado se muestra como activo"
+        "Un pase ya comprado se muestra como activo",
+        "Un paquete muestra las monedas exactas que da ahora",
+        "El jugador lee qué recibió y por qué se rechazó una compra"
       ],
-      "verify": "`lune run tools/check` completo; capturas en teléfono vertical y horizontal",
+      "verify": "`lune run tools/check` completo; capturas en teléfono pequeño, tableta y PC, solo en horizontal (D51)",
       "scenario_ids": [
-        "E17",
-        "E18",
-        "E01"
+        "E17"
       ],
       "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
       "route_id": null,
@@ -4801,9 +4847,9 @@
       "id": "R001-T083",
       "milestone": "S6",
       "title": "Subir a Roblox los iconos y sonidos que pasan por moderación",
-      "prompt": "Sigue la ficha de R001-T083 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T083 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
-        "R001-T082"
+        "R001-T108"
       ],
       "status": "planned",
       "profile": "standard",
@@ -4815,7 +4861,7 @@
       "owner": "equipo",
       "cut_block": null,
       "scope": [
-        "src/shared/Config/Assets.luau",
+        "src/client/UI/Assets.luau",
         "assets/"
       ],
       "cwd": ".",
@@ -4827,7 +4873,7 @@
       },
       "acceptance": [
         "Iconos de la interfaz, de los pases y de los productos, y los sonidos del juego, subidos bajo el grupo",
-        "Config.Assets tiene sus identificadores y ningún archivo de src/ usa un identificador suelto",
+        "UI/Assets.luau tiene sus identificadores y ningún archivo de src/ usa un identificador suelto",
         "Cada recurso está aprobado por la moderación o sustituido",
         "Los archivos de origen están en assets/"
       ],
@@ -4843,11 +4889,16 @@
       "id": "R001-T084",
       "milestone": "S6",
       "title": "Cierre del sprint 6",
-      "prompt": "Sigue la ficha de R001-T084 en specs/001-lanzamiento/plan.md y sus pasos en specs/001-lanzamiento/plan-s6.md.",
+      "prompt": "Sigue la ficha de R001-T084 en specs/001-lanzamiento/plan-s6.md.",
       "depends_on": [
+        "R001-T077",
         "R001-T078",
+        "R001-T079",
+        "R001-T080",
         "R001-T081",
-        "R001-T083"
+        "R001-T082",
+        "R001-T108",
+        "R001-T109"
       ],
       "status": "planned",
       "profile": "standard",
@@ -4876,7 +4927,8 @@
         "Medición de rendimiento en el teléfono de referencia anotada en docs/rendimiento.md y comparada con la del sprint anterior",
         "Capturas PNG de las pantallas nuevas enviadas al usuario como archivo; sus correcciones entran como tareas del sprint siguiente",
         "Defectos abiertos clasificados como bloqueantes o aplazados",
-        "Cada producto comprado una vez con una cuenta de prueba en el lugar publicado, y un recibo repetido a propósito"
+        "Cada producto comprado una vez con la compra de prueba, y un recibo repetido a propósito",
+        "Compra real, ensayo D92, panel de analítica, recursos por subir y teléfono, anotados como pendientes si siguen esperando al usuario"
       ],
       "verify": "Entrada del sprint 6 en acceptance-evidence.md con la salida real de `lune run tools/check` completo y el recorrido de los cuatro niveles",
       "scenario_ids": [
@@ -5963,6 +6015,106 @@
       "run_id": null,
       "evidence": [],
       "release_target": null
+    },
+    {
+      "id": "R001-T108",
+      "milestone": "S6",
+      "title": "Botón Second Chance, flecha e indicaciones del tutorial",
+      "prompt": "Sigue la ficha de R001-T108 en specs/001-lanzamiento/plan-s6.md.",
+      "depends_on": [
+        "R001-T082"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "C",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/UI/Hud/SecondChanceButton.luau",
+        "src/client/UI/Hud/TutorialHint.luau",
+        "src/client/Controllers/TutorialView.luau",
+        "src/client/UI/ThemeGuide.luau",
+        "tests/client/UI/Hud/SecondChanceButton.spec.luau",
+        "tests/client/UI/Hud/TutorialHint.spec.luau",
+        "tests/client/Controllers/TutorialView.spec.luau"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "El botón Second Chance aparece durante la ventana, con la cuenta atrás y su precio, y pide una sola vez",
+        "Cada meta del tutorial muestra una indicación corta, sin bloquear el juego ni tapar los pulgares",
+        "Una flecha y una guía señalan el destino de cada paso y siguen sus cambios",
+        "Un jugador veterano no ve nada del tutorial al entrar"
+      ],
+      "verify": "`lune run tools/check` completo; capturas en teléfono pequeño, tableta y PC, en horizontal; recorrido en Play tras R001-T077 y R001-T079",
+      "scenario_ids": [
+        "E18",
+        "E01"
+      ],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T109",
+      "milestone": "S6",
+      "title": "Compras de prueba en Studio sin productos reales",
+      "prompt": "Sigue la ficha de R001-T109 en specs/001-lanzamiento/plan-s6.md.",
+      "depends_on": [
+        "R001-T073"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "C",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/shared/Infra/MarketplaceSim.luau",
+        "src/server/Services/DevTools/",
+        "src/shared/Config/DevTools.luau",
+        "src/server/Main.server.luau",
+        "tests/shared/Infra/MarketplaceSim.spec.luau",
+        "tests/server/Services/DevToolsShop.spec.luau"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "En Studio y en el universo de pruebas, lo que tiene Id a 0 se compra de mentira por el mismo camino que un recibo real (D93)",
+        "Lo que tiene Id va siempre al mercado de Roblox",
+        "En cualquier otro universo el mercado simulado no existe",
+        "Un atajo elige si la siguiente compra se hace, se cancela, llega tarde o llega dos veces"
+      ],
+      "verify": "`lune run tools/check` completo; el atajo visto en Play",
+      "scenario_ids": [
+        "E10",
+        "E17",
+        "E18"
+      ],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
     }
   ],
   "revision_history": [
@@ -5999,6 +6151,13 @@
       "date": "2026-12-13",
       "reason": "Plan detallado del sprint 5 (R001-T058, plan-s5.md): fichas del sprint 5 al día con el código del sprint 4 (Trip, World, Movement, Persistence y Treadmill son carpetas; los fixtures son Luau), perfil versión 4 y Config de carros y biomas enteros en los contratos (R001-T059), carro físico con jaula como función del tiempo (D77), biomas con barreras por jugador (D78), perfil versión 4 (D79), obstáculos (D80), especies y Legendary (D81) y ritmo (D82), dependencias nuevas (T062, T064, T066, T067, T069 y T070) y tres tareas nuevas: R001-T105 (barro), R001-T106 (bordes de la caminadora, del renacimiento y del guardado agrupado) y R001-T107 (balance de biomas y carros). Decisiones D77 a D82.",
       "previous_contract": 4,
+      "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
+    },
+    {
+      "version": 6,
+      "date": "2026-12-22",
+      "reason": "Plan detallado del sprint 6 (R001-T071, plan-s6.md), escrito de noche sin el usuario: fichas al día con el código del sprint 5, perfil versión 5 entero en los contratos (R001-T073), ninguna tarea de código espera a los precios, los productos reales ni las subidas, R001-T081 antes que los recibos, y dos tareas nuevas: R001-T108 (botón Second Chance, flecha e indicaciones) y R001-T109 (compras de prueba en Studio). Decisiones provisionales D85 a D94.",
+      "previous_contract": 5,
       "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
     }
   ]

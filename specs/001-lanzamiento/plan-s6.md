@@ -1,0 +1,1291 @@
+# 001 · Plan detallado del sprint 6: tienda y tutorial
+
+> **Para agentes:** sub-skill obligatoria: `superpowers:subagent-driven-development` (recomendada)
+> o `superpowers:executing-plans`. Los pasos usan casillas (`- [ ]`). Las tareas están en
+> [tasks.json](tasks.json) (autoritativo) y [tasks.md](tasks.md); las fichas del sprint están en
+> [plan.md](plan.md#sprint-6--tienda-y-tutorial) y este archivo las detalla y manda sobre ellas en
+> archivos, dependencias y criterios.
+
+**Objetivo:** comprar con Robux sin duplicados ni pérdidas, salvar una bestia valiosa con
+`Second Chance`, aprender el juego en seis pasos y medirlo, con el perfil versión 5. Todo juega con
+los identificadores de pases y productos vacíos: contra dobles en las pruebas y con compras de
+prueba en Studio.
+
+**Arquitectura:** tres reglas puras (`ShopRules`, `EscapeRules`, `TutorialRules`) y una tabla
+(`AnalyticsMap`). `Services/Shop` es el único que habla con el mercado, a través de
+`deps.marketplace`, un adaptador que trabaja **por clave** (`SpeedX2`, `DoubleCoins`) y no por
+identificador; es dueño de `speedStep`, `secondChances` y `purchaseIds`. `Trip` sigue siendo dueño
+de la carga: la ventana vive en `Trip/Escape.luau`, y `Carts` le pregunta antes de romper un carro.
+La capa 5 nace aquí: `CrossCutting/Tutorial` y `CrossCutting/Analytics` escuchan señales del
+dominio, que no los conoce.
+
+**Stack:** el de los sprints anteriores (Luau estricto, Rojo, `jest-roblox` en Studio oculto,
+luau-lsp, Selene, StyLua, Lune, Wally, ProfileStore, Trove, Signal, piezas propias de interfaz). La
+norma es [docs/guia-de-ingenieria.md](../../docs/guia-de-ingenieria.md).
+
+**Spec:** [spec.md](spec.md), «Escape», «Tienda de Robux», «Primera sesión y tutorial»,
+«Guardado», «Interfaz», «Invariantes» 1, 3, 6 y 7, escenarios E01, E10, E17 y E18; y
+[decisions.md](decisions.md): D15, D25, D27, D32, D40, D47, D53, D55, D58, D59, D61 a D64, D68,
+D71 a D75, D77, D79 y D85 a D94, que escribió esta tarea.
+
+## Restricciones globales
+
+Valen las de [plan.md](plan.md#restricciones-globales) y las de los sprints 2 a 5. Además:
+
+- **No se crea, sube, compra ni publica nada.** Ningún pase ni producto real, ningún recurso, ningún
+  lugar. Todos los `Id` de `Config.Shop` quedan a 0 hasta R001-T074, que espera al usuario.
+- **Con `Id` 0 el jugador lee `Coming soon`** y no hay botón que pulsar. Nunca un botón que falla.
+- **El servidor decide.** El cliente pide por clave; no manda precios, cantidades ni progreso.
+- **Un recibo se confirma solo cuando el `PurchaseId` está en los datos que el almacén guardó.**
+- **Nada comprable tiene azar** (invariante 7). La cantidad de un paquete se ve antes de comprar.
+- **Las monedas cambian solo en `Wallet.change`**, también las compradas (motivo `purchase`).
+- **Los pases no se guardan** en el perfil: se consultan y se aplican en tiempo de ejecución.
+- **Un único asignador de `ProcessReceipt`:** `Infra/Marketplace.luau`. Si nadie lo asigna, Roblox da
+  por entregadas las compras, así que se asigna también con todos los `Id` a 0.
+- **Ninguna rama con R001-T073 se publica en staging antes del paso 1 del ensayo D92.**
+- **Solo horizontal (D51)**, texto del jugador corto y en inglés de EE. UU., documentación en
+  español, código en inglés, ningún número suelto fuera de `Config` o `Theme`.
+- Límites de `tools/arch`: archivo 400 líneas (aviso a 300), función y `describe` 50, 4 parámetros.
+
+## Contexto que deja el sprint 5
+
+Medido en `14e3225` (rama de la noche, con R001-T105). **R001-T064 a R001-T068, R001-T070 y
+R001-T107 siguen en curso: cada tarea vuelve a medir sus archivos antes de empezar.**
+
+1. **Archivos al borde** (`wc -l`): `Trip/init.luau` 324 (ya avisa), `Config/Validate.luau` 300,
+   `Persistence.spec` 299, `App.spec` 298, `ValidateWorld.luau` 298, `Persistence/init.luau` 297,
+   `Carts/init.luau` 294, `DevTools.spec` 291, `Trip/Meters.luau` y `DevTools.luau` 290,
+   `FakeProfileStore.luau` 289, `Types/ClientContext.luau` 286, `ProfileRules.luau` 282,
+   `Pen/init.luau` 276, `UI/Theme.luau` 275, `Types/Context.luau` 273, `ServerHarness.luau` 256,
+   `Treadmill/init.luau` 253, `ClientHarness.luau` 248. Cada ficha dice qué sale de ellos.
+2. **`ctx` opcional.** Un servicio que empieza a leer uno nuevo lo hace como `Trip` lee `ctx.Rebirth`:
+   `local shop: Context.ShopService? = ctx.Shop`. Sin él: factores a 1, escape inmediato (D32) y
+   ningún pase. Así las specs que arrancan su propia lista de módulos no cambian.
+3. **Arnés.** `ServerHarness.boot{ modules, seed, world, devTools }`, `enter`, `moveTo`, `act`,
+   `step`, `run`, `die`, `lastState`, `h.store`, `h.notices`, `h.clock` (empieza en 1000 y es también
+   `serverTime`), `ServerHarness.WALL_START`. `PenSteps.profile/seeded/beasts/carry/home/saved`,
+   `CartSteps`, `RebirthSteps`, `FakeTrip`. El jugador falso es una tabla con `UserId`, `Name`,
+   `Character`, `CharacterAdded` y `Kick`: no tiene `Presence` ni `SetAttribute`.
+4. **`NetRouter` avisa de cada acción declarada sin manejador.** Tras R001-T073 los avisos esperados
+   son `BuyProduct`, `BuyPass` (hasta R001-T076) y `SecondChanceRequest` (hasta R001-T077).
+5. **Signal llama primero a la conexión más nueva (D47)** y las señales van diferidas.
+   `Trip.holdsCage` y `Trip.rescue` son llamadas directas por eso: el orden importa.
+6. **`Persistence.saveNow` solo empieza un guardado.** No dice si terminó; ProfileStore lo cuenta con
+   `OnAfterSave(lastSavedData)`. Un guardado normal que falla no dispara nada ni se repite; el último
+   de una sesión se repite hasta lograrlo.
+7. **`Meters`** guarda cada barra como función del tiempo; `Holds.hold(session, causa, true)` las
+   detiene y `Holds.hold(session, causa, false)` las suelta sin cobrar los segundos.
+8. **`Carts.breakCart`** es la única salida de una jaula a 0. `CartRules.emptyAt` de una jaula a 0
+   devuelve su instante, así que el bucle vuelve a preguntar en cada fotograma: ahí entra la ventana.
+9. **`Treadmill/Training.luau`** tiene `LADDER_STEP = 1` y `NO_VIP = false`; `Pen/init.luau`,
+   `NO_BONUS = 1`. `Config.Treadmill` ya tiene `Ladder {1, 2, 4, 8, 16}` y `VipFactor` 1,1.
+10. **Teclas de `DevTools` ocupadas:** B, N, M, J, K, L; cruceta, `ButtonR1`, `ButtonL1`. Del juego: E,
+    Q, `LeftShift`, `ButtonX`, `ButtonY`, `ButtonL2`.
+
+### Lo que dice Roblox hoy (documentación leída el 2026-12-22)
+
+- **`ProcessReceipt`** se llama al completarse la compra, al mostrarse el aviso de éxito y al entrar
+  el jugador. **No hay reintento por tiempo:** tras `NotProcessedYet` solo vuelve con otra compra o al
+  volver a entrar. Puede esperar (yield) cuanto haga falta y su respuesta vale aunque el jugador se
+  haya ido. Varios recibos pendientes llegan sin orden fijo; el mismo puede correr en dos servidores
+  a la vez, y volver a llegar aun después de `PurchaseGranted`.
+- **`PromptProductPurchaseFinished` no prueba una compra.** Solo sirve para saber que el aviso se
+  cerró. Se puede comprar también fuera del juego si el producto está «Listed».
+- **Pases:** `GetPassOwnershipAsync(player, passId)` devuelve `Owned`, `Active` y, en una prueba
+  gratuita, `StartTime` y `EndTime` (guía de pases, 2026-12-18; no aparece en la referencia del
+  motor, así que puede faltar en los tipos de luau-lsp: `cast` con `-- Reason:`). Roblox pide aplicar
+  los beneficios desde una consulta viva, no guardarlos, y dar a quien prueba lo mismo que a quien
+  compra: `Active` es ese dato. `PromptGamePassPurchaseFinished` también da `true` al empezar una
+  prueba. Las pruebas gratuitas vienen apagadas.
+- **Precios:** `GetProductInfoAsync` se llama **en el cliente**, para que cada jugador vea el suyo;
+  espera y lanza con un id desconocido.
+- **Studio:** un aviso de compra con un id real es simulado y no cobra. Con id 0 no hay aviso.
+- **Analítica:** solo servidor; en Studio no llega. Límite 120 + 20 × jugadores llamadas por minuto;
+  `amount` siempre positivo; hasta tres campos propios, de texto.
+- **`Player.Presence`** pasa a `Connected` cuando el jugador ve el juego (tras un anuncio previo).
+- **Chat:** `TextChatService.OnIncomingMessage` se asigna una sola vez, en el cliente, y no se llama
+  si `PlatformIntegratedChat` está activo en la experiencia: la etiqueta se mira en Studio.
+
+## Precondiciones y riesgos
+
+| # | Lo que hace falta | Quién | Qué bloquea |
+|---|---|---|---|
+| 1 | Aprobar los [precios](#precios-provisionales-en-robux-d88) (R001-T072) | Usuario | R001-T074 |
+| 2 | Crear pases y productos en el universo de pruebas (R001-T074) | Usuario | Compra real de R001-T084; ninguna tarea de código |
+| 3 | Subir iconos y sonidos (R001-T083) | Usuario | Los iconos nuevos: hasta entonces `Icon` dibuja la letra |
+| 4 | Ensayos D64, D74 y D79 en staging, y permisos de Open Cloud | Una persona | El ensayo D92 y toda publicación en staging |
+| 5 | Teléfono de referencia y dos personas | Usuario | E01 cronometrado en teléfono y niveles 2 a 4 de R001-T084 |
+
+Riesgos:
+
+- **Un guardado lento.** El manejador del recibo espera hasta 45 s; mientras, el jugador ya tiene lo
+  comprado. Si no se confirma, Roblox vuelve a entregar el recibo y solo se confirma.
+- **La ventana toca lo más delicado del viaje** (escape, jaula, `Calm`, zona). R001-T077 no cambia
+  ninguna prueba de `Escape.spec`: sin producto a la venta todo sigue como en D32.
+- **`GetPassOwnershipAsync` es nueva.** Vive en una línea de `Infra/Marketplace.luau`; su reserva es
+  `UserOwnsGamePassAsync(player.UserId, id)`, que devuelve lo mismo que `Active`.
+- **Si falta tiempo** sale primero R001-T078 (`vip`, D28), luego la analítica de economía. Nunca los
+  recibos, la ventana, la migración ni el tutorial.
+
+## Conflictos
+
+| # | Ficha | Conflicto | Resolución |
+|---|---|---|---|
+| C1 | Todas | Nombran `Services/Trip.luau`, `Pen.luau`, `Carts.luau`, `Persistence.luau`, `Config/Assets.luau` y fixtures JSON | Son carpetas con `init.luau`; los recursos están en `src/client/UI/Assets.luau` y los fixtures son Luau (`ProfileV4.luau`, que ya existe) |
+| C2 | R001-T073 | Declara la acción `TutorialAdvance` | No existe: el servidor ve los hechos (invariante 1, D90) |
+| C3 | R001-T073 | Acciones: solo `SecondChanceRequest` | Más `BuyProduct` y `BuyPass`: el servidor comprueba y abre el aviso (D85) |
+| C4 | R001-T074 | `Config.Validate` falla el arranque con un id a 0 | Id 0 = no está a la venta, y arranca (D85). Que producción no salga con ids a 0 lo comprueba la lista de R001-T086 |
+| C5 | R001-T076 | «Exigen `Owned`» | `Active`: ningún beneficio de un pase se guarda (D87); la guía pide `Owned` solo para lo permanente |
+| C6 | R001-T076, guía 7 | «Con el perfil sin cargar responde `NotProcessedYet`» | Con el perfil **cargando** espera; responde `NotProcessedYet` si la carga falla o el jugador se va (D86): no hay reintento por tiempo |
+| C7 | R001-T081 | Migra al final del sprint; `saveNow` devuelve si terminó | El esquema versión 5 va en R001-T073, como en R001-T059. La espera es una función nueva, `Persistence.saveConfirmed`; `saveNow` no cambia |
+| C8 | R001-T078, R001-T082 | Dependen de R001-T074 (usuario) | Ya no: trabajan con `Id` 0 y dobles |
+| C9 | R001-T082 | Panel, botón, flecha e indicaciones en una tarea; capturas en vertical | Se parte: R001-T082 (tienda) y R001-T108 (botón, flecha e indicaciones). Solo horizontal (D51) |
+| C10 | — | Nadie prueba una compra sin productos reales | R001-T109, nueva: mercado simulado y atajo de `DevTools` (D93) |
+| C11 | R001-T084 | Depende de R001-T083 (usuario) | Cierra sin ella y anota la compra real y los recursos como pendientes |
+| C12 | R001-T071 | Escribe `docs/precios.md` | Lo crea R001-T073 con la tabla de este plan |
+
+## Decisiones de este plan
+
+Escritas en `decisions.md`, todas provisionales: las tomó el agente la noche del 2026-12-22.
+
+| Decisión | Regla en una línea | La implementa |
+|---|---|---|
+| D85 · Tienda por claves | Id 0 = `Coming soon`; el cliente pide, el servidor comprueba y abre el aviso | T073, T076, T082 |
+| D86 · Recibos | Espera al perfil, entrega y anota sin esperas, confirma con el guardado; nada pagado se pierde | T076, T081 |
+| D87 · Pases | `Active`, cada 60 s, factores que se multiplican, la ausencia también cuenta | T076, T078 |
+| D88 · Precios y paquetes | Precios de partida; un paquete vale segundos de producción con un mínimo | T073, T075 |
+| D89 · Ventana y `Second Chance` | Solo si se puede comprar o hay uno guardado; 5 s, 30 s como máximo | T077, T108 |
+| D90 · Tutorial | Seis hechos que ve el servidor; no bloquea; quien ya jugó no lo ve | T079, T108 |
+| D91 · Analítica | Embudo de siete marcas, cobros agrupados cada 60 s, tres eventos propios | T080 |
+| D92 · Perfil versión 5 | `speedStep`, `secondChances`, `tutorialStep`, `purchaseIds` | T073, T081 |
+| D93 · Compras de prueba | Mercado simulado solo donde existe `DevTools` | T109 |
+| D94 · Reparto del sprint | Tareas T108 y T109; las que esperan al usuario no bloquean código | T071 |
+
+## Preguntas abiertas para el equipo
+
+Ninguna bloquea; cada una lleva la opción tomada.
+
+1. **Precios en Robux** ([tabla](#precios-provisionales-en-robux-d88)): son la propuesta del
+   constructor; la spec no da cifras.
+2. **Paquetes de monedas que crecen con el corral** (5 min, 30 min y 2 h de producción), en vez de
+   cantidades fijas que a los pocos renacimientos no valdrían nada. ¿Sirve?
+3. **`Second Chance` sin producto a la venta:** el escape sigue siendo inmediato, sin ventana. ¿O se
+   prefieren los 5 s aunque no haya nada que pulsar?
+4. **El paso 5 del tutorial** se cumple al entregar una `Rare` o mejor; el juego enseña `Calm` pero
+   no lo exige, para que nadie se quede atascado si la bestia llega dormida.
+5. **Un producto sin nada que hacer** (`Calm Refill` con las cargas llenas) paga monedas.
+
+## Foco de revisión
+
+Los cinco fallos que más daño harían a un jugador. Cada uno tiene su prueba.
+
+1. **Pagó y no recibió nada.** El recibo llega con el perfil cargando, el jugador se va entre la
+   entrega y el guardado, o el guardado falla. Pruebas en R001-T076 (`ReceiptTiming.spec`) y
+   R001-T081 (`PersistenceConfirm.spec`).
+2. **Pagó una vez y recibió dos, o perdió lo que tenía.** El mismo recibo repetido en la misma sesión,
+   en otra y a la vez. Prueba en R001-T076 (`Receipts.spec`).
+3. **Pagó `Second Chance` y perdió la bestia igual,** porque la ventana se cerró antes, se desconectó
+   o el carro se rompió debajo. Pruebas en R001-T077 (`Window.spec`, `WindowCart.spec`).
+4. **Un jugador con `2x Coins` vuelve y su ausencia se paga a la mitad,** porque el pase se leyó
+   después de abrir el corral. Prueba en R001-T076 (`Passes.spec`).
+5. **Un jugador nuevo se atasca en el tutorial, o uno veterano lo sufre desde cero** tras la
+   migración. Pruebas en R001-T079 (`Tutorial.spec`) y R001-T073 (`ProfileRulesV5.spec`).
+
+## Valores de partida del sprint 6
+
+«Spec» sale de la spec; «partida» es del constructor y puede cambiar.
+
+### Tienda (`Config.Shop`)
+
+| Valor | Número | Origen |
+|---|---|---|
+| Escalera | `Config.Treadmill.Ladder` (1, 2, 4, 8, 16); no se copia | Spec |
+| `CoinsPass` (factor de `DoubleCoins`) | 2 | Spec |
+| `VipCoinsBonus` | 0,10 | Spec |
+| VIP en la caminadora | `Config.Treadmill.VipFactor` (1,1); no se copia | Spec |
+| `AutoCollectSeconds` | 3 | Partida: pocas escrituras y se ve subir el saldo |
+| `PassCheckSeconds`, `PassRetrySeconds` | 60, 10 | Partida |
+| `PromptBusySeconds` (un aviso cuyo cierre no llega deja de ocupar) | 60 | Partida |
+| `JoinWaitSeconds` (recibo de un jugador que aún no tiene sesión) | 10 | Partida |
+| `MaxPurchaseIds` | 300 | Ficha de R001-T081 |
+| `Packs.CoinsSmall` (`Seconds`, `Floor`) | 300, 1.000 | Partida |
+| `Packs.CoinsMedium` | 1.800, 8.000 | Partida |
+| `Packs.CoinsLarge` | 7.200, 40.000 | Partida: el mínimo no llega al 2.º renacimiento (150.000) |
+| `Unused` (lo que paga un producto sin nada que hacer) | 120, 400 | Partida |
+
+`Config.Persistence`: `ConfirmSeconds = 15`, `ConfirmAttempts = 3` (partida).
+
+### Escape (`Config.Trip`)
+
+| Valor | Número | Origen |
+|---|---|---|
+| `EscapeWindowSeconds`, `EscapeWindowMaxSeconds` | 5, 30 (desde que se abrió) | Spec |
+| `SecondChanceSleep`, `SecondChanceCage` | 50, 50 | Spec |
+| `ProtectedSleep` (la barra protegida no baja de aquí) | 15 | Partida: por debajo de `RestlessAt`, se ve el riesgo |
+
+### Tutorial (`Config.Tutorial`)
+
+| Valor | Número | Origen |
+|---|---|---|
+| `FirstSpecies`, `RareSpecies` | `meadow_common`, `meadow_rare` | Partida |
+| `TrainSeconds` | 30 → 150 de `Speed` en el nivel 0 | Spec. `Snorehorn` pasa de `tight` a `reach` hacia 141 (balance.md) |
+| `CheckSeconds` | 0,5 | Partida |
+
+### Analítica (`Config.Analytics`)
+
+`Currency = "Coins"`, `BatchSeconds = 60` (partida).
+
+### Precios provisionales en Robux (D88)
+
+Van en `Config.Shop` como `PlannedRobux` y en `docs/precios.md`. **El jugador nunca los ve en un
+servidor publicado:** el panel lee el precio de Roblox. Sirven para R001-T074 y para la compra de
+prueba.
+
+| Clave | Nombre | Tipo | Robux | Por qué |
+|---|---|---|---|---|
+| `SpeedX2` | `x2 Speed` | Producto | 99 | La primera compra ha de ser fácil de decidir |
+| `SpeedX4` | `x4 Speed` | Producto | 249 | Cada escalón dobla, y cuesta algo más del doble |
+| `SpeedX8` | `x8 Speed` | Producto | 599 | Igual |
+| `SpeedX16` | `x16 Speed` | Producto | 1.299 | Igual; la escalera entera son 2.246 |
+| `DoubleCoins` | `2x Coins` | Pase | 299 | Permanente y siempre útil |
+| `AutoCollect` | `Auto Collect` | Pase | 149 | Comodidad, no poder |
+| `Vip` | `VIP` | Pase | 199 | Dos +10 % y la etiqueta |
+| `CoinsSmall` | `Bag of Coins` | Producto | 49 | 5 min de producción |
+| `CoinsMedium` | `Chest of Coins` | Producto | 199 | 30 min |
+| `CoinsLarge` | `Vault of Coins` | Producto | 499 | 2 h |
+| `CalmRefill` | `Calm Refill` | Producto | 19 | Impulso a mitad de viaje |
+| `InstantRepair` | `Instant Repair` | Producto | 29 | Ahorra 20 s y la vuelta a casa |
+| `SecondChance` | `Second Chance` | Producto | 39 | Vale menos que la bestia que salva |
+
+### Red (R001-T073)
+
+| Acción | Argumentos | `rate` | `mutating` | Rechazos, en orden |
+|---|---|---|---|---|
+| `BuyProduct` | `key` (enum de los productos menos `SecondChance`) | 3, 3 | sí | `not_ready`, `coming_soon`, `busy`, `needs_previous`, `already_owned`, `cart_fine`, `calm_full` |
+| `BuyPass` | `key` (enum de los pases) | 3, 3 | sí | `not_ready`, `coming_soon`, `busy`, `already_owned` |
+| `SecondChanceRequest` | — | 3, 3 | sí | `no_window`, `coming_soon`, `busy` |
+
+Una respuesta `ok` quiere decir «el aviso se abrió», no «comprado».
+
+| Código | Texto (toast `bad`) |
+|---|---|
+| `coming_soon` | `Coming soon!` |
+| `busy` | `Finish your other purchase first.` |
+| `needs_previous` | `Get the step before it first.` |
+| `already_owned` | `You already have it!` |
+| `cart_fine` | `Your cart is fine.` |
+| `calm_full` | `Your Calm is already full.` |
+| `not_ready` | `Still loading. Try again.` |
+| `no_window` | (sin texto: el botón ya se fue) |
+
+### Claves de estado y avisos
+
+| Clave | Valor | La escribe |
+|---|---|---|
+| `shop` | `Types/Shop.ShopView` | `Shop` |
+| `escape` | `Types/Shop.EscapeView`; se borra al cerrarse la ventana | `Trip/Escape` |
+| `tutorial` | `Types/Tutorial.TutorialView`; se borra al terminar | `Tutorial` |
+
+Aviso `PurchaseNotice` (por `net.sendNotice`), que el cliente enseña como toast `good`:
+
+| `outcome` | Texto |
+|---|---|
+| `granted` | `{nombre} is yours!`; en un paquete, `+{n} coins!` |
+| `coins` | `Nothing to use it on, so you got {n} coins!` |
+| `saved` | `Second Chance saved for your next escape!` |
+| `rescued` | `Saved! Your beast is asleep again.` |
+
+### Interfaz
+
+| Pieza | Lugar y tamaño (px de la pantalla de referencia) |
+|---|---|
+| `ShopButton` | 150 × 52, `Glossy`, tema `orange`, a la izquierda del contador de monedas, a `Panels.Gap` |
+| `ShopPanel` | Ventana de siempre (640 × 470), lista con cuatro grupos: `Speed`, `Passes`, `Coins`, `Helpers`; filas de 72 como `UpgradesPanel`, botón de 190 × 52. `Second Chance` no tiene fila: se ofrece en la ventana |
+| `SecondChanceButton` | 320 × 96, `Chunky`, arriba en el centro, bajo las barras `Sleep`, con cuenta atrás; fuera de los pulgares y del camino |
+| `TutorialHint` | 420 × 56, arriba en el centro, bajo las barras; se aparta mientras hay ventana de escape o panel abierto |
+
+### Atajo de desarrollo (R001-T109)
+
+| Atajo | Tecla | Mando | Qué hace |
+|---|---|---|---|
+| `Purchases: {mode}` | T | `ButtonR2` | Cambia lo que hará la siguiente compra de prueba: `Buy` → `Cancel` → `Late` → `Twice` |
+
+## Perfil versión 5 y su migración
+
+| Campo | Tipo | Plantilla | Validez | Dueño |
+|---|---|---|---|---|
+| `speedStep` | entero | 0 | 0 a 4 (`#Ladder - 1`) | `Shop` |
+| `secondChances` | entero | 0 | 0 o más | `Shop` |
+| `tutorialStep` | entero | 0 | 0 a 6: pasos **cumplidos** | `Tutorial` |
+| `purchaseIds` | lista de textos | `{}` | lista sin huecos de textos no vacíos | `Shop` |
+
+- **Migración 4 → 5:** pone cada campo solo si falta. `tutorialStep` es 6 si el perfil ya jugó (alguna
+  bestia, `rebirths > 0`, `speed > 0` o `coins > 0`) y 0 si no.
+- **Fixtures:** `ProfileV4.luau` (existe) y `ProfileV5.luau` (nuevo).
+- **Renacer** conserva los cuatro sin tocar `RebirthRules`: `apply` copia lo que no conoce.
+- **Ensayo D92,** encadenado con D79, D74 y D64: `trials/D92-migracion-perfil-v5.md`, con los mismos
+  dos caminos. **Vuelta atrás:** un servidor con la versión 4 rechaza un perfil 5 y expulsa sin
+  escribir; volver exige otra migración.
+
+## Defectos de sprints anteriores: dónde cae cada uno
+
+| Aplazado | Va a |
+|---|---|
+| `Instant Repair` y `Second Chance` con carro (plan-s5) | R001-T076 y R001-T077 |
+| `UpgradesPanel` pasa `hasCart = false` | R001-T064 (en curso); si sigue, R001-T082 lo anota |
+| `Upgrades.restore`, `SaveGapSeconds > 0`, muestreo de `Sprint` | Sprint 7 (R001-T093), sin cambio |
+
+## Líneas y dependencias
+
+| Línea | Tareas, en orden |
+|---|---|
+| A | R001-T073, R001-T075, R001-T076, R001-T077 |
+| B | R001-T081, R001-T079, R001-T080, R001-T078 (`vip`) |
+| C | R001-T109, R001-T082, R001-T108, R001-T084 |
+| Usuario | R001-T072, R001-T074, R001-T083 (no bloquean a ninguna otra) |
+
+| Tarea | Depende de | Cambio frente a plan.md |
+|---|---|---|
+| R001-T073 | T071 | — |
+| R001-T075 | T073 | — |
+| R001-T081 | T073 | Antes T080: los recibos la necesitan |
+| R001-T109 | T073 | Nueva |
+| R001-T079 | T073 | — |
+| R001-T080 | T073 | Antes T079: escucha `Tutorial.StepDone`, que ya está en el contrato |
+| R001-T076 | T075, T081 | Añade T081 |
+| R001-T077 | T076 | — |
+| R001-T078 | T076 | Quita T074 y T077 |
+| R001-T082 | T075 | Quita T074 |
+| R001-T108 | T082 | Nueva; usa `ShopControls`. Sus recorridos en Play, tras T077 y T079 |
+| R001-T074 | T072, T073 | — |
+| R001-T083 | T108 | Antes T082 |
+| R001-T084 | T077, T078, T079, T080, T081, T082, T108, T109 | Quita T083 |
+
+**Dueño de cada archivo tras R001-T073.** Ninguna pareja que pueda correr a la vez comparte uno.
+
+- **T075:** `Rules/ShopRules.luau`, `docs/balance.md`.
+- **T081:** `Rules/ProfileRules.luau`, `Services/Persistence/`, `Types/ProfileStore.luau`,
+  `Config/Persistence.luau`, `tests/fakes/FakeProfileStore.luau`.
+- **T109:** `Infra/MarketplaceSim.luau`, `Services/DevTools/`, `Config/DevTools.luau`,
+  `Main.server.luau`.
+- **T079:** `Rules/TutorialRules.luau`, `Config/Tutorial.luau`, `CrossCutting/Tutorial.luau`.
+- **T080:** `Rules/AnalyticsMap.luau`, `CrossCutting/Analytics.luau`, `Infra/AnalyticsSink.luau`.
+- **T076:** `Services/Shop/`, `Infra/Marketplace.luau`, `Services/Pen/`, `Services/Treadmill/`,
+  `Services/Carts/`, `Trip/Calm.luau`, `Trip/init.luau`.
+- **T077:** `Rules/EscapeRules.luau`, `Services/Trip/`, `Services/Carts/` (después de T076, misma
+  línea).
+- **T078:** `Config/Shop.luau`, `Services/Vip.luau`, `Controllers/ChatTags.luau`.
+- **T082:** `Controllers/ShopControls.luau`, `UI/Panels/Shop*.luau`, `UI/Hud/ShopButton.luau`,
+  `UI/ThemeShop.luau`, `UI/Assets.luau`, `assets/ui/`.
+- **T108:** `Controllers/TutorialView.luau`, `UI/Hud/SecondChanceButton.luau`,
+  `UI/Hud/TutorialHint.luau`, `UI/ThemeGuide.luau`.
+
+R001-T073 no empieza hasta que R001-T064 y R001-T065 estén integradas: comparte con ellas
+`App.luau`, `Theme.luau`, `Assets.luau` y `ClientContext.luau`.
+
+---
+
+### R001-T071 · Plan detallado del sprint 6
+
+- **Línea:** A · **Depende de:** R001-T070 (se adelanta, de noche)
+
+- [x] **Paso 1:** leer el código, la spec y la documentación de Roblox; escribir este plan.
+- [x] **Paso 2:** escribir D85 a D94 y corregir `tasks.json` y `tasks.md`.
+- [x] **Paso 3:** autorrevisión de writing-plans.
+- [x] **Paso 4: commit** `docs(001): plan detallado del sprint 6 (R001-T071)`.
+- [ ] **Paso 5:** revisión con contexto limpio, y sus correcciones.
+- [ ] **Paso 6:** subir el plan a Linear (hito `001·S6`): DESA-314 a DESA-327 y dos issues nuevas,
+  R001-T108 y R001-T109. Anotar aquí sus identificadores.
+- [ ] **Paso 7:** el equipo lee el plan. **Pendiente: solo pueden hacerlo ellos.**
+
+---
+
+### R001-T073 · Contratos del sprint 6: acciones, claves de estado, tipos y módulos
+
+- **Línea:** A · **Depende de:** R001-T071 · **Recorte:** no
+- **Conducta:** declara todo lo que comparten las tareas del sprint: tipos, `Config`, acciones,
+  claves, esquema del perfil versión 5, dobles del arnés y un esqueleto registrado de cada módulo y
+  pantalla. Al terminar, el juego se comporta igual que antes.
+- **Verificación:** `lune run tools/check` completo; Play en Studio sin errores, salvo los tres avisos
+  esperados de acciones sin manejador
+- **Entregas:** tres commits, cada uno con la puerta completa y su revisión: (1) tipos, `Config`,
+  acciones, claves y perfil; (2) servidor, dobles y arnés; (3) cliente y su arnés.
+
+**Archivos:**
+- Crear, entrega 1: `src/shared/Types/Shop.luau`, `Types/Tutorial.luau`, `Types/Analytics.luau`,
+  `src/shared/Config/Shop.luau`, `Config/ValidateShop.luau`, `Config/Tutorial.luau`,
+  `Config/Analytics.luau`, `docs/precios.md`, `tests/fixtures/ProfileV5.luau`,
+  `tests/shared/Config/ValidateShop.spec.luau`, `tests/shared/Rules/ProfileRulesV5.spec.luau`
+- Crear, entrega 2: `src/shared/Infra/Marketplace.luau`, `Infra/AnalyticsSink.luau`,
+  `Infra/PlayerPresence.luau`, `Infra/ChatPrefix.luau`, `src/server/Services/Shop/init.luau`,
+  `Services/Vip.luau`, `Services/Trip/Escape.luau`, `Services/Trip/Release.luau`,
+  `Services/Persistence/Confirm.luau`, `src/server/CrossCutting/Tutorial.luau`,
+  `CrossCutting/Analytics.luau`, `tests/fakes/FakeMarketplace.luau`, `tests/fakes/FakeAnalytics.luau`,
+  `tests/server/Services/ShopContracts.spec.luau`
+- Crear, entrega 3: `src/client/Controllers/ShopControls.luau`, `Controllers/TutorialView.luau`,
+  `Controllers/ChatTags.luau`, `src/client/UI/Hud/ShopButton.luau`, `Hud/SecondChanceButton.luau`,
+  `Hud/TutorialHint.luau`, `UI/Panels/ShopPanel.luau`, `UI/ThemeShop.luau`, `UI/ThemeGuide.luau`,
+  `tests/client/Controllers/ShopContracts.spec.luau`
+- Modificar: `Types/{Profile,Economy,Trip,Cart,Progress,Deps,Context,ClientContext}.luau`,
+  `Config/Trip.luau`, `Config/ValidateProgress.luau`, `Infra/Net/Actions.luau`,
+  `Infra/StateKeys.luau`, `Rules/ProfileRules.luau` (solo plantilla, versión y migración),
+  `Services/Trip/init.luau`, `Services/Carts/init.luau`, `Services/Persistence/{init,SaveGap}.luau`,
+  `Services/DevTools.luau`, `Main.server.luau`, `Main.client.luau`, `Controllers/NetClient.luau`,
+  `UI/App.luau`, `UI/Theme.luau`, `UI/Assets.luau` (claves vacías),
+  `tests/server/{HarnessModules,ServerHarness}.luau`, `tests/client/ClientHarness.luau`,
+  `tests/fakes/FakeTrip.luau`, `tests/client/UI/AppScreens.spec.luau`, y las pruebas que dan por
+  hecha la versión 4 (`grep -rn "version = 4\|ProfileV4" tests`)
+
+**Presupuesto de líneas:** las funciones de `TripService` pasan de `Types/Context.luau` a
+`Types/Trip.luau` como `TripApi<S>`, y las de `ProgressControls` de `Types/ClientContext.luau` a
+`Types/Progress.luau` como `ProgressControlsApi`; ambos contextos quedan por debajo de 290.
+`ValidateShop.all()` se llama desde `ValidateProgress.all` (194 líneas), porque `Validate.luau` está
+en 300. De `Trip/init.luau` salen `dropPoint`, `flightOf` y `letGo` a `Trip/Release.luau` sin cambiar
+conducta: queda bajo 300. De `Persistence/init.luau` (297) sale `savePending` a `SaveGap.luau`.
+
+**Los dos `Main` quedan cableados enteros** (todas las dependencias nuevas y el orden de arranque):
+después solo R001-T109 vuelve a tocar `Main.server.luau`, en una línea.
+
+**Interfaces.** Produce `Types/Shop.luau`:
+
+```luau
+export type ProductKey = "SpeedX2" | "SpeedX4" | "SpeedX8" | "SpeedX16"
+	| "CoinsSmall" | "CoinsMedium" | "CoinsLarge" | "CalmRefill" | "InstantRepair" | "SecondChance"
+export type PassKey = "DoubleCoins" | "AutoCollect" | "Vip"
+export type CoinPack = "CoinsSmall" | "CoinsMedium" | "CoinsLarge"
+-- State key `shop`. `forSale` holds every key a player can buy now, products and passes.
+export type ShopView = {
+	read step: number, read passes: { string }, read forSale: { string }, read secondChances: number,
+}
+-- State key `escape`: the window. Both instants are server time.
+export type EscapeView = { read endsAt: number, read openedAt: number, read requested: boolean }
+export type Outcome = "granted" | "coins" | "saved" | "rescued"
+export type PurchaseNotice =
+	{ read kind: "purchase", read key: string, read outcome: Outcome, read coins: number? }
+-- `key` is nil for a product id that Config/Shop does not have.
+export type Receipt = { read purchaseId: string, read userId: number, read key: ProductKey? }
+-- What Shop needs of Roblox's marketplace, by key and never by id.
+export type Marketplace = {
+	read isForSale: (key: string) -> boolean,
+	read prompt: (player: Player, key: string) -> (),
+	-- Yields and may throw.
+	read ownsPass: (player: Player, key: PassKey) -> boolean,
+	-- `handler` may yield; true tells Roblox the purchase was granted.
+	read onReceipt: (handler: (receipt: Receipt) -> boolean) -> (),
+	-- The prompt closed: only that, never a proof of purchase of a product.
+	read PromptClosed: Signal<Player, string, boolean>,
+}
+export type ShopApi<S> = {
+	read speedStep: (session: S) -> number,          -- 0 without a profile
+	read speedMultiplier: (session: S) -> number,    -- 1, 2, 4, 8 or 16
+	read coinsFactor: (session: S) -> number,        -- 1 without passes
+	read hasPass: (session: S, key: PassKey) -> boolean,
+	-- Whether every pass of the session was read at least once.
+	read passesKnown: (session: S) -> boolean,
+	read isForSale: (key: string) -> boolean,
+	-- Opens the prompt of `key`; fails with coming_soon or busy.
+	read prompt: (session: S, key: string) -> Result.Result<boolean>,
+	-- Spends one saved Second Chance; false when there is none.
+	read takeSecondChance: (session: S) -> boolean,
+	read Purchased: Signal<S, ProductKey>,
+	read PromptClosed: Signal<S, string, boolean>,
+	-- The step or the passes of the session changed.
+	read BonusChanged: Signal<S>,
+}
+export type ShopControlsApi = {
+	read view: () -> ShopView,
+	read escape: () -> EscapeView?,
+	read isForSale: (key: string) -> boolean,
+	-- The Robux price the player pays, or nil until Roblox answered.
+	read priceOf: (key: string) -> number?,
+	read isTest: (key: string) -> boolean,   -- for sale with an empty id: only a trial server
+	read buy: (key: string) -> (),           -- product or pass; SecondChance goes to askSecondChance
+	read askSecondChance: () -> (),
+	read Changed: Signal<>, read EscapeChanged: Signal<EscapeView?>,
+	read PriceChanged: Signal<string>, read Refused: Signal<string>,
+}
+local ProductKeys: { ProductKey }  -- in the order of the shop panel
+local PassKeys: { PassKey }
+```
+
+`Types/Tutorial.luau`:
+
+```luau
+export type Fact = "captured" | "delivered" | "collected" | "trained" | "rare" | "upgraded"
+export type Goal = "capture" | "deliver" | "collect" | "train" | "rare" | "bring" | "upgrade"
+-- State key `tutorial`: the step in course, 1 to 6, and where to go; `at` is nil for a goal in the UI.
+export type TutorialView = { read step: number, read goal: Goal, read at: { read x: number, read z: number }? }
+export type TutorialApi<S> = {
+	read stepOf: (session: S) -> number,        -- steps done, 0 to 6
+	-- Fires with 0 once the player of a new profile sees the game, then with each step done.
+	read StepDone: Signal<S, number>,
+}
+export type TutorialViewApi = { read view: () -> TutorialView?, read Changed: Signal<TutorialView?> }
+```
+
+`Types/Analytics.luau`:
+
+```luau
+export type Event =
+	{ read kind: "step", read step: number, read name: string }
+	| { read kind: "economy", read flow: "Source" | "Sink", read amount: number, read balance: number,
+		read transaction: "Gameplay" | "Shop" | "IAP", read sku: string }
+	| { read kind: "custom", read name: string, read value: number, read fields: { string } }
+export type Sink = { read send: (player: Player, event: Event) -> () }
+```
+
+Otros:
+- `Types/Profile.luau`: los cuatro campos de la [tabla](#perfil-versión-5-y-su-migración).
+  `ProfileRules.CURRENT_VERSION = 5`, plantilla y `MIGRATIONS[4]`.
+- `Economy.CoinReason` gana `"purchase"`.
+- `TripApi<S>` gana, con relleno en `Trip` y en `FakeTrip`:
+  `setEscapeProtection(session, on: boolean): ()`, `holdsCage(session): boolean` (relleno `false`),
+  `rescue(session): boolean` (`false`), `refillCalm(session): boolean` (`false`).
+- `CartsApi` gana `repairHere(session): boolean` (relleno `false`), `setCage(session, value: number)`
+  y `isBroken(session): boolean` (real: `state ~= nil and state.mode == "broken"`).
+- `ServerDeps` gana, opcionales: `marketplace: Shop.Marketplace?`, `analytics: Analytics.Sink?`,
+  `whenConnected: ((player: Player, fn: () -> ()) -> () -> ())?` (sin ella se llama en el acto),
+  `setChatTag: ((player: Player, tag: string?) -> ())?` (en `Main`, el atributo `ChatTag` del
+  `Player`, que replica a todos). `ClientDeps`: `priceOf: ((id: number, isPass: boolean) ->
+  number?)?` (espera), `chatTagOf: ((userId: number) -> string?)?` (lee ese atributo) y
+  `setChatPrefix: ((prefixOf: (userId: number, prefix: string) -> string?) -> ())?`, que en `Main` es
+  `Infra/ChatPrefix.set`, el único que asigna `TextChatService.OnIncomingMessage`.
+- `PersistenceService` gana `saveConfirmed` (firma en R001-T081; relleno: `saveNow`).
+  `DevToolsDeps` gana `purchases: { read nextMode: () -> string }?` y `DevToolsService`,
+  `nextPurchase: (player: Player) -> Result.Result<string>` (relleno: `disabled`).
+- `Infra/PlayerPresence.whenConnected`: mira `player.Presence` y, si no es `Connected`, espera a
+  `GetPropertyChangedSignal("Presence")`; devuelve lo que deja de escuchar.
+- `NetClient.PurchaseNoticed: Signal<PurchaseNotice>`: aparte de `Noticed`, para que `Audio` y
+  `Effects` no cambien. Descarta un aviso cuya forma no cuadra.
+- `PanelName` gana `"Shop"`.
+- Orden de arranque del servidor: … `Carts`, **`Shop`**, `WildBeasts`, `Legendary`, **`Tutorial`**,
+  **`Analytics`**, `DevTools`, con **`Vip`** tras `Shop` como esqueleto. Del cliente: … `BiomeControls`,
+  **`ShopControls`**, `PanelControls`, …, `WildBeastView`, **`TutorialView`**, `Effects`, …
+  y **`ChatTags`** tras `Audio`. `App.screens`: `ShopButton`, `SecondChanceButton` y `TutorialHint` tras
+  `Announcement`; `ShopPanel` tras `BiomesPanel`. El esqueleto de una pantalla devuelve un `Frame`
+  vacío e invisible.
+- `Config.Shop`:
+  ```luau
+  export type Product = {
+  	read Id: number, read DisplayName: string, read EffectText: string,
+  	read Icon: string, read PlannedRobux: number,
+  }
+  read Products: { [string]: Product }   -- one per ProductKey
+  read Passes: { [string]: Product }     -- DoubleCoins and AutoCollect; Vip arrives with R001-T078
+  read Packs: { [string]: { read Seconds: number, read Floor: number } }
+  ```
+  más los valores de la [tabla](#tienda-configshop). Textos de efecto: `Train 2x faster, forever`
+  (y 4x, 8x, 16x), `Your pen makes double coins`, `Coins fly to you. No plate!`, `Fill your Calm right
+  now`, `Your cart is back, right here`, `Save a beast that woke up`.
+- `FakeMarketplace`:
+  ```luau
+  FakeMarketplace.new(): FakeMarketplace                      -- nothing for sale, no pass owned
+  :sell(...: string)  :own(userId, passKey, owned: boolean)  :failOwns(count: number)
+  :holdOwns() / :releaseOwns()                               -- ownsPass yields until released
+  :receipt(userId, key, purchaseId): Decision               -- { done: boolean, granted: boolean? }
+  :closePrompt(player, key, purchased: boolean)
+  .prompts: { { userId: number, key: string } }   :asMarketplace(): Shop.Marketplace
+  ```
+  `ServerHarness` lo crea siempre: `h.marketplace`,
+  `h.analytics.sent: { { userId, event } }` y `h.chatTags: { [Player]: string? }`.
+- `ValidateShop.all(): { string }`: `Id` entero de 0 o más; ningún `Id` mayor que 0 repetido entre
+  productos ni entre pases; cada `ProductKey` tiene fila y no sobra ninguna; las filas de `Passes` son
+  `PassKey`; `Seconds` y `Floor` crecen de un paquete al siguiente; `0 < EscapeWindowSeconds <
+  EscapeWindowMaxSeconds`; `SecondChanceSleep` entre `RestlessAt` y `SleepMax`; las especies de
+  `Config.Tutorial` existen.
+
+- [ ] **Paso 1: pruebas que fallan (entrega 1).**
+  - `ValidateShop.spec`: `it("accepts the game's own config with every id empty")` →
+    `ValidateShop.all()` es `{}`; `it("names two products that share an id")`;
+    `it("names a negative id")`; `it("names a product without a row")`;
+    `it("names a coin pack that gives less than the one before")`.
+  - `ProfileRulesV5.spec`: `it("brings a version 4 profile to version 5")` con `ProfileV4`: versión 5,
+    `speedStep` 0, `secondChances` 0, `purchaseIds` `{}` y lo demás igual;
+    `it("counts a player who already played as done with the tutorial")` → 6 con una bestia, con
+    `rebirths = 1`, con `speed = 5` y con `coins = 1`, cada caso solo;
+    `it("starts the tutorial for a profile that never played")` → 0;
+    `it("changes nothing when it runs twice")`; `it("keeps the shop fields through a rebirth")` con
+    `RebirthRules.apply`: `speedStep = 2`, `secondChances = 1`, `tutorialStep = 6`,
+    `purchaseIds = { "a" }`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "ValidateShop|ProfileRulesV5"`.
+  Expected: FAIL.
+- [ ] **Paso 3: implementar la entrega 1,** `docs/precios.md` con la tabla de este plan y el rótulo
+  «Provisionales: falta el visto bueno del usuario (R001-T072)», y `lune run tools/check`. Expected:
+  `check: 6 steps passed`. **Commit** `feat(001): contratos de la tienda y perfil versión 5 (R001-T073)`.
+- [ ] **Paso 4: pruebas que fallan (entrega 2).** `ShopContracts.spec` (servidor):
+  `it("boots with every module of sprint 6")`; `it("changes nothing while nothing is for sale")` →
+  `coinsFactor` 1, `speedMultiplier` 1, `isForSale("SpeedX2")` falso;
+  `it("lets a beast go at once as before")` (E de D32: una `Rare` a 0 queda `Loose` al siguiente
+  ciclo); `it("says a cart is broken only while it is")`.
+- [ ] **Paso 5: implementar la entrega 2** y la puerta. Expected: `check: 6 steps passed`.
+  **Commit** `feat(001): esqueletos del servidor del sprint 6 (R001-T073)`.
+- [ ] **Paso 6: pruebas que fallan (entrega 3).** `ShopContracts.spec` (cliente):
+  `it("boots every controller of sprint 6")`; `it("fires a purchase notice and drops a broken one")`;
+  `AppScreens.spec`: la lista de pantallas con las cuatro nuevas en su sitio.
+- [ ] **Paso 7: implementar la entrega 3,** la puerta y Play en Studio: «server started with …
+  modules» y «client started with … modules», solo los tres avisos esperados.
+- [ ] **Paso 8: commit** `feat(001): esqueletos del cliente del sprint 6 (R001-T073)`.
+
+---
+
+### R001-T075 · ShopRules: escalera de Speed y multiplicadores
+
+- **Línea:** A · **Depende de:** R001-T073 · **Recorte:** no · **Escenarios:** E17
+- **Conducta:** las reglas de la tienda, puras y sin azar.
+- **Verificación:** `lune run tools/check` completo
+
+**Archivos:** crear `src/shared/Rules/ShopRules.luau`, `tests/shared/Rules/ShopRules.spec.luau`;
+modificar `docs/balance.md` (sección «Tienda»).
+
+**Interfaces:**
+
+```luau
+ShopRules.stepOf(key: string): number?                 -- "SpeedX2" → 1 … "SpeedX16" → 4; nil for the rest
+ShopRules.canBuyStep(currentStep: number, step: number): boolean  -- only currentStep + 1, up to 4
+ShopRules.speedMultiplier(step: number): number        -- Config.Treadmill.Ladder[step + 1]
+ShopRules.coinsMultiplier(has2x: boolean, hasVip: boolean): number
+-- Whole coins: the greater of Floor and coinsPerSecond × Seconds, rounded down.
+ShopRules.packCoins(pack: Shop.CoinPack, coinsPerSecond: number): number
+ShopRules.unusedCoins(coinsPerSecond: number): number  -- the same with Config.Shop.Unused
+-- A copy of `ids` with `id` last, without the oldest ones past MaxPurchaseIds.
+ShopRules.remember(ids: { string }, id: string): { string }
+```
+
+- [ ] **Paso 1: pruebas que fallan** en `ShopRules.spec`:
+  - `it("offers only the step after the one the player has")`: para `current` y `step` de 0 a 5,
+    cierto solo en (0,1), (1,2), (2,3), (3,4) (E17);
+  - `it("multiplies by the highest step")`: 0→1, 1→2, 2→4, 3→8, 4→16;
+  - `it("throws on a step the ladder lacks")`: 5, −1 y 1,5;
+  - `it("doubles with the pass and adds VIP on top")`: 1, 2, 1,1 y 2,2 (`toBeCloseTo`);
+  - `it("never pays less than the floor of a pack")`: `CoinsSmall` a 0 → 1.000; a 3 → 1.000; a 25 →
+    7.500; `CoinsMedium` a 25 → 45.000; `CoinsLarge` a 25 → 180.000;
+  - `it("pays whole coins")`: `CoinsSmall` a 3,337 → 1.001;
+  - `it("keeps the largest floor below the second rebirth")`: 40.000 < `Config.Rebirth.Steps[2].Coins`;
+  - `it("keeps the 300 latest purchase ids")`: con 300 y uno más, longitud 300, cae el primero, el
+    nuevo va el último y la lista de entrada no cambia.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "ShopRules"`. Expected: FAIL.
+- [ ] **Paso 3: implementar;** en `docs/balance.md`, los paquetes, la compensación y la nota «la
+  simulación no compra nada: sus ritmos son los de quien no paga».
+- [ ] **Paso 4: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 5: commit** `feat(001): reglas de la tienda (R001-T075)`.
+
+---
+
+### R001-T081 · Perfil versión 5: validación, guardado confirmado y ensayo
+
+- **Línea:** B · **Depende de:** R001-T073 · **Recorte:** no · **Escenarios:** E10
+- **Conducta:** un perfil con campos de tienda rotos no entra; un servicio puede esperar a saber si
+  lo que escribió quedó guardado. El ensayo en staging queda escrito y pendiente de una persona.
+- **Verificación:** `lune run tools/check` completo; ensayo D92 anotado como pendiente
+
+**Archivos:** llenar `src/server/Services/Persistence/Confirm.luau`; crear `tests/fakes/StoreData.luau`,
+`tests/server/Services/PersistenceConfirm.spec.luau`,
+`tests/shared/Rules/ProfileRulesShop.spec.luau`,
+`specs/001-lanzamiento/trials/D92-migracion-perfil-v5.md`; modificar `Rules/ProfileRules.luau`,
+`Services/Persistence/init.luau`, `Types/ProfileStore.luau`,
+`Config/Persistence.luau`, `tests/fakes/FakeProfileStore.luau`, `FakeProfileStore.spec.luau`.
+
+**Presupuesto:** `ProfileRules.luau` (282 más lo de T073) no pasa de 300: `checkBeasts`,
+`checkNumbers` y `checkUpgrades` salen a `Rules/ProfileChecks.luau`, donde entra `checkShop`. `FakeProfileStore`
+(289): `deepCopy` y `reconcile` pasan a `StoreData.luau`.
+
+**Interfaces:**
+
+```luau
+-- Types/ProfileStore, StoredProfile gains:
+read LastSavedData: any,
+read OnAfterSave: ProfileSavedSignal,   -- Connect(self, listener: (lastSavedData: any) -> ())
+-- PersistenceService. Yields. Saves, and returns true once the store says it
+-- saved data that `isSaved` accepts; false when it did not in ConfirmAttempts × ConfirmSeconds, or
+-- the session had no profile open when it was called. A player who leaves meanwhile does not end the
+-- wait: the last save of the session counts too.
+read saveConfirmed: (session: Session, isSaved: (saved: any) -> boolean) -> boolean,
+```
+
+- Orden de `saveConfirmed`: guarda la referencia al perfil abierto; conecta `OnAfterSave`; llama a
+  `saveNow`; cada `ConfirmSeconds` sin confirmar, si sigue activo, guarda otra vez; espera con
+  `task.wait()` contra `deps.clock`, como `waitToRetry`; desconecta siempre al salir.
+- `FakeProfileStore` gana `:holdSaves()` (los guardados quedan en espera), `:finishSaves()` (los
+  termina: escribe, `LastSavedData` y `OnAfterSave`) y `:failSaves(count)` (no escriben ni disparan).
+  Por defecto `Save` escribe y dispara en el acto. `finish` con motivo dispara también `OnAfterSave`,
+  después de `OnSessionEnd`.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `ProfileRulesShop.spec`, con `ProfileRules.validate` sobre `ProfileV5` y un campo cambiado:
+    `it("refuses a speed step past the ladder")` (5, −1, 1,5); `it("refuses a broken count of Second
+    Chances")` (−1, 0,5, `0/0`); `it("refuses a tutorial step past the sixth")` (7);
+    `it("refuses purchase ids that are not a list of texts")` (un hueco, un número, un texto vacío);
+    `it("accepts a list of 300 ids")`.
+  - `PersistenceConfirm.spec`: `it("answers true once the store saved the data")`: con `holdSaves` no
+    ha vuelto; tras `finishSaves`, `true`; `it("saves again when a save fails")`: `failSaves(1)`, a los
+    15 s segundo guardado y `true`; `it("answers false after three saves that fail")`: a los 45 s;
+    `it("counts the last save of a player who leaves")`: `holdSaves`, el jugador sale, `true`;
+    `it("answers false when another server took the profile")`: `store:loseSession`, y `false`;
+    `it("answers false for a session without a profile")` sin esperar;
+    `it("does not take an older save for the new one")`: `isSaved` exige el dato nuevo y el guardado
+    en curso llevaba el viejo.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "ProfileRulesShop|PersistenceConfirm"`.
+  Expected: FAIL.
+- [ ] **Paso 3: implementar** y escribir el protocolo D92 (qué perfil se lee, qué se publica, qué se
+  mira, vuelta atrás), copiando la forma de `D74-migracion-perfil-v3.md`.
+- [ ] **Paso 4: correr** `lune run tools/check`. Expected: `check: 6 steps passed`, con todas las specs
+  de `Persistence` sin cambiar.
+- [ ] **Paso 5: commit** `feat(001): validación del perfil 5 y guardado confirmado (R001-T081)`.
+- [ ] **Paso 6:** ensayo en staging. **Pendiente: precondición 4; no se publica de noche.**
+
+---
+
+### R001-T076 · Compras: recibos sin duplicados y pases consultados en el servidor
+
+- **Línea:** A · **Depende de:** R001-T075, R001-T081 · **Recorte:** no · **Escenarios:** E10, E17
+- **Conducta:** cada compra pagada se entrega una vez, pase lo que pase con el jugador, el perfil o el
+  guardado; los pases y la escalera multiplican lo que toca mientras duran.
+- **Verificación:** `lune run tools/check` completo; las compras de prueba de R001-T109 en Play. La
+  compra real queda pendiente de R001-T074
+- **Entregas:** dos commits con su revisión: (1) recibos; (2) pases y factores.
+
+**Archivos:** crear `Services/Shop/Receipts.luau`, `Shop/Grants.luau`, `Shop/Passes.luau`,
+`Services/Carts/Repair.luau`, `tests/server/Services/Shop/ShopSteps.luau`, `Receipts.spec.luau`,
+`ReceiptTiming.spec.luau`, `Grants.spec.luau`, `Prompts.spec.luau`, `Passes.spec.luau`,
+`Bonus.spec.luau`; modificar `Services/Shop/init.luau`, `Infra/Marketplace.luau`,
+`Services/Pen/{init,Plate}.luau`, `Services/Treadmill/{init,Training}.luau`,
+`Services/Carts/init.luau`, `Services/Trip/{init,Calm}.luau`.
+
+**Presupuesto:** `Shop/init` ≤ 240, cada submódulo ≤ 200. `Carts/init` (294) suelta `repair` en
+`Carts/Repair.luau`, donde entra `repairHere`. `Pen/init` (276) ≤ 300.
+
+**Interfaces.** Llena `ShopApi`, `Trip.refillCalm` y `Carts.repairHere`. `Marketplace.live():
+Shop.Marketplace` traduce clave ↔ `Id` de `Config.Shop`; `isForSale(key)` es `Id > 0`.
+
+**Reglas del recibo** (`Receipts.process(receipt): boolean`), en orden:
+1. `key` nil → `Log.count("Shop", "unknown_product")`, aviso, `false`.
+2. El mismo `purchaseId` ya en curso en este servidor → espera su resultado y devuelve el mismo.
+3. Busca la sesión del `userId`. Sin sesión pero con el jugador en `players:GetPlayers()`, espera
+   hasta `JoinWaitSeconds`; con la sesión `loading`, espera a que cambie; ausente o `closing`, `false`.
+4. `purchaseId` ya en `profile.purchaseIds` → no entrega nada; va al paso 6.
+5. **Sin ninguna espera:** `Grants.give(session, key)`; si devuelve nil, `false` sin anotar; si no,
+   `profile.purchaseIds = ShopRules.remember(…)`, publica `shop`, manda el `PurchaseNotice` y dispara
+   `Purchased`. Un error dentro de `give` se cuenta (`grant_failed`) y es `false` sin anotar: cada
+   entrega comprueba todo antes de su primera escritura.
+6. `Persistence.saveConfirmed(session, function(saved) return table.find(saved.purchaseIds, id) ~= nil end)`.
+
+**Entregas** (`Grants.give(session, key): (Outcome?, number?)`, sin esperas; el número son monedas):
+
+| Clave | Qué hace | Si no hay nada que hacer |
+|---|---|---|
+| `SpeedX…` | Solo si `canBuyStep`: `speedStep = step`, `BonusChanged`, `granted` | nil: queda pendiente en Roblox y se entrega cuando el anterior esté comprado (E17) |
+| Paquetes | `Wallet.change(max(cantidad mostrada al abrir el aviso, packCoins(rateOf)), "purchase")`, `granted` | — |
+| `CalmRefill` | `Trip.refillCalm`, `granted` | `unusedCoins(Pen.rateOf)`, `coins` |
+| `InstantRepair` | `Carts.repairHere`, `granted` | `unusedCoins`, `coins` |
+| `SecondChance` | `Trip.rescue` → `rescued`; si es falso, `secondChances += 1` → `saved` | — |
+
+- `Carts.repairHere(session)`: como `repair`, pero el carro sale enganchado (`out`) esté donde esté.
+- `Trip.refillCalm(session)`: `false` si ya están todas; si no, `Calm.refill` y `true`.
+
+**Pases** (`Passes`): lee los de `Config.Shop.Passes` a la venta al abrirse la sesión (antes de que
+cargue el perfil), al dispararse `PromptClosed(player, key, true)` (lo da por propio en el acto) y cada
+`PassCheckSeconds`; una lectura que lanza conserva lo último que se supo y se repite a los
+`PassRetrySeconds`. Si algo cambia: publica `shop` y dispara `BonusChanged`. No escribe en el perfil.
+Un pase con `Id` 0 cuenta como leído y no propio.
+
+**Factores:**
+- `Pen.rateOf` usa `shop.coinsFactor(session)` en lugar de `NO_BONUS`; con `BonusChanged` llama a
+  `Pen.settle`: lo ya producido se paga al ritmo de antes.
+- **Ausencia:** si al abrir el corral `passesKnown` es falso, `Pen` recuerda las monedas de la
+  ausencia; en cuanto `passesKnown` sea cierto abona `ausencia × (factor − 1)` con `Pen.credit` y
+  vuelve a publicar `offlineEarned`. Una sola vez por sesión.
+- `Plate`: con `AutoCollect`, cobra cada `AutoCollectSeconds` sin mirar la placa; pisarla sigue
+  valiendo con su ritmo de siempre.
+- `Training.trainingFrom` usa `shop.speedMultiplier` y `shop.hasPass(session, "Vip")`; con
+  `BonusChanged`, `Training.refresh(session, Training.now())` de quien esté entrenando.
+
+- [ ] **Paso 1: pruebas que fallan (entrega 1).**
+  - `Receipts.spec`: `it("repairs once for a receipt that arrives twice")` (E10: el segundo devuelve
+    concedido y el carro, roto otra vez entremedias, sigue roto); `it("grants once when both copies
+    arrive together")` (`holdSaves`, dos recibos iguales, una subida de monedas, los dos concedidos);
+    `it("grants once across two sessions")` (sale, vuelve, mismo id: monedas iguales y concedido);
+    `it("keeps an x4 receipt pending without x2")` (E17: no concedido, `speedStep` 0, id sin anotar;
+    tras comprar x2, el mismo recibo lo deja en 2); `it("answers no for a product it does not know")`;
+    `it("changes nothing when a grant throws")`.
+  - `ReceiptTiming.spec`: `it("waits for a profile that is loading")` (el recibo antes de
+    `store:answer`; después, concedido); `it("answers no when the load fails")`; `it("answers no for a
+    player who is not here")`; `it("grants when the player leaves during the save")` (`holdSaves`,
+    sale, concedido y el id en `store:saved`); `it("does not confirm a save that failed")`
+    (`failSaves(3)`, no concedido; el mismo recibo otra vez: concedido y sin monedas de más).
+  - `Grants.spec`: una por fila de la tabla, con sus valores: `it("pays a pack by what the pen
+    makes")`, `it("never pays less than the pack showed")` (se vende una bestia con el aviso abierto),
+    `it("fills the Calm charges mid trip")`, `it("pays coins for a refill with nothing to fill")`
+    (400 con el corral vacío), `it("brings the cart back beside a player far from home")` (en
+    `Meadow`, `out`), `it("saves a Second Chance without a window")`.
+  - `Prompts.spec`: cada rechazo de la tabla de red en su orden; `it("opens one prompt at a time")`;
+    `it("lets the player buy again after a prompt that never closed")` (60 s); `it("opens no prompt
+    for an empty id")` → `coming_soon` y `prompts` vacío.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Services/Shop"`. Expected: FAIL.
+- [ ] **Paso 3: implementar la entrega 1;** puerta completa. **Commit**
+  `feat(001): recibos y entregas de la tienda (R001-T076)`.
+- [ ] **Paso 4: pruebas que fallan (entrega 2).**
+  - `Passes.spec`: `it("reads the passes when the player joins")`; `it("doubles the pen from the
+    purchase on")` (lo anterior, al ritmo de antes); `it("pays the absence doubled when the pass is
+    read late")` (`holdOwns`, 1 h fuera con una bestia de 1/s: 3.600 y, tras `releaseOwns`, 7.200);
+    `it("pays the absence doubled once")`; `it("keeps the pass when a read fails")`; `it("takes the
+    benefit away when Roblox says it is gone")` (a los 60 s); `it("never writes a pass in the
+    profile")`.
+  - `Bonus.spec`: `it("trains four times as fast with x4")` (E17: 5/s → 20/s); `it("credits what was
+    trained before the purchase at the old rate")`; `it("collects every 3 s without the plate")`;
+    `it("still collects on the plate without the pass")`.
+- [ ] **Paso 5: correr** el mismo patrón. Expected: FAIL en las nuevas.
+- [ ] **Paso 6: implementar la entrega 2;** `lune run tools/check`. Expected: `check: 6 steps passed`;
+  `tests/balance` igual que antes.
+- [ ] **Paso 7: commit** `feat(001): pases y multiplicadores de la tienda (R001-T076)`.
+
+---
+
+### R001-T077 · Ventana de escape y Second Chance
+
+- **Línea:** A · **Depende de:** R001-T076 · **Recorte:** no · **Escenarios:** E18
+- **Conducta:** cuando escapa algo valioso y hay forma de salvarlo, la carga espera al jugador; si
+  compra, sigue dormida en sus brazos; si no, queda suelta como hasta ahora.
+- **Verificación:** `lune run tools/check` completo; recorrido en Play con una `Rare` y la compra de
+  prueba en sus cuatro modos
+
+**Archivos:** crear `Rules/EscapeRules.luau`, `tests/shared/Rules/EscapeRules.spec.luau`,
+`tests/server/Services/Trip/{Window,WindowCart,Protection}.spec.luau`; modificar
+`Services/Trip/{Escape,init,Meters,Calm,Cage}.luau`, `Services/Carts/init.luau`.
+
+**Presupuesto:** `Meters.luau` (290) une `bump` y `drain` en un ayudante local antes de ganar
+`raiseTo` y `lowest`; `Escape.luau` ≤ 220; `Trip/init` ≤ 300.
+
+**Interfaces:**
+
+```luau
+type Cargo = { { read species: string, read mutation: Beast.Mutation? } }
+EscapeRules.isValuable(cargo: Cargo): boolean                    -- any Rare or better, or mutated
+EscapeRules.opensWindow(cargo: Cargo, usedThisTrip: boolean): boolean
+Meters.raiseTo(session: Session, value: number): ()              -- every bar below `value`, to it
+Meters.lowest(session: Session): number?                         -- nil without cargo
+Escape.onEmpty(session: Session): boolean                        -- true: the cargo stays for now
+Escape.isOpen(session: Session): boolean
+Escape.check(session: Session): ()                               -- each check of Trip: ends a window
+Escape.rescue(session: Session): boolean
+Escape.request(session: Session, args: ActionArgs): ActionResult -- SecondChanceRequest
+Escape.ended(session: Session): ()                               -- the trip ended, however it did
+```
+
+**Reglas:**
+1. `onEmpty` se llama cuando una barra llega a 0 en brazos y cuando la jaula de un carro está a 0
+   (`Trip.holdsCage`, que `Carts.checkOne` consulta **antes** de `breakCart`). En este orden:
+   protegida → regla 6 y `true`; ventana abierta → `true`; carga sin valor o `used` → `false`;
+   `shop.takeSecondChance` → salva en el acto, aviso `rescued`, `true`; producto no a la venta →
+   `false`; si no, abre la ventana y `true`. Sin `ctx.Shop`, siempre `false`.
+2. **Abierta:** `Holds.hold(session, "escape", true)`; daño de la jaula a 0; `escape` publicado; los
+   tropiezos no quitan `Sleep`; no se entrega (`Delivery.check` recibe `nil`), no se captura (sin
+   huecos) y no se empieza ningún `Calm` sobre esa carga (`not_available`); el que hubiera se suelta.
+   La carga sigue `Carried`: nadie más puede tocarla.
+3. **Pedir:** `SecondChanceRequest` llama a `shop.prompt(session, "SecondChance")`; solo si abre el
+   aviso, `requested = true` y `endsAt = openedAt + EscapeWindowMaxSeconds`.
+4. **Salvar** (`rescue`, desde la entrega del recibo o con uno guardado): `Meters.raiseTo(50)` (una
+   bestia dormida a 80 no pierde nada), con carro `Carts.setCage(session, 50)`, suelta la causa `escape`, borra `escape`, `used = true`.
+   Devuelve `false` si no hay ventana: entonces la compra se guarda.
+5. **Cerrar sin compra:** a la hora de `endsAt`, o en cuanto el aviso pedido se cierra sin compra
+   (`Shop.PromptClosed` con `false`; con `true` se sigue esperando el recibo). Queda marcada como
+   perdida: en brazos escapa como hoy; en el carro, `holdsCage` pasa a `false` y `Carts` lo rompe.
+   Morir, salir o `Trip.cancel` cierran la ventana sin salvar.
+6. **Protección** (`setEscapeProtection`): mientras dura, si la barra más baja llega a
+   `ProtectedSleep` se queda ahí (`raiseTo(15)` y causa `protected`). Termina con el viaje.
+7. `used` y la protección se borran al terminar el viaje: los tres sitios que disparan `TripEnded`
+   pasan por una función local que llama a `Escape.ended`.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `EscapeRules.spec`: `it("opens for a Rare, an Epic and a Legendary")`; `it("opens for a mutated
+    Common")`; `it("does not open for a plain Common and Uncommon")`; `it("does not open twice in a
+    trip")`; `it("opens when any beast of a cart is valuable")`.
+  - `Window.spec` (con `h.marketplace:sell("SecondChance")`): `it("offers Second Chance and keeps the
+    beast")` (E18: `escape` con `endsAt = openedAt + 5`, la bestia `Carried`, y la captura de otro
+    jugador rechazada); `it("puts the beast back to sleep at 50")` (E18: recibo a los 3 s; barra 50, no
+    hay `escape`, concedido); `it("waits up to 30 s once asked")` (a los 29,8 s sigue, a los 30,2 s
+    suelta); `it("lets go at 5 s without a request")`; `it("lets go as soon as the prompt is
+    cancelled")`; `it("saves a receipt that comes late and uses it on the next escape")`
+    (`secondChances` 1; siguiente `Rare` a 0: barra 50 sin ventana, 0 guardados, y el escape
+    siguiente del mismo viaje suelta); `it("lets go and saves the purchase of a player who leaves")`
+    (sale con la ventana pedida, la bestia queda `Loose`; vuelve, llega el recibo: `secondChances` 1);
+    `it("lets go at once when nothing is for sale")`; `it("takes no bump, Calm, delivery or capture
+    while it is open")`; `it("drops the cargo of a player who dies")`.
+  - `WindowCart.spec`: `it("holds a cage at 0 while the window is open")`; `it("leaves the cage at 50
+    and every beast asleep")` (barras 0 y 80 → 50 y 80); `it("breaks the cart when the window closes")`; `it("does not fill the
+    cage on the own zone while it is open")`.
+  - `Protection.spec`: `it("stops a protected bar at 15")`; `it("survives a pothole that would empty
+    it")`; `it("ends with the trip")`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "EscapeRules|Window|Protection"`.
+  Expected: FAIL.
+- [ ] **Paso 3: implementar.** `Escape.spec`, `CartCargo.spec` y `Carts.spec` siguen verdes **sin
+  tocarlas**.
+- [ ] **Paso 4: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 5:** Play en Studio (con R001-T109 y R001-T108 integradas): una `Thundernap` con `Speed` 0
+  despierta de camino; una vuelta en cada modo, `Buy`, `Cancel`, `Late` y `Twice`. Expected: salvada,
+  suelta, guardada para la siguiente, salvada una vez.
+- [ ] **Paso 6: commit** `feat(001): ventana de escape y Second Chance (R001-T077)`.
+
+---
+
+### R001-T078 · Pase VIP: etiqueta en el chat y +10 % de Speed y de producción
+
+- **Línea:** B · **Depende de:** R001-T076 · **Recorte:** `vip`
+- **Conducta:** con el pase, `[VIP]` ante el nombre en el chat y los dos +10 %. Recortarlo es quitar
+  la fila `Vip` de `Config.Shop.Passes` y los dos módulos: nada más lo nota.
+- **Verificación:** `lune run tools/check` completo; la etiqueta vista en el chat de Studio
+
+**Archivos:** llenar `src/server/Services/Vip.luau` y `src/client/Controllers/ChatTags.luau`; crear
+`tests/server/Services/Vip.spec.luau` y `tests/client/Controllers/ChatTags.spec.luau`; modificar
+`Config/Shop.luau` (fila `Vip`).
+
+**Interfaces:**
+- `Vip` (servidor): con `Shop.BonusChanged` y `SessionReady`, `deps.setChatTag(player, if
+  shop.hasPass(session, "Vip") then "VIP" else nil)`.
+- `ChatTags` (cliente): `deps.setChatPrefix(prefixOf)`; `prefixOf(userId, prefix)` devuelve
+  `<font color="#FFC43D">[VIP]</font> ` más `prefix` para quien lleva la etiqueta, y nil si no.
+  La etiqueta la da `deps.chatTagOf`.
+
+- [ ] **Paso 1: pruebas que fallan.** `Vip.spec`: `it("tags the owner of the pass and nobody else")`;
+  `it("takes the tag away with the pass")`; `it("gains 10% more Speed")` (5 → 5,5 por segundo);
+  `it("makes 10% more coins, on top of 2x")` (×2,2); `it("leaves the shop working without its
+  module")` (arranque sin `Vip`). `ChatTags.spec`: `it("puts VIP before the name")`; `it("leaves other
+  messages alone")`; `it("leaves a system message alone")` (sin `userId`).
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Vip|ChatTags"`. Expected: FAIL.
+- [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 4:** Play en Studio con el pase de prueba y un mensaje en el chat. Si la etiqueta no sale,
+  mirar `PlatformIntegratedChat` y anotarlo: no se rodea.
+- [ ] **Paso 5: commit** `feat(001): pase VIP (R001-T078)`.
+
+---
+
+### R001-T079 · Tutorial de seis pasos (servidor)
+
+- **Línea:** B · **Depende de:** R001-T073 · **Recorte:** no · **Escenarios:** E01
+- **Conducta:** el servidor sigue los hechos del jugador nuevo y le dice a su cliente qué toca y dónde.
+  No bloquea nada: quien hace otra cosa sigue jugando y el paso lo espera.
+- **Verificación:** `lune run tools/check` completo; un recorrido de los seis pasos en Play con perfil
+  nuevo, cronometrado; los tres en teléfono, pendientes (precondición 5)
+
+**Archivos:** crear `Rules/TutorialRules.luau`, `tests/shared/Rules/TutorialRules.spec.luau`,
+`tests/server/CrossCutting/{Tutorial,TutorialGoals}.spec.luau`; llenar
+`CrossCutting/Tutorial.luau`; ajustar `Config/Tutorial.luau`.
+
+**Interfaces:**
+
+```luau
+export type Facts = { read speed: number, read upgrades: number, read rares: number }
+TutorialRules.STEPS = 6
+-- The steps done after `fact`: one more when it is the fact of the step in course, the same if not.
+TutorialRules.next(done: number, fact: Tutorial.Fact): number
+-- Skips the steps whose result the player already has (4 train, 5 rare, 6 upgrade).
+TutorialRules.settle(done: number, facts: Facts): number
+TutorialRules.goalOf(done: number, carrying: boolean): Tutorial.Goal?   -- nil once done
+TutorialRules.trainSpeed(): number   -- gainPerSecond(0, 1, false, false) × TrainSeconds = 150
+```
+
+| Cumplidos | Hecho que avanza | Lo oye en | Meta sin carga / con carga | Adónde señala |
+|---|---|---|---|---|
+| 0 | `captured` | `Trip.BeastLoaded` | `capture` | La `Common` dormida más cercana |
+| 1 | `delivered` | `Trip.BeastDelivered` | `capture` / `deliver` | Igual / su zona de entrega |
+| 2 | `collected` | `Pen.Collected` | `collect` | Su placa |
+| 3 | `trained` | `speedOf ≥ trainSpeed()` | `train` | Su caminadora |
+| 4 | `rare` | `Trip.BeastDelivered` de `Rare` o mejor | `rare` / `bring` | La `Snorehorn` dormida más cercana / su zona |
+| 5 | `upgraded` | `Upgrades.UpgradeBought` | `upgrade` | nil: la mejora es del panel |
+
+- Empieza con el perfil listo **y** `whenConnected`; entonces, con 0 cumplidos, `StepDone(session, 0)`.
+  Un hecho ocurrido antes no se pierde: al empezar se mira la carga y se aplica `settle`.
+- Un bucle cada `CheckSeconds` sobre las sesiones con el tutorial sin acabar: `settle`, meta y destino;
+  publica solo si cambian. La bestia señalada se mantiene mientras siga `Sleeping`.
+- Con menos de 2 cumplidos y una `Common` cargada, `Trip.setEscapeProtection(session, true)`.
+- Cada paso cumplido escribe `profile.tutorialStep`, pide `saveSoon` y dispara `StepDone`.
+- Sin parcela, la meta va sin `at`. Un error en una sesión se cuenta y no para a las demás.
+
+- [ ] **Paso 1: pruebas que fallan.**
+  - `TutorialRules.spec`: `it("moves only with the fact of its step")` (los seis hechos contra los siete
+    valores: avanza solo en la diagonal); `it("skips what the player already did")` (`settle(3, {150,
+    1, 1})` → 6; `settle(3, {149, 1, 1})` → 3; `settle(0, {150, 1, 1})` → 0); `it("asks for 150
+    Speed")`; `it("sends a player who dropped the beast back to capture")` (`goalOf(1, false)`);
+    `it("has no goal once done")`.
+  - `Tutorial.spec`: `it("walks a new player through the six steps")` (acciones reales, `StepDone` de 0
+    a 6, `tutorial` borrado al final); `it("brings the first beast home in under two minutes")` (E01:
+    andando a `BaseWalkSpeed`, menos de 120 s de reloj); `it("never lets the first Common wake up")`;
+    `it("does not show it to a player who finished")`; `it("goes on where the player left it")` (sale
+    en el 3, vuelve); `it("waits until the player sees the game")` (`whenConnected` retenido);
+    `it("does not get stuck on an Epic captured first")` (escapa; la meta vuelve a `capture`);
+    `it("keeps the step through a rebirth")`.
+  - `TutorialGoals.spec`: `it("points to the nearest sleeping Common")`; `it("points to another when
+    someone takes it")`; `it("points home while carrying")`; `it("sends the goal only when it
+    changes")` (`stateCount` 1 tras 5 s quieto).
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Tutorial"`. Expected: FAIL.
+- [ ] **Paso 3: implementar.** `Common` siempre `meadow_common`; ningún servicio importa ni nombra al
+  tutorial.
+- [ ] **Paso 4: correr** `lune run tools/check`. Expected: `check: 6 steps passed` (con el aviso de
+  protección real de R001-T077 si ya está; si no, la prueba de la `Common` usa `FakeTrip` y se
+  completa allí).
+- [ ] **Paso 5: commit** `feat(001): tutorial de seis pasos (R001-T079)`.
+
+---
+
+### R001-T080 · Analítica: embudo de la primera sesión, economía y eventos del viaje
+
+- **Línea:** B · **Depende de:** R001-T073 · **Recorte:** no
+- **Conducta:** cuenta lo que hay que mirar desde el primer día, sin pasarse del límite de Roblox y sin
+  un solo dato personal.
+- **Verificación:** `lune run tools/check` completo; el registro local en Play. El panel de Roblox,
+  pendiente de un lugar publicado
+
+**Archivos:** crear `Rules/AnalyticsMap.luau`, `tests/shared/Rules/AnalyticsMap.spec.luau`,
+`tests/server/CrossCutting/{Analytics,AnalyticsBatch}.spec.luau`; llenar `CrossCutting/Analytics.luau`
+y `Infra/AnalyticsSink.luau`.
+
+**Interfaces:**
+
+```luau
+AnalyticsMap.step(done: number): Analytics.Event        -- 0 → step 1 "Start" … 6 → step 7 "Upgrade"
+-- nil for a reason that is not logged ("dev").
+AnalyticsMap.economy(reason: Economy.CoinReason, delta: number, balance: number): Analytics.Event?
+AnalyticsMap.tripEnd(reason: Trip.EndReason, biome: string): Analytics.Event
+AnalyticsMap.breakout(biome: string): Analytics.Event
+AnalyticsMap.rebirth(number: number): Analytics.Event
+AnalyticsSink.live(): Analytics.Sink    -- AnalyticsService; a call that throws is counted, never raised
+AnalyticsSink.studio(): Analytics.Sink  -- Log.info, one line per event
+```
+
+- Embudo: 1 `Start`, 2 `Capture`, 3 `Deliver`, 4 `Collect`, 5 `Train`, 6 `Rare`, 7 `Upgrade`.
+
+| Motivo | Flujo | Transacción | `sku` |
+|---|---|---|---|
+| `collect` | `Source` | `Gameplay` | `Collect` |
+| `sell` | `Source` | `Gameplay` | `SellBeast` |
+| `purchase` | `Source` | `IAP` | `CoinPack` |
+| `upgrade` | `Sink` | `Shop` | `Upgrade` |
+| `drink` | `Sink` | `Shop` | `EnergyDrink` |
+| `biome` | `Sink` | `Shop` | `Biome` |
+| `repair` | `Sink` | `Shop` | `CartRepair` |
+| `rebirth` | `Sink` | `Gameplay` | `Rebirth` |
+
+- Propios: `TripEnd` (valor 1; campos resultado y bioma), `Breakout` (1; bioma) y `Rebirth` (valor y
+  campo: el número). El bioma es el de la especie cargada en último lugar.
+- `amount` es `math.abs(delta)`; un cambio de 0 no se manda.
+- `collect` se junta por sesión y sale cada `BatchSeconds` y al cerrarse la sesión, con el saldo del
+  último cobro. Lo demás sale en el acto.
+- `Main`: `live()` si no es Studio; `studio()` si lo es. Sin `deps.analytics`, nada.
+
+- [ ] **Paso 1: pruebas que fallan.** `AnalyticsMap.spec`: `it("maps every coin reason")` (recorre los
+  motivos: todos menos `dev` dan evento, con la tabla); `it("never sends a negative amount")`;
+  `it("numbers the funnel from Start to Upgrade")`; `it("sends every field as text")`.
+  `Analytics.spec`: `it("logs each step of the tutorial once")`; `it("logs how a trip ended and
+  where")`; `it("logs a breakout with its biome")`; `it("logs a rebirth with its number")`; `it("sends
+  nothing that names the player")` (ningún evento contiene `Name` ni `UserId`); `it("keeps going when
+  the sink throws")`. `AnalyticsBatch.spec`: `it("adds a minute of collects into one event")`;
+  `it("sends what is left when the player leaves")`; `it("stays under the limit with Auto Collect")`
+  (8 jugadores, 60 s: menos de 280 eventos).
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Analytics"`. Expected: FAIL.
+- [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 4: commit** `feat(001): analítica del tutorial, la economía y el viaje (R001-T080)`.
+
+---
+
+### R001-T109 · Compras de prueba en Studio sin productos reales
+
+- **Línea:** C · **Depende de:** R001-T073 · **Recorte:** no
+- **Conducta:** en Studio y en el universo de pruebas, lo que tiene `Id` 0 se puede «comprar»: el
+  recibo falso recorre el mismo camino que uno de verdad. En cualquier otro universo no existe.
+- **Verificación:** `lune run tools/check` completo; el atajo visto en Play
+
+**Archivos:** crear `src/shared/Infra/MarketplaceSim.luau`,
+`tests/shared/Infra/MarketplaceSim.spec.luau`, `tests/server/Services/DevToolsShop.spec.luau`; mover
+`Services/DevTools.luau` a `Services/DevTools/init.luau` + `DevTools/Stage.luau` (pedestal, tablero y
+avisos; ambos ≤ 250); modificar `Config/DevTools.luau` y `Main.server.luau` (el mercado y
+`devTools.purchases`).
+
+**Interfaces:**
+
+```luau
+export type Mode = "Buy" | "Cancel" | "Late" | "Twice"
+export type Sim = Shop.Marketplace & { read mode: () -> Mode, read nextMode: () -> Mode }
+-- Wraps `live`: a key with an id goes through it untouched; one with an empty id is simulated.
+MarketplaceSim.new(live: Shop.Marketplace, delay: (seconds: number, fn: () -> ()) -> ()): Sim
+DevTools.nextPurchase(player: Player): Result<string>    -- the new mode
+```
+
+- Tras `prompt` de una clave simulada, a los 1,5 s se cierra el aviso (`PromptClosed`, falso solo en
+  `Cancel`) y llega el recibo: `Buy` en el acto, `Late` a los 40 s (después de los 30 de la ventana),
+  `Twice` dos veces con el mismo `purchaseId`. Un pase no da recibo: `ownsPass` pasa a `true` hasta que
+  el servidor cierre. El `purchaseId` es `sim-` más un GUID: nunca coincide con uno guardado.
+- Un recibo simulado que recibe `false` se vuelve a entregar con la siguiente compra del mismo
+  jugador, como hace Roblox: así se prueba el x4 pendiente.
+- `Main`: `marketplace = if DevToolsRules.isEnabled(…) then MarketplaceSim.new(live, task.delay) else
+  live`. Es la **única** condición; la prueba de `DevToolsRules` ya la cubre.
+- El atajo cambia su propio texto al pulsarlo (`Purchases: Late`).
+
+**Cómo prueba una compra un desarrollador:** Play; abrir `Shop` (las filas dicen `TEST`); pulsar una;
+en 1,5 s llega el aviso y el efecto. Con `T` junto al pedestal elige el modo. Con un `Id` real en
+`Config.Shop`, Studio enseña su propio aviso simulado, que tampoco cobra.
+
+- [ ] **Paso 1: pruebas que fallan.** `MarketplaceSim.spec`: `it("sells every key with an empty id")`;
+  `it("leaves a key with an id to the real marketplace")`; `it("sends one receipt on Buy")`;
+  `it("sends none on Cancel")`; `it("sends it after 40 s on Late")`; `it("sends the same id twice on
+  Twice")`; `it("sends a refused receipt again with the next purchase")`; `it("owns a pass after
+  buying it")`. `DevToolsShop.spec`: `it("goes round the four modes")`; `it("answers disabled without
+  the shortcuts")`. Las specs de `DevTools` siguen verdes sin tocarlas.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "MarketplaceSim|DevTools"`.
+  Expected: FAIL en las nuevas.
+- [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 4: commit** `feat(001): compras de prueba en Studio (R001-T109)`.
+
+---
+
+### R001-T082 · Panel de tienda
+
+- **Línea:** C · **Depende de:** R001-T075 (trabaja contra `ShopControls` y estados sembrados)
+- **Recorte:** no · **Escenarios:** E17
+- **Conducta:** el jugador ve qué hay, qué hace, cuánto cuesta y qué tiene ya, y compra con un toque.
+- **Verificación:** `lune run tools/check` completo; capturas en teléfono pequeño, tableta y PC, solo
+  horizontal, de los estados: vacío (todo `Coming soon`), a la venta, precio cargando, con x2, con
+  pases activos, rechazo
+
+**Archivos:** llenar `Controllers/ShopControls.luau`, `UI/Panels/ShopPanel.luau`,
+`UI/Hud/ShopButton.luau`, `UI/ThemeShop.luau`; crear `UI/Panels/ShopRows.luau`,
+`tests/client/Controllers/ShopControls.spec.luau`, `tests/client/UI/Panels/ShopPanel.spec.luau`,
+`tests/client/UI/Hud/ShopButton.spec.luau`; modificar `UI/Assets.luau` (claves), `assets/ui/` (dibujos
+con `make-icons.ps1`, **sin subir**).
+
+**Estados de una fila** (el primero que se cumple):
+
+| Estado | Botón | Aspecto |
+|---|---|---|
+| Pase propio o escalón ya comprado | `Active` / `Owned`, sin acción | `Check` sobre el icono |
+| No está en `forSale` | `Coming soon`, gris, sin acción | Fila entera legible |
+| Escalón más allá del siguiente | `Get x{anterior} first`, gris | `Lock` sobre el icono |
+| `isTest(key)` | `TEST` | Tema `purple` |
+| Precio sin responder | `Buy` | Pulsa igual: Roblox enseña el precio en su aviso |
+| A la venta | `{icono de Robux} {precio}` (U+E002) | `cash`, `Glossy`, con brillo |
+
+- La escalera es una fila por escalón con el actual resaltado; un paquete enseña
+  `+{Format.thousands(packCoins(pack, uncollected.rate))} coins`. Bajo `Coins`: `Coins reset when you
+  rebirth.` (spec, «Renacimiento»).
+- `ShopControls` pide cada precio una vez, en su hilo, con `pcall`, al abrirse el panel por primera
+  vez, y repite los que fallaron al volver a abrirlo. Un botón pulsado no repite la petición mientras
+  espera (`waiting`, como `ProgressControls`).
+- `ShopPanel` enseña `PurchaseNoticed` como toast `good` y los rechazos con los textos de la
+  [tabla](#red-r001-t073), también con el panel cerrado.
+- Nada plano: `Window`, `Button`, `Icon` y `Motion` que ya existen; el botón del HUD late cuando el
+  jugador puede comprar el siguiente escalón, hasta que abre el panel una vez.
+
+- [ ] **Paso 1: pruebas que fallan.** `ShopControls.spec`: `it("reads the shop state")`; `it("ignores
+  a broken shop state")`; `it("asks for each price once")`; `it("survives a price that throws")`;
+  `it("sends one request for a double tap")`; `it("fires Refused with the code")`. `ShopPanel.spec`:
+  `it("shows Coming soon and no action while nothing is for sale")` (ninguna petición al pulsar);
+  `it("offers only the next step of the ladder")` (E17: con `step = 1`, `SpeedX2` `Owned`, `SpeedX4` a
+  la venta, `SpeedX8` bloqueado); `it("shows an owned pass as active")`; `it("shows what a pack pays
+  now")` (a 25/s, `+7,500 coins`); `it("tells the player what they got")`; `it("says why a purchase
+  was refused")`. `ShopButton.spec`: `it("opens the shop")`; `it("is at least 44 px at the smallest
+  scale")`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "ShopControls|ShopPanel|ShopButton"`.
+  Expected: FAIL.
+- [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 4:** capturas de los estados, miradas una a una. El botón no tapa las barras `Sleep` ni el
+  contador en 844 × 390.
+- [ ] **Paso 5: commit** `feat(001): panel de tienda (R001-T082)`.
+
+---
+
+### R001-T108 · Botón Second Chance, flecha e indicaciones del tutorial
+
+- **Línea:** C · **Depende de:** R001-T082 (Play final, tras R001-T077 y R001-T079)
+- **Recorte:** no · **Escenarios:** E18, E01
+- **Conducta:** en el segundo en que se pierde una bestia, un botón imposible de no ver; en la primera
+  sesión, una flecha y una frase corta, sin tapar ni parar nada.
+- **Verificación:** `lune run tools/check` completo; capturas en teléfono pequeño, tableta y PC de la
+  ventana abierta, pedida, y de las siete metas
+
+**Archivos:** llenar `UI/Hud/SecondChanceButton.luau`, `UI/Hud/TutorialHint.luau`,
+`Controllers/TutorialView.luau`, `UI/ThemeGuide.luau`; crear sus tres specs en
+`tests/client/UI/Hud/` y `tests/client/Controllers/`.
+
+**Interfaz:**
+- `SecondChanceButton`: visible con `ShopControls.escape()`. Título `Save your beast!`, botón
+  `Second Chance` con su precio (o `TEST`), barra de cuenta atrás de `endsAt` con `serverTime`. Pedida:
+  `Waiting…` y botón apagado, sin cuenta atrás que apremie. Entra con rebote y late; se va al borrarse
+  `escape`.
+- `TutorialView`: flecha de neón que sube y baja sobre `at` y una guía (`Beam`) desde el personaje;
+  piezas locales, ancladas, sin colisión; se quitan sin `at`. Para `upgrade`, `TutorialHint` hace latir
+  el botón `Upgrades` (busca `UpgradesButton` en la capa; si no está, solo el texto).
+- Textos: `capture` `Hold Capture next to the sleeping beast!` · `deliver` `Carry it home before it
+  wakes up!` · `collect` `Step on the plate to grab your coins!` · `train` `Hop on your treadmill to
+  get faster!` · `rare` `You're faster now! Go get a Snorehorn!` · `bring` `Bar low? Stop and press
+  Calm!` · `upgrade` `Open Upgrades and buy one!`. Al terminar, toast `good`: `You're ready! Fill that
+  pen!`
+
+- [ ] **Paso 1: pruebas que fallan.** `SecondChanceButton.spec`: `it("shows while the window is open")`;
+  `it("counts down to the end of the window")` (5 → 3 a los 2 s); `it("asks once")` (dos toques, un
+  `SecondChanceRequest`); `it("waits quietly once asked")`; `it("goes away when the window closes")`.
+  `TutorialHint.spec`: `it("has a text for every goal")` (recorre las siete); `it("hides behind a panel
+  and an escape window")`; `it("says goodbye when the tutorial ends")` (solo si antes hubo paso; no al
+  entrar un veterano). `TutorialView.spec`: `it("puts the arrow over the target")`; `it("moves it when
+  the target changes")`; `it("takes it away without a target")`; `it("ignores a broken tutorial
+  state")`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "SecondChanceButton|TutorialHint|TutorialView"`.
+  Expected: FAIL.
+- [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 4:** capturas con estados sembrados y, con T077 y T079 integradas, el recorrido entero en
+  Play con perfil nuevo.
+- [ ] **Paso 5: commit** `feat(001): botón Second Chance e indicaciones del tutorial (R001-T108)`.
+
+---
+
+### R001-T072, R001-T074 y R001-T083 · Lo que espera al usuario
+
+- [ ] **R001-T072:** el usuario aprueba o corrige `docs/precios.md`.
+- [ ] **R001-T074,** con los precios aprobados: crear los tres pases y los diez productos en el universo
+  de pruebas; **sin «Listed»** (un escalón comprado fuera del juego podría saltarse el anterior) y con
+  las pruebas gratuitas apagadas; llevar los `Id` a `Config.Shop`; leer la lista de vuelta. Los nombres
+  y textos son los de `Config.Shop`; la descripción de un paquete dice `Coins based on your pen. See
+  the exact amount in game.`
+- [ ] **R001-T083:** subir los iconos de `assets/ui/` y los sonidos que falten, y llevar sus ids a
+  `UI/Assets.luau`. De noche solo se deja la lista.
+
+---
+
+### R001-T084 · Cierre del sprint 6
+
+- **Línea:** C · **Depende de:** R001-T077, R001-T078, R001-T079, R001-T080, R001-T081, R001-T082,
+  R001-T108, R001-T109 · **Recorte:** no · **Escenarios:** E01, E10, E17, E18
+- **Archivos:** `acceptance-evidence.md`, `docs/rendimiento.md`
+
+- [ ] **Paso 1:** `lune run tools/check` en la rama integrada. Expected: `check: 6 steps passed`; anotar
+  archivos y pruebas.
+- [ ] **Paso 2:** Studio, perfil nuevo: los seis pasos (E01, cronometrado); una compra de prueba de cada
+  clave; `Twice` con `Instant Repair` (E10); x4 sin x2 y después con x2 (E17); una `Rare` salvada
+  (E18), con y sin carro.
+- [ ] **Paso 3:** capturas finales de cada pantalla en los tres tamaños.
+- [ ] **Paso 4:** entrada en `acceptance-evidence.md`. **Pendiente y anotado, no simulado:** compra real,
+  ensayo D92, panel de analítica, dos clientes, teléfono y recursos subidos.
+- [ ] **Paso 5: commit** `docs(001): cierre del sprint 6 (R001-T084)`.
+
+## Aplazados que no entran
+
+| Aplazado | Va a | Motivo |
+|---|---|---|
+| `BindReceiptHandler` en lugar de `ProcessReceipt` | Tras el lanzamiento | Lo dice la guía |
+| Comprobar que producción no sale con ids a 0 | Sprint 7 (R001-T086) | Ahí se crean los de producción |
+| Regalar pases, ordenar la tienda por jugador | Fuera de la spec | — |
+| Sonidos de compra y de rescate | R001-T091 | Piden recursos subidos |
+
+## Autorrevisión de writing-plans
+
+1. **Cobertura de la spec.** «Tienda»: escalera (T075, T076, T082), pases (T076, T078), paquetes,
+   `Calm Refill` e `Instant Repair` (T076), `Second Chance` (T077, T108). «Escape» 1 a 5: T077, una
+   prueba por punto. «Tutorial» 1 a 6: T079 y T108, con su embudo en T080. «Guardado»: T073 y T081.
+   «Interfaz»: panel de tienda en T082; colección, en el sprint 7. Invariantes: 1 (los clientes solo
+   piden), 3 (`Wallet`), 6 (T076) y 7 (nada con azar; la cantidad se ve antes). E01 → T079; E10 →
+   T076; E17 → T075, T076 y T082; E18 → T077. Sin tarea: ninguna línea de esas secciones.
+2. **Tipos entre tareas.** Todo tipo compartido nace en T073; `ShopRules.remember` (T075) lo usa T076;
+   `Persistence.saveConfirmed` (T081), T076; `Trip.rescue` lo llama `Grants` (T076, relleno `false`:
+   guarda siempre) y lo llena T077; `Shop.prompt`, `takeSecondChance` y `PromptClosed` (T076) los usa
+   T077; `Tutorial.StepDone` (T073) lo llena T079 y lo oye T080. `Mode` es solo de T109.
+3. **Pasos.** Cada uno nombra archivos, pruebas con valores y comando. Lo que pide personas dice qué se
+   anota si no las hay.
+4. **Tamaño.** T073 y T076 son las grandes y van en entregas con revisión propia; T082 se partió.
+5. **Foco de revisión.** Cinco fallos, cada uno con su spec y su tarea.
