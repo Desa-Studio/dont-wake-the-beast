@@ -1375,8 +1375,10 @@ con `make-icons.ps1`, **sin subir**).
   de las siete metas
 
 **Archivos:** llenar `UI/Hud/SecondChanceButton.luau`, `UI/Hud/TutorialHint.luau`,
-`Controllers/TutorialView.luau`, `UI/ThemeGuide.luau`; crear sus tres specs en
-`tests/client/UI/Hud/` y `tests/client/Controllers/`.
+`Controllers/TutorialView/` (`init`, `Arrow` y `Trail`), `UI/ThemeGuide.luau`; crear sus tres specs en
+`tests/client/UI/Hud/` y `tests/client/Controllers/`. Además: `Types/Tutorial.luau` (`isRefilling` en la
+vista del cliente), `UI/Hud/ShopButton.luau` (`widthBeside`), `UI/Primitives/Toast.luau` (`setWidth`),
+`UI/Theme.luau` y `UI/App.luau`.
 
 **Interfaz:**
 - `SecondChanceButton`: visible con `ShopControls.escape()`. Título `Save your beast!`, botón
@@ -1384,10 +1386,18 @@ con `make-icons.ps1`, **sin subir**).
   `Waiting…` y botón apagado, sin cuenta atrás que apremie. Sin precio funciona igual: dice solo
   `Second Chance` y Roblox lo enseña en su aviso. Una petición rechazada lo deja otra vez pulsable, con el
   texto del rechazo. Entra con rebote y late; se va al borrarse
-  `escape`.
+  `escape`. A su lado, una `X` igual de alta la cierra en este cliente: la ventana del servidor sigue
+  hasta `endsAt` y la siguiente vuelve a salir.
 - `TutorialView`: flecha de neón que sube y baja sobre `at` y una guía (`Beam`) desde el personaje;
   piezas locales, ancladas, sin colisión; se quitan sin `at`. Para `upgrade`, `TutorialHint` hace latir
   el botón `Upgrades` (busca `UpgradesButton` en la capa; si no está, solo el texto).
+- **Sin Calm:** con la meta `rare` y 0 usos de `Calm`, el cliente manda antes a casa: `Out of Calm! Go home
+  to refill it.` y la flecha sobre la zona de entrega (`TutorialView.isRefilling()`). La meta del
+  servidor no cambia; al recargar vuelve a la `Rare`.
+- **Sitio:** en teléfono la frase va abajo al centro, entre los pulgares, y deja libre la altura de la
+  flecha; cede ese sitio al cartel de una `Legendary`. En tableta y PC va arriba al centro. Lo que comparte
+  el centro de arriba (frase, ventana y toasts) mide lo que diga `ShopButton.widthBeside`, para no tapar
+  `Shop`.
 - Textos: `capture` `Hold Capture next to the sleeping beast!` · `deliver` `Carry it home before it
   wakes up!` · `collect` `Step on the plate to grab your coins!` · `train` `Hop on your treadmill to
   get faster!` · `rare` `You're faster now! Go get a Snorehorn!` · `bring` `Bar low? Stop and press

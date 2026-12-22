@@ -25,6 +25,8 @@ export type Handle = {
 	-- Covers its parent and takes no input; the messages pile up at its top.
 	read instance: Frame,
 	read show: (text: string, tone: Tone) -> (),
+	-- How wide the messages are, for a screen without room for a whole one.
+	read setWidth: (width: number) -> (),
 	read destroy: () -> (),
 }
 
@@ -65,7 +67,7 @@ local function buildRow(stack: Frame, trove: Packages.Trove): Row
 	})
 	text.box.AnchorPoint = Vector2.new(0.5, 0.5)
 	text.box.Position = UDim2.fromScale(0.5, 0.5)
-	text.box.Size = UDim2.new(1, -2 * PANEL.Padding, 1, -2 * PANEL.Padding)
+	text.box.Size = UDim2.new(1, -2 * PANEL.Padding, 1, -2 * PANEL.Rise)
 	local scale = Instance.new("UIScale")
 	scale.Name = "Scale"
 	scale.Parent = frame
@@ -133,6 +135,20 @@ local function dismiss(row: Row)
 	end
 end
 
+local function resize(rows: { Row }, width: number)
+	for _, row in rows do
+		row.frame.Size = UDim2.fromOffset(width, TOAST.Size.Y)
+	end
+end
+
+-- Takes a stack out of those `Toast.show` may speak through.
+local function forget(handle: Handle)
+	local index = table.find(stacks, handle)
+	if index then
+		table.remove(stacks, index)
+	end
+end
+
 -- Creates a stack of toasts under `parent` and returns its handle. `Toast.show` uses the stack
 -- created last.
 function Toast.new(parent: Instance, props: Props): Handle
@@ -168,15 +184,15 @@ function Toast.new(parent: Instance, props: Props): Handle
 	handle = table.freeze({
 		instance = stack,
 		show = show,
+		setWidth = function(width: number)
+			resize(rows, width)
+		end,
 		destroy = function()
 			destroyed = true
 			for _, row in rows do
 				dismiss(row)
 			end
-			local index = table.find(stacks, handle)
-			if index then
-				table.remove(stacks, index)
-			end
+			forget(handle)
 			trove:Destroy()
 		end,
 	})

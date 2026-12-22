@@ -30,6 +30,10 @@ export type TutorialApi<S> = {
 export type TutorialViewApi = {
 	-- The step in course, or nil while there is no tutorial.
 	read view: () -> TutorialView?,
+	-- Whether, before another Rare, the player has to go home to refill their Calm: the arrow leads
+	-- there and the hint says so. Only the client's: the step in course is still the server's.
+	read isRefilling: () -> boolean,
+	-- Fires when either of the two changed.
 	read Changed: Signal<TutorialView?>,
 }
 

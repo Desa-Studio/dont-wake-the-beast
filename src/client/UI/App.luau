@@ -15,6 +15,7 @@ local CaptureButton = require(script.Parent.Hud.CaptureButton)
 local CartHud = require(script.Parent.Hud.CartHud)
 local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
+local HudLayout = require(script.Parent.Hud.HudLayout)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
 local ShopButton = require(script.Parent.Hud.ShopButton)
@@ -31,6 +32,7 @@ local PenPanel = require(script.Parent.Panels.PenPanel)
 local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
 local ShopPanel = require(script.Parent.Panels.ShopPanel)
 local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
+local Layers = require(script.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Theme)
 local WeightIndicator = require(script.Parent.World.WeightIndicator)
@@ -51,6 +53,22 @@ local LAYERS: { [string]: LayerSpec } = {
 	panel = table.freeze({ Name = "Panel", Order = 20 }),
 }
 table.freeze(LAYERS)
+
+-- The stack of toasts, as wide as the shop button leaves at the top center.
+local function buildToasts(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local toasts = Toast.new(parent, {})
+	Layers.own(trove, toasts)
+	HudLayout.follow(parent, trove, function()
+		toasts.setWidth(ShopButton.widthBeside(parent, SIZES.Toast.Size.X))
+	end)
+	return table.freeze({
+		instance = toasts.instance,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
 
 -- The only place where a screen is registered, in the order in which a layer mounts them.
 local screens: { Screen } = {
@@ -78,13 +96,7 @@ local screens: { Screen } = {
 	{ name = "RebirthPanel", layer = "panel", build = RebirthPanel.build },
 	{ name = "BiomesPanel", layer = "panel", build = BiomesPanel.build },
 	{ name = "ShopPanel", layer = "panel", build = ShopPanel.build },
-	{
-		name = "Toasts",
-		layer = "panel",
-		build = function(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
-			return Toast.new(parent, {})
-		end,
-	},
+	{ name = "Toasts", layer = "panel", build = buildToasts },
 }
 if RunService:IsStudio() then
 	-- A development tool: it never reaches a published server.

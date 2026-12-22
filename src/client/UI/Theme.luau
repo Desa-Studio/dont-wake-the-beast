@@ -166,7 +166,8 @@ local Sizes = frozen({
 	SlotQuantity = frozen({ Width = 44, Height = 20, Inset = 6, Size = 15, Stroke = 2.4 }),
 	IconTile = frozen({ Corner = 0.22, Stroke = 2, Letter = 0.6 }),
 	Toast = frozen({ Size = Vector2.new(360, 52), Rows = 3, Gap = 8, Top = 16, ZIndex = 100 }),
-	ToastPanel = frozen({ Corner = 6, Stroke = 3, Padding = 14, LineFade = 0.35 }),
+	-- `Rise` px over and under the text leave room for the two lines of a long message.
+	ToastPanel = frozen({ Corner = 6, Stroke = 3, Padding = 14, Rise = 5, LineFade = 0.35 }),
 	-- The Capture button sits in the bottom-right corner of the HUD, clear of the edge, with the
 	-- bar of the hold over it. On touch it goes above Roblox's jump button: `Gap` over it when the
 	-- button can be measured, `TouchClearance` off the bottom when it cannot.

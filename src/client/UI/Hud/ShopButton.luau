@@ -30,23 +30,41 @@ local function nextStepOnSale(ctx: ClientContext): boolean
 	return factor ~= nil and ctx.ShopControls.isForSale(`SpeedX{factor}`)
 end
 
--- Puts the button between the buttons of the panels and the Sleep bars of `layer`, in `root`.
-local function arrange(root: Frame, button: Button.Handle, layer: Instance, compact: boolean)
+-- How far from the left edge of `layer` the button goes, between the buttons of the panels and the
+-- Sleep bars, its size there and whether it is a whole button and not a tile.
+local function placeOf(layer: Instance, compact: boolean): (number, Vector2, boolean)
 	local left = PanelButtons.right(compact) + PLACE.Gap
 	local width = HudLayout.sizeOf(layer).X
 	local room = (width - HudLayout.stackWidth) / 2 - PLACE.Clear - left
 	-- A layer without a size yet has no room to measure.
 	local whole = not compact and (room >= PLACE.Size.X or width == 0)
-	button.setTile(not whole)
 	local size = if whole
 		then PLACE.Size
 		else Vector2.new(
 			math.clamp(math.floor(room), Theme.Sizes.MinTouch, TILE_SIZE.X),
 			TILE_SIZE.Y
 		)
+	return left, size, whole
+end
+
+-- Puts the button in its place of `layer`, in `root`.
+local function arrange(root: Frame, button: Button.Handle, layer: Instance, compact: boolean)
+	local left, size, whole = placeOf(layer, compact)
+	button.setTile(not whole)
 	root.Position = UDim2.fromOffset(left, MARGIN)
 	root.Size = UDim2.fromOffset(size.X, size.Y)
 	button.instance.Size = UDim2.fromScale(1, 1)
+end
+
+-- How wide a piece at the top center of `layer` may be, up to `wanted`, to stay clear of the button
+-- beside it: the one rule of what shares that place (the toasts, the Second Chance and the hints).
+function ShopButton.widthBeside(layer: Instance, wanted: number): number
+	local width = HudLayout.sizeOf(layer).X
+	if width == 0 then
+		return wanted
+	end
+	local left, size = placeOf(layer, HudLayout.isCompact(layer))
+	return math.min(wanted, width - 2 * (left + size.X + PLACE.Clear))
 end
 
 -- Builds the screen under `parent`, the root of the HUD layer, and returns its handle.
