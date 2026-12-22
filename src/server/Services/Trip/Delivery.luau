@@ -45,7 +45,7 @@ local function carriedEntry(session: Session, beastId: string): Economy.PenEntry
 	if table.find(Meters.ids(session), beastId) == nil then
 		return nil
 	end
-	return { species = beast.species, mutation = beast.mutation }
+	return { species = beast.species, mutation = beast.mutation, size = beast.size }
 end
 
 -- Says which beast waits in the arms of `session`, or that none does, and tells the client once.
@@ -191,9 +191,9 @@ function Delivery.check(session: Session, position: Vector3?)
 	setWaiting(session, if inside then firstAsleep(session) else nil)
 end
 
--- The handler of ResolveFullPen { index, species, mutation }, in the own delivery zone, as the
+-- The handler of ResolveFullPen { index, species, mutation, size }, in the own delivery zone, as the
 -- server sees the player: index 0 sells the beast that waits, another index sells that beast of
--- the pen to make room for it. Species and mutation guard what is sold.
+-- the pen to make room for it. Species, mutation and size guard what is sold.
 function Delivery.resolve(session: Session, args: ActionArgs): ActionResult
 	if session.state ~= "ready" then
 		return Result.fail("not_ready")
@@ -207,11 +207,12 @@ function Delivery.resolve(session: Session, args: ActionArgs): ActionResult
 	if beastId == nil or entry == nil or Meters.isAwake(session, beastId) then
 		return Result.fail("nothing_waiting")
 	end
-	local expected: Economy.PenEntry = { species = args.species, mutation = args.mutation }
+	local expected: Economy.PenEntry =
+		{ species = args.species, mutation = args.mutation, size = args.size }
 	if args.index ~= 0 then
 		return swap(session, beastId, entry, { index = args.index, expected = expected })
 	end
-	if expected.species ~= entry.species or expected.mutation ~= entry.mutation then
+	if not EconomyRules.sameEntry(expected, entry) then
 		return Result.fail("no_such_beast")
 	end
 	return sellArriving(session, beastId, entry)

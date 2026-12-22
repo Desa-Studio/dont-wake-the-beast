@@ -53,13 +53,14 @@ local function seat(): Vector3
 	return slot.WorldPosition
 end
 
--- A beast in `mood` that CARRIER carries in slot 1, and its drawing.
-local function seated(mood: string): (Model, Model)
+-- A beast in `mood` that CARRIER carries in slot 1, of `size` if one is given, and its drawing.
+local function seated(mood: string, size: string?): (Model, Model)
 	local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
 	model:SetAttribute("Species", "meadow_common")
 	model:SetAttribute("Carrier", CARRIER)
 	model:SetAttribute("CartSlot", 1)
 	model:SetAttribute("Mood", mood)
+	model:SetAttribute("Size", size)
 	ClientHarness.character(harness, CARRIER, harness.here)
 	ClientHarness.check(harness)
 	local drawing = harness.viewRoot:FindFirstChild(model.Name, true)
@@ -101,6 +102,17 @@ describe("Carry drawing of a creature awake in a cart", function()
 		harness.frame:Fire(1 / 60)
 
 		expectStanding(drawing, floor)
+	end)
+
+	it("fits a large one that is awake: it stands in the same room, no bigger", function()
+		local floor = seat()
+		local model, drawing = seated("Awake", "Large")
+		harness.frame:Fire(1 / 60)
+		expectStanding(drawing, floor)
+
+		-- Asleep it is 1.25 studs tall, which fits.
+		become(model, "Asleep")
+		expect(drawing:GetScale()).toBeCloseTo(1.25, 4)
 	end)
 
 	it("holds it as it lies when it goes back to the arms", function()

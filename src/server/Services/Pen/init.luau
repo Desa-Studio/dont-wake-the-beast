@@ -155,7 +155,9 @@ function Pen.start()
 		connections:Connect(shop.BonusChanged, bonusChanged)
 	end
 	ctx.NetRouter.handle("SellBeast", function(session: Session, args: Context.ActionArgs)
-		return Pen.sell(session, args.index, { species = args.species, mutation = args.mutation })
+		local expected: Economy.PenEntry =
+			{ species = args.species, mutation = args.mutation, size = args.size }
+		return Pen.sell(session, args.index, expected)
 	end)
 	for _, session in ctx.PlayerSession.all() do
 		profileOf(session)
@@ -188,23 +190,26 @@ function Pen.admit(session: Session, entry: Economy.PenEntry): boolean
 	if profile == nil or #profile.beasts >= Pen.capacityOf(session) then
 		return false
 	end
-	table.insert(profile.beasts, { species = entry.species, mutation = entry.mutation })
+	table.insert(
+		profile.beasts,
+		{ species = entry.species, mutation = entry.mutation, size = entry.size }
+	)
 	settleProfile(session, profile)
 	publishPen(session, profile)
 	return true
 end
 
--- Sells the beast at `index` of the pen of `session` when it is `expected` (same species and
--- mutation, decision D66), pays SellSeconds of what it makes, settles the coins on the pen and asks
--- for a save. Returns the price; no_such_beast, and no change, when that index holds another beast
--- or none, and not_ready while the profile is not loaded.
+-- Sells the beast at `index` of the pen of `session` when it is `expected` (same species, mutation
+-- and size, decisions D66 and D96), pays SellSeconds of what it makes, settles the coins on the pen
+-- and asks for a save. Returns the price; no_such_beast, and no change, when that index holds
+-- another beast or none, and not_ready while the profile is not loaded.
 function Pen.sell(session: Session, index: number, expected: Economy.PenEntry): Result<number>
 	local profile = profileOf(session)
 	if profile == nil then
 		return Result.fail("not_ready")
 	end
 	local entry = entriesIn(profile)[index]
-	if entry == nil or entry.species ~= expected.species or entry.mutation ~= expected.mutation then
+	if entry == nil or not EconomyRules.sameEntry(entry, expected) then
 		return Result.fail("no_such_beast")
 	end
 	-- Everything that can throw runs before the payment: a sale pays and changes the pen, or neither.

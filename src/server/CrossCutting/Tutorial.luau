@@ -13,6 +13,7 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -125,8 +126,20 @@ local function happened(session: Session, fact: TutorialTypes.Fact)
 	end
 end
 
+-- Every beast that is not Large: those are too heavy for a new player to bring home asleep (D96).
+local function withoutLarge(beasts: { Beast.Record }): { Beast.Record }
+	local rest = {}
+	for _, beast in beasts do
+		if beast.size ~= "Large" then
+			table.insert(rest, beast)
+		end
+	end
+	return rest
+end
+
 -- The beast of `species` the player is pointed at: the same one while it sleeps, and then the one
--- nearest their delivery zone: the way home empties the bar. Neighbours get others if there are.
+-- nearest their delivery zone: the way home empties the bar. A Large one only when no other sleeps.
+-- Neighbours get others if there are.
 local function targetOf(follow: Follow, species: string, home: Point): Point?
 	local current = if follow.target then ctx.Beasts.get(follow.target) else nil
 	if current == nil or current.state ~= "Sleeping" or current.species ~= species then
@@ -136,7 +149,9 @@ local function targetOf(follow: Follow, species: string, home: Point): Point?
 				taken[other.target] = true
 			end
 		end
-		current = TutorialRules.nearest(ctx.Beasts.all(), species, home, taken)
+		local beasts = ctx.Beasts.all()
+		current = TutorialRules.nearest(withoutLarge(beasts), species, home, taken)
+			or TutorialRules.nearest(beasts, species, home, taken)
 	end
 	follow.target = if current then current.id else nil
 	return if current then { x = current.position.X, z = current.position.Z } else nil

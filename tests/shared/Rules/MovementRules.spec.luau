@@ -5,8 +5,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Beasts = require(ReplicatedStorage.Shared.Config.Beasts)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -175,6 +179,24 @@ describe("MovementRules.indicator", function()
 		expect(MovementRules.indicator(0, 70, 3.0, 439.6)).toBe("heavy")
 		expect(MovementRules.indicator(700, 70, 3.0, 439.6)).toBe("tight")
 		expect(MovementRules.indicator(1200, 70, 3.0, 439.6)).toBe("reach")
+	end)
+end)
+
+describe("MovementRules.indicator of a large beast", function()
+	it("brings a large Common home asleep at Speed 0", function()
+		local band = Biomes.Meadow.Species[1]
+		local common = BeastRegistry.get(band.species)
+		expect(common.rarity).toBe("Common")
+		local strip = WorldLayout.biome("Meadow")
+		local z = -(strip.start + (band.from + band.to) / 2 * strip.length)
+		local weight = SizeRules.weight(common.id, "Large")
+		expect(weight).toBe(10)
+		for _, index in { 1, 4 } do
+			local home = WorldLayout.plot(index).delivery.center
+			local studs = math.sqrt(home.x ^ 2 + (home.z - z) ^ 2)
+
+			expect(MovementRules.indicator(0, weight, common.sleepDrain, studs)).toBe("reach")
+		end
 	end)
 end)
 

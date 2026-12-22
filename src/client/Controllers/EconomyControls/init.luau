@@ -156,6 +156,11 @@ local function ask(action: string, args: { [string]: unknown }, key: string)
 	end)
 end
 
+-- What names the beast `entry` at `index` to the server, which sells it only if it is that one.
+local function saleOf(index: number, entry: PenEntry): { [string]: unknown }
+	return { index = index, species = entry.species, mutation = entry.mutation, size = entry.size }
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function EconomyControls.init(context: ClientContext)
 	ctx = context
@@ -208,14 +213,13 @@ end
 -- Asks the server to sell the beast `entry` at `index` of the pen.
 function EconomyControls.sell(index: number, entry: PenEntry)
 	-- Any sale waits for the one before: it moves the places of the pen.
-	ask("SellBeast", { index = index, species = entry.species, mutation = entry.mutation }, "sell")
+	ask("SellBeast", saleOf(index, entry), "sell")
 end
 
 -- Asks the server to make room for the beast that waits: `index` 0 sells it, another index sells
 -- that beast of the pen.
 function EconomyControls.resolveFullPen(index: number, entry: PenEntry)
-	local args = { index = index, species = entry.species, mutation = entry.mutation }
-	ask("ResolveFullPen", args, "resolve")
+	ask("ResolveFullPen", saleOf(index, entry), "resolve")
 end
 
 -- Asks the server for the next level of upgrade `name`.

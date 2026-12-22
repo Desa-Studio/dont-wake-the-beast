@@ -79,7 +79,7 @@ local function loaded(session: Session, beastId: string, wasLoose: boolean)
 	end
 	local first = Meters.count(session) == 0
 	local sleep = if wasLoose then Config.LooseSleep else Config.SleepMax
-	Meters.add(session, beastId, beast.species, sleep)
+	Meters.add(session, beast, sleep)
 	Cage.reslot(session)
 	if first then
 		tripStarted:Fire(session)

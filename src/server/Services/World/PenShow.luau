@@ -2,12 +2,14 @@
 -- PenShow: what every client sees of the pen on each plot. On the plot's model, the owner and the
 -- coins on the pen as a function of time (`OwnerUserId`, `CoinsValue`, `CoinsAt`, `CoinsRate`);
 -- in its folder `PenBeasts`, an invisible part per beast on the spots of WorldLayout.penSpots,
--- with its `Species` and `Mutation`; and on the sign, the owner's name, the coins per second and
--- the owner's rebirths.
+-- with its `Species`, `Mutation` and `Size`; and on the sign, the owner's name, the coins per
+-- second and the owner's rebirths.
 -- World tells it what to show, only when something changes (guide, "Red y autoridad", 9).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Map = require(script.Parent.Map)
@@ -35,10 +37,11 @@ type Shown = {
 
 local FREE_SIGN = "Free plot"
 local BEASTS_FOLDER = "PenBeasts"
--- The size of a beast's stand-in and the height of its middle: those of the grey body of
+-- The size of a normal beast's stand-in and the height of its middle: those of the grey body of
 -- Services/Beasts/Models, so a drawing pivoted on it stands on the ground as in the wild.
 local BEAST_SIZE = Vector3.new(3, 2, 4)
 local BEAST_LIFT = 1
+local SIZE = CreatureView.SizeAttribute
 
 local PenShow = {}
 
@@ -46,18 +49,19 @@ local shown: { [number]: Shown } = {}
 
 -- An invisible part for the beast `entry` on `spot`, which nothing bumps into, hits or touches.
 local function standIn(at: number, spot: WorldLayout.Point, entry: Economy.PenEntry): Part
-	local part = Instance.new("Part")
+	local part, scale = Instance.new("Part"), SizeRules.scale(entry.size)
 	part.Name = `PenBeast{at}`
-	part.Size = BEAST_SIZE
+	part.Size = BEAST_SIZE * scale
 	part.Transparency = 1
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanQuery = false
 	part.CanTouch = false
 	-- Facing the plaza, towards the smaller z, as the plot does.
-	part.CFrame = CFrame.new(spot.x, BEAST_LIFT, spot.z)
+	part.CFrame = CFrame.new(spot.x, BEAST_LIFT * scale, spot.z)
 	part:SetAttribute("Species", entry.species)
 	part:SetAttribute("Mutation", entry.mutation)
+	part:SetAttribute(SIZE, entry.size)
 	return part
 end
 
@@ -73,6 +77,7 @@ local function showBeasts(plot: Shown, entries: { Economy.PenEntry })
 				entry == nil
 				or part:GetAttribute("Species") ~= entry.species
 				or part:GetAttribute("Mutation") ~= entry.mutation
+				or part:GetAttribute(SIZE) ~= entry.size
 			)
 		then
 			part:Destroy()

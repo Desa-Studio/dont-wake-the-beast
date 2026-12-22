@@ -149,9 +149,9 @@ function PanelWindow.answer(now: number, limit: number?): "ask" | "confirm" | "i
 	return if now - pressedAt < PANELS.DoubleTapSeconds then "ignore" else "confirm"
 end
 
--- Whether two entries are the same kind of beast: same species and same mutation.
+-- Whether two entries are the same kind of beast: same species, mutation and size.
 function PanelWindow.same(a: Economy.PenEntry?, b: Economy.PenEntry?): boolean
-	return a ~= nil and b ~= nil and a.species == b.species and a.mutation == b.mutation
+	return a ~= nil and b ~= nil and EconomyRules.sameEntry(a, b)
 end
 
 return PanelWindow
