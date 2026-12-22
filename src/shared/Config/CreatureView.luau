@@ -14,6 +14,10 @@ export type CreatureViewConfig = {
 	read MaxAnimated: number,
 	-- How long a creature takes to melt from one clip into the next.
 	read BlendSeconds: number,
+	-- How far the height of a sleeping body moves before its new size is written: writing one is
+	-- what a breath costs. It cannot be seen: the height shown is never further than this from that
+	-- of the breath, about a thirtieth of a pixel at 12 studs on a screen 1080 pixels high.
+	read BreathStep: number,
 	-- The material of the pieces that do not glow.
 	read Material: Enum.Material,
 	read BubbleColor: Color3,
@@ -26,6 +30,7 @@ local CreatureView: CreatureViewConfig = table.freeze({
 	SwitchMargin = 5,
 	MaxAnimated = 40,
 	BlendSeconds = 0.2,
+	BreathStep = 0.0005,
 	Material = Enum.Material.SmoothPlastic,
 	BubbleColor = Color3.fromRGB(214, 238, 255),
 	BubbleLift = 0.6,

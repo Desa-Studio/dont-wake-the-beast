@@ -4,16 +4,20 @@
 -- CreatureDrawings owns the drawing, decides when that body shows and moves the parts.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local CreaturePose = require(script.Parent.CreaturePose)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
 
--- What a drawing says of its sleeping body: its parts, and the clip that says how it breathes.
+-- What a drawing says of its sleeping body: its parts, the clip that says how it breathes, and the
+-- height and the origin it was last written with; no height has it written whatever it is.
 export type Sleeper = {
 	asleep: BasePart?,
 	asleepGlow: BasePart?,
 	clip: string,
 	seconds: number,
+	writtenHeight: number?,
+	writtenOrigin: CFrame?,
 }
 
 local CreatureSleeper = {}
@@ -43,9 +47,21 @@ function CreatureSleeper.build(
 	return body, glow
 end
 
+-- Whether the body of `sleeper` has to be written at `height`, being `rest` studs tall at rest: it
+-- was hidden, its origin moved, or its height did by enough to matter since it was last written. A
+-- breath that ends always leaves it at its rest height.
+local function isDue(sleeper: Sleeper, height: number, rest: number, origin: CFrame): boolean
+	local written = sleeper.writtenHeight
+	if written == nil or sleeper.writtenOrigin ~= origin then
+		return true
+	end
+	return math.abs(height - written) >= CreatureView.BreathStep
+		or (height == rest and written ~= rest)
+end
+
 -- Gives the body of `sleeper`, and what glows on it, the size of this instant of its breath, and
--- hands `send` the place of each. `origin` is where the creature's origin is. Returns the radius
--- of the snore bubble and, while there is one, where the snout is in the world.
+-- hands `send` the place of each, when they are due. `origin` is where the creature's origin is.
+-- Returns the radius of the snore bubble and, while there is one, where the snout is in the world.
 function CreatureSleeper.breathe(
 	sleeper: Sleeper,
 	lying: Creature.Asleep,
@@ -54,14 +70,18 @@ function CreatureSleeper.breathe(
 ): (number, Vector3?)
 	local breath = lying.Breaths[sleeper.clip]
 	local growth = CreaturePose.growth(breath, sleeper.seconds)
-	local body, glow = sleeper.asleep, sleeper.asleepGlow
-	if body then
-		body.Size = lying.Size * growth
-		send(body, origin * CFrame.new(CreaturePose.grown(lying, lying.Offset, growth)))
-	end
-	if glow then
-		glow.Size = lying.GlowSize * growth
-		send(glow, origin * CFrame.new(CreaturePose.grown(lying, lying.GlowOffset, growth)))
+	local height = lying.Size.Y * growth.Y
+	if isDue(sleeper, height, lying.Size.Y, origin) then
+		sleeper.writtenHeight, sleeper.writtenOrigin = height, origin
+		local body, glow = sleeper.asleep, sleeper.asleepGlow
+		if body then
+			body.Size = lying.Size * growth
+			send(body, origin * CFrame.new(CreaturePose.grown(lying, lying.Offset, growth)))
+		end
+		if glow then
+			glow.Size = lying.GlowSize * growth
+			send(glow, origin * CFrame.new(CreaturePose.grown(lying, lying.GlowOffset, growth)))
+		end
 	end
 	local radius = CreaturePose.snore(breath, sleeper.seconds)
 	return radius,

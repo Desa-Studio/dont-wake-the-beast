@@ -24,6 +24,10 @@ type Drawing = {
 	-- The body it sleeps in and what glows on it, for a creature that has them.
 	asleep: BasePart?,
 	asleepGlow: BasePart?,
+	-- The height that body was last written with, and where the creature's origin was then; no
+	-- height when it has not been written since it was built or last hidden.
+	writtenHeight: number?,
+	writtenOrigin: CFrame?,
 	farSleep: BasePart,
 	farStand: BasePart,
 	bubble: BasePart,
@@ -107,6 +111,8 @@ local function showLevel(drawing: Drawing)
 	show(drawing.farStand, not drawing.near and not asleep)
 	if not drawing.near or not asleep then
 		showBubble(drawing, false)
+		-- Its sleeping body is hidden: it is written on the first frame it shows again.
+		drawing.writtenHeight = nil
 	end
 end
 
