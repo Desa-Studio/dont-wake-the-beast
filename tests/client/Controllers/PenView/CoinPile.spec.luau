@@ -1,0 +1,41 @@
+--!strict
+-- Tests for CoinPile: how many coins there are has to be read over a heap of any size.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CoinPile = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.PenView.CoinPile)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+-- A height no heap reaches.
+local FAR = 1000
+
+-- How far the bottom of the label of a heap of `value` coins is over the top of its highest coin.
+local function clearance(value: number): number
+	local pile = CoinPile.new("Pile", CFrame.new(), ReplicatedStorage)
+	CoinPile.set(pile, value)
+	CoinPile.step(pile, FAR)
+	local top = 0
+	for _, coin in pile.coins do
+		-- The highest coin stands on its edge: its height is its diameter.
+		top = math.max(top, coin.Position.Y + coin.Size.Y / 2)
+	end
+	local gui = assert(pile.model:FindFirstChildWhichIsA("BillboardGui", true), "expected a label")
+	local bottom = gui.StudsOffset.Y - gui.Size.Y.Scale / 2
+	CoinPile.release(pile)
+	return bottom - top
+end
+
+describe("CoinPile", function()
+	it("keeps the amount over the top coin, however big the heap is", function()
+		for _, value in { 0, 10, 5313, 29931, 1000000 } do
+			expect({ value = value, over = clearance(value) > 0 }).toEqual({
+				value = value,
+				over = true,
+			})
+		end
+	end)
+end)

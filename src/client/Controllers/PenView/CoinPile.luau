@@ -16,6 +16,7 @@ export type Pile = {
 	base: CFrame,
 	coins: { Part },
 	scale: number,
+	gui: BillboardGui,
 	label: TextLabel,
 	swell: UIScale,
 	-- Seconds since each coin of `coins` came in, for its pop; the label's swell left; the spin.
@@ -42,8 +43,10 @@ local SWELL_SECONDS = 0.3
 local SWELL = 0.25
 -- How fast the top coin spins, in radians a second.
 local SPIN_SPEED = 3
--- The label floats this high over the heap and is this big, in studs.
-local LABEL_LIFT = 4
+-- How high the heap is at scale 1, up to the edge of the coin that stands on it. The label floats
+-- this far over it, and is this big, in studs.
+local HEAP_HEIGHT = LAYERS[#LAYERS].height + COIN_SIZE.Y
+local LABEL_GAP = 0.6
 local LABEL_SIZE = Vector2.new(6, 1.6)
 local LABEL_COLORS = ColorSequence.new(Color3.fromRGB(255, 240, 160), Color3.fromRGB(255, 180, 30))
 
@@ -87,11 +90,17 @@ local function newCoin(): Part
 	return coin
 end
 
-local function buildLabel(anchor: BasePart): (TextLabel, UIScale)
+-- Puts the label over a heap of `scale`: a big heap would hide one at a fixed height.
+local function liftLabel(gui: BillboardGui, scale: number)
+	local lift = HEAP_HEIGHT * scale + LABEL_GAP + LABEL_SIZE.Y / 2
+	gui.StudsOffset = Vector3.new(0, lift, 0)
+end
+
+local function buildLabel(anchor: BasePart): (BillboardGui, TextLabel, UIScale)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Label"
 	gui.Size = UDim2.fromScale(LABEL_SIZE.X, LABEL_SIZE.Y)
-	gui.StudsOffset = Vector3.new(0, LABEL_LIFT, 0)
+	liftLabel(gui, 1)
 	gui.LightInfluence = 0
 	local label = Instance.new("TextLabel")
 	label.Name = "Amount"
@@ -113,7 +122,7 @@ local function buildLabel(anchor: BasePart): (TextLabel, UIScale)
 	label.Parent = gui
 	gui.Adornee = anchor
 	gui.Parent = anchor
-	return label, swell
+	return gui, label, swell
 end
 
 -- A new empty pile named `name` standing at `base`, under `parent`.
@@ -130,7 +139,7 @@ function CoinPile.new(name: string, base: CFrame, parent: Instance): Pile
 	anchor.Size = Vector3.one
 	anchor.CFrame = base
 	anchor.Parent = model
-	local label, swell = buildLabel(anchor)
+	local gui, label, swell = buildLabel(anchor)
 	label.Text = "0"
 	model.Parent = parent
 	return {
@@ -138,6 +147,7 @@ function CoinPile.new(name: string, base: CFrame, parent: Instance): Pile
 		base = base,
 		coins = {},
 		scale = 1,
+		gui = gui,
 		label = label,
 		swell = swell,
 		ages = {},
@@ -191,6 +201,7 @@ function CoinPile.set(pile: Pile, value: number)
 		coin.Parent = pile.model
 	end
 	if changed then
+		liftLabel(pile.gui, pile.scale)
 		placeAll(pile)
 	end
 	pile.label.Text = Format.thousands(math.max(0, math.floor(value)))
