@@ -108,6 +108,9 @@ function BeastView.playDrawing(drawing: Model, clip: string)
 	BlockSleeper.play(drawing, clip)
 end
 
+-- The box of `drawing` standing, or nil for one that never stands: of blocks, or without a clip.
+BeastView.standingBox = CreatureDrawings.standingBox
+
 -- Draws or drops the drawing of `entry` after what the server shows of it now.
 local function refresh(entry: Entry)
 	local model = entry.model

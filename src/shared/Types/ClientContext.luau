@@ -114,6 +114,9 @@ export type NearBeast = {
 	read top: number,
 }
 
+-- The least and the greatest corners of a drawing, from its pivot along its axes.
+export type Box = { read low: Vector3, read high: Vector3 }
+
 -- A drawing of a beast that a peer asks BeastView for.
 export type DrawingSpec = {
 	read name: string,
@@ -142,6 +145,9 @@ export type BeastViewController = ClientModule & {
 	-- Has a drawing built with a clip play `clip`. One of blocks has no clips: it breathes and
 	-- blows its bubble in `Sleep` and is still in any other. A still drawing stays still.
 	read playDrawing: (drawing: Model, clip: string) -> (),
+	-- The box of a drawing built with a clip as its creature stands, at the scale the drawing has now;
+	-- nil for one of blocks, which has the same shape awake and asleep.
+	read standingBox: (drawing: Model) -> Box?,
 	-- How much of every drawing shows from now on, of those there are and of the new ones.
 	read setDetail: (detail: Creature.Detail) -> (),
 	-- The drawing of a beast that lies in the world, or nil while it has none.

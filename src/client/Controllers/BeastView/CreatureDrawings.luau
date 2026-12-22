@@ -172,14 +172,15 @@ local function change(drawing: Drawing, clip: string, after: string?)
 	drawing.blendLeft = if drawing.from then CreatureView.BlendSeconds else 0
 end
 
--- Has the drawing `model` play `clipName` from now on. A creature that was asleep wakes up first.
+-- Has the drawing `model` play `clipName` from now on. A creature that was asleep wakes up first,
+-- unless waking up is what it is asked for.
 function CreatureDrawings.play(model: Model, clipName: string)
 	local drawing = drawings[model]
 	if drawing == nil or drawing.clip == clipName or drawing.after == clipName then
 		return
 	end
 	local waking = CreaturePose.asleep(drawing.clip) and not CreaturePose.asleep(clipName)
-	if waking and drawing.creature.Clips[AWAKE] then
+	if waking and clipName ~= AWAKE and drawing.creature.Clips[AWAKE] then
 		change(drawing, AWAKE, clipName)
 	else
 		change(drawing, clipName, nil)
@@ -190,6 +191,19 @@ end
 function CreatureDrawings.clipOf(model: Model): string?
 	local drawing = drawings[model]
 	return if drawing then drawing.clip else nil
+end
+
+-- The box of the creature of the drawing `model` standing, at the scale it has now, whatever it shows;
+-- nil when it is not one that moves.
+function CreatureDrawings.standingBox(model: Model): ClientContext.Box?
+	local drawing = drawings[model]
+	if drawing == nil then
+		return nil
+	end
+	local creature, scale = drawing.creature, model:GetScale()
+	local middle = creature.FarStandOffset - Vector3.new(0, drawing.drop, 0)
+	local half = creature.FarStandSize / 2
+	return { low = (middle - half) * scale, high = (middle + half) * scale }
 end
 
 -- Whether there is any drawing to move: without one, a frame costs nothing here.

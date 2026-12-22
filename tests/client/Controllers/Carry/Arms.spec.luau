@@ -3,6 +3,8 @@
 -- are theirs again once they do not carry it.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
@@ -231,31 +233,146 @@ describe("Carry arms as the character changes", function()
 	end)
 end)
 
-describe("Carry arms of an R6 avatar", function()
-	-- How far the end of the arm of `side` of `character` is from the line from its shoulder to
-	-- where its hand goes, in studs, with its joint as it is now.
-	local function missOf(character: Model, side: string): number
-		local joint = partOf(character, "Torso"):FindFirstChild(`{side} Shoulder`) :: Motor6D
-		local look = BeastLook.Hold
-		local way = if side == "Left" then -1 else 1
-		local target = Vector3.new(way * look.HandSpread, look.Forearm, -look.HandDepth)
-		local tip = joint.C0 * joint.Transform * joint.C1:Inverse() * Vector3.new(0, -1, 0)
-		return (tip - target).Magnitude
-	end
+describe("Carry arms and the root of the character", function()
+	it("takes the arms again when only the root is replaced", function()
+		local character = r15()
+		carried()
 
+		partOf(character, "HumanoidRootPart"):Destroy()
+		ClientHarness.character(harness, CARRIER, harness.here).Parent = character
+		ClientHarness.check(harness)
+
+		expectHeld(character)
+	end)
+
+	it("frees the arms when the character loses its root", function()
+		local character = r15()
+		local model = carried()
+
+		harness.roots[CARRIER] = nil
+		partOf(character, "HumanoidRootPart"):Destroy()
+		harness.frame:Fire(1 / 60)
+
+		expect(drawn(model)).toBe(false)
+		expect(extrasOf(character)).toBe(0)
+	end)
+end)
+
+local function shoulderOf(character: Model, side: string): Motor6D
+	return partOf(character, "Torso"):FindFirstChild(`{side} Shoulder`) :: Motor6D
+end
+
+-- How far the end of the arm of `side` of `character` is from the line from its shoulder to
+-- where its hand goes, in studs, with its joint as it is now.
+local function missOf(character: Model, side: string): number
+	local joint = shoulderOf(character, side)
+	local look = BeastLook.Hold
+	local way = if side == "Left" then -1 else 1
+	local target = Vector3.new(way * look.HandSpread, look.Forearm, -look.HandDepth)
+	local tip = joint.C0 * joint.Transform * joint.C1:Inverse() * Vector3.new(0, -1, 0)
+	return (tip - target).Magnitude
+end
+
+-- How far the worse arm of `character` still is from the beast, once it had time to reach it.
+local function missAfterReaching(character: Model): number
+	local worst = math.huge
+	for _ = 1, FRAMES do
+		task.wait()
+		worst = math.max(missOf(character, "Left"), missOf(character, "Right"))
+		if worst < 0.3 then
+			break
+		end
+	end
+	return worst
+end
+
+-- Expects nothing to turn the shoulders `joints` any more, now nor in the next frames.
+local function expectAtRest(joints: { Motor6D })
+	for _ = 1, 3 do
+		for _, joint in joints do
+			expect(joint.Transform:FuzzyEq(CFrame.identity, 1e-4)).toBe(true)
+		end
+		task.wait()
+	end
+end
+
+describe("Carry arms of an R6 avatar", function()
 	it("turns both shoulders towards the beast", function()
 		local character = r6()
 
 		carried()
-		local worst = math.huge
-		for _ = 1, FRAMES do
-			task.wait()
-			worst = math.max(missOf(character, "Left"), missOf(character, "Right"))
-			if worst < 0.3 then
-				break
-			end
-		end
 
-		expect(worst < 0.3).toBe(true)
+		expect(missAfterReaching(character) < 0.3).toBe(true)
+	end)
+
+	it("puts the shoulders back when it lets go", function()
+		local character = r6()
+		local model = carried()
+		expect(missAfterReaching(character) < 0.3).toBe(true)
+
+		model:SetAttribute("State", "Loose")
+		task.wait()
+
+		expectAtRest({ shoulderOf(character, "Left"), shoulderOf(character, "Right") })
+	end)
+
+	it("lets go of the shoulders of a carrier that leaves", function()
+		local character = r6()
+		carried()
+		expect(missAfterReaching(character) < 0.3).toBe(true)
+		local joints = { shoulderOf(character, "Left"), shoulderOf(character, "Right") }
+
+		harness.roots[CARRIER] = nil
+		character:Destroy()
+		harness.frame:Fire(1 / 60)
+
+		expectAtRest(joints)
+	end)
+end)
+
+describe("Carry arms of an R6 avatar under Server Authority", function()
+	local before: Enum.AuthorityMode
+	local overwriting: { RBXScriptConnection }
+
+	beforeEach(function()
+		before, overwriting = Workspace.AuthorityMode, {}
+		Workspace.AuthorityMode = Enum.AuthorityMode.Server
+	end)
+
+	afterEach(function()
+		for _, connection in overwriting do
+			connection:Disconnect()
+		end
+		Workspace.AuthorityMode = before
+	end)
+
+	-- Has what is written to `joints` in PreSimulation be lost, as the animations of the game do
+	-- there. Twice, before and after the arms are taken, whatever the order of the handlers.
+	local function overwrite(joints: { Motor6D })
+		table.insert(
+			overwriting,
+			RunService.PreSimulation:Connect(function()
+				for _, joint in joints do
+					joint.Transform = CFrame.identity
+				end
+			end)
+		)
+	end
+
+	it("turns the shoulders in the fixed step, and stops when it lets go", function()
+		local character = r6()
+		local joints = { shoulderOf(character, "Left"), shoulderOf(character, "Right") }
+		overwrite(joints)
+		local model = carried()
+		overwrite(joints)
+		expect(missAfterReaching(character) < 0.3).toBe(true)
+
+		for _, connection in overwriting do
+			connection:Disconnect()
+		end
+		model:SetAttribute("State", "Loose")
+		task.wait()
+
+		expectAtRest(joints)
 	end)
 end)

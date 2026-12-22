@@ -24,10 +24,11 @@ type ClientContext = ClientContext.ClientContext
 -- A carried beast this client draws, whose arms it is in and how it moves there.
 type Held = {
 	drawing: Model,
-	-- The scale of its size, which it came with, and its box at that scale from its pivot.
+	-- The scale of its size, which it came with, and its box at that scale: as it lies, and as it
+	-- stands if it can.
 	scale: number,
-	low: Vector3,
-	high: Vector3,
+	lying: ClientContext.Box,
+	standing: ClientContext.Box?,
 	carrier: number,
 	root: BasePart?,
 	-- The slot of the carrier's cart the beast is in, and that slot's attachment once found.
@@ -41,6 +42,8 @@ type Held = {
 	-- Where that pivot was last put.
 	place: CFrame?,
 	restless: boolean,
+	-- Whether it is up, which only happens in a cart.
+	awake: boolean,
 	-- Whether it is drawn with blocks: those have no clip to stir with.
 	blocks: boolean,
 	-- How far its writhe has gone, in radians of the wobble.
@@ -92,7 +95,7 @@ local function seatOf(entry: Held): Attachment?
 end
 
 -- The least and the greatest corners of the parts of `drawing`, from its pivot along its axes.
-local function boxOf(drawing: Model): (Vector3, Vector3)
+local function boxOf(drawing: Model): ClientContext.Box
 	local pivot = drawing:GetPivot()
 	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
 	for _, part in drawing:GetDescendants() do
@@ -104,7 +107,7 @@ local function boxOf(drawing: Model): (Vector3, Vector3)
 			high = high:Max(at.Position + reach)
 		end
 	end
-	return low, high
+	return { low = low, high = high }
 end
 
 -- The root of the carrier of `entry`, looked up again only when the one it had left the world,
@@ -139,12 +142,13 @@ end
 
 -- Looks for the seat of `entry` and draws its beast at the scale of its size, or smaller if it does
 -- not fit its room: that of the seat, in the middle of it and on its floor, or that of the arms,
--- which hold it against the chest.
+-- which hold it against the chest. One that is up in its seat takes more room than one that lies.
 local function settle(entry: Held)
 	local seat, drawing = seatOf(entry), entry.drawing
 	entry.seat = seat
 	local found = if seat then seat:GetAttribute("Room") else BeastLook.CarryRoom
-	local low, high = entry.low, entry.high
+	local box = if seat and entry.awake and entry.standing then entry.standing else entry.lying
+	local low, high = box.low, box.high
 	local size = high - low
 	-- How much of its own size there is room for. The scale it is drawn at is decided here alone.
 	local share = 1
@@ -185,9 +189,10 @@ local function refresh(model: Model, entry: Held)
 	entry.restless = mood == "Restless"
 	local value = model:GetAttribute("CartSlot")
 	local slot = if type(value) == "number" then value else nil
-	if slot ~= entry.slot then
-		-- Another slot, or the arms: the seat is looked for again.
-		entry.slot = slot
+	local awake = mood == "Awake" and slot ~= nil
+	if slot ~= entry.slot or awake ~= entry.awake then
+		-- Another slot, or the arms, or another shape: the seat is looked for again.
+		entry.slot, entry.awake = slot, awake
 		settle(entry)
 	end
 	if not entry.restless then
@@ -219,23 +224,24 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		clip = "Sleep",
 	})
 	trove:Add(drawing)
-	local low, high = boxOf(drawing)
+	local lying = boxOf(drawing)
 	-- A creature turns about a part nobody sees; a drawing of blocks, about its body.
 	local pivot = drawing.PrimaryPart
 	local entry: Held = {
 		drawing = drawing,
 		scale = drawing:GetScale(),
-		low = low,
-		high = high,
+		lying = lying,
+		standing = ctx.BeastView.standingBox(drawing),
 		carrier = carrier,
 		root = root,
 		slot = nil,
 		seat = nil,
-		hold = HoldRules.pose(high - low),
+		hold = HoldRules.pose(lying.high - lying.low),
 		arms = nil,
 		rest = CFrame.identity,
 		place = nil,
 		restless = false,
+		awake = false,
 		blocks = pivot ~= nil and pivot.Transparency < 1,
 		phase = 0,
 		trove = trove,

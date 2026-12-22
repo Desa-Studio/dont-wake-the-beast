@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
+local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -313,6 +314,21 @@ describe("CreatureDrawings clips", function()
 		CreatureDrawings.play(drawing, "Idle")
 		CreatureDrawings.step(FRAME, HERE)
 		expect(bubble.Transparency).toBe(1)
+	end)
+end)
+
+describe("CreatureDrawings asked for Awake itself", function()
+	it("gets up once and stays up, with a body to sleep in or without it", function()
+		for _, creature in { FakeCreature, FakeSleeper } do
+			boot(nil, creature)
+			local drawing = drawn(10)
+			CreatureDrawings.play(drawing, "Awake")
+			-- Awake lasts a second, and ends with the head turned a quarter to the side.
+			for _ = 1, 5 do
+				CreatureDrawings.step(0.3, HERE)
+			end
+			expect(math.abs(part(drawing, "Head").CFrame.LookVector.X)).toBeCloseTo(1, 3)
+		end
 	end)
 end)
 

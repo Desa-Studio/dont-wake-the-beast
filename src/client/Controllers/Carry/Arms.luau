@@ -16,7 +16,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 -- The arms of one character while they hold a beast.
 export type Arms = {
 	read character: Instance,
-	-- What moves: an avatar that changes one of these needs its arms taken again.
+	-- The root and what moves: an avatar that changes one of these needs its arms taken again.
 	read parts: { BasePart },
 	-- Where each hand goes, on the root of the character.
 	read left: Attachment,
@@ -80,6 +80,12 @@ local function turnWith(arms: Arms, hip: Motor6D, shoulders: { Shoulder })
 	else
 		arms.trove:Connect(RunService.PreSimulation, turn)
 	end
+	-- An animation only writes the joints it moves: any other shoulder would stay turned.
+	arms.trove:Add(function()
+		for _, shoulder in shoulders do
+			shoulder.joint.Transform = CFrame.identity
+		end
+	end)
 end
 
 -- The parts of the arms of an R15 `character`, each upper arm before its hand, or nil.
@@ -110,6 +116,7 @@ end
 
 local function newArms(character: Instance, root: BasePart, parts: { BasePart }): Arms
 	local trove = Trove.new()
+	table.insert(parts, root)
 	return {
 		character = character,
 		parts = parts,
