@@ -76,7 +76,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   pruebas. Revisada y aprobada. El panel para verla y cobrar va en R001-T094.
 - **Sonido** (R001-T091): 22 sonidos gratuitos de la tienda de Roblox (capturar, entregar, monedas, carro, caminadora, compras…),
   música de fondo y el ronquido de la bestia dormida más cercana. Nada se subió ni se compró. En un viaje de 9 minutos
-  sonaron 20 de los 22, cada uno en su momento. En revisión.
+  sonaron 20 de los 22, cada uno en su momento. Revisado y aprobado.
 
 ## A medias
 
@@ -151,7 +151,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **No crear pases ni productos** hasta que esté publicada una versión con la tienda entera (R001-T076): antes,
   Roblox daría por entregadas las compras.
 - **Escuchar los sonidos:** nadie los ha oído. Por este orden, del más dudoso al menos: el ronquido (puede sonar a persona),
-  la música, la caminadora, la rabieta, sacar el carro, la bestia inquieta, renacer, capturar y abrir un bioma. Los
+  la rabieta (amplificada cinco veces: baja el volumen antes), la música, la caminadora, sacar el carro, la bestia inquieta, renacer, capturar y abrir un bioma. Los
   identificadores y los repuestos están en `assets/audio/README.md`.
 - Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
 - **Juzgar dos criaturas en low poly, ya a color** (láminas y GIF enviados; ninguna aprobada ni subida):

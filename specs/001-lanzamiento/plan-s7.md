@@ -1838,6 +1838,7 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| Los botones que se mantienen (`Capture`, `Sprint`, `Calm`) hacen `Click` al soltarlos, a veces encima de `Capture`: una marca de silencio en su `ButtonTarget`; y probar que un botón apagado no suena (revisión de R001-T091) | R001-T092 |
 | Atajos de prueba: `Add a beast` no pasa por la entrega, así que su bestia no se anota en la colección hasta volver a entrar; y el de la colección solo sirve en `Meadow`, porque su pedestal está en la plaza (R001-T088) | R001-T115 |
 | Dos pases comprados con el botón de Roblox en menos de 5 s, antes de la primera lectura, pueden aplicar el segundo a la ausencia (2 h como mucho, a favor del jugador): subir `entry.wasHinted = true` por encima del `if isPrompted` en `Shop/Passes.luau:249` (revisión de R001-T082) | R001-T115 |
 | `FinishContracts.spec` «lists every code a handler can answer» prueba un código por acción y salta `SecondChanceRequest`: añadir los que faltan (revisión de R001-T087) | R001-T093 |
