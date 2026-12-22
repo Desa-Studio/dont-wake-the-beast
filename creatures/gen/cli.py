@@ -8,6 +8,9 @@ others (decision D117).
 
 A creature is approved with its sleeping body (decision D119): `check` says that a fiche has none
 yet, and `approve` refuses it.
+
+`mutations` paints those of a creature, which are approved and exported apart from it, with
+`--mutations`.
 """
 
 from __future__ import annotations
@@ -17,13 +20,14 @@ import json
 import re
 import shutil
 import subprocess
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 import numpy as np
 
 from PIL import Image
 
-from . import asleep, blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce, sheet
+from . import asleep, blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce, sculpt, sheet
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
@@ -32,7 +36,9 @@ ASSETS_FILE = "assets.json"
 COMMANDS = ("check", "silhouette", "preview", "mutations", "export", "approve", "luau")
 # Where the mutations of a creature are kept, in its folder of versions and in the approved one.
 MUTATIONS = "mutations"
-# How many mutations are built at once.
+# The picture of a version of them, and the one of every creature together.
+MUTATIONS_FILE = "mutations.png"
+# How many mutations are built at once, unless `--workers` says it.
 WORKERS = 3
 # What a command that needs Blender may meet: it is not installed, or its run fails.
 BLENDER_ERRORS = (blender.BlenderNotFound, blender.BlenderFailed)
@@ -195,11 +201,29 @@ def _paint_mutations(base: pipeline.Build, variants: dict[str, pipeline.Build], 
     except (*BLENDER_ERRORS, OSError) as error:
         shutil.rmtree(folder, ignore_errors=True)
         raise Refused(f"{creature}: its mutations could not be painted ({error})") from None
-    return f"wrote {folder}"
+    # A plate that raises nothing is no fault of the mesh, and is not what was meant.
+    idle = [f"{creature} {name}: the plate {plate} lifts nothing: it misses the skin or is under it"
+            for name, build in variants.items() for plate in sculpt.idle_plates(build.fiche)]  # fmt: skip
+    return "\n".join([*idle, f"wrote {folder}"])
+
+
+def _painted(folder: Path) -> list[str]:
+    """The names of the folders inside one of mutations."""
+    return sorted(path.name for path in folder.iterdir() if path.is_dir()) if folder.is_dir() else []
+
+
+def _approved_base(base: pipeline.Build, approved: Path) -> None:
+    """Refused unless the creature of some mutations is approved as its fiche builds it today."""
+    if _stored(approved / checks.IDENTITY_FILE).get("identity") != checks.identity(base):
+        raise Refused(f"{base.fiche.id}: the creature has to be approved first, as its fiche builds it today")
 
 
 def _kept_mutations(variants: dict[str, pipeline.Build], folder: Path, again: str) -> dict[str, reduce.Reduced]:
     """The meshes of every mutation kept in a folder, when they are the ones the fiche builds."""
+    painted = _painted(folder)
+    if painted != sorted(variants):
+        raise Refused(f"{folder} has {', '.join(painted) or 'no mutations'}, "
+                      f"and the fiche has {', '.join(sorted(variants))}: {again}")  # fmt: skip
     found = {}
     for name, build in variants.items():
         found[name] = _kept(
@@ -215,23 +239,52 @@ def _kept_mutations(variants: dict[str, pipeline.Build], folder: Path, again: st
     return found
 
 
+def _replace_folder(source: Path, folder: Path) -> None:
+    """Put a copy of a folder in the place of another: the whole copy, or what was there before.
+
+    It is copied beside it and the two change places, so nothing that fails leaves half of one.
+    """
+    new, old = folder.with_name(f"{folder.name}.new"), folder.with_name(f"{folder.name}.old")
+    try:
+        # What a run that was cut short may have left.
+        if old.exists() and not folder.exists():
+            old.rename(folder)
+        for left in (new, old):
+            if left.exists():
+                shutil.rmtree(left)
+        shutil.copytree(source, new)
+        if folder.exists():
+            folder.rename(old)
+        try:
+            new.rename(folder)
+        except OSError:
+            if old.exists():
+                old.rename(folder)
+            raise
+    except OSError as error:
+        shutil.rmtree(new, ignore_errors=True)
+        raise Refused(f"{source} could not be copied to {folder} ({error}); nothing was approved") from None
+    shutil.rmtree(old, ignore_errors=True)
+
+
 def _approve_mutations(base: pipeline.Build, variants: dict[str, pipeline.Build], out: Path, approved: Path) -> str:
     """Copy the last painted mutations beside their creature, which is approved as it is today."""
     creature = base.fiche.id
-    if _stored(approved / checks.IDENTITY_FILE).get("identity") != checks.identity(base):
-        raise Refused(f"{creature}: the creature has to be approved first, as its fiche builds it today")
+    _approved_base(base, approved)
     versions = _versions(out)
     if not versions:
         raise Refused(f"{creature}: its mutations are not painted; run `mutations` first")
     last = out / f"v{versions[-1]:02d}"
     _kept_mutations(variants, last, "run `mutations` again")
-    shutil.rmtree(approved / MUTATIONS, ignore_errors=True)
-    shutil.copytree(last, approved / MUTATIONS)
+    _replace_folder(last, approved / MUTATIONS)
     return f"approved the mutations of {creature} {last.name} in {approved / MUTATIONS}"
 
 
-def _export_mutations(variants: dict[str, pipeline.Build], approved: Path, upload: Path) -> str:
-    """The .glb of every approved mutation."""
+def _export_mutations(
+    base: pipeline.Build, variants: dict[str, pipeline.Build], approved: Path, upload: Path
+) -> str:
+    """The .glb of every approved mutation of a creature that is approved as it is today."""
+    _approved_base(base, approved)
     kept = _kept_mutations(variants, approved / MUTATIONS, "run `mutations` and have them approved")
     return "\n".join(
         f"wrote {_export(build, kept[name], upload, f'{build.fiche.id}_{name}')}" for name, build in variants.items()
@@ -242,27 +295,38 @@ def _wall(root: Path) -> str:
     """Every creature whose mutations are painted, in one picture: `out/mutations.png`."""
     names, rows = [preview.BASE, *fiches.MUTATIONS], {}
     for fiche in sorted((root / "fichas").glob("*.toml")):
-        folder = root / "out" / fiche.stem / MUTATIONS
-        versions = _versions(folder)
-        if versions:
-            with Image.open(folder / f"v{versions[-1]:02d}" / "mutations.png") as image:
-                rows[fiche.stem] = sheet.mutation_cells(image, len(names))
-    made = root / "out" / "mutations.png"
+        out = root / "out" / fiche.stem / MUTATIONS
+        pictures = [out / f"v{version:02d}" / MUTATIONS_FILE for version in _versions(out)]
+        last = next((picture for picture in reversed(pictures) if picture.is_file()), None)
+        if last is None:
+            continue
+        # The columns of the sheet are the base and the mutations it was painted with.
+        painted = _painted(last.parent)
+        columns = [name for name in names if name == preview.BASE or name in painted]
+        with Image.open(last) as image:
+            cells = sheet.mutation_cells(image, len(columns))
+        rows[fiche.stem] = {name: [row[at] for row in cells] for at, name in enumerate(columns)}
+    made = root / "out" / MUTATIONS_FILE
     sheet.wall(rows, names).save(made)
     return f"wrote {made}"
 
 
-def _mutations(command: str, base: pipeline.Build, root: Path) -> str:
+def _mutations(command: str, base: pipeline.Build, root: Path, workers: int) -> str:
     """What a command does with the mutations of a creature; what it says is the line to print."""
     creature = base.fiche.id
     if not base.fiche.mutations:
         raise Refused(f"{creature} has no mutations: write them in its fiche, in `[mutation.<Name>]`")
-    variants = pipeline.variants(base.fiche, base, WORKERS)
+    try:
+        variants = pipeline.variants(base.fiche, base, workers)
+    except (MemoryError, BrokenProcessPool):
+        # A process that the system stops is nearly always one that asked for memory there was not.
+        fewer = "`--workers 1` builds them one by one" if workers > 1 else "close other programs"
+        raise Refused(f"{creature}: there was not enough memory to build its mutations: {fewer}") from None
     out, approved = root / "out" / creature, root / "approved" / creature
     if command == "approve":
         return _approve_mutations(base, variants, out / MUTATIONS, approved)
     if command == "export":
-        return _export_mutations(variants, approved, out / "upload")
+        return _export_mutations(base, variants, approved, out / "upload")
     return _paint_mutations(base, variants, out / MUTATIONS)
 
 
@@ -274,6 +338,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
                         "with mutations: also a picture of all the ones that are painted")  # fmt: skip
     parser.add_argument("--mutations", action="store_true", help="with approve and export: the mutations of the "
                         "creature, and not the creature")  # fmt: skip
+    parser.add_argument("--workers", type=int, default=WORKERS, help="how many mutations are built at once, "
+                        f"{WORKERS} unless said: each takes memory, and one by one takes the least")  # fmt: skip
     args = parser.parse_args(argv)
     creature = args.creature
     if not re.fullmatch(r"[a-z][a-z0-9_]*", creature):
@@ -281,6 +347,9 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         return 1
     if args.mutations and args.command not in ("approve", "export"):
         print("--mutations goes with `approve` and `export`: the command `mutations` paints them")
+        return 1
+    if args.workers < 1:
+        print(f"--workers is how many mutations are built at once, 1 or more, and not {args.workers}")
         return 1
     approved = root / "approved" / creature
     out = root / "out" / creature
@@ -304,7 +373,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         return 1
     if args.command == MUTATIONS or args.mutations:
         try:
-            print(_mutations(args.command, build, root))
+            print(_mutations(args.command, build, root, args.workers))
             if args.command == MUTATIONS and args.all:
                 print(_wall(root))
         except (Refused, *BLENDER_ERRORS, reduce.Mismatch, mesh.EmptyPiece) as error:

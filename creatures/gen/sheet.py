@@ -157,18 +157,21 @@ def mutation_cells(made: Image.Image, count: int) -> list[list[Image.Image]]:
     ]
 
 
-def wall(rows: dict[str, list[list[Image.Image]]], names: Sequence[str], cell: int = 380) -> Image.Image:
+def wall(rows: dict[str, dict[str, Sequence[Image.Image]]], names: Sequence[str], cell: int = 380) -> Image.Image:
     """Every creature with its mutations in one picture: a row for each, by the name to write on it.
 
-    Each has its pictures as `mutation_cells` gives them; here one of a kind is beside its own asleep.
+    Each has for a name its picture standing and the one asleep, which go side by side. The place of
+    a name that a creature lacks is left blank.
     """
     wide, tall = 2 * cell + GAP, cell + CAPTION + GAP
     made = Image.new("RGB", (GAP + len(names) * (wide + GAP), GAP + len(rows) * tall), BACKGROUND)
     draw, small = ImageDraw.Draw(made), font(17)
     for row, (creature, pictures) in enumerate(rows.items()):
         for column, name in enumerate(names):
+            if name not in pictures:
+                continue
             x, y = GAP + column * (wide + GAP), GAP + row * tall
-            for part, frames in enumerate(pictures):
-                made.paste(frames[column].resize((cell, cell), Image.Resampling.LANCZOS), (x + part * cell, y))
+            for part, frame in enumerate(pictures[name]):
+                made.paste(frame.resize((cell, cell), Image.Resampling.LANCZOS), (x + part * cell, y))
             draw.text((x + 2, y + cell + 3), f"{creature} · {name}", fill=INK, font=small)
     return made

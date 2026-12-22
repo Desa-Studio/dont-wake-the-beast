@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 from gen import asleep, blender, checks, fiche, pipeline, preview, recipes, reduce, sculpt, sheet
-from gen.mesh import Mesh
+from gen.mesh import EmptyPiece, Mesh
 
 from tests.test_blender import blender_available
 
@@ -188,6 +188,14 @@ class Shapes(unittest.TestCase):
         tallest = [np.argwhere(made.occ)[:, 1].max() - made.origin[1] for made in (plain, plated)]
         self.assertAlmostEqual((tallest[1] - tallest[0]) * plain.studs_per_brick, 0.3, delta=0.13)
 
+    def test_a_plate_that_lifts_nothing_is_told(self):
+        def plate(name, y, radius):
+            return vol(name, a=(0.0, y, 0.0), radii=(radius,) * 3, paint=True, lift=0.2)
+
+        made = fiche_of([vol("ball"), plate("on_it", 2.0, 0.5), plate("over_it", 4.0, 0.5), plate("inside", 1.0, 0.4)])
+        self.assertEqual(sculpt.idle_plates(made), ["over_it", "inside"])
+        self.assertEqual(sculpt.idle_plates(fiche_of([vol("ball")])), [])
+
     def test_a_plate_does_not_lift_what_glows(self):
         spark = vol("ball", material="spark")
         plate = vol("plate", a=(0.0, 2.0, 0.0), radii=(0.6, 0.6, 0.6), paint=True, lift=0.2)
@@ -259,6 +267,18 @@ class Variants(unittest.TestCase):
             [(name, checks.identity(built)) for name, built in at_once.items()],
             [(name, checks.identity(built)) for name, built in self.variants.items()],
         )
+
+    def test_a_mutation_that_cannot_be_built_is_named(self):
+        # Alone and in a process of its own, whose errors come back in another way.
+        for workers in (1, 2):
+            with self.subTest(workers):
+                made = quadruped(THREE)
+                golden, crystal, _ = made.mutations
+                everything = replace(crystal.volumes[0], shape="ellipsoid", a=(0.0, 1.0, 0.0), b=None, radii=(9.0,) * 3, cut=True)
+                buried = replace(made, mutations=(golden, replace(crystal, volumes=(everything,))))
+                with self.assertRaises(EmptyPiece) as raised:
+                    pipeline.variants(buried, self.base, workers=workers)
+                self.assertTrue(str(raised.exception).startswith("Crystal: "), raised.exception)
 
     def test_the_animations_are_the_ones_of_the_base(self):
         for built in self.variants.values():
@@ -339,8 +359,20 @@ class Pictures(unittest.TestCase):
                 cells = sheet.mutation_cells(image, 4)
             self.assertEqual([(len(row), row[0].size) for row in cells], [(4, (96, 96)), (4, (96, 96))])
             self.assertEqual(cells[1][3].getpixel((48, 48)), (200, 0, 0))
-            wall = sheet.wall({"One": cells, "Other": cells}, ["Base", "Golden", "Crystal", "Shadow"], cell=48)
+            names = ["Base", "Golden", "Crystal", "Shadow"]
+            each = {name: [row[at] for row in cells] for at, name in enumerate(names)}
+            wall = sheet.wall({"One": each, "Other": each}, names, cell=48)
             self.assertGreater(wall.height, 2 * 48)
+
+    def test_the_wall_leaves_blank_the_mutation_a_creature_lacks(self):
+        red, blue = (Image.new("RGB", (48, 48), colour) for colour in ((200, 0, 0), (0, 0, 200)))
+        names = ["Base", "Golden", "Crystal", "Shadow"]
+        wall = sheet.wall({"One": {"Base": [red, red], "Shadow": [blue, blue]}}, names, cell=48)
+        wide = 2 * 48 + sheet.GAP
+        columns = [wall.crop((sheet.GAP + at * (wide + sheet.GAP), 0, sheet.GAP + at * (wide + sheet.GAP) + wide, wall.height)) for at in range(4)]
+        self.assertEqual([len(column.getcolors()) == 1 for column in columns], [False, True, True, False])
+        middle = sheet.GAP + 24
+        self.assertEqual([columns[at].getpixel((24, middle)) for at in (0, 3)], [(200, 0, 0), (0, 0, 200)])
 
 
 if __name__ == "__main__":

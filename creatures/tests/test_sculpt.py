@@ -1,12 +1,14 @@
 import math
 import unittest
+from dataclasses import replace
+from unittest import mock
 
 import numpy as np
 
-from gen import sculpt
+from gen import asleep, sculpt
 from gen.fiche import Bone
 
-from .helpers import fiche_of, groups, quadruped, vol
+from .helpers import ASLEEP, fiche_of, groups, quadruped, vol
 
 
 # A ground 100 studs to each side: a cut that takes away everything under y = 0.
@@ -25,6 +27,124 @@ def turn_x(degrees: float, pivot) -> np.ndarray:
     there, back = np.eye(4), np.eye(4)
     there[:3, 3], back[:3, 3] = pivot, -np.asarray(pivot)
     return there @ turn @ back
+
+
+def tapered_before(from_a: np.ndarray, along: np.ndarray, radius: float, tip: float) -> np.ndarray:
+    """`sculpt._tapered` as the approved creatures were sculpted with it: another way to the same
+    distance, that rounds differently in its last digits."""
+    length2 = float(along @ along)
+    drop = radius - tip
+    side2 = length2 - drop * drop
+    y = from_a @ along
+    z = y - length2
+    x2 = ((from_a * length2 - np.outer(y, along)) ** 2).sum(axis=1)
+    y2, z2 = y * y * length2, z * z * length2
+    slope = np.sign(drop) * drop * drop * x2
+    at_tip = np.sqrt(x2 + z2) / length2 - tip
+    at_root = np.sqrt(x2 + y2) / length2 - radius
+    on_side = (np.sqrt(x2 * side2 / length2) + y * drop) / length2 - radius
+    below_the_tip = np.where(np.sign(y) * side2 * y2 < slope, at_root, on_side)
+    return np.where(np.sign(z) * side2 * z2 > slope, at_tip, below_the_tip)
+
+
+def sculpt_before(made, moves, like: sculpt.Sculpt) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The full cells, the owners and the paints as they were found before: every volume is measured
+    at every cell of the grid of `like`, and nothing is left out for being far."""
+    points = sculpt.centres(like).reshape(-1, 3)
+    homogeneous = np.concatenate([points, np.ones((len(points), 1))], axis=1)
+
+    def distance(index: int) -> np.ndarray:
+        with mock.patch.object(sculpt, "_tapered", tapered_before):
+            return sculpt._distance(made.volumes[index], (homogeneous @ np.linalg.inv(moves[index]).T)[:, :3])
+
+    total, solid = None, []
+    for index, volume in enumerate(made.volumes):
+        if not volume.cut and not volume.paint:
+            solid.append((index, distance(index)))
+            total = solid[-1][1] if total is None else sculpt._melt(total, solid[-1][1], volume.blend)
+    for index, volume in enumerate(made.volumes):
+        if volume.cut:
+            total = np.maximum(total, -distance(index))
+    nearest = np.argmin(np.stack([d for _, d in solid]), axis=0)
+    owner = np.asarray([index for index, _ in solid], dtype=np.int16)[nearest]
+    for index, d in solid:
+        owner[d < 0] = index
+    paint = np.full(len(points), -1, dtype=np.int16)
+    for index, volume in enumerate(made.volumes):
+        if volume.paint:
+            paint[distance(index) < 0] = index
+    shape = like.occ.shape
+    return (total < 0).reshape(shape), owner.reshape(shape), paint.reshape(shape)
+
+
+class Before(unittest.TestCase):
+    """An approved creature is what its meshes were: measuring less leaves every cell as it was."""
+
+    # A horn of two parts that ends in a point, on a head that is turned, shifted and scaled asleep,
+    # and a stripe. In the melting where its parts share an end a cell is as near to one as to the
+    # other, and the last digit of each distance says whose it is.
+    TEXT = (
+        ASLEEP
+        + """
+[[volume]]
+name = "horn"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.03, 1.52, -1.41]
+b = [0.11, 2.03, -1.97]
+radii = [0.17, 0.17, 0.17]
+tip = 0.13
+material = "fur"
+blend = 0.21
+
+[[volume]]
+name = "horn_tip"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.11, 2.03, -1.97]
+b = [0.31, 2.37, -2.03]
+radii = [0.13, 0.13, 0.13]
+tip = 0.04
+material = "fur"
+blend = 0.21
+
+[[volume]]
+name = "stripe"
+bone = "Head"
+asleep = "Head"
+shape = "box"
+a = [0.0, 1.61, -1.33]
+radii = [0.11, 0.31, 0.52]
+material = "fur"
+paint = true
+
+[asleep.pose.Head]
+rx = 17.0
+rz = 23.0
+ty = 0.09
+sx = 1.21
+sy = 0.83
+sz = 1.07
+"""
+    )
+
+    def test_every_cell_is_as_it_was_standing_and_asleep(self):
+        loaded = replace(quadruped(self.TEXT), studs_per_brick=0.047)
+        rigged, posed = asleep.rig(loaded), asleep.matrices(loaded)
+        for how, made, pose, ground in (("standing", loaded, None, None), ("asleep", rigged, posed, asleep.GROUND)):
+            with self.subTest(how):
+                now = sculpt.sculpt(made, pose=pose, ground=ground)
+                self.assertEqual(now.removed, 0)
+                occ, owner, paint = sculpt_before(made, sculpt._moves(made, pose), now)
+                self.assertGreater(int(occ.sum()), 20000)
+                np.testing.assert_array_equal(now.occ, occ)
+                np.testing.assert_array_equal(now.owner[occ], owner[occ])
+                np.testing.assert_array_equal(now.paint[occ], paint[occ])
+                # The horn, the stripe and the capsules of the legs are all in it.
+                horn, stripe = (next(i for i, v in enumerate(made.volumes) if v.name == name) for name in ("horn", "stripe"))
+                self.assertTrue((owner[occ] == horn).any() and (paint[occ] == stripe).any())
 
 
 class Sculpt(unittest.TestCase):

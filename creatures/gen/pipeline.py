@@ -5,7 +5,7 @@ from __future__ import annotations
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 
-from . import asleep, bones, clips, sculpt, smooth
+from . import asleep, bones, clips, mesh, sculpt, smooth
 from .fiche import Fiche, mutated
 from .grid import Grid, painted
 
@@ -56,6 +56,14 @@ def build(fiche: Fiche) -> Build:
     )
 
 
+def _variant(fiche: Fiche) -> Build:
+    """The build of a mutation; what cannot be built of it says which mutation it is."""
+    try:
+        return build(fiche)
+    except mesh.EmptyPiece as error:
+        raise mesh.EmptyPiece(f"{fiche.mutation}: {error}") from None
+
+
 def variants(fiche: Fiche, base: Build, workers: int = 1) -> dict[str, Build]:
     """A build for each mutation of the fiche of `base`, in the order it has them.
 
@@ -67,7 +75,7 @@ def variants(fiche: Fiche, base: Build, workers: int = 1) -> dict[str, Build]:
     made = [mutated(fiche, mutation.name) for mutation in fiche.mutations]
     if workers > 1 and len(made) > 1:
         with ProcessPoolExecutor(min(workers, len(made))) as pool:
-            built = list(pool.map(build, made))
+            built = list(pool.map(_variant, made))
     else:
-        built = [build(each) for each in made]
+        built = [_variant(each) for each in made]
     return {each.fiche.mutation: replace(each, clips=base.clips, breaths=base.breaths) for each in built}

@@ -1,16 +1,19 @@
 """The commands that paint, approve and export the mutations of a creature."""
 
 import json
+import shutil
 import unittest
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 from unittest import mock
 
+import numpy as np
 from PIL import Image
 
-from gen import blender, cli, preview, sheet
+from gen import blender, cli, pipeline, preview, reduce, sheet
 
 from . import test_cli
-from .test_mutations import CLUSTER, HUMP
+from .test_mutations import CLUSTER, HUMP, PLATE
 
 # Its Shadow grows nothing: smoke is thinner than the big cells of the tests, and comes out loose.
 THREE = test_cli.ASLEEP + HUMP + CLUSTER + "\n[mutation.Shadow]\n"
@@ -34,6 +37,7 @@ class Mutations(test_cli.Cli):
     def fake_sheet(self, base, variants, outdir, reduced, size=720, title=None):
         outdir.mkdir(parents=True, exist_ok=True)
         self.painted = (title, list(variants), list(reduced))
+        self.reduced = reduced
         frame = (Image.new("RGBA", (24, 24), (200, 0, 0, 255)), 4.0)
         names = [preview.BASE, *variants]
         made = sheet.mutations([frame] * len(names), [frame] * len(names), names, "x", names)
@@ -63,6 +67,10 @@ class Mutations(test_cli.Cli):
             self.assertTrue((self.made / "v01" / name / "reduced.npz").is_file())
             found |= {said["identity"], said["meshes"]}
         self.assertEqual(len(found), 6)
+        # Each folder has the meshes that were painted of its own mutation.
+        for name in NAMES:
+            kept = reduce.load(self.made / "v01" / name / "reduced.npz")
+            self.assertEqual(reduce.digest(kept), reduce.digest(self.reduced[name]))
         self.paint()
         self.assertTrue((self.made / "v02").is_dir())
         # The versions of the creature itself are not touched: `approve` takes the last of those.
@@ -96,6 +104,66 @@ class Mutations(test_cli.Cli):
         self.assertEqual(code, 0)
         with Image.open(self.root / "out" / "mutations.png") as image:
             self.assertGreater(image.width, image.height)
+
+    def wall(self) -> tuple[str, dict]:
+        """What `mutations --all` prints and the pictures it puts on the wall."""
+        with mock.patch.object(sheet, "wall", wraps=sheet.wall) as put:
+            code, printed = self.paint("--all")
+        self.assertEqual(code, 0, printed)
+        return printed, put.call_args.args[0]
+
+    def test_a_creature_with_fewer_mutations_keeps_its_names_on_the_wall(self):
+        self.write(test_cli.ASLEEP + "\n[mutation.Shadow]\n")
+        _, rows = self.wall()
+        self.assertEqual(list(rows["test_beast"]), [preview.BASE, "Shadow"])
+        with Image.open(self.made / "v01" / "mutations.png") as image:
+            cell = (image.width - 3 * sheet.GAP) // 2
+        self.assertEqual({picture.size for each in rows["test_beast"].values() for picture in each}, {(cell, cell)})
+
+    def test_the_wall_takes_the_last_version_that_has_a_picture(self):
+        self.write(test_cli.ASLEEP + "\n[mutation.Shadow]\n")
+        (self.made / "v07" / "Golden").mkdir(parents=True)
+        # And a creature with no picture at all is left out.
+        (self.root / "fichas" / "other.toml").write_text(test_cli.ASLEEP, encoding="utf-8")
+        (self.root / "out" / "other" / "mutations" / "v01").mkdir(parents=True)
+        cli._wall(self.root)
+        self.paint()
+        (self.made / "v09").mkdir()
+        with mock.patch.object(sheet, "wall", wraps=sheet.wall) as put:
+            cli._wall(self.root)
+        self.assertEqual({name: list(row) for name, row in put.call_args.args[0].items()}, {"test_beast": [preview.BASE, "Shadow"]})
+
+    def test_a_plate_that_lifts_nothing_is_told_and_painted(self):
+        plate = PLATE.replace("a = [0.0, 1.8, 0.0]", "a = [0.0, 4.0, 0.0]")
+        self.write(test_cli.ASLEEP + plate)
+        code, printed = self.paint()
+        self.assertEqual(code, 0, printed)
+        self.assertIn("test_beast Golden: the plate back", printed)
+        self.assertTrue((self.made / "v01" / "mutations.png").is_file())
+        self.write(test_cli.ASLEEP + PLATE)
+        self.assertNotIn("the plate", self.paint()[1])
+
+    def test_the_workers_are_the_ones_asked_for(self):
+        with mock.patch.object(pipeline, "variants", wraps=pipeline.variants) as built:
+            self.paint()
+            self.assertEqual(built.call_args.args[2], 1)  # what the tests put in WORKERS
+            self.paint("--workers", "2")
+            self.assertEqual(built.call_args.args[2], 2)
+            built.reset_mock()
+            code, printed = self.paint("--workers", "0")
+            self.assertEqual(code, 1)
+            self.assertOneLine(printed)
+            built.assert_not_called()
+
+    def test_running_out_of_memory_says_what_to_do(self):
+        for error in (MemoryError(), BrokenProcessPool("died")):
+            with self.subTest(error), mock.patch.object(pipeline, "variants", side_effect=error):
+                code, printed = self.paint("--workers", "2")
+                self.assertEqual(code, 1)
+                self.assertOneLine(printed)
+                self.assertIn("memory", printed)
+                self.assertIn("--workers 1", printed)
+                self.assertNotIn("--workers 1", self.paint("--workers", "1")[1])
 
     def approve_both(self):
         self.preview_and_approve()
@@ -131,15 +199,89 @@ class Mutations(test_cli.Cli):
         self.assertIn("Crystal", printed)
         self.assertFalse(self.kept.exists())
 
+    def test_a_base_that_changed_after_its_approval_stops_its_mutations(self):
+        self.approve_both()
+        # The mutations are painted again of the fiche as it is now: only the approved base is old.
+        self.write(THREE.replace("radii = [0.7, 0.6, 1.1]", "radii = [0.7, 0.6, 1.05]"))
+        self.paint()
+        before = {path: path.read_bytes() for path in self.kept.rglob("*") if path.is_file()}
+        for command in ("approve", "export"):
+            with mock.patch.object(blender, "run") as ran:
+                code, printed = self.run_cli(command, "test_beast", "--mutations")
+            self.assertEqual(code, 1, command)
+            self.assertIn("approved first", printed)
+            self.assertOneLine(printed)
+            ran.assert_not_called()
+        self.assertEqual({path: path.read_bytes() for path in self.kept.rglob("*") if path.is_file()}, before)
+
+    def test_the_folders_have_to_be_the_mutations_of_the_fiche(self):
+        self.approve_both()
+        for text, other in ((test_cli.ASLEEP + HUMP + "\n[mutation.Shadow]\n", "Crystal"), (THREE, "Rainbow")):
+            self.write(text)
+            if other == "Rainbow":
+                for folder in (self.made / "v01", self.kept):
+                    (folder / other).mkdir()
+            for command in ("approve", "export"):
+                with self.subTest(other, command=command), mock.patch.object(blender, "run") as ran:
+                    code, printed = self.run_cli(command, "test_beast", "--mutations")
+                    self.assertEqual(code, 1)
+                    self.assertOneLine(printed)
+                    self.assertIn(other, printed)
+                    ran.assert_not_called()
+
+    def test_an_approval_that_fails_leaves_the_one_before(self):
+        self.approve_both()
+        before = {path.relative_to(self.kept): path.read_bytes() for path in self.kept.rglob("*") if path.is_file()}
+        rename = Path.rename
+
+        def stuck(path: Path, target: Path):
+            if Path(target) == self.kept and "new" in path.name:
+                raise PermissionError("in use")
+            return rename(path, target)
+
+        for name, broken in (("copy", mock.patch.object(shutil, "copytree", side_effect=OSError("full"))),
+                             ("swap", mock.patch.object(Path, "rename", stuck))):  # fmt: skip
+            with self.subTest(name), broken:
+                code, printed = self.run_cli("approve", "test_beast", "--mutations")
+                self.assertEqual(code, 1)
+                self.assertOneLine(printed)
+            after = {path.relative_to(self.kept): path.read_bytes() for path in self.kept.rglob("*") if path.is_file()}
+            self.assertEqual(after, before)
+            self.assertEqual([path.name for path in self.kept.parent.iterdir() if path.is_dir()], ["mutations"])
+        # And one that was cut in the middle of the swap is put back by the next.
+        self.kept.rename(self.kept.with_name("mutations.old"))
+        self.assertEqual(self.run_cli("approve", "test_beast", "--mutations")[0], 0)
+        self.assertEqual([path.name for path in self.kept.parent.iterdir() if path.is_dir()], ["mutations"])
+
     def test_export_writes_one_file_per_variant(self):
         self.approve_both()
         self.reduce.reset_mock()
-        with mock.patch.object(blender, "run", side_effect=self.fake_export):
+        handed = {}
+
+        def keep(script, args, timeout=600.0, outputs=()):
+            said = self.fake_export(script, args, timeout, outputs)
+            handed[Path(outputs[0]).stem] = self.handed
+            return said
+
+        with mock.patch.object(blender, "run", side_effect=keep):
             code, printed = self.run_cli("export", "test_beast", "--mutations")
         self.assertEqual(code, 0, printed)
         files = sorted(path.name for path in (self.made.parent / "upload").iterdir())
         self.assertEqual(files, sorted(f"test_beast_{name}.glb" for name in NAMES))
         self.reduce.assert_not_called()
+        # Each file is made of the approved meshes of its own mutation, where they stand or aside.
+        colours = set()
+        for name in NAMES:
+            arrays, kept = handed[f"test_beast_{name}"], reduce.load(self.kept / name / "reduced.npz")
+            self.assertEqual(sorted(arrays["names"]), sorted(test_cli.MESHES))
+            far = {"FarSleep": kept.far_sleep, "FarStand": kept.far_stand, "SleepBody": kept.sleep_body}
+            for mesh_name, built in {**kept.pieces, **far}.items():
+                np.testing.assert_array_equal(arrays[f"{mesh_name}/triangles"], built.triangles)
+                np.testing.assert_array_equal(arrays[f"{mesh_name}/colors"], built.colors)
+                shift = arrays[f"{mesh_name}/positions"] - built.positions
+                np.testing.assert_allclose(shift, np.broadcast_to(shift[0], shift.shape), atol=1e-5)
+            colours.add(arrays["SleepBody/colors"].tobytes())
+        self.assertEqual(len(colours), 3)
         # A changed fiche builds other mutations than the approved ones.
         self.write(THREE.replace("size = 0.6", "size = 0.5"))
         code, printed = self.run_cli("export", "test_beast", "--mutations")

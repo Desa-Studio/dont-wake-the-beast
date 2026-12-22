@@ -104,8 +104,10 @@ def _tapered(from_a: np.ndarray, along: np.ndarray, radius: float, tip: float) -
     side2 = length2 - drop * drop
     y = from_a @ along  # how far along the axis, times its length
     z = y - length2  # the same, from the second end
-    # The square of how far from the axis.
-    x2 = np.maximum(length2 * (length2 * (from_a * from_a).sum(axis=1) - y * y), 0.0)
+    # The square of how far from the axis. There are shorter ways to it, and they round otherwise: a
+    # cell where two capsules share an end is as near to both, and the last digit says whose it is.
+    # The approved creatures were sculpted with this one.
+    x2 = ((from_a * length2 - np.outer(y, along)) ** 2).sum(axis=1)
     y2, z2 = y * y * length2, z * z * length2
     slope = np.sign(drop) * drop * drop * x2
     at_tip = np.sqrt(x2 + z2) / length2 - tip
@@ -237,6 +239,15 @@ class _Shape:
                 total = np.maximum(total, -self.distance(index, points))
         return total
 
+    def lifts(self, index: int, points: np.ndarray) -> bool:
+        """Whether a plate raises the skin at any of some points."""
+        points = points[self.distance(index, points) < 0]
+        skin = None
+        for other in self.solid:
+            if self._dull[other]:
+                skin = self._joined(skin, other, points)
+        return skin is not None and bool(((skin >= 0.0) & (skin < self.volumes[index].lift)).any())
+
     def owners(self, points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """For each point, the solid volume it belongs to and the last painting one that holds it, or -1."""
         owner = np.full(len(points), self.solid[0], dtype=np.int16)
@@ -270,6 +281,22 @@ def field(fiche: Fiche, points: np.ndarray, pose: dict[str, np.ndarray] | None =
     points = np.asarray(points, dtype=np.float64)
     shape = _Shape(fiche, _moves(fiche, pose))
     return np.concatenate([shape.field(part) for part in _parts(points)])
+
+
+def idle_plates(fiche: Fiche) -> list[str]:
+    """The names of the plates that raise nothing: they miss the skin, or are whole under it."""
+    shape, side, found = _Shape(fiche, _moves(fiche, None)), fiche.studs_per_brick, []
+    for index, volume in enumerate(fiche.volumes):
+        if volume.lift <= 0.0:
+            continue
+        # The centres of the cells round the plate.
+        centre, radius = _reach(volume)
+        low, high = np.floor((centre - radius) / side), np.ceil((centre + radius) / side)
+        axes = [(np.arange(first, last) + 0.5) * side for first, last in zip(low, high)]
+        points = np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1).reshape(-1, 3)
+        if not any(shape.lifts(index, part) for part in _parts(points)):
+            found.append(volume.name)
+    return found
 
 
 def sculpt(

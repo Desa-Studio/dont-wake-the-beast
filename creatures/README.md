@@ -45,8 +45,8 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 | `py -m gen check <id>` | Construye la criatura, la reduce y lista lo que incumple. Con `--all`, además nombra toda criatura aprobada cuya ficha ya no construye lo aprobado, y como pendientes las aprobadas en el estilo anterior | Sí | — |
 | `py -m gen silhouette <id>` | Lámina (`sheet.png`) y vuelta completa dormida (`turn.gif`), en gris: la segunda puerta | Sí | La criatura incumple algo |
 | `py -m gen preview <id>` | Lámina, vuelta, seis GIF (`Sleep`, `Stir`, `Awake`, `Idle`, `Walk` y `Run`) y retrato (`portrait.png`), en color: la tercera puerta | Sí | La criatura incumple algo |
-| `py -m gen mutations <id>` | Pinta la criatura junto a sus mutaciones, de pie y dormida, en `out/<id>/mutations/vNN/mutations.png`, y guarda las mallas de cada una. Con `--all`, junta además las últimas de todas en `out/mutations.png` | Sí | La ficha no tiene ninguna mutación; alguna incumple algo |
-| `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` | No | La ficha no tiene `[asleep]`; la última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; las mallas guardadas no son las que se pintaron; esas mallas incumplen algo |
+| `py -m gen mutations <id>` | Pinta la criatura junto a sus mutaciones, de pie y dormida, en `out/<id>/mutations/vNN/mutations.png`, y guarda las mallas de cada una. Con `--all`, junta además las últimas de todas en `out/mutations.png`, con el hueco en blanco de la mutación que a una le falte. Avisa de la placa que no levanta nada. Con `--workers <n>` construye `n` a la vez, 3 si no se dice | Sí | La ficha no tiene ninguna mutación; alguna incumple algo; no hay memoria para construirlas (con `--workers 1` hace falta menos) |
+| `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` y la carpeta `mutations/`, que tiene su propia aprobación | No | La ficha no tiene `[asleep]`; la última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; las mallas guardadas no son las que se pintaron; esas mallas incumplen algo |
 | `py -m gen export <id>` | Escribe `out/<id>/upload/<id>.glb` con las mallas aprobadas: cada pieza en su sitio, las dos mallas lejanas a los lados y, detrás, el cuerpo dormido (`SleepBody`) con lo que brilla de él (`SleepGlow`) | Sí | No hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; esas mallas incumplen algo |
 | `py -m gen luau <id>` | Escribe el módulo de la criatura en `src/shared/Config/Creatures/` y el índice `init.luau`, con las cajas de las mallas aprobadas y los identificadores de `approved/<id>/assets.json` | No | La criatura está aprobada en el estilo anterior; falta `assets.json`; no hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; `assets.json` no es JSON válido, no lleva `identity` o `reduced`, lleva los de otra versión o de otras mallas, lleva `texture`, o el identificador de alguna malla falta o no es un texto con algo escrito; las mallas incumplen algo |
 
@@ -55,10 +55,11 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
   ejecución falla. `approve`, `export` y `luau`, también si el archivo de mallas guardado no se
   puede leer o sus mallas no son las de las piezas de la ficha.
 - Con `--mutations`, `approve` y `export` hacen lo suyo con las mutaciones y no con la criatura:
-  `approve` copia la última versión pintada a `approved/<id>/mutations/`, y se niega si la criatura no
-  está aprobada tal como la construye hoy su ficha; `export` escribe un `.glb` por mutación,
+  `approve` copia la última versión pintada a `approved/<id>/mutations/`, y si la copia falla deja la
+  aprobación que había; `export` escribe un `.glb` por mutación,
   `out/<id>/upload/<id>_<Mutación>.glb`. Las dos comprueban de cada mutación lo mismo que de una
-  criatura. `luau` todavía no escribe las mutaciones: es la parte del juego de R002-T021.
+  criatura, y se niegan si la criatura no está aprobada tal como la construye hoy su ficha o si las
+  carpetas guardadas no son las de las mutaciones de la ficha. `luau` todavía no escribe las mutaciones: es la parte del juego de R002-T021.
 - Una orden que se niega lo dice en una línea, sale con 1 y no escribe nada.
 - `check` sale con 1 si la criatura incumple algo o si una aprobada cambió, y con 0 si no.
 - Si la ficha no tiene `[asleep]`, `check` lo avisa con esta línea, que no cuenta como fallo:
