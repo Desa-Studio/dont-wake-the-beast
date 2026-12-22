@@ -19,6 +19,7 @@ import numpy as np
 from PIL import Image
 
 from . import asleep, blender, clips, mesh, sheet
+from .fiche import EYES
 from .pipeline import Build
 from .reduce import Reduced
 
@@ -47,6 +48,10 @@ SWAP_KEYS = 8
 PORTRAIT_ANGLE = (30.0, 8.0)
 PORTRAIT_SIZE = 512
 FRAMES = "_frames"
+# The base among the mutations of a creature, in the names of their meshes and frames.
+BASE = "Base"
+# Every mutation is seen from here, standing and asleep.
+MUTATION_ANGLE = (35.0, 20.0)
 
 
 @dataclass(frozen=True)
@@ -126,6 +131,20 @@ def _face(build: Build, reduced: Reduced) -> tuple[np.ndarray, np.ndarray]:
     return np.min(lows, axis=0), np.max(highs, axis=0)
 
 
+def _shot(
+    out: Path, angle: tuple[float, float], pose, hidden, target, reach, pixels: int, figure=None, bubble=None, ground=0.0
+) -> dict:
+    """One picture, as bpy_preview.py reads it."""
+    return {
+        "out": str(out), "size": pixels, "yaw": angle[0], "pitch": angle[1],
+        "target": [float(v) for v in target], "half": float(reach), "pose": pose,
+        "hidden": list(hidden), "bubble": bubble, "figure": figure is not None,
+        "figure_at": [float(v) for v in figure] if figure is not None else [0.0, 0.0, 0.0],
+        # The radius of the round ground under the creature; 0 is none.
+        "ground": float(ground),
+    }  # fmt: skip
+
+
 def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> dict:
     """What Blender has to paint: every shot with its camera, its pose and its file."""
     fiche = build.fiche
@@ -146,14 +165,8 @@ def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> 
     shots = []
 
     def shot(name, angle, pose, hidden, target, reach, figure=None, bubble=None, pixels=size, ground=0.0):
-        shots.append({
-            "out": str(frames / f"{name}.png"), "size": pixels, "yaw": angle[0], "pitch": angle[1],
-            "target": [float(v) for v in target], "half": float(reach), "pose": pose,
-            "hidden": list(hidden), "bubble": bubble, "figure": figure is not None,
-            "figure_at": [float(v) for v in figure] if figure is not None else [0.0, 0.0, 0.0],
-            # The radius of the round ground under the creature; 0 is none.
-            "ground": float(ground),
-        })  # fmt: skip
+        out = frames / f"{name}.png"
+        shots.append(_shot(out, angle, pose, hidden, target, reach, pixels, figure, bubble, ground))
 
     # The six views: standing, awake. Two of them with a character beside it for scale.
     tall = max(2.0 * half[1], FIGURE_HEIGHT)
@@ -337,3 +350,92 @@ def render(
                 path.unlink(missing_ok=True)
             if new_folder:
                 shutil.rmtree(outdir, ignore_errors=True)
+
+
+def _in_sight(points: np.ndarray, angle: tuple[float, float]) -> tuple[np.ndarray, float]:
+    """The point a camera at `angle` looks at, and half the side of its picture, to hold `points`."""
+    right = _right(angle[0])
+    yaw, pitch = math.radians(angle[0]), math.radians(angle[1])
+    away = np.array([math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch)])
+    seen = points @ np.stack([right, np.cross(away, right), away], axis=1)
+    if np.cross(away, right)[1] < 0:
+        raise ValueError("the camera is upside down")
+    low, high = seen.min(axis=0), seen.max(axis=0)
+    middle = (low + high) / 2.0
+    target = middle @ np.stack([right, np.cross(away, right), away])
+    return target, float((high - low)[:2].max()) / 2.0 * 1.06
+
+
+def mutation_job(builds: dict[str, Build], reduced: dict[str, Reduced], frames: Path, size: int) -> dict:
+    """What Blender has to paint of a creature and its mutations, by name, the base among them.
+
+    Every one standing and asleep, each time from one place that holds them all: what changes from
+    a picture to the next is the mutation.
+    """
+    standing, lying, glow = {}, {}, []
+    corners: dict[str, list[np.ndarray]] = {"stand": [], "asleep": []}
+    for name, build in builds.items():
+        made = reduced[name]
+        bones = clips.pose_at(build.fiche, build.clips["Idle"], 0.0)
+        for piece, matrix in _piece_matrices(build, bones).items():
+            standing[f"{name}/{piece}"] = matrix
+            moved = np.asarray(matrix).reshape(4, 4)
+            corners["stand"].append(made.pieces[piece].positions @ moved[:3, :3].T + moved[:3, 3])
+        for body, built in _sleeping(made).items():
+            lying[f"{name}/{body}"] = np.eye(4).reshape(-1).tolist()
+            corners["asleep"].append(built.positions.astype(np.float64))
+        # As the game draws it: a piece at level 0 does not glow there.
+        lit = [bone.name for bone in build.fiche.bones if bone.glow and build.fiche.glow_level.get(bone.name, 1.0) > 0]
+        glow += [f"{name}/{bone}" for bone in lit]
+        if any(bone != EYES for bone in lit) and f"{name}/{asleep.GLOW}" in lying:
+            glow.append(f"{name}/{asleep.GLOW}")
+    pose, shots = standing | lying, []
+    for how, shown in (("stand", standing), ("asleep", lying)):
+        target, half = _in_sight(np.concatenate(corners[how]), MUTATION_ANGLE)
+        for name in builds:
+            hidden = [each for each in pose if each not in shown or not each.startswith(f"{name}/")]
+            shots.append(_shot(frames / f"{how}_{name}.png", MUTATION_ANGLE, pose, hidden, target, half, size))
+    return {"npz": str(frames / "pieces.npz"), "grey": False, "glow": glow, "figure_height": FIGURE_HEIGHT, "shots": shots}
+
+
+def mutation_sheet(
+    base: Build, variants: dict[str, Build], outdir: Path, reduced: dict[str, Reduced], size: int = 720, title: str | None = None
+) -> Path:
+    """Paint `mutations.png` in `outdir`: a creature beside its mutations, standing and asleep.
+
+    `reduced` has the meshes of each, by its name, and those of the base under BASE. The last row
+    shows them as big as they are at 20 studs on a screen 1.080 pixels tall, on the grass of Meadow.
+    """
+    outdir = outdir.resolve()
+    outdir.mkdir(parents=True, exist_ok=True)
+    frames, made = outdir / FRAMES, outdir / "mutations.png"
+    builds = {BASE: base, **variants}
+    try:
+        frames.mkdir(exist_ok=True)
+        todo = mutation_job(builds, reduced, frames, size)
+        arrays: dict[str, np.ndarray] = {}
+        for name in builds:
+            packed = pack(reduced[name])
+            arrays |= {f"{name}/{key}": rows for key, rows in packed.items() if key != "names"}
+            arrays["names"] = np.asarray([*arrays.get("names", ()), *(f"{name}/{each}" for each in packed["names"])])
+        np.savez(todo["npz"], **arrays)
+        job_file = frames / "job.json"
+        job_file.write_text(json.dumps(todo), encoding="utf-8")
+        outputs = [Path(shot["out"]) for shot in todo["shots"]]
+        blender.run(HERE / "bpy_preview.py", [str(job_file)], timeout=3600.0, outputs=outputs)
+        rows = {}
+        for shot in todo["shots"]:
+            how, name = Path(shot["out"]).stem.split("_")
+            with Image.open(shot["out"]) as image:
+                rows.setdefault(how, []).append((image.convert("RGBA"), 2.0 * shot["half"]))
+        lines = [
+            f"{name}: {_thousands(sum(mesh.triangle_count(m) for m in reduced[name].pieces.values()))} triángulos de pie y "
+            f"{_thousands(sum(mesh.triangle_count(m) for m in _sleeping(reduced[name]).values()))} dormida, "
+            f"de {_thousands(base.fiche.triangles)}"
+            for name in builds
+        ]
+        heading = f"{title or base.fiche.name} · mutaciones"
+        sheet.mutations(rows["stand"], rows["asleep"], list(builds), heading, lines).save(made)
+        return made
+    finally:
+        shutil.rmtree(frames, ignore_errors=True)

@@ -21,13 +21,17 @@ from pathlib import Path
 
 import numpy as np
 
-from . import asleep, blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce
+from PIL import Image
+
+from . import asleep, blender, checks, fiche as fiches, luau, mesh, pipeline, preview, reduce, sheet
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
 GAME = ROOT.parent / "src" / "shared" / "Config" / "Creatures"
 ASSETS_FILE = "assets.json"
-COMMANDS = ("check", "silhouette", "preview", "export", "approve", "luau")
+COMMANDS = ("check", "silhouette", "preview", "mutations", "export", "approve", "luau")
+# Where the mutations of a creature are kept, in its folder of versions and in the approved one.
+MUTATIONS = "mutations"
 # What a command that needs Blender may meet: it is not installed, or its run fails.
 BLENDER_ERRORS = (blender.BlenderNotFound, blender.BlenderFailed)
 
@@ -128,9 +132,10 @@ def _assets(path: Path, build: pipeline.Build, identity: str, reduced: str) -> d
     return assets
 
 
-def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path) -> Path:
+def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path, called: str = "") -> Path:
     """The .glb to upload: every piece where it stands, the two far meshes beside them, and the
-    sleeping body with its glow behind them, when there is one.
+    sleeping body with its glow behind them, when there is one. The file is called as its creature,
+    or `called`.
 
     The meshes go to Blender as they are, three corners of its own for every triangle, so the
     faces are flat in the file too.
@@ -153,7 +158,8 @@ def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path) -> Pat
         arrays[f"{name}/positions"] = built.positions + shift
         arrays[f"{name}/colors"] = built.colors
         arrays[f"{name}/triangles"] = built.triangles
-    npz, glb = folder / f"{creature}.npz", folder / f"{creature}.glb"
+    called = called or creature
+    npz, glb = folder / f"{called}.npz", folder / f"{called}.glb"
     np.savez(npz, **arrays)
     try:
         blender.run(HERE / "bpy_export.py", [str(npz), str(glb)], outputs=[glb])
@@ -162,15 +168,117 @@ def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path) -> Pat
     return glb
 
 
+def _record(folder: Path, painted: dict, reduced: reduce.Reduced) -> None:
+    """Keep in a folder the meshes that were painted and what they are of, for `_kept` to read."""
+    folder.mkdir(parents=True, exist_ok=True)
+    reduce.save(reduced, folder / reduce.FILE)
+    said = {**painted, "style": checks.STYLE, "meshes": reduce.digest(reduced)}
+    (folder / checks.IDENTITY_FILE).write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8")
+
+
+def _paint_mutations(base: pipeline.Build, variants: dict[str, pipeline.Build], out: Path) -> str:
+    """Reduce, check and paint the mutations of a creature beside it, in a new version."""
+    creature, reduced, wrong = base.fiche.id, {preview.BASE: reduce.reduce(base)}, []
+    for name, build in variants.items():
+        reduced[name] = reduce.reduce(build)
+        wrong += [f"{creature} {name}: {found.rule}: {found.message}" for found in checks.check(build, reduced[name])]
+    if wrong:
+        raise Refused("\n".join([*wrong, f"{creature}: nothing was made; fix its mutations first"]))
+    version = (_versions(out) or [0])[-1] + 1
+    folder = out / f"v{version:02d}"
+    try:
+        preview.mutation_sheet(base, variants, folder, reduced, title=f"{base.fiche.name} · v{version:02d}")
+        for name, build in variants.items():
+            _record(folder / name, {"identity": checks.identity(build), "version": version}, reduced[name])
+    except (*BLENDER_ERRORS, OSError) as error:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise Refused(f"{creature}: its mutations could not be painted ({error})") from None
+    return f"wrote {folder}"
+
+
+def _kept_mutations(variants: dict[str, pipeline.Build], folder: Path, again: str) -> dict[str, reduce.Reduced]:
+    """The meshes of every mutation kept in a folder, when they are the ones the fiche builds."""
+    found = {}
+    for name, build in variants.items():
+        found[name] = _kept(
+            folder / name, checks.identity(build),
+            missing=f"{folder / name} has no meshes: {again}",
+            changed=f"{build.fiche.id} {name}: the fiche or the generator changed since it was painted: {again}",
+            swapped=f"{folder / name / reduce.FILE} is not the one that was painted: {again}",
+        )  # fmt: skip
+        reduce.match(build, found[name])
+        problems = checks.check(build, found[name])
+        if problems:
+            raise Refused(f"{build.fiche.id} {name}: {problems[0].rule}: {problems[0].message}")
+    return found
+
+
+def _approve_mutations(base: pipeline.Build, variants: dict[str, pipeline.Build], out: Path, approved: Path) -> str:
+    """Copy the last painted mutations beside their creature, which is approved as it is today."""
+    creature = base.fiche.id
+    if _stored(approved / checks.IDENTITY_FILE).get("identity") != checks.identity(base):
+        raise Refused(f"{creature}: the creature has to be approved first, as its fiche builds it today")
+    versions = _versions(out)
+    if not versions:
+        raise Refused(f"{creature}: its mutations are not painted; run `mutations` first")
+    last = out / f"v{versions[-1]:02d}"
+    _kept_mutations(variants, last, "run `mutations` again")
+    shutil.rmtree(approved / MUTATIONS, ignore_errors=True)
+    shutil.copytree(last, approved / MUTATIONS)
+    return f"approved the mutations of {creature} {last.name} in {approved / MUTATIONS}"
+
+
+def _export_mutations(variants: dict[str, pipeline.Build], approved: Path, upload: Path) -> str:
+    """The .glb of every approved mutation."""
+    kept = _kept_mutations(variants, approved / MUTATIONS, "run `mutations` and have them approved")
+    return "\n".join(
+        f"wrote {_export(build, kept[name], upload, f'{build.fiche.id}_{name}')}" for name, build in variants.items()
+    )
+
+
+def _wall(root: Path) -> str:
+    """Every creature whose mutations are painted, in one picture: `out/mutations.png`."""
+    names, rows = [preview.BASE, *fiches.MUTATIONS], {}
+    for fiche in sorted((root / "fichas").glob("*.toml")):
+        folder = root / "out" / fiche.stem / MUTATIONS
+        versions = _versions(folder)
+        if versions:
+            with Image.open(folder / f"v{versions[-1]:02d}" / "mutations.png") as image:
+                rows[fiche.stem] = sheet.mutation_cells(image, len(names))
+    made = root / "out" / "mutations.png"
+    sheet.wall(rows, names).save(made)
+    return f"wrote {made}"
+
+
+def _mutations(command: str, base: pipeline.Build, root: Path) -> str:
+    """What a command does with the mutations of a creature; what it says is the line to print."""
+    creature = base.fiche.id
+    if not base.fiche.mutations:
+        raise Refused(f"{creature} has no mutations: write them in its fiche, in `[mutation.<Name>]`")
+    variants = pipeline.variants(base.fiche, base)
+    out, approved = root / "out" / creature, root / "approved" / creature
+    if command == "approve":
+        return _approve_mutations(base, variants, out / MUTATIONS, approved)
+    if command == "export":
+        return _export_mutations(variants, approved, out / "upload")
+    return _paint_mutations(base, variants, out / MUTATIONS)
+
+
 def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) -> int:
     parser = argparse.ArgumentParser(prog="py -m gen", description="The creature generator.")
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("creature", help="the id of a fiche in fichas/, as meadow_common")
-    parser.add_argument("--all", action="store_true", help="with check: also every approved creature")
+    parser.add_argument("--all", action="store_true", help="with check: also every approved creature; "
+                        "with mutations: also a picture of all the ones that are painted")  # fmt: skip
+    parser.add_argument("--mutations", action="store_true", help="with approve and export: the mutations of the "
+                        "creature, and not the creature")  # fmt: skip
     args = parser.parse_args(argv)
     creature = args.creature
     if not re.fullmatch(r"[a-z][a-z0-9_]*", creature):
         print(f"{creature!r} is not the id of a creature: it is the name of a fiche, as meadow_common")
+        return 1
+    if args.mutations and args.command not in ("approve", "export"):
+        print("--mutations goes with `approve` and `export`: the command `mutations` paints them")
         return 1
     approved = root / "approved" / creature
     out = root / "out" / creature
@@ -192,6 +300,15 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     except (fiches.FicheError, FileNotFoundError, mesh.EmptyPiece) as error:
         print(f"{creature}: {error}")
         return 1
+    if args.command == MUTATIONS or args.mutations:
+        try:
+            print(_mutations(args.command, build, root))
+            if args.command == MUTATIONS and args.all:
+                print(_wall(root))
+        except (Refused, *BLENDER_ERRORS, reduce.Mismatch, mesh.EmptyPiece) as error:
+            print(error if isinstance(error, Refused) else f"{creature}: {error}")
+            return 1
+        return 0
     identity = checks.identity(build)
 
     # The meshes of the command: the ones it reduces now, or the ones kept when they were painted.
@@ -273,7 +390,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         # Only what this version is: an older approval leaves nothing behind.
         if approved.is_dir():
             for path in approved.iterdir():
-                if path.name != ASSETS_FILE:
+                # The folder is that of its mutations, which say what they are of.
+                if path.name != ASSETS_FILE and path.is_file():
                     path.unlink()
         approved.mkdir(parents=True, exist_ok=True)
         for path in last.iterdir():
@@ -296,12 +414,9 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         return 1
     # What was painted, so that `approve` can tell a fiche that changed afterwards, and meshes
     # that are not the ones kept here.
-    painted = {"identity": identity, "version": version, "grey": grey, "style": checks.STYLE,
-               "meshes": reduce.digest(reduced)}  # fmt: skip
     try:
         # The meshes that were painted, for `approve` to keep and `export` to upload.
-        reduce.save(reduced, folder / reduce.FILE)
-        (folder / checks.IDENTITY_FILE).write_text(json.dumps(painted, indent=1) + "\n", encoding="utf-8")
+        _record(folder, {"identity": identity, "version": version, "grey": grey}, reduced)
     except OSError as error:
         # Pictures without their meshes are no version: the one before stays the last. What
         # might be left has no whole identity.json, so `approve` would not take it either.
