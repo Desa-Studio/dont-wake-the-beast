@@ -22,7 +22,9 @@ local POSITIVE_FIELDS = table.freeze({
 	"AutoCollectSeconds",
 	"PassCheckSeconds",
 	"PassRetrySeconds",
-	"PassGraceSeconds",
+	"PassPendingSeconds",
+	"PassConfirmSeconds",
+	"PassStraySeconds",
 	"PromptBusySeconds",
 	"JoinWaitSeconds",
 	"MaxPurchaseIds",
@@ -152,9 +154,9 @@ function ValidateShop.shop(config: Shop.ShopConfig): { string }
 	local unused = if type(raw.Unused) == "table" then raw.Unused else {}
 	checkPositive(problems, "shop: Unused", unused, { "Seconds", "Floor" })
 	checkPositive(problems, "shop", raw, POSITIVE_FIELDS)
-	local grace, check = raw.PassGraceSeconds, raw.PassCheckSeconds
-	if isPositive(grace) and isPositive(check) and grace < check then
-		table.insert(problems, "shop: PassGraceSeconds must not be below PassCheckSeconds")
+	local pending, confirm = raw.PassPendingSeconds, raw.PassConfirmSeconds
+	if isPositive(pending) and isPositive(confirm) and pending <= confirm then
+		table.insert(problems, "shop: PassPendingSeconds must be above PassConfirmSeconds")
 	end
 	return problems
 end

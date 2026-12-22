@@ -1,8 +1,9 @@
 --!strict
 -- Passes: which passes each player has now (decision D87). They are read from Roblox, never saved:
--- when the player joins, every PassCheckSeconds and at once when a prompt closes as bought. A read
--- that fails keeps what was known and is tried again soon. That close comes from the client, so it is
--- a hint: it lends the pass for PassGraceSeconds, once, while the reads still say no.
+-- when the player joins, every PassCheckSeconds and when a prompt closes as bought. That close is the
+-- word of the client, so it gives nothing: the pass is pending, and it is read every
+-- PassConfirmSeconds until Roblox says yes or PassPendingSeconds pass. A read that fails keeps what
+-- was known and is tried again soon.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -14,39 +15,51 @@ local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 type Session = Context.Session
 type PassKey = ShopTypes.PassKey
 
--- What is known of one pass of one player. `graceUntil` is set while the pass is lent, and `wasLent`
--- until a read says it is theirs. `cameWith`: the first read said yes, with no purchase before it.
+-- What is known of one pass of one player. `pendingUntil` is set while Roblox has to confirm its
+-- purchase. `cameWith`: the first read said yes, with no purchase before it.
 type Entry = {
 	isOwned: boolean,
 	isRead: boolean,
 	wasHinted: boolean,
-	wasLent: boolean,
 	cameWith: boolean,
 	isReading: boolean,
 	isFailing: boolean,
 	nextAt: number,
-	graceUntil: number?,
+	pendingUntil: number?,
 }
 
--- The passes for sale of one session, and whether each was read at least once.
-type Book = { entries: { [PassKey]: Entry }, isKnown: boolean }
+-- The passes for sale of one session, and whether each was read at least once. The pending ones share
+-- one read every PassConfirmSeconds, the next at `confirmAt`, and the closes of a prompt the shop did
+-- not open, one every PassStraySeconds, the next at `strayAt`.
+type Book = {
+	entries: { [PassKey]: Entry },
+	isKnown: boolean,
+	confirmAt: number,
+	strayAt: number,
+}
+
+-- What the shop does when the passes of a session changed or all of them are known, and when only the
+-- pending ones changed.
+export type Hooks = {
+	read changed: (session: Session) -> (),
+	read pendingChanged: (session: Session) -> (),
+}
 
 local SCOPE = "Shop"
 
 local Passes = {}
 
 local ctx: Context.ServerContext
--- What to do when the passes of a session changed, or when all of them are known.
-local changed: (session: Session) -> ()
+local hooks: Hooks
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 -- By session. No other module writes it.
 local books: { [Session]: Book } = {}
 
--- Stores the context and what to do with a change. Must not yield.
-function Passes.init(context: Context.ServerContext, onChanged: (session: Session) -> ())
+-- Stores the context and what the shop does with a change. Must not yield.
+function Passes.init(context: Context.ServerContext, shopHooks: Hooks)
 	ctx = context
-	changed = onChanged
+	hooks = shopHooks
 end
 
 -- Tells of a change in `book`: `hasChanged`, or that its last pass was just read.
@@ -58,21 +71,19 @@ local function report(session: Session, book: Book, hasChanged: boolean)
 	local isNews = hasChanged or (isKnown and not book.isKnown)
 	book.isKnown = isKnown
 	if isNews then
-		changed(session)
+		hooks.changed(session)
 	end
 end
 
--- Takes the answer of a read. A no does not take away a pass still lent.
+-- Takes the answer of a read: the only thing that gives a pass or takes it away.
 local function take(entry: Entry, isOwned: boolean)
-	local graceUntil = entry.graceUntil
 	if not entry.isRead then
 		entry.cameWith = isOwned and not entry.wasHinted
 	end
 	entry.isRead = true
-	entry.wasLent = entry.wasLent and not isOwned
-	if isOwned or graceUntil == nil or ctx.deps.clock() >= graceUntil then
-		entry.isOwned = isOwned
-		entry.graceUntil = nil
+	entry.isOwned = isOwned
+	if isOwned then
+		entry.pendingUntil = nil
 	end
 end
 
@@ -97,7 +108,10 @@ local function read(session: Session, book: Book, key: PassKey, entry: Entry)
 		local wasOwned = entry.isOwned
 		take(entry, answer == true)
 		entry.isFailing = false
-		wait(entry, if entry.graceUntil then Config.PassRetrySeconds else Config.PassCheckSeconds)
+		wait(
+			entry,
+			if entry.pendingUntil then Config.PassConfirmSeconds else Config.PassCheckSeconds
+		)
 		report(session, book, entry.isOwned ~= wasOwned)
 	else
 		wait(entry, Config.PassRetrySeconds)
@@ -110,13 +124,33 @@ local function read(session: Session, book: Book, key: PassKey, entry: Entry)
 	end
 end
 
--- Reads every pass of `book` that is due, each in its own thread.
+-- Stops waiting for the purchases that Roblox did not confirm in time; the usual reads go on.
+local function expire(session: Session, book: Book, now: number)
+	for _, entry in book.entries do
+		if entry.pendingUntil and now >= entry.pendingUntil then
+			entry.pendingUntil = nil
+			hooks.pendingChanged(session)
+		end
+	end
+end
+
+-- Reads every pass of `book` that is due, each in its own thread; of the pending ones only the one
+-- that waits longest, and only when it is their turn.
 local function readDue(session: Session, book: Book)
 	local now = ctx.deps.clock()
+	local pendingKey: PassKey?, pending: Entry? = nil, nil
 	for key, entry in book.entries do
-		if not entry.isReading and now >= entry.nextAt then
+		if entry.isReading or now < entry.nextAt then
+			continue
+		elseif entry.pendingUntil == nil then
 			task.spawn(read, session, book, key, entry)
+		elseif pending == nil or entry.nextAt < pending.nextAt then
+			pendingKey, pending = key, entry
 		end
+	end
+	if pendingKey and pending and now >= book.confirmAt then
+		book.confirmAt = now + Config.PassConfirmSeconds
+		task.spawn(read, session, book, pendingKey, pending)
 	end
 end
 
@@ -126,6 +160,7 @@ function Passes.start()
 		debug.profilebegin("Passes")
 		for session, book in books do
 			if session.state ~= "closing" then
+				expire(session, book, ctx.deps.clock())
 				readDue(session, book)
 			end
 		end
@@ -136,19 +171,18 @@ end
 -- Reads the passes of a session that opened, before its profile loads. A pass that is not for sale
 -- counts as read and not owned.
 function Passes.track(session: Session)
-	local book: Book = { entries = {}, isKnown = false }
+	local book: Book = { entries = {}, isKnown = false, confirmAt = 0, strayAt = 0 }
 	for _, key in ShopTypes.PassKeys do
 		if ctx.Shop.isForSale(key) then
 			book.entries[key] = {
 				isOwned = false,
 				isRead = false,
 				wasHinted = false,
-				wasLent = false,
 				cameWith = false,
 				isReading = false,
 				isFailing = false,
 				nextAt = 0,
-				graceUntil = nil,
+				pendingUntil = nil,
 			}
 		end
 	end
@@ -162,23 +196,35 @@ function Passes.forget(session: Session)
 	books[session] = nil
 end
 
--- The client of `session` says that its player just bought `key` or started a free trial. Lends them
--- the pass, unless a loan before ended with no confirmation, and asks Roblox now.
-function Passes.hinted(session: Session, key: string)
+-- The client of `session` says that its player just bought `key` or started a free trial. With
+-- `isPrompted`, in the prompt the shop opened: the pass is pending until Roblox confirms it. If not, it
+-- may be Roblox's own Shop button: it is worth one read, now and then.
+function Passes.hinted(session: Session, key: string, isPrompted: boolean)
 	local book = books[session]
 	-- Reason: `entries` is read by whatever key the prompt had.
 	local entry = if book then book.entries[key :: PassKey] else nil
-	if book == nil or entry == nil then
+	if book == nil or entry == nil or entry.isOwned then
 		return
 	end
-	entry.wasHinted = true
-	if not entry.isOwned and not entry.wasLent then
-		entry.isOwned, entry.wasLent = true, true
-		entry.graceUntil = ctx.deps.clock() + Config.PassGraceSeconds
-		report(session, book, true)
+	local now = ctx.deps.clock()
+	if isPrompted then
+		entry.pendingUntil = now + Config.PassPendingSeconds
+		hooks.pendingChanged(session)
+	elseif now < book.strayAt then
+		return
+	else
+		book.strayAt = now + Config.PassStraySeconds
 	end
+	entry.wasHinted = true
 	entry.nextAt = 0
 	readDue(session, book)
+end
+
+-- Whether the player of `session` may have paid for `key`, which Roblox has not confirmed yet.
+function Passes.isPending(session: Session, key: PassKey): boolean
+	local book = books[session]
+	local entry = if book then book.entries[key] else nil
+	return entry ~= nil and entry.pendingUntil ~= nil
 end
 
 -- Whether the player of `session` has `key` now.

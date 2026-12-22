@@ -55,8 +55,8 @@ end
 -- Moves the cart of `session` to `mode`, puts its body there, tells the client and its peers.
 local function setMode(session: Session, state: State, mode: CartTypes.CartMode)
 	state.mode = mode
-	Body.place(session, state)
 	publish(session, state)
+	Body.place(session, state)
 	cartChanged:Fire(session)
 end
 

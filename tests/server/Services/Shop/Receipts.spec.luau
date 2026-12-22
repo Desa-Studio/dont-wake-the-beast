@@ -252,6 +252,9 @@ describe("A grant that fails after it gave", function()
 		expect(ShopSteps.holdings(h, session).cartBroken).toBe(false)
 		expect(ShopSteps.outcomes(h, player)).toEqual({ "InstantRepair granted" })
 		expect(Log.counter("Carts", "repair_failed")).toBe(1)
+		-- Whoever paid sees it whole.
+		ServerHarness.step(h, 0.2)
+		expect((CartSteps.sent(h, player) :: any).mode).toBe("out")
 
 		-- Sent again, it repairs nothing more and pays no coins.
 		place.mockRestore()

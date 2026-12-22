@@ -1752,6 +1752,8 @@ Nada de esto se hace de noche. En orden; cada punto dice qué lo desbloquea.
 - [ ] Dar a la clave de staging permiso de lectura de `DataStore` y hacer los ensayos D64, D74, D79, D92 y D97,
   en ese orden y **antes** de publicar.
 - [ ] Crear pases y productos de prueba (R001-T074) y subir iconos y sonidos de la lista (R001-T083).
+- [ ] Cronometrar la primera compra de un pase en el lugar de pruebas: segundos entre cerrar el aviso y tener el
+  beneficio. Si pasa de unos segundos, revisar D87 antes de vender pases.
 - [ ] Decir cuál es el teléfono de referencia; medir en él E11 con `docs/rendimiento.md`.
 - [ ] Jugar con otra persona E05, E06 y E07, y el control del viaje de cinco viajes cada uno.
 - [ ] Probar un mando de verdad.

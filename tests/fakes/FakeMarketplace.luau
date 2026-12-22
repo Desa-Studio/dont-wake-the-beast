@@ -18,6 +18,8 @@ type Read = { key: string, thread: thread }
 type Fields = {
 	-- Every prompt opened, in order.
 	prompts: { Prompt },
+	-- The key of every read of a pass, in order.
+	reads: { string },
 	_promptClosed: Packages.Signal<Player, string, boolean>,
 	_forSale: { [string]: true },
 	_owned: { [string]: true },
@@ -38,6 +40,7 @@ function FakeMarketplace.new(): FakeMarketplace
 	local promptClosed: Packages.Signal<Player, string, boolean> = Signal.new()
 	local fields: Fields = {
 		prompts = {},
+		reads = {},
 		_promptClosed = promptClosed,
 		_forSale = {},
 		_owned = {},
@@ -130,6 +133,7 @@ end
 
 -- One read of a pass, which waits while the reads are held.
 local function ownsPass(self: FakeMarketplace, player: Player, key: Shop.PassKey): boolean
+	table.insert(self.reads, key)
 	if self._failures > 0 then
 		self._failures -= 1
 		error("FakeMarketplace: ownsPass was told to fail")

@@ -29,6 +29,8 @@ export type ShopView = {
 	read passes: { string },
 	read forSale: { string },
 	read secondChances: number,
+	-- The passes that may be paid and Roblox has not confirmed yet; nil when there is none.
+	read pending: { string }?,
 }
 
 -- State key `escape`: the window. Both instants are server time.

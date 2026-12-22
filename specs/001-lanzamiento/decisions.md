@@ -1411,15 +1411,22 @@ de la guía; cambia «exigen `Owned`» de la ficha de R001-T076.
 - **Regla:** vale `Active` de `GetPassOwnershipAsync`, que incluye a quien está en una prueba gratuita:
   Roblox pide darle lo mismo que a un comprador, y aquí ningún beneficio de un pase se guarda. Se lee
   al entrar, al cerrarse su aviso y cada 60 s; si una lectura falla, sigue lo último que se supo.
-- **Regla (corregida tras la revisión de R001-T076):** el cierre del aviso es una pista, nunca una prueba.
-  Lo manda el cliente, y uno modificado puede decir que compró. Antes ese cierre daba el pase 5 min, con o sin
-  aviso abierto, y cada repetición los renovaba: el pase gratis para siempre. Ahora se ignora el cierre de lo
-  que no es el aviso abierto; el que vale pide la lectura en el acto y presta el pase 60 s, una sola vez: si el
-  préstamo acaba sin que Roblox lo confirme, no hay otro hasta que una lectura diga que sí.
-- **Por qué 60 s:** la documentación dice que la caché de `UserOwnsGamePassAsync` se pone al día al dispararse
-  ese evento, y que `Active` coincide con ella; de `GetPassOwnershipAsync` no dice nada propio. Lo normal es
-  que la primera lectura ya diga que sí; el préstamo cubre un retraso, leyendo cada 10 s. Quien pagó y
-  tarda más recupera el pase en la siguiente lectura.
+- **Regla (corregida dos veces tras la revisión de R001-T076):** solo una lectura de Roblox da un pase o lo quita.
+  El cierre del aviso es una pista: lo manda el cliente, y uno modificado puede decir que compró. Al
+  principio ese cierre daba el pase 5 min; después lo prestaba 60 s una vez por visita, pero entrar otra vez
+  renovaba el préstamo, y un script que abre, finge el cierre y vuelve a entrar tenía todos los pases gratis. Ya
+  no hay préstamo.
+- **Regla:** el cierre con `true` del aviso que abrió la tienda deja el pase **pendiente**: se lee en el acto y
+  cada 2 s durante 60 s, hasta que Roblox diga que sí; una sola serie de lecturas por jugador, aunque haya
+  varios pendientes, y cada 10 s si fallan. Mientras, el servidor lo publica en `shop.pending`, nunca como propio, y
+  no abre otro aviso de ese pase. Pasados los 60 s siguen las lecturas de siempre, cada 60 s.
+- **Regla:** un pase comprado o probado desde el botón de la tienda de Roblox cierra sin aviso nuestro: vale una
+  lectura, como mucho una cada 5 s por jugador, y nada más.
+- **Sin comprobar:** dependemos de que Roblox confirme pronto. La documentación dice que la caché de
+  `UserOwnsGamePassAsync` se pone al día al dispararse ese evento y que `Active` coincide con ella; de
+  `GetPassOwnershipAsync` no dice nada propio, ni su límite de peticiones. **La primera compra real de un pase en
+  staging se cronometra:** segundos entre el cierre del aviso y el beneficio. Si pasa de unos segundos, hay
+  que revisar esta regla antes de vender pases.
 - **Regla:** los factores se multiplican: `2x Coins` × `VIP` (×2,2), y escalera × `VIP` en la
   caminadora. `Auto Collect` cobra cada 3 s.
 - **Regla:** si un pase se lee después de abrir el corral, lo producido en la ausencia se completa al

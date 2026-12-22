@@ -1,8 +1,10 @@
 --!strict
 -- The receipts rule: Main opens the ReceiptDesk before anything that can throw, and the desk
 -- requires nothing. With no ProcessReceipt Roblox acknowledges what players paid by itself
--- (decision D86), so a boot that stops earlier would lose their purchases.
+-- (decision D86), so a boot that stops earlier would lose their purchases. Nothing else in the game
+-- names a receipt callback: a second one would replace the desk.
 local Checks = require("./Checks")
+local Files = require("./Files")
 local Lexer = require("./Lexer")
 
 type Violation = Checks.Violation
@@ -10,6 +12,9 @@ type Violation = Checks.Violation
 local ReceiptGuard = {}
 
 local DESK_PATH = "src/shared/Infra/ReceiptDesk.luau"
+
+local GAME = "src/"
+local CALLBACKS = table.freeze({ "ProcessReceipt", "BindReceiptHandler" })
 
 -- All that Main may do before it opens the desk, as tokens; `*` is any one token.
 local SERVICE = table.freeze(string.split("local * = game : GetService ( * )", " "))
@@ -60,6 +65,26 @@ function ReceiptGuard.check(path: string, mainText: string, deskText: string): {
 		if token.text == "require" then
 			local message = "ReceiptDesk requires nothing: a module that fails would take it down"
 			table.insert(found, violation(DESK_PATH, token.line, message))
+		end
+	end
+	return found
+end
+
+-- Returns every receipt callback that the game names outside the desk, by its name or in a string;
+-- comments may.
+function ReceiptGuard.checkCallbacks(files: { Files.SourceFile }): { Violation }
+	local found: { Violation } = {}
+	for _, file in files do
+		if string.sub(file.path, 1, #GAME) ~= GAME or file.path == DESK_PATH then
+			continue
+		end
+		for _, token in Lexer.tokenize(file.source) do
+			for _, name in CALLBACKS do
+				if string.find(token.text, name, 1, true) then
+					local message = `only {DESK_PATH} may name {name}: take the receipts from it`
+					table.insert(found, violation(file.path, token.line, message))
+				end
+			end
 		end
 	end
 	return found

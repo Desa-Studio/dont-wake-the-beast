@@ -35,8 +35,12 @@ export type ShopConfig = {
 	-- How often the passes are read, and how soon again after a read that failed.
 	read PassCheckSeconds: number,
 	read PassRetrySeconds: number,
-	-- How long a pass is lent on the word of the client, while Roblox does not confirm it.
-	read PassGraceSeconds: number,
+	-- A pass whose prompt closed as bought is pending this long at most, and how often it is read
+	-- meanwhile.
+	read PassPendingSeconds: number,
+	read PassConfirmSeconds: number,
+	-- The least time between two reads asked for by closes of a prompt the shop did not open.
+	read PassStraySeconds: number,
 	-- How long a prompt whose close never comes, or a product paid whose receipt never comes,
 	-- keeps the shop busy.
 	read PromptBusySeconds: number,
@@ -164,7 +168,9 @@ local Shop: ShopConfig = table.freeze({
 	AutoCollectSeconds = 3,
 	PassCheckSeconds = 60,
 	PassRetrySeconds = 10,
-	PassGraceSeconds = 60,
+	PassPendingSeconds = 60,
+	PassConfirmSeconds = 2,
+	PassStraySeconds = 5,
 	PromptBusySeconds = 60,
 	JoinWaitSeconds = 10,
 	MaxPurchaseIds = 300,

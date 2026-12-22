@@ -48,7 +48,7 @@ Valen las de [plan.md](plan.md#restricciones-globales) y las de los sprints 2 a 
 - **Nada comprable tiene azar** (invariante 7). La cantidad de un paquete se ve antes de comprar.
 - **Las monedas cambian solo en `Wallet.change`**, también las compradas (motivo `purchase`).
 - **Los pases no se guardan** en el perfil: se consultan y se aplican en tiempo de ejecución.
-- **Un único asignador de `ProcessReceipt`:** `Infra/Marketplace.luau`. Si nadie lo asigna, Roblox da
+- **Un único asignador de `ProcessReceipt`:** `Infra/ReceiptDesk.luau` (lo vigila `tools/arch`). Si nadie lo asigna, Roblox da
   por entregadas las compras, así que se asigna también con todos los `Id` a 0.
 - **Ninguna rama con R001-T073 se publica en staging antes del paso 1 del ensayo D92.**
 - **Solo horizontal (D51)**, texto del jugador corto y en inglés de EE. UU., documentación en
@@ -106,7 +106,7 @@ R001-T107 siguen en curso: cada tarea vuelve a medir sus archivos antes de empez
   los beneficios desde una consulta viva, no guardarlos, y dar a quien prueba lo mismo que a quien
   compra: `Active` es ese dato. `PromptGamePassPurchaseFinished` también da `true` al empezar una
   prueba. Las pruebas gratuitas vienen apagadas. `UserOwnsGamePassAsync` guarda su respuesta y la
-  pone al día al dispararse ese evento; de `GetPassOwnershipAsync` no se dice, y por eso hay gracia.
+  pone al día al dispararse ese evento; de `GetPassOwnershipAsync` no se dice, y por eso se cronometra (D87).
 - **Precios:** `GetProductInfoAsync` se llama **en el cliente**, para que cada jugador vea el suyo;
   espera y lanza con un id desconocido.
 - **Studio:** un aviso de compra con un id real es simulado y no cobra. Con id 0 no hay aviso.
@@ -216,7 +216,7 @@ Los cinco fallos que más daño harían a un jugador. Cada uno tiene su prueba.
 | VIP en la caminadora | `Config.Treadmill.VipFactor` (1,1); no se copia | Spec |
 | `AutoCollectSeconds` | 3 | Partida: pocas escrituras y se ve subir el saldo |
 | `PassCheckSeconds`, `PassRetrySeconds` | 60, 10 | Partida |
-| `PassGraceSeconds` (lo que se presta un pase con la palabra del cliente, sin confirmar) | 60 | Partida |
+| `PassPendingSeconds` (lo que espera un pase a que Roblox lo confirme), `PassConfirmSeconds` (cada cuánto se lee mientras), `PassStraySeconds` (entre lecturas por cierres sin aviso nuestro) | 60, 2, 5 | Partida |
 | `PromptBusySeconds` (un aviso cuyo cierre no llega, o un producto pagado cuyo recibo no llega, deja de ocupar) | 60 | Partida |
 | `JoinWaitSeconds` (recibo de un jugador que aún no tiene sesión) | 10 | Partida |
 | `MaxPurchaseIds` | 300 | Ficha de R001-T081 |
@@ -625,7 +625,7 @@ Otros:
   `h.analytics.sent: { { userId, event } }` y `h.chatTags: { [Player]: string? }`.
 - `ValidateShop.all(): { string }`: `Id` entero de 0 o más; ningún `Id` mayor que 0 repetido entre productos ni
   entre pases; cada `ProductKey` tiene fila y no sobra ninguna; las filas de `Passes` son `PassKey`;
-  `PassGraceSeconds` no baja de `PassCheckSeconds`; `Seconds`, `Floor` y `Share` crecen de un paquete al
+  `PassPendingSeconds` pasa de `PassConfirmSeconds`; `Seconds`, `Floor` y `Share` crecen de un paquete al
   siguiente, y `Share` va de más de 0 a 1; `0 < EscapeWindowSeconds < EscapeWindowMaxSeconds`;
   `SecondChanceSleep` entre `RestlessAt` y `SleepMax`; las especies de `Config.Tutorial` existen.
 
@@ -870,11 +870,12 @@ cargue el perfil), en el acto al cerrarse con `true` el aviso que está abierto,
 `passesKnown` pasa a cierto, aunque nada cambiara. No escribe en el perfil. Un pase con `Id` 0 y fuera
 de la venta cuenta como leído y no propio.
 
-**El cierre es una pista, no una prueba** (D87, corregida tras la revisión): lo manda el cliente. Un cierre
-cuya clave no es la del aviso abierto se ignora entero, sea pase o producto, y no dispara `PromptClosed`. El de
-un pase, con `true`, lo presta `PassGraceSeconds` mientras las lecturas (cada `PassRetrySeconds`) digan que
-no; después manda la lectura. No se presta otra vez hasta que una lectura haya dicho que sí. No cuenta como
-leído.
+**El cierre es una pista, no una prueba** (D87): lo manda el cliente. No hay préstamo: entrar otra vez lo
+renovaba, y con él cualquier pase salía gratis. Con `true` y el aviso de esa clave abierto, el pase queda
+pendiente: una lectura en el acto y otra cada `PassConfirmSeconds` hasta que Roblox lo confirme o pasen
+`PassPendingSeconds`; todos los pendientes de un jugador comparten esa serie. `shop.pending` los nombra y
+`BuyPass` responde `busy`. Un cierre de otra clave no toca el aviso ni dispara `PromptClosed`; si es de un pase y
+con `true` (el botón de la tienda de Roblox), pide una lectura, como mucho una cada `PassStraySeconds`.
 
 **Factores:**
 - `Pen.rateOf` usa `shop.coinsFactor(session)` en lugar de `NO_BONUS`; con `BonusChanged` llama a
@@ -935,9 +936,9 @@ leído.
     más; la pareja con `Vip` la prueba R001-T078);
     `it("adds nothing to the absence without passes")` (3.600 y ningún error); `it("pays what each
     pass adds to the absence as it is read")` (`DoubleCoins` cierto tarde: 7.200 ya, sin esperar a `AutoCollect`);
-    `it("keeps a pass just bought while Roblox still says no")`; `it("drops it if Roblox never confirms
-    it")` (a los 60 s, siempre con su aviso abierto antes); `it("gives nothing for a close without a prompt")`;
-    `it("gives no second grace after one that ended unconfirmed")`; `it("does not double the absence made before
+    `it("is pending and never owned, in this visit or the next")`; `it("start at once and go on every 2 s until
+    Roblox confirms it")`; `it("go back to the usual ones after 60 s")`; `it("gives nothing for a close without a
+    prompt")`; `it("asks Roblox once for a close from its own Shop button")`; `it("does not double the absence made before
     the purchase")`; `it("keeps the pass when a read fails")`; `it("takes the
     benefit away when Roblox says it is gone")` (a los 60 s); `it("never writes a pass in the
     profile")`.

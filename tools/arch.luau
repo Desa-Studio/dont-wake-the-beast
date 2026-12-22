@@ -45,6 +45,9 @@ local receipts =
 for _, found in receipts do
 	table.insert(violations, found)
 end
+for _, found in ReceiptGuard.checkCallbacks(files) do
+	table.insert(violations, found)
+end
 
 for _, found in violations do
 	if found.severity == "warning" then

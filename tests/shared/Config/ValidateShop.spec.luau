@@ -154,10 +154,10 @@ describe("ValidateShop.shop with broken numbers", function()
 		expect(problem).toMatch("Share")
 	end)
 
-	it("names a grace shorter than the time between two reads of the passes", function()
+	it("names a pass that stops being pending before its second read", function()
 		expect(only(shopProblems(function(shop)
-			shop.PassGraceSeconds = shop.PassCheckSeconds - 1
-		end))).toMatch("PassGraceSeconds")
+			shop.PassPendingSeconds = shop.PassConfirmSeconds
+		end))).toMatch("PassPendingSeconds")
 	end)
 
 	it("names a number that is missing", function()

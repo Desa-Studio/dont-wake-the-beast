@@ -69,6 +69,10 @@ local function publish(session: Session)
 	if session.state ~= "ready" or profile == nil then
 		return
 	end
+	-- Reason: as in `keysForSale`.
+	local pending = filter(ShopTypes.PassKeys :: { string }, function(key: string): boolean
+		return Passes.isPending(session, key :: ShopTypes.PassKey)
+	end)
 	local view: ShopTypes.ShopView = {
 		step = profile.speedStep,
 		-- Reason: as in `keysForSale`.
@@ -77,6 +81,7 @@ local function publish(session: Session)
 		end),
 		forSale = keysForSale(),
 		secondChances = profile.secondChances,
+		pending = if #pending > 0 then pending else nil,
 	}
 	ctx.PlayerStateSync.set(session, "shop", view)
 end
@@ -102,25 +107,28 @@ local function buyPass(session: Session, args: Context.ActionArgs): Context.Acti
 	local code = refusalOf(session, args.key)
 	if code == nil and Shop.hasPass(session, args.key) then
 		code = "already_owned"
+	elseif code == nil and Passes.isPending(session, args.key) then
+		code = "busy"
 	end
 	return if code then Result.fail(code) else Shop.prompt(session, args.key)
 end
 
--- The client says that the prompt of `key` closed, which proves nothing: what is not the prompt it has
--- open is ignored, a product bought waits for its receipt and a pass for what Roblox reads.
+-- The client says that the prompt of `key` closed, which proves nothing: a product bought waits for its
+-- receipt and a pass for what Roblox reads. A close of another prompt than the one the shop opened is
+-- worth, for a pass, one read.
 local function closed(player: Player, key: string, isPurchased: boolean)
 	local session = ctx.PlayerSession.get(player)
 	if session == nil then
 		return
 	end
 	local isPass = table.find(ShopTypes.PassKeys :: { string }, key) ~= nil
-	if not Prompts.closed(session, key, isPurchased and not isPass) then
-		return
-	end
+	local isPrompted = Prompts.closed(session, key, isPurchased and not isPass)
 	if isPurchased and isPass then
-		Passes.hinted(session, key)
+		Passes.hinted(session, key, isPrompted)
 	end
-	promptClosed:Fire(session, key, isPurchased)
+	if isPrompted then
+		promptClosed:Fire(session, key, isPurchased)
+	end
 end
 
 local function track(session: Session)
@@ -138,10 +146,13 @@ end
 function Shop.init(context: ServerContext)
 	ctx = context
 	Prompts.init(context)
-	Passes.init(context, function(session: Session)
-		publish(session)
-		bonusChanged:Fire(session)
-	end)
+	Passes.init(context, {
+		changed = function(session: Session)
+			publish(session)
+			bonusChanged:Fire(session)
+		end,
+		pendingChanged = publish,
+	})
 	Grants.init(context, {
 		shownOf = Prompts.shownOf,
 		bonusChanged = function(session: Session)
