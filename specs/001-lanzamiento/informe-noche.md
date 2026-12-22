@@ -34,6 +34,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   de piedra y once especies con forma propia, con el borde del mapa marcado y barreras translúcidas. Puerta
   completa con 1.538 pruebas; revisión aprobada. Sin medir en teléfono, y los triángulos subieron (plaza, de
   11.500 a 76.000). Las parcelas siguen en gris liso. Los sonidos del carro van en R001-T091.
+- **Tutorial de seis pasos, en el servidor** (R001-T079). Jugado con dos perfiles nuevos: el recorrido entero lleva unos
+  2 min 20 s y nadie se atasca. Revisado y aprobado. Sus flechas y textos en pantalla van en R001-T108.
+- **Panel de la tienda** (R001-T082). Todos los estados vistos en teléfono, tableta y PC (39 capturas). Revisado y
+  aprobado. Sin probar con precios reales ni en un teléfono de verdad.
 - **Dibujo de las bestias** (R001-T114): sin "Zzz", con tres tamaños, contorno blanco sin teñir (D110) y ojos ámbar.
   Revisado y aprobado. Los tamaños aún no salen en el juego: faltan las reglas del servidor (R001-T111).
 - **Base de la tienda**: contratos (R001-T073), reglas (R001-T075), compras de prueba en Studio (R001-T109) y guardado
@@ -49,12 +53,12 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## A medias
 
-- **Tutorial de seis pasos, en el servidor** (R001-T079). Jugado con un perfil nuevo: primera entrega a los 39 s y final a
-  los 2 min 40 s. Revisado sin fallos críticos. En curso: que la primera `Snorehorn` no se pierda (D109) y mandar a
-  cobrar a quien no tiene monedas para la mejora. Faltan sus flechas y textos en pantalla (R001-T108).
-- **Tienda.** El servidor (R001-T076) está integrado y probado con compras simuladas (normal, cancelada, recibo tardío,
-  doble y fuera de orden); una revisión sigue cada camino del dinero. En marcha: su panel (R001-T082), Second Chance
-  (R001-T077) y el pase VIP (R001-T078).
+- **Tienda, parte del servidor** (R001-T076). Integrada y probada con compras simuladas (normal, cancelada, recibo
+  tardío, doble y fuera de orden). La revisión no encontró forma de perder ni duplicar una compra, pero sí dos
+  agujeros alrededor, en arreglo: se podía fingir la compra de un pase, y un arranque fallido del servidor daba por
+  entregadas compras pagadas.
+- **En marcha del sprint 6:** Second Chance (R001-T077), pase VIP (R001-T078), y sus botones con las flechas y textos del
+  tutorial (R001-T108).
 - **Bestias abrazadas** en vez de flotando delante (R001-T113): en marcha.
 - **Cierre del sprint 5** (R001-T070): un agente juega el recorrido completo, también con dos jugadores.
 - **Mutaciones** (R002-T021): solo el generador y sus láminas a color; el juego, después.
@@ -91,6 +95,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   compra. Corregido en el plan y en las compras de prueba.
 - **Descuido de un agente:** sobrescribió sin mirar un guion auxiliar (`view.py`, del 19 de diciembre) de la carpeta
   temporal de la sesión. No estaba en git y no se recupera; no era del juego ni del generador.
+- **Con mando, el marco del botón elegido salía desplazado** en todas las pantallas. Arreglado.
+- **En el tutorial, la `Snorehorn` se perdía casi siempre** por los baches. Arreglado (D109).
 - **En brazos, la bestia flota** delante del jugador, sin que las manos la toquen (todas las especies).
 - **Los ojos** de la Snoozer y la Snorehorn se quemaban a amarillo limón de cerca. Arreglado.
 - **El resalte amarillo** de una bestia suelta que puedes atrapar teñía todo su cuerpo. Arreglado.
@@ -113,9 +119,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
     hocico claro se confunde con una pata clara. Las dos posturas se compararon con fotos reales.
   - No borres `.worktrees/n-thunder` ni `.worktrees/n-dandy`: aprobarlas usa archivos que solo están ahí.
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
+- Subir los 14 iconos de la tienda (`assets/ui/icon-*.png`), ya dibujados.
 - Subir imágenes: carro, los tres biomas, Legendary, captura, tienda, ajustes e índice. Mientras tanto se
   dibujan con piezas. Y un sonido para la Legendary.
 
 ## Siguiente paso
 
-Cerrar el sprint 5 (R001-T070) y montar la tienda (R001-T076). Última puerta completa de la rama: 1.630 pruebas en verde.
+Cerrar el sprint 5 (R001-T070) y montar la tienda (R001-T076). Última puerta completa de la rama: 1.708 pruebas en verde.
