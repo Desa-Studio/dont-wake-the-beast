@@ -578,7 +578,89 @@ propuesto.
 
 ## Sprint 5 · Carro y biomas
 
-El estado, la puerta y los defectos del sprint los escribe su cierre (R001-T070).
+Cierre redactado la noche del 2026-12-22 sobre la rama `n-t070` (cortada de `noche-2026-12-22` en
+`6234954`), sin el usuario y sin `main`. **El sprint no está cerrado**: faltan staging, el teléfono y
+lo que pide personas.
+
+### Estado frente a la definición de terminado
+
+| Requisito | Estado |
+| --- | --- |
+| Todas sus tareas terminadas | T058–T069 y T105–T107 construidas, revisadas e integradas en la rama de la noche; T070 es este cierre. Sin integrar en `main` |
+| Suite en verde en la rama principal | Verde en `n-t070`; en `main`, pendiente de que el usuario pida la integración |
+| Protocolo de cuatro niveles | Nivel 1 hecho; nivel 2 hecho en parte, con dos clientes locales; niveles 3 y 4 pendientes |
+| Versión publicada en el universo de pruebas | **No publicada**: staging estaba prohibido esa noche y espera al paso 1 de D64, D74 y D79 |
+| Migraciones ensayadas si cambió el perfil | **Pendiente** (abajo) |
+| Medición de rendimiento anotada | Solo referencia en este PC, en `docs/rendimiento.md`; la del teléfono, pendiente |
+| Capturas de las pantallas nuevas | Hechas (abajo) |
+| Defectos clasificados | Abajo |
+
+### Puerta de calidad
+
+`puerta.sh`, los seis pasos de `lune run tools/check`, sobre `6234954` con los seis arreglos de este
+cierre:
+
+```text
+== format-lint: exit 0 ==
+== types: exit 0 ==
+== architecture: exit 0 ==
+== tool-tests: exit 0 ==
+67 passed, 0 failed
+== build: exit 0 ==
+== tests ==
+ Test Files  194 passed (194)
+      Tests  1554 passed (1554)
+gate: 6 steps passed in 545 s, queue included
+```
+
+### Protocolo de cuatro niveles
+
+Se jugó una copia local. Un guion de prueba, fuera del repositorio, pulsa las teclas, los clics y los
+toques de un jugador y apunta la cámara; no cambia estado ni teletransporta. Los atajos de DevTools
+se usaron para monedas, `Speed`, renacimientos, abrir biomas, llenar el corral y la `Legendary` de
+`Canyon`.
+
+1. **Solo en Studio — hecho** (PC, 1438x823):
+   - **Jugador nuevo, sin atajos:** captura, vuelta, entrega, cobro, caminadora, primera mejora y
+     venta (esta, con el arreglo). La Common llega con 6 a 33 % cruzando los baches en línea recta y
+     con 67 a 78 % esquivándolos.
+   - **Primer renacimiento** pedido desde su panel, con sus dos pulsaciones: `Speed`, monedas y
+     mejoras a 0; las bestias siguen.
+   - **`Swamp`** comprada desde el aviso de la barrera; Mudnapper a pie hasta casa con 56 %.
+   - **E15 cumplido:** en el segundo renacimiento aparece el carro de dos huecos. Con dos bestias, la
+     jaula baja de 100 a 0 a 10 por segundo y se rompe si no se hace nada. Con el carro 4, una bestia
+     despierta, `Calm` la deja en 33 %, la jaula se para en 236 de 250 y se llena en casa.
+   - **Rotura y arreglo:** pagado en los carros 1 y 4 (7.500 y 450.000) y gratis a los 20 s en los
+     carros 2, 3 y 5.
+   - **`Legendary`:** la de `Meadow` llegó sola y fue a casa en el carro 2; la de `Canyon`, anunciada
+     con su cartel, volvió desde el fondo del mapa con el carro 1 y un `Calm`.
+   - Dos embestidas de una bestia salvaje a pie; aparcar el carro; «Your pen is full!».
+   - **Carros llenos desde `Canyon`** (sin `Suspension`, dos `Calm`):
+
+     | Carro | Huecos | Qué pasó |
+     |---|---|---|
+     | 1 | 2 | Entrega las dos, con 5 y 11 % |
+     | 2 | 3 | Se rompe en `Meadow` |
+     | 3 | 4 | Llega; entrega una; las otras tres, despiertas, se quedan en el carro y la jaula se rompe al salir |
+     | 4 | 5 | Se rompe en `Canyon` mientras se llena. Lleno solo cruzó `Meadow`: entrega las cinco |
+     | 5 | 6 | Se rompe en `Meadow`, a unos 240 studs de casa |
+
+2. **Dos clientes en Studio — hecho en parte** (`StudioTestService`, servidor local y dos jugadores):
+   - En el muro de `Swamp`, uno no pasa y ve entrar al otro en cuanto compra.
+   - A por la misma bestia: se la lleva el primero; el otro se queda sin nada y sin mensaje.
+   - Cada uno ve el carro, las bestias y los brazos del otro. A quien va sin carga le sale «Help x2».
+   - **Ayudar con `Calm` no se pudo probar:** el servidor local da identificadores negativos
+     (`Player1` es -1) y `CalmStart` solo acepta desde 1. Con jugadores reales no ocurre.
+   - Pendientes: E09 en la caminadora ajena, ocho clientes.
+3. **Teléfono de referencia — pendiente**: sin elegir (R001-T001). En el simulador, un viaje entero
+   con toques en el teléfono 667x375 y otro en la tableta 1024x768, y sus paneles.
+4. **Lugar de pruebas publicado — pendiente**: no se publicó.
+
+| Criterio | Estado |
+|---|---|
+| E11 | **Pendiente**: ocho jugadores y un Android de gama baja |
+| E12 | A medias: comprar y entrar, visto; salir, entrar en otro servidor y conservarla pide staging |
+| E15 | Cumplido en Studio |
 
 ### Ensayo de la migración (D79)
 
@@ -607,6 +689,72 @@ sonido, muro que se deshace, captura en `Swamp` y entrega en la parcela (la vuel
 con teletransporte), captura rechazada en `Canyon` cerrado, Legendary que se esfuma y cartel dorado.
 Las diecisiete imágenes están fuera de git, en `.superpowers/sdd/noche/capturas/t065/` del worktree
 `noche`.
+
+Recorrido de este cierre (R001-T070): 79 imágenes, miradas una a una, en
+`.superpowers/sdd/noche/capturas/t070/` del worktree `noche`. Las que acaban en `ANTES` y `DESPUES`
+enseñan los arreglos.
+
+### Defectos
+
+Clases como en los sprints anteriores.
+
+#### Arreglados en este cierre
+
+Cada uno con su prueba, vista fallar antes, y su commit `fix(001): … (R001-T070)`:
+
+- **bloqueante** · R001-T042 · en «My Pen» no se veía el espacio del corral ni el botón de vender: no
+  se podía vender. En «Rebirth» no se veía qué se pierde y qué se conserva. Venía del sprint 3: las
+  pruebas leían los textos, no dónde estaban.
+- **bloqueante** · R001-T061 · una bestia dormida sujetaba el carro como un ancla: 50 s parado y cinco
+  bestias perdidas, una `Legendary` entre ellas.
+- **bloqueante** · R001-T042 · con el corral lleno, un solo toque vendía cualquier bestia, también una
+  `Legendary`. Ahora pide confirmar, como el corral.
+- **bloqueante** · R001-T061 · el carro se quedaba clavado en un escalón de 0,05 studs al salir entre
+  dos parcelas.
+- **aplazado** · R001-T055 · en el teléfono, la lista de lo que se conserva al renacer salía cortada.
+- **aplazado** · R001-T041 · la moneda de arriba tapaba el número de monedas sin cobrar.
+
+#### Bloqueantes
+
+- **bloqueante** · R001-T064 · «Park cart» está donde se apoya el pulgar izquierdo: en teléfono y
+  tableta, quien empieza a andar ahí en su parcela no se mueve (0 studs; al lado, 38) → «Botón del
+  carro fuera de la zona del pulgar» (`UI/Hud/CartHud.luau`; R001-T119)
+- **bloqueante** · R001-T065, R001-T073 · ensayos D64, D74 y D79 sin hacer → «Ensayo de las
+  migraciones en staging» (una persona que conceda los permisos de lectura)
+- **bloqueante** · R001-T070 · E11, E12 en otro servidor, teléfono real, ocho clientes y publicación →
+  «Niveles 2 a 4 del sprint 5» (personas)
+- Siguen los bloqueantes de los sprints 1 a 4 que piden personas, un teléfono o staging.
+
+#### Aplazados
+
+- **aplazado** · R001-T068 · un carro lleno desde `Canyon` casi nunca llega entero: `Calm` duerme una
+  bestia y las demás siguen bajando → «Carro lleno desde Canyon» (R001-T089)
+- **aplazado** · R001-T062 · al llegar a casa, las bestias despiertas se quedan en el carro (D77) y
+  nada dice que hace falta `Calm`; al salir, la jaula se rompe → «Aviso de bestia despierta en casa»
+  (R001-T116)
+- **aplazado** · R001-T061 · en el carro, una bestia despierta se dibuja dormida: `BeastView` solo
+  dibuja despierta la que está `Loose` → R001-T113 o R001-T121
+- **aplazado** · R001-T032 · capturar, entregar y perder una bestia no enseñan nada; tampoco perder la
+  carrera por una bestia dormida → R001-T116 y R001-T117
+- **aplazado** · R001-T032 · «It noticed you! Wait a moment.» no dice que fue por correr → R001-T116
+- **aplazado** · R001-T064 · con la carga llena, `E` sobre otra bestia no hace nada ni dice nada →
+  R001-T116
+- **aplazado** · R001-T066 · la embestida solo se nota en la barra → R001-T117
+- **aplazado** · R001-T105 · morir en el barro deja lento hasta 0,2 s tras reaparecer; saltar un charco
+  frena igual → R001-T121
+- **aplazado** · R001-T067, R001-T065 · «Someone else caught it!» si la `Legendary` se esfuma en plena
+  captura; sin prueba de una `Legendary` suelta al llegar la siguiente; el rechazo nombra el bioma de
+  la bestia más cercana → R001-T121
+- **aplazado** · R001-T066 · una bestia suelta encajonada gira 10 s; con las seis caídas tapadas cruza
+  rocas; falta la prueba del `return from` del escape → R001-T121
+- **aplazado** · R001-T064 · si el servidor no contesta a una acción del carro, sus tres botones se
+  quedan bloqueados → R001-T121
+- **aplazado** · R001-T107 · `BalanceSim.nextTrip` ignora `count`: los renacimientos tardíos salen
+  optimistas → R001-T089
+- **aplazado** · R001-T069 · los árboles de un bioma se destapan hasta 0,5 s al cargarlo; la prueba
+  del borde no cubre los dos extremos; triángulos sin medir en teléfono → R001-T090 y R001-T122
+- **aplazado** · R001-T069 · sin sonidos del carro → R001-T091. Parcelas grises, entrega y corral sin
+  rótulo → R001-T122
 
 ## Sprint 6 · Tienda y tutorial
 
