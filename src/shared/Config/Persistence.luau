@@ -27,6 +27,10 @@ export type PersistenceConfig = {
 	-- waits until then (D75). DataStore documents no write frequency per key, only 4 MB per minute
 	-- per key: a profile saved every 6 s stays far below it.
 	read SaveGapSeconds: number,
+	-- How long saveConfirmed waits for the store to say it saved before it saves again, and how many
+	-- saves it starts before it gives up: 45 s in all (D86).
+	read ConfirmSeconds: number,
+	read ConfirmAttempts: number,
 }
 
 local Persistence: PersistenceConfig = table.freeze({
@@ -40,6 +44,8 @@ local Persistence: PersistenceConfig = table.freeze({
 	-- Proposal pending the user's approval (question 3 of plan-s3.md); change it only here.
 	SessionMovedMessage = "Your game was opened on another server. Please rejoin.",
 	SaveGapSeconds = 6,
+	ConfirmSeconds = 15,
+	ConfirmAttempts = 3,
 })
 
 return Persistence

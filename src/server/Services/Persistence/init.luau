@@ -278,10 +278,16 @@ function Persistence.saveSoon(session: Session): boolean
 end
 
 -- Saves the profile of `session` and answers whether the store kept data that `isSaved` accepts
--- (decision D86). Yields.
+-- (decision D86). Yields, except for a session without an open profile: false at once.
 -- Reason: `saved` is what the store holds, of any shape.
 function Persistence.saveConfirmed(session: Session, isSaved: (saved: any) -> boolean): boolean
-	return Confirm.save(session, isSaved, Persistence.saveNow)
+	local stored = profiles[session]
+	if not stored or not stored:IsActive() then
+		return false
+	end
+	return Confirm.save(stored, isSaved, function()
+		return Persistence.saveNow(session)
+	end, ctx.deps.clock)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

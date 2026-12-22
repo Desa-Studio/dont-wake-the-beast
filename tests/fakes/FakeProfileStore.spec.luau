@@ -54,6 +54,15 @@ local function recordEnd(profile: FakeProfile): { string }
 	return events
 end
 
+-- Records, in order, the beasts of every OnAfterSave of `profile`.
+local function recordSaves(profile: FakeProfile): { unknown }
+	local saved: { unknown } = {}
+	profile.OnAfterSave:Connect(function(data: { [string]: unknown })
+		table.insert(saved, data.beasts)
+	end)
+	return saved
+end
+
 beforeEach(function()
 	store = FakeProfileStore.new({ beasts = {} })
 end)
@@ -156,5 +165,88 @@ describe("FakeProfileStore when a session ends", function()
 		expect(firstEvents).toEqual({ "last save: Shutdown", "session end" })
 		expect(secondEvents).toEqual({ "last save: Shutdown", "session end" })
 		expect(store.IsClosing).toBe(true)
+	end)
+end)
+
+describe("FakeProfileStore when a profile saves", function()
+	it("Save writes and tells OnAfterSave what it wrote, at once by default", function()
+		local profile = openSession(KEY)
+		local saved = recordSaves(profile)
+		profile.Data.beasts = { "b1" }
+		expect(profile.LastSavedData.beasts).toEqual({})
+
+		profile:Save()
+
+		expect(saved).toEqual({ { "b1" } })
+		expect(profile.LastSavedData.beasts).toEqual({ "b1" })
+		expect(savedBeasts(KEY)).toEqual({ "b1" })
+	end)
+
+	it("a held save lands later, with the data of when it was asked", function()
+		local profile = openSession(KEY)
+		local saved = recordSaves(profile)
+		store:holdSaves()
+		profile.Data.beasts = { "b1" }
+		profile:Save()
+		profile.Data.beasts = { "b1", "b2" }
+		profile:Save()
+		expect(saved).toEqual({})
+
+		store:finishSaves(1)
+		expect(savedBeasts(KEY)).toEqual({ "b1" })
+		expect(profile.saves).toBe(1)
+		store:finishSaves()
+		profile:Save()
+
+		expect(saved).toEqual({ { "b1" }, { "b1", "b2" }, { "b1", "b2" } })
+		expect(profile.saves).toBe(3)
+	end)
+
+	it("failSaves(1) makes the next save write nothing and tell nobody", function()
+		local profile = openSession(KEY)
+		local saved = recordSaves(profile)
+		store:failSaves(1)
+		profile.Data.beasts = { "b1" }
+
+		profile:Save()
+		expect(saved).toEqual({})
+		expect(savedBeasts(KEY)).toEqual({})
+		profile:Save()
+
+		expect(saved).toEqual({ { "b1" } })
+	end)
+end)
+
+describe("FakeProfileStore when a session ends with saves on their way", function()
+	it("tells OnAfterSave of the last save after OnSessionEnd, and drops the held ones", function()
+		local profile = openSession(KEY)
+		local events = recordEnd(profile)
+		profile.OnAfterSave:Connect(function()
+			table.insert(events, "after save")
+		end)
+		store:holdSaves()
+		profile:Save()
+		profile.Data.beasts = { "b1" }
+
+		profile:EndSession()
+		store:finishSaves()
+
+		expect(events).toEqual({ "last save: Manual", "session end", "after save" })
+		expect(savedBeasts(KEY)).toEqual({ "b1" })
+	end)
+
+	it("a lost session hears what the store holds, never its own data", function()
+		-- The real store fires OnAfterSave with what it read, also when it wrote nothing.
+		local profile = openSession(KEY)
+		local saved = recordSaves(profile)
+		store:holdSaves()
+		profile.Data.beasts = { "b1" }
+		profile:Save()
+
+		store:loseSession(KEY)
+		store:finishSaves()
+
+		expect(saved).toEqual({ {} })
+		expect(savedBeasts(KEY)).toEqual({})
 	end)
 end)

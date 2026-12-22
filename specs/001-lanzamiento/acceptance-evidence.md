@@ -607,3 +607,14 @@ sonido, muro que se deshace, captura en `Swamp` y entrega en la parcela (la vuel
 con teletransporte), captura rechazada en `Canyon` cerrado, Legendary que se esfuma y cartel dorado.
 Las diecisiete imágenes están fuera de git, en `.superpowers/sdd/noche/capturas/t065/` del worktree
 `noche`.
+
+## Sprint 6 · Tienda y tutorial
+
+El estado, la puerta y los defectos del sprint los escribe su cierre (R001-T084).
+
+### Ensayo de la migración (D92)
+
+**Pendiente**: solo está escrito, en [D92](trials/D92-migracion-perfil-v5.md). Su paso 1 no se hizo:
+los permisos de lectura siguen sin concederse y la noche del 2026-12-22 staging estaba prohibido.
+D64, D74 y D79 tampoco se han hecho. Ninguna build con R001-T073 se publica en staging antes de ese
+paso 1, y ninguna sin R001-T081: sin ella, un campo de tienda fuera de rango entra sin queja.

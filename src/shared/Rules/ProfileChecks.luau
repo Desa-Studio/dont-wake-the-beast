@@ -1,0 +1,171 @@
+--!strict
+-- ProfileChecks: what each part of a saved profile must hold. Each check adds one line per problem
+-- it finds; ProfileRules.validate runs them all.
+local Rebirth = require(script.Parent.Parent.Config.Rebirth)
+local Treadmill = require(script.Parent.Parent.Config.Treadmill)
+local Upgrades = require(script.Parent.Parent.Config.Upgrades)
+local Beast = require(script.Parent.Parent.Types.Beast)
+local Biome = require(script.Parent.Parent.Types.Biome)
+local Economy = require(script.Parent.Parent.Types.Economy)
+local Profile = require(script.Parent.Parent.Types.Profile)
+local BeastRegistry = require(script.Parent.BeastRegistry)
+
+type Profile = Profile.Profile
+
+-- Reason: read by the names of Types/Economy.UpgradeNames; its type UpgradesConfig has one field
+-- for each of them.
+local UPGRADES_BY_NAME = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
+
+local ProfileChecks = {}
+
+-- The steps of the tutorial (decision D90): a profile with all of them does not see it.
+ProfileChecks.TUTORIAL_STEPS = 6
+
+-- Whether `value` is a number that is neither infinite nor NaN.
+local function isFinite(value: unknown): boolean
+	return type(value) == "number" and value == value and math.abs(value) ~= math.huge
+end
+
+-- Whether `value` is a whole number from 0 to `max`.
+local function isWholeUpTo(value: unknown, max: number): boolean
+	if type(value) ~= "number" or not isFinite(value) then
+		return false
+	end
+	return value % 1 == 0 and value >= 0 and value <= max
+end
+
+-- Adds to `problems` one line per upgrade whose level is not a whole number from 0 to its maximum.
+function ProfileChecks.checkUpgrades(levels: unknown, problems: { string })
+	if type(levels) ~= "table" then
+		table.insert(problems, "upgrades is not a table")
+		return
+	end
+	-- Reason: saved data, read by the names of the upgrades.
+	local saved = levels :: { [string]: unknown }
+	for _, name in Economy.UpgradeNames do
+		local level, max = saved[name], UPGRADES_BY_NAME[name].MaxLevel
+		if not isWholeUpTo(level, max) then
+			local problem =
+				`upgrades.{name} is {tostring(level)}, not a whole number from 0 to {max}`
+			table.insert(problems, problem)
+		end
+	end
+end
+
+-- Whether `value` is a list: it holds exactly the positions 1 to its length. A hole or another key
+-- would hide an entry from whoever walks it in order.
+local function isList(value: unknown): boolean
+	if type(value) ~= "table" then
+		return false
+	end
+	local keys = 0
+	for _ in value do
+		keys += 1
+	end
+	return keys == #value
+end
+
+-- Adds to `problems` one line per beast of the pen that is not a known species with a known
+-- mutation or none.
+function ProfileChecks.checkBeasts(beasts: unknown, problems: { string })
+	if type(beasts) ~= "table" then
+		table.insert(problems, "beasts is not a table")
+		return
+	end
+	if not isList(beasts) then
+		table.insert(problems, "beasts is not a list")
+		return
+	end
+	-- Reason: saved data, read entry by entry.
+	for index, beast in beasts :: { [unknown]: any } do
+		local at = `beasts[{tostring(index)}]`
+		if type(beast) ~= "table" then
+			table.insert(problems, `{at} is not a beast`)
+		elseif type(beast.species) ~= "string" then
+			table.insert(problems, `{at} has no species`)
+		elseif not BeastRegistry.has(beast.species) then
+			table.insert(problems, `{at} is of the unknown species "{beast.species}"`)
+		elseif beast.mutation ~= nil and not table.find(Beast.Mutations, beast.mutation) then
+			table.insert(problems, `{at} has the unknown mutation "{tostring(beast.mutation)}"`)
+		end
+	end
+end
+
+-- Adds to `problems` one line per biome bought that no player buys (the first, or a name
+-- Types/Biome lacks), that is there twice or that comes without the one before it. A biome this
+-- server does not have is fine: the profile keeps it for one that does (decision D79).
+function ProfileChecks.checkBiomes(biomes: unknown, problems: { string })
+	if not isList(biomes) then
+		table.insert(problems, "biomes is not a list")
+		return
+	end
+	-- Reason: saved data, checked to be a list above and read entry by entry.
+	local bought = biomes :: { any }
+	for at, name in bought do
+		local index = table.find(Biome.Names, name)
+		if index == nil or index == 1 then
+			table.insert(problems, `biomes has "{tostring(name)}", which nobody buys`)
+		elseif table.find(bought, name) ~= at then
+			table.insert(problems, `biomes has {name} twice`)
+		elseif index > 2 and not table.find(bought, Biome.Names[index - 1]) then
+			table.insert(problems, `biomes has {name} without {Biome.Names[index - 1]}`)
+		end
+	end
+end
+
+-- The fields that hold a finite number of 0 or more: the Speed, and the times and amounts of coins.
+local AMOUNTS = { "coins", "uncollected", "settledAt", "speed", "drinkUntil" }
+table.freeze(AMOUNTS)
+
+-- Adds to `problems` one line per amount that is not a finite number of 0 or more, then one if
+-- `coins` is not whole (a rebirth pays the whole balance, and Wallet.change throws on a delta
+-- that is not whole) or `rebirths` is not a whole number from 0 to the last rebirth of
+-- Config.Rebirth.
+function ProfileChecks.checkNumbers(profile: Profile, problems: { string })
+	-- Reason: the fields are read by name, as numbers whatever was saved.
+	local saved = profile :: any
+	for _, field in AMOUNTS do
+		local value = saved[field]
+		if not isFinite(value) or value < 0 then
+			table.insert(problems, `{field} is {tostring(value)}, not a finite number of 0 or more`)
+		end
+	end
+	if isFinite(saved.coins) and saved.coins >= 0 and saved.coins % 1 ~= 0 then
+		table.insert(problems, `coins is {tostring(saved.coins)}, not a whole number`)
+	end
+	local rebirths, last = saved.rebirths, #Rebirth.Steps
+	if not isWholeUpTo(rebirths, last) then
+		local problem = `rebirths is {tostring(rebirths)}, not a whole number from 0 to {last}`
+		table.insert(problems, problem)
+	end
+end
+
+-- Adds to `problems` one line per field of the shop or of the tutorial that is broken: a Speed step
+-- the ladder lacks, a count of Second Chances or a tutorial step that is not whole and in range,
+-- and receipts that are not a list of texts. The ladder starts at x1, which nobody buys.
+function ProfileChecks.checkShop(profile: Profile, problems: { string })
+	local lastStep = #Treadmill.Ladder - 1
+	if not isWholeUpTo(profile.speedStep, lastStep) then
+		local step = tostring(profile.speedStep)
+		table.insert(problems, `speedStep is {step}, not a whole number from 0 to {lastStep}`)
+	end
+	if not isWholeUpTo(profile.secondChances, math.huge) then
+		local count = tostring(profile.secondChances)
+		table.insert(problems, `secondChances is {count}, not a whole number of 0 or more`)
+	end
+	if not isWholeUpTo(profile.tutorialStep, ProfileChecks.TUTORIAL_STEPS) then
+		local step, last = tostring(profile.tutorialStep), ProfileChecks.TUTORIAL_STEPS
+		table.insert(problems, `tutorialStep is {step}, not a whole number from 0 to {last}`)
+	end
+	if not isList(profile.purchaseIds) then
+		table.insert(problems, "purchaseIds is not a list")
+		return
+	end
+	for index, id in profile.purchaseIds do
+		if type(id) ~= "string" or id == "" then
+			table.insert(problems, `purchaseIds[{index}] is {tostring(id)}, not a text`)
+		end
+	end
+end
+
+return ProfileChecks

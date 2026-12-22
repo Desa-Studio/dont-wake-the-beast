@@ -12,6 +12,9 @@
 --     "External" or "Shutdown" and then OnSessionEnd, also when this server asked for the end.
 --     A session lost without asking (`loseSession`) fires only OnSessionEnd and saves nothing.
 --   * Save and EndSession do nothing on a profile that is no longer active.
+--   * A save that got through leaves what the store holds in LastSavedData and hands it to
+--     OnAfterSave: the last save after OnSessionEnd, and a lost session with the data of the server
+--     that took it. A save that failed says nothing (`failSaves`).
 -- Where the real store differs, and the tests here do not follow it:
 --   * It waits for the DataStore to be ready before the "already open" check, so it may yield
 --     before it throws; here it throws at once.
@@ -22,24 +25,29 @@
 --   * In Studio without DataStore access its BindToClose only sets IsClosing and ends no session;
 --     `close` ends them all, as a live server does.
 --   * Save and EndSession of the real store run their DataStore call in a new thread, and Save on
---     an inactive profile warns.
+--     an inactive profile warns. Here a save lands at once, unless the test holds it (`holdSaves`);
+--     SaveQueue says how the ones on their way differ.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local SaveQueue = require(script.Parent.SaveQueue)
+local StoreData = require(script.Parent.StoreData)
 
 type LastSaveReason = Context.LastSaveReason
+type Data = StoreData.Data
 
--- Reason: saved data is whatever the test or the code under test put in the profile.
-type Data = { [string]: any }
+local deepCopy = StoreData.deepCopy
 
 export type FakeProfile = {
 	Data: Data,
+	LastSavedData: Data,
 	FirstSessionTime: number,
 	UserIds: { number },
 	OnLastSave: Packages.Signal<LastSaveReason>,
 	OnSessionEnd: Packages.Signal<>,
+	OnAfterSave: Packages.Signal<Data>,
 	-- How many times Save wrote the data while the session was active.
 	saves: number,
 	IsActive: (self: FakeProfile) -> boolean,
@@ -71,34 +79,20 @@ type Fields = {
 	-- The newest StartSessionAsync waiting for each key: the one that takes the answer.
 	_newest: { [string]: thread },
 	_failures: number,
+	_saves: SaveQueue.SaveQueue,
 }
 
 export type FakeProfileStore = typeof(setmetatable({} :: Fields, FakeProfileStore))
 
-local function deepCopy(data: Data): Data
-	local copy = {}
-	for key, value in data do
-		copy[key] = if type(value) == "table" then deepCopy(value) else value
-	end
-	return copy
-end
-
--- Fills the string keys that `target` lacks from `template`, like the store's own Reconcile.
-local function reconcile(target: Data, template: Data)
-	for key, value in template do
-		if type(key) ~= "string" then
-			continue
-		end
-		if target[key] == nil then
-			target[key] = if type(value) == "table" then deepCopy(value) else value
-		elseif type(target[key]) == "table" and type(value) == "table" then
-			reconcile(target[key], value)
-		end
-	end
+-- Tells `profile` what the store holds under `key` after a call that got through.
+local function report(self: FakeProfileStore, key: string, profile: FakeProfile)
+	profile.LastSavedData = deepCopy(self._saved[key])
+	profile.OnAfterSave:Fire(profile.LastSavedData)
 end
 
 -- Ends the session of `profile`. With a `reason`, as the store does it: the last save, OnLastSave
 -- and then OnSessionEnd. Without one, the session was lost: only OnSessionEnd, nothing saved.
+-- OnAfterSave comes last in both, with what the store holds.
 local function finish(
 	self: FakeProfileStore,
 	key: string,
@@ -106,11 +100,13 @@ local function finish(
 	reason: LastSaveReason?
 )
 	self._active[key] = nil
+	self._saves:drop(key)
 	if reason then
 		self._saved[key] = deepCopy(profile.Data)
 		profile.OnLastSave:Fire(reason)
 	end
 	profile.OnSessionEnd:Fire()
+	report(self, key, profile)
 end
 
 -- Starts the session of `key` and returns its profile; a key without data gets the template.
@@ -121,18 +117,21 @@ local function open(store: FakeProfileStore, key: string): FakeProfile
 	end
 	local onLastSave: Packages.Signal<LastSaveReason> = Signal.new()
 	local onSessionEnd: Packages.Signal<> = Signal.new()
+	local onAfterSave: Packages.Signal<Data> = Signal.new()
 	local profile: FakeProfile = {
 		Data = deepCopy(store._saved[key]),
+		LastSavedData = deepCopy(store._saved[key]),
 		FirstSessionTime = store._created[key] or 0,
 		UserIds = {},
 		OnLastSave = onLastSave,
 		OnSessionEnd = onSessionEnd,
+		OnAfterSave = onAfterSave,
 		saves = 0,
 		IsActive = function(self: FakeProfile): boolean
 			return store._active[key] == self
 		end,
 		Reconcile = function(self: FakeProfile)
-			reconcile(self.Data, store._template)
+			StoreData.reconcile(self.Data, store._template)
 		end,
 		AddUserId = function(self: FakeProfile, userId: number)
 			if not table.find(self.UserIds, userId) then
@@ -146,8 +145,12 @@ local function open(store: FakeProfileStore, key: string): FakeProfile
 		end,
 		Save = function(self: FakeProfile)
 			if self:IsActive() then
-				store._saved[key] = deepCopy(self.Data)
-				self.saves += 1
+				local function land(data: Data)
+					store._saved[key] = data
+					self.saves += 1
+					report(store, key, self)
+				end
+				store._saves:take({ key = key, data = deepCopy(self.Data), land = land })
 			end
 		end,
 	}
@@ -170,6 +173,7 @@ function FakeProfileStore.new(template: any?): FakeProfileStore
 		_pending = {},
 		_newest = {},
 		_failures = 0,
+		_saves = SaveQueue.new(),
 	}, FakeProfileStore)
 end
 
@@ -231,6 +235,21 @@ end
 -- Makes the next `count` answers fail the way a load that never got through does: with nil.
 function FakeProfileStore.failNext(self: FakeProfileStore, count: number)
 	self._failures = count
+end
+
+-- Makes every Save from here on wait on its way until `finishSaves`.
+function FakeProfileStore.holdSaves(self: FakeProfileStore)
+	self._saves:hold()
+end
+
+-- Lands the `count` oldest saves held; without `count`, all of them, and holds no more.
+function FakeProfileStore.finishSaves(self: FakeProfileStore, count: number?)
+	self._saves:finish(count)
+end
+
+-- Makes the next `count` calls to Save fail: they write nothing and OnAfterSave does not fire.
+function FakeProfileStore.failSaves(self: FakeProfileStore, count: number)
+	self._saves:fail(count)
 end
 
 -- Another server asks for the session of `key`: the profile here saves for the last time with

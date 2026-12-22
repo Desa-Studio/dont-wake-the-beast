@@ -23,10 +23,23 @@ export type ProfileReasonSignal = {
 	) -> ProfileConnection,
 }
 
+-- The signal vendor/ProfileStore.luau declares as `Profile.OnAfterSave`.
+export type ProfileSavedSignal = {
+	read Connect: (
+		self: ProfileSavedSignal,
+		-- Reason: the same data as `StoredProfile.LastSavedData`, of any shape.
+		listener: (lastSavedData: any) -> ()
+	) -> ProfileConnection,
+}
+
 -- The profile of one key while this server holds its session.
 export type StoredProfile = {
 	-- Reason: what was saved, of whatever version; Rules/ProfileRules.migrate reads it.
 	read Data: any,
+	-- What the store holds as far as this server knows: what the session started with, then what
+	-- each call that got through left there. A copy: changing Data does not change it.
+	-- Reason: as Data, whatever some version saved.
+	read LastSavedData: any,
 	-- When the store created the profile, in seconds since the Unix epoch; 0 when it does not know.
 	read FirstSessionTime: number,
 	-- Fires right before OnSessionEnd when the store ends the session with a last save. It does not
@@ -35,6 +48,10 @@ export type StoredProfile = {
 	-- Fires when the session ends for any reason: this server asked, another one took it, or the
 	-- server is closing.
 	read OnSessionEnd: ProfileSignal,
+	-- Fires with LastSavedData after a save that got through; one that failed says nothing. The last
+	-- save fires it too, after OnSessionEnd. When another server already took the profile it brings
+	-- the data of that server: only the data itself says whether something was saved.
+	read OnAfterSave: ProfileSavedSignal,
 	read IsActive: (self: StoredProfile) -> boolean,
 	read Reconcile: (self: StoredProfile) -> (),
 	read AddUserId: (self: StoredProfile, userId: number) -> (),

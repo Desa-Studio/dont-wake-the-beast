@@ -1,13 +1,9 @@
 --!strict
 -- ProfileRules: what a new profile holds, how a saved one is brought to the current version and
 -- what a profile must hold before any service plays with it.
-local Rebirth = require(script.Parent.Parent.Config.Rebirth)
-local Upgrades = require(script.Parent.Parent.Config.Upgrades)
-local Beast = require(script.Parent.Parent.Types.Beast)
-local Biome = require(script.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Types.Economy)
 local Profile = require(script.Parent.Parent.Types.Profile)
-local BeastRegistry = require(script.Parent.BeastRegistry)
+local ProfileChecks = require(script.Parent.ProfileChecks)
 
 type Profile = Profile.Profile
 
@@ -18,13 +14,6 @@ type Saved = { [string]: any }
 export type Migrations = { [number]: (saved: Saved) -> () }
 
 local CURRENT_VERSION = 5
-
--- The steps of the tutorial (decision D90): a profile with all of them does not see it.
-local TUTORIAL_STEPS = 6
-
--- Reason: read by the names of Types/Economy.UpgradeNames; its type UpgradesConfig has one field
--- for each of them.
-local UPGRADES_BY_NAME = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -68,12 +57,15 @@ local function isAboveZero(value: unknown): boolean
 end
 
 -- Whether a version 4 profile played: it has beasts, coins in the balance or on the pen, Speed,
--- rebirths or an upgrade: whoever sold every beast and spent every coin still has what they bought.
+-- rebirths, a biome, an Energy Drink or an upgrade: whoever sold every beast and spent every coin
+-- still has what they bought.
 local function hasPlayed(saved: Saved): boolean
-	if type(saved.beasts) == "table" and next(saved.beasts) ~= nil then
-		return true
+	for _, field in { "beasts", "biomes" } do
+		if type(saved[field]) == "table" and next(saved[field]) ~= nil then
+			return true
+		end
 	end
-	for _, field in { "rebirths", "speed", "coins", "uncollected" } do
+	for _, field in { "rebirths", "speed", "coins", "uncollected", "drinkUntil" } do
 		if isAboveZero(saved[field]) then
 			return true
 		end
@@ -95,7 +87,7 @@ local function toVersion5(saved: Saved)
 	addMissing(saved, {
 		speedStep = 0,
 		secondChances = 0,
-		tutorialStep = if hasPlayed(saved) then TUTORIAL_STEPS else 0,
+		tutorialStep = if hasPlayed(saved) then ProfileChecks.TUTORIAL_STEPS else 0,
 		purchaseIds = {},
 	})
 end
@@ -179,134 +171,24 @@ local function fill(draft: Saved, template: Saved)
 	end
 end
 
--- Whether `value` is a number that is neither infinite nor NaN.
-local function isFinite(value: unknown): boolean
-	return type(value) == "number" and value == value and math.abs(value) ~= math.huge
-end
-
--- Adds to `problems` one line per upgrade whose level is not a whole number from 0 to its maximum.
-local function checkUpgrades(levels: unknown, problems: { string })
-	if type(levels) ~= "table" then
-		table.insert(problems, "upgrades is not a table")
-		return
-	end
-	-- Reason: saved data, read by the names of the upgrades.
-	local saved = levels :: { [string]: unknown }
-	for _, name in Economy.UpgradeNames do
-		local level, max = saved[name], UPGRADES_BY_NAME[name].MaxLevel
-		local whole = isFinite(level) and (level :: number) % 1 == 0
-		if not whole or (level :: number) < 0 or (level :: number) > max then
-			local problem =
-				`upgrades.{name} is {tostring(level)}, not a whole number from 0 to {max}`
-			table.insert(problems, problem)
-		end
-	end
-end
-
--- Whether `value` is a list: it holds exactly the positions 1 to its length. A hole or another key
--- would hide an entry from whoever walks it in order.
-local function isList(value: unknown): boolean
-	if type(value) ~= "table" then
-		return false
-	end
-	local keys = 0
-	for _ in value do
-		keys += 1
-	end
-	return keys == #value
-end
-
--- Adds to `problems` one line per beast of the pen that is not a known species with a known
--- mutation or none.
-local function checkBeasts(beasts: unknown, problems: { string })
-	if type(beasts) ~= "table" then
-		table.insert(problems, "beasts is not a table")
-		return
-	end
-	if not isList(beasts) then
-		table.insert(problems, "beasts is not a list")
-		return
-	end
-	-- Reason: saved data, read entry by entry.
-	for index, beast in beasts :: { [unknown]: any } do
-		local at = `beasts[{tostring(index)}]`
-		if type(beast) ~= "table" then
-			table.insert(problems, `{at} is not a beast`)
-		elseif type(beast.species) ~= "string" then
-			table.insert(problems, `{at} has no species`)
-		elseif not BeastRegistry.has(beast.species) then
-			table.insert(problems, `{at} is of the unknown species "{beast.species}"`)
-		elseif beast.mutation ~= nil and not table.find(Beast.Mutations, beast.mutation) then
-			table.insert(problems, `{at} has the unknown mutation "{tostring(beast.mutation)}"`)
-		end
-	end
-end
-
--- Adds to `problems` one line per biome bought that no player buys (the first, or a name
--- Types/Biome lacks), that is there twice or that comes without the one before it. A biome this
--- server does not have is fine: the profile keeps it for one that does (decision D79).
-local function checkBiomes(biomes: unknown, problems: { string })
-	if not isList(biomes) then
-		table.insert(problems, "biomes is not a list")
-		return
-	end
-	-- Reason: saved data, checked to be a list above and read entry by entry.
-	local bought = biomes :: { any }
-	for at, name in bought do
-		local index = table.find(Biome.Names, name)
-		if index == nil or index == 1 then
-			table.insert(problems, `biomes has "{tostring(name)}", which nobody buys`)
-		elseif table.find(bought, name) ~= at then
-			table.insert(problems, `biomes has {name} twice`)
-		elseif index > 2 and not table.find(bought, Biome.Names[index - 1]) then
-			table.insert(problems, `biomes has {name} without {Biome.Names[index - 1]}`)
-		end
-	end
-end
-
--- The fields that hold a finite number of 0 or more: the Speed, and the times and amounts of coins.
-local AMOUNTS = { "coins", "uncollected", "settledAt", "speed", "drinkUntil" }
-table.freeze(AMOUNTS)
-
--- Adds to `problems` one line per amount that is not a finite number of 0 or more, then one if
--- `coins` is not whole (a rebirth pays the whole balance, and Wallet.change throws on a delta
--- that is not whole) or `rebirths` is not a whole number from 0 to the last rebirth of
--- Config.Rebirth.
-local function checkNumbers(profile: Profile, problems: { string })
-	-- Reason: the fields are read by name, as numbers whatever was saved.
-	local saved = profile :: any
-	for _, field in AMOUNTS do
-		local value = saved[field]
-		if not isFinite(value) or value < 0 then
-			table.insert(problems, `{field} is {tostring(value)}, not a finite number of 0 or more`)
-		end
-	end
-	if isFinite(saved.coins) and saved.coins >= 0 and saved.coins % 1 ~= 0 then
-		table.insert(problems, `coins is {tostring(saved.coins)}, not a whole number`)
-	end
-	local rebirths, last = saved.rebirths, #Rebirth.Steps
-	if not isFinite(rebirths) or rebirths % 1 ~= 0 or rebirths < 0 or rebirths > last then
-		local problem = `rebirths is {tostring(rebirths)}, not a whole number from 0 to {last}`
-		table.insert(problems, problem)
-	end
-end
-
 -- Returns one line per problem of `profile`, empty when it has none: upgrade levels that are not
 -- whole numbers in their range, amounts (coins, uncollected coins, settledAt, Speed, drinkUntil)
 -- that are not finite numbers of 0 or more, coins that are not whole, rebirths that are not a whole
 -- number up to the last rebirth the game has, beasts of a species or a mutation the game does not
--- have, biomes nobody can have bought and a cartBroken that is not a boolean. A rule given such a
--- profile could throw (EconomyRules.beastRate does for an unknown species, Wallet.change at a
--- rebirth for coins that are not whole), so none gets it.
+-- have, biomes nobody can have bought, a cartBroken that is not a boolean and shop fields that no
+-- purchase leaves (ProfileChecks.checkShop). A rule given such a profile could throw
+-- (EconomyRules.beastRate does for an unknown species, Wallet.change at a rebirth for coins that
+-- are not whole), so none gets it.
 function ProfileRules.validate(profile: Profile): { string }
 	local problems = {}
-	checkUpgrades(profile.upgrades, problems)
-	checkNumbers(profile, problems)
-	checkBeasts(profile.beasts, problems)
-	checkBiomes(profile.biomes, problems)
+	ProfileChecks.checkUpgrades(profile.upgrades, problems)
+	ProfileChecks.checkNumbers(profile, problems)
+	ProfileChecks.checkBeasts(profile.beasts, problems)
+	ProfileChecks.checkBiomes(profile.biomes, problems)
 	if type(profile.cartBroken) ~= "boolean" then
 		table.insert(problems, `cartBroken is {tostring(profile.cartBroken)}, not true or false`)
 	end
+	ProfileChecks.checkShop(profile, problems)
 	return problems
 end
 

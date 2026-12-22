@@ -64,6 +64,18 @@ describe("ProfileRules.migrate from version 4", function()
 		end
 	end)
 
+	it("counts a player whose only trace is a biome bought as having played", function()
+		local saved = unplayed()
+		saved.biomes = { "Swamp" }
+		expect(ProfileRules.migrate(saved).tutorialStep).toBe(6)
+	end)
+
+	it("counts a player whose only trace is an Energy Drink as having played", function()
+		local saved = unplayed()
+		saved.drinkUntil = 1765501500
+		expect(ProfileRules.migrate(saved).tutorialStep).toBe(6)
+	end)
+
 	it("starts the tutorial for a profile that never played", function()
 		expect(ProfileRules.migrate(unplayed()).tutorialStep).toBe(0)
 	end)
