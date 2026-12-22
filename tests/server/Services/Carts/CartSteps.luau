@@ -104,6 +104,8 @@ end
 -- more, so the server sees it awake.
 function CartSteps.untilAwake(h: Harness, session: Session, index: number)
 	local view = assert(h.ctx.Trip.metersOf(session)[index], "expected a carried beast")
+	-- A bar that something holds would keep the harness running for ever.
+	assert(view.rate > 0, "expected a bar that falls")
 	ServerHarness.run(h, SleepRules.meterAt(view, h.clock:now()) / view.rate + 0.2)
 end
 
