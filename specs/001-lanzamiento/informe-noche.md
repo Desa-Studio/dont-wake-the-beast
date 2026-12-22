@@ -34,6 +34,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   de piedra y once especies con forma propia, con el borde del mapa marcado y barreras translúcidas. Puerta
   completa con 1.538 pruebas; revisión aprobada. Sin medir en teléfono, y los triángulos subieron (plaza, de
   11.500 a 76.000). Las parcelas siguen en gris liso. Los sonidos del carro van en R001-T091.
+- **Dibujo de las bestias** (R001-T114): sin "Zzz", con tres tamaños, contorno blanco sin teñir (D110) y ojos ámbar.
+  Revisado y aprobado. Los tamaños aún no salen en el juego: faltan las reglas del servidor (R001-T111).
 - **Base de la tienda**: contratos (R001-T073), reglas (R001-T075), compras de prueba en Studio (R001-T109) y guardado
   confirmado (R001-T081). Todo revisado y aprobado.
 - **Analítica** (R001-T080). No envía ningún dato personal. Aprobada; que los datos lleguen a Roblox solo se puede
@@ -50,9 +52,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Tutorial de seis pasos, en el servidor** (R001-T079). Jugado con un perfil nuevo: primera entrega a los 39 s y final a
   los 2 min 40 s. Revisado sin fallos críticos. En curso: que la primera `Snorehorn` no se pierda (D109) y mandar a
   cobrar a quien no tiene monedas para la mejora. Faltan sus flechas y textos en pantalla (R001-T108).
-- **Tienda.** En marcha el servidor (R001-T076) y su panel (R001-T082).
-- **Dibujo de las bestias** (R001-T114): sin "Zzz", con tamaños, contorno blanco sin teñir y ojos ámbar. Integrado y
-  revisado; faltan una prueba y detalles. Que se lleven abrazadas (R001-T113), en marcha.
+- **Tienda.** El servidor (R001-T076) está integrado y probado con compras simuladas (normal, cancelada, recibo tardío,
+  doble y fuera de orden); una revisión sigue cada camino del dinero. En marcha: su panel (R001-T082), Second Chance
+  (R001-T077) y el pase VIP (R001-T078).
+- **Bestias abrazadas** en vez de flotando delante (R001-T113): en marcha.
 - **Cierre del sprint 5** (R001-T070): un agente juega el recorrido completo, también con dos jugadores.
 - **Mutaciones** (R002-T021): solo el generador y sus láminas a color; el juego, después.
 
