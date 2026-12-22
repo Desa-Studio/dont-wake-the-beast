@@ -20,7 +20,7 @@ export type Pack = { read Seconds: number, read Floor: number, read Share: numbe
 export type ShopConfig = {
 	-- One per Types/Shop.ProductKey.
 	read Products: { [string]: Product },
-	-- By Types/Shop.PassKey. Vip arrives with R001-T078.
+	-- By Types/Shop.PassKey.
 	read Passes: { [string]: Product },
 	-- One per Types/Shop.CoinPack.
 	read Packs: { [string]: Pack },
@@ -136,6 +136,13 @@ local PASSES: { [string]: Product } = {
 		EffectText = "Coins fly to you. No plate!",
 		Icon = "AutoCollect",
 		PlannedRobux = 149,
+	}),
+	Vip = table.freeze({
+		Id = 0,
+		DisplayName = "VIP",
+		EffectText = "[VIP] tag, +10% Speed and coins",
+		Icon = "Vip",
+		PlannedRobux = 199,
 	}),
 }
 table.freeze(PASSES)

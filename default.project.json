@@ -33,6 +33,11 @@
 				}
 			}
 		},
+		"TextChatService": {
+			"$properties": {
+				"ChatVersion": "TextChatService"
+			}
+		},
 		"Workspace": {
 			"$properties": {
 				"AuthorityMode": "Server",

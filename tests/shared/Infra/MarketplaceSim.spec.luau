@@ -122,7 +122,6 @@ describe("MarketplaceSim beside the real marketplace", function()
 	end)
 
 	it("does not sell a key the shop does not have", function()
-		expect(sim.isForSale("Vip")).toBe(false)
 		expect(sim.isForSale("Nothing")).toBe(false)
 	end)
 
