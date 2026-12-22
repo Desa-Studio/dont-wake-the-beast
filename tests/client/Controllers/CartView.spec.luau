@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
+local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
 local afterEach = JestGlobals.afterEach
@@ -43,6 +44,7 @@ local function cart(index: number, at: CFrame): (Model, BasePart)
 	model.PrimaryPart = body
 	model:SetAttribute("OwnerUserId", OWNER)
 	model:SetAttribute("Index", index)
+	model:SetAttribute("Slots", Carts.Carts[index].Slots)
 	model:SetAttribute("Mode", "out")
 	CollectionService:AddTag(model, "Cart")
 	model.Parent = harness.serverRoot
@@ -81,6 +83,8 @@ describe("CartView", function()
 		expect(bed.Size).toEqual(look.Size)
 		expect(bed.Color).toEqual(look.Body)
 		expect(#partsNamed(drawn, "^Wheel%d+$")).toBe(look.Wheels)
+		-- Four beasts sit in two rows, each on its step.
+		expect(#partsNamed(drawn, "^Step%d+$")).toBe(2)
 		local rails = partsNamed(drawn, "^Rail")
 		expect(#rails > 0).toBe(true)
 		for _, rail in rails do

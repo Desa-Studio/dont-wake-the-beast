@@ -111,6 +111,8 @@ describe("Carts/Rig.build for each cart", function()
 			assert(slot and slot:IsA("Attachment"), `expected Slot{k}`)
 			expect(math.abs(slot.Position.Z) < size.Z / 2).toBe(true)
 			expect(slot.Position.Y >= size.Y / 2).toBe(true)
+			-- What the clients fit the drawing of the beast into.
+			expect(typeof(slot:GetAttribute("Room"))).toBe("Vector3")
 		end
 		-- Spread along the body, front to back.
 		local first, last = rig.body:FindFirstChild("Slot1"), rig.body:FindFirstChild("Slot3")

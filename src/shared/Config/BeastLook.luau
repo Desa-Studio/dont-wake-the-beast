@@ -41,6 +41,11 @@ export type BeastLookConfig = {
 	read ViewCheckSeconds: number,
 	-- Where a carried beast sits, from its carrier's root part: up at the chest, in front.
 	read CarryOffset: Vector3,
+	-- The room a beast is drawn in in the arms, in studs: a bigger one is drawn smaller, so its
+	-- carrier sees where they go. And how far from the carrier's middle the near end
+	-- of one of those stays.
+	read CarryRoom: Vector3,
+	read CarryGap: number,
 	-- How far a new place of a loose beast may be for its drawing to glide there: farther than a
 	-- running beast gets between two of them, it was put down somewhere else.
 	read GlideStuds: number,
@@ -144,6 +149,8 @@ local BeastLook: BeastLookConfig = table.freeze({
 	ZzzStrokeThickness = 2,
 	ViewCheckSeconds = 0.25,
 	CarryOffset = Vector3.new(0, 0.5, -3),
+	CarryRoom = Vector3.new(6, 5, 8),
+	CarryGap = 0.8,
 	GlideStuds = 8,
 	WritheDegrees = 12,
 	WritheSpeed = 8,

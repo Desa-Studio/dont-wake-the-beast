@@ -1,11 +1,12 @@
 --!strict
--- CartBlocks: builds the local drawing of a cart in its look of Config/CartLooks (a bed, side
--- boards with neon rails, a tongue and wheels), and puts it on the server's body of the cart.
+-- CartBlocks: builds the local drawing of a cart in its look of Config/CartLooks (a bed, the steps
+-- its beasts sit on, side boards with neon rails, a tongue and wheels), and puts it on the server's body of the cart.
 -- Only the client sees what this builds. CartView owns it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local CartSeats = require(ReplicatedStorage.Shared.Rules.CartSeats)
 
 -- A cart's drawing: every part, where it sits on the body, and which of them are wheels or rails.
 export type Drawing = {
@@ -29,6 +30,8 @@ local WHEEL_COLOR = Color3.fromRGB(40, 36, 34)
 local SPOKE_PROUD = 0.1
 local SPOKE_SHARE = 0.85
 local SPOKE_WIDTH = 0.25
+-- How much lighter than the bed its steps are, so they read apart.
+local STEP_TINT = 0.12
 
 local CartBlocks = {}
 
@@ -81,6 +84,17 @@ local function buildBody(drawing: Drawing)
 	block(drawing, "Tongue", tongue, CFrame.new(0, 0, front))
 end
 
+-- The steps on the bed that lift the rows of `slots` beasts, between the side boards.
+local function buildSteps(drawing: Drawing, slots: number)
+	local size = drawing.look.Size
+	for index, step in CartSeats.steps(size, slots) do
+		local shape = Vector3.new(size.X - 2 * BOARD_THICKNESS, step.height, step.depth)
+		local at = CFrame.new(0, size.Y / 2 + step.height / 2, step.z)
+		local part = block(drawing, `Step{index}`, shape, at)
+		part.Color = part.Color:Lerp(Color3.new(1, 1, 1), STEP_TINT)
+	end
+end
+
 -- `Wheels` wheels in pairs, one of each pair on each side, spread along the bed and resting on
 -- the ground under it.
 local function buildWheels(drawing: Drawing)
@@ -109,14 +123,15 @@ local function buildWheels(drawing: Drawing)
 	end
 end
 
--- Builds the drawing of a cart of `look`, named `name` and without a parent: the caller places
--- it and owns it.
-function CartBlocks.build(look: CartLooks.CartLook, name: string): Drawing
+-- Builds the drawing of a cart of `look` with `slots` slots, named `name` and without a parent: the
+-- caller places it and owns it.
+function CartBlocks.build(look: CartLooks.CartLook, slots: number, name: string): Drawing
 	local model = Instance.new("Model")
 	model.Name = name
 	local drawing: Drawing =
 		{ model = model, parts = {}, offsets = {}, wheels = {}, rails = {}, look = look }
 	buildBody(drawing)
+	buildSteps(drawing, slots)
 	buildWheels(drawing)
 	for _, part in drawing.parts do
 		part.Parent = model

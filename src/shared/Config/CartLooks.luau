@@ -19,6 +19,19 @@ export type CartLooksConfig = {
 	read ShakeSpeed: number,
 	-- The size of a wheel, in studs.
 	read WheelSize: number,
+	-- How high over the bed the last row of beasts sits, in studs: level with the boards round it, so
+	-- they neither hide it nor cut through it.
+	read FloorRise: number,
+	-- How much higher each row of beasts sits than the one behind it, in studs. Little: the camera of
+	-- the player rides over the cart, and higher rows hide the player from it.
+	read StepRise: number,
+	-- The room a beast is drawn in: how far past its share of the bed, as a share of it, and its
+	-- height in studs, low enough to see the player over it. A bigger one is drawn smaller.
+	read SeatSpill: number,
+	read SeatHeight: number,
+	-- How far, in degrees, a beast in the cart is turned from the front of it: its face to whoever
+	-- walks behind, a little to the side.
+	read SeatTurn: number,
 }
 
 local CartLooks: CartLooksConfig = table.freeze({
@@ -62,6 +75,11 @@ local CartLooks: CartLooksConfig = table.freeze({
 	ShakeStuds = 0.15,
 	ShakeSpeed = 30,
 	WheelSize = 1.6,
+	FloorRise = 0.8,
+	StepRise = 0.3,
+	SeatSpill = 1.25,
+	SeatHeight = 2.6,
+	SeatTurn = 150,
 })
 
 return CartLooks

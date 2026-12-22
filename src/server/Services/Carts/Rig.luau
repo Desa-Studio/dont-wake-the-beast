@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local CartSeats = require(ReplicatedStorage.Shared.Rules.CartSeats)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 
 -- A cart in the world: its model, its one body with mass and the character it is hitched to.
@@ -25,10 +26,7 @@ local ROOT_HITCH_AT = Vector3.new(0, -1.2, 0.6)
 local BEHIND_DROP = -1.6
 -- How high the hitch is on the front of the body.
 local CART_HITCH_HEIGHT = 0.2
--- How far above the top of the body a carried beast's middle sits: half a beast's torso.
-local SLOT_LIFT = 1
--- The beasts lie across the cart, so a slot takes their width and not their length.
-local SLOT_TURN = CFrame.Angles(0, math.rad(90), 0)
+local SLOT_TURN = CFrame.Angles(0, math.rad(CartLooks.SeatTurn), 0)
 
 local Rig = {}
 
@@ -63,10 +61,10 @@ local function makeBody(size: Vector3, slots: number): BasePart
 	body.CanQuery = false
 	body.Anchored = true
 	attach("Hitch", CFrame.new(0, CART_HITCH_HEIGHT, -size.Z / 2), body)
-	local each = size.Z / slots
-	for k = 1, slots do
-		local along = -size.Z / 2 + (k - 0.5) * each
-		attach(`Slot{k}`, CFrame.new(0, size.Y / 2 + SLOT_LIFT, along) * SLOT_TURN, body)
+	for k, seat in CartSeats.of(size, slots) do
+		-- The floor of the slot; each client fits the drawing of its beast into the room over it.
+		local slot = attach(`Slot{k}`, CFrame.new(seat.at) * SLOT_TURN, body)
+		slot:SetAttribute("Room", seat.room)
 	end
 	return body
 end

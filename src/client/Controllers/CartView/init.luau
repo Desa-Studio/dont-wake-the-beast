@@ -68,7 +68,12 @@ local function draw(cart: Cart, body: BasePart, root: Folder)
 	if look == nil then
 		return
 	end
-	local drawing = CartBlocks.build(look, `Cart_{cart.model:GetAttribute("OwnerUserId")}`)
+	local slots = cart.model:GetAttribute("Slots")
+	local drawing = CartBlocks.build(
+		look,
+		if type(slots) == "number" then slots else 0,
+		`Cart_{cart.model:GetAttribute("OwnerUserId")}`
+	)
 	cart.body, cart.drawing, cart.last = body, drawing, body.CFrame
 	place(cart, drawing, body)
 	drawing.model.Parent = root

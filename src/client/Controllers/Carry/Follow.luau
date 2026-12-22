@@ -1,7 +1,7 @@
 --!strict
 -- Follow: draws every carried beast in its carrier's arms, on every client, and makes a restless
 -- one writhe there; a beast the server put in slot `CartSlot` of its carrier's cart sits on that
--- slot instead, still (the cart shakes, decision D77). Carry owns it and calls `check` a few times
+-- slot instead, still (the cart shakes, decision D77) and no bigger than the room of that slot. Carry owns it and calls `check` a few times
 -- per second and `step` every frame. What a frame needs is kept on the beast's entry: the
 -- carrier's root and the cart's slot, found again only when they go, and the attributes,
 -- refreshed when the server changes them. It also reads how many beasts the local player holds.
@@ -24,6 +24,8 @@ type Held = {
 	-- The slot of the carrier's cart the beast is in, and that slot's attachment once found.
 	slot: number?,
 	seat: Attachment?,
+	-- Where the pivot of the drawing goes from the seat, or from the chest, for the beast to rest there.
+	rest: CFrame,
 	restless: boolean,
 	-- How far its writhe has gone, in radians of the wobble.
 	phase: number,
@@ -71,6 +73,50 @@ local function seatOf(entry: Held): Attachment?
 	return nil
 end
 
+-- The least and the greatest corners of the parts of `drawing`, from its pivot along its axes.
+local function boxOf(drawing: Model): (Vector3, Vector3)
+	local pivot = drawing:GetPivot()
+	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, part in drawing:GetDescendants() do
+		if part:IsA("BasePart") and part.Transparency < 1 then
+			local at, half = pivot:ToObjectSpace(part.CFrame), part.Size / 2
+			local x, y, z = at.XVector * half.X, at.YVector * half.Y, at.ZVector * half.Z
+			local reach = x:Abs() + y:Abs() + z:Abs()
+			low = low:Min(at.Position - reach)
+			high = high:Max(at.Position + reach)
+		end
+	end
+	return low, high
+end
+
+-- Looks for the seat of `entry` and draws its beast no bigger than its room: that of the seat, in the
+-- middle of it and on its floor, or that of the arms, where a big one goes in front of the carrier and
+-- not through them.
+local function settle(entry: Held)
+	local seat, drawing = seatOf(entry), entry.drawing
+	entry.seat = seat
+	entry.rest = CFrame.identity
+	drawing:ScaleTo(1)
+	local found = if seat then seat:GetAttribute("Room") else BeastLook.CarryRoom
+	local low, high = boxOf(drawing)
+	local size = high - low
+	if typeof(found) ~= "Vector3" or not (size.X > 0 and size.Y > 0 and size.Z > 0) then
+		return
+	end
+	local fits = found / size
+	local scale = math.min(1, fits.X, fits.Y, fits.Z)
+	drawing:ScaleTo(scale)
+	if seat then
+		local middle = (low + high) / 2
+		entry.rest = CFrame.new(-Vector3.new(middle.X, low.Y, middle.Z) * scale)
+	elseif scale < 1 then
+		-- One that fits the arms is held by its middle, as ever. The near end of a big one is
+		-- `high.Z` behind its pivot, which goes to CarryOffset.
+		local over = high.Z * scale + BeastLook.CarryOffset.Z + BeastLook.CarryGap
+		entry.rest = CFrame.new(0, 0, -math.max(0, over))
+	end
+end
+
 -- Reads again what the server shows of `model`, and drops it once it is not in those arms.
 local function refresh(model: Model, entry: Held)
 	local carried = model:GetAttribute("State") == "Carried"
@@ -84,7 +130,7 @@ local function refresh(model: Model, entry: Held)
 	if slot ~= entry.slot then
 		-- Another slot, or the arms: the seat is looked for again.
 		entry.slot = slot
-		entry.seat = seatOf(entry)
+		settle(entry)
 	end
 	if not entry.restless then
 		entry.phase = 0
@@ -118,6 +164,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		root = root,
 		slot = nil,
 		seat = nil,
+		rest = CFrame.identity,
 		restless = false,
 		phase = 0,
 		trove = trove,
@@ -129,6 +176,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 	for _, name in { "State", "Carrier", "Mood", "CartSlot" } do
 		trove:Connect(model:GetAttributeChangedSignal(name), onChange)
 	end
+	settle(entry)
 	refresh(model, entry)
 	drawing.Parent = worldRoot
 end
@@ -157,7 +205,7 @@ function Follow.check()
 		if root then
 			pickUp(model, carrier, root, worldRoot)
 		elseif entry and entry.slot and bodyOf(entry.seat) == nil then
-			entry.seat = seatOf(entry)
+			settle(entry)
 		end
 	end
 end
@@ -185,7 +233,7 @@ function Follow.step(seconds: number)
 		local seat = entry.seat
 		local body = bodyOf(seat)
 		if seat and body then
-			entry.drawing:PivotTo(body.CFrame * seat.CFrame)
+			entry.drawing:PivotTo(body.CFrame * seat.CFrame * entry.rest)
 			continue
 		end
 		local chest = root.CFrame * CARRY_OFFSET
@@ -193,7 +241,7 @@ function Follow.step(seconds: number)
 			entry.phase += seconds * BeastLook.WritheSpeed
 			chest *= CFrame.Angles(0, 0, WRITHE * math.sin(entry.phase))
 		end
-		entry.drawing:PivotTo(chest)
+		entry.drawing:PivotTo(chest * entry.rest)
 	end
 end
 
