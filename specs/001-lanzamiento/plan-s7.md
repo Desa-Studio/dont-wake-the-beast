@@ -1804,3 +1804,23 @@ Nada de esto se hace de noche. En orden; cada punto dice qué lo desbloquea.
 7. **Lo que este plan no sabe:** cómo quedan de verdad los archivos del sprint 6 (paso 7 de R001-T085), cómo
    deja R001-T069 el dibujo de bloques, si `IKControl` mueve los brazos de todos los avatares y si hay audio
    libre bueno para cada sonido.
+
+## Lo que salió al jugar el sprint 5 (R001-T070, 2026-12-22)
+
+Cada fila entra en la conducta de su tarea, con su prueba o su captura. Detalle y capturas: `acceptance-evidence.md`,
+sprint 5.
+
+| Qué sufre el jugador | Tarea |
+|---|---|
+| `Park cart` está donde descansa el pulgar izquierdo: un arrastre que empieza ahí no mueve al personaje (`UI/Hud/CartHud.luau`). **Bloqueante en táctil** | R001-T119 |
+| Un carro lleno en `Canyon` casi nunca llega a casa sin mejoras y con dos `Calm`: el 1 entregó todo; el 3, una de cuatro; el 2, el 4 y el 5 se rompieron | R001-T089 |
+| Una bestia despierta en el carro se dibuja dormida | R001-T113 |
+| Las despiertas se quedan en el carro al llegar a casa (D77) y nada dice que hay que usar `Calm` | R001-T116 |
+| Capturar, entregar o perder una bestia no se celebra ni se siente; tampoco una embestida | R001-T117 y R001-T091 |
+| Nada responde al perder la carrera por una bestia dormida ni al pulsar capturar con la carga llena | R001-T116 |
+| «It noticed you! Wait a moment.» no dice que fue por correr | R001-T116 |
+| `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
+| La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
+| Andando no se sale de la caminadora | R001-T121 |
+| Un pase que Roblox aún no ha confirmado enseña su precio a quien ya lo tiene (revisión de R001-T082) | R001-T122 |
+
