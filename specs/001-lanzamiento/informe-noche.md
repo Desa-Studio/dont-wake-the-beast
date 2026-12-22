@@ -33,7 +33,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Aspecto de los biomas, las especies y los carros** (R001-T069): hierba, pantano, desierto con mesetas, plaza
   de piedra y once especies con forma propia, con el borde del mapa marcado y barreras translúcidas. Puerta
   completa con 1.538 pruebas; revisión aprobada. Sin medir en teléfono, y los triángulos subieron (plaza, de
-  11.500 a 76.000). Las parcelas siguen en gris liso. Los sonidos del carro van en R001-T091.
+  11.500 a 76.000). Las parcelas siguen en gris liso.
 - **Tutorial de seis pasos, en el servidor** (R001-T079). Jugado con dos perfiles nuevos: el recorrido entero lleva unos
   2 min 20 s y nadie se atasca. Revisado y aprobado. Sus flechas y textos en pantalla van en R001-T108.
 - **Panel de la tienda** (R001-T082). Todos los estados vistos en teléfono, tableta y PC (61 capturas), también
@@ -74,6 +74,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Colección, la parte del servidor** (R001-T088): anota cada especie y mutación que entregas y paga una sola vez por bioma
   completo (5.000, 40.000 o 400.000 monedas). Jugado en Meadow con un atajo de prueba; volver a entrar solo lo cubren las
   pruebas. Revisada y aprobada. El panel para verla y cobrar va en R001-T094.
+- **Sonido** (R001-T091): 22 sonidos gratuitos de la tienda de Roblox (capturar, entregar, monedas, carro, caminadora, compras…),
+  música de fondo y el ronquido de la bestia dormida más cercana. Nada se subió ni se compró. En un viaje de 9 minutos
+  sonaron 20 de los 22, cada uno en su momento. En revisión.
 
 ## A medias
 
@@ -83,8 +86,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
 - **Sprint 7, primera tanda:** tamaños de bestia en el servidor (R001-T111), que un fallo no deje a nadie sin guardar (R001-T115), menú
-  `More` del teléfono y el chat que tapaba los botones (R001-T119), bestias paseando por el corral (R001-T112) y sonido
-  (R001-T091), y efectos y luz (R001-T117). Cada una con su agente.
+  `More` del teléfono y el chat que tapaba los botones (R001-T119), bestias paseando por el corral (R001-T112), y
+  efectos y luz (R001-T117). Cada una con su agente.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
   láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
 
@@ -147,7 +150,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Mantener privado el lugar de pruebas:** ahí cualquier jugador puede cambiar el modo de las compras simuladas.
 - **No crear pases ni productos** hasta que esté publicada una versión con la tienda entera (R001-T076): antes,
   Roblox daría por entregadas las compras.
-- Escuchar el sonido de abrir un bioma: es de la tienda de Roblox y nadie lo ha oído.
+- **Escuchar los sonidos:** nadie los ha oído. Por este orden, del más dudoso al menos: el ronquido (puede sonar a persona),
+  la música, la caminadora, la rabieta, sacar el carro, la bestia inquieta, renacer, capturar y abrir un bioma. Los
+  identificadores y los repuestos están en `assets/audio/README.md`.
 - Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
 - **Juzgar dos criaturas en low poly, ya a color** (láminas y GIF enviados; ninguna aprobada ni subida):
   - **Thundernap**, versión 2, 3.960 triángulos: bisonte negro con rayos azules, dormido con la barbilla en el
@@ -164,7 +169,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
 - Subir los 14 iconos de la tienda (`assets/ui/icon-*.png`), ya dibujados.
 - Subir imágenes: carro, los tres biomas, Legendary, captura, tienda, ajustes e índice. Mientras tanto se
-  dibujan con piezas. Y un sonido para la Legendary.
+  dibujan con piezas.
 
 ## Siguiente paso
 
