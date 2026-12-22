@@ -109,6 +109,12 @@ describe("BlockSleeper bubble that goes", function()
 	end)
 end)
 
+-- How far over the pivot of `drawing` the block of its body starts.
+local function baseOf(drawing: Model): number
+	local body = bodyOf(drawing)
+	return drawing:GetPivot():PointToObjectSpace(body.Position).Y - body.Size.Y / 2
+end
+
 describe("BlockSleeper breath", function()
 	it("swells the body alone, slowly, and leaves the drawing where it is", function()
 		local drawing = drawingOf(gator(10))
@@ -117,18 +123,37 @@ describe("BlockSleeper breath", function()
 			before[part] = { part.Size, part.CFrame }
 		end
 		local pivot, body = drawing:GetPivot(), bodyOf(drawing)
+		local base = baseOf(drawing)
 		harness.frame:Fire(BREATH.Inhale)
 
 		local rest = before[body][1]
 		expect(body.Size.Y / rest.Y).toBeCloseTo(1 + BREATH.Taller, 4)
 		expect(body.Size.X / rest.X).toBeCloseTo(1 + BREATH.Wider, 4)
-		expect(drawing:GetPivot()).toEqual(pivot)
+		-- It grows upwards: its base rests where it was, and so does the drawing.
+		expect(baseOf(drawing)).toBeCloseTo(base, 4)
+		expect(body.Position.Y).toBeGreaterThan(before[body][2].Y)
+		expect((drawing:GetPivot().Position - pivot.Position).Magnitude).toBeCloseTo(0, 3)
 		for part, was in before do
-			expect(part.CFrame).toEqual(was[2])
-			expect(part == body or part.Size == was[1]).toBe(true)
+			expect(part == body or (part.CFrame == was[2] and part.Size == was[1])).toBe(true)
 		end
 	end)
 
+	it("stays where it is breath after breath, and comes back to its rest", function()
+		local drawing = drawingOf(gator(10))
+		local body = bodyOf(drawing)
+		local pivot, rest, size = drawing:GetPivot(), body.CFrame, body.Size
+		for _ = 1, 400 do
+			harness.frame:Fire(BREATH.Inhale / 8)
+		end
+		expect((drawing:GetPivot().Position - pivot.Position).Magnitude).toBeCloseTo(0, 3)
+
+		ctx.BeastView.playDrawing(drawing, "Awake")
+		expect((body.Position - rest.Position).Magnitude).toBeCloseTo(0, 3)
+		expect(body.Size:FuzzyEq(size, 1e-4)).toBe(true)
+	end)
+end)
+
+describe("BlockSleeper drawings of a peer", function()
 	it("keeps still a drawing that was asked for without a clip", function()
 		local still = ctx.BeastView.buildDrawing({ name = "still", species = "swamp_epic" })
 		still:PivotTo(CFrame.new(harness.here))
@@ -150,8 +175,18 @@ describe("BlockSleeper breath", function()
 		expect(bubbleOf(held)).toBeNil()
 		harness.frame:Fire(BREATH.Seconds - 0.1)
 		expect(bubbleOf(held)).toBeNil()
+	end)
+
+	it("lets go of a drawing that is destroyed", function()
+		local held = ctx.BeastView.buildDrawing({ name = "held", clip = "Sleep" })
+		held:PivotTo(CFrame.new(harness.here))
+		held.Parent = harness.viewRoot
+		harness.frame:Fire(0.1)
+		local body = bodyOf(held)
+		local size = body.Size
 		held:Destroy()
 		task.wait()
-		harness.frame:Fire(0.1)
+		harness.frame:Fire(BREATH.Inhale)
+		expect(body.Size).toEqual(size)
 	end)
 end)

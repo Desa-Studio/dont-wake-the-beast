@@ -28,6 +28,8 @@ export type CreatureViewConfig = {
 	-- of the breath, about an eighth of a pixel at 12 studs on a screen 1080 pixels high. Only the
 	-- height is watched: a body much longer than tall is off by more in its length.
 	read BreathStep: number,
+	-- The same for a body of blocks, a quarter of a pixel there: it is moved too, which costs more.
+	read BlockStep: number,
 	-- The same for the radius and the place of the snore bubble, a third of a pixel there.
 	read BubbleStep: number,
 	-- The material of the pieces that do not glow.
@@ -35,8 +37,8 @@ export type CreatureViewConfig = {
 	-- The brightest a piece that glows is drawn, whatever its glow level: over it neon burns out
 	-- to flat yellow (seen in the game, decisions D103 and D128 of spec 002).
 	read GlowMax: number,
-	-- How a beast drawn with blocks breathes: as the creatures do (decision D122 of spec 002), but
-	-- about the middle of its body, so its height grows twice as much to rise as far.
+	-- How a beast drawn with blocks breathes: as the creatures do, resting on the ground
+	-- (decision D122 of spec 002).
 	read BlockBreath: Creature.Breath,
 	-- Its snore bubble: how long it grows, up to the end of each breath, and how big it gets.
 	read Bubble: { read Seconds: number, read Radius: number },
@@ -58,13 +60,14 @@ local CreatureView: CreatureViewConfig = table.freeze({
 	Low = table.freeze({ SwitchStuds = 30, MaxAnimated = 12 }),
 	BlendSeconds = 0.2,
 	BreathStep = 0.002,
+	BlockStep = 0.004,
 	BubbleStep = 0.005,
 	Material = Enum.Material.SmoothPlastic,
 	GlowMax = 0.7,
 	BlockBreath = table.freeze({
 		Seconds = 4,
 		Inhale = 1.6,
-		Taller = 0.05,
+		Taller = 0.025,
 		Wider = 0.015,
 		-- What it blows is `Bubble`.
 		Bubble = 0,

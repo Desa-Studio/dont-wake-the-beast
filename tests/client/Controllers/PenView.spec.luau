@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -22,7 +23,7 @@ local OWN, OTHER = 8000000001, 8000000002
 local NOW = 1000
 
 type Attributes = { [string]: unknown }
-type Beast = { species: string, mutation: string? }
+type Beast = { species: string, mutation: string?, size: string? }
 
 local harness: ClientHarness.Harness
 
@@ -61,6 +62,7 @@ local function plotWith(
 		part.CFrame = CFrame.new(spots[at].x, 1, spots[at].z)
 		part:SetAttribute("Species", beast.species)
 		part:SetAttribute("Mutation", beast.mutation)
+		part:SetAttribute("Size", beast.size)
 		part.Parent = folder
 	end
 	folder.Parent = model
@@ -119,6 +121,33 @@ local function cameraNear(h: ClientHarness.Harness, index: number, studs: number
 	h.here = Vector3.new(pen.x, studs, pen.z)
 end
 
+-- Gives the beasts of the pen of `model`, plot `index`, the sizes `sizes` while the camera is out of
+-- its reach, comes back and expects each one drawn at its size.
+local function expectSizes(h: ClientHarness.Harness, model: Model, index: number, sizes: { string })
+	cameraNear(h, index, WorldConfig.PenViewDistance + 2 * WorldConfig.PenViewMargin)
+	ClientHarness.check(h)
+	expect(#drawingsOf(h, index)).toBe(0)
+	local stands = assert(model:FindFirstChild("PenBeasts"), "no stands")
+	for at, size in sizes do
+		assert(stands:FindFirstChild(`PenBeast{at}`), "no stand"):SetAttribute("Size", size)
+	end
+	cameraNear(h, index, 20)
+	ClientHarness.check(h)
+
+	local drawings = drawingsOf(h, index)
+	expect(#drawings).toBe(#sizes)
+	for at, size in sizes do
+		local stand = stands:FindFirstChild(`PenBeast{at}`) :: BasePart
+		local scale = 0
+		for _, drawing in drawings do
+			if (drawing:GetPivot().Position - stand.Position).Magnitude < 0.01 then
+				scale = drawing:GetScale()
+			end
+		end
+		expect(scale).toBeCloseTo(CreatureView.Sizes[size], 3)
+	end
+end
+
 describe("PenView beasts", function()
 	it("draws the beasts of a pen with their mutation", function()
 		local model = plotWith(harness, 1, coins(OWN, 0), {
@@ -142,6 +171,17 @@ describe("PenView beasts", function()
 			end
 			expect(near).toBe(true)
 		end
+	end)
+
+	it("draws each beast at its size, also with the drawings it had spared", function()
+		local model = plotWith(harness, 2, coins(OTHER, 0), {
+			{ species = "meadow_common", size = "Small" },
+			{ species = "meadow_common", size = "Large" },
+		})
+		expectSizes(harness, model, 2, { "Small", "Large" })
+		expectSizes(harness, model, 2, { "Large", "Small" })
+		-- With one of each spared, a reserve that forgets the size gives one of these two wrong.
+		expectSizes(harness, model, 2, { "Small", "Small" })
 	end)
 end)
 

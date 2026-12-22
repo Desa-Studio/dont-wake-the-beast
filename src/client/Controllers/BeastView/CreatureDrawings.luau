@@ -265,6 +265,9 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	for place, drawing in nearby do
 		if place <= moving then
 			animate(drawing, seconds)
+		else
+			-- It stops where it is, but no bubble stays on the snout of one that does not breathe.
+			CreatureLevels.burst(drawing.bubble)
 		end
 		CreatureLevels.show(drawing)
 	end

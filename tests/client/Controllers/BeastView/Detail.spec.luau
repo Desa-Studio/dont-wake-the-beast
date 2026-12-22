@@ -68,6 +68,16 @@ local function moving(drawings: { Model }): number
 	return count
 end
 
+-- How many of `drawings` show their snore bubble.
+local function snoring(drawings: { Model }): number
+	local count = 0
+	for _, drawing in drawings do
+		local bubble = drawing:FindFirstChild("Bubble") :: BasePart
+		count += if bubble.Transparency == 0 then 1 else 0
+	end
+	return count
+end
+
 describe("BeastView clips a peer asks for", function()
 	it("plays the clip it is asked for", function()
 		local drawing = playing("Idle", 10)
@@ -107,8 +117,11 @@ describe("BeastView detail", function()
 			drawings[index] = playing("Sleep", index)
 		end
 		expect(moving(drawings)).toBe(20)
+		expect(snoring(drawings)).toBe(20)
 		ctx.BeastView.setDetail("Low")
 		expect(moving(drawings)).toBe(12)
+		-- The ones that stopped do not keep a bubble frozen on the snout.
+		expect(snoring(drawings)).toBe(12)
 		expect(moving(table.move(drawings, 1, 12, 1, {}))).toBe(12)
 	end)
 

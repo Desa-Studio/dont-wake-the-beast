@@ -1722,3 +1722,15 @@ dormida con 150 de `Speed` y no contó los baches: andando recto y sin `Calm` ll
 - **Regla:** durante el tutorial no se ofrece un `Second Chance` de pago: nadie paga por aprender a jugar.
 - **Regla:** en el paso 4, con una bestia en brazos, la meta es llevarla a casa antes que entrenar.
 - **Coste si es un error:** una condición por regla. Si el paso 5 resulta demasiado fácil, se quita la primera.
+
+## D110 · Cómo se ven las bestias despiertas, su brillo y las que duermen en bloques
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor de R001-T114. Precisa D101.
+
+- **Regla:** la bestia suelta se marca con un contorno blanco, sin relleno, y su «!» del mismo color. El relleno
+  dorado tapaba la especie, y el oro ya dice `Legendary` y `Golden`.
+- **Regla:** lo que brilla en una criatura se dibuja como mucho a 0,7 (`CreatureView.GlowMax`), diga lo que diga
+  su ficha: por encima se quema a un color plano. A 0,55 dejaba de brillar.
+- **Regla:** las bestias de bloques respiran como las criaturas (D122 de la spec 002): crece solo el bloque del
+  cuerpo, apoyado en su base, un 2,5 % de alto y un 1,5 % de ancho en 4 s. La burbuja crece los últimos 3 s.
+- **Coste si es un error:** unos números en `Config/BeastLook` y `Config/CreatureView`.
