@@ -1331,11 +1331,13 @@ del jugador. Las reglas concretas son del constructor.
   las colocaba sin orientación; y las soltaba en el punto exacto del jugador, con un cuerpo que
   volvía a chocar y un rumbo al azar que podía devolverlas a través de él. Además corrían desde el
   mismo instante en que empezaban a levantarse.
-- **Regla:** la que escapa despierta cae a 5 studs por delante de quien la perdió, mirando hacia
-  donde él mira, tarda 1 s en levantarse y corre hacia delante, con hasta 60° a cada lado. Los tres
-  valores están en `Config/Trip`. La que cae dormida se queda donde cayó, como antes.
+- **Regla:** la que escapa despierta cae a 5 studs de quien la perdió, en diagonal hacia delante,
+  mirando hacia donde él mira; tarda 1 s en levantarse y corre en esa diagonal, con hasta 45° a cada
+  lado. Así quien sigue andando no la atraviesa. El lado se alterna, y dos despiertas de un carro
+  roto caen separadas. Los tres valores están en `Config/Trip`. La que cae dormida se queda donde
+  cayó, como antes.
 - **Regla:** una bestia suelta no choca con nadie. Se puede alcanzar y capturar igual.
 - **Regla:** el servidor sigue moviéndolas cada 0,2 s; el cliente desliza y gira el dibujo de un
-  punto al siguiente, así que va como mucho 0,3 s por detrás (unos 3 studs).
+  punto al siguiente en 0,25 s, así que va unos 3 studs por detrás. La marca `!` cuelga del dibujo.
 - **Coste si es un error:** durante ese segundo quieta es más fácil de capturar para los demás; se
   corrige con `LooseRiseSeconds`, que no puede bajar de lo que dura el gesto de levantarse.

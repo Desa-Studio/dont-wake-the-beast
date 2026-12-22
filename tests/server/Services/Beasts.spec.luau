@@ -250,6 +250,6 @@ describe("Beasts before anyone notices or loses them", function()
 		local id = Beasts.spawn(SPECIES, Vector3.new(0, 3, -200))
 
 		expect(Beasts.noticedUntil(id, 8000000001)).toBeNil()
-		expect(Beasts.release("beast-unknown", Vector3.new(0, 3, -200), nil, false)).toBe(false)
+		expect(Beasts.release("beast-unknown", Vector3.new(0, 3, -200))).toBe(false)
 	end)
 end)

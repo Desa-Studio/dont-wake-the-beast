@@ -47,7 +47,7 @@ describe("LooseRules", function()
 end)
 
 describe("LooseRules around who lost the beast", function()
-	it("heads away from who lost it, never back through them", function()
+	it("heads within its spread of the way it runs off", function()
 		local rng = Random.new(7)
 		local narrowest = math.cos(math.rad(Trip.LooseSpreadDegrees))
 		local left, right = false, false
@@ -59,11 +59,31 @@ describe("LooseRules around who lost the beast", function()
 		expect(left and right).toBe(true)
 	end)
 
-	it("lands ahead of who lost it, inside the bounds", function()
-		local ahead = LooseRules.landing({ x = 0, z = 0 }, { x = 0, z = -1 }, BIG)
-		expect(ahead).toEqual({ x = 0, z = -Trip.LooseDropStuds })
-		local edge = LooseRules.landing({ x = 99, z = 0 }, { x = 1, z = 0 }, BOX)
-		expect(edge).toEqual({ x = 100, z = 0 })
+	it("lands diagonally ahead of who lost it, on the side asked, and runs off that way", function()
+		local reach = Trip.LooseDropStuds * math.sqrt(0.5)
+		for _, side in { 1, -1 } do
+			local at, away = LooseRules.escape({ x = 0, z = 0 }, { x = 0, z = -1 }, side, BIG)
+			expect({ math.abs(at.x - side * reach) < 1e-9, math.abs(at.z + reach) < 1e-9 }).toEqual({
+				true,
+				true,
+			})
+			expect(math.abs(away.x * reach - away.z * -side * reach) < 1e-9).toBe(true)
+		end
+	end)
+
+	it("lands inside the bounds", function()
+		local edge = LooseRules.escape({ x = 99, z = 0 }, { x = 1, z = 0 }, 1, BOX)
+		expect(edge.x).toBe(100)
+	end)
+
+	it("never crosses the way of who lost it while they walk on", function()
+		local rng = Random.new(3)
+		for index = 1, 100 do
+			local side = if index % 2 == 0 then 1 else -1
+			local at, away = LooseRules.escape({ x = 0, z = 0 }, { x = 0, z = -1 }, side, BIG)
+			local ran = LooseRules.run(at, LooseRules.heading(rng, away), 9, BIG)
+			expect(ran.x * side >= at.x * side - 1e-6).toBe(true)
+		end
 	end)
 
 	it("gives every creature the time to get up before it runs", function()

@@ -123,17 +123,26 @@ afterEach(function()
 end)
 
 describe("Trip escape", function()
-	it("leaves the beast loose and awake ahead of the player when its bar reaches 0", function()
-		local _, session, id = carry(h, 8000000001)
-		ServerHarness.run(h, 100 / DRAIN)
-		cycle()
-		local record = recordOf(id)
-		expect({ record.state, record.awake, record.lostBy }).toEqual({ "Loose", true, 8000000001 })
-		local ahead = MEADOW.Z - Config.LooseDropStuds
-		expect(record.position).toEqual(Vector3.new(MEADOW.X, GROUND, ahead))
-		expect(h.ctx.Trip.cargoOf(session)).toEqual({})
-		expect({ escaped, ended }).toEqual({ { id }, { "lost" } })
-	end)
+	it(
+		"leaves the beast loose and awake beside the way of the player when its bar reaches 0",
+		function()
+			local _, session, id = carry(h, 8000000001)
+			ServerHarness.run(h, 100 / DRAIN)
+			cycle()
+			local record = recordOf(id)
+			expect({ record.state, record.awake, record.lostBy }).toEqual({
+				"Loose",
+				true,
+				8000000001,
+			})
+			-- Diagonally ahead: out of the body and out of the way of a player who walks on.
+			local off = record.position - Vector3.new(MEADOW.X, GROUND, MEADOW.Z)
+			expect(math.abs(off.Magnitude - Config.LooseDropStuds) < 0.001).toBe(true)
+			expect(off.Z < -3 and math.abs(off.X) > 3).toBe(true)
+			expect(h.ctx.Trip.cargoOf(session)).toEqual({})
+			expect({ escaped, ended }).toEqual({ { id }, { "lost" } })
+		end
+	)
 
 	it("escapes once when a bump and the drain empty the bar in the same check", function()
 		local _, session, id = carry(h, 8000000001)
@@ -224,7 +233,7 @@ describe("Trip escape, what others see", function()
 		expect(model:GetPivot().LookVector:Dot(Vector3.xAxis) > 0.999).toBe(true)
 
 		ServerHarness.run(h, Config.LooseRiseSeconds + 1)
-		expect(recordOf(id).position.X > MEADOW.X + Config.LooseDropStuds).toBe(true)
+		expect(recordOf(id).position.X > MEADOW.X + 3).toBe(true)
 	end)
 
 	it("clears the mood of a beast that is no longer carried", function()

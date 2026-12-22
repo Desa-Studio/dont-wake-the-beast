@@ -9,16 +9,15 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local Queries = require(script.Parent.Queries)
 
--- How long a glide may take: what the server lets pass between two places, and half as much again
--- for one that came late.
-local SHORTEST_GLIDE = MovementConfig.CheckSeconds
-local LONGEST_GLIDE = MovementConfig.CheckSeconds * 1.5
+-- How long a glide takes: what the server lets pass between two places and a quarter more, so that
+-- the drawing is still on its way when the next one comes a little late.
+local GLIDE_SECONDS = MovementConfig.CheckSeconds * 1.25
 
 -- How long a shake lasts and how much of it is left.
 type Shake = { total: number, left: number }
--- A drawing on its way `from` a place `to` the last one the server gave: it has been `elapsed` of
--- its `span` seconds on the way and is `at` now.
-type Glide = { from: CFrame, to: CFrame, at: CFrame, elapsed: number, span: number }
+-- A drawing on its way `from` a place `to` the last one the server gave: it has been `elapsed`
+-- seconds on the way and is `at` now.
+type Glide = { from: CFrame, to: CFrame, at: CFrame, elapsed: number }
 
 local Chase = {}
 
@@ -32,7 +31,7 @@ function Chase.run(model: Model, runs: boolean)
 		running[model] = nil
 	elseif running[model] == nil then
 		local at = body.CFrame
-		running[model] = { from = at, to = at, at = at, elapsed = 0, span = SHORTEST_GLIDE }
+		running[model] = { from = at, to = at, at = at, elapsed = 0 }
 	end
 end
 
@@ -64,17 +63,15 @@ local function jitterOf(shake: Shake, seconds: number): Vector3
 end
 
 -- Moves `glide` on by `seconds` towards `place`, where the body is now. A new place starts another
--- glide from where the drawing is, as long as the wait for that place was; one too far to be a
--- step of a running beast is taken at once.
+-- glide from where the drawing is; one too far to be a step of a running beast is taken at once.
 local function advance(glide: Glide, place: CFrame, seconds: number)
 	if place ~= glide.to then
 		local far = (place.Position - glide.at.Position).Magnitude > BeastLook.GlideStuds
 		glide.from, glide.to = if far then place else glide.at, place
-		glide.span = math.clamp(glide.elapsed, SHORTEST_GLIDE, LONGEST_GLIDE)
 		glide.elapsed = 0
 	end
 	glide.elapsed += seconds
-	glide.at = glide.from:Lerp(glide.to, math.min(glide.elapsed / glide.span, 1))
+	glide.at = glide.from:Lerp(glide.to, math.min(glide.elapsed / GLIDE_SECONDS, 1))
 end
 
 -- Moves the drawings of the running and shaking beasts after `seconds` of frame. `drawingOf`

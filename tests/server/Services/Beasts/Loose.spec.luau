@@ -31,7 +31,7 @@ local h: ServerHarness.Harness
 local function dropped(at: Vector3, awake: boolean): string
 	local id = h.ctx.Beasts.spawn(SPECIES, at)
 	h.ctx.Beasts.apply(id, "Captured")
-	h.ctx.Beasts.release(id, at, A, awake)
+	h.ctx.Beasts.release(id, at, A, if awake then {} else nil)
 	return id
 end
 

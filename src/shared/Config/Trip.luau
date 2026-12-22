@@ -45,8 +45,8 @@ export type TripConfig = {
 	-- How long a loose beast that got away awake takes to get up before it runs: the longest clip
 	-- `Awake` of the creatures.
 	read LooseRiseSeconds: number,
-	-- How far ahead of who lost it such a beast lands, out of their body, and how many degrees to
-	-- each side of straight ahead it may run off.
+	-- How far from who lost it such a beast lands, diagonally ahead and out of their way, and how
+	-- many degrees to each side of that diagonal it may run off: up to 45 it never crosses it.
 	read LooseDropStuds: number,
 	read LooseSpreadDegrees: number,
 	-- How long the server keeps the record of a beast that is Penned or Gone.
@@ -88,7 +88,7 @@ local Trip: TripConfig = table.freeze({
 	LooseRunSpeed = 10,
 	LooseRiseSeconds = 1,
 	LooseDropStuds = 5,
-	LooseSpreadDegrees = 60,
+	LooseSpreadDegrees = 45,
 	RecordKeepSeconds = 60,
 	MudSlow = 0.4,
 	RockMargin = 1.5,

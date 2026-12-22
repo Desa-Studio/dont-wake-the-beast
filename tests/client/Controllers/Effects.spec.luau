@@ -166,7 +166,8 @@ describe("Effects beacons", function()
 
 			local drawing = harness.viewRoot:FindFirstChild(catchable.Name, true)
 			expect(highlighted()).toEqual({ drawing })
-			expect(marked()).toEqual({ catchable.PrimaryPart })
+			-- The mark goes with the drawing, which glides, not with the body, which jumps.
+			expect(marked()).toEqual({ (drawing :: Model).PrimaryPart })
 		end
 	)
 end)

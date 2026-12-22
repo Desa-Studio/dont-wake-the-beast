@@ -43,13 +43,14 @@ function Loose.init(context: ServerContext, beastHooks: Hooks, generator: Random
 	ctx, hooks, rng = context, beastHooks, generator
 end
 
--- The beast `beastId` got loose at `now`: it disappears LooseSeconds later and, if `awake`, runs
--- once it got up, more or less towards `facing` when there is one.
-function Loose.track(beastId: string, now: number, awake: boolean, facing: Vector3?)
-	local away = if facing then { x = facing.X, z = facing.Z } else nil
+-- The beast `beastId` got loose at `now`: it disappears LooseSeconds later and, if it has a
+-- `flight`, runs once it got up, more or less the way that says.
+function Loose.track(beastId: string, now: number, flight: Beast.Flight?)
+	local off = if flight then flight.away else nil
+	local away = if off then { x = off.X, z = off.Z } else nil
 	loose[beastId] = {
 		expiresAt = LooseRules.expiresAt(now),
-		heading = if awake then LooseRules.heading(rng, away) else nil,
+		heading = if flight then LooseRules.heading(rng, away) else nil,
 		movedAt = now + Config.LooseRiseSeconds,
 	}
 end

@@ -166,14 +166,13 @@ export type BeastsService = ServerModule & {
 	-- Names the player who carries a Carried beast, for every client to draw it in their arms.
 	-- Leaving the Carried state clears it.
 	read setCarrier: (beastId: string, userId: number?) -> (),
-	-- Lets a carried beast go at `position`: Loose, lost by `lostBy`, and running if `awake`,
-	-- towards `facing` when given. false, and no change, when it cannot.
+	-- Lets a carried beast go at `position`: Loose, lost by `lostBy`, awake and running if it has
+	-- a `flight` and asleep without one. false, and no change, when it cannot.
 	read release: (
 		beastId: string,
 		position: Vector3,
 		lostBy: number?,
-		awake: boolean,
-		facing: Vector3?
+		flight: Beast.Flight?
 	) -> boolean,
 	-- Until when, on the server's clock, the player with `userId` has noticed the beast; nil when
 	-- they have not.

@@ -43,6 +43,9 @@ export type Record = {
 	-- Whether it got away awake, and runs; only while it is Loose.
 	awake: boolean?,
 }
+-- How a beast gets away awake: the way it faces when it lands and the way it runs off, both
+-- directions on the ground of length 1; without them, as it lay and anywhere.
+export type Flight = { read facing: Vector3?, read away: Vector3? }
 -- The model of a beast also shows, for the clients: `Mood` while it is Carried, and `LostBy` and
 -- `Awake` while it is Loose.
 

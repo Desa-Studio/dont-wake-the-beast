@@ -15,6 +15,7 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -62,6 +63,9 @@ local sessions: { [Session]: true } = {}
 -- Where each session's player was at the last check, for when the character is gone.
 local lastSeen: { [Session]: Vector3 } = {}
 local lastCheck = 0
+-- On which side of whoever loses it the next beast lands: they take turns, so that the awake ones
+-- of a broken cart land apart.
+local nextSide = 1
 
 -- Ends the trip of `session` with `reason` once nothing is left in the player's arms.
 local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
@@ -78,18 +82,28 @@ local function dropPoint(session: Session, beastId: string): Vector3
 	return position or (if beast then beast.position else Vector3.zero)
 end
 
--- Lets `beastId` go from the arms of `session`: asleep where the player is, or awake ahead of
--- them, to run away from them. Returns false, and counts it, when Beasts refuses: the beast was no
--- longer Carried.
-local function letGo(session: Session, beastId: string, awake: boolean): boolean
-	local at = dropPoint(session, beastId)
-	local facing = if awake then ctx.Movement.facingOf(session) else nil
-	if facing then
-		local from, ahead = { x = at.X, z = at.Z }, { x = facing.X, z = facing.Z }
-		local land = LooseRules.landing(from, ahead, WorldLayout.bounds())
-		at = Vector3.new(land.x, at.Y, land.z)
+-- Where a beast that gets away awake from the player of `session`, at `at`, lands and how it
+-- runs off: out of the player's way, or from `at` to anywhere without a character.
+local function flightOf(session: Session, at: Vector3): (Vector3, Beast.Flight)
+	local facing = ctx.Movement.facingOf(session)
+	if facing == nil then
+		return at, {}
 	end
-	if ctx.Beasts.release(beastId, at, session.userId, awake, facing) then
+	local from, ahead = { x = at.X, z = at.Z }, { x = facing.X, z = facing.Z }
+	local land, away = LooseRules.escape(from, ahead, nextSide, WorldLayout.bounds())
+	nextSide = -nextSide
+	local flight: Beast.Flight = { facing = facing, away = Vector3.new(away.x, 0, away.z) }
+	return Vector3.new(land.x, at.Y, land.z), flight
+end
+
+-- Lets `beastId` go from the arms of `session`: asleep where the player is, or awake beside their
+-- way. Returns false, and counts it, when Beasts refuses: the beast was no longer Carried.
+local function letGo(session: Session, beastId: string, awake: boolean): boolean
+	local at: Vector3, flight: Beast.Flight? = dropPoint(session, beastId), nil
+	if awake then
+		at, flight = flightOf(session, at)
+	end
+	if ctx.Beasts.release(beastId, at, session.userId, flight) then
 		return true
 	end
 	Log.count(SCOPE, "release_failed")
@@ -118,7 +132,7 @@ local function freeSlots(session: Session): number
 	return Cage.slotsOf(session) - Meters.count(session)
 end
 
--- The beast `beastId` woke up in the arms of `session`: it gets away, awake, ahead of the player.
+-- The beast `beastId` woke up in the arms of `session`: it gets away, awake, beside their way.
 -- A beast that was no longer Carried leaves the arms without an escape.
 local function escape(session: Session, beastId: string)
 	if not Meters.remove(session, beastId) or not letGo(session, beastId, true) then

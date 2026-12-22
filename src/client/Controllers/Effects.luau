@@ -168,10 +168,12 @@ local function freeBeacon(parent: Folder): Beacon
 	return beacon
 end
 
+-- Puts `beacon` on the drawing of a beast, which glides while the server's body goes in steps, or
+-- on that `body` while there is none.
 local function showBeacon(beacon: Beacon, drawing: Model?, body: BasePart)
 	beacon.highlight.Adornee = drawing or body
 	beacon.highlight.Enabled = true
-	beacon.mark.Adornee = body
+	beacon.mark.Adornee = if drawing and drawing.PrimaryPart then drawing.PrimaryPart else body
 	beacon.mark.Enabled = true
 end
 

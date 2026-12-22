@@ -83,6 +83,26 @@ describe("BeastView running beasts", function()
 		expect((last - body.Position).Magnitude < step).toBe(true)
 	end)
 
+	it("does not pause while the server's places come a little early or late", function()
+		local body, drawing = runner()
+		local shortest = math.huge
+		for index, frames in { 12, 14, 11, 14, 12, 14, 11, 14 } do
+			body.CFrame += Vector3.new(0, 0, 2)
+			for _ = 1, frames do
+				local from = drawing:GetPivot().Position
+				harness.frame:Fire(1 / 60)
+				if index > 1 then
+					local moved = (drawing:GetPivot().Position - from).Magnitude
+					shortest = math.min(shortest, moved)
+				end
+			end
+		end
+
+		expect(shortest > 0.08).toBe(true)
+	end)
+end)
+
+describe("BeastView running beasts that stop, turn or are put elsewhere", function()
 	it("reaches the place of a beast that stopped", function()
 		local body, drawing = runner()
 		body.CFrame += Vector3.new(0, 0, 2)

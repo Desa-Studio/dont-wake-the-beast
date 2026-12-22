@@ -170,7 +170,7 @@ describe("Beasts population edges", function()
 	it("refills a spot once per capture", function()
 		local beast = sleeping(COMMON)[1]
 		h.ctx.Beasts.apply(beast.id, "Captured")
-		h.ctx.Beasts.release(beast.id, beast.position, 8000000001, false)
+		h.ctx.Beasts.release(beast.id, beast.position, 8000000001)
 		h.ctx.Beasts.apply(beast.id, "Caught")
 		ServerHarness.step(h, REFILL_SECONDS)
 		expect(#sleeping(COMMON)).toBe(5)

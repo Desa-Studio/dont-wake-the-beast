@@ -213,24 +213,23 @@ function Beasts.setCarrier(beastId: string, userId: number?)
 end
 
 -- Lets the carried beast `beastId` go on the ground at `position`: Loose, lost by `lostBy` and
--- running if `awake`. It lands facing `facing`, when given, and runs off that way. Returns false,
--- and changes nothing, when it is not Carried.
+-- awake and running if it has a `flight`, asleep without one. Returns false, and changes nothing,
+-- when it is not Carried.
 function Beasts.release(
 	beastId: string,
 	position: Vector3,
 	lostBy: number?,
-	awake: boolean,
-	facing: Vector3?
+	flight: Beast.Flight?
 ): boolean
 	local record = records[beastId]
 	if record == nil or BeastFsm.next(record.state, "Escaped") == nil then
 		return false
 	end
-	Beasts.moveTo(beastId, position, facing)
+	Beasts.moveTo(beastId, position, if flight then flight.facing else nil)
 	Beasts.apply(beastId, "Escaped")
 	record.lostBy = lostBy
-	record.awake = awake
-	Loose.track(beastId, ctx.deps.clock(), awake, facing)
+	record.awake = flight ~= nil
+	Loose.track(beastId, ctx.deps.clock(), flight)
 	Models.show(record)
 	return true
 end

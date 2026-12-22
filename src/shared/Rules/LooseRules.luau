@@ -6,6 +6,9 @@ local WorldLayout = require(script.Parent.WorldLayout)
 type Point = WorldLayout.Point
 type Zone = WorldLayout.Zone
 
+-- How far a diagonal of length 1 goes along each of its two sides.
+local DIAGONAL = math.sqrt(0.5)
+
 local LooseRules = {}
 
 -- Returns when a beast that got loose at `escapedAt` disappears: LooseSeconds later.
@@ -23,15 +26,21 @@ function LooseRules.heading(rng: Random, away: Point?): Point
 end
 
 -- Returns where a beast that gets away from someone at `from` who faces `facing`, of length 1,
--- lands: LooseDropStuds ahead of them, inside `bounds`.
-function LooseRules.landing(from: Point, facing: Point, bounds: Zone): Point
+-- lands, inside `bounds`, and which way it runs off: LooseDropStuds away, diagonally ahead of them
+-- on their right (`side` 1) or their left (-1), so that they do not walk into it.
+function LooseRules.escape(from: Point, facing: Point, side: number, bounds: Zone): (Point, Point)
+	local away = {
+		x = (facing.x - side * facing.z) * DIAGONAL,
+		z = (facing.z + side * facing.x) * DIAGONAL,
+	}
 	local halfX, halfZ = bounds.size.x / 2, bounds.size.z / 2
-	local x = from.x + facing.x * Trip.LooseDropStuds
-	local z = from.z + facing.z * Trip.LooseDropStuds
-	return {
+	local x = from.x + away.x * Trip.LooseDropStuds
+	local z = from.z + away.z * Trip.LooseDropStuds
+	local landing = {
 		x = math.clamp(x, bounds.center.x - halfX, bounds.center.x + halfX),
 		z = math.clamp(z, bounds.center.z - halfZ, bounds.center.z + halfZ),
 	}
+	return landing, away
 end
 
 -- Folds `value` back into `low`..`high` as if it bounced off each end, and says whether it ends up
