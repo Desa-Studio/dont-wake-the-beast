@@ -93,16 +93,23 @@ end
 
 -- Turns what the store loaded into the profile the session plays with. Returns nil when it is
 -- of a version this server cannot read or does not pass ProfileRules.validate; the saved data is
--- then as the store handed it over.
+-- then as the store handed it over. Counts each thing that came broken and was mended (D97).
 local function prepare(session: Session, stored: StoredProfile): Profile.Profile?
 	local profile: Profile.Profile? = nil
+	local mended: { string } = {}
 	local ok, failure = pcall(function()
-		profile = ProfileRules.migrate(stored.Data)
+		profile, mended = ProfileRules.migrate(stored.Data)
 	end)
 	if not ok or not profile then
 		Log.count(SCOPE, "profile_unreadable")
 		Log.warn(SCOPE, `cannot read the profile of user {session.userId}: {tostring(failure)}`)
 		return nil
+	end
+	for _ in mended do
+		Log.count(SCOPE, "profile_mended")
+	end
+	if #mended > 0 then
+		Log.warn(SCOPE, `mended {table.concat(mended, ", ")} of user {session.userId}`)
 	end
 	-- After `migrate`, which refuses a profile before anything has written to it.
 	stored:Reconcile()

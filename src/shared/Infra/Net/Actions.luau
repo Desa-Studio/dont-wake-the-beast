@@ -12,6 +12,9 @@ local Schema = require(script.Parent.Schema)
 export type Action = {
 	-- The arguments the action takes; a payload with any other key is refused.
 	read args: Schema.Fields,
+	-- Whether a payload without any argument is refused, for an action whose arguments may each be
+	-- left out.
+	read needsOne: boolean?,
 	-- { capacity, seconds }: a burst of `capacity` calls per player, refilled over `seconds`.
 	read rate: { number },
 	-- Whether it changes state: such an action needs an opId and never runs twice for the same one.
@@ -122,14 +125,16 @@ local Actions: { [string]: Action } = {
 		rate = { 3, 3 },
 		mutating = true,
 	},
-	-- Saves the three settings, always sent together (decision D98).
+	-- Saves the settings that come, one at least, over those the player has: a change made before
+	-- the saved ones reached the client cannot undo the others (decision D98).
 	SetSettings = {
 		args = {
-			sound = Schema.bool(),
-			music = Schema.bool(),
+			sound = Schema.optional(Schema.bool()),
+			music = Schema.optional(Schema.bool()),
 			-- Reason: as in ClaimCollectionReward.
-			effects = Schema.enum(Settings.EffectsChoices :: { string }),
+			effects = Schema.optional(Schema.enum(Settings.EffectsChoices :: { string })),
 		},
+		needsOne = true,
 		rate = { 5, 5 },
 		mutating = true,
 	},

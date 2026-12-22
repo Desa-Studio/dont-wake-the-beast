@@ -15,6 +15,7 @@ local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
 local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
+local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
 
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
@@ -267,6 +268,38 @@ describe("Persistence with a profile saved earlier", function()
 		expect(store:active("Player_301")).toBeNil()
 		expect(store:saved("Player_301")).toEqual(newer)
 		expect(Log.counter("Persistence", "profile_unreadable")).toBe(1)
+	end)
+end)
+
+describe("Persistence with a profile it can mend", function()
+	it("counts a mended profile", function()
+		boot()
+		local saved = profileV5()
+		saved.settings = { sound = "loud", music = false, effects = "Ultra" }
+		saved.beasts[1].size = "Huge"
+		store:seed("Player_108", saved, 1765497600)
+
+		local session = sessionOf(players:join(108))
+		store:answer()
+
+		expect(session.state).toBe("ready")
+		local profile = assert(session.profile, "expected a profile")
+		expect(profile.settings).toEqual({ sound = true, music = false, effects = "Auto" })
+		expect(profile.beasts).toEqual(profileV5().beasts)
+		expect(profile.coins).toBe(250)
+		-- One for each thing mended: two settings and a size.
+		expect(Log.counter("Persistence", "profile_mended")).toBe(3)
+	end)
+
+	it("counts nothing for a profile that came whole", function()
+		boot()
+		store:seed("Player_109", profileV5(), 1765497600)
+
+		local session = sessionOf(players:join(109))
+		store:answer()
+
+		expect(session.state).toBe("ready")
+		expect(Log.counter("Persistence", "profile_mended")).toBe(0)
 	end)
 end)
 

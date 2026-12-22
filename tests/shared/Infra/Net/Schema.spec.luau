@@ -151,3 +151,23 @@ describe("Schema.check", function()
 		expect((Schema.check({}, 7))).toBe(false)
 	end)
 end)
+
+describe("Schema.check of a payload that needs one field", function()
+	local optional = {
+		sound = Schema.optional(Schema.bool()),
+		music = Schema.optional(Schema.bool()),
+	}
+
+	it("refuses an empty payload only when it is asked to", function()
+		expect((Schema.check(optional, {}))).toBe(true)
+		expect((Schema.check(optional, {}, true))).toBe(false)
+		expect((Schema.check(optional, { sound = false }, true))).toBe(true)
+	end)
+
+	it("still names the bad field", function()
+		local ok, field = Schema.check(optional, { sound = false, music = 1 }, true)
+
+		expect(ok).toBe(false)
+		expect(field).toBe("music")
+	end)
+end)

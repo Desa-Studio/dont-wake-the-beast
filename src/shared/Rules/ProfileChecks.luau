@@ -176,7 +176,8 @@ function ProfileChecks.defaultSettings(): Settings.Settings
 end
 
 -- Puts back the default of each setting that makes no sense, or all of them when they are not a
--- table, and adds the name of each to `mended`. One that is missing is not broken.
+-- table, and adds the name of each to `mended`. One that is missing is not broken. What has no name
+-- goes: a table that mixes a list with named fields never saves.
 -- Reason: the draft of a profile holds whatever was saved.
 local function mendSettings(draft: { [string]: any }, mended: { string })
 	local settings, defaults = draft.settings, ProfileChecks.defaultSettings()
@@ -184,6 +185,12 @@ local function mendSettings(draft: { [string]: any }, mended: { string })
 		draft.settings = defaults
 		table.insert(mended, "settings")
 		return
+	end
+	for key in settings or {} do
+		if type(key) ~= "string" then
+			settings[key] = nil
+			table.insert(mended, `settings.{tostring(key)}`)
+		end
 	end
 	-- Reason: read field by field.
 	for field, default in defaults :: any do

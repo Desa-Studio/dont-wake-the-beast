@@ -1598,6 +1598,9 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
 - **Regla:** tres ajustes: `Sound`, `Music` y `Beast effects`. Valen al instante y se guardan en el perfil. La
   música espera a los ajustes, o 5 s. El primer cambio se manda en el acto y cerrar el panel manda lo que falte:
   salir enseguida no lo pierde.
+- **Regla (enmienda del 2026-12-22, revisión de R001-T087):** cada petición lleva solo lo que el jugador cambió,
+  al menos un ajuste, y el servidor lo junta con lo guardado. Antes iban los tres siempre: un toque en `Sound`
+  antes de que llegaran los ajustes habría guardado los de fábrica sobre lo que el niño eligió.
 - **Regla:** `Low` quita partículas, confeti, destellos y el halo de las piezas que brillan, y anima menos
   bestias, como dice D29 de la 002.
 - **Regla:** `Auto` empieza en `Low` si la calidad guardada del aparato es de 1 a 3, y si no en `High`. Baja a

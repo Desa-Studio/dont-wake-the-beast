@@ -165,3 +165,71 @@ describe("Net actions of the cart and the biomes", function()
 		end
 	end)
 end)
+
+-- Whether the server takes `args` for the action `name`, as NetRouter asks.
+local function takes(name: string, args: { [string]: unknown }): boolean
+	local action = Actions[name]
+	return (Schema.check(action.args, args, action.needsOne))
+end
+
+describe("Net actions of the collection and the sizes", function()
+	it("takes the size of a beast that is not normal, or none, and no other", function()
+		for _, name in { "SellBeast", "ResolveFullPen" } do
+			expect(takes(name, { index = 1, species = "meadow_common" })).toBe(true)
+			for _, size in { "Small", "Large" } do
+				local args = { index = 1, species = "meadow_common", size = size }
+				expect(takes(name, args)).toBe(true)
+			end
+			-- Reason: the cases mix the types a client could send.
+			for _, size in { "Normal", "Huge", "large", "", 2, true, {} } :: { any } do
+				local args = { index = 1, species = "meadow_common", size = size }
+				expect(takes(name, args)).toBe(false)
+			end
+		end
+	end)
+
+	it("takes the reward of a biome of the game and nothing else", function()
+		for _, biome in { "Meadow", "Swamp", "Canyon" } do
+			expect(takes("ClaimCollectionReward", { biome = biome })).toBe(true)
+		end
+		-- Reason: the cases mix the types a client could send.
+		for _, biome in { "Volcano", "meadow", 1, true, {} } :: { any } do
+			expect(takes("ClaimCollectionReward", { biome = biome })).toBe(false)
+		end
+		expect(takes("ClaimCollectionReward", {})).toBe(false)
+		expect(takes("ClaimCollectionReward", { biome = "Meadow", coins = 5 })).toBe(false)
+		expect(Actions.ClaimCollectionReward.mutating).toBe(true)
+		expect(Actions.ClaimCollectionReward.rate).toEqual({ 3, 3 })
+	end)
+end)
+
+describe("Net actions of the settings", function()
+	it("takes one setting, or several, but not none", function()
+		expect(takes("SetSettings", { sound = false })).toBe(true)
+		expect(takes("SetSettings", { music = true })).toBe(true)
+		expect(takes("SetSettings", { effects = "Low" })).toBe(true)
+		expect(takes("SetSettings", { sound = true, music = false, effects = "Auto" })).toBe(true)
+		expect(takes("SetSettings", {})).toBe(false)
+	end)
+
+	it("refuses a setting that makes no sense, whatever comes with it", function()
+		-- Reason: the cases mix the types a client could send.
+		for _, value in { 1, 0, "true", {} } :: { any } do
+			expect(takes("SetSettings", { sound = value })).toBe(false)
+			expect(takes("SetSettings", { music = value, effects = "Low" })).toBe(false)
+		end
+		for _, effects in { "Ultra", "low", "", 1, true } :: { any } do
+			expect(takes("SetSettings", { effects = effects })).toBe(false)
+			expect(takes("SetSettings", { sound = true, effects = effects })).toBe(false)
+		end
+		expect(takes("SetSettings", { sound = true, volume = 1 })).toBe(false)
+		expect(Actions.SetSettings.mutating).toBe(true)
+		expect(Actions.SetSettings.rate).toEqual({ 5, 5 })
+	end)
+
+	it("replicates the collection and the settings", function()
+		for _, key in { "collection", "settings" } do
+			expect(table.find(StateKeys, key)).never.toBeNil()
+		end
+	end)
+end)

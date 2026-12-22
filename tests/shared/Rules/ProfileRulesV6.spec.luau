@@ -157,6 +157,23 @@ describe("ProfileRules.migrate with broken settings", function()
 			expectMended("settings", broken("settings", settings), DEFAULTS)
 		end
 	end)
+
+	it("drops from the settings what has no name, and says so", function()
+		-- A table that mixes a list with named fields never saves.
+		local cases = {
+			{ settings = { true }, keeps = DEFAULTS },
+			{
+				settings = { [1] = "x", sound = false, music = true, effects = "Low" },
+				keeps = { sound = false, music = true, effects = "Low" },
+			},
+		} :: { any }
+		for _, case in cases do
+			local profile, mended = ProfileRules.migrate(broken("settings", case.settings))
+
+			expect(profile).toEqual(broken("settings", case.keeps))
+			expect(mended).toEqual({ "settings.1" })
+		end
+	end)
 end)
 
 describe("ProfileRules.migrate with a broken collection", function()

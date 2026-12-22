@@ -168,7 +168,7 @@ function NetRouter.dispatch(
 		return reject("bad_request")
 	end
 	local action = Actions[name]
-	if not action or not Schema.check(action.args, args) then
+	if not action or not Schema.check(action.args, args, action.needsOne) then
 		return reject("bad_request")
 	end
 	-- Only a mutating action reads its opId, and then it must be well formed.

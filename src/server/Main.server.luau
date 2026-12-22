@@ -36,6 +36,7 @@ local Services = script.Parent.Services
 local Beasts = require(Services.Beasts)
 local Biomes = require(Services.Biomes)
 local Carts = require(Services.Carts)
+local Collection = require(Services.Collection)
 local DevTools = require(Services.DevTools)
 local Hazards = require(Services.Hazards)
 local Legendary = require(Services.Legendary)
@@ -46,6 +47,7 @@ local PlayerInput = require(Services.PlayerInput)
 local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
 local Rebirth = require(Services.Rebirth)
+local Settings = require(Services.Settings)
 local Shop = require(Services.Shop)
 local Treadmill = require(Services.Treadmill)
 local Trip = require(Services.Trip)
@@ -85,6 +87,8 @@ local MODULES: { Lifecycle.Module } = {
 	Carts,
 	Shop,
 	Vip,
+	Collection,
+	Settings,
 	WildBeasts,
 	Legendary,
 	Tutorial,
@@ -182,6 +186,8 @@ local expected: Context.ServerContext = {
 	Carts = Carts,
 	Shop = Shop,
 	Vip = Vip,
+	Collection = Collection,
+	Settings = Settings,
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
 	Tutorial = Tutorial,

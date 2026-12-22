@@ -6,6 +6,7 @@
 local Beast = require(script.Parent.Beast)
 local BiomeTypes = require(script.Parent.Biome)
 local CartTypes = require(script.Parent.Cart)
+local CollectionTypes = require(script.Parent.Collection)
 local Deps = require(script.Parent.Deps)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
@@ -166,9 +167,14 @@ export type HazardsService = ServerModule & {
 	read bump: (session: Session, kind: TripTypes.Hazard) -> (),
 }
 export type BeastsService = ServerModule & {
-	-- Makes a sleeping beast, with the mutation it is given, and returns its id. It rolls no
-	-- mutation itself (decision D67). Throws for a species the game does not have.
-	read spawn: (speciesId: string, position: Vector3, mutation: Beast.Mutation?) -> string,
+	-- Makes a sleeping beast, with the mutation and the size it is given, and returns its id. It rolls
+	-- neither itself (decisions D67 and D96). Throws for a species the game does not have.
+	read spawn: (
+		speciesId: string,
+		position: Vector3,
+		mutation: Beast.Mutation?,
+		size: Beast.Size?
+	) -> string,
 	-- A copy of the beast's record, or nil for an id no beast has.
 	read get: (beastId: string) -> Beast.Record?,
 	read all: () -> { Beast.Record },
@@ -243,6 +249,9 @@ export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 -- Analytics live in CrossCutting: they listen to the services, and no service reads them.
 export type ShopService = ServerModule & ShopTypes.ShopApi<Session>
 export type VipService = ServerModule
+-- The services of sprint 7: what Collection offers is in Types/Collection. Nobody reads Settings.
+export type CollectionService = ServerModule & CollectionTypes.CollectionApi<Session>
+export type SettingsService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
 export type AnalyticsService = ServerModule
 
@@ -271,6 +280,8 @@ export type ServerContext = {
 	read Carts: CartsService,
 	read Shop: ShopService,
 	read Vip: VipService,
+	read Collection: CollectionService,
+	read Settings: SettingsService,
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
 	read Tutorial: TutorialService,

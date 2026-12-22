@@ -126,7 +126,13 @@ end
 
 -- Makes a sleeping beast of `speciesId` at `position` and returns its id. It has `mutation` when
 -- one is given and rolls none itself (decision D67). Throws for a species the game does not have.
-function Beasts.spawn(speciesId: string, position: Vector3, mutation: Beast.Mutation?): string
+-- Its size is not kept until R001-T111: every beast is a normal one.
+function Beasts.spawn(
+	speciesId: string,
+	position: Vector3,
+	mutation: Beast.Mutation?,
+	_size: Beast.Size?
+): string
 	if not BeastRegistry.has(speciesId) then
 		error(`Beasts.spawn: the game has no species "{speciesId}"`, 2)
 	end

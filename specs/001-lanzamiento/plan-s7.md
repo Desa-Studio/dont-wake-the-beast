@@ -249,8 +249,11 @@ girar). El tramo más largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
 | Acción | Argumentos | `rate` | `mutating` | Rechazos, en orden |
 |---|---|---|---|---|
 | `ClaimCollectionReward` | `biome` (enum de `Biome.Names`) | 3, 3 | sí | `not_ready`, `incomplete`, `already_claimed` |
-| `SetSettings` | `sound` bool, `music` bool, `effects` (enum de `EffectsChoices`) | 5, 5 | sí | `not_ready` |
+| `SetSettings` | `sound` bool, `music` bool, `effects` (enum de `EffectsChoices`): los tres opcionales, y al menos uno | 5, 5 | sí | `not_ready` |
 | `SellBeast`, `ResolveFullPen` | ganan `size` opcional (enum de `Beast.Sizes`) | igual | igual | igual |
+
+`SetSettings` lleva solo lo que el jugador cambió, y el servidor lo junta con lo guardado: quien toca `Sound`
+antes de que lleguen sus ajustes no pierde los otros dos. Sin ningún campo es `bad_request` (`needsOne`).
 
 | Código | Texto (toast `bad`) |
 |---|---|
@@ -663,8 +666,9 @@ export type CollectionControlsApi = {
 export type EffectsChoice = "Auto" | "High" | "Low"
 export type Settings = { read sound: boolean, read music: boolean, read effects: EffectsChoice }
 export type SettingsControlsApi = {
+	read isLoaded: () -> boolean,               -- whether the server already sent them
 	read get: () -> Settings,
-	read setSound: (on: boolean) -> (),
+	read setSound: (on: boolean) -> (),         -- each change sends its own field and no other
 	read setMusic: (on: boolean) -> (),
 	read setEffects: (choice: EffectsChoice) -> (),
 	read detail: () -> Creature.Detail,         -- what Auto means now, or the choice
@@ -1131,10 +1135,13 @@ Switch.new(parent: Instance, options: { on: boolean, onChanged: (on: boolean) ->
 
 - `SettingsControls` aplica en el acto (`BeastView`, `PenView`, `Effects`: `setDetail`; `Audio`: `setGroups`) y
   **no pierde ningún cambio:** el primero se manda en el acto; los que lleguen en el segundo siguiente se juntan
-  en uno; cerrar el panel manda lo que falte. Con algo pendiente o sin contestar se ignora lo que llegue por
-  `settings`: un eco viejo no deshace un cambio nuevo. **La música no empieza hasta que llegan los ajustes o
+  en uno; cerrar el panel manda lo que falte. **Cada petición lleva solo los campos que el jugador cambió**, nunca
+  los otros: antes de que lleguen los ajustes (`isLoaded()` falso), los otros aún son los de fábrica y
+  mandarlos borraría lo guardado. De lo que llegue por `settings` se toma cada campo menos los pendientes o
+  sin contestar: un eco viejo no deshace un cambio nuevo. **La música no empieza hasta que llegan los ajustes o
   pasan 5 s.** Un rechazo no deshace nada en pantalla: se vuelve a mandar a los 2 s y, si falla tres veces, con
   el siguiente cambio.
+- `Services/Settings` junta lo que llega con lo guardado, campo a campo, y publica los tres.
 - En el teléfono `SettingsButton` no sale: se entra por `More`.
 - Textos: `Sound` `On`/`Off`, `Music`, `Beast effects` `Auto` `High` `Low`; bajo ellos, `Auto picks the best
   for your device.`, `All the sparkles!`, `Fewer effects, smoother game.`
@@ -1145,11 +1152,14 @@ Switch.new(parent: Instance, options: { on: boolean, onChanged: (on: boolean) ->
     fifteen seconds")`; `it("ignores one long hitch")` (un fotograma de 2 s); `it("never climbs back on its
     own")`; `it("obeys the player over the device")`; `it("averages the same at 30 and at 60 frames per
     second")` (2 s a cada ritmo tras un salto de 1/60 a 1/20: la media difiere menos de un 5 %).
-  - `Settings.spec`: `it("saves the three settings")`; `it("sends the defaults to a new player")`; `it("changes
-    nothing for a session that is not ready")`.
+  - `Settings.spec`: `it("saves the three settings")`; `it("keeps the settings a change does not name")` (guardado
+    con la música apagada, llega `{ sound = false }`: la música sigue apagada); `it("sends the defaults to a new
+    player")`; `it("changes nothing for a session that is not ready")`.
   - `SettingsControls.spec`: `it("applies a change at once")`; `it("sends the first change at once and groups
     the rest")` (cinco toques en 0,5 s: dos peticiones, y la segunda lleva el último valor); `it("sends what is
-    pending when the panel closes")`; `it("does not let an old answer undo a newer change")`; `it("sends again a
+    pending when the panel closes")`; `it("sends only what the player changed before the settings arrive")` (tocar
+    `Sound` sin ajustes: la petición es `{ sound = false }`, y al llegar los guardados se queda con sus otros
+    dos); `it("does not let an old answer undo a newer change")`; `it("sends again a
     change the server refused")`; `it("keeps the music quiet until the settings arrive")`; `it("does not play a
     muted music for a player who comes back")`; `it("tells every view the detail")`.
   - `SettingsPanel.spec`: `it("shows what is on")`; `it("lights the chosen effect")`. `Switch.spec`: `it("moves

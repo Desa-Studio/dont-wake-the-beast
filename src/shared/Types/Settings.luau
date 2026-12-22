@@ -17,8 +17,11 @@ export type Settings = {
 }
 
 -- What a client's settings controller reads and changes; ClientContext wraps it. A change applies
--- at once and is saved by the server.
+-- at once and sends the server its own field alone, never the others: until `isLoaded` those are
+-- the defaults, and the server saves what comes over what the player had.
 export type SettingsControlsApi = {
+	-- Whether the server already sent the settings.
+	read isLoaded: () -> boolean,
 	read get: () -> Settings,
 	read setSound: (on: boolean) -> (),
 	read setMusic: (on: boolean) -> (),

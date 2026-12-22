@@ -76,8 +76,9 @@ function Schema.opId(value: unknown): boolean
 end
 
 -- Checks the payload `args` against `fields`. On failure also returns the name of the bad field:
--- a key the schema does not declare, or a declared field whose check refuses its value.
-function Schema.check(fields: Fields, args: unknown): (boolean, string?)
+-- a key the schema does not declare, or a declared field whose check refuses its value. With
+-- `needsOne` a payload without any field is refused too, though every field of it may be missing.
+function Schema.check(fields: Fields, args: unknown, needsOne: boolean?): (boolean, string?)
 	if type(args) ~= "table" then
 		return false, "args"
 	end
@@ -92,6 +93,9 @@ function Schema.check(fields: Fields, args: unknown): (boolean, string?)
 		if not check(payload[name]) then
 			return false, name
 		end
+	end
+	if needsOne and next(payload) == nil then
+		return false, "args"
 	end
 	return true, nil
 end
