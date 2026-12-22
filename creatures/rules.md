@@ -47,10 +47,9 @@ que valga para una sola va a su ficha.
   detalle está en la silueta: púas, colmillos, pezuñas y articulaciones que se leen a la distancia
   de juego. Una criatura lleva los triángulos de su rareza (D109), no más.
 - **Acurrucada es acurrucada de verdad** (2026-12-14). Una criatura que duerme en ovillo curva el
-  lomo, como un perro acurrucado: el cuerpo va en tres piezas (pecho, cintura y caderas) que se
-  doblan hacia el mismo lado, la cabeza sigue la curva hasta quedar junto a las caderas y las
-  patas se recogen debajo. Un cuerpo recto con la cabeza girada no es un ovillo. Vale para las
-  criaturas nuevas; la Snoozer se aprobó antes.
+  lomo, como un perro acurrucado: la cabeza sigue la curva hasta quedar junto a las caderas y las
+  patas se recogen debajo. Un cuerpo recto con la cabeza girada no es un ovillo. El lomo se curva
+  con las articulaciones de `[asleep]` (D121); no hace falta partir el cuerpo en más piezas.
 - **Dormir como un animal de verdad** (2026-12-19).
   La postura y la animación de dormir se copian de cómo duerme el animal real en que se basa la
   bestia: las patas se recogen por sus articulaciones, el peso descansa en el suelo y la

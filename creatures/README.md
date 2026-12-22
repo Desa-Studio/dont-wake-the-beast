@@ -81,6 +81,7 @@ Además de lo que mide de pie, en una ficha con `[asleep]`:
 
 | Regla | Falla si |
 |---|---|
+| `sleeps_on_ground` | Su punto más bajo, en la malla lejana, no está a ras de suelo: flota entera o se hunde |
 | `triangles_asleep` | El cuerpo dormido y su brillo suman más triángulos que el techo de la ficha |
 | `asleep_floats` | Alguna parte queda en el aire, sin unión con nada que toque el suelo |
 | `asleep_sunk` | Más del 6 % de sus celdas queda bajo el suelo: está enterrada |
