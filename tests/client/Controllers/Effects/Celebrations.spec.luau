@@ -1,0 +1,172 @@
+--!strict
+-- Tests for Celebrations: a rare delivery is a bigger party, a full cart is one, the coins fly only
+-- when the player collects in person and not too often, a rescue wraps the beast where it is, and
+-- what is no success celebrates nothing.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
+local Steps = require(ReplicatedStorage.Tests.client.Controllers.Effects.EffectSteps)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local COMMON, RARE = "meadow_common", "meadow_rare"
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+
+beforeEach(function()
+	jest.resetModules()
+	harness, ctx = Steps.boot()
+end)
+
+afterEach(Steps.destroy)
+
+-- How many papers a second fall now, and how many of their emitters are blue: the colour of a Rare.
+local function papers(): (number, number)
+	local rate, blues = 0, 0
+	for _, item in Steps.shown("ParticleEmitter") do
+		local emitter = item :: ParticleEmitter
+		local color = emitter.Color.Keypoints[1].Value
+		rate += emitter.Rate
+		blues += if color.B > color.R and color.B > color.G then 1 else 0
+	end
+	return rate, blues
+end
+
+describe("Celebrations of a delivery", function()
+	beforeEach(Steps.join)
+
+	it("celebrates a rare delivery more", function()
+		Steps.deliver(COMMON, 5)
+		local plain, plainBlues = papers()
+		Steps.wait(EffectLooks.Bursts.Confetti.Seconds + 0.1)
+
+		Steps.deliver(RARE, 6)
+		local rich, richBlues = papers()
+		expect(plain > 0 and rich > plain).toBe(true)
+		expect(richBlues > plainBlues).toBe(true)
+	end)
+
+	it("celebrates a full cart once, for the rarest of it", function()
+		Steps.send({
+			trip = {
+				{ id = "a", species = RARE, value = 80, at = 0, rate = 1 },
+				{ id = "b", species = COMMON, value = 80, at = 0, rate = 1 },
+			},
+		})
+		local pen = PenSteps.beasts(6, COMMON)
+		table.insert(pen, { species = RARE } :: any)
+		Steps.send({ trip = {}, pen = pen })
+		Steps.frame()
+
+		expect(#Steps.playing("Confetti")).toBe(1)
+		local _, blues = papers()
+		expect(blues >= 2).toBe(true)
+	end)
+end)
+
+describe("Celebrations of the coins", function()
+	beforeEach(Steps.join)
+
+	it("sends the coins from the plate to the player", function()
+		Steps.collect(1)
+		local spot = Steps.playing("CoinFly")[1]
+		local plate = spot.Position
+		local flying = Steps.shown("BasePart")
+		expect(#flying >= 5 and #flying <= 12).toBe(true)
+
+		Steps.wait(0.3)
+		local closer = 0
+		for _, item in Steps.shown("BasePart") do
+			local coin = item :: BasePart
+			if (coin.Position - plate).Magnitude > 5 then
+				closer += 1
+			end
+		end
+		expect(closer > 0).toBe(true)
+	end)
+
+	it("does not repeat the coins while the player stands on the plate", function()
+		Steps.collect(1)
+		Steps.wait(1)
+		Steps.collect(2)
+		expect(#Steps.playing("CoinFly")).toBe(0)
+
+		Steps.wait(3)
+		Steps.collect(5)
+		expect(#Steps.playing("CoinFly")).toBe(1)
+	end)
+
+	it("shows no coins when Auto Collect brings them from afar", function()
+		Steps.send({ coins = Steps.coins() + 300, uncollected = { value = 0, at = 1, rate = 0 } })
+		Steps.frame()
+
+		expect(Steps.shown()).toEqual({})
+	end)
+end)
+
+describe("Celebrations of a rescue", function()
+	beforeEach(Steps.join)
+
+	it("wraps the beast of a cart where the cart is", function()
+		local cart = Instance.new("Model")
+		cart:SetAttribute("OwnerUserId", ctx.deps.userId)
+		local body = Instance.new("Part")
+		body.Name = "Body"
+		body.Anchored = true
+		body.Position = harness.here + Vector3.new(0, 0, 14)
+		body.Parent = cart
+		CollectionService:AddTag(cart, "Cart")
+		cart.Parent = harness.serverRoot
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(50, 0, 0))
+		model:SetAttribute("Carrier", ctx.deps.userId)
+		model:SetAttribute("CartSlot", 1)
+		ClientHarness.check(harness)
+
+		Steps.rescue()
+
+		expect(Steps.near(Steps.playing("Rescue")[1].Position, body.Position, 4)).toBe(true)
+	end)
+end)
+
+describe("Celebrations of nothing", function()
+	it("celebrates nothing when the player joins", function()
+		Steps.join()
+		Steps.frame()
+
+		expect(Steps.shown()).toEqual({})
+	end)
+
+	it("does not celebrate a sale as a delivery", function()
+		Steps.join()
+		Steps.send({
+			pen = PenSteps.beasts(4, COMMON),
+			coins = Steps.coins() + 60,
+			uncollected = { value = 300, at = 5, rate = 0 },
+		})
+		Steps.frame()
+
+		expect(Steps.shown()).toEqual({})
+	end)
+
+	it("does not celebrate a purchase that rescued nothing", function()
+		Steps.join()
+		ClientHarness.notice(
+			harness,
+			{ kind = "purchase", key = "SecondChance", outcome = "saved" }
+		)
+		Steps.frame()
+
+		expect(Steps.shown()).toEqual({})
+	end)
+end)
