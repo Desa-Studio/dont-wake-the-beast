@@ -159,17 +159,27 @@ describe("The prompt of the window", function()
 		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
 	end)
 
-	it("goes on when a prompt it did not open closes", function()
+	it("goes on when the prompt of an earlier window closes", function()
 		local player, session = PenSteps.seeded(h, A, {})
-		h.marketplace:sell("CoinsSmall")
-		expect(ShopSteps.buy(h, session, "CoinsSmall").ok).toBe(true)
-		local beastId = EscapeSteps.open(h, player, session)
+		local first, view = EscapeSteps.open(h, player, session)
+		expect(EscapeSteps.ask(h, session).ok).toBe(true)
+		EscapeSteps.runTo(h, view, 30.4)
+		expect(EscapeSteps.stateOf(h, first)).toBe("Loose")
+		local second = EscapeSteps.open(h, player, session)
 
-		h.marketplace:closePrompt(player, "CoinsSmall", false)
 		h.marketplace:closePrompt(player, KEY, false)
 		EscapeSteps.settle(h)
 
-		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
+		expect(EscapeSteps.stateOf(h, second)).toBe("Carried")
+	end)
+
+	it("answers no_window to a press that comes late", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		local _, view = EscapeSteps.open(h, player, session)
+		EscapeSteps.runTo(h, view, 5.4)
+
+		expect(EscapeSteps.ask(h, session)).toEqual(refusal("no_window"))
+		expect(h.marketplace.prompts).toEqual({})
 	end)
 
 	it("keeps waiting for the receipt when the prompt closes with a purchase", function()
@@ -191,7 +201,7 @@ describe("Asking for a Second Chance", function()
 		local _, session = PenSteps.seeded(h, A, {})
 		CartSteps.capture(h, session, EscapeSteps.RARE)
 
-		expect(EscapeSteps.ask(h, session)).toEqual(refusal("not_available"))
+		expect(EscapeSteps.ask(h, session)).toEqual(refusal("no_window"))
 		expect(h.marketplace.prompts).toEqual({})
 	end)
 

@@ -178,7 +178,7 @@ function Escape.request(session: Session, _args: Context.ActionArgs): Context.Ac
 	local trip = trips[session]
 	local window = if trip then trip.window else nil
 	if trip == nil or window == nil then
-		return Result.fail("not_available")
+		return Result.fail("no_window")
 	end
 	local prompted = ctx.Shop.prompt(session, KEY)
 	if prompted.ok then
