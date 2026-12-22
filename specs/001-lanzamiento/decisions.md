@@ -1711,3 +1711,14 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
   por unos 110 s, así que hace falta algo más.
 - **Coste si es un error:** una prueba. Mientras tanto, un jugador con mucha suerte hace el último renacimiento
   algo más rápido que el penúltimo.
+
+## D109 · En el tutorial, la primera `Snorehorn` tampoco se pierde
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Corrige D90, que contaba con que la `Snorehorn` llegara
+dormida con 150 de `Speed` y no contó los baches: andando recto y sin `Calm` llega entre el 5 y el 8 % de las veces.
+
+- **Regla:** mientras el jugador está en el paso 5, la barra de la `Rare` que carga no baja de 15, como la de la
+  primera `Common` en el paso 2. `Calm` se sigue enseñando y sigue ayudando.
+- **Regla:** durante el tutorial no se ofrece un `Second Chance` de pago: nadie paga por aprender a jugar.
+- **Regla:** en el paso 4, con una bestia en brazos, la meta es llevarla a casa antes que entrenar.
+- **Coste si es un error:** una condición por regla. Si el paso 5 resulta demasiado fácil, se quita la primera.
