@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local BlockParts = require(ReplicatedStorage.Shared.Infra.BlockParts)
 
 local ZZZ_TEXT = "Zzz"
 
@@ -12,29 +13,26 @@ local BeastBlocks = {}
 
 local BAND_NAME = "MutationBand"
 
--- A block that is only seen: anchored and out of the way of physics, touches and raycasts. Its
--- neon takes `accent` when one is given.
+-- The part of a block of a look in `parent`. Its neon takes `accent` when one is given.
 local function block(spec: BeastLook.Block, parent: Model, accent: Color3?): BasePart
-	local material = spec.Material or BeastLook.Material
-	local part = Instance.new("Part")
-	part.Name = spec.Name
-	part.Size = spec.Size
-	part.Color = if accent and material == Enum.Material.Neon then accent else spec.Color
-	part.Material = material
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanTouch = false
-	part.CanQuery = false
-	part.CFrame = CFrame.new(spec.Offset)
+	local part = BlockParts.make(spec, BeastLook.Material)
+	if accent and part.Material == Enum.Material.Neon then
+		part.Color = accent
+	end
 	part.Parent = parent
 	return part
 end
 
-local function zzzOf(adornee: BasePart): BillboardGui
+-- The Zzz of the drawing whose first block is `adornee`, clear of the highest of its `blocks`.
+local function zzzOf(adornee: BasePart, blocks: { BeastLook.Block }): BillboardGui
+	local top = 0
+	for _, spec in blocks do
+		top = math.max(top, spec.Offset.Y + spec.Size.Y / 2)
+	end
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Zzz"
 	gui.Size = UDim2.fromScale(BeastLook.ZzzSize.X, BeastLook.ZzzSize.Y)
-	gui.StudsOffset = Vector3.new(0, BeastLook.ZzzLift, 0)
+	gui.StudsOffset = Vector3.new(0, math.max(BeastLook.ZzzLift, top + BeastLook.ZzzClear), 0)
 	gui.Enabled = false
 	local label = Instance.new("TextLabel")
 	label.Name = "Text"
@@ -91,8 +89,10 @@ function BeastBlocks.build(name: string, species: string?, mutation: string?): (
 		block(bandOf(blocks[1], accent), model, accent)
 	end
 	local primary = assert(root, "BeastBlocks: Config/BeastLook has no blocks")
+	-- The pivot is the middle of the server's body, wherever the look puts its first block.
+	primary.PivotOffset = primary.CFrame:Inverse()
 	model.PrimaryPart = primary
-	return model, zzzOf(primary)
+	return model, zzzOf(primary, blocks)
 end
 
 return BeastBlocks

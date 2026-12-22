@@ -130,6 +130,25 @@ describe("BeastView looks", function()
 		expect(countOf(shapes)).toBe(#MEADOW)
 	end)
 
+	it("turns and shapes each block as its look says, around the body", function()
+		local model = beastOf(harness, "Sleeping", Vector3.zero, { Species = "swamp_epic" })
+		ClientHarness.check(harness)
+		local drawing = assert(drawingOf(harness, model), "expected a drawing")
+		local body = assert(model.PrimaryPart, "expected the body")
+		local parts = drawing:GetChildren() :: { any }
+		local shaped = 0
+		for index, block in BeastLook.Species.swamp_epic.Blocks do
+			local tilt = block.Tilt or Vector3.zero
+			local turn =
+				CFrame.fromOrientation(math.rad(tilt.X), math.rad(tilt.Y), math.rad(tilt.Z))
+			local expected = body.CFrame * CFrame.new(block.Offset) * turn
+			expect(parts[index].CFrame:FuzzyEq(expected, 1e-3)).toBe(true)
+			expect(parts[index].Shape).toBe(block.Shape or Enum.PartType.Block)
+			shaped += if block.Shape then 1 else 0
+		end
+		expect(shaped > 0).toBe(true)
+	end)
+
 	it("draws an unknown species with the default look", function()
 		local drawing = drawn("swamp_unknown", 1)
 
