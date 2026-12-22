@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
+local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -137,6 +138,7 @@ local deps: ClientContext.ClientDeps = {
 		return if type(tag) == "string" then tag else nil
 	end,
 	setChatPrefix = ChatPrefix.set,
+	chat = ChatWindow,
 	-- Only the level the player saved: Roblox tells no script the one it picks by itself.
 	savedQuality = function(): number?
 		local saved = UserSettings().GameSettings.SavedQualityLevel

@@ -11,6 +11,7 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local PanelButtons = require(script.Parent.PanelButtons)
 
@@ -131,7 +132,7 @@ function ShopButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		arrange(root, button, parent, compact)
 	end)
-	root.Parent = parent
+	root.Parent = ChatRoom.holder(parent, trove)
 	return table.freeze({
 		instance = root,
 		destroy = function()

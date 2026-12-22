@@ -292,6 +292,7 @@ return frozen({
 	Cart = CartTheme.Cart,
 	Biomes = CartTheme.Biomes,
 	Compact = CartTheme.Compact,
+	Chat = CartTheme.Chat,
 	Shop = ThemeShop,
 	Guide = ThemeGuide,
 	Collection = ThemeCollection,

@@ -13,6 +13,7 @@ local BarrierHint = require(script.Parent.Hud.BarrierHint)
 local CalmButton = require(script.Parent.Hud.CalmButton)
 local CaptureButton = require(script.Parent.Hud.CaptureButton)
 local CartHud = require(script.Parent.Hud.CartHud)
+local ChatRoom = require(script.Parent.Hud.ChatRoom)
 local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
@@ -192,6 +193,7 @@ function App.start()
 	for _, screen in screens do
 		mount(screen, layers[screen.layer])
 	end
+	ChatRoom.follow(layers.hud.root, context, mounted)
 	for _, layer in layers do
 		layer.gui.Parent = guiRoot
 	end

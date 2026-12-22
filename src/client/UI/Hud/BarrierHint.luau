@@ -18,6 +18,7 @@ local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local ShopButton = require(script.Parent.ShopButton)
 
@@ -148,12 +149,14 @@ function BarrierHint.build(parent: Instance, ctx: ClientContext): ClientContext.
 	local trove = Trove.new()
 	local view = build(ctx, trove)
 	local all = gates()
+	local edge = ChatRoom.holder(parent, trove)
 	trove:Add(function()
 		show(view, nil)
 	end)
 	local function look()
 		local compact = HudLayout.isCompact(parent)
 		arrange(view, parent, compact, HudLayout.underCart(ctx, compact))
+		view.root.Parent = if compact then edge else parent
 		show(view, closedNear(ctx, all))
 	end
 	trove:Connect(ctx.BiomeControls.Changed, look)
@@ -170,7 +173,6 @@ function BarrierHint.build(parent: Instance, ctx: ClientContext): ClientContext.
 		end)
 	end
 	HudLayout.follow(parent, trove, look)
-	view.root.Parent = parent
 	return table.freeze({
 		instance = view.root,
 		destroy = function()

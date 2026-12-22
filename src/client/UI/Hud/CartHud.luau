@@ -21,6 +21,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local ShopButton = require(script.Parent.ShopButton)
 
@@ -86,8 +87,8 @@ local function buildRow(root: Frame, name: string, trove: Packages.Trove): Row
 end
 
 -- The place of the buttons, which pulses, and its holder, which pops in.
-local function buildSlot(root: Frame): (Frame, UIScale, Frame, UIScale)
-	local slot = Layers.frame("Buttons", root)
+local function buildSlot(parent: Frame): (Frame, UIScale, Frame, UIScale)
+	local slot = Layers.frame("Buttons", parent)
 	slot.Visible = false
 	local pulse = Instance.new("UIScale")
 	pulse.Name = "Pulse"
@@ -124,7 +125,7 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 	local home = buildRow(root, "Broken", trove)
 	home.bar.setText(HOME_TEXT)
 	home.bar.setValue(0)
-	local slot, pulse, holder, pop = buildSlot(root)
+	local slot, pulse, holder, pop = buildSlot(ChatRoom.holder(root, trove))
 	local cart = buildButton(holder, "CartButton", trove, function()
 		local view = controls.view()
 		if view and view.mode == "out" then

@@ -14,6 +14,7 @@ local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
@@ -137,7 +138,7 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		arrange(root, buttons, compact)
 	end)
-	root.Parent = parent
+	root.Parent = ChatRoom.holder(parent, trove)
 	return table.freeze({
 		instance = root,
 		destroy = function()

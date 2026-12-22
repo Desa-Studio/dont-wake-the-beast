@@ -57,6 +57,19 @@ local Cart = frozen({
 	Hint = Vector2.new(300, 72),
 })
 
+-- The room of Roblox's chat window, `Clear` px from what is beside it (UI/Hud/ChatRoom). At the bottom
+-- it ends before the banner of the Legendary with its halo, `BottomCenter` px wide, and under the
+-- column of buttons, which ends `ButtonsBottom` px from the top. What is at the left edge slides out
+-- by `Slide` of the width of the layer. A chat that opens within `Settle` seconds of the first time
+-- the game closed it was opened by Roblox.
+local Chat = frozen({
+	Clear = 6,
+	BottomCenter = 458,
+	ButtonsBottom = 391,
+	Slide = 0.5,
+	Settle = 3,
+})
+
 -- One card of the biomes panel: the picture at its left, the words after it and the button at its
 -- right. `Lines` is the height of the two lines of the obstacles.
 local Biomes = frozen({
@@ -73,4 +86,4 @@ local Biomes = frozen({
 	Scenes = SCENES,
 })
 
-return frozen({ Compact = Compact, Cart = Cart, Biomes = Biomes })
+return frozen({ Compact = Compact, Cart = Cart, Chat = Chat, Biomes = Biomes })
