@@ -90,6 +90,30 @@ function PanelWindow.scroller(
 	return list
 end
 
+-- Dresses `panel` as the glass column of a window, with studs and a light inner line like a slot,
+-- and returns the frame where its content goes, laid out by `layout` (without a parent yet) inside
+-- `padding` px on the left. The studs and the line cover the whole panel: in the frame of the
+-- layout they would take a row each and push the content out of the window.
+function PanelWindow.column(panel: Frame, layout: UIListLayout, padding: number): Frame
+	local sizes = Theme.Sizes
+	panel.BackgroundTransparency = sizes.Slot.Fade
+	panel.BackgroundColor3 = Theme.Colors.Slot
+	Layers.corner(panel, sizes.Window.Corner)
+	Layers.stroke(panel, Theme.Colors.SlotStroke, sizes.Slot.Stroke)
+	Layers.studs(panel, true)
+	Layers.line(panel, sizes.Slot.Inset / 2, Theme.Colors.SlotLine, sizes.Slot.LineFade)
+	local content = Layers.frame("Column", panel)
+	content.Size = UDim2.fromScale(1, 1)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = content
+	local space = Instance.new("UIPadding")
+	space.PaddingTop = UDim.new(0, PANELS.Padding)
+	space.PaddingLeft = UDim.new(0, padding)
+	space.PaddingRight = UDim.new(0, PANELS.Gap)
+	space.Parent = content
+	return content
+end
+
 -- What the player calls a beast of the pen: its mutation before its species' name.
 function PanelWindow.nameOf(entry: Economy.PenEntry): string
 	local name = BeastRegistry.get(entry.species).name

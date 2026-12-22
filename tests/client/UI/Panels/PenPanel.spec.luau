@@ -75,6 +75,16 @@ describe("PenPanel", function()
 	end)
 end)
 
+describe("PenPanel column", function()
+	it("keeps the pen space, the chosen beast and its sale button inside the column", function()
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+
+		local column = assert(screen.instance:FindFirstChild("Detail", true), "expected the column")
+		expect(Probe.outside(column)).toEqual({})
+	end)
+end)
+
 describe("PenPanel sale", function()
 	it("sells only on a second press within 3 s", function()
 		pushState({ pen = PEN, penCapacity = 10 })

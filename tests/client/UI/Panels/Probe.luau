@@ -84,4 +84,23 @@ function Probe.isEnabled(root: Instance, name: string): boolean
 	return button.Selectable
 end
 
+-- The texts of `column` drawn, whole or in part, above or below it: a text that is there but that no
+-- player can read, or a button that no player can press.
+function Probe.outside(column: Instance): { string }
+	assert(column:IsA("GuiObject"), "expected a piece of the interface")
+	local top, bottom = column.AbsolutePosition.Y, column.AbsolutePosition.Y + column.AbsoluteSize.Y
+	local found, texts = {}, 0
+	for _, piece in column:GetDescendants() do
+		if piece:IsA("TextLabel") and piece.Text ~= "" then
+			texts += 1
+			local from = piece.AbsolutePosition.Y
+			if from < top or from + piece.AbsoluteSize.Y > bottom then
+				table.insert(found, piece.Text)
+			end
+		end
+	end
+	assert(texts > 0, "expected the column to hold texts")
+	return found
+end
+
 return Probe

@@ -69,6 +69,13 @@ describe("RebirthPanel requirements", function()
 		expect(Probe.shows(screen.instance, "Treadmill level 1")).toBe(true)
 	end)
 
+	it("keeps what is lost and what is kept inside its column", function()
+		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
+
+		local column = assert(screen.instance:FindFirstChild("Lists", true), "expected the column")
+		expect(Probe.outside(column)).toEqual({})
+	end)
+
 	it("lists what is lost and what is kept", function()
 		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
 

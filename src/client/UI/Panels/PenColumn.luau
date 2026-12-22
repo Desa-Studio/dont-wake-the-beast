@@ -12,7 +12,6 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local PanelWindow = require(script.Parent.PanelWindow)
 
-local COLORS = Theme.Colors
 local SIZES = Theme.Sizes
 local PANELS = Theme.Panels
 local CAPTION = "Pen space"
@@ -30,29 +29,16 @@ export type Column = {
 
 local PenColumn = {}
 
--- The panel of the column: dark glass with studs and a light inner line, like a slot.
+-- The panel of the column at the right of `body`; returns the frame its content goes in.
 local function buildPanel(body: Frame): Frame
 	local panel = Layers.frame("Detail", body)
 	panel.AnchorPoint = Vector2.new(1, 0)
 	panel.Position = UDim2.new(1, -PANELS.Padding, 0, PANELS.Padding)
 	panel.Size = UDim2.new(0, PANELS.Detail, 1, -2 * PANELS.Padding)
-	panel.BackgroundTransparency = SIZES.Slot.Fade
-	panel.BackgroundColor3 = COLORS.Slot
-	Layers.corner(panel, SIZES.Window.Corner)
-	Layers.stroke(panel, COLORS.SlotStroke, SIZES.Slot.Stroke)
-	Layers.studs(panel, true)
-	Layers.line(panel, SIZES.Slot.Inset / 2, COLORS.SlotLine, SIZES.Slot.LineFade)
 	local list = Instance.new("UIListLayout")
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	list.Padding = UDim.new(0, PANELS.Gap)
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = panel
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, PANELS.Padding)
-	padding.PaddingLeft = UDim.new(0, PANELS.Gap)
-	padding.PaddingRight = UDim.new(0, PANELS.Gap)
-	padding.Parent = panel
-	return panel
+	return PanelWindow.column(panel, list, PANELS.Gap)
 end
 
 -- A label of `size` in the column, at `order` from the top, owned by `trove`.
