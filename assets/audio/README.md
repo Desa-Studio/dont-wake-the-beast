@@ -1,38 +1,85 @@
-# Sonidos del viaje
+# Sonidos del juego
 
-Audios gratuitos de la Creator Store de Roblox, o subidos por el equipo bajo el grupo Desa Studio.
-Sus identificadores viven en `Assets.Sounds` de `src/client/UI/Assets.luau`, el único archivo del
-juego que los nombra. `Controllers/Audio` los toca con la API de audio actual de Roblox: un
-`AudioPlayer` por sonido, conectado con un `Wire` a un `AudioDeviceOutput`.
+Audios gratuitos de la Creator Store de Roblox. Según D102 son de la cuenta `Roblox` o de sus socios
+con licencia (`ProSoundEffects`, `APMOfficial`); `Bump` es la excepción que D102 admite: el juego ya
+lo usaba. No se ha subido ninguno.
+
+- Los identificadores viven en `Assets.Sounds` de `src/client/UI/Assets.luau`, el único archivo del
+  juego que los nombra.
+- El volumen, el grupo y la espera de cada uno viven en `src/shared/Config/Sounds.luau`, con una fila
+  por identificador.
+- `Controllers/Audio` los toca con la API de audio actual de Roblox: un `AudioPlayer` por sonido, un
+  `Wire` al `AudioFader` de su grupo (`Music` o `Effects`) y otro al único `AudioDeviceOutput`.
+  `Controllers/Audio/Cues` dice cuándo suena cada uno.
 
 Mientras un identificador está vacío, ese sonido calla y `Audio` lo avisa una sola vez al
-arrancar (`[Audio] the sound <nombre> has no asset id yet`).
+arrancar (`[Audio] the sound <nombre> has no asset id yet`). Hoy no hay ninguno vacío.
 
-| Sonido | Cuándo suena | Identificador | Nombre en la tienda | Creador |
-|---|---|---|---|---|
-| `Bump` | Cada tropiezo del jugador (bache, piedra, embestida, salto) | 3765689841 | Cartoon Bonk (0,7 s) | Phantomazing |
-| `Tantrum` | Cada bestia cargada que escapa despierta | 9125475729 | Creature Vocal Spider Growl Belch Hiss Snarl (SFX) (1,4 s) | ProSoundEffects |
-| `Unlock` | El jugador compra un bioma | 9040476898 | Early Bird - Hit1 (2,6 s) | APMOfficial |
+| Sonido | Cuándo suena | Identificador | Nombre en la tienda | Creador | Dura |
+|---|---|---|---|---|---|
+| `Snore` (bucle) | La bestia dormida más cercana, a menos de 40 studs; más fuerte cuanto más cerca | 9114663565 | Gross Snoring Cu Breathing Inhale Exhale 2 (SFX) | ProSoundEffects | 5,6 s |
+| `Restless` | Una bestia cargada pasa de dormida a inquieta | 9125596077 | Growls Tiny Creature Cartoon Various Version (SFX) | ProSoundEffects | 0,9 s |
+| `Bump` | Cada tropiezo del jugador (bache, piedra, embestida, salto) | 3765689841 | Cartoon Bonk | Phantomazing | 0,7 s |
+| `Tantrum` | Una bestia cargada escapa despierta: la del jugador, o una cerca de la cámara | 9125475729 | Creature Vocal Spider Growl Belch Hiss Snarl (SFX) | ProSoundEffects | 1,4 s |
+| `Capture` | El jugador captura una bestia | 15675055424 | Roblox_UI_Cute_Pop | Roblox | 2,7 s (se oyen 0,2) |
+| `Deliver` | La bestia entra en el corral | 9040173538 | Teeny Tiny (sting) | APMOfficial | 2,9 s (se oyen 1,3) |
+| `Coins` | El jugador cobra en su placa, o vende en la puerta; una vez por visita | 127645268874265 | CoinTransfer_01 | Roblox | 1,7 s (se oyen 0,4) |
+| `CartOut` | El carro sale | 9116537308 | Metal Cart 1 (SFX) | ProSoundEffects | 2,6 s (empieza a los 0,4) |
+| `CartPark` | El carro queda aparcado | 9113769181 | Chair Drop 2 (SFX) | ProSoundEffects | 1,3 s |
+| `CageLow` | A la jaula le queda menos del 30 %; una vez por viaje | 9120826936 | Wood Cracks Multiple Variations 4 (SFX) | ProSoundEffects | 1,1 s |
+| `CartBreak` | El carro se rompe | 9120957493 | Wood Roof Crash 3 (SFX) | ProSoundEffects | 0,9 s |
+| `Treadmill` (bucle) | Mientras el jugador entrena | 9126137119 | Toy Projector Small Ratchety Plastic Motor T (SFX) | ProSoundEffects | 6,6 s |
+| `Upgrade` | Sube una mejora | 9116421639 | Magic Transformation 8 (SFX) | ProSoundEffects | 1,5 s (se oyen 0,3) |
+| `Rebirth` | El jugador renace | 1839894584 | Go for Gold (d) | APMOfficial | 4,9 s (se oyen 3,2) |
+| `Purchase` | Llega una compra | 17208380755 | Roblox GUI - Purchase | Roblox | 0,9 s |
+| `Rescue` | La segunda oportunidad salva la carga | 1839997962 | Right Answer | APMOfficial | 5,1 s (se oyen 1,7) |
+| `Reward` | El jugador cobra el premio de una colección | 9048777613 | Enchanted Butterflies - Hit2 | APMOfficial | 3,1 s (se oye 1) |
+| `Legendary` | Sale el aviso de una `Legendary` | 1841173394 | Magical (a) | APMOfficial | 5,6 s (se oyen 2,5) |
+| `Unlock` | El jugador compra un bioma | 9040476898 | Early Bird - Hit1 | APMOfficial | 2,6 s |
+| `Click` | El jugador pulsa un botón | 15675032796 | Roblox_UI_Small_Click | Roblox | 0,1 s |
+| `Refused` | El juego dice que no a algo | 15675062723 | Roblox_UI_Whistle_Low | Roblox | 0,3 s |
+| `Music` (bucle) | Siempre | 9040170935 | Play in the Garden (b) | APMOfficial | 132 s |
+
+## Volumen y ganancia
+
+Las grabaciones no vienen igual de fuertes: entre la más floja y la más fuerte hay unos 20 dB. Por eso
+cada fila de `Config/Sounds` tiene dos números, y suena a su producto:
+
+- `Volume`: cuánto importa el sonido en el juego. Es el de la ficha de R001-T091.
+- `Gain`: lo que iguala esa grabación con las demás.
+
+`Gain` se midió con `AudioPlayer:GetWaveformAsync` en un Studio local: lleva los 0,2 s más fuertes de
+cada audio a un nivel parecido, sin que el pico sature. Es una medida, no un oído: si algo suena
+fuerte o flojo, se toca `Gain`. Al cambiar un identificador hay que medir otra vez.
 
 ## Cómo elegir uno
 
-1. Buscar en la Creator Store con la herramienta `search_asset` del MCP de Roblox Studio
-   (`assetType = Audio`, `priceFilter = free`, duración corta): para `Bump`, un golpe cómico de
-   menos de 2 s; para `Tantrum`, una rabieta o un gruñido cómico de menos de 4 s.
-2. Comprobar en Studio con `insert_asset` que suena y que no es de un creador con nombre de marca.
-3. Anotar aquí el identificador, el nombre en la tienda y el creador, y ponerlo en
-   `Assets.Sounds`.
+1. Buscar en Studio con `AssetService:SearchAudioAsync` (`AudioSubType` es `SoundEffect` para los
+   efectos, `Artist` es `Pro Sound Effects` o `Roblox`), o con la herramienta `search_asset` del MCP de
+   Roblox Studio (`assetType = Audio`, `priceFilter = free`).
+2. Quedarse solo con los de la cuenta `Roblox` o de sus socios con licencia.
+3. Comprobar en un Studio local que carga y suena (`IsReady`, `TimeLength`, `IsPlaying`) y medir su
+   ganancia.
+4. Anotarlo aquí, en `Assets.Sounds` y en `Config/Sounds`: una prueba pide que las dos tablas tengan
+   los mismos nombres.
 
-Si ninguno sirve y hay que subir un audio propio, la subida la confirma el usuario en el chat
-antes de hacerla.
+Si ninguno sirve, el identificador queda vacío y se anota aquí. Subir un audio propio lo confirma el
+usuario en el chat antes de hacerlo.
 
 ## Estado
 
-El 2026-12-13 (R001-T032) no había ningún Studio conectado al MCP mientras se hacía la tarea:
-los dos identificadores quedan vacíos y el juego calla esos sonidos hasta que alguien los elija.
+El 2026-12-22 (R001-T091) se eligieron todos menos `Bump`, `Tantrum` y `Unlock`, que ya estaban. Se
+eligieron por nombre, creador, duración, categoría y forma de onda: **quien los eligió no puede
+oírlos**. Todos cargan y arrancan en un Studio local. Falta que una persona los oiga; de más a menos
+dudoso:
 
-El 2026-12-13, después de R001-T032, se eligieron los dos con `search_asset` (gratis, cortos) y se
-comprobó en Studio con `insert_asset` que cargan (`IsLoaded`, 0,73 s y 1,39 s).
+1. `Snore`: el nombre dice «gross»; puede sonar a persona y no a bestia, o dar asco.
+2. `Music`: ¿cansa a los cinco minutos? ¿Se nota la vuelta a empezar?
+3. `Treadmill`: el traqueteo de un motor de juguete en bucle puede molestar.
+4. `Tantrum`: antes casi no se oía y ahora suena cinco veces más fuerte.
+5. `CartOut`: tarda 0,4 s en empezar; puede parecer que llega tarde.
+6. `Restless`: ¿se entiende que la bestia se inquieta?
+7. `Rebirth` y `Capture`: ¿tienen gracia, o se quedan cortos?
 
-El 2026-12-22 (R001-T065) se eligió `Unlock` igual: gratis, corto y sin subir nada; carga en Studio
-(`IsReady`, 2,64 s) y suena al comprar `Swamp` en Play. Falta que una persona lo oiga y lo apruebe.
+Repuestos ya medidos, por si alguno no gusta: `Treadmill` 9112890980, `CartOut` 9119084817, `Capture`
+9113854388 (Comic Boinks 3) y `Rebirth` 1841185157 (Up the Swanee).

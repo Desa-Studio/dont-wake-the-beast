@@ -191,6 +191,8 @@ end
 -- Hover, press and focus of a button: its scale grows under the pointer or the gamepad focus,
 -- drops at once on a press and springs back on release.
 Motion.bindButton = Buttons.bind
+-- Fires each time a button that takes input is activated: Audio clicks with it.
+Motion.Tapped = Buttons.Tapped
 -- Replaces where Motion reads and writes the gamepad focus; GuiService until it is called.
 Motion.setSelection = Windows.setSelection
 -- Shows a window with a bounce from below and takes the gamepad focus into it.

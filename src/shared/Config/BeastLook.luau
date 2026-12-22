@@ -83,6 +83,8 @@ export type BeastLookConfig = {
 	-- How close to the camera another player's beast must get away for its tantrum to be heard;
 	-- the player always hears the one they lost.
 	read TantrumHearDistance: number,
+	-- How close to the player the nearest sleeping beast must lie for its snore to be heard.
+	read SnoreHearDistance: number,
 	-- How far above a loose beast its beacon floats, how it bobs there, its size on screen in px
 	-- and its color, also that of the outline of the beast it marks. Not gold: that is what a
 	-- Legendary and a Golden beast look like.
@@ -180,6 +182,7 @@ local BeastLook: BeastLookConfig = table.freeze({
 	TantrumSpread = 180,
 	TantrumColor = Color3.fromRGB(255, 96, 64),
 	TantrumHearDistance = 60,
+	SnoreHearDistance = 40,
 	BeaconHeight = 8,
 	BeaconBobStuds = 0.6,
 	BeaconBobSpeed = 4,
