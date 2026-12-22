@@ -57,11 +57,12 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   tardío, doble y fuera de orden). La revisión no encontró forma de perder ni duplicar una compra, pero sí dos
   agujeros alrededor, en arreglo: se podía fingir la compra de un pase, y un arranque fallido del servidor daba por
   entregadas compras pagadas.
-- **En marcha del sprint 6:** Second Chance (R001-T077), y sus botones con las flechas y textos del
-  tutorial (R001-T108).
+- **Second Chance, la parte del servidor** (R001-T077): en marcha.
+- **Botón de Second Chance y las indicaciones del tutorial** (R001-T108): flecha, rastro en el suelo y una frase corta por
+  paso. Integrados; en revisión. Vistos en teléfono, tableta y PC con datos preparados, todavía sin el servidor de verdad.
 - **Bestias abrazadas** en vez de flotando delante (R001-T113). Integradas; en revisión. De frente, una grande tapa casi
   toda la cara de un avatar delgado (D111).
-- **Pase VIP** (R001-T078): etiqueta dorada en el chat y +10 % de `Speed` y de monedas. Integrado; en revisión.
+- **Pase VIP** (R001-T078): etiqueta dorada en el chat y +10 % de `Speed` y de monedas. Integrado y aprobado.
 - **Cierre del sprint 5** (R001-T070). Jugado de principio a fin con teclado, ratón y toques, sin teletransportes: jugador
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Seis fallos arreglados (abajo), en revisión. No se puede cerrar del todo sin ti: faltan los ensayos en

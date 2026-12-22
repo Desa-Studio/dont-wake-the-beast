@@ -1823,5 +1823,7 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| En PC a 1920×1080, la frase del tutorial y los textos de la ventana de `Second Chance` se ven pequeños (capturas de R001-T108) | R001-T116 |
+| Llevando una bestia, la barra de sueño tapa parte de la flecha; con seis bestias en un teléfono, la ventana de `Second Chance` tapa barras (R001-T108) | R001-T116 |
 | Un pase que Roblox aún no ha confirmado enseña su precio a quien ya lo tiene (revisión de R001-T082) | R001-T122 |
 
