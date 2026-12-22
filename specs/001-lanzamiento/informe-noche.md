@@ -56,9 +56,12 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Tienda, parte del servidor** (R001-T076). Integrada y probada con compras simuladas (normal, cancelada, recibo
   tardío, doble y fuera de orden). La revisión no encontró forma de perder ni duplicar una compra, pero sí dos
   agujeros alrededor: se podía fingir la compra de un pase, y un arranque fallido del servidor daba por entregadas
-  compras pagadas. Los dos arreglados; quien los encontró los está volviendo a mirar.
+  compras pagadas. Los dos arreglados y aprobados. Un pase solo lo da Roblox al confirmarlo: cuánto tarda se sabrá con la
+  primera compra real, que hay que cronometrar en el lugar de pruebas.
 - **Second Chance, la parte del servidor** (R001-T077). Integrada y jugada con compras simuladas: a tiempo, caducada,
-  cerrada con la X y pagada tarde (queda guardada para el siguiente viaje). En revisión.
+  cerrada con la X y pagada tarde (queda guardada para el siguiente viaje). La
+  revisión encontró dos formas de no pagar, en arreglo. **Decidido por mí:** lo que se salva pagando aguanta hasta casa
+  (no baja de 15); antes, una Thundernap salvada lejos se volvía a perder a los 17 s, sin segunda oferta.
 - **Botón de Second Chance y las indicaciones del tutorial** (R001-T108): flecha, rastro en el suelo y una frase corta por
   paso. Integrados; en revisión. Vistos en teléfono, tableta y PC con datos preparados, todavía sin el servidor de verdad.
 - **Bestias abrazadas** en vez de flotando delante (R001-T113). Integradas y aprobadas. La que despierta
