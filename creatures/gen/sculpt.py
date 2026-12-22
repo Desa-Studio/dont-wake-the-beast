@@ -8,7 +8,6 @@ field at its centre is under zero.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -22,14 +21,21 @@ if TYPE_CHECKING:
 
 # How long the point of a crystal is, for each stud from its axis to one of its sides.
 CRYSTAL_POINT = 1.9
+# What is left of that at its end, as a share: sharper, the end would be cells joined to nothing.
+CRYSTAL_END = 0.33
+
+# How many points are measured at once: their numbers stay near the processor, and a big creature of
+# many volumes does not fill the memory.
+AT_ONCE = 1 << 16
 
 
 @dataclass(frozen=True)
 class Sculpt:
     # All three have the shape (nx, ny, nz).
     occ: np.ndarray  # bool: a brick is here
-    # int16: the index in `fiche.volumes` of the solid volume a brick belongs to: the last one of
-    # the fiche that holds its centre, or the nearest when only the melting put a brick there.
+    # int16: the index in `fiche.volumes` of the solid volume a brick belongs to, for the cells that
+    # hold one: the last one of the fiche that holds its centre, or the nearest when only the
+    # melting put a brick there.
     owner: np.ndarray
     paint: np.ndarray  # int16: the last painting volume that holds its centre, or -1
     origin: Vec3  # the point of the grid, in bricks, that is the fiche's origin
@@ -63,7 +69,7 @@ def _distance(volume: Volume, points: np.ndarray) -> np.ndarray:
 
 
 def _crystal(from_a: np.ndarray, along: np.ndarray, radius: float) -> np.ndarray:
-    """The distance to a crystal: six flat sides, `radius` from its axis, and six more to its point.
+    """The distance to a crystal: six flat sides, `radius` from its axis, and six more to its end.
 
     It is the greatest of the distances to its planes: right inside and at the surface, and short
     of it outside past an edge.
@@ -79,9 +85,9 @@ def _crystal(from_a: np.ndarray, along: np.ndarray, radius: float) -> np.ndarray
     out = (from_a @ np.outer(aside, np.cos(turns)) + from_a @ np.outer(other, np.sin(turns))).reshape(len(from_a), 6)
     out = out.max(axis=1)
     point = min(CRYSTAL_POINT * radius, length)  # how long the point is
-    slant = math.hypot(point, radius)
-    at_point = (out * point + (up - length) * radius) / slant
-    return np.maximum(np.maximum(out - radius, at_point), -up)
+    drop = radius * (1.0 - CRYSTAL_END)
+    at_point = ((out - radius) * point + (up - length + point) * drop) / math.hypot(point, drop)
+    return np.maximum(np.maximum(out - radius, at_point), np.maximum(-up, up - length))
 
 
 def _tapered(from_a: np.ndarray, along: np.ndarray, radius: float, tip: float) -> np.ndarray:
@@ -98,7 +104,8 @@ def _tapered(from_a: np.ndarray, along: np.ndarray, radius: float, tip: float) -
     side2 = length2 - drop * drop
     y = from_a @ along  # how far along the axis, times its length
     z = y - length2  # the same, from the second end
-    x2 = ((from_a * length2 - np.outer(y, along)) ** 2).sum(axis=1)  # the square of how far from the axis
+    # The square of how far from the axis.
+    x2 = np.maximum(length2 * (length2 * (from_a * from_a).sum(axis=1) - y * y), 0.0)
     y2, z2 = y * y * length2, z * z * length2
     slope = np.sign(drop) * drop * drop * x2
     at_tip = np.sqrt(x2 + z2) / length2 - tip
@@ -170,58 +177,99 @@ def _moves(fiche: Fiche, pose: dict[str, np.ndarray] | None) -> list[np.ndarray]
     return [np.asarray(pose.get(volume.bone, np.eye(4)), dtype=np.float64) for volume in fiche.volumes]
 
 
-def _shape(
-    fiche: Fiche, points: np.ndarray, moves: list[np.ndarray]
-) -> tuple[np.ndarray, list[tuple[int, np.ndarray]], Callable[[int], np.ndarray]]:
-    """The field of the creature at `points`, and what the bricks need to know besides it.
+class _Shape:
+    """The volumes of a fiche in a pose, to measure points against."""
 
-    Gives the field, the distance to each solid volume as (index in `fiche.volumes`, distances),
-    and a function that gives the distance to any one volume by its index. `sculpt` takes all
-    three from here and not from `field`, which would have it measure every solid volume twice.
-    """
-    homogeneous = np.concatenate([points, np.ones((len(points), 1))], axis=1)
-
-    def distance(index: int) -> np.ndarray:
-        # The points go to where the volume was written, which is the same as moving the volume.
-        local = (homogeneous @ np.linalg.inv(moves[index]).T)[:, :3]
-        return _distance(fiche.volumes[index], local)
-
-    total = None
-    solid: list[tuple[int, np.ndarray]] = []
-    for index, volume in enumerate(fiche.volumes):
-        if volume.cut or volume.paint:
-            continue
-        d = distance(index)
-        solid.append((index, d))
-        total = d if total is None else _melt(total, d, volume.blend)
-    if total is None:
-        raise ValueError(f"{fiche.id} has no solid volume")
-    if any(volume.lift > 0.0 for volume in fiche.volumes):
-        # A plate lifts the skin of what does not glow, as it is without any plate: two that
-        # overlap do not pile up. Its own shape says where it ends.
+    def __init__(self, fiche: Fiche, moves: list[np.ndarray]):
+        self.volumes = fiche.volumes
+        self.moves = moves
+        self.solid = [index for index, volume in enumerate(fiche.volumes) if not volume.cut and not volume.paint]
+        if not self.solid:
+            raise ValueError(f"{fiche.id} has no solid volume")
+        self._still = [np.array_equal(move, np.eye(4)) for move in moves]
+        # What a plate lifts the skin of: all but what glows.
         glows = {material.name for material in fiche.materials if material.glow}
-        skin = None
-        for index, d in solid:
-            volume = fiche.volumes[index]
-            if volume.material not in glows:
-                skin = d if skin is None else _melt(skin, d, volume.blend)
-        for index, volume in enumerate(fiche.volumes):
-            if volume.lift > 0.0 and skin is not None:
-                total = np.minimum(total, np.maximum(skin - volume.lift, distance(index)))
-    for index, volume in enumerate(fiche.volumes):
-        if volume.cut:
-            total = np.maximum(total, -distance(index))
-    return total, solid, distance
+        self._dull = [volume.material not in glows for volume in fiche.volumes]
+        self._lifts = any(volume.lift > 0.0 for volume in fiche.volumes)
+
+    def distance(self, index: int, points: np.ndarray) -> np.ndarray:
+        """How far each point is from one volume."""
+        if not self._still[index]:
+            # The points go to where the volume was written, which is the same as moving the volume.
+            homogeneous = np.concatenate([points, np.ones((len(points), 1))], axis=1)
+            points = (homogeneous @ np.linalg.inv(self.moves[index]).T)[:, :3]
+        return _distance(self.volumes[index], points)
+
+    def _joined(self, before: np.ndarray | None, index: int, points: np.ndarray) -> np.ndarray:
+        """The field `before` with one more solid volume, measured only where it may count."""
+        volume = self.volumes[index]
+        if before is None:
+            return self.distance(index, points)
+        if volume.shape != "capsule":
+            return _melt(before, self.distance(index, points), volume.blend)
+        # A capsule is no nearer than the ball that holds it, and one farther than its blend from
+        # what is there already changes nothing. A move that scales it stretches that distance.
+        centre, radius = _reach(volume)
+        centre = (self.moves[index] @ np.append(centre, 1.0))[:3]
+        scale = float(np.linalg.norm(self.moves[index][:3, :3], ord=2))
+        apart = np.sqrt(((points - centre) ** 2).sum(axis=1)) / scale - radius
+        near = np.flatnonzero(apart < before + volume.blend)
+        if len(near):
+            before = before.copy()
+            before[near] = _melt(before[near], self.distance(index, points[near]), volume.blend)
+        return before
+
+    def field(self, points: np.ndarray) -> np.ndarray:
+        """The field of the creature at some points."""
+        total = skin = None
+        for index in self.solid:
+            total = self._joined(total, index, points)
+            if self._lifts and self._dull[index]:
+                skin = self._joined(skin, index, points)
+        if skin is not None:
+            # A plate lifts the skin as it is without any plate: two that overlap do not pile up.
+            # Its own shape says where it ends.
+            for index, volume in enumerate(self.volumes):
+                if volume.lift > 0.0:
+                    total = np.minimum(total, np.maximum(skin - volume.lift, self.distance(index, points)))
+        for index, volume in enumerate(self.volumes):
+            if volume.cut:
+                total = np.maximum(total, -self.distance(index, points))
+        return total
+
+    def owners(self, points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """For each point, the solid volume it belongs to and the last painting one that holds it, or -1."""
+        owner = np.full(len(points), self.solid[0], dtype=np.int16)
+        held = np.zeros(len(points), dtype=bool)
+        nearest = np.full(len(points), np.inf)
+        for index in self.solid:
+            d = self.distance(index, points)
+            inside = d < 0
+            owner[inside | (~held & (d < nearest))] = index
+            held |= inside
+            nearest = np.minimum(nearest, d)
+        paint = np.full(len(points), -1, dtype=np.int16)
+        for index, volume in enumerate(self.volumes):
+            if volume.paint:
+                paint[self.distance(index, points) < 0] = index
+        return owner, paint
+
+
+def _parts(points: np.ndarray) -> list[np.ndarray]:
+    """The points in runs of at most AT_ONCE: every volume is measured on one before the next."""
+    return np.array_split(points, max(1, math.ceil(len(points) / AT_ONCE)))
 
 
 def field(fiche: Fiche, points: np.ndarray, pose: dict[str, np.ndarray] | None = None) -> np.ndarray:
     """How far each of `points`, an array (n, 3) in studs, is from the surface of the creature.
 
     Under zero inside it and over zero outside: its surface is where the field is zero. Paint
-    volumes do not count, as they add nothing, unless they lift the skin. `pose` moves each bone's volumes as in `sculpt`.
+    volumes do not count, as they add nothing, unless they lift the skin. `pose` moves each bone's
+    volumes as in `sculpt`.
     """
     points = np.asarray(points, dtype=np.float64)
-    return _shape(fiche, points, _moves(fiche, pose))[0]
+    shape = _Shape(fiche, _moves(fiche, pose))
+    return np.concatenate([shape.field(part) for part in _parts(points)])
 
 
 def sculpt(
@@ -244,13 +292,16 @@ def sculpt(
 
     low, high = np.full(3, np.inf), np.full(3, -np.inf)
     for volume, move in zip(fiche.volumes, moves):
-        if volume.name == ground:
+        if volume.name == ground or volume.lift > 0.0:
             continue
         centre, radius = _reach(volume)
         centre = (move @ np.append(centre, 1.0))[:3]
         # A move that scales the volume stretches its ball by at most the greatest of its scales.
         radius *= float(np.linalg.norm(move[:3, :3], ord=2))
         low, high = np.minimum(low, centre - radius), np.maximum(high, centre + radius)
+    # A plate adds nothing past the skin it lifts, however far its shape reaches.
+    lifted = max(volume.lift for volume in fiche.volumes)
+    low, high = low - lifted, high + lifted
     # Symmetric about x = 0, with a free brick on every side.
     half = math.ceil(max(abs(low[0]), abs(high[0])) / side) + 1
     first = [-half, math.floor(low[1] / side) - 1, math.floor(low[2] / side) - 1]
@@ -263,21 +314,20 @@ def sculpt(
 
     blank = Sculpt(np.zeros(shape, dtype=bool), None, None, origin, side, 0)
     points = centres(blank).reshape(-1, 3)
-    # The field that `field` gives, with its parts: who owns each brick comes from them.
-    total, solid, distance = _shape(fiche, points, moves)
+    measured = _Shape(fiche, moves)
+    full = np.concatenate([measured.field(part) for part in _parts(points)]) < 0
 
-    occ = (total < 0).reshape(shape)
+    occ = full.reshape(shape)
     kept = _largest(occ) if occ.any() and ground is None else occ
     removed = int(occ.sum() - kept.sum())
 
-    nearest = np.argmin(np.stack([d for _, d in solid]), axis=0)
-    owner = np.asarray([index for index, _ in solid], dtype=np.int16)[nearest]
-    for index, d in solid:
-        owner[d < 0] = index
+    # Only a cell that is there has an owner and a paint.
+    owner = np.full(len(points), measured.solid[0], dtype=np.int16)
     paint = np.full(len(points), -1, dtype=np.int16)
-    for index, volume in enumerate(fiche.volumes):
-        if volume.paint:
-            paint[distance(index) < 0] = index
+    if full.any():
+        found = [measured.owners(part) for part in _parts(points[full])]
+        owner[full] = np.concatenate([each for each, _ in found])
+        paint[full] = np.concatenate([each for _, each in found])
 
     return Sculpt(
         occ=kept,

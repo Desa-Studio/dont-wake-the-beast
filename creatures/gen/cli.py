@@ -32,6 +32,8 @@ ASSETS_FILE = "assets.json"
 COMMANDS = ("check", "silhouette", "preview", "mutations", "export", "approve", "luau")
 # Where the mutations of a creature are kept, in its folder of versions and in the approved one.
 MUTATIONS = "mutations"
+# How many mutations are built at once.
+WORKERS = 3
 # What a command that needs Blender may meet: it is not installed, or its run fails.
 BLENDER_ERRORS = (blender.BlenderNotFound, blender.BlenderFailed)
 
@@ -255,7 +257,7 @@ def _mutations(command: str, base: pipeline.Build, root: Path) -> str:
     creature = base.fiche.id
     if not base.fiche.mutations:
         raise Refused(f"{creature} has no mutations: write them in its fiche, in `[mutation.<Name>]`")
-    variants = pipeline.variants(base.fiche, base)
+    variants = pipeline.variants(base.fiche, base, WORKERS)
     out, approved = root / "out" / creature, root / "approved" / creature
     if command == "approve":
         return _approve_mutations(base, variants, out / MUTATIONS, approved)

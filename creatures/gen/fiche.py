@@ -563,7 +563,7 @@ def _mutation_materials(name: str, tables, base: tuple[Material, ...]) -> tuple[
     return tuple(found)
 
 
-def _growths(name: str, tables: list[dict], bones, materials, joints) -> tuple[Volume, ...]:
+def _growths(name: str, tables: list[dict], bones, materials, joints, cell: float) -> tuple[Volume, ...]:
     """What the recipe of a mutation grows at the places the fiche says."""
     recipe = recipes.RECIPES[name]
     found: list[Volume] = []
@@ -587,7 +587,7 @@ def _growths(name: str, tables: list[dict], bones, materials, joints) -> tuple[V
             size = _number(_need(table, "size", where), where + "size")
             if size <= 0:
                 raise FicheError(where + "size", f"must be greater than 0, got {size:g}")
-            parts = recipes.grown(name, label, at, toward, size)
+            parts = recipes.grown(name, label, at, toward, size, cell)
         parts = [part | hangs | {"material": recipe.material} for part in parts]
         made = _volumes(parts, bones, materials, joints, path=lambda _, where=where: where)
         found += [dataclasses.replace(volume, lift=lift) for volume in made]
@@ -595,7 +595,12 @@ def _growths(name: str, tables: list[dict], bones, materials, joints) -> tuple[V
 
 
 def _mutations(
-    tables, bones: tuple[Bone, ...], materials: tuple[Material, ...], joints: set[str] | None, glow_level: dict[str, float]
+    tables,
+    bones: tuple[Bone, ...],
+    materials: tuple[Material, ...],
+    joints: set[str] | None,
+    glow_level: dict[str, float],
+    cell: float,
 ) -> tuple[Mutation, ...]:
     """The mutations of the fiche: what the recipe of each does to this creature, and its own part."""
     for name in _table(tables, "mutation"):
@@ -611,7 +616,8 @@ def _mutations(
             _tables(table.get("volume", []), field + ".volume"),
             bones, turned, joints, path=lambda index, field=field: f"{field}.volume[{index}].",
         )  # fmt: skip
-        grown = _growths(name, _tables(table.get(recipe.grows, []), f"{field}.{recipe.grows}"), bones, turned, joints)
+        places = _tables(table.get(recipe.grows, []), f"{field}.{recipe.grows}")
+        grown = _growths(name, places, bones, turned, joints, cell)
         level = dict(glow_level)
         if recipe.glow_level is not None:
             level |= {bone.name: recipe.glow_level for bone in bones if bone.glow and bone.name != EYES}
@@ -709,12 +715,13 @@ def load(path: Path) -> Fiche:
             turns.append(turn)
         sleep_pose[bone] = (turns[0], turns[1], turns[2])
 
+    cell = max(size) / CELLS_LONG
     return Fiche(
         id=creature_id,
         name=name,
         plan=plan,
         triangles=triangles,
-        studs_per_brick=max(size) / CELLS_LONG,
+        studs_per_brick=cell,
         size=size,
         body=_vec3(_need(data, "body", ""), "body", positive=True),
         sleep=sleep,
@@ -727,5 +734,5 @@ def load(path: Path) -> Fiche:
         asleep=asleep,
         points_asleep=points_asleep,
         sleep_shift=sleep_shift,
-        mutations=_mutations(data.get("mutation", {}), bones, materials, joints, glow_level),
+        mutations=_mutations(data.get("mutation", {}), bones, materials, joints, glow_level, cell),
     )

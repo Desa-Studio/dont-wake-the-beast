@@ -10,8 +10,10 @@ from unittest import mock
 import numpy as np
 from PIL import Image
 
-from gen import blender, checks, fiche, pipeline, preview, recipes, reduce, sculpt, sheet
+from gen import asleep, blender, checks, fiche, pipeline, preview, recipes, reduce, sculpt, sheet
 from gen.mesh import Mesh
+
+from tests.test_blender import blender_available
 
 from .helpers import ASLEEP, VALID, as_mesh, fake_reduce, fiche_of, glowing, quadruped, vol
 
@@ -119,6 +121,14 @@ class Fiches(unittest.TestCase):
             self.assertGreater(len(grown), 2)
             self.assertEqual({(volume.shape, volume.bone, volume.asleep) for volume in grown}, {(shape, "Body", "Trunk")})
 
+    def test_smoke_is_no_thinner_than_the_grid_can_hold(self):
+        # Thinner, its tip is a cell joined to nothing: a big creature has big cells.
+        for cell, least in ((0.06, 0.051), (5.0, 0.0)):
+            smoke = recipes.grown("Shadow", "back", (0.0, 2.0, 0.0), (0.0, 1.0, 0.0), 1.0, cell)
+            self.assertGreaterEqual(min(volume["tip"] for volume in smoke), least)
+            # Nor does it get thicker than it starts, however big they are.
+            self.assertLess(max(volume["tip"] for volume in smoke), 0.25)
+
     def test_a_mutation_does_not_touch_what_the_base_glows_with(self):
         # Shadow has one light, whatever its species glows with, and it is lit in the game too.
         text = glowing("glow_level = 0.0", ASLEEP) + "\n[mutation.Shadow]\n[mutation.Golden]\n"
@@ -133,7 +143,7 @@ class Fiches(unittest.TestCase):
 class Shapes(unittest.TestCase):
     def test_a_crystal_has_flat_sides_and_ends_in_a_point(self):
         made = fiche_of([vol("shard", shape="crystal", a=(0.0, 0.0, 0.0), b=(0.0, 2.0, 0.0), radii=(0.5, 0.5, 0.5))])
-        points = np.array([[0.0, 1.0, 0.0], [0.0, 1.99, 0.0], [0.0, 2.01, 0.0], [0.4, 1.9, 0.0], [0.0, -0.01, 0.0], [0.7, 0.5, 0.0]])
+        points = np.array([[0.0, 1.0, 0.0], [0.0, 1.99, 0.0], [0.0, 2.01, 0.0], [0.4, 1.8, 0.0], [0.0, -0.01, 0.0], [0.7, 0.5, 0.0]])
         inside = sculpt.field(made, points) < 0
         self.assertEqual(inside.tolist(), [True, True, False, False, False, False])
         # Six flat sides: round the axis the surface is nearer in the middle of a side than at an edge.
@@ -141,6 +151,19 @@ class Shapes(unittest.TestCase):
         ring = np.stack([0.54 * np.cos(around), np.full(len(around), 0.5), 0.54 * np.sin(around)], axis=1)
         crossings = np.diff(np.append(sculpt.field(made, ring) < 0, (sculpt.field(made, ring) < 0)[0]).astype(int))
         self.assertEqual(int((crossings != 0).sum()), 12)
+
+    def test_the_field_is_the_same_however_it_is_measured(self):
+        # It leaves out the capsules far from a point: here they are all measured.
+        def whole(shape: sculpt._Shape) -> np.ndarray:
+            with mock.patch.object(sculpt, "_reach", return_value=(np.zeros(3), 1e6)):
+                return shape.field(points)
+
+        made = fiche.mutated(quadruped(THREE + PLATE), "Golden")
+        rigged, moves = asleep.rig(made), asleep.matrices(made)
+        points = np.random.default_rng(3).uniform(-2.0, 2.5, (4000, 3))
+        for each, pose in ((made, None), (rigged, moves)):
+            apart = whole(sculpt._Shape(each, sculpt._moves(each, pose))) - sculpt.field(each, points, pose)
+            self.assertLess(np.abs(apart).max(), 1e-9)
 
     def test_a_crystal_needs_its_two_ends(self):
         text = VALID + '\n[[volume]]\nname = "shard"\nbone = "Body"\nshape = "crystal"\na = [0.0, 1.0, 0.0]\nradii = [0.1, 0.1, 0.1]\nmaterial = "fur"\n'
@@ -155,6 +178,15 @@ class Shapes(unittest.TestCase):
         points = np.array([[0.0, 2.1, 0.0], [0.0, 2.3, 0.0], [1.1, 1.0, 0.0], [0.0, -0.1, 0.0]])
         self.assertEqual((sculpt.field(plain, points) < 0).tolist(), [False] * 4)
         self.assertEqual((sculpt.field(plated, points) < 0).tolist(), [True, False, False, False])
+
+    def test_a_plate_makes_the_grid_no_bigger_than_what_it_lifts(self):
+        # Its shape says where it ends, and may reach far past the body: there is nothing there.
+        ball = vol("ball")
+        wide = vol("plate", a=(0.0, 2.0, 0.0), radii=(5.0, 5.0, 5.0), paint=True, lift=0.3)
+        plain, plated = sculpt.sculpt(fiche_of([ball])), sculpt.sculpt(fiche_of([ball, wide]))
+        self.assertLessEqual(max(np.subtract(plated.occ.shape, plain.occ.shape)), 2 * 3)
+        tallest = [np.argwhere(made.occ)[:, 1].max() - made.origin[1] for made in (plain, plated)]
+        self.assertAlmostEqual((tallest[1] - tallest[0]) * plain.studs_per_brick, 0.3, delta=0.13)
 
     def test_a_plate_does_not_lift_what_glows(self):
         spark = vol("ball", material="spark")
@@ -193,6 +225,16 @@ class Tones(unittest.TestCase):
         up, down = reduce.toned(made, two).colors[[0, 3]].astype(int).sum(axis=1)
         self.assertGreater(up, down)
 
+    @unittest.skipUnless(blender_available(), "Blender is not installed")
+    def test_every_reduced_mesh_of_a_mutation_comes_in_its_tones(self):
+        made = fiche.mutated(quadruped(glowing(text=THREE)), "Crystal")
+        reduced = reduce.reduce(pipeline.build(made))
+        allowed = {tone for material in made.materials for tone in (material.tones or (material.main,))}
+        for built in (*reduced.pieces.values(), reduced.far_sleep, reduced.far_stand, reduced.sleep_body, reduced.sleep_glow):
+            seen = {tuple(int(v) for v in row) for row in np.unique(built.colors, axis=0)}
+            self.assertLessEqual(seen, allowed)
+        self.assertGreater(len(np.unique(reduced.sleep_body.colors, axis=0)), 3)
+
 
 class Variants(unittest.TestCase):
     @classmethod
@@ -210,6 +252,13 @@ class Variants(unittest.TestCase):
             self.assertGreater(built.lying.body.positions[:, 1].max(), 0.0)
         # What it grows it has asleep as well.
         self.assertGreater(self.variants["Crystal"].lying.grid.occ.sum(), self.base.lying.grid.occ.sum())
+
+    def test_building_them_at_once_builds_the_same(self):
+        at_once = pipeline.variants(self.fiche, self.base, workers=3)
+        self.assertEqual(
+            [(name, checks.identity(built)) for name, built in at_once.items()],
+            [(name, checks.identity(built)) for name, built in self.variants.items()],
+        )
 
     def test_the_animations_are_the_ones_of_the_base(self):
         for built in self.variants.values():

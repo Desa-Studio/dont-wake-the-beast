@@ -7,7 +7,7 @@ from unittest import mock
 
 from PIL import Image
 
-from gen import blender, preview, sheet
+from gen import blender, cli, preview, sheet
 
 from . import test_cli
 from .test_mutations import CLUSTER, HUMP
@@ -26,6 +26,10 @@ class Mutations(test_cli.Cli):
     def setUp(self):
         super().setUp()
         self.write(THREE)
+        # The small creature of the tests is built sooner than a process starts.
+        alone = mock.patch.object(cli, "WORKERS", 1)
+        alone.start()
+        self.addCleanup(alone.stop)
 
     def fake_sheet(self, base, variants, outdir, reduced, size=720, title=None):
         outdir.mkdir(parents=True, exist_ok=True)

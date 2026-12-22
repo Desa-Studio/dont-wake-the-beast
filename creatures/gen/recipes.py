@@ -99,12 +99,14 @@ _CRYSTALS = (
 _ROOT = 0.22
 # A wisp of smoke: tongues that start on the skin and wave as they thin out. For each one, how far
 # from the middle it starts and on which side, and how long it is, as in a cluster.
-_TONGUES = ((0.0, 0.0, 1.25), (0.28, 80.0, 0.75), (0.28, 250.0, 0.95))
-# Along a tongue: how far each stretch goes, how thick it ends and how much it goes back; against
-# the way it grows when it is under zero.
-_STRETCHES = ((0.26, 0.2, 0.9), (0.26, 0.16, 1.3), (0.26, 0.09, 0.0), (0.26, 0.03, 1.1))
-_TONGUE = 0.17  # how thick a tongue starts
-_THINNEST = 0.03  # studs
+_TONGUES = ((0.0, 0.0, 1.5), (0.34, 80.0, 0.8), (0.34, 250.0, 1.1))
+# Along a tongue: how far each stretch goes, how thick it ends, and how many degrees it leans to the
+# back of the creature from the way it grows. It swells, falls back and turns up again at the end.
+_STRETCHES = ((0.3, 0.19, 0.0), (0.24, 0.17, 58.0), (0.24, 0.1, 50.0), (0.3, 0.03, -14.0))
+_TONGUE = 0.14  # how thick a tongue starts
+# How thin smoke may be, in cells of the grid: thinner, its tip is a cell joined to nothing.
+_THINNEST = 0.85
+_THINNEST_STUDS = 0.03
 
 
 def lightness(color: RGB) -> float:
@@ -148,7 +150,7 @@ def _capsule(name: str, a: np.ndarray, b: np.ndarray, radius: float, tip: float)
     return {"name": name, "shape": "capsule", "a": a.tolist(), "b": b.tolist(), "radii": [radius] * 3, "tip": tip}
 
 
-def _cluster(name: str, at: np.ndarray, toward: np.ndarray, size: float) -> list[dict]:
+def _cluster(name: str, at: np.ndarray, toward: np.ndarray, size: float, cell: float) -> list[dict]:
     one, other = _frame(toward)
     found = []
     for index, (lean, side, long, thick, off) in enumerate(_CRYSTALS):
@@ -160,29 +162,34 @@ def _cluster(name: str, at: np.ndarray, toward: np.ndarray, size: float) -> list
     return found
 
 
-def _wisp(name: str, at: np.ndarray, toward: np.ndarray, size: float) -> list[dict]:
+def _wisp(name: str, at: np.ndarray, toward: np.ndarray, size: float, cell: float) -> list[dict]:
+    thinnest = max(_THINNEST * cell, _THINNEST_STUDS)
     one, other = _frame(toward)
-    # It curls to the back of the creature, which is where a thing that moves leaves its smoke.
-    back = np.array([0.0, 0.0, 1.0])
+    # It falls to the back of the creature, which is where a thing that moves leaves its smoke. What
+    # grows straight back, as at a heel, turns up.
+    behind = np.array([0.0, 0.0, 1.0]) if abs(toward[2]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    behind -= (behind @ toward) * toward
+    behind /= np.linalg.norm(behind)
     found = []
     for index, (off, side, long) in enumerate(_TONGUES):
         out = math.cos(math.radians(side)) * one + math.sin(math.radians(side)) * other
         foot = at + off * size * out - 0.12 * size * toward
         thick = _TONGUE * size * (0.5 + 0.4 * long)
-        for part, (share, thins, curl) in enumerate(_STRETCHES):
-            along = toward + curl * back + 0.2 * out
+        for part, (share, thins, lean) in enumerate(_STRETCHES):
+            along = math.cos(math.radians(lean)) * toward + math.sin(math.radians(lean)) * behind + 0.2 * out
             end = foot + share * long * size * along / np.linalg.norm(along)
-            tip = max(thins * size * (0.5 + 0.4 * long), _THINNEST)
+            tip = max(thins * size * (0.5 + 0.4 * long), min(thinnest, thick))
             found.append(_capsule(f"{name}_{index}_{part}", foot, end, thick, tip))
             foot, thick = end, tip
     return found
 
 
-def grown(name: str, label: str, at, toward, size: float) -> list[dict]:
+def grown(name: str, label: str, at, toward, size: float, cell: float) -> list[dict]:
     """The volumes, as a fiche writes them, that a mutation grows at a place of the skin.
 
-    `toward` is the way they grow. They still lack their bone, their joint and their material.
+    `toward` is the way they grow, and `cell` the side of a cell of the creature's grid. They still
+    lack their bone, their joint and their material.
     """
     way = np.asarray(toward, dtype=np.float64)
     build = {"cluster": _cluster, "wisp": _wisp}[RECIPES[name].grows]
-    return build(label, np.asarray(at, dtype=np.float64), way / np.linalg.norm(way), size)
+    return build(label, np.asarray(at, dtype=np.float64), way / np.linalg.norm(way), size, cell)
