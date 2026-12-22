@@ -83,14 +83,24 @@ end)
 describe("What opens a window", function()
 	it("opens once in a trip, and again in the next one", function()
 		local player, session = PenSteps.seeded(h, A, {})
-		local beastId = EscapeSteps.open(h, player, session)
-		ShopSteps.receipt(h, session, KEY, "r1")
-		CartSteps.untilAwake(h, session, 1)
-		EscapeSteps.settle(h)
-
-		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
-		expect(EscapeSteps.view(h, player)).toBeNil()
 		EscapeSteps.open(h, player, session)
+		ShopSteps.receipt(h, session, KEY, "r1")
+		ServerHarness.run(h, EscapeSteps.LONG_SECONDS)
+		expect(EscapeSteps.view(h, player)).toBeNil()
+
+		CartSteps.home(h, session)
+
+		expect(#h.ctx.Pen.entriesOf(session)).toBe(1)
+		EscapeSteps.open(h, player, session)
+	end)
+
+	it("opens for a mutated Common", function()
+		local player, session = PenSteps.seeded(h, A, {})
+
+		local beastId = EscapeSteps.wake(h, session, EscapeSteps.COMMON, "Golden")
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
+		expect(EscapeSteps.view(h, player) ~= nil).toBe(true)
 	end)
 
 	it("lets go at once when nothing is for sale", function()

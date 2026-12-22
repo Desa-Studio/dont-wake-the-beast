@@ -163,8 +163,9 @@ renacer → conseguir un carro → llegar más lejos.
    y aparece el botón `Second Chance`. Si lo pulsa, la ventana dura hasta que la compra se
    resuelve, con un máximo de 30 s.
 3. Con la compra confirmada dentro de la ventana, la carga vuelve a estar dormida con `Sleep` a
-   50 y, si hay carro, la jaula queda con 50 de vida.
-4. Al cerrarse la ventana sin compra, la carga queda suelta.
+   50 y, si hay carro, la jaula queda con 50 de vida. Hasta el final del viaje, la barra de esas
+   bestias no baja de 15 (D114).
+4. Al cerrarse la ventana sin compra, la carga queda suelta donde se abrió la ventana (D114).
 5. Un recibo que llega con la ventana ya cerrada se guarda en el perfil como un `Second Chance`.
    Se aplica solo, sin ventana, en el siguiente escape con una bestia `Rare` o superior o con
    mutación, y cuenta como el uso de ese viaje.

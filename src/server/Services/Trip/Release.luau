@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
@@ -41,9 +42,16 @@ function Release.forget(session: Session)
 	lastSeen[session] = nil
 end
 
--- Where a beast the player of `session` lets go lands: at the player, where the player was last
--- seen, or where the beast was.
-local function dropPoint(session: Session, beastId: string): Vector3
+-- Where a beast the player of `session` lets go lands: at `place` if that is on the map, at the
+-- player, where the player was last seen, or where the beast was.
+local function dropPoint(session: Session, beastId: string, place: Vector3?): Vector3
+	local bounds = ground.bounds
+	if
+		place
+		and WorldLayout.inRectangle({ x = place.X, z = place.Z }, bounds.center, bounds.size)
+	then
+		return place
+	end
 	local position = ctx.Movement.positionOf(session) or lastSeen[session]
 	local beast = ctx.Beasts.get(beastId)
 	return position or (if beast then beast.position else Vector3.zero)
@@ -64,9 +72,10 @@ local function flightOf(session: Session, at: Vector3): (Vector3, Beast.Flight)
 end
 
 -- Lets `beastId` go from the arms of `session`: asleep where the player is, or awake beside their
--- way. Returns false, and counts it, when Beasts refuses: the beast was no longer Carried.
-function Release.letGo(session: Session, beastId: string, awake: boolean): boolean
-	local at: Vector3, flight: Beast.Flight? = dropPoint(session, beastId), nil
+-- way; at `place` instead, if there is one. Returns false, and counts it, when Beasts refuses: the
+-- beast was no longer Carried.
+function Release.letGo(session: Session, beastId: string, awake: boolean, place: Vector3?): boolean
+	local at: Vector3, flight: Beast.Flight? = dropPoint(session, beastId, place), nil
 	if awake then
 		at, flight = flightOf(session, at)
 	end

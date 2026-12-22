@@ -1,7 +1,8 @@
 --!strict
 -- Escape: what keeps a cargo that is about to get away (decisions D89 and D90). A valuable one waits
 -- in the escape window while its player can buy a Second Chance; one saved before is spent at once;
--- and what the tutorial protects never wakes up. The only module that publishes the `escape` key.
+-- and neither what one saved nor what the tutorial protects wakes up again (D114). The only module
+-- that publishes the `escape` key.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
@@ -19,9 +20,9 @@ type Session = Context.Session
 -- What Trip does when a window opens over the cargo of a session: every Calm on it ends.
 export type Hooks = { read opened: (session: Session) -> () }
 
--- What one trip has; `isLost`: its window closed without a purchase.
-type Trip =
-	{ window: ShopTypes.EscapeView?, isUsed: boolean, isLost: boolean, isProtected: boolean }
+-- What one trip has; `isLost`: its window closed without a purchase. `place`: where the player was
+-- when the window opened, until the cargo is saved.
+type Trip = { window: ShopTypes.EscapeView?, isUsed: boolean, isLost: boolean, place: Vector3? }
 
 local KEY: ShopTypes.ProductKey = "SecondChance"
 -- What a player hears when one they had saved was spent; the shop tells of the ones just bought.
@@ -41,7 +42,7 @@ local function tripOf(session: Session): Trip
 	if known then
 		return known
 	end
-	local trip: Trip = { window = nil, isUsed = false, isLost = false, isProtected = false }
+	local trip: Trip = { window = nil, isUsed = false, isLost = false, place = nil }
 	trips[session] = trip
 	return trip
 end
@@ -59,25 +60,18 @@ local function lose(session: Session, trip: Trip)
 	setWindow(session, trip, nil)
 end
 
--- Puts the cargo of `session` back to sleep: the Second Chance of this trip.
+-- Puts the cargo of `session` back to sleep, for as long as it is carried: the Second Chance of this
+-- trip. A cart repaired since the window opened keeps its cage.
 local function save(session: Session, trip: Trip)
-	trip.isUsed = true
+	trip.isUsed, trip.place = true, nil
 	Meters.raiseTo(session, Config.SecondChanceSleep)
-	Cage.leaveAt(session, Config.SecondChanceCage)
+	Meters.keep(session, Config.ProtectedSleep)
+	if Cage.spent(session) then
+		Cage.leaveAt(session, Config.SecondChanceCage)
+	end
 	if trip.window then
 		setWindow(session, trip, nil)
 	end
-end
-
--- Stops the bars of a protected cargo when the lowest gets to ProtectedSleep, and lets them fall
--- again once a Calm raised it or the protection is off.
-local function keepAsleep(session: Session, trip: Trip)
-	local lowest = if trip.isProtected then Meters.lowest(session) else nil
-	local isLow = lowest ~= nil and lowest <= Config.ProtectedSleep
-	if isLow then
-		Meters.raiseTo(session, Config.ProtectedSleep)
-	end
-	Holds.hold(session, "protected", isLow)
 end
 
 -- Whether a Second Chance may save what `session` carries: valuable, the first of the trip, and of
@@ -102,6 +96,7 @@ local function open(session: Session, trip: Trip)
 	-- Before the bars stop: a Calm that ends unpaid takes what it held back (decision D59).
 	hooks.opened(session)
 	Cage.leaveAt(session, 0)
+	trip.place = ctx.Movement.positionOf(session)
 	local now = Meters.now()
 	local endsAt = now + Config.EscapeWindowSeconds
 	setWindow(session, trip, { openedAt = now, endsAt = endsAt, requested = false })
@@ -114,16 +109,10 @@ function Escape.init(context: Context.ServerContext, tripHooks: Hooks)
 end
 
 -- A bar in the arms of `session`, or the cage of its cart, is at 0. True when the cargo stays for
--- now: protected, saved by a Second Chance the player had, or waiting in the window.
+-- now: saved by a Second Chance the player had, or waiting in the window.
 function Escape.onEmpty(session: Session): boolean
 	local trip = tripOf(session)
-	if trip.isProtected then
-		keepAsleep(session, trip)
-		if Cage.spent(session) then
-			Cage.leaveAt(session, Config.SecondChanceCage)
-		end
-		return true
-	elseif trip.window then
+	if trip.window then
 		return true
 	end
 	local shop: Context.ShopService? = ctx.Shop
@@ -146,8 +135,23 @@ function Escape.isOpen(session: Session): boolean
 	return trip ~= nil and trip.window ~= nil
 end
 
--- Each check of Trip, before it reads the bars: keeps a protected cargo asleep and ends a window
--- whose time is over or a trip left without cargo.
+-- Whether what `session` carries gets away from the arms: no cart is out, or the one that is was
+-- repaired since the window of this cargo opened, and is no way to keep it without paying.
+function Escape.isInArms(session: Session): boolean
+	local trip = trips[session]
+	local isAtStake = trip ~= nil and (trip.window ~= nil or trip.isLost)
+	return not Cage.isOut(session) or (isAtStake and not Cage.spent(session))
+end
+
+-- Where the cargo of `session` is let go if nobody saves it: where its window opened, so that friends
+-- do not carry it home in turns. nil, where the player is, for a cargo without a window.
+function Escape.placeOf(session: Session): Vector3?
+	local trip = trips[session]
+	return if trip then trip.place else nil
+end
+
+-- Each check of Trip, before it reads the bars: ends a window whose time is over or a trip left
+-- without cargo.
 function Escape.check(session: Session)
 	local trip = trips[session]
 	if trip == nil then
@@ -158,7 +162,6 @@ function Escape.check(session: Session)
 	elseif trip.window and Meters.now() >= trip.window.endsAt then
 		lose(session, trip)
 	end
-	keepAsleep(session, trip)
 end
 
 -- Puts the cargo of `session` back to sleep if its window is open; false when it is not. Runs
@@ -198,12 +201,10 @@ function Escape.promptClosed(session: Session, key: string, isPurchased: boolean
 	end
 end
 
--- Turns on or off the protection of the cargo of `session`, which ends with the trip. Without
--- cargo there is no trip to protect.
+-- Turns on or off the protection of what `session` carries now: each beast keeps it until it
+-- leaves the arms.
 function Escape.protect(session: Session, on: boolean)
-	if Meters.count(session) > 0 then
-		tripOf(session).isProtected = on
-	end
+	Meters.keep(session, if on then Config.ProtectedSleep else nil)
 end
 
 -- The trip of `session` ended, however it did. Holds keeps its causes by session and not by trip:
@@ -214,7 +215,6 @@ function Escape.ended(session: Session)
 		return
 	end
 	trips[session] = nil
-	Holds.hold(session, "protected", false)
 	if trip.window then
 		setWindow(session, trip, nil)
 	end

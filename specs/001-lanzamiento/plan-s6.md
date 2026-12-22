@@ -965,15 +965,15 @@ con `true` (el botón de la tienda de Roblox), pide una lectura, como mucho una 
   de prueba en `Buy`, `Cancel`, `Late` y `Twice`, sin el botón (es de R001-T108)
 
 **Archivos:** crear `Rules/EscapeRules.luau`, `tests/shared/Rules/EscapeRules.spec.luau`,
-`tests/server/Services/Trip/{Window,WindowReceipts,WindowCart,Protection}.spec.luau`,
+`tests/server/Services/Trip/{Window,WindowReceipts,WindowCart,WindowRepair,Rescued,Protection}.spec.luau`,
 `tests/server/Services/Trip/EscapeSteps.luau` (pasos compartidos) y
 `tests/server/CrossCutting/TutorialTrip.spec.luau` (la prueba del tutorial con el `Trip` real, en su
 propio archivo porque R001-T079 cambiaba `Tutorial.spec.luau` a la vez); modificar una línea de
 `TutorialGoals.spec.luau` (la `Snorehorn` protegida ya solo se pierde al morir),
-`Services/Trip/{Escape,init,Meters,MeterViews,Calm,Cage}.luau` y `Services/Carts/init.luau`.
+`Services/Trip/{Escape,init,Meters,MeterViews,Calm,Cage,Release}.luau` y `Services/Carts/init.luau`.
 
 **Presupuesto:** `Meters.luau` (290) une `bump` y `drain` en un ayudante local antes de ganar
-`raiseTo` y `lowest`; `Escape.luau` ≤ 220; `Trip/init` ≤ 300.
+`raiseTo` y `keep`; `Escape.luau` ≤ 225; `Trip/init` ≤ 300.
 
 **Interfaces:**
 
@@ -982,9 +982,11 @@ type Cargo = { { read species: string, read mutation: Beast.Mutation? } }
 EscapeRules.isValuable(cargo: Cargo): boolean                    -- any Rare or better, or mutated
 EscapeRules.opensWindow(cargo: Cargo, usedThisTrip: boolean): boolean
 Meters.raiseTo(session: Session, value: number): ()              -- every bar below `value`, to it
-Meters.lowest(session: Session): number?                         -- nil without cargo
+Meters.keep(session: Session, floor: number?): ()                -- what is carried now stops there
 Escape.onEmpty(session: Session): boolean                        -- true: the cargo stays for now
 Escape.isOpen(session: Session): boolean
+Escape.isInArms(session: Session): boolean                       -- no cart, or one repaired meanwhile
+Escape.placeOf(session: Session): Vector3?                       -- where the window opened
 Escape.check(session: Session): ()                               -- each check of Trip: ends a window
 Escape.promptClosed(session: Session, key: string, isPurchased: boolean): ()  -- Shop.PromptClosed
 Escape.rescue(session: Session): boolean
@@ -994,8 +996,7 @@ Escape.ended(session: Session): ()                               -- the trip end
 
 **Reglas:**
 1. `onEmpty` se llama cuando una barra llega a 0 en brazos y cuando la jaula de un carro está a 0
-   (`Trip.holdsCage`, que `Carts.checkOne` consulta **antes** de `breakCart`). En este orden:
-   protegida → regla 6 y `true`; ventana abierta → `true`; tutorial sin terminar (D109:
+   (`Trip.holdsCage`, que `Carts.checkOne` consulta **antes** de `breakCart`). En este orden: ventana abierta → `true`; tutorial sin terminar (D109:
    `profile.tutorialStep < TutorialRules.STEPS`), carga sin valor o `used` → `false`;
    `shop.takeSecondChance` → salva en el acto, aviso `rescued`, `true`; producto no a la venta →
    `false`; si no, abre la ventana y `true`. Sin `ctx.Shop`, siempre `false`.
@@ -1006,7 +1007,8 @@ Escape.ended(session: Session): ()                               -- the trip end
 3. **Pedir:** `SecondChanceRequest` llama a `shop.prompt(session, "SecondChance")`; solo si abre el
    aviso, `requested = true` y `endsAt = openedAt + EscapeWindowMaxSeconds`.
 4. **Salvar** (`rescue`, desde la entrega del recibo o con uno guardado): `Meters.raiseTo(50)` (una
-   bestia dormida a 80 no pierde nada), con carro `Carts.setCage(session, 50)`, suelta la causa `escape`, borra `escape`, `used = true`.
+   bestia dormida a 80 no pierde nada), `Meters.keep(15)` sobre lo que va en la carga en ese momento (D114),
+   `Carts.setCage(session, 50)` solo si la jaula está a 0, suelta la causa `escape`, borra `escape`, `used = true`.
    Devuelve `false` si no hay ventana: entonces la compra se guarda.
 5. **Cerrar sin compra:** a la hora de `endsAt`, o en cuanto el aviso pedido se cierra sin compra
    (`Shop.PromptClosed` con `false`; con `true` se sigue esperando el recibo, y si este llegó antes ya no hay
@@ -1015,17 +1017,21 @@ Escape.ended(session: Session): ()                               -- the trip end
    carro, `holdsCage` pasa a `false` y `Carts` lo rompe. Morir, salir o `Trip.cancel` cierran la
    ventana sin salvar. `Trip.cancel` con la ventana abierta deja antes la jaula en `SecondChanceCage`:
    el carro queda entero (spec, «Viaje cancelado»), y a 0 se rompería en el fotograma siguiente.
-6. **Protección** (`setEscapeProtection`): mientras dura, si la barra más baja llega a
-   `ProtectedSleep` se queda ahí (`raiseTo(15)` y causa `protected`). Termina con el viaje.
+   Sin compra, la carga queda suelta donde se abrió la ventana, también al morir o salir con ella abierta;
+   si ese sitio está fuera del mapa, donde está el jugador (D114).
+6. **Protección** (`setEscapeProtection`): `Meters.keep(15)`. Cada bestia lleva su propio suelo y lo pierde al
+   salir de la carga; una cargada después no lo tiene.
 7. **Al terminar el viaje,** los tres sitios que disparan `TripEnded` pasan por una función local que
-   llama a `Escape.ended`. Suelta **siempre** las causas `escape` y `protected` (`Holds` es por sesión, no
+   llama a `Escape.ended`. Suelta **siempre** la causa `escape` (`Holds` es por sesión, no
    por viaje: una causa olvidada para la barra de la bestia siguiente), borra la clave `escape` y olvida
-   la ventana, `used` y la protección. Al salir el jugador se borra su estado.
+   la ventana, su sitio y `used`. Al salir el jugador se borra su estado.
 8. **Con el tutorial sin terminar** no se ofrece `Second Chance` con ninguna bestia, ni se gasta el
    guardado (D109).
 9. **Un carro que se rompe** dispara `BeastEscaped` por cada bestia que iba despierta en él, antes de
    `TripEnded` (revisión de R001-T080). Morir o salir, no.
 10. **La mejora `Cage`** comprada con la ventana abierta sube el máximo y no rellena una jaula a 0.
+11. **Un carro que vuelve reparado** con una ventana de los brazos abierta no salva la bestia: hasta que se
+    paga o se suelta, `Trip` la trata como en los brazos y no le quita vida a la jaula.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `EscapeRules.spec`: `it("opens for a Rare, an Epic and a Legendary")`; `it("opens for a mutated
@@ -1037,8 +1043,8 @@ Escape.ended(session: Session): ()                               -- the trip end
     hay `escape`, concedido); `it("waits up to 30 s once asked")` (a los 29,8 s sigue, a los 30,2 s
     suelta); `it("lets go at 5 s without a request")`; `it("lets go as soon as the prompt is
     cancelled")`; `it("saves a receipt that comes late and uses it on the next escape")`
-    (`secondChances` 1; siguiente `Rare` a 0: barra 50 sin ventana, 0 guardados, y el escape
-    siguiente del mismo viaje suelta); `it("lets go and saves the purchase of a player who leaves")`
+    (`secondChances` 1; siguiente `Rare` a 0: barra 50 sin ventana, 0 guardados, y ya no baja
+    de 15 en ese viaje); `it("lets go and saves the purchase of a player who leaves")`
     (sale con la ventana pedida, la bestia queda `Loose`; vuelve, llega el recibo: `secondChances` 1);
     `it("does nothing when the prompt closes after the receipt saved the beast")` (recibo y luego cierre con
     `true`: sigue `Carried` a 50 o menos, sin `escape` y con `secondChances` 0);
@@ -1050,6 +1056,9 @@ Escape.ended(session: Session): ()                               -- the trip end
     and every beast asleep")` (barras 0 y 80 → 50 y 80); `it("breaks the cart when the window closes")`; `it("leaves the cart whole when
     the trip is cancelled")` (jaula a 50 y carro sin romper dos ciclos después); `it("does not fill the
     cage on the own zone while it is open")`.
+  - `WindowRepair.spec`: carro reparado con la ventana de los brazos abierta, y luego cancelar, dejar pasar el
+    tiempo o pagar. `Rescued.spec`: lo salvado para en 15, una bestia cargada después no, y dónde queda suelto lo
+    que nadie pagó.
   - `Protection.spec`: `it("stops a protected bar at 15")`; `it("survives a pothole that would empty
     it")`; `it("ends with the trip")`; `it("lets the bar of the next beast fall")` (tras un viaje
     protegido).

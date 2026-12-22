@@ -54,7 +54,7 @@ export type TripApi<S> = {
 	read BeastEscaped: Signal<S, string>,
 	read TripStarted: Signal<S>,
 	read TripEnded: Signal<S, EndReason>,
-	-- While on, no bar of the cargo goes below Config/Trip.ProtectedSleep; it ends with the trip
+	-- While on, no bar of what is carried now goes below ProtectedSleep; it ends with the trip
 	-- (the first beast of the tutorial, decision D90).
 	read setEscapeProtection: (session: S, on: boolean) -> (),
 	-- Asked by Carts before it breaks a cart whose cage is at 0: true while its cargo may still be

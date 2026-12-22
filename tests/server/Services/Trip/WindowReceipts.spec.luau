@@ -54,9 +54,9 @@ describe("A Second Chance that was saved", function()
 		expect(EscapeSteps.stateOf(h, second)).toBe("Carried")
 		expect(CartSteps.bar(h, session, 1) > TripConfig.SecondChanceSleep - 2).toBe(true)
 		expect(ShopSteps.holdings(h, session).secondChances).toBe(0)
-		CartSteps.untilAwake(h, session, 1)
-		EscapeSteps.settle(h)
-		expect(EscapeSteps.stateOf(h, second)).toBe("Loose")
+		ServerHarness.run(h, EscapeSteps.LONG_SECONDS)
+		expect(CartSteps.bar(h, session, 1)).toBe(TripConfig.ProtectedSleep)
+		expect(EscapeSteps.stateOf(h, second)).toBe("Carried")
 		expect(ServerHarness.stateCount(h, player, "escape")).toBe(windows)
 		expect(ShopSteps.outcomes(h, player)).toEqual({
 			"SecondChance saved",

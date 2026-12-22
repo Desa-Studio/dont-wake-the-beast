@@ -7,6 +7,7 @@ local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -50,10 +51,16 @@ end
 
 -- A new sleeping beast of `species` next to the player of `session`, at their capture spot, and
 -- the player captures it. Returns its id.
-function CartSteps.capture(h: Harness, session: Session, species: string?): string
+function CartSteps.capture(
+	h: Harness,
+	session: Session,
+	species: string?,
+	mutation: Beast.Mutation?
+): string
 	local spot = CartSteps.spotOf(session.userId)
 	CartSteps.teleport(h, session, spot)
-	local beastId = h.ctx.Beasts.spawn(species or "meadow_common", spot + Vector3.new(0, 0, 2))
+	local beside = spot + Vector3.new(0, 0, 2)
+	local beastId = h.ctx.Beasts.spawn(species or "meadow_common", beside, mutation)
 	local args = { beastId = beastId }
 	assert(ServerHarness.act(h, session, "CaptureStart", args).ok, "expected a capture")
 	h.clock:advance(TripConfig.CaptureHoldSeconds)

@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -19,6 +20,8 @@ local EscapeSteps = {}
 
 EscapeSteps.RARE = "meadow_rare"
 EscapeSteps.COMMON = "meadow_common"
+-- Long enough for any bar to fall from full to 0.
+EscapeSteps.LONG_SECONDS = 70
 
 -- Lets one check of Trip pass, and what it published reach the client.
 function EscapeSteps.settle(h: Harness)
@@ -38,10 +41,21 @@ function EscapeSteps.stateOf(h: Harness, beastId: string): string
 	return assert(h.ctx.Beasts.get(beastId), "expected the beast").state
 end
 
+-- How far `beastId` is from `place`, on the ground.
+function EscapeSteps.distance(h: Harness, beastId: string, place: Vector3): number
+	local position = assert(h.ctx.Beasts.get(beastId), "expected the beast").position
+	return Vector3.new(position.X - place.X, 0, position.Z - place.Z).Magnitude
+end
+
 -- The player of `session`, with empty arms, captures a beast of `species` and carries it until its
 -- bar is at 0 and the server saw it. Returns its id.
-function EscapeSteps.wake(h: Harness, session: Session, species: string): string
-	local beastId = CartSteps.capture(h, session, species)
+function EscapeSteps.wake(
+	h: Harness,
+	session: Session,
+	species: string,
+	mutation: Beast.Mutation?
+): string
+	local beastId = CartSteps.capture(h, session, species, mutation)
 	-- After a delivery the zone holds the bars until a check sees the player out of it.
 	EscapeSteps.settle(h)
 	CartSteps.untilAwake(h, session, 1)

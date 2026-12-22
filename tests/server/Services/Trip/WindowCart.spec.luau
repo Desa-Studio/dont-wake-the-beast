@@ -146,6 +146,50 @@ describe("The cage while the window is open", function()
 	end)
 end)
 
+describe("The cargo of a cart with the window open", function()
+	it("takes no capture even with a free slot", function()
+		local player, session = CartSteps.enter(h, A)
+		CartSteps.capture(h, session, EscapeSteps.RARE)
+		CartSteps.untilAwake(h, session, 1)
+		EscapeSteps.emptyCage(h, session)
+		expect(EscapeSteps.view(h, player) ~= nil).toBe(true)
+		expect(h.ctx.Carts.slotsOf(session) - h.ctx.Trip.countOf(session)).toBe(1)
+		local near = { beastId = h.ctx.Beasts.spawn(EscapeSteps.COMMON, CartSteps.spotOf(A)) }
+
+		expect(ServerHarness.act(h, session, "CaptureStart", near).ok).toBe(false)
+
+		ShopSteps.receipt(h, session, KEY, "r1")
+		h.clock:advance(1)
+		expect(ServerHarness.act(h, session, "CaptureStart", near).ok).toBe(true)
+	end)
+
+	it("is lost when the player dies", function()
+		local player, _, awake, asleep = openCart()
+
+		ServerHarness.die(h, player)
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.stateOf(h, awake)).toBe("Loose")
+		expect(EscapeSteps.stateOf(h, asleep)).toBe("Loose")
+		expect(EscapeSteps.view(h, player)).toBeNil()
+		expect(heard).toEqual({ "lost" })
+	end)
+
+	it("is lost when the player leaves, and the purchase is saved", function()
+		local player, session, awake, asleep = openCart()
+		EscapeSteps.ask(h, session)
+
+		h.players:leave(player)
+
+		expect(EscapeSteps.stateOf(h, awake)).toBe("Loose")
+		expect(EscapeSteps.stateOf(h, asleep)).toBe("Loose")
+		expect(heard).toEqual({ "lost" })
+		local _, again = ServerHarness.enter(h, A, CartSteps.MEADOW)
+		ShopSteps.receipt(h, again, KEY, "r1")
+		expect(ShopSteps.holdings(h, again).secondChances).toBe(1)
+	end)
+end)
+
 -- What the review of R001-T080 found: these counted as lost and never as escaped.
 describe("The beasts that were awake in a cart", function()
 	it("escape when it breaks, and the ones asleep do not", function()
@@ -156,6 +200,19 @@ describe("The beasts that were awake in a cart", function()
 
 		expect(CartSteps.view(h, session).mode).toBe("broken")
 		expect(heard).toEqual({ awake, "lost" })
+	end)
+
+	it("escape once each when two were awake", function()
+		local _, session = CartSteps.enter(h, A, { rebirths = 4 })
+		local first = CartSteps.capture(h, session, EscapeSteps.COMMON)
+		local second = CartSteps.capture(h, session, EscapeSteps.COMMON)
+		CartSteps.untilAwake(h, session, 1)
+		CartSteps.untilAwake(h, session, 2)
+
+		EscapeSteps.emptyCage(h, session)
+
+		expect(CartSteps.view(h, session).mode).toBe("broken")
+		expect(heard).toEqual({ first, second, "lost" })
 	end)
 
 	it("do not count as escaped when their player dies", function()

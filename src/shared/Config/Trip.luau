@@ -68,7 +68,8 @@ export type TripConfig = {
 	-- What a Second Chance leaves, at least, in every sleep bar and in the cage of a cart.
 	read SecondChanceSleep: number,
 	read SecondChanceCage: number,
-	-- The bar of the first beast of the tutorial never goes below this (decision D90).
+	-- The bar of what the tutorial protects (decision D90), or of what a Second Chance saved (D114),
+	-- never goes below this.
 	read ProtectedSleep: number,
 }
 

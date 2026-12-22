@@ -9,14 +9,15 @@ local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
--- One carried beast: its bar, the drain it falls at when nothing holds it and the mood its model
--- shows.
+-- One carried beast: its bar, the drain it falls at when nothing holds it, the mood its model
+-- shows and the value its bar stops at, if it may not reach 0.
 export type Bar = {
 	id: string,
 	species: string,
 	state: TripTypes.SleepState,
 	baseRate: number,
 	mood: TripTypes.Mood,
+	floor: number?,
 }
 
 local MeterViews = {}
@@ -60,6 +61,11 @@ function MeterViews.belowMax(bars: { Bar }, now: number): boolean
 		end
 	end
 	return false
+end
+
+-- Whether `bar` is, at `now`, at or under the value it stops at.
+function MeterViews.isAtFloor(bar: Bar, now: number): boolean
+	return bar.floor ~= nil and SleepRules.meterAt(bar.state, now) <= bar.floor
 end
 
 -- The bar of `bars` that is lowest at `now`, the first of equals; nil without any.

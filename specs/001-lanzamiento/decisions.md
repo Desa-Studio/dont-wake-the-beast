@@ -1469,7 +1469,10 @@ precisa «Escape» de la spec.
   jaula de un carro no se rompe ni se rellena. Si el servidor cancela el viaje, la jaula queda a 50: el
   carro sigue entero, como pide la spec.
 - **Regla:** salvar sube a 50 las barras que estén por debajo; una bestia del carro dormida a 80 se
-  queda en 80. La spec dice «`Sleep` a 50», que en brazos es lo mismo.
+  queda en 80. La spec dice «`Sleep` a 50», que en brazos es lo mismo. Lo salvado ya no despierta en ese
+  viaje (D114).
+- **Regla:** sin compra, la carga queda suelta donde se abrió la ventana (D114), y un carro que vuelve
+  reparado mientras está abierta no la salva.
 - **Coste si es un error:** condiciones de `Trip/Escape.luau`, cada una con su prueba.
 
 ## D90 · El tutorial lo mueve el servidor con lo que ve
@@ -1802,3 +1805,19 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
   it.` y la flecha a la entrega. La meta del servidor no cambia.
 - **Coste si es un error:** cada regla es una condición o un número del cliente. El atajo de `Add a rebirth` pasó de
   `ButtonR1` a `ButtonR3`.
+
+## D114 · Lo que salva un Second Chance aguanta hasta el final del viaje
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Sale de jugar R001-T077 y de su revisión. Precisa
+D89 y extiende D90.
+
+- **Regla:** la barra de cada bestia que iba en la carga al salvarla no baja de 15 (`ProtectedSleep`), como en el
+  paso 5 del tutorial. Vale igual para un `Second Chance` guardado que se gasta solo.
+- **Regla:** solo esas bestias. Una cargada después baja como siempre, y si despierta y rompe el carro se
+  pierden todas: una compra no hace segura una ronda de capturas sin fin.
+- **Regla:** lo salvado aún se pierde al morir, al salir o si el carro se rompe.
+- **Regla:** una carga que nadie pagó queda suelta donde se abrió la ventana, también si el jugador muere o sale
+  con ella abierta. Si ese sitio está fuera del mapa, donde esté el jugador.
+- **Motivo:** a 50, una `Thundernap` duraba unos 17 s: comprada lejos de casa volvía a despertar y se perdía, ya
+  sin otra ventana. Y dos amigos podían llevarla a casa por turnos de 30 s sin pagar.
+- **Coste si es un error:** una línea de `Escape.save` y otra de `Escape.open`, con sus pruebas.

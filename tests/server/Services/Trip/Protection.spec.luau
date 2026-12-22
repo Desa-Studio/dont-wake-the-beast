@@ -21,8 +21,7 @@ local jest = JestGlobals.jest
 type Session = Context.Session
 
 local A = 8000000001
--- Long enough for any bar to fall from full to 0.
-local LONG_SECONDS = 70
+local LONG_SECONDS = EscapeSteps.LONG_SECONDS
 
 local h: ServerHarness.Harness
 
@@ -136,15 +135,18 @@ describe("The protection after the trip", function()
 end)
 
 describe("A protected cargo in a cart", function()
-	it("puts its beasts back to 15 and mends the cage", function()
+	it("puts its beasts back to 15 and takes no more from the cage", function()
 		local _, session = CartSteps.enter(h, A)
 		EscapeSteps.load(h, session, EscapeSteps.COMMON)
 		h.ctx.Trip.setEscapeProtection(session, true)
+		EscapeSteps.settle(h)
+		local cage = CartSteps.cage(h, session)
+		expect(cage > 0).toBe(true)
 
 		ServerHarness.run(h, LONG_SECONDS)
 
 		expect(CartSteps.view(h, session).mode).toBe("out")
-		expect(CartSteps.cage(h, session) > 0).toBe(true)
+		expect(CartSteps.cage(h, session)).toBe(cage)
 		expect(h.ctx.Trip.countOf(session)).toBe(2)
 	end)
 end)

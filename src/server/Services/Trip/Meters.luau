@@ -2,7 +2,7 @@
 -- Meters: what each player carries, in the order it was loaded, with the sleep bar of each beast.
 -- A bar is a function of server time (SleepRules, decision D53): it is rewritten only on events,
 -- and only then sent to its carrier's client. A bar stops while anything holds its cargo: the own
--- delivery zone or a Calm on it (decision D58); Holds keeps those causes.
+-- delivery zone or a Calm on it (decision D58); Holds keeps those causes. One with a floor stops there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
@@ -48,27 +48,28 @@ local function rateOf(cargo: Cargo, bar: Bar): number
 	return bar.baseRate * cargo.factor
 end
 
--- How many causes SleepRules.hold sees for the cargo of `session`: any, or none.
-local function holdsOf(session: Session): number
-	return if Holds.isHeld(session) then 1 else 0
-end
-
--- Stops every bar of `session`, or lets it fall again at its drain, as its cargo starts or stops
--- being held.
-local function applyHolds(session: Session)
-	local cargo = cargos[session]
-	if cargo == nil then
-		return
-	end
-	local now = Meters.now()
-	local holds = holdsOf(session)
+-- Stops, now, each bar of `session` while its cargo is held or it is at its floor, and lets the
+-- others fall at their drain. Returns whether any changed.
+local function settle(session: Session, cargo: Cargo): boolean
+	local now, isHeld = Meters.now(), Holds.isHeld(session)
 	local changed = false
 	for _, bar in cargo.bars do
 		local before = bar.state
-		bar.state = SleepRules.hold(before, now, rateOf(cargo, bar), holds)
+		local isLow = MeterViews.isAtFloor(bar, now)
+		if isLow and bar.floor and SleepRules.meterAt(before, now) < bar.floor then
+			bar.state = SleepRules.start(bar.floor, now, 0)
+		end
+		local holds = if isHeld or isLow then 1 else 0
+		bar.state = SleepRules.hold(bar.state, now, rateOf(cargo, bar), holds)
 		changed = changed or bar.state ~= before
 	end
-	if changed then
+	return changed
+end
+
+-- Settles the bars of `session` and tells its client if any changed.
+local function refresh(session: Session)
+	local cargo = cargos[session]
+	if cargo and settle(session, cargo) then
 		publish(session, cargo)
 	end
 end
@@ -76,7 +77,7 @@ end
 -- Stores the context. Must not yield.
 function Meters.init(context: ServerContext)
 	ctx = context
-	Holds.init({ now = Meters.now, changed = applyHolds })
+	Holds.init({ now = Meters.now, changed = refresh })
 end
 
 -- The time every bar is measured on: the clock the clients share (decision D53).
@@ -124,13 +125,10 @@ function Meters.add(session: Session, beastId: string, species: string, value: n
 	local baseRate = SleepRules.rateFor(BeastRegistry.get(species).sleepDrain, softGrip)
 	local state = SleepRules.start(value, now, baseRate * cargo.factor)
 	local mood = SleepRules.stateOf(state.value)
-	table.insert(cargo.bars, {
-		id = beastId,
-		species = species,
-		state = SleepRules.hold(state, now, baseRate * cargo.factor, holdsOf(session)),
-		baseRate = baseRate,
-		mood = mood,
-	})
+	local bar: Bar =
+		{ id = beastId, species = species, state = state, baseRate = baseRate, mood = mood }
+	table.insert(cargo.bars, bar)
+	settle(session, cargo)
 	ctx.Beasts.setMood(beastId, mood)
 	publish(session, cargo)
 end
@@ -160,7 +158,7 @@ function Meters.clear(session: Session): { string }
 end
 
 -- Takes from every bar of `session`, now, `loss` points and what its species' drain takes in
--- `seconds`. Never below 0.
+-- `seconds`. Never below 0, nor below the floor of the bar.
 local function take(session: Session, loss: number, seconds: number)
 	local cargo = cargos[session]
 	if cargo == nil or #cargo.bars == 0 then
@@ -170,6 +168,7 @@ local function take(session: Session, loss: number, seconds: number)
 	for _, bar in cargo.bars do
 		bar.state = SleepRules.bump(bar.state, now, loss + rateOf(cargo, bar) * seconds)
 	end
+	settle(session, cargo)
 	publish(session, cargo)
 end
 
@@ -196,15 +195,18 @@ function Meters.raiseTo(session: Session, value: number)
 		end
 	end
 	if cargo and changed then
+		settle(session, cargo)
 		publish(session, cargo)
 	end
 end
 
--- What the lowest bar of `session` holds now, or nil without cargo.
-function Meters.lowest(session: Session): number?
-	local now = Meters.now()
-	local bar = MeterViews.lowest(barsOf(session), now)
-	return if bar then SleepRules.meterAt(bar.state, now) else nil
+-- Stops at `floor`, from now on, the bar of each beast `session` carries now, and raises to it the
+-- ones below; nil lets them reach 0 again. A beast loaded later has none.
+function Meters.keep(session: Session, floor: number?)
+	for _, bar in barsOf(session) do
+		bar.floor = floor
+	end
+	refresh(session)
 end
 
 -- Whether any bar of `session` is below SleepMax now: something a Calm can raise.
@@ -218,6 +220,7 @@ function Meters.calm(session: Session)
 	local cargo, bar = cargos[session], MeterViews.lowest(barsOf(session), now)
 	if cargo and bar then
 		bar.state = SleepRules.calm(bar.state, now)
+		settle(session, cargo)
 		publish(session, cargo)
 	end
 end
@@ -230,11 +233,7 @@ function Meters.setFactor(session: Session, factor: number)
 		return
 	end
 	cargo.factor = factor
-	local now = Meters.now()
-	local holds = holdsOf(session)
-	for _, bar in cargo.bars do
-		bar.state = SleepRules.hold(bar.state, now, rateOf(cargo, bar), holds)
-	end
+	settle(session, cargo)
 	publish(session, cargo)
 end
 
@@ -264,14 +263,15 @@ function Meters.setZone(session: Session, inside: boolean)
 	Holds.hold(session, "zone", inside)
 end
 
--- Shows the mood of every bar of `session` that changed on its model, Awake included, and returns
--- the ids of the beasts whose bar is at 0, in cargo order: they are awake.
+-- Stops the bars of `session` that got to their floor, shows on its model each mood that changed,
+-- Awake included, and returns the ids of the beasts whose bar is at 0, in cargo order: awake.
 function Meters.update(session: Session): { string }
 	local cargo = cargos[session]
 	local awake = {}
 	if cargo == nil then
 		return awake
 	end
+	refresh(session)
 	local now = Meters.now()
 	for _, bar in cargo.bars do
 		local mood = SleepRules.stateOf(SleepRules.meterAt(bar.state, now))

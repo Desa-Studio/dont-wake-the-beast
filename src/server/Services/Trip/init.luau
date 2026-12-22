@@ -94,7 +94,8 @@ end
 -- The beast `beastId` woke up in the arms of `session`: it gets away, awake, beside their way.
 -- A beast that was no longer Carried leaves the arms without an escape.
 local function escape(session: Session, beastId: string)
-	if not Meters.remove(session, beastId) or not Release.letGo(session, beastId, true) then
+	local place = Escape.placeOf(session)
+	if not Meters.remove(session, beastId) or not Release.letGo(session, beastId, true, place) then
 		return
 	end
 	beastEscaped:Fire(session, beastId)
@@ -117,7 +118,7 @@ local function check()
 		Release.saw(session, position)
 		Escape.check(session)
 		local awake = Meters.update(session)
-		if Cage.isOut(session) then
+		if not Escape.isInArms(session) then
 			Cage.check(session, awake)
 		elseif #awake > 0 and not Escape.onEmpty(session) then
 			for _, beastId in awake do
@@ -138,23 +139,22 @@ local function bumped(session: Session, kind: TripTypes.Hazard)
 	end
 	local reduction = if Cage.isOut(session) then ctx.Upgrades.effect(session, "Suspension") else 0
 	Meters.bump(session, HazardRules.loss(kind, ctx.Movement.isSprinting(session), reduction))
-	Escape.check(session)
 	local notice: TripTypes.Notice = { kind = "bump", hazard = kind }
 	ctx.deps.net.sendNotice(session.player, notice)
 end
 
--- Leaves what `session` carries where its player is, loose, and ends that trip as lost. The
--- player cannot catch it again. An awake beast runs, unless the player left; from a broken cart it
--- counts as an escape.
+-- Leaves what `session` carries, loose, where its player is or where its escape window opened, and
+-- ends that trip as lost. The player cannot catch it again. An awake beast runs, unless the player
+-- left; from a broken cart it counts as an escape.
 local function dropAll(session: Session, cause: "broken" | "died" | "left")
 	local awake: { [string]: boolean } = {}
 	for _, beastId in Meters.ids(session) do
 		awake[beastId] = cause ~= "left" and Meters.isAwake(session, beastId)
 	end
 	Cage.forget(session)
-	local dropped = false
+	local place, dropped = Escape.placeOf(session), false
 	for _, beastId in Meters.clear(session) do
-		if Release.letGo(session, beastId, awake[beastId]) then
+		if Release.letGo(session, beastId, awake[beastId], place) then
 			dropped = true
 			if cause == "broken" and awake[beastId] then
 				beastEscaped:Fire(session, beastId)
