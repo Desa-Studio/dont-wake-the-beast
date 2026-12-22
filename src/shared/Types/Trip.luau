@@ -64,6 +64,10 @@ export type TripApi<S> = {
 	read rescue: (session: S) -> boolean,
 	-- Fills the Calm charges; false when they are all there already.
 	read refillCalm: (session: S) -> boolean,
+	-- Only for DevTools: loads that wild beast and delivers it, through every check and signal of a
+	-- capture and of a delivery, from wherever the player is. False, and nothing changes, when the
+	-- player carries, has the escape window open, has a full pen or could not capture that beast.
+	read bringHome: (session: S, beastId: string) -> boolean,
 }
 
 return {}
