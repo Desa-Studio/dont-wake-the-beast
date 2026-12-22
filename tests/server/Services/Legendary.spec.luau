@@ -174,3 +174,21 @@ describe("Legendary and the players", function()
 		expect(toldTo(late)).toEqual(viewOf(id))
 	end)
 end)
+
+describe("Legendary among the obstacles", function()
+	it("never comes inside a rock nor on the run of a wild beast", function()
+		local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+		local seed = SpawnRules.seedOf(h.ctx.deps)
+		for _ = 1, 200 do
+			local beastId = spawnNow()
+			local at = beast(beastId).position
+			local blocked =
+				SpawnRules.blocked(seed, BeastRegistry.get(beast(beastId).species).biome)
+			for _, zone in blocked do
+				expect(WorldLayout.inRectangle({ x = at.X, z = at.Z }, zone.center, zone.size)).toBe(
+					false
+				)
+			end
+		end
+	end)
+end)

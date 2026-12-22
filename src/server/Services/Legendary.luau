@@ -89,7 +89,9 @@ function Legendary.spawnNow(): string?
 	if species == nil then
 		return nil
 	end
-	local point = SpawnRules.drawIn(rng, biome, Config.From, Config.To)
+	local blocked = SpawnRules.blocked(SpawnRules.seedOf(ctx.deps), biome)
+	local band = { from = Config.From, to = Config.To }
+	local point = SpawnRules.drawClear(rng, biome, band, blocked)
 	local position = Vector3.new(point.x, 0, point.z)
 	local beastId = ctx.Beasts.spawn(species, position, SpawnRules.rollMutation(rng))
 	-- Beasts knows how high a beast lies on the ground.
