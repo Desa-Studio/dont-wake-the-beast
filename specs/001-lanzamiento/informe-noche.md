@@ -67,7 +67,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Seis fallos arreglados (abajo), en revisión. No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
-- **Cimientos del sprint 7** (R001-T087): colección, tamaños, ajustes y perfil versión 6. Empezados.
+- **Cimientos del sprint 7** (R001-T087): colección, tamaños, ajustes y perfil versión 6. La
+  primera de tres entregas, con el guardado nuevo, está integrada y aprobada: ningún guardado antiguo pierde nada.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
   láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
 
