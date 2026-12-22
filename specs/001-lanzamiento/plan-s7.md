@@ -442,8 +442,11 @@ está plegado (teléfono), `Menu` enfoca igual el primer botón, y las cifras ab
 - [x] **Paso 4: commit** `docs(001): plan detallado del sprint 7 (R001-T085)`.
 - [x] **Paso 5:** revisión con contexto limpio (19 importantes, 14 menores) y sus correcciones: commit
   `docs(001): el plan del sprint 7, corregido tras su revisión (R001-T085)`.
-- [ ] **Paso 6:** subir el plan a Linear (hito `001·S7`): DESA-328 y siguientes, y trece issues nuevas,
-  R001-T110 a R001-T122. Anotar sus identificadores en `plan.md`.
+- [x] **Paso 6:** subir el plan a Linear (hito `001·S7`), 2026-12-22, sin asignar: T085 = DESA-328, T086 =
+  329, T087 = 330, T088 = 331, T089 = 332, T090 = 333, T091 = 336, T092 = 338, T093 = 339, T094 = 334,
+  T095 = 335, T096 = 337, T097 = 340, T098 = 341; nuevas, T110 = 414, T111 = 415, T112 = 416, T113 = 417,
+  T114 = 411, T115 = 419, T116 = 422, T117 = 418, T118 = 412, T119 = 413, T120 = 420, T121 = 421, T122 =
+  423. DESA-328 en In Progress hasta el paso 8; el resto, en Backlog, salvo lo que ya se construye.
 - [ ] **Paso 7:** al cerrar R001-T084, comparar «Contexto» y las firmas con el código y corregir el plan.
 - [ ] **Paso 8:** el equipo lee el plan. **Pendiente: solo pueden hacerlo ellos.**
 

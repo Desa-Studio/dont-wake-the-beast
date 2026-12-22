@@ -23,7 +23,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   las escenas se montaron con un guion, no en un viaje jugado. La revisión pidió tres arreglos, en curso.
 - **Guardas al publicar** (R001-T118): publicar se niega si el proyecto lleva pruebas dentro, permite ejecutar
   código suelto o, en producción, si a un producto le falta su identificador. No se publicó nada.
-- **Plan del sprint 7** (R001-T085): escrito y revisado; corrigiéndose.
+- **Plan del sprint 7** (R001-T085): escrito, revisado, corregido y subido a Linear (DESA-328 a DESA-341 y
+  DESA-411 a DESA-423).
 - **Plan del sprint 6** (R001-T071): escrito, revisado, corregido y subido a Linear (DESA-314 a DESA-327,
   DESA-409 y DESA-410).
 
