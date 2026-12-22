@@ -13,12 +13,19 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Bestia Legendary** (R001-T067). Aparece una cada 10 a 15 minutos y un cartel dorado lo anuncia a todos.
   Puerta completa con 1.241 pruebas, revisión en verde y cartel visto en Studio en teléfono, tableta y
   PC. **El cartel aún no sale en el juego real:** le falta la pieza de la compra de biomas (R001-T065).
-- **Plan del sprint 6** (R001-T071): escrito y subido a Linear (DESA-314 a DESA-327, DESA-409 y DESA-410).
+- **Canyon** (R001-T066) y **carros cuarto y quinto** (R001-T068). Tercer bioma con 24 rocas, barro, cuatro
+  bestias salvajes que embisten y sus cuatro especies. Jugado en Studio con un cliente: choque con roca,
+  embestida y barro con carga. Puerta completa con 1.272 pruebas; revisión en curso.
+- **Plan del sprint 6** (R001-T071): escrito, revisado, corregido y subido a Linear (DESA-314 a DESA-327,
+  DESA-409 y DESA-410).
 
 ## A medias
 
-- Interfaz del carro, barreras y panel de biomas (R001-T064); Canyon y carros 4 y 5 (R001-T066, T068).
-- Revisión del plan del sprint 6 y escritura del plan del sprint 7 (R001-T085).
+- Interfaz del carro, barreras y panel de biomas (R001-T064).
+- Aspecto de los biomas, las especies sin modelo y los carros (R001-T069): hoy el suelo es liso, las rocas
+  son cubos y las especies nuevas, bloques verdes iguales.
+- Plan del sprint 7 (R001-T085).
+- Dandy Dozer en low poly (R002-T045), para que la juzgues a color.
 
 ## Lo que decidí por ti
 
@@ -33,6 +40,11 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Fallos encontrados
 
+- **El quinto carro no se podía mover** y el segundo y el tercero iban lentos, por su peso físico. Arreglado:
+  todos pesan como el primero.
+- **La Legendary podía aparecer dentro de una roca** de Canyon. Arreglado, con prueba.
+- **El plan de la tienda cobraba sin dar nada** en un caso raro (una mejora de `Speed` ya comprada). Corregido
+  en el plan antes de programarlo.
 - **En brazos, la bestia flota** delante del jugador, sin que las manos la toquen (todas las especies).
 - **Los ojos** de la Snoozer y la Snorehorn se queman a amarillo limón de cerca.
 - **El resalte amarillo** de una bestia suelta que puedes atrapar tiñe todo su cuerpo.
