@@ -83,7 +83,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## A medias
 
-- **Cierre del sprint 6** (R001-T084): un agente juega el tutorial, la tienda y los rescates de principio a fin.
+- **Cierre del sprint 6** (R001-T084). Jugado entero con teclas y toques de verdad: el tutorial en teléfono (2 min 49 s) y en PC
+  (3 min 29 s), los 13 productos con compras simuladas, los cinco casos de Second Chance, carro, corral lleno y renacer. 73
+  capturas. Dos fallos arreglados (abajo). No se cierra sin ti: faltan una compra real, el lugar de pruebas y un teléfono.
 - **Cierre del sprint 5** (R001-T070). Jugado de principio a fin con teclado, ratón y toques, sin teletransportes: jugador
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
@@ -117,6 +119,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Una bestia dormida frenaba el carro como un ancla.** Arreglado: el carro la atraviesa; andando se la rodea.
 - **Un solo toque vendía una Legendary** con el corral lleno. Ahora pide confirmar.
 - **El carro se enganchaba** en los escalones de la plaza, y al morir reaparecía dentro de tu caminadora. Arreglado.
+- **El carro se enganchaba en tu propia caminadora y en el letrero de la parcela:** solo se salía por dos de seis caminos.
+  Arreglado. **`Calm` se ponía en rojo** durante la oferta de Second Chance, cuando no sirve. Arreglado: se apaga.
 - **La pila de monedas tapaba su número,** y el botón de confirmar un renacimiento caía fuera de un teléfono bajo.
   Arreglado. Un doble toque ya no vende bestias ni confirma un renacimiento.
 - **Sin arreglar todavía** (repartido en el plan del sprint 7):
@@ -176,5 +180,4 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Siguiente paso
 
-Terminar de jugar el cierre del sprint 6 (R001-T084) y seguir con
-el sprint 7. Última puerta completa de la rama: 1.992 pruebas en verde.
+Seguir con el sprint 7. Última puerta completa de la rama: 2.088 pruebas en verde.

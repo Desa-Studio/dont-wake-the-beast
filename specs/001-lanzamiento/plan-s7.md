@@ -1838,6 +1838,14 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| En la caminadora del tutorial nada dice cuánto falta ni que hay que pulsar `Stop`: es donde se pierde un niño de 10 años (R001-T084) | R001-T116 |
+| La marca de peso se dibuja debajo de `Gallery`, los contadores y la oferta de `Second Chance` (R001-T084) | R001-T116 |
+| En PC, «Hold Capture…» no dice la tecla `E` (R001-T084) | R001-T092 |
+| Los paneles son translúcidos y dejan ver los botones del HUD: en teléfono `Take cart` se mezcla con los nombres de `My Pen` y con `Treadmill level` de `Rebirth` (`capturas/t084/corral-667x375`, `renacer-667x375`). Fondo opaco o HUD escondido con un panel abierto | R001-T095 |
+| En `Upgrades`, lo que hace cada mejora mide unos 9 px en teléfono (R001-T084) | R001-T095 |
+| Comprar un pase no enseña ningún aviso, y «Instant Repair is yours!» suena raro (R001-T084) | R001-T122 |
+| `Instant Repair` sin carro dice «Your cart is fine.» (R001-T084) | R001-T122 |
+| Studio avisa al arrancar de que no encuentra la textura de botón `112772574349214`, aunque se dibuja (R001-T084) | R001-T122 |
 | En brazos una `Large` se ve como una normal, y en el carro las tres tallas se ven iguales: el ajuste al hueco las iguala. Que la diferencia se note sin tapar la cámara ni salirse del asiento (`Controllers/Carry`, `Rules/HoldRules`), con su decisión (capturas `t111/pc-02` a `pc-05`) | R001-T120 |
 | En teléfono los carteles `Easy` de las bestias cercanas salen enormes, se pisan entre sí y tapan el HUD: tope de tamaño en px y solo el de la más cercana, o los que quepan (capturas `t111/tel667-01` a `03`) | R001-T120 |
 | Con `Beast effects` en `Low`, las quietas de un corral ajeno se pisan si hay grandes en dos filas (3,6 studs entre filas): mirarlo con una captura (revisión de R001-T111) | R001-T120 |
