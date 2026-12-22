@@ -291,8 +291,8 @@ SPARK = Material("spark", (255, 204, 0), True)
 
 
 def vol(name, bone="Body", shape="ellipsoid", a=(0.0, 1.0, 0.0), b=None, radii=(1.0, 1.0, 1.0),
-        material="fur", blend=0.0, cut=False, paint=False, tip=None) -> Volume:  # fmt: skip
-    return Volume(name, bone, shape, a, b, radii, material, blend, cut, paint, tip)
+        material="fur", blend=0.0, cut=False, paint=False, tip=None, lift=0.0) -> Volume:  # fmt: skip
+    return Volume(name, bone, shape, a, b, radii, material, blend, cut, paint, tip, lift=lift)
 
 
 def fiche_of(volumes, bones=(Bone("Body", None, (0.0, 1.0, 0.0), False),), studs_per_brick=0.125,

@@ -32,6 +32,9 @@ MIN_ISLAND_TRIS = 4
 # The name the reduced meshes of a creature are kept under, beside its pictures.
 FILE = "reduced.npz"
 
+# How fast the tone of a facet changes as it turns round and as it tips up (`toned`).
+_TURNS, _TILTS = 3.0, 5.0
+
 SCRIPT = Path(__file__).with_name("bpy_reduce.py")
 TIMEOUT = 300.0
 FAR_SLEEP, FAR_STAND = "far_sleep", "far_stand"
@@ -188,6 +191,28 @@ def without_slivers(built: mesh.Mesh) -> mesh.Mesh:
     )
 
 
+def toned(fiche: Fiche, made: mesh.Mesh) -> mesh.Mesh:
+    """A mesh of flat faces with every facet in one of the tones of its material, if it has tones.
+
+    How the facet looks tells which: how much up, and which way round, in the share the material
+    says (`shimmer`). So two facets side by side part, as in a beaten metal or a cut stone, with no
+    image and not a triangle more.
+    """
+    materials = {material.main: material for material in fiche.materials if material.tones}
+    if not materials:
+        return made
+    normals = made.normals[made.triangles[:, 0]].astype(np.float64)
+    colors = made.colors.copy()
+    around = np.arctan2(normals[:, 0], normals[:, 2])
+    wave = 0.5 + 0.5 * np.sin(_TURNS * around + _TILTS * normals[:, 1])
+    for main, material in materials.items():
+        own = (made.colors[made.triangles[:, 0]] == np.asarray(main, dtype=np.uint8)).all(axis=1)
+        share = (1.0 - material.shimmer) * (normals[:, 1] + 1.0) / 2.0 + material.shimmer * wave
+        tone = np.minimum((share * len(material.tones)).astype(int), len(material.tones) - 1)
+        colors[made.triangles[own]] = np.asarray(material.tones, dtype=np.uint8)[tone[own]][:, None, :]
+    return replace(made, colors=colors)
+
+
 def _flat(arrays, name: str) -> mesh.Mesh:
     """A mesh as bpy_reduce.py writes it: rows per corner, three for every triangle."""
     positions = arrays[f"{name}/positions"].astype(np.float32)
@@ -228,7 +253,7 @@ def reduce(build: Build) -> Reduced:
             missing = [name for name in shells if f"{name}/positions" not in arrays.files]
             if missing:
                 raise blender.BlenderFailed(f"{SCRIPT.name} left out {', '.join(missing)}")
-            made = {name: without_slivers(_flat(arrays, name)) for name in shells}
+            made = {name: toned(build.fiche, without_slivers(_flat(arrays, name))) for name in shells}
     if SLEEP_BODY in made:
         off = np.asarray([0.0, made[SLEEP_BODY].positions[:, 1].min(), 0.0], dtype=np.float32)
         for name in _sleeping(build):

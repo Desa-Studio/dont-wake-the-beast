@@ -27,6 +27,9 @@ GROUND_ASLEEP_BRICKS = 0.5
 # be under it. And it rests on patches, not on points: the least of its footprint that has to
 # touch the ground. Both are measured on its far cells (`asleep.Lying`).
 MAX_SUNK_SHARE, MIN_REST_SHARE = 0.06, 0.10
+# How far past the box of its fiche a mutation may reach with what it grows, as a share of it. The
+# size of a creature tells its rarity, so it is little.
+MUTATION_ROOM = 0.15
 IDENTITY_FILE = "identity.json"
 # The mark of the style in an identity.json. One without it is of the voxel style (decision D113).
 STYLE = "lowpoly"
@@ -72,9 +75,10 @@ def check(build: pipeline.Build, reduced: reduce.Reduced) -> list[Problem]:
 
     where = np.argwhere(grid.occ)
     side = grid.studs_per_brick
+    room = 1.0 + (MUTATION_ROOM if fiche.mutation else 0.0)
     spans = (where.max(axis=0) + 1 - where.min(axis=0)) * side
     for axis, name in enumerate(("width", "height", "length")):
-        over("fits_size", float(spans[axis]), fiche.size[axis] + side, f"{name} in studs")
+        over("fits_size", float(spans[axis]), round(fiche.size[axis] * room, 3) + side, f"{name} in studs")
 
     body, head, eyes = _bricks(build, "Body"), _bricks(build, "Head"), _bricks(build, "Eyes")
     if head and body:
@@ -227,6 +231,10 @@ def identity(build: pipeline.Build) -> str:
         feed([volume.asleep for volume in fiche.volumes], sorted(fiche.points_asleep.items()))
         feed(lying.occ.shape, np.packbits(lying.occ).tobytes(), lying.color[lying.occ].tobytes(), lying.palette)
         feed(sorted(build.breaths.items()))
+    # And the same for a mutation: the tones of its facets are given to its reduced meshes, so no
+    # cell says them. The mutations a base has are not in its identity (decision D97).
+    if fiche.mutation:
+        feed(fiche.mutation, [(each.name, each.main, each.tones, each.shimmer) for each in fiche.materials])
     return digest.hexdigest()
 
 

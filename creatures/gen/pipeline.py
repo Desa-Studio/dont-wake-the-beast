@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from . import asleep, bones, clips, sculpt, smooth
-from .fiche import Fiche
+from .fiche import Fiche, mutated
 from .grid import Grid, painted
 
 # The far level is sculpted again with bricks this many times bigger (decision D76).
@@ -53,3 +53,16 @@ def build(fiche: Fiche) -> Build:
         breaths=clips.breaths(fiche) if lying is not None else {},
         removed=made.removed,
     )
+
+
+def variants(fiche: Fiche, base: Build) -> dict[str, Build]:
+    """A build for each mutation of the fiche of `base`, in the order it has them.
+
+    A mutation is another sculpt of the same creature, with a sleeping body of its own. It moves
+    and breathes as its creature does: the clips are the ones of the base, which the volumes that
+    a mutation adds may not change.
+    """
+    return {
+        mutation.name: replace(build(mutated(fiche, mutation.name)), clips=base.clips, breaths=base.breaths)
+        for mutation in fiche.mutations
+    }

@@ -10,8 +10,11 @@ import math
 import re
 import tomllib
 import dataclasses
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+
+from . import recipes
 
 RGB = tuple[int, int, int]
 Vec3 = tuple[float, float, float]
@@ -24,7 +27,12 @@ PLANS: dict[str, tuple[str, ...]] = {
     "mass": ("Body",),
 }
 POSTURES = ("curl", "belly_up", "head_on_paws", "standing")
-SHAPES = ("ellipsoid", "capsule", "box")
+# A crystal is a prism of six flat sides from `a` to `b`, where it ends in a point.
+SHAPES = ("ellipsoid", "capsule", "box", "crystal")
+# The shapes that go from one end to another.
+_LONG = ("capsule", "crystal")
+# The mutations a creature may have: the names of Config/Mutations of the game.
+MUTATIONS = ("Golden", "Crystal", "Shadow")
 ROOT = "Body"
 # The bone of the eyes. Asleep they are shut: its volumes are left out of the sleeping body.
 EYES = "Eyes"
@@ -49,7 +57,7 @@ MIN_TRIS, MAX_TRIS = 500, 8000
 _VOXEL = "studs_per_brick"
 
 _TOP = {"id", "name", "plan", "triangles", "size", "body", "sleep", "sleep_pose",
-        "materials", "bone", "volume", "points", "asleep"}  # fmt: skip
+        "materials", "bone", "volume", "points", "asleep", "mutation"}  # fmt: skip
 # How far a rigid piece may turn on its joint, in degrees, before its cut shows.
 MAX_TURN = 75.0
 _MATERIAL = {"main", "glow"}
@@ -57,6 +65,9 @@ _BONE = {"name", "parent", "pivot", "glow", "mirror", "joint", "glow_level"}
 _VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror", "tip",
            "asleep"}  # fmt: skip
 _POINT = {"bone", "at", "asleep"}
+_MUTATION = {"materials", "volume"}  # and what its recipe grows
+_GROWTH = {"name", "bone", "asleep", "at", "toward", "size", "mirror"}
+_PLATE = {"name", "bone", "asleep", "shape", "a", "b", "radii", "tip", "lift", "mirror"}
 _ASLEEP = {"copies", "side", "joint", "pose"}
 _JOINT = {"name", "parent", "pivot", "mirror"}
 _ANGLES, _SHIFTS, _SCALES = ("rx", "ry", "rz"), ("tx", "ty", "tz"), ("sx", "sy", "sz")
@@ -76,6 +87,10 @@ class Material:
     name: str
     main: RGB  # its one colour: the faces of the mesh are flat and take their shading from the light
     glow: bool
+    # The tones its facets take instead of `main`, the darkest first, and what tells which one, as
+    # `recipes.Recipe.shimmer` says. Only a mutation has them.
+    tones: tuple[RGB, ...] = ()
+    shimmer: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -107,6 +122,9 @@ class Volume:
     # The joint of the sculpting skeleton it hangs from asleep. None in a fiche without that
     # skeleton, and on the bone of the eyes, which the sleeping body leaves out.
     asleep: str | None = None
+    # How far, in studs, the skin of the creature stands out inside a volume that paints: a plate,
+    # that follows the body under it. Only a mutation has them.
+    lift: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -136,6 +154,16 @@ class Asleep:
     side: str  # "left" or "right": the side it lies on
     joints: tuple[Joint, ...]  # every parent before its children
     pose: dict[str, Bend]  # only the joints the posture moves
+
+
+@dataclass(frozen=True)
+class Mutation:
+    """What a mutation changes of its creature. Its bones, its posture and its clips are the same."""
+
+    name: str
+    materials: tuple[Material, ...]  # all of them: those of the base, turned, and what it grows
+    volumes: tuple[Volume, ...]  # the ones it adds
+    glow_level: dict[str, float]  # of all the glow pieces, as in the fiche
 
 
 @dataclass(frozen=True)
@@ -170,6 +198,11 @@ class Fiche:
     # the fiche says. The pieces of a creature with a sleeping body rise from that posture, and it
     # has to match the body they take the place of; without `asleep` it is empty.
     sleep_shift: dict[str, dict[str, float]] = dataclasses.field(default_factory=dict)
+    # The mutations of the creature, in the order of MUTATIONS. The creature is the same with them
+    # and without (decision D97).
+    mutations: tuple[Mutation, ...] = ()
+    # The mutation this is the fiche of (`mutated`); empty in the one of the base.
+    mutation: str = ""
 
     def bone_index(self, name: str) -> int:
         return next(index for index, bone in enumerate(self.bones) if bone.name == name)
@@ -411,16 +444,21 @@ def _joint_of(table: dict, where: str, joints: set[str] | None, side: str = "") 
 
 
 def _volumes(
-    tables, bones: tuple[Bone, ...], materials: tuple[Material, ...], joints: set[str] | None
+    tables,
+    bones: tuple[Bone, ...],
+    materials: tuple[Material, ...],
+    joints: set[str] | None,
+    path: Callable[[int], str] = lambda index: f"volume[{index}].",
 ) -> tuple[Volume, ...]:
-    """The volumes of the fiche. `joints` are the names of its sculpting skeleton; None without [asleep]."""
-    if not isinstance(tables, list) or not tables:
-        raise FicheError("volumes", "a creature needs volumes")
+    """The volumes of some tables. `joints` are the names of its sculpting skeleton; None without [asleep].
+
+    `path` gives where in the fiche a table is, to name what is wrong in it.
+    """
     bone_names = {bone.name for bone in bones}
     material_names = {material.name for material in materials}
     found = []
     for index, table in enumerate(tables):
-        where = f"volume[{index}]."
+        where = path(index)
         _keys(table, _VOLUME, where)
         name = _word(_need(table, "name", where), where + "name")
         shape = _need(table, "shape", where)
@@ -428,10 +466,10 @@ def _volumes(
             raise FicheError(where + "shape", f"must be one of {SHAPES}, got {shape!r}")
         a = _vec3(_need(table, "a", where), where + "a")
         b = None
-        if shape == "capsule":
+        if shape in _LONG:
             b = _vec3(_need(table, "b", where), where + "b")
             if b == a:
-                raise FicheError(where + "b", "the two ends of a capsule must be apart")
+                raise FicheError(where + "b", f"the two ends of a {shape} must be apart")
         radii = _vec3(_need(table, "radii", where), where + "radii", positive=True)
         tip = None
         if "tip" in table:
@@ -484,9 +522,116 @@ def _volumes(
                     asleep=joint,
                 )
             )
-    if all(volume.cut or volume.paint for volume in found):
-        raise FicheError("volume", "a creature needs a volume that is neither a cut nor paint")
     return tuple(found)
+
+
+def _table(value, field: str) -> dict:
+    if not isinstance(value, dict):
+        raise FicheError(field, f"must be a table, got {value!r}")
+    return value
+
+
+def _tables(value, field: str) -> list[dict]:
+    if not isinstance(value, list) or not all(isinstance(table, dict) for table in value):
+        raise FicheError(field, f"must be a list of tables, written [[{field}]], got {value!r}")
+    return value
+
+
+def _mutation_materials(name: str, tables, base: tuple[Material, ...]) -> tuple[Material, ...]:
+    """The materials of the base as the recipe of the mutation turns them, or as the fiche says."""
+    recipe, field = recipes.RECIPES[name], f"mutation.{name}.materials"
+    known = {material.name: material for material in base}
+    if recipe.material in known:
+        raise FicheError(f"materials.{recipe.material}", f"is the name of what {name} grows, not of a material")
+    known[recipe.material] = Material(recipe.material, recipe.color, False)
+    for other in _table(tables, field):
+        if other not in known:
+            raise FicheError(f"{field}.{other}", f"{other} is not a material of this fiche")
+    said = {material.name: material for material in _materials(tables, field)} if tables else {}
+    found = []
+    for material in known.values():
+        grown = material.name == recipe.material
+        main = material.main if grown else recipes.turned(name, material.main, material.glow)
+        if material.name in said:
+            main = said[material.name].main
+            # Not written, it glows as it did.
+            if "glow" in tables[material.name] and said[material.name].glow != material.glow:
+                raise FicheError(f"{field}.{material.name}.glow", "a mutation changes what glows of colour, "
+                                 "and glows with the same as its creature")  # fmt: skip
+        tones = () if material.glow else recipes.tones(name, main)
+        found.append(Material(material.name, main, material.glow, tones, 0.0 if material.glow else recipe.shimmer))
+    return tuple(found)
+
+
+def _growths(name: str, tables: list[dict], bones, materials, joints) -> tuple[Volume, ...]:
+    """What the recipe of a mutation grows at the places the fiche says."""
+    recipe = recipes.RECIPES[name]
+    found: list[Volume] = []
+    for index, table in enumerate(tables):
+        where = f"mutation.{name}.{recipe.grows}[{index}]."
+        plate = recipe.grows == "plate"
+        _keys(table, _PLATE if plate else _GROWTH, where)
+        label = _word(_need(table, "name", where), where + "name")
+        hangs = {key: table[key] for key in ("bone", "asleep", "mirror") if key in table}
+        lift = 0.0
+        if plate:
+            lift = _number(_need(table, "lift", where), where + "lift")
+            if lift <= 0:
+                raise FicheError(where + "lift", f"must be greater than 0, got {lift:g}")
+            parts = [{key: value for key, value in table.items() if key != "lift"} | {"paint": True}]
+        else:
+            at = _vec3(_need(table, "at", where), where + "at")
+            toward = _vec3(_need(table, "toward", where), where + "toward")
+            if not any(toward):
+                raise FicheError(where + "toward", "must point somewhere, got [0, 0, 0]")
+            size = _number(_need(table, "size", where), where + "size")
+            if size <= 0:
+                raise FicheError(where + "size", f"must be greater than 0, got {size:g}")
+            parts = recipes.grown(name, label, at, toward, size)
+        parts = [part | hangs | {"material": recipe.material} for part in parts]
+        made = _volumes(parts, bones, materials, joints, path=lambda _, where=where: where)
+        found += [dataclasses.replace(volume, lift=lift) for volume in made]
+    return tuple(found)
+
+
+def _mutations(
+    tables, bones: tuple[Bone, ...], materials: tuple[Material, ...], joints: set[str] | None, glow_level: dict[str, float]
+) -> tuple[Mutation, ...]:
+    """The mutations of the fiche: what the recipe of each does to this creature, and its own part."""
+    for name in _table(tables, "mutation"):
+        if name not in MUTATIONS:
+            raise FicheError(f"mutation.{name}", f"must be one of {MUTATIONS}, the mutations of the game")
+    found = []
+    for name in (name for name in MUTATIONS if name in tables):
+        recipe, field = recipes.RECIPES[name], f"mutation.{name}"
+        table = _table(tables[name], field)
+        _keys(table, _MUTATION | {recipe.grows}, field + ".")
+        turned = _mutation_materials(name, table.get("materials", {}), materials)
+        own = _volumes(
+            _tables(table.get("volume", []), field + ".volume"),
+            bones, turned, joints, path=lambda index, field=field: f"{field}.volume[{index}].",
+        )  # fmt: skip
+        grown = _growths(name, _tables(table.get(recipe.grows, []), f"{field}.{recipe.grows}"), bones, turned, joints)
+        level = dict(glow_level)
+        if recipe.glow_level is not None:
+            level |= {bone.name: recipe.glow_level for bone in bones if bone.glow and bone.name != EYES}
+        found.append(Mutation(name, turned, (*own, *grown), level))
+    return tuple(found)
+
+
+def mutated(fiche: Fiche, name: str) -> Fiche:
+    """The fiche of one mutation of a creature: its palette, its volumes and no mutations of its own."""
+    for mutation in fiche.mutations:
+        if mutation.name == name:
+            return dataclasses.replace(
+                fiche,
+                materials=mutation.materials,
+                volumes=(*fiche.volumes, *mutation.volumes),
+                glow_level=mutation.glow_level,
+                mutations=(),
+                mutation=name,
+            )
+    raise FicheError("mutation", f"{fiche.id} has no mutation {name}")
 
 
 def load(path: Path) -> Fiche:
@@ -523,7 +668,11 @@ def load(path: Path) -> Fiche:
     bones, glow_level = _bones(data.get("bone"), plan)
     asleep = _asleep(data["asleep"]) if "asleep" in data else None
     joints = {joint.name for joint in asleep.joints} if asleep is not None else None
-    volumes = _volumes(data.get("volume"), bones, materials, joints)
+    if not isinstance(data.get("volume"), list) or not data["volume"]:
+        raise FicheError("volumes", "a creature needs volumes")
+    volumes = _volumes(data["volume"], bones, materials, joints)
+    if all(volume.cut or volume.paint for volume in volumes):
+        raise FicheError("volume", "a creature needs a volume that is neither a cut nor paint")
 
     points: dict[str, tuple[str, Vec3]] = {}
     points_asleep: dict[str, str] = {}
@@ -578,4 +727,5 @@ def load(path: Path) -> Fiche:
         asleep=asleep,
         points_asleep=points_asleep,
         sleep_shift=sleep_shift,
+        mutations=_mutations(data.get("mutation", {}), bones, materials, joints, glow_level),
     )

@@ -20,6 +20,10 @@ if TYPE_CHECKING:
     from .grid import Grid
 
 
+# How long the point of a crystal is, for each stud from its axis to one of its sides.
+CRYSTAL_POINT = 1.9
+
+
 @dataclass(frozen=True)
 class Sculpt:
     # All three have the shape (nx, ny, nz).
@@ -43,6 +47,8 @@ def _distance(volume: Volume, points: np.ndarray) -> np.ndarray:
             return _tapered(from_a, along, float(radii[0]), volume.tip)
         reach = np.clip(from_a @ along / float(along @ along), 0.0, 1.0)
         return np.linalg.norm(from_a - reach[:, None] * along, axis=1) - radii[0]
+    if volume.shape == "crystal":
+        return _crystal(points - a, np.asarray(volume.b) - a, float(radii[0]))
     if volume.shape == "box":
         rounding = min(volume.blend, float(radii.min()))
         over = np.abs(points - a) - (radii - rounding)
@@ -54,6 +60,28 @@ def _distance(volume: Volume, points: np.ndarray) -> np.ndarray:
     k0 = np.linalg.norm(scaled, axis=1)
     k1 = np.linalg.norm(scaled / radii, axis=1)
     return np.where(k1 > 1e-9, k0 * (k0 - 1.0) / np.maximum(k1, 1e-9), -float(radii.min()))
+
+
+def _crystal(from_a: np.ndarray, along: np.ndarray, radius: float) -> np.ndarray:
+    """The distance to a crystal: six flat sides, `radius` from its axis, and six more to its point.
+
+    It is the greatest of the distances to its planes: right inside and at the surface, and short
+    of it outside past an edge.
+    """
+    length = float(np.linalg.norm(along))
+    axis = along / length
+    aside = np.cross(axis, (0.0, 0.0, 1.0) if abs(axis[2]) < 0.9 else (1.0, 0.0, 0.0))
+    aside /= np.linalg.norm(aside)
+    other = np.cross(axis, aside)
+    up = from_a @ axis
+    turns = np.radians(np.arange(6) * 60.0)
+    # How far a point is along the direction each side looks to; the one it is farthest along counts.
+    out = (from_a @ np.outer(aside, np.cos(turns)) + from_a @ np.outer(other, np.sin(turns))).reshape(len(from_a), 6)
+    out = out.max(axis=1)
+    point = min(CRYSTAL_POINT * radius, length)  # how long the point is
+    slant = math.hypot(point, radius)
+    at_point = (out * point + (up - length) * radius) / slant
+    return np.maximum(np.maximum(out - radius, at_point), -up)
 
 
 def _tapered(from_a: np.ndarray, along: np.ndarray, radius: float, tip: float) -> np.ndarray:
@@ -121,6 +149,8 @@ def _reach(volume: Volume) -> tuple[np.ndarray, float]:
     """A ball that holds the volume: its centre and its radius."""
     a = np.asarray(volume.a, dtype=np.float64)
     radius = float(max(*volume.radii, volume.tip or 0.0)) + volume.blend
+    if volume.shape == "crystal":
+        radius *= 2.0 / math.sqrt(3.0)  # its edges are farther from the axis than its sides
     if volume.b is None:
         return a, radius
     b = np.asarray(volume.b, dtype=np.float64)
@@ -166,6 +196,18 @@ def _shape(
         total = d if total is None else _melt(total, d, volume.blend)
     if total is None:
         raise ValueError(f"{fiche.id} has no solid volume")
+    if any(volume.lift > 0.0 for volume in fiche.volumes):
+        # A plate lifts the skin of what does not glow, as it is without any plate: two that
+        # overlap do not pile up. Its own shape says where it ends.
+        glows = {material.name for material in fiche.materials if material.glow}
+        skin = None
+        for index, d in solid:
+            volume = fiche.volumes[index]
+            if volume.material not in glows:
+                skin = d if skin is None else _melt(skin, d, volume.blend)
+        for index, volume in enumerate(fiche.volumes):
+            if volume.lift > 0.0 and skin is not None:
+                total = np.minimum(total, np.maximum(skin - volume.lift, distance(index)))
     for index, volume in enumerate(fiche.volumes):
         if volume.cut:
             total = np.maximum(total, -distance(index))
@@ -176,7 +218,7 @@ def field(fiche: Fiche, points: np.ndarray, pose: dict[str, np.ndarray] | None =
     """How far each of `points`, an array (n, 3) in studs, is from the surface of the creature.
 
     Under zero inside it and over zero outside: its surface is where the field is zero. Paint
-    volumes do not count, as they add nothing. `pose` moves each bone's volumes as in `sculpt`.
+    volumes do not count, as they add nothing, unless they lift the skin. `pose` moves each bone's volumes as in `sculpt`.
     """
     points = np.asarray(points, dtype=np.float64)
     return _shape(fiche, points, _moves(fiche, pose))[0]
