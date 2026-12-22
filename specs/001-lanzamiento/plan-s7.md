@@ -1841,6 +1841,10 @@ sprint 5.
 | Andando no se sale de la caminadora | R001-T121 |
 | Un corral lleno, con 30 bestias, queda apretado y se atraviesan al pasear: agrandar el recinto hacia el hueco libre de delante de la parcela, sin pisar la entrega ni la placa (`capturas/t112/pc-0s`) | R001-T116 |
 | Con un corral lleno a la vista, `PenView` cuesta 0,31–0,38 ms y `BeastView` 1,6–1,8; con ocho, 1,28 y 3,4 (D104 pide 0,3): animar uno sí y otro no las que están a más de 30 studs, o bajar `MaxAnimated` | R001-T090 |
+| Los tres recortes que más rinden, según la revisión de R001-T112: (1) guardar las posturas por criatura y clip en pasos de 1/60 s (`CreaturePose.luau:69`), que hoy se calculan enteras cada fotograma; (2) animar a medio ritmo las criaturas a más de 30 studs (`CreatureDrawings.luau:303`) y no recorrer las de reserva; (3) mover los bloques con un solo `BulkMoveTo` (`Herd.luau:102`) y no tocar las pilas lejanas | R001-T090 |
+| El tope de 40 criaturas animadas también corta en `High`: con el corral propio y dos vecinos a la vista, el resto se desliza | R001-T090 |
+| Medir otra vez los efectos con el PC libre: 0,29 ms de media, 39 ms el fotograma más largo y `Low` más caro que `High` (0,47 frente a 0,34), sin causa conocida (R001-T117) | R001-T090 |
+| `PlateFlash` sigue brillando y soltando chispas en `Low` (R001-T117) | R001-T110 |
 | En `Low` solo se animan 12 criaturas: en un corral propio lleno, el resto se desliza con las patas quietas | R001-T090 |
 | En la caminadora del tutorial nada dice cuánto falta ni que hay que pulsar `Stop`: es donde se pierde un niño de 10 años (R001-T084) | R001-T116 |
 | La marca de peso se dibuja debajo de `Gallery`, los contadores y la oferta de `Second Chance` (R001-T084) | R001-T116 |
