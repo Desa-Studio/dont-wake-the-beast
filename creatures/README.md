@@ -180,8 +180,8 @@ frente es −z y su lado izquierdo es −x.
 - **Postura de levantarse** (`sleep` y `[sleep_pose.<Hueso>]`): cómo están las piezas al empezar a
   levantarse. También tiene apartado.
 
-[fichas/meadow_rare.toml](fichas/meadow_rare.toml) sirve de ejemplo del formato; su `[asleep]`
-llega con la tarea R002-T024.
+[fichas/meadow_rare.toml](fichas/meadow_rare.toml) sirve de ejemplo del formato entero, con su
+`[asleep]`.
 
 ### Cómo duerme: `[asleep]`
 

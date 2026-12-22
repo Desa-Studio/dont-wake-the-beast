@@ -84,9 +84,17 @@ class Load(unittest.TestCase):
 
 
     def test_a_fiche_without_a_sleeping_skeleton_loads_as_before(self):
-        # The test quadruped, and the Snorehorn, whose fiche has a point and a bone of eyes.
-        for f in (load_text(VALID), fiche.load(FICHAS / "meadow_rare.toml")):
-            with self.subTest(f.id):
+        # The test quadruped, and the same with a point and a bone of eyes.
+        eyes = (
+            '\n[materials.eye]\nmain = "#FFB347"\nglow = true\n'
+            '\n[[bone]]\nname = "Eyes"\nparent = "Head"\npivot = [0.0, 1.3, -1.6]\nglow = true\n'
+            '\n[[volume]]\nname = "eye"\nbone = "Eyes"\nshape = "box"\na = [0.0, 1.35, -1.6]\n'
+            'radii = [0.4, 0.2, 0.2]\nmaterial = "eye"\n'
+            '\n[points.snout]\nbone = "Head"\nat = [0.0, 1.3, -1.75]\n'
+        )
+        for name, text in (("plain", VALID), ("a point and eyes", VALID + eyes)):
+            with self.subTest(name):
+                f = load_text(text)
                 self.assertIsNone(f.asleep)
                 self.assertEqual({volume.asleep for volume in f.volumes}, {None})
                 self.assertEqual(f.points_asleep, {})
