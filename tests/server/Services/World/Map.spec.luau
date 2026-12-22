@@ -134,6 +134,37 @@ describe("World/Map edges", function()
 	end)
 end)
 
+-- How many pieces of ground a cart can stand on have their top at the height 0 over (x, z).
+local function levelsAt(map: Instance, x: number, z: number): number
+	local count = 0
+	for _, name in { "Row", "Ground", "Plaza" } do
+		for _, part in partsNamed(map, name) do
+			local offset = part.Position - Vector3.new(x, 0, z)
+			local isOver = math.abs(offset.X) < part.Size.X / 2
+				and math.abs(offset.Z) < part.Size.Z / 2
+			if isOver and math.abs(offset.Y + part.Size.Y / 2) < 0.001 then
+				count += 1
+			end
+		end
+	end
+	return count
+end
+
+describe("World/Map row", function()
+	it("is level from wall to wall, so a cart between two plots has no edge to catch on", function()
+		local map = mapOf(boot())
+		local half = WorldLayout.bounds().size.x / 2
+
+		-- One piece of ground everywhere: with two at the same height, they flicker.
+		for x = -half + 0.5, half - 0.5 do
+			expect({ x = x, levels = levelsAt(map, x, Config.PlotDepth / 2) }).toEqual({
+				x = x,
+				levels = 1,
+			})
+		end
+	end)
+end)
+
 describe("World/Map plots", function()
 	it("tags each plot with its index and lays a golden neon plate on it", function()
 		local harness = boot()

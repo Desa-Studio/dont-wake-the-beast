@@ -39,8 +39,6 @@ local PLOT_INDEX = "PlotIndex"
 local BUILD_SLICE_SECONDS = 0.003
 local GROUND_THICKNESS = Parts.GROUND_THICKNESS
 local MARK_THICKNESS = Parts.MARK_THICKNESS
--- The ground between the plots lies this far below theirs, so the two do not flicker.
-local ROW_DROP = 0.05
 local SIGN_SIZE = Vector3.new(6, 4, 0.5)
 local SPAWN_SIZE = { x = 6, z = 6 }
 local WALL_THICKNESS = 2
@@ -178,6 +176,26 @@ local function planPlot(index: number, map: Instance, steps: { () -> () }, handl
 	end)
 end
 
+-- Builds under `map` the ground of the row that no plot covers, in the look of biome `first`:
+-- between two plots and out to the `width` of the map. It is level with the plots and does not go
+-- under them: one ground lower than the other is an edge that holds a cart, and two at the same
+-- height flicker.
+local function buildRow(map: Instance, first: string, width: number)
+	local left = -width / 2
+	for index = 1, Config.PlotCount + 1 do
+		local plotLeft = if index <= Config.PlotCount
+			then WorldLayout.plot(index).origin.x - Config.PlotWidth / 2
+			else width / 2
+		local center = { x = (left + plotLeft) / 2, z = Config.PlotDepth / 2 }
+		local size = { x = plotLeft - left, z = Config.PlotDepth }
+		local gap = slab("Row", center, size, 0, GROUND_THICKNESS)
+		gap.Color = Biomes[first].Color
+		gap.Material = BiomeLooks[first].Ground
+		gap.Parent = map
+		left = plotLeft + Config.PlotWidth
+	end
+end
+
 -- Builds the ground a player can be standing on at once, under `map`, and returns the steps that
 -- build everything else.
 local function plan(map: Instance, seed: number, handlers: Handlers): { () -> () }
@@ -189,14 +207,7 @@ local function plan(map: Instance, seed: number, handlers: Handlers): { () -> ()
 	plaza.Color = GROUND
 	plaza.Material = Enum.Material.Cobblestone
 	plaza.Parent = map
-	-- The ground of the whole row, just under the plots: the gaps between them are not pits.
-	local rowCenter = { x = 0, z = Config.PlotDepth / 2 }
-	local rowSize = { x = width, z = Config.PlotDepth }
-	local row = slab("Row", rowCenter, rowSize, -ROW_DROP, GROUND_THICKNESS)
-	-- What shows between the plots is the ground of the first biome.
-	row.Color = Biomes[first].Color
-	row.Material = BiomeLooks[first].Ground
-	row.Parent = map
+	buildRow(map, first, width)
 	buildSpawn(map)
 	for index = 1, Config.PlotCount do
 		planPlot(index, map, steps, handlers)
