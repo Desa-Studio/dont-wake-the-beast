@@ -859,7 +859,7 @@ CollectionRules.isComplete(obtained: Collection.Obtained): boolean   -- every no
 - `ClaimCollectionReward`: comprueba, paga con `Wallet.change(session, premio, "collection")` y, **solo si
   `ok`**, marca `collectionClaimed[biome]`, publica, guarda y devuelve las monedas. Todo sin ceder. Si `Wallet`
   rechaza, su código vuelve al jugador y el premio sigue por cobrar.
-- **Atajo de `DevTools`:** `Deliver this biome's four`, con `U` y `ButtonR3`. Para cada especie del bioma en que
+- **Atajo de `DevTools`:** `Deliver this biome's four`, con `U` y `ButtonL3`. Para cada especie del bioma en que
   está el jugador (en su parcela, `Meadow`), hace nacer la bestia con `Beasts.spawn`, la mete en la carga y la
   entrega **por el mismo camino que una captura** (`Trip`), de una en una: así prueba la anotación de verdad y
   no la salta.
