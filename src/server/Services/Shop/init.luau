@@ -15,6 +15,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 local Grants = require(script.Grants)
+local Passes = require(script.Passes)
 local Prompts = require(script.Prompts)
 local Receipts = require(script.Receipts)
 
@@ -113,13 +114,18 @@ local function closed(player: Player, key: string, isPurchased: boolean)
 	end
 	local isPass = table.find(ShopTypes.PassKeys :: { string }, key) ~= nil
 	Prompts.closed(session, key, isPurchased and not isPass)
+	if isPurchased and isPass then
+		Passes.bought(session, key)
+	end
 	promptClosed:Fire(session, key, isPurchased)
 end
 
 local function track(session: Session)
 	Prompts.track(session)
 	Receipts.track(session)
+	Passes.track(session)
 	session.trove:Add(function()
+		Passes.forget(session)
 		Prompts.forget(session)
 		Receipts.forget(session)
 	end)
@@ -129,6 +135,10 @@ end
 function Shop.init(context: ServerContext)
 	ctx = context
 	Prompts.init(context)
+	Passes.init(context, function(session: Session)
+		publish(session)
+		bonusChanged:Fire(session)
+	end)
 	Grants.init(context, {
 		shownOf = Prompts.shownOf,
 		bonusChanged = function(session: Session)
@@ -150,6 +160,7 @@ function Shop.start()
 	ctx.NetRouter.handle("BuyProduct", buyProduct)
 	ctx.NetRouter.handle("BuyPass", buyPass)
 	connections:Add(ctx.PlayerSession.observe(track))
+	Passes.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, publish)
 	for _, session in ctx.PlayerSession.all() do
 		publish(session)
@@ -173,19 +184,17 @@ function Shop.speedMultiplier(session: Session): number
 end
 
 -- What the passes of `session` multiply its pen by.
-function Shop.coinsFactor(_session: Session): number
-	return 1
+function Shop.coinsFactor(session: Session): number
+	return ShopRules.coinsMultiplier(
+		Shop.hasPass(session, "DoubleCoins"),
+		Shop.hasPass(session, "Vip")
+	)
 end
 
--- Whether the player of `session` has the pass `key` now.
-function Shop.hasPass(_session: Session, _key: ShopTypes.PassKey): boolean
-	return false
-end
-
--- Whether every pass of `session` was read at least once.
-function Shop.passesKnown(_session: Session): boolean
-	return true
-end
+-- Whether the player of `session` has the pass `key` now, and whether every pass of theirs was
+-- read at least once.
+Shop.hasPass = Passes.isOwned
+Shop.passesKnown = Passes.isKnown
 
 -- Whether a player can buy `key` now.
 function Shop.isForSale(key: string): boolean

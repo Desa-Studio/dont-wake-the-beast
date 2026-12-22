@@ -196,6 +196,13 @@ function Treadmill.start()
 	-- Credited before Persistence gives the profile back.
 	connections:Connect(ctx.PlayerSession.SessionClosing, getOff)
 	connections:Connect(ctx.Trip.BeastLoaded, getOff)
+	-- What the shop sells changes the gain: credited until now at the old one.
+	local shop: Context.ShopService? = ctx.Shop
+	if shop then
+		connections:Connect(shop.BonusChanged, function(session: Session)
+			Training.refresh(session, Training.now())
+		end)
+	end
 	connections:Connect(ctx.deps.frame, tick)
 	for _, session in ctx.PlayerSession.all() do
 		ready(session)

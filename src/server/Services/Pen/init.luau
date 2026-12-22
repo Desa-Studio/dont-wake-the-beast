@@ -24,8 +24,6 @@ type Result<T> = Result.Result<T>
 type Signal<T...> = Packages.Signal<T...>
 
 local SCOPE = "Pen"
--- What the pen makes is multiplied by the passes (sprint 6); without any, by this.
-local NO_BONUS = 1
 local EMPTY: Economy.Uncollected = table.freeze({ value = 0, at = 0, rate = 0 })
 
 local penChanged: Signal<Session> = Signal.new()
@@ -50,9 +48,15 @@ local function entriesIn(profile: Profile.Profile): { Economy.PenEntry }
 	return profile.beasts :: any
 end
 
+-- What the passes of `session` multiply its pen by; 1 in a server without a shop.
+local function factorOf(session: Session): number
+	local shop: Context.ShopService? = ctx.Shop
+	return if shop then shop.coinsFactor(session) else 1
+end
+
 -- The coins per second a pen of `session` that holds `entries` makes.
 local function rateOf(session: Session, entries: { Economy.PenEntry }): number
-	return EconomyRules.rate(entries, ctx.Upgrades.levelOf(session, "Feeder"), NO_BONUS)
+	return EconomyRules.rate(entries, ctx.Upgrades.levelOf(session, "Feeder"), factorOf(session))
 end
 
 -- The coins per second the pen of `session` makes with `profile` as it is now.
@@ -73,6 +77,10 @@ end
 -- what it made while the player was away and tells the client everything about it.
 local function open(session: Session, profile: Profile.Profile)
 	local offline = Ledger.open(session, profile, rateFor(session, profile))
+	local shop: Context.ShopService? = ctx.Shop
+	if shop and not shop.passesKnown(session) then
+		Ledger.owe(session, offline, factorOf(session))
+	end
 	Plate.track(session)
 	publishPen(session, profile)
 	ctx.PlayerStateSync.set(session, "penCapacity", Pen.capacityOf(session))
@@ -101,6 +109,17 @@ local function settleProfile(session: Session, profile: Profile.Profile)
 	penChanged:Fire(session)
 end
 
+-- The passes of `session` changed, or the last one was read: what the pen made until now stays at the
+-- old rate, and once every pass is known the absence gets, once, what the late ones add to it (D87).
+local function bonusChanged(session: Session)
+	Pen.settle(session)
+	local isKnown = ctx.Shop.passesKnown(session)
+	local owed = if isKnown then Ledger.takeOwed(session, factorOf(session)) else 0
+	if owed > 0 then
+		Pen.credit(session, owed)
+	end
+end
+
 -- A Pen bought makes the pen of `session` bigger: its client hears the new capacity. The beast
 -- that waits on the full pen goes in at the next check of the delivery zone.
 local function upgraded(session: Session, name: Economy.UpgradeName)
@@ -123,15 +142,18 @@ function Pen.init(context: ServerContext)
 	Plate.init(context, { profileOf = profileOf, collect = Pen.collect })
 end
 
--- Opens the pen of every session as it gets ready, the ones already ready included, settles it
--- as the player leaves, tells the client of a bigger pen, answers SellBeast from anywhere (decision D66) and starts the loop of the
--- plate.
+-- Opens the pen of every session as it gets ready, the ones already ready included, settles it as the
+-- player leaves or their passes change, answers SellBeast from anywhere (D66) and starts the plate.
 function Pen.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, function(session: Session)
 		profileOf(session)
 	end)
 	connections:Connect(ctx.PlayerSession.SessionClosing, closing)
 	connections:Connect(ctx.Upgrades.UpgradeBought, upgraded)
+	local shop: Context.ShopService? = ctx.Shop
+	if shop then
+		connections:Connect(shop.BonusChanged, bonusChanged)
+	end
 	ctx.NetRouter.handle("SellBeast", function(session: Session, args: Context.ActionArgs)
 		return Pen.sell(session, args.index, { species = args.species, mutation = args.mutation })
 	end)
@@ -265,6 +287,8 @@ end
 function Pen.resetCoins(session: Session)
 	local profile = profileOf(session)
 	if profile then
+		-- Nothing is owed of an absence whose coins go.
+		Ledger.takeOwed(session, 0)
 		Ledger.write(session, profile, Ledger.make(0, Ledger.now(), rateFor(session, profile)))
 		penChanged:Fire(session)
 	end

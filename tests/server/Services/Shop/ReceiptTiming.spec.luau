@@ -111,16 +111,17 @@ describe("A receipt without a session", function()
 end)
 
 describe("A player who leaves", function()
-	-- The store of the tests lands its last save in the step the session ends, even with the saves
-	-- held; the real one lands it later. See the report of R001-T076.
 	it("grants when the player leaves during the save", function()
 		local player, session = PenSteps.seeded(h, A, {})
 		h.store:holdSaves()
 		local decision = ShopSteps.receipt(h, session, "CoinsSmall", "r1")
 		ShopSteps.pass(h, 1)
+		h.players:leave(player)
+		ShopSteps.pass(h, 1)
+		-- The session ended, and nothing is saved yet.
 		expect(decision.done).toBe(false)
 
-		h.players:leave(player)
+		h.store:finishSaves()
 		ShopSteps.pass(h, 0)
 
 		expect(decision.granted).toBe(true)
@@ -128,6 +129,23 @@ describe("A player who leaves", function()
 		expect(PenSteps.saved(h, A).coins).toBe(BAG)
 	end)
 
+	it("confirms at the next visit when the last save landed too late", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		h.store:holdSaves()
+		local decision = ShopSteps.receipt(h, session, "CoinsSmall", "r1")
+		h.players:leave(player)
+		ShopSteps.giveUpSaving(h)
+		expect({ decision.done, decision.granted }).toEqual({ true, false })
+		h.store:finishSaves()
+
+		local _, again = ServerHarness.enter(h, A, CartSteps.MEADOW)
+		expect(ShopSteps.receipt(h, again, "CoinsSmall", "r1").granted).toBe(true)
+
+		expect(ShopSteps.profileOf(again).coins).toBe(BAG)
+	end)
+end)
+
+describe("A receipt sent again at the next visit", function()
 	it("grants in the next session what the last one could not save", function()
 		local _, session = PenSteps.seeded(h, A, {})
 		h.store:holdSaves()

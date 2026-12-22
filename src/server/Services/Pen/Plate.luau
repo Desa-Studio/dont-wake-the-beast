@@ -1,7 +1,8 @@
 --!strict
 -- Plate: the one loop of Pen. Every Config/Movement.CheckSeconds it looks where the server has
 -- each player: whoever stands on the collect plate of their own plot collects (decision D62), the
--- cycle they step on it and then at most every CollectEverySeconds while they stay. The same loop
+-- cycle they step on it and then at most every CollectEverySeconds while they stay. Whoever has the
+-- Auto Collect pass also collects every AutoCollectSeconds wherever they are. The same loop
 -- brings each profile's pair up to date (Ledger.checkpoint). Each player runs in a pcall: one whose
 -- pen throws is counted and warned about once, and the others go on.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
+local ShopConfig = require(ReplicatedStorage.Shared.Config.Shop)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
@@ -24,8 +26,9 @@ export type Hooks = {
 }
 
 -- Whether the player stood on the plate at the last check, when they last collected on the
--- server's clock, and whether a failure of theirs was already warned about.
-type Standing = { on: boolean, collectedAt: number?, warned: boolean }
+-- server's clock, when Auto Collect last did it for them, and whether a failure of theirs was
+-- already warned about.
+type Standing = { on: boolean, collectedAt: number?, autoAt: number?, warned: boolean }
 
 local SCOPE = "Pen"
 
@@ -50,7 +53,16 @@ local function isDue(standing: Standing, on: boolean, now: number): boolean
 		or now - collectedAt >= EconomyConfig.CollectEverySeconds
 end
 
--- One check of one player: the plate, then the profile's pair.
+-- Whether Auto Collect collects for the player of `session` at this check.
+local function isAutoDue(session: Session, standing: Standing, now: number): boolean
+	local shop: Context.ShopService? = ctx.Shop
+	if shop == nil or not shop.hasPass(session, "AutoCollect") then
+		return false
+	end
+	return standing.autoAt == nil or now - standing.autoAt >= ShopConfig.AutoCollectSeconds
+end
+
+-- One check of one player: the plate, Auto Collect and then the profile's pair.
 local function checkOne(session: Session, standing: Standing)
 	local profile = hooks.profileOf(session)
 	if profile == nil then
@@ -63,6 +75,10 @@ local function checkOne(session: Session, standing: Standing)
 		standing.collectedAt = now
 	end
 	standing.on = on
+	if isAutoDue(session, standing, now) then
+		standing.autoAt = now
+		hooks.collect(session)
+	end
 	Ledger.checkpoint(session, profile)
 end
 
@@ -101,7 +117,7 @@ end
 -- Adds `session` to the loop, off the plate.
 function Plate.track(session: Session)
 	if standings[session] == nil then
-		standings[session] = { on = false, collectedAt = nil, warned = false }
+		standings[session] = { on = false, collectedAt = nil, autoAt = nil, warned = false }
 	end
 end
 

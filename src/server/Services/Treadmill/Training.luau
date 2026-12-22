@@ -27,9 +27,6 @@ export type Hooks = {
 type Rider = { training: Progress.Training, stops: { () -> () } }
 
 local SCOPE = "Treadmill"
--- Until sprint 6 nobody climbs the shop's ladder or has VIP (decision D72).
-local LADDER_STEP = 1
-local NO_VIP = false
 
 local Training = {}
 
@@ -62,11 +59,15 @@ function Training.writeSpeed(session: Session, profile: Profile.Profile, value: 
 	return true
 end
 
--- A training of `session` that holds `speed` at `at`, at the gain of its treadmill level.
+-- A training of `session` that holds `speed` at `at`, at the gain of its treadmill level, its step
+-- of the shop's ladder and VIP; without a shop, of the level alone.
 local function trainingFrom(session: Session, speed: number, at: number): Progress.Training
 	local profile = session.profile
 	local level = if profile then profile.rebirths else 0
-	local rate = TreadmillRules.gainPerSecond(level, LADDER_STEP, NO_VIP, false)
+	local shop: Context.ShopService? = ctx.Shop
+	local ladder = if shop then shop.speedMultiplier(session) else 1
+	local isVip = shop ~= nil and shop.hasPass(session, "Vip")
+	local rate = TreadmillRules.gainPerSecond(level, ladder, isVip, false)
 	return table.freeze({
 		speed = speed,
 		at = at,

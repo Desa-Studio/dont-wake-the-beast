@@ -798,7 +798,7 @@ read saveConfirmed: (session: Session, isSaved: (saved: any) -> boolean) -> bool
 `Services/Carts/Repair.luau`, `tests/server/Services/Shop/ShopSteps.luau`, `Receipts.spec.luau`,
 `ReceiptTiming.spec.luau`, `Grants.spec.luau`, `Prompts.spec.luau`, `Passes.spec.luau`,
 `Bonus.spec.luau`; modificar `Services/Shop/init.luau`, `Infra/Marketplace.luau`,
-`Services/Pen/{init,Plate}.luau`, `Services/Treadmill/{init,Training}.luau`,
+`Services/Pen/{init,Plate,Ledger}.luau`, `Services/Treadmill/{init,Training}.luau`,
 `Services/Carts/init.luau`, `Services/Trip/{init,Calm}.luau`.
 
 **Presupuesto:** `Shop/init` ≤ 240, cada submódulo ≤ 200. `Carts/init` (294) suelta `repair` en

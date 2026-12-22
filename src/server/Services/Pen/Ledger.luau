@@ -15,8 +15,12 @@ type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Uncollected = Economy.Uncollected
 
--- The coins on one pen, and when the profile's pair was last written, on the server's clock.
-type Book = { state: Uncollected, pairAt: number }
+-- What an absence made without passes, and the factor it was paid with when the pen opened.
+type Absence = { read base: number, read factor: number }
+
+-- The coins on one pen, when the profile's pair was last written, on the server's clock, and the
+-- absence to complete, while not every pass of the player is known.
+type Book = { state: Uncollected, pairAt: number, absence: Absence? }
 
 local Ledger = {}
 
@@ -55,12 +59,32 @@ end
 -- nothing for a settledAt in the future) and settles the pair now. Returns what it added.
 function Ledger.open(session: Session, profile: Profile.Profile, rate: number): number
 	local offline = EconomyRules.offline(rate, profile.settledAt, wallTime())
-	local book: Book =
-		{ state = Ledger.make(profile.uncollected + offline, Ledger.now(), rate), pairAt = 0 }
+	local state = Ledger.make(profile.uncollected + offline, Ledger.now(), rate)
+	local book: Book = { state = state, pairAt = 0, absence = nil }
 	books[session] = book
 	writePair(book, profile, book.state.value)
 	ctx.PlayerStateSync.set(session, "uncollected", book.state)
 	return offline
+end
+
+-- Remembers that the absence of `session` paid `offline` coins with `factor`, before every pass of
+-- its player was known.
+function Ledger.owe(session: Session, offline: number, factor: number)
+	local book = books[session]
+	if book then
+		book.absence = { base = offline / factor, factor = factor }
+	end
+end
+
+-- What the absence of `session` still gets with `factor`, which may be nothing or less; only once.
+function Ledger.takeOwed(session: Session, factor: number): number
+	local book = books[session]
+	local absence = if book then book.absence else nil
+	if book == nil or absence == nil then
+		return 0
+	end
+	book.absence = nil
+	return absence.base * (factor - absence.factor)
 end
 
 -- Whether the book of `session` is open.
