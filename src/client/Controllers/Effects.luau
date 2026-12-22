@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 type ClientContext = ClientContext.ClientContext
@@ -38,6 +39,8 @@ local cameraShake: CameraShake = { humanoid = nil, left = 0 }
 -- Seconds since the last look at which beasts carry a beacon; the clock of the beacons' bob.
 local sinceCheck = 0
 local bobPhase = 0
+-- What the settings asked for. Nothing reads it until R001-T117.
+local _detail: Creature.Detail = "High"
 
 local function buildTantrum(parent: Folder): Tantrum
 	local spot = Instance.new("Part")
@@ -243,6 +246,11 @@ function Effects.start()
 	if frame then
 		connections:Connect(frame, step)
 	end
+end
+
+-- How many effects show from now on (decision D98): kept, and nothing else until R001-T117.
+function Effects.setDetail(detail: Creature.Detail)
+	_detail = detail
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

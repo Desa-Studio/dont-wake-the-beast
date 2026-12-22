@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
@@ -23,46 +24,8 @@ local BUTTON_SIZE = Theme.Sizes.Buttons[STYLE].Size
 local TILE_SIZE = Theme.Sizes.ButtonTile.Size
 local PLACE = Theme.Panels.Buttons
 local TILE_COLUMNS = 2
--- What the player reads when the server refuses a sale or a purchase, by the code of the refusal.
-local REFUSALS: { [string]: string } = {
-	no_coins = "Not enough coins!",
-	max_level = "Already maxed out!",
-	needs_cart = "You need a cart for that.",
-	no_such_beast = "That beast is gone. Try again.",
-	too_far = "Go to your pen to choose.",
-	still_full = "Still no room. Sell the new beast instead.",
-	nothing_waiting = "That beast is gone.",
-}
-table.freeze(REFUSALS)
--- The same for the treadmill, the Energy Drink and the rebirth.
-local PROGRESS_REFUSALS: { [string]: string } = {
-	no_coins = "Not enough coins!",
-	needs_coins = "Not enough coins!",
-	needs_speed = "Train more Speed first.",
-	carrying = "Drop off your beast first.",
-	training = "Step off the treadmill first.",
-	max_rebirths = "Max rebirths reached!",
-	too_far = "Step onto your treadmill first.",
-}
-table.freeze(PROGRESS_REFUSALS)
--- The same for the cart and for a biome.
-local CART_REFUSALS: { [string]: string } = {
-	no_cart = "You don't have a cart yet.",
-	broken = "Your cart is broken.",
-	not_broken = "Your cart is fine.",
-	too_far = "Go to your plot first.",
-	carrying = "Drop off your beast first.",
-	no_coins = "Not enough coins!",
-}
-table.freeze(CART_REFUSALS)
-local BIOME_REFUSALS: { [string]: string } = {
-	already_open = "Already open!",
-	needs_previous = "Unlock Swamp first.",
-	not_available = "Coming soon!",
-	no_coins = "Not enough coins!",
-	not_ready = "Still loading. Try again.",
-}
-table.freeze(BIOME_REFUSALS)
+-- What the player reads when the server refuses, by who asked and the code of the refusal.
+local REFUSALS = Copy.Refusals
 -- Any other refusal of a biome: its button was waiting, so it never goes back without a word.
 local BIOME_FAILED = "That didn't work. Try again."
 
@@ -139,11 +102,11 @@ local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
 			explain(texts, code)
 		end)
 	end
-	follow(ctx.EconomyControls.Refused, REFUSALS)
-	follow(ctx.ProgressControls.Refused, PROGRESS_REFUSALS)
-	follow(ctx.CartControls.Refused, CART_REFUSALS)
+	follow(ctx.EconomyControls.Refused, REFUSALS.Economy)
+	follow(ctx.ProgressControls.Refused, REFUSALS.Progress)
+	follow(ctx.CartControls.Refused, REFUSALS.Cart)
 	trove:Connect(ctx.BiomeControls.Refused, function(code: string)
-		Toast.show(BIOME_REFUSALS[code] or BIOME_FAILED, "bad")
+		Toast.show(REFUSALS.Biomes[code] or BIOME_FAILED, "bad")
 	end)
 	trove:Connect(ctx.BiomeControls.Bought, function(biome: string)
 		Toast.show(`{biome} is open! Walk right in!`, "good")

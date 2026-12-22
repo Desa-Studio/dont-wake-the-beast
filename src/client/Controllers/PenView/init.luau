@@ -14,6 +14,7 @@ local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local CoinPile = require(script.CoinPile)
 local PlateFlash = require(script.PlateFlash)
@@ -54,6 +55,8 @@ local folder: Folder? = nil
 -- Drawings no plot shows, by species, mutation and size, out of the world.
 local spareDrawings: { [string]: { Model } } = {}
 local sinceCheck = 0
+-- What the settings asked for. Nothing reads it until R001-T112.
+local _detail: Creature.Detail = "High"
 
 local function numberAttribute(model: Model, name: string): number?
 	local value = model:GetAttribute(name)
@@ -289,6 +292,11 @@ function PenView.start()
 	if frame then
 		connections:Connect(frame, step)
 	end
+end
+
+-- How much of the pens shows from now on (decision D98): kept, and nothing else until R001-T112.
+function PenView.setDetail(detail: Creature.Detail)
+	_detail = detail
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

@@ -4,11 +4,14 @@
 local Beast = require(script.Parent.Beast)
 local BiomeTypes = require(script.Parent.Biome)
 local CartTypes = require(script.Parent.Cart)
+local CollectionTypes = require(script.Parent.Collection)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local MomentsTypes = require(script.Parent.Moments)
 local Packages = require(script.Parent.Packages)
 local Progress = require(script.Parent.Progress)
+local SettingsTypes = require(script.Parent.Settings)
 local ShopTypes = require(script.Parent.Shop)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
@@ -63,6 +66,17 @@ export type ClientDeps = {
 	-- Shows each chat message with the prefix `prefixOf` gives it, nil leaving it as it is:
 	-- Infra/ChatPrefix in the game.
 	read setChatPrefix: ((prefixOf: (userId: number, prefix: string) -> string?) -> ())?,
+	-- The quality level saved on this device, from 1 to 10, or nil when Roblox picks it.
+	read savedQuality: (() -> number?)?,
+	-- The device the player uses now, and a signal of its changes: it returns how to stop listening.
+	read preferredInput: (() -> Enum.PreferredInput)?,
+	read onPreferredInput: ((listener: () -> ()) -> () -> ())?,
+	-- How a key or a button is called, and its picture.
+	read keyText: ((key: Enum.KeyCode) -> string)?,
+	read keyImage: ((key: Enum.KeyCode) -> string)?,
+	-- Moves the focus of the gamepad to `object`, or lets it go with nil; and where it is.
+	read select: ((object: GuiObject?) -> ())?,
+	read selected: (() -> GuiObject?)?,
 }
 
 -- The lifecycle every client module has. Each controller below is `ClientModule & { ... }` with
@@ -234,7 +248,25 @@ export type BiomeControlsController = ClientModule & BiomeTypes.BiomeControlsApi
 export type ShopControlsController = ClientModule & ShopTypes.ShopControlsApi
 export type TutorialViewController = ClientModule & TutorialTypes.TutorialViewApi
 
-export type PanelName = "Pen" | "Upgrades" | "FullPen" | "Rebirth" | "Biomes" | "Shop"
+-- What the collection and the settings panels read and ask for: their functions are in
+-- Types/Collection and Types/Settings.
+export type CollectionControlsController = ClientModule & CollectionTypes.CollectionControlsApi
+export type SettingsControlsController = ClientModule & SettingsTypes.SettingsControlsApi
+
+-- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
+-- moment out by itself.
+export type MomentsController = ClientModule & MomentsTypes.MomentsApi
+
+export type PanelName =
+	"Pen"
+	| "Upgrades"
+	| "FullPen"
+	| "Rebirth"
+	| "Biomes"
+	| "Shop"
+	| "Index"
+	| "Settings"
+	| "More"
 
 -- Which panel is open: at most one at a time.
 export type PanelControlsController = ClientModule & {
@@ -246,7 +278,10 @@ export type PanelControlsController = ClientModule & {
 }
 
 -- Draws the beasts and the coins of the pens near the camera.
-export type PenViewController = ClientModule
+export type PenViewController = ClientModule & {
+	-- How much of the pens shows from now on (decision D98).
+	read setDetail: (detail: Creature.Detail) -> (),
+}
 
 -- Draws each treadmill's belt moving and the player who trains on it running in place.
 export type TreadmillViewController = ClientModule
@@ -260,8 +295,14 @@ export type GateViewController = ClientModule
 -- Dresses each biome over what the server lays in it: its ground, plants, borders, rocks and mud.
 export type BiomeViewController = ClientModule
 
-export type EffectsController = ClientModule
-export type AudioController = ClientModule
+export type EffectsController = ClientModule & {
+	-- How many effects show from now on (decision D98).
+	read setDetail: (detail: Creature.Detail) -> (),
+}
+export type AudioController = ClientModule & {
+	-- Whether the sound effects and the music are heard from now on (decision D98).
+	read setGroups: (sound: boolean, music: boolean) -> (),
+}
 -- Shows the tag of each player before their name in the chat.
 export type ChatTagsController = ClientModule
 
@@ -302,6 +343,8 @@ export type ClientContext = {
 	read CartControls: CartControlsController,
 	read BiomeControls: BiomeControlsController,
 	read ShopControls: ShopControlsController,
+	read CollectionControls: CollectionControlsController,
+	read SettingsControls: SettingsControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read TreadmillView: TreadmillViewController,
@@ -310,6 +353,7 @@ export type ClientContext = {
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
 	read BiomeView: BiomeViewController,
+	read Moments: MomentsController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read ChatTags: ChatTagsController,

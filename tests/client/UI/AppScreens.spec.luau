@@ -141,3 +141,25 @@ describe("App.screens of the shop and the tutorial", function()
 		expect(layers.ShopPanel).toBe("panel")
 	end)
 end)
+
+describe("App.screens of the collection and the settings", function()
+	it("registers the settings button and the two panels in their place", function()
+		local names = {}
+		local layers: { [string]: ClientContext.ScreenLayer } = {}
+		for _, screen in App.screens do
+			table.insert(names, screen.name)
+			layers[screen.name] = screen.layer
+		end
+		local buttons = assert(table.find(names, "PanelButtons"), "expected the PanelButtons")
+		local shop = assert(table.find(names, "ShopPanel"), "expected the ShopPanel")
+
+		expect(names[buttons + 1]).toBe("SettingsButton")
+		expect(layers.SettingsButton).toBe("hud")
+		expect(table.move(names, shop + 1, shop + 2, 1, {})).toEqual({
+			"CollectionPanel",
+			"SettingsPanel",
+		})
+		expect(layers.CollectionPanel).toBe("panel")
+		expect(layers.SettingsPanel).toBe("panel")
+	end)
+end)

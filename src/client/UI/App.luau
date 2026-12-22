@@ -17,6 +17,7 @@ local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
+local SettingsButton = require(script.Parent.Hud.SettingsButton)
 local ShopButton = require(script.Parent.Hud.ShopButton)
 local SleepBar = require(script.Parent.Hud.SleepBar)
 local SpeedCounter = require(script.Parent.Hud.SpeedCounter)
@@ -27,9 +28,11 @@ local TutorialHint = require(script.Parent.Hud.TutorialHint)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
 local Motion = require(script.Parent.Motion)
 local BiomesPanel = require(script.Parent.Panels.BiomesPanel)
+local CollectionPanel = require(script.Parent.Panels.CollectionPanel)
 local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
 local PenPanel = require(script.Parent.Panels.PenPanel)
 local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
+local SettingsPanel = require(script.Parent.Panels.SettingsPanel)
 local ShopPanel = require(script.Parent.Panels.ShopPanel)
 local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
 local Theme = require(script.Parent.Theme)
@@ -68,6 +71,7 @@ local screens: { Screen } = {
 	{ name = "WeightIndicator", layer = "hud", build = WeightIndicator.build },
 	{ name = "CoinsCounter", layer = "hud", build = CoinsCounter.build },
 	{ name = "PanelButtons", layer = "hud", build = PanelButtons.build },
+	{ name = "SettingsButton", layer = "hud", build = SettingsButton.build },
 	{ name = "WelcomeBack", layer = "hud", build = WelcomeBack.build },
 	{ name = "SpeedCounter", layer = "hud", build = SpeedCounter.build },
 	{ name = "TreadmillPrompt", layer = "hud", build = TreadmillPrompt.build },
@@ -85,6 +89,8 @@ local screens: { Screen } = {
 	{ name = "RebirthPanel", layer = "panel", build = RebirthPanel.build },
 	{ name = "BiomesPanel", layer = "panel", build = BiomesPanel.build },
 	{ name = "ShopPanel", layer = "panel", build = ShopPanel.build },
+	{ name = "CollectionPanel", layer = "panel", build = CollectionPanel.build },
+	{ name = "SettingsPanel", layer = "panel", build = SettingsPanel.build },
 	{ name = "Toasts", layer = "panel", build = buildToasts },
 }
 if RunService:IsStudio() then

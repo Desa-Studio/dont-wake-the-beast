@@ -116,6 +116,7 @@ describe("RefusalCodes", function()
 			BuyBiome = { name = "Canyon" },
 			BuyProduct = { key = "SpeedX2" },
 			BuyPass = { key = "Vip" },
+			SecondChanceRequest = {},
 		}
 		for name, args in cases do
 			local answer = ServerHarness.act(h, session, name, args)

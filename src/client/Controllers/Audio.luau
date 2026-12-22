@@ -25,6 +25,8 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local players: { [string]: AudioPlayer } = {}
+-- What the settings asked for. Nothing reads it until R001-T091.
+local _sound, _music = true, true
 
 -- Builds the player of the sound `name` and wires it to `output`.
 local function buildPlayer(name: string, asset: string, output: AudioDeviceOutput, parent: Folder)
@@ -108,6 +110,12 @@ function Audio.start()
 	connections:Connect(ctx.BiomeControls.Bought, function()
 		play("Unlock")
 	end)
+end
+
+-- Whether the sound effects and the music are heard from now on (decision D98): kept, and nothing else
+-- until R001-T091.
+function Audio.setGroups(sound: boolean, music: boolean)
+	_sound, _music = sound, music
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

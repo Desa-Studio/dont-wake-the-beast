@@ -6,6 +6,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
@@ -25,14 +26,17 @@ local CartView = require(Controllers.CartView)
 local Carry = require(Controllers.Carry)
 local Audio = require(Controllers.Audio)
 local ChatTags = require(Controllers.ChatTags)
+local CollectionControls = require(Controllers.CollectionControls)
 local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
 local Input = require(Controllers.Input)
+local Moments = require(Controllers.Moments)
 local NetClient = require(Controllers.NetClient)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
 local ProgressControls = require(Controllers.ProgressControls)
+local SettingsControls = require(Controllers.SettingsControls)
 local ShopControls = require(Controllers.ShopControls)
 local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
@@ -56,6 +60,8 @@ local MODULES: { Lifecycle.Module } = {
 	CartControls,
 	BiomeControls,
 	ShopControls,
+	CollectionControls,
+	SettingsControls,
 	PanelControls,
 	PenView,
 	TreadmillView,
@@ -64,6 +70,7 @@ local MODULES: { Lifecycle.Module } = {
 	GateView,
 	TutorialView,
 	BiomeView,
+	Moments,
 	Effects,
 	Audio,
 	ChatTags,
@@ -130,6 +137,33 @@ local deps: ClientContext.ClientDeps = {
 		return if type(tag) == "string" then tag else nil
 	end,
 	setChatPrefix = ChatPrefix.set,
+	-- Only the level the player saved: Roblox tells no script the one it picks by itself.
+	savedQuality = function(): number?
+		local saved = UserSettings().GameSettings.SavedQualityLevel
+		return if saved == Enum.SavedQualitySetting.Automatic then nil else saved.Value
+	end,
+	preferredInput = function()
+		return UserInputService.PreferredInput
+	end,
+	onPreferredInput = function(listener: () -> ()): () -> ()
+		local connection = UserInputService:GetPropertyChangedSignal("PreferredInput")
+			:Connect(listener)
+		return function()
+			connection:Disconnect()
+		end
+	end,
+	keyText = function(key: Enum.KeyCode): string
+		return UserInputService:GetStringForKeyCode(key)
+	end,
+	keyImage = function(key: Enum.KeyCode): string
+		return UserInputService:GetImageForKeyCode(key)
+	end,
+	select = function(object: GuiObject?)
+		GuiService.SelectedObject = object
+	end,
+	selected = function(): GuiObject?
+		return GuiService.SelectedObject
+	end,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -147,6 +181,8 @@ local expected: ClientContext.ClientContext = {
 	CartControls = CartControls,
 	BiomeControls = BiomeControls,
 	ShopControls = ShopControls,
+	CollectionControls = CollectionControls,
+	SettingsControls = SettingsControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
 	TreadmillView = TreadmillView,
@@ -155,6 +191,7 @@ local expected: ClientContext.ClientContext = {
 	GateView = GateView,
 	TutorialView = TutorialView,
 	BiomeView = BiomeView,
+	Moments = Moments,
 	Effects = Effects,
 	Audio = Audio,
 	ChatTags = ChatTags,

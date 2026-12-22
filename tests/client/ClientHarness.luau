@@ -60,6 +60,13 @@ export type Harness = {
 	-- The tag of each player in the chat, by UserId, and what the last `deps.setChatPrefix` was given.
 	chatTags: { [number]: string },
 	chatPrefix: ((userId: number, prefix: string) -> string?)?,
+	-- The quality level saved on the device: nil, the automatic one, unless a spec sets it.
+	savedQuality: number?,
+	-- The device in use, which a spec changes with `setPreferredInput`, and who listens to it.
+	preferredInput: Enum.PreferredInput,
+	inputListeners: { [() -> ()]: boolean },
+	-- What has the focus of the gamepad.
+	selected: GuiObject?,
 	made: number,
 }
 
@@ -93,6 +100,8 @@ function ClientHarness.new(): Harness
 		sounds = {},
 		touchControls = {},
 		chatTags = {},
+		preferredInput = Enum.PreferredInput.KeyboardAndMouse,
+		inputListeners = {},
 		made = 0,
 	}
 end
@@ -115,8 +124,62 @@ local function transportOf(harness: Harness): Context.ClientTransport
 	}
 end
 
-function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
+-- A plain part named after its mesh: it stands in for the mesh part the engine would make.
+local function plainPart(meshId: string): BasePart
+	local part = Instance.new("Part")
+	part.Name = meshId
+	return part
+end
+
+-- The prices Roblox answers: those of `harness.priceOf` at the moment of asking.
+local function pricesOf(harness: Harness): (id: number, isPass: boolean) -> number?
+	return function(id: number, isPass: boolean): number?
+		local priceOf = harness.priceOf
+		return if priceOf then priceOf(id, isPass) else nil
+	end
+end
+
+-- The device in use, its keys and the focus of the gamepad.
+local function deviceOf(harness: Harness)
 	return {
+		savedQuality = function(): number?
+			return harness.savedQuality
+		end,
+		preferredInput = function(): Enum.PreferredInput
+			return harness.preferredInput
+		end,
+		onPreferredInput = function(listener: () -> ()): () -> ()
+			harness.inputListeners[listener] = true
+			return function()
+				harness.inputListeners[listener] = nil
+			end
+		end,
+		-- The name of a key stands in for its text and for its picture.
+		keyText = function(key: Enum.KeyCode): string
+			return key.Name
+		end,
+		keyImage = function(key: Enum.KeyCode): string
+			return key.Name
+		end,
+		select = function(object: GuiObject?)
+			harness.selected = object
+		end,
+		selected = function(): GuiObject?
+			return harness.selected
+		end,
+	}
+end
+
+function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
+	local device = deviceOf(harness)
+	return {
+		savedQuality = device.savedQuality,
+		preferredInput = device.preferredInput,
+		onPreferredInput = device.onPreferredInput,
+		keyText = device.keyText,
+		keyImage = device.keyImage,
+		select = device.select,
+		selected = device.selected,
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
 		guiRoot = harness.guiRoot,
@@ -145,16 +208,8 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 			table.insert(harness.touchControls, on)
 		end,
 		creatures = harness.creatures,
-		-- A plain part named after its mesh stands in for the mesh part the engine would make.
-		createMeshPart = harness.createMeshPart or function(meshId: string): BasePart
-			local part = Instance.new("Part")
-			part.Name = meshId
-			return part
-		end,
-		priceOf = function(id: number, isPass: boolean): number?
-			local priceOf = harness.priceOf
-			return if priceOf then priceOf(id, isPass) else nil
-		end,
+		createMeshPart = harness.createMeshPart or plainPart,
+		priceOf = pricesOf(harness),
 		chatTagOf = function(userId: number): string?
 			return harness.chatTags[userId]
 		end,
@@ -179,6 +234,8 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.CartControls),
 		require(Client.Controllers.BiomeControls),
 		require(Client.Controllers.ShopControls),
+		require(Client.Controllers.CollectionControls),
+		require(Client.Controllers.SettingsControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.TreadmillView),
@@ -187,6 +244,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.GateView),
 		require(Client.Controllers.TutorialView),
 		require(Client.Controllers.BiomeView),
+		require(Client.Controllers.Moments),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
 		require(Client.Controllers.ChatTags),
@@ -235,6 +293,14 @@ end
 function ClientHarness.notice(harness: Harness, payload: unknown)
 	local listener = assert(harness.noticeListener, "ClientHarness: NetClient is not listening")
 	listener(payload)
+end
+
+-- The player starts using `device`, as the engine reports it.
+function ClientHarness.setPreferredInput(harness: Harness, device: Enum.PreferredInput)
+	harness.preferredInput = device
+	for listener in table.clone(harness.inputListeners) do
+		listener()
+	end
 end
 
 -- Lets the deferred engine signals run, then fires one frame long enough for a look of the
