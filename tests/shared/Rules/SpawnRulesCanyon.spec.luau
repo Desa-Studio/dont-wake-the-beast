@@ -57,10 +57,16 @@ local function overlap(a: Zone, b: Zone): boolean
 		and math.abs(a.center.z - b.center.z) < (a.size.z + b.size.z) / 2
 end
 
+-- How far its head reaches past the end of the patrol of a wild beast, in studs.
+local HEAD_REACH = 4.9
+
+-- A seed that drew a rock where the head of a wild beast turns, when its ground was 8 studs deep.
+local TIGHT_SEED = 787
+
 -- The ground the wild beast of the patrol around `center` runs over, 4 studs wide.
 local function lane(center: Point): Zone
 	local wild = assert(Biomes.Canyon.Wild, "Canyon has wild beasts")
-	return { center = center, size = { x = wild.Length, z = 4 } }
+	return { center = center, size = { x = wild.Length + 2 * HEAD_REACH, z = 4 } }
 end
 
 describe("SpawnRules.rocks", function()
@@ -112,9 +118,11 @@ describe("SpawnRules.patrols", function()
 	)
 
 	it("keeps the rocks out of the way of the wild beasts", function()
-		for seed = 1, SEEDS do
+		for index = 0, SEEDS do
+			local seed = if index == 0 then TIGHT_SEED else index
+			local rocks = SpawnRules.rocks(seed, "Canyon")
 			for _, center in SpawnRules.patrols(seed, "Canyon") do
-				for _, rock in SpawnRules.rocks(seed, "Canyon") do
+				for _, rock in rocks do
 					expect(overlap(rock, lane(center))).toBe(false)
 				end
 			end

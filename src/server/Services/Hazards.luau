@@ -75,7 +75,7 @@ local hits: { number } = {}
 local tracks: { [Session]: Track } = {}
 
 local function isCarrying(session: Session): boolean
-	return #ctx.Trip.cargoOf(session) > 0
+	return ctx.Trip.countOf(session) > 0
 end
 
 -- Fires a jump for every jump of `character`'s Humanoid while `session` carries a beast.

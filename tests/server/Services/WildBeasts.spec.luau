@@ -32,6 +32,8 @@ local MEADOW = Vector3.new(0, HEIGHT, -300)
 
 local h: ServerHarness.Harness
 local bumps: { TripTypes.Hazard }
+-- How far the clock the clients share is ahead of the one of the server.
+local sharedAhead: number
 
 -- The models of the wild beasts under the harness's root, by name.
 local function wildModels(): { Model }
@@ -59,7 +61,7 @@ local function besideWild(model: Model, later: number, aside: number): Vector3
 		numberOf(model, "Length"),
 		numberOf(model, "Seconds"),
 		numberOf(model, "Phase"),
-		h.clock:now() + later
+		h.clock:now() + sharedAhead + later
 	)
 	return Vector3.new(at.x, HEIGHT, at.z + aside)
 end
@@ -74,7 +76,7 @@ end
 
 local function boot(options: ServerHarness.Options)
 	h = ServerHarness.boot(options)
-	bumps = {}
+	bumps, sharedAhead = {}, options.sharedAhead or 0
 	h.ctx.Hazards.Bumped:Connect(function(_session: Session, hazard: TripTypes.Hazard)
 		table.insert(bumps, hazard)
 	end)
@@ -133,6 +135,47 @@ describe("WildBeasts ram", function()
 		meetWild(session, 0)
 
 		expect(bumps).toEqual({})
+	end)
+end)
+
+describe("WildBeasts clocks and failures", function()
+	it("rams where the clients draw it, by the clock they share", function()
+		-- A quarter of the way there and back away: by the other clock the beast is far from here.
+		local wild = assert(Biomes.Canyon.Wild, "Canyon has wild beasts")
+		boot({ world = true, sharedAhead = 50 * wild.Seconds + wild.Seconds / 2 })
+		local _, session = HazardSteps.carry(h, USER_ID, MEADOW, SPECIES)
+
+		meetWild(session, 0)
+		expect(bumps).toEqual({ "ram" })
+
+		h.clock:advance(TripConfig.RamCooldownSeconds - 1)
+		meetWild(session, 0)
+		expect(bumps).toEqual({ "ram" })
+		h.clock:advance(1)
+		meetWild(session, 0)
+		expect(bumps).toEqual({ "ram", "ram" })
+	end)
+
+	it("counts every check that fails and warns once per player", function()
+		boot({ world = true })
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		local warned = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		HazardSteps.carry(h, USER_ID, MEADOW, SPECIES)
+		jest.spyOn(h.ctx.Trip, "countOf").mockImplementation(function(): number
+			error("no cargo to read")
+		end)
+		local before = Log.counter("WildBeasts", "check_failed")
+
+		for _ = 1, 3 do
+			ServerHarness.step(h, 0.25)
+		end
+
+		expect(Log.counter("WildBeasts", "check_failed") - before).toBe(3)
+		local ours = 0
+		for _, call in warned.mock.calls do
+			ours += if call[1] == "WildBeasts" then 1 else 0
+		end
+		expect(ours).toBe(1)
 	end)
 end)
 

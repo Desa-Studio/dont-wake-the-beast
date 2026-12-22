@@ -76,7 +76,7 @@ end
 
 -- From now on, Trip says every session carries a beast: a jump heard counts whoever it is.
 local function alwaysCarrying(harness: Harness)
-	jest.spyOn(harness.ctx.Trip, "cargoOf").mockReturnValue({ "beast" })
+	jest.spyOn(harness.ctx.Trip, "countOf").mockReturnValue(1)
 end
 
 beforeEach(function()
@@ -245,12 +245,12 @@ describe("Hazards scan failures", function()
 	it("skips and counts a session whose scan throws, and still scans the others", function()
 		local brokenPlayer, broken = carry(h, 8000000001)
 		local player = carry(h, 8000000002)
-		local cargoOf = h.ctx.Trip.cargoOf
-		jest.spyOn(h.ctx.Trip, "cargoOf").mockImplementation(function(session: Session): { string }
+		local countOf = h.ctx.Trip.countOf
+		jest.spyOn(h.ctx.Trip, "countOf").mockImplementation(function(session: Session): number
 			if session == broken then
 				error("the cargo cannot be read")
 			end
-			return cargoOf(session)
+			return countOf(session)
 		end)
 		jest.spyOn(Log, "warn").mockImplementation(function() end)
 

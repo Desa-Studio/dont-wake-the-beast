@@ -42,6 +42,16 @@ function ZoneRules.entered(from: Point, to: Point, zones: { Zone }, into: { numb
 	return found
 end
 
+-- Returns whether `point` is in none of `zones`; a zone's edge counts as inside.
+function ZoneRules.isClear(point: Point, zones: { Zone }): boolean
+	for _, zone in zones do
+		if WorldLayout.inRectangle(point, zone.center, zone.size) then
+			return false
+		end
+	end
+	return true
+end
+
 -- Returns `zones`, each `room` studs wider on every side.
 function ZoneRules.grown(zones: { Zone }, room: number): { Zone }
 	local wider: { Zone } = {}

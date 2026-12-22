@@ -6,6 +6,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 local describe = JestGlobals.describe
@@ -13,8 +14,10 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 -- A box so big that nothing in these tests reaches its edge, and one of 200 studs around 0.
-local BIG: WorldLayout.Zone = { center = { x = 0, z = 0 }, size = { x = 10000, z = 10000 } }
-local BOX: WorldLayout.Zone = { center = { x = 0, z = 0 }, size = { x = 200, z = 200 } }
+local BIG: LooseRules.Ground =
+	{ bounds = { center = { x = 0, z = 0 }, size = { x = 10000, z = 10000 } }, rocks = {} }
+local BOX: LooseRules.Ground =
+	{ bounds = { center = { x = 0, z = 0 }, size = { x = 200, z = 200 } }, rocks = {} }
 
 describe("LooseRules", function()
 	it("expires 10 s after the escape", function()
@@ -34,7 +37,7 @@ describe("LooseRules", function()
 		expect(at).toEqual({ x = 95, z = 0 })
 		expect(heading).toEqual({ x = -1, z = 0 })
 		local far = LooseRules.run({ x = -90, z = 50 }, { x = -0.6, z = 0.8 }, 100, BOX)
-		expect(WorldLayout.inRectangle(far, BOX.center, BOX.size)).toBe(true)
+		expect(WorldLayout.inRectangle(far, BOX.bounds.center, BOX.bounds.size)).toBe(true)
 	end)
 
 	it("gives the same unit heading for the same seed", function()
@@ -94,5 +97,98 @@ describe("LooseRules around who lost the beast", function()
 				true,
 			})
 		end
+	end)
+end)
+
+-- How the server moves a loose beast: this long at a time, for as long as one lasts.
+local CHECK_SECONDS = 0.2
+local RUN_CHECKS = 45
+
+local function isInside(point: WorldLayout.Point, rocks: { WorldLayout.Zone }): boolean
+	for _, rock in rocks do
+		if WorldLayout.inRectangle(point, rock.center, rock.size) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Where whoever ran into `rock` stands, a stud from the middle of the side they came from.
+local function atFace(rock: WorldLayout.Zone, facing: WorldLayout.Point): WorldLayout.Point
+	return {
+		x = rock.center.x - facing.x * (rock.size.x / 2 + 1),
+		z = rock.center.z - facing.z * (rock.size.z / 2 + 1),
+	}
+end
+
+-- Whether a beast that runs from `at` along `heading` is ever in one of `rocks`.
+local function runsIntoRock(
+	at: WorldLayout.Point,
+	heading: WorldLayout.Point,
+	ground: LooseRules.Ground,
+	rocks: { WorldLayout.Zone }
+): boolean
+	for _ = 1, RUN_CHECKS do
+		at, heading = LooseRules.run(at, heading, CHECK_SECONDS, ground)
+		if isInside(at, rocks) then
+			return true
+		end
+	end
+	return false
+end
+
+describe("LooseRules beside a rock", function()
+	-- 12 studs of rock right ahead of who stands at 0 and faces -z, with the room of a beast.
+	local WALL: LooseRules.Ground = {
+		bounds = BIG.bounds,
+		rocks = { { center = { x = 0, z = -7 }, size = { x = 17, z = 12 } } },
+	}
+
+	it("lands beside or behind who lost it when the ground ahead of them is a rock", function()
+		for _, side in { 1, -1 } do
+			local at, away = LooseRules.escape({ x = 0, z = 0 }, { x = 0, z = -1 }, side, WALL)
+			expect(isInside(at, WALL.rocks)).toBe(false)
+			expect({ at.x * side > 3, at.z > -0.01 }).toEqual({ true, true })
+			expect(away.x * side > 0).toBe(true)
+			expect(math.sqrt(at.x ^ 2 + at.z ^ 2)).toBeCloseTo(Trip.LooseDropStuds, 5)
+		end
+	end)
+
+	it("bounces off a rock in its way", function()
+		local at, heading = LooseRules.run({ x = 0, z = 0 }, { x = 0.6, z = -0.8 }, 0.2, WALL)
+
+		expect(isInside(at, WALL.rocks)).toBe(false)
+		expect(heading).toEqual({ x = 0.6, z = 0.8 })
+		expect(at.x).toBeCloseTo(1.2, 5)
+	end)
+end)
+
+describe("LooseRules in Canyon", function()
+	it("never lands in a rock of Canyon nor runs through one", function()
+		local landed, ran = 0, 0
+		for seed = 1, 10 do
+			local rng, ground = Random.new(seed), LooseRules.ground(seed)
+			local rocks = SpawnRules.rocks(seed, "Canyon")
+			for index = 0, 4 * #rocks - 1 do
+				local angle = index * math.pi / 2
+				local facing = { x = math.round(math.cos(angle)), z = math.round(math.sin(angle)) }
+				local from = atFace(rocks[1 + index // 4], facing)
+				-- Nobody stands where two rocks meet.
+				if isInside(from, rocks) then
+					continue
+				end
+				local side = if index % 8 < 4 then 1 else -1
+				local at, away = LooseRules.escape(from, facing, side, ground)
+				expect(isInside(at, rocks)).toBe(false)
+				landed += 1
+				-- Between rocks too close for its body, it leaves as it can.
+				if not isInside(at, ground.rocks) then
+					ran += 1
+					local heading = LooseRules.heading(rng, away)
+					expect(runsIntoRock(at, heading, ground, rocks)).toBe(false)
+				end
+			end
+		end
+		expect(ran > 0.95 * landed and landed > 500).toBe(true)
 	end)
 end)

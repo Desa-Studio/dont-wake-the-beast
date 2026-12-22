@@ -1348,6 +1348,9 @@ del jugador. Las reglas concretas son del constructor.
   lado. Así quien sigue andando no la atraviesa. El lado se alterna, y dos despiertas de un carro
   roto caen separadas. Los tres valores están en `Config/Trip`. La que cae dormida se queda donde
   cayó, como antes.
+- **Regla (rocas de `Canyon`, 2026-12-22):** si en esa diagonal hay una roca, cae al lado de quien la
+  perdió o en diagonal detrás, y si tampoco cabe, en el otro lado. Al correr rebota en las rocas como
+  en los bordes del mapa. Solo entre rocas donde no cabe su cuerpo sale en línea recta.
 - **Regla:** una bestia suelta no choca con nadie. Se puede alcanzar y capturar igual.
 - **Regla:** el servidor sigue moviéndolas cada 0,2 s; el cliente desliza y gira el dibujo de un
   punto al siguiente en 0,25 s, así que va unos 3 studs por detrás. La marca `!` cuelga del dibujo.

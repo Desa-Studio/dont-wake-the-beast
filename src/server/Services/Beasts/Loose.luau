@@ -1,12 +1,14 @@
 --!strict
 -- Loose: the beasts that got loose and the notice of Sprint. A loose beast disappears
 -- LooseSeconds after it got away; one that got away awake gets up and then runs across the map,
--- inside its bounds. A sleeping beast notices every player who sprints within NoticeDistance of it, and
--- that player alone cannot capture it for NoticeSeconds after the last time it noticed them.
+-- inside its bounds and round its rocks. A sleeping beast notices every player who sprints within
+-- NoticeDistance of it, and that player alone cannot capture it for NoticeSeconds after the last
+-- time it noticed them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -29,6 +31,8 @@ local Loose = {}
 local ctx: ServerContext
 local hooks: Hooks
 local rng: Random
+-- Where they may run, from the seed of the server.
+local ground: LooseRules.Ground
 -- The loose beasts, and until when each player noticed each beast, by beast. No other module
 -- writes them.
 local loose: { [string]: Running } = {}
@@ -41,6 +45,7 @@ end
 -- Stores the context, what Loose asks of Beasts and the generator of the headings. Must not yield.
 function Loose.init(context: ServerContext, beastHooks: Hooks, generator: Random)
 	ctx, hooks, rng = context, beastHooks, generator
+	ground = LooseRules.ground(SpawnRules.seedOf(context.deps))
 end
 
 -- The beast `beastId` got loose at `now`: it disappears LooseSeconds later and, if it has a
@@ -134,7 +139,7 @@ local function runLoose(now: number)
 		if record and running.heading and now > running.movedAt then
 			local from = { x = record.position.X, z = record.position.Z }
 			local seconds = now - running.movedAt
-			local at, heading = LooseRules.run(from, running.heading, seconds, WorldLayout.bounds())
+			local at, heading = LooseRules.run(from, running.heading, seconds, ground)
 			running.heading, running.movedAt = heading, now
 			local to = Vector3.new(at.x, record.position.Y, at.z)
 			hooks.moveTo(beastId, to, Vector3.new(heading.x, 0, heading.z))

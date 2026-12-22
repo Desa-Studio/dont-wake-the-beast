@@ -46,6 +46,9 @@ function FakeTrip.new(): FakeTrip
 		cargoOf = function(session: Session): { string }
 			return if loads[session] then { CARGO_ID } else {}
 		end,
+		countOf = function(session: Session): number
+			return if loads[session] then 1 else 0
+		end,
 		-- Like Trip: what the player carries disappears.
 		cancel = function(session: Session)
 			table.insert(cancelled, session)

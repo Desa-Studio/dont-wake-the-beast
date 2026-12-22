@@ -21,7 +21,7 @@ export type Avoid = { read previous: Point, read blocked: { Zone } }
 -- than what is blocked in it, the first one almost always fits.
 local DRAW_TRIES = 64
 -- How deep the ground a wild beast runs over is, in studs: its body and a little more.
-local LANE_DEPTH = 8
+local LANE_DEPTH = 10
 -- How far from the edge of a rock or of a patrol a beast sleeps, in studs: a player gets round it,
 -- and a wild beast does not reach whoever captures it (Config/Trip.RamReach).
 local SLEEP_ROOM = 4
@@ -67,16 +67,6 @@ function SpawnRules.drawIn(rng: Random, biome: string, from: number, to: number)
 	return pointAt(strip, rng:NextNumber(from, to), rng:NextNumber(-half, half))
 end
 
--- Whether `point` is in none of `zones`.
-local function isClear(point: Point, zones: { Zone }): boolean
-	for _, zone in zones do
-		if WorldLayout.inRectangle(point, zone.center, zone.size) then
-			return false
-		end
-	end
-	return true
-end
-
 -- As drawIn over the shares of `band`, but draws again until the point is in none of `zones`: with
 -- SpawnRules.blocked, clear of the rocks and the patrols of `biome`. Throws when DRAW_TRIES points
 -- were all in one.
@@ -88,7 +78,7 @@ function SpawnRules.drawClear(
 ): Point
 	for _ = 1, DRAW_TRIES do
 		local point = SpawnRules.drawIn(rng, biome, band.from, band.to)
-		if isClear(point, zones) then
+		if ZoneRules.isClear(point, zones) then
 			return point
 		end
 	end

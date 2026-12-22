@@ -22,12 +22,14 @@ type Answer = (player: Player, name: unknown, args: unknown, opId: unknown) -> C
 type StateMessage = { values: { [string]: unknown }, cleared: { string } }
 
 -- `modules`: names of services, or a module table (a double such as FakeTrip) used as it is.
--- `devTools` hands DevTools the root as its stage, as Main does in Studio.
+-- `devTools` hands DevTools the root as its stage, as Main does in Studio. `sharedAhead` is how many
+-- seconds the clock the clients share is ahead of the one of the server: 0 unless a test says so.
 export type Options = {
 	read modules: { string | Lifecycle.Module }?,
 	read seed: number?,
 	read world: boolean?,
 	read devTools: boolean?,
+	read sharedAhead: number?,
 }
 
 export type Harness = {
@@ -134,9 +136,8 @@ function ServerHarness.boot(options: Options?): Harness
 		clock = function()
 			return h.clock:now()
 		end,
-		-- The server's clock and the shared one are the same fake clock.
 		serverTime = function()
-			return h.clock:now()
+			return h.clock:now() + (chosen.sharedAhead or 0)
 		end,
 		wallTime = harness.wallNow,
 		seed = chosen.seed or 1,

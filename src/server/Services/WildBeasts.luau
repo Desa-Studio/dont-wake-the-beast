@@ -39,6 +39,8 @@ local connections = Trove.new()
 local patrols: { Patrol } = {}
 -- Every open session and when a wild beast may ram its player again. No other module writes it.
 local ramAgainAt: { [Session]: number } = {}
+-- The sessions whose check threw and were warned about, so the warning is given once.
+local failing: { [Session]: true } = {}
 local lastCheck = 0
 -- Reused by every check, so the loop allocates no point of its own for the player.
 local here = { x = 0, z = 0 }
@@ -97,7 +99,7 @@ end
 -- Rams the player of `session` when they carry a load within reach and none rammed them in the
 -- last RamCooldownSeconds.
 local function checkOne(session: Session, now: number)
-	if now < ramAgainAt[session] or #ctx.Trip.cargoOf(session) == 0 then
+	if now < ramAgainAt[session] or ctx.Trip.countOf(session) == 0 then
 		return
 	end
 	local position = ctx.Movement.positionOf(session)
@@ -105,6 +107,16 @@ local function checkOne(session: Session, now: number)
 		ramAgainAt[session] = now + TripConfig.RamCooldownSeconds
 		ctx.Hazards.bump(session, "ram")
 	end
+end
+
+-- Counts a session whose check threw, and warns about it once per session.
+local function checkFailed(session: Session, failure: unknown)
+	Log.count(SCOPE, "check_failed")
+	if failing[session] then
+		return
+	end
+	failing[session] = true
+	Log.warn(SCOPE, `the check of user {session.userId} failed: {tostring(failure)}`)
 end
 
 -- The one loop of the module, every CheckSeconds. A session that throws is counted and the
@@ -119,8 +131,7 @@ local function check()
 	for session in ramAgainAt do
 		local ok, problem = pcall(checkOne, session, now)
 		if not ok then
-			Log.count(SCOPE, "check_failed")
-			Log.warn(SCOPE, tostring(problem))
+			checkFailed(session, problem)
 		end
 	end
 	debug.profileend()
@@ -131,6 +142,7 @@ local function follow(session: Session)
 	ramAgainAt[session] = 0
 	session.trove:Add(function()
 		ramAgainAt[session] = nil
+		failing[session] = nil
 	end)
 end
 

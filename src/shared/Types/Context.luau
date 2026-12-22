@@ -187,6 +187,8 @@ export type BeastsService = ServerModule & {
 export type TripService = ServerModule & {
 	-- The ids of the beasts the player is carrying.
 	read cargoOf: (session: Session) -> { string },
+	-- How many beasts the player is carrying: what a loop asks, since it makes no list.
+	read countOf: (session: Session) -> number,
 	-- Ends the trip of the session as cancelled.
 	read cancel: (session: Session) -> (),
 	-- How much the player carries and whether any of it is restless.

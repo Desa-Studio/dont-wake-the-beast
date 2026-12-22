@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -54,14 +55,15 @@ local function isNear(zones: { Zone }, x: number, z: number, except: Zone?): boo
 end
 
 -- A spot `offset` studs towards the plaza from the counted edge of a rock of Canyon that has no
--- other rock and no pothole on that side.
-local function nearRock(offset: number): Vector3
+-- other rock and no pothole on that side; with `width`, of one at least that wide.
+local function nearRock(offset: number, width: number?): Vector3
 	local seed = h.seed or 1
 	local rocks, potholes = SpawnRules.rocks(seed, "Canyon"), SpawnRules.potholes(seed, "Canyon")
 	for _, rock in rocks do
 		local edge = rock.center.z + rock.size.z / 2 + TripConfig.RockMargin
 		if
-			not isNear(rocks, rock.center.x, edge, rock)
+			rock.size.x >= (width or 0)
+			and not isNear(rocks, rock.center.x, edge, rock)
 			and not isNear(potholes, rock.center.x, edge)
 		then
 			return Vector3.new(rock.center.x, HEIGHT, edge + offset)
@@ -127,6 +129,32 @@ describe("Hazards rocks", function()
 		HazardSteps.walk(h, player, nearRock(0.3), nearRock(-0.3))
 
 		expect(bumps).toEqual({})
+	end)
+end)
+
+describe("Rocks and the beast that gets away", function()
+	it("lets it land, get up and run in the open", function()
+		-- Right against a rock so wide that both sides ahead are stone.
+		local _, session = HazardSteps.carry(h, USER_ID, MEADOW, SPECIES)
+		h.ctx.Movement.teleport(session, CFrame.new(nearRock(-0.5, 10)))
+		local beastId = h.ctx.Trip.cargoOf(session)[1]
+		ServerHarness.run(h, 100 / BeastRegistry.get(SPECIES).sleepDrain)
+		ServerHarness.step(h, 0.25)
+		expect(h.ctx.Trip.countOf(session)).toBe(0)
+
+		local seen = 0
+		for _ = 1, 40 do
+			local beast = h.ctx.Beasts.get(beastId)
+			if beast and beast.state == "Loose" then
+				seen += 1
+				for _, rock in SpawnRules.rocks(h.seed or 1, "Canyon") do
+					local at = { x = beast.position.X, z = beast.position.Z }
+					expect(WorldLayout.inRectangle(at, rock.center, rock.size)).toBe(false)
+				end
+			end
+			ServerHarness.step(h, 0.2)
+		end
+		expect(seen > 30).toBe(true)
 	end)
 end)
 

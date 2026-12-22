@@ -14,7 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
-local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -66,6 +66,8 @@ local lastCheck = 0
 -- On which side of whoever loses it the next beast lands: they take turns, so that the awake ones
 -- of a broken cart land apart.
 local nextSide = 1
+-- Where an awake one may land, from the seed of the server.
+local ground: LooseRules.Ground
 
 -- Ends the trip of `session` with `reason` once nothing is left in the player's arms.
 local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
@@ -83,14 +85,14 @@ local function dropPoint(session: Session, beastId: string): Vector3
 end
 
 -- Where a beast that gets away awake from the player of `session`, at `at`, lands and how it
--- runs off: out of the player's way, or from `at` to anywhere without a character.
+-- runs off: out of the player's way and of the rocks, or from `at` to anywhere without a character.
 local function flightOf(session: Session, at: Vector3): (Vector3, Beast.Flight)
 	local facing = ctx.Movement.facingOf(session)
 	if facing == nil then
 		return at, {}
 	end
 	local from, ahead = { x = at.X, z = at.Z }, { x = facing.X, z = facing.Z }
-	local land, away = LooseRules.escape(from, ahead, nextSide, WorldLayout.bounds())
+	local land, away = LooseRules.escape(from, ahead, nextSide, ground)
 	nextSide = -nextSide
 	local flight: Beast.Flight = { facing = facing, away = Vector3.new(away.x, 0, away.z) }
 	return Vector3.new(land.x, at.Y, land.z), flight
@@ -236,6 +238,7 @@ end
 -- Stores dependencies and creates state. Must not yield.
 function Trip.init(context: ServerContext)
 	ctx = context
+	ground = LooseRules.ground(SpawnRules.seedOf(context.deps))
 	Meters.init(context)
 	Cage.init(context)
 	Calm.init(context)
@@ -288,6 +291,11 @@ end
 -- The ids of the beasts the player of `session` is carrying, in the order they were loaded.
 function Trip.cargoOf(session: Session): { string }
 	return Meters.ids(session)
+end
+
+-- How many beasts the player of `session` is carrying. Allocates nothing.
+function Trip.countOf(session: Session): number
+	return Meters.count(session)
 end
 
 -- Ends the trip of `session` as cancelled: what the player carries disappears, it is not left
