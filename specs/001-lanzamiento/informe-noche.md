@@ -20,15 +20,17 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Interfaz del carro, las barreras y el panel de biomas** (R001-T064). Barra de la jaula, sacar, aparcar y
   reparar, cuenta atrás del carro roto y panel de biomas. En teléfono el HUD se pliega en botones
   cuadrados y ya nada se tapa. Puerta completa con 1.310 pruebas y 15 capturas en teléfono, tableta y PC;
-  las escenas se montaron con un guion, no en un viaje jugado. Revisión en curso.
-- **Plan del sprint 7** (R001-T085): escrito; revisión en curso.
+  las escenas se montaron con un guion, no en un viaje jugado. La revisión pidió tres arreglos, en curso.
+- **Guardas al publicar** (R001-T118): publicar se niega si el proyecto lleva pruebas dentro, permite ejecutar
+  código suelto o, en producción, si a un producto le falta su identificador. No se publicó nada.
+- **Plan del sprint 7** (R001-T085): escrito y revisado; corrigiéndose.
 - **Plan del sprint 6** (R001-T071): escrito, revisado, corregido y subido a Linear (DESA-314 a DESA-327,
   DESA-409 y DESA-410).
 
 ## A medias
 
 - Compra de biomas (R001-T065): `Unlock` todavía no hace nada.
-- Últimos bordes de Canyon, y herramientas de la puerta (R001-T118).
+- Últimos bordes de Canyon.
 - Aspecto de los biomas, las especies sin modelo y los carros (R001-T069): hoy el suelo es liso, las rocas
   son cubos y las especies nuevas, bloques verdes iguales.
 - Dandy Dozer en low poly (R002-T045), para que la juzgues a color.
