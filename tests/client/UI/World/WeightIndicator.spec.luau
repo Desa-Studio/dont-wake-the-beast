@@ -5,6 +5,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -170,5 +173,42 @@ describe("WeightIndicator upkeep", function()
 
 		expect(made).toBe(2)
 		expect(#billboards()).toBe(made)
+	end)
+end)
+
+describe("WeightIndicator with a cart", function()
+	it("counts half the weight with the cart out and repaints only on change", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		local texts = { reach = "Easy/Reach", tight = "Risky/Tight", heavy = "Too heavy/Heavy" }
+		local rare = BeastRegistry.get("meadow_rare")
+		local home = WorldLayout.plot(1).delivery.center
+		local distance = (Vector2.new(FROM_PLOT_1.X, FROM_PLOT_1.Z) - Vector2.new(home.x, home.z)).Magnitude
+		local halved =
+			MovementRules.indicator(0, CartRules.loadWeight(rare.weight), rare.sleepDrain, distance)
+		sleeper("meadow_rare", 0)
+		ClientHarness.check(harness)
+		local inArms = marks()
+
+		listener({
+			values = {
+				cart = {
+					index = 1,
+					slots = 2,
+					mode = "out",
+					cage = { value = 100, at = 1000, rate = 0 },
+					cageMax = 100,
+				},
+			},
+			cleared = {},
+		})
+		ClientHarness.check(harness)
+		local inCart = marks()
+		local write = jest.spyOn(require(UI.Primitives.Layers), "write")
+		ClientHarness.check(harness)
+
+		expect(inArms).toEqual({ meadow_rare = "Risky/Tight" })
+		expect(halved).never.toBe("tight")
+		expect(inCart).toEqual({ meadow_rare = texts[halved] })
+		expect(#write.mock.calls).toBe(0)
 	end)
 end)

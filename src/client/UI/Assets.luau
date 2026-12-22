@@ -28,7 +28,8 @@ local TEXTURES: { [string]: string } = {
 }
 table.freeze(TEXTURES)
 
--- While an id is empty, Icon draws a tile with the first letter of the name.
+-- While an id is empty, Icon draws the figure Primitives/Glyph has for the name or, without one, a
+-- tile with its first letter.
 local ICONS: { [string]: string } = {
 	-- R001-T042: the economy HUD and panels, drawn by assets/ui/make-icons.ps1.
 	Coin = "rbxassetid://125655748358833",
@@ -42,7 +43,13 @@ local ICONS: { [string]: string } = {
 	Capture = "",
 	Sprint = "rbxassetid://78275656657765",
 	Calm = "rbxassetid://110467313817951",
+	-- R001-T064: Cart, the three biomes and the Legendary (R001-T067) are Glyph figures until
+	-- somebody draws and uploads their images.
 	Cart = "",
+	Meadow = "",
+	Swamp = "",
+	Canyon = "",
+	Legendary = "",
 	Paw = "rbxassetid://78887368177384",
 	Shop = "",
 	Settings = "",

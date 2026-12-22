@@ -187,3 +187,35 @@ describe("Button updates", function()
 		expect(textOf(button.instance, "TextShadow").TextColor3).toBe(Theme.ButtonThemes.red.Text)
 	end)
 end)
+
+describe("Button as a tile", function()
+	it(
+		"folds to a tile with its icon over its label and unfolds to the size of its style",
+		function()
+			local button = Button.new(root, {
+				text = "Play",
+				theme = "green",
+				style = "Stud",
+				icon = "Paw",
+				onActivated = function() end,
+			})
+			local icon = button.instance:FindFirstChild("Icon", true)
+			local box = button.instance:FindFirstChild("TextBox", true)
+			assert(
+				icon and icon:IsA("Frame") and box and box:IsA("Frame"),
+				"expected icon and label"
+			)
+			local tile, style = Theme.Sizes.ButtonTile.Size, Theme.Sizes.Buttons.Stud.Size
+
+			button.setTile(true)
+			local folded = button.instance.Size
+			local iconOver = icon.Position.X.Scale == 0.5 and box.Position.Y.Scale == 1
+			button.setTile(false)
+
+			expect(folded).toEqual(UDim2.fromOffset(tile.X, tile.Y))
+			expect(iconOver).toBe(true)
+			expect(button.instance.Size).toEqual(UDim2.fromOffset(style.X, style.Y))
+			expect(icon.Position.X.Scale).toBe(0)
+		end
+	)
+end)

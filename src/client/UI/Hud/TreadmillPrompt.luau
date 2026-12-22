@@ -8,14 +8,15 @@ local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
-local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
-local Motion = require(script.Parent.Parent.Motion)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -45,19 +46,13 @@ local TreadmillPrompt = {}
 
 -- Whether the local character stands within MountReach of the treadmill of its own plot.
 function TreadmillPrompt.nearOwnTreadmill(ctx: ClientContext): boolean
-	local plot = ctx.ClientState.get("plot")
-	if type(plot) ~= "number" or plot % 1 ~= 0 or plot < 1 or plot > WorldConfig.PlotCount then
+	local layout, here = OwnPlot.layout(ctx), OwnPlot.standing(ctx)
+	if layout == nil or here == nil then
 		return false
 	end
-	local ownPosition = ctx.deps.ownPosition
-	local position = if ownPosition then ownPosition() else nil
-	if position == nil then
-		return false
-	end
-	local layout = WorldLayout.plot(plot)
 	local reach = 2 * Treadmill.MountReach
 	local size = { x = layout.treadmillSize.x + reach, z = layout.treadmillSize.z + reach }
-	return WorldLayout.inRectangle({ x = position.X, z = position.Z }, layout.treadmill, size)
+	return WorldLayout.inRectangle(here, layout.treadmill, size)
 end
 
 -- What the prompt offers now: Stop while training, Train on the own treadmill with empty arms.
@@ -71,12 +66,10 @@ local function offerOf(ctx: ClientContext): Offer?
 	return nil
 end
 
--- The root, centered PromptBottom px over the bottom edge, which pulses, and the holder of the
--- button, which pops in.
+-- The root, centered over the bottom edge, which pulses, and the holder of the button, which pops in.
 local function buildRoot(trove: Packages.Trove): (Frame, UIScale, Frame, UIScale)
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.AnchorPoint = Vector2.new(0.5, 1)
-	root.Position = UDim2.new(0.5, 0, 1, -PROGRESS.PromptBottom)
 	root.Size = UDim2.fromOffset(BUTTON_SIZE.X, BUTTON_SIZE.Y)
 	root.Visible = false
 	local pulse = Instance.new("UIScale")
@@ -103,6 +96,15 @@ local function buildButton(holder: Frame, trove: Packages.Trove, onPress: () -> 
 	return button
 end
 
+-- Puts the prompt PromptBottom px over the bottom edge, centered; on a phone, lower and between the
+-- cart button and Calm.
+local function place(root: Frame, compact: boolean)
+	local phone = Theme.Compact.Prompt
+	root.Position = if compact
+		then UDim2.new(0.5, -phone.Left, 1, -phone.Bottom)
+		else UDim2.new(0.5, 0, 1, -PROGRESS.PromptBottom)
+end
+
 -- Shows `offer` on the prompt, or hides it; a prompt that appears pops in.
 local function show(view: View, root: Frame, offer: Offer?)
 	if offer == view.offer then
@@ -115,14 +117,7 @@ local function show(view: View, root: Frame, offer: Offer?)
 		view.button.setText(offer)
 		view.button.setTheme(THEMES[offer])
 	end
-	local pulses = offer == "Train"
-	if pulses and view.stopPulse == nil then
-		view.stopPulse = Motion.pulse(view.pulse)
-	elseif not pulses and view.stopPulse then
-		local stop = view.stopPulse
-		view.stopPulse = nil
-		stop()
-	end
+	Pulse.toggle(view, view.pulse, offer == "Train")
 	if offer and appears then
 		view.pop.Scale = TIMING.Toast.InScale
 		view.popIn:Play()
@@ -168,6 +163,9 @@ function TreadmillPrompt.build(parent: Instance, ctx: ClientContext): ClientCont
 			end
 		end)
 	end
+	HudLayout.follow(parent, trove, function(compact: boolean)
+		place(root, compact)
+	end)
 	look()
 	root.Parent = parent
 	return table.freeze({

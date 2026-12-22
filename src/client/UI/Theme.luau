@@ -2,6 +2,7 @@
 -- Theme: every color, font, size and timing of the interface, ported from the design tokens of
 -- Stud UI Clean (MIT, decision D44). A piece reads its numbers here and nowhere else. Sizes are
 -- pixels on the reference screen; App scales a whole layer to the real one.
+local CartTheme = require(script.Parent.CartTheme)
 local Palette = require(script.Parent.Palette)
 
 export type ButtonTheme = Palette.ButtonTheme
@@ -130,6 +131,14 @@ local Sizes = frozen({
 	Buttons = BUTTONS,
 	-- The icon of a button is a tilted sticker at its left; the label takes the rest.
 	ButtonIcon = frozen({ Size = 0.74, Center = 0.58, Tilt = -8, Lift = 2 }),
+	-- A button folded to a tile, for a phone: its icon over a short label.
+	ButtonTile = frozen({
+		Size = Vector2.new(80, 72),
+		Icon = 44,
+		Center = 24,
+		Text = 22,
+		Padding = 5,
+	}),
 	ButtonText = frozen({ Start = 1.05, Height = 0.62, Padding = 9, DisabledFade = 0.45 }),
 	Text = TEXT_SIZES,
 	-- `Size` is the largest a window takes; `Margin` keeps it, and the sticker that overflows its
@@ -165,7 +174,8 @@ local Sizes = frozen({
 	TripButtons = frozen({ Gap = 8 }),
 	-- The Sleep bars hang from the top center of the HUD, one row per carried beast, each with its
 	-- icon as a tilted sticker at the left.
-	SleepBar = frozen({ Top = 12, Icon = 44, Gap = 6, Tilt = -8 }),
+	-- From `PairFrom` beasts on, which only a cart holds, the rows go in two columns of smaller ones.
+	SleepBar = frozen({ Top = 12, Icon = 44, Gap = 6, Tilt = -8, PairFrom = 3, PairIcon = 36 }),
 	-- The mark over a sleeping beast: a pill of `Size` px with the icon at its left, floating
 	-- `Lift` studs over the beast's body; a beast too heavy pulses.
 	WeightMark = frozen({
@@ -272,4 +282,7 @@ return frozen({
 	Motion = Motion,
 	Panels = Panels,
 	Progress = Progress,
+	Cart = CartTheme.Cart,
+	Biomes = CartTheme.Biomes,
+	Compact = CartTheme.Compact,
 })

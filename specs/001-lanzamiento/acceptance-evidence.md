@@ -575,3 +575,22 @@ propuesto.
 - **aplazado** · R001-T054 · la cinta queda quieta ~0,25 s tras reconstruir; piezas colocadas una a una en un modelo ya en el mundo; el corral se reescribe dos veces al renacer → «Pulido de la caminadora en el mundo»
 - **aplazado** · R001-T053 · decidir si la guarda de `Treadmill.ready` ante una bebida no finita se conserva → con «Bordes de la caminadora»
 - **aplazado** · R001-T046, R001-T047, R001-T049, R001-T051, R001-T053, R001-T056 · pruebas y comentarios que faltan, anotados en el registro del plan (`Final: minor (deferred)`) → repartidos cuando se toquen esos archivos
+
+## Sprint 5 · Carro y biomas
+
+El estado, la puerta y los defectos del sprint los escribe su cierre (R001-T070).
+
+### Capturas
+
+Interfaz del carro, barreras y panel de biomas (R001-T064), en Play sobre una copia local, con el
+resto del HUD en pantalla y en tres tamaños del simulador: teléfono 667x375, tableta 1024x768 y PC
+1920x1080. El estado del carro y de la carga se fijó con un guion de prueba; aparcar y sacar el carro
+se comprobó además con clics reales contra el servidor, en PC.
+
+- Carro fuera con dos bestias, una despierta: barra de la jaula, fila «Awake!» y Calm en rojo.
+- Carro roto con «Back in 15s» y, en la parcela, «Repair (7,500)».
+- Aviso de la barrera de Swamp a 18 studs y panel de biomas, con y sin monedas para Swamp.
+- Teléfono: seis bestias, caminadora, y Capture a la vez que el cartel de la Legendary.
+
+Las quince imágenes están fuera de git, en `.superpowers/sdd/noche/capturas/t064/` del worktree
+`noche`. Falta verlo en un teléfono real y con mando.

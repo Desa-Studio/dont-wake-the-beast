@@ -97,3 +97,25 @@ describe("UpgradesPanel", function()
 		expect(harness.sent[1].args).toEqual({ name = "Feeder" })
 	end)
 end)
+
+describe("UpgradesPanel with a cart", function()
+	it("sells Cage and Suspension to a player who has one", function()
+		pushState({ upgrades = LEVELS, coins = 1000000 })
+		local before = Probe.isEnabled(row("Cage"), "BuyButton")
+
+		pushState({
+			cart = {
+				index = 1,
+				slots = 2,
+				mode = "parked",
+				cage = { value = 100, at = 1000, rate = 0 },
+				cageMax = 100,
+			},
+		})
+
+		expect(before).toBe(false)
+		for _, name in { "Cage", "Suspension" } do
+			expect(Probe.isEnabled(row(name), "BuyButton")).toBe(true)
+		end
+	end)
+end)

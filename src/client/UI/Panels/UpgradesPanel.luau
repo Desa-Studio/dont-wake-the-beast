@@ -139,15 +139,15 @@ local function buildRow(
 	return { name = name, level = level, effect = effect, buy = buy, maxed = maxed, locked = locked }
 end
 
--- Writes a row for the player's level and balance. The client has no cart until sprint 5, so an
--- upgrade that needs one shows as locked.
-local function update(row: Row, levels: Economy.UpgradeLevels, coins: number)
+-- Writes a row for the player's level and balance. An upgrade that needs a cart shows as locked
+-- without one.
+local function update(row: Row, levels: Economy.UpgradeLevels, coins: number, hasCart: boolean)
 	-- Reason: UpgradeLevels has a field per upgrade name; read here by the row's name.
 	local level = ((levels :: any) :: { [string]: number })[row.name]
 	local config = CONFIGS[row.name]
 	row.level.setText(`Lv {level}/{config.MaxLevel}`)
 	local canBuy, reason =
-		UpgradeRules.canBuy({ name = row.name, level = level, coins = coins, hasCart = false })
+		UpgradeRules.canBuy({ name = row.name, level = level, coins = coins, hasCart = hasCart })
 	local price = UpgradeRules.price(row.name, level)
 	row.maxed.Visible = reason == "max_level"
 	-- The effect is that of the next level: at the top level there is none to show.
@@ -185,11 +185,12 @@ function UpgradesPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 	end
 	local function refresh()
 		for _, row in rows do
-			update(row, economy.upgrades(), economy.coins())
+			update(row, economy.upgrades(), economy.coins(), ctx.CartControls.view() ~= nil)
 		end
 	end
 	trove:Connect(economy.UpgradesChanged, refresh)
 	trove:Connect(economy.CoinsChanged, refresh)
+	trove:Connect(ctx.CartControls.Changed, refresh)
 	refresh()
 	root.Parent = parent
 	return table.freeze({

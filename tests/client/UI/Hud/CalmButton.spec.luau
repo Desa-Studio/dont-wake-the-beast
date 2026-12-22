@@ -121,3 +121,17 @@ describe("CalmButton Calm", function()
 		expect(bound).toBe(true)
 	end)
 end)
+
+describe("CalmButton and an awake beast", function()
+	it("marks an awake lowest bar", function()
+		local awake = { id = "beast-2", species = "meadow_rare", value = 1, at = 1000, rate = 1 }
+		pushState({ trip = { BAR, awake }, calmCharges = 1 })
+		local before = select(2, looks())
+
+		ClientHarness.advance(harness, 2)
+		ClientHarness.check(harness)
+
+		expect(before).toEqual(THEMES.green.Outline)
+		expect(select(2, looks())).toEqual(THEMES.red.Outline)
+	end)
+end)

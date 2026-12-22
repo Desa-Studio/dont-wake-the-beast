@@ -127,6 +127,15 @@ describe("ItemSlot", function()
 end)
 
 describe("Icon", function()
+	it("draws a figure for an icon that waits for its image, instead of its letter", function()
+		for _, name in { "Cart", "Meadow", "Swamp", "Canyon", "Legendary" } do
+			local icon = Icon.new(root, { name = name, size = 48 })
+
+			expect(icon.instance:FindFirstChild("Glyph")).never.toBeNil()
+			expect(icon.instance:FindFirstChild("Tile")).toBeNil()
+		end
+	end)
+
 	it("has the size it is asked for", function()
 		local icon = Icon.new(root, { name = "Coin", size = 48 })
 

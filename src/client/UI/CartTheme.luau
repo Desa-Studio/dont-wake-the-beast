@@ -1,0 +1,72 @@
+--!strict
+-- CartTheme: the sizes, colors and distances of the cart HUD, the barrier hint and the biomes panel
+-- (R001-T064), and how the HUD folds on a phone. It is a part of Theme, which hands it on: a screen
+-- requires Theme. Pixels on the reference screen.
+
+local frozen = table.freeze
+
+-- A gradient of two colors (0xRRGGBB), top to bottom.
+local function scene(top: number, bottom: number): ColorSequence
+	return ColorSequence.new(
+		Color3.fromHex(string.format("%06X", top)),
+		Color3.fromHex(string.format("%06X", bottom))
+	)
+end
+
+-- The sky and the ground behind the icon of each biome in its card.
+local SCENES: { [string]: ColorSequence } = {
+	Meadow = scene(0xB2FF58, 0x34B012),
+	Swamp = scene(0x62E0B0, 0x17614C),
+	Canyon = scene(0xFFC45C, 0xD84E1C),
+}
+frozen(SCENES)
+
+-- The HUD of a layer lower than `Height`, which is a phone's: the buttons that open the panels and
+-- those of the trip shrink to tiles. Sprint goes at the left of Roblox's jump button and Calm, with a
+-- bar of `Bar` px, up and left of it, beside Capture: each `Right` and `Bottom` px off its corner of
+-- the layer. The bottom center stays free for the banner of the Legendary (UI/Hud/Announcement,
+-- 440 x 88 px); the Train button goes right over it, `Prompt.Left` px left of the center to clear
+-- Calm, and the cart button `CartBottom` px off the edge, over the thumbstick.
+local Compact = frozen({
+	Height = 560,
+	Sprint = frozen({ Size = Vector2.new(60, 72), Right = 122, Bottom = 24 }),
+	Calm = frozen({ Size = Vector2.new(80, 72), Right = 267, Bottom = 118 }),
+	Gap = 4,
+	Bar = 18,
+	Prompt = frozen({ Left = 46, Bottom = 114 }),
+	CartBottom = 140,
+})
+
+-- The cart HUD: the bar of the cage, `Gap` px under the last row of the Sleep bars, turns to danger
+-- under `Danger` of its life. The buttons sit at the left edge, `ButtonsBottom` px off the bottom,
+-- over the thumbstick of a tablet.
+-- The barrier hint shows from `HintDistance` studs away, as a button of `Hint` px;
+-- on a phone it takes the place and the size of the cart button.
+local Cart = frozen({
+	CageBar = Vector2.new(240, 30),
+	Gap = 6,
+	Danger = 0.3,
+	Margin = 16,
+	Button = Vector2.new(240, 65),
+	ButtonsBottom = 200,
+	HintDistance = 30,
+	Hint = Vector2.new(300, 72),
+})
+
+-- One card of the biomes panel: the picture at its left, the words after it and the button at its
+-- right. `Lines` is the height of the two lines of the obstacles.
+local Biomes = frozen({
+	Height = 116,
+	Picture = 92,
+	Icon = 66,
+	Badge = 36,
+	Rays = 1.6,
+	RaysFade = 0.55,
+	Shade = 0.45,
+	Lines = 34,
+	Bar = 28,
+	Button = Vector2.new(176, 56),
+	Scenes = SCENES,
+})
+
+return frozen({ Compact = Compact, Cart = Cart, Biomes = Biomes })

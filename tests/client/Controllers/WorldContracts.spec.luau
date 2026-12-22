@@ -30,7 +30,7 @@ afterEach(function()
 end)
 
 describe("Sprint 5 controllers", function()
-	it("boots the four new controllers as fillers", function()
+	it("boots the four new controllers, the cart asking and the biomes still a filler", function()
 		local cart, biomes = ctx.CartControls, ctx.BiomeControls
 		expect(cart.name).toBe("CartControls")
 		expect(biomes.name).toBe("BiomeControls")
@@ -47,7 +47,11 @@ describe("Sprint 5 controllers", function()
 		cart.park()
 		cart.repair()
 		biomes.buy("Swamp")
-		expect(ClientHarness.sentNames(harness)).toEqual({})
+		expect(ClientHarness.sentNames(harness)).toEqual({
+			"CartTakeOut",
+			"CartPark",
+			"CartRepair",
+		})
 		local signals = {
 			cart.Changed,
 			cart.Refused,

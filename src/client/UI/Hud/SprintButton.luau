@@ -1,7 +1,8 @@
 --!strict
 -- SprintButton: the HUD button that holds Sprint, blue at rest and orange while the player
 -- sprints. It belongs to the Sprint action of Input, so a touch goes the same way as LeftShift
--- and the gamepad. It sits over the Capture button, clear of Roblox's jump button on touch.
+-- and the gamepad. It sits over the Capture button, clear of Roblox's jump button on touch; on a
+-- phone, whose HUD has no room for that column, it folds to a tile at the left of the jump button.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -11,6 +12,7 @@ local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local CaptureButton = require(script.Parent.CaptureButton)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -21,6 +23,7 @@ local REST_THEME = "blue"
 local SPRINT_THEME = "orange"
 local STYLE: Theme.ButtonStyle = "Stud"
 local SIZES = Theme.Sizes
+local COMPACT = Theme.Compact.Sprint
 local BUTTON_SIZE = SIZES.Buttons[STYLE].Size
 -- How far above the bottom of the corner it sits: right over the Capture button and its bar.
 local RISE = CaptureButton.height + SIZES.TripButtons.Gap
@@ -32,7 +35,6 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.AnchorPoint = Vector2.new(1, 1)
-	root.Size = UDim2.fromOffset(BUTTON_SIZE.X, BUTTON_SIZE.Y)
 	local button = Button.new(root, {
 		text = TEXT,
 		theme = REST_THEME,
@@ -46,6 +48,15 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		button.setTheme(if on then SPRINT_THEME else REST_THEME)
 	end
 	local function place()
+		local compact = HudLayout.isCompact(parent)
+		local size = if compact then COMPACT.Size else BUTTON_SIZE
+		button.setTile(compact)
+		button.instance.Size = UDim2.fromOffset(size.X, size.Y)
+		root.Size = UDim2.fromOffset(size.X, size.Y)
+		if compact then
+			root.Position = UDim2.new(1, -COMPACT.Right, 1, -COMPACT.Bottom)
+			return
+		end
 		local bottom = CaptureButton.bottomOf(ctx.deps.guiRoot, parent) + RISE
 		root.Position = UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
 	end
@@ -56,7 +67,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 	trove:Connect(ctx.Carry.CapturableChanged, place)
 	trove:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), place)
 	paint(ctx.TripControls.sprinting())
-	place()
+	HudLayout.follow(parent, trove, place)
 	root.Parent = parent
 	return table.freeze({
 		instance = root,

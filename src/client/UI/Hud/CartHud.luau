@@ -1,27 +1,269 @@
 --!strict
--- CartHud: the cage bar of the player's cart and its buttons to take it out, park it and repair it
--- (decision D77). Until R001-T064 builds it, it mounts an empty frame with its name, so App already
--- has its place in the order of the screens.
+-- CartHud: the player's cart on the HUD (decision D77). While it is out, the bar of its cage hangs
+-- under the Sleep bars, on the clock shared with the server, and turns to danger when little is
+-- left. Broken, a bar fills in its place until the cart is back. At home, a button at the left edge
+-- takes the cart out, parks it or repairs it for coins. Without a cart it shows nothing.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Carts = require(ReplicatedStorage.Shared.Config.Carts)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local OwnPlot = require(script.Parent.Parent.OwnPlot)
+local Button = require(script.Parent.Parent.Primitives.Button)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
+local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
+local Toast = require(script.Parent.Parent.Primitives.Toast)
+local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
+type CartView = CartTypes.CartView
+
+-- What the button offers.
+type Offer = "take" | "park" | "repair"
 
 local NAME = "CartHud"
+local ICON = "Cart"
+local BROKE_TEXT = "Your cart broke!"
+local HOME_TEXT = "Go home to fix it"
+local PLACE = Theme.Cart
+local SLEEP = Theme.Sizes.SleepBar
+local TIMING = Theme.Motion
+local THEMES: { [Offer]: string } = { take = "green", park = "blue", repair = "green" }
+table.freeze(THEMES)
+-- The theme of a button the server would refuse now: it still answers, with the reason.
+local OFF_THEME = "gray"
+
+-- A row in the place of the cage: its frame and its bar.
+type Row = { frame: Frame, bar: ProgressBar.Handle }
+
+-- What the screen changes after it is built, and what it remembers between looks.
+type View = {
+	root: Frame,
+	cage: Row,
+	countdown: Row,
+	home: Row,
+	cart: Button.Handle,
+	repair: Button.Handle,
+	slot: Frame,
+	pop: UIScale,
+	popIn: Tween,
+	pulse: UIScale,
+	offer: Offer?,
+	mode: CartTypes.CartMode?,
+	stopPulse: (() -> ())?,
+}
 
 local CartHud = {}
 
--- Builds the screen under `parent`, the root of its layer, and returns its handle.
-function CartHud.build(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
-	local root = Layers.frame(NAME, parent)
+-- A row at the top center of `root`: the cart as a tilted sticker and a bar after it.
+local function buildRow(root: Frame, name: string, trove: Packages.Trove): Row
+	local frame = Layers.frame(name, root)
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.Size = UDim2.fromOffset(HudLayout.stackWidth, SLEEP.Icon)
+	frame.Visible = false
+	local icon = Icon.new(frame, { name = ICON, size = SLEEP.Icon })
+	Layers.own(trove, icon)
+	icon.instance.Rotation = SLEEP.Tilt
+	icon.instance.ZIndex = Layers.Z.Sticker
+	local bar = ProgressBar.new(frame, { tone = "calm" })
+	Layers.own(trove, bar)
+	bar.instance.AnchorPoint = Vector2.new(1, 0.5)
+	bar.instance.Position = UDim2.fromScale(1, 0.5)
+	bar.instance.Size = UDim2.fromOffset(PLACE.CageBar.X, PLACE.CageBar.Y)
+	return { frame = frame, bar = bar }
+end
+
+-- The place of the buttons at the left edge, which pulses, and its holder, which pops in.
+local function buildSlot(root: Frame): (Frame, UIScale, Frame, UIScale)
+	local slot = Layers.frame("Buttons", root)
+	slot.AnchorPoint = Vector2.new(0, 1)
+	slot.Size = UDim2.fromOffset(PLACE.Button.X, PLACE.Button.Y)
+	slot.Visible = false
+	local pulse = Instance.new("UIScale")
+	pulse.Name = "Pulse"
+	pulse.Parent = slot
+	local holder = Layers.frame("Holder", slot)
+	local pop = Instance.new("UIScale")
+	pop.Name = "Pop"
+	pop.Parent = holder
+	return slot, pulse, holder, pop
+end
+
+local function buildButton(
+	holder: Frame,
+	name: string,
+	trove: Packages.Trove,
+	onPress: () -> ()
+): Button.Handle
+	local button = Button.new(
+		holder,
+		{ text = "", theme = "green", style = "Stud", icon = ICON, onActivated = onPress }
+	)
+	Layers.own(trove, button)
+	button.instance.Name = name
+	button.instance.Size = UDim2.fromOffset(PLACE.Button.X, PLACE.Button.Y)
+	button.instance.Visible = false
+	return button
+end
+
+local function build(ctx: ClientContext, trove: Packages.Trove): View
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	local controls = ctx.CartControls
+	local cage = buildRow(root, "CageRow", trove)
+	local countdown = buildRow(root, "Countdown", trove)
+	local home = buildRow(root, "Broken", trove)
+	home.bar.setText(HOME_TEXT)
+	home.bar.setValue(0)
+	local slot, pulse, holder, pop = buildSlot(root)
+	local cart = buildButton(holder, "CartButton", trove, function()
+		local view = controls.view()
+		if view and view.mode == "out" then
+			controls.park()
+		else
+			controls.takeOut()
+		end
+	end)
 	return {
-		instance = root,
-		destroy = function()
-			root:Destroy()
-		end,
+		root = root,
+		cage = cage,
+		countdown = countdown,
+		home = home,
+		cart = cart,
+		repair = buildButton(holder, "RepairButton", trove, controls.repair),
+		slot = slot,
+		pop = pop,
+		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
+		pulse = pulse,
+		offer = nil,
+		mode = nil,
+		stopPulse = nil,
 	}
+end
+
+-- Writes the bars at the top for `cart` at `now`: the cage while it is out, and the way back while
+-- it is broken, which starts once its owner is home.
+local function showBars(view: View, cart: CartView?, cage: number, now: number)
+	local out = cart ~= nil and cart.mode == "out"
+	local repairAt = if cart and cart.mode == "broken" then cart.repairAt else nil
+	view.cage.frame.Visible = out
+	view.countdown.frame.Visible = repairAt ~= nil
+	view.home.frame.Visible = cart ~= nil and cart.mode == "broken" and repairAt == nil
+	if cart and out then
+		local share = cage / cart.cageMax
+		view.cage.bar.setValue(share)
+		view.cage.bar.setText(
+			`Cage {Format.thousands(math.ceil(cage))}/{Format.thousands(cart.cageMax)}`
+		)
+		view.cage.bar.setTone(if share < PLACE.Danger then "danger" else "calm")
+	end
+	if repairAt then
+		local left = math.max(0, repairAt - now)
+		view.countdown.bar.setValue(1 - left / Carts.RespawnSeconds)
+		view.countdown.bar.setText(`Back in {math.ceil(left)}s`)
+	end
+end
+
+-- What the button offers for `cart` to a player who is home; nothing without a cart.
+local function offerOf(cart: CartView?): Offer?
+	if cart == nil then
+		return nil
+	end
+	return if cart.mode == "broken" then "repair" elseif cart.mode == "out" then "park" else "take"
+end
+
+-- Shows `offer` at the left edge, or hides the buttons; an offer that appears pops in, and one that
+-- the player can take up pulses, but for parking, which is no invitation.
+local function showOffer(view: View, offer: Offer?, ready: boolean)
+	view.slot.Visible = offer ~= nil
+	view.cart.instance.Visible = offer == "take" or offer == "park"
+	view.repair.instance.Visible = offer == "repair"
+	if offer then
+		local button = if offer == "repair" then view.repair else view.cart
+		button.setTheme(if ready then THEMES[offer] else OFF_THEME)
+	end
+	Pulse.toggle(view, view.pulse, ready and (offer == "take" or offer == "repair"))
+	if offer and view.offer == nil then
+		view.pop.Scale = TIMING.Toast.InScale
+		view.popIn:Play()
+	end
+	view.offer = offer
+end
+
+-- Writes the screen for the cart, the balance and where the character stands at `now`.
+local function refresh(view: View, ctx: ClientContext, now: number)
+	local cart = ctx.CartControls.view()
+	showBars(view, cart, ctx.CartControls.cageAt(now) or 0, now)
+	local top = UDim2.new(0.5, 0, 0, HudLayout.underSleep(#ctx.TripControls.cargo()))
+	view.cage.frame.Position = top
+	view.countdown.frame.Position = top
+	view.home.frame.Position = top
+
+	local ready = #ctx.TripControls.cargo() == 0
+	if cart then
+		view.cart.setText(if cart.mode == "out" then "Park cart" else "Take cart")
+		-- Reason: a cart newer than this client's Config has no row, and then no price to show.
+		local row: Carts.CartRow? = Carts.Carts[cart.index]
+		local price = if row then row.RepairPrice else 0
+		view.repair.setText(`Repair ({Format.thousands(price)})`)
+		if cart.mode == "broken" then
+			ready = ctx.EconomyControls.coins() >= price
+		end
+	end
+	showOffer(view, if OwnPlot.isHome(ctx) then offerOf(cart) else nil, ready)
+
+	local mode = if cart then cart.mode else nil
+	if mode == "broken" and view.mode ~= "broken" then
+		Toast.show(BROKE_TEXT, "bad")
+	end
+	view.mode = mode
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function CartHud.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local view = build(ctx, trove)
+	trove:Add(function()
+		Pulse.toggle(view, view.pulse, false)
+	end)
+	local serverTime = ctx.deps.serverTime
+	local function look()
+		refresh(view, ctx, if serverTime then serverTime() else 0)
+	end
+	-- Over the thumbstick, which is lower on a phone.
+	HudLayout.follow(parent, trove, function(compact: boolean)
+		local bottom = if compact then Theme.Compact.CartBottom else PLACE.ButtonsBottom
+		view.slot.Position = UDim2.new(0, PLACE.Margin, 1, -bottom)
+	end)
+	trove:Connect(ctx.CartControls.Changed, look)
+	trove:Connect(ctx.TripControls.CargoChanged, look)
+	trove:Connect(ctx.EconomyControls.CoinsChanged, look)
+	trove:Connect(ctx.ClientState.changed("plot"), look)
+	-- The cage, the countdown and where the character stands change without an event.
+	local clock, frame = ctx.deps.clock, ctx.deps.frame
+	if clock and frame then
+		local lastLook = clock()
+		trove:Connect(frame, function()
+			if clock() - lastLook >= Theme.Progress.CheckSeconds then
+				lastLook = clock()
+				look()
+			end
+		end)
+	end
+	look()
+	view.root.Parent = parent
+	return table.freeze({
+		instance = view.root,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
 end
 
 return CartHud

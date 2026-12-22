@@ -50,7 +50,13 @@ local helpTarget: number? = nil
 -- Seconds since the last look at whom a Calm would help.
 local sinceCheck = 0
 
--- Whether `value` is one bar of the trip state: a table with each field of its type.
+-- Whether `value` is a number the bars can be worked out with: not NaN and not infinite.
+local function isFinite(value: unknown): boolean
+	return type(value) == "number" and math.abs(value) < math.huge
+end
+
+-- Whether `value` is one bar of the trip state: a table with each field of its type, its numbers
+-- finite.
 local function isBar(value: unknown): boolean
 	if type(value) ~= "table" then
 		return false
@@ -58,7 +64,8 @@ local function isBar(value: unknown): boolean
 	-- Reason: the value crossed the wire; each field is checked before it is read.
 	local fields = value :: { [string]: unknown }
 	for field, kind in BAR_FIELDS do
-		if type(fields[field]) ~= kind then
+		local read = fields[field]
+		if type(read) ~= kind or (kind == "number" and not isFinite(read)) then
 			return false
 		end
 	end
@@ -153,20 +160,6 @@ local function nearestCarrier(): number?
 	return nearest
 end
 
--- The one loop of the module, a few times per second: whom a Calm would help.
-local function step(seconds: number)
-	sinceCheck += seconds
-	if sinceCheck < BeastLook.ViewCheckSeconds then
-		return
-	end
-	sinceCheck = 0
-	local target = nearestCarrier()
-	if target ~= helpTarget then
-		helpTarget = target
-		helpTargetChanged:Fire(target)
-	end
-end
-
 local function setSprint(on: boolean)
 	if on == sprinting then
 		return
@@ -174,6 +167,25 @@ local function setSprint(on: boolean)
 	sprinting = on
 	sprintChanged:Fire(on)
 	task.spawn(ctx.NetClient.request, "SprintSet", { on = on })
+end
+
+-- The one loop of the module, a few times per second: whom a Calm would help. A player whose
+-- character died or left lets go of Sprint: the key may stay held, but nobody runs.
+local function step(seconds: number)
+	sinceCheck += seconds
+	if sinceCheck < BeastLook.ViewCheckSeconds then
+		return
+	end
+	sinceCheck = 0
+	local ownPosition = ctx.deps.ownPosition
+	if ownPosition and ownPosition() == nil then
+		setSprint(false)
+	end
+	local target = nearestCarrier()
+	if target ~= helpTarget then
+		helpTarget = target
+		helpTargetChanged:Fire(target)
+	end
 end
 
 -- Stores dependencies and creates state. Must not yield.

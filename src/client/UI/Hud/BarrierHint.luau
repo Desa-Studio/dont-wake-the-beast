@@ -1,27 +1,168 @@
 --!strict
--- BarrierHint: the price of the biome behind the barrier the player walks up to (decision D78).
--- Until R001-T064 builds it, it mounts an empty frame with its name, so App already has its place
--- in the order of the screens.
+-- BarrierHint: the price of the biome behind the closed barrier the player walks up to (decision
+-- D78), under whatever hangs from the top center of the HUD; on a phone, where that is the character
+-- and Calm, in the place of the cart button, which only shows at home. It is a button that opens the biomes
+-- panel, where the biome is bought; it pops in when the barrier is near and pulses while it shows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local OwnPlot = require(script.Parent.Parent.OwnPlot)
+local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "BarrierHint"
+local ICON = "Lock"
+local THEME = "yellow"
+local PLACE = Theme.Cart
+local TIMING = Theme.Motion
+
+-- A barrier: the biome behind it and the z of the face a player walks up to.
+type Gate = { read biome: string, read face: number }
+
+-- What the screen changes after it is built, and the biome it shows.
+type View = {
+	root: Frame,
+	button: Button.Handle,
+	pulse: UIScale,
+	pop: UIScale,
+	popIn: Tween,
+	biome: string?,
+	stopPulse: (() -> ())?,
+}
 
 local BarrierHint = {}
 
--- Builds the screen under `parent`, the root of its layer, and returns its handle.
-function BarrierHint.build(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
-	local root = Layers.frame(NAME, parent)
-	return {
-		instance = root,
-		destroy = function()
-			root:Destroy()
+-- The barrier of every biome but the first, which has none.
+local function gates(): { Gate }
+	local found = {}
+	for index, biome in WorldLayout.biomes() do
+		if index > 1 then
+			local gate = WorldLayout.gate(biome)
+			table.insert(found, { biome = biome, face = gate.center.z + gate.size.z / 2 })
+		end
+	end
+	return found
+end
+
+-- The closed biome whose barrier the character is within HintDistance of, or nil.
+local function closedNear(ctx: ClientContext, all: { Gate }): string?
+	local here = OwnPlot.standing(ctx)
+	if here == nil then
+		return nil
+	end
+	for _, gate in all do
+		if
+			math.abs(here.z - gate.face) <= PLACE.HintDistance
+			and not ctx.BiomeControls.isOpen(gate.biome)
+		then
+			return gate.biome
+		end
+	end
+	return nil
+end
+
+local function build(ctx: ClientContext, trove: Packages.Trove): View
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	root.Visible = false
+	local pulse = Instance.new("UIScale")
+	pulse.Name = "Pulse"
+	pulse.Parent = root
+	local holder = Layers.frame("Holder", root)
+	local pop = Instance.new("UIScale")
+	pop.Name = "Pop"
+	pop.Parent = holder
+	local button = Button.new(holder, {
+		text = "",
+		theme = THEME,
+		style = "Stud",
+		icon = ICON,
+		onActivated = function()
+			ctx.PanelControls.open("Biomes")
 		end,
+	})
+	Layers.own(trove, button)
+	button.instance.Name = "HintButton"
+	button.instance.Size = UDim2.fromScale(1, 1)
+	return {
+		root = root,
+		button = button,
+		pulse = pulse,
+		pop = pop,
+		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
+		biome = nil,
+		stopPulse = nil,
 	}
+end
+
+-- Puts the hint `top` px from the top of the HUD or, on a phone, in the place of the cart button.
+local function arrange(view: View, compact: boolean, top: number)
+	local size = if compact then PLACE.Button else PLACE.Hint
+	view.root.Size = UDim2.fromOffset(size.X, size.Y)
+	view.root.AnchorPoint = if compact then Vector2.new(0, 1) else Vector2.new(0.5, 0)
+	view.root.Position = if compact
+		then UDim2.new(0, PLACE.Margin, 1, -Theme.Compact.CartBottom)
+		else UDim2.new(0.5, 0, 0, top)
+end
+
+-- Shows the price of `biome`, or hides the hint.
+local function show(view: View, biome: string?)
+	if biome == view.biome then
+		return
+	end
+	view.biome = biome
+	view.root.Visible = biome ~= nil
+	Pulse.toggle(view, view.pulse, biome ~= nil)
+	if biome then
+		view.button.setText(`Unlock {biome} for {Format.thousands(BiomePrices[biome])} coins`)
+		view.pop.Scale = TIMING.Toast.InScale
+		view.popIn:Play()
+	end
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function BarrierHint.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local view = build(ctx, trove)
+	local all = gates()
+	trove:Add(function()
+		show(view, nil)
+	end)
+	local function look()
+		arrange(view, HudLayout.isCompact(parent), HudLayout.underCart(ctx))
+		show(view, closedNear(ctx, all))
+	end
+	trove:Connect(ctx.BiomeControls.Changed, look)
+	trove:Connect(ctx.TripControls.CargoChanged, look)
+	trove:Connect(ctx.CartControls.Changed, look)
+	local clock, frame = ctx.deps.clock, ctx.deps.frame
+	if clock and frame then
+		local lastLook = clock()
+		trove:Connect(frame, function()
+			if clock() - lastLook >= Theme.Progress.CheckSeconds then
+				lastLook = clock()
+				look()
+			end
+		end)
+	end
+	HudLayout.follow(parent, trove, look)
+	view.root.Parent = parent
+	return table.freeze({
+		instance = view.root,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
 end
 
 return BarrierHint

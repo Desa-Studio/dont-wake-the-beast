@@ -1,23 +1,28 @@
 --!strict
--- PanelButtons: the HUD buttons that open the pen, the upgrades and the rebirth panels, a column at
--- the left edge under Roblox's top bar, clear of the thumbstick that holds the bottom-left corner on
--- touch. The economy and the progress belong to them, so they also tell the player why the server
--- refused a sale, a purchase, a drink, the treadmill or a rebirth, as a bad toast.
+-- PanelButtons: the HUD buttons that open the pen, the upgrades, the rebirth and the biomes panels, a
+-- column at the left edge under Roblox's top bar, clear of the thumbstick that holds the bottom-left
+-- corner on touch; on a phone, two columns of tiles. The economy, the progress, the cart and the
+-- biomes belong to them, so they also tell the player why the server refused a sale, a purchase, a
+-- drink, the treadmill, a rebirth, the cart or a biome, as a bad toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "PanelButtons"
 local STYLE: Theme.ButtonStyle = "Stud"
 local BUTTON_SIZE = Theme.Sizes.Buttons[STYLE].Size
+local TILE_SIZE = Theme.Sizes.ButtonTile.Size
 local PLACE = Theme.Panels.Buttons
+local TILE_COLUMNS = 2
 -- What the player reads when the server refuses a sale or a purchase, by the code of the refusal.
 local REFUSALS: { [string]: string } = {
 	no_coins = "Not enough coins!",
@@ -40,6 +45,23 @@ local PROGRESS_REFUSALS: { [string]: string } = {
 	too_far = "Step onto your treadmill first.",
 }
 table.freeze(PROGRESS_REFUSALS)
+-- The same for the cart and for a biome.
+local CART_REFUSALS: { [string]: string } = {
+	no_cart = "You don't have a cart yet.",
+	broken = "Your cart is broken.",
+	not_broken = "Your cart is fine.",
+	too_far = "Go to your plot first.",
+	carrying = "Drop off your beast first.",
+	no_coins = "Not enough coins!",
+}
+table.freeze(CART_REFUSALS)
+local BIOME_REFUSALS: { [string]: string } = {
+	already_open = "Already open!",
+	needs_previous = "Unlock Swamp first.",
+	not_available = "Coming soon!",
+	no_coins = "Not enough coins!",
+}
+table.freeze(BIOME_REFUSALS)
 
 -- Each button, top to bottom: its name, label, icon, theme and the panel it opens.
 type Spec = {
@@ -66,6 +88,13 @@ local BUTTONS: { Spec } = {
 		theme = "orange",
 		panel = "Rebirth",
 	},
+	{
+		name = "BiomesButton",
+		text = "Biomes",
+		icon = "Meadow",
+		theme = "yellow",
+		panel = "Biomes",
+	},
 }
 table.freeze(BUTTONS)
 
@@ -79,13 +108,39 @@ local function explain(texts: { [string]: string }, code: string)
 	end
 end
 
+-- Puts the buttons in a column, or in two of tiles on a phone.
+local function arrange(root: Frame, buttons: { Button.Handle }, compact: boolean)
+	local size = if compact then TILE_SIZE else BUTTON_SIZE
+	local columns = if compact then TILE_COLUMNS else 1
+	local stepX, stepY = size.X + PLACE.Gap, size.Y + PLACE.Gap
+	for index, button in buttons do
+		local column, line = (index - 1) % columns, (index - 1) // columns
+		button.setTile(compact)
+		button.instance.Position = UDim2.fromOffset(column * stepX, line * stepY)
+	end
+	root.Size = UDim2.fromOffset(columns * stepX, math.ceil(#buttons / columns) * stepY)
+end
+
+-- Tells the player why the server refused what these panels and the cart ask for.
+local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
+	local function follow(refused: Packages.Signal<string>, texts: { [string]: string })
+		trove:Connect(refused, function(code: string)
+			explain(texts, code)
+		end)
+	end
+	follow(ctx.EconomyControls.Refused, REFUSALS)
+	follow(ctx.ProgressControls.Refused, PROGRESS_REFUSALS)
+	follow(ctx.CartControls.Refused, CART_REFUSALS)
+	follow(ctx.BiomeControls.Refused, BIOME_REFUSALS)
+end
+
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Position = UDim2.fromOffset(PLACE.Margin, PLACE.Margin)
-	root.Size = UDim2.fromOffset(BUTTON_SIZE.X, #BUTTONS * (BUTTON_SIZE.Y + PLACE.Gap))
-	for index, spec in BUTTONS do
+	local buttons: { Button.Handle } = {}
+	for _, spec in BUTTONS do
 		local button = Button.new(root, {
 			text = spec.text,
 			theme = spec.theme,
@@ -97,13 +152,11 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 		})
 		Layers.own(trove, button)
 		button.instance.Name = spec.name
-		button.instance.Position = UDim2.fromOffset(0, (index - 1) * (BUTTON_SIZE.Y + PLACE.Gap))
+		table.insert(buttons, button)
 	end
-	trove:Connect(ctx.EconomyControls.Refused, function(code: string)
-		explain(REFUSALS, code)
-	end)
-	trove:Connect(ctx.ProgressControls.Refused, function(code: string)
-		explain(PROGRESS_REFUSALS, code)
+	explainRefusals(ctx, trove)
+	HudLayout.follow(parent, trove, function(compact: boolean)
+		arrange(root, buttons, compact)
 	end)
 	root.Parent = parent
 	return table.freeze({

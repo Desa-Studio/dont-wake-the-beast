@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -135,6 +136,51 @@ describe("RebirthPanel confirmation", function()
 		expect(expired).toBe(false)
 		expect(rebirthsSent()).toBe(0)
 		expect(Probe.shows(screen.instance, CONFIRM)).toBe(true)
+	end)
+end)
+
+describe("RebirthPanel robustness", function()
+	it("keeps the double-press lock after a refusal", function()
+		local released = false
+		harness.answers.Rebirth = function()
+			while not released do
+				task.wait()
+			end
+			return Result.fail("needs_coins")
+		end
+		pushState({ speed = 2500, coins = 30000, rebirths = 0 })
+		-- Two confirmed rebirths while the first one waits for its answer.
+		local function confirmTwice()
+			for _ = 1, 4 do
+				pressRebirth()
+			end
+		end
+
+		confirmTwice()
+		local firstRound = rebirthsSent()
+		released = true
+		task.wait()
+		task.wait()
+		released = false
+		confirmTwice()
+		local secondRound = rebirthsSent()
+		released = true
+
+		expect(firstRound).toBe(1)
+		expect(secondRound).toBe(2)
+	end)
+
+	it("forgets the confirmation when the panel closes", function()
+		pushState({ speed = 2500, coins = 30000, rebirths = 0 })
+
+		pressRebirth()
+		ctx.PanelControls.close()
+		ctx.PanelControls.open("Rebirth")
+		local warned = Probe.shows(screen.instance, CONFIRM)
+		pressRebirth()
+
+		expect(warned).toBe(false)
+		expect(rebirthsSent()).toBe(0)
 	end)
 end)
 

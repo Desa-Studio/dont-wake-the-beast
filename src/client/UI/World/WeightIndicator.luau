@@ -2,20 +2,21 @@
 -- WeightIndicator: a mark over each sleeping beast near the camera that says whether the local
 -- player would bring it home asleep (Easy), restless (Risky) or not at all (Too heavy), after
 -- MovementRules with the player's Speed (the state key `speed`), the species' weight and drain,
--- and the straight way to the delivery zone of the player's own plot. The marks are BillboardGuis
+-- and the straight way to the delivery zone of the player's own plot. With the cart out a beast
+-- counts half its weight, as it would ride in it (decision D77). The marks are BillboardGuis
 -- in a folder of their own under the PlayerGui, made as more beasts come near and reused after
 -- that.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
-local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
-local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local Motion = require(script.Parent.Parent.Motion)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
@@ -40,13 +41,15 @@ local LOOKS: { [Indicator]: Look } = {
 }
 table.freeze(LOOKS)
 
--- One mark: the billboard, what changes in it, and the pulse it has while it says heavy.
+-- One mark: the billboard, what changes in it, what it says now and the pulse it has while that is
+-- heavy.
 type Mark = {
 	gui: BillboardGui,
 	fill: UIGradient,
 	scale: UIScale,
 	text: Layers.Text,
 	icons: { [string]: GuiObject },
+	indicator: Indicator?,
 	stopPulse: (() -> ())?,
 }
 
@@ -113,43 +116,33 @@ local function buildMark(folder: Folder, trove: Packages.Trove): Mark
 	return { gui = gui, fill = fill, scale = scale, text = text, icons = icons }
 end
 
-local function setPulse(mark: Mark, pulses: boolean)
-	if pulses and mark.stopPulse == nil then
-		mark.stopPulse = Motion.pulse(mark.scale)
-	elseif not pulses and mark.stopPulse then
-		local stop = mark.stopPulse
-		mark.stopPulse = nil
-		stop()
-	end
-end
-
--- Puts `mark` over `body` with the look of `indicator`.
+-- Puts `mark` over `body` with the look of `indicator`, painted again only when that changed.
 local function show(mark: Mark, body: BasePart, indicator: Indicator)
-	local look = LOOKS[indicator]
-	mark.gui.Adornee = body
-	mark.fill.Color = look.colors
-	Layers.write(mark.text, look.text)
-	for name, icon in mark.icons do
-		icon.Visible = name == look.icon
+	if mark.gui.Adornee ~= body then
+		mark.gui.Adornee = body
 	end
-	setPulse(mark, indicator == "heavy")
+	if mark.indicator ~= indicator then
+		mark.indicator = indicator
+		local look = LOOKS[indicator]
+		mark.fill.Color = look.colors
+		Layers.write(mark.text, look.text)
+		for name, icon in mark.icons do
+			icon.Visible = name == look.icon
+		end
+	end
+	Pulse.toggle(mark, mark.scale, indicator == "heavy")
 	mark.gui.Enabled = true
 end
 
 local function hide(mark: Mark)
 	-- Disabled is enough: the next beast it shows over takes its Adornee.
 	mark.gui.Enabled = false
-	setPulse(mark, false)
+	Pulse.toggle(mark, mark.scale, false)
 end
 
--- The center of the delivery zone of `plot`, or nil when it is not a plot of the row.
-local function deliveryOf(plot: unknown): Vector2?
-	if type(plot) ~= "number" or plot % 1 ~= 0 or plot < 1 or plot > WorldConfig.PlotCount then
-		return nil
-	end
-	local center = WorldLayout.plot(plot).delivery.center
-	return Vector2.new(center.x, center.z)
-end
+-- What the marks are worked out for: the player's own delivery zone, their Speed and whether their
+-- cart is out, in which a beast counts half its weight.
+type Trip = { home: Vector2, speed: number, inCart: boolean }
 
 -- The Speed the server sent for the local player: that of a new player while it is missing or is
 -- not a finite number of 0 or more (NaN compares false).
@@ -161,20 +154,29 @@ local function speedOf(speed: unknown): number
 		else NEW_PLAYER_SPEED
 end
 
--- The indicator of a beast of `speciesId` at `position` for a player of `speed`, `home` being the
--- own delivery zone.
-local function indicatorOf(
-	speciesId: string,
-	position: Vector3,
-	home: Vector2,
-	speed: number
-): Indicator?
+-- The trip the local player would make now, or nil while they have no plot to go to.
+local function tripOf(ctx: ClientContext): Trip?
+	local plot = OwnPlot.layout(ctx)
+	if plot == nil then
+		return nil
+	end
+	local home, cart = plot.delivery.center, ctx.CartControls.view()
+	return {
+		home = Vector2.new(home.x, home.z),
+		speed = speedOf(ctx.ClientState.get("speed")),
+		inCart = cart ~= nil and cart.mode == "out",
+	}
+end
+
+-- The indicator of a beast of `speciesId` at `position` for `trip`.
+local function indicatorOf(speciesId: string, position: Vector3, trip: Trip): Indicator?
 	if not BeastRegistry.has(speciesId) then
 		return nil
 	end
 	local species = BeastRegistry.get(speciesId)
-	local distance = (Vector2.new(position.X, position.Z) - home).Magnitude
-	return MovementRules.indicator(speed, species.weight, species.sleepDrain, distance)
+	local distance = (Vector2.new(position.X, position.Z) - trip.home).Magnitude
+	local weight = if trip.inCart then CartRules.loadWeight(species.weight) else species.weight
+	return MovementRules.indicator(trip.speed, weight, species.sleepDrain, distance)
 end
 
 -- Builds the screen: an empty frame in the HUD, `parent`, and the folder of the marks under
@@ -188,18 +190,15 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 	trove:Add(function()
 		-- What pulses leaves the loop of Motion with its mark.
 		for _, mark in marks do
-			setPulse(mark, false)
+			Pulse.toggle(mark, mark.scale, false)
 		end
 	end)
 	local sinceCheck = 0
 	local function refresh()
-		local home = deliveryOf(ctx.ClientState.get("plot"))
-		local speed = speedOf(ctx.ClientState.get("speed"))
+		local trip = tripOf(ctx)
 		local used = 0
-		for _, beast in if home then ctx.BeastView.sleepingNear(BeastLook.ZzzDistance) else {} do
-			local indicator = if home
-				then indicatorOf(beast.species, beast.position, home, speed)
-				else nil
+		for _, beast in if trip then ctx.BeastView.sleepingNear(BeastLook.ZzzDistance) else {} do
+			local indicator = if trip then indicatorOf(beast.species, beast.position, trip) else nil
 			if indicator then
 				used += 1
 				marks[used] = marks[used] or buildMark(folder, trove)

@@ -7,6 +7,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
 local afterEach = JestGlobals.afterEach
@@ -103,5 +104,60 @@ describe("SleepBar", function()
 		elapse(40)
 
 		expect(#screen.instance:GetDescendants()).toBe(before)
+	end)
+end)
+
+describe("SleepBar in a cart", function()
+	it("shows one row per beast in the cart and marks the awake one", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		local asleep =
+			{ id = "beast-1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
+		local awake = { id = "beast-2", species = "meadow_rare", value = 0, at = 1000, rate = 0 }
+		local third = { id = "beast-3", species = "meadow_common", value = 50, at = 1000, rate = 0 }
+
+		listener({ values = { trip = { asleep, awake, third } }, cleared = {} })
+		ClientHarness.check(harness)
+
+		expect(Probe.texts(screen.instance)).toEqual({ "Sleep 90%", "Awake!", "Sleep 50%" })
+		-- The bar of an awake beast is full of danger, not empty.
+		local filled = {}
+		for _, row in screen.instance:GetChildren() do
+			local fill = row:FindFirstChild("Fill", true)
+			if fill and fill:IsA("Frame") then
+				table.insert(filled, fill.Size.X.Scale)
+			end
+		end
+		expect(filled[2]).toBe(1)
+	end)
+end)
+
+describe("SleepBar of a bigger cart", function()
+	it("puts three or more beasts in two columns, no wider than one row", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		local cargo = {}
+		for index = 1, 4 do
+			table.insert(cargo, {
+				id = `beast-{index}`,
+				species = "meadow_common",
+				value = 90,
+				at = 1000,
+				rate = 0,
+			})
+		end
+
+		listener({ values = { trip = cargo }, cleared = {} })
+
+		local places: { UDim2 } = {}
+		for _, row in screen.instance:GetChildren() do
+			if row:IsA("Frame") then
+				table.insert(places, row.Position)
+				expect(row.Position.X.Offset + row.Size.X.Offset).toBeLessThanOrEqual(290)
+			end
+		end
+		expect(#places).toBe(4)
+		expect(places[2].Y).toEqual(places[1].Y)
+		expect(places[2].X.Offset).toBeGreaterThan(0)
+		expect(places[3].X).toEqual(places[1].X)
+		expect(places[3].Y.Offset).toBeGreaterThan(0)
 	end)
 end)

@@ -107,3 +107,49 @@ describe("PanelButtons of the progress", function()
 		})
 	end)
 end)
+
+describe("PanelButtons of the carts and the biomes", function()
+	it("opens the biomes panel", function()
+		handlers.BiomesButton.activate(nil)
+
+		expect(ctx.PanelControls.current()).toBe("Biomes")
+	end)
+
+	it("explains each refusal of the cart", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		local codes = { "no_cart", "broken", "not_broken", "too_far", "carrying", "no_coins" }
+		local served = 0
+		harness.answers.CartTakeOut = function()
+			served += 1
+			return Result.fail(codes[served])
+		end
+
+		for _ in codes do
+			ctx.CartControls.takeOut()
+		end
+
+		expect(show.mock.calls).toEqual({
+			{ "You don't have a cart yet.", "bad" },
+			{ "Your cart is broken.", "bad" },
+			{ "Your cart is fine.", "bad" },
+			{ "Go to your plot first.", "bad" },
+			{ "Drop off your beast first.", "bad" },
+			{ "Not enough coins!", "bad" },
+		})
+	end)
+
+	it("explains each refusal of a biome", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+
+		for _, code in { "already_open", "needs_previous", "not_available", "no_coins" } do
+			ctx.BiomeControls.Refused:Fire(code)
+		end
+
+		expect(show.mock.calls).toEqual({
+			{ "Already open!", "bad" },
+			{ "Unlock Swamp first.", "bad" },
+			{ "Coming soon!", "bad" },
+			{ "Not enough coins!", "bad" },
+		})
+	end)
+end)

@@ -176,6 +176,15 @@ describe("SleepRules.lowest and immutability", function()
 		expect(SleepRules.lowest(states, 5)).toBe(2)
 	end)
 
+	it("skips a bar whose meter is not a number", function()
+		local broken = { value = 0 / 0, at = 0, rate = 0 }
+		local brokenRate = { value = 10, at = 0, rate = 0 / 0 }
+		local states = { broken, start(60, 0, 0), brokenRate, start(70, 0, 0) }
+
+		expect(SleepRules.lowest(states, 5)).toBe(2)
+		expect(SleepRules.lowest({ broken, brokenRate }, 5)).toBeNil()
+	end)
+
 	it("returns new states and leaves the given one untouched", function()
 		local given = start(100, 0, 2)
 		local results = {

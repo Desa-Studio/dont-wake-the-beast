@@ -11,7 +11,7 @@ local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local Motion = require(script.Parent.Parent.Motion)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -24,6 +24,7 @@ type ClientContext = ClientContext.ClientContext
 
 local NAME = "RebirthPanel"
 local TITLE = "Rebirth"
+local PANEL: ClientContext.PanelName = "Rebirth"
 local BUTTON_TEXT = "Rebirth"
 local CONFIRM_BUTTON_TEXT = "Confirm"
 local CONFIRM_TEXT = "Sure? All your coins will be gone, bought ones too."
@@ -145,17 +146,6 @@ local function buildView(body: Frame, trove: Packages.Trove, onPress: () -> ()):
 	}
 end
 
--- Makes the button pulse, or stop.
-local function setPulse(view: View, pulses: boolean)
-	if pulses and view.stopPulse == nil then
-		view.stopPulse = Motion.pulse(view.buttonScale)
-	elseif not pulses and view.stopPulse then
-		local stop = view.stopPulse
-		view.stopPulse = nil
-		stop()
-	end
-end
-
 -- Writes the panel for `speed`, `coins` and the rebirths done.
 local function refresh(view: View, speed: number, coins: number, rebirths: number)
 	local step = RebirthRules.next(rebirths)
@@ -176,7 +166,7 @@ local function refresh(view: View, speed: number, coins: number, rebirths: numbe
 		if step == nil then THEMES.max elseif confirming then THEMES.confirm else THEMES.ready
 	)
 	if step == nil then
-		setPulse(view, false)
+		Pulse.toggle(view, view.buttonScale, false)
 		return
 	end
 	view.speed.setValue(speed / step.Speed)
@@ -184,22 +174,22 @@ local function refresh(view: View, speed: number, coins: number, rebirths: numbe
 	view.coins.setValue(coins / step.Coins)
 	view.coins.setText(`Coins {Format.thousands(coins)} / {Format.thousands(step.Coins)}`)
 	view.level.setText(`Treadmill level {rebirths + 1}`)
-	setPulse(view, ready)
+	Pulse.toggle(view, view.buttonScale, ready)
 end
 
 -- Answers a press of the button: the first asks for confirmation for ConfirmSeconds, following
 -- the frames of `ctx` in `confirming` to let it run out; a second one before then asks for the
--- rebirth. `update` writes the panel again.
-local function press(view: View, ctx: ClientContext, confirming: Packages.Trove, update: () -> ())
+-- rebirth. `endConfirm` forgets the confirmation and `update` writes the panel again.
+local function press(
+	view: View,
+	ctx: ClientContext,
+	confirming: Packages.Trove,
+	answers: { read endConfirm: () -> (), read update: () -> () }
+)
 	local clock = ctx.deps.clock or os.clock
-	local function endConfirm()
-		view.confirmUntil = nil
-		confirming:Clean()
-		update()
-	end
 	local now = clock()
 	if view.confirmUntil and now < view.confirmUntil then
-		endConfirm()
+		answers.endConfirm()
 		ctx.ProgressControls.rebirth()
 		return
 	end
@@ -208,11 +198,11 @@ local function press(view: View, ctx: ClientContext, confirming: Packages.Trove,
 	if frame then
 		confirming:Connect(frame, function()
 			if view.confirmUntil and clock() >= view.confirmUntil then
-				endConfirm()
+				answers.endConfirm()
 			end
 		end)
 	end
-	update()
+	answers.update()
 end
 
 -- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
@@ -220,7 +210,7 @@ function RebirthPanel.build(parent: Instance, ctx: ClientContext): ClientContext
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local windowProps: PanelWindow.Props =
-		{ title = TITLE, header = "gold", icon = "Rebirth", panel = "Rebirth" }
+		{ title = TITLE, header = "gold", icon = "Rebirth", panel = PANEL }
 	local window = PanelWindow.new(root, ctx, windowProps, trove)
 	local progress, economy = ctx.ProgressControls, ctx.EconomyControls
 	local serverTime = ctx.deps.serverTime
@@ -231,11 +221,22 @@ function RebirthPanel.build(parent: Instance, ctx: ClientContext): ClientContext
 		local now = if serverTime then serverTime() else 0
 		refresh(view, progress.speedAt(now), economy.coins(), progress.rebirths())
 	end
+	local function endConfirm()
+		view.confirmUntil = nil
+		confirming:Clean()
+		update()
+	end
 	view = buildView(window.body, trove, function()
-		press(view, ctx, confirming, update)
+		press(view, ctx, confirming, { endConfirm = endConfirm, update = update })
+	end)
+	-- A confirmation does not wait behind a closed panel: whoever opens it again reads the warning.
+	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
+		if current ~= PANEL and view.confirmUntil then
+			endConfirm()
+		end
 	end)
 	trove:Add(function()
-		setPulse(view, false)
+		Pulse.toggle(view, view.buttonScale, false)
 	end)
 	trove:Connect(progress.SpeedChanged, update)
 	trove:Connect(progress.TrainingChanged, update)

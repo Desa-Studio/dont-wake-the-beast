@@ -90,6 +90,24 @@ describe("TripControls state", function()
 		expect(ctx.TripControls.calm()).toBeNil()
 	end)
 
+	it("ignores a trip state with a number that is not finite", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		pushState(harness, { trip = { BAR } })
+
+		for _, field in { "value", "at", "rate" } do
+			for _, broken in { 0 / 0, math.huge, -math.huge } do
+				-- Reason: a copy of the bar, written field by field to break one of them.
+				local bar: { [string]: unknown } = table.clone(BAR) :: any
+				bar[field] = broken
+				pushState(harness, { trip = { bar } })
+			end
+		end
+
+		expect(ctx.TripControls.cargo()).toEqual({ BAR })
+		expect(#warn.mock.calls).toBe(9)
+	end)
+
 	it("helpTarget is the nearest other carrier within 8 studs, and nil beyond", function()
 		carrierAt(harness, ctx.deps.userId or 0, Vector3.new(1, 0, 0))
 		carrierAt(harness, FAR, Vector3.new(6, 0, 0))
@@ -114,6 +132,18 @@ describe("TripControls intents", function()
 		expect(ctx.TripControls.sprinting()).toBe(false)
 	end)
 
+	it("lets go of Sprint when the character dies", function()
+		ctx.Input.ActionBegan:Fire("Sprint")
+
+		harness.ownPosition = nil
+		ClientHarness.check(harness)
+
+		expect(sentArgs(harness, "SprintSet")).toEqual({ on = false })
+		expect(ctx.TripControls.sprinting()).toBe(false)
+	end)
+end)
+
+describe("TripControls Calm", function()
 	it("Calm with cargo sends CalmStart with no target", function()
 		pushState(harness, { trip = { BAR }, calmCharges = 2 })
 		carrierAt(harness, NEAR, Vector3.new(0, 0, 4))

@@ -15,6 +15,7 @@ local COLORS = Theme.Colors
 local SIZES = Theme.Sizes
 local ICON = SIZES.ButtonIcon
 local TEXT = SIZES.ButtonText
+local TILE = SIZES.ButtonTile
 
 export type Props = {
 	read text: string,
@@ -32,6 +33,8 @@ export type Handle = {
 	read setText: (text: string) -> (),
 	read setDisabled: (disabled: boolean) -> (),
 	read setTheme: (theme: string) -> (),
+	-- Folds the button to a tile, its icon over its label, or gives it back the size of its style.
+	read setTile: (tile: boolean) -> (),
 	-- What the engine events call (Layers.wire), so a screen or a test can drive the button
 	-- without input. `inputType` is what activated it; nil when code does.
 	read activate: (inputType: Enum.UserInputType?) -> (),
@@ -73,18 +76,13 @@ local function buildText(body: Frame, props: Props, shape: Theme.ButtonShape): L
 		tint = theme.Text,
 		extruded = not shape.Face.Gloss,
 	})
-	local left = if props.icon then math.floor(shape.Size.Y * TEXT.Start) else TEXT.Padding
 	text.box.AnchorPoint = Vector2.new(0, 0.5)
-	text.box.Position = UDim2.new(0, left, 0.5, -shape.Text.Lift)
-	text.box.Size = UDim2.new(1, -(left + TEXT.Padding), TEXT.Height, 0)
 	return text
 end
 
 local function buildIcon(body: Frame, name: string, shape: Theme.ButtonShape): Icon.Handle
-	local height = shape.Size.Y
-	local icon = Icon.new(body, { name = name, size = math.floor(height * ICON.Size) })
+	local icon = Icon.new(body, { name = name, size = math.floor(shape.Size.Y * ICON.Size) })
 	icon.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	icon.instance.Position = UDim2.new(0, math.floor(height * ICON.Center), 0.5, -ICON.Lift)
 	icon.instance.Rotation = ICON.Tilt
 	icon.instance.ZIndex = Layers.Z.Icon
 	return icon
@@ -111,11 +109,38 @@ local function build(body: Frame, props: Props, shape: Theme.ButtonShape): Parts
 	return { body = body, lip = lip, face = face, text = buildText(body, props, shape) }
 end
 
+-- Puts the icon at the left of the label, in a button of its style's size, or over it, in a tile.
+local function arrange(parts: Parts, icon: GuiObject?, shape: Theme.ButtonShape, tile: boolean)
+	local box = parts.text.box
+	local height = shape.Size.Y
+	if tile then
+		box.Position = UDim2.new(0, TILE.Padding, 1, -(TILE.Text / 2 + shape.FaceCut))
+		box.Size = UDim2.new(1, -2 * TILE.Padding, 0, TILE.Text)
+	else
+		local left = if icon then math.floor(height * TEXT.Start) else TEXT.Padding
+		box.Position = UDim2.new(0, left, 0.5, -shape.Text.Lift)
+		box.Size = UDim2.new(1, -(left + TEXT.Padding), TEXT.Height, 0)
+	end
+	if icon then
+		local side = if tile then TILE.Icon else math.floor(height * ICON.Size)
+		icon.Size = UDim2.fromOffset(side, side)
+		icon.Position = if tile
+			then UDim2.new(0.5, 0, 0, TILE.Center)
+			else UDim2.new(0, math.floor(height * ICON.Center), 0.5, -ICON.Lift)
+	end
+end
+
 local function recolor(parts: Parts, theme: Theme.ButtonTheme)
 	parts.body.BackgroundColor3 = theme.Outline
 	parts.lip.Color = theme.Lip
 	Face.recolor(parts.face, theme)
 	Layers.tint(parts.text, theme.Text)
+end
+
+-- Fades the face and the label of a button that takes no input, or gives them back.
+local function fade(parts: Parts, disabled: boolean)
+	parts.face.group.GroupTransparency = if disabled then TEXT.DisabledFade else 0
+	parts.text.front.TextColor3 = if disabled then COLORS.TextDisabled else COLORS.White
 end
 
 -- What the engine events call. A disabled button stays Active, so a tap on it never falls
@@ -148,9 +173,13 @@ function Button.new(parent: Instance, props: Props): Handle
 	local button: ImageButton = trove:Add(pressable.button)
 	trove:Add(pressable.ring)
 	local parts = build(pressable.body, props, shape)
+	local icon: GuiObject? = nil
 	if props.icon then
-		Layers.own(trove, buildIcon(pressable.body, props.icon, shape))
+		local made = buildIcon(pressable.body, props.icon, shape)
+		Layers.own(trove, made)
+		icon = made.instance
 	end
+	arrange(parts, icon, shape, false)
 	local motion = Motion.bindButton({ instance = button, scale = pressable.scale, trove = trove })
 	local state: State = { disabled = false }
 	local handlers = handlersOf(motion, props, state)
@@ -165,14 +194,18 @@ function Button.new(parent: Instance, props: Props): Handle
 		setDisabled = function(disabled: boolean)
 			state.disabled = disabled
 			button.Selectable = not disabled
-			parts.face.group.GroupTransparency = if disabled then TEXT.DisabledFade else 0
-			parts.text.front.TextColor3 = if disabled then COLORS.TextDisabled else COLORS.White
+			fade(parts, disabled)
 			if disabled then
 				motion.reset()
 			end
 		end,
 		setTheme = function(theme: string)
 			recolor(parts, themeOf(theme))
+		end,
+		setTile = function(tile: boolean)
+			local size = if tile then TILE.Size else shape.Size
+			button.Size = UDim2.fromOffset(size.X, size.Y)
+			arrange(parts, icon, shape, tile)
 		end,
 		activate = handlers.activate,
 		hover = handlers.hover,

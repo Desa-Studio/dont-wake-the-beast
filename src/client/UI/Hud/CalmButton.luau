@@ -2,19 +2,26 @@
 -- CalmButton: the HUD button that calms the carried beasts or, with empty arms, helps the nearest
 -- carrier (decision D58), with the charges left. A bar over it fills over the Calm in progress.
 -- It belongs to the Calm action of Input, so a touch goes the same way as the key and the
--- gamepad. It sits over the Sprint button, clear of Roblox's jump button on touch.
+-- gamepad. It turns red and pulses while the lowest bar of the own cargo is at 0: that beast is
+-- awake, and Calm is what puts it back to sleep. It sits over the Sprint button, clear of Roblox's
+-- jump button on touch; on a phone it folds to a tile up and left of Sprint, beside Capture.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
 local CaptureButton = require(script.Parent.CaptureButton)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -24,13 +31,25 @@ local HELP_TEXT = "Help"
 local ICON = "Calm"
 local CALM_THEME = "green"
 local HELP_THEME = "blue"
+local AWAKE_THEME = "red"
 local STYLE: Theme.ButtonStyle = "Stud"
 local SIZES = Theme.Sizes
 local BUTTON_SIZE = SIZES.Buttons[STYLE].Size
 local BAR_SIZE = SIZES.Bar.Size
 local GAP = SIZES.TripButtons.Gap
+local COMPACT = Theme.Compact
+local TILE = COMPACT.Calm.Size
 -- How far above the bottom of the corner it sits: over Capture and Sprint.
 local RISE = CaptureButton.height + GAP + BUTTON_SIZE.Y + GAP
+
+-- What the screen changes after it is built.
+type View = {
+	root: Frame,
+	scale: UIScale,
+	button: Button.Handle,
+	bar: ProgressBar.Handle,
+	stopPulse: (() -> ())?,
+}
 
 local CalmButton = {}
 
@@ -38,13 +57,11 @@ local CalmButton = {}
 local function buildRoot(): Frame
 	local root = Layers.frame(NAME, nil)
 	root.AnchorPoint = Vector2.new(1, 1)
-	local width = math.max(BUTTON_SIZE.X, BAR_SIZE.X)
-	root.Size = UDim2.fromOffset(width, BUTTON_SIZE.Y + SIZES.CaptureButton.Gap + BAR_SIZE.Y)
 	return root
 end
 
 -- The button and the bar of the Calm inside `root`, owned by `trove`.
-local function buildPieces(root: Frame, trove: Packages.Trove): (Button.Handle, ProgressBar.Handle)
+local function buildPieces(root: Frame, trove: Packages.Trove): View
 	local button = Button.new(root, {
 		text = CALM_TEXT,
 		theme = CALM_THEME,
@@ -61,20 +78,53 @@ local function buildPieces(root: Frame, trove: Packages.Trove): (Button.Handle, 
 	bar.instance.AnchorPoint = Vector2.new(0.5, 0)
 	bar.instance.Position = UDim2.fromScale(0.5, 0)
 	bar.instance.Visible = false
-	return button, bar
+	local scale = Instance.new("UIScale")
+	scale.Parent = button.instance
+	return { root = root, scale = scale, button = button, bar = bar }
+end
+
+-- Puts the button and its bar in their place on `layer`: the column over Capture and Sprint, or a
+-- tile beside Capture on a phone.
+local function arrange(view: View, ctx: ClientContext, layer: Instance)
+	local compact = HudLayout.isCompact(layer)
+	local width = if compact then TILE.X else math.max(BUTTON_SIZE.X, BAR_SIZE.X)
+	local height = if compact then COMPACT.Bar else BAR_SIZE.Y
+	local size = if compact then TILE else BUTTON_SIZE
+	view.button.setTile(compact)
+	view.button.instance.Size = UDim2.fromOffset(size.X, size.Y)
+	view.bar.instance.Size = UDim2.fromOffset(if compact then TILE.X else BAR_SIZE.X, height)
+	local gap = if compact then COMPACT.Gap else SIZES.CaptureButton.Gap
+	view.root.Size = UDim2.fromOffset(width, size.Y + gap + height)
+	if compact then
+		view.root.Position = UDim2.new(1, -COMPACT.Calm.Right, 1, -COMPACT.Calm.Bottom)
+	else
+		local bottom = CaptureButton.bottomOf(ctx.deps.guiRoot, layer) + RISE
+		view.root.Position = UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
+	end
+end
+
+-- Whether the lowest bar of the own cargo, the one a Calm raises, is at 0 at `now`.
+local function isAwake(cargo: { TripTypes.TripBeast }, now: number): boolean
+	-- Reason: a TripBeast is a SleepState with a name; a list of one is not a list of the other.
+	local lowest = SleepRules.lowest(cargo :: any, now)
+	return lowest ~= nil and SleepRules.stateOf(SleepRules.meterAt(cargo[lowest], now)) == "Awake"
 end
 
 -- Writes what the button offers after the trip state: Calm for the own cargo, Help for the
 -- nearest carrier with empty arms, and off with no charges or nothing to calm. A Calm in progress
--- keeps it on, since pressing it then cancels.
-local function refresh(button: Button.Handle, trip: ClientContext.TripControlsController)
-	local charges = trip.calmCharges()
-	local carrying = #trip.cargo() > 0
+-- keeps it on, since pressing it then cancels. An awake beast turns it red.
+local function refresh(view: View, ctx: ClientContext)
+	local trip, button = ctx.TripControls, view.button
+	local serverTime = ctx.deps.serverTime
+	local charges, cargo = trip.calmCharges(), trip.cargo()
+	local carrying = #cargo > 0
+	local awake = isAwake(cargo, if serverTime then serverTime() else 0)
 	local helping = not carrying and trip.helpTarget() ~= nil
 	button.setText(`{if helping then HELP_TEXT else CALM_TEXT} x{charges}`)
-	button.setTheme(if helping then HELP_THEME else CALM_THEME)
+	button.setTheme(if helping then HELP_THEME elseif awake then AWAKE_THEME else CALM_THEME)
 	local idle = charges < 1 or not (carrying or helping)
 	button.setDisabled(trip.calm() == nil and idle)
+	Pulse.toggle(view, view.scale, awake and not idle)
 end
 
 -- Fills the bar over the Calm in progress, measured on the clock shared with the server.
@@ -88,21 +138,43 @@ local function showCalm(bar: ProgressBar.Handle, ctx: ClientContext)
 	end
 end
 
+-- Follows the frames: the bar of a Calm in progress on each one, and a few times per second whether
+-- the lowest bar reached 0, which changes without an event.
+local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
+	local frame = ctx.deps.frame
+	if frame == nil then
+		return
+	end
+	local sinceCheck = 0
+	trove:Connect(frame, function(seconds: number)
+		sinceCheck += seconds
+		if ctx.TripControls.calm() then
+			showCalm(view.bar, ctx)
+		end
+		if sinceCheck >= BeastLook.ViewCheckSeconds then
+			sinceCheck = 0
+			refresh(view, ctx)
+		end
+	end)
+end
+
 -- Builds the button under `parent`, the root of the HUD, and returns its handle.
 function CalmButton.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(buildRoot())
-	local button, bar = buildPieces(root, trove)
+	local view = buildPieces(root, trove)
+	trove:Add(function()
+		Pulse.toggle(view, view.scale, false)
+	end)
 	local trip = ctx.TripControls
 	local function update()
-		refresh(button, trip)
-		showCalm(bar, ctx)
+		refresh(view, ctx)
+		showCalm(view.bar, ctx)
 	end
 	local function place()
-		local bottom = CaptureButton.bottomOf(ctx.deps.guiRoot, parent) + RISE
-		root.Position = UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
+		arrange(view, ctx, parent)
 	end
-	ctx.Input.bindButton("Calm", button.instance)
+	ctx.Input.bindButton("Calm", view.button.instance)
 	trove:Connect(trip.CalmChargesChanged, update)
 	trove:Connect(trip.HelpTargetChanged, update)
 	trove:Connect(trip.CalmChanged, update)
@@ -110,19 +182,12 @@ function CalmButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 		update()
 		place()
 	end)
-	local frame = ctx.deps.frame
-	if frame then
-		trove:Connect(frame, function()
-			if trip.calm() then
-				showCalm(bar, ctx)
-			end
-		end)
-	end
+	follow(view, ctx, trove)
 	-- The touch controls may have come or moved since the last look; Capture looks again here too.
 	trove:Connect(ctx.Carry.CapturableChanged, place)
 	trove:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), place)
 	update()
-	place()
+	HudLayout.follow(parent, trove, place)
 	root.Parent = parent
 	return table.freeze({
 		instance = root,

@@ -100,7 +100,8 @@ function SleepRules.emptyAt(state: SleepState): number
 	return state.at + state.value / state.rate
 end
 
--- The index of the lowest bar at `now` (the first of equals), or nil for no bars.
+-- The index of the lowest bar at `now` (the first of equals), or nil for no bars. A bar whose
+-- meter is not a number is skipped: NaN compares false with everything, so it is never the lowest.
 function SleepRules.lowest(states: { SleepState }, now: number): number?
 	local best: number? = nil
 	local bestMeter = math.huge

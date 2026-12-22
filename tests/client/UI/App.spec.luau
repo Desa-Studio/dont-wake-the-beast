@@ -82,6 +82,7 @@ local function bootClient(deps: ClientContext.ClientDeps)
 		require(Client.Controllers.TripControls),
 		require(Client.Controllers.EconomyControls),
 		require(Client.Controllers.ProgressControls),
+		require(Client.Controllers.CartControls),
 		require(Client.Controllers.BiomeControls),
 		require(Client.Controllers.PanelControls),
 		App,

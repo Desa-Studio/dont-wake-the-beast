@@ -21,7 +21,9 @@ type ScreenHandle = ClientContext.ScreenHandle
 type Trove = Packages.Trove
 
 local WINDOW_SIZE = Vector2.new(1000, 580)
-local LAUNCHER_SIZE = UDim2.fromOffset(140, 52)
+-- Between the buttons that open the panels and the Sleep bars, where a phone has room for it.
+local LAUNCHER_SIZE = UDim2.fromOffset(60, 56)
+local LAUNCHER_PLACE = UDim2.fromOffset(204, 16)
 local MARGIN = 12
 local ICON_SIZE = 56
 -- The themes each style was drawn for.
@@ -91,6 +93,10 @@ local function buildButtons(sections: Instance, trove: Trove)
 	state("Pressed").press()
 	state("Disabled").setDisabled(true)
 	state("Icon", "Coin")
+	state("Tile", "Cart").setTile(true)
+	local off = state("Tile off", "Calm")
+	off.setTile(true)
+	off.setDisabled(true)
 end
 
 local function buildTexts(sections: Instance, trove: Trove)
@@ -166,12 +172,14 @@ local function buildSections(body: Instance): ScrollingFrame
 	return sections
 end
 
--- Builds the gallery under `parent`: a button at the left edge that opens a window with every
+-- Builds the gallery under `parent`: a small button at the top that opens a window with every
 -- piece, which its close button closes. Closed by default, so it stays out of the way of play.
 function Gallery.build(parent: Instance, _ctx: ClientContext.ClientContext): ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Instance.new("Frame"))
 	root.Name = "Gallery"
+	-- Under every panel and toast of its layer: an open panel covers the launcher.
+	root.ZIndex = -1
 	root.BackgroundTransparency = 1
 	root.Size = UDim2.fromScale(1, 1)
 
@@ -204,8 +212,7 @@ function Gallery.build(parent: Instance, _ctx: ClientContext.ClientContext): Scr
 		end,
 	})
 	launcher.instance.Name = "Launcher"
-	launcher.instance.AnchorPoint = Vector2.new(0, 0.5)
-	launcher.instance.Position = UDim2.new(0, MARGIN, 0.5, 0)
+	launcher.instance.Position = LAUNCHER_PLACE
 	launcher.instance.Size = LAUNCHER_SIZE
 	root.Parent = parent
 

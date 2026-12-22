@@ -78,9 +78,11 @@ local deps: ClientContext.ClientDeps = {
 	frame = RunService.PreRender,
 	-- The blocks of the beasts are local parts in the world.
 	worldRoot = Workspace,
+	-- A dead character stands nowhere, though its root lies in the world until the next one comes.
 	ownPosition = function()
 		local root = rootOf(localPlayer.UserId)
-		return if root then root.Position else nil
+		local humanoid = root and root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+		return if root and humanoid and humanoid.Health > 0 then root.Position else nil
 	end,
 	cameraPosition = function()
 		local camera = Workspace.CurrentCamera

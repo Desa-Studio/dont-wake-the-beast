@@ -13,7 +13,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
-local Motion = require(script.Parent.Parent.Motion)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
 local SpeedCounter = require(script.Parent.SpeedCounter)
 local TreadmillPrompt = require(script.Parent.TreadmillPrompt)
@@ -71,17 +71,6 @@ local function build(trove: Packages.Trove, onBuy: () -> ()): View
 	return { root = root, caption = caption, captionScale = captionScale, button = button }
 end
 
--- Makes the caption pulse while a drink runs, and stop when it ends.
-local function setPulse(view: View, pulses: boolean)
-	if pulses and view.stopPulse == nil then
-		view.stopPulse = Motion.pulse(view.captionScale)
-	elseif not pulses and view.stopPulse then
-		local stop = view.stopPulse
-		view.stopPulse = nil
-		stop()
-	end
-end
-
 -- Writes the screen for the progress, the balance and where the character stands at `now`.
 local function refresh(view: View, ctx: ClientContext, now: number)
 	local progress = ctx.ProgressControls
@@ -92,7 +81,7 @@ local function refresh(view: View, ctx: ClientContext, now: number)
 		or progress.training() ~= nil
 		or TreadmillPrompt.nearOwnTreadmill(ctx)
 	view.caption.setText(if drinking then timeLeft(left) else CAPTION)
-	setPulse(view, drinking and view.root.Visible)
+	Pulse.toggle(view, view.captionScale, drinking and view.root.Visible)
 	local price = TreadmillRules.drinkPrice(progress.rebirths())
 	view.button.setText(Format.thousands(price))
 	view.button.setDisabled(ctx.EconomyControls.coins() < price)
@@ -106,7 +95,7 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 		progress.buyDrink()
 	end)
 	trove:Add(function()
-		setPulse(view, false)
+		Pulse.toggle(view, view.captionScale, false)
 	end)
 	local serverTime = ctx.deps.serverTime
 	local function look()
