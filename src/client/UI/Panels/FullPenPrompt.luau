@@ -1,7 +1,8 @@
 --!strict
 -- FullPenPrompt: the choice of what to sell when a beast arrives at a full pen: the beast that
 -- arrives first, tagged New, then the beasts of the pen, each with what selling it pays. It opens
--- while the beast waits (PanelControls) and choosing one asks the server to make room.
+-- while the beast waits (PanelControls) and choosing one asks the server to make room. As in the
+-- pen, a sale needs a second press within ConfirmSeconds: a slip here would sell a Legendary.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -29,8 +30,78 @@ local SIZES = Theme.Sizes
 local PANELS = Theme.Panels
 local CHOICE = PANELS.Choice
 local BODY_HEIGHT = SIZES.Text.body.Height
+local SELL_THEME = "cash"
+local CONFIRM_THEME = "red"
+
+-- The sale that waits for its second press: the place of its beast, its button with the text it
+-- goes back to, and until when the press counts.
+type Asked = { index: number, button: Button.Handle, text: string, limit: number }
+
+-- What the rows sell through, and the sale that waits.
+type Sales = { ctx: ClientContext, clock: () -> number, asked: Asked? }
 
 local FullPenPrompt = {}
+
+-- Puts the button of the sale that waits back to its first press.
+local function forget(sales: Sales)
+	local asked = sales.asked
+	if asked then
+		sales.asked = nil
+		asked.button.setText(asked.text)
+		asked.button.setTheme(SELL_THEME)
+	end
+end
+
+-- A press on `button`, which sells `entry`, the beast at `index`: the first one asks for another,
+-- and the second one in time sells.
+local function press(sales: Sales, index: number, entry: PenEntry, button: Button.Handle)
+	local asked = sales.asked
+	forget(sales)
+	if asked and asked.index == index and sales.clock() < asked.limit then
+		sales.ctx.EconomyControls.resolveFullPen(index, entry)
+		return
+	end
+	local text = PanelWindow.sellText(entry)
+	local limit = sales.clock() + PANELS.ConfirmSeconds
+	sales.asked = { index = index, button = button, text = text, limit = limit }
+	button.setText(`Sure? {text}`)
+	button.setTheme(CONFIRM_THEME)
+end
+
+-- Forgets the sale that waits once its time to confirm has run out.
+local function expire(sales: Sales, trove: Packages.Trove)
+	local frame = sales.ctx.deps.frame
+	if frame then
+		trove:Connect(frame, function()
+			if sales.asked and sales.clock() >= sales.asked.limit then
+				forget(sales)
+			end
+		end)
+	end
+end
+
+-- The button at the right of `row` that sells `entry`; `onPress` gets the button itself.
+local function buildSale(
+	row: Frame,
+	entry: PenEntry,
+	trove: Packages.Trove,
+	onPress: (button: Button.Handle) -> ()
+)
+	local sell: Button.Handle
+	sell = Button.new(row, {
+		text = PanelWindow.sellText(entry),
+		theme = SELL_THEME,
+		style = "Glossy",
+		onActivated = function()
+			onPress(sell)
+		end,
+	})
+	Layers.own(trove, sell)
+	sell.instance.Name = "SellButton"
+	sell.instance.AnchorPoint = Vector2.new(1, 0.5)
+	sell.instance.Position = UDim2.new(1, -PANELS.Gap, 0.5, 0)
+	sell.instance.Size = UDim2.fromOffset(CHOICE.Button.X, CHOICE.Button.Y)
+end
 
 -- The green tag that marks the beast that arrives.
 local function buildTag(row: Frame, trove: Packages.Trove, left: number)
@@ -53,9 +124,8 @@ local function buildChoice(
 	list: Instance,
 	index: number,
 	entry: PenEntry,
-	trove: Packages.Trove,
-	onSell: () -> ()
-)
+	trove: Packages.Trove
+): Frame
 	local row: Frame = trove:Add(Layers.frame(`Choice{index}`, nil))
 	row.LayoutOrder = index
 	row.Size = UDim2.new(1, 0, 0, CHOICE.Height)
@@ -81,18 +151,8 @@ local function buildChoice(
 	name.instance.AnchorPoint = Vector2.new(0, 0.5)
 	name.instance.Position = UDim2.new(0, left, 0.5, 0)
 	name.instance.Size = UDim2.new(1, -(left + CHOICE.Button.X + 2 * PANELS.Gap), 0, BODY_HEIGHT)
-	local sell = Button.new(row, {
-		text = PanelWindow.sellText(entry),
-		theme = "cash",
-		style = "Glossy",
-		onActivated = onSell,
-	})
-	Layers.own(trove, sell)
-	sell.instance.Name = "SellButton"
-	sell.instance.AnchorPoint = Vector2.new(1, 0.5)
-	sell.instance.Position = UDim2.new(1, -PANELS.Gap, 0.5, 0)
-	sell.instance.Size = UDim2.fromOffset(CHOICE.Button.X, CHOICE.Button.Y)
 	row.Parent = list
+	return row
 end
 
 -- A key that changes when the beasts to choose from do.
@@ -130,6 +190,12 @@ function FullPenPrompt.build(parent: Instance, ctx: ClientContext): ClientContex
 	local economy = ctx.EconomyControls
 	local choices: Packages.Trove = trove:Extend()
 	local shownKey: string? = nil
+	local sales: Sales = { ctx = ctx, clock = ctx.deps.clock or os.clock, asked = nil }
+	local function offer(index: number, entry: PenEntry)
+		buildSale(buildChoice(list, index, entry, choices), entry, choices, function(button)
+			press(sales, index, entry, button)
+		end)
+	end
 	local function refresh()
 		local arriving, pen = economy.fullPen(), economy.pen()
 		local key = keyOf(arriving, pen)
@@ -137,19 +203,17 @@ function FullPenPrompt.build(parent: Instance, ctx: ClientContext): ClientContex
 			return
 		end
 		shownKey = key
+		sales.asked = nil
 		choices:Clean()
 		if arriving == nil then
 			return
 		end
-		buildChoice(list, 0, arriving, choices, function()
-			economy.resolveFullPen(0, arriving)
-		end)
+		offer(0, arriving)
 		for index, entry in pen do
-			buildChoice(list, index, entry, choices, function()
-				economy.resolveFullPen(index, entry)
-			end)
+			offer(index, entry)
 		end
 	end
+	expire(sales, trove)
 	trove:Connect(economy.FullPenChanged, refresh)
 	trove:Connect(economy.PenChanged, refresh)
 	refresh()

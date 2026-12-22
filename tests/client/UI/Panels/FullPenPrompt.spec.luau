@@ -57,6 +57,36 @@ local function window(): GuiObject
 	return found
 end
 
+local function pressSell(index: number)
+	Probe.handlers(watch, choice(index), "SellButton").activate(nil)
+end
+
+describe("FullPenPrompt sale", function()
+	it("sells nothing at the first press: it asks, and only about the last one pressed", function()
+		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
+
+		pressSell(1)
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sure? Sell for 60")
+		pressSell(2)
+
+		expect(harness.sent).toEqual({})
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell for 60")
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sure? Sell for 480")
+	end)
+
+	it("asks again once the time to confirm has run out", function()
+		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
+		pressSell(2)
+
+		harness.clock:advance(require(UI.Theme).Panels.ConfirmSeconds)
+		harness.frame:Fire(1 / 60)
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sell for 480")
+		pressSell(2)
+
+		expect(harness.sent).toEqual({})
+	end)
+end)
+
 describe("FullPenPrompt", function()
 	it("lists the arriving beast first and the pen after, each with its sell value", function()
 		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
@@ -70,11 +100,12 @@ describe("FullPenPrompt", function()
 		expect(Probe.shows(choice(1), "New")).toBe(false)
 	end)
 
-	it("choosing one sends ResolveFullPen with its index, 0 for the arriving one", function()
+	it("choosing one twice sends ResolveFullPen with its index, 0 for the arriving one", function()
 		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
 
-		Probe.handlers(watch, choice(0), "SellButton").activate(nil)
-		Probe.handlers(watch, choice(2), "SellButton").activate(nil)
+		for _, index in { 0, 0, 2, 2 } do
+			pressSell(index)
+		end
 
 		expect(ClientHarness.sentNames(harness)).toEqual({ "ResolveFullPen", "ResolveFullPen" })
 		expect(harness.sent[1].args).toEqual({ index = 0, species = "meadow_uncommon" })
