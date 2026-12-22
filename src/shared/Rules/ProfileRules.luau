@@ -4,6 +4,7 @@
 local Rebirth = require(script.Parent.Parent.Config.Rebirth)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
 local Beast = require(script.Parent.Parent.Types.Beast)
+local Biome = require(script.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Types.Economy)
 local Profile = require(script.Parent.Parent.Types.Profile)
 local BeastRegistry = require(script.Parent.BeastRegistry)
@@ -161,6 +162,19 @@ local function checkUpgrades(levels: unknown, problems: { string })
 	end
 end
 
+-- Whether `value` is a list: it holds exactly the positions 1 to its length. A hole or another key
+-- would hide an entry from whoever walks it in order.
+local function isList(value: unknown): boolean
+	if type(value) ~= "table" then
+		return false
+	end
+	local keys = 0
+	for _ in value do
+		keys += 1
+	end
+	return keys == #value
+end
+
 -- Adds to `problems` one line per beast of the pen that is not a known species with a known
 -- mutation or none.
 local function checkBeasts(beasts: unknown, problems: { string })
@@ -168,13 +182,7 @@ local function checkBeasts(beasts: unknown, problems: { string })
 		table.insert(problems, "beasts is not a table")
 		return
 	end
-	-- A list holds exactly the positions 1 to its length: a hole or another key would hide a beast
-	-- from whoever walks the pen in order.
-	local keys = 0
-	for _ in beasts do
-		keys += 1
-	end
-	if keys ~= #beasts then
+	if not isList(beasts) then
 		table.insert(problems, "beasts is not a list")
 		return
 	end
@@ -189,6 +197,28 @@ local function checkBeasts(beasts: unknown, problems: { string })
 			table.insert(problems, `{at} is of the unknown species "{beast.species}"`)
 		elseif beast.mutation ~= nil and not table.find(Beast.Mutations, beast.mutation) then
 			table.insert(problems, `{at} has the unknown mutation "{tostring(beast.mutation)}"`)
+		end
+	end
+end
+
+-- Adds to `problems` one line per biome bought that no player buys (the first, or a name
+-- Types/Biome lacks), that is there twice or that comes without the one before it. A biome this
+-- server does not have is fine: the profile keeps it for one that does (decision D79).
+local function checkBiomes(biomes: unknown, problems: { string })
+	if not isList(biomes) then
+		table.insert(problems, "biomes is not a list")
+		return
+	end
+	-- Reason: saved data, checked to be a list above and read entry by entry.
+	local bought = biomes :: { any }
+	for at, name in bought do
+		local index = table.find(Biome.Names, name)
+		if index == nil or index == 1 then
+			table.insert(problems, `biomes has "{tostring(name)}", which nobody buys`)
+		elseif table.find(bought, name) ~= at then
+			table.insert(problems, `biomes has {name} twice`)
+		elseif index > 2 and not table.find(bought, Biome.Names[index - 1]) then
+			table.insert(problems, `biomes has {name} without {Biome.Names[index - 1]}`)
 		end
 	end
 end
@@ -223,14 +253,19 @@ end
 -- Returns one line per problem of `profile`, empty when it has none: upgrade levels that are not
 -- whole numbers in their range, amounts (coins, uncollected coins, settledAt, Speed, drinkUntil)
 -- that are not finite numbers of 0 or more, coins that are not whole, rebirths that are not a whole
--- number up to the last rebirth the game has, and beasts of a species or a mutation the game does
--- not have. A rule given such a profile could throw (EconomyRules.beastRate does for an unknown
--- species, Wallet.change at a rebirth for coins that are not whole), so none gets it.
+-- number up to the last rebirth the game has, beasts of a species or a mutation the game does not
+-- have, biomes nobody can have bought and a cartBroken that is not a boolean. A rule given such a
+-- profile could throw (EconomyRules.beastRate does for an unknown species, Wallet.change at a
+-- rebirth for coins that are not whole), so none gets it.
 function ProfileRules.validate(profile: Profile): { string }
 	local problems = {}
 	checkUpgrades(profile.upgrades, problems)
 	checkNumbers(profile, problems)
 	checkBeasts(profile.beasts, problems)
+	checkBiomes(profile.biomes, problems)
+	if type(profile.cartBroken) ~= "boolean" then
+		table.insert(problems, `cartBroken is {tostring(profile.cartBroken)}, not true or false`)
+	end
 	return problems
 end
 

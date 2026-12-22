@@ -1,6 +1,6 @@
 --!strict
 -- Tests for ProfileRules.validate and for how migrate completes and checks what it loads: a profile
--- that would break a rule is refused before any service sees it (decisions D64 and D74). How a
+-- that would break a rule is refused before any service sees it (decisions D64, D74 and D79). How a
 -- profile reaches the current version is in ProfileRules.spec.luau.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -8,7 +8,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
-local profileV3 = require(ReplicatedStorage.Tests.fixtures.ProfileV3)
+local profileV4 = require(ReplicatedStorage.Tests.fixtures.ProfileV4)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -27,13 +27,16 @@ local function problemAbout(problems: { string }, subject: string): string
 end
 
 describe("ProfileRules.validate", function()
-	it("passes the template and a profile version 3 saved", function()
+	it("passes the template", function()
 		expect(ProfileRules.validate(ProfileRules.template())).toEqual({})
-		expect(ProfileRules.validate(profileV3())).toEqual({})
+	end)
+
+	it("accepts a version 4 profile", function()
+		expect(ProfileRules.validate(profileV4())).toEqual({})
 	end)
 
 	it("refuses an upgrade level that is not a whole number in its range", function()
-		local saved = profileV3()
+		local saved = profileV4()
 		saved.upgrades.Feeder = 6
 		saved.upgrades.Pen = 1.5
 		saved.upgrades.CalmKit = -1
@@ -47,7 +50,7 @@ describe("ProfileRules.validate", function()
 	end)
 
 	it("refuses negative or infinite coins and uncollected", function()
-		local saved = profileV3()
+		local saved = profileV4()
 		saved.coins = -1
 		saved.uncollected = math.huge
 
@@ -60,7 +63,7 @@ describe("ProfileRules.validate", function()
 
 	it("refuses a settledAt that is not a number of 0 or more", function()
 		for _, settledAt in { -5, 0 / 0 } do
-			local saved = profileV3()
+			local saved = profileV4()
 			saved.settledAt = settledAt
 
 			local problems = ProfileRules.validate(saved)
@@ -74,7 +77,7 @@ end)
 describe("ProfileRules.validate with Speed, drink and whole coins", function()
 	it("refuses a negative or infinite Speed", function()
 		for _, speed in { -1, math.huge, 0 / 0 } do
-			local saved = profileV3()
+			local saved = profileV4()
 			saved.speed = speed
 
 			local problems = ProfileRules.validate(saved)
@@ -86,7 +89,7 @@ describe("ProfileRules.validate with Speed, drink and whole coins", function()
 
 	it("refuses a drink end that is negative or not a number", function()
 		for _, drinkUntil in { -1, 0 / 0, math.huge } do
-			local saved = profileV3()
+			local saved = profileV4()
 			saved.drinkUntil = drinkUntil
 
 			local problems = ProfileRules.validate(saved)
@@ -97,7 +100,7 @@ describe("ProfileRules.validate with Speed, drink and whole coins", function()
 	end)
 
 	it("refuses coins that are not a whole number", function()
-		local saved = profileV3()
+		local saved = profileV4()
 		saved.coins = 10.5
 
 		local problems = ProfileRules.validate(saved)
@@ -110,7 +113,7 @@ end)
 describe("ProfileRules.validate with rebirths", function()
 	it("refuses rebirths that are not a whole number up to the last rebirth", function()
 		for _, rebirths in { -1, 1.5, #Rebirth.Steps + 1, math.huge } do
-			local saved = profileV3()
+			local saved = profileV4()
 			saved.rebirths = rebirths
 
 			local problems = ProfileRules.validate(saved)
@@ -122,7 +125,7 @@ describe("ProfileRules.validate with rebirths", function()
 
 	it("passes no rebirth, one and the last one", function()
 		for _, rebirths in { 0, 1, #Rebirth.Steps } do
-			local saved = profileV3()
+			local saved = profileV4()
 			saved.rebirths = rebirths
 
 			expect(ProfileRules.validate(saved)).toEqual({})
@@ -132,7 +135,7 @@ end)
 
 describe("ProfileRules.validate with the pen", function()
 	it("refuses a beast without a species", function()
-		local saved = profileV3()
+		local saved = profileV4()
 		saved.beasts[2] = { mutation = "Golden" }
 
 		local problems = ProfileRules.validate(saved)
@@ -141,7 +144,7 @@ describe("ProfileRules.validate with the pen", function()
 	end)
 
 	it("refuses a beast of an unknown species or mutation", function()
-		local saved = profileV3()
+		local saved = profileV4()
 		saved.beasts[1] = { species = "meadow_dragon" }
 		saved.beasts[2] = { species = "meadow_common", mutation = "Rainbow" }
 
@@ -155,7 +158,7 @@ describe("ProfileRules.validate with the pen", function()
 	it("refuses a pen that is not a list", function()
 		-- Reason: the cases mix the key types a broken save could hold.
 		for _, beasts in { { [1] = {}, [3] = {} } :: any, { pet = {} } } do
-			local saved = profileV3()
+			local saved = profileV4()
 			for _, beast in beasts do
 				beast.species = "meadow_common"
 			end
@@ -164,6 +167,55 @@ describe("ProfileRules.validate with the pen", function()
 			local problems = ProfileRules.validate(saved)
 
 			expect(problems).toEqual({ "beasts is not a list" })
+		end
+	end)
+end)
+
+describe("ProfileRules.validate with biomes and the cart", function()
+	it("accepts Canyon in a profile whatever the server has", function()
+		-- The names come from Types/Biome, not from Config/Biomes: a server whose Canyon was cut
+		-- loads the profile (focus 4 of plan-s5.md).
+		local saved = profileV4()
+		saved.biomes = { "Swamp", "Canyon" }
+
+		expect(ProfileRules.validate(saved)).toEqual({})
+	end)
+
+	it(
+		"refuses a biomes list with Meadow, a repeated name, an unknown name or Canyon without Swamp",
+		function()
+			-- Reason: the cases mix the types a broken save could hold.
+			local cases: { any } = {
+				{ biomes = { "Meadow" }, says = "Meadow" },
+				{ biomes = { "Swamp", "Swamp" }, says = "twice" },
+				{ biomes = { "Swamp", "Volcano" }, says = "Volcano" },
+				{ biomes = { "Swamp", 7 }, says = "7" },
+				{ biomes = { "Canyon" }, says = "without Swamp" },
+				{ biomes = { [1] = "Swamp", [3] = "Canyon" }, says = "not a list" },
+				{ biomes = { first = "Swamp" }, says = "not a list" },
+				{ biomes = "Swamp", says = "not a list" },
+			}
+			for _, case in cases do
+				local saved = profileV4()
+				saved.biomes = case.biomes
+
+				local problems = ProfileRules.validate(saved)
+
+				expect(#problems).toBe(1)
+				expect(problemAbout(problems, "biomes")).toContain(case.says)
+			end
+		end
+	)
+
+	it("refuses a cartBroken that is not a boolean", function()
+		for _, cartBroken in { "yes", 1 } :: { any } do
+			local saved = profileV4()
+			saved.cartBroken = cartBroken
+
+			local problems = ProfileRules.validate(saved)
+
+			expect(#problems).toBe(1)
+			problemAbout(problems, "cartBroken")
 		end
 	end)
 end)

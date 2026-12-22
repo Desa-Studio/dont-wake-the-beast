@@ -1,7 +1,7 @@
 --!strict
--- Tests for Persistence with every service booted: the profiles version 2 and 3 kept across
+-- Tests for Persistence with every service booted: the profiles version 2 to 4 kept across
 -- sessions and server closes, a profile that ends without being asked to, a profile that does not
--- pass ProfileRules.validate, and what the store reports (decisions D64, D68 and D74).
+-- pass ProfileRules.validate, and what the store reports (decisions D64, D68, D74 and D79).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -12,6 +12,7 @@ local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
 local profileV3 = require(ReplicatedStorage.Tests.fixtures.ProfileV3)
+local profileV4 = require(ReplicatedStorage.Tests.fixtures.ProfileV4)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -117,6 +118,26 @@ describe("Persistence keeps the profile version 3", function()
 		expect(h.ctx.Rebirth.rebirthsOf(session)).toBe(1)
 		expect(ServerHarness.lastState(h, back, "speed")).toBe(2500)
 		expect(ServerHarness.lastState(h, back, "drinkUntil")).toBe(drinkEndsShared)
+	end)
+end)
+
+describe("Persistence keeps the profile version 4", function()
+	it("saves and loads biomes and a broken cart", function()
+		local seeded = profileV4()
+		-- Enough rebirths for a cart, which was left broken.
+		seeded.rebirths = 2
+		h.store:seed("Player_961", seeded)
+		local player = ServerHarness.enter(h, 961, START)
+
+		h.players:leave(player)
+		local back, session = ServerHarness.enter(h, 961, START)
+		ServerHarness.step(h, SEND_SECONDS)
+
+		local saved = savedOf(961)
+		expect({ saved.version, saved.biomes, saved.cartBroken }).toEqual({ 4, { "Swamp" }, true })
+		expect(h.ctx.Biomes.isOpen(session, "Swamp")).toBe(true)
+		expect(ServerHarness.lastState(h, back, "biomes")).toEqual({ "Meadow", "Swamp" })
+		expect(assert(h.ctx.Carts.viewOf(session), "expected a cart").mode).toBe("broken")
 	end)
 end)
 

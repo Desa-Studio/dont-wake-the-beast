@@ -189,7 +189,42 @@ describe("CaptureButton refusals", function()
 
 		expect(toasted("It got away from you!")).toBe(true)
 	end)
+end)
 
+describe("CaptureButton with a beast nobody else has", function()
+	it("says to unlock the biome when the beast comes from a closed one", function()
+		refusedAtStart("Loose", "locked")
+
+		ctx.Carry.beginCapture()
+
+		expect(toasted("Unlock its biome first!")).toBe(true)
+	end)
+
+	it("shows It vanished! when the beast disappears during the hold", function()
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
+		ClientHarness.check(harness)
+		ctx.Carry.beginCapture()
+
+		-- The Legendary that waits vanishes when the next one comes: its model leaves the world.
+		model:Destroy()
+		ClientHarness.check(harness)
+
+		expect(toasted("It vanished!")).toBe(true)
+		expect(toasted("Someone else caught it!")).toBe(false)
+	end)
+
+	it("says nothing when the player walks away from a beast that is still there", function()
+		beastInReach()
+		ctx.Carry.beginCapture()
+
+		harness.ownPosition = harness.here + Vector3.new(40, 0, 0)
+		ClientHarness.check(harness)
+
+		expect(toasted("It vanished!")).toBe(false)
+	end)
+end)
+
+describe("CaptureButton and a beast on guard", function()
 	it("shows It noticed you! Wait a moment. for noticed", function()
 		beastInReach()
 		harness.answers.CaptureFinish = function()

@@ -12,6 +12,7 @@ arrancar (`[Audio] the sound <nombre> has no asset id yet`).
 |---|---|---|---|---|
 | `Bump` | Cada tropiezo del jugador (bache, piedra, embestida, salto) | 3765689841 | Cartoon Bonk (0,7 s) | Phantomazing |
 | `Tantrum` | Cada bestia cargada que escapa despierta | 9125475729 | Creature Vocal Spider Growl Belch Hiss Snarl (SFX) (1,4 s) | ProSoundEffects |
+| `Unlock` | El jugador compra un bioma | 9040476898 | Early Bird - Hit1 (2,6 s) | APMOfficial |
 
 ## Cómo elegir uno
 
@@ -32,3 +33,6 @@ los dos identificadores quedan vacíos y el juego calla esos sonidos hasta que a
 
 El 2026-12-13, después de R001-T032, se eligieron los dos con `search_asset` (gratis, cortos) y se
 comprobó en Studio con `insert_asset` que cargan (`IsLoaded`, 0,73 s y 1,39 s).
+
+El 2026-12-22 (R001-T065) se eligió `Unlock` igual: gratis, corto y sin subir nada; carga en Studio
+(`IsReady`, 2,64 s) y suena al comprar `Swamp` en Play. Falta que una persona lo oiga y lo apruebe.

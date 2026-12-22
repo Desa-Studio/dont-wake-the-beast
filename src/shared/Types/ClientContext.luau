@@ -233,6 +233,8 @@ export type TreadmillViewController = ClientModule
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
 export type CartViewController = ClientModule
 export type WildBeastViewController = ClientModule
+-- Takes away, on this client alone, the gate of each biome the player has open.
+export type GateViewController = ClientModule
 
 export type EffectsController = ClientModule
 export type AudioController = ClientModule
@@ -278,6 +280,7 @@ export type ClientContext = {
 	read TreadmillView: TreadmillViewController,
 	read CartView: CartViewController,
 	read WildBeastView: WildBeastViewController,
+	read GateView: GateViewController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read App: AppInterface,

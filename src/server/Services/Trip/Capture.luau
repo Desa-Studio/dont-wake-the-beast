@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -37,12 +38,22 @@ local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
 
+-- Whether the biome `species` comes from is closed to the player of `session`: they cannot capture
+-- it, wherever it is now (decision D78). A spec that boots Trip without Biomes closes none.
+local function isLocked(session: Session, species: string): boolean
+	local biomes: Context.BiomesService? = ctx.Biomes
+	return biomes ~= nil and not biomes.isOpen(session, BeastRegistry.get(species).biome)
+end
+
 -- Why the player of `session` cannot capture `beastId` right now, or nil when they can.
 local function refusal(session: Session, beastId: string): string?
 	local beast = ctx.Beasts.get(beastId)
 	local position = ctx.Movement.positionOf(session)
 	if beast == nil or position == nil or Deaths.isDead(session) then
 		return "not_available"
+	end
+	if beast.state ~= "Gone" and isLocked(session, beast.species) then
+		return "locked"
 	end
 	local allowed, code = CaptureRules.canCapture({
 		distance = flatDistance(position, beast.position),

@@ -133,7 +133,9 @@ describe("Legendary when the next one comes", function()
 		ServerHarness.step(h, SHORTEST - 1)
 		expect(h.ctx.Legendary.current()).toBe(id)
 	end)
+end)
 
+describe("Legendary that a player got to when the next one comes", function()
 	it("keeps the one a player is carrying when the next one comes", function()
 		local player, session = ServerHarness.enter(h, FIRST_USER, SPAWN)
 		local caught = spawnNow()
@@ -149,9 +151,52 @@ describe("Legendary when the next one comes", function()
 		expect(h.ctx.Legendary.current()).toBe(new)
 		expect(toldTo(player)).toEqual(viewOf(new))
 	end)
+
+	it("lets a loose one go on its way when the next one comes", function()
+		local player, session = ServerHarness.enter(h, FIRST_USER, SPAWN)
+		local caught = spawnNow()
+		hold(session, caught)
+		ServerHarness.act(h, session, "CaptureFinish", { beastId = caught })
+		ServerHarness.die(h, player)
+		local before = beast(caught).state
+
+		local new = spawnNow()
+
+		expect(before).toBe("Loose")
+		expect(beast(caught).state).toBe("Loose")
+		expect(beast(new).state).toBe("Sleeping")
+		expect(h.ctx.Legendary.current()).toBe(new)
+	end)
+
+	it("tells who was holding next to it that it vanished, not that somebody got it", function()
+		local _, session = ServerHarness.enter(h, FIRST_USER, SPAWN)
+		local old = spawnNow()
+		hold(session, old)
+		spawnNow()
+
+		local finished = ServerHarness.act(h, session, "CaptureFinish", { beastId = old })
+
+		expect(finished).toEqual({ ok = false, code = "vanished" })
+	end)
 end)
 
 describe("Legendary and the players", function()
+	it("lets only a player with its biome open capture it", function()
+		local LegendaryRules = require(ReplicatedStorage.Shared.Rules.LegendaryRules)
+		jest.spyOn(LegendaryRules, "pick").mockReturnValue("Swamp")
+		local _, session = ServerHarness.enter(h, FIRST_USER, SPAWN)
+		local id = spawnNow()
+		local at = beast(id).position + Vector3.new(0, 2, 2)
+		h.ctx.Movement.teleport(session, CFrame.new(at))
+
+		local closed = ServerHarness.act(h, session, "CaptureStart", { beastId = id })
+		h.ctx.Biomes.open(session, "Swamp")
+		local opened = ServerHarness.act(h, session, "CaptureStart", { beastId = id })
+
+		expect(closed).toEqual({ ok = false, code = "locked" })
+		expect(opened.ok).toBe(true)
+	end)
+
 	it("tells every session that it is gone once a player captures it", function()
 		local _, session = ServerHarness.enter(h, FIRST_USER, SPAWN)
 		local other = ServerHarness.enter(h, SECOND_USER, SPAWN)

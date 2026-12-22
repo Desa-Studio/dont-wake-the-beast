@@ -1,7 +1,8 @@
 --!strict
 -- Audio: the sounds of the trip on this client, with Roblox's audio API: one AudioPlayer per
--- sound, wired to the device output. It plays Bump with each bump notice and Tantrum with each
--- beast that gets away awake from the local player, or near the camera. A sound without an asset
+-- sound, wired to the device output. It plays Bump with each bump notice, Tantrum with each beast
+-- that gets away awake from the local player, or near the camera, and Unlock with each biome the
+-- player buys. A sound without an asset
 -- id stays silent, with one warning.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -89,7 +90,7 @@ function Audio.init(context: ClientContext)
 	ctx = context
 end
 
--- Builds the players and follows bumps and escapes.
+-- Builds the players and follows bumps, escapes and biomes bought.
 function Audio.start()
 	local worldRoot, sounds = ctx.deps.worldRoot, ctx.deps.sounds
 	if worldRoot and sounds then
@@ -103,6 +104,9 @@ function Audio.start()
 		if hears(model) then
 			play("Tantrum")
 		end
+	end)
+	connections:Connect(ctx.BiomeControls.Bought, function()
+		play("Unlock")
 	end)
 end
 

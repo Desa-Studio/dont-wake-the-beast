@@ -139,7 +139,9 @@ describe("PanelButtons of the carts and the biomes", function()
 			{ "Not enough coins!", "bad" },
 		})
 	end)
+end)
 
+describe("PanelButtons of a biome on sale", function()
 	it("explains each refusal of a biome", function()
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 
@@ -153,5 +155,21 @@ describe("PanelButtons of the carts and the biomes", function()
 			{ "Coming soon!", "bad" },
 			{ "Not enough coins!", "bad" },
 		})
+	end)
+
+	it("always says something when a biome is refused, whatever the code", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+
+		ctx.BiomeControls.Refused:Fire("server_error")
+
+		expect(show.mock.calls).toEqual({ { "That didn't work. Try again.", "bad" } })
+	end)
+
+	it("tells the player where to go after buying a biome", function()
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+
+		ctx.BiomeControls.Bought:Fire("Swamp")
+
+		expect(show.mock.calls).toEqual({ { "Swamp is open! Walk right in!", "good" } })
 	end)
 end)

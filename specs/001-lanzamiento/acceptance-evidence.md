@@ -580,6 +580,12 @@ propuesto.
 
 El estado, la puerta y los defectos del sprint los escribe su cierre (R001-T070).
 
+### Ensayo de la migración (D79)
+
+**Pendiente**: solo está escrito, en [D79](trials/D79-migracion-perfil-v4.md). Su paso 1 no se hizo:
+los permisos de lectura siguen sin concederse y la noche del 2026-12-22 staging estaba prohibido.
+D64 y D74 tampoco se han hecho. Ninguna build con R001-T059 se publica en staging antes de ese paso 1.
+
 ### Capturas
 
 Interfaz del carro, barreras y panel de biomas (R001-T064), en Play sobre una copia local, con el
@@ -594,3 +600,10 @@ se comprobó además con clics reales contra el servidor, en PC.
 
 Las quince imágenes están fuera de git, en `.superpowers/sdd/noche/capturas/t064/` del worktree
 `noche`. Falta verlo en un teléfono real y con mando.
+
+Compra de `Swamp` (R001-T065), en Play sobre una copia local, en PC y en el teléfono 667x375: panel
+sin monedas y con 20.000 de 40.000, rechazo de `Canyon` antes de `Swamp`, compra con su brillo y su
+sonido, muro que se deshace, captura en `Swamp` y entrega en la parcela (la vuelta hasta la parcela,
+con teletransporte), captura rechazada en `Canyon` cerrado, Legendary que se esfuma y cartel dorado.
+Las diecisiete imágenes están fuera de git, en `.superpowers/sdd/noche/capturas/t065/` del worktree
+`noche`.

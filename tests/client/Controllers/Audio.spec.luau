@@ -90,6 +90,23 @@ local function escape(offset: Vector3, lostBy: number)
 	task.wait()
 end
 
+describe("Audio of a biome", function()
+	it("plays the unlock sound when the player buys a biome, not when one was open", function()
+		harness.sounds = { Unlock = "rbxassetid://9118823103" }
+		local ctx = ClientHarness.boot(harness)
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		local unlock = players().Unlock
+
+		listener({ values = { biomes = { "Meadow", "Swamp" } }, cleared = {} })
+		local onLoad = unlock.IsPlaying
+		ctx.BiomeControls.buy("Canyon")
+		listener({ values = { biomes = { "Meadow", "Swamp", "Canyon" } }, cleared = {} })
+
+		expect(onLoad).toBe(false)
+		expect(unlock.IsPlaying).toBe(true)
+	end)
+end)
+
 describe("Audio of an escape", function()
 	it(
 		"plays the tantrum for an escape the player lost or one near the camera, not a far one of another",

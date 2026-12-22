@@ -1,0 +1,156 @@
+--!strict
+-- Tests for BiomeControls: what the biomes panel, the barriers and the Legendary banner read and
+-- ask for (decisions D78 and D81).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+-- Set by a test whose fake server holds its answer; afterEach lets it go.
+local released = true
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	released = true
+end)
+
+afterEach(function()
+	released = true
+	ClientHarness.destroy(harness)
+end)
+
+local function pushState(values: { [string]: unknown }, cleared: { string }?)
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = cleared or {} })
+end
+
+-- The codes Refused fires from now on.
+local function refusals(): { string }
+	local codes: { string } = {}
+	ctx.BiomeControls.Refused:Connect(function(code: string)
+		table.insert(codes, code)
+	end)
+	return codes
+end
+
+describe("BiomeControls", function()
+	it("reads the open biomes and tells a refusal", function()
+		local changes, codes = 0, refusals()
+		ctx.BiomeControls.Changed:Connect(function()
+			changes += 1
+		end)
+		harness.answers.BuyBiome = function()
+			return Result.fail("needs_previous")
+		end
+
+		pushState({ biomes = { "Meadow", "Swamp" } })
+		ctx.BiomeControls.buy("Canyon")
+
+		expect(ctx.BiomeControls.owned()).toEqual({ "Meadow", "Swamp" })
+		expect(ctx.BiomeControls.isOpen("Swamp")).toBe(true)
+		expect(ctx.BiomeControls.isOpen("Canyon")).toBe(false)
+		expect(changes).toBe(1)
+		expect(codes).toEqual({ "needs_previous" })
+		expect(harness.sent[1].name).toBe("BuyBiome")
+		expect(harness.sent[1].args).toEqual({ name = "Canyon" })
+	end)
+
+	it("ignores a biomes state that is not a list of biomes", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		pushState({ biomes = { "Meadow", "Swamp" } })
+
+		pushState({ biomes = "Canyon" })
+		pushState({ biomes = { "Meadow", 7 } })
+
+		expect(ctx.BiomeControls.owned()).toEqual({ "Meadow", "Swamp" })
+		expect(#warn.mock.calls).toBe(2)
+	end)
+end)
+
+describe("BiomeControls purchase", function()
+	it("says which biome waits, sends it once and stops waiting on a refusal", function()
+		released = false
+		harness.answers.BuyBiome = function()
+			while not released do
+				task.wait()
+			end
+			return Result.fail("no_coins")
+		end
+		local seen: { string } = {}
+		ctx.BiomeControls.BuyingChanged:Connect(function(biome: string?)
+			table.insert(seen, biome or "none")
+		end)
+
+		ctx.BiomeControls.buy("Swamp")
+		ctx.BiomeControls.buy("Swamp")
+		local whileWaiting = ctx.BiomeControls.buying()
+		released = true
+		task.wait()
+		task.wait()
+
+		expect(whileWaiting).toBe("Swamp")
+		expect(#harness.sent).toBe(1)
+		expect(ctx.BiomeControls.buying()).toBeNil()
+		expect(seen).toEqual({ "Swamp", "none" })
+	end)
+
+	it("waits until the server shows the biome open, and tells it was bought once", function()
+		local bought: { string } = {}
+		ctx.BiomeControls.Bought:Connect(function(biome: string)
+			table.insert(bought, biome)
+		end)
+
+		-- A biome open since before the player joined is no purchase.
+		pushState({ biomes = { "Meadow" } })
+		ctx.BiomeControls.buy("Swamp")
+		local beforeState = ctx.BiomeControls.buying()
+		pushState({ biomes = { "Meadow", "Swamp" } })
+		pushState({ biomes = { "Meadow", "Swamp" } })
+
+		expect(beforeState).toBe("Swamp")
+		expect(ctx.BiomeControls.buying()).toBeNil()
+		expect(bought).toEqual({ "Swamp" })
+	end)
+end)
+
+describe("BiomeControls and the Legendary", function()
+	it("fires LegendaryChanged on every message, two of the same biome in a row too", function()
+		local seen: { string } = {}
+		ctx.BiomeControls.LegendaryChanged:Connect(function(view)
+			table.insert(seen, if view then view.species else "none")
+		end)
+		local view = { species = "swamp_legendary", biome = "Swamp" }
+
+		pushState({ legendary = view })
+		pushState({ legendary = table.clone(view) })
+		local alive = ctx.BiomeControls.legendary()
+		pushState({}, { "legendary" })
+
+		expect(seen).toEqual({ "swamp_legendary", "swamp_legendary", "none" })
+		expect(alive).toEqual(view)
+		expect(ctx.BiomeControls.legendary()).toBeNil()
+	end)
+
+	it("ignores a legendary state without a species and a biome", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+
+		pushState({ legendary = { species = 4, biome = "Swamp" } })
+
+		expect(ctx.BiomeControls.legendary()).toBeNil()
+	end)
+end)

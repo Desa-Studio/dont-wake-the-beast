@@ -180,6 +180,25 @@ describe("Trip capture refusals", function()
 	end)
 end)
 
+describe("Trip capture in a closed biome", function()
+	it("refuses to capture in a biome that is not open", function()
+		local beastId = Beasts.spawn("swamp_common", MEADOW)
+		local _, session = enter(8000000001, MEADOW + Vector3.new(5, 0, 0))
+
+		local started = act(session, "CaptureStart", { beastId = beastId })
+		clock:advance(2)
+		local finished = act(session, "CaptureFinish", { beastId = beastId })
+
+		expect(started).toEqual({ ok = false, code = "locked" })
+		expect(finished).toEqual({ ok = false, code = "no_capture" })
+		expect(stateOf(beastId)).toBe("Sleeping")
+
+		h.ctx.Biomes.open(session, "Swamp")
+		capture(session, beastId)
+		expect(stateOf(beastId)).toBe("Carried")
+	end)
+end)
+
 describe("Trip capture contested", function()
 	it("refuses a beast that does not exist or that somebody already carries", function()
 		local beastId = Beasts.spawn(SPECIES, MEADOW)

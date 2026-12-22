@@ -23,6 +23,7 @@ local Carry = require(Controllers.Carry)
 local Audio = require(Controllers.Audio)
 local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
+local GateView = require(Controllers.GateView)
 local Input = require(Controllers.Input)
 local NetClient = require(Controllers.NetClient)
 local PanelControls = require(Controllers.PanelControls)
@@ -53,6 +54,7 @@ local MODULES: { Lifecycle.Module } = {
 	TreadmillView,
 	CartView,
 	WildBeastView,
+	GateView,
 	Effects,
 	Audio,
 	App,
@@ -127,6 +129,7 @@ local expected: ClientContext.ClientContext = {
 	TreadmillView = TreadmillView,
 	CartView = CartView,
 	WildBeastView = WildBeastView,
+	GateView = GateView,
 	Effects = Effects,
 	Audio = Audio,
 	App = App,

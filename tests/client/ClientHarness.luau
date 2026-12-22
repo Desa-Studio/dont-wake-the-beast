@@ -167,6 +167,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.TreadmillView),
 		require(Client.Controllers.CartView),
 		require(Client.Controllers.WildBeastView),
+		require(Client.Controllers.GateView),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),
 	}

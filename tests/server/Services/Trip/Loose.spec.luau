@@ -194,7 +194,7 @@ describe("Trip loose beast race", function()
 			local d = startNear(D, c, second)
 			ServerHarness.step(h, Config.LooseSeconds)
 			local late = act(d, "CaptureFinish", second)
-			expect({ late, stateOf(second) }).toEqual({ refused("not_available"), "Gone" })
+			expect({ late, stateOf(second) }).toEqual({ refused("vanished"), "Gone" })
 		end
 	)
 

@@ -77,6 +77,8 @@ local SOUNDS: { [string]: string } = {
 	Bump = "rbxassetid://3765689841",
 	-- A comic grumble, when a carried beast gets away awake.
 	Tantrum = "rbxassetid://9125475729",
+	-- A bouncy two-second hit, when the player buys a biome.
+	Unlock = "rbxassetid://9040476898",
 }
 table.freeze(SOUNDS)
 

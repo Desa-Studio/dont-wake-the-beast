@@ -62,8 +62,15 @@ describe("CaptureRules.canCapture", function()
 		expect(code).toBe("no_room")
 	end)
 
-	it("refuses a Carried, Penned or Gone beast with not_available", function()
-		for _, state in { "Carried", "Penned", "Gone" } do
+	it("refuses a beast that disappeared with vanished: nobody else caught it", function()
+		local ok, code = CaptureRules.canCapture(input({ state = "Gone" }))
+
+		expect(ok).toBe(false)
+		expect(code).toBe("vanished")
+	end)
+
+	it("refuses a Carried or Penned beast with not_available", function()
+		for _, state in { "Carried", "Penned" } do
 			local ok, code = CaptureRules.canCapture(input({ state = state }))
 
 			expect(ok).toBe(false)

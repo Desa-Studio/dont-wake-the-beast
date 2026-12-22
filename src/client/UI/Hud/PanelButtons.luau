@@ -60,8 +60,11 @@ local BIOME_REFUSALS: { [string]: string } = {
 	needs_previous = "Unlock Swamp first.",
 	not_available = "Coming soon!",
 	no_coins = "Not enough coins!",
+	not_ready = "Still loading. Try again.",
 }
 table.freeze(BIOME_REFUSALS)
+-- Any other refusal of a biome: its button was waiting, so it never goes back without a word.
+local BIOME_FAILED = "That didn't work. Try again."
 
 -- Each button, top to bottom: its name, label, icon, theme and the panel it opens.
 type Spec = {
@@ -121,7 +124,8 @@ local function arrange(root: Frame, buttons: { Button.Handle }, compact: boolean
 	root.Size = UDim2.fromOffset(columns * stepX, math.ceil(#buttons / columns) * stepY)
 end
 
--- Tells the player why the server refused what these panels and the cart ask for.
+-- Tells the player why the server refused what these panels and the cart ask for, and that a biome
+-- they bought is open.
 local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
 	local function follow(refused: Packages.Signal<string>, texts: { [string]: string })
 		trove:Connect(refused, function(code: string)
@@ -131,7 +135,12 @@ local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
 	follow(ctx.EconomyControls.Refused, REFUSALS)
 	follow(ctx.ProgressControls.Refused, PROGRESS_REFUSALS)
 	follow(ctx.CartControls.Refused, CART_REFUSALS)
-	follow(ctx.BiomeControls.Refused, BIOME_REFUSALS)
+	trove:Connect(ctx.BiomeControls.Refused, function(code: string)
+		Toast.show(BIOME_REFUSALS[code] or BIOME_FAILED, "bad")
+	end)
+	trove:Connect(ctx.BiomeControls.Bought, function(biome: string)
+		Toast.show(`{biome} is open! Walk right in!`, "good")
+	end)
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.

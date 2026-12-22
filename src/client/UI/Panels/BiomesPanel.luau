@@ -1,7 +1,8 @@
 --!strict
 -- BiomesPanel: the panel of the biomes (decision D78): one card per biome of the world, in the
 -- order a player reaches them, with its obstacles and whether it is open, on sale for coins or
--- waits for the one before it. Unlocking goes through BiomeControls.
+-- waits for the one before it. Unlocking goes through BiomeControls; the card of a biome the player
+-- has just bought celebrates it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -76,10 +77,18 @@ function BiomesPanel.build(parent: Instance, ctx: ClientContext): ClientContext.
 	end
 	local function refresh()
 		for index, card in cards do
-			card.update(BiomesPanel.offerOf(order, index, controls.isOpen), economy.coins())
+			local offer = BiomesPanel.offerOf(order, index, controls.isOpen)
+			card.update(offer, economy.coins(), controls.buying() == order[index])
 		end
 	end
 	trove:Connect(controls.Changed, refresh)
+	trove:Connect(controls.BuyingChanged, refresh)
+	trove:Connect(controls.Bought, function(biome: string)
+		local index = table.find(order, biome)
+		if index then
+			cards[index].celebrate()
+		end
+	end)
 	trove:Connect(economy.CoinsChanged, refresh)
 	refresh()
 	root.Parent = parent

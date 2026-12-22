@@ -35,6 +35,9 @@ local REFUSALS: { [string]: string } = {
 	not_available = "Someone else caught it!",
 	lost_it = "It got away from you!",
 	noticed = "It noticed you! Wait a moment.",
+	-- "Its", not "this": a beast from a closed biome may lie loose in an open one.
+	locked = "Unlock its biome first!",
+	vanished = "It vanished!",
 }
 table.freeze(REFUSALS)
 

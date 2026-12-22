@@ -1,7 +1,7 @@
 --!strict
 -- Tests for the contracts of the sprint 5 controllers (R001-T059): CartControls, BiomeControls,
--- CartView and WildBeastView boot with the others as fillers, and Carry tells the player of a
--- capture in a locked biome. What each controller does is tested by the tasks that fill them.
+-- CartView and WildBeastView boot with the others, the first two asking the server, and Carry tells
+-- the player of a capture in a locked biome. What each controller does is tested by the tasks that fill them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -30,7 +30,7 @@ afterEach(function()
 end)
 
 describe("Sprint 5 controllers", function()
-	it("boots the four new controllers, the cart asking and the biomes still a filler", function()
+	it("boots the four new controllers, the cart and the biomes asking", function()
 		local cart, biomes = ctx.CartControls, ctx.BiomeControls
 		expect(cart.name).toBe("CartControls")
 		expect(biomes.name).toBe("BiomeControls")
@@ -53,6 +53,7 @@ describe("Sprint 5 controllers", function()
 			"CartTakeOut",
 			"CartPark",
 			"CartRepair",
+			"BuyBiome",
 		})
 		local signals = {
 			cart.Changed,

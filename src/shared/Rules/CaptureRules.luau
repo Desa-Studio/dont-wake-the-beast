@@ -14,8 +14,9 @@ export type CaptureInput = {
 
 local CaptureRules = {}
 
--- Returns true, or false with the first failing code: too_far, no_room, not_available,
--- noticed or lost_it. Time arrives as `now`, never read here.
+-- Returns true, or false with the first failing code: too_far, no_room, vanished,
+-- not_available, noticed or lost_it. A beast that vanished is Gone, and nobody has it. Time arrives
+-- as `now`, never read here.
 function CaptureRules.canCapture(input: CaptureInput): (boolean, string?)
 	-- Written as "not within reach" so that a NaN distance, which compares false to everything,
 	-- is refused instead of let through.
@@ -24,6 +25,9 @@ function CaptureRules.canCapture(input: CaptureInput): (boolean, string?)
 	end
 	if input.freeSlots < 1 then
 		return false, "no_room"
+	end
+	if input.state == "Gone" then
+		return false, "vanished"
 	end
 	if input.state ~= "Sleeping" and input.state ~= "Loose" then
 		return false, "not_available"

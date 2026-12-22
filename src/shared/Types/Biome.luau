@@ -21,7 +21,16 @@ export type BiomeControlsApi = {
 	read legendary: () -> LegendaryView?,
 	-- Asks the server to open `biome` for coins; a refusal comes back through Refused.
 	read buy: (biome: string) -> (),
+	-- The biome whose purchase waits: from the request until the server refuses it or shows the
+	-- biome open. Nil while none does.
+	read buying: () -> string?,
+	-- Fires with what `buying` answers now.
+	read BuyingChanged: Signal<string?>,
+	-- Fires with a biome the player has just bought, after Changed.
+	read Bought: Signal<string>,
 	read Changed: Signal<>,
+	-- Fires with every message about the Legendary, even one equal to the last: two in a row of the
+	-- same biome are two.
 	read LegendaryChanged: Signal<LegendaryView?>,
 	-- Fires with the code of the server's refusal of a purchase.
 	read Refused: Signal<string>,

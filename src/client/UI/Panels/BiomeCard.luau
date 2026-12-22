@@ -1,7 +1,8 @@
 --!strict
 -- BiomeCard: one card of the biomes panel: the picture of the biome with rays turning behind its
 -- icon, its name, its obstacles and, while it is closed, how much of its price the player has and
--- the button that unlocks it. A padlock or a check over the picture says which.
+-- the button that unlocks it, which says how many coins are missing while there are not enough. A
+-- padlock or a check over the picture says which.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
@@ -15,6 +16,7 @@ local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
+local BiomeUnlock = require(script.Parent.BiomeUnlock)
 
 local COLORS = Theme.Colors
 local SIZES = Theme.Sizes
@@ -38,7 +40,13 @@ export type Props = {
 	read onUnlock: () -> (),
 }
 
-export type Handle = { read update: (offer: Offer, coins: number) -> () }
+export type Handle = {
+	-- Writes the card for what it offers and the player's balance; `buying` while the purchase of
+	-- this biome waits for the server, with the button off.
+	read update: (offer: Offer, coins: number, buying: boolean) -> (),
+	-- Plays the moment the player opened the biome.
+	read celebrate: () -> (),
+}
 
 local BiomeCard = {}
 
@@ -76,8 +84,9 @@ end
 -- Returns it with the shade of a closed biome.
 local function buildPicture(card: Frame, biome: string, trove: Packages.Trove): (Frame, Frame)
 	local picture = Layers.frame("Picture", card)
-	picture.AnchorPoint = Vector2.new(0, 0.5)
-	picture.Position = UDim2.new(0, GAP * 1.5, 0.5, 0)
+	-- Placed by its center, around which it springs when the biome opens.
+	picture.AnchorPoint = CENTER
+	picture.Position = UDim2.new(0, GAP * 1.5 + CARD.Picture / 2, 0.5, 0)
 	picture.Size = UDim2.fromOffset(CARD.Picture, CARD.Picture)
 	Layers.corner(picture, SIZES.Bar.Corner)
 	Layers.paint(picture, CARD.Scenes[biome] or COLORS.IconTile)
@@ -162,6 +171,8 @@ local function buildAction(
 	local open = Label.new(holder, { text = "Open", size = "body" })
 	Layers.own(trove, open)
 	open.instance.Name = "OpenLabel"
+	open.instance.AnchorPoint = CENTER
+	open.instance.Position = UDim2.fromScale(0.5, 0.5)
 	open.instance.Size = UDim2.fromScale(1, 1)
 	return scale, button, open.instance
 end
@@ -181,6 +192,18 @@ local function buildCard(list: Instance, props: Props, trove: Packages.Trove): F
 	return card
 end
 
+-- What the button of a closed biome says: the wait, what it needs or the coins still missing, so
+-- the player knows before a tap.
+local function buttonText(props: Props, offer: Offer, missing: number, buying: boolean): string
+	if buying then
+		return "Unlocking..."
+	end
+	if offer == "needs" then
+		return `Needs {props.previous or ""}`
+	end
+	return if missing > 0 then `Need {Format.thousands(missing)}` else "Unlock"
+end
+
 -- Builds the card in `list`, owned by `trove`, and returns its handle.
 function BiomeCard.new(list: Instance, props: Props, trove: Packages.Trove): Handle
 	local card = buildCard(list, props, trove)
@@ -195,19 +218,20 @@ function BiomeCard.new(list: Instance, props: Props, trove: Packages.Trove): Han
 		Pulse.toggle(pulse, scale, false)
 	end)
 	return table.freeze({
-		-- Writes the card for what it offers and the player's balance. A biome the player cannot
-		-- pay yet keeps a gray button that answers: the refusal tells them why.
-		update = function(offer: Offer, coins: number)
+		celebrate = BiomeUnlock.new({ card = card, picture = picture, open = open }, trove),
+		-- A biome the player cannot pay yet keeps a gray button that answers: the refusal tells
+		-- them why.
+		update = function(offer: Offer, coins: number, buying: boolean)
 			local closed, payable = offer ~= "open", offer == "unlock" and coins >= price
 			shade.Visible, lock.Visible, check.Visible = closed, closed, not closed
 			open.Visible = not closed
 			button.instance.Visible = closed
-			button.setText(if offer == "needs" then `Needs {props.previous or ""}` else "Unlock")
+			button.setText(buttonText(props, offer, price - coins, buying))
 			button.setTheme(if payable then "cash" else "gray")
-			button.setDisabled(offer == "needs")
+			button.setDisabled(offer == "needs" or buying)
 			bar.instance.Visible = closed
 			bar.setValue(if price > 0 then coins / price else 1)
-			Pulse.toggle(pulse, scale, payable)
+			Pulse.toggle(pulse, scale, payable and not buying)
 		end,
 	})
 end

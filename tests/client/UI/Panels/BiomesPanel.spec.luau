@@ -53,7 +53,7 @@ describe("BiomesPanel cards", function()
 	it(
 		"lists every biome of WorldLayout.biomes() in order with open, price or needs previous",
 		function()
-			local buy = jest.spyOn(ctx.BiomeControls, "buy")
+			local buy = jest.spyOn(ctx.BiomeControls, "buy").mockImplementation(function() end)
 			local orders = {}
 			for index, name in WorldLayout.biomes() do
 				orders[name] = card(name).LayoutOrder == index and Probe.shows(card(name), name)
@@ -68,7 +68,8 @@ describe("BiomesPanel cards", function()
 				})
 			end
 			expect(Probe.shows(card("Meadow"), "Open")).toBe(true)
-			expect(Probe.buttonText(card("Swamp"), "UnlockButton")).toBe("Unlock")
+			expect(Probe.buttonText(card("Swamp"), "UnlockButton")).toBe("Need 40,000")
+			expect(Probe.buttonText(card("Canyon"), "UnlockButton")).toBe("Needs Swamp")
 			expect(Probe.shows(card("Swamp"), "40,000 coins")).toBe(true)
 			expect(Probe.shows(card("Swamp"), "Open")).toBe(false)
 			expect(buy).toHaveBeenCalledWith("Swamp")
@@ -105,6 +106,68 @@ describe("BiomesPanel and the balance", function()
 		expect(quarter).toBeCloseTo(0.25)
 		expect(filled()).toBe(1)
 		expect(Motion.activeCount()).toBe(resting + 1)
+	end)
+end)
+
+-- Sends the state `values` the way the server would.
+local function push(values: { [string]: unknown })
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = values, cleared = {} })
+end
+
+describe("BiomesPanel purchase", function()
+	it("says how many coins are missing before the player taps", function()
+		push({ coins = 12500 })
+		local short = Probe.buttonText(card("Swamp"), "UnlockButton")
+		push({ coins = 40000 })
+
+		expect(short).toBe("Need 27,500")
+		expect(Probe.buttonText(card("Swamp"), "UnlockButton")).toBe("Unlock")
+	end)
+
+	it("waits with the button off after a tap and gives it back on a refusal", function()
+		local answer: ((result: unknown) -> ())? = nil
+		harness.answers.BuyBiome = function(): unknown
+			local waiting = coroutine.running()
+			answer = function(result: unknown)
+				task.spawn(waiting, result)
+			end
+			return coroutine.yield()
+		end
+		push({ coins = 40000 })
+
+		Probe.handlers(watch, card("Swamp"), "UnlockButton").activate(nil)
+		local text = Probe.buttonText(card("Swamp"), "UnlockButton")
+		local enabled = Probe.isEnabled(card("Swamp"), "UnlockButton")
+		assert(answer, "expected the request")({ ok = false, code = "server_error" })
+
+		expect({ text = text, enabled = enabled }).toEqual({
+			text = "Unlocking...",
+			enabled = false,
+		})
+		expect(Probe.buttonText(card("Swamp"), "UnlockButton")).toBe("Unlock")
+		expect(Probe.isEnabled(card("Swamp"), "UnlockButton")).toBe(true)
+	end)
+end)
+
+describe("BiomesPanel once a biome is bought", function()
+	it("celebrates on the card of the biome bought, and on no other", function()
+		local function glows(biome: string): boolean
+			local glow = card(biome):FindFirstChild("UnlockGlow")
+			assert(glow and glow:IsA("Frame"), `expected the glow of {biome}`)
+			return glow.Visible
+		end
+		push({ coins = 40000, biomes = { "Meadow" } })
+		local before = glows("Swamp")
+
+		ctx.BiomeControls.buy("Swamp")
+		push({ coins = 0, biomes = { "Meadow", "Swamp" } })
+
+		expect(before).toBe(false)
+		expect(glows("Swamp")).toBe(true)
+		expect(glows("Canyon")).toBe(false)
+		expect(Probe.shows(card("Swamp"), "Open")).toBe(true)
+		expect(Probe.buttonText(card("Canyon"), "UnlockButton")).toBe("Need 750,000")
 	end)
 end)
 
