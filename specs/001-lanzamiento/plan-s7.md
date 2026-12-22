@@ -278,7 +278,7 @@ R001-T065 esta noche. Aquí no se añade otro.
 | `Menu` | — | `DPadUp` | Enfoca el primer botón de `PanelButtons`. Solo sin panel abierto |
 | Paneles | `1` a `7` | — | `Pen`, `Upgrades`, `Rebirth`, `Biomes`, `Shop`, `Index`, `Settings`; la misma tecla cierra |
 
-`DPadUp` era de un atajo de `DevTools`: R001-T115 lo mueve a `ButtonL3`. Una tecla, una acción. Mientras el menú
+`DPadUp` era de un atajo de `DevTools`: R001-T115 lo deja solo con teclado (`ButtonL3` es del atajo de la colección y no queda otro botón libre). Una tecla, una acción. Mientras el menú
 está plegado (teléfono), `Menu` enfoca igual el primer botón, y las cifras abren los paneles sin pasar por
 `More`.
 
@@ -1362,7 +1362,7 @@ nuevo.
 | `Upgrades.restore` con seis nombres fijos | Una prueba exige que `UpgradeNames`, `Config.Upgrades` y la plantilla tengan los mismos |
 | `SaveGapSeconds` sin comprobar; `savePending` sin `pcall` | `ValidateProgress` pide mayor que 0; un guardado que lanza no deja sin guardar a los demás |
 | El tablero de `DevTools` no baja al vender | Escucha `Pen.PenChanged` |
-| `DPadUp` sirve a un atajo de `DevTools` y al menú (D103) | El atajo pasa a `ButtonL3`; ninguna tecla de `Config.DevTools` está en `Config.Input` |
+| `DPadUp` sirve a un atajo de `DevTools` y al menú (D103) | El atajo `Add a beast` queda solo con teclado; ninguna tecla de `Config.DevTools` está en `Config.Input` |
 
 - [ ] **Paso 1: pruebas que fallan,** una por fila: `it("runs the other cleanups when one throws")`; `it("saves
   a player whose Trip cleanup throws")`; `it("knows every upgrade in every list")`; `it("rejects a save gap of
@@ -1838,6 +1838,7 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| Atajos de prueba: `Add a beast` no pasa por la entrega, así que su bestia no se anota en la colección hasta volver a entrar; y el de la colección solo sirve en `Meadow`, porque su pedestal está en la plaza (R001-T088) | R001-T115 |
 | Dos pases comprados con el botón de Roblox en menos de 5 s, antes de la primera lectura, pueden aplicar el segundo a la ausencia (2 h como mucho, a favor del jugador): subir `entry.wasHinted = true` por encima del `if isPrompted` en `Shop/Passes.luau:249` (revisión de R001-T082) | R001-T115 |
 | `FinishContracts.spec` «lists every code a handler can answer» prueba un código por acción y salta `SecondChanceRequest`: añadir los que faltan (revisión de R001-T087) | R001-T093 |
 | Sin efecto a la vista: en `WindowRepair.spec:66` el jugador está en la zona de entrega, que rellena la jaula; probarlo fuera de ella (revisión de R001-T077) | R001-T121 |
