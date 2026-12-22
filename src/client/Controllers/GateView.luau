@@ -1,8 +1,9 @@
 --!strict
 -- GateView: takes away, on this client alone, the gate of each biome its player has open (decision
--- D78). The gate is one part for everybody, so only its LocalTransparencyModifier changes; who may
--- walk through is the server's (World/Characters). A gate the player has just bought flashes,
--- throws sparks where they stand and fades, once no panel covers it.
+-- D78), and dims the closed ones. The gate is one part for everybody, so only its
+-- LocalTransparencyModifier changes, and only here; who may walk through is the server's
+-- (World/Characters). A gate the player has just bought flashes, throws sparks where they stand and
+-- fades, once no panel covers it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -24,6 +25,9 @@ local CHECK_SECONDS = 0.25
 -- The goodbye: how long it takes and how much of it is the flash before the fade.
 local SECONDS = 1.4
 local FLASH_SHARE = 0.25
+-- How much of the light of a closed gate is taken away: at full neon, two in a row burn to white and
+-- hide the biome behind them.
+local CLOSED_FADE = 0.7
 -- The flash and the sparks: a curtain of light on the gate, in studs.
 local COLOR = Color3.fromRGB(120, 255, 200)
 local CURTAIN = Vector3.new(60, 24, 1)
@@ -52,14 +56,15 @@ local function gateOf(biome: string): BasePart?
 	return if gate and gate:IsA("BasePart") then gate else nil
 end
 
--- How hidden the gate of `biome` is now, from 0 to 1.
+-- How hidden the gate of `biome` is now, from CLOSED_FADE to 1.
 local function hiddenOf(biome: string): number
 	local goodbye = goodbyes[biome]
 	if goodbye == nil then
-		return if ctx.BiomeControls.isOpen(biome) then 1 else 0
+		return if ctx.BiomeControls.isOpen(biome) then 1 else CLOSED_FADE
 	end
 	local done = 1 - goodbye.left / SECONDS
-	return math.clamp((done - FLASH_SHARE) / (1 - FLASH_SHARE), 0, 1)
+	local gone = math.clamp((done - FLASH_SHARE) / (1 - FLASH_SHARE), 0, 1)
+	return CLOSED_FADE + (1 - CLOSED_FADE) * gone
 end
 
 -- Writes on every gate that is streamed in how hidden it is.

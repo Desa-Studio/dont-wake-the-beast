@@ -3,7 +3,7 @@
 -- what grows in its strip, what stands past its walls and the skin of its rocks and its mud
 -- (R001-T069, Config/BiomeLooks). It is only to be seen, so it lives on the client: nothing here
 -- collides, is replicated or can change a rule. The parts are made a slice of each frame, so a phone
--- keeps its pace while the world fills up, and are never touched again.
+-- keeps its pace while the world fills up; after that, what a beast lies on is hidden (Clearing).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,18 +11,21 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
 local BlockParts = require(ReplicatedStorage.Shared.Infra.BlockParts)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Clearing = require(script.Clearing)
 local Plan = require(script.Plan)
 
 type ClientContext = ClientContext.ClientContext
 
+-- A biome that is dressed or waiting to be: where its parts go, what to make and how far that went.
+type Entry = { view: Model, made: Plan.Made, nextJob: number, nextStep: number }
+
 local TAG = "Biome"
 local BUILT = "Built"
 local FOLDER_NAME = "BiomeViews"
--- How long one frame may spend making parts.
+-- How long one frame may spend planning the biomes and making their parts.
 local SLICE_SECONDS = 0.002
--- How much of the light of a gate is taken away: whole, two gates in a row burn to white and hide the
--- biome behind them.
-local GATE_FADE = 0.7
+-- How often it looks at where the beasts lie.
+local CHECK_SECONDS = 0.5
 
 local BiomeView = {}
 
@@ -32,8 +35,9 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local folder: Folder? = nil
+local sinceCheck = 0
 -- The biomes that are dressed or waiting to be, each with what goes with it.
-local dressed: { [Model]: { view: Model, jobs: { Plan.Job }, next: number } } = {}
+local dressed: { [Model]: Entry } = {}
 
 -- Makes the part of `job` in `view`.
 local function make(job: Plan.Job, view: Model)
@@ -41,6 +45,9 @@ local function make(job: Plan.Job, view: Model)
 	part.CFrame = job.at * part.CFrame
 	part.CastShadow = false
 	part.Parent = view
+	if job.thing then
+		Clearing.grow(job.thing, part)
+	end
 	local covered = job.covers
 	if covered then
 		-- The server's part goes on being there; this client shows its dressing instead.
@@ -57,11 +64,7 @@ local function dress(model: Model)
 	local view = Instance.new("Model")
 	view.Name = model.Name
 	view.Parent = root
-	local gate = model:FindFirstChild("Gate")
-	if gate and gate:IsA("BasePart") then
-		gate.LocalTransparencyModifier = GATE_FADE
-	end
-	dressed[model] = { view = view, jobs = Plan.of(model, look), next = 1 }
+	dressed[model] = { view = view, made = Plan.of(model, look), nextJob = 1, nextStep = 1 }
 end
 
 local function track(instance: Instance)
@@ -78,22 +81,43 @@ local function untrack(instance: Instance)
 	if entry then
 		dressed[instance :: Model] = nil
 		entry.view:Destroy()
+		Clearing.plant(instance :: Model, nil)
 	end
 end
 
--- The one loop of the module: makes parts for SLICE_SECONDS while any is left to make.
-local function step()
+-- Does the next bit of dressing `model`: makes a part, or plans more of them when none is left.
+-- Returns false when it is all done.
+local function advance(model: Model, entry: Entry): boolean
+	local made = entry.made
+	local job, plan = made.jobs[entry.nextJob], made.steps[entry.nextStep]
+	if job then
+		entry.nextJob += 1
+		make(job, entry.view)
+	elseif plan then
+		entry.nextStep += 1
+		plan()
+		if entry.nextStep > #made.steps then
+			Clearing.plant(model, made.things)
+		end
+	end
+	return job ~= nil or plan ~= nil
+end
+
+-- The one loop of the module: plans and makes parts for SLICE_SECONDS while any is left to make, and
+-- looks now and then at where the beasts lie.
+local function step(seconds: number)
 	local clock = ctx.deps.clock
 	local deadline = if clock then clock() + SLICE_SECONDS else 0
 	debug.profilebegin("BiomeView")
-	for _, entry in dressed do
-		while entry.next <= #entry.jobs do
-			make(entry.jobs[entry.next], entry.view)
-			entry.next += 1
-			if clock and clock() >= deadline then
-				break
-			end
+	for model, entry in dressed do
+		while (clock == nil or clock() < deadline) and advance(model, entry) do
+			continue
 		end
+	end
+	sinceCheck += seconds
+	if sinceCheck >= CHECK_SECONDS then
+		sinceCheck = 0
+		Clearing.check()
 	end
 	debug.profileend()
 end

@@ -19,9 +19,11 @@ local jest = JestGlobals.jest
 
 local SEED = 7
 -- About how many parts a biome may add.
-local BUDGET = 420
+local BUDGET = 410
 -- What only lies on the ground or covers a part of the server.
 local DRESSING = { "Patch", "Skirt", "Rough", "RoughEdge", "Spill", "Wet", "Bubble", "Pad", "Bud" }
+-- How high a rock is laid here, half of it over the ground: about as much as the server's.
+local ROCK_HEIGHT = 16
 local ROCK_SKIN = { "Core", "Shoulder", "Cap", "Chunk" }
 
 local harness: ClientHarness.Harness
@@ -64,7 +66,7 @@ local function biome(name: string): Model
 	}
 	for kind, zones in laid do
 		for _, zone in zones do
-			lay(model, kind, zone, 1)
+			lay(model, kind, zone, if kind == "Rock" then ROCK_HEIGHT else 1)
 		end
 	end
 	CollectionService:AddTag(model, "Biome")
@@ -85,6 +87,24 @@ local function dressingOf(name: string): { BasePart }
 	local views = harness.viewRoot:FindFirstChild("BiomeViews")
 	local view = views and views:FindFirstChild(name)
 	return (if view then view:GetChildren() else {}) :: { any }
+end
+
+-- How far `part` reaches past the sides of `rock` over the ground, in studs.
+local function pastOf(part: BasePart, rock: BasePart): number
+	local at, half = part.CFrame, part.Size / 2
+	local x, y, z = at.XVector * half.X, at.YVector * half.Y, at.ZVector * half.Z
+	local reach = x:Abs() + y:Abs() + z:Abs()
+	local past = (at.Position - rock.Position):Abs() + reach - rock.Size / 2
+	return math.max(past.X, past.Z)
+end
+
+-- How far `part` reaches past the rock of `rocks` it stays closest to.
+local function pastNearest(part: BasePart, rocks: { BasePart }): number
+	local least = math.huge
+	for _, rock in rocks do
+		least = math.min(least, pastOf(part, rock))
+	end
+	return least
 end
 
 describe("BiomeView", function()
@@ -149,27 +169,25 @@ describe("BiomeView over what the rules measure", function()
 end)
 
 describe("BiomeView and the parts of the server", function()
-	it("hides the box of a rock behind its boulder, within a stud and a half of it", function()
+	it("hides the box of a rock behind its boulder, which stays within a stud of it", function()
 		local model = biome("Canyon")
 		build(model)
-		local rocks = SpawnRules.rocks(SEED, "Canyon")
-		local near = ZoneRules.grown(rocks, 1.5)
-		local count = 0
-		for _, part in dressingOf("Canyon") do
-			if part.Name == "Core" or part.Name == "Shoulder" then
-				count += 1
-				local reach = part.Size.Magnitude / 2
-				local at = { x = part.Position.X, z = part.Position.Z }
-				expect(ZoneRules.isClear(at, near)).toBe(false)
-				expect(reach < 12).toBe(true)
-			end
-		end
-		expect(count).toBe(2 * #rocks)
+		local rocks: { BasePart } = {}
 		for _, child in model:GetChildren() do
 			if child:IsA("BasePart") and child.Name == "Rock" then
 				expect(child.LocalTransparencyModifier).toBe(1)
+				table.insert(rocks, child)
 			end
 		end
+		expect(#rocks).toBe(#SpawnRules.rocks(SEED, "Canyon"))
+		local pieces = 0
+		for _, part in dressingOf("Canyon") do
+			if table.find(ROCK_SKIN, part.Name) then
+				pieces += 1
+				expect({ part.Name, pastNearest(part, rocks) <= 1 }).toEqual({ part.Name, true })
+			end
+		end
+		expect(pieces).toBe(#ROCK_SKIN * #rocks)
 	end)
 
 	it("leaves the server's parts where they are", function()
@@ -203,5 +221,96 @@ describe("BiomeView twice", function()
 			return found
 		end
 		expect(places()).toEqual(places())
+	end)
+end)
+
+describe("BiomeView at the edge of the map", function()
+	it("marks the walls of every biome from end to end, just outside the ground", function()
+		for _, name in WorldLayout.biomes() do
+			build(biome(name))
+			local strip = WorldLayout.biome(name)
+			local covered = { [-1] = 0, [1] = 0 }
+			for _, part in dressingOf(name) do
+				if string.match(part.Name, "^Edge") == nil then
+					continue
+				end
+				local at = part.Position
+				local inside = math.abs(at.X) < strip.width / 2 and at.Z < -strip.start
+				expect(inside and at.Z > -(strip.start + strip.length)).toBe(false)
+				if math.abs(math.abs(at.X) - strip.width / 2 - 1) < 0.1 then
+					local size = part.CFrame:VectorToWorldSpace(part.Size):Abs()
+					covered[math.sign(at.X)] += size.Z
+				end
+			end
+			expect({ name, covered[-1] >= strip.length }).toEqual({ name, true })
+			expect({ name, covered[1] >= strip.length }).toEqual({ name, true })
+		end
+	end)
+end)
+
+-- The trunk of something that stands in the strip of Canyon.
+local function standing(): BasePart
+	for _, part in dressingOf("Canyon") do
+		if part.Name == "Trunk" and math.abs(part.Position.X) < 180 then
+			return part
+		end
+	end
+	error("expected something standing in the strip")
+end
+
+local function beastAt(place: Vector3): Model
+	return ClientHarness.beast(harness, "Sleeping", place * Vector3.new(1, 0, 1) - harness.here)
+end
+
+local function look()
+	task.wait()
+	harness.frame:Fire(1)
+end
+
+describe("BiomeView round a beast that lies in the world", function()
+	it("hides what stands through it, and shows it again when the beast goes", function()
+		build(biome("Canyon"))
+		local trunk = standing()
+		expect(trunk.LocalTransparencyModifier).toBe(0)
+
+		local beast = beastAt(trunk.Position)
+		look()
+		expect(trunk.LocalTransparencyModifier).toBe(1)
+
+		beast:SetAttribute("State", "Carried")
+		look()
+		expect(trunk.LocalTransparencyModifier).toBe(0)
+	end)
+
+	it("waits for both of two beasts, and leaves alone what is far from them", function()
+		build(biome("Canyon"))
+		local trunk = standing()
+		local first, second = beastAt(trunk.Position), beastAt(trunk.Position)
+		beastAt(trunk.Position + Vector3.new(0, 0, 30))
+		look()
+
+		first:Destroy()
+		look()
+		expect(trunk.LocalTransparencyModifier).toBe(1)
+
+		second:Destroy()
+		look()
+		expect(trunk.LocalTransparencyModifier).toBe(0)
+	end)
+
+	it("hides what is made after the beast lay down", function()
+		build(biome("Canyon"))
+		local place = standing().Position
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		harness = ClientHarness.new()
+		ClientHarness.boot(harness)
+
+		beastAt(place)
+		look()
+		build(biome("Canyon"))
+		look()
+
+		expect(standing().LocalTransparencyModifier).toBe(1)
 	end)
 end)

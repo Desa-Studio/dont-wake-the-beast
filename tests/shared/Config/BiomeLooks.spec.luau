@@ -37,4 +37,24 @@ describe("BiomeLooks", function()
 			end
 		end
 	end)
+
+	it("closes every biome with an edge that reads as one and fits in the wall", function()
+		for name, look in BiomeLooks do
+			expect({ name, #look.Edge.Prefabs >= 2 }).toEqual({ name, true })
+			for _, prefab in look.Edge.Prefabs do
+				local top, low, high, longest = 0, math.huge, -math.huge, 0
+				for _, block in prefab.Blocks do
+					top = math.max(top, block.Offset.Y + block.Size.Y / 2)
+					low = math.min(low, block.Offset.X - block.Size.X / 2)
+					high = math.max(high, block.Offset.X + block.Size.X / 2)
+					longest = math.max(longest, block.Size.Y, block.Size.Z)
+				end
+				-- Seen from afar, low enough to see over, inside the 2 studs of the wall and long
+				-- enough to touch the next piece.
+				expect({ name, top >= 1.5 and top <= 4 }).toEqual({ name, true })
+				expect({ name, low >= -1.01 and high <= 1.01 }).toEqual({ name, true })
+				expect({ name, longest >= look.Edge.Length }).toEqual({ name, true })
+			end
+		end
+	end)
 end)

@@ -1,7 +1,7 @@
 --!strict
 -- Dressing: how BiomeView covers what the server lays in a strip (its rocks, mud and potholes)
 -- without moving any of it: the server's parts are still what a player bumps into and what the
--- rules measure, and what is drawn here stays within a stud of them.
+-- rules measure, and what is drawn here reaches at most a stud past them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BlockKit = require(ReplicatedStorage.Shared.Config.BlockKit)
@@ -16,16 +16,21 @@ local block, disc, of, turned = BlockKit.block, BlockKit.disc, BlockKit.of, Bloc
 local V = Vector3.new
 
 -- How far the mud spills past its zone, and where its tops are: under and over the server's slab.
-local SPILL = 1.2
+local SPILL = 1
 local SPILL_TOP = 0.08
 local WET_TOP = 0.12
-local WET = Color3.fromRGB(122, 88, 60)
+-- The wet patch is darker than the mud, or it reads as a dry way through, and lighter than a pothole, or
+-- it reads as one.
+local WET = Color3.fromRGB(78, 58, 42)
 local BUBBLE = Color3.fromRGB(150, 112, 78)
 -- How far the torn ground reaches past the potholes, and its top: under the mud and the potholes.
 local ROUGH_MARGIN = 4
 local ROUGH_TOP = 0.05
 -- How many discs break each of its two long edges.
 local ROUGH_DISCS = 6
+
+-- How far inside a corner of a rock the middle of its loose chunk is.
+local CHUNK_IN = 1.1
 
 local Dressing = {}
 
@@ -39,20 +44,22 @@ function Dressing.zoneOf(part: BasePart): Zone
 	}
 end
 
--- A boulder of a few turned blocks over the rock `part`, from the ground under its middle: their
--- corners stand where those of the rock are, so nobody bumps into thin air.
+-- A boulder of a few turned blocks over the rock `part`, from the ground under its middle: it fills
+-- the rock and no corner reaches a stud past its sides, so nobody bumps into thin air.
 function Dressing.rock(part: BasePart, look: Decor.BiomeLook, rng: Random): { Block }
 	local x, z = part.Size.X, part.Size.Z
 	local top = part.Position.Y + part.Size.Y / 2
-	local lean, round = rng:NextNumber(-5, 5), math.min(x, z) * 0.82
+	local least = math.min(x, z)
+	local lean, round = rng:NextNumber(-5, 5), least * 0.78
 	local function piece(name: string, size: Vector3, y: number): Block
 		local tone = look.RockColors[rng:NextInteger(1, #look.RockColors)]
 		return of(block(name, size, V(0, y, 0), tone), look.RockMaterial)
 	end
 	local core = piece("Core", V(x * 0.96, top * 0.78, z * 0.96), top * 0.36)
 	local shoulder = piece("Shoulder", V(round, top * 0.92, round), top * 0.44)
-	local cap = piece("Cap", V(x * 0.7, top * 0.24, z * 0.7), top * 0.88)
-	local chunk = BlockKit.moved(piece("Chunk", V(2.6, 2.2, 2.4), 0.6), x * 0.42, -z * 0.42)
+	local cap = piece("Cap", V(least * 0.75, top * 0.24, least * 0.75), top * 0.88)
+	local chunk =
+		BlockKit.moved(piece("Chunk", V(2.6, 2.2, 2.4), 0.6), x / 2 - CHUNK_IN, CHUNK_IN - z / 2)
 	return {
 		turned(core, lean, 0, -lean),
 		turned(shoulder, -lean, rng:NextNumber(35, 55), lean),

@@ -71,6 +71,17 @@ local SPIRE: Decor.Prefab = {
 
 local MESAS = { MESA }
 
+-- A ledge of red rock in bands, as the mesas behind it.
+local function ledge(height: number, width: number, color: Color3): Decor.Prefab
+	return {
+		Room = 0,
+		Blocks = {
+			block("EdgeLedge", V(width, height, 104), V(0, height / 2, 0), color),
+			block("EdgeBand", V(width * 0.8, 0.6, 100), V(0, height + 0.25, 0), CREAM),
+		},
+	}
+end
+
 local Canyon: Decor.BiomeLook = {
 	Ground = M.Sand,
 	Patches = {
@@ -90,7 +101,7 @@ local Canyon: Decor.BiomeLook = {
 		},
 		{
 			Prefabs = { DRY_TUFT, PEBBLES, DRY_TUFT },
-			Count = 14,
+			Count = 9,
 			Clump = 3,
 			Spread = 6,
 			Scale = { 0.8, 1.2 },
@@ -105,6 +116,7 @@ local Canyon: Decor.BiomeLook = {
 			Turn = 180,
 		},
 	},
+	Edge = { Prefabs = { ledge(1.9, 1.9, RED), ledge(2.6, 1.7, RUST) }, Length = 102 },
 	Border = {
 		{
 			Scatter = {

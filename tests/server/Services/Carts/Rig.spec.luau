@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local CartSeats = require(ReplicatedStorage.Shared.Rules.CartSeats)
 local Rig = require(ServerScriptService.Server.Services.Carts.Rig)
 local Characters = require(ServerScriptService.Server.Services.World.Characters)
 
@@ -106,13 +107,19 @@ describe("Carts/Rig.build for each cart", function()
 		end
 		expect(#slots).toBe(3)
 		local size = CartLooks.Looks[2].Size
+		local seats = CartSeats.of(size, 3)
 		for k = 1, 3 do
 			local slot = rig.body:FindFirstChild(`Slot{k}`)
 			assert(slot and slot:IsA("Attachment"), `expected Slot{k}`)
 			expect(math.abs(slot.Position.Z) < size.Z / 2).toBe(true)
 			expect(slot.Position.Y >= size.Y / 2).toBe(true)
-			-- What the clients fit the drawing of the beast into.
-			expect(typeof(slot:GetAttribute("Room"))).toBe("Vector3")
+			-- The seat of the rules, and the room the clients fit the drawing of the beast into.
+			expect((slot.Position - seats[k].at).Magnitude < 0.001).toBe(true)
+			local room = slot:GetAttribute("Room")
+			assert(typeof(room) == "Vector3", "expected the room of the slot")
+			expect((room - seats[k].room).Magnitude < 0.001).toBe(true)
+			expect(room.X >= size.X / 2 and room.X < size.X).toBe(true)
+			expect(room.Z >= size.Z / 2 and room.Z < size.Z).toBe(true)
 		end
 		-- Spread along the body, front to back.
 		local first, last = rig.body:FindFirstChild("Slot1"), rig.body:FindFirstChild("Slot3")

@@ -1,6 +1,7 @@
 --!strict
 -- Tests for GateView: the gate of a biome goes away on the client of whoever opened it, and only
 -- there (decision D78).
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -20,6 +21,8 @@ local LOOK = 0.3
 local HALF = 0.8
 local GONE = 2
 local OPEN_SWAMP = { "Meadow", "Swamp" }
+-- How much of the light of a closed gate is taken away, so that two in a row do not burn to white.
+local CLOSED = 0.7
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -66,7 +69,7 @@ describe("GateView", function()
 		pass(LOOK)
 
 		expect(swamp.LocalTransparencyModifier).toBe(1)
-		expect(canyon.LocalTransparencyModifier).toBe(0)
+		expect(canyon.LocalTransparencyModifier).toBeCloseTo(CLOSED, 4)
 		-- What the server shows to everybody else does not change.
 		expect(swamp.Transparency).toBe(0.5)
 	end)
@@ -97,8 +100,33 @@ describe("GateView after a purchase", function()
 		local going = gate.LocalTransparencyModifier
 		pass(GONE)
 
-		expect(behindPanel).toBe(0)
-		expect(going > 0 and going < 1).toBe(true)
+		expect(behindPanel).toBeCloseTo(CLOSED, 4)
+		expect(going > CLOSED and going < 1).toBe(true)
 		expect(gate.LocalTransparencyModifier).toBe(1)
+	end)
+end)
+
+describe("GateView beside BiomeView", function()
+	it("is the only one that writes on a gate, open or closed, as its biome is dressed", function()
+		local swamp, canyon = buildGate("Swamp"), buildGate("Canyon")
+		pushBiomes(OPEN_SWAMP)
+		pass(LOOK)
+
+		for _, gate in { swamp, canyon } do
+			local strip = assert(gate.Parent, "expected the gate in its biome")
+			CollectionService:AddTag(strip, "Biome")
+			strip:SetAttribute("Built", true)
+		end
+		task.wait()
+		pass(1 / 60)
+		local views = assert(harness.viewRoot:FindFirstChild("BiomeViews"), "expected BiomeView")
+		expect(views:FindFirstChild("Swamp")).never.toBeNil()
+		expect(swamp.LocalTransparencyModifier).toBe(1)
+		expect(canyon.LocalTransparencyModifier).toBeCloseTo(CLOSED, 4)
+
+		pass(LOOK)
+
+		expect(swamp.LocalTransparencyModifier).toBe(1)
+		expect(canyon.LocalTransparencyModifier).toBeCloseTo(CLOSED, 4)
 	end)
 end)

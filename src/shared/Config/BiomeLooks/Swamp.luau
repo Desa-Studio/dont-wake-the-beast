@@ -11,6 +11,7 @@ local RGB = Color3.fromRGB
 
 local REED, REED_HEAD = RGB(150, 166, 80), RGB(128, 82, 50)
 local DEAD, DEAD_LIGHT = RGB(134, 116, 102), RGB(164, 146, 126)
+local MOSS = RGB(112, 142, 78)
 local STEM = RGB(206, 200, 176)
 -- Neon burns to about twice its colour: these are teal and violet once lit.
 local TEAL, VIOLET = RGB(20, 120, 104), RGB(98, 44, 150)
@@ -90,6 +91,17 @@ end
 local TREES = { WILLOW, DEAD_TREE, giant(TEAL), WILLOW, giant(VIOLET) }
 local BANKS = { bank(RGB(112, 142, 92)), bank(RGB(130, 156, 98)) }
 
+-- A bank of fallen trunks, one on another.
+local function logs(height: number, width: number, color: Color3): Decor.Prefab
+	return {
+		Room = 0,
+		Blocks = {
+			of(block("EdgeLog", V(width, height, 104), V(0, height / 2, 0), color), M.Wood),
+			of(block("EdgeMoss", V(width * 0.8, 0.5, 100), V(0, height + 0.2, 0), MOSS), M.Grass),
+		},
+	}
+end
+
 local Swamp: Decor.BiomeLook = {
 	Ground = M.Grass,
 	Patches = {
@@ -124,6 +136,7 @@ local Swamp: Decor.BiomeLook = {
 			Turn = 180,
 		},
 	},
+	Edge = { Prefabs = { logs(1.8, 1.9, DEAD), logs(2.4, 1.7, DEAD_LIGHT) }, Length = 102 },
 	Border = {
 		{
 			Scatter = {

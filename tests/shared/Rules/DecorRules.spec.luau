@@ -102,3 +102,31 @@ describe("DecorRules.spots", function()
 		expect(DecorRules.spots(Random.new(5), SCATTER, AREA, { AREA })).toEqual({})
 	end)
 end)
+
+describe("DecorRules.along", function()
+	it("sets pieces end to end over the whole length of a line", function()
+		local line: WorldLayout.Zone = { center = { x = 5, z = -50 }, size = { x = 2, z = 100 } }
+		local points, spacing = DecorRules.along(line, 30)
+		expect(#points).toBe(4)
+		expect(spacing).toBe(25)
+		expect(points[1].z - spacing / 2).toBeCloseTo(-100, 4)
+		expect(points[4].z + spacing / 2).toBeCloseTo(0, 4)
+		for _, point in points do
+			expect(point.x).toBe(5)
+		end
+	end)
+
+	it("follows the longer side", function()
+		local points = DecorRules.along({ center = { x = 0, z = 9 }, size = { x = 60, z = 2 } }, 30)
+		expect(points).toEqual({ { x = -15, z = 9 }, { x = 15, z = 9 } })
+	end)
+end)
+
+describe("DecorRules.footprint", function()
+	it("reaches as far over the ground as the farthest block, whatever its height", function()
+		local near = blockAt(Vector3.new(2, 9, 2), 4.5)
+		local far = BlockKit.block("Tail", Vector3.new(1, 1, 4), Vector3.new(0, 1, 5), GREEN)
+		expect(DecorRules.footprint({ near, far })).toBeCloseTo(7, 4)
+		expect(DecorRules.footprint({ near })).toBeCloseTo(1, 4)
+	end)
+end)

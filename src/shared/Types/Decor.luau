@@ -22,6 +22,10 @@ export type Scatter = {
 -- on each side.
 export type Border = { read Scatter: Scatter, read From: number, read To: number }
 
+-- What marks the walls all round the strip, taken in turns from `Prefabs`: long pieces along Z, each a
+-- little longer than `Length`, the ground it is given, and no wider than the 2 studs of a wall.
+export type Edge = { read Prefabs: { Prefab }, read Length: number }
+
 -- Blobs of another tone on the ground: `Count` of them, each a few discs up to `Size` across, with
 -- one of `Floats` on every disc if it has it, as on still water.
 export type Patch = {
@@ -41,6 +45,8 @@ export type BiomeLook = {
 	read RoughMaterial: Enum.Material,
 	-- What stands inside the strip: nothing there may hide a beast (Rules/DecorRules.hides).
 	read Field: { Scatter },
+	-- What closes it, where the invisible walls are.
+	read Edge: Edge,
 	-- What stands past its sides, and past the end of the map when it is the first or the last.
 	read Border: { Border },
 	read BorderEnd: { Border },

@@ -64,6 +64,17 @@ end
 local TREES = { TREE, FIR, FIR }
 local HILLS = { hill(RGB(158, 222, 112)), hill(RGB(134, 202, 104)) }
 
+-- A clipped hedge: two heights in turns, so it does not read as one wall.
+local function hedge(height: number, width: number, color: Color3): Decor.Prefab
+	return {
+		Room = 0,
+		Blocks = {
+			block("EdgeHedge", V(width, height, 104), V(0, height / 2, 0), color),
+			block("EdgeTop", V(width * 0.7, 0.7, 100), V(0, height + 0.3, 0), LEAF),
+		},
+	}
+end
+
 local Meadow: Decor.BiomeLook = {
 	Ground = M.Grass,
 	Patches = {
@@ -75,7 +86,7 @@ local Meadow: Decor.BiomeLook = {
 	Field = {
 		{
 			Prefabs = { TUFT },
-			Count = 17,
+			Count = 13,
 			Clump = 4,
 			Spread = 9,
 			Scale = { 0.9, 1.35 },
@@ -101,6 +112,10 @@ local Meadow: Decor.BiomeLook = {
 			Scale = { 1, 1.2 },
 			Turn = 180,
 		},
+	},
+	Edge = {
+		Prefabs = { hedge(2.2, 1.9, LEAF_DARK), hedge(2.8, 1.7, RGB(86, 152, 64)) },
+		Length = 102,
 	},
 	Border = {
 		{
