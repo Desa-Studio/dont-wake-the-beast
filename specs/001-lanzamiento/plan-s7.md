@@ -701,14 +701,16 @@ local EffectsChoices: { EffectsChoice }
   ```luau
   read Captured: Signal<string>,                   -- the species that entered the cargo
   read Delivered: Signal<string, Beast.Size?>,     -- it left the cargo and the pen has it
-  read Collected: Signal<number>,                  -- the coins that came from the plate
+  read Collected: Signal<number>,                  -- the coins of the plate, or of a beast sold at the door
   read Upgraded: Signal<string>,                   -- the upgrade that went up
   read SpeedStep: Signal<number>,                  -- a mark of Config.Effects.SpeedMarks was passed
   read Rebirthed: Signal<number>,                  -- how many the player has now
   ```
   Compara cada estado con el anterior. **La primera llegada de una clave no es un momento,** ni lo que baja:
   vender, escapar una bestia y lo que un renacimiento pone a 0 no disparan nada. Una bestia vendida en la puerta
-  es `Collected` y no `Delivered`.
+  (la que llega con el corral lleno, `FullPenPrompt`) es `Collected` y no `Delivered`: se reconoce porque
+  la elección pendiente se cierra, las monedas suben y el corral no gana una bestia. Una venta desde el
+  panel del corral, sin elección pendiente, no dispara nada.
 
 - [ ] **Paso 1: pruebas que fallan (entrega 1).**
   - `ProfileRulesV6.spec`: `it("brings a version 5 profile to version 6")` con `ProfileV5`: versión 6, ajustes
@@ -783,7 +785,7 @@ ScreenStates.all: { { name: string, seed: (harness) -> (), panel: PanelName?, pe
 
 - **Mandan las medidas de `HudLayout.spec`,** hechas en Studio: la capa del teléfono es 832 × 395, la de la
   tableta 1050 × 727 y la del PC 1627 × 866, que son la pantalla menos 59 px de barra, entre la escala.
-  `Device.Screens` tiene que dar esas tres (±1). La palanca y el salto son sus rectángulos medidos: en px de la
+  `Device.Screens` tiene que dar esas tres (±2: 667 × 316 entre la escala 0,8 son 833,75 × 395). La palanca y el salto son sus rectángulos medidos: en px de la
   capa del teléfono, 36,279–129,371 y 714,282–801,370; en la tableta, la palanca 59,536–210,688. Los del `Notch`
   se miden aquí con el simulador de dispositivos.
 - `App` gana una costura para montar sus capas en un `Frame` del tamaño útil; el juego sigue usando `ScreenGui`.
@@ -798,7 +800,7 @@ ScreenStates.all: { { name: string, seed: (harness) -> (), panel: PanelName?, pe
   archivo de su dueña: dos tareas no se pisan.
 
 - [ ] **Paso 1: pruebas que fallan.** `Layouts.spec`, para cada una de las cuatro pantallas y cada estado:
-  - `it("gives App the layers measured in Studio")` (las tres de arriba, ±1 px);
+  - `it("gives App the layers measured in Studio")` (las tres de arriba, ±2 px);
   - `it("keeps every button inside the screen")`; `it("covers no button with another")`;
   - `it("keeps every button inside its window and every clipping parent")`: lo que no cabe va dentro de un
     `ScrollingFrame`;
