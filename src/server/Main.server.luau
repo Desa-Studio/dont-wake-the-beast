@@ -105,15 +105,17 @@ local profileStoreEvents: Context.ProfileStoreEvents = {
 	OnCriticalToggle = ProfileStore.OnCriticalToggle :: any,
 }
 
--- Trial purchases of what has no id yet (decision D93), where the shortcuts of `devTools` exist and
--- nowhere else: the simulator itself throws in any other server.
-local isTrialServer = DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())
 local liveMarketplace = Marketplace.live()
-local trialMarketplace: MarketplaceSim.Sim? = if isTrialServer
-	then MarketplaceSim.new(liveMarketplace, function(seconds: number, fn: () -> ())
-		task.delay(seconds, fn)
-	end)
+-- Runs what a trial purchase does later.
+local function delay(seconds: number, fn: () -> ())
+	task.delay(seconds, fn)
+end
+-- Trial purchases of what has no id yet (decision D93), where the shortcuts of `devTools` exist and
+-- nowhere else: the simulator throws in any other server. tools/arch checks this condition.
+local trialMarketplace = if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())
+	then MarketplaceSim.new(liveMarketplace, delay)
 	else nil
+
 -- What the services receive from outside; tests replace these with the doubles of tests/fakes.
 local deps: Context.ServerDeps = {
 	players = Players,

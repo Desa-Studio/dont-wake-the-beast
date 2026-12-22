@@ -839,9 +839,16 @@ está anotado y solo se confirma. Al salir el jugador se olvidan: vuelven con su
 
 Un `Wallet.change` que falla, en cualquier fila, devuelve nil sin anotar el id.
 
-**Avisos:** uno a la vez por jugador. Tras `PromptClosed(key, true)` de un **producto**, esa clave sigue
-en `busy` hasta que su recibo termina de procesarse, con el resultado que sea, o pasan
-`PromptBusySeconds`: así no se vende dos veces el mismo escalón. Las demás claves quedan libres.
+**Avisos:** uno a la vez por jugador. **El recibo y el cierre llegan en cualquier orden:** Roblox llama a
+`ProcessReceipt` al completarse la compra y dispara el cierre cuando el jugador pulsa OK, así que el recibo
+puede haber terminado antes. Al abrir un aviso se olvida lo anterior de esa clave y se anota si un recibo
+suyo termina de procesarse, con el resultado que sea. Al llegar `PromptClosed(key, true)` de un **producto**:
+- si su recibo ya terminó, la clave queda libre en el acto;
+- si no (no ha llegado, o sigue guardando), sigue en `busy` hasta que termine o pasen `PromptBusySeconds`
+  desde el cierre: así no se vende dos veces el mismo escalón.
+
+Las demás claves quedan libres con el cierre. La cantidad mostrada de un paquete se olvida al terminar su
+recibo o al cerrarse el aviso sin compra, nunca por un cierre con `true`.
 
 - `Carts.repairHere(session)`: como `repair`, pero el carro sale enganchado (`out`) esté donde esté.
 - `Trip.refillCalm(session)`: `false` si ya están todas; si no, `Calm.refill` y `true`.
@@ -895,6 +902,10 @@ la lectura.
   - `Prompts.spec`: cada rechazo de la tabla de red en su orden; `it("opens one prompt at a time")`;
     `it("does not sell the same product again before its receipt")` (cierre con `true` sin recibo:
     `SpeedX2` da `busy` y `CoinsSmall` abre; llega el recibo: `already_owned`);
+    `it("sells a product again at once when its receipt came first and the close second")` (`CoinsSmall`, y
+    `CalmRefill` tras gastar otra carga: recibo concedido con el aviso abierto, cierre con `true`, y la misma
+    clave abre otra vez sin dejar pasar tiempo); `it("keeps it busy while a receipt that came first is still saving")` (`holdSaves`,
+    recibo, cierre con `true`: `busy`; `finishSaves`: abre);
     `it("lets the player buy again after a prompt that never closed")` (60 s); `it("opens no prompt
     for an empty id")` → `coming_soon` y `prompts` vacío.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Services/Shop"`. Expected: FAIL.
@@ -974,7 +985,8 @@ Escape.ended(session: Session): ()                               -- the trip end
    bestia dormida a 80 no pierde nada), con carro `Carts.setCage(session, 50)`, suelta la causa `escape`, borra `escape`, `used = true`.
    Devuelve `false` si no hay ventana: entonces la compra se guarda.
 5. **Cerrar sin compra:** a la hora de `endsAt`, o en cuanto el aviso pedido se cierra sin compra
-   (`Shop.PromptClosed` con `false`; con `true` se sigue esperando el recibo). Queda marcada como
+   (`Shop.PromptClosed` con `false`; con `true` se sigue esperando el recibo, y si este llegó antes ya no hay
+   ventana y el cierre no hace nada). Queda marcada como
    perdida y suelta la causa `escape` **antes** de dejar ir la carga: en brazos escapa como hoy; en el
    carro, `holdsCage` pasa a `false` y `Carts` lo rompe. Morir, salir o `Trip.cancel` cierran la
    ventana sin salvar. `Trip.cancel` con la ventana abierta deja antes la jaula en `SecondChanceCage`:
@@ -999,6 +1011,8 @@ Escape.ended(session: Session): ()                               -- the trip end
     (`secondChances` 1; siguiente `Rare` a 0: barra 50 sin ventana, 0 guardados, y el escape
     siguiente del mismo viaje suelta); `it("lets go and saves the purchase of a player who leaves")`
     (sale con la ventana pedida, la bestia queda `Loose`; vuelve, llega el recibo: `secondChances` 1);
+    `it("does nothing when the prompt closes after the receipt saved the beast")` (recibo y luego cierre con
+    `true`: sigue `Carried` a 50 o menos, sin `escape` y con `secondChances` 0);
     `it("lets go at once when nothing is for sale")`; `it("takes no bump, Calm, delivery or capture
     while it is open")`; `it("drops the cargo of a player who dies")`; `it("lets the bar of the next
     beast fall after a window")` (tras cerrarse por tiempo, por una muerte y por `Trip.cancel`: la barra
@@ -1203,10 +1217,11 @@ AnalyticsSink.studio(): Analytics.Sink  -- Log.info, one line per event
   modos (las compras se ven en R001-T076, que va después)
 
 **Archivos:** crear `src/shared/Infra/MarketplaceSim.luau`,
-`tests/shared/Infra/MarketplaceSim.spec.luau`, `tests/server/Services/DevToolsShop.spec.luau`; mover
+`tests/shared/Infra/{MarketplaceSim,MarketplaceSimGuard}.spec.luau`,
+`tests/server/Services/DevToolsShop.spec.luau`; mover
 `Services/DevTools.luau` a `Services/DevTools/init.luau` + `DevTools/Stage.luau` (pedestal, tablero y
 avisos; ambos ≤ 250); modificar `Config/DevTools.luau` y `Main.server.luau` (el mercado y
-`devTools.purchases`).
+`devTools.purchases`), `tools/lib/DevToolsGuard.luau` y `tools/tests/cases/DevToolsCases.luau`.
 
 **Interfaces:**
 
@@ -1222,27 +1237,35 @@ DevTools.nextPurchase(player: Player): Result<string>    -- the new mode
   asigna `ProcessReceipt` en el universo de pruebas y Roblox da por entregadas las compras reales);
   `PromptClosed` reenvía el de `live`; `isForSale`, `prompt` y `ownsPass` de una clave con `Id` son los de
   `live`.
-- Tras `prompt` de una clave simulada, a los `CloseSeconds` se cierra el aviso (`PromptClosed`, falso
-  solo en `Cancel`) y llega el recibo: `Buy` en el acto, `Late` a los `LateSeconds` (después de los 30 de
-  la ventana), `Twice` dos veces con el mismo `purchaseId`. `Ahead`, con un escalón de `Speed`, manda
-  antes un recibo del escalón **siguiente** y `AheadSeconds` después el del comprado: es la única forma de
-  ver en Play un x4 pagado sin x2 (E17), porque ni el panel ni `BuyProduct` lo dejan pedir. Con lo demás,
-  `Ahead` es `Buy`. Los tres números van en `Config.DevTools.Purchases`: 1,5, 40 y 5. Un pase no da recibo: `ownsPass` pasa a `true` hasta que
-  el servidor cierre. El `purchaseId` es `sim-` más un GUID: nunca coincide con uno guardado.
+- **Orden, como en Roblox** (`MarketplaceService`, leído el 2026-12-22): el recibo llega al completarse la
+  compra y mostrarse el aviso de éxito; `PromptClosed(key, true)`, cuando el jugador pulsa OK. El recibo
+  puede haber terminado antes del cierre. Tras `prompt` de una clave simulada, el recibo llega a los
+  `PaySeconds` y el aviso se cierra a los `CloseSeconds` (`PromptClosed`, falso solo en `Cancel`, que no da
+  recibo). `Late` es el orden contrario: primero el cierre y, `LateSeconds` después (pasados los 30 de la
+  ventana), el recibo. `Twice` lo manda dos veces a la vez, con el mismo `purchaseId`. `Ahead`, con un
+  escalón de `Speed`, manda en su lugar un recibo del escalón **siguiente** y `AheadSeconds` después, ya
+  cerrado el aviso, el del comprado: es la única forma de ver en Play un x4 pagado sin x2 (E17), porque ni
+  el panel ni `BuyProduct` lo dejan pedir. Con lo demás, `Ahead` es `Buy`. Los cuatro números van en
+  `Config.DevTools.Purchases`: 0,5, 1,5, 40 y 5. Un pase no da recibo: `ownsPass` pasa a `true`, justo antes
+  del cierre, hasta que el servidor cierre. El `purchaseId` es `sim-` más un GUID: nunca coincide con uno guardado.
 - Un recibo simulado que recibe `false` se vuelve a entregar con la siguiente compra del mismo
   jugador, como hace Roblox.
-- `Main`: `marketplace = if DevToolsRules.isEnabled(…) then MarketplaceSim.new(live, task.delay) else
-  live`. Es la **única** condición; la prueba de `DevToolsRules` ya la cubre.
+- `Main` crea el simulador en un solo sitio, justo detrás de `if DevToolsRules.isEnabled(game.GameId,
+  RunService:IsStudio()) then`, y si no, usa `live`. Lo comprueba `tools/arch`
+  (`DevToolsGuard.checkWiring`). `MarketplaceSim.new` vuelve a preguntar la misma regla y lanza en cualquier
+  otro servidor (`MarketplaceSimGuard.spec`).
 - El atajo cambia su propio texto al pulsarlo (`Purchases: Late`).
 
 **Cómo prueba una compra un desarrollador:** Play; abrir `Shop` (las filas dicen `TEST`); pulsar una;
-en 1,5 s llega el aviso y el efecto. Con `T` junto al pedestal elige el modo. Con un `Id` real en
+en 0,5 s llegan el efecto y su texto. Con `T` junto al pedestal elige el modo. Con un `Id` real en
 `Config.Shop`, Studio enseña su propio aviso simulado, que tampoco cobra.
 
 - [ ] **Paso 1: pruebas que fallan.** `MarketplaceSim.spec`: `it("sells every key with an empty id")`;
   `it("leaves a key with an id to the real marketplace")`; `it("sends one receipt on Buy")`;
   `it("sends none on Cancel")`; `it("sends it after 40 s on Late")`; `it("sends the same id twice on
-  Twice")`; `it("sends the next step first on Ahead")` (comprar `SpeedX2`: recibo de `SpeedX4` y, a los
+  Twice")`; `it("starts the second copy while the first one waits on Twice")`; `it("has the receipt processed
+  before the prompt closes on Buy")`; `it("closes the prompt before the receipt on Late")`; `it("sends the next
+  step first on Ahead")` (comprar `SpeedX2`: recibo de `SpeedX4` y, a los
   5 s, el de `SpeedX2`); `it("hands the receipt handler to the real marketplace")`; `it("passes on a real
   prompt that closed")`; `it("sends a refused receipt again with the next purchase")`; `it("owns a pass after
   buying it")`. `DevToolsShop.spec`: `it("goes round the five modes")`; `it("answers disabled without

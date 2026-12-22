@@ -45,6 +45,8 @@ local now: number
 local timers: { Timer }
 local got: { Got }
 local closed: { unknown }
+-- Receipts and closes in the order they came.
+local events: { string }
 -- What the handler answers to each key; true for a key that is not here.
 local answers: { [string]: boolean }
 
@@ -65,7 +67,8 @@ local function pass(seconds: number)
 		end
 		table.remove(timers, 1)
 		now = nextTimer.at
-		nextTimer.fn()
+		-- In a thread of its own, as task.delay runs it.
+		task.spawn(nextTimer.fn)
 	end
 	now = target
 end
@@ -93,17 +96,19 @@ end
 
 local function handle(receipt: Shop.Receipt): boolean
 	table.insert(got, { at = now, id = receipt.purchaseId, key = receipt.key })
+	table.insert(events, `receipt {receipt.key}`)
 	return receipt.key == nil or answers[receipt.key] ~= false
 end
 
 beforeEach(function()
-	now, timers, got, closed, answers = 0, {}, {}, {}, {}
+	now, timers, got, closed, events, answers = 0, {}, {}, {}, {}, {}
 	live = FakeMarketplace.new()
 	live:sell("CoinsLarge", "SpeedX16", "AutoCollect")
 	sim = MarketplaceSim.new(live:asMarketplace(), delay)
 	sim.onReceipt(handle)
 	sim.PromptClosed:Connect(function(player: Player, key: string, bought: boolean)
 		table.insert(closed, { player.UserId, key, bought } :: { unknown })
+		table.insert(events, `closed {key}`)
 	end)
 end)
 
@@ -166,14 +171,12 @@ describe("MarketplaceSim modes", function()
 	end)
 
 	it("sends one receipt on Buy", function()
-		sim.prompt(PLAYER, "CoinsSmall")
-		pass(PURCHASES.CloseSeconds - 0.1)
-		expect(closed).toEqual({})
+		buy("CoinsSmall")
 		pass(100)
 
 		expect(closed).toEqual({ { 7, "CoinsSmall", true } :: { unknown } })
 		expect(#got).toBe(1)
-		expect(got[1].at).toBe(PURCHASES.CloseSeconds)
+		expect(got[1].at).toBe(PURCHASES.PaySeconds)
 		expect(got[1].key).toBe("CoinsSmall")
 		expect(got[1].id).toMatch("^sim%-%x+%-")
 	end)
@@ -187,7 +190,58 @@ describe("MarketplaceSim modes", function()
 	end)
 end)
 
+-- Roblox sends the receipt once the purchase is done and says that the prompt closed when the player
+-- presses OK: the receipt may have ended by then.
+describe("MarketplaceSim order of the receipt and the close", function()
+	it("has the receipt processed before the prompt closes on Buy", function()
+		sim.prompt(PLAYER, "CoinsSmall")
+		pass(PURCHASES.CloseSeconds - 0.1)
+		expect(events).toEqual({ "receipt CoinsSmall" })
+		pass(0.1)
+		expect(events).toEqual({ "receipt CoinsSmall", "closed CoinsSmall" })
+	end)
+
+	it("closes the prompt before the receipt on Late", function()
+		choose("Late")
+		buy("CoinsSmall")
+		expect(events).toEqual({ "closed CoinsSmall" })
+		pass(100)
+		expect(events).toEqual({ "closed CoinsSmall", "receipt CoinsSmall" })
+	end)
+
+	it("closes the prompt after both copies on Twice", function()
+		choose("Twice")
+		buy("CoinsSmall")
+		expect(events).toEqual({ "receipt CoinsSmall", "receipt CoinsSmall", "closed CoinsSmall" })
+	end)
+
+	it("closes the prompt between the two steps on Ahead", function()
+		choose("Ahead")
+		buy("SpeedX2")
+		pass(100)
+		expect(events).toEqual({ "receipt SpeedX4", "closed SpeedX2", "receipt SpeedX2" })
+	end)
+end)
+
 describe("MarketplaceSim receipts by mode", function()
+	it("starts the second copy while the first one waits on Twice", function()
+		local started: { thread } = {}
+		sim.onReceipt(function(): boolean
+			table.insert(started, coroutine.running())
+			return coroutine.yield()
+		end)
+		choose("Twice")
+		buy("CoinsSmall")
+		expect(#started).toBe(2)
+
+		for _, copy in started do
+			task.spawn(copy, true)
+		end
+		buy("CoinsMedium")
+		-- Four and no more: neither copy came back as refused.
+		expect(#started).toBe(4)
+	end)
+
 	it("sends it after 40 s on Late", function()
 		choose("Late")
 		buy("SecondChance")
@@ -223,10 +277,9 @@ describe("MarketplaceSim on Ahead", function()
 		buy("SpeedX2")
 		expect(closed).toEqual({ { 7, "SpeedX2", true } :: { unknown } })
 		expect(keysGot()).toEqual({ "SpeedX4" })
-		pass(4.9)
-		expect(#got).toBe(1)
-		pass(0.1)
+		pass(100)
 		expect(keysGot()).toEqual({ "SpeedX4", "SpeedX2" })
+		expect(got[2].at - got[1].at).toBe(5)
 		expect(got[1].id).never.toBe(got[2].id)
 	end)
 

@@ -1,7 +1,8 @@
 --!strict
 -- The dev-tools rule: the development shortcuts of Services/DevTools exist in one universe, the
 -- test one of docs/entorno.md, that universe is never the one players join, and Main hands them
--- out only by the rule that reads it (Rules/DevToolsRules.isEnabled).
+-- out, and builds the marketplace that gives paid things for free, only by the rule that reads it
+-- (Rules/DevToolsRules.isEnabled).
 local Checks = require("./Checks")
 local Lexer = require("./Lexer")
 local Publish = require("./Publish")
@@ -13,13 +14,12 @@ local DevToolsGuard = {}
 local RULE = "dev-tools"
 local FIELD = "TestUniverseId"
 
--- The tokens of the one way Main may set `deps.devTools`, up to the table it then hands.
-local CONDITION = table.freeze(
-	string.split(
-		"devTools = if DevToolsRules . isEnabled ( game . GameId , RunService : IsStudio ( ) ) then {",
-		" "
-	)
-)
+-- The tokens of the only condition Main may ask, the way it may set `deps.devTools` with it, up to
+-- the table it then hands, and the way it may build the trial marketplace (decision D93).
+local IF_TRIALS = "if DevToolsRules . isEnabled ( game . GameId , RunService : IsStudio ( ) ) then"
+local CONDITION = table.freeze(string.split(`devTools = {IF_TRIALS} \{`, " "))
+local SIMULATOR = table.freeze(string.split("MarketplaceSim . new", " "))
+local SIMULATED = table.freeze(string.split(`{IF_TRIALS} MarketplaceSim . new (`, " "))
 
 local function violation(path: string, line: number, message: string): Violation
 	return { path = path, line = line, rule = RULE, message = message, severity = "error" }
@@ -72,12 +72,20 @@ local function textAt(tokens: { Lexer.Token }, index: number): string
 	return if token then token.text else ""
 end
 
--- Whether the assignment at `start` is the condition above, its table and `else nil`.
-local function isByTheRule(tokens: { Lexer.Token }, start: number): boolean
-	for offset, text in CONDITION do
+-- Whether the tokens from `start` on are those of `expected`.
+local function matches(tokens: { Lexer.Token }, start: number, expected: { string }): boolean
+	for offset, text in expected do
 		if textAt(tokens, start + offset - 1) ~= text then
 			return false
 		end
+	end
+	return true
+end
+
+-- Whether the assignment at `start` is the condition above, its table and `else nil`.
+local function isByTheRule(tokens: { Lexer.Token }, start: number): boolean
+	if not matches(tokens, start, CONDITION) then
+		return false
 	end
 	local index = start + #CONDITION
 	local depth = 1
@@ -92,10 +100,29 @@ local function isByTheRule(tokens: { Lexer.Token }, start: number): boolean
 		and (after == "," or after == "}")
 end
 
--- Returns what is wrong with how `mainText`, the server's Main at `path`, hands the shortcuts
--- out: it must set `devTools` once, by the rule.
-function DevToolsGuard.checkWiring(path: string, mainText: string): { Violation }
-	local tokens = Lexer.tokenize(mainText)
+-- Main must build the trial marketplace once, right behind the rule. Without the rule a published
+-- server would stop at boot, since the simulator throws there, and nobody would hear the receipts.
+local function checkSimulator(path: string, tokens: { Lexer.Token }): { Violation }
+	local uses: { number } = {}
+	for index in tokens do
+		if matches(tokens, index, SIMULATOR) then
+			table.insert(uses, index)
+		end
+	end
+	local first = uses[1]
+	-- SIMULATED ends in the call and its parenthesis, one token more than SIMULATOR.
+	local start = if first then first + #SIMULATOR + 1 - #SIMULATED else 0
+	if #uses == 1 and matches(tokens, start, SIMULATED) then
+		return {}
+	end
+	local line = if first then tokens[first].line else 1
+	local message = "call MarketplaceSim.new once, right after `if DevToolsRules.isEnabled("
+		.. "game.GameId, RunService:IsStudio()) then`"
+	return { violation(path, line, message) }
+end
+
+-- Main must set `devTools` once, by the rule.
+local function checkShortcuts(path: string, tokens: { Lexer.Token }): { Violation }
 	local assignments: { number } = {}
 	for index, token in tokens do
 		if token.text == "devTools" and textAt(tokens, index + 1) == "=" then
@@ -110,6 +137,15 @@ function DevToolsGuard.checkWiring(path: string, mainText: string): { Violation 
 	local message = "set devTools once, `if DevToolsRules.isEnabled(game.GameId, "
 		.. "RunService:IsStudio()) then ... else nil`"
 	return { violation(path, line, message) }
+end
+
+-- Returns what is wrong with how `mainText`, the server's Main at `path`, hands out what only a
+-- trial server may have: the shortcuts and the trial marketplace.
+function DevToolsGuard.checkWiring(path: string, mainText: string): { Violation }
+	local tokens = Lexer.tokenize(mainText)
+	local found = checkShortcuts(path, tokens)
+	local simulator = checkSimulator(path, tokens)
+	return table.move(simulator, 1, #simulator, #found + 1, found)
 end
 
 return DevToolsGuard

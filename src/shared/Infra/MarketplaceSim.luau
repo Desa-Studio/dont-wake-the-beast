@@ -112,14 +112,10 @@ local function newDesk(): Desk
 	}
 end
 
--- Sends the shop what a purchase in `mode` brings: `receipt`, or more than that, or later.
+-- Sends the shop what a purchase in `mode` brings once paid: `receipt`, or more than that.
 local function send(desk: Desk, delay: Delay, mode: Mode, receipt: Shop.Receipt)
 	local ahead = if receipt.key then STEP_AFTER[receipt.key] else nil
-	if mode == "Late" then
-		delay(SECONDS.LateSeconds, function()
-			desk.deliver(receipt, 1)
-		end)
-	elseif mode == "Ahead" and ahead and isSimulated(ahead) then
+	if mode == "Ahead" and ahead and isSimulated(ahead) then
 		desk.deliver(receiptOf(receipt.userId, ahead), 1)
 		delay(SECONDS.AheadSeconds, function()
 			desk.deliver(receipt, 1)
@@ -128,7 +124,6 @@ local function send(desk: Desk, delay: Delay, mode: Mode, receipt: Shop.Receipt)
 		desk.deliver(receipt, if mode == "Twice" then 2 else 1)
 	end
 end
-
 -- Whether a trial purchase may exist here: the same rule that gives the shortcuts to a server.
 local function assertTrialServer()
 	if not DevToolsRules.isEnabled(game.GameId, RunService:IsStudio()) then
@@ -140,32 +135,40 @@ local function passKey(player: Player, key: string): string
 	return `{player.UserId}:{key}`
 end
 
--- The prompt of `key` closes, as `mode` says, and what was paid arrives. A pass brings no receipt.
+-- The prompt of `key` closes, as `mode` says.
 local function close(state: State, player: Player, key: string, mode: Mode)
 	local isPurchased = mode ~= "Cancel"
-	local isPass = ShopConfig.Passes[key] ~= nil
-	if isPurchased and isPass then
+	if isPurchased and ShopConfig.Passes[key] then
 		state.owned[passKey(player, key)] = true
 	end
 	Log.info(SCOPE, `{player.Name} closed the prompt of {key}: {mode}`)
 	state.promptClosed:Fire(player, key, isPurchased)
-	if isPurchased and not isPass then
-		-- Reason: ValidateShop checks that every row of Products is a ProductKey.
-		send(state.desk, state.delay, mode, receiptOf(player.UserId, key :: Shop.ProductKey))
-	end
 end
 
+-- Opens the prompt of `key`. As in Roblox, the receipt of a product comes when it is paid and the
+-- close when the player presses OK, so the receipt may have ended by then; on Late it comes after.
 local function prompt(state: State, player: Player, key: string)
 	if not isSimulated(key) then
 		state.live.prompt(player, key)
 		return
 	end
-	local mode = state.mode
-	state.delay(SECONDS.CloseSeconds, function()
+	local mode, desk, delay = state.mode, state.desk, state.delay
+	delay(SECONDS.CloseSeconds, function()
 		close(state, player, key, mode)
 	end)
+	-- A pass brings no receipt.
+	if mode == "Cancel" or ShopConfig.Passes[key] then
+		return
+	end
+	-- Reason: ValidateShop checks that every row of Products is a ProductKey.
+	local receipt = receiptOf(player.UserId, key :: Shop.ProductKey)
+	local wait = if mode == "Late"
+		then SECONDS.CloseSeconds + SECONDS.LateSeconds
+		else SECONDS.PaySeconds
+	delay(wait, function()
+		send(desk, delay, mode, receipt)
+	end)
 end
-
 local function nextMode(state: State): Mode
 	local index = table.find(MODES, state.mode) or 0
 	state.mode = MODES[index % #MODES + 1]

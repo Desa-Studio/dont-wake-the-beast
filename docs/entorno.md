@@ -28,6 +28,7 @@ lugar nuevo».
 Un servidor del universo de pruebas monta los atajos de desarrollo (`Services/DevTools`): un
 escenario con un aviso que añade una bestia al perfil y un letrero con lo que tiene cada perfil.
 El universo de producción tiene que ser otro; `tools/arch` lo comprueba contra esta tabla.
+La experiencia de pruebas tiene que seguir privada: allí las compras de prueba son gratis y cualquier jugador cambia su modo para todo el servidor.
 
 La experiencia de pruebas se creó el 2026-12-12 desde Studio, a nombre del grupo. Los datos
 guardados se comparten por universo: las pruebas de guardado y las claves de Open Cloud apuntan

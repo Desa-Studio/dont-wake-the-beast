@@ -4,7 +4,9 @@
 
 -- The times of a trial purchase, in seconds.
 export type Purchases = {
-	-- From the request until its prompt closes.
+	-- From the request until it is paid, when its receipt comes, and until its prompt closes. Paid
+	-- comes first, as in Roblox: the prompt closes when the player presses OK.
+	read PaySeconds: number,
 	read CloseSeconds: number,
 	-- From the close until the receipt of a late one: longer than the escape window can last.
 	read LateSeconds: number,
@@ -83,7 +85,12 @@ local DevTools: DevToolsConfig = table.freeze({
 	PurchasesPromptText = "Purchases",
 	PurchasesPromptKey = Enum.KeyCode.T,
 	PurchasesPromptGamepadKey = Enum.KeyCode.ButtonR2,
-	Purchases = table.freeze({ CloseSeconds = 1.5, LateSeconds = 40, AheadSeconds = 5 }),
+	Purchases = table.freeze({
+		PaySeconds = 0.5,
+		CloseSeconds = 1.5,
+		LateSeconds = 40,
+		AheadSeconds = 5,
+	}),
 })
 
 return DevTools

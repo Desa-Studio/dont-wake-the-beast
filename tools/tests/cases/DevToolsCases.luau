@@ -62,8 +62,11 @@ end)
 local WIRED = "devTools = if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())\n"
 	.. "\t\tthen { stage = workspace }\n\t\telse nil,"
 
-local function mainOf(wiring: string): string
-	return `--!strict\nlocal deps = \{\n\t{wiring}\n}\n`
+local SIMULATED = "if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())\n"
+	.. "\tthen MarketplaceSim.new(live, delay)\n\telse nil"
+
+local function mainOf(wiring: string, trial: string?): string
+	return `--!strict\nlocal trial = {trial or SIMULATED}\nlocal deps = \{\n\t{wiring}\n}\n`
 end
 
 test("a Main that hands the shortcuts only by the rule is accepted", function()
@@ -83,6 +86,26 @@ test("a Main that hands the shortcuts any other way is reported", function()
 		local found = DevToolsGuard.checkWiring("Main", mainOf(wiring))
 		expectEqual(#found, 1, wiring)
 		expectEqual(found[1].rule, "dev-tools", "rule")
+	end
+end)
+
+test("a Main that builds the trial marketplace any other way is reported", function()
+	for _, trial in
+		{
+			"MarketplaceSim.new(live, delay)",
+			"if true then MarketplaceSim.new(live, delay) else nil",
+			"if isTrialServer then MarketplaceSim.new(live, delay) else nil",
+			(string.gsub(SIMULATED, "if Dev", "if not Dev")),
+			(string.gsub(SIMULATED, "IsStudio%(%)", "IsServer()")),
+			(string.gsub(SIMULATED, "%(%)%)", "()) or true")),
+			(string.gsub(SIMULATED, "else nil", "else MarketplaceSim.new(live, delay)")),
+			"nil -- no trial purchases here",
+		}
+	do
+		local found = DevToolsGuard.checkWiring("Main", mainOf(WIRED, trial))
+		expectEqual(#found, 1, trial)
+		expectEqual(found[1].rule, "dev-tools", "rule")
+		expectContains(found[1].message, "MarketplaceSim.new", "message")
 	end
 end)
 
