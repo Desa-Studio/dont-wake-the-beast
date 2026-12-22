@@ -18,7 +18,6 @@ type Creature = Creature.Creature
 
 -- A drawing that moves. `rest` is where each piece is at rest, from the creature's origin.
 type Drawing = {
-	model: Model,
 	creature: Creature,
 	pieces: { [string]: BasePart },
 	rest: { [string]: CFrame },
@@ -39,12 +38,15 @@ type Drawing = {
 	from: CreaturePose.Pose?,
 	blendLeft: number,
 	near: boolean,
-	-- What its parts last showed, so that they change only when it does.
-	showing: string,
+	-- Where its pivot is and how far from the camera, as the step last saw them.
+	pivot: CFrame,
+	distance: number,
+	-- The level and the clip its parts last showed, and whether its bubble did, so that they
+	-- change only when it does.
+	shownNear: boolean,
+	shownClip: string,
+	snoring: boolean,
 }
-
--- A drawing and how far from the camera it is.
-type Ordered = { drawing: Drawing, distance: number }
 
 local BUBBLE, ROOT = "Bubble", "Root"
 local SLEEP, AWAKE = "Sleep", "Awake"
@@ -53,7 +55,9 @@ local CreatureDrawings = {}
 
 local drawings: { [Model]: Drawing } = {}
 local seenOnly = CreatureTemplates.seenOnly
--- What moves in a frame and where to: the step fills them again every frame.
+-- The near drawings of a frame, and what moves in it and where to: the step fills them again
+-- every frame.
+local nearby: { Drawing } = {}
 local parts: { BasePart }, places: { CFrame } = {}, {}
 
 -- Templates are CreatureTemplates' to make and to know; peers of BeastView ask here.
@@ -61,24 +65,31 @@ CreatureDrawings.configure = CreatureTemplates.configure
 CreatureDrawings.load = CreatureTemplates.load
 CreatureDrawings.has = CreatureTemplates.has
 
--- Where the creature's origin is, on the ground: the drawing's pivot is the middle of the
--- server's body, `drop` studs over it.
-local function originOf(model: Model, drop: number): CFrame
-	return model:GetPivot() * CFrame.new(0, -drop, 0)
+-- Where the creature's origin is, on the ground: `pivot`, that of its drawing, is the middle of
+-- the server's body, `drop` studs over it.
+local function originOf(pivot: CFrame, drop: number): CFrame
+	return pivot * CFrame.new(0, -drop, 0)
 end
 
 local function show(part: BasePart, shown: boolean)
 	part.Transparency = if shown then 0 else 1
 end
 
+-- Shows or hides the snore bubble of `drawing`: the engine is told only when that changes.
+local function showBubble(drawing: Drawing, shown: boolean)
+	if drawing.snoring ~= shown then
+		drawing.snoring = shown
+		show(drawing.bubble, shown)
+	end
+end
+
 -- Shows the sleeping body of a near drawing that lies in it, the pieces of any other near one but
 -- those its clip hides, or the one far mesh of a far one: asleep or standing.
 local function showLevel(drawing: Drawing)
-	local key = `{drawing.near}{drawing.clip}`
-	if drawing.showing == key then
+	if drawing.shownNear == drawing.near and drawing.shownClip == drawing.clip then
 		return
 	end
-	drawing.showing = key
+	drawing.shownNear, drawing.shownClip = drawing.near, drawing.clip
 	local clip = drawing.creature.Clips[drawing.clip]
 	local hidden = if clip then clip.Hidden else {}
 	local lies = CreaturePose.lying(drawing.creature, drawing.clip) ~= nil
@@ -95,7 +106,7 @@ local function showLevel(drawing: Drawing)
 	show(drawing.farSleep, not drawing.near and asleep)
 	show(drawing.farStand, not drawing.near and not asleep)
 	if not drawing.near or not asleep then
-		show(drawing.bubble, false)
+		showBubble(drawing, false)
 	end
 end
 
@@ -178,7 +189,7 @@ function CreatureDrawings.build(
 	end
 	local model = emptyDrawing(name)
 	local drop = (bodyHeight or creature.Body.Y) / 2
-	local origin = originOf(model, drop)
+	local origin = originOf(model:GetPivot(), drop)
 	local asleep, asleepGlow = CreatureSleeper.build(model, creature, made, origin)
 	if asleep and not animated then
 		return model
@@ -188,7 +199,6 @@ function CreatureDrawings.build(
 	local farSleep, farStand, bubble = extrasOf(model, creature, made, origin)
 	if animated then
 		drawings[model] = {
-			model = model,
 			creature = creature,
 			pieces = pieces,
 			rest = rest,
@@ -205,7 +215,11 @@ function CreatureDrawings.build(
 			from = nil,
 			blendLeft = 0,
 			near = true,
-			showing = `true{SLEEP}`,
+			pivot = model:GetPivot(),
+			distance = 0,
+			shownNear = true,
+			shownClip = SLEEP,
+			snoring = false,
 		}
 		model.Destroying:Once(function()
 			drawings[model] = nil
@@ -264,7 +278,7 @@ end
 -- Draws the snore bubble of `drawing` with `radius` over the snout, which is at `at` in the world;
 -- without a place there is no bubble.
 local function blow(drawing: Drawing, radius: number, at: Vector3?)
-	show(drawing.bubble, at ~= nil)
+	showBubble(drawing, at ~= nil)
 	if at then
 		drawing.bubble.Size = Vector3.one * (2 * radius)
 		send(drawing.bubble, CFrame.new(at + Vector3.new(0, CreatureView.BubbleLift * radius, 0)))
@@ -280,7 +294,7 @@ local function animate(drawing: Drawing, seconds: number)
 	if clip and not clip.Loop and drawing.after and drawing.seconds >= clip.Seconds then
 		change(drawing, drawing.after, nil)
 	end
-	local origin = originOf(drawing.model, drawing.drop)
+	local origin = originOf(drawing.pivot, drawing.drop)
 	local lying = CreaturePose.lying(creature, drawing.clip)
 	if lying then
 		blow(drawing, CreatureSleeper.breathe(drawing, lying, origin, send))
@@ -302,40 +316,45 @@ local function animate(drawing: Drawing, seconds: number)
 	blow(drawing, radius, if radius > 0 then origin * snout * creature.Snout else nil)
 end
 
+local function nearestFirst(a: Drawing, b: Drawing): boolean
+	return a.distance < b.distance
+end
+
 -- The one loop of the module, every frame: picks each drawing's level by how far it is from
 -- `camera`, and moves the nearest ones, all in one call to the engine.
 function CreatureDrawings.step(seconds: number, camera: Vector3?)
-	if next(drawings) == nil then
-		return
-	end
-	local order: { Ordered } = {}
 	for model, drawing in drawings do
-		local distance = if camera then (camera - model:GetPivot().Position).Magnitude else 0
-		table.insert(order, { drawing = drawing, distance = distance })
-	end
-	table.sort(order, function(a: Ordered, b: Ordered)
-		return a.distance < b.distance
-	end)
-	local allowed = CreatureTemplates.maxAnimated()
-	for _, entry in order do
-		local drawing = entry.drawing
-		if entry.distance > CreatureView.SwitchStuds + CreatureView.SwitchMargin then
+		local pivot = model:GetPivot()
+		local distance = if camera then (camera - pivot.Position).Magnitude else 0
+		drawing.pivot, drawing.distance = pivot, distance
+		if distance > CreatureView.SwitchStuds + CreatureView.SwitchMargin then
 			drawing.near = false
-		elseif entry.distance < CreatureView.SwitchStuds - CreatureView.SwitchMargin then
+		elseif distance < CreatureView.SwitchStuds - CreatureView.SwitchMargin then
 			drawing.near = true
 		end
-		if drawing.near and allowed > 0 then
-			allowed -= 1
+		if drawing.near then
+			table.insert(nearby, drawing)
+		else
+			showLevel(drawing)
+		end
+	end
+	local allowed = CreatureTemplates.maxAnimated()
+	if #nearby > allowed then
+		table.sort(nearby, nearestFirst)
+	end
+	for place, drawing in nearby do
+		if place <= allowed then
 			animate(drawing, seconds)
 		end
 		showLevel(drawing)
 	end
 	if #parts > 0 then
 		Workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
-		-- Emptied now, not at the next step: they would keep parts that are destroyed meanwhile.
-		table.clear(parts)
-		table.clear(places)
 	end
+	-- Emptied now, not at the next step: they would keep what is destroyed meanwhile.
+	table.clear(nearby)
+	table.clear(parts)
+	table.clear(places)
 end
 
 return CreatureDrawings

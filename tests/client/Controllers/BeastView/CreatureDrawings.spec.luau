@@ -228,6 +228,55 @@ describe("CreatureDrawings movement", function()
 	end)
 end)
 
+describe("CreatureDrawings from one frame to the next", function()
+	it("moves whichever is nearest in each frame, however many were built before it", function()
+		boot(2)
+		local studs = { 50, 40, 30, 20, 10 }
+		local built, heads = {}, {}
+		for index, far in studs do
+			built[index] = drawn(far)
+		end
+		-- Which drawings turned their head in a step of half a second seen from `camera`.
+		local function moved(camera: Vector3): { boolean }
+			for index, drawing in built do
+				heads[index] = part(drawing, "Head").CFrame
+			end
+			CreatureDrawings.step(0.5, camera)
+			local turned = {}
+			for index, drawing in built do
+				local now = part(drawing, "Head").CFrame.LookVector
+				turned[index] = not now:FuzzyEq(heads[index].LookVector, 1e-3)
+			end
+			return turned
+		end
+		expect(moved(HERE)).toEqual({ false, false, false, true, true })
+		expect(moved(HERE - Vector3.new(0, 0, 60))).toEqual({ true, true, false, false, false })
+	end)
+
+	it("does not move a drawing that was released after it moved", function()
+		boot()
+		local kept, released = drawn(20), drawn(10)
+		CreatureDrawings.step(FRAME, HERE)
+		CreatureDrawings.release(released)
+		local still, before = part(released, "Head").CFrame, part(kept, "Head").CFrame
+		CreatureDrawings.step(0.5, HERE)
+		expect(part(released, "Head").CFrame).toBe(still)
+		expect(part(kept, "Head").CFrame.LookVector:FuzzyEq(before.LookVector, 1e-3)).toBe(false)
+	end)
+
+	it("hides the snore bubble of a drawing left far away, and blows it again near", function()
+		boot()
+		local drawing = drawn(10)
+		local bubble = part(drawing, "Bubble")
+		CreatureDrawings.step(0.5, HERE)
+		expect(bubble.Transparency).toBe(0)
+		CreatureDrawings.step(FRAME, HERE + Vector3.new(0, 0, 200))
+		expect(bubble.Transparency).toBe(1)
+		CreatureDrawings.step(FRAME, HERE)
+		expect(bubble.Transparency).toBe(0)
+	end)
+end)
+
 describe("CreatureDrawings clips", function()
 	it("hides what the clip hides", function()
 		boot()
