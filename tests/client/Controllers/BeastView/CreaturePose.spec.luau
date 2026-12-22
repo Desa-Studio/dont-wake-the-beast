@@ -145,6 +145,29 @@ describe("CreaturePose.swell", function()
 	end)
 end)
 
+describe("CreaturePose.growth", function()
+	it("grows a body more in height than in width, and back to its size at rest", function()
+		expect(CreaturePose.growth(BREATH, 0):FuzzyEq(Vector3.one, 1e-6)).toBe(true)
+		local top = Vector3.new(1.015, 1.025, 1.015)
+		expect(CreaturePose.growth(BREATH, 1.6):FuzzyEq(top, 1e-6)).toBe(true)
+	end)
+end)
+
+describe("CreaturePose.grown", function()
+	it("moves a point away from the ground under the middle of the body", function()
+		-- The body is off the creature's origin: it grows about (1, 0, -2).
+		local lying = table.clone(ASLEEP) :: any
+		lying.Offset = Vector3.new(1, 0.5, -2)
+		local growth = Vector3.new(2, 3, 2)
+		local function at(x: number, y: number, z: number): Vector3
+			return CreaturePose.grown(lying, Vector3.new(x, y, z), growth)
+		end
+		expect(at(1, 0, -2)).toEqual(Vector3.new(1, 0, -2))
+		expect(at(1, 0.5, -2)).toEqual(Vector3.new(1, 1.5, -2))
+		expect(at(2, 1, -4)).toEqual(Vector3.new(3, 3, -6))
+	end)
+end)
+
 describe("CreaturePose.snore", function()
 	it("grows the bubble while it breathes out and bursts it", function()
 		expect(CreaturePose.snore(BREATH, 0.8)).toBe(0)

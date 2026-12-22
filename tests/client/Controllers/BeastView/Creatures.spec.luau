@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
+local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -21,7 +22,7 @@ local ctx: ClientContext.ClientContext
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
-	harness.creatures = { meadow_common = FakeCreature }
+	harness.creatures = { meadow_common = FakeCreature, meadow_uncommon = FakeSleeper }
 	ctx = ClientHarness.boot(harness)
 	task.wait()
 end)
@@ -75,5 +76,12 @@ describe("BeastView with creatures", function()
 		-- With a mutation it is the blocks, which have no far mesh.
 		local mutated = ctx.BeastView.buildDrawing("carried", "meadow_common", "Golden")
 		expect(mutated:FindFirstChild("FarSleep")).toBeNil()
+	end)
+
+	it("hands the arms the sleeping body of a creature that has one", function()
+		local drawing = ctx.BeastView.buildDrawing("carried", "meadow_uncommon", nil)
+		local body = assert(drawing:FindFirstChild("SleepBody"), "no sleeping body") :: BasePart
+		expect(body.Transparency).toBe(0)
+		expect(drawing:FindFirstChild("Head")).toBeNil()
 	end)
 end)

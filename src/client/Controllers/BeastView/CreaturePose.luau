@@ -135,6 +135,21 @@ function CreaturePose.swell(breath: Creature.Breath, seconds: number): number
 	return (1 + math.cos(math.pi * out)) / 2
 end
 
+-- How many times its size at rest a sleeping body is `seconds` into its breath, along each axis.
+function CreaturePose.growth(breath: Creature.Breath, seconds: number): Vector3
+	local swollen = CreaturePose.swell(breath, seconds)
+	local wider = 1 + breath.Wider * swollen
+	return Vector3.new(wider, 1 + breath.Taller * swollen, wider)
+end
+
+-- Where a point of a sleeping body that is at `point` at rest, from the creature's origin, is once
+-- the body has grown by `growth`: it grows about the ground under the middle of its box, so that
+-- it keeps resting there.
+function CreaturePose.grown(asleep: Creature.Asleep, point: Vector3, growth: Vector3): Vector3
+	local about = Vector3.new(asleep.Offset.X, 0, asleep.Offset.Z)
+	return about + (point - about) * growth
+end
+
 -- The radius of the snore bubble of a sleeping body `seconds` into its breath: it grows as the
 -- creature breathes out, and bursts, as `snore` of creatures/gen/clips.py.
 function CreaturePose.snore(breath: Creature.Breath, seconds: number): number
