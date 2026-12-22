@@ -1085,8 +1085,9 @@ Escape.ended(session: Session): ()                               -- the trip end
   R001-T084; los tres en teléfono, pendientes (precondición 5)
 
 **Archivos:** crear `Rules/TutorialRules.luau`, `tests/shared/Rules/TutorialRules.spec.luau`,
-`tests/server/CrossCutting/{Tutorial,TutorialGoals}.spec.luau`; llenar
-`CrossCutting/Tutorial.luau`; ajustar `Config/Tutorial.luau`.
+`tests/server/CrossCutting/{Tutorial,TutorialGoals,TutorialStart}.spec.luau` y
+`tests/server/CrossCutting/TutorialSteps.luau` (pasos compartidos); llenar `CrossCutting/Tutorial.luau`.
+`Config/Tutorial.luau` no cambia.
 
 **Interfaces:**
 
@@ -1103,21 +1104,22 @@ TutorialRules.trainSpeed(): number   -- gainPerSecond(0, 1, false, false) × Tra
 
 | Cumplidos | Hecho que avanza | Lo oye en | Meta sin carga / con carga | Adónde señala |
 |---|---|---|---|---|
-| 0 | `captured` | `Trip.BeastLoaded` | `capture` | La `Common` dormida más cercana |
+| 0 | `captured` | `Trip.BeastLoaded` | `capture` | La `Common` dormida con el camino más corto a su zona |
 | 1 | `delivered` | `Trip.BeastDelivered` | `capture` / `deliver` | Igual / su zona de entrega |
 | 2 | `collected` | `Pen.Collected` | `collect` | Su placa |
 | 3 | `trained` | `speedOf ≥ trainSpeed()` | `train` | Su caminadora |
-| 4 | `rare` | `Trip.BeastDelivered` de `Rare` o mejor | `rare` / `bring` | La `Snorehorn` dormida más cercana / su zona |
+| 4 | `rare` | `Trip.BeastDelivered` de `Rare` o mejor | `rare` / `bring` | La `Snorehorn` dormida con el camino más corto a su zona / su zona |
 | 5 | `upgraded` | `Upgrades.UpgradeBought` | `upgrade` | nil: la mejora es del panel |
 
 - Empieza con el perfil listo **y** `whenConnected`; entonces, con 0 cumplidos, `StepDone(session, 0)`.
   Un hecho ocurrido antes no se pierde: al empezar se mira la carga y se aplica `settle`.
 - Un bucle cada `CheckSeconds` sobre las sesiones con el tutorial sin acabar: `settle`, meta y destino;
-  publica solo si cambian. La bestia señalada se mantiene mientras siga `Sleeping`.
+  publica solo si cambian. La bestia señalada se mantiene mientras siga `Sleeping`; la siguiente es la
+  más cercana a la zona de entrega, no al jugador: lo que vacía la barra es el camino a casa.
 - Con menos de 2 cumplidos y una `Common` cargada, `Trip.setEscapeProtection(session, true)`.
 - Cada paso cumplido escribe `profile.tutorialStep`, pide `saveSoon` y dispara `StepDone`. Si `settle`
   salta varios, `StepDone` se dispara **una vez por paso y en orden**: sin eso el embudo tendría huecos.
-- Sin parcela, la meta va sin `at`. Un error en una sesión se cuenta y no para a las demás.
+- Sin parcela, o sin ninguna bestia dormida de esa especie, la meta va sin `at`. Un error en una sesión se cuenta y no para a las demás.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `TutorialRules.spec`: `it("moves only with the fact of its step")` (los seis hechos contra los siete
