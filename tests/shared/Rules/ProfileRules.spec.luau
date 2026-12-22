@@ -6,33 +6,47 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
 local profileV4 = require(ReplicatedStorage.Tests.fixtures.ProfileV4)
+local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 describe("ProfileRules.template", function()
-	it("template is version 5 with nothing bought and the tutorial to do", function()
-		expect(ProfileRules.CURRENT_VERSION).toBe(5)
-		expect(ProfileRules.template()).toEqual({
-			version = 5,
-			createdAt = 0,
-			beasts = {},
-			coins = 0,
-			uncollected = 0,
-			settledAt = 0,
-			upgrades = { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
-			speed = 0,
-			rebirths = 0,
-			drinkUntil = 0,
-			biomes = {},
-			cartBroken = false,
-			speedStep = 0,
-			secondChances = 0,
-			tutorialStep = 0,
-			purchaseIds = {},
-		})
-	end)
+	it(
+		"template is version 6 with nothing bought, nothing collected and the tutorial to do",
+		function()
+			expect(ProfileRules.CURRENT_VERSION).toBe(6)
+			expect(ProfileRules.template()).toEqual({
+				version = 6,
+				createdAt = 0,
+				beasts = {},
+				coins = 0,
+				uncollected = 0,
+				settledAt = 0,
+				upgrades = {
+					Pen = 0,
+					Feeder = 0,
+					CalmKit = 0,
+					SoftGrip = 0,
+					Cage = 0,
+					Suspension = 0,
+				},
+				speed = 0,
+				rebirths = 0,
+				drinkUntil = 0,
+				biomes = {},
+				cartBroken = false,
+				speedStep = 0,
+				secondChances = 0,
+				tutorialStep = 0,
+				purchaseIds = {},
+				collection = {},
+				collectionClaimed = {},
+				settings = { sound = true, music = true, effects = "Auto" },
+			})
+		end
+	)
 
 	it(
 		"returns a new table on every call, so one profile never shares beasts with another",
@@ -53,7 +67,7 @@ describe("ProfileRules.migrate", function()
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.createdAt).toBe(0)
-		expect(profile.version).toBe(5)
+		expect(profile.version).toBe(6)
 		expect(profile.beasts).toEqual(profileV4().beasts)
 	end)
 
@@ -144,9 +158,9 @@ describe("ProfileRules.migrate when it fails halfway", function()
 	end)
 
 	it("leaves the table as it came when a migration throws after changing it", function()
-		local saved = profileV4()
+		local saved = profileV5()
 		local migrations: ProfileRules.Migrations = {
-			[4] = function(old)
+			[5] = function(old)
 				old.beasts[1].species = "converted"
 				old.pens = {}
 				error("unexpected data in the second beast")
@@ -156,17 +170,17 @@ describe("ProfileRules.migrate when it fails halfway", function()
 		expect(function()
 			ProfileRules.migrate(saved, migrations)
 		end).toThrow("unexpected data in the second beast")
-		-- Still version 4 and with nothing converted: the next load runs the step from the start.
-		expect(saved).toEqual(profileV4())
+		-- Still version 5 and with nothing converted: the next load runs the step from the start.
+		expect(saved).toEqual(profileV5())
 	end)
 end)
 
 describe("ProfileRules.migrate with a migration to run", function()
 	it("returns what the migration made, in the table it was given", function()
-		local saved = profileV4()
+		local saved = profileV5()
 		saved.legacyCoins = 12
 		local migrations: ProfileRules.Migrations = {
-			[4] = function(old)
+			[5] = function(old)
 				old.legacyCoins = nil
 				old.beasts = { old.beasts[2] }
 			end,
@@ -176,7 +190,7 @@ describe("ProfileRules.migrate with a migration to run", function()
 
 		-- The same table, because it is the one the store saves; a field the step dropped is gone.
 		expect(profile).toBe(saved)
-		-- The fields of version 5 that the step did not set come from the template.
+		-- The fields of version 6 that the step did not set come from the template.
 		local expected = ProfileRules.template()
 		expected.createdAt = 1765497600
 		expected.beasts = { { species = "meadow_common", mutation = "Golden" } }
@@ -190,6 +204,10 @@ describe("ProfileRules.migrate with a migration to run", function()
 		expected.drinkUntil = 1765501500
 		expected.biomes = { "Swamp" }
 		expected.cartBroken = true
+		expected.speedStep = 1
+		expected.secondChances = 1
+		expected.tutorialStep = 6
+		expected.purchaseIds = { "receipt-1", "receipt-2" }
 		expect(saved).toEqual(expected)
 	end)
 end)

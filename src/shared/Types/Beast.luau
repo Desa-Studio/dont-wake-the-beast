@@ -17,6 +17,9 @@ export type Species = {
 -- A rare variant a beast may spawn with; it multiplies the coins the beast gives (decision D67).
 export type Mutation = "Golden" | "Crystal" | "Shadow"
 
+-- How big a beast is; a normal one has no size (decision D96).
+export type Size = "Small" | "Large"
+
 export type State = "Sleeping" | "Carried" | "Loose" | "Penned" | "Gone"
 
 export type Event =
@@ -34,6 +37,7 @@ export type Record = {
 	id: string,
 	species: string,
 	mutation: Mutation?,
+	size: Size?,
 	state: State,
 	position: Vector3,
 	-- The UserId of the player whose arms the beast is in; only while it is Carried.
@@ -58,4 +62,8 @@ table.freeze(Rarities)
 local Mutations: { Mutation } = { "Golden", "Crystal", "Shadow" }
 table.freeze(Mutations)
 
-return { Rarities = Rarities, Mutations = Mutations }
+-- Every size but the normal one, from the smallest to the largest.
+local Sizes: { Size } = { "Small", "Large" }
+table.freeze(Sizes)
+
+return { Rarities = Rarities, Mutations = Mutations, Sizes = Sizes }

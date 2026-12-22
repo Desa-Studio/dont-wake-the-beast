@@ -1,13 +1,16 @@
 --!strict
 -- Profile: the saved data of one player. Its template and migrations live in Rules/ProfileRules.
+local Beast = require(script.Parent.Beast)
+local Collection = require(script.Parent.Collection)
 local Economy = require(script.Parent.Economy)
+local Settings = require(script.Parent.Settings)
 
 export type Profile = {
 	version: number,
 	createdAt: number,
 	-- The pen. Saved data, so `mutation` is whatever was written until ProfileRules.validate
-	-- (R001-T039) checks it on load.
-	beasts: { { species: string, mutation: string? } },
+	-- (R001-T039) checks it on load; a `size` the game does not have is taken off there.
+	beasts: { { species: string, mutation: string?, read size: Beast.Size? } },
 	-- The balance, always a whole number of 0 or more.
 	coins: number,
 	-- The coins the pen had made and nobody collected when it was last settled, at `settledAt`.
@@ -33,6 +36,12 @@ export type Profile = {
 	tutorialStep: number,
 	-- The PurchaseId of the latest receipts granted, the oldest first (decision D86).
 	purchaseIds: { string },
+	-- Every species and mutation the player delivered (decision D95); a species that this server does
+	-- not have stays.
+	collection: Collection.Obtained,
+	-- The biomes whose reward the player collected.
+	collectionClaimed: { [string]: boolean },
+	settings: Settings.Settings,
 }
 
 return {}

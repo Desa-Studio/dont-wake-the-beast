@@ -4,6 +4,7 @@
 local Beast = require(script.Parent.Parent.Parent.Types.Beast)
 local Biome = require(script.Parent.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Parent.Types.Economy)
+local Settings = require(script.Parent.Parent.Parent.Types.Settings)
 local Shop = require(script.Parent.Parent.Parent.Types.Shop)
 local EconomyConfig = require(script.Parent.Parent.Parent.Config.Economy)
 local Schema = require(script.Parent.Schema)
@@ -17,11 +18,13 @@ export type Action = {
 	read mutating: boolean,
 }
 
--- A beast of the pen as the client names it: the species and the mutation guard the index, and
--- a handler reads `mutation` back as a Beast.Mutation once this check accepted it (decision D66).
+-- A beast of the pen as the client names it: the species, the mutation and the size guard the
+-- index, and a handler reads `mutation` and `size` back as their types once these checks accepted
+-- them (decisions D66 and D96).
 local species = Schema.id()
 -- Reason: Schema.enum takes plain strings; these lists hold only string literals.
 local mutation = Schema.optional(Schema.enum(Beast.Mutations :: { string }))
+local size = Schema.optional(Schema.enum(Beast.Sizes :: { string }))
 
 -- Every biome but the first, which is always open: those a player may ask to open.
 local BUYABLE_BIOMES: { string } = table.clone(Biome.Names :: { string })
@@ -58,6 +61,7 @@ local Actions: { [string]: Action } = {
 			index = Schema.int(1, EconomyConfig.PenMax),
 			species = species,
 			mutation = mutation,
+			size = size,
 		},
 		rate = { 4, 2 },
 		mutating = true,
@@ -69,6 +73,7 @@ local Actions: { [string]: Action } = {
 			index = Schema.int(0, EconomyConfig.PenMax),
 			species = species,
 			mutation = mutation,
+			size = size,
 		},
 		rate = { 4, 2 },
 		mutating = true,
@@ -109,6 +114,25 @@ local Actions: { [string]: Action } = {
 	},
 	-- The same for a Second Chance, while the escape window is open (decision D89).
 	SecondChanceRequest = { args = {}, rate = { 3, 3 }, mutating = true },
+	-- Asks for the coins of a biome whose four species were delivered, once in a lifetime (decision
+	-- D95); the server works out how many.
+	ClaimCollectionReward = {
+		-- Reason: Schema.enum takes plain strings; this list holds only string literals.
+		args = { biome = Schema.enum(Biome.Names :: { string }) },
+		rate = { 3, 3 },
+		mutating = true,
+	},
+	-- Saves the three settings, always sent together (decision D98).
+	SetSettings = {
+		args = {
+			sound = Schema.bool(),
+			music = Schema.bool(),
+			-- Reason: as in ClaimCollectionReward.
+			effects = Schema.enum(Settings.EffectsChoices :: { string }),
+		},
+		rate = { 5, 5 },
+		mutating = true,
+	},
 	-- There is no TutorialAdvance: the server sees each step done itself (decision D90).
 	-- There is no CollectCoins: the server sees a player on their plate itself (decision D62).
 }

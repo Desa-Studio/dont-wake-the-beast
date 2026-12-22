@@ -1,6 +1,7 @@
 --!strict
 -- Tests for Persistence with a profile an older version of the game saved: it loads migrated to
--- the current version, and the store keeps the migrated profile (decisions D64, D74, D79 and D92).
+-- the current version, and the store keeps the migrated profile (decisions D64, D74, D79, D92
+-- and D97).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -15,6 +16,7 @@ local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
 local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
 local profileV3 = require(ReplicatedStorage.Tests.fixtures.ProfileV3)
+local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -54,12 +56,12 @@ local function load(userId: number, saved: Saved)
 end
 
 describe("Persistence with a version 1 profile", function()
-	it("loads it as version 5 with the same beasts, and saves it so on the way out", function()
+	it("loads it as version 6 with the same beasts, and saves it so on the way out", function()
 		local player, session, store, players = load(104, profileV1())
 
 		expect(session.state).toBe("ready")
 		local migrated = ProfileRules.migrate(profileV1())
-		expect(migrated.version).toBe(5)
+		expect(migrated.version).toBe(6)
 		expect(migrated.beasts).toEqual(profileV1().beasts)
 		expect(session.profile).toEqual(migrated)
 		players:leave(player)
@@ -68,12 +70,12 @@ describe("Persistence with a version 1 profile", function()
 end)
 
 describe("Persistence with a version 2 profile", function()
-	it("loads it as version 5 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 6 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(105, profileV2())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV2()
-		expected.version = 5
+		expected.version = 6
 		expected.speed = 0
 		expected.rebirths = 0
 		expected.drinkUntil = 0
@@ -83,6 +85,9 @@ describe("Persistence with a version 2 profile", function()
 		expected.secondChances = 0
 		expected.tutorialStep = 6
 		expected.purchaseIds = {}
+		expected.collection = { meadow_common = { Normal = true, Golden = true } }
+		expected.collectionClaimed = {}
+		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_105")).toEqual(expected)
@@ -90,20 +95,39 @@ describe("Persistence with a version 2 profile", function()
 end)
 
 describe("Persistence with a version 3 profile", function()
-	it("loads it as version 5 with every field it had, and saves it so on the way out", function()
+	it("loads it as version 6 with every field it had, and saves it so on the way out", function()
 		local player, session, store, players = load(106, profileV3())
 
 		expect(session.state).toBe("ready")
 		local expected = profileV3()
-		expected.version = 5
+		expected.version = 6
 		expected.biomes = {}
 		expected.cartBroken = false
 		expected.speedStep = 0
 		expected.secondChances = 0
 		expected.tutorialStep = 6
 		expected.purchaseIds = {}
+		expected.collection = { meadow_common = { Normal = true, Golden = true } }
+		expected.collectionClaimed = {}
+		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_106")).toEqual(expected)
+	end)
+end)
+
+describe("Persistence with a version 5 profile", function()
+	it("loads it as version 6 with every field it had, and saves it so on the way out", function()
+		local player, session, store, players = load(107, profileV5())
+
+		expect(session.state).toBe("ready")
+		local expected = profileV5()
+		expected.version = 6
+		expected.collection = { meadow_common = { Normal = true, Golden = true } }
+		expected.collectionClaimed = {}
+		expected.settings = { sound = true, music = true, effects = "Auto" }
+		expect(session.profile).toEqual(expected)
+		players:leave(player)
+		expect(store:saved("Player_107")).toEqual(expected)
 	end)
 end)

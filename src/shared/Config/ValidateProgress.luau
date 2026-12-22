@@ -5,6 +5,7 @@
 local Rebirth = require(script.Parent.Rebirth)
 local Treadmill = require(script.Parent.Treadmill)
 local TreadmillLooks = require(script.Parent.TreadmillLooks)
+local ValidateFinish = require(script.Parent.ValidateFinish)
 local ValidateShop = require(script.Parent.ValidateShop)
 
 -- The steps of the shop's ladder, from the spec. Written here on purpose, not read from
@@ -185,12 +186,13 @@ function ValidateProgress.treadmillLooks(looks: TreadmillLooks.TreadmillLooksCon
 end
 
 -- Returns every problem of the game's own treadmill, its looks, the rebirths and what ValidateShop
--- checks, or an empty list.
+-- and ValidateFinish check, or an empty list.
 function ValidateProgress.all(): { string }
 	local problems = ValidateProgress.treadmill(Treadmill)
 	append(problems, ValidateProgress.rebirth(Rebirth, Treadmill))
 	append(problems, ValidateProgress.treadmillLooks(TreadmillLooks))
 	append(problems, ValidateShop.all())
+	append(problems, ValidateFinish.all())
 	return problems
 end
 

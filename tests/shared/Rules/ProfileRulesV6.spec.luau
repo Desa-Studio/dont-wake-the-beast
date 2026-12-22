@@ -1,0 +1,317 @@
+--!strict
+-- Tests for version 6 of the profile (decision D97): the collection, its rewards, the settings and
+-- the size of each beast. What comes broken in those four is mended and never keeps a player out;
+-- coins, beasts and purchases stay strict.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
+local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
+local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
+local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
+local profileV6 = require(ReplicatedStorage.Tests.fixtures.ProfileV6)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+-- Reason: saved data is plain tables, whatever the Profile type says today.
+type Saved = { [string]: any }
+
+local DEFAULTS = { sound = true, music = true, effects = "Auto" }
+-- What the beasts of ProfileV5 leave in the collection.
+local FROM_V5 = { meadow_common = { Normal = true, Golden = true } }
+
+-- The version 6 fixture with `value` in `field`.
+local function broken(field: string, value: unknown): Saved
+	local saved = profileV6()
+	saved[field] = value
+	return saved
+end
+
+-- Expects `saved`, broken in `field` alone, to load with `mended` there and all the rest as it was.
+local function expectMended(field: string, saved: Saved, mended: unknown)
+	local profile = ProfileRules.migrate(saved)
+	expect(profile).toEqual(broken(field, mended))
+end
+
+describe("ProfileRules.migrate from version 5", function()
+	it("brings a version 5 profile to version 6", function()
+		local expected = profileV5()
+		expected.version = 6
+		expected.collection = FROM_V5
+		expected.collectionClaimed = {}
+		expected.settings = DEFAULTS
+
+		local profile, mended = ProfileRules.migrate(profileV5())
+
+		expect(profile).toEqual(expected)
+		expect(mended).toEqual({})
+	end)
+
+	it("fills the collection from the beasts in the pen", function()
+		local saved = profileV5()
+		saved.beasts = {
+			{ species = "meadow_common" },
+			{ species = "meadow_common" },
+			{ species = "meadow_common", mutation = "Golden" },
+			{ species = "swamp_rare" },
+		}
+
+		expect(ProfileRules.migrate(saved).collection).toEqual({
+			meadow_common = { Normal = true, Golden = true },
+			swamp_rare = { Normal = true },
+		})
+	end)
+
+	it("takes a full pen of thirty", function()
+		local species = { "meadow_common", "meadow_rare", "swamp_epic" }
+		local saved, beasts = profileV5(), {}
+		for index = 1, 30 do
+			table.insert(beasts, { species = species[index % 3 + 1] })
+		end
+		saved.beasts = beasts
+
+		local profile = ProfileRules.migrate(saved)
+
+		expect(#profile.beasts).toBe(30)
+		expect(profile.beasts[30].species).toBe("meadow_common")
+		expect(profile.collection).toEqual({
+			meadow_common = { Normal = true },
+			meadow_rare = { Normal = true },
+			swamp_epic = { Normal = true },
+		})
+	end)
+end)
+
+describe("ProfileRules.migrate from version 5 with odd data", function()
+	it("changes nothing when it runs twice", function()
+		local once = profileV6()
+		once.version = 5
+
+		expect((ProfileRules.migrate(once))).toEqual(profileV6())
+	end)
+
+	it("names a broken beast instead of failing on it while it fills the collection", function()
+		-- Reason: the cases mix the types a broken save could hold.
+		local cases: { any } = {
+			{ beast = "x", says = "not a beast" },
+			{ beast = { mutation = "Golden" }, says = "no species" },
+			{ beast = { species = 7 }, says = "no species" },
+			{ beast = { species = "meadow_common", mutation = 7 }, says = "unknown mutation" },
+			{ beast = { species = "meadow_common", mutation = {} }, says = "unknown mutation" },
+		}
+		for _, case in cases do
+			local saved = profileV5()
+			saved.beasts[2] = case.beast
+
+			expect(function()
+				ProfileRules.migrate(saved)
+			end).toThrow(case.says)
+			expect(saved.version).toBe(5)
+		end
+	end)
+end)
+
+describe("ProfileRules.migrate from version 6", function()
+	it("returns a version 6 profile as it was saved, with nothing to mend", function()
+		local profile, mended = ProfileRules.migrate(profileV6())
+
+		expect(profile).toEqual(profileV6())
+		expect(mended).toEqual({})
+	end)
+
+	it("lets in a profile that noted a species the game no longer has", function()
+		local saved = profileV6()
+		saved.collection.meadow_dragon = { Normal = true, Rainbow = true }
+		local expected = table.clone(saved.collection)
+
+		local profile, mended = ProfileRules.migrate(saved)
+
+		expect(profile.collection).toEqual(expected)
+		expect(mended).toEqual({})
+	end)
+
+	it("fills a setting that is missing without calling it broken", function()
+		local profile, mended = ProfileRules.migrate(broken("settings", { music = false }))
+
+		expect(profile.settings).toEqual({ sound = true, music = false, effects = "Auto" })
+		expect(mended).toEqual({})
+	end)
+end)
+
+describe("ProfileRules.migrate with broken settings", function()
+	it("mends settings that make no sense", function()
+		local settings = { sound = false, music = "loud", effects = "Ultra" }
+
+		expectMended(
+			"settings",
+			broken("settings", settings),
+			{ sound = false, music = true, effects = "Auto" }
+		)
+	end)
+
+	it("lets in a player whose settings are not a table", function()
+		-- Reason: the cases mix the types a broken save could hold.
+		for _, settings in { "x", 5, false } :: { any } do
+			expectMended("settings", broken("settings", settings), DEFAULTS)
+		end
+	end)
+end)
+
+describe("ProfileRules.migrate with a broken collection", function()
+	it("lets in a player whose collection is not a table", function()
+		for _, field in { "collection", "collectionClaimed" } do
+			-- Reason: the cases mix the types a broken save could hold.
+			for _, value in { 5, "x", true } :: { any } do
+				expectMended(field, broken(field, value), {})
+			end
+		end
+	end)
+
+	it("drops only the broken entry of a collection", function()
+		local collection = { meadow_common = true, meadow_rare = { Normal = true } }
+
+		expectMended(
+			"collection",
+			broken("collection", collection),
+			{ meadow_rare = { Normal = true } }
+		)
+	end)
+
+	it("drops only the broken form of a species, and the species once it has none", function()
+		-- Reason: the forms mix the types a broken save could hold.
+		local collection: { [any]: any } = {
+			meadow_common = { Normal = true, Golden = 1, Shadow = false },
+			meadow_rare = { Normal = "yes" },
+			swamp_rare = {},
+			swamp_epic = { true },
+		}
+
+		expectMended(
+			"collection",
+			broken("collection", collection),
+			{ meadow_common = { Normal = true } }
+		)
+	end)
+
+	it("drops only the broken reward", function()
+		-- Reason: the rewards mix the types a broken save could hold.
+		local claimed: { [any]: any } = { Meadow = true, Swamp = 1, Canyon = false }
+
+		expectMended("collectionClaimed", broken("collectionClaimed", claimed), { Meadow = true })
+		expectMended("collectionClaimed", broken("collectionClaimed", { true }), {})
+	end)
+end)
+
+describe("ProfileRules.migrate with a broken size", function()
+	it("takes a beast with an unknown size as a normal one", function()
+		-- Reason: the cases mix the types a broken save could hold.
+		for _, size in { "Huge", "large", 2, true, {} } :: { any } do
+			local saved = profileV6()
+			saved.beasts[2].size = size
+
+			local profile, mended = ProfileRules.migrate(saved)
+
+			expect(profile).toEqual(profileV6())
+			expect(mended).toEqual({ "beasts[2].size" })
+		end
+	end)
+
+	it("keeps the sizes the game has", function()
+		local saved = profileV6()
+		saved.beasts[1].size = "Small"
+
+		local beasts = ProfileRules.migrate(saved).beasts
+
+		expect(beasts[1].size).toBe("Small")
+		expect(beasts[2].size).toBeNil()
+		expect(beasts[3].size).toBe("Large")
+	end)
+end)
+
+describe("ProfileRules.migrate when it mends", function()
+	it("names what it mended", function()
+		local saved = profileV6()
+		saved.settings = { sound = 1, music = true, effects = "Ultra" }
+		saved.collection.meadow_common = true
+		saved.collection.swamp_rare.Golden = 1
+		saved.collectionClaimed = 5
+		saved.beasts[3].size = "Huge"
+
+		local _, mended = ProfileRules.migrate(saved)
+
+		table.sort(mended)
+		expect(mended).toEqual({
+			"beasts[3].size",
+			"collection.meadow_common",
+			"collection.swamp_rare.Golden",
+			"collectionClaimed",
+			"settings.effects",
+			"settings.sound",
+		})
+	end)
+
+	it("mends a broken field that a version 5 profile already had", function()
+		local saved = profileV5()
+		saved.settings = "x"
+		saved.collection = 5
+
+		local profile, mended = ProfileRules.migrate(saved)
+
+		expect(profile.settings).toEqual(DEFAULTS)
+		expect(profile.collection).toEqual({})
+		expect(#mended).toBe(2)
+	end)
+end)
+
+describe("ProfileRules.migrate with a broken field that is strict", function()
+	it("still refuses broken coins", function()
+		-- Reason: each case breaks one strict field, whatever its type.
+		local strict: { [string]: any } = {
+			coins = -1,
+			beasts = { { species = "meadow_dragon", size = "Huge" } },
+			purchaseIds = { "a", 7 },
+			secondChances = "many",
+		}
+		for field, value in strict do
+			local saved, before = broken(field, value), broken(field, value)
+			saved.settings = "x"
+			before.settings = "x"
+
+			expect(function()
+				ProfileRules.migrate(saved)
+			end).toThrow(field)
+			-- Not even what could be mended was: the next server reads what was saved.
+			expect(saved).toEqual(before)
+		end
+	end)
+end)
+
+describe("ProfileRules.template of version 6", function()
+	it("gives each profile its own collection and settings", function()
+		local first, second = ProfileRules.template(), ProfileRules.template()
+
+		expect(first.settings).toEqual(DEFAULTS)
+		expect(first.collection).never.toBe(second.collection)
+		expect(first.collectionClaimed).never.toBe(second.collectionClaimed)
+		expect(first.settings).never.toBe(second.settings)
+	end)
+end)
+
+describe("RebirthRules.apply on a version 6 profile", function()
+	it("keeps the collection and the settings through a rebirth", function()
+		local saved = profileV6()
+		saved.rebirths = 0
+		saved.speed = Rebirth.Steps[1].Speed
+		saved.coins = Rebirth.Steps[1].Coins
+
+		local reborn = RebirthRules.apply(ProfileRules.migrate(saved), 1765501200)
+
+		expect(reborn.rebirths).toBe(1)
+		expect(reborn.collection).toEqual(profileV6().collection)
+		expect(reborn.collectionClaimed).toEqual({ Meadow = true })
+		expect(reborn.settings).toEqual({ sound = true, music = false, effects = "Low" })
+		expect(reborn.beasts).toEqual(profileV6().beasts)
+	end)
+end)

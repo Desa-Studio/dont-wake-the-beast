@@ -3,6 +3,7 @@
 -- what a profile must hold before any service plays with it.
 local Economy = require(script.Parent.Parent.Types.Economy)
 local Profile = require(script.Parent.Parent.Types.Profile)
+local CollectionRules = require(script.Parent.CollectionRules)
 local ProfileChecks = require(script.Parent.ProfileChecks)
 
 type Profile = Profile.Profile
@@ -13,7 +14,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 5
+local CURRENT_VERSION = 6
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -92,11 +93,42 @@ local function toVersion5(saved: Saved)
 	})
 end
 
+-- The beasts of `saved` that can be read. A broken one is not: the checks after the migrations name
+-- it, and refuse the profile.
+local function readableBeasts(saved: Saved): { Economy.PenEntry }
+	local readable = {}
+	for _, beast in if type(saved.beasts) == "table" then saved.beasts else {} do
+		if type(beast) ~= "table" or type(beast.species) ~= "string" then
+			continue
+		end
+		if beast.mutation == nil or type(beast.mutation) == "string" then
+			table.insert(readable, beast)
+		end
+	end
+	return readable
+end
+
+-- Version 6 adds the collection, which starts with the beasts already in the pen, its rewards, none
+-- collected, and the settings (decision D97). Each field is set only when it is missing and nothing
+-- of version 5 is touched, so running it twice changes nothing.
+local function toVersion6(saved: Saved)
+	addMissing(saved, {
+		collection = CollectionRules.fromBeasts(readableBeasts(saved)),
+		collectionClaimed = {},
+		settings = ProfileChecks.defaultSettings(),
+	})
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
-local MIGRATIONS: Migrations =
-	{ [1] = toVersion2, [2] = toVersion3, [3] = toVersion4, [4] = toVersion5 }
+local MIGRATIONS: Migrations = {
+	[1] = toVersion2,
+	[2] = toVersion3,
+	[3] = toVersion4,
+	[4] = toVersion5,
+	[5] = toVersion6,
+}
 table.freeze(MIGRATIONS)
 
 local ProfileRules = {}
@@ -123,6 +155,9 @@ function ProfileRules.template(): Profile
 		secondChances = 0,
 		tutorialStep = 0,
 		purchaseIds = {},
+		collection = {},
+		collectionClaimed = {},
+		settings = ProfileChecks.defaultSettings(),
 	}
 end
 
@@ -178,7 +213,8 @@ end
 -- have, biomes nobody can have bought, a cartBroken that is not a boolean and shop fields that no
 -- purchase leaves (ProfileChecks.checkShop). A rule given such a profile could throw
 -- (EconomyRules.beastRate does for an unknown species, Wallet.change at a rebirth for coins that
--- are not whole), so none gets it.
+-- are not whole), so none gets it. It says nothing of the collection, its rewards, the settings or
+-- the size of a beast: `migrate` mends those first (ProfileChecks.mendFinish).
 function ProfileRules.validate(profile: Profile): { string }
 	local problems = {}
 	ProfileChecks.checkUpgrades(profile.upgrades, problems)
@@ -192,13 +228,15 @@ function ProfileRules.validate(profile: Profile): { string }
 	return problems
 end
 
--- Brings `data`, a profile as it was saved, to CURRENT_VERSION in the same table and returns it:
--- runs the migrations it is missing, fills the fields it lacks from the template, nested ones
--- included, and validates the result. Throws when the version is newer than this server's, has
--- no migration or is not a version, when a migration throws, when a field holds another type than
--- the template's and when the result does not pass `validate`; `data` is then exactly as it came.
+-- Brings `data`, a profile as it was saved, to CURRENT_VERSION in the same table and returns it, with
+-- the name of each thing that came broken and was mended: runs the migrations it is missing, mends
+-- the fields of version 6 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
+-- nested ones included, and validates the result. Throws when the version is newer than this
+-- server's, has no migration or is not a version, when a migration throws, when a field holds
+-- another type than the template's and when the result does not pass `validate`; `data` is then
+-- exactly as it came.
 -- `migrations` stands in for the game's own steps, and only tests pass it.
-function ProfileRules.migrate(data: any, migrations: Migrations?): Profile
+function ProfileRules.migrate(data: any, migrations: Migrations?): (Profile, { string })
 	if type(data) ~= "table" then
 		error(`ProfileRules: the saved profile is not a table ({type(data)})`)
 	end
@@ -209,6 +247,8 @@ function ProfileRules.migrate(data: any, migrations: Migrations?): Profile
 		step(draft)
 	end
 	draft.version = CURRENT_VERSION
+	-- Before any check: what it mends never keeps a player out.
+	local mended = ProfileChecks.mendFinish(draft)
 	-- Reason: the template is read field by field, to compare it with what was saved.
 	local template: Saved = ProfileRules.template() :: any
 	for field, default in template do
@@ -227,7 +267,7 @@ function ProfileRules.migrate(data: any, migrations: Migrations?): Profile
 	for field, value in draft do
 		data[field] = value
 	end
-	return data
+	return data, mended
 end
 
 -- Sets when the profile was created, in seconds since the Unix epoch, unless it already knows.

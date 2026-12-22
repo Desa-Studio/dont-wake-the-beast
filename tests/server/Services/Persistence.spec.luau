@@ -247,7 +247,7 @@ describe("Persistence with a profile saved earlier", function()
 		store:answer()
 
 		expect(session.state).toBe("ready")
-		expect(session.profile).toEqual(ProfileRules.migrate(profileV2()))
+		expect(session.profile).toEqual((ProfileRules.migrate(profileV2())))
 	end)
 
 	it("kicks the player and leaves a profile of a newer version as it was", function()

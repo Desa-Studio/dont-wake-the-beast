@@ -17,6 +17,7 @@ type Row = { reason: Economy.CoinReason, flow: string, transaction: string, sku:
 local ROWS: { Row } = {
 	{ reason = "collect", flow = "Source", transaction = "Gameplay", sku = "Collect" },
 	{ reason = "sell", flow = "Source", transaction = "Gameplay", sku = "SellBeast" },
+	{ reason = "collection", flow = "Source", transaction = "Gameplay", sku = "CollectionReward" },
 	{ reason = "purchase", flow = "Source", transaction = "IAP", sku = "CoinPack" },
 	{ reason = "upgrade", flow = "Sink", transaction = "Shop", sku = "Upgrade" },
 	{ reason = "drink", flow = "Sink", transaction = "Shop", sku = "EnergyDrink" },

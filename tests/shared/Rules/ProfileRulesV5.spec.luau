@@ -32,15 +32,18 @@ local function unplayed(): Saved
 end
 
 describe("ProfileRules.migrate from version 4", function()
-	it("brings a version 4 profile to version 5", function()
+	it("brings a version 4 profile past version 5 with the fields it adds", function()
 		local profile = ProfileRules.migrate(profileV4())
 
 		local expected = profileV4()
-		expected.version = 5
+		expected.version = 6
 		expected.speedStep = 0
 		expected.secondChances = 0
 		expected.tutorialStep = 6
 		expected.purchaseIds = {}
+		expected.collection = { meadow_common = { Normal = true, Golden = true } }
+		expected.collectionClaimed = {}
+		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expect(profile).toEqual(expected)
 	end)
 
@@ -63,7 +66,9 @@ describe("ProfileRules.migrate from version 4", function()
 			expect(ProfileRules.migrate(saved).tutorialStep).toBe(6)
 		end
 	end)
+end)
 
+describe("ProfileRules.migrate from version 4 with little played", function()
 	it("counts a player whose only trace is a biome bought as having played", function()
 		local saved = unplayed()
 		saved.biomes = { "Swamp" }
@@ -95,7 +100,7 @@ describe("ProfileRules.migrate from version 4 with fields already there", functi
 
 		local again = table.clone(once)
 		again.version = 4
-		expect(ProfileRules.migrate(again)).toEqual(once)
+		expect((ProfileRules.migrate(again))).toEqual(once)
 	end)
 
 	it("reads a broken field without throwing on the way to the check that refuses it", function()

@@ -51,6 +51,11 @@ local StateKeys: { string } = {
 	-- The step of the tutorial in course, a Types/Tutorial.TutorialView; cleared once it is done
 	-- (decision D90).
 	"tutorial",
+	-- What the player delivered and the rewards collected, a Types/Collection.CollectionView
+	-- (decision D95).
+	"collection",
+	-- The player's settings, a Types/Settings.Settings (decision D98).
+	"settings",
 }
 table.freeze(StateKeys)
 

@@ -1,0 +1,49 @@
+--!strict
+-- Collection: the species and mutations a player has delivered, the reward of each biome and what
+-- the service and the controller of the collection offer their peers (decision D95).
+local Beast = require(script.Parent.Beast)
+local Packages = require(script.Parent.Packages)
+
+type Signal<T...> = Packages.Signal<T...>
+
+-- What a beast counts as in the collection: its mutation, or Normal without one. Its size does not
+-- count.
+export type Form = "Normal" | Beast.Mutation
+
+-- What was noted, by species and then by Form. Saved data: a species or a form this server does not
+-- know stays, and nobody shows it.
+export type Obtained = { [string]: { [string]: boolean } }
+
+-- State key `collection`: what was noted and the biomes whose reward was collected.
+export type CollectionView = {
+	read obtained: Obtained,
+	read claimed: { [string]: boolean },
+}
+
+-- The reward of a biome: species missing, all four there, or collected.
+export type ClaimState = "open" | "ready" | "claimed"
+
+-- What Collection offers its peers. The session type comes as `S`, as in Types/Economy.
+export type CollectionApi<S> = {
+	read has: (session: S, speciesId: string) -> boolean,
+	-- Whether every species that is not Legendary is noted.
+	read isComplete: (session: S) -> boolean,
+	-- Fires with a species or a mutation the player did not have.
+	read Noted: Signal<S, string, Form>,
+}
+
+-- What a client's collection controller reads and asks for; ClientContext wraps it. The request is
+-- fire and forget; a refusal comes back through Refused with its code.
+export type CollectionControlsApi = {
+	-- Whether the server already sent the collection.
+	read isLoaded: () -> boolean,
+	read view: () -> CollectionView,
+	-- Asks for the reward of `biome`.
+	read claim: (biome: string) -> (),
+	read Changed: Signal<>,
+	-- Fires with the biome and the coins its reward paid.
+	read Claimed: Signal<string, number>,
+	read Refused: Signal<string>,
+}
+
+return {}

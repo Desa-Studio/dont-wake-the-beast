@@ -1,6 +1,7 @@
 --!strict
 -- ProfileChecks: what each part of a saved profile must hold. Each check adds one line per problem
--- it finds; ProfileRules.validate runs them all.
+-- it finds; ProfileRules.validate runs them all. `mendFinish` repairs the fields of version 6, which
+-- never keep a player out (decision D97).
 local Rebirth = require(script.Parent.Parent.Config.Rebirth)
 local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
@@ -8,6 +9,7 @@ local Beast = require(script.Parent.Parent.Types.Beast)
 local Biome = require(script.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Types.Economy)
 local Profile = require(script.Parent.Parent.Types.Profile)
+local Settings = require(script.Parent.Parent.Types.Settings)
 local BeastRegistry = require(script.Parent.BeastRegistry)
 
 type Profile = Profile.Profile
@@ -166,6 +168,94 @@ function ProfileChecks.checkShop(profile: Profile, problems: { string })
 			table.insert(problems, `purchaseIds[{index}] is {tostring(id)}, not a text`)
 		end
 	end
+end
+
+-- The settings of a player who changed none, in a new table on every call.
+function ProfileChecks.defaultSettings(): Settings.Settings
+	return { sound = true, music = true, effects = "Auto" }
+end
+
+-- Puts back the default of each setting that makes no sense, or all of them when they are not a
+-- table, and adds the name of each to `mended`. One that is missing is not broken.
+-- Reason: the draft of a profile holds whatever was saved.
+local function mendSettings(draft: { [string]: any }, mended: { string })
+	local settings, defaults = draft.settings, ProfileChecks.defaultSettings()
+	if settings ~= nil and type(settings) ~= "table" then
+		draft.settings = defaults
+		table.insert(mended, "settings")
+		return
+	end
+	-- Reason: read field by field.
+	for field, default in defaults :: any do
+		local value = if settings then settings[field] else nil
+		local isFine = if field == "effects"
+			then table.find(Settings.EffectsChoices, value) ~= nil
+			else type(value) == "boolean"
+		if value ~= nil and not isFine then
+			settings[field] = default
+			table.insert(mended, `settings.{field}`)
+		end
+	end
+end
+
+-- Takes out of `marks` every entry that is not a text marked `true`, and adds its name, under
+-- `path`, to `mended`.
+-- Reason: saved data, with keys and values of any type.
+local function mendMarks(marks: { [any]: any }, path: string, mended: { string })
+	for key, value in marks do
+		if type(key) ~= "string" or value ~= true then
+			marks[key] = nil
+			table.insert(mended, `{path}.{tostring(key)}`)
+		end
+	end
+end
+
+-- As mendMarks, for each species of `collection`. A species left without a form goes too: having
+-- the species is having a form of it.
+-- Reason: saved data, with keys and values of any type.
+local function mendCollection(collection: { [any]: any }, mended: { string })
+	for species, forms in collection do
+		local path, before = `collection.{tostring(species)}`, #mended
+		local isReadable = type(species) == "string" and type(forms) == "table"
+		if isReadable then
+			mendMarks(forms, path, mended)
+		end
+		if not isReadable or next(forms) == nil then
+			collection[species] = nil
+			if #mended == before then
+				table.insert(mended, path)
+			end
+		end
+	end
+end
+
+-- Repairs in `draft`, a profile on its way to version 6, what came broken in the fields of that
+-- version, and only the broken part: a setting goes back to its default, a broken note or reward is
+-- taken out and a beast of an unknown size is a normal one (decision D97). Returns the name of each
+-- thing it mended, empty when all was well. Never throws, whatever `draft` holds, and touches no
+-- other field.
+-- Reason: `draft` is whatever was saved.
+function ProfileChecks.mendFinish(draft: { [string]: any }): { string }
+	local mended: { string } = {}
+	mendSettings(draft, mended)
+	for _, field in { "collection", "collectionClaimed" } do
+		if draft[field] ~= nil and type(draft[field]) ~= "table" then
+			draft[field] = {}
+			table.insert(mended, field)
+		end
+	end
+	mendCollection(draft.collection or {}, mended)
+	mendMarks(draft.collectionClaimed or {}, "collectionClaimed", mended)
+	for index, beast in if type(draft.beasts) == "table" then draft.beasts else {} do
+		if type(beast) ~= "table" or beast.size == nil then
+			continue
+		end
+		if not table.find(Beast.Sizes, beast.size) then
+			beast.size = nil
+			table.insert(mended, `beasts[{tostring(index)}].size`)
+		end
+	end
+	return mended
 end
 
 return ProfileChecks

@@ -8,7 +8,11 @@ local Result = require(script.Parent.Result)
 type Signal<T...> = Packages.Signal<T...>
 
 -- One beast of a pen, as the profile keeps it and the clients see it.
-export type PenEntry = { read species: string, read mutation: Beast.Mutation? }
+export type PenEntry = {
+	read species: string,
+	read mutation: Beast.Mutation?,
+	read size: Beast.Size?,
+}
 
 -- The coins on a pen as a function of time: `at` is server time (decision D63).
 export type Uncollected = { read value: number, read at: number, read rate: number }
@@ -36,6 +40,7 @@ export type CoinReason =
 	| "biome"
 	| "repair"
 	| "purchase"
+	| "collection"
 
 -- The interfaces below take the session type as `S`: Types/Session needs Types/Profile, which
 -- needs this file, so this file cannot name it. Types/Context passes Session.
