@@ -30,7 +30,6 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 ## A medias
 
 - Compra de biomas (R001-T065): `Unlock` todavía no hace nada.
-- Últimos bordes de Canyon.
 - Aspecto de los biomas, las especies sin modelo y los carros (R001-T069): hoy el suelo es liso, las rocas
   son cubos y las especies nuevas, bloques verdes iguales.
 - Dandy Dozer en low poly (R002-T045), para que la juzgues a color.
@@ -56,6 +55,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **En teléfono, los contadores tapaban `Calm` y `Sprint`.** Arreglado.
 - **El quinto carro no se podía mover** y el segundo y el tercero iban lentos, por su peso físico. Arreglado:
   todos pesan como el primero.
+- **Al chocar de frente con una roca, la bestia caía medio metida en ella.** Arreglado; en menos del 1 % de
+  los choques no hay hueco y cae sobre el jugador.
 - **La Legendary podía aparecer dentro de una roca** de Canyon. Arreglado, con prueba.
 - **El plan de la tienda cobraba sin dar nada** en un caso raro (una mejora de `Speed` ya comprada). Corregido
   en el plan antes de programarlo.
