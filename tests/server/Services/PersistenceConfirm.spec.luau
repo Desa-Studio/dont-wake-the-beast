@@ -235,29 +235,36 @@ describe("Persistence.saveConfirmed with data saved before", function()
 end)
 
 describe("Persistence.saveConfirmed when the session ends", function()
-	it("counts the last save of a player who leaves", function()
-		local player, session = enter()
+	-- Expects a wait to outlive the session that `leave` ends, until its last save lands. Only that
+	-- save carries the data: the one of the wait fails.
+	local function expectLastSaveCounts(leave: (player: Player) -> ())
+		local player, session, profile = enter()
+		store:failSaves(1)
 		store:holdSaves()
 		grant(session, "new")
 
 		local call = confirm(session, "new")
-		players:leave(player)
+		leave(player)
+		pass(0)
+		expect(profile:IsActive()).toBe(false)
+		expect(call.done).toBe(false)
+		store:finishSaves()
 		pass(0)
 
 		expect(call.result).toBe(true)
 		expect(holds("new")(store:saved(KEY))).toBe(true)
+	end
+
+	it("counts the last save of a player who leaves", function()
+		expectLastSaveCounts(function(player: Player)
+			players:leave(player)
+		end)
 	end)
 
 	it("counts the last save when another server asks for the profile", function()
-		local _, session = enter()
-		store:holdSaves()
-		grant(session, "new")
-
-		local call = confirm(session, "new")
-		store:stealSession(KEY)
-		pass(0)
-
-		expect(call.result).toBe(true)
+		expectLastSaveCounts(function()
+			store:stealSession(KEY)
+		end)
 	end)
 end)
 

@@ -337,8 +337,8 @@ Aviso `PurchaseNotice` (por `net.sendNotice`), que el cliente enseña como toast
 | `purchaseIds` | lista de textos | `{}` | lista sin huecos de textos no vacíos | `Shop` |
 
 - **Migración 4 → 5:** pone cada campo solo si falta. `tutorialStep` es 6 si el perfil ya jugó (alguna
-  bestia, `rebirths > 0`, `speed > 0`, `coins > 0`, `uncollected > 0` o alguna mejora por encima de
-  0: quien lo vendió y lo gastó todo también jugó) y 0 si no.
+  bestia, algún bioma, `rebirths > 0`, `speed > 0`, `coins > 0`, `uncollected > 0`, `drinkUntil > 0` o
+  alguna mejora por encima de 0: quien lo vendió y lo gastó todo también jugó) y 0 si no.
 - **Fixtures:** `ProfileV4.luau` (existe) y `ProfileV5.luau` (nuevo).
 - **Renacer** conserva los cuatro sin tocar `RebirthRules`: `apply` copia lo que no conoce.
 - **Ensayo D92,** encadenado con D79, D74 y D64: `trials/D92-migracion-perfil-v5.md`, con los mismos
@@ -818,7 +818,8 @@ Shop.Marketplace` traduce clave ↔ `Id` de `Config.Shop`; `isForSale(key)` es `
    `profile.purchaseIds = ShopRules.remember(…)`, publica `shop`, manda el `PurchaseNotice` y dispara
    `Purchased`. Un error dentro de `give` se cuenta (`grant_failed`) y es `false` sin anotar: cada
    entrega comprueba todo antes de su primera escritura.
-6. `Persistence.saveConfirmed(session, function(saved) return table.find(saved.purchaseIds, id) ~= nil end)`.
+6. `Persistence.saveConfirmed(session, isSaved)`, con `isSaved(saved)` = `type(saved.purchaseIds) == "table"
+   and table.find(saved.purchaseIds, id) ~= nil`: lo guardado antes de la versión 5 no tiene esa lista.
 
 **Escalones que esperan:** `Receipts` guarda en memoria, por sesión, el recibo de un escalón al que le
 falta el anterior, y manda una vez el aviso `waiting`. Al concederse un escalón pasa otra vez por la

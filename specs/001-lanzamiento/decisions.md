@@ -1478,8 +1478,8 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
 
 - **Regla:** añade `speedStep` (0 a 4), `secondChances`, `tutorialStep` (pasos cumplidos, 0 a 6) y
   `purchaseIds` (los 300 últimos). La migración 4 → 5 pone cada uno solo si falta, y da por hecho el
-  tutorial a quien tenga bestias, monedas (en el saldo o en el corral), mejoras, `Speed` o
-  renacimientos. Renacer conserva los cuatro.
+  tutorial a quien tenga bestias, monedas (en el saldo o en el corral), mejoras, `Speed`,
+  renacimientos, algún bioma comprado o una `Energy Drink` tomada. Renacer conserva los cuatro.
 - **Regla:** ensayo en staging encadenado con D64, D74 y D79 (`trials/D92-migracion-perfil-v5.md`):
   ninguna build con R001-T073 se publica allí antes de su paso 1, y después ninguna sin él.
 - **Coste si es un error:** el perfil cambia de versión y una vuelta atrás exige otra migración.

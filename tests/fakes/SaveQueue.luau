@@ -4,8 +4,8 @@
 -- vendor/ProfileStore.luau, each with its own copy of the data. Where the real store differs:
 --   * It copies the data when the DataStore takes the save, which may be after Save returned; a
 --     held save here carries the data of when it was asked, the oldest it could carry.
---   * Its last save waits for the ones on their way and repeats until it gets through; here it
---     does not pass through the queue: it lands at once and takes their place (`drop`).
+--   * A session that starts waits for the saves of its key on their way; here it does not, so a
+--     test lands them before the player comes back.
 local StoreData = require(script.Parent.StoreData)
 
 type Data = StoreData.Data
@@ -30,14 +30,22 @@ function SaveQueue.new(): SaveQueue
 	return setmetatable({ _held = {}, _holding = false, _failures = 0 }, SaveQueue)
 end
 
+-- Takes a save that never fails, as the last one of a session, which the store repeats until it
+-- gets through: it waits or lands at once, as the test asked.
+function SaveQueue.takeLast(self: SaveQueue, save: Save)
+	if self._holding then
+		table.insert(self._held, save)
+	else
+		save.land(save.data)
+	end
+end
+
 -- Takes `save`: it fails, waits or lands at once, as the test asked.
 function SaveQueue.take(self: SaveQueue, save: Save)
 	if self._failures > 0 then
 		self._failures -= 1
-	elseif self._holding then
-		table.insert(self._held, save)
 	else
-		save.land(save.data)
+		self:takeLast(save)
 	end
 end
 
@@ -64,7 +72,7 @@ function SaveQueue.fail(self: SaveQueue, count: number)
 	self._failures = count
 end
 
--- Drops the saves of `key` on their way: its session ended.
+-- Drops the saves of `key` on their way: another server took its session.
 function SaveQueue.drop(self: SaveQueue, key: string)
 	for index = #self._held, 1, -1 do
 		if self._held[index].key == key then

@@ -218,20 +218,32 @@ describe("FakeProfileStore when a profile saves", function()
 end)
 
 describe("FakeProfileStore when a session ends with saves on their way", function()
-	it("tells OnAfterSave of the last save after OnSessionEnd, and drops the held ones", function()
+	it("holds the last save too: the session ends first and the data lands later", function()
 		local profile = openSession(KEY)
-		local events = recordEnd(profile)
-		profile.OnAfterSave:Connect(function()
-			table.insert(events, "after save")
-		end)
+		local events, saved = recordEnd(profile), recordSaves(profile)
 		store:holdSaves()
 		profile:Save()
 		profile.Data.beasts = { "b1" }
 
 		profile:EndSession()
+		expect(events).toEqual({ "last save: Manual", "session end" })
+		expect(profile:IsActive()).toBe(false)
+		expect(saved).toEqual({})
+		-- The save asked before goes first, then the last one.
 		store:finishSaves()
 
-		expect(events).toEqual({ "last save: Manual", "session end", "after save" })
+		expect(saved).toEqual({ {}, { "b1" } })
+		expect(savedBeasts(KEY)).toEqual({ "b1" })
+	end)
+
+	it("failSaves does not stop the last save", function()
+		-- The real store repeats it until it gets through.
+		local profile = openSession(KEY)
+		store:failSaves(1)
+		profile.Data.beasts = { "b1" }
+
+		profile:EndSession()
+
 		expect(savedBeasts(KEY)).toEqual({ "b1" })
 	end)
 

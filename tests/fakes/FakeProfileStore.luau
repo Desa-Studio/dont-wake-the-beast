@@ -8,8 +8,8 @@
 --     true by the time the answer arrives, and to the earlier of two calls for the same key: the
 --     newer call takes the answer. A profile that did not exist is written as its session starts.
 --   * Ending a session with a last save (EndSession, another server asking for it, the server
---     closing) saves the data, makes the profile inactive and fires OnLastSave with "Manual",
---     "External" or "Shutdown" and then OnSessionEnd, also when this server asked for the end.
+--     closing) makes the profile inactive, fires OnLastSave with "Manual", "External" or
+--     "Shutdown" and then OnSessionEnd, also when this server asked for the end, and then saves.
 --     A session lost without asking (`loseSession`) fires only OnSessionEnd and saves nothing.
 --   * Save and EndSession do nothing on a profile that is no longer active.
 --   * A save that got through leaves what the store holds in LastSavedData and hands it to
@@ -18,8 +18,6 @@
 -- Where the real store differs, and the tests here do not follow it:
 --   * It waits for the DataStore to be ready before the "already open" check, so it may yield
 --     before it throws; here it throws at once.
---   * It fires OnLastSave and OnSessionEnd when the last save starts and writes the data after;
---     here the data is written first. Nothing reads the store between the two.
 --   * A failed DataStore call is retried inside one StartSessionAsync with its own backoff, until
 --     `Cancel` turns true; `failNext` stands for the call that gave up.
 --   * In Studio without DataStore access its BindToClose only sets IsClosing and ends no session;
@@ -90,9 +88,15 @@ local function report(self: FakeProfileStore, key: string, profile: FakeProfile)
 	profile.OnAfterSave:Fire(profile.LastSavedData)
 end
 
--- Ends the session of `profile`. With a `reason`, as the store does it: the last save, OnLastSave
--- and then OnSessionEnd. Without one, the session was lost: only OnSessionEnd, nothing saved.
--- OnAfterSave comes last in both, with what the store holds.
+-- Writes `data` under `key` and tells `profile`: a save that got through.
+local function write(self: FakeProfileStore, key: string, profile: FakeProfile, data: Data)
+	self._saved[key] = data
+	report(self, key, profile)
+end
+
+-- Ends the session of `profile`. With a `reason`, as the store does it: OnLastSave, OnSessionEnd
+-- and then the last save, behind the ones on their way. Without one, the session was lost: only
+-- OnSessionEnd, nothing saved. OnAfterSave comes last in both, with what the store holds.
 local function finish(
 	self: FakeProfileStore,
 	key: string,
@@ -100,13 +104,19 @@ local function finish(
 	reason: LastSaveReason?
 )
 	self._active[key] = nil
-	self._saves:drop(key)
-	if reason then
-		self._saved[key] = deepCopy(profile.Data)
-		profile.OnLastSave:Fire(reason)
+	if not reason then
+		self._saves:drop(key)
+		profile.OnSessionEnd:Fire()
+		report(self, key, profile)
+		return
 	end
+	local function land(data: Data)
+		write(self, key, profile, data)
+	end
+	local last: SaveQueue.Save = { key = key, data = deepCopy(profile.Data), land = land }
+	profile.OnLastSave:Fire(reason)
 	profile.OnSessionEnd:Fire()
-	report(self, key, profile)
+	self._saves:takeLast(last)
 end
 
 -- Starts the session of `key` and returns its profile; a key without data gets the template.
@@ -146,9 +156,8 @@ local function open(store: FakeProfileStore, key: string): FakeProfile
 		Save = function(self: FakeProfile)
 			if self:IsActive() then
 				local function land(data: Data)
-					store._saved[key] = data
 					self.saves += 1
-					report(store, key, self)
+					write(store, key, self, data)
 				end
 				store._saves:take({ key = key, data = deepCopy(self.Data), land = land })
 			end
@@ -237,7 +246,7 @@ function FakeProfileStore.failNext(self: FakeProfileStore, count: number)
 	self._failures = count
 end
 
--- Makes every Save from here on wait on its way until `finishSaves`.
+-- Makes every save from here on wait on its way until `finishSaves`, the last ones included.
 function FakeProfileStore.holdSaves(self: FakeProfileStore)
 	self._saves:hold()
 end
@@ -247,7 +256,8 @@ function FakeProfileStore.finishSaves(self: FakeProfileStore, count: number?)
 	self._saves:finish(count)
 end
 
--- Makes the next `count` calls to Save fail: they write nothing and OnAfterSave does not fire.
+-- Makes the next `count` calls to Save fail: they write nothing and OnAfterSave does not fire. The
+-- last save of a session is not one of them: the store repeats it until it gets through.
 function FakeProfileStore.failSaves(self: FakeProfileStore, count: number)
 	self._saves:fail(count)
 end

@@ -7,7 +7,8 @@
 - **Pasa si:** el perfil real de la cuenta de prueba, leído antes de publicar (versión 1, 2, 3 o 4),
   se lee después como versión 5 con `tutorialStep == 6`, `secondChances == 0`, y `speedStep` y
   `purchaseIds` con la compra de prueba del paso 3 y nada más; lo demás queda intacto; y al volver en
-  otro servidor el escalón de `Speed` sigue comprado y el tutorial no aparece.
+  otro servidor el escalón de `Speed` sigue comprado y el tutorial no aparece
+  (esto último, solo si se cumple P9).
 - **Va detrás de:** los ensayos D64 ([D64-migracion-perfil-v2.md](D64-migracion-perfil-v2.md)), D74
   ([D74-migracion-perfil-v3.md](D74-migracion-perfil-v3.md)) y D79
   ([D79-migracion-perfil-v4.md](D79-migracion-perfil-v4.md)), los tres sin hacer al escribir esto.
@@ -40,7 +41,8 @@ Las cinco son obligatorias. Si falta una, nadie entra.
 
 ## Antes de empezar
 
-Cada punto se comprueba y se anota en «Resultados». Si uno falla, el ensayo no empieza.
+Cada punto se comprueba y se anota en «Resultados». Si uno falla, el ensayo no empieza;
+P9 es la excepción y dice qué hacer.
 
 | # | Comprobación | Esperado |
 |---|---|---|
@@ -52,6 +54,7 @@ Cada punto se comprueba y se anota en «Resultados». Si uno falla, el ensayo no
 | P6 | El perfil del paso 1 pasa `ProfileRules.validate` una vez migrado: lo que pide P6 de D79 y, en el camino A, `biomes` una lista sin saltos y `cartBroken` un booleano. `speedStep`, `secondChances`, `tutorialStep` y `purchaseIds` no existen todavía | Sí. Si no, el ensayo para antes de publicar y la nota dice qué campo falla |
 | P7 | El perfil del paso 1 ya jugó: tiene alguna bestia, monedas en el saldo o en el corral, `speed`, renacimientos, mejoras, biomas o una bebida | Sí. Si no, `tutorialStep` esperado es 0 y así se anota |
 | P8 | Todos los `Id` de `Config.Shop` están a 0 | Sí: las compras del paso 3 son de prueba (D93) y no cobran. Si alguno no lo está, esa clave no se toca |
+| P9 | Lo que se publica lleva R001-T079 y R001-T108, que son las que enseñan el tutorial | Sí. Sin las dos, que no aparezca no prueba nada: el ensayo sigue, y «Lo que no se vio» dice que el tutorial no se miró; `tutorialStep` se comprueba igual en la lectura |
 
 Las lecturas usan `rbx-open-cloud-usage` y, ante un 403, `rbx-permissions`, del MCP de Roblox Studio,
 con `open_cloud_invoke`. Ninguna clave se muestra. El ensayo solo lee el almacén.
@@ -79,10 +82,12 @@ la versión del camino. Después, P4, P6 y P7.
 
 ### 3. Jugar
 
-La persona entra desde la página de la experiencia con la cuenta de D41 y, en este orden:
+La persona entra desde la página de la experiencia con la cuenta de D41. **No pisa la placa de cobro ni
+sube a la caminadora:** el paso 4 espera las mismas monedas y el mismo `Speed`. En el camino B los usa solo
+para lo que pidan los ensayos que falten. En este orden:
 
 1. anota cuántas bestias ve, el saldo, el `Speed` y los renacimientos (esperado: N, C, los del paso 1
-   y R). No aparece ninguna indicación del tutorial;
+   y R). No aparece ninguna indicación del tutorial (solo cuenta si se cumple P9);
 2. comprueba junto al pedestal que el atajo dice `Purchases: Buy`;
 3. compra `x2 Speed` una vez en la tienda. La fila dice `TEST` y no se cobra nada. Anota la hora y que
    la fila pasa a comprada;
@@ -102,8 +107,8 @@ empieza por `sim-`.
 ### 5. Volver en otro servidor
 
 Con el servidor anterior cerrado, la persona vuelve a entrar y anota: `x2 Speed` sigue comprado, la
-caminadora entrena al doble, el tutorial no aparece y no llega ningún aviso de compra. Sale, y se hace
-una lectura más.
+caminadora entrena al doble, el tutorial no aparece (con P9) y no llega ningún aviso de
+compra. Sale, y se hace una lectura más.
 
 ### 6. Revisiones
 
@@ -119,8 +124,8 @@ cerrada (pasos 3 y 5).
 | Paso 5 | 5 | N | ≥ C | 1 | 0 | 6 | el mismo | S + 2 | ninguna |
 
 En el camino A, `rebirths`, `biomes`, `cartBroken`, `drinkUntil`, `upgrades` y `speed` son los del paso
-1 (`speed` sube si la persona usa la caminadora). En el B, bestias, monedas y esos campos son los que
-esperan los ensayos que se hacen a la vez.
+1 (en el paso 5 `speed` sube, porque ahí sí se usa la caminadora). En el B, bestias, monedas y esos
+campos son los que esperan los ensayos que se hacen a la vez.
 
 ## Si algo sale mal
 
