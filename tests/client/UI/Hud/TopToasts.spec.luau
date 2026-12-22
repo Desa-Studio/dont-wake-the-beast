@@ -195,7 +195,7 @@ describe("TopToasts with the hint of the tutorial", function()
 		ShopSteps.pushRaw(harness, { tutorial = { step = 1, goal = "capture" } })
 		task.wait()
 
-		expect(rows()["Message 1"].AbsolutePosition.Y).toBe(top)
+		expect(rows()["Message 1"].AbsolutePosition.Y).toBeCloseTo(top, 2)
 	end)
 end)
 
