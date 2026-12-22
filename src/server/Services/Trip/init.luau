@@ -11,11 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
-local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
-local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
-local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
-local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -25,7 +21,9 @@ local Calm = require(script.Calm)
 local Capture = require(script.Capture)
 local Deaths = require(script.Deaths)
 local Delivery = require(script.Delivery)
+local Escape = require(script.Escape)
 local Meters = require(script.Meters)
+local Release = require(script.Release)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
@@ -60,56 +58,13 @@ local ctx: ServerContext
 local connections = Trove.new()
 -- The open sessions, which the check loop goes over.
 local sessions: { [Session]: true } = {}
--- Where each session's player was at the last check, for when the character is gone.
-local lastSeen: { [Session]: Vector3 } = {}
 local lastCheck = 0
--- On which side of whoever loses it the next beast lands: they take turns, so that the awake ones
--- of a broken cart land apart.
-local nextSide = 1
--- Where an awake one may land, from the seed of the server.
-local ground: LooseRules.Ground
 
 -- Ends the trip of `session` with `reason` once nothing is left in the player's arms.
 local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
 	if Meters.count(session) == 0 then
 		tripEnded:Fire(session, reason)
 	end
-end
-
--- Where a beast the player of `session` lets go lands: at the player, where the player was last
--- seen, or where the beast was.
-local function dropPoint(session: Session, beastId: string): Vector3
-	local position = ctx.Movement.positionOf(session) or lastSeen[session]
-	local beast = ctx.Beasts.get(beastId)
-	return position or (if beast then beast.position else Vector3.zero)
-end
-
--- Where a beast that gets away awake from the player of `session`, at `at`, lands and how it
--- runs off: out of the player's way and of the rocks, or from `at` to anywhere without a character.
-local function flightOf(session: Session, at: Vector3): (Vector3, Beast.Flight)
-	local facing = ctx.Movement.facingOf(session)
-	if facing == nil then
-		return at, {}
-	end
-	local from, ahead = { x = at.X, z = at.Z }, { x = facing.X, z = facing.Z }
-	local land, away = LooseRules.escape(from, ahead, nextSide, ground)
-	nextSide = -nextSide
-	local flight: Beast.Flight = { facing = facing, away = Vector3.new(away.x, 0, away.z) }
-	return Vector3.new(land.x, at.Y, land.z), flight
-end
-
--- Lets `beastId` go from the arms of `session`: asleep where the player is, or awake beside their
--- way. Returns false, and counts it, when Beasts refuses: the beast was no longer Carried.
-local function letGo(session: Session, beastId: string, awake: boolean): boolean
-	local at: Vector3, flight: Beast.Flight? = dropPoint(session, beastId), nil
-	if awake then
-		at, flight = flightOf(session, at)
-	end
-	if ctx.Beasts.release(beastId, at, session.userId, flight) then
-		return true
-	end
-	Log.count(SCOPE, "release_failed")
-	return false
 end
 
 -- Puts a beast Capture loaded into the arms of the player of `session`. One that was loose comes
@@ -137,7 +92,7 @@ end
 -- The beast `beastId` woke up in the arms of `session`: it gets away, awake, beside their way.
 -- A beast that was no longer Carried leaves the arms without an escape.
 local function escape(session: Session, beastId: string)
-	if not Meters.remove(session, beastId) or not letGo(session, beastId, true) then
+	if not Meters.remove(session, beastId) or not Release.letGo(session, beastId, true) then
 		return
 	end
 	beastEscaped:Fire(session, beastId)
@@ -158,7 +113,7 @@ local function check()
 	debug.profilebegin(SCOPE)
 	for session in sessions do
 		local position = ctx.Movement.positionOf(session)
-		lastSeen[session] = position or lastSeen[session]
+		Release.saw(session, position)
 		local awake = Meters.update(session)
 		if Cage.isOut(session) then
 			Cage.check(session, awake)
@@ -195,7 +150,7 @@ local function dropAll(session: Session, wakeful: boolean)
 	Cage.forget(session)
 	local dropped = false
 	for _, beastId in Meters.clear(session) do
-		dropped = letGo(session, beastId, awake[beastId]) or dropped
+		dropped = Release.letGo(session, beastId, awake[beastId]) or dropped
 	end
 	if dropped then
 		tripEnded:Fire(session, "lost")
@@ -224,7 +179,7 @@ local function track(session: Session)
 		Meters.forget(session)
 		Capture.forget(session)
 		sessions[session] = nil
-		lastSeen[session] = nil
+		Release.forget(session)
 	end)
 end
 
@@ -238,7 +193,8 @@ end
 -- Stores dependencies and creates state. Must not yield.
 function Trip.init(context: ServerContext)
 	ctx = context
-	ground = LooseRules.ground(SpawnRules.seedOf(context.deps))
+	Release.init(context)
+	Escape.init(context)
 	Meters.init(context)
 	Cage.init(context)
 	Calm.init(context)
@@ -325,6 +281,17 @@ end
 function Trip.calmChargesOf(session: Session): number
 	return Calm.chargesOf(session)
 end
+
+-- Fills the Calm charges of `session`; false when they are all there already. Nothing until
+-- R001-T076.
+function Trip.refillCalm(_session: Session): boolean
+	return false
+end
+
+-- The escape window and the protection of the tutorial: Types/Trip says what each one does.
+Trip.setEscapeProtection = Escape.protect
+Trip.holdsCage = Escape.onEmpty
+Trip.rescue = Escape.rescue
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.TripService = Trip

@@ -1,6 +1,10 @@
 --!strict
 -- Trip: the shared types of a trip on foot: hazards, the mood of a carried beast, its sleep bar,
--- the Calm and the load. Every instant in them is server time (decision D53).
+-- the Calm and the load, and what the service of the trips offers its peers. Every instant in them
+-- is server time (decision D53).
+local Packages = require(script.Parent.Packages)
+
+type Signal<T...> = Packages.Signal<T...>
 
 export type Hazard = "pothole" | "rock" | "ram" | "jump"
 
@@ -28,5 +32,38 @@ export type EndReason = "delivered" | "lost" | "cancelled"
 
 -- What the server tells one client about its own trip.
 export type Notice = { read kind: "bump", read hazard: Hazard }
+
+-- What the service of the trips offers its peers. The session type comes as `S`, as in
+-- Types/Economy: Types/Context passes Session.
+export type TripApi<S> = {
+	-- The ids of the beasts the player is carrying.
+	read cargoOf: (session: S) -> { string },
+	-- How many beasts the player is carrying: what a loop asks, since it makes no list.
+	read countOf: (session: S) -> number,
+	-- Ends the trip of the session as cancelled.
+	read cancel: (session: S) -> (),
+	-- How much the player carries and whether any of it is restless.
+	read loadOf: (session: S) -> Load,
+	-- The sleep bar of each beast the player carries.
+	read metersOf: (session: S) -> { TripBeast },
+	-- How many Calm charges the player has left.
+	read calmChargesOf: (session: S) -> number,
+	read BeastLoaded: Signal<S, string>,
+	read BeastDelivered: Signal<S, string>,
+	-- Fires when a carried beast wakes up and gets away, with the beast's id.
+	read BeastEscaped: Signal<S, string>,
+	read TripStarted: Signal<S>,
+	read TripEnded: Signal<S, EndReason>,
+	-- While on, no bar of the cargo goes below Config/Trip.ProtectedSleep; it ends with the trip
+	-- (the first beast of the tutorial, decision D90).
+	read setEscapeProtection: (session: S, on: boolean) -> (),
+	-- Asked by Carts before it breaks a cart whose cage is at 0: true while its cargo may still be
+	-- saved, and the cart stays whole (decision D89).
+	read holdsCage: (session: S) -> boolean,
+	-- Uses a Second Chance on the escape window that is open; false when none is.
+	read rescue: (session: S) -> boolean,
+	-- Fills the Calm charges; false when they are all there already.
+	read refillCalm: (session: S) -> boolean,
+}
 
 return {}

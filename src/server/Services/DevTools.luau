@@ -284,6 +284,11 @@ function DevTools.spawnLegendary(player: Player): Result<string>
 	return if id then Result.ok(id) else Result.fail("none")
 end
 
+-- Changes what the next trial purchase does. There are none until R001-T109.
+function DevTools.nextPurchase(_player: Player): Result<string>
+	return Result.fail("disabled")
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.DevToolsService = DevTools
 

@@ -188,7 +188,7 @@ describe("Hazards.bump and Movement.Teleported", function()
 end)
 
 describe("Sprint 5 services", function()
-	it("boots twenty modules with the four new ones as fillers", function()
+	it("boots every module of Main and a player without a cart carries in the arms", function()
 		local modules = HarnessModules.withDevTools()
 		local harness = boot({ modules = modules, devTools = true })
 		local _, session = ServerHarness.enter(harness, USER_ID, SPAWN)
@@ -199,7 +199,7 @@ describe("Sprint 5 services", function()
 			end
 		end
 
-		expect(#names).toBe(20)
+		expect(#names).toBe(24)
 		expect(harness.ctx.WildBeasts.name).toBe("WildBeasts")
 		expect(harness.ctx.Carts.slotsOf(session)).toBe(1)
 		expect(harness.ctx.Carts.viewOf(session)).toBeNil()

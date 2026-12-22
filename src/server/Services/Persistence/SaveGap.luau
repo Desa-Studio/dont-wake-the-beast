@@ -1,13 +1,15 @@
 --!strict
 -- SaveGap: when each session last saved and which ones have one save left pending (decision D75).
--- Persistence asks it whether a save may go at once and makes the pending ones it hands back.
+-- Persistence asks it whether a save may go at once and hands it the save that makes the pending ones.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Persistence)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
 type Session = Context.Session
 
+local SCOPE = "Persistence"
 local NONE: { Session } = {}
 table.freeze(NONE)
 
@@ -59,6 +61,22 @@ function SaveGap.due(now: number): { Session }
 		end
 	end
 	return due
+end
+
+-- Makes with `save` each pending save whose gap ended at `now`: the loop of Persistence. Each one
+-- runs on its own: one that throws is counted and the others still go.
+function SaveGap.flush(now: number, save: (session: Session) -> boolean)
+	debug.profilebegin(SCOPE)
+	for _, session in SaveGap.due(now) do
+		local ok, saved = pcall(save, session)
+		if not ok then
+			Log.warn(SCOPE, `the save of user {session.userId} failed: {tostring(saved)}`)
+		end
+		if not (ok and saved) then
+			Log.count(SCOPE, "save_failed")
+		end
+	end
+	debug.profileend()
 end
 
 return SaveGap

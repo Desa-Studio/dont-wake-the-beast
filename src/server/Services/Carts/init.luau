@@ -288,6 +288,27 @@ function Carts.repair(session: Session): boolean
 	return true
 end
 
+-- As `repair`, but the cart comes out hitched wherever its owner is. Nothing until R001-T076.
+function Carts.repairHere(_session: Session): boolean
+	return false
+end
+
+-- Leaves the cage of a cart that is out at `value`, up to its maximum; it goes on losing what the
+-- awake beasts take.
+function Carts.setCage(session: Session, value: number)
+	local state = carts[session]
+	if state and state.mode == "out" then
+		state.cage = Body.cageOf(state, value, state.cage.rate)
+		publish(session, state)
+	end
+end
+
+-- Whether the cart of `session` is broken.
+function Carts.isBroken(session: Session): boolean
+	local state = carts[session]
+	return state ~= nil and state.mode == "broken"
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.CartsService = Carts
 

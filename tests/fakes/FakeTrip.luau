@@ -12,6 +12,8 @@ local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 type Session = Context.Session
 type Load = TripTypes.Load
 
+export type Protection = { session: Session, on: boolean }
+
 export type FakeTrip = Context.TripService & {
 	-- What the player of `session` carries from now on; nil, or no call, is nothing.
 	setLoad: (session: Session, load: Load?) -> (),
@@ -19,6 +21,8 @@ export type FakeTrip = Context.TripService & {
 	breakLoad: (session: Session) -> (),
 	-- Every session whose trip was cancelled, in order.
 	cancelled: { Session },
+	-- Every call to `setEscapeProtection`, in order.
+	protections: { Protection },
 }
 
 -- The id the fake gives the one beast of a player it says carries something.
@@ -27,16 +31,31 @@ local EMPTY: Load = table.freeze({ weight = 0, restless = false })
 
 local FakeTrip = {}
 
+-- What the fake answers whatever a test does.
+local function no(_session: Session): boolean
+	return false
+end
+
+local function noMeters(_session: Session): { TripTypes.TripBeast }
+	return {}
+end
+
+local function noCharges(_session: Session): number
+	return 0
+end
+
 -- A Trip in which nobody carries anything until a test says so.
 function FakeTrip.new(): FakeTrip
 	local loads: { [Session]: Load } = {}
 	local cancelled: { Session } = {}
 	local broken: { [Session]: true } = {}
+	local protections: { Protection } = {}
 	local fake: FakeTrip = {
 		name = "Trip",
 		init = function(_context: Context.ServerContext) end,
 		start = function() end,
 		cancelled = cancelled,
+		protections = protections,
 		setLoad = function(session: Session, load: Load?)
 			loads[session] = load
 		end,
@@ -60,12 +79,14 @@ function FakeTrip.new(): FakeTrip
 			end
 			return loads[session] or EMPTY
 		end,
-		metersOf = function(_session: Session): { TripTypes.TripBeast }
-			return {}
+		metersOf = noMeters,
+		calmChargesOf = noCharges,
+		setEscapeProtection = function(session: Session, on: boolean)
+			table.insert(protections, { session = session, on = on })
 		end,
-		calmChargesOf = function(_session: Session): number
-			return 0
-		end,
+		holdsCage = no,
+		rescue = no,
+		refillCalm = no,
 		BeastLoaded = Signal.new() :: Packages.Signal<Session, string>,
 		BeastDelivered = Signal.new() :: Packages.Signal<Session, string>,
 		BeastEscaped = Signal.new() :: Packages.Signal<Session, string>,

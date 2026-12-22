@@ -8,16 +8,23 @@ local Workspace = game:GetService("Workspace")
 
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
+local AnalyticsSink = require(ReplicatedStorage.Shared.Infra.AnalyticsSink)
+local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local HumanoidEvents = require(ReplicatedStorage.Shared.Infra.HumanoidEvents)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Marketplace = require(ReplicatedStorage.Shared.Infra.Marketplace)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
+local PlayerPresence = require(ReplicatedStorage.Shared.Infra.PlayerPresence)
 local PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
 
+local CrossCutting = script.Parent.CrossCutting
+local Analytics = require(CrossCutting.Analytics)
+local Tutorial = require(CrossCutting.Tutorial)
 local Services = script.Parent.Services
 local Beasts = require(Services.Beasts)
 local Biomes = require(Services.Biomes)
@@ -32,9 +39,11 @@ local PlayerInput = require(Services.PlayerInput)
 local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
 local Rebirth = require(Services.Rebirth)
+local Shop = require(Services.Shop)
 local Treadmill = require(Services.Treadmill)
 local Trip = require(Services.Trip)
 local Upgrades = require(Services.Upgrades)
+local Vip = require(Services.Vip)
 local Wallet = require(Services.Wallet)
 local WildBeasts = require(Services.WildBeasts)
 local World = require(Services.World)
@@ -47,7 +56,8 @@ Validate.assert()
 -- first because the others hang their per-player state from its sessions. Its `start` opens the
 -- sessions of the players already here before the others listen, so a module that needs every
 -- session uses `PlayerSession.observe`. PlayerStateSync lives in Infra and boots here: it owns
--- the loop that sends each player's state to that player's client.
+-- the loop that sends each player's state to that player's client. Tutorial and Analytics listen
+-- to the services, so they go after all of them.
 local MODULES: { Lifecycle.Module } = {
 	PlayerSession,
 	PlayerInput,
@@ -66,8 +76,12 @@ local MODULES: { Lifecycle.Module } = {
 	Rebirth,
 	Biomes,
 	Carts,
+	Shop,
+	Vip,
 	WildBeasts,
 	Legendary,
+	Tutorial,
+	Analytics,
 	DevTools,
 }
 
@@ -117,6 +131,14 @@ local deps: Context.ServerDeps = {
 	devTools = if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())
 		then { stage = workspace }
 		else nil,
+	marketplace = Marketplace.live(),
+	-- Studio sends no analytics: there they go to the log.
+	analytics = if RunService:IsStudio() then AnalyticsSink.studio() else AnalyticsSink.live(),
+	whenConnected = PlayerPresence.whenConnected,
+	-- An attribute of the Player reaches every client, whose ChatTags reads it.
+	setChatTag = function(player: Player, tag: string?)
+		player:SetAttribute(ChatPrefix.TAG_ATTRIBUTE, tag)
+	end,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -140,8 +162,12 @@ local expected: Context.ServerContext = {
 	Rebirth = Rebirth,
 	Biomes = Biomes,
 	Carts = Carts,
+	Shop = Shop,
+	Vip = Vip,
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
+	Tutorial = Tutorial,
+	Analytics = Analytics,
 	DevTools = DevTools,
 }
 

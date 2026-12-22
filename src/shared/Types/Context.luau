@@ -13,7 +13,9 @@ local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Result = require(script.Parent.Result)
 local SessionTypes = require(script.Parent.Session)
+local ShopTypes = require(script.Parent.Shop)
 local TripTypes = require(script.Parent.Trip)
+local TutorialTypes = require(script.Parent.Tutorial)
 local Wire = require(script.Parent.Wire)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -97,7 +99,14 @@ export type PersistenceService = ServerModule & {
 	-- Saves the session's profile soon: now, or once the gap since its last save has passed
 	-- (decision D75). Returns false, as saveNow does, when there is nothing to save.
 	read saveSoon: (session: Session) -> boolean,
+	-- Yields. Saves, and returns true once the store says it saved data that `isSaved` accepts;
+	-- false when it did not in ConfirmAttempts times ConfirmSeconds, or the session had no profile
+	-- open when it was called. A player who leaves meanwhile does not end the wait: the last save of
+	-- the session counts too (decision D86).
+	-- Reason: `saved` is what the store holds, of any shape.
+	read saveConfirmed: (session: Session, isSaved: (saved: any) -> boolean) -> boolean,
 }
+
 export type DevToolsService = ServerModule & {
 	-- Adds a beast of the trial species to the player's profile and returns how many it holds.
 	-- Fails with "disabled" where the server has no development shortcuts and with "not_ready"
@@ -114,7 +123,11 @@ export type DevToolsService = ServerModule & {
 	read openBiomes: (player: Player) -> Result.Result<number>,
 	-- Spawns a Legendary now and returns its id; fails with "none" when none can spawn.
 	read spawnLegendary: (player: Player) -> Result.Result<string>,
+	-- Changes what the next trial purchase does and returns the new mode (decision D93). Fails with
+	-- "disabled" where the server has no trial purchases.
+	read nextPurchase: (player: Player) -> Result.Result<string>,
 }
+
 export type MovementService = ServerModule & {
 	-- Where the character of the session is, or nil while the player has no character.
 	read positionOf: (session: Session) -> Vector3?,
@@ -184,26 +197,8 @@ export type BeastsService = ServerModule & {
 	read setSlot: (beastId: string, slot: number?) -> (),
 }
 
-export type TripService = ServerModule & {
-	-- The ids of the beasts the player is carrying.
-	read cargoOf: (session: Session) -> { string },
-	-- How many beasts the player is carrying: what a loop asks, since it makes no list.
-	read countOf: (session: Session) -> number,
-	-- Ends the trip of the session as cancelled.
-	read cancel: (session: Session) -> (),
-	-- How much the player carries and whether any of it is restless.
-	read loadOf: (session: Session) -> TripTypes.Load,
-	-- The sleep bar of each beast the player carries.
-	read metersOf: (session: Session) -> { TripTypes.TripBeast },
-	-- How many Calm charges the player has left.
-	read calmChargesOf: (session: Session) -> number,
-	read BeastLoaded: Signal<Session, string>,
-	read BeastDelivered: Signal<Session, string>,
-	-- Fires when a carried beast wakes up and gets away, with the beast's id.
-	read BeastEscaped: Signal<Session, string>,
-	read TripStarted: Signal<Session>,
-	read TripEnded: Signal<Session, TripTypes.EndReason>,
-}
+-- The trip of each player on foot: its functions are in Types/Trip.
+export type TripService = ServerModule & TripTypes.TripApi<Session>
 
 -- The coins, the upgrades and the pen: their functions are in Types/Economy.
 export type WalletService = ServerModule & Economy.WalletApi<Session>
@@ -244,6 +239,13 @@ export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 
+-- The modules of sprint 6: their functions are in Types/Shop and Types/Tutorial. Tutorial and
+-- Analytics live in CrossCutting: they listen to the services, and no service reads them.
+export type ShopService = ServerModule & ShopTypes.ShopApi<Session>
+export type VipService = ServerModule
+export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
+export type AnalyticsService = ServerModule
+
 -- Puts the game's input actions under every player; it only has its lifecycle.
 export type PlayerInputService = ServerModule
 
@@ -267,8 +269,12 @@ export type ServerContext = {
 	read Rebirth: RebirthService,
 	read Biomes: BiomesService,
 	read Carts: CartsService,
+	read Shop: ShopService,
+	read Vip: VipService,
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
+	read Tutorial: TutorialService,
+	read Analytics: AnalyticsService,
 	read DevTools: DevToolsService,
 }
 

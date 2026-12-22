@@ -27,8 +27,12 @@ HarnessModules.BOOT_ORDER = table.freeze({
 	"Rebirth",
 	"Biomes",
 	"Carts",
+	"Shop",
+	"Vip",
 	"WildBeasts",
 	"Legendary",
+	"Tutorial",
+	"Analytics",
 })
 
 -- Every module of Main in its boot order, DevTools last: what a server with the development
@@ -45,6 +49,7 @@ end
 -- The modules a harness can boot, by name. Built on each call, after the spec reset the modules,
 -- so that every boot gets fresh copies.
 function HarnessModules.catalog(): { [string]: Lifecycle.Module }
+	local CrossCutting = ServerScriptService.Server.CrossCutting
 	local Services = ServerScriptService.Server.Services
 	return {
 		PlayerSession = require(Services.PlayerSession),
@@ -64,8 +69,12 @@ function HarnessModules.catalog(): { [string]: Lifecycle.Module }
 		Rebirth = require(Services.Rebirth),
 		Biomes = require(Services.Biomes),
 		Carts = require(Services.Carts),
+		Shop = require(Services.Shop),
+		Vip = require(Services.Vip),
 		WildBeasts = require(Services.WildBeasts),
 		Legendary = require(Services.Legendary),
+		Tutorial = require(CrossCutting.Tutorial),
+		Analytics = require(CrossCutting.Analytics),
 		DevTools = require(Services.DevTools),
 	}
 end

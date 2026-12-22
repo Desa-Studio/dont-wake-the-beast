@@ -10,6 +10,7 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
+local Confirm = require(script.Confirm)
 local SaveGap = require(script.SaveGap)
 
 type ServerContext = Context.ServerContext
@@ -220,23 +221,6 @@ local function listenToStore(events: Context.ProfileStoreEvents)
 	end))
 end
 
--- The loop of the module: makes each pending save whose gap ended. A session that is no longer
--- ready (the store ended its profile session, decision D68) has nothing left to save. Each save
--- runs on its own: one that throws is counted and the others still go.
-local function savePending()
-	debug.profilebegin(SCOPE)
-	for _, session in SaveGap.due(ctx.deps.clock()) do
-		local ok, saved = pcall(Persistence.saveNow, session)
-		if not ok then
-			Log.warn(SCOPE, `the save of user {session.userId} failed: {tostring(saved)}`)
-		end
-		if not (ok and saved) then
-			Log.count(SCOPE, "save_failed")
-		end
-	end
-	debug.profileend()
-end
-
 -- Stores dependencies. Must not yield.
 function Persistence.init(context: ServerContext)
 	ctx = context
@@ -260,7 +244,9 @@ function Persistence.start()
 	-- Also here, and not only in the trove: a cleanup that throws before the trove's release
 	-- would leave the session's last save behind.
 	connections:Connect(ctx.PlayerSession.SessionClosing, SaveGap.forget)
-	connections:Connect(ctx.deps.frame, savePending)
+	connections:Connect(ctx.deps.frame, function()
+		SaveGap.flush(ctx.deps.clock(), Persistence.saveNow)
+	end)
 end
 
 -- Starts a save of the session's profile now, without waiting for it; it counts as the session's
@@ -289,6 +275,13 @@ function Persistence.saveSoon(session: Session): boolean
 	end
 	SaveGap.defer(session)
 	return true
+end
+
+-- Saves the profile of `session` and answers whether the store kept data that `isSaved` accepts
+-- (decision D86). Yields.
+-- Reason: `saved` is what the store holds, of any shape.
+function Persistence.saveConfirmed(session: Session, isSaved: (saved: any) -> boolean): boolean
+	return Confirm.save(session, isSaved, Persistence.saveNow)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

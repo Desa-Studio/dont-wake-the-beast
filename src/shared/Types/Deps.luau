@@ -1,7 +1,9 @@
 --!strict
 -- Deps: what the server receives from outside, so tests can replace it with doubles. Context
 -- re-exports every type here under the same name.
+local Analytics = require(script.Parent.Analytics)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
+local Shop = require(script.Parent.Shop)
 local Wire = require(script.Parent.Wire)
 
 -- What DevTools needs, present only where the server has development shortcuts: Studio and the
@@ -9,6 +11,9 @@ local Wire = require(script.Parent.Wire)
 export type DevToolsDeps = {
 	-- Where the trial stage is built: the Workspace in the game, a folder in a test.
 	read stage: Instance,
+	-- What the next trial purchase does (decision D93): `nextMode` changes it and returns the new
+	-- one. Without it there are no trial purchases.
+	read purchases: { read nextMode: () -> string }?,
 }
 
 -- Calls `fn` each time a Humanoid jumps or dies, and returns what stops the calls.
@@ -55,6 +60,16 @@ export type ServerDeps = {
 	read inputOwnerOf: ((player: Player) -> Instance)?,
 	-- nil in a published server of any universe but the test one: DevTools then does nothing.
 	read devTools: DevToolsDeps?,
+	-- What the shop sells through, by key: Infra/Marketplace in the game. Without it nothing is for
+	-- sale.
+	read marketplace: Shop.Marketplace?,
+	-- Where the analytics go. Without it nothing is measured.
+	read analytics: Analytics.Sink?,
+	-- Calls `fn` once the player sees the game, and returns what stops waiting:
+	-- Infra/PlayerPresence in the game. Without it, whoever needs it calls at once.
+	read whenConnected: ((player: Player, fn: () -> ()) -> () -> ())?,
+	-- Shows `tag` beside the player's name in every client's chat, or none with nil.
+	read setChatTag: ((player: Player, tag: string?) -> ())?,
 }
 
 return {}

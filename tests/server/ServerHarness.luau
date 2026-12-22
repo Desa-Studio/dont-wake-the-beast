@@ -10,8 +10,10 @@ local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local FakeAnalytics = require(ReplicatedStorage.Tests.fakes.FakeAnalytics)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEvents)
+local FakeMarketplace = require(ReplicatedStorage.Tests.fakes.FakeMarketplace)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
 local FakeStoreEvents = require(ReplicatedStorage.Tests.fakes.FakeStoreEvents)
@@ -24,12 +26,16 @@ type StateMessage = { values: { [string]: unknown }, cleared: { string } }
 -- `modules`: names of services, or a module table (a double such as FakeTrip) used as it is.
 -- `devTools` hands DevTools the root as its stage, as Main does in Studio. `sharedAhead` is how many
 -- seconds the clock the clients share is ahead of the one of the server: 0 unless a test says so.
+-- `purchases` are the trial purchases of `devTools`. Without `whenConnected`, as the services take
+-- it, every player sees the game at once.
 export type Options = {
 	read modules: { string | Lifecycle.Module }?,
 	read seed: number?,
 	read world: boolean?,
 	read devTools: boolean?,
 	read sharedAhead: number?,
+	read purchases: { read nextMode: () -> string }?,
+	read whenConnected: ((player: Player, fn: () -> ()) -> () -> ())?,
 }
 
 export type Harness = {
@@ -41,6 +47,12 @@ export type Harness = {
 	store: FakeProfileStore.FakeProfileStore,
 	-- What the store reports about itself; Persistence hears it when a test fires one.
 	storeEvents: FakeStoreEvents.FakeStoreEvents,
+	-- The shop sells through it: nothing is for sale until a test says so.
+	marketplace: FakeMarketplace.FakeMarketplace,
+	-- Every event the analytics sent, in `sent`.
+	analytics: FakeAnalytics.FakeAnalytics,
+	-- The tag each player shows in the chat; none has an entry until the server gives one.
+	chatTags: { [Player]: string? },
 	ctx: Context.ServerContext,
 	root: Folder,
 	-- Every state message and every notice the transport took, by player, in order.
@@ -110,6 +122,36 @@ local function transportOf(h: Harness): Context.ServerTransport
 	}
 end
 
+-- What the services receive from outside: the doubles of `h`.
+local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
+	return {
+		players = h.players:asService(),
+		clock = function()
+			return h.clock:now()
+		end,
+		serverTime = function()
+			return h.clock:now() + (chosen.sharedAhead or 0)
+		end,
+		wallTime = h.wallNow,
+		seed = chosen.seed or 1,
+		frame = h.frame,
+		net = transportOf(h),
+		humanoidEvents = h.humanoidEvents:asEvents(),
+		profileStore = h.store:asStore(),
+		profileStoreEvents = FakeStoreEvents.asEvents(h.storeEvents),
+		worldRoot = if chosen.world then h.root else nil,
+		devTools = if chosen.devTools
+			then { stage = h.root, purchases = chosen.purchases }
+			else nil,
+		marketplace = h.marketplace:asMarketplace(),
+		analytics = h.analytics:asSink(),
+		whenConnected = chosen.whenConnected,
+		setChatTag = function(player: Player, tag: string?)
+			h.chatTags[player] = tag
+		end,
+	}
+end
+
 -- Boots the modules of `options` (Main's boot order by default) against fresh doubles.
 function ServerHarness.boot(options: Options?): Harness
 	local chosen: Options = options or {}
@@ -120,6 +162,9 @@ function ServerHarness.boot(options: Options?): Harness
 		humanoidEvents = FakeHumanoidEvents.new(),
 		store = FakeProfileStore.new(ProfileRules.template()),
 		storeEvents = FakeStoreEvents.new(),
+		marketplace = FakeMarketplace.new(),
+		analytics = FakeAnalytics.new(),
+		chatTags = {},
 		root = Instance.new("Folder"),
 		sent = {},
 		notices = {},
@@ -131,26 +176,8 @@ function ServerHarness.boot(options: Options?): Harness
 	harness.wallNow = function(): number
 		return WALL_START + harness.clock:now()
 	end
-	local deps: Context.ServerDeps = {
-		players = h.players:asService(),
-		clock = function()
-			return h.clock:now()
-		end,
-		serverTime = function()
-			return h.clock:now() + (chosen.sharedAhead or 0)
-		end,
-		wallTime = harness.wallNow,
-		seed = chosen.seed or 1,
-		frame = h.frame,
-		net = transportOf(harness),
-		humanoidEvents = h.humanoidEvents:asEvents(),
-		profileStore = h.store:asStore(),
-		profileStoreEvents = FakeStoreEvents.asEvents(h.storeEvents),
-		worldRoot = if chosen.world then h.root else nil,
-		devTools = if chosen.devTools then { stage = h.root } else nil,
-	}
 	-- Reason: Lifecycle builds the context by name; these are the modules the spec asked for.
-	harness.ctx = Lifecycle.run(modulesOf(chosen), deps) :: any
+	harness.ctx = Lifecycle.run(modulesOf(chosen), depsOf(harness, chosen)) :: any
 	return harness
 end
 

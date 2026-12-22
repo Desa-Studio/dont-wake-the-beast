@@ -35,6 +35,11 @@ export type CartsApi = {
 	read setRestless: (session: Session, restless: boolean, awake: boolean) -> (),
 	-- Brings a broken cart back now; false when it is not broken (CartRepair, Instant Repair).
 	read repair: (session: Session) -> boolean,
+	-- As repair, but the cart comes out hitched wherever its owner is (Instant Repair).
+	read repairHere: (session: Session) -> boolean,
+	-- Leaves the cage of a cart that is out at `value`, up to its maximum, losing what it lost.
+	read setCage: (session: Session, value: number) -> (),
+	read isBroken: (session: Session) -> boolean,
 	read CartBroke: Signal<Session>,
 	read CartChanged: Signal<Session>,
 }
