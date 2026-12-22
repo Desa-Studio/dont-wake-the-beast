@@ -142,7 +142,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
     delanteras.
   - **Dandy Dozer**, versión 4, 2.488 triángulos: dormida en ovillo como un perro. Flojo: dormida en diagonal, el
     hocico claro se confunde con una pata clara. Las dos posturas se compararon con fotos reales.
-  - **Mutaciones**, versión 1 (D131–D134). Flojo: la cara de la Thundernap dorada sale turbia, las placas de la Dandy Dozer
+  - **Mutaciones**, versión 1, y la 2 en la Dandy Dozer (D131–D134). Flojo: la cara de la Thundernap dorada sale turbia, las placas de la Dandy Dozer
     dorada casi no se ven y algunas lenguas de humo de `Shadow` parecen cuernos. En `Shadow`, los penachos de la Dandy
     Dozer sí brillan, aunque en la normal pediste que no. Los colores solo se han visto en láminas, no en Roblox.
     Los archivos pintados de todo esto están también en `.worktrees/noche/creatures/out/`, que git no guarda: no borres
