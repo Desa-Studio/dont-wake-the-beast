@@ -64,15 +64,17 @@ function RebirthLists.reward(
 	return table.freeze({ instance = row, setText = label.setText })
 end
 
--- The panel of the column at the right of `body`; returns the frame its content goes in.
-local function buildPanel(body: Frame): Frame
+-- The panel of the column at the right of `body`; returns the list its content goes in, which
+-- scrolls: a phone is not tall enough for all of it.
+local function buildPanel(body: Frame): ScrollingFrame
 	local panel = Layers.frame("Lists", body)
 	panel.AnchorPoint = Vector2.new(1, 0)
 	panel.Position = UDim2.new(1, -PANELS.Padding, 0, PANELS.Padding)
 	panel.Size = UDim2.new(1 - REBIRTH.Split, -PANELS.Padding, 1, -2 * PANELS.Padding)
 	local list = Instance.new("UIListLayout")
 	list.Padding = UDim.new(0, PANELS.Gap / 2)
-	return PanelWindow.column(panel, list, PANELS.Padding)
+	PanelWindow.dress(panel)
+	return PanelWindow.scroller(panel, "Column", list)
 end
 
 -- Builds the column of what a rebirth takes and keeps at the right of `body`, owned by `trove`.

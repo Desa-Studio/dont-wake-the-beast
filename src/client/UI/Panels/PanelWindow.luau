@@ -90,11 +90,10 @@ function PanelWindow.scroller(
 	return list
 end
 
--- Dresses `panel` as the glass column of a window, with studs and a light inner line like a slot,
--- and returns the frame where its content goes, laid out by `layout` (without a parent yet) inside
--- `padding` px on the left. The studs and the line cover the whole panel: in the frame of the
--- layout they would take a row each and push the content out of the window.
-function PanelWindow.column(panel: Frame, layout: UIListLayout, padding: number): Frame
+-- Dresses `panel` as the glass column of a window, with studs and a light inner line like a slot.
+-- They cover the whole panel, so what it holds goes in a frame of its own: with a layout in
+-- `panel` they would take a row each and push the content out of the window.
+function PanelWindow.dress(panel: Frame)
 	local sizes = Theme.Sizes
 	panel.BackgroundTransparency = sizes.Slot.Fade
 	panel.BackgroundColor3 = Theme.Colors.Slot
@@ -102,6 +101,12 @@ function PanelWindow.column(panel: Frame, layout: UIListLayout, padding: number)
 	Layers.stroke(panel, Theme.Colors.SlotStroke, sizes.Slot.Stroke)
 	Layers.studs(panel, true)
 	Layers.line(panel, sizes.Slot.Inset / 2, Theme.Colors.SlotLine, sizes.Slot.LineFade)
+end
+
+-- Dresses `panel` and returns the frame where its content goes, laid out by `layout` (without a
+-- parent yet) inside `padding` px on the left.
+function PanelWindow.column(panel: Frame, layout: UIListLayout, padding: number): Frame
+	PanelWindow.dress(panel)
 	local content = Layers.frame("Column", panel)
 	content.Size = UDim2.fromScale(1, 1)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder

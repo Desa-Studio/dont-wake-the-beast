@@ -60,6 +60,29 @@ local function rebirthsSent(): number
 	return count
 end
 
+describe("RebirthPanel on a phone", function()
+	it("scrolls down to the last thing that is kept", function()
+		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
+		local column = assert(screen.instance:FindFirstChild("Lists", true), "expected the column")
+		assert(column:IsA("Frame"), "expected a frame")
+		-- What a screen of 667 x 375 leaves for the column.
+		column.Size = UDim2.fromOffset(219, 207)
+		task.wait()
+
+		local list = column:FindFirstChildWhichIsA("ScrollingFrame")
+		assert(list, "expected the column to scroll")
+		local lowest = 0
+		for _, piece in list:GetChildren() do
+			if piece:IsA("GuiObject") then
+				local bottom = piece.AbsolutePosition.Y + piece.AbsoluteSize.Y
+				lowest = math.max(lowest, bottom - list.AbsolutePosition.Y)
+			end
+		end
+		expect(lowest).toBeGreaterThan(list.AbsoluteSize.Y)
+		expect(list.AbsoluteCanvasSize.Y).toBeGreaterThanOrEqual(lowest)
+	end)
+end)
+
 describe("RebirthPanel requirements", function()
 	it("shows both requirements with their progress", function()
 		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
