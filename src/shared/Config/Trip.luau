@@ -61,6 +61,15 @@ export type TripConfig = {
 	-- rams the same player again.
 	read RamReach: number,
 	read RamCooldownSeconds: number,
+	-- The escape window (decision D89): how long it stays open, and how long at most, from when it
+	-- opened, once the player asked for a Second Chance.
+	read EscapeWindowSeconds: number,
+	read EscapeWindowMaxSeconds: number,
+	-- What a Second Chance leaves, at least, in every sleep bar and in the cage of a cart.
+	read SecondChanceSleep: number,
+	read SecondChanceCage: number,
+	-- The bar of the first beast of the tutorial never goes below this (decision D90).
+	read ProtectedSleep: number,
 }
 
 local Trip: TripConfig = table.freeze({
@@ -95,6 +104,11 @@ local Trip: TripConfig = table.freeze({
 	RockRepeatSeconds = 1,
 	RamReach = 6,
 	RamCooldownSeconds = 5,
+	EscapeWindowSeconds = 5,
+	EscapeWindowMaxSeconds = 30,
+	SecondChanceSleep = 50,
+	SecondChanceCage = 50,
+	ProtectedSleep = 15,
 })
 
 return Trip

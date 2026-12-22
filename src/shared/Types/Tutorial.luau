@@ -1,0 +1,36 @@
+--!strict
+-- Tutorial: the shared types of the six steps of the first session (decision D90): the facts the
+-- server sees, the goal it shows and what the module offers its peers on each side.
+local Packages = require(script.Parent.Packages)
+
+type Signal<T...> = Packages.Signal<T...>
+
+-- What moves the tutorial, one per step.
+export type Fact = "captured" | "delivered" | "collected" | "trained" | "rare" | "upgraded"
+
+export type Goal = "capture" | "deliver" | "collect" | "train" | "rare" | "bring" | "upgrade"
+
+-- State key `tutorial`: the step in course, 1 to 6, and where to go; `at` is nil for a goal in the
+-- interface.
+export type TutorialView = {
+	read step: number,
+	read goal: Goal,
+	read at: { read x: number, read z: number }?,
+}
+
+-- What the tutorial offers its peers. The session type comes as `S`, as in Types/Economy.
+export type TutorialApi<S> = {
+	-- The steps done, 0 to 6.
+	read stepOf: (session: S) -> number,
+	-- Fires with 0 once the player of a new profile sees the game, then with each step done.
+	read StepDone: Signal<S, number>,
+}
+
+-- What a client's tutorial controller reads; ClientContext wraps it.
+export type TutorialViewApi = {
+	-- The step in course, or nil while there is no tutorial.
+	read view: () -> TutorialView?,
+	read Changed: Signal<TutorialView?>,
+}
+
+return {}

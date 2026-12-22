@@ -1,0 +1,167 @@
+--!strict
+-- Shop: what the Robux shop sells and what each thing gives (decisions D85, D87, D88 and D105). An
+-- Id of 0 is not for sale: the panel says Coming soon. PlannedRobux is the price to create the
+-- product with (docs/precios.md); in a published server the player only sees the one of Roblox.
+-- Write every Id as a number: tools/publish reads them from this text.
+
+export type Product = {
+	read Id: number,
+	read DisplayName: string,
+	read EffectText: string,
+	-- The name of its icon in UI/Assets.Icons.
+	read Icon: string,
+	read PlannedRobux: number,
+}
+
+-- A pack pays Seconds of what the pen makes, at least Floor coins and never more than Share of
+-- what the next rebirth costs.
+export type Pack = { read Seconds: number, read Floor: number, read Share: number }
+
+export type ShopConfig = {
+	-- One per Types/Shop.ProductKey.
+	read Products: { [string]: Product },
+	-- By Types/Shop.PassKey. Vip arrives with R001-T078.
+	read Passes: { [string]: Product },
+	-- One per Types/Shop.CoinPack.
+	read Packs: { [string]: Pack },
+	-- What a product with nothing to do pays, the same way as a pack.
+	read Unused: { read Seconds: number, read Floor: number },
+	-- What DoubleCoins multiplies the pen by, and the share VIP adds on top. What VIP does on the
+	-- treadmill and the Speed ladder are in Config/Treadmill.
+	read CoinsPass: number,
+	read VipCoinsBonus: number,
+	-- How often Auto Collect collects.
+	read AutoCollectSeconds: number,
+	-- How often the passes are read, and how soon again after a read that failed.
+	read PassCheckSeconds: number,
+	read PassRetrySeconds: number,
+	-- How long a pass just bought outlives a read that says it is not owned.
+	read PassGraceSeconds: number,
+	-- How long a prompt whose close never comes, or a product paid whose receipt never comes,
+	-- keeps the shop busy.
+	read PromptBusySeconds: number,
+	-- How long a receipt waits for the session of a player who is here without one.
+	read JoinWaitSeconds: number,
+	-- How many of the latest receipts a profile remembers.
+	read MaxPurchaseIds: number,
+	-- The color of [VIP] in the chat.
+	read VipTagColor: string,
+}
+
+local PRODUCTS: { [string]: Product } = {
+	SpeedX2 = table.freeze({
+		Id = 0,
+		DisplayName = "x2 Speed",
+		EffectText = "Train 2x faster, forever",
+		Icon = "SpeedX2",
+		PlannedRobux = 99,
+	}),
+	SpeedX4 = table.freeze({
+		Id = 0,
+		DisplayName = "x4 Speed",
+		EffectText = "Train 4x faster, forever",
+		Icon = "SpeedX4",
+		PlannedRobux = 249,
+	}),
+	SpeedX8 = table.freeze({
+		Id = 0,
+		DisplayName = "x8 Speed",
+		EffectText = "Train 8x faster, forever",
+		Icon = "SpeedX8",
+		PlannedRobux = 599,
+	}),
+	SpeedX16 = table.freeze({
+		Id = 0,
+		DisplayName = "x16 Speed",
+		EffectText = "Train 16x faster, forever",
+		Icon = "SpeedX16",
+		PlannedRobux = 1299,
+	}),
+	CoinsSmall = table.freeze({
+		Id = 0,
+		DisplayName = "Bag of Coins",
+		EffectText = "Coins right now",
+		Icon = "CoinsSmall",
+		PlannedRobux = 49,
+	}),
+	CoinsMedium = table.freeze({
+		Id = 0,
+		DisplayName = "Chest of Coins",
+		EffectText = "Coins right now",
+		Icon = "CoinsMedium",
+		PlannedRobux = 199,
+	}),
+	CoinsLarge = table.freeze({
+		Id = 0,
+		DisplayName = "Vault of Coins",
+		EffectText = "Coins right now",
+		Icon = "CoinsLarge",
+		PlannedRobux = 499,
+	}),
+	CalmRefill = table.freeze({
+		Id = 0,
+		DisplayName = "Calm Refill",
+		EffectText = "Fill your Calm right now",
+		Icon = "CalmRefill",
+		PlannedRobux = 19,
+	}),
+	InstantRepair = table.freeze({
+		Id = 0,
+		DisplayName = "Instant Repair",
+		EffectText = "Your cart is back, right here",
+		Icon = "InstantRepair",
+		PlannedRobux = 29,
+	}),
+	SecondChance = table.freeze({
+		Id = 0,
+		DisplayName = "Second Chance",
+		EffectText = "Save a beast that woke up",
+		Icon = "SecondChance",
+		PlannedRobux = 39,
+	}),
+}
+table.freeze(PRODUCTS)
+
+local PASSES: { [string]: Product } = {
+	DoubleCoins = table.freeze({
+		Id = 0,
+		DisplayName = "2x Coins",
+		EffectText = "Your pen makes double coins",
+		Icon = "DoubleCoins",
+		PlannedRobux = 299,
+	}),
+	AutoCollect = table.freeze({
+		Id = 0,
+		DisplayName = "Auto Collect",
+		EffectText = "Coins fly to you. No plate!",
+		Icon = "AutoCollect",
+		PlannedRobux = 149,
+	}),
+}
+table.freeze(PASSES)
+
+local PACKS: { [string]: Pack } = {
+	CoinsSmall = table.freeze({ Seconds = 300, Floor = 1000, Share = 0.1 }),
+	CoinsMedium = table.freeze({ Seconds = 1800, Floor = 8000, Share = 0.4 }),
+	CoinsLarge = table.freeze({ Seconds = 7200, Floor = 40000, Share = 1 }),
+}
+table.freeze(PACKS)
+
+local Shop: ShopConfig = table.freeze({
+	Products = PRODUCTS,
+	Passes = PASSES,
+	Packs = PACKS,
+	Unused = table.freeze({ Seconds = 120, Floor = 400 }),
+	CoinsPass = 2,
+	VipCoinsBonus = 0.1,
+	AutoCollectSeconds = 3,
+	PassCheckSeconds = 60,
+	PassRetrySeconds = 10,
+	PassGraceSeconds = 300,
+	PromptBusySeconds = 60,
+	JoinWaitSeconds = 10,
+	MaxPurchaseIds = 300,
+	VipTagColor = "#FFC43D",
+})
+
+return Shop

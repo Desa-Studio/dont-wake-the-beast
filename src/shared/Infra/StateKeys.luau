@@ -44,6 +44,13 @@ local StateKeys: { string } = {
 	"biomes",
 	-- The Legendary alive, a Types/Biome.LegendaryView; cleared while there is none (decision D81).
 	"legendary",
+	-- What the player bought with Robux and what is for sale, a Types/Shop.ShopView.
+	"shop",
+	-- The escape window, a Types/Shop.EscapeView; cleared while none is open (decision D89).
+	"escape",
+	-- The step of the tutorial in course, a Types/Tutorial.TutorialView; cleared once it is done
+	-- (decision D90).
+	"tutorial",
 }
 table.freeze(StateKeys)
 

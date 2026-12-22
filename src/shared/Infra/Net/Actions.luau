@@ -4,6 +4,7 @@
 local Beast = require(script.Parent.Parent.Parent.Types.Beast)
 local Biome = require(script.Parent.Parent.Parent.Types.Biome)
 local Economy = require(script.Parent.Parent.Parent.Types.Economy)
+local Shop = require(script.Parent.Parent.Parent.Types.Shop)
 local EconomyConfig = require(script.Parent.Parent.Parent.Config.Economy)
 local Schema = require(script.Parent.Schema)
 
@@ -26,6 +27,15 @@ local mutation = Schema.optional(Schema.enum(Beast.Mutations :: { string }))
 local BUYABLE_BIOMES: { string } = table.clone(Biome.Names :: { string })
 table.remove(BUYABLE_BIOMES, 1)
 table.freeze(BUYABLE_BIOMES)
+
+-- Every product but the Second Chance, which the player asks for in the escape window alone.
+local BUYABLE_PRODUCTS: { string } = {}
+for _, key in Shop.ProductKeys do
+	if key ~= "SecondChance" then
+		table.insert(BUYABLE_PRODUCTS, key)
+	end
+end
+table.freeze(BUYABLE_PRODUCTS)
 
 local Actions: { [string]: Action } = {
 	Ping = { args = {}, rate = { 5, 5 }, mutating = false },
@@ -84,6 +94,22 @@ local Actions: { [string]: Action } = {
 	CartRepair = { args = {}, rate = { 4, 2 }, mutating = true },
 	-- Opens a biome after the first for coins (decision D78); the server works out the price.
 	BuyBiome = { args = { name = Schema.enum(BUYABLE_BIOMES) }, rate = { 4, 2 }, mutating = true },
+	-- Asks for the Roblox prompt of a product or a pass, by key (decision D85). An ok says that the
+	-- prompt opened, never that the player bought it: only a receipt or a read of the pass does.
+	BuyProduct = {
+		args = { key = Schema.enum(BUYABLE_PRODUCTS) },
+		rate = { 3, 3 },
+		mutating = true,
+	},
+	BuyPass = {
+		-- Reason: Schema.enum takes plain strings; this list holds only string literals.
+		args = { key = Schema.enum(Shop.PassKeys :: { string }) },
+		rate = { 3, 3 },
+		mutating = true,
+	},
+	-- The same for a Second Chance, while the escape window is open (decision D89).
+	SecondChanceRequest = { args = {}, rate = { 3, 3 }, mutating = true },
+	-- There is no TutorialAdvance: the server sees each step done itself (decision D90).
 	-- There is no CollectCoins: the server sees a player on their plate itself (decision D62).
 }
 

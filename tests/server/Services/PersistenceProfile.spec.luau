@@ -134,7 +134,7 @@ describe("Persistence keeps the profile version 4", function()
 		ServerHarness.step(h, SEND_SECONDS)
 
 		local saved = savedOf(961)
-		expect({ saved.version, saved.biomes, saved.cartBroken }).toEqual({ 4, { "Swamp" }, true })
+		expect({ saved.version, saved.biomes, saved.cartBroken }).toEqual({ 5, { "Swamp" }, true })
 		expect(h.ctx.Biomes.isOpen(session, "Swamp")).toBe(true)
 		expect(ServerHarness.lastState(h, back, "biomes")).toEqual({ "Meadow", "Swamp" })
 		expect(assert(h.ctx.Carts.viewOf(session), "expected a cart").mode).toBe("broken")

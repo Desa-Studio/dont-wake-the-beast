@@ -25,6 +25,14 @@ export type Profile = {
 	biomes: { string },
 	-- Whether the cart was left broken; a parked one is not saved (decision D79).
 	cartBroken: boolean,
+	-- The steps of the Speed ladder bought, from 0 to 4 (decision D92).
+	speedStep: number,
+	-- The Second Chances paid and not used yet, a whole number of 0 or more.
+	secondChances: number,
+	-- The steps of the tutorial done, from 0 to 6.
+	tutorialStep: number,
+	-- The PurchaseId of the latest receipts granted, the oldest first (decision D86).
+	purchaseIds: { string },
 }
 
 return {}

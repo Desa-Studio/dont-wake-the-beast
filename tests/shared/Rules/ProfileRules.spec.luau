@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
-local profileV3 = require(ReplicatedStorage.Tests.fixtures.ProfileV3)
 local profileV4 = require(ReplicatedStorage.Tests.fixtures.ProfileV4)
 
 local describe = JestGlobals.describe
@@ -13,10 +12,10 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 describe("ProfileRules.template", function()
-	it("template is version 4 with no biome bought and the cart whole", function()
-		expect(ProfileRules.CURRENT_VERSION).toBe(4)
+	it("template is version 5 with nothing bought and the tutorial to do", function()
+		expect(ProfileRules.CURRENT_VERSION).toBe(5)
 		expect(ProfileRules.template()).toEqual({
-			version = 4,
+			version = 5,
 			createdAt = 0,
 			beasts = {},
 			coins = 0,
@@ -28,6 +27,10 @@ describe("ProfileRules.template", function()
 			drinkUntil = 0,
 			biomes = {},
 			cartBroken = false,
+			speedStep = 0,
+			secondChances = 0,
+			tutorialStep = 0,
+			purchaseIds = {},
 		})
 	end)
 
@@ -50,7 +53,7 @@ describe("ProfileRules.migrate", function()
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.createdAt).toBe(0)
-		expect(profile.version).toBe(4)
+		expect(profile.version).toBe(5)
 		expect(profile.beasts).toEqual(profileV4().beasts)
 	end)
 
@@ -141,9 +144,9 @@ describe("ProfileRules.migrate when it fails halfway", function()
 	end)
 
 	it("leaves the table as it came when a migration throws after changing it", function()
-		local saved = profileV3()
+		local saved = profileV4()
 		local migrations: ProfileRules.Migrations = {
-			[3] = function(old)
+			[4] = function(old)
 				old.beasts[1].species = "converted"
 				old.pens = {}
 				error("unexpected data in the second beast")
@@ -153,17 +156,17 @@ describe("ProfileRules.migrate when it fails halfway", function()
 		expect(function()
 			ProfileRules.migrate(saved, migrations)
 		end).toThrow("unexpected data in the second beast")
-		-- Still version 3 and with nothing converted: the next load runs the step from the start.
-		expect(saved).toEqual(profileV3())
+		-- Still version 4 and with nothing converted: the next load runs the step from the start.
+		expect(saved).toEqual(profileV4())
 	end)
 end)
 
 describe("ProfileRules.migrate with a migration to run", function()
 	it("returns what the migration made, in the table it was given", function()
-		local saved = profileV3()
+		local saved = profileV4()
 		saved.legacyCoins = 12
 		local migrations: ProfileRules.Migrations = {
-			[3] = function(old)
+			[4] = function(old)
 				old.legacyCoins = nil
 				old.beasts = { old.beasts[2] }
 			end,
@@ -173,7 +176,7 @@ describe("ProfileRules.migrate with a migration to run", function()
 
 		-- The same table, because it is the one the store saves; a field the step dropped is gone.
 		expect(profile).toBe(saved)
-		-- The fields of version 4 that the step did not set come from the template.
+		-- The fields of version 5 that the step did not set come from the template.
 		local expected = ProfileRules.template()
 		expected.createdAt = 1765497600
 		expected.beasts = { { species = "meadow_common", mutation = "Golden" } }
@@ -185,6 +188,8 @@ describe("ProfileRules.migrate with a migration to run", function()
 		expected.speed = 1234.5
 		expected.rebirths = 1
 		expected.drinkUntil = 1765501500
+		expected.biomes = { "Swamp" }
+		expected.cartBroken = true
 		expect(saved).toEqual(expected)
 	end)
 end)

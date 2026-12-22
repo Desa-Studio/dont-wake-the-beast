@@ -1,6 +1,6 @@
 --!strict
--- Tests for ProfileRules.migrate: how a profile saved by each older version reaches version 4
--- (decision D79) and keeps everything it had.
+-- Tests for ProfileRules.migrate: how a profile saved by each older version reaches version 5
+-- (decision D92) and keeps everything it had. The step from version 4 is in ProfileRulesV5.spec.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -8,28 +8,28 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local profileV1 = require(ReplicatedStorage.Tests.fixtures.ProfileV1)
 local profileV2 = require(ReplicatedStorage.Tests.fixtures.ProfileV2)
 local profileV3 = require(ReplicatedStorage.Tests.fixtures.ProfileV3)
-local profileV4 = require(ReplicatedStorage.Tests.fixtures.ProfileV4)
+local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
-describe("ProfileRules.migrate from version 4", function()
-	it("returns a version 4 profile as it was saved, in the same table", function()
-		local saved = profileV4()
+describe("ProfileRules.migrate from version 5", function()
+	it("returns a version 5 profile as it was saved, in the same table", function()
+		local saved = profileV5()
 
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile).toBe(saved)
-		expect(profile).toEqual(profileV4())
+		expect(profile).toEqual(profileV5())
 	end)
 end)
 
 describe("ProfileRules.migrate from version 3", function()
-	it("migrates a version 3 profile to version 4 and keeps everything it had", function()
+	it("migrates a version 3 profile to version 5 and keeps everything it had", function()
 		local profile = ProfileRules.migrate(profileV3())
 
-		expect(profile.version).toBe(4)
+		expect(profile.version).toBe(5)
 		expect(profile.speed).toBe(1234.5)
 		expect(profile.rebirths).toBe(1)
 		expect(profile.drinkUntil).toBe(1765501500)
@@ -38,9 +38,13 @@ describe("ProfileRules.migrate from version 3", function()
 		expect(profile.cartBroken).toBe(false)
 		-- Every field of version 3 is still there, as it was: only the version and the new ones differ.
 		local expected = profileV3()
-		expected.version = 4
+		expected.version = 5
 		expected.biomes = {}
 		expected.cartBroken = false
+		expected.speedStep = 0
+		expected.secondChances = 0
+		expected.tutorialStep = 6
+		expected.purchaseIds = {}
 		expect(profile).toEqual(expected)
 	end)
 
@@ -65,10 +69,10 @@ describe("ProfileRules.migrate from version 3", function()
 end)
 
 describe("ProfileRules.migrate from version 2", function()
-	it("migrates a version 2 profile to version 4 and keeps everything it had", function()
+	it("migrates a version 2 profile to version 5 and keeps everything it had", function()
 		local profile = ProfileRules.migrate(profileV2())
 
-		expect(profile.version).toBe(4)
+		expect(profile.version).toBe(5)
 		expect(profile.coins).toBe(250)
 		expect(profile.uncollected).toBe(37.5)
 		expect(profile.settledAt).toBe(1765501200)
@@ -76,12 +80,16 @@ describe("ProfileRules.migrate from version 2", function()
 		expect(profile.upgrades.Feeder).toBe(2)
 		-- Every field of version 2 is still there, as it was: only the version and the new ones differ.
 		local expected = profileV2()
-		expected.version = 4
+		expected.version = 5
 		expected.speed = 0
 		expected.rebirths = 0
 		expected.drinkUntil = 0
 		expected.biomes = {}
 		expected.cartBroken = false
+		expected.speedStep = 0
+		expected.secondChances = 0
+		expected.tutorialStep = 6
+		expected.purchaseIds = {}
 		expect(profile).toEqual(expected)
 	end)
 
@@ -108,16 +116,20 @@ describe("ProfileRules.migrate from version 2", function()
 end)
 
 describe("ProfileRules.migrate from version 1", function()
-	it("migrates a version 1 profile straight to version 4", function()
+	it("migrates a version 1 profile straight to version 5", function()
 		local profile = ProfileRules.migrate(profileV1())
 
-		expect(profile.version).toBe(4)
+		expect(profile.version).toBe(5)
 		expect(profile.speed).toBe(0)
 		expect(profile.rebirths).toBe(0)
 		expect(profile.drinkUntil).toBe(0)
 		expect(profile.biomes).toEqual({})
 		expect(profile.cartBroken).toBe(false)
 		expect(profile.beasts).toEqual(profileV1().beasts)
+		expect(profile.speedStep).toBe(0)
+		expect(profile.secondChances).toBe(0)
+		expect(profile.tutorialStep).toBe(6)
+		expect(profile.purchaseIds).toEqual({})
 		expect(profile.coins).toBe(0)
 		expect(profile.uncollected).toBe(0)
 		expect(profile.settledAt).toBe(0)

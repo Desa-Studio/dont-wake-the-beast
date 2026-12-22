@@ -200,10 +200,11 @@ las reglas R-MOV del informe 04.
    negativos y emite el evento de economía.
 6. Una entrega de varios pasos muta el perfil en un bloque sin esperas.
 7. `ProcessReceipt` concede y anota el `PurchaseId` en el mismo bloque, guarda, y responde
-   `PurchaseGranted` cuando el guardado termina. Con el jugador ausente o el perfil sin cargar
-   responde `NotProcessedYet`.
+   `PurchaseGranted` cuando el guardado termina. Con el perfil cargando, espera; con el jugador
+   ausente o la carga fallida responde `NotProcessedYet` (D86, provisional).
 8. La propiedad de un pase se consulta en el servidor con `GetPassOwnershipAsync` y se aplica en
-   tiempo de ejecución. Un beneficio permanente exige `Owned`.
+   tiempo de ejecución. Un beneficio permanente exige `Owned`. En este juego ningún beneficio de
+   un pase es permanente: vale `Active` (D87, provisional).
 9. Un resultado aleatorio que se compra con Robux, o con moneda comprada con Robux, muestra antes
    de la compra todos los resultados con su porcentaje. El servidor consulta
    `ArePaidRandomItemsRestricted` del jugador. Los potenciadores de suerte cuentan.

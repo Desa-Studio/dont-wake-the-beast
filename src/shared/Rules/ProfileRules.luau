@@ -17,7 +17,10 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 4
+local CURRENT_VERSION = 5
+
+-- The steps of the tutorial (decision D90): a profile with all of them does not see it.
+local TUTORIAL_STEPS = 6
 
 -- Reason: read by the names of Types/Economy.UpgradeNames; its type UpgradesConfig has one field
 -- for each of them.
@@ -28,46 +31,80 @@ local function noUpgrades(): Economy.UpgradeLevels
 	return { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
 end
 
--- Version 2 adds the coins, the coins left on the pen and the upgrades (decision D64). Each field
--- is set only when it is missing, and the beasts are never touched, so running it twice changes
--- nothing.
-local function toVersion2(saved: Saved)
-	local added: Saved = { coins = 0, uncollected = 0, settledAt = 0, upgrades = noUpgrades() }
+-- Sets the fields of `added` that `saved` does not have.
+local function addMissing(saved: Saved, added: Saved)
 	for field, value in added do
 		if saved[field] == nil then
 			saved[field] = value
 		end
 	end
+end
+
+-- Version 2 adds the coins, the coins left on the pen and the upgrades (decision D64). Each field
+-- is set only when it is missing, and the beasts are never touched, so running it twice changes
+-- nothing.
+local function toVersion2(saved: Saved)
+	addMissing(saved, { coins = 0, uncollected = 0, settledAt = 0, upgrades = noUpgrades() })
 end
 
 -- Version 3 adds the Speed trained, the rebirths done and the end of the Energy Drink (decision
 -- D74). Each field is set only when it is missing and nothing of version 2 is touched, so running
 -- it twice changes nothing. The carts are not saved: they follow from the rebirths.
 local function toVersion3(saved: Saved)
-	local added: Saved = { speed = 0, rebirths = 0, drinkUntil = 0 }
-	for field, value in added do
-		if saved[field] == nil then
-			saved[field] = value
-		end
-	end
+	addMissing(saved, { speed = 0, rebirths = 0, drinkUntil = 0 })
 end
 
 -- Version 4 adds the biomes bought and whether the cart was left broken (decision D79). Each field
 -- is set only when it is missing and nothing of version 3 is touched, so running it twice changes
 -- nothing. A parked cart is not saved: the cart comes out hitched on the next load.
 local function toVersion4(saved: Saved)
-	if saved.biomes == nil then
-		saved.biomes = {}
+	addMissing(saved, { biomes = {}, cartBroken = false })
+end
+
+-- Whether `value` is a number above 0. A field of another type is not: the checks after the
+-- migrations name it.
+local function isAboveZero(value: unknown): boolean
+	return type(value) == "number" and value > 0
+end
+
+-- Whether a version 4 profile played: it has beasts, coins in the balance or on the pen, Speed,
+-- rebirths or an upgrade: whoever sold every beast and spent every coin still has what they bought.
+local function hasPlayed(saved: Saved): boolean
+	if type(saved.beasts) == "table" and next(saved.beasts) ~= nil then
+		return true
 	end
-	if saved.cartBroken == nil then
-		saved.cartBroken = false
+	for _, field in { "rebirths", "speed", "coins", "uncollected" } do
+		if isAboveZero(saved[field]) then
+			return true
+		end
 	end
+	if type(saved.upgrades) == "table" then
+		for _, level in saved.upgrades do
+			if isAboveZero(level) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Version 5 adds the Speed step bought, the Second Chances saved, the tutorial and the receipts
+-- granted (decision D92). Each field is set only when it is missing and nothing of version 4 is
+-- touched, so running it twice changes nothing. Whoever already played has the tutorial done.
+local function toVersion5(saved: Saved)
+	addMissing(saved, {
+		speedStep = 0,
+		secondChances = 0,
+		tutorialStep = if hasPlayed(saved) then TUTORIAL_STEPS else 0,
+		purchaseIds = {},
+	})
 end
 
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
-local MIGRATIONS: Migrations = { [1] = toVersion2, [2] = toVersion3, [3] = toVersion4 }
+local MIGRATIONS: Migrations =
+	{ [1] = toVersion2, [2] = toVersion3, [3] = toVersion4, [4] = toVersion5 }
 table.freeze(MIGRATIONS)
 
 local ProfileRules = {}
@@ -90,6 +127,10 @@ function ProfileRules.template(): Profile
 		drinkUntil = 0,
 		biomes = {},
 		cartBroken = false,
+		speedStep = 0,
+		secondChances = 0,
+		tutorialStep = 0,
+		purchaseIds = {},
 	}
 end
 
