@@ -1,4 +1,4 @@
-# 001 · Tareas (versión 7)
+# 001 · Tareas (versión 8)
 
 Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md) (2026-12-11); pasos del sprint 2 en [plan-s2.md](plan-s2.md) (2026-12-13), del sprint 3 en [plan-s3.md](plan-s3.md) (2026-12-13), del sprint 4 en [plan-s4.md](plan-s4.md) (2026-12-13), del sprint 5 en [plan-s5.md](plan-s5.md) (2026-12-13), del sprint 6 en [plan-s6.md](plan-s6.md) (2026-12-22, provisional) y del sprint 7 en [plan-s7.md](plan-s7.md) (2026-12-22, provisional).
 
@@ -16,7 +16,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **S4 · Caminadora y renacimientos** (planned, 2026-12-21 a 2026-12-23): R001-T045 a R001-T057 y R001-T104. Puerta: R001-T057. Salida: Entrenar Speed en la caminadora propia y renacer; Primer renacimiento hacia el minuto 15 y segundo hacia el 40 en la simulación.
 - **S5 · Carros y biomas** (planned, 2026-12-24 a 2026-12-26): R001-T058 a R001-T070 y R001-T105 a R001-T107. Puerta: R001-T070. Salida: Tirar de un carro y jugar los biomas del alcance; E11 medido en el teléfono de referencia.
 - **S6 · Tienda y tutorial** (planned, 2026-12-27 a 2026-12-29): R001-T071 a R001-T084, R001-T108 y R001-T109. Puerta: R001-T084. Salida: Comprar con Robux sin duplicados, completar el tutorial y ver los embudos en la analítica; Recursos con moderación subidos y aprobados.
-- **S7 · Acabado y lanzamiento** (planned, 2026-12-30 a 2027-01-01): R001-T085 a R001-T098 y R001-T110 a R001-T118. Puerta: R001-T098. Salida: E01 a E18 con evidencia, y dicho lo que pide personas; Cada pantalla mirada en tres tamaños y en sus cinco estados; Experiencia publicada y vigilada a los 15 min, a la hora y a las 24 h.
+- **S7 · Acabado y lanzamiento** (planned, 2026-12-30 a 2027-01-01): R001-T085 a R001-T098 y R001-T110 a R001-T122. Puerta: R001-T098. Salida: E01 a E18 con evidencia, y dicho lo que pide personas; Cada pantalla mirada en tres tamaños y en sus cinco estados; Experiencia publicada y vigilada a los 15 min, a la hora y a las 24 h.
 
 ## Tareas
 
@@ -1186,7 +1186,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T073 · Contratos del sprint 6: acciones, claves de estado, tipos y módulos
 
-- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T071, R001-T064, R001-T065
+- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T071, R001-T064, R001-T065, R001-T113, R001-T114
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Types/`, `src/shared/Config/`, `src/shared/Infra/`, `src/shared/Rules/ProfileRules.luau`, `src/server/Services/`, `src/server/CrossCutting/`, `src/server/Main.server.luau`, `src/client/Controllers/`, `src/client/UI/`, `src/client/Main.client.luau`, `docs/precios.md`, `docs/guia-de-ingenieria.md`, `tests/fakes/`, `tests/fixtures/ProfileV5.luau`, `tests/server/HarnessModules.luau`, `tests/server/ServerHarness.luau`, `tests/client/ClientHarness.luau`, `tests/server/Services/WorldContracts.spec.luau`
@@ -1200,6 +1200,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Cada módulo y cada pantalla nuevos existen como esqueleto registrado, los dos Main cableados, y el juego se comporta como antes
   - docs/precios.md con la tabla provisional de plan-s6.md
   - Reglas 7 y 8 de «Datos y compras» de la guía al día, marcadas como provisionales con D86 y D87
+  - Config.Shop.Packs lleva Share, el tope de cada paquete por renacimiento (D105), y cada Id se escribe como número
 - **Verificación:** `lune run tools/check` completo en cada una de las tres entregas; Play en Studio sin errores, salvo los tres avisos esperados de acciones sin manejador
 
 ### R001-T074 · Crear los pases y productos en el universo de pruebas
@@ -1227,9 +1228,10 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - speedMultiplier(step) devuelve 1, 2, 4, 8 o 16: vale el más alto comprado
   - coinsMultiplier(has2x, hasVip) devuelve el factor de producción
   - Ninguna función de la tienda recibe ni devuelve un resultado al azar
-  - packCoins da los segundos de producción del paquete, con su mínimo, en monedas enteras (D88)
   - remember conserva los 300 identificadores más recientes
   - packForOwnedStep da el paquete con el que se paga un escalón repetido: x2 y x4, CoinsMedium; x8 y x16, CoinsLarge
+  - packCoins(paquete, producción, renacimientos) da los segundos de producción del paquete, con su mínimo y sin pasar de su parte del siguiente renacimiento, en monedas enteras (D88, D105)
+  - unusedCoins nunca paga más que CoinsSmall, y un escalón repetido paga con el mismo tope
 - **Verificación:** `lune run tools/check` completo
 
 ### R001-T076 · Compras: recibos sin duplicados y pases consultados en el servidor
@@ -1423,14 +1425,15 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T084, R001-T085
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Types/`, `src/shared/Config/`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Rules/CollectionRules.luau`, `src/shared/Rules/AnalyticsMap.luau`, `src/server/Services/Collection.luau`, `src/server/Services/Settings.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/Controllers/`, `src/client/UI/App.luau`, `src/client/UI/Refusal.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Primitives/Glyph.luau`, `tests/`
+- **Alcance:** `src/shared/Types/`, `src/shared/Config/`, `src/shared/Infra/Net/Actions.luau`, `src/shared/Infra/StateKeys.luau`, `src/shared/Rules/ProfileRules.luau`, `src/shared/Rules/CollectionRules.luau`, `src/shared/Rules/AnalyticsMap.luau`, `src/server/Services/Collection.luau`, `src/server/Services/Settings.luau`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `src/client/Controllers/`, `src/client/UI/App.luau`, `src/client/UI/Refusal.luau`, `src/client/UI/Hud/PanelButtons.luau`, `tests/`, `src/shared/Rules/ProfileChecks.luau`, `src/shared/Infra/Net/RefusalCodes.luau`, `src/server/Services/Persistence/init.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Acciones ClaimCollectionReward y SetSettings declaradas; SellBeast y ResolveFullPen aceptan un tamaño opcional
   - Claves de estado collection y settings
-  - Perfil versión 6 con su migración y su fixture: colección sacada del corral, ajustes y tamaño por bestia (D97)
   - Cada módulo y cada pantalla nuevos existen como esqueleto registrado y el juego arranca sin errores
-  - Una prueba monta cada pantalla en cuatro tamaños y falla si un botón se sale, tapa a otro o mide menos de 44 px (D106)
+  - Perfil versión 6 con su migración y su fixture: colección sacada del corral, ajustes y tamaño por bestia; lo que venga roto en esos campos se repara, se cuenta y no impide entrar (D97)
+  - Moments avisa de captura, entrega, cobro, mejora, marca de Speed y renacimiento, y de nada al entrar
+  - Una sola lista de códigos de rechazo, que leen las pruebas de textos y las de seguridad
 - **Verificación:** `lune run tools/check` completo; Play en Studio sin errores en la consola
 
 ### R001-T088 · Colección: registro, recompensa por bioma y guardado
@@ -1438,15 +1441,17 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087
 - **Recorte:** `coleccion`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Rules/CollectionRules.luau`, `src/server/Services/Collection.luau`, `tests/shared/Rules/CollectionRules.spec.luau`, `tests/server/Services/Collection.spec.luau`, `specs/001-lanzamiento/trials/D97-migracion-perfil-v6.md`
+- **Alcance:** `src/shared/Rules/CollectionRules.luau`, `src/server/Services/Collection.luau`, `tests/shared/Rules/CollectionRules.spec.luau`, `tests/server/Services/Collection.spec.luau`, `specs/001-lanzamiento/trials/D97-migracion-perfil-v6.md`, `src/server/Services/DevTools/`, `src/shared/Config/DevTools.luau`
 - **Escenarios:** E14
 - **Aceptación:**
   - Cada especie y mutación entregada queda anotada y se guarda, también la vendida en la puerta (D95)
-  - Con las cuatro especies de un bioma el premio se cobra una sola vez, aunque se pida dos veces a la vez
   - isComplete es cierto con las doce especies; las Legendary y las mutaciones no cuentan
   - La colección y lo cobrado sobreviven a un renacimiento y a otra sesión
   - Ensayo D97 escrito; se corre con una persona
   - Con el servicio sin registrar, el resto del juego funciona igual
+  - Con las cuatro especies de un bioma el premio se cobra una sola vez, aunque se pida dos veces a la vez, y solo queda cobrado si las monedas entraron
+  - Lo que hay en el corral queda anotado al entrar aunque su nota se perdiera
+  - Un atajo de DevTools entrega las cuatro especies de un bioma por el camino de una entrega de verdad
 - **Verificación:** `lune run tools/check` completo; Meadow completado y cobrado en Play
 
 ### R001-T089 · Balance final y tablas de precios en monedas
@@ -1454,18 +1459,18 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T088, R001-T111
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `tests/balance/`, `src/shared/Rules/ShopRules.luau`, `src/shared/Config/Shop.luau`, `src/shared/Config/ValidateShop.luau`, `src/server/Services/Shop/Grants.luau`, `src/client/UI/Panels/ShopRows.luau`, `docs/balance.md`, `docs/precios.md`, `src/shared/Config/Upgrades.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/BiomePrices.luau`, `src/shared/Config/Collection.luau`, `src/shared/Config/Sizes.luau`
+- **Alcance:** `tests/balance/`, `src/shared/Config/Shop.luau`, `docs/balance.md`, `docs/precios.md`, `src/shared/Config/Upgrades.luau`, `src/shared/Config/Rebirth.luau`, `src/shared/Config/BiomePrices.luau`, `src/shared/Config/Collection.luau`, `src/shared/Config/Sizes.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - La simulación, con tamaños y premios, cumple: primera mejora antes de 3 min, primer renacimiento hacia el minuto 15, segundo hacia el 40, Swamp tras el primero y Canyon tras el tercero
   - Cada renacimiento tarda más que el anterior
-  - Ningún paquete de monedas da más de lo que cuesta el siguiente renacimiento (D105)
   - Las tablas de precios en monedas y cada cambio, en docs/balance.md
+  - Con la producción simulada, ningún paquete de monedas da más de lo que cuesta el siguiente renacimiento ni lo que sobra más que el paquete pequeño (D105)
 - **Verificación:** `lune run tools/check` completo; docs/balance.md con las tablas
 
 ### R001-T090 · Rendimiento medido en Studio
 
-- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T091, R001-T111, R001-T112, R001-T113, R001-T117
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T091, R001-T110, R001-T111, R001-T112, R001-T113, R001-T117
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/perf/full-server.luau`, `docs/rendimiento.md`, `src/client/Controllers/`, `src/server/Services/World/`, `src/shared/Config/CreatureView.luau`, `src/shared/Config/PenWalk.luau`
@@ -1485,14 +1490,15 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Alcance:** `src/shared/Config/Sounds.luau`, `src/client/Controllers/Audio.luau`, `src/client/UI/Assets.luau`, `assets/audio/README.md`, `tests/client/Controllers/Audio.spec.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
-  - Suenan ronquido, tropiezo, inquietud, rabieta, captura, entrega, cobro, caminadora, mejora, renacimiento, compra, rescate, premio, Legendary y botones
   - Música de fondo con su volumen; música y efectos se silencian por separado
   - Solo audio de Roblox, de sus socios o ya usado, sin subir nada; lo que falta calla y queda listado (D102)
+  - Suenan ronquido, tropiezo, inquietud, rabieta, captura, entrega, cobro, caminadora, mejora, renacimiento, compra, rescate, premio, Legendary, botones y el carro al salir, aparcar, ir mal y romperse
+  - Al entrar no suena nada de lo que el jugador ya tenía
 - **Verificación:** `lune run tools/check` completo; recorrido en Studio con sonido
 
 ### R001-T092 · Teclado y mando
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T119
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Input.luau`, `src/shared/Infra/GameActions.luau`, `src/shared/Types/ClientContext.luau`, `src/client/Controllers/Input.luau`, `src/client/Controllers/InterfaceActions.luau`, `src/client/Controllers/PanelControls.luau`, `src/client/UI/Primitives/KeyHint.luau`, `src/client/UI/Primitives/Window.luau`, `src/client/UI/Motion/`, `src/client/UI/Hud/`, `tests/client/Controllers/Input.spec.luau`, `tests/client/Controllers/PanelNavigation.spec.luau`, `tests/client/UI/Primitives/KeyHint.spec.luau`
@@ -1506,7 +1512,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T093 · Repaso de autoridad: cada rechazo de E09 con su prueba
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T088, R001-T110, R001-T115
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T088, R001-T110, R001-T115, R001-T121
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/security/`, `src/server/Services/NetRouter.luau`, `src/shared/Infra/Net/`
@@ -1521,34 +1527,35 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T094 · Panel de colección
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T119
 - **Recorte:** `coleccion`
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/client/Controllers/CollectionControls.luau`, `src/client/UI/Panels/CollectionPanel.luau`, `src/client/UI/Panels/CollectionCard.luau`, `src/client/UI/ThemeCollection.luau`, `tests/client/Controllers/CollectionControls.spec.luau`, `tests/client/UI/Panels/CollectionPanel.spec.luau`
+- **Alcance:** `src/client/Controllers/CollectionControls.luau`, `src/client/UI/Panels/CollectionPanel.luau`, `src/client/UI/Panels/CollectionCard.luau`, `src/client/UI/ThemeCollection.luau`, `tests/client/Controllers/CollectionControls.spec.luau`, `tests/client/UI/Panels/CollectionPanel.spec.luau`, `src/shared/Config/Copy/Collection.luau`, `tests/client/ScreenStates/Collection.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Cada especie por bioma, conseguida o en silueta, y cada mutación con su probabilidad leída de Config
   - Progreso por bioma y botón de premio: por conseguir, listo y cobrado
   - Estados cargando, vacío y bioma sin abrir
+  - En el teléfono el botón de premio se ve sin desplazar
 - **Verificación:** `lune run tools/check` completo; capturas en 667 × 375, 1024 × 768 y 1920 × 1080
 
-### R001-T095 · Repaso de pantallas: los paneles y sus cinco estados
+### R001-T095 · Repaso de pantallas: los paneles del corral y sus cinco estados
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T089, R001-T092, R001-T094, R001-T110, R001-T111
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T092, R001-T120
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/client/UI/Panels/`, `src/client/UI/Primitives/`, `src/client/UI/Theme.luau`, `src/client/UI/ThemeShop.luau`, `src/client/UI/ThemeCollection.luau`, `src/client/UI/ThemeSettings.luau`, `src/shared/Config/Copy/Panels.luau`, `tests/client/ScreenStates/`, `tests/client/UI/Panels/`
+- **Alcance:** `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/PenColumn.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/client/UI/Panels/UpgradesPanel.luau`, `src/client/UI/Panels/RebirthPanel.luau`, `src/client/UI/Panels/RebirthLists.luau`, `src/client/UI/Panels/PanelWindow.luau`, `src/client/UI/Primitives/`, `src/client/UI/Theme.luau`, `src/shared/Config/Copy/Panels.luau`, `tests/client/ScreenStates/Panels.luau`, `tests/client/UI/Panels/`
 - **Escenarios:** ninguno
 - **Aceptación:**
-  - Los ocho paneles cumplen los doce criterios de D106 en 667 × 375, 1024 × 768 y 1920 × 1080
-  - Cada panel tiene sus estados vacío, cargando, bloqueado, sin dinero y error
+  - Corral, corral lleno, mejoras y renacimiento cumplen los doce criterios de D106 en 667 × 375, 1024 × 768 y 1920 × 1080
+  - Cada panel tiene sus estados vacío, cargando, bloqueado, sin dinero y error, y su botón principal a la vista
   - Un toque doble manda una petición y una confirmación no sobrevive a cerrar el panel
-  - Todos los textos de los paneles salen de Config/Copy y están en inglés de EE. UU.
+  - Todos sus textos salen de Config/Copy y están en inglés de EE. UU.
 - **Verificación:** `lune run tools/check` completo; capturas de cada panel y estado en los tres tamaños, miradas una a una
 
 ### R001-T096 · Página del juego, traducción automática y búsqueda del nombre
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** usuario · **Estado:** planned · **Depende de:** R001-T095, R001-T116, R001-T086
+- **Hito:** S7 · **Línea:** C · **Dueño:** usuario · **Estado:** planned · **Depende de:** R001-T122, R001-T116, R001-T086
 - **Recorte:** no
 - **Aprobación:** user_action. La hace el usuario; el equipo no puede sustituirlo.
 - **Alcance:** `docs/lanzamiento.md`, `assets/page/`
@@ -1563,7 +1570,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T097 · Evidencia de aceptación E01 a E18
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T089, R001-T090, R001-T093, R001-T095, R001-T113, R001-T116
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T089, R001-T090, R001-T093, R001-T113, R001-T116, R001-T122
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/001-lanzamiento/acceptance-evidence.md`, `docs/lanzamiento.md`
@@ -1752,31 +1759,33 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T110 · Ajustes: sonido, música y Beast effects
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T114
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T114, R001-T119
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/server/Services/Settings.luau`, `src/shared/Rules/EffectsRules.luau`, `src/shared/Config/Effects.luau`, `src/client/Controllers/SettingsControls.luau`, `src/client/UI/Panels/SettingsPanel.luau`, `src/client/UI/Hud/SettingsButton.luau`, `src/client/UI/Primitives/Switch.luau`, `src/client/UI/ThemeSettings.luau`, `tests/`
+- **Alcance:** `src/server/Services/Settings.luau`, `src/shared/Rules/EffectsRules.luau`, `src/shared/Config/Effects.luau`, `src/client/Controllers/SettingsControls.luau`, `src/client/UI/Panels/SettingsPanel.luau`, `src/client/UI/Hud/SettingsButton.luau`, `src/client/UI/Primitives/Switch.luau`, `src/client/UI/ThemeSettings.luau`, `tests/`, `src/shared/Config/Copy/Settings.luau`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Sound, Music y Beast effects (Auto, High, Low) valen al instante y se conservan en la siguiente sesión (D98)
   - Auto baja a Low tras 5 s lentos, no por un tirón ni por la carga, y no vuelve a subir en la sesión
-  - En Low se quitan partículas y animación lejana; el modelo, el sueño y el peso se siguen viendo
   - Quien silenció la música no la oye al volver a entrar
+  - En Low se quitan partículas, halos y animación lejana; el modelo, el sueño y el peso se siguen viendo
+  - Un cambio no se pierde al salir enseguida ni lo deshace una respuesta vieja
 - **Verificación:** `lune run tools/check` completo; capturas en los tres tamaños; salir y entrar en Play
 
-### R001-T111 · Tamaños: nacen, pesan, pagan y se leen
+### R001-T111 · Tamaños en el servidor: nacen, pesan y pagan
 
 - **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T114
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/shared/Rules/SizeRules.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/EconomyRules.luau`, `src/server/Services/Beasts/`, `src/server/Services/Trip/`, `src/server/Services/Pen/`, `src/server/Services/World/PenShow.luau`, `src/client/Controllers/EconomyControls/`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Panels/PanelWindow.luau`, `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `tests/`
+- **Alcance:** `src/shared/Rules/SizeRules.luau`, `src/shared/Rules/SpawnRules.luau`, `src/shared/Rules/EconomyRules.luau`, `src/server/Services/Beasts/`, `src/server/Services/Trip/`, `src/server/Services/Pen/`, `src/server/Services/World/PenShow.luau`, `src/client/Controllers/EconomyControls/`, `src/client/UI/Panels/PanelWindow.luau`, `tests/`, `src/server/CrossCutting/Tutorial.luau`
 - **Escenarios:** E02
 - **Aceptación:**
   - Una bestia nace pequeña, normal o grande con las probabilidades de Config.Sizes, sin mover ninguna otra tirada (D96)
-  - La grande pesa y paga más y la pequeña menos, en brazos, en la marca de peso, en el corral y al vender
   - El tamaño va en el atributo Size que lee la spec 002 (su D98) y se guarda con la bestia
   - Vender o hacer sitio nunca toca una bestia de otro tamaño
   - Una Common grande llega dormida con Speed 0
+  - La grande pesa y paga más y la pequeña menos, en brazos, en el corral y al vender
+  - El tutorial no señala una grande si hay otra dormida de esa rareza
 - **Verificación:** `lune run tools/check` completo; una grande y una normal vistas en Studio en el mundo, en brazos y en el corral
 
 ### R001-T112 · Bestias despiertas paseando por el corral
@@ -1789,9 +1798,9 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Aceptación:**
   - Las bestias andan y descansan por todo el corral, despiertas y sin salir de la valla (D99)
   - Dos clientes ven lo mismo sin tráfico de red
-  - Vender una conserva los dibujos de las demás
   - En Low los corrales ajenos se quedan quietos
   - La pila de monedas no pisa la placa ni parpadea
+  - Vender una conserva los dibujos de las demás y ninguno salta: el que cambia de hueco anda hasta su sitio nuevo
 - **Verificación:** `lune run tools/check` completo; tres capturas separadas 5 s del corral con 30 bestias
 
 ### R001-T113 · Bestias cogidas con los brazos
@@ -1810,36 +1819,37 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 
 ### R001-T114 · Dibujo de las bestias: sin Zzz, con tamaño, con clip y con dos niveles de detalle
 
-- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T066, R001-T067
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T066, R001-T067, R001-T069
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/client/Controllers/BeastView/`, `src/shared/Config/BeastLook.luau`, `src/shared/Config/CreatureView.luau`, `src/shared/Types/ClientContext.luau`, `src/shared/Types/Creature.luau`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Carry/Follow.luau`, `src/client/Controllers/PenView/init.luau`, `tests/client/Controllers/`
+- **Alcance:** `src/client/Controllers/BeastView/`, `src/shared/Config/BeastLook.luau`, `src/shared/Config/CreatureView.luau`, `src/shared/Types/ClientContext.luau`, `src/shared/Types/Creature.luau`, `src/client/Controllers/Effects.luau`, `src/client/Controllers/Carry/Follow.luau`, `src/client/Controllers/PenView/init.luau`, `tests/client/Controllers/`, `src/client/Controllers/PenView/CoinPile.luau`, `src/client/Controllers/WildBeastView.luau`, `src/client/UI/World/WeightIndicator.luau`, `tests/client/UI/World/`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Ninguna bestia lleva Zzz; las de bloques también respiran con su burbuja (D101)
   - El dibujo se escala a 0,8 y 1,25 por el atributo Size, con los pies en el suelo; un tamaño desconocido es normal
   - buildDrawing recibe un DrawingSpec y playDrawing cambia de clip
-  - setDetail baja a 12 criaturas animadas y 30 studs
   - La baliza de una bestia suelta es un contorno que no la tiñe
+  - setDetail(Low) baja a 12 criaturas animadas y 30 studs y quita el halo de las piezas que brillan (002 D29)
+  - Las marcas de peso y la pila de monedas se ven igual que antes
 - **Verificación:** `lune run tools/check` completo; capturas de una de malla y una de bloques en Studio
 
-### R001-T115 · Robustez: los defectos aplazados del servidor
+### R001-T115 · Robustez de la sesión, el guardado y los atajos
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T111
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087, R001-T088
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
-- **Alcance:** `src/server/Services/PlayerSession.luau`, `src/server/Services/Upgrades.luau`, `src/server/Services/Beasts/Loose.luau`, `src/server/Services/Trip/`, `src/server/Services/Pen/init.luau`, `src/server/Services/Treadmill/`, `src/server/Services/Persistence/SaveGap.luau`, `src/server/Services/DevTools/`, `src/shared/Config/ValidateProgress.luau`, `src/shared/Types/Economy.luau`, `tests/server/`
+- **Alcance:** `src/server/Services/PlayerSession.luau`, `src/server/Services/Upgrades.luau`, `src/shared/Rules/UpgradeRules.luau`, `src/server/Services/Persistence/SaveGap.luau`, `src/server/Services/DevTools/`, `src/shared/Config/DevTools.luau`, `src/shared/Config/ValidateProgress.luau`, `tests/server/`
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Una limpieza de sesión que lanza no corta las demás ni deja sin guardar
-  - Quien pasa corriendo entre dos comprobaciones también avisa a la bestia
-  - Un personaje que se va sin morir deja su carga; al reaparecer se camina
+  - Un guardado que lanza no deja sin guardar a los demás
+  - Ninguna tecla de DevTools es también del juego o de la interfaz
   - Cada defecto de la tabla de la ficha tiene su prueba
 - **Verificación:** `lune run tools/check` completo
 
 ### R001-T116 · Repaso de pantallas: HUD, avisos, tutorial y mundo
 
-- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T092, R001-T110, R001-T111
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T092, R001-T110, R001-T120
 - **Recorte:** no
 - **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/UI/Hud/`, `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Primitives/Toast.luau`, `src/client/UI/CartTheme.luau`, `src/client/UI/ThemeGuide.luau`, `src/client/Controllers/TutorialView.luau`, `src/shared/Config/Copy/Hud.luau`, `src/shared/Config/Copy/Refusals.luau`, `tests/client/`, `tests/shared/Config/Copy.spec.luau`
@@ -1847,8 +1857,8 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Aceptación:**
   - Cada pieza del HUD, cada aviso y cada meta del tutorial cumple los doce criterios de D106 en los tres tamaños
   - Ninguna pieza tapa a otra, ni los pulgares, ni la bestia, en ningún estado
-  - Cada rechazo del servidor tiene su frase
   - Todos los textos del HUD salen de Config/Copy y están en inglés de EE. UU.
+  - Cada código de la lista de rechazos tiene su frase
 - **Verificación:** `lune run tools/check` completo; capturas de cada estado en 667 × 375, 1024 × 768 y 1920 × 1080, miradas una a una
 
 ### R001-T117 · Efectos finales y luz
@@ -1860,9 +1870,10 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **Escenarios:** ninguno
 - **Aceptación:**
   - Captura, entrega, cobro, mejora, renacimiento y rescate tienen su efecto, solo en el cliente y reciclado
-  - En Low no hay confeti, destellos ni partículas de premio
   - La cámara vuelve a su sitio al cambiar de personaje y ningún contorno sale sin su bestia
   - La iluminación queda fijada en default.project.json
+  - En Low no hay confeti, destellos, partículas ni halos (002 D29)
+  - Entrar o vender no celebra nada
 - **Verificación:** `lune run tools/check` completo; captura de cada efecto y del mundo antes y después de la luz
 
 ### R001-T118 · Herramientas: lo que la puerta aún deja pasar
@@ -1878,3 +1889,58 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Las plantillas y jest.config pasan por la puerta
   - Los atajos de desarrollo no llegan a un servidor publicado de otro universo
 - **Verificación:** `lune run tools/check` completo; `lune run tools/publish -- staging --dry-run`, nunca sin --dry-run
+
+### R001-T119 · Pruebas de pantalla y menú More del teléfono
+
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T087
+- **Recorte:** no
+- **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `tests/client/Device.luau`, `tests/client/ScreenStates/`, `tests/client/UI/`, `src/client/UI/Panels/MorePanel.luau`, `src/client/UI/Hud/PanelButtons.luau`, `src/client/UI/Hud/HudLayout.luau`, `src/client/UI/App.luau`, `src/client/UI/Theme.luau`, `src/client/UI/CartTheme.luau`, `src/client/UI/Primitives/Glyph.luau`
+- **Escenarios:** ninguno
+- **Aceptación:**
+  - Una prueba monta cada pantalla en cuatro tamaños, bajo la barra de Roblox, y falla si un botón se sale de la pantalla o de su ventana, tapa a otro, a la palanca o al salto, mide menos de 44 px reales o un texto no cabe (D106)
+  - En el teléfono quedan fuera Pen, Upgrades y Rebirth, y More guarda Biomes, Index y Settings (D103)
+  - En tableta y PC no hay More y están todos los botones
+  - Lo que hoy falla queda arreglado o con el nombre de la tarea que lo arregla; la puerta, en verde
+- **Verificación:** `lune run tools/check` completo; capturas en 667 × 375, 1024 × 768 y 1920 × 1080, con la barra de Roblox, miradas una a una
+
+### R001-T120 · Tamaños en la interfaz
+
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T111, R001-T119
+- **Recorte:** no
+- **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/client/UI/World/WeightIndicator.luau`, `src/client/UI/Panels/PanelWindow.luau`, `src/client/UI/Panels/PenPanel.luau`, `src/client/UI/Panels/PenColumn.luau`, `src/client/UI/Panels/FullPenPrompt.luau`, `src/shared/Config/Copy/Sizes.luau`, `tests/client/UI/`, `tests/client/ScreenStates/Panels.luau`
+- **Escenarios:** ninguno
+- **Aceptación:**
+  - La marca de peso de una grande dice su peso de verdad
+  - Una grande se llama Big y una pequeña Tiny, con su etiqueta de color, en el corral y en el corral lleno (D96)
+  - Lo que paga y lo que vale cada una se lee antes de vender
+- **Verificación:** `lune run tools/check` completo; capturas en 667 × 375, 1024 × 768 y 1920 × 1080, con la barra de Roblox, miradas una a una
+
+### R001-T121 · Robustez del viaje, el corral y la caminadora
+
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T111
+- **Recorte:** no
+- **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/server/Services/Beasts/Loose.luau`, `src/server/Services/Trip/`, `src/server/Services/Pen/init.luau`, `src/server/Services/Treadmill/`, `src/shared/Types/Economy.luau`, `tests/server/`
+- **Escenarios:** ninguno
+- **Aceptación:**
+  - Quien pasa corriendo entre dos comprobaciones también avisa a la bestia
+  - Un personaje que se va sin morir deja su carga; al reaparecer se camina
+  - Un muerto no entrena
+  - Cada defecto de la tabla de la ficha tiene su prueba
+- **Verificación:** `lune run tools/check` completo
+
+### R001-T122 · Repaso de pantallas: biomas, tienda, colección, ajustes y More
+
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T089, R001-T094, R001-T095, R001-T110, R001-T116
+- **Recorte:** no
+- **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/client/UI/Panels/BiomesPanel.luau`, `src/client/UI/Panels/BiomeCard.luau`, `src/client/UI/Panels/ShopPanel.luau`, `src/client/UI/Panels/ShopRows.luau`, `src/client/UI/Panels/CollectionPanel.luau`, `src/client/UI/Panels/CollectionCard.luau`, `src/client/UI/Panels/SettingsPanel.luau`, `src/client/UI/Panels/MorePanel.luau`, `src/client/UI/CartTheme.luau`, `src/client/UI/ThemeShop.luau`, `src/client/UI/ThemeCollection.luau`, `src/client/UI/ThemeSettings.luau`, `src/shared/Config/Copy/`, `tests/client/ScreenStates/`, `tests/client/UI/`
+- **Escenarios:** ninguno
+- **Aceptación:**
+  - Los cinco paneles cumplen los doce criterios de D106 en los tres tamaños, cada uno con los estados de su fila
+  - El botón de premio y el de cobrar se ven sin desplazar en el teléfono
+  - Ningún estado queda saltado en Layouts.spec
+  - Todos sus textos salen de Config/Copy y están en inglés de EE. UU.
+- **Verificación:** `lune run tools/check` completo; capturas en 667 × 375, 1024 × 768 y 1920 × 1080, con la barra de Roblox, miradas una a una

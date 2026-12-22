@@ -163,7 +163,7 @@ Escritas en `decisions.md`, todas provisionales: las tomó el agente la noche de
 | D85 · Tienda por claves | Id 0 = `Coming soon`; el cliente pide, el servidor comprueba y abre el aviso | T073, T076, T082 |
 | D86 · Recibos | Espera al perfil, entrega y anota sin esperas, confirma con el guardado; nada pagado se pierde | T076, T081 |
 | D87 · Pases | `Active`, cada 60 s, factores que se multiplican, la ausencia también cuenta | T076, T078 |
-| D88 · Precios y paquetes | Precios de partida; un paquete vale segundos de producción con un mínimo | T073, T075 |
+| D88 · Precios y paquetes | Precios de partida; un paquete vale segundos de producción, con un mínimo y con el tope de D105 | T073, T075 |
 | D89 · Ventana y `Second Chance` | Solo si se puede comprar o hay uno guardado; 5 s, 30 s como máximo | T077, T108 |
 | D90 · Tutorial | Seis hechos que ve el servidor; no bloquea; quien ya jugó no lo ve | T079, T108 |
 | D91 · Analítica | Embudo de siete marcas, cobros agrupados cada 60 s, tres eventos propios | T080 |
@@ -177,8 +177,8 @@ Ninguna bloquea; cada una lleva la opción tomada.
 
 1. **Precios en Robux** ([tabla](#precios-provisionales-en-robux-d88)): son la propuesta del
    constructor; la spec no da cifras.
-2. **Paquetes de monedas que crecen con el corral** (5 min, 30 min y 2 h de producción), en vez de
-   cantidades fijas que a los pocos renacimientos no valdrían nada. ¿Sirve?
+2. **Paquetes de monedas que crecen con el corral** (5 min, 30 min y 2 h de producción, con un tope por
+   renacimiento, D105), en vez de cantidades fijas que a los pocos renacimientos no valdrían nada. ¿Sirve?
 3. **`Second Chance` sin producto a la venta:** el escape sigue siendo inmediato, sin ventana. ¿O se
    prefieren los 5 s aunque no haya nada que pulsar?
 4. **El paso 5 del tutorial** se cumple al entregar una `Rare` o mejor; el juego enseña `Calm` pero
@@ -220,10 +220,10 @@ Los cinco fallos que más daño harían a un jugador. Cada uno tiene su prueba.
 | `PromptBusySeconds` (un aviso cuyo cierre no llega, o un producto pagado cuyo recibo no llega, deja de ocupar) | 60 | Partida |
 | `JoinWaitSeconds` (recibo de un jugador que aún no tiene sesión) | 10 | Partida |
 | `MaxPurchaseIds` | 300 | Ficha de R001-T081 |
-| `Packs.CoinsSmall` (`Seconds`, `Floor`) | 300, 1.000 | Partida |
-| `Packs.CoinsMedium` | 1.800, 8.000 | Partida |
-| `Packs.CoinsLarge` | 7.200, 40.000 | Partida: el mínimo no llega al 2.º renacimiento (150.000) |
-| `Unused` (lo que paga un producto sin nada que hacer) | 120, 400 | Partida |
+| `Packs.CoinsSmall` (`Seconds`, `Floor`, `Share`) | 300, 1.000, 0,1 | Partida. `Share` es el tope: la parte de las monedas del siguiente renacimiento que el paquete no pasa (D105) |
+| `Packs.CoinsMedium` | 1.800, 8.000, 0,4 | Partida |
+| `Packs.CoinsLarge` | 7.200, 40.000, 1 | Partida: sin renacimientos el tope deja 20.000 |
+| `Unused` (`Seconds`, `Floor`: lo que paga un producto sin nada que hacer) | 120, 400 | Partida. Nunca más que `CoinsSmall` (D105) |
 | `VipTagColor` | `#FFC43D` | Partida |
 
 `Config.Persistence`: `ConfirmSeconds = 15`, `ConfirmAttempts = 3` (partida).
@@ -364,7 +364,7 @@ Aviso `PurchaseNotice` (por `net.sendNotice`), que el cliente enseña como toast
 
 | Tarea | Depende de | Cambio frente a plan.md |
 |---|---|---|
-| R001-T073 | T071, T064, T065 | Añade T064 y T065: comparte sus archivos |
+| R001-T073 | T071, T064, T065, T113, T114 | Añade T064 y T065, y T114 y T113 del sprint 7 (D107): comparte sus archivos, y van antes |
 | R001-T075 | T073 | — |
 | R001-T081 | T073 | Antes T080: los recibos la necesitan |
 | R001-T109 | T073 | Nueva. Va pronto: la espera T076 |
@@ -399,8 +399,10 @@ Aviso `PurchaseNotice` (por `net.sendNotice`), que el cliente enseña como toast
 - **T108:** `Controllers/TutorialView.luau`, `UI/Hud/SecondChanceButton.luau`,
   `UI/Hud/TutorialHint.luau`, `UI/ThemeGuide.luau`.
 
-R001-T073 no empieza hasta que R001-T064 y R001-T065 estén integradas: comparte con ellas
-`App.luau`, `Theme.luau`, `Assets.luau` y `ClientContext.luau`.
+R001-T073 no empieza hasta que R001-T064, R001-T065, R001-T114 y R001-T113 estén integradas: comparte con ellas
+`App.luau`, `Theme.luau`, `Assets.luau` y `ClientContext.luau`. **R001-T073 escribe cada `Id` de `Config/Shop`
+como número (`Id = 0`) y no cambia de forma la línea `devTools =` de `Main`:** los leen las guardas de
+R001-T118.
 
 ---
 
@@ -425,7 +427,7 @@ R001-T073 no empieza hasta que R001-T064 y R001-T065 estén integradas: comparte
 
 ### R001-T073 · Contratos del sprint 6: acciones, claves de estado, tipos y módulos
 
-- **Línea:** A · **Depende de:** R001-T071, R001-T064, R001-T065 · **Recorte:** no
+- **Línea:** A · **Depende de:** R001-T071, R001-T064, R001-T065, R001-T113, R001-T114 · **Recorte:** no
 - **Conducta:** declara todo lo que comparten las tareas del sprint: tipos, `Config`, acciones,
   claves, esquema del perfil versión 5, dobles del arnés y un esqueleto registrado de cada módulo y
   pantalla. Al terminar, el juego se comporta igual que antes.
@@ -604,7 +606,8 @@ Otros:
   }
   read Products: { [string]: Product }   -- one per ProductKey
   read Passes: { [string]: Product }     -- DoubleCoins and AutoCollect; Vip arrives with R001-T078
-  read Packs: { [string]: { read Seconds: number, read Floor: number } }
+  read Packs: { [string]: { read Seconds: number, read Floor: number, read Share: number } }
+  read Unused: { read Seconds: number, read Floor: number }
   ```
   más los valores de la [tabla](#tienda-configshop). Textos de efecto: `Train 2x faster, forever`
   (y 4x, 8x, 16x), `Your pen makes double coins`, `Coins fly to you. No plate!`, `Fill your Calm right
@@ -620,17 +623,17 @@ Otros:
   ```
   `ServerHarness` lo crea siempre: `h.marketplace`,
   `h.analytics.sent: { { userId, event } }` y `h.chatTags: { [Player]: string? }`.
-- `ValidateShop.all(): { string }`: `Id` entero de 0 o más; ningún `Id` mayor que 0 repetido entre
-  productos ni entre pases; cada `ProductKey` tiene fila y no sobra ninguna; las filas de `Passes` son
-  `PassKey`; `PassGraceSeconds` no baja de `PassCheckSeconds`; `Seconds` y `Floor` crecen de un paquete al siguiente; `0 < EscapeWindowSeconds <
-  EscapeWindowMaxSeconds`; `SecondChanceSleep` entre `RestlessAt` y `SleepMax`; las especies de
-  `Config.Tutorial` existen.
+- `ValidateShop.all(): { string }`: `Id` entero de 0 o más; ningún `Id` mayor que 0 repetido entre productos ni
+  entre pases; cada `ProductKey` tiene fila y no sobra ninguna; las filas de `Passes` son `PassKey`;
+  `PassGraceSeconds` no baja de `PassCheckSeconds`; `Seconds`, `Floor` y `Share` crecen de un paquete al
+  siguiente, y `Share` va de más de 0 a 1; `0 < EscapeWindowSeconds < EscapeWindowMaxSeconds`;
+  `SecondChanceSleep` entre `RestlessAt` y `SleepMax`; las especies de `Config.Tutorial` existen.
 
 - [ ] **Paso 1: pruebas que fallan (entrega 1).**
-  - `ValidateShop.spec`: `it("accepts the game's own config with every id empty")` →
-    `ValidateShop.all()` es `{}`; `it("names two products that share an id")`;
-    `it("names a negative id")`; `it("names a product without a row")`;
-    `it("names a coin pack that gives less than the one before")`.
+  - `ValidateShop.spec`: `it("accepts the game's own config with every id empty")` → `ValidateShop.all()` es
+    `{}`; `it("names two products that share an id")`; `it("names a negative id")`; `it("names a product without
+    a row")`; `it("names a coin pack that gives less than the one before")`; `it("names a pack whose share is
+    over 1")`.
   - `ProfileRulesV5.spec`: `it("brings a version 4 profile to version 5")` con `ProfileV4`: versión 5,
     `speedStep` 0, `secondChances` 0, `purchaseIds` `{}` y lo demás igual;
     `it("counts a player who already played as done with the tutorial")` → 6 con una bestia, con
@@ -664,7 +667,8 @@ Otros:
 ### R001-T075 · ShopRules: escalera de Speed y multiplicadores
 
 - **Línea:** A · **Depende de:** R001-T073 · **Recorte:** no · **Escenarios:** E17
-- **Conducta:** las reglas de la tienda, puras y sin azar.
+- **Conducta:** las reglas de la tienda, puras y sin azar. Ningún paquete paga más que lo que cuesta el
+  siguiente renacimiento, y nada que sobre paga más que un paquete (D105).
 - **Verificación:** `lune run tools/check` completo
 
 **Archivos:** crear `src/shared/Rules/ShopRules.luau`, `tests/shared/Rules/ShopRules.spec.luau`;
@@ -677,9 +681,11 @@ ShopRules.stepOf(key: string): number?                 -- "SpeedX2" → 1 … "S
 ShopRules.canBuyStep(currentStep: number, step: number): boolean  -- only currentStep + 1, up to 4
 ShopRules.speedMultiplier(step: number): number        -- Config.Treadmill.Ladder[step + 1]
 ShopRules.coinsMultiplier(has2x: boolean, hasVip: boolean): number
--- Whole coins: the greater of Floor and coinsPerSecond × Seconds, rounded down.
-ShopRules.packCoins(pack: Shop.CoinPack, coinsPerSecond: number): number
-ShopRules.unusedCoins(coinsPerSecond: number): number  -- the same with Config.Shop.Unused
+-- Whole coins, rounded down: the greater of Floor and coinsPerSecond × Seconds, and never more than
+-- Share of what the next rebirth costs. `rebirths` is how many the player has; after the last, no cap.
+ShopRules.packCoins(pack: Shop.CoinPack, coinsPerSecond: number, rebirths: number): number
+-- What Config.Shop.Unused gives the same way, and never more than packCoins of CoinsSmall.
+ShopRules.unusedCoins(coinsPerSecond: number, rebirths: number): number
 -- The pack whose coins a step the player already has pays: 1 and 2 → CoinsMedium, 3 and 4 → CoinsLarge.
 ShopRules.packForOwnedStep(step: number): Shop.CoinPack
 -- A copy of `ids` with `id` last, without the oldest ones past MaxPurchaseIds.
@@ -692,15 +698,21 @@ ShopRules.remember(ids: { string }, id: string): { string }
   - `it("multiplies by the highest step")`: 0→1, 1→2, 2→4, 3→8, 4→16;
   - `it("throws on a step the ladder lacks")`: 5, −1 y 1,5;
   - `it("doubles with the pass and adds VIP on top")`: 1, 2, 1,1 y 2,2 (`toBeCloseTo`);
-  - `it("never pays less than the floor of a pack")`: `CoinsSmall` a 0 → 1.000; a 3 → 1.000; a 25 →
-    7.500; `CoinsMedium` a 25 → 45.000; `CoinsLarge` a 25 → 180.000;
+  - `it("never pays less than the floor of a pack")`, con 1 renacimiento: `CoinsSmall` a 0 → 1.000; a 3 → 1.000;
+    a 25 → 7.500; `CoinsMedium` a 25 → 45.000;
+  - `it("never pays more than its share of the next rebirth")`: sin renacimientos, a 25 → 2.000, 8.000 y 20.000;
+    con 1, a 250 → 15.000, 60.000 y 150.000;
+  - `it("pays a new player what fits")`: a 0 y sin renacimientos, 1.000, 8.000 y 20.000;
+  - `it("has no cap after the last rebirth")`: con 10, `CoinsLarge` a 1.000.000 → 7.200.000.000;
+  - `it("still pays more in a bigger pack")`: de 0 a 10 renacimientos, a 0, 25, 1.000 y 1.000.000;
   - `it("pays whole coins")`: `CoinsSmall` a 3,337 → 1.001;
+  - `it("never pays more for a leftover than for a bag of coins")`: de 0 a 10 renacimientos, a las mismas
+    producciones, `unusedCoins` ≤ `packCoins(CoinsSmall)`; a 0, 400; a 25 y sin renacimientos, 2.000;
   - `it("pays a repeated step with a pack")`: 1 y 2 → `CoinsMedium`; 3 y 4 → `CoinsLarge`;
-  - `it("keeps the largest floor below the second rebirth")`: 40.000 < `Config.Rebirth.Steps[2].Coins`;
   - `it("keeps the 300 latest purchase ids")`: con 300 y uno más, longitud 300, cae el primero, el
     nuevo va el último y la lista de entrada no cambia.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "ShopRules"`. Expected: FAIL.
-- [ ] **Paso 3: implementar;** en `docs/balance.md`, los paquetes, la compensación y la nota «la
+- [ ] **Paso 3: implementar;** en `docs/balance.md`, los paquetes con su tope, la compensación y la nota «la
   simulación no compra nada: sus ritmos son los de quien no paga».
 - [ ] **Paso 4: correr** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 5: commit** `feat(001): reglas de la tienda (R001-T075)`.
@@ -817,11 +829,13 @@ está anotado y solo se confirma. Al salir el jugador se olvidan: vuelven con su
 
 | Clave | Qué hace | Si no hay nada que hacer |
 |---|---|---|
-| `SpeedX…` | Si `canBuyStep`: `speedStep = step`, `BonusChanged`, `granted` | Ya lo tiene (`step <= speedStep`): `packCoins(packForOwnedStep(step), Pen.rateOf)`, `coins`. Falta el anterior: nil, y espera (E17) |
-| Paquetes | `Wallet.change(max(cantidad mostrada al abrir el aviso, packCoins(rateOf)), "purchase")`, `granted`. La cantidad mostrada vive en la sesión: si el jugador sale, vale la de ese momento | — |
-| `CalmRefill` | `Trip.refillCalm`, `granted` | `unusedCoins(Pen.rateOf)`, `coins` |
-| `InstantRepair` | `Carts.repairHere`, `granted` | `unusedCoins`, `coins` |
+| `SpeedX…` | Si `canBuyStep`: `speedStep = step`, `BonusChanged`, `granted` | Ya lo tiene (`step <= speedStep`): `packCoins(packForOwnedStep(step), Pen.rateOf, rebirths)`, `coins`. Falta el anterior: nil, y espera (E17) |
+| Paquetes | `Wallet.change(max(cantidad mostrada al abrir el aviso, packCoins(pack, rateOf, rebirths)), "purchase")`, `granted`. La cantidad mostrada vive en la sesión: si el jugador sale, vale la de ese momento | — |
+| `CalmRefill` | `Trip.refillCalm`, `granted` | `unusedCoins(Pen.rateOf, rebirths)`, `coins` |
+| `InstantRepair` | `Carts.repairHere`, `granted` | Lo mismo que `CalmRefill` |
 | `SecondChance` | `Trip.rescue` → `rescued`; si es falso, `secondChances += 1` → `saved` | — |
+
+`rebirths` es `session.profile.rebirths` en el momento de entregar.
 
 Un `Wallet.change` que falla, en cualquier fila, devuelve nil sin anotar el id.
 
@@ -873,10 +887,10 @@ la lectura.
     player who is not here")`; `it("grants when the player leaves during the save")` (`holdSaves`,
     sale, concedido y el id en `store:saved`); `it("does not confirm a save that failed")`
     (`failSaves(3)`, no concedido; el mismo recibo otra vez: concedido y sin monedas de más).
-  - `Grants.spec`: una por fila de la tabla, con sus valores: `it("pays a pack by what the pen
-    makes")`, `it("never pays less than the pack showed")` (se vende una bestia con el aviso abierto),
-    `it("fills the Calm charges mid trip")`, `it("pays coins for a refill with nothing to fill")`
-    (400 con el corral vacío), `it("brings the cart back beside a player far from home")` (en
+  - `Grants.spec`: una por fila de la tabla, con sus valores: `it("pays a pack by what the pen makes")`,
+    `it("never pays less than the pack showed")` (se vende una bestia con el aviso abierto; y otra vez, con un
+    renacimiento en medio), `it("fills the Calm charges mid trip")`, `it("pays coins for a refill with nothing
+    to fill")` (400 con el corral vacío), `it("brings the cart back beside a player far from home")` (en
     `Meadow`, `out`), `it("saves a Second Chance without a window")`.
   - `Prompts.spec`: cada rechazo de la tabla de red en su orden; `it("opens one prompt at a time")`;
     `it("does not sell the same product again before its receipt")` (cierre con `true` sin recibo:
@@ -1268,7 +1282,8 @@ con `make-icons.ps1`, **sin subir**).
 | A la venta | `{icono de Robux} {precio}` (U+E002) | `Glossy`, tema `robux` (`cash` es pagar con monedas), con brillo |
 
 - La escalera es una fila por escalón con el actual resaltado; un paquete enseña
-  `+{Format.thousands(packCoins(pack, uncollected.rate))} coins`. Bajo `Coins`: `Coins reset when you
+  `+{Format.thousands(packCoins(pack, uncollected.rate, ProgressControls.rebirths()))} coins`, y se repinta con
+  `RebirthsChanged`: lo que se lee es lo que llega, o menos de lo que llega. Bajo `Coins`: `Coins reset when you
   rebirth.` (spec, «Renacimiento»). Bajo `Helpers`, solo si `secondChances > 0`: `Second Chance saved: {n}`.
 - `ShopControls` pide cada precio una vez, en su hilo, con `pcall`, al abrirse el panel por primera
   vez, y repite los que fallaron al volver a abrirlo. El de `SecondChance` no espera al panel: lo pide en
@@ -1279,20 +1294,20 @@ con `make-icons.ps1`, **sin subir**).
 - Nada plano: `Window`, `Button`, `Icon` y `Motion` que ya existen; el botón del HUD late cuando el
   jugador puede comprar el siguiente escalón, hasta que abre el panel una vez.
 
-- [ ] **Paso 1: pruebas que fallan.** `ShopControls.spec`: `it("reads the shop state")`; `it("ignores
-  a broken shop state")`; `it("is not loaded until the state
-  arrives")`; `it("asks for each price once")`; `it("asks for the Second Chance price before any window")`;
-  `it("asks again when a window opens without a price")`; `it("survives a price that throws")`;
-  `it("sends one request for a double tap")`; `it("fires Refused with the code")`. `ShopPanel.spec`:
-  `it("says Loading until the shop arrives")` (ningún `Coming soon`); `it("shows Coming soon and no action while nothing is for sale")` (ninguna petición al pulsar);
-  `it("offers only the next step of the ladder")` (E17: con `step = 1`, `SpeedX2` `Owned`, `SpeedX4` a
-  la venta, `SpeedX8` bloqueado); `it("shows an owned pass as active")`; `it("shows what a pack pays
-  now")` (a 25/s, `+7,500 coins`); `it("tells the player what they got")`; `it("says why a purchase
-  was refused")` (cada código de la tabla, `server_error`, `rate_limited` y uno inventado);
-  `it("shows the saved Second Chances")` (con 2; con 0, nada). `ShopButton.spec`: `it("opens the shop")`;
-  `it("is at least 44 px at the smallest scale")`; `it("touches no other piece of the HUD at any size")`
-  (rectángulos contra `SleepBar` con seis bestias, contador e icono, botones de panel, `Sprint`, `Calm` y
-  `Capture`, en los tres tamaños de [Interfaz](#interfaz)).
+- [ ] **Paso 1: pruebas que fallan.** `ShopControls.spec`: `it("reads the shop state")`; `it("ignores a broken
+  shop state")`; `it("is not loaded until the state arrives")`; `it("asks for each price once")`; `it("asks for
+  the Second Chance price before any window")`; `it("asks again when a window opens without a price")`;
+  `it("survives a price that throws")`; `it("sends one request for a double tap")`; `it("fires Refused with the
+  code")`. `ShopPanel.spec`: `it("says Loading until the shop arrives")` (ningún `Coming soon`); `it("shows
+  Coming soon and no action while nothing is for sale")` (ninguna petición al pulsar); `it("offers only the next
+  step of the ladder")` (E17: con `step = 1`, `SpeedX2` `Owned`, `SpeedX4` a la venta, `SpeedX8` bloqueado);
+  `it("shows an owned pass as active")`; `it("shows what a pack pays now")` (a 25/s: sin renacimientos, `+2,000
+  coins`; con uno, `+7,500 coins`); `it("tells the player what they got")`; `it("says why a purchase was
+  refused")` (cada código de la tabla, `server_error`, `rate_limited` y uno inventado); `it("shows the saved
+  Second Chances")` (con 2; con 0, nada). `ShopButton.spec`: `it("opens the shop")`; `it("is at least 44 px at
+  the smallest scale")`; `it("touches no other piece of the HUD at any size")` (rectángulos contra `SleepBar`
+  con seis bestias, contador e icono, botones de panel, `Sprint`, `Calm` y `Capture`, en los tres tamaños de
+  [Interfaz](#interfaz)).
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "ShopControls|ShopPanel|ShopButton"`.
   Expected: FAIL.
 - [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.

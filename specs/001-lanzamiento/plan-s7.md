@@ -46,29 +46,36 @@ Valen las de [plan.md](plan.md#restricciones-globales) y las de los sprints 2 a 
 
 ## Contexto que deja el sprint 6
 
-Escrito en `aadbdd9`, con el sprint 5 acabándose y el 6 sin empezar. **Cada tarea vuelve a medir y a
-leer sus archivos antes de tocarlos;** si un nombre de [plan-s6.md](plan-s6.md) cambió, manda el código.
+Escrito en `aadbdd9` y medido otra vez en `fbc125f`, con T064 y T118 integradas, T065 y T069 en marcha y el
+sprint 6 sin empezar. **Cada tarea vuelve a medir y a leer sus archivos antes de tocarlos;** si un nombre de
+[plan-s6.md](plan-s6.md) cambió, manda el código.
 
 1. **Archivos al borde** (`wc -l` de hoy): `BeastView/CreatureDrawings.luau` 366, `Trip/init.luau` 324,
    `Config/Validate.luau` 300, `BeastView/init.luau` 300, `ValidateWorld.luau` 298, `Carry/init.luau` y
    `PenView/init.luau` 293, `Trip/Meters.luau` 290, `ProfileRules.luau` 282, `Pen/init.luau` 276,
-   `Effects.luau` 251, `BeastLook.luau` 249. Cada ficha dice qué sale de ellos.
+   `Services/DevTools.luau` 290, `Theme.luau` 288, `ClientContext.luau` 286, `Types/Context.luau` 273,
+   `BeastLook.luau` 262, `Effects.luau` 251. Cada ficha dice qué sale de ellos.
 2. **El perfil llega en versión 5.** `ProfileRules.MIGRATIONS[n]` pone un campo solo si falta;
    `RebirthRules.apply` conserva los campos que no conoce, y por eso renacer no toca la colección.
 3. **Una entrega** la anuncia `Trip.BeastDelivered(session, beastId)`, también la de una bestia vendida
    en la puerta (`Delivery.sellArriving`). El registro sigue en `Beasts.get(beastId)` durante
    `RecordKeepSeconds`: ahí están su especie, mutación y tamaño.
-4. **Quien dibuja una bestia** la pide a `BeastView.buildDrawing(name, species?, mutation?)`: `Carry/Follow`
-   y `PenView`. Hoy la devuelve quieta y dormida. `Follow` la pone a 3 studs del pecho
-   (`BeastLook.CarryOffset`), sin brazos: por eso flota. `PenShow` coloca una pieza invisible por bestia
-   en `WorldLayout.penSpots` (rejilla de 6 × 5 en un corral de 26 × 18 studs).
-5. **El `Zzz`** vive en `BeastBlocks`, `BeastView/init` y `BeastLook.Zzz*`; `Effects.buildBeacon` usa tres
-   de esos valores. Las criaturas de malla ya respiran y hacen la burbuja; las de bloques, no.
+4. **Quien dibuja una bestia** la pide a `BeastView.buildDrawing(name, species?, mutation?)`: `Carry/Follow`,
+   `PenView` y `WildBeastView`. Hoy la devuelve quieta y dormida. `Follow` la pone a 3 studs del pecho
+   (`BeastLook.CarryOffset`), sin brazos: por eso flota. `PenShow` coloca una pieza invisible por bestia en
+   `WorldLayout.penSpots` (rejilla de 6 × 5 en un corral de 26 × 18 studs).
+5. **El `Zzz`** vive en `BeastBlocks`, `BeastView/init` y `BeastLook.Zzz*`. Fuera de ahí usan esos valores
+   `Effects` y `PenView/CoinPile` (letra y borde) y `UI/World/WeightIndicator` (`ZzzDistance`: hasta dónde se
+   ven las marcas de peso). Las criaturas de malla ya respiran y hacen la burbuja; las de bloques, no.
 6. **`Net`:** `NetRouter.dispatch` comprueba, en orden, forma (`bad_request`), sesión (`not_ready`), ritmo
    (`rate_limited`), `opId` repetido y manejador. No hay `CollectCoins`. `tests/security/` está vacía.
 7. **La interfaz se prueba con tamaños de verdad:** en las pruebas `AbsoluteSize` funciona bajo
-   `tests/client/UI/Stage.luau`. `HudLayout.isCompact` decide la disposición de teléfono (capa por debajo
-   de 560 px). `Glyph` dibuja iconos sin imagen subida.
+   `tests/client/UI/Stage.luau`. `HudLayout.isCompact` decide la disposición de teléfono (capa por debajo de 560
+   px). `Glyph` dibuja iconos sin imagen subida. `HudLayout.spec` ya tiene las capas medidas de verdad, sin la
+   barra de Roblox: 832 × 395 en el teléfono, 1050 × 727 en la tableta y 1627 × 866 en el PC.
+8. **Todo botón mide 56 px o más:** `Layers.pressable` le pone un `UISizeConstraint` con `MinTouch` (56, que a
+   la escala mínima de 0,8 son 44,8 px reales). Un botón que pide 52 px de alto ocupa 56; `Contract.spec` lo
+   comprueba.
 
 ### Lo que dice Roblox hoy (documentación leída el 2026-12-22)
 
@@ -92,7 +99,7 @@ leer sus archivos antes de tocarlos;** si un nombre de [plan-s6.md](plan-s6.md) 
 
 | # | Lo que hace falta | Quién | Qué bloquea |
 |---|---|---|---|
-| 1 | Sprint 6 integrado (R001-T084) | Equipo | R001-T087 y lo que depende de ella. **No** R001-T114, T113 ni T118 |
+| 1 | Sprint 6 integrado (R001-T084) | Equipo | R001-T087 y lo que depende de ella. R001-T114 y T113 van **antes** del sprint 6 y T118 ya está hecha |
 | 2 | Teléfono de referencia | Usuario | E11 y la mitad de R001-T090 |
 | 3 | Dos o más personas | Usuario | E05, E06 y E07 jugados; quedan con sus pruebas |
 | 4 | Ensayos D64, D74, D79, D92 y D97 en staging | Una persona | Toda publicación |
@@ -106,8 +113,8 @@ Riesgos:
   qué ritmo, y R001-T090 lo mide.
 - **Un tamaño tira un número al azar más.** Va en su propio generador, o cambiarían todas las semillas de
   las pruebas y del balance (D96).
-- **Si falta tiempo** sale, en este orden: R001-T118, la colección (`coleccion`, D28), R001-T117 y el
-  paseo de los corrales ajenos. Nunca R001-T093, la migración ni el repaso de pantallas.
+- **Si falta tiempo** sale, en este orden: la colección (`coleccion`, D28), R001-T117 y el paseo de los corrales
+  ajenos. Nunca R001-T093, la migración ni el repaso de pantallas.
 
 ## Conflictos
 
@@ -115,12 +122,12 @@ Riesgos:
 |---|---|---|---|
 | C1 | R001-T087, T088 | Fixtures en JSON, `Services/Persistence.luau` en los archivos | Los fixtures son Luau (`ProfileV5.luau`, `ProfileV6.luau`). `Persistence` no cambia |
 | C2 | R001-T088 | «Las bestias que ya están en el corral cuentan» | Lo hace la migración 5 → 6 (R001-T087), una sola vez |
-| C3 | R001-T089 | «Ningún paquete compra más que el siguiente renacimiento» contra D88 (2 h de producción, mínimo 40.000) | Se añade un tope por renacimiento a `packCoins` (D105): al 2.º renacimiento 2 h de corral pasan del millón y cuesta 150.000 |
+| C3 | R001-T089 | «Ningún paquete compra más que el siguiente renacimiento» contra D88 (2 h de producción, mínimo 40.000) | `packCoins` tiene un tope por renacimiento (D105), que se construye ya en el sprint 6 (R001-T073 y R001-T075); R001-T089 solo lo comprueba y ajusta |
 | C4 | R001-T090 | Pide el teléfono de referencia | De noche se mide en Studio con un tope más duro (D104); el teléfono queda pendiente y dicho |
 | C5 | R001-T091 | Sonido y efectos en una tarea; crea `Config/Sounds.luau` | Se parte: R001-T091 (sonido) y R001-T117 (efectos y luz). Los ids siguen en `UI/Assets.luau` |
 | C6 | R001-T092 | «Cada botón muestra la tecla» solo de tres acciones | Más volver, menú y paneles (D103), y todos los botones con acción de juego |
-| C7 | R001-T095 | «Todos los textos salen de una sola tabla» | `Config/Copy/` (la guía ya pide los textos en `Config`), partida en `Hud`, `Panels` y `Refusals` para que dos tareas no la escriban a la vez |
-| C8 | R001-T095 | Una tarea para todas las pantallas | Se parte: paneles (R001-T095) y HUD, avisos y mundo (R001-T116) |
+| C7 | R001-T095 | «Todos los textos salen de una sola tabla» | `Config/Copy/` (la guía ya pide los textos en `Config`), partida en un archivo por tarea (`Hud`, `Panels`, `Refusals`, `Collection`, `Settings`, `Sizes`) para que dos no la escriban a la vez |
+| C8 | R001-T095 | Una tarea para todas las pantallas | Se parte en tres: paneles del corral (R001-T095), los demás paneles (R001-T122) y HUD, avisos y mundo (R001-T116) |
 | C9 | R002-T022 y R002-T026 | La parte de cliente de los tamaños y `playDrawing` son de la spec 002, y esperan a criaturas sin aprobar | Se hacen aquí (R001-T114, T113, T112) con los nombres de D98 y D99 de la 002. A la 002 le quedan la vista previa y el ensayo P3 (D96) |
 | C10 | `tasks.json` | R001-T096 y T098 con dueño «equipo» | Pasan a dueño «usuario»: son la página pública y publicar |
 
@@ -130,19 +137,19 @@ Todas provisionales, tomadas de noche sin el usuario. Texto completo en [decisio
 
 | Decisión | Regla en una línea | La implementa |
 |---|---|---|
-| D95 | Se anota cada especie y mutación **entregada**; cuatro especies de un bioma pagan una vez 5.000, 40.000 o 400.000 | T087, T088, T094 |
-| D96 | `Small` 15 %, `Large` 10 %; peso × 0,8 y × 1,25; monedas × 0,8 y × 1,5; normal sin marcar | T087, T111, T114 |
-| D97 | Perfil versión 6: `collection`, `collectionClaimed`, `settings` y `size` en cada bestia | T087, T088 |
+| D95 | Se anota cada especie y mutación **entregada**, y al entrar lo que haya en el corral; cuatro especies de un bioma pagan una vez 5.000, 40.000 o 400.000 | T087, T088, T094 |
+| D96 | `Small` 15 %, `Large` 10 %; peso × 0,8 y × 1,25; monedas × 0,8 y × 1,5; normal sin marcar | T087, T111, T114, T120 |
+| D97 | Perfil versión 6: `collection`, `collectionClaimed`, `settings` y `size` en cada bestia; lo que venga roto se repara, no impide entrar | T087, T088 |
 | D98 | Ajustes `Sound`, `Music` y `Beast effects` (`Auto`, `High`, `Low`), guardados; `Auto` baja una vez y no sube | T087, T110 |
 | D99 | Las bestias del corral están despiertas y pasean, igual en todos los clientes, sin tráfico de red | T112 |
 | D100 | La bestia va de lado contra el pecho, sobre los antebrazos, con `IKControl`; dos reservas sin subir nada | T113 |
 | D101 | Sin `Zzz`: las de bloques también hacen la burbuja; la baliza es contorno y no relleno | T114 |
 | D102 | Dos grupos de volumen; solo audio de Roblox o ya usado; sin id, silencio | T091 |
-| D103 | `X`/`ButtonB` vuelve, `DPadUp` entra al menú, `1` a `7` abren paneles; la pista sigue al dispositivo | T092 |
+| D103 | `X`/`ButtonB` vuelve, `DPadUp` entra al menú, `1` a `7` abren paneles; la pista sigue al dispositivo; en el teléfono, `Biomes`, `Index` y `Settings` van dentro de `More` | T092, T119 |
 | D104 | Studio en PC con un quinto del presupuesto del teléfono; E11 no se da por pasado | T090 |
-| D105 | El paquete de monedas no pasa de 10 %, 40 % y 100 % del siguiente renacimiento | T089 |
-| D106 | 3 tamaños × cada pantalla × cada estado, con doce criterios y una prueba de solapes | T087, T095, T116 |
-| D107 | Reparto del sprint, nueve tareas nuevas y lo que espera al usuario | — |
+| D105 | El paquete de monedas no pasa de 10 %, 40 % y 100 % del siguiente renacimiento, ni lo que sobra de un producto pasa del paquete pequeño | T073 y T075 (sprint 6), T089 |
+| D106 | 3 tamaños × cada pantalla × cada estado, con doce criterios y una prueba de solapes en la pantalla que queda bajo la barra de Roblox | T119, T095, T116, T122 |
+| D107 | Reparto del sprint, trece tareas nuevas y lo que espera al usuario | — |
 
 ## Preguntas abiertas para el usuario
 
@@ -154,22 +161,23 @@ Ninguna bloquea. Se sigue con la respuesta de la columna central.
 | 2 | ¿La grande se llama `Big` y la pequeña `Tiny`? | Sí: `Big Snorehorn`, `Tiny Snorehorn` |
 | 3 | ¿Bajan los paquetes de monedas con el tope de D105? | Sí. Afecta a los precios de D88, que aún no aprobó |
 | 4 | ¿Las teclas `1` a `7` y `X`? | Sí; son una tabla en `Config/Input` |
+| 5 | ¿`Biomes` dentro de `More` en el teléfono? | Sí: fuera quedan `Pen`, `Upgrades` y `Rebirth`, y el bioma se compra también en su barrera |
 
 ## Foco de revisión
 
 Los cinco fallos que más daño harían a un jugador. Cada uno tiene su prueba.
 
 1. **El corral de un jugador antiguo no carga, o la colección le sale vacía.** Perfil 5 con 30 bestias, con
-   especies repetidas, sin tamaños, y uno con una especie anotada que ya no existe. Pruebas en R001-T087
-   (`ProfileRulesV6.spec`).
+   especies repetidas, sin tamaños; uno con una especie anotada que ya no existe, y uno con `collection`,
+   `settings` o un `size` rotos. Pruebas en R001-T087 (`ProfileRulesV6.spec`).
 2. **Vende la bestia que no quería:** dos `Snorehorn`, una grande y una normal, y el índice se movió. Prueba
    en R001-T111 (`PenSizes.spec`).
 3. **Con mando se queda encerrado:** el servidor le abre `Your pen is full!` mientras camina, o cierra un
    panel y el foco sigue en él y no puede saltar. Pruebas en R001-T092 (`PanelNavigation.spec`).
-4. **Cobra el premio dos veces, o lo pierde al renacer o al salir.** Pruebas en R001-T088
-   (`Collection.spec`).
-5. **Silenció la música y suena al volver a entrar, o `Auto` le quita los efectos por el tirón de la
-   carga.** Pruebas en R001-T110 (`SettingsControls.spec`, `EffectsRules.spec`).
+4. **Cobra el premio dos veces, lo pierde al renacer o al salir, o le falta una especie que tiene en el
+   corral.** Pruebas en R001-T088 (`Collection.spec`).
+5. **Silenció la música, salió en el acto y suena al volver a entrar, o `Auto` le quita los efectos por el tirón
+   de la carga.** Pruebas en R001-T110 (`SettingsControls.spec`, `EffectsRules.spec`).
 
 ## Valores de partida del sprint 7
 
@@ -200,8 +208,8 @@ una pasa a `reach` desde la parcela 4:
 | Bioma | `Rewards` | Por qué |
 |---|---|---|
 | `Meadow` | 5.000 | Un cuarto del 1.er renacimiento (20.000) |
-| `Swamp` | 40.000 | Algo más de un cuarto del 2.º (150.000), que es cuando se completa |
-| `Canyon` | 400.000 | Algo más de un cuarto del 4.º (1.500.000) |
+| `Swamp` | 40.000 | El 8 % del 3.º (500.000), que es cuando se completa: su `Epic` pide 11.400 de `Speed` y el 2.º se queda en 9.000 |
+| `Canyon` | 400.000 | El 10 % del 5.º (4.000.000): su `Epic` pide 45.550 y el 4.º se queda en 40.000 |
 
 ### Efectos (`Config.Effects`, D98)
 
@@ -211,20 +219,25 @@ una pasa a `reach` desde la parcela 4:
 | `WarmupSeconds` | 15 | No se mide mientras carga |
 | `SlowFrameSeconds` | 1/28 | Fotograma medio a partir del cual va lento |
 | `SlowSeconds` | 5 | Segundos seguidos lentos para bajar |
+| `AverageSeconds` | 1 | Ventana de la media exponencial de los fotogramas |
 | `HitchSeconds` | 0,5 | Un fotograma más largo no cuenta: es un tirón o la app en segundo plano |
+
+`SpeedMarks`: 150, 500, 1.000, 2.500, 5.000, 10.000, 25.000, 50.000 y 100.000, las marcas de `Speed` que se
+celebran (`Moments.SpeedStep`).
 
 | Quién | `High` | `Low` |
 |---|---|---|
 | Criaturas (`CreatureView`) | 60 studs, 40 animadas | `Low = { SwitchStuds = 30, MaxAnimated = 12 }` |
 | Corrales | Pasean todos los que se ven | Pasea el propio; los ajenos, quietas en su sitio |
-| Efectos | Todos | Sin confeti ni destellos; rabietas a un tercio de partículas |
+| Efectos (002 D29) | Todos | Sin partículas, sin confeti ni destellos |
+| Piezas que brillan (`Neon`) | Con halo | Sin halo: el mismo color en `SmoothPlastic` |
 | Interfaz, marcas, burbuja de sueño | Igual | Igual |
 
 ### Corral (`Config.PenWalk`, D99)
 
-`WalkStuds` 2,5 por segundo; `LegSeconds` 14 (camina y luego se queda); `Margin` 3 studs a la valla;
-`NearStuds` 60 (más cerca, cada fotograma; más lejos, cada `BeastLook.ViewCheckSeconds`). El tramo más
-largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
+`WalkStuds` 2,5 por segundo; `LegSeconds` 14 (camina y luego se queda); `Margin` 3 studs a la valla; `NearStuds`
+60 (más cerca, cada fotograma; más lejos, cada `BeastLook.ViewCheckSeconds`); `TurnSeconds` 0,3 (lo que tarda en
+girar). El tramo más largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
 
 ### Brazos (`BeastLook.Hold`, D100)
 
@@ -244,6 +257,9 @@ largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
 | `incomplete` | `Catch all four species first!` |
 | `already_claimed` | `You already got this reward.` |
 
+La bestia que desaparece a media captura ya tiene su código (`vanished`) y su texto (`It vanished!`): los pone
+R001-T065 esta noche. Aquí no se añade otro.
+
 | Clave de estado | Valor | La escribe |
 |---|---|---|
 | `collection` | `Types/Collection.CollectionView` | `Collection` |
@@ -258,16 +274,21 @@ largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
 | `Menu` | — | `DPadUp` | Enfoca el primer botón de `PanelButtons`. Solo sin panel abierto |
 | Paneles | `1` a `7` | — | `Pen`, `Upgrades`, `Rebirth`, `Biomes`, `Shop`, `Index`, `Settings`; la misma tecla cierra |
 
-`DPadUp` coincide con un atajo de `DevTools`: solo junto a su pedestal, que toma la tecla antes.
+`DPadUp` era de un atajo de `DevTools`: R001-T115 lo mueve a `ButtonL3`. Una tecla, una acción. Mientras el menú
+está plegado (teléfono), `Menu` enfoca igual el primer botón, y las cifras abren los paneles sin pasar por
+`More`.
 
 ### Interfaz
 
 | Pieza | Lugar y tamaño (px de la pantalla de referencia, 1050 × 620) |
 |---|---|
-| Botón `Index` | Uno más de `PanelButtons`, después del de tienda; en teléfono, una ficha de 80 × 72 |
-| `SettingsButton` | 56 × 56, solo icono (`Settings` de `Glyph`), a la derecha de la primera fila de `PanelButtons`, a `Panels.Gap` |
-| `CollectionPanel` | `PanelWindow` de siempre (640 × 470). Pestañas `Meadow`, `Swamp`, `Canyon`, `Legendary`; 4 tarjetas de 140 × 170 en una fila; barra de progreso y botón de premio debajo |
-| `SettingsPanel` | `PanelWindow` de siempre. Tres filas de 72: `Sound` y `Music` con interruptor de 96 × 52; `Beast effects` con tres botones de 110 × 52 |
+| Botón `Index` | Uno más de `PanelButtons`. En teléfono, dentro de `More` |
+| `More` (solo teléfono) | Ficha de 80 × 72 en el sitio que hoy ocupa `Biomes`: fuera quedan `Pen`, `Upgrades`, `Rebirth` y `More`, dos por dos, el mismo hueco de hoy (de 16 a 176 px de ancho y de 16 a 170 de alto). `ShopButton` sigue donde lo puso el sprint 6 |
+| `MorePanel` | `PanelWindow` de siempre con tres fichas de 170 × 130 en una fila: `Biomes`, `Index`, `Settings`; cada una abre su panel |
+| `SettingsButton` | 56 × 56, solo icono (`Settings` de `Glyph`), junto a `PanelButtons`; en teléfono no sale, está en `More`. **Regla de sitio, para él y para `Index`:** donde no toquen `ShopButton`, el botón del carro, `BarrierHint`, `TreadmillPrompt`, el cartel, la palanca ni el salto |
+| `CollectionPanel` | `PanelWindow` de siempre (640 × 470). Pestañas `Meadow`, `Swamp`, `Canyon`, `Legendary`; 4 tarjetas de 140 × 170 en una fila; barra de progreso y botón de premio debajo. **Compacto** (quedan unos 283 px de alto): pestañas en una columna de 100 px a la izquierda, de 56 cada una; tarjetas de 120 × 150; leyenda en una línea; barra y botón de premio en una sola fila de 56. Todo a la vista, sin desplazar |
+| `SettingsPanel` | `PanelWindow` de siempre. Tres filas de 72: `Sound` y `Music` con interruptor de 96 × 56; `Beast effects` con tres botones de 110 × 56, a 10 px |
+| Cualquier panel | Si no cabe, se desplaza o se pliega. El botón por el que se abre (vender, cobrar, renacer) está siempre a la vista |
 | `KeyHint` | Insignia de 28 × 28 en la esquina superior izquierda del botón; nunca en táctil |
 
 ## Perfil versión 6 y su migración
@@ -276,11 +297,17 @@ largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
 |---|---|---|---|---|
 | `collection` | `{ [especie]: { [Form]: true } }` | `{}` | Tabla de tablas de `true` con textos por clave. Una especie desconocida **no** es un problema: se ignora y se conserva | `Collection` |
 | `collectionClaimed` | `{ [bioma]: true }` | `{}` | Igual | `Collection` |
-| `settings` | `Settings` | `{ sound = true, music = true, effects = "Auto" }` | Un valor imposible vuelve al de la plantilla; nunca impide entrar | `Settings` |
-| `beasts[i].size` | `Beast.Size?` | — | `nil`, `Small` o `Large` | `Pen` |
+| `settings` | `Settings` | `{ sound = true, music = true, effects = "Auto" }` | Un campo imposible vuelve al de la plantilla | `Settings` |
+| `beasts[i].size` | `Beast.Size?` | — | `nil`, `Small` o `Large`; otro valor se quita y la bestia queda normal | `Pen` |
 
 - **Migración 5 → 6:** pone cada campo solo si falta; `collection` sale de `beasts` con
   `CollectionRules.fromBeasts`. `collectionClaimed` empieza vacía: quien ya tenga las cuatro cobra.
+- **Reparación:** `migrate` lanza si un campo es de otro tipo que el de la plantilla. Por eso, tras las
+  migraciones y **antes** de comprobar tipos, `ProfileChecks.mendFinish(draft)` arregla solo los cuatro campos
+  de esta versión: `settings` que no sea tabla vuelve a la plantilla, y un campo suyo imposible, también;
+  `collection` y `collectionClaimed` que no sean tabla quedan `{}`, y dentro de ellas se quita **solo** la
+  entrada rota. Lo que se pierda de `collection` lo repone el corral al entrar (R001-T088). Cada reparación se
+  cuenta (`profile_mended`). Monedas, bestias y compras siguen siendo estrictas.
 - **Fixtures:** `ProfileV5.luau` (existe) y `ProfileV6.luau` (nuevo).
 - **Ensayo D97,** encadenado con D92, D79, D74 y D64: `trials/D97-migracion-perfil-v6.md`, copiando el de
   D92. **Vuelta atrás:** un servidor con la versión 5 rechaza un perfil 6 y expulsa sin escribir.
@@ -291,7 +318,8 @@ largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
 
 | Aplazado | Va a |
 |---|---|
-| Limpieza de sesión que se corta si una lanza (sprint 1); `Upgrades.restore` y seis nombres (T050); `SaveGapSeconds > 0`, `savePending` sin `pcall` (T104); aviso de `Sprint` cada 0,2 s y reaparición sin `Died` (T028); `entriesOf` clona para contar y tablero sin refresco (T037); montar muerto y `WalkSpeed` 0 heredado (T048, T052); mensaje de una `Legendary` que se va a media captura (T067) | R001-T115 |
+| Limpieza de sesión que se corta si una lanza (sprint 1); `Upgrades.restore` y seis nombres (T050); `SaveGapSeconds > 0`, `savePending` sin `pcall` (T104); aviso de `Sprint` cada 0,2 s y reaparición sin `Died` (T028); `entriesOf` clona para contar y tablero sin refresco (T037); montar muerto y `WalkSpeed` 0 heredado (T048, T052) | R001-T115 (sesión) y R001-T121 (viaje, corral, caminadora) |
+| Mensaje de una `Legendary` que se va a media captura (T067) | R001-T065, en curso esta noche (`vanished`) |
 | Endurecer `Net` y su prueba (sprint 1); `tests/security/` vacía | R001-T093 |
 | `Config/Input` con campos sueltos y sin aviso si el contexto no llega (T099); `Sprint` que se queda puesto (T031) | R001-T092 |
 | Zzz sin uso en cada dibujo, `Highlight` que tiñe el cuerpo (noche) | R001-T114 |
@@ -299,9 +327,10 @@ largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
 | Pila de ~2 M sobre la placa, monedas que parpadean entre sí, recrear dibujos al vender (T041) | R001-T112 |
 | Cinta quieta 0,25 s, piezas puestas una a una, corral escrito dos veces al renacer (T054) | R001-T090 |
 | Marcas de peso repintadas sin cambios (T031); `CoinsCounter` conectado al fotograma sin contar (T042) | R001-T116 |
-| Dobles pulsaciones, confirmación que sobrevive a cerrar, estados inválidos sin prueba (T042, T055) | R001-T095 |
-| Sonidos de compra, rescate y `Legendary` | R001-T091 |
-| `tools/publish` acepta `LoadStringEnabled`; producción con ids a 0 (C4 de plan-s6); `jest.config` y plantillas fuera de la puerta; tamaño de función en specs y `State`; prueba de cableado de `DevTools` | R001-T118 |
+| Dobles pulsaciones, confirmación que sobrevive a cerrar, estados inválidos sin prueba (T042, T055) | R001-T095 y R001-T122 |
+| Sonidos de compra, rescate y `Legendary`; los del carro (T069) | R001-T091 |
+| `tools/publish` acepta `LoadStringEnabled`; producción con ids a 0 (C4 de plan-s6); `jest.config` y plantillas fuera de la puerta; tamaño de función en specs y `State`; prueba de cableado de `DevTools` | R001-T118, hecha |
+| `GameProject` lee el proyecto línea a línea y `ReleaseGuard` no ve `["Id"]` (T118) | R001-T097 lo anota en la lista de publicar |
 
 **Se quedan para después, con motivo:**
 
@@ -319,64 +348,87 @@ largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
 
 | Línea | Tareas, en orden |
 |---|---|
-| A | R001-T087, R001-T088 (`coleccion`), R001-T111, R001-T115, R001-T089, R001-T093 |
-| B | R001-T114, R001-T113, R001-T112, R001-T117, R001-T091, R001-T090, R001-T118 |
-| C | R001-T094 (`coleccion`), R001-T110, R001-T092, R001-T116, R001-T095, R001-T097 |
+| A | R001-T087, R001-T088 (`coleccion`), R001-T111, R001-T115, R001-T121, R001-T089, R001-T093 |
+| B | R001-T118 (hecha), R001-T114, R001-T113, R001-T112, R001-T117, R001-T091, R001-T090 |
+| C | R001-T119, R001-T094 (`coleccion`), R001-T110, R001-T092, R001-T120, R001-T116, R001-T095, R001-T122, R001-T097 |
 | Usuario | R001-T086, R001-T096, R001-T098 (no bloquean a ninguna otra) |
 
 | Tarea | Depende de | Cambio frente a plan.md |
 |---|---|---|
-| R001-T114 | T066, T067 | Nueva. Puede empezar **ya**, antes del sprint 6 |
-| R001-T113 | T114 | Nueva. Igual |
-| R001-T118 | T085 | Nueva. En cualquier momento |
+| R001-T118 | T085 | Nueva. **Hecha** (`fbc125f`) |
+| R001-T114 | T066, T067, T069 | Nueva. Empieza al integrarse T069 (comparten `BeastLook` y `BeastBlocks`) y va antes de T073 (comparten `ClientContext`) |
+| R001-T113 | T114 | Nueva. Detrás de T114, también antes de T073 |
 | R001-T087 | T084, T085 | Añade T084: comparte `App`, `Main`, contextos y arnés con el sprint 6 |
+| R001-T119 | T087 | Nueva, sale de T087: pruebas de pantalla y menú `More` |
 | R001-T088 | T087 | — |
-| R001-T094 | T087 | — |
 | R001-T091 | T087 | Antes T090: se mide con todo puesto |
-| R001-T092 | T087 | Antes T091 |
-| R001-T111 | T087, T114 | Nueva |
+| R001-T111 | T087, T114 | Nueva: tamaños en el servidor |
 | R001-T112 | T087, T114 | Nueva |
 | R001-T117 | T087, T114 | Nueva, sale de T091 |
-| R001-T110 | T087, T114 | Nueva |
-| R001-T115 | T111 | Nueva, sale de T093; comparte `Pen` y `Trip` con T111 |
+| R001-T094 | T087, T119 | Añade T119: sus estados entran en `Layouts.spec` |
+| R001-T110 | T087, T114, T119 | Nueva |
+| R001-T092 | T087, T119 | Antes T091. Comparte `PanelButtons` con T119 |
+| R001-T115 | T087, T088 | Nueva, sale de T093: sesión, guardado y atajos. Comparte `DevTools` con T088 |
+| R001-T120 | T111, T119 | Nueva, sale de T111: tamaños en la interfaz |
+| R001-T121 | T111 | Nueva, sale de T115: comparte `Pen` y `Trip` con T111 |
 | R001-T089 | T088, T111 | Antes T087 |
-| R001-T093 | T088, T110, T115 | Antes T092 |
-| R001-T090 | T091, T111, T112, T113, T117 | Antes T087 |
-| R001-T116 | T092, T110, T111 | Nueva, sale de T095 |
-| R001-T095 | T089, T092, T094, T110, T111 | Antes T087 |
-| R001-T097 | T089, T090, T093, T095, T113, T116 | Añade T089, T090, T113 y T116 |
+| R001-T093 | T088, T110, T115, T121 | Antes T092 |
+| R001-T090 | T091, T110, T111, T112, T113, T117 | Antes T087. Añade T110: es quien aplica `Low` |
+| R001-T116 | T092, T110, T120 | Nueva, sale de T095 |
+| R001-T095 | T092, T120 | Antes T087. Se queda con los cuatro paneles del corral |
+| R001-T122 | T089, T094, T095, T110, T116 | Nueva, sale de T095: los otros cinco paneles. Tras T116: comparten `CartTheme` |
+| R001-T097 | T089, T090, T093, T113, T116, T122 | Añade T089, T090, T113, T116 y T122 |
 
-**Oleadas** (lo que puede ir a la vez): **0** T114, T118 → T113 · **1** T087 · **2** T088, T094, T091, T092,
-T111, T112, T117, T110 · **3** T115, T089, T116, T090 · **4** T093, T095 · **5** T097.
+**Oleadas** (lo que puede ir a la vez):
+
+| Oleada | Tareas |
+|---|---|
+| Hecha | T118 |
+| Antes del sprint 6 | T069 → T114 → T113 → T073 (y el sprint 6 entero) |
+| 1 | T087 |
+| 2 | T119, T088, T091, T111, T112, T117 |
+| 3 | T094, T092, T110, T115, T120, T121, T089 |
+| 4 | T116, T095, T090, T093 |
+| 5 | T122 |
+| 6 | T097 |
 
 **Dueño de cada archivo tras R001-T087.** Ninguna pareja que pueda correr a la vez comparte uno.
 
-- **T114:** `Controllers/BeastView/`, `Config/{BeastLook,CreatureView}.luau`, y una llamada en
-  `Carry/Follow`, `PenView`, `Effects` y `Types/ClientContext`. Si T073 está abierta, T114 se integra
-  antes o espera a su entrega 3.
+- **T114** (antes de T073): `Controllers/BeastView/`, `Config/{BeastLook,CreatureView}.luau`, y lo que usaba
+  `Zzz*` o `buildDrawing`: `Carry/Follow`, `PenView/{init,CoinPile}`, `WildBeastView`, `Effects`,
+  `UI/World/WeightIndicator` y `Types/ClientContext`.
 - **T113:** `Controllers/Carry/`, `Rules/HoldRules.luau`. · **T112:** `Controllers/PenView/`,
   `Rules/PenWalkRules.luau`, `Config/PenWalk.luau`. · **T117:** `Controllers/Effects/`,
   `Config/EffectLooks.luau`, `default.project.json`.
+- **T119:** `tests/client/{Device,ScreenStates}`, `Layouts.spec`, `UI/Hud/{PanelButtons,HudLayout}.luau`,
+  `UI/Panels/MorePanel.luau`, `UI/App.luau`, `UI/{Theme,CartTheme}.luau`, `UI/Primitives/Glyph.luau`.
 - **T091:** `Controllers/Audio.luau`, `Config/Sounds.luau`, los sonidos de `UI/Assets.luau`,
   `assets/audio/`.
-- **T088:** `Rules/CollectionRules.luau`, `Services/Collection.luau`. · **T094:**
-  `Controllers/CollectionControls.luau`, `UI/Panels/Collection*.luau`, `UI/ThemeCollection.luau`.
+- **T088:** `Rules/CollectionRules.luau`, `Services/Collection.luau`, `Services/DevTools/`,
+  `Config/DevTools.luau`. · **T094:** `Controllers/CollectionControls.luau`, `UI/Panels/Collection*.luau`,
+  `UI/ThemeCollection.luau`, `Config/Copy/Collection.luau`.
 - **T110:** `Services/Settings.luau`, `Controllers/SettingsControls.luau`, `Rules/EffectsRules.luau`,
-  `Config/Effects.luau`, `UI/Panels/SettingsPanel.luau`, `UI/Hud/SettingsButton.luau`,
-  `UI/ThemeSettings.luau`.
-- **T092:** `Controllers/{Input,PanelControls}.luau`, `Config/Input.luau`, `Infra/GameActions.luau`,
-  `UI/Primitives/{KeyHint,Window}.luau`, `UI/Motion/`, y los botones con acción de `UI/Hud/`.
+  `Config/Effects.luau`, `UI/Panels/SettingsPanel.luau`, `UI/Hud/SettingsButton.luau`, `UI/ThemeSettings.luau`,
+  `UI/Primitives/Switch.luau`, `Config/Copy/Settings.luau`.
+- **T092** (tras T119): `Controllers/{Input,InterfaceActions,PanelControls}.luau`, `Config/Input.luau`,
+  `Infra/GameActions.luau`, `Types/ClientContext.luau`, `UI/Primitives/{KeyHint,Window}.luau`, `UI/Motion/`, y
+  los botones con acción de `UI/Hud/`, menos `SettingsButton`.
 - **T111:** `Rules/{SizeRules,SpawnRules,EconomyRules}.luau`, `Services/{Beasts,Trip,Pen}/`,
-  `World/PenShow.luau`, `Controllers/EconomyControls/`, `UI/World/WeightIndicator.luau`,
-  `UI/Panels/{PanelWindow,PenPanel,FullPenPrompt}.luau`.
-- **T115** (tras T111): `Services/{PlayerSession,Upgrades,DevTools*}`, `Services/{Beasts,Trip,Pen,
-  Treadmill,Persistence}/`, `Config/ValidateProgress.luau`.
-- **T089:** los números de `Config/`, `Rules/ShopRules.luau`, `Services/Shop/Grants.luau`,
-  `UI/Panels/ShopRows.luau`, `tests/balance/`, `docs/{balance,precios}.md`.
-- **T093:** `tests/security/`, `Services/NetRouter.luau`, `Infra/Net/`. · **T118:** `tools/`,
-  `jest.config`. · **T116** (tras T110): `UI/Hud/`, `UI/World/`, `Config/Copy/{Hud,Refusals}.luau`. · **T095:** `UI/Panels/`,
-  `Config/Copy/Panels.luau`, los temas de los paneles.
-- **T090** (al final de su línea): lo que la medida señale en `Controllers/` y `Services/World/`.
+  `World/PenShow.luau`, `Controllers/EconomyControls/`, `CrossCutting/Tutorial.luau`, y la comparación de
+  `UI/Panels/PanelWindow.luau`.
+- **T120** (tras T111): `UI/World/WeightIndicator.luau`,
+  `UI/Panels/{PanelWindow,PenPanel,PenColumn,FullPenPrompt}.luau`, `Config/Copy/Sizes.luau`.
+- **T115** (tras T088): `Services/{PlayerSession,Upgrades}.luau`, `Rules/UpgradeRules.luau`,
+  `Persistence/SaveGap.luau`, `Services/DevTools/`, `Config/{DevTools,ValidateProgress}.luau`. · **T121** (tras
+  T111): `Services/{Beasts,Trip,Pen,Treadmill}/`.
+- **T089:** los números de `Config/`, `tests/balance/`, `docs/{balance,precios}.md`.
+- **T093:** `tests/security/`, `Services/NetRouter.luau`, `Infra/Net/`.
+- **T116** (tras T092, T110 y T120): `UI/Hud/`, `UI/World/`, `UI/Primitives/Toast.luau`,
+  `Config/Copy/{Hud,Refusals}.luau`. · **T095** (a la vez): los cuatro paneles del corral, `PanelWindow`,
+  `Config/Copy/Panels.luau`, `UI/Theme.luau` y las demás piezas de `UI/Primitives/`. · **T122** (tras T095 y
+  T116): los otros cinco paneles y sus temas.
+- **T090** (a la vez que T116 y T095): lo que la medida señale en `Controllers/` y `Services/World/`; nada de
+  `UI/`.
 
 ---
 
@@ -388,9 +440,10 @@ T111, T112, T117, T110 · **3** T115, T089, T116, T090 · **4** T093, T095 · **
 - [x] **Paso 2:** escribir D95 a D107 y corregir `tasks.json` y `tasks.md`.
 - [x] **Paso 3:** autorrevisión de writing-plans.
 - [x] **Paso 4: commit** `docs(001): plan detallado del sprint 7 (R001-T085)`.
-- [ ] **Paso 5:** revisión con contexto limpio, y sus correcciones.
-- [ ] **Paso 6:** subir el plan a Linear (hito `001·S7`): DESA-328 y siguientes, y nueve issues nuevas,
-  R001-T110 a R001-T118. Anotar sus identificadores en `plan.md`.
+- [x] **Paso 5:** revisión con contexto limpio (19 importantes, 14 menores) y sus correcciones: commit
+  `docs(001): el plan del sprint 7, corregido tras su revisión (R001-T085)`.
+- [ ] **Paso 6:** subir el plan a Linear (hito `001·S7`): DESA-328 y siguientes, y trece issues nuevas,
+  R001-T110 a R001-T122. Anotar sus identificadores en `plan.md`.
 - [ ] **Paso 7:** al cerrar R001-T084, comparar «Contexto» y las firmas con el código y corregir el plan.
 - [ ] **Paso 8:** el equipo lee el plan. **Pendiente: solo pueden hacerlo ellos.**
 
@@ -398,20 +451,25 @@ T111, T112, T117, T110 · **3** T115, T089, T116, T090 · **4** T093, T095 · **
 
 ### R001-T114 · Dibujo de las bestias: sin Zzz, con tamaño, con clip y con dos niveles de detalle
 
-- **Línea:** B · **Depende de:** R001-T066, R001-T067 · **Recorte:** no
+- **Línea:** B · **Depende de:** R001-T066, R001-T067, R001-T069 · **Recorte:** no · **Se integra antes de
+  R001-T073**
 - **Conducta:** quien pide un dibujo dice también el tamaño y, si quiere, el clip. Ninguna bestia lleva
   letras encima: se sabe que duerme porque respira y hace una burbuja. Una bestia suelta que se puede
   coger se marca con un contorno que no le cambia el color.
 - **Verificación:** `lune run tools/check` completo; en Studio, capturas de una de malla y una de bloques
   dormidas, y de una suelta con su baliza
 
+**Antes de empezar,** releer `BeastBlocks` y `BeastLook` tal como los deja R001-T069: los está partiendo
+(`Config/SpeciesLooks/`, `Infra/BlockParts.luau`) y eso cambia esta lista.
+
 **Archivos:**
 - Crear: `BeastView/BlockSleeper.luau`, `BeastView/CreatureLevels.luau` (sale de `CreatureDrawings`: qué
   nivel se ve y cuáles se animan), `tests/client/Controllers/BeastView/{Sizes,BlockSleeper}.spec.luau`
 - Modificar: `BeastView/{init,BeastBlocks,CreatureDrawings,CreatureTemplates,Queries}.luau`,
   `Config/{BeastLook,CreatureView}.luau`, `Types/{ClientContext,Creature}.luau`, `Controllers/Effects.luau`
-  (solo la baliza), `Carry/Follow.luau` y `PenView/init.luau` (solo la llamada), sus specs y las que hablan de Zzz
-  (`grep -rln "[Zz]zz" src tests`)
+  (solo la baliza); `Carry/Follow.luau`, `PenView/init.luau` y `WildBeastView.luau` (solo la llamada);
+  `PenView/CoinPile.luau` y `UI/World/WeightIndicator.luau` (solo los nombres nuevos), sus specs y las que
+  hablan de Zzz (`grep -rln "[Zz]zz" src tests`)
 
 **Presupuesto de líneas:** `CreatureDrawings` baja de 366 a menos de 300; `BeastView/init`, a menos de 290.
 
@@ -447,8 +505,12 @@ Bubble = { Seconds = 3, Radius = 0.45 },   -- the bubble of a block beast
   `BeastBlocks.build(spec): Model`, un solo valor.
 - La escala multiplica piezas, desplazamientos, cuerpo dormido, respiración y burbuja, y parte del centro
   del cuerpo: el servidor escala su cuerpo igual (R001-T111), así que los pies quedan en el suelo.
-- `BeastLook` pierde los siete `Zzz*` y gana `BeaconFont`, `BeaconStroke` y `BeaconStrokeThickness` con sus
-  valores. El `Highlight` de la baliza va con `FillTransparency = 1`; se borra `BeaconFill`.
+- `BeastLook` pierde los siete `Zzz*` y gana, con los mismos valores, `LabelFont`, `LabelStroke` y
+  `LabelStrokeThickness` (los usan la baliza y la pila de monedas) y `MarkDistance = 60`, que usa
+  `WeightIndicator`. El `Highlight` de la baliza va con `FillTransparency = 1`; se borra `BeaconFill`.
+- **`setDetail("Low")` quita también el halo** (002 D29): toda pieza `Neon` de un dibujo, de malla o de bloques,
+  pasa a `SmoothPlastic` con su mismo color; en `High` vuelve a `Neon`. Vale para los dibujos que ya existen y
+  los nuevos.
 - `BlockSleeper.step(seconds, camera)`: burbuja (`CreatureView.BubbleColor`) en el morro de cada bestia de
   bloques dormida y a menos de `SwitchStuds`; crece durante `Bubble.Seconds`, desaparece y vuelve.
 
@@ -458,24 +520,27 @@ Bubble = { Seconds = 3, Radius = 0.45 },   -- the bubble of a block beast
     normal")` (`"Huge"`); `it("keeps the feet of every size on the ground")` (borde inferior = pivote −
     medio cuerpo escalado); `it("breathes and blows its bubble at its own scale")`.
   - `BeastView.spec`: `it("puts no Zzz over a sleeping beast")` (ningún `BillboardGui` en `BeastViews`);
-    `it("plays the clip it is asked for")` (`Idle` → `clipOf` es `Idle`); `it("stops animating a drawing
-    that is destroyed")`; `it("animates only the 12 nearest in Low")` (20 criaturas a menos de 30 studs);
-    `it("goes back to 40 in High")`.
+    `it("plays the clip it is asked for")` (`Idle` → `clipOf` es `Idle`); `it("stops animating a drawing that is
+    destroyed")`; `it("animates only the 12 nearest in Low")` (20 criaturas a menos de 30 studs); `it("goes back
+    to 40 in High")`; `it("takes the glow off the bright parts in Low and gives it back")` (ninguna pieza `Neon`
+    en `Low`, el mismo `Color`).
   - `BlockSleeper.spec`: `it("blows a bubble over a sleeping block beast")`; `it("takes it away when the
     beast wakes up")`.
   - `Effects.spec`: `it("marks a catchable beast with an outline only")` (`FillTransparency` 1).
+    `WeightIndicator.spec` y `CoinPile.spec` siguen verdes sin tocar un valor.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "BeastView|BlockSleeper|Sizes|Effects"`.
   Expected: FAIL.
 - [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`, y
   `grep -rn "[Zz]zz" src` sin resultados.
-- [ ] **Paso 4:** en un Studio propio, las tres capturas, miradas una a una.
+- [ ] **Paso 4:** en un Studio propio, las tres capturas, miradas una a una. Anotar en la ficha de R002-T022
+  (`tasks.md` de la 002) qué parte queda hecha aquí.
 - [ ] **Paso 5: commit** `feat(001): dibujo de bestias con tamaño y sin Zzz (R001-T114)`.
 
 ---
 
 ### R001-T113 · Bestias cogidas con los brazos
 
-- **Línea:** B · **Depende de:** R001-T114 · **Recorte:** no
+- **Línea:** B · **Depende de:** R001-T114 · **Recorte:** no · **Se integra antes de R001-T073**
 - **Conducta:** quien lleva una bestia la abraza: va de lado contra el pecho, apoyada en los antebrazos, y
   las dos manos la tocan, con cualquier especie y tamaño y vista desde cualquier cliente. Dormida
   respira; inquieta se revuelve. En el carro, los brazos quedan libres.
@@ -533,35 +598,34 @@ Arms.release(arms: Arms): ()
 
 - **Línea:** A · **Depende de:** R001-T084, R001-T085 · **Recorte:** no
 - **Conducta:** declara lo que comparten las tareas: tipos, `Config`, acciones, claves, perfil versión 6,
-  esqueletos registrados y las herramientas de las pruebas de pantalla. Al terminar, el juego se
-  comporta igual que antes.
+  textos, momentos y esqueletos registrados. Al terminar, el juego se comporta igual que antes.
 - **Verificación:** `lune run tools/check` completo; Play en Studio sin errores, salvo los dos avisos
   esperados de acciones sin manejador
-- **Entregas:** tres commits con su puerta y su revisión: (1) tipos, `Config`, acciones, claves y perfil;
-  (2) servidor y arnés; (3) cliente, arnés y herramientas de pantalla.
+- **Entregas:** tres commits con su puerta y su revisión: (1) tipos, `Config`, acciones, claves y perfil; (2)
+  servidor y arnés; (3) cliente: esqueletos, `Copy` y `Moments`. Las pruebas de pantalla son de R001-T119.
 
 **Archivos:**
 - Crear, entrega 1: `Types/{Collection,Settings}.luau`, `Config/{Sizes,Collection,Effects}.luau`,
-  `Config/ValidateFinish.luau`, `tests/fixtures/ProfileV6.luau`,
+  `Config/ValidateFinish.luau`, `Infra/Net/RefusalCodes.luau`, `tests/fixtures/ProfileV6.luau`,
   `tests/shared/Config/ValidateFinish.spec.luau`, `tests/shared/Rules/ProfileRulesV6.spec.luau`,
   `Rules/CollectionRules.luau` (solo `formOf` y `fromBeasts`) con su `CollectionRules.spec.luau`: `tools/arch`
   pide una por regla
 - Crear, entrega 2: `Services/{Collection,Settings}.luau`, `tests/server/Services/FinishContracts.spec.luau`
 - Crear, entrega 3: `Controllers/{CollectionControls,SettingsControls}.luau`,
   `UI/Panels/{CollectionPanel,SettingsPanel}.luau`, `UI/Hud/SettingsButton.luau`,
-  `UI/{ThemeCollection,ThemeSettings,Refusal}.luau`, `Config/Copy/{init,Hud,Panels,Refusals}.luau`,
-  `tests/client/Device.luau`, `tests/client/ScreenStates/{init,Hud,Panels,Collection,Settings}.luau`,
-  `tests/client/UI/Layouts.spec.luau`,
-  `tests/client/Controllers/FinishContracts.spec.luau`
+  `UI/{ThemeCollection,ThemeSettings,Refusal}.luau`,
+  `Config/Copy/{init,Hud,Panels,Refusals,Collection,Settings,Sizes}.luau`, `Controllers/Moments.luau`,
+  `tests/client/Controllers/{FinishContracts,Moments}.spec.luau`
 - Modificar: `Types/{Beast,Economy,Profile,Context,ClientContext}.luau`, `Infra/Net/Actions.luau`,
-  `Infra/StateKeys.luau`, `Rules/{ProfileRules,AnalyticsMap}.luau`, `Config/ValidateProgress.luau`,
-  los dos `Main`, `Controllers/{PenView/init,Effects,Audio}.luau` (un `set…` que solo guarda),
-  `UI/App.luau`, `UI/Hud/PanelButtons.luau` (botón `Index` y sus textos a `Copy/Refusals`),
-  `UI/Primitives/Glyph.luau` (figuras `Index` y `Settings`),
+  `Infra/StateKeys.luau`, `Rules/{ProfileRules,ProfileChecks,AnalyticsMap}.luau`,
+  `Services/Persistence/init.luau` (cuenta `profile_mended`), `Config/ValidateProgress.luau`, los dos `Main`,
+  `Controllers/{PenView/init,Effects,Audio}.luau` (un `set…` que solo guarda), `UI/App.luau`,
+  `UI/Hud/PanelButtons.luau` (sus textos a `Copy/Refusals`; el botón `Index` lo pone R001-T119),
   `tests/server/{HarnessModules,ServerHarness}.luau`, `tests/client/ClientHarness.luau`, y las pruebas que
   cuentan módulos, pantallas o la versión 5 (`grep -rn "version = 5\|ProfileV5\|modules" tests`)
 
-**Los dos `Main` quedan cableados enteros:** ninguna tarea posterior los toca.
+**Los dos `Main` quedan cableados enteros:** ninguna tarea posterior los toca. `Beasts.spawn` gana aquí, en
+`Types/Context`, su cuarto parámetro opcional `size: Beast.Size?`; hasta R001-T111 se ignora.
 
 **Interfaces.** Produce:
 
@@ -614,56 +678,146 @@ local EffectsChoices: { EffectsChoice }
   (devuelve lo que deja de escuchar),
   `keyText: ((Enum.KeyCode) -> string)?`, `keyImage: ((Enum.KeyCode) -> string)?` y
   `select: ((GuiObject?) -> ())?`, `selected: (() -> GuiObject?)?` (`GuiService.SelectedObject`).
-- `PanelName` gana `"Index"` y `"Settings"`. `Collection` y `Settings` arrancan tras `Vip`;
+- `PanelName` gana `"Index"`, `"Settings"` y `"More"`. `Collection` y `Settings` arrancan tras `Vip`;
   `CollectionControls` y `SettingsControls`, tras `ShopControls` — `SettingsControls` pone los niveles en
   `start` y nadie lo llama a él. Pantallas: `SettingsButton` tras `PanelButtons`; los dos paneles tras
   `ShopPanel`.
-- `ValidateFinish.all(): { string }`, llamada desde `ValidateProgress.all`: `Chance` de los tamaños mayor
-  que 0 y con suma menor que 1; `Weight` y `Coins` mayores que 0, y los de `Large` por encima de 1; cada
-  bioma de `Config.Biomes` tiene premio entero mayor que 0; crecen, y cada uno queda por debajo del precio
-  del bioma siguiente; en `Effects`, `HitchSeconds > SlowFrameSeconds > 0`.
+- `ValidateFinish.all(): { string }`, llamada desde `ValidateProgress.all`: `Chance` de los tamaños mayor que 0
+  y con suma menor que 1; `Weight` y `Coins` mayores que 0, y los de `Large` por encima de 1; cada bioma de
+  `Config.Biomes` tiene premio entero mayor que 0; crecen, y cada uno queda por debajo del precio del bioma
+  siguiente; en `Effects`, `HitchSeconds > SlowFrameSeconds > 0` y `AverageSeconds > 0`.
 - `Copy.Refusals: { [string]: { [string]: string } }` por panel, más `UI/Refusal.text(group: string, code:
   string): string`: un código sin texto da `Something went wrong. Try again.`; `rate_limited` e `in_progress`,
-  `Slow down! Try again.`.
-- **Herramientas de pantalla** (D106):
+  `Slow down! Try again.`. Cada tarea que trae textos tiene ya su archivo: `Collection` (T094), `Settings`
+  (T110), `Sizes` (T120), `Panels` (T095, T122), `Hud` y `Refusals` (T116).
+- **`RefusalCodes`: una sola lista** de lo que el servidor puede contestar, `RefusalCodes.byAction: { [string]:
+  { string } }`, con una fila por acción de `Actions`. La leen `Copy.spec` (R001-T116: cada código tiene su
+  frase) y `Authority.spec` (R001-T093: cada código tiene su ataque y ninguno está fuera de la lista).
+- `ProfileChecks.mendFinish(draft: { [string]: any }): { string }` devuelve el nombre de cada campo reparado;
+  `ProfileRules.migrate` lo devuelve como segundo valor y `Persistence` lo cuenta. Reglas, en [Perfil versión
+  6](#perfil-versión-6-y-su-migración).
+- **`Controllers/Moments`: lo que se celebra, una sola vez y en un solo sitio.** Lo oyen `Audio` (R001-T091) y
+  `Effects` (R001-T117); ninguno de los dos deduce un momento por su cuenta.
   ```luau
-  export type Screen = { read size: Vector2, read inset: number }   -- inset: px of notch on each side
-  -- Phone 667×375, Notch 844×390 with an inset of 47, Tablet 1024×768 and Desktop 1920×1080.
-  Device.Screens: { [string]: Screen }
-  -- Mounts the real App on that screen, at the scale App gives it.
-  Device.mount(harness, screen: Screen): Device
-  -- The rectangle of every visible GuiButton and counter, in real px, by name.
-  Device.pieces(device): { { name: string, rect: Rect, isButton: boolean } }
-  -- One function per state of a screen, which seeds the harness: "Hud.Carrying", "Pen.Empty", …
-  ScreenStates.all: { { name: string, seed: (harness) -> (), panel: PanelName? } }
+  read Captured: Signal<string>,                   -- the species that entered the cargo
+  read Delivered: Signal<string, Beast.Size?>,     -- it left the cargo and the pen has it
+  read Collected: Signal<number>,                  -- the coins that came from the plate
+  read Upgraded: Signal<string>,                   -- the upgrade that went up
+  read SpeedStep: Signal<number>,                  -- a mark of Config.Effects.SpeedMarks was passed
+  read Rebirthed: Signal<number>,                  -- how many the player has now
   ```
-  `ScreenStates/init` junta sus cuatro archivos, uno por tarea que los llena: `Hud` (T116), `Panels`
-  (T095), `Collection` (T094) y `Settings` (T110). Nacen con los estados de las pantallas que ya existen.
+  Compara cada estado con el anterior. **La primera llegada de una clave no es un momento,** ni lo que baja:
+  vender, escapar una bestia y lo que un renacimiento pone a 0 no disparan nada. Una bestia vendida en la puerta
+  es `Collected` y no `Delivered`.
 
 - [ ] **Paso 1: pruebas que fallan (entrega 1).**
-  - `ProfileRulesV6.spec`: `it("brings a version 5 profile to version 6")` con `ProfileV5`: versión 6,
-    ajustes de la plantilla, nada cobrado y lo demás igual; `it("fills the collection from the beasts in the
-    pen")` (dos `meadow_common`, una `Golden`, y una `swamp_rare` → tres formas en dos especies); `it("takes
-    a full pen of thirty")`; `it("changes nothing when it runs twice")`; `it("lets in a profile that noted a
-    species the game no longer has")`; `it("mends settings that make no sense")` (`effects = "Ultra"` →
-    `Auto`, y el perfil entra); `it("rejects a beast with an unknown size")`; `it("keeps the collection and
-    the settings through a rebirth")` (E14).
+  - `ProfileRulesV6.spec`: `it("brings a version 5 profile to version 6")` con `ProfileV5`: versión 6, ajustes
+    de la plantilla, nada cobrado y lo demás igual; `it("fills the collection from the beasts in the pen")` (dos
+    `meadow_common`, una `Golden`, y una `swamp_rare` → tres formas en dos especies); `it("takes a full pen of
+    thirty")`; `it("changes nothing when it runs twice")`; `it("lets in a profile that noted a species the game
+    no longer has")`; `it("mends settings that make no sense")` (`effects = "Ultra"` → `Auto`, `sound` intacto);
+    `it("lets in a player whose settings are not a table")` (`settings = "x"` → plantilla); `it("lets in a
+    player whose collection is not a table")` (`collection = 5` → `{}`); `it("drops only the broken entry of a
+    collection")` (`{ meadow_common = true, meadow_rare = { Normal = true } }` → queda `meadow_rare`);
+    `it("takes a beast with an unknown size as a normal one")` (`"Huge"` → nil, la bestia sigue); `it("names
+    what it mended")`; `it("still refuses broken coins")`; `it("keeps the collection and the settings through a
+    rebirth")` (E14).
   - `ValidateFinish.spec`: `it("accepts the game's own config")`; `it("names a biome without a reward")`;
     `it("names sizes whose chances add up to 1")`; `it("names a large beast that pays less")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "ProfileRulesV6|ValidateFinish"`.
   Expected: FAIL. **Implementar** y `lune run tools/check`. Expected: `check: 6 steps passed`.
   **Commit** `feat(001): perfil versión 6, tamaños y colección en los contratos (R001-T087)`.
 - [ ] **Paso 3: pruebas que fallan (entrega 2).** `FinishContracts.spec` (servidor): `it("boots with every
-  module of sprint 7")`; `it("declares the two new actions")`; `it("sells a beast as before without a
-  size")`. Implementar, puerta y **commit** `feat(001): esqueletos del servidor del sprint 7 (R001-T087)`.
-- [ ] **Paso 4: pruebas que fallan (entrega 3).** `FinishContracts.spec` (cliente): `it("boots every
-  controller of sprint 7")`. `Layouts.spec`, para cada una de las cuatro `Device.Screens` y cada
-  estado: `it("keeps every button inside the screen")`; `it("covers no button with another")`; `it("gives
-  every button 44 real px")`; `it("keeps the right thumb and the thumbstick free")` (ningún botón de panel
-  sobre el cuadrado inferior izquierdo de 160 × 160 px). Un solape que ya exista se arregla aquí si es
-  mover una pieza; si no, el estado queda en `KNOWN` con la tarea que lo cierra (R001-T116 la vacía).
+  module of sprint 7")`; `it("declares the two new actions")`; `it("sells a beast as before without a size")`;
+  `it("lists every code a handler can answer")` (`RefusalCodes` tiene una fila por acción y ningún código
+  repetido). En `Persistence.spec`: `it("counts a mended profile")`. Implementar, puerta y **commit**
+  `feat(001): esqueletos del servidor del sprint 7 (R001-T087)`.
+- [ ] **Paso 4: pruebas que fallan (entrega 3).** `FinishContracts.spec` (cliente): `it("boots every controller
+  of sprint 7")`; `it("has words for the two new refusals")`. `Moments.spec`: `it("celebrates nothing when the
+  player joins")` (llegan todas las claves con 10 bestias, monedas y dos renacimientos: ninguna señal);
+  `it("tells a capture and then a delivery")`; `it("does not take a sale for a delivery")`; `it("does not take a
+  beast that got away for a delivery")`; `it("tells the coins of the plate once")`; `it("tells one rebirth and
+  no upgrade when a rebirth resets everything")`; `it("tells each Speed mark once")` (de 140 a 160 → 150; de 160
+  a 170, nada).
 - [ ] **Paso 5: implementar,** puerta y Play: «server started» y «client started» con todos los módulos.
-- [ ] **Paso 6: commit** `feat(001): esqueletos del cliente y pruebas de pantalla (R001-T087)`.
+- [ ] **Paso 6: commit** `feat(001): esqueletos del cliente, textos y momentos (R001-T087)`.
+
+---
+
+### R001-T119 · Pruebas de pantalla y menú `More` del teléfono
+
+- **Línea:** C · **Depende de:** R001-T087 · **Recorte:** no
+- **Conducta:** cada pantalla se monta en una prueba como la ve un jugador de verdad, con la barra de Roblox
+  puesta y a la escala de su aparato. En el teléfono, el HUD enseña fuera lo que se usa en cada viaje y guarda
+  el resto en `More`.
+- **Verificación:** `lune run tools/check` completo; capturas del HUD y de `More` en los tres tamaños
+
+**Archivos:**
+- Crear: `tests/client/Device.luau`, `tests/client/ScreenStates/{init,Hud,Panels,Collection,Settings}.luau`,
+  `tests/client/UI/Layouts.spec.luau`, `UI/Panels/MorePanel.luau`, `tests/client/UI/Panels/MorePanel.spec.luau`
+- Modificar: `UI/Hud/{PanelButtons,HudLayout}.luau`, `UI/App.luau`, `UI/{Theme,CartTheme}.luau`,
+  `UI/Primitives/Glyph.luau` (figuras `Index`, `Settings` y `More`), `HudLayout.spec`, `PanelButtons.spec`,
+  `AppScreens.spec`
+
+**Menú `More` (D103).** Fuera quedan `Pen`, `Upgrades` y `Rebirth`: vender, mejorar y renacer son el bucle, y el
+tutorial señala `Upgrades`. Dentro van `Biomes` (se compra una vez, y también en su barrera), `Index` y
+`Settings`. `More` ocupa el sitio de `Biomes`, así que nada más se mueve. En tableta y PC no existe: están los
+seis botones a la vista. Las cifras del teclado abren cada panel sin pasar por él.
+
+**Interfaces:**
+
+```luau
+-- `top`: px the bar of Roblox takes, 59 on every screen. `side`: px of notch at each side.
+-- `touch`: the thumbstick and the jump button of Roblox, in real px of the useful area; none on the PC.
+export type Screen = { read size: Vector2, read top: number, read side: number, read touch: { Rect } }
+-- Phone 667×375, Notch 844×390 with 47 at each side, Tablet 1024×768 and Desktop 1920×1080.
+Device.Screens: { [string]: Screen }
+-- Mounts the real App on the useful area of that screen, at the scale App.scaleFor gives it.
+Device.mount(harness, screen: Screen): Device
+-- What is drawn, by name, in real px: after the scale and after every size constraint.
+Device.pieces(device): { { name: string, rect: Rect, isButton: boolean, isText: boolean } }
+-- One function per state of a screen, which seeds the harness: "Hud.Carrying", "Pen.Empty", …
+-- `pending` names the task that will fix a state that fails today; Layouts skips it until then.
+ScreenStates.all: { { name: string, seed: (harness) -> (), panel: PanelName?, pending: string? } }
+```
+
+- **Mandan las medidas de `HudLayout.spec`,** hechas en Studio: la capa del teléfono es 832 × 395, la de la
+  tableta 1050 × 727 y la del PC 1627 × 866, que son la pantalla menos 59 px de barra, entre la escala.
+  `Device.Screens` tiene que dar esas tres (±1). La palanca y el salto son sus rectángulos medidos: en px de la
+  capa del teléfono, 36,279–129,371 y 714,282–801,370; en la tableta, la palanca 59,536–210,688. Los del `Notch`
+  se miden aquí con el simulador de dispositivos.
+- `App` gana una costura para montar sus capas en un `Frame` del tamaño útil; el juego sigue usando `ScreenGui`.
+- `ScreenStates/init` junta sus archivos, uno por tarea que los llena: `Hud` (T116), `Panels` (T095 y T122),
+  `Collection` (T094) y `Settings` (T110). Nacen con los estados de las pantallas que ya existen, incluidas las
+  tres escenas de `HudLayout.spec` (carro fuera en casa, ante la barrera, en la caminadora).
+- **`Index` y `SettingsButton`** van donde no toquen nada (regla de [Interfaz](#interfaz)). Si la columna de la
+  tableta no da para uno más, `Index` abre una segunda columna.
+- **La puerta no queda roja para nadie.** Lo que falle en una pantalla que ya existe se arregla **aquí** si es
+  mover una pieza o subir una medida. Si pide rehacer un panel, su estado lleva `pending` con el nombre de la
+  tarea dueña (T095, T116 o T122), que lo quita en el mismo commit que lo arregla. Cada estado vive en el
+  archivo de su dueña: dos tareas no se pisan.
+
+- [ ] **Paso 1: pruebas que fallan.** `Layouts.spec`, para cada una de las cuatro pantallas y cada estado:
+  - `it("gives App the layers measured in Studio")` (las tres de arriba, ±1 px);
+  - `it("keeps every button inside the screen")`; `it("covers no button with another")`;
+  - `it("keeps every button inside its window and every clipping parent")`: lo que no cabe va dentro de un
+    `ScrollingFrame`;
+  - `it("gives every button 44 real px")`, medido en `AbsoluteSize` tras la escala. Hoy deberían pasar todos por
+    `MinTouch`; si alguno no pasa, se arregla aquí;
+  - `it("keeps the thumbstick and the jump button free")` (ninguna pieza del HUD sobre `Screen.touch`);
+  - `it("fits every text")` (`TextFits`, y ningún texto acaba en `…`); `it("shows no text under 12 real px")`.
+
+  `MorePanel.spec`: `it("opens each panel from More")`; `it("closes with the X and goes back to the game")`.
+  `PanelButtons.spec`: `it("keeps Pen, Upgrades and Rebirth outside on a phone")`; `it("folds Biomes, Index and
+  Settings behind More on a phone")`; `it("shows no More on a tablet")`; `it("lights a mark on More when
+  something inside has one")` (la marca la pone R001-T116; aquí, `PanelButtons.setMark(panel: PanelName, on:
+  boolean)`).
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern
+  "Layouts|MorePanel|PanelButtons|HudLayout"`. Expected: FAIL.
+- [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 4:** las capturas. Bueno es: un niño encuentra `Pen` sin leer, y el centro de la pantalla queda
+  libre.
+- [ ] **Paso 5: commit** `feat(001): pruebas de pantalla y menú del teléfono (R001-T119)`.
 
 ---
 
@@ -672,11 +826,12 @@ local EffectsChoices: { EffectsChoice }
 - **Línea:** A · **Depende de:** R001-T087 · **Recorte:** `coleccion` · **Escenarios:** E14
 - **Conducta:** cada especie y mutación que el jugador entrega queda anotada para siempre. Con las cuatro
   de un bioma puede pedir su premio, una vez en la vida.
-- **Verificación:** `lune run tools/check` completo; en Play, completar `Meadow` con `DevTools` y cobrar
+- **Verificación:** `lune run tools/check` completo; en Play, completar `Meadow` con el atajo de `DevTools` y
+  cobrar
 
 **Archivos:** llenar `Rules/CollectionRules.luau`, su spec y `Services/Collection.luau`; crear
-`tests/server/Services/Collection.spec.luau`,
-`trials/D97-migracion-perfil-v6.md`.
+`tests/server/Services/Collection.spec.luau`, `trials/D97-migracion-perfil-v6.md`; modificar
+`Services/DevTools/`, `Config/DevTools.luau`.
 
 **Interfaces:**
 
@@ -692,23 +847,39 @@ CollectionRules.isComplete(obtained: Collection.Obtained): boolean   -- every no
 
 - Anota en `Trip.BeastDelivered` con el registro de `Beasts.get(beastId)`; publica `collection` al quedar
   lista la sesión y al cambiar, y pide `saveSoon` solo con algo nuevo.
-- `ClaimCollectionReward`: comprueba, marca `collectionClaimed[biome]`, paga con
-  `Wallet.change(session, premio, "collection")`, publica, guarda y devuelve las monedas. Todo sin ceder.
-- **Recorte:** R001-T089 y R001-T093 siguen sin sus pruebas de premio. Quitar `Collection` de `Main` y de `HarnessModules`, y `Index` de `PanelButtons`. Los campos
-  del perfil se quedan: la migración ya los llenó.
+- **Al quedar lista la sesión, une `CollectionRules.fromBeasts(profile.beasts)` a `collection` antes de
+  publicar:** una bestia que está en el corral siempre está anotada, aunque su señal se perdiera al salir o el
+  módulo faltara un tiempo.
+- `ClaimCollectionReward`: comprueba, paga con `Wallet.change(session, premio, "collection")` y, **solo si
+  `ok`**, marca `collectionClaimed[biome]`, publica, guarda y devuelve las monedas. Todo sin ceder. Si `Wallet`
+  rechaza, su código vuelve al jugador y el premio sigue por cobrar.
+- **Atajo de `DevTools`:** `Deliver this biome's four`, con `U` y `ButtonR3`. Para cada especie del bioma en que
+  está el jugador (en su parcela, `Meadow`), hace nacer la bestia con `Beasts.spawn`, la mete en la carga y la
+  entrega **por el mismo camino que una captura** (`Trip`), de una en una: así prueba la anotación de verdad y
+  no la salta.
+- **Recorte:** R001-T089 y R001-T093 siguen sin sus pruebas de premio. Quitar `Collection` de `Main` y de
+  `HarnessModules`, el botón `Index` de `PanelButtons` y de `MorePanel`, su punto rojo (R001-T116), la tecla `6`
+  de `Config.Input` (R001-T092), su fila de R001-T122, su parte del recorrido de R001-T097 y el atajo. Los
+  campos del perfil se quedan: la migración ya los llenó.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `CollectionRules.spec`: `it("counts a species once, whatever its mutation or size")`; `it("does not count
     a Legendary for the biome")`; `it("is complete with every species that is not Legendary")` (12 con
     `Canyon`; con el registro sin una, falso); `it("ignores a species the game does not have")`; `it("does
     not touch the table it is given")`.
-  - `Collection.spec`: `it("notes a delivered beast and its mutation")`; `it("notes a beast sold at the
-    door")`; `it("does not note one that got away")`; `it("asks for a save only for something new")`;
-    `it("pays the reward of a biome once")` (`Meadow`: +5.000; la segunda, `already_claimed` y mismo saldo);
-    `it("pays once for two claims in the same frame")`; `it("refuses with three of four")` (`incomplete`);
-    `it("keeps collection and claims through a rebirth and a new session")`; `it("stays shut for a session
-    that is closing")` (`not_ready`); `it("lets the game run without its module")`.
-- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Collection"`. Expected: FAIL.
+  - `Collection.spec`: `it("notes a delivered beast and its mutation")`; `it("notes a beast sold at the door")`;
+    `it("does not note one that got away")`; `it("asks for a save only for something new")`; `it("pays the
+    reward of a biome once")` (`Meadow`: +5.000; la segunda, `already_claimed` y mismo saldo); `it("pays once
+    for two claims in the same frame")`; `it("refuses with three of four")` (`incomplete`); `it("keeps
+    collection and claims through a rebirth and a new session")`; `it("stays shut for a session that is
+    closing")` (`not_ready`); `it("lets the game run without its module")`; `it("notes what is already in the
+    pen when its note was lost")` (perfil con cuatro bestias de `Meadow` y `collection` vacía: 4 de 4 al
+    entrar); `it("keeps the reward when the wallet refuses")` (`Wallet.change` falla → sin marcar; al repetir,
+    cobra).
+  - `DevToolsWiring.spec` sigue verde; `DevTools.spec`: `it("delivers the four of a biome like any other
+    delivery")` (`Trip.BeastDelivered` cuatro veces; `collection` con cuatro especies).
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Collection|DevTools"`. Expected:
+  FAIL.
 - [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 4:** escribir el ensayo D97. **No se corre:** pide staging y una persona.
 - [ ] **Paso 5: commit** `feat(001): colección y premio por bioma (R001-T088)`.
@@ -717,13 +888,13 @@ CollectionRules.isComplete(obtained: Collection.Obtained): boolean   -- every no
 
 ### R001-T094 · Panel de colección
 
-- **Línea:** C · **Depende de:** R001-T087 (trabaja con estados sembrados) · **Recorte:** `coleccion`
+- **Línea:** C · **Depende de:** R001-T087, R001-T119 (trabaja con estados sembrados) · **Recorte:** `coleccion`
 - **Conducta:** el jugador ve de un vistazo qué tiene, qué le falta y qué gana al completar un bioma.
 - **Verificación:** `lune run tools/check` completo; capturas en los tres tamaños de: cargando, vacío, a
   medias, premio listo, cobrado, completo, y bioma sin abrir
 
 **Archivos:** llenar `Controllers/CollectionControls.luau`, `UI/Panels/CollectionPanel.luau`,
-`UI/ThemeCollection.luau`; crear `UI/Panels/CollectionCard.luau`,
+`UI/ThemeCollection.luau`, `Config/Copy/Collection.luau`; crear `UI/Panels/CollectionCard.luau`,
 `tests/client/Controllers/CollectionControls.spec.luau`, `tests/client/UI/Panels/CollectionPanel.spec.luau`.
 
 **La pantalla:**
@@ -734,7 +905,10 @@ CollectionRules.isComplete(obtained: Collection.Obtained): boolean   -- every no
 | Punto de mutación (3 por tarjeta) | Gema de su color que destella | Hueco con candado |
 
 - El dibujo de la bestia es un `ViewportFrame` con `BeastView.buildDrawing`; la silueta, el mismo dibujo en
-  negro. Uno por tarjeta visible, y se destruye al cambiar de pestaña.
+  negro. Uno por tarjeta visible, y se destruye al cambiar de pestaña. **Son quietos** (sin `clip`) y se sueltan
+  de `CreatureDrawings` al crearse: si no, contarían como bestias cercanas y quitarían animación a las del
+  mundo.
+- **En el teléfono,** la disposición compacta de la [tabla](#interfaz): el botón de premio se ve sin desplazar.
 - Bajo las tarjetas, la leyenda con la probabilidad real, leída de `Config.Mutations`: `Golden 5%`,
   `Crystal 1%`, `Shadow 0.2%`. Tocar una tarjeta conseguida la hace saltar.
 - Barra `{n}/4` y botón: `Catch {4 − n} more` apagado · `Claim +5,000` con `cash`, `Glossy` y latido ·
@@ -744,12 +918,14 @@ CollectionRules.isComplete(obtained: Collection.Obtained): boolean   -- every no
   lo pone R001-T116: `PanelButtons` es de otra tarea mientras tanto.
 
 - [ ] **Paso 1: pruebas que fallan.** `CollectionControls.spec`: `it("reads the collection state")`;
-  `it("ignores a broken one")`; `it("sends one claim for a double tap")`; `it("fires Claimed with the
-  coins")`; `it("fires Refused with the code")`. `CollectionPanel.spec`: `it("says it is loading before the
-  state arrives")`; `it("shows a silhouette for a species the player never had")`; `it("lights the mutation
-  the player got")`; `it("shows the real chance of each mutation")` (los tres textos salen de `Config`);
-  `it("offers the reward only with four of four")`; `it("marks a claimed reward")`; `it("tells why a claim
-  was refused")`; `it("destroys its drawings when it closes")`.
+  `it("ignores a broken one")`; `it("sends one claim for a double tap")`; `it("fires Claimed with the coins")`;
+  `it("fires Refused with the code")`. `CollectionPanel.spec`: `it("says it is loading before the state
+  arrives")`; `it("shows a silhouette for a species the player never had")`; `it("lights the mutation the player
+  got")`; `it("shows the real chance of each mutation")` (los tres textos salen de `Config`); `it("offers the
+  reward only with four of four")`; `it("marks a claimed reward")`; `it("tells why a claim was refused")`;
+  `it("destroys its drawings when it closes")`; `it("shows the reward button without scrolling on the phone")`
+  (`Device.Screens.Phone`: el botón, entero dentro de la ventana y sin `ScrollingFrame` por encima); `it("takes
+  no animated place from the beasts of the world")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Collection(Controls|Panel)"`.
   Expected: FAIL.
 - [ ] **Paso 3: implementar;** sembrar los siete estados en `ScreenStates/Collection.luau`; `lune run tools/check`.
@@ -759,12 +935,12 @@ CollectionRules.isComplete(obtained: Collection.Obtained): boolean   -- every no
 
 ---
 
-### R001-T111 · Tamaños: nacen, pesan, pagan y se leen
+### R001-T111 · Tamaños en el servidor: nacen, pesan y pagan
 
 - **Línea:** A · **Depende de:** R001-T087, R001-T114 · **Recorte:** no · **Escenarios:** E02
 - **Conducta:** una de cada diez bestias es grande: se ve antes de cogerla, pesa más y paga más. Una de cada
-  siete es pequeña: ligera y barata. El tamaño viaja con ella hasta el corral, se guarda y se lee en cada
-  sitio donde sale su nombre.
+  siete es pequeña: ligera y barata. El tamaño viaja con ella hasta el corral y se guarda. Se puede vender desde
+  el primer día: el cliente ya manda el tamaño. Leerlo en la interfaz es de R001-T120.
 - **Verificación:** `lune run tools/check` completo; en Studio, una grande junto a una normal en el mundo,
   en brazos y en el corral
 
@@ -773,8 +949,8 @@ CollectionRules.isComplete(obtained: Collection.Obtained): boolean   -- every no
   `tests/server/Services/{BeastSizes,PenSizes}.spec.luau`
 - Modificar: `Rules/{SpawnRules,EconomyRules}.luau`, `Services/Beasts/{init,Population,Models}.luau`,
   `Services/Trip/{init,Meters,MeterViews,Delivery}.luau`, `Services/Pen/init.luau`, `World/PenShow.luau`,
-  `Controllers/EconomyControls/{init,Shapes}.luau`, `UI/World/WeightIndicator.luau`,
-  `UI/Panels/{PanelWindow,PenPanel,FullPenPrompt}.luau`, y sus specs
+  `Controllers/EconomyControls/{init,Shapes}.luau`, `UI/Panels/PanelWindow.luau` (solo la comparación),
+  `CrossCutting/Tutorial.luau`, `tests/server/CrossCutting/TutorialGoals.spec.luau`, y sus specs
 
 **Interfaces:**
 
@@ -796,10 +972,10 @@ Models.groundHeight(size: Beast.Size?): number    -- replaces GROUND_HEIGHT
 - `Models` y `PenShow` ponen el atributo `Size` y escalan su cuerpo con `SizeRules.scale`.
 - `EconomyRules.beastRate` multiplica por `SizeRules.coins`; `sellValue` sale de ahí. `Pen.sell`,
   `Delivery.swap`, `Delivery.resolve` y `PanelWindow.same` comparan con `sameEntry`.
-- El peso de la carga (`MeterViews.load`) y la marca (`WeightIndicator`) usan `SizeRules.weight`: lo que dice
-  la marca es lo que pasa.
-- `PanelWindow.nameOf(entry)`: `Big Golden Snorehorn`, `Tiny Snorehorn`. La fila lleva además una etiqueta
-  `BIG` o `TINY` de color, legible sin leer el nombre.
+- El peso de la carga (`MeterViews.load`) usa `SizeRules.weight`.
+- **El tutorial no manda a un jugador nuevo por una grande.** Con 150 de `Speed` una `Snorehorn` normal llega
+  dormida (D90), pero una grande pide 215. Las metas `capture` y `rare` saltan las `Large` mientras haya otra
+  dormida de esa rareza; si solo quedan grandes, señalan la más cercana.
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `SizeRules.spec`: `it("rolls small, large and normal at their chances")` (0 y 0,149 → `Small`; 0,15 y
@@ -815,14 +991,45 @@ Models.groundHeight(size: Beast.Size?): number    -- replaces GROUND_HEIGHT
   - `PenSizes.spec`: `it("keeps the size in the profile")`; `it("pays 12 coins a second for a large
     Snorehorn")`; `it("does not sell another size by mistake")` (`{ meadow_rare, Large }` esperado y una
     normal en ese índice → `no_such_beast`, nada cambia); `it("resolves a full pen by size")`.
-  - `WeightIndicator.spec`: `it("marks a large beast by its own weight")` (`Speed` 150: normal `reach`,
-    grande `tight`). `PenPanel.spec`: `it("names the size")`.
-- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Size|SpawnRules|MovementRules|WeightIndicator|PenPanel"`.
-  Expected: FAIL.
+  - `TutorialGoals.spec`: `it("points to a Snorehorn a new player can bring home")` (una `Large` más cerca y una
+    normal más lejos → la normal); `it("points to a large one when there is no other")`.
+  - `EconomyControls.spec`: `it("sends the size of the beast it sells")`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern
+  "Size|SpawnRules|MovementRules|EconomyControls|TutorialGoals"`. Expected: FAIL.
 - [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`. Si `balance` se mueve
   más de un 2 %, se anota y lo ajusta R001-T089; aquí no se toca un precio.
 - [ ] **Paso 4:** las capturas de Studio.
 - [ ] **Paso 5: commit** `feat(001): tamaños de bestia (R001-T111)`.
+
+---
+
+### R001-T120 · Tamaños en la interfaz
+
+- **Línea:** C · **Depende de:** R001-T111, R001-T119 · **Recorte:** no
+- **Conducta:** el jugador sabe el tamaño antes de cargar con la bestia y antes de venderla, sin tener que
+  comparar.
+- **Verificación:** `lune run tools/check` completo; capturas en los tres tamaños del corral y del corral lleno
+  con las tres tallas, y de la marca de peso sobre una grande y una normal
+
+**Archivos:** `UI/World/WeightIndicator.luau`, `UI/Panels/{PanelWindow,PenPanel,PenColumn,FullPenPrompt}.luau`,
+`Config/Copy/Sizes.luau`, y sus specs.
+
+- La marca (`WeightIndicator`) usa `SizeRules.weight(species, size)` con el `size` de `NearBeast`: lo que dice
+  la marca es lo que pasa.
+- `Copy.Sizes = { Large = { Name = "Big", Tag = "BIG" }, Small = { Name = "Tiny", Tag = "TINY" } }`.
+  `PanelWindow.nameOf(entry)`: `Big Golden Snorehorn`, `Tiny Snorehorn`, `Snorehorn`. La tarjeta y la fila
+  llevan además la etiqueta de color, legible sin leer el nombre.
+
+- [ ] **Paso 1: pruebas que fallan.** `WeightIndicator.spec`: `it("marks a large beast by its own weight")`
+  (`Speed` 150: normal `reach`, grande `tight`). `PenPanel.spec`: `it("names the size")`; `it("tags a large and
+  a small one and leaves a normal one alone")`; `it("shows what a large one makes and sells for")`.
+  `FullPenPrompt.spec`: `it("tells the big one from the normal one")`. En `ScreenStates/Panels.luau`, el estado
+  `Pen.Sizes`, que recorre `Layouts.spec`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern
+  "WeightIndicator|PenPanel|FullPen|Layouts"`. Expected: FAIL.
+- [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 4:** las capturas, miradas una a una.
+- [ ] **Paso 5: commit** `feat(001): el tamaño se lee en el corral y en la marca (R001-T120)`.
 
 ---
 
@@ -846,7 +1053,9 @@ export type Leg = { read from: Point, read to: Point, read startsAt: number, rea
 export type Walk = { read x: number, read z: number, read heading: number, read moving: boolean }
 -- The leg in course at `now` (server time): the same on every client, without any message.
 PenWalkRules.leg(plot: number, slot: number, now: number): Leg
-PenWalkRules.at(leg: Leg, now: number): Walk
+PenWalkRules.at(leg: Leg, now: number): Walk          -- where a drawing that is born now appears
+-- `seconds` later: walks at WalkStuds from where it is to `leg.to`, and turns within TurnSeconds.
+PenWalkRules.advance(from: Walk, leg: Leg, seconds: number): Walk
 ```
 
 - Cada tramo dura `LegSeconds` y va del punto del tramo anterior al suyo; el punto `k` sale de un `Random`
@@ -855,71 +1064,88 @@ PenWalkRules.at(leg: Leg, now: number): Walk
   invisible de `PenShow`, que ya viene escalado.
 - `drawingKey` suma `Size`. Al vender la N, las siguientes que no cambian de especie, mutación y tamaño
   conservan su dibujo: se reparten por clave y no por pieza.
+- **Ningún dibujo salta.** Vender una cambia de hueco a las siguientes, y con el hueco cambia el tramo: el
+  dibujo anda desde donde está hasta el destino de su tramo nuevo (`advance`), nunca aparece allí. El rumbo gira
+  en `TurnSeconds`. Durante ese tramo dos jugadores pueden verla en sitios algo distintos; al acabarlo, o en el
+  siguiente, coinciden otra vez.
 - `setDetail("Low")`: los corrales ajenos se quedan quietos en sus sitios.
 - La pila no pasa del borde de la placa, y cada moneda va 0,02 studs por encima de la anterior.
 
 - [ ] **Paso 1: pruebas que fallan.**
-  - `PenWalkRules.spec`: `it("never leaves the pen")` (30 huecos, 8 parcelas, 200 instantes: siempre a 3
-    studs o más de la valla); `it("starts each leg where the last one ended")`; `it("walks at 2.5 studs per
-    second and then rests")`; `it("fits the longest walk in a leg")`; `it("gives everyone the same place at
-    the same time")`; `it("does not walk the herd in step")` (dos huecos, dos rumbos).
+  - `PenWalkRules.spec`: `it("never leaves the pen")` (30 huecos, 8 parcelas, 200 instantes: siempre a 3 studs o
+    más de la valla); `it("starts each leg where the last one ended")`; `it("walks at 2.5 studs per second and
+    then rests")`; `it("fits the longest walk in a leg")`; `it("gives everyone the same place at the same
+    time")`; `it("does not walk the herd in step")` (dos huecos, dos rumbos); `it("never moves more than its
+    step")` (`advance` desde cualquier punto del corral: 2,5 studs por segundo como mucho); `it("turns instead
+    of snapping when a leg begins")` (rumbos opuestos: a 0,15 s, a medias; a 0,3 s, hecho).
   - `Herd.spec`: `it("plays Walk while it moves and Idle while it rests")`; `it("keeps the drawings of the
-    beasts that stay after a sale")` (vender la 3 de 10: 9 dibujos iguales, 1 a la reserva); `it("draws a
-    large and a normal one apart")`; `it("stands still in other pens in Low")`; `it("still walks in the own
-    pen in Low")`; `it("moves a far pen a few times per second")` (a 100 studs, 60 fotogramas: 4
-    actualizaciones o menos).
+    beasts that stay after a sale")` (vender la 3 de 10: 9 dibujos iguales, 1 a la reserva); `it("moves no beast
+    more than a step when another is sold")` (corral mezclado, vender la 3 de 10, un fotograma de 1/60: todas a
+    menos de 0,05 studs de donde estaban); `it("draws a large and a normal one apart")`; `it("stands still in
+    other pens in Low")`; `it("still walks in the own pen in Low")`; `it("moves a far pen a few times per
+    second")` (a 100 studs, 60 fotogramas: entre 2 y 4 actualizaciones).
   - `CoinPile.spec`: `it("never reaches over the plate")` (2.000.000); `it("puts no two coins in the same
     plane")`; E16 sigue: 20 monedas como máximo.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "PenWalk|PenView|Herd|CoinPile"`.
   Expected: FAIL.
 - [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
-- [ ] **Paso 4:** en Studio con 30 bestias. Bueno es: ninguna atraviesa la valla, giran sin saltar y el
-  corral no parece una coreografía.
+- [ ] **Paso 4:** en Studio con 30 bestias. Bueno es: ninguna atraviesa la valla, giran sin saltar, vender una
+  no mueve de golpe a las demás y el corral no parece una coreografía. Anotar en la ficha de R002-T026
+  (`tasks.md` de la 002) qué parte queda hecha aquí.
 - [ ] **Paso 5: commit** `feat(001): bestias paseando por el corral (R001-T112)`.
 
 ---
 
 ### R001-T110 · Ajustes: sonido, música y Beast effects
 
-- **Línea:** C · **Depende de:** R001-T087, R001-T114 · **Recorte:** no
+- **Línea:** C · **Depende de:** R001-T087, R001-T114, R001-T119 · **Recorte:** no
 - **Conducta:** tres ajustes grandes y claros que valen al instante y se recuerdan la próxima vez. En
   `Auto`, un teléfono que va lento baja solo los efectos, sin preguntar y sin ir y venir.
 - **Verificación:** `lune run tools/check` completo; capturas en los tres tamaños de `Auto`, `Low` y con el
   sonido apagado; en Play, salir y entrar
 
 **Archivos:** llenar `Services/Settings.luau`, `Controllers/SettingsControls.luau`,
-`UI/Panels/SettingsPanel.luau`, `UI/Hud/SettingsButton.luau`, `UI/ThemeSettings.luau`; crear
-`Rules/EffectsRules.luau`, `UI/Primitives/Switch.luau`, `tests/shared/Rules/EffectsRules.spec.luau`,
-`tests/server/Services/Settings.spec.luau`, `tests/client/Controllers/SettingsControls.spec.luau`,
-`tests/client/UI/Panels/SettingsPanel.spec.luau`, `tests/client/UI/Primitives/Switch.spec.luau`.
+`UI/Panels/SettingsPanel.luau`, `UI/Hud/SettingsButton.luau`, `UI/ThemeSettings.luau`,
+`Config/Copy/Settings.luau`; crear `Rules/EffectsRules.luau`, `UI/Primitives/Switch.luau`,
+`tests/shared/Rules/EffectsRules.spec.luau`, `tests/server/Services/Settings.spec.luau`,
+`tests/client/Controllers/SettingsControls.spec.luau`, `tests/client/UI/Panels/SettingsPanel.spec.luau`,
+`tests/client/UI/Primitives/Switch.spec.luau`.
 
 **Interfaces:**
 
 ```luau
 export type Auto = { read detail: Detail, read age: number, read slowFor: number, read average: number }
 EffectsRules.start(savedQuality: number?): Auto
+-- `average` is an exponential mean over AverageSeconds: the same at 30 and at 60 frames a second.
 -- Moves on one frame of `seconds`. Once Low it stays Low.
 EffectsRules.step(auto: Auto, seconds: number): Auto
 EffectsRules.detailFor(choice: Settings.EffectsChoice, auto: Auto): Detail
 Switch.new(parent: Instance, options: { on: boolean, onChanged: (on: boolean) -> () }): Switch.Handle
 ```
 
-- `SettingsControls` aplica en el acto (`BeastView`, `PenView`, `Effects`: `setDetail`; `Audio`: `setGroups`)
-  y manda `SetSettings` un segundo después del último cambio. **La música no empieza hasta que llegan los
-  ajustes o pasan 5 s.** Un rechazo no deshace nada en pantalla: se repite con el siguiente cambio.
+- `SettingsControls` aplica en el acto (`BeastView`, `PenView`, `Effects`: `setDetail`; `Audio`: `setGroups`) y
+  **no pierde ningún cambio:** el primero se manda en el acto; los que lleguen en el segundo siguiente se juntan
+  en uno; cerrar el panel manda lo que falte. Con algo pendiente o sin contestar se ignora lo que llegue por
+  `settings`: un eco viejo no deshace un cambio nuevo. **La música no empieza hasta que llegan los ajustes o
+  pasan 5 s.** Un rechazo no deshace nada en pantalla: se vuelve a mandar a los 2 s y, si falla tres veces, con
+  el siguiente cambio.
+- En el teléfono `SettingsButton` no sale: se entra por `More`.
 - Textos: `Sound` `On`/`Off`, `Music`, `Beast effects` `Auto` `High` `Low`; bajo ellos, `Auto picks the best
   for your device.`, `All the sparkles!`, `Fewer effects, smoother game.`
 
 - [ ] **Paso 1: pruebas que fallan.**
   - `EffectsRules.spec`: `it("starts low on a device set to low quality")` (1 y 3 → `Low`; 4, 10 y nil →
-    `High`); `it("drops after five slow seconds")` (25 fps sostenidos pasados los 15 s); `it("ignores the
-    first fifteen seconds")`; `it("ignores one long hitch")` (un fotograma de 2 s); `it("never climbs back
-    on its own")`; `it("obeys the player over the device")`.
+    `High`); `it("drops after five slow seconds")` (25 fps sostenidos pasados los 15 s); `it("ignores the first
+    fifteen seconds")`; `it("ignores one long hitch")` (un fotograma de 2 s); `it("never climbs back on its
+    own")`; `it("obeys the player over the device")`; `it("averages the same at 30 and at 60 frames per
+    second")` (2 s a cada ritmo tras un salto de 1/60 a 1/20: la media difiere menos de un 5 %).
   - `Settings.spec`: `it("saves the three settings")`; `it("sends the defaults to a new player")`; `it("changes
     nothing for a session that is not ready")`.
-  - `SettingsControls.spec`: `it("applies a change at once and sends it once")` (cinco toques, una
-    petición); `it("keeps the music quiet until the settings arrive")`; `it("does not play a muted music for
-    a player who comes back")`; `it("tells every view the detail")`.
+  - `SettingsControls.spec`: `it("applies a change at once")`; `it("sends the first change at once and groups
+    the rest")` (cinco toques en 0,5 s: dos peticiones, y la segunda lleva el último valor); `it("sends what is
+    pending when the panel closes")`; `it("does not let an old answer undo a newer change")`; `it("sends again a
+    change the server refused")`; `it("keeps the music quiet until the settings arrive")`; `it("does not play a
+    muted music for a player who comes back")`; `it("tells every view the detail")`.
   - `SettingsPanel.spec`: `it("shows what is on")`; `it("lights the chosen effect")`. `Switch.spec`: `it("moves
     its knob and calls once")`; `it("has hover, press and focus")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Settings|EffectsRules|Switch"`.
@@ -943,15 +1169,20 @@ Switch.new(parent: Instance, options: { on: boolean, onChanged: (on: boolean) ->
 `Audio/{init,Cues}.luau`), `UI/Assets.luau` (`Sounds`), `assets/audio/README.md`,
 `tests/client/Controllers/Audio.spec.luau`.
 
-| Sonido | Cuándo | Volumen |
+La señal es de `Controllers/Moments` si no se dice otra cosa.
+
+| Sonido | Señal | Volumen |
 |---|---|---|
-| `Snore` (bucle) | La bestia dormida más cercana a menos de 40 studs; más fuerte cuanto más cerca | 0,5 |
-| `Restless` | Una de las que llevo pasa a inquieta | 0,8 |
+| `Snore` (bucle) | `BeastView.sleepingNear`: la bestia dormida más cercana a menos de 40 studs; más fuerte cuanto más cerca | 0,5 |
+| `Restless` | `TripControls`: una de las que llevo pasa a inquieta | 0,8 |
 | `Bump`, `Tantrum` | Como hoy | 0,8 · 1 |
-| `Capture`, `Deliver` | Al completarse la captura y la entrega | 0,7 · 0,9 |
-| `Coins` | Al cobrar en la placa | 0,7 |
-| `Treadmill` (bucle) | Mientras entreno | 0,35 |
-| `Upgrade`, `Rebirth` | Mejora comprada; renacimiento | 0,7 · 1 |
+| `Capture`, `Deliver` | `Captured`, `Delivered` | 0,7 · 0,9 |
+| `Coins` | `Collected` | 0,7 |
+| `CartOut`, `CartPark` | `CartControls`: pasa a `out`; pasa a `parked` | 0,6 |
+| `CageLow` | `CartControls`: la jaula baja del 30 % (`Theme.Cart.Danger`); una vez por viaje | 0,7 |
+| `CartBreak` | `CartControls`: pasa a `broken` | 1 |
+| `Treadmill` (bucle) | `ProgressControls`: mientras entreno | 0,35 |
+| `Upgrade`, `Rebirth` | `Upgraded`, `Rebirthed` | 0,7 · 1 |
 | `Purchase`, `Rescue` | `PurchaseNoticed`: `granted`, `coins` y `saved`; `rescued` | 0,9 · 1 |
 | `Reward` | `CollectionControls.Claimed` | 1 |
 | `Legendary` | El cartel de una `Legendary` | 1 |
@@ -968,11 +1199,12 @@ Switch.new(parent: Instance, options: { on: boolean, onChanged: (on: boolean) ->
 
 - [ ] **Paso 1: elegir los audios** y anotar id, nombre, creador y duración en el README.
 - [ ] **Paso 2: pruebas que fallan** en `Audio.spec`: `it("plays each cue once")` (recorre la tabla con dobles);
-  `it("snores louder the closer the beast")` (a 40 studs, 0; a 0, 0,5); `it("snores for one beast only")`;
-  `it("stops snoring when the beast is taken")`; `it("runs the treadmill sound only while training")`;
-  `it("mutes the music and leaves the effects")`; `it("mutes the effects and leaves the music")`; `it("does
-  not stack the same sound")`; `it("stays silent and warns once without an id")`; `it("has a row in
-  Config/Sounds for every asset, and the other way round")`.
+  `it("plays nothing when the player joins")` (llegan todos los estados, con el carro fuera: solo música);
+  `it("warns once per trip that the cage is low")`; `it("snores louder the closer the beast")` (a 40 studs, 0; a
+  0, 0,5); `it("snores for one beast only")`; `it("stops snoring when the beast is taken")`; `it("runs the
+  treadmill sound only while training")`; `it("mutes the music and leaves the effects")`; `it("mutes the effects
+  and leaves the music")`; `it("does not stack the same sound")`; `it("stays silent and warns once without an
+  id")`; `it("has a row in Config/Sounds for every asset, and the other way round")`.
 - [ ] **Paso 3: correr** `jest-roblox --backend studio-cli --testPathPattern "Audio"`. Expected: FAIL.
 - [ ] **Paso 4: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 5:** un recorrido en Play con sonido. Bueno es: la música no molesta a los cinco minutos y el
@@ -993,17 +1225,21 @@ Switch.new(parent: Instance, options: { on: boolean, onChanged: (on: boolean) ->
 crear `Config/EffectLooks.luau`, `tests/client/Controllers/Effects/Bursts.spec.luau`; modificar
 `tests/client/Controllers/Effects.spec.luau`, `default.project.json` (`Lighting`).
 
-| Efecto | Cuándo | Aspecto | Duración |
+La señal es de `Controllers/Moments` si no se dice otra cosa.
+
+| Efecto | Señal | Aspecto | Duración |
 |---|---|---|---|
-| `Poof` | Bestia capturada | Nube blanca y tres estrellas donde estaba | 0,5 s |
-| `Confetti` | Bestia entregada; más, y del color de la rareza, de `Rare` arriba | Papelitos sobre el corral | 1,2 s |
-| `CoinFly` | Cobro | De 5 a 12 monedas de la placa al jugador | 0,6 s |
-| `Glow` | Mejora comprada; escalón de `Speed` | Anillo verde que sube por el personaje | 0,8 s |
-| `Rebirth` | Renacer | Columna de luz y destello blanco del 40 % de opacidad | 1,5 s |
-| `Rescue` | `Second Chance` | Burbuja que envuelve a la bestia y la devuelve dormida | 0,8 s |
+| `Poof` | `Captured` | Nube blanca y tres estrellas donde estaba | 0,5 s |
+| `Confetti` | `Delivered` | Papelitos sobre el corral; más, y del color de la rareza, de `Rare` arriba | 1,2 s |
+| `CoinFly` | `Collected` | De 5 a 12 monedas de la placa al jugador | 0,6 s |
+| `Glow` | `Upgraded`, `SpeedStep` | Anillo verde que sube por el personaje | 0,8 s |
+| `Rebirth` | `Rebirthed` | Columna de luz y destello blanco del 40 % de opacidad | 1,5 s |
+| `Rescue` | `ShopControls.PurchaseNoticed` con `rescued` | Burbuja que envuelve a la bestia y la devuelve dormida | 0,8 s |
 
 - `Bursts.play(name: string, at: CFrame, color: Color3?)`: cada efecto sale de una reserva de cuatro; con las
-  cuatro en marcha, no se lanza. En `Low` solo quedan `Poof` y `Glow`, sin partículas.
+  cuatro en marcha, no se lanza. **En `Low` no hay partículas, confeti ni destellos** (002 D29), tampoco en las
+  rabietas: quedan el anillo de `Glow`, la columna de `Rebirth` y la burbuja de `Rescue`, que son piezas, no
+  partículas. La rabieta se sigue sabiendo por la sacudida y el aviso.
 - El destello no pasa de uno cada 2 s y nunca llega al blanco total: hay niños con fotosensibilidad.
 - Un `Highlight` se crea con su `Adornee` puesto. El desplazamiento de la cámara se guarda por `Humanoid` y
   vuelve a cero al cambiar de personaje.
@@ -1012,10 +1248,12 @@ crear `Config/EffectLooks.luau`, `tests/client/Controllers/Effects/Bursts.spec.l
   dormida se distingue a 60 studs y ningún color de rareza cambia de nombre.
 
 - [ ] **Paso 1: pruebas que fallan.** `Bursts.spec`: `it("plays each burst where it happened")` (recorre la
-  tabla); `it("reuses its four of each")` (diez capturas: cuatro nubes creadas); `it("drops the confetti in
-  Low")`; `it("celebrates a rare delivery more")`; `it("never flashes twice in two seconds")`; `it("leaves
-  nothing in the world when it is over")`. `Effects.spec`: `it("puts the camera back when the character
-  changes in the middle of a shake")`; `it("never shows a highlight without its beast")`.
+  tabla); `it("reuses its four of each")` (diez capturas: cuatro nubes creadas); `it("shows no particles and no
+  glow in Low")` (recorre la tabla y la rabieta: ningún `ParticleEmitter` encendido, ninguna pieza `Neon`,
+  ningún destello); `it("celebrates nothing when the player joins")`; `it("does not celebrate a sale as a
+  delivery")`; `it("celebrates a rare delivery more")`; `it("never flashes twice in two seconds")`; `it("leaves
+  nothing in the world when it is over")`. `Effects.spec`: `it("puts the camera back when the character changes
+  in the middle of a shake")`; `it("never shows a highlight without its beast")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Effects|Bursts"`. Expected: FAIL.
 - [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
 - [ ] **Paso 4:** las capturas.
@@ -1025,7 +1263,7 @@ crear `Config/EffectLooks.luau`, `tests/client/Controllers/Effects/Bursts.spec.l
 
 ### R001-T092 · Teclado y mando
 
-- **Línea:** C · **Depende de:** R001-T087 · **Recorte:** no
+- **Línea:** C · **Depende de:** R001-T087, R001-T119 · **Recorte:** no
 - **Conducta:** todo lo que se hace con el dedo se hace con teclado y con mando. Cada botón enseña la tecla
   del aparato en uso y cambia en cuanto el jugador cambia de aparato. El foco siempre se ve y siempre se
   puede volver.
@@ -1034,11 +1272,11 @@ crear `Config/EffectLooks.luau`, `tests/client/Controllers/Effects/Bursts.spec.l
 
 **Archivos:** crear `UI/Primitives/KeyHint.luau`, `Controllers/InterfaceActions.luau` (parte de `Input`: el
 contexto del cliente), `tests/client/UI/Primitives/KeyHint.spec.luau`,
-`tests/client/Controllers/PanelNavigation.spec.luau`; modificar `Config/Input.luau`,
-`Infra/GameActions.luau`, `Controllers/{Input,PanelControls}.luau`, `Types/ClientContext.luau`,
-`UI/Primitives/Window.luau`, `UI/Motion/Windows.luau`,
-`UI/Hud/{CaptureButton,SprintButton,CalmButton,TreadmillPrompt,CartHud,EnergyDrinkButton,PanelButtons,SecondChanceButton}.luau`,
-`tests/client/Controllers/Input.spec.luau`.
+`tests/client/Controllers/PanelNavigation.spec.luau`; modificar `Config/Input.luau`, `Infra/GameActions.luau`,
+`Controllers/{Input,PanelControls}.luau`, `Types/ClientContext.luau`, `UI/Primitives/Window.luau`,
+`UI/Motion/Windows.luau`,
+`UI/Hud/{CaptureButton,SprintButton,CalmButton,TreadmillPrompt,CartHud,EnergyDrinkButton,PanelButtons,ShopButton,BarrierHint,SecondChanceButton}.luau`
+(el `KeyHint` de `SettingsButton` lo pone R001-T116), `tests/client/Controllers/Input.spec.luau`.
 
 **Interfaces:**
 
@@ -1077,7 +1315,8 @@ KeyHint.new(parent: GuiObject, ctx: ClientContext, action: GameAction | Interfac
     `it("does nothing with Back in the game")`; `it("opens and closes each panel with its number")`; `it("puts
     the focus inside a panel the server opens")` (`FullPen`); `it("gives the jump back after closing")`
     (`selected()` nil); `it("goes back to the button that opened it")`; `it("enters the menu with DPadUp")`;
-    `it("keeps the focus inside the open panel")`; `it("lets the focus go on a touch")`.
+    `it("opens Settings by its number with the menu folded")` (capa de teléfono y teclado); `it("keeps the focus
+    inside the open panel")`; `it("lets the focus go on a touch")`.
   - `KeyHint.spec`: `it("shows the image of a gamepad button")`; `it("falls back to the text of the key")`;
     `it("hides on touch")`.
 - [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Input|PanelNavigation|KeyHint"`.
@@ -1090,67 +1329,82 @@ KeyHint.new(parent: GuiObject, ctx: ClientContext, action: GameAction | Interfac
 
 ---
 
-### R001-T115 · Robustez: los defectos aplazados del servidor
+### R001-T115 · Robustez de la sesión, el guardado y los atajos
 
-- **Línea:** A · **Depende de:** R001-T111 · **Recorte:** no
-- **Conducta:** nada de lo que salió raro una vez puede dejar a un jugador sin guardar, sin moverse o sin
-  saber qué pasó.
+- **Línea:** A · **Depende de:** R001-T087, R001-T088 · **Recorte:** no
+- **Conducta:** un fallo en un servicio no deja a un jugador sin guardar.
 - **Verificación:** `lune run tools/check` completo
 
-**Archivos:** `Services/PlayerSession.luau`, `Services/Upgrades.luau` y `Rules/UpgradeRules.luau`,
-`Services/Beasts/Loose.luau`, `Services/Trip/{Deaths,Capture,Delivery}.luau`, `Services/Pen/init.luau`,
-`Services/Treadmill/{init,Training}.luau`, `Services/Persistence/SaveGap.luau`,
-`Config/ValidateProgress.luau`, `Services/DevTools/`, `Types/Economy.luau`; pruebas en los specs de cada uno
-y `tests/server/Services/SessionCleanup.spec.luau`, nuevo.
+**Archivos:** `Services/PlayerSession.luau`, `Services/Upgrades.luau`, `Rules/UpgradeRules.luau`,
+`Services/Persistence/SaveGap.luau`, `Config/{ValidateProgress,DevTools}.luau`, `Services/DevTools/`; pruebas en
+los specs de cada uno, en `DevToolsWiring.spec.luau` y en `tests/server/Services/SessionCleanup.spec.luau`,
+nuevo.
 
 | Defecto | Regla nueva |
 |---|---|
 | Una limpieza que lanza corta las siguientes | Cada función de `session.trove` corre en su `pcall`; el fallo se cuenta (`cleanup_failed`) y las demás corren |
 | `Upgrades.restore` con seis nombres fijos | Una prueba exige que `UpgradeNames`, `Config.Upgrades` y la plantilla tengan los mismos |
 | `SaveGapSeconds` sin comprobar; `savePending` sin `pcall` | `ValidateProgress` pide mayor que 0; un guardado que lanza no deja sin guardar a los demás |
+| El tablero de `DevTools` no baja al vender | Escucha `Pen.PenChanged` |
+| `DPadUp` sirve a un atajo de `DevTools` y al menú (D103) | El atajo pasa a `ButtonL3`; ninguna tecla de `Config.DevTools` está en `Config.Input` |
+
+- [ ] **Paso 1: pruebas que fallan,** una por fila: `it("runs the other cleanups when one throws")`; `it("saves
+  a player whose Trip cleanup throws")`; `it("knows every upgrade in every list")`; `it("rejects a save gap of
+  0")`; `it("saves the others when one save throws")`; `it("updates the board after a sale")`; y `it("gives
+  every prompt its own keys")` lee también `Config.Input.Actions` y `Config.Input.Interface` (si R001-T092 no
+  está integrada, la segunda la añade quien se integre después).
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern
+  "SessionCleanup|Upgrades|SaveGap|DevTools"`. Expected: FAIL en las nuevas.
+- [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 4: commit** `fix(001): limpieza de sesión, guardado y atajos (R001-T115)`.
+
+---
+
+### R001-T121 · Robustez del viaje, el corral y la caminadora
+
+- **Línea:** A · **Depende de:** R001-T111 · **Recorte:** no
+- **Conducta:** nada de lo que salió raro una vez puede dejar a un jugador sin moverse, con una carga fantasma o
+  sin que la bestia lo oiga.
+- **Verificación:** `lune run tools/check` completo
+
+**Archivos:** `Services/Beasts/Loose.luau`, `Services/Trip/{Deaths,Delivery}.luau`, `Services/Pen/init.luau`,
+`Services/Treadmill/{init,Training}.luau`, `Types/Economy.luau`, y los specs de cada uno.
+
+| Defecto | Regla nueva |
+|---|---|
 | El aviso de `Sprint` salta a quien pasa entre dos muestras | Se mira el tramo entre las dos posiciones, no el punto |
 | Reaparece sin `Died` | Si llega un personaje nuevo con carga del anterior, se trata como muerte |
 | `entriesOf` clona 30 tablas para contar | `Pen.countOf(session): number` |
 | Montar muerto; `WalkSpeed` 0 al reaparecer | `TreadmillMount` responde `not_ready` sin vida; al reaparecer se pone la velocidad que toca |
-| La bestia desaparece a media captura y se culpa a otro jugador | Código `gone` en vez de `taken` si ya no existe; texto `It got away!` |
-| El tablero de `DevTools` no baja al vender | Escucha `Pen.PenChanged` |
 
-- [ ] **Paso 1: pruebas que fallan,** una por fila: `it("runs the other cleanups when one throws")`; `it("saves
-  a player whose Trip cleanup throws")`; `it("knows every upgrade in every list")`; `it("rejects a save gap of
-  0")`; `it("saves the others when one save throws")`; `it("notices a sprinter who crosses between two
-  checks")` (de −13 a +13 studs en 0,2 s, cerca de la mitad); `it("drops the cargo of a character that left
-  without dying")`; `it("counts a pen without copying it")`; `it("does not train a dead player")`; `it("walks
-  again after dying on the treadmill")`; `it("says it got away when the beast is gone")`; `it("updates the
-  board after a sale")`.
-- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "SessionCleanup|Upgrades|SaveGap|Loose|Deaths|Pen|Treadmill|Capture|DevTools"`.
+La bestia que desaparece a media captura **no** está aquí: R001-T065 la deja hecha con el código `vanished`.
+
+- [ ] **Paso 1: pruebas que fallan:** `it("notices a sprinter who crosses between two checks")` (de −13 a +13
+  studs en 0,2 s, cerca de la mitad); `it("drops the cargo of a character that left without dying")`;
+  `it("counts a pen without copying it")`; `it("does not train a dead player")`; `it("walks again after dying on
+  the treadmill")`.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "Loose|Deaths|Pen|Treadmill"`.
   Expected: FAIL en las nuevas.
 - [ ] **Paso 3: implementar;** `lune run tools/check`. Expected: `check: 6 steps passed`.
-- [ ] **Paso 4: commit** `fix(001): defectos aplazados del servidor (R001-T115)`.
+- [ ] **Paso 4: commit** `fix(001): defectos aplazados del viaje y la caminadora (R001-T121)`.
 
 ---
 
 ### R001-T089 · Balance final y tablas de precios en monedas
 
 - **Línea:** A · **Depende de:** R001-T088, R001-T111 · **Recorte:** no
-- **Conducta:** el ritmo de la spec se cumple con todo puesto: tamaños, premios, biomas y carros. Pagar
-  acerca la siguiente meta, no la salta.
+- **Conducta:** el ritmo de la spec se cumple con todo puesto: tamaños, premios, biomas y carros. Pagar acerca
+  la siguiente meta, no la salta. El tope de los paquetes ya existe (D105, sprint 6): aquí se comprueba con la
+  producción de verdad.
 - **Verificación:** `lune run tools/check` completo; `docs/balance.md` con las tablas
 
 **Archivos:** crear `tests/balance/Final.spec.luau`; modificar `tests/balance/{BalanceSim,ProgressSim}.luau`,
-`Rules/ShopRules.luau`, `Config/{Shop,ValidateShop}.luau`, `Services/Shop/Grants.luau`,
-`UI/Panels/ShopRows.luau`, `docs/{balance,precios}.md`; y, solo si una meta falla,
-`Config/{Upgrades,Rebirth,BiomePrices,Collection,Sizes}.luau`.
+`docs/{balance,precios}.md`; y, solo si una meta falla, los números de
+`Config/{Shop,Upgrades,Rebirth,BiomePrices,Collection,Sizes}.luau`.
 
-**Interfaces:**
+**Interfaces:** ninguna nueva. Usa `ShopRules.packCoins(pack, coinsPerSecond, rebirths)` y
+`ShopRules.unusedCoins(coinsPerSecond, rebirths)`, de R001-T075.
 
-```luau
--- `rebirths` is how many the player has; the pack never pays more than Share of the next one's coins.
-ShopRules.packCoins(pack: Shop.CoinPack, coinsPerSecond: number, rebirths: number): number
-```
-
-- `Config.Shop.Packs[…].Share`: `CoinsSmall` 0,1, `CoinsMedium` 0,4, `CoinsLarge` 1 (D105). Con los diez
-  renacimientos hechos no hay tope. Los mínimos bajan a lo que quepa: a un jugador nuevo, 1.000, 8.000 y
-  20.000. **No cambia lo ya prometido:** quien vio una cantidad al abrir el aviso recibe esa o más.
 - La simulación tira tamaños con su generador (`rngFor(seed, biome, "sizes")`), usa `SizeRules.weight` y
   cobra el premio en cuanto completa un bioma. Las cifras de los sprints 4 y 5 siguen saliendo sin ellos.
 
@@ -1161,15 +1415,14 @@ ShopRules.packCoins(pack: Shop.CoinPack, coinsPerSecond: number, rebirths: numbe
 | Cada renacimiento tarda más que el anterior | Semilla 1, parcela 4, los diez |
 | `Swamp` tras el 1.º y `Canyon` tras el 3.º | Las de R001-T107 |
 | Un premio no adelanta un renacimiento más de un 10 % | Con premios y sin ellos |
-| Ningún paquete paga más que el siguiente renacimiento | Los tres, en cada renacimiento de 0 a 9, con la producción simulada de ese momento |
+| Ningún paquete paga más que el siguiente renacimiento, ni lo que sobra de un producto más que `CoinsSmall` | Los tres y `unusedCoins`, en cada renacimiento de 0 a 9, con la producción simulada de ese momento |
 
-- [ ] **Paso 1: pruebas que fallan** en `Final.spec`, una por fila de la tabla; en `ShopRules.spec`: `it("never
-  pays more than its share of the next rebirth")` (`CoinsLarge` a 250/s con 1 renacimiento → 150.000;
-  `CoinsMedium` → 60.000; `CoinsSmall` → 15.000); `it("pays a new player what fits")` (1.000, 8.000, 20.000);
-  `it("has no cap after the last rebirth")`; `it("still pays more in a bigger pack")`.
-- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "balance|ShopRules"`. Expected: FAIL.
-- [ ] **Paso 3: implementar.** Si una meta falla, se cambia **un** número cada vez, empezando por `Coins` de
-  los tamaños, y cada cambio se anota en `docs/balance.md` con el antes y el después.
+- [ ] **Paso 1: pruebas que fallan** en `Final.spec`, una por fila de la tabla. Las que nazcan verdes (las del
+  tope) se ven fallar una vez con `Share` a 2.
+- [ ] **Paso 2: correr** `jest-roblox --backend studio-cli --testPathPattern "balance"`. Expected: FAIL.
+- [ ] **Paso 3: implementar.** Si una meta falla, se cambia **un** número cada vez, el de la meta que falla:
+  `Config.Collection` para un premio, `Share` para un paquete, `Coins` de los tamaños para el ritmo. Cada cambio
+  se anota en `docs/balance.md` con el antes y el después.
 - [ ] **Paso 4:** en `docs/balance.md`, las tablas de precios en monedas: seis mejoras por nivel, biomas,
   reparación, bebida, renacimientos, venta por especie y tamaño, premios y paquetes; y el ritmo de 15, 30 y
   60 s. En `docs/precios.md`, el tope de los paquetes.
@@ -1180,7 +1433,8 @@ ShopRules.packCoins(pack: Shop.CoinPack, coinsPerSecond: number, rebirths: numbe
 
 ### R001-T093 · Repaso de autoridad: cada rechazo de E09 con su prueba
 
-- **Línea:** A · **Depende de:** R001-T088, R001-T110, R001-T115 · **Recorte:** no · **Escenarios:** E09
+- **Línea:** A · **Depende de:** R001-T088, R001-T110, R001-T115, R001-T121 · **Recorte:** no · **Escenarios:**
+  E09
 - **Conducta:** un cliente modificado puede pedir lo que quiera: recibe un rechazo con nombre y nada cambia,
   ni en él ni en nadie.
 - **Verificación:** `lune run tools/check` completo
@@ -1223,7 +1477,8 @@ Los códigos exactos se leen del código antes de escribir la tabla; si uno difi
   - `Rates.spec`: `it("lets through no more than its limit out of 100 calls in a second")`, por acción.
   - `Authority.spec`: `it("refuses {name} and changes nothing")`, una por fila de `Attacks.all`, con el
     `Snapshot` **del atacante y del vecino**; `it("has an attack for every action")`: una acción nueva sin
-    ataque pone la puerta en rojo.
+    ataque pone la puerta en rojo; `it("answers only codes of RefusalCodes")`: la lista es la de R001-T087, la
+    misma que lee `Copy.spec`; un código que falte se añade ahí, no en la prueba.
   - `Rejections.spec`: `it("counts each refusal by its reason")`; `it("writes no name and no id of a player")`.
   - `Net.spec`: `it("gives the same server transport when it is asked twice")`; `it("survives a client that
     sends no table")`.
@@ -1238,8 +1493,8 @@ Los códigos exactos se leen del código antes de escribir la tabla; si uno difi
 
 ### R001-T090 · Rendimiento medido en Studio
 
-- **Línea:** B · **Depende de:** R001-T091, R001-T111, R001-T112, R001-T113, R001-T117 · **Recorte:** no ·
-  **Escenarios:** E11 (solo la parte de Studio)
+- **Línea:** B · **Depende de:** R001-T091, R001-T110, R001-T111, R001-T112, R001-T113, R001-T117 · **Recorte:**
+  no · **Escenarios:** E11 (solo la parte de Studio)
 - **Conducta:** el peor momento del juego cabe en el presupuesto y la memoria no crece. Se dice con números
   qué se midió y qué no.
 - **Verificación:** `lune run tools/check` completo; las filas de `docs/rendimiento.md` con sus cifras
@@ -1271,7 +1526,8 @@ jugadores, y se dice.
 
 - [ ] **Paso 1:** cada bucle propio lleva su `debug.profilebegin`: `grep -rn "deps.frame" src` contra
   `grep -rn "profilebegin" src`. Poner los que falten.
-- [ ] **Paso 2: medir** las cinco escenas en `High` y la 2 y la 4 en `Low`. Anotar la máquina.
+- [ ] **Paso 2: medir** las cinco escenas en `High` y la 2 y la 4 en `Low`, puesto con el ajuste de R001-T110.
+  Anotar la máquina.
 - [ ] **Paso 3: arreglar lo que se pase,** de mayor a menor, uno cada vez y volviendo a medir. Ya se sabe de:
   la cinta quieta 0,25 s, sus piezas puestas una a una en el mundo y el corral escrito dos veces al
   renacer. Lo de `UI/` se anota para R001-T116, que corre a la vez. Cada arreglo de lógica, con su
@@ -1285,15 +1541,17 @@ jugadores, y se dice.
 
 ### Los doce criterios (D106)
 
-Los usan R001-T094, R001-T095, R001-T110 y R001-T116. Cada pantalla se mira en **667 × 375**, **1024 × 768** y
-**1920 × 1080**, en horizontal, con el simulador de dispositivos (skill `rbx-device-simulator-lua`) y los
-estados de `ScreenStates`. Una captura es buena si:
+Los usan R001-T094, R001-T095, R001-T110, R001-T116, R001-T119, R001-T120 y R001-T122. Cada pantalla se mira en
+**667 × 375**, **1024 × 768** y **1920 × 1080**, en horizontal, con el simulador de dispositivos (skill
+`rbx-device-simulator-lua`) y los estados de `ScreenStates`. Una captura es buena si:
 
 1. **Se entiende en dos segundos:** qué es, qué hago y qué gano. El botón principal es el más grande.
 2. **Se lee en el teléfono:** ningún texto por debajo de 12 px reales, ninguno cortado ni con `…`.
-3. **Se toca sin apuntar:** 44 px reales, 8 px de separación.
-4. **No tapa** el pulgar derecho, la palanca, el camino ni la bestia. Los paneles sí pueden.
-5. **Respeta los bordes:** muesca de 47 px y barra de Roblox.
+3. **Se toca sin apuntar:** 44 px reales, medidos tras la escala, y 8 px de separación.
+4. **No tapa** el pulgar derecho, la palanca, el camino ni la bestia. Los paneles sí pueden, y el botón por el
+   que se abren (vender, cobrar, renacer) se ve sin desplazar.
+5. **Respeta los bordes:** muesca de 47 px y barra de Roblox de 59 px arriba: en el teléfono quedan 316 px de
+   alto, no 375. La captura se hace con la barra a la vista.
 6. **No es plana:** textura o brillo, borde grueso, profundidad y sombra en fondo, tarjetas y botones.
 7. **Responde:** hover, pulsado y foco distintos entre sí; el foco se ve a un metro de la tele.
 8. **Se mueve:** entra y sale con rebote, los números cuentan, lo importante late. Nada late si no hay nada
@@ -1319,7 +1577,7 @@ Y cada panel tiene sus **cinco estados**:
 
 ### R001-T116 · Repaso de pantallas: HUD, avisos, tutorial y mundo
 
-- **Línea:** C · **Depende de:** R001-T092, R001-T110, R001-T111 · **Recorte:** no
+- **Línea:** C · **Depende de:** R001-T092, R001-T110, R001-T120 · **Recorte:** no
 - **Conducta:** lo que el jugador ve mientras juega, en los tres tamaños y en cada momento del viaje, cumple
   los doce criterios.
 - **Verificación:** `lune run tools/check` completo; las capturas finales en
@@ -1340,13 +1598,13 @@ Y cada panel tiene sus **cinco estados**:
 | `Second Chance` | Abierta, pedida, sin precio, con seis bestias | No cae sobre el personaje. Sin presión falsa: la cuenta es la real |
 | Tutorial | Las siete metas, con flecha cerca y lejos, y el final | Una frase; la flecha se ve contra el cielo y contra el suelo; no se pisa con nada |
 | Avisos | `good`, `bad`, tres seguidos, el más largo; cartel `Legendary`; `Welcome back` con 0 y con 1,2 M | Un aviso no tapa una barra. Dos iguales no se apilan. El cartel no sale al que entra tarde |
-| Botones de panel y `SettingsButton` (gana su `KeyHint`) | Con dinero para algo, con algo nuevo, con el foco y con teclas | Se sabe cuál abrir sin leer. Punto rojo: algo nuevo en la colección o un premio listo, hasta abrirlo |
+| Botones de panel y `SettingsButton` (gana su `KeyHint`) | Con dinero para algo, con algo nuevo, con el foco y con teclas | Se sabe cuál abrir sin leer. Punto rojo (`PanelButtons.setMark`): algo nuevo en la colección o un premio listo, hasta abrirlo; en el teléfono sale también en `More`. Sin `coleccion`, no hay punto |
 
-- [ ] **Paso 1: pruebas que fallan.** Sembrar los estados en `ScreenStates/Hud.luau` y vaciar `KNOWN` de
-  `Layouts.spec`; `Copy.spec`: `it("has words for every refusal of the server")` (recorre los códigos que el
-  servidor puede devolver, sacados de `Attacks.all` si ya existe o de una lista en la prueba);
-  `it("keeps every button text under 24 characters")`; `Announcement.spec`: `it("does not announce a
-  Legendary that has been there a while")`; `Toast.spec`: `it("shows two equal toasts once")`.
+- [ ] **Paso 1: pruebas que fallan.** Sembrar los estados en `ScreenStates/Hud.luau` y quitar `pending` a los de
+  esta tarea; `Copy.spec`: `it("has words for every refusal of the server")` (recorre `RefusalCodes.byAction`,
+  de R001-T087: un código nuevo sin frase pone la puerta en rojo); `it("keeps every button text under 24
+  characters")`; `Announcement.spec`: `it("does not announce a Legendary that has been there a while")`;
+  `Toast.spec`: `it("shows two equal toasts once")`.
 - [ ] **Paso 2: capturar** cada estado en los tres tamaños, antes de tocar nada, y anotar en una lista cada
   criterio que falla. **Solo se arregla lo de la lista.**
 - [ ] **Paso 3: arreglar,** pasar los textos a `Copy/Hud.luau` y repetir las capturas. Además, con su
@@ -1358,76 +1616,96 @@ Y cada panel tiene sus **cinco estados**:
 
 ---
 
-### R001-T095 · Repaso de pantallas: los paneles y sus cinco estados
+### R001-T095 · Repaso de pantallas: los paneles del corral y sus cinco estados
 
-- **Línea:** C · **Depende de:** R001-T089, R001-T092, R001-T094, R001-T110, R001-T111 · **Recorte:** no
-- **Conducta:** los ocho paneles, cada uno con sus cinco estados, en los tres tamaños, cumplen los doce
-  criterios. Ningún toque doble compra dos veces ni ninguna confirmación queda armada.
+- **Línea:** C · **Depende de:** R001-T092, R001-T120 · **Recorte:** no
+- **Conducta:** corral, corral lleno, mejoras y renacimiento, cada uno con sus cinco estados, en los tres
+  tamaños, cumplen los doce criterios. Ningún toque doble compra dos veces ni ninguna confirmación queda armada.
 - **Verificación:** `lune run tools/check` completo; las capturas finales en
   `.superpowers/sdd/noche/capturas/s7/paneles/`, agrupadas en una lámina por panel
 
-**Archivos:** `UI/Panels/*`, `Config/Copy/Panels.luau`, `UI/{Theme,ThemeShop,ThemeCollection,ThemeSettings}.luau`,
-`UI/Primitives/` (menos las de R001-T116), `tests/client/ScreenStates/Panels.luau`, y los specs de cada panel.
-Si corre a la vez que R001-T116, `Theme.luau` es de esta.
+**Archivos:**
+`UI/Panels/{PenPanel,PenColumn,FullPenPrompt,UpgradesPanel,RebirthPanel,RebirthLists,PanelWindow}.luau`,
+`Config/Copy/Panels.luau`, `UI/Theme.luau`, `UI/Primitives/` (menos `Toast`, de R001-T116),
+`tests/client/ScreenStates/Panels.luau`, y los specs de cada panel.
 
 | Panel | Vacío | Cargando | Bloqueado | Sin dinero | Error | Además |
 |---|---|---|---|---|---|---|
 | Corral | Sin bestias: `Go catch a beast!` | Sí | Hueco cerrado con el nivel que lo abre | — | Venta rechazada | 30 bestias; `BIG` y `TINY`; las cuatro mutaciones; confirmar la venta |
 | Corral lleno | — | — | — | — | La bestia se fue | Vender la nueva o una del corral; no se cierra por error |
 | Mejoras | Todo a 0 | Sí | `Cage` y `Suspension` sin carro | Sí | Sí | Al máximo; antes y después de cada nivel |
-| Renacimiento | — | Sí | Falta `Speed`; llevas una bestia | Falta dinero | Sí | Qué se pierde y qué se conserva, en dos columnas; el décimo |
-| Biomas | — | Sí | `Canyon` sin `Swamp` | Sí | Sí | Abierto; qué obstáculos tiene |
-| Tienda | Todo `Coming soon` | Precio sin llegar | Escalón posterior | — (lo cobra Roblox) | Rechazo | Pase activo; el tope de D105 en el paquete |
-| Colección | Ninguna especie | Sí | Bioma sin abrir | — | Sí | Premio listo y cobrado |
-| Ajustes | — | Ajustes sin llegar | — | — | — | `Auto` bajado a `Low` por el aparato |
+| Renacimiento | — | Sí | Falta `Speed`; llevas una bestia | Falta dinero | Sí | Qué se pierde y qué se conserva, en dos columnas; el décimo. En el teléfono, el botón a la vista |
 
 - [ ] **Paso 1: pruebas que fallan.** Sembrar los estados de la tabla en `ScreenStates/Panels.luau`:
-  `Layouts.spec` los recorre. En cada spec de panel que compra o vende: `it("sends one request for a double
-  tap")`; `it("lets the player try again after a refusal")`; `it("says how many coins are missing")`;
-  `it("shows it is loading before the state arrives")`. En `PenPanel` y `RebirthPanel`: `it("forgets an armed
-  confirmation when it closes")`. En todos: `it("ignores a broken state")` (NaN, tabla sin campos).
+  `Layouts.spec` los recorre; quitar `pending` a los de esta tarea. En `UpgradesPanel`, `RebirthPanel` y
+  `PenPanel`: `it("sends one request for a double tap")`; `it("lets the player try again after a refusal")`;
+  `it("shows it is loading before the state arrives")`. En los dos que cobran: `it("says how many coins are
+  missing")`. En `PenPanel` y `RebirthPanel`: `it("forgets an armed confirmation when it closes")`. En los
+  cuatro: `it("ignores a broken state")` (NaN, tabla sin campos).
 - [ ] **Paso 2: capturar** todo antes de tocar nada y anotar en una lista cada criterio que falla. **Solo se
   arregla lo de la lista.**
-- [ ] **Paso 3: arreglar,** pasar los textos a `Copy/Panels.luau` y repetir las capturas. Un arreglo que sirve
-  a dos paneles va a la pieza y no se copia. Expected: el `grep` de R001-T116 sobre `UI/Panels` y
-  `UI/Primitives` solo devuelve cadenas vacías.
+- [ ] **Paso 3: arreglar,** pasar los textos a `Copy/Panels.luau` y repetir las capturas. Un arreglo que sirve a
+  dos paneles va a la pieza y no se copia. Expected: el `grep` de R001-T116 sobre estos archivos solo devuelve
+  cadenas vacías.
 - [ ] **Paso 4:** `lune run tools/check`. Expected: `check: 6 steps passed`.
-- [ ] **Paso 5: commit** `feat(001): repaso de los paneles y sus estados (R001-T095)`.
+- [ ] **Paso 5: commit** `feat(001): repaso de los paneles del corral (R001-T095)`.
+
+---
+
+### R001-T122 · Repaso de pantallas: biomas, tienda, colección, ajustes y More
+
+- **Línea:** C · **Depende de:** R001-T089, R001-T094, R001-T095, R001-T110, R001-T116 · **Recorte:** no; sin
+  `coleccion`, sale su fila
+- **Conducta:** los otros cinco paneles cumplen lo mismo, con las piezas ya repasadas en R001-T095.
+- **Verificación:** la de R001-T095, en la misma carpeta de capturas
+
+**Archivos:**
+`UI/Panels/{BiomesPanel,BiomeCard,ShopPanel,ShopRows,CollectionPanel,CollectionCard,SettingsPanel,MorePanel}.luau`,
+`UI/{CartTheme,ThemeShop,ThemeCollection,ThemeSettings}.luau` (de `CartTheme`, solo `Biomes`),
+`Config/Copy/{Panels,Collection,Settings}.luau`, `tests/client/ScreenStates/{Panels,Collection,Settings}.luau`,
+y los specs de cada panel.
+
+| Panel | Vacío | Cargando | Bloqueado | Sin dinero | Error | Además |
+|---|---|---|---|---|---|---|
+| Biomas | — | Sí | `Canyon` sin `Swamp` | Sí | Sí | Abierto; qué obstáculos tiene |
+| Tienda | Todo `Coming soon` | Precio sin llegar | Escalón posterior | — (lo cobra Roblox) | Rechazo | Pase activo; el paquete enseña lo que da, con el tope de D105 |
+| Colección | Ninguna especie | Sí | Bioma sin abrir | — | Sí | Premio listo y cobrado, con su botón a la vista en el teléfono |
+| Ajustes | — | Ajustes sin llegar | — | — | — | `Auto` bajado a `Low` por el aparato |
+| `More` | — | — | — | — | — | Con y sin punto rojo |
+
+- [ ] **Paso 1: pruebas que fallan.** Sembrar los estados; quitar `pending` a los de esta tarea; es la última de
+  las tres, así que `Layouts.spec` gana `it("skips no state")`. En `BiomesPanel`, `ShopPanel` y
+  `CollectionPanel`, las cuatro de R001-T095: una petición por toque doble, reintentar tras un rechazo,
+  cargando, y estado roto. En `BiomesPanel`: `it("says how many coins are missing")`.
+- [ ] **Paso 2: capturar** antes de tocar nada y anotar cada criterio que falla. **Solo se arregla lo de la
+  lista.**
+- [ ] **Paso 3: arreglar,** pasar los textos a su archivo de `Copy` y repetir las capturas. Expected: el `grep`
+  de R001-T116 sobre `UI/Panels` y `UI/Primitives` solo devuelve cadenas vacías.
+- [ ] **Paso 4:** `lune run tools/check`. Expected: `check: 6 steps passed`.
+- [ ] **Paso 5: commit** `feat(001): repaso de biomas, tienda, colección y ajustes (R001-T122)`.
 
 ---
 
 ### R001-T118 · Herramientas: lo que la puerta aún deja pasar
 
-- **Línea:** B · **Depende de:** R001-T085 · **Recorte:** la primera en salir
-- **Conducta:** un error de los que solo se ven tras publicar se ve antes, en la puerta o al publicar.
-- **Verificación:** `lune run tools/check` completo y `lune run tools/publish -- staging --dry-run`. **Nunca sin
-  `--dry-run`**
+- **Línea:** B · **Depende de:** R001-T085 · **Estado:** hecha esta noche, commit `fbc125f`, con su revisión
+  limpia
 
-**Archivos:** `tools/lib/{Publish,Checks,GameProject}.luau`, `tools/{arch,check,publish}.luau`,
-`tools/tests/cases/`, `tests/server/Services/DevToolsWiring.spec.luau`; crear
-`tools/lib/ReleaseGuard.luau`.
+`ReleaseGuard.problems(environment, project, shop)` rechaza publicar con `LoadStringEnabled`, con `tests/` o
+`DevPackages` montados y, en `production`, con un `Id` a 0 en `Config/Shop`. Sin `Config/Shop.luau` (nace en
+R001-T073) `shop` es `""`: en `staging` no da ningún problema; en `production` se niega. La puerta lee también
+`docs/plantillas/` y `jest.config`, y `tools/arch` vigila que `Main` monte `DevTools` una sola vez y con su
+condición.
 
-**Interfaces:** `ReleaseGuard.problems(environment: "staging" | "production", project: string, shop: string):
-{ string }`, con el texto de los dos archivos: no hay red ni claves.
-
-- [ ] **Paso 1: pruebas que fallan** en `tools/tests/cases`: rechaza en los dos entornos un proyecto con
-  `LoadStringEnabled = true`; rechaza en `production` un `Id = 0` de `Config/Shop`, y lo acepta en `staging`;
-  rechaza publicar en `production` si `docs/entorno.md` no tiene su universo; la regla de 50 líneas por
-  función avisa también en `tests/` y `State/`; la puerta comprueba formato y linter de `docs/plantillas/` y
-  `jest.config`. En `DevToolsWiring.spec`: `it("hands no shortcuts to a published server of any other
-  universe")`; `it("gives every prompt its own keys")`.
-- [ ] **Paso 2: correr** `lune run tools/tests/arch.test`. Expected: FAIL.
-- [ ] **Paso 3: implementar.** Una regla nueva que encuentre más de diez avisos viejos entra como aviso, no como
-  error, y se anota la cuenta.
-- [ ] **Paso 4:** `lune run tools/check`. Expected: `check: 6 steps passed`.
-- [ ] **Paso 5: commit** `chore(001): guardas de publicación y de la puerta (R001-T118)`.
+**Lo que deja para otras tareas:** en `Config/Shop`, cada `Id` se escribe como número (`Id = 0`), sin función
+que lo haga (R001-T073); la línea `devTools =` de `Main` no cambia de forma sin tocar `tools/arch`.
 
 ---
 
 ### R001-T097 · Evidencia de aceptación E01 a E18
 
-- **Línea:** C · **Depende de:** R001-T089, R001-T090, R001-T093, R001-T095, R001-T113, R001-T116 ·
-  **Recorte:** no · **Escenarios:** E01 a E18
+- **Línea:** C · **Depende de:** R001-T089, R001-T090, R001-T093, R001-T113, R001-T116, R001-T122 · **Recorte:**
+  no · **Escenarios:** E01 a E18
 - **Conducta:** para cada escenario, qué se vio, dónde y qué falta. Lo que pide personas, un teléfono o un
   lugar publicado queda **PARCIAL** y dice qué hacer; no se simula ni se da por pasado.
 - **Archivos:** `acceptance-evidence.md` (entrada «Sprint 7»), `docs/lanzamiento.md` (lista del usuario)
@@ -1448,7 +1726,9 @@ Si corre a la vez que R001-T116, `Theme.luau` es de esta.
 - [ ] **Paso 2: invariantes 1 a 8,** cada uno con el nombre de la prueba que lo cubre; si uno no la tiene, se
   escribe.
 - [ ] **Paso 3: recorrido completo en Play,** de perfil nuevo a primer renacimiento sin atajos, y de ahí al
-  carro, `Swamp`, `Canyon`, `Legendary` y colección con `DevTools`. Consola de cliente y servidor sin
+  carro, `Swamp`, `Canyon`, `Legendary` y colección con `DevTools` (la colección, con el atajo de R001-T088; sin
+  `coleccion`, no se juega y se anota). Repetir las escenas 2 y 5 de R001-T090 en la rama integrada y anotar la
+  diferencia: R001-T116 y R001-T122 cambian las pantallas después de medir. Consola de cliente y servidor sin
   errores. Cada fallo se arregla si es de una tarde o se anota con su gravedad.
 - [ ] **Paso 4:** la entrada, con PASA, PARCIAL o FALLA y su evidencia por escenario; los de un bloque
   recortado, «fuera del alcance». Copiar la lista de abajo a `docs/lanzamiento.md`.
@@ -1486,7 +1766,8 @@ Nada de esto se hace de noche. En orden; cada punto dice qué lo desbloquea.
 
 **R001-T098 · Publicar:**
 - [ ] Crear los tres pases y los diez productos en producción, llevar los `Id` a `Config.Shop` y comprobar que
-  ninguno queda a 0 (`ReleaseGuard`, R001-T118).
+  ninguno queda a 0 (`ReleaseGuard`, R001-T118). La guarda lee el texto del proyecto y de la tienda: mirar a
+  mano que nadie escribió `["Id"]` ni un `$path` a `tests`.
 - [ ] Tener escrita la vuelta atrás (qué versión, quién y cómo) y dos horas libres después.
 - [ ] Pedir la publicación en el chat, para esa ejecución. Después, hacerla pública.
 - [ ] Mirar a los 15 min, a la hora y a las 24 h: errores, guardados fallidos (más de un 1 % de las sesiones:
@@ -1495,20 +1776,26 @@ Nada de esto se hace de noche. En orden; cada punto dice qué lo desbloquea.
 ## Autorrevisión de writing-plans
 
 1. **Cobertura.** «Colección»: anotar, premio y panel con probabilidades (T087, T088, T094); «completa con las
-   doce» → `isComplete`. «Interfaz»: paneles, textura, estados y animación (T094, T095, T110, T116). «El
-   final»: la colección completa la dice `isComplete`; décimo renacimiento y quinto carro son del sprint 5.
-   Invariantes: 1 y 4 (T093), 2 (T111, tamaño que viaja con la bestia), 3 (T088), 5 (T087, migración), 6
-   (sprint 6), 7 (T111 y T094), 8 (T111, generador propio). E01 a E18 → T097. Del encargo: ajustes (T110),
-   paseo (T112), Zzz (T114), brazos (T113), tamaños (T111 y T114), pantalla por pantalla y estados (T095 y
-   T116). Sin tarea: ninguna línea.
-2. **Tipos entre tareas.** `DrawingSpec`, `Detail`, `setDetail` y `NearBeast.size` nacen en T114 y los usan
-   T113, T112, T111 y T110. `Beast.Size`, `PenEntry.size`, `Obtained`, `ClaimState` y `Settings` nacen en T087.
-   `SizeRules` (T111) lo usan T089 y sus pruebas. `packCoins` cambia de firma en T089, con sus llamadas de `Grants` y `ShopRows`.
-   `Attacks.all` (T093) lo puede leer T116, que no lo espera.
-3. **Pasos.** Cada uno nombra pruebas con valores, comando y resultado. Los de Studio dicen qué es bueno. La
+   doce» → `isComplete`. «Interfaz»: paneles, textura, estados y animación (T094, T095, T110, T116, T119, T122).
+   «El final»: la colección completa la dice `isComplete`; décimo renacimiento y quinto carro son del sprint 5.
+   Invariantes: 1 y 4 (T093), 2 (T111, tamaño que viaja con la bestia), 3 (T088), 5 (T087, migración), 6 (sprint
+   6), 7 (T111 y T094), 8 (T111, generador propio). E01 a E18 → T097. Del encargo: ajustes (T110), paseo (T112),
+   Zzz (T114), brazos (T113), tamaños (T111, T114 y T120), pantalla por pantalla y estados (T095, T116 y T122).
+   Sin tarea: ninguna línea.
+2. **Nada se pierde.** Premio: se marca solo tras pagar (T088). Colección: el corral la repone al entrar (T088).
+   Ajuste: el primero sale en el acto y cerrar manda el resto (T110). Perfil: lo que no es dinero ni bestias se
+   repara (T087). Compra: lo enseñado o más (D105). Limpieza: una que lanza no corta el guardado (T115).
+3. **Tipos entre tareas.** `DrawingSpec`, `Detail`, `setDetail` y `NearBeast.size` nacen en T114 y los usan
+   T113, T112, T110 y T120. `Beast.Size`, `PenEntry.size`, `Obtained`, `ClaimState`, `Settings`, `Moments` y
+   `RefusalCodes` nacen en T087. `Device`, `ScreenStates` y `PanelButtons.setMark` nacen en T119. `SizeRules`
+   (T111) lo usan T120, T089 y sus pruebas. `packCoins` y `unusedCoins` nacen con `rebirths` en T075 (sprint 6)
+   y nadie les cambia la firma.
+4. **Pasos.** Cada uno nombra pruebas con valores, comando y resultado. Los de Studio dicen qué es bueno. La
    única incógnita, los brazos, tiene prueba previa, tope de tiempo y dos salidas.
-4. **Tamaño.** T087 va en tres entregas; T091 y T095 se partieron, T093 soltó los defectos en T115. Ninguna
-   tarea espera al usuario.
-5. **Foco de revisión.** Cinco fallos, cada uno con su spec y su tarea.
-6. **Lo que este plan no sabe:** cómo quedan de verdad los archivos del sprint 6 (paso 7 de R001-T085), si
-   `IKControl` mueve los brazos de todos los avatares y si hay audio libre bueno para cada sonido.
+5. **Tamaño.** T087 va en tres entregas y suelta las pantallas en T119; T111 suelta la interfaz en T120; T115,
+   el viaje en T121; T095, cinco paneles en T122. Ninguna tarea espera al usuario ni empieza con la puerta en
+   rojo.
+6. **Foco de revisión.** Cinco fallos, cada uno con su spec y su tarea.
+7. **Lo que este plan no sabe:** cómo quedan de verdad los archivos del sprint 6 (paso 7 de R001-T085), cómo
+   deja R001-T069 el dibujo de bloques, si `IKControl` mueve los brazos de todos los avatares y si hay audio
+   libre bueno para cada sonido.
