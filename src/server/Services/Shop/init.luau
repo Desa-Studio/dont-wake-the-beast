@@ -106,16 +106,19 @@ local function buyPass(session: Session, args: Context.ActionArgs): Context.Acti
 	return if code then Result.fail(code) else Shop.prompt(session, args.key)
 end
 
--- The prompt of `key` closed. A product bought waits for its receipt.
+-- The client says that the prompt of `key` closed, which proves nothing: what is not the prompt it has
+-- open is ignored, a product bought waits for its receipt and a pass for what Roblox reads.
 local function closed(player: Player, key: string, isPurchased: boolean)
 	local session = ctx.PlayerSession.get(player)
 	if session == nil then
 		return
 	end
 	local isPass = table.find(ShopTypes.PassKeys :: { string }, key) ~= nil
-	Prompts.closed(session, key, isPurchased and not isPass)
+	if not Prompts.closed(session, key, isPurchased and not isPass) then
+		return
+	end
 	if isPurchased and isPass then
-		Passes.bought(session, key)
+		Passes.hinted(session, key)
 	end
 	promptClosed:Fire(session, key, isPurchased)
 end
@@ -186,8 +189,16 @@ end
 -- What the passes of `session` multiply its pen by.
 function Shop.coinsFactor(session: Session): number
 	return ShopRules.coinsMultiplier(
-		Shop.hasPass(session, "DoubleCoins"),
-		Shop.hasPass(session, "Vip")
+		Passes.isOwned(session, "DoubleCoins"),
+		Passes.isOwned(session, "Vip")
+	)
+end
+
+-- What they multiply the time the player was away by: only the ones they came with.
+function Shop.absenceFactor(session: Session): number
+	return ShopRules.coinsMultiplier(
+		Passes.cameWith(session, "DoubleCoins"),
+		Passes.cameWith(session, "Vip")
 	)
 end
 

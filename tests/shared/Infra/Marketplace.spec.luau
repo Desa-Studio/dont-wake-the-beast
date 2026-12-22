@@ -29,6 +29,7 @@ end)
 
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Marketplace = require(ReplicatedStorage.Shared.Infra.Marketplace)
+local ReceiptDesk = require(ReplicatedStorage.Shared.Infra.ReceiptDesk)
 
 -- Reason: stands in for MarketplaceService, whose callback is written and never read.
 local service: any
@@ -62,7 +63,7 @@ beforeEach(function()
 			return if userId == 7 then PLAYER else nil
 		end,
 	} :: any
-	marketplace = Marketplace.over(service, players)
+	marketplace = Marketplace.over(service, players, ReceiptDesk.open(service))
 	jest.spyOn(Log, "warn").mockImplementation(function() end)
 end)
 

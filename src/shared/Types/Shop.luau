@@ -76,6 +76,8 @@ export type ShopApi<S> = {
 	read speedMultiplier: (session: S) -> number,
 	-- 1 without passes.
 	read coinsFactor: (session: S) -> number,
+	-- As coinsFactor, but only of the passes Roblox said the player came with, for the time away.
+	read absenceFactor: (session: S) -> number,
 	read hasPass: (session: S, key: PassKey) -> boolean,
 	-- Whether every pass of the session was read at least once.
 	read passesKnown: (session: S) -> boolean,

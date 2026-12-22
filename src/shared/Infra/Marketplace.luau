@@ -1,8 +1,7 @@
 --!strict
 -- Marketplace: the only module that talks to Roblox's marketplace and the only one that knows the
--- ids of what the game sells: everyone else names a product or a pass by its key (decision D85). It
--- is also the only one that assigns ProcessReceipt: with nobody there Roblox takes every purchase as
--- granted, so it does it at once, whatever is for sale, and says no until somebody handles them.
+-- ids of what the game sells: everyone else names a product or a pass by its key (decision D85).
+-- The receipts reach it through the ReceiptDesk that Main opened before anything else.
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Config = require(ReplicatedStorage.Shared.Config.Shop)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local ReceiptDesk = require(ReplicatedStorage.Shared.Infra.ReceiptDesk)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 
@@ -39,11 +39,9 @@ local function rowOf(rows: { [string]: Config.Product }, key: string): Config.Pr
 	return if row and row.Id > 0 then row else nil
 end
 
--- Assigns ProcessReceipt on `service`: each receipt goes, by key, to what `handlerOf` returns. Only
--- a handler that answers true closes it; with none, or one that throws, Roblox sends it again.
--- Reason: the callback of a service is written, and in a test the service is a table.
-local function takeReceipts(service: any, handlerOf: () -> Handler?)
-	service.ProcessReceipt = function(info: { [string]: any }): Enum.ProductPurchaseDecision
+-- Takes the receipts of `desk`: each one goes, by key, to what `handlerOf` returns.
+local function takeReceipts(desk: ReceiptDesk.Desk, handlerOf: () -> Handler?)
+	desk.take(function(info: { [string]: any }): boolean
 		local handler = handlerOf()
 		local isDone, answer = false, "nobody handles the receipts" :: unknown
 		if handler then
@@ -57,18 +55,18 @@ local function takeReceipts(service: any, handlerOf: () -> Handler?)
 			Log.count(SCOPE, "receipt_failed")
 			Log.warn(SCOPE, `the receipt {info.PurchaseId} was not handled: {tostring(answer)}`)
 		end
-		return if isDone and answer == true
-			then Enum.ProductPurchaseDecision.PurchaseGranted
-			else Enum.ProductPurchaseDecision.NotProcessedYet
-	end
+		return isDone and answer == true
+	end)
 end
 
 -- The marketplace over `service` and `players`: the ones of the engine, or their doubles in a test.
--- Reason: `service` as above, and GetPassOwnershipAsync is newer than the types of the analyzer.
-function Marketplace.over(service: any, players: Players): Shop.Marketplace
+-- `desk` is the one that hears the receipts of `service`.
+-- Reason: in a test the service is a table, and GetPassOwnershipAsync is newer than the types of the
+-- analyzer.
+function Marketplace.over(service: any, players: Players, desk: ReceiptDesk.Desk): Shop.Marketplace
 	local promptClosed: Packages.Signal<Player, string, boolean> = Signal.new()
 	local handler: Handler? = nil
-	takeReceipts(service, function(): Handler?
+	takeReceipts(desk, function(): Handler?
 		return handler
 	end)
 	-- Both connections live as long as the server.
@@ -113,8 +111,8 @@ function Marketplace.over(service: any, players: Players): Shop.Marketplace
 end
 
 -- Returns the marketplace of this server, for `deps.marketplace`. Called once, by Main.
-function Marketplace.live(): Shop.Marketplace
-	return Marketplace.over(MarketplaceService, Players)
+function Marketplace.live(desk: ReceiptDesk.Desk): Shop.Marketplace
+	return Marketplace.over(MarketplaceService, Players, desk)
 end
 
 return Marketplace

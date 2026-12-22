@@ -66,22 +66,22 @@ function Prompts.opened(session: Session, key: string, shown: number?)
 	end
 end
 
--- The prompt of `key` closed. With `awaitsReceipt` the key stays busy until its receipt is
--- processed, unless that happened already.
-function Prompts.closed(session: Session, key: string, awaitsReceipt: boolean)
+-- The client says that the prompt of `key` closed. Returns whether that is the prompt it has open;
+-- if not, nothing changes. With `awaitsReceipt` the key stays busy until its receipt is processed,
+-- unless that happened already.
+function Prompts.closed(session: Session, key: string, awaitsReceipt: boolean): boolean
 	local desk = desks[session]
-	if desk == nil then
-		return
+	if desk == nil or desk.open == nil or desk.open.key ~= key then
+		return false
 	end
-	if desk.open and desk.open.key == key then
-		desk.open = nil
-	end
+	desk.open = nil
 	local attempt = desk.attempts[key]
 	if attempt and awaitsReceipt and not attempt.isReceived then
 		attempt.closedAt = clock()
 	else
 		desk.attempts[key] = nil
 	end
+	return true
 end
 
 -- A receipt of `key` that this server had not seen was processed, granted or not.

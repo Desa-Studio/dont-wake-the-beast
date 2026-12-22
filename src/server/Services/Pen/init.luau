@@ -110,11 +110,11 @@ local function settleProfile(session: Session, profile: Profile.Profile)
 end
 
 -- The passes of `session` changed, or the last one was read: what the pen made until now stays at the
--- old rate, and once every pass is known the absence gets, once, what the late ones add to it (D87).
+-- old rate, and the absence gets what each pass read late adds to it (D87).
 local function bonusChanged(session: Session)
 	Pen.settle(session)
-	local isKnown = ctx.Shop.passesKnown(session)
-	local owed = if isKnown then Ledger.takeOwed(session, factorOf(session)) else 0
+	local shop = ctx.Shop
+	local owed = Ledger.takeOwed(session, shop.absenceFactor(session), shop.passesKnown(session))
 	if owed > 0 then
 		Pen.credit(session, owed)
 	end
@@ -288,7 +288,7 @@ function Pen.resetCoins(session: Session)
 	local profile = profileOf(session)
 	if profile then
 		-- Nothing is owed of an absence whose coins go.
-		Ledger.takeOwed(session, 0)
+		Ledger.takeOwed(session, 0, true)
 		Ledger.write(session, profile, Ledger.make(0, Ledger.now(), rateFor(session, profile)))
 		penChanged:Fire(session)
 	end

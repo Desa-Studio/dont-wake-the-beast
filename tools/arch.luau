@@ -8,6 +8,7 @@ local Checks = require("./lib/Checks")
 local DevToolsGuard = require("./lib/DevToolsGuard")
 local Files = require("./lib/Files")
 local GameProject = require("./lib/GameProject")
+local ReceiptGuard = require("./lib/ReceiptGuard")
 
 local SCANNED = { "src", "tests", "tools" }
 -- Fixtures break the rules on purpose.
@@ -18,6 +19,7 @@ local GAME_PROJECT = "default.project.json"
 local DEV_TOOLS_CONFIG = "src/shared/Config/DevTools.luau"
 local ENVIRONMENT_DOC = "docs/entorno.md"
 local SERVER_MAIN = "src/server/Main.server.luau"
+local RECEIPT_DESK = "src/shared/Infra/ReceiptDesk.luau"
 
 local files = Files.collect(".", SCANNED, EXCLUDED)
 local errors = 0
@@ -36,6 +38,11 @@ for _, found in devTools do
 	table.insert(violations, found)
 end
 for _, found in DevToolsGuard.checkWiring(SERVER_MAIN, fs.readFile(SERVER_MAIN)) do
+	table.insert(violations, found)
+end
+local receipts =
+	ReceiptGuard.check(SERVER_MAIN, fs.readFile(SERVER_MAIN), fs.readFile(RECEIPT_DESK))
+for _, found in receipts do
 	table.insert(violations, found)
 end
 

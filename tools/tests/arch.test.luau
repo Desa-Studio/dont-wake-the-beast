@@ -182,5 +182,6 @@ require("./cases/RunnerCases")
 require("./cases/ProjectCases")
 require("./cases/DevToolsCases")
 require("./cases/ReleaseCases")
+require("./cases/ReceiptCases")
 
 Harness.finish()

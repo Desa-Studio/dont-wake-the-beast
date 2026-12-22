@@ -3,6 +3,7 @@
 -- so that Roblox sends it again (decision D86, E10 and E17). When the profile, the player or the
 -- save fail is in ReceiptTiming.spec.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
@@ -214,7 +215,7 @@ describe("A receipt that cannot be granted", function()
 		expect(ShopSteps.outcomes(h, player)).toEqual({})
 	end)
 
-	it("changes nothing when a grant throws", function()
+	it("changes nothing when a grant throws before it gives", function()
 		jest.spyOn(Log, "warn").mockImplementation(function() end)
 		local player, session = PenSteps.seeded(h, A, {})
 		local rateOf = jest.spyOn(h.ctx.Pen, "rateOf").mockImplementation(function()
@@ -231,6 +232,33 @@ describe("A receipt that cannot be granted", function()
 		rateOf.mockRestore()
 		expect(ShopSteps.receipt(h, session, "CoinsSmall", "r1").granted).toBe(true)
 		expect(ShopSteps.profileOf(session).coins).toBe(BAG)
+	end)
+end)
+
+describe("A grant that fails after it gave", function()
+	it("counts as granted, once", function()
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local player, session = CartSteps.enter(h, A)
+		CartSteps.breakCart(h, session)
+		-- The cart is already whole in the profile when its body fails.
+		local Body = require(ServerScriptService.Server.Services.Carts.Body)
+		local place = jest.spyOn(Body, "place").mockImplementation(function()
+			error("no body")
+		end)
+
+		expect(ShopSteps.receipt(h, session, "InstantRepair", "r1").granted).toBe(true)
+		expect(place).toHaveBeenCalledTimes(1)
+		expect(CartSteps.view(h, session).mode).toBe("out")
+		expect(ShopSteps.holdings(h, session).cartBroken).toBe(false)
+		expect(ShopSteps.outcomes(h, player)).toEqual({ "InstantRepair granted" })
+		expect(Log.counter("Carts", "repair_failed")).toBe(1)
+
+		-- Sent again, it repairs nothing more and pays no coins.
+		place.mockRestore()
+		CartSteps.breakCart(h, session)
+		expect(ShopSteps.receipt(h, session, "InstantRepair", "r1").granted).toBe(true)
+		expect(CartSteps.view(h, session).mode).toBe("broken")
+		expect(ShopSteps.profileOf(session).coins).toBe(0)
 	end)
 end)
 

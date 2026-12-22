@@ -3,6 +3,7 @@
 -- Repair, beside them wherever they are. Only Carts uses it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Body = require(script.Parent.Body)
@@ -37,7 +38,15 @@ local function mend(session: Session, isOut: boolean): boolean
 	state.cage = Body.cageOf(state, state.cageMax, 0)
 	state.repairAt = nil
 	profile.cartBroken = false
-	hooks.setMode(session, state, if isOut then "out" else "parked")
+	local mode: CartTypes.CartMode = if isOut then "out" else "parked"
+	local ok, failure = pcall(hooks.setMode, session, state, mode)
+	if not ok then
+		-- The cart is whole in the profile already, only its body or its news failed: it counts as
+		-- repaired, or whoever paid would be told no and get it again.
+		Log.count("Carts", "repair_failed")
+		Log.warn("Carts", `the repaired cart of {session.userId} failed: {tostring(failure)}`)
+		state.mode = mode
+	end
 	return true
 end
 

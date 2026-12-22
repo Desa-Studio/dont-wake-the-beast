@@ -1,6 +1,6 @@
 --!strict
--- Tests for Shop, passes: when they are read, what a read that fails or is late does, and the coins
--- of the pen and of an absence that a pass doubles (decision D87).
+-- Tests for Shop, passes: when they are read, what a read that fails does, what the word of the
+-- client is worth, and the coins of the pen that a pass doubles (decision D87).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -20,7 +20,6 @@ local jest = JestGlobals.jest
 type Session = Context.Session
 
 local A = 8000000001
-local HOUR = 3600
 
 local h: ServerHarness.Harness
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
@@ -99,9 +98,9 @@ describe("A pass of the player", function()
 
 	it("never writes a pass in the profile", function()
 		h.marketplace:sell("DoubleCoins", "AutoCollect")
-		local player = enter(0)
-		h.marketplace:closePrompt(player, "DoubleCoins", true)
-		h.marketplace:closePrompt(player, "AutoCollect", true)
+		local player, session = enter(0)
+		ShopSteps.purchasePass(h, session, "DoubleCoins")
+		ShopSteps.purchasePass(h, session, "AutoCollect")
 		h.players:leave(player)
 
 		local fields, saved = PenSteps.profile({}), PenSteps.saved(h, A)
@@ -112,102 +111,62 @@ describe("A pass of the player", function()
 	end)
 end)
 
-describe("The absence of a player with 2x Coins", function()
-	it("pays the absence doubled when the pass is read late", function()
-		h.marketplace:sell("DoubleCoins")
-		h.marketplace:own(A, "DoubleCoins", true)
-		h.marketplace:holdOwns()
-		local player, session = enter(HOUR)
-		expect(h.ctx.Shop.passesKnown(session)).toBe(false)
-		expect(onPen(session)).toBeCloseTo(HOUR)
-
-		h.marketplace:releaseOwns()
-
-		expect(onPen(session)).toBeCloseTo(2 * HOUR)
-		ServerHarness.step(h, 0.2)
-		-- The player was already greeted.
-		expect(ServerHarness.stateCount(h, player, "offlineEarned")).toBe(1)
-	end)
-
-	it("pays the absence doubled once", function()
-		h.marketplace:sell("DoubleCoins")
-		h.marketplace:own(A, "DoubleCoins", true)
-		h.marketplace:holdOwns()
-		local _, session = enter(HOUR)
-		-- Read after the pen opened: the absence is completed here, and never again.
-		h.marketplace:releaseOwns()
-		expect(onPen(session)).toBeCloseTo(2 * HOUR)
-
-		-- Two more reads, one of them after the pass went away and came back.
-		h.marketplace:own(A, "DoubleCoins", false)
-		ServerHarness.step(h, 60)
-		h.marketplace:own(A, "DoubleCoins", true)
-		ServerHarness.step(h, 60)
-
-		expect(onPen(session)).toBeCloseTo(2 * HOUR + 2 * 60 + 60)
-	end)
-
-	it("completes the absence after a read that failed", function()
-		h.marketplace:sell("DoubleCoins")
-		h.marketplace:own(A, "DoubleCoins", true)
-		h.marketplace:failOwns(1)
-		local _, session = enter(HOUR)
-		ServerHarness.step(h, 9)
-		expect(onPen(session)).toBeCloseTo(HOUR + 9)
-
-		ServerHarness.step(h, 1)
-
-		expect(onPen(session)).toBeCloseTo(2 * HOUR + 10)
-	end)
-end)
-
-describe("The absence with the passes read one by one", function()
-	it("pays the absence once when the passes are read one by one", function()
+describe("A close that proves nothing", function()
+	it("gives nothing for a close without a prompt", function()
 		h.marketplace:sell("DoubleCoins", "AutoCollect")
-		h.marketplace:own(A, "DoubleCoins", true)
-		h.marketplace:holdOwns()
-		h.marketplace:releaseOwns("DoubleCoins")
-		local _, session = enter(HOUR)
-		expect(onPen(session)).toBeCloseTo(2 * HOUR)
+		local player, session = enter(0)
+		local closes = 0
+		h.ctx.Shop.PromptClosed:Connect(function()
+			closes += 1
+		end)
 
-		h.marketplace:releaseOwns("AutoCollect")
+		h.marketplace:closePrompt(player, "DoubleCoins", true)
+		expect(hasDouble(session)).toBe(false)
 
-		expect(h.ctx.Shop.passesKnown(session)).toBe(true)
-		expect(onPen(session)).toBeCloseTo(2 * HOUR)
+		-- Nor for one of another key than the prompt that is open, which stays open.
+		expect(ShopSteps.buyPass(h, session, "AutoCollect").ok).toBe(true)
+		h.marketplace:closePrompt(player, "DoubleCoins", true)
+		expect(hasDouble(session)).toBe(false)
+		expect(ShopSteps.buyPass(h, session, "DoubleCoins")).toEqual({ ok = false, code = "busy" })
+		expect(closes).toBe(0)
 	end)
 
-	it("settles the absence when the last read changes nothing", function()
-		h.marketplace:sell("DoubleCoins", "AutoCollect")
-		h.marketplace:own(A, "DoubleCoins", true)
-		h.marketplace:holdOwns()
-		local _, session = enter(HOUR)
-		h.marketplace:releaseOwns("DoubleCoins")
-		expect(onPen(session)).toBeCloseTo(HOUR)
+	it("gives no second grace after one that ended unconfirmed", function()
+		h.marketplace:sell("DoubleCoins")
+		local _, session = enter(0)
+		ShopSteps.purchasePass(h, session, "DoubleCoins")
+		for _ = 1, 6 do
+			ServerHarness.step(h, 10)
+		end
 
-		h.marketplace:releaseOwns("AutoCollect")
+		ShopSteps.purchasePass(h, session, "DoubleCoins")
 
-		expect(onPen(session)).toBeCloseTo(2 * HOUR)
+		expect(hasDouble(session)).toBe(false)
 	end)
 
-	it("adds nothing to the absence without passes", function()
-		h.marketplace:sell("DoubleCoins", "AutoCollect")
-		h.marketplace:holdOwns()
-		local _, session = enter(HOUR)
+	it("asks Roblox at once, so a real purchase never waits", function()
+		h.marketplace:sell("DoubleCoins")
+		local _, session = enter(0)
+		ShopSteps.purchasePass(h, session, "DoubleCoins")
+		for _ = 1, 6 do
+			ServerHarness.step(h, 10)
+		end
+		expect(hasDouble(session)).toBe(false)
 
-		h.marketplace:releaseOwns()
+		h.marketplace:own(A, "DoubleCoins", true)
+		ShopSteps.purchasePass(h, session, "DoubleCoins")
 
-		expect(onPen(session)).toBeCloseTo(HOUR)
-		expect(warn).never.toHaveBeenCalled()
+		expect(hasDouble(session)).toBe(true)
 	end)
 end)
 
 describe("A pass that Roblox does not confirm", function()
 	it("keeps a pass just bought while Roblox still says no", function()
 		h.marketplace:sell("DoubleCoins")
-		local player, session = enter(0)
-		h.marketplace:closePrompt(player, "DoubleCoins", true)
+		local _, session = enter(0)
+		ShopSteps.purchasePass(h, session, "DoubleCoins")
 
-		for _ = 1, 29 do
+		for _ = 1, 5 do
 			ServerHarness.step(h, 10)
 			expect(hasDouble(session)).toBe(true)
 		end
@@ -215,10 +174,10 @@ describe("A pass that Roblox does not confirm", function()
 
 	it("drops it if Roblox never confirms it", function()
 		h.marketplace:sell("DoubleCoins")
-		local player, session = enter(0)
-		h.marketplace:closePrompt(player, "DoubleCoins", true)
+		local _, session = enter(0)
+		ShopSteps.purchasePass(h, session, "DoubleCoins")
 
-		for _ = 1, 30 do
+		for _ = 1, 6 do
 			ServerHarness.step(h, 10)
 		end
 
@@ -228,8 +187,8 @@ describe("A pass that Roblox does not confirm", function()
 
 	it("drops it at once when Roblox had confirmed it", function()
 		h.marketplace:sell("DoubleCoins")
-		local player, session = enter(0)
-		h.marketplace:closePrompt(player, "DoubleCoins", true)
+		local _, session = enter(0)
+		ShopSteps.purchasePass(h, session, "DoubleCoins")
 		h.marketplace:own(A, "DoubleCoins", true)
 		ServerHarness.step(h, 60)
 		h.marketplace:own(A, "DoubleCoins", false)

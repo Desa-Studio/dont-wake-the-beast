@@ -216,7 +216,7 @@ Los cinco fallos que más daño harían a un jugador. Cada uno tiene su prueba.
 | VIP en la caminadora | `Config.Treadmill.VipFactor` (1,1); no se copia | Spec |
 | `AutoCollectSeconds` | 3 | Partida: pocas escrituras y se ve subir el saldo |
 | `PassCheckSeconds`, `PassRetrySeconds` | 60, 10 | Partida |
-| `PassGraceSeconds` (un pase recién comprado aguanta una lectura que diga que no) | 300 | Partida |
+| `PassGraceSeconds` (lo que se presta un pase con la palabra del cliente, sin confirmar) | 60 | Partida |
 | `PromptBusySeconds` (un aviso cuyo cierre no llega, o un producto pagado cuyo recibo no llega, deja de ocupar) | 60 | Partida |
 | `JoinWaitSeconds` (recibo de un jugador que aún no tiene sesión) | 10 | Partida |
 | `MaxPurchaseIds` | 300 | Ficha de R001-T081 |
@@ -794,9 +794,9 @@ read saveConfirmed: (session: Session, isSaved: (saved: any) -> boolean) -> bool
 - **Entregas:** dos commits con su revisión: (1) recibos; (2) pases y factores.
 
 **Archivos:** crear `Services/Shop/Receipts.luau`, `Shop/Grants.luau`, `Shop/Passes.luau`, `Shop/Prompts.luau`,
-`tests/shared/Infra/Marketplace.spec.luau`,
+`Infra/ReceiptDesk.luau`, `tests/shared/Infra/{Marketplace,ReceiptDesk}.spec.luau`, `tools/lib/ReceiptGuard.luau`,
 `Services/Carts/Repair.luau`, `tests/server/Services/Shop/ShopSteps.luau`, `Receipts.spec.luau`,
-`ReceiptTiming.spec.luau`, `Grants.spec.luau`, `Prompts.spec.luau`, `Passes.spec.luau`,
+`ReceiptTiming.spec.luau`, `Grants.spec.luau`, `Prompts.spec.luau`, `Passes.spec.luau`, `Absence.spec.luau`,
 `Bonus.spec.luau`; modificar `Services/Shop/init.luau`, `Infra/Marketplace.luau`,
 `Services/Pen/{init,Plate,Ledger}.luau`, `Services/Treadmill/{init,Training}.luau`,
 `Services/Carts/init.luau`, `Services/Trip/{init,Calm}.luau`.
@@ -864,21 +864,26 @@ recibo o al cerrarse el aviso sin compra, nunca por un cierre con `true`.
 - `Trip.refillCalm(session)`: `false` si ya están todas; si no, `Calm.refill` y `true`.
 
 **Pases** (`Passes`): lee los de `Config.Shop.Passes` a la venta al abrirse la sesión (antes de que
-cargue el perfil), al dispararse `PromptClosed(player, key, true)` (lo da por propio en el acto) y cada
+cargue el perfil), en el acto al cerrarse con `true` el aviso que está abierto, y cada
 `PassCheckSeconds`; una lectura que lanza conserva lo último que se supo y se repite a los
 `PassRetrySeconds`. Si algo cambia, publica `shop` y dispara `BonusChanged`; también lo dispara cuando
 `passesKnown` pasa a cierto, aunque nada cambiara. No escribe en el perfil. Un pase con `Id` 0 y fuera
-de la venta cuenta como leído y no propio. Tras `PromptClosed(player, key, true)`, una lectura que
-diga que no es suyo **no lo quita** hasta que otra lo confirme o pasen `PassGraceSeconds`; después manda
-la lectura.
+de la venta cuenta como leído y no propio.
+
+**El cierre es una pista, no una prueba** (D87, corregida tras la revisión): lo manda el cliente. Un cierre
+cuya clave no es la del aviso abierto se ignora entero, sea pase o producto, y no dispara `PromptClosed`. El de
+un pase, con `true`, lo presta `PassGraceSeconds` mientras las lecturas (cada `PassRetrySeconds`) digan que
+no; después manda la lectura. No se presta otra vez hasta que una lectura haya dicho que sí. No cuenta como
+leído.
 
 **Factores:**
 - `Pen.rateOf` usa `shop.coinsFactor(session)` en lugar de `NO_BONUS`; con `BonusChanged` llama a
   `Pen.settle`: lo ya producido se paga al ritmo de antes.
 - **Ausencia:** `Ledger.open` ya la paga con el factor que se conozca al abrir. Si entonces
-  `passesKnown` es falso, `Pen` recuerda `factorAlAbrir` y `base = ausencia / factorAlAbrir`. Al llegar
-  `BonusChanged` con `passesKnown` cierto abona `base × (coinsFactor − factorAlAbrir)` con `Pen.credit`,
-  **solo si es mayor que 0** (`credit` lanza con 0), y olvida la base. No vuelve a publicar
+  `passesKnown` es falso, `Pen` recuerda `factorPagado` y `base = ausencia / factorPagado`. Con cada
+  `BonusChanged` abona `base × (absenceFactor − factorPagado)` con `Pen.credit`, **solo si es mayor que 0**
+  (`credit` lanza con 0), y sube `factorPagado`; con `passesKnown` cierto olvida la base. `absenceFactor` cuenta
+  solo los pases que el jugador ya tenía al entrar. Si sale antes, `absence_incomplete` en el registro. No vuelve a publicar
   `offlineEarned`: `WelcomeBack` saluda una vez por sesión, y el abono se ve en la placa.
 - `Plate`: con `AutoCollect`, cobra cada `AutoCollectSeconds` sin mirar la placa; pisarla sigue
   valiendo con su ritmo de siempre.
@@ -928,10 +933,12 @@ la lectura.
     `it("pays the absence doubled once")`; `it("pays the absence once when the passes are read one by
     one")` (1/s, 1 h; `DoubleCoins` leído antes de abrir el corral y `AutoCollect` después: 7.200 en total, no
     más; la pareja con `Vip` la prueba R001-T078);
-    `it("adds nothing to the absence without passes")` (3.600 y ningún error); `it("settles the absence
-    when the last read changes nothing")` (`DoubleCoins` cierto tarde y `AutoCollect` falso el último: 7.200);
+    `it("adds nothing to the absence without passes")` (3.600 y ningún error); `it("pays what each
+    pass adds to the absence as it is read")` (`DoubleCoins` cierto tarde: 7.200 ya, sin esperar a `AutoCollect`);
     `it("keeps a pass just bought while Roblox still says no")`; `it("drops it if Roblox never confirms
-    it")` (a los 300 s); `it("keeps the pass when a read fails")`; `it("takes the
+    it")` (a los 60 s, siempre con su aviso abierto antes); `it("gives nothing for a close without a prompt")`;
+    `it("gives no second grace after one that ended unconfirmed")`; `it("does not double the absence made before
+    the purchase")`; `it("keeps the pass when a read fails")`; `it("takes the
     benefit away when Roblox says it is gone")` (a los 60 s); `it("never writes a pass in the
     profile")`.
   - `Bonus.spec`: `it("trains four times as fast with x4")` (E17: 5/s → 20/s); `it("credits what was

@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -15,7 +16,7 @@ type ServerContext = Context.ServerContext
 type Session = Context.Session
 type Uncollected = Economy.Uncollected
 
--- What an absence made without passes, and the factor it was paid with when the pen opened.
+-- What an absence made without passes, and the factor it is paid with so far.
 type Absence = { read base: number, read factor: number }
 
 -- The coins on one pen, when the profile's pair was last written, on the server's clock, and the
@@ -71,20 +72,22 @@ end
 -- its player was known.
 function Ledger.owe(session: Session, offline: number, factor: number)
 	local book = books[session]
-	if book then
+	if book and offline > 0 then
 		book.absence = { base = offline / factor, factor = factor }
 	end
 end
 
--- What the absence of `session` still gets with `factor`, which may be nothing or less; only once.
-function Ledger.takeOwed(session: Session, factor: number): number
+-- What the absence of `session` still gets now that it is worth `factor`: only what was not paid yet.
+-- With `isLast` nothing more is owed of it.
+function Ledger.takeOwed(session: Session, factor: number, isLast: boolean): number
 	local book = books[session]
 	local absence = if book then book.absence else nil
 	if book == nil or absence == nil then
 		return 0
 	end
-	book.absence = nil
-	return absence.base * (factor - absence.factor)
+	local paid = math.max(absence.factor, factor)
+	book.absence = if isLast then nil else { base = absence.base, factor = paid }
+	return absence.base * (paid - absence.factor)
 end
 
 -- Whether the book of `session` is open.
@@ -122,6 +125,10 @@ function Ledger.close(session: Session, profile: Profile.Profile?)
 	books[session] = nil
 	if book and profile then
 		writePair(book, profile, EconomyRules.accrued(book.state, Ledger.now()))
+	end
+	if book and book.absence then
+		-- The player left before every pass was read: what the rest would add is not paid.
+		Log.count("Pen", "absence_incomplete")
 	end
 end
 

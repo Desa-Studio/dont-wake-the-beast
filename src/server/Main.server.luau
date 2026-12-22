@@ -1,10 +1,16 @@
 --!strict
 -- Main: the only Script of the server. Lists every module in boot order and runs the lifecycle.
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local Workspace = game:GetService("Workspace")
+
+-- First of all, before any line that can throw: a boot that stops with no ProcessReceipt would let
+-- Roblox acknowledge paid receipts by itself (decision D86). tools/arch checks that it stays here.
+local ReceiptDesk = require(ReplicatedStorage.Shared.Infra.ReceiptDesk)
+local receiptDesk = ReceiptDesk.open(MarketplaceService)
 
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
@@ -105,7 +111,7 @@ local profileStoreEvents: Context.ProfileStoreEvents = {
 	OnCriticalToggle = ProfileStore.OnCriticalToggle :: any,
 }
 
-local liveMarketplace = Marketplace.live()
+local liveMarketplace = Marketplace.live(receiptDesk)
 -- Runs what a trial purchase does later.
 local function delay(seconds: number, fn: () -> ())
 	task.delay(seconds, fn)

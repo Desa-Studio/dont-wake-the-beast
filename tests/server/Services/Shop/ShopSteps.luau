@@ -64,6 +64,13 @@ function ShopSteps.buyPass(h: Harness, session: Session, key: string): Context.A
 	return ServerHarness.act(h, session, "BuyPass", { key = key })
 end
 
+-- The player of `session` opens the prompt of the pass `key` and it closes saying it was bought. It
+-- is a word of their client: whether they own it is up to `h.marketplace:own`.
+function ShopSteps.purchasePass(h: Harness, session: Session, key: ShopTypes.PassKey)
+	assert(ShopSteps.buyPass(h, session, key).ok, "expected a prompt")
+	h.marketplace:closePrompt(session.player, key, true)
+end
+
 -- Every purchase notice the player got, in order.
 function ShopSteps.notices(h: Harness, player: Player): { ShopTypes.PurchaseNotice }
 	local found: { ShopTypes.PurchaseNotice } = {}

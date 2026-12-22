@@ -1394,6 +1394,10 @@ de «Datos y compras» de la guía.
   tenga el anterior.
 - **Regla:** un producto pagado no se vuelve a ofrecer hasta que su recibo se procesa (60 s como máximo).
   La fila de un producto no se quita de `Config.Shop` mientras exista en Roblox.
+- **Regla:** `ProcessReceipt` queda puesto en la primera línea útil de `Main`, antes de todo lo que puede
+  lanzar (`Infra/ReceiptDesk`, que no requiere nada), y responde que no hasta que `Shop` atiende. Sin él,
+  Roblox da por cerrados los recibos por su cuenta y no vuelven (documentación, 2026-12-22): un arranque
+  cortado por un `Config` roto perdería compras pagadas. Lo vigila `tools/arch`.
 - **Coste si es un error:** cada regla es una rama de `Shop/Receipts` o `Shop/Grants`.
 
 ## D87 · Los pases se leen vivos y también cuentan para la ausencia
@@ -1403,12 +1407,22 @@ de la guía; cambia «exigen `Owned`» de la ficha de R001-T076.
 
 - **Regla:** vale `Active` de `GetPassOwnershipAsync`, que incluye a quien está en una prueba gratuita:
   Roblox pide darle lo mismo que a un comprador, y aquí ningún beneficio de un pase se guarda. Se lee
-  al entrar, al comprar y cada 60 s; si una lectura falla, sigue lo último que se supo. Un pase recién
-  comprado aguanta 5 min una lectura que diga que no.
+  al entrar, al cerrarse su aviso y cada 60 s; si una lectura falla, sigue lo último que se supo.
+- **Regla (corregida tras la revisión de R001-T076):** el cierre del aviso es una pista, nunca una prueba.
+  Lo manda el cliente, y uno modificado puede decir que compró. Antes ese cierre daba el pase 5 min, con o sin
+  aviso abierto, y cada repetición los renovaba: el pase gratis para siempre. Ahora se ignora el cierre de lo
+  que no es el aviso abierto; el que vale pide la lectura en el acto y presta el pase 60 s, una sola vez: si el
+  préstamo acaba sin que Roblox lo confirme, no hay otro hasta que una lectura diga que sí.
+- **Por qué 60 s:** la documentación dice que la caché de `UserOwnsGamePassAsync` se pone al día al dispararse
+  ese evento, y que `Active` coincide con ella; de `GetPassOwnershipAsync` no dice nada propio. Lo normal es
+  que la primera lectura ya diga que sí; el préstamo cubre un retraso, leyendo cada 10 s. Quien pagó y
+  tarda más recupera el pase en la siguiente lectura.
 - **Regla:** los factores se multiplican: `2x Coins` × `VIP` (×2,2), y escalera × `VIP` en la
   caminadora. `Auto Collect` cobra cada 3 s.
-- **Regla:** si el pase se lee después de abrir el corral, lo producido en la ausencia se completa al
-  saberlo, una sola vez y solo por la diferencia con el factor que ya se pagó.
+- **Regla:** si un pase se lee después de abrir el corral, lo producido en la ausencia se completa al
+  saberlo, solo por la diferencia con lo que ya se pagó y sin esperar a los demás pases. Cuentan los que el
+  jugador ya tenía al entrar, según su primera lectura: uno comprado después no dobla la ausencia. Si sale
+  antes de que se lean todos, lo que falte se pierde y se cuenta en el registro (`absence_incomplete`).
 - **Coste si es un error:** pasar a `Owned` es una palabra en `Infra/Marketplace.luau`.
 
 ## D88 · Precios de partida en Robux y paquetes que crecen con el corral
