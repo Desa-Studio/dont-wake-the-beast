@@ -36,7 +36,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   11.500 a 76.000). Las parcelas siguen en gris liso. Los sonidos del carro van en R001-T091.
 - **Tutorial de seis pasos, en el servidor** (R001-T079). Jugado con dos perfiles nuevos: el recorrido entero lleva unos
   2 min 20 s y nadie se atasca. Revisado y aprobado. Sus flechas y textos en pantalla van en R001-T108.
-- **Panel de la tienda** (R001-T082). Todos los estados vistos en teléfono, tableta y PC (39 capturas). Revisado y
+- **Panel de la tienda** (R001-T082). Todos los estados vistos en teléfono, tableta y PC (61 capturas), también
+  `Confirming…` y `Loading…`, estos con datos preparados: con Roblox de verdad no se han visto. Revisado y
   aprobado. Sin probar con precios reales ni en un teléfono de verdad.
 - **Dibujo de las bestias** (R001-T114): sin "Zzz", con tres tamaños, contorno blanco sin teñir (D110) y ojos ámbar.
   Revisado y aprobado. Los tamaños aún no salen en el juego: faltan las reglas del servidor (R001-T111).
@@ -160,5 +161,5 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Siguiente paso
 
-Terminar la tienda y sus botones (R001-T076, R001-T077, R001-T108), jugar el cierre del sprint 6 (R001-T084) y seguir con
+Terminar de jugar el cierre del sprint 6 (R001-T084) y seguir con
 el sprint 7. Última puerta completa de la rama: 1.738 pruebas en verde.
