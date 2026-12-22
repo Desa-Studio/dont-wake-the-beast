@@ -8,10 +8,14 @@ from typing import Sequence
 from PIL import Image, ImageDraw, ImageFont
 
 VIEWS = ("front", "three_quarter", "left", "back", "right", "top")
+# The third row, of a creature with a sleeping body.
+ASLEEP_VIEWS = ("asleep_three_quarter", "asleep_side", "asleep_top")
 # What the user reads under each view.
 CAPTIONS = {
     "front": "Frente", "three_quarter": "Tres cuartos", "left": "Lado izquierdo",
     "back": "Atrás", "right": "Lado derecho", "top": "Desde arriba",
+    "asleep_three_quarter": "Dormida · tres cuartos", "asleep_side": "Dormida · de lado",
+    "asleep_top": "Dormida · desde arriba",
 }  # fmt: skip
 GAP = 12
 TITLE, LINE, CAPTION = 40, 22, 24
@@ -54,9 +58,13 @@ def cell_centre(index: int, cell: int, lines: int = 2) -> tuple[int, int]:
 
 
 def compose(views: dict[str, Image.Image], title: str, lines: Sequence[str]) -> Image.Image:
-    """One image with the six views, each with its name, under the title and the lines."""
+    """One image with the six views, each with its name, under the title and the lines.
+
+    And a third row with the creature asleep, when `views` brings it.
+    """
+    names = VIEWS + (ASLEEP_VIEWS if any(name in views for name in ASLEEP_VIEWS) else ())
     cell = views[VIEWS[0]].width
-    rows = (len(VIEWS) + COLUMNS - 1) // COLUMNS
+    rows = (len(names) + COLUMNS - 1) // COLUMNS
     made = Image.new(
         "RGB",
         (COLUMNS * cell + (COLUMNS + 1) * GAP, header_height(len(lines)) + rows * (cell + CAPTION + GAP)),
@@ -67,7 +75,7 @@ def compose(views: dict[str, Image.Image], title: str, lines: Sequence[str]) -> 
     small = font(17)
     for number, line in enumerate(lines):
         draw.text((GAP, GAP + TITLE + number * LINE), line, fill=INK, font=small)
-    for index, name in enumerate(VIEWS):
+    for index, name in enumerate(names):
         x, y = _corner(index, cell, len(lines))
         made.paste(views[name].convert("RGB"), (x, y))
         draw.text((x + 2, y + cell + 3), CAPTIONS[name], fill=INK, font=small)

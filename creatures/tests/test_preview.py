@@ -1,13 +1,14 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
 import numpy as np
 from PIL import Image
 
-from gen import blender, clips, mesh, pipeline, preview, reduce
+from gen import asleep, blender, clips, mesh, pipeline, preview, reduce, sheet
 from tests.test_blender import blender_available
 
 from .helpers import ASLEEP, VALID, as_mesh, fake_reduce, glowing, quadruped
@@ -88,24 +89,6 @@ class Shots(unittest.TestCase):
         self.assertFalse(turn["figure"])
         self.assertTrue(job["shots"][0]["figure"])
 
-    def test_a_creature_without_a_clip_to_sleep_turns_in_the_posture_it_rises_from(self):
-        # For now: it sleeps as one mesh, which these pictures do not show yet.
-        eyes = '\n[[bone]]\nname = "Eyes"\nparent = "Head"\npivot = [0.0, 1.4, -1.6]\n'
-        eye = (
-            '\n[[volume]]\nname = "eye"\nbone = "Eyes"\nshape = "box"\na = [0.0, 1.4, -1.7]\n'
-            'radii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'
-        )
-        for text, hidden in ((ASLEEP, []), (ASLEEP + eyes + eye, ["Eyes"])):
-            built = pipeline.build(quadruped(text))
-            with tempfile.TemporaryDirectory() as tmp:
-                job = preview.job(built, fake_reduce(built), Path(tmp), grey=False, size=96)
-            shots = {Path(shot["out"]).stem: shot for shot in job["shots"]}
-            self.assertEqual(shots["turn_00"]["hidden"], hidden)
-            self.assertEqual(shots["turn_00"]["pose"], shots["clip_Awake_000"]["pose"])
-            self.assertNotEqual(shots["turn_00"]["pose"], shots["view_front"]["pose"])
-            named = {name.split("_")[1] for name in shots if name.startswith("clip_")}
-            self.assertEqual(named, {"Awake", "Idle", "Walk", "Run"})
-
     def test_the_turn_and_the_clips_stand_on_a_ground_and_the_views_do_not(self):
         built = pipeline.build(quadruped())
         with tempfile.TemporaryDirectory() as tmp:
@@ -180,6 +163,192 @@ class Shots(unittest.TestCase):
         shot, pivots = portrait(on_body)
         np.testing.assert_allclose(shot["target"], pivots["Head"], atol=1e-5)
         self.assertAlmostEqual(shot["half"], 0.75, places=5)
+
+
+def shots_of(built: pipeline.Build, made: reduce.Reduced, grey: bool = False) -> dict[str, dict]:
+    """The shots of a job by the name of their file."""
+    with tempfile.TemporaryDirectory() as tmp:
+        job = preview.job(built, made, Path(tmp), grey=grey, size=96)
+    return {Path(shot["out"]).stem: shot for shot in job["shots"]}
+
+
+def matrix(shot: dict, piece: str) -> np.ndarray:
+    return np.asarray(shot["pose"][piece]).reshape(4, 4)
+
+
+class Asleep(unittest.TestCase):
+    """The pictures of a creature with a sleeping body. This one has a horn that glows on its head."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.built = pipeline.build(quadruped(glowing(text=ASLEEP)))
+        cls.made = fake_reduce(cls.built)
+        cls.shots = shots_of(cls.built, cls.made)
+        cls.pieces = [piece.name for piece in cls.built.pieces]
+        cls.lying = [asleep.BODY, asleep.GLOW]
+
+    def shown(self, shot: dict) -> list[str]:
+        """The pieces a shot shows. Blender wants the matrix of every one, shown or not."""
+        self.assertEqual(sorted(shot["pose"]), sorted(self.pieces + self.lying))
+        return [name for name in shot["pose"] if name not in shot["hidden"]]
+
+    def box(self) -> tuple[np.ndarray, np.ndarray]:
+        corners = np.concatenate([self.made.sleep_body.positions, self.made.sleep_glow.positions])
+        return corners.min(axis=0), corners.max(axis=0)
+
+    def test_the_sleeping_body_is_painted_as_two_more_pieces(self):
+        painter = handed_to_blender(self.built, self.made)
+        self.assertEqual([str(name) for name in painter.arrays["names"]], self.pieces + ["SleepBody", "SleepGlow"])
+        for name, built in (("SleepBody", self.made.sleep_body), ("SleepGlow", self.made.sleep_glow)):
+            for field in ("positions", "colors", "triangles"):
+                np.testing.assert_array_equal(painter.arrays[f"{name}/{field}"], getattr(built, field), f"{name}/{field}")
+        self.assertEqual(painter.job["glow"], ["Spark", "SleepGlow"])
+
+    def test_a_sleeping_body_that_does_not_glow_is_one_more_piece(self):
+        built = pipeline.build(quadruped(ASLEEP))
+        painter = handed_to_blender(built, fake_reduce(built))
+        self.assertEqual([str(name) for name in painter.arrays["names"]][-1], "SleepBody")
+        self.assertEqual(painter.job["glow"], [])
+
+    def test_the_job_has_three_views_of_the_creature_asleep(self):
+        low, high = self.box()
+        for name in sheet.ASLEEP_VIEWS:
+            shot = self.shots[f"view_{name}"]
+            self.assertEqual(self.shown(shot), self.lying, name)
+            for piece in self.lying:
+                np.testing.assert_array_equal(matrix(shot, piece), np.eye(4))
+            np.testing.assert_allclose(shot["target"], (low + high) / 2.0, atol=1e-5)
+            # All of it is in the picture, and so is the ground it lies on, from every side.
+            reach = float(np.hypot(*(high - low)[[0, 2]])) / 2.0
+            self.assertGreater(shot["ground"], reach)
+            self.assertGreater(shot["half"], shot["ground"])
+            self.assertFalse(shot["figure"])
+            self.assertIsNone(shot["bubble"])
+        angles = [(self.shots[f"view_{name}"]["yaw"], self.shots[f"view_{name}"]["pitch"]) for name in sheet.ASLEEP_VIEWS]
+        self.assertEqual(angles, [(35.0, 20.0), (90.0, 10.0), (0.0, 89.0)])
+        # Lying on its other side, its legs are on the other side too.
+        other = pipeline.build(quadruped(ASLEEP.replace('side = "left"', 'side = "right"')))
+        self.assertEqual(shots_of(other, fake_reduce(other), grey=True)["view_asleep_side"]["yaw"], 270.0)
+
+    def test_the_standing_views_hide_the_sleeping_body(self):
+        for name in [*(f"view_{view}" for view in sheet.VIEWS), "portrait"]:
+            self.assertEqual(self.shown(self.shots[name]), self.pieces, name)
+
+    def test_the_turn_shows_the_sleeping_body_and_no_piece(self):
+        turn = [shot for name, shot in self.shots.items() if name.startswith("turn_")]
+        self.assertEqual(len(turn), preview.TURN_STEPS)
+        for shot in turn:
+            self.assertEqual(self.shown(shot), self.lying)
+            np.testing.assert_array_equal(matrix(shot, asleep.BODY), np.eye(4))
+            self.assertEqual(shot["target"], self.shots["view_asleep_top"]["target"])
+            self.assertGreater(shot["ground"], 0.0)
+
+    def test_sleep_and_stir_are_the_breath(self):
+        for name, keys in (("Sleep", 60), ("Stir", 24)):
+            shots = [shot for stem, shot in self.shots.items() if stem.startswith(f"clip_{name}_")]
+            self.assertEqual(len(shots), keys, name)
+            for shot in shots:
+                self.assertEqual(self.shown(shot), self.lying)
+                self.assertEqual(shot["pose"][asleep.BODY], shot["pose"][asleep.GLOW])
+        np.testing.assert_allclose(matrix(self.shots["clip_Sleep_000"], asleep.BODY), np.eye(4))
+        # 1.6 s in, at the top of the breath.
+        top = matrix(self.shots["clip_Sleep_024"], asleep.BODY)
+        np.testing.assert_allclose(np.diag(top), [1.015, 1.025, 1.015, 1.0])
+        # It grows about the middle of the box of the body, on the ground, as the game does it.
+        body = self.made.sleep_body.positions
+        middle = (body.min(axis=0) + body.max(axis=0)) / 2.0
+        about = np.array([middle[0], 0.0, middle[2], 1.0])
+        np.testing.assert_allclose(top @ about, about, atol=1e-6)
+        self.assertAlmostEqual((top @ [3.0, 0.0, -2.0, 1.0])[1], 0.0)
+
+    def test_the_bubble_grows_at_the_sleeping_snout(self):
+        breath = self.built.breaths["Sleep"]
+        for key in (0, 12, 24):
+            self.assertIsNone(self.shots[f"clip_Sleep_{key:03d}"]["bubble"], "it breathes in")
+        shot = self.shots["clip_Sleep_040"]
+        radius = clips.snore(breath, 40 / clips.FPS)
+        self.assertGreater(radius, 0.0)
+        x, y, z = (matrix(shot, asleep.BODY) @ np.append(self.built.lying.snout, 1.0))[:3]
+        np.testing.assert_allclose(shot["bubble"], [x, y + 0.6 * radius, z, radius])
+        # Which is not where the pieces have it as they start to rise.
+        bone, at = self.built.fiche.points["snout"]
+        rising = clips.pose_at(self.built.fiche, self.built.clips["Awake"], 0.0)[bone] @ np.append(at, 1.0)
+        self.assertGreater(float(np.linalg.norm(rising[:3] - [x, y, z])), 0.1)
+        self.assertTrue(all(shot["bubble"] is None for name, shot in self.shots.items() if name.startswith("clip_Stir_")))
+
+    def test_awake_shows_the_swap(self):
+        shots = [self.shots[name] for name in sorted(self.shots) if name.startswith("clip_Awake_")]
+        self.assertEqual(preview.SWAP_KEYS, 8)
+        self.assertEqual(len(shots), 8 + 16)
+        for shot in shots[:8]:
+            self.assertEqual(self.shown(shot), self.lying)
+            np.testing.assert_array_equal(matrix(shot, asleep.BODY), np.eye(4))
+        for key, shot in enumerate(shots[8:]):
+            self.assertEqual(self.shown(shot), self.pieces)
+            bones = clips.pose_at(self.built.fiche, self.built.clips["Awake"], key / clips.FPS)
+            pivot = self.built.pieces[0].pivot
+            np.testing.assert_allclose(matrix(shot, "Body")[:3, 3], (bones["Body"] @ np.append(pivot, 1.0))[:3])
+        # One camera for all of it: what moves in the picture is the creature.
+        for field in ("yaw", "pitch", "target", "half", "ground"):
+            self.assertEqual(len({str(shot[field]) for shot in shots}), 1, field)
+
+    def test_a_silhouette_has_the_sleeping_row_too(self):
+        grey = shots_of(self.built, self.made, grey=True)
+        self.assertEqual(
+            sorted({name.split("_")[0] for name in grey}), ["turn", "view"], "neither clips nor a portrait"
+        )  # fmt: skip
+        for name in [*(f"view_{view}" for view in sheet.ASLEEP_VIEWS), "turn_00"]:
+            self.assertEqual({**grey[name], "out": ""}, {**self.shots[name], "out": ""}, name)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(blender, "run", side_effect=Painter()):
+            made = preview.render(self.built, self.made, Path(tmp), grey=True, size=16)
+            self.assertEqual(sorted(path.name for path in Path(tmp).iterdir()), ["sheet.png", "turn.gif"])
+            self.assertEqual(made.clips, {})
+            with Image.open(made.sheet) as image:
+                self.assertEqual(image.height, sheet.header_height(3) + 3 * (16 + sheet.CAPTION + sheet.GAP))
+
+    def test_a_colour_preview_has_a_gif_for_every_breath_and_every_clip(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(blender, "run", side_effect=Painter()):
+            with mock.patch.object(preview.sheet, "gif", wraps=sheet.gif) as gif:
+                made = preview.render(self.built, self.made, Path(tmp), size=16)
+            self.assertTrue(all(path.is_file() for path in made.clips.values()))
+        frames = {call.args[1].stem: len(call.args[0]) for call in gif.call_args_list}
+        self.assertEqual(
+            frames, {"turn": 24, "Sleep": 60, "Stir": 24, "Awake": 24, "Idle": 45, "Walk": 15, "Run": 9}
+        )  # fmt: skip
+        self.assertEqual(list(made.clips), ["Sleep", "Stir", "Awake", "Idle", "Walk", "Run"])
+
+    def test_the_sheet_says_what_it_copies_and_its_footprint(self):
+        lying = replace(self.built.lying, footprint=(3.1, 5.4801))
+        built = replace(self.built, lying=lying)
+        made = replace(self.made, sleep_body=triangles(2500), sleep_glow=triangles(498))
+        lines = preview.header(built, made)
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(
+            lines[2],
+            "Dormida: A dog asleep on its belly, its hands stretched forward"
+            " · huella 3.1 × 5.5 studs · 2.998 triángulos",
+        )
+
+    def test_a_creature_without_a_sleeping_body_is_painted_as_before(self):
+        built = pipeline.build(quadruped(glowing()))
+        made = fake_reduce(built)
+        shots = shots_of(built, made)
+        pieces = [piece.name for piece in built.pieces]
+        names = [f"view_{view}" for view in sheet.VIEWS] + [f"turn_{step:02d}" for step in range(24)]
+        for name, keys in (("Sleep", 60), ("Stir", 18), ("Awake", 16), ("Idle", 45), ("Walk", 15), ("Run", 9)):
+            names += [f"clip_{name}_{key:03d}" for key in range(keys)]
+        self.assertEqual(list(shots), [*names, "portrait"])
+        for name, shot in shots.items():
+            self.assertEqual(list(shot["pose"]), pieces, name)
+            self.assertEqual(shot["hidden"], [], name)
+        # The turn and every clip frame the creature standing, from the same place.
+        framed = {str((shots[name]["target"], shots[name]["half"], shots[name]["ground"])) for name in names[6:]}
+        self.assertEqual(len(framed), 1)
+        self.assertEqual(shots["turn_00"]["target"], shots["view_three_quarter"]["target"])
+        self.assertEqual(shots["turn_00"]["half"], shots["view_three_quarter"]["half"])
+        self.assertEqual(shots["turn_00"]["pose"], shots["clip_Sleep_000"]["pose"])
+        self.assertEqual([str(name) for name in preview.pack(made)["names"]], pieces)
+        self.assertEqual(len(preview.header(built, made)), 2)
 
 
 class Handed(unittest.TestCase):

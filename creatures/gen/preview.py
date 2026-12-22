@@ -1,5 +1,8 @@
 """The pictures a creature is judged by: the sheet, the full turn, a GIF per clip and a portrait.
 
+A creature with a sleeping body is painted asleep as that body: in a row of the sheet of its own, in
+the turn, and in Sleep and Stir, which are its breath.
+
 Blender paints every frame in one run (bpy_preview.py), from the reduced meshes of the creature;
 this module says which frames, and puts them together.
 """
@@ -15,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from . import blender, clips, mesh, sheet
+from . import asleep, blender, clips, mesh, sheet
 from .pipeline import Build
 from .reduce import Reduced
 
@@ -33,7 +36,14 @@ VIEW_ANGLES = {
 # The views that show a character beside the creature, for scale. The rest frame the creature
 # closely, so that its shape fills the picture.
 FIGURE_VIEWS = ("front", "left")
+# The views of the creature asleep. The one from the side looks at the side its legs are on, which
+# is the other one from the side it lies on.
+ASLEEP_ANGLES = {"asleep_three_quarter": (35.0, 20.0), "asleep_top": (0.0, 89.0)}
+ASLEEP_SIDE_ANGLES = {"left": (90.0, 10.0), "right": (270.0, 10.0)}
 CLIP_ANGLE = (35.0, 18.0)
+# Awake.gif opens with the sleeping body, still, for so many keys: then its pieces take its place
+# in one frame, as in the game.
+SWAP_KEYS = 8
 PORTRAIT_ANGLE = (30.0, 8.0)
 PORTRAIT_SIZE = 512
 FRAMES = "_frames"
@@ -71,6 +81,31 @@ def _box(build: Build) -> tuple[np.ndarray, np.ndarray]:
     return (low + high) / 2.0, (high - low) / 2.0
 
 
+def _around(half: np.ndarray) -> float:
+    """Half the side of a picture that holds a box of these half sizes from wherever it is seen."""
+    return max(float(np.hypot(half[0], half[2])), float(half[1])) + 0.6
+
+
+def _sleeping(reduced: Reduced) -> dict[str, mesh.Mesh]:
+    """The sleeping body and its glow by the names they are painted under; only those there are."""
+    found = {asleep.BODY: reduced.sleep_body, asleep.GLOW: reduced.sleep_glow}
+    return {name: built for name, built in found.items() if built is not None}
+
+
+def _corners(positions: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The low and high corners of the box of some points."""
+    return positions.min(axis=0).astype(np.float64), positions.max(axis=0).astype(np.float64)
+
+
+def _grown(breath: clips.Breath, seconds: float, about: np.ndarray) -> np.ndarray:
+    """The matrix of a sleeping body at `seconds` into a breath: resized about a point of the ground."""
+    share = clips.swell(breath, seconds)
+    wider, taller = 1.0 + breath.wider * share, 1.0 + breath.taller * share
+    matrix = np.diag([wider, taller, wider, 1.0])
+    matrix[:3, 3] = about - matrix[:3, :3] @ about
+    return matrix
+
+
 def _face(build: Build, reduced: Reduced) -> tuple[np.ndarray, np.ndarray]:
     """The low and high corners, in studs, of what a portrait shows of the standing creature.
 
@@ -95,13 +130,19 @@ def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> 
     """What Blender has to paint: every shot with its camera, its pose and its file."""
     fiche = build.fiche
     middle, half = _box(build)
-    if build.lying is None:
-        lying, hidden = build.clips["Sleep"], build.clips["Sleep"].hidden
-    else:
-        # The sleeping body is not painted yet: in its place, the posture its pieces rise from.
-        lying, hidden = build.clips["Awake"], tuple(piece.name for piece in build.pieces if piece.name == clips.EYES)
-    asleep = _piece_matrices(build, clips.pose_at(fiche, lying, 0.0))
-    standing = _piece_matrices(build, clips.pose_at(fiche, build.clips["Idle"], 0.0))
+    pieces = [piece.name for piece in build.pieces]
+    # The sleeping body and its glow are two more pieces, and no shot shows both them and the rest.
+    # Every shot says where each one is, the ones it hides too: bpy_preview.py places them all.
+    sleeping = _sleeping(reduced)
+
+    def awake(bones: dict[str, np.ndarray]) -> dict[str, list[float]]:
+        return _piece_matrices(build, bones) | {name: np.eye(4).reshape(-1).tolist() for name in sleeping}
+
+    standing = awake(clips.pose_at(fiche, build.clips["Idle"], 0.0))
+
+    def lying(matrix: np.ndarray) -> dict[str, list[float]]:
+        return standing | {name: matrix.reshape(-1).tolist() for name in sleeping}
+
     shots = []
 
     def shot(name, angle, pose, hidden, target, reach, figure=None, bubble=None, pixels=size, ground=0.0):
@@ -116,55 +157,95 @@ def job(build: Build, reduced: Reduced, frames: Path, grey: bool, size: int) -> 
 
     # The six views: standing, awake. Two of them with a character beside it for scale.
     tall = max(2.0 * half[1], FIGURE_HEIGHT)
-    around = max(float(np.hypot(half[0], half[2])), half[1]) + 0.6
+    around = _around(half)
     close = max(half[0], half[1], half[2]) + 0.5
     for name in sheet.VIEWS:
         angle = VIEW_ANGLES[name]
         if name not in FIGURE_VIEWS:
-            shot(f"view_{name}", angle, standing, (), middle, around if name == "three_quarter" else close)
+            shot(f"view_{name}", angle, standing, sleeping, middle, around if name == "three_quarter" else close)
             continue
         right = _right(angle[0])
         along = abs(right[0]) * half[0] + abs(right[2]) * half[2]
         figure = np.array([middle[0], 0.0, middle[2]]) + right * (along + 0.6 + FIGURE_HALF_WIDTH)
         target = np.array([middle[0], tall / 2.0, middle[2]]) + right * 1.9
         reach = max(half[0], half[2], tall / 2.0) + 2.8
-        shot(f"view_{name}", angle, standing, (), target, reach, figure=figure)
+        shot(f"view_{name}", angle, standing, sleeping, target, reach, figure=figure)
 
-    # The full turn: asleep, as it is met in the game.
+    # Asleep, and what the full turn shows, which is how it is met in the game.
+    if sleeping:
+        # As one body: three views more, framed by its own box, with the ground it lies on.
+        lies_low, lies_high = _corners(np.concatenate([built.positions for built in sleeping.values()]))
+        lies, lies_around = (lies_low + lies_high) / 2.0, _around((lies_high - lies_low) / 2.0)
+        # The ground passes the box, and ends inside the picture.
+        lies_ground = lies_around - 0.2
+        still = lying(np.eye(4))
+        angles = {**ASLEEP_ANGLES, "asleep_side": ASLEEP_SIDE_ANGLES[fiche.asleep.side]}
+        for name in sheet.ASLEEP_VIEWS:
+            shot(f"view_{name}", angles[name], still, pieces, lies, lies_around, ground=lies_ground)
+        turned, turn_ground = (still, pieces, lies, lies_around), lies_ground
+    else:
+        sleep = build.clips["Sleep"]
+        turned = (awake(clips.pose_at(fiche, sleep, 0.0)), sleep.hidden, middle, around)
+        turn_ground = 0.8 * around
     for step in range(TURN_STEPS):
-        shot(f"turn_{step:02d}", (360.0 * step / TURN_STEPS, 15.0), asleep, hidden, middle, around,
-             ground=0.8 * around)  # fmt: skip
+        shot(f"turn_{step:02d}", (360.0 * step / TURN_STEPS, 15.0), *turned, ground=turn_ground)
+
+    def blown(at: np.ndarray, radius: float) -> list[float] | None:
+        """The snore bubble at a snout, or none while it has no size."""
+        return [float(at[0]), float(at[1] + 0.6 * radius), float(at[2]), radius] if radius > 0 else None
 
     if not grey:
+        # A breath: the body grows about the middle of its box, on the ground, and its glow with it.
+        for name, breath in build.breaths.items():
+            about = np.mean(_corners(reduced.sleep_body.positions), axis=0) * (1.0, 0.0, 1.0)
+            for key in range(round(breath.seconds * clips.FPS)):
+                seconds = key / clips.FPS
+                grown = _grown(breath, seconds, about)
+                bubble = None
+                if build.lying.snout is not None:
+                    bubble = blown(grown @ np.append(build.lying.snout, 1.0), clips.snore(breath, seconds))
+                shot(f"clip_{name}_{key:03d}", CLIP_ANGLE, lying(grown), pieces, lies, lies_around,
+                     bubble=bubble, ground=lies_ground)  # fmt: skip
+
         snout = fiche.points.get("snout")
         for name, clip in build.clips.items():
+            target, reach, ground, first = middle, around, 0.8 * around, 0
+            if sleeping and name == "Awake":
+                # The change of one for the other, from one place that frames both.
+                low, high = np.minimum(lies_low, middle - half), np.maximum(lies_high, middle + half)
+                target, reach, first = (low + high) / 2.0, _around((high - low) / 2.0), SWAP_KEYS
+                ground = reach - 0.2
+                for key in range(SWAP_KEYS):
+                    shot(f"clip_{name}_{key:03d}", CLIP_ANGLE, still, pieces, target, reach, ground=ground)
             keys = round(clip.seconds * clips.FPS) + (0 if clip.loop else 1)
             for key in range(keys):
                 bones = clips.pose_at(fiche, clip, key / clips.FPS)
                 bubble = None
-                if clip.bubble is not None and snout is not None and clip.bubble[key] > 0:
-                    radius = float(clip.bubble[key])
-                    at = bones[snout[0]] @ np.append(np.asarray(snout[1]), 1.0)
-                    bubble = [float(at[0]), float(at[1] + 0.6 * radius), float(at[2]), radius]
-                shot(f"clip_{name}_{key:03d}", CLIP_ANGLE, _piece_matrices(build, bones), clip.hidden,
-                     middle, around, bubble=bubble, ground=0.8 * around)  # fmt: skip
+                if clip.bubble is not None and snout is not None:
+                    bubble = blown(bones[snout[0]] @ np.append(np.asarray(snout[1]), 1.0), float(clip.bubble[key]))
+                shot(f"clip_{name}_{first + key:03d}", CLIP_ANGLE, awake(bones), (*clip.hidden, *sleeping),
+                     target, reach, bubble=bubble, ground=ground)  # fmt: skip
         low, high = _face(build, reduced)
-        shot("portrait", PORTRAIT_ANGLE, standing, (), (low + high) / 2.0, float((high - low).max()) * 0.75,
+        shot("portrait", PORTRAIT_ANGLE, standing, sleeping, (low + high) / 2.0, float((high - low).max()) * 0.75,
              pixels=PORTRAIT_SIZE)  # fmt: skip
 
     return {
         "npz": str(frames / "pieces.npz"),
         "grey": grey,
-        "glow": [piece.name for piece in build.pieces if piece.glow],
+        "glow": [piece.name for piece in build.pieces if piece.glow] + [asleep.GLOW] * (asleep.GLOW in sleeping),
         "figure_height": FIGURE_HEIGHT,
         "shots": shots,
     }
 
 
 def pack(reduced: Reduced) -> dict[str, np.ndarray]:
-    """The near pieces as bpy_preview.py reads them: their points, triangles and colours."""
-    arrays: dict[str, np.ndarray] = {"names": np.asarray(list(reduced.pieces))}
-    for name, built in reduced.pieces.items():
+    """The near meshes as bpy_preview.py reads them: their points, triangles and colours.
+
+    The pieces, and with them the sleeping body and its glow.
+    """
+    meshes = reduced.pieces | _sleeping(reduced)
+    arrays: dict[str, np.ndarray] = {"names": np.asarray(list(meshes))}
+    for name, built in meshes.items():
         arrays[f"{name}/positions"] = built.positions
         arrays[f"{name}/colors"] = built.colors
         arrays[f"{name}/triangles"] = built.triangles
@@ -177,16 +258,26 @@ def _thousands(count: int) -> str:
 
 
 def header(build: Build, reduced: Reduced) -> list[str]:
-    """The lines under the title of a sheet: how big the creature is, and what it is made of."""
+    """The lines under the title of a sheet: how big the creature is, and what it is made of.
+
+    With a sleeping body, also what its posture copies, how much ground it takes and its triangles.
+    """
     fiche = build.fiche
     near = sum(mesh.triangle_count(built) for built in reduced.pieces.values())
     far = max(mesh.triangle_count(whole) for whole in (reduced.far_sleep, reduced.far_stand))
-    return [
+    lines = [
         f"{fiche.size[0]:g} × {fiche.size[1]:g} × {fiche.size[2]:g} studs (ancho × alto × largo)"
         " · la figura es un personaje, para la escala",
         f"{_thousands(near)} de {_thousands(fiche.triangles)} triángulos de cerca · {_thousands(far)} de lejos"
         f" · {len(reduced.pieces)} piezas · {len(build.grid.palette)} colores",
     ]
+    if build.lying is not None:
+        wide, long = build.lying.footprint
+        lying = sum(mesh.triangle_count(built) for built in _sleeping(reduced).values())
+        lines.append(
+            f"Dormida: {fiche.asleep.copies} · huella {wide:.1f} × {long:.1f} studs · {_thousands(lying)} triángulos"
+        )
+    return lines
 
 
 def render(
@@ -219,7 +310,8 @@ def render(
         heading = (title or build.fiche.name) + (" · silueta" if grey else "")
         sheet_path = outdir / "sheet.png"
         made.append(sheet_path)
-        views = {name: frame(f"view_{name}") for name in sheet.VIEWS}
+        painted = [path.stem for path in outputs]
+        views = {name.removeprefix("view_"): frame(name) for name in painted if name.startswith("view_")}
         sheet.compose(views, heading, header(build, reduced)).save(sheet_path)
         turn_path = outdir / "turn.gif"
         made.append(turn_path)
@@ -228,11 +320,11 @@ def render(
         clip_paths: dict[str, Path] = {}
         portrait = None
         if not grey:
-            for name, clip in build.clips.items():
-                keys = round(clip.seconds * clips.FPS) + (0 if clip.loop else 1)
+            for name in (*build.breaths, *build.clips):
+                keys = [key for key in painted if key.startswith(f"clip_{name}_")]
                 clip_paths[name] = outdir / f"{name}.gif"
                 made.append(clip_paths[name])
-                sheet.gif([frame(f"clip_{name}_{key:03d}") for key in range(keys)], clip_paths[name], fps=clips.FPS)
+                sheet.gif([frame(key) for key in keys], clip_paths[name], fps=clips.FPS)
             portrait = outdir / "portrait.png"
             made.append(portrait)
             frame("portrait").save(portrait)
