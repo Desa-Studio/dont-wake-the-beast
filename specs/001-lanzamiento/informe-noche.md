@@ -97,9 +97,14 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
-- **Sprint 7, primera tanda:** que un fallo no deje a nadie sin guardar (R001-T115), menú
-  `More` del teléfono y el chat que tapaba los botones (R001-T119), 
-  fallos raros del viaje (R001-T121) y balance final (R001-T089). Cada una con su agente.
+- **Parado al volver tú (22 de diciembre, 07:57).** Seis trabajos a medias, cada uno en su carpeta `.worktrees/n-<tarea>`. Nada de
+  esto está en la rama de la noche, ni revisado, ni pasó la puerta completa:
+  - Pantallas del teléfono y menú `More` (R001-T119): dos commits (botón del carro y chat) y el resto sin commit.
+  - Que un fallo no deje a nadie sin guardar (R001-T115): sin commit; la puerta completa quedó cortada.
+  - Fallos raros del viaje (R001-T121): sin commit.
+  - Mutaciones dentro del juego (R002-T021, `n-mutsrc`): sin commit.
+  - El paso atrás de las bestias al vender una (R001-T112, `n-t112`, rama `n-t112b`): sin commit.
+  - Balance final (R001-T089): recién empezado, sin commit.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
   láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
 
@@ -187,4 +192,6 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Siguiente paso
 
-Seguir con el sprint 7. Última puerta completa de la rama: 2.088 pruebas en verde.
+Retomar los seis trabajos parados, de uno en uno: terminar, puerta completa, revisión e integrar. Después, lo que queda del
+sprint 7. Los últimos commits de la rama están sin subir a GitHub y sin puerta completa: la última subida, `b6b7e8a`, la
+pasó con 2.139 pruebas.
