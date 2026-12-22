@@ -394,8 +394,11 @@ R001-T073 no empieza hasta que R001-T064 y R001-T065 estén integradas: comparte
 - [x] **Paso 3:** autorrevisión de writing-plans.
 - [x] **Paso 4: commit** `docs(001): plan detallado del sprint 6 (R001-T071)`.
 - [ ] **Paso 5:** revisión con contexto limpio, y sus correcciones.
-- [ ] **Paso 6:** subir el plan a Linear (hito `001·S6`): DESA-314 a DESA-327 y dos issues nuevas,
-  R001-T108 y R001-T109. Anotar aquí sus identificadores.
+- [x] **Paso 6:** subir el plan a Linear (hito `001·S6`), 2026-12-22, en Backlog y sin asignar: T071 =
+  DESA-314, T072 = DESA-315, T073 = DESA-316, T074 = DESA-317, T075 = DESA-318, T076 = DESA-320,
+  T077 = DESA-323, T078 = DESA-326, T079 = DESA-319, T080 = DESA-321, T081 = DESA-324, T082 =
+  DESA-322, T083 = DESA-325, T084 = DESA-327; nuevas, T108 = DESA-409 y T109 = DESA-410. DESA-314 en
+  In Progress hasta el paso 7.
 - [ ] **Paso 7:** el equipo lee el plan. **Pendiente: solo pueden hacerlo ellos.**
 
 ---

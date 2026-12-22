@@ -10,15 +10,26 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   0,42 y 0,50 ms, dentro de la vara de 0,5.
 - **Barro de Swamp** (R001-T105). Frena un 40 %, no baja el sueño. Pruebas y revisión en verde; falta
   verlo en Studio.
+- **Bestia Legendary** (R001-T067). Aparece una cada 10 a 15 minutos y un cartel dorado lo anuncia a todos.
+  Puerta completa con 1.241 pruebas, revisión en verde y cartel visto en Studio en teléfono, tableta y
+  PC. **El cartel aún no sale en el juego real:** le falta la pieza de la compra de biomas (R001-T065).
+- **Plan del sprint 6** (R001-T071): escrito y subido a Linear (DESA-314 a DESA-327, DESA-409 y DESA-410).
 
 ## A medias
 
-- Interfaz del carro, barreras y panel de biomas (R001-T064), Canyon y carros 4 y 5 (R001-T066, T068),
-  bestia Legendary (R001-T067) y plan del sprint 6 (R001-T071).
+- Interfaz del carro, barreras y panel de biomas (R001-T064); Canyon y carros 4 y 5 (R001-T066, T068).
+- Revisión del plan del sprint 6 y escritura del plan del sprint 7 (R001-T085).
 
 ## Lo que decidí por ti
 
 - **Brillo de la franja de la Snoozer a 0,7** (D130 de la spec 002): más alto se quema a amarillo.
+
+- **Precios de partida en Robux** (D88): `Speed` 99 a 1.299, `2x Coins` 299, `Auto Collect` 149, `VIP`
+  199, monedas 49 a 499, `Calm Refill` 19, `Instant Repair` 29, `Second Chance` 39. La spec no daba
+  cifras. Son números en un archivo; no hay nada a la venta.
+- **Lo que no tiene identificador de Roblox dice «Coming soon»** (D85), y **el tutorial lo mueve el
+  servidor** (D90). El resto, D86 a D94 en `decisions.md`.
+- **El cartel de la Legendary va abajo, en el centro:** arriba están las barras de sueño y los avisos.
 
 ## Fallos encontrados
 
@@ -29,6 +40,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 ## Lo que necesita algo tuyo
 
 - Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
+- Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
+- Subir un icono y un sonido propios para la Legendary: ahora usa la huella y no suena.
 
 ## Siguiente paso
 
