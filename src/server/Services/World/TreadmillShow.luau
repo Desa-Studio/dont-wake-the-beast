@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Looks = require(ReplicatedStorage.Shared.Config.TreadmillLooks)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 type Point = WorldLayout.Point
@@ -39,11 +40,13 @@ local TreadmillShow = {}
 
 local shown: { [number]: Shown } = {}
 
--- An anchored block named `name` of `size` around `position`, which nothing hits or touches.
+-- An anchored block named `name` of `size` around `position`, which nothing hits or touches and
+-- which carts go through.
 local function block(name: string, size: Vector3, position: Vector3, color: Color3): Part
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Anchored = true
+	part.CollisionGroup = WorldConfig.FurnitureGroup
 	part.CanQuery = false
 	part.CanTouch = false
 	part.TopSurface = Enum.SurfaceType.Smooth
