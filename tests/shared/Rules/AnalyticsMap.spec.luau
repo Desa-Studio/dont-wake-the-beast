@@ -1,0 +1,94 @@
+--!strict
+-- Tests for AnalyticsMap: which event each thing that happens in the game becomes (decision D91).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local AnalyticsMap = require(ReplicatedStorage.Shared.Rules.AnalyticsMap)
+local Analytics = require(ReplicatedStorage.Shared.Types.Analytics)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+type Row = { reason: Economy.CoinReason, flow: string, transaction: string, sku: string }
+
+-- The table of the plan: every reason of Wallet but `dev`.
+local ROWS: { Row } = {
+	{ reason = "collect", flow = "Source", transaction = "Gameplay", sku = "Collect" },
+	{ reason = "sell", flow = "Source", transaction = "Gameplay", sku = "SellBeast" },
+	{ reason = "purchase", flow = "Source", transaction = "IAP", sku = "CoinPack" },
+	{ reason = "upgrade", flow = "Sink", transaction = "Shop", sku = "Upgrade" },
+	{ reason = "drink", flow = "Sink", transaction = "Shop", sku = "EnergyDrink" },
+	{ reason = "biome", flow = "Sink", transaction = "Shop", sku = "Biome" },
+	{ reason = "repair", flow = "Sink", transaction = "Shop", sku = "CartRepair" },
+	{ reason = "rebirth", flow = "Sink", transaction = "Gameplay", sku = "Rebirth" },
+}
+
+-- The change of a reason as Wallet reports it: below 0 when the coins go out.
+local function deltaOf(row: Row): number
+	return if row.flow == "Sink" then -250 else 250
+end
+
+describe("AnalyticsMap.economy", function()
+	it("maps every coin reason", function()
+		for _, row in ROWS do
+			expect(AnalyticsMap.economy(row.reason, deltaOf(row), 900)).toEqual({
+				kind = "economy",
+				flow = row.flow,
+				amount = 250,
+				balance = 900,
+				transaction = row.transaction,
+				sku = row.sku,
+			})
+		end
+	end)
+
+	it("logs nothing for the coins of DevTools", function()
+		expect(AnalyticsMap.economy("dev", 10000, 10000)).toBeNil()
+	end)
+
+	it("never sends a negative amount", function()
+		for _, row in ROWS do
+			for _, delta in { -40, 40 } do
+				local event = AnalyticsMap.economy(row.reason, delta, 0)
+				assert(event and event.kind == "economy", "expected an economy event")
+				expect(event.amount).toBe(40)
+			end
+			-- A rebirth with nothing saved up moves no coin.
+			expect(AnalyticsMap.economy(row.reason, 0, 0)).toBeNil()
+		end
+	end)
+end)
+
+describe("AnalyticsMap", function()
+	it("numbers the funnel from Start to Upgrade", function()
+		local names = { "Start", "Capture", "Deliver", "Collect", "Train", "Rare", "Upgrade" }
+		for index, name in names do
+			expect(AnalyticsMap.step(index - 1)).toEqual({
+				kind = "step",
+				step = index,
+				name = name,
+			})
+		end
+		for _, done in { -1, 7 } do
+			expect(function()
+				AnalyticsMap.step(done)
+			end).toThrow("no step")
+		end
+	end)
+
+	it("sends every field as text", function()
+		local events: { Analytics.Event } = {
+			AnalyticsMap.tripEnd("lost", "Swamp"),
+			AnalyticsMap.breakout("Meadow"),
+			AnalyticsMap.rebirth(3),
+		}
+
+		expect(events).toEqual({
+			{ kind = "custom", name = "TripEnd", value = 1, fields = { "lost", "Swamp" } },
+			{ kind = "custom", name = "Breakout", value = 1, fields = { "Meadow" } },
+			{ kind = "custom", name = "Rebirth", value = 3, fields = { "3" } },
+		})
+	end)
+end)
