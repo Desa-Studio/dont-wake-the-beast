@@ -67,10 +67,11 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   revisión encontró dos formas de no pagar, en arreglo. **Decidido por mí:** lo que se salva pagando aguanta hasta casa
   (no baja de 15); antes, una Thundernap salvada lejos se volvía a perder a los 17 s, sin segunda oferta.
 - **Botón de Second Chance y las indicaciones del tutorial** (R001-T108): flecha, rastro en el suelo y una frase corta por
-  paso. Integrados; en revisión. Vistos en teléfono, tableta y PC con datos preparados, todavía sin el servidor de verdad.
+  paso. Integrados y aprobados. Al despertar la bestia se cierra el panel abierto, que tapaba la oferta. El botón del
+  mando (`R1`) solo lo cubren las pruebas: falta un mando de verdad.
 - **Cierre del sprint 5** (R001-T070). Jugado de principio a fin con teclado, ratón y toques, sin teletransportes: jugador
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
-  otro en tableta. Seis fallos arreglados (abajo), en revisión. No se puede cerrar del todo sin ti: faltan los ensayos en
+  otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
 - **Cimientos del sprint 7** (R001-T087): colección, tamaños, ajustes y perfil versión 6. La
   primera de tres entregas, con el guardado nuevo, está integrada y aprobada: ningún guardado antiguo pierde nada.
@@ -99,7 +100,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   listas de lo que pierdes y conservas al renacer. Arreglado.
 - **Una bestia dormida frenaba el carro como un ancla.** Arreglado: el carro la atraviesa; andando se la rodea.
 - **Un solo toque vendía una Legendary** con el corral lleno. Ahora pide confirmar.
-- **El carro se enganchaba** en un escalón entre dos parcelas, y la pila de monedas tapaba su número. Arreglado.
+- **El carro se enganchaba** en los escalones de la plaza, y al morir reaparecía dentro de tu caminadora. Arreglado.
+- **La pila de monedas tapaba su número,** y el botón de confirmar un renacimiento caía fuera de un teléfono bajo.
+  Arreglado. Un doble toque ya no vende bestias ni confirma un renacimiento.
 - **Sin arreglar todavía** (repartido en el plan del sprint 7):
   - El chat de Roblox se escribe encima de los botones de la izquierda.
   - En teléfono, `Park cart` está donde descansa el pulgar izquierdo y corta el movimiento.
