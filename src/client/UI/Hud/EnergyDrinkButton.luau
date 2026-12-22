@@ -2,7 +2,8 @@
 -- EnergyDrinkButton: the button that buys an Energy Drink, under the Speed counter. It shows near
 -- the player's own treadmill, while they train and while a drink runs. Its caption says Energy
 -- Drink, or the time the drink has left, which pulses; the glossy button below says the price at
--- the player's treadmill level and greys out while they cannot pay it.
+-- the player's treadmill level and greys out while they cannot pay it. On a phone, away from the
+-- treadmill, only the time shows: the button would sit right over Capture.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -15,6 +16,7 @@ local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
 local SpeedCounter = require(script.Parent.SpeedCounter)
 local TreadmillPrompt = require(script.Parent.TreadmillPrompt)
 
@@ -71,15 +73,16 @@ local function build(trove: Packages.Trove, onBuy: () -> ()): View
 	return { root = root, caption = caption, captionScale = captionScale, button = button }
 end
 
--- Writes the screen for the progress, the balance and where the character stands at `now`.
-local function refresh(view: View, ctx: ClientContext, now: number)
+-- Writes the screen for the progress, the balance and where the character stands at `now`, on a
+-- phone's layer or on a bigger one.
+local function refresh(view: View, ctx: ClientContext, now: number, compact: boolean)
 	local progress = ctx.ProgressControls
 	local drinkUntil = progress.drinkUntil()
 	local left = if drinkUntil then drinkUntil - now else 0
 	local drinking = left > 0
-	view.root.Visible = drinking
-		or progress.training() ~= nil
-		or TreadmillPrompt.nearOwnTreadmill(ctx)
+	local atTreadmill = progress.training() ~= nil or TreadmillPrompt.nearOwnTreadmill(ctx)
+	view.root.Visible = drinking or atTreadmill
+	view.button.instance.Visible = atTreadmill or not compact
 	view.caption.setText(if drinking then timeLeft(left) else CAPTION)
 	Pulse.toggle(view, view.captionScale, drinking and view.root.Visible)
 	local price = TreadmillRules.drinkPrice(progress.rebirths())
@@ -99,7 +102,7 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 	end)
 	local serverTime = ctx.deps.serverTime
 	local function look()
-		refresh(view, ctx, if serverTime then serverTime() else 0)
+		refresh(view, ctx, if serverTime then serverTime() else 0, HudLayout.isCompact(parent))
 	end
 	trove:Connect(progress.DrinkChanged, look)
 	trove:Connect(progress.TrainingChanged, look)
@@ -118,7 +121,7 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 			end
 		end)
 	end
-	look()
+	HudLayout.follow(parent, trove, look)
 	view.root.Parent = parent
 	return table.freeze({
 		instance = view.root,

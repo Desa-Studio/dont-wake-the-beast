@@ -65,20 +65,21 @@ local function buildRow(root: Frame, trove: Packages.Trove): Row
 	return { frame = frame, icon = icon.instance, bar = bar, tone = "calm" }
 end
 
--- Puts every row in its place for `count` beasts: one column, or two of smaller rows.
-local function arrange(root: Frame, rows: { Row }, count: number)
-	local columns, height = HudLayout.sleepColumns(count), HudLayout.sleepRowHeight(count)
+-- Puts every row in its place for `count` beasts: one column, or two of smaller rows, tighter on a
+-- phone's layer.
+local function arrange(root: Frame, rows: { Row }, count: number, compact: boolean)
+	local columns = HudLayout.sleepColumns(count)
+	local side, gap = HudLayout.sleepRow(count, compact)
+	local height = math.max(BAR_SIZE.Y, side)
 	local width = (WIDTH - (columns - 1) * PLACE.Gap) / columns
-	local side = if columns > 1 then PLACE.PairIcon else PLACE.Icon
 	for index, row in rows do
 		local column, line = (index - 1) % columns, (index - 1) // columns
-		row.frame.Position =
-			UDim2.fromOffset(column * (width + PLACE.Gap), line * (height + PLACE.Gap))
+		row.frame.Position = UDim2.fromOffset(column * (width + PLACE.Gap), line * (height + gap))
 		row.frame.Size = UDim2.fromOffset(width, height)
 		row.icon.Size = UDim2.fromOffset(side, side)
 		row.bar.instance.Size = UDim2.fromOffset(width - side - PLACE.Gap, BAR_SIZE.Y)
 	end
-	root.Size = UDim2.fromOffset(WIDTH, HudLayout.underSleep(count) - PLACE.Top)
+	root.Size = UDim2.fromOffset(WIDTH, HudLayout.underSleep(count, compact) - PLACE.Top)
 end
 
 -- Shows `beast`'s bar at `now` in `row`: how full, its percent, or that it is awake, and the tone of
@@ -106,7 +107,7 @@ function SleepBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local root: Frame = trove:Add(buildRoot())
 	local rows: { Row } = {}
 	local sinceCheck = 0
-	local arranged = 0
+	local arranged, folded = 0, false
 	local function update()
 		local cargo = ctx.TripControls.cargo()
 		local serverTime = ctx.deps.serverTime
@@ -114,9 +115,10 @@ function SleepBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 		while #rows < #cargo do
 			table.insert(rows, buildRow(root, trove))
 		end
-		if #cargo ~= arranged then
-			arranged = #cargo
-			arrange(root, rows, arranged)
+		local compact = HudLayout.isCompact(parent)
+		if #cargo ~= arranged or compact ~= folded then
+			arranged, folded = #cargo, compact
+			arrange(root, rows, arranged, folded)
 		end
 		for index, row in rows do
 			local beast = cargo[index]

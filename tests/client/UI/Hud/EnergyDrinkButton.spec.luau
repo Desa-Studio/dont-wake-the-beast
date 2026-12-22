@@ -93,6 +93,30 @@ describe("EnergyDrinkButton", function()
 			expect(isShown()).toBe(false)
 		end
 	)
+end)
+
+describe("EnergyDrinkButton while a drink runs or is bought", function()
+	it("keeps only the time left on a phone, away from the treadmill", function()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		task.wait()
+		local onPhone = require(UI.Hud.EnergyDrinkButton).build(layer, ctx)
+		local function parts(): (boolean, boolean)
+			local buy = onPhone.instance:FindFirstChild("DrinkButton", true) :: GuiObject
+			return (onPhone.instance :: GuiObject).Visible, buy.Visible
+		end
+		pushState({ plot = OWN_PLOT, drinkUntil = harness.clock:now() + 125 })
+		stand(false)
+		local shownAway, buyAway = parts()
+		local timeAway = Probe.shows(onPhone.instance, "2:05")
+
+		stand(true)
+		local _, buyNear = parts()
+		onPhone.destroy()
+
+		expect({ shownAway, timeAway, buyAway, buyNear }).toEqual({ true, true, false, true })
+	end)
 
 	it("asks the server for a drink and greys out while the player cannot pay it", function()
 		pushState({ plot = OWN_PLOT, coins = 1999 })

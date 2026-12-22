@@ -27,12 +27,16 @@ frozen(SCENES)
 -- the layer. The bottom center stays free for the banner of the Legendary (UI/Hud/Announcement,
 -- 440 x 88 px); the Train button goes right over it, `Prompt.Left` px left of the center to clear
 -- Calm, and the cart button `CartBottom` px off the edge, over the thumbstick.
+-- Capture sits `CaptureBottom` px off the edge, over the jump button and Sprint whatever the input.
+-- The icon of the Sleep bars in two columns is `PairIcon` px, so three rows and the cage end over Calm.
 local Compact = frozen({
 	Height = 560,
-	Sprint = frozen({ Size = Vector2.new(60, 72), Right = 122, Bottom = 24 }),
+	Sprint = frozen({ Size = Vector2.new(57, 72), Right = 122, Bottom = 24 }),
 	Calm = frozen({ Size = Vector2.new(80, 72), Right = 267, Bottom = 118 }),
 	Gap = 4,
 	Bar = 18,
+	PairIcon = 30,
+	CaptureBottom = 121,
 	Prompt = frozen({ Left = 46, Bottom = 114 }),
 	CartBottom = 140,
 })

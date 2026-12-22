@@ -20,10 +20,14 @@ local HudLayout = {}
 -- The width of the stack at the top center: an icon, a gap and a bar.
 HudLayout.stackWidth = SLEEP.Icon + SLEEP.Gap + BAR.X
 
--- The height of one row of the Sleep bars with `count` beasts carried.
-function HudLayout.sleepRowHeight(count: number): number
-	local icon = if count >= SLEEP.PairFrom then SLEEP.PairIcon else SLEEP.Icon
-	return math.max(BAR.Y, icon)
+-- The side of the icon of the Sleep bars with `count` beasts carried and the gap under each row; the
+-- rows of a bigger cart are tighter on a phone, to end over Calm.
+function HudLayout.sleepRow(count: number, compact: boolean): (number, number)
+	if count < SLEEP.PairFrom then
+		return SLEEP.Icon, SLEEP.Gap
+	end
+	return if compact then COMPACT.PairIcon else SLEEP.PairIcon,
+		if compact then COMPACT.Gap else SLEEP.Gap
 end
 
 -- How many columns the Sleep bars of `count` beasts take.
@@ -32,14 +36,15 @@ function HudLayout.sleepColumns(count: number): number
 end
 
 -- How far from the top of the HUD the piece under the Sleep bars of `count` beasts goes.
-function HudLayout.underSleep(count: number): number
+function HudLayout.underSleep(count: number, compact: boolean): number
 	local rows = math.ceil(count / HudLayout.sleepColumns(count))
-	return SLEEP.Top + rows * (HudLayout.sleepRowHeight(count) + SLEEP.Gap)
+	local icon, gap = HudLayout.sleepRow(count, compact)
+	return SLEEP.Top + rows * (math.max(BAR.Y, icon) + gap)
 end
 
 -- The same for the piece under the row of the cart, which shows while it is out or broken.
-function HudLayout.underCart(ctx: ClientContext): number
-	local top = HudLayout.underSleep(#ctx.TripControls.cargo())
+function HudLayout.underCart(ctx: ClientContext, compact: boolean): number
+	local top = HudLayout.underSleep(#ctx.TripControls.cargo(), compact)
 	local cart = ctx.CartControls.view()
 	return if cart and cart.mode ~= "parked" then top + SLEEP.Icon + CART.Gap else top
 end

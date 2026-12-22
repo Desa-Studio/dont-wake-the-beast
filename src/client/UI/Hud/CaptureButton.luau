@@ -2,8 +2,8 @@
 -- CaptureButton: the HUD button that captures the beast in reach, with a bar over it that fills
 -- over the hold. It shows only while Carry has something to capture. The button belongs to the
 -- Capture action of Input, so a touch goes the same way as E and ButtonX. On a touch screen it
--- sits above Roblox's jump button, which holds the bottom-right corner there. A refusal the
--- player should hear about shows as a toast.
+-- sits above Roblox's jump button, which holds the bottom-right corner there, and on a phone's
+-- layer always, clear of the Sprint tile. A refusal the player should hear about shows as a toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -15,6 +15,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -26,6 +27,7 @@ local SIZES = Theme.Sizes
 local PLACE = SIZES.CaptureButton
 local BUTTON_SIZE = SIZES.Buttons[STYLE].Size
 local BAR_SIZE = SIZES.Bar.Size
+local COMPACT = Theme.Compact
 -- Where Roblox's touch controls draw the jump button, under the PlayerGui.
 local JUMP_PATH = { "TouchGui", "TouchControlFrame", "JumpButton" }
 -- What the player reads when the server refuses a capture, by the code of the refusal.
@@ -78,7 +80,11 @@ end
 -- How far above the bottom of `layer`, the root of the HUD, the buttons of the bottom-right
 -- corner start for the local player, clear of Roblox's jump button. Sprint and Calm stack on it.
 function CaptureButton.bottomOf(guiRoot: Instance?, layer: Instance): number
-	return CaptureButton.clearance(UserInputService.PreferredInput, jumpOf(guiRoot, layer))
+	local clearance =
+		CaptureButton.clearance(UserInputService.PreferredInput, jumpOf(guiRoot, layer))
+	return if HudLayout.isCompact(layer)
+		then math.max(clearance, COMPACT.CaptureBottom)
+		else clearance
 end
 
 -- The frame that holds the button and its bar, for the bottom-right corner of the HUD.
@@ -120,6 +126,10 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 		bar.instance.Visible = value > 0
 	end
 	local function place()
+		-- A thinner bar on a phone, clear of the time of the Energy Drink.
+		local thick = if HudLayout.isCompact(parent) then COMPACT.Bar else BAR_SIZE.Y
+		bar.instance.Size = UDim2.fromOffset(BAR_SIZE.X, thick)
+		root.Size = UDim2.fromOffset(root.Size.X.Offset, BUTTON_SIZE.Y + PLACE.Gap + thick)
 		root.Position =
 			UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx.deps.guiRoot, parent))
 	end
@@ -143,7 +153,7 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 	end)
 	trove:Connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), place)
 	showProgress(0)
-	place()
+	HudLayout.follow(parent, trove, place)
 	root.Visible = ctx.Carry.canCapture()
 	root.Parent = parent
 	return table.freeze({

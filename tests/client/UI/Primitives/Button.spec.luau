@@ -173,6 +173,28 @@ describe("Button updates", function()
 		expect(shadow.TextColor3).toBe(red.Text)
 		expect(#button.instance:GetDescendants()).toBe(before)
 	end)
+end)
+
+describe("Button disabled again", function()
+	it("leaves its motion alone when told again that it is disabled", function()
+		local button = newButton("green")
+		local scale = scaleOf(button.instance)
+		button.setDisabled(true)
+		task.wait(Theme.Motion.Release.Time * 2)
+		local writes = 0
+		local connection = scale:GetPropertyChangedSignal("Scale"):Connect(function()
+			writes += 1
+		end)
+
+		-- Off its rest on purpose: only a rest tween played again would bring it back.
+		scale.Scale = 0.9
+		button.setDisabled(true)
+		task.wait(Theme.Motion.Release.Time * 2)
+		connection:Disconnect()
+
+		expect(scale.Scale).toBeCloseTo(0.9, 3)
+		expect(writes).toBeLessThanOrEqual(1)
+	end)
 
 	it("gives its label the rest colour back when enabled again under another theme", function()
 		local button = newButton("green")

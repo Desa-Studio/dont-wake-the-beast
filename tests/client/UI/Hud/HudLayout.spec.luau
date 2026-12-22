@@ -21,17 +21,31 @@ local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 -- The layer of the HUD, in its own px, on an iPhone 7 (667 x 375 less the top bar, at 0.8), on an
 -- iPad of 1024 x 768 and on a PC of 1920 x 1080.
 local PHONE = Vector2.new(832, 395)
+-- The smallest phone, 640 x 360.
+local SMALL_PHONE = Vector2.new(800, 377)
 local TABLET = Vector2.new(1050, 727)
 local PC = Vector2.new(1627, 866)
--- The banner of a Legendary (UI/Hud/Announcement, R001-T067) with its halo: centered, this far off
--- the bottom edge. Nothing else goes there.
-local BANNER = Vector2.new(458, 106)
-local BANNER_BOTTOM = 7
+-- Milliseconds a test may take to mount the whole HUD once per scene.
+local MOUNT_TIMEOUT = 20000
+local LAYERS: { [string]: Vector2 } = {
+	["the smallest phone"] = SMALL_PHONE,
+	["a phone"] = PHONE,
+	["a tablet"] = TABLET,
+	["a PC"] = PC,
+}
+table.freeze(LAYERS)
+-- The banner of a Legendary (UI/Hud/Announcement, R001-T067), centered, this far off the bottom edge,
+-- and how far its halo goes around it. Nothing else goes there; only on the smallest phone may the
+-- halo, which is a glow, touch the Sprint tile.
+local BANNER = Vector2.new(440, 88)
+local BANNER_BOTTOM = 16
+local HALO = 9
 -- Where Roblox draws its thumbstick and its jump button on each touch layer, measured in Studio. The
 -- buttons of a tablet find the jump button by themselves, and only with touch as the preferred
 -- input, which a test cannot set: CaptureButton.spec covers that.
 local TOUCH: { [Vector2]: { Rect } } = {
 	[PHONE] = { Rect.new(36, 279, 129, 371), Rect.new(714, 282, 801, 370) },
+	[SMALL_PHONE] = { Rect.new(36, 261, 129, 353), Rect.new(682, 264, 769, 352) },
 	[TABLET] = { Rect.new(59, 536, 210, 688) },
 }
 local PLOT_1 = WorldLayout.plot(1).origin
@@ -39,6 +53,8 @@ local HOME = Vector3.new(PLOT_1.x, 3, PLOT_1.z)
 local GATE = WorldLayout.gate("Swamp")
 local TREADMILL = WorldLayout.plot(1).treadmill
 local AT_THE_TREADMILL = Vector3.new(TREADMILL.x, 3, TREADMILL.z)
+-- Where ClientHarness puts its beasts, far from every plot.
+local IN_THE_WILD = Vector3.new(3000, 3, 3000)
 local AT_THE_BARRIER = Vector3.new(0, 3, GATE.center.z + GATE.size.z / 2 + 18)
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -67,28 +83,47 @@ afterEach(function()
 end)
 
 -- What a player sees: where they stand, the state the server sent and how many pieces are drawn.
-type Scene = { place: Vector3, values: { [string]: unknown }, pieces: number }
+type Scene = {
+	place: Vector3,
+	values: { [string]: unknown },
+	pieces: number,
+	-- Whether a sleeping beast is in reach and the player holds Capture.
+	capturing: boolean?,
+}
 
--- Four beasts carried in the cart, or a parked cart and nothing.
-local function tripState(carrying: boolean): { [string]: unknown }
+-- `count` beasts carried in the biggest cart, or a parked cart and nothing, and `more` on top.
+local function tripState(count: number, more: { [string]: unknown }?): { [string]: unknown }
 	local cargo = {}
-	for index = 1, if carrying then 4 else 0 do
+	for index = 1, count do
 		local bar = { id = `b{index}`, species = "meadow_common", value = 90, at = 1000, rate = 0 }
 		table.insert(cargo, bar)
 	end
 	local cage = { value = 100, at = 1000, rate = 0 }
-	local mode = if carrying then "out" else "parked"
-	local cart = { index = 3, slots = 4, mode = mode, cage = cage, cageMax = 200 }
-	return { plot = 1, trip = cargo, calmCharges = 2, cart = cart }
+	local mode = if count > 0 then "out" else "parked"
+	local cart = { index = 5, slots = 6, mode = mode, cage = cage, cageMax = 300 }
+	local values: { [string]: unknown } = { plot = 1, trip = cargo, calmCharges = 2, cart = cart }
+	for key, value in more or {} do
+		values[key] = value
+	end
+	return values
 end
 
--- Always four panels, Sprint, Calm and two counters. With cargo, four sleep bars and the cage; and
+-- Always four panels, Sprint, Calm and two counters: 8. With cargo, its sleep bars and the cage; and
 -- Park cart at home or the hint in front of the barrier. At the treadmill, Take cart, Train and the
--- Energy Drink.
+-- Energy Drink, whose caption counts too. In the wild, with a Calm and a drink running, the bar of
+-- the Calm, the time of the drink, and Capture with its bar.
 local SCENES: { Scene } = {
-	{ place = HOME, values = tripState(true), pieces = 14 },
-	{ place = AT_THE_BARRIER, values = tripState(true), pieces = 14 },
-	{ place = AT_THE_TREADMILL, values = tripState(false), pieces = 11 },
+	{ place = HOME, values = tripState(6), pieces = 16 },
+	{ place = AT_THE_BARRIER, values = tripState(6), pieces = 16 },
+	{ place = AT_THE_TREADMILL, values = tripState(0), pieces = 12 },
+	{ place = HOME, values = tripState(6, { calm = { endsAt = 1002 } }), pieces = 17 },
+	{
+		place = IN_THE_WILD,
+		values = tripState(5, { calm = { endsAt = 1002 }, drinkUntil = 1200 }),
+		-- The button of the drink adds one more where the HUD is not folded.
+		pieces = 18,
+		capturing = true,
+	},
 }
 
 -- The HUD on a layer of `size` during `scene`.
@@ -112,7 +147,18 @@ local function mountOn(size: Vector2, scene: Scene): Frame
 		require(UI.Hud.BarrierHint).build(layer, ctx),
 		require(UI.Hud.TreadmillPrompt).build(layer, ctx),
 		require(UI.Hud.EnergyDrinkButton).build(layer, ctx),
+		require(UI.Hud.CaptureButton).build(layer, ctx),
 	}
+	if scene.capturing then
+		ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
+		ClientHarness.check(harness)
+		-- Reason: the context types this signal as one that is only listened to.
+		local progress = ctx.Carry.CaptureProgress :: any
+		progress:Fire(0.5)
+	else
+		harness.serverRoot:ClearAllChildren()
+		ClientHarness.check(harness)
+	end
 	-- One wait for the resize the pieces follow, another for the engine to lay them out.
 	task.wait()
 	task.wait()
@@ -126,6 +172,7 @@ local function drawn(layer: Frame): { GuiObject }
 		local isPiece = piece:IsA("GuiButton")
 			or piece.Name == "ProgressBar"
 			or piece.Name == "Pill"
+			or piece.Name == "Caption"
 		if isPiece and piece:IsA("GuiObject") then
 			local current: Instance? = piece
 			while current and current ~= layer and (current :: any).Visible do
@@ -154,15 +201,21 @@ local function touchControls(layer: Frame, size: Vector2): { Frame }
 end
 
 -- The place of the banner on `layer`, as one more piece.
-local function banner(layer: Frame): Frame
+local function banner(layer: Frame, size: Vector2): Frame
+	local halo = if size == SMALL_PHONE then 0 else HALO
 	local place = Instance.new("Frame")
 	place.Name = "Banner"
 	place.AnchorPoint = Vector2.new(0.5, 1)
-	place.Position = UDim2.new(0.5, 0, 1, -BANNER_BOTTOM)
-	place.Size = UDim2.fromOffset(BANNER.X, BANNER.Y)
+	place.Position = UDim2.new(0.5, 0, 1, halo - BANNER_BOTTOM)
+	place.Size = UDim2.fromOffset(BANNER.X + 2 * halo, BANNER.Y + 2 * halo)
 	place.Parent = layer
 	task.wait()
 	return place
+end
+
+-- `piece` and the screen or the row it belongs to.
+local function nameOf(piece: Instance): string
+	return if piece.Parent then `{piece.Parent.Name}.{piece.Name}` else piece.Name
 end
 
 -- What is wrong on `layer`: pieces that leave it and pairs that cover each other.
@@ -171,18 +224,18 @@ local function problems(layer: Frame, size: Vector2): { string }
 	for _, control in touchControls(layer, size) do
 		table.insert(pieces, control)
 	end
-	table.insert(pieces, banner(layer))
+	table.insert(pieces, banner(layer, size))
 	local min, max = layer.AbsolutePosition, layer.AbsolutePosition + layer.AbsoluteSize
 	for index, piece in pieces do
 		local from, to = piece.AbsolutePosition, piece.AbsolutePosition + piece.AbsoluteSize
 		if from.X < min.X or from.Y < min.Y or to.X > max.X or to.Y > max.Y then
-			table.insert(found, `{piece:GetFullName()} leaves the layer`)
+			table.insert(found, `{nameOf(piece)} leaves the layer`)
 		end
 		for other = index + 1, #pieces do
 			local start = pieces[other].AbsolutePosition
 			local stop = start + pieces[other].AbsoluteSize
 			if from.X < stop.X and start.X < to.X and from.Y < stop.Y and start.Y < to.Y then
-				table.insert(found, `{piece:GetFullName()} covers {pieces[other]:GetFullName()}`)
+				table.insert(found, `{nameOf(piece)} covers {nameOf(pieces[other])}`)
 			end
 		end
 	end
@@ -190,16 +243,25 @@ local function problems(layer: Frame, size: Vector2): { string }
 end
 
 describe("HudLayout", function()
-	it("keeps the HUD apart and inside the screen on a phone, a tablet and a PC", function()
-		for _, size in { PHONE, TABLET, PC } do
-			for _, scene in SCENES do
+	for name, size in LAYERS do
+		it(`keeps the HUD apart and inside the screen on {name}`, function()
+			local wrong: { string } = {}
+			local folded = size == SMALL_PHONE or size == PHONE
+			for index, scene in SCENES do
 				local layer = mountOn(size, scene)
 
-				expect(#drawn(layer)).toBe(scene.pieces)
-				expect(table.concat(problems(layer, size), "\n")).toBe("")
+				local pieces = scene.pieces + (if scene.capturing and not folded then 1 else 0)
+				if #drawn(layer) ~= pieces then
+					table.insert(wrong, `scene {index}: {#drawn(layer)} pieces, not {pieces}`)
+				end
+				for _, problem in problems(layer, size) do
+					table.insert(wrong, `scene {index}: {problem}`)
+				end
 			end
-		end
-	end)
+
+			expect(table.concat(wrong, " | ")).toBe("")
+		end, MOUNT_TIMEOUT)
+	end
 
 	it("folds only a layer as low as a phone's", function()
 		local HudLayout = require(UI.Hud.HudLayout)

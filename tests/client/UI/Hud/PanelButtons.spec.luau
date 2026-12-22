@@ -126,6 +126,8 @@ describe("PanelButtons of the carts and the biomes", function()
 
 		for _ in codes do
 			ctx.CartControls.takeOut()
+			-- Past the lock an answer leaves on the requests of the cart.
+			harness.clock:advance(1)
 		end
 
 		expect(show.mock.calls).toEqual({

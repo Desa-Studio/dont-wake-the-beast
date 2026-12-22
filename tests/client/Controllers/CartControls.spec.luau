@@ -23,6 +23,9 @@ local CART = table.freeze({
 	cageMax = 100,
 })
 
+-- How long the three requests stay locked after an answer: longer than a double tap takes.
+local LOCK = 0.5
+
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 -- Set by a test whose fake server holds its answer; afterEach lets it go.
@@ -107,7 +110,9 @@ end)
 describe("CartControls intents", function()
 	it("sends CartTakeOut, CartPark and CartRepair", function()
 		ctx.CartControls.takeOut()
+		harness.clock:advance(LOCK)
 		ctx.CartControls.park()
+		harness.clock:advance(LOCK)
 		ctx.CartControls.repair()
 
 		expect(ClientHarness.sentNames(harness)).toEqual({ "CartTakeOut", "CartPark", "CartRepair" })
@@ -126,7 +131,9 @@ describe("CartControls intents", function()
 
 		expect(codes).toEqual({ "too_far" })
 	end)
+end)
 
+describe("CartControls lock", function()
 	it("sends each request once while it waits and again after a refusal", function()
 		released = false
 		harness.answers.CartRepair = function()
@@ -142,9 +149,44 @@ describe("CartControls intents", function()
 		released = true
 		task.wait()
 		task.wait()
+		harness.clock:advance(LOCK)
 		ctx.CartControls.repair()
 
 		expect(whileWaiting).toBe(1)
 		expect(sentCount("CartRepair")).toBe(2)
+	end)
+
+	it(
+		"sends nothing on the second tap of a double one, whatever the button offers by then",
+		function()
+			-- The answer is instant: the lock outlives it by LOCK.
+			ctx.CartControls.takeOut()
+			harness.clock:advance(LOCK - 0.1)
+			ctx.CartControls.park()
+			local afterTake = ClientHarness.sentNames(harness)
+			harness.clock:advance(0.1)
+			ctx.CartControls.park()
+
+			expect(afterTake).toEqual({ "CartTakeOut" })
+			expect(ClientHarness.sentNames(harness)).toEqual({ "CartTakeOut", "CartPark" })
+		end
+	)
+end)
+
+describe("CartControls while a request waits", function()
+	it("asks for nothing else while a request waits for its answer", function()
+		released = false
+		harness.answers.CartRepair = function()
+			while not released do
+				task.wait()
+			end
+			return Result.ok(true)
+		end
+
+		ctx.CartControls.repair()
+		harness.clock:advance(LOCK * 4)
+		ctx.CartControls.park()
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CartRepair" })
 	end)
 end)

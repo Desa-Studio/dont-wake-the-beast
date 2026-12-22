@@ -137,10 +137,14 @@ local function recolor(parts: Parts, theme: Theme.ButtonTheme)
 	Layers.tint(parts.text, theme.Text)
 end
 
--- Fades the face and the label of a button that takes no input, or gives them back.
-local function fade(parts: Parts, disabled: boolean)
+-- Fades the face and the label of a button that takes no input and brings it to rest, or gives them
+-- back.
+local function disable(parts: Parts, motion: Motion.ButtonMotion, disabled: boolean)
 	parts.face.group.GroupTransparency = if disabled then TEXT.DisabledFade else 0
 	parts.text.front.TextColor3 = if disabled then COLORS.TextDisabled else COLORS.White
+	if disabled then
+		motion.reset()
+	end
 end
 
 -- What the engine events call. A disabled button stays Active, so a tap on it never falls
@@ -192,11 +196,11 @@ function Button.new(parent: Instance, props: Props): Handle
 			Layers.write(parts.text, text)
 		end,
 		setDisabled = function(disabled: boolean)
-			state.disabled = disabled
-			button.Selectable = not disabled
-			fade(parts, disabled)
-			if disabled then
-				motion.reset()
+			-- The screens repeat it several times per second: the rest tween plays once.
+			if disabled ~= state.disabled then
+				state.disabled = disabled
+				button.Selectable = not disabled
+				disable(parts, motion, disabled)
 			end
 		end,
 		setTheme = function(theme: string)

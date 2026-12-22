@@ -196,11 +196,12 @@ local function showOffer(view: View, offer: Offer?, ready: boolean)
 	view.offer = offer
 end
 
--- Writes the screen for the cart, the balance and where the character stands at `now`.
-local function refresh(view: View, ctx: ClientContext, now: number)
+-- Writes the screen for the cart, the balance and where the character stands at `now`, on a phone's
+-- layer or on a bigger one.
+local function refresh(view: View, ctx: ClientContext, now: number, compact: boolean)
 	local cart = ctx.CartControls.view()
 	showBars(view, cart, ctx.CartControls.cageAt(now) or 0, now)
-	local top = UDim2.new(0.5, 0, 0, HudLayout.underSleep(#ctx.TripControls.cargo()))
+	local top = UDim2.new(0.5, 0, 0, HudLayout.underSleep(#ctx.TripControls.cargo(), compact))
 	view.cage.frame.Position = top
 	view.countdown.frame.Position = top
 	view.home.frame.Position = top
@@ -234,7 +235,7 @@ function CartHud.build(parent: Instance, ctx: ClientContext): ClientContext.Scre
 	end)
 	local serverTime = ctx.deps.serverTime
 	local function look()
-		refresh(view, ctx, if serverTime then serverTime() else 0)
+		refresh(view, ctx, if serverTime then serverTime() else 0, HudLayout.isCompact(parent))
 	end
 	-- Over the thumbstick, which is lower on a phone.
 	HudLayout.follow(parent, trove, function(compact: boolean)

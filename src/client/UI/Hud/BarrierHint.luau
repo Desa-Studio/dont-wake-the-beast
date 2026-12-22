@@ -139,7 +139,8 @@ function BarrierHint.build(parent: Instance, ctx: ClientContext): ClientContext.
 		show(view, nil)
 	end)
 	local function look()
-		arrange(view, HudLayout.isCompact(parent), HudLayout.underCart(ctx))
+		local compact = HudLayout.isCompact(parent)
+		arrange(view, compact, HudLayout.underCart(ctx, compact))
 		show(view, closedNear(ctx, all))
 	end
 	trove:Connect(ctx.BiomeControls.Changed, look)
