@@ -154,7 +154,7 @@ export type HazardsService = ServerModule & {
 }
 export type BeastsService = ServerModule & {
 	-- Makes a sleeping beast, with the mutation it is given, and returns its id. It rolls no
-	-- mutation itself (decision D67). Throws for a species Config/Beasts does not have.
+	-- mutation itself (decision D67). Throws for a species the game does not have.
 	read spawn: (speciesId: string, position: Vector3, mutation: Beast.Mutation?) -> string,
 	-- A copy of the beast's record, or nil for an id no beast has.
 	read get: (beastId: string) -> Beast.Record?,

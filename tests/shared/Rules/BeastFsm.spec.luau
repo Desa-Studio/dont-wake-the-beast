@@ -14,11 +14,20 @@ type State = Beast.State
 type Event = Beast.Event
 
 local STATES: { State } = { "Sleeping", "Carried", "Loose", "Penned", "Gone" }
-local EVENTS: { Event } =
-	{ "Captured", "Delivered", "Escaped", "Caught", "Expired", "Cancelled", "Respawned" }
+local EVENTS: { Event } = {
+	"Captured",
+	"Delivered",
+	"Escaped",
+	"Caught",
+	"Expired",
+	"Cancelled",
+	"Respawned",
+	"Vanished",
+}
 
 local ALLOWED: { [string]: State } = {
 	["Sleeping:Captured"] = "Carried",
+	["Sleeping:Vanished"] = "Gone",
 	["Carried:Delivered"] = "Penned",
 	["Carried:Escaped"] = "Loose",
 	["Carried:Cancelled"] = "Gone",
@@ -54,6 +63,15 @@ describe("BeastFsm", function()
 
 	it("moves a Gone beast to Sleeping when it Respawned", function()
 		expect(BeastFsm.next("Gone", "Respawned")).toBe("Sleeping")
+	end)
+
+	it("lets a sleeping beast vanish and nothing else", function()
+		expect(BeastFsm.next("Sleeping", "Vanished")).toBe("Gone")
+		for _, state in STATES do
+			if state ~= "Sleeping" then
+				expect(BeastFsm.next(state, "Vanished")).toBeNil()
+			end
+		end
 	end)
 
 	it("returns nil for every pair that is not in the table", function()

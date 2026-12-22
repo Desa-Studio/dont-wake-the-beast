@@ -1,0 +1,176 @@
+--!strict
+-- Tests for Legendary: one alive at a time, told to every session, that vanishes when the next one
+-- comes unless a player got it first (decision D81).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local FIRST_USER = 8000000001
+local SECOND_USER = 8000000002
+local LATE_USER = 8000000003
+local SPAWN = Vector3.new(0, 3, 0)
+local SHORTEST, LONGEST = LegendaryConfig.SpawnEverySeconds[1], LegendaryConfig.SpawnEverySeconds[2]
+-- One step long enough for PlayerStateSync to send what changed.
+local SEND_SECONDS = 0.2
+
+local h: ServerHarness.Harness
+
+beforeEach(function()
+	jest.resetModules()
+	h = ServerHarness.boot()
+end)
+
+afterEach(function()
+	ServerHarness.destroy(h)
+end)
+
+-- What the client of `player` knows of the Legendary once everything was sent.
+local function toldTo(player: Player): unknown
+	ServerHarness.step(h, SEND_SECONDS)
+	return ServerHarness.lastState(h, player, "legendary")
+end
+
+-- The beast `beastId`, which the server still holds.
+local function beast(beastId: string): Beast.Record
+	return assert(h.ctx.Beasts.get(beastId), `expected the beast {beastId}`)
+end
+
+-- What every client must know while the Legendary `beastId` is alive.
+local function viewOf(beastId: string): unknown
+	local species = beast(beastId).species
+	return { species = species, biome = BeastRegistry.get(species).biome }
+end
+
+-- The Legendary that spawns now.
+local function spawnNow(): string
+	return assert(h.ctx.Legendary.spawnNow(), "expected a Legendary")
+end
+
+-- The player of `session`, with every biome open, holds next to the beast `beastId` long enough.
+local function hold(session: Context.Session, beastId: string)
+	for _, biome in WorldLayout.biomes() do
+		h.ctx.Biomes.open(session, biome)
+	end
+	local at = beast(beastId).position + Vector3.new(0, 2, 2)
+	h.ctx.Movement.teleport(session, CFrame.new(at))
+	local started = ServerHarness.act(h, session, "CaptureStart", { beastId = beastId })
+	assert(started.ok, "expected the capture to start")
+	h.clock:advance(TripConfig.CaptureHoldSeconds)
+end
+
+describe("Legendary", function()
+	it("spawns a Legendary and tells every session", function()
+		local first = ServerHarness.enter(h, FIRST_USER, SPAWN)
+		local second = ServerHarness.enter(h, SECOND_USER, SPAWN)
+
+		ServerHarness.step(h, SHORTEST - 1)
+		expect(h.ctx.Legendary.current()).toBeNil()
+		expect(toldTo(first)).toBeNil()
+		ServerHarness.step(h, LONGEST - SHORTEST + 1)
+		local id = assert(h.ctx.Legendary.current(), "expected a Legendary")
+
+		local legendary = beast(id)
+		expect(legendary.state).toBe("Sleeping")
+		expect(BeastRegistry.get(legendary.species).rarity).toBe("Legendary")
+		expect(toldTo(first)).toEqual(viewOf(id))
+		expect(toldTo(second)).toEqual(viewOf(id))
+	end)
+
+	it("puts it on the ground of its biome, between From and To of the strip", function()
+		for _ = 1, 20 do
+			local legendary = beast(spawnNow())
+			local biome = BeastRegistry.get(legendary.species).biome
+			local strip = WorldLayout.biome(biome)
+			local along = (-legendary.position.Z - strip.start) / strip.length
+
+			expect(along >= LegendaryConfig.From and along <= LegendaryConfig.To).toBe(true)
+			expect(math.abs(legendary.position.X) < strip.width / 2).toBe(true)
+			-- As high as the beasts of the biomes, whose middle is over the ground.
+			expect(legendary.position.Y).toBe(h.ctx.Beasts.all()[1].position.Y)
+		end
+	end)
+
+	it("gives it the mutation it rolls", function()
+		local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+		jest.spyOn(SpawnRules, "rollMutation").mockReturnValue("Crystal")
+
+		expect(beast(spawnNow()).mutation).toBe("Crystal")
+	end)
+end)
+
+describe("Legendary when the next one comes", function()
+	it("vanishes the sleeping one when the next one comes", function()
+		local player = ServerHarness.enter(h, FIRST_USER, SPAWN)
+		local old = spawnNow()
+
+		ServerHarness.step(h, LONGEST)
+		local new = assert(h.ctx.Legendary.current(), "expected a Legendary")
+
+		expect(new).never.toBe(old)
+		expect(beast(old).state).toBe("Gone")
+		expect(beast(new).state).toBe("Sleeping")
+		expect(toldTo(player)).toEqual(viewOf(new))
+	end)
+
+	it("counts the time to the next one from the last one", function()
+		ServerHarness.step(h, SHORTEST - 1)
+		local id = spawnNow()
+
+		ServerHarness.step(h, SHORTEST - 1)
+		expect(h.ctx.Legendary.current()).toBe(id)
+	end)
+
+	it("keeps the one a player is carrying when the next one comes", function()
+		local player, session = ServerHarness.enter(h, FIRST_USER, SPAWN)
+		local caught = spawnNow()
+		hold(session, caught)
+		local finished = ServerHarness.act(h, session, "CaptureFinish", { beastId = caught })
+		-- The next one comes in the same instant, before any frame.
+		local new = spawnNow()
+
+		expect(finished.ok).toBe(true)
+		expect(beast(caught).state).toBe("Carried")
+		expect(h.ctx.Trip.cargoOf(session)).toEqual({ caught })
+		expect(beast(new).state).toBe("Sleeping")
+		expect(h.ctx.Legendary.current()).toBe(new)
+		expect(toldTo(player)).toEqual(viewOf(new))
+	end)
+end)
+
+describe("Legendary and the players", function()
+	it("tells every session that it is gone once a player captures it", function()
+		local _, session = ServerHarness.enter(h, FIRST_USER, SPAWN)
+		local other = ServerHarness.enter(h, SECOND_USER, SPAWN)
+		local id = spawnNow()
+		expect(toldTo(other)).toEqual(viewOf(id))
+
+		hold(session, id)
+		ServerHarness.act(h, session, "CaptureFinish", { beastId = id })
+
+		expect(h.ctx.Legendary.current()).toBeNil()
+		expect(toldTo(other)).toBeNil()
+	end)
+
+	it("tells a player who joins late where it is", function()
+		local id = spawnNow()
+		ServerHarness.step(h, SHORTEST / 2)
+
+		local late = ServerHarness.enter(h, LATE_USER, SPAWN)
+
+		expect(toldTo(late)).toEqual(viewOf(id))
+	end)
+end)

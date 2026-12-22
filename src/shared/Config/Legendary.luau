@@ -11,13 +11,43 @@ export type LegendaryConfig = {
 	read To: number,
 	-- How long the announcement stays on screen.
 	read AnnounceSeconds: number,
-	-- At most one per biome; R001-T067 writes them, Rules/BeastRegistry reads them after
-	-- Config/Beasts.
+	-- At most one per biome; Rules/BeastRegistry reads them after Config/Beasts.
 	read Species: { Beast.Species },
 }
 
--- The Legendary species; empty until R001-T067.
-local SPECIES: { Beast.Species } = {}
+-- Starting values (decision D81): each one is worth and weighs more than the Epic of its biome.
+local SPECIES: { Beast.Species } = {
+	table.freeze({
+		id = "meadow_legendary",
+		name = "Dawnmane",
+		biome = "Meadow",
+		rarity = "Legendary" :: Beast.Rarity,
+		weight = 400,
+		sleepDrain = 3.2,
+		cageDamage = 25,
+		coinsPerSecond = 250,
+	}),
+	table.freeze({
+		id = "swamp_legendary",
+		name = "Mire Monarch",
+		biome = "Swamp",
+		rarity = "Legendary" :: Beast.Rarity,
+		weight = 600,
+		sleepDrain = 3.1,
+		cageDamage = 30,
+		coinsPerSecond = 1500,
+	}),
+	table.freeze({
+		id = "canyon_legendary",
+		name = "Snoozelord",
+		biome = "Canyon",
+		rarity = "Legendary" :: Beast.Rarity,
+		weight = 1500,
+		sleepDrain = 2.3,
+		cageDamage = 40,
+		coinsPerSecond = 6000,
+	}),
+}
 table.freeze(SPECIES)
 
 local Legendary: LegendaryConfig = table.freeze({

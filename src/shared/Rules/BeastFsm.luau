@@ -14,7 +14,7 @@ local function row(entries: { [Event]: State }): { [Event]: State }
 	return table.freeze(entries)
 end
 local TRANSITIONS: { [State]: { [Event]: State } } = {
-	Sleeping = row({ Captured = "Carried" }),
+	Sleeping = row({ Captured = "Carried", Vanished = "Gone" }),
 	Carried = row({ Delivered = "Penned", Escaped = "Loose", Cancelled = "Gone" }),
 	Loose = row({ Caught = "Carried", Expired = "Gone" }),
 	Penned = row({}),

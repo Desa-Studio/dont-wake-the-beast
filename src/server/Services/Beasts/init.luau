@@ -6,9 +6,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local Species = require(ReplicatedStorage.Shared.Config.Beasts)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local BeastFsm = require(ReplicatedStorage.Shared.Rules.BeastFsm)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -37,15 +37,6 @@ local records: { [string]: Record } = {}
 local order: { string } = {}
 local made = 0
 local lastCheck = 0
-
-local function known(speciesId: string): boolean
-	for _, species in Species do
-		if species.id == speciesId then
-			return true
-		end
-	end
-	return false
-end
 
 local function copyOf(record: Record): Record
 	return table.clone(record)
@@ -134,11 +125,10 @@ function Beasts.start()
 end
 
 -- Makes a sleeping beast of `speciesId` at `position` and returns its id. It has `mutation` when
--- one is given and rolls none itself (decision D67). Throws for a species that Config/Beasts does
--- not have.
+-- one is given and rolls none itself (decision D67). Throws for a species the game does not have.
 function Beasts.spawn(speciesId: string, position: Vector3, mutation: Beast.Mutation?): string
-	if not known(speciesId) then
-		error(`Beasts.spawn: the species "{speciesId}" is not in Config/Beasts`, 2)
+	if not BeastRegistry.has(speciesId) then
+		error(`Beasts.spawn: the game has no species "{speciesId}"`, 2)
 	end
 	return create(speciesId, position, mutation)
 end

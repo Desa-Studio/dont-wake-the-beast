@@ -6,6 +6,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Beasts = require(ReplicatedStorage.Shared.Config.Beasts)
 local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -73,5 +74,18 @@ describe("BeastRegistry in Swamp", function()
 
 		expect(ids).toEqual({ "swamp_common", "swamp_uncommon", "swamp_rare", "swamp_epic" })
 		expect(rarities).toEqual({ "Common", "Uncommon", "Rare", "Epic" })
+	end)
+end)
+
+describe("BeastRegistry with the Legendary", function()
+	it("lists one Legendary in each biome after its four species", function()
+		for _, biome in WorldLayout.biomes() do
+			local rarities = {}
+			for _, species in BeastRegistry.inBiome(biome) do
+				table.insert(rarities, species.rarity)
+			end
+
+			expect(rarities).toEqual({ "Common", "Uncommon", "Rare", "Epic", "Legendary" })
+		end
 	end)
 end)
