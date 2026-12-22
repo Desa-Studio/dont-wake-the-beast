@@ -26,13 +26,15 @@ local CENTER = Vector2.new(0.5, 0.5)
 local LEFT = ROW.Picture + 3 * GAP
 local TEST_TEXT = "TEST"
 
--- What a row offers: nothing to press ("off"), what the player has, the step after one they lack, a
--- pretend purchase of a trial server, or a real one.
-export type Look = "off" | "owned" | "locked" | "test" | "sale"
+-- What a row offers: nothing to press ("off"), a purchase Roblox has to confirm, what the player has,
+-- the step after one they lack, a pretend purchase of a trial server, or a real one.
+export type Look = "off" | "confirming" | "owned" | "locked" | "test" | "sale"
 
 export type Offer = {
 	read look: Look,
 	read text: string,
+	-- What the player has to know now, under what the row does.
+	read note: string?,
 	-- The step of the ladder the player is on.
 	read current: boolean?,
 	-- The step to buy now, which pulses.
@@ -184,20 +186,53 @@ local function buildPicture(card: Frame, props: Props, trove: Packages.Trove): P
 	}
 end
 
--- The name over what it does, in the middle of the card; returns what writes the second.
-local function buildWords(card: Frame, props: Props, trove: Packages.Trove): (text: string) -> ()
+-- What writes the words of a row that change.
+type Words = { setEffect: (text: string) -> (), setNote: (text: string?) -> () }
+
+-- The name over what it does, in the middle of the card, and a note under both, for which they come
+-- closer while there is one: the row keeps its height, so nothing moves under a finger.
+local function buildWords(card: Frame, props: Props, trove: Packages.Trove): Words
 	local size: Label.Size = if props.loud then "body" else "small"
-	local first, second = SIZES.Text.body.Height, SIZES.Text[size].Height
 	local name = Label.new(card, { text = props.name, size = "body", align = "left" })
 	local effect = Label.new(card, { text = props.effect, size = size, align = "left" })
-	local top = -(first + second) / 2
-	for index, label in { name, effect } do
+	local note = Label.new(card, { text = "", size = "small", align = "left", fill = ROW.Note })
+	note.instance.Name = "Note"
+	for _, label in { name, effect, note } do
 		Layers.own(trove, label)
-		label.instance.Position = UDim2.new(0, LEFT, 0.5, if index == 1 then top else top + first)
-		label.instance.Size =
-			UDim2.new(1, -(LEFT + ROW.Button.X + 4 * GAP), 0, if index == 1 then first else second)
 	end
-	return effect.setText
+	-- How high each line is without a note and with one.
+	local lines: { { label: Label.Handle, alone: number, noted: number } } = {
+		{ label = name, alone = SIZES.Text.body.Height, noted = ROW.Packed.Body },
+		{
+			label = effect,
+			alone = SIZES.Text[size].Height,
+			noted = if props.loud then ROW.Packed.Body else ROW.Packed.Small,
+		},
+		{ label = note, alone = 0, noted = ROW.Packed.Small },
+	}
+	local function arrange(isNoted: boolean)
+		local heights, total = {}, 0
+		for index, line in lines do
+			heights[index] = if isNoted then line.noted else line.alone
+			total += heights[index]
+		end
+		local top = -total / 2
+		for index, line in lines do
+			line.label.instance.Position = UDim2.new(0, LEFT, 0.5, top)
+			line.label.instance.Size =
+				UDim2.new(1, -(LEFT + ROW.Button.X + 4 * GAP), 0, heights[index])
+			top += heights[index]
+		end
+		note.instance.Visible = isNoted
+	end
+	arrange(false)
+	return {
+		setEffect = effect.setText,
+		setNote = function(text: string?)
+			note.setText(text or "")
+			arrange(text ~= nil)
+		end,
+	}
 end
 
 -- A button that fills `holder` and buys what the row sells.
@@ -267,19 +302,20 @@ end
 function ShopRows.new(list: Instance, props: Props, trove: Packages.Trove): Handle
 	local card, current = buildCard(list, props, trove)
 	local picture = buildPicture(card, props, trove)
-	local setEffect = buildWords(card, props, trove)
+	local words = buildWords(card, props, trove)
 	local offerAt = buildAction(card, props, trove)
 	local last: Look? = nil
 	return table.freeze({
-		setEffect = setEffect,
+		setEffect = words.setEffect,
 		update = function(offer: Offer)
 			local owned, locked = offer.look == "owned", offer.look == "locked"
 			current.Visible = offer.current == true
 			picture.shade.Visible, picture.lock.Visible = locked, locked
 			picture.check.Visible = owned
+			words.setNote(offer.note)
 			offerAt(offer)
-			-- What was on sale and is now the player's springs.
-			if owned and (last == "sale" or last == "test") then
+			-- What was on sale, or paid, and is now the player's springs.
+			if owned and (last == "sale" or last == "test" or last == "confirming") then
 				picture.pop.Scale = TIMING.Toast.InScale
 				picture.popIn:Play()
 			end

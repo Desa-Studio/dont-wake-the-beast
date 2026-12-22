@@ -27,6 +27,7 @@ local POSITIVE_FIELDS = table.freeze({
 	"PassStraySeconds",
 	"PromptBusySeconds",
 	"JoinWaitSeconds",
+	"PriceWaitSeconds",
 	"MaxPurchaseIds",
 })
 local SPECIES_FIELDS = table.freeze({ "FirstSpecies", "RareSpecies" })

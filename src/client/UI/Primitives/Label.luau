@@ -19,6 +19,8 @@ export type Props = {
 	read size: Size,
 	-- Where the text sits in the width of the label; centered when absent.
 	read align: Align?,
+	-- The colors of the text, top to bottom; those of every text when absent.
+	read fill: ColorSequence?,
 }
 
 export type Handle = {
@@ -53,7 +55,7 @@ function Label.new(parent: Instance, props: Props): Handle
 		tint = COLORS.StrokeDark,
 		extruded = true,
 		align = ALIGNMENTS[props.align or "center"],
-		fill = COLORS.TextFill,
+		fill = props.fill or COLORS.TextFill,
 	})
 	-- The text scales around the center of its box, so a pop does not move the label.
 	text.box.AnchorPoint = Vector2.new(0.5, 0.5)

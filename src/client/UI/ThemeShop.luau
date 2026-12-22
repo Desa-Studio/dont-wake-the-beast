@@ -36,6 +36,10 @@ return frozen({
 		Icon = 48,
 		Badge = 28,
 		Button = Vector2.new(190, 56),
+		-- The heights of its lines when there are three.
+		Packed = frozen({ Body = 26, Small = 20 }),
+		-- The third line, which is news and not what the row does.
+		Note = scene(0xFFF3A8, 0xFFC43D),
 		Rays = 1.6,
 		RaysFade = 0.55,
 		Shade = 0.45,

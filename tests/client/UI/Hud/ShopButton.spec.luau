@@ -155,6 +155,29 @@ describe("ShopButton", function()
 	end)
 end)
 
+describe("ShopButton taken down", function()
+	it("leaves nothing connected, pulsing or following the size of the screen", function()
+		local before = ShopSteps.followers(ctx)
+		local layer = mountOn(SIZES[3], { "ShopButton" })
+		ShopSteps.push(harness, { forSale = { "SpeedX2" } })
+		expect(pulses()).toBe(true)
+		expect(ShopSteps.followers(ctx)).never.toEqual(before)
+		local root = built[1].instance
+		assert(root:IsA("GuiObject"), "expected the root of the button")
+		local size = root.Size
+
+		unmount()
+
+		expect(ShopSteps.followers(ctx)).toEqual(before)
+		expect(pulses()).toBe(false)
+		expect(#layer:GetChildren()).toBe(0)
+		-- A phone's layer: the button would be a tile.
+		layer.Size = UDim2.fromOffset(SIZES[1].X, SIZES[1].Y)
+		task.wait()
+		expect(root.Size).toEqual(size)
+	end)
+end)
+
 -- The buttons, bars, pills and their icons drawn on `layer`, but for those of the shop.
 local function others(layer: Frame): { GuiObject }
 	local found: { GuiObject } = {}

@@ -1423,6 +1423,8 @@ de la guía; cambia «exigen `Owned`» de la ficha de R001-T076.
   cada 2 s durante 60 s, hasta que Roblox diga que sí; una sola serie de lecturas por jugador, aunque haya
   varios pendientes, y cada 10 s si fallan. Mientras, el servidor lo publica en `shop.pending`, nunca como propio, y
   no abre otro aviso de ese pase. Pasados los 60 s siguen las lecturas de siempre, cada 60 s.
+- **Regla (R001-T082):** el servidor publica en `shop.unread` los pases a la venta que Roblox aún no ha leído ni una
+  vez. El panel no les pone precio (`Loading…`): el jugador puede tenerlos ya.
 - **Regla:** un pase comprado o probado desde el botón de la tienda de Roblox cierra sin aviso nuestro: vale una
   lectura, como mucho una cada 5 s por jugador, y nada más.
 - **Sin comprobar:** dependemos de que Roblox confirme pronto. La documentación dice que la caché de

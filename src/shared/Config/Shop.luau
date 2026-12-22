@@ -46,6 +46,8 @@ export type ShopConfig = {
 	read PromptBusySeconds: number,
 	-- How long a receipt waits for the session of a player who is here without one.
 	read JoinWaitSeconds: number,
+	-- How long the panel waits for a price before it tells the player where to see it.
+	read PriceWaitSeconds: number,
 	-- How many of the latest receipts a profile remembers.
 	read MaxPurchaseIds: number,
 	-- The color of [VIP] in the chat.
@@ -173,6 +175,7 @@ local Shop: ShopConfig = table.freeze({
 	PassStraySeconds = 5,
 	PromptBusySeconds = 60,
 	JoinWaitSeconds = 10,
+	PriceWaitSeconds = 4,
 	MaxPurchaseIds = 300,
 	VipTagColor = "#FFC43D",
 })

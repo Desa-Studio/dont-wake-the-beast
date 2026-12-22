@@ -25,6 +25,9 @@ local NAME = "ShopPanel"
 local TITLE = "Shop"
 local PANEL: ClientContext.PanelName = "Shop"
 local COINS_NOTE = "Coins reset when you rebirth."
+local CONFIRMING_NOTE = "Roblox is checking. Hang on!"
+-- The prompt of Roblox always shows the price.
+local LATE_NOTE = "Tap Buy to see the price!"
 -- What a purchase this client has no name for is called.
 local UNKNOWN_NAME = "Your purchase"
 -- What the panel sells, by group, from top to bottom.
@@ -73,8 +76,15 @@ local function offerOf(ctx: ClientContext, key: string): ShopRows.Offer
 	if table.find(view.passes, key) then
 		return { look = "owned", text = "Active" }
 	end
+	if view.pending and table.find(view.pending, key) then
+		return { look = "confirming", text = "Confirming…", note = CONFIRMING_NOTE }
+	end
 	if not controls.isForSale(key) then
 		return { look = "off", text = "Coming soon" }
+	end
+	-- They may own it already: no price until Roblox says.
+	if view.unread and table.find(view.unread, key) then
+		return { look = "off", text = "Loading…" }
 	end
 	if step and not ShopRules.canBuyStep(view.step, step) then
 		return { look = "locked", text = `Get x{Treadmill.Ladder[step]} first` }
@@ -88,7 +98,8 @@ local function offerOf(ctx: ClientContext, key: string): ShopRows.Offer
 	end
 	local price = controls.priceOf(key)
 	local text = if price then `{Theme.Shop.Robux} {Format.thousands(price)}` else "Buy"
-	return { look = "sale", text = text, calls = calls }
+	local note = if controls.isPriceLate(key) then LATE_NOTE else nil
+	return { look = "sale", text = text, note = note, calls = calls }
 end
 
 -- What the player reads about something they paid for.

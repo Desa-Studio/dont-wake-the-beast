@@ -219,6 +219,7 @@ Los cinco fallos que más daño harían a un jugador. Cada uno tiene su prueba.
 | `PassPendingSeconds` (lo que espera un pase a que Roblox lo confirme), `PassConfirmSeconds` (cada cuánto se lee mientras), `PassStraySeconds` (entre lecturas por cierres sin aviso nuestro) | 60, 2, 5 | Partida |
 | `PromptBusySeconds` (un aviso cuyo cierre no llega, o un producto pagado cuyo recibo no llega, deja de ocupar) | 60 | Partida |
 | `JoinWaitSeconds` (recibo de un jugador que aún no tiene sesión) | 10 | Partida |
+| `PriceWaitSeconds` (lo que espera el panel un precio antes de decir dónde verlo) | 4 | Partida |
 | `MaxPurchaseIds` | 300 | Ficha de R001-T081 |
 | `Packs.CoinsSmall` (`Seconds`, `Floor`, `Share`) | 300, 1.000, 0,1 | Partida. `Share` es el tope: la parte de las monedas del siguiente renacimiento que el paquete no pasa (D105) |
 | `Packs.CoinsMedium` | 1.800, 8.000, 0,4 | Partida |
@@ -488,6 +489,8 @@ export type CoinPack = "CoinsSmall" | "CoinsMedium" | "CoinsLarge"
 -- State key `shop`. `forSale` holds every key a player can buy now, products and passes.
 export type ShopView = {
 	read step: number, read passes: { string }, read forSale: { string }, read secondChances: number,
+	-- Passes paid and not confirmed yet, and passes not read yet; nil when there is none.
+	read pending: { string }?, read unread: { string }?,
 }
 -- State key `escape`: the window. Both instants are server time.
 export type EscapeView = { read endsAt: number, read openedAt: number, read requested: boolean }
@@ -1349,10 +1352,12 @@ con `make-icons.ps1`, **sin subir**).
 |---|---|---|
 | Sin estado del servidor (`isLoaded()` falso) | `Loading…`, gris, sin acción | Fila entera legible |
 | Pase propio o escalón ya comprado | `Active` / `Owned`, sin acción | `Check` sobre el icono |
+| Pase en `pending` (D87) | `Confirming…`, gris, sin acción ni precio | Nota dorada: `Roblox is checking. Hang on!` |
 | No está en `forSale` | `Coming soon`, gris, sin acción | Fila entera legible |
+| Pase en `unread`: Roblox aún no dijo si es suyo | `Loading…`, gris, sin acción ni precio | Fila entera legible |
 | Escalón más allá del siguiente | `Get x{anterior} first`, gris | `Lock` sobre el icono |
 | `isTest(key)` | `TEST` | `Chunky`, tema `yellow`: no se confunde con un precio |
-| Precio sin responder | `Buy` | Pulsa igual: Roblox enseña el precio en su aviso |
+| Precio sin responder | `Buy` | Pulsa igual: Roblox enseña el precio en su aviso. Pasados `PriceWaitSeconds`, o si Roblox no lo da, nota dorada: `Tap Buy to see the price!` |
 | A la venta | `{icono de Robux} {precio}` (U+E002) | `Glossy`, tema `robux` (`cash` es pagar con monedas), con brillo |
 
 - La escalera es una fila por escalón con el actual resaltado; un paquete enseña

@@ -61,10 +61,13 @@ describe("ShopControls state", function()
 			changes += 1
 		end)
 
-		ShopSteps.push(
-			harness,
-			{ step = 2, passes = { "DoubleCoins" }, forSale = { "SpeedX2", "SpeedX8" } }
-		)
+		ShopSteps.push(harness, {
+			step = 2,
+			passes = { "DoubleCoins" },
+			forSale = { "SpeedX2", "SpeedX8" },
+			pending = { "AutoCollect" },
+			unread = { "Vip" },
+		})
 
 		local shop = ctx.ShopControls
 		expect(changes).toBe(1)
@@ -73,6 +76,8 @@ describe("ShopControls state", function()
 			passes = { "DoubleCoins" },
 			forSale = { "SpeedX2", "SpeedX8" },
 			secondChances = 0,
+			pending = { "AutoCollect" },
+			unread = { "Vip" },
 		})
 		expect(shop.isForSale("SpeedX8")).toBe(true)
 		expect(shop.isForSale("CalmRefill")).toBe(false)
@@ -81,7 +86,9 @@ describe("ShopControls state", function()
 		expect(shop.isTest("SpeedX2")).toBe(false)
 		expect(shop.isTest("CoinsSmall")).toBe(false)
 	end)
+end)
 
+describe("ShopControls with a broken state", function()
 	it("ignores a broken shop state", function()
 		local good = { step = 1, passes = {}, forSale = { "SpeedX4" }, secondChances = 1 }
 		ShopSteps.push(harness, good)
@@ -95,6 +102,8 @@ describe("ShopControls state", function()
 			{ step = 0, passes = "Vip", forSale = {}, secondChances = 0 },
 			{ step = 0, passes = {}, forSale = { 7 }, secondChances = 0 },
 			{ step = 0, passes = {}, forSale = {}, secondChances = -1 },
+			{ step = 0, passes = {}, forSale = {}, secondChances = 0, pending = "Vip" },
+			{ step = 0, passes = {}, forSale = {}, secondChances = 0, unread = { 7 } },
 		}
 		for _, value in broken do
 			ShopSteps.pushRaw(harness, { shop = value })

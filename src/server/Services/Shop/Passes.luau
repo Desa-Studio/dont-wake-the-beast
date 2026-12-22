@@ -38,11 +38,11 @@ type Book = {
 	strayAt: number,
 }
 
--- What the shop does when the passes of a session changed or all of them are known, and when only the
--- pending ones changed.
+-- What the shop does when the passes of a session changed or all of them are known, and when only
+-- which ones are pending or not read yet did.
 export type Hooks = {
 	read changed: (session: Session) -> (),
-	read pendingChanged: (session: Session) -> (),
+	read waitingChanged: (session: Session) -> (),
 }
 
 local SCOPE = "Shop"
@@ -62,8 +62,9 @@ function Passes.init(context: Context.ServerContext, shopHooks: Hooks)
 	hooks = shopHooks
 end
 
--- Tells of a change in `book`: `hasChanged`, or that its last pass was just read.
-local function report(session: Session, book: Book, hasChanged: boolean)
+-- Tells of a change in `book`: `hasChanged`, that its last pass was just read or, with `isFirst`,
+-- that one more was.
+local function report(session: Session, book: Book, hasChanged: boolean, isFirst: boolean)
 	local isKnown = true
 	for _, entry in book.entries do
 		isKnown = isKnown and entry.isRead
@@ -72,6 +73,8 @@ local function report(session: Session, book: Book, hasChanged: boolean)
 	book.isKnown = isKnown
 	if isNews then
 		hooks.changed(session)
+	elseif isFirst then
+		hooks.waitingChanged(session)
 	end
 end
 
@@ -105,14 +108,14 @@ local function read(session: Session, book: Book, key: PassKey, entry: Entry)
 		return
 	end
 	if ok then
-		local wasOwned = entry.isOwned
+		local wasOwned, wasRead = entry.isOwned, entry.isRead
 		take(entry, answer == true)
 		entry.isFailing = false
 		wait(
 			entry,
 			if entry.pendingUntil then Config.PassConfirmSeconds else Config.PassCheckSeconds
 		)
-		report(session, book, entry.isOwned ~= wasOwned)
+		report(session, book, entry.isOwned ~= wasOwned, not wasRead)
 	else
 		wait(entry, Config.PassRetrySeconds)
 		Log.count(SCOPE, "pass_read_failed")
@@ -129,7 +132,7 @@ local function expire(session: Session, book: Book, now: number)
 	for _, entry in book.entries do
 		if entry.pendingUntil and now >= entry.pendingUntil then
 			entry.pendingUntil = nil
-			hooks.pendingChanged(session)
+			hooks.waitingChanged(session)
 		end
 	end
 end
@@ -188,7 +191,7 @@ function Passes.track(session: Session)
 	end
 	books[session] = book
 	readDue(session, book)
-	report(session, book, false)
+	report(session, book, false, false)
 end
 
 -- Forgets the passes of a session that is closing.
@@ -209,7 +212,7 @@ function Passes.hinted(session: Session, key: string, isPrompted: boolean)
 	local now = ctx.deps.clock()
 	if isPrompted then
 		entry.pendingUntil = now + Config.PassPendingSeconds
-		hooks.pendingChanged(session)
+		hooks.waitingChanged(session)
 	elseif now < book.strayAt then
 		return
 	else
@@ -225,6 +228,13 @@ function Passes.isPending(session: Session, key: PassKey): boolean
 	local book = books[session]
 	local entry = if book then book.entries[key] else nil
 	return entry ~= nil and entry.pendingUntil ~= nil
+end
+
+-- Whether `key` is for sale and Roblox has not said yet if the player of `session` owns it.
+function Passes.isUnread(session: Session, key: PassKey): boolean
+	local book = books[session]
+	local entry = if book then book.entries[key] else nil
+	return entry ~= nil and not entry.isRead
 end
 
 -- Whether the player of `session` has `key` now.

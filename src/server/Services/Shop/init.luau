@@ -63,25 +63,32 @@ local function keysForSale(): { string }
 	return table.move(passes, 1, #passes, #products + 1, products)
 end
 
+-- The passes `session` has in the state that `is` asks about, in their order.
+local function passesThat(
+	session: Session,
+	is: (session: Session, key: ShopTypes.PassKey) -> boolean
+): { string }
+	-- Reason: as in `keysForSale`.
+	return filter(ShopTypes.PassKeys :: { string }, function(key: string): boolean
+		return is(session, key :: ShopTypes.PassKey)
+	end)
+end
+
 -- Tells the client of a ready `session` what its player bought and what is for sale.
 local function publish(session: Session)
 	local profile = session.profile
 	if session.state ~= "ready" or profile == nil then
 		return
 	end
-	-- Reason: as in `keysForSale`.
-	local pending = filter(ShopTypes.PassKeys :: { string }, function(key: string): boolean
-		return Passes.isPending(session, key :: ShopTypes.PassKey)
-	end)
+	local pending = passesThat(session, Passes.isPending)
+	local unread = passesThat(session, Passes.isUnread)
 	local view: ShopTypes.ShopView = {
 		step = profile.speedStep,
-		-- Reason: as in `keysForSale`.
-		passes = filter(ShopTypes.PassKeys :: { string }, function(key: string): boolean
-			return Shop.hasPass(session, key :: ShopTypes.PassKey)
-		end),
+		passes = passesThat(session, Shop.hasPass),
 		forSale = keysForSale(),
 		secondChances = profile.secondChances,
 		pending = if #pending > 0 then pending else nil,
+		unread = if #unread > 0 then unread else nil,
 	}
 	ctx.PlayerStateSync.set(session, "shop", view)
 end
@@ -151,7 +158,7 @@ function Shop.init(context: ServerContext)
 			publish(session)
 			bonusChanged:Fire(session)
 		end,
-		pendingChanged = publish,
+		waitingChanged = publish,
 	})
 	Grants.init(context, {
 		shownOf = Prompts.shownOf,

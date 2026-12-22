@@ -31,6 +31,9 @@ export type ShopView = {
 	read secondChances: number,
 	-- The passes that may be paid and Roblox has not confirmed yet; nil when there is none.
 	read pending: { string }?,
+	-- The passes for sale whose ownership was not read yet: the player may own them; nil when every
+	-- one was.
+	read unread: { string }?,
 }
 
 -- State key `escape`: the window. Both instants are server time.
@@ -105,6 +108,8 @@ export type ShopControlsApi = {
 	read isForSale: (key: string) -> boolean,
 	-- The Robux price the player pays, or nil until Roblox answered.
 	read priceOf: (key: string) -> number?,
+	-- Whether Roblox did not give the price in time; it may still come.
+	read isPriceLate: (key: string) -> boolean,
 	-- For sale with an empty id: only a trial server.
 	read isTest: (key: string) -> boolean,
 	-- Whether a request for `key` waits for its answer.
@@ -114,7 +119,7 @@ export type ShopControlsApi = {
 	read askSecondChance: () -> (),
 	read Changed: Signal<>,
 	read EscapeChanged: Signal<EscapeView?>,
-	-- Fires with the key whose price arrived.
+	-- Fires with the key whose price arrived, or is late.
 	read PriceChanged: Signal<string>,
 	-- Fires with the key whose request was sent, or answered.
 	read AskingChanged: Signal<string>,
