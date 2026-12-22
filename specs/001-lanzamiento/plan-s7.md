@@ -1838,6 +1838,10 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| En brazos una `Large` se ve como una normal, y en el carro las tres tallas se ven iguales: el ajuste al hueco las iguala. Que la diferencia se note sin tapar la cámara ni salirse del asiento (`Controllers/Carry`, `Rules/HoldRules`), con su decisión (capturas `t111/pc-02` a `pc-05`) | R001-T120 |
+| En teléfono los carteles `Easy` de las bestias cercanas salen enormes, se pisan entre sí y tapan el HUD: tope de tamaño en px y solo el de la más cercana, o los que quepan (capturas `t111/tel667-01` a `03`) | R001-T120 |
+| El corral redondea hacia abajo: una `Small` de la `Snoozer` dice `0/s`. Con un decimal por debajo de 10 | R001-T120 |
+| Los tamaños suben la media de monedas un 2 %, justo en el límite de la ficha, y las simulaciones no los tiran | R001-T089 |
 | Los botones que se mantienen (`Capture`, `Sprint`, `Calm`) hacen `Click` al soltarlos, a veces encima de `Capture`: una marca de silencio en su `ButtonTarget`; y probar que un botón apagado no suena (revisión de R001-T091) | R001-T092 |
 | Atajos de prueba: `Add a beast` no pasa por la entrega, así que su bestia no se anota en la colección hasta volver a entrar; y el de la colección solo sirve en `Meadow`, porque su pedestal está en la plaza (R001-T088) | R001-T115 |
 | Dos pases comprados con el botón de Roblox en menos de 5 s, antes de la primera lectura, pueden aplicar el segundo a la ausencia (2 h como mucho, a favor del jugador): subir `entry.wasHinted = true` por encima del `if isPrompted` en `Shop/Passes.luau:249` (revisión de R001-T082) | R001-T115 |

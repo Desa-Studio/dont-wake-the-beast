@@ -41,7 +41,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   se ha podido leer no abre la ventana de pago, ni desde el panel ni pidiéndolo al servidor. Revisado y
   aprobado. Sin probar con precios reales ni en un teléfono de verdad.
 - **Dibujo de las bestias** (R001-T114): sin "Zzz", con tres tamaños, contorno blanco sin teñir (D110) y ojos ámbar.
-  Revisado y aprobado. Los tamaños aún no salen en el juego: faltan las reglas del servidor (R001-T111).
+  Revisado y aprobado.
 - **Base de la tienda**: contratos (R001-T073), reglas (R001-T075), compras de prueba en Studio (R001-T109) y guardado
   confirmado (R001-T081). Todo revisado y aprobado.
 - **Analítica** (R001-T080). No envía ningún dato personal. Aprobada; que los datos lleguen a Roblox solo se puede
@@ -77,6 +77,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Sonido** (R001-T091): 22 sonidos gratuitos de la tienda de Roblox (capturar, entregar, monedas, carro, caminadora, compras…),
   música de fondo y el ronquido de la bestia dormida más cercana. Nada se subió ni se compró. En un viaje de 9 minutos
   sonaron 20 de los 22, cada uno en su momento. Revisado y aprobado.
+- **Tamaños de bestia** (R001-T111): nacen pequeñas (15 %), normales o grandes (10 %). Una `Snorehorn` grande pesa un 25 %
+  más y paga 12 monedas por segundo en vez de 8. Vistas en el juego: se distinguen en el campo y en el corral, pero en
+  brazos y en el carro casi no; se corrige en R001-T120, junto con la etiqueta de tamaño. En revisión.
 
 ## A medias
 
@@ -85,7 +88,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
-- **Sprint 7, primera tanda:** tamaños de bestia en el servidor (R001-T111), que un fallo no deje a nadie sin guardar (R001-T115), menú
+- **Sprint 7, primera tanda:** que un fallo no deje a nadie sin guardar (R001-T115), menú
   `More` del teléfono y el chat que tapaba los botones (R001-T119), bestias paseando por el corral (R001-T112), y
   efectos y luz (R001-T117). Cada una con su agente.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
