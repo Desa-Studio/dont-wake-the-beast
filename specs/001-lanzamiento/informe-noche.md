@@ -34,6 +34,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   de piedra y once especies con forma propia, con el borde del mapa marcado y barreras translúcidas. Puerta
   completa con 1.538 pruebas; revisión aprobada. Sin medir en teléfono, y los triángulos subieron (plaza, de
   11.500 a 76.000). Las parcelas siguen en gris liso. Los sonidos del carro van en R001-T091.
+- **Base de la tienda**: contratos (R001-T073), reglas (R001-T075), compras de prueba en Studio (R001-T109) y guardado
+  confirmado (R001-T081). Todo revisado y aprobado.
+- **Analítica** (R001-T080). No envía ningún dato personal. Aprobada; que los datos lleguen a Roblox solo se puede
+  comprobar con el juego publicado.
 - **Guardas al publicar** (R001-T118): publicar se niega si el proyecto lleva pruebas dentro, permite ejecutar
   código suelto o, en producción, si a un producto le falta su identificador. No se publicó nada.
 - **Plan del sprint 7** (R001-T085): escrito, revisado, corregido y subido a Linear (DESA-328 a DESA-341 y
@@ -43,11 +47,12 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## A medias
 
-- **Sprint 6.** Integrados y aprobados: contratos (R001-T073), reglas de la tienda (R001-T075), compras de prueba
-  en Studio (R001-T109) y guardado confirmado (R001-T081). Integrada, con dos arreglos en curso: la analítica
-  (R001-T080); no envía ningún dato personal, y que los datos lleguen a Roblox solo se puede comprobar con el
-  juego publicado. En marcha: la tienda del servidor (R001-T076), su panel (R001-T082) y el tutorial (R001-T079).
-- **Dibujo de las bestias** (R001-T114): sin "Zzz", con tamaños, y sin que el resalte tiña a la bestia.
+- **Tutorial de seis pasos, en el servidor** (R001-T079). Jugado con un perfil nuevo: primera entrega a los 39 s y final a
+  los 2 min 40 s. Revisado sin fallos críticos. En curso: que la primera `Snorehorn` no se pierda (D109) y mandar a
+  cobrar a quien no tiene monedas para la mejora. Faltan sus flechas y textos en pantalla (R001-T108).
+- **Tienda.** En marcha el servidor (R001-T076) y su panel (R001-T082).
+- **Dibujo de las bestias** (R001-T114): sin "Zzz", con tamaños, contorno blanco sin teñir y ojos ámbar. Integrado y
+  revisado; faltan una prueba y detalles. Que se lleven abrazadas (R001-T113), en marcha.
 - **Cierre del sprint 5** (R001-T070): un agente juega el recorrido completo, también con dos jugadores.
 - **Mutaciones** (R002-T021): solo el generador y sus láminas a color; el juego, después.
 
@@ -63,6 +68,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Todas las decisiones del sprint 7** (D95 a D107) son provisionales. La que más importa: un paquete de
   monedas paga como mucho el 10, 40 o 100 % del siguiente renacimiento (D105), para que comprar no se
   salte el juego.
+- **En el tutorial no se pierde la primera `Snorehorn`** y no se ofrece nada de pago (D109). Andando recto y sin `Calm`
+  llegaba menos de una de cada diez.
 - **El cartel de la Legendary va abajo, en el centro:** arriba están las barras de sueño y los avisos.
 
 ## Fallos encontrados
@@ -82,8 +89,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Descuido de un agente:** sobrescribió sin mirar un guion auxiliar (`view.py`, del 19 de diciembre) de la carpeta
   temporal de la sesión. No estaba en git y no se recupera; no era del juego ni del generador.
 - **En brazos, la bestia flota** delante del jugador, sin que las manos la toquen (todas las especies).
-- **Los ojos** de la Snoozer y la Snorehorn se queman a amarillo limón de cerca.
-- **El resalte amarillo** de una bestia suelta que puedes atrapar tiñe todo su cuerpo.
+- **Los ojos** de la Snoozer y la Snorehorn se quemaban a amarillo limón de cerca. Arreglado.
+- **El resalte amarillo** de una bestia suelta que puedes atrapar teñía todo su cuerpo. Arreglado.
 
 ## Lo que necesita algo tuyo
 
@@ -108,4 +115,4 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Siguiente paso
 
-Cerrar el sprint 5 (R001-T070) y montar la tienda (R001-T076).
+Cerrar el sprint 5 (R001-T070) y montar la tienda (R001-T076). Última puerta completa de la rama: 1.630 pruebas en verde.
