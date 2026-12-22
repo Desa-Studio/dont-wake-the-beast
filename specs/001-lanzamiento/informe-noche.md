@@ -145,6 +145,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   - **Mutaciones**, versión 1 (D131–D134). Flojo: la cara de la Thundernap dorada sale turbia, las placas de la Dandy Dozer
     dorada casi no se ven y algunas lenguas de humo de `Shadow` parecen cuernos. En `Shadow`, los penachos de la Dandy
     Dozer sí brillan, aunque en la normal pediste que no. Los colores solo se han visto en láminas, no en Roblox.
+    Los archivos pintados de todo esto están también en `.worktrees/noche/creatures/out/`, que git no guarda: no borres
+    esa carpeta. Al aprobar, primero la criatura (`approve <id>`) y después sus mutaciones (`approve <id> --mutations`).
   - No borres `.worktrees/n-thunder` ni `.worktrees/n-dandy`: aprobarlas usa archivos que solo están ahí.
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
 - Subir los 14 iconos de la tienda (`assets/ui/icon-*.png`), ya dibujados.
