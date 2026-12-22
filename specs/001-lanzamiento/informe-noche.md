@@ -39,11 +39,16 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## A medias
 
-- Sprint 6: contratos (R001-T073, falta la parte del cliente), reglas de la tienda (R001-T075), guardado
-  confirmado (R001-T081) y compras de prueba (R001-T109).
-- Aspecto de los biomas, las especies sin modelo y los carros (R001-T069): hoy el suelo es liso, las rocas
-  son cubos y las especies nuevas, bloques verdes iguales.
-- Dandy Dozer (R002-T045) y Thundernap (R002-T025) en low poly, para que las juzgues a color.
+- **Aspecto de los biomas, las especies y los carros** (R001-T069). Construido e integrado: hierba, pantano,
+  desierto con mesetas, plaza de piedra y once especies con forma propia. En revisión. Las escenas de carros
+  llenos se montaron con un guion. Sin medir en teléfono, y los triángulos subieron (plaza, de 11.500 a
+  76.000). Los sonidos del carro van en R001-T091.
+- **Sprint 6.** Integrados: contratos (R001-T073), reglas de la tienda (R001-T075, aprobada) y compras de prueba
+  en Studio (R001-T109, con una corrección en curso). En marcha: guardado confirmado (R001-T081) y
+  analítica (R001-T080).
+- **Dibujo de las bestias** (R001-T114): sin "Zzz", con tamaños, y sin que el resalte tiña a la bestia.
+- **Dandy Dozer** (R002-T045) en low poly, lista para que la juzgues a color (versión 4). La Thundernap
+  (R002-T025), en marcha. Ninguna se aprueba ni se sube.
 
 ## Lo que decidí por ti
 
@@ -71,6 +76,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **La Legendary podía aparecer dentro de una roca** de Canyon. Arreglado, con prueba.
 - **El plan de la tienda cobraba sin dar nada** en un caso raro (una mejora de `Speed` ya comprada). Corregido
   en el plan antes de programarlo.
+- **El plan de la tienda dejaba un producto bloqueado un minuto** si el recibo llega antes de cerrar el aviso de
+  compra. Corrigiéndose en el plan y en las compras de prueba.
+- **Descuido de un agente:** sobrescribió sin mirar un guion auxiliar (`view.py`, del 19 de diciembre) de la carpeta
+  temporal de la sesión. No estaba en git y no se recupera; no era del juego ni del generador.
 - **En brazos, la bestia flota** delante del jugador, sin que las manos la toquen (todas las especies).
 - **Los ojos** de la Snoozer y la Snorehorn se queman a amarillo limón de cerca.
 - **El resalte amarillo** de una bestia suelta que puedes atrapar tiñe todo su cuerpo.
@@ -79,6 +88,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 - Correr el ensayo del guardado nuevo (D79, y antes D64 y D74) en el lugar de pruebas: está escrito, pero esta
   noche no podía tocar ese lugar. **Hasta entonces no publiques esta rama ahí.**
+- Lo mismo con el ensayo del perfil versión 5 (D92), que trae la tienda.
+- **Mantener privado el lugar de pruebas:** ahí cualquier jugador puede cambiar el modo de las compras simuladas.
+- **No crear pases ni productos** hasta que esté publicada una versión con la tienda entera (R001-T076): antes,
+  Roblox daría por entregadas las compras.
 - Escuchar el sonido de abrir un bioma: es de la tienda de Roblox y nadie lo ha oído.
 - Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
@@ -87,4 +100,4 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Siguiente paso
 
-Cerrar el sprint 5.
+Cerrar el sprint 5 (R001-T070) y montar la tienda (R001-T076).
