@@ -8,11 +8,11 @@ local fs = require("@lune/fs")
 local net = require("@lune/net")
 local process = require("@lune/process")
 
+local GateSources = require("./lib/GateSources")
 local TestRunner = require("./lib/TestRunner")
 
 type Step = { name: string, fast: boolean, run: () -> number }
 
-local SOURCES = { "src", "tests", "tools" }
 local CACHE_DIR = ".cache"
 local ENVIRONMENT_DOC = "docs/entorno.md"
 local TYPES_URL =
@@ -34,9 +34,9 @@ local function run(program: string, arguments: { string }, env: { [string]: stri
 	return result.code
 end
 
-local function withSources(arguments: { string }): { string }
+local function withSources(arguments: { string }, sources: { string }): { string }
 	local all = table.clone(arguments)
-	return table.move(SOURCES, 1, #SOURCES, #all + 1, all)
+	return table.move(sources, 1, #sources, #all + 1, all)
 end
 
 -- The luau-lsp version of rokit.toml, so the Roblox type definitions match the analyzer.
@@ -84,7 +84,7 @@ local function checkTypes(): number
 			`--definitions=@roblox={definitions}`,
 			"--sourcemap=sourcemap.json",
 			"--settings=.luau-analyze.json",
-		})
+		}, GateSources.analyzed)
 	)
 end
 
@@ -108,14 +108,14 @@ local STEPS: { Step } = {
 		name = "format",
 		fast = true,
 		run = function()
-			return run("stylua", withSources({ "--check" }))
+			return run("stylua", withSources({ "--check" }, GateSources.linted))
 		end,
 	},
 	{
 		name = "lint",
 		fast = true,
 		run = function()
-			return run("selene", SOURCES)
+			return run("selene", GateSources.linted)
 		end,
 	},
 	{ name = "types", fast = false, run = checkTypes },

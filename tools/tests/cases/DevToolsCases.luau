@@ -59,4 +59,31 @@ test("a config that no longer names its universe is reported", function()
 	expectContains(found[1].message, "TestUniverseId", "message")
 end)
 
+local WIRED = "devTools = if DevToolsRules.isEnabled(game.GameId, RunService:IsStudio())\n"
+	.. "\t\tthen { stage = workspace }\n\t\telse nil,"
+
+local function mainOf(wiring: string): string
+	return `--!strict\nlocal deps = \{\n\t{wiring}\n}\n`
+end
+
+test("a Main that hands the shortcuts only by the rule is accepted", function()
+	expectEqual(#DevToolsGuard.checkWiring("Main", mainOf(WIRED)), 0, "violations")
+end)
+
+test("a Main that hands the shortcuts any other way is reported", function()
+	for _, wiring in
+		{
+			"devTools = { stage = workspace },",
+			"devTools = if true then { stage = workspace } else nil,",
+			(string.gsub(WIRED, "else nil", "else { stage = workspace }")),
+			(string.gsub(WIRED, "IsStudio%(%)", "IsServer()")),
+			"-- no shortcuts here",
+		}
+	do
+		local found = DevToolsGuard.checkWiring("Main", mainOf(wiring))
+		expectEqual(#found, 1, wiring)
+		expectEqual(found[1].rule, "dev-tools", "rule")
+	end
+end)
+
 return {}

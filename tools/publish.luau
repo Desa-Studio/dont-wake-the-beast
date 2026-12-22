@@ -3,6 +3,7 @@
 -- `lune run tools/publish -- staging` publishes default.project.json to the test universe.
 -- `lune run tools/publish -- staging --project spikes/x/spike.project.json` publishes another project.
 -- `lune run tools/publish -- staging --dry-run` builds and shows the target without uploading.
+-- Before building, lib/ReleaseGuard refuses what would only show after publishing.
 -- The key comes from the environment variable ROBLOX_OPEN_CLOUD_API_KEY and is never printed.
 local fs = require("@lune/fs")
 local net = require("@lune/net")
@@ -10,9 +11,11 @@ local process = require("@lune/process")
 local task = require("@lune/task")
 
 local Publish = require("./lib/Publish")
+local ReleaseGuard = require("./lib/ReleaseGuard")
 
 local ENVIRONMENT_DOC = "docs/entorno.md"
 local DEFAULT_PROJECT = "default.project.json"
+local SHOP_CONFIG = "src/shared/Config/Shop.luau"
 local OUTPUT = "build/publish.rbxl"
 local BOUNDARY = "dwtb-publish-7f3c1a9e5b2d4c68"
 local POLL_SECONDS = 2
@@ -28,10 +31,10 @@ local function valueOf(flag: string, default: string): string
 	return if index then process.args[index + 1] or default else default
 end
 
-local function environmentOf(): string
+local function environmentOf(): ReleaseGuard.Environment
 	for _, argument in process.args do
 		if argument == "staging" or argument == "production" then
-			return argument
+			return argument :: ReleaseGuard.Environment
 		end
 	end
 	return fail("say where to publish: lune run tools/publish -- <staging|production>")
@@ -45,6 +48,18 @@ local function build(project: string)
 	local result = process.exec("rojo", { "build", project, "-o", OUTPUT }, { stdio = "inherit" })
 	if result.code ~= 0 then
 		fail(`rojo build failed (exit {result.code})`)
+	end
+end
+
+-- Stops here when the guard finds a reason not to publish this project, dry run or not.
+local function guard(environment: ReleaseGuard.Environment, project: string)
+	local shop = if fs.isFile(SHOP_CONFIG) then fs.readFile(SHOP_CONFIG) else ""
+	local problems = ReleaseGuard.problems(environment, fs.readFile(project), shop)
+	for _, problem in problems do
+		print(`publish: {problem}`)
+	end
+	if #problems > 0 then
+		fail(`{#problems} reasons not to publish {project} to {environment}`)
 	end
 end
 
@@ -101,7 +116,9 @@ local function main()
 		return
 	end
 
-	build(valueOf("--project", DEFAULT_PROJECT))
+	local project = valueOf("--project", DEFAULT_PROJECT)
+	guard(environment, project)
+	build(project)
 	print(`target: {environment}, universe {target.universeId}, place {target.placeId}`)
 	if isDryRun or key == nil then
 		print("publish: dry run, nothing uploaded")

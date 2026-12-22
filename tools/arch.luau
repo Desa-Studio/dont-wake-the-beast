@@ -17,6 +17,7 @@ local GAME_PROJECT = "default.project.json"
 -- Where the development shortcuts say which universe has them, and the document they answer to.
 local DEV_TOOLS_CONFIG = "src/shared/Config/DevTools.luau"
 local ENVIRONMENT_DOC = "docs/entorno.md"
+local SERVER_MAIN = "src/server/Main.server.luau"
 
 local files = Files.collect(".", SCANNED, EXCLUDED)
 local errors = 0
@@ -32,6 +33,9 @@ local devTools = DevToolsGuard.check(
 	fs.readFile(ENVIRONMENT_DOC)
 )
 for _, found in devTools do
+	table.insert(violations, found)
+end
+for _, found in DevToolsGuard.checkWiring(SERVER_MAIN, fs.readFile(SERVER_MAIN)) do
 	table.insert(violations, found)
 end
 
