@@ -50,6 +50,11 @@ export type DevToolsConfig = {
 	read LegendaryPromptText: string,
 	read LegendaryPromptKey: Enum.KeyCode,
 	read LegendaryPromptGamepadKey: Enum.KeyCode,
+	-- Delivers one beast of each species that the reward of a biome asks for (decision D95), for the
+	-- trials of the collection. Its keys stay clear of Config/Input and of the other prompts.
+	read DeliverPromptText: string,
+	read DeliverPromptKey: Enum.KeyCode,
+	read DeliverPromptGamepadKey: Enum.KeyCode,
 	-- What the next trial purchase does (decision D93): the prompt says this and the mode. Its keys
 	-- stay clear of Config/Input and of the other prompts.
 	read PurchasesPromptText: string,
@@ -82,6 +87,9 @@ local DevTools: DevToolsConfig = table.freeze({
 	LegendaryPromptText = "Spawn a Legendary",
 	LegendaryPromptKey = Enum.KeyCode.L,
 	LegendaryPromptGamepadKey = Enum.KeyCode.DPadLeft,
+	DeliverPromptText = "Deliver this biome's four",
+	DeliverPromptKey = Enum.KeyCode.U,
+	DeliverPromptGamepadKey = Enum.KeyCode.ButtonL3,
 	PurchasesPromptText = "Purchases",
 	PurchasesPromptKey = Enum.KeyCode.T,
 	PurchasesPromptGamepadKey = Enum.KeyCode.ButtonR2,

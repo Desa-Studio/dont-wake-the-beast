@@ -1,9 +1,9 @@
 --!strict
 -- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza
 -- (DevTools/Stage): prompts that add a beast to the tester's pen, coins to it, Speed, a rebirth,
--- every biome and a Legendary, one that chooses what the next trial purchase does, and a board
--- with what each loaded profile holds. It exists only where Main hands it `deps.devTools`
--- (Rules/DevToolsRules).
+-- every biome, a Legendary and the four species of a biome, one that chooses what the next trial
+-- purchase does, and a board with what each loaded profile holds. It exists only where Main hands
+-- it `deps.devTools` (Rules/DevToolsRules).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -12,7 +12,9 @@ local Config = require(ReplicatedStorage.Shared.Config.DevTools)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
+local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Stage = require(script.Stage)
@@ -89,6 +91,12 @@ local function prompts(): { Stage.Prompt }
 			keyboard = c.LegendaryPromptKey,
 			gamepad = c.LegendaryPromptGamepadKey,
 			use = DevTools.spawnLegendary,
+		},
+		{
+			text = c.DeliverPromptText,
+			keyboard = c.DeliverPromptKey,
+			gamepad = c.DeliverPromptGamepadKey,
+			use = DevTools.deliverBiome,
 		},
 	}
 end
@@ -226,6 +234,42 @@ function DevTools.spawnLegendary(player: Player): Result<string>
 	end
 	local id = ctx.Legendary.spawnNow()
 	return if id then Result.ok(id) else Result.fail("none")
+end
+
+-- Why Trip does not take home a beast of `biome` for the player of `session`, for the log.
+local function refusalOf(session: Session, biome: string): string
+	if ctx.Trip.countOf(session) > 0 then
+		return "carrying"
+	elseif #ctx.Pen.entriesOf(session) >= ctx.Pen.capacityOf(session) then
+		return "pen_full"
+	end
+	return if ctx.Biomes.isOpen(session, biome) then "refused" else "locked"
+end
+
+-- Spawns one beast of each species that the reward of a biome asks for and takes it home through
+-- Trip.bringHome, one after the other, as captures are: the biome where `player` stands, or the
+-- first one outside every biome. Returns how many; stops at the first one Trip does not take, which
+-- leaves the world, and fails with why.
+function DevTools.deliverBiome(player: Player): Result<number>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local session = found.value
+	local position = ctx.Movement.positionOf(session)
+	if position == nil then
+		return Result.fail("no_character")
+	end
+	local biome = WorldLayout.biomeAt(position.Z) or WorldLayout.biomes()[1]
+	local asked = CollectionRules.speciesOf(biome)
+	for _, species in asked do
+		local beastId = ctx.Beasts.spawn(species.id, position)
+		if not ctx.Trip.bringHome(session, beastId) then
+			ctx.Beasts.apply(beastId, "Vanished")
+			return Result.fail(refusalOf(session, biome))
+		end
+	end
+	return Result.ok(#asked)
 end
 
 -- Changes what the next trial purchase does (decision D93), for the whole server, and returns the

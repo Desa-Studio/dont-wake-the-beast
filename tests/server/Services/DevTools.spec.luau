@@ -118,8 +118,9 @@ describe("DevTools prompt", function()
 				table.insert(prompts, item)
 			end
 		end
-		-- Three of sprints 3 and 4 and three of sprint 5 (DevToolsWorld.spec).
-		expect(#prompts).toBe(6)
+		-- Three of sprints 3 and 4, three of sprint 5 (DevToolsWorld.spec) and the one of the
+		-- collection (DevToolsCollection.spec).
+		expect(#prompts).toBe(7)
 
 		-- A prompt in range takes its key before the game's own actions see it.
 		for _, prompt in prompts do

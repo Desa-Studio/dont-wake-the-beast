@@ -124,6 +124,10 @@ export type DevToolsService = ServerModule & {
 	read openBiomes: (player: Player) -> Result.Result<number>,
 	-- Spawns a Legendary now and returns its id; fails with "none" when none can spawn.
 	read spawnLegendary: (player: Player) -> Result.Result<string>,
+	-- Delivers to the player one beast of each species that the reward of the biome they stand in asks
+	-- for, Meadow outside every biome, and returns how many. Stops at the first one that Trip does not
+	-- take and fails with why: "no_character", "carrying", "pen_full", "locked" or "refused".
+	read deliverBiome: (player: Player) -> Result.Result<number>,
 	-- Changes what the next trial purchase does and returns the new mode (decision D93). Fails with
 	-- "disabled" where the server has no trial purchases.
 	read nextPurchase: (player: Player) -> Result.Result<string>,

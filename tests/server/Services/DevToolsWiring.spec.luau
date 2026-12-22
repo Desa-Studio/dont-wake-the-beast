@@ -66,6 +66,7 @@ describe("DevTools wiring", function()
 			tools.addRebirth,
 			tools.openBiomes,
 			tools.spawnLegendary,
+			tools.deliverBiome,
 		}
 		for _, shortcut in shortcuts do
 			expect(shortcut(player)).toEqual({ ok = false, code = "disabled" })
