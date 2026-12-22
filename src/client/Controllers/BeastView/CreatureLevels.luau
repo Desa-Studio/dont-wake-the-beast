@@ -1,0 +1,193 @@
+--!strict
+-- CreatureLevels: how much of each drawing shows. It decides which drawings are near enough to show
+-- their pieces and how many of those move, shows the parts of the level of each one, and takes the
+-- glow off every drawing while the client shows less (Types/Creature.Detail). It also gives each new
+-- drawing the scale of its size. CreatureDrawings and BlockSleeper ask it every frame.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local CreaturePose = require(script.Parent.CreaturePose)
+local CreatureTemplates = require(script.Parent.CreatureTemplates)
+
+-- A snore bubble: its part, whether it shows, and the radius it was last drawn with and the place
+-- of the snout it was over.
+export type Bubble = { part: BasePart, shown: boolean, radius: number, at: Vector3 }
+
+-- What a drawing of a creature says of what it shows.
+export type Leveled = {
+	creature: Creature.Creature,
+	pieces: { [string]: BasePart },
+	asleep: BasePart?,
+	asleepGlow: BasePart?,
+	farSleep: BasePart,
+	farStand: BasePart,
+	bubble: Bubble,
+	clip: string,
+	near: boolean,
+	distance: number,
+	-- The level and the clip its parts last showed, so that they change only when it does.
+	-- Nothing before they are first shown.
+	shownNear: boolean?,
+	shownClip: string?,
+	writtenHeight: number?,
+}
+
+local CreatureLevels = {}
+
+local detail: Creature.Detail = "High"
+-- The parts that glow of every drawing there is.
+local glowing: { [Model]: { BasePart } } = {}
+
+local function light(parts: { BasePart })
+	local material = if detail == "Low" then CreatureView.Material else Enum.Material.Neon
+	for _, part in parts do
+		part.Material = material
+	end
+end
+
+-- Shows as much as `wanted` says from now on, in the drawings there are and in the new ones. The
+-- near and the moving ones change in the next step.
+function CreatureLevels.setDetail(wanted: Creature.Detail)
+	if wanted == detail then
+		return
+	end
+	detail = wanted
+	for _, parts in glowing do
+		light(parts)
+	end
+end
+
+-- How many times the size of a normal beast one of `size` is drawn. An unknown size is normal.
+function CreatureLevels.scaleOf(size: string?): number
+	return if size then CreatureView.Sizes[size] or 1 else 1
+end
+
+-- Finishes `model`, a drawing just built at its normal size: gives it the scale of `size`, which
+-- Model:GetScale() says from then on, and follows its glow until it is destroyed.
+function CreatureLevels.finish(model: Model, size: string?)
+	local scale = CreatureLevels.scaleOf(size)
+	if scale ~= 1 then
+		model:ScaleTo(scale)
+	end
+	local parts = {}
+	for _, part in model:GetChildren() do
+		if part:IsA("BasePart") and part.Material == Enum.Material.Neon then
+			table.insert(parts, part)
+		end
+	end
+	if #parts == 0 then
+		return
+	end
+	glowing[model] = parts
+	if detail == "Low" then
+		light(parts)
+	end
+	model.Destroying:Once(function()
+		glowing[model] = nil
+	end)
+end
+
+-- Whether a drawing `distance` studs from the camera is near, being so already or not (`was`): it
+-- changes only once it is past the margin of the switch.
+function CreatureLevels.isNear(was: boolean, distance: number): boolean
+	local switch = if detail == "Low"
+		then CreatureView.Low.SwitchStuds
+		else CreatureView.SwitchStuds
+	local margin = if was then CreatureView.SwitchMargin else -CreatureView.SwitchMargin
+	return distance <= switch + margin
+end
+
+local function nearestFirst(a: Leveled, b: Leveled): boolean
+	return a.distance < b.distance
+end
+
+-- How many of the drawings of `nearby` move this frame. When not all of them do, it puts the
+-- nearest first.
+function CreatureLevels.moving<T>(nearby: { T & Leveled }): number
+	local allowed = CreatureTemplates.maxAnimated()
+	if detail == "Low" then
+		allowed = math.min(allowed, CreatureView.Low.MaxAnimated)
+	end
+	if #nearby > allowed then
+		table.sort(nearby, nearestFirst)
+	end
+	return math.min(#nearby, allowed)
+end
+
+local function showPart(part: BasePart, shown: boolean)
+	part.Transparency = if shown then 0 else 1
+end
+
+-- A new snore bubble under `model`, hidden.
+function CreatureLevels.newBubble(model: Model): Bubble
+	local part = CreatureTemplates.bubble()
+	part.CFrame = model:GetPivot()
+	part.Parent = model
+	return { part = part, shown = false, radius = 0, at = Vector3.zero }
+end
+
+-- Hides `bubble`.
+function CreatureLevels.burst(bubble: Bubble)
+	if bubble.shown then
+		bubble.shown = false
+		showPart(bubble.part, false)
+	end
+end
+
+-- Draws `bubble` with `radius` over a snout that is at `at` in the world, handing `send` its place;
+-- without a place it is hidden. The engine is told only what can be seen to change.
+function CreatureLevels.blow(
+	bubble: Bubble,
+	radius: number,
+	at: Vector3?,
+	send: (part: BasePart, place: CFrame) -> ()
+)
+	if at == nil then
+		CreatureLevels.burst(bubble)
+		return
+	end
+	local appears = not bubble.shown
+	if appears then
+		bubble.shown = true
+		showPart(bubble.part, true)
+	end
+	local step = CreatureView.BubbleStep
+	local grew = math.abs(radius - bubble.radius) >= step
+	if appears or grew or (at - bubble.at).Magnitude >= step then
+		bubble.radius, bubble.at = radius, at
+		bubble.part.Size = Vector3.one * (2 * radius)
+		send(bubble.part, CFrame.new(at + Vector3.new(0, CreatureView.BubbleLift * radius, 0)))
+	end
+end
+
+-- Shows the sleeping body of a near drawing that lies in it, the pieces of any other near one but
+-- those its clip hides, or the one far mesh of a far one: asleep or standing.
+function CreatureLevels.show(drawing: Leveled)
+	if drawing.shownNear == drawing.near and drawing.shownClip == drawing.clip then
+		return
+	end
+	drawing.shownNear, drawing.shownClip = drawing.near, drawing.clip
+	local clip = drawing.creature.Clips[drawing.clip]
+	local hidden = if clip then clip.Hidden else {}
+	local lies = CreaturePose.lying(drawing.creature, drawing.clip) ~= nil
+	for name, part in drawing.pieces do
+		showPart(part, drawing.near and not lies and table.find(hidden, name) == nil)
+	end
+	if drawing.asleep then
+		showPart(drawing.asleep, drawing.near and lies)
+	end
+	if drawing.asleepGlow then
+		showPart(drawing.asleepGlow, drawing.near and lies)
+	end
+	local asleep = CreaturePose.asleep(drawing.clip)
+	showPart(drawing.farSleep, not drawing.near and asleep)
+	showPart(drawing.farStand, not drawing.near and not asleep)
+	if not drawing.near or not asleep then
+		CreatureLevels.burst(drawing.bubble)
+		-- Its sleeping body is hidden: it is written on the first frame it shows again.
+		drawing.writtenHeight = nil
+	end
+end
+
+return CreatureLevels

@@ -1,17 +1,20 @@
 --!strict
--- BeastBlocks: builds the local drawing of a beast, a few blocks in its look, and the Zzz that
--- floats over it while it sleeps. Only the client sees what this builds. BeastView owns it and
--- hands drawings to Carry through `ctx`.
+-- BeastBlocks: builds the local drawing of a beast out of a few blocks in its look. Only the client
+-- sees what this builds. BeastView owns it and hands drawings to its peers through `ctx`.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local BlockParts = require(ReplicatedStorage.Shared.Infra.BlockParts)
-
-local ZZZ_TEXT = "Zzz"
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local BlockSleeper = require(script.Parent.BlockSleeper)
+local CreatureLevels = require(script.Parent.CreatureLevels)
 
 local BeastBlocks = {}
 
 local BAND_NAME = "MutationBand"
+-- The blocks a look may have its snout in, the best first.
+local SNOUTS = { "Snout", "Beak", "Nose", "Mouth", "Head" }
+table.freeze(SNOUTS)
 
 -- The part of a block of a look in `parent`. Its neon takes `accent` when one is given.
 local function block(spec: BeastLook.Block, parent: Model, accent: Color3?): BasePart
@@ -21,35 +24,6 @@ local function block(spec: BeastLook.Block, parent: Model, accent: Color3?): Bas
 	end
 	part.Parent = parent
 	return part
-end
-
--- The Zzz of the drawing whose first block is `adornee`, clear of the highest of its `blocks`.
-local function zzzOf(adornee: BasePart, blocks: { BeastLook.Block }): BillboardGui
-	local top = 0
-	for _, spec in blocks do
-		top = math.max(top, spec.Offset.Y + spec.Size.Y / 2)
-	end
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Zzz"
-	gui.Size = UDim2.fromScale(BeastLook.ZzzSize.X, BeastLook.ZzzSize.Y)
-	gui.StudsOffset = Vector3.new(0, math.max(BeastLook.ZzzLift, top + BeastLook.ZzzClear), 0)
-	gui.Enabled = false
-	local label = Instance.new("TextLabel")
-	label.Name = "Text"
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromScale(1, 1)
-	label.Text = ZZZ_TEXT
-	label.TextScaled = true
-	label.FontFace = BeastLook.ZzzFont
-	label.TextColor3 = BeastLook.ZzzColor
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = BeastLook.ZzzStroke
-	stroke.Thickness = BeastLook.ZzzStrokeThickness
-	stroke.Parent = label
-	label.Parent = gui
-	gui.Adornee = adornee
-	gui.Parent = adornee
-	return gui
 end
 
 -- The blocks of `species`, or the default ones of Config/BeastLook for a species without a look.
@@ -71,18 +45,38 @@ local function bandOf(body: BeastLook.Block, accent: Color3): BeastLook.Block
 	}
 end
 
--- Builds the drawing of a beast of `species` named `name`, pivoted at the origin and without a
--- parent: the caller places it and owns it. Its Zzz starts hidden. With a `mutation` of
--- Config/BeastLook its neon takes the mutation's accent and it wears the mutation's band.
-function BeastBlocks.build(name: string, species: string?, mutation: string?): (Model, BillboardGui)
+-- Where the snore bubble of a look grows: the middle of the front of its snout, or of its body when
+-- none of its `blocks` is one. A wedge comes down to its front, so there it is lower.
+local function snoutOf(blocks: { BeastLook.Block }): Vector3
+	local snout = blocks[1]
+	for _, name in SNOUTS do
+		for _, spec in blocks do
+			if spec.Name == name then
+				snout = spec
+				break
+			end
+		end
+		if snout.Name == name then
+			break
+		end
+	end
+	local size = snout.Size
+	local down = if snout.Shape == Enum.PartType.Wedge then -size.Y / 4 else 0
+	return BlockParts.frameOf(snout) * Vector3.new(0, down, -size.Z / 2)
+end
+
+-- Builds the drawing of the beast `spec` says, pivoted at the origin and without a parent: the
+-- caller places it and owns it. With a mutation of Config/BeastLook its neon takes the mutation's
+-- accent and it wears the mutation's band. With a clip, it breathes while that clip is Sleep.
+function BeastBlocks.build(spec: ClientContext.DrawingSpec): Model
 	local model = Instance.new("Model")
-	model.Name = name
-	local mutationLook = if mutation then BeastLook.Mutations[mutation] else nil
+	model.Name = spec.name
+	local mutationLook = if spec.mutation then BeastLook.Mutations[spec.mutation] else nil
 	local accent = if mutationLook then mutationLook.Accent else nil
-	local blocks = blocksOf(species)
+	local blocks = blocksOf(spec.species)
 	local root: BasePart? = nil
-	for _, spec in blocks do
-		local part = block(spec, model, accent)
+	for _, piece in blocks do
+		local part = block(piece, model, accent)
 		root = root or part
 	end
 	if accent and blocks[1] then
@@ -92,7 +86,11 @@ function BeastBlocks.build(name: string, species: string?, mutation: string?): (
 	-- The pivot is the middle of the server's body, wherever the look puts its first block.
 	primary.PivotOffset = primary.CFrame:Inverse()
 	model.PrimaryPart = primary
-	return model, zzzOf(primary, blocks)
+	if spec.clip then
+		BlockSleeper.add(model, snoutOf(blocks), spec.clip)
+	end
+	CreatureLevels.finish(model, spec.size)
+	return model
 end
 
 return BeastBlocks

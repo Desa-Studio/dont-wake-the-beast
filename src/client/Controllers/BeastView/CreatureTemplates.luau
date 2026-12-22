@@ -1,7 +1,7 @@
 --!strict
 -- CreatureTemplates: one template part per piece of every creature that has a model of its own,
 -- and those of its sleeping body if it has one, made once from the meshes of Config/Creatures.
--- CreatureDrawings clones them. Making a mesh part yields, so a species has no templates for a
+-- It clones them for CreatureDrawings too. Making a mesh part yields, so a species has no templates for a
 -- moment after the client starts, and never if one of its meshes fails: it is drawn with its
 -- blocks meanwhile.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,7 +32,7 @@ export type Templates = {
 }
 
 local FAR_SLEEP, FAR_STAND = "FarSleep", "FarStand"
-local SLEEP_BODY, SLEEP_GLOW = "SleepBody", "SleepGlow"
+local SLEEP_BODY, SLEEP_GLOW, BUBBLE = "SleepBody", "SleepGlow", "Bubble"
 local WHITE = Color3.new(1, 1, 1)
 
 local CreatureTemplates = {}
@@ -47,6 +47,17 @@ function CreatureTemplates.seenOnly(part: BasePart, name: string)
 	part.CanCollide = false
 	part.CanTouch = false
 	part.CanQuery = false
+end
+
+-- A new snore bubble, hidden and without a parent.
+function CreatureTemplates.bubble(): Part
+	local bubble = Instance.new("Part")
+	CreatureTemplates.seenOnly(bubble, BUBBLE)
+	bubble.Shape = Enum.PartType.Ball
+	bubble.Material = Enum.Material.SmoothPlastic
+	bubble.Color = CreatureView.BubbleColor
+	bubble.Transparency = 1
+	return bubble
 end
 
 -- A glow piece is neon without a texture, which would put its glow out; its Color is a grey
@@ -71,9 +82,10 @@ local function templateOf(creature: Creature, meshId: string, name: string, glow
 	return part
 end
 
--- At level zero what glows does not glow in the game: it is drawn like any other piece.
+-- At level zero what glows does not glow in the game: it is drawn like any other piece. Over
+-- GlowMax it would burn out, and is drawn at that.
 local function glowAt(level: number): number?
-	return if level > 0 then level else nil
+	return if level > 0 then math.min(level, CreatureView.GlowMax) else nil
 end
 
 local function templatesOf(creature: Creature): Templates
@@ -141,6 +153,44 @@ function CreatureTemplates.of(species: string): (Templates?, Creature?)
 		return nil, nil
 	end
 	return made, creatures[species]
+end
+
+-- The pieces of `creature` cloned under `model` in `pose`, by name, and where each is at rest
+-- from the creature's origin.
+function CreatureTemplates.pieces(
+	model: Model,
+	creature: Creature,
+	made: Templates,
+	origin: CFrame,
+	pose: CreaturePose.Pose
+): ({ [string]: BasePart }, { [string]: CFrame })
+	local pivots = {}
+	for _, bone in creature.Bones do
+		pivots[bone.Name] = bone.Pivot
+	end
+	local pieces, rest = {}, {}
+	for _, piece in creature.Pieces do
+		local part = made.pieces[piece.Name]:Clone()
+		rest[piece.Name] = CFrame.new(pivots[piece.Name] + piece.Offset)
+		part.CFrame = origin * pose[piece.Name] * rest[piece.Name]
+		part.Parent = model
+		pieces[piece.Name] = part
+	end
+	return pieces, rest
+end
+
+-- The two far meshes of `creature` under `model`.
+function CreatureTemplates.farMeshes(
+	model: Model,
+	creature: Creature,
+	made: Templates,
+	origin: CFrame
+): (BasePart, BasePart)
+	local farSleep, farStand = made.farSleep:Clone(), made.farStand:Clone()
+	farSleep.CFrame = origin * CFrame.new(creature.FarSleepOffset)
+	farStand.CFrame = origin * CFrame.new(creature.FarStandOffset)
+	farSleep.Parent, farStand.Parent = model, model
+	return farSleep, farStand
 end
 
 -- How many creatures may move at once.

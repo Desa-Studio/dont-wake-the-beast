@@ -170,4 +170,17 @@ describe("Effects beacons", function()
 			expect(marked()).toEqual({ (drawing :: Model).PrimaryPart })
 		end
 	)
+
+	it("marks a catchable beast with an outline only", function()
+		looseBeast(Vector3.new(100, 0, 0), OTHER)
+		ClientHarness.check(harness)
+
+		local highlight = effectsOf("Highlight")[1] :: Highlight
+		expect(highlight.Enabled).toBe(true)
+		expect(highlight.FillTransparency).toBe(1)
+		expect(highlight.OutlineTransparency).toBe(0)
+		-- Gold is for the Legendary and the Golden: the outline has no hue at all.
+		local _, saturation = highlight.OutlineColor:ToHSV()
+		expect(saturation).toBe(0)
+	end)
 end)

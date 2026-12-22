@@ -126,7 +126,7 @@ local function track(instance: Instance)
 	if patrol == nil or type(species) ~= "string" then
 		return
 	end
-	local drawing = ctx.BeastView.buildDrawing(instance.Name, species, nil)
+	local drawing = ctx.BeastView.buildDrawing({ name = instance.Name, species = species })
 	local body = drawing.PrimaryPart
 	local wild: Wild = {
 		center = { x = patrol[1], z = patrol[2] },

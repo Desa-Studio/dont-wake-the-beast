@@ -53,8 +53,10 @@ end
 
 -- A drawing of the fake creature whose body is `studs` in front of HERE.
 local function drawn(studs: number): Model
-	local drawing =
-		assert(CreatureDrawings.build("beast", "meadow_common", true), "expected a drawing")
+	local drawing = assert(
+		CreatureDrawings.build({ name = "beast", species = "meadow_common", clip = "Sleep" }),
+		"expected a drawing"
+	)
 	drawing:PivotTo(CFrame.new(HERE + Vector3.new(0, 0, -studs)))
 	drawing.Parent = root
 	return drawing
@@ -191,8 +193,10 @@ describe("CreatureDrawings animation", function()
 		boot()
 		-- The server's body is not the creature's yet: here it is 4 studs tall, so the ground is 2
 		-- under its middle and the body piece, 1 over the ground, is 1 under it.
-		local drawing =
-			assert(CreatureDrawings.build("beast", "meadow_common", true, 4), "no drawing")
+		local drawing = assert(
+			CreatureDrawings.build({ name = "beast", species = "meadow_common", clip = "Sleep" }, 4),
+			"no drawing"
+		)
 		drawing:PivotTo(CFrame.new(HERE))
 		drawing.Parent = root
 		CreatureDrawings.step(FRAME, HERE)
@@ -315,8 +319,10 @@ end)
 describe("CreatureDrawings ownership", function()
 	it("leaves a drawing that is not animated in its sleeping pose", function()
 		boot()
-		local still =
-			assert(CreatureDrawings.build("carried", "meadow_common", false), "expected a drawing")
+		local still = assert(
+			CreatureDrawings.build({ name = "carried", species = "meadow_common" }),
+			"expected a drawing"
+		)
 		still.Parent = root
 		local before = part(still, "Head").CFrame
 		CreatureDrawings.step(0.5, HERE)

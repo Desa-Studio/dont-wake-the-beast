@@ -37,20 +37,19 @@ local function drawingOf(model: Model): Model
 end
 
 describe("BeastView with creatures", function()
-	it("draws a species that has templates as its creature, without a Zzz", function()
+	it("draws a species that has templates as its creature", function()
 		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
 		ClientHarness.check(harness)
 		local drawing = drawingOf(model)
 		expect(drawing:FindFirstChild("Head")).never.toBeNil()
 		expect(drawing:FindFirstChild("FarSleep")).never.toBeNil()
-		expect(drawing:FindFirstChildWhichIsA("BillboardGui", true)).toBeNil()
 	end)
 
 	it("keeps the blocks of a species without templates", function()
 		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(10, 0, 0))
 		model:SetAttribute("Species", "meadow_rare")
 		ClientHarness.check(harness)
-		expect(drawingOf(model):FindFirstChildWhichIsA("BillboardGui", true)).never.toBeNil()
+		expect(drawingOf(model):FindFirstChild("Horn")).never.toBeNil()
 	end)
 
 	it("keeps the blocks of a beast with a mutation", function()
@@ -58,7 +57,7 @@ describe("BeastView with creatures", function()
 		model:SetAttribute("Mutation", "Golden")
 		ClientHarness.check(harness)
 		expect(drawingOf(model):FindFirstChild("FarSleep")).toBeNil()
-		expect(drawingOf(model):FindFirstChildWhichIsA("BillboardGui", true)).never.toBeNil()
+		expect(drawingOf(model):FindFirstChild("MutationBand")).never.toBeNil()
 	end)
 
 	it("keeps a creature over its body when the server moves it", function()
@@ -69,17 +68,24 @@ describe("BeastView with creatures", function()
 		ClientHarness.check(harness)
 		expect(drawingOf(model):GetPivot().Position:FuzzyEq(body.Position, 1e-3)).toBe(true)
 	end)
+end)
 
+describe("BeastView.buildDrawing with creatures", function()
 	it("hands the arms a creature that stays in its sleeping pose", function()
-		local drawing = ctx.BeastView.buildDrawing("carried", "meadow_common", nil)
+		local drawing = ctx.BeastView.buildDrawing({ name = "carried", species = "meadow_common" })
 		expect(drawing:FindFirstChild("FarSleep")).never.toBeNil()
 		-- With a mutation it is the blocks, which have no far mesh.
-		local mutated = ctx.BeastView.buildDrawing("carried", "meadow_common", "Golden")
+		local mutated = ctx.BeastView.buildDrawing({
+			name = "carried",
+			species = "meadow_common",
+			mutation = "Golden",
+		})
 		expect(mutated:FindFirstChild("FarSleep")).toBeNil()
 	end)
 
 	it("hands the arms the sleeping body of a creature that has one", function()
-		local drawing = ctx.BeastView.buildDrawing("carried", "meadow_uncommon", nil)
+		local drawing =
+			ctx.BeastView.buildDrawing({ name = "carried", species = "meadow_uncommon" })
 		local body = assert(drawing:FindFirstChild("SleepBody"), "no sleeping body") :: BasePart
 		expect(body.Transparency).toBe(0)
 		expect(drawing:FindFirstChild("Head")).toBeNil()

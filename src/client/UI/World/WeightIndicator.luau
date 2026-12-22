@@ -102,9 +102,8 @@ local function buildMark(folder: Folder, trove: Packages.Trove): Mark
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "WeightMark"
 	gui.Size = UDim2.fromOffset(MARK.Size.X, MARK.Size.Y)
-	gui.StudsOffset = Vector3.new(0, MARK.Lift, 0)
 	gui.LightInfluence = 0
-	gui.MaxDistance = BeastLook.ZzzDistance
+	gui.MaxDistance = BeastLook.MarkDistance
 	gui.Enabled = false
 	local body = Layers.frame("Body", gui)
 	local scale = Instance.new("UIScale")
@@ -116,11 +115,14 @@ local function buildMark(folder: Folder, trove: Packages.Trove): Mark
 	return { gui = gui, fill = fill, scale = scale, text = text, icons = icons }
 end
 
--- Puts `mark` over `body` with the look of `indicator`, painted again only when that changed.
-local function show(mark: Mark, body: BasePart, indicator: Indicator)
-	if mark.gui.Adornee ~= body then
-		mark.gui.Adornee = body
+-- Puts `mark` over `beast`, clear of the top of its drawing, with the look of `indicator`, painted
+-- again only when that changed.
+local function show(mark: Mark, beast: ClientContext.NearBeast, indicator: Indicator)
+	if mark.gui.Adornee ~= beast.body then
+		mark.gui.Adornee = beast.body
 	end
+	local lift = math.max(MARK.Lift, beast.top + BeastLook.MarkClear)
+	mark.gui.StudsOffset = Vector3.new(0, lift, 0)
 	if mark.indicator ~= indicator then
 		mark.indicator = indicator
 		local look = LOOKS[indicator]
@@ -197,12 +199,12 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 	local function refresh()
 		local trip = tripOf(ctx)
 		local used = 0
-		for _, beast in if trip then ctx.BeastView.sleepingNear(BeastLook.ZzzDistance) else {} do
+		for _, beast in if trip then ctx.BeastView.sleepingNear(BeastLook.MarkDistance) else {} do
 			local indicator = if trip then indicatorOf(beast.species, beast.position, trip) else nil
 			if indicator then
 				used += 1
 				marks[used] = marks[used] or buildMark(folder, trove)
-				show(marks[used], beast.body, indicator)
+				show(marks[used], beast, indicator)
 			end
 		end
 		for index = used + 1, #marks do

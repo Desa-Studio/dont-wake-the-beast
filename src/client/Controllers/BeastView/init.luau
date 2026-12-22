@@ -1,9 +1,10 @@
 --!strict
--- BeastView: draws the beasts the server tags `Beast` in the world, a block model each where the
--- server's stand-in body is, and knows which one the local player can capture. A beast in
+-- BeastView: draws the beasts the server tags `Beast` in the world, each where the server's stand-in
+-- body is, and knows which one the local player can capture. A beast in
 -- somebody's arms is Carry's to draw. The world streams in, so a tagged model may come without
 -- its body: it is neither drawn nor capturable until the body arrives. Its submodules read the
--- models (Queries) and move the drawings that change every frame (Chase).
+-- models (Queries), build the drawings (CreatureDrawings, BeastBlocks) and move them (Chase, the
+-- same CreatureDrawings and BlockSleeper).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,12 +16,15 @@ local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local BeastBlocks = require(script.BeastBlocks)
+local BlockSleeper = require(script.BlockSleeper)
 local Chase = require(script.Chase)
 local CreatureDrawings = require(script.CreatureDrawings)
+local CreatureLevels = require(script.CreatureLevels)
 local CreaturePose = require(script.CreaturePose)
 local Queries = require(script.Queries)
 
 type ClientContext = ClientContext.ClientContext
+type DrawingSpec = ClientContext.DrawingSpec
 
 local TAG = "Beast"
 local FOLDER_NAME = "BeastViews"
@@ -33,7 +37,8 @@ type Entry = {
 	model: Model,
 	trove: Packages.Trove,
 	drawing: Model?,
-	zzz: BillboardGui?,
+	-- How far over its pivot the drawing reaches; 0 while there is none.
+	top: number,
 	-- Whether it was last seen in somebody's arms, so that getting loose awake is an escape.
 	wasCarried: boolean,
 }
@@ -46,21 +51,24 @@ BeastView.name = "BeastView"
 
 -- Fires with the model of a carried beast that got away awake, once its drawing is in the world.
 BeastView.Escaped = escaped
+-- Shows as much as a Detail says of every drawing, of those there are and of the new ones.
+BeastView.setDetail = CreatureLevels.setDetail
 
 local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local entries: { [Model]: Entry } = {}
 local folder: Folder? = nil
--- Seconds since the last look at which beasts snore.
+-- Seconds since the last look at where the bodies are.
 local sinceCheck = 0
 
 local function dropDrawing(entry: Entry)
 	Chase.forget(entry.model)
 	if entry.drawing then
 		CreatureDrawings.release(entry.drawing)
+		BlockSleeper.release(entry.drawing)
 		entry.drawing:Destroy()
-		entry.drawing, entry.zzz = nil, nil
+		entry.drawing, entry.top = nil, 0
 	end
 end
 
@@ -78,25 +86,26 @@ local function watchEscape(entry: Entry, state: Beast.State?)
 	end
 end
 
--- The text attribute `name` of `model`, or nil when it has none.
-local function textAttribute(model: Model, name: string): string?
-	local value = model:GetAttribute(name)
-	return if type(value) == "string" then value else nil
+-- A drawing of the beast `spec` says: as the creature of its species, when that has a model of its
+-- own and the beast no mutation, or as its blocks. A mutation is drawn on the blocks until spec 002
+-- draws it on creatures. Over a `body` it stands on that body's ground.
+local function build(spec: DrawingSpec, body: BasePart?): Model
+	local creature = if spec.mutation == nil
+		then CreatureDrawings.build(spec, if body then body.Size.Y else nil)
+		else nil
+	return creature or BeastBlocks.build(spec)
 end
 
--- The drawing of a beast as the creature of its species, when that has a model of its own and
--- the beast no mutation: a mutation is drawn on the blocks until spec 002 draws it on creatures.
-local function creatureOf(
-	name: string,
-	species: string?,
-	mutation: string?,
-	body: BasePart?
-): Model?
-	if species == nil or mutation ~= nil then
-		return nil
-	end
-	-- Over a body it moves and stands on that body's ground; without one it is still.
-	return CreatureDrawings.build(name, species, body ~= nil, if body then body.Size.Y else nil)
+-- A new drawing of the beast `spec` says, without a parent: the caller owns it and destroys it.
+-- Carry and PenView draw theirs with it. Without a clip it sleeps and does not move.
+function BeastView.buildDrawing(spec: DrawingSpec): Model
+	return build(spec, nil)
+end
+
+-- Has a drawing built with a clip play `clip`: only one of the two has it, and moves it.
+function BeastView.playDrawing(drawing: Model, clip: string)
+	CreatureDrawings.play(drawing, clip)
+	BlockSleeper.play(drawing, clip)
 end
 
 -- Draws or drops the drawing of `entry` after what the server shows of it now.
@@ -111,19 +120,15 @@ local function refresh(entry: Entry)
 	if body and root and Queries.lies(state) then
 		local awake = state == "Loose" and model:GetAttribute("Awake") == true
 		if entry.drawing == nil then
-			local species, mutation = Queries.speciesOf(model), textAttribute(model, "Mutation")
-			-- A creature snores with its bubble: it has no Zzz (decision D30 of spec 002).
-			local drawing: Model?, zzz: BillboardGui? =
-				creatureOf(model.Name, species, mutation, body), nil
-			if drawing == nil then
-				drawing, zzz = BeastBlocks.build(model.Name, species, mutation)
-			end
-			local made = drawing :: Model
+			-- It comes asleep: one that is awake already wakes up first.
+			local made = build(Queries.specOf(model, "Sleep"), body)
+			local middle, size = made:GetBoundingBox()
+			entry.top = middle.Y + size.Y / 2 - made:GetPivot().Y
 			made:PivotTo(body.CFrame)
 			made.Parent = root
-			entry.drawing, entry.zzz = made, zzz
+			entry.drawing = made
 		end
-		CreatureDrawings.play(entry.drawing :: Model, CreaturePose.clipFor(state, awake))
+		BeastView.playDrawing(entry.drawing :: Model, CreaturePose.clipFor(state, awake))
 		Chase.run(model, awake)
 	else
 		dropDrawing(entry)
@@ -135,7 +140,7 @@ local function track(instance: Instance)
 	if not instance:IsA("Model") or entries[instance] then
 		return
 	end
-	local entry: Entry = { model = instance, trove = Trove.new(), wasCarried = false }
+	local entry: Entry = { model = instance, trove = Trove.new(), top = 0, wasCarried = false }
 	entries[instance] = entry
 	local function onChange()
 		refresh(entry)
@@ -161,19 +166,13 @@ local function untrack(instance: Instance)
 end
 
 -- Follows each drawing that Chase does not move to its body, which the server moves when it
--- puts a beast down, and shows the Zzz over the sleeping beasts near the camera.
-local function look(camera: Vector3?)
+-- puts a beast down.
+local function look()
 	for model, entry in entries do
-		local body, drawing, zzz = Queries.bodyOf(model), entry.drawing, entry.zzz
-		if body and drawing then
-			if not Chase.owns(model) and drawing:GetPivot() ~= body.CFrame then
-				drawing:PivotTo(body.CFrame)
-			end
-			if zzz then
-				local near = camera ~= nil
-					and (camera - body.Position).Magnitude <= BeastLook.ZzzDistance
-				zzz.Enabled = near and Queries.stateOf(model) == "Sleeping"
-			end
+		local body, drawing = Queries.bodyOf(model), entry.drawing
+		local still = body and drawing and not Chase.owns(model)
+		if body and drawing and still and drawing:GetPivot() ~= body.CFrame then
+			drawing:PivotTo(body.CFrame)
 		end
 	end
 end
@@ -183,15 +182,19 @@ end
 local function step(seconds: number)
 	debug.profilebegin("BeastView")
 	Chase.step(seconds, BeastView.drawingOf)
-	local cameraPosition = ctx.deps.cameraPosition
 	sinceCheck += seconds
 	if sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
-		look(if cameraPosition then cameraPosition() else nil)
+		look()
 	end
-	-- The creatures move their pieces last; while none is drawn, this costs nothing.
+	-- The drawings move their parts last; while there is none, this costs nothing.
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
 	if CreatureDrawings.any() then
-		CreatureDrawings.step(seconds, if cameraPosition then cameraPosition() else nil)
+		CreatureDrawings.step(seconds, camera)
+	end
+	if BlockSleeper.any() then
+		BlockSleeper.step(seconds, camera)
 	end
 	debug.profileend()
 end
@@ -212,7 +215,7 @@ end
 local function redraw(species: string)
 	for model, entry in entries do
 		-- A beast with a mutation keeps the blocks it already wears.
-		if textAttribute(model, "Mutation") == nil and Queries.speciesOf(model) == species then
+		if Queries.textOf(model, "Mutation") == nil and Queries.speciesOf(model) == species then
 			dropDrawing(entry)
 			refresh(entry)
 		end
@@ -261,11 +264,14 @@ function BeastView.carried(): { [Model]: number }
 end
 
 -- The Sleeping beasts with their body streamed in and a species, within `radius` studs of the
--- camera: the ones whose Zzz can show. Empty while there is no camera.
+-- camera. Empty while there is no camera.
 function BeastView.sleepingNear(radius: number): { ClientContext.NearBeast }
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
-	return if camera then Queries.sleepingNear(entries, camera, radius) else {}
+	local function topOf(entry: Entry): number
+		return entry.top
+	end
+	return if camera then Queries.sleepingNear(entries, camera, radius, topOf) else {}
 end
 
 -- Every Loose beast the local player may catch, with its body: not the ones they lost.
@@ -284,14 +290,6 @@ function BeastView.shake(model: Model, seconds: number)
 	if BeastView.drawingOf(model) then
 		Chase.shake(model, seconds)
 	end
-end
-
--- A new drawing of a beast of `species` with `mutation`, named `name` and without a parent: the
--- caller owns it. Carry and PenView draw theirs with it. A creature comes in its sleeping pose
--- and does not move (decision D82 of spec 002).
-function BeastView.buildDrawing(name: string, species: string?, mutation: string?): Model
-	-- The parentheses keep the first of the two things BeastBlocks returns.
-	return creatureOf(name, species, mutation, nil) or (BeastBlocks.build(name, species, mutation))
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

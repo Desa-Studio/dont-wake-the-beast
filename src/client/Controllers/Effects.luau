@@ -14,7 +14,7 @@ type ClientContext = ClientContext.ClientContext
 
 -- The puffs of one tantrum, and how long it has left; 0 while it waits in the reserve.
 type Tantrum = { spot: Part, emitter: ParticleEmitter, left: number }
--- The glow over a loose beast and the `!` above it.
+-- The outline of a loose beast and the `!` above it.
 type Beacon = { highlight: Highlight, mark: BillboardGui }
 -- The shake of the local camera: the Humanoid it moves and how long it has left.
 type CameraShake = { humanoid: Humanoid?, left: number }
@@ -129,9 +129,9 @@ local function buildBeacon(parent: Folder): Beacon
 	local highlight = Instance.new("Highlight")
 	highlight.Name = "BeaconGlow"
 	highlight.Enabled = false
-	highlight.FillColor = BeastLook.BeaconColor
 	highlight.OutlineColor = BeastLook.BeaconColor
-	highlight.FillTransparency = BeastLook.BeaconFill
+	-- An outline only: a fill would hide which beast it is, and its mutation (decision D101).
+	highlight.FillTransparency = 1
 	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 	highlight.Parent = parent
 	local mark = Instance.new("BillboardGui")
@@ -145,11 +145,11 @@ local function buildBeacon(parent: Folder): Beacon
 	label.Size = UDim2.fromScale(1, 1)
 	label.Text = BEACON_TEXT
 	label.TextScaled = true
-	label.FontFace = BeastLook.ZzzFont
+	label.FontFace = BeastLook.LabelFont
 	label.TextColor3 = BeastLook.BeaconColor
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = BeastLook.ZzzStroke
-	stroke.Thickness = BeastLook.ZzzStrokeThickness
+	stroke.Color = BeastLook.LabelStroke
+	stroke.Thickness = BeastLook.LabelStrokeThickness
 	stroke.Parent = label
 	label.Parent = mark
 	mark.Parent = parent

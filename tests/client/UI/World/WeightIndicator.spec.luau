@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -21,6 +22,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local Theme = require(UI.Theme)
 -- 340 studs behind the delivery zone of plot 1, whose center is at x = -161, z = 25, and far from
 -- the beasts the game's own server puts in Meadow.
 local FROM_PLOT_1 = Vector3.new(-161, 3, 25 + 340)
@@ -116,6 +118,35 @@ describe("WeightIndicator marks", function()
 		ClientHarness.check(harness)
 
 		expect(marks()).toEqual({})
+	end)
+end)
+
+describe("WeightIndicator over the beast", function()
+	-- How high over the middle of the server's body the mark of `model` is.
+	local function liftOf(model: Model): number
+		for _, mark in billboards() do
+			if mark.Enabled and mark.Adornee == model.PrimaryPart then
+				return mark.StudsOffset.Y
+			end
+		end
+		error("expected a mark")
+	end
+
+	it("clears the top of the tallest beast, and is where it was over a low one", function()
+		local low, tall = sleeper("meadow_common", 0), sleeper("canyon_legendary", 9)
+		local large = sleeper("canyon_epic", -9)
+		large:SetAttribute("Size", "Large")
+		ClientHarness.check(harness)
+
+		expect(liftOf(low)).toBe(Theme.Sizes.WeightMark.Lift)
+		for _, model in { tall, large } do
+			local drawing = assert(ctx.BeastView.drawingOf(model), "expected a drawing")
+			local middle, size = drawing:GetBoundingBox()
+			local top = middle.Y + size.Y / 2 - drawing:GetPivot().Y
+			local wanted = math.max(Theme.Sizes.WeightMark.Lift, top + BeastLook.MarkClear)
+			expect(liftOf(model)).toBeCloseTo(wanted, 1)
+		end
+		expect(liftOf(tall) > Theme.Sizes.WeightMark.Lift + 2).toBe(true)
 	end)
 end)
 

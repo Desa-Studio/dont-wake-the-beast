@@ -65,7 +65,8 @@ end
 
 -- The texture of every mesh part of a drawing of `species`, by the name of the part.
 local function texturesOf(species: string): { [string]: string }
-	local drawing = assert(CreatureDrawings.build("beast", species, false), "expected a drawing")
+	local drawing =
+		assert(CreatureDrawings.build({ name = "beast", species = species }), "expected a drawing")
 	local textures = {}
 	for _, child in drawing:GetChildren() do
 		if child:IsA("MeshPart") then
@@ -106,7 +107,7 @@ describe("CreatureDrawings templates", function()
 
 	it("builds nothing for a species without templates", function()
 		boot()
-		expect(CreatureDrawings.build("beast", "swamp_common", true)).toBeNil()
+		expect(CreatureDrawings.build({ name = "beast", species = "swamp_common", clip = "Sleep" })).toBeNil()
 	end)
 
 	it("leaves a species whose mesh fails without templates, and says so", function()
@@ -186,6 +187,15 @@ describe("CreatureTemplates of a sleeping body", function()
 			expect(part.Anchored).toBe(true)
 			expect(part.CanCollide or part.CanTouch or part.CanQuery).toBe(false)
 		end
+	end)
+end)
+
+describe("CreatureTemplates of a sleeping glow", function()
+	it("glows no brighter than GlowMax, over which neon burns out", function()
+		creatures = { meadow_common = sleeperWith("GlowLevel", 1) }
+		boot()
+		local glow = assert(templates().asleepGlow, "expected its glow")
+		expect(glow.Color.R).toBeCloseTo(CreatureView.GlowMax, 2)
 	end)
 
 	it("draws a sleeping glow at level zero without neon, as any other piece", function()

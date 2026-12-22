@@ -25,9 +25,9 @@ local FAR_AWAY = HERE + Vector3.new(0, 0, 500)
 local FRAME = 1 / 60
 local ASLEEP = assert(FakeSleeper.Asleep, "expected a sleeping body")
 local BREATH = ASLEEP.Breaths.Sleep
--- Half way through the breath in, where the body grows fastest: 0.000245 studs in SHORT seconds.
+-- Half way through the breath in, where the body grows fastest: 0.00098 studs in SHORT seconds.
 local FASTEST = BREATH.Inhale / 2
-local SHORT = 0.01
+local SHORT = 0.04
 -- A size no breath gives: a part that still has it after a step was not written.
 local UNTOUCHED = Vector3.new(7, 7, 7)
 
@@ -68,7 +68,10 @@ beforeEach(function()
 	})
 	CreatureDrawings.load(function() end)
 	task.wait()
-	drawing = assert(CreatureDrawings.build("beast", "sleeper", true), "expected a drawing")
+	drawing = assert(
+		CreatureDrawings.build({ name = "beast", species = "sleeper", clip = "Sleep" }),
+		"expected a drawing"
+	)
 	drawing:PivotTo(CFrame.new(HERE + Vector3.new(0, 0, -10)))
 	drawing.Parent = root
 	body = drawing:FindFirstChild("SleepBody") :: BasePart
@@ -119,6 +122,10 @@ describe("CreatureDrawings breath that cannot be seen", function()
 		local before = bubble.Size.X
 		expect(writes(SHORT)).toBe(false)
 		expect(bubble.Size.X).toBeCloseTo(2 * CreaturePose.snore(BREATH, 2.5 + SHORT), 5)
+		-- Nor is the bubble for what cannot be seen.
+		local shown = bubble.Size.X
+		CreatureDrawings.step(SHORT / 4, HERE)
+		expect(bubble.Size.X).toBe(shown)
 		expect(bubble.Size.X).toBeGreaterThan(before)
 	end)
 end)

@@ -1,9 +1,16 @@
 --!strict
--- CreatureView: how the client draws the creatures that have a model of their own (spec 002).
--- Lengths are studs. The switch and the cap are starting values, not measured on a phone yet
+-- CreatureView: how the client draws the beasts: the creatures that have a model of their own (spec
+-- 002), and the size and the sleep of every one. Lengths are studs. The switch and the cap are starting values, not measured on a phone yet
 -- (decisions D67 and D68 of spec 002).
+local Creature = require(script.Parent.Parent.Types.Creature)
 
 export type CreatureViewConfig = {
+	-- How many times the size of a normal beast each other size is drawn, by the value of the
+	-- attribute `SizeAttribute` of its model (decision D98 of spec 002).
+	read Sizes: { [string]: number },
+	read SizeAttribute: string,
+	-- How tall the server's body of a normal beast is: the pivot of a drawing is its middle.
+	read BodyHeight: number,
 	-- Nearer than this to the camera a creature shows its pieces and moves; farther, one mesh in
 	-- a still pose.
 	read SwitchStuds: number,
@@ -12,27 +19,57 @@ export type CreatureViewConfig = {
 	read SwitchMargin: number,
 	-- How many creatures move at once: the nearest ones. The rest hold their pose.
 	read MaxAnimated: number,
+	-- The same two for a client that shows less (`Beast effects` in Low).
+	read Low: { read SwitchStuds: number, read MaxAnimated: number },
 	-- How long a creature takes to melt from one clip into the next.
 	read BlendSeconds: number,
 	-- How far the height of a sleeping body moves before its new size is written: writing one is
 	-- what a breath costs. It cannot be seen: the height shown is never further than this from that
-	-- of the breath, about a thirtieth of a pixel at 12 studs on a screen 1080 pixels high. Only the
+	-- of the breath, about an eighth of a pixel at 12 studs on a screen 1080 pixels high. Only the
 	-- height is watched: a body much longer than tall is off by more in its length.
 	read BreathStep: number,
+	-- The same for the radius and the place of the snore bubble, a third of a pixel there.
+	read BubbleStep: number,
 	-- The material of the pieces that do not glow.
 	read Material: Enum.Material,
+	-- The brightest a piece that glows is drawn, whatever its glow level: over it neon burns out
+	-- to flat yellow (seen in the game, decisions D103 and D128 of spec 002).
+	read GlowMax: number,
+	-- How a beast drawn with blocks breathes: as the creatures do (decision D122 of spec 002), but
+	-- about the middle of its body, so its height grows twice as much to rise as far.
+	read BlockBreath: Creature.Breath,
+	-- Its snore bubble: how long it grows, up to the end of each breath, and how big it gets.
+	read Bubble: { read Seconds: number, read Radius: number },
 	read BubbleColor: Color3,
 	-- How far over the snout the middle of the snore bubble floats, as a share of its radius.
 	read BubbleLift: number,
 }
 
+local SIZES: { [string]: number } = { Small = 0.8, Large = 1.25 }
+table.freeze(SIZES)
+
 local CreatureView: CreatureViewConfig = table.freeze({
+	Sizes = SIZES,
+	SizeAttribute = "Size",
+	BodyHeight = 2,
 	SwitchStuds = 60,
 	SwitchMargin = 5,
 	MaxAnimated = 40,
+	Low = table.freeze({ SwitchStuds = 30, MaxAnimated = 12 }),
 	BlendSeconds = 0.2,
-	BreathStep = 0.0005,
+	BreathStep = 0.002,
+	BubbleStep = 0.005,
 	Material = Enum.Material.SmoothPlastic,
+	GlowMax = 0.7,
+	BlockBreath = table.freeze({
+		Seconds = 4,
+		Inhale = 1.6,
+		Taller = 0.05,
+		Wider = 0.015,
+		-- What it blows is `Bubble`.
+		Bubble = 0,
+	}),
+	Bubble = table.freeze({ Seconds = 3, Radius = 0.45 }),
 	BubbleColor = Color3.fromRGB(214, 238, 255),
 	BubbleLift = 0.6,
 })

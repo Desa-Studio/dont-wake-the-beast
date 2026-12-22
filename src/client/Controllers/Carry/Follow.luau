@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -19,6 +20,10 @@ type ClientContext = ClientContext.ClientContext
 -- A carried beast this client draws, whose arms it is in and how it moves there.
 type Held = {
 	drawing: Model,
+	-- The scale of its size, which it came with, and its box at that scale from its pivot.
+	scale: number,
+	low: Vector3,
+	high: Vector3,
 	carrier: number,
 	root: BasePart?,
 	-- The slot of the carrier's cart the beast is in, and that slot's attachment once found.
@@ -89,30 +94,32 @@ local function boxOf(drawing: Model): (Vector3, Vector3)
 	return low, high
 end
 
--- Looks for the seat of `entry` and draws its beast no bigger than its room: that of the seat, in the
--- middle of it and on its floor, or that of the arms, where a big one goes in front of the carrier and
--- not through them.
+-- Looks for the seat of `entry` and draws its beast at the scale of its size, or smaller if it does
+-- not fit its room: that of the seat, in the middle of it and on its floor, or that of the arms,
+-- where a big one goes in front of the carrier and not through them.
 local function settle(entry: Held)
 	local seat, drawing = seatOf(entry), entry.drawing
 	entry.seat = seat
 	entry.rest = CFrame.identity
-	drawing:ScaleTo(1)
 	local found = if seat then seat:GetAttribute("Room") else BeastLook.CarryRoom
-	local low, high = boxOf(drawing)
+	local low, high = entry.low, entry.high
 	local size = high - low
-	if typeof(found) ~= "Vector3" or not (size.X > 0 and size.Y > 0 and size.Z > 0) then
-		return
+	-- How much of its own size there is room for. The scale it is drawn at is decided here alone.
+	local share = 1
+	if typeof(found) == "Vector3" and size.X > 0 and size.Y > 0 and size.Z > 0 then
+		local fits = found / size
+		share = math.min(1, fits.X, fits.Y, fits.Z)
+	else
+		seat = nil
 	end
-	local fits = found / size
-	local scale = math.min(1, fits.X, fits.Y, fits.Z)
-	drawing:ScaleTo(scale)
+	drawing:ScaleTo(entry.scale * share)
 	if seat then
 		local middle = (low + high) / 2
-		entry.rest = CFrame.new(-Vector3.new(middle.X, low.Y, middle.Z) * scale)
-	elseif scale < 1 then
+		entry.rest = CFrame.new(-Vector3.new(middle.X, low.Y, middle.Z) * share)
+	elseif share < 1 then
 		-- One that fits the arms is held by its middle, as ever. The near end of a big one is
 		-- `high.Z` behind its pivot, which goes to CarryOffset.
-		local over = high.Z * scale + BeastLook.CarryOffset.Z + BeastLook.CarryGap
+		local over = high.Z * share + BeastLook.CarryOffset.Z + BeastLook.CarryGap
 		entry.rest = CFrame.new(0, 0, -math.max(0, over))
 	end
 end
@@ -152,14 +159,19 @@ end
 -- Starts drawing `model` in the arms of `carrier`, whose character root is `root`.
 local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: Instance)
 	local trove = Trove.new()
-	local drawing = ctx.BeastView.buildDrawing(
-		model.Name,
-		textAttribute(model, "Species"),
-		textAttribute(model, "Mutation")
-	)
+	local drawing = ctx.BeastView.buildDrawing({
+		name = model.Name,
+		species = textAttribute(model, "Species"),
+		mutation = textAttribute(model, "Mutation"),
+		size = textAttribute(model, CreatureView.SizeAttribute),
+	})
 	trove:Add(drawing)
+	local low, high = boxOf(drawing)
 	local entry: Held = {
 		drawing = drawing,
+		scale = drawing:GetScale(),
+		low = low,
+		high = high,
 		carrier = carrier,
 		root = root,
 		slot = nil,

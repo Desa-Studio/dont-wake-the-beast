@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -50,7 +51,7 @@ local ctx: ClientContext
 local connections = Trove.new()
 local plots: { [Model]: Plot } = {}
 local folder: Folder? = nil
--- Drawings no plot shows, by species and mutation, out of the world.
+-- Drawings no plot shows, by species, mutation and size, out of the world.
 local spareDrawings: { [string]: { Model } } = {}
 local sinceCheck = 0
 
@@ -78,7 +79,8 @@ local function inReach(plot: Plot, camera: Vector3?): boolean
 end
 
 local function drawingKey(part: BasePart): string
-	return `{part:GetAttribute("Species")}|{part:GetAttribute("Mutation")}`
+	local size = part:GetAttribute(CreatureView.SizeAttribute)
+	return `{part:GetAttribute("Species")}|{part:GetAttribute("Mutation")}|{size}`
 end
 
 -- A drawing of the beast `part` stands for, from the spares or new.
@@ -89,11 +91,13 @@ local function takeDrawing(part: BasePart): Model
 		return spare
 	end
 	local species, mutation = part:GetAttribute("Species"), part:GetAttribute("Mutation")
-	return ctx.BeastView.buildDrawing(
-		"PenBeast",
-		if type(species) == "string" then species else nil,
-		if type(mutation) == "string" then mutation else nil
-	)
+	local size = part:GetAttribute(CreatureView.SizeAttribute)
+	return ctx.BeastView.buildDrawing({
+		name = "PenBeast",
+		species = if type(species) == "string" then species else nil,
+		mutation = if type(mutation) == "string" then mutation else nil,
+		size = if type(size) == "string" then size else nil,
+	})
 end
 
 local function spareDrawing(part: BasePart, drawing: Model)

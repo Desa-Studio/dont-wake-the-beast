@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
 local afterEach = JestGlobals.afterEach
@@ -17,11 +18,12 @@ local MEADOW = { "meadow_common", "meadow_uncommon", "meadow_rare", "meadow_epic
 local CARRIER = 8000000002
 
 local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
 
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
-	ClientHarness.boot(harness)
+	ctx = ClientHarness.boot(harness)
 end)
 
 afterEach(function()
@@ -55,6 +57,11 @@ local function drawn(species: string, slot: number): Model
 	local model = beastOf(harness, "Sleeping", Vector3.new(slot * 10, 0, 0), { Species = species })
 	ClientHarness.check(harness)
 	return assert(drawingOf(harness, model), `expected a drawing of {species}`)
+end
+
+-- A drawing of `species` that does not breathe, whose blocks keep the size of its look.
+local function still(species: string): Model
+	return ctx.BeastView.buildDrawing({ name = "still", species = species })
 end
 
 -- Whether `drawing` has a neon block in `accent`, or in any color when `accent` is nil.
@@ -150,7 +157,7 @@ describe("BeastView looks", function()
 	end)
 
 	it("draws an unknown species with the default look", function()
-		local drawing = drawn("swamp_unknown", 1)
+		local drawing = still("swamp_unknown")
 
 		expect(shapeOf(drawing)).toBe(shapeOfBlocks())
 		expect(hasNeon(drawing, nil)).toBe(false)
@@ -179,7 +186,7 @@ describe("BeastView mutation looks", function()
 
 	it("draws a beast without mutation as before", function()
 		local look = BeastLook.Species.meadow_common
-		local drawing = drawn("meadow_common", 1)
+		local drawing = still("meadow_common")
 
 		expect(shapeOf(drawing)).toBe(shapeOfBlocks(look.Blocks))
 		for _, color in neonColors(drawing) do

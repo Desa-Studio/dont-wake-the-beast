@@ -1,7 +1,7 @@
 --!strict
 -- BeastLook: how the client draws a beast, in studs: the look of each species (SpeciesLooks) and of
--- each mutation around the server's body, the Zzz over a sleeping one, where it sits in its
--- carrier's arms and how it moves and shows on the trip.
+-- each mutation around the server's body, where it sits in its carrier's arms and
+-- how it moves and shows on the trip.
 local BlockTypes = require(script.Parent.Parent.Types.Block)
 local SpeciesLooks = require(script.Parent.SpeciesLooks)
 
@@ -27,17 +27,15 @@ export type BeastLookConfig = {
 	read Mutations: { [string]: MutationLook },
 	read MutationBand: MutationBand,
 	read Material: Enum.Material,
-	-- How close to the camera a sleeping beast shows its Zzz.
-	read ZzzDistance: number,
-	-- How far above the body the Zzz floats, how far at least above the highest block, and its size.
-	read ZzzLift: number,
-	read ZzzClear: number,
-	read ZzzSize: Vector2,
-	read ZzzFont: Font,
-	read ZzzColor: Color3,
-	read ZzzStroke: Color3,
-	read ZzzStrokeThickness: number,
-	-- How often the client looks again at which beasts snore and which one is in reach.
+	-- How close to the camera a sleeping beast shows the mark of its weight, and how far over the
+	-- top of its drawing the middle of that mark stays at least.
+	read MarkDistance: number,
+	read MarkClear: number,
+	-- The letters that float in the world: over the coins of a pen and over a loose beast.
+	read LabelFont: Font,
+	read LabelStroke: Color3,
+	read LabelStrokeThickness: number,
+	-- How often the client looks again at where the beasts are and which one is in reach.
 	read ViewCheckSeconds: number,
 	-- Where a carried beast sits, from its carrier's root part: up at the chest, in front.
 	read CarryOffset: Vector3,
@@ -72,13 +70,13 @@ export type BeastLookConfig = {
 	-- the player always hears the one they lost.
 	read TantrumHearDistance: number,
 	-- How far above a loose beast its beacon floats, how it bobs there, its size on screen in px
-	-- and its color, also the glow of the beast it marks.
+	-- and its color, also that of the outline of the beast it marks. Not gold: that is what a
+	-- Legendary and a Golden beast look like.
 	read BeaconHeight: number,
 	read BeaconBobStuds: number,
 	read BeaconBobSpeed: number,
 	read BeaconSize: Vector2,
 	read BeaconColor: Color3,
-	read BeaconFill: number,
 }
 
 local GREEN = Color3.fromRGB(126, 196, 98)
@@ -138,15 +136,12 @@ local BeastLook: BeastLookConfig = table.freeze({
 	Mutations = MUTATIONS,
 	MutationBand = table.freeze({ Thickness = 0.15, Width = 0.6 }),
 	Material = Enum.Material.SmoothPlastic,
-	ZzzDistance = 60,
-	ZzzLift = 3,
-	ZzzClear = 1,
-	ZzzSize = Vector2.new(3, 1.5),
-	-- The font and colors of the HUD, so the Zzz reads as part of the interface.
-	ZzzFont = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy),
-	ZzzColor = Color3.fromRGB(255, 255, 255),
-	ZzzStroke = Color3.fromRGB(12, 20, 26),
-	ZzzStrokeThickness = 2,
+	MarkDistance = 60,
+	MarkClear = 2,
+	-- The font and colors of the HUD, so that the letters read as part of the interface.
+	LabelFont = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy),
+	LabelStroke = Color3.fromRGB(12, 20, 26),
+	LabelStrokeThickness = 2,
 	ViewCheckSeconds = 0.25,
 	CarryOffset = Vector3.new(0, 0.5, -3),
 	CarryRoom = Vector3.new(6, 5, 8),
@@ -169,8 +164,7 @@ local BeastLook: BeastLookConfig = table.freeze({
 	BeaconBobStuds = 0.6,
 	BeaconBobSpeed = 4,
 	BeaconSize = Vector2.new(48, 48),
-	BeaconColor = Color3.fromRGB(255, 214, 64),
-	BeaconFill = 0.6,
+	BeaconColor = Color3.fromRGB(255, 255, 255),
 })
 
 return BeastLook

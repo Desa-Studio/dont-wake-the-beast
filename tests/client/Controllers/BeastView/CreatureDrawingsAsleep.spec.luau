@@ -65,7 +65,10 @@ end
 
 -- A drawing of `species` whose body is `studs` in front of HERE.
 local function drawn(studs: number, species: string): Model
-	local drawing = assert(CreatureDrawings.build("beast", species, true), "expected a drawing")
+	local drawing = assert(
+		CreatureDrawings.build({ name = "beast", species = species, clip = "Sleep" }),
+		"expected a drawing"
+	)
 	drawing:PivotTo(CFrame.new(HERE + Vector3.new(0, 0, -studs)))
 	drawing.Parent = root
 	return drawing
@@ -168,8 +171,10 @@ describe("CreatureDrawings asleep and still", function()
 		"builds a drawing that is not animated as its sleeping body alone, and leaves it still",
 		function()
 			boot()
-			local still =
-				assert(CreatureDrawings.build("carried", "sleeper", false), "expected a drawing")
+			local still = assert(
+				CreatureDrawings.build({ name = "carried", species = "sleeper" }),
+				"expected a drawing"
+			)
 			still.Parent = root
 			local names = {}
 			for _, child in still:GetChildren() do

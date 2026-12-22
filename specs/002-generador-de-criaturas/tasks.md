@@ -276,6 +276,8 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
   - Un tamaño desconocido se dibuja normal
   - La vista previa enseña los tres tamaños junto al personaje
 - **Verificación:** `lune run tools/check` completo
+- **Hecho en R001-T114** (2026-12-22): el dibujo a 0,8 y 1,25 según `Size`, también en el cuerpo dormido, su
+  respiración y su burbuja, y un tamaño desconocido dibujado normal, con sus pruebas. Falta la vista previa.
 
 ### R002-T023 · Dandy Dozer
 

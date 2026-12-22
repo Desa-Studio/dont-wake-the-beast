@@ -3,6 +3,7 @@
 -- them. Each question takes the set of models BeastView follows; none of them changes anything.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -34,10 +35,26 @@ function Queries.stateOf(model: Model): Beast.State?
 	return if type(state) == "string" then STATES[state] else nil
 end
 
+-- The text attribute `name` of `model`, or nil when it has none.
+function Queries.textOf(model: Model, name: string): string?
+	local value = model:GetAttribute(name)
+	return if type(value) == "string" then value else nil
+end
+
 -- The species the server shows on `model`, or nil.
 function Queries.speciesOf(model: Model): string?
-	local species = model:GetAttribute("Species")
-	return if type(species) == "string" then species else nil
+	return Queries.textOf(model, "Species")
+end
+
+-- What to draw for the beast of `model`, playing `clip`.
+function Queries.specOf(model: Model, clip: string): ClientContext.DrawingSpec
+	return {
+		name = model.Name,
+		species = Queries.speciesOf(model),
+		mutation = Queries.textOf(model, "Mutation"),
+		size = Queries.textOf(model, CreatureView.SizeAttribute),
+		clip = clip,
+	}
 end
 
 -- Whether a beast in `state` lies in the world, where it is drawn.
@@ -96,22 +113,28 @@ function Queries.carried<T>(models: { [Model]: T }): { [Model]: number }
 end
 
 -- The Sleeping beasts of `models` with a body and a species within `radius` studs of `camera`.
+-- `topOf` gives how far over the middle of its body the drawing of one reaches.
 function Queries.sleepingNear<T>(
 	models: { [Model]: T },
 	camera: Vector3,
-	radius: number
+	radius: number,
+	topOf: (value: T) -> number
 ): { ClientContext.NearBeast }
 	local found: { ClientContext.NearBeast } = {}
-	for model in models do
+	for model, value in models do
 		local body, species = Queries.bodyOf(model), Queries.speciesOf(model)
 		local id = model:GetAttribute("BeastId")
 		local isNear = body ~= nil and (body.Position - camera).Magnitude <= radius
 		local isSleeping = isNear and Queries.stateOf(model) == "Sleeping"
 		if body and isSleeping and type(id) == "string" and species then
-			table.insert(
-				found,
-				{ id = id, species = species, position = body.Position, body = body }
-			)
+			table.insert(found, {
+				id = id,
+				species = species,
+				size = Queries.textOf(model, CreatureView.SizeAttribute),
+				position = body.Position,
+				body = body,
+				top = topOf(value),
+			})
 		end
 	end
 	return found

@@ -89,4 +89,8 @@ export type Creature = {
 	read Asleep: Asleep?,
 }
 
+-- How much of the drawings a client shows: `Low` moves fewer creatures, only nearer ones, and
+-- takes the glow off their bright parts (decision D29 of spec 002).
+export type Detail = "High" | "Low"
+
 return nil

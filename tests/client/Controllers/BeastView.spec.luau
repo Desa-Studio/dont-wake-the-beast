@@ -188,30 +188,20 @@ describe("BeastView drawing", function()
 	end)
 end)
 
--- Whether the drawing of `model` shows its Zzz.
-local function snores(model: Model): boolean
-	local drawing = drawingOf(model)
-	local zzz = drawing and drawing:FindFirstChildWhichIsA("BillboardGui", true)
-	return zzz ~= nil and zzz.Enabled
-end
-
-describe("BeastView Zzz", function()
-	it("shows Zzz only over Sleeping beasts within 60 studs of the camera", function()
-		local near = beast("Sleeping", Vector3.new(30, 0, 0))
-		local far = beast("Sleeping", Vector3.new(0, 0, 70))
-		local loose = beast("Loose", Vector3.new(-10, 0, 0))
+describe("BeastView letters", function()
+	it("puts no Zzz over a sleeping beast", function()
+		local model = beast("Sleeping", Vector3.new(5, 0, 0))
+		settle()
 		settle()
 
-		expect(snores(near)).toBe(true)
-		expect(snores(far)).toBe(false)
-		expect(snores(loose)).toBe(false)
-
-		cameraPosition = HERE + Vector3.new(0, 0, 70)
-		settle()
-		expect(snores(near)).toBe(false)
-		expect(snores(far)).toBe(true)
+		-- Nor over any of the beasts the game's own server puts in Meadow.
+		local views = assert(viewRoot:FindFirstChild("BeastViews"), "no BeastViews folder")
+		expect(views:FindFirstChild(model.Name)).never.toBeNil()
+		expect(views:FindFirstChildWhichIsA("BillboardGui", true)).toBeNil()
 	end)
+end)
 
+describe("BeastView.carried", function()
 	it("lists the carried beasts with their carrier", function()
 		local model = beast("Carried", Vector3.new(4, 0, 0))
 		model:SetAttribute("Carrier", 8000000001)
@@ -230,6 +220,7 @@ describe("BeastView.sleepingNear", function()
 	it("sleepingNear lists the sleeping beasts within the radius with their species", function()
 		local near = beast("Sleeping", Vector3.new(0, 0, 9))
 		near:SetAttribute("Species", "meadow_rare")
+		near:SetAttribute("Size", "Large")
 		beast("Sleeping", Vector3.new(11, 0, 0))
 		beast("Carried", Vector3.new(2, 0, 0))
 		beast("Sleeping", Vector3.new(1, 0, 0), false)
@@ -238,7 +229,15 @@ describe("BeastView.sleepingNear", function()
 		ownPosition = HERE + Vector3.new(0, 0, 40)
 		local body = near:FindFirstChild("Body") :: BasePart
 		expect(BeastView.sleepingNear(10)).toEqual({
-			{ id = near.Name, species = "meadow_rare", position = body.Position, body = body },
+			{
+				id = near.Name,
+				species = "meadow_rare",
+				size = "Large",
+				position = body.Position,
+				body = body,
+				-- The tip of its horn, 3.2 studs over the middle of a normal one.
+				top = expect.closeTo(4, 2),
+			},
 		})
 	end)
 end)

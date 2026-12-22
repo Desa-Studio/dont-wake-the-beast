@@ -16,6 +16,8 @@ export type Sleeper = {
 	asleepGlow: BasePart?,
 	clip: string,
 	seconds: number,
+	-- How many times its size at rest the drawing is.
+	scale: number,
 	writtenHeight: number?,
 	writtenOrigin: CFrame?,
 }
@@ -68,24 +70,29 @@ function CreatureSleeper.breathe(
 	origin: CFrame,
 	send: (part: BasePart, place: CFrame) -> ()
 ): (number, Vector3?)
-	local breath = lying.Breaths[sleeper.clip]
+	local breath, scale = lying.Breaths[sleeper.clip], sleeper.scale
 	local growth = CreaturePose.growth(breath, sleeper.seconds)
-	local height = lying.Size.Y * growth.Y
-	if isDue(sleeper, height, lying.Size.Y, origin) then
+	local restHeight = lying.Size.Y * scale
+	local height = restHeight * growth.Y
+	if isDue(sleeper, height, restHeight, origin) then
 		sleeper.writtenHeight, sleeper.writtenOrigin = height, origin
 		local body, glow = sleeper.asleep, sleeper.asleepGlow
 		if body then
-			body.Size = lying.Size * growth
-			send(body, origin * CFrame.new(CreaturePose.grown(lying, lying.Offset, growth)))
+			body.Size = lying.Size * growth * scale
+			local at = CreaturePose.grown(lying, lying.Offset, growth) * scale
+			send(body, origin * CFrame.new(at))
 		end
 		if glow then
-			glow.Size = lying.GlowSize * growth
-			send(glow, origin * CFrame.new(CreaturePose.grown(lying, lying.GlowOffset, growth)))
+			glow.Size = lying.GlowSize * growth * scale
+			local at = CreaturePose.grown(lying, lying.GlowOffset, growth) * scale
+			send(glow, origin * CFrame.new(at))
 		end
 	end
-	local radius = CreaturePose.snore(breath, sleeper.seconds)
-	return radius,
-		if radius > 0 then origin * CreaturePose.grown(lying, lying.Snout, growth) else nil
+	local radius = CreaturePose.snore(breath, sleeper.seconds) * scale
+	if radius <= 0 then
+		return 0, nil
+	end
+	return radius, origin * (CreaturePose.grown(lying, lying.Snout, growth) * scale)
 end
 
 return CreatureSleeper

@@ -286,3 +286,29 @@ describe("Carry drawing of a big beast in the arms", function()
 		expect(drawing:GetScale() > inCart).toBe(true)
 	end)
 end)
+
+describe("Carry drawing by size", function()
+	-- The drawing of a beast of `species` and `size` that CARRIER carries, in slot 1 if `inCart`.
+	local function held(species: string, size: string?, inCart: boolean): Model
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
+		model:SetAttribute("Species", species)
+		model:SetAttribute("Size", size)
+		model:SetAttribute("Carrier", CARRIER)
+		model:SetAttribute("CartSlot", if inCart then 1 else nil)
+		ClientHarness.character(harness, CARRIER, harness.here)
+		ClientHarness.check(harness)
+		return assert(drawingOf(model), "expected the carried beast to be drawn")
+	end
+
+	it("draws a beast that fits the arms at the scale of its size", function()
+		expect(held("meadow_common", "Large", false):GetScale()).toBeCloseTo(1.25, 4)
+		expect(held("meadow_common", "Small", false):GetScale()).toBeCloseTo(0.8, 4)
+	end)
+
+	it("draws a large beast no bigger than the room of its seat", function()
+		cartWith(Vector3.new(4, 5, 4), 1.5)
+		local normal, large = held("swamp_epic", nil, true), held("swamp_epic", "Large", true)
+		expect(normal:GetScale() < 1).toBe(true)
+		expect(large:GetScale()).toBeCloseTo(normal:GetScale(), 3)
+	end)
+end)

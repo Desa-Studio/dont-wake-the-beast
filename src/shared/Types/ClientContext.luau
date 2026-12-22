@@ -106,8 +106,23 @@ export type InputController = ClientModule & {
 export type NearBeast = {
 	read id: string,
 	read species: string,
+	-- The size the server shows on it, or nil when it is a normal one.
+	read size: string?,
 	read position: Vector3,
 	read body: BasePart,
+	-- How far over the middle of its body its drawing reaches, at its size.
+	read top: number,
+}
+
+-- A drawing of a beast that a peer asks BeastView for.
+export type DrawingSpec = {
+	read name: string,
+	read species: string?,
+	read mutation: string?,
+	-- The `Size` attribute as the server wrote it; unknown is drawn normal.
+	read size: string?,
+	-- The clip it plays from the start; without one it stays still and asleep.
+	read clip: string?,
 }
 
 export type BeastViewController = ClientModule & {
@@ -120,9 +135,15 @@ export type BeastViewController = ClientModule & {
 	read carried: () -> { [Model]: number },
 	-- The Sleeping beasts with a body and a species within `radius` studs of the camera.
 	read sleepingNear: (radius: number) -> { NearBeast },
-	-- A new block drawing of a beast of `species` with `mutation`, named `name` and without a
-	-- parent: the caller owns it. The mutation is not drawn until R001-T040.
-	read buildDrawing: (name: string, species: string?, mutation: string?) -> Model,
+	-- A new drawing of the beast `spec` says, without a parent: the caller owns it and destroys
+	-- it. Its Model:GetScale() is the scale of its size; a caller with less room scales it from
+	-- there with ScaleTo, and what moves in it follows.
+	read buildDrawing: (spec: DrawingSpec) -> Model,
+	-- Has a drawing built with a clip play `clip`. One of blocks has no clips: it breathes and
+	-- blows its bubble in `Sleep` and is still in any other. A still drawing stays still.
+	read playDrawing: (drawing: Model, clip: string) -> (),
+	-- How much of every drawing shows from now on, of those there are and of the new ones.
+	read setDetail: (detail: Creature.Detail) -> (),
 	-- The drawing of a beast that lies in the world, or nil while it has none.
 	read drawingOf: (model: Model) -> Model?,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
