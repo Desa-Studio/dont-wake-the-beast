@@ -104,4 +104,16 @@ describe("NetClient.PurchaseNoticed", function()
 		expect(#bought).toBe(2)
 		expect(bumps).toBe(0)
 	end)
+
+	it("knows every outcome the server can answer", function()
+		local heard: { string } = {}
+		ctx.NetClient.PurchaseNoticed:Connect(function(notice)
+			table.insert(heard, notice.outcome)
+		end)
+		local outcomes = { "granted", "coins", "saved", "rescued", "waiting" }
+		for _, outcome in outcomes do
+			ClientHarness.notice(harness, { kind = "purchase", key = "SpeedX2", outcome = outcome })
+		end
+		expect(heard).toEqual(outcomes)
+	end)
 end)
