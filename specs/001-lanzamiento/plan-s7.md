@@ -1831,6 +1831,8 @@ sprint 5.
 | Una bestia despierta en el carro se dibuja dormida | R001-T113 |
 | Las despiertas se quedan en el carro al llegar a casa (D77) y nada dice que hay que usar `Calm` | R001-T116 |
 | Capturar, entregar o perder una bestia no se celebra ni se siente; tampoco una embestida | R001-T117 y R001-T091 |
+| Con `Auto Collect`, `Collected` llega cada 3 s esté donde esté el jugador: el sonido y las monedas que vuelan solo en su placa o en una venta en la puerta. El campo que lo dice lo añade R001-T091 | R001-T091 y R001-T117 |
+| `setGroups` y `setDetail` llegan antes del `start` de `Audio`, `PenView` y `Effects`: guardar el valor y aplicarlo al construir (revisión de R001-T087) | R001-T091, R001-T112 y R001-T117 |
 | Nada responde al perder la carrera por una bestia dormida ni al pulsar capturar con la carga llena | R001-T116 |
 | «It noticed you! Wait a moment.» no dice que fue por correr | R001-T116 |
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
