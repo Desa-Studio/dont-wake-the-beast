@@ -225,3 +225,36 @@ describe("LooseRules with a Large beast in Canyon", function()
 		expect(landed > 500 and stayed < 0.02 * landed).toBe(true)
 	end)
 end)
+
+describe("LooseRules with no way out", function()
+	it("stays where it was lost and heads back when the ground all around is rock", function()
+		local ground: LooseRules.Ground = {
+			bounds = BIG.bounds,
+			rocks = { { center = { x = 0, z = 0 }, size = { x = 60, z = 60 } } },
+		}
+
+		local at, away = LooseRules.escape({ x = 1, z = 2 }, { x = 0, z = -1 }, 1, ground)
+
+		expect(at).toEqual({ x = 1, z = 2 })
+		expect({ away.x == 0, away.z }).toEqual({ true, 1 })
+	end)
+
+	it("turns on the spot in a gap it cannot leave, and enters no rock", function()
+		-- A gap of 2 by 2 studs, closed by a rock on each side.
+		local ground: LooseRules.Ground = {
+			bounds = BIG.bounds,
+			rocks = {
+				{ center = { x = 11, z = 0 }, size = { x = 20, z = 60 } },
+				{ center = { x = -11, z = 0 }, size = { x = 20, z = 60 } },
+				{ center = { x = 0, z = 11 }, size = { x = 60, z = 20 } },
+				{ center = { x = 0, z = -11 }, size = { x = 60, z = 20 } },
+			},
+		}
+
+		local at, heading = LooseRules.run({ x = 0, z = 0 }, { x = 0.6, z = -0.8 }, 0.2, ground)
+
+		expect(at).toEqual({ x = 0, z = 0 })
+		expect(heading).toEqual({ x = -0.6, z = 0.8 })
+		expect(runsIntoRock(at, heading, ground, ground.rocks)).toBe(false)
+	end)
+end)
