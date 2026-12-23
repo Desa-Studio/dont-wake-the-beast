@@ -52,7 +52,7 @@ describe("WelcomeBack", function()
 		pushState({ offlineEarned = 120 })
 
 		expect(shows).toEqual({
-			{ "Welcome back! Your pen made 7,200 coins while you were away.", "good" },
+			{ "Welcome back! Your pen made 7,200 coins!", "good" },
 		})
 	end)
 

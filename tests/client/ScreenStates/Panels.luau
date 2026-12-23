@@ -1,6 +1,7 @@
 --!strict
 -- Panels: the states of the panels that Layouts checks. R001-T095 and R001-T122 fill it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
@@ -17,6 +18,9 @@ end
 
 local LEVELS = { Feeder = 2, SoftGrip = 0, Pen = 1, CalmKit = 5, Cage = 0, Suspension = 0 }
 local RICH = 3200000
+-- The devices that have More.
+local PHONES = { "Phone", "Notch" }
+table.freeze(PHONES)
 
 local PANELS: { Steps.State } = {
 	{ name = "Pen.Empty", seed = sends({ pen = {}, penCapacity = 10 }), panel = "Pen" },
@@ -73,7 +77,20 @@ local PANELS: { Steps.State } = {
 		}),
 		panel = "Shop",
 	},
-	{ name = "More.Open", seed = sends({ coins = 0 }), panel = "More" },
+	{ name = "More.Open", seed = sends({ coins = 0 }), panel = "More", on = PHONES },
+	{
+		name = "More.Marks",
+		seed = function(harness: Harness)
+			sends({ coins = 0 })(harness)
+			local PanelButtons =
+				require(StarterPlayer.StarterPlayerScripts.Client.UI.Hud.PanelButtons)
+			PanelButtons.setMark("Index", true)
+			PanelButtons.setMark("Settings", true)
+		end,
+		panel = "More",
+		shows = { "Mark" },
+		on = PHONES,
+	},
 }
 table.freeze(PANELS)
 
