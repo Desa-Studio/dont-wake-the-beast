@@ -102,16 +102,52 @@ local function barFor(haul: Haul, id: string, value: number): Bar
 	return { value = math.max(0, value), drain = drain, damage = beast.cageDamage }
 end
 
--- The way home with the riders of `haul` and `find` on board. Those on board waited, awake or not,
--- while the new one was captured.
+-- The one of `bars` that holds the least, how many beasts are awake and what they take from the cage.
+local function stateOf(bars: { Bar }): (Bar, number, number)
+	local low, awake, damage = bars[1], 0, 0
+	for _, bar in bars do
+		if bar.value < low.value then
+			low = bar
+		end
+		if bar.value <= 0 then
+			awake += 1
+			damage += bar.damage
+		end
+	end
+	return low, awake, damage
+end
+
+-- Has `bars`, those on board, wait while the player captures one more, and returns what is left of
+-- `cage`: as on the way, the others drain faster from the moment one is awake, and it hits the cage.
+local function waitForCapture(bars: { Bar }, cage: number): number
+	local left = Trip.CaptureHoldSeconds
+	while left > 0 do
+		local _, awake, damage = stateOf(bars)
+		local factor, seconds = CartRules.drainFactor(awake), left
+		for _, bar in bars do
+			if bar.value > 0 then
+				seconds = math.min(seconds, bar.value / (bar.drain * factor))
+			end
+		end
+		for _, bar in bars do
+			local value = bar.value - bar.drain * factor * seconds
+			-- One that woke up stays at 0: a hair over it would never end.
+			bar.value = if value < 1e-6 then 0 else value
+		end
+		cage -= damage * seconds
+		left -= seconds
+	end
+	return cage
+end
+
+-- The way home with the riders of `haul` and `find` on board.
 local function wayOf(haul: Haul, find: Find): Way
 	local weight, bars = SizeRules.weight(find.species, find.size), {}
 	for _, rider in haul.riders do
 		weight += SizeRules.weight(rider.species, rider.size)
-		local bar = barFor(haul, rider.species, rider.sleep)
-		bar.value = math.max(0, bar.value - bar.drain * Trip.CaptureHoldSeconds)
-		table.insert(bars, bar)
+		table.insert(bars, barFor(haul, rider.species, rider.sleep))
 	end
+	local cage = waitForCapture(bars, haul.cage)
 	table.insert(bars, barFor(haul, find.species, Trip.SleepMax))
 	local left = distanceOf(haul, find)
 	local bumps = HaulRules.potholesFrom(find.at.z)
@@ -123,23 +159,8 @@ local function wayOf(haul: Haul, find: Find): Way
 		bumps = bumps / math.max(left, 1),
 		left = left,
 		calms = haul.calms,
-		cage = haul.cage,
+		cage = cage,
 	}
-end
-
--- The bar of `way` that holds the least, how many beasts are awake and what they take from the cage.
-local function stateOf(way: Way): (Bar, number, number)
-	local low, awake, damage = way.bars[1], 0, 0
-	for _, bar in way.bars do
-		if bar.value < low.value then
-			low = bar
-		end
-		if bar.value <= 0 then
-			awake += 1
-			damage += bar.damage
-		end
-	end
-	return low, awake, damage
 end
 
 -- Walks `way` on until it is home or something changes: a bar gets down to RestlessAt, and all go
@@ -180,7 +201,7 @@ end
 local function walkHome(way: Way): Indicator
 	local wokeUp = false
 	while way.left > 0 do
-		local low, awake, damage = stateOf(way)
+		local low, awake, damage = stateOf(way.bars)
 		wokeUp = wokeUp or awake > 0
 		if low.value <= Trip.RestlessAt and way.calms > 0 then
 			way.calms -= 1

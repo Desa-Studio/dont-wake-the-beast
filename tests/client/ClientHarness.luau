@@ -19,8 +19,8 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
--- Where the local character stands and where the camera is, unless a test moves them: far from
--- the beasts the game's own server puts in Meadow, which share this DataModel.
+-- Where the local character stands and where the camera is, unless a test moves them: off the
+-- map of WorldLayout, far from every plot and biome.
 local HERE = Vector3.new(3000, 3, 3000)
 -- The UserId of the local player.
 local LOCAL_USER_ID = 8000000001
@@ -68,6 +68,7 @@ export type Harness = {
 	-- The device in use, which a spec changes with `setPreferredInput`, and who listens to it.
 	preferredInput: Enum.PreferredInput,
 	inputListeners: { [() -> ()]: boolean },
+	isResimulating: boolean,
 	-- Whether Roblox has a picture of each button of the gamepad.
 	hasKeyImages: boolean,
 	-- Who listens to what the player moves the interface with, and to the window losing the focus.
@@ -126,6 +127,7 @@ function ClientHarness.new(): Harness
 		chatTags = {},
 		preferredInput = Enum.PreferredInput.KeyboardAndMouse,
 		inputListeners = {},
+		isResimulating = false,
 		hasKeyImages = true,
 		useListeners = {},
 		blurListeners = {},
@@ -186,14 +188,19 @@ local function chatOf(harness: Harness): ClientContext.ChatWindow
 	}
 end
 
-function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
-	local device = HarnessInput.deviceOf(harness)
-	local function now(): number
+-- The fake clock, read when asked.
+local function clockOf(harness: Harness): () -> number
+	return function(): number
 		return harness.clock:now()
 	end
+end
+
+function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
+	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
 		savedQuality = device.savedQuality,
 		preferredInput = device.preferredInput,
+		isResimulating = device.isResimulating,
 		onPreferredInput = device.onPreferredInput,
 		keyText = device.keyText,
 		keyImage = device.keyImage,

@@ -25,6 +25,7 @@ local penChanged: Signal<> = Signal.new()
 local upgradesChanged: Signal<> = Signal.new()
 local fullPenChanged: Signal<PenEntry?> = Signal.new()
 local offlineEarnedChanged: Signal<number> = Signal.new()
+local waitingChanged: Signal<> = Signal.new()
 local refused: Signal<string> = Signal.new()
 
 local EconomyControls = {}
@@ -37,6 +38,7 @@ EconomyControls.PenChanged = penChanged
 EconomyControls.UpgradesChanged = upgradesChanged
 EconomyControls.FullPenChanged = fullPenChanged
 EconomyControls.OfflineEarnedChanged = offlineEarnedChanged
+EconomyControls.WaitingChanged = waitingChanged
 EconomyControls.Refused = refused
 
 local ctx: ClientContext
@@ -52,6 +54,8 @@ local fullPen: PenEntry? = nil
 local offlineEarned = 0
 -- The requests sent that have not been answered yet, by key.
 local waiting: { [string]: boolean } = {}
+-- What the server already sent, by the key of its state.
+local loaded: { [string]: boolean } = {}
 
 local function onCoins(value: unknown)
 	local amount = if value == nil then 0 else value
@@ -74,6 +78,7 @@ local function onPen(value: unknown)
 		return
 	end
 	pen = entries
+	loaded.pen = value ~= nil
 	penChanged:Fire()
 end
 
@@ -103,6 +108,7 @@ local function onUpgrades(value: unknown)
 		Log.warn(SCOPE, "ignored an upgrades state that is not a level per upgrade")
 		return
 	end
+	loaded.upgrades = read ~= nil
 	levels = read or { Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
 	upgradesChanged:Fire()
 end
@@ -147,9 +153,11 @@ local function ask(action: string, args: { [string]: unknown }, key: string)
 		return
 	end
 	waiting[key] = true
+	waitingChanged:Fire()
 	task.spawn(function()
 		local result = ctx.NetClient.request(action, args)
 		waiting[key] = nil
+		waitingChanged:Fire()
 		if not result.ok then
 			refused:Fire(result.code)
 		end
@@ -173,6 +181,17 @@ function EconomyControls.start()
 		connections:Connect(state.changed(key), read)
 		read(state.get(key))
 	end
+end
+
+-- Whether the server already sent the pen or the levels of the upgrades: until then what they hold is
+-- not what the player has.
+function EconomyControls.isLoaded(key: "pen" | "upgrades"): boolean
+	return loaded[key] == true
+end
+
+-- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>".
+function EconomyControls.isWaiting(key: string): boolean
+	return waiting[key] == true
 end
 
 -- The player's balance of coins.

@@ -653,5 +653,7 @@ Con pocas mejoras (`Soft Grip` 3, `Calm Kit` 2, `Cage` 2, `Suspension` 2) y sin 
   5,8 y sumaba 1.979 en vez de 2.281 (24 viajes). Y se probó dejar gastar parte de la jaula: el carro 3 a 7.200 caía del 100 al 66–83 % de
   llegadas, sin sumar más.
 - **El coste:** donde antes ya llegaba siempre, hasta un 13 % menos por minuto (carros 1 y 2 a 3.600).
+- **La espera de la captura cuenta entera** (R001-T116): con una despierta en el carro, las demás bajan 1,5 veces más rápido y la
+  jaula sufre esos 2 s. Vueltas a correr las tablas de `Canyon` con y sin ese cambio, salen iguales: solo mueve cargas al límite.
 - **En `Meadow` no cambia nada.** En `Swamp` suben los dos casos que fallaban: el carro 3 a 3.600, del 71 al 100 %, y el 5 a 9.000, del 68 al 98 %.
 - `tests/balance/Marks.spec.luau` exige las dos promesas, y las llegadas por carro con todas las mejoras, con pocas y sin ninguna.

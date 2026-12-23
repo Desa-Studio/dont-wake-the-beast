@@ -46,7 +46,8 @@ local function onKey(state: State, hud: Instance, action: ClientContext.Interfac
 	if Motion.hasWindow() then
 		return
 	elseif action == "Back" or state.selected() then
-		-- Menu leaves the way it entered.
+		-- Menu leaves the way it entered, on a keyboard: while something has the focus the engine keeps
+		-- DPadUp to itself, to go up, and it never gets here.
 		state.moveTo(nil)
 	elseif action == "Menu" then
 		local menu = hud:FindFirstChild(MENU, true)

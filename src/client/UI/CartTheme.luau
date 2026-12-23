@@ -24,7 +24,7 @@ frozen(SCENES)
 -- The HUD of a layer lower than `Height`, which is a phone's: the buttons that open the panels and
 -- those of the trip shrink to tiles. Sprint goes at the left of Roblox's jump button and Calm, with a
 -- bar of `Bar` px, up and left of it, beside Capture: each `Right` and `Bottom` px off its corner of
--- the layer. The bottom center stays free for the banner of the Legendary (UI/Hud/Announcement,
+-- the layer. The key of Sprint sticks `KeyDip` px into its tile, from over it. The bottom center stays free for the banner of the Legendary (UI/Hud/Announcement,
 -- 440 x 88 px); the Train button goes right over it, `Prompt.Left` px left of the center to clear
 -- Calm. The cart button and the hint of a barrier are tiles `CartRow` rows under that of the shop,
 -- away from the thumb that rests on the thumbstick.
@@ -32,7 +32,7 @@ frozen(SCENES)
 -- The icon of the Sleep bars in two columns is `PairIcon` px, so three rows and the cage end over Calm.
 local Compact = frozen({
 	Height = 560,
-	Sprint = frozen({ Size = Vector2.new(57, 72), Right = 122, Bottom = 24 }),
+	Sprint = frozen({ Size = Vector2.new(57, 72), Right = 122, Bottom = 24, KeyDip = 7 }),
 	Calm = frozen({ Size = Vector2.new(80, 72), Right = 267, Bottom = 118 }),
 	Gap = 4,
 	Bar = 18,

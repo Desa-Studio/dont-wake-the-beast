@@ -6,6 +6,8 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
@@ -102,6 +104,30 @@ function Probe.outside(column: Instance): { string }
 	end
 	assert(texts > 0, "expected the column to hold texts")
 	return found
+end
+
+-- Has the server keep its answer to `action` until the function it returns is called: a refusal with
+-- `code`.
+function Probe.holdAnswer(harness: ClientHarness.Harness, action: string, code: string): () -> ()
+	local released = false
+	harness.answers[action] = function()
+		while not released do
+			task.wait()
+		end
+		return { ok = false, code = code }
+	end
+	return function()
+		released = true
+		-- One frame for the answer, and one for who hears of it.
+		task.wait()
+		task.wait()
+	end
+end
+
+-- Keeps the warnings about a state of the wrong shape, which the spec sends on purpose, out of the log.
+function Probe.muteLog()
+	jest.spyOn(require(ReplicatedStorage.Shared.Infra.Log), "warn")
+		.mockImplementation(function() end)
 end
 
 return Probe

@@ -1,6 +1,6 @@
 --!strict
--- Tests for TopToasts: the toasts share the top center with the offer of a Second Chance and the
--- hint of the tutorial, and cover neither.
+-- Tests for TopToasts: the toasts share the top center with the Sleep bars, the row of the cart, the
+-- offer of a Second Chance and the hints, and cover none.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -61,7 +61,7 @@ local function mount(size: Vector2): Frame
 	layer.Parent = stage
 	local offer = require(UI.Hud.SecondChanceButton).build(layer, ctx)
 	local hint = require(UI.Hud.TutorialHint).build(layer, ctx)
-	toasts = require(UI.Hud.TopToasts).build(layer, layer)
+	toasts = require(UI.Hud.TopToasts).build(layer, layer, ctx)
 	built = { offer, hint, toasts }
 	task.wait()
 	return layer
@@ -103,6 +103,18 @@ local function pieceOf(layer: Frame, name: string): GuiObject
 	return if backing and backing:IsA("GuiObject") then backing else root
 end
 
+-- Whether `piece` is drawn: it and all it is in are visible.
+local function shows(piece: Instance): boolean
+	local current: Instance? = piece
+	while current and current:IsA("GuiObject") do
+		if not current.Visible then
+			return false
+		end
+		current = current.Parent
+	end
+	return true
+end
+
 -- Whether any toast touches `piece`, once each has sprung in.
 local function touches(piece: GuiObject): boolean
 	for _, row in rows() do
@@ -142,28 +154,44 @@ describe("TopToasts with an offer", function()
 		end
 	end, 60000)
 
-	it(
-		"shows only the last message over it on a phone, and all of them under it elsewhere",
-		function()
-			openWindow()
-			mount(PHONES[1])
-			say(3)
-			local shown = rows()
-			expect(count(shown)).toBe(1)
-			expect(shown["Message 3"]).never.toBeNil()
+	it("shows all of them under it where there is room", function()
+		openWindow()
+		mount(BIGGER[1])
+		say(3)
 
-			mount(BIGGER[1])
-			say(3)
-			expect(count(rows())).toBe(3)
+		expect(count(rows())).toBe(3)
+	end)
+end)
+
+describe("TopToasts with cargo", function()
+	it("never covers a Sleep bar, the cage nor a broken cart, at any size", function()
+		local wrong = {}
+		for _, beasts in { 1, 2, 6 } do
+			ShopSteps.carry(harness, beasts)
+			for _, sizes in { PHONES, BIGGER } do
+				for _, size in sizes do
+					local layer = mount(size)
+					table.insert(built, require(UI.Hud.SleepBar).build(layer, ctx))
+					table.insert(built, require(UI.Hud.CartHud).build(layer, ctx))
+					say(3)
+					for _, bar in layer:QueryDescendants("#ProgressBar") do
+						if shows(bar) and touches(bar :: GuiObject) then
+							table.insert(wrong, `{size} {beasts} {bar:GetFullName()}`)
+						end
+					end
+				end
+			end
 		end
-	)
 
-	it("keeps the last message when an offer comes up under three", function()
+		expect(table.concat(wrong, " | ")).toBe("")
+	end, 60000)
+
+	it("keeps the last message where a phone has room for one", function()
 		mount(PHONES[1])
 		say(3)
 		expect(count(rows())).toBe(3)
 
-		openWindow()
+		ShopSteps.carry(harness, 6)
 		task.wait()
 
 		expect(count(rows())).toBe(1)

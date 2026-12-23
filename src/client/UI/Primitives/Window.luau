@@ -1,9 +1,11 @@
 --!strict
 -- Window: the frame of every panel: a bright header with a title, a sticker icon and a close
--- button, over a body of dark glass. It opens with a bounce and keeps the gamepad inside it.
+-- button, over a studded body of night blue. It opens with a bounce, keeps the gamepad inside it and
+-- grows with the screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Assets = require(script.Parent.Parent.Assets)
 local Motion = require(script.Parent.Parent.Motion)
 local Theme = require(script.Parent.Parent.Theme)
@@ -69,11 +71,18 @@ local function buildBody(content: Frame): Frame
 	line.Size = UDim2.new(1, -2 * (outline + 1) - 3, 1, LINE.Rise - WINDOW.Header - 4)
 	Layers.stroke(line, COLORS.White, LINE.Stroke, LINE.Fade)
 
+	local position = UDim2.fromOffset(outline, WINDOW.Header)
+	local size = UDim2.new(1, -2 * outline - 1, 1, -WINDOW.Header - outline)
+	-- What is painted goes in a frame of its own: a list in the body would lay it out as one more row.
+	local back = Layers.frame("BodyBack", content)
+	back.Position, back.Size = position, size
+	Layers.corner(back, outline)
+	Layers.paint(back, COLORS.WindowBody)
+	Layers.studs(back, true)
+	Layers.line(back, SIZES.Bevel.Inset, COLORS.SlotLine, SIZES.Bevel.Faint)
+
 	local body = Layers.frame("Body", content)
-	body.BackgroundTransparency = WINDOW.BodyFade
-	body.BackgroundColor3 = COLORS.Body
-	body.Position = UDim2.fromOffset(outline, WINDOW.Header)
-	body.Size = UDim2.new(1, -2 * outline - 1, 1, -WINDOW.Header - outline)
+	body.Position, body.Size = position, size
 	Layers.corner(body, outline)
 	Layers.stroke(body, COLORS.BodyStroke, outline)
 	return body
@@ -178,6 +187,28 @@ local function buildRoot(size: Vector2): (Frame, Frame, UIScale)
 	return frame, content, scale
 end
 
+-- How much larger than its layer makes it a window is on a screen of `size` real px: what of the screen
+-- the layer, which grows no more than MaxScale, leaves.
+function Window.growthFor(size: Vector2): number
+	local fit = math.min(size.X / SIZES.Reference.X, size.Y / SIZES.Reference.Y)
+	return math.clamp(fit / SIZES.MaxScale, 1, WINDOW.MaxGrowth)
+end
+
+-- Keeps `frame` as large as the screen `parent` covers asks for.
+local function grow(frame: Frame, parent: Instance, trove: Packages.Trove)
+	if not parent:IsA("GuiBase2d") then
+		return
+	end
+	local growth = Instance.new("UIScale")
+	growth.Name = "Growth"
+	local function follow()
+		growth.Scale = Window.growthFor(parent.AbsoluteSize)
+	end
+	trove:Connect(parent:GetPropertyChangedSignal("AbsoluteSize"), follow)
+	follow()
+	growth.Parent = frame
+end
+
 -- Creates the window under `parent`, hidden, and returns its handle. Throws for an unknown
 -- header or icon.
 function Window.new(parent: Instance, props: Props): Handle
@@ -209,6 +240,7 @@ function Window.new(parent: Instance, props: Props): Handle
 	if backHint then
 		Layers.own(trove, backHint(closeButton.instance))
 	end
+	grow(frame, parent, trove)
 	frame.Parent = parent
 
 	return table.freeze({

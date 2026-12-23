@@ -1,6 +1,8 @@
 --!strict
 -- Snapshot: a copy of everything a request could change, of every player in the server and of the
--- beasts nobody holds. Two of them, before and after an attack, are equal when nothing happened.
+-- beasts nobody holds. Two of them, before and after an attack, are equal when nothing happened. What
+-- no service shows (a Calm in progress, the escape window, the beast that waits at a full pen) is
+-- published when it changes, and `listen` hears it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -34,7 +36,6 @@ local function playerOf(h: Harness, session: Session): Tree
 		training = ctx.Treadmill.isTraining(session),
 		sprinting = ctx.Movement.isSprinting(session),
 		position = ctx.Movement.positionOf(session),
-		escape = ServerHarness.lastState(h, session.player, "escape"),
 	}
 end
 
@@ -50,6 +51,24 @@ function Snapshot.of(h: Harness): State
 		-- A prompt of Roblox on a screen is an effect too.
 		prompts = #h.marketplace.prompts,
 	}
+end
+
+-- From now on notes, in the list it returns, each key of the state the services set and each notice
+-- they send, for whom: a request that is refused writes none.
+function Snapshot.listen(h: Harness): { string }
+	local writes: { string } = {}
+	-- Reason: the services call both through these tables; every test boots new ones.
+	local sync, net = h.ctx.PlayerStateSync :: any, h.ctx.deps.net :: any
+	local set, sendNotice = sync.set, net.sendNotice
+	sync.set = function(session: Session, key: string, value: unknown)
+		table.insert(writes, `{key} of {session.userId}`)
+		set(session, key, value)
+	end
+	net.sendNotice = function(player: Player, notice: unknown)
+		table.insert(writes, `notice to {player.UserId}`)
+		sendNotice(player, notice)
+	end
+	return writes
 end
 
 return Snapshot

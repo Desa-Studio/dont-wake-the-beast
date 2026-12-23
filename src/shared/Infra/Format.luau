@@ -40,6 +40,41 @@ function Format.thousands(value: number, decimals: number?): string
 	return `{text}.{fraction}`
 end
 
+-- The amounts that are shortened, from the largest, and the letter of each.
+local UNITS: { { read Value: number, read Letter: string } } = {
+	{ Value = 1e9, Letter = "B" },
+	{ Value = 1e6, Letter = "M" },
+	{ Value = 1e3, Letter = "K" },
+}
+table.freeze(UNITS)
+-- From here on an amount is shortened: up to four digits are read at a glance.
+local SHORT_FROM = 10000
+
+-- Writes an amount of 0 or more the way a button or a bar has room for: "1,240", "12.5K", "3.2M". It is
+-- rounded down, so it never says there is more than there is. Throws as Format.thousands does.
+function Format.short(value: number): string
+	for _, unit in UNITS do
+		if value >= math.max(unit.Value, SHORT_FROM) and value ~= math.huge then
+			local tenths = math.floor(value / unit.Value * 10 + EPSILON)
+			return Format.thousands(tenths / 10, if tenths % 10 == 0 then 0 else 1) .. unit.Letter
+		end
+	end
+	return Format.thousands(value)
+end
+
+-- The same rounded up, for what is still missing: whoever gets as many has enough.
+function Format.shortUp(value: number): string
+	local whole = math.ceil(value - EPSILON)
+	local step = 1
+	for _, unit in UNITS do
+		if whole >= math.max(unit.Value, SHORT_FROM) then
+			step = unit.Value / 10
+			break
+		end
+	end
+	return Format.short(math.ceil(whole / step) * step)
+end
+
 -- Writes `value`, what something makes per second: under 10, with one decimal unless it is whole, as
 -- 0.8 is not nothing; from 10 on, whole.
 function Format.rate(value: number): string

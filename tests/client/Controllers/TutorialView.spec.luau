@@ -226,3 +226,31 @@ describe("TutorialView ways", function()
 		expect(arrow()).never.toBeNil()
 	end)
 end)
+
+describe("TutorialView of a busy player", function()
+	it("shows no arrow on the treadmill, and shows it again off it", function()
+		push("train", 3040, 3020)
+		frames(2)
+		expect(arrow()).never.toBeNil()
+
+		local training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 }
+		ShopSteps.pushRaw(harness, { training = training })
+		frames(2)
+		expect(arrow()).toBeNil()
+
+		ShopSteps.pushRaw(harness, {}, { "training" })
+		frames(2)
+		expect(arrow()).never.toBeNil()
+	end)
+
+	it("hangs lower for who carries a beast, clear of the Sleep bars", function()
+		push("deliver", 3040, 3020)
+		frames(SETTLED)
+		local high = tip().Y
+
+		ShopSteps.carry(harness, 1)
+		frames(SETTLED)
+
+		expect(tip().Y).toBeLessThan(high - 1)
+	end)
+end)

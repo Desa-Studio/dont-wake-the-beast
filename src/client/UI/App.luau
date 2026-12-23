@@ -41,6 +41,7 @@ local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
 local KeyHint = require(script.Parent.Primitives.KeyHint)
 local Window = require(script.Parent.Primitives.Window)
 local Theme = require(script.Parent.Theme)
+local PlotLabels = require(script.Parent.World.PlotLabels)
 local WeightIndicator = require(script.Parent.World.WeightIndicator)
 
 type ClientContext = ClientContext.ClientContext
@@ -64,8 +65,8 @@ table.freeze(LAYERS)
 -- The root of the HUD, which App mounts first: the toasts stay clear of what shows there.
 local hud: Instance? = nil
 
-local function buildToasts(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
-	return TopToasts.build(parent, hud or parent)
+local function buildToasts(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	return TopToasts.build(parent, hud or parent, ctx)
 end
 
 -- The only place where a screen is registered, in the order in which a layer mounts them.
@@ -75,6 +76,7 @@ local screens: { Screen } = {
 	{ name = "CalmButton", layer = "hud", build = CalmButton.build },
 	{ name = "SprintButton", layer = "hud", build = SprintButton.build },
 	{ name = "WeightIndicator", layer = "hud", build = WeightIndicator.build },
+	{ name = "PlotLabels", layer = "hud", build = PlotLabels.build },
 	{ name = "CoinsCounter", layer = "hud", build = CoinsCounter.build },
 	{ name = "PanelButtons", layer = "hud", build = PanelButtons.build },
 	{ name = "SettingsButton", layer = "hud", build = SettingsButton.build },

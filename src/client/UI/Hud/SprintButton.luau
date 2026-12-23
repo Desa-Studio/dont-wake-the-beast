@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
@@ -18,7 +19,7 @@ local HudLayout = require(script.Parent.HudLayout)
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "SprintButton"
-local TEXT = "Sprint"
+local TEXT = Copy.Hud.Sprint
 local ICON = "Sprint"
 local REST_THEME = "blue"
 local SPRINT_THEME = "orange"
@@ -30,6 +31,13 @@ local BUTTON_SIZE = SIZES.Buttons[STYLE].Size
 local RISE = CaptureButton.height + SIZES.TripButtons.Gap
 
 local SprintButton = {}
+
+-- Puts the key of `hint` on the corner of the button or, on a tile, which Shift is as wide as, over its
+-- top edge: the picture stays in sight.
+local function placeKey(hint: KeyHint.Handle, corner: UDim2, tile: boolean)
+	hint.instance.AnchorPoint = if tile then Vector2.new(0.5, 1) else Vector2.zero
+	hint.instance.Position = if tile then UDim2.new(0.5, 0, 0, COMPACT.KeyDip) else corner
+end
 
 -- Builds the button under `parent`, the root of the HUD, and returns its handle.
 function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
@@ -46,6 +54,9 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		onActivated = function() end,
 	})
 	Layers.own(trove, button)
+	local hint = KeyHint.new(button.instance, ctx, "Sprint")
+	Layers.own(trove, hint)
+	local corner = hint.instance.Position
 	local function paint(on: boolean)
 		button.setTheme(if on then SPRINT_THEME else REST_THEME)
 	end
@@ -55,6 +66,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		button.setTile(compact)
 		button.instance.Size = UDim2.fromOffset(size.X, size.Y)
 		root.Size = UDim2.fromOffset(size.X, size.Y)
+		placeKey(hint, corner, compact)
 		if compact then
 			root.Position = UDim2.new(1, -COMPACT.Right, 1, -COMPACT.Bottom)
 			return
@@ -63,7 +75,6 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		root.Position = UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
 	end
 	ctx.Input.bindButton("Sprint", button.instance)
-	Layers.own(trove, KeyHint.new(button.instance, ctx, "Sprint"))
 	trove:Connect(ctx.TripControls.SprintChanged, paint)
 	-- The touch controls may have come or moved since the last look.
 	trove:Connect(ctx.TripControls.CargoChanged, place)

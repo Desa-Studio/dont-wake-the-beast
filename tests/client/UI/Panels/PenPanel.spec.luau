@@ -64,14 +64,18 @@ describe("PenPanel", function()
 			expect(Probe.shows(root, text)).toBe(true)
 		end
 		expect(Probe.shows(root, "3/10")).toBe(true)
-		expect(Probe.shows(root, "Your pen is empty. Bring a beast home!")).toBe(false)
+		expect(Probe.shows(root, "Go catch a beast!")).toBe(false)
 	end)
 
 	it("tells the player how to fill an empty pen", function()
 		pushState({ pen = {}, penCapacity = 10 })
 
-		expect(Probe.shows(screen.instance, "Your pen is empty. Bring a beast home!")).toBe(true)
+		expect(Probe.shows(screen.instance, "Go catch a beast!")).toBe(true)
 		expect(Probe.shows(screen.instance, "0/10")).toBe(true)
+
+		-- Its button takes the player back to the game.
+		press("GoButton")
+		expect(ctx.PanelControls.current()).toBeNil()
 	end)
 end)
 
@@ -129,7 +133,7 @@ describe("PenPanel sizes and money", function()
 		press("Slot1")
 
 		expect(Probe.shows(screen.instance, "12/s")).toBe(true)
-		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 720")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell 720")
 	end)
 
 	it("does not round what a small one makes down to nothing", function()
@@ -141,12 +145,12 @@ describe("PenPanel sizes and money", function()
 	it("drops the choice when another size takes the place of the chosen beast", function()
 		pushState({ pen = { { species = "meadow_common", size = "Large" } }, penCapacity = 10 })
 		press("Slot1")
-		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 90")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell 90")
 
 		pushState({ pen = { { species = "meadow_common" } } })
 		press("Slot1")
 
-		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 60")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell 60")
 	end)
 end)
 
@@ -165,10 +169,10 @@ describe("PenPanel sale", function()
 	it("sells only on a second press within 3 s", function()
 		pushState({ pen = PEN, penCapacity = 10 })
 		press("Slot2")
-		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 960")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell 960")
 
 		press("SellButton")
-		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sure? Sell for 960")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sure? 960")
 		expect(ClientHarness.sentNames(harness)).toEqual({})
 
 		ClientHarness.advance(harness, 2)
@@ -191,7 +195,7 @@ describe("PenPanel sale that waits", function()
 		ClientHarness.advance(harness, 0.2)
 		press("SellButton")
 		expect(ClientHarness.sentNames(harness)).toEqual({})
-		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sure? Sell for 960")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sure? 960")
 
 		ClientHarness.advance(harness, 0.2)
 		press("SellButton")
@@ -204,7 +208,7 @@ describe("PenPanel sale that waits", function()
 		press("SellButton")
 
 		ClientHarness.advance(harness, 3)
-		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 960")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell 960")
 
 		press("SellButton")
 		expect(ClientHarness.sentNames(harness)).toEqual({})
@@ -221,5 +225,96 @@ describe("PenPanel sale that waits", function()
 		press("SellButton")
 
 		expect(harness.sent[1].args).toEqual({ index = 2, species = "meadow_common" })
+	end)
+end)
+
+describe("PenPanel requests", function()
+	-- Two presses that sell the chosen beast.
+	local function sell()
+		press("SellButton")
+		ClientHarness.advance(harness, 1)
+		press("SellButton")
+	end
+
+	it("sends one request for a double tap", function()
+		Probe.holdAnswer(harness, "SellBeast", "no_such_beast")
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+
+		sell()
+		press("SellButton")
+		ClientHarness.advance(harness, 1)
+		press("SellButton")
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "SellBeast" })
+		expect(Probe.isEnabled(screen.instance, "SellButton")).toBe(false)
+	end)
+
+	it("lets the player try again after a refusal", function()
+		local answer = Probe.holdAnswer(harness, "SellBeast", "no_such_beast")
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+
+		sell()
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Selling…")
+		answer()
+
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell 960")
+		sell()
+		expect(#harness.sent).toBe(2)
+	end)
+end)
+
+describe("PenPanel closed", function()
+	it("forgets an armed confirmation when it closes", function()
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+		press("SellButton")
+
+		ctx.PanelControls.close()
+		ctx.PanelControls.open("Pen")
+		ClientHarness.advance(harness, 1)
+		press("Slot2")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell 960")
+		press("SellButton")
+
+		expect(harness.sent).toEqual({})
+	end)
+end)
+
+describe("PenPanel state", function()
+	it("shows it is loading before the state arrives", function()
+		expect(Probe.shows(screen.instance, "Loading…")).toBe(true)
+		expect(Probe.shows(screen.instance, "0/10")).toBe(false)
+		expect(Probe.shows(screen.instance, "Go catch a beast!")).toBe(false)
+
+		pushState({ pen = PEN, penCapacity = 10 })
+		expect(Probe.shows(screen.instance, "Loading…")).toBe(false)
+		expect(Probe.shows(screen.instance, "3/10")).toBe(true)
+	end)
+
+	it("ignores a broken state", function()
+		Probe.muteLog()
+		pushState({ pen = { {} }, penCapacity = 0 / 0 })
+		expect(Probe.shows(screen.instance, "Loading…")).toBe(true)
+
+		pushState({ pen = PEN, penCapacity = 10 })
+		pushState({ pen = { { species = 0 / 0 } }, penCapacity = {} })
+		expect(Probe.shows(screen.instance, "3/10")).toBe(true)
+		expect(Probe.shows(screen.instance, "Golden Snorehorn")).toBe(true)
+	end)
+
+	it("shows a locked place with the level that opens it, and takes the player there", function()
+		local levels = { Pen = 1, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
+		pushState({ pen = PEN, penCapacity = 15, upgrades = levels })
+		expect(Probe.shows(screen.instance, "Upgrade Pen to Lv 2")).toBe(true)
+
+		press("LockedSlot")
+		expect(ctx.PanelControls.current()).toBe("Upgrades")
+
+		pushState({
+			upgrades = { Pen = 4, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 },
+		})
+		expect(screen.instance:FindFirstChild("LockedSlot", true)).toBeNil()
 	end)
 end)

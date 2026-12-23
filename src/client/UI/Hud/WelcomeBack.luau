@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -14,11 +15,6 @@ type ClientContext = ClientContext.ClientContext
 local NAME = "WelcomeBack"
 
 local WelcomeBack = {}
-
--- What the player reads for `coins` made while away.
-local function textFor(coins: number): string
-	return `Welcome back! Your pen made {Format.thousands(coins)} coins!`
-end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
@@ -32,7 +28,7 @@ function WelcomeBack.build(parent: Instance, ctx: ClientContext): ClientContext.
 			return
 		end
 		shown = true
-		Toast.show(textFor(earned), "good")
+		Toast.show(string.format(Copy.Hud.WelcomeBack, Format.thousands(earned)), "good")
 	end
 	trove:Connect(economy.OfflineEarnedChanged, check)
 	-- What arrived before the build waits a moment: App mounts the toast stack after this screen.

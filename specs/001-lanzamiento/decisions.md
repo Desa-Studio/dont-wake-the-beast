@@ -69,6 +69,9 @@ del 2026-12-11.
 - **D121** sale de R001-T092 (2026-12-23), provisional: cómo entra y sale el foco, y una tecla de menú también en el
   teclado. Precisa D103.
 - **D125** sale de R001-T093 (2026-12-23), provisional: un salto que ningún paso explica no entrega ni repara la jaula. Precisa D57.
+- **D126** la escribe R001-T095 (2026-12-23), provisional: cómo se ven las ventanas y sus cinco estados.
+- **D127** sale de R001-T116 (2026-12-23), provisional: qué manda en la pantalla cuando varias cosas quieren el mismo sitio, y
+  qué se avisa. Precisa D89 y D106.
 - **D128** sale de R001-T090 (2026-12-23), provisional: cada bestia conserva su hueco del corral, y de lejos se anima un
   fotograma sí y otro no. Precisa D99 y D104.
 
@@ -531,6 +534,10 @@ R001-T003, R001-T006, R001-T007, R001-T014 y R001-T018.
 - **Regla:** `test.project.json` activa `LoadStringEnabled` en `ServerScriptService`, porque la
   ejecución de Luau de Open Cloud no trae `loadstring` y Jest lo necesita. El juego no lo lleva
   (D45).
+- **Regla (2026-12-23):** la suite usa `jest.project.json`, que es `test.project.json` sin los dos
+  `Main`. Con ellos, el servidor del juego corría dentro de las pruebas y sus bestias, de semilla al
+  azar, hacían caer a ratos `Arrivals.spec`. `test.project.json` queda para jugar en Studio y para el
+  mapa de fuentes del análisis de tipos.
 - **Regla:** de los ajustes de Server Authority, `test.project.json` lleva solo
   `SignalBehavior = Deferred` y `StreamingEnabled`. Con `AuthorityMode = Server`, o con los otros tres ajustes,
   `jest-roblox` termina con «ExecuteRunModeAsync ended the test session early». El modo exacto del
@@ -2019,12 +2026,16 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D1
 Provisional, 2026-12-23. Decisión de constructor de R001-T092. Precisa D103.
 
 - **Regla:** `Menu` tiene tecla en el teclado: `BackSlash`, la que Roblox usa para eso. Lleva el foco al menú y, pulsada
-  otra vez, lo suelta. Su pista sale en los botones sin tecla propia: carro, reparar, bebida y, con mando, el de la
+  otra vez, lo suelta. Con mando no lo suelta: mientras hay foco, `DPadUp` sube por el menú y sale `ButtonB`. Su pista sale en los botones sin tecla propia: carro, reparar, bebida y, con mando, el de la
   barrera. La letra pintada es la del teclado del jugador (`}` en uno español).
 - **Motivo:** con solo el teclado no se llegaba a esos botones: la tecla de Roblox no hacía nada fuera de un panel.
 - **Regla:** `Back` cierra el panel y, sin panel, suelta el foco del menú. Sin foco ni panel no hace nada ni se come la tecla.
 - **Motivo:** con un botón elegido, `ButtonA` lo pulsa en vez de saltar; tiene que haber una salida.
 - **Regla:** abrir un panel con su número también pone el foco dentro, para seguir con las flechas. Mover el ratón lo quita.
+- **Regla:** al cerrar un panel el foco vuelve a su botón solo si el jugador sigue con teclado o mando; con ratón o dedo, no.
+- **Regla:** Roblox no elige botón por su cuenta (`AutoSelectGuiEnabled` apagado): con `Select` caía en uno cualquiera.
+- **Regla:** `Input` no cuenta las pulsaciones que el motor repite al resimular (`IsResimulating`).
+- **Motivo:** con 200 ms de ping, 19 toques contaban 36: `E` subía y bajaba de la caminadora, y `Q` cancelaba el `Calm`.
 - **Regla:** dentro de una lista el foco pasa por los botones apagados, y nunca por la `X` mientras haya otro control.
 - **Motivo:** un botón apagado cortaba la lista en dos; y desde la última bestia, ir a la derecha caía en la `X` y la
   siguiente pulsación cerraba el panel en vez de vender.
@@ -2046,6 +2057,59 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T093. Precisa D57.
 - **Regla:** lo preguntan el bucle de `Trip` (entregar, parar las barras y recargar `Calm`) y `Carts` (rellenar la jaula). La placa del
   corral no: quien no lleva carga no se vigila (D57), y en su placa solo cobra lo suyo.
 - **Regla para las pruebas:** quien lleva a un jugador con carga a su zona usa `Movement.teleport`, no `PivotTo`.
+- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona con carga no se le entrega: el vigía lo devuelve
+  adonde estaba y le suma un aviso, y con tres en 10 s pierde el viaje (D57). Antes podía librarse si `Trip` miraba primero. Quitarlo
+  son dos condiciones, una en cada servicio.
+
+## D126 · Ventanas opacas que crecen, y botones que explican
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
+
+- **Regla:** el cuerpo de toda ventana es opaco, azul noche con su textura, y nada del HUD se lee a través.
+- **Motivo:** con cristal, los botones de detrás se mezclaban con el texto.
+- **Regla:** la ventana crece en pantallas mayores que la de referencia, hasta el doble: a 1920 × 1080 ocupa la mitad del ancho y no un
+  tercio. En teléfono y tableta no cambia.
+- **Regla:** la letra crece con su ventana y con el HUD. En pantallas pequeñas no encoge por debajo de su tamaño.
+- **Motivo:** el motor agranda la caja y no el tope de la letra: a 1920 × 1080 un texto de 18 px seguía en 18 dentro de una ventana ×1,65.
+- **Regla:** un precio es la moneda y el número, sin «Buy». Si falta dinero va en rojo, con `Need 700 more` debajo, y el botón se puede
+  pulsar: lo explica en un aviso y no pide nada al servidor. Solo está apagado lo que espera respuesta, lo que no se puede comprar
+  todavía (candado y qué lo abre) y lo que está al máximo.
+- **Motivo:** un botón gris que no responde no dice qué hacer.
+- **Regla:** en los paneles, una cantidad desde 10.000 se acorta (`12.5K`, `3.2M`). Lo que el jugador tiene se redondea hacia abajo y lo
+  que le falta, hacia arriba. Los contadores del HUD siguen con todas las cifras.
+- **Regla:** mientras no llega el estado hay tarjetas grises y `Loading…`, nunca un 0; a los 10 s, `Still loading. Hang tight!`.
+- **Regla:** cada mejora dice lo que da ahora y con el nivel siguiente (`15 → 20 pen spaces`). El renacer pone lo que se pierde y lo que
+  se queda en dos columnas, y dice lo que lo impide, también llevar una bestia.
+- **Regla:** la pista de tecla no sale en un botón que ya dice esa letra: con teclado, la `X` de cerrar va sola; con mando lleva su `B`.
+- **Motivo:** una `X` sobre otra `X` se leía como dos botones de cerrar.
+- **Regla:** el corral vacío ofrece `Let's go!`, que cierra el panel. Señalar la bestia más cercana queda para quien lleve `TutorialView`.
+- **Coste si es un error:** la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
+  a `Format` por texto; el botón rojo, `LOOKS` y `buy.setDisabled` en `UpgradeRow`. Ningún dato guardado.
+
+## D127 · Las barras mandan; lo demás se aparta o espera
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la oferta de `Second Chance`) y D106.
+
+- **Regla:** arriba en el centro mandan las barras `Sleep` y la de la jaula. Los avisos salen debajo de todo lo que cuelga de ahí,
+  no encima. En un teléfono caben menos: con seis bestias solo queda el último aviso.
+- **Motivo:** tres avisos tapaban las barras, el carro roto y su cuenta atrás, que es justo lo que el jugador tiene que mirar.
+- **Regla:** en un teléfono, la oferta de `Second Chance` va abajo en el centro, entre los dos pulgares. En tableta y PC sigue arriba,
+  debajo de las barras. La frase del tutorial y el aviso de `Legendary` ya se apartan mientras está abierta.
+- **Motivo:** con seis bestias, arriba no queda sitio: tapaba barras o caía sobre el personaje.
+- **Regla:** el aviso de `Legendary` solo sale si la bestia aparece mientras el jugador ya está dentro, y se quita mientras haya un panel
+  abierto. Vuelve al cerrarlo si aún no han pasado sus segundos.
+- **Motivo:** a quien entraba le decía que «apareció» una que llevaba minutos, y tapaba el borde del panel. El de biomas ya la
+  enseña con su sitio.
+- **Regla:** lo que flota en el mundo (las marcas de peso y los rótulos de la parcela) no se enseña si queda debajo de un botón, un
+  contador o una barra.
+- **Regla:** dos avisos iguales son uno, que empieza de nuevo su tiempo.
+- **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y una respuesta que llegue después no
+  dice nada.
+- **Motivo:** sin tope, un mensaje perdido dejaba el carro bloqueado hasta salir del juego. El servidor sigue decidiendo: repetir la
+  petición no cobra ni repara dos veces, porque la segunda se mira contra el estado que dejó la primera.
+- **Coste si es un error:** cada regla está en un sitio: `TopToasts`, `SecondChanceButton`, `Announcement`, `HudPieces`, `Toast` y
+  `CartControls`. Ningún dato guardado ni nada del servidor.
+
 - **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona se le entrega 0,2 s más tarde. Quitarlo son dos
   condiciones, una en cada servicio.
 

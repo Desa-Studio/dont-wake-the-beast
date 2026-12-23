@@ -9,6 +9,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Scene = require(ReplicatedStorage.Tests.security.Scene)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local CartSteps = require(ReplicatedStorage.Tests.server.Services.Carts.CartSteps)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -21,13 +22,9 @@ type Scene = Scene.Scene
 
 local h: ServerHarness.Harness
 
-local function nothing(): Scene.Args
-	return {}
-end
-
 -- The attacker, with `saved`, and their neighbour, past the grace of their first characters.
 local function enter(saved: { [string]: any }?): Scene
-	local scene = Scene.enter(h, { saved = saved, arrange = nothing })
+	local scene = Scene.enter(h, { saved = saved, arrange = Scene.none })
 	ServerHarness.run(h, Movement.RespawnGraceSeconds)
 	return scene
 end
@@ -35,6 +32,17 @@ end
 -- The attacker's character shows up at `point` without having walked there.
 local function appearAt(scene: Scene, point: WorldLayout.Point)
 	ServerHarness.moveTo(h, scene.player, Vector3.new(point.x, 3, point.z))
+end
+
+-- The balance of both players and the coins on their pens, as a function of time that only a collect,
+-- a sale or a delivery writes again.
+local function coins(scene: Scene): { unknown }
+	local all: { unknown } = {}
+	for _, session in { scene.session, scene.neighbour } do
+		table.insert(all, h.ctx.Wallet.balanceOf(session))
+		table.insert(all, table.clone(h.ctx.Pen.uncollectedOf(session)))
+	end
+	return all
 end
 
 beforeEach(function()
@@ -89,17 +97,16 @@ end)
 
 describe("The coins on a pen", function()
 	it("stay there while somebody else stands on the plate", function()
-		local scene = enter()
+		local scene = enter({ beasts = PenSteps.beasts(3, "meadow_rare") })
 		ServerHarness.run(h, 10)
-		local own = h.ctx.Wallet.balanceOf(scene.session)
-		local theirs = h.ctx.Wallet.balanceOf(scene.neighbour)
+		local before = coins(scene)
+		-- There is something to take from each pen.
+		expect(h.ctx.Pen.rateOf(scene.session) > 0).toBe(true)
+		expect(h.ctx.Pen.rateOf(scene.neighbour) > 0).toBe(true)
 
 		appearAt(scene, Scene.neighbourPlot(scene).plate.center)
 		ServerHarness.run(h, 1)
 
-		expect(h.ctx.Wallet.balanceOf(scene.session)).toBe(own)
-		expect(h.ctx.Wallet.balanceOf(scene.neighbour)).toBe(theirs)
-		-- There was something to take.
-		expect(h.ctx.Pen.rateOf(scene.neighbour) > 0).toBe(true)
+		expect(coins(scene)).toEqual(before)
 	end)
 end)

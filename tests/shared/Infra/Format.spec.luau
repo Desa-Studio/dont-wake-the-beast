@@ -20,6 +20,45 @@ describe("Format.rate", function()
 	end)
 end)
 
+describe("Format.short", function()
+	it("keeps up to four digits whole and shortens the rest", function()
+		local got = {}
+		for index, value in { 0, 999, 1240, 9999, 10000, 12500, 176663, 3200000, 1250000000 } do
+			got[index] = Format.short(value)
+		end
+
+		expect(got).toEqual({
+			"0",
+			"999",
+			"1,240",
+			"9,999",
+			"10K",
+			"12.5K",
+			"176.6K",
+			"3.2M",
+			"1.2B",
+		})
+	end)
+
+	it("never says that the player has or misses less than it is", function()
+		-- What they have, rounded down; what they miss, up.
+		expect(Format.short(19999)).toBe("19.9K")
+		expect(Format.short(999999)).toBe("999.9K")
+		expect(Format.shortUp(12001)).toBe("12.1K")
+		expect(Format.shortUp(149.2)).toBe("150")
+		expect(Format.shortUp(12000)).toBe("12K")
+		expect(Format.shortUp(999999)).toBe("1M")
+	end)
+
+	it("throws on what is not an amount", function()
+		for _, value in { -1, 0 / 0, math.huge } do
+			expect(function()
+				Format.short(value)
+			end).toThrow("Format")
+		end
+	end)
+end)
+
 describe("Format.thousands", function()
 	it("separates thousands with commas", function()
 		expect(Format.thousands(0)).toBe("0")

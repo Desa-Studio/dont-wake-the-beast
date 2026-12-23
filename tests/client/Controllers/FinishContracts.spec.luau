@@ -94,7 +94,7 @@ describe("Refusal.text", function()
 	end
 
 	it("has words for the two new refusals", function()
-		expect(text("Collection", "incomplete")).toBe("Catch all four species first!")
+		expect(text("Collection", "incomplete")).toBe("Catch every beast there first!")
 		expect(text("Collection", "already_claimed")).toBe("You already got this reward.")
 	end)
 

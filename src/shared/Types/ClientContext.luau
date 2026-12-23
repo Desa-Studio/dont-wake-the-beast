@@ -52,7 +52,8 @@ export type ClientDeps = {
 	read ownPosition: (() -> Vector3?)?,
 	-- Where the camera is, or nil while there is none.
 	read cameraPosition: (() -> Vector3?)?,
-	-- Where a point of the world is on the screen, in real px, or nil behind the camera.
+	-- Where a point of the world is on the screen, in real px as the AbsolutePosition of a GuiObject, or
+	-- nil behind the camera.
 	read toScreen: ((point: Vector3) -> Vector2?)?,
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
@@ -95,6 +96,8 @@ export type ClientDeps = {
 	-- focus: each returns how to stop listening.
 	read onInputUsed: ((listener: (kind: InputTypes.InputKind) -> ()) -> () -> ())?,
 	read onWindowBlur: ((listener: () -> ()) -> () -> ())?,
+	-- Whether the engine is playing again the last steps, which the server corrected.
+	read isResimulating: (() -> boolean)?,
 	-- How a key or a button is called, and its picture.
 	read keyText: ((key: Enum.KeyCode) -> string)?,
 	read keyImage: ((key: Enum.KeyCode) -> string)?,
@@ -213,8 +216,8 @@ export type CarryController = ClientModule & {
 	read CapturableChanged: Signal<boolean>,
 	-- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 	read CaptureProgress: Signal<number>,
-	-- Fires with the code of the server's refusal when a capture is refused.
-	read CaptureRefused: Signal<string>,
+	-- Fires with why a capture is refused, a code of the server, and the beast.
+	read CaptureRefused: Signal<string, string>,
 }
 
 -- What the trip HUD reads and asks for: the cargo, the Calm, Sprint and whom to help.
@@ -251,6 +254,12 @@ export type EconomyControlsController = ClientModule & {
 	read sell: (index: number, entry: Economy.PenEntry) -> (),
 	read resolveFullPen: (index: number, entry: Economy.PenEntry) -> (),
 	read buy: (name: Economy.UpgradeName) -> (),
+	-- Whether the server already sent it.
+	read isLoaded: (key: "pen" | "upgrades") -> boolean,
+	-- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>". WaitingChanged fires
+	-- when one starts and when it ends.
+	read isWaiting: (key: string) -> boolean,
+	read WaitingChanged: Signal<>,
 	read CoinsChanged: Signal<number>,
 	read PenChanged: Signal<>,
 	read UpgradesChanged: Signal<>,

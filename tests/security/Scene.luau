@@ -54,6 +54,11 @@ function Scene.enter(h: Harness, setup: Setup): Scene
 	return { h = h, player = player, session = session, neighbour = neighbour }
 end
 
+-- An `arrange` for a scene where nothing happens before.
+function Scene.none(): Args
+	return {}
+end
+
 -- The attacker sends `name`, which has to go through: it is part of the setup.
 function Scene.must(scene: Scene, name: string, args: Args?)
 	local answer = ServerHarness.act(scene.h, scene.session, name, args or {})

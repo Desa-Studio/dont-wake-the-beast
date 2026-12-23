@@ -89,19 +89,24 @@ local function follow(target: InputAction, button: GuiButton, scope: Packages.Tr
 end
 
 -- Starts listening to the server's `action` of the game action `name`, once, and binds the
--- touch buttons that were waiting for it.
+-- touch buttons that were waiting for it. When the server corrects the last steps, the engine plays them
+-- again and tells their presses again, also those of a tap that is over: with 200 ms of ping, 19 taps
+-- counted 36. What it tells while it does so is left out; what the device does it always tells apart.
 local function attach(name: GameAction, action: InputAction)
 	if actions[name] then
 		return
 	end
 	actions[name] = action
+	local function isReplay(): boolean
+		return deps.isResimulating ~= nil and deps.isResimulating()
+	end
 	connections:Connect(action.Pressed, function()
-		if Presses.begin(name) then
+		if not isReplay() and Presses.begin(name) then
 			actionBegan:Fire(name)
 		end
 	end)
 	connections:Connect(action.Released, function()
-		if Presses.finish(name) then
+		if not isReplay() and Presses.finish(name) then
 			actionEnded:Fire(name)
 		end
 	end)

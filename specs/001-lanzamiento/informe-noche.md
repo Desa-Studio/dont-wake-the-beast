@@ -107,6 +107,23 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   mejor se rompe a menudo**, aunque el juego marque esas bestias como `Easy` (el 3, 9 de cada 10 veces a 12.600 de `Speed`; el 5, siempre a
   18.000): pasa a R001-T120. Son simulaciones, no se ha jugado. Puerta completa con 2.359 pruebas. Revisado y aprobado.
 
+## Sprint 7, tanda del 23 de diciembre
+
+Todo esto está en GitHub en el commit `a3d5d20`, con la puerta completa en verde (2.751 pruebas). Salvo que se diga, cada
+tarea tiene su revisión aprobada.
+
+- **Colección** (R001-T094, D119). El panel `Index` enseña las especies por bioma, con su premio, y admite cinco biomas.
+- **Ajustes** (R001-T110, D120). `Auto` baja el detalle solo si el juego va lento, y no mide con la ventana sin foco.
+- **Tamaños y marca de peso** (R001-T120, D122 a D124). `Easy` quiere decir que el carro llega; `Risky`, que puede romperse.
+- **Seguridad** (R001-T093, D125). 85 intentos de trampa como pruebas. La entrega solo vale para quien llegó andando.
+- **Teclado y mando** (R001-T092, D121). Con 200 ms de retardo, 10 toques contaban 17; ahora, 10. Falta un mando de verdad.
+- **HUD, avisos y tutorial** (R001-T116, D127), primera versión: los avisos ya no tapan las barras y la parcela lleva
+  rótulos. La revisión pidió dos arreglos importantes que aún no están dentro.
+- **Pruebas que fallaban a ratos:** la suite arrancaba también el juego real y sus bestias se colaban en una. Esa y la del
+  sonido están arregladas.
+- **Tope de la suite de 300 a 600 s, decidido por mí:** con el PC cargado se cortaba antes de acabar. No quita ninguna prueba.
+  Se deshace en una línea de `jest.config.luau`.
+
 ## A medias
 
 - **Cierre del sprint 6** (R001-T084). Jugado entero con teclas y toques de verdad: el tutorial en teléfono (2 min 49 s) y en PC
@@ -208,6 +225,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Siguiente paso
 
-Los seis trabajos que estaban a medias ya están terminados, revisados y en esta rama. Lo siguiente es tu juicio sobre las criaturas,
-los sonidos y los precios. Del sprint 7 quedan sin empezar R001-T094, R001-T092, R001-T110, R001-T120, R001-T116, R001-T095, R001-T093,
-R001-T090, R001-T122 y R001-T097. La rama no entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.
+Del sprint 7 quedan los arreglos del HUD (R001-T116), los paneles del corral (R001-T095) y el rendimiento (R001-T090), los tres en
+marcha; después, la tienda y las ventanas (R001-T122) y la evidencia final (R001-T097). Lo tuyo sigue siendo juzgar las criaturas, los
+sonidos y los precios, y decidir si esta rama se une con la del mapa (`r003-mapa-voxel`), que choca con ella en cuatro archivos. La
+rama no entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.

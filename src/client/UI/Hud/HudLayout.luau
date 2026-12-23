@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
@@ -49,19 +50,47 @@ function HudLayout.underCart(ctx: ClientContext, compact: boolean): number
 	return if cart and cart.mode ~= "parked" then top + SLEEP.Icon + CART.Gap else top
 end
 
+-- The scale App gives `layer`, the root of the HUD.
+local function scaleOf(layer: Instance): number
+	local scale = layer:FindFirstChildWhichIsA("UIScale")
+	return if scale then scale.Scale else 1
+end
+
 -- The size of `layer`, the root of the HUD, in its own px; zero while it has none.
 function HudLayout.sizeOf(layer: Instance): Vector2
 	if not layer:IsA("GuiObject") then
 		return Vector2.zero
 	end
-	local scale = layer:FindFirstChildWhichIsA("UIScale")
-	return layer.AbsoluteSize / (if scale then scale.Scale else 1)
+	return layer.AbsoluteSize / scaleOf(layer)
 end
 
 -- Whether `layer`, the root of the HUD, is as low as a phone's. A layer without a size yet is not.
 function HudLayout.isCompact(layer: Instance): boolean
 	local height = HudLayout.sizeOf(layer).Y
 	return height > 0 and height < COMPACT.Height
+end
+
+-- How many times as big a piece that is read in a moment goes on `layer`: more on a tall one, that of a
+-- PC, since App grows a layer less than the screen.
+function HudLayout.growth(layer: Instance): number
+	local tall = Theme.Guide.Tall
+	return if HudLayout.sizeOf(layer).Y >= tall.Height then tall.Scale else 1
+end
+
+-- A frame that covers `root`, of `layer`, and the function that draws what hangs from it so many times
+-- as big.
+function HudLayout.grower(root: Frame): (Frame, (times: number) -> ())
+	local frame = Layers.frame("Grower", root)
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	local scale = Instance.new("UIScale")
+	scale.Name = "Growth"
+	scale.Parent = frame
+	return frame,
+		function(times: number)
+			scale.Scale = times
+			frame.Size = UDim2.fromScale(1 / times, 1 / times)
+		end
 end
 
 -- Calls `place` now and each time `layer` changes size, with whether it is a phone's.

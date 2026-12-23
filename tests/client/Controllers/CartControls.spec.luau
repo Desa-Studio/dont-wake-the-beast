@@ -173,6 +173,32 @@ describe("CartControls lock", function()
 	)
 end)
 
+describe("CartControls without an answer", function()
+	it("lets the player press again, and ignores the answer that comes late", function()
+		released = false
+		harness.answers.CartRepair = function()
+			while not released do
+				task.wait()
+			end
+			return Result.fail("no_coins")
+		end
+		local codes: { string } = {}
+		ctx.CartControls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+
+		ctx.CartControls.repair()
+		harness.clock:advance(10)
+		ctx.CartControls.park()
+		released = true
+		task.wait()
+		task.wait()
+
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CartRepair", "CartPark" })
+		expect(codes).toEqual({})
+	end)
+end)
+
 describe("CartControls while a request waits", function()
 	it("asks for nothing else while a request waits for its answer", function()
 		released = false

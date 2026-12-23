@@ -24,8 +24,7 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local Theme = require(UI.Theme)
--- 340 studs behind the delivery zone of plot 1, whose center is at x = -161, z = 25, and far from
--- the beasts the game's own server puts in Meadow.
+-- 340 studs behind the delivery zone of plot 1, whose center is at x = -161, z = 25.
 local FROM_PLOT_1 = Vector3.new(-161, 3, 25 + 340)
 
 local harness: ClientHarness.Harness
@@ -213,7 +212,7 @@ describe("WeightIndicator and the Speed", function()
 	it("recomputes a mark when the Speed changes (E13)", function()
 		local listener = assert(harness.stateListener, "expected ClientState to be listening")
 		-- 439.6 studs from the delivery zone of plot 4, as from the band of Thundernap, but to the
-		-- side, far from the beasts the game's own server puts in Meadow.
+		-- side.
 		local home = WorldLayout.plot(4).delivery.center
 		local spot = Vector3.new(home.x + 439.6, 3, home.z)
 		harness.here, harness.ownPosition = spot, spot

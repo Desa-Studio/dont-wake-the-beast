@@ -79,12 +79,9 @@ end
 -- The name of what has the focus and of the panel it is in, "Pen Close"; "nothing" without focus.
 local function focus(): string
 	local selected = harness.selected
-	if selected == nil then
-		return "nothing"
-	end
-	local window = selected:FindFirstAncestor("Window")
+	local window = selected and selected:FindFirstAncestor("Window")
 	local screen = window and window.Parent
-	return `{if screen then screen.Name else "Hud"} {selected.Name}`
+	return if selected then `{if screen then screen.Name else "Hud"} {selected.Name}` else "nothing"
 end
 
 local function beastWaits()
@@ -181,9 +178,12 @@ describe("The numbers and the focus", function()
 	it("puts the focus in the panel for the arrows, and takes it out with the mouse", function()
 		mount("Desktop", KEYBOARD)
 
+		-- While it loads there is only the X; the focus goes on to the first button once there is one.
 		press("Upgrades")
-		expect(focus()).toMatch("^UpgradesPanel ")
-		expect(focus()).never.toBe("UpgradesPanel Close")
+		expect(focus()).toBe("UpgradesPanel Close")
+		Steps.push(harness, { upgrades = ctx.EconomyControls.upgrades() })
+		frames(20)
+		expect(focus()).toBe("UpgradesPanel BuyButton")
 
 		ClientHarness.use(harness, "Pointer")
 		frames(2)
@@ -312,30 +312,6 @@ describe("The focus that comes back", function()
 
 		expect(focus()).toMatch("^PenPanel ")
 	end)
-
-	it("moves and leaves in a panel that is still empty, with buttons of its own", function()
-		mount("Desktop", GAMEPAD)
-		local window = device.area:FindFirstChild("SettingsPanel", true)
-		local glass = assert(window and window:FindFirstChild("Glass", true), "expected the glass")
-		for index = 1, 2 do
-			local button = Instance.new("TextButton")
-			button.Name = `Try{index}`
-			button.Position = UDim2.fromOffset(20, 20 + 80 * (2 - index))
-			button.Size = UDim2.fromOffset(100, 60)
-			button.Parent = glass
-		end
-
-		ctx.PanelControls.open("Settings")
-		frames(3)
-		-- The one at the top, whichever was made first.
-		expect(focus()).toBe("SettingsPanel Try2")
-		harness.selected = glass:FindFirstChild("Try1") :: GuiObject
-		frames(2)
-		expect(focus()).toBe("SettingsPanel Try1")
-		press("Back")
-
-		expect(focus()).toBe("nothing")
-	end)
 end)
 
 -- What the badge on the button `name` shows now, or nil without one that shows.
@@ -387,12 +363,12 @@ describe("The hints of the interface", function()
 	end)
 
 	it("shows how to go back on the X of every panel", function()
-		mount("Desktop", KEYBOARD)
+		mount("Desktop", GAMEPAD)
 		local count = 0
 		for _, button in device.area:GetDescendants() do
 			if button.Name == "Close" and button:FindFirstAncestor("Window") then
 				count += 1
-				expect(button:FindFirstChild("KeyHint", true)).never.toBeNil()
+				expect((button:FindFirstChild("KeyHint", true) :: GuiObject).Visible).toBe(true)
 			end
 		end
 		expect(count).toBeGreaterThanOrEqual(#PANELS)

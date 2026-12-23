@@ -1,0 +1,139 @@
+--!strict
+-- HudMoments: the states of the HUD where one piece has several faces: the Sleep bars by mood, the cart that
+-- waits, the barrier by what the player has, the offer to save a beast, the treadmill of the tutorial
+-- and the notices (R001-T116).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(script.Parent.Steps)
+
+type Harness = ClientHarness.Harness
+type Values = { [string]: unknown }
+
+-- A seed that sends `values` to a player at `place`.
+local function at(place: Vector3, values: Values): (harness: Harness) -> ()
+	return function(harness: Harness)
+		harness.ownPosition = place
+		Steps.push(harness, values)
+	end
+end
+
+-- `count` beasts whose bars hold `value`, and `more` on top.
+local function moods(count: number, value: number, more: Values?): Values
+	local values = Steps.trip(count, more)
+	for _, bar in values.trip :: { { value: number } } do
+		bar.value = value
+	end
+	return values
+end
+
+-- The cart of an owner who is home, on its way back.
+local WAITING = {
+	index = 5,
+	slots = 6,
+	mode = "broken",
+	cage = { value = 0, at = 1000, rate = 0 },
+	cageMax = 300,
+	repairAt = 1015,
+}
+
+-- The window to save one of `count` beasts, as the server tells it.
+local function escape(count: number, requested: boolean): Values
+	return moods(count, 0, { escape = { openedAt = 1000, endsAt = 1005, requested = requested } })
+end
+
+local MOMENTS: { Steps.State } = {
+	{
+		name = "Hud.Restless",
+		shows = { "SleepBar", "CageRow" },
+		seed = at(Steps.home, moods(6, 20)),
+	},
+	{
+		name = "Hud.AwakeAtHome",
+		shows = { "SleepBar", "CageRow", "CalmButton" },
+		seed = at(Steps.home, moods(6, 0)),
+	},
+	{
+		name = "Hud.CartWaiting",
+		shows = { "Countdown", "RepairButton" },
+		hides = { "Broken" },
+		seed = at(Steps.home, Steps.trip(0, { cart = WAITING, coins = 100 })),
+	},
+	{
+		name = "Hud.BarrierPoor",
+		shows = { "BarrierHint" },
+		seed = at(Steps.barrier, Steps.trip(0, { coins = 1200, biomes = { "Meadow" } })),
+	},
+	{
+		name = "Hud.BarrierReady",
+		shows = { "BarrierHint" },
+		seed = at(Steps.barrier, Steps.trip(0, { coins = 60000, biomes = { "Meadow" } })),
+	},
+	{
+		name = "Hud.SecondChanceSix",
+		shows = { "SecondChanceButton", "SleepBar", "CageRow" },
+		hides = { "Announcement", "TutorialHint" },
+		seed = at(Steps.wild, escape(6, false)),
+	},
+	{
+		name = "Hud.SecondChanceAsked",
+		shows = { "SecondChanceButton" },
+		seed = at(Steps.wild, escape(1, true)),
+	},
+	{
+		name = "Hud.TutorialTraining",
+		shows = { "TutorialHint", "TreadmillPrompt", "EnergyDrinkButton" },
+		seed = at(Steps.treadmill, {
+			plot = 1,
+			coins = 0,
+			speed = 40,
+			tutorial = { step = 4, goal = "train" },
+			training = { speed = 40, at = 1000, rate = 5, boostedUntil = 0 },
+		}),
+	},
+	{
+		name = "Hud.TutorialCarrying",
+		shows = { "TutorialHint", "SleepBar" },
+		seed = at(Steps.wild, moods(1, 90, { tutorial = { step = 5, goal = "bring" } })),
+	},
+	{
+		name = "Hud.TutorialUpgrade",
+		shows = { "TutorialHint", "TutorialRing" },
+		seed = at(Steps.home, { plot = 1, coins = 500, tutorial = { step = 6, goal = "upgrade" } }),
+	},
+	{
+		name = "Hud.Toasts",
+		shows = { "Toast", "SleepBar" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.wild
+			Steps.push(harness, Steps.trip(2))
+			local Toast = require(StarterPlayer.StarterPlayerScripts.Client.UI.Primitives.Toast)
+			Toast.show("Not enough coins!", "bad")
+			Toast.show("Swamp is open! Walk right in!", "good")
+			-- The longest of Copy.
+			Toast.show("Still no room. Sell the new beast instead.", "bad")
+		end,
+	},
+	{
+		name = "Hud.IndexNew",
+		shows = { "Mark" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			local function collect(count: number)
+				local obtained = {}
+				for index, id in { "meadow_common", "meadow_uncommon" } do
+					if index <= count then
+						obtained[id] = { Normal = true }
+					end
+				end
+				Steps.push(harness, { collection = { obtained = obtained, claimed = {} } })
+			end
+			collect(1)
+			collect(2)
+		end,
+	},
+}
+table.freeze(MOMENTS)
+
+return MOMENTS

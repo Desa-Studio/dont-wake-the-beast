@@ -1,7 +1,8 @@
 --!strict
 -- KeyHint: a small keycap on the corner of a button with the key or the gamepad button that does the
 -- same, for the device the player uses now: the picture Roblox has of it or, without one, its text. It
--- pops when what it says changes and sinks when that key is pressed. On touch it does not show.
+-- pops when what it says changes and sinks when that key is pressed. It does not show on touch, nor on a
+-- button that already says its key: an X on the X of a window read as two buttons to close.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -116,6 +117,16 @@ local function show(view: View, hint: { read text: string?, read image: string? 
 	end
 end
 
+-- Whether a text of `parent` is `key`, letter by letter.
+local function says(parent: GuiObject, key: string?): boolean
+	for _, piece in parent:GetDescendants() do
+		if piece:IsA("TextLabel") and piece.Text == key and not piece:FindFirstAncestor(NAME) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Builds the badge of `action` on the corner of `parent` and returns its handle. On a device where it has
 -- no key, the badge says the one of `other`, if given.
 function KeyHint.new(
@@ -138,7 +149,11 @@ function KeyHint.new(
 	trove:Connect(ctx.Input.InterfaceBegan, onPress)
 	local function look()
 		local hint = ctx.Input.hintFor(action)
-		show(view, if hint == nil and other then ctx.Input.hintFor(other) else hint)
+		if hint == nil and other then
+			hint = ctx.Input.hintFor(other)
+		end
+		local isSaid = hint ~= nil and hint.image == nil and says(parent, hint.text)
+		show(view, if isSaid then nil else hint)
 	end
 	trove:Connect(ctx.Input.DeviceChanged, look)
 	look()
