@@ -68,9 +68,7 @@ local function hits(body: BasePart): { string }
 	for _, part in workspace:GetPartsInPart(body, asked) do
 		table.insert(names, part.Name)
 	end
-	local bounds = WorldLayout.bounds()
-	local at = { x = body.Position.X, z = body.Position.Z }
-	if not WorldLayout.inRectangle(at, bounds.center, bounds.size) then
+	if not WorldLayout.isInside({ x = body.Position.X, z = body.Position.Z }) then
 		table.insert(names, "outside")
 	end
 	return names

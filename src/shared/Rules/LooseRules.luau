@@ -9,8 +9,9 @@ local ZoneRules = require(script.Parent.ZoneRules)
 type Point = WorldLayout.Point
 type Zone = WorldLayout.Zone
 
--- Where loose beasts run: inside `bounds` and out of `rocks`, which count the room of a beast.
-export type Ground = { read bounds: Zone, read rocks: { Zone } }
+-- Where loose beasts run: inside `bounds`, never in `outside`, the ground beside the strips, and out
+-- of `rocks`, which count the room of a beast.
+export type Ground = { read bounds: Zone, read outside: { Zone }, read rocks: { Zone } }
 
 -- How far from the edge of a rock the middle of a loose beast stays, in studs: from the middle to a
 -- corner of the biggest body, a Large one (decision D96), so none of it goes into the rock.
@@ -35,6 +36,11 @@ function LooseRules.heading(rng: Random, away: Point?): Point
 	return { x = math.cos(angle), z = math.sin(angle) }
 end
 
+-- Whether a beast may be at `point` of `ground`: in the map and out of the rocks.
+local function isFree(point: Point, ground: Ground): boolean
+	return ZoneRules.isClear(point, ground.outside) and ZoneRules.isClear(point, ground.rocks)
+end
+
 -- Returns the ground of the server whose seed is `seed`, for `escape` and `run`.
 function LooseRules.ground(seed: number): Ground
 	local rocks: { Zone } = {}
@@ -42,7 +48,11 @@ function LooseRules.ground(seed: number): Ground
 		local found = SpawnRules.rocks(seed, biome)
 		table.move(found, 1, #found, #rocks + 1, rocks)
 	end
-	return { bounds = WorldLayout.bounds(), rocks = ZoneRules.grown(rocks, BODY_ROOM) }
+	return {
+		bounds = WorldLayout.bounds(),
+		outside = WorldLayout.outside(),
+		rocks = ZoneRules.grown(rocks, BODY_ROOM),
+	}
 end
 
 -- Returns where a beast that gets away from someone at `from` who faces `facing`, of length 1,
@@ -62,7 +72,7 @@ function LooseRules.escape(from: Point, facing: Point, side: number, ground: Gro
 				x = math.clamp(x, center.x - size.x / 2, center.x + size.x / 2),
 				z = math.clamp(z, center.z - size.z / 2, center.z + size.z / 2),
 			}
-			if ZoneRules.isClear(landing, ground.rocks) then
+			if isFree(landing, ground) then
 				return landing, away
 			end
 		end
@@ -101,9 +111,9 @@ local function straight(from: Point, heading: Point, reach: number, bounds: Zone
 end
 
 -- Returns where a beast that runs from `from` along `heading` for `seconds`, at LooseRunSpeed, is
--- and where it heads then. It never leaves the bounds of `ground` and, called every few studs,
--- turns back at its rocks as if it bounced off the side it meets. One that starts too close to
--- a rock for its body runs straight on until it is clear.
+-- and where it heads then. It never leaves the bounds of `ground` nor goes into its `outside` and,
+-- called every few studs, turns back there and at its rocks as if it bounced off the side it meets.
+-- One that starts too close to a rock for its body runs straight on until it is clear.
 function LooseRules.run(
 	from: Point,
 	heading: Point,
@@ -112,14 +122,15 @@ function LooseRules.run(
 ): (Point, Point)
 	local reach = Trip.LooseRunSpeed * seconds
 	local at, nextHeading = straight(from, heading, reach, ground.bounds)
-	if ZoneRules.isClear(at, ground.rocks) or not ZoneRules.isClear(from, ground.rocks) then
+	local isWedged = not ZoneRules.isClear(from, ground.rocks)
+	if isFree(at, ground) or (isWedged and ZoneRules.isClear(at, ground.outside)) then
 		return at, nextHeading
 	end
 	local back = { x = -heading.x, z = -heading.z }
 	local bounces = { { x = heading.x, z = back.z }, { x = back.x, z = heading.z }, back }
 	for _, bounce in bounces do
 		at, nextHeading = straight(from, bounce, reach, ground.bounds)
-		if ZoneRules.isClear(at, ground.rocks) then
+		if isFree(at, ground) then
 			return at, nextHeading
 		end
 	end

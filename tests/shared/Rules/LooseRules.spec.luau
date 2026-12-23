@@ -16,10 +16,16 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 -- A box so big that nothing in these tests reaches its edge, and one of 200 studs around 0.
-local BIG: LooseRules.Ground =
-	{ bounds = { center = { x = 0, z = 0 }, size = { x = 10000, z = 10000 } }, rocks = {} }
-local BOX: LooseRules.Ground =
-	{ bounds = { center = { x = 0, z = 0 }, size = { x = 200, z = 200 } }, rocks = {} }
+local BIG: LooseRules.Ground = {
+	bounds = { center = { x = 0, z = 0 }, size = { x = 10000, z = 10000 } },
+	outside = {},
+	rocks = {},
+}
+local BOX: LooseRules.Ground = {
+	bounds = { center = { x = 0, z = 0 }, size = { x = 200, z = 200 } },
+	outside = {},
+	rocks = {},
+}
 
 describe("LooseRules", function()
 	it("expires 10 s after the escape", function()
@@ -143,6 +149,7 @@ describe("LooseRules beside a rock", function()
 	-- 12 studs of rock right ahead of who stands at 0 and faces -z, with the room of a beast.
 	local WALL: LooseRules.Ground = {
 		bounds = BIG.bounds,
+		outside = {},
 		rocks = { { center = { x = 0, z = -7 }, size = { x = 17, z = 12 } } },
 	}
 
@@ -168,7 +175,7 @@ end)
 describe("LooseRules in Canyon", function()
 	it("never lands in a rock of Canyon nor runs through one", function()
 		local landed, ran = 0, 0
-		for seed = 1, 10 do
+		for seed = 1, 20 do
 			local rng, ground = Random.new(seed), LooseRules.ground(seed)
 			local rocks = SpawnRules.rocks(seed, "Canyon")
 			for index = 0, 4 * #rocks - 1 do
@@ -201,7 +208,7 @@ describe("LooseRules with a Large beast in Canyon", function()
 
 	it("keeps its corners out of the rocks, and almost always finds where to land", function()
 		local landed, stayed, corners = 0, 0, 0
-		for seed = 1, 10 do
+		for seed = 1, 20 do
 			local ground = LooseRules.ground(seed)
 			local rocks = SpawnRules.rocks(seed, "Canyon")
 			local reach = ZoneRules.grown(rocks, CORNER)

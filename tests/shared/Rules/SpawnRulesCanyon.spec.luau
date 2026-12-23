@@ -70,11 +70,11 @@ local function lane(center: Point): Zone
 end
 
 describe("SpawnRules.rocks", function()
-	it("lays 24 rocks in Canyon, none closing the strip", function()
+	it("lays 10 rocks in Canyon, none closing the strip", function()
 		local config = assert(Biomes.Canyon.Rocks, "Canyon has rocks")
 		for seed = 1, SEEDS do
 			local rocks = SpawnRules.rocks(seed, "Canyon")
-			expect(#rocks).toBe(24)
+			expect(#rocks).toBe(10)
 			for _, rock in rocks do
 				local along = alongOf(rock.center)
 				expect(along >= config.From and along <= config.To).toBe(true)

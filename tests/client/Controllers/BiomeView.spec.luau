@@ -250,8 +250,9 @@ end)
 
 -- The trunk of something that stands in the strip of Canyon.
 local function standing(): BasePart
+	local edge = WorldLayout.biome("Canyon").width / 2
 	for _, part in dressingOf("Canyon") do
-		if part.Name == "Trunk" and math.abs(part.Position.X) < 180 then
+		if part.Name == "Trunk" and math.abs(part.Position.X) < edge - 4 then
 			return part
 		end
 	end

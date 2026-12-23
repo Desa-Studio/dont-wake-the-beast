@@ -183,9 +183,11 @@ describe("WorldLayout.biome", function()
 		expect(meadow.length).toBe(Biomes.Meadow.Length)
 	end)
 
-	it("makes Meadow as wide as the row of plots", function()
+	it("makes every stage 200 studs wide, narrower than the row of plots", function()
 		expect(WorldLayout.rowWidth()).toBe(368)
-		expect(WorldLayout.biome("Meadow").width).toBe(368)
+		for _, name in WorldLayout.biomes() do
+			expect(WorldLayout.biome(name).width).toBe(200)
+		end
 	end)
 
 	it("throws for a biome that the world does not have", function()
@@ -212,6 +214,45 @@ describe("WorldLayout.bounds", function()
 		end
 		local far = farthest.start + farthest.length
 		expect(bounds.size).toEqual({ x = 368, z = Config.PlotDepth + far })
+	end)
+end)
+
+describe("WorldLayout base and stages", function()
+	it("is as wide as the row up to the end of the plaza and 200 from there on", function()
+		expect(WorldLayout.base()).toEqual({
+			center = { x = 0, z = -5 },
+			size = { x = 368, z = 110 },
+		})
+		expect(WorldLayout.stages()).toEqual({
+			center = { x = 0, z = -660 },
+			size = { x = 200, z = 1200 },
+		})
+	end)
+
+	it("leaves the ground beside the stages out of the map", function()
+		expect(WorldLayout.isInside({ x = 150, z = -59 })).toBe(true)
+		expect(WorldLayout.isInside({ x = 150, z = -61 })).toBe(false)
+		expect(WorldLayout.isInside({ x = 100, z = -61 })).toBe(true)
+		expect(WorldLayout.isInside({ x = 0, z = -1261 })).toBe(false)
+	end)
+
+	it("says which ground beside the stages is outside, without their edges", function()
+		local outside = WorldLayout.outside()
+		expect(#outside).toBe(2)
+		for _, side in { -1, 1 } do
+			local function isOutside(x: number, z: number): boolean
+				for _, zone in outside do
+					if WorldLayout.inRectangle({ x = side * x, z = z }, zone.center, zone.size) then
+						return true
+					end
+				end
+				return false
+			end
+			expect(isOutside(101, -61)).toBe(true)
+			expect(isOutside(183, -1259)).toBe(true)
+			expect(isOutside(100, -61)).toBe(false)
+			expect(isOutside(150, -60)).toBe(false)
+		end
 	end)
 end)
 

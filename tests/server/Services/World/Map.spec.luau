@@ -71,16 +71,28 @@ local function touches(part: BasePart, point: Vector3): boolean
 		and math.abs(offset.Z) <= part.Size.Z / 2 + CLOSE
 end
 
--- Points along every side of the bounds: both corners and the middle, halfway up a wall.
+-- Points along the inner face of each wall the map needs: both ends and the middle, halfway up.
 local function edgePoints(): { { Vector3 } }
-	local bounds = WorldLayout.bounds()
-	local x, z = bounds.size.x / 2, bounds.size.z / 2
-	local cx, cz, y = bounds.center.x, bounds.center.z, Config.EdgeHeight / 2 - 1
+	local base, stages = WorldLayout.base(), WorldLayout.stages()
+	local wide, narrow = base.size.x / 2, stages.size.x / 2
+	local back = base.center.z + base.size.z / 2
+	local step = base.center.z - base.size.z / 2
+	local far = stages.center.z - stages.size.z / 2
+	local y = Config.EdgeHeight / 2 - 1
 	local function side(ax: number, az: number, bx: number, bz: number): { Vector3 }
-		local a, b = Vector3.new(cx + ax, y, cz + az), Vector3.new(cx + bx, y, cz + bz)
+		local a, b = Vector3.new(ax, y, az), Vector3.new(bx, y, bz)
 		return { a, b, a:Lerp(b, 0.5) }
 	end
-	return { side(-x, -z, x, -z), side(-x, z, x, z), side(-x, -z, -x, z), side(x, -z, x, z) }
+	return {
+		side(-wide, back, wide, back),
+		side(-wide, step, -wide, back),
+		side(wide, step, wide, back),
+		side(-wide, step, -narrow, step),
+		side(narrow, step, wide, step),
+		side(-narrow, far, -narrow, step),
+		side(narrow, far, narrow, step),
+		side(-narrow, far, narrow, far),
+	}
 end
 
 local function isWalled(walls: { BasePart }, points: { Vector3 }): boolean
@@ -115,7 +127,7 @@ describe("World/Map edges", function()
 		finishBuilding(harness)
 
 		local walls = partsNamed(mapOf(harness), "Wall")
-		expect(#walls).toBe(4)
+		expect(#walls).toBe(8)
 		for _, wall in walls do
 			expect({ wall.Transparency, wall.CanCollide, wall.CanQuery }).toEqual({ 1, true, false })
 			expect(wall.Size.Y).toBe(Config.EdgeHeight)

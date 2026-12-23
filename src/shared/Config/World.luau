@@ -13,8 +13,9 @@ export type WorldConfig = {
 	-- The biomes in the order the strips follow each other from the plaza (decision D78). One that
 	-- Config/Biomes lacks does not exist for anybody.
 	read BiomeOrder: { string },
-	-- How wide the strip of every biome is, at least: never narrower than the row of plots.
-	read StripWidth: number,
+	-- How wide the strip of every biome is, centred on the row of plots and narrower than it
+	-- (decision D03 of spec 003).
+	read StageWidth: number,
 	-- How high the invisible walls around the map are.
 	read EdgeHeight: number,
 	-- How many studs a step on the ground may go beyond what the fastest player covers in that
@@ -47,7 +48,7 @@ local World: WorldConfig = table.freeze({
 	PlotGap = 6,
 	PlazaDepth = 60,
 	BiomeOrder = table.freeze({ "Meadow", "Swamp", "Canyon" }),
-	StripWidth = 120,
+	StageWidth = 200,
 	EdgeHeight = 50,
 	StepSlackStuds = 2,
 	BeastGroup = "Beasts",

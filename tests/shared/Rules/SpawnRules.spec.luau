@@ -20,7 +20,7 @@ local MEADOW = Biomes.Meadow
 local STRIP = WorldLayout.biome("Meadow")
 local SEEDS = 20
 -- Across the strip, up to where a character standing against a wall can be (decision D60).
-local WALK_XS = { -(STRIP.width / 2 - 2), -150, -75, 0, 75, 150, STRIP.width / 2 - 2 }
+local WALK_XS = { -(STRIP.width / 2 - 2), -75, -40, 0, 40, 75, STRIP.width / 2 - 2 }
 
 -- How far `point` is from the plaza, along the strip.
 local function fromPlaza(point: Point): number
@@ -145,7 +145,7 @@ describe("SpawnRules.potholes", function()
 			local rowCount = 0
 			for _, count in rows do
 				rowCount += 1
-				expect(count == 23 or count == 24).toBe(true)
+				expect(count == 13 or count == 14).toBe(true)
 			end
 			expect(rowCount).toBe(8)
 		end

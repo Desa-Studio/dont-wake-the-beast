@@ -2,7 +2,8 @@
 -- WorldLayout: where each plot, the plaza and the biomes are, in numbers only. The row of plots
 -- runs along X with its front edge on z = 0 and its back on z = PlotDepth; the plaza and then the
 -- biomes lie in front, towards the smaller z, one strip after the other in Config/World.BiomeOrder
--- (decision D78). A biome that Config/Biomes lacks has no strip: the next one takes its place.
+-- (decision D78). A biome that Config/Biomes lacks has no strip: the next one takes its place. The
+-- plaza is as wide as the row and the strips are narrower, so the map is two rectangles.
 local Biomes = require(script.Parent.Parent.Config.Biomes)
 local Config = require(script.Parent.Parent.Config.World)
 
@@ -58,6 +59,8 @@ local CART_SHARE: Point = { x = 0.2, z = 0.25 }
 -- The sign stands on the front edge, this far in from the left side and from the front.
 local SIGN_INSET = 4
 local SIGN_FRONT = 2
+-- How far past their edge the ground beside the strips starts: inRectangle counts edges as inside.
+local PAST_EDGE = 1e-6
 -- How thick the gate of a biome is along the strip, in studs: it stands just inside the biome.
 local GATE_THICKNESS = 2
 
@@ -117,11 +120,6 @@ function WorldLayout.rowWidth(): number
 	return Config.PlotCount * (Config.PlotWidth + Config.PlotGap)
 end
 
--- How wide the plaza and the strips are: as the row of plots, or StripWidth if that is wider.
-local function fieldWidth(): number
-	return math.max(WorldLayout.rowWidth(), Config.StripWidth)
-end
-
 -- Returns the biomes of `biomes` (Config/Biomes by default) in the order of BiomeOrder.
 function WorldLayout.biomes(biomes: BiomeTable?): { string }
 	local all = biomes or Biomes
@@ -140,7 +138,7 @@ local function stripOf(name: string, all: BiomeTable): Biome?
 	for _, other in WorldLayout.biomes(all) do
 		local length = all[other].Length
 		if other == name then
-			return { start = start, length = length, width = fieldWidth() }
+			return { start = start, length = length, width = Config.StageWidth }
 		end
 		start += length
 	end
@@ -189,16 +187,74 @@ function WorldLayout.gate(name: string, biomes: BiomeTable?): Zone
 	}
 end
 
--- Returns the ground a player may walk on: from the back of the row (z = PlotDepth) to the far
--- end of the last biome, and from side to side of the row.
-function WorldLayout.bounds(biomes: BiomeTable?): Zone
+-- The rectangle between two corners, given in any order.
+local function between(ax: number, az: number, bx: number, bz: number): Zone
+	return {
+		center = { x = (ax + bx) / 2, z = (az + bz) / 2 },
+		size = { x = math.abs(ax - bx), z = math.abs(az - bz) },
+	}
+end
+
+-- The far end of the last biome.
+local function farEnd(biomes: BiomeTable?): number
 	local order = WorldLayout.biomes(biomes)
 	local last = WorldLayout.biome(order[#order], biomes)
-	local far = -(last.start + last.length)
-	return {
-		center = { x = 0, z = (Config.PlotDepth + far) / 2 },
-		size = { x = fieldWidth(), z = Config.PlotDepth - far },
+	return -(last.start + last.length)
+end
+
+-- Returns the wide part of the map: the row of plots and the plaza.
+function WorldLayout.base(): Zone
+	local half = WorldLayout.rowWidth() / 2
+	return between(-half, Config.PlotDepth, half, -Config.PlazaDepth)
+end
+
+-- Returns the narrow part of the map: the strips of every biome, as one rectangle.
+function WorldLayout.stages(biomes: BiomeTable?): Zone
+	local half = Config.StageWidth / 2
+	return between(-half, -Config.PlazaDepth, half, farEnd(biomes))
+end
+
+-- Returns the ground beside the strips, one zone on each side, as wide as the plaza reaches past
+-- them: inside `bounds` but out of the map.
+function WorldLayout.outside(biomes: BiomeTable?): { Zone }
+	local near, wide = Config.StageWidth / 2 + PAST_EDGE, WorldLayout.rowWidth() / 2
+	local top, far = -Config.PlazaDepth - PAST_EDGE, farEnd(biomes)
+	return { between(-wide, top, -near, far), between(near, top, wide, far) }
+end
+
+-- Whether a player may walk on `point`: on the row, the plaza or a strip, edges included.
+function WorldLayout.isInside(point: Point, biomes: BiomeTable?): boolean
+	local base, stages = WorldLayout.base(), WorldLayout.stages(biomes)
+	return WorldLayout.inRectangle(point, base.center, base.size)
+		or WorldLayout.inRectangle(point, stages.center, stages.size)
+end
+
+-- Returns the walls that close the map, `thickness` studs deep and just outside its edge: behind the
+-- row, at both sides of the plaza, across its two shoulders, at both sides of the strips and past
+-- the last one. They overlap at the corners, so nothing slips between two.
+function WorldLayout.walls(thickness: number, biomes: BiomeTable?): { Zone }
+	local wide, narrow = WorldLayout.rowWidth() / 2, Config.StageWidth / 2
+	local back, step, far = Config.PlotDepth, -Config.PlazaDepth, farEnd(biomes)
+	local walls = {
+		between(-wide - thickness, back, wide + thickness, back + thickness),
+		between(-narrow - thickness, far, narrow + thickness, far - thickness),
 	}
+	for _, side in { -1, 1 } do
+		table.insert(walls, between(side * wide, back, side * (wide + thickness), step))
+		table.insert(
+			walls,
+			between(side * narrow, step, side * (wide + thickness), step - thickness)
+		)
+		table.insert(walls, between(side * narrow, step, side * (narrow + thickness), far))
+	end
+	return walls
+end
+
+-- Returns the rectangle that holds the whole map: from the back of the row (z = PlotDepth) to the
+-- far end of the last biome, as wide as the row. Part of it is `outside`.
+function WorldLayout.bounds(biomes: BiomeTable?): Zone
+	local half = WorldLayout.rowWidth() / 2
+	return between(-half, Config.PlotDepth, half, farEnd(biomes))
 end
 
 -- Whether `point` is inside the rectangle of `size` around `center`, edges included.

@@ -112,22 +112,11 @@ local function wall(center: Point, size: Point): Part
 	return part
 end
 
--- Adds to `steps` the four walls just outside the edges of WorldLayout.bounds.
+-- Adds to `steps` the walls that close the map (WorldLayout.walls).
 local function planWalls(map: Instance, steps: { () -> () })
-	local bounds = WorldLayout.bounds()
-	local x, z = bounds.size.x / 2 + WALL_THICKNESS / 2, bounds.size.z / 2 + WALL_THICKNESS / 2
-	local across = { x = bounds.size.x + 2 * WALL_THICKNESS, z = WALL_THICKNESS }
-	local along = { x = WALL_THICKNESS, z = bounds.size.z }
-	local sides = {
-		{ { x = 0, z = -z }, across },
-		{ { x = 0, z = z }, across },
-		{ { x = -x, z = 0 }, along },
-		{ { x = x, z = 0 }, along },
-	}
-	for _, side in sides do
-		local center = { x = bounds.center.x + side[1].x, z = bounds.center.z + side[1].z }
+	for _, zone in WorldLayout.walls(WALL_THICKNESS) do
 		table.insert(steps, function()
-			wall(center, side[2]).Parent = map
+			wall(zone.center, zone.size).Parent = map
 		end)
 	end
 end
@@ -180,7 +169,7 @@ local function planPlot(index: number, map: Instance, steps: { () -> () }, handl
 end
 
 -- Builds under `map` the ground of the row that no plot covers, in the look of biome `first`:
--- between two plots and out to the `width` of the map. It is level with the plots and does not go
+-- between two plots and out to the `width` of the base. It is level with the plots and does not go
 -- under them: one ground lower than the other is an edge that holds a cart, and two at the same
 -- height flicker.
 local function buildRow(map: Instance, first: string, width: number)
@@ -204,7 +193,7 @@ end
 local function plan(map: Instance, seed: number, handlers: Handlers): { () -> () }
 	local steps: { () -> () } = {}
 	local first = WorldLayout.biomes()[1]
-	local width = WorldLayout.biome(first).width
+	local width = WorldLayout.base().size.x
 	local center = { x = 0, z = -Config.PlazaDepth / 2 }
 	local plaza = slab("Plaza", center, { x = width, z = Config.PlazaDepth }, 0, GROUND_THICKNESS)
 	plaza.Color = GROUND
