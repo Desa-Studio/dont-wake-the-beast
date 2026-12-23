@@ -124,12 +124,14 @@ function Requests.ask(self: Requests, key: string, request: Request)
 		if hasAnswered and not isUndecided and slot.opId == opId then
 			slot.opId = nil
 		end
-		if slot.count ~= count or slot.limit == nil then
+		local limit = slot.limit
+		if slot.count ~= count or limit == nil then
 			return
 		end
 		slot.limit = nil
 		self._changed:Fire()
-		if not result.ok then
+		-- The answer may come before the frame that ends a request out of time.
+		if not result.ok and nowOf(self) < limit then
 			self._refused:Fire(result.code)
 		end
 	end)

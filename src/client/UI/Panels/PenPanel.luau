@@ -2,7 +2,7 @@
 -- PenPanel: the panel of the player's pen: a grid of its beasts (PenCards) and a column with the count
 -- and the sale of the chosen one (PenColumn). A sale asks for a second press within ConfirmSeconds,
 -- while the button turns red and pulses, and then waits for the server: a refusal leaves the beast
--- chosen, to try again. An empty pen sends the player out to catch.
+-- chosen, to try again. An empty pen sends the player out to catch, after the arrow of TutorialView.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -253,7 +253,10 @@ function PenPanel.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 		{ title = TEXTS.Title, header = "green", icon = BEAST_ICON, panel = PANEL }
 	local body = PanelWindow.new(root, ctx, windowProps, trove).body
 	local content = Layers.frame("Content", body)
-	local grid, empty = buildGrid(content, ctx.PanelControls.close, trove)
+	local grid, empty = buildGrid(content, function()
+		ctx.PanelControls.close()
+		ctx.TutorialView.leadToBeast()
+	end, trove)
 	local view: View
 	local column = PenColumn.new(content, trove, function()
 		pressSell(view)

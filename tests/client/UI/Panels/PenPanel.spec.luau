@@ -73,9 +73,11 @@ describe("PenPanel", function()
 		expect(Probe.shows(screen.instance, "Go catch a beast!")).toBe(true)
 		expect(Probe.shows(screen.instance, "0/10")).toBe(true)
 
-		-- Its button takes the player back to the game.
+		-- Its button takes the player back to the game, with an arrow to the nearest beast.
+		local lead = jest.spyOn(ctx.TutorialView, "leadToBeast")
 		press("GoButton")
 		expect(ctx.PanelControls.current()).toBeNil()
+		expect(lead).toHaveBeenCalledTimes(1)
 	end)
 end)
 

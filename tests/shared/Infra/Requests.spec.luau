@@ -165,6 +165,22 @@ describe("An answer that comes late", function()
 		expect(ctx.EconomyControls.isWaiting("buy:Feeder")).toBe(true)
 	end)
 
+	it("says nothing either when the game stood still past its time", function()
+		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "no_coins")
+		local codes = {}
+		ctx.EconomyControls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		ctx.EconomyControls.buy("Feeder")
+		-- No frame came between the end of the time and the answer.
+		harness.clock:advance(TOO_LONG)
+
+		answer()
+
+		expect(codes).toEqual({})
+		expect(ctx.EconomyControls.isWaiting("buy:Feeder")).toBe(false)
+	end)
+
 	it("ends that request: the next one is new", function()
 		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "no_coins")
 		ctx.EconomyControls.buy("Feeder")
