@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -134,7 +135,7 @@ local SHOP: { Steps.State } = {
 			require(Controllers.ShopControls).buy("SpeedX2")
 		end,
 		panel = "Shop",
-		shows = { "BuyButton", "SpeedX2Row" },
+		shows = { "BuyButton", "SpeedX2Row", Steps.text(Copy.Panels.Shop.Opening) },
 		hides = { "Toast" },
 	},
 	{

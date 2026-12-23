@@ -37,18 +37,6 @@ local function forget(session: Session)
 	SaveGap.forget(session)
 end
 
--- Starts a save of the profile of `session`; it counts as its last save and takes along the one left
--- pending. Returns false, and saves nothing, without an open profile. Throws when the store does.
-local function save(session: Session): boolean
-	local stored = profiles[session]
-	if not stored or not stored:IsActive() then
-		return false
-	end
-	stored:Save()
-	SaveGap.saved(session, ctx.deps.clock())
-	return true
-end
-
 -- Ends the profile session of `session` if this server still holds it: the store saves for the
 -- last time and frees the profile for the next server. Does not wait for that save.
 local function release(session: Session)
@@ -223,11 +211,27 @@ local function load(session: Session)
 	kick(session, Config.LoadFailedMessage)
 end
 
+-- Notes that the store could not reach `key` of the DataStore `storeName`. When it is the profile of a
+-- ready session, what failed was a save, which the store only tries again at its autosave: it is made
+-- again sooner. A load that failed has its own attempts, and the store repeats the last save by itself.
+local function onStoreError(storeName: string, key: string)
+	if storeName ~= Config.StoreName then
+		return
+	end
+	for session in profiles do
+		if string.format(Config.KeyFormat, session.userId) == key then
+			SaveGap.failed(session, ctx.deps.clock())
+			return
+		end
+	end
+end
+
 -- Counts and warns what the store reports about itself, so that it shows in the server's log.
 local function listenToStore(events: Context.ProfileStoreEvents)
-	connections:Add(events.OnError:Connect(function(message: string, _: string, key: string)
+	connections:Add(events.OnError:Connect(function(message: string, storeName: string, key: string)
 		Log.count(SCOPE, "store_error")
 		Log.warn(SCOPE, `the store failed on {key}: {message}`)
+		onStoreError(storeName, key)
 	end))
 	connections:Add(events.OnOverwrite:Connect(function(_: string, key: string)
 		Log.count(SCOPE, "store_overwrite")
@@ -264,21 +268,23 @@ function Persistence.start()
 	-- whatever becomes of the trove.
 	connections:Connect(ctx.PlayerSession.SessionClosing, SaveGap.forget)
 	connections:Connect(ctx.deps.frame, function()
-		SaveGap.flush(ctx.deps.clock(), save)
+		SaveGap.flush(ctx.deps.clock(), Persistence.saveNow)
 	end)
 end
 
 -- Starts a save of the session's profile now, without waiting for it; it counts as the session's
 -- last save and takes along the one left pending. Returns false, and saves nothing, when the
--- session has no profile loaded or its profile session has ended. A save that throws does not reach
--- whoever asked for it, who already paid or was paid: it is counted and stays pending.
+-- session has no profile loaded or its profile session has ended. True does not say that it was
+-- written: the store saves in a thread of its own and tells a failure later (`onStoreError`).
 function Persistence.saveNow(session: Session): boolean
-	local ok, saved = pcall(save, session)
-	if not ok then
-		SaveGap.failed(session, ctx.deps.clock(), saved)
-		return true
+	local stored = profiles[session]
+	if not stored or not stored:IsActive() then
+		return false
 	end
-	return saved
+	-- Before the save, which may fail before Save returns.
+	SaveGap.started(session, ctx.deps.clock())
+	stored:Save()
+	return true
 end
 
 -- Saves the profile of `session` now if its last save was SaveGapSeconds ago or more, and otherwise
@@ -304,10 +310,12 @@ function Persistence.saveConfirmed(session: Session, isSaved: (saved: any) -> bo
 	if not stored or not stored:IsActive() then
 		return false
 	end
-	-- The one that throws: a save that failed must not look like one on its way.
-	return Confirm.save(stored, isSaved, function()
-		return save(session)
+	SaveGap.confirm(session)
+	local isConfirmed = Confirm.save(stored, isSaved, function()
+		return Persistence.saveNow(session)
 	end, ctx.deps.clock)
+	SaveGap.confirmed(session)
+	return isConfirmed
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
