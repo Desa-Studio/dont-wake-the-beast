@@ -98,6 +98,10 @@ UserInputService.WindowFocusReleased:Connect(function()
 	hasFocus = false
 end)
 
+-- Roblox would pick a button of its own with the backslash and with Select, any one of the screen: the
+-- focus is UI/Focus's to give. The arrows and the d-pad still move it (decision D121).
+GuiService.AutoSelectGuiEnabled = false
+
 -- What the controllers receive from outside; tests replace these with doubles. `Net.client`
 -- waits here, before the lifecycle, for the remotes the server created.
 local deps: ClientContext.ClientDeps = {
@@ -176,6 +180,9 @@ local deps: ClientContext.ClientDeps = {
 	end,
 	onInputUsed = InputUse.onUsed,
 	onWindowBlur = InputUse.onWindowBlur,
+	isResimulating = function(): boolean
+		return RunService:IsResimulating()
+	end,
 	keyText = function(key: Enum.KeyCode): string
 		return UserInputService:GetStringForKeyCode(key)
 	end,
