@@ -1630,7 +1630,8 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
   bestias, como dice D29 de la 002.
 - **Regla:** `Auto` empieza en `Low` si la calidad guardada del aparato es de 1 a 3, y si no en `High`. Baja a
   `Low` tras 5 s seguidos por debajo de 28 fotogramas por segundo, sin contar los 15 primeros ni un tirón
-  suelto, y no vuelve a subir hasta la próxima sesión.
+  suelto, y no vuelve a subir hasta la próxima sesión. Lo medido con la ventana sin foco desde el arranque no cuenta: si lo
+  primero que dice Roblox del foco es que ha llegado, `Auto` empieza otra vez (R001-T097).
 - **Motivo:** Roblox no dice a un script el nivel automático en curso, así que se mide. Subir y bajar solo se
   vería como un fallo.
 - **Coste si es un error:** cinco números en `Config.Effects`.

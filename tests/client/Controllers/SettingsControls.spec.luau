@@ -345,15 +345,15 @@ describe("SettingsControls and the effects", function()
 	end)
 end)
 
+-- The game runs for `seconds` in frames of `frame` seconds.
+local function run(seconds: number, frame: number)
+	for _ = 1, math.round(seconds / frame) do
+		harness.frame:Fire(frame)
+	end
+end
+
 describe("SettingsControls and a window without the focus", function()
 	local focused: boolean
-
-	-- The game runs for `seconds` in frames of `frame` seconds.
-	local function run(seconds: number, frame: number)
-		for _ = 1, math.round(seconds / frame) do
-			harness.frame:Fire(frame)
-		end
-	end
 
 	beforeEach(function()
 		focused = true
@@ -382,6 +382,26 @@ describe("SettingsControls and a window without the focus", function()
 		run(0.9, 1 / 15)
 		expect(settings.detail()).toBe("High")
 		run(5, 1 / 15)
+		expect(settings.detail()).toBe("Low")
+	end)
+end)
+
+describe("SettingsControls before Roblox first tells of the focus", function()
+	it("forgets what it measured in a window that did not have it", function()
+		-- The player went to another window while the game loaded, and nothing told of that.
+		local focus: boolean? = nil
+		-- Reason: only these tests need a window, so the harness has none.
+		(ctx.deps :: any).isFocused = function(): boolean?
+			return focus
+		end
+		arrive(true, true, "Auto")
+		run(30, 1 / 15)
+		expect(settings.detail()).toBe("Low")
+
+		focus = true
+		run(1, 1 / 60)
+		expect(settings.detail()).toBe("High")
+		run(30, 1 / 15)
 		expect(settings.detail()).toBe("Low")
 	end)
 end)
