@@ -21,9 +21,9 @@ type ScreenHandle = ClientContext.ScreenHandle
 type Trove = Packages.Trove
 
 local WINDOW_SIZE = Vector2.new(1000, 580)
--- Under the counters, at the left of the Energy Drink, where no button of the game goes.
+-- At the left of the counters and over the Energy Drink of a PC, where no button of the game goes.
 local LAUNCHER_SIZE = UDim2.fromOffset(60, 56)
-local LAUNCHER_PLACE = UDim2.new(1, -262, 0, 136)
+local LAUNCHER_PLACE = UDim2.new(1, -350, 0, 100)
 local MARGIN = 12
 local ICON_SIZE = 56
 -- The themes each style was drawn for.

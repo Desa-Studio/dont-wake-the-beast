@@ -10,28 +10,23 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Progress = require(ReplicatedStorage.Shared.Types.Progress)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Motion = require(script.Parent.Parent.Motion)
-local Theme = require(script.Parent.Parent.Theme)
 local CoinsCounter = require(script.Parent.CoinsCounter)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "SpeedCounter"
 local ICON = "Speed"
-local COUNTER = Theme.Panels.Counter
-local GAP = Theme.Progress.Counter.Gap
 
 local SpeedCounter = {}
-
--- How far from the top of the HUD the Speed counter sits: under the coins, `Gap` px apart.
-SpeedCounter.top = COUNTER.Margin + COUNTER.Size.Y + GAP
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	root.AnchorPoint = Vector2.new(1, 0)
-	root.Position = UDim2.new(1, -COUNTER.Margin, 0, SpeedCounter.top)
-	root.Size = UDim2.fromOffset(COUNTER.Size.X, COUNTER.Size.Y)
+	HudLayout.follow(parent, trove, function()
+		HudLayout.placeCounter(root, parent, ctx, 1)
+	end)
 	local scale, amount = CoinsCounter.pill(root, ICON, "SpeedIcon", trove)
 	local progress = ctx.ProgressControls
 	local serverTime, frame = ctx.deps.serverTime, ctx.deps.frame

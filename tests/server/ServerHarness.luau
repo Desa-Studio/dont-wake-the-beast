@@ -20,6 +20,7 @@ local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEve
 local FakeMarketplace = require(ReplicatedStorage.Tests.fakes.FakeMarketplace)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
+local FakeScoreStore = require(ReplicatedStorage.Tests.fakes.FakeScoreStore)
 local FakeStoreEvents = require(ReplicatedStorage.Tests.fakes.FakeStoreEvents)
 local HarnessModules = require(script.Parent.HarnessModules)
 
@@ -59,6 +60,9 @@ export type Harness = {
 	analytics: FakeAnalytics.FakeAnalytics,
 	-- The tag each player shows in the chat; none has an entry until the server gives one.
 	chatTags: { [Player]: string? },
+	-- Where the best Speeds are kept, and every pair of numbers the list of players was given.
+	scores: FakeScoreStore.FakeScoreStore,
+	stats: { [Player]: { { speed: number, rebirths: number } } },
 	ctx: Context.ServerContext,
 	root: Folder,
 	-- Every state message and every notice the transport took, by player, in order.
@@ -157,6 +161,11 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 		setChatTag = function(player: Player, tag: string?)
 			h.chatTags[player] = tag
 		end,
+		showStats = function(player: Player, speed: number, rebirths: number)
+			h.stats[player] = h.stats[player] or {}
+			table.insert(h.stats[player], { speed = speed, rebirths = rebirths })
+		end,
+		bestSpeeds = h.scores:asStore(),
 	}
 end
 
@@ -182,6 +191,8 @@ function ServerHarness.boot(options: Options?): Harness
 		marketplace = FakeMarketplace.new(),
 		analytics = FakeAnalytics.new(),
 		chatTags = {},
+		scores = FakeScoreStore.new(),
+		stats = {},
 		root = Instance.new("Folder"),
 		sent = {},
 		notices = {},

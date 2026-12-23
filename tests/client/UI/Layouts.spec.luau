@@ -172,6 +172,10 @@ local function check(name: string, state: string, device: Device, pieces: { Piec
 				note("letters", name, `{state}: {piece.name} has {px} px`)
 			end
 		end
+		local list = device.screen.list
+		if list and piece.group == "Hud" and Device.shared(piece.rect, list) then
+			note("list", name, `{state}: {piece.name}`)
+		end
 		for _, control in device.screen.touch do
 			if piece.group == "Hud" and Device.shared(piece.rect, control) then
 				note("thumbs", name, `{state}: {piece.name}`)
@@ -235,6 +239,7 @@ local RULES: { { read name: string, read rule: string } } = {
 	},
 	{ name = "gives every button 44 real px", rule = "touch" },
 	{ name = "keeps the thumbstick and the jump button free", rule = "thumbs" },
+	{ name = "keeps the HUD out from under Roblox's list of players", rule = "list" },
 	{ name = "fits every text", rule = "fits" },
 	{ name = "shows no text under 12 real px", rule = "letters" },
 }

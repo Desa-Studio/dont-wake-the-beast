@@ -1,5 +1,6 @@
 --!strict
--- EnergyDrinkButton: the button that buys an Energy Drink, under the Speed counter. It shows near
+-- EnergyDrinkButton: the button that buys an Energy Drink, under the Speed counter, or at the left of
+-- the counters where Roblox's list of players pushed them down. It shows near
 -- the player's own treadmill, while they train and while a drink runs. Its caption says Energy
 -- Drink, or the time the drink has left, which pulses; the glossy button below says the price at
 -- the player's treadmill level and greys out while they cannot pay it. On a phone, away from the
@@ -19,7 +20,6 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
-local SpeedCounter = require(script.Parent.SpeedCounter)
 local TreadmillPrompt = require(script.Parent.TreadmillPrompt)
 
 type ClientContext = ClientContext.ClientContext
@@ -50,12 +50,10 @@ local function timeLeft(seconds: number): string
 	return string.format("%d:%02d", whole // SECONDS_PER_MINUTE, whole % SECONDS_PER_MINUTE)
 end
 
--- The root under the Speed counter, the caption and the button that buys, owned by `trove`.
+-- The root, the caption and the button that buys, owned by `trove`.
 local function build(trove: Packages.Trove, onBuy: () -> ()): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.AnchorPoint = Vector2.new(1, 0)
-	local top = SpeedCounter.top + COUNTER.Size.Y + PROGRESS.Counter.Gap
-	root.Position = UDim2.new(1, -COUNTER.Margin, 0, top)
 	root.Size = UDim2.fromOffset(DRINK.Button.X, DRINK.Caption + DRINK.Button.Y)
 	root.Visible = false
 	local caption = Label.new(root, { text = CAPTION, size = "body" })
@@ -90,6 +88,19 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 	local price = TreadmillRules.drinkPrice(progress.rebirths())
 	view.button.setText(Format.thousands(price))
 	view.button.setDisabled(ctx.EconomyControls.coins() < price)
+end
+
+-- Puts `root` under both counters or, where they are under the list and Calm comes soon, beside them.
+local function place(root: Frame, layer: Instance, ctx: ClientContext)
+	local top = HudLayout.underList(layer, ctx)
+	if top then
+		-- Half the icon of a counter sticks out of its pill.
+		local right = COUNTER.Margin + COUNTER.Size.X + COUNTER.Icon / 2 + PROGRESS.Counter.Gap
+		root.Position = UDim2.new(1, -right, 0, top)
+	else
+		local under = COUNTER.Margin + 2 * (COUNTER.Size.Y + PROGRESS.Counter.Gap)
+		root.Position = UDim2.new(1, -COUNTER.Margin, 0, under)
+	end
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -127,7 +138,10 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 			debug.profileend()
 		end)
 	end
-	HudLayout.follow(parent, trove, look)
+	HudLayout.follow(parent, trove, function()
+		place(view.root, parent, ctx)
+		look()
+	end)
 	view.root.Parent = parent
 	return table.freeze({
 		instance = view.root,
