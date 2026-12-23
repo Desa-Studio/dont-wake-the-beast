@@ -86,6 +86,58 @@ describe("PenPanel column", function()
 end)
 
 describe("PenPanel sizes", function()
+	-- The text of the tag on the slot at `index`, or nil when it has none.
+	local function tagOf(index: number): string?
+		local slot = screen.instance:FindFirstChild(`Slot{index}`, true)
+		local tag = slot and slot:FindFirstChild("Tag", true)
+		return if tag then Probe.texts(tag)[1] else nil
+	end
+
+	it("names the size", function()
+		pushState({
+			pen = {
+				{ species = "meadow_rare", mutation = "Golden", size = "Large" },
+				{ species = "meadow_rare", size = "Small" },
+				{ species = "meadow_rare" },
+			},
+			penCapacity = 10,
+		})
+
+		for _, text in { "Big Golden Snorehorn", "Tiny Snorehorn", "Snorehorn" } do
+			expect(Probe.shows(screen.instance, text)).toBe(true)
+		end
+	end)
+
+	it("tags a large and a small one and leaves a normal one alone", function()
+		pushState({
+			pen = {
+				{ species = "meadow_rare", size = "Large" },
+				{ species = "meadow_rare", size = "Small" },
+				{ species = "meadow_rare" },
+			},
+			penCapacity = 10,
+		})
+
+		expect({ tagOf(1), tagOf(2) }).toEqual({ "BIG", "TINY" })
+		expect(tagOf(3)).toBeNil()
+	end)
+end)
+
+describe("PenPanel sizes and money", function()
+	it("shows what a large one makes and sells for", function()
+		pushState({ pen = { { species = "meadow_rare", size = "Large" } }, penCapacity = 10 })
+		press("Slot1")
+
+		expect(Probe.shows(screen.instance, "12/s")).toBe(true)
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 720")
+	end)
+
+	it("does not round what a small one makes down to nothing", function()
+		pushState({ pen = { { species = "meadow_common", size = "Small" } }, penCapacity = 10 })
+
+		expect(Probe.shows(screen.instance, "0.8/s")).toBe(true)
+	end)
+
 	it("drops the choice when another size takes the place of the chosen beast", function()
 		pushState({ pen = { { species = "meadow_common", size = "Large" } }, penCapacity = 10 })
 		press("Slot1")
@@ -95,6 +147,17 @@ describe("PenPanel sizes", function()
 		press("Slot1")
 
 		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 60")
+	end)
+end)
+
+describe("PenPanel names", function()
+	it("keeps the longest name inside the column", function()
+		local longest = { species = "meadow_common", mutation = "Crystal", size = "Small" }
+		pushState({ pen = { longest }, penCapacity = 10 })
+		press("Slot1")
+
+		local column = assert(screen.instance:FindFirstChild("Detail", true), "expected the column")
+		expect(Probe.outside(column)).toEqual({})
 	end)
 end)
 

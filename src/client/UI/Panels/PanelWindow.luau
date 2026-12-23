@@ -3,6 +3,7 @@
 -- PanelControls, a scrolling list in its body, and how a beast of the pen is named and valued.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Sizes = require(ReplicatedStorage.Shared.Config.Copy.Sizes)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
@@ -10,6 +11,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Tag = require(script.Parent.Parent.Primitives.Tag)
 local Window = require(script.Parent.Parent.Primitives.Window)
 local Theme = require(script.Parent.Parent.Theme)
 
@@ -134,15 +136,25 @@ function PanelWindow.column(panel: Frame, layout: UIListLayout, padding: number)
 	return content
 end
 
--- What the player calls a beast of the pen: its mutation before its species' name.
+-- What the player calls a beast of the pen: its size, its mutation and its species: "Big Golden
+-- Snorehorn".
 function PanelWindow.nameOf(entry: Economy.PenEntry): string
 	local name = BeastRegistry.get(entry.species).name
-	return if entry.mutation then `{entry.mutation} {name}` else name
+	if entry.mutation then
+		name = `{entry.mutation} {name}`
+	end
+	return if entry.size then `{Sizes[entry.size].Name} {name}` else name
 end
 
--- What a beast of the pen makes, as the panels write it: "16/s".
+-- The sticker that says the size of a beast without its name being read, or nil for a normal one.
+function PanelWindow.tagOf(entry: Economy.PenEntry): Tag.Props?
+	local size = entry.size
+	return if size then { text = Sizes[size].Tag, colors = Theme.Colors.SizeTags[size] } else nil
+end
+
+-- What a beast of the pen makes, as the panels write it: "16/s", "0.8/s".
 function PanelWindow.rateOf(entry: Economy.PenEntry): string
-	return `{Format.thousands(EconomyRules.beastRate(entry))}/s`
+	return `{Format.rate(EconomyRules.beastRate(entry))}/s`
 end
 
 -- What selling a beast of the pen pays, as its button says it.

@@ -40,4 +40,11 @@ function Format.thousands(value: number, decimals: number?): string
 	return `{text}.{fraction}`
 end
 
+-- Writes `value`, what something makes per second: under 10, with one decimal unless it is whole, as
+-- 0.8 is not nothing; from 10 on, whole.
+function Format.rate(value: number): string
+	local isFine = value < 10 and value % 1 ~= 0
+	return Format.thousands(value, if isFine then 1 else 0)
+end
+
 return Format

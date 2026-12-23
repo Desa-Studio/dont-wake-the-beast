@@ -14,6 +14,7 @@ local Button = require(script.Parent.Parent.Primitives.Button)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Tag = require(script.Parent.Parent.Primitives.Tag)
 local Theme = require(script.Parent.Parent.Theme)
 local PanelWindow = require(script.Parent.PanelWindow)
 
@@ -152,6 +153,14 @@ local function buildChoice(
 	icon.instance.AnchorPoint = Vector2.new(0, 0.5)
 	icon.instance.Position = UDim2.new(0, PANELS.Gap, 0.5, 0)
 	icon.instance.Rotation = SIZES.WindowIcon.Tilt
+	local size = PanelWindow.tagOf(entry)
+	if size then
+		-- Over the foot of the icon: beside it, it would take the room of the name.
+		local tag = Tag.new(row, size)
+		Layers.own(trove, tag)
+		tag.instance.AnchorPoint = Vector2.new(0.5, 1)
+		tag.instance.Position = UDim2.new(0, PANELS.Gap + iconSize / 2, 1, -SIZES.Tag.Stroke)
+	end
 	local left = 2 * PANELS.Gap + iconSize
 	if index == 0 then
 		buildTag(row, trove, left)

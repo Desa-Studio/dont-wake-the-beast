@@ -10,6 +10,7 @@ local Motion = require(script.Parent.Parent.Motion)
 local Theme = require(script.Parent.Parent.Theme)
 local Icon = require(script.Parent.Icon)
 local Layers = require(script.Parent.Layers)
+local Tag = require(script.Parent.Tag)
 
 local COLORS = Theme.Colors
 local SLOT = Theme.Sizes.Slot
@@ -22,6 +23,8 @@ export type Props = {
 	read icon: string,
 	-- A key of Theme.Rarities; a slot without rarity has no tint.
 	read rarity: string?,
+	-- A sticker on its lower left corner; none when absent.
+	read tag: Tag.Props?,
 	-- Called when the player picks the slot.
 	read onActivated: (() -> ())?,
 }
@@ -124,6 +127,14 @@ local function build(body: Frame, props: Props, trove: Packages.Trove): (UIStrok
 		stopSpin()
 	end)
 	Layers.own(trove, buildIcon(body, props.icon))
+	if props.tag then
+		-- In the body, so that it grows and shrinks with the slot under the pointer, and clear of
+		-- what is written under the slot.
+		local tag = Tag.new(body, props.tag)
+		Layers.own(trove, tag)
+		tag.instance.AnchorPoint = CENTER
+		tag.instance.Position = UDim2.fromScale(CONTENT.Tag.X, CONTENT.Tag.Y)
+	end
 	return buildSelection(body), buildQuantity(body)
 end
 
