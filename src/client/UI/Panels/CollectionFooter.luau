@@ -19,7 +19,7 @@ local PanelWindow = require(script.Parent.PanelWindow)
 local FOOTER = Theme.Collection.Footer
 local SIZES = Theme.Sizes
 
--- What the button does: nothing yet, collect, wait for the server or go to the biomes.
+-- What the button does: go back to the game to catch, collect, wait for the server or go to the biomes.
 export type Action = "catch" | "claim" | "claiming" | "biomes"
 
 -- What the footer says. Without `have` there is no bar; without `action`, no button.
@@ -40,9 +40,18 @@ export type Handle = {
 	read burst: () -> (),
 }
 
-local THEMES: { [Action]: string } =
-	{ catch = "gray", claim = "cash", claiming = "gray", biomes = "blue" }
-table.freeze(THEMES)
+-- How the button is for each action: its theme and its sticker.
+type Look = { read theme: string, read icon: string? }
+local LOOKS: { [Action]: Look } = {
+	catch = { theme = "green" },
+	claim = { theme = "cash", icon = "Coin" },
+	claiming = { theme = "gray" },
+	biomes = { theme = "blue", icon = "Lock" },
+}
+for _, look in LOOKS do
+	table.freeze(look)
+end
+table.freeze(LOOKS)
 
 local CollectionFooter = {}
 
@@ -143,8 +152,9 @@ local function update(parts: Parts, offer: Offer)
 	parts.holder.Visible = claimed or action ~= nil
 	if action then
 		button.setText(offer.text or "")
-		button.setTheme(THEMES[action])
-		button.setDisabled(action == "catch" or action == "claiming")
+		button.setTheme(LOOKS[action].theme)
+		button.setIcon(LOOKS[action].icon)
+		button.setDisabled(action == "claiming")
 	end
 	Pulse.toggle(parts.pulse, parts.scale, action == "claim")
 	arrange(parts)

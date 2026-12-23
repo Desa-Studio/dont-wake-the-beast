@@ -157,9 +157,11 @@ function PanelWindow.tagOf(entry: Economy.PenEntry): Tag.Props?
 	return if size then { text = Sizes[size].Tag, colors = Theme.Colors.SizeTags[size] } else nil
 end
 
--- What a beast of the pen makes, as the panels write it: "16/s", "0.8/s".
+-- What a beast of the pen makes, as the panels write it: "16/s", "0.8/s", "12.5K/s".
 function PanelWindow.rateOf(entry: Economy.PenEntry): string
-	return `{Format.rate(EconomyRules.beastRate(entry))}/s`
+	local rate = EconomyRules.beastRate(entry)
+	-- Under 10 the tenths count; a long one would not fit in a card.
+	return `{if rate < 10 then Format.rate(rate) else Format.short(rate)}/s`
 end
 
 -- How the button that sells a beast is: at rest, after the first press, while its sale waits for the
@@ -207,6 +209,19 @@ function PanelWindow.answer(now: number, limit: number?): "ask" | "confirm" | "i
 	end
 	local pressedAt = limit - PANELS.ConfirmSeconds
 	return if now - pressedAt < PANELS.DoubleTapSeconds then "ignore" else "confirm"
+end
+
+-- Returns what runs `act` for each press but the second one of a double tap, by `clock`: the server may
+-- answer the first before it.
+function PanelWindow.once<T...>(clock: () -> number, act: (T...) -> ()): (T...) -> ()
+	local pressedAt = -math.huge
+	return function(...: T...)
+		local now = clock()
+		if now - pressedAt >= PANELS.DoubleTapSeconds then
+			pressedAt = now
+			act(...)
+		end
+	end
 end
 
 -- Whether two entries are the same kind of beast: same species, mutation and size.

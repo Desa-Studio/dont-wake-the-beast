@@ -10,8 +10,8 @@ return table.freeze({
 	-- What a biome asks for: nothing found yet, some and all.
 	Empty = "Bring one home to start!",
 	Goal = "Get all %d for %s coins!",
-	Ready = "You found all four!",
-	Done = "All four are yours!",
+	Ready = "You found all %d!",
+	Done = "All %d are yours!",
 	Complete = "You found them all! Wow!",
 	Locked = "Unlock %s to find these",
 	-- The button of the reward.

@@ -145,12 +145,16 @@ describe("CollectionPanel reward", function()
 		local short = Probe.buttonText(screen.instance, "RewardButton")
 		local enabled = Probe.isEnabled(screen.instance, "RewardButton")
 		press("RewardButton")
-		local early = #claim.mock.calls
+		local early, isOpen = #claim.mock.calls, ctx.PanelControls.current() ~= nil
+		ctx.PanelControls.open("Index")
+		task.wait()
 
 		push(4)
 		press("RewardButton")
 
-		expect({ short, enabled, early } :: { any }).toEqual({ "Catch 1 more", false, 0 })
+		expect({ short, enabled, early } :: { any }).toEqual({ "Catch 1 more", true, 0 })
+		-- What is missing is out there: the button goes back to the game.
+		expect(isOpen).toBe(false)
 		expect(Probe.buttonText(screen.instance, "RewardButton")).toBe("Claim +5,000")
 		expect(claim).toHaveBeenCalledWith("Meadow")
 	end)
@@ -160,6 +164,7 @@ describe("CollectionPanel reward", function()
 
 		expect(find("RewardButton").Visible).toBe(false)
 		expect(Probe.shows(screen.instance, Copy.Collection.Claimed)).toBe(true)
+		expect(Probe.shows(screen.instance, "All 4 are yours!")).toBe(true)
 	end)
 
 	it("offers nothing for the Legendary beasts", function()

@@ -15,6 +15,6 @@ return table.freeze({
 		High = "All the sparkles!",
 		Low = "Fewer effects, smoother game.",
 	}),
-	-- Until the saved settings arrive.
-	Loading = "Loading…",
+	-- The line of Auto once a slow device took it down.
+	AutoLow = "Auto picked Low to keep it smooth.",
 })

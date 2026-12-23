@@ -48,9 +48,8 @@ function CollectionGem.rays(
 	end)
 end
 
--- The stone of `mutation`, `size` px with its glint, in a frame named `name`.
+-- The stone of `mutation`, `size` px with its glint, in a frame that covers `holder`.
 local function buildStone(
-	name: string,
 	holder: Instance,
 	mutation: string,
 	size: number,
@@ -58,7 +57,7 @@ local function buildStone(
 ): Frame
 	local look = BeastLook.Mutations[mutation]
 	local color = if look then look.Accent else COLORS.White
-	local found = Layers.frame(name, holder)
+	local found = Layers.frame("Stone", holder)
 	local light = color:Lerp(COLORS.White, GEM.Tint)
 	CollectionGem.rays(found, light, GEM.Glint, GEM.GlintFade, trove)
 	local stone = Layers.frame("Cut", found)
@@ -100,7 +99,8 @@ function CollectionGem.sample(
 	size: number,
 	trove: Packages.Trove
 )
-	local sample: Frame = trove:Add(buildStone("Sample", parent, mutation, size, trove))
+	local sample: Frame = trove:Add(buildStone(parent, mutation, size, trove))
+	sample.Name = "Sample"
 	sample.Size = UDim2.fromOffset(size, size)
 end
 
@@ -113,7 +113,7 @@ function CollectionGem.new(
 ): Handle
 	local holder: Frame = trove:Add(Layers.frame(mutation, nil))
 	holder.Size = UDim2.fromOffset(size, size)
-	local stone = buildStone("Stone", holder, mutation, size, trove)
+	local stone = buildStone(holder, mutation, size, trove)
 	local hole = buildHole(holder, size, trove)
 	stone.Visible = false
 	holder.Parent = parent

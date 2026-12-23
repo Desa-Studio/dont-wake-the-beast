@@ -212,6 +212,32 @@ local RULES: { { read name: string, read rule: string } } = {
 }
 table.freeze(RULES)
 
+-- The panel of the biomes is made in the branch of the map (R003): until both meet, its states are the
+-- only ones that may wait or not say what they show.
+local OTHERS = "Biomes"
+
+describe("Layouts", function()
+	it("skips no state", function()
+		local skipped = {}
+		for _, state in ScreenStates.all do
+			if state.pending and state.panel ~= OTHERS then
+				table.insert(skipped, `{state.name} waits for {state.pending}`)
+			end
+		end
+		expect(skipped).toEqual({})
+	end)
+
+	it("knows what every state shows", function()
+		local mute = {}
+		for _, state in ScreenStates.all do
+			if (state.shows == nil or #state.shows == 0) and state.panel ~= OTHERS then
+				table.insert(mute, state.name)
+			end
+		end
+		expect(mute).toEqual({})
+	end)
+end)
+
 for name, size in LAYERS do
 	describe(`Layouts on {name}`, function()
 		it("gives App the layers measured in Studio", function()

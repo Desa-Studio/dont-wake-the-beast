@@ -6,12 +6,13 @@ local Hud = require(script.Hud)
 local HudMoments = require(script.HudMoments)
 local Panels = require(script.Panels)
 local Settings = require(script.Settings)
+local Shop = require(script.Shop)
 local Steps = require(script.Steps)
 
 export type State = Steps.State
 
 local all: { State } = {}
-for _, states in { Hud, HudMoments, Panels, Collection, Settings } do
+for _, states in { Hud, HudMoments, Panels, Collection, Settings, Shop } do
 	for _, state in states do
 		table.insert(all, state)
 	end

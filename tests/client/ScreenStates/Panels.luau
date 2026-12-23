@@ -1,5 +1,5 @@
 --!strict
--- Panels: the states of the panels that Layouts checks. R001-T095 and R001-T122 fill it.
+-- Panels: the states of the panels of the pen, of the biomes and of More that Layouts checks.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -185,20 +185,14 @@ local PANELS: { Steps.State } = {
 		seed = sends({ coins = RICH, biomes = { "Meadow", "Swamp" }, rebirths = 1 }),
 		panel = "Biomes",
 	},
-	{ name = "Shop.Loading", seed = sends({ coins = 0 }), panel = "Shop" },
 	{
-		name = "Shop.Open",
-		seed = sends({
-			shop = {
-				step = 1,
-				passes = { "Vip" },
-				forSale = { "SpeedX4", "CoinsSmall", "CoinsMedium", "CoinsLarge" },
-				secondChances = 0,
-			},
-		}),
-		panel = "Shop",
+		name = "More.Open",
+		seed = sends({ coins = 0 }),
+		panel = "More",
+		shows = { "OpenBiomes", "OpenIndex", "OpenSettings" },
+		hides = { "Mark" },
+		on = PHONES,
 	},
-	{ name = "More.Open", seed = sends({ coins = 0 }), panel = "More", on = PHONES },
 	{
 		name = "More.Marks",
 		seed = function(harness: Harness)
