@@ -97,18 +97,18 @@ end)
 
 describe("SpawnRules.patrols", function()
 	it(
-		"centers 4 patrols in Canyon, each wholly inside the strip and in its own stretch",
+		"centers 2 patrols in Canyon, each wholly inside the strip and in its own stretch",
 		function()
 			local wild = assert(Biomes.Canyon.Wild, "Canyon has wild beasts")
 			for seed = 1, SEEDS do
 				local patrols = SpawnRules.patrols(seed, "Canyon")
-				expect(#patrols).toBe(4)
+				expect(#patrols).toBe(2)
 				for index, center in patrols do
 					local share = (wild.To - wild.From) / wild.Count
 					local along = alongOf(center)
 					expect(along >= wild.From + (index - 1) * share - 1e-9).toBe(true)
 					expect(along <= wild.From + index * share + 1e-9).toBe(true)
-					expect(math.abs(center.x) + wild.Length / 2 <= strip().width / 2 - 8 + 1e-9).toBe(
+					expect(math.abs(center.x) + wild.Length / 2 <= strip().width / 2 - 24 + 1e-9).toBe(
 						true
 					)
 				end

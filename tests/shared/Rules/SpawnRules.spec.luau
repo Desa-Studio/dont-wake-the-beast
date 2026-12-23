@@ -97,10 +97,10 @@ describe("SpawnRules.points", function()
 end)
 
 describe("SpawnRules.points limits", function()
-	it("keeps every point inside the strip, 8 studs from its sides", function()
+	it("keeps every point inside the strip, 24 studs from its sides", function()
 		for seed = 1, SEEDS do
 			for _, spawn in SpawnRules.points(seed, "Meadow") do
-				expect(math.abs(spawn.point.x) <= STRIP.width / 2 - 8).toBe(true)
+				expect(math.abs(spawn.point.x) <= STRIP.width / 2 - 24).toBe(true)
 				expect(isInBand(spawn.point, bandOf(spawn.species))).toBe(true)
 			end
 		end
@@ -281,7 +281,7 @@ describe("SpawnRules in Swamp", function()
 end)
 
 describe("SpawnRules.mud", function()
-	it("lays 16 mud pools inside Swamp and none in Meadow", function()
+	it("lays 7 mud pools inside Swamp and none in Meadow", function()
 		local swamp, mud = WorldLayout.biome("Swamp"), assert(Biomes.Swamp.Mud, "Swamp has mud")
 		local pools = SpawnRules.mud(1, "Swamp")
 		for _, pool in pools do
@@ -292,7 +292,7 @@ describe("SpawnRules.mud", function()
 			expect(pool.size.z).toBe(mud.Depth)
 		end
 
-		expect(#pools).toBe(16)
+		expect(#pools).toBe(7)
 		expect(SpawnRules.mud(1, "Swamp")).toEqual(pools)
 		expect(SpawnRules.mud(2, "Swamp")).never.toEqual(pools)
 		expect(SpawnRules.mud(1, "Meadow")).toEqual({})

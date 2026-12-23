@@ -97,7 +97,7 @@ local function logs(height: number, width: number, color: Color3): Decor.Prefab
 		Room = 0,
 		Blocks = {
 			of(block("EdgeLog", V(width, height, 104), V(0, height / 2, 0), color), M.Wood),
-			of(block("EdgeMoss", V(width * 0.8, 0.5, 100), V(0, height + 0.2, 0), MOSS), M.Grass),
+			of(block("EdgeMoss", V(width * 0.8, 0.5, 102), V(0, height + 0.2, 0), MOSS), M.Grass),
 		},
 	}
 end

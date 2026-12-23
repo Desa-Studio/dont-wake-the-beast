@@ -77,7 +77,7 @@ local function ledge(height: number, width: number, color: Color3): Decor.Prefab
 		Room = 0,
 		Blocks = {
 			block("EdgeLedge", V(width, height, 104), V(0, height / 2, 0), color),
-			block("EdgeBand", V(width * 0.8, 0.6, 100), V(0, height + 0.25, 0), CREAM),
+			block("EdgeBand", V(width * 0.8, 0.6, 102), V(0, height + 0.25, 0), CREAM),
 		},
 	}
 end

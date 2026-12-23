@@ -272,22 +272,29 @@ describe("BiomeView where the plaza is wider than the stages", function()
 		expect(table.concat(over, "; ")).toBe("")
 	end)
 
-	it("marks the shoulders of the plaza and leaves the way into Meadow open", function()
+	it("marks both shoulders of the plaza and leaves the way into Meadow open", function()
 		build(biome("Meadow"))
-		local covered = 0
+		local covered: { [string]: { [number]: number } } = {
+			EdgeHedge = { [-1] = 0, [1] = 0 },
+			EdgeTop = { [-1] = 0, [1] = 0 },
+		}
 		for _, part in dressingOf("Meadow") do
-			if string.match(part.Name, "^Edge") then
-				expect({ part.Name, reachInto(part, WorldLayout.stages()) <= 1.1 }).toEqual({
-					part.Name,
-					true,
-				})
-				if math.abs(part.Position.Z + 61) < 0.1 then
-					covered += part.CFrame:VectorToWorldSpace(part.Size):Abs().X
-				end
+			local bySide = covered[part.Name]
+			if bySide == nil then
+				continue
+			end
+			expect(reachInto(part, WorldLayout.stages())).toBeLessThanOrEqual(1.1)
+			if math.abs(part.Position.Z + 61) < 0.1 then
+				bySide[math.sign(part.Position.X)] += part.CFrame
+					:VectorToWorldSpace(part.Size)
+					:Abs().X
 			end
 		end
-		-- Both shoulders, 84 studs each.
-		expect(covered >= 168).toBe(true)
+		-- Each is 84 studs long, and the top of the hedge has no gap either.
+		for _, bySide in covered do
+			expect(bySide[-1]).toBeGreaterThanOrEqual(84 - 1e-3)
+			expect(bySide[1]).toBeGreaterThanOrEqual(84 - 1e-3)
+		end
 	end)
 end)
 

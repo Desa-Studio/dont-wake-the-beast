@@ -65,7 +65,8 @@ export type BiomeConfig = {
 	-- From the most common species to the rarest, each farther from the plaza.
 	read Species: { SpawnBand },
 	read Potholes: PotholeConfig,
-	-- How close to the sides of the strip a beast may sleep, in studs.
+	-- How close to the sides of the strip a beast may sleep or pace, in studs: the big pieces of the
+	-- map stand nearer (decision D10 of spec 003).
 	read EdgeMargin: number,
 	-- How far, at least, a beast respawns from where the last one slept, in studs.
 	read RespawnShift: number,
@@ -93,11 +94,11 @@ local Biomes: { [string]: BiomeConfig } = {
 			Depth = 4,
 			Gap = 6,
 		}),
-		EdgeMargin = 8,
+		EdgeMargin = 24,
 		RespawnShift = 20,
 	}),
 	-- Starting values (decision D78): the bands of Meadow, and four rows of potholes in the middle
-	-- of the strip, as each biome keeps the hazards of the ones before it (spec), and 16 pools of
+	-- of the strip, as each biome keeps the hazards of the ones before it (spec), and 7 pools of
 	-- mud: a straight walk across the strip meets a little more than one of them (decision D80).
 	Swamp = table.freeze({
 		Length = 400,
@@ -116,17 +117,17 @@ local Biomes: { [string]: BiomeConfig } = {
 			Depth = 4,
 			Gap = 6,
 		}),
-		EdgeMargin = 8,
+		EdgeMargin = 24,
 		RespawnShift = 20,
 		Mud = table.freeze({
-			Count = 16,
+			Count = 7,
 			From = 0.05,
 			To = 0.95,
 			Width = 30,
 			Depth = 14,
 		}),
 	}),
-	-- Starting values (decisions D78 and D80): the bands and the potholes of Swamp, half its mud, rocks
+	-- Starting values (decisions D78 and D80): the bands and the potholes of Swamp, about half its mud, rocks
 	-- that leave the way open (each at most 12 of the 200 studs across) and wild beasts at 16 studs
 	-- per second, the pace of a new player.
 	Canyon = table.freeze({
@@ -146,10 +147,10 @@ local Biomes: { [string]: BiomeConfig } = {
 			Depth = 4,
 			Gap = 6,
 		}),
-		EdgeMargin = 8,
+		EdgeMargin = 24,
 		RespawnShift = 20,
 		Mud = table.freeze({
-			Count = 8,
+			Count = 4,
 			From = 0.05,
 			To = 0.95,
 			Width = 30,
@@ -164,12 +165,12 @@ local Biomes: { [string]: BiomeConfig } = {
 			Height = 8,
 		}),
 		Wild = table.freeze({
-			Count = 4,
+			Count = 2,
 			From = 0.2,
 			To = 0.9,
 			Species = "canyon_rare",
-			Length = 80,
-			Seconds = 10,
+			Length = 70,
+			Seconds = 8.75,
 		}),
 	}),
 }

@@ -44,7 +44,7 @@ están al final, en el pasillo junto a la plaza, y se llega igual o con algo má
 - **El frenazo de la bestia inquieta cuenta.** Desde R001-T025, `estimateSleep` calcula por tramos
   pasado `RestlessAt`. Por eso la `Rare` llega con 13,3 y no con 16, tarda 36,1 s y no 35,1, y la
   `Uncommon` con baches llega con 17,1 y no con 19. Los indicadores no cambian.
-- **El indicador cambia de una parcela a otra.** Las bestias se reparten ±176 studs a lo ancho y
+- **El indicador cambia de una parcela a otra.** Las bestias se reparten ±76 studs a lo ancho y
   las zonas de entrega van de x = −161 a x = +161. Desde la parcela más lejana (161 studs a un
   lado), la `Common` llega con 68,1 (`reach`), la `Uncommon` con 43,7 (`reach`) y la `Rare` con 4,0
   (`tight`). El indicador calcula con la parcela de cada jugador (clave `plot`).
@@ -62,9 +62,25 @@ están al final, en el pasillo junto a la plaza, y se llega igual o con algo má
 `src/shared/Config/Biomes.luau` y `SpawnRules.potholes`. Ocho filas de baches de 10 × 4 studs,
 con 6 de hueco, entre 8 y 72 studs desde la plaza. Las filas van por pares y la segunda se desplaza
 medio periodo (8 studs), así que cada par tapa todo el ancho. Las filas van de muro a muro (D60):
-los baches de los extremos quedan recortados por los lados de la franja, y cada fila tiene 23 o 24
+los baches de los extremos quedan recortados por los lados de la franja, y cada fila tiene 13 o 14
 según la semilla. Así todo camino recto hacia la plaza cruza al menos cuatro baches, también
 pegado a un muro.
+
+## Barro, rocas y bestias salvajes
+
+`src/shared/Config/Biomes.luau` (D10 de la spec 003). Las etapas miden 200 studs de ancho, no 368, así que
+llevan menos obstáculos para que un viaje recto por el centro (x de −60 a 60) cruce más o menos los mismos.
+`tests/balance/Crossings.spec.luau` lo mide con 400 semillas y admite un 20 % de diferencia.
+
+| Obstáculo | Antes, en 368 | Ahora, en 200 | Cruces por viaje que se conservan |
+|---|---|---|---|
+| Barro de Swamp | 16 | 7 | 1,37 |
+| Barro de Canyon | 8 | 4 | 0,68 |
+| Rocas de Canyon | 24 | 10 | 0,61 |
+| Bestias salvajes de Canyon | 4, con recorrido de 80 en 10 s | 2, con recorrido de 70 en 8,75 s | 1,18 |
+
+Ninguna bestia duerme ni patrulla a menos de 24 studs de un muro (`EdgeMargin`): ahí van las piezas
+grandes del mapa.
 
 ## Corral y monedas
 

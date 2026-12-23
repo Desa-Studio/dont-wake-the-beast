@@ -70,7 +70,7 @@ local function hedge(height: number, width: number, color: Color3): Decor.Prefab
 		Room = 0,
 		Blocks = {
 			block("EdgeHedge", V(width, height, 104), V(0, height / 2, 0), color),
-			block("EdgeTop", V(width * 0.7, 0.7, 100), V(0, height + 0.3, 0), LEAF),
+			block("EdgeTop", V(width * 0.7, 0.7, 102), V(0, height + 0.3, 0), LEAF),
 		},
 	}
 end

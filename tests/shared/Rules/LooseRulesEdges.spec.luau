@@ -50,7 +50,7 @@ describe("LooseRules where the map narrows", function()
 	end)
 
 	it("never lets out one that starts between a rock and the wall", function()
-		-- A rock with 5 studs to the wall: less than the room of a beast on both sides of it.
+		-- A rock with 2 studs to the wall: less than the room of a beast on both sides of it.
 		local rock = { center = { x = 90, z = -1000 }, size = { x = 16, z = 16 } }
 		local ground: LooseRules.Ground = {
 			bounds = WorldLayout.bounds(),
