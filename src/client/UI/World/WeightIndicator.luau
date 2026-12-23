@@ -162,7 +162,8 @@ local function clearOf(
 	if toScreen == nil or #marked == 0 then
 		return marked
 	end
-	local size = MARK.Size * factor
+	-- The outline goes around the pill.
+	local size = (MARK.Size + Vector2.one * 2 * MARK.Stroke) * factor
 	local pieces = HudPieces.places(hud)
 	local shown: { Marked }, places: { Vector2 } = {}, {}
 	for _, one in marked do
@@ -259,6 +260,10 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 			debug.profileend()
 		end)
 	end
+	-- The bars of the HUD move as soon as the load changes: the next frame looks, not the next check.
+	trove:Connect(ctx.TripControls.CargoChanged, function()
+		sinceCheck = BeastLook.ViewCheckSeconds
+	end)
 	root.Parent = parent
 	folder.Parent = ctx.deps.guiRoot
 	return table.freeze({
