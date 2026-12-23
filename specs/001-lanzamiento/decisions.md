@@ -1855,3 +1855,13 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Sale de R001-T078 y R
 - **Regla:** `TextChatService.ChatVersion = TextChatService`.
 - **Motivo:** un lugar construido con Rojo sale con el chat antiguo: sin ventana de chat ni etiqueta `[VIP]`.
 - **Coste si es un error:** son líneas de un archivo. Al quitarlas hay que mirar la luz de los tres biomas y el chat en Studio.
+
+## D116 · La limpieza de cada sesión no se corta por un fallo
+
+Provisional, 2026-12-22. Sale de R001-T115.
+
+- **Regla:** el trove de cada sesión, y los que cuelgan de él, sustituyen el método privado `_cleanupObject` de Trove: cada
+  limpieza corre protegida, el fallo se registra y las demás siguen.
+- **Motivo:** si un servicio fallaba al irse un jugador, lo que venía detrás no se limpiaba, y ahí está cerrar su guardado.
+- **Coste si es un error:** se deshace en `newTrove`. Trove está fijado en 1.8.0; al actualizarlo hay que correr la puerta
+  entera, y `SessionCleanup.spec` se pone en rojo si el método desaparece.

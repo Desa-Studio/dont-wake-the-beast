@@ -87,6 +87,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Efectos y luz** (R001-T117): nube al capturar, confeti al entregar, monedas que vuelan, anillo al mejorar, columna de luz al
   renacer y burbuja al rescatar. El mundo se ve más claro en los tres biomas. Vistos en PC y en un teléfono simulado; parte se
   lanzó con un guion, no jugando. Revisado y aprobado.
+- **Guardado a prueba de fallos** (R001-T115): si una parte del juego falla cuando alguien se va, el resto de su salida sigue y
+  su progreso se guarda. Puerta completa con 2.241 pruebas, visto en Studio al expulsar a un jugador, revisado y aprobado. El
+  guardado real en la nube toca en los ensayos del lugar de pruebas.
 
 ## A medias
 
@@ -97,10 +100,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
-- **Parado al volver tú (22 de diciembre, 07:57).** Seis trabajos a medias, cada uno en su carpeta `.worktrees/n-<tarea>`. Nada de
-  esto está en la rama de la noche, ni revisado, ni pasó la puerta completa:
+- **Parados al volver tú y retomados a tu petición (22 de diciembre, 19:52).** Cada uno en su carpeta `.worktrees/n-<tarea>`; entra en
+  la rama cuando pasa su puerta completa, y después se revisa. Faltan:
   - Pantallas del teléfono y menú `More` (R001-T119): dos commits (botón del carro y chat) y el resto sin commit.
-  - Que un fallo no deje a nadie sin guardar (R001-T115): sin commit; la puerta completa quedó cortada.
   - Fallos raros del viaje (R001-T121): sin commit.
   - Mutaciones dentro del juego (R002-T021, `n-mutsrc`): sin commit.
   - El paso atrás de las bestias al vender una (R001-T112, `n-t112`, rama `n-t112b`): sin commit.

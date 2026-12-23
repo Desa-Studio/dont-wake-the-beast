@@ -1854,6 +1854,7 @@ sprint 5.
 | Los paneles son translúcidos y dejan ver los botones del HUD: en teléfono `Take cart` se mezcla con los nombres de `My Pen` y con `Treadmill level` de `Rebirth` (`capturas/t084/corral-667x375`, `renacer-667x375`). Fondo opaco o HUD escondido con un panel abierto | R001-T095 |
 | En `Upgrades`, lo que hace cada mejora mide unos 9 px en teléfono (R001-T084) | R001-T095 |
 | Comprar un pase no enseña ningún aviso, y «Instant Repair is yours!» suena raro (R001-T084) | R001-T122 |
+| Si el guardado inmediato de `saveSoon` falla (`Persistence/init.luau:281`), el jugador cobra pero ve la acción como fallida: protegerlo, contar `save_failed` y dejarlo pendiente (revisión de R001-T115) | R001-T122 |
 | `Instant Repair` sin carro dice «Your cart is fine.» (R001-T084) | R001-T122 |
 | Studio avisa al arrancar de que no encuentra la textura de botón `112772574349214`, aunque se dibuja (R001-T084) | R001-T122 |
 | En brazos una `Large` se ve como una normal, y en el carro las tres tallas se ven iguales: el ajuste al hueco las iguala. Que la diferencia se note sin tapar la cámara ni salirse del asiento (`Controllers/Carry`, `Rules/HoldRules`), con su decisión (capturas `t111/pc-02` a `pc-05`) | R001-T120 |
