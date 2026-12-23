@@ -2058,6 +2058,8 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
 - **Motivo:** con cristal, los botones de detrás se mezclaban con el texto.
 - **Regla:** la ventana crece en pantallas mayores que la de referencia, hasta el doble: a 1920 × 1080 ocupa la mitad del ancho y no un
   tercio. En teléfono y tableta no cambia.
+- **Regla:** la letra crece con su ventana y con el HUD. En pantallas pequeñas no encoge por debajo de su tamaño.
+- **Motivo:** el motor agranda la caja y no el tope de la letra: a 1920 × 1080 un texto de 18 px seguía en 18 dentro de una ventana ×1,65.
 - **Regla:** un precio es la moneda y el número, sin «Buy». Si falta dinero va en rojo, con `Need 700 more` debajo, y el botón se puede
   pulsar: lo explica en un aviso y no pide nada al servidor. Solo está apagado lo que espera respuesta, lo que no se puede comprar
   todavía (candado y qué lo abre) y lo que está al máximo.
@@ -2070,7 +2072,7 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
 - **Regla:** la pista de tecla no sale en un botón que ya dice esa letra: con teclado, la `X` de cerrar va sola; con mando lleva su `B`.
 - **Motivo:** una `X` sobre otra `X` se leía como dos botones de cerrar.
 - **Regla:** el corral vacío ofrece `Let's go!`, que cierra el panel. Señalar la bestia más cercana queda para quien lleve `TutorialView`.
-- **Coste si es un error:** la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
+- **Coste si es un error:** la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
   a `Format` por texto; el botón rojo, `LOOKS` y `buy.setDisabled` en `UpgradeRow`. Ningún dato guardado.
 
 ## D127 · Las barras mandan; lo demás se aparta o espera
