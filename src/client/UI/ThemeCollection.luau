@@ -1,5 +1,171 @@
 --!strict
 -- ThemeCollection: the sizes and the colors of the collection panel. It is a part of Theme, which
--- hands it on as Theme.Collection: a screen requires Theme. Empty until R001-T094.
+-- hands it on as Theme.Collection: a screen requires Theme. Pixels on the reference screen.
 
-return table.freeze({})
+local frozen = table.freeze
+
+-- Where everything goes, from the top left corner of `Content`, which is centered in the window. The
+-- page, at `Page`, has the cards at its top.
+export type Layout = {
+	read Content: Vector2,
+	-- The tabs, in rows of `Columns` or in one row when it is nil, `Gap` px apart. `Tab` is the largest
+	-- one: those of a row shrink until all of them fit. An icon goes with its middle `Center` px from
+	-- the top, over a label `Text` px tall; without labels, `Plate` px at the bottom of the tabs name
+	-- the one that shows.
+	read Columns: number?,
+	read Tab: {
+		read Size: Vector2,
+		read Icon: number,
+		read Center: number,
+		read Text: number,
+		read Padding: number,
+	},
+	read TabGap: number,
+	read Plate: number?,
+	read Page: Vector2,
+	read Width: number,
+	-- The largest card: with many in a row they are narrower.
+	read Card: Vector2,
+	read CardGap: number,
+	-- How far from the top of the page the legend and the footer are.
+	read Legend: number,
+	read Footer: number,
+	read Button: number,
+}
+
+-- The tabs in a row over the cards.
+local Wide: Layout = frozen({
+	Content = Vector2.new(605, 346),
+	Columns = nil,
+	Tab = frozen({ Size = Vector2.new(145, 60), Icon = 34, Center = 18, Text = 24, Padding = 3 }),
+	TabGap = 8,
+	Plate = nil,
+	Page = Vector2.new(0, 70),
+	Width = 605,
+	Card = Vector2.new(140, 170),
+	CardGap = 15,
+	Legend = 179,
+	Footer = 216,
+	Button = 220,
+})
+
+-- A phone's: the tabs in a column at the left, so that everything shows without scrolling.
+local Compact: Layout = frozen({
+	Content = Vector2.new(613, 244),
+	Columns = 1,
+	Tab = frozen({ Size = Vector2.new(100, 56), Icon = 28, Center = 15, Text = 23, Padding = 2 }),
+	TabGap = 6,
+	Plate = nil,
+	Page = Vector2.new(108, 0),
+	Width = 505,
+	Card = Vector2.new(120, 150),
+	CardGap = 8,
+	Legend = 155,
+	Footer = 186,
+	Button = 205,
+})
+
+-- A phone's with more tabs than a column holds: two columns of icons, with the name of the one that
+-- shows under them.
+local Dense: Layout = frozen({
+	Content = Vector2.new(613, 244),
+	Columns = 2,
+	Tab = frozen({ Size = Vector2.new(56, 56), Icon = 40, Center = 25, Text = 0, Padding = 0 }),
+	TabGap = 6,
+	Plate = 46,
+	Page = Vector2.new(124, 0),
+	Width = 489,
+	Card = Vector2.new(118, 150),
+	CardGap = 5,
+	Legend = 155,
+	Footer = 186,
+	Button = 205,
+})
+
+return frozen({
+	Wide = Wide,
+	Compact = Compact,
+	Dense = Dense,
+	-- The most tabs a column of the phone holds.
+	ColumnTabs = 4,
+	-- Seconds before the panel says that loading takes long, and between two looks for a creature
+	-- whose meshes were late.
+	SlowSeconds = 10,
+	LookSeconds = 0.25,
+	-- How small the cards start when a tab opens.
+	PageScale = 0.9,
+	-- One card: the plate at its bottom with the name, `Name` px tall, over the gems of the mutations,
+	-- `Gem` px each; the coins in a pill at its top, `Rate` px tall and
+	-- `RateLetter` px wide per letter.
+	Card = frozen({
+		Corner = 10,
+		Stroke = 3,
+		Inset = 4,
+		Name = 40,
+		Gems = 26,
+		Gem = 22,
+		GemGap = 10,
+		Rate = 22,
+		RateIcon = 20,
+		RateLetter = 9.5,
+		RateEnd = 2,
+		RateFade = 0.35,
+		PlateFade = 0.45,
+		TextureFade = 0.25,
+		Rays = 1.9,
+		RaysFade = 0.25,
+		Unknown = 30,
+	}),
+	-- A species the player never had: the ground its shadow shows on, and the dashes of its border.
+	Missing = frozen({
+		Ground = ColorSequence.new(Color3.fromRGB(116, 138, 166), Color3.fromRGB(52, 64, 86)),
+		Shadow = Color3.new(0, 0, 0),
+		Dash = Vector2.new(10, 3),
+		DashGap = 7,
+		DashInset = 4,
+		DashFade = 0.25,
+	}),
+	-- A card before the server says what it holds.
+	Waiting = frozen({
+		Ground = ColorSequence.new(Color3.fromRGB(150, 158, 172), Color3.fromRGB(84, 92, 108)),
+		RaysFade = 0.6,
+	}),
+	-- How a drawing is seen: from its front and a side, a bit from above, its head away from the pill
+	-- of the coins. `Back` is its dark copy behind it. The hop is how it answers a tap.
+	Drawing = frozen({
+		From = Vector3.new(0.75, 0.45, -1),
+		FieldOfView = 30,
+		Ambient = Color3.fromRGB(165, 165, 178),
+		Light = Color3.fromRGB(190, 185, 170),
+		LightDirection = Vector3.new(-0.6, -1, 0.8),
+		BackScale = 1.1,
+		BackDrop = 3,
+		BackFade = 0.35,
+		HopRise = 22,
+		HopTurn = -7,
+		Hop = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true),
+	}),
+	-- A gem, as shares of its side.
+	Gem = frozen({
+		Stone = 0.62,
+		Corner = 0.16,
+		Stroke = 2,
+		Tint = 0.55,
+		Shine = 0.22,
+		Glint = 1.7,
+		GlintFade = 0.15,
+		Lock = 0.7,
+		HoleFade = 0.25,
+	}),
+	Legend = frozen({ Height = 24, Gem = 24, Gap = 4 }),
+	-- The words over the bar at the left of the footer, and the button at its right.
+	Footer = frozen({ Height = 58, Caption = 24, Bar = 30, Gap = 8, Check = 44 }),
+	-- The sparks of a reward: how many, how far they fly and how large they are.
+	Burst = frozen({
+		Count = 16,
+		Reach = Vector2.new(170, 90),
+		Size = 16,
+		Turn = 270,
+		Time = TweenInfo.new(0.75, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	}),
+})

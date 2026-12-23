@@ -62,6 +62,7 @@ del 2026-12-11.
   y D66.
 - **D117** sale de R001-T089 (2026-12-22), provisional: balance final. Sustituye a D108 y precisa D82.
 - **D118** sale de R001-T121 (2026-12-22), provisional: andando también se baja de la caminadora. Precisa D71.
+- **D119** sale de R001-T094 (2026-12-22), provisional: las pestañas, las tarjetas y el premio del panel de colección salen de `Config`. Precisa D95.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1910,3 +1911,18 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T121. Precisa D71.
 - **Límite:** un empuje flojo cuenta como uno fuerte: el motor dio 1 también con 0,6. Se jugó con teclado; con el dedo y con
   mando, no.
 - **Coste si es un error:** dos números en `Config/Treadmill`. Para quitarlo del todo, la llamada a `Training.watch`.
+
+## D119 · El panel de colección sale de `Config`
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T094.
+
+- **Regla:** las pestañas son los biomas de `Config`, en el orden de `BiomeOrder`, y al final `Legendary`. Nada del panel cuenta
+  tres. Un bioma nuevo entra con sus bestias, su premio y, si lo tiene, su icono; sin icono sale su nombre o su inicial.
+- **Regla:** en el teléfono las pestañas van en columna. Con más de cuatro pasan a dos columnas de iconos de 56 px, con el nombre
+  de la elegida debajo.
+- **Motivo:** cinco biomas y `Legendary` no caben con nombre en 667 × 375 sin bajar de 44 px o tapar las tarjetas.
+- **Regla:** en un bioma cerrado el botón dice `Go to Biomes` y lleva allí, en vez de `Catch 4 more`.
+- **Motivo:** ahí no se puede cazar: lo que falta es abrirlo.
+- **Regla:** al abrirse, el panel enseña el primer bioma con premio sin cobrar.
+- **Regla:** la bestia se dibuja con sus colores normales aunque solo se haya entregado mutada; las gemas dicen qué mutaciones van.
+- **Coste si es un error:** solo cliente (`CollectionTabs`, `CollectionOffers`, `ThemeCollection`), sin tocar perfiles ni red.

@@ -1,0 +1,186 @@
+--!strict
+-- Tests for CollectionPanel in a game with more biomes than today: the tabs, the cards and the rewards
+-- come from Config, and all of them fit on a phone. Two biomes are made up after the last one, without
+-- an icon of their own.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Device = require(ReplicatedStorage.Tests.client.Device)
+
+local afterEach = JestGlobals.afterEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local Shared = ReplicatedStorage.Shared
+local BIOMES = { "Meadow", "Swamp", "Canyon", "Glacier", "Crater" }
+table.freeze(BIOMES)
+local MADE_UP = { "Glacier", "Crater" }
+table.freeze(MADE_UP)
+-- Real px: what a finger hits and what a child reads on a phone.
+local MIN_TOUCH, MIN_LETTERS = 44, 12
+-- Longer than the window takes to come in.
+local SETTLE_SECONDS = 0.45
+local STILL_SECONDS = 1.5
+
+-- The species of Canyon again in each made-up biome, of `list`.
+local function withMore(list: { Beast.Species }): { Beast.Species }
+	local all = table.clone(list)
+	for _, biome in MADE_UP do
+		for _, species in list do
+			if species.biome == "Canyon" then
+				-- Reason: a copy of a frozen species, written to move it to another biome.
+				local copy = table.clone(species) :: any
+				copy.id = `{string.lower(biome)}_{string.lower(species.rarity)}`
+				copy.biome = biome
+				table.insert(all, copy)
+			end
+		end
+	end
+	return all
+end
+
+jest.mock(Shared.Config.Beasts, function()
+	return withMore(jest.requireActual(Shared.Config.Beasts) :: any) :: any
+end)
+jest.mock(Shared.Config.Legendary, function()
+	local config = table.clone(jest.requireActual(Shared.Config.Legendary) :: any)
+	config.Species = withMore(config.Species)
+	return config
+end)
+jest.mock(Shared.Config.Collection, function()
+	return {
+		Rewards = {
+			Meadow = 5000,
+			Swamp = 40000,
+			Canyon = 400000,
+			Glacier = 4000000,
+			Crater = 40000000,
+		},
+	} :: any
+end)
+-- The world keeps the strips it has: only who asks for the biomes of the game gets the five.
+jest.mock(Shared.Rules.WorldLayout, function()
+	local layout = table.clone(jest.requireActual(Shared.Rules.WorldLayout) :: any)
+	local biomesOf = layout.biomes
+	layout.biomes = function(biomes: any): { string }
+		return if biomes then biomesOf(biomes) else table.clone(BIOMES)
+	end
+	return layout
+end)
+
+local device: Device.Device
+
+afterEach(function()
+	device.destroy()
+end)
+
+-- Mounts the panel on `screen`, on `tab`, for a player with `obtained` and every biome open.
+local function open(screen: string, tab: string, obtained: { [string]: { [string]: boolean } })
+	jest.resetModules()
+	device = Device.mount(ClientHarness.new(), Device.Screens[screen])
+	local listener = assert(device.harness.stateListener, "expected ClientState to be listening")
+	local collection = { obtained = obtained, claimed = {} }
+	listener({ values = { biomes = BIOMES, collection = collection }, cleared = {} })
+	local Panels = StarterPlayer.StarterPlayerScripts.Client.UI.Panels
+	require(Panels.CollectionPanel).turnTo(tab)
+	device.ctx.PanelControls.open("Index")
+	task.wait(SETTLE_SECONDS)
+end
+
+-- What is wrong with the window of the panel: a button too small, over another or cut, or a text that
+-- does not fit or cannot be read.
+local function problems(): string
+	local found, buttons = {}, {}
+	for _, piece in Device.pieces(device) do
+		if piece.group ~= "Window" then
+			continue
+		elseif piece.isButton then
+			if math.min(piece.rect.Width, piece.rect.Height) < MIN_TOUCH - 0.5 then
+				table.insert(found, `{piece.name} is small`)
+			end
+			for _, other in buttons do
+				if Device.shared(piece.rect, other.rect) then
+					table.insert(found, `{piece.name} over {other.name}`)
+				end
+			end
+			table.insert(buttons, piece)
+		elseif piece.isText and (not piece.fits or piece.letters < MIN_LETTERS - 0.05) then
+			table.insert(found, `{piece.name} has {string.format("%.1f", piece.letters)} px`)
+		end
+		if piece.spills or piece.scrolls then
+			table.insert(found, `{piece.name} is cut or scrolls`)
+		end
+	end
+	return table.concat(found, " | ")
+end
+
+-- The same once the window and its texts, which pop when they change, are still: a busy machine takes
+-- longer to get there.
+local function problemsWhenStill(): string
+	local deadline = os.clock() + STILL_SECONDS
+	local found = problems()
+	while found ~= "" and os.clock() < deadline do
+		task.wait()
+		found = problems()
+	end
+	return found
+end
+
+-- A profile with every species whose id has `part`.
+local function having(part: string): { [string]: { [string]: boolean } }
+	local obtained = {}
+	local beasts, legendary = require(Shared.Config.Beasts), require(Shared.Config.Legendary)
+	for _, list in { beasts, legendary.Species } do
+		for _, species in list do
+			if string.find(species.id, part, 1, true) then
+				obtained[species.id] = { Normal = true, Golden = true }
+			end
+		end
+	end
+	return obtained
+end
+
+describe("CollectionPanel with five biomes", function()
+	for _, screen in { "Phone", "Notch", "Tablet", "Desktop" } do
+		it(`has room for every tab and card on {screen}`, function()
+			-- Without the four of a biome: a reward to collect would open its tab.
+			open(screen, "Legendary", having("legendary"))
+
+			expect(problemsWhenStill()).toBe("")
+			for _, tab in BIOMES do
+				expect({ tab = tab, shows = Device.isShown(device, `{tab}Tab`) }).toEqual({
+					tab = tab,
+					shows = true,
+				})
+			end
+			expect(Device.isShown(device, "crater_legendaryCard")).toBe(true)
+		end)
+
+		it(`has room for the shadows of beasts to find on {screen}`, function()
+			open(screen, "Legendary", {})
+
+			expect(problemsWhenStill()).toBe("")
+			expect(Device.isShown(device, "crater_legendaryCard")).toBe(true)
+		end)
+	end
+
+	it("shows the cards and the reward of a biome that Config adds", function()
+		open("Phone", "Meadow", having("crater"))
+
+		expect(problemsWhenStill()).toBe("")
+		expect(Device.isShown(device, "crater_epicCard")).toBe(true)
+		local texts = {}
+		for _, piece in Device.pieces(device) do
+			texts[string.match(piece.name, '"(.*)"$') or ""] = true
+		end
+		expect(texts["Claim +40,000,000"]).toBe(true)
+		-- The name of the tab that shows, and the letter of one without an icon.
+		expect(texts["Crater"]).toBe(true)
+		expect(texts["G"]).toBe(true)
+	end)
+end)
