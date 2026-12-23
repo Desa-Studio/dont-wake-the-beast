@@ -1891,5 +1891,5 @@ sprint 5.
 | Tocar con el dedo los botones de `Index` en el simulador: el ratón simulado no pulsaba (R001-T094) | R001-T122 |
 | Jugado por la sesión del mapa en PC: el fondo translúcido ensucia el texto, textos secundarios de unos 14 px, precios sin moneda (`Buy 400`) y estados vacíos sin dibujo | R001-T095 y R001-T122 |
 | El aviso de `Legendary` tapa el borde inferior del panel (sesión del mapa) | R001-T116 |
-| `BiomesPanel` y `BiomeCard`, con cinco biomas: ofrecidos a la sesión del mapa el 2026-12-23. Si los rechaza, vuelven aquí | R001-T122 |
+| `BiomesPanel` y `BiomeCard`, con cinco biomas: los hace la sesión del mapa en su rama (acordado el 2026-12-23). R001-T122 no los toca | R003, sesión del mapa |
 | Al unir con `r003-mapa-voxel`: `SettingsControls` llama también a `ctx.SceneryView.setDetail`, que solo existe en esa rama | Al unir las ramas |
