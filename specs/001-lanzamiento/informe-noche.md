@@ -99,10 +99,11 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   cuatro tamaños de pantalla. `Index` y `Settings` se abren vacías: su contenido va en R001-T094 y R001-T110. Puerta completa con 2.299
   pruebas; visto en Studio en teléfono, tableta y PC simulados. En revisión.
 - **Balance final** (R001-T089): cambia un solo número. El 10.º renacimiento pide 1.250.000 de `Speed` en vez de 850.000, porque en 55 de
-  100 partidas simuladas era más corto que el 9.º; ahora dura, de mediana, unos 14 minutos más que antes. **Decidido por mí (D117);** conviene que lo
-  mires antes de publicar, porque subirlo después perjudica a quien ya juega. El carro lleno desde `Canyon` llega siempre a casa si traes las mejoras; sin
-  ninguna, casi nunca: los que se perdían eran de un robot de prueba sin mejoras. Puerta completa con 2.257 pruebas. Son simulaciones, no se
-  ha jugado. En revisión.
+  100 partidas simuladas era más corto que el 9.º. Dura entre 10 y 15 minutos más, y casi todo ese renacimiento es caminadora. **Decidido por
+  mí (D117);** míralo antes de publicar, porque subirlo después perjudica a quien ya juega. El carro lleno desde `Canyon` llega a casa si
+  acabas de comprar el bioma y traes las mejoras. **Con los carros 3 a 5 llenos de lo mejor sigue rompiéndose a menudo**, aunque el juego
+  marque esas bestias como `Easy`: pasa a R001-T120. Son simulaciones, no se ha jugado. Puerta completa con 2.257 pruebas; la revisión pidió
+  corregir textos y contar los tamaños en el simulador.
 
 ## A medias
 
