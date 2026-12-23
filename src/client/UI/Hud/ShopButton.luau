@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
@@ -107,7 +108,7 @@ function ShopButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	local scale = Instance.new("UIScale")
 	scale.Parent = holder
 	local button = Button.new(holder, {
-		text = "Shop",
+		text = Copy.Hud.Panels.Shop,
 		theme = "robux",
 		style = "Glossy",
 		icon = "Shop",

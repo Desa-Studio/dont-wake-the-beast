@@ -18,7 +18,9 @@ return frozen({
 	-- buys and, as tall as it, the one that closes. `Backing` is how far the dark glass behind sticks
 	-- out, and `Order` puts it all over the hints and the bars it may cover. The button that buys takes
 	-- no press in the first `Ready` seconds: the panel it closes may vanish under a finger. `Key` is
-	-- where the middle of its KeyHint goes from its top left corner, clear of its label.
+	-- where the middle of its KeyHint goes from its top left corner, clear of its label. On a phone it
+	-- goes `Bottom` px off the bottom edge, between the thumbs and under Calm: at the top it would cover
+	-- the Sleep bars or the character.
 	Chance = frozen({
 		Size = Vector2.new(320, 96),
 		Bar = 34,
@@ -29,9 +31,25 @@ return frozen({
 		Fade = 0.35,
 		Stroke = 2,
 		Order = 6,
+		Glass = hex(0x15110F),
+		Bottom = 8,
 		Ready = 0.4,
 		Key = Vector2.new(8, -2),
 	}),
+	-- On a tall layer, that of a PC, the offer and the sentence of the tutorial are `Scale` times as big:
+	-- the layer grows less than the screen does.
+	Tall = frozen({ Height = 800, Scale = 1.3 }),
+	-- The ring that fills around the Capture button over the hold, `Gap` px out of it, with `Edge` px of
+	-- dark at each side.
+	Hold = frozen({
+		Gap = 7,
+		Corner = 12,
+		Stroke = 7,
+		Edge = 2,
+		Color = ColorSequence.new(hex(0xFFF27A), hex(0xFFB300)),
+	}),
+	-- The Sleep bar of a restless beast shakes: up to `Turn` degrees, at `Speed` radians per second.
+	Tremble = frozen({ Turn = 1.6, Speed = 38 }),
 	-- The key or the gamepad button of an action: a small keycap on the top left corner of the button
 	-- it presses, `Outset` px out of it. The cap stands `Lip` px over its base and sinks when pressed;
 	-- a name longer than a letter widens it by `Letter` px each.
@@ -67,19 +85,44 @@ return frozen({
 		Face = ColorSequence.new(BRIGHT, DEEP),
 		Outline = DARK,
 	}),
+	-- The labels over the player's own plot: a pill of `Size` real px, `Compact` times that on a phone,
+	-- `Lift` studs over the ground, under the tip of the arrow; that of the pen goes over its beasts. They
+	-- show from less than `Near` studs, and that of the pen from `Far`, the whole row of plots: from the
+	-- plaza it says which one is the player's.
+	Plot = frozen({
+		Size = Vector2.new(216, 42),
+		Compact = 0.6,
+		Icon = 38,
+		Tilt = -8,
+		Corner = 12,
+		Stroke = 3,
+		Padding = 8,
+		Text = 21,
+		TextStroke = 2.4,
+		Lift = 2.4,
+		PenLift = 10,
+		Near = 55,
+		Far = 260,
+		Delivery = ColorSequence.new(hex(0x8CF04A), hex(0x2FA51B)),
+		Plate = ColorSequence.new(hex(0xFFD84D), hex(0xF09A12)),
+		Pen = ColorSequence.new(hex(0x6CC8FF), hex(0x2374D8)),
+	}),
 	-- What rings the button the tutorial asks to press.
 	Ring = frozen({ Gap = 5, Stroke = 5, Color = BRIGHT }),
 	-- The arrow: a head and a shaft `Thick` studs thick, its tip `Lift` studs over what it points at,
 	-- clear of a player who stands there, or `BeastLift`, clear of the mark over a beast. It bobs,
 	-- comes down from `Drop` studs higher when it appears and gets to a new target at `Speed`, the
 	-- share of the way per second. From `FullSize` studs away it grows with the distance, up to `Most`
-	-- times, so a phone still shows it.
+	-- times, so a phone still shows it. For who carries a beast it hangs lower, `CargoLift`, and grows
+	-- less, up to `CargoMost` times: over the horizon it would go under the Sleep bars.
 	Arrow = frozen({
 		Head = Vector2.new(4.2, 2.6),
 		Shaft = Vector2.new(1.8, 2.4),
 		Thick = 1,
 		Lift = 7,
 		BeastLift = 9.5,
+		CargoLift = 4.5,
+		CargoMost = 1.8,
 		Drop = 8,
 		Bob = 0.5,
 		BobSpeed = 4,

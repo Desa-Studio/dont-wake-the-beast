@@ -3,6 +3,7 @@
 -- "Pen.Empty"… Each file is of the task that fills it, so that two tasks never write the same one.
 local Collection = require(script.Collection)
 local Hud = require(script.Hud)
+local HudMoments = require(script.HudMoments)
 local Panels = require(script.Panels)
 local Settings = require(script.Settings)
 local Steps = require(script.Steps)
@@ -10,7 +11,7 @@ local Steps = require(script.Steps)
 export type State = Steps.State
 
 local all: { State } = {}
-for _, states in { Hud, Panels, Collection, Settings } do
+for _, states in { Hud, HudMoments, Panels, Collection, Settings } do
 	for _, state in states do
 		table.insert(all, state)
 	end

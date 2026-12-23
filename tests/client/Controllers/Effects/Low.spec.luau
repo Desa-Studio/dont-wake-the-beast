@@ -75,6 +75,26 @@ describe("Effects when the detail changes", function()
 		end
 	end)
 
+	it("puts out a tantrum that is playing when Low comes, and not only the next ones", function()
+		local harness, ctx = Steps.boot()
+		Steps.join()
+		ClientHarness.character(harness, OTHER, harness.here + Vector3.new(0, 0, 30))
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(20, 0, 0))
+		model:SetAttribute("Carrier", OTHER)
+		ClientHarness.check(harness)
+		model:SetAttribute("Carrier", nil)
+		model:SetAttribute("State", "Loose")
+		model:SetAttribute("Awake", true)
+		task.wait()
+		Steps.frame()
+		expect(#Steps.shown("ParticleEmitter") > 0).toBe(true)
+
+		ctx.Effects.setDetail("Low")
+		Steps.frame()
+
+		expect(Steps.shown("ParticleEmitter")).toEqual({})
+	end)
+
 	it("shows everything again in High", function()
 		local _, ctx = Steps.boot("Low")
 		Steps.join()

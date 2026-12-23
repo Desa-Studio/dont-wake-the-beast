@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -29,8 +30,7 @@ local HudLayout = require(script.Parent.HudLayout)
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "CalmButton"
-local CALM_TEXT = "Calm"
-local HELP_TEXT = "Help"
+local TEXTS = Copy.Hud
 local ICON = "Calm"
 local CALM_THEME = "green"
 local HELP_THEME = "blue"
@@ -66,7 +66,7 @@ end
 -- The button and the bar of the Calm inside `root`, owned by `trove`.
 local function buildPieces(root: Frame, trove: Packages.Trove): View
 	local button = Button.new(root, {
-		text = CALM_TEXT,
+		text = "",
 		theme = CALM_THEME,
 		style = STYLE,
 		icon = ICON,
@@ -128,7 +128,7 @@ local function refresh(view: View, ctx: ClientContext)
 	local awake = not (calming or escaping)
 		and isAwake(cargo, if serverTime then serverTime() else 0)
 	local helping = not carrying and trip.helpTarget() ~= nil
-	button.setText(`{if helping then HELP_TEXT else CALM_TEXT} x{charges}`)
+	button.setText(string.format(if helping then TEXTS.Help else TEXTS.Calm, charges))
 	button.setTheme(if helping then HELP_THEME elseif awake then AWAKE_THEME else CALM_THEME)
 	local idle = escaping or charges < 1 or not (carrying or helping)
 	button.setDisabled(not calming and idle)

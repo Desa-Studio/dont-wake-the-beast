@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -24,7 +25,7 @@ local TreadmillPrompt = require(script.Parent.TreadmillPrompt)
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "EnergyDrinkButton"
-local CAPTION = "Energy Drink"
+local CAPTION = Copy.Hud.Drink
 local ICON = "EnergyDrink"
 local THEME = "cash"
 local COUNTER = Theme.Panels.Counter

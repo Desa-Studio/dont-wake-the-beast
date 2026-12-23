@@ -3,12 +3,14 @@
 -- D78), under whatever hangs from the top center of the HUD; on a phone, where that is the character
 -- and Calm, a tile with a lock and the price in the place of the cart button, which only shows at
 -- home. It is a button that opens the biomes panel, where the biome is bought; it pops in when the
--- barrier is near and pulses while it shows.
+-- barrier is near. It pulses while the player can open the biome; when not, it is gray and says how many
+-- coins are missing or which biome goes before.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -27,12 +29,14 @@ type ClientContext = ClientContext.ClientContext
 
 local NAME = "BarrierHint"
 local ICON = "Lock"
-local THEME = "yellow"
+-- What the player can open and what not yet, which still answers a press.
+local THEME, OFF_THEME = "yellow", "gray"
+local TEXTS = Copy.Hud.Barrier
 local PLACE = Theme.Cart
 local TIMING = Theme.Motion
 
--- A barrier: the biome behind it and the z of the face a player walks up to.
-type Gate = { read biome: string, read face: number }
+-- A barrier: the biome behind it, the one that goes before and the z of the face a player walks up to.
+type Gate = { read biome: string, read previous: string, read face: number }
 
 -- What the screen changes after it is built, and the biome it shows.
 type View = {
@@ -47,22 +51,27 @@ type View = {
 	stopPulse: (() -> ())?,
 }
 
+-- What the hint says of a closed biome, and whether the player can open it now.
+type Offer = { read biome: string, read text: string, read ready: boolean }
+
 local BarrierHint = {}
 
 -- The barrier of every biome but the first, which has none.
 local function gates(): { Gate }
-	local found = {}
-	for index, biome in WorldLayout.biomes() do
+	local found: { Gate } = {}
+	local biomes = WorldLayout.biomes()
+	for index, biome in biomes do
 		if index > 1 then
 			local gate = WorldLayout.gate(biome)
-			table.insert(found, { biome = biome, face = gate.center.z + gate.size.z / 2 })
+			local face = gate.center.z + gate.size.z / 2
+			table.insert(found, { biome = biome, previous = biomes[index - 1], face = face })
 		end
 	end
 	return found
 end
 
--- The closed biome whose barrier the character is within HintDistance of, or nil.
-local function closedNear(ctx: ClientContext, all: { Gate }): string?
+-- The barrier of a closed biome the character is within HintDistance of, or nil.
+local function closedNear(ctx: ClientContext, all: { Gate }): Gate?
 	local here = OwnPlot.standing(ctx)
 	if here == nil then
 		return nil
@@ -72,7 +81,7 @@ local function closedNear(ctx: ClientContext, all: { Gate }): string?
 			math.abs(here.z - gate.face) <= PLACE.HintDistance
 			and not ctx.BiomeControls.isOpen(gate.biome)
 		then
-			return gate.biome
+			return gate
 		end
 	end
 	return nil
@@ -129,18 +138,38 @@ local function arrange(view: View, layer: Instance, compact: boolean, top: numbe
 	view.root.Position = UDim2.new(0.5, 0, 0, top)
 end
 
--- Shows the price of `biome`, or hides the hint.
-local function show(view: View, biome: string?)
-	if biome then
-		local price = Format.thousands(BiomePrices[biome])
-		view.button.setText(if view.tile then price else `Unlock {biome} for {price} coins`)
+-- What the hint says at `gate`, whole or, folded to a `tile`, in a word or a price.
+local function offerOf(ctx: ClientContext, gate: Gate, tile: boolean): Offer
+	local biome = gate.biome
+	local price = BiomePrices[biome]
+	local missing = price - ctx.EconomyControls.coins()
+	if not ctx.BiomeControls.isOpen(gate.previous) then
+		local text = if tile then TEXTS.Tile else string.format(TEXTS.Previous, gate.previous)
+		return { biome = biome, text = text, ready = false }
+	elseif tile then
+		return { biome = biome, text = Format.thousands(price), ready = missing <= 0 }
+	elseif missing > 0 then
+		-- Never fewer than what is missing: Format cuts the part of a coin.
+		local text = string.format(TEXTS.Poor, biome, Format.thousands(math.ceil(missing)))
+		return { biome = biome, text = text, ready = false }
 	end
+	local text = string.format(TEXTS.Ready, biome, Format.thousands(price))
+	return { biome = biome, text = text, ready = true }
+end
+
+-- Shows `offer`, or hides the hint.
+local function show(view: View, offer: Offer?)
+	if offer then
+		view.button.setText(offer.text)
+		view.button.setTheme(if offer.ready then THEME else OFF_THEME)
+	end
+	Pulse.toggle(view, view.pulse, offer ~= nil and offer.ready)
+	local biome = if offer then offer.biome else nil
 	if biome == view.biome then
 		return
 	end
 	view.biome = biome
 	view.root.Visible = biome ~= nil
-	Pulse.toggle(view, view.pulse, biome ~= nil)
 	if biome then
 		view.pop.Scale = TIMING.Toast.InScale
 		view.popIn:Play()
@@ -160,9 +189,11 @@ function BarrierHint.build(parent: Instance, ctx: ClientContext): ClientContext.
 		local compact = HudLayout.isCompact(parent)
 		arrange(view, parent, compact, HudLayout.underCart(ctx, compact))
 		view.root.Parent = if compact then edge else parent
-		show(view, closedNear(ctx, all))
+		local gate = closedNear(ctx, all)
+		show(view, if gate then offerOf(ctx, gate, compact) else nil)
 	end
 	trove:Connect(ctx.BiomeControls.Changed, look)
+	trove:Connect(ctx.EconomyControls.CoinsChanged, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
 	trove:Connect(ctx.CartControls.Changed, look)
 	local clock, frame = ctx.deps.clock, ctx.deps.frame

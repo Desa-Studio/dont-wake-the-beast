@@ -1,5 +1,6 @@
 --!strict
--- Hud: the states of the HUD that Layouts checks. R001-T116 fills it.
+-- Hud: the states of the HUD that Layouts checks: what the player sees at each moment of a trip. Those of
+-- one step with several faces are in HudMoments.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -91,6 +92,9 @@ local HUD: { Steps.State } = {
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.wild
 			local legendary = { species = "meadow_legendary", biome = "Meadow" }
+			-- Only one that appears while the player is in the game is news.
+			Steps.push(harness, { pen = {} })
+			ClientHarness.check(harness)
 			Steps.push(harness, Steps.trip(1, { legendary = legendary }))
 		end,
 	},

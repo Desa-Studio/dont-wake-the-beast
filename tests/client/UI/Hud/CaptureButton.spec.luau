@@ -273,7 +273,7 @@ describe("CaptureButton and a beast of a closed biome", function()
 end)
 
 describe("CaptureButton and a beast on guard", function()
-	it("shows It noticed you! Wait a moment. for noticed", function()
+	it("says it was for running, for noticed", function()
 		beastInReach()
 		harness.answers.CaptureFinish = function()
 			return { ok = false, code = "noticed" }
@@ -282,7 +282,7 @@ describe("CaptureButton and a beast on guard", function()
 		ctx.Carry.beginCapture()
 		ClientHarness.advance(harness, HOLD)
 
-		expect(toasted("It noticed you! Wait a moment.")).toBe(true)
+		expect(toasted("It heard you! Walk, don't run.")).toBe(true)
 	end)
 end)
 

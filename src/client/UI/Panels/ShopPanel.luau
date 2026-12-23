@@ -15,6 +15,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
+local Refusal = require(script.Parent.Parent.Refusal)
 local Theme = require(script.Parent.Parent.Theme)
 local PanelWindow = require(script.Parent.PanelWindow)
 local ShopRows = require(script.Parent.ShopRows)
@@ -39,21 +40,7 @@ local GROUPS: { Group } = {
 	{ name = "Helpers", keys = { "CalmRefill", "InstantRepair" } },
 }
 table.freeze(GROUPS)
--- What the player reads when the server refuses a purchase, by the code of the refusal; any other
--- code reads as FAILED. SILENT is the code of a window that closed: its button went with it.
-local REFUSALS: { [string]: string } = {
-	coming_soon = "Coming soon!",
-	busy = "Finish your other purchase first.",
-	needs_previous = "Get the step before it first.",
-	already_owned = "You already have it!",
-	cart_fine = "Your cart is fine.",
-	calm_full = "Your Calm is already full.",
-	not_ready = "Still loading. Try again.",
-	rate_limited = "Slow down! Try again.",
-	in_progress = "Slow down! Try again.",
-}
-table.freeze(REFUSALS)
-local FAILED = "Something went wrong. Try again."
+-- The code of a window that closed: its button went with it, so nobody reads why.
 local SILENT = "no_window"
 
 local ShopPanel = {}
@@ -126,7 +113,7 @@ local function explain(ctx: ClientContext, trove: Packages.Trove)
 	end)
 	trove:Connect(ctx.ShopControls.Refused, function(code: string)
 		if code ~= SILENT then
-			Toast.show(REFUSALS[code] or FAILED, "bad")
+			Toast.show(Refusal.text("Shop", code), "bad")
 		end
 	end)
 end

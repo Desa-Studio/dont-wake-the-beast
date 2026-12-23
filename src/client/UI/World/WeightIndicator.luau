@@ -21,6 +21,7 @@ local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
+local HudPieces = require(script.Parent.Parent.Hud.HudPieces)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
@@ -36,8 +37,13 @@ local MARK = Theme.Sizes.WeightMark
 -- The Speed of a new player, while the server has sent none or sent one that is not a number.
 local NEW_PLAYER_SPEED = 0
 
--- What a beast gets: its mark, and how far from the player it counts as.
-type Marked = { read beast: NearBeast, read indicator: Indicator, read away: number }
+-- What a beast gets: its mark, how far from the player it counts as, and whether its mark shows now.
+type Marked = {
+	read beast: NearBeast,
+	read indicator: Indicator,
+	read away: number,
+	read shows: boolean,
+}
 
 local WeightIndicator = {}
 
@@ -133,6 +139,7 @@ local function markedOf(
 				beast = beast,
 				indicator = HaulRules.mark(haul, find),
 				away = if shown[beast.id] then away - MARK.KeepStuds else away,
+				shows = shown[beast.id] == true,
 			})
 		end
 	end
@@ -142,19 +149,27 @@ local function markedOf(
 	return marked
 end
 
--- Those of `marked` whose marks, at `factor` times their size, show whole: in front of the camera and
--- clear of every nearer one.
-local function clearOf(ctx: ClientContext, marked: { Marked }, factor: number): { Marked }
+-- Those of `marked` whose marks, at `factor` times their size, show whole: in front of the camera,
+-- clear of every nearer one and not under a button, a bar or a counter of `hud`. One that does not
+-- show yet also needs a gap around it: walking along the edge does not have it come and go.
+local function clearOf(
+	ctx: ClientContext,
+	marked: { Marked },
+	factor: number,
+	hud: Instance
+): { Marked }
 	local toScreen = ctx.deps.toScreen
-	if toScreen == nil then
+	if toScreen == nil or #marked == 0 then
 		return marked
 	end
-	local room = MARK.Size * factor + Vector2.one * MARK.Gap
+	local size = MARK.Size * factor
+	local pieces = HudPieces.places(hud)
 	local shown: { Marked }, places: { Vector2 } = {}, {}
 	for _, one in marked do
 		local lift = Vector3.new(0, WeightMark.liftOf(one.beast), 0)
 		local at = toScreen(one.beast.position + lift)
-		local isClear = at ~= nil
+		local room = if one.shows then size else size + Vector2.one * MARK.Gap
+		local isClear = at ~= nil and not HudPieces.covers(pieces, at, room)
 		for _, place in places do
 			local off = if at then (at - place):Abs() else Vector2.zero
 			isClear = isClear and (off.X >= room.X or off.Y >= room.Y)
@@ -230,7 +245,7 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
 		local haul = if hasRoom(ctx) then haulOf(ctx) else nil
 		local marked = if haul then markedOf(ctx, haul, shownOf(all)) else {}
-		showAll(marks, clearOf(ctx, marked, factor), factor)
+		showAll(marks, clearOf(ctx, marked, factor, parent), factor)
 	end
 	local frame = ctx.deps.frame
 	if frame and ctx.deps.guiRoot then

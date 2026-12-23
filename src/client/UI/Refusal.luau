@@ -6,12 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 
 local FAILED = "Something went wrong. Try again."
--- What NetRouter answers to whoever asks too often, whatever they ask.
-local COMMON: { [string]: string } = {
-	rate_limited = "Slow down! Try again.",
-	in_progress = "Slow down! Try again.",
-}
-table.freeze(COMMON)
+local COMMON = Copy.Refusals.Common
 
 local Refusal = {}
 

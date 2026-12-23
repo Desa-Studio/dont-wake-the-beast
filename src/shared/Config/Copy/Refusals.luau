@@ -3,6 +3,25 @@
 -- of the refusal (Infra/Net/RefusalCodes). UI/Refusal has the words for a code that is not here.
 
 local Refusals: { [string]: { [string]: string } } = {
+	-- A capture. `locked` is for a beast whose biome this client does not know.
+	Capture = {
+		not_available = "Someone else caught it!",
+		locked = "Unlock its biome first!",
+		too_far = "Get closer to it!",
+		no_room = "No room left! Take them home first.",
+		vanished = "It vanished!",
+		noticed = "It heard you! Walk, don't run.",
+		lost_it = "It got away from you!",
+		no_capture = "It got away from you!",
+		too_soon = "Hold it a little longer!",
+	},
+	Calm = {
+		not_available = "Nobody to calm here.",
+		busy = "One Calm at a time!",
+		no_charges = "Out of Calm! Go home to refill it.",
+		nothing_to_calm = "Everyone's asleep already!",
+		too_far = "Get closer to help!",
+	},
 	-- A sale or an upgrade.
 	Economy = {
 		no_coins = "Not enough coins!",
@@ -33,16 +52,32 @@ local Refusals: { [string]: { [string]: string } } = {
 	},
 	Biomes = {
 		already_open = "Already open!",
-		needs_previous = "Unlock Swamp first.",
+		needs_previous = "Unlock the biome before it first.",
 		not_available = "Coming soon!",
 		no_coins = "Not enough coins!",
 		not_ready = "Still loading. Try again.",
 	},
 	-- The reward of a biome.
 	Collection = {
-		incomplete = "Catch all four species first!",
+		incomplete = "Catch every beast there first!",
 		already_claimed = "You already got this reward.",
 		not_ready = "Still loading. Try again.",
+	},
+	-- What is paid with Robux. The button of a window that closed went with it.
+	Shop = {
+		coming_soon = "Coming soon!",
+		busy = "Finish your other purchase first.",
+		needs_previous = "Get the step before it first.",
+		already_owned = "You already have it!",
+		cart_fine = "Your cart is fine.",
+		calm_full = "Your Calm is already full.",
+		no_window = "Too late this time!",
+	},
+	-- What anything can answer, for a group without words of its own.
+	Common = {
+		not_ready = "Still loading. Try again.",
+		rate_limited = "Slow down! Try again.",
+		in_progress = "Slow down! Try again.",
 	},
 }
 for _, texts in Refusals do

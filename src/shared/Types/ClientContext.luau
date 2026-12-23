@@ -52,7 +52,8 @@ export type ClientDeps = {
 	read ownPosition: (() -> Vector3?)?,
 	-- Where the camera is, or nil while there is none.
 	read cameraPosition: (() -> Vector3?)?,
-	-- Where a point of the world is on the screen, in real px, or nil behind the camera.
+	-- Where a point of the world is on the screen, in real px as the AbsolutePosition of a GuiObject, or
+	-- nil behind the camera.
 	read toScreen: ((point: Vector3) -> Vector2?)?,
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
@@ -213,8 +214,8 @@ export type CarryController = ClientModule & {
 	read CapturableChanged: Signal<boolean>,
 	-- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 	read CaptureProgress: Signal<number>,
-	-- Fires with the code of the server's refusal when a capture is refused.
-	read CaptureRefused: Signal<string>,
+	-- Fires with why a capture is refused, a code of the server, and the beast.
+	read CaptureRefused: Signal<string, string>,
 }
 
 -- What the trip HUD reads and asks for: the cargo, the Calm, Sprint and whom to help.

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -16,6 +17,7 @@ local Theme = require(script.Parent.Parent.Theme)
 
 type Indicator = MovementRules.Indicator
 
+local TEXTS = Copy.Hud.Marks
 local MARK = Theme.Sizes.WeightMark
 local COLORS = Theme.Colors
 local TIMING = Theme.Motion
@@ -24,9 +26,9 @@ local TIMING = Theme.Motion
 type Look = { read icon: string, read text: string, read colors: ColorSequence }
 
 local LOOKS: { [Indicator]: Look } = {
-	reach = table.freeze({ icon = "Reach", text = "Easy", colors = COLORS.Marks.reach }),
-	tight = table.freeze({ icon = "Tight", text = "Risky", colors = COLORS.Marks.tight }),
-	heavy = table.freeze({ icon = "Heavy", text = "Too heavy", colors = COLORS.Marks.heavy }),
+	reach = table.freeze({ icon = "Reach", text = TEXTS.reach, colors = COLORS.Marks.reach }),
+	tight = table.freeze({ icon = "Tight", text = TEXTS.tight, colors = COLORS.Marks.tight }),
+	heavy = table.freeze({ icon = "Heavy", text = TEXTS.heavy, colors = COLORS.Marks.heavy }),
 }
 table.freeze(LOOKS)
 
