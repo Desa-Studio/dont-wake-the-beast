@@ -35,14 +35,15 @@ function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 	local scale, amount = CoinsCounter.pill(root, ICON, "SpeedIcon", trove)
 	local progress = ctx.ProgressControls
 	local serverTime, frame = ctx.deps.serverTime, ctx.deps.frame
-	local function show()
-		local now = if serverTime then serverTime() else 0
-		amount.setText(Format.thousands(progress.speedAt(now)))
-	end
 	-- What training holds: the pulse of the icon and the frames the number follows.
 	-- The server restarts the training every tick; only its start and its end change that.
 	local training = trove:Extend()
 	local following = false
+	local function show()
+		local now = if serverTime then serverTime() else 0
+		local write = if following then amount.setLive else amount.setText
+		write(Format.thousands(progress.speedAt(now)))
+	end
 	local function follow(current: Progress.Training?)
 		local follows = current ~= nil and serverTime ~= nil and frame ~= nil
 		if follows ~= following then

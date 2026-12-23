@@ -2,7 +2,7 @@
 -- ShopRows: what the list of the shop panel is made of: the ribbon that names a group, with a note
 -- at its right, and one row per thing on sale: its picture with rays turning behind the icon, its
 -- name, what it does and the button that buys it. A check over the picture marks what the player
--- has, a padlock the step that waits for another one.
+-- has, a padlock what they cannot use yet. SpeedRow builds the row of the Speed ladder on it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -27,16 +27,14 @@ local CENTER = Vector2.new(0.5, 0.5)
 local LEFT = ROW.Picture + 3 * GAP
 
 -- What a row offers: nothing to press ("off"), a purchase Roblox has to confirm, what the player has,
--- the step after one they lack, a pretend purchase of a trial server, or a real one.
+-- what needs something they lack, a pretend purchase of a trial server, or a real one.
 export type Look = "off" | "confirming" | "owned" | "locked" | "test" | "sale"
 
 export type Offer = {
 	read look: Look,
 	read text: string,
 	-- What the player has to know now, under what the row does.
-	read note: string?,
-	-- The step of the ladder the player is on.
-	read current: boolean?,
+	note: string?,
 	-- Whether the server still has to answer the press: the button is off and keeps the focus.
 	read waiting: boolean?,
 	-- The step to buy now, which pulses.
@@ -54,16 +52,30 @@ export type Props = {
 	-- A key of Theme.Shop.Scenes.
 	read group: string,
 	read order: number,
+	-- How much taller the card is than a row, for what its builder puts at the bottom; 0 when absent.
+	read foot: number?,
 	read onBuy: () -> (),
 }
 
 export type Handle = {
+	read card: Frame,
 	read update: (offer: Offer) -> (),
+	read setName: (text: string) -> (),
 	read setEffect: (text: string) -> (),
+	-- Shows another icon, a key of Assets.Icons.
+	read setIcon: (name: string) -> (),
+	-- Has the picture spring, as when the player gets what the row sells.
+	read pop: () -> (),
 }
 
 -- What `update` changes in the picture of a row.
-type Picture = { shade: Frame, lock: Frame, check: Frame, pop: UIScale, popIn: Tween }
+type Picture = {
+	shade: Frame,
+	lock: Frame,
+	check: Frame,
+	setIcon: (name: string) -> (),
+	pop: () -> (),
+}
 
 local ShopRows = {}
 
@@ -103,23 +115,25 @@ function ShopRows.ribbon(
 end
 
 -- The card of a row: dark glass with studs and a light inner line, like those of the other panels.
--- Returns it with the outline that marks the step the player is on.
+-- Returns it with what holds the row: the card itself or, over a foot, the top of it.
 local function buildCard(list: Instance, props: Props, trove: Packages.Trove): (Frame, Frame)
 	local card: Frame = trove:Add(Layers.frame(`{props.key}Row`, nil))
 	card.LayoutOrder = props.order
-	card.Size = UDim2.new(1, 0, 0, ROW.Height)
+	card.Size = UDim2.new(1, 0, 0, ROW.Height + (props.foot or 0))
 	card.BackgroundTransparency = SIZES.Slot.Fade
 	card.BackgroundColor3 = COLORS.Slot
 	Layers.corner(card, SIZES.Window.Corner)
 	Layers.stroke(card, COLORS.SlotStroke, SIZES.Outline)
 	Layers.studs(card, true)
 	Layers.line(card, SIZES.Outline, COLORS.SlotLine, SIZES.Slot.LineFade)
-	local current = Layers.frame("Current", card)
-	current.Visible = false
-	Layers.corner(current, SIZES.Window.Corner)
-	Layers.stroke(current, COLORS.Highlight, ROW.Current)
 	card.Parent = list
-	return card, current
+	if props.foot == nil then
+		return card, card
+	end
+	local top = Layers.frame("Top", card)
+	top.Size = UDim2.new(1, 0, 0, ROW.Height)
+	top.ZIndex = Layers.Z.Text
+	return card, top
 end
 
 -- Rays that turn behind the icon of `picture`, inside its edges.
@@ -153,6 +167,16 @@ local function buildBadge(picture: Frame, name: string, trove: Packages.Trove): 
 	return badge.instance
 end
 
+-- Puts the icon `name` in the middle of `picture`, owned by `trove`.
+local function buildIcon(picture: Frame, name: string, trove: Packages.Trove)
+	local icon = Icon.new(picture, { name = name, size = ROW.Icon })
+	Layers.own(trove, icon)
+	icon.instance.AnchorPoint = CENTER
+	icon.instance.Position = UDim2.fromScale(0.5, 0.5)
+	icon.instance.Rotation = SIZES.WindowIcon.Tilt / 2
+	icon.instance.ZIndex = Layers.Z.Line
+end
+
 -- The picture at the left of the card: the colors of its group under studs, rays and the icon.
 local function buildPicture(card: Frame, props: Props, trove: Packages.Trove): Picture
 	local picture = Layers.frame("Picture", card)
@@ -166,12 +190,8 @@ local function buildPicture(card: Frame, props: Props, trove: Packages.Trove): P
 	Layers.studs(picture, true)
 	buildRays(picture, trove)
 	Layers.line(picture, SIZES.Slot.Inset / 2, COLORS.White, SIZES.Bevel.Fade)
-	local icon = Icon.new(picture, { name = props.icon, size = ROW.Icon })
-	Layers.own(trove, icon)
-	icon.instance.AnchorPoint = CENTER
-	icon.instance.Position = UDim2.fromScale(0.5, 0.5)
-	icon.instance.Rotation = SIZES.WindowIcon.Tilt / 2
-	icon.instance.ZIndex = Layers.Z.Line
+	local shown, iconTrove = props.icon, trove:Extend()
+	buildIcon(picture, shown, iconTrove)
 	local shade = Layers.frame("Shade", picture)
 	shade.BackgroundTransparency = ROW.Shade
 	shade.BackgroundColor3 = COLORS.Black
@@ -180,17 +200,31 @@ local function buildPicture(card: Frame, props: Props, trove: Packages.Trove): P
 	Layers.corner(shade, SIZES.Bar.Corner)
 	local pop = Instance.new("UIScale")
 	pop.Parent = picture
+	local popIn: Tween = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 }))
 	return {
 		shade = shade,
 		lock = buildBadge(picture, "Lock", trove),
 		check = buildBadge(picture, "Check", trove),
-		pop = pop,
-		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
+		setIcon = function(name: string)
+			if name ~= shown then
+				shown = name
+				iconTrove:Clean()
+				buildIcon(picture, name, iconTrove)
+			end
+		end,
+		pop = function()
+			pop.Scale = TIMING.Toast.InScale
+			popIn:Play()
+		end,
 	}
 end
 
 -- What writes the words of a row that change.
-type Words = { setEffect: (text: string) -> (), setNote: (text: string?) -> () }
+type Words = {
+	setName: (text: string) -> (),
+	setEffect: (text: string) -> (),
+	setNote: (text: string?) -> (),
+}
 
 -- The name over what it does, in the middle of the card, and a note under both, for which they come
 -- closer while there is one: the row keeps its height, so nothing moves under a finger.
@@ -230,6 +264,7 @@ local function buildWords(card: Frame, props: Props, trove: Packages.Trove): Wor
 	end
 	arrange(false)
 	return {
+		setName = name.setText,
 		setEffect = effect.setText,
 		setNote = function(text: string?)
 			note.setText(text or "")
@@ -307,24 +342,26 @@ end
 
 -- Builds the row in `list`, owned by `trove`, and returns its handle.
 function ShopRows.new(list: Instance, props: Props, trove: Packages.Trove): Handle
-	local card, current = buildCard(list, props, trove)
-	local picture = buildPicture(card, props, trove)
-	local words = buildWords(card, props, trove)
-	local offerAt = buildAction(card, props, trove)
+	local card, top = buildCard(list, props, trove)
+	local picture = buildPicture(top, props, trove)
+	local words = buildWords(top, props, trove)
+	local offerAt = buildAction(top, props, trove)
 	local last: Look? = nil
 	return table.freeze({
+		card = card,
+		setName = words.setName,
 		setEffect = words.setEffect,
+		setIcon = picture.setIcon,
+		pop = picture.pop,
 		update = function(offer: Offer)
 			local owned, locked = offer.look == "owned", offer.look == "locked"
-			current.Visible = offer.current == true
 			picture.shade.Visible, picture.lock.Visible = locked, locked
 			picture.check.Visible = owned
 			words.setNote(offer.note)
 			offerAt(offer)
 			-- What was on sale, or paid, and is now the player's springs.
 			if owned and (last == "sale" or last == "test" or last == "confirming") then
-				picture.pop.Scale = TIMING.Toast.InScale
-				picture.popIn:Play()
+				picture.pop()
 			end
 			last = offer.look
 		end,

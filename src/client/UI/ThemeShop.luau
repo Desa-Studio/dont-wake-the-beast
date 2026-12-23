@@ -43,8 +43,19 @@ return frozen({
 		Rays = 1.6,
 		RaysFade = 0.55,
 		Shade = 0.45,
-		-- The outline of the step of the ladder the player is on.
-		Current = 3,
+	}),
+	-- The steps of the Speed ladder at the bottom of its row, one cell each: those the player has are lit
+	-- and the one to buy has an outline. `Top` px of the card stay over them and `Bottom` px under them.
+	Track = frozen({
+		Top = 4,
+		Height = 28,
+		Bottom = 10,
+		Gap = 6,
+		Corner = 6,
+		Stroke = 2,
+		Next = 3,
+		-- The number of a step the player lacks.
+		Off = scene(0x9FB3D1, 0x7489AB),
 	}),
 	Scenes = SCENES,
 	-- The gray cards that stand for the rows until the server sends the shop.

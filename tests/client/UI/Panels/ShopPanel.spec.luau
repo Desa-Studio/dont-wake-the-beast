@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
@@ -24,11 +25,10 @@ local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 -- The sign of the Robux, which Roblox draws in any font.
 local ROBUX = utf8.char(0xE002)
 -- What exists in Roblox in these tests, and its price; CoinsMedium is for sale without an id.
-local IDS: { [string]: number } =
-	{ SpeedX2 = 101, SpeedX4 = 102, SpeedX8 = 103, CoinsSmall = 104, DoubleCoins = 201 }
+local IDS: { [string]: number } = { SpeedX2 = 101, CoinsSmall = 104, DoubleCoins = 201 }
 table.freeze(IDS)
-local PRICES = table.freeze({ [101] = 99, [102] = 1249, [104] = 49, [201] = 299 })
-local ON_SALE = { "SpeedX2", "SpeedX4", "SpeedX8", "CoinsSmall", "CoinsMedium", "DoubleCoins" }
+local PRICES = table.freeze({ [101] = 99, [104] = 49, [201] = 299 })
+local ON_SALE = { "SpeedX2", "CoinsSmall", "CoinsMedium", "DoubleCoins" }
 
 jest.mock(ReplicatedStorage.Shared.Config.Shop, function()
 	return ShopSteps.configWith(IDS)
@@ -82,10 +82,12 @@ end
 local function keys(): { string }
 	local found = {}
 	for _, key in Shop.ProductKeys do
-		if key ~= "SecondChance" then
+		if key ~= "SecondChance" and ShopRules.stepOf(key) == nil then
 			table.insert(found, key :: string)
 		end
 	end
+	-- One row for the whole ladder.
+	table.insert(found, "Speed")
 	table.insert(found, "DoubleCoins")
 	table.insert(found, "AutoCollect")
 	return found
@@ -101,8 +103,8 @@ describe("ShopPanel before anything is for sale", function()
 			tap(key)
 		end
 		expect(harness.sent).toEqual({})
-		expect(Probe.shows(row("SpeedX2"), "x2 Speed")).toBe(true)
-		expect(Probe.shows(row("SpeedX2"), "Train 2x faster, forever")).toBe(true)
+		expect(Probe.shows(row("Speed"), "x2 Speed")).toBe(true)
+		expect(Probe.shows(row("Speed"), "Train 2x faster, forever")).toBe(true)
 	end)
 
 	it("has no row for the Second Chance, which is offered in its window", function()
@@ -111,25 +113,6 @@ describe("ShopPanel before anything is for sale", function()
 end)
 
 describe("ShopPanel on sale", function()
-	it("offers only the next step of the ladder", function()
-		ShopSteps.push(harness, { step = 1, forSale = ON_SALE })
-
-		expect(Probe.buttonText(row("SpeedX2"), "BuyButton")).toBe("Owned")
-		expect(hasBadge("SpeedX2", "Check")).toBe(true)
-		expect(Probe.buttonText(row("SpeedX4"), "BuyButton")).toBe(`{ROBUX} 1,249`)
-		expect(hasBadge("SpeedX4", "Lock")).toBe(false)
-		expect(Probe.buttonText(row("SpeedX8"), "BuyButton")).toBe("Get x4 first")
-		expect(hasBadge("SpeedX8", "Lock")).toBe(true)
-		-- Not for sale goes before the ladder.
-		expect(Probe.buttonText(row("SpeedX16"), "BuyButton")).toBe("Coming soon")
-		for _, key in { "SpeedX2", "SpeedX4", "SpeedX8", "SpeedX16" } do
-			expect(Probe.isEnabled(row(key), "BuyButton")).toBe(key == "SpeedX4")
-			tap(key)
-		end
-		expect(ClientHarness.sentNames(harness)).toEqual({ "BuyProduct" })
-		expect(harness.sent[1].args).toEqual({ key = "SpeedX4" })
-	end)
-
 	it("shows an owned pass as active", function()
 		ShopSteps.push(harness, { passes = { "DoubleCoins" }, forSale = ON_SALE })
 
@@ -175,16 +158,16 @@ describe("ShopPanel buying", function()
 		end
 		ShopSteps.push(harness, { forSale = ON_SALE })
 
-		tap("SpeedX2")
-		tap("SpeedX2")
-		expect(Probe.buttonText(row("SpeedX2"), "BuyButton")).toBe("Opening…")
+		tap("Speed")
+		tap("Speed")
+		expect(Probe.buttonText(row("Speed"), "BuyButton")).toBe("Opening…")
 		expect(Probe.buttonText(row("CoinsSmall"), "BuyButton")).toBe(`{ROBUX} 49`)
 		ctx.PanelControls.close()
 		released = true
 		task.wait(0.1)
 
 		expect(#harness.sent).toBe(1)
-		expect(Probe.buttonText(row("SpeedX2"), "BuyButton")).toBe(`{ROBUX} 99`)
+		expect(Probe.buttonText(row("Speed"), "BuyButton")).toBe(`{ROBUX} 99`)
 	end)
 end)
 

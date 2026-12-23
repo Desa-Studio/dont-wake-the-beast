@@ -1,6 +1,6 @@
 --!strict
--- ShopPanel: the shop: the Speed ladder, the passes, the coins and the helpers, one row each with
--- what it does and what it costs (decision D85). A tap asks the server, which opens the prompt of
+-- ShopPanel: the shop: the Speed ladder, all of it in one row (decision D139), the passes, the coins
+-- and the helpers, one row each with what it does and what it costs (decision D85). A tap asks the server, which opens the prompt of
 -- Roblox; nothing here is a purchase. It also tells the player, with the panel open or closed, what
 -- they got, that a pass started to work and why a purchase was refused. The Second Chance has no row:
 -- it is offered in its window.
@@ -22,6 +22,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local PanelStates = require(script.Parent.PanelStates)
 local PanelWindow = require(script.Parent.PanelWindow)
 local ShopRows = require(script.Parent.ShopRows)
+local SpeedRow = require(script.Parent.SpeedRow)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -30,10 +31,11 @@ local PANEL: ClientContext.PanelName = "Shop"
 local TEXTS = Copy.Panels.Shop
 -- The helper that is of no use without a cart.
 local REPAIR: Shop.ProductKey = "InstantRepair"
--- What the panel sells, by group, from top to bottom.
+-- The first group, whose one row sells the next step of the ladder.
+local SPEED = "Speed"
+-- What the panel sells under it, by group, from top to bottom.
 type Group = { read name: string, read keys: { string } }
 local GROUPS: { Group } = {
-	{ name = "Speed", keys = { "SpeedX2", "SpeedX4", "SpeedX8", "SpeedX16" } },
 	{ name = "Passes", keys = Shop.PassKeys :: { string } },
 	{ name = "Coins", keys = { "CoinsSmall", "CoinsMedium", "CoinsLarge" } },
 	{ name = "Helpers", keys = { "CalmRefill", "InstantRepair" } },
@@ -41,6 +43,9 @@ local GROUPS: { Group } = {
 table.freeze(GROUPS)
 -- The code of a window that closed: its button went with it, so nobody reads why.
 local SILENT = "no_window"
+
+-- The steps of the Speed ladder that were paid and wait for the one before.
+type PaidSteps = { [number]: true }
 
 local ShopPanel = {}
 
@@ -50,12 +55,10 @@ local function itemOf(key: string): ShopConfig.Product?
 end
 
 -- What the row of `key` offers a player the server already told about: the first of these that holds.
+-- A step of the Speed ladder is always the next one.
 local function offerOf(ctx: ClientContext, key: string): ShopRows.Offer
 	local controls = ctx.ShopControls
-	local view, step = controls.view(), ShopRules.stepOf(key)
-	if step and step <= view.step then
-		return { look = "owned", text = TEXTS.Owned, current = step == view.step }
-	end
+	local view = controls.view()
 	if table.find(view.passes, key) then
 		return { look = "owned", text = TEXTS.Active }
 	end
@@ -69,13 +72,10 @@ local function offerOf(ctx: ClientContext, key: string): ShopRows.Offer
 	if view.unread and table.find(view.unread, key) then
 		return { look = "off", text = Copy.Panels.Loading }
 	end
-	if step and not ShopRules.canBuyStep(view.step, step) then
-		return { look = "locked", text = string.format(TEXTS.StepFirst, Treadmill.Ladder[step]) }
-	end
 	if key == REPAIR and ctx.CartControls.view() == nil then
 		return { look = "locked", text = TEXTS.NeedsCart }
 	end
-	local calls, isTest = step ~= nil, controls.isTest(key)
+	local calls, isTest = ShopRules.stepOf(key) ~= nil, controls.isTest(key)
 	if controls.isAsking(key) then
 		return { look = if isTest then "test" else "sale", text = TEXTS.Opening, waiting = true }
 	end
@@ -86,6 +86,23 @@ local function offerOf(ctx: ClientContext, key: string): ShopRows.Offer
 	local text = if price then `{Theme.Shop.Robux} {Format.thousands(price)}` else TEXTS.Buy
 	local note = if controls.isPriceLate(key) then TEXTS.LateNote else nil
 	return { look = "sale", text = text, note = note, calls = calls }
+end
+
+-- What the row of the Speed ladder offers a player on `step`, and says under it when a later step is in
+-- `paid`: it cannot arrive before the one on sale.
+local function speedOfferOf(ctx: ClientContext, step: number, paid: PaidSteps): ShopRows.Offer
+	local key = ShopRules.keyOf(step + 1)
+	if key == nil then
+		return { look = "owned", text = TEXTS.Max }
+	end
+	local offer = offerOf(ctx, key)
+	for later = step + 2, #Treadmill.Ladder - 1 do
+		if paid[later] then
+			offer.note = string.format(TEXTS.StepPaid, ShopRules.speedMultiplier(later))
+			break
+		end
+	end
+	return offer
 end
 
 -- What the player reads about something they paid for.
@@ -150,19 +167,31 @@ type Notes = { [string]: (text: string) -> () }
 
 -- What `refresh` writes again: the rows, the notes that change and whether the shop came.
 type View = {
+	speed: SpeedRow.Handle,
 	rows: Rows,
-	setSoon: (text: string) -> (),
+	setSpeedNote: (text: string) -> (),
 	setSaved: (text: string) -> (),
 	setLoaded: (isLoaded: boolean) -> (),
 }
 
 -- Builds every group with its rows in `list`.
-local function buildList(list: Instance, ctx: ClientContext, trove: Packages.Trove): (Rows, Notes)
+local function buildList(
+	list: Instance,
+	ctx: ClientContext,
+	trove: Packages.Trove
+): (Rows, Notes, SpeedRow.Handle)
 	local rows: Rows, notes: Notes = {}, {}
-	local order = 0
 	-- One guard for every row: two presses this close are a double tap, also when the second one falls on
 	-- the row beside the first.
 	local buy = PanelWindow.once(ctx.deps.clock or os.clock, ctx.ShopControls.buy)
+	notes[SPEED] = ShopRows.ribbon(list, SPEED, 1, trove)
+	local speed = SpeedRow.new(list, 2, function()
+		local key = ShopRules.keyOf(ctx.ShopControls.view().step + 1)
+		if key then
+			buy(key)
+		end
+	end, trove)
+	local order = 2
 	for _, group in GROUPS do
 		order += 1
 		notes[group.name] = ShopRows.ribbon(list, group.name, order, trove)
@@ -186,7 +215,7 @@ local function buildList(list: Instance, ctx: ClientContext, trove: Packages.Tro
 			end
 		end
 	end
-	return rows, notes
+	return rows, notes, speed
 end
 
 -- The groups with their rows, in the body of the window, and what waits for the shop in their place.
@@ -194,19 +223,29 @@ local function buildView(body: Frame, ctx: ClientContext, trove: Packages.Trove)
 	local content = Layers.frame("Content", body)
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, Theme.Panels.Gap)
-	local rows, notes = buildList(PanelWindow.scroller(content, "Rows", layout), ctx, trove)
+	local rows, notes, speed = buildList(PanelWindow.scroller(content, "Rows", layout), ctx, trove)
 	notes.Coins(TEXTS.CoinsNote)
 	return {
+		speed = speed,
 		rows = rows,
-		-- The first ribbon, which shows without scrolling.
-		setSoon = notes.Speed,
+		setSpeedNote = notes[SPEED],
 		setSaved = notes.Helpers,
 		setLoaded = PanelStates.waiting(body, content, Theme.Shop.Waiting, trove),
 	}
 end
 
+-- What the ribbon of the Speed says, the first one, which shows without scrolling: that nothing is for
+-- sale yet or, from the first step on, what the player trains at.
+local function speedNoteOf(shop: Shop.ShopView): string
+	if #shop.forSale == 0 then
+		return TEXTS.SoonNote
+	end
+	local factor = ShopRules.speedMultiplier(shop.step)
+	return if shop.step > 0 then string.format(TEXTS.TrainsAt, factor) else ""
+end
+
 -- Writes every row for what the player has, what is for sale and what the pen makes now.
-local function refresh(view: View, ctx: ClientContext)
+local function refresh(view: View, ctx: ClientContext, paid: PaidSteps)
 	view.setLoaded(ctx.ShopControls.isLoaded())
 	for key, row in view.rows do
 		row.update(offerOf(ctx, key))
@@ -218,7 +257,8 @@ local function refresh(view: View, ctx: ClientContext)
 		view.rows[pack].setEffect(string.format(TEXTS.Pack, Format.thousands(coins)))
 	end
 	local shop = ctx.ShopControls.view()
-	view.setSoon(if #shop.forSale == 0 then TEXTS.SoonNote else "")
+	view.speed.update(shop.step, speedOfferOf(ctx, shop.step, paid))
+	view.setSpeedNote(speedNoteOf(shop))
 	local saved = shop.secondChances
 	view.setSaved(if saved > 0 then string.format(TEXTS.SavedNote, saved) else "")
 end
@@ -230,9 +270,17 @@ function ShopPanel.build(parent: Instance, ctx: ClientContext): ClientContext.Sc
 	local windowProps: PanelWindow.Props =
 		{ title = TEXTS.Title, header = "purple", icon = "Shop", panel = PANEL }
 	local view = buildView(PanelWindow.new(root, ctx, windowProps, trove).body, ctx, trove)
+	local paid: PaidSteps = {}
 	local function update()
-		refresh(view, ctx)
+		refresh(view, ctx, paid)
 	end
+	trove:Connect(ctx.NetClient.PurchaseNoticed, function(notice: Shop.PurchaseNotice)
+		local step = ShopRules.stepOf(notice.key)
+		if step and notice.outcome == "waiting" then
+			paid[step] = true
+			update()
+		end
+	end)
 	local controls = ctx.ShopControls
 	trove:Connect(controls.Changed, update)
 	trove:Connect(controls.PriceChanged, update)

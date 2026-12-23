@@ -56,15 +56,23 @@ describe("ValidateProgress.treadmill", function()
 		expect(problems[1]).toMatch("SpeedPerSecond")
 	end)
 
-	it("refuses a ladder other than 1, 2, 4, 8 and 16", function()
-		local broken = treadmill()
-		broken.Ladder = { 1, 2, 4, 8 }
+	it("refuses a ladder other than the one that doubles from 1 to 256", function()
+		local ladders = {
+			{ 1, 2, 4, 8, 16 },
+			{ 1, 2, 4, 8, 16, 32, 64, 128, 255 },
+			{ 1, 2, 4, 8, 16, 32, 64, 128, 256, 512 },
+		}
+		for _, ladder in ladders do
+			local broken = treadmill()
+			broken.Ladder = ladder
 
-		-- Reason: the broken copy stands in for the config type on purpose.
-		local problems = ValidateProgress.treadmill(broken :: any)
+			-- Reason: the broken copy stands in for the config type on purpose.
+			local problems = ValidateProgress.treadmill(broken :: any)
 
-		expect(#problems).toBe(1)
-		expect(problems[1]).toMatch("Ladder")
+			expect(#problems).toBe(1)
+			expect(problems[1]).toMatch("Ladder")
+			expect(problems[1]).toMatch("256")
+		end
 	end)
 end)
 

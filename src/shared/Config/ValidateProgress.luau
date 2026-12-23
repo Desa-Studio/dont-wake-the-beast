@@ -11,7 +11,7 @@ local ValidateShop = require(script.Parent.ValidateShop)
 
 -- The steps of the shop's ladder, from the spec. Written here on purpose, not read from
 -- Config/Treadmill: the rule is that the config holds exactly these.
-local LADDER = table.freeze({ 1, 2, 4, 8, 16 })
+local LADDER = table.freeze({ 1, 2, 4, 8, 16, 32, 64, 128, 256 })
 -- The numbers of Config/Treadmill that only have to be finite and above 0.
 local POSITIVE_FIELDS = table.freeze({ "DrinkSeconds", "TickSeconds", "MountReach" })
 -- The factors of Config/Treadmill, each one finite and above 1.
@@ -93,7 +93,7 @@ function ValidateProgress.treadmill(config: Treadmill.TreadmillConfig): { string
 	append(problems, ValidateProgress.growing(levels, "SpeedPerSecond", false, label))
 	append(problems, ValidateProgress.growing(levels, "DrinkPrice", false, label))
 	if not isSpecLadder(raw.Ladder) then
-		table.insert(problems, "treadmill: Ladder must be 1, 2, 4, 8, 16")
+		table.insert(problems, `treadmill: Ladder must be {table.concat(LADDER, ", ")}`)
 	end
 	for _, field in FACTOR_FIELDS do
 		if not (isPositive(raw[field]) and raw[field] > 1) then

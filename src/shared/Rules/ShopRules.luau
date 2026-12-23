@@ -1,31 +1,40 @@
 --!strict
 -- ShopRules: which step of the Speed ladder can be bought, what the passes multiply, how many
 -- coins a pack or a leftover pays and which receipts a profile remembers (decisions D85, D86,
--- D88 and D105).
+-- D88, D105 and D139).
 local Shop = require(script.Parent.Parent.Config.Shop)
 local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local RebirthRules = require(script.Parent.RebirthRules)
 local ShopTypes = require(script.Parent.Parent.Types.Shop)
 
 type CoinPack = ShopTypes.CoinPack
+type ProductKey = ShopTypes.ProductKey
 
 -- Step n of the ladder is the product named after its multiplier: SpeedX2 is step 1.
 local STEP_OF_KEY: { [string]: number } = {}
+local KEY_OF_STEP: { ProductKey } = {}
 for step = 1, #Treadmill.Ladder - 1 do
-	STEP_OF_KEY[`SpeedX{Treadmill.Ladder[step + 1]}`] = step
+	-- Reason: ValidateProgress checks the ladder, and each of its steps is a ProductKey.
+	local key = `SpeedX{Treadmill.Ladder[step + 1]}` :: any
+	STEP_OF_KEY[key] = step
+	KEY_OF_STEP[step] = key
 end
 table.freeze(STEP_OF_KEY)
+table.freeze(KEY_OF_STEP)
 
--- By step: the pack that pays for a step the player already has.
-local PACK_OF_OWNED_STEP: { CoinPack } =
-	{ "CoinsMedium", "CoinsMedium", "CoinsLarge", "CoinsLarge" }
-table.freeze(PACK_OF_OWNED_STEP)
+-- The first step, x32, that costs at least what the smallest pack does.
+local FIRST_STEP_WORTH_A_PACK = 5
 
 local ShopRules = {}
 
 -- The step the product `key` buys; nil when it is not a Speed product.
 function ShopRules.stepOf(key: string): number?
 	return STEP_OF_KEY[key]
+end
+
+-- The product that sells `step`; nil for a step the ladder lacks.
+function ShopRules.keyOf(step: number): ProductKey?
+	return KEY_OF_STEP[step]
 end
 
 -- Whether a player on `currentStep` can buy `step`: only the next one of the ladder.
@@ -75,13 +84,13 @@ function ShopRules.unusedCoins(coinsPerSecond: number, rebirths: number): number
 	return math.min(math.floor(coins), bag)
 end
 
--- The pack whose coins a step the player already has pays. Throws on a step that is not sold.
-function ShopRules.packForOwnedStep(step: number): CoinPack
-	local pack = PACK_OF_OWNED_STEP[step]
-	if pack == nil then
+-- The pack whose coins a step the player already has pays; nil for a step cheaper than every pack,
+-- which pays as a product with nothing to do. Throws on a step that is not sold.
+function ShopRules.packForOwnedStep(step: number): CoinPack?
+	if KEY_OF_STEP[step] == nil then
 		error(`ShopRules.packForOwnedStep: unknown step {step}`, 2)
 	end
-	return pack
+	return if step >= FIRST_STEP_WORTH_A_PACK then "CoinsSmall" else nil
 end
 
 -- A copy of `ids` with `id` last, without the oldest ones past MaxPurchaseIds.

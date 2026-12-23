@@ -405,14 +405,21 @@ $g.FillPolygon($star, (Get-Star 128 164 52 22))
 $star.Dispose()
 Save-Canvas $bitmap $g 'icon-shop.png'
 
-# ---- The Speed ladder: what each step multiplies by, over an arrow for each step climbed.
+# ---- The Speed ladder: what each step multiplies by, over an arrow for each step climbed or, past
+# the fourth, a star for each one more.
 $step = 0
-foreach ($factor in @(2, 4, 8, 16)) {
+foreach ($factor in @(2, 4, 8, 16, 32, 64, 128, 256)) {
     $step++
     $bitmap, $g = New-Canvas
-    for ($i = 0; $i -lt $step; $i++) {
-        $left = 128 - $step * 26 + $i * 52
-        Add-Line $g (Get-Points @(($left + 10), 172, ($left + 38), 200, ($left + 10), 228)) 16
+    $marks = if ($step -gt 4) { $step - 4 } else { $step }
+    for ($i = 0; $i -lt $marks; $i++) {
+        $left = 128 - $marks * 26 + $i * 52
+        if ($step -gt 4) {
+            $star = New-Object System.Drawing.Drawing2D.GraphicsPath
+            $star.AddPolygon((Get-Star ($left + 26) 200 27 12))
+            Add-Sticker $g $star
+        }
+        else { Add-Line $g (Get-Points @(($left + 10), 172, ($left + 38), 200, ($left + 10), 228)) 16 }
     }
     $number = New-Object System.Drawing.Drawing2D.GraphicsPath
     if ($factor -lt 10) { Add-Letters $number "x$factor" 34 30 188 112 }

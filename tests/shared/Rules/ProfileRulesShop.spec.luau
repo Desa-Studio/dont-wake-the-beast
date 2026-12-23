@@ -31,13 +31,13 @@ end
 describe("ProfileRules.validate on the shop fields", function()
 	it("accepts the version 5 fixture and the last step of each ladder", function()
 		expect(problemsWith("speedStep", 1)).toEqual({})
-		expect(problemsWith("speedStep", 4)).toEqual({})
+		expect(problemsWith("speedStep", 8)).toEqual({})
 		expect(problemsWith("tutorialStep", 0)).toEqual({})
 		expect(problemsWith("secondChances", 250)).toEqual({})
 	end)
 
 	it("refuses a speed step past the ladder", function()
-		for _, step in { 5, -1, 1.5, NAN } do
+		for _, step in { 9, -1, 1.5, NAN } do
 			expectRefused("speedStep", step)
 		end
 	end)
@@ -76,7 +76,7 @@ describe("ProfileRules.validate on the receipts granted", function()
 
 	it("keeps a saved profile with a broken field out, as it was saved", function()
 		local broken: { [string]: any } =
-			{ speedStep = 5, secondChances = -1, tutorialStep = 7, purchaseIds = { "a", 7 } }
+			{ speedStep = 9, secondChances = -1, tutorialStep = 7, purchaseIds = { "a", 7 } }
 		for field, value in broken do
 			local saved, before = profileV5(), profileV5()
 			saved[field] = value

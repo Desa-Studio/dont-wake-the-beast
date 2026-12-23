@@ -27,7 +27,7 @@ describe("ProfileChecks", function()
 
 	it("names every broken field of the shop after the problems already found", function()
 		local profile = ProfileRules.template()
-		profile.speedStep = 5
+		profile.speedStep = 9
 		profile.secondChances = -1
 		profile.tutorialStep = ProfileChecks.TUTORIAL_STEPS + 1
 		profile.purchaseIds = { "a", "" }

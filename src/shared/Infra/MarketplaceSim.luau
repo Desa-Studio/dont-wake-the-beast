@@ -12,6 +12,7 @@ local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local ShopConfig = require(ReplicatedStorage.Shared.Config.Shop)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
+local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 
@@ -45,13 +46,6 @@ local SECONDS = DevToolsConfig.Purchases
 
 local MODES: { Mode } = { "Buy", "Cancel", "Late", "Twice", "Ahead" }
 table.freeze(MODES)
-
-local STEP_AFTER: { [string]: Shop.ProductKey } = {
-	SpeedX2 = "SpeedX4",
-	SpeedX4 = "SpeedX8",
-	SpeedX8 = "SpeedX16",
-}
-table.freeze(STEP_AFTER)
 
 local MarketplaceSim = {}
 
@@ -114,7 +108,8 @@ end
 
 -- Sends the shop what a purchase in `mode` brings once paid: `receipt`, or more than that.
 local function send(desk: Desk, delay: Delay, mode: Mode, receipt: Shop.Receipt)
-	local ahead = if receipt.key then STEP_AFTER[receipt.key] else nil
+	local step = if receipt.key then ShopRules.stepOf(receipt.key) else nil
+	local ahead = if step then ShopRules.keyOf(step + 1) else nil
 	if mode == "Ahead" and ahead and isSimulated(ahead) then
 		desk.deliver(receiptOf(receipt.userId, ahead), 1)
 		delay(SECONDS.AheadSeconds, function()

@@ -343,12 +343,42 @@ Lo que tarda cada renacimiento (30 s, parcela 4):
 
 ## Tienda
 
-`src/shared/Config/Shop.luau` y `src/shared/Rules/ShopRules.luau` (D85, D88 y D105). Precios en Robux:
+`src/shared/Config/Shop.luau` y `src/shared/Rules/ShopRules.luau` (D85, D88, D105 y D139). Precios en Robux:
 `docs/precios.md`. R001-T089 comprobó los paquetes con la producción simulada y no cambió ninguno.
 
-La escalera de `Speed` es la de `Config.Treadmill.Ladder` (x2, x4, x8 y x16) y se compra de un escalón en
-un escalón. `2x Coins` multiplica por 2 las monedas del corral y `VIP` suma un 10 % encima (x2,2 con los
+La escalera de `Speed` es la de `Config.Treadmill.Ladder` (x2, x4, x8, x16, x32, x64, x128 y x256) y se compra
+de un escalón en un escalón. `2x Coins` multiplica por 2 las monedas del corral y `VIP` suma un 10 % encima (x2,2 con los
 dos).
+
+### Lo que hace cada escalón de `Speed` (R001-T123, D139)
+
+Minutos hasta el 10.º renacimiento, simulados con `ProgressSim` y los `Config` reales: parcela 4, media de dos partidas (semillas 1 y 2).
+El jugador tiene el escalón desde el primer segundo y no compra nada más. Entrena 30 s por viaje; desde x16 se probó también con 5 s
+y vale la mejor de las dos.
+
+| Escalón | Sin comprar | x2 | x4 | x8 | x16 | x32 | x64 | x128 | x256 |
+|---|---|---|---|---|---|---|---|---|---|
+| Minutos | 606 | 387 | 287 | 247 | 234 | 226 | 210 | 208 | 210 |
+| Con 30 s por viaje | 606 | 387 | 287 | 247 | 234 | 228 | 228 | 228 | 228 |
+
+Desde x16 frenan las monedas, no el `Speed`: lo que se gana hasta x64 es dejar antes la caminadora, y x128 y x256 no acortan nada. Con
+dos partidas por escalón, una diferencia de dos minutos no dice nada.
+
+**Un minuto de caminadora,** sin `VIP` ni bebida, y lo que se tarda en juntar el `Speed` del siguiente renacimiento:
+
+| Renacimientos hechos | `Speed` por minuto, x1 | x16 | x256 | `Speed` que pide el siguiente | Se junta con x1 | con x16 | con x256 |
+|---|---|---|---|---|---|---|---|
+| 0 | 300 | 4.800 | 76.800 | 2.000 | 6 min 40 s | 25 s | 2 s |
+| 3 | 1.080 | 17.280 | 276.480 | 40.000 | 37 min | 2 min 19 s | 9 s |
+| 6 | 3.600 | 57.600 | 921.600 | 220.000 | 61 min | 3 min 49 s | 14 s |
+| 9 | 12.000 | 192.000 | 3.072.000 | 1.250.000 | 104 min | 6 min 31 s | 24 s |
+| 10 | 18.000 | 288.000 | 4.608.000 | — | — | — | — |
+
+- **Andar no se dispara.** El paso va de 16 a 48 studs/s y nunca pasa de ahí (`MaxFactor`): tras el primer minuto un jugador nuevo anda a 20
+  con x1, a 39 con x16 y a 47 con x256.
+- **Lo más que se gana** es 168.960 de `Speed` por segundo: x256, `VIP`, bebida y diez renacimientos. Diez horas seguidas son unos 6.080
+  millones. El contador del HUD los enseña enteros: `Layouts.spec` comprueba
+  608.256.000.000 en los cuatro tamaños, con letra de 12 px o más.
 
 ### Paquetes de monedas
 
@@ -372,8 +402,8 @@ renacimiento. Con los diez hechos no hay tope.
 
 - **Un producto sin nada que hacer** paga 2 min de producción, mínimo 400, y nunca más que la
   `Bag of Coins` de ese jugador: comprar lo que no toca no sale mejor que comprar monedas.
-- **Un escalón de `Speed` que el jugador ya tiene** paga un paquete, con su mismo tope: x2 y x4, el
-  `Chest of Coins`; x8 y x16, el `Vault of Coins`.
+- **Un escalón de `Speed` que el jugador ya tiene** nunca paga un paquete que valga más que él (D139): x2 a x16 pagan como un
+  producto sin nada que hacer; x32 a x256, la `Bag of Coins`, con su mismo tope.
 
 La simulación no compra nada: sus ritmos son los de quien no paga.
 
