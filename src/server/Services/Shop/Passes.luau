@@ -242,6 +242,8 @@ function Passes.hinted(session: Session, key: string, isPrompted: boolean)
 	if book == nil or entry == nil or entry.isOwned then
 		return
 	end
+	-- Also when it gets no read of its own: a pass bought now does not count for the time away.
+	entry.wasHinted = true
 	local now = ctx.deps.clock()
 	if isPrompted then
 		entry.pendingUntil = now + Config.PassPendingSeconds
@@ -251,7 +253,6 @@ function Passes.hinted(session: Session, key: string, isPrompted: boolean)
 	else
 		book.strayAt = now + Config.PassStraySeconds
 	end
-	entry.wasHinted = true
 	entry.nextAt = 0
 	readDue(session, book)
 end

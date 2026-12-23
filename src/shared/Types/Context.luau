@@ -109,9 +109,9 @@ export type PersistenceService = ServerModule & {
 }
 
 export type DevToolsService = ServerModule & {
-	-- Adds a beast of the trial species to the player's profile and returns how many it holds.
-	-- Fails with "disabled" where the server has no development shortcuts and with "not_ready"
-	-- when the player has no loaded profile.
+	-- Delivers a beast of the trial species to the player's pen and returns how many it holds. Fails
+	-- with "disabled" where the server has no development shortcuts, with "not_ready" when the player
+	-- has no loaded profile and, when Trip does not take the beast, as deliverBiome does.
 	read addBeast: (player: Player) -> Result.Result<number>,
 	-- Adds 10,000 coins to the coins on the player's pen and returns how many it holds now
 	-- (conflict C14). Fails as addBeast does.
@@ -124,9 +124,10 @@ export type DevToolsService = ServerModule & {
 	read openBiomes: (player: Player) -> Result.Result<number>,
 	-- Spawns a Legendary now and returns its id; fails with "none" when none can spawn.
 	read spawnLegendary: (player: Player) -> Result.Result<string>,
-	-- Delivers to the player one beast of each species that the reward of the biome they stand in asks
-	-- for, Meadow outside every biome, and returns how many. Stops at the first one that Trip does not
-	-- take and fails with why: "no_character", "carrying", "pen_full", "locked" or "refused".
+	-- Delivers to the player one beast of each species that the reward of a biome asks for and returns
+	-- how many: the biome they stand in or, outside every biome, the first open one that their
+	-- collection does not complete, or Meadow. Stops at the first one that Trip does not take
+	-- and fails with why: "no_character", "carrying", "pen_full", "locked" or "refused".
 	read deliverBiome: (player: Player) -> Result.Result<number>,
 	-- Changes what the next trial purchase does and returns the new mode (decision D93). Fails with
 	-- "disabled" where the server has no trial purchases.

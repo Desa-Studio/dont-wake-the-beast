@@ -84,7 +84,9 @@ local function delivered(session: Session, beastId: string)
 		return
 	end
 	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
-	ctx.Persistence.saveSoon(session)
+	if not ctx.Persistence.saveSoon(session) then
+		Log.count(SCOPE, "save_failed")
+	end
 	noted:Fire(session, entry.species, CollectionRules.formOf(entry))
 end
 
@@ -109,7 +111,9 @@ local function claim(session: Session, biome: string): Result.Result<number>
 	end
 	profile.collectionClaimed[biome] = true
 	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
-	ctx.Persistence.saveSoon(session)
+	if not ctx.Persistence.saveSoon(session) then
+		Log.count(SCOPE, "save_failed")
+	end
 	return Result.ok(reward)
 end
 

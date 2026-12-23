@@ -8,12 +8,12 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 
--- One prompt of the stage: what it says, the key and the gamepad button it answers to, and what
--- it does for whoever holds it.
+-- One prompt of the stage: what it says, the key and the gamepad button it answers to, if it has one,
+-- and what it does for whoever holds it.
 export type Prompt = {
 	read text: string,
 	read keyboard: Enum.KeyCode,
-	read gamepad: Enum.KeyCode,
+	read gamepad: Enum.KeyCode?,
 	read use: (player: Player) -> Result.Result<unknown>,
 }
 
@@ -69,7 +69,8 @@ local function buildPrompt(
 	prompt.ActionText = spec.text
 	prompt.ObjectText = Config.PromptObjectText
 	prompt.KeyboardKeyCode = spec.keyboard
-	prompt.GamepadKeyCode = spec.gamepad
+	-- Without one it says so: a prompt left alone answers to ButtonX, which captures.
+	prompt.GamepadKeyCode = spec.gamepad or Enum.KeyCode.None
 	prompt.HoldDuration = PROMPT_HOLD_SECONDS
 	prompt.MaxActivationDistance = PROMPT_DISTANCE
 	prompt.RequiresLineOfSight = false
