@@ -1912,3 +1912,6 @@ sprint 5.
 | Con dedo, mando y red lenta: aviso del primer carro, `No room left!`, `Close the chat…`, punto rojo de `Index` y botones del carro a los 8 s (R001-T116) | R001-T097 |
 | Con red lenta y pérdida de paquetes: `Calm` con bestia, pasar de mando a teclado, y que `Sprint` no se quede puesto si se pierde su `Released` (`Controllers/Input/init.luau:108-112`; si pasa, cerrar la acción cuyo `GetState()` sea falso) (revisión de R001-T092) | R001-T097 |
 | `BiomeControls.buy` espera la respuesta sin tope: si se pierde, `Unlock` queda apagado hasta salir del juego. Usar `Infra/Requests`, como los paneles del corral (R001-T095) | R003, sesión del mapa, o al unir las ramas |
+| Tras un corte de más de 8 s, «Someone else caught it!» de una bestia que lleva el propio jugador: callar en `tellRefusal` si ya está en `cargo()` o su portador es él (`Carry/init.luau:250-252`), y prueba de un `too_soon` tardío (revisión de R001-T116) | R001-T097 |
+| El tope de 8 s está escrito en `Carry`, `CartControls`, `TripControls` y `Infra/Requests`: exportarlo desde `Requests` (revisión de R001-T116) | R001-T097 |
+| Mirar en Studio, en teléfono: aviso bajado junto a `Park` y a la barrera, y captura y `Calm` con el servidor mudo (R001-T116, ronda 2, solo probado) | R001-T097 |
