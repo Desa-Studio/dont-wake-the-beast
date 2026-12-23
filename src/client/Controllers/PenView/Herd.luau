@@ -2,9 +2,7 @@
 -- Herd: the drawings of the beasts of one pen, which stroll about it as Rules/PenWalkRules says
 -- (decision D99). A drawing stands for the stand-in part of a beast, which stays the same for as long as
 -- the beast is in the pen (World/PenShow). Drawings no pen shows wait in a reserve all of them share.
--- What moves in a frame moves in one call to the engine, when `flush` is told.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
@@ -14,17 +12,12 @@ local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
--- A part of a drawing that moves with it, and where it is from its pivot.
-type Piece = { part: BasePart, from: CFrame }
-
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
--- blocks, whose `pieces` are all its parts, listed the first time it moves. `slot` is the number of its
--- stand-in, and `height` where the middle of its body is. `leg` is nil until it first walks. `hop` is
--- how much of a hop a drawing of blocks has done, from 0 to 1.
+-- blocks. `slot` is the number of its stand-in, and `height` where the middle of its body is. `leg`
+-- is nil until it first walks. `hop` is how much of a hop a drawing of blocks has done, from 0 to 1.
 type Walker = {
 	drawing: Model,
 	root: BasePart?,
-	pieces: { Piece }?,
 	species: string?,
 	key: string,
 	slot: number,
@@ -51,9 +44,6 @@ local WALK, IDLE = "Walk", "Idle"
 local AWAY = CFrame.new(0, -10000, 0)
 
 local Herd = {}
-
--- What moves in this frame and where to, until `flush`.
-local moved: { BasePart }, places: { CFrame } = {}, {}
 
 -- Drawings no pen shows, by what `keyOf` says of them, out of the world. `blocks` is whether they are
 -- of blocks.
@@ -105,41 +95,14 @@ local function placeOf(walker: Walker): CFrame
 	return CFrame.new(walk.x, walker.height + up, walk.z) * CFrame.Angles(0, walk.heading, 0)
 end
 
--- Every part of `drawing`, one of blocks at rest, and where it is from its pivot.
-local function piecesOf(drawing: Model): { Piece }
-	local pieces, pivot = {}, drawing:GetPivot()
-	for _, part in drawing:GetDescendants() do
-		if part:IsA("BasePart") then
-			table.insert(pieces, { part = part, from = pivot:ToObjectSpace(part.CFrame) })
-		end
-	end
-	return pieces
-end
-
--- Has the drawing of `walker` go where it is now, at the next `flush`. Of a creature it moves the root
--- alone: BeastView has the rest follow in its next step, and moving every piece here too would cost
--- as much again.
+-- Puts the drawing of `walker` where it is now. Of a creature it moves the root alone: BeastView has
+-- the rest follow in its next step, and moving every piece here too would cost as much again.
 local function place(walker: Walker)
 	local at = placeOf(walker)
 	if walker.root then
-		table.insert(moved, walker.root)
-		table.insert(places, at)
-		return
-	end
-	local pieces = walker.pieces or piecesOf(walker.drawing)
-	walker.pieces = pieces
-	for _, piece in pieces do
-		table.insert(moved, piece.part)
-		table.insert(places, at * piece.from)
-	end
-end
-
--- Moves everything that moved since the last time, in one call to the engine.
-function Herd.flush()
-	if #moved > 0 then
-		Workspace:BulkMoveTo(moved, places, Enum.BulkMoveMode.FireCFrameChanged)
-		table.clear(moved)
-		table.clear(places)
+		walker.root.CFrame = at
+	else
+		walker.drawing:PivotTo(at)
 	end
 end
 
@@ -204,7 +167,6 @@ local function born(herd: Herd, part: BasePart, now: number?): Walker
 	return {
 		drawing = drawing,
 		root = rootOf(herd, drawing),
-		pieces = nil,
 		species = textOf(part, "Species"),
 		key = key,
 		slot = slotOf(part),
@@ -234,7 +196,7 @@ function Herd.refresh(herd: Herd)
 	for part, walker in herd.walkers do
 		if walker.root == nil and herd.beastView.isCreature(walker.species) then
 			walker.drawing:Destroy()
-			walker.key, walker.hop, walker.pieces = keyOf(herd, part), 0, nil
+			walker.key, walker.hop = keyOf(herd, part), 0
 			walker.drawing = drawingFor(herd, part, walker.key, walker.walk.moving)
 			walker.root = rootOf(herd, walker.drawing)
 			show(herd, walker)

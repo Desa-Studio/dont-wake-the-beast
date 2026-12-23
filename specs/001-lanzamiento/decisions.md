@@ -2114,9 +2114,6 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
 - **Coste si es un error:** cada regla está en un sitio: `TopToasts`, `SecondChanceButton`, `Announcement`, `HudPieces`, `Toast` y
   `CartControls`. Ningún dato guardado ni nada del servidor.
 
-- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona se le entrega 0,2 s más tarde. Quitarlo son dos
-  condiciones, una en cada servicio.
-
 ## D128 · Cada bestia conserva su hueco, y de lejos se mueve a medio ritmo
 
 Provisional, 2026-12-23. Decisión de constructor de R001-T090. Precisa D99 y D104.

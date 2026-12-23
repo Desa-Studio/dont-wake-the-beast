@@ -261,7 +261,6 @@ local function step(seconds: number)
 			CoinPile.step(plot.pile, seconds, not isFar)
 		end
 	end
-	Herd.flush()
 	PlateFlash.step(seconds)
 	debug.profileend()
 end
