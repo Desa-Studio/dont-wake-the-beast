@@ -478,7 +478,7 @@ Las de 16.310 monedas son `Soft Grip` 3, `Calm Kit` 2, `Cage` 2 y `Suspension` 2
   una bestia sola de `Canyon`.
 - **Se cumple sin cambiar un número**, también con los tamaños. Lo que se vio en R001-T070 con el carro 1 era un robot sin mejoras
   y con dos `Calm`.
-- **El defecto del carro lleno queda cerrado solo para este caso.** Con los carros 3 a 5 sigue abierto y pasa a R001-T120.
+- **El defecto del carro lleno queda cerrado solo para este caso.** Con los carros 3 y 5 sigue abierto y pasa a R001-T120.
 
 **Los carros siguientes**, con las mejoras que lleva entonces, todas salvo en la fila marcada (120 viajes por casilla). Cuántas
 veces llega el carro según con qué se llena:

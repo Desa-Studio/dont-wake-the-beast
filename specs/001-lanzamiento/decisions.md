@@ -1889,7 +1889,7 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T089. Sustituye a D108
   de diseño.
 - **Regla:** con los carros 2 a 4 llega a casa, desde que hay bastantes `Easy`, una carga de `Common` con un hueco libre. El carro 5
   no se prueba.
-- **Abierto, para R001-T120:** llenar los carros 3 a 5 de lo mejor que sale `Easy` los rompe a menudo un rato tras cada renacimiento.
+- **Abierto, para R001-T120:** llenar los carros 3 y 5 de lo mejor que sale `Easy` los rompe a menudo un rato tras cada renacimiento.
   Llegan el 22 % de los carros 3 con 7.200 de `Speed`, el 9 % con 12.600 y ningún carro 5 con 18.000. La marca mira cada bestia sola,
   y tampoco cuenta su tamaño. El defecto del carro lleno queda cerrado solo para quien acaba de comprar `Canyon` con el carro 1.
 - **Motivo:** se cumple con los números de hoy, tamaños incluidos. Con el carro 1, lo que casi nunca llegaba en R001-T070 era un

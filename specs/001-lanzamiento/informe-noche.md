@@ -103,7 +103,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   9.º, el 79 %; ya era un 97 % antes del cambio). **Decidido por mí (D117);** míralo antes de publicar, porque subirlo después perjudica a
   quien ya juega. El carro lleno desde `Canyon` llega a casa si acabas de comprar el bioma y traes las mejoras. **Con los carros 3 y 5 llenos de lo
   mejor se rompe a menudo**, aunque el juego marque esas bestias como `Easy` (el 3, 9 de cada 10 veces a 12.600 de `Speed`; el 5, siempre a
-  18.000): pasa a R001-T120. Son simulaciones, no se ha jugado. Puerta completa con 2.359 pruebas; arreglos en revisión.
+  18.000): pasa a R001-T120. Son simulaciones, no se ha jugado. Puerta completa con 2.359 pruebas. Revisado y aprobado.
 
 ## A medias
 

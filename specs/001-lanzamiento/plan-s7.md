@@ -1882,3 +1882,4 @@ sprint 5.
 | `Layouts.spec` no nota una clave de estado mal escrita en un panel: cada tarea añade `shows` a sus estados con panel (revisión de R001-T119) | R001-T094, R001-T095, R001-T110 y R001-T122 |
 | Medir en una tableta lenta cuándo abre Roblox el chat: si pasa de 10 s, el jugador nuevo empieza sin `Pen`, `Upgrades` ni `Shop`; se sube `Theme.Chat.OpensWithin` (revisión de R001-T119) | R001-T097 |
 | El texto de `WelcomeBack.luau:20` va en `Config/Copy` (revisión de R001-T119) | R001-T116 |
+| `Hauls.spec`, «brings home, as soon as it can», salta los viajes que no llenan la carga: fijar el `Speed` máximo del primer viaje probado, hoy 3.600 (revisión de R001-T089) | R001-T120 |
