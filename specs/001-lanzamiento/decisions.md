@@ -68,6 +68,7 @@ del 2026-12-11.
   y la marca de peso que cuenta la carga.
 - **D121** sale de R001-T092 (2026-12-23), provisional: cómo entra y sale el foco, y una tecla de menú también en el
   teclado. Precisa D103.
+- **D125** sale de R001-T093 (2026-12-23), provisional: un salto que ningún paso explica no entrega ni repara la jaula. Precisa D57.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2018,3 +2019,18 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T092. Precisa D103.
 - **Regla:** el candado de `Capture` pasa a la esquina derecha: la izquierda es de la pista.
 - **Coste si es un error:** la tecla, una línea de `Config/Input`; la caminadora, `followKey` en `TreadmillPrompt`; el foco,
   `UI/Focus` y `Motion/Windows`. Ningún dato guardado.
+
+## D125 · Un salto que ningún paso explica no entrega ni repara la jaula
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T093. Precisa D57.
+
+- **Problema:** `Trip`, `Carts` y el vigía de `Movement` miran la posición cada uno en su bucle. Si `Trip` miraba primero, una
+  posición imposible dentro de la zona de entrega ya había entregado la bestia cuando el vigía devolvía al jugador atrás. En las
+  pruebas ese era el orden siempre; en el motor, el orden entre conexiones de una misma señal no está documentado.
+- **Regla:** la zona de entrega solo cuenta para quien ha llegado andando. `Movement.hasWalked(session)` aplica la misma medida que el
+  vigía (48 studs/s más 10 studs desde la última comprobación) y no cambia nada: preguntar no da margen ni avisos.
+- **Regla:** lo preguntan el bucle de `Trip` (entregar, parar las barras y recargar `Calm`) y `Carts` (rellenar la jaula). La placa del
+  corral no: quien no lleva carga no se vigila (D57), y en su placa solo cobra lo suyo.
+- **Regla para las pruebas:** quien lleva a un jugador con carga a su zona usa `Movement.teleport`, no `PivotTo`.
+- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona se le entrega 0,2 s más tarde. Quitarlo son dos
+  condiciones, una en cada servicio.

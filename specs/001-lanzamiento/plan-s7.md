@@ -1900,3 +1900,4 @@ sprint 5.
 | Mando de verdad, dibujos de PlayStation y empuje flojo de la palanca; `SaveBeast`, la barrera y reparar, con mando (R001-T092) | R001-T097 |
 | `needs_previous` dice «Unlock Swamp first.»: con cinco biomas el que falta puede ser otro (sesión del mapa) | R001-T116 |
 | Con un panel abierto y el menú de Roblox o el aviso de compra encima: que el foco y `ButtonB` no se estorben (revisión de R001-T092) | R001-T097 |
+| El veto de la zona tras un salto (D125) jugado en Studio con red lenta: que nadie honrado se quede sin entregar (R001-T093) | R001-T097 |

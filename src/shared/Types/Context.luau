@@ -137,6 +137,9 @@ export type DevToolsService = ServerModule & {
 export type MovementService = ServerModule & {
 	-- Where the character of the session is, or nil while the player has no character.
 	read positionOf: (session: Session) -> Vector3?,
+	-- Whether the player walked there: false from a jump no walk explains until the watch puts them
+	-- back, and without a character. Nothing a place gives to a cargo counts meanwhile (D125).
+	read hasWalked: (session: Session) -> boolean,
 	-- The direction on the ground its character faces, of length 1, or nil without a character.
 	read facingOf: (session: Session) -> Vector3?,
 	-- Makes the player walk at the base speed times `factor`, from now on. Throws on a factor
