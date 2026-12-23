@@ -26,6 +26,8 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local lighting: Lighting? = nil
+-- What setDetail said last: SettingsControls starts before this and says it once.
+local hasShadows = true
 local air: Atmosphere? = nil
 local grade: ColorCorrectionEffect? = nil
 local sky: Sky? = nil
@@ -128,6 +130,7 @@ function AmbienceView.start()
 	box.SunAngularSize = 14
 	box.Parent = place
 	lighting, air, grade, sky = place, atmosphere, effect, box
+	place.GlobalShadows = hasShadows
 	local light = read(place, atmosphere)
 	home, target = light, light
 	show(light)
@@ -136,8 +139,9 @@ end
 
 -- With "Low" nothing casts a shadow.
 function AmbienceView.setDetail(detail: Creature.Detail)
+	hasShadows = detail ~= "Low"
 	if lighting then
-		lighting.GlobalShadows = detail ~= "Low"
+		lighting.GlobalShadows = hasShadows
 	end
 end
 

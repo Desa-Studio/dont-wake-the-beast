@@ -80,6 +80,16 @@ describe("AmbienceView", function()
 		expect(air.Haze).toBeCloseTo(0.6, 5)
 	end)
 
+	it("keeps the light it has while there is no character", function()
+		harness.ownPosition = inside("Swamp")
+		wait(Ambience.Seconds + 0.5)
+		harness.ownPosition = nil
+		wait(3)
+		expect(Lighting.Brightness).toBeCloseTo(Ambience.Stages.Swamp.Brightness, 5)
+	end)
+end)
+
+describe("AmbienceView and the detail", function()
 	it("has no shadows with the effects at their lowest, and has them again after", function()
 		ctx.AmbienceView.setDetail("Low")
 		expect(Lighting.GlobalShadows).toBe(false)
@@ -87,11 +97,15 @@ describe("AmbienceView", function()
 		expect(Lighting.GlobalShadows).toBe(true)
 	end)
 
-	it("keeps the light it has while there is no character", function()
-		harness.ownPosition = inside("Swamp")
-		wait(Ambience.Seconds + 0.5)
-		harness.ownPosition = nil
-		wait(3)
-		expect(Lighting.Brightness).toBeCloseTo(Ambience.Stages.Swamp.Brightness, 5)
+	it("has no shadows from the start on a slow device", function()
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		harness = ClientHarness.new()
+		harness.lighting = Lighting
+		harness.savedQuality = 1
+		ctx = ClientHarness.boot(harness)
+
+		expect(ctx.SettingsControls.detail()).toBe("Low")
+		expect(Lighting.GlobalShadows).toBe(false)
 	end)
 end)

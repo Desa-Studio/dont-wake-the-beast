@@ -43,11 +43,11 @@ local SLOWEST = 3
 local LATER_CARTS: { { read cart: number, read biome: string, read first: number } } = {
 	{ cart = 2, biome = "Canyon", first = 3600 },
 	{ cart = 3, biome = "Canyon", first = 3600 },
-	{ cart = 2, biome = "Frost", first = 1 },
-	{ cart = 3, biome = "Frost", first = 1 },
-	{ cart = 4, biome = "Frost", first = 1 },
-	{ cart = 3, biome = "Volcano", first = 1 },
-	{ cart = 4, biome = "Volcano", first = 1 },
+	{ cart = 2, biome = "Frost", first = 10800 },
+	{ cart = 3, biome = "Frost", first = 8100 },
+	{ cart = 4, biome = "Frost", first = 8100 },
+	{ cart = 3, biome = "Volcano", first = 27000 },
+	{ cart = 4, biome = "Volcano", first = 28350 },
 }
 
 -- The trips of a player who has just bought Canyon.
