@@ -3,10 +3,11 @@
 -- both arms round it (Arms). It breathes asleep and stirs when it is restless; one of blocks, which
 -- cannot, writhes. A beast the server put in slot `CartSlot` of its carrier's cart sits on that slot
 -- instead, still (the cart shakes, decision D77), and the arms are free. In both places it is drawn no
--- bigger than its room, which is that of a large one: the sizes are told apart there too (D123). Carry owns it and calls `check` a few times per second and `step` every frame. What
--- a frame needs is kept on the beast's entry: the carrier's root and the cart's slot, found again
--- only when they go, and the attributes, refreshed when the server changes them. It also reads how
--- many beasts the local player holds.
+-- bigger than its room, which is that of a large one: the sizes are told apart there too (D123). Carry
+-- owns it and calls `check` a few times per second and `step` every frame. What a frame needs is kept
+-- on the beast's entry: the carrier's root and the cart's slot, found again only when they go, and the
+-- attributes, refreshed when the server changes them. It also reads how many beasts the local player
+-- holds.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -143,8 +144,9 @@ local function embrace(entry: Held)
 end
 
 -- Looks for the seat of `entry` and draws its beast at the scale of its size, or smaller if the largest
--- one of its species does not fit its room: that of the seat, in the middle of it and on its floor, or that of the arms,
--- which hold it against the chest. One that is up in its seat takes more room than one that lies.
+-- one of its species does not fit its room: that of the seat, in the middle of it and on its floor, or
+-- that of the arms, which hold it against the chest. One that is up in its seat takes more room than one
+-- that lies.
 local function settle(entry: Held)
 	local seat, drawing = seatOf(entry), entry.drawing
 	entry.seat = seat

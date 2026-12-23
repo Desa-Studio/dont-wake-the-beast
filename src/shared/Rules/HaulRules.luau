@@ -1,8 +1,9 @@
 --!strict
 -- HaulRules: the mark over a sleeping beast for a player who may already carry others: how that beast
--- gets home alone and how everything gets there with it on board (decision D124). The way home costs
--- what the rules of the trip say: the weight of all of them with their sizes, the drain of each bar,
--- the potholes a straight walk meets and the Calms that are left. Rams, mud and Sprint do not count.
+-- gets home alone and how everything gets there with it on board (decision D124). The way home is walked
+-- with the rules the server uses: the weight of all of them with their sizes, the drain of each bar,
+-- faster while one is awake, the pace of a restless load, what the awake ones take from the cage, the
+-- potholes a straight walk meets and the Calms that are left. Rams, mud and Sprint do not count.
 local Biomes = require(script.Parent.Parent.Config.Biomes)
 local Movement = require(script.Parent.Parent.Config.Movement)
 local Trip = require(script.Parent.Parent.Config.Trip)
@@ -80,86 +81,129 @@ local function markAlone(haul: Haul, find: Find): Indicator
 	)
 end
 
--- How many seconds the way home takes with the riders of `haul` and `find` on board.
-local function secondsHome(haul: Haul, find: Find): number
-	local weight, restless = SizeRules.weight(find.species, find.size), false
+-- One beast on the way home: what its bar holds, what it loses each second while all of them sleep and
+-- what it takes from the cage each second once awake.
+type Bar = { value: number, read drain: number, read damage: number }
+-- Everything on the way home: the bars, what `load` they make, the studs that are left, what the
+-- potholes take from each bar per stud, and the Calms and the cage that are left.
+type Way = {
+	read haul: Haul,
+	read bars: { Bar },
+	read load: number,
+	read bumps: number,
+	left: number,
+	calms: number,
+	cage: number,
+}
+
+local function barFor(haul: Haul, id: string, value: number): Bar
+	local beast = BeastRegistry.get(id)
+	local drain = SleepRules.rateFor(beast.sleepDrain, haul.softGrip)
+	return { value = math.max(0, value), drain = drain, damage = beast.cageDamage }
+end
+
+-- The way home with the riders of `haul` and `find` on board. Those on board waited, awake or not,
+-- while the new one was captured.
+local function wayOf(haul: Haul, find: Find): Way
+	local weight, bars = SizeRules.weight(find.species, find.size), {}
 	for _, rider in haul.riders do
 		weight += SizeRules.weight(rider.species, rider.size)
-		restless = restless or rider.sleep <= Trip.RestlessAt
+		local bar = barFor(haul, rider.species, rider.sleep)
+		bar.value = math.max(0, bar.value - bar.drain * Trip.CaptureHoldSeconds)
+		table.insert(bars, bar)
 	end
-	local factor = MovementRules.walkFactor({
-		speed = haul.speed,
-		weight = loadOf(haul, weight),
-		sprinting = false,
-		restless = restless,
-	})
-	return distanceOf(haul, find) / (Movement.BaseWalkSpeed * factor)
-end
-
--- What the bar of each beast would hold at home, `find` last: below 0, by how much it falls short.
-local function barsAtHome(haul: Haul, find: Find): ({ number }, { string })
-	local seconds = secondsHome(haul, find)
+	table.insert(bars, barFor(haul, find.species, Trip.SleepMax))
+	local left = distanceOf(haul, find)
 	local bumps = HaulRules.potholesFrom(find.at.z)
 		* HazardRules.loss("pothole", false, haul.suspension)
-	local bars: { number }, species: { string } = {}, {}
-	local function add(id: string, sleep: number, waiting: number)
-		local rate = SleepRules.rateFor(BeastRegistry.get(id).sleepDrain, haul.softGrip)
-		table.insert(bars, sleep - rate * (seconds + waiting) - bumps)
-		table.insert(species, id)
-	end
-	for _, rider in haul.riders do
-		-- Those on board wait while the new one is captured.
-		add(rider.species, rider.sleep, Trip.CaptureHoldSeconds)
-	end
-	add(find.species, Trip.SleepMax, 0)
-	return bars, species
+	return {
+		haul = haul,
+		bars = bars,
+		load = loadOf(haul, weight),
+		bumps = bumps / math.max(left, 1),
+		left = left,
+		calms = haul.calms,
+		cage = haul.cage,
+	}
 end
 
--- Spends `calms` on `bars`, each one on the lowest, while any falls short.
-local function calm(bars: { number }, calms: number)
-	for _ = 1, calms do
-		local low = 1
-		for index, bar in bars do
-			if bar < bars[low] then
-				low = index
-			end
+-- The bar of `way` that holds the least, how many beasts are awake and what they take from the cage.
+local function stateOf(way: Way): (Bar, number, number)
+	local low, awake, damage = way.bars[1], 0, 0
+	for _, bar in way.bars do
+		if bar.value < low.value then
+			low = bar
 		end
-		if bars[low] > 0 then
-			return
+		if bar.value <= 0 then
+			awake += 1
+			damage += bar.damage
 		end
-		bars[low] += Trip.CalmGain
 	end
+	return low, awake, damage
 end
 
--- The mark of `find` together with the riders of `haul`: reach when the Calms keep them all asleep,
--- tight when one wakes up but the cage holds, heavy when it breaks. Without a cart nothing holds one
--- that wakes up.
-local function markTogether(haul: Haul, find: Find): Indicator
-	local bars, species = barsAtHome(haul, find)
-	calm(bars, haul.calms)
-	local damage, awake = 0, false
-	for index, bar in bars do
-		if bar <= 0 then
-			awake = true
-			local beast = BeastRegistry.get(species[index])
-			local rate = SleepRules.rateFor(beast.sleepDrain, haul.softGrip)
-			damage += -bar / rate * beast.cageDamage
+-- Walks `way` on until it is home or something changes: a bar gets down to RestlessAt, and all go
+-- slower, or to 0, and that beast wakes up. In between, everything changes at the same pace.
+local function advance(way: Way, restless: boolean, awake: number, damage: number)
+	local pace = Movement.BaseWalkSpeed
+		* MovementRules.walkFactor({
+			speed = way.haul.speed,
+			weight = way.load,
+			sprinting = false,
+			restless = restless,
+		})
+	local factor, toHome = CartRules.drainFactor(awake), way.left / pace
+	local seconds = toHome
+	local function lossOf(bar: Bar): number
+		return bar.drain * factor + way.bumps * pace
+	end
+	local function floorOf(bar: Bar): number
+		return if bar.value > Trip.RestlessAt then Trip.RestlessAt else 0
+	end
+	for _, bar in way.bars do
+		if bar.value > 0 then
+			seconds = math.min(seconds, (bar.value - floorOf(bar)) / lossOf(bar))
 		end
 	end
-	if not awake then
-		return "reach"
+	for _, bar in way.bars do
+		local floor, value = floorOf(bar), bar.value - lossOf(bar) * seconds
+		-- One that got to its floor stays exactly there: a hair above it would never end.
+		bar.value = if value - floor < 1e-6 then floor else value
 	end
-	return if haul.inCart and damage < haul.cage then "tight" else "heavy"
+	way.left = if seconds == toHome then 0 else way.left - seconds * pace
+	way.cage -= damage * seconds
 end
 
--- The mark the player of `haul` sees over `find`: the worse of how it gets home alone and how all of
--- them do with it on board.
+-- How everything on `way` gets home when the player uses a Calm on the lowest bar whenever it gets down
+-- to RestlessAt: reach when none wakes up, tight when one does but the cage holds, heavy when it
+-- breaks. Without a cart nothing holds one that wakes up.
+local function walkHome(way: Way): Indicator
+	local wokeUp = false
+	while way.left > 0 do
+		local low, awake, damage = stateOf(way)
+		wokeUp = wokeUp or awake > 0
+		if low.value <= Trip.RestlessAt and way.calms > 0 then
+			way.calms -= 1
+			way.cage -= damage * Trip.CalmSeconds
+			low.value = math.min(Trip.SleepMax, low.value + Trip.CalmGain)
+		else
+			advance(way, low.value <= Trip.RestlessAt, awake, damage)
+		end
+		if damage > 0 and way.cage <= 0 then
+			return "heavy"
+		end
+	end
+	return if wokeUp then "tight" else "reach"
+end
+
+-- The mark the player of `haul` sees over `find`: the worse of how it gets home alone, without a Calm,
+-- and how all of them do with it on board.
 function HaulRules.mark(haul: Haul, find: Find): Indicator
 	local alone = markAlone(haul, find)
 	if #haul.riders == 0 or alone == "heavy" then
 		return alone
 	end
-	local together = markTogether(haul, find)
+	local together = walkHome(wayOf(haul, find))
 	return if together == "reach" then alone else together
 end
 

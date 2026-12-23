@@ -19,8 +19,6 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local CARRIER = CarrySteps.carrier
--- How far a breath may move the side of a beast.
-local BREATH_STUDS = 0.05
 
 local harness: ClientHarness.Harness
 
@@ -52,17 +50,6 @@ local function carried(position: Vector3): (Model, BasePart)
 	return model, root
 end
 
--- Expects `drawing` to lie against the chest of the carrier at `root`, who faces -Z: across it, its
--- near side as far into it as Config/BeastLook says, and on the forearms. It is asleep, so its
--- breath moves its sides a little.
-local function expectAtChest(drawing: Model, root: BasePart)
-	local look = BeastLook.Hold
-	local low, high = CarrySteps.cornersOf(drawing)
-	local near = Vector3.new((low.X + high.X) / 2, low.Y, high.Z) - root.Position
-	local wanted = Vector3.new(0, look.Forearm, look.Overlap - look.BodyDepth)
-	expect((near - wanted).Magnitude < BREATH_STUDS).toBe(true)
-end
-
 describe("Carry drawing", function()
 	it("draws a carried beast at its carrier's chest and follows the carrier", function()
 		local model, root = carried(harness.here + Vector3.new(0, 0, 20))
@@ -70,11 +57,11 @@ describe("Carry drawing", function()
 		local drawing = drawingOf(model)
 		assert(drawing, "expected the carried beast to be drawn")
 		harness.frame:Fire(1 / 60)
-		expectAtChest(drawing, root)
+		CarrySteps.expectAtChest(drawing, root)
 
 		root.CFrame = CFrame.new(harness.here + Vector3.new(10, 0, 20))
 		harness.frame:Fire(1 / 60)
-		expectAtChest(drawing, root)
+		CarrySteps.expectAtChest(drawing, root)
 	end)
 
 	it("drops the carried beast once it is delivered", function()
@@ -140,7 +127,7 @@ describe("Carry drawing as the carrier changes", function()
 		harness.frame:Fire(1 / 60)
 
 		expect(turnOf(model, respawned) < 0.01).toBe(true)
-		expectAtChest(assert(drawingOf(model)), respawned)
+		CarrySteps.expectAtChest(assert(drawingOf(model)), respawned)
 	end)
 
 	it("stops drawing a carried beast whose carrier left", function()
@@ -259,7 +246,7 @@ describe("Carry drawing of a big beast in the arms", function()
 		local model = big(nil)
 
 		local drawing = assert(drawingOf(model), "expected the beast to be drawn")
-		expectAtChest(drawing, rootOf())
+		CarrySteps.expectAtChest(drawing, rootOf())
 		local low, high = CarrySteps.cornersOf(drawing)
 		local size, room = high - low, BeastLook.CarryRoom
 		-- It lies across the chest, so its length goes along X.

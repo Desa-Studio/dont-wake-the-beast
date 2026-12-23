@@ -16,9 +16,6 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
--- How far a breath may move the side of a beast.
-local BREATH_STUDS = 0.05
-
 local harness: ClientHarness.Harness
 
 beforeEach(function()
@@ -63,6 +60,9 @@ describe("Carry drawing of a creature by size", function()
 		harness.frame:Fire(1 / 60)
 
 		expect(drawing:GetScale()).toBeCloseTo(1.25, 4)
+		local root =
+			assert(harness.roots[CarrySteps.carrier], "expected the carrier to stand there")
+		CarrySteps.expectAtChest(drawing, root)
 	end)
 end)
 
@@ -110,6 +110,6 @@ describe("Carry drawing by size in a cart", function()
 		expect(size.X <= 4.01 and size.Y <= 5.01 and size.Z <= 4.01).toBe(true)
 		local middle, floor = (low + high) / 2, (body.CFrame * slot.CFrame).Position
 		local found = Vector3.new(middle.X, low.Y, middle.Z)
-		expect((found - floor).Magnitude < BREATH_STUDS).toBe(true)
+		expect((found - floor).Magnitude < CarrySteps.breathStuds).toBe(true)
 	end)
 end)

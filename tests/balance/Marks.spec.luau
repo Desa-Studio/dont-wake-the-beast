@@ -16,7 +16,14 @@ local it = JestGlobals.it
 type Levels = { [Economy.UpgradeName]: number }
 -- A player at the gate of Canyon: the slots of its cart and its Speed.
 type Case = { read slots: number, read speed: number }
-type Summary = { read arrived: number, read beasts: number, read worth: number }
+-- The share of the trips that got home and of those that did with everything asleep, the beasts they set
+-- out for home with, and how many coins per second they add to the pen for each minute of trip.
+type Summary = {
+	read arrived: number,
+	read asleep: number,
+	read beasts: number,
+	read worth: number,
+}
 
 local ALL: Levels = { Pen = 4, Feeder = 5, CalmKit = 3, SoftGrip = 5, Cage = 5, Suspension = 5 }
 local FEW: Levels = { Pen = 4, Feeder = 0, CalmKit = 2, SoftGrip = 3, Cage = 2, Suspension = 2 }
@@ -36,21 +43,36 @@ local RISKY: HaulPick.Marks = { reach = true, tight = true }
 -- with every upgrade: two is what the first cart holds.
 local HOME_SHARE = 0.85
 local WORTH_BEASTS = 2
+-- What the marks promise, on average over the carts with every upgrade. By the easy ones: how often the
+-- cart gets home, and with everything still asleep. By the risky ones too: how often everything is
+-- asleep at most and the cart gets home at least, and how much less often than by the easy ones alone.
+local EASY_HOME = 0.95
+local EASY_ASLEEP = 0.7
+local RISKY_ASLEEP = 0.4
+local RISKY_HOME = 0.5
+local RISKY_GAP = 0.05
 local MAPS = 4
 local PLOTS: { number } = { 4, 8 }
 
 local function average(run: (seed: number, plot: number) -> HaulSim.Result): Summary
-	local trips, arrived, beasts, coins, seconds = MAPS * #PLOTS, 0, 0, 0, 0
+	local trips, arrived, asleep = MAPS * #PLOTS, 0, 0
+	local beasts, coins, seconds = 0, 0, 0
 	for seed = 1, MAPS do
 		for _, plot in PLOTS do
 			local result = run(seed, plot)
 			arrived += if result.arrived then 1 else 0
+			asleep += if result.arrived and result.asleep == result.beasts then 1 else 0
 			beasts += result.beasts
 			coins += result.coinsPerSecond
 			seconds += result.seconds
 		end
 	end
-	return { arrived = arrived / trips, beasts = beasts / trips, worth = coins * 60 / seconds }
+	return {
+		arrived = arrived / trips,
+		asleep = asleep / trips,
+		beasts = beasts / trips,
+		worth = coins * 60 / seconds,
+	}
 end
 
 local function playerOf(case: Case, levels: Levels, plot: number): HaulPick.Player
@@ -61,11 +83,20 @@ local function wishOf(case: Case): HaulPick.Wish
 	return { biome = "Canyon", count = case.slots, rarest = "Epic" }
 end
 
+-- What byMark worked out, for the tests that look at the same trips: they always end the same.
+local played: { [string]: Summary } = {}
+
 -- The trips of a player who fills the cart with what the marks of `marks` say.
 local function byMark(case: Case, levels: Levels, marks: HaulPick.Marks): Summary
-	return average(function(seed: number, plot: number): HaulSim.Result
-		return HaulSim.fill(playerOf(case, levels, plot), seed, wishOf(case), marks)
-	end)
+	local key = `{table.find(CASES, case)} {levels.CalmKit} {marks.tight}`
+	local known = played[key]
+	if known == nil then
+		known = average(function(seed: number, plot: number): HaulSim.Result
+			return HaulSim.fill(playerOf(case, levels, plot), seed, wishOf(case), marks)
+		end)
+		played[key] = known
+	end
+	return known
 end
 
 -- Those of one who fills it with beasts that are easy alone, as the mark said before.
@@ -114,14 +145,30 @@ describe("A cart filled with what the mark calls easy", function()
 	)
 end)
 
-describe("A cart filled with what the mark calls risky too", function()
-	it("gets home less often: risky means something", function()
-		local easy, risky = 0, 0
-		for _, case in CASES do
-			easy += byMark(case, ALL, EASY).arrived / #CASES
-			risky += byMark(case, ALL, RISKY).arrived / #CASES
-		end
-		expect(risky).toBeLessThan(easy)
-		expect(risky).toBeGreaterThan(0.25)
+-- The trips to Canyon with every upgrade by the marks of `marks`, on average over the carts.
+local function overall(marks: HaulPick.Marks): Summary
+	local arrived, asleep, beasts, worth = 0, 0, 0, 0
+	for _, case in CASES do
+		local summary = byMark(case, ALL, marks)
+		arrived += summary.arrived / #CASES
+		asleep += summary.asleep / #CASES
+		beasts += summary.beasts / #CASES
+		worth += summary.worth / #CASES
+	end
+	return { arrived = arrived, asleep = asleep, beasts = beasts, worth = worth }
+end
+
+describe("What each mark promises", function()
+	it("easy: the cart gets home, most times with everything asleep", function()
+		local easy = overall(EASY)
+		expect(easy.arrived).toBeGreaterThanOrEqual(EASY_HOME)
+		expect(easy.asleep).toBeGreaterThan(EASY_ASLEEP)
+	end)
+
+	it("risky: something wakes up most times, and the cart may break", function()
+		local easy, risky = overall(EASY), overall(RISKY)
+		expect(risky.asleep).toBeLessThan(RISKY_ASLEEP)
+		expect(risky.arrived).toBeGreaterThan(RISKY_HOME)
+		expect(risky.arrived).toBeLessThan(easy.arrived - RISKY_GAP)
 	end)
 end)
