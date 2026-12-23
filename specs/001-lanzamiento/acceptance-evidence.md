@@ -936,6 +936,8 @@ monedas, un corral lleno), se cargó un perfil preparado, y se dice. **No es una
   contesta, o contesta a los 9,5 s.
 - **Teléfono:** el simulador de Studio, 667 × 375, con toques.
 - Las compras son las de prueba (R001-T109). Ninguna ha pasado por Roblox.
+- **Versiones:** E05 a E09, E12, el teléfono y el servidor mudo se jugaron con `30e9b24`; el resto, antes de ese arreglo (mirar las zonas cada 0,1 s), y no se
+  repitió. Las capturas de E18 y algunas de E13, E14, E16 y E17 son de la primera mitad de la tarea.
 
 ### Escenarios
 
