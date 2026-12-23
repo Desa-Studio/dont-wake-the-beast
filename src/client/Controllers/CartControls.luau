@@ -4,12 +4,13 @@
 -- shape, and turns a press into a request; a refusal comes back through Refused. The three
 -- requests share one lock, from the press until a moment after the answer: the button offers the
 -- opposite once the cart changes, and the second tap of a double one would undo the first. An answer
--- that never comes does not lock them for good: after ANSWER_SECONDS they may be pressed again.
+-- that never comes does not lock them for good: after Requests.AnswerSeconds they may be pressed again.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -42,8 +43,6 @@ local connections = Trove.new()
 local current: CartView? = nil
 -- Seconds the requests stay locked after an answer: longer than a double tap takes.
 local LOCK_SECONDS = 0.5
--- How long a request waits for its answer: more than a slow phone needs.
-local ANSWER_SECONDS = 8
 -- Until when the requests are locked, and how many were sent: only the last one's answer counts.
 local lockedUntil = 0
 local asked = 0
@@ -133,7 +132,7 @@ local function ask(action: string)
 	end
 	asked += 1
 	local turn = asked
-	local deadline = clock() + ANSWER_SECONDS
+	local deadline = clock() + Requests.AnswerSeconds
 	lockedUntil = deadline
 	task.spawn(function()
 		local result = ctx.NetClient.request(action)
