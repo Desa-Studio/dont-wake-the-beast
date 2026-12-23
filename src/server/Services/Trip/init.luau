@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -60,6 +61,8 @@ local connections = Trove.new()
 -- The open sessions, which the check loop goes over.
 local sessions: { [Session]: true } = {}
 local lastCheck = 0
+-- The failures of a check already warned about.
+local warned: { [string]: true } = {}
 
 -- Ends the trip of `session` with `reason` once nothing is left in the player's arms: the only
 -- place that fires TripEnded.
@@ -103,8 +106,37 @@ local function escape(session: Session, beastId: string)
 	endIfEmpty(session, "lost")
 end
 
+-- What the bars and the place of the player of `session` mean at this check: what woke up gets away,
+-- and what is home goes into the pen.
+local function checkSession(session: Session)
+	local position = ctx.Movement.positionOf(session)
+	Release.saw(session, position)
+	Escape.check(session)
+	local awake = Meters.update(session)
+	if not Escape.isInArms(session) then
+		Cage.check(session, awake)
+	elseif #awake > 0 and not Escape.onEmpty(session) then
+		for _, beastId in awake do
+			escape(session, beastId)
+		end
+	end
+	local stays = Cage.spent(session) or Escape.isOpen(session)
+	Delivery.check(session, if stays then nil else position)
+end
+
+-- Counts a session whose check threw, and warns about each failure once: the check runs again in
+-- CHECK_SECONDS and may throw the same.
+local function checkFailed(failure: string)
+	Log.count(SCOPE, "check_failed")
+	if not warned[failure] then
+		warned[failure] = true
+		Log.warn(SCOPE, `the check of a player failed: {failure}`)
+	end
+end
+
 -- The one loop of the module: captures and Calm moves every frame; the rest a few times per second.
--- A bar that reached 0 gets away before a Calm completes on it.
+-- A bar that reached 0 gets away before a Calm completes on it. A session that throws is skipped:
+-- the trips of the others go on.
 local function check()
 	Capture.check()
 	Calm.watch()
@@ -115,19 +147,10 @@ local function check()
 	lastCheck = now
 	debug.profilebegin(SCOPE)
 	for session in sessions do
-		local position = ctx.Movement.positionOf(session)
-		Release.saw(session, position)
-		Escape.check(session)
-		local awake = Meters.update(session)
-		if not Escape.isInArms(session) then
-			Cage.check(session, awake)
-		elseif #awake > 0 and not Escape.onEmpty(session) then
-			for _, beastId in awake do
-				escape(session, beastId)
-			end
+		local ok, failure = pcall(checkSession, session)
+		if not ok then
+			checkFailed(tostring(failure))
 		end
-		local stays = Cage.spent(session) or Escape.isOpen(session)
-		Delivery.check(session, if stays then nil else position)
 	end
 	Calm.check()
 	debug.profileend()
@@ -181,6 +204,25 @@ local function died(session: Session, isReplaced: boolean)
 	dropAll(session, if isReplaced then "replaced" else "died")
 end
 
+-- The player of `session` leaves, and what they carry stays behind. The check loop lets go of them
+-- first, and everything about them is forgotten even if letting their cargo go throws; the failure
+-- then goes on to the trove, which counts it.
+local function left(session: Session)
+	sessions[session] = nil
+	local ok, failure = pcall(function()
+		Calm.forget(session)
+		dropAll(session, "left")
+	end)
+	Escape.ended(session)
+	Delivery.forget(session)
+	Meters.forget(session)
+	Capture.forget(session)
+	Release.forget(session)
+	if not ok then
+		error(failure, 0)
+	end
+end
+
 -- Follows `session`: what it carries stays behind, loose, when the player dies or leaves.
 local function track(session: Session)
 	sessions[session] = true
@@ -188,13 +230,7 @@ local function track(session: Session)
 	Calm.track(session)
 	Deaths.watch(session, ctx.deps.humanoidEvents, died)
 	session.trove:Add(function()
-		Calm.forget(session)
-		Delivery.forget(session)
-		dropAll(session, "left")
-		Meters.forget(session)
-		Capture.forget(session)
-		sessions[session] = nil
-		Release.forget(session)
+		left(session)
 	end)
 end
 
