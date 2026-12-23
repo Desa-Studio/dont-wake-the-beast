@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local Biome = require(ReplicatedStorage.Shared.Types.Biome)
@@ -14,6 +15,9 @@ local Steps = require(script.Parent.Steps)
 type Harness = ClientHarness.Harness
 type Counts = { [string]: number }
 type Values = { [string]: unknown }
+
+-- What the button of the reward says while it waits for the server.
+local CLAIMING = Steps.text(Copy.Collection.Claiming)
 
 -- A collection with the first species of each biome, as many as `counts` says, the first of them with
 -- every mutation.
@@ -149,7 +153,7 @@ local COLLECTION: { Steps.State } = {
 			return coroutine.yield()
 		end),
 		panel = "Index",
-		shows = { "meadow_epicCard", "RewardButton" },
+		shows = { "meadow_epicCard", "RewardButton", CLAIMING },
 		hides = { "Claimed" },
 	},
 	{
@@ -159,7 +163,7 @@ local COLLECTION: { Steps.State } = {
 		end),
 		panel = "Index",
 		shows = { "meadow_epicCard", "RewardButton", "Toast" },
-		hides = { "Claimed" },
+		hides = { "Claimed", CLAIMING },
 	},
 }
 table.freeze(COLLECTION)

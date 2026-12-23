@@ -193,7 +193,17 @@ describe("CollectionPanel with five biomes", function()
 		end)
 	end
 
-	it("shows the cards and the reward of a biome that Config adds", function()
+	it("has room on a phone for the cards and the reward of a biome that Config adds", function()
+		open("Phone", "Meadow", having("glacier"))
+
+		expect(problemsWhenStill()).toBe("")
+		expect(Device.isShown(device, "glacier_epicCard")).toBe(true)
+		local shown = texts()
+		expect(shown["Claim +4M"]).toBe(true)
+		expect(shown["You found all 4!"]).toBe(true)
+	end)
+
+	it("counts the species of a biome with five", function()
 		open("Phone", "Meadow", having("crater"))
 
 		-- Not its sizes: with five cards a name as long as "Boulderdream" has 9 px on a phone, and no
