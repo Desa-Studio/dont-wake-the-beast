@@ -912,7 +912,8 @@ Decisión de constructor del plan del sprint 3 ([plan-s3.md](plan-s3.md#conflict
 - **Problema:** las fichas de R001-T035 y R001-T037 declaraban una acción `CollectCoins` que el
   cliente pediría al pisar la placa. La spec dice «las cobra pasando por una placa», y la
   integración continua no tiene física: un `Touched` del cliente no se puede probar allí.
-- **Regla:** no hay acción de cobro. `Pen` mira, cada `Config.Movement.CheckSeconds` (0,2 s), la
+- **Regla:** no hay acción de cobro. `Pen` mira, cada `Config.Movement.ZoneCheckSeconds` (0,1 s; eran 0,2 hasta R001-T097: a
+  `Speed` alto se cruzaban los 6 studs entre dos miradas, y tampoco se entregaba), la
   posición que el servidor tiene de cada jugador; quien está sobre la placa de su propia parcela
   (`World.isOnCollectPlate`) cobra la parte entera de lo acumulado por `Wallet.change`, y la
   fracción se queda en el corral. La placa de otra parcela no cobra nada.
