@@ -3,12 +3,14 @@
 -- SpawnRules.points of each biome of Rules/WorldLayout, in order, holds a sleeping beast;
 -- RespawnSeconds after its beast is captured, the spot holds a new beast, with a new id, at
 -- another point of its band (decision D56). Each beast rolls its mutation from the server's
--- generator when it fills a spot (decision D67). The record of a beast that is Penned or Gone is
+-- generator when it fills a spot (decision D67), and its size from another one, so that the sizes
+-- change no other roll (decision D96). The record of a beast that is Penned or Gone is
 -- dropped RecordKeepSeconds later.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -18,7 +20,12 @@ type ServerContext = Context.ServerContext
 
 -- What Population asks of Beasts: to make a sleeping beast and to drop the record of one.
 export type Hooks = {
-	read spawn: (speciesId: string, point: WorldLayout.Point, mutation: Beast.Mutation?) -> string,
+	read spawn: (
+		speciesId: string,
+		point: WorldLayout.Point,
+		mutation: Beast.Mutation?,
+		size: Beast.Size?
+	) -> string,
 	read drop: (beastId: string) -> (),
 }
 
@@ -32,6 +39,8 @@ local Population = {}
 local ctx: ServerContext
 local hooks: Hooks
 local rng: Random
+-- Where the sizes come from: one generator for every biome, made at start.
+local sizeRng: Random
 -- The spots, the spot of each sleeping beast that came from one, and when each record that left
 -- the world is dropped. No other module writes them.
 local spots: { Spot } = {}
@@ -46,16 +55,18 @@ function Population.init(context: ServerContext, beastHooks: Hooks, generator: R
 	ctx, hooks, rng = context, beastHooks, generator
 end
 
--- Puts a new sleeping beast in `spot`, with the mutation it rolls now.
+-- Puts a new sleeping beast in `spot`, with the mutation and the size it rolls now.
 local function fill(spot: Spot)
 	local mutation = SpawnRules.rollMutation(rng)
-	spotOf[hooks.spawn(spot.species, spot.point, mutation)] = spot
+	local size = SizeRules.sizeFor(sizeRng:NextNumber())
+	spotOf[hooks.spawn(spot.species, spot.point, mutation, size)] = spot
 end
 
 -- Fills every spot of every biome with a sleeping beast, from the server's seed: Meadow first,
 -- so it rolls what it rolled when it was the only biome.
 function Population.start()
 	local seed = SpawnRules.seedOf(ctx.deps)
+	sizeRng = SpawnRules.rngFor(seed, "Meadow", "sizes")
 	for _, biome in WorldLayout.biomes() do
 		blocked[biome] = SpawnRules.blocked(seed, biome)
 		for _, spawn in SpawnRules.points(seed, biome) do

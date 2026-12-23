@@ -1,15 +1,25 @@
 --!strict
 -- Collection: owns `profile.collection` and `profile.collectionClaimed`: the species and mutations a
--- player delivered and the rewards of the biomes they completed (decision D95). A skeleton until
--- R001-T088: it notes nothing, publishes nothing and does not answer ClaimCollectionReward yet.
+-- player delivered and the rewards of the biomes they completed (decision D95). It publishes both
+-- under `collection` and answers ClaimCollectionReward, which pays each biome once in a lifetime.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Config = require(ReplicatedStorage.Shared.Config.Collection)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Profile = require(ReplicatedStorage.Shared.Types.Profile)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
 
+type ServerContext = Context.ServerContext
 type Session = Context.Session
+
+local SCOPE = "Collection"
 
 local noted: Packages.Signal<Session, string, CollectionTypes.Form> = Signal.new()
 
@@ -17,13 +27,113 @@ local Collection = {}
 
 Collection.name = "Collection"
 
--- Fires with a species or a mutation the player did not have.
+-- Fires when a delivery brings a species or a mutation the player did not have. What the pen puts
+-- back when a session opens is not news and does not fire it.
 Collection.Noted = noted
 
--- Stores dependencies. Must not yield.
-function Collection.init(_context: Context.ServerContext) end
+local ctx: ServerContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
 
-function Collection.start() end
+local function readyProfile(session: Session): Profile.Profile?
+	return if session.state == "ready" then session.profile else nil
+end
+
+-- What the client of a player with `profile` sees. The rewards are copied, since a claim writes on
+-- them; `profile.collection` never changes inside: each note puts a new table in its place.
+local function viewOf(profile: Profile.Profile): CollectionTypes.CollectionView
+	return { obtained = profile.collection, claimed = table.clone(profile.collectionClaimed) }
+end
+
+-- Notes `entry` in `profile`; returns whether it was new.
+local function note(profile: Profile.Profile, entry: Economy.PenEntry): boolean
+	local obtained, isNew = CollectionRules.note(profile.collection, entry)
+	if isNew then
+		profile.collection = obtained
+	end
+	return isNew
+end
+
+-- Notes what the pen of `session`, which has just become ready, holds and the collection lacks: a
+-- beast in the pen was delivered, whatever became of its note. Then tells the client. It asks for no
+-- save: the pen gives those notes back on every entry, a beast leaves it only with a save of the
+-- whole profile, and one asked for here would hold back the player's next (decision D75).
+local function open(session: Session)
+	local profile = readyProfile(session)
+	if profile == nil then
+		return
+	end
+	-- Reason: saved data that ProfileRules.validate checked on load: known species and mutations.
+	for _, entry in profile.beasts :: { any } do
+		note(profile, entry)
+	end
+	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
+end
+
+-- Notes the beast `beastId` that the player of `session` delivered, into the pen or sold at its
+-- door, and saves and tells of it only when it is new.
+local function delivered(session: Session, beastId: string)
+	local profile, beast = readyProfile(session), ctx.Beasts.get(beastId)
+	if profile == nil or beast == nil then
+		-- The pen notes it the next time the player enters, unless it was sold at the door.
+		Log.count(SCOPE, "note_lost")
+		return
+	end
+	local entry: Economy.PenEntry = { species = beast.species, mutation = beast.mutation }
+	if not note(profile, entry) then
+		return
+	end
+	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
+	if not ctx.Persistence.saveSoon(session) then
+		Log.count(SCOPE, "save_failed")
+	end
+	noted:Fire(session, entry.species, CollectionRules.formOf(entry))
+end
+
+-- Pays the player of `session` the reward of `biome` and returns its coins. Refuses, and changes
+-- nothing, when a species is missing, when it was collected already or when Wallet does not pay.
+local function claim(session: Session, biome: string): Result.Result<number>
+	local profile = readyProfile(session)
+	if profile == nil then
+		return Result.fail("not_ready")
+	end
+	local state, reward = CollectionRules.claimState(viewOf(profile), biome), Config.Rewards[biome]
+	if state == "claimed" then
+		return Result.fail("already_claimed")
+	elseif state ~= "ready" or reward == nil then
+		return Result.fail("incomplete")
+	end
+	-- From the check to the mark nothing yields: no second request sees the coins paid and the reward
+	-- still there, and no save takes one without the other.
+	local paid = ctx.Wallet.change(session, reward, "collection")
+	if not paid.ok then
+		return paid
+	end
+	profile.collectionClaimed[biome] = true
+	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
+	if not ctx.Persistence.saveSoon(session) then
+		Log.count(SCOPE, "save_failed")
+	end
+	return Result.ok(reward)
+end
+
+-- Stores dependencies. Must not yield.
+function Collection.init(context: ServerContext)
+	ctx = context
+end
+
+-- Follows the deliveries and the sessions that become ready, the ones already ready included, and
+-- answers ClaimCollectionReward.
+function Collection.start()
+	connections:Connect(ctx.Trip.BeastDelivered, delivered)
+	connections:Connect(ctx.PlayerSession.SessionReady, open)
+	for _, session in ctx.PlayerSession.all() do
+		open(session)
+	end
+	ctx.NetRouter.handle("ClaimCollectionReward", function(session, args: Context.ActionArgs)
+		return claim(session, args.biome)
+	end)
+end
 
 -- Whether the player of `session` has `speciesId` noted in any form; false without a profile.
 function Collection.has(session: Session, speciesId: string): boolean
@@ -31,9 +141,10 @@ function Collection.has(session: Session, speciesId: string): boolean
 	return profile ~= nil and profile.collection[speciesId] ~= nil
 end
 
--- Whether every species that is not Legendary is noted: nobody's is until R001-T088.
-function Collection.isComplete(_session: Session): boolean
-	return false
+-- Whether every species that is not Legendary is noted; false without a profile.
+function Collection.isComplete(session: Session): boolean
+	local profile = session.profile
+	return profile ~= nil and CollectionRules.isComplete(profile.collection)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

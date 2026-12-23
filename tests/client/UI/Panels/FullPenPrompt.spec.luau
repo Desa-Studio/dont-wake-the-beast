@@ -61,6 +61,20 @@ local function pressSell(index: number)
 	Probe.handlers(watch, choice(index), "SellButton").activate(nil)
 end
 
+describe("FullPenPrompt sizes", function()
+	it("offers the one that waits now when only its size is another", function()
+		local large = { species = "meadow_common", size = "Large" }
+		pushState({ pen = PEN, penCapacity = 2, fullPen = large })
+		expect(Probe.buttonText(choice(0), "SellButton")).toBe("Sell for 90")
+
+		pushState({ fullPen = { species = "meadow_common" } })
+		expect(Probe.buttonText(choice(0), "SellButton")).toBe("Sell for 60")
+
+		pushState({ pen = { large, PEN[2] } })
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell for 90")
+	end)
+end)
+
 describe("FullPenPrompt sale", function()
 	it("sells nothing at the first press: it asks, and only about the last one pressed", function()
 		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })

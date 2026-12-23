@@ -21,10 +21,10 @@ export type DevToolsConfig = {
 	read TrialSpecies: string,
 	read PromptText: string,
 	read PromptObjectText: string,
-	-- A prompt in range takes its key before the game's own actions see it, so these stay clear
-	-- of the keys of Config/Input.
+	-- A prompt in range takes its key before the game's own actions see it, so this stays clear of
+	-- the keys of Config/Input. It has no gamepad button: DPadUp is the menu's (decision D103) and no
+	-- other one is free.
 	read PromptKey: Enum.KeyCode,
-	read PromptGamepadKey: Enum.KeyCode,
 	-- The second prompt adds TrialCoins to the coins on the tester's pen (conflict C14 of
 	-- plan-s3.md), for the trials that need thousands of them. Its keys stay clear of Config/Input
 	-- and of the first prompt.
@@ -50,6 +50,11 @@ export type DevToolsConfig = {
 	read LegendaryPromptText: string,
 	read LegendaryPromptKey: Enum.KeyCode,
 	read LegendaryPromptGamepadKey: Enum.KeyCode,
+	-- Delivers the beasts that the reward of the next biome asks for (decision D95), for the trials of
+	-- the collection. Its keys stay clear of Config/Input and of the other prompts.
+	read DeliverPromptText: string,
+	read DeliverPromptKey: Enum.KeyCode,
+	read DeliverPromptGamepadKey: Enum.KeyCode,
 	-- What the next trial purchase does (decision D93): the prompt says this and the mode. Its keys
 	-- stay clear of Config/Input and of the other prompts.
 	read PurchasesPromptText: string,
@@ -64,7 +69,6 @@ local DevTools: DevToolsConfig = table.freeze({
 	PromptText = "Add a beast",
 	PromptObjectText = "Dev trial",
 	PromptKey = Enum.KeyCode.B,
-	PromptGamepadKey = Enum.KeyCode.DPadUp,
 	CoinsPromptText = "Add 10,000 coins",
 	TrialCoins = 10000,
 	CoinsPromptKey = Enum.KeyCode.N,
@@ -82,6 +86,9 @@ local DevTools: DevToolsConfig = table.freeze({
 	LegendaryPromptText = "Spawn a Legendary",
 	LegendaryPromptKey = Enum.KeyCode.L,
 	LegendaryPromptGamepadKey = Enum.KeyCode.DPadLeft,
+	DeliverPromptText = "Deliver the next biome's four",
+	DeliverPromptKey = Enum.KeyCode.U,
+	DeliverPromptGamepadKey = Enum.KeyCode.ButtonL3,
 	PurchasesPromptText = "Purchases",
 	PurchasesPromptKey = Enum.KeyCode.T,
 	PurchasesPromptGamepadKey = Enum.KeyCode.ButtonR2,

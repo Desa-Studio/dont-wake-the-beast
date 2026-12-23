@@ -8,7 +8,6 @@ local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
-local ShopSteps = require(script.Parent.ShopSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -165,15 +164,31 @@ describe("A pass bought before its first read", function()
 		h.marketplace:holdOwns()
 		local _, session = enter(HOUR)
 
-		ShopSteps.purchasePass(h, session, "DoubleCoins")
-		-- One second went by to ask for it.
-		expect(onPen(session)).toBeCloseTo(HOUR + 1)
+		-- With Roblox's own Shop button: ours does not sell a pass that was not read.
+		h.marketplace:closePrompt(session.player, "DoubleCoins", true)
+		expect(onPen(session)).toBeCloseTo(HOUR)
 		expect(h.ctx.Shop.passesKnown(session)).toBe(false)
 		h.marketplace:own(A, "DoubleCoins", true)
 		h.marketplace:releaseOwns()
 
 		expect(h.ctx.Shop.passesKnown(session)).toBe(true)
 		expect(hasDouble(session)).toBe(true)
-		expect(onPen(session)).toBeCloseTo(HOUR + 1)
+		expect(onPen(session)).toBeCloseTo(HOUR)
+	end)
+
+	it("does not double it either for the second of two bought within 5 s", function()
+		h.marketplace:sell("AutoCollect", "DoubleCoins")
+		h.marketplace:holdOwns()
+		local _, session = enter(HOUR)
+
+		-- The second one gets no read of its own so soon, but it was bought all the same.
+		h.marketplace:closePrompt(session.player, "AutoCollect", true)
+		h.marketplace:closePrompt(session.player, "DoubleCoins", true)
+		h.marketplace:own(A, "AutoCollect", true)
+		h.marketplace:own(A, "DoubleCoins", true)
+		h.marketplace:releaseOwns()
+
+		expect(hasDouble(session)).toBe(true)
+		expect(onPen(session)).toBeCloseTo(HOUR)
 	end)
 end)

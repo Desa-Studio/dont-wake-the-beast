@@ -85,6 +85,19 @@ describe("PenPanel column", function()
 	end)
 end)
 
+describe("PenPanel sizes", function()
+	it("drops the choice when another size takes the place of the chosen beast", function()
+		pushState({ pen = { { species = "meadow_common", size = "Large" } }, penCapacity = 10 })
+		press("Slot1")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 90")
+
+		pushState({ pen = { { species = "meadow_common" } } })
+		press("Slot1")
+
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell for 60")
+	end)
+end)
+
 describe("PenPanel sale", function()
 	it("sells only on a second press within 3 s", function()
 		pushState({ pen = PEN, penCapacity = 10 })

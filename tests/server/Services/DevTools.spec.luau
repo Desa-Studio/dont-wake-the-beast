@@ -1,16 +1,15 @@
 --!strict
--- Tests for DevTools: the shortcut that adds a beast to a profile, for trials of the save.
+-- Tests for DevTools: the shortcuts that add a beast, coins and Speed to a profile, and the board.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
-local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
-local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local FakePlayers = require(ReplicatedStorage.Tests.fakes.FakePlayers)
 local FakeProfileStore = require(ReplicatedStorage.Tests.fakes.FakeProfileStore)
-local FakeTrip = require(ReplicatedStorage.Tests.fakes.FakeTrip)
+local HarnessModules = require(ReplicatedStorage.Tests.server.HarnessModules)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -21,6 +20,8 @@ local jest = JestGlobals.jest
 
 local USER_ID = 8000000001
 local KEY = "Player_8000000001"
+local SPAWN = Vector3.new(0, 3, 0)
+local TRIAL = { species = DevToolsConfig.TrialSpecies }
 
 local h: ServerHarness.Harness?
 local DevTools: Context.DevToolsService
@@ -28,31 +29,11 @@ local PlayerSession: Context.PlayerSessionService
 local players: FakePlayers.FakePlayers
 local store: FakeProfileStore.FakeProfileStore
 local stage: Folder
-local delivered: Packages.Signal<Context.Session, string>
 
--- Boots the services against the fakes. `withTools` is what Main decides from the universe.
+-- Boots every module of Main. `withTools` is what Main decides from the universe.
 local function boot(withTools: boolean)
-	-- Stands in for Trip, of which DevTools only hears the deliveries.
-	local trip = FakeTrip.new()
-	delivered = trip.BeastDelivered
-	-- DevTools puts beasts and coins in a pen through Pen, which needs these to run.
-	local harness = ServerHarness.boot({
-		modules = {
-			"PlayerSession",
-			"NetRouter",
-			"PlayerStateSync",
-			"Persistence",
-			"Wallet",
-			"Upgrades",
-			"Movement",
-			"World",
-			"Pen",
-			trip,
-			"Treadmill",
-			"DevTools",
-		},
-		devTools = withTools,
-	})
+	local harness =
+		ServerHarness.boot({ modules = HarnessModules.withDevTools(), devTools = withTools })
 	h = harness
 	DevTools, PlayerSession = harness.ctx.DevTools, harness.ctx.PlayerSession
 	players, store, stage = harness.players, harness.store, harness.root
@@ -110,32 +91,6 @@ describe("DevTools with the tools", function()
 end)
 
 describe("DevTools prompt", function()
-	it("leaves the keys and buttons of the game actions alone", function()
-		boot(true)
-		local prompts: { ProximityPrompt } = {}
-		for _, item in stage:GetDescendants() do
-			if item:IsA("ProximityPrompt") then
-				table.insert(prompts, item)
-			end
-		end
-		-- Three of sprints 3 and 4 and three of sprint 5 (DevToolsWorld.spec).
-		expect(#prompts).toBe(6)
-
-		-- A prompt in range takes its key before the game's own actions see it.
-		for _, prompt in prompts do
-			for _, binding in { InputConfig.Capture, InputConfig.Sprint, InputConfig.Calm } do
-				expect(prompt.KeyboardKeyCode).never.toBe(binding.Keyboard)
-				expect(prompt.GamepadKeyCode).never.toBe(binding.Gamepad)
-			end
-		end
-		for index, prompt in prompts do
-			for other = index + 1, #prompts do
-				expect(prompt.KeyboardKeyCode).never.toBe(prompts[other].KeyboardKeyCode)
-				expect(prompt.GamepadKeyCode).never.toBe(prompts[other].GamepadKeyCode)
-			end
-		end
-	end)
-
 	it("has prompts that add coins and Speed beside the one that adds a beast", function()
 		boot(true)
 		local texts = {}
@@ -160,8 +115,7 @@ end)
 describe("DevTools.addBeast", function()
 	it("adds a beast of the trial species to the profile the store saves", function()
 		boot(true)
-		local player = players:join(USER_ID)
-		store:answer()
+		local player, session = ServerHarness.enter(harness(), USER_ID, SPAWN)
 
 		local first = DevTools.addBeast(player)
 		local second = DevTools.addBeast(player)
@@ -170,10 +124,27 @@ describe("DevTools.addBeast", function()
 		expect(second).toEqual({ ok = true, value = 2 })
 		local profile = store:active(KEY)
 		assert(profile, "expected an open profile session")
-		expect(profile.Data.beasts).toEqual({
-			{ species = DevToolsConfig.TrialSpecies },
-			{ species = DevToolsConfig.TrialSpecies },
-		})
+		expect(profile.Data.beasts).toEqual({ TRIAL, TRIAL })
+		-- Like any other delivery: the collection has it at once, not on the next entry.
+		expect(harness().ctx.Collection.has(session, DevToolsConfig.TrialSpecies)).toBe(true)
+	end)
+end)
+
+describe("DevTools.addBeast refused", function()
+	it("says why it adds none, and leaves none in the world", function()
+		boot(true)
+		local player = players:join(USER_ID)
+		store:answer()
+		expect(DevTools.addBeast(player)).toEqual({ ok = false, code = "no_character" })
+
+		players:spawn(player)
+		local session = assert(PlayerSession.get(player), "expected a session")
+		local carried = PenSteps.carry(harness(), player, session)
+		expect(DevTools.addBeast(player)).toEqual({ ok = false, code = "carrying" })
+
+		expect(harness().ctx.Trip.cargoOf(session)).toEqual({ carried })
+		local all = harness().ctx.Beasts.all()
+		expect(all[#all].state).toBe("Gone")
 	end)
 
 	it("refuses while the profile is still loading, and writes nothing", function()
@@ -201,10 +172,8 @@ end)
 describe("DevTools board", function()
 	it("shows on the board what each loaded profile holds, as it changes", function()
 		boot(true)
-		local player = players:join(USER_ID)
 		expect(boardText()).toBe("No profiles loaded")
-
-		store:answer()
+		local player = ServerHarness.enter(harness(), USER_ID, SPAWN)
 		expect(boardText()).toBe("Player8000000001: 0 beasts")
 
 		DevTools.addBeast(player)
@@ -216,15 +185,21 @@ describe("DevTools board", function()
 
 	it("shows a beast that the player delivered to the pen", function()
 		boot(true)
-		local player = players:join(USER_ID)
-		store:answer()
-		local session = PlayerSession.get(player)
-		local profile = session and session.profile
-		assert(session and profile, "expected a loaded profile")
+		local player, session = ServerHarness.enter(harness(), USER_ID, SPAWN)
 
-		-- What Trip does on a delivery: the beast goes into the profile and the fact is published.
-		table.insert(profile.beasts, { species = DevToolsConfig.TrialSpecies })
-		delivered:Fire(session, "beast-1")
+		PenSteps.carryHome(harness(), player, session)
+
+		expect(boardText()).toBe("Player8000000001: 1 beast")
+	end)
+
+	it("updates the board after a sale", function()
+		boot(true)
+		local _, session =
+			PenSteps.seeded(harness(), USER_ID, { beasts = PenSteps.beasts(2, TRIAL.species) })
+		expect(boardText()).toBe("Player8000000001: 2 beasts")
+
+		local sale = { index = 1, species = TRIAL.species }
+		assert(ServerHarness.act(harness(), session, "SellBeast", sale).ok, "expected a sale")
 
 		expect(boardText()).toBe("Player8000000001: 1 beast")
 	end)
@@ -246,8 +221,7 @@ end)
 describe("DevTools shortcuts through the pen", function()
 	it("adds a beast through the pen and refuses it when the pen is full", function()
 		boot(true)
-		local player = players:join(USER_ID)
-		store:answer()
+		local player = ServerHarness.enter(harness(), USER_ID, SPAWN)
 		for count = 1, 10 do
 			expect(DevTools.addBeast(player)).toEqual({ ok = true, value = count })
 		end

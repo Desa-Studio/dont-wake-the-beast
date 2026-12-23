@@ -23,7 +23,6 @@ type Record = Beast.Record
 
 local SCOPE = "Beasts"
 local ID_PREFIX = "beast-"
-local GROUND_HEIGHT = Models.GROUND_HEIGHT
 
 local Beasts = {}
 
@@ -42,15 +41,21 @@ local function copyOf(record: Record): Record
 	return table.clone(record)
 end
 
--- Makes a sleeping beast of a species that exists at `position`, with `mutation` if any, and
--- returns its id.
-local function create(speciesId: string, position: Vector3, mutation: Beast.Mutation?): string
+-- Makes a sleeping beast of a species that exists at `position`, with `mutation` and `size` if any,
+-- and returns its id.
+local function create(
+	speciesId: string,
+	position: Vector3,
+	mutation: Beast.Mutation?,
+	size: Beast.Size?
+): string
 	made += 1
 	local id = ID_PREFIX .. made
 	local record: Record = {
 		id = id,
 		species = speciesId,
 		mutation = mutation,
+		size = size,
 		state = "Sleeping",
 		position = position,
 	}
@@ -104,9 +109,11 @@ function Beasts.init(context: ServerContext)
 		spawn = function(
 			speciesId: string,
 			point: WorldLayout.Point,
-			mutation: Beast.Mutation?
+			mutation: Beast.Mutation?,
+			size: Beast.Size?
 		): string
-			return create(speciesId, Vector3.new(point.x, GROUND_HEIGHT, point.z), mutation)
+			local position = Vector3.new(point.x, Models.groundHeight(size), point.z)
+			return create(speciesId, position, mutation, size)
 		end,
 		drop = drop,
 	}, rng)
@@ -124,19 +131,19 @@ function Beasts.start()
 	connections:Connect(ctx.deps.frame, check)
 end
 
--- Makes a sleeping beast of `speciesId` at `position` and returns its id. It has `mutation` when
--- one is given and rolls none itself (decision D67). Throws for a species the game does not have.
--- Its size is not kept until R001-T111: every beast is a normal one.
+-- Makes a sleeping beast of `speciesId` at `position` and returns its id. It has the `mutation`
+-- and the `size` it is given and rolls neither itself (decisions D67 and D96). Throws for a species
+-- the game does not have.
 function Beasts.spawn(
 	speciesId: string,
 	position: Vector3,
 	mutation: Beast.Mutation?,
-	_size: Beast.Size?
+	size: Beast.Size?
 ): string
 	if not BeastRegistry.has(speciesId) then
 		error(`Beasts.spawn: the game has no species "{speciesId}"`, 2)
 	end
-	return create(speciesId, position, mutation)
+	return create(speciesId, position, mutation, size)
 end
 
 -- A copy of the record of `beastId`, or nil for an id no beast has.
@@ -191,7 +198,7 @@ end
 function Beasts.moveTo(beastId: string, position: Vector3, facing: Vector3?)
 	local record = records[beastId]
 	if record then
-		local onGround = Vector3.new(position.X, GROUND_HEIGHT, position.Z)
+		local onGround = Vector3.new(position.X, Models.groundHeight(record.size), position.Z)
 		record.position = onGround
 		Models.place(beastId, onGround, facing)
 	end

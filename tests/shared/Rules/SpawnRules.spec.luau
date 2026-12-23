@@ -55,6 +55,17 @@ local function crossings(seed: number, band: Biomes.SpawnBand, x: number): numbe
 	return #ZoneRules.entered(from, to, SpawnRules.potholes(seed, "Meadow"))
 end
 
+describe("SpawnRules.rngFor", function()
+	it("gives the sizes a generator of their own", function()
+		local sizes = SpawnRules.rngFor(7, "Meadow", "sizes")
+
+		expect(sizes:NextNumber()).toBe(Random.new(7 + 404):NextNumber())
+		expect(SpawnRules.rngFor(7, "Meadow", "spawns"):NextNumber()).toBe(
+			Random.new(7):NextNumber()
+		)
+	end)
+end)
+
 describe("SpawnRules.points", function()
 	it("gives the same points for the same seed", function()
 		expect(SpawnRules.points(7, "Meadow")).toEqual(SpawnRules.points(7, "Meadow"))

@@ -66,6 +66,20 @@ local function refusal(session: Session, beastId: string): string?
 	return if allowed then nil else code or "not_available"
 end
 
+-- Moves `beastId`, which is `state` in the world, into the arms of the player of `session` and tells
+-- Trip. Returns false, and changes nothing, when Beasts refuses.
+local function load(session: Session, beastId: string, state: Beast.State): boolean
+	-- A sleeping beast is captured; one that somebody lost is caught again.
+	local wasLoose = state == "Loose"
+	if not ctx.Beasts.apply(beastId, if wasLoose then "Caught" else "Captured") then
+		return false
+	end
+	-- Every client draws the beast in the arms of whoever this names; leaving Carried clears it.
+	ctx.Beasts.setCarrier(beastId, session.userId)
+	hooks.loaded(session, beastId, wasLoose)
+	return true
+end
+
 -- Stores the context and what Trip does with a loaded beast. Must not yield.
 function Capture.init(context: ServerContext, tripHooks: Hooks)
 	ctx = context
@@ -108,16 +122,23 @@ function Capture.finish(session: Session, args: ActionArgs): ActionResult
 		return Result.fail("too_soon")
 	end
 	pendings[session] = nil
-	-- A sleeping beast is captured; one that somebody lost is caught again.
-	local wasLoose = beast.state == "Loose"
-	local event: Beast.Event = if wasLoose then "Caught" else "Captured"
-	if not ctx.Beasts.apply(pending.beastId, event) then
-		return Result.fail("not_available")
+	return if load(session, pending.beastId, beast.state)
+		then Result.ok(true)
+		else Result.fail("not_available")
+end
+
+-- Loads the sleeping beast `beastId` as a finished capture does, without a hold and from any
+-- distance (Trip.bringHome). Returns false, and changes nothing, when it does not sleep, when its
+-- biome is closed to the player or when the player is dead or has no room.
+function Capture.bring(session: Session, beastId: string): boolean
+	local beast = ctx.Beasts.get(beastId)
+	if beast == nil or beast.state ~= "Sleeping" or isLocked(session, beast.species) then
+		return false
 	end
-	-- Every client draws the beast in the arms of whoever this names; leaving Carried clears it.
-	ctx.Beasts.setCarrier(pending.beastId, session.userId)
-	hooks.loaded(session, pending.beastId, wasLoose)
-	return Result.ok(true)
+	if Deaths.isDead(session) or hooks.freeSlots(session) < 1 then
+		return false
+	end
+	return load(session, beastId, beast.state)
 end
 
 -- The action CaptureCancel: drops the capture in progress.

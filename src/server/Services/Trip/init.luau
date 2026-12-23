@@ -13,6 +13,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -78,7 +79,7 @@ local function loaded(session: Session, beastId: string, wasLoose: boolean)
 	end
 	local first = Meters.count(session) == 0
 	local sleep = if wasLoose then Config.LooseSleep else Config.SleepMax
-	Meters.add(session, beastId, beast.species, sleep)
+	Meters.add(session, beast, sleep)
 	Cage.reslot(session)
 	if first then
 		tripStarted:Fire(session)
@@ -284,6 +285,29 @@ end
 -- How many Calm charges the player of `session` has left.
 function Trip.calmChargesOf(session: Session): number
 	return Calm.chargesOf(session)
+end
+
+-- Brings the wild beast `beastId` home for the player of `session`, wherever both are: loads it as a
+-- finished capture does and delivers it as walking into their own delivery zone does, so every
+-- check and signal of both runs. Only DevTools calls it. Returns whether it went into the pen;
+-- false, and nothing changes, for a player who carries, has the escape window open, has no room in
+-- the pen or could not capture that beast.
+function Trip.bringHome(session: Session, beastId: string): boolean
+	local plot = ctx.World.plotOf(session)
+	if plot == nil or session.state ~= "ready" or session.profile == nil then
+		return false
+	end
+	if Meters.count(session) > 0 or Escape.isOpen(session) or Cage.spent(session) then
+		return false
+	end
+	local hasRoom = #ctx.Pen.entriesOf(session) < ctx.Pen.capacityOf(session)
+	if not hasRoom or not Capture.bring(session, beastId) then
+		return false
+	end
+	local home = WorldLayout.plot(plot).delivery.center
+	Delivery.check(session, Vector3.new(home.x, 0, home.z))
+	local beast = ctx.Beasts.get(beastId)
+	return beast ~= nil and beast.state == "Penned"
 end
 
 -- Fills the Calm charges of `session`; false when they are all there already.

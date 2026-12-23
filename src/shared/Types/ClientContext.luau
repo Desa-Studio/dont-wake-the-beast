@@ -168,6 +168,9 @@ export type BeastViewController = ClientModule & {
 	-- it. Its Model:GetScale() is the scale of its size; a caller with less room scales it from
 	-- there with ScaleTo, and what moves in it follows.
 	read buildDrawing: (spec: DrawingSpec) -> Model,
+	-- Whether a beast of `species`, with or without `mutation`, is drawn as its creature now. Its
+	-- meshes take a moment to arrive: a drawing asked for before that is of blocks for good.
+	read isCreature: (species: string?, mutation: string?) -> boolean,
 	-- Has a drawing built with a clip play `clip`. One of blocks has no clips: it breathes and
 	-- blows its bubble in `Sleep` and is still in any other. A still drawing stays still.
 	read playDrawing: (drawing: Model, clip: string) -> (),

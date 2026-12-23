@@ -148,7 +148,7 @@ describe("Persistence.saveSoon when the session ends", function()
 end)
 
 describe("Persistence.saveSoon edges", function()
-	it("one due save that throws does not stop the others", function()
+	it("saves the others when one save throws", function()
 		local Log = require(ReplicatedStorage.Shared.Infra.Log)
 		local _, first = ServerHarness.enter(h, A, SPAWN)
 		local _, second = ServerHarness.enter(h, B, SPAWN)
@@ -185,15 +185,47 @@ describe("Persistence.saveSoon edges", function()
 	end)
 end)
 
+describe("Persistence.saveSoon after a save that throws", function()
+	it("makes the save again when another gap ends", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local _, session = ServerHarness.enter(h, A, SPAWN)
+		saveSoon(session)
+		ServerHarness.step(h, 1)
+		profileOf(session).coins = 77
+		saveSoon(session)
+		local stored = assert(h.store:active(PenSteps.keyOf(A)), "expected a profile")
+		local save, tries = stored.Save, 0
+		stored.Save = function(self)
+			tries += 1
+			if tries == 1 then
+				error("the store failed")
+			end
+			save(self)
+		end
+		ServerHarness.step(h, 5)
+		expect(PenSteps.saved(h, A).coins).toBe(0)
+
+		-- Not on every frame: a store that fails is not asked sooner than one that works.
+		ServerHarness.step(h, 5)
+		expect(tries).toBe(1)
+		ServerHarness.step(h, 1)
+
+		-- The server may die before the last save: what the player earned is in the store.
+		expect(PenSteps.saved(h, A).coins).toBe(77)
+		ServerHarness.step(h, 10)
+		expect(tries).toBe(2)
+	end)
+end)
+
 describe("Persistence.saveSoon edges of a closed session", function()
 	it("forgets the last save of a session that closed", function()
 		local SaveGap = require(ServerScriptService.Server.Services.Persistence.SaveGap)
 		local player, session = ServerHarness.enter(h, A, SPAWN)
 		expect(saveSoon(session)).toBe(true)
-		-- A cleanup of another module that throws stops the ones after it, Persistence's included;
-		-- Trove does not promise an order, so here the whole trove fails at once. PlayerSession.close
-		-- runs the trove in a pcall and closes the session all the same. SaveGap is the copy
-		-- Persistence loaded: the spec reset the modules before booting.
+		-- No cleanup stops another (SessionCleanup.spec); here the whole trove fails, Persistence's
+		-- release included. SaveGap is the copy Persistence loaded: the spec reset the modules before
+		-- booting.
 		-- Reason: shadows the method of this one trove, which the session typed as Packages.Trove.
 		local trove: any = session.trove
 		trove.Destroy = function()

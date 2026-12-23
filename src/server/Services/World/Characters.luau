@@ -3,7 +3,7 @@
 -- its owner's plot, and every part of every character in the collision group of the biomes its
 -- player has open (decision D78). No two character groups collide, so players walk through each
 -- other; the gate of a biome stops only the groups without that biome. Carts have their own
--- group, which hits no character, no gate, no sleeping beast and no other cart.
+-- group, which hits no character, no gate, no sleeping beast, no treadmill and no other cart.
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -104,13 +104,17 @@ end
 -- character group, none of which collides with another or with itself; the one of the carts,
 -- which collides with no character, no gate and no other cart (decisions D31, D77); the one of
 -- the sleeping beasts, which a cart caught on until it broke; and one per gate of a biome after
--- the first (decision D78). Every other pair collides, as by default.
+-- the first (decision D78). The one of what stands on a plot also lets the carts through: hitched
+-- to a cart caught on their own treadmill, a player could not move until they parked it
+-- (R001-T084). Every other pair collides, as by default.
 function Characters.registerGroup(biomes: BiomeTable?)
 	local list = characterGroups(biomes)
 	register(CARTS)
 	PhysicsService:CollisionGroupSetCollidable(CARTS, CARTS, false)
 	register(Config.BeastGroup)
 	PhysicsService:CollisionGroupSetCollidable(CARTS, Config.BeastGroup, false)
+	register(Config.FurnitureGroup)
+	PhysicsService:CollisionGroupSetCollidable(CARTS, Config.FurnitureGroup, false)
 	for _, character in list do
 		register(character.name)
 		PhysicsService:CollisionGroupSetCollidable(CARTS, character.name, false)

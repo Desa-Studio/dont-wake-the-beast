@@ -50,6 +50,10 @@ type Drawing = {
 	-- Where its pivot is and how far from the camera, as the step last saw them.
 	pivot: CFrame,
 	distance: number,
+	-- Where its pivot was when what shows of it was last put in its place, and whether that was the
+	-- near level: whoever moves a drawing may move its root alone.
+	placed: CFrame?,
+	placedNear: boolean,
 	-- What CreatureLevels last showed of it.
 	shownNear: boolean?,
 	shownClip: string?,
@@ -126,6 +130,8 @@ local function drawingOf(model: Model, source: Source, clip: string, drop: numbe
 		near = true,
 		pivot = model:GetPivot(),
 		distance = 0,
+		placed = nil,
+		placedNear = true,
 		shownNear = nil,
 		shownClip = nil,
 	}
@@ -261,6 +267,23 @@ local function animate(drawing: Drawing, seconds: number)
 	CreatureLevels.blow(drawing.bubble, radius * scale, at, send)
 end
 
+-- Has what shows of `drawing`, which is not animated this frame, follow its pivot if that moved: its
+-- far meshes, or its pieces in the pose they hold.
+local function follow(drawing: Drawing)
+	if drawing.placed == drawing.pivot and drawing.placedNear == drawing.near then
+		return
+	end
+	if drawing.near then
+		animate(drawing, 0)
+	else
+		local creature, scale = drawing.creature, drawing.scale
+		local origin = originOf(drawing.pivot, drawing.drop * scale)
+		send(drawing.farSleep, origin * CFrame.new(creature.FarSleepOffset * scale))
+		send(drawing.farStand, origin * CFrame.new(creature.FarStandOffset * scale))
+	end
+	drawing.placed, drawing.placedNear = drawing.pivot, drawing.near
+end
+
 -- The one loop of the module, every frame: picks each drawing's level by how far it is from
 -- `camera`, and moves the nearest ones, all in one call to the engine.
 function CreatureDrawings.step(seconds: number, camera: Vector3?)
@@ -272,6 +295,7 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 		if drawing.near then
 			table.insert(nearby, drawing)
 		else
+			follow(drawing)
 			CreatureLevels.show(drawing)
 		end
 	end
@@ -279,7 +303,9 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	for place, drawing in nearby do
 		if place <= moving then
 			animate(drawing, seconds)
+			drawing.placed, drawing.placedNear = drawing.pivot, true
 		else
+			follow(drawing)
 			-- It stops where it is, but no bubble stays on the snout of one that does not breathe.
 			CreatureLevels.burst(drawing.bubble)
 		end

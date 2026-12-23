@@ -87,15 +87,48 @@ local ICONS: { [string]: string } = {
 }
 table.freeze(ICONS)
 
--- The sounds of the trip, which Audio plays; assets/audio/README.md says where each comes from.
--- While an id is empty, that sound stays silent.
+-- The sounds of the game, which Audio plays as Config/Sounds says: one id per row there. All are
+-- published by Roblox or its licensed partners, but Bump (decision D102); assets/audio/README.md says
+-- where each comes from. While an id is empty, that sound stays silent.
 local SOUNDS: { [string]: string } = {
-	-- A short comic thud, on each bump of the trip.
+	-- A beast that breathes in, snorts and breathes out.
+	Snore = "rbxassetid://9114663565",
+	-- The short grumble of a tiny creature.
+	Restless = "rbxassetid://9125596077",
+	-- A short comic thud.
 	Bump = "rbxassetid://3765689841",
-	-- A comic grumble, when a carried beast gets away awake.
+	-- A comic grumble.
 	Tantrum = "rbxassetid://9125475729",
-	-- A bouncy two-second hit, when the player buys a biome.
+	-- A cute pop.
+	Capture = "rbxassetid://15675055424",
+	-- A light-hearted little tune.
+	Deliver = "rbxassetid://9040173538",
+	Coins = "rbxassetid://127645268874265",
+	-- A metal cart that rolls and rattles.
+	CartOut = "rbxassetid://9116537308",
+	-- Something big and wooden, set down.
+	CartPark = "rbxassetid://9113769181",
+	-- Wood that cracks, and wood that breaks.
+	CageLow = "rbxassetid://9120826936",
+	CartBreak = "rbxassetid://9120957493",
+	-- The ratchety motor of a toy.
+	Treadmill = "rbxassetid://9126137119",
+	-- Short shimmering boinks.
+	Upgrade = "rbxassetid://9116421639",
+	Rebirth = "rbxassetid://1839894584",
+	Purchase = "rbxassetid://17208380755",
+	-- The right answer of a game show.
+	Rescue = "rbxassetid://1839997962",
+	Reward = "rbxassetid://9048777613",
+	-- A sparkling run upwards.
+	Legendary = "rbxassetid://1841173394",
+	-- A bouncy hit.
 	Unlock = "rbxassetid://9040476898",
+	Click = "rbxassetid://15675032796",
+	-- A low whistle.
+	Refused = "rbxassetid://15675062723",
+	-- Soft plucked strings, piano and bells, for a bit over two minutes.
+	Music = "rbxassetid://9040170935",
 }
 table.freeze(SOUNDS)
 

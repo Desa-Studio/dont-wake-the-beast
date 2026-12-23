@@ -17,6 +17,9 @@ export type EffectsConfig = {
 	read HitchSeconds: number,
 	-- The marks of Speed celebrated when they are passed, from the lowest to the highest.
 	read SpeedMarks: { number },
+	-- How many studs past the edge of their own plate a player still collects in person: they run on
+	-- while the news of the coins comes from the server.
+	read PlateStuds: number,
 }
 
 local Effects: EffectsConfig = table.freeze({
@@ -27,6 +30,7 @@ local Effects: EffectsConfig = table.freeze({
 	AverageSeconds = 1,
 	HitchSeconds = 0.5,
 	SpeedMarks = table.freeze({ 150, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000 }),
+	PlateStuds = 12,
 })
 
 return Effects

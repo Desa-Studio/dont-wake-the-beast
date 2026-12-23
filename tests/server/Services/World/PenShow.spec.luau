@@ -121,6 +121,38 @@ describe("World/PenShow pen", function()
 	end)
 end)
 
+describe("World/PenShow sizes", function()
+	it("shows the size of each beast on a stand that rests on the ground", function()
+		local _, session = ServerHarness.enter(h, OWNER, AWAY)
+		Pen.admit(session, { species = "meadow_common", size = "Small" })
+		Pen.admit(session, COMMON)
+		Pen.admit(session, { species = "meadow_common", size = "Large" })
+
+		local sizes, heights = {}, {}
+		for at, part in beastsOn(1) do
+			sizes[at] = part:GetAttribute("Size") or "normal"
+			heights[at] = math.round(part.Size.Y * 1000) / 1000
+			expect(math.abs(part.Position.Y - part.Size.Y / 2) < 1e-4).toBe(true)
+		end
+		expect(sizes).toEqual({ "Small", "normal", "Large" })
+		expect(heights).toEqual({ 1.6, 2, 2.5 })
+	end)
+
+	it("makes a new stand when the beast of a spot is now of another size", function()
+		local _, session = ServerHarness.enter(h, OWNER, AWAY)
+		Pen.admit(session, { species = "meadow_common", size = "Large" })
+		Pen.admit(session, COMMON)
+		local before = beastsOn(1)[1]
+
+		expect(Pen.sell(session, 1, { species = "meadow_common", size = "Large" }).ok).toBe(true)
+
+		local now = beastsOn(1)
+		expect(#now).toBe(1)
+		expect(now[1]).never.toBe(before)
+		expect(now[1]:GetAttribute("Size")).toBeNil()
+	end)
+end)
+
 describe("World/PenShow sign and owner", function()
 	it("writes the owner's name and coins per second on the sign", function()
 		local player, session = ServerHarness.enter(h, OWNER, AWAY)

@@ -35,6 +35,8 @@ export type ShopConfig = {
 	-- How often the passes are read, and how soon again after a read that failed.
 	read PassCheckSeconds: number,
 	read PassRetrySeconds: number,
+	-- How long a read of a pass may take before it counts as failed.
+	read PassReadSeconds: number,
 	-- A pass whose prompt closed as bought is pending this long at most, and how often it is read
 	-- meanwhile.
 	read PassPendingSeconds: number,
@@ -170,6 +172,7 @@ local Shop: ShopConfig = table.freeze({
 	AutoCollectSeconds = 3,
 	PassCheckSeconds = 60,
 	PassRetrySeconds = 10,
+	PassReadSeconds = 30,
 	PassPendingSeconds = 60,
 	PassConfirmSeconds = 2,
 	PassStraySeconds = 5,

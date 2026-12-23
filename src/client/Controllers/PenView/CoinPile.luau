@@ -2,7 +2,8 @@
 -- CoinPile: the heap of coins beside a pen and the label with how many there are (D14). Its coins
 -- come from a reserve shared by every pile and go back to it: a pile that shrinks or goes away
 -- makes no garbage, and one that grows takes the coins another left. A new coin pops in, the top
--- one spins, and the label swells when the heap grows.
+-- one spins, and the label swells when the heap grows. However big its coins get, a heap stays
+-- within CoinPile.Reach of its middle: it grows up instead.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
@@ -37,6 +38,10 @@ local LAYERS = table.freeze({
 	{ count = 2, radius = 0.18, height = 0.66 },
 	{ count = 1, radius = 0, height = 0.88 },
 })
+-- How far from the middle of a heap its coins reach at most, in studs.
+local REACH = 3
+-- How much higher than the one before each coin lies: two in the same plane would flicker.
+local COIN_STEP = 0.02
 -- How long a new coin takes to pop in and the label to swell back, and by how much it swells.
 local POP_SECONDS = 0.2
 local SWELL_SECONDS = 0.3
@@ -46,13 +51,16 @@ local SPIN_SPEED = 3
 -- How high the heap is at scale 1, up to the edge of the coin that stands on it. The label floats
 -- this far over it, and is this big, in studs.
 local HEAP_HEIGHT = LAYERS[#LAYERS].height + COIN_SIZE.Y
+local STEPS_HEIGHT = COIN_STEP * (Economy.MaxDrawnCoins - 1)
 local LABEL_GAP = 0.6
 local LABEL_SIZE = Vector2.new(6, 1.6)
 local LABEL_COLORS = ColorSequence.new(Color3.fromRGB(255, 240, 160), Color3.fromRGB(255, 180, 30))
 
 -- Where each coin lies in the heap at scale 1, around its middle: flat, a little turned.
 local SPOTS: { CFrame } = {}
+local widest = 0
 for layer, spec in LAYERS do
+	widest = math.max(widest, spec.radius)
 	for at = 1, spec.count do
 		local angle = (at / spec.count + layer * 0.1) * 2 * math.pi
 		local offset =
@@ -71,6 +79,9 @@ assert(#SPOTS == Economy.MaxDrawnCoins, "CoinPile: the heap must have a spot for
 table.freeze(SPOTS)
 
 local CoinPile = {}
+
+-- Whoever places a heap leaves this much room around its middle.
+CoinPile.Reach = REACH
 
 -- Coins no pile is drawing, out of the world.
 local reserve: { Part } = {}
@@ -92,7 +103,7 @@ end
 
 -- Puts the label over a heap of `scale`: a big heap would hide one at a fixed height.
 local function liftLabel(gui: BillboardGui, scale: number)
-	local lift = HEAP_HEIGHT * scale + LABEL_GAP + LABEL_SIZE.Y / 2
+	local lift = HEAP_HEIGHT * scale + STEPS_HEIGHT + LABEL_GAP + LABEL_SIZE.Y / 2
 	gui.StudsOffset = Vector3.new(0, lift, 0)
 end
 
@@ -156,20 +167,27 @@ function CoinPile.new(name: string, base: CFrame, parent: Instance): Pile
 	}
 end
 
+-- Where the middle of coin `at` lies in a heap of `scale`, from the middle of the heap. Its coins lie
+-- `scale` times as far apart, or as far as REACH lets coins that big.
+local function lies(at: number, scale: number): Vector3
+	local spot = SPOTS[at].Position
+	local apart = math.min(scale, (REACH - COIN_SIZE.Y / 2 * scale) / widest)
+	return Vector3.new(spot.X * apart, spot.Y * scale + COIN_STEP * (at - 1), spot.Z * apart)
+end
+
 -- Puts coin `at` of `pile` where it lies, at `grow` of its full size. The top coin stands on its
 -- edge and turns by the pile's spin, so it shows its face and then its edge as it spins.
 local function place(pile: Pile, at: number, grow: number)
 	local coin = pile.coins[at]
 	local size = pile.scale * math.max(grow, 0.05)
-	local spot = SPOTS[at]
 	coin.Size = COIN_SIZE * size
-	local lift = pile.base * CFrame.new(spot.Position * pile.scale)
+	local lift = pile.base * CFrame.new(lies(at, pile.scale))
 	if at == #pile.coins then
 		-- Standing, its middle is a radius above the ground instead of half its thickness.
 		local stand = Vector3.new(0, (COIN_SIZE.Y - COIN_SIZE.X) / 2 * size, 0)
 		coin.CFrame = lift * CFrame.new(stand) * CFrame.Angles(0, pile.spin, 0)
 	else
-		coin.CFrame = lift * spot.Rotation
+		coin.CFrame = lift * SPOTS[at].Rotation
 	end
 end
 

@@ -9,10 +9,12 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local EffectsConfig = require(ReplicatedStorage.Shared.Config.Effects)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 
 type ClientContext = ClientContext.ClientContext
 type PenEntry = Economy.PenEntry
@@ -48,7 +50,7 @@ local KEYS = table.freeze({
 
 local captured: Signal<string> = Signal.new()
 local delivered: Signal<string, Beast.Size?> = Signal.new()
-local collected: Signal<number> = Signal.new()
+local collected: Signal<number, boolean> = Signal.new()
 local upgraded: Signal<string> = Signal.new()
 local speedStep: Signal<number> = Signal.new()
 local rebirthed: Signal<number> = Signal.new()
@@ -61,7 +63,8 @@ Moments.name = "Moments"
 Moments.Captured = captured
 -- Fires with the species and the size of a beast that left the cargo and is in the pen now.
 Moments.Delivered = delivered
--- Fires with the coins of the plate, or of a beast sold at the door of a full pen.
+-- Fires with the coins of the plate, or of a beast sold at the door of a full pen, and whether the
+-- player took them in person: false when Auto Collect brought them.
 Moments.Collected = collected
 -- Fires with the name of an upgrade that went up.
 Moments.Upgraded = upgraded
@@ -189,6 +192,17 @@ local function fromPlate(before: Seen, now: Seen): number
 	return math.max(0, math.round(EconomyRules.accrued(from, to.at) - to.value))
 end
 
+-- Whether the local character is at its own plate, or was a moment ago (Config/Effects.PlateStuds).
+local function isAtPlate(): boolean
+	local layout, here = OwnPlot.layout(ctx), OwnPlot.standing(ctx)
+	if layout == nil or here == nil then
+		return false
+	end
+	local plate, margin = layout.plate, 2 * EffectsConfig.PlateStuds
+	local reach = { x = plate.size.x + margin, z = plate.size.z + margin }
+	return WorldLayout.inRectangle(here, plate.center, reach)
+end
+
 -- Whether a beast of the pen was sold for one just like it: the pen came again and reads the same.
 -- A beast sold at the door does not touch the pen.
 local function wasSwapped(before: Seen, now: Seen): boolean
@@ -264,9 +278,11 @@ local function compare()
 		return
 	end
 	local plate = fromPlate(before, now)
-	if wasSold or plate > 0 then
-		local coins = gained(before, now)
-		collected:Fire(if coins > 0 then coins else plate)
+	if wasSold then
+		collected:Fire(gained(before, now), true)
+	elseif plate > 0 then
+		-- Not the coins that came in: a pack or a purchase may have come in the same message.
+		collected:Fire(plate, isAtPlate())
 	end
 end
 

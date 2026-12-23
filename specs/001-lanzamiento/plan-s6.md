@@ -216,6 +216,7 @@ Los cinco fallos que más daño harían a un jugador. Cada uno tiene su prueba.
 | VIP en la caminadora | `Config.Treadmill.VipFactor` (1,1); no se copia | Spec |
 | `AutoCollectSeconds` | 3 | Partida: pocas escrituras y se ve subir el saldo |
 | `PassCheckSeconds`, `PassRetrySeconds` | 60, 10 | Partida |
+| `PassReadSeconds` (una lectura de un pase que no contesta cuenta como fallida) | 30 | Partida |
 | `PassPendingSeconds` (lo que espera un pase a que Roblox lo confirme), `PassConfirmSeconds` (cada cuánto se lee mientras), `PassStraySeconds` (entre lecturas por cierres sin aviso nuestro) | 60, 2, 5 | Partida |
 | `PromptBusySeconds` (un aviso cuyo cierre no llega, o un producto pagado cuyo recibo no llega, deja de ocupar) | 60 | Partida |
 | `JoinWaitSeconds` (recibo de un jugador que aún no tiene sesión) | 10 | Partida |
@@ -869,7 +870,7 @@ recibo o al cerrarse el aviso sin compra, nunca por un cierre con `true`.
 
 **Pases** (`Passes`): lee los de `Config.Shop.Passes` a la venta al abrirse la sesión (antes de que
 cargue el perfil), en el acto al cerrarse con `true` el aviso que está abierto, y cada
-`PassCheckSeconds`; una lectura que lanza conserva lo último que se supo y se repite a los
+`PassCheckSeconds`; una lectura que lanza, o que no contesta en `PassReadSeconds`, conserva lo último que se supo y se repite a los
 `PassRetrySeconds`. Si algo cambia, publica `shop` y dispara `BonusChanged`; también lo dispara cuando
 `passesKnown` pasa a cierto, aunque nada cambiara. No escribe en el perfil. Un pase con `Id` 0 y fuera
 de la venta cuenta como leído y no propio.
@@ -878,7 +879,7 @@ de la venta cuenta como leído y no propio.
 renovaba, y con él cualquier pase salía gratis. Con `true` y el aviso de esa clave abierto, el pase queda
 pendiente: una lectura en el acto y otra cada `PassConfirmSeconds` hasta que Roblox lo confirme o pasen
 `PassPendingSeconds`; todos los pendientes de un jugador comparten esa serie. `shop.pending` los nombra y
-`BuyPass` responde `busy`. Un cierre de otra clave no toca el aviso ni dispara `PromptClosed`; si es de un pase y
+`BuyPass` responde `busy`; si el pase no se ha leído ni una vez, `not_ready`. Un cierre de otra clave no toca el aviso ni dispara `PromptClosed`; si es de un pase y
 con `true` (el botón de la tienda de Roblox), pide una lectura, como mucho una cada `PassStraySeconds`.
 
 **Factores:**

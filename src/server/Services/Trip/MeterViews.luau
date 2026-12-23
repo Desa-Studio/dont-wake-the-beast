@@ -5,8 +5,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
-local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 
 -- One carried beast: its bar, the drain it falls at when nothing holds it, the mood its model
@@ -14,6 +15,7 @@ local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 export type Bar = {
 	id: string,
 	species: string,
+	size: Beast.Size?,
 	state: TripTypes.SleepState,
 	baseRate: number,
 	mood: TripTypes.Mood,
@@ -47,7 +49,7 @@ end
 function MeterViews.load(bars: { Bar }, now: number): TripTypes.Load
 	local weight, restless = 0, false
 	for _, bar in bars do
-		weight += BeastRegistry.get(bar.species).weight
+		weight += SizeRules.weight(bar.species, bar.size)
 		restless = restless or SleepRules.stateOf(SleepRules.meterAt(bar.state, now)) ~= "Asleep"
 	end
 	return { weight = weight, restless = restless }

@@ -4,7 +4,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
+local FakeMarketplace = require(ReplicatedStorage.Tests.fakes.FakeMarketplace)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local ShopSteps = require(script.Parent.ShopSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -15,6 +18,7 @@ local jest = JestGlobals.jest
 
 local A = 8000000001
 local GATE = Vector3.new(0, 3, 0)
+local NOT_READY = { ok = false, code = "not_ready" }
 
 local h: ServerHarness.Harness
 
@@ -71,5 +75,60 @@ describe("The passes that were not read yet", function()
 		local player = ServerHarness.enter(h, A, GATE)
 
 		expect(shopOf(player).unread).toBeNil()
+	end)
+end)
+
+describe("BuyPass of a pass that was not read yet", function()
+	it("answers not_ready and opens no prompt until Roblox tells", function()
+		h.marketplace:sell("DoubleCoins", "AutoCollect")
+		h.marketplace:holdOwns()
+		h.marketplace:releaseOwns("AutoCollect")
+		local _, session = ServerHarness.enter(h, A, GATE)
+
+		expect(ShopSteps.buyPass(h, session, "DoubleCoins")).toEqual(NOT_READY)
+		expect(h.marketplace.prompts).toEqual({})
+		-- The other one is known: it does not wait for this one.
+		expect(ShopSteps.buyPass(h, session, "AutoCollect").ok).toBe(true)
+		h.marketplace:closePrompt(session.player, "AutoCollect", false)
+
+		h.marketplace:releaseOwns()
+		expect(ShopSteps.buyPass(h, session, "DoubleCoins").ok).toBe(true)
+		expect(h.marketplace.prompts).toEqual({
+			{ userId = A, key = "AutoCollect" },
+			{ userId = A, key = "DoubleCoins" },
+		})
+	end)
+
+	it("answers not_ready while its reads fail", function()
+		h.marketplace:sell("DoubleCoins")
+		h.marketplace:failOwns(1)
+		local _, session = ServerHarness.enter(h, A, GATE)
+
+		expect(ShopSteps.buyPass(h, session, "DoubleCoins")).toEqual(NOT_READY)
+
+		ServerHarness.step(h, 10)
+		expect(ShopSteps.buyPass(h, session, "DoubleCoins").ok).toBe(true)
+	end)
+end)
+
+describe("BuyPass in a trial server", function()
+	it("opens the trial prompt of a pass without an id", function()
+		ServerHarness.destroy(h)
+		jest.resetModules()
+		-- What the trial purchases do later: the first thing is to close the prompt.
+		local later: { () -> () } = {}
+		local live = FakeMarketplace.new():asMarketplace()
+		h = ServerHarness.boot({
+			marketplace = MarketplaceSim.new(live, function(_, act)
+				table.insert(later, act)
+			end),
+		})
+		local _, session = ServerHarness.enter(h, A, GATE)
+
+		expect(ShopSteps.buyPass(h, session, "DoubleCoins").ok).toBe(true)
+
+		expect(#later).toBe(1)
+		later[1]()
+		expect(h.ctx.Shop.hasPass(session, "DoubleCoins")).toBe(true)
 	end)
 end)

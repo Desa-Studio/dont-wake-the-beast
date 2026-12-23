@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Theme = require(script.Parent.Parent.Theme)
 
@@ -31,7 +32,12 @@ export type ButtonMotion = {
 	read reset: () -> (),
 }
 
+local tapped: Packages.Signal<> = Signal.new()
+
 local Buttons = {}
+
+-- Fires each time a button that takes input is activated, whatever the device.
+Buttons.Tapped = tapped
 
 local buttons: { [GuiButton]: ButtonMotion } = {}
 
@@ -82,6 +88,7 @@ function Buttons.bind(target: ButtonTarget): ButtonMotion
 			end
 		end,
 		tap = function(inputType: Enum.UserInputType?)
+			tapped:Fire()
 			if not isHeld and not isPointer(inputType) then
 				target.scale.Scale = TIMING.PressScale
 				local spring = if isOver then backToHover else backToRest

@@ -76,6 +76,7 @@ describe("EconomyControls state", function()
 		pushState(harness, { pen = { { species = 7 } } })
 		pushState(harness, { pen = { { species = "no_such_species" } } })
 		pushState(harness, { pen = { { species = "meadow_common", mutation = "Plaid" } } })
+		pushState(harness, { pen = { { species = "meadow_common", size = "Huge" } } })
 		pushState(harness, { pen = "meadow_common" })
 
 		expect(ctx.EconomyControls.pen()).toEqual({ COMMON })
@@ -140,6 +141,30 @@ describe("EconomyControls intents", function()
 		ctx.EconomyControls.buy("Pen")
 
 		expect(codes).toEqual({ "no_coins" })
+	end)
+end)
+
+describe("EconomyControls sizes", function()
+	it("sends the size of the beast it sells", function()
+		local large = { species = "meadow_common", size = "Large" }
+		pushState(harness, { pen = { COMMON, large }, fullPen = large })
+		local economy = ctx.EconomyControls
+		expect(economy.pen()).toEqual({ COMMON, large })
+
+		economy.sell(2, economy.pen()[2])
+		economy.resolveFullPen(0, assert(economy.fullPen(), "expected a beast that waits"))
+
+		local args = { species = "meadow_common", size = "Large" }
+		expect(sentArgs(harness, "SellBeast")).toEqual({
+			index = 2,
+			species = args.species,
+			size = args.size,
+		})
+		expect(sentArgs(harness, "ResolveFullPen")).toEqual({
+			index = 0,
+			species = args.species,
+			size = args.size,
+		})
 	end)
 end)
 

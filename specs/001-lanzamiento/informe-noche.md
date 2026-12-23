@@ -33,14 +33,15 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Aspecto de los biomas, las especies y los carros** (R001-T069): hierba, pantano, desierto con mesetas, plaza
   de piedra y once especies con forma propia, con el borde del mapa marcado y barreras translúcidas. Puerta
   completa con 1.538 pruebas; revisión aprobada. Sin medir en teléfono, y los triángulos subieron (plaza, de
-  11.500 a 76.000). Las parcelas siguen en gris liso. Los sonidos del carro van en R001-T091.
+  11.500 a 76.000). Las parcelas siguen en gris liso.
 - **Tutorial de seis pasos, en el servidor** (R001-T079). Jugado con dos perfiles nuevos: el recorrido entero lleva unos
   2 min 20 s y nadie se atasca. Revisado y aprobado. Sus flechas y textos en pantalla van en R001-T108.
 - **Panel de la tienda** (R001-T082). Todos los estados vistos en teléfono, tableta y PC (61 capturas), también
-  `Confirming…` y `Loading…`, estos con datos preparados: con Roblox de verdad no se han visto. Revisado y
+  `Confirming…` y `Loading…`, estos con datos preparados: con Roblox de verdad no se han visto. Un pase que aún no
+  se ha podido leer no abre la ventana de pago, ni desde el panel ni pidiéndolo al servidor. Revisado y
   aprobado. Sin probar con precios reales ni en un teléfono de verdad.
 - **Dibujo de las bestias** (R001-T114): sin "Zzz", con tres tamaños, contorno blanco sin teñir (D110) y ojos ámbar.
-  Revisado y aprobado. Los tamaños aún no salen en el juego: faltan las reglas del servidor (R001-T111).
+  Revisado y aprobado.
 - **Base de la tienda**: contratos (R001-T073), reglas (R001-T075), compras de prueba en Studio (R001-T109) y guardado
   confirmado (R001-T081). Todo revisado y aprobado.
 - **Analítica** (R001-T080). No envía ningún dato personal. Aprobada; que los datos lleguen a Roblox solo se puede
@@ -68,16 +69,44 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Botón de Second Chance y las indicaciones del tutorial** (R001-T108): flecha, rastro en el suelo y una frase corta por
   paso. Integrados y aprobados. Al despertar la bestia se cierra el panel abierto, que tapaba la oferta. El botón del
   mando (`R1`) solo lo cubren las pruebas: falta un mando de verdad.
+- **Cimientos del sprint 7** (R001-T087): perfil versión 6, colección, tamaños, ajustes, textos y momentos. Las tres
+  entregas están integradas y ningún guardado antiguo pierde nada. Falta el ensayo de la migración (D97) en el lugar de pruebas.
+- **Colección, la parte del servidor** (R001-T088): anota cada especie y mutación que entregas y paga una sola vez por bioma
+  completo (5.000, 40.000 o 400.000 monedas). Jugado en Meadow con un atajo de prueba; volver a entrar solo lo cubren las
+  pruebas. Revisada y aprobada. El panel para verla y cobrar va en R001-T094.
+- **Sonido** (R001-T091): 22 sonidos gratuitos de la tienda de Roblox (capturar, entregar, monedas, carro, caminadora, compras…),
+  música de fondo y el ronquido de la bestia dormida más cercana. Nada se subió ni se compró. En un viaje de 9 minutos
+  sonaron 20 de los 22, cada uno en su momento. Revisado y aprobado.
+- **Tamaños de bestia** (R001-T111): nacen pequeñas (15 %), normales o grandes (10 %). Una `Snorehorn` grande pesa un 25 %
+  más y paga 12 monedas por segundo en vez de 8. Vistas en el juego: se distinguen en el campo y en el corral, pero en
+  brazos y en el carro casi no; se corrige en R001-T120, junto con la etiqueta de tamaño. Revisado y aprobado.
+- **Bestias paseando por el corral** (R001-T112): andan, se paran, miran y vuelven a andar, igual para todos los jugadores. Las
+  monedas ya no tapan la placa. Visto en el juego con 30 bestias. **Cuesta más de lo previsto** (hasta seis veces, con un
+  corral lleno) y queda apretado; las dos cosas tienen tarea (R001-T090 y R001-T116). La revisión encontró
+  que, al vender una, las de detrás dan un paso atrás raro: en arreglo.
+- **Efectos y luz** (R001-T117): nube al capturar, confeti al entregar, monedas que vuelan, anillo al mejorar, columna de luz al
+  renacer y burbuja al rescatar. El mundo se ve más claro en los tres biomas. Vistos en PC y en un teléfono simulado; parte se
+  lanzó con un guion, no jugando. Revisado y aprobado.
+- **Guardado a prueba de fallos** (R001-T115): si una parte del juego falla cuando alguien se va, el resto de su salida sigue y
+  su progreso se guarda. Puerta completa con 2.241 pruebas, visto en Studio al expulsar a un jugador, revisado y aprobado. El
+  guardado real en la nube toca en los ensayos del lugar de pruebas.
 
 ## A medias
 
-- **Cierre del sprint 6** (R001-T084): un agente juega el tutorial, la tienda y los rescates de principio a fin.
+- **Cierre del sprint 6** (R001-T084). Jugado entero con teclas y toques de verdad: el tutorial en teléfono (2 min 49 s) y en PC
+  (3 min 29 s), los 13 productos con compras simuladas, los cinco casos de Second Chance, carro, corral lleno y renacer. 73
+  capturas. Dos fallos arreglados (abajo). No se cierra sin ti: faltan una compra real, el lugar de pruebas y un teléfono.
 - **Cierre del sprint 5** (R001-T070). Jugado de principio a fin con teclado, ratón y toques, sin teletransportes: jugador
   nuevo, tres biomas, los cinco carros, un renacimiento, una Legendary, dos jugadores a la vez, y un viaje en teléfono y
   otro en tableta. Los fallos que salieron están arreglados y aprobados (abajo). No se puede cerrar del todo sin ti: faltan los ensayos en
   el lugar de pruebas, un teléfono real y ocho jugadores.
-- **Cimientos del sprint 7** (R001-T087): colección, tamaños, ajustes y perfil versión 6. La
-  primera de tres entregas, con el guardado nuevo, está integrada y aprobada: ningún guardado antiguo pierde nada.
+- **Parados al volver tú y retomados a tu petición (22 de diciembre, 19:52).** Cada uno en su carpeta `.worktrees/n-<tarea>`; entra en
+  la rama cuando pasa su puerta completa, y después se revisa. Faltan:
+  - Pantallas del teléfono y menú `More` (R001-T119): dos commits (botón del carro y chat) y el resto sin commit.
+  - Fallos raros del viaje (R001-T121): sin commit.
+  - Mutaciones dentro del juego (R002-T021, `n-mutsrc`): sin commit.
+  - El paso atrás de las bestias al vender una (R001-T112, `n-t112`, rama `n-t112b`): sin commit.
+  - Balance final (R001-T089): recién empezado, sin commit.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
   láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
 
@@ -104,6 +133,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Una bestia dormida frenaba el carro como un ancla.** Arreglado: el carro la atraviesa; andando se la rodea.
 - **Un solo toque vendía una Legendary** con el corral lleno. Ahora pide confirmar.
 - **El carro se enganchaba** en los escalones de la plaza, y al morir reaparecía dentro de tu caminadora. Arreglado.
+- **El carro se enganchaba en tu propia caminadora y en el letrero de la parcela:** solo se salía por dos de seis caminos.
+  Arreglado. **`Calm` se ponía en rojo** durante la oferta de Second Chance, cuando no sirve. Arreglado: se apaga.
 - **La pila de monedas tapaba su número,** y el botón de confirmar un renacimiento caía fuera de un teléfono bajo.
   Arreglado. Un doble toque ya no vende bestias ni confirma un renacimiento.
 - **Sin arreglar todavía** (repartido en el plan del sprint 7):
@@ -140,7 +171,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Mantener privado el lugar de pruebas:** ahí cualquier jugador puede cambiar el modo de las compras simuladas.
 - **No crear pases ni productos** hasta que esté publicada una versión con la tienda entera (R001-T076): antes,
   Roblox daría por entregadas las compras.
-- Escuchar el sonido de abrir un bioma: es de la tienda de Roblox y nadie lo ha oído.
+- **Escuchar los sonidos:** nadie los ha oído. Por este orden, del más dudoso al menos: el ronquido (puede sonar a persona),
+  la rabieta (amplificada cinco veces: baja el volumen antes), la música, la caminadora, sacar el carro, la bestia inquieta, renacer, capturar y abrir un bioma. Los
+  identificadores y los repuestos están en `assets/audio/README.md`.
 - Decir si te gusta la Snoozer vista en el juego (capturas enviadas).
 - **Juzgar dos criaturas en low poly, ya a color** (láminas y GIF enviados; ninguna aprobada ni subida):
   - **Thundernap**, versión 2, 3.960 triángulos: bisonte negro con rayos azules, dormido con la barbilla en el
@@ -157,9 +190,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
 - Subir los 14 iconos de la tienda (`assets/ui/icon-*.png`), ya dibujados.
 - Subir imágenes: carro, los tres biomas, Legendary, captura, tienda, ajustes e índice. Mientras tanto se
-  dibujan con piezas. Y un sonido para la Legendary.
+  dibujan con piezas.
 
 ## Siguiente paso
 
-Terminar de jugar el cierre del sprint 6 (R001-T084) y seguir con
-el sprint 7. Última puerta completa de la rama: 1.738 pruebas en verde.
+Retomar los seis trabajos parados, de uno en uno: terminar, puerta completa, revisión e integrar. Después, lo que queda del
+sprint 7. Los últimos commits de la rama están sin subir a GitHub y sin puerta completa: la última subida, `b6b7e8a`, la
+pasó con 2.139 pruebas.

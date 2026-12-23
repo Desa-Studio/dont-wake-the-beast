@@ -11,8 +11,11 @@ export type MomentsApi = {
 	read Captured: Signal<string>,
 	-- It left the cargo and the pen has it.
 	read Delivered: Signal<string, Beast.Size?>,
-	-- The coins of the plate, or of a beast sold at the door.
-	read Collected: Signal<number>,
+	-- The coins of the plate, or of a beast sold at the door, and `inPerson`: whether the player took
+	-- them at their own plate, or selling at the door. It is false when the Auto Collect pass brings
+	-- them, every Config/Shop.AutoCollectSeconds and wherever the player is: a sound or an effect
+	-- that played then would play all session long.
+	read Collected: Signal<number, boolean>,
 	-- The upgrade that went up.
 	read Upgraded: Signal<string>,
 	-- A mark of Config/Effects.SpeedMarks was passed.

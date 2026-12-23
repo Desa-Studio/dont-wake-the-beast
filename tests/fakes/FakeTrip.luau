@@ -47,8 +47,7 @@ end
 -- A Trip in which nobody carries anything until a test says so.
 function FakeTrip.new(): FakeTrip
 	local loads: { [Session]: Load } = {}
-	local cancelled: { Session } = {}
-	local broken: { [Session]: true } = {}
+	local cancelled: { Session }, broken: { [Session]: true } = {}, {}
 	local protections: { Protection } = {}
 	local fake: FakeTrip = {
 		name = "Trip",
@@ -87,6 +86,7 @@ function FakeTrip.new(): FakeTrip
 		holdsCage = no,
 		rescue = no,
 		refillCalm = no,
+		bringHome = no,
 		BeastLoaded = Signal.new() :: Packages.Signal<Session, string>,
 		BeastDelivered = Signal.new() :: Packages.Signal<Session, string>,
 		BeastEscaped = Signal.new() :: Packages.Signal<Session, string>,

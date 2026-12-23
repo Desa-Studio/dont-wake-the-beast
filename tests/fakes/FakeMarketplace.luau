@@ -104,6 +104,14 @@ function FakeMarketplace.releaseOwns(self: FakeMarketplace, key: string?)
 	end
 end
 
+-- Lets only the read that waits longest go on, and answers `owned` whatever the player owns: one that
+-- comes late. With `last`, the one that waits least.
+function FakeMarketplace.answerOne(self: FakeMarketplace, owned: boolean, last: boolean?)
+	local read = table.remove(self._reads, if last then #self._reads else 1)
+	assert(read, "FakeMarketplace: no read of a pass is waiting")
+	task.spawn(read.thread, owned)
+end
+
 -- Delivers a receipt to whoever handles them, as Roblox does, and returns what becomes of it:
 -- `done` stays false while the handler waits. `key` is nil for a product the game does not know.
 function FakeMarketplace.receipt(
@@ -140,7 +148,11 @@ local function ownsPass(self: FakeMarketplace, player: Player, key: Shop.PassKey
 	end
 	if self._isHolding and not self._released[key] then
 		table.insert(self._reads, { key = key, thread = coroutine.running() })
-		coroutine.yield()
+		-- What answerOne says; releaseOwns says nothing.
+		local answer = coroutine.yield()
+		if answer ~= nil then
+			return answer
+		end
 	end
 	return self._owned[ownedKey(player.UserId, key)] == true
 end
