@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -38,6 +39,7 @@ local REPAIR_ICON = "InstantRepair"
 local REPAIR = "RepairButton"
 local BROKE_TEXT = "Your cart broke!"
 local HOME_TEXT = "Go home to fix it"
+local TEXTS = Copy.Hud.Cart
 local PLACE = Theme.Cart
 local SLEEP = Theme.Sizes.SleepBar
 local TIMING = Theme.Motion
@@ -191,8 +193,8 @@ end
 
 -- What the buttons say for `cart`, which a tile says in a word or a price beside its icon.
 local function writeButtons(view: View, cart: CartView, compact: boolean)
-	local verb = if cart.mode == "out" then "Park" else "Take"
-	view.cart.setText(if compact then verb else `{verb} cart`)
+	local offer = if cart.mode == "out" then TEXTS.Park else TEXTS.Take
+	view.cart.setText(if compact then offer.Tile else offer.Button)
 	local price = Format.thousands(priceOf(cart))
 	view.repair.setText(if compact then price else `Repair ({price})`)
 end

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
 local PanelMarks = require(script.Parent.Parent.Hud.PanelMarks)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
@@ -76,6 +77,12 @@ function MorePanel.build(
 		button.instance.LayoutOrder = index
 		PanelMarks.attach(button.instance, { tile.panel }, trove)
 	end
+	-- A screen that grows, as a window does, shows outside what is in here.
+	HudLayout.follow(parent, trove, function(compact: boolean)
+		if not compact and ctx.PanelControls.current() == PANEL then
+			ctx.PanelControls.close()
+		end
+	end)
 	root.Parent = parent
 	return table.freeze({
 		instance = root,

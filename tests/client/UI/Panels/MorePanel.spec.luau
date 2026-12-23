@@ -78,18 +78,6 @@ describe("MorePanel", function()
 		end)
 	end
 
-	it("shows glass and not a hole in the windows that wait for their content", function()
-		for _, panel in { "Index", "Settings" } do
-			ctx.PanelControls.open(panel)
-			local glass = windowOf(panel):FindFirstChild("Glass", true)
-			assert(glass and glass:IsA("Frame"), `expected the glass of {panel}`)
-
-			expect(glass.BackgroundTransparency).toBeLessThan(0.5)
-			expect(glass:FindFirstChild("Studs")).toBeDefined()
-			expect(glass.AbsoluteSize.Y).toBeGreaterThan(100)
-		end
-	end)
-
 	it("closes with the X and goes back to the game", function()
 		expect(windowOf("More").Visible).toBe(true)
 
@@ -100,5 +88,36 @@ describe("MorePanel", function()
 		expect(Stage.waitFor(function()
 			return not windowOf("More").Visible
 		end)).toBe(true)
+	end)
+end)
+
+describe("MorePanel and the screen", function()
+	it("closes when the screen grows and its buttons come out", function()
+		screens.More.destroy()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		task.wait()
+		screens.More = require(Panels.MorePanel).build(layer, ctx)
+		local onPhone = ctx.PanelControls.current()
+
+		layer.Size = UDim2.fromOffset(1050, 727)
+
+		expect(onPhone).toBe("More")
+		expect(Stage.waitFor(function()
+			return ctx.PanelControls.current() == nil
+		end)).toBe(true)
+	end)
+
+	it("shows glass and not a hole in the windows that wait for their content", function()
+		for _, panel in { "Index", "Settings" } do
+			ctx.PanelControls.open(panel)
+			local glass = windowOf(panel):FindFirstChild("Glass", true)
+			assert(glass and glass:IsA("Frame"), `expected the glass of {panel}`)
+
+			expect(glass.BackgroundTransparency).toBeLessThan(0.5)
+			expect(glass:FindFirstChild("Studs")).toBeDefined()
+			expect(glass.AbsoluteSize.Y).toBeGreaterThan(100)
+		end
 	end)
 end)
