@@ -1,0 +1,43 @@
+{
+ "models": [
+  "73691845798076",
+  "81612434017925",
+  "124346260402734"
+ ],
+ "texture": "rbxassetid://83717475543933",
+ "meshes": {
+  "FrostBerries": "rbxassetid://93811252719625",
+  "FrostBush": "rbxassetid://107913809577583",
+  "FrostFloorFar": "rbxassetid://73749778667501",
+  "FrostFloorNear": "rbxassetid://110150142121737",
+  "FrostFlowersPink": "rbxassetid://136077640043412",
+  "FrostFlowersViolet": "rbxassetid://85020928584258",
+  "FrostLantern": "rbxassetid://108766036564581",
+  "FrostLantern_Glow": "rbxassetid://83932090853697",
+  "FrostSideEast": "rbxassetid://73097122612692",
+  "FrostSideWest": "rbxassetid://105855610870730",
+  "FrostTuft": "rbxassetid://125064900596322",
+  "FrozenFossil": "rbxassetid://106080079993033",
+  "GateFrost": "rbxassetid://77443431176072",
+  "GateFrost_Glow": "rbxassetid://99482452433936",
+  "IceCrystals": "rbxassetid://131446676228394",
+  "IceCrystals_Glow": "rbxassetid://127236664979112",
+  "IceShards": "rbxassetid://112478518156754",
+  "IceShards_Glow": "rbxassetid://91496948107163",
+  "IceSlabs": "rbxassetid://140486760306097",
+  "IceSpires": "rbxassetid://109653011938519",
+  "IceSpires_Glow": "rbxassetid://72231019375985",
+  "Igloo": "rbxassetid://108916572018594",
+  "Igloo_Glow": "rbxassetid://123399827069101",
+  "PolarBear": "rbxassetid://87808005113680",
+  "SnowHeap": "rbxassetid://131105595102985",
+  "SnowPineSmall": "rbxassetid://110867990051642",
+  "SnowPineTall": "rbxassetid://72791432835747",
+  "Snowman": "rbxassetid://116247691972799",
+  "TrailFlag": "rbxassetid://83639603177912",
+  "WhaleJaw": "rbxassetid://126894580285706",
+  "WhaleJaw_Glow": "rbxassetid://95045605151114",
+  "WhaleRibs": "rbxassetid://97290067137934",
+  "WhaleSkull": "rbxassetid://136262893220036"
+ }
+}

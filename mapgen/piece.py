@@ -32,3 +32,5 @@ class Piece:
     passage: Box | None = None  # the way through a piece that stands over the path
     buried: float | None = 0.0  # the height whose undersides nobody sees
     tint: bool = False  # white, for the game to colour
+    quiet: bool = False  # a skull or what stands over the path: no beast sleeps close to it
+    room: float = 0.0  # how far round its middle a piece of the field keeps off holes, rocks and beasts

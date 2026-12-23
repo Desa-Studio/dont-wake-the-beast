@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 from ..piece import Piece
-from . import gates, giants, land, nature, pen, plaza
+from . import canyon, frost, gates, giants, hazards, land, meadow, nature, pen, plaza, swamp, volcano
 
 SETS: dict[str, tuple[Piece, ...]] = {
     "base": (*pen.PIECES, *plaza.PIECES, *nature.PIECES, *land.PIECES, *giants.PIECES, *gates.PIECES),
+    "meadow": meadow.PIECES,
+    "swamp": swamp.PIECES,
+    "canyon": canyon.PIECES,
+    "frost": frost.PIECES,
+    "volcano": volcano.PIECES,
+    "hazards": hazards.PIECES,
 }
 
 

@@ -51,7 +51,7 @@ def paint(out: Path, made: dict[str, Mesh], places: Sequence[dict], shots: Seque
     spec = {
         "meshes": str(out / "meshes.npz"),
         "texture": str(out / "stud.png"),
-        "light": DAY,
+        "light": options.pop("light", DAY),
         "places": every,
         "shots": [{**shot, "file": str(file)} for shot, file in zip(shots, files)],
         **options,

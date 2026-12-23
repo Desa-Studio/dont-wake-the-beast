@@ -1,8 +1,8 @@
 import unittest
 
-from mapgen import scenes
 from mapgen.checks import problems
 from mapgen.pieces import SETS, named
+from mapgen.scenes import SCENES
 
 
 class Pieces(unittest.TestCase):
@@ -22,10 +22,14 @@ class Pieces(unittest.TestCase):
             named("Unicorn")
 
     def test_the_scene_of_a_set_shows_every_piece_of_it(self):
-        places, _ = scenes.base()
-        gates, _ = scenes.gates()
-        shown = {place["mesh"] for place in (*places, *gates)}
-        self.assertEqual({piece.name for piece in SETS["base"]} - shown, set())
+        for name, zone in SCENES.items():
+            with self.subTest(name):
+                shown = {place["mesh"] for place in zone.landmarks()}
+                laid = set(getattr(zone, "BY_GAME", ()))
+                self.assertEqual({piece.name for piece in SETS[name]} - shown, laid)
+
+    def test_every_set_has_its_scene(self):
+        self.assertEqual(set(SETS), set(SCENES))
 
 
 if __name__ == "__main__":

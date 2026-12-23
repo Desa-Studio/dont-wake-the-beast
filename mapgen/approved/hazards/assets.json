@@ -1,0 +1,20 @@
+{
+ "models": [
+  "82311385465444",
+  "137692652384548"
+ ],
+ "texture": "rbxassetid://83717475543933",
+ "meshes": {
+  "AshPool": "rbxassetid://99649010005153",
+  "FrostRock10": "rbxassetid://129023898730263",
+  "FrostRock12": "rbxassetid://122955623924559",
+  "FrostRock6": "rbxassetid://130661926146644",
+  "FrostRock8": "rbxassetid://136071633049177",
+  "FrostRock9": "rbxassetid://120775859702537",
+  "VolcanoRock10": "rbxassetid://77626201145685",
+  "VolcanoRock12": "rbxassetid://107427184573951",
+  "VolcanoRock6": "rbxassetid://90153243771123",
+  "VolcanoRock8": "rbxassetid://100020784812305",
+  "VolcanoRock9": "rbxassetid://90860350021006"
+ }
+}

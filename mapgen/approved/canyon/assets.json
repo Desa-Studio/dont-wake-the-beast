@@ -1,0 +1,38 @@
+{
+ "models": [
+  "137278182796433",
+  "89896414711318",
+  "104566984529426"
+ ],
+ "texture": "rbxassetid://83717475543933",
+ "meshes": {
+  "Ammonite": "rbxassetid://95578276442057",
+  "BoneHeap": "rbxassetid://94501365222747",
+  "Cactus": "rbxassetid://102407580886075",
+  "CanyonCave": "rbxassetid://71669569500707",
+  "CanyonFloorFar": "rbxassetid://105844526476136",
+  "CanyonFloorNear": "rbxassetid://70531391282299",
+  "CanyonLantern": "rbxassetid://111685420505451",
+  "CanyonLantern_Glow": "rbxassetid://71913247403752",
+  "CanyonNest": "rbxassetid://139850810652048",
+  "CanyonRock10": "rbxassetid://76003353762215",
+  "CanyonRock12": "rbxassetid://70632254882709",
+  "CanyonRock6": "rbxassetid://82488059073563",
+  "CanyonRock8": "rbxassetid://92750836201228",
+  "CanyonRock9": "rbxassetid://80904953057098",
+  "CanyonSideEast": "rbxassetid://125544757725880",
+  "CanyonSideWest": "rbxassetid://105396916260266",
+  "CrystalOrange_Glow": "rbxassetid://88178635771927",
+  "CrystalTurquoise_Glow": "rbxassetid://70369471555102",
+  "DesertBlooms": "rbxassetid://90640524675152",
+  "DragonBody": "rbxassetid://121787353131562",
+  "DragonHead": "rbxassetid://112897913360963",
+  "DragonHead_Glow": "rbxassetid://136953167601879",
+  "DragonWing": "rbxassetid://139279569478732",
+  "DryTufts": "rbxassetid://136747786412625",
+  "GiantClaw": "rbxassetid://96608844039856",
+  "HoodooShort": "rbxassetid://92650776618320",
+  "HoodooTall": "rbxassetid://79335748739861",
+  "HornedSkull": "rbxassetid://102219190984367"
+ }
+}

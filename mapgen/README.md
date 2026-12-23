@@ -20,7 +20,8 @@ Desde la raíz del repositorio:
 | `py -m mapgen sheet base [--near]` | Monta la zona con las cámaras del concepto y la pone al lado de las imágenes aprobadas, en `out/base/vNN/`. Con `--near`, también cada pieza y los portones de cerca. Se niega si alguna pieza incumple algo |
 | `py -m mapgen approve base` | Guarda en `approved/base/` la última lámina, que el usuario aprobó, y la huella de sus mallas. Se niega si las piezas cambiaron después |
 | `py -m mapgen export base` | Escribe en `out/base/upload/` los `.glb` que se suben, de diez en diez piezas. Se niega si no son las aprobadas |
-| `py -m mapgen luau base` | Escribe `src/shared/Config/MapPieces/Base.luau` con los identificadores de `approved/base/assets.json` |
+| `py -m mapgen ids base <modelo…>` | Lee por la entrada, de cada malla subida, `nombre id x y z`, comprueba su tamaño, la guarda en `approved/base/assets.json` y escribe el módulo |
+| `py -m mapgen luau base` | Escribe `src/shared/Config/MapPieces/Base.luau`, con los identificadores de `approved/base/assets.json`, y `Config/Landmarks/Base.luau`, con los sitios de `landmarks()` de su escena |
 
 ## Cómo se hace una pieza
 
@@ -41,4 +42,4 @@ paso de una pieza central quede libre, que lo teñido sea blanco o gris y que lo
 a una bestia (regla 2 de la spec). Si se parece al diseño, eso lo dice la lámina.
 
 En la lámina, el campo de Meadow, los carros, las caminadoras y los jugadores son figuras provisionales
-(`scenes.py`): en el juego van los de verdad.
+(`scenes/`): en el juego van los de verdad.

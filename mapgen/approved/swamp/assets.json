@@ -1,0 +1,41 @@
+{
+ "models": [
+  "130381532427086",
+  "117446787814100",
+  "110076845496274"
+ ],
+ "texture": "rbxassetid://83717475543933",
+ "meshes": {
+  "CrocodileBody": "rbxassetid://122283265495910",
+  "CrocodileHead": "rbxassetid://118274644566951",
+  "DeadTreeA": "rbxassetid://118242365486892",
+  "DeadTreeB": "rbxassetid://87183064578381",
+  "GiantMushroomPink": "rbxassetid://111450551079186",
+  "GiantMushroomPink_Glow": "rbxassetid://114903217559361",
+  "GiantMushroomTeal": "rbxassetid://102651977841110",
+  "GiantMushroomTeal_Glow": "rbxassetid://89037515454372",
+  "GiantMushroomViolet": "rbxassetid://104748473422338",
+  "GiantMushroomViolet_Glow": "rbxassetid://72777503032750",
+  "GlowMushroomsTeal": "rbxassetid://87977014442870",
+  "GlowMushroomsTeal_Glow": "rbxassetid://110309207610600",
+  "GlowMushroomsViolet": "rbxassetid://90213008409570",
+  "GlowMushroomsViolet_Glow": "rbxassetid://135546006672874",
+  "LilyPads": "rbxassetid://86133840917040",
+  "MudPool": "rbxassetid://86585538184328",
+  "SnakeArch": "rbxassetid://131108328841996",
+  "SnakeSkull": "rbxassetid://104611981933144",
+  "SnakeSkull_Glow": "rbxassetid://73740412734817",
+  "SnakeSpine": "rbxassetid://139824983011566",
+  "SwampFloorFar": "rbxassetid://75149410591555",
+  "SwampFloorNear": "rbxassetid://72046453250373",
+  "SwampLantern": "rbxassetid://128251516317850",
+  "SwampLantern_Glow": "rbxassetid://76876978936686",
+  "SwampLog": "rbxassetid://93518952569845",
+  "SwampLog_Glow": "rbxassetid://127465225542387",
+  "SwampOak": "rbxassetid://84962104921189",
+  "SwampReeds": "rbxassetid://85471091183188",
+  "SwampSideEast": "rbxassetid://91633233968836",
+  "SwampSideWest": "rbxassetid://99559751656269",
+  "SwampTufts": "rbxassetid://119098480524126"
+ }
+}

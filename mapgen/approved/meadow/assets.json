@@ -1,0 +1,28 @@
+{
+ "models": [
+  "107915890128749",
+  "74103541315822"
+ ],
+ "texture": "rbxassetid://83717475543933",
+ "meshes": {
+  "BigMushrooms": "rbxassetid://136603733548070",
+  "Bull": "rbxassetid://83851337601823",
+  "CloudA": "rbxassetid://72236574623589",
+  "CloudB": "rbxassetid://118389435047632",
+  "FlowersPink": "rbxassetid://134829783063091",
+  "FlowersViolet": "rbxassetid://96364028282199",
+  "FlowersWhite": "rbxassetid://121107946894832",
+  "FlowersYellow": "rbxassetid://89012072229508",
+  "GrassTufts": "rbxassetid://108874255889113",
+  "MammothRibs": "rbxassetid://107753674099198",
+  "MammothSkull": "rbxassetid://97622424225416",
+  "MeadowFloorFar": "rbxassetid://135439438777243",
+  "MeadowFloorNear": "rbxassetid://132927530119689",
+  "MeadowSideEast": "rbxassetid://135898408852463",
+  "MeadowSideWest": "rbxassetid://111265141366048",
+  "MossLog": "rbxassetid://72342194559816",
+  "MossRockA": "rbxassetid://137686025078785",
+  "MossRockB": "rbxassetid://102211719133649",
+  "RedMushrooms": "rbxassetid://99454498212773"
+ }
+}

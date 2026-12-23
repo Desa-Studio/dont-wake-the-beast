@@ -19,13 +19,27 @@ HEAD = '''--!strict
 -- MapPieces/{name}: the pieces of the set `{set}` of the map. Written by `py -m mapgen luau {set}`: do
 -- not edit it, change mapgen/pieces and write it again.
 local MapPiece = require(script.Parent.Parent.Parent.Types.MapPiece)
-
+{solid}
 local {name}: {{ [string]: MapPiece.MapPiece }} = {{
 '''
+SOLID = """
+local function solid(center: Vector3, size: Vector3): MapPiece.Solid
+	return table.freeze({ Center = center, Size = size })
+end
+"""
 TAIL = '''}}
 table.freeze({name})
 
 return {name}
+'''
+
+
+PLACES_HEAD = '''--!strict
+-- Landmarks/{name}: where the pieces of the set `{set}` stand, as in the sheet the user approved. Written
+-- by `py -m mapgen luau {set}`: do not edit it, change mapgen/scenes/ and write it again.
+local Landmark = require(script.Parent.Parent.Parent.Types.Landmark)
+
+local {name}: {{ Landmark.Landmark }} = {{
 '''
 
 
@@ -57,6 +71,23 @@ def _id(ids: Mapping[str, str], name: str) -> str:
     return ids[name]
 
 
+def landmarks(name: str, places: Sequence[Mapping]) -> str:
+    """The Luau of where the pieces of the set `name` stand: the places of its scene."""
+    title, lines = name.capitalize(), []
+    for place in places:
+        fields = [
+            f'Piece = "{place["mesh"]}"',
+            f"At = {_vector(place['at'])}",
+            f"Turn = {place.get('turn', 0)}",
+            f"Scale = {round(place.get('scale', 1), 2):g}",
+        ]
+        if "tint" in place:
+            red, green, blue = (int(place["tint"][i : i + 2], 16) for i in (1, 3, 5))
+            fields.append(f"Tint = Color3.fromRGB({red}, {green}, {blue})")
+        lines.append("\t{ " + ", ".join(fields) + " },")
+    return PLACES_HEAD.format(name=title, set=name) + "\n".join(lines) + "\n" + TAIL.format(name=title)
+
+
 def module(name: str, pieces: Sequence[Piece], ids: Mapping[str, str], texture: str) -> str:
     """The Luau of the set `name`, whose meshes are `ids` by name and whose texture is `texture`."""
     if len(set(ids.values())) != len(ids):
@@ -64,12 +95,12 @@ def module(name: str, pieces: Sequence[Piece], ids: Mapping[str, str], texture: 
     made, title = drawn(pieces), name.capitalize()
     lines = []
     for piece in sorted(pieces, key=lambda p: p.name):
-        glows = f"{piece.name}/glow" in made
-        size, offset = _box(made[piece.name])
+        glows, plain = f"{piece.name}/glow" in made, piece.name in made
+        size, offset = _box(made.get(piece.name))
         glow_size, glow_offset = _box(made.get(f"{piece.name}/glow"))
         lines += [
-            f"\t{piece.name} = table.freeze({{",
-            f'\t\tMeshId = "{_id(ids, piece.name)}",',
+            f"\t{piece.name} = {{",
+            f'\t\tMeshId = "{_id(ids, piece.name) if plain else ""}",',
             f"\t\tSize = {size},",
             f"\t\tOffset = {offset},",
             f'\t\tGlowMeshId = "{_id(ids, piece.name + GLOW) if glows else ""}",',
@@ -79,11 +110,13 @@ def module(name: str, pieces: Sequence[Piece], ids: Mapping[str, str], texture: 
             f"\t\tTinted = {str(piece.tint).lower()},",
         ]
         if piece.solids:
-            lines.append("\t\tSolids = table.freeze({")
+            lines.append("\t\tSolids = {")
             for box in piece.solids:
-                lines.append(f"\t\t\t{{ Center = {_vector(box.center)}, Size = {_vector(box.size)} }},")
-            lines.append("\t\t}),")
+                lines.append(f"\t\t\tsolid({_vector(box.center)}, {_vector(box.size)}),")
+            lines.append("\t\t},")
         else:
-            lines.append("\t\tSolids = table.freeze({}),")
-        lines.append("\t}),")
-    return HEAD.format(name=title, set=name) + "\n".join(lines) + "\n" + TAIL.format(name=title)
+            lines.append("\t\tSolids = {},")
+        room = piece.room if piece.place == "field" else 0
+        lines += [f"\t\tRoom = {room:g},", f"\t\tQuiet = {str(piece.quiet).lower()},", "\t},"]
+    solid = SOLID if any(piece.solids for piece in pieces) else ""
+    return HEAD.format(name=title, set=name, solid=solid) + "\n".join(lines) + "\n" + TAIL.format(name=title)

@@ -6,16 +6,21 @@ import argparse
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
-from . import export, luau, scenes, sheet
+from . import export, luau, sheet
 from .checks import meshes, problems
 from .pieces import SETS, named
+from .scenes import SCENES
+from .scenes.common import CONCEPT
 
 OUT = Path(__file__).resolve().parent / "out"
 APPROVED = Path(__file__).resolve().parent / "approved"
 MODULES = sheet.ROOT / "src" / "shared" / "Config" / "MapPieces"
-HAZE = ("#bfe3fb", 180, 700, 0.5)
+# The studs as they were uploaded with the base: every piece wears this one texture.
+TEXTURE = "rbxassetid://83717475543933"
+PLACES = sheet.ROOT / "src" / "shared" / "Config" / "Landmarks"
 
 
 def check(names: list[str]) -> int:
@@ -44,19 +49,23 @@ def make_sheet(name: str, near: bool) -> int:
     if any(problems(piece) for piece in SETS[name]):
         print("some pieces are not ready: run `check`")
         return 1
-    out = _next(OUT / name)
-    places, shots = getattr(scenes, name)()
-    made = sheet.drawn((*SETS[name], *scenes.STAND_INS))
-    for shot, file in zip(shots, sheet.paint(out / "scene", made, places, shots, haze=HAZE)):
-        concept = sheet.ROOT / scenes.CONCEPT / f"{shot['name']}.jpg"
+    out, zone = _next(OUT / name), SCENES[name]
+    places, shots = zone.scene()
+    lit = {"haze": zone.HAZE, "light": getattr(zone, "LIGHT", sheet.DAY)}
+    known = [piece for pieces in SETS.values() for piece in pieces]
+    needed = {place["mesh"] for place in places} | {piece.name for piece in SETS[name]}
+    made = sheet.drawn(p for p in (*known, *zone.STAND_INS) if p.name in needed)
+    for shot, file in zip(shots, sheet.paint(out / "scene", made, places, shots, **lit)):
+        concept = sheet.ROOT / CONCEPT / f"{shot['name']}.jpg"
         if concept.is_file():
             sheet.beside(concept, file, shot["title"], out / f"{shot['name']}.jpg")
         else:
             sheet.saved(file, out / f"{shot['name']}.jpg")
     if near:
-        places, shots = scenes.gates()
-        sheet.column(sheet.paint(out / "gates", made, places, shots), shots, out / "gates.jpg")
-        sheet.pieces_sheet(out, SETS[name], {"PenTint": scenes.OWNERS[0]})
+        if hasattr(zone, "closeups"):
+            places, shots = zone.closeups()
+            sheet.column(sheet.paint(out / "closeups", made, places, shots), shots, out / "closeups.jpg")
+        sheet.pieces_sheet(out, SETS[name], zone.tints() if hasattr(zone, "tints") else {})
     note = {"identity": luau.identity(SETS[name])}
     (out / "identity.json").write_text(json.dumps(note, indent=1), encoding="utf-8")
     print(out)
@@ -99,6 +108,29 @@ def write_files(name: str) -> int:
     return 0
 
 
+def keep_ids(name: str, models: list[str], listed: str) -> int:
+    """Keep in approved/<set>/assets.json the ids of the meshes in `listed`, one per line as
+    `<name> <id> <x> <y> <z>`: the size Roblox gave each, which must be that of its mesh."""
+    if not _approved(name):
+        return 1
+    made = {key.replace("/glow", export.GLOW): mesh for key, mesh in sheet.drawn(SETS[name]).items()}
+    ids, wrong = {}, []
+    for line in listed.split("\n"):
+        mesh, number, *size = line.split() or ("", "")
+        if mesh in made:
+            ids[mesh] = f"rbxassetid://{number}"
+            true = made[mesh].points.max(0) - made[mesh].points.min(0)
+            if max(abs(float(a) - b) for a, b in zip(size, true)) > 0.05:
+                wrong.append(f"{mesh} arrived as {size}, not {true.tolist()}")
+    wrong += [f"{mesh} has no id" for mesh in made if mesh not in ids]
+    print(*wrong, sep="\n")
+    if wrong:
+        return 1
+    note = {"models": models, "texture": TEXTURE, "meshes": dict(sorted(ids.items()))}
+    (APPROVED / name / "assets.json").write_text(json.dumps(note, indent=1), encoding="utf-8", newline="\n")
+    return write_module(name)
+
+
 def write_module(name: str) -> int:
     """Write the module of the set from the ids of approved/<set>/assets.json."""
     if not _approved(name):
@@ -108,7 +140,10 @@ def write_module(name: str) -> int:
     file = MODULES / f"{name.capitalize()}.luau"
     text = luau.module(name, SETS[name], assets["meshes"], assets["texture"])
     file.write_text(text, encoding="utf-8", newline="\n")
-    print(file)
+    PLACES.mkdir(parents=True, exist_ok=True)
+    places = PLACES / file.name
+    places.write_text(luau.landmarks(name, SCENES[name].landmarks()), encoding="utf-8", newline="\n")
+    print(file, places, sep="\n")
     return 0
 
 
@@ -122,7 +157,12 @@ def main(arguments: list[str] | None = None) -> int:
     simple = {"approve": approve, "export": write_files, "luau": write_module}
     for order in simple:
         orders.add_parser(order).add_argument("name", choices=sorted(SETS))
+    kept = orders.add_parser("ids")
+    kept.add_argument("name", choices=sorted(SETS))
+    kept.add_argument("models", nargs="+")
     given = parser.parse_args(arguments)
+    if given.order == "ids":
+        return keep_ids(given.name, given.models, sys.stdin.read())
     if given.order == "check":
         return check(given.names)
     if given.order == "sheet":

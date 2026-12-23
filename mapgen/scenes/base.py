@@ -1,4 +1,4 @@
-"""A zone put together for its sheet, with the cameras of the approved concept.
+"""The base put together for its sheet, with the cameras of the approved concept.
 
 What is not a piece is a stand-in: the field of Meadow, the carts, the treadmills and the players.
 """
@@ -9,12 +9,13 @@ import math
 
 import numpy as np
 
-from .piece import Piece
-from .pieces import giants, land
-from .voxels import Grid
+from ..piece import Piece
+from ..pieces import giants, land
+from ..voxels import Grid
+from .common import player
 
 OWNERS = ("#e5484d", "#f2913d", "#f5cf3a", "#57c04a", "#2fb8a6", "#3f8fe8", "#8a5be0", "#ea62a8")
-CONCEPT = "specs/003-mapa-voxel/concepto"
+HAZE = ("#bfe3fb", 180, 700, 0.5)
 
 
 def way(z):
@@ -63,18 +64,7 @@ def cart(color: str):
     return build
 
 
-def player(color: str):
-    def build() -> Grid:
-        grid = Grid((-2, 0, -1), (2, 5, 1), cell=0.5)
-        grid.put(grid.box((0, 0), 0, (2, 2, 1)), "#2b3f6b")
-        grid.put(grid.box((0, 0), 2, (4, 2, 1)), "#ffcc33")
-        grid.put(grid.box((0, 0), 2, (2, 2, 1)), color)
-        grid.put(grid.box((0, 0), 4, (1, 1, 1)), "#ffcc33")
-        return grid
-
-    return build
-
-
+LIFT = 0.02  # how far over the ground of the server a floor is drawn, so that they do not flicker
 CARTS = ("#a9774a", "#5a8f3d", "#3f7fd0", "#8a45c9", "#d9a520")
 STAND_INS = (
     Piece("Field", "giant", "base", field),
@@ -104,25 +94,28 @@ def _trees(rng: np.random.Generator, count: int, z: tuple[float, float], x: floa
     return found
 
 
-def base() -> tuple[list[dict], list[dict]]:
-    """The places and the shots of the base."""
-    places: list[dict] = []
-
+def _putter(places: list[dict]):
     def put(mesh, x, z, y=0.0, turn=0, **more):
         places.append({"mesh": mesh, "at": (x, y, z), "turn": turn, **more})
 
+    return put
+
+
+def landmarks() -> list[dict]:
+    """What the game draws of the base, and the three gates: `luau` writes it as it is here."""
+    places: list[dict] = []
+    put = _putter(places)
     for index, color in enumerate(OWNERS):
         x = (index - 3.5) * 46
-        put("Pen", x, 0)
-        put("PenTint", x, 0, 0.02, tint=color)
-        put("Treadmill", x, 15)
-    put("PlazaFloor", 0, 0, -1)
-    put("Row", 0, 0, 0.95)
-    for name in ("Field", "FieldWest", "FieldEast", "HillWest", "HillEast", "HillBack"):
+        put("Pen", x, 0, LIFT)
+        put("PenTint", x, 0, 2 * LIFT, tint=color)
+    put("PlazaFloor", 0, 0, LIFT - 1)
+    for name in ("HillWest", "HillEast", "HillBack"):
         put(name, 0, 0)
     x, y, z = giants.TORTOISE_AT
     put("Tortoise", x, z, y, 1)
-    put("GateMeadow", 0, -63)
+    for index, name in enumerate(("GateMeadow", "GateSwamp", "GateCanyon")):
+        put(name, 0, -63 - 400 * index)
     for index, name in enumerate(("StallFood", "StallPotions", "StallEggs", "StallStraw")):
         put(name, -172 + index * 20, -50, turn=0)
     for x, z in ((-181, -37), (-162, -39), (-142, -39), (-121, -38)):
@@ -133,16 +126,28 @@ def base() -> tuple[list[dict], list[dict]]:
     put("Sacks", -173, -36, turn=2)
     for index in range(5):
         put("CartStand", 108 + index * 17, -46, turn=2)
-        put(f"Cart{index}", 108 + index * 17, -46, 3)
     for x in (-176, -134, -92, -50, 50, 92, 134, 176):
         put("Lantern", x, -21, turn=0 if x < 0 else 2)
     for x in (-84, 84):
         put("EggNest", x, -40)
     for x, z in ((-60, -53), (60, -53), (-40, -55), (42, -55)):
         put("BerryBush", x, z)
-    rng = np.random.default_rng(4)
-    places += _trees(rng, 70, (-150, 138), 245)
-    places += _trees(rng, 34, (-330, -165), 220)
+    places += _trees(np.random.default_rng(4), 70, (-150, 138), 245)
+    return places
+
+
+def scene() -> tuple[list[dict], list[dict]]:
+    """The places and the shots of the base, with stand-ins for what the game draws in its own way."""
+    places = landmarks()
+    put = _putter(places)
+    for index in range(len(OWNERS)):
+        put("Treadmill", (index - 3.5) * 46, 15)
+    for index in range(len(CARTS)):
+        put(f"Cart{index}", 108 + index * 17, -46, 3)
+    put("Row", 0, 0, 0.95)
+    for name in ("Field", "FieldWest", "FieldEast"):
+        put(name, 0, 0)
+    places += _trees(np.random.default_rng(5), 34, (-330, -165), 220)
     for x, z in ((-86, -112), (88, -134), (86, -238), (-88, -206)):
         put("OakB", x, z)
     for x, z in ((-80, -152), (80, -172), (82, -300)):
@@ -159,7 +164,7 @@ def base() -> tuple[list[dict], list[dict]]:
     return places, shots
 
 
-def gates() -> tuple[list[dict], list[dict]]:
+def closeups() -> tuple[list[dict], list[dict]]:
     """The three gates, each alone with a player under it."""
     places, shots = [], []
     for index, (name, title) in enumerate((("GateMeadow", "Meadow"), ("GateSwamp", "Swamp"), ("GateCanyon", "Canyon"))):
@@ -168,3 +173,9 @@ def gates() -> tuple[list[dict], list[dict]]:
             places.append({"mesh": mesh, "at": (x, 0, z), "shot": name})
         shots.append(shot)
     return places, shots
+
+
+
+def tints() -> dict[str, str]:
+    """The colours of what the game colours, for the sheet of the pieces from near."""
+    return {"PenTint": OWNERS[0]}
