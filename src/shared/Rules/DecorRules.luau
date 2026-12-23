@@ -61,37 +61,68 @@ function DecorRules.field(biome: string): Zone
 	}
 end
 
--- The ground between `from` and `to` studs past the left and the right walls of `biome`. That of
--- the first biome goes on beside the plaza and the plots.
-function DecorRules.sides(biome: string, from: number, to: number): { Zone }
-	local strip = WorldLayout.biome(biome)
-	local isFirst = WorldLayout.biomes()[1] == biome
-	local near = if isFirst then WorldConfig.PlotDepth else -strip.start
-	local far = -(strip.start + strip.length)
+-- The two zones, left and right, from `near` to `far` across (x) and from `top` to `bottom` along (z).
+local function pair(near: number, far: number, top: number, bottom: number): { Zone }
 	local zones: { Zone } = {}
 	for _, side in { -1, 1 } do
 		table.insert(zones, {
-			center = { x = side * (strip.width + from + to) / 2, z = (near + far) / 2 },
-			size = { x = to - from, z = near - far },
+			center = { x = side * (near + far) / 2, z = (top + bottom) / 2 },
+			size = { x = far - near, z = top - bottom },
 		})
 	end
 	return zones
 end
 
+local function isFirst(biome: string): boolean
+	return WorldLayout.biomes()[1] == biome
+end
+
+-- The ground between `from` and `to` studs past the left and the right walls of `biome`. The first
+-- biome also has that of the plaza and the plots, which are wider: beside its own strip it starts
+-- `from` studs past the plaza, and `shoulders` goes round the corner between the two.
+function DecorRules.sides(biome: string, from: number, to: number): { Zone }
+	local strip = WorldLayout.biome(biome)
+	local half, far = strip.width / 2, -(strip.start + strip.length)
+	if not isFirst(biome) then
+		return pair(half + from, half + to, -strip.start, far)
+	end
+	local zones = pair(half + from, half + to, -strip.start - from, far)
+	local base = WorldLayout.base()
+	local wide, back = base.size.x / 2, base.center.z + base.size.z / 2
+	for _, zone in pair(wide + from, wide + to, back, -strip.start) do
+		table.insert(zones, zone)
+	end
+	return zones
+end
+
+-- The ground between `from` and `to` studs in front of the shoulders of the plaza, where it is wider
+-- than the strips, from the ground of `sides` along the strip to the one along the plaza. Only the
+-- first biome has it.
+function DecorRules.shoulders(biome: string, from: number, to: number): { Zone }
+	if not isFirst(biome) then
+		return {}
+	end
+	local strip = WorldLayout.biome(biome)
+	local wide = WorldLayout.base().size.x / 2
+	return pair(strip.width / 2 + to, wide + to, -strip.start - from, -strip.start - to)
+end
+
 -- The ground between `from` and `to` studs past the end of the map at `biome`: behind the plots for
 -- the first one, past the far wall for the last, nil for any other. It is `over` studs wider than
--- the strip on each side.
+-- the map is there on each side.
 function DecorRules.ending(biome: string, from: number, to: number, over: number): Zone?
 	local order, strip = WorldLayout.biomes(), WorldLayout.biome(biome)
 	local middle: number
+	local width = strip.width
 	if biome == order[1] then
 		middle = WorldConfig.PlotDepth + (from + to) / 2
+		width = WorldLayout.base().size.x
 	elseif biome == order[#order] then
 		middle = -(strip.start + strip.length) - (from + to) / 2
 	else
 		return nil
 	end
-	return { center = { x = 0, z = middle }, size = { x = strip.width + 2 * over, z = to - from } }
+	return { center = { x = 0, z = middle }, size = { x = width + 2 * over, z = to - from } }
 end
 
 -- The middles of the pieces of about `length` studs that fill `line` along its longer side, and how

@@ -65,6 +65,59 @@ describe("DecorRules zones", function()
 	end)
 end)
 
+-- Whether `a` and `b` share any ground.
+local function overlaps(a: WorldLayout.Zone, b: WorldLayout.Zone): boolean
+	return math.abs(a.center.x - b.center.x) < (a.size.x + b.size.x) / 2 - 1e-9
+		and math.abs(a.center.z - b.center.z) < (a.size.z + b.size.z) / 2 - 1e-9
+end
+
+describe("DecorRules round the plaza", function()
+	it("keeps what stands far from the walls as far from the shoulders of the plaza", function()
+		for _, zone in DecorRules.sides("Meadow", 84, 100) do
+			local isOfStage = zone.center.z < -60
+			if isOfStage then
+				expect(zone.center.z + zone.size.z / 2).toBe(-60 - 84)
+			end
+		end
+		for _, zone in DecorRules.sides("Swamp", 84, 100) do
+			expect(zone.center.z + zone.size.z / 2).toBe(-460)
+		end
+	end)
+
+	it("covers the shoulders of the plaza, in the first biome only", function()
+		expect(DecorRules.shoulders("Meadow", 0, 2)).toEqual({
+			{ center = { x = -144, z = -61 }, size = { x = 84, z = 2 } },
+			{ center = { x = 144, z = -61 }, size = { x = 84, z = 2 } },
+		})
+		expect(DecorRules.shoulders("Swamp", 0, 2)).toEqual({})
+	end)
+
+	it("closes each end as wide as the map is there", function()
+		expect(assert(DecorRules.ending("Meadow", 0, 10, 0), "near end").size.x).toBe(368)
+		expect(assert(DecorRules.ending("Canyon", 0, 10, 0), "far end").size.x).toBe(200)
+	end)
+
+	it("puts nothing on the ground a player walks on", function()
+		for _, name in WorldLayout.biomes() do
+			for _, reach in { { 0, 2 }, { 5, 40 }, { 0, 110 } } do
+				local zones = DecorRules.sides(name, reach[1], reach[2])
+				local ending = DecorRules.ending(name, reach[1], reach[2], reach[2])
+				if ending then
+					table.insert(zones, ending)
+				end
+				for _, zone in DecorRules.shoulders(name, reach[1], reach[2]) do
+					table.insert(zones, zone)
+				end
+				for _, zone in zones do
+					local onMap = overlaps(zone, WorldLayout.base())
+						or overlaps(zone, WorldLayout.stages())
+					expect({ name, zone, onMap }).toEqual({ name, zone, false })
+				end
+			end
+		end
+	end)
+end)
+
 describe("DecorRules.spots", function()
 	local AREA: WorldLayout.Zone = { center = { x = 10, z = -50 }, size = { x = 60, z = 100 } }
 	local TAKEN: { WorldLayout.Zone } = {

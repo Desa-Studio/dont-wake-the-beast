@@ -119,13 +119,27 @@ local function plantField(draft: Draft, scatter: Decor.Scatter)
 	end
 end
 
--- The pieces that mark the wall along `line`, end to end.
+-- The ground from `from` to `to` studs past the walls beside `name`, all along them.
+local function beside(name: string, from: number, to: number): { Zone }
+	local zones = DecorRules.sides(name, from, to)
+	for _, zone in DecorRules.shoulders(name, from, to) do
+		table.insert(zones, zone)
+	end
+	return zones
+end
+
+-- The pieces that mark the wall along `line`, end to end and as long as it takes to end with it.
 local function layEdge(draft: Draft, line: Zone)
 	local edge = draft.look.Edge
 	local turn = if line.size.z >= line.size.x then 0 else math.pi / 2
-	for index, point in DecorRules.along(line, edge.Length) do
+	local points, spacing = DecorRules.along(line, edge.Length)
+	for index, point in points do
 		local prefab = edge.Prefabs[index % #edge.Prefabs + 1]
-		add(draft, prefab.Blocks, CFrame.new(point.x, 0, point.z) * CFrame.Angles(0, turn, 0), 1)
+		local blocks: { Block } = {}
+		for _, block in prefab.Blocks do
+			table.insert(blocks, BlockKit.stretched(block, spacing / edge.Length))
+		end
+		add(draft, blocks, CFrame.new(point.x, 0, point.z) * CFrame.Angles(0, turn, 0), 1)
 	end
 end
 
@@ -183,11 +197,11 @@ local function layGround(draft: Draft, ground: BasePart)
 			add(draft, { BlockKit.of(block, draft.look.Ground) }, at, 1)
 		end
 	end
-	for _, zone in DecorRules.sides(name, 0, SKIRT) do
+	for _, zone in beside(name, 0, SKIRT) do
 		skirt(zone)
 	end
 	skirt(DecorRules.ending(name, 0, SKIRT, SKIRT))
-	for _, line in DecorRules.sides(name, 0, WALL) do
+	for _, line in beside(name, 0, WALL) do
 		layEdge(draft, line)
 	end
 	local ending = DecorRules.ending(name, 0, WALL, WALL)
@@ -196,22 +210,39 @@ local function layGround(draft: Draft, ground: BasePart)
 	end
 end
 
+-- `scatter` with `count` spots.
+local function withCount(scatter: Decor.Scatter, count: number): Decor.Scatter
+	return {
+		Prefabs = scatter.Prefabs,
+		Count = count,
+		Clump = scatter.Clump,
+		Spread = scatter.Spread,
+		Scale = scatter.Scale,
+		Turn = scatter.Turn,
+	}
+end
+
 -- Adds to `steps` what stands past the walls, one line of it at a time.
 local function planBorder(draft: Draft, steps: { () -> () })
-	local function line(border: Decor.Border, zone: Zone, facing: number)
+	local function line(scatter: Decor.Scatter, zone: Zone, facing: number)
 		table.insert(steps, function()
-			scatterIn(draft, border.Scatter, zone, facing)
+			scatterIn(draft, scatter, zone, facing)
 		end)
 	end
+	local whole = WorldLayout.biome(draft.name).length
 	for _, border in draft.look.Border do
-		for _, zone in DecorRules.sides(draft.name, border.From, border.To) do
-			line(border, zone, 0)
+		for _, zone in beside(draft.name, border.From, border.To) do
+			-- As many as its Count for a line as long as the strip, and fewer for a shorter one.
+			local share = math.max(zone.size.x, zone.size.z) / whole
+			local count = math.max(1, math.round(border.Scatter.Count * share))
+			local facing = if zone.size.z >= zone.size.x then 0 else 90
+			line(withCount(border.Scatter, count), zone, facing)
 		end
 	end
 	for _, border in draft.look.BorderEnd do
 		local zone = DecorRules.ending(draft.name, border.From, border.To, SKIRT * 0.7)
 		if zone then
-			line(border, zone, 90)
+			line(border.Scatter, zone, 90)
 		end
 	end
 end

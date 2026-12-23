@@ -12,6 +12,7 @@ export type SpeciesLook = { read Blocks: { Block }, read Accent: Color3 }
 -- What a copy of a block changes of it.
 type Changes = {
 	read Name: string?,
+	read Size: Vector3?,
 	read Offset: Vector3?,
 	read Tilt: Vector3?,
 	read Material: Enum.Material?,
@@ -25,7 +26,7 @@ local BlockKit = {}
 local function changed(block: Block, changes: Changes): Block
 	return table.freeze({
 		Name = changes.Name or block.Name,
-		Size = block.Size,
+		Size = changes.Size or block.Size,
 		Offset = changes.Offset or block.Offset,
 		Color = block.Color,
 		Material = changes.Material or block.Material,
@@ -69,6 +70,12 @@ end
 -- `block` moved `x` and `z` over the ground.
 function BlockKit.moved(block: Block, x: number, z: number): Block
 	return changed(block, { Offset = block.Offset + Vector3.new(x, 0, z) })
+end
+
+-- `block` drawn `share` times as long, along Z only: for one that is not turned.
+function BlockKit.stretched(block: Block, share: number): Block
+	local along = Vector3.new(1, 1, share)
+	return changed(block, { Size = block.Size * along, Offset = block.Offset * along })
 end
 
 -- A standing round: as high as `size.Y` and `size.X` across. It is a cylinder on its side, so

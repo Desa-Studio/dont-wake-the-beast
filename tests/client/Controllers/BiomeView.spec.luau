@@ -18,8 +18,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local SEED = 7
--- About how many parts a biome may add.
-local BUDGET = 410
+-- About how many parts a biome may add. Meadow, which goes round the plaza too, adds the most.
+local BUDGET = 430
 -- What only lies on the ground or covers a part of the server.
 local DRESSING = { "Patch", "Skirt", "Rough", "RoughEdge", "Spill", "Wet", "Bubble", "Pad", "Bud" }
 -- How high a rock is laid here, half of it over the ground: about as much as the server's.
@@ -123,7 +123,8 @@ describe("BiomeView", function()
 		for _, name in WorldLayout.biomes() do
 			build(biome(name))
 			local parts = dressingOf(name)
-			expect(#parts > 100 and #parts <= BUDGET).toBe(true)
+			expect(#parts).toBeGreaterThan(100)
+			expect(#parts).toBeLessThanOrEqual(BUDGET)
 			for _, part in parts do
 				expect({
 					part.Anchored,
@@ -245,6 +246,48 @@ describe("BiomeView at the edge of the map", function()
 			expect({ name, covered[-1] >= strip.length }).toEqual({ name, true })
 			expect({ name, covered[1] >= strip.length }).toEqual({ name, true })
 		end
+	end)
+end)
+
+-- How far `part` reaches over the ground of `zone`, in studs, on the axis where it does so least.
+local function reachInto(part: BasePart, zone: WorldLayout.Zone): number
+	local half = part.CFrame:VectorToWorldSpace(part.Size):Abs() / 2
+	local x = half.X + zone.size.x / 2 - math.abs(part.Position.X - zone.center.x)
+	local z = half.Z + zone.size.z / 2 - math.abs(part.Position.Z - zone.center.z)
+	return math.min(x, z)
+end
+
+describe("BiomeView where the plaza is wider than the stages", function()
+	it("leaves the plots and the plaza clear", function()
+		build(biome("Meadow"))
+		local over = {}
+		for _, part in dressingOf("Meadow") do
+			-- A piece of the edge goes a little past its end, to meet the next one, and the crown of
+			-- a tree may lean over the wall.
+			local most = if part.Position.Y > 7 then 4 else 1.1
+			if reachInto(part, WorldLayout.base()) > most then
+				table.insert(over, `{part.Name} at {part.Position}`)
+			end
+		end
+		expect(table.concat(over, "; ")).toBe("")
+	end)
+
+	it("marks the shoulders of the plaza and leaves the way into Meadow open", function()
+		build(biome("Meadow"))
+		local covered = 0
+		for _, part in dressingOf("Meadow") do
+			if string.match(part.Name, "^Edge") then
+				expect({ part.Name, reachInto(part, WorldLayout.stages()) <= 1.1 }).toEqual({
+					part.Name,
+					true,
+				})
+				if math.abs(part.Position.Z + 61) < 0.1 then
+					covered += part.CFrame:VectorToWorldSpace(part.Size):Abs().X
+				end
+			end
+		end
+		-- Both shoulders, 84 studs each.
+		expect(covered >= 168).toBe(true)
 	end)
 end)
 
