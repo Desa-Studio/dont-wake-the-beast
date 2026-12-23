@@ -64,6 +64,8 @@ del 2026-12-11.
 - **D118** sale de R001-T121 (2026-12-22), provisional: andando también se baja de la caminadora. Precisa D71.
 - **D119** sale de R001-T094 (2026-12-22), provisional: las pestañas, las tarjetas y el premio del panel de colección salen de `Config`. Precisa D95.
 - **D120** sale de R001-T110 (2026-12-22), provisional: los ajustes se guardan con el perfil, sin pedir un guardado propio. Precisa D98.
+- **D122**, **D123** y **D124** salen de R001-T120 (2026-12-23), provisionales: etiquetas de tamaño, el hueco de una grande en brazos y carro,
+  y la marca de peso que cuenta la carga.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
