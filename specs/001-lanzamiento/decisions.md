@@ -1878,12 +1878,21 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T089. Sustituye a D108
   las 100 partidas simuladas, sin medianas.
 - **Motivo:** con tamaños y colección, en 55 de 100 partidas simuladas el 10.º era más corto que el 9.º. Con 1.200.000 aún
   fallaba una; con 1.250.000, ninguna, y sobran 230 s.
-- **Coste si es un error:** un número en `Config.Rebirth` y dos en `LateProgression.spec`. El último renacimiento dura unos 14
-  min más de mediana. Una vez publicado, bajarlo no perjudica a nadie; subirlo, sí.
+- **Lo que cuesta al jugador:** el 10.º pasa de 5.589 a 6.395 s de mediana en las mismas 100 partidas, unos 13 min más. El 98 % de ese
+  tiempo es caminadora; en el 9.º, de 5.631 s, el 79 %. Con 850.000 el 10.º ya era un 97 %.
+- **Coste si es un error:** un número en `Config.Rebirth` y dos en `LateProgression.spec`. Una vez publicado, bajarlo no perjudica
+  a nadie; subirlo, sí.
 - **Regla:** el carro lleno de quien acaba de comprar `Canyon` llega a casa al menos 3 de cada 4 veces, también con mejoras por
   menos del 3 % de lo que pagó; sin ninguna, como mucho 1 de cada 4 de media. Y paga más por minuto que uno lleno de `Swamp`.
-- **Regla:** con los carros 2 a 4 llega siempre, desde el primer viaje, una carga de `Common` con un hueco libre. Llenarlos de
-  lo más raro puede salir mal un rato tras cada renacimiento.
-- **Motivo:** se cumple con los números de hoy. Lo que casi nunca llegaba en R001-T070 era un robot sin mejoras y con dos `Calm`.
+- **Regla:** al jugador con todas las mejoras que nunca usa `Calm` le llegan dormidas menos de la mitad de las bestias de esos
+  viajes. El tope se puso después de medir (27 % de media en los mapas de la prueba): vigila que `Calm` haga falta, no es una meta
+  de diseño.
+- **Regla:** con los carros 2 a 4 llega a casa, desde que hay bastantes `Easy`, una carga de `Common` con un hueco libre. El carro 5
+  no se prueba.
+- **Abierto, para R001-T120:** llenar los carros 3 a 5 de lo mejor que sale `Easy` los rompe a menudo un rato tras cada renacimiento.
+  Llegan el 22 % de los carros 3 con 7.200 de `Speed`, el 9 % con 12.600 y ningún carro 5 con 18.000. La marca mira cada bestia sola,
+  y tampoco cuenta su tamaño. El defecto del carro lleno queda cerrado solo para quien acaba de comprar `Canyon` con el carro 1.
+- **Motivo:** se cumple con los números de hoy, tamaños incluidos. Con el carro 1, lo que casi nunca llegaba en R001-T070 era un
+  robot sin mejoras y con dos `Calm`.
 - **Coste si es un error:** solo pruebas (`Hauls.spec`). Si al jugar se pierden demasiados carros, lo primero es bajar el
   `cageDamage` de `Canyon`: cuatro números que no tocan el ritmo.

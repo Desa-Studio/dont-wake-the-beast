@@ -24,10 +24,22 @@ local SECOND_REBIRTH: { number } = { 2100, 2700 }
 local SEEDS = 5
 -- A plot in the middle of the row and the two at its ends, the farthest from the beasts.
 local PLOTS: { number } = { 1, 4, 8 }
--- The seeds that try the ten rebirths: the first five; 19, whose pen has so much luck with its
--- mutations that the tenth rebirth used to be shorter than the ninth (decision D108); and 48, with
--- the longest ninth of the first hundred (decision D117).
-local PACE_SEEDS: { number } = { 1, 2, 3, 4, 5, 19, 48 }
+-- The plot of the games that are played whole, unless a test asks for another.
+local MIDDLE_PLOT = 4
+-- The games that try the ten rebirths: the first five seeds; 19, whose pen has so much luck with its
+-- mutations that the tenth rebirth used to be shorter than the ninth (decision D108); and 48 from the
+-- first plot, with the longest ninth of the hundred games of docs/balance.md: the only one whose
+-- tenth is shorter with 1,200,000 of Speed (decision D117).
+type Game = { read seed: number, read plot: number }
+local PACE_GAMES: { Game } = {
+	{ seed = 1, plot = MIDDLE_PLOT },
+	{ seed = 2, plot = MIDDLE_PLOT },
+	{ seed = 3, plot = MIDDLE_PLOT },
+	{ seed = 4, plot = MIDDLE_PLOT },
+	{ seed = 5, plot = MIDDLE_PLOT },
+	{ seed = 19, plot = MIDDLE_PLOT },
+	{ seed = 48, plot = 1 },
+}
 -- Longer than the ten rebirths take.
 local WHOLE_GAME_SECONDS = 45000
 -- The players who do the ten rebirths twice, with rewards and without them.
@@ -43,22 +55,22 @@ local function within(value: number?, window: { number }): boolean
 	return value ~= nil and value >= window[1] and value <= window[2]
 end
 
--- The ten rebirths of a player of 30 s of treadmill per trip on plot 4.
-local function play(seed: number, world: SimState.World?): ProgressSim.Run
+-- The ten rebirths of a player of 30 s of treadmill per trip on `plot`.
+local function play(seed: number, plot: number, world: SimState.World?): ProgressSim.Run
 	return ProgressSim.run({
 		seed = seed,
-		plot = 4,
+		plot = plot,
 		seconds = WHOLE_GAME_SECONDS,
 		trainPerTrip = 30,
 		world = world,
 	})
 end
 
--- The whole games played so far, by seed: several tests read the same ones, and each takes a while.
+-- The whole games on MIDDLE_PLOT played so far, by seed: several tests read the same ones, and each takes a while.
 local played: { [number]: ProgressSim.Run } = {}
 
 local function wholeGame(seed: number): ProgressSim.Run
-	played[seed] = played[seed] or play(seed)
+	played[seed] = played[seed] or play(seed, MIDDLE_PLOT)
 	return played[seed]
 end
 
@@ -91,8 +103,10 @@ describe("The final pace", function()
 	end)
 
 	it("makes each of the ten rebirths take longer than the one before", function()
-		for _, seed in PACE_SEEDS do
-			local lengths = ProgressSim.lengthsOf(wholeGame(seed).events)
+		for _, game in PACE_GAMES do
+			local seed, isKnown = game.seed, game.plot == MIDDLE_PLOT
+			local run = if isKnown then wholeGame(seed) else play(seed, game.plot)
+			local lengths = ProgressSim.lengthsOf(run.events)
 			expect({ seed, #lengths }).toEqual({ seed, #Rebirth.Steps })
 			for index = 2, #lengths do
 				local length, before = lengths[index], lengths[index - 1]
@@ -112,7 +126,7 @@ describe("The final prices", function()
 	it("lets no reward shorten a rebirth by more than 10 %", function()
 		for seed = 1, REWARD_SEEDS do
 			local with = wholeGame(seed)
-			local without = ProgressSim.lengthsOf(play(seed, NO_REWARDS).events)
+			local without = ProgressSim.lengthsOf(play(seed, MIDDLE_PLOT, NO_REWARDS).events)
 			expect({ seed, with.rewardAt.Canyon ~= nil }).toEqual({ seed, true })
 			for index, length in ProgressSim.lengthsOf(with.events) do
 				local share = length / without[index]

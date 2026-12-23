@@ -13,19 +13,18 @@ local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local PatrolRules = require(ReplicatedStorage.Shared.Rules.PatrolRules)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
-local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
-local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local HaulMap = require(script.Parent.HaulMap)
 local HaulPick = require(script.Parent.HaulPick)
 local SimState = require(script.Parent.SimState)
 
 type Point = WorldLayout.Point
-type Spawn = SpawnRules.Spawn
+type Sleeper = HaulMap.Sleeper
 
 export type Player = HaulPick.Player
 -- How the trip ended: whether the cage got home, how many beasts it left with, how many of them were
@@ -39,7 +38,7 @@ export type Result = {
 	read seconds: number,
 }
 
-type Bar = { read species: Beast.Species, read rate: number, value: number }
+type Bar = { read beast: Sleeper, read rate: number, value: number }
 type Haul = {
 	read player: Player,
 	read hazards: HaulMap.Hazards,
@@ -98,7 +97,7 @@ local function tick(haul: Haul, held: boolean): boolean
 	local awake: { string } = {}
 	for _, bar in haul.bars do
 		if bar.value <= 0 then
-			table.insert(awake, bar.species.id)
+			table.insert(awake, bar.beast.species)
 		end
 	end
 	if not held then
@@ -157,7 +156,7 @@ end
 local function paceOf(haul: Haul): number
 	local weight, restless, mud = 0, false, false
 	for _, bar in haul.bars do
-		weight += bar.species.weight
+		weight += SizeRules.weight(bar.beast.species, bar.beast.size)
 		restless = restless or bar.value <= Trip.RestlessAt
 	end
 	for _, pool in haul.hazards.mud do
@@ -225,14 +224,13 @@ local function cartOf(slots: number): Carts.CartRow
 end
 
 -- Captures `spawn`, right beside the player. False when the cage broke.
-local function capture(haul: Haul, spawn: Spawn): boolean
+local function capture(haul: Haul, spawn: Sleeper): boolean
 	if not wait(haul, Trip.CaptureHoldSeconds, false) then
 		return false
 	end
-	local species = BeastRegistry.get(spawn.species)
 	local softGrip = UpgradeRules.effect("SoftGrip", haul.player.levels.SoftGrip)
-	local rate = SleepRules.rateFor(species.sleepDrain, softGrip)
-	table.insert(haul.bars, { species = species, rate = rate, value = Trip.SleepMax })
+	local rate = SleepRules.rateFor(BeastRegistry.get(spawn.species).sleepDrain, softGrip)
+	table.insert(haul.bars, { beast = spawn, rate = rate, value = Trip.SleepMax })
 	return true
 end
 
@@ -241,7 +239,7 @@ local function resultOf(haul: Haul, startedAt: number, count: number, arrived: b
 	local asleep, coins = 0, 0
 	for _, bar in haul.bars do
 		asleep += if bar.value > 0 then 1 else 0
-		coins += bar.species.coinsPerSecond
+		coins += HaulPick.coinsOf(bar.beast)
 	end
 	local calming = (#haul.bars - asleep) * Trip.CalmSeconds
 	return {
@@ -255,7 +253,7 @@ end
 
 -- Plays the trip of `player` for `spawns` in the map of `seed`: from its delivery zone to each beast,
 -- in order, and home.
-function HaulSim.run(player: Player, seed: number, spawns: { Spawn }): Result
+function HaulSim.run(player: Player, seed: number, spawns: { Sleeper }): Result
 	local home = WorldLayout.plot(player.plot).delivery.center
 	-- Each map finds the wild beasts at another point of their patrol.
 	local startedAt = seed * 1.7

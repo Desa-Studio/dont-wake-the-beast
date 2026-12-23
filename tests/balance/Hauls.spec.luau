@@ -27,8 +27,8 @@ type Summary = { read arrived: number, read asleep: number, read worth: number }
 -- The least share of full carts that gets home, and the most that does without a single upgrade.
 local SAFE_SHARE = 0.75
 local RISKY_SHARE = 0.25
--- The most beasts that get home asleep when the player has every upgrade and never uses Calm.
-local CARELESS_SHARE = 0.6
+-- Of the beasts of a player with every upgrade who never uses Calm, fewer than half get home asleep.
+local CARELESS_SHARE = 0.5
 -- The upgrades of a player who spent on them this share of the price of Canyon, at most.
 local FEW_UPGRADES: Levels =
 	{ Pen = 4, Feeder = 0, CalmKit = 2, SoftGrip = 3, Cage = 2, Suspension = 2 }
@@ -38,7 +38,8 @@ local NO_UPGRADES: Levels =
 -- Every trip is played in the maps of these seeds, from the middle of the row and from one end.
 local MAPS = 4
 local PLOTS: { number } = { 4, 8 }
--- How many of the trips with each cart are tried: the first ones after the rebirth, the slowest.
+-- How many of the trips with each cart are tried: the slowest that find enough beasts within reach,
+-- so the first ones after the rebirth.
 local SLOWEST = 3
 
 -- The trips to Canyon of a whole game, one for each cart, Speed and upgrades it went there with.
@@ -75,7 +76,25 @@ end
 -- The trips of a player who has just bought Canyon.
 local FIRST_TRIPS = tripsWith(Carts.Carts[1].Slots)
 
+-- The player of `outing` as it sets out from `plot`, with `levels` or its own and, unless
+-- `calms` is false, ready to use Calm.
+local function playerOf(
+	outing: ProgressSim.Outing,
+	plot: number,
+	levels: Levels?,
+	calms: boolean?
+): HaulPick.Player
+	return {
+		speed = outing.speed,
+		levels = levels or outing.levels,
+		slots = outing.slots,
+		plot = plot,
+		calms = calms ~= false,
+	}
+end
+
 -- Plays the trip of `outing` for `wish`, with `levels` or its own, in every map, from every plot.
+-- Every cart sets out for as many beasts as `wish` says: fewer would be an easier trip.
 local function play(
 	outing: ProgressSim.Outing,
 	wish: HaulPick.Wish,
@@ -85,15 +104,9 @@ local function play(
 	local trips, arrived, beasts, asleep, coins, seconds = 0, 0, 0, 0, 0, 0
 	for seed = 1, MAPS do
 		for _, plot in PLOTS do
-			local player: HaulPick.Player = {
-				speed = outing.speed,
-				levels = levels or outing.levels,
-				slots = outing.slots,
-				plot = plot,
-				calms = calms ~= false,
-			}
+			local player = playerOf(outing, plot, levels, calms)
 			local spawns = HaulPick.pick(player, seed, wish)
-			assert(#spawns > 0, `nothing of {wish.biome} is reach with {outing.speed} of Speed`)
+			assert(#spawns == wish.count, `only {#spawns} are reach at {outing.speed} of Speed`)
 			local result = HaulSim.run(player, seed, spawns)
 			trips += 1
 			arrived += if result.arrived then 1 else 0
@@ -104,6 +117,18 @@ local function play(
 		end
 	end
 	return { arrived = arrived / trips, asleep = asleep / beasts, worth = coins * 60 / seconds }
+end
+
+-- Whether every map has, from every plot, as many beasts within reach as `wish` says.
+local function canFill(outing: ProgressSim.Outing, wish: HaulPick.Wish): boolean
+	for seed = 1, MAPS do
+		for _, plot in PLOTS do
+			if #HaulPick.pick(playerOf(outing, plot), seed, wish) < wish.count then
+				return false
+			end
+		end
+	end
+	return true
 end
 
 -- A full cart of `outing` with the best of `biome`.
@@ -185,22 +210,24 @@ describe("Every later cart", function()
 	-- The mark of a beast says how that beast alone gets home, so a cart full of the rarest ones can
 	-- be too much for a while after a rebirth; there is always a lighter load that is not. The fifth
 	-- cart comes with the last rebirth, when the pen of the simulated player has nothing to gain.
-	it("brings home, from its first trip, the common beasts of all its slots but one", function()
+	it("brings home, as soon as it can, the common beasts of all its slots but one", function()
 		for index = 2, #Carts.Carts - 1 do
-			local slots = Carts.Carts[index].Slots
-			local trips = tripsWith(slots)
-			expect({ slots, #trips >= SLOWEST }).toEqual({ slots, true })
-			for try = 1, SLOWEST do
-				local wish: HaulPick.Wish =
-					{ biome = "Canyon", count = slots - 1, rarest = "Common" }
-				local arrived = play(trips[try], wish).arrived
-				expect({ slots, trips[try].speed, arrived, arrived >= SAFE_SHARE }).toEqual({
+			local slots, tried = Carts.Carts[index].Slots, 0
+			local wish: HaulPick.Wish = { biome = "Canyon", count = slots - 1, rarest = "Common" }
+			for _, outing in tripsWith(slots) do
+				if tried == SLOWEST or not canFill(outing, wish) then
+					continue
+				end
+				tried += 1
+				local arrived = play(outing, wish).arrived
+				expect({ slots, outing.speed, arrived, arrived >= SAFE_SHARE }).toEqual({
 					slots,
-					trips[try].speed,
+					outing.speed,
 					arrived,
 					true,
 				})
 			end
+			expect({ slots, tried }).toEqual({ slots, SLOWEST })
 		end
 	end)
 end)
