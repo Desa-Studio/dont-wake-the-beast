@@ -251,12 +251,14 @@ local function step(seconds: number)
 		check(root, camera)
 	end
 	for _, plot in plots do
+		local isFar = false
 		if plot.herd and now then
 			local pace = { walks = strolls(plot), wait = waitOf(plot, camera) }
 			Herd.step(plot.herd, seconds, now, pace)
+			isFar = pace.wait > PenWalk.NearSeconds
 		end
 		if plot.pile then
-			CoinPile.step(plot.pile, seconds)
+			CoinPile.step(plot.pile, seconds, not isFar)
 		end
 	end
 	PlateFlash.step(seconds)

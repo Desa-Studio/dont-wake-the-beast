@@ -17,7 +17,10 @@ export type CreatureViewConfig = {
 	-- A creature changes level only once it is this far past the switch, so that one standing on
 	-- it does not flicker.
 	read SwitchMargin: number,
-	-- How many creatures move at once: the nearest ones. The rest hold their pose.
+	-- Farther than this from the camera, a near creature moves in one of every two frames.
+	read EveryFrameStuds: number,
+	-- How many creatures move at once: those that go somewhere first, and then the nearest ones. The
+	-- rest hold their pose.
 	read MaxAnimated: number,
 	-- The same two for a client that shows less (`Beast effects` in Low).
 	read Low: { read SwitchStuds: number, read MaxAnimated: number },
@@ -59,6 +62,7 @@ local CreatureView: CreatureViewConfig = table.freeze({
 	BodyHeight = 2,
 	SwitchStuds = 60,
 	SwitchMargin = 5,
+	EveryFrameStuds = 30,
 	MaxAnimated = 40,
 	Low = table.freeze({ SwitchStuds = 30, MaxAnimated = 12 }),
 	DressedPerFrame = 1,

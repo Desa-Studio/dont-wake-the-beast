@@ -1,8 +1,7 @@
 --!strict
 -- Herd: the drawings of the beasts of one pen, which stroll about it as Rules/PenWalkRules says
--- (decision D99). A drawing stands for the stand-in part of a beast (World/PenShow) and keeps its
--- place in the world when the pen changes: it walks on from where it is, never appears somewhere
--- else. Drawings no pen shows wait in a reserve all of them share.
+-- (decision D99). A drawing stands for the stand-in part of a beast, which stays the same for as long as
+-- the beast is in the pen (World/PenShow). Drawings no pen shows wait in a reserve all of them share.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
@@ -161,8 +160,7 @@ local function rootOf(herd: Herd, drawing: Model): BasePart?
 	return if herd.beastView.standingBox(drawing) then drawing.PrimaryPart else nil
 end
 
--- The beast `part` stands for: `match` gives it its slot and its height, as to one that changes
--- stand-in.
+-- The beast `part` stands for.
 local function born(herd: Herd, part: BasePart, now: number?): Walker
 	local walk, key = birthplace(herd, part, now), keyOf(herd, part)
 	local drawing = drawingFor(herd, part, key, walk.moving)
@@ -171,41 +169,12 @@ local function born(herd: Herd, part: BasePart, now: number?): Walker
 		root = rootOf(herd, drawing),
 		species = textOf(part, "Species"),
 		key = key,
-		slot = 0,
-		height = 0,
+		slot = slotOf(part),
+		height = part.Position.Y,
 		walk = walk,
 		leg = nil,
 		hop = 0,
 	}
-end
-
-local function bySlot(a: Walker, b: Walker): boolean
-	return a.slot < b.slot
-end
-
--- Takes out of `herd` the beasts whose stand-in is not one of `parts` any more, by slot.
-local function orphansOf(herd: Herd, parts: { [BasePart]: boolean }): { Walker }
-	local orphans = {}
-	for part, walker in herd.walkers do
-		if not parts[part] then
-			herd.walkers[part] = nil
-			table.insert(orphans, walker)
-		end
-	end
-	table.sort(orphans, bySlot)
-	return orphans
-end
-
--- Takes out of `orphans`, which go by slot, the first beast like that of `part` on its slot or after,
--- or nil: a sale only moves beasts to lower slots, so one from before is the beast that was sold.
-local function adopt(herd: Herd, orphans: { Walker }, part: BasePart): Walker?
-	local key, slot = keyOf(herd, part), slotOf(part)
-	for at, walker in orphans do
-		if walker.key == key and walker.slot >= slot then
-			return table.remove(orphans, at)
-		end
-	end
-	return nil
 end
 
 -- Throws away the spare blocks of the species that are drawn as their creature now.
@@ -225,7 +194,7 @@ end
 function Herd.refresh(herd: Herd)
 	clearBlocks(herd.beastView)
 	for part, walker in herd.walkers do
-		if walker.root == nil and isCreature(herd, part) then
+		if walker.root == nil and herd.beastView.isCreature(walker.species) then
 			walker.drawing:Destroy()
 			walker.key, walker.hop = keyOf(herd, part), 0
 			walker.drawing = drawingFor(herd, part, walker.key, walker.walk.moving)
@@ -235,10 +204,8 @@ function Herd.refresh(herd: Herd)
 	end
 end
 
--- Draws the beasts `stands` stand for. After a sale the server gives a new stand-in to every spot
--- whose beast changed: a beast that is still there, on another spot, keeps its drawing, which ends
--- the leg it was on before it takes those of its new spot. `now` is the server's time, or nil when
--- the herd does not walk.
+-- Draws the beasts `stands` stand for: a new one appears, one that is gone gives its drawing back and the
+-- rest go on as they were. `now` is the server's time, or nil when the herd does not walk.
 function Herd.match(herd: Herd, stands: { Instance }, now: number?)
 	local parts: { [BasePart]: boolean } = {}
 	local fresh: { BasePart } = {}
@@ -250,22 +217,17 @@ function Herd.match(herd: Herd, stands: { Instance }, now: number?)
 			end
 		end
 	end
-	local orphans = orphansOf(herd, parts)
-	table.sort(fresh, function(a: BasePart, b: BasePart): boolean
-		return slotOf(a) < slotOf(b)
-	end)
-	-- Those that stay first, so that a new one knows where they all stand.
-	for _, part in fresh do
-		herd.walkers[part] = adopt(herd, orphans, part)
+	-- Those that go first: a new one may take their drawings.
+	for part, walker in herd.walkers do
+		if not parts[part] then
+			herd.walkers[part] = nil
+			spare(walker)
+		end
 	end
 	for _, part in fresh do
-		local walker = herd.walkers[part] or born(herd, part, now)
-		walker.slot, walker.height = slotOf(part), part.Position.Y
+		local walker = born(herd, part, now)
 		show(herd, walker)
 		herd.walkers[part] = walker
-	end
-	for _, walker in orphans do
-		spare(walker)
 	end
 end
 
@@ -295,28 +257,11 @@ local function halt(herd: Herd, walker: Walker)
 	end
 end
 
--- The leg `walker` goes on with at `now`, when the one it was on, if any, is over. The slot a sale
--- gave it starts its legs a little later than the old one did: the leg in course there is nearly over
--- and ends where the beast came from, so it rests where it is until the next one.
-local function nextLeg(herd: Herd, walker: Walker, now: number): PenWalkRules.Leg
-	local leg, walk = PenWalkRules.leg(herd.index, walker.slot, now), walker.walk
-	if walker.leg and now - leg.startsAt > PenWalk.LegSeconds / 2 then
-		return {
-			from = leg.from,
-			to = { x = walk.x, z = walk.z },
-			facing = leg.facing,
-			startsAt = leg.startsAt,
-			walkSeconds = 0,
-		}
-	end
-	return leg
-end
-
 -- Moves `walker` on by `seconds`, up to `now`. One that rests costs nothing but the look at the clock.
 local function stroll(herd: Herd, walker: Walker, seconds: number, now: number, near: boolean)
 	local leg = walker.leg
 	if leg == nil or now >= leg.startsAt + PenWalk.LegSeconds then
-		leg = nextLeg(herd, walker, now)
+		leg = PenWalkRules.leg(herd.index, walker.slot, now)
 		walker.leg = leg
 	end
 	assert(leg, "Herd: a beast that strolls has a leg")

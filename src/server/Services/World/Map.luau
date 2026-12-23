@@ -237,6 +237,7 @@ function Map.build(deps: Context.ServerDeps, trove: Trove, handlers: Handlers)
 	local nextStep = 1
 	local connection
 	connection = trove:Connect(deps.frame, function()
+		debug.profilebegin("Map")
 		local deadline = deps.clock() + BUILD_SLICE_SECONDS
 		repeat
 			steps[nextStep]()
@@ -249,6 +250,7 @@ function Map.build(deps: Context.ServerDeps, trove: Trove, handlers: Handlers)
 				trove:Remove(connection)
 			end
 		end
+		debug.profileend()
 	end)
 end
 

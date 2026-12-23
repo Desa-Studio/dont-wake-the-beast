@@ -1,7 +1,8 @@
 --!strict
--- CreaturePose: where every bone of a creature is at an instant of a clip. Pure: it reads the
--- data creatures/gen wrote (Types/Creature) and returns CFrames in the creature's own space,
--- whose origin is on the ground under the middle of its body.
+-- CreaturePose: where every bone of a creature is at an instant of a clip. It reads the data
+-- creatures/gen wrote (Types/Creature) and returns CFrames in the creature's own space, whose
+-- origin is on the ground under the middle of its body. It keeps only the poses it already
+-- worked out, for `at`: the same question always has the same answer.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -14,10 +15,19 @@ export type Pose = { [string]: CFrame }
 local KEY = 6
 local ASLEEP: { [string]: boolean } = { Sleep = true, Stir = true }
 table.freeze(ASLEEP)
+-- The clips a beast goes from one place to another with.
+local GOING: { [string]: boolean } = { Walk = true, Run = true }
+table.freeze(GOING)
+-- How many poses of each second of a clip `at` tells apart: one per frame.
+local STEPS = 60
 -- The share of the breath out in which the snore bubble grows, and after which it bursts.
 local BURST = 0.75
 
 local CreaturePose = {}
+
+-- The poses worked out so far, by the clips they come from, which a creature and its variants share,
+-- the name of the clip and the step. As many as the clips have steps: 3 s at most make 180.
+local kept: { [{ [string]: Creature.Clip }]: { [string]: { [number]: Pose } } } = {}
 
 -- The key `seconds` into `clip` falls after, from 0, and how far towards the next one it is.
 local function keyAt(clip: Creature.Clip, seconds: number): (number, number)
@@ -111,6 +121,33 @@ function CreaturePose.sample(creature: Creature.Creature, clipName: string, seco
 	return pose
 end
 
+-- The pose of `sample` at the nearest of the STEPS of each second, worked out once for every creature
+-- that ever plays that clip. It is shared: nobody may write on it.
+function CreaturePose.at(creature: Creature.Creature, clipName: string, seconds: number): Pose
+	local clip = creature.Clips[clipName]
+	if clip == nil then
+		return CreaturePose.sample(creature, clipName, seconds)
+	end
+	local last, step = math.round(clip.Seconds * STEPS), math.round(seconds * STEPS)
+	step = if clip.Loop and last > 0 then step % last else math.clamp(step, 0, last)
+	local clips = kept[creature.Clips]
+	if clips == nil then
+		clips = {}
+		kept[creature.Clips] = clips
+	end
+	local poses = clips[clipName]
+	if poses == nil then
+		poses = {}
+		clips[clipName] = poses
+	end
+	local pose = poses[step]
+	if pose == nil then
+		pose = CreaturePose.sample(creature, clipName, step / STEPS)
+		poses[step] = pose
+	end
+	return pose
+end
+
 -- The pose `alpha` of the way from `from` to `to`: 0 is the first and 1 the second.
 function CreaturePose.blend(from: Pose, to: Pose, alpha: number): Pose
 	local pose: Pose = {}
@@ -134,6 +171,11 @@ end
 -- Whether a creature playing `clipName` is asleep, which picks its far mesh.
 function CreaturePose.asleep(clipName: string): boolean
 	return ASLEEP[clipName] == true
+end
+
+-- Whether a creature playing `clipName` goes somewhere, so that one that is not animated would slide.
+function CreaturePose.goes(clipName: string): boolean
+	return GOING[clipName] == true
 end
 
 -- The body to draw instead of the pieces while `creature` plays `clipName`, or nil when it is

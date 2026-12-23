@@ -200,6 +200,7 @@ local function step(seconds: number)
 		return
 	end
 	sinceCheck = 0
+	debug.profilebegin(SCOPE)
 	local ownPosition = ctx.deps.ownPosition
 	if ownPosition and ownPosition() == nil then
 		setSprint(false)
@@ -209,6 +210,7 @@ local function step(seconds: number)
 		helpTarget = target
 		helpTargetChanged:Fire(target)
 	end
+	debug.profileend()
 end
 
 -- Stores dependencies and creates state. Must not yield.

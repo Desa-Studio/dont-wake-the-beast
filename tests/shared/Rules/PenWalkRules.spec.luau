@@ -54,9 +54,16 @@ local EAST = -math.pi / 2
 describe("PenWalkRules.leg", function()
 	it("never leaves the pen", function()
 		local closest = math.huge
+		-- The leg each beast is on, worked out once for all the instants it lasts.
+		local legs: { [number]: PenWalkRules.Leg } = {}
 		watch(200, 3.7, function(plot, slot, now)
-			local layout = WorldLayout.plot(plot)
-			local walk = PenWalkRules.at(PenWalkRules.leg(plot, slot, now), now)
+			local layout, beast = WorldLayout.plot(plot), plot * 100 + slot
+			local leg = legs[beast]
+			if leg == nil or now >= leg.startsAt + LEG then
+				leg = PenWalkRules.leg(plot, slot, now)
+				legs[beast] = leg
+			end
+			local walk = PenWalkRules.at(leg, now)
 			closest = math.min(
 				closest,
 				layout.penSize.x / 2 - math.abs(walk.x - layout.pen.x),

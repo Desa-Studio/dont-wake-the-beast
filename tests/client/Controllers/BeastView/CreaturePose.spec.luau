@@ -81,6 +81,40 @@ describe("CreaturePose.sample", function()
 	end)
 end)
 
+describe("CreaturePose.at", function()
+	it("is the pose of the clip at the nearest sixtieth of a second", function()
+		for _, seconds in { 0, 0.21, 0.5, 1.999, 2.7 } do
+			local step = math.round(seconds * 60) / 60
+			local pose = CreaturePose.at(FakeCreature, "Sleep", seconds)
+			for bone, place in CreaturePose.sample(FakeCreature, "Sleep", step) do
+				expect(same(pose[bone], place)).toBe(true)
+			end
+		end
+	end)
+
+	it("works out each one once, for every turn of a clip that loops", function()
+		local pose = CreaturePose.at(FakeCreature, "Sleep", 0.5)
+		expect(CreaturePose.at(FakeCreature, "Sleep", 2.5)).toBe(pose)
+		expect(CreaturePose.at(FakeCreature, "Sleep", 0.505)).toBe(pose)
+		expect(CreaturePose.at(FakeCreature, "Sleep", 0.6)).never.toBe(pose)
+		expect(CreaturePose.at(FakeCreature, "Run", 0.5)).never.toBe(pose)
+	end)
+
+	it("shares them with the variants of the creature, which move with its clips", function()
+		-- Reason: the fake is read-only by type; its variant is built loosely.
+		local variant: any = table.clone(FakeCreature)
+		variant.Pieces = {}
+		expect(CreaturePose.at(variant, "Run", 0.5)).toBe(CreaturePose.at(FakeCreature, "Run", 0.5))
+	end)
+
+	it("holds the end of a clip that plays once, and rests in one it does not have", function()
+		expect(CreaturePose.at(FakeCreature, "Awake", 9)).toBe(
+			CreaturePose.at(FakeCreature, "Awake", 1)
+		)
+		expect(same(CreaturePose.at(FakeCreature, "Fly", 1).Head, CFrame.identity)).toBe(true)
+	end)
+end)
+
 describe("CreaturePose.blend", function()
 	it("is the first pose at 0, the second at 1 and between them in between", function()
 		local from = CreaturePose.sample(FakeCreature, "Run", 0)
