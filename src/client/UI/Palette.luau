@@ -205,8 +205,6 @@ local Colors = frozen({
 	-- The body of a window: night blue that darkens downwards. Nothing shows through it, or the world and
 	-- the HUD would mix with what is written on it.
 	WindowBody = even(0x2F4870, 0x141F38),
-	-- The dark glass behind what floats over the world.
-	Body = hex(0x000000),
 	BodyStroke = hex(0x020403),
 	HeaderBase = hex(0x070505),
 	Slot = hex(0x0C1424),
