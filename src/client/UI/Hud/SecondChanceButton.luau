@@ -114,7 +114,8 @@ local function buildButtons(
 	)
 	Layers.own(trove, buy)
 	buy.instance.Name = "SaveBeast"
-	buy.instance.Size = UDim2.fromScale(1, 1)
+	-- As wide as its place at the top of the pulse, when it would touch the one that closes.
+	buy.instance.Size = UDim2.fromScale(1 / (1 + TIMING.Pulse.Scale), 1)
 	return buy, pulse
 end
 

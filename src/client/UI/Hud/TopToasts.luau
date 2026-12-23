@@ -12,6 +12,7 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local PanelButtons = require(script.Parent.PanelButtons)
 local ShopButton = require(script.Parent.ShopButton)
 
 local TOAST = Theme.Sizes.Toast
@@ -29,16 +30,18 @@ type Hud = { read pieces: { GuiObject }, read calm: GuiObject? }
 
 local TopToasts = {}
 
--- Where the toasts go in a layer: how far from its top, how many at once and how far left of its middle.
-type Place = { read top: number, read count: number, read shift: number }
+-- Where the toasts go in a layer: how wide they are, how far from its top, how many at once and how far
+-- left of its middle.
+type Place = { read width: number, read top: number, read count: number, read shift: number }
 
 -- The place on `layer`, a phone, of toasts `width` wide that start `top` from its top, clear of `calm`,
--- which is at the right of the middle: as many as end over it or, when none does, at its left.
+-- which is at the right of the middle: as many as end over it or, when none does, between it and the
+-- buttons of the panels.
 local function besideCalm(layer: Instance, calm: GuiObject?, width: number, top: number): Place
 	local size = HudLayout.sizeOf(layer)
 	local count = math.clamp((size.Y / 2 - top + TOAST.Gap) // STEP, 1, TOAST.Rows)
 	if calm == nil then
-		return { top = top, count = count, shift = 0 }
+		return { width = width, top = top, count = count, shift = 0 }
 	end
 	-- Its root hangs from the bottom right corner and has its bar too.
 	local corner = size
@@ -46,19 +49,17 @@ local function besideCalm(layer: Instance, calm: GuiObject?, width: number, top:
 		- Vector2.new(calm.Size.X.Offset, calm.Size.Y.Offset)
 	local over = (corner.Y - top) // STEP
 	if over >= 1 then
-		return { top = top, count = math.min(count, over), shift = 0 }
+		return { width = width, top = top, count = math.min(count, over), shift = 0 }
 	end
-	local shift = math.max((size.X + width) / 2 + TOAST.Gap - corner.X, 0)
-	return { top = top, count = count, shift = shift }
+	local stop = corner.X - TOAST.Gap
+	local fitting = math.min(width, stop - PanelButtons.right(true))
+	local shift = math.max((size.X + fitting) / 2 - stop, 0)
+	return { width = fitting, top = top, count = count, shift = shift }
 end
 
--- Where toasts `width` wide go in `layer`, under its bars and those of `hud` that show.
-local function placeOf(
-	ctx: ClientContext.ClientContext,
-	layer: Instance,
-	hud: Hud,
-	width: number
-): Place
+-- Where the toasts go in `layer`, under its bars and those of `hud` that show.
+local function placeOf(ctx: ClientContext.ClientContext, layer: Instance, hud: Hud): Place
+	local width = ShopButton.widthBeside(layer, TOAST.Size.X)
 	local compact = HudLayout.isCompact(layer)
 	local top = math.max(TOAST.Top, HudLayout.underCart(ctx, compact))
 	for _, piece in hud.pieces do
@@ -69,7 +70,7 @@ local function placeOf(
 	if compact then
 		return besideCalm(layer, hud.calm, width, top)
 	end
-	return { top = top, count = TOAST.Rows, shift = 0 }
+	return { width = width, top = top, count = TOAST.Rows, shift = 0 }
 end
 
 -- What the toasts stay clear of under `root`, the root of the HUD.
@@ -98,9 +99,8 @@ function TopToasts.build(
 	Layers.own(trove, toasts)
 	local pieces = piecesOf(hud)
 	local function place()
-		local width = ShopButton.widthBeside(parent, TOAST.Size.X)
-		local at = placeOf(ctx, parent, pieces, width)
-		toasts.setPlace(width, at.top, at.count, at.shift)
+		local at = placeOf(ctx, parent, pieces)
+		toasts.setPlace(at.width, at.top, at.count, at.shift)
 	end
 	if pieces.calm then
 		trove:Connect(pieces.calm:GetPropertyChangedSignal("Position"), place)
