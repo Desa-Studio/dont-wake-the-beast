@@ -136,7 +136,7 @@ cuatro veces por segundo.
 
 **Los paneles del corral al vender.** Con 30 bestias, vender la primera rehacía hasta 29 tarjetas de `PenPanel`, aunque estuviera cerrado, y
 las 31 filas de `FullPenPrompt`: de 28 a 50 ms y de 36 a 57, un fotograma de 84 a 119 (con otro Studio en marcha). Ahora la tarjeta y la fila
-se van con su bestia a su sitio nuevo y solo se hace lo que es nuevo: 1,4 ms de media cada panel (sin otro Studio). **Sigue sin caber** hacerlos
+se van con su bestia a su sitio nuevo y solo se hace lo que es nuevo: unos 1,4 ms cada panel (sin otro Studio). **Sigue sin caber** hacerlos
 enteros: 26 ms `PenPanel` al llegar el corral y 34 `FullPenPrompt` al abrirse, un fotograma de 60. Si en el teléfono se nota, repartir las
 filas en varios fotogramas.
 
