@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -75,8 +76,6 @@ describe("HaulRules.mark with nothing on board", function()
 end)
 
 describe("HaulRules.mark with beasts on board", function()
-	local EPIC: HaulRules.Find = table.freeze({ species = "canyon_epic", at = CANYON })
-
 	it("is easy for the first ones, risky and then too heavy as the cart fills", function()
 		local got: { MovementRules.Indicator } = {}
 		for count = 0, 5 do
@@ -108,6 +107,70 @@ describe("HaulRules.mark with beasts on board", function()
 		expect(HaulRules.mark(haul({ riders = tired, calms = 9 }), COMMON)).toBe("reach")
 		expect(HaulRules.mark(haul({ riders = tired, calms = 0, cage = 20 }), COMMON)).toBe("heavy")
 	end)
+end)
+
+describe("HaulRules.mark on the way home", function()
+	it("counts that the others wake up sooner once one is awake", function()
+		-- At their own pace the others would sleep long enough for a cage this big to hold.
+		local load = riders(2, "canyon_common", 95)
+		table.insert(load, { species = "canyon_common", sleep = 0 })
+
+		expect(HaulRules.mark(haul({ riders = load, calms = 0, cage = 525 }), COMMON)).toBe("heavy")
+	end)
+
+	it("counts that one that gets restless on the way slows down the rest of it", function()
+		-- At the pace they set out with, nobody would wake up.
+		local load = haul({ riders = riders(2, "canyon_common", 75), calms = 0 })
+
+		expect(HaulRules.mark(load, COMMON)).toBe("tight")
+	end)
+
+	it("gives an answer from anywhere", function()
+		-- 1 stud apart: rounding once left a way that never ended.
+		local load = riders(1, "canyon_common", 80)
+		for z = -1260, -300 do
+			local find: HaulRules.Find = { species = "canyon_common", at = { x = 0, z = z } }
+			expect(HaulRules.mark(haul({ riders = load }), find)).toBe("reach")
+		end
+	end)
+end)
+
+describe("HaulRules.mark while the player captures", function()
+	local DAMAGE = BeastRegistry.get("canyon_common").cageDamage
+	-- One step from home: what the cage loses, it loses while the player holds Capture.
+	local AT_HOME: HaulRules.Find =
+		table.freeze({ species = "canyon_common", at = { x = HOME.x, z = HOME.z - 1 } })
+
+	-- The mark with one beast awake on board, `other` besides, and a cage that holds that one for `seconds`.
+	local function markFor(seconds: number, other: HaulRules.Rider?): MovementRules.Indicator
+		local load = riders(1, "canyon_common", 0)
+		if other then
+			table.insert(load, other)
+		end
+		local cage = DAMAGE * seconds
+		return HaulRules.mark(
+			haul({ riders = load, calms = 0, cage = cage, softGrip = 0 }),
+			AT_HOME
+		)
+	end
+
+	it("counts what one that is awake takes from the cage meanwhile", function()
+		expect(markFor(Trip.CaptureHoldSeconds)).toBe("heavy")
+		expect(markFor(Trip.CaptureHoldSeconds + 0.5)).toBe("tight")
+	end)
+
+	it("counts that the others drain faster meanwhile, and wake up", function()
+		-- Asleep for the whole hold at its own pace, but not at that of a cart with one awake.
+		local drain = BeastRegistry.get("canyon_common").sleepDrain
+		local other = { species = "canyon_common", sleep = drain * (Trip.CaptureHoldSeconds + 0.2) }
+
+		expect(markFor(Trip.CaptureHoldSeconds + 0.3, other)).toBe("heavy")
+		expect(markFor(Trip.CaptureHoldSeconds + 1, other)).toBe("tight")
+	end)
+end)
+
+describe("HaulRules.mark at its limits", function()
+	local EPIC: HaulRules.Find = table.freeze({ species = "canyon_epic", at = CANYON })
 
 	it("never says better of a beast than it would of it alone", function()
 		local slow = haul({ speed = 900, calms = 50, riders = riders(1, "meadow_common", 100) })

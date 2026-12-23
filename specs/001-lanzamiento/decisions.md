@@ -1990,16 +1990,28 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T120.
 Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D117 dejó abierto. Cifras en
 [balance.md](../../docs/balance.md#la-marca-cuenta-la-carga-r001-t120).
 
-- **Regla:** la marca sobre una bestia dice cómo acabaría el viaje a casa **con ella y con lo que el jugador ya lleva**. `Easy`: llegan
-  todas dormidas. `Risky`: alguna despierta, y la jaula aguanta. `Too heavy`: no llega.
-- **Regla:** cuenta el peso con su tamaño, el `Speed`, la barra de cada una ahora, los `Calm` que quedan, `Soft Grip`, `Suspension`, la
-  jaula y los baches que tocan de media. No cuenta embestidas, barro ni `Sprint`.
-- **Regla:** sin carga, dice lo mismo que antes, pero con el peso del tamaño. Con carga nunca dice algo mejor que sin ella.
+- **Regla:** la marca sobre una bestia dice cómo acabaría el viaje a casa **con ella y con lo que el jugador ya lleva**.
+  - `Easy` promete que **el carro llega**. La estimación dice que ninguna despierta; en el viaje real alguna puede despertar, y la jaula
+    aguanta.
+  - `Risky` avisa de que **puede romperse**: la estimación dice que alguna despierta y que la jaula aguanta, sin margen para una embestida.
+  - `Too heavy`: no llega.
+- **Regla:** recorre el camino con las reglas del servidor: el peso con su tamaño, el `Speed`, la barra de cada una ahora, las demás
+  bajando 1,5 veces más rápido con una despierta (`CartRules.drainFactor`), el freno de una inquieta desde que baja de 30, los `Calm`
+  que quedan, `Soft Grip`, `Suspension`, la jaula y los baches que tocan de media. No cuenta embestidas, barro ni `Sprint`.
+- **Regla:** sin carga, dice lo mismo que antes, pero con el peso del tamaño: `Easy` es llegar por encima de 30 **sin usar ningún
+  `Calm`**. Con carga se cuentan los `Calm`, y nunca dice algo mejor que sin ella.
+- **Motivo de las dos varas:** la primera bestia es la del tutorial y la que fija el ritmo (D73, D117), y contar ahí los `Calm` cambiaría
+  los dos. Con carga, no contarlos dejaría el carro medio vacío.
+- **Regla:** a quien no tiene hueco, en los brazos o en el carro, no le sale ninguna marca.
 - **Motivo:** con el carro 3 y 12.600 de `Speed`, cuatro `Easy` rompían el carro el 91 % de los viajes, y con el 5 y 18.000,
-  siempre. Siguiendo la marca nueva llega del 95 al 100 %, con cualquier mejora.
+  siempre. Siguiendo `Easy` llega del 93 al 100 %, con cualquier mejora; cargando también las
+  `Risky`, del 40 al 100 % con todas las mejoras y bastante menos con pocas: eso no lo vigila ninguna prueba.
+- **Descartado:** que `Easy` exija que ninguna se inquiete (el carro 5 vuelve con dos bestias menos y suma un 13 % menos) y que deje gastar
+  parte de la jaula (el carro 3 se rompe hasta 1 de cada 3 veces sin sumar más).
 - **Lo que cuesta al jugador:** la marca cambia al cargar. Una bestia que decía `Easy` puede decir `Too heavy` tras coger otra, y a
   menudo conviene volver con un hueco libre. Donde antes ya se llegaba siempre, seguirla da hasta un 13 % menos de monedas por minuto.
-- **Regla:** en teléfono la marca mide 102 × 29 px. De dos que se taparían, solo sale la de la bestia más cercana al jugador.
+- **Regla:** en teléfono la marca mide 102 × 29 px. De dos que se taparían, solo sale la de la bestia más cercana al jugador, y
+  no cambia hasta que la otra está 2 studs más cerca.
 - **Coste si es un error:** `HaulRules.mark` se llama desde un solo sitio, `WeightIndicator`. Ni números de `Config` ni datos guardados.
 
 ## D121 · El foco entra, vuelve y se suelta; `Menu` también en el teclado

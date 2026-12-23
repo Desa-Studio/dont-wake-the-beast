@@ -107,3 +107,32 @@ describe("WeightIndicator under the HUD", function()
 		expect(changes).toBe(0)
 	end)
 end)
+
+describe("WeightIndicator at the edge of another mark", function()
+	it(
+		"does not have the farther mark come and go as the way between them changes a little",
+		function()
+			counter.Visible = false
+			local mark = require(UI.Theme).Sizes.WeightMark
+			local apart = 0
+			harness.toScreen = function(point: Vector3): Vector2?
+				return Vector2.new(if point.X > harness.here.X + 1 then 400 + apart else 400, 200)
+			end
+			ClientHarness.beast(harness, "Sleeping", Vector3.zero)
+			ClientHarness.beast(harness, "Sleeping", Vector3.new(12, 0, 0))
+			local function shownAt(gap: number): number
+				apart = mark.Size.X + gap
+				ClientHarness.check(harness)
+				return #marked()
+			end
+
+			-- To come in, it needs the whole gap; to stay, only not to be covered.
+			expect(shownAt(mark.Gap - 1)).toBe(1)
+			expect(shownAt(mark.Gap + 1)).toBe(2)
+			expect(shownAt(mark.Gap - 1)).toBe(2)
+			expect(shownAt(1)).toBe(2)
+			expect(shownAt(-1)).toBe(1)
+			expect(shownAt(1)).toBe(1)
+		end
+	)
+end)
