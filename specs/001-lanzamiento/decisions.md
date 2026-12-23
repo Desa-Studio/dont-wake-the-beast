@@ -2046,8 +2046,9 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T093. Precisa D57.
 - **Regla:** lo preguntan el bucle de `Trip` (entregar, parar las barras y recargar `Calm`) y `Carts` (rellenar la jaula). La placa del
   corral no: quien no lleva carga no se vigila (D57), y en su placa solo cobra lo suyo.
 - **Regla para las pruebas:** quien lleva a un jugador con carga a su zona usa `Movement.teleport`, no `PivotTo`.
-- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona se le entrega 0,2 s más tarde. Quitarlo son dos
-  condiciones, una en cada servicio.
+- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona con carga no se le entrega: el vigía lo devuelve
+  adonde estaba y le suma un aviso, y con tres en 10 s pierde el viaje (D57). Antes podía librarse si `Trip` miraba primero. Quitarlo
+  son dos condiciones, una en cada servicio.
 
 ## D127 · Las barras mandan; lo demás se aparta o espera
 
