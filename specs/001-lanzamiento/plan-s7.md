@@ -1905,3 +1905,4 @@ sprint 5.
 | El corral vacío no lleva a ninguna parte: un botón que cierre y señale la bestia más cercana (sesión del mapa) | R001-T095 |
 | La pista de la tecla `X` sobre el botón `X` parece dos botones de cerrar (sesión del mapa) | R001-T095 |
 | `CollectionGem.luau:52` (`buildStone`) y `CollectionGem.rays` reciben cinco parámetros; el máximo es cuatro (revisión de R001-T094) | R001-T122 |
+| La suite tarda casi 4 minutos y crece: medir con `--verbose` las pruebas más lentas (`Layouts`, `Marks`, balance) y aligerarlas sin quitar casos. El tope de la suite entera subió de 300 a 600 s el 2026-12-23 | R001-T090 |
