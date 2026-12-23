@@ -18,7 +18,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
--- Canyon, but outside its strip, far from the beasts of the game's own server.
+-- Canyon, but outside its strip.
 local CANYON = Vector3.new(300, 3, -900)
 local LEVELS = { Pen = 4, Feeder = 5, CalmKit = 3, SoftGrip = 5, Cage = 5, Suspension = 5 }
 

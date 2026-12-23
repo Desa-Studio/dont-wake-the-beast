@@ -45,6 +45,9 @@ export type Handle = {
 	read instance: ImageButton,
 	read setText: (text: string) -> (),
 	read setDisabled: (disabled: boolean) -> (),
+	-- Turns the button off while the server answers its press. It looks disabled and keeps the gamepad
+	-- focus: moved to the X, the next press would close the panel.
+	read setWaiting: (waiting: boolean) -> (),
 	read setTheme: (theme: string) -> (),
 	-- Changes the sticker for another key of Assets.Icons, or takes it away: the label gets its place.
 	read setIcon: (icon: string?) -> (),
@@ -68,7 +71,8 @@ type Parts = {
 	text: Layers.Text,
 }
 
-type State = { disabled: boolean }
+-- Whether the button takes no input, which of the two reasons it has, and whether it keeps the focus.
+type State = { disabled: boolean, isOff: boolean, isWaiting: boolean, holdsFocus: boolean }
 
 -- The sticker of the button, by its name, and the tile the button is folded to.
 type Look = { name: string?, icon: Icon.Handle?, tile: TileShape? }
@@ -180,20 +184,32 @@ local function disable(parts: Parts, motion: Motion.ButtonMotion, disabled: bool
 	end
 end
 
--- What `setDisabled` of the handle does. The screens repeat it several times per second: the rest tween
--- plays once.
-local function switchOf(
+-- What `setDisabled` and `setWaiting` of the handle do. The screens repeat them several times per second:
+-- the rest tween plays once.
+local function switchesOf(
 	button: ImageButton,
 	parts: Parts,
 	motion: Motion.ButtonMotion,
 	state: State
-): (disabled: boolean) -> ()
-	return function(disabled: boolean)
+): ((disabled: boolean) -> (), (waiting: boolean) -> ())
+	local function update()
+		local disabled = state.isOff or state.isWaiting
+		local holdsFocus = state.isWaiting and not state.isOff
+		if disabled ~= state.disabled or holdsFocus ~= state.holdsFocus then
+			state.holdsFocus = holdsFocus
+			Motion.setOff(button, disabled, holdsFocus)
+		end
 		if disabled ~= state.disabled then
 			state.disabled = disabled
-			Motion.setOff(button, disabled)
 			disable(parts, motion, disabled)
 		end
+	end
+	return function(disabled: boolean)
+		state.isOff = disabled
+		update()
+	end, function(waiting: boolean)
+		state.isWaiting = waiting
+		update()
 	end
 end
 
@@ -244,7 +260,8 @@ function Button.new(parent: Instance, props: Props): Handle
 	changeIcon(look, pressable.body, props.icon, shape)
 	arrange(parts, look, shape)
 	local motion = motionOf(pressable, trove, props.silent)
-	local state: State = { disabled = false }
+	local state: State = { disabled = false, isOff = false, isWaiting = false, holdsFocus = false }
+	local setDisabled, setWaiting = switchesOf(button, parts, motion, state)
 	local handlers = handlersOf(motion, props, state)
 	Layers.wire(button, trove, handlers)
 	button.Parent = parent
@@ -254,7 +271,8 @@ function Button.new(parent: Instance, props: Props): Handle
 		setText = function(text: string)
 			Layers.write(parts.text, text)
 		end,
-		setDisabled = switchOf(button, parts, motion, state),
+		setDisabled = setDisabled,
+		setWaiting = setWaiting,
 		setTheme = function(theme: string)
 			recolor(parts, themeOf(theme))
 		end,

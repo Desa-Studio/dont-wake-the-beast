@@ -65,6 +65,8 @@ type View = {
 	-- What a press answers while something stands in the way.
 	blocked: string?,
 	confirmUntil: number?,
+	-- When the press that asked for the last rebirth came.
+	askedAt: number?,
 	stopPulse: (() -> ())?,
 }
 
@@ -204,7 +206,7 @@ end
 -- Writes the bar of a requirement: how much of `needed` the player has.
 local function showBar(bar: ProgressBar.Handle, text: string, have: number, needed: number)
 	bar.setValue(have / needed)
-	bar.setText(string.format(text, Format.short(have), Format.short(needed)))
+	bar.setText(string.format(text, Format.progress(have, needed)))
 end
 
 -- Writes the panel as `ctx` has the player.
@@ -238,7 +240,8 @@ local function refresh(view: View, ctx: ClientContext)
 	view.button.setText(look.text)
 	view.button.setTheme(look.theme)
 	view.button.setIcon(look.icon)
-	view.button.setDisabled(state == "max" or state == "waiting")
+	view.button.setWaiting(state == "waiting")
+	view.button.setDisabled(state == "max")
 	Pulse.toggle(view, view.buttonScale, state == "ready" or state == "confirm")
 end
 
@@ -252,16 +255,19 @@ local function press(
 	confirming: Packages.Trove,
 	endConfirm: () -> ()
 )
-	if view.blocked then
+	local clock = ctx.deps.clock or os.clock
+	local now = clock()
+	if view.askedAt and now - view.askedAt < PANELS.DoubleTapSeconds then
+		return
+	elseif view.blocked then
 		Toast.show(view.blocked, "bad")
 		return
 	end
-	local clock = ctx.deps.clock or os.clock
-	local now = clock()
 	local answer = PanelWindow.answer(now, view.confirmUntil)
 	if answer == "ignore" then
 		return
 	elseif answer == "confirm" then
+		view.askedAt = now
 		endConfirm()
 		ctx.ProgressControls.rebirth()
 		return

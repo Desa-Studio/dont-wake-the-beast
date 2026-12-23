@@ -534,6 +534,10 @@ R001-T003, R001-T006, R001-T007, R001-T014 y R001-T018.
 - **Regla:** `test.project.json` activa `LoadStringEnabled` en `ServerScriptService`, porque la
   ejecución de Luau de Open Cloud no trae `loadstring` y Jest lo necesita. El juego no lo lleva
   (D45).
+- **Regla (2026-12-23):** la suite usa `jest.project.json`, que es `test.project.json` sin los dos
+  `Main`. Con ellos, el servidor del juego corría dentro de las pruebas y sus bestias, de semilla al
+  azar, hacían caer a ratos `Arrivals.spec`. `test.project.json` queda para jugar en Studio y para el
+  mapa de fuentes del análisis de tipos.
 - **Regla:** de los ajustes de Server Authority, `test.project.json` lleva solo
   `SignalBehavior = Deferred` y `StreamingEnabled`. Con `AuthorityMode = Server`, o con los otros tres ajustes,
   `jest-roblox` termina con «ExecuteRunModeAsync ended the test session early». El modo exacto del
@@ -2078,8 +2082,15 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
   se queda en dos columnas, y dice lo que lo impide, también llevar una bestia.
 - **Regla:** la pista de tecla no sale en un botón que ya dice esa letra: con teclado, la `X` de cerrar va sola; con mando lleva su `B`.
 - **Motivo:** una `X` sobre otra `X` se leía como dos botones de cerrar.
-- **Regla:** el corral vacío ofrece `Let's go!`, que cierra el panel. Señalar la bestia más cercana queda para quien lleve `TutorialView`.
-- **Coste si es un error:** la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
+- **Regla:** comprar, vender, renacer y las demás peticiones de la economía y del progreso esperan 8 s como mucho, como el carro (D127).
+  Después el botón vuelve, y una respuesta tardía no dice nada. Volver a pulsar por lo mismo (el mismo nivel, la misma bestia, el mismo
+  renacer) repite el `opId`, así que el servidor lo hace una vez.
+- **Motivo:** un mensaje perdido dejaba el botón apagado hasta salir del juego, y reintentar con otro `opId` podía comprar dos niveles.
+- **Coste asumido:** si la venta sí llegó, se perdió su respuesta y otra bestia igual ocupa ese sitio, la primera venta de la gemela no hace
+  nada; la segunda sí. Es mejor que vender dos.
+- **Regla:** el corral vacío ofrece `Let's go!`: cierra el panel y la flecha del tutorial lleva 30 s a la bestia dormida más cercana de un bioma
+  abierto; si no se ve ninguna, a la entrada del primero. Se va antes si el jugador coge una bestia o entrena. Durante el tutorial manda su flecha.
+- **Coste si es un error:** la flecha, `leadToBeast` en `TutorialView`; la espera, `ANSWER_SECONDS` en `Infra/Requests`; la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
   a `Format` por texto; el botón rojo, `LOOKS` y `buy.setDisabled` en `UpgradeRow`. Ningún dato guardado.
 
 ## D127 · Las barras mandan; lo demás se aparta o espera
@@ -2087,7 +2098,8 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
 Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la oferta de `Second Chance`) y D106.
 
 - **Regla:** arriba en el centro mandan las barras `Sleep` y la de la jaula. Los avisos salen debajo de todo lo que cuelga de ahí,
-  no encima. En un teléfono caben menos: con seis bestias solo queda el último aviso.
+  no encima. En un teléfono caben menos: los que acaban por encima del botón `Calm`, y dos como mucho en los más bajos. Si no cabe
+  ninguno (dos bestias o más, con el carro), queda solo el último, a la izquierda de `Calm`.
 - **Motivo:** tres avisos tapaban las barras, el carro roto y su cuenta atrás, que es justo lo que el jugador tiene que mirar.
 - **Regla:** en un teléfono, la oferta de `Second Chance` va abajo en el centro, entre los dos pulgares. En tableta y PC sigue arriba,
   debajo de las barras. La frase del tutorial y el aviso de `Legendary` ya se apartan mientras está abierta.
@@ -2099,8 +2111,11 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
 - **Regla:** lo que flota en el mundo (las marcas de peso y los rótulos de la parcela) no se enseña si queda debajo de un botón, un
   contador o una barra.
 - **Regla:** dos avisos iguales son uno, que empieza de nuevo su tiempo.
-- **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y una respuesta que llegue después no
-  dice nada.
+- **Regla:** el punto rojo de `Index` por una bestia nueva se va al abrir el panel; el de un premio sin cobrar sigue hasta cobrarlo.
+- **Regla:** todo rechazo de `Capture` o de `Calm` que el jugador puede remediar se dice. Callan los que pasan solos (demasiadas
+  pulsaciones, servidor cargando) y todos los de un jugador que acaba de morir.
+- **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y un rechazo que llegue después no
+  dice nada, se haya pulsado otra cosa o no. Lo que el servidor sí hizo se ve igual, porque el carro llega por su cuenta.
 - **Motivo:** sin tope, un mensaje perdido dejaba el carro bloqueado hasta salir del juego. El servidor sigue decidiendo: repetir la
   petición no cobra ni repara dos veces, porque la segunda se mira contra el estado que dejó la primera.
 - **Coste si es un error:** cada regla está en un sitio: `TopToasts`, `SecondChanceButton`, `Announcement`, `HudPieces`, `Toast` y

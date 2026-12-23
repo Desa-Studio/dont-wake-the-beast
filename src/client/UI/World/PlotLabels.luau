@@ -24,6 +24,8 @@ type ClientContext = ClientContext.ClientContext
 local NAME = "PlotLabels"
 local PLACE = Theme.Guide.Plot
 local TEXTS = Copy.Hud.Plot
+-- The room a label needs around it to show again, as a mark of weight.
+local GAP = Theme.Sizes.WeightMark.Gap
 
 -- A label: what it says, its icon, how high it floats and the part of the plot it is over.
 type Spec = {
@@ -165,14 +167,25 @@ local function arrange(labels: { Label }, plot: WorldLayout.Plot?, compact: bool
 	end
 end
 
--- Shows every label while the player has a plot, but one that the HUD, `hud`, would cover.
+-- Shows every label while the player has a plot, but one that the HUD, `hud`, would cover. One that does
+-- not show yet also needs a gap around it: turning the camera along the edge does not have it come and
+-- go. From farther than its reach no label shows, and nothing is measured for it.
 local function showClear(labels: { Label }, ctx: ClientContext, hud: Instance)
 	local hasPlot, toScreen = OwnPlot.layout(ctx) ~= nil, ctx.deps.toScreen
-	local pieces = if hasPlot and toScreen then HudPieces.places(hud) else {}
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local pieces: { Rect }? = nil
 	for _, label in labels do
-		local at = if toScreen then toScreen(label.anchor.Position) else nil
-		local size = PLACE.Size * label.size.Scale
-		local isUnder = at ~= nil and HudPieces.covers(pieces, at, size)
+		local isUnder = false
+		local spot = label.anchor.Position
+		if hasPlot and toScreen and camera and (spot - camera).Magnitude <= label.spec.reach then
+			local at = toScreen(spot)
+			local places = pieces or HudPieces.places(hud)
+			pieces = places
+			local size = PLACE.Size * label.size.Scale
+			local room = if label.gui.Enabled then size else size + Vector2.one * GAP
+			isUnder = at ~= nil and HudPieces.covers(places, at, room)
+		end
 		label.gui.Enabled = hasPlot and not isUnder
 	end
 end

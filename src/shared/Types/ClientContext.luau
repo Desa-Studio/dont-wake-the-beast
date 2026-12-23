@@ -116,6 +116,12 @@ export type ClientModule = {
 
 export type NetClientController = ClientModule & {
 	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
+	-- The same under an `opId` of the caller, who may repeat it; also returns whether the server answered.
+	read send: (
+		name: string,
+		args: Context.ActionArgs?,
+		opId: string
+	) -> (Context.ActionResult, boolean),
 	-- Fires with each notice the server sent about the local player's trip, once checked.
 	read Noticed: Signal<TripTypes.Notice>,
 	-- Fires with each notice about something the player bought, once checked.
@@ -236,6 +242,8 @@ export type TripControlsController = ClientModule & {
 	read CalmChargesChanged: Signal<number>,
 	read SprintChanged: Signal<boolean>,
 	read HelpTargetChanged: Signal<number?>,
+	-- Fires with the code of why a Calm the player asked for does not start.
+	read CalmRefused: Signal<string>,
 }
 
 -- What the economy HUD and panels read and ask for: the coins, the pen and the upgrades. The

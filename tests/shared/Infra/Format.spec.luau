@@ -59,6 +59,20 @@ describe("Format.short", function()
 	end)
 end)
 
+describe("Format.progress", function()
+	it("gives the goal the decimals it needs, and never looks done before it is", function()
+		local got = {}
+		for index, pair in
+			{ { 1249999, 1250000 }, { 500000, 1250000 }, { 12650, 150000 }, { 1500, 2000 } }
+		do
+			got[index] = table.concat({ Format.progress(pair[1], pair[2]) }, " / ")
+		end
+
+		expect(got).toEqual({ "1.24M / 1.25M", "500K / 1.25M", "12.6K / 150K", "1,500 / 2,000" })
+		expect({ Format.progress(1250000, 1250000) }).toEqual({ "1.25M", "1.25M" })
+	end)
+end)
+
 describe("Format.thousands", function()
 	it("separates thousands with commas", function()
 		expect(Format.thousands(0)).toBe("0")

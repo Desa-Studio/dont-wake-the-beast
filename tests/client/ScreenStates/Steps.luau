@@ -12,7 +12,8 @@ type Values = { [string]: unknown }
 -- One state of a screen: `seed` puts a harness that is already running in it, and `panel` is the one
 -- that opens then. `shows` and `hides` are the names of the pieces the player must see and must not: a
 -- state without a panel says at least one it shows. `on` are the devices that have it, all when absent.
--- `pending` names the task that will fix a state that fails today: Layouts skips it.
+-- `press` are the buttons the player presses once it is open, in order and half a second apart: a name,
+-- or "Choice0.SellButton" for the button inside another piece. `pending` names the task that will fix a state that fails today: Layouts skips it.
 export type State = {
 	read name: string,
 	read seed: (harness: ClientHarness.Harness) -> (),
@@ -20,6 +21,7 @@ export type State = {
 	read shows: { string }?,
 	read hides: { string }?,
 	read on: { string }?,
+	read press: { string }?,
 	read pending: string?,
 }
 
