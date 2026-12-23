@@ -68,6 +68,7 @@ del 2026-12-11.
   y la marca de peso que cuenta la carga.
 - **D121** sale de R001-T092 (2026-12-23), provisional: cómo entra y sale el foco, y una tecla de menú también en el
   teclado. Precisa D103.
+- **D126** la escribe R001-T095 (2026-12-23), provisional: cómo se ven las ventanas y sus cinco estados.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2017,3 +2018,26 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T092. Precisa D103.
 - **Regla:** el candado de `Capture` pasa a la esquina derecha: la izquierda es de la pista.
 - **Coste si es un error:** la tecla, una línea de `Config/Input`; la caminadora, `followKey` en `TreadmillPrompt`; el foco,
   `UI/Focus` y `Motion/Windows`. Ningún dato guardado.
+
+## D126 · Ventanas opacas que crecen, y botones que explican
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
+
+- **Regla:** el cuerpo de toda ventana es opaco, azul noche con su textura, y nada del HUD se lee a través.
+- **Motivo:** con cristal, los botones de detrás se mezclaban con el texto.
+- **Regla:** la ventana crece en pantallas mayores que la de referencia, hasta el doble: a 1920 × 1080 ocupa la mitad del ancho y no un
+  tercio. En teléfono y tableta no cambia.
+- **Regla:** un precio es la moneda y el número, sin «Buy». Si falta dinero va en rojo, con `Need 700 more` debajo, y el botón se puede
+  pulsar: lo explica en un aviso y no pide nada al servidor. Solo está apagado lo que espera respuesta, lo que no se puede comprar
+  todavía (candado y qué lo abre) y lo que está al máximo.
+- **Motivo:** un botón gris que no responde no dice qué hacer.
+- **Regla:** en los paneles, una cantidad desde 10.000 se acorta (`12.5K`, `3.2M`). Lo que el jugador tiene se redondea hacia abajo y lo
+  que le falta, hacia arriba. Los contadores del HUD siguen con todas las cifras.
+- **Regla:** mientras no llega el estado hay tarjetas grises y `Loading…`, nunca un 0; a los 10 s, `Still loading. Hang tight!`.
+- **Regla:** cada mejora dice lo que da ahora y con el nivel siguiente (`15 → 20 pen spaces`). El renacer pone lo que se pierde y lo que
+  se queda en dos columnas, y dice lo que lo impide, también llevar una bestia.
+- **Regla:** la pista de tecla no sale en un botón que ya dice esa letra: con teclado, la `X` de cerrar va sola; con mando lleva su `B`.
+- **Motivo:** una `X` sobre otra `X` se leía como dos botones de cerrar.
+- **Regla:** el corral vacío ofrece `Let's go!`, que cierra el panel. Señalar la bestia más cercana queda para quien lleve `TutorialView`.
+- **Coste si es un error:** la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
+  a `Format` por texto; el botón rojo, `LOOKS` y `buy.setDisabled` en `UpgradeRow`. Ningún dato guardado.

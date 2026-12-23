@@ -92,6 +92,21 @@ describe("KeyHint", function()
 	end)
 end)
 
+describe("KeyHint on a button that says its key", function()
+	it("does not repeat it: only another button of the gamepad shows", function()
+		local label = Instance.new("TextLabel")
+		label.Text = "X"
+		label.Parent = parent
+		local back = newHint("Back")
+		expect(shown(back.instance)).toBe("nothing")
+		-- Another key is no repetition.
+		expect(shown(newHint("Capture").instance)).toBe("text E")
+
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Gamepad)
+		expect(shown(back.instance)).toBe("picture ButtonB")
+	end)
+end)
+
 describe("KeyHint as a piece", function()
 	it("sits on the top left corner, wider for a long name, and takes no input", function()
 		local short, long = newHint("Capture"), newHint("Sprint")

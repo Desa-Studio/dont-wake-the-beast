@@ -1,9 +1,10 @@
 --!strict
--- RebirthLists: the pieces of the rebirth panel that only show: a reward row, an icon as a tilted
--- sticker before its text, and the column at the right with what a rebirth takes and what stays
--- (spec, decision D21), each heading over its items.
+-- RebirthLists: the pieces of the rebirth panel that only show: a reward, an icon as a tilted sticker
+-- before its text, and the two cards with what a rebirth takes and what stays (spec, decision D21),
+-- side by side: red and with a padlock what goes, green and with a check what stays.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Label = require(script.Parent.Parent.Primitives.Label)
@@ -11,25 +12,26 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local PanelWindow = require(script.Parent.PanelWindow)
 
+local COLORS = Theme.Colors
 local SIZES = Theme.Sizes
 local PANELS = Theme.Panels
 local REBIRTH = Theme.Progress.Rebirth
 local SMALL = SIZES.Text.small.Height
+local TEXTS = Copy.Panels.Rebirth
 
--- Each list: its heading, the icon of the heading and its items, top to bottom.
-type List = { read heading: string, read icon: string, read items: { string } }
+-- Each card, left to right: its key in Theme.Colors.Lists, its heading, the icon of the heading, its
+-- items and in how many columns they go.
+type List = {
+	read name: string,
+	read heading: string,
+	read icon: string,
+	read items: { string },
+	read columns: number,
+}
 
 local LISTS: { List } = {
-	{
-		heading = "You lose",
-		icon = "Lock",
-		items = { "Speed", "Coins (bought ones too)", "Coins on your pen", "Upgrades (not Pen)" },
-	},
-	{
-		heading = "You keep",
-		icon = "Check",
-		items = { "Beasts", "Pen space", "Carts", "Biomes", "Passes" },
-	},
+	{ name = "Lose", heading = TEXTS.Lose, icon = "Lock", items = TEXTS.LoseItems, columns = 1 },
+	{ name = "Keep", heading = TEXTS.Keep, icon = "Check", items = TEXTS.KeepItems, columns = 2 },
 }
 table.freeze(LISTS)
 
@@ -40,56 +42,85 @@ export type Reward = {
 
 local RebirthLists = {}
 
--- A row of `parent` at `order`: the icon `icon` as a tilted sticker and a label after it, owned by
--- `trove`.
-function RebirthLists.reward(
-	parent: Instance,
-	trove: Packages.Trove,
+-- The icon `icon`, `size` px, as a tilted sticker at the left of `row`, and a label of `text` after it.
+local function sticker(
+	row: Frame,
 	icon: string,
-	order: number
-): Reward
-	local row = Layers.frame(`{icon}Reward`, parent)
-	row.LayoutOrder = order
-	row.Size = UDim2.new(1, 0, 0, REBIRTH.Row)
-	local sticker = Icon.new(row, { name = icon, size = REBIRTH.Icon })
-	Layers.own(trove, sticker)
-	sticker.instance.AnchorPoint = Vector2.new(0, 0.5)
-	sticker.instance.Position = UDim2.fromScale(0, 0.5)
-	sticker.instance.Rotation = SIZES.WindowIcon.Tilt
-	local label = Label.new(row, { text = "", size = "body", align = "left" })
+	size: number,
+	text: Label.Size,
+	trove: Packages.Trove
+): Label.Handle
+	local picture = Icon.new(row, { name = icon, size = size })
+	Layers.own(trove, picture)
+	picture.instance.AnchorPoint = Vector2.new(0, 0.5)
+	picture.instance.Position = UDim2.new(0, PANELS.Gap / 2, 0.5, 0)
+	picture.instance.Rotation = SIZES.WindowIcon.Tilt
+	picture.instance.ZIndex = Layers.Z.Icon
+	local left = size + 1.5 * PANELS.Gap
+	local label = Label.new(row, { text = "", size = text, align = "left" })
 	Layers.own(trove, label)
 	label.instance.AnchorPoint = Vector2.new(0, 0.5)
-	label.instance.Position = UDim2.new(0, REBIRTH.Icon + PANELS.Gap, 0.5, 0)
-	label.instance.Size = UDim2.new(1, -(REBIRTH.Icon + PANELS.Gap), 0, SIZES.Text.body.Height)
+	label.instance.Position = UDim2.new(0, left, 0.5, 0)
+	label.instance.Size = UDim2.new(1, -left, 0, SIZES.Text[text].Height)
+	label.instance.ZIndex = Layers.Z.Text
+	return label
+end
+
+-- A reward in `parent`, owned by `trove`: the icon `icon` and the text it is given.
+function RebirthLists.reward(parent: Instance, icon: string, trove: Packages.Trove): Reward
+	local row: Frame = trove:Add(Layers.frame(`{icon}Reward`, parent))
+	local label = sticker(row, icon, REBIRTH.Icon, "body", trove)
 	return table.freeze({ instance = row, setText = label.setText })
 end
 
--- The panel of the column at the right of `body`; returns the list its content goes in, which
--- scrolls: a phone is not tall enough for all of it.
-local function buildPanel(body: Frame): ScrollingFrame
-	local panel = Layers.frame("Lists", body)
-	panel.AnchorPoint = Vector2.new(1, 0)
-	panel.Position = UDim2.new(1, -PANELS.Padding, 0, PANELS.Padding)
-	panel.Size = UDim2.new(1 - REBIRTH.Split, -PANELS.Padding, 1, -2 * PANELS.Padding)
-	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, PANELS.Gap / 2)
-	PanelWindow.dress(panel)
-	return PanelWindow.scroller(panel, "Column", list)
+-- The card of `list` in `parent`; returns the function that places what is in it.
+local function buildCard(
+	parent: Frame,
+	list: List,
+	order: number,
+	trove: Packages.Trove
+): (compact: boolean) -> ()
+	local card = Layers.frame(list.name, parent)
+	card.Position = UDim2.new((order - 1) / #LISTS, (order - 1) * PANELS.Gap / 2, 0, 0)
+	card.Size = UDim2.new(1 / #LISTS, -PANELS.Gap / 2, 1, 0)
+	PanelWindow.dress(card)
+	local heading = Layers.frame("Heading", card)
+	heading.BackgroundTransparency = 0
+	Layers.corner(heading, SIZES.Window.Corner)
+	Layers.paint(heading, COLORS.Lists[list.name])
+	Layers.stroke(heading, COLORS.StrokeDark, SIZES.Outline)
+	Layers.studs(heading, true)
+	sticker(heading, list.icon, REBIRTH.Badge, "body", trove).setText(list.heading)
+	local items = {}
+	for index, text in list.items do
+		local item = Label.new(card, { text = text, size = "small", align = "left" })
+		Layers.own(trove, item)
+		item.instance.ZIndex = Layers.Z.Text
+		items[index] = item.instance
+	end
+	return function(compact: boolean)
+		local look = if compact then REBIRTH.Compact else REBIRTH.Wide
+		heading.Size = UDim2.new(1, 0, 0, look.Heading)
+		for index, item in items do
+			local column = (index - 1) % list.columns
+			local row = (index - 1 - column) / list.columns
+			local top = look.Heading + row * look.Line + (look.Line - SMALL) / 2
+			item.Position = UDim2.new(column / list.columns, 1.5 * PANELS.Gap, 0, top)
+			item.Size = UDim2.new(1 / list.columns, -2 * PANELS.Gap, 0, SMALL)
+		end
+	end
 end
 
--- Builds the column of what a rebirth takes and keeps at the right of `body`, owned by `trove`.
-function RebirthLists.build(body: Frame, trove: Packages.Trove)
-	local panel = buildPanel(body)
-	local order = 0
-	for _, list in LISTS do
-		order += 1
-		RebirthLists.reward(panel, trove, list.icon, order).setText(list.heading)
-		for _, item in list.items do
-			order += 1
-			local label = Label.new(panel, { text = item, size = "small", align = "left" })
-			Layers.own(trove, label)
-			label.instance.LayoutOrder = order
-			label.instance.Size = UDim2.new(1, 0, 0, SMALL)
+-- Builds both cards in `parent`, which they fill, owned by `trove`. Returns the function that places
+-- what is in them, lower on a phone, where all of it must be in sight.
+function RebirthLists.build(parent: Frame, trove: Packages.Trove): (compact: boolean) -> ()
+	local places = {}
+	for order, list in LISTS do
+		places[order] = buildCard(parent, list, order, trove)
+	end
+	return function(compact: boolean)
+		for _, place in places do
+			place(compact)
 		end
 	end
 end

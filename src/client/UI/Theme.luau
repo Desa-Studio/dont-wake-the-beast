@@ -268,13 +268,40 @@ local Panels = frozen({
 	Gap = 8,
 	-- One beast of the pen: its slot over its name, in up to two lines, and what it makes. As wide as
 	-- "Tiny Crystal Meadow Snoozer" needs to be read on a phone; three never fitted in a row.
-	Card = Vector2.new(144, 148),
+	Card = Vector2.new(144, 152),
 	-- The column of the pen panel with the count, the chosen beast and the sale.
 	Detail = 220,
-	-- One row of the upgrades panel and the badge over its icon.
-	Row = frozen({ Height = 72, Icon = 60, Badge = 28, Info = 0.5, Button = Vector2.new(190, 52) }),
+	-- One row of the upgrades panel: the room of its level at the right of the name, and its button, with
+	-- `Note` px under it for what is missing.
+	Row = frozen({
+		Height = 84,
+		Icon = 60,
+		Level = 82,
+		Button = Vector2.new(176, 52),
+		Note = 24,
+	}),
 	-- What a list of the full pen prompt holds per beast.
-	Choice = frozen({ Height = 64, Button = Vector2.new(200, 52), Tag = 70 }),
+	Choice = frozen({ Height = 66, Button = Vector2.new(170, 52), Tag = 58, Gem = 22 }),
+	-- The gem of a mutation over a corner of its beast.
+	Gem = 30,
+	-- What a panel with nothing to show says in its place: a drawing over turning rays, a sentence and
+	-- the button that fills it.
+	Poster = frozen({
+		Drawing = 104,
+		Icon = 88,
+		Rays = 1.7,
+		RaysFade = 0.55,
+		Title = 44,
+		Button = Vector2.new(190, 56),
+	}),
+	-- The gray cards of a panel that waits for the server, and the seconds until it says so.
+	Waiting = frozen({
+		Width = 600,
+		SlowSeconds = 10,
+		Pen = frozen({ Count = 4, Size = Vector2.new(140, 200) }),
+		Upgrades = frozen({ Count = 3, Size = Vector2.new(600, 68) }),
+		Rebirth = frozen({ Count = 2, Size = Vector2.new(294, 200) }),
+	}),
 })
 
 -- R001-T055: the progress HUD and the rebirth panel. Pixels on the reference screen.
@@ -288,9 +315,20 @@ local Progress = frozen({
 	PromptBottom = 140,
 	-- How often the prompt and the drink look again at where the character stands.
 	CheckSeconds = 0.25,
-	-- The rebirth panel: the share of the body the requirements take, the height of a bar, of a
-	-- reward row and of the button, and the side of a reward's icon.
-	Rebirth = frozen({ Split = 0.55, Bar = 34, Row = 40, Icon = 36, Button = Vector2.new(220, 56) }),
+	-- The rebirth panel: the two bars at the top, what goes and what stays under them, and at the bottom,
+	-- always in sight, the reward beside the button. `Treadmill` is the share of the reward's line that
+	-- the treadmill takes. The lines of the two lists are lower on a phone, where all of them must fit.
+	Rebirth = frozen({
+		Bar = 34,
+		Bottom = 64,
+		Button = Vector2.new(230, 56),
+		Icon = 32,
+		Treadmill = 0.66,
+		Check = 30,
+		Badge = 26,
+		Wide = frozen({ Heading = 44, Line = 34 }),
+		Compact = frozen({ Heading = 32, Line = 24 }),
+	}),
 })
 
 local Fonts = frozen({

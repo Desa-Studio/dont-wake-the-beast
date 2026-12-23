@@ -169,6 +169,20 @@ local SIZE_TAGS: { [string]: ColorSequence } = {
 }
 frozen(SIZE_TAGS)
 
+-- A short sentence that says that something is missing, or that all is there.
+local NOTES: { [string]: ColorSequence } = {
+	bad = even(0xFFC2C8, 0xFF7886),
+	good = even(0xDCFFB0, 0x8CF24A),
+}
+frozen(NOTES)
+
+-- The heading of what a rebirth takes and of what stays.
+local LISTS: { [string]: ColorSequence } = {
+	Lose = even(0xFF6A7C, 0xC81430),
+	Keep = even(0x7CE066, 0x1E8E34),
+}
+frozen(LISTS)
+
 local TOASTS: { [string]: ColorSequence } = {
 	info = even(0x5AAAFF, 0x1E5AE6),
 	good = even(0x78E66E, 0x1E963C),
@@ -210,6 +224,8 @@ local Colors = frozen({
 	Marks = MARKS,
 	Toasts = TOASTS,
 	SizeTags = SIZE_TAGS,
+	Notes = NOTES,
+	Lists = LISTS,
 })
 
 return frozen({
