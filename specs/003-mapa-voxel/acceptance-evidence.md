@@ -83,3 +83,17 @@ y Volcano en 109 s, con dos.
 Tests  2455 passed (2455)
 check: 6 steps passed in 342 s
 ```
+
+## La unión con la interfaz (2026-12-23, rama `r003-union`)
+
+| Qué se jugó | Resultado |
+|---|---|
+| Quinto carro vacío, de la base a la entrada de Volcano | llega sin engancharse; siempre a 11 studs o menos; un roce con una roca de Canyon |
+| Vuelta de Volcano con una `volcano_common`, 25.000 de `Speed` y sin mejoras | 107 s, dos roces; la bestia despertó y rompió la jaula |
+| Captura en Meadow con la marca `Easy` y entrega en casa | entregada; confeti, el tutorial avanza y `Index` avisa |
+| Comprar Swamp con 50.000 monedas | cobra 40.000, celebra y ofrece Canyon con lo que falta |
+| `Beast effects` en `Low`, junto al portón de Swamp | sin sombras; de 170.225 a 153.351 triángulos |
+| HUD en un iPhone 7 simulado | nada tapado; el portón enseña su precio |
+
+Capturas en [jugado/union/](jugado/union/).
+

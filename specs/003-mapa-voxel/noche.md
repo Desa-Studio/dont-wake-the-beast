@@ -53,25 +53,34 @@ Cielos (lado, arriba, abajo): en `src/shared/Config/Ambience.luau`. Vistas de la
 - **La CI de GitHub falla en esta rama** aunque en local pasa todo: las pruebas devuelven a Open Cloud 170 MB y el máximo
   son 4, así que allí no se ve ningún resultado. Causa sin encontrar. En `noche-2026-12-22` la CI ya fallaba antes por
   otro motivo: cuatro pruebas de `Carry/Arms.spec`.
-- Avisos de la otra sesión para cuando se unan las ramas: con 30 bestias el corral queda apretado y se atraviesan al
-  pasear (pide más sitio, sin pisar la entrega ni la placa); y su `UI/World/PlotLabels.luau` ya pone los rótulos
-  «Your pen», «Drop here!» y «Your coins», que solo ve el dueño: hay que quedarse con un solo juego de rótulos.
-- Para unir las ramas, según la otra sesión: su commit bueno es `72c946d` (2901 de 2901, dato suyo). Su suite usa
-  `jest.project.json`: lo que esta rama añade a `test.project.json` va también ahí. Sobra entonces el bucle de
-  `BiomeView.spec.luau` que quita etiquetas. Sus ventanas ya traen fondo opaco y crecen en PC (`Window.growthFor`):
-  revisar `BiomesPanel`.
-  Chocan cinco archivos: los cuatro de antes y `docs/rendimiento.md`, donde se quedan los apartados de ambas.
-  `BiomeControls.buy` espera al servidor sin tope y puede dejar Unlock apagado: usar `src/shared/Infra/Requests.luau`.
-  Quitar de `Layouts.spec` la excepción `OTHERS = "Biomes"` al traer el panel.
 - Sin probar: un teléfono real y varios jugadores a la vez.
-- Unir esta rama con `noche-2026-12-22` da choques en `docs/balance.md`, `tests/balance/Hauls.spec.luau`,
-  `src/shared/Types/ClientContext.luau` y `tests/client/ClientHarness.luau`. Al unir, `SettingsControls` tiene que
-  llamar también a `setDetail` de `SceneryView`, `MapPieceView` y `AmbienceView`.
 - La vista de Canyon del panel de biomas quedó en revisión de Roblox al subirla; en el juego ya se ve.
+
+## La unión con la interfaz (2026-12-23, pedida por el usuario)
+
+Rama local `r003-union`, cortada de `r003-mapa-voxel` (`145abba`), con `noche-2026-12-22` hasta `3324de9`. Sin subir a GitHub.
+
+**Qué se arregló al juntarlas,** además de los cinco choques de git:
+
+- `Beast effects` no llegaba al mapa, y en un aparato que arranca en `Low` las sombras seguían encendidas (D63).
+- Comprar una etapa esperaba sin límite: ahora se puede repetir a los 8 s, y el servidor cobra una vez (D63).
+- El rótulo «Your pen» quedaba detrás del letrero nuevo (D62).
+- «Unlock Volcano: 32,000,000» no cabía en su botón: desde un millón se escribe `32M`.
+- La marca `Risky` avisa de más en el mapa nuevo; `Marks.spec` cambia su límite (D61). Es cuestión de balance.
+- Las pruebas agotaban la memoria de Studio: el arnés del cliente no soltaba lo que cada prueba conectaba
+  (`tests/client/HarnessTroves.luau`). Con eso, la suite tiene diez minutos de tope, también en el ejecutor.
+
+**Jugado en Studio:** compra de Swamp, quinto carro de la base a Volcano y vuelta, captura y entrega en Meadow, `Biomes`,
+`Index`, `Settings` con `Low`, y el HUD en un iPhone 7 simulado. Capturas en [jugado/union/](jugado/union/).
+
+**Queda:**
+
+- El corral lleno con 30 bestias está apretado y se atraviesan al pasear (aviso de la otra sesión, sin mirar aquí).
+- La otra sesión prepara un último commit, el de R001-T097: hay que sumarlo cuando tenga su puerta en verde.
 
 ## Siguiente
 
-El visto bueno del usuario a cada zona, y unir las dos ramas cuando lo pida.
+El visto bueno del usuario a cada zona, y decidir si `r003-union` se sube a GitHub y entra en `main`.
 
 ## Reparto con la otra sesión
 
