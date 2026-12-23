@@ -74,7 +74,8 @@ docs/                      esta guía y research/
 specs/                     una carpeta por spec, con su decisions.md
 ```
 
-`default.project.json` construye el juego. `test.project.json` añade `tests/`.
+`default.project.json` construye el juego. `test.project.json` añade `tests/`. `jest.project.json` es ese
+mismo sin los dos `Main`: la suite no arranca el juego, y lo que cambie en uno se cambia en el otro.
 
 ## Arquitectura
 

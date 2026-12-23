@@ -532,6 +532,10 @@ R001-T003, R001-T006, R001-T007, R001-T014 y R001-T018.
 - **Regla:** `test.project.json` activa `LoadStringEnabled` en `ServerScriptService`, porque la
   ejecución de Luau de Open Cloud no trae `loadstring` y Jest lo necesita. El juego no lo lleva
   (D45).
+- **Regla (2026-12-23):** la suite usa `jest.project.json`, que es `test.project.json` sin los dos
+  `Main`. Con ellos, el servidor del juego corría dentro de las pruebas y sus bestias, de semilla al
+  azar, hacían caer a ratos `Arrivals.spec`. `test.project.json` queda para jugar en Studio y para el
+  mapa de fuentes del análisis de tipos.
 - **Regla:** de los ajustes de Server Authority, `test.project.json` lleva solo
   `SignalBehavior = Deferred` y `StreamingEnabled`. Con `AuthorityMode = Server`, o con los otros tres ajustes,
   `jest-roblox` termina con «ExecuteRunModeAsync ended the test session early». El modo exacto del
