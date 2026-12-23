@@ -222,6 +222,13 @@ function Movement.positionOf(session: Session): Vector3?
 	return if root then root.Position else nil
 end
 
+-- Whether the player of `session` walked to where they are: false from a jump no walk explains until
+-- the watch puts them back (D57). What a place gives to a cargo asks this first.
+function Movement.hasWalked(session: Session): boolean
+	local position = Movement.positionOf(session)
+	return position ~= nil and Watch.explains(session, position, ctx.deps.clock())
+end
+
 -- The direction on the ground the character of `session` faces, of length 1, or nil while it has
 -- none or it looks straight up or down.
 function Movement.facingOf(session: Session): Vector3?

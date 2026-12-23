@@ -4,6 +4,10 @@
 
 local frozen = table.freeze
 
+-- Of a phone, where a pixel here is 0.8 real ones: what a finger presses is 56 or more, and 10 from the
+-- next (third criterion of decision D106).
+local TOUCH_GAP = 10
+
 -- Where everything goes, from the top left corner of `Content`, which is centered in the window. The
 -- page, at `Page`, has the cards at its top.
 export type Layout = {
@@ -38,7 +42,7 @@ local Wide: Layout = frozen({
 	Content = Vector2.new(605, 346),
 	Columns = nil,
 	Tab = frozen({ Size = Vector2.new(145, 60), Icon = 34, Center = 18, Text = 24, Padding = 3 }),
-	TabGap = 8,
+	TabGap = TOUCH_GAP,
 	Plate = nil,
 	Page = Vector2.new(0, 70),
 	Width = 605,
@@ -51,34 +55,34 @@ local Wide: Layout = frozen({
 
 -- A phone's: the tabs in a column at the left, so that everything shows without scrolling.
 local Compact: Layout = frozen({
-	Content = Vector2.new(613, 244),
+	Content = Vector2.new(613, 254),
 	Columns = 1,
 	Tab = frozen({ Size = Vector2.new(100, 56), Icon = 28, Center = 15, Text = 23, Padding = 2 }),
-	TabGap = 6,
+	TabGap = TOUCH_GAP,
 	Plate = nil,
-	Page = Vector2.new(108, 0),
-	Width = 505,
-	Card = Vector2.new(120, 150),
-	CardGap = 8,
-	Legend = 155,
-	Footer = 186,
+	Page = Vector2.new(100 + TOUCH_GAP, 0),
+	Width = 503,
+	Card = Vector2.new(118, 152),
+	CardGap = TOUCH_GAP,
+	Legend = 161,
+	Footer = 196,
 	Button = 205,
 })
 
 -- A phone's with more tabs than a column holds: two columns of icons, with the name of the one that
 -- shows under them.
 local Dense: Layout = frozen({
-	Content = Vector2.new(613, 244),
+	Content = Vector2.new(613, 254),
 	Columns = 2,
 	Tab = frozen({ Size = Vector2.new(56, 56), Icon = 40, Center = 25, Text = 0, Padding = 0 }),
-	TabGap = 6,
-	Plate = 46,
-	Page = Vector2.new(124, 0),
-	Width = 489,
-	Card = Vector2.new(118, 150),
-	CardGap = 5,
-	Legend = 155,
-	Footer = 186,
+	TabGap = TOUCH_GAP,
+	Plate = 54,
+	Page = Vector2.new(2 * 56 + 2 * TOUCH_GAP, 0),
+	Width = 481,
+	Card = Vector2.new(112, 152),
+	CardGap = TOUCH_GAP,
+	Legend = 161,
+	Footer = 196,
 	Button = 205,
 })
 
@@ -88,6 +92,8 @@ return frozen({
 	Dense = Dense,
 	-- The most tabs a column of the phone holds.
 	ColumnTabs = 4,
+	-- What a button takes over and under the label of a tab without an icon.
+	TabRoom = 16,
 	-- Seconds before the panel says that loading takes long, and between two looks for a creature
 	-- whose meshes were late.
 	SlowSeconds = 10,
@@ -95,20 +101,25 @@ return frozen({
 	-- How small the cards start when a tab opens.
 	PageScale = 0.9,
 	-- One card: the plate at its bottom with the name, `Name` px tall, over the gems of the mutations,
-	-- `Gem` px each; the coins in a pill at its top, `Rate` px tall and
-	-- `RateLetter` px wide per letter.
+	-- `Gem` px each; the coins in a pill at its top, `Rate` px tall and `RateLetter` px wide per letter.
+	-- A card under `Narrow` px has its name `NameSpill` px over each side of the plate: it could not be
+	-- read on a phone otherwise.
 	Card = frozen({
 		Corner = 10,
 		Stroke = 3,
 		Inset = 4,
 		Name = 40,
+		NameSpill = 3,
+		Narrow = 100,
 		Gems = 26,
 		Gem = 22,
-		GemGap = 10,
+		GemGap = 7,
 		Rate = 22,
 		RateIcon = 20,
+		RateStart = 1,
+		RateGap = 3,
 		RateLetter = 9.5,
-		RateEnd = 2,
+		RateEnd = 1,
 		RateFade = 0.35,
 		PlateFade = 0.45,
 		TextureFade = 0.25,
@@ -135,6 +146,8 @@ return frozen({
 	Drawing = frozen({
 		From = Vector3.new(0.75, 0.45, -1),
 		FieldOfView = 30,
+		-- How little the width over the height may change without aiming the camera again.
+		SameShape = 0.005,
 		Ambient = Color3.fromRGB(165, 165, 178),
 		Light = Color3.fromRGB(190, 185, 170),
 		LightDirection = Vector3.new(-0.6, -1, 0.8),
@@ -147,24 +160,32 @@ return frozen({
 	}),
 	-- A gem, as shares of its side.
 	Gem = frozen({
+		Tilt = 45,
 		Stone = 0.62,
 		Corner = 0.16,
 		Stroke = 2,
 		Tint = 0.55,
 		Shine = 0.22,
+		ShineCorner = 1,
 		Glint = 1.7,
 		GlintFade = 0.15,
 		Lock = 0.7,
 		HoleFade = 0.25,
+		HoleStroke = 1,
 	}),
 	Legend = frozen({ Height = 24, Gem = 24, Gap = 4 }),
 	-- The words over the bar at the left of the footer, and the button at its right.
 	Footer = frozen({ Height = 58, Caption = 24, Bar = 30, Gap = 8, Check = 44 }),
-	-- The sparks of a reward: how many, how far they fly and how large they are.
+	-- The sparks of a reward: how many, how far they fly, half of them only `Near` as far, and how large
+	-- they start and end.
 	Burst = frozen({
 		Count = 16,
 		Reach = Vector2.new(170, 90),
+		Near = 0.6,
 		Size = 16,
+		EndSize = 4,
+		Corner = 2,
+		Tilt = 45,
 		Turn = 270,
 		Time = TweenInfo.new(0.75, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	}),

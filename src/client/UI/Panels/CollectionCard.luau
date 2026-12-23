@@ -83,7 +83,7 @@ local function buildFound(body: Frame, rarity: Beast.Rarity, trove: Packages.Tro
 	return ground
 end
 
--- Dashes along one edge of `parent`, whose holder is `holder` px inside it.
+-- Dashes along one edge of `parent`, at `place` and in `size`: in a row, or one over the other.
 local function buildDashes(parent: Frame, place: UDim2, size: UDim2, isRow: boolean)
 	local edge = Layers.frame("Dashes", parent)
 	edge.Position = place
@@ -149,7 +149,8 @@ local function buildWords(
 	)
 	for _, label in { name, rarity } do
 		Layers.own(trove, label)
-		label.instance.Size = UDim2.new(1, 0, 0, CARD.Name)
+		label.instance.AnchorPoint = Vector2.new(0.5, 0)
+		label.instance.Position = UDim2.fromScale(0.5, 0)
 	end
 	name.instance.Name, rarity.instance.Name = "SpeciesName", "Rarity"
 	return name.instance, rarity.instance
@@ -185,7 +186,7 @@ end
 -- lets it be.
 local function buildRate(body: Frame, species: Beast.Species, trove: Packages.Trove): Frame
 	local text = PanelWindow.rateOf({ species = species.id })
-	local taken = CARD.RateIcon + CARD.Inset + CARD.RateEnd
+	local taken = CARD.RateIcon + CARD.RateGap + CARD.RateEnd
 	local pill = Layers.frame("Rate", body)
 	pill.Position = UDim2.fromOffset(CARD.Inset, CARD.Inset)
 	pill.Size = UDim2.new(1, -2 * CARD.Inset, 0, CARD.Rate)
@@ -198,10 +199,10 @@ local function buildRate(body: Frame, species: Beast.Species, trove: Packages.Tr
 	Layers.corner(pill, CARD.Rate / 2)
 	local coin = Icon.new(pill, { name = "Coin", size = CARD.RateIcon })
 	Layers.own(trove, coin)
-	coin.instance.Position = UDim2.fromOffset(1, (CARD.Rate - CARD.RateIcon) / 2)
+	coin.instance.Position = UDim2.fromOffset(CARD.RateStart, (CARD.Rate - CARD.RateIcon) / 2)
 	local rate = Label.new(pill, { text = text, size = "small", align = "left" })
 	Layers.own(trove, rate)
-	rate.instance.Position = UDim2.fromOffset(CARD.RateIcon + CARD.Inset, 0)
+	rate.instance.Position = UDim2.fromOffset(CARD.RateIcon + CARD.RateGap, 0)
 	rate.instance.Size = UDim2.new(1, -taken, 1, 0)
 	return pill
 end
@@ -263,14 +264,19 @@ function CollectionCard.new(row: Instance, props: Props, trove: Packages.Trove):
 			gem.setFound(forms ~= nil and forms[mutation] == true)
 		end
 	end
+	local function setSize(size: Vector2)
+		button.Size = UDim2.fromOffset(size.X, size.Y)
+		local spill = if size.X < CARD.Narrow then CARD.NameSpill else 0
+		name.Size = UDim2.new(1, 2 * spill, 0, CARD.Name)
+		rarity.Size = name.Size
+	end
+	setSize(props.size)
 	update(nil)
 	button.Parent = row
 	return table.freeze({
 		update = update,
 		refresh = drawing.refresh,
-		setSize = function(size: Vector2)
-			button.Size = UDim2.fromOffset(size.X, size.Y)
-		end,
+		setSize = setSize,
 	})
 end
 
