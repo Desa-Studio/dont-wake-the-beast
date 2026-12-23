@@ -23,6 +23,17 @@ function HoldRules.pose(extents: Vector3): Hold
 	})
 end
 
+-- How much of its own size a beast that takes `size` studs is drawn at in `room`: all of it when the
+-- largest one of its kind, `largest` times as big, fits there, and otherwise the share that one is. So
+-- a small, a normal and a large one look as different as they are, and none leaves its room.
+function HoldRules.share(size: Vector3, room: Vector3, largest: number): number
+	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 then
+		return 1
+	end
+	local fits = room / (size * largest)
+	return math.min(1, fits.X, fits.Y, fits.Z)
+end
+
 -- How much an arm of one piece turns in its joint `shoulder` for its end to point at `target`, both
 -- in the same space. `tip` is where that end is from the joint while it is not turned.
 function HoldRules.aim(shoulder: CFrame, tip: Vector3, target: Vector3): CFrame

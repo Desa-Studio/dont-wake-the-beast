@@ -3,12 +3,13 @@
 -- D78), and dims the closed ones. The gate is one part for everybody, so only its
 -- LocalTransparencyModifier changes, and only here; who may walk through is the server's
 -- (World/Characters). A gate the player has just bought flashes, throws sparks where they stand and
--- fades, once no panel covers it.
+-- fades, once no panel covers it. With less detail that light has no glow and no sparks (decision D98).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ClientContext = ClientContext.ClientContext
@@ -46,6 +47,8 @@ local goodbyes: { [string]: Goodbye } = {}
 local sinceCheck = 0
 local curtain: Part? = nil
 local sparks: ParticleEmitter? = nil
+-- What the settings asked for, maybe before `start`.
+local detail: Creature.Detail = "High"
 
 -- The part of the gate of `biome` while it is streamed in.
 local function gateOf(biome: string): BasePart?
@@ -77,7 +80,17 @@ local function show()
 	end
 end
 
-local function buildSparks(parent: Part): ParticleEmitter
+-- Gives the curtain the look of the detail of now. Out of it, the sparks that fly are gone too.
+local function dress()
+	local part, emitter = curtain, sparks
+	if part and emitter then
+		local isLow = detail == "Low"
+		part.Material = if isLow then Enum.Material.SmoothPlastic else Enum.Material.Neon
+		emitter.Parent = if isLow then nil else part
+	end
+end
+
+local function buildSparks(): ParticleEmitter
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Name = "Sparks"
 	emitter.Enabled = false
@@ -90,7 +103,6 @@ local function buildSparks(parent: Part): ParticleEmitter
 	emitter.Size = NumberSequence.new(0.9, 0)
 	-- Towards the plaza (+Z), where the player comes from.
 	emitter.EmissionDirection = Enum.NormalId.Back
-	emitter.Parent = parent
 	return emitter
 end
 
@@ -98,7 +110,6 @@ end
 local function buildCurtain(parent: Instance, trove: Packages.Trove)
 	local part = Instance.new("Part")
 	part.Name = "GateCurtain"
-	part.Material = Enum.Material.Neon
 	part.Color = COLOR
 	part.Transparency = 1
 	part.Anchored = true
@@ -107,10 +118,9 @@ local function buildCurtain(parent: Instance, trove: Packages.Trove)
 	part.CanQuery = false
 	part.CastShadow = false
 	part.Size = CURTAIN
-	sparks = buildSparks(part)
+	curtain, sparks = trove:Add(part), trove:Add(buildSparks())
+	dress()
 	part.Parent = parent
-	trove:Add(part)
-	curtain = part
 end
 
 -- Puts the curtain on the gate of `biome`, in front of where the player stands, and throws the
@@ -125,7 +135,9 @@ local function flash(biome: string)
 	local reach = math.max(0, zone.size.x / 2 - CURTAIN.X / 2)
 	local x = math.clamp(if here then here.X else 0, -reach, reach)
 	part.CFrame = CFrame.new(x, CURTAIN.Y / 2, zone.center.z + zone.size.z / 2)
-	emitter:Emit(SPARKS)
+	if detail == "High" then
+		emitter:Emit(SPARKS)
+	end
 end
 
 -- Moves the goodbyes on by `seconds`. One waits while a panel covers the world: the player would
@@ -181,6 +193,12 @@ function GateView.start()
 	if frame then
 		connections:Connect(frame, step)
 	end
+end
+
+-- How much of the goodbye of a gate shows from now on, of the one that plays too.
+function GateView.setDetail(wanted: Creature.Detail)
+	detail = wanted
+	dress()
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

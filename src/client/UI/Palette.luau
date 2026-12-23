@@ -161,6 +161,14 @@ local MARKS: { [string]: ColorSequence } = {
 }
 frozen(MARKS)
 
+-- The sticker of each size of a beast, by the size: warm for a large one, cold for a small one, and
+-- neither like a rarity or a mutation.
+local SIZE_TAGS: { [string]: ColorSequence } = {
+	Large = even(0xFF9A5A, 0xFF5A2A, 0xD8340E),
+	Small = even(0x8CF2F0, 0x2CC4D8, 0x0E8CB0),
+}
+frozen(SIZE_TAGS)
+
 local TOASTS: { [string]: ColorSequence } = {
 	info = even(0x5AAAFF, 0x1E5AE6),
 	good = even(0x78E66E, 0x1E963C),
@@ -198,6 +206,7 @@ local Colors = frozen({
 	Tones = TONES,
 	Marks = MARKS,
 	Toasts = TOASTS,
+	SizeTags = SIZE_TAGS,
 })
 
 return frozen({

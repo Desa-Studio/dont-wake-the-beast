@@ -64,6 +64,8 @@ del 2026-12-11.
 - **D118** sale de R001-T121 (2026-12-22), provisional: andando también se baja de la caminadora. Precisa D71.
 - **D119** sale de R001-T094 (2026-12-22), provisional: las pestañas, las tarjetas y el premio del panel de colección salen de `Config`. Precisa D95.
 - **D120** sale de R001-T110 (2026-12-22), provisional: los ajustes se guardan con el perfil, sin pedir un guardado propio. Precisa D98.
+- **D122**, **D123** y **D124** salen de R001-T120 (2026-12-23), provisionales: etiquetas de tamaño, el hueco de una grande en brazos y carro,
+  y la marca de peso que cuenta la carga.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1940,4 +1942,57 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T110. Precisa D98.
 - **Regla:** en `Low`, el destello de la placa del corral conserva la forma y pierde el brillo y las chispas.
 - **Regla:** lo que se toca antes de que lleguen los ajustes guardados se aplica al momento y manda sobre lo guardado, solo en el
   ajuste tocado. Si el servidor lo rechaza por no estar listo, se reenvía cuando llegan.
-- **Coste si es un error:** pedir el guardado es una línea en `Services/Settings`; el destello, `PlateFlash.setDetail`.
+- **Regla:** en `Low`, la luz con la que se va la puerta de un bioma recién comprado tampoco brilla ni suelta chispas.
+- **Regla:** `Auto` no mide mientras la ventana está sin foco ni durante el primer segundo al volver: en PC puede ir más lenta a
+  propósito, y `Auto` no vuelve a subir.
+- **Precisión de D98:** la media pesa más los fotogramas largos. Un juego que va a tirones baja a `Low` aunque pase de 28 fotogramas
+  por segundo: si alternan 10 y 50 ms, baja a 33.
+- **Coste si es un error:** pedir el guardado es una línea en `Services/Settings`; los destellos, `PlateFlash.setDetail` y
+  `GateView.setDetail`; el foco, `SettingsControls.measure`.
+
+## D122 · El tamaño se lee sin comparar
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T120. Precisa D96 en la interfaz.
+
+- **Regla:** el nombre lleva el tamaño delante (`Big Golden Snorehorn`, `Tiny Snorehorn`) y la tarjeta del corral y la fila del
+  corral lleno, una pegatina: `BIG` naranja y `TINY` turquesa. La normal no lleva nada.
+- **Motivo:** cada talla tiene su color y su palabra: se distingue sin leer el nombre, y también quien no distingue los colores.
+- **Regla:** la tarjeta del corral pasa de 120 a 144 px de ancho.
+- **Motivo:** `Tiny Crystal Meadow Snoozer` quedaba a 11 px en un teléfono. Con la barra de desplazamiento nunca cupieron tres por fila,
+  así que no se pierde ninguna.
+- **Regla:** lo que da una bestia lleva un decimal por debajo de 10 (`0.8/s`, `6.4/s`), y `8/s` si es entero.
+- **Motivo:** una `Small` de la `Snoozer` decía `0/s`.
+- **Regla:** con `Beast effects` en `Low`, las quietas de un corral ajeno se reparten por todo el corral en vez de llenarlo por filas.
+- **Motivo:** se dibujaban una encima de otra, y tras una venta dos quedaban en el mismo punto. Hasta 12 grandes del tamaño de
+  `Snorehorn` caben sin tocarse. Con el corral lleno se siguen pisando, como cuando pasean.
+- **Coste si es un error:** textos en `Copy/Sizes`, colores en `Palette`, una medida en `Theme` y `PenWalkRules.clearSpot`. Nada se
+  guarda.
+
+## D123 · En brazos y en el carro, el hueco es el de una grande
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T120.
+
+- **Regla:** cada bestia que no cabe en su hueco se dibuja a la escala con la que cabría la más grande de su especie. La grande llena el
+  hueco, la normal ocupa el 80 % de eso y la pequeña, el 64 %. Una `Legendary`, que nunca es grande, lo llena entero.
+- **Motivo:** cada una se ajustaba por su cuenta y las tres se veían iguales.
+- **Lo que cuesta al jugador:** en brazos y en el carro, la normal que no cabe se ve un 20 % menor que antes. La grande no crece: la
+  cámara y los asientos quedan como estaban.
+- **Descartado:** agrandar el hueco de las grandes. En brazos taparía la cámara, y en el carro pisaría a la de al lado.
+- **Coste si es un error:** una función, `HoldRules.share`, y sus pruebas.
+
+## D124 · La marca cuenta la carga
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D117 dejó abierto. Cifras en
+[balance.md](../../docs/balance.md#la-marca-cuenta-la-carga-r001-t120).
+
+- **Regla:** la marca sobre una bestia dice cómo acabaría el viaje a casa **con ella y con lo que el jugador ya lleva**. `Easy`: llegan
+  todas dormidas. `Risky`: alguna despierta, y la jaula aguanta. `Too heavy`: no llega.
+- **Regla:** cuenta el peso con su tamaño, el `Speed`, la barra de cada una ahora, los `Calm` que quedan, `Soft Grip`, `Suspension`, la
+  jaula y los baches que tocan de media. No cuenta embestidas, barro ni `Sprint`.
+- **Regla:** sin carga, dice lo mismo que antes, pero con el peso del tamaño. Con carga nunca dice algo mejor que sin ella.
+- **Motivo:** con el carro 3 y 12.600 de `Speed`, cuatro `Easy` rompían el carro el 91 % de los viajes, y con el 5 y 18.000,
+  siempre. Siguiendo la marca nueva llega del 95 al 100 %, con cualquier mejora.
+- **Lo que cuesta al jugador:** la marca cambia al cargar. Una bestia que decía `Easy` puede decir `Too heavy` tras coger otra, y a
+  menudo conviene volver con un hueco libre. Donde antes ya se llegaba siempre, seguirla da hasta un 13 % menos de monedas por minuto.
+- **Regla:** en teléfono la marca mide 102 × 29 px. De dos que se taparían, solo sale la de la bestia más cercana al jugador.
+- **Coste si es un error:** `HaulRules.mark` se llama desde un solo sitio, `WeightIndicator`. Ni números de `Config` ni datos guardados.

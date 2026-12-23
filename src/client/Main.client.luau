@@ -88,6 +88,15 @@ local function rootOf(userId: number): BasePart?
 	return if root and root:IsA("BasePart") then root else nil
 end
 
+-- Whether the window of the game has the focus: Roblox only tells when that changes.
+local hasFocus = true
+UserInputService.WindowFocused:Connect(function()
+	hasFocus = true
+end)
+UserInputService.WindowFocusReleased:Connect(function()
+	hasFocus = false
+end)
+
 -- What the controllers receive from outside; tests replace these with doubles. `Net.client`
 -- waits here, before the lifecycle, for the remotes the server created.
 local deps: ClientContext.ClientDeps = {
@@ -105,6 +114,11 @@ local deps: ClientContext.ClientDeps = {
 	cameraPosition = function()
 		local camera = Workspace.CurrentCamera
 		return if camera then camera.CFrame.Position else nil
+	end,
+	toScreen = function(point: Vector3): Vector2?
+		local camera = Workspace.CurrentCamera
+		local at = if camera then camera:WorldToViewportPoint(point) else Vector3.zero
+		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	rootOf = rootOf,
 	clock = os.clock,
@@ -143,6 +157,9 @@ local deps: ClientContext.ClientDeps = {
 	savedQuality = function(): number?
 		local saved = UserSettings().GameSettings.SavedQualityLevel
 		return if saved == Enum.SavedQualitySetting.Automatic then nil else saved.Value
+	end,
+	isFocused = function(): boolean
+		return hasFocus
 	end,
 	preferredInput = function()
 		return UserInputService.PreferredInput

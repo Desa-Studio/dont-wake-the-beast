@@ -1889,3 +1889,9 @@ sprint 5.
 | Punto rojo de `Index` con premio sin cobrar: `CollectionOffers.firstTab` sirve de base (R001-T094) | R001-T116 |
 | Con cinco biomas, una `Legendary` de 10.000/s o más bajaría de 12 px en teléfono; «all four» supone cuatro especies por bioma (R001-T094) | R001-T122 |
 | Tocar con el dedo los botones de `Index` en el simulador: el ratón simulado no pulsaba (R001-T094) | R001-T122 |
+| Jugado por la sesión del mapa en PC: el fondo translúcido ensucia el texto, textos secundarios de unos 14 px, precios sin moneda (`Buy 400`) y estados vacíos sin dibujo | R001-T095 y R001-T122 |
+| El aviso de `Legendary` tapa el borde inferior del panel (sesión del mapa) | R001-T116 |
+| `BiomesPanel` y `BiomeCard`, con cinco biomas: los hace la sesión del mapa en su rama (acordado el 2026-12-23). R001-T122 no los toca | R003, sesión del mapa |
+| Al unir con `r003-mapa-voxel`: `SettingsControls` llama también a `ctx.SceneryView.setDetail`, que solo existe en esa rama | Al unir las ramas |
+| En `Low`, la puerta cerrada de un bioma sigue en `Neon`: la pieza la crea el servidor (`World.<bioma>.Gate`). Con el mapa nuevo la rehace la sesión del mapa (R001-T110) | R003, sesión del mapa |
+| Los eventos de foco de la ventana y la bajada de fps sin foco, en un PC de verdad. Si la ventana ya está sin foco al arrancar, `Auto` mide igual (`Main.client.luau`, `hasFocus`): reiniciar la medida con el primer `WindowFocused`, tras ver si Roblox lo lanza al entrar (R001-T110) | R001-T097 |

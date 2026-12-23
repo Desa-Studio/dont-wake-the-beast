@@ -50,6 +50,27 @@ describe("HoldRules.pose", function()
 	end)
 end)
 
+describe("HoldRules.share", function()
+	local ROOM = Vector3.new(4, 3, 6)
+
+	it("leaves alone what fits even when large", function()
+		expect(HoldRules.share(Vector3.new(3, 2, 4), ROOM, 1.25)).toBe(1)
+	end)
+
+	it("has the largest one of a kind take the room, along the side that is short of it", function()
+		local size = Vector3.new(4, 2, 4)
+
+		expect(HoldRules.share(size, ROOM, 1.25)).toBeCloseTo(0.8, 5)
+		-- Already the largest: it takes the room as it is.
+		expect(HoldRules.share(size, ROOM, 1)).toBe(1)
+		expect(HoldRules.share(size * 2, ROOM, 1)).toBeCloseTo(0.5, 5)
+	end)
+
+	it("does nothing to a beast without a size", function()
+		expect(HoldRules.share(Vector3.zero, ROOM, 1.25)).toBe(1)
+	end)
+end)
+
 describe("HoldRules.aim", function()
 	it("turns an arm at its shoulder until its end points at the target", function()
 		-- The left shoulder of an R6 avatar, whose joint is turned a quarter round.

@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local FakeMutant = require(ReplicatedStorage.Tests.fakes.FakeMutant)
 
@@ -19,6 +20,8 @@ local CARRIER = 8000000002
 -- FakeMutant asleep is 1 stud tall painted, which fits, and 1.5 as its variant, which does not.
 -- Standing it is 2 and then 2.5.
 local ROOM = Vector3.new(4, 1.2, 4)
+-- A large one takes the whole room, and a normal one this share of it.
+local SHARE = 1 / CreatureView.Sizes.Large
 
 local harness: ClientHarness.Harness
 -- The meshes of Golden do not arrive while this is true.
@@ -103,24 +106,38 @@ describe("A mutated beast in a cart", function()
 	it("changes in its seat, and is made to fit it as it is now", function()
 		local floor = seat()
 		local _, drawing = carried("Asleep", 1)
-		expect(drawing:GetScale()).toBeCloseTo(1, 4)
+		local before = drawing:GetScale()
 
 		arrive()
 
 		expect(meshOf(drawing)).toBe("mesh://GoldenSleepBody")
-		expect(drawing:GetScale()).toBeCloseTo(ROOM.Y / 1.5, 2)
-		expectOn(drawing, "FarSleep", floor, ROOM.Y)
+		expect(drawing:GetScale()).toBeCloseTo(ROOM.Y * SHARE / 1.5, 2)
+		expect(drawing:GetScale()).toBeLessThan(before)
+		expectOn(drawing, "FarSleep", floor, ROOM.Y * SHARE)
 	end)
 
 	it("fits one that is awake as its variant stands", function()
 		local floor = seat()
 		local _, drawing = carried("Awake", 1)
-		expect(drawing:GetScale()).toBeCloseTo(ROOM.Y / 2, 4)
+		expect(drawing:GetScale()).toBeCloseTo(ROOM.Y * SHARE / 2, 4)
 
 		arrive()
 
-		expect(drawing:GetScale()).toBeCloseTo(ROOM.Y / 2.5, 4)
-		expectOn(drawing, "FarStand", floor, ROOM.Y)
+		expect(drawing:GetScale()).toBeCloseTo(ROOM.Y * SHARE / 2.5, 4)
+		expectOn(drawing, "FarStand", floor, ROOM.Y * SHARE)
+	end)
+
+	it("still fits when it falls asleep again after its variant came while it was awake", function()
+		seat()
+		local model, drawing = carried("Awake", 1)
+		arrive()
+
+		model:SetAttribute("Mood", "Asleep")
+		task.wait()
+		harness.frame:Fire(1 / 60)
+
+		-- Its variant lies 1.5 studs tall.
+		expect(drawing:GetScale() * 1.5).toBeLessThanOrEqual(ROOM.Y + 0.01)
 	end)
 end)
 

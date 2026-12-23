@@ -41,6 +41,10 @@ local PLOTS: { number } = { 4, 8 }
 -- How many of the trips with each cart are tried: the slowest that find enough beasts within reach,
 -- so the first ones after the rebirth.
 local SLOWEST = 3
+-- The highest Speed the first of them may have, by slots: a trip that does not find enough beasts is
+-- skipped, and a balance that skipped them all up to a fast player would pass unseen.
+local FIRST_SPEED: { [number]: number } = { [3] = 3600, [4] = 3600, [5] = 28350 }
+table.freeze(FIRST_SPEED)
 
 -- The trips to Canyon of a whole game, one for each cart, Speed and upgrades it went there with.
 local function tripsToCanyon(): { ProgressSim.Outing }
@@ -207,8 +211,8 @@ describe("The first trips to Canyon", function()
 end)
 
 describe("Every later cart", function()
-	-- The mark of a beast says how that beast alone gets home, so a cart full of the rarest ones can
-	-- be too much for a while after a rebirth; there is always a lighter load that is not. The fifth
+	-- A cart full of the rarest beasts can be too much for a while after a rebirth; there is always a
+	-- lighter load that is not. The marks find it by themselves: see Marks.spec. The fifth
 	-- cart comes with the last rebirth, when the pen of the simulated player has nothing to gain.
 	it("brings home, as soon as it can, the common beasts of all its slots but one", function()
 		for index = 2, #Carts.Carts - 1 do
@@ -217,6 +221,9 @@ describe("Every later cart", function()
 			for _, outing in tripsWith(slots) do
 				if tried == SLOWEST or not canFill(outing, wish) then
 					continue
+				end
+				if tried == 0 then
+					expect(outing.speed).toBeLessThanOrEqual(FIRST_SPEED[slots])
 				end
 				tried += 1
 				local arrived = play(outing, wish).arrived

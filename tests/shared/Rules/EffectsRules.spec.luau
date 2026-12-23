@@ -103,6 +103,27 @@ describe("EffectsRules average", function()
 	end)
 end)
 
+describe("EffectsRules in fits and starts", function()
+	it("counts a hitch of under half a second, which alone does not drop it", function()
+		local before = warm()
+		local auto = EffectsRules.step(before, 0.45)
+
+		expect(auto.average).toBeGreaterThan(5 * before.average)
+		expect(auto.age).toBeCloseTo(before.age + 0.45, 4)
+		expect(run(auto, 10, FAST).detail).toBe("High")
+	end)
+
+	it("drops over 28 frames per second when they are uneven", function()
+		-- Pairs of a short frame and a long one: 33 a second, but most of the time goes in the long ones.
+		local auto = warm()
+		for _ = 1, 10 / 0.06 do
+			auto = EffectsRules.step(EffectsRules.step(auto, 0.01), 0.05)
+		end
+
+		expect(auto.detail).toBe("Low")
+	end)
+end)
+
 describe("EffectsRules.detailFor", function()
 	it("obeys the player over the device", function()
 		local high, low = EffectsRules.start(nil), EffectsRules.start(1)

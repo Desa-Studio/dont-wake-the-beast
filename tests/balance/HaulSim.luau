@@ -10,6 +10,7 @@ local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local PatrolRules = require(ReplicatedStorage.Shared.Rules.PatrolRules)
@@ -251,30 +252,87 @@ local function resultOf(haul: Haul, startedAt: number, count: number, arrived: b
 	}
 end
 
--- Plays the trip of `player` for `spawns` in the map of `seed`: from its delivery zone to each beast,
--- in order, and home.
-function HaulSim.run(player: Player, seed: number, spawns: { Sleeper }): Result
-	local home = WorldLayout.plot(player.plot).delivery.center
-	-- Each map finds the wild beasts at another point of their patrol.
-	local startedAt = seed * 1.7
-	local haul: Haul = {
+-- `player` in its delivery zone, about to set out in the map of `seed`.
+local function setOut(player: Player, seed: number): Haul
+	return {
 		player = player,
 		hazards = HaulMap.hazards(seed),
 		suspension = UpgradeRules.effect("Suspension", player.levels.Suspension),
-		at = home,
-		now = startedAt,
+		at = WorldLayout.plot(player.plot).delivery.center,
+		-- Each map finds the wild beasts at another point of their patrol.
+		now = seed * 1.7,
 		bars = {},
 		cage = CartRules.cageMax(cartOf(player.slots), player.levels.Cage),
 		charges = if player.calms then UpgradeRules.calmCharges(player.levels.CalmKit) else 0,
 		redSince = nil,
 		ramAgainAt = 0,
 	}
+end
+
+-- Plays the trip of `player` for `spawns` in the map of `seed`: from its delivery zone to each beast,
+-- in order, and home.
+function HaulSim.run(player: Player, seed: number, spawns: { Sleeper }): Result
+	local haul = setOut(player, seed)
+	local home, startedAt = haul.at, haul.now
 	for _, spawn in spawns do
 		if not (walk(haul, spawn.point) and capture(haul, spawn)) then
 			return resultOf(haul, startedAt, #spawns, false)
 		end
 	end
 	return resultOf(haul, startedAt, #spawns, walk(haul, home))
+end
+
+-- What the mark reads of `haul`, as UI/World/WeightIndicator puts it together in the game.
+local function readOf(haul: Haul, home: Point): HaulRules.Haul
+	local riders = {}
+	for _, bar in haul.bars do
+		local beast = bar.beast
+		table.insert(riders, { species = beast.species, size = beast.size, sleep = bar.value })
+	end
+	return {
+		home = home,
+		speed = haul.player.speed,
+		inCart = true,
+		riders = riders,
+		calms = haul.charges,
+		cage = haul.cage,
+		softGrip = UpgradeRules.effect("SoftGrip", haul.player.levels.SoftGrip),
+		suspension = haul.suspension,
+	}
+end
+
+-- Plays the trip of a player who fills its cart by the marks alone: it goes for the beasts of `wish`
+-- whose mark is one of `marks` now, looks at the mark again beside each one, and heads home once the
+-- cart is full or no beast on the way has such a mark.
+function HaulSim.fill(
+	player: Player,
+	seed: number,
+	wish: HaulPick.Wish,
+	marks: HaulPick.Marks
+): Result
+	local haul = setOut(player, seed)
+	local home, startedAt = haul.at, haul.now
+	local left = table.clone(HaulMap.beasts(seed, wish.biome))
+	while #haul.bars < wish.count do
+		local next = HaulPick.next(readOf(haul, home), left, {
+			count = wish.count - #haul.bars,
+			rarest = wish.rarest,
+			marks = marks,
+			-- With a beast on board it never turns back.
+			from = if #haul.bars > 0 then haul.at.z else -math.huge,
+		})
+		if next == nil then
+			break
+		end
+		table.remove(left, table.find(left, next))
+		if not walk(haul, next.point) then
+			return resultOf(haul, startedAt, #haul.bars, false)
+		end
+		if marks[HaulPick.markOf(readOf(haul, home), next)] and not capture(haul, next) then
+			return resultOf(haul, startedAt, #haul.bars, false)
+		end
+	end
+	return resultOf(haul, startedAt, #haul.bars, walk(haul, home))
 end
 
 return HaulSim

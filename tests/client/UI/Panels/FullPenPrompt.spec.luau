@@ -62,6 +62,16 @@ local function pressSell(index: number)
 end
 
 describe("FullPenPrompt sizes", function()
+	it("tells the big one from the normal one", function()
+		local large = { species = "meadow_common", size = "Large" }
+		pushState({ pen = { large, PEN[1] }, penCapacity = 2, fullPen = ARRIVING })
+
+		expect(Probe.shows(choice(1), "Big Meadow Snoozer")).toBe(true)
+		expect(Probe.shows(choice(1), "BIG")).toBe(true)
+		expect(Probe.shows(choice(2), "Meadow Snoozer")).toBe(true)
+		expect(Probe.shows(choice(2), "BIG")).toBe(false)
+	end)
+
 	it("offers the one that waits now when only its size is another", function()
 		local large = { species = "meadow_common", size = "Large" }
 		pushState({ pen = PEN, penCapacity = 2, fullPen = large })

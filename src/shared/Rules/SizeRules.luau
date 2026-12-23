@@ -37,4 +37,23 @@ function SizeRules.scale(size: Beast.Size?): number
 	return if size then CreatureView.Sizes[size] else 1
 end
 
+-- How many times as big as a normal beast the largest one of `speciesId` is. A Legendary is always
+-- normal (decision D96); of a species nobody knows, the most any beast grows.
+function SizeRules.largest(speciesId: string?): number
+	local isLegendary = speciesId ~= nil
+		and BeastRegistry.has(speciesId)
+		and BeastRegistry.get(speciesId).rarity == "Legendary"
+	return if isLegendary then 1 else SizeRules.scale("Large")
+end
+
+-- The size `value`, as the server wrote it on a model, or nil, a normal one, for any other value.
+function SizeRules.read(value: string?): Beast.Size?
+	for _, size in Beast.Sizes do
+		if size == value then
+			return size
+		end
+	end
+	return nil
+end
+
 return SizeRules

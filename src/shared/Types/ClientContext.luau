@@ -48,6 +48,8 @@ export type ClientDeps = {
 	read ownPosition: (() -> Vector3?)?,
 	-- Where the camera is, or nil while there is none.
 	read cameraPosition: (() -> Vector3?)?,
+	-- Where a point of the world is on the screen, in real px, or nil behind the camera.
+	read toScreen: ((point: Vector3) -> Vector2?)?,
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
 	-- Seconds on a clock that only moves forward: `os.clock` in the game, a FakeClock in a test.
@@ -80,6 +82,8 @@ export type ClientDeps = {
 	read chat: ChatWindow?,
 	-- The quality level saved on this device, from 1 to 10, or nil when Roblox picks it.
 	read savedQuality: (() -> number?)?,
+	-- Whether the window of the game has the focus; without it, it always has.
+	read isFocused: (() -> boolean)?,
 	-- The device the player uses now, and a signal of its changes: it returns how to stop listening.
 	read preferredInput: (() -> Enum.PreferredInput)?,
 	read onPreferredInput: ((listener: () -> ()) -> () -> ())?,
@@ -309,7 +313,10 @@ export type TreadmillViewController = ClientModule
 export type CartViewController = ClientModule
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
-export type GateViewController = ClientModule
+export type GateViewController = ClientModule & {
+	-- How much of the goodbye of a gate shows from now on (decision D98).
+	read setDetail: (detail: Creature.Detail) -> (),
+}
 
 -- Dresses each biome over what the server lays in it: its ground, plants, borders, rocks and mud.
 export type BiomeViewController = ClientModule

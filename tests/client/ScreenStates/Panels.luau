@@ -18,6 +18,14 @@ end
 
 local LEVELS = { Feeder = 2, SoftGrip = 0, Pen = 1, CalmKit = 5, Cage = 0, Suspension = 0 }
 local RICH = 3200000
+-- The three sizes, with the longest names.
+local SIZES = {
+	{ species = "meadow_common", mutation = "Crystal", size = "Small" },
+	{ species = "swamp_rare", mutation = "Crystal", size = "Large" },
+	{ species = "meadow_rare", mutation = "Golden", size = "Large" },
+	{ species = "meadow_rare" },
+	{ species = "meadow_common", size = "Small" },
+}
 -- The devices that have More.
 local PHONES = { "Phone", "Notch" }
 table.freeze(PHONES)
@@ -25,6 +33,22 @@ table.freeze(PHONES)
 local PANELS: { Steps.State } = {
 	{ name = "Pen.Empty", seed = sends({ pen = {}, penCapacity = 10 }), panel = "Pen" },
 	{ name = "Pen.Full", seed = sends({ pen = Steps.pen(10), penCapacity = 10 }), panel = "Pen" },
+	{
+		name = "Pen.Sizes",
+		seed = sends({ pen = SIZES, penCapacity = 10 }),
+		panel = "Pen",
+		shows = { "Tag" },
+	},
+	{
+		name = "FullPen.Sizes",
+		seed = sends({
+			pen = SIZES,
+			penCapacity = #SIZES,
+			fullPen = { species = "meadow_common", mutation = "Crystal", size = "Large" },
+		}),
+		panel = "FullPen",
+		shows = { "Tag", "NewTag" },
+	},
 	{
 		name = "FullPen.Waiting",
 		seed = sends({

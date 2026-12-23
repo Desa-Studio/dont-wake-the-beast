@@ -61,6 +61,7 @@ local function buildCard(
 	local slot = ItemSlot.new(card, {
 		icon = BEAST_ICON,
 		rarity = BeastRegistry.get(entry.species).rarity,
+		tag = PanelWindow.tagOf(entry),
 		onActivated = function()
 			choose(index)
 		end,
