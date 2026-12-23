@@ -1916,3 +1916,4 @@ sprint 5.
 | El tope de 8 s está escrito en `Carry`, `CartControls`, `TripControls` y `Infra/Requests`: exportarlo desde `Requests` (revisión de R001-T116) | R001-T097 |
 | Mirar en Studio, en teléfono: aviso bajado junto a `Park` y a la barrera, y captura y `Calm` con el servidor mudo (R001-T116, ronda 2, solo probado) | R001-T097 |
 | Venta gemela con la respuesta perdida (`EconomyControls/init.luau:161` y `:235`): en el `about`, en vez de `#pen`, un contador que suba solo cuando el corral se achica o `fullPen` pasa a `nil`. Con prueba, y D126 acorde (revisión de R001-T095) | R001-T097 |
+| `SettingsControls.finish`: tras un `ok`, si queda algo en `pending` sin `sendAt`, programarlo (`now() + Sync.RetrySeconds`); hoy un ajuste puede quedarse sin reenviar con tres respuestas perdidas seguidas. En D129, «tres envíos en total», no «hasta tres veces» (revisión de R001-T122) | R001-T097 |
