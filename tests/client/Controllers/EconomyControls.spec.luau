@@ -112,6 +112,44 @@ describe("EconomyControls state of the wrong shape", function()
 	)
 end)
 
+describe("EconomyControls what has come", function()
+	it("knows whether the pen and the upgrades came, and not from a broken one", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local economy = ctx.EconomyControls
+		expect({ economy.isLoaded("pen"), economy.isLoaded("upgrades") }).toEqual({ false, false })
+
+		pushState(harness, { pen = { 7 }, upgrades = {} })
+		expect({ economy.isLoaded("pen"), economy.isLoaded("upgrades") }).toEqual({ false, false })
+
+		pushState(harness, { pen = {}, upgrades = LEVELS })
+		expect({ economy.isLoaded("pen"), economy.isLoaded("upgrades") }).toEqual({ true, true })
+	end)
+
+	it("tells what waits for its answer, when it starts and when it ends", function()
+		local economy = ctx.EconomyControls
+		local seen = {}
+		economy.WaitingChanged:Connect(function()
+			table.insert(seen, economy.isWaiting("buy:Feeder"))
+		end)
+		local released = false
+		harness.answers.BuyUpgrade = function()
+			while not released do
+				task.wait()
+			end
+			return Result.ok(true)
+		end
+
+		economy.buy("Feeder")
+		expect(economy.isWaiting("buy:Pen")).toBe(false)
+		released = true
+		task.wait()
+		task.wait()
+
+		expect(seen).toEqual({ true, false })
+	end)
+end)
+
 describe("EconomyControls intents", function()
 	it("sell sends SellBeast with index, species and mutation", function()
 		ctx.EconomyControls.sell(2, GOLDEN_RARE)

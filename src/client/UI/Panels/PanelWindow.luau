@@ -3,6 +3,7 @@
 -- PanelControls, a scrolling list in its body, and how a beast of the pen is named and valued.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Sizes = require(ReplicatedStorage.Shared.Config.Copy.Sizes)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
@@ -10,15 +11,19 @@ local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Tag = require(script.Parent.Parent.Primitives.Tag)
 local Window = require(script.Parent.Parent.Primitives.Window)
 local Theme = require(script.Parent.Parent.Theme)
+local CollectionGem = require(script.Parent.CollectionGem)
 
 type ClientContext = ClientContext.ClientContext
 
 local PANELS = Theme.Panels
 local SCROLL_BAR = PANELS.Padding / 2
+-- What says that a number is a price.
+local COIN = "Coin"
 
 export type Props = {
 	read title: string,
@@ -98,7 +103,7 @@ function PanelWindow.scroller(
 	return list
 end
 
--- Dresses `panel` as the glass column of a window, with studs and a light inner line like a slot.
+-- Dresses `panel` as a darker column of a window, with studs and a light inner line like a slot.
 -- They cover the whole panel, so what it holds goes in a frame of its own: with a layout in
 -- `panel` they would take a row each and push the content out of the window.
 function PanelWindow.dress(panel: Frame)
@@ -111,7 +116,7 @@ function PanelWindow.dress(panel: Frame)
 	Layers.line(panel, sizes.Slot.Inset / 2, Theme.Colors.SlotLine, sizes.Slot.LineFade)
 end
 
--- A panel of glass that covers `body`, the body of a window, for what goes over it.
+-- A darker panel that covers `body`, the body of a window, for what goes over it.
 function PanelWindow.glass(body: Frame): Frame
 	local glass = Layers.frame("Glass", body)
 	glass.Position = UDim2.fromOffset(PANELS.Gap, PANELS.Gap)
@@ -157,9 +162,40 @@ function PanelWindow.rateOf(entry: Economy.PenEntry): string
 	return `{Format.rate(EconomyRules.beastRate(entry))}/s`
 end
 
--- What selling a beast of the pen pays, as its button says it.
-function PanelWindow.sellText(entry: Economy.PenEntry): string
-	return `Sell for {Format.thousands(EconomyRules.sellValue(entry))}`
+-- How the button that sells a beast is: at rest, after the first press, while its sale waits for the
+-- server, and while that of another one does.
+export type SaleState = "ready" | "confirm" | "waiting" | "off"
+
+-- Writes on `button` what selling `entry` pays, with the coin, as `state` asks.
+function PanelWindow.showSale(button: Button.Handle, entry: Economy.PenEntry, state: SaleState)
+	local value = Format.short(EconomyRules.sellValue(entry))
+	local texts = Copy.Panels.Pen
+	local isWaiting = state == "waiting"
+	button.setIcon(if isWaiting then nil else COIN)
+	button.setText(
+		if isWaiting
+			then texts.Selling
+			else string.format(if state == "confirm" then texts.Sure else texts.Sell, value)
+	)
+	button.setTheme(if state == "confirm" then "red" else "cash")
+	button.setDisabled(isWaiting or state == "off")
+end
+
+-- Puts the gem of the mutation of `entry`, if it has one, `size` px, on the top right corner of
+-- `picture`.
+function PanelWindow.markMutation(
+	picture: GuiObject,
+	entry: Economy.PenEntry,
+	size: number,
+	trove: Packages.Trove
+)
+	if entry.mutation then
+		local gem = CollectionGem.new(picture, entry.mutation, size, trove)
+		gem.setFound(true)
+		gem.instance.AnchorPoint = Vector2.new(0.5, 0.5)
+		gem.instance.Position = UDim2.fromScale(0.9, 0.12)
+		gem.instance.ZIndex = Layers.Z.Sticker
+	end
 end
 
 -- What a press at `now` does to a sale or a rebirth that asks for two: "ask" when none waits,

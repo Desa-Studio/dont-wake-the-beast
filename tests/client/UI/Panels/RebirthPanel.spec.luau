@@ -6,7 +6,6 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
-local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -20,9 +19,6 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local CONFIRM = "Sure? All your coins will be gone, bought ones too."
--- What a screen of 568 x 320 leaves for the column of the button, in pixels of the reference
--- screen, as measured in Studio.
-local PHONE_COLUMN = UDim2.fromOffset(325, 189)
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -63,51 +59,25 @@ local function rebirthsSent(): number
 	return count
 end
 
--- Whether the piece named `name` is whole between the top and the bottom of `column`.
-local function isInside(column: Frame, name: string): boolean
-	local piece = column:FindFirstChild(name, true)
-	assert(piece and piece:IsA("GuiObject"), `expected {name} in the column`)
-	local top = piece.AbsolutePosition.Y - column.AbsolutePosition.Y
-	return top >= 0 and top + piece.AbsoluteSize.Y <= column.AbsoluteSize.Y
-end
-
 describe("RebirthPanel on a phone", function()
-	it("scrolls down to the last thing that is kept", function()
-		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
-		local column = assert(screen.instance:FindFirstChild("Lists", true), "expected the column")
-		assert(column:IsA("Frame"), "expected a frame")
-		-- What a screen of 667 x 375 leaves for the column.
-		column.Size = UDim2.fromOffset(219, 207)
-		task.wait()
-
-		local list = column:FindFirstChildWhichIsA("ScrollingFrame")
-		assert(list, "expected the column to scroll")
-		local lowest = 0
-		for _, piece in list:GetChildren() do
-			if piece:IsA("GuiObject") then
-				local bottom = piece.AbsolutePosition.Y + piece.AbsoluteSize.Y
-				lowest = math.max(lowest, bottom - list.AbsolutePosition.Y)
-			end
-		end
-		expect(lowest).toBeGreaterThan(list.AbsoluteSize.Y)
-		expect(list.AbsoluteCanvasSize.Y).toBeGreaterThanOrEqual(lowest)
-	end)
-
-	it("keeps the whole Confirm button on screen for a rebirth that gives a cart", function()
+	it("keeps what is lost, what is kept and the button whole, without scrolling", function()
+		-- What a screen of 667 x 375 leaves for the layer of the panels.
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		local phone = require(UI.Panels.RebirthPanel).build(layer, ctx)
 		pushState({ speed = 10000, coins = 1000000, rebirths = 1 })
-		local column = assert(screen.instance:FindFirstChild("Requirements", true), "no column")
-		assert(column:IsA("Frame"), "expected a frame")
-		column.Size = PHONE_COLUMN
-		task.wait()
-		expect(isInside(column, "RebirthButton")).toBe(true)
-
-		pressRebirth()
 		task.wait()
 
-		expect(isInside(column, "RebirthButton")).toBe(true)
-		expect(Probe.buttonText(screen.instance, "RebirthButton")).toBe("Confirm")
-		expect(Probe.shows(screen.instance, CONFIRM)).toBe(true)
-		expect(Probe.outside(column)).toEqual({})
+		for _, name in { "Lose", "Keep", "Body" } do
+			local piece = assert(phone.instance:FindFirstChild(name, true), `expected {name}`)
+			expect({ name = name, outside = Probe.outside(piece) }).toEqual({
+				name = name,
+				outside = {},
+			})
+		end
+		expect(phone.instance:FindFirstChildWhichIsA("ScrollingFrame", true)).toBeNil()
+		phone.destroy()
 	end)
 end)
 
@@ -116,25 +86,47 @@ describe("RebirthPanel requirements", function()
 		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
 
 		expect(Probe.shows(screen.instance, "Speed 1,500 / 2,000")).toBe(true)
-		expect(Probe.shows(screen.instance, "Coins 5,000 / 20,000")).toBe(true)
-		expect(Probe.shows(screen.instance, "Treadmill level 1")).toBe(true)
+		expect(Probe.shows(screen.instance, "Coins 5,000 / 20K")).toBe(true)
+		expect(Probe.shows(screen.instance, "+ Treadmill Lv 1")).toBe(true)
 	end)
 
-	it("keeps what is lost and what is kept inside its column", function()
-		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
+	it("says how many coins are missing", function()
+		pushState({ speed = 2500, coins = 12650, rebirths = 0 })
+		expect(Probe.shows(screen.instance, "Need 7,350 more coins")).toBe(true)
 
-		local column = assert(screen.instance:FindFirstChild("Lists", true), "expected the column")
-		expect(Probe.outside(column)).toEqual({})
+		-- The button is not dead: it explains, and asks for no confirmation.
+		pressRebirth()
+		expect(Probe.isEnabled(screen.instance, "RebirthButton")).toBe(true)
+		expect(Probe.shows(screen.instance, CONFIRM)).toBe(false)
 	end)
 
-	it("lists what is lost and what is kept", function()
+	it("says what else stands in the way: the Speed, both, a beast in arms", function()
+		pushState({ speed = 1500, coins = 30000, rebirths = 0 })
+		expect(Probe.shows(screen.instance, "Need 500 more Speed")).toBe(true)
+
+		pushState({ coins = 5000 })
+		expect(Probe.shows(screen.instance, "Need 500 Speed and 15K coins")).toBe(true)
+
+		local beast = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
+		pushState({ speed = 2000, coins = 20000, trip = { beast } })
+		expect(Probe.shows(screen.instance, "Drop off your beast first")).toBe(true)
+		pressRebirth()
+		expect(Probe.shows(screen.instance, CONFIRM)).toBe(false)
+
+		pushState({ trip = {} })
+		expect(Probe.shows(screen.instance, "Ready to go!")).toBe(true)
+	end)
+end)
+
+describe("RebirthPanel lists", function()
+	it("says what is lost and what is kept", function()
 		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
 
 		for _, text in
 			{
 				"You lose",
 				"Speed",
-				"Coins (bought ones too)",
+				"Coins, bought ones too",
 				"Coins on your pen",
 				"Upgrades (not Pen)",
 				"You keep",
@@ -192,14 +184,14 @@ describe("RebirthPanel confirmation that waits", function()
 		pushState({ speed = 1500, coins = 30000, rebirths = 0 })
 
 		pressRebirth()
-		local enabled = Probe.isEnabled(screen.instance, "RebirthButton")
-		local warned = Probe.shows(screen.instance, CONFIRM)
-		pushState({ speed = 2000 })
-
-		expect(enabled).toBe(false)
-		expect(warned).toBe(false)
+		ClientHarness.advance(harness, 1)
+		pressRebirth()
+		expect(Probe.shows(screen.instance, CONFIRM)).toBe(false)
 		expect(rebirthsSent()).toBe(0)
-		expect(Probe.isEnabled(screen.instance, "RebirthButton")).toBe(true)
+
+		pushState({ speed = 2000 })
+		pressRebirth()
+		expect(Probe.shows(screen.instance, CONFIRM)).toBe(true)
 	end)
 
 	it("lets the confirmation run out after ConfirmSeconds", function()
@@ -217,38 +209,40 @@ describe("RebirthPanel confirmation that waits", function()
 end)
 
 describe("RebirthPanel robustness", function()
-	it("keeps the double-press lock after a refusal", function()
-		local released = false
-		harness.answers.Rebirth = function()
-			while not released do
-				task.wait()
-			end
-			return Result.fail("needs_coins")
-		end
+	it("sends one request for a double tap", function()
+		Probe.holdAnswer(harness, "Rebirth", "needs_coins")
 		pushState({ speed = 2500, coins = 30000, rebirths = 0 })
-		-- Two confirmed rebirths while the first one waits for its answer.
-		local function confirmTwice()
-			for _ = 1, 4 do
+
+		for _ = 1, 6 do
+			ClientHarness.advance(harness, 1)
+			pressRebirth()
+		end
+
+		expect(rebirthsSent()).toBe(1)
+	end)
+
+	it("lets the player try again after a refusal", function()
+		local answer = Probe.holdAnswer(harness, "Rebirth", "needs_coins")
+		pushState({ speed = 2500, coins = 30000, rebirths = 0 })
+		local function confirm()
+			for _ = 1, 2 do
 				ClientHarness.advance(harness, 1)
 				pressRebirth()
 			end
 		end
 
-		confirmTwice()
-		local firstRound = rebirthsSent()
-		released = true
-		task.wait()
-		task.wait()
-		released = false
-		confirmTwice()
-		local secondRound = rebirthsSent()
-		released = true
+		confirm()
+		expect(Probe.isEnabled(screen.instance, "RebirthButton")).toBe(false)
+		expect(Probe.buttonText(screen.instance, "RebirthButton")).toBe("Rebirthing…")
+		answer()
 
-		expect(firstRound).toBe(1)
-		expect(secondRound).toBe(2)
+		expect(Probe.isEnabled(screen.instance, "RebirthButton")).toBe(true)
+		expect(Probe.buttonText(screen.instance, "RebirthButton")).toBe("Rebirth")
+		confirm()
+		expect(rebirthsSent()).toBe(2)
 	end)
 
-	it("forgets the confirmation when the panel closes", function()
+	it("forgets an armed confirmation when it closes", function()
 		pushState({ speed = 2500, coins = 30000, rebirths = 0 })
 
 		pressRebirth()
@@ -270,7 +264,7 @@ describe("RebirthPanel rewards", function()
 		pushState({ rebirths = 1 })
 
 		expect(firstHasCart).toBe(false)
-		expect(Probe.shows(screen.instance, "Treadmill level 2")).toBe(true)
+		expect(Probe.shows(screen.instance, "+ Treadmill Lv 2")).toBe(true)
 		expect(Probe.shows(screen.instance, "+ Cart")).toBe(true)
 		expect(Probe.shows(screen.instance, "Speed 100 / 9,000")).toBe(true)
 	end)
@@ -283,5 +277,27 @@ describe("RebirthPanel rewards", function()
 		pressRebirth()
 		pressRebirth()
 		expect(rebirthsSent()).toBe(0)
+	end)
+end)
+
+describe("RebirthPanel state", function()
+	it("shows it is loading before the state arrives", function()
+		expect(Probe.shows(screen.instance, "Loading…")).toBe(true)
+		expect(Probe.shows(screen.instance, "You lose")).toBe(false)
+
+		pushState({ speed = 0, coins = 0, rebirths = 0 })
+		expect(Probe.shows(screen.instance, "Loading…")).toBe(false)
+		expect(Probe.shows(screen.instance, "You lose")).toBe(true)
+	end)
+
+	it("ignores a broken state", function()
+		Probe.muteLog()
+		pushState({ speed = 0 / 0, coins = {}, rebirths = 0 / 0 })
+		expect(Probe.shows(screen.instance, "Loading…")).toBe(true)
+
+		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
+		pushState({ speed = {}, coins = 0 / 0, rebirths = 1.5 })
+		expect(Probe.shows(screen.instance, "Speed 1,500 / 2,000")).toBe(true)
+		expect(Probe.shows(screen.instance, "Coins 5,000 / 20K")).toBe(true)
 	end)
 end)

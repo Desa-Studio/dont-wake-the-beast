@@ -118,17 +118,12 @@ local function buildButtons(
 	return buy, pulse
 end
 
-local function build(
-	layer: Instance,
-	trove: Packages.Trove,
-	onBuy: () -> (),
-	onClose: () -> ()
-): View
+local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.AnchorPoint = Vector2.new(0.5, 0)
 	root.ZIndex = PLACE.Order
 	root.Visible = false
-	local grower, grow = HudLayout.grower(root, layer)
+	local grower, grow = HudLayout.grower(root)
 	local holder, pop = scaled("Pop", grower)
 	buildBacking(holder)
 	local bar = ProgressBar.new(holder, { tone = "calm" })
@@ -330,7 +325,7 @@ function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientC
 			refresh(view, ctx)
 		end
 	end
-	view = build(parent, trove, askOnce, function()
+	view = build(trove, askOnce, function()
 		-- The finger that comes down first was going to the panel that just closed.
 		if nowOf(ctx) >= view.readyAt then
 			view.closed = true

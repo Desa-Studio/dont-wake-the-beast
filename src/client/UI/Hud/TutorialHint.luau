@@ -152,7 +152,7 @@ local function build(layer: Instance, trove: Packages.Trove): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.AnchorPoint = Vector2.new(0.5, 0)
 	root.Visible = false
-	local grower, grow = HudLayout.grower(root, layer)
+	local grower, grow = HudLayout.grower(root)
 	local body = Layers.frame("Body", grower)
 	body.AnchorPoint = CENTER
 	body.Position = UDim2.fromScale(0.5, 0.5)
