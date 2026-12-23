@@ -79,8 +79,78 @@ describe("PlotLabels", function()
 	end)
 end)
 
+-- Puts the camera at the plate of the plot `index`.
+local function lookAt(index: number)
+	local plate = WorldLayout.plot(index).plate.center
+	harness.here = Vector3.new(plate.x, 10, plate.z)
+end
+
+describe("PlotLabels of a plot that changes", function()
+	it("moves with the player to another plot and goes away without one", function()
+		Steps.push(harness, { plot = 1 })
+		Steps.push(harness, { plot = 3 })
+		expect(spot("PenLabel")).toEqual(WorldLayout.plot(3).pen)
+		expect(spot("PlateLabel")).toEqual(WorldLayout.plot(3).plate.center)
+		expect(label("PenLabel").Enabled).toBe(true)
+
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = {}, cleared = { "plot" } })
+
+		for _, name in { "PenLabel", "PlateLabel", "DeliveryLabel" } do
+			expect(label(name).Enabled).toBe(false)
+		end
+	end)
+end)
+
+describe("PlotLabels and the camera", function()
+	it("looks at no screen from where none of them shows", function()
+		Steps.push(harness, { plot = 1 })
+		local looks = 0
+		harness.toScreen = function(): Vector2?
+			looks += 1
+			return Vector2.new(600, 400)
+		end
+		ClientHarness.check(harness)
+		expect(looks).toBe(0)
+
+		lookAt(1)
+		ClientHarness.check(harness)
+		expect(looks).toBeGreaterThan(0)
+	end)
+
+	it("comes back only with a gap to what covered it", function()
+		local gap = require(UI.Theme).Sizes.WeightMark.Gap
+		lookAt(1)
+		Steps.push(harness, { plot = 1 })
+		local button = Instance.new("TextButton")
+		button.Size = UDim2.fromOffset(80, 80)
+		button.Parent = stage
+		local half = require(UI.Theme).Guide.Plot.Size.Y / 2
+		local under = button.AbsolutePosition.Y + 80 + half
+		local y = under - 1
+		harness.toScreen = function(): Vector2?
+			return Vector2.new(button.AbsolutePosition.X + 40, y)
+		end
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(false)
+
+		-- Clear of the button, but by less than the gap.
+		y = under + 1
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(false)
+		y = under + gap
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(true)
+		-- One that shows stays while nothing touches it.
+		y = under + 1
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(true)
+	end)
+end)
+
 describe("PlotLabels while playing", function()
 	it("hides one that a button would cover", function()
+		lookAt(1)
 		Steps.push(harness, { plot = 1 })
 		local button = Instance.new("TextButton")
 		button.Size = UDim2.fromOffset(80, 80)

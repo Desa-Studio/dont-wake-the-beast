@@ -2089,7 +2089,8 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
 Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la oferta de `Second Chance`) y D106.
 
 - **Regla:** arriba en el centro mandan las barras `Sleep` y la de la jaula. Los avisos salen debajo de todo lo que cuelga de ahí,
-  no encima. En un teléfono caben menos: con seis bestias solo queda el último aviso.
+  no encima. En un teléfono caben menos: los que acaban por encima del botón `Calm`, y dos como mucho en los más bajos. Si no cabe
+  ninguno (dos bestias o más, con el carro), queda solo el último, a la izquierda de `Calm`.
 - **Motivo:** tres avisos tapaban las barras, el carro roto y su cuenta atrás, que es justo lo que el jugador tiene que mirar.
 - **Regla:** en un teléfono, la oferta de `Second Chance` va abajo en el centro, entre los dos pulgares. En tableta y PC sigue arriba,
   debajo de las barras. La frase del tutorial y el aviso de `Legendary` ya se apartan mientras está abierta.
@@ -2101,8 +2102,11 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
 - **Regla:** lo que flota en el mundo (las marcas de peso y los rótulos de la parcela) no se enseña si queda debajo de un botón, un
   contador o una barra.
 - **Regla:** dos avisos iguales son uno, que empieza de nuevo su tiempo.
-- **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y una respuesta que llegue después no
-  dice nada.
+- **Regla:** el punto rojo de `Index` por una bestia nueva se va al abrir el panel; el de un premio sin cobrar sigue hasta cobrarlo.
+- **Regla:** todo rechazo de `Capture` o de `Calm` que el jugador puede remediar se dice. Callan los que pasan solos (demasiadas
+  pulsaciones, servidor cargando) y todos los de un jugador que acaba de morir.
+- **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y un rechazo que llegue después no
+  dice nada, se haya pulsado otra cosa o no. Lo que el servidor sí hizo se ve igual, porque el carro llega por su cuenta.
 - **Motivo:** sin tope, un mensaje perdido dejaba el carro bloqueado hasta salir del juego. El servidor sigue decidiendo: repetir la
   petición no cobra ni repara dos veces, porque la segunda se mira contra el estado que dejó la primera.
 - **Coste si es un error:** cada regla está en un sitio: `TopToasts`, `SecondChanceButton`, `Announcement`, `HudPieces`, `Toast` y

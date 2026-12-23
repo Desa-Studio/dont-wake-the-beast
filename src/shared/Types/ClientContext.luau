@@ -236,6 +236,8 @@ export type TripControlsController = ClientModule & {
 	read CalmChargesChanged: Signal<number>,
 	read SprintChanged: Signal<boolean>,
 	read HelpTargetChanged: Signal<number?>,
+	-- Fires with the code of why a Calm the player asked for does not start.
+	read CalmRefused: Signal<string>,
 }
 
 -- What the economy HUD and panels read and ask for: the coins, the pen and the upgrades. The

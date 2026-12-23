@@ -66,6 +66,62 @@ describe("Capture refusals", function()
 		expect(told).toEqual({ "Someone else caught it!" })
 	end)
 
+	it("says nothing to a player whose character died meanwhile", function()
+		sleeper("meadow_common", 3)
+		harness.answers.CaptureStart = function()
+			harness.ownPosition = nil
+			return { ok = false, code = "not_available" }
+		end
+
+		ctx.Carry.beginCapture()
+
+		expect(told).toEqual({})
+	end)
+
+	it("says the beast vanished when nobody has it", function()
+		local model = sleeper("meadow_common", 3)
+		harness.answers.CaptureStart = function()
+			model:SetAttribute("State", "Gone")
+			return { ok = false, code = "not_available" }
+		end
+
+		ctx.Carry.beginCapture()
+
+		expect(told).toEqual({ "It vanished!" })
+	end)
+end)
+
+describe("Capture refusals of what the server counts another way", function()
+	it("answers a press the server measured another way", function()
+		sleeper("meadow_common", 3)
+		harness.answers.CaptureStart = function()
+			return { ok = false, code = "too_far" }
+		end
+
+		ctx.Carry.beginCapture()
+
+		expect(told).toEqual({ "Get closer to it!" })
+	end)
+
+	it("answers a whole hold the server did not count", function()
+		sleeper("meadow_common", 3)
+		local code = "no_capture"
+		harness.answers.CaptureFinish = function()
+			return { ok = false, code = code }
+		end
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, TripConfig.CaptureHoldSeconds)
+		expect(told).toEqual({ "Almost! Hold it again." })
+
+		code = "too_soon"
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, TripConfig.CaptureHoldSeconds)
+		ClientHarness.advance(harness, TripConfig.CaptureRetrySeconds)
+		expect(told).toEqual({ "Almost! Hold it again.", "Hold it a little longer!" })
+	end)
+end)
+
+describe("Capture refusals besides the server's", function()
 	it("answers a press with the arms full, and with the cart full", function()
 		sleeper("meadow_common", 3)
 		ClientHarness.setCargo(harness, { "beast-1" })

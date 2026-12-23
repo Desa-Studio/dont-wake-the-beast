@@ -87,6 +87,14 @@ describe("TutorialHint on the treadmill", function()
 
 		expect(Probe.shows(screen.instance, "You're faster now! Go get a Snorehorn!")).toBe(true)
 	end)
+
+	it("tells a new player who hops on it what to do, not that they are fast", function()
+		train("capture", 0)
+		expect(Probe.shows(screen.instance, "Hold Capture next to the sleeping beast!")).toBe(true)
+
+		train("collect", 20)
+		expect(Probe.shows(screen.instance, "Step on the plate to grab your coins!")).toBe(true)
+	end)
 end)
 
 describe("TutorialHint and the chat", function()
