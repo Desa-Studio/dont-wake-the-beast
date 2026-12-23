@@ -19,6 +19,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
@@ -70,6 +71,7 @@ local function buildPieces(root: Frame, trove: Packages.Trove): View
 		style = STYLE,
 		icon = ICON,
 		-- Input's Calm action takes the press; a tap alone does nothing more.
+		silent = true,
 		onActivated = function() end,
 	})
 	Layers.own(trove, button)
@@ -181,6 +183,7 @@ function CalmButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 		arrange(view, ctx, parent)
 	end
 	ctx.Input.bindButton("Calm", view.button.instance)
+	Layers.own(trove, KeyHint.new(view.button.instance, ctx, "Calm"))
 	trove:Connect(trip.CalmChargesChanged, update)
 	trove:Connect(trip.HelpTargetChanged, update)
 	trove:Connect(trip.CalmChanged, update)

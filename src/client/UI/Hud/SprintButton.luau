@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local CaptureButton = require(script.Parent.CaptureButton)
@@ -41,6 +42,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		style = STYLE,
 		icon = ICON,
 		-- Input's Sprint action takes the press and the release; a tap alone does nothing.
+		silent = true,
 		onActivated = function() end,
 	})
 	Layers.own(trove, button)
@@ -61,6 +63,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		root.Position = UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
 	end
 	ctx.Input.bindButton("Sprint", button.instance)
+	Layers.own(trove, KeyHint.new(button.instance, ctx, "Sprint"))
 	trove:Connect(ctx.TripControls.SprintChanged, paint)
 	-- The touch controls may have come or moved since the last look.
 	trove:Connect(ctx.TripControls.CargoChanged, place)

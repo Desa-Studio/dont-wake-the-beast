@@ -12,6 +12,7 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
@@ -172,6 +173,9 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 			panels = INSIDE_MORE
 		end
 		PanelMarks.attach(button.instance, panels, trove)
+		-- The gamepad has no button for each panel: it enters the menu at the first of them.
+		local other: ClientContext.InterfaceAction? = if #buttons == 0 then "Menu" else nil
+		Layers.own(trove, KeyHint.new(button.instance, ctx, spec.panel, other))
 		table.insert(buttons, button)
 	end
 	explainRefusals(ctx, trove)

@@ -16,6 +16,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
 -- Where the local character stands and where the camera is, unless a test moves them: far from
@@ -43,6 +44,8 @@ export type Harness = {
 	serverRoot: Folder,
 	viewRoot: Folder,
 	inputOwner: Folder,
+	-- Where the client puts the actions of the interface.
+	interfaceOwner: Folder,
 	-- Where App and the screens that need it mount: nil unless a spec sets it before `boot`.
 	guiRoot: Instance?,
 	stateListener: ((payload: unknown) -> ())?,
@@ -65,6 +68,11 @@ export type Harness = {
 	-- The device in use, which a spec changes with `setPreferredInput`, and who listens to it.
 	preferredInput: Enum.PreferredInput,
 	inputListeners: { [() -> ()]: boolean },
+	-- Whether Roblox has a picture of each button of the gamepad.
+	hasKeyImages: boolean,
+	-- Who listens to what the player moves the interface with, and to the window losing the focus.
+	useListeners: { [(kind: ClientContext.InputKind) -> ()]: boolean },
+	blurListeners: { [() -> ()]: boolean },
 	-- What has the focus of the gamepad.
 	selected: GuiObject?,
 	-- Roblox's chat window: whether it shows, whether Roblox lets the game open and close it yet, and
@@ -76,6 +84,12 @@ export type Harness = {
 }
 
 local ClientHarness = {}
+
+-- What the player does with their device: which one they use, its keys and the window.
+ClientHarness.setPreferredInput = HarnessInput.setPreferredInput
+ClientHarness.use = HarnessInput.use
+ClientHarness.blur = HarnessInput.blur
+ClientHarness.press = HarnessInput.press
 
 function ClientHarness.new(): Harness
 	local function folder(name: string): Folder
@@ -99,6 +113,7 @@ function ClientHarness.new(): Harness
 		serverRoot = folder("HarnessServer"),
 		viewRoot = folder("HarnessView"),
 		inputOwner = inputOwner,
+		interfaceOwner = folder("HarnessInterface"),
 		guiRoot = nil,
 		stateListener = nil,
 		noticeListener = nil,
@@ -107,6 +122,9 @@ function ClientHarness.new(): Harness
 		chatTags = {},
 		preferredInput = Enum.PreferredInput.KeyboardAndMouse,
 		inputListeners = {},
+		hasKeyImages = true,
+		useListeners = {},
+		blurListeners = {},
 		chatOpen = false,
 		chatReady = true,
 		made = 0,
@@ -146,37 +164,6 @@ local function pricesOf(harness: Harness): (id: number, isPass: boolean) -> numb
 	end
 end
 
--- The device in use, its keys and the focus of the gamepad.
-local function deviceOf(harness: Harness)
-	return {
-		savedQuality = function(): number?
-			return harness.savedQuality
-		end,
-		preferredInput = function(): Enum.PreferredInput
-			return harness.preferredInput
-		end,
-		onPreferredInput = function(listener: () -> ()): () -> ()
-			harness.inputListeners[listener] = true
-			return function()
-				harness.inputListeners[listener] = nil
-			end
-		end,
-		-- The name of a key stands in for its text and for its picture.
-		keyText = function(key: Enum.KeyCode): string
-			return key.Name
-		end,
-		keyImage = function(key: Enum.KeyCode): string
-			return key.Name
-		end,
-		select = function(object: GuiObject?)
-			harness.selected = object
-		end,
-		selected = function(): GuiObject?
-			return harness.selected
-		end,
-	}
-end
-
 local function chatOf(harness: Harness): ClientContext.ChatWindow
 	return {
 		isOpen = function(): boolean
@@ -195,7 +182,7 @@ local function chatOf(harness: Harness): ClientContext.ChatWindow
 end
 
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
-	local device = deviceOf(harness)
+	local device = HarnessInput.deviceOf(harness)
 	return {
 		savedQuality = device.savedQuality,
 		preferredInput = device.preferredInput,
@@ -204,9 +191,12 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		keyImage = device.keyImage,
 		select = device.select,
 		selected = device.selected,
+		onInputUsed = device.onInputUsed,
+		onWindowBlur = device.onWindowBlur,
 		chat = chatOf(harness),
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
+		interfaceOwner = harness.interfaceOwner,
 		guiRoot = harness.guiRoot,
 		frame = harness.frame,
 		worldRoot = harness.viewRoot,
@@ -229,9 +219,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		end,
 		userId = LOCAL_USER_ID,
 		sounds = harness.sounds,
-		setTouchControls = function(on: boolean)
-			table.insert(harness.touchControls, on)
-		end,
+		setTouchControls = device.setTouchControls,
 		creatures = harness.creatures,
 		createMeshPart = harness.createMeshPart or plainPart,
 		priceOf = pricesOf(harness),
@@ -320,14 +308,6 @@ function ClientHarness.notice(harness: Harness, payload: unknown)
 	listener(payload)
 end
 
--- The player starts using `device`, as the engine reports it.
-function ClientHarness.setPreferredInput(harness: Harness, device: Enum.PreferredInput)
-	harness.preferredInput = device
-	for listener in table.clone(harness.inputListeners) do
-		listener()
-	end
-end
-
 -- Lets the deferred engine signals run, then fires one frame long enough for a look of the
 -- controllers that check a few times per second.
 function ClientHarness.check(harness: Harness)
@@ -355,6 +335,7 @@ function ClientHarness.destroy(harness: Harness)
 	harness.serverRoot:Destroy()
 	harness.viewRoot:Destroy()
 	harness.inputOwner:Destroy()
+	harness.interfaceOwner:Destroy()
 end
 
 return ClientHarness
