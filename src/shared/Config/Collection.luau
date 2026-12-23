@@ -1,7 +1,7 @@
 --!strict
 -- Collection: the coins each biome pays, once in a lifetime, to whoever delivered its four species
--- that are not Legendary (decision D95). Starting values: 25, 8 and 10 % of the rebirth during
--- which a player completes each biome.
+-- that are not Legendary (decision D95). docs/balance.md says when the simulated player collects
+-- each one and how much of that rebirth it pays: 25 % the first, under 2 % the other two.
 
 export type CollectionConfig = {
 	-- By biome, in whole coins.

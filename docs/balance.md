@@ -388,18 +388,23 @@ El juego entero: biomas, carros, tamaños (D96) y premios de la colección (D95)
 |---|---|---|---|
 | `Rebirth.Steps[10].Speed` | 850.000 | 1.250.000 | Con todo puesto, en 55 de 100 partidas el 10.º tardaba menos que el 9.º |
 
-Un solo número. Lo que se probó, en 25 partidas (parcela 4) salvo donde se dice:
+Un solo número. Lo que se probó, siempre en las mismas 100 partidas (semillas 1 a 100, en las parcelas 1, 4 y 8 por turnos, 30 s de
+caminadora por viaje):
 
 | `Speed` del 10.º | Partidas con el 10.º más corto | Margen más pequeño | 10.º, mediana |
 |---|---|---|---|
-| 850.000 | 10 | −1.095 s | 5.666 s |
-| 1.000.000 | 10 | −715 s | 5.666 s |
-| 1.100.000 | 3 | −215 s | 5.666 s |
-| 1.200.000 | 0; 1 de 100 | −19 s (en 100) | 6.145 s (en 100) |
-| **1.250.000** | **0 de 100** | **+230 s** | **6.395 s** |
+| 850.000 | 55 | −1.252 s | 5.589 s |
+| 1.000.000 | 55 | −757 s | 5.589 s |
+| 1.100.000 | 38 | −520 s | 5.645 s |
+| 1.200.000 | 1 (semilla 48, parcela 1) | −20 s | 6.145 s |
+| **1.250.000** | **0** | **+230 s** | **6.395 s** |
 
-Las de 100 reparten las parcelas 1, 4 y 8. Con 1.250.000 el 10.º lo pone siempre la caminadora (6.250 s a 200 por segundo),
-así que la suerte con las mutaciones ya no lo acorta.
+- **El 10.º dura 806 s más de mediana**, unos 13 min: de 5.589 a 6.395 s. La mediana del 9.º no cambia: 5.631 s.
+- **Casi todo el 10.º es caminadora: el 98 % del tiempo** (6.250 s a 200 por segundo), de mediana. En el 9.º es el 79 % (4.445 s
+  a 135 por segundo). Con 850.000 el 10.º ya era un 97 %: el corral no tiene nada que mejorar y el jugador simulado espera las
+  monedas entrenando. El cambio alarga esa espera, no la crea.
+- Como ahora manda la caminadora, la suerte con las mutaciones ya no acorta el 10.º.
+- `Final.spec` juega la partida de la semilla 48 y falla con 1.200.000.
 
 ### Cómo juega el simulador
 
@@ -409,7 +414,8 @@ Sobre la política de D82 (`HuntSim`, `ProgressSim`):
   primera del viaje no llegaría dormida.
 - No trae más bestias de una especie que las que hay en el mapa.
 - Va primero a por la especie que le falta en la colección, en cuanto es `reach`, y cobra el premio al completar el bioma.
-- `ProgressSim.SPRINT_4` y `SPRINT_5` siguen dando las cifras de esos sprints.
+- `ProgressSim.SPRINT_4` y `SPRINT_5` siguen dando las cifras de esos sprints del 1.º al 6.º. Con el sprint 5 y las semillas 1 y 2 la duración
+  coincide hasta el 8.º; en el 9.º se nota ya el tope del mapa (5.340 s y no 5.240 con la semilla 1).
 
 ### Ritmo
 
@@ -429,7 +435,7 @@ Lo que tarda cada renacimiento, 30 s y parcela 4. «Antes» es el sprint 5 con e
 |---|---|---|---|---|---|---|---|---|---|---|
 | Antes, semilla 1 | 918 | 1.585 | 2.284 | 2.903 | 3.335 | 3.887 | 4.524 | 5.076 | 5.340 | **4.620** |
 | Ahora, semilla 1 | 892 | 1.586 | 2.284 | 2.899 | 3.328 | 3.919 | 4.583 | 5.017 | 5.446 | 6.368 |
-| Ahora, mediana de 100 | 929 | 1.587 | 2.330 | 2.901 | 3.317 | 3.923 | 4.533 | 5.075 | 5.630 | 6.395 |
+| Ahora, mediana de 100 | 929 | 1.587 | 2.330 | 2.901 | 3.317 | 3.923 | 4.533 | 5.075 | 5.631 | 6.395 |
 
 En 25 semillas y las parcelas 1, 4 y 8:
 
@@ -451,49 +457,83 @@ barras, `Calm` y jaula. El jugador va recto, sin `Sprint`, no esquiva más que l
 una barra se pone roja. Una bestia que llega despierta con la jaula entera se salva en casa: la zona de entrega rellena los
 `Calm`.
 
+El tamaño de cada bestia sale del mismo generador que en el servidor, y pesa y paga con `SizeRules`. El jugador elige por la marca
+`Easy`, que no cuenta ni el tamaño ni el resto de la carga (`WeightIndicator`).
+
 **Quien acaba de comprar `Canyon`** (750.000 monedas, tras el 3.er renacimiento) llega con el carro 1, entre 4.860 y 7.020 de
-`Speed` y todas las mejoras, porque las compra antes de reunir los 750.000. Carro lleno, 36 viajes por fila y columna:
+`Speed` y todas las mejoras, porque las compra antes de reunir los 750.000. Carro lleno, 180 viajes por fila y columna:
 
 | `Speed` | Con sus mejoras | Con mejoras por 16.310 monedas | Sus mejoras, sin usar `Calm`: llega / dormidas | Sin mejoras |
 |---|---|---|---|---|
-| 4.860 | 100 % | 100 % | 100 % / 47 % | 8 % |
-| 5.400 | 100 % | 97 % | 94 % / 79 % | 44 % |
-| 5.940 | 100 % | 97 % | 50 % / 23 % | 13 % |
-| 6.480 | 100 % | 97 % | 25 % / 0 % | 0 % |
-| 7.020 | 100 % | 100 % | 50 % / 1 % | 0 % |
+| 4.860 | 100 % | 100 % | 90 % / 19 % | 3 % |
+| 5.400 | 100 % | 98 % | 96 % / 44 % | 18 % |
+| 5.940 | 100 % | 88 % | 55 % / 13 % | 4 % |
+| 6.480 | 100 % | 91 % | 39 % / 8 % | 2 % |
+| 7.020 | 100 % | 95 % | 63 % / 15 % | 5 % |
 
 Las de 16.310 monedas son `Soft Grip` 3, `Calm Kit` 2, `Cage` 2 y `Suspension` 2: el 2,2 % de lo que cuesta `Canyon`.
 
 - **La meta** (D117): el carro lleno de quien acaba de comprar `Canyon` llega al menos 3 de cada 4 veces, también con esas pocas
   mejoras; sin ninguna, como mucho 1 de cada 4 de media. Y trae más monedas por minuto que un carro lleno de `Swamp` o que
   una bestia sola de `Canyon`.
-- **Se cumple sin cambiar un número.** Lo que se vio en R001-T070 era un robot sin mejoras y con dos `Calm`.
+- **Se cumple sin cambiar un número**, también con los tamaños. Lo que se vio en R001-T070 con el carro 1 era un robot sin mejoras
+  y con dos `Calm`.
+- **El defecto del carro lleno queda cerrado solo para este caso.** Con los carros 3 a 5 sigue abierto y pasa a R001-T120.
 
-**Los carros siguientes**, con todas las mejoras (24 viajes por casilla). Cuántas veces llega el carro según con qué se llena:
+**Los carros siguientes**, con las mejoras que lleva entonces, todas salvo en la fila marcada (120 viajes por casilla). Cuántas
+veces llega el carro según con qué se llena:
 
 | Carro | `Speed` | Lleno de lo mejor que sale `Easy` | Lleno, hasta `Uncommon` | Lleno de `Common` | `Common`, un hueco libre |
 |---|---|---|---|---|---|
 | 2 (3 huecos) | 3.600 | 100 % | 100 % | 100 % | 100 % |
-| 2 | 7.200 | 75 % | 75 % | 100 % | 100 % |
-| 3 (4 huecos) | 3.600 | 54 % | 54 % | 54 % | 100 % |
-| 3 | 7.200 | 20 % | 20 % | 100 % | 100 % |
-| 3 | 12.600 | **4 %** | 100 % | 100 % | 100 % |
-| 3 | 18.900 | 100 % | 100 % | 100 % | 100 % |
-| 4 (5 huecos) | 28.350 | 66 % | 100 % | 100 % | 100 % |
-| 4 | 32.400 | 100 % | 100 % | 100 % | 100 % |
-| 5 (6 huecos) | 18.000 | **0 %** | 95 % | 100 %* | 100 % |
-| 5 | 36.000 | 54 % | 100 % | 100 %* | 100 % |
-| 5 | 54.000 | 100 % | 100 % | 100 %* | 100 % |
+| 2 | 7.200 | 87 % | 87 % | 100 % | 100 % |
+| 3 (4 huecos) | 3.600 (`Cage` 4) | 44 % | 44 % | 44 % | 100 % |
+| 3 | 7.200 | **22 %** | 22 % | 98 % | 100 % |
+| 3 | 12.600 | **9 %** | 93 % | 100 % | 100 % |
+| 3 | 18.900 | 96 % | 100 % | 100 % | 100 % |
+| 4 (5 huecos) | 28.350 | 85 % | 100 % | 100 % | 100 % |
+| 4 | 32.400 | 92 % | 100 % | 100 % | 100 % |
+| 5 (6 huecos) | 9.000 | **0 %** | 0 % | 95 %* | 95 % |
+| 5 | 18.000 | **0 %** | 70 % | 100 %* | 100 % |
+| 5 | 27.000 | **37 %** | 100 % | 100 %* | 100 % |
+| 5 | 36.000 | 65 % | 100 % | 100 %* | 100 % |
+| 5 | 54.000 | 94 % | 100 % | 100 %* | 100 % |
 
-\* En el mapa solo hay cinco `Common`. El jugador simulado no sale de caza con el carro 5; sus filas son `Speed` elegidos.
+\* En el mapa solo hay cinco `Common`: es el mismo viaje que el de la columna siguiente. El jugador simulado no sale de caza con el
+carro 5; sus filas son `Speed` elegidos.
 
-- **Siempre hay una carga que llega**, y la prueba lo exige desde el primer viaje con cada carro.
-- **Un rato tras cada renacimiento, llenar el carro de lo mejor lo rompe casi siempre.** La marca `Easy` mira cada bestia sola,
-  no la carga, así que el juego no avisa. No se arregla con números: si las bestias de `Canyon` pesan o se despiertan menos, se
-  vuelven `Easy` antes y el tramo malo se mueve con ellas.
-- **Lo que más lo alivia es bajar el `cageDamage` de `Canyon`**, que no toca el ritmo ni las marcas. A la mitad (5, 7, 10 y 13),
-  el carro 3 lleno de lo mejor llega el 83 % de las veces con 7.200 de `Speed` (antes el 20 %), pero solo el 37 % con 12.600
-  (antes el 4 %). No se ha hecho: ninguna meta falla y no lo cura.
+- **Con los carros 2 a 4 siempre hay una carga que llega:** `Common` con un hueco libre. `Hauls.spec` lo exige en los tres viajes
+  más lentos a `Canyon` con cada uno, desde que hay bastantes `Easy` para esa carga. El carro 5 no se prueba.
+- **Un rato tras cada renacimiento, llenar el carro de lo mejor lo rompe a menudo**, y con el carro 5 a 18.000, siempre. La marca
+  `Easy` no avisa. Que cuente la carga y el tamaño es de R001-T120.
+- **Ninguno de los tres cambios de números probados lo cura.** Con todas las mejoras y el carro lleno de lo mejor, cuántos llegan
+  de media en los `Speed` probados y, entre paréntesis, en cuántos de esos 13 llega menos de la mitad:
+
+  | En `Canyon` | Carro 3, de 4.500 a 18.900 | Carro 5, de 9.000 a 45.000 |
+  |---|---|---|
+  | Hoy | 52 % (7) | 32 % (9) |
+  | `sleepDrain` un 20 % menor | 65 % (2) | 48 % (7) |
+  | Peso un 25 % menor | 70 % (4) | 53 % (6) |
+  | `cageDamage` a la mitad (5, 7, 10 y 13) | 87 % (0) | 51 % (5) |
+
+  Los tres alivian, y con los tres el carro 5 sigue sin llegar casi nunca por debajo de 18.000. Bestias más ligeras o más dormidas
+  cambian además qué sale `Easy`, y con ello el ritmo; el `cageDamage` no toca ni las marcas ni el ritmo. No se han probado cambios
+  mayores ni combinados, y no se ha hecho ninguno: ninguna meta falla.
+
+### Cómo repetir las tablas
+
+El repo guarda el simulador, no el guion que imprime las tablas: se corrió con `lune`, fuera del repo. Con estos datos salen iguales:
+
+| Tabla | Partidas |
+|---|---|
+| `Speed` del 10.º, parte de caminadora y «mediana de 100» | `ProgressSim.run`, semillas 1 a 100, 50.000 s, 30 s por viaje. Parcela 1 si la semilla es múltiplo de 3, 4 si deja resto 1 y 8 si deja resto 2 |
+| Ventanas del 1.º y el 2.º | Semillas 1 a 25 en las parcelas 1, 4 y 8, con 15, 30 y 60 s por viaje |
+| Primeros viajes a `Canyon` | Jugador: `ProgressSim`, semillas 1 a 3, parcela 4, hasta los 9.000 s; un viaje por `Speed`. `HaulSim`: mapas 1 a 60, parcelas 1, 4 y 8 |
+| Cambios de números en `Canyon` | Todas las mejoras; `Speed` cada 1.200 con el carro 3 y cada 3.000 con el 5. `HaulSim`: mapas 1 a 20, parcelas 1, 4 y 8 |
+| Carros siguientes | Jugador: semilla 2, parcela 4, hasta los 50.000 s. `HaulSim`: mapas 1 a 40, parcelas 1, 4 y 8. El carro 5, con todas las mejoras |
+
+La parte de caminadora es la `Speed` del último entreno del renacimiento entre lo que gana por segundo. Las filas de `Common` con un
+hueco libre piden una bestia menos que huecos tiene el carro.
 
 ### Tablas de precios en monedas
 
@@ -558,5 +598,6 @@ es normal.
 - **Cómo juega un niño de verdad.** El simulado nunca se para, no se pierde, no falla una captura y compra siempre lo más barato.
 - **`ProgressSim` no pierde bestias.** Sus viajes no llevan baches, barro, embestidas ni jaula; `HaulSim` sí, pero no mueve el ritmo.
 - **Rocas, saltos, otros jugadores,** `Second Chance`, la bebida, las `Legendary`, la tienda y lo ganado sin conexión.
-- `HaulSim` lleva bestias de tamaño normal: una `Large` pesa un 25 % más.
+- **El arrastre del carro.** En `HaulSim` el carro es un punto que va con el jugador: ni se engancha, ni se queda atrás en las curvas,
+  ni pisa un bache que el jugador esquiva.
 - **Si es divertido.** Las metas dicen que se puede, no que apetezca.
