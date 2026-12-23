@@ -1877,3 +1877,4 @@ sprint 5.
 | Si el servidor no contesta a una acción del carro, sus tres botones se quedan bloqueados; el rechazo de captura nombra el bioma de la bestia más cercana (aplazados que R001-T121 no tenía en su ficha) | R001-T116 |
 | Barro: lento hasta 0,2 s tras reaparecer, y saltar un charco frena igual; `Legendary` suelta al llegar la siguiente, sin prueba; bestia encajonada que gira 10 s o cruza rocas con las seis caídas tapadas; prueba del `return from` (aplazados que R001-T121 no tenía en su ficha) | R001-T097 |
 | Con el chat abierto en táctil, el tutorial puede decir `Open Upgrades` con ese botón apartado; en tableta, el aviso rosa queda a 4 px de `Shop` (visto en R001-T119) | R001-T116 |
+| La marca `Easy` mira cada bestia sola: con el carro 3 y 12.600 de `Speed`, cuatro `Easy` rompen el carro 23 de 24 veces. Que cuente la carga o avise (R001-T089) | R001-T120 |
