@@ -59,7 +59,11 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
   aprobación que había; `export` escribe un `.glb` por mutación,
   `out/<id>/upload/<id>_<Mutación>.glb`. Las dos comprueban de cada mutación lo mismo que de una
   criatura, y se niegan si la criatura no está aprobada tal como la construye hoy su ficha o si las
-  carpetas guardadas no son las de las mutaciones de la ficha. `luau` todavía no escribe las mutaciones: es la parte del juego de R002-T021.
+  carpetas guardadas no son las de las mutaciones de la ficha.
+- `luau` escribe con la criatura las mutaciones que tienen sus identificadores en `variants`, dentro de
+  `assets.json`, y comprueba de cada una lo mismo que de la criatura. Sin `variants` no construye
+  ninguna y el módulo es el de siempre; dice cuáles están aprobadas y sin subir. El juego pinta
+  entera a la criatura del color de la mutación que le falte.
 - Una orden que se niega lo dice en una línea, sale con 1 y no escribe nada.
 - `check` sale con 1 si la criatura incumple algo o si una aprobada cambió, y con 0 si no.
 - Si la ficha no tiene `[asleep]`, `check` lo avisa con esta línea, que no cuenta como fallo:
@@ -362,6 +366,13 @@ Solo después de su tercera puerta. La hace el agente con el MCP de Studio:
    brilla de él (`SleepGlow`). Si nada brilla dormida, sin contar los ojos, el `.glb` no trae
    `SleepGlow` y no se escribe. No lleva `texture`.
 6. `py -m gen luau <id>` y la puerta del juego, `lune run tools/check`.
+
+Las mutaciones se suben igual, después de `approve --mutations` y con los `.glb` de
+`export --mutations`. Sus identificadores van en el mismo `assets.json`, en `variants`, solo los de las
+que estén subidas:
+`"variants": {"Golden": {"identity": "…", "reduced": "…", "meshes": {…}}}`. `identity` y `reduced` se
+copian de `approved/<id>/mutations/Golden/identity.json`, y `meshes` lleva los mismos nombres que la
+criatura.
 
 `luau` se niega si a `assets.json` le falta `identity` o `reduced`, o si alguno no es el de
 `approved/<id>/identity.json`. Al aprobar de nuevo una criatura que ya se subió, `approve`

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Sequence
+from typing import Mapping, Sequence
 
 import numpy as np
 
@@ -11,6 +11,9 @@ from .fiche import EYES, Fiche
 from .mesh import Mesh
 from .pipeline import Build
 from .reduce import Reduced
+
+# A creature as a module takes it: its build, the meshes that were uploaded, and what they are in Roblox.
+Uploaded = tuple[Build, Reduced, dict]
 
 FAR_SLEEP, FAR_STAND = "FarSleep", "FarStand"
 DEGREES, STUDS, SHARE = 1, 3, 4  # decimals kept: a breath grows by shares as small as 0.0075
@@ -82,7 +85,44 @@ def _asleep(build: Build, reduced: Reduced, assets: dict) -> list[str]:
     ]
 
 
-def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
+def _pieces(build: Build, reduced: Reduced, assets: dict) -> list[str]:
+    """The entries of the list of pieces of a creature, or of a mutation of it."""
+    pieces = []
+    for piece in build.pieces:
+        middle, size = _box(reduced.pieces[piece.name])
+        pieces.append(
+            f'\ttable.freeze({{ Name = "{piece.name}", MeshId = "{_mesh_id(assets, piece.name)}", '
+            f"Offset = {_vector(middle)}, Size = {_vector(size)}, Glow = {str(piece.glow).lower()}, "
+            f"GlowLevel = {number(build.fiche.glow_level.get(piece.name, 1.0), 2)} }}),"
+        )
+    return pieces
+
+
+def _far(reduced: Reduced, assets: dict) -> list[str]:
+    """The fields of the two far meshes of a creature, or of a mutation of it."""
+    lines = []
+    for label, far in ((FAR_SLEEP, reduced.far_sleep), (FAR_STAND, reduced.far_stand)):
+        middle, size = _box(far)
+        lines.append(f'\t{label}MeshId = "{_mesh_id(assets, label)}",')
+        lines.append(f"\t{label}Offset = {_vector(middle)},")
+        lines.append(f"\t{label}Size = {_vector(size)},")
+    return lines
+
+
+def _variant(name: str, build: Build, reduced: Reduced, assets: dict) -> tuple[list[str], list[str]]:
+    """The entries of the pieces of a mutation and the fields of its `Creature.Variant`."""
+    try:
+        fields = [f"\tPieces = {name.upper()}_PIECES,", *_far(reduced, assets)]
+        if build.lying is not None:
+            fields += _asleep(build, reduced, assets)
+        return _pieces(build, reduced, assets), fields
+    except KeyError as error:
+        raise KeyError(f"{error.args[0].replace(' mesh for ', f' mesh for {name} ')}") from None
+
+
+def data_module(
+    build: Build, reduced: Reduced, assets: dict, variants: Mapping[str, Uploaded] | None = None
+) -> str:
     """The text of src/shared/Config/Creatures/<Name>.luau for a creature and its uploaded meshes.
 
     `reduced` are the meshes that were uploaded, and `assets` what they are in Roblox:
@@ -96,6 +136,9 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
     that middle is from its bone's pivot, and every far mesh and the sleeping body where it is
     from the creature's origin on the ground. A creature without a sleeping body has no field
     `Asleep`.
+
+    `variants` are the mutations that are uploaded, by name. Each says only what is its own: its
+    bones, its clips and its breaths are the creature's. Without any, the module does not name them.
     """
     fiche = build.fiche
     name = module_name(fiche.id)
@@ -130,15 +173,7 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
         for bone in fiche.bones
     ])  # fmt: skip
 
-    pieces = []
-    for piece in build.pieces:
-        middle, size = _box(reduced.pieces[piece.name])
-        pieces.append(
-            f'\ttable.freeze({{ Name = "{piece.name}", MeshId = "{_mesh_id(assets, piece.name)}", '
-            f"Offset = {_vector(middle)}, Size = {_vector(size)}, Glow = {str(piece.glow).lower()}, "
-            f"GlowLevel = {number(fiche.glow_level.get(piece.name, 1.0), 2)} }}),"
-        )
-    declare("PIECES", "{ Creature.Piece }", pieces)
+    declare("PIECES", "{ Creature.Piece }", _pieces(build, reduced, assets))
 
     entries = []
     for clip_name, clip in build.clips.items():
@@ -167,18 +202,21 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
             f"Wider = {number(breath.wider, SHARE)}, Bubble = {number(breath.bubble, STUDS)} }}),"
             for breath_name, breath in build.breaths.items()
         ])  # fmt: skip
+    for mutation, uploaded in (variants or {}).items():
+        # One piece to a line, as the tracks: three mutations would take the file over its 400 lines.
+        pieces, fields = _variant(mutation, *uploaded)
+        declare(f"{mutation.upper()}_PIECES", "{ Creature.Piece }", pieces, packed=True)
+        lines += [f"local {mutation.upper()}: Creature.Variant = table.freeze({{", *fields, "})", ""]
+    if variants:
+        declare("VARIANTS", "{ [string]: Creature.Variant }", [f"\t{each} = {each.upper()}," for each in variants])
 
     lines += [
         f"local {name}: Creature.Creature = table.freeze({{",
         f'\tId = "{fiche.id}",',
         f"\tBody = {_vector(fiche.body)},",
         '\tTextureId = "",',
+        *_far(reduced, assets),
     ]
-    for label, far in ((FAR_SLEEP, reduced.far_sleep), (FAR_STAND, reduced.far_stand)):
-        middle, size = _box(far)
-        lines.append(f'\t{label}MeshId = "{_mesh_id(assets, label)}",')
-        lines.append(f"\t{label}Offset = {_vector(middle)},")
-        lines.append(f"\t{label}Size = {_vector(size)},")
     snout = fiche.points.get("snout", ("", (0.0, 0.0, 0.0)))
     lines += [
         f'\tSnoutBone = "{snout[0]}",',
@@ -187,6 +225,7 @@ def data_module(build: Build, reduced: Reduced, assets: dict) -> str:
         "\tPieces = PIECES,",
         "\tClips = CLIPS,",
         *(_asleep(build, reduced, assets) if build.lying is not None else []),
+        *(["\tVariants = VARIANTS,"] if variants else []),
         "})",
         "",
         f"return {name}",

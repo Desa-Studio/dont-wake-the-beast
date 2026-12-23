@@ -63,13 +63,8 @@ function CreatureLevels.scaleOf(size: string?): number
 	return if size then CreatureView.Sizes[size] or 1 else 1
 end
 
--- Finishes `model`, a drawing just built at its normal size: gives it the scale of `size`, which
--- Model:GetScale() says from then on, and follows its glow until it is destroyed.
-function CreatureLevels.finish(model: Model, size: string?)
-	local scale = CreatureLevels.scaleOf(size)
-	if scale ~= 1 then
-		model:ScaleTo(scale)
-	end
+-- Follows what glows of `model` as it is now, until it is destroyed.
+function CreatureLevels.follow(model: Model)
 	local parts = {}
 	for _, part in model:GetChildren() do
 		if part:IsA("BasePart") and part.Material == Enum.Material.Neon then
@@ -77,15 +72,28 @@ function CreatureLevels.finish(model: Model, size: string?)
 		end
 	end
 	if #parts == 0 then
+		glowing[model] = nil
 		return
+	end
+	if glowing[model] == nil then
+		model.Destroying:Once(function()
+			glowing[model] = nil
+		end)
 	end
 	glowing[model] = parts
 	if detail == "Low" then
 		light(parts)
 	end
-	model.Destroying:Once(function()
-		glowing[model] = nil
-	end)
+end
+
+-- Finishes `model`, a drawing just built at its normal size: gives it the scale of `size`, which
+-- Model:GetScale() says from then on, and follows its glow.
+function CreatureLevels.finish(model: Model, size: string?)
+	local scale = CreatureLevels.scaleOf(size)
+	if scale ~= 1 then
+		model:ScaleTo(scale)
+	end
+	CreatureLevels.follow(model)
 end
 
 -- Whether a drawing `distance` studs from the camera is near, being so already or not (`was`): it
