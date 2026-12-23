@@ -13,6 +13,7 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Looks = require(ReplicatedStorage.Shared.Config.TreadmillLooks)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -31,9 +32,9 @@ type Plot = {
 	phase: number,
 	runner: number?,
 	run: Run?,
-	-- The treadmill whose runner is followed, and how.
+	-- The treadmill whose runner is followed, and what follows it.
 	treadmill: Instance?,
-	watch: RBXScriptConnection?,
+	watch: Packages.Trove,
 }
 
 local TAG = "Plot"
@@ -101,13 +102,6 @@ local function draw(plot: Plot, belt: BasePart, root: Folder)
 	plot.view = view
 end
 
-local function unwatch(plot: Plot)
-	if plot.watch then
-		plot.watch:Disconnect()
-	end
-	plot.treadmill, plot.watch = nil, nil
-end
-
 local function stopRun(plot: Plot)
 	local run = plot.run
 	if run then
@@ -168,9 +162,9 @@ end
 -- not wait for the next look.
 local function watch(plot: Plot, treadmill: Instance)
 	if plot.treadmill ~= treadmill then
-		unwatch(plot)
+		plot.watch:Clean()
 		plot.treadmill = treadmill
-		plot.watch = treadmill:GetAttributeChangedSignal("TrainingUserId"):Connect(function()
+		plot.watch:Connect(treadmill:GetAttributeChangedSignal("TrainingUserId"), function()
 			if plot.view then
 				followRunner(plot, treadmill)
 			end
@@ -241,7 +235,7 @@ local function track(instance: Instance)
 		runner = nil,
 		run = nil,
 		treadmill = nil,
-		watch = nil,
+		watch = connections:Extend(),
 	}
 end
 
@@ -249,7 +243,7 @@ local function untrack(instance: Instance)
 	local plot = if instance:IsA("Model") then plots[instance] else nil
 	if plot then
 		plots[plot.model] = nil
-		unwatch(plot)
+		connections:Remove(plot.watch)
 		drop(plot)
 	end
 end

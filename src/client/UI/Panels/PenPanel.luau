@@ -102,33 +102,36 @@ local function refreshLocked(view: View)
 	end
 end
 
--- Brings the grid in line with the pen, place by place: a card whose place now holds another
--- kind of beast, or none, goes and a new one is built there; the others stay where they are. A
--- choice whose beast left its place is dropped.
+-- Chooses the beast at `index` of the pen. One sale waits at a time: the player does not leave it for
+-- another beast.
+local function choose(view: View, index: number)
+	local choice = view.chosen
+	if choice == nil or not choice.isSold then
+		view.chosen = { index = index, entry = view.cards[index].entry, isSold = false }
+		showChoice(view)
+	end
+end
+
+-- Brings the grid in line with the pen: the card of a beast that stays goes with it to its place, one of
+-- a beast that left goes, and only a new beast has one built. A choice whose beast left its place is
+-- dropped.
 local function refresh(view: View)
 	local economy = view.ctx.EconomyControls
-	local pen, cards = economy.pen(), view.cards
+	local pen, left = economy.pen(), view.cards
 	view.setLoaded(economy.isLoaded("pen"))
-	for index = 1, math.max(#cards, #pen) do
-		local card = cards[index]
-		if card and not PanelWindow.same(card.entry, pen[index]) then
-			card.trove:Destroy()
-			card = nil
-		end
-		local entry = pen[index]
-		if card == nil and entry then
-			card = PenCards.beast(view.grid, index, entry, function(chosen: number)
-				local choice = view.chosen
-				-- One sale waits at a time: the player does not leave it for another beast.
-				if choice == nil or not choice.isSold then
-					view.chosen =
-						{ index = chosen, entry = view.cards[chosen].entry, isSold = false }
-					showChoice(view)
-				end
+	local cards: { PenCards.Card } = {}
+	for index, entry in pen do
+		local card = PanelWindow.takeAlike(left, entry)
+			or PenCards.beast(view.grid, entry, function(chosen: number)
+				choose(view, chosen)
 			end)
-		end
+		card.place(index)
 		cards[index] = card
 	end
+	for _, card in left do
+		card.trove:Destroy()
+	end
+	view.cards = cards
 	local choice = view.chosen
 	if choice and not PanelWindow.same(choice.entry, pen[choice.index]) then
 		view.chosen = nil
@@ -218,7 +221,9 @@ local function follow(view: View, trove: Packages.Trove)
 	local frame = ctx.deps.frame
 	if frame then
 		trove:Connect(frame, function()
+			debug.profilebegin(NAME)
 			expire(view)
+			debug.profileend()
 		end)
 	end
 	trove:Connect(economy.PenChanged, function()

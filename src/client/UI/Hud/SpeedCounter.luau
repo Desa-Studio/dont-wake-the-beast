@@ -53,7 +53,11 @@ function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext
 				training:Add(function()
 					stopPulse()
 				end)
-				training:Connect(frame, show)
+				training:Connect(frame, function()
+					debug.profilebegin(NAME)
+					show()
+					debug.profileend()
+				end)
 			end
 		end
 		show()

@@ -143,10 +143,12 @@ local function followSteps(ctx: ClientContext, trove: Packages.Trove, look: () -
 	if clock and frame then
 		local lastLook = clock()
 		trove:Connect(frame, function()
+			debug.profilebegin(NAME)
 			if clock() - lastLook >= PROGRESS.CheckSeconds then
 				lastLook = clock()
 				look()
 			end
+			debug.profileend()
 		end)
 	end
 end

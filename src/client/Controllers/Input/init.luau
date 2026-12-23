@@ -175,6 +175,7 @@ local function watchArrival()
 	local since = clock()
 	local watch = connections:Extend()
 	watch:Connect(frame, function()
+		debug.profilebegin("Input")
 		local late = clock() - since >= Config.ArrivalSeconds
 		if late and not adopted then
 			Log.warn(
@@ -185,6 +186,7 @@ local function watchArrival()
 		if late or adopted then
 			connections:Remove(watch)
 		end
+		debug.profileend()
 	end)
 end
 

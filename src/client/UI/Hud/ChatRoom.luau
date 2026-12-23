@@ -156,10 +156,12 @@ function ChatRoom.follow(layer: GuiObject, ctx: ClientContext, trove: Packages.T
 	if clock and frame then
 		local lastLook = clock()
 		trove:Connect(frame, function()
+			debug.profilebegin("ChatRoom")
 			if clock() - lastLook >= Theme.Progress.CheckSeconds then
 				lastLook = clock()
 				look()
 			end
+			debug.profileend()
 		end)
 	end
 end

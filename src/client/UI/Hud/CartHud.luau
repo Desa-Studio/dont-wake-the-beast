@@ -303,10 +303,12 @@ function CartHud.build(parent: Instance, ctx: ClientContext): ClientContext.Scre
 	if clock and frame then
 		local lastLook = clock()
 		trove:Connect(frame, function()
+			debug.profilebegin(NAME)
 			if clock() - lastLook >= Theme.Progress.CheckSeconds then
 				lastLook = clock()
 				look()
 			end
+			debug.profileend()
 		end)
 	end
 	look()

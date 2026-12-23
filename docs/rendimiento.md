@@ -85,18 +85,27 @@ no rompieran la jaula. La cámara de la 2 y la 4 está a 30 studs de alto, con l
 | 4 | `Low` | 79 | 85 | 12,7 / 15,4 / 20,0 | 11,8 / 14,5 / 21,6 | 26 |
 
 ¹ Había otro Studio abierto: la comparación de esa fila no vale. ² Un solo fotograma de 2.107 pasó de 33 ms.
-Las llamadas son sin sombras, que son otras 4. «Después» es el código sin los dos últimos recortes de la tabla de más abajo, que solo
-quitan trabajo: no se repitió. Cada fila es una sola corrida.
+Las llamadas son sin sombras, que son otras 4. Cada fila es una sola corrida, y este «después» es de antes de los últimos recortes. **Con el
+código final** se repitieron tres (30 s cada una, sin otro Studio, carga del 50 %, vista de 1438 × 823; llamadas con sombras):
+
+| Escena | Detalle | FPS | Media / p95 / máx. (ms) | `BeastView` / `PenView` | Llamadas |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `High` | 84 | 11,8 / 14,2 / 23,1 | 0,38 / 0,29 | 61 |
+| 2 | `Low` | 93 | 10,8 / 13,0 / 17,1 | 0,16 / 0,17 | 31 |
+| 4 | `High` | 85 | 11,8 / 14,1 / 23,0 | 0,28 / 0,31 | 59 |
+
+**El fotograma más largo no siempre cabe en 33 ms.** En la 4 hubo uno de 58,6: no volvió a salir en 30 s, y no se sabe su causa. En la 5
+hubo 8, el peor de 42. Los que sí tienen causa son los de llenar los paneles del corral, más abajo.
 
 **Qué cuesta cada etiqueta.** Medias por fotograma en ms, de 1.500 a 1.900 fotogramas por escena, antes y después en el mismo
-turno y sin otro Studio abierto (carga del 57 %). Se midieron con un reloj alrededor de cada etiqueta, en una copia del
-juego: mientras captura, el MicroProfiler de Studio encarece las que mueven muchas piezas una a una (`WildBeastView` marca
+turno y sin otro Studio abierto (carga del 57 %). El reloj es `os.clock` alrededor de cada etiqueta, en una copia del juego que hace
+`lune run tools/clocked` (`tests/perf/Clock.luau`), y no el MicroProfiler: mientras captura, el MicroProfiler de Studio encarece las que mueven muchas piezas una a una (`WildBeastView` marca
 0,35 con él y 0,10 sin él), y cada captura guarda solo unos 20 fotogramas.
 
 | Etiqueta | 2 `High` | 4 `High` | 2 `Low` | 4 `Low` | Presupuesto |
 | --- | --- | --- | --- | --- | --- |
 | `BeastView` | 0,48 → **0,33** | 0,48 → **0,32** | 0,14 → 0,16 | 0,14 → 0,16 | 0,3: **no cabe** en `High` |
-| `PenView` | 0,53 → **0,28** | 0,53 → **0,27** | 0,26 → 0,17 | 0,27 → 0,17 | justo |
+| `PenView` | 0,53 → **0,28** | 0,53 → **0,27** | 0,26 → 0,17 | 0,27 → 0,17 | no siempre cabe |
 | `TreadmillView` | — | 0,17 → 0,17 | — | 0,17 → 0,17 | cabe |
 | `WildBeastView` | 0,10 → 0,09 | 0,09 → 0,09 | 0,10 → 0,09 | 0,10 → 0,09 | cabe |
 | `TutorialView` | 0,09 | 0,09 | 0,09 | 0,09 | cabe |
@@ -104,7 +113,7 @@ juego: mientras captura, el MicroProfiler de Studio encarece las que mueven much
 | `Effects` | < 0,01 | 0,01 | < 0,01 | < 0,01 | cabe |
 
 En otros dos turnos el código nuevo dio de 0,30 a 0,38 en `BeastView` y de 0,24 a 0,32 en `PenView`: con ocho corrales llenos a la vista,
-`BeastView` se pasa del presupuesto hasta en 0,08 ms y `PenView` lo roza. En `Low` caben los dos. Las demás etiquetas del cliente
+`BeastView` se pasa del presupuesto hasta en 0,08 ms y `PenView`, hasta en 0,02. En `Low` caben los dos. Las demás etiquetas del cliente
 quedan por debajo de 0,1 ms de media, y las del servidor, por debajo de 0,02. Con el carro lleno, `Carry` marca de 0,12 a 0,16 y
 `CartView` de 0,03 a 0,10, con el MicroProfiler. El peor fotograma de `PenView` en la escena 2 baja de 7,1 a 3,0 ms. Las marcas de peso
 cuestan hasta unos 65 µs cada una con cinco bestias a bordo (medido en R001-T120, no aquí).
@@ -125,11 +134,25 @@ Se quitaron cuatro que no bajaban su medida o costaban demasiado a la vista: mov
 en 45. Este último bajaba `PenView` a 0,16 (con otro Studio abierto), pero los corrales de al lado darían saltos de unos 7 píxeles
 cuatro veces por segundo.
 
+**Los paneles del corral al vender.** Con 30 bestias, vender la primera rehacía hasta 29 tarjetas de `PenPanel`, aunque estuviera cerrado, y
+las 31 filas de `FullPenPrompt`: de 28 a 50 ms y de 36 a 57, un fotograma de 84 a 119 (con otro Studio en marcha). Ahora la tarjeta y la fila
+se van con su bestia a su sitio nuevo y solo se hace lo que es nuevo: 1,4 ms de media cada panel (sin otro Studio). **Sigue sin caber** hacerlos
+enteros: 26 ms `PenPanel` al llegar el corral y 34 `FullPenPrompt` al abrirse, un fotograma de 60. Si en el teléfono se nota, repartir las
+filas en varios fotogramas.
+
+**Los bucles de `UI/`.** Llevan todos su etiqueta. Con cinco bestias a bordo y cinco sueltas delante, de media: `WeightIndicator` 0,02 ms,
+`SleepBar` 0,01 y `PlotLabels` menos de 0,01. `WeightIndicator` trabaja cuatro veces por segundo y en ese fotograma llega a 0,95. Solo se
+vieron dos marcas a la vez: las demás quedaban fuera de la vista o debajo del HUD.
+
 **Memoria (escena 5).** Los diez minutos se apretaron en cinco y medio: diez vueltas de 30 s, abriendo y cerrando los ocho
 paneles en cada una, con el código sin el último recorte. La memoria de los scripts del cliente fue de 8.672 a 8.673 KB entre la
 primera vuelta y la última, con 78.434 instancias en todas. No crece. Las posturas guardadas ocupan 1,2 MB con las tres especies que ya tienen modelo y dejan
 de crecer cuando han salido todas; con las doce serían unos 4,5 MB. El fotograma más largo de cada vuelta, con paneles
 abriéndose, fue de 28 a 42 ms: 8 fotogramas de unos 19.000 pasaron de 33.
+
+**Las que se paran en `Low`.** En un corral propio de 30 bestias con modelo, de 15 a 18 se quedaban paradas a media zancada, porque solo se animan
+12. Ahora ninguna: las que cambian de postura van detrás de las que andan, y la que se queda sin turno pasa de golpe a la suya. Visto en
+Studio.
 
 **Suavidad.** A 30–60 studs, una criatura mueve sus piezas en el 54 % de los fotogramas y ninguna se queda atrás cuando su cuerpo
 anda. Un corral a esa distancia avanza 1,2 píxeles por paso de mediana y 2,1 como mucho (antes, 0,8 y 1,5), en una vista de
@@ -142,13 +165,19 @@ anda. Un corral a esa distancia avanza 1,2 píxeles por paso de mediana y 2,1 co
 3. Andar 30 s por `Meadow`; quedarse 30 s entre los corrales 4 y 5; volver de `Canyon` con el carro lleno. Con ocho jugadores
    si se puede: en Studio los otros siete se fingen.
 4. Menú de Roblox → Settings → `Performance Stats`: apuntar los FPS y el peor tiempo de fotograma de cada tramo.
-5. Consola de desarrollo → Memory: apuntar `LuaHeap` a los 2 y a los 10 minutos, abriendo cada panel una vez por minuto.
-6. Repetir el paso 3 con `Beast effects` en `Low`. Bueno es 30 FPS o más, ningún fotograma de más de 100 ms y memoria plana.
+5. Con el corral lleno (30), abrir `Pen` y vender la primera bestia; después llegar con otra y vender desde `Your pen is full!`. Mirar si
+   el juego se para al vender y al abrirse el aviso.
+6. Mirar desde la plaza los corrales de al lado, a 30–60 studs: el ritmo va por fotogramas, así que a 30 FPS una bestia se anima 15
+   veces por segundo y su corral avanza otras 15. Si van a saltos, subir `EveryFrameStuds` y `PenWalk.CloseStuds`.
+7. Consola de desarrollo → Memory: apuntar `LuaHeap` a los 2 y a los 10 minutos, abriendo cada panel una vez por minuto.
+8. Repetir el paso 3 con `Beast effects` en `Low`. Bueno es 30 FPS o más, ningún fotograma de más de 100 ms y memoria plana.
 
 | Fecha | Versión | Teléfono | Detalle | FPS `Meadow` | FPS corrales | FPS vuelta | Peor fotograma | Luau 2 min | Luau 10 min |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Pendiente | — | Pendiente de elegir (R001-T001) | `High` | — | — | — | — | — | — |
 | Pendiente | — | Pendiente de elegir (R001-T001) | `Low` | — | — | — | — | — | — |
 
-Para repetir lo de Studio: `tests/perf/full-server.luau` en el servidor, esperar un minuto y `docs/rendimiento-medir.luau` en el
-cliente.
+Para repetir lo de Studio: `tests/perf/full-server.luau` en el servidor, esperar un minuto y `tests/perf/measure.luau` en el cliente. Para lo
+que cuesta cada etiqueta, abrir `build/clocked.rbxl`, que hace `lune run tools/clocked`, y en el cliente
+`workspace.ClientClock:Invoke("reset")` y, medio minuto después, `Invoke("read")`: también dice qué etiquetas había en cada fotograma de más
+de 33 ms.
