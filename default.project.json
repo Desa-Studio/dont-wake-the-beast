@@ -5,15 +5,15 @@
 		"Lighting": {
 			"$properties": {
 				"LightingStyle": "Soft",
-				"Technology": "Voxel",
+				"Technology": "ShadowMap",
 				"PrioritizeLightingQuality": false,
 				"GlobalShadows": true,
-				"TimeOfDay": "14:00:00",
+				"TimeOfDay": "14:48:00",
 				"GeographicLatitude": 58,
-				"Brightness": 2.1,
+				"Brightness": 2.6,
 				"ExposureCompensation": 0,
-				"Ambient": [0.45, 0.45, 0.45],
-				"OutdoorAmbient": [0.52, 0.52, 0.5],
+				"Ambient": [ 0.4, 0.41, 0.45 ],
+				"OutdoorAmbient": [ 0.46, 0.48, 0.52 ],
 				"ColorShift_Top": [0.04, 0.02, 0],
 				"EnvironmentDiffuseScale": 0.15,
 				"EnvironmentSpecularScale": 0.2
@@ -23,9 +23,9 @@
 				"$properties": {
 					"Color": [0.84, 0.93, 0.99],
 					"Decay": [0.84, 0.93, 0.99],
-					"Density": 0.2,
-					"Offset": 0.3,
-					"Haze": 0.35,
+					"Density": 0.24,
+					"Offset": 0,
+					"Haze": 1.6,
 					"Glare": 0,
 					"StartDistance": { "Float32": 100 }
 				}

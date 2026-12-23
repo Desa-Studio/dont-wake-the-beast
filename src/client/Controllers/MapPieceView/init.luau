@@ -25,6 +25,8 @@ local MOST_WAIT = 10
 -- How many times a mesh is asked for, and how long after a failure, in seconds: each wait is longer.
 local TRIES = 4
 local RETRY_SECONDS = 3
+-- What is no taller than this, in studs, is ground.
+local FLAT = 2
 local WHITE = Color3.new(1, 1, 1)
 -- What glows is neon in the colours of its mesh, dimmed: at full it burns to white.
 local GLOW_COLOR = Color3.new(0.78, 0.78, 0.78)
@@ -76,8 +78,9 @@ local function bodyOf(piece: MapPiece, make: (string) -> BasePart): BasePart
 	elseif body:IsA("MeshPart") then
 		body.TextureID = piece.TextureId
 	end
-	-- There are hundreds of what grows in the fields: its shadows would cost a phone dearly.
-	body.CastShadow = piece.Room == 0
+	-- There are hundreds of what grows in the fields: its shadows would cost a phone dearly. That of the
+	-- ground would fall on nothing.
+	body.CastShadow = piece.Room == 0 and piece.Size.Y > FLAT
 	return body
 end
 

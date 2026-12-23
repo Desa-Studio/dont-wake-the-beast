@@ -1,6 +1,6 @@
 {
  "models": [
-  "82311385465444",
+  "134867692624593",
   "137692652384548"
  ],
  "texture": "rbxassetid://83717475543933",
@@ -11,10 +11,10 @@
   "FrostRock6": "rbxassetid://130661926146644",
   "FrostRock8": "rbxassetid://136071633049177",
   "FrostRock9": "rbxassetid://120775859702537",
-  "VolcanoRock10": "rbxassetid://77626201145685",
-  "VolcanoRock12": "rbxassetid://107427184573951",
-  "VolcanoRock6": "rbxassetid://90153243771123",
-  "VolcanoRock8": "rbxassetid://100020784812305",
-  "VolcanoRock9": "rbxassetid://90860350021006"
+  "VolcanoRock10": "rbxassetid://134081729999969",
+  "VolcanoRock12": "rbxassetid://72546746536711",
+  "VolcanoRock6": "rbxassetid://82099426965420",
+  "VolcanoRock8": "rbxassetid://137208910742845",
+  "VolcanoRock9": "rbxassetid://92104873811644"
  }
 }

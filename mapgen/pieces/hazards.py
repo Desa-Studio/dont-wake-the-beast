@@ -9,9 +9,9 @@ from ..piece import Piece
 from . import canyon, swamp
 
 SIZES = (6, 8, 9, 10, 12)
-# Slate under a cap of snow, and rust with a line of ember.
+# Slate under a cap of snow, and basalt with a line of ember.
 FROST = ("#566685", "#e6f0fb", "#434f6b", "#8496b8")
-VOLCANO = ("#8c4d38", "#a9644a", "#6b382a", "#dc8a48")
+VOLCANO = ("#40353f", "#8f7c8a", "#2a222c", "#ff8b3d")
 ASH = ("#4c3b40", "#5f4a4e", "#96604c", "#d98a5a")
 
 PIECES = (

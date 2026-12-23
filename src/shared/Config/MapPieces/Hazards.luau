@@ -83,7 +83,7 @@ local Hazards: { [string]: MapPiece.MapPiece } = {
 		Quiet = false,
 	},
 	VolcanoRock10 = {
-		MeshId = "rbxassetid://77626201145685",
+		MeshId = "rbxassetid://134081729999969",
 		Size = Vector3.new(10, 8, 10),
 		Offset = Vector3.new(0, 4, 0),
 		GlowMeshId = "",
@@ -96,7 +96,7 @@ local Hazards: { [string]: MapPiece.MapPiece } = {
 		Quiet = false,
 	},
 	VolcanoRock12 = {
-		MeshId = "rbxassetid://107427184573951",
+		MeshId = "rbxassetid://72546746536711",
 		Size = Vector3.new(12, 8, 12),
 		Offset = Vector3.new(0, 4, 0),
 		GlowMeshId = "",
@@ -109,7 +109,7 @@ local Hazards: { [string]: MapPiece.MapPiece } = {
 		Quiet = false,
 	},
 	VolcanoRock6 = {
-		MeshId = "rbxassetid://90153243771123",
+		MeshId = "rbxassetid://82099426965420",
 		Size = Vector3.new(6, 8, 6),
 		Offset = Vector3.new(0, 4, 0),
 		GlowMeshId = "",
@@ -122,7 +122,7 @@ local Hazards: { [string]: MapPiece.MapPiece } = {
 		Quiet = false,
 	},
 	VolcanoRock8 = {
-		MeshId = "rbxassetid://100020784812305",
+		MeshId = "rbxassetid://137208910742845",
 		Size = Vector3.new(8, 8, 8),
 		Offset = Vector3.new(0, 4, 0),
 		GlowMeshId = "",
@@ -135,7 +135,7 @@ local Hazards: { [string]: MapPiece.MapPiece } = {
 		Quiet = false,
 	},
 	VolcanoRock9 = {
-		MeshId = "rbxassetid://90860350021006",
+		MeshId = "rbxassetid://92104873811644",
 		Size = Vector3.new(9, 8, 9),
 		Offset = Vector3.new(0.5, 4, 0.5),
 		GlowMeshId = "",

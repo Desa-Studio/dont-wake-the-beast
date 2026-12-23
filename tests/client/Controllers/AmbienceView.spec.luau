@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
 local afterEach = JestGlobals.afterEach
@@ -19,18 +20,20 @@ local jest = JestGlobals.jest
 local BRIGHTNESS = 2.1
 local harness: ClientHarness.Harness
 local air: Atmosphere
+local ctx: ClientContext.ClientContext
 
 beforeEach(function()
 	jest.resetModules()
 	Lighting:ClearAllChildren()
 	Lighting.Brightness = BRIGHTNESS
+	Lighting.GlobalShadows = true
 	air = Instance.new("Atmosphere")
 	air.Haze = 0.6
 	air.Parent = Lighting
 	harness = ClientHarness.new()
 	harness.lighting = Lighting
 	harness.ownPosition = Vector3.new(0, 3, 0)
-	ClientHarness.boot(harness)
+	ctx = ClientHarness.boot(harness)
 end)
 
 afterEach(function()
@@ -75,6 +78,13 @@ describe("AmbienceView", function()
 		wait(Ambience.Seconds + 0.5)
 		expect(Lighting.Brightness).toBeCloseTo(BRIGHTNESS, 5)
 		expect(air.Haze).toBeCloseTo(0.6, 5)
+	end)
+
+	it("has no shadows with the effects at their lowest, and has them again after", function()
+		ctx.AmbienceView.setDetail("Low")
+		expect(Lighting.GlobalShadows).toBe(false)
+		ctx.AmbienceView.setDetail("High")
+		expect(Lighting.GlobalShadows).toBe(true)
 	end)
 
 	it("keeps the light it has while there is no character", function()

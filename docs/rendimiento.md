@@ -76,5 +76,10 @@ Medido el 2026-12-23 en Studio (PC, un jugador, ventana de 1436 × 821) con `Sta
 | Swamp, Canyon y Frost, en dos puntos de cada una | de 130.827 a 215.915 | de 53 a 67 |
 | Volcano, en dos puntos | 101.821 y 50.841 | 59 y 43 |
 
-Se midió con un alcance de 12 veces el tamaño de cada pieza; después subió a 15 para que no faltaran los
+Se midió con un alcance de 12 veces el tamaño de cada pieza; después subió a 13 para que no faltaran los
 cactus de los muros de Canyon.
+
+Con sombras (D56) el fotograma medio en ese PC pasa de unos 12,5 a unos 19 ms. Con la calidad gráfica en 4 y la
+pantalla de un teléfono, en el simulador de Studio, Roblox no dibuja ninguna sombra: el fotograma queda entre 12 y
+19 ms y los triángulos, entre 57.000 y 357.000 con un alcance de 15; por ese pico el alcance se quedó en 13. El
+simulador imita la pantalla y la calidad, no el procesador del teléfono: M08 sigue sin medir.

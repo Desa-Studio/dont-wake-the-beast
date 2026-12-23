@@ -9,7 +9,7 @@ local ReachRules = {}
 
 -- How many times its own size away a piece is still seen, and the least that is, in studs: with every
 -- effect on and with the effects at their lowest.
-local HIGH = { sizes = 15, least = 190 }
+local HIGH = { sizes = 13, least = 170 }
 local LOW = { sizes = 7, least = 110 }
 -- One that shows goes on showing this much farther, or it would come and go at the edge.
 local HOLD = 1.12

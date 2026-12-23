@@ -3,6 +3,12 @@
 -- a controller of each.
 local Creature = require(script.Parent.Creature)
 
+-- What AmbienceView shows its peers.
+export type Ambience = {
+	-- With "Low" nothing casts a shadow, the dearest of the light (decision D98 of spec 001).
+	read setDetail: (detail: Creature.Detail) -> (),
+}
+
 export type Scenery = {
 	-- How much of the scenery moves from now on: nothing at its lowest (decision D98 of spec 001).
 	read setDetail: (detail: Creature.Detail) -> (),

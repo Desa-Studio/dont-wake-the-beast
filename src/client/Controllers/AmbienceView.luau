@@ -9,6 +9,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Ambience)
 local AmbienceRules = require(ReplicatedStorage.Shared.Rules.AmbienceRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 
 type ClientContext = ClientContext.ClientContext
 type Light = Config.Ambience
@@ -131,6 +132,13 @@ function AmbienceView.start()
 	home, target = light, light
 	show(light)
 	connections:Connect(frame, step)
+end
+
+-- With "Low" nothing casts a shadow.
+function AmbienceView.setDetail(detail: Creature.Detail)
+	if lighting then
+		lighting.GlobalShadows = detail ~= "Low"
+	end
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

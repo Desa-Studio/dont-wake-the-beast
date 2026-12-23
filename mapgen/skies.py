@@ -20,9 +20,9 @@ HIGH, WIDE = 15.0, 64
 SKIES = {
     "day": ("#d6eefc", "#86c4f4", "#4a92e4", "#ffffff", "#e2eefa", 0.17),
     "swamp": ("#b4dcb8", "#74ab9c", "#3a7078", "#a5d0b4", "#8dbca6", 0.15),
-    "canyon": ("#ffdca6", "#e3bd9f", "#7699d2", "#fff0d2", "#f6d3a6", 0.13),
+    "canyon": ("#dcb48c", "#969cbc", "#5a7cc0", "#fff4e4", "#e8d2c0", 0.09),
     "frost": ("#d5dafc", "#8fa6ea", "#33559f", "#eef2ff", "#cdd8fb", 0.14),
-    "volcano": ("#ffbd92", "#cf7f86", "#5d437f", "#8a5664", "#74485c", 0.2),
+    "volcano": ("#fab288", "#a06ea0", "#54428c", "#7c587e", "#6a4a72", 0.1),
 }
 
 

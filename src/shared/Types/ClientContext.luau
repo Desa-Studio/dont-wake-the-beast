@@ -319,7 +319,7 @@ export type CartViewController = ClientModule & WorldViews.CartShow
 -- The voxel map (spec 003): what makes its pieces, draws the fixed ones, lights and moves it.
 export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
-export type AmbienceViewController = ClientModule
+export type AmbienceViewController = ClientModule & WorldViews.Ambience
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
