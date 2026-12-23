@@ -17,13 +17,13 @@ spec; 5) luz, gigantes que respiran y rendimiento (S6). Si algo se atasca tras 3
 
 | Hito | Estado | Evidencia |
 |---|---|---|
-| S2 · Base | en curso | piezas subidas; falta dibujarlas en el juego |
-| S3 · Meadow | pendiente | |
-| S4 · Swamp | pendiente | |
-| S5 · Canyon | pendiente | |
-| S7 · Frost y Volcano | pendiente | |
-| UI/UX | pendiente | |
-| S6 · Luz, vida y rendimiento | pendiente | |
+| S2 · Base | en el juego | capturas junto al concepto en [jugado/](jugado/) |
+| S3 · Meadow | en el juego, recorrida ida y vuelta | igual |
+| S4 · Swamp | en el juego, recorrida ida y vuelta | igual |
+| S5 · Canyon | en el juego, recorrida ida y vuelta | 1.200 studs de ida y otros tantos de vuelta en 164 s, con un roce contra una roca-obstáculo |
+| S7 · Frost y Volcano | en el juego, recorridas ida y vuelta | 109 s, con dos roces contra rocas-obstáculo |
+| UI/UX | Biomas, hecho aquí; el resto lo lleva la otra sesión | ver el reparto |
+| S6 · Luz, vida y rendimiento | luz, cielos, gigantes, partículas y auroras hechos; falta medir | |
 
 **Último push:** ninguno.
 
@@ -32,17 +32,28 @@ spec; 5) luz, gigantes que respiran y rendimiento (S6). Si algo se atasca tras 3
 | Conjunto | Modelos | Identificadores de malla |
 |---|---|---|
 | `base` | `100334954245582`, `124427201328522`, `128380845218908` | [assets.json](../../mapgen/approved/base/assets.json) |
+| `meadow` | `107915890128749`, `74103541315822` | [assets.json](../../mapgen/approved/meadow/assets.json) |
+| `swamp` | `130381532427086`, `117446787814100`, `110076845496274` | [assets.json](../../mapgen/approved/swamp/assets.json) |
+| `canyon` | `137278182796433`, `89896414711318`, `104566984529426` | [assets.json](../../mapgen/approved/canyon/assets.json) |
+| `frost` | `73691845798076`, `81612434017925`, `124346260402734` | [assets.json](../../mapgen/approved/frost/assets.json) |
+| `volcano` | `83706035019063`, `75804466260857`, `119559594952756` | [assets.json](../../mapgen/approved/volcano/assets.json) |
+| `hazards` | `82311385465444`, `137692652384548` | [assets.json](../../mapgen/approved/hazards/assets.json) |
+
+Cielos (lado, arriba, abajo): en `src/shared/Config/Ambience.luau`. Vistas de las etapas para el panel de biomas: en
+`src/client/UI/ThemeBiomes.luau`. La de Canyon quedó «en revisión» de Roblox al subirla.
 
 ## Fallos y pendientes
 
-Ninguno todavía.
+- `Arrivals.spec` y `TutorialHint.spec` fallan a veces en la puerta completa y pasan solas: las lleva la otra sesión.
+- La suite completa roza su tope de 300 s con cinco etapas.
 
 ## Siguiente
 
-R003-T011 y T012: el cliente dibuja las piezas y el servidor las hace sólidas.
+Puerta completa en verde, push, láminas junto al concepto y medir el rendimiento.
 
 ## Reparto con la otra sesión
 
 La sesión del worktree `noche` ya construye la interfaz (colección, ajustes, mando, HUD, avisos, tutorial, corral, tienda
 y biomas) en `src/client/UI/`. Para que dos no escriban los mismos archivos, esta sesión juega y captura cada pantalla
-y le pasa los problemas; ella los corrige en su rama. Las pruebas se turnan: `bash .superpowers/turno.sh <comando>`.
+y le pasa los problemas; ella los corrige en su rama. Acordado a las 00:50: esta sesión lleva solo el panel de
+biomas; ventanas, tema, corral, mejoras, renacimiento, colección, ajustes, tienda y HUD son suyos. Las pruebas se turnan: `bash .superpowers/turno.sh <comando>`.
