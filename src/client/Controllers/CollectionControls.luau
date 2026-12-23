@@ -1,16 +1,17 @@
 --!strict
 -- CollectionControls: what the collection panel reads and asks for: the species and mutations the
 -- player delivered and the reward of each biome (decision D95). It reads the state key `collection`,
--- checks its shape, and turns a claim into a request. One claim waits at a time: a double tap sends
--- one.
+-- checks its shape, and turns a claim into a request (Infra/Requests). One claim waits at a time.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Rewards = require(ReplicatedStorage.Shared.Config.Collection).Rewards
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Collection = require(ReplicatedStorage.Shared.Types.Collection)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ClientContext = ClientContext.ClientContext
@@ -33,7 +34,7 @@ CollectionControls.name = "CollectionControls"
 
 -- Fires when the collection of the player changed, or the claim that waits.
 CollectionControls.Changed = changed
--- Fires with the biome and the coins its reward paid.
+-- Fires with the biome and the coins its reward paid, once for each biome.
 CollectionControls.Claimed = claimed
 -- Fires with the code of the server's refusal of a claim.
 CollectionControls.Refused = refused
@@ -42,7 +43,11 @@ local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local current: Collection.CollectionView? = nil
-local waiting: string? = nil
+-- What the player asked for, by biome, and the biome of the last claim.
+local requests: Requests.Requests
+local asked: string? = nil
+-- The biomes whose reward this client heard was paid.
+local paid: { [string]: boolean } = {}
 
 -- Reads a table of names and yes or no that crossed the wire, or returns nil when it is not one.
 local function flagsOf(value: unknown): { [string]: boolean }?
@@ -83,14 +88,6 @@ local function viewOf(value: unknown): Collection.CollectionView?
 	return table.freeze({ obtained = obtained, claimed = rewards })
 end
 
--- Lets go of the claim that waits once the state shows its reward collected.
-local function settle()
-	local biome = waiting
-	if biome and CollectionControls.view().claimed[biome] then
-		waiting = nil
-	end
-end
-
 local function onCollection(value: unknown)
 	local view = viewOf(value)
 	if value ~= nil and view == nil then
@@ -98,13 +95,13 @@ local function onCollection(value: unknown)
 		return
 	end
 	current = view
-	settle()
 	changed:Fire()
 end
 
 -- Stores dependencies. Must not yield.
 function CollectionControls.init(context: ClientContext)
 	ctx = context
+	requests = Requests.new(context, changed, refused)
 end
 
 -- Follows the state key `collection`, starting from what already arrived.
@@ -123,35 +120,46 @@ function CollectionControls.view(): Collection.CollectionView
 	return current or EMPTY
 end
 
--- The biome whose claim waits, or nil.
+-- The biome whose claim waits, or nil. The answer and the state that shows the reward collected come
+-- apart, in any order: a paid claim waits for the state.
 function CollectionControls.claiming(): string?
-	return waiting
+	local biome = asked
+	if biome == nil or CollectionControls.view().claimed[biome] then
+		return nil
+	end
+	return if paid[biome] or requests:isWaiting(biome) then biome else nil
 end
 
--- Asks the server for the reward of `biome`, unless another claim still waits. Its answer and the
--- state that shows the reward collected come apart, in any order: a paid claim waits for the state.
+-- What the server answered to a claim of `biome`. A reward that was paid is told also when the answer
+-- comes late, and once: the player may have asked again meanwhile.
+local function onAnswer(biome: string, result: Context.ActionResult, isLate: boolean)
+	if result.ok then
+		if not paid[biome] then
+			paid[biome] = true
+			local coins = result.value
+			claimed:Fire(biome, if type(coins) == "number" then coins else Rewards[biome] or 0)
+		end
+	elseif not isLate and not CollectionControls.view().claimed[biome] then
+		-- The state may have shown this one paid first.
+		refused:Fire(result.code)
+	end
+end
+
+-- Asks the server for the reward of `biome`, unless another claim still waits. A repeat is the same
+-- request for the server, which pays once.
 function CollectionControls.claim(biome: string)
-	if waiting then
+	if CollectionControls.claiming() then
 		return
 	end
-	waiting = biome
-	changed:Fire()
-	task.spawn(function()
-		local result = ctx.NetClient.request("ClaimCollectionReward", { biome = biome })
-		if not result.ok then
-			-- The state may have shown this one paid first, and another claim may wait since.
-			if waiting == biome then
-				waiting = nil
-				changed:Fire()
-			end
-			if not CollectionControls.view().claimed[biome] then
-				refused:Fire(result.code)
-			end
-			return
-		end
-		local coins = result.value
-		claimed:Fire(biome, if type(coins) == "number" then coins else Rewards[biome] or 0)
-	end)
+	asked = biome
+	requests:ask(biome, {
+		action = "ClaimCollectionReward",
+		args = { biome = biome },
+		about = biome,
+		onAnswer = function(result: Context.ActionResult, isLate: boolean)
+			onAnswer(biome, result, isLate)
+		end,
+	})
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

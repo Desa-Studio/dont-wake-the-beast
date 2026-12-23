@@ -213,9 +213,15 @@ local function buildView(body: Frame, ctx: ClientContext, trove: Packages.Trove)
 	local page = Layers.frame("Page", content)
 	local row, rowLayout, scale, footerHolder = buildPage(page)
 	local view: View
+	local claim = PanelWindow.once(ctx.deps.clock or os.clock, function()
+		ctx.CollectionControls.claim(view.tab)
+	end)
 	local function onAction(action: CollectionFooter.Action)
 		if action == "claim" then
-			ctx.CollectionControls.claim(view.tab)
+			claim()
+		elseif action == "catch" then
+			-- What is missing is out there.
+			ctx.PanelControls.close()
 		elseif action == "biomes" then
 			ctx.PanelControls.open("Biomes")
 		end

@@ -4,8 +4,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local Biome = require(ReplicatedStorage.Shared.Types.Biome)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
 
@@ -46,6 +48,26 @@ local function has(
 		local Panels = StarterPlayer.StarterPlayerScripts.Client.UI.Panels
 		require(Panels.CollectionPanel).turnTo(tab)
 	end
+end
+
+-- A seed of a player who asks for the reward of Meadow, and `answer` is what the server says.
+local function asks(answer: ClientHarness.Answer): (harness: Harness) -> ()
+	return function(harness: Harness)
+		has("Meadow", { Meadow = 4 }, {}, { "Meadow" })(harness)
+		harness.answers.ClaimCollectionReward = answer
+		local Controllers = StarterPlayer.StarterPlayerScripts.Client.Controllers
+		require(Controllers.CollectionControls).claim("Meadow")
+	end
+end
+
+-- A seed of a player with every Legendary beast, whose rates are the longest of the panel.
+local function hasLegends(harness: Harness)
+	local obtained = {}
+	for _, species in Legendary.Species do
+		obtained[species.id] = { Normal = true, Shadow = true }
+	end
+	has("Legendary", {}, {}, { "Meadow" })(harness)
+	Steps.push(harness, { collection = { obtained = obtained, claimed = {} } })
 end
 
 local FIRST: { string } = { "Meadow" }
@@ -112,6 +134,32 @@ local COLLECTION: { Steps.State } = {
 		panel = "Index",
 		shows = { "canyon_legendaryCard", NEVER, "ProgressBar" },
 		hides = { "RewardButton", "Claimed" },
+	},
+	{
+		name = "Index.Legends",
+		seed = hasLegends,
+		panel = "Index",
+		shows = { "canyon_legendaryCard", HAD, "Rate" },
+		hides = { NEVER, "RewardButton" },
+	},
+	{
+		name = "Index.Claiming",
+		seed = asks(function(): unknown
+			-- The server never answers.
+			return coroutine.yield()
+		end),
+		panel = "Index",
+		shows = { "meadow_epicCard", "RewardButton" },
+		hides = { "Claimed" },
+	},
+	{
+		name = "Index.Refused",
+		seed = asks(function(): unknown
+			return Result.fail("not_ready")
+		end),
+		panel = "Index",
+		shows = { "meadow_epicCard", "RewardButton", "Toast" },
+		hides = { "Claimed" },
 	},
 }
 table.freeze(COLLECTION)

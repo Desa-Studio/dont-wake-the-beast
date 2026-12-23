@@ -1,6 +1,7 @@
 --!strict
 -- Panels: the texts of the panels: the names of those the player opens from the HUD or from More, and
--- what those of the pen say. A `%s` or a `%d` is where a number goes. The rest come with R001-T122.
+-- what those of the pen and the shop say. A `%s` or a `%d` is where a number or a name goes. Those of
+-- the collection and the settings have files of their own.
 
 -- What an upgrade gives: `Text` around the amount, and how the amount is written.
 export type Effect = { read Text: string, read Value: string }
@@ -17,6 +18,19 @@ for _, effect in Effects do
 	table.freeze(effect)
 end
 table.freeze(Effects)
+
+-- The name of each group of the shop, by its key.
+local ShopGroups: { [string]: string } =
+	{ Speed = "Speed", Passes = "Passes", Coins = "Coins", Helpers = "Helpers" }
+table.freeze(ShopGroups)
+
+-- What the player reads when they get something they paid for, by its key, where "is yours!" would be
+-- odd: it is used at once.
+local Used: { [string]: string } = {
+	CalmRefill = "Your Calm is full!",
+	InstantRepair = "Your cart is good as new!",
+}
+table.freeze(Used)
 
 return table.freeze({
 	Biomes = "Biomes",
@@ -57,6 +71,39 @@ return table.freeze({
 		-- An amount now and with the next level.
 		Change = "%s → %s",
 		Effects = Effects,
+	}),
+	Shop = table.freeze({
+		Title = "Shop",
+		Groups = ShopGroups,
+		-- The button of a row: nothing to buy yet, what waits, what the player has and what is sold.
+		Soon = "Coming soon",
+		Opening = "Opening…",
+		Confirming = "Confirming…",
+		Owned = "Owned",
+		Active = "Active",
+		Test = "TEST",
+		Buy = "Buy",
+		StepFirst = "Get x%d first",
+		NeedsCart = "Needs a cart",
+		-- Under what a row does.
+		ConfirmingNote = "Roblox is checking. Hang on!",
+		-- The prompt of Roblox always shows the price.
+		LateNote = "Tap Buy to see the price!",
+		-- At the right of the name of a group.
+		SoonNote = "Opening soon!",
+		CoinsNote = "Coins reset when you rebirth.",
+		SavedNote = "Second Chance saved: %d",
+		Pack = "+%s coins",
+		-- What the player got. `Unknown` is what this client has no name for.
+		Unknown = "Your purchase",
+		Got = "%s is yours!",
+		Used = Used,
+		PassOn = "%s is on!",
+		Paid = "+%s coins!",
+		Unused = "Nothing to use it on, so you got %s coins!",
+		Saved = "Second Chance saved for your next escape!",
+		Rescued = "Saved! Your beast is asleep again.",
+		Waiting = "%s is waiting! Get the step before it.",
 	}),
 	Rebirth = table.freeze({
 		Title = "Rebirth",

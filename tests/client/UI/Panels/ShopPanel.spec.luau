@@ -92,14 +92,6 @@ local function keys(): { string }
 end
 
 describe("ShopPanel before anything is for sale", function()
-	it("says Loading until the shop arrives", function()
-		for _, key in keys() do
-			expect(Probe.buttonText(row(key), "BuyButton")).toBe("Loading…")
-			expect(Probe.isEnabled(row(key), "BuyButton")).toBe(false)
-		end
-		expect(Probe.shows(screen.instance, "Coming soon")).toBe(false)
-	end)
-
 	it("shows Coming soon and no action while nothing is for sale", function()
 		ShopSteps.push(harness, {})
 
@@ -231,6 +223,8 @@ describe("ShopPanel messages", function()
 		local notices: { { key: string, outcome: string, coins: number? } } = {
 			{ key = "SpeedX2", outcome = "granted" },
 			{ key = "CoinsSmall", outcome = "granted", coins = 7500 },
+			{ key = "CalmRefill", outcome = "granted" },
+			{ key = "InstantRepair", outcome = "granted" },
 			{ key = "CalmRefill", outcome = "coins", coins = 400 },
 			{ key = "SecondChance", outcome = "saved" },
 			{ key = "SecondChance", outcome = "rescued" },
@@ -250,6 +244,9 @@ describe("ShopPanel messages", function()
 		expect(show.mock.calls).toEqual({
 			{ "x2 Speed is yours!", "good" },
 			{ "+7,500 coins!", "good" },
+			-- What is used at once is not the player's to keep.
+			{ "Your Calm is full!", "good" },
+			{ "Your cart is good as new!", "good" },
 			{ "Nothing to use it on, so you got 400 coins!", "good" },
 			{ "Second Chance saved for your next escape!", "good" },
 			{ "Saved! Your beast is asleep again.", "good" },

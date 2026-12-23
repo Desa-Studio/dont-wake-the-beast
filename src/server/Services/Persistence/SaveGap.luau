@@ -63,21 +63,26 @@ function SaveGap.due(now: number): { Session }
 	return due
 end
 
+-- Notes that the save of `session` threw at `now` because of `failure`: it is counted, and made again
+-- when another gap ends, because what it was asked for is not saved yet.
+function SaveGap.failed(session: Session, now: number, failure: unknown)
+	Log.count(SCOPE, "save_failed")
+	Log.warn(SCOPE, `the save of user {session.userId} failed: {tostring(failure)}`)
+	if session.state == "ready" then
+		lastSaves[session] = now
+		SaveGap.defer(session)
+	end
+end
+
 -- Makes with `save` each pending save whose gap ended at `now`: the loop of Persistence. Each one
--- runs on its own: one that throws is counted, the others still go, and it is made again when
--- another gap ends, because what it was asked for is not saved yet.
+-- runs on its own: the others still go when one throws.
 function SaveGap.flush(now: number, save: (session: Session) -> boolean)
 	debug.profilebegin(SCOPE)
 	for _, session in SaveGap.due(now) do
 		local ok, saved = pcall(save, session)
 		if not ok then
-			Log.warn(SCOPE, `the save of user {session.userId} failed: {tostring(saved)}`)
-			if session.state == "ready" then
-				lastSaves[session] = now
-				SaveGap.defer(session)
-			end
-		end
-		if not (ok and saved) then
+			SaveGap.failed(session, now, saved)
+		elseif not saved then
 			Log.count(SCOPE, "save_failed")
 		end
 	end
