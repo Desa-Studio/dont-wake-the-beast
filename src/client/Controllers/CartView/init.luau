@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
+local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Theme = require(script.Parent.Parent.UI.Theme)
@@ -194,6 +195,18 @@ local function untrack(instance: Instance)
 		undraw(cart)
 		cart.trove:Destroy()
 	end
+end
+
+-- Returns a drawing of cart `index`, empty and still, with its wheels on `ground`; nil for a cart that
+-- does not exist. The caller owns it.
+function CartView.display(index: number, ground: CFrame): Model?
+	local look, cart = CartLooks.Looks[index], CartsConfig.Carts[index]
+	if look == nil or cart == nil then
+		return nil
+	end
+	local drawing = CartBlocks.build(look, cart.Slots, `Cart{index}`)
+	CartBlocks.place(drawing, ground * CFrame.new(0, look.Size.Y / 2, 0), 0)
+	return drawing.model
 end
 
 -- Stores dependencies and creates state. Must not yield.

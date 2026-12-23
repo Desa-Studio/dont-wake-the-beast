@@ -115,7 +115,7 @@ describe("GateView beside BiomeView", function()
 		for _, gate in { swamp, canyon } do
 			local strip = assert(gate.Parent, "expected the gate in its biome")
 			CollectionService:AddTag(strip, "Biome")
-			strip:SetAttribute("Built", true)
+			strip:SetAttribute("Built", #strip:GetChildren())
 		end
 		task.wait()
 		pass(1 / 60)

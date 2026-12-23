@@ -6,7 +6,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
-local DecorRules = require(ReplicatedStorage.Shared.Rules.DecorRules)
+local BlockParts = require(ReplicatedStorage.Shared.Infra.BlockParts)
 
 -- One thing planted in a strip: where, how much room it takes, its parts as they are made and how
 -- many beasts lie on it.
@@ -32,7 +32,7 @@ local function reachOf(model: Model): number
 	if type(species) ~= "string" or look == nil then
 		return PLAIN_REACH
 	end
-	local reach = reaches[species] or DecorRules.footprint(look.Blocks)
+	local reach = reaches[species] or BlockParts.footprint(look.Blocks)
 	reaches[species] = reach
 	return reach
 end

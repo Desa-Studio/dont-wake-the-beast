@@ -1,15 +1,16 @@
 --!strict
--- BiomeView: dresses each biome the server tags `Biome` once it is `Built`: the tones of its ground,
--- what grows in its strip, what stands past its walls and the skin of its rocks and its mud
--- (R001-T069, Config/BiomeLooks). It is only to be seen, so it lives on the client: nothing here
--- collides, is replicated or can change a rule. The parts are made a slice of each frame, so a phone
--- keeps its pace while the world fills up; after that, what a beast lies on is hidden (Clearing).
+-- BiomeView: dresses each biome the server tags `Biome` once it is `Built` and every part of it is
+-- here: the pieces of the map over its rocks and its mud, the rims of its potholes and what grows in its
+-- field (Config/BiomeLooks and Config/Landmarks; spec 003 and R001-T069). It is only to be seen, so it
+-- lives on the client: nothing here collides, is replicated or can change a rule. It is made a slice of
+-- each frame, so a phone keeps its pace while the world fills up; after that, what a beast lies on is
+-- hidden (Clearing).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
-local BlockParts = require(ReplicatedStorage.Shared.Infra.BlockParts)
+local World = require(ReplicatedStorage.Shared.Config.World)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Clearing = require(script.Clearing)
 local Plan = require(script.Plan)
@@ -17,12 +18,13 @@ local Plan = require(script.Plan)
 type ClientContext = ClientContext.ClientContext
 
 -- A biome that is dressed or waiting to be: where its parts go, what to make and how far that went.
-type Entry = { view: Model, made: Plan.Made, nextJob: number, nextStep: number }
+type Entry = { view: Model, made: Plan.Made, late: { Plan.Job } }
 
 local TAG = "Biome"
 local BUILT = "Built"
 local FOLDER_NAME = "BiomeViews"
--- How long one frame may spend planning the biomes and making their parts.
+local RIM = "Rim"
+-- How long one frame may spend making parts.
 local SLICE_SECONDS = 0.002
 -- How often it looks at where the beasts lie.
 local CHECK_SECONDS = 0.5
@@ -39,37 +41,74 @@ local sinceCheck = 0
 -- The biomes that are dressed or waiting to be, each with what goes with it.
 local dressed: { [Model]: Entry } = {}
 
--- Makes the part of `job` in `view`.
-local function make(job: Plan.Job, view: Model)
-	local part = BlockParts.make(job.block, Enum.Material.SmoothPlastic, job.scale)
-	part.CFrame = job.at * part.CFrame
-	part.CastShadow = false
-	part.Parent = view
-	if job.thing then
-		Clearing.grow(job.thing, part)
+-- Makes the piece of `job` in `view`; nothing, and the server's part stays in sight, when its mesh is
+-- not there. Returns whether the job is done: not while the mesh is still on its way.
+local function makePiece(job: Plan.Job, view: Model): boolean
+	local model = ctx.MapPieceView.make(job.piece)
+	if model == nil then
+		return not ctx.MapPieceView.isComing(job.piece)
 	end
-	local covered = job.covers
-	if covered then
-		-- The server's part goes on being there; this client shows its dressing instead.
-		covered.LocalTransparencyModifier = 1
+	for _, part in model:GetChildren() do
+		if part:IsA("BasePart") then
+			local fit = job.fit or Vector3.one
+			part.Size *= fit
+			part.CFrame = job.at * CFrame.new(part.Position * fit)
+			if job.thing then
+				Clearing.grow(job.thing, part)
+			end
+		end
 	end
+	model.WorldPivot = job.at
+	model.Parent = view
+	if job.covers then
+		-- The server's part goes on being there; this client shows its piece instead.
+		job.covers.LocalTransparencyModifier = 1
+	end
+	return true
 end
 
--- Dresses `model` from now on, if it is a biome that is built and has a look.
+local function makeRim(rim: Plan.Rim, view: Model)
+	local part = Instance.new("Part")
+	part.Name = RIM
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Plastic
+	part.MaterialVariant = World.StudVariant
+	part.Color = rim.color
+	part.Size = rim.size
+	part.Position = rim.center
+	part.Parent = view
+end
+
+-- Whether the server finished `model` and all its parts got to this client: they come after it does.
+local function isWhole(model: Model): boolean
+	local built = model:GetAttribute(BUILT)
+	return type(built) == "number" and #model:GetChildren() >= built
+end
+
+-- Dresses `model` from now on, if it is a whole biome that has a look.
 local function dress(model: Model)
 	local look, root = BiomeLooks[model.Name], folder
-	if dressed[model] or look == nil or root == nil or model:GetAttribute(BUILT) ~= true then
+	if dressed[model] or look == nil or root == nil or not isWhole(model) then
 		return
 	end
 	local view = Instance.new("Model")
 	view.Name = model.Name
 	view.Parent = root
-	dressed[model] = { view = view, made = Plan.of(model, look), nextJob = 1, nextStep = 1 }
+	local made = Plan.of(model, look)
+	Clearing.plant(model, made.things)
+	dressed[model] = { view = view, made = made, late = {} }
 end
 
 local function track(instance: Instance)
 	if instance:IsA("Model") then
 		connections:Connect(instance:GetAttributeChangedSignal(BUILT), function()
+			dress(instance)
+		end)
+		connections:Connect(instance.ChildAdded, function()
 			dress(instance)
 		end)
 		dress(instance)
@@ -85,32 +124,37 @@ local function untrack(instance: Instance)
 	end
 end
 
--- Does the next bit of dressing `model`: makes a part, or plans more of them when none is left.
--- Returns false when it is all done.
-local function advance(model: Model, entry: Entry): boolean
+-- Makes the next bit of `entry`: its rims and then its pieces. Those whose mesh is still on its way wait
+-- in `late` for the next frame. Returns false when nothing is left for this one.
+local function advance(entry: Entry): boolean
 	local made = entry.made
-	local job, plan = made.jobs[entry.nextJob], made.steps[entry.nextStep]
-	if job then
-		entry.nextJob += 1
-		make(job, entry.view)
-	elseif plan then
-		entry.nextStep += 1
-		plan()
-		if entry.nextStep > #made.steps then
-			Clearing.plant(model, made.things)
-		end
+	local rim = table.remove(made.rims)
+	if rim then
+		makeRim(rim, entry.view)
+		return true
 	end
-	return job ~= nil or plan ~= nil
+	local job = table.remove(made.jobs)
+	if job == nil then
+		made.jobs, entry.late = entry.late, made.jobs
+		return false
+	end
+	if not makePiece(job, entry.view) then
+		table.insert(entry.late, job)
+	end
+	return true
 end
 
--- The one loop of the module: plans and makes parts for SLICE_SECONDS while any is left to make, and
+-- The one loop of the module: makes parts for SLICE_SECONDS while any is left to make, and
 -- looks now and then at where the beasts lie.
 local function step(seconds: number)
 	local clock = ctx.deps.clock
 	local deadline = if clock then clock() + SLICE_SECONDS else 0
+	if not ctx.MapPieceView.isReady() then
+		return
+	end
 	debug.profilebegin("BiomeView")
-	for model, entry in dressed do
-		while (clock == nil or clock() < deadline) and advance(model, entry) do
+	for _, entry in dressed do
+		while (clock == nil or clock() < deadline) and advance(entry) do
 			continue
 		end
 	end

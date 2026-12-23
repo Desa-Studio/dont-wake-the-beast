@@ -5,10 +5,15 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
+local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
+local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
+local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local BiomeSteps = require(ReplicatedStorage.Tests.client.Controllers.BiomeSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -17,14 +22,10 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
-local SEED = 7
--- About how many parts a biome may add. Meadow, which goes round the plaza too, adds the most.
+local SEED = BiomeSteps.SEED
+-- About how many parts a biome may add.
 local BUDGET = 430
--- What only lies on the ground or covers a part of the server.
-local DRESSING = { "Patch", "Skirt", "Rough", "RoughEdge", "Spill", "Wet", "Bubble", "Pad", "Bud" }
--- How high a rock is laid here, half of it over the ground: about as much as the server's.
-local ROCK_HEIGHT = 16
-local ROCK_SKIN = { "Core", "Shoulder", "Cap", "Chunk" }
+local RIM = BiomeSteps.RIM
 
 local harness: ClientHarness.Harness
 
@@ -35,6 +36,7 @@ beforeEach(function()
 		CollectionService:RemoveTag(model, "Biome")
 	end
 	harness = ClientHarness.new()
+	harness.mapPieces = MapPieces
 	ClientHarness.boot(harness)
 end)
 
@@ -42,69 +44,36 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
-local function lay(model: Model, name: string, zone: WorldLayout.Zone, height: number)
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Anchored = true
-	part.Size = Vector3.new(zone.size.x, height, zone.size.z)
-	part.Position = Vector3.new(zone.center.x, 0, zone.center.z)
-	part.Parent = model
-end
-
--- What the server lays for the biome `name`, without the attribute that says it is all there.
 local function biome(name: string): Model
-	local model = Instance.new("Model")
-	model.Name = name
-	local strip = WorldLayout.biome(name)
-	local center = { x = 0, z = -(strip.start + strip.length / 2) }
-	lay(model, "Ground", { center = center, size = { x = strip.width, z = strip.length } }, 1)
-	local laid: { [string]: { WorldLayout.Zone } } = {
-		Rock = SpawnRules.rocks(SEED, name),
-		Mud = SpawnRules.mud(SEED, name),
-		Pothole = SpawnRules.potholes(SEED, name),
-		Lane = SpawnRules.lanes(SEED, name),
-	}
-	for kind, zones in laid do
-		for _, zone in zones do
-			lay(model, kind, zone, if kind == "Rock" then ROCK_HEIGHT else 1)
-		end
-	end
-	CollectionService:AddTag(model, "Biome")
-	model.Parent = harness.serverRoot
-	return model
+	return BiomeSteps.biome(harness, name)
 end
 
--- Says that `model` is built and gives the client the frames to dress it.
 local function build(model: Model)
-	model:SetAttribute("Built", true)
-	task.wait()
-	for _ = 1, 5 do
-		ClientHarness.advance(harness, 1 / 60)
-	end
+	BiomeSteps.build(harness, model)
 end
 
 local function dressingOf(name: string): { BasePart }
-	local views = harness.viewRoot:FindFirstChild("BiomeViews")
-	local view = views and views:FindFirstChild(name)
-	return (if view then view:GetChildren() else {}) :: { any }
+	return BiomeSteps.dressingOf(harness, name)
 end
 
--- How far `part` reaches past the sides of `rock` over the ground, in studs.
-local function pastOf(part: BasePart, rock: BasePart): number
-	local at, half = part.CFrame, part.Size / 2
-	local x, y, z = at.XVector * half.X, at.YVector * half.Y, at.ZVector * half.Z
-	local reach = x:Abs() + y:Abs() + z:Abs()
-	local past = (at.Position - rock.Position):Abs() + reach - rock.Size / 2
-	return math.max(past.X, past.Z)
+local function partsAs(name: string, pieces: { string }): { BasePart }
+	return BiomeSteps.partsAs(harness, name, pieces)
 end
 
--- How far `part` reaches past the rock of `rocks` it stays closest to.
-local function pastNearest(part: BasePart, rocks: { BasePart }): number
-	local least = math.huge
+local function fieldOf(name: string): { BasePart }
+	return BiomeSteps.fieldOf(harness, name)
+end
+
+-- The rock of `rocks` that is nearest to `part`, over the ground.
+local function rockUnder(part: BasePart, rocks: { BasePart }): BasePart
+	local best, least = rocks[1], math.huge
 	for _, rock in rocks do
-		least = math.min(least, pastOf(part, rock))
+		local off = ((rock.Position - part.Position) * Vector3.new(1, 0, 1)).Magnitude
+		if off < least then
+			best, least = rock, off
+		end
 	end
-	return least
+	return best
 end
 
 describe("BiomeView", function()
@@ -131,8 +100,10 @@ describe("BiomeView", function()
 					part.CanCollide,
 					part.CanQuery,
 					part.CanTouch,
-					part.CastShadow,
-				}).toEqual({ true, false, false, false, false })
+				}).toEqual({ true, false, false, false })
+			end
+			for _, part in fieldOf(name) do
+				expect({ part.Name, part.CastShadow }).toEqual({ part.Name, false })
 			end
 		end
 	end)
@@ -158,10 +129,7 @@ describe("BiomeView over what the rules measure", function()
 				local zones = (SpawnRules :: any)[kind](SEED, name)
 				table.move(zones, 1, #zones, #taken + 1, taken)
 			end
-			for _, part in dressingOf(name) do
-				if table.find(DRESSING, part.Name) or table.find(ROCK_SKIN, part.Name) then
-					continue
-				end
+			for _, part in fieldOf(name) do
 				local at = { x = part.Position.X, z = part.Position.Z }
 				expect({ part.Name, ZoneRules.isClear(at, taken) }).toEqual({ part.Name, true })
 			end
@@ -170,7 +138,7 @@ describe("BiomeView over what the rules measure", function()
 end)
 
 describe("BiomeView and the parts of the server", function()
-	it("hides the box of a rock behind its boulder, which stays within a stud of it", function()
+	it("hides the box of a rock behind a boulder just as big", function()
 		local model = biome("Canyon")
 		build(model)
 		local rocks: { BasePart } = {}
@@ -181,14 +149,39 @@ describe("BiomeView and the parts of the server", function()
 			end
 		end
 		expect(#rocks).toBe(#SpawnRules.rocks(SEED, "Canyon"))
-		local pieces = 0
-		for _, part in dressingOf("Canyon") do
-			if table.find(ROCK_SKIN, part.Name) then
-				pieces += 1
-				expect({ part.Name, pastNearest(part, rocks) <= 1 }).toEqual({ part.Name, true })
-			end
+		local boulders = partsAs("Canyon", BiomeLooks.Canyon.Rocks)
+		expect(#boulders).toBe(#rocks)
+		for _, boulder in boulders do
+			local rock = rockUnder(boulder, rocks)
+			local top = boulder.Position.Y + boulder.Size.Y / 2
+			expect(boulder.Size.X).toBeCloseTo(rock.Size.X, 3)
+			expect(boulder.Size.Z).toBeCloseTo(rock.Size.Z, 3)
+			expect(top).toBeCloseTo(rock.Position.Y + rock.Size.Y / 2, 3)
 		end
-		expect(pieces).toBe(#ROCK_SKIN * #rocks)
+	end)
+end)
+
+describe("BiomeView over the ground", function()
+	it("covers the mud with a pool as wide and lays a rim round each pothole", function()
+		local model = biome("Swamp")
+		build(model)
+		local wide, holes = 0, 0
+		for _, child in model:GetChildren() :: { any } do
+			if child.Name == "Mud" then
+				expect(child.LocalTransparencyModifier).toBe(1)
+				wide += child.Size.X
+			end
+			holes += if child.Name == "Pothole" then 1 else 0
+		end
+		local pools, rims = 0, 0
+		for _, part in partsAs("Swamp", { "MudPool" }) do
+			pools += part.Size.X
+		end
+		for _, part in dressingOf("Swamp") do
+			rims += if part.Name == RIM then 1 else 0
+		end
+		expect(pools).toBeCloseTo(wide, 3)
+		expect(rims).toBe(holes)
 	end)
 
 	it("leaves the server's parts where they are", function()
@@ -225,88 +218,43 @@ describe("BiomeView twice", function()
 	end)
 end)
 
-describe("BiomeView at the edge of the map", function()
-	it("marks the walls of every biome from end to end, just outside the ground", function()
+describe("BiomeView in the field", function()
+	it("plants the pieces of the field that are clear of what the seed laid", function()
+		build(biome("Meadow"))
+		local taken = SpawnRules.potholes(SEED, "Meadow")
+		local expected = 0
+		for _, landmark in LandmarkRules.field("Meadow", Landmarks, MapPieces) do
+			local room = 2 * MapPieces[landmark.Piece].Room
+			local at = { x = landmark.At.X, z = landmark.At.Z }
+			if ZoneRules.isApart({ center = at, size = { x = room, z = room } }, taken) then
+				expected += 1
+			end
+		end
+		local planted = 0
+		for _, part in fieldOf("Meadow") do
+			planted += if part.Name == "Body" then 1 else 0
+		end
+		expect(expected > 50).toBe(true)
+		expect(planted).toBe(expected)
+	end)
+
+	it("draws nothing past the walls", function()
 		for _, name in WorldLayout.biomes() do
 			build(biome(name))
 			local strip = WorldLayout.biome(name)
-			local covered = { [-1] = 0, [1] = 0 }
+			local center = { x = 0, z = -(strip.start + strip.length / 2) }
 			for _, part in dressingOf(name) do
-				if string.match(part.Name, "^Edge") == nil then
-					continue
-				end
-				local at = part.Position
-				local inside = math.abs(at.X) < strip.width / 2 and at.Z < -strip.start
-				expect(inside and at.Z > -(strip.start + strip.length)).toBe(false)
-				if math.abs(math.abs(at.X) - strip.width / 2 - 1) < 0.1 then
-					local size = part.CFrame:VectorToWorldSpace(part.Size):Abs()
-					covered[math.sign(at.X)] += size.Z
-				end
+				local middle = { x = part.Position.X, z = part.Position.Z }
+				local size = { x = strip.width, z = strip.length }
+				expect(WorldLayout.inRectangle(middle, center, size)).toBe(true)
 			end
-			expect({ name, covered[-1] >= strip.length }).toEqual({ name, true })
-			expect({ name, covered[1] >= strip.length }).toEqual({ name, true })
 		end
 	end)
 end)
 
--- How far `part` reaches over the ground of `zone`, in studs, on the axis where it does so least.
-local function reachInto(part: BasePart, zone: WorldLayout.Zone): number
-	local half = part.CFrame:VectorToWorldSpace(part.Size):Abs() / 2
-	local x = half.X + zone.size.x / 2 - math.abs(part.Position.X - zone.center.x)
-	local z = half.Z + zone.size.z / 2 - math.abs(part.Position.Z - zone.center.z)
-	return math.min(x, z)
-end
-
-describe("BiomeView where the plaza is wider than the stages", function()
-	it("leaves the plots and the plaza clear", function()
-		build(biome("Meadow"))
-		local over = {}
-		for _, part in dressingOf("Meadow") do
-			-- A piece of the edge goes a little past its end, to meet the next one, and the crown of
-			-- a tree may lean over the wall.
-			local most = if part.Position.Y > 7 then 4 else 1.1
-			if reachInto(part, WorldLayout.base()) > most then
-				table.insert(over, `{part.Name} at {part.Position}`)
-			end
-		end
-		expect(table.concat(over, "; ")).toBe("")
-	end)
-
-	it("marks both shoulders of the plaza and leaves the way into Meadow open", function()
-		build(biome("Meadow"))
-		local covered: { [string]: { [number]: number } } = {
-			EdgeHedge = { [-1] = 0, [1] = 0 },
-			EdgeTop = { [-1] = 0, [1] = 0 },
-		}
-		for _, part in dressingOf("Meadow") do
-			local bySide = covered[part.Name]
-			if bySide == nil then
-				continue
-			end
-			expect(reachInto(part, WorldLayout.stages())).toBeLessThanOrEqual(1.1)
-			if math.abs(part.Position.Z + 61) < 0.1 then
-				bySide[math.sign(part.Position.X)] += part.CFrame
-					:VectorToWorldSpace(part.Size)
-					:Abs().X
-			end
-		end
-		-- Each is 84 studs long, and the top of the hedge has no gap either.
-		for _, bySide in covered do
-			expect(bySide[-1]).toBeGreaterThanOrEqual(84 - 1e-3)
-			expect(bySide[1]).toBeGreaterThanOrEqual(84 - 1e-3)
-		end
-	end)
-end)
-
--- The trunk of something that stands in the strip of Canyon.
+-- The first thing that grows in the field of Canyon.
 local function standing(): BasePart
-	local edge = WorldLayout.biome("Canyon").width / 2
-	for _, part in dressingOf("Canyon") do
-		if part.Name == "Trunk" and math.abs(part.Position.X) < edge - 4 then
-			return part
-		end
-	end
-	error("expected something standing in the strip")
+	return assert(fieldOf("Canyon")[1], "expected something in the field")
 end
 
 local function beastAt(place: Vector3): Model
@@ -321,47 +269,31 @@ end
 describe("BiomeView round a beast that lies in the world", function()
 	it("hides what stands through it, and shows it again when the beast goes", function()
 		build(biome("Canyon"))
-		local trunk = standing()
-		expect(trunk.LocalTransparencyModifier).toBe(0)
+		local plant = standing()
+		expect(plant.LocalTransparencyModifier).toBe(0)
 
-		local beast = beastAt(trunk.Position)
+		local beast = beastAt(plant.Position)
 		look()
-		expect(trunk.LocalTransparencyModifier).toBe(1)
+		expect(plant.LocalTransparencyModifier).toBe(1)
 
 		beast:SetAttribute("State", "Carried")
 		look()
-		expect(trunk.LocalTransparencyModifier).toBe(0)
+		expect(plant.LocalTransparencyModifier).toBe(0)
 	end)
 
 	it("waits for both of two beasts, and leaves alone what is far from them", function()
 		build(biome("Canyon"))
-		local trunk = standing()
-		local first, second = beastAt(trunk.Position), beastAt(trunk.Position)
-		beastAt(trunk.Position + Vector3.new(0, 0, 30))
+		local plant = standing()
+		local first, second = beastAt(plant.Position), beastAt(plant.Position)
+		beastAt(plant.Position + Vector3.new(0, 0, 30))
 		look()
 
 		first:Destroy()
 		look()
-		expect(trunk.LocalTransparencyModifier).toBe(1)
+		expect(plant.LocalTransparencyModifier).toBe(1)
 
 		second:Destroy()
 		look()
-		expect(trunk.LocalTransparencyModifier).toBe(0)
-	end)
-
-	it("hides what is made after the beast lay down", function()
-		build(biome("Canyon"))
-		local place = standing().Position
-		ClientHarness.destroy(harness)
-		jest.resetModules()
-		harness = ClientHarness.new()
-		ClientHarness.boot(harness)
-
-		beastAt(place)
-		look()
-		build(biome("Canyon"))
-		look()
-
-		expect(standing().LocalTransparencyModifier).toBe(1)
+		expect(plant.LocalTransparencyModifier).toBe(0)
 	end)
 end)

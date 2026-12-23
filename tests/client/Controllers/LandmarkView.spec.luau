@@ -1,0 +1,217 @@
+--!strict
+-- Tests for LandmarkView and MapPieceView: each client draws the fixed pieces of the map from their
+-- meshes, and goes on without the ones that fail (spec 003, T011).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
+local Carts = require(ReplicatedStorage.Shared.Config.Carts)
+local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
+local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
+local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+-- More than the client waits for the meshes that do not come.
+local TOO_LONG = 11
+local FRAMES = 400
+
+local harness: ClientHarness.Harness
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	harness.mapPieces = MapPieces
+end)
+
+afterEach(function()
+	ClientHarness.destroy(harness)
+end)
+
+local function frames(count: number)
+	for _ = 1, count do
+		ClientHarness.advance(harness, 1 / 60)
+	end
+end
+
+local function drawn(): { Model }
+	local folder = harness.viewRoot:FindFirstChild("LandmarkViews")
+	return (if folder then folder:GetChildren() else {}) :: { any }
+end
+
+local function drawnAs(name: string): { Model }
+	local found = {}
+	for _, model in drawn() do
+		if model.Name == name then
+			table.insert(found, model)
+		end
+	end
+	return found
+end
+
+describe("LandmarkView", function()
+	it("draws every fixed piece", function()
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(FRAMES)
+
+		for name, piece in MapPieces do
+			if piece.Room > 0 then
+				-- BiomeView plants it.
+				expect({ name, #drawnAs(name) }).toEqual({ name, 0 })
+				continue
+			end
+			local places = {}
+			for _, landmark in Landmarks do
+				if landmark.Piece == name then
+					table.insert(places, landmark)
+				end
+			end
+			expect({ name, #drawnAs(name) }).toEqual({ name, #places })
+		end
+	end)
+
+	it("puts a piece where its landmark says, turned as it is", function()
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(FRAMES)
+
+		local tortoise = drawnAs("Tortoise")[1]
+		for _, landmark in Landmarks do
+			if landmark.Piece == "Tortoise" then
+				local piece = MapPieces.Tortoise
+				local body = tortoise:FindFirstChild("Body") :: BasePart
+				local at = LandmarkRules.frameOf(landmark) * piece.Offset
+				expect((body.Position - at).Magnitude < 0.01).toBe(true)
+			end
+		end
+	end)
+end)
+
+describe("LandmarkView and the pens", function()
+	it("paints each pen in the colour of its plot", function()
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(FRAMES)
+
+		local expected: { [string]: number }, seen: { [string]: number } = {}, {}
+		for _, landmark in Landmarks do
+			if landmark.Piece == "PenTint" and landmark.Tint then
+				local hex = landmark.Tint:ToHex()
+				expected[hex] = (expected[hex] or 0) + 1
+			end
+		end
+		for _, model in drawnAs("PenTint") do
+			local hex = (model:FindFirstChild("Body") :: BasePart).Color:ToHex()
+			seen[hex] = (seen[hex] or 0) + 1
+		end
+		expect(next(expected) ~= nil).toBe(true)
+		expect(seen).toEqual(expected)
+	end)
+end)
+
+describe("LandmarkView and the players", function()
+	it("draws nothing anybody can bump into", function()
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(FRAMES)
+
+		expect(#drawn() > 0).toBe(true)
+		for _, model in drawn() do
+			for _, part in model:GetDescendants() do
+				if part:IsA("BasePart") then
+					expect({ part.CanCollide, part.CanTouch, part.CanQuery, part.Anchored }).toEqual({
+						false,
+						false,
+						false,
+						true,
+					})
+				end
+			end
+		end
+	end)
+
+	it("shows each cart on its stand with the rebirth that gives it", function()
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(FRAMES)
+
+		for index, cart in Carts.Carts do
+			local shown = drawnAs(`Cart{index}`)[1]
+			assert(shown, `expected cart {index} on show`)
+			expect((shown.PrimaryPart :: BasePart).Size).toEqual(CartLooks.Looks[index].Size)
+			local label = shown:FindFirstChild("Rebirth", true)
+			assert(label and label:IsA("TextLabel"), "expected its label")
+			expect(label.Text).toBe(`Rebirth {cart.Rebirth}`)
+		end
+	end)
+end)
+
+describe("LandmarkView without a mesh", function()
+	it("draws the rest when it fails, and says so once", function()
+		-- The one of the modules that boot now, not the one of the test before.
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		local warned = jest.spyOn(Log, "warn").mockImplementation(function() end)
+		harness.createMeshPart = function(meshId: string): BasePart
+			if meshId == MapPieces.Pen.MeshId then
+				error("no such mesh")
+			end
+			return Instance.new("Part")
+		end
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(FRAMES)
+
+		expect(#drawnAs("Pen")).toBe(0)
+		expect(#drawnAs("PenTint")).toBe(8)
+		expect(warned).toHaveBeenCalledTimes(1)
+	end)
+end)
+
+describe("LandmarkView and the slow meshes", function()
+	it("draws a mesh that comes late, once the rest already stands", function()
+		local waiting: thread? = nil
+		harness.createMeshPart = function(meshId: string): BasePart
+			if meshId == MapPieces.Tortoise.MeshId then
+				waiting = coroutine.running()
+				coroutine.yield()
+			end
+			return Instance.new("Part")
+		end
+		ClientHarness.boot(harness)
+		task.wait()
+		ClientHarness.advance(harness, TOO_LONG)
+		frames(FRAMES)
+		expect(#drawnAs("Tortoise")).toBe(0)
+		expect(#drawnAs("Pen")).toBe(8)
+
+		task.spawn(assert(waiting, "expected the mesh to be asked for"))
+		frames(FRAMES)
+
+		expect(#drawnAs("Tortoise")).toBe(1)
+	end)
+
+	it("does not wait for ever for a mesh that never comes", function()
+		harness.createMeshPart = function(meshId: string): BasePart
+			if meshId == MapPieces.Pen.MeshId then
+				coroutine.yield()
+			end
+			return Instance.new("Part")
+		end
+		ClientHarness.boot(harness)
+		task.wait()
+		frames(5)
+		expect(#drawn()).toBe(0)
+
+		ClientHarness.advance(harness, TOO_LONG)
+		frames(FRAMES)
+
+		expect(#drawnAs("Tortoise")).toBe(1)
+	end)
+end)

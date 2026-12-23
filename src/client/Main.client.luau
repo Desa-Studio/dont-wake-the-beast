@@ -2,6 +2,7 @@
 -- Main: the only LocalScript of the client. Lists every module in boot order and runs the lifecycle.
 local AssetService = game:GetService("AssetService")
 local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
@@ -19,6 +21,7 @@ local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local Controllers = script.Parent.Controllers
+local AmbienceView = require(Controllers.AmbienceView)
 local BeastView = require(Controllers.BeastView)
 local BiomeControls = require(Controllers.BiomeControls)
 local BiomeView = require(Controllers.BiomeView)
@@ -32,11 +35,14 @@ local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
 local Input = require(Controllers.Input)
+local LandmarkView = require(Controllers.LandmarkView)
+local MapPieceView = require(Controllers.MapPieceView)
 local Moments = require(Controllers.Moments)
 local NetClient = require(Controllers.NetClient)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
 local ProgressControls = require(Controllers.ProgressControls)
+local SceneryView = require(Controllers.SceneryView)
 local SettingsControls = require(Controllers.SettingsControls)
 local ShopControls = require(Controllers.ShopControls)
 local TreadmillView = require(Controllers.TreadmillView)
@@ -71,6 +77,10 @@ local MODULES: { Lifecycle.Module } = {
 	GateView,
 	TutorialView,
 	BiomeView,
+	MapPieceView,
+	LandmarkView,
+	AmbienceView,
+	SceneryView,
 	Moments,
 	Effects,
 	Audio,
@@ -79,6 +89,7 @@ local MODULES: { Lifecycle.Module } = {
 }
 
 local localPlayer = Players.LocalPlayer
+local assets = ReplicatedStorage:FindFirstChild("Assets")
 
 -- The root part of the character of the player with that UserId, while it is in the world.
 local function rootOf(userId: number): BasePart?
@@ -119,6 +130,10 @@ local deps: ClientContext.ClientDeps = {
 		GuiService.TouchControlsEnabled = on
 	end,
 	creatures = Creatures,
+	mapPieces = MapPieces,
+	lighting = Lighting,
+	-- It comes with the place: a script may colour a SurfaceAppearance, not give it its texture.
+	pieceTint = assets and assets:FindFirstChildOfClass("SurfaceAppearance"),
 	-- The pieces of a creature are only seen: a box is all their collision needs.
 	createMeshPart = function(meshId: string): BasePart
 		return AssetService:CreateMeshPartAsync(
@@ -193,6 +208,10 @@ local expected: ClientContext.ClientContext = {
 	GateView = GateView,
 	TutorialView = TutorialView,
 	BiomeView = BiomeView,
+	MapPieceView = MapPieceView,
+	LandmarkView = LandmarkView,
+	AmbienceView = AmbienceView,
+	SceneryView = SceneryView,
 	Moments = Moments,
 	Effects = Effects,
 	Audio = Audio,
