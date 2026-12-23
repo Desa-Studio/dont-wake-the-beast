@@ -210,10 +210,11 @@ function App.start()
 	for _, screen in screens do
 		mount(screen, layers[screen.layer])
 	end
-	ChatRoom.follow(layers.hud.root, context, mounted)
 	for _, layer in layers do
 		layer.gui.Parent = guiRoot
 	end
+	-- Last: asking Roblox about its chat may yield.
+	ChatRoom.follow(layers.hud.root, context, mounted)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

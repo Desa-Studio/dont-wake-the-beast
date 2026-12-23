@@ -4,16 +4,22 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
 type Values = { [string]: unknown }
 
 -- One state of a screen: `seed` puts a harness that is already running in it, and `panel` is the one
--- that opens then. `pending` names the task that will fix a state that fails today: Layouts skips it.
+-- that opens then. `shows` and `hides` are the names of the pieces the player must see and must not: a
+-- state without a panel says at least one it shows. `on` are the devices that have it, all when absent.
+-- `pending` names the task that will fix a state that fails today: Layouts skips it.
 export type State = {
 	read name: string,
 	read seed: (harness: ClientHarness.Harness) -> (),
-	read panel: string?,
+	read panel: ClientContext.PanelName?,
+	read shows: { string }?,
+	read hides: { string }?,
+	read on: { string }?,
 	read pending: string?,
 }
 

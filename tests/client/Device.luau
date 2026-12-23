@@ -38,6 +38,10 @@ export type Piece = {
 	read isText: boolean,
 	-- "Hud", "Panel" for what is over it, or "Window" for what is in the panel that is open.
 	read group: string,
+	-- Whether it is the frame of a window or a list, which holds other pieces.
+	read isHolder: boolean,
+	-- Whether it is in a list, which may keep it out of sight until the player scrolls.
+	read scrolls: boolean,
 	-- The part of it that no parent clips, which is nothing for what a list has scrolled away.
 	read seen: Rect?,
 	-- Whether it leaves its window or a parent that clips it and does not scroll there.
@@ -48,7 +52,7 @@ export type Piece = {
 }
 
 -- The parents of a piece: what clips it, the edges it may not cross and its group.
-type Place = { group: string, seen: Rect?, edges: { Rect }, path: string }
+type Place = { group: string, scrolls: boolean, seen: Rect?, edges: { Rect }, path: string }
 
 local BAR = 59
 -- Measured in Studio with the Device Simulator: iPhone 7, iPhone 13 and iPad of sixth generation.
@@ -250,6 +254,11 @@ local function lettersOf(label: TextLabel): number
 	return bounds.Y / lines
 end
 
+-- Whether `object` holds other pieces that may not leave it.
+local function isHolder(object: GuiObject): boolean
+	return object.Name == "Window" or object:IsA("ScrollingFrame")
+end
+
 -- What `place` is for the children of `object`.
 local function placeIn(object: GuiObject, rect: Rect, place: Place): Place
 	local edges = place.edges
@@ -266,6 +275,7 @@ local function placeIn(object: GuiObject, rect: Rect, place: Place): Place
 	end
 	return {
 		group = if object.Name == "Window" then "Window" else place.group,
+		scrolls = place.scrolls or object:IsA("ScrollingFrame"),
 		seen = seen,
 		edges = edges,
 		path = if place.path == ""
@@ -289,6 +299,8 @@ local function pieceOf(object: GuiObject, rect: Rect, place: Place): Piece
 		rect = rect,
 		isButton = object:IsA("GuiButton"),
 		isText = isText,
+		isHolder = isHolder(object),
+		scrolls = place.scrolls,
 		group = place.group,
 		seen = if place.seen then Device.shared(rect, place.seen) else nil,
 		spills = spills,
@@ -302,7 +314,25 @@ local function isPiece(object: GuiObject): boolean
 	if object:IsA("TextLabel") then
 		return object.Text ~= "" and string.find(object.Name, "Shadow$") == nil
 	end
-	return object:IsA("GuiButton") or object.Name == "ProgressBar" or object.Name == "Pill"
+	return object:IsA("GuiButton")
+		or isHolder(object)
+		or object.Name == "ProgressBar"
+		or object.Name == "Pill"
+end
+
+-- Whether the player sees a piece named `name` on `device`: it and all its parents show.
+function Device.isShown(device: Device, name: string): boolean
+	local function search(parent: Instance): boolean
+		for _, object in parent:GetChildren() do
+			if object:IsA("GuiObject") and not object.Visible then
+				continue
+			elseif object.Name == name or search(object) then
+				return true
+			end
+		end
+		return false
+	end
+	return search(device.area)
 end
 
 -- What `device` draws: its buttons, its texts, its bars and its counters.
@@ -328,7 +358,13 @@ function Device.pieces(device: Device): { Piece }
 	for _, layer in device.area:GetChildren() do
 		local root = layer:FindFirstChild("Root")
 		if root then
-			walk(root, { group = layer.Name, seen = whole, edges = {}, path = "" })
+			walk(root, {
+				group = layer.Name,
+				scrolls = false,
+				seen = whole,
+				edges = {},
+				path = "",
+			})
 		end
 	end
 	return found
