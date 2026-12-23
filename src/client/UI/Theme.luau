@@ -198,8 +198,9 @@ local Sizes = frozen({
 		Text = 17,
 		TextStroke = 2,
 	}),
-	-- The mark over a sleeping beast: a pill of `Size` px with the icon at its left, floating
-	-- `Lift` studs over the beast's body; a beast too heavy pulses.
+	-- The mark over a sleeping beast: a pill of `Size` real px, `Compact` times that on a phone, with
+	-- the icon at its left, floating `Lift` studs over the beast's body; a beast too heavy pulses. Two
+	-- marks stay `Gap` px apart, or only the one of the nearer beast shows.
 	WeightMark = frozen({
 		Size = Vector2.new(170, 48),
 		Lift = 7,
@@ -210,6 +211,8 @@ local Sizes = frozen({
 		TextStroke = 2.6,
 		Padding = 6,
 		Tilt = -8,
+		Compact = 0.6,
+		Gap = 6,
 	}),
 })
 
