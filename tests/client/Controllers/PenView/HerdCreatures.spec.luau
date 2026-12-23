@@ -153,7 +153,9 @@ describe("Herd whose meshes come late", function()
 			expect(nearest).toBeLessThan(2)
 		end
 	end)
+end)
 
+describe("The spare blocks of a herd whose meshes come late", function()
 	it("throws away the blocks it kept for later once they arrive", function()
 		local arrive = hold()
 		start()
