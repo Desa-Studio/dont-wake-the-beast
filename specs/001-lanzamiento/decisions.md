@@ -2090,9 +2090,10 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
 - **Motivo:** un mensaje perdido dejaba el botón apagado hasta salir del juego, y reintentar con otro `opId` podía comprar dos niveles.
 - **Regla:** si el servidor rechaza una repetición, sale una vez más con otro `opId`: puede ser el rechazo de antes de tener las monedas.
   No, si pudo quedar a medias (`server_error`, `in_progress`, `rate_limited`, `not_ready`) ni pasados los 8 s.
-- **Coste asumido:** la venta cuenta también cuántas bestias hay en el corral. Si la primera llegó y el corral aún no se ha actualizado, volver a
-  pulsar no vende otra. Si el corral cambia de tamaño por otra causa mientras la primera sigue en camino, y una bestia igual ocupa su sitio,
-  podrían venderse las dos.
+- **Regla (R001-T097):** la venta cuenta también cuántas veces se ha ido una bestia: el corral se achica, o la que esperaba sitio deja de
+  esperar. Que llegue otra no cuenta: la primera venta puede seguir en camino, y contarla vendería las dos.
+- **Coste asumido:** si la primera llegó y el corral aún no se ha actualizado, volver a pulsar no vende otra. Lo mismo si una venta y una
+  entrega llegan en el mismo mensaje y una bestia igual ocupa el sitio: la primera pulsación no hace nada, la siguiente sí.
 - **Regla:** el corral vacío ofrece `Let's go!`: cierra el panel y la flecha del tutorial lleva 30 s a la bestia dormida más cercana de un bioma
   abierto; si no se ve ninguna, a la entrada del primero. Se va antes si el jugador coge una bestia o entrena. Durante el tutorial manda su flecha.
 - **Coste si es un error:** la flecha, `leadToBeast` en `TutorialView`; la espera, `AnswerSeconds` en `Infra/Requests`; la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
