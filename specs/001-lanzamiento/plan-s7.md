@@ -1893,3 +1893,5 @@ sprint 5.
 | El aviso de `Legendary` tapa el borde inferior del panel (sesión del mapa) | R001-T116 |
 | `BiomesPanel` y `BiomeCard`, con cinco biomas: los hace la sesión del mapa en su rama (acordado el 2026-12-23). R001-T122 no los toca | R003, sesión del mapa |
 | Al unir con `r003-mapa-voxel`: `SettingsControls` llama también a `ctx.SceneryView.setDetail`, que solo existe en esa rama | Al unir las ramas |
+| En `Low`, la puerta cerrada de un bioma sigue en `Neon`: la pieza la crea el servidor (`World.<bioma>.Gate`). Con el mapa nuevo la rehace la sesión del mapa (R001-T110) | R003, sesión del mapa |
+| Los eventos de foco de la ventana y la bajada de fps sin foco, en un PC de verdad (R001-T110) | R001-T097 |
