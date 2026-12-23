@@ -3,7 +3,8 @@
 -- out, parking it and repairing it (decision D77). It reads the state key `cart`, checks its
 -- shape, and turns a press into a request; a refusal comes back through Refused. The three
 -- requests share one lock, from the press until a moment after the answer: the button offers the
--- opposite once the cart changes, and the second tap of a double one would undo the first.
+-- opposite once the cart changes, and the second tap of a double one would undo the first. An answer
+-- that never comes does not lock them for good: after ANSWER_SECONDS they may be pressed again.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -41,9 +42,11 @@ local connections = Trove.new()
 local current: CartView? = nil
 -- Seconds the requests stay locked after an answer: longer than a double tap takes.
 local LOCK_SECONDS = 0.5
--- Whether a request waits for its answer, and until when the last answer keeps them locked.
-local waiting = false
+-- How long a request waits for its answer: more than a slow phone needs.
+local ANSWER_SECONDS = 8
+-- Until when the requests are locked, and how many were sent: only the last one's answer counts.
 local lockedUntil = 0
+local asked = 0
 
 -- Whether `value` is a finite number of 0 or more (NaN compares false).
 local function isAmount(value: unknown): boolean
@@ -121,16 +124,21 @@ local function onCart(value: unknown)
 end
 
 -- Sends `action` in a thread of its own, unless the lock is on, and fires Refused if the server
--- refuses it. The answer, a refusal too, lets go of the lock LOCK_SECONDS later.
+-- refuses it. The answer, a refusal too, lets go of the lock LOCK_SECONDS later; one that comes after
+-- another request was sent says nothing.
 local function ask(action: string)
 	local clock = ctx.deps.clock or os.clock
-	if waiting or clock() < lockedUntil then
+	if clock() < lockedUntil then
 		return
 	end
-	waiting = true
+	asked += 1
+	local turn = asked
+	lockedUntil = clock() + ANSWER_SECONDS
 	task.spawn(function()
 		local result = ctx.NetClient.request(action)
-		waiting = false
+		if turn ~= asked then
+			return
+		end
 		lockedUntil = clock() + LOCK_SECONDS
 		if not result.ok then
 			refused:Fire(result.code)

@@ -67,6 +67,13 @@ local function build(): GuiObject
 	return handle.instance :: GuiObject
 end
 
+-- The player gets into the game: their pen arrives, and the banner looks.
+local function join()
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = { pen = {} }, cleared = {} })
+	ClientHarness.check(harness)
+end
+
 local function tell(view: LegendaryView?)
 	alive = view
 	legendaryChanged:Fire(view)
@@ -88,6 +95,7 @@ end
 describe("Announcement", function()
 	it("announces a Legendary for 6 s", function()
 		local root = build()
+		join()
 		expect(shown(root)).toBeNil()
 
 		tell(DAWNMANE)
@@ -102,6 +110,7 @@ describe("Announcement", function()
 
 	it("gives a new Legendary its whole time over the one before", function()
 		local root = build()
+		join()
 		tell(DAWNMANE)
 		ClientHarness.advance(harness, SECONDS - 1)
 		tell(MONARCH)
@@ -116,6 +125,7 @@ end)
 describe("Announcement of what changes", function()
 	it("leaves at once when somebody got it", function()
 		local root = build()
+		join()
 		tell(DAWNMANE)
 		tell(nil)
 
@@ -124,6 +134,7 @@ describe("Announcement of what changes", function()
 
 	it("comes back when a new one appears while it leaves", function()
 		local root = build()
+		join()
 		tell(DAWNMANE)
 		tell(nil)
 		tell(MONARCH)
@@ -132,17 +143,69 @@ describe("Announcement of what changes", function()
 
 		expect(shown(root)).toBe("A Legendary Mire Monarch appeared in Swamp!")
 	end)
+end)
 
-	it("announces the one that was alive before the screen was built", function()
+describe("Announcement of what is no news", function()
+	it("does not announce a Legendary that has been there a while", function()
 		alive = MONARCH
+		local root = build()
+		expect(shown(root)).toBeNil()
 
-		expect(shown(build())).toBe("A Legendary Mire Monarch appeared in Swamp!")
+		-- The server tells who joins which one waits, with the rest of what it sends first.
+		tell(MONARCH)
+		join()
+		ClientHarness.advance(harness, 1)
+		expect(shown(root)).toBeNil()
+
+		tell(DAWNMANE)
+		expect(shown(root)).toBe("A Legendary Dawnmane appeared in Meadow!")
+	end)
+
+	it("leaves for a panel that opens right when a second one takes its place", function()
+		local root = build()
+		join()
+		tell(DAWNMANE)
+		task.wait(0.4)
+
+		tell(nil)
+		tell(MONARCH)
+		ctx.PanelControls.open("Upgrades")
+		expect(hides(root)).toBe(true)
+		ctx.PanelControls.close()
+
+		-- And the next one comes in whole.
+		tell(nil)
+		tell(DAWNMANE)
+		local scale = root:FindFirstChild("Scale")
+		assert(scale and scale:IsA("UIScale"), "expected the scale of the banner")
+		expect(Stage.waitFor(function()
+			return root.Visible and scale.Scale == 1
+		end)).toBe(true)
+	end)
+end)
+
+describe("Announcement and the panels", function()
+	it("stands aside while a panel is open and comes back while it is news", function()
+		local root = build()
+		join()
+		tell(DAWNMANE)
+
+		ctx.PanelControls.open("Upgrades")
+		expect(hides(root)).toBe(true)
+		ctx.PanelControls.close()
+		expect(shown(root)).toBe("A Legendary Dawnmane appeared in Meadow!")
+
+		ctx.PanelControls.open("Upgrades")
+		ClientHarness.advance(harness, SECONDS)
+		ctx.PanelControls.close()
+		expect(hides(root)).toBe(true)
 	end)
 end)
 
 describe("Announcement and the touch", function()
 	it("takes no input, so the thumbs reach the world through it", function()
 		local root = build()
+		join()
 		tell(DAWNMANE)
 
 		expect(root.Active).toBe(false)

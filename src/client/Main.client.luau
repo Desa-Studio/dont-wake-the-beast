@@ -120,7 +120,7 @@ local deps: ClientContext.ClientDeps = {
 	end,
 	toScreen = function(point: Vector3): Vector2?
 		local camera = Workspace.CurrentCamera
-		local at = if camera then camera:WorldToViewportPoint(point) else Vector3.zero
+		local at = if camera then camera:WorldToScreenPoint(point) else Vector3.zero
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	rootOf = rootOf,

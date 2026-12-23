@@ -1,0 +1,124 @@
+--!strict
+-- Tests for Copy: every refusal of the server has words, and a button says its thing in a few.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
+local Carts = require(ReplicatedStorage.Shared.Config.Carts)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local RefusalCodes = require(ReplicatedStorage.Shared.Infra.Net.RefusalCodes)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+-- The group of Copy.Refusals that answers for each action. One of COMMON says nothing of its own.
+local COMMON = "Common"
+local GROUPS: { [string]: string } = {
+	Ping = COMMON,
+	CaptureStart = "Capture",
+	CaptureFinish = "Capture",
+	CaptureCancel = COMMON,
+	CalmStart = "Calm",
+	CalmCancel = COMMON,
+	SprintSet = COMMON,
+	SellBeast = "Economy",
+	ResolveFullPen = "Economy",
+	BuyUpgrade = "Economy",
+	TreadmillMount = "Progress",
+	TreadmillDismount = COMMON,
+	BuyEnergyDrink = "Progress",
+	Rebirth = "Progress",
+	CartTakeOut = "Cart",
+	CartPark = "Cart",
+	CartRepair = "Cart",
+	BuyBiome = "Biomes",
+	BuyProduct = "Shop",
+	BuyPass = "Shop",
+	SecondChanceRequest = "Shop",
+	ClaimCollectionReward = "Collection",
+	SetSettings = COMMON,
+}
+table.freeze(GROUPS)
+local MOST_LETTERS = 24
+-- As long as a price in Robux gets.
+local ROBUX = "\u{E002}"
+
+-- What every button of the HUD and those that open a panel may say, with the longest of what goes in it.
+local function buttonTexts(): { string }
+	local Hud, Panels = Copy.Hud, Copy.Panels
+	local texts = {
+		Hud.Capture,
+		Hud.Locked,
+		string.format(Hud.Calm, 10),
+		string.format(Hud.Help, 10),
+		Hud.Sprint,
+		Hud.Cart.Take.Button,
+		Hud.Cart.Park.Button,
+		Hud.Barrier.Tile,
+		Hud.Chance.Button,
+		Hud.Chance.Test,
+		Hud.Chance.Waiting,
+		string.format(Hud.Chance.Priced, ROBUX, "1,999"),
+		Hud.Panels.Pen,
+		Hud.Panels.Upgrades,
+		Hud.Panels.Rebirth,
+		Hud.Panels.Shop,
+		Panels.Biomes,
+		Panels.Index,
+		Panels.More,
+		Panels.Settings,
+	}
+	for _, cart in Carts.Carts do
+		table.insert(texts, string.format(Hud.Cart.Repair, Format.thousands(cart.RepairPrice)))
+	end
+	for biome, price in BiomePrices do
+		local coins = Format.thousands(price)
+		table.insert(texts, string.format(Hud.Barrier.Ready, biome, coins))
+		table.insert(texts, string.format(Hud.Barrier.Poor, biome, coins))
+		table.insert(texts, string.format(Hud.Barrier.Previous, biome))
+	end
+	return texts
+end
+
+describe("Copy", function()
+	it("has words for every refusal of the server", function()
+		local silent = {}
+		for action, codes in RefusalCodes.byAction do
+			local group = Copy.Refusals[GROUPS[action] or ""]
+			if group == nil then
+				table.insert(silent, `{action} has no group`)
+				continue
+			end
+			for _, code in codes do
+				if (group[code] or Copy.Refusals.Common[code] or "") == "" then
+					table.insert(silent, `{action} {code}`)
+				end
+			end
+		end
+
+		expect(silent).toEqual({})
+	end)
+
+	it("names no biome where any may be the one that is missing", function()
+		for _, biome in WorldLayout.biomes() do
+			for _, texts in Copy.Refusals do
+				for _, text in texts do
+					expect(string.find(text, biome, 1, true)).toBeNil()
+				end
+			end
+		end
+	end)
+
+	it("keeps every button text under 24 characters", function()
+		local long = {}
+		for _, text in buttonTexts() do
+			if (utf8.len(text) or 0) >= MOST_LETTERS then
+				table.insert(long, text)
+			end
+		end
+		expect(long).toEqual({})
+	end)
+end)

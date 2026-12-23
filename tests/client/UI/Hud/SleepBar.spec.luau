@@ -7,6 +7,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -159,5 +160,39 @@ describe("SleepBar of a bigger cart", function()
 		expect(places[2].X.Offset).toBeGreaterThan(0)
 		expect(places[3].X).toEqual(places[1].X)
 		expect(places[3].Y.Offset).toBeGreaterThan(0)
+	end)
+end)
+
+describe("SleepBar moods", function()
+	it("trembles while restless, and only then", function()
+		local function turns(): boolean
+			local bar = screen.instance:FindFirstChild("ProgressBar", true)
+			assert(bar and bar:IsA("GuiObject"), "expected a bar")
+			local moved = false
+			for _ = 1, 10 do
+				harness.frame:Fire(1 / 60)
+				moved = moved or math.abs(bar.Rotation) > 0.5
+			end
+			return moved
+		end
+		carry(90, 0)
+		expect(turns()).toBe(false)
+		carry(20, 0)
+		expect(turns()).toBe(true)
+		carry(0, 0)
+		expect(turns()).toBe(false)
+	end)
+
+	it("asks for a Calm for one that is awake in the cart at home, and only there", function()
+		local values = Steps.trip(1)
+		values.trip = { { id = "b1", species = "meadow_common", value = 0, at = 1000, rate = 0 } }
+		harness.ownPosition = Steps.wild
+		Steps.push(harness, values)
+		expect(Probe.texts(screen.instance)).toEqual({ "Awake!" })
+
+		harness.ownPosition = Steps.home
+		ClientHarness.check(harness)
+
+		expect(Probe.texts(screen.instance)).toEqual({ "Use Calm!" })
 	end)
 end)

@@ -4,6 +4,7 @@
 -- names the biome for the refusal of a press. The server decides; this only reads and paints.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -14,7 +15,7 @@ local Theme = require(script.Parent.Parent.Theme)
 
 type ClientContext = ClientContext.ClientContext
 
-local TEXT = "Locked"
+local TEXT = Copy.Hud.Locked
 local BUTTON_THEME = "gray"
 local ICON = "Lock"
 local BADGE = Theme.Sizes.CaptureButton.Badge
@@ -40,11 +41,9 @@ local function speciesOf(ctx: ClientContext, id: string): string?
 	return nil
 end
 
--- The closed biome the beast in reach comes from, or nil when it is open, when nothing is in reach
--- or when the species is not known.
-function CaptureLock.biomeInReach(ctx: ClientContext): string?
-	local id = ctx.BeastView.nearestCapturable()
-	local species = if id then speciesOf(ctx, id) else nil
+-- The closed biome the beast `id` comes from, or nil when it is open or its species is not known.
+local function closedBiomeOf(ctx: ClientContext, id: string): string?
+	local species = speciesOf(ctx, id)
 	if species == nil or not BeastRegistry.has(species) then
 		return nil
 	end
@@ -52,10 +51,19 @@ function CaptureLock.biomeInReach(ctx: ClientContext): string?
 	return if ctx.BiomeControls.isOpen(biome) then nil else biome
 end
 
--- What the player reads when the server refuses a beast of a closed biome.
-function CaptureLock.refusal(ctx: ClientContext): string
-	-- "Its": the beast may have left reach by the time the answer comes.
-	return `Unlock {CaptureLock.biomeInReach(ctx) or "its biome"} first!`
+-- The same of the beast in reach.
+function CaptureLock.biomeInReach(ctx: ClientContext): string?
+	local id = ctx.BeastView.nearestCapturable()
+	return if id then closedBiomeOf(ctx, id) else nil
+end
+
+-- What the player reads when the server refuses `beastId`, of a closed biome: another beast may be the
+-- one in reach by the time the answer comes, and this one may be gone.
+function CaptureLock.refusal(ctx: ClientContext, beastId: string): string
+	local biome = closedBiomeOf(ctx, beastId)
+	return if biome
+		then string.format(Copy.Hud.Barrier.Previous, biome) .. "!"
+		else Copy.Refusals.Capture.locked
 end
 
 -- Puts the padlock on `button`, owned by `trove`, and returns the function that shows on it whether

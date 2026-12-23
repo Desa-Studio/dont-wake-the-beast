@@ -80,6 +80,29 @@ describe("Toast", function()
 	end)
 end)
 
+describe("Toast of what is already said", function()
+	it("shows two equal toasts once", function()
+		local toasts = Toast.new(root, {})
+
+		Toast.show("Not enough coins!", "bad")
+		Toast.show("Got it!", "good")
+		Toast.show("Not enough coins!", "bad")
+
+		expect(visibleTexts(toasts.instance)).toEqual({ "Got it!", "Not enough coins!" })
+	end)
+
+	it("gives the one that is said again its whole time", function()
+		local toasts = Toast.new(root, { seconds = 0.3 })
+
+		Toast.show("Again", "bad")
+		task.wait(0.2)
+		Toast.show("Again", "bad")
+		task.wait(0.2)
+
+		expect(visibleTexts(toasts.instance)).toEqual({ "Again" })
+	end)
+end)
+
 describe("Toast lifetime", function()
 	it("does nothing when a retained handle shows a message after destroy", function()
 		local toasts = Toast.new(root, { seconds = 0.05 })
