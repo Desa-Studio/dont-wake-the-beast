@@ -153,7 +153,9 @@ describe("Herd whose meshes come late", function()
 			expect(nearest).toBeLessThan(2)
 		end
 	end)
+end)
 
+describe("The spare blocks of a herd whose meshes come late", function()
 	it("throws away the blocks it kept for later once they arrive", function()
 		local arrive = hold()
 		start()
@@ -164,6 +166,30 @@ describe("Herd whose meshes come late", function()
 		arrive()
 
 		expect(count()).toBe(20)
+		local left = 0
+		for _, drawing in before do
+			left += #drawing:GetChildren()
+		end
+		expect(left).toBe(0)
+	end)
+
+	it("throws away the spare blocks no beast in a pen is like any more", function()
+		local arrive = hold()
+		start()
+		local model = assert(harness.serverRoot:FindFirstChild("Plot1"), "no plot") :: Model
+		local plain, golden =
+			PenHarness.alike("meadow_common", 3), PenHarness.alike("meadow_common", 3)
+		for _, beast in golden do
+			beast.mutation = "Golden"
+		end
+		PenHarness.show(model, 1, golden)
+		ClientHarness.check(harness)
+		local before = PenHarness.drawingsOf(harness, 1)
+		expect(#before).toBe(3)
+		PenHarness.show(model, 1, plain)
+		ClientHarness.check(harness)
+		arrive()
+
 		local left = 0
 		for _, drawing in before do
 			left += #drawing:GetChildren()

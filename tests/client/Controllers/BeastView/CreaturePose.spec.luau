@@ -186,6 +186,16 @@ describe("CreaturePose.problem", function()
 		expect(CreaturePose.problem(FakeSleeper)).toBeNil()
 	end)
 
+	it("names a piece without a bone", function()
+		-- Reason: the fake is read-only by type; a copy with another piece is built loosely.
+		local broken: any = table.clone(FakeCreature)
+		local wing: any = table.clone(FakeCreature.Pieces[1])
+		wing.Name = "Wing"
+		broken.Pieces = { FakeCreature.Pieces[2], wing }
+		local problem = assert(CreaturePose.problem(broken), "expected a problem")
+		expect((string.find(problem, "Wing", 1, true))).never.toBeNil()
+	end)
+
 	it("names a sleeping body without the breath of Sleep or of Stir", function()
 		for _, name in { "Sleep", "Stir" } do
 			local problem = assert(problemWith(name, nil), "expected a problem")

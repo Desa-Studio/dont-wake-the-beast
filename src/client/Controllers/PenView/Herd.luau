@@ -18,6 +18,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 type Walker = {
 	drawing: Model,
 	root: BasePart?,
+	species: string?,
 	key: string,
 	slot: number,
 	height: number,
@@ -44,8 +45,10 @@ local AWAY = CFrame.new(0, -10000, 0)
 
 local Herd = {}
 
--- Drawings no pen shows, by what `keyOf` says of them, out of the world.
-local spares: { [string]: { Model } } = {}
+-- Drawings no pen shows, by what `keyOf` says of them, out of the world. `blocks` is whether they are
+-- of blocks.
+type Spares = { species: string?, blocks: boolean, drawings: { Model } }
+local spares: { [string]: Spares } = {}
 
 local function textOf(part: BasePart, name: string): string?
 	local value = part:GetAttribute(name)
@@ -106,9 +109,12 @@ end
 local function spare(walker: Walker)
 	walker.drawing.Parent = nil
 	walker.drawing:PivotTo(AWAY)
-	local kept = spares[walker.key] or {}
-	spares[walker.key] = kept
-	table.insert(kept, walker.drawing)
+	local kept = spares[walker.key]
+	if kept == nil then
+		kept = { species = walker.species, blocks = walker.root == nil, drawings = {} }
+		spares[walker.key] = kept
+	end
+	table.insert(kept.drawings, walker.drawing)
 end
 
 -- Shows the drawing of `walker`, whole, where it is now: BeastView would have its pieces follow a frame
@@ -131,7 +137,7 @@ end
 local function drawingFor(herd: Herd, part: BasePart, key: string, moving: boolean): Model
 	local clip = if moving then WALK else IDLE
 	local kept = spares[key]
-	local drawing = if kept then table.remove(kept) else nil
+	local drawing = if kept then table.remove(kept.drawings) else nil
 	if drawing then
 		herd.beastView.playDrawing(drawing, clip)
 		return drawing
@@ -158,6 +164,7 @@ local function born(herd: Herd, part: BasePart, now: number?): Walker
 	return {
 		drawing = drawing,
 		root = rootOf(herd, drawing),
+		species = textOf(part, "Species"),
 		key = key,
 		slot = 0,
 		height = 0,
@@ -196,16 +203,25 @@ local function adopt(herd: Herd, orphans: { Walker }, part: BasePart): Walker?
 	return nil
 end
 
+-- Throws away the spare blocks of the species that are drawn as their creature now.
+local function clearBlocks(beastView: ClientContext.BeastViewController)
+	for key, kept in spares do
+		if kept.blocks and beastView.isCreature(kept.species) then
+			for _, drawing in kept.drawings do
+				drawing:Destroy()
+			end
+			spares[key] = nil
+		end
+	end
+end
+
 -- Has the beasts that wear blocks because the meshes of their creature had not arrived wear their
--- creature once it has, right where they are, and throws away the spare blocks like them.
+-- creature once it has, right where they are.
 function Herd.refresh(herd: Herd)
+	clearBlocks(herd.beastView)
 	for part, walker in herd.walkers do
 		if walker.root == nil and isCreature(herd, part) then
 			walker.drawing:Destroy()
-			for _, drawing in spares[walker.key] or {} do
-				drawing:Destroy()
-			end
-			spares[walker.key] = nil
 			walker.key, walker.hop = keyOf(herd, part), 0
 			walker.drawing = drawingFor(herd, part, walker.key, walker.walk.moving)
 			walker.root = rootOf(herd, walker.drawing)

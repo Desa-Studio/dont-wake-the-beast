@@ -69,12 +69,17 @@ local function count(drawings: { Model }, test: (drawing: Model) -> boolean): nu
 	return found
 end
 
--- Lets the meshes arrive and waits until `drawing` has changed.
+-- Lets the meshes arrive and waits until every drawing has changed, `drawing` among them.
 local function arrive(drawing: Model)
 	held = nil
 	local deadline = os.clock() + 2
 	while not isDressed(drawing) and os.clock() < deadline do
 		task.wait()
+		harness.frame:Fire(0)
+	end
+	-- They change a few a frame: these are enough for all of a herd.
+	for _ = 1, 30 do
+		harness.frame:Fire(0)
 	end
 end
 

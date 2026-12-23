@@ -262,8 +262,9 @@ function Carry.init(context: ClientContext)
 	Follow.init(context)
 end
 
--- Listens to the Capture action and to the cargo, and starts the loop.
+-- Listens to the Capture action, to the cargo and to what changes in the drawings, and starts the loop.
 function Carry.start()
+	Follow.start(connections)
 	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
 		if action == "Capture" then
 			Carry.beginCapture()

@@ -21,6 +21,9 @@ export type CreatureViewConfig = {
 	read MaxAnimated: number,
 	-- The same two for a client that shows less (`Beast effects` in Low).
 	read Low: { read SwitchStuds: number, read MaxAnimated: number },
+	-- How many drawings change into the variant of their mutation in one frame, once its meshes
+	-- arrive, the nearest ones first. Changing one took from 0.8 to 2.7 ms on a PC (Studio).
+	read DressedPerFrame: number,
 	-- How long a creature takes to melt from one clip into the next.
 	read BlendSeconds: number,
 	-- How far the height of a sleeping body moves before its new size is written: writing one is
@@ -58,6 +61,7 @@ local CreatureView: CreatureViewConfig = table.freeze({
 	SwitchMargin = 5,
 	MaxAnimated = 40,
 	Low = table.freeze({ SwitchStuds = 30, MaxAnimated = 12 }),
+	DressedPerFrame = 1,
 	BlendSeconds = 0.2,
 	BreathStep = 0.002,
 	BlockStep = 0.004,

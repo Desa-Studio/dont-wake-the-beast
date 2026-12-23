@@ -727,9 +727,10 @@ class Cli(unittest.TestCase):
         self.write_assets(texture="")
         self.assertIn('"texture"', self.refused_luau())
 
-    def test_luau_refuses_a_mesh_id_that_is_not_a_filled_string(self):
+    def test_luau_refuses_a_mesh_id_that_is_not_one_of_roblox(self):
         self.approve_a_preview()
-        for wrong in (123456, "", "   ", None, ["rbxassetid://1"]):
+        for wrong in (123456, "", "   ", None, ["rbxassetid://1"], "123456", "rbxassetid://", "rbxassetid://12a",
+                      "rbxassetid://12\n", "rbxassetid://0", "http://www.roblox.com/asset/?id=12"):  # fmt: skip
             self.write_assets()
             assets = self.root / "approved" / "test_beast" / "assets.json"
             said = json.loads(assets.read_text(encoding="utf-8"))
@@ -738,8 +739,19 @@ class Cli(unittest.TestCase):
             assets.write_text(json.dumps(said), encoding="utf-8")
             printed = self.refused_luau()
             self.assertIn("assets.json", printed)
-            self.assertIn("not a non-empty string for Head, FarSleep", printed)
+            self.assertIn('not "rbxassetid://<number>" for Head, FarSleep', printed)
             self.assertNotIn("Body", printed)
+
+    def test_luau_refuses_the_same_mesh_id_twice(self):
+        self.approve_a_preview()
+        self.write_assets()
+        assets = self.root / "approved" / "test_beast" / "assets.json"
+        said = json.loads(assets.read_text(encoding="utf-8"))
+        said["meshes"]["Head"] = said["meshes"]["Body"]
+        assets.write_text(json.dumps(said), encoding="utf-8")
+        printed = self.refused_luau()
+        self.assertIn(said["meshes"]["Body"], printed)
+        self.assertIn("test_beast Body, test_beast Head", printed)
 
     def test_approve_keeps_the_earlier_assets_and_nothing_else_of_the_earlier_approval(self):
         self.approve_a_preview()

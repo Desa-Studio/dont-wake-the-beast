@@ -316,7 +316,7 @@ class Mutations(test_cli.Cli):
         self.assertIn("\tGolden = GOLDEN,\n\tShadow = SHADOW,\n}", text)
         self.assertNotIn("CRYSTAL", text)
         self.assertIn("rbxassetid://50", text)
-        # The one that is approved and not uploaded is told.
+        # The one that is kept and not uploaded is told.
         self.assertIn("Crystal", printed)
 
     def test_luau_without_uploaded_variants_writes_the_module_it_wrote(self):
@@ -331,6 +331,9 @@ class Mutations(test_cli.Cli):
         built.assert_not_called()
         self.assertEqual(after, before)
         self.assertIn("Golden, Crystal, Shadow", printed)
+        # Their folder says what was kept, not that anybody said yes to it.
+        self.assertIn("kept and not uploaded", printed)
+        self.assertNotIn("approved and not uploaded", printed)
 
     def test_luau_refuses_a_variant_that_changed_since_it_was_approved(self):
         self.approve_both()
@@ -349,6 +352,31 @@ class Mutations(test_cli.Cli):
                 printed = self.refused_luau()
                 self.assertIn(told, printed)
                 self.assertIn("test_beast Golden", printed)
+
+    def test_luau_names_the_mutation_of_a_wrong_mesh_id(self):
+        self.approve_both()
+        self.write_variants("Golden", "Shadow")
+        self.change_id("Shadow", "Head", "123")
+        printed = self.refused_luau()
+        self.assertIn("for Head of test_beast Shadow", printed)
+
+    def test_luau_refuses_an_id_that_two_versions_of_a_creature_share(self):
+        self.approve_both()
+        for name, taken in ((None, "rbxassetid://1"), ("Golden", "rbxassetid://50")):
+            # The id of the Body of the creature, and that of its first mutation.
+            self.write_variants("Golden", "Shadow")
+            self.change_id("Shadow", "Head", taken)
+            with self.subTest(taken):
+                printed = self.refused_luau()
+                self.assertIn(taken, printed)
+                self.assertIn(f"{' '.join(filter(None, ('test_beast', name)))} Body, test_beast Shadow Head", printed)
+
+    def change_id(self, mutation: str, mesh_name: str, mesh_id: str) -> None:
+        """Writes `mesh_id` for a mesh of a mutation in the assets.json."""
+        file = self.kept.parent / "assets.json"
+        assets = json.loads(file.read_text(encoding="utf-8"))
+        assets["variants"][mutation]["meshes"][mesh_name] = mesh_id
+        file.write_text(json.dumps(assets), encoding="utf-8")
 
     def test_luau_refuses_variants_that_are_not_mutations_of_the_creature(self):
         self.approve_both()
