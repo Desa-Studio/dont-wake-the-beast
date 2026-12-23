@@ -1003,7 +1003,7 @@ Los de 3, 4 y 7 se escribieron en esta tarea.
 
 ### Puerta de calidad
 
-`puerta.sh`, los seis pasos de `lune run tools/check`, sobre `3503847`; después solo cambia este apartado:
+`puerta.sh`, los seis pasos de `lune run tools/check`, sobre `0355940`, tras la revisión; después solo cambia este apartado:
 
 ```text
 == format-lint: exit 0 ==
@@ -1015,8 +1015,8 @@ arch: 791 files, 0 errors, 68 warnings
 == build: exit 0 ==
 == tests ==
  Test Files  335 passed (335)
-      Tests  2967 passed (2967)
-gate: 6 steps passed in 296 s, queue included
+      Tests  2987 passed (2987)
+gate: 6 steps passed in 293 s, queue included
 ```
 
 ### Defectos
