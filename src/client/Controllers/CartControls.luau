@@ -125,7 +125,7 @@ end
 
 -- Sends `action` in a thread of its own, unless the lock is on, and fires Refused if the server
 -- refuses it. The answer, a refusal too, lets go of the lock LOCK_SECONDS later; one that comes after
--- another request was sent says nothing.
+-- another request was sent, or once the buttons were back, says nothing.
 local function ask(action: string)
 	local clock = ctx.deps.clock or os.clock
 	if clock() < lockedUntil then
@@ -133,10 +133,11 @@ local function ask(action: string)
 	end
 	asked += 1
 	local turn = asked
-	lockedUntil = clock() + ANSWER_SECONDS
+	local deadline = clock() + ANSWER_SECONDS
+	lockedUntil = deadline
 	task.spawn(function()
 		local result = ctx.NetClient.request(action)
-		if turn ~= asked then
+		if turn ~= asked or clock() >= deadline then
 			return
 		end
 		lockedUntil = clock() + LOCK_SECONDS

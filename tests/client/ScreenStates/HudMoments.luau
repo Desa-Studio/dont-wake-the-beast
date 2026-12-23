@@ -43,6 +43,17 @@ local function escape(count: number, requested: boolean): Values
 	return moods(count, 0, { escape = { openedAt = 1000, endsAt = 1005, requested = requested } })
 end
 
+-- The same with six, while a step of the tutorial and a Legendary that just appeared want its place.
+local function chanceSix(harness: Harness)
+	harness.ownPosition = Steps.wild
+	-- Only one that appears while the player is in the game is news.
+	Steps.push(harness, { pen = {}, tutorial = { step = 5, goal = "bring" } })
+	ClientHarness.check(harness)
+	Steps.push(harness, { legendary = { species = "meadow_legendary", biome = "Meadow" } })
+	Steps.push(harness, escape(6, false))
+	ClientHarness.check(harness)
+end
+
 local MOMENTS: { Steps.State } = {
 	{
 		name = "Hud.Restless",
@@ -73,8 +84,16 @@ local MOMENTS: { Steps.State } = {
 	{
 		name = "Hud.SecondChanceSix",
 		shows = { "SecondChanceButton", "SleepBar", "CageRow" },
+		hides = { "TutorialHint" },
+		seed = chanceSix,
+	},
+	{
+		name = "Hud.SecondChanceSixPhone",
+		-- Where there is no room for both.
+		on = { "Phone", "Notch" },
+		shows = { "SecondChanceButton" },
 		hides = { "Announcement", "TutorialHint" },
-		seed = at(Steps.wild, escape(6, false)),
+		seed = chanceSix,
 	},
 	{
 		name = "Hud.SecondChanceAsked",

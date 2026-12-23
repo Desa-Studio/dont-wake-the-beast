@@ -25,7 +25,7 @@ local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 
-local NAME = "SecondChanceButton"
+local NAME = HudLayout.offer
 local KEY: Shop.ProductKey = "SecondChance"
 local ACTION: ClientContext.GameAction = "SaveBeast"
 local TEXTS = Copy.Hud.Chance
@@ -114,7 +114,8 @@ local function buildButtons(
 	)
 	Layers.own(trove, buy)
 	buy.instance.Name = "SaveBeast"
-	buy.instance.Size = UDim2.fromScale(1, 1)
+	-- As wide as its place at the top of the pulse, when it would touch the one that closes.
+	buy.instance.Size = UDim2.fromScale(1 / (1 + TIMING.Pulse.Scale), 1)
 	return buy, pulse
 end
 

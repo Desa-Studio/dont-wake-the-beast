@@ -27,6 +27,7 @@ local calmChanged: Signal<TripTypes.CalmView?> = Signal.new()
 local calmChargesChanged: Signal<number> = Signal.new()
 local sprintChanged: Signal<boolean> = Signal.new()
 local helpTargetChanged: Signal<number?> = Signal.new()
+local calmRefused: Signal<string> = Signal.new()
 
 local TripControls = {}
 
@@ -38,6 +39,9 @@ TripControls.CalmChanged = calmChanged
 TripControls.CalmChargesChanged = calmChargesChanged
 TripControls.SprintChanged = sprintChanged
 TripControls.HelpTargetChanged = helpTargetChanged
+-- Fires with why a Calm the player asked for does not start: the code of the server's refusal, or
+-- no_charges without asking it.
+TripControls.CalmRefused = calmRefused
 
 local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
@@ -247,19 +251,30 @@ function TripControls.helpTarget(): number?
 	return helpTarget
 end
 
+-- Asks the server for a Calm of the cargo of `targetUserId`, or of the own one, in its own thread.
+local function askCalm(targetUserId: number?)
+	task.spawn(function()
+		local result = ctx.NetClient.request("CalmStart", { targetUserId = targetUserId })
+		if not result.ok then
+			calmRefused:Fire(result.code)
+		end
+	end)
+end
+
 -- What the Calm action does: cancels the Calm in progress, calms the own cargo, or, with empty
--- arms, helps the nearest carrier (decision D58). With no charge or nothing to calm it asks for
--- nothing: the key and a dimmed button still fire the action.
+-- arms, helps the nearest carrier (decision D58). The key and a dimmed button still fire the action:
+-- with nothing to calm, or in the escape window, when the server takes no Calm, it asks for nothing,
+-- and with no charge it only says so.
 function TripControls.beginCalm()
-	local request = ctx.NetClient.request
+	local target = if #cargo > 0 then nil else helpTarget
 	if calm then
-		task.spawn(request, "CalmCancel", {})
-	elseif charges < 1 then
+		task.spawn(ctx.NetClient.request, "CalmCancel", {})
+	elseif ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
 		return
-	elseif #cargo > 0 then
-		task.spawn(request, "CalmStart", {})
-	elseif helpTarget then
-		task.spawn(request, "CalmStart", { targetUserId = helpTarget })
+	elseif charges < 1 then
+		calmRefused:Fire("no_charges")
+	else
+		askCalm(target)
 	end
 end
 
