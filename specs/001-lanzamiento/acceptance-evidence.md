@@ -928,7 +928,8 @@ Copias locales en Studio, en este PC. Un guion de prueba, fuera del repositorio,
 las listas largas mueve la barra de desplazamiento por código. No teletransporta. Cuando una escena pedía un punto de partida (renacimientos,
 monedas, un corral lleno), se cargó un perfil preparado, y se dice. **No es una persona:** no lee, no duda y conoce el camino.
 
-- **Dos sesiones (E08, E12):** una copia local no guarda. Se leyó el perfil al acabar la primera partida y se cargó en otra. Prueba el juego con un
+- **Dos sesiones (E08, E12):** una copia local no guarda. Se leyó el perfil al acabar la primera partida y se cargó en otra, recortado a tres Common
+  y sin renacimientos para poder contar las monedas. Prueba el juego con un
   perfil que vuelve, **no** que Roblox lo guarde.
 - **Varios jugadores (E05, E06, E07, E09):** un servidor local y dos o tres clientes (`StudioTestService`) en el mismo PC, sin personas.
 - **3G:** 150 y 180 ms de retraso, 70 y 90 de variación y 0,5 % de pérdida por sentido. **Servidor mudo:** recibe y no hace nada, o hace y no
@@ -945,7 +946,7 @@ PASA: con prueba automática y jugado. PARCIAL: lo que falta pide personas, un t
 | E01 | **PARCIAL** | `Tutorial.spec`: «brings the first beast home in under two minutes» | Perfil nuevo, PC: captura a los 15,9 s, **entrega a los 30,1 s**, fin del tutorial a los 132,8 s (`e01-tutorial-terminado`). Falta un niño, en un teléfono |
 | E02 | **PASA** | `Meters.spec`: «a new player walking home without bumps arrives with a Common asleep (E02)» | `Speed` 0, esquivando baches: llega con 74 % (`e02-common-en-casa-75`) |
 | E03 | **PASA** | `Meters.spec`: «sprinting through four potholes on the way home leaves a Common restless (E03)» | Con `Sprint` por los baches baja de 78 a 9 % y la pierde en su puerta (`e03-despierta-en-la-puerta`) |
-| E04 | **PASA** | `Calm.spec`: «Calm on a bar at 20 raises it to 55 after 2 s still, and spends one charge (E04)»; `CalmCancel.spec`: «moving before 2 s cancels Calm and keeps the charge (E04)» | Con la barra en 20, moverse al segundo la corta y siguen dos cargas; quieto, sube 35 y queda una (`e04-calm-gastado`, 49 % un poco después) |
+| E04 | **PASA** | `Calm.spec`: «Calm on a bar at 20 raises it to 55 after 2 s still, and spends one charge (E04)»; `CalmCancel.spec`: «moving before 2 s cancels Calm and keeps the charge (E04)» | Con la barra en 20, moverse al segundo la corta y siguen dos cargas; quieto, sube de unos 14 a 49 y queda una (`e04-calm-gastado`) |
 | E05 | **PASA** | `Loose.spec`: «…another player catches it with a 1.5 s hold at Sleep 50 and delivers it (E05)» | Dos clientes: `Player1` la pierde e intenta cogerla, sin éxito; `Player2` la coge a 50 y la entrega; deja de existir en el mundo. Sin personas |
 | E06 | **PASA** | `Loose.spec`: «two players finishing the same loose beast at once: one gets it, the other a refusal, and it exists once (E06)» | Dos clientes a la vez sobre la misma suelta: uno la lleva, el otro lee «Someone else caught it!» y hay una sola. Sin personas |
 | E07 | **PARCIAL** | `Escape.spec`: «a player who leaves with cargo leaves it loose and asleep, and the pen stays (E07)»; `PersistenceProfile.spec`: «a player who leaves and joins again keeps coins, upgrades and pen» | Un cliente sale con una Common y los otros dos la ven suelta. Falta volver a entrar en un servidor publicado y ver el corral |
@@ -988,7 +989,7 @@ Los de 3, 4 y 7 se escribieron en esta tarea.
   (llamada con el atajo), las tres a casa; la colección de `Meadow` (completada con el atajo) paga sus 5.000 una vez (`canyon-dos-en-el-carro-5`,
   `legendary-dawnmane-capturada`, `index-premio-cobrado`).
 - **Servidor mudo:** captura, `Calm` y el carro vuelven a servir a los 8 s, los dos primeros también con el dedo.
-- **Consola** de servidor y cliente: sin errores del juego en ninguna partida de un jugador. Studio avisa de un recurso ajeno, `203785492`. De las
+- **Consola** de servidor y cliente: sin errores del juego en ninguna partida de un jugador (uno salió de una consulta de prueba mía). Studio avisa de un recurso ajeno, `203785492`. De las
   partidas con varios clientes solo se leyó la del servidor.
 - **Capturas:** 37, miradas una a una, fuera de git, en `.superpowers/sdd/noche/capturas/t097/` del worktree `noche`. `e02-vuelta-con-rare` y
   `e04-calm` no prueban su escenario y no se citan.
