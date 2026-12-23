@@ -301,7 +301,7 @@
    "route_id": null,
    "run_id": null,
    "evidence": [
-    "commits d96b1b2, 6079821",
+    "commits 59de335, 7bdb887",
     "specs/003-mapa-voxel/acceptance-evidence.md"
    ],
    "release_target": null
@@ -345,7 +345,7 @@
    "route_id": null,
    "run_id": null,
    "evidence": [
-    "commits 8da26db",
+    "commits e5ab10a",
     "specs/003-mapa-voxel/acceptance-evidence.md"
    ],
    "release_target": null
@@ -393,7 +393,7 @@
    "route_id": null,
    "run_id": null,
    "evidence": [
-    "commits fabbcdb, 8776010",
+    "commits bf56dfb, 4ea9f2f",
     "specs/003-mapa-voxel/acceptance-evidence.md"
    ],
    "release_target": null
@@ -408,7 +408,7 @@
     "R003-T004",
     "R003-T005"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -440,7 +440,9 @@
    "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
    "route_id": null,
    "run_id": null,
-   "evidence": [],
+   "evidence": [
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
    "release_target": null
   },
   {
@@ -451,7 +453,7 @@
    "depends_on": [
     "R003-T006"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -481,7 +483,9 @@
    "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
    "route_id": null,
    "run_id": null,
-   "evidence": [],
+   "evidence": [
+    "specs/003-mapa-voxel/plan-s2.md"
+   ],
    "release_target": null
   },
   {
@@ -929,7 +933,8 @@
    "prompt": "Sigue la ficha de R003-T018 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
    "depends_on": [
     "R003-T016",
-    "R003-T017"
+    "R003-T017",
+    "R003-T036"
    ],
    "status": "planned",
    "profile": "standard",
@@ -1675,6 +1680,47 @@
     "Defectos abiertos clasificados"
    ],
    "verify": "`lune run tools/check` completo en verde; acceptance-evidence.md completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T036",
+   "milestone": "S2",
+   "title": "Ladera y bosque de la base",
+   "prompt": "Sigue la ficha de R003-T036 en specs/003-mapa-voxel/plan-s2.md.",
+   "depends_on": [
+    "R003-T011",
+    "R003-T014"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/BaseView/",
+    "src/shared/Config/BaseLooks.luau"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Las tres laderas y como mucho 70 árboles a la vista, en sitios fijos",
+    "Nada entra en la zona de juego ni tapa la tortuga"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
    "scenario_ids": [],
    "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
    "route_id": null,

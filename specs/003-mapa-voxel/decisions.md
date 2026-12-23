@@ -33,6 +33,17 @@
 | D22 | El generador de piezas vive en `mapgen/`, aparte de `creatures/`, y reutiliza su `gen/blender.py`. | Las criaturas son low poly sin textura; el mapa, vóxel con tacos |
 | D23 | Para una bestia suelta, el terreno a los lados de las etapas cuenta como una roca. | `LooseRules` ya rebota en las rocas y no hace falta otra regla |
 
+## Del constructor, al planificar la base (2026-12-22)
+
+| Decisión | Regla | Motivo |
+|---|---|---|
+| D25 | El tono que cambia de un cubo a otro va en la textura, no en el color de los vértices. La textura tiene dos mitades: tacos para las caras de arriba y cubos lisos con su borde para las demás. | Con un tono por cubo la tortuga cuesta 50.578 triángulos y con uno por zona, 29.808; y en P1 los costados salían lisos, sin que se notaran los cubos |
+| D26 | Techos: 1.500 triángulos por pieza pequeña, 4.000 por árbol, roca o corral, y 20.000 por gigante, portón o ladera, en una sola malla. Se mantienen los 250.000 a la vista. | Lo medido: los portones del concepto cuestan entre 11.000 y 20.000 |
+| D27 | De un gigante o una ladera solo se modela lo que se puede ver desde el mapa. | La mitad de atrás de la tortuga no la ve nadie |
+| D28 | Las laderas y el suelo de la plaza son piezas modeladas, no bloques. | Las terrazas con bosque son lo que más pesa en el parecido con las imágenes aprobadas |
+| D29 | Cada lámina y cada captura del juego se enseña al lado de su imagen de concepto y desde la misma cámara. | El usuario juzga por el parecido: «¿Por qué no se ve igual que en las imágenes que diseñaste?» |
+| D30 | R003-T036 coloca las laderas y el bosque de la base. | Faltaba en el plan |
+
 ## Permisos
 
 | Decisión | Regla | Origen |

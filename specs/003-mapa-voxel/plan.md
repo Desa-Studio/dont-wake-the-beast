@@ -254,6 +254,8 @@ it("keeps every hazard inside the stage", function() ... end)  -- 20 semillas, l
 
 ## S2 · Piezas, juego y base
 
+Detalle, medidas y cambios: [plan-s2.md](plan-s2.md), que manda sobre estas fichas.
+
 | Tarea | Qué entrega | Archivos | Depende de |
 |---|---|---|---|
 | R003-T007 | `plan-s2.md`, con las respuestas de P1 | `specs/003-mapa-voxel/` | T006 |
@@ -267,7 +269,8 @@ it("keeps every hazard inside the stage", function() ... end)  -- 20 semillas, l
 | R003-T015 | Corrales | `src/client/Controllers/BaseView/`, `src/shared/Config/BaseLooks.luau`, `src/server/Services/World/Map.luau` | T011, T012, T013, T014 |
 | R003-T016 | Plaza: mercado, carros y tortuga | `BaseView/`, `BaseLooks.luau` | T015 |
 | R003-T017 | Los tres portones | `mapgen/pieces/gates.py`, `Config/Landmarks.luau`, `GateView.luau` | T011, T012 |
-| R003-T018 | Cierre: la base aprobada en el juego | `acceptance-evidence.md` | T016, T017 |
+| R003-T036 | Ladera y bosque de la base | `BaseView/`, `BaseLooks.luau` | T011, T014 |
+| R003-T018 | Cierre: la base aprobada en el juego | `acceptance-evidence.md` | T016, T017, T036 |
 
 **Interfaces que fija este plan:**
 
@@ -408,7 +411,7 @@ del muro del final. El muro invisible no se mueve.
 ## Linear
 
 Hitos `003·S1` a `003·S6` del proyecto «Don't Wake the Beast», subidos el 2026-12-22. Issues sin asignar,
-con sus dependencias como bloqueos. Hechas: T001 a T005. T006 espera el visto bueno del usuario. El resto, en Backlog.
+con sus dependencias como bloqueos. Hechas: T001 a T006. En curso: T007.
 
 | Tarea | Issue | Tarea | Issue | Tarea | Issue |
 |---|---|---|---|---|---|

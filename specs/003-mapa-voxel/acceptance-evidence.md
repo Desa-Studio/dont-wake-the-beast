@@ -4,7 +4,9 @@ Una entrada por hito. Cada afirmación lleva lo que salió de verdad o dice que 
 
 ## S1 · La prueba y la forma
 
-Redactado el 2026-12-22 en la rama `r003-mapa-voxel`. **Espera el visto bueno del usuario a la forma.**
+Redactado el 2026-12-22 en la rama `r003-mapa-voxel`. El usuario vio las capturas, preguntó por qué el
+juego no se parecía aún a las imágenes de diseño y, con la explicación de que solo estaba hecha la forma,
+dio paso a la base («Sí, empieza», 2026-12-22).
 
 ### Prueba P1
 

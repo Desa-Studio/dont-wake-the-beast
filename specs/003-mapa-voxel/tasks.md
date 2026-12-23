@@ -72,7 +72,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T006 · Cierre de S1: la forma, jugada
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T002, R003-T004, R003-T005
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T002, R003-T004, R003-T005
 - **Aprobación:** required. El usuario ve la forma en el juego. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/acceptance-evidence.md`
 - **Aceptación:**
@@ -82,7 +82,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T007 · Plan detallado de la base
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T006
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T006
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/plan-s2.md`, `specs/003-mapa-voxel/tasks.json`, `specs/003-mapa-voxel/tasks.md`
 - **Aceptación:**
@@ -196,9 +196,19 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
   - La barrera de Swamp y Canyon se comporta como hoy (M06)
 - **Verificación:** `lune run tools/check` completo en verde; capturas
 
+### R003-T036 · Ladera y bosque de la base
+
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T011, R003-T014
+- **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/client/Controllers/BaseView/`, `src/shared/Config/BaseLooks.luau`
+- **Aceptación:**
+  - Las tres laderas y como mucho 70 árboles a la vista, en sitios fijos
+  - Nada entra en la zona de juego ni tapa la tortuga
+- **Verificación:** `lune run tools/check` completo en verde; capturas
+
 ### R003-T018 · Cierre: la base aprobada en el juego
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T016, R003-T017
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T016, R003-T017, R003-T036
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/acceptance-evidence.md`
 - **Aceptación:**
