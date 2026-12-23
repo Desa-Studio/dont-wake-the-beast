@@ -114,7 +114,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T010 · Generador: exportación y módulo Luau
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T009
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T009
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `mapgen/bpy_export.py`, `mapgen/luau.py`, `src/shared/Types/MapPiece.luau`, `src/shared/Config/MapPieces/`, `mapgen/tests/`
 - **Aceptación:**
@@ -124,7 +124,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T011 · El cliente dibuja piezas de malla
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T010
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T010
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/MapPieceView.luau`, `src/client/Controllers/BiomeView/`, `src/shared/Types/Block.luau`, `src/shared/Types/ClientContext.luau`, `tests/client/`
 - **Aceptación:**
@@ -134,7 +134,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T012 · Piezas fijas: cajas sólidas y sitios sin bestias
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T010
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T010
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Landmarks.luau`, `src/shared/Config/ValidateWorld.luau`, `src/shared/Rules/LandmarkRules.luau`, `src/shared/Rules/SpawnRules.luau`, `src/server/Services/World/Landmarks.luau`, `tests/`
 - **Aceptación:**
@@ -146,7 +146,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T013 · Suelo con tacos
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T007
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T007
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/server/Services/World/Parts.luau`, `src/server/Services/World/Map.luau`, `src/server/Services/World/Strips.luau`, `tests/server/Services/World/`
 - **Aceptación:**
@@ -156,7 +156,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T014 · Piezas de la base, aprobadas en lámina y subidas
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T010
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T010
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera su permiso.
 - **Alcance:** `mapgen/pieces/base.py`, `mapgen/approved/base/`, `src/shared/Config/MapPieces/Base.luau`
 - **Aceptación:**
@@ -166,7 +166,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T015 · Corrales vestidos
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T011, R003-T012, R003-T013, R003-T014
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T011, R003-T012, R003-T013, R003-T014
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/BaseView/`, `src/shared/Config/BaseLooks.luau`, `src/server/Services/World/Map.luau`, `tests/`
 - **Aceptación:**
@@ -178,7 +178,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T016 · Plaza: mercado, carros y tortuga
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T015
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T015
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/BaseView/`, `src/shared/Config/BaseLooks.luau`, `tests/client/`
 - **Aceptación:**
@@ -188,7 +188,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T017 · Los tres portones
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T011, R003-T012
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T011, R003-T012
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera su permiso.
 - **Alcance:** `mapgen/pieces/gates.py`, `src/shared/Config/Landmarks.luau`, `src/client/Controllers/GateView.luau`, `tests/`
 - **Aceptación:**
@@ -198,7 +198,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T036 · Ladera y bosque de la base
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T011, R003-T014
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T011, R003-T014
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/BaseView/`, `src/shared/Config/BaseLooks.luau`
 - **Aceptación:**
@@ -217,7 +217,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T019 · Plan detallado de Meadow
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T018
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T018
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/plan-s3.md`, `specs/003-mapa-voxel/tasks.json`, `specs/003-mapa-voxel/tasks.md`
 - **Aceptación:**
@@ -228,7 +228,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T020 · Piezas de Meadow, aprobadas en lámina y subidas
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T019
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T019
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera el permiso del usuario para esa subida.
 - **Alcance:** `mapgen/pieces/meadow.py`, `mapgen/approved/meadow/`, `src/shared/Config/MapPieces/Meadow.luau`
 - **Aceptación:**
@@ -239,7 +239,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T021 · Meadow montado en el juego
 
-- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T020
+- **Hito:** S3 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T020
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/BiomeLooks/Meadow.luau`, `src/shared/Config/Landmarks.luau`, `tests/`
 - **Aceptación:**
@@ -261,7 +261,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T023 · Plan detallado de Swamp
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T022
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T022
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/plan-s4.md`, `specs/003-mapa-voxel/tasks.json`, `specs/003-mapa-voxel/tasks.md`
 - **Aceptación:**
@@ -272,7 +272,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T024 · Piezas de Swamp, aprobadas en lámina y subidas
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T023
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T023
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera el permiso del usuario para esa subida.
 - **Alcance:** `mapgen/pieces/swamp.py`, `mapgen/approved/swamp/`, `src/shared/Config/MapPieces/Swamp.luau`
 - **Aceptación:**
@@ -283,7 +283,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T025 · Swamp montado en el juego
 
-- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T024
+- **Hito:** S4 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T024
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/BiomeLooks/Swamp.luau`, `src/shared/Config/Landmarks.luau`, `tests/`
 - **Aceptación:**
@@ -305,7 +305,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T027 · Plan detallado de Canyon
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T026
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T026
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/plan-s5.md`, `specs/003-mapa-voxel/tasks.json`, `specs/003-mapa-voxel/tasks.md`
 - **Aceptación:**
@@ -316,7 +316,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T028 · Piezas de Canyon, aprobadas en lámina y subidas
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T027
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T027
 - **Aprobación:** required. El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera el permiso del usuario para esa subida.
 - **Alcance:** `mapgen/pieces/canyon.py`, `mapgen/approved/canyon/`, `src/shared/Config/MapPieces/Canyon.luau`
 - **Aceptación:**
@@ -327,7 +327,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T029 · Canyon montado en el juego
 
-- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T028
+- **Hito:** S5 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T028
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/BiomeLooks/Canyon.luau`, `src/shared/Config/Landmarks.luau`, `tests/`
 - **Aceptación:**
@@ -350,7 +350,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T031 · Plan detallado de luz, movimiento y medida
 
-- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T030
+- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T030
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/plan-s6.md`, `specs/003-mapa-voxel/tasks.json`, `specs/003-mapa-voxel/tasks.md`
 - **Aceptación:**
@@ -359,7 +359,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T032 · La luz de cada zona
 
-- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T031
+- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T031
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Ambience.luau`, `src/client/Controllers/AmbienceView.luau`, `tests/client/`
 - **Aceptación:**
@@ -369,7 +369,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T033 · Movimiento y partículas
 
-- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T031
+- **Hito:** S6 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T031
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/client/Controllers/SceneryMotion.luau`, `tests/client/`
 - **Aceptación:**
@@ -399,7 +399,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T037 · Piezas de Frost y Volcano
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T010
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T010
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `mapgen/pieces/frost.py`, `mapgen/pieces/volcano.py`, `mapgen/scenes/`, `mapgen/approved/`
 - **Aceptación:**
@@ -409,7 +409,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T038 · Reglas de Frost y Volcano
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T021
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T021
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/`, `src/shared/Types/Biome.luau`, `src/shared/Rules/SpawnRules.luau`, `tests/`
 - **Aceptación:**
@@ -419,7 +419,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T039 · Bestias de Frost y Volcano
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T038
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T038
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/SpeciesLooks/`, `src/client/UI/CartTheme.luau`, `src/client/UI/Primitives/GlyphFigures.luau`
 - **Aceptación:**
@@ -429,7 +429,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T040 · Balance de cinco etapas
 
-- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T038
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T038
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `tests/balance/`, `docs/balance.md`
 - **Aceptación:**

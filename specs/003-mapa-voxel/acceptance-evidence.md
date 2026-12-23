@@ -54,3 +54,32 @@ check: 6 steps passed in 119 s
 ### Sin medir
 
 El teléfono (M08), a falta de elegir uno, y varios jugadores a la vez.
+
+## S2 a S7 · Las cinco etapas en el juego (2026-12-23)
+
+Jugado en Studio, en PC y con un jugador. Las capturas están en [jugado/](jugado/), cada una junto a su concepto y
+desde la misma cámara.
+
+| Escenario | Resultado | Cómo se comprobó |
+|---|---|---|
+| M01, del corral a Meadow sin chocar | pasa | a pie, andando de verdad desde la base; `Statics` de los tests |
+| M02, nada dentro de una pieza sólida | pasa | pruebas con 20 semillas y revisión de las cajas sólidas contra los baches |
+| M03, el quinto carro cargado hasta Canyon | sin jugar | los pasos libres los miden las pruebas; falta el viaje con carro |
+| M04, nadie sale del mapa por los escalones | pasa en pruebas | `WorldService` |
+| M05, toda bestia se ve desde el camino | pasa en pruebas | 20 semillas |
+| M06, portones cerrados y abiertos | pasa | jugado: cerrado al entrar, abierto tras comprar |
+| M07, balance en sus ventanas | pasa | `tests/balance`, 45 de 45, con cinco etapas |
+| M08, el teléfono de referencia | sin medir | no hay teléfono elegido; las cifras de PC están en `docs/rendimiento.md` |
+| M09, el usuario aprueba cada zona | pendiente | espera al usuario |
+
+Recorridos a pie, ida y vuelta: Meadow, Swamp y Canyon en 164 s, con un roce contra una roca que es obstáculo; Frost
+y Volcano en 109 s, con dos.
+
+### Puerta
+
+`lune run tools/check` sobre `3bf9d16`, el 2026-12-23 a la 01:31:
+
+```text
+Tests  2455 passed (2455)
+check: 6 steps passed in 342 s
+```

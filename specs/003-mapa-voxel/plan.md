@@ -411,7 +411,10 @@ del muro del final. El muro invisible no se mueve.
 ## Linear
 
 Hitos `003·S1` a `003·S6` del proyecto «Don't Wake the Beast», subidos el 2026-12-22. Issues sin asignar,
-con sus dependencias como bloqueos. Hechas: T001 a T009. T014 espera el visto bueno del usuario a la lámina. R003-T036 es DESA-459.
+con sus dependencias como bloqueos. R003-T036 es DESA-459.
+El hito `003·S7` (Frost y Volcano) se subió el 2026-12-23: R003-T037 es DESA-460, T038 DESA-461, T039 DESA-462, T040
+DESA-463 y T041 DESA-464. Lo hecho está en `tasks.json`; los cierres T018, T022, T026 y T030 quedan «In Review»
+hasta que el usuario vea cada zona dentro del juego.
 
 | Tarea | Issue | Tarea | Issue | Tarea | Issue |
 |---|---|---|---|---|---|
