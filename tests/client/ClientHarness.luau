@@ -68,6 +68,7 @@ export type Harness = {
 	-- The device in use, which a spec changes with `setPreferredInput`, and who listens to it.
 	preferredInput: Enum.PreferredInput,
 	inputListeners: { [() -> ()]: boolean },
+	isResimulating: boolean,
 	-- Whether Roblox has a picture of each button of the gamepad.
 	hasKeyImages: boolean,
 	-- Who listens to what the player moves the interface with, and to the window losing the focus.
@@ -126,6 +127,7 @@ function ClientHarness.new(): Harness
 		chatTags = {},
 		preferredInput = Enum.PreferredInput.KeyboardAndMouse,
 		inputListeners = {},
+		isResimulating = false,
 		hasKeyImages = true,
 		useListeners = {},
 		blurListeners = {},
@@ -194,6 +196,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	return {
 		savedQuality = device.savedQuality,
 		preferredInput = device.preferredInput,
+		isResimulating = device.isResimulating,
 		onPreferredInput = device.onPreferredInput,
 		keyText = device.keyText,
 		keyImage = device.keyImage,

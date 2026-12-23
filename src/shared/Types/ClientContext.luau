@@ -95,6 +95,8 @@ export type ClientDeps = {
 	-- focus: each returns how to stop listening.
 	read onInputUsed: ((listener: (kind: InputTypes.InputKind) -> ()) -> () -> ())?,
 	read onWindowBlur: ((listener: () -> ()) -> () -> ())?,
+	-- Whether the engine is playing again the last steps, which the server corrected.
+	read isResimulating: (() -> boolean)?,
 	-- How a key or a button is called, and its picture.
 	read keyText: ((key: Enum.KeyCode) -> string)?,
 	read keyImage: ((key: Enum.KeyCode) -> string)?,

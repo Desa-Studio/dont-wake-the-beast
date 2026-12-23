@@ -14,6 +14,8 @@ type State = {
 	inputListeners: { [() -> ()]: boolean },
 	interfaceOwner: Folder,
 	hasKeyImages: boolean,
+	-- Whether the engine is playing the last steps again, as after a correction of the server.
+	isResimulating: boolean,
 	useListeners: { [(kind: ClientContext.InputKind) -> ()]: boolean },
 	blurListeners: { [() -> ()]: boolean },
 	selected: GuiObject?,
@@ -51,6 +53,9 @@ function HarnessInput.deviceOf(harness: State)
 		end,
 		setTouchControls = function(on: boolean)
 			table.insert(harness.touchControls, on)
+		end,
+		isResimulating = function(): boolean
+			return harness.isResimulating
 		end,
 		onInputUsed = function(listener: (kind: ClientContext.InputKind) -> ()): () -> ()
 			harness.useListeners[listener] = true
