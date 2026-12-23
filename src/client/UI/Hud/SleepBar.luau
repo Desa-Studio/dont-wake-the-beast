@@ -130,6 +130,7 @@ local function follow(ctx: ClientContext, rows: { Row }, trove: Packages.Trove, 
 	end
 	local sinceCheck, phase = 0, 0
 	trove:Connect(frame, function(seconds: number)
+		debug.profilebegin(NAME)
 		sinceCheck += seconds
 		if sinceCheck >= BeastLook.ViewCheckSeconds then
 			sinceCheck = 0
@@ -137,6 +138,7 @@ local function follow(ctx: ClientContext, rows: { Row }, trove: Packages.Trove, 
 		end
 		phase = (phase + TREMBLE.Speed * seconds) % (2 * math.pi)
 		tremble(rows, phase)
+		debug.profileend()
 	end)
 end
 

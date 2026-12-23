@@ -111,6 +111,19 @@ local function checkButton(name: string, state: string, pieces: { Piece }, index
 	end
 end
 
+-- Whether the player sees on `device` the piece `name`: the name of an object, or a text in quotes.
+local function isThere(device: Device, pieces: { Piece }, name: string): boolean
+	if string.sub(name, 1, 1) ~= '"' then
+		return Device.isShown(device, name)
+	end
+	for _, piece in pieces do
+		if piece.isText and string.sub(piece.name, -#name) == name then
+			return true
+		end
+	end
+	return false
+end
+
 -- Notes what `state` says the player sees on `device` and does not, and the other way round. App leaves
 -- out a screen that fails to build, and a screen that is not there breaks no other rule.
 local function checkShown(name: string, state: State, device: Device, pieces: { Piece })
@@ -130,12 +143,12 @@ local function checkShown(name: string, state: State, device: Device, pieces: { 
 		note("shown", name, `{state.name} does not say what it shows`)
 	end
 	for _, piece in state.shows or {} do
-		if not Device.isShown(device, piece) then
+		if not isThere(device, pieces, piece) then
 			note("shown", name, `{state.name}: no {piece}`)
 		end
 	end
 	for _, piece in state.hides or {} do
-		if Device.isShown(device, piece) then
+		if isThere(device, pieces, piece) then
 			note("shown", name, `{state.name}: {piece} shows`)
 		end
 	end

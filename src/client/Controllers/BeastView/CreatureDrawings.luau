@@ -187,6 +187,7 @@ local function animate(drawing: Drawing, seconds: number)
 	local scale = drawing.scale
 	local origin = originOf(drawing.pivot, drawing.drop * scale)
 	local lying = CreaturePose.lying(creature, drawing.clip)
+	drawing.settled = drawing.clip
 	if lying then
 		local blown, snoutAt = CreatureSleeper.breathe(drawing, lying, origin, send)
 		CreatureLevels.blow(drawing.bubble, blown, snoutAt, send)
@@ -197,6 +198,7 @@ local function animate(drawing: Drawing, seconds: number)
 		local share = 1 - drawing.blendLeft / CreatureView.BlendSeconds
 		pose = CreaturePose.blend(drawing.from, pose, share)
 		drawing.blendLeft -= seconds
+		drawing.settled = nil
 	end
 	drawing.pose = pose
 
@@ -224,6 +226,20 @@ local function follow(drawing: Drawing)
 		send(drawing.farStand, origin * CFrame.new(creature.FarStandOffset * scale))
 	end
 	drawing.placed, drawing.placedNear = drawing.pivot, drawing.near
+end
+
+-- Leaves `drawing`, a near one with no turn to move, in the pose of the clip it was going to: it would
+-- stay as it was seen last, halfway through a stride, for as long as it has none.
+local function settle(drawing: Drawing)
+	if CreatureLevels.isSettled(drawing) then
+		return
+	end
+	if drawing.after then
+		change(drawing, drawing.after, nil)
+	end
+	drawing.from, drawing.blendLeft = nil, 0
+	animate(drawing, 0)
+	drawing.placed, drawing.placedNear = drawing.pivot, true
 end
 
 -- Whether `drawing` skips this frame: some way off it does after each one it moves in, unless something
@@ -273,6 +289,7 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 			animate(drawing, seconds)
 			drawing.placed, drawing.placedNear = drawing.pivot, true
 		else
+			settle(drawing)
 			follow(drawing)
 			-- It stops where it is, but no bubble stays on the snout of one that does not breathe.
 			CreatureLevels.burst(drawing.bubble)

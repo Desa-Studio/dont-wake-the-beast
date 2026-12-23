@@ -14,7 +14,8 @@
 --   * Save and EndSession do nothing on a profile that is no longer active.
 --   * A save that got through leaves what the store holds in LastSavedData and hands it to
 --     OnAfterSave: the last save after OnSessionEnd, and a lost session with the data of the server
---     that took it. A save that failed says nothing (`failSaves`).
+--     that took it. A save that failed (`failSaves`, `failHeldSave`) throws nothing: the profile
+--     says nothing and the store reports it with `onError`, as its OnError does.
 -- Where the real store differs, and the tests here do not follow it:
 --   * It waits for the DataStore to be ready before the "already open" check, so it may yield
 --     before it throws; here it throws at once.
@@ -68,6 +69,8 @@ type Fields = {
 	IsClosing: boolean,
 	-- False imitates a store that read `Cancel` before it turned true: the profile comes back.
 	honorsCancel: boolean,
+	-- Hears of each save that failed, with the message and the key.
+	onError: ((message: string, key: string) -> ())?,
 	_template: Data,
 	_saved: { [string]: Data },
 	_created: { [string]: number },
@@ -119,6 +122,23 @@ local function finish(
 	self._saves:takeLast(last)
 end
 
+-- One save of `profile`, with the data of now: it lands, or the store reports that it failed.
+local function saveOf(self: FakeProfileStore, key: string, profile: FakeProfile): SaveQueue.Save
+	return {
+		key = key,
+		data = deepCopy(profile.Data),
+		land = function(data: Data)
+			profile.saves += 1
+			write(self, key, profile, data)
+		end,
+		fail = function()
+			if self.onError then
+				self.onError("the DataStore failed", key)
+			end
+		end,
+	}
+end
+
 -- Starts the session of `key` and returns its profile; a key without data gets the template.
 local function open(store: FakeProfileStore, key: string): FakeProfile
 	if not store._saved[key] then
@@ -155,11 +175,7 @@ local function open(store: FakeProfileStore, key: string): FakeProfile
 		end,
 		Save = function(self: FakeProfile)
 			if self:IsActive() then
-				local function land(data: Data)
-					self.saves += 1
-					write(store, key, self, data)
-				end
-				store._saves:take({ key = key, data = deepCopy(self.Data), land = land })
+				store._saves:take(saveOf(store, key, self))
 			end
 		end,
 	}
@@ -174,6 +190,7 @@ function FakeProfileStore.new(template: any?): FakeProfileStore
 		now = 0,
 		IsClosing = false,
 		honorsCancel = true,
+		onError = nil,
 		_template = deepCopy(template or {}),
 		_saved = {},
 		_created = {},
@@ -254,6 +271,16 @@ end
 -- Lands the `count` oldest saves held; without `count`, all of them, and holds no more.
 function FakeProfileStore.finishSaves(self: FakeProfileStore, count: number?)
 	self._saves:finish(count)
+end
+
+-- Has the oldest save held fail instead of landing.
+function FakeProfileStore.failHeldSave(self: FakeProfileStore)
+	self._saves:failHeld()
+end
+
+-- How many saves are held on their way.
+function FakeProfileStore.heldSaves(self: FakeProfileStore): number
+	return self._saves:count()
 end
 
 -- Makes the next `count` calls to Save fail: they write nothing and OnAfterSave does not fire. The

@@ -20,6 +20,8 @@ local Settings = require(ReplicatedStorage.Shared.Types.Settings)
 
 type ClientContext = ClientContext.ClientContext
 type Field = "sound" | "music" | "effects"
+-- A request on its way: what it changes and until when its answer counts.
+type Sent = { read fields: { Field }, read limit: number }
 
 local SCOPE = "SettingsControls"
 local PANEL: ClientContext.PanelName = "Settings"
@@ -48,10 +50,10 @@ local shownDetail: Creature.Detail = "High"
 local musicReady = false
 local musicAt = 0
 
--- The fields changed and not sent yet, and how many requests with each have no answer yet. What the
--- server says of either is older than what the player chose.
+-- The fields changed and not sent yet, and the requests without an answer yet. What the server says of
+-- a field in either is older than what the player chose.
 local pending: { [Field]: boolean } = {}
-local unanswered: { [Field]: number } = {}
+local waiting: { [Sent]: true } = {}
 -- When what is pending goes; nil while nothing is, or after too many refusals.
 local sendAt: number? = nil
 -- Until when the changes after the last request wait to go together.
@@ -78,18 +80,26 @@ local function apply()
 	end
 end
 
--- Notes what the server answered to a request with `fields`: a refusal undoes nothing on the screen,
--- it leaves them pending again.
-local function onAnswer(fields: { Field }, isOk: boolean)
-	for _, field in fields do
-		unanswered[field] -= 1
-		if not isOk then
-			pending[field] = true
+-- Whether a request that changes `field` waits for its answer.
+local function isWaiting(field: Field): boolean
+	for sent in waiting do
+		if table.find(sent.fields, field) then
+			return true
 		end
 	end
+	return false
+end
+
+-- Ends the wait of `sent`, answered or out of time. What was not accepted undoes nothing on the screen:
+-- it is pending again.
+local function finish(sent: Sent, isOk: boolean)
+	waiting[sent] = nil
 	if isOk then
 		refusals = 0
 		return
+	end
+	for _, field in sent.fields do
+		pending[field] = true
 	end
 	refusals += 1
 	if refusals < Sync.MaxRefusals then
@@ -107,21 +117,30 @@ local function send()
 		table.insert(fields, field)
 		-- Reason: `field` is one of the three of the settings.
 		args[field] = (current :: any)[field]
-		unanswered[field] = (unanswered[field] or 0) + 1
 	end
 	if #fields == 0 then
 		return
 	end
 	table.clear(pending)
 	groupUntil = now() + Sync.GroupSeconds
-	-- In its own thread: the answer takes a while.
+	local sent: Sent = { fields = fields, limit = now() + Sync.AnswerSeconds }
+	waiting[sent] = true
+	-- In its own thread: the answer takes a while, or gets lost.
 	task.spawn(function()
-		onAnswer(fields, ctx.NetClient.request("SetSettings", args).ok)
+		local isOk = ctx.NetClient.request("SetSettings", args).ok
+		if waiting[sent] then
+			finish(sent, isOk)
+		end
 	end)
 end
 
--- Sends what is pending when its time comes.
+-- Ends the waits out of time and sends what is pending when its time comes.
 local function flush()
+	for sent in waiting do
+		if now() >= sent.limit then
+			finish(sent, false)
+		end
+	end
 	if sendAt and now() >= sendAt then
 		send()
 	end
@@ -179,7 +198,7 @@ local function onState(value: unknown)
 		return
 	end
 	for field, choice in saved do
-		if not pending[field] and (unanswered[field] or 0) == 0 then
+		if not pending[field] and not isWaiting(field) then
 			write(field, choice)
 		end
 	end

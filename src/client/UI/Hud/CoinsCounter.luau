@@ -94,6 +94,7 @@ local function follow(
 		amount.setText(Format.thousands(math.floor(value)))
 	end
 	local function onFrame()
+		debug.profilebegin("CoinsCounter")
 		local going = count
 		if going and clock then
 			local progress = progressOf(clock() - going.startedAt)
@@ -103,6 +104,7 @@ local function follow(
 				counting:Clean()
 			end
 		end
+		debug.profileend()
 	end
 	trove:Connect(economy.CoinsChanged, function(balance: number)
 		if clock and frame then

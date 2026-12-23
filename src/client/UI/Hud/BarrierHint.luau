@@ -200,10 +200,12 @@ function BarrierHint.build(parent: Instance, ctx: ClientContext): ClientContext.
 	if clock and frame then
 		local lastLook = clock()
 		trove:Connect(frame, function()
+			debug.profilebegin(NAME)
 			if clock() - lastLook >= Theme.Progress.CheckSeconds then
 				lastLook = clock()
 				look()
 			end
+			debug.profileend()
 		end)
 	end
 	HudLayout.follow(parent, trove, look)

@@ -111,7 +111,9 @@ function Focus.follow(ctx: ClientContext, hud: Instance, guiRoot: Instance, trov
 	end
 	if deps.frame then
 		trove:Connect(deps.frame, function()
+			debug.profilebegin("Focus")
 			look(state, input)
+			debug.profileend()
 		end)
 	end
 end

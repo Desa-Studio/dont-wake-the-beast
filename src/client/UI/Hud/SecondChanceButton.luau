@@ -305,11 +305,13 @@ local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
 			if window == nil or not view.shown then
 				return
 			end
+			debug.profilebegin("SecondChanceButton")
 			if view.over ~= (timeLeft(ctx, window) <= 0) then
 				update()
 			else
 				tick(view, ctx, window)
 			end
+			debug.profileend()
 		end)
 	end
 	update()
