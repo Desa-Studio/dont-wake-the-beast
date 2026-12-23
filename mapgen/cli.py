@@ -1,16 +1,20 @@
-"""The orders: check and sheet. See README.md."""
+"""The orders: check, sheet, approve, export and luau. See README.md."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
+import shutil
 from pathlib import Path
 
-from . import scenes, sheet
+from . import export, luau, scenes, sheet
 from .checks import meshes, problems
 from .pieces import SETS, named
 
 OUT = Path(__file__).resolve().parent / "out"
+APPROVED = Path(__file__).resolve().parent / "approved"
+MODULES = sheet.ROOT / "src" / "shared" / "Config" / "MapPieces"
 HAZE = ("#bfe3fb", 180, 700, 0.5)
 
 
@@ -53,7 +57,58 @@ def make_sheet(name: str, near: bool) -> int:
         places, shots = scenes.gates()
         sheet.column(sheet.paint(out / "gates", made, places, shots), shots, out / "gates.jpg")
         sheet.pieces_sheet(out, SETS[name], {"PenTint": scenes.OWNERS[0]})
+    note = {"identity": luau.identity(SETS[name])}
+    (out / "identity.json").write_text(json.dumps(note, indent=1), encoding="utf-8")
     print(out)
+    return 0
+
+
+def approve(name: str) -> int:
+    """Keep the last sheet of the set `name`, which the user approved, and what its meshes were."""
+    sheets = max((OUT / name).glob("v*"), default=None)
+    if sheets is None:
+        print("there is no sheet to approve: run `sheet`")
+        return 1
+    painted = json.loads((sheets / "identity.json").read_text(encoding="utf-8"))["identity"]
+    if painted != luau.identity(SETS[name]):
+        print(f"the pieces are not those of {sheets.name}: run `sheet` and show it again")
+        return 1
+    kept = APPROVED / name
+    kept.mkdir(parents=True, exist_ok=True)
+    for file in (*sheets.glob("*.jpg"), sheets / "identity.json"):
+        shutil.copy(file, kept / file.name)
+    print(kept)
+    return 0
+
+
+def _approved(name: str) -> bool:
+    """Whether the pieces of `name` still are the ones that were approved; says so when not."""
+    file = APPROVED / name / "identity.json"
+    if file.is_file() and json.loads(file.read_text(encoding="utf-8"))["identity"] == luau.identity(SETS[name]):
+        return True
+    print(f"the pieces of {name} are not the approved ones")
+    return False
+
+
+def write_files(name: str) -> int:
+    """Write the files to upload, ten pieces in each."""
+    if not _approved(name):
+        return 1
+    for index, pieces in enumerate(export.batches(SETS[name]), 1):
+        print(export.write(pieces, OUT / name / "upload", f"{name}-{index}"))
+    return 0
+
+
+def write_module(name: str) -> int:
+    """Write the module of the set from the ids of approved/<set>/assets.json."""
+    if not _approved(name):
+        return 1
+    assets = json.loads((APPROVED / name / "assets.json").read_text(encoding="utf-8"))
+    MODULES.mkdir(parents=True, exist_ok=True)
+    file = MODULES / f"{name.capitalize()}.luau"
+    text = luau.module(name, SETS[name], assets["meshes"], assets["texture"])
+    file.write_text(text, encoding="utf-8", newline="\n")
+    print(file)
     return 0
 
 
@@ -64,7 +119,12 @@ def main(arguments: list[str] | None = None) -> int:
     painted = orders.add_parser("sheet")
     painted.add_argument("name", choices=sorted(SETS))
     painted.add_argument("--near", action="store_true")
+    simple = {"approve": approve, "export": write_files, "luau": write_module}
+    for order in simple:
+        orders.add_parser(order).add_argument("name", choices=sorted(SETS))
     given = parser.parse_args(arguments)
     if given.order == "check":
         return check(given.names)
-    return make_sheet(given.name, given.near)
+    if given.order == "sheet":
+        return make_sheet(given.name, given.near)
+    return simple[given.order](given.name)

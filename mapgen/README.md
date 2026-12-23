@@ -6,7 +6,7 @@ Modela por código las piezas del mapa vóxel: cubos de un stud con su taco enci
 
 ## Qué hace falta
 
-Python 3.13 o posterior con numpy y Pillow. `sheet` usa además Blender, que se busca como en
+Python 3.13 o posterior con numpy y Pillow. `sheet` y `export` usan además Blender, que se busca como en
 [creatures/README.md](../creatures/README.md#qué-hace-falta).
 
 ## Órdenes
@@ -18,6 +18,9 @@ Desde la raíz del repositorio:
 | `py -m unittest discover -s mapgen/tests -t .` | Las pruebas |
 | `py -m mapgen check [pieza…]` | Cuenta los triángulos de cada pieza y dice qué incumple. Sale con 1 si algo falla |
 | `py -m mapgen sheet base [--near]` | Monta la zona con las cámaras del concepto y la pone al lado de las imágenes aprobadas, en `out/base/vNN/`. Con `--near`, también cada pieza y los portones de cerca. Se niega si alguna pieza incumple algo |
+| `py -m mapgen approve base` | Guarda en `approved/base/` la última lámina, que el usuario aprobó, y la huella de sus mallas. Se niega si las piezas cambiaron después |
+| `py -m mapgen export base` | Escribe en `out/base/upload/` los `.glb` que se suben, de diez en diez piezas. Se niega si no son las aprobadas |
+| `py -m mapgen luau base` | Escribe `src/shared/Config/MapPieces/Base.luau` con los identificadores de `approved/base/assets.json` |
 
 ## Cómo se hace una pieza
 
