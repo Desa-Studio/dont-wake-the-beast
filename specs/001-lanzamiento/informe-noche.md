@@ -118,7 +118,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   láminas están enviadas para que las juzgues. En el juego, una mutada ya se ve como su criatura, entera del color de la mutación
   (la Thundernap sigue en bloques: su modelo no está subido). Con tu aprobación se cambian por los modelos de las láminas, sin tocar código.
   Vistas en Studio las doce, sin subir nada. **Míralo:** la cresta de la Snoozer dorada es naranja en la lámina y sale roja en el juego.
-  Puerta completa con 2.269 pruebas; en revisión.
+  Al subirlos cambiará una bestia por fotograma, sin tirón. Puerta completa con 2.300 pruebas. Revisado y aprobado.
 
 ## Lo que decidí por ti
 

@@ -1884,3 +1884,4 @@ sprint 5.
 | El texto de `WelcomeBack.luau:20` va en `Config/Copy` (revisión de R001-T119) | R001-T116 |
 | `Hauls.spec`, «brings home, as soon as it can», salta los viajes que no llenan la carga: fijar el `Speed` máximo del primer viaje probado, hoy 3.600 (revisión de R001-T089) | R001-T120 |
 | `TutorialHint.spec`, «covers no other piece at any size», falló una vez por `CartButton` y luego pasó tres: buscar la causa (R001-T121) | R001-T116 |
+| Si una variante de mutación llega con la bestia despierta en el carro y vuelve a dormirse ahí, puede salirse hasta un 15 % del hueco hasta que se recoja; solo cuando haya variantes subidas (revisión de R002-T021) | R001-T120 |
