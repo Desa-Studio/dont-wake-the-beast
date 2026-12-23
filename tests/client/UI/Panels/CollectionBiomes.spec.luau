@@ -64,14 +64,18 @@ jest.mock(Shared.Config.Collection, function()
 		},
 	} :: any
 end)
--- The world keeps the strips it has: only who asks for the biomes of the game gets the five.
-jest.mock(Shared.Rules.WorldLayout, function()
-	local layout = table.clone(jest.requireActual(Shared.Rules.WorldLayout) :: any)
-	local biomesOf = layout.biomes
-	layout.biomes = function(biomes: any): { string }
-		return if biomes then biomesOf(biomes) else table.clone(BIOMES)
+-- The made-up ones are whole, each with the strip of Canyon: every rule of the game may read them.
+jest.mock(Shared.Config.Biomes, function()
+	local biomes = table.clone(jest.requireActual(Shared.Config.Biomes) :: any)
+	for _, biome in MADE_UP do
+		biomes[biome] = biomes.Canyon
 	end
-	return layout
+	return biomes
+end)
+jest.mock(Shared.Config.World, function()
+	local world = table.clone(jest.requireActual(Shared.Config.World) :: any)
+	world.BiomeOrder = BIOMES
+	return world
 end)
 
 local device: Device.Device
