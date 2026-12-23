@@ -10,6 +10,7 @@ local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
@@ -124,13 +125,17 @@ local function show(herd: Herd, walker: Walker)
 	walker.drawing.Parent = herd.parent
 end
 
--- Where the beast of `part` appears: on its stroll at `now`, or on its own spot without one.
+-- Where the beast of `part` appears: on its stroll at `now`, or, without one, clear of the others.
 local function birthplace(herd: Herd, part: BasePart, now: number?): PenWalkRules.Walk
 	if now then
 		return PenWalkRules.at(PenWalkRules.leg(herd.index, slotOf(part), now), now)
 	end
-	local at, look = part.Position, part.CFrame.LookVector
-	return { x = at.X, z = at.Z, heading = math.atan2(-look.X, -look.Z), moving = false }
+	local taken: { WorldLayout.Point } = {}
+	for _, walker in herd.walkers do
+		table.insert(taken, { x = walker.walk.x, z = walker.walk.z })
+	end
+	local at, look = PenWalkRules.clearSpot(herd.index, taken), part.CFrame.LookVector
+	return { x = at.x, z = at.z, heading = math.atan2(-look.X, -look.Z), moving = false }
 end
 
 -- A drawing of the beast `part` stands for, from the spares or new, that walks or rests.
@@ -249,8 +254,12 @@ function Herd.match(herd: Herd, stands: { Instance }, now: number?)
 	table.sort(fresh, function(a: BasePart, b: BasePart): boolean
 		return slotOf(a) < slotOf(b)
 	end)
+	-- Those that stay first, so that a new one knows where they all stand.
 	for _, part in fresh do
-		local walker = adopt(herd, orphans, part) or born(herd, part, now)
+		herd.walkers[part] = adopt(herd, orphans, part)
+	end
+	for _, part in fresh do
+		local walker = herd.walkers[part] or born(herd, part, now)
 		walker.slot, walker.height = slotOf(part), part.Position.Y
 		show(herd, walker)
 		herd.walkers[part] = walker
