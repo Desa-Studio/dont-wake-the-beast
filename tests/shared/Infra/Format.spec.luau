@@ -9,6 +9,70 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+describe("Format.rate", function()
+	it("keeps one decimal under 10, so that a small one does not read as nothing", function()
+		local got = {}
+		for index, value in { 0, 0.8, 1, 1.5, 2.4, 9.99, 12.8, 1234.5 } do
+			got[index] = Format.rate(value)
+		end
+
+		expect(got).toEqual({ "0", "0.8", "1", "1.5", "2.4", "9.9", "12", "1,234" })
+	end)
+end)
+
+describe("Format.short", function()
+	it("keeps up to four digits whole and shortens the rest", function()
+		local got = {}
+		for index, value in { 0, 999, 1240, 9999, 10000, 12500, 176663, 3200000, 1250000000 } do
+			got[index] = Format.short(value)
+		end
+
+		expect(got).toEqual({
+			"0",
+			"999",
+			"1,240",
+			"9,999",
+			"10K",
+			"12.5K",
+			"176.6K",
+			"3.2M",
+			"1.2B",
+		})
+	end)
+
+	it("never says that the player has or misses less than it is", function()
+		-- What they have, rounded down; what they miss, up.
+		expect(Format.short(19999)).toBe("19.9K")
+		expect(Format.short(999999)).toBe("999.9K")
+		expect(Format.shortUp(12001)).toBe("12.1K")
+		expect(Format.shortUp(149.2)).toBe("150")
+		expect(Format.shortUp(12000)).toBe("12K")
+		expect(Format.shortUp(999999)).toBe("1M")
+	end)
+
+	it("throws on what is not an amount", function()
+		for _, value in { -1, 0 / 0, math.huge } do
+			expect(function()
+				Format.short(value)
+			end).toThrow("Format")
+		end
+	end)
+end)
+
+describe("Format.progress", function()
+	it("gives the goal the decimals it needs, and never looks done before it is", function()
+		local got = {}
+		for index, pair in
+			{ { 1249999, 1250000 }, { 500000, 1250000 }, { 12650, 150000 }, { 1500, 2000 } }
+		do
+			got[index] = table.concat({ Format.progress(pair[1], pair[2]) }, " / ")
+		end
+
+		expect(got).toEqual({ "1.24M / 1.25M", "500K / 1.25M", "12.6K / 150K", "1,500 / 2,000" })
+		expect({ Format.progress(1250000, 1250000) }).toEqual({ "1.25M", "1.25M" })
+	end)
+end)
+
 describe("Format.thousands", function()
 	it("separates thousands with commas", function()
 		expect(Format.thousands(0)).toBe("0")

@@ -1,13 +1,17 @@
 --!strict
 -- TutorialHint: says in one short sentence what the step of the tutorial in course asks for (decision
 -- D90), at the top center of the HUD under whatever hangs there or, on a phone, at the bottom center,
--- clear of the arrow. It takes no input and stands aside while a panel, an escape window or, on a
--- phone, the banner of a Legendary is open. For the goal that is in the interface it rings the
+-- clear of the arrow. It takes no input and stands aside while a panel, the offer of a Second Chance or,
+-- on a phone, the banner of a Legendary is open. On the treadmill it counts the Speed that is left and
+-- then says how to get off. For the goal that is in the interface it rings the
 -- Upgrades button; when the tutorial ends it says goodbye.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Tutorial = require(ReplicatedStorage.Shared.Types.Tutorial)
@@ -16,13 +20,14 @@ local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "TutorialHint"
-local GOODBYE = "You're ready! Fill that pen!"
+local TEXTS = Copy.Hud
 local PLACE = Theme.Guide.Hint
 local RING = Theme.Guide.Ring
 local TIMING = Theme.Motion
@@ -33,32 +38,52 @@ local UPGRADES = "UpgradesButton"
 local BARRIER = "BarrierHint"
 local BANNER = "Announcement"
 
--- What the player reads for each goal, with the icon that goes with it.
-type Line = { read text: string, read icon: string }
+-- What the player reads for each goal, with the icon that goes with it. Where the text has a "%s" goes
+-- how the player asks for `action`: its key or, on touch, its button, which has the action's name; or
+-- the Speed that is left.
+type Line = {
+	read text: string,
+	read icon: string,
+	read action: ClientContext.GameAction?,
+}
+
+local function lineOf(goal: Tutorial.Goal, icon: string, action: ClientContext.GameAction?): Line
+	return table.freeze({ text = TEXTS.Tutorial[goal], icon = icon, action = action })
+end
 
 local LINES: { [Tutorial.Goal]: Line } = {
-	capture = { text = "Hold Capture next to the sleeping beast!", icon = "Paw" },
-	deliver = { text = "Carry it home before it wakes up!", icon = "Sleep" },
-	collect = { text = "Step on the plate to grab your coins!", icon = "Coin" },
-	train = { text = "Hop on your treadmill to get faster!", icon = "Treadmill" },
-	rare = { text = "You're faster now! Go get a Snorehorn!", icon = "Speed" },
-	bring = { text = "Bar low? Stop and press Calm!", icon = "Calm" },
-	upgrade = { text = "Open Upgrades and buy one!", icon = "Upgrades" },
+	capture = lineOf("capture", "Paw", "Capture"),
+	deliver = lineOf("deliver", "Sleep"),
+	collect = lineOf("collect", "Coin"),
+	train = lineOf("train", "Treadmill"),
+	rare = lineOf("rare", "Speed"),
+	bring = lineOf("bring", "Calm", "Calm"),
+	upgrade = lineOf("upgrade", "Upgrades"),
 }
 table.freeze(LINES)
 -- Instead of `rare`, for a player with no Calm left: without it the next one is hard to bring home.
-local REFILL: Line = table.freeze({ text = "Out of Calm! Go home to refill it.", icon = "Calm" })
+local REFILL: Line = table.freeze({ text = TEXTS.Refill, icon = "Calm" })
+-- Instead of any, for one on the treadmill: how much is left, and then how to get off it.
+local TRAINING: Line = table.freeze({ text = TEXTS.Training, icon = "Treadmill" })
+local TRAINED: Line = table.freeze({ text = TEXTS.Trained, icon = "Speed" })
+-- Instead of `upgrade`, while the chat took the button away.
+local CLOSE_CHAT: Line = table.freeze({ text = TEXTS.CloseChat, icon = "Upgrades" })
 
 -- What the screen changes after it is built, and what it remembers between changes.
 type View = {
 	root: Frame,
+	-- Draws the hint so many times as big.
+	grow: (times: number) -> (),
 	text: Layers.Text,
 	icons: { [string]: GuiObject },
 	pop: UIScale,
 	popIn: Tween,
 	line: Line?,
+	-- What it says now, which changes with the Speed that is left.
+	said: string,
 	barrier: GuiObject?,
 	banner: GuiObject?,
+	offer: GuiObject?,
 	-- Whether a step was ever shown: only who did the tutorial hears that it ended.
 	started: boolean,
 }
@@ -128,7 +153,8 @@ local function build(layer: Instance, trove: Packages.Trove): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.AnchorPoint = Vector2.new(0.5, 0)
 	root.Visible = false
-	local body = Layers.frame("Body", root)
+	local grower, grow = HudLayout.grower(root)
+	local body = Layers.frame("Body", grower)
 	body.AnchorPoint = CENTER
 	body.Position = UDim2.fromScale(0.5, 0.5)
 	local pop = Instance.new("UIScale")
@@ -136,13 +162,16 @@ local function build(layer: Instance, trove: Packages.Trove): View
 	pop.Parent = body
 	return {
 		root = root,
+		grow = grow,
 		text = buildPill(body),
 		icons = buildIcons(body, trove),
 		pop = pop,
 		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
 		line = nil,
+		said = "",
 		barrier = pieceOf(layer, BARRIER),
 		banner = pieceOf(layer, BANNER),
+		offer = pieceOf(layer, HudLayout.offer),
 		started = false,
 	}
 end
@@ -163,14 +192,41 @@ local function buildRing(button: GuiObject, trove: Packages.Trove): Ring
 	return { frame = frame, scale = scale, stopPulse = nil }
 end
 
+-- How much Speed the player lacks to be as fast as the tutorial asks; 0 or less once they are.
+local function speedLeft(ctx: ClientContext): number
+	local serverTime = ctx.deps.serverTime
+	local speed = ctx.ProgressControls.speedAt(if serverTime then serverTime() else 0)
+	return math.ceil(TutorialRules.trainSpeed() - speed)
+end
+
+-- What the player reads of `line` on the device in use.
+local function textOf(ctx: ClientContext, line: Line): string
+	if line == TRAINING then
+		-- At least 1 until the server says the step is done.
+		return string.format(line.text, Format.thousands(math.max(speedLeft(ctx), 1)))
+	end
+	if line.action == nil then
+		return line.text
+	end
+	local hint = ctx.Input.hintFor(line.action)
+	return string.format(line.text, if hint and hint.text then hint.text else line.action)
+end
+
 -- Shows `line`, popping in when it is another one, or hides the hint.
-local function show(view: View, line: Line?)
+local function show(view: View, ctx: ClientContext, line: Line?)
 	view.root.Visible = line ~= nil
-	if line == nil or line == view.line then
+	if line == nil then
+		return
+	end
+	local said = textOf(ctx, line)
+	if said ~= view.said then
+		view.said = said
+		Layers.write(view.text, said)
+	end
+	if line == view.line then
 		return
 	end
 	view.line = line
-	Layers.write(view.text, line.text)
 	for name, icon in view.icons do
 		icon.Visible = name == line.icon
 	end
@@ -182,26 +238,46 @@ end
 -- barrier hint, as wide as the shop button leaves.
 local function arrange(view: View, ctx: ClientContext, layer: Instance)
 	if HudLayout.isCompact(layer) then
+		view.grow(1)
 		view.root.AnchorPoint = Vector2.new(0.5, 1)
 		view.root.Position = UDim2.new(0.5, 0, 1, -PLACE.Bottom)
 		view.root.Size = UDim2.fromOffset(PLACE.Size.X, PLACE.Size.Y)
 		return
 	end
+	local times = HudLayout.growth(layer)
+	view.grow(times)
 	local top = HudLayout.underCart(ctx, false)
 	if view.barrier and view.barrier.Visible then
 		top += Theme.Cart.Hint.Y + PLACE.Gap
 	end
 	view.root.AnchorPoint = Vector2.new(0.5, 0)
 	view.root.Position = UDim2.new(0.5, 0, 0, top)
-	view.root.Size = UDim2.fromOffset(ShopButton.widthBeside(layer, PLACE.Size.X), PLACE.Size.Y)
+	-- The pill is not a button: a little more room apart from the one beside it.
+	local room = ShopButton.widthBeside(layer, math.huge) - 2 * PLACE.Gap
+	view.root.Size = UDim2.fromOffset(math.min(room, PLACE.Size.X * times), PLACE.Size.Y * times)
 end
 
 -- Whether something the player has to see first is over the place of the hint in `layer`.
 local function isCovered(view: View, ctx: ClientContext, layer: Instance): boolean
 	local banner = view.banner
 	return ctx.PanelControls.current() ~= nil
-		or ctx.ShopControls.escape() ~= nil
+		or HudLayout.offerShows(layer)
 		or (banner ~= nil and banner.Visible and HudLayout.isCompact(layer))
+end
+
+-- What the hint says for `step`, whatever covers it.
+local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
+	local training = ctx.ProgressControls.training() ~= nil
+	if training and step.goal == "train" then
+		return TRAINING
+	elseif training and speedLeft(ctx) <= 0 then
+		return TRAINED
+	elseif ctx.TutorialView.isRefilling() then
+		return REFILL
+	elseif step.goal == "upgrade" and ChatRoom.isFolded() then
+		return CLOSE_CHAT
+	end
+	return LINES[step.goal]
 end
 
 -- Writes the hint for the step in course and, when that is the goal, shows the ring.
@@ -211,17 +287,32 @@ local function refresh(view: View, ctx: ClientContext, layer: Instance, ring: Ri
 		view.started = true
 	elseif view.started then
 		view.started, view.line = false, nil
-		Toast.show(GOODBYE, "good")
+		Toast.show(TEXTS.Goodbye, "good")
 	end
 	local line: Line? = nil
 	if step and not isCovered(view, ctx, layer) then
-		line = if ctx.TutorialView.isRefilling() then REFILL else LINES[step.goal]
+		line = lineFor(ctx, step)
 	end
-	show(view, line)
+	show(view, ctx, line)
 	if ring then
 		local rings = line == LINES.upgrade
 		ring.frame.Visible = rings
 		Pulse.toggle(ring, ring.scale, rings)
+	end
+end
+
+-- Calls `update` a few times per second while there is a step: the Speed on the treadmill and the chat
+-- change without an event.
+local function followTime(ctx: ClientContext, trove: Packages.Trove, update: () -> ())
+	local clock, frame = ctx.deps.clock, ctx.deps.frame
+	if clock and frame then
+		local lastLook = clock()
+		trove:Connect(frame, function()
+			if clock() - lastLook >= Theme.Progress.CheckSeconds and ctx.TutorialView.view() then
+				lastLook = clock()
+				update()
+			end
+		end)
 	end
 end
 
@@ -242,13 +333,19 @@ function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext
 	if view.barrier then
 		trove:Connect(view.barrier:GetPropertyChangedSignal("Visible"), place)
 	end
-	if view.banner then
-		trove:Connect(view.banner:GetPropertyChangedSignal("Visible"), update)
+	for _, piece in { view.banner, view.offer } do
+		trove:Connect(piece:GetPropertyChangedSignal("Visible"), update)
 	end
 	HudLayout.follow(parent, trove, place)
 	trove:Connect(ctx.TutorialView.Changed, update)
+	trove:Connect(ctx.Input.DeviceChanged, function()
+		-- The same line reads another way, and pops to say so.
+		view.line = nil
+		update()
+	end)
 	trove:Connect(ctx.PanelControls.Changed, update)
-	trove:Connect(ctx.ShopControls.EscapeChanged, update)
+	trove:Connect(ctx.ProgressControls.TrainingChanged, update)
+	followTime(ctx, trove, update)
 	trove:Add(function()
 		if ring then
 			Pulse.toggle(ring, ring.scale, false)

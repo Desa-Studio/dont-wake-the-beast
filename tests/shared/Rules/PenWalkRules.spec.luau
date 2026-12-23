@@ -54,9 +54,16 @@ local EAST = -math.pi / 2
 describe("PenWalkRules.leg", function()
 	it("never leaves the pen", function()
 		local closest = math.huge
+		-- The leg each beast is on, worked out once for all the instants it lasts.
+		local legs: { [number]: PenWalkRules.Leg } = {}
 		watch(200, 3.7, function(plot, slot, now)
-			local layout = WorldLayout.plot(plot)
-			local walk = PenWalkRules.at(PenWalkRules.leg(plot, slot, now), now)
+			local layout, beast = WorldLayout.plot(plot), plot * 100 + slot
+			local leg = legs[beast]
+			if leg == nil or now >= leg.startsAt + LEG then
+				leg = PenWalkRules.leg(plot, slot, now)
+				legs[beast] = leg
+			end
+			local walk = PenWalkRules.at(leg, now)
 			closest = math.min(
 				closest,
 				layout.penSize.x / 2 - math.abs(walk.x - layout.pen.x),
@@ -250,5 +257,36 @@ describe("PenWalkRules turning", function()
 		expect(walk.x).toBe(6)
 		expect(walk.z).toBe(0)
 		expect(walk.moving).toBe(false)
+	end)
+end)
+
+describe("PenWalkRules.clearSpot", function()
+	-- The spots `count` beasts that stand still get, one after another.
+	local function crowd(count: number): { WorldLayout.Point }
+		local taken: { WorldLayout.Point } = {}
+		for _ = 1, count do
+			table.insert(taken, PenWalkRules.clearSpot(1, taken))
+		end
+		return taken
+	end
+
+	it("gives two rows of large beasts room, while the pen has it", function()
+		local spots = crowd(12)
+		for at, spot in spots do
+			for other = 1, at - 1 do
+				-- Beside each other, or one behind the other: a large Snorehorn is 3.3 by 7.9 studs.
+				local x, z = math.abs(spot.x - spots[other].x), math.abs(spot.z - spots[other].z)
+				expect(x > 4 or z > 8).toBe(true)
+			end
+		end
+	end)
+
+	it("gives each beast of a full pen its own spot", function()
+		local spots = crowd(Economy.PenMax)
+		local seen: { [string]: boolean } = {}
+		for _, spot in spots do
+			expect(seen[`{spot.x} {spot.z}`]).toBeNil()
+			seen[`{spot.x} {spot.z}`] = true
+		end
 	end)
 end)

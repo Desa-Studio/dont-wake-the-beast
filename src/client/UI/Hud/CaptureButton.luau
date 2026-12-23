@@ -1,6 +1,7 @@
 --!strict
 -- CaptureButton: the HUD button that captures the beast in reach, with a bar over it that fills
--- over the hold. It shows only while Carry has something to capture. The button belongs to the
+-- over the hold, and a ring that does the same around it, which a finger on the button leaves in
+-- sight. It shows only while Carry has something to capture. The button belongs to the
 -- Capture action of Input, so a touch goes the same way as E and ButtonX. On a touch screen it
 -- sits above Roblox's jump button, which holds the bottom-right corner there, and on a phone's
 -- layer always, clear of the Sprint tile. A refusal the player should hear about shows as a toast,
@@ -9,20 +10,24 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
+local Refusal = require(script.Parent.Parent.Refusal)
 local Theme = require(script.Parent.Parent.Theme)
 local CaptureLock = require(script.Parent.CaptureLock)
+local CaptureRing = require(script.Parent.CaptureRing)
 local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "CaptureButton"
-local TEXT = "Capture"
+local TEXT = Copy.Hud.Capture
 local BUTTON_THEME = "green"
 local STYLE: Theme.ButtonStyle = "Stud"
 local SIZES = Theme.Sizes
@@ -32,15 +37,6 @@ local BAR_SIZE = SIZES.Bar.Size
 local COMPACT = Theme.Compact
 -- Where Roblox's touch controls draw the jump button, under the PlayerGui.
 local JUMP_PATH = { "TouchGui", "TouchControlFrame", "JumpButton" }
--- What the player reads when the server refuses a capture, by the code of the refusal. `locked` is
--- CaptureLock's, which names the biome.
-local REFUSALS: { [string]: string } = {
-	not_available = "Someone else caught it!",
-	lost_it = "It got away from you!",
-	noticed = "It noticed you! Wait a moment.",
-	vanished = "It vanished!",
-}
-table.freeze(REFUSALS)
 
 -- Roblox's jump button as the HUD layer sees it: its top and the layer's bottom in real px, and
 -- the scale of the layer.
@@ -111,6 +107,7 @@ local function buildPieces(root: Frame, trove: Packages.Trove): (Button.Handle, 
 		theme = BUTTON_THEME,
 		style = STYLE,
 		-- Input's Capture action takes the press and the release; a tap alone does nothing.
+		silent = true,
 		onActivated = function() end,
 	})
 	Layers.own(trove, button)
@@ -125,11 +122,13 @@ end
 
 -- Tells the player why the server refused a capture.
 local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
-	trove:Connect(ctx.Carry.CaptureRefused, function(code: string)
-		local text = if code == "locked" then CaptureLock.refusal(ctx) else REFUSALS[code]
-		if text then
-			Toast.show(text, "bad")
-		end
+	trove:Connect(ctx.Carry.CaptureRefused, function(code: string, beastId: string)
+		-- CaptureLock names the biome.
+		local isLocked = code == "locked"
+		local text = if isLocked
+			then CaptureLock.refusal(ctx, beastId)
+			else Refusal.text("Capture", code)
+		Toast.show(text, "bad")
 	end)
 end
 
@@ -139,7 +138,9 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 	local root: Frame = trove:Add(buildRoot())
 	local button, bar = buildPieces(root, trove)
 	local showLock = CaptureLock.new(button, { text = TEXT, theme = BUTTON_THEME }, ctx, trove)
+	local ring = CaptureRing.new(button.instance, trove)
 	local function showProgress(value: number)
+		ring(value)
 		bar.setValue(value)
 		bar.instance.Visible = value > 0
 	end
@@ -151,6 +152,7 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 		root.Position = UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx, parent))
 	end
 	ctx.Input.bindButton("Capture", button.instance)
+	Layers.own(trove, KeyHint.new(button.instance, ctx, "Capture"))
 	trove:Connect(ctx.Carry.CaptureProgress, showProgress)
 	explainRefusals(ctx, trove)
 	trove:Connect(ctx.BiomeControls.Changed, showLock)

@@ -27,6 +27,8 @@ export type Handle = {
 	-- As wide as its parent and as tall as its size asks: the screen resizes and places it.
 	read instance: Frame,
 	read setText: (text: string) -> (),
+	-- Gives the text other colors, top to bottom; those of every text for nil.
+	read setFill: (fill: ColorSequence?) -> (),
 	read destroy: () -> (),
 }
 
@@ -75,6 +77,12 @@ function Label.new(parent: Instance, props: Props): Handle
 			Layers.write(text, value)
 			scale.Scale = TIMING.PopScale
 			pop:Play()
+		end,
+		setFill = function(fill: ColorSequence?)
+			local gradient = text.front:FindFirstChildOfClass("UIGradient")
+			if gradient then
+				gradient.Color = fill or COLORS.TextFill
+			end
 		end,
 		destroy = function()
 			trove:Destroy()

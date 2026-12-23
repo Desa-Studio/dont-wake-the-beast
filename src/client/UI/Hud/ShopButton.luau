@@ -5,10 +5,12 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
@@ -80,15 +82,25 @@ function ShopButton.under(piece: GuiObject, layer: Instance, row: number, wanted
 	piece.Position = UDim2.fromOffset(left + size.X / 2, MARGIN + row * step + size.Y / 2)
 end
 
+-- How far from the top of a phone's layer what goes under its tiles starts: those of the panels and, in the
+-- same row as the last of them, the one of the cart or of a barrier.
+function ShopButton.underTiles(): number
+	return MARGIN + (Theme.Compact.CartRow + 1) * (TILE_SIZE.Y + Theme.Panels.Buttons.Gap)
+end
+
 -- How wide a piece at the top center of `layer` may be, up to `wanted`, to stay clear of the button
--- beside it: the one rule of what shares that place (the toasts, the Second Chance and the hints).
+-- beside it and of the one of the cart under it, which may be wider: the one rule of what shares that
+-- place (the toasts, the Second Chance and the hints).
 function ShopButton.widthBeside(layer: Instance, wanted: number): number
 	local width = HudLayout.sizeOf(layer).X
 	if width == 0 then
 		return wanted
 	end
-	local left, size = placeOf(layer, HudLayout.isCompact(layer))
-	return math.min(wanted, width - 2 * (left + size.X + PLACE.Clear))
+	local compact = HudLayout.isCompact(layer)
+	local left, size = placeOf(layer, compact)
+	local _, room = columnOf(layer, compact)
+	local widest = if compact then size.X else math.max(size.X, math.min(Theme.Cart.Button.X, room))
+	return math.min(wanted, width - 2 * (left + widest + PLACE.Clear))
 end
 
 -- Builds the screen under `parent`, the root of the HUD layer, and returns its handle.
@@ -102,7 +114,7 @@ function ShopButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	local scale = Instance.new("UIScale")
 	scale.Parent = holder
 	local button = Button.new(holder, {
-		text = "Shop",
+		text = Copy.Hud.Panels.Shop,
 		theme = "robux",
 		style = "Glossy",
 		icon = "Shop",
@@ -112,6 +124,7 @@ function ShopButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	})
 	Layers.own(trove, button)
 	button.instance.Name = "OpenShop"
+	Layers.own(trove, KeyHint.new(button.instance, ctx, PANEL))
 
 	local pulse: Pulse.Holder = {}
 	local opened = false

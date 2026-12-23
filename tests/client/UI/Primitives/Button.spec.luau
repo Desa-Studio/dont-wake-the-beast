@@ -72,6 +72,35 @@ describe("Button activation", function()
 		button.activate()
 		expect(activations).toBe(2)
 	end)
+end)
+
+describe("Button and its click", function()
+	it("tells Audio of a click, but not of a disabled button nor a silent one", function()
+		local taps = 0
+		require(UI.Motion).Tapped:Connect(function()
+			taps += 1
+		end)
+		local button = newButton("green")
+		-- One that is held down: letting go of it is no click.
+		local held = Button.new(root, {
+			text = "Hold",
+			theme = "green",
+			style = "Stud",
+			silent = true,
+			onActivated = function()
+				activations += 1
+			end,
+		})
+
+		button.activate()
+		expect(taps).toBe(1)
+		button.setDisabled(true)
+		button.activate()
+		expect(taps).toBe(1)
+		held.activate(Enum.UserInputType.Touch)
+		expect(taps).toBe(1)
+		expect(activations).toBe(2)
+	end)
 
 	it("takes a disabled button out of the gamepad's reach but keeps it sinking input", function()
 		local button = newButton("green")
@@ -240,4 +269,38 @@ describe("Button as a tile", function()
 			expect(icon.Position.X.Scale).toBe(0)
 		end
 	)
+end)
+
+describe("Button icon", function()
+	it("changes its icon, and its label takes the place of one that goes", function()
+		local button = Button.new(root, {
+			text = "400",
+			theme = "cash",
+			style = "Glossy",
+			icon = "Coin",
+			onActivated = function() end,
+		})
+		local box = button.instance:FindFirstChild("TextBox", true)
+		assert(box and box:IsA("Frame"), "expected the label")
+		local function icons(): number
+			local count = 0
+			for _, piece in button.instance:GetDescendants() do
+				count += if piece.Name == "Icon" then 1 else 0
+			end
+			return count
+		end
+		local beside = box.Position.X.Offset
+
+		button.setIcon("Lock")
+		expect(icons()).toBe(1)
+		expect(box.Position.X.Offset).toBe(beside)
+
+		button.setIcon(nil)
+		expect(icons()).toBe(0)
+		expect(box.Position.X.Offset).toBeLessThan(beside)
+
+		button.setIcon("Coin")
+		expect(icons()).toBe(1)
+		expect(box.Position.X.Offset).toBe(beside)
+	end)
 end)

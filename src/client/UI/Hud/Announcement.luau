@@ -2,11 +2,15 @@
 -- Announcement: the golden banner that tells the whole server a Legendary appeared in a biome
 -- (decision D81). It springs up at the bottom center of the HUD, between the thumbs and under the
 -- character, so it covers neither the Sleep bars nor what the player walks towards; it stays
--- Config/Legendary.AnnounceSeconds, or until somebody gets the beast, and takes no input.
+-- Config/Legendary.AnnounceSeconds, or until somebody gets the beast, and takes no input. It stands
+-- aside while a panel or, on a phone, the offer of a Second Chance is there. One that waited since
+-- before the player joined is no news: it says nothing of it, as Audio/Cues.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Config = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
@@ -18,6 +22,7 @@ local Face = require(script.Parent.Parent.Primitives.Face)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 type Trove = Packages.Trove
@@ -68,7 +73,7 @@ local function textFor(view: BiomeTypes.LegendaryView): string?
 	if not BeastRegistry.has(view.species) then
 		return nil
 	end
-	return `A Legendary {BeastRegistry.get(view.species).name} appeared in {view.biome}!`
+	return string.format(Copy.Hud.Legendary, BeastRegistry.get(view.species).name, view.biome)
 end
 
 -- The halo around `root`, pulsing for as long as `trove` lives.
@@ -146,44 +151,130 @@ local function buildBanner(trove: Trove): Banner
 	return table.freeze({ root = root, scale = scale, text = text, sweep = sweep })
 end
 
--- The functions that bring the banner in and take it out, with tweens made once.
+-- The functions that bring the banner in and take it out. Each way has tweens of its own: one that was
+-- overridden, or canceled in the frame it started, does not always play again.
 local function moverOf(banner: Banner, trove: Trove): (() -> (), () -> ())
 	local root, scale = banner.root, banner.scale
-	local function tween(target: Instance, info: TweenInfo, goal: { [string]: unknown }): Tween
-		-- Reason: TweenService types its goals as `any`.
-		return trove:Add(TweenService:Create(target, info, goal :: any))
-	end
-	local growIn = tween(scale, TIMING.ToastIn, { Scale = 1 })
-	local slideIn = tween(root, TIMING.WindowSlide, { Position = REST })
-	local shrinkOut = tween(scale, TIMING.ToastOut, { Scale = TIMING.Toast.OutScale })
-	local slideOut = tween(root, TIMING.ToastOut, { Position = AWAY })
-	local sweep = tween(banner.sweep, SWEEP_TIME, { Offset = SWEEP_TO })
-	local isIn = false
-	trove:Connect(shrinkOut.Completed, function(playback: Enum.PlaybackState)
-		-- A banner that came back while it was leaving stays.
-		if playback == Enum.PlaybackState.Completed and not isIn then
-			root.Visible = false
-			sweep:Cancel()
+	local playing: { Tween } = {}
+	local function stop()
+		for _, tween in playing do
+			tween:Cancel()
+			tween:Destroy()
 		end
-	end)
+		table.clear(playing)
+	end
+	trove:Add(stop)
+	local function play(target: Instance, info: TweenInfo, goal: { [string]: unknown }): Tween
+		-- Reason: TweenService types its goals as `any`.
+		local tween = TweenService:Create(target, info, goal :: any)
+		table.insert(playing, tween)
+		tween:Play()
+		return tween
+	end
+	local isIn = false
 	local function enter()
+		if isIn then
+			return
+		end
 		isIn = true
+		stop()
 		root.Visible = true
 		scale.Scale = TIMING.Toast.InScale
 		root.Position = AWAY
 		banner.sweep.Offset = SWEEP_FROM
-		growIn:Play()
-		slideIn:Play()
-		sweep:Play()
+		play(scale, TIMING.ToastIn, { Scale = 1 })
+		play(root, TIMING.WindowSlide, { Position = REST })
+		play(banner.sweep, SWEEP_TIME, { Offset = SWEEP_TO })
 	end
 	local function leave()
-		if isIn then
-			isIn = false
-			shrinkOut:Play()
-			slideOut:Play()
+		if not isIn then
+			return
 		end
+		isIn = false
+		stop()
+		play(root, TIMING.ToastOut, { Position = AWAY })
+		local shrink = play(scale, TIMING.ToastOut, { Scale = TIMING.Toast.OutScale })
+		shrink.Completed:Connect(function(playback: Enum.PlaybackState)
+			-- A banner that came back while it was leaving stays.
+			if playback == Enum.PlaybackState.Completed and not isIn then
+				root.Visible = false
+			end
+		end)
 	end
 	return enter, leave
+end
+
+-- Whether something the player has to see first is over the place of the banner in `layer`.
+local function isCovered(ctx: ClientContext, layer: Instance): boolean
+	return ctx.PanelControls.current() ~= nil
+		or (HudLayout.isCompact(layer) and HudLayout.offerShows(layer))
+end
+
+-- A function that says whether the player was already in the game at the last look: their pen arrived.
+local function presence(ctx: ClientContext, trove: Trove): () -> boolean
+	local isIn, sinceCheck = false, 0
+	local frame = ctx.deps.frame
+	if frame then
+		trove:Connect(frame, function(seconds: number)
+			sinceCheck += seconds
+			if sinceCheck >= BeastLook.ViewCheckSeconds then
+				sinceCheck = 0
+				isIn = ctx.ClientState.get("pen") ~= nil
+			end
+		end)
+	end
+	return function()
+		return isIn
+	end
+end
+
+-- Has `enter` and `leave` follow the Legendary, the time and what covers the banner of `layer`, which
+-- says what `write` gets.
+local function follow(
+	ctx: ClientContext,
+	layer: Instance,
+	trove: Trove,
+	mover: {
+		read write: (text: string) -> (),
+		read enter: () -> (),
+		read leave: () -> (),
+	}
+)
+	local clock = ctx.deps.clock or os.clock
+	-- When the news on the banner is over; nil while there is none.
+	local overAt: number? = nil
+	local isIn = presence(ctx, trove)
+	local function look()
+		if overAt and clock() >= overAt then
+			overAt = nil
+		end
+		if overAt and not isCovered(ctx, layer) then
+			mover.enter()
+		else
+			mover.leave()
+		end
+	end
+	trove:Connect(ctx.BiomeControls.LegendaryChanged, function(view: BiomeTypes.LegendaryView?)
+		local text = if view and isIn() then textFor(view) else nil
+		-- Somebody got it: nobody should run there for nothing.
+		overAt = nil
+		if text then
+			mover.leave()
+			mover.write(text)
+			overAt = clock() + Config.AnnounceSeconds
+		end
+		look()
+	end)
+	trove:Connect(ctx.PanelControls.Changed, look)
+	trove:Connect(ctx.ShopControls.EscapeChanged, look)
+	local frame = ctx.deps.frame
+	if frame then
+		trove:Connect(frame, function()
+			if overAt then
+				look()
+			end
+		end)
+	end
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -191,34 +282,13 @@ function Announcement.build(parent: Instance, ctx: ClientContext): ClientContext
 	local trove = Trove.new()
 	local banner = buildBanner(trove)
 	local enter, leave = moverOf(banner, trove)
-	local clock = ctx.deps.clock or os.clock
-	-- When the banner on screen leaves; nil while none is.
-	local leavesAt: number? = nil
-
-	local function announce(view: BiomeTypes.LegendaryView?)
-		local text = if view then textFor(view) else nil
-		if text then
+	follow(ctx, parent, trove, {
+		write = function(text: string)
 			Layers.write(banner.text, text)
-			leavesAt = clock() + Config.AnnounceSeconds
-			enter()
-		else
-			-- Somebody got it: nobody should run there for nothing.
-			leavesAt = nil
-			leave()
-		end
-	end
-	trove:Connect(ctx.BiomeControls.LegendaryChanged, announce)
-	local frame = ctx.deps.frame
-	if frame then
-		trove:Connect(frame, function()
-			if leavesAt and clock() >= leavesAt then
-				leavesAt = nil
-				leave()
-			end
-		end)
-	end
-	-- One that was already there when the player joined.
-	announce(ctx.BiomeControls.legendary())
+		end,
+		enter = enter,
+		leave = leave,
+	})
 	banner.root.Parent = parent
 	return table.freeze({
 		instance = banner.root,

@@ -11,10 +11,15 @@ export type EffectsConfig = {
 	read SlowFrameSeconds: number,
 	-- How many slow seconds in a row drop it to Low.
 	read SlowSeconds: number,
-	-- The window of the exponential mean of the frames.
+	-- The window of the exponential mean of the frames. Long frames weigh more in it: a game that goes in
+	-- fits and starts is slow before its frames per second say so.
 	read AverageSeconds: number,
-	-- A frame longer than this does not count: a hitch, or the app in the background.
+	-- A frame longer than this does not count: a hitch, or the first one of a phone that comes back from
+	-- another app.
 	read HitchSeconds: number,
+	-- A window without the focus may run slower on purpose, in frames shorter than a hitch: nothing is
+	-- measured then, nor for this long once the focus is back.
+	read RefocusSeconds: number,
 	-- The marks of Speed celebrated when they are passed, from the lowest to the highest.
 	read SpeedMarks: { number },
 	-- How many studs past the edge of their own plate a player still collects in person: they run on
@@ -29,6 +34,7 @@ local Effects: EffectsConfig = table.freeze({
 	SlowSeconds = 5,
 	AverageSeconds = 1,
 	HitchSeconds = 0.5,
+	RefocusSeconds = 1,
 	SpeedMarks = table.freeze({ 150, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000 }),
 	PlateStuds = 12,
 })

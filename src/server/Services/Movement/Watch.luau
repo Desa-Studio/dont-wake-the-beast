@@ -48,6 +48,16 @@ local function groundStuds(from: Vector3, to: Vector3): number
 	return math.sqrt((to.X - from.X) ^ 2 + (to.Z - from.Z) ^ 2)
 end
 
+-- Whether a walk explains that the player of `guard` is at `position` at `now`. So does anything
+-- while there is nothing to compare with: no place seen yet, or a character just respawned.
+local function isWalk(guard: Guard, position: Vector3, now: number): boolean
+	local from = guard.position
+	if from == nil or guard.pivot == nil or now < guard.graceUntil then
+		return true
+	end
+	return groundStuds(from, position) <= TOP_SPEED * (now - guard.at) + Config.MoveSlack
+end
+
 -- Remembers `character` where it is as the last valid place of `guard`.
 local function remember(guard: Guard, character: Model, position: Vector3, now: number)
 	guard.pivot = character:GetPivot()
@@ -143,17 +153,22 @@ function Watch.check(session: Session, position: Vector3?, carrying: boolean, no
 		return
 	end
 	local from, pivot = guard.position, guard.pivot
-	if carrying and now >= guard.graceUntil and from and pivot then
+	if carrying and from and pivot and not isWalk(guard, position, now) then
 		local studs, seconds = groundStuds(from, position), now - guard.at
-		if studs > TOP_SPEED * seconds + Config.MoveSlack then
-			character:PivotTo(pivot)
-			guard.at = now
-			putBack:Fire(session)
-			warnOf(session, guard, { studs = studs, seconds = seconds, at = now })
-			return
-		end
+		character:PivotTo(pivot)
+		guard.at = now
+		putBack:Fire(session)
+		warnOf(session, guard, { studs = studs, seconds = seconds, at = now })
+		return
 	end
 	remember(guard, character, position, now)
+end
+
+-- Whether a walk explains that the player of `session` is at `position` at `now`. It changes nothing:
+-- whoever asks may run before the check that puts the player back.
+function Watch.explains(session: Session, position: Vector3, now: number): boolean
+	local guard = guards[session]
+	return guard == nil or isWalk(guard, position, now)
 end
 
 return Watch

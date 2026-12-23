@@ -489,8 +489,9 @@ barras, `Calm` y jaula. El jugador va recto, sin `Sprint`, no esquiva más que l
 una barra se pone roja. Una bestia que llega despierta con la jaula entera se salva en casa: la zona de entrega rellena los
 `Calm`.
 
-El tamaño de cada bestia sale del mismo generador que en el servidor, y pesa y paga con `SizeRules`. El jugador elige por la marca
-`Easy`, que no cuenta ni el tamaño ni el resto de la carga (`WeightIndicator`).
+El tamaño de cada bestia sale del mismo generador que en el servidor, y pesa y paga con `SizeRules`. En las tablas de este
+apartado el jugador elige por la marca `Easy` de R001-T089, que no contaba ni el tamaño ni el resto de la carga. La de hoy los
+cuenta: ver [La marca cuenta la carga](#la-marca-cuenta-la-carga-r001-t120).
 
 **Quien acaba de comprar `Canyon`** (750.000 monedas, tras el 3.er renacimiento) llega con el carro 1, entre 4.860 y 7.020 de
 `Speed` y todas las mejoras, porque las compra antes de reunir los 750.000. Carro lleno, 180 viajes por fila y columna:
@@ -510,7 +511,8 @@ Las de 16.310 monedas son `Soft Grip` 3, `Calm Kit` 2, `Cage` 2 y `Suspension` 2
   una bestia sola de `Canyon`.
 - **Se cumple sin cambiar un número**, también con los tamaños. Lo que se vio en R001-T070 con el carro 1 era un robot sin mejoras
   y con dos `Calm`.
-- **El defecto del carro lleno queda cerrado solo para este caso.** Con los carros 3 y 5 sigue abierto y pasa a R001-T120.
+- **El defecto del carro lleno queda cerrado solo para este caso.** Con los carros 3 y 5 lo cierra la marca de
+  R001-T120, sin tocar un número.
 
 **Los carros siguientes**, con las mejoras que lleva entonces, todas salvo en la fila marcada (120 viajes por casilla). Cuántas
 veces llega el carro según con qué se llena:
@@ -537,7 +539,7 @@ carro 5; sus filas son `Speed` elegidos.
 - **Con los carros 2 a 4 siempre hay una carga que llega:** `Common` con un hueco libre. `Hauls.spec` lo exige en los tres viajes
   más lentos a `Canyon` con cada uno, desde que hay bastantes `Easy` para esa carga. El carro 5 no se prueba.
 - **Un rato tras cada renacimiento, llenar el carro de lo mejor lo rompe a menudo**, y con el carro 5 a 18.000, siempre. La marca
-  `Easy` no avisa. Que cuente la carga y el tamaño es de R001-T120.
+  `Easy` de entonces no avisaba; la de R001-T120, sí.
 - **Ninguno de los tres cambios de números probados lo cura.** Con todas las mejoras y el carro lleno de lo mejor, cuántos llegan
   de media en los `Speed` probados y, entre paréntesis, en cuántos de esos 13 llega menos de la mitad:
 
@@ -643,6 +645,60 @@ es normal.
 - **El arrastre del carro.** En `HaulSim` el carro es un punto que va con el jugador: ni se engancha, ni se queda atrás en las curvas,
   ni pisa un bache que el jugador esquiva.
 - **Si es divertido.** Las metas dicen que se puede, no que apetezca.
+
+### La marca cuenta la carga (R001-T120)
+
+La marca es de `Rules/HaulRules` (D124): recorre el camino a casa con las reglas del servidor, con el tamaño de la bestia y todo lo que el
+jugador ya lleva. Ningún número de `Config` cambia. El jugador simulado (`HaulSim.fill`) entra en `Canyon`, mira las marcas desde donde
+está, coge la mejor que se fía y vuelve a mirar; cuando no queda ninguna, vuelve a casa. «Antes» llena el carro de lo mejor que decía
+`Easy` en R001-T089.
+
+Con todas las mejoras, 120 viajes por casilla. «Llegan» es el carro entero en casa; «dormidas», los viajes que además llegan con todas
+dormidas. La última cifra es lo que el viaje suma al corral, en monedas por segundo, por cada minuto que dura:
+
+| Carro | `Speed` | Antes: llegan · suma | Solo `Easy`: llegan / dormidas · bestias · suma | También `Risky`: llegan / dormidas · suma |
+|---|---|---|---|---|
+| 1 (2 huecos) | 3.600 | 100 % · 323 | 100 / 100 % · 2,0 · 282 | 100 / 99 % · 372 |
+| 1 | 5.400 | 100 % · 450 | 100 / 100 % · 2,0 · 451 | 100 / 99 % · 490 |
+| 1 | 7.020 | 100 % · 605 | 100 / 100 % · 2,0 · 590 | 98 / 55 % · 606 |
+| 2 (3 huecos) | 3.600 | 100 % · 410 | 100 / 80 % · 2,9 · 361 | 95 / 33 % · 429 |
+| 2 | 7.200 | 87 % · 558 | 100 / 82 % · 2,7 · 592 | 68 / 4 % · 454 |
+| 3 (4 huecos) | 3.600 | 49 % · 231 | 100 / 66 % · 2,9 · 353 | 72 / 6 % · 313 |
+| 3 | 7.200 | **22 %** · 172 | 100 / 75 % · 2,6 · 564 | 45 / 1 % · 285 |
+| 3 | 12.600 | **9 %** · 95 | 100 / 82 % · 3,1 · 969 | 65 / 5 % · 632 |
+| 3 | 18.900 | 96 % · 1.306 | 100 / 85 % · 3,9 · 1.333 | 77 / 10 % · 1.101 |
+| 4 (5 huecos) | 28.350 | 85 % · 1.540 | 97 / 54 % · 4,5 · 1.683 | 85 / 25 % · 1.562 |
+| 4 | 32.400 | 92 % · 1.810 | 98 / 59 % · 4,6 · 1.860 | 95 / 50 % · 1.859 |
+| 5 (6 huecos) | 9.000 | **0 %** · 0 | 100 / 75 % · 3,0 · 681 | 42 / 3 % · 294 |
+| 5 | 18.000 | **0 %** · 0 | 100 / 44 % · 3,8 · 1.191 | 70 / 0 % · 899 |
+| 5 | 27.000 | **37 %** · 617 | 97 / 30 % · 4,4 · 1.562 | 50 / 0 % · 866 |
+| 5 | 36.000 | 65 % · 1.352 | 97 / 26 % · 4,9 · 1.837 | 84 / 7 % · 1.669 |
+| 5 | 54.000 | 94 % · 2.169 | 99 / 53 % · 5,5 · 2.195 | 96 / 45 % · 2.204 |
+
+Con pocas mejoras (`Soft Grip` 3, `Calm Kit` 2, `Cage` 2, `Suspension` 2) y sin ninguna, 60 viajes por casilla, solo con `Easy`:
+
+| Carro | `Speed` | Pocas: antes → ahora (bestias) | Ninguna: antes → ahora (bestias) |
+|---|---|---|---|
+| 1 | 3.600 a 7.020 | 93–100 % → 100 % (1,6 a 2) | 0–15 % → 98–100 % (1) |
+| 2 | 3.600 y 7.200 | 0 % → 100 % (1,6 a 2) | 0 % → 100 % (1) |
+| 3 | 3.600 a 18.900 | 0–1 % → 100 % (1,6 a 2,7) | 0 % → 100 % (1) |
+| 4 | 28.350 y 32.400 | 0–6 % → 93–100 % (2,5 a 2,9) | 0 % → 100 % (1) |
+| 5 | 9.000 a 54.000 | 0–11 % → 100 % (2 a 3,2) | 0 % → 100 % (1 a 1,6) |
+
+- **`Easy`: el carro llega a casa.** Siempre o casi: del 93 al 100 % en todas las casillas de `Canyon`. No promete que todas lleguen
+  dormidas: la estimación dice que sí, pero no ve las embestidas ni el barro, y con los carros grandes alguna despierta a menudo. Una
+  despierta que llega con la jaula entera también entra en el corral.
+- **`Risky`: puede romperse.** Con todas las mejoras, quien también las carga llega entre el 40 y el 100 % de las veces y, salvo con el carro 1, en la mitad de los
+  viajes o más despierta alguna. Con todas las mejoras, arriesgar suma más con el carro 1 y con el 2 a 3.600 de `Speed`; en lo demás, lo
+  mismo o menos.
+- **No deja el carro medio vacío por prudencia.** Se probó exigir que ninguna se inquietara: el carro 5 a 54.000 volvía con 3,8 bestias en vez de
+  5,8 y sumaba 1.979 en vez de 2.281 (24 viajes). Y se probó dejar gastar parte de la jaula: el carro 3 a 7.200 caía del 100 al 66–83 % de
+  llegadas, sin sumar más.
+- **El coste:** donde antes ya llegaba siempre, hasta un 13 % menos por minuto (carros 1 y 2 a 3.600).
+- **La espera de la captura cuenta entera** (R001-T116): con una despierta en el carro, las demás bajan 1,5 veces más rápido y la
+  jaula sufre esos 2 s. Vueltas a correr las tablas de `Canyon` con y sin ese cambio, salen iguales: solo mueve cargas al límite.
+- **En `Meadow` no cambia nada.** En `Swamp` suben los dos casos que fallaban: el carro 3 a 3.600, del 71 al 100 %, y el 5 a 9.000, del 68 al 98 %.
+- `tests/balance/Marks.spec.luau` exige las dos promesas, y las llegadas por carro con todas las mejoras, con pocas y sin ninguna.
 
 ## Cinco etapas (R003-T040)
 

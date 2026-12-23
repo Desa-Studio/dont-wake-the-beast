@@ -28,23 +28,36 @@ type Capture = {
 	hold: number,
 	okAt: number,
 	retryAt: number,
+	-- Until when `finishing` waits.
+	answerBy: number,
 	attempts: number,
-	-- Whether the beast lay loose when the capture began: losing the race for it is news.
-	loose: boolean,
 }
 
 local MAX_FINISH_ATTEMPTS = 2
--- The refusals the player is told about. A beast that is not available any more was caught by
--- somebody else only when it lay loose; a sleeping one is simply gone from reach. `locked`: the
+-- How long CaptureFinish waits for its answer, as the requests of the cart: more than a slow phone needs.
+local ANSWER_SECONDS = 8
+-- The refusals the player is told about. A beast that is not available any more was caught by somebody
+-- else, loose or asleep. `no_room`: they press with their arms or their cart full. `locked`: the
 -- beast comes from a biome the player has not opened (decision D78). `vanished`: it disappeared,
--- as a Legendary does when the next one comes, and nobody has it.
-local TOLD: { [string]: boolean } =
-	{ not_available = true, lost_it = true, noticed = true, locked = true, vanished = true }
+-- as a Legendary does when the next one comes, and nobody has it. `too_far`, `no_capture` and
+-- `too_soon`: the server, which has them a little behind, did not count the press or the hold. The
+-- rest, a press too many or a server still loading, pass on their own.
+local TOLD: { [string]: boolean } = {
+	not_available = true,
+	lost_it = true,
+	noticed = true,
+	locked = true,
+	vanished = true,
+	no_room = true,
+	too_far = true,
+	no_capture = true,
+	too_soon = true,
+}
 table.freeze(TOLD)
 
 local capturableChanged: Signal<boolean> = Signal.new()
 local captureProgress: Signal<number> = Signal.new()
-local captureRefused: Signal<string> = Signal.new()
+local captureRefused: Signal<string, string> = Signal.new()
 
 local Carry = {}
 
@@ -55,7 +68,7 @@ Carry.CapturableChanged = capturableChanged
 -- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 Carry.CaptureProgress = captureProgress
 -- Fires with the code of the server's refusal when a capture is refused for a reason the player
--- is told: not_available (for a loose beast), lost_it, noticed, locked or vanished.
+-- is told, one of TOLD, and with the beast.
 Carry.CaptureRefused = captureRefused
 
 local ctx: ClientContext
@@ -68,8 +81,8 @@ local capture: Capture = {
 	hold = 0,
 	okAt = 0,
 	retryAt = 0,
+	answerBy = 0,
 	attempts = 0,
-	loose = false,
 }
 -- The beast the server just gave the local player, until the cargo it sends next shows it: its
 -- arm is already taken, so Capture does not show again for that moment.
@@ -94,11 +107,21 @@ local function cargo(): { unknown }
 	return if type(value) == "table" then value :: { unknown } else {}
 end
 
--- Tells the player about a refusal worth telling.
-local function tellRefusal(code: string)
-	if TOLD[code] and (code ~= "not_available" or capture.loose) then
-		captureRefused:Fire(code)
+-- Whether `beastId` left the world: one that somebody caught keeps its model.
+local function isGone(beastId: string): boolean
+	local state = ctx.BeastView.stateOf(beastId)
+	return state == nil or state == "Gone"
+end
+
+-- Tells the player why `beastId` was refused, when that is worth telling: the server answers
+-- not_available too for a beast that nobody has any more and for a player who just died.
+local function tellRefusal(code: string, beastId: string)
+	local ownPosition = ctx.deps.ownPosition
+	if not TOLD[code] or (ownPosition and ownPosition() == nil) then
+		return
 	end
+	local why = if code == "not_available" and isGone(beastId) then "vanished" else code
+	captureRefused:Fire(why, beastId)
 end
 
 local function setProgress(value: number)
@@ -131,6 +154,7 @@ end
 local function finish()
 	capture.phase = "finishing"
 	capture.attempts += 1
+	capture.answerBy = now() + ANSWER_SECONDS
 	local token, beastId = capture.token, capture.beastId
 	task.spawn(function()
 		local result = ctx.NetClient.request("CaptureFinish", { beastId = beastId })
@@ -151,7 +175,7 @@ local function finish()
 		if result.ok then
 			return
 		end
-		tellRefusal(result.code)
+		tellRefusal(result.code, beastId)
 		-- After a refusal the server may still hold the capture; no_capture says it holds none.
 		if result.code ~= "no_capture" then
 			ctx.NetClient.request("CaptureCancel", {})
@@ -171,27 +195,27 @@ local function sendStart(token: number, beastId: string)
 	end
 	if not result.ok then
 		reset()
-		tellRefusal(result.code)
+		tellRefusal(result.code, beastId)
 		return
 	end
 	capture.phase = "holding"
 	capture.okAt = now()
 end
 
--- Starts a capture of the nearest capturable beast, if there is one and an arm is free.
+-- Starts a capture of the nearest capturable beast, if there is one. With no arm free it only says so.
 function Carry.beginCapture()
-	if capture.phase ~= "idle" or Carry.freeSlots() < 1 then
+	local beastId = if capture.phase == "idle" then ctx.BeastView.nearestCapturable() else nil
+	if beastId == nil then
 		return
 	end
-	local beastId = ctx.BeastView.nearestCapturable()
-	if beastId == nil then
+	if Carry.freeSlots() < 1 then
+		tellRefusal("no_room", beastId)
 		return
 	end
 	capture.token += 1
 	capture.phase = "starting"
 	capture.beastId = beastId
 	capture.attempts = 0
-	capture.loose = ctx.BeastView.stateOf(beastId) == "Loose"
 	capture.hold = CaptureRules.holdSeconds(ctx.BeastView.stateOf(beastId) or "Sleeping")
 	evaluate()
 	task.spawn(sendStart, capture.token, beastId)
@@ -211,7 +235,9 @@ function Carry.endCapture()
 	end
 end
 
--- Counts the hold and asks for the finish when it is over, or again after a too_soon.
+-- Counts the hold and asks for the finish when it is over, or again after a too_soon. A finish without an
+-- answer is given up: a late one finds another token and says nothing, and if the server did give the
+-- beast, its cargo and the beast's carrier show it.
 local function stepCapture()
 	if capture.phase == "holding" then
 		local done = (now() - capture.okAt) / capture.hold
@@ -221,20 +247,22 @@ local function stepCapture()
 		end
 	elseif capture.phase == "retrying" and now() >= capture.retryAt then
 		finish()
+	elseif capture.phase == "finishing" and now() >= capture.answerBy then
+		capture.token += 1
+		reset()
 	end
 end
 
 -- Gives up a capture whose beast is no longer the one in reach, or whose player has no
--- character: the hold would only end in a refusal. A beast this close whose model left the world
--- vanished: one that somebody caught keeps its model.
+-- character: the hold would only end in a refusal. A beast this close that left the world vanished.
 local function checkReach()
 	local phase = capture.phase
 	if phase == "starting" or phase == "holding" then
 		if ctx.BeastView.nearestCapturable() ~= capture.beastId then
-			local state = ctx.BeastView.stateOf(capture.beastId)
+			local gone = isGone(capture.beastId)
 			Carry.endCapture()
-			if state == nil or state == "Gone" then
-				tellRefusal("vanished")
+			if gone then
+				tellRefusal("vanished", capture.beastId)
 			end
 		end
 	end

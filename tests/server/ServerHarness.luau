@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
+local RefusalCodes = require(ReplicatedStorage.Shared.Infra.Net.RefusalCodes)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -234,7 +235,15 @@ function ServerHarness.die(h: Harness, player: Player)
 	h.humanoidEvents:die(humanoidOf(player))
 end
 
--- Sends an action the way a client would, each with its own operation id.
+-- Whether RefusalCodes says that the action `name` may be refused with `code`.
+local function isListed(name: string, code: string): boolean
+	local own = RefusalCodes.byAction[name]
+	return table.find(RefusalCodes.common, code) ~= nil
+		or (own ~= nil and table.find(own, code) ~= nil)
+end
+
+-- Sends an action the way a client would, each with its own operation id. Throws for a refusal that
+-- RefusalCodes does not list: the client has no words for it.
 function ServerHarness.act(
 	h: Harness,
 	session: Context.Session,
@@ -242,7 +251,11 @@ function ServerHarness.act(
 	args: Context.ActionArgs
 ): Context.ActionResult
 	h.operations += 1
-	return h.ctx.NetRouter.dispatch(session, name, args, `op-{h.operations}`)
+	local answer = h.ctx.NetRouter.dispatch(session, name, args, `op-{h.operations}`)
+	if answer.ok == false and not isListed(name, answer.code) then
+		error(`{name} answered "{answer.code}", which RefusalCodes does not list`, 2)
+	end
+	return answer
 end
 
 -- Lets `seconds` pass on the clock and runs one frame.

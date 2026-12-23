@@ -18,6 +18,7 @@ local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
+local InputUse = require(ReplicatedStorage.Shared.Infra.InputUse)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local Controllers = script.Parent.Controllers
@@ -99,12 +100,27 @@ local function rootOf(userId: number): BasePart?
 	return if root and root:IsA("BasePart") then root else nil
 end
 
+-- Whether the window of the game has the focus: Roblox only tells when that changes.
+local hasFocus = true
+UserInputService.WindowFocused:Connect(function()
+	hasFocus = true
+end)
+UserInputService.WindowFocusReleased:Connect(function()
+	hasFocus = false
+end)
+
+-- Roblox would pick a button of its own with the backslash and with Select, any one of the screen: the
+-- focus is UI/Focus's to give. The arrows and the d-pad still move it (decision D121).
+GuiService.AutoSelectGuiEnabled = false
+
 -- What the controllers receive from outside; tests replace these with doubles. `Net.client`
 -- waits here, before the lifecycle, for the remotes the server created.
 local deps: ClientContext.ClientDeps = {
 	net = Net.client(),
 	-- The engine reads a player's input from the actions that hang from that Player.
 	inputOwner = localPlayer,
+	-- Not under the Player: the server would take them for actions of the game it does not know.
+	interfaceOwner = ReplicatedStorage,
 	-- The interface lives in the PlayerGui, which the engine creates with the player.
 	guiRoot = localPlayer:WaitForChild("PlayerGui"),
 	frame = RunService.PreRender,
@@ -116,6 +132,11 @@ local deps: ClientContext.ClientDeps = {
 	cameraPosition = function()
 		local camera = Workspace.CurrentCamera
 		return if camera then camera.CFrame.Position else nil
+	end,
+	toScreen = function(point: Vector3): Vector2?
+		local camera = Workspace.CurrentCamera
+		local at = if camera then camera:WorldToScreenPoint(point) else Vector3.zero
+		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	rootOf = rootOf,
 	clock = os.clock,
@@ -159,6 +180,9 @@ local deps: ClientContext.ClientDeps = {
 		local saved = UserSettings().GameSettings.SavedQualityLevel
 		return if saved == Enum.SavedQualitySetting.Automatic then nil else saved.Value
 	end,
+	isFocused = function(): boolean
+		return hasFocus
+	end,
 	preferredInput = function()
 		return UserInputService.PreferredInput
 	end,
@@ -168,6 +192,11 @@ local deps: ClientContext.ClientDeps = {
 		return function()
 			connection:Disconnect()
 		end
+	end,
+	onInputUsed = InputUse.onUsed,
+	onWindowBlur = InputUse.onWindowBlur,
+	isResimulating = function(): boolean
+		return RunService:IsResimulating()
 	end,
 	keyText = function(key: Enum.KeyCode): string
 		return UserInputService:GetStringForKeyCode(key)

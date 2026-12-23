@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Focus = require(script.Parent.Focus)
 local Gallery = require(script.Parent.Gallery)
 local Announcement = require(script.Parent.Hud.Announcement)
 local BarrierHint = require(script.Parent.Hud.BarrierHint)
@@ -37,7 +38,10 @@ local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
 local SettingsPanel = require(script.Parent.Panels.SettingsPanel)
 local ShopPanel = require(script.Parent.Panels.ShopPanel)
 local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
+local KeyHint = require(script.Parent.Primitives.KeyHint)
+local Window = require(script.Parent.Primitives.Window)
 local Theme = require(script.Parent.Theme)
+local PlotLabels = require(script.Parent.World.PlotLabels)
 local WeightIndicator = require(script.Parent.World.WeightIndicator)
 
 type ClientContext = ClientContext.ClientContext
@@ -61,8 +65,8 @@ table.freeze(LAYERS)
 -- The root of the HUD, which App mounts first: the toasts stay clear of what shows there.
 local hud: Instance? = nil
 
-local function buildToasts(parent: Instance, _ctx: ClientContext): ClientContext.ScreenHandle
-	return TopToasts.build(parent, hud or parent)
+local function buildToasts(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	return TopToasts.build(parent, hud or parent, ctx)
 end
 
 -- The only place where a screen is registered, in the order in which a layer mounts them.
@@ -72,6 +76,7 @@ local screens: { Screen } = {
 	{ name = "CalmButton", layer = "hud", build = CalmButton.build },
 	{ name = "SprintButton", layer = "hud", build = SprintButton.build },
 	{ name = "WeightIndicator", layer = "hud", build = WeightIndicator.build },
+	{ name = "PlotLabels", layer = "hud", build = PlotLabels.build },
 	{ name = "CoinsCounter", layer = "hud", build = CoinsCounter.build },
 	{ name = "PanelButtons", layer = "hud", build = PanelButtons.build },
 	{ name = "SettingsButton", layer = "hud", build = SettingsButton.build },
@@ -202,6 +207,10 @@ function App.start()
 	else
 		Log.warn(SCOPE, "no frame signal: nothing in the interface will spin or pulse")
 	end
+	-- Before the windows are built: each takes one.
+	Window.setBackHint(function(closeButton: GuiObject)
+		return KeyHint.new(closeButton, context, "Back")
+	end)
 	local layers: { [string]: Layer } = {}
 	for name, spec in LAYERS do
 		layers[name] = buildLayer(spec, guiRoot)
@@ -213,6 +222,7 @@ function App.start()
 	for _, layer in layers do
 		layer.gui.Parent = guiRoot
 	end
+	Focus.follow(context, layers.hud.root, guiRoot, mounted)
 	-- Last: asking Roblox about its chat may yield.
 	ChatRoom.follow(layers.hud.root, context, mounted)
 end

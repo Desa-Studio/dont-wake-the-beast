@@ -180,3 +180,45 @@ describe("TripControls Calm", function()
 		expect(ClientHarness.sentNames(harness)).toEqual({ "CalmCancel" })
 	end)
 end)
+
+describe("TripControls when a Calm cannot be", function()
+	it("tells why the server refused a Calm, and nothing when it took it", function()
+		local codes: { string } = {}
+		ctx.TripControls.CalmRefused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		pushState(harness, { trip = { BAR }, calmCharges = 1 })
+		ctx.Input.ActionBegan:Fire("Calm")
+		expect(codes).toEqual({})
+
+		harness.answers.CalmStart = function()
+			return { ok = false, code = "nothing_to_calm" }
+		end
+		ctx.Input.ActionBegan:Fire("Calm")
+
+		expect(codes).toEqual({ "nothing_to_calm" })
+	end)
+
+	it("tells who has something to calm and no charges, and nobody else", function()
+		local codes: { string } = {}
+		ctx.TripControls.CalmRefused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		ctx.Input.ActionBegan:Fire("Calm")
+		expect(codes).toEqual({})
+
+		pushState(harness, { trip = { BAR }, calmCharges = 0 })
+		ctx.Input.ActionBegan:Fire("Calm")
+
+		expect(codes).toEqual({ "no_charges" })
+	end)
+
+	it("asks for no Calm in the escape window, when the server takes none", function()
+		local escape = { openedAt = 1000, endsAt = 1005, requested = false }
+		pushState(harness, { trip = { BAR }, calmCharges = 1, escape = escape })
+
+		ctx.Input.ActionBegan:Fire("Calm")
+
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+	end)
+end)

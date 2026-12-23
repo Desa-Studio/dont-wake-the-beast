@@ -3,6 +3,12 @@
 -- a controller of each.
 local Creature = require(script.Parent.Creature)
 
+-- A view that shows less on a slow device.
+export type Detailed = {
+	-- How much of it shows from now on (decision D98 of spec 001).
+	read setDetail: (detail: Creature.Detail) -> (),
+}
+
 -- What AmbienceView shows its peers.
 export type Ambience = {
 	-- With "Low" nothing casts a shadow, the dearest of the light (decision D98 of spec 001).

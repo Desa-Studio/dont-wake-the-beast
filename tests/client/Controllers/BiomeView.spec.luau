@@ -1,7 +1,6 @@
 --!strict
 -- Tests for BiomeView: each client dresses the biomes the server has built without adding anything a
 -- player can bump into, hit or touch, and keeps off what the rules measure (R001-T069).
-local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -31,12 +30,6 @@ local harness: ClientHarness.Harness
 
 beforeEach(function()
 	jest.resetModules()
-	-- The place of the tests also runs the game: its own map and its beasts are not those these tests lay.
-	for _, tag in { "Biome", "Beast" } do
-		for _, model in CollectionService:GetTagged(tag) do
-			CollectionService:RemoveTag(model, tag)
-		end
-	end
 	harness = ClientHarness.new()
 	harness.mapPieces = MapPieces
 	-- Without a player nothing is too far to be drawn.

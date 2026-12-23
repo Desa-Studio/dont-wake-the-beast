@@ -1,0 +1,257 @@
+--!strict
+-- PlotLabels: what each part of the local player's own plot is for, over it: the delivery zone, the
+-- plate of the coins and the pen. Only this client has them, for its plot alone, and they show from
+-- near, that of the pen from the plaza too, clear of the buttons. That of the delivery zone pulses while
+-- the player carries a beast: it is where to go.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
+local HudPieces = require(script.Parent.Parent.Hud.HudPieces)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local OwnPlot = require(script.Parent.Parent.OwnPlot)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+
+type ClientContext = ClientContext.ClientContext
+
+local NAME = "PlotLabels"
+local PLACE = Theme.Guide.Plot
+local TEXTS = Copy.Hud.Plot
+-- The room a label needs around it to show again, as a mark of weight.
+local GAP = Theme.Sizes.WeightMark.Gap
+
+-- A label: what it says, its icon, how high it floats and the part of the plot it is over.
+type Spec = {
+	read name: string,
+	read text: string,
+	read icon: string,
+	read colors: ColorSequence,
+	read lift: number,
+	-- From how many studs of the camera it shows.
+	read reach: number,
+	read spotOf: (plot: WorldLayout.Plot) -> WorldLayout.Point,
+}
+
+local SPECS: { Spec } = {
+	{
+		name = "DeliveryLabel",
+		text = TEXTS.Delivery,
+		icon = "Paw",
+		colors = PLACE.Delivery,
+		lift = PLACE.Lift,
+		reach = PLACE.Near,
+		spotOf = function(plot: WorldLayout.Plot): WorldLayout.Point
+			return plot.delivery.center
+		end,
+	},
+	{
+		name = "PlateLabel",
+		text = TEXTS.Plate,
+		icon = "Coin",
+		colors = PLACE.Plate,
+		lift = PLACE.Lift,
+		reach = PLACE.Near,
+		spotOf = function(plot: WorldLayout.Plot): WorldLayout.Point
+			return plot.plate.center
+		end,
+	},
+	{
+		name = "PenLabel",
+		text = TEXTS.Pen,
+		icon = "Paw",
+		colors = PLACE.Pen,
+		lift = PLACE.PenLift,
+		reach = PLACE.Far,
+		spotOf = function(plot: WorldLayout.Plot): WorldLayout.Point
+			return plot.pen
+		end,
+	},
+}
+table.freeze(SPECS)
+
+-- What changes in a label: where it hangs from, its size on this screen and its pulse.
+type Label = {
+	spec: Spec,
+	anchor: Part,
+	gui: BillboardGui,
+	size: UIScale,
+	pulse: UIScale,
+	stopPulse: (() -> ())?,
+}
+
+local PlotLabels = {}
+
+-- What a label hangs from in the world, which nobody sees or bumps into.
+local function buildAnchor(name: string): Part
+	local anchor = Instance.new("Part")
+	anchor.Name = name
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanTouch = false
+	anchor.CanQuery = false
+	anchor.CastShadow = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.one
+	return anchor
+end
+
+-- The pill of a label inside `body`: a gradient under studs, its icon as a tilted sticker and its text.
+local function buildPill(body: Frame, spec: Spec, trove: Packages.Trove)
+	Layers.corner(body, PLACE.Corner)
+	Layers.paint(body, spec.colors)
+	Layers.stroke(body, Theme.Colors.StrokeDark, PLACE.Stroke)
+	Layers.studs(body, true)
+	Layers.line(body, Theme.Sizes.Bevel.Inset, Theme.Colors.White, Theme.Sizes.Bevel.Fade)
+	local icon = Icon.new(body, { name = spec.icon, size = PLACE.Icon })
+	Layers.own(trove, icon)
+	icon.instance.AnchorPoint = Vector2.new(0, 0.5)
+	icon.instance.Position = UDim2.new(0, PLACE.Padding / 2, 0.5, 0)
+	icon.instance.Rotation = PLACE.Tilt
+	icon.instance.ZIndex = Layers.Z.Sticker
+	local text = Layers.text(body, {
+		name = "Text",
+		text = spec.text,
+		font = Theme.Fonts.Hud,
+		size = PLACE.Text,
+		stroke = PLACE.TextStroke,
+		tint = Theme.Colors.StrokeDark,
+		extruded = true,
+	})
+	local left = PLACE.Icon + PLACE.Padding
+	text.box.Position = UDim2.fromOffset(left, 0)
+	text.box.Size = UDim2.new(1, -(left + PLACE.Padding), 1, 0)
+end
+
+-- A label in `folder`, hidden until the player has a plot.
+local function buildLabel(spec: Spec, folder: Folder, trove: Packages.Trove): Label
+	local anchor: Part = trove:Add(buildAnchor(spec.name))
+	local gui: BillboardGui = trove:Add(Instance.new("BillboardGui"))
+	gui.Name = spec.name
+	gui.LightInfluence = 0
+	gui.MaxDistance = spec.reach
+	gui.Enabled = false
+	gui.Adornee = anchor
+	local whole = Layers.frame("Whole", gui)
+	whole.AnchorPoint = Vector2.new(0.5, 0.5)
+	whole.Position = UDim2.fromScale(0.5, 0.5)
+	whole.Size = UDim2.fromOffset(PLACE.Size.X, PLACE.Size.Y)
+	local size = Instance.new("UIScale")
+	size.Parent = whole
+	local body = Layers.frame("Body", whole)
+	body.AnchorPoint = Vector2.new(0.5, 0.5)
+	body.Position = UDim2.fromScale(0.5, 0.5)
+	local pulse = Instance.new("UIScale")
+	pulse.Parent = body
+	buildPill(body, spec, trove)
+	gui.Parent = folder
+	return { spec = spec, anchor = anchor, gui = gui, size = size, pulse = pulse, stopPulse = nil }
+end
+
+-- Puts every label over its part of `plot`, at the size of the screen.
+local function arrange(labels: { Label }, plot: WorldLayout.Plot?, compact: boolean)
+	local factor = if compact then PLACE.Compact else 1
+	for _, label in labels do
+		label.size.Scale = factor
+		label.gui.Size = UDim2.fromOffset(PLACE.Size.X * factor, PLACE.Size.Y * factor)
+		if plot then
+			local spot = label.spec.spotOf(plot)
+			label.anchor.Position = Vector3.new(spot.x, label.spec.lift, spot.z)
+		end
+	end
+end
+
+-- Shows every label while the player has a plot, but one that the HUD, `hud`, would cover. One that does
+-- not show yet also needs a gap around it: turning the camera along the edge does not have it come and
+-- go. From farther than its reach no label shows, and nothing is measured for it.
+local function showClear(labels: { Label }, ctx: ClientContext, hud: Instance)
+	local hasPlot, toScreen = OwnPlot.layout(ctx) ~= nil, ctx.deps.toScreen
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local pieces: { Rect }? = nil
+	for _, label in labels do
+		local isUnder = false
+		local spot = label.anchor.Position
+		if hasPlot and toScreen and camera and (spot - camera).Magnitude <= label.spec.reach then
+			local at = toScreen(spot)
+			local places = pieces or HudPieces.places(hud)
+			pieces = places
+			local size = PLACE.Size * label.size.Scale
+			local room = if label.gui.Enabled then size else size + Vector2.one * GAP
+			isUnder = at ~= nil and HudPieces.covers(places, at, room)
+		end
+		label.gui.Enabled = hasPlot and not isUnder
+	end
+end
+
+-- Calls `look` a few times per second: what is where on the screen changes as the camera moves.
+local function followView(ctx: ClientContext, trove: Packages.Trove, look: () -> ())
+	local frame = ctx.deps.frame
+	if frame == nil then
+		return
+	end
+	local sinceCheck = 0
+	trove:Connect(frame, function(seconds: number)
+		sinceCheck += seconds
+		if sinceCheck >= BeastLook.ViewCheckSeconds then
+			sinceCheck = 0
+			look()
+		end
+	end)
+end
+
+-- Builds the screen: an empty frame in the HUD, `parent`, the labels under `deps.guiRoot` and what they
+-- hang from under `deps.worldRoot`. Without both, as in the test of a controller, it shows no label.
+function PlotLabels.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	local folder: Folder = trove:Add(Instance.new("Folder"))
+	folder.Name = NAME
+	local labels: { Label } = {}
+	local guiRoot, worldRoot = ctx.deps.guiRoot, ctx.deps.worldRoot
+	if guiRoot and worldRoot then
+		for _, spec in SPECS do
+			local label = buildLabel(spec, folder, trove)
+			label.anchor.Parent = worldRoot
+			table.insert(labels, label)
+		end
+	end
+	local function place()
+		arrange(labels, OwnPlot.layout(ctx), HudLayout.isCompact(parent))
+		showClear(labels, ctx, parent)
+	end
+	local function invite()
+		local delivery = labels[1]
+		if delivery then
+			Pulse.toggle(delivery, delivery.pulse, #ctx.TripControls.cargo() > 0)
+		end
+	end
+	trove:Add(function()
+		for _, label in labels do
+			Pulse.toggle(label, label.pulse, false)
+		end
+	end)
+	followView(ctx, trove, function()
+		showClear(labels, ctx, parent)
+	end)
+	trove:Connect(ctx.ClientState.changed("plot"), place)
+	trove:Connect(ctx.TripControls.CargoChanged, invite)
+	HudLayout.follow(parent, trove, place)
+	invite()
+	root.Parent = parent
+	folder.Parent = guiRoot
+	return table.freeze({
+		instance = root,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return PlotLabels

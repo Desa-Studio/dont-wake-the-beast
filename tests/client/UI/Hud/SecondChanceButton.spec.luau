@@ -341,7 +341,7 @@ end)
 local function surround(layer: Frame): { GuiObject }
 	table.insert(built, require(UI.Hud.CoinsCounter).build(layer, ctx))
 	table.insert(built, require(UI.Hud.SpeedCounter).build(layer, ctx))
-	table.insert(built, require(UI.Hud.TopToasts).build(layer, layer))
+	table.insert(built, require(UI.Hud.TopToasts).build(layer, layer, ctx))
 	require(UI.Primitives.Toast).show("Message", "info")
 	task.wait()
 	local pieces: { GuiObject } = {}
@@ -356,16 +356,18 @@ local function surround(layer: Frame): { GuiObject }
 end
 
 describe("SecondChanceButton in the HUD", function()
-	it("stays in the top half with six beasts", function()
+	it("stays off the middle with six beasts, at the bottom of a phone", function()
 		ShopSteps.carry(harness, 6)
 		open()
 		for _, size in SIZES do
 			local layer = mount(size)
 			local root = rootOf(layer)
 
-			local bottom = root.AbsolutePosition.Y + root.AbsoluteSize.Y - layer.AbsolutePosition.Y
-			expect(bottom).toBeLessThanOrEqual(size.Y / 2)
-			expect(root.AbsolutePosition.Y - layer.AbsolutePosition.Y).toBeGreaterThan(0)
+			local top = root.AbsolutePosition.Y - layer.AbsolutePosition.Y
+			local bottom = top + root.AbsoluteSize.Y
+			expect(bottom <= size.Y / 2 or top > size.Y / 2).toBe(true)
+			expect(top > size.Y / 2).toBe(size.Y < 560)
+			expect(top > 0 and bottom < size.Y).toBe(true)
 		end
 	end)
 
@@ -382,9 +384,7 @@ describe("SecondChanceButton in the HUD", function()
 			assert(shop and shop:IsA("GuiObject"), "expected the shop button")
 
 			-- It is measured once it has sprung in.
-			Stage.settle(function()
-				return buy.AbsoluteSize.Y
-			end, close.Size.Y.Offset)
+			Stage.rest(layer)
 
 			expect(Stage.covers(rootOf(layer), shop)).toBe(false)
 			for _, piece in surround(layer) do

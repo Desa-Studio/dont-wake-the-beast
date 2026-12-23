@@ -232,11 +232,16 @@ describe("App layers", function()
 end)
 
 -- Builds the gallery on a layer the size a landscape phone gives it, and returns the gallery,
--- the layer and the handlers of each button, by name, caught on their way to Layers.wire.
-local function galleryOnPhone(): (ClientContext.ScreenHandle, Frame, { [string]: Handlers })
+-- the layer, the handlers of each button, by name, caught on their way to Layers.wire, and the context.
+local function galleryOnPhone(): (
+	ClientContext.ScreenHandle,
+	Frame,
+	{ [string]: Handlers },
+	ClientContext.ClientContext
+)
 	local Gallery = require(UI.Gallery)
 	local wire = jest.spyOn(Layers, "wire")
-	local ctx = Lifecycle.run({ App }, depsWith(nil))
+	local ctx = Lifecycle.run({ require(Client.Controllers.Input), App }, depsWith(nil))
 	local screen = Instance.new("ScreenGui")
 	screen.Parent = guiRoot
 	local layer = Instance.new("Frame")
@@ -247,7 +252,7 @@ local function galleryOnPhone(): (ClientContext.ScreenHandle, Frame, { [string]:
 	for _, call in wire.mock.calls do
 		handlers[call[1].Name] = call[3]
 	end
-	return gallery, layer, handlers
+	return gallery, layer, handlers, ctx
 end
 
 local function isInside(piece: GuiObject, layer: GuiObject): boolean
@@ -282,13 +287,25 @@ describe("Gallery on a phone", function()
 		handlers.Close.activate(nil)
 		expect(launcher.Visible).toBe(true)
 	end)
+
+	it("closes with the key that goes back, as the panels do", function()
+		local gallery, _, handlers, ctx = galleryOnPhone()
+		local launcher = gallery.instance:FindFirstChild("Launcher", true)
+		assert(launcher and launcher:IsA("GuiObject"), "expected a GuiObject named Launcher")
+		handlers.Launcher.activate(nil)
+
+		local began: any = ctx.Input.InterfaceBegan
+		began:Fire("Back")
+
+		expect(launcher.Visible).toBe(true)
+	end)
 end)
 
 describe("Gallery", function()
 	it("shows every piece and leaves nothing behind when it is destroyed", function()
 		local Gallery = require(UI.Gallery)
 		local Motion = require(UI.Motion)
-		local ctx = Lifecycle.run({ App }, depsWith(nil))
+		local ctx = Lifecycle.run({ require(Client.Controllers.Input), App }, depsWith(nil))
 
 		local gallery = Gallery.build(guiRoot, ctx)
 

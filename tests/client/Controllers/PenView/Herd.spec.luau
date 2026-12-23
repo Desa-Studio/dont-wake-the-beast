@@ -167,10 +167,10 @@ describe("Herd pace", function()
 		expect(framesMoved(20)).toBe(60)
 	end)
 
-	it("moves a pen some way off every other frame", function()
+	it("moves a pen some way off every third frame", function()
 		local moved = framesMoved(45)
-		expect(moved).toBeGreaterThanOrEqual(29)
-		expect(moved).toBeLessThanOrEqual(31)
+		expect(moved).toBeGreaterThanOrEqual(19)
+		expect(moved).toBeLessThanOrEqual(21)
 	end)
 end)
 
@@ -270,17 +270,37 @@ describe("Herd drawn in Low", function()
 		expect(#PenHarness.drawingsOf(harness, 1)).toBe(10)
 		expect(movesInALeg()).toBe(0)
 	end)
+end)
 
-	it("puts the beasts it draws in Low on their own spots", function()
-		setDetail("Low")
-		local model = pen(OTHER, mixed(10))
-		for _, part in PenHarness.stands(model):GetChildren() do
-			local nearest = math.huge
-			for _, drawing in PenHarness.drawingsOf(harness, 1) do
-				local at = (part :: BasePart).CFrame
-				nearest = math.min(nearest, gone(drawing, at))
-			end
-			expect(nearest).toBeCloseTo(0, 5)
+-- How near the two beasts nearest to each other are, counting only half of what one is behind the
+-- other: a beast is twice as long as wide.
+local function closest(): number
+	local least, drawings = math.huge, PenHarness.drawingsOf(harness, 1)
+	for at, drawing in drawings do
+		for other = 1, at - 1 do
+			local off = drawing:GetPivot().Position - drawings[other]:GetPivot().Position
+			least = math.min(least, Vector2.new(off.X, off.Z / 2).Magnitude)
 		end
+	end
+	return least
+end
+
+describe("Herd that stands still", function()
+	it("spreads the beasts it draws in Low over the whole pen", function()
+		setDetail("Low")
+		pen(OTHER, mixed(10))
+		-- Two rows of the spots of the server are 1.8 apart.
+		expect(closest()).toBeGreaterThan(4)
+	end)
+
+	it("puts one that comes after a sale in Low where nobody stands", function()
+		setDetail("Low")
+		local beasts = mixed(10)
+		local model = pen(OTHER, beasts)
+		PenHarness.show(model, 1, without(beasts, 3))
+		ClientHarness.check(harness)
+		PenHarness.show(model, 1, mixed(10))
+		ClientHarness.check(harness)
+		expect(closest()).toBeGreaterThan(1)
 	end)
 end)

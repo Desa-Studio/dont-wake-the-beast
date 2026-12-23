@@ -244,7 +244,7 @@ describe("PanelButtons of a biome on sale", function()
 
 		expect(show.mock.calls).toEqual({
 			{ "Already open!", "bad" },
-			{ "Unlock Swamp first.", "bad" },
+			{ "Unlock the biome before it first.", "bad" },
 			{ "Coming soon!", "bad" },
 			{ "Not enough coins!", "bad" },
 		})
@@ -255,7 +255,7 @@ describe("PanelButtons of a biome on sale", function()
 
 		ctx.BiomeControls.Refused:Fire("server_error")
 
-		expect(show.mock.calls).toEqual({ { "That didn't work. Try again.", "bad" } })
+		expect(show.mock.calls).toEqual({ { "Something went wrong. Try again.", "bad" } })
 	end)
 
 	it("tells the player where to go after buying a biome", function()

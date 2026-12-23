@@ -1,0 +1,183 @@
+--!strict
+-- Tests for PlotLabels: the parts of the player's own plot say what they are for, and only there.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	stage = Stage.mount()
+	harness.guiRoot = stage
+	ctx = ClientHarness.boot(harness)
+	screen = require(UI.World.PlotLabels).build(stage, ctx)
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function label(name: string): BillboardGui
+	local found = stage:FindFirstChild(name, true)
+	assert(found and found:IsA("BillboardGui"), "expected the label")
+	return found
+end
+
+-- What is on the ground under the label `name`.
+local function spot(name: string): { x: number, z: number }
+	local anchor = label(name).Adornee
+	assert(anchor and anchor:IsA("BasePart"), "expected what the label hangs from")
+	expect(anchor.CanCollide or anchor.CanTouch or anchor.CanQuery).toBe(false)
+	return { x = anchor.Position.X, z = anchor.Position.Z }
+end
+
+describe("PlotLabels", function()
+	it("names the parts of the own plot, once the player has one", function()
+		expect(label("DeliveryLabel").Enabled).toBe(false)
+
+		Steps.push(harness, { plot = 2 })
+
+		local plot = WorldLayout.plot(2)
+		expect(label("DeliveryLabel").Enabled).toBe(true)
+		expect(spot("DeliveryLabel")).toEqual(plot.delivery.center)
+		expect(spot("PlateLabel")).toEqual(plot.plate.center)
+		expect(spot("PenLabel")).toEqual(plot.pen)
+		expect(Probe.shows(label("DeliveryLabel"), "Drop here!")).toBe(true)
+		expect(Probe.shows(label("PlateLabel"), "Your coins")).toBe(true)
+		expect(Probe.shows(label("PenLabel"), "Your pen")).toBe(true)
+	end)
+
+	it("says from the plaza which plot is the player's, and the rest only from near", function()
+		Steps.push(harness, { plot = 1 })
+
+		local halfRow = WorldLayout.rowWidth() / 2
+		expect(label("PenLabel").MaxDistance).toBeGreaterThan(halfRow)
+		expect(label("DeliveryLabel").MaxDistance).toBeLessThan(halfRow / 2)
+	end)
+end)
+
+-- Puts the camera at the plate of the plot `index`.
+local function lookAt(index: number)
+	local plate = WorldLayout.plot(index).plate.center
+	harness.here = Vector3.new(plate.x, 10, plate.z)
+end
+
+describe("PlotLabels of a plot that changes", function()
+	it("moves with the player to another plot and goes away without one", function()
+		Steps.push(harness, { plot = 1 })
+		Steps.push(harness, { plot = 3 })
+		expect(spot("PenLabel")).toEqual(WorldLayout.plot(3).pen)
+		expect(spot("PlateLabel")).toEqual(WorldLayout.plot(3).plate.center)
+		expect(label("PenLabel").Enabled).toBe(true)
+
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = {}, cleared = { "plot" } })
+
+		for _, name in { "PenLabel", "PlateLabel", "DeliveryLabel" } do
+			expect(label(name).Enabled).toBe(false)
+		end
+	end)
+end)
+
+describe("PlotLabels and the camera", function()
+	it("looks at no screen from where none of them shows", function()
+		Steps.push(harness, { plot = 1 })
+		local looks = 0
+		harness.toScreen = function(): Vector2?
+			looks += 1
+			return Vector2.new(600, 400)
+		end
+		ClientHarness.check(harness)
+		expect(looks).toBe(0)
+
+		lookAt(1)
+		ClientHarness.check(harness)
+		expect(looks).toBeGreaterThan(0)
+	end)
+
+	it("comes back only with a gap to what covered it", function()
+		local gap = require(UI.Theme).Sizes.WeightMark.Gap
+		lookAt(1)
+		Steps.push(harness, { plot = 1 })
+		local button = Instance.new("TextButton")
+		button.Size = UDim2.fromOffset(80, 80)
+		button.Parent = stage
+		local half = require(UI.Theme).Guide.Plot.Size.Y / 2
+		local under = button.AbsolutePosition.Y + 80 + half
+		local y = under - 1
+		harness.toScreen = function(): Vector2?
+			return Vector2.new(button.AbsolutePosition.X + 40, y)
+		end
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(false)
+
+		-- Clear of the button, but by less than the gap.
+		y = under + 1
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(false)
+		y = under + gap
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(true)
+		-- One that shows stays while nothing touches it.
+		y = under + 1
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(true)
+	end)
+end)
+
+describe("PlotLabels while playing", function()
+	it("hides one that a button would cover", function()
+		lookAt(1)
+		Steps.push(harness, { plot = 1 })
+		local button = Instance.new("TextButton")
+		button.Size = UDim2.fromOffset(80, 80)
+		button.Parent = stage
+		harness.toScreen = function(point: Vector3): Vector2?
+			local isPlate = point.X == WorldLayout.plot(1).plate.center.x
+			return if isPlate then button.AbsolutePosition else Vector2.new(600, 400)
+		end
+		ClientHarness.check(harness)
+
+		expect(label("PlateLabel").Enabled).toBe(false)
+		expect(label("DeliveryLabel").Enabled).toBe(true)
+		button:Destroy()
+		ClientHarness.check(harness)
+		expect(label("PlateLabel").Enabled).toBe(true)
+	end)
+
+	it("pulses over the delivery zone only while a beast has to get there", function()
+		local Motion = require(UI.Motion)
+		Steps.push(harness, Steps.trip(0))
+		expect(Motion.activeCount()).toBe(0)
+
+		Steps.push(harness, Steps.trip(1))
+		expect(Motion.activeCount()).toBe(1)
+		screen.destroy()
+
+		expect(Motion.activeCount()).toBe(0)
+		expect(harness.viewRoot:FindFirstChild("DeliveryLabel", true)).toBeNil()
+	end)
+end)

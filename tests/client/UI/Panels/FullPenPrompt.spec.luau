@@ -62,16 +62,26 @@ local function pressSell(index: number)
 end
 
 describe("FullPenPrompt sizes", function()
+	it("tells the big one from the normal one", function()
+		local large = { species = "meadow_common", size = "Large" }
+		pushState({ pen = { large, PEN[1] }, penCapacity = 2, fullPen = ARRIVING })
+
+		expect(Probe.shows(choice(1), "Big Meadow Snoozer")).toBe(true)
+		expect(Probe.shows(choice(1), "BIG")).toBe(true)
+		expect(Probe.shows(choice(2), "Meadow Snoozer")).toBe(true)
+		expect(Probe.shows(choice(2), "BIG")).toBe(false)
+	end)
+
 	it("offers the one that waits now when only its size is another", function()
 		local large = { species = "meadow_common", size = "Large" }
 		pushState({ pen = PEN, penCapacity = 2, fullPen = large })
-		expect(Probe.buttonText(choice(0), "SellButton")).toBe("Sell for 90")
+		expect(Probe.buttonText(choice(0), "SellButton")).toBe("Sell 90")
 
 		pushState({ fullPen = { species = "meadow_common" } })
-		expect(Probe.buttonText(choice(0), "SellButton")).toBe("Sell for 60")
+		expect(Probe.buttonText(choice(0), "SellButton")).toBe("Sell 60")
 
 		pushState({ pen = { large, PEN[2] } })
-		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell for 90")
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell 90")
 	end)
 end)
 
@@ -80,12 +90,12 @@ describe("FullPenPrompt sale", function()
 		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
 
 		pressSell(1)
-		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sure? Sell for 60")
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sure? 60")
 		pressSell(2)
 
 		expect(harness.sent).toEqual({})
-		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell for 60")
-		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sure? Sell for 480")
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell 60")
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sure? 480")
 	end)
 
 	it("asks again once the time to confirm has run out", function()
@@ -94,7 +104,7 @@ describe("FullPenPrompt sale", function()
 
 		harness.clock:advance(require(UI.Theme).Panels.ConfirmSeconds)
 		harness.frame:Fire(1 / 60)
-		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sell for 480")
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sell 480")
 		pressSell(2)
 
 		expect(harness.sent).toEqual({})
@@ -109,7 +119,7 @@ describe("FullPenPrompt sale that waits", function()
 		ClientHarness.advance(harness, 0.2)
 		pressSell(2)
 		expect(harness.sent).toEqual({})
-		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sure? Sell for 480")
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sure? 480")
 
 		ClientHarness.advance(harness, 0.2)
 		pressSell(2)
@@ -123,7 +133,7 @@ describe("FullPenPrompt sale that waits", function()
 		ctx.PanelControls.close()
 		ctx.PanelControls.open("FullPen")
 		ClientHarness.advance(harness, 1)
-		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sell for 480")
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sell 480")
 		pressSell(2)
 
 		expect(harness.sent).toEqual({})
@@ -136,10 +146,10 @@ describe("FullPenPrompt", function()
 
 		expect(Probe.shows(choice(0), "New")).toBe(true)
 		expect(Probe.shows(choice(0), "Dandy Dozer")).toBe(true)
-		expect(Probe.buttonText(choice(0), "SellButton")).toBe("Sell for 180")
+		expect(Probe.buttonText(choice(0), "SellButton")).toBe("Sell 180")
 		expect(Probe.shows(choice(1), "Meadow Snoozer")).toBe(true)
-		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell for 60")
-		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sell for 480")
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell 60")
+		expect(Probe.buttonText(choice(2), "SellButton")).toBe("Sell 480")
 		expect(Probe.shows(choice(1), "New")).toBe(false)
 	end)
 
@@ -165,5 +175,40 @@ describe("FullPenPrompt", function()
 		expect(Stage.waitFor(function()
 			return not window().Visible
 		end)).toBe(true)
+	end)
+end)
+
+describe("FullPenPrompt requests", function()
+	it("stays open and lets the player try again after a refusal", function()
+		local answer = Probe.holdAnswer(harness, "ResolveFullPen", "no_such_beast")
+		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
+
+		pressSell(1)
+		ClientHarness.advance(harness, 1)
+		pressSell(1)
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Selling…")
+		-- Any sale moves the places of the pen: the others wait for this one.
+		expect(Probe.isEnabled(choice(2), "SellButton")).toBe(false)
+		pressSell(2)
+		ClientHarness.advance(harness, 1)
+		pressSell(2)
+		expect(#harness.sent).toBe(1)
+		answer()
+
+		expect(window().Visible).toBe(true)
+		expect(ctx.PanelControls.current()).toBe("FullPen")
+		expect(Probe.buttonText(choice(1), "SellButton")).toBe("Sell 60")
+		expect(Probe.isEnabled(choice(2), "SellButton")).toBe(true)
+	end)
+
+	it("ignores a broken state", function()
+		Probe.muteLog()
+		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
+
+		pushState({ pen = 0 / 0, fullPen = {} })
+
+		expect(Probe.shows(choice(0), "Dandy Dozer")).toBe(true)
+		expect(Probe.shows(choice(2), "Snorehorn")).toBe(true)
+		expect(ctx.PanelControls.current()).toBe("FullPen")
 	end)
 end)

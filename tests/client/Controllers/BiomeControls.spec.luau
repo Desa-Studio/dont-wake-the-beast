@@ -15,6 +15,9 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
+-- Longer than a request waits for its answer, in seconds.
+local TOO_LONG = 9
+
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 -- Set by a test whose fake server holds its answer; afterEach lets it go.
@@ -124,6 +127,68 @@ describe("BiomeControls purchase", function()
 		expect(beforeState).toBe("Swamp")
 		expect(ctx.BiomeControls.buying()).toBeNil()
 		expect(bought).toEqual({ "Swamp" })
+	end)
+end)
+
+-- Has the server hold its answers, and returns the function that gives the oldest one.
+local function holdAnswer(): (result: unknown) -> ()
+	local answers: { (result: unknown) -> () } = {}
+	harness.answers.BuyBiome = function(): unknown
+		local waiting = coroutine.running()
+		table.insert(answers, function(result: unknown)
+			task.spawn(waiting, result)
+		end)
+		return coroutine.yield()
+	end
+	return function(result: unknown)
+		assert(table.remove(answers, 1), "expected a purchase that waits")(result)
+	end
+end
+
+describe("BiomeControls and an answer that does not come", function()
+	it("stops waiting in the end, so that the player may ask again", function()
+		holdAnswer()
+		local seen: { string } = {}
+		ctx.BiomeControls.BuyingChanged:Connect(function(biome: string?)
+			table.insert(seen, biome or "none")
+		end)
+
+		ctx.BiomeControls.buy("Swamp")
+		ClientHarness.advance(harness, TOO_LONG)
+		local afterwards, sent = ctx.BiomeControls.buying(), #harness.sent
+		ctx.BiomeControls.buy("Swamp")
+
+		expect(afterwards).toBeNil()
+		expect(sent).toBe(1)
+		expect(#harness.sent).toBe(2)
+		expect(seen).toEqual({ "Swamp", "none", "Swamp" })
+	end)
+
+	it("keeps waiting for the state of a purchase that was accepted", function()
+		ctx.BiomeControls.buy("Swamp")
+		ClientHarness.advance(harness, TOO_LONG)
+
+		expect(ctx.BiomeControls.buying()).toBe("Swamp")
+	end)
+
+	it("says nothing of a late refusal, and tells a late purchase once", function()
+		local answer, codes, bought = holdAnswer(), refusals(), {}
+		ctx.BiomeControls.Bought:Connect(function(biome: string)
+			table.insert(bought, biome)
+		end)
+		ctx.BiomeControls.buy("Swamp")
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.BiomeControls.buy("Swamp")
+		ClientHarness.advance(harness, TOO_LONG)
+
+		answer(Result.fail("no_coins"))
+		answer(Result.ok(nil))
+		pushState({ biomes = { "Meadow", "Swamp" } })
+		pushState({ biomes = { "Meadow", "Swamp" } })
+
+		expect(codes).toEqual({})
+		expect(bought).toEqual({ "Swamp" })
+		expect(ctx.BiomeControls.buying()).toBeNil()
 	end)
 end)
 

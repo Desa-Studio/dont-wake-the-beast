@@ -62,6 +62,20 @@ del 2026-12-11.
   y D66.
 - **D117** sale de R001-T089 (2026-12-22), provisional: balance final. Sustituye a D108 y precisa D82.
 - **D118** sale de R001-T121 (2026-12-22), provisional: andando también se baja de la caminadora. Precisa D71.
+- **D119** sale de R001-T094 (2026-12-22), provisional: las pestañas, las tarjetas y el premio del panel de colección salen de `Config`. Precisa D95.
+- **D120** sale de R001-T110 (2026-12-22), provisional: los ajustes se guardan con el perfil, sin pedir un guardado propio. Precisa D98.
+- **D122**, **D123** y **D124** salen de R001-T120 (2026-12-23), provisionales: etiquetas de tamaño, el hueco de una grande en brazos y carro,
+  y la marca de peso que cuenta la carga.
+- **D121** sale de R001-T092 (2026-12-23), provisional: cómo entra y sale el foco, y una tecla de menú también en el
+  teclado. Precisa D103.
+- **D125** sale de R001-T093 (2026-12-23), provisional: un salto que ningún paso explica no entrega ni repara la jaula. Precisa D57.
+- **D126** la escribe R001-T095 (2026-12-23), provisional: cómo se ven las ventanas y sus cinco estados.
+- **D127** sale de R001-T116 (2026-12-23), provisional: qué manda en la pantalla cuando varias cosas quieren el mismo sitio, y
+  qué se avisa. Precisa D89 y D106.
+- **D128** sale de R001-T090 (2026-12-23), provisional: cada bestia conserva su hueco del corral, y de lejos se anima un
+  fotograma sí y otro no. Precisa D99 y D104.
+- **D129** la escribe R001-T122 (2026-12-23), provisional: tienda, colección y ajustes con los estados de D126, y un guardado que falla
+  no hace fallar lo que ya se hizo.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -522,6 +536,10 @@ R001-T003, R001-T006, R001-T007, R001-T014 y R001-T018.
 - **Regla:** `test.project.json` activa `LoadStringEnabled` en `ServerScriptService`, porque la
   ejecución de Luau de Open Cloud no trae `loadstring` y Jest lo necesita. El juego no lo lleva
   (D45).
+- **Regla (2026-12-23):** la suite usa `jest.project.json`, que es `test.project.json` sin los dos
+  `Main`. Con ellos, el servidor del juego corría dentro de las pruebas y sus bestias, de semilla al
+  azar, hacían caer a ratos `Arrivals.spec`. `test.project.json` queda para jugar en Studio y para el
+  mapa de fuentes del análisis de tipos.
 - **Regla:** de los ajustes de Server Authority, `test.project.json` lleva solo
   `SignalBehavior = Deferred` y `StreamingEnabled`. Con `AuthorityMode = Server`, o con los otros tres ajustes,
   `jest-roblox` termina con «ExecuteRunModeAsync ended the test session early». El modo exacto del
@@ -1910,3 +1928,253 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T121. Precisa D71.
 - **Límite:** un empuje flojo cuenta como uno fuerte: el motor dio 1 también con 0,6. Se jugó con teclado; con el dedo y con
   mando, no.
 - **Coste si es un error:** dos números en `Config/Treadmill`. Para quitarlo del todo, la llamada a `Training.watch`.
+
+## D119 · El panel de colección sale de `Config`
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T094.
+
+- **Regla:** las pestañas son los biomas de `Config`, en el orden de `BiomeOrder`, y al final `Legendary`. Nada del panel cuenta
+  tres. Un bioma nuevo entra con sus bestias, su premio y, si lo tiene, su icono; sin icono sale su nombre o su inicial.
+- **Regla:** en el teléfono las pestañas van en columna. Con más de cuatro pasan a dos columnas de iconos de 56 px, con el nombre
+  de la elegida debajo. Entre lo que se toca quedan 8 px reales, también entre cinco tarjetas.
+- **Motivo:** cinco biomas y `Legendary` no caben con nombre en 667 × 375 sin bajar de 44 px o tapar las tarjetas.
+- **Regla:** en un bioma cerrado el botón dice `Go to Biomes` y lleva allí, en vez de `Catch 4 more`.
+- **Motivo:** ahí no se puede cazar: lo que falta es abrirlo.
+- **Regla:** al abrirse, el panel enseña el primer bioma con premio sin cobrar. Si la colección llega con el panel ya abierto,
+  salta a él, salvo que el jugador haya elegido pestaña.
+- **Regla:** la bestia se dibuja con sus colores normales aunque solo se haya entregado mutada; las gemas dicen qué mutaciones van.
+- **Coste si es un error:** solo cliente (`CollectionTabs`, `CollectionOffers`, `ThemeCollection`), sin tocar perfiles ni red.
+
+## D120 · Los ajustes se guardan con el perfil, sin pedir un guardado propio
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T110. Precisa D98.
+
+- **Regla:** cambiar un ajuste lo deja en el perfil del servidor, y se guarda en el siguiente guardado: el de salir, el
+  periódico o el que pida otra cosa. No pide uno.
+- **Motivo:** los guardados se agrupan (D75). Tocar un interruptor retrasaría el de unas monedas o una bestia.
+- **Límite:** si el servidor se cae antes de ese guardado, se pierde el cambio de ajuste y nada más.
+- **Regla:** en `Low`, el destello de la placa del corral conserva la forma y pierde el brillo y las chispas.
+- **Regla:** lo que se toca antes de que lleguen los ajustes guardados se aplica al momento y manda sobre lo guardado, solo en el
+  ajuste tocado. Si el servidor lo rechaza por no estar listo, se reenvía cuando llegan.
+- **Regla:** en `Low`, la luz con la que se va la puerta de un bioma recién comprado tampoco brilla ni suelta chispas.
+- **Regla:** `Auto` no mide mientras la ventana está sin foco ni durante el primer segundo al volver: en PC puede ir más lenta a
+  propósito, y `Auto` no vuelve a subir.
+- **Precisión de D98:** la media pesa más los fotogramas largos. Un juego que va a tirones baja a `Low` aunque pase de 28 fotogramas
+  por segundo: si alternan 10 y 50 ms, baja a 33.
+- **Coste si es un error:** pedir el guardado es una línea en `Services/Settings`; los destellos, `PlateFlash.setDetail` y
+  `GateView.setDetail`; el foco, `SettingsControls.measure`.
+
+## D122 · El tamaño se lee sin comparar
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T120. Precisa D96 en la interfaz.
+
+- **Regla:** el nombre lleva el tamaño delante (`Big Golden Snorehorn`, `Tiny Snorehorn`) y la tarjeta del corral y la fila del
+  corral lleno, una pegatina: `BIG` naranja y `TINY` turquesa. La normal no lleva nada.
+- **Motivo:** cada talla tiene su color y su palabra: se distingue sin leer el nombre, y también quien no distingue los colores.
+- **Regla:** la tarjeta del corral pasa de 120 a 144 px de ancho.
+- **Motivo:** `Tiny Crystal Meadow Snoozer` quedaba a 11 px en un teléfono. Con la barra de desplazamiento nunca cupieron tres por fila,
+  así que no se pierde ninguna.
+- **Regla:** lo que da una bestia lleva un decimal por debajo de 10 (`0.8/s`, `6.4/s`), y `8/s` si es entero.
+- **Motivo:** una `Small` de la `Snoozer` decía `0/s`.
+- **Regla:** con `Beast effects` en `Low`, las quietas de un corral ajeno se reparten por todo el corral en vez de llenarlo por filas.
+- **Motivo:** se dibujaban una encima de otra, y tras una venta dos quedaban en el mismo punto. Hasta 12 grandes del tamaño de
+  `Snorehorn` caben sin tocarse. Con el corral lleno se siguen pisando, como cuando pasean.
+- **Coste si es un error:** textos en `Copy/Sizes`, colores en `Palette`, una medida en `Theme` y `PenWalkRules.clearSpot`. Nada se
+  guarda.
+
+## D123 · En brazos y en el carro, el hueco es el de una grande
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T120.
+
+- **Regla:** cada bestia que no cabe en su hueco se dibuja a la escala con la que cabría la más grande de su especie. La grande llena el
+  hueco, la normal ocupa el 80 % de eso y la pequeña, el 64 %. Una `Legendary`, que nunca es grande, lo llena entero.
+- **Motivo:** cada una se ajustaba por su cuenta y las tres se veían iguales.
+- **Lo que cuesta al jugador:** en brazos y en el carro, la normal que no cabe se ve un 20 % menor que antes. La grande no crece: la
+  cámara y los asientos quedan como estaban.
+- **Descartado:** agrandar el hueco de las grandes. En brazos taparía la cámara, y en el carro pisaría a la de al lado.
+- **Coste si es un error:** una función, `HoldRules.share`, y sus pruebas.
+
+## D124 · La marca cuenta la carga
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D117 dejó abierto. Cifras en
+[balance.md](../../docs/balance.md#la-marca-cuenta-la-carga-r001-t120).
+
+- **Regla:** la marca sobre una bestia dice cómo acabaría el viaje a casa **con ella y con lo que el jugador ya lleva**.
+  - `Easy` promete que **el carro llega**. La estimación dice que ninguna despierta; en el viaje real alguna puede despertar, y la jaula
+    aguanta.
+  - `Risky` avisa de que **puede romperse**: la estimación dice que alguna despierta y que la jaula aguanta, sin margen para una embestida.
+  - `Too heavy`: no llega.
+- **Regla:** recorre el camino con las reglas del servidor: el peso con su tamaño, el `Speed`, la barra de cada una ahora, las demás
+  bajando 1,5 veces más rápido con una despierta (`CartRules.drainFactor`), el freno de una inquieta desde que baja de 30, los `Calm`
+  que quedan, `Soft Grip`, `Suspension`, la jaula y los baches que tocan de media. No cuenta embestidas, barro ni `Sprint`.
+- **Regla:** sin carga, dice lo mismo que antes, pero con el peso del tamaño: `Easy` es llegar por encima de 30 **sin usar ningún
+  `Calm`**. Con carga se cuentan los `Calm`, y nunca dice algo mejor que sin ella.
+- **Motivo de las dos varas:** la primera bestia es la del tutorial y la que fija el ritmo (D73, D117), y contar ahí los `Calm` cambiaría
+  los dos. Con carga, no contarlos dejaría el carro medio vacío.
+- **Regla:** a quien no tiene hueco, en los brazos o en el carro, no le sale ninguna marca.
+- **Motivo:** con el carro 3 y 12.600 de `Speed`, cuatro `Easy` rompían el carro el 91 % de los viajes, y con el 5 y 18.000,
+  siempre. Siguiendo `Easy` llega del 93 al 100 %, con cualquier mejora; cargando también las
+  `Risky`, del 40 al 100 % con todas las mejoras y bastante menos con pocas: eso no lo vigila ninguna prueba.
+- **Descartado:** que `Easy` exija que ninguna se inquiete (el carro 5 vuelve con dos bestias menos y suma un 13 % menos) y que deje gastar
+  parte de la jaula (el carro 3 se rompe hasta 1 de cada 3 veces sin sumar más).
+- **Lo que cuesta al jugador:** la marca cambia al cargar. Una bestia que decía `Easy` puede decir `Too heavy` tras coger otra, y a
+  menudo conviene volver con un hueco libre. Donde antes ya se llegaba siempre, seguirla da hasta un 13 % menos de monedas por minuto.
+- **Regla:** en teléfono la marca mide 102 × 29 px. De dos que se taparían, solo sale la de la bestia más cercana al jugador, y
+  no cambia hasta que la otra está 2 studs más cerca.
+- **Coste si es un error:** `HaulRules.mark` se llama desde un solo sitio, `WeightIndicator`. Ni números de `Config` ni datos guardados.
+
+## D121 · El foco entra, vuelve y se suelta; `Menu` también en el teclado
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T092. Precisa D103.
+
+- **Regla:** `Menu` tiene tecla en el teclado: `BackSlash`, la que Roblox usa para eso. Lleva el foco al menú y, pulsada
+  otra vez, lo suelta. Con mando no lo suelta: mientras hay foco, `DPadUp` sube por el menú y sale `ButtonB`. Su pista sale en los botones sin tecla propia: carro, reparar, bebida y, con mando, el de la
+  barrera. La letra pintada es la del teclado del jugador (`}` en uno español).
+- **Motivo:** con solo el teclado no se llegaba a esos botones: la tecla de Roblox no hacía nada fuera de un panel.
+- **Regla:** `Back` cierra el panel y, sin panel, suelta el foco del menú. Sin foco ni panel no hace nada ni se come la tecla.
+- **Motivo:** con un botón elegido, `ButtonA` lo pulsa en vez de saltar; tiene que haber una salida.
+- **Regla:** abrir un panel con su número también pone el foco dentro, para seguir con las flechas. Mover el ratón lo quita.
+- **Regla:** al cerrar un panel el foco vuelve a su botón solo si el jugador sigue con teclado o mando; con ratón o dedo, no.
+- **Regla:** Roblox no elige botón por su cuenta (`AutoSelectGuiEnabled` apagado): con `Select` caía en uno cualquiera.
+- **Regla:** `Input` no cuenta las pulsaciones que el motor repite al resimular (`IsResimulating`).
+- **Motivo:** con 200 ms de ping, 19 toques contaban 36: `E` subía y bajaba de la caminadora, y `Q` cancelaba el `Calm`.
+- **Regla:** dentro de una lista el foco pasa por los botones apagados, y nunca por la `X` mientras haya otro control.
+- **Motivo:** un botón apagado cortaba la lista en dos; y desde la última bestia, ir a la derecha caía en la `X` y la
+  siguiente pulsación cerraba el panel en vez de vender.
+- **Regla:** junto a la caminadora, sin bestia al alcance ni panel abierto, la tecla de `Capture` entrena y para.
+- **Motivo:** es la acción del sitio, como en una bestia; otra tecla sería una más que aprender.
+- **Regla:** el candado de `Capture` pasa a la esquina derecha: la izquierda es de la pista.
+- **Coste si es un error:** la tecla, una línea de `Config/Input`; la caminadora, `followKey` en `TreadmillPrompt`; el foco,
+  `UI/Focus` y `Motion/Windows`. Ningún dato guardado.
+
+## D125 · Un salto que ningún paso explica no entrega ni repara la jaula
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T093. Precisa D57.
+
+- **Problema:** `Trip`, `Carts` y el vigía de `Movement` miran la posición cada uno en su bucle. Si `Trip` miraba primero, una
+  posición imposible dentro de la zona de entrega ya había entregado la bestia cuando el vigía devolvía al jugador atrás. En las
+  pruebas ese era el orden siempre; en el motor, el orden entre conexiones de una misma señal no está documentado.
+- **Regla:** la zona de entrega solo cuenta para quien ha llegado andando. `Movement.hasWalked(session)` aplica la misma medida que el
+  vigía (48 studs/s más 10 studs desde la última comprobación) y no cambia nada: preguntar no da margen ni avisos.
+- **Regla:** lo preguntan el bucle de `Trip` (entregar, parar las barras y recargar `Calm`) y `Carts` (rellenar la jaula). La placa del
+  corral no: quien no lleva carga no se vigila (D57), y en su placa solo cobra lo suyo.
+- **Regla para las pruebas:** quien lleva a un jugador con carga a su zona usa `Movement.teleport`, no `PivotTo`.
+- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona con carga no se le entrega: el vigía lo devuelve
+  adonde estaba y le suma un aviso, y con tres en 10 s pierde el viaje (D57). Antes podía librarse si `Trip` miraba primero. Quitarlo
+  son dos condiciones, una en cada servicio.
+
+## D126 · Ventanas opacas que crecen, y botones que explican
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
+
+- **Regla:** el cuerpo de toda ventana es opaco, azul noche con su textura, y nada del HUD se lee a través.
+- **Motivo:** con cristal, los botones de detrás se mezclaban con el texto.
+- **Regla:** la ventana crece en pantallas mayores que la de referencia, hasta el doble: a 1920 × 1080 ocupa la mitad del ancho y no un
+  tercio. En teléfono y tableta no cambia.
+- **Regla:** la letra crece con su ventana y con el HUD. En pantallas pequeñas no encoge por debajo de su tamaño.
+- **Motivo:** el motor agranda la caja y no el tope de la letra: a 1920 × 1080 un texto de 18 px seguía en 18 dentro de una ventana ×1,65.
+- **Regla:** un precio es la moneda y el número, sin «Buy». Si falta dinero va en rojo, con `Need 700 more` debajo, y el botón se puede
+  pulsar: lo explica en un aviso y no pide nada al servidor. Solo está apagado lo que espera respuesta, lo que no se puede comprar
+  todavía (candado y qué lo abre) y lo que está al máximo.
+- **Motivo:** un botón gris que no responde no dice qué hacer.
+- **Regla:** en los paneles, una cantidad desde 10.000 se acorta (`12.5K`, `3.2M`). Lo que el jugador tiene se redondea hacia abajo y lo
+  que le falta, hacia arriba. Los contadores del HUD siguen con todas las cifras.
+- **Regla:** mientras no llega el estado hay tarjetas grises y `Loading…`, nunca un 0; a los 10 s, `Still loading. Hang tight!`.
+- **Regla:** cada mejora dice lo que da ahora y con el nivel siguiente (`15 → 20 pen spaces`). El renacer pone lo que se pierde y lo que
+  se queda en dos columnas, y dice lo que lo impide, también llevar una bestia.
+- **Regla:** la pista de tecla no sale en un botón que ya dice esa letra: con teclado, la `X` de cerrar va sola; con mando lleva su `B`.
+- **Motivo:** una `X` sobre otra `X` se leía como dos botones de cerrar.
+- **Regla:** comprar, vender, renacer y las demás peticiones de la economía y del progreso esperan 8 s como mucho, como el carro (D127).
+  Después el botón vuelve, y una respuesta tardía no dice nada. Volver a pulsar por lo mismo (el mismo nivel, la misma bestia, el mismo
+  renacer) repite el `opId`, así que el servidor lo hace una vez.
+- **Motivo:** un mensaje perdido dejaba el botón apagado hasta salir del juego, y reintentar con otro `opId` podía comprar dos niveles.
+- **Regla:** si el servidor rechaza una repetición, sale una vez más con otro `opId`: puede ser el rechazo de antes de tener las monedas.
+  No, si pudo quedar a medias (`server_error`, `in_progress`, `rate_limited`, `not_ready`) ni pasados los 8 s.
+- **Coste asumido:** la venta cuenta también cuántas bestias hay en el corral. Si la primera llegó y el corral aún no se ha actualizado, volver a
+  pulsar no vende otra. Si el corral cambia de tamaño por otra causa mientras la primera sigue en camino, y una bestia igual ocupa su sitio,
+  podrían venderse las dos.
+- **Regla:** el corral vacío ofrece `Let's go!`: cierra el panel y la flecha del tutorial lleva 30 s a la bestia dormida más cercana de un bioma
+  abierto; si no se ve ninguna, a la entrada del primero. Se va antes si el jugador coge una bestia o entrena. Durante el tutorial manda su flecha.
+- **Coste si es un error:** la flecha, `leadToBeast` en `TutorialView`; la espera, `ANSWER_SECONDS` en `Infra/Requests`; la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
+  a `Format` por texto; el botón rojo, `LOOKS` y `buy.setDisabled` en `UpgradeRow`. Ningún dato guardado.
+
+## D127 · Las barras mandan; lo demás se aparta o espera
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la oferta de `Second Chance`) y D106.
+
+- **Regla:** arriba en el centro mandan las barras `Sleep` y la de la jaula. Los avisos salen debajo de todo lo que cuelga de ahí,
+  no encima. En un teléfono caben menos: los que acaban por encima del botón `Calm`, y dos como mucho en los más bajos. Si no cabe
+  ninguno (dos bestias o más, con el carro), queda solo el último, a la izquierda de `Calm` y debajo de los botones.
+- **Motivo:** tres avisos tapaban las barras, el carro roto y su cuenta atrás, que es justo lo que el jugador tiene que mirar.
+- **Regla:** en un teléfono, la oferta de `Second Chance` va abajo en el centro, entre los dos pulgares. En tableta y PC sigue arriba,
+  debajo de las barras. La frase del tutorial y el aviso de `Legendary` ya se apartan mientras está abierta.
+- **Motivo:** con seis bestias, arriba no queda sitio: tapaba barras o caía sobre el personaje.
+- **Regla:** el aviso de `Legendary` solo sale si la bestia aparece mientras el jugador ya está dentro, y se quita mientras haya un panel
+  abierto. Vuelve al cerrarlo si aún no han pasado sus segundos.
+- **Motivo:** a quien entraba le decía que «apareció» una que llevaba minutos, y tapaba el borde del panel. El de biomas ya la
+  enseña con su sitio.
+- **Regla:** lo que flota en el mundo (las marcas de peso y los rótulos de la parcela) no se enseña si queda debajo de un botón, un
+  contador o una barra.
+- **Regla:** dos avisos iguales son uno, que empieza de nuevo su tiempo.
+- **Regla:** el punto rojo de `Index` por una bestia nueva se va al abrir el panel; el de un premio sin cobrar sigue hasta cobrarlo.
+- **Regla:** todo rechazo de `Capture` o de `Calm` que el jugador puede remediar se dice. Callan los que pasan solos (demasiadas
+  pulsaciones, servidor cargando, un `Calm` que ya está en marcha) y todos los de un jugador que acaba de morir. No se pide otro
+  `Calm` mientras uno espera respuesta, 8 s como mucho. Una captura sin respuesta también suelta el botón a los 8 s; si el
+  servidor sí dio la bestia, su estado la pone en brazos.
+- **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y un rechazo que llegue después no
+  dice nada, se haya pulsado otra cosa o no. Lo que el servidor sí hizo se ve igual, porque el carro llega por su cuenta.
+- **Motivo:** sin tope, un mensaje perdido dejaba el carro bloqueado hasta salir del juego. El servidor sigue decidiendo: repetir la
+  petición no cobra ni repara dos veces, porque la segunda se mira contra el estado que dejó la primera.
+- **Coste si es un error:** cada regla está en un sitio: `TopToasts`, `SecondChanceButton`, `Announcement`, `HudPieces`, `Toast` y
+  `CartControls`. Ningún dato guardado ni nada del servidor.
+
+## D128 · Cada bestia conserva su hueco, y de lejos se mueve a medio ritmo
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T090. Precisa D99 y D104.
+
+- **Regla:** una bestia del corral se queda con su hueco mientras siga en él (`PenSpotRules`). Vender una vacía un hueco y no toca
+  los demás; la siguiente que llega ocupa el primero libre.
+- **Motivo:** antes, al vender una se corrían todas las de detrás: el servidor cambiaba hasta 29 piezas y el corral se paraba unos
+  10 s. Ya no hace falta la regla de D99 de acabar antes el tramo que llevaban.
+- **Regla:** a más de 30 studs de la cámara, una criatura se anima un fotograma sí y otro no, la mitad en cada uno. La que cambia
+  de sitio se mueve siempre en ese mismo fotograma, así que sus piezas no se separan.
+- **Regla:** entre 30 y 60 studs, un corral avanza uno de cada tres fotogramas, no uno de cada dos (D99): 0,13 studs por paso.
+- **Regla:** las posturas se calculan una vez por criatura y clip, en pasos de 1/60 s, y las comparten todas las de esa especie.
+- **Regla:** cuando hay más criaturas que el tope (40, o 12 en `Low`), se animan primero las que andan y luego las más cercanas.
+- **Motivo:** una bestia quieta sin animar apenas se nota; una que se desliza con las patas quietas, sí.
+- **Regla:** la moneda de arriba de una pila a más de 60 studs no gira.
+- **Lo que cuesta al jugador:** en un corral con huecos, las bestias no están juntas al principio. No se nota: pasean por todo el
+  corral.
+- **Coste si es un error:** `EveryFrameStuds` en `Config/CreatureView`, un número; el orden, `goingFirst` en `CreatureLevels`; el ritmo
+  del corral, `NearSeconds` en `Config/PenWalk`; los huecos, `PenSpotRules` y su llamada en `PenShow`. Ningún dato guardado.
+
+## D129 · La tienda, la colección y los ajustes dicen en qué están
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tres paneles más y precisa D75, D85 y D95.
+
+- **Regla:** mientras no llega la tienda hay tarjetas grises, como en el corral. Si todavía no se vende nada, la primera cinta dice
+  `Opening soon!` y cada botón, `Coming soon`.
+- **Motivo:** doce botones con `Loading…` y unas monedas calculadas sin datos parecían una tienda rota.
+- **Regla:** lo que ya se tiene (`Owned`, `Active`) va en gris con la marca, como una mejora al máximo. El verde apagado parecía una
+  compra que no funciona.
+- **Regla:** `Instant Repair` sin carro tiene candado y dice `Needs a cart`. El servidor lo sigue rechazando.
+- **Regla:** un pase que empieza a funcionar con el jugador dentro lo dice (`VIP is on!`), también si lo compró fuera de esta tienda. Los
+  que ya traía no se anuncian. Lo que se gasta al momento dice lo que hizo: `Your cart is good as new!`, `Your Calm is full!`.
+- **Regla:** los paquetes de monedas conservan la cifra entera, por D88: es lo que se paga. El premio de la colección y lo que gana una
+  bestia se acortan desde 10.000.
+- **Regla:** en la colección, `Catch 4 more` se puede pulsar y cierra el panel. No pone la flecha de `Let's go!`: la bestia
+  más cercana puede ser de otro bioma, o una que ya tiene. `Claim` lleva la moneda y `Go to Biomes`, el candado.
+- **Motivo:** el botón gris no decía qué hacer.
+- **Regla:** ningún texto cuenta las especies de memoria: `You found all 4!` sale de cuántas tiene el bioma.
+- **Regla:** con `Auto`, si el juego bajó solo a `Low`, el ajuste lo dice.
+- **Regla:** dos toques en 0,3 s son uno en toda la tienda, no en cada fila.
+- **Motivo:** jugado con teclado, el segundo `Enter` caía en la fila siguiente y pedía otra compra.
+- **Regla:** sin respuesta en 8 s, `Claim` y los botones de la tienda vuelven, con la pieza común (`Infra/Requests`). Repetir un premio es
+  la misma petición para el servidor, que lo paga una vez; repetir una compra pide otra ventana de Roblox, que siempre pregunta.
+- **Regla:** un rechazo que llega tarde no dice nada. Un premio pagado sí, una sola vez, y lo comprado también: llega por su propio aviso.
+- **Motivo:** lo que se cobró no se puede dar por fallido.
+- **Regla:** si el guardado que pide una acción falla, la acción sigue hecha: el fallo se cuenta (`save_failed`) y el guardado queda
+  pendiente para el siguiente hueco. No cambia el guardado confirmado de las compras de Roblox (D86).
+- **Motivo:** el jugador cobraba y leía que no se pudo.
+- **Coste si es un error:** los textos, `Copy/Panels` y `Copy/Collection`; el aviso del pase, `followPasses` en `ShopPanel`; el botón de la
+  colección, `LOOKS` en `CollectionFooter`; el guardado, `Persistence.saveNow`. Ningún dato guardado cambia de forma.

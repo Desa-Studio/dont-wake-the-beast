@@ -138,11 +138,11 @@ describe("Trip loose beast", function()
 		"a Common that wakes in the arms is loose for 10 s; another player catches it with a 1.5 s hold at Sleep 50 and delivers it (E05)",
 		function()
 			local a, beastId = loseIt(h, A)
-			local playerB, b = joinNear(B, a)
+			local _, b = joinNear(B, a)
 			expect(act(b, "CaptureStart", beastId).ok).toBe(true)
 			h.clock:advance(Config.LooseHoldSeconds)
 			expect({ act(b, "CaptureFinish", beastId).ok, meter(b) }).toEqual({ true, 50 })
-			ServerHarness.moveTo(h, playerB, deliveryOf(b))
+			h.ctx.Movement.teleport(b, CFrame.new(deliveryOf(b)))
 			ServerHarness.step(h, CYCLE_SECONDS)
 			expect({ stateOf(beastId), #h.ctx.Trip.cargoOf(a), penned() }).toEqual({
 				"Penned",

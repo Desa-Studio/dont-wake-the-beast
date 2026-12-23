@@ -1,6 +1,7 @@
 --!strict
 -- Toast: short messages that drop in at the top of the screen and leave on their own. A stack
--- is built once with all its rows; a message takes a free row, or the oldest one.
+-- is built once with all its rows; a message takes a free row, or the oldest one. One that already
+-- shows pops again and stays its whole time from then on, instead of piling up.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -26,9 +27,9 @@ export type Handle = {
 	read instance: Frame,
 	read show: (text: string, tone: Tone) -> (),
 	-- Where the messages go among what shares the top with them: how wide they are, how far from the
-	-- top the first one goes and how many show at once, up to the rows of the stack. The oldest that
-	-- no longer fit leave at once.
-	read setPlace: (width: number, top: number, count: number) -> (),
+	-- top the first one goes, how many show at once, up to the rows of the stack, and how far left of
+	-- the middle, 0 when absent. The oldest that no longer fit leave at once.
+	read setPlace: (width: number, top: number, count: number, shift: number?) -> (),
 	read destroy: () -> (),
 }
 
@@ -41,6 +42,8 @@ type Row = {
 	leave: Tween,
 	-- 0 while the row is free; otherwise the turn in which its message was shown.
 	turn: number,
+	-- What it says while it is taken, the tone first.
+	message: string,
 	timer: thread?,
 }
 
@@ -84,6 +87,7 @@ local function buildRow(stack: Frame, trove: Packages.Trove): Row
 			TweenService:Create(scale, TIMING.ToastOut, { Scale = TIMING.Toast.OutScale })
 		),
 		turn = 0,
+		message = "",
 	}
 end
 
@@ -133,8 +137,15 @@ local function oldest(rows: { Row }): (Row?, number)
 	return chosen, showing
 end
 
--- The row a new message takes where `count` show at once: a free one, or the oldest.
-local function pick(rows: { Row }, count: number): Row
+-- The row a new message takes where `count` show at once: the one that already says it, a free one or
+-- the oldest.
+local function pick(rows: { Row }, count: number, message: string): Row
+	for _, row in rows do
+		-- One that is leaving has no timer: it counts as gone.
+		if row.turn > 0 and row.timer and row.message == message then
+			return row
+		end
+	end
 	local old, showing = oldest(rows)
 	if old and showing >= count then
 		return old
@@ -175,6 +186,7 @@ end
 -- Writes the message number `turn` on `row` and drops it in.
 local function enter(row: Row, turn: number, text: string, tone: Tone)
 	row.turn = turn
+	row.message = tone .. text
 	row.fill.Color = COLORS.Toasts[tone]
 	Layers.write(row.text, text)
 	row.frame.LayoutOrder = turn
@@ -207,7 +219,7 @@ function Toast.new(parent: Instance, props: Props): Handle
 		if destroyed then
 			return
 		end
-		local row = pick(rows, limit)
+		local row = pick(rows, limit, tone .. text)
 		dismiss(row)
 		turn += 1
 		enter(row, turn, text, tone)
@@ -221,9 +233,11 @@ function Toast.new(parent: Instance, props: Props): Handle
 	handle = table.freeze({
 		instance = stack,
 		show = show,
-		setPlace = function(width: number, top: number, count: number)
+		setPlace = function(width: number, top: number, count: number, shift: number?)
 			limit = count
 			padding.PaddingTop = UDim.new(0, top)
+			-- The messages are in the middle of what the padding leaves.
+			padding.PaddingRight = UDim.new(0, 2 * (shift or 0))
 			resize(rows, width)
 			trim(rows, count)
 		end,

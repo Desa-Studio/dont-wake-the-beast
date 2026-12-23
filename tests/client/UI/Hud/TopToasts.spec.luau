@@ -1,12 +1,13 @@
 --!strict
--- Tests for TopToasts: the toasts share the top center with the offer of a Second Chance and the
--- hint of the tutorial, and cover neither.
+-- Tests for TopToasts: the toasts share the top center with the Sleep bars, the row of the cart, the
+-- offer of a Second Chance and the hints, and cover none.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -61,8 +62,10 @@ local function mount(size: Vector2): Frame
 	layer.Parent = stage
 	local offer = require(UI.Hud.SecondChanceButton).build(layer, ctx)
 	local hint = require(UI.Hud.TutorialHint).build(layer, ctx)
-	toasts = require(UI.Hud.TopToasts).build(layer, layer)
-	built = { offer, hint, toasts }
+	local calm = require(UI.Hud.CalmButton).build(layer, ctx)
+	local barrier = require(UI.Hud.BarrierHint).build(layer, ctx)
+	toasts = require(UI.Hud.TopToasts).build(layer, layer, ctx)
+	built = { offer, hint, calm, barrier, toasts }
 	task.wait()
 	return layer
 end
@@ -101,6 +104,30 @@ local function pieceOf(layer: Frame, name: string): GuiObject
 	assert(root and root:IsA("GuiObject") and root.Visible, `expected {name} on screen`)
 	local backing = root:FindFirstChild("Backing", true)
 	return if backing and backing:IsA("GuiObject") then backing else root
+end
+
+-- Whether `piece` is drawn: it and all it is in are visible.
+local function shows(piece: Instance): boolean
+	local current: Instance? = piece
+	while current and current:IsA("GuiObject") do
+		if not current.Visible then
+			return false
+		end
+		current = current.Parent
+	end
+	return true
+end
+
+-- The bars and the buttons that show on `layer`.
+local function targetsOf(layer: Frame): { GuiObject }
+	local found: { GuiObject } = {}
+	for _, piece in layer:GetDescendants() do
+		local isTarget = piece.Name == "ProgressBar" or piece:IsA("GuiButton")
+		if isTarget and piece:IsA("GuiObject") and shows(piece) then
+			table.insert(found, piece)
+		end
+	end
+	return found
 end
 
 -- Whether any toast touches `piece`, once each has sprung in.
@@ -142,28 +169,63 @@ describe("TopToasts with an offer", function()
 		end
 	end, 60000)
 
-	it(
-		"shows only the last message over it on a phone, and all of them under it elsewhere",
-		function()
-			openWindow()
-			mount(PHONES[1])
-			say(3)
-			local shown = rows()
-			expect(count(shown)).toBe(1)
-			expect(shown["Message 3"]).never.toBeNil()
+	it("shows all of them under it where there is room", function()
+		openWindow()
+		mount(BIGGER[1])
+		say(3)
 
-			mount(BIGGER[1])
+		expect(count(rows())).toBe(3)
+	end)
+end)
+
+-- What the toasts cover of the bars and buttons of a HUD of each of `sizes`, with each of `loads` beasts.
+local function coveredOn(sizes: { Vector2 }, loads: { number }): string
+	local wrong = {}
+	for _, beasts in loads do
+		ShopSteps.carry(harness, beasts)
+		for _, size in sizes do
+			local layer = mount(size)
+			table.insert(built, require(UI.Hud.SleepBar).build(layer, ctx))
+			table.insert(built, require(UI.Hud.CartHud).build(layer, ctx))
+			table.insert(built, require(UI.Hud.PanelButtons).build(layer, ctx))
+			table.insert(built, require(UI.Hud.CaptureButton).build(layer, ctx))
 			say(3)
-			expect(count(rows())).toBe(3)
+			for _, piece in targetsOf(layer) do
+				if touches(piece) then
+					table.insert(wrong, `{size} {beasts} {piece:GetFullName()}`)
+				end
+			end
 		end
-	)
+	end
+	return table.concat(wrong, " | ")
+end
 
-	it("keeps the last message when an offer comes up under three", function()
+describe("TopToasts with cargo", function()
+	it("never covers a Sleep bar, the cage, a broken cart nor a button, at any size", function()
+		-- At home the button of the cart shows, and with a Calm in progress its button has a bar.
+		harness.ownPosition = Steps.home
+		ShopSteps.pushRaw(harness, { plot = 1, calm = { endsAt = 1002 }, calmCharges = 2 })
+
+		expect(coveredOn(PHONES, { 0, 1, 2, 6 })).toBe("")
+		expect(shows(assert(stage:FindFirstChild("CartButton", true), "no cart button"))).toBe(true)
+		expect(coveredOn(BIGGER, { 0, 1, 2, 6 })).toBe("")
+	end, 60000)
+
+	it("never covers the hint of a barrier on a phone", function()
+		harness.ownPosition = Steps.barrier
+		ShopSteps.pushRaw(harness, { plot = 1, biomes = { "Meadow" }, calmCharges = 2 })
+
+		expect(coveredOn(PHONES, { 1, 2, 6 })).toBe("")
+		expect(shows(assert(stage:FindFirstChild("HintButton", true), "no hint"))).toBe(true)
+	end, 60000)
+
+	it("keeps the last message where a phone has room for one", function()
 		mount(PHONES[1])
 		say(3)
-		expect(count(rows())).toBe(3)
+		-- As many as end over Calm.
+		expect(count(rows())).toBe(2)
 
-		openWindow()
+		ShopSteps.carry(harness, 6)
 		task.wait()
 
 		expect(count(rows())).toBe(1)

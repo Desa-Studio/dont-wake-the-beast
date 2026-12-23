@@ -1,6 +1,6 @@
 --!strict
--- Tests for a herd of PenView after a sale: the beasts that stay keep their drawings and walk on from
--- where they are to the places of their new slots (decision D99).
+-- Tests for a herd of PenView after a sale: the beasts that stay keep their drawings, their slots and the
+-- stroll they were on (decisions D99 and D128).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -31,30 +31,6 @@ end)
 afterEach(function()
 	ClientHarness.destroy(harness)
 end)
-
--- How far from where it set off each beast that sets off within `seconds` stops, in studs.
-local function strolls(seconds: number): { number }
-	local found: { number } = {}
-	local rested: PenHarness.Places = {}
-	local setOff: PenHarness.Places = {}
-	for _ = 1, seconds / FRAME do
-		local before = PenHarness.places(harness)
-		ClientHarness.advance(harness, FRAME)
-		for drawing, at in before do
-			local turned = drawing:GetPivot().LookVector:Angle(at.LookVector) > 1e-4
-			local from = setOff[drawing]
-			if turned or gone(drawing, at) > 1e-4 then
-				setOff[drawing] = from or rested[drawing]
-			else
-				rested[drawing], setOff[drawing] = at, nil
-				if from then
-					table.insert(found, gone(drawing, from))
-				end
-			end
-		end
-	end
-	return found
-end
 
 -- How far the drawing nearest to where the rules put the beast of `slot` now is, and that drawing.
 local function nearestTo(slot: number): (number, Model)
@@ -118,23 +94,26 @@ describe("Herd after a sale", function()
 	end)
 end)
 
-describe("Herd in its new slots", function()
-	it("sets off no beast just to come back, and takes each to its new place", function()
+describe("Herd in its slots", function()
+	it("goes on with its stroll as if nothing had been sold", function()
 		local beasts = mixed(10)
 		local model = PenHarness.open(harness, OWN, beasts)
 		PenHarness.show(model, 1, without(beasts, 3))
 		ClientHarness.check(harness)
 
-		local shortest, count = math.huge, 0
-		for _, studs in strolls(PenWalk.LegSeconds + 1) do
-			shortest, count = math.min(shortest, studs), count + 1
+		local worst, walked = 0, 0
+		for _ = 1, PenWalk.LegSeconds + 1 do
+			for _ = 1, 1 / FRAME do
+				ClientHarness.advance(harness, FRAME)
+			end
+			walked += PenHarness.moving(harness)
+			for slot = 1, 10 do
+				worst = math.max(worst, if slot == 3 then 0 else (nearestTo(slot)))
+			end
 		end
 
-		expect(count).toBeGreaterThan(0)
-		expect(shortest).toBeGreaterThan(1.5)
-		for slot = 1, 9 do
-			expect((nearestTo(slot))).toBeLessThan(0.1)
-		end
+		expect(walked).toBeGreaterThan(0)
+		expect(worst).toBeLessThan(0.3)
 	end)
 
 	it("takes away the beast that was sold and no other like it", function()

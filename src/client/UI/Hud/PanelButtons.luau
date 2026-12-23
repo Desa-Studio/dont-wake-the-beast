@@ -12,11 +12,14 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
+local Refusal = require(script.Parent.Parent.Refusal)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
+local IndexNews = require(script.Parent.IndexNews)
 local PanelMarks = require(script.Parent.PanelMarks)
 
 type ClientContext = ClientContext.ClientContext
@@ -27,10 +30,6 @@ local BUTTON_SIZE = Theme.Sizes.Buttons[STYLE].Size
 local TILE_SIZE = Theme.Sizes.ButtonTile.Size
 local PLACE = Theme.Panels.Buttons
 local TILE_COLUMNS = 2
--- What the player reads when the server refuses, by who asked and the code of the refusal.
-local REFUSALS = Copy.Refusals
--- Any other refusal of a biome: its button was waiting, so it never goes back without a word.
-local BIOME_FAILED = "That didn't work. Try again."
 
 -- Each button, top to bottom: its name, label, icon, theme and the panel it opens. `on` is where it
 -- shows: everywhere when absent.
@@ -44,17 +43,17 @@ type Spec = {
 }
 
 local BUTTONS: { Spec } = {
-	{ name = "PenButton", text = "Pen", icon = "Paw", theme = "blue", panel = "Pen" },
+	{ name = "PenButton", text = Copy.Hud.Panels.Pen, icon = "Paw", theme = "blue", panel = "Pen" },
 	{
 		name = "UpgradesButton",
-		text = "Upgrades",
+		text = Copy.Hud.Panels.Upgrades,
 		icon = "Upgrades",
 		theme = "green",
 		panel = "Upgrades",
 	},
 	{
 		name = "RebirthButton",
-		text = "Rebirth",
+		text = Copy.Hud.Panels.Rebirth,
 		icon = "Rebirth",
 		theme = "orange",
 		panel = "Rebirth",
@@ -91,14 +90,6 @@ table.freeze(INSIDE_MORE)
 
 local PanelButtons = {}
 
--- Tells the player why the server refused, as a bad toast, when `texts` has words for `code`.
-local function explain(texts: { [string]: string }, code: string)
-	local text = texts[code]
-	if text then
-		Toast.show(text, "bad")
-	end
-end
-
 -- Shows or hides the mark that says `panel` has something new, on its button and on More if it is
 -- inside.
 PanelButtons.setMark = PanelMarks.set
@@ -133,19 +124,19 @@ end
 -- Tells the player why the server refused what these panels and the cart ask for, and that a biome
 -- they bought is open.
 local function explainRefusals(ctx: ClientContext, trove: Packages.Trove)
-	local function follow(refused: Packages.Signal<string>, texts: { [string]: string })
+	-- `group` is the one of Copy.Refusals: every refusal says something, or a button would go back in
+	-- silence.
+	local function follow(refused: Packages.Signal<string>, group: string)
 		trove:Connect(refused, function(code: string)
-			explain(texts, code)
+			Toast.show(Refusal.text(group, code), "bad")
 		end)
 	end
-	follow(ctx.EconomyControls.Refused, REFUSALS.Economy)
-	follow(ctx.ProgressControls.Refused, REFUSALS.Progress)
-	follow(ctx.CartControls.Refused, REFUSALS.Cart)
-	trove:Connect(ctx.BiomeControls.Refused, function(code: string)
-		Toast.show(REFUSALS.Biomes[code] or BIOME_FAILED, "bad")
-	end)
+	follow(ctx.EconomyControls.Refused, "Economy")
+	follow(ctx.ProgressControls.Refused, "Progress")
+	follow(ctx.CartControls.Refused, "Cart")
+	follow(ctx.BiomeControls.Refused, "Biomes")
 	trove:Connect(ctx.BiomeControls.Bought, function(biome: string)
-		Toast.show(`{biome} is open! Walk right in!`, "good")
+		Toast.show(string.format(Copy.Hud.BiomeOpen, biome), "good")
 	end)
 end
 
@@ -172,9 +163,13 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 			panels = INSIDE_MORE
 		end
 		PanelMarks.attach(button.instance, panels, trove)
+		-- The gamepad has no button for each panel: it enters the menu at the first of them.
+		local other: ClientContext.InterfaceAction? = if #buttons == 0 then "Menu" else nil
+		Layers.own(trove, KeyHint.new(button.instance, ctx, spec.panel, other))
 		table.insert(buttons, button)
 	end
 	explainRefusals(ctx, trove)
+	IndexNews.follow(ctx, trove)
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		arrange(root, buttons, compact)
 	end)

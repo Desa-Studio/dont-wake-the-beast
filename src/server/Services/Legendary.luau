@@ -66,9 +66,11 @@ function Legendary.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, publish)
 	connections:Connect(ctx.Trip.BeastLoaded, onLoaded)
 	connections:Connect(ctx.deps.frame, function()
+		debug.profilebegin("Legendary")
 		if ctx.deps.clock() >= nextAt then
 			Legendary.spawnNow()
 		end
+		debug.profileend()
 	end)
 end
 

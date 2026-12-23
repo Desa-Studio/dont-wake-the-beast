@@ -13,6 +13,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+local WeightSteps = require(ReplicatedStorage.Tests.client.UI.World.WeightSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -23,8 +24,7 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local Theme = require(UI.Theme)
--- 340 studs behind the delivery zone of plot 1, whose center is at x = -161, z = 25, and far from
--- the beasts the game's own server puts in Meadow.
+-- 340 studs behind the delivery zone of plot 1, whose center is at x = -161, z = 25.
 local FROM_PLOT_1 = Vector3.new(-161, 3, 25 + 340)
 
 local harness: ClientHarness.Harness
@@ -57,39 +57,8 @@ local function sleeper(species: string, x: number): Model
 	return model
 end
 
-local function billboards(): { BillboardGui }
-	local folder = stage:FindFirstChild("WeightMarks")
-	local found = {}
-	for _, child in if folder then folder:GetChildren() else {} do
-		if child:IsA("BillboardGui") then
-			table.insert(found, child)
-		end
-	end
-	return found
-end
-
--- The name of the one icon a mark shows, or nil.
-local function iconOf(mark: BillboardGui): string?
-	local icons = mark:FindFirstChild("Icons", true)
-	for _, icon in if icons then icons:GetChildren() else {} do
-		if icon:IsA("GuiObject") and icon.Visible then
-			return icon.Name
-		end
-	end
-	return nil
-end
-
--- What each shown mark says and which icon it shows, by the species of the beast it is over.
 local function marks(): { [string]: string }
-	local found = {}
-	for _, mark in billboards() do
-		local model = mark.Adornee and mark.Adornee.Parent
-		local text = mark:FindFirstChild("Text", true)
-		if mark.Enabled and model and text and text:IsA("TextLabel") then
-			found[tostring(model:GetAttribute("Species"))] = `{text.Text}/{iconOf(mark)}`
-		end
-	end
-	return found
+	return WeightSteps.marks(stage)
 end
 
 describe("WeightIndicator marks", function()
@@ -124,7 +93,7 @@ end)
 describe("WeightIndicator over the beast", function()
 	-- How high over the middle of the server's body the mark of `model` is.
 	local function liftOf(model: Model): number
-		for _, mark in billboards() do
+		for _, mark in WeightSteps.billboards(stage) do
 			if mark.Enabled and mark.Adornee == model.PrimaryPart then
 				return mark.StudsOffset.Y
 			end
@@ -150,11 +119,100 @@ describe("WeightIndicator over the beast", function()
 	end)
 end)
 
+describe("WeightIndicator and the size", function()
+	it("marks a large beast by its own weight", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		-- As far from plot 4 as the band of Snorehorn, but to the side.
+		local home = WorldLayout.plot(4).delivery.center
+		local spot = Vector3.new(home.x + 366, 3, home.z)
+		harness.here, harness.ownPosition = spot, spot
+		listener({ values = { plot = 4, speed = 150 }, cleared = {} })
+		local model = sleeper("meadow_rare", 0)
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ meadow_rare = "Easy/Reach" })
+
+		model:SetAttribute("Size", "Large")
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ meadow_rare = "Risky/Tight" })
+	end)
+end)
+
+-- Has each beast drawn at (`x` of its place) px across the screen for each stud.
+local function project(pxPerStud: number)
+	harness.toScreen = function(point: Vector3): Vector2?
+		return Vector2.new((point.X - harness.here.X) * pxPerStud, 100)
+	end
+end
+
+describe("WeightIndicator on the screen", function()
+	it("leaves out the marks that would cover a nearer one, and shows those that fit", function()
+		project(20)
+		sleeper("meadow_common", 0)
+		sleeper("meadow_rare", 5)
+		sleeper("meadow_epic", 12)
+		ClientHarness.check(harness)
+
+		-- 100 px apart they would overlap; 240 px apart they do not.
+		expect(marks()).toEqual({ meadow_common = "Easy/Reach", meadow_epic = "Too heavy/Heavy" })
+	end)
+
+	it("keeps the mark that shows until the other beast is clearly nearer", function()
+		project(20)
+		sleeper("meadow_common", 0)
+		sleeper("meadow_rare", 5)
+		local start = harness.here
+		local function shownAt(studs: number): string
+			harness.ownPosition = start + Vector3.new(studs, 0, 0)
+			ClientHarness.check(harness)
+			local names = {}
+			for name in marks() do
+				table.insert(names, name)
+			end
+			return table.concat(names, " ")
+		end
+
+		expect(shownAt(1)).toBe("meadow_common")
+		-- Half a stud past the middle, back and forth: no change.
+		expect(shownAt(3)).toBe("meadow_common")
+		expect(shownAt(4)).toBe("meadow_rare")
+		expect(shownAt(2)).toBe("meadow_rare")
+		expect(shownAt(1)).toBe("meadow_common")
+	end)
+end)
+
+describe("WeightIndicator and the camera", function()
+	it("shows no mark over a beast behind the camera", function()
+		harness.toScreen = function(_point: Vector3): Vector2?
+			return nil
+		end
+		sleeper("meadow_common", 0)
+		ClientHarness.check(harness)
+
+		expect(marks()).toEqual({})
+	end)
+
+	it("is smaller on a phone, with letters a child still reads", function()
+		screen.destroy()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		screen = require(UI.World.WeightIndicator).build(layer, ctx)
+		sleeper("meadow_common", 0)
+		ClientHarness.check(harness)
+
+		local mark = WeightSteps.billboards(stage)[1]
+		local full = Theme.Sizes.WeightMark
+		local scale = mark.Size.X.Offset / full.Size.X
+		expect(mark.Size.X.Offset).toBeLessThanOrEqual(120)
+		expect(full.Text * scale).toBeGreaterThanOrEqual(12)
+	end)
+end)
+
 describe("WeightIndicator and the Speed", function()
 	it("recomputes a mark when the Speed changes (E13)", function()
 		local listener = assert(harness.stateListener, "expected ClientState to be listening")
 		-- 439.6 studs from the delivery zone of plot 4, as from the band of Thundernap, but to the
-		-- side, far from the beasts the game's own server puts in Meadow.
+		-- side.
 		local home = WorldLayout.plot(4).delivery.center
 		local spot = Vector3.new(home.x + 439.6, 3, home.z)
 		harness.here, harness.ownPosition = spot, spot
@@ -196,14 +254,14 @@ describe("WeightIndicator upkeep", function()
 		local first = sleeper("meadow_common", 0)
 		sleeper("meadow_rare", 5)
 		ClientHarness.check(harness)
-		local made = #billboards()
+		local made = #WeightSteps.billboards(stage)
 
 		first:Destroy()
 		sleeper("meadow_epic", -5)
 		ClientHarness.check(harness)
 
 		expect(made).toBe(2)
-		expect(#billboards()).toBe(made)
+		expect(#WeightSteps.billboards(stage)).toBe(made)
 	end)
 end)
 

@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
 
@@ -16,9 +17,11 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local CARRIER = 8000000002
--- FakeSleeper is 1 stud tall asleep, which fits, and 2 standing, which does not.
+-- FakeSleeper is 1 stud tall asleep, which fits even large, and 2 standing, which does not.
 local ROOM = Vector3.new(4, 1.5, 4)
-local STANDING = ROOM.Y / FakeSleeper.FarStandSize.Y
+-- The room is that of a large one; the others are drawn as much smaller as they are.
+local STANDING_LARGE = ROOM.Y / FakeSleeper.FarStandSize.Y
+local STANDING = STANDING_LARGE / CreatureView.Sizes.Large
 
 local harness: ClientHarness.Harness
 
@@ -75,12 +78,13 @@ local function become(model: Model, mood: string)
 	harness.frame:Fire(1 / 60)
 end
 
--- Expects `drawing` to be as big as the room lets it stand, on `floor` and in the middle of it.
-local function expectStanding(drawing: Model, floor: Vector3)
-	expect(drawing:GetScale()).toBeCloseTo(STANDING, 4)
+-- Expects `drawing` to stand at `scale`, on `floor` and in the middle of it.
+local function expectStanding(drawing: Model, floor: Vector3, scale: number)
+	expect(drawing:GetScale()).toBeCloseTo(scale, 4)
+	local height = FakeSleeper.FarStandSize.Y * scale
 	-- The mesh of the whole creature standing says where its middle is, even while it is hidden.
 	local middle = (drawing:FindFirstChild("FarStand") :: BasePart).Position
-	expect((middle - floor - Vector3.new(0, ROOM.Y / 2, 0)).Magnitude < 0.01).toBe(true)
+	expect((middle - floor - Vector3.new(0, height / 2, 0)).Magnitude < 0.01).toBe(true)
 end
 
 describe("Carry drawing of a creature awake in a cart", function()
@@ -90,7 +94,7 @@ describe("Carry drawing of a creature awake in a cart", function()
 		expect(drawing:GetScale()).toBeCloseTo(1, 4)
 
 		become(model, "Awake")
-		expectStanding(drawing, floor)
+		expectStanding(drawing, floor, STANDING)
 
 		become(model, "Asleep")
 		expect(drawing:GetScale()).toBeCloseTo(1, 4)
@@ -101,14 +105,14 @@ describe("Carry drawing of a creature awake in a cart", function()
 		local _, drawing = seated("Awake")
 		harness.frame:Fire(1 / 60)
 
-		expectStanding(drawing, floor)
+		expectStanding(drawing, floor, STANDING)
 	end)
 
-	it("fits a large one that is awake: it stands in the same room, no bigger", function()
+	it("fits a large one that is awake: it takes the whole room", function()
 		local floor = seat()
 		local model, drawing = seated("Awake", "Large")
 		harness.frame:Fire(1 / 60)
-		expectStanding(drawing, floor)
+		expectStanding(drawing, floor, STANDING_LARGE)
 
 		-- Asleep it is 1.25 studs tall, which fits.
 		become(model, "Asleep")

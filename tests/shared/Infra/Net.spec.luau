@@ -4,22 +4,25 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
 local StateKeys = require(ReplicatedStorage.Shared.Infra.StateKeys)
+local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
+local jest = JestGlobals.jest
 
 -- The remotes live under the module itself, next to Actions and Schema.
 local HOME: Instance = ReplicatedStorage.Shared.Infra.Net
 
--- What was under the module before the test: the place under test may have booted its own Main.
+-- What was under the module before the test, Actions and Schema among it: not what the test added.
 local before: { Instance }
+-- Reason: required after `jest.resetModules`, because the module keeps the remotes it created.
+local Net: any
 
 -- Returns what the test added under the module.
 local function created(): { Instance }
@@ -34,6 +37,8 @@ end
 
 beforeEach(function()
 	before = HOME:GetChildren()
+	jest.resetModules()
+	Net = require(ReplicatedStorage.Shared.Infra.Net)
 end)
 
 afterEach(function()
@@ -65,6 +70,30 @@ describe("Net", function()
 		expect(type(transport.invokeAction)).toBe("function")
 		expect(type(transport.onState)).toBe("function")
 		expect(type(transport.onNotice)).toBe("function")
+	end)
+
+	it("gives the same server transport when it is asked twice", function()
+		local first = Net.server()
+
+		local second = Net.server()
+
+		expect(second).toBe(first)
+		-- A second set would leave the clients on remotes that nobody answers.
+		expect(#created()).toBe(3)
+	end)
+
+	it("survives a client that sends no table", function()
+		local h = ServerHarness.boot({ modules = { "PlayerSession", "NetRouter" } })
+		local player = h.players:join(8000000001)
+		local answer = assert(h.answer, "expected the router on the transport")
+
+		-- Reason: whatever a client may put in place of the arguments.
+		for _, args in { "text", 7, true, 0 / 0, Vector3.zero } :: { any } do
+			expect(answer(player, "Ping", args, nil)).toEqual({ ok = false, code = "bad_request" })
+		end
+		expect(answer(player, "Ping", nil, nil)).toEqual({ ok = false, code = "bad_request" })
+		expect(answer(player, nil, nil, nil)).toEqual({ ok = false, code = "bad_request" })
+		ServerHarness.destroy(h)
 	end)
 end)
 

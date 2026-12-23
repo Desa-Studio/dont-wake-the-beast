@@ -107,7 +107,7 @@ local BUTTONS: { [string]: ButtonShape } = {
 frozen(BUTTONS)
 
 local TEXT_SIZES: { [string]: TextSize } = {
-	small = frozen({ Height = 22, Size = 16, Stroke = 2 }),
+	small = frozen({ Height = 24, Size = 18, Stroke = 2.2 }),
 	body = frozen({ Height = 30, Size = 22, Stroke = 2.6 }),
 	title = frozen({ Height = 60, Size = 50, Stroke = 4 }),
 }
@@ -147,13 +147,14 @@ local Sizes = frozen({
 	ButtonText = frozen({ Start = 1.05, Height = 0.62, Padding = 9, DisabledFade = 0.45 }),
 	Text = TEXT_SIZES,
 	-- `Size` is the largest a window takes; `Margin` keeps it, and the sticker that overflows its
-	-- corner, inside a layer that is smaller.
+	-- corner, inside a layer that is smaller. On a big screen, where the layers stop growing at MaxScale,
+	-- a window goes on, up to `MaxGrowth` times, so that it is read from where a PC or a TV is watched.
 	Window = frozen({
 		Size = Vector2.new(640, 470),
 		Margin = 16,
 		Header = 78,
 		Corner = 4,
-		BodyFade = 0.5,
+		MaxGrowth = 2,
 	}),
 	WindowLine = frozen({ Stroke = 1.5, Fade = 0.62, Rise = 21 }),
 	WindowIcon = frozen({ Size = 96, Tilt = -10, Overflow = 14 }),
@@ -165,7 +166,14 @@ local Sizes = frozen({
 	BarGloss = frozen({ Height = 0.28, Inset = 3, Fade = 0.55 }),
 	BarPulse = frozen({ Stroke = 2, Fade = 0.35 }),
 	Slot = frozen({ Size = 80, Stroke = 3, Line = 1.4, LineFade = 0.15, Inset = 8, Fade = 0.35 }),
-	SlotContent = frozen({ Icon = 0.62, Lift = 0.06, Tint = 0.6, Rays = 1.6, RaysFade = 0.45 }),
+	SlotContent = frozen({
+		Icon = 0.62,
+		Lift = 0.06,
+		Tint = 0.6,
+		Rays = 1.6,
+		RaysFade = 0.45,
+		Tag = Vector2.new(0.2, 0.82),
+	}),
 	SlotQuantity = frozen({ Width = 44, Height = 20, Inset = 6, Size = 15, Stroke = 2.4 }),
 	IconTile = frozen({ Corner = 0.22, Stroke = 2, Letter = 0.6 }),
 	Toast = frozen({ Size = Vector2.new(360, 52), Rows = 3, Gap = 8, Top = 16, ZIndex = 100 }),
@@ -182,8 +190,19 @@ local Sizes = frozen({
 	-- icon as a tilted sticker at the left.
 	-- From `PairFrom` beasts on, which only a cart holds, the rows go in two columns of smaller ones.
 	SleepBar = frozen({ Top = 12, Icon = 44, Gap = 6, Tilt = -8, PairFrom = 3, PairIcon = 36 }),
-	-- The mark over a sleeping beast: a pill of `Size` px with the icon at its left, floating
-	-- `Lift` studs over the beast's body; a beast too heavy pulses.
+	-- A sticker with one word, such as the size of a beast.
+	Tag = frozen({
+		Size = Vector2.new(58, 26),
+		Corner = 6,
+		Stroke = 2,
+		Tilt = -8,
+		Text = 17,
+		TextStroke = 2,
+	}),
+	-- The mark over a sleeping beast: a pill of `Size` real px, `Compact` times that on a phone, with
+	-- the icon at its left, floating `Lift` studs over the beast's body; a beast too heavy pulses. Two
+	-- marks stay `Gap` px apart, or only the one of the nearer beast shows: the one that showed counts as
+	-- `KeepStuds` nearer.
 	WeightMark = frozen({
 		Size = Vector2.new(170, 48),
 		Lift = 7,
@@ -194,6 +213,9 @@ local Sizes = frozen({
 		TextStroke = 2.6,
 		Padding = 6,
 		Tilt = -8,
+		Compact = 0.6,
+		Gap = 6,
+		KeepStuds = 2,
 	}),
 })
 
@@ -246,14 +268,42 @@ local Panels = frozen({
 	-- Inside a window: the space around the content, and between rows and cards.
 	Padding = 12,
 	Gap = 8,
-	-- One beast of the pen: its slot over its name, in up to two lines, and what it makes.
-	Card = Vector2.new(120, 148),
+	-- One beast of the pen: its slot over its name, in up to two lines, and what it makes. As wide as
+	-- "Tiny Crystal Meadow Snoozer" needs to be read on a phone; three never fitted in a row.
+	Card = Vector2.new(144, 152),
 	-- The column of the pen panel with the count, the chosen beast and the sale.
 	Detail = 220,
-	-- One row of the upgrades panel and the badge over its icon.
-	Row = frozen({ Height = 72, Icon = 60, Badge = 28, Info = 0.5, Button = Vector2.new(190, 52) }),
+	-- One row of the upgrades panel: the room of its level at the right of the name, and its button, with
+	-- `Note` px under it for what is missing.
+	Row = frozen({
+		Height = 84,
+		Icon = 60,
+		Level = 82,
+		Button = Vector2.new(176, 52),
+		Note = 24,
+	}),
 	-- What a list of the full pen prompt holds per beast.
-	Choice = frozen({ Height = 64, Button = Vector2.new(200, 52), Tag = 70 }),
+	Choice = frozen({ Height = 66, Button = Vector2.new(170, 52), Tag = 58, Gem = 22 }),
+	-- The gem of a mutation over a corner of its beast.
+	Gem = 30,
+	-- What a panel with nothing to show says in its place: a drawing over turning rays, a sentence and
+	-- the button that fills it.
+	Poster = frozen({
+		Drawing = 104,
+		Icon = 88,
+		Rays = 1.7,
+		RaysFade = 0.55,
+		Title = 44,
+		Button = Vector2.new(190, 56),
+	}),
+	-- The gray cards of a panel that waits for the server, and the seconds until it says so.
+	Waiting = frozen({
+		Width = 600,
+		SlowSeconds = 10,
+		Pen = frozen({ Count = 4, Size = Vector2.new(140, 200) }),
+		Upgrades = frozen({ Count = 3, Size = Vector2.new(600, 68) }),
+		Rebirth = frozen({ Count = 2, Size = Vector2.new(294, 200) }),
+	}),
 })
 
 -- R001-T055: the progress HUD and the rebirth panel. Pixels on the reference screen.
@@ -267,9 +317,20 @@ local Progress = frozen({
 	PromptBottom = 140,
 	-- How often the prompt and the drink look again at where the character stands.
 	CheckSeconds = 0.25,
-	-- The rebirth panel: the share of the body the requirements take, the height of a bar, of a
-	-- reward row and of the button, and the side of a reward's icon.
-	Rebirth = frozen({ Split = 0.55, Bar = 34, Row = 40, Icon = 36, Button = Vector2.new(220, 56) }),
+	-- The rebirth panel: the two bars at the top, what goes and what stays under them, and at the bottom,
+	-- always in sight, the reward beside the button. `Treadmill` is the share of the reward's line that
+	-- the treadmill takes. The lines of the two lists are lower on a phone, where all of them must fit.
+	Rebirth = frozen({
+		Bar = 34,
+		Bottom = 64,
+		Button = Vector2.new(230, 56),
+		Icon = 32,
+		Treadmill = 0.66,
+		Check = 30,
+		Badge = 26,
+		Wide = frozen({ Heading = 44, Line = 34 }),
+		Compact = frozen({ Heading = 32, Line = 24 }),
+	}),
 })
 
 local Fonts = frozen({

@@ -178,9 +178,10 @@ local function followPlayer(connections: Packages.Trove)
 			mixer.play(name)
 		end
 	end)
+	on(connections, ctx.Carry.CaptureRefused, "Refused")
 	for _, refused in
 		{
-			ctx.Carry.CaptureRefused,
+			ctx.TripControls.CalmRefused,
 			ctx.EconomyControls.Refused,
 			ctx.ProgressControls.Refused,
 			ctx.CartControls.Refused,

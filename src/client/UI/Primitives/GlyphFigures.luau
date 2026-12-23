@@ -71,6 +71,18 @@ local function coin(x: number, y: number, size: number): (Shape, Shape, Shape)
 		patch({ x, y, face, face }, 0.5)
 end
 
+-- A light of four points, `size` wide.
+local function twinkle(x: number, y: number, size: number): { Shape }
+	local thin, middle = size * 0.2, size * 0.4
+	return {
+		light({ x, y, thin, size }, 0.5),
+		light({ x, y, size, thin }, 0.5),
+		light({ x, y, middle, middle }, 0.12, 45),
+		patch({ x, y, thin * 0.9, middle * 1.4 }, 0.5),
+		patch({ x, y, middle * 1.4, thin * 0.9 }, 0.5),
+	}
+end
+
 -- What a step of the Speed ladder multiplies by, over a dash per step climbed.
 local function ladder(step: number, text: string): { Shape }
 	local shapes = { letters("light", { 0.5, 0.36, 1.1, 0.8 }, text) }
@@ -202,6 +214,29 @@ local FIGURES: { [string]: { Shape } } = {
 		light({ 0.5, 0.5, 0.66, 0.66 }, 0.5),
 		ink({ 0.5, 0.5, 0.28, 0.28 }, 0.5),
 	},
+	-- A speaker and two waves.
+	Sound = {
+		light({ 0.38, 0.33, 0.36, 0.15 }, 0.2, -36),
+		light({ 0.38, 0.67, 0.36, 0.15 }, 0.2, 36),
+		light({ 0.5, 0.5, 0.14, 0.72 }, 0.3),
+		light({ 0.2, 0.5, 0.28, 0.34 }, 0.2),
+		patch({ 0.36, 0.5, 0.26, 0.27 }),
+		light({ 0.72, 0.5, 0.1, 0.36 }, 0.5),
+		light({ 0.9, 0.5, 0.1, 0.62 }, 0.5),
+	},
+	-- Two notes under one beam.
+	Music = {
+		light({ 0.37, 0.48, 0.1, 0.62 }, 0.2),
+		light({ 0.8, 0.4, 0.1, 0.62 }, 0.2),
+		light({ 0.585, 0.17, 0.53, 0.19 }, 0.2, -11),
+		light({ 0.25, 0.77, 0.34, 0.26 }, 0.5, -14),
+		light({ 0.68, 0.69, 0.34, 0.26 }, 0.5, -14),
+	},
+	-- A big twinkle and two small ones.
+	Sparkles = over(
+		over(twinkle(0.4, 0.56, 0.84), table.unpack(twinkle(0.83, 0.2, 0.36))),
+		table.unpack(twinkle(0.86, 0.83, 0.28))
+	),
 	-- Four tiles, the last one round.
 	More = {
 		light({ 0.28, 0.28, 0.38, 0.38 }, 0.2),

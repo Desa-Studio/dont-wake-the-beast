@@ -1,7 +1,6 @@
 --!strict
 -- Tests for BiomeView when something gets to the client late: the parts of the server, a mesh, or what
 -- grows where a beast already lies.
-local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -25,12 +24,6 @@ local harness: ClientHarness.Harness
 
 beforeEach(function()
 	jest.resetModules()
-	-- The place of the tests also runs the game: its own map and its beasts are not those these tests lay.
-	for _, tag in { "Biome", "Beast" } do
-		for _, model in CollectionService:GetTagged(tag) do
-			CollectionService:RemoveTag(model, tag)
-		end
-	end
 	harness = ClientHarness.new()
 	harness.mapPieces = MapPieces
 	-- Without a player nothing is too far to be drawn.

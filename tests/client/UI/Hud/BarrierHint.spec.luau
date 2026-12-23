@@ -19,7 +19,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
-local HINT = "Unlock Swamp for 40,000 coins"
+local HINT = "Unlock Swamp: 40,000"
+local PRICE = 40000
 -- More than the HUD waits between two looks at where the character stands.
 local LOOK = 0.3
 
@@ -55,6 +56,11 @@ local function stand(position: Vector3)
 	ClientHarness.advance(harness, LOOK)
 end
 
+local function has(coins: number, biomes: { string }?)
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = { coins = coins, biomes = biomes or { "Meadow" } }, cleared = {} })
+end
+
 local function isShown(): boolean
 	local root = screen.instance
 	return root:IsA("GuiObject") and root.Visible and Probe.shows(root, HINT)
@@ -62,6 +68,7 @@ end
 
 describe("BarrierHint", function()
 	it("shows the price of a closed biome near its gate and nothing once open", function()
+		has(PRICE)
 		stand(shortOfSwamp(60))
 		local far = isShown()
 		stand(shortOfSwamp(20))
@@ -99,6 +106,7 @@ describe("BarrierHint", function()
 
 	it("lets go of its pulse when the screen closes", function()
 		local Motion = require(UI.Motion)
+		has(PRICE)
 		stand(shortOfSwamp(20))
 		local pulsing = Motion.activeCount()
 
@@ -106,5 +114,30 @@ describe("BarrierHint", function()
 
 		expect(pulsing).toBe(1)
 		expect(Motion.activeCount()).toBe(0)
+	end)
+end)
+
+describe("BarrierHint of a biome the player cannot open yet", function()
+	it("says how many coins are missing, and pulses only once none is", function()
+		local Motion = require(UI.Motion)
+		has(1200)
+		stand(shortOfSwamp(20))
+		expect(Probe.buttonText(screen.instance, "HintButton")).toBe("Swamp: 38,800 to go")
+		expect(Motion.activeCount()).toBe(0)
+
+		has(PRICE)
+		expect(isShown()).toBe(true)
+		expect(Motion.activeCount()).toBe(1)
+	end)
+
+	it("says which biome goes before, however rich the player is", function()
+		local gate = WorldLayout.gate("Canyon")
+		has(5000000)
+		stand(Vector3.new(0, 3, gate.center.z + gate.size.z / 2 + 20))
+		expect(Probe.buttonText(screen.instance, "HintButton")).toBe("Unlock Swamp first")
+		expect(require(UI.Motion).activeCount()).toBe(0)
+
+		has(5000000, { "Meadow", "Swamp" })
+		expect(Probe.buttonText(screen.instance, "HintButton")).toBe("Unlock Canyon: 750,000")
 	end)
 end)

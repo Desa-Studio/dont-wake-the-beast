@@ -22,10 +22,12 @@ export type PenWalkConfig = {
 	read NextMin: number,
 	read NextMax: number,
 	-- Nearer than CloseStuds to the camera a pen moves every frame; up to NearStuds, at most once
-	-- every NearSeconds, a little less than two frames; farther, a few times per second.
+	-- every NearSeconds, a little less than three frames; farther, a few times per second.
 	read CloseStuds: number,
 	read NearStuds: number,
 	read NearSeconds: number,
+	-- How many times as long as wide a beast is, for those that stand still to leave each other room.
+	read LongTimes: number,
 	-- A beast drawn with blocks has no legs to move: it goes in small hops, this high and this long.
 	read HopStuds: number,
 	read HopSeconds: number,
@@ -43,7 +45,8 @@ local PenWalk: PenWalkConfig = table.freeze({
 	NextMax = 10,
 	CloseStuds = 30,
 	NearStuds = 60,
-	NearSeconds = 1 / 40,
+	NearSeconds = 1 / 22,
+	LongTimes = 2,
 	HopStuds = 0.2,
 	HopSeconds = 0.45,
 })

@@ -2,11 +2,12 @@
 -- Follow: draws every carried beast held by its carrier, on every client: across the chest, with
 -- both arms round it (Arms). It breathes asleep and stirs when it is restless; one of blocks, which
 -- cannot, writhes. A beast the server put in slot `CartSlot` of its carrier's cart sits on that slot
--- instead, still (the cart shakes, decision D77) and no bigger than the room of that slot, and the
--- arms are free. Carry owns it and calls `check` a few times per second and `step` every frame. What
--- a frame needs is kept on the beast's entry: the carrier's root and the cart's slot, found again
--- only when they go, and the attributes, refreshed when the server changes them. It also reads how
--- many beasts the local player holds.
+-- instead, still (the cart shakes, decision D77), and the arms are free. In both places it is drawn no
+-- bigger than its room, which is that of a large one: the sizes are told apart there too (D123). Carry
+-- owns it and calls `check` a few times per second and `step` every frame. What a frame needs is kept
+-- on the beast's entry: the carrier's root and the cart's slot, found again only when they go, and the
+-- attributes, refreshed when the server changes them. It also reads how many beasts the local player
+-- holds.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,6 +16,7 @@ local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local HoldRules = require(ReplicatedStorage.Shared.Rules.HoldRules)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Arms = require(script.Parent.Arms)
@@ -24,9 +26,10 @@ type ClientContext = ClientContext.ClientContext
 -- A carried beast this client draws, whose arms it is in and how it moves there.
 type Held = {
 	drawing: Model,
-	-- The scale of its size, which it came with, and its box at that scale: as it lies, and as it
-	-- stands if it can.
+	-- The scale of its size, which it came with, how many times as big as it the largest one of its
+	-- species is, and its box at that scale: as it lies, and as it stands if it can.
 	scale: number,
+	largest: number,
 	lying: ClientContext.Box,
 	standing: ClientContext.Box?,
 	carrier: number,
@@ -140,9 +143,10 @@ local function embrace(entry: Held)
 	entry.arms = arms
 end
 
--- Looks for the seat of `entry` and draws its beast at the scale of its size, or smaller if it does
--- not fit its room: that of the seat, in the middle of it and on its floor, or that of the arms,
--- which hold it against the chest. One that is up in its seat takes more room than one that lies.
+-- Looks for the seat of `entry` and draws its beast at the scale of its size, or smaller if the largest
+-- one of its species does not fit its room: that of the seat, in the middle of it and on its floor, or
+-- that of the arms, which hold it against the chest. One that is up in its seat takes more room than one
+-- that lies.
 local function settle(entry: Held)
 	local seat, drawing = seatOf(entry), entry.drawing
 	entry.seat = seat
@@ -151,11 +155,9 @@ local function settle(entry: Held)
 	local low, high = box.low, box.high
 	local size = high - low
 	-- How much of its own size there is room for. The scale it is drawn at is decided here alone.
-	local share = 1
-	if typeof(found) == "Vector3" and size.X > 0 and size.Y > 0 and size.Z > 0 then
-		local fits = found / size
-		share = math.min(1, fits.X, fits.Y, fits.Z)
-	end
+	local share = if typeof(found) == "Vector3"
+		then HoldRules.share(size, found, entry.largest)
+		else 1
 	drawing:ScaleTo(entry.scale * share)
 	local middle = (low + high) / 2
 	if seat == nil then
@@ -170,14 +172,19 @@ local function settle(entry: Held)
 end
 
 -- Measures again the beast whose `drawing` has just changed into its mutation, and holds it as it is
--- now. One that is up keeps the box it lay in: it cannot be measured, and it is up only for a moment.
+-- now. One that is up cannot be measured as it lies: it is taken to have grown there as much as it has
+-- standing.
 local function onDressed(drawing: Model)
 	for _, entry in held do
 		if entry.drawing == drawing then
 			drawing:ScaleTo(entry.scale)
-			entry.standing = ctx.BeastView.standingBox(drawing)
+			local before, now = entry.standing, ctx.BeastView.standingBox(drawing)
+			entry.standing = now
 			if not entry.awake then
 				entry.lying = boxOf(drawing)
+			elseif before and now then
+				local grown = (now.high - now.low) / (before.high - before.low)
+				entry.lying = { low = entry.lying.low * grown, high = entry.lying.high * grown }
 			end
 			settle(entry)
 		end
@@ -230,10 +237,10 @@ end
 
 -- Starts drawing `model` in the arms of `carrier`, whose character root is `root`.
 local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: Instance)
-	local trove = Trove.new()
+	local trove, species = Trove.new(), textAttribute(model, "Species")
 	local drawing = ctx.BeastView.buildDrawing({
 		name = model.Name,
-		species = textAttribute(model, "Species"),
+		species = species,
 		mutation = textAttribute(model, "Mutation"),
 		size = textAttribute(model, CreatureView.SizeAttribute),
 		clip = "Sleep",
@@ -245,6 +252,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 	local entry: Held = {
 		drawing = drawing,
 		scale = drawing:GetScale(),
+		largest = SizeRules.largest(species) / drawing:GetScale(),
 		lying = lying,
 		standing = ctx.BeastView.standingBox(drawing),
 		carrier = carrier,

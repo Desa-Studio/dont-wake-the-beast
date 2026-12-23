@@ -40,4 +40,68 @@ function Format.thousands(value: number, decimals: number?): string
 	return `{text}.{fraction}`
 end
 
+-- The amounts that are shortened, from the largest, and the letter of each.
+local UNITS: { { read Value: number, read Letter: string } } = {
+	{ Value = 1e9, Letter = "B" },
+	{ Value = 1e6, Letter = "M" },
+	{ Value = 1e3, Letter = "K" },
+}
+table.freeze(UNITS)
+-- From here on an amount is shortened: up to four digits are read at a glance.
+local SHORT_FROM = 10000
+
+-- `value` in the largest unit that shortens it, with up to `decimals` places, rounded down and without
+-- the zeros at the end.
+local function shorten(value: number, decimals: number): string
+	for _, unit in UNITS do
+		if value >= math.max(unit.Value, SHORT_FROM) and value ~= math.huge then
+			local scale = 10 ^ decimals
+			local amount = math.floor(value / unit.Value * scale + EPSILON)
+			local places = decimals
+			while places > 0 and amount % 10 == 0 do
+				amount //= 10
+				places -= 1
+			end
+			return Format.thousands(amount / 10 ^ places, places) .. unit.Letter
+		end
+	end
+	return Format.thousands(value)
+end
+
+-- Writes an amount of 0 or more the way a button or a bar has room for: "1,240", "12.5K", "3.2M". It is
+-- rounded down, so it never says there is more than there is. Throws as Format.thousands does.
+function Format.short(value: number): string
+	return shorten(value, 1)
+end
+
+-- Writes how much of `needed` the player has, `have` first: like `short`, with the decimals `needed` asks
+-- for, up to three. "1.2M / 1.2M" would look done with 1,240,000 of 1,250,000.
+function Format.progress(have: number, needed: number): (string, string)
+	local decimals = 1
+	while decimals < 3 and shorten(needed, decimals) ~= shorten(needed, 3) do
+		decimals += 1
+	end
+	return shorten(have, decimals), shorten(needed, decimals)
+end
+
+-- The same rounded up, for what is still missing: whoever gets as many has enough.
+function Format.shortUp(value: number): string
+	local whole = math.ceil(value - EPSILON)
+	local step = 1
+	for _, unit in UNITS do
+		if whole >= math.max(unit.Value, SHORT_FROM) then
+			step = unit.Value / 10
+			break
+		end
+	end
+	return Format.short(math.ceil(whole / step) * step)
+end
+
+-- Writes `value`, what something makes per second: under 10, with one decimal unless it is whole, as
+-- 0.8 is not nothing; from 10 on, whole.
+function Format.rate(value: number): string
+	local isFine = value < 10 and value % 1 ~= 0
+	return Format.thousands(value, if isFine then 1 else 0)
+end
+
 return Format

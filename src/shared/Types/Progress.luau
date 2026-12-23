@@ -40,6 +40,11 @@ export type ProgressControlsApi = {
 	read dismount: () -> (),
 	read buyDrink: () -> (),
 	read rebirth: () -> (),
+	-- Whether the server already sent the rebirths.
+	read isLoaded: () -> boolean,
+	-- Whether an action waits for its answer. WaitingChanged fires when one starts and when it ends.
+	read isWaiting: (action: string) -> boolean,
+	read WaitingChanged: Signal<>,
 	read SpeedChanged: Signal<number>,
 	read TrainingChanged: Signal<Training?>,
 	read RebirthsChanged: Signal<number>,

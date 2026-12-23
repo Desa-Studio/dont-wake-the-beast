@@ -51,6 +51,8 @@ local toasts: { string }
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
+	-- TEXTS name the buttons, which is what a finger presses.
+	harness.preferredInput = Enum.PreferredInput.Touch
 	ctx = ClientHarness.boot(harness)
 	stage = Stage.mount()
 	built = {}
@@ -94,6 +96,7 @@ local function mount(size: Vector2?): Frame
 		require(UI.Hud.Announcement).build(layer, ctx),
 		require(UI.Hud.CaptureButton).build(layer, ctx),
 		require(UI.Hud.CartHud).build(layer, ctx),
+		require(UI.Hud.SecondChanceButton).build(layer, ctx),
 		require(UI.Hud.TutorialHint).build(layer, ctx),
 	}
 	task.wait()
@@ -136,6 +139,23 @@ describe("TutorialHint", function()
 	end)
 end)
 
+describe("TutorialHint without a finger", function()
+	it("names the key of the device in use, and changes with it", function()
+		local root = mount()
+		push("capture")
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.KeyboardAndMouse)
+		expect(Probe.shows(root, "Hold E next to the sleeping beast!")).toBe(true)
+
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Gamepad)
+		expect(Probe.shows(root, "Hold X next to the sleeping beast!")).toBe(true)
+		push("bring", 5)
+		expect(Probe.shows(root, "Bar low? Stop and press Y!")).toBe(true)
+
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Touch)
+		expect(Probe.shows(root, TEXTS.bring)).toBe(true)
+	end)
+end)
+
 describe("TutorialHint standing aside", function()
 	it("hides behind a panel and an escape window", function()
 		local root = mount()
@@ -148,9 +168,12 @@ describe("TutorialHint standing aside", function()
 
 		local window = { openedAt = 1000, endsAt = 1005, requested = false }
 		ShopSteps.pushRaw(harness, { escape = window })
+		task.wait()
 		expect(root.Visible).toBe(false)
 		ShopSteps.pushRaw(harness, {}, { "escape" })
-		expect(root.Visible).toBe(true)
+		expect(Stage.waitFor(function()
+			return root.Visible
+		end)).toBe(true)
 	end)
 
 	it("gives its place on a phone to the banner of a Legendary", function()
@@ -296,6 +319,7 @@ describe("TutorialHint in the HUD", function()
 						harness.ownPosition = place
 						ClientHarness.check(harness)
 						local root = mount(size)
+						Stage.rest(layer)
 						for _, name in covered(root, seen) do
 							table.insert(wrong, `{size} {#trip} {index}: {name}`)
 						end
@@ -311,6 +335,6 @@ describe("TutorialHint in the HUD", function()
 				expect(`{name} {seen[name]}`).toBe(`{name} true`)
 			end
 		end,
-		30000
+		60000
 	)
 end)

@@ -2,10 +2,12 @@
 -- ShopPanel: the shop: the Speed ladder, the passes, the coins and the helpers, one row each with
 -- what it does and what it costs (decision D85). A tap asks the server, which opens the prompt of
 -- Roblox; nothing here is a purchase. It also tells the player, with the panel open or closed, what
--- they got and why a purchase was refused. The Second Chance has no row: it is offered in its window.
+-- they got, that a pass started to work and why a purchase was refused. The Second Chance has no row:
+-- it is offered in its window.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ShopConfig = require(ReplicatedStorage.Shared.Config.Shop)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
@@ -15,21 +17,19 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
+local Refusal = require(script.Parent.Parent.Refusal)
 local Theme = require(script.Parent.Parent.Theme)
+local PanelStates = require(script.Parent.PanelStates)
 local PanelWindow = require(script.Parent.PanelWindow)
 local ShopRows = require(script.Parent.ShopRows)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "ShopPanel"
-local TITLE = "Shop"
 local PANEL: ClientContext.PanelName = "Shop"
-local COINS_NOTE = "Coins reset when you rebirth."
-local CONFIRMING_NOTE = "Roblox is checking. Hang on!"
--- The prompt of Roblox always shows the price.
-local LATE_NOTE = "Tap Buy to see the price!"
--- What a purchase this client has no name for is called.
-local UNKNOWN_NAME = "Your purchase"
+local TEXTS = Copy.Panels.Shop
+-- The helper that is of no use without a cart.
+local REPAIR: Shop.ProductKey = "InstantRepair"
 -- What the panel sells, by group, from top to bottom.
 type Group = { read name: string, read keys: { string } }
 local GROUPS: { Group } = {
@@ -39,21 +39,7 @@ local GROUPS: { Group } = {
 	{ name = "Helpers", keys = { "CalmRefill", "InstantRepair" } },
 }
 table.freeze(GROUPS)
--- What the player reads when the server refuses a purchase, by the code of the refusal; any other
--- code reads as FAILED. SILENT is the code of a window that closed: its button went with it.
-local REFUSALS: { [string]: string } = {
-	coming_soon = "Coming soon!",
-	busy = "Finish your other purchase first.",
-	needs_previous = "Get the step before it first.",
-	already_owned = "You already have it!",
-	cart_fine = "Your cart is fine.",
-	calm_full = "Your Calm is already full.",
-	not_ready = "Still loading. Try again.",
-	rate_limited = "Slow down! Try again.",
-	in_progress = "Slow down! Try again.",
-}
-table.freeze(REFUSALS)
-local FAILED = "Something went wrong. Try again."
+-- The code of a window that closed: its button went with it, so nobody reads why.
 local SILENT = "no_window"
 
 local ShopPanel = {}
@@ -63,60 +49,87 @@ local function itemOf(key: string): ShopConfig.Product?
 	return ShopConfig.Products[key] or ShopConfig.Passes[key]
 end
 
--- What the row of `key` offers: the first of these that holds.
+-- What the row of `key` offers a player the server already told about: the first of these that holds.
 local function offerOf(ctx: ClientContext, key: string): ShopRows.Offer
 	local controls = ctx.ShopControls
 	local view, step = controls.view(), ShopRules.stepOf(key)
-	if not controls.isLoaded() then
-		return { look = "off", text = "Loading…" }
-	end
 	if step and step <= view.step then
-		return { look = "owned", text = "Owned", current = step == view.step }
+		return { look = "owned", text = TEXTS.Owned, current = step == view.step }
 	end
 	if table.find(view.passes, key) then
-		return { look = "owned", text = "Active" }
+		return { look = "owned", text = TEXTS.Active }
 	end
 	if view.pending and table.find(view.pending, key) then
-		return { look = "confirming", text = "Confirming…", note = CONFIRMING_NOTE }
+		return { look = "confirming", text = TEXTS.Confirming, note = TEXTS.ConfirmingNote }
 	end
 	if not controls.isForSale(key) then
-		return { look = "off", text = "Coming soon" }
+		return { look = "off", text = TEXTS.Soon }
 	end
 	-- They may own it already: no price until Roblox says.
 	if view.unread and table.find(view.unread, key) then
-		return { look = "off", text = "Loading…" }
+		return { look = "off", text = Copy.Panels.Loading }
 	end
 	if step and not ShopRules.canBuyStep(view.step, step) then
-		return { look = "locked", text = `Get x{Treadmill.Ladder[step]} first` }
+		return { look = "locked", text = string.format(TEXTS.StepFirst, Treadmill.Ladder[step]) }
 	end
+	if key == REPAIR and ctx.CartControls.view() == nil then
+		return { look = "locked", text = TEXTS.NeedsCart }
+	end
+	local calls, isTest = step ~= nil, controls.isTest(key)
 	if controls.isAsking(key) then
-		return { look = "off", text = "Opening…" }
+		return { look = if isTest then "test" else "sale", text = TEXTS.Opening, waiting = true }
 	end
-	local calls = step ~= nil
-	if controls.isTest(key) then
-		return { look = "test", text = "TEST", calls = calls }
+	if isTest then
+		return { look = "test", text = TEXTS.Test, calls = calls }
 	end
 	local price = controls.priceOf(key)
-	local text = if price then `{Theme.Shop.Robux} {Format.thousands(price)}` else "Buy"
-	local note = if controls.isPriceLate(key) then LATE_NOTE else nil
+	local text = if price then `{Theme.Shop.Robux} {Format.thousands(price)}` else TEXTS.Buy
+	local note = if controls.isPriceLate(key) then TEXTS.LateNote else nil
 	return { look = "sale", text = text, note = note, calls = calls }
 end
 
 -- What the player reads about something they paid for.
 local function noticeText(notice: Shop.PurchaseNotice): string
 	local item = itemOf(notice.key)
-	local name = if item then item.DisplayName else UNKNOWN_NAME
+	local name = if item then item.DisplayName else TEXTS.Unknown
 	local coins = Format.thousands(notice.coins or 0)
 	if notice.outcome == "coins" then
-		return `Nothing to use it on, so you got {coins} coins!`
+		return string.format(TEXTS.Unused, coins)
 	elseif notice.outcome == "saved" then
-		return "Second Chance saved for your next escape!"
+		return TEXTS.Saved
 	elseif notice.outcome == "rescued" then
-		return "Saved! Your beast is asleep again."
+		return TEXTS.Rescued
 	elseif notice.outcome == "waiting" then
-		return `{name} is waiting! Get the step before it.`
+		return string.format(TEXTS.Waiting, name)
 	end
-	return if notice.coins then `+{coins} coins!` else `{name} is yours!`
+	if notice.coins then
+		return string.format(TEXTS.Paid, coins)
+	end
+	return TEXTS.Used[notice.key] or string.format(TEXTS.Got, name)
+end
+
+-- Tells the player of each pass that starts to work, but for those they came with: the first shop of
+-- the server has them, or says that Roblox was not asked about them yet.
+local function followPasses(ctx: ClientContext, trove: Packages.Trove)
+	local controls = ctx.ShopControls
+	local before: Shop.ShopView? = nil
+	local function look()
+		local last = before
+		local now = if controls.isLoaded() then controls.view() else nil
+		before = now
+		if last == nil or now == nil then
+			return
+		end
+		for _, key in now.passes do
+			local wasKnown = last.unread == nil or table.find(last.unread, key) == nil
+			local item = itemOf(key)
+			if item and wasKnown and table.find(last.passes, key) == nil then
+				Toast.show(string.format(TEXTS.PassOn, item.DisplayName), "good")
+			end
+		end
+	end
+	trove:Connect(controls.Changed, look)
+	look()
 end
 
 -- Tells the player what they got and why the server refused a purchase, whatever panel is open.
@@ -126,19 +139,30 @@ local function explain(ctx: ClientContext, trove: Packages.Trove)
 	end)
 	trove:Connect(ctx.ShopControls.Refused, function(code: string)
 		if code ~= SILENT then
-			Toast.show(REFUSALS[code] or FAILED, "bad")
+			Toast.show(Refusal.text("Shop", code), "bad")
 		end
 	end)
 end
 
--- What `refresh` writes again: the rows by key and the note of the helpers.
-type View = { rows: { [string]: ShopRows.Handle }, setSaved: (text: string) -> () }
+-- The rows by key, and by group what writes the note at the right of its ribbon.
+type Rows = { [string]: ShopRows.Handle }
+type Notes = { [string]: (text: string) -> () }
+
+-- What `refresh` writes again: the rows, the notes that change and whether the shop came.
+type View = {
+	rows: Rows,
+	setSoon: (text: string) -> (),
+	setSaved: (text: string) -> (),
+	setLoaded: (isLoaded: boolean) -> (),
+}
 
 -- Builds every group with its rows in `list`.
-local function buildList(list: Instance, ctx: ClientContext, trove: Packages.Trove): View
-	local rows: { [string]: ShopRows.Handle } = {}
-	local notes: { [string]: (text: string) -> () } = {}
+local function buildList(list: Instance, ctx: ClientContext, trove: Packages.Trove): (Rows, Notes)
+	local rows: Rows, notes: Notes = {}, {}
 	local order = 0
+	-- One guard for every row: with a keyboard the focus leaves the row that waits, so the second press
+	-- of a double tap falls on another one.
+	local buy = PanelWindow.once(ctx.deps.clock or os.clock, ctx.ShopControls.buy)
 	for _, group in GROUPS do
 		order += 1
 		notes[group.name] = ShopRows.ribbon(list, group.name, order, trove)
@@ -156,18 +180,34 @@ local function buildList(list: Instance, ctx: ClientContext, trove: Packages.Tro
 					group = group.name,
 					order = order,
 					onBuy = function()
-						ctx.ShopControls.buy(key)
+						buy(key)
 					end,
 				}, trove)
 			end
 		end
 	end
-	notes.Coins(COINS_NOTE)
-	return { rows = rows, setSaved = notes.Helpers }
+	return rows, notes
+end
+
+-- The groups with their rows, in the body of the window, and what waits for the shop in their place.
+local function buildView(body: Frame, ctx: ClientContext, trove: Packages.Trove): View
+	local content = Layers.frame("Content", body)
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, Theme.Panels.Gap)
+	local rows, notes = buildList(PanelWindow.scroller(content, "Rows", layout), ctx, trove)
+	notes.Coins(TEXTS.CoinsNote)
+	return {
+		rows = rows,
+		-- The first ribbon, which shows without scrolling.
+		setSoon = notes.Speed,
+		setSaved = notes.Helpers,
+		setLoaded = PanelStates.waiting(body, content, Theme.Shop.Waiting, trove),
+	}
 end
 
 -- Writes every row for what the player has, what is for sale and what the pen makes now.
 local function refresh(view: View, ctx: ClientContext)
+	view.setLoaded(ctx.ShopControls.isLoaded())
 	for key, row in view.rows do
 		row.update(offerOf(ctx, key))
 	end
@@ -175,10 +215,12 @@ local function refresh(view: View, ctx: ClientContext)
 	local rate = if uncollected then uncollected.rate else 0
 	for _, pack in { "CoinsSmall", "CoinsMedium", "CoinsLarge" } :: { Shop.CoinPack } do
 		local coins = ShopRules.packCoins(pack, rate, ctx.ProgressControls.rebirths())
-		view.rows[pack].setEffect(`+{Format.thousands(coins)} coins`)
+		view.rows[pack].setEffect(string.format(TEXTS.Pack, Format.thousands(coins)))
 	end
-	local saved = ctx.ShopControls.view().secondChances
-	view.setSaved(if saved > 0 then `Second Chance saved: {saved}` else "")
+	local shop = ctx.ShopControls.view()
+	view.setSoon(if #shop.forSale == 0 then TEXTS.SoonNote else "")
+	local saved = shop.secondChances
+	view.setSaved(if saved > 0 then string.format(TEXTS.SavedNote, saved) else "")
 end
 
 -- Builds the screen under `parent`, the root of the panel layer, and returns its handle.
@@ -186,11 +228,8 @@ function ShopPanel.build(parent: Instance, ctx: ClientContext): ClientContext.Sc
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local windowProps: PanelWindow.Props =
-		{ title = TITLE, header = "purple", icon = "Shop", panel = PANEL }
-	local window = PanelWindow.new(root, ctx, windowProps, trove)
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, Theme.Panels.Gap)
-	local view = buildList(PanelWindow.scroller(window.body, "Rows", layout), ctx, trove)
+		{ title = TEXTS.Title, header = "purple", icon = "Shop", panel = PANEL }
+	local view = buildView(PanelWindow.new(root, ctx, windowProps, trove).body, ctx, trove)
 	local function update()
 		refresh(view, ctx)
 	end
@@ -200,6 +239,7 @@ function ShopPanel.build(parent: Instance, ctx: ClientContext): ClientContext.Sc
 	trove:Connect(controls.AskingChanged, update)
 	trove:Connect(ctx.ProgressControls.RebirthsChanged, update)
 	trove:Connect(ctx.PanelControls.Changed, update)
+	trove:Connect(ctx.CartControls.Changed, update)
 	-- What the pen makes has no signal of its own, and EconomyControls reads the state after this
 	-- handler: the row is written once it did.
 	trove:Connect(ctx.ClientState.changed("uncollected"), function()
@@ -210,6 +250,7 @@ function ShopPanel.build(parent: Instance, ctx: ClientContext): ClientContext.Sc
 		end)
 	end)
 	explain(ctx, trove)
+	followPasses(ctx, trove)
 	update()
 	root.Parent = parent
 	return table.freeze({

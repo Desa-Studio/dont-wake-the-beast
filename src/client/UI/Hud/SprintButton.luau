@@ -7,8 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local CaptureButton = require(script.Parent.CaptureButton)
@@ -17,7 +19,7 @@ local HudLayout = require(script.Parent.HudLayout)
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "SprintButton"
-local TEXT = "Sprint"
+local TEXT = Copy.Hud.Sprint
 local ICON = "Sprint"
 local REST_THEME = "blue"
 local SPRINT_THEME = "orange"
@@ -30,6 +32,13 @@ local RISE = CaptureButton.height + SIZES.TripButtons.Gap
 
 local SprintButton = {}
 
+-- Puts the key of `hint` on the corner of the button or, on a tile, which Shift is as wide as, over its
+-- top edge: the picture stays in sight.
+local function placeKey(hint: KeyHint.Handle, corner: UDim2, tile: boolean)
+	hint.instance.AnchorPoint = if tile then Vector2.new(0.5, 1) else Vector2.zero
+	hint.instance.Position = if tile then UDim2.new(0.5, 0, 0, COMPACT.KeyDip) else corner
+end
+
 -- Builds the button under `parent`, the root of the HUD, and returns its handle.
 function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
@@ -41,9 +50,13 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		style = STYLE,
 		icon = ICON,
 		-- Input's Sprint action takes the press and the release; a tap alone does nothing.
+		silent = true,
 		onActivated = function() end,
 	})
 	Layers.own(trove, button)
+	local hint = KeyHint.new(button.instance, ctx, "Sprint")
+	Layers.own(trove, hint)
+	local corner = hint.instance.Position
 	local function paint(on: boolean)
 		button.setTheme(if on then SPRINT_THEME else REST_THEME)
 	end
@@ -53,6 +66,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 		button.setTile(compact)
 		button.instance.Size = UDim2.fromOffset(size.X, size.Y)
 		root.Size = UDim2.fromOffset(size.X, size.Y)
+		placeKey(hint, corner, compact)
 		if compact then
 			root.Position = UDim2.new(1, -COMPACT.Right, 1, -COMPACT.Bottom)
 			return

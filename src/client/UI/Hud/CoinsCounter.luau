@@ -57,7 +57,7 @@ function CoinsCounter.pill(
 	scale.Name = "Scale"
 	scale.Parent = sticker.instance
 
-	local amount = Label.new(pill, { text = "0", size = "body", align = "right" })
+	local amount = Label.new(pill, { text = "", size = "body", align = "right" })
 	Layers.own(trove, amount)
 	amount.instance.Name = "Amount"
 	amount.instance.AnchorPoint = Vector2.new(0, 0.5)

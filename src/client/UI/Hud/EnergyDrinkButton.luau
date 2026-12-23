@@ -7,12 +7,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Label = require(script.Parent.Parent.Primitives.Label)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
@@ -23,7 +25,7 @@ local TreadmillPrompt = require(script.Parent.TreadmillPrompt)
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "EnergyDrinkButton"
-local CAPTION = "Energy Drink"
+local CAPTION = Copy.Hud.Drink
 local ICON = "EnergyDrink"
 local THEME = "cash"
 local COUNTER = Theme.Panels.Counter
@@ -97,6 +99,8 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 	local view = build(trove, function()
 		progress.buyDrink()
 	end)
+	-- It has no key of its own: the player gets here through the menu.
+	Layers.own(trove, KeyHint.new(view.button.instance, ctx, "Menu"))
 	trove:Add(function()
 		Pulse.toggle(view, view.captionScale, false)
 	end)

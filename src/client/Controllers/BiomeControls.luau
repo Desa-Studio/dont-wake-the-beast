@@ -2,14 +2,17 @@
 -- BiomeControls: what the biomes panel, the barriers and the Legendary announcement read and ask
 -- for: the open biomes, buying one and the Legendary alive (decisions D78 and D81). It reads the
 -- state keys `biomes` and `legendary`, checks their shape, and turns a purchase into a request.
--- One purchase waits at a time: a double tap sends one.
+-- One purchase waits at a time: a double tap sends one. An answer that does not come is not waited for
+-- forever (Infra/Requests).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ClientContext = ClientContext.ClientContext
@@ -25,6 +28,8 @@ local legendaryChanged: Signal<LegendaryView?> = Signal.new()
 local refused: Signal<string> = Signal.new()
 local buyingChanged: Signal<string?> = Signal.new()
 local bought: Signal<string> = Signal.new()
+-- Fires when a request starts to wait and when it stops.
+local waitingChanged: Signal<> = Signal.new()
 
 local BiomeControls = {}
 
@@ -46,11 +51,21 @@ local ctx: ClientContext
 local connections = Trove.new()
 local open: { string } = { FIRST }
 local legendary: LegendaryView? = nil
-local waiting: string? = nil
+local requests: Requests.Requests
+-- The biome of the last purchase, those asked for and not open yet, and those the server accepted.
+local asked: string? = nil
+local wanted: { [string]: boolean } = {}
+local accepted: { [string]: boolean } = {}
+-- What `buying` answered when BuyingChanged fired last.
+local told: string? = nil
 
-local function setBuying(biome: string?)
-	waiting = biome
-	buyingChanged:Fire(biome)
+-- Fires BuyingChanged if `buying` answers something else than the last time.
+local function tellBuying()
+	local biome = BiomeControls.buying()
+	if biome ~= told then
+		told = biome
+		buyingChanged:Fire(biome)
+	end
 end
 
 -- Reads a list of names that crossed the wire, or returns nil when it is not one.
@@ -77,10 +92,12 @@ local function onBiomes(value: unknown)
 	end
 	open = names
 	changed:Fire()
-	local biome = waiting
-	if biome and BiomeControls.isOpen(biome) then
-		setBuying(nil)
-		bought:Fire(biome)
+	tellBuying()
+	for _, biome in open do
+		if wanted[biome] then
+			wanted[biome] = nil
+			bought:Fire(biome)
+		end
 	end
 end
 
@@ -111,11 +128,13 @@ end
 -- Stores dependencies and creates state. Must not yield.
 function BiomeControls.init(context: ClientContext)
 	ctx = context
+	requests = Requests.new(context, waitingChanged, refused)
 end
 
 -- Follows the state keys `biomes` and `legendary`, starting from what already arrived.
 function BiomeControls.start()
 	local state = ctx.ClientState
+	connections:Connect(waitingChanged, tellBuying)
 	connections:Connect(state.changed("biomes"), onBiomes)
 	connections:Connect(state.changed("legendary"), onLegendary)
 	onBiomes(state.get("biomes"))
@@ -137,28 +156,43 @@ function BiomeControls.legendary(): LegendaryView?
 	return legendary
 end
 
--- The biome whose purchase waits, or nil.
+-- The biome whose purchase waits, or nil. The answer and the state that shows the biome open come
+-- apart, in any order: an accepted purchase waits for the state.
 function BiomeControls.buying(): string?
-	return waiting
+	local biome = asked
+	if biome == nil or BiomeControls.isOpen(biome) then
+		return nil
+	end
+	return if accepted[biome] or requests:isWaiting(biome) then biome else nil
 end
 
--- Asks the server to open `biome` for coins, unless another purchase still waits. Its answer and
--- the state that shows the biome open come apart, so an accepted purchase waits for the state.
+-- Notes what the server answered to a purchase of `biome`. A refusal that comes late says nothing: the
+-- player may have asked again meanwhile.
+local function onAnswer(biome: string, result: Context.ActionResult, isLate: boolean)
+	if result.ok then
+		accepted[biome] = true
+		tellBuying()
+	elseif not isLate and not BiomeControls.isOpen(biome) then
+		wanted[biome] = nil
+		refused:Fire(result.code)
+	end
+end
+
+-- Asks the server to open `biome` for coins, unless another purchase still waits.
 function BiomeControls.buy(biome: string)
-	if waiting then
+	if BiomeControls.buying() then
 		return
 	end
-	setBuying(biome)
-	task.spawn(function()
-		local result = ctx.NetClient.request("BuyBiome", { name = biome })
-		if result.ok then
-			return
-		end
-		if waiting == biome then
-			setBuying(nil)
-		end
-		refused:Fire(result.code)
-	end)
+	asked = biome
+	wanted[biome] = true
+	requests:ask(biome, {
+		action = "BuyBiome",
+		args = { name = biome },
+		about = biome,
+		onAnswer = function(result: Context.ActionResult, isLate: boolean)
+			onAnswer(biome, result, isLate)
+		end,
+	})
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

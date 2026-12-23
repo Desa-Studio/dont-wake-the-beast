@@ -1,14 +1,15 @@
 --!strict
 -- PenShow: what every client sees of the pen on each plot. On the plot's model, the owner and the
 -- coins on the pen as a function of time (`OwnerUserId`, `CoinsValue`, `CoinsAt`, `CoinsRate`);
--- in its folder `PenBeasts`, an invisible part per beast on the spots of WorldLayout.penSpots,
--- with its `Species`, `Mutation` and `Size`; and on the sign, the owner's name, the coins per
--- second and the owner's rebirths.
+-- in its folder `PenBeasts`, an invisible part per beast on the spot of WorldLayout.penSpots that
+-- Rules/PenSpotRules gives it, with its `Species`, `Mutation` and `Size`; and on the sign, the
+-- owner's name, the coins per second and the owner's rebirths.
 -- World tells it what to show, only when something changes (guide, "Red y autoridad", 9).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local PenSpotRules = require(ReplicatedStorage.Shared.Rules.PenSpotRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -25,12 +26,14 @@ export type View = {
 	read rebirths: number?,
 }
 
--- One plot of the map: its model, the folder of its beasts, the part of each spot, its sign.
+-- One plot of the map: its model, the folder of its beasts, who is on which of its spots and the part of
+-- each one, its sign.
 type Shown = {
 	model: Model,
 	beasts: Folder,
 	spots: { WorldLayout.Point },
-	parts: { [number]: Part },
+	held: { PenSpotRules.Held },
+	parts: { [PenSpotRules.Held]: Part },
 	labels: Map.SignLabels?,
 	view: View?,
 }
@@ -65,30 +68,26 @@ local function standIn(at: number, spot: WorldLayout.Point, entry: Economy.PenEn
 	return part
 end
 
--- Makes the parts of the plot match `entries`, one per spot: a spot whose beast changed gets a
--- new part, so a client only has to follow which parts come and go. A pen loaded above the
--- spots there are (decision D64) shows the first ones.
+-- Makes the parts of the plot match `entries`: a beast that stays keeps its part on its spot, one that
+-- left takes it along and a new one brings its own, so a client only has to follow which parts come
+-- and go. A pen loaded above the spots there are (decision D64) shows the first ones.
 local function showBeasts(plot: Shown, entries: { Economy.PenEntry })
-	for at, spot in plot.spots do
-		local entry, part = entries[at], plot.parts[at]
-		if
-			part
-			and (
-				entry == nil
-				or part:GetAttribute("Species") ~= entry.species
-				or part:GetAttribute("Mutation") ~= entry.mutation
-				or part:GetAttribute(SIZE) ~= entry.size
-			)
-		then
-			part:Destroy()
-			plot.parts[at] = nil
-		end
-		if entry and plot.parts[at] == nil then
-			local made = standIn(at, spot, entry)
+	local before, parts = plot.parts, {}
+	plot.held = PenSpotRules.settle(plot.held, entries, #plot.spots)
+	for _, beast in plot.held do
+		parts[beast], before[beast] = before[beast], nil
+	end
+	for _, part in before do
+		part:Destroy()
+	end
+	for _, beast in plot.held do
+		if parts[beast] == nil then
+			local made = standIn(beast.spot, plot.spots[beast.spot], beast.entry)
 			made.Parent = plot.beasts
-			plot.parts[at] = made
+			parts[beast] = made
 		end
 	end
+	plot.parts = parts
 end
 
 -- Writes the owner and the coins of `view` on the model of the plot, or takes them away.
@@ -121,6 +120,7 @@ function PenShow.plot(index: number, model: Model)
 		model = model,
 		beasts = beasts,
 		spots = WorldLayout.penSpots(index),
+		held = {},
 		parts = {},
 		labels = nil,
 		view = nil,

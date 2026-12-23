@@ -275,8 +275,8 @@ R001-T065 esta noche. Aquí no se añade otro.
 |---|---|---|---|
 | `Capture`, `Sprint`, `Calm` | `E`, `LeftShift`, `Q` | `ButtonX`, `ButtonL2`, `ButtonY` | Como hoy; las crea el servidor (D61) |
 | `SaveBeast` | `R` | `ButtonR1` | Pide el `Second Chance` que se ofrece (R001-T108, ya hecha, con su `KeyHint`); la crea el servidor |
-| `Back` | `X` | `ButtonB` | Cierra el panel abierto. Solo existe con un panel abierto |
-| `Menu` | — | `DPadUp` | Enfoca el primer botón de `PanelButtons`. Solo sin panel abierto |
+| `Back` | `X` | `ButtonB` | Cierra el panel abierto o suelta el foco del menú (D121). Solo existe con uno de los dos |
+| `Menu` | `BackSlash` (D121) | `DPadUp` | Enfoca el primer botón de `PanelButtons`; `BackSlash` otra vez, lo suelta (con mando, `ButtonB`). Solo sin panel abierto |
 | Paneles | `1` a `7` | — | `Pen`, `Upgrades`, `Rebirth`, `Biomes`, `Shop`, `Index`, `Settings`; la misma tecla cierra |
 
 `DPadUp` era de un atajo de `DevTools`: R001-T115 lo deja solo con teclado (`ButtonL3` es del atajo de la colección y no queda otro botón libre). Una tecla, una acción. Mientras el menú
@@ -1883,5 +1883,36 @@ sprint 5.
 | Medir en una tableta lenta cuándo abre Roblox el chat: si pasa de 10 s, el jugador nuevo empieza sin `Pen`, `Upgrades` ni `Shop`; se sube `Theme.Chat.OpensWithin` (revisión de R001-T119) | R001-T097 |
 | El texto de `WelcomeBack.luau:20` va en `Config/Copy` (revisión de R001-T119) | R001-T116 |
 | `Hauls.spec`, «brings home, as soon as it can», salta los viajes que no llenan la carga: fijar el `Speed` máximo del primer viaje probado, hoy 3.600 (revisión de R001-T089) | R001-T120 |
-| `TutorialHint.spec`, «covers no other piece at any size», falló una vez por `CartButton` y luego pasó tres: buscar la causa (R001-T121) | R001-T116 |
+| `TutorialHint.spec`, «covers no other piece at any size», falló una vez por `CartButton` y luego pasó tres: buscar la causa (R001-T121). Resuelto en R001-T092: el botón del carro es más ancho que la ficha de la tienda y la frase solo apartaba la ficha; la prueba lo medía a veces a medio crecer | R001-T116, ya hecha |
 | Si una variante de mutación llega con la bestia despierta en el carro y vuelve a dormirse ahí, puede salirse hasta un 15 % del hueco hasta que se recoja; solo cuando haya variantes subidas (revisión de R002-T021) | R001-T120 |
+| En PC a 1920 × 1080 la ventana `Index` ocupa un tercio de la pantalla y sus textos se leen mal: tamaño de los paneles en pantallas grandes (capturas `t094/pc-1920x1080-*`) | R001-T122 |
+| Punto rojo de `Index` con premio sin cobrar: `CollectionOffers.firstTab` sirve de base (R001-T094) | R001-T116 |
+| Con cinco biomas, una `Legendary` de 10.000/s o más bajaría de 12 px en teléfono; «all four» supone cuatro especies por bioma (R001-T094) | R001-T122 |
+| Tocar con el dedo los botones de `Index` en el simulador: el ratón simulado no pulsaba (R001-T094) | R001-T122 |
+| Jugado por la sesión del mapa en PC: el fondo translúcido ensucia el texto, textos secundarios de unos 14 px, precios sin moneda (`Buy 400`) y estados vacíos sin dibujo | R001-T095 y R001-T122 |
+| El aviso de `Legendary` tapa el borde inferior del panel (sesión del mapa) | R001-T116 |
+| `BiomesPanel` y `BiomeCard`, con cinco biomas: los hace la sesión del mapa en su rama (acordado el 2026-12-23). R001-T122 no los toca | R003, sesión del mapa |
+| Al unir con `r003-mapa-voxel`: `SettingsControls` llama también a `ctx.SceneryView.setDetail`, `ctx.MapPieceView.setDetail` y `ctx.AmbienceView.setDetail`, que solo existen en esa rama; y su `default.project.json` (ShadowMap, hora 14:48, brillo 2,6) sustituye en eso a D115 | Al unir las ramas |
+| En `Low`, la puerta cerrada de un bioma sigue en `Neon`: la pieza la crea el servidor (`World.<bioma>.Gate`). Con el mapa nuevo la rehace la sesión del mapa (R001-T110) | R003, sesión del mapa |
+| Los eventos de foco de la ventana y la bajada de fps sin foco, en un PC de verdad. Si la ventana ya está sin foco al arrancar, `Auto` mide igual (`Main.client.luau`, `hasFocus`): reiniciar la medida con el primer `WindowFocused`, tras ver si Roblox lo lanza al entrar (R001-T110) | R001-T097 |
+| `SettingsButton` no enseña su tecla; en un teléfono con teclado, `Shift` tapa el dibujo de `Sprint` (R001-T092) | R001-T116 |
+| Con teclado y con mando: cobrar en `Index` y cambiar un ajuste, que al hacer R001-T092 estaban vacíos | R001-T122 |
+| Mando de verdad, dibujos de PlayStation y empuje flojo de la palanca; `SaveBeast`, la barrera y reparar, con mando (R001-T092) | R001-T097 |
+| `needs_previous` dice «Unlock Swamp first.»: con cinco biomas el que falta puede ser otro (sesión del mapa) | R001-T116 |
+| Con un panel abierto y el menú de Roblox o el aviso de compra encima: que el foco y `ButtonB` no se estorben (revisión de R001-T092) | R001-T097 |
+| El veto de la zona tras un salto (D125) jugado en Studio con red lenta: que nadie honrado se quede sin entregar (R001-T093) | R001-T097 |
+| `Upgrades` sin monedas dice `Buy 400`; `Need 400` se entiende mejor, como en biomas (sesión del mapa) | R001-T095 |
+| El corral vacío no lleva a ninguna parte: un botón que cierre y señale la bestia más cercana (sesión del mapa) | R001-T095 |
+| La pista de la tecla `X` sobre el botón `X` parece dos botones de cerrar (sesión del mapa) | R001-T095 |
+| `CollectionGem.luau:52` (`buildStone`) y `CollectionGem.rays` reciben cinco parámetros; el máximo es cuatro (revisión de R001-T094) | R001-T122 |
+| La suite tarda casi 4 minutos y crece: medir con `--verbose` las pruebas más lentas (`Layouts`, `Marks`, balance) y aligerarlas sin quitar casos. El tope de la suite entera subió de 300 a 600 s el 2026-12-23 | R001-T090 |
+| `FullPenPrompt` rehace todas sus filas (31 con el corral al máximo) en cuanto cambia una bestia (`refresh`, `choices:Clean()`), y `PenPanel`, hasta 29 tarjetas al vender la primera, porque todas cambian de sitio (`refresh`): medir lo que cuestan en el teléfono y, si se nota, cambiar solo lo que cambia (revisión de R001-T095) | R001-T090 |
+| Color del suelo de las parcelas y recinto más grande para 30 bestias. Si el mapa nuevo pone rótulos en la entrega o la placa, quitar los de `UI/World/PlotLabels` (R001-T116) | R003, sesión del mapa |
+| En tableta, tres avisos seguidos con dos bestias rozan el pelo del personaje; según la cámara, la flecha aún puede quedar tras las barras (R001-T116) | R001-T097 |
+| Con dedo, mando y red lenta: aviso del primer carro, `No room left!`, `Close the chat…`, punto rojo de `Index` y botones del carro a los 8 s (R001-T116) | R001-T097 |
+| Con red lenta y pérdida de paquetes: `Calm` con bestia, pasar de mando a teclado, y que `Sprint` no se quede puesto si se pierde su `Released` (`Controllers/Input/init.luau:108-112`; si pasa, cerrar la acción cuyo `GetState()` sea falso) (revisión de R001-T092) | R001-T097 |
+| `BiomeControls.buy` espera la respuesta sin tope: si se pierde, `Unlock` queda apagado hasta salir del juego. Usar `Infra/Requests`, como los paneles del corral (R001-T095) | R003, sesión del mapa, o al unir las ramas |
+| Tras un corte de más de 8 s, «Someone else caught it!» de una bestia que lleva el propio jugador: callar en `tellRefusal` si ya está en `cargo()` o su portador es él (`Carry/init.luau:250-252`), y prueba de un `too_soon` tardío (revisión de R001-T116) | R001-T097 |
+| El tope de 8 s está escrito en `Carry`, `CartControls`, `TripControls` y `Infra/Requests`: exportarlo desde `Requests` (revisión de R001-T116) | R001-T097 |
+| Mirar en Studio, en teléfono: aviso bajado junto a `Park` y a la barrera, y captura y `Calm` con el servidor mudo (R001-T116, ronda 2, solo probado) | R001-T097 |
+| Venta gemela con la respuesta perdida (`EconomyControls/init.luau:161` y `:235`): en el `about`, en vez de `#pen`, un contador que suba solo cuando el corral se achica o `fullPen` pasa a `nil`. Con prueba, y D126 acorde (revisión de R001-T095) | R001-T097 |

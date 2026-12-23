@@ -38,14 +38,16 @@ local MANY_MAPS = 32
 local SLOWEST = 3
 -- The biomes that the player goes to with each later cart. With the fourth it no longer goes to Canyon,
 -- and the fifth comes with the last rebirth, when the pen of the simulated player has little to gain.
-local LATER_CARTS: { { read cart: number, read biome: string } } = {
-	{ cart = 2, biome = "Canyon" },
-	{ cart = 3, biome = "Canyon" },
-	{ cart = 2, biome = "Frost" },
-	{ cart = 3, biome = "Frost" },
-	{ cart = 4, biome = "Frost" },
-	{ cart = 3, biome = "Volcano" },
-	{ cart = 4, biome = "Volcano" },
+-- `first` is the highest Speed the first of those trips may have: a trip that does not find enough beasts
+-- is skipped, and a balance that skipped them all up to a fast player would pass unseen.
+local LATER_CARTS: { { read cart: number, read biome: string, read first: number } } = {
+	{ cart = 2, biome = "Canyon", first = 3600 },
+	{ cart = 3, biome = "Canyon", first = 3600 },
+	{ cart = 2, biome = "Frost", first = 1 },
+	{ cart = 3, biome = "Frost", first = 1 },
+	{ cart = 4, biome = "Frost", first = 1 },
+	{ cart = 3, biome = "Volcano", first = 1 },
+	{ cart = 4, biome = "Volcano", first = 1 },
 }
 
 -- The trips of a player who has just bought Canyon.
@@ -133,8 +135,8 @@ describe("The pay of the first trips to Canyon", function()
 end)
 
 describe("Every later cart", function()
-	-- The mark of a beast says how that beast alone gets home, so a cart full of the rarest ones can
-	-- be too much for a while after a rebirth; there is always a lighter load that is not.
+	-- A cart full of the rarest beasts can be too much for a while after a rebirth; there is always a
+	-- lighter load that is not. The marks find it by themselves: see Marks.spec.
 	it("brings home, as soon as it can, the common beasts of all its slots but one", function()
 		for _, later in LATER_CARTS do
 			local slots, biome, tried = Carts.Carts[later.cart].Slots, later.biome, 0
@@ -142,6 +144,9 @@ describe("Every later cart", function()
 			for _, outing in HaulTrips.with(slots, biome) do
 				if tried == SLOWEST or not HaulTrips.canFill(outing, wish) then
 					continue
+				end
+				if tried == 0 then
+					expect(outing.speed).toBeLessThanOrEqual(later.first)
 				end
 				tried += 1
 				local arrived = HaulTrips.play(outing, wish).arrived

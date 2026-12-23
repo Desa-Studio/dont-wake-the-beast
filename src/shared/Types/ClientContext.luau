@@ -3,11 +3,13 @@
 -- client state and App check themselves against their interface type here where they return.
 local Beast = require(script.Parent.Beast)
 local BiomeTypes = require(script.Parent.Biome)
+local CarryTypes = require(script.Parent.Carry)
 local CartTypes = require(script.Parent.Cart)
 local CollectionTypes = require(script.Parent.Collection)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local InputTypes = require(script.Parent.Input)
 local MapPiece = require(script.Parent.MapPiece)
 local MomentsTypes = require(script.Parent.Moments)
 local Packages = require(script.Parent.Packages)
@@ -37,6 +39,9 @@ export type ClientDeps = {
 	-- local Player in the game, a folder in a test (decision D61). Optional for the tests of the
 	-- other controllers; Input refuses to boot without it.
 	read inputOwner: Instance?,
+	-- Under which instance the client puts the actions of the interface, never the Player. Without it
+	-- the interface has no keys.
+	read interfaceOwner: Instance?,
 	-- Under which instance App mounts the interface: the PlayerGui in the game, a folder in a
 	-- test. Optional for the tests of the controllers; App then mounts nothing.
 	read guiRoot: Instance?,
@@ -50,6 +55,9 @@ export type ClientDeps = {
 	read ownPosition: (() -> Vector3?)?,
 	-- Where the camera is, or nil while there is none.
 	read cameraPosition: (() -> Vector3?)?,
+	-- Where a point of the world is on the screen, in real px as the AbsolutePosition of a GuiObject, or
+	-- nil behind the camera.
+	read toScreen: ((point: Vector3) -> Vector2?)?,
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
 	-- Seconds on a clock that only moves forward: `os.clock` in the game, a FakeClock in a test.
@@ -89,9 +97,17 @@ export type ClientDeps = {
 	read chat: ChatWindow?,
 	-- The quality level saved on this device, from 1 to 10, or nil when Roblox picks it.
 	read savedQuality: (() -> number?)?,
+	-- Whether the window of the game has the focus; without it, it always has.
+	read isFocused: (() -> boolean)?,
 	-- The device the player uses now, and a signal of its changes: it returns how to stop listening.
 	read preferredInput: (() -> Enum.PreferredInput)?,
 	read onPreferredInput: ((listener: () -> ()) -> () -> ())?,
+	-- What the player moves the interface with, each time, and the window of the game losing the
+	-- focus: each returns how to stop listening.
+	read onInputUsed: ((listener: (kind: InputTypes.InputKind) -> ()) -> () -> ())?,
+	read onWindowBlur: ((listener: () -> ()) -> () -> ())?,
+	-- Whether the engine is playing again the last steps, which the server corrected.
+	read isResimulating: (() -> boolean)?,
 	-- How a key or a button is called, and its picture.
 	read keyText: ((key: Enum.KeyCode) -> string)?,
 	read keyImage: ((key: Enum.KeyCode) -> string)?,
@@ -110,6 +126,12 @@ export type ClientModule = {
 
 export type NetClientController = ClientModule & {
 	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
+	-- The same under an `opId` of the caller, who may repeat it; also returns whether the server answered.
+	read send: (
+		name: string,
+		args: Context.ActionArgs?,
+		opId: string
+	) -> (Context.ActionResult, boolean),
 	-- Fires with each notice the server sent about the local player's trip, once checked.
 	read Noticed: Signal<TripTypes.Notice>,
 	-- Fires with each notice about something the player bought, once checked.
@@ -124,19 +146,14 @@ export type ClientState = ClientModule & {
 	read changed: (key: string) -> Signal<unknown>,
 }
 
--- What the player can ask for besides moving.
-export type GameAction = "Capture" | "Sprint" | "Calm" | "SaveBeast"
+-- What the player asks for and with which device; what each is, is in Types/Input.
+export type GameAction = InputTypes.GameAction
+export type InterfaceAction = InputTypes.InterfaceAction
+export type PanelName = InputTypes.PanelName
+export type Device = InputTypes.Device
+export type InputKind = InputTypes.InputKind
+export type InputController = ClientModule & InputTypes.InputApi
 
-export type InputController = ClientModule & {
-	-- Each fires once per press, whatever the device: when it begins and when it ends.
-	read ActionBegan: Signal<GameAction>,
-	read ActionEnded: Signal<GameAction>,
-	-- Makes a button of the interface press and release an action, for touch screens.
-	read bindButton: (action: GameAction, button: GuiButton) -> (),
-	-- Ends an action for the game if it began, such as one under a button that hides; the engine's
-	-- state stays the device's, and the next press after it lets go begins the action again.
-	read release: (action: GameAction) -> (),
-}
 -- A sleeping beast near the camera, and the server's body of it, which a mark over it adorns.
 export type NearBeast = {
 	read id: string,
@@ -203,21 +220,8 @@ export type BeastViewController = ClientModule & {
 	read Dressed: Signal<Model>,
 }
 
-export type CarryController = ClientModule & {
-	-- How many more beasts the local player's arms can take.
-	read freeSlots: () -> number,
-	-- What the Capture action does: pressing starts a capture of the nearest capturable beast,
-	-- releasing before the hold is over cancels it.
-	read beginCapture: () -> (),
-	read endCapture: () -> (),
-	-- Whether Capture has something to do: a capture in progress, or a beast in reach and a free arm.
-	read canCapture: () -> boolean,
-	read CapturableChanged: Signal<boolean>,
-	-- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
-	read CaptureProgress: Signal<number>,
-	-- Fires with the code of the server's refusal when a capture is refused.
-	read CaptureRefused: Signal<string>,
-}
+-- What takes a beast in the arms: its functions are in Types/Carry.
+export type CarryController = ClientModule & CarryTypes.CarryApi
 
 -- What the trip HUD reads and asks for: the cargo, the Calm, Sprint and whom to help.
 export type TripControlsController = ClientModule & {
@@ -235,6 +239,8 @@ export type TripControlsController = ClientModule & {
 	read CalmChargesChanged: Signal<number>,
 	read SprintChanged: Signal<boolean>,
 	read HelpTargetChanged: Signal<number?>,
+	-- Fires with the code of why a Calm the player asked for does not start.
+	read CalmRefused: Signal<string>,
 }
 
 -- What the economy HUD and panels read and ask for: the coins, the pen and the upgrades. The
@@ -253,6 +259,12 @@ export type EconomyControlsController = ClientModule & {
 	read sell: (index: number, entry: Economy.PenEntry) -> (),
 	read resolveFullPen: (index: number, entry: Economy.PenEntry) -> (),
 	read buy: (name: Economy.UpgradeName) -> (),
+	-- Whether the server already sent it.
+	read isLoaded: (key: "pen" | "upgrades") -> boolean,
+	-- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>". WaitingChanged fires
+	-- when one starts and when it ends.
+	read isWaiting: (key: string) -> boolean,
+	read WaitingChanged: Signal<>,
 	read CoinsChanged: Signal<number>,
 	read PenChanged: Signal<>,
 	read UpgradesChanged: Signal<>,
@@ -285,17 +297,6 @@ export type SettingsControlsController = ClientModule & SettingsTypes.SettingsCo
 -- moment out by itself.
 export type MomentsController = ClientModule & MomentsTypes.MomentsApi
 
-export type PanelName =
-	"Pen"
-	| "Upgrades"
-	| "FullPen"
-	| "Rebirth"
-	| "Biomes"
-	| "Shop"
-	| "Index"
-	| "Settings"
-	| "More"
-
 -- Which panel is open: at most one at a time.
 export type PanelControlsController = ClientModule & {
 	read open: (name: PanelName) -> (),
@@ -306,10 +307,7 @@ export type PanelControlsController = ClientModule & {
 }
 
 -- Draws the beasts and the coins of the pens near the camera.
-export type PenViewController = ClientModule & {
-	-- How much of the pens shows from now on (decision D98).
-	read setDetail: (detail: Creature.Detail) -> (),
-}
+export type PenViewController = ClientModule & WorldViews.Detailed
 
 -- Draws each treadmill's belt moving and the player who trains on it running in place.
 export type TreadmillViewController = ClientModule
@@ -323,14 +321,12 @@ export type AmbienceViewController = ClientModule & WorldViews.Ambience
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
-export type GateViewController = ClientModule
+export type GateViewController = ClientModule & WorldViews.Detailed
+
 -- Dresses each biome over what the server lays in it: its field, its rocks, its mud and its potholes.
 export type BiomeViewController = ClientModule
 
-export type EffectsController = ClientModule & {
-	-- How many effects show from now on (decision D98).
-	read setDetail: (detail: Creature.Detail) -> (),
-}
+export type EffectsController = ClientModule & WorldViews.Detailed
 export type AudioController = ClientModule & {
 	-- Whether the sound effects and the music are heard from now on (decision D98).
 	read setGroups: (sound: boolean, music: boolean) -> (),

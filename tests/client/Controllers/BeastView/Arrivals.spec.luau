@@ -17,7 +17,9 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
-local SPECIES = "meadow_common"
+-- A species of this spec alone: a golden beast of the game, in a place where that runs too, would
+-- take a turn here before the spare drawings.
+local SPECIES = "arrivals_only"
 local GOLD = BeastLook.Mutations.Golden.Accent
 local LIMIT = CreatureView.DressedPerFrame
 

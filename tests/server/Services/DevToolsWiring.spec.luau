@@ -95,9 +95,10 @@ describe("DevTools keys", function()
 		local keys: { [Enum.KeyCode]: string } = {}
 		noteKeys(InputConfig, keys)
 		expect(keys[InputConfig.Actions[1].Binding.Keyboard]).never.toBeNil()
-		-- The ones of the interface (decision D103), also before Config/Input has them.
-		keys[Enum.KeyCode.X], keys[Enum.KeyCode.ButtonB] = "Back", "Back"
-		keys[Enum.KeyCode.DPadUp] = "Menu"
+		-- The ones of the interface too (decision D103): how to go back and how to enter the menu.
+		for _, key in { Enum.KeyCode.X, Enum.KeyCode.ButtonB, Enum.KeyCode.DPadUp } do
+			expect(`{key.Name} {keys[key]}`).toBe(`{key.Name} Config/Input`)
+		end
 		-- What a prompt without a button has, which is no button.
 		keys[Enum.KeyCode.None] = nil
 

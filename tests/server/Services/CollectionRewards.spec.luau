@@ -177,7 +177,7 @@ describe("ClaimCollectionReward that cannot be paid", function()
 	it("keeps the reward when the wallet refuses", function()
 		local _, session = withMeadow()
 		local saveSoon = jest.spyOn(h.ctx.Persistence, "saveSoon")
-		local refusal = { ok = false, code = "insufficient" }
+		local refusal = { ok = false, code = "not_ready" }
 		jest.spyOn(h.ctx.Wallet, "change").mockReturnValueOnce(refusal)
 
 		expect(claim(h, session, "Meadow")).toEqual(refusal)
