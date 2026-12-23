@@ -27,9 +27,9 @@ export type Handle = {
 	read instance: Frame,
 	read show: (text: string, tone: Tone) -> (),
 	-- Where the messages go among what shares the top with them: how wide they are, how far from the
-	-- top the first one goes and how many show at once, up to the rows of the stack. The oldest that
-	-- no longer fit leave at once.
-	read setPlace: (width: number, top: number, count: number) -> (),
+	-- top the first one goes, how many show at once, up to the rows of the stack, and how far left of
+	-- the middle, 0 when absent. The oldest that no longer fit leave at once.
+	read setPlace: (width: number, top: number, count: number, shift: number?) -> (),
 	read destroy: () -> (),
 }
 
@@ -233,9 +233,11 @@ function Toast.new(parent: Instance, props: Props): Handle
 	handle = table.freeze({
 		instance = stack,
 		show = show,
-		setPlace = function(width: number, top: number, count: number)
+		setPlace = function(width: number, top: number, count: number, shift: number?)
 			limit = count
 			padding.PaddingTop = UDim.new(0, top)
+			-- The messages are in the middle of what the padding leaves.
+			padding.PaddingRight = UDim.new(0, 2 * (shift or 0))
 			resize(rows, width)
 			trim(rows, count)
 		end,

@@ -19,7 +19,7 @@ local jest = JestGlobals.jest
 -- The remotes live under the module itself, next to Actions and Schema.
 local HOME: Instance = ReplicatedStorage.Shared.Infra.Net
 
--- What was under the module before the test: the place under test may have booted its own Main.
+-- What was under the module before the test, Actions and Schema among it: not what the test added.
 local before: { Instance }
 -- Reason: required after `jest.resetModules`, because the module keeps the remotes it created.
 local Net: any

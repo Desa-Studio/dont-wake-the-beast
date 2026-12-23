@@ -61,19 +61,22 @@ test("the project of the suite is the test project without the two Main", functi
 		"**/Main.server.luau **/Main.client.luau",
 		"ignored"
 	)
+	-- The only two keys that may differ.
+	suite.name, suite.globIgnorePaths = nil, nil
+	whole.name, whole.globIgnorePaths = nil, nil
 	-- Every value with the way to it, sorted: the order of the keys does not count.
 	local function flat(value: any, path: string, into: { string }): string
-		if type(value) == "table" then
+		if type(value) == "table" and next(value) ~= nil then
 			for key, inner in value do
 				flat(inner, `{path}/{key}`, into)
 			end
 		else
-			table.insert(into, `{path}={value}`)
+			table.insert(into, `{path}={if type(value) == "table" then "empty" else value}`)
 		end
 		table.sort(into)
 		return table.concat(into, "\n")
 	end
-	expectEqual(flat(suite.tree, "", {}), flat(whole.tree, "", {}), "tree")
+	expectEqual(flat(suite, "", {}), flat(whole, "", {}), "project")
 end)
 
 return {}

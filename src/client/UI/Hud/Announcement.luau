@@ -207,7 +207,7 @@ end
 -- Whether something the player has to see first is over the place of the banner in `layer`.
 local function isCovered(ctx: ClientContext, layer: Instance): boolean
 	return ctx.PanelControls.current() ~= nil
-		or (ctx.ShopControls.escape() ~= nil and HudLayout.isCompact(layer))
+		or (HudLayout.isCompact(layer) and HudLayout.offerShows(layer))
 end
 
 -- A function that says whether the player was already in the game at the last look: their pen arrived.

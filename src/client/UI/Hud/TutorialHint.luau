@@ -1,9 +1,9 @@
 --!strict
 -- TutorialHint: says in one short sentence what the step of the tutorial in course asks for (decision
 -- D90), at the top center of the HUD under whatever hangs there or, on a phone, at the bottom center,
--- clear of the arrow. It takes no input and stands aside while a panel, an escape window or, on a
--- phone, the banner of a Legendary is open. On the treadmill it counts the Speed that is left and then
--- says how to get off. For the goal that is in the interface it rings the
+-- clear of the arrow. It takes no input and stands aside while a panel, the offer of a Second Chance or,
+-- on a phone, the banner of a Legendary is open. On the treadmill it counts the Speed that is left and
+-- then says how to get off. For the goal that is in the interface it rings the
 -- Upgrades button; when the tutorial ends it says goodbye.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -83,6 +83,7 @@ type View = {
 	said: string,
 	barrier: GuiObject?,
 	banner: GuiObject?,
+	offer: GuiObject?,
 	-- Whether a step was ever shown: only who did the tutorial hears that it ended.
 	started: boolean,
 }
@@ -170,6 +171,7 @@ local function build(layer: Instance, trove: Packages.Trove): View
 		said = "",
 		barrier = pieceOf(layer, BARRIER),
 		banner = pieceOf(layer, BANNER),
+		offer = pieceOf(layer, HudLayout.offer),
 		started = false,
 	}
 end
@@ -190,18 +192,18 @@ local function buildRing(button: GuiObject, trove: Packages.Trove): Ring
 	return { frame = frame, scale = scale, stopPulse = nil }
 end
 
--- How much Speed the treadmill still has to give for the step in course: at least 1 until the server
--- says it is done.
+-- How much Speed the player lacks to be as fast as the tutorial asks; 0 or less once they are.
 local function speedLeft(ctx: ClientContext): number
 	local serverTime = ctx.deps.serverTime
 	local speed = ctx.ProgressControls.speedAt(if serverTime then serverTime() else 0)
-	return math.max(math.ceil(TutorialRules.trainSpeed() - speed), 1)
+	return math.ceil(TutorialRules.trainSpeed() - speed)
 end
 
 -- What the player reads of `line` on the device in use.
 local function textOf(ctx: ClientContext, line: Line): string
 	if line == TRAINING then
-		return string.format(line.text, Format.thousands(speedLeft(ctx)))
+		-- At least 1 until the server says the step is done.
+		return string.format(line.text, Format.thousands(math.max(speedLeft(ctx), 1)))
 	end
 	if line.action == nil then
 		return line.text
@@ -259,14 +261,17 @@ end
 local function isCovered(view: View, ctx: ClientContext, layer: Instance): boolean
 	local banner = view.banner
 	return ctx.PanelControls.current() ~= nil
-		or ctx.ShopControls.escape() ~= nil
+		or HudLayout.offerShows(layer)
 		or (banner ~= nil and banner.Visible and HudLayout.isCompact(layer))
 end
 
 -- What the hint says for `step`, whatever covers it.
 local function lineFor(ctx: ClientContext, step: Tutorial.TutorialView): Line
-	if ctx.ProgressControls.training() then
-		return if step.goal == "train" then TRAINING else TRAINED
+	local training = ctx.ProgressControls.training() ~= nil
+	if training and step.goal == "train" then
+		return TRAINING
+	elseif training and speedLeft(ctx) <= 0 then
+		return TRAINED
 	elseif ctx.TutorialView.isRefilling() then
 		return REFILL
 	elseif step.goal == "upgrade" and ChatRoom.isFolded() then
@@ -328,8 +333,8 @@ function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext
 	if view.barrier then
 		trove:Connect(view.barrier:GetPropertyChangedSignal("Visible"), place)
 	end
-	if view.banner then
-		trove:Connect(view.banner:GetPropertyChangedSignal("Visible"), update)
+	for _, piece in { view.banner, view.offer } do
+		trove:Connect(piece:GetPropertyChangedSignal("Visible"), update)
 	end
 	HudLayout.follow(parent, trove, place)
 	trove:Connect(ctx.TutorialView.Changed, update)
@@ -339,7 +344,6 @@ function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext
 		update()
 	end)
 	trove:Connect(ctx.PanelControls.Changed, update)
-	trove:Connect(ctx.ShopControls.EscapeChanged, update)
 	trove:Connect(ctx.ProgressControls.TrainingChanged, update)
 	followTime(ctx, trove, update)
 	trove:Add(function()

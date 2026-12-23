@@ -12,7 +12,7 @@ local Refusals: { [string]: { [string]: string } } = {
 		vanished = "It vanished!",
 		noticed = "It heard you! Walk, don't run.",
 		lost_it = "It got away from you!",
-		no_capture = "It got away from you!",
+		no_capture = "Almost! Hold it again.",
 		too_soon = "Hold it a little longer!",
 	},
 	Calm = {
