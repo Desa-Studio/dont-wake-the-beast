@@ -93,4 +93,15 @@ describe("HumanoidEvents", function()
 		end)).toBe(true)
 		stop()
 	end)
+
+	itWhereHumanoidsStep("says how hard a Humanoid is told to walk", function()
+		local humanoid = newHumanoid()
+		expect(HumanoidEvents.pushOf(humanoid)).toBe(0)
+
+		humanoid:Move(Vector3.new(0.6, 0, 0))
+
+		expect(waitFor(function()
+			return math.abs(HumanoidEvents.pushOf(humanoid) - 0.6) < 0.01
+		end)).toBe(true)
+	end)
 end)

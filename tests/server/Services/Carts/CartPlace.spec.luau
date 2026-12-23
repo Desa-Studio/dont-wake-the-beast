@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
 local Config = require(ReplicatedStorage.Shared.Config.World)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -119,6 +120,35 @@ describe("Carts out on a plot", function()
 			expect(sweep(session, cart)).toEqual({})
 		end)
 	end
+end)
+
+describe("Carts among the rocks of Canyon", function()
+	-- A spot of the map of seed 1 where the last cart fits on none of its twelve sides.
+	local POCKET = Vector3.new(152.3, ON_GROUND, -964.9)
+
+	it("never puts the middle of the cart inside a rock, even with rocks all around", function()
+		local last = CartsConfig.Carts[#CartsConfig.Carts]
+		local _, session = CartSteps.enter(h, A, { rebirths = last.Rebirth })
+		local rocks = SpawnRules.rocks(1, "Canyon")
+		local touched, inside = 0, {}
+		for turn = 0, TURNS - 1 do
+			local yaw = math.rad(turn * 360 / TURNS)
+			h.ctx.Movement.teleport(session, CFrame.new(POCKET) * CFrame.Angles(0, yaw, 0))
+			local body = CartSteps.body(h)
+			body.Anchored = true
+			touched += #hits(body)
+			for _, rock in rocks do
+				local at = { x = body.Position.X, z = body.Position.Z }
+				if WorldLayout.inRectangle(at, rock.center, rock.size) then
+					table.insert(inside, turn)
+				end
+			end
+		end
+
+		-- The spot is what it says: the cart always touches something there.
+		expect(touched >= TURNS).toBe(true)
+		expect(inside).toEqual({})
+	end)
 end)
 
 describe("Carts taken out and parked", function()

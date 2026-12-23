@@ -1,7 +1,7 @@
 --!strict
--- HumanoidEvents: the jumps and deaths of a Humanoid as the engine reports them, handed to the
--- services as `deps.humanoidEvents`. A jump is the Humanoid entering the Jumping state; a death is
--- its Died event.
+-- HumanoidEvents: the jumps and deaths of a Humanoid as the engine reports them, and how hard it is
+-- told to walk, handed to the services as `deps.humanoidEvents`. A jump is the Humanoid entering the
+-- Jumping state; a death is its Died event.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -28,6 +28,12 @@ function HumanoidEvents.onDied(humanoid: Humanoid, fn: () -> ()): () -> ()
 	return function()
 		connection:Disconnect()
 	end
+end
+
+-- How hard the player of `humanoid` pushes to walk now, from 0 to 1, on any device: under Server
+-- Authority the server moves the character from their input, so it knows.
+function HumanoidEvents.pushOf(humanoid: Humanoid): number
+	return humanoid.MoveDirection.Magnitude
 end
 
 -- Checked here so that a drift from what the services expect fails in this file.

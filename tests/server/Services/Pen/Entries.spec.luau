@@ -77,6 +77,28 @@ describe("Pen entries", function()
 	end)
 end)
 
+describe("Pen.countOf", function()
+	it("counts a pen without copying it", function()
+		local _, session = PenSteps.seeded(h, A, { beasts = PenSteps.beasts(12, COMMON) })
+		local profile = assert(session.profile, "expected a profile")
+		-- Whoever goes over the beasts, as a copy does, throws.
+		setmetatable(profile.beasts :: any, {
+			__iter = function()
+				error("the pen was gone over")
+			end,
+		})
+
+		expect(Pen.countOf(session)).toBe(12)
+	end)
+
+	it("is 0 while the profile is not loaded", function()
+		local player = h.players:join(B)
+		local session = assert(h.ctx.PlayerSession.get(player), "expected a session")
+
+		expect(Pen.countOf(session)).toBe(0)
+	end)
+end)
+
 describe("Pen coins that outlive the session", function()
 	it("settles when the player leaves, so the saved pair keeps every coin", function()
 		local player, session = PenSteps.seeded(h, A, { beasts = PenSteps.beasts(1, COMMON) })
