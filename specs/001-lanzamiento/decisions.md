@@ -60,6 +60,7 @@ del 2026-12-11.
 - **D112** sale de R001-T070 (2026-12-22), provisional, tomada de noche sin el usuario: el carro
   atraviesa a las bestias dormidas y vender con el corral lleno pide dos pulsaciones. Precisa D77
   y D66.
+- **D117** sale de R001-T089 (2026-12-22), provisional: balance final. Sustituye a D108 y precisa D82.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1751,6 +1752,7 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
 ## D108 · El ritmo del 10.º renacimiento se mide con el jugador mediano
 
 Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor de R001-T107. Precisa D82.
+**Sustituida por D117.**
 
 - **Regla:** del 1.º al 9.º, cada renacimiento tarda más que el anterior con cualquiera de las semillas 1 a 9.
   El 10.º se compara con el 9.º por la mediana de esas nueve partidas.
@@ -1866,3 +1868,22 @@ Provisional, 2026-12-22. Sale de R001-T115.
 - **Motivo:** si un servicio fallaba al irse un jugador, lo que venía detrás no se limpiaba, y ahí está cerrar su guardado.
 - **Coste si es un error:** se deshace en `newTrove`. Trove está fijado en 1.8.0; al actualizarlo hay que correr la puerta
   entera, y `SessionCleanup.spec` se pone en rojo si el método desaparece.
+
+## D117 · Balance final: el 10.º renacimiento y el carro lleno desde Canyon
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T089. Sustituye a D108 y precisa D82. Cifras en
+[balance.md](../../docs/balance.md#balance-final-r001-t089).
+
+- **Regla:** el 10.º renacimiento pide 1.250.000 de `Speed` (antes 850.000). Cada uno de los diez tarda más que el anterior en
+  las 100 partidas simuladas, sin medianas.
+- **Motivo:** con tamaños y colección, en 55 de 100 partidas simuladas el 10.º era más corto que el 9.º. Con 1.200.000 aún
+  fallaba una; con 1.250.000, ninguna, y sobran 230 s.
+- **Coste si es un error:** un número en `Config.Rebirth` y dos en `LateProgression.spec`. El último renacimiento dura unos 14
+  min más de mediana. Una vez publicado, bajarlo no perjudica a nadie; subirlo, sí.
+- **Regla:** el carro lleno de quien acaba de comprar `Canyon` llega a casa al menos 3 de cada 4 veces, también con mejoras por
+  menos del 3 % de lo que pagó; sin ninguna, como mucho 1 de cada 4 de media. Y paga más por minuto que uno lleno de `Swamp`.
+- **Regla:** con los carros 2 a 4 llega siempre, desde el primer viaje, una carga de `Common` con un hueco libre. Llenarlos de
+  lo más raro puede salir mal un rato tras cada renacimiento.
+- **Motivo:** se cumple con los números de hoy. Lo que casi nunca llegaba en R001-T070 era un robot sin mejoras y con dos `Calm`.
+- **Coste si es un error:** solo pruebas (`Hauls.spec`). Si al jugar se pierden demasiados carros, lo primero es bajar el
+  `cageDamage` de `Canyon`: cuatro números que no tocan el ritmo.

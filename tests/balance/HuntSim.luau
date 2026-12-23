@@ -1,0 +1,262 @@
+--!strict
+-- HuntSim: one trip of the simulated player, built on the real rules and Config. It hunts in its
+-- open biomes the species with the most coinsPerSecond whose indicator is reach for its Speed and
+-- carries it home without bumps, mud, Sprint or Calm. With a cart it brings as many of it as fit
+-- and as the map holds while the first one arrives asleep (decision D82). When it collects, a
+-- species it never delivered goes first, as soon as it is reach.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local Collection = require(ReplicatedStorage.Shared.Config.Collection)
+local Trip = require(ReplicatedStorage.Shared.Config.Trip)
+local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
+local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
+local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local SimState = require(script.Parent.SimState)
+
+type Point = WorldLayout.Point
+type State = SimState.State
+
+-- Where the simulated player hunts: the middle of a species' band, x = 0 (the card's choice), and
+-- how many of the species the map holds.
+type Target = { read species: Beast.Species, read point: Point, read count: number }
+-- One trip: how many beasts of its target the player brings, and the size of each that has one.
+export type Trip = {
+	read target: Target,
+	read count: number,
+	read sizes: { [number]: Beast.Size },
+}
+
+local HuntSim = {}
+
+-- The band of `species` in its biome: its middle, at x = 0, and how many sleep in it.
+local function targetOf(species: Beast.Species): Target
+	local strip = WorldLayout.biome(species.biome)
+	for _, band in Biomes[species.biome].Species do
+		if band.species == species.id then
+			local z = -(strip.start + (band.from + band.to) / 2 * strip.length)
+			return { species = species, point = { x = 0, z = z }, count = band.count }
+		end
+	end
+	error(`species "{species.id}" has no band in {species.biome}`)
+end
+
+-- What `count` beasts of `species`, with the sizes of `sizes`, weigh for the player: less in a cart
+-- (CartRules.loadWeight).
+local function loadOf(
+	state: State,
+	species: Beast.Species,
+	count: number,
+	sizes: { [number]: Beast.Size }
+): number
+	local weight = 0
+	for index = 1, count do
+		weight += SizeRules.weight(species.id, sizes[index])
+	end
+	return if state.slots > 0 then CartRules.loadWeight(weight) else weight
+end
+
+-- Whether the mark over a normal beast of `target` is reach for the state's player.
+local function isReach(state: State, target: Target): boolean
+	local species = target.species
+	return MovementRules.indicator(
+		state.speed,
+		loadOf(state, species, 1, {}),
+		species.sleepDrain,
+		SimState.distance(target.point, state.plot.delivery.center)
+	) == "reach"
+end
+
+-- The species with the most coinsPerSecond in the open biomes whose indicator from its band to the
+-- delivery zone is reach for the state's player: of those it never delivered, when `missing`.
+local function chooseTarget(state: State, missing: boolean): Target?
+	local best: Target? = nil
+	local available = state.world.biomes
+	for _, biome in available do
+		if not BiomeRules.isOpen(state.biomes, biome, available) then
+			continue
+		end
+		-- Without the Legendary, which has no band: it appears on its own (decision D81).
+		for _, species in CollectionRules.speciesOf(biome) do
+			if missing and state.speciesAt[species.id] then
+				continue
+			end
+			local target = targetOf(species)
+			local better = best == nil or species.coinsPerSecond > best.species.coinsPerSecond
+			if better and isReach(state, target) then
+				best = target
+			end
+		end
+	end
+	return best
+end
+
+-- Whether the first of `count` beasts of `target` with `sizes`, captured one after the other,
+-- arrives asleep.
+local function arrivesAsleep(
+	state: State,
+	target: Target,
+	count: number,
+	sizes: { [number]: Beast.Size }
+): boolean
+	local species = target.species
+	local sleep = MovementRules.estimateSleep(
+		state.speed,
+		loadOf(state, species, count, sizes),
+		species.sleepDrain,
+		SimState.distance(target.point, state.plot.delivery.center)
+	)
+	local waiting = (count - 1) * Trip.CaptureHoldSeconds * species.sleepDrain
+	return sleep - waiting > Trip.RestlessAt
+end
+
+-- How many beasts that give `coinsPerSecond` the pen takes: its free room and, when the player
+-- swaps, one for each beast in it that gives less.
+local function wanted(state: State, coinsPerSecond: number): number
+	local count = UpgradeRules.penCapacity(state.levels.Pen) - #state.pen
+	if state.world.swaps then
+		for _, entry in state.pen do
+			if EconomyRules.beastRate(entry) < coinsPerSecond then
+				count += 1
+			end
+		end
+	end
+	return count
+end
+
+-- Rolls the size of each of `count` beasts of `target`. The player leaves a large one that would
+-- not let the first arrive asleep, and takes a normal one.
+local function rollSizes(state: State, target: Target, count: number): { [number]: Beast.Size }
+	local sizes: { [number]: Beast.Size } = {}
+	if not state.world.sizes then
+		return sizes
+	end
+	for index = 1, count do
+		local size = SizeRules.sizeFor(state.sizeRng:NextNumber())
+		if size then
+			sizes[index] = size
+			if not arrivesAsleep(state, target, count, sizes) then
+				sizes[index] = nil
+			end
+		end
+	end
+	return sizes
+end
+
+-- The next trip of the player: a species its collection misses, when it collects and one is reach;
+-- otherwise the species that gives the most and as many of it as the cart holds, the map has and
+-- the pen takes while the first one arrives asleep. Nil when the pen wants none.
+function HuntSim.nextTrip(state: State): Trip?
+	local new = if state.world.collects then chooseTarget(state, true) else nil
+	local target = new or chooseTarget(state, false)
+	assert(target, "no species is reach from the delivery zone")
+	local room = wanted(state, target.species.coinsPerSecond)
+	-- A new species goes home even when the pen wants none: it is sold at the door.
+	local count = math.min(math.max(state.slots, 1), target.count, if new then 1 else room)
+	if count < 1 then
+		return nil
+	end
+	while count > 1 and not arrivesAsleep(state, target, count, {}) do
+		count -= 1
+	end
+	return { target = target, count = count, sizes = rollSizes(state, target, count) }
+end
+
+-- Sells the beast of the pen that gives the least.
+local function sellWorst(state: State)
+	local worst, worstRate = 1, math.huge
+	for index, entry in state.pen do
+		local rate = EconomyRules.beastRate(entry)
+		if rate < worstRate then
+			worst, worstRate = index, rate
+		end
+	end
+	local sold = table.remove(state.pen, worst)
+	assert(sold, "a full pen has beasts")
+	state.coins += EconomyRules.sellValue(sold)
+	SimState.record(state, "sold", sold.species)
+end
+
+-- Collects the reward of `biome` once its species that are not Legendary were all delivered.
+local function claim(state: State, biome: string)
+	if not state.world.rewards or state.rewardAt[biome] then
+		return
+	end
+	for _, species in CollectionRules.speciesOf(biome) do
+		if not state.speciesAt[species.id] then
+			return
+		end
+	end
+	state.rewardAt[biome] = state.now
+	state.coins += Collection.Rewards[biome]
+	SimState.record(state, "reward", biome)
+end
+
+-- What the event of a delivery calls `entry`: its species, its mutation and its size.
+local function nameOf(entry: Economy.PenEntry): string
+	local name = entry.species
+	if entry.mutation then
+		name ..= ` {entry.mutation}`
+	end
+	return if entry.size then `{name} {entry.size}` else name
+end
+
+-- Puts `entry`, a beast of `species`, in the pen, which sells its worst one when it was full, and
+-- notes it in the collection.
+local function deliver(state: State, species: Beast.Species, entry: Economy.PenEntry)
+	table.insert(state.pen, entry)
+	if #state.pen > UpgradeRules.penCapacity(state.levels.Pen) then
+		sellWorst(state)
+	end
+	state.pending = EconomyRules.settle(state.pending, state.now, SimState.penRate(state))
+	state.speciesAt[species.id] = state.speciesAt[species.id] or state.now
+	state.firstHuntAt[species.biome] = state.firstHuntAt[species.biome] or state.now
+	SimState.record(state, "delivered", nameOf(entry))
+	claim(state, species.biome)
+end
+
+-- Walks to the target of `trip`, captures its beasts one after the other, each with the mutation it
+-- rolls, and carries them home. False when the time runs out before they are delivered.
+function HuntSim.hunt(state: State, trip: Trip): boolean
+	local species, home = trip.target.species, state.plot.delivery.center
+	SimState.walkTo(state, trip.target.point)
+	state.now += Trip.CaptureHoldSeconds
+	local reduction = UpgradeRules.effect("SoftGrip", state.levels.SoftGrip)
+	-- The bar of the first beast, the lowest of the trip.
+	local bar = SleepRules.start(
+		Trip.SleepMax,
+		state.now,
+		SleepRules.rateFor(species.sleepDrain, reduction)
+	)
+	state.now += (trip.count - 1) * Trip.CaptureHoldSeconds
+	local load = loadOf(state, species, trip.count, trip.sizes)
+	local loaded = MovementRules.walkSpeed(state.speed)
+		* MovementRules.loadFactor(state.speed, load)
+	SimState.walkAt(state, home, loaded)
+	-- A reach beast never turns restless on the way, so the walk home has no restless slowdown.
+	local mood = SleepRules.stateOf(SleepRules.meterAt(bar, state.now))
+	assert(mood == "Asleep", `the beast arrived {mood}: the simulation assumes it stays asleep`)
+	if state.now > state.seconds then
+		return false
+	end
+	for index = 1, trip.count do
+		local mutation = SpawnRules.rollMutation(state.rng)
+		deliver(
+			state,
+			species,
+			{ species = species.id, mutation = mutation, size = trip.sizes[index] }
+		)
+	end
+	return true
+end
+
+return HuntSim

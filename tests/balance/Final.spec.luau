@@ -1,0 +1,148 @@
+--!strict
+-- Tests for the final balance, with everything on: sizes, collection rewards, biomes and carts. The
+-- pace of the spec holds for a player who trains 30 s per trip, a reward brings the next rebirth
+-- closer and never skips it, and neither does a pack of coins (decisions D96, D105 and D117, task
+-- R001-T089).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
+local BalanceSim = require(ReplicatedStorage.Tests.balance.BalanceSim)
+local ProgressSim = require(ReplicatedStorage.Tests.balance.ProgressSim)
+local SimState = require(ReplicatedStorage.Tests.balance.SimState)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+-- The goal of the spec, and the windows of the first two rebirths (plan of sprint 4).
+local FIRST_UPGRADE_SECONDS = 180
+local FIRST_REBIRTH: { number } = { 720, 1080 }
+local SECOND_REBIRTH: { number } = { 2100, 2700 }
+local SEEDS = 5
+-- A plot in the middle of the row and the two at its ends, the farthest from the beasts.
+local PLOTS: { number } = { 1, 4, 8 }
+-- The seeds that try the ten rebirths: the first five; 19, whose pen has so much luck with its
+-- mutations that the tenth rebirth used to be shorter than the ninth (decision D108); and 48, with
+-- the longest ninth of the first hundred (decision D117).
+local PACE_SEEDS: { number } = { 1, 2, 3, 4, 5, 19, 48 }
+-- Longer than the ten rebirths take.
+local WHOLE_GAME_SECONDS = 45000
+-- The players who do the ten rebirths twice, with rewards and without them.
+local REWARD_SEEDS = 3
+-- The least a rebirth takes with a reward, as a share of what it takes without it.
+local LEAST_WITH_REWARD = 0.9
+
+-- The whole game but the rewards: the player still goes for its collection.
+local NO_REWARDS: SimState.World = table.clone(ProgressSim.FULL) :: any
+(NO_REWARDS :: any).rewards = false
+
+local function within(value: number?, window: { number }): boolean
+	return value ~= nil and value >= window[1] and value <= window[2]
+end
+
+-- The ten rebirths of a player of 30 s of treadmill per trip on plot 4.
+local function play(seed: number, world: SimState.World?): ProgressSim.Run
+	return ProgressSim.run({
+		seed = seed,
+		plot = 4,
+		seconds = WHOLE_GAME_SECONDS,
+		trainPerTrip = 30,
+		world = world,
+	})
+end
+
+-- The whole games played so far, by seed: several tests read the same ones, and each takes a while.
+local played: { [number]: ProgressSim.Run } = {}
+
+local function wholeGame(seed: number): ProgressSim.Run
+	played[seed] = played[seed] or play(seed)
+	return played[seed]
+end
+
+-- Calls `check` with the events of the first 45 minutes of every seed on every plot.
+local function forEachStart(check: (label: string, events: { ProgressSim.Event }) -> ())
+	for seed = 1, SEEDS do
+		for _, plot in PLOTS do
+			local options =
+				{ seed = seed, plot = plot, seconds = SECOND_REBIRTH[2], trainPerTrip = 30 }
+			check(`seed {seed}, plot {plot}`, ProgressSim.run(options).events)
+		end
+	end
+end
+
+describe("The final pace", function()
+	it("gives the first upgrade before 180 s", function()
+		forEachStart(function(label, events)
+			local at = BalanceSim.firstPurchaseAt(events)
+			local inTime = at ~= nil and at < FIRST_UPGRADE_SECONDS
+			expect({ label, at, inTime }).toEqual({ label, at, true })
+		end)
+	end)
+
+	it("holds the windows of the first two rebirths", function()
+		forEachStart(function(label, events)
+			local times = ProgressSim.rebirthsAt(events)
+			local first, second = within(times[1], FIRST_REBIRTH), within(times[2], SECOND_REBIRTH)
+			expect({ label, times, first, second }).toEqual({ label, times, true, true })
+		end)
+	end)
+
+	it("makes each of the ten rebirths take longer than the one before", function()
+		for _, seed in PACE_SEEDS do
+			local lengths = ProgressSim.lengthsOf(wholeGame(seed).events)
+			expect({ seed, #lengths }).toEqual({ seed, #Rebirth.Steps })
+			for index = 2, #lengths do
+				local length, before = lengths[index], lengths[index - 1]
+				expect({ seed, index, before, length, length > before }).toEqual({
+					seed,
+					index,
+					before,
+					length,
+					true,
+				})
+			end
+		end
+	end)
+end)
+
+describe("The final prices", function()
+	it("lets no reward shorten a rebirth by more than 10 %", function()
+		for seed = 1, REWARD_SEEDS do
+			local with = wholeGame(seed)
+			local without = ProgressSim.lengthsOf(play(seed, NO_REWARDS).events)
+			expect({ seed, with.rewardAt.Canyon ~= nil }).toEqual({ seed, true })
+			for index, length in ProgressSim.lengthsOf(with.events) do
+				local share = length / without[index]
+				expect({ seed, index, share, share >= LEAST_WITH_REWARD }).toEqual({
+					seed,
+					index,
+					share,
+					true,
+				})
+			end
+		end
+	end)
+
+	it("lets no pack pay more than the next rebirth, nor a leftover more than a bag", function()
+		-- What the passes multiply the pen by: the richest player who can buy a pack.
+		local passes = ShopRules.coinsMultiplier(true, true)
+		for seed = 1, SEEDS do
+			local rates = wholeGame(seed).rates
+			expect({ seed, #rates }).toEqual({ seed, #Rebirth.Steps })
+			for index, rate in rates do
+				local rebirths, price = index - 1, Rebirth.Steps[index].Coins
+				for pack in Shop.Packs do
+					-- Reason: the packs are read by their names.
+					local paid = ShopRules.packCoins(pack :: any, rate * passes, rebirths)
+					expect({ pack, index, paid, paid <= price }).toEqual({ pack, index, paid, true })
+				end
+				local bag = ShopRules.packCoins("CoinsSmall", rate * passes, rebirths)
+				local leftover = ShopRules.unusedCoins(rate * passes, rebirths)
+				expect({ index, leftover, leftover <= bag }).toEqual({ index, leftover, true })
+			end
+		end
+	end)
+end)
