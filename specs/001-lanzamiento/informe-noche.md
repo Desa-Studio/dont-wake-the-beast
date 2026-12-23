@@ -93,7 +93,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   guardado real en la nube toca en los ensayos del lugar de pruebas.
 - **Fallos raros del viaje** (R001-T121): correr junto a una bestia ya la despierta siempre; si reapareces sin morir, tu carga cae donde
   estabas; andando te bajas de la caminadora; el carro no reaparece dentro de ella ni de una roca; y el fallo de un jugador ya no para
-  las entregas de los demás. Puerta completa con 2.266 pruebas. Parte jugada en PC con teclado; faltan dedo, mando y dos jugadores. En revisión.
+  las entregas de los demás. La revisión encontró, ya de antes, que un fallo al soltar o entregar podía dejar bestias cogidas para siempre o
+  duplicadas: cerrado. Bajarse andando es D118, provisional. Puerta completa con 2.377 pruebas. Parte jugada en PC con teclado; faltan
+  dedo, mando y dos jugadores.
 - **Pantallas del teléfono y menú `More`** (R001-T119): en el teléfono caben seis botones sin pisar los pulgares, y `More` guarda `Biomes`,
   `Index` y `Settings`. El botón del carro ya no estorba a la palanca y el chat no tapa nada. Una prueba nueva revisa 25 situaciones en
   cuatro tamaños de pantalla. `Index` y `Settings` se abren vacías: su contenido va en R001-T094 y R001-T110. Puerta completa con 2.365
@@ -197,6 +199,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
     Los archivos pintados de todo esto están también en `.worktrees/noche/creatures/out/`, que git no guarda: no borres
     esa carpeta. Al aprobar, primero la criatura (`approve <id>`) y después sus mutaciones (`approve <id> --mutations`).
   - No borres `.worktrees/n-thunder` ni `.worktrees/n-dandy`: aprobarlas usa archivos que solo están ahí.
+- **Decidir el 10.º renacimiento** (D117) antes de publicar: pide 1.250.000 de `Speed`, dura unos 107 minutos y el 98 % es caminadora.
+- Probar en un teléfono y una tableta de verdad: los botones, el chat al entrar y bajarse andando de la caminadora.
 - Aprobar o cambiar los precios en Robux (R001-T072) y crear los pases y productos (R001-T074).
 - Subir los 14 iconos de la tienda (`assets/ui/icon-*.png`), ya dibujados.
 - Subir imágenes: carro, los tres biomas, Legendary, captura, tienda, ajustes e índice. Mientras tanto se
@@ -204,6 +208,6 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Siguiente paso
 
-Retomar los seis trabajos parados, de uno en uno: terminar, puerta completa, revisión e integrar. Después, lo que queda del
-sprint 7. Los últimos commits de la rama están sin subir a GitHub y sin puerta completa: la última subida, `b6b7e8a`, la
-pasó con 2.139 pruebas.
+Los seis trabajos que estaban a medias ya están terminados, revisados y en esta rama. Lo siguiente es tu juicio sobre las criaturas,
+los sonidos y los precios. Del sprint 7 quedan sin empezar R001-T094, R001-T092, R001-T110, R001-T120, R001-T116, R001-T095, R001-T093,
+R001-T090, R001-T122 y R001-T097. La rama no entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.
