@@ -37,6 +37,8 @@ export type Offer = {
 	read note: string?,
 	-- The step of the ladder the player is on.
 	read current: boolean?,
+	-- Whether the server still has to answer the press: the button is off and keeps the focus.
+	read waiting: boolean?,
 	-- The step to buy now, which pulses.
 	read calls: boolean?,
 }
@@ -276,7 +278,7 @@ local function buildAction(card: Frame, props: Props, trove: Packages.Trove): (o
 		buildButton(holder, props, { name = "BuyButton", theme = "gray", style = "Glossy" }, trove)
 	local test: Button.Handle? = nil
 	return function(offer: Offer)
-		local pretend = offer.look == "test"
+		local pretend, waiting = offer.look == "test", offer.waiting == true
 		if pretend and test == nil then
 			test = buildButton(
 				holder,
@@ -287,12 +289,15 @@ local function buildAction(card: Frame, props: Props, trove: Packages.Trove): (o
 		end
 		if test then
 			test.setText(offer.text)
+			test.setTheme(if waiting then "gray" else "yellow")
+			test.setWaiting(waiting)
 			test.instance.Visible = pretend
 			test.setDisabled(not pretend)
 		end
 		buy.instance.Visible = not pretend
 		buy.setText(offer.text)
-		buy.setTheme(if offer.look == "sale" then "robux" else "gray")
+		buy.setTheme(if offer.look == "sale" and not waiting then "robux" else "gray")
+		buy.setWaiting(waiting)
 		-- As an upgrade at its top level: a dull green looked like a purchase that does not work.
 		buy.setIcon(if offer.look == "owned" then "Check" else nil)
 		buy.setDisabled(offer.look ~= "sale")

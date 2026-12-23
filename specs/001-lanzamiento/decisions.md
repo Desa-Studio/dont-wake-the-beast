@@ -2135,13 +2135,17 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tr
   que ya traía no se anuncian. Lo que se gasta al momento dice lo que hizo: `Your cart is good as new!`, `Your Calm is full!`.
 - **Regla:** los paquetes de monedas conservan la cifra entera, por D88: es lo que se paga. El premio de la colección y lo que gana una
   bestia se acortan desde 10.000.
-- **Regla:** en la colección, `Catch 4 more` se puede pulsar y cierra el panel, como `Let's go!` en el corral vacío. `Claim` lleva la
-  moneda y `Go to Biomes`, el candado.
+- **Regla:** en la colección, `Catch 4 more` se puede pulsar y cierra el panel. No pone la flecha de `Let's go!`: la bestia
+  más cercana puede ser de otro bioma, o una que ya tiene. `Claim` lleva la moneda y `Go to Biomes`, el candado.
 - **Motivo:** el botón gris no decía qué hacer.
 - **Regla:** ningún texto cuenta las especies de memoria: `You found all 4!` sale de cuántas tiene el bioma.
 - **Regla:** con `Auto`, si el juego bajó solo a `Low`, el ajuste lo dice.
 - **Regla:** dos toques en 0,3 s son uno en toda la tienda, no en cada fila.
 - **Motivo:** jugado con teclado, el segundo `Enter` caía en la fila siguiente y pedía otra compra.
+- **Regla:** sin respuesta en 8 s, `Claim` y los botones de la tienda vuelven, con la pieza común (`Infra/Requests`). Repetir un premio es
+  la misma petición para el servidor, que lo paga una vez; repetir una compra pide otra ventana de Roblox, que siempre pregunta.
+- **Regla:** un rechazo que llega tarde no dice nada. Un premio pagado sí, una sola vez, y lo comprado también: llega por su propio aviso.
+- **Motivo:** lo que se cobró no se puede dar por fallido.
 - **Regla:** si el guardado que pide una acción falla, la acción sigue hecha: el fallo se cuenta (`save_failed`) y el guardado queda
   pendiente para el siguiente hueco. No cambia el guardado confirmado de las compras de Roblox (D86).
 - **Motivo:** el jugador cobraba y leía que no se pudo.

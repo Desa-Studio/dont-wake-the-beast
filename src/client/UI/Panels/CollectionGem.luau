@@ -23,23 +23,20 @@ export type Handle = {
 
 local CollectionGem = {}
 
--- Rays of `color` that turn behind what is in `parent`, `share` times its size.
-function CollectionGem.rays(
-	parent: Instance,
-	color: Color3,
-	share: number,
-	fade: number,
-	trove: Packages.Trove
-)
+-- Their color, how large they are for what they turn behind and how much shows through them.
+export type Rays = { read color: Color3, read share: number, read fade: number }
+
+-- Rays that turn behind what is in `parent`.
+function CollectionGem.rays(parent: Instance, look: Rays, trove: Packages.Trove)
 	local rays = Instance.new("ImageLabel")
 	rays.Name = "Sunburst"
 	rays.BackgroundTransparency = 1
 	rays.Image = Assets.Textures.Sunburst
-	rays.ImageColor3 = color
-	rays.ImageTransparency = fade
+	rays.ImageColor3 = look.color
+	rays.ImageTransparency = look.fade
 	rays.AnchorPoint = CENTER
 	rays.Position = MIDDLE
-	rays.Size = UDim2.fromScale(share, share)
+	rays.Size = UDim2.fromScale(look.share, look.share)
 	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
 	rays.Parent = parent
 	local stopSpin = Motion.spin(rays)
@@ -59,7 +56,7 @@ local function buildStone(
 	local color = if look then look.Accent else COLORS.White
 	local found = Layers.frame("Stone", holder)
 	local light = color:Lerp(COLORS.White, GEM.Tint)
-	CollectionGem.rays(found, light, GEM.Glint, GEM.GlintFade, trove)
+	CollectionGem.rays(found, { color = light, share = GEM.Glint, fade = GEM.GlintFade }, trove)
 	local stone = Layers.frame("Cut", found)
 	stone.AnchorPoint = CENTER
 	stone.Position = MIDDLE

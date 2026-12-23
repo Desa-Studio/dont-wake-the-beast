@@ -154,7 +154,7 @@ local function update(parts: Parts, offer: Offer)
 		button.setText(offer.text or "")
 		button.setTheme(LOOKS[action].theme)
 		button.setIcon(LOOKS[action].icon)
-		button.setDisabled(action == "claiming")
+		button.setWaiting(action == "claiming")
 	end
 	Pulse.toggle(parts.pulse, parts.scale, action == "claim")
 	arrange(parts)

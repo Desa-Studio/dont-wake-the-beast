@@ -13,6 +13,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ActionArgs = Context.ActionArgs
+type ActionResult = Context.ActionResult
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
 
@@ -29,6 +30,8 @@ export type Request = {
 	-- What the request is about, as the player sees it: a repeat is one about the same. Without it every
 	-- request is a new one.
 	read about: string?,
+	-- Takes every answer in place of the signal of refusals, a late one too: what the server did is done.
+	read onAnswer: ((result: ActionResult, isLate: boolean) -> ())?,
 }
 
 -- The requests of one key: until when the last one waits, how many there were, and the opId of the one
@@ -124,14 +127,20 @@ function Requests.ask(self: Requests, key: string, request: Request)
 		if hasAnswered and not isUndecided and slot.opId == opId then
 			slot.opId = nil
 		end
-		local limit = slot.limit
-		if slot.count ~= count or limit == nil then
-			return
+		local limit = if slot.count == count then slot.limit else nil
+		if limit then
+			slot.limit = nil
 		end
-		slot.limit = nil
-		self._changed:Fire()
 		-- The answer may come before the frame that ends a request out of time.
-		if not result.ok and nowOf(self) < limit then
+		local isLate = limit == nil or nowOf(self) >= limit
+		-- Before the others hear that the wait ended, so that they see what came of it.
+		if request.onAnswer then
+			request.onAnswer(result, isLate)
+		end
+		if limit then
+			self._changed:Fire()
+		end
+		if not (result.ok or isLate or request.onAnswer) then
 			self._refused:Fire(result.code)
 		end
 	end)

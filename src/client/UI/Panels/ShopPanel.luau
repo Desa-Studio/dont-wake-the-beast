@@ -75,11 +75,11 @@ local function offerOf(ctx: ClientContext, key: string): ShopRows.Offer
 	if key == REPAIR and ctx.CartControls.view() == nil then
 		return { look = "locked", text = TEXTS.NeedsCart }
 	end
+	local calls, isTest = step ~= nil, controls.isTest(key)
 	if controls.isAsking(key) then
-		return { look = "off", text = TEXTS.Opening }
+		return { look = if isTest then "test" else "sale", text = TEXTS.Opening, waiting = true }
 	end
-	local calls = step ~= nil
-	if controls.isTest(key) then
+	if isTest then
 		return { look = "test", text = TEXTS.Test, calls = calls }
 	end
 	local price = controls.priceOf(key)

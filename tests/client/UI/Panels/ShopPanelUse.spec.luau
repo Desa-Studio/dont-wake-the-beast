@@ -91,7 +91,9 @@ describe("ShopPanel requests", function()
 		ShopSteps.push(harness, { forSale = ON_SALE })
 
 		tap("SpeedX2")
-		expect(Probe.shows(row("SpeedX2"), "Opening…")).toBe(true)
+		-- On the same button, which keeps the focus.
+		expect(Probe.buttonText(row("SpeedX2"), "TestButton")).toBe("Opening…")
+		expect(Probe.isEnabled(row("SpeedX2"), "TestButton")).toBe(false)
 		answer()
 
 		expect(toasts).toEqual({ "bad: Finish your other purchase first." })
