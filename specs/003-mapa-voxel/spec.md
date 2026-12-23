@@ -4,7 +4,7 @@
 |---|---|
 | Version | 2 |
 | Date | 2026-12-22 |
-| Status | Borrador, pendiente de que el usuario lo apruebe |
+| Status | Aprobada por el usuario el 2026-12-22 (versión 2) |
 | Fuente | Conversación con el usuario del 2026-12-22 |
 | Norma técnica | [Guía de ingeniería](../../docs/guia-de-ingenieria.md) |
 | Decisiones | [decisions.md](decisions.md) |
@@ -95,7 +95,7 @@ recto se cruce con tantos como hoy:
 |---|---|---|
 | Barro | 16 → 7 | 8 → 4 |
 | Rocas | — | 24 → 10 |
-| Bestias salvajes | — | 4 con recorrido de 80 → 2 con recorrido de 55, al mismo paso |
+| Bestias salvajes | — | 4 con recorrido de 80 → 2 con recorrido de 70, al mismo paso |
 
 Los baches ya cubren de lado a lado y no cambian de regla. El número de bestias por etapa tampoco
 cambia. Son valores de partida. La simulación de balance no cuenta obstáculos, así que una prueba nueva

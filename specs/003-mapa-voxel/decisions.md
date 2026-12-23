@@ -15,12 +15,12 @@
 | D17 | Un poco menos de elementos en las etapas que en el primer concepto. | «disminuir un poco, no tanto, pero sí un poco, la carga de elementos» |
 | D18 | Cada zona tiene su propio gigante y su propio esqueleto. | «todas tienen el mismo animal grande y los mismos calaveras o esqueletos» |
 
-## Del constructor, a la espera de aprobación con la spec
+## Del constructor, aprobadas con la spec el 2026-12-22
 
 | Decisión | Regla | Motivo |
 |---|---|---|
 | D09 | Campo de 152 y margen de 24 a cada lado, donde no duermen bestias. | Permite piezas grandes sin esconder ninguna bestia |
-| D10 | Barro 7 en Swamp y 4 en Canyon, 10 rocas y 2 bestias salvajes con recorrido de 55. | Un viaje recto cruza tantos obstáculos como hoy |
+| D10 | Barro 7 en Swamp y 4 en Canyon, 10 rocas y 2 bestias salvajes con recorrido de 70. | Un viaje recto cruza tantos obstáculos como hoy |
 | D11 | Un portón de hueso o roca por etapa, distinto en cada una; la barrera actual llena el arco. | Marca el cambio de zona sin tocar la regla de D78 (spec 001) |
 | D12 | Gigantes: tortuga (base), toro (Meadow), cocodrilo (Swamp), dragón (Canyon). Esqueletos: mamut, serpiente, reptil de tres cuernos y garra. | Cuenta el tema y da una referencia visible desde lejos |
 | D13 | Cada etapa tiene su luz, que cambia solo para quien la cruza. | Las distingue sin gastar piezas |
@@ -28,3 +28,7 @@
 | D15 | Las bestias siguen en low poly. | El usuario pidió vóxel para el mapa y no habló de las bestias |
 | D16 | Las piezas sólidas tienen sitio fijo y lo que sale de la semilla las evita. | Nada aparece dentro de una pieza |
 | D19 | Los elementos bajan entre un cuarto y un tercio y se deja un tramo tranquilo entre piezas grandes. | Concreta D17 |
+| D20 | Una pieza con tacos no cambia de tamaño: las variantes de tamaño son modelos aparte. Solo los árboles de la ladera varían un 15 %. Concreta las reglas 1 y 7 de las piezas. | Escalar una pieza descuadra sus tacos con los del suelo |
+| D21 | Lo sólido del decorado usa el grupo `Furniture`: un personaje lo rodea y un carro lo atraviesa. | Un carro no puede quedarse enganchado (M03); es la regla de la caminadora |
+| D22 | El generador de piezas vive en `mapgen/`, aparte de `creatures/`, y reutiliza su `gen/blender.py`. | Las criaturas son low poly sin textura; el mapa, vóxel con tacos |
+| D23 | Para una bestia suelta, el terreno a los lados de las etapas cuenta como una roca. | `LooseRules` ya rebota en las rocas y no hace falta otra regla |

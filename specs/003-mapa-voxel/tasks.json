@@ -1,0 +1,1682 @@
+{
+ "spec_id": "003-mapa-voxel",
+ "version": 1,
+ "title": "Mapa vóxel",
+ "execution_policy": "Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin dependencia entre sí y que no tocan los mismos archivos pueden correr a la vez. Cada hito desde S2 abre con su plan detallado (plan-s<N>.md). Nada se sube a Roblox sin permiso del usuario; push, merge y PR, solo cuando los pida.",
+ "milestones": [
+  {
+   "id": "S1",
+   "title": "Prueba técnica y forma nueva",
+   "status": "planned",
+   "window": "sin fecha",
+   "release_target": null,
+   "depends_on": [],
+   "task_ids": [
+    "R003-T001",
+    "R003-T002",
+    "R003-T003",
+    "R003-T004",
+    "R003-T005",
+    "R003-T006"
+   ],
+   "release_gate_task": "R003-T006",
+   "exit_criteria": [
+    "La prueba P1 contestada",
+    "El mapa tiene la forma nueva y el balance de hoy"
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Piezas, juego y base",
+   "status": "planned",
+   "window": "sin fecha",
+   "release_target": null,
+   "depends_on": [
+    "S1"
+   ],
+   "task_ids": [
+    "R003-T007",
+    "R003-T008",
+    "R003-T009",
+    "R003-T010",
+    "R003-T011",
+    "R003-T012",
+    "R003-T013",
+    "R003-T014",
+    "R003-T015",
+    "R003-T016",
+    "R003-T017",
+    "R003-T018"
+   ],
+   "release_gate_task": "R003-T018",
+   "exit_criteria": [
+    "El generador hace piezas con tacos y el juego las dibuja",
+    "La base aprobada en el juego"
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Meadow",
+   "status": "planned",
+   "window": "sin fecha",
+   "release_target": null,
+   "depends_on": [
+    "S2"
+   ],
+   "task_ids": [
+    "R003-T019",
+    "R003-T020",
+    "R003-T021",
+    "R003-T022"
+   ],
+   "release_gate_task": "R003-T022",
+   "exit_criteria": [
+    "Meadow aprobado en el juego"
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "Swamp",
+   "status": "planned",
+   "window": "sin fecha",
+   "release_target": null,
+   "depends_on": [
+    "S3"
+   ],
+   "task_ids": [
+    "R003-T023",
+    "R003-T024",
+    "R003-T025",
+    "R003-T026"
+   ],
+   "release_gate_task": "R003-T026",
+   "exit_criteria": [
+    "Swamp aprobado en el juego"
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "Canyon",
+   "status": "planned",
+   "window": "sin fecha",
+   "release_target": null,
+   "depends_on": [
+    "S4"
+   ],
+   "task_ids": [
+    "R003-T027",
+    "R003-T028",
+    "R003-T029",
+    "R003-T030"
+   ],
+   "release_gate_task": "R003-T030",
+   "exit_criteria": [
+    "Canyon aprobado en el juego"
+   ]
+  },
+  {
+   "id": "S6",
+   "title": "Luz, movimiento y medida",
+   "status": "planned",
+   "window": "sin fecha",
+   "release_target": null,
+   "depends_on": [
+    "S5"
+   ],
+   "task_ids": [
+    "R003-T031",
+    "R003-T032",
+    "R003-T033",
+    "R003-T034",
+    "R003-T035"
+   ],
+   "release_gate_task": "R003-T035",
+   "exit_criteria": [
+    "M01 a M09 con evidencia"
+   ]
+  }
+ ],
+ "acceptance_scenarios": [
+  {
+   "id": "M01",
+   "text": "un jugador sale de su corral, cruza la plaza y entra en Meadow sin chocar con nada en línea recta desde ninguna de las ocho parcelas"
+  },
+  {
+   "id": "M02",
+   "text": "con 20 semillas, ninguna bestia, bache, barro ni roca cae dentro de una pieza sólida ni fuera de los 200 de ancho"
+  },
+  {
+   "id": "M03",
+   "text": "el quinto carro, cargado, va y vuelve de Canyon por el centro sin engancharse"
+  },
+  {
+   "id": "M04",
+   "text": "nadie sale del mapa por los escalones entre la plaza y Meadow"
+  },
+  {
+   "id": "M05",
+   "text": "con 20 semillas, toda bestia dormida se ve desde algún punto del camino a menos de 100"
+  },
+  {
+   "id": "M06",
+   "text": "quien no compró Swamp ve el portón cerrado, y quien lo compró lo cruza"
+  },
+  {
+   "id": "M07",
+   "text": "las pruebas de balance pasan en sus ventanas actuales, y los cruces esperados con cada obstáculo quedan a menos de un 20 % de los de hoy"
+  },
+  {
+   "id": "M08",
+   "text": "en el teléfono de referencia, el recorrido de los corrales al fondo de Canyon y vuelta se mantiene en 30 fotogramas por segundo o más"
+  },
+  {
+   "id": "M09",
+   "text": "el usuario aprueba cada zona vista dentro del juego"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "R003-T001",
+   "milestone": "S1",
+   "title": "Plan y registro de la spec 003",
+   "prompt": "Sigue la ficha de R003-T001 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [],
+   "status": "done",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/plan.md",
+    "specs/003-mapa-voxel/tasks.json",
+    "specs/003-mapa-voxel/tasks.md",
+    "specs/003-mapa-voxel/decisions.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "S1 detallado y fichas de S2 a S6",
+    "Cada parte de la spec tiene su tarea",
+    "El plan está en Linear con sus hitos y bloqueos"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T002",
+   "milestone": "S1",
+   "title": "Prueba P1: tacos sobre una pieza y sobre el suelo",
+   "prompt": "Sigue la ficha de R003-T002 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T001"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "Subir a Roblox espera el permiso del usuario para esa subida. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/trials/P1-tacos/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "P1-tacos.md contesta las cinco preguntas con captura y cifra",
+    "Si falla la 1, la 2 o la 5, se para y se le cuenta al usuario"
+   ],
+   "verify": "P1-tacos.md con sus capturas de Studio",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T003",
+   "milestone": "S1",
+   "title": "Base ancha y etapas estrechas",
+   "prompt": "Sigue la ficha de R003-T003 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T001"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/World.luau",
+    "src/shared/Rules/WorldLayout.luau",
+    "src/shared/Rules/LooseRules.luau",
+    "src/server/Services/World/Map.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Base de 368 y etapas de 200 centradas",
+    "Ocho muros sin rendijas, también sin Canyon (M04)",
+    "Una bestia suelta nunca sale del mapa"
+   ],
+   "verify": "`lune run tools/check` completo en verde",
+   "scenario_ids": [
+    "M04"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T004",
+   "milestone": "S1",
+   "title": "El decorado de hoy, en la forma nueva",
+   "prompt": "Sigue la ficha de R003-T004 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T003"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Rules/DecorRules.luau",
+    "src/client/Controllers/BiomeView/Plan.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Nada de fuera del muro cae sobre terreno pisable",
+    "Los hombros de la plaza quedan cubiertos de punta a punta"
+   ],
+   "verify": "`lune run tools/check` completo en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T005",
+   "milestone": "S1",
+   "title": "Los mismos obstáculos por viaje",
+   "prompt": "Sigue la ficha de R003-T005 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T003"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/Biomes.luau",
+    "docs/balance.md",
+    "tests/balance/Crossings.spec.luau",
+    "tests/shared/Rules/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Cruces esperados a menos de un 20 % de los de hoy (M07)",
+    "Ningún obstáculo sale de los 200 de ancho",
+    "Las pruebas de balance siguen en sus ventanas"
+   ],
+   "verify": "`lune run tools/check` completo en verde",
+   "scenario_ids": [
+    "M07"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T006",
+   "milestone": "S1",
+   "title": "Cierre de S1: la forma, jugada",
+   "prompt": "Sigue la ficha de R003-T006 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T002",
+    "R003-T004",
+    "R003-T005"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El usuario ve la forma en el juego. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "M01 desde los corrales 1, 4 y 8; M03 con el quinto carro; M04 en las cuatro esquinas",
+    "Capturas enviadas al usuario"
+   ],
+   "verify": "`lune run tools/check` completo en verde; entrada en acceptance-evidence.md",
+   "scenario_ids": [
+    "M01",
+    "M03",
+    "M04"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T007",
+   "milestone": "S2",
+   "title": "Plan detallado de la base",
+   "prompt": "Sigue la ficha de R003-T007 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T006"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/plan-s2.md",
+    "specs/003-mapa-voxel/tasks.json",
+    "specs/003-mapa-voxel/tasks.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El plan usa las respuestas de P1",
+    "Subido a Linear"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T008",
+   "milestone": "S2",
+   "title": "Generador: rejilla y malla con tacos",
+   "prompt": "Sigue la ficha de R003-T008 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T007"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/voxels.py",
+    "mapgen/mesher.py",
+    "mapgen/stud.py",
+    "mapgen/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Caras del mismo color y plano unidas, con UV del mundo entre 8",
+    "Ninguna malla pasa de 20.000 triángulos"
+   ],
+   "verify": "`py -m unittest discover -s mapgen/tests -t .` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T009",
+   "milestone": "S2",
+   "title": "Generador: comprobaciones, lámina y órdenes",
+   "prompt": "Sigue la ficha de R003-T009 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T008"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/piece.py",
+    "mapgen/checks.py",
+    "mapgen/sheet.py",
+    "mapgen/cli.py",
+    "mapgen/README.md",
+    "mapgen/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Techos de 1.500, 4.000 y 15.000 triángulos y 60 modelos en total",
+    "Una pieza de campo que taparía una bestia se rechaza",
+    "Una pieza central deja 20 de ancho y 12 de alto",
+    "`check`, `sheet`, `approve`, `export` y `luau` por conjunto"
+   ],
+   "verify": "`py -m unittest discover -s mapgen/tests -t .` en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T010",
+   "milestone": "S2",
+   "title": "Generador: exportación y módulo Luau",
+   "prompt": "Sigue la ficha de R003-T010 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T009"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/bpy_export.py",
+    "mapgen/luau.py",
+    "src/shared/Types/MapPiece.luau",
+    "src/shared/Config/MapPieces/",
+    "mapgen/tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Lo que se sube es lo que se aprobó",
+    "El módulo generado pasa la puerta del juego"
+   ],
+   "verify": "`py -m unittest discover -s mapgen/tests -t .` en verde; `lune run tools/check` completo en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T011",
+   "milestone": "S2",
+   "title": "El cliente dibuja piezas de malla",
+   "prompt": "Sigue la ficha de R003-T011 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T010"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/MapPieceView.luau",
+    "src/client/Controllers/BiomeView/",
+    "src/shared/Types/Block.luau",
+    "src/shared/Types/ClientContext.luau",
+    "tests/client/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Una malla que falla deja la zona jugable, con un solo aviso",
+    "BiomeView empieza con las piezas listas o a los 10 s"
+   ],
+   "verify": "`lune run tools/check` completo en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T012",
+   "milestone": "S2",
+   "title": "Piezas fijas: cajas sólidas y sitios sin bestias",
+   "prompt": "Sigue la ficha de R003-T012 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T010"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/Landmarks.luau",
+    "src/shared/Config/ValidateWorld.luau",
+    "src/shared/Rules/LandmarkRules.luau",
+    "src/shared/Rules/SpawnRules.luau",
+    "src/server/Services/World/Landmarks.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "M02 con 20 semillas en los tres biomas",
+    "Un personaje rodea lo sólido y un carro lo atraviesa (D21)",
+    "Sin Canyon no aparece ninguna pieza suya",
+    "Los cruces esperados siguen a menos de un 20 %"
+   ],
+   "verify": "`lune run tools/check` completo en verde",
+   "scenario_ids": [
+    "M02"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T013",
+   "milestone": "S2",
+   "title": "Suelo con tacos",
+   "prompt": "Sigue la ficha de R003-T013 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T007"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/server/Services/World/Parts.luau",
+    "src/server/Services/World/Map.luau",
+    "src/server/Services/World/Strips.luau",
+    "tests/server/Services/World/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Un taco por stud, alineado entre suelos vecinos",
+    "El suelo sigue al mismo nivel, sin bordes que enganchen un carro"
+   ],
+   "verify": "`lune run tools/check` completo en verde",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T014",
+   "milestone": "S2",
+   "title": "Piezas de la base, aprobadas en lámina y subidas",
+   "prompt": "Sigue la ficha de R003-T014 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T010"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera su permiso.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/pieces/base.py",
+    "mapgen/approved/base/",
+    "src/shared/Config/MapPieces/Base.luau"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Las piezas de «Corrales» y «Plaza» de la spec, con la tortuga",
+    "El usuario aprueba la lámina antes de subir nada"
+   ],
+   "verify": "`py -m unittest discover -s mapgen/tests -t .` en verde; lámina enviada al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T015",
+   "milestone": "S2",
+   "title": "Corrales vestidos",
+   "prompt": "Sigue la ficha de R003-T015 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T011",
+    "R003-T012",
+    "R003-T013",
+    "R003-T014"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/BaseView/",
+    "src/shared/Config/BaseLooks.luau",
+    "src/server/Services/World/Map.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Ocho colores y un hueco de entrada de 34",
+    "El cartel cuelga entre los colmillos con sus tres datos y no choca",
+    "Caminadora, entrega y placa conservan su sitio",
+    "Los cinco carros salen sin tocar nada"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T016",
+   "milestone": "S2",
+   "title": "Plaza: mercado, carros y tortuga",
+   "prompt": "Sigue la ficha de R003-T016 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T015"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/BaseView/",
+    "src/shared/Config/BaseLooks.luau",
+    "tests/client/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Los cinco carros reales sobre pedestales con el rótulo de su renacimiento",
+    "Nada sólido a menos de 20 del centro de la boca de Meadow"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T017",
+   "milestone": "S2",
+   "title": "Los tres portones",
+   "prompt": "Sigue la ficha de R003-T017 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T011",
+    "R003-T012"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera su permiso.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/pieces/gates.py",
+    "src/shared/Config/Landmarks.luau",
+    "src/client/Controllers/GateView.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Un portón distinto por etapa (D11)",
+    "La barrera de Swamp y Canyon se comporta como hoy (M06)"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [
+    "M06"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T018",
+   "milestone": "S2",
+   "title": "Cierre: la base aprobada en el juego",
+   "prompt": "Sigue la ficha de R003-T018 en specs/003-mapa-voxel/plan.md y en plan-s2.md.",
+   "depends_on": [
+    "R003-T016",
+    "R003-T017"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El usuario aprueba la base vista dentro del juego (M09)"
+   ],
+   "verify": "`lune run tools/check` completo en verde; entrada en acceptance-evidence.md",
+   "scenario_ids": [
+    "M09"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T019",
+   "milestone": "S3",
+   "title": "Plan detallado de Meadow",
+   "prompt": "Sigue la ficha de R003-T019 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T018"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/plan-s3.md",
+    "specs/003-mapa-voxel/tasks.json",
+    "specs/003-mapa-voxel/tasks.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El plan usa lo que midió el hito anterior",
+    "Cada pieza tiene su tipo, su sitio y su techo de triángulos",
+    "Subido a Linear"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T020",
+   "milestone": "S3",
+   "title": "Piezas de Meadow, aprobadas en lámina y subidas",
+   "prompt": "Sigue la ficha de R003-T020 en specs/003-mapa-voxel/plan.md y en plan-s3.md.",
+   "depends_on": [
+    "R003-T019"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera el permiso del usuario para esa subida.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/pieces/meadow.py",
+    "mapgen/approved/meadow/",
+    "src/shared/Config/MapPieces/Meadow.luau"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Gigante, huesos y piezas pequeñas sin repetir animal con otra zona (D12, D18)",
+    "`py -m mapgen check` sin problemas: triángulos, ocultar, paso libre",
+    "El usuario aprueba la lámina antes de subir nada"
+   ],
+   "verify": "`py -m unittest discover -s mapgen/tests -t .` en verde; lámina enviada al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T021",
+   "milestone": "S3",
+   "title": "Meadow montado en el juego",
+   "prompt": "Sigue la ficha de R003-T021 en specs/003-mapa-voxel/plan.md y en plan-s3.md.",
+   "depends_on": [
+    "R003-T020"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/BiomeLooks/Meadow.luau",
+    "src/shared/Config/Landmarks.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Un cuarto a un tercio menos de elementos que en el primer concepto y un tramo tranquilo entre piezas grandes (D19)",
+    "M02 y M05 con 20 semillas; M03 con el quinto carro",
+    "Cada 40 studs del camino, hacia los cuatro lados, se ve una pieza grande y tres tipos pequeños",
+    "Los obstáculos cambian de aspecto y no de regla"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas del recorrido",
+   "scenario_ids": [
+    "M02",
+    "M05",
+    "M03"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T022",
+   "milestone": "S3",
+   "title": "Cierre: Meadow aprobado en el juego",
+   "prompt": "Sigue la ficha de R003-T022 en specs/003-mapa-voxel/plan.md y en plan-s3.md.",
+   "depends_on": [
+    "R003-T021"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El usuario aprueba la zona vista dentro del juego (M09)",
+    "Partida anotada con la salida real de los comandos"
+   ],
+   "verify": "`lune run tools/check` completo en verde; entrada en acceptance-evidence.md",
+   "scenario_ids": [
+    "M09"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T023",
+   "milestone": "S4",
+   "title": "Plan detallado de Swamp",
+   "prompt": "Sigue la ficha de R003-T023 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T022"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/plan-s4.md",
+    "specs/003-mapa-voxel/tasks.json",
+    "specs/003-mapa-voxel/tasks.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El plan usa lo que midió el hito anterior",
+    "Cada pieza tiene su tipo, su sitio y su techo de triángulos",
+    "Subido a Linear"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T024",
+   "milestone": "S4",
+   "title": "Piezas de Swamp, aprobadas en lámina y subidas",
+   "prompt": "Sigue la ficha de R003-T024 en specs/003-mapa-voxel/plan.md y en plan-s4.md.",
+   "depends_on": [
+    "R003-T023"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera el permiso del usuario para esa subida.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/pieces/swamp.py",
+    "mapgen/approved/swamp/",
+    "src/shared/Config/MapPieces/Swamp.luau"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Gigante, huesos y piezas pequeñas sin repetir animal con otra zona (D12, D18)",
+    "`py -m mapgen check` sin problemas: triángulos, ocultar, paso libre",
+    "El usuario aprueba la lámina antes de subir nada"
+   ],
+   "verify": "`py -m unittest discover -s mapgen/tests -t .` en verde; lámina enviada al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T025",
+   "milestone": "S4",
+   "title": "Swamp montado en el juego",
+   "prompt": "Sigue la ficha de R003-T025 en specs/003-mapa-voxel/plan.md y en plan-s4.md.",
+   "depends_on": [
+    "R003-T024"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/BiomeLooks/Swamp.luau",
+    "src/shared/Config/Landmarks.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Un cuarto a un tercio menos de elementos que en el primer concepto y un tramo tranquilo entre piezas grandes (D19)",
+    "M02 y M05 con 20 semillas; M03 con el quinto carro",
+    "Cada 40 studs del camino, hacia los cuatro lados, se ve una pieza grande y tres tipos pequeños",
+    "Los obstáculos cambian de aspecto y no de regla"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas del recorrido",
+   "scenario_ids": [
+    "M02",
+    "M05",
+    "M03"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T026",
+   "milestone": "S4",
+   "title": "Cierre: Swamp aprobado en el juego",
+   "prompt": "Sigue la ficha de R003-T026 en specs/003-mapa-voxel/plan.md y en plan-s4.md.",
+   "depends_on": [
+    "R003-T025"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El usuario aprueba la zona vista dentro del juego (M09)",
+    "Partida anotada con la salida real de los comandos"
+   ],
+   "verify": "`lune run tools/check` completo en verde; entrada en acceptance-evidence.md",
+   "scenario_ids": [
+    "M09"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T027",
+   "milestone": "S5",
+   "title": "Plan detallado de Canyon",
+   "prompt": "Sigue la ficha de R003-T027 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T026"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/plan-s5.md",
+    "specs/003-mapa-voxel/tasks.json",
+    "specs/003-mapa-voxel/tasks.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El plan usa lo que midió el hito anterior",
+    "Cada pieza tiene su tipo, su sitio y su techo de triángulos",
+    "Subido a Linear"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T028",
+   "milestone": "S5",
+   "title": "Piezas de Canyon, aprobadas en lámina y subidas",
+   "prompt": "Sigue la ficha de R003-T028 en specs/003-mapa-voxel/plan.md y en plan-s5.md.",
+   "depends_on": [
+    "R003-T027"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide. Subir a Roblox espera el permiso del usuario para esa subida.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/pieces/canyon.py",
+    "mapgen/approved/canyon/",
+    "src/shared/Config/MapPieces/Canyon.luau"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Gigante, huesos y piezas pequeñas sin repetir animal con otra zona (D12, D18)",
+    "`py -m mapgen check` sin problemas: triángulos, ocultar, paso libre",
+    "El usuario aprueba la lámina antes de subir nada"
+   ],
+   "verify": "`py -m unittest discover -s mapgen/tests -t .` en verde; lámina enviada al usuario",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T029",
+   "milestone": "S5",
+   "title": "Canyon montado en el juego",
+   "prompt": "Sigue la ficha de R003-T029 en specs/003-mapa-voxel/plan.md y en plan-s5.md.",
+   "depends_on": [
+    "R003-T028"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/BiomeLooks/Canyon.luau",
+    "src/shared/Config/Landmarks.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Un cuarto a un tercio menos de elementos que en el primer concepto y un tramo tranquilo entre piezas grandes (D19)",
+    "M02 y M05 con 20 semillas; M03 con el quinto carro",
+    "Cada 40 studs del camino, hacia los cuatro lados, se ve una pieza grande y tres tipos pequeños",
+    "Los obstáculos cambian de aspecto y no de regla",
+    "El dragón va en una cueva abierta tras el muro del final, que no se mueve"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas del recorrido",
+   "scenario_ids": [
+    "M02",
+    "M05",
+    "M03"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T030",
+   "milestone": "S5",
+   "title": "Cierre: Canyon aprobado en el juego",
+   "prompt": "Sigue la ficha de R003-T030 en specs/003-mapa-voxel/plan.md y en plan-s5.md.",
+   "depends_on": [
+    "R003-T029"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El aspecto lo aprueba el usuario (M09). Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "El usuario aprueba la zona vista dentro del juego (M09)",
+    "Partida anotada con la salida real de los comandos"
+   ],
+   "verify": "`lune run tools/check` completo en verde; entrada en acceptance-evidence.md",
+   "scenario_ids": [
+    "M09"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T031",
+   "milestone": "S6",
+   "title": "Plan detallado de luz, movimiento y medida",
+   "prompt": "Sigue la ficha de R003-T031 en specs/003-mapa-voxel/plan.md.",
+   "depends_on": [
+    "R003-T030"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/plan-s6.md",
+    "specs/003-mapa-voxel/tasks.json",
+    "specs/003-mapa-voxel/tasks.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Subido a Linear"
+   ],
+   "verify": "Autorrevisión de writing-plans hecha",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T032",
+   "milestone": "S6",
+   "title": "La luz de cada zona",
+   "prompt": "Sigue la ficha de R003-T032 en specs/003-mapa-voxel/plan.md y en plan-s6.md.",
+   "depends_on": [
+    "R003-T031"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/Ambience.luau",
+    "src/client/Controllers/AmbienceView.luau",
+    "tests/client/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Cambia en 2 s al cruzar un portón, solo en ese cliente",
+    "Ir y volver deprisa no deja la luz a medias"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T033",
+   "milestone": "S6",
+   "title": "Movimiento y partículas",
+   "prompt": "Sigue la ficha de R003-T033 en specs/003-mapa-voxel/plan.md y en plan-s6.md.",
+   "depends_on": [
+    "R003-T031"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/SceneryMotion.luau",
+    "tests/client/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Gigantes que respiran y farolillos que se mecen, en un solo bucle",
+    "Con los efectos al mínimo, todo quieto y sin partículas"
+   ],
+   "verify": "`lune run tools/check` completo en verde; GIF",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T034",
+   "milestone": "S6",
+   "title": "Medida en el teléfono y recorte",
+   "prompt": "Sigue la ficha de R003-T034 en specs/003-mapa-voxel/plan.md y en plan-s6.md.",
+   "depends_on": [
+    "R003-T032",
+    "R003-T033"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "El equipo elige el teléfono de referencia. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "docs/rendimiento.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Recorrido completo a 30 fotogramas por segundo o más (M08)",
+    "Si se recorta, en el orden de la spec"
+   ],
+   "verify": "Fila en docs/rendimiento.md",
+   "scenario_ids": [
+    "M08"
+   ],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T035",
+   "milestone": "S6",
+   "title": "Aceptación M01 a M09 y cierre",
+   "prompt": "Sigue la ficha de R003-T035 en specs/003-mapa-voxel/plan.md y en plan-s6.md.",
+   "depends_on": [
+    "R003-T034"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "required",
+   "approval_requirements": "Integrar en main espera a que el usuario lo pida.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Los nueve criterios con su evidencia",
+    "Defectos abiertos clasificados"
+   ],
+   "verify": "`lune run tools/check` completo en verde; acceptance-evidence.md completo",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  }
+ ],
+ "revision_history": [
+  {
+   "version": 1,
+   "date": "2026-12-22",
+   "change": "Plan inicial, con la spec 003 versión 2 aprobada"
+  }
+ ]
+}
