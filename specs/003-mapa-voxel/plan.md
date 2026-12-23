@@ -406,4 +406,20 @@ del muro del final. El muro invisible no se mueve.
 
 ## Linear
 
-Pendiente de subir.
+Hitos `003·S1` a `003·S6` del proyecto «Don't Wake the Beast», subidos el 2026-12-22. Issues sin asignar,
+con sus dependencias como bloqueos. Hecha: T001. En curso: T002. El resto, en Backlog.
+
+| Tarea | Issue | Tarea | Issue | Tarea | Issue |
+|---|---|---|---|---|---|
+| R003-T001 | DESA-424 | R003-T013 | DESA-436 | R003-T025 | DESA-448 |
+| R003-T002 | DESA-425 | R003-T014 | DESA-437 | R003-T026 | DESA-449 |
+| R003-T003 | DESA-426 | R003-T015 | DESA-438 | R003-T027 | DESA-450 |
+| R003-T004 | DESA-427 | R003-T016 | DESA-439 | R003-T028 | DESA-451 |
+| R003-T005 | DESA-428 | R003-T017 | DESA-440 | R003-T029 | DESA-452 |
+| R003-T006 | DESA-429 | R003-T018 | DESA-441 | R003-T030 | DESA-453 |
+| R003-T007 | DESA-430 | R003-T019 | DESA-442 | R003-T031 | DESA-454 |
+| R003-T008 | DESA-431 | R003-T020 | DESA-443 | R003-T032 | DESA-455 |
+| R003-T009 | DESA-432 | R003-T021 | DESA-444 | R003-T033 | DESA-456 |
+| R003-T010 | DESA-433 | R003-T022 | DESA-445 | R003-T034 | DESA-457 |
+| R003-T011 | DESA-434 | R003-T023 | DESA-446 | R003-T035 | DESA-458 |
+| R003-T012 | DESA-435 | R003-T024 | DESA-447 | | |
