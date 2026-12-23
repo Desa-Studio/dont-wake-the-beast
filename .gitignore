@@ -18,3 +18,6 @@ creatures/out/
 # The GIFs of an approved creature weigh megabytes and come out of its fiche again with
 # `py -m gen preview`: the sheet, the portrait, its identity and its asset ids are what is kept.
 creatures/approved/*/*.gif
+
+# Sheets and meshes of the map generator, before they are approved.
+mapgen/out/

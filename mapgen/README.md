@@ -1,0 +1,40 @@
+# Generador de piezas del mapa
+
+Modela por código las piezas del mapa vóxel: cubos de un stud con su taco encima. El diseño está en
+[specs/003-mapa-voxel/spec.md](../specs/003-mapa-voxel/spec.md) y el plan, en
+[plan.md](../specs/003-mapa-voxel/plan.md) y [plan-s2.md](../specs/003-mapa-voxel/plan-s2.md).
+
+## Qué hace falta
+
+Python 3.13 o posterior con numpy y Pillow. `sheet` usa además Blender, que se busca como en
+[creatures/README.md](../creatures/README.md#qué-hace-falta).
+
+## Órdenes
+
+Desde la raíz del repositorio:
+
+| Orden | Qué hace |
+|---|---|
+| `py -m unittest discover -s mapgen/tests -t .` | Las pruebas |
+| `py -m mapgen check [pieza…]` | Cuenta los triángulos de cada pieza y dice qué incumple. Sale con 1 si algo falla |
+| `py -m mapgen sheet base [--near]` | Monta la zona con las cámaras del concepto y la pone al lado de las imágenes aprobadas, en `out/base/vNN/`. Con `--near`, también cada pieza y los portones de cerca. Se niega si alguna pieza incumple algo |
+
+## Cómo se hace una pieza
+
+Una función devuelve un `Grid` (`voxels.py`) y una `Piece` (`piece.py`) dice qué es, dónde puede estar, qué
+tiene de sólido y si la tiñe el juego. Van en `pieces/`, reunidas por conjunto en `SETS`.
+
+- x es el este, y es arriba y z va hacia los corrales. El suelo está en y = 0.
+- **Un color por zona, no por cubo.** `mesher.py` une las caras del mismo color: un tono al azar por cubo
+  multiplica los triángulos. La variación entre cubos la pone la textura (`stud.py`, D25).
+- La textura tiene dos mitades de 8 × 8 cubos: con taco para las caras de arriba y lisa para el resto.
+- Lo que brilla (`glow=True`) es una malla aparte, sin textura.
+
+## Qué mide `check`
+
+Techo de triángulos por tipo (D26), que no quede vacía, que nada flote, que los sólidos no se salgan, que el
+paso de una pieza central quede libre, que lo teñido sea blanco o gris y que lo que va en el campo no esconda
+a una bestia (regla 2 de la spec). Si se parece al diseño, eso lo dice la lámina.
+
+En la lámina, el campo de Meadow, los carros, las caminadoras y los jugadores son figuras provisionales
+(`scenes.py`): en el juego van los de verdad.

@@ -90,7 +90,7 @@ def tile() -> Image                                          # 512 x 1024: tacos
 devuelve frases: techo de triángulos por tipo, sólidos fuera de la caja, y en `field` la regla 2 de la spec.
 `py -m mapgen check [nombre]`, `py -m mapgen sheet <conjunto>`: escribe en `mapgen/out/<conjunto>/vNN/`.
 
-- [ ] Prueba roja, código, suite en verde, commit.
+- [x] Prueba roja, código, suite en verde, commit.
 
 ### R003-T010 · Exportación y módulo Luau
 
@@ -109,7 +109,7 @@ en P1. Se niega si la pieza construida hoy no es la aprobada (huella de sus mall
 | Ladera | `HillWest`, `HillEast`, `HillBack`, `OakA`, `OakB`, `OakC`, `Pine` |
 | Gigante y portones | `Tortoise`, `GateMeadow`, `GateSwamp`, `GateCanyon` |
 
-- [ ] Modelar, `check` limpio, lámina con las cuatro cámaras del concepto y las piezas de cerca.
+- [x] Modelar, `check` limpio, lámina con las cuatro cámaras del concepto y las piezas de cerca.
 - [ ] Compararla con el concepto, corregir y enviarla. **Aprobación del usuario.**
 - [ ] Subir primero una tanda; mirar en Studio la mitad de la textura, el tamaño y el giro; subir el resto.
 

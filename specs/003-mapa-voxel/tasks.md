@@ -92,7 +92,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T008 · Generador: rejilla y malla con tacos
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T007
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T007
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `mapgen/voxels.py`, `mapgen/mesher.py`, `mapgen/stud.py`, `mapgen/tests/`
 - **Aceptación:**
@@ -102,7 +102,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T009 · Generador: comprobaciones, lámina y órdenes
 
-- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T008
+- **Hito:** S2 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T008
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `mapgen/piece.py`, `mapgen/checks.py`, `mapgen/sheet.py`, `mapgen/cli.py`, `mapgen/README.md`, `mapgen/tests/`
 - **Aceptación:**

@@ -411,7 +411,7 @@ del muro del final. El muro invisible no se mueve.
 ## Linear
 
 Hitos `003·S1` a `003·S6` del proyecto «Don't Wake the Beast», subidos el 2026-12-22. Issues sin asignar,
-con sus dependencias como bloqueos. Hechas: T001 a T006. En curso: T007.
+con sus dependencias como bloqueos. Hechas: T001 a T009. T014 espera el visto bueno del usuario a la lámina. R003-T036 es DESA-459.
 
 | Tarea | Issue | Tarea | Issue | Tarea | Issue |
 |---|---|---|---|---|---|
