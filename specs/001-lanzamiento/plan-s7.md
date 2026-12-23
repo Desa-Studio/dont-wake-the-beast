@@ -1060,7 +1060,9 @@ paseo, que salen de `init`), `tests/shared/Rules/PenWalkRules.spec.luau`,
 **Interfaces:**
 
 ```luau
-export type Leg = { read from: Point, read to: Point, read startsAt: number, read walkSeconds: number }
+export type Leg = {
+	read from: Point, read to: Point, read facing: number, read startsAt: number, read walkSeconds: number,
+}
 export type Walk = { read x: number, read z: number, read heading: number, read moving: boolean }
 -- The leg in course at `now` (server time): the same on every client, without any message.
 PenWalkRules.leg(plot: number, slot: number, now: number): Leg
@@ -1842,6 +1844,7 @@ sprint 5.
 | Un corral lleno, con 30 bestias, queda apretado y se atraviesan al pasear: agrandar el recinto hacia el hueco libre de delante de la parcela, sin pisar la entrega ni la placa (`capturas/t112/pc-0s`) | R001-T116 |
 | Con un corral lleno a la vista, `PenView` cuesta 0,31–0,38 ms y `BeastView` 1,6–1,8; con ocho, 1,28 y 3,4 (D104 pide 0,3): animar uno sí y otro no las que están a más de 30 studs, o bajar `MaxAnimated` | R001-T090 |
 | Los tres recortes que más rinden, según la revisión de R001-T112: (1) guardar las posturas por criatura y clip en pasos de 1/60 s (`CreaturePose.luau:69`), que hoy se calculan enteras cada fotograma; (2) animar a medio ritmo las criaturas a más de 30 studs (`CreatureDrawings.luau:303`) y no recorrer las de reserva; (3) mover los bloques con un solo `BulkMoveTo` (`Herd.luau:102`) y no tocar las pilas lejanas | R001-T090 |
+| Al vender una bestia, el corral casi se para unos 10 s y el servidor cambia hasta 29 piezas: que `PenShow.luau:71` empareje piezas y bestias por especie, mutación y talla, y no por orden. Cada bestia conserva su hueco y sobra la espera de `Herd.nextLeg` (revisión de R001-T112) | R001-T090 |
 | El tope de 40 criaturas animadas también corta en `High`: con el corral propio y dos vecinos a la vista, el resto se desliza | R001-T090 |
 | Medir otra vez los efectos con el PC libre: 0,29 ms de media, 39 ms el fotograma más largo y `Low` más caro que `High` (0,47 frente a 0,34), sin causa conocida (R001-T117) | R001-T090 |
 | De la revisión de R001-T117: en `Low`, `Effects/Celebrations.luau:203` busca bestias cuatro veces por segundo para una nube que no sale, y `remember` crea una tabla por bestia; ver en Studio el color de la columna de renacer en `Low` | R001-T090 |
@@ -1854,6 +1857,7 @@ sprint 5.
 | Los paneles son translúcidos y dejan ver los botones del HUD: en teléfono `Take cart` se mezcla con los nombres de `My Pen` y con `Treadmill level` de `Rebirth` (`capturas/t084/corral-667x375`, `renacer-667x375`). Fondo opaco o HUD escondido con un panel abierto | R001-T095 |
 | En `Upgrades`, lo que hace cada mejora mide unos 9 px en teléfono (R001-T084) | R001-T095 |
 | Comprar un pase no enseña ningún aviso, y «Instant Repair is yours!» suena raro (R001-T084) | R001-T122 |
+| Si el guardado inmediato de `saveSoon` falla (`Persistence/init.luau:281`), el jugador cobra pero ve la acción como fallida: protegerlo, contar `save_failed` y dejarlo pendiente (revisión de R001-T115) | R001-T122 |
 | `Instant Repair` sin carro dice «Your cart is fine.» (R001-T084) | R001-T122 |
 | Studio avisa al arrancar de que no encuentra la textura de botón `112772574349214`, aunque se dibuja (R001-T084) | R001-T122 |
 | En brazos una `Large` se ve como una normal, y en el carro las tres tallas se ven iguales: el ajuste al hueco las iguala. Que la diferencia se note sin tapar la cámara ni salirse del asiento (`Controllers/Carry`, `Rules/HoldRules`), con su decisión (capturas `t111/pc-02` a `pc-05`) | R001-T120 |

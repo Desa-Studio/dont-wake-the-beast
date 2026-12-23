@@ -21,10 +21,10 @@ local jest = JestGlobals.jest
 local Controllers = StarterPlayer.StarterPlayerScripts.Client.Controllers
 local OWN, OTHER = PenHarness.Own, PenHarness.Other
 local mixed, alike = PenHarness.mixed, PenHarness.alike
-local FRAME = 1 / 60
+local gone, without = PenHarness.gone, PenHarness.without
+local FRAME = PenHarness.Frame
 
 type Beast = PenHarness.Beast
-type Places = { [Model]: CFrame }
 
 local harness: ClientHarness.Harness
 
@@ -38,49 +38,21 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
--- Boots the client with `beasts` in the pen of plot 1, of `owner`, and the camera `studs` over it.
 local function pen(owner: number, beasts: { Beast }, studs: number?): Model
-	ClientHarness.boot(harness)
-	local model = PenHarness.plotWith(harness, 1, PenHarness.coins(owner, 0), beasts)
-	PenHarness.cameraNear(harness, 1, studs or 20)
-	ClientHarness.check(harness)
-	return model
+	return PenHarness.open(harness, owner, beasts, studs)
 end
 
-local function places(): Places
-	local found: Places = {}
-	for _, drawing in PenHarness.drawingsOf(harness, 1) do
-		found[drawing] = drawing:GetPivot()
-	end
-	return found
+local function places(): PenHarness.Places
+	return PenHarness.places(harness)
 end
 
--- How far over the ground `drawing` went from `before`.
-local function gone(drawing: Model, before: CFrame): number
-	local move = drawing:GetPivot().Position - before.Position
-	return Vector2.new(move.X, move.Z).Magnitude
-end
-
--- How many drawings have moved or turned in the next frame.
 local function moving(): number
-	local before = places()
-	ClientHarness.advance(harness, FRAME)
-	local count = 0
-	for drawing, at in before do
-		count += if drawing:GetPivot() == at then 0 else 1
-	end
-	return count
+	return PenHarness.moving(harness)
 end
 
 local function clipOf(drawing: Model): string?
 	-- Reason: the submodule of BeastView the harness booted, which knows the clips.
 	return (require(Controllers.BeastView.CreatureDrawings) :: any).clipOf(drawing)
-end
-
-local function without(beasts: { Beast }, sold: number): { Beast }
-	local left = table.clone(beasts)
-	table.remove(left, sold)
-	return left
 end
 
 -- The controller the harness boots, which may be told before it starts.
@@ -107,13 +79,18 @@ describe("Herd strolling", function()
 			local first = places()
 			ClientHarness.advance(harness, FRAME)
 			local second = places()
+			-- Between the two frames: in the one it arrives in, a beast moves and is already Idle.
+			local clips: { [Model]: string? } = {}
+			for drawing in second do
+				clips[drawing] = clipOf(drawing)
+			end
 			ClientHarness.advance(harness, FRAME)
 			for drawing, at in second do
 				local came, goes = at ~= first[drawing], drawing:GetPivot() ~= at
 				-- One that starts or stops between the two frames is neither.
 				if came == goes then
 					local clip = if goes then "Walk" else "Idle"
-					expect(clipOf(drawing)).toBe(clip)
+					expect(clips[drawing]).toBe(clip)
 					seen[clip] += 1
 				end
 			end
@@ -194,54 +171,6 @@ describe("Herd pace", function()
 		local moved = framesMoved(45)
 		expect(moved).toBeGreaterThanOrEqual(29)
 		expect(moved).toBeLessThanOrEqual(31)
-	end)
-end)
-
-describe("Herd after a sale", function()
-	it("keeps the drawings of the beasts that stay", function()
-		local beasts = mixed(10)
-		local model = pen(OWN, beasts)
-		local before = places()
-
-		PenHarness.show(model, 1, without(beasts, 3))
-		ClientHarness.check(harness)
-
-		local kept = 0
-		for _, drawing in PenHarness.drawingsOf(harness, 1) do
-			kept += if before[drawing] then 1 else 0
-		end
-		expect(#PenHarness.drawingsOf(harness, 1)).toBe(9)
-		expect(kept).toBe(9)
-	end)
-
-	it("moves no beast more than a step", function()
-		local beasts = mixed(10)
-		local model = pen(OWN, beasts)
-		PenHarness.show(model, 1, without(beasts, 3))
-		task.wait()
-
-		local most = 0
-		-- The pen is looked at again a few times per second: long enough for that and a while.
-		for _ = 1, 60 do
-			local before = places()
-			ClientHarness.advance(harness, FRAME)
-			for _, drawing in PenHarness.drawingsOf(harness, 1) do
-				most = math.max(most, gone(drawing, assert(before[drawing], "a new drawing")))
-			end
-		end
-		expect(#PenHarness.drawingsOf(harness, 1)).toBe(9)
-		expect(most).toBeLessThan(0.05)
-	end)
-
-	it("sets off no more beasts than were walking", function()
-		local beasts = mixed(30)
-		local model = pen(OWN, beasts)
-		local before = moving()
-
-		PenHarness.show(model, 1, without(beasts, 1))
-		ClientHarness.check(harness)
-
-		expect(math.abs(moving() - before)).toBeLessThanOrEqual(2)
 	end)
 end)
 

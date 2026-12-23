@@ -93,6 +93,20 @@ describe("PenWalkRules.leg", function()
 	end)
 end)
 
+describe("PenWalkRules.leg of the next slot", function()
+	it("takes the beast of the next slot, a leg later, to the very same place", function()
+		-- So a beast that moves up a slot after a sale is already where its next leg ends.
+		watch(3, LEG, function(plot, slot, now)
+			if slot > 1 then
+				local middle = PenWalkRules.leg(plot, slot, now).startsAt + LEG / 2
+				local leg = PenWalkRules.leg(plot, slot, middle)
+				local after = PenWalkRules.leg(plot, slot - 1, middle + LEG)
+				expect(apart(leg.to, after.to)).toBe(0)
+			end
+		end)
+	end)
+end)
+
 describe("PenWalkRules herd", function()
 	it("does not walk the herd in step", function()
 		local headings: { [number]: boolean }, walking, kinds = {}, 0, 0
