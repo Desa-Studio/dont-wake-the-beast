@@ -14,17 +14,21 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
--- Every mesh `creature` is drawn with. One that sleeps with its pieces has no sleeping body.
-local function meshesOf(creature: Creature.Creature | Creature.Variant): { string }
-	local ids = { creature.FarSleepMeshId, creature.FarStandMeshId }
+-- Every mesh `creature` is drawn with, by the part it draws. One that sleeps with its pieces has no
+-- sleeping body.
+local function meshesOf(creature: Creature.Creature | Creature.Variant): { [string]: string }
+	local ids: { [string]: string } = {
+		FarSleep = creature.FarSleepMeshId,
+		FarStand = creature.FarStandMeshId,
+	}
 	for _, piece in creature.Pieces do
-		table.insert(ids, piece.MeshId)
+		ids[piece.Name] = piece.MeshId
 	end
 	local lying = creature.Asleep
 	if lying then
-		table.insert(ids, lying.MeshId)
+		ids.SleepBody = lying.MeshId
 		if lying.GlowMeshId ~= "" then
-			table.insert(ids, lying.GlowMeshId)
+			ids.SleepGlow = lying.GlowMeshId
 		end
 	end
 	return ids
@@ -67,22 +71,41 @@ describe("Creatures", function()
 end)
 
 describe("Creatures, mutated", function()
-	it("has every mutation of every creature, in meshes of its own", function()
+	it("has every mutation of every creature", function()
 		for id, creature in Creatures do
 			for name in Mutations do
-				local variant =
-					assert(creature.Variants and creature.Variants[name], `{id} has no {name}`)
-				local owners = {}
-				for _, mesh in meshesOf(creature) do
-					owners[mesh] = true
+				expect({ id, name, creature.Variants ~= nil and creature.Variants[name] ~= nil }).toEqual({
+					id,
+					name,
+					true,
+				})
+			end
+		end
+	end)
+
+	it("draws no part with the mesh of another, of any creature or mutation", function()
+		local owners: { [string]: string } = {}
+		for id, creature in Creatures do
+			for part, mesh in meshesOf(creature) do
+				owners[mesh] = `{id}.{part}`
+			end
+		end
+		for id, creature in Creatures do
+			for name, variant in creature.Variants or {} do
+				for part, mesh in meshesOf(variant) do
+					local whose = `{id}.{name}.{part}`
+					expect({ whose, string.match(mesh, "^rbxassetid://%d+$") }).toEqual({
+						whose,
+						mesh,
+					})
+					-- A Golden keeps the eyes of its creature, and Roblox gives one id to the same mesh.
+					local isKept = name == "Golden" and part == "Eyes"
+					expect({ whose, owners[mesh] }).toEqual({
+						whose,
+						if isKept then `{id}.Eyes` else nil,
+					})
+					owners[mesh] = whose
 				end
-				local shared = 0
-				for _, mesh in meshesOf(variant) do
-					expect({ id, string.match(mesh, "^rbxassetid://%d+$") }).toEqual({ id, mesh })
-					shared += if owners[mesh] then 1 else 0
-				end
-				-- A Golden keeps the eyes of its creature, and Roblox gives one id to the same mesh.
-				expect({ id, name, shared }).toEqual({ id, name, if name == "Golden" then 1 else 0 })
 			end
 		end
 	end)

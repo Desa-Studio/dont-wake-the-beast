@@ -387,9 +387,7 @@ cambiaron las mallas (otra versión de Blender, otro reparto de triángulos): `i
 mismo y `reduced` ya no.
 
 `luau` se niega también si `assets.json` lleva `texture`, y el módulo sale siempre con
-`TextureId` vacío. El `assets.json` de la Dandy Dozer, aprobada en el estilo anterior, la lleva:
-al aprobar su versión low poly hay que quitar esa clave, o la textura de taco se dibujaría sobre
-la criatura nueva.
+`TextureId` vacío. La llevaban las criaturas del estilo vóxel; hoy no queda ninguna.
 
 ## Carpetas
 

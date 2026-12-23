@@ -151,6 +151,8 @@ class Fiches(unittest.TestCase):
         for wrong in ("-0.1", "1.5", '"dim"'):
             text = glowing(text=ASLEEP) + f"\n[mutation.Golden]\nglow_level = {wrong}\n"
             self.assertEqual(self.refused(text).field, "mutation.Golden.glow_level")
+        # On a creature where nothing glows it would say nothing, as on a bone that does not glow.
+        self.assertEqual(self.refused(ASLEEP + "\n[mutation.Golden]\nglow_level = 0.3\n").field, "mutation.Golden.glow_level")
 
 
 class Shapes(unittest.TestCase):

@@ -625,10 +625,13 @@ def _mutations(
         places = _tables(table.get(recipe.grows, []), f"{field}.{recipe.grows}")
         grown = _growths(name, places, bones, turned, joints, cell)
         level, own_level = dict(glow_level), recipe.glow_level
+        glowing = [bone.name for bone in bones if bone.glow and bone.name != EYES]
         if "glow_level" in table:
             own_level = _level(table["glow_level"], field + ".glow_level")
+            if not glowing:
+                raise FicheError(field + ".glow_level", "only a creature with a bone that glows has a glow level")
         if own_level is not None:
-            level |= {bone.name: own_level for bone in bones if bone.glow and bone.name != EYES}
+            level |= dict.fromkeys(glowing, own_level)
         found.append(Mutation(name, turned, (*own, *grown), level))
     return tuple(found)
 
