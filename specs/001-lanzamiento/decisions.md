@@ -2112,7 +2112,8 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
 - **Regla:** el punto rojo de `Index` por una bestia nueva se va al abrir el panel; el de un premio sin cobrar sigue hasta cobrarlo.
 - **Regla:** todo rechazo de `Capture` o de `Calm` que el jugador puede remediar se dice. Callan los que pasan solos (demasiadas
   pulsaciones, servidor cargando, un `Calm` que ya está en marcha) y todos los de un jugador que acaba de morir. No se pide otro
-  `Calm` mientras uno espera respuesta, 8 s como mucho.
+  `Calm` mientras uno espera respuesta, 8 s como mucho. Una captura sin respuesta también suelta el botón a los 8 s; si el
+  servidor sí dio la bestia, su estado la pone en brazos.
 - **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y un rechazo que llegue después no
   dice nada, se haya pulsado otra cosa o no. Lo que el servidor sí hizo se ve igual, porque el carro llega por su cuenta.
 - **Motivo:** sin tope, un mensaje perdido dejaba el carro bloqueado hasta salir del juego. El servidor sigue decidiendo: repetir la

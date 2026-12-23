@@ -28,10 +28,14 @@ type Capture = {
 	hold: number,
 	okAt: number,
 	retryAt: number,
+	-- Until when `finishing` waits.
+	answerBy: number,
 	attempts: number,
 }
 
 local MAX_FINISH_ATTEMPTS = 2
+-- How long CaptureFinish waits for its answer, as the requests of the cart: more than a slow phone needs.
+local ANSWER_SECONDS = 8
 -- The refusals the player is told about. A beast that is not available any more was caught by somebody
 -- else, loose or asleep. `no_room`: they press with their arms or their cart full. `locked`: the
 -- beast comes from a biome the player has not opened (decision D78). `vanished`: it disappeared,
@@ -77,6 +81,7 @@ local capture: Capture = {
 	hold = 0,
 	okAt = 0,
 	retryAt = 0,
+	answerBy = 0,
 	attempts = 0,
 }
 -- The beast the server just gave the local player, until the cargo it sends next shows it: its
@@ -149,6 +154,7 @@ end
 local function finish()
 	capture.phase = "finishing"
 	capture.attempts += 1
+	capture.answerBy = now() + ANSWER_SECONDS
 	local token, beastId = capture.token, capture.beastId
 	task.spawn(function()
 		local result = ctx.NetClient.request("CaptureFinish", { beastId = beastId })
@@ -229,7 +235,9 @@ function Carry.endCapture()
 	end
 end
 
--- Counts the hold and asks for the finish when it is over, or again after a too_soon.
+-- Counts the hold and asks for the finish when it is over, or again after a too_soon. A finish without an
+-- answer is given up: a late one finds another token and says nothing, and if the server did give the
+-- beast, its cargo and the beast's carrier show it.
 local function stepCapture()
 	if capture.phase == "holding" then
 		local done = (now() - capture.okAt) / capture.hold
@@ -239,6 +247,9 @@ local function stepCapture()
 		end
 	elseif capture.phase == "retrying" and now() >= capture.retryAt then
 		finish()
+	elseif capture.phase == "finishing" and now() >= capture.answerBy then
+		capture.token += 1
+		reset()
 	end
 end
 

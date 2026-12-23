@@ -21,7 +21,8 @@ local SCOPE = "TripControls"
 local BAR_FIELDS: { [string]: string } =
 	{ id = "string", species = "string", value = "number", at = "number", rate = "number" }
 table.freeze(BAR_FIELDS)
--- How long a CalmStart waits for its answer, as the requests of the cart: more than a slow phone needs.
+-- How long a CalmStart waits for its answer, as in Infra/Requests: more than a slow phone needs. It does
+-- not go through there because the Calm in progress, which the state brings, ends the wait too.
 local ANSWER_SECONDS = 8
 -- The refusals of a Calm the player is not told about: one is going on already, or they pass on their own.
 local QUIET: { [string]: boolean } = {
