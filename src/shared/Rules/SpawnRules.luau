@@ -3,8 +3,11 @@
 -- its potholes, its mud, its rocks and its wild beasts are, from a seed. Along a strip, a share of
 -- its length counts from the plaza; across it, x = 0 is the middle.
 local Biomes = require(script.Parent.Parent.Config.Biomes)
+local Landmarks = require(script.Parent.Parent.Config.Landmarks)
+local MapPieces = require(script.Parent.Parent.Config.MapPieces)
 local Mutations = require(script.Parent.Parent.Config.Mutations)
 local Beast = require(script.Parent.Parent.Types.Beast)
+local LandmarkRules = require(script.Parent.LandmarkRules)
 local WorldLayout = require(script.Parent.WorldLayout)
 local ZoneRules = require(script.Parent.ZoneRules)
 
@@ -22,8 +25,9 @@ export type Avoid = { read previous: Point, read blocked: { Zone } }
 local DRAW_TRIES = 64
 -- How deep the ground a wild beast runs over is, in studs: its body and a little more.
 local LANE_DEPTH = 10
--- How far from the edge of a rock or of a patrol a beast sleeps, in studs: a player gets round it,
--- and a wild beast does not reach whoever captures it (Config/Trip.RamReach).
+-- How far from the edge of a rock, of a patrol or of what is solid of the map a beast sleeps, in studs:
+-- a player gets round it, and a wild beast does not reach whoever captures it (Config/Trip.RamReach).
+-- The rocks and the patrols keep as far from what is solid of the map; the mud may touch it.
 local SLEEP_ROOM = 4
 -- The seed of a server that was given none (decision D53).
 local DEFAULT_SEED = 1
@@ -86,6 +90,34 @@ function SpawnRules.drawClear(
 	error(`no clear point of "{biome}" between {band.from} and {band.to}`, 3)
 end
 
+-- What the fixed pieces of the map (Config/Landmarks) take of each biome: worked out once, as they are
+-- the same for every seed.
+local SOLIDS: { [string]: { Zone } } = {}
+local QUIET: { [string]: { Zone } } = {}
+for _, biome in WorldLayout.biomes() do
+	SOLIDS[biome] = LandmarkRules.solids(biome, Landmarks, MapPieces)
+	QUIET[biome] = LandmarkRules.quiet(biome, Landmarks, MapPieces)
+end
+table.freeze(SOLIDS)
+table.freeze(QUIET)
+
+-- The ground of `biome` that is solid of the map, `room` studs wider on each side.
+local function solids(biome: string, room: number): { Zone }
+	return ZoneRules.grown(SOLIDS[biome], room)
+end
+
+-- Returns the first zone of `draw` that shares no ground with any of `fixed`. Throws when DRAW_TRIES in a
+-- row did: what is solid of `biome` leaves no room.
+local function drawApart(biome: string, fixed: { Zone }, draw: () -> Zone): Zone
+	for _ = 1, DRAW_TRIES do
+		local zone = draw()
+		if ZoneRules.isApart(zone, fixed) then
+			return zone
+		end
+	end
+	error(`no room in "{biome}" clear of what is solid of the map`, 3)
+end
+
 -- Returns the middle of the patrol of each wild beast of `biome` (decision D80), or none for a
 -- biome without Wild: Count of them, one in each of as many equal stretches between From and To of
 -- the strip's length, and each whole patrol at least EdgeMargin from the sides. The same seed
@@ -99,12 +131,19 @@ function SpawnRules.patrols(seed: number, biome: string): { Point }
 	local half = WorldLayout.biome(biome).width / 2 - config.EdgeMargin
 	local rng = SpawnRules.rngFor(seed, biome, "patrols")
 	local stretch = (wild.To - wild.From) / wild.Count
+	local fixed = solids(biome, SLEEP_ROOM)
 	local patrols: { Point } = {}
 	for index = 1, wild.Count do
 		local from = wild.From + (index - 1) * stretch
-		local point = SpawnRules.drawIn(rng, biome, from, from + stretch)
-		-- Brought in from the sides by the half of the patrol that goes past its middle.
-		table.insert(patrols, { x = point.x * (half - wild.Length / 2) / half, z = point.z })
+		table.insert(
+			patrols,
+			drawApart(biome, fixed, function(): Zone
+				local point = SpawnRules.drawIn(rng, biome, from, from + stretch)
+				-- Brought in from the sides by the half of the patrol that goes past its middle.
+				local center = { x = point.x * (half - wild.Length / 2) / half, z = point.z }
+				return { center = center, size = { x = wild.Length + LANE_DEPTH, z = LANE_DEPTH } }
+			end).center
+		)
 	end
 	return patrols
 end
@@ -130,6 +169,8 @@ function SpawnRules.rocks(seed: number, biome: string): { Zone }
 	end
 	local rng = SpawnRules.rngFor(seed, biome, "rocks")
 	local taken = ZoneRules.grown(SpawnRules.lanes(seed, biome), rocks.MaxSize / 2)
+	local fixed = solids(biome, rocks.MaxSize / 2 + SLEEP_ROOM)
+	table.move(fixed, 1, #fixed, #taken + 1, taken)
 	local band = { from = rocks.From, to = rocks.To }
 	local zones: { Zone } = {}
 	for _ = 1, rocks.Count do
@@ -142,13 +183,17 @@ function SpawnRules.rocks(seed: number, biome: string): { Zone }
 	return zones
 end
 
--- Returns where no beast of `biome` may sleep: its rocks and the ground of its wild beasts, with
--- SLEEP_ROOM around each. Empty for a biome with neither.
+-- Returns where no beast of `biome` may sleep: its rocks, the ground of its wild beasts and what is
+-- solid of the map, with SLEEP_ROOM around each, and what lies by the skulls and by what stands over the
+-- path (LandmarkRules.quiet).
 function SpawnRules.blocked(seed: number, biome: string): { Zone }
 	local zones = SpawnRules.rocks(seed, biome)
 	local ground = SpawnRules.lanes(seed, biome)
 	table.move(ground, 1, #ground, #zones + 1, zones)
-	return ZoneRules.grown(zones, SLEEP_ROOM)
+	local blocked = ZoneRules.grown(zones, SLEEP_ROOM)
+	local fixed, quiet = solids(biome, SLEEP_ROOM), QUIET[biome]
+	table.move(fixed, 1, #fixed, #blocked + 1, blocked)
+	return table.move(quiet, 1, #quiet, #blocked + 1, blocked)
 end
 
 -- Returns where every beast of `biome` sleeps at the start: `count` of each species of
@@ -259,15 +304,21 @@ function SpawnRules.mud(seed: number, biome: string): { Zone }
 	end
 	local edge = WorldLayout.biome(biome).width / 2
 	local rng = SpawnRules.rngFor(seed, biome, "mud")
+	local fixed = solids(biome, 0)
 	local pools: { Zone } = {}
 	for _ = 1, mud.Count do
-		local center = SpawnRules.drawIn(rng, biome, mud.From, mud.To)
-		local left = math.max(center.x - mud.Width / 2, -edge)
-		local right = math.min(center.x + mud.Width / 2, edge)
-		table.insert(pools, {
-			center = { x = (left + right) / 2, z = center.z },
-			size = { x = right - left, z = mud.Depth },
-		})
+		table.insert(
+			pools,
+			drawApart(biome, fixed, function(): Zone
+				local center = SpawnRules.drawIn(rng, biome, mud.From, mud.To)
+				local left = math.max(center.x - mud.Width / 2, -edge)
+				local right = math.min(center.x + mud.Width / 2, edge)
+				return {
+					center = { x = (left + right) / 2, z = center.z },
+					size = { x = right - left, z = mud.Depth },
+				}
+			end)
+		)
 	end
 	return pools
 end

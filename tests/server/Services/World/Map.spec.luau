@@ -6,7 +6,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
+local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
+local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local Config = require(ReplicatedStorage.Shared.Config.World)
+local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -164,10 +167,9 @@ local function levelsAt(map: Instance, x: number, z: number): number
 	return count
 end
 
--- Whether `part` belongs to a treadmill, which a player climbs and a cart goes through.
-local function isOfTreadmill(part: BasePart): boolean
-	local model = part:FindFirstAncestorOfClass("Model")
-	return model ~= nil and model.Name == "Treadmill"
+-- Whether a cart goes through `part`: what is furniture stops characters alone.
+local function letsCartsThrough(part: BasePart): boolean
+	return part.CollisionGroup == Config.FurnitureGroup
 end
 
 describe("World/Map row", function()
@@ -190,7 +192,7 @@ describe("World/Map row", function()
 
 		local ledges = {}
 		for _, item in mapOf(harness):GetDescendants() do
-			if item:IsA("BasePart") and item.CanCollide and not isOfTreadmill(item) then
+			if item:IsA("BasePart") and item.CanCollide and not letsCartsThrough(item) then
 				local top = item.Position.Y + item.Size.Y / 2
 				-- A top within a thousandth of the ground is level with it.
 				if top > 0.001 and top < LEDGE then
@@ -200,6 +202,61 @@ describe("World/Map row", function()
 		end
 		expect(ledges).toEqual({})
 	end)
+end)
+
+describe("World/Map landmarks", function()
+	it("makes solid what a character walks round, unseen and open to carts", function()
+		local harness = boot()
+		finishBuilding(harness)
+
+		local solids = partsNamed(mapOf(harness), "Landmark")
+		local boxes = LandmarkRules.boxes(Landmarks, MapPieces)
+		expect(#solids).toBe(#boxes)
+		for _, solid in solids do
+			expect({
+				solid.CanCollide,
+				solid.CanQuery,
+				solid.CanTouch,
+				solid.Anchored,
+				solid.Transparency,
+				solid.CollisionGroup,
+			}).toEqual({ true, false, false, true, 1, Config.FurnitureGroup })
+		end
+	end)
+
+	it("covers the ground with studs", function()
+		local harness = boot()
+		finishBuilding(harness)
+
+		for _, name in { "Row", "Lane" } do
+			for _, part in partsNamed(mapOf(harness), name) do
+				expect(part.MaterialVariant).toBe(Config.StudVariant)
+			end
+		end
+		for _, biome in WorldLayout.biomes() do
+			local strip = assert(mapOf(harness):FindFirstChild(biome), `expected {biome}`)
+			expect(partsNamed(strip, "Ground")[1].MaterialVariant).toBe(Config.StudVariant)
+		end
+	end)
+end)
+
+describe("World/Map signs", function()
+	it(
+		"hangs the sign over the heads, at the mouth of the plot, for nobody to bump into",
+		function()
+			local harness = boot()
+			finishBuilding(harness)
+
+			for index = 1, Config.PlotCount do
+				local plot =
+					assert(mapOf(harness):FindFirstChild(`Plot{index}`), "expected the plot")
+				local sign = partsNamed(plot, "Sign")[1]
+				expect(sign.Position.X).toBeCloseTo(WorldLayout.plot(index).origin.x, 3)
+				expect(sign.Position.Y - sign.Size.Y / 2 > 9).toBe(true)
+				expect(sign.CanCollide).toBe(false)
+			end
+		end
+	)
 end)
 
 describe("World/Map plots", function()
@@ -258,7 +315,7 @@ describe("World/Map biomes for the clients", function()
 
 		finishBuilding(harness)
 
-		expect(strip:GetAttribute("Built")).toBe(true)
+		expect(strip:GetAttribute("Built")).toBe(#strip:GetChildren())
 	end)
 
 	it("marks the lane of each wild beast with something nobody bumps into", function()

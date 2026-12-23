@@ -222,18 +222,22 @@ end)
 describe("SpawnRules biomes", function()
 	it("keeps the Meadow spawn points of the same seed", function()
 		-- The draw of sprint 2, written out: one generator of the seed, band after band, the
-		-- share along the strip and then the x across it.
+		-- share along the strip and then the x across it, again while it falls by a piece of the map
+		-- (decision D41 of spec 003).
 		local rng = Random.new(7)
 		local half = STRIP.width / 2 - MEADOW.EdgeMargin
-		local before = {}
+		local before, blocked = {}, SpawnRules.blocked(7, "Meadow")
 		for _, band in MEADOW.Species do
 			for _ = 1, band.count do
-				local along = rng:NextNumber(band.from, band.to)
-				local x = rng:NextNumber(-half, half)
-				table.insert(before, {
-					species = band.species,
-					point = { x = x, z = -(STRIP.start + along * STRIP.length) },
-				})
+				local point
+				repeat
+					local along = rng:NextNumber(band.from, band.to)
+					point = {
+						x = rng:NextNumber(-half, half),
+						z = -(STRIP.start + along * STRIP.length),
+					}
+				until ZoneRules.isClear(point, blocked)
+				table.insert(before, { species = band.species, point = point })
 			end
 		end
 

@@ -27,6 +27,10 @@ local FRAMES_TO_FINISH = 1000
 local ON_GROUND, ON_BELT = 2.7, 3.5
 -- How near an edge of the plot a character stands: its own half width.
 local EDGE = 1
+-- How far a player stands from the middle of the plot beside the fence, in front of the stable, and how
+-- far from the back of the plot behind the pen.
+local INSIDE = { x = 17.5, z = 36 }
+local FENCE = 3
 local TURNS = 8
 
 local h: ServerHarness.Harness
@@ -78,7 +82,6 @@ end
 local function spotsOf(index: number): { [string]: Vector3 }
 	local plot = WorldLayout.plot(index)
 	local x, wide = plot.origin.x, Config.PlotWidth / 2 - EDGE
-	local back = Config.PlotDepth - EDGE
 	local function on(point: WorldLayout.Point): Vector3
 		return Vector3.new(point.x, ON_GROUND, point.z)
 	end
@@ -92,8 +95,10 @@ local function spotsOf(index: number): { [string]: Vector3 }
 		sign = on({ x = plot.sign.x, z = plot.sign.z + 1.5 }),
 		frontLeft = on({ x = x - wide, z = EDGE }),
 		frontRight = on({ x = x + wide, z = EDGE }),
-		backLeft = on({ x = x - wide, z = back }),
-		backRight = on({ x = x + wide, z = back }),
+		-- As far back as the fence, the stable and the bales of the pen let a player go.
+		backLeft = on({ x = x - INSIDE.x, z = INSIDE.z }),
+		backRight = on({ x = x + INSIDE.x, z = INSIDE.z }),
+		backMiddle = on({ x = x, z = Config.PlotDepth - FENCE }),
 	}
 end
 
@@ -122,7 +127,7 @@ describe("Carts out on a plot", function()
 		it(`never puts cart {cart} inside something solid`, function()
 			local _, session = CartSteps.enter(h, A, { rebirths = CartsConfig.Carts[cart].Rebirth })
 
-			expect(sweep(session, cart)).toEqual({})
+			expect(table.concat(sweep(session, cart), "; ")).toBe("")
 		end)
 	end
 end)

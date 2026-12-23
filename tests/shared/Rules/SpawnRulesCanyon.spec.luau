@@ -189,6 +189,12 @@ describe("SpawnRules clear draws in Canyon", function()
 				expect(isBuried(seed, point)).toBe(false)
 			end
 		end
-		expect(SpawnRules.blocked(1, "Meadow")).toEqual({})
+	end)
+
+	it("blocks in Meadow only what the map has there for every seed", function()
+		-- It has no rocks and no wild beasts (decision D41 of spec 003).
+		local blocked = SpawnRules.blocked(1, "Meadow")
+		expect(#blocked > 0).toBe(true)
+		expect(SpawnRules.blocked(2, "Meadow")).toEqual(blocked)
 	end)
 end)

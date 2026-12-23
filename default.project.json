@@ -21,15 +21,36 @@
 			"Atmosphere": {
 				"$className": "Atmosphere",
 				"$properties": {
-					"Density": 0.22,
+					"Color": [0.84, 0.93, 0.99],
+					"Decay": [0.84, 0.93, 0.99],
+					"Density": 0.2,
 					"Offset": 0.3,
-					"Haze": 0.6,
+					"Haze": 0.35,
 					"Glare": 0,
 					"StartDistance": { "Float32": 100 }
 				}
 			}
 		},
+		"MaterialService": {
+			"Studs": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Plastic",
+					"ColorMap": "rbxassetid://124088243012343",
+					"StudsPerTile": 8
+				}
+			}
+		},
 		"ReplicatedStorage": {
+			"Assets": {
+				"$className": "Folder",
+				"PieceTint": {
+					"$className": "SurfaceAppearance",
+					"$properties": {
+						"ColorMap": "rbxassetid://83717475543933"
+					}
+				}
+			},
 			"Shared": {
 				"$path": "src/shared"
 			},

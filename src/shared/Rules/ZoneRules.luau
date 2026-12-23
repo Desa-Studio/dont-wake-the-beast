@@ -53,6 +53,19 @@ function ZoneRules.isClear(point: Point, zones: { Zone }): boolean
 	return true
 end
 
+-- Returns whether `zone` shares no ground with any of `zones`; two that only touch do not.
+function ZoneRules.isApart(zone: Zone, zones: { Zone }): boolean
+	for _, other in zones do
+		if
+			math.abs(zone.center.x - other.center.x) < (zone.size.x + other.size.x) / 2
+			and math.abs(zone.center.z - other.center.z) < (zone.size.z + other.size.z) / 2
+		then
+			return false
+		end
+	end
+	return true
+end
+
 -- Returns how near the step `from → to` passes `point`, in studs.
 function ZoneRules.gap(point: Point, from: Point, to: Point): number
 	local stepX, stepZ = to.x - from.x, to.z - from.z

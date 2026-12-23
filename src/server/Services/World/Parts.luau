@@ -3,6 +3,7 @@
 -- flat mark on it that nothing bumps into.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 type Point = WorldLayout.Point
@@ -23,6 +24,12 @@ function Parts.slab(name: string, center: Point, size: Point, top: number, thick
 	part.Size = Vector3.new(size.x, thickness, size.z)
 	part.Position = Vector3.new(center.x, top - thickness / 2, center.z)
 	return part
+end
+
+-- Covers `part` with studs, of 1 stud as those of the pieces of the map, in its own colour.
+function Parts.stud(part: BasePart)
+	part.Material = Enum.Material.Plastic
+	part.MaterialVariant = Config.StudVariant
 end
 
 -- A flat mark on the ground that nothing bumps into, hits or touches.

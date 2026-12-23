@@ -4,13 +4,13 @@
 -- Config/Biomes, the lanes of its wild beasts, its potholes, its mud pools and its rocks
 -- (Rules/SpawnRules); each biome after the first also has its gate: a translucent neon wall from side
 -- to side that only the characters of the players who opened the biome walk through
--- (World/Characters). Each Model is tagged `Biome` and gets the attribute `Built` with its last part:
--- from then on Controllers/BiomeView dresses it on each client, which only needs what is laid here.
+-- (World/Characters). Each Model is tagged `Biome` and gets with its last part the attribute `Built`, how
+-- many it has: once a client has that many, Controllers/BiomeView dresses it there. The attribute can get
+-- to a client before the parts do.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
-local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
 local Config = require(ReplicatedStorage.Shared.Config.World)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -21,11 +21,9 @@ local Parts = require(script.Parent.Parts)
 local BIOME_TAG = "Biome"
 local BUILT = "Built"
 -- A pothole is the dark of a hole in the lighter earth BiomeView lays round it.
-local POTHOLE = Color3.fromRGB(44, 32, 26)
+local POTHOLE = Color3.fromRGB(74, 50, 34)
 -- Its top: over the mud and barely over the earth, so that it reads as a hole and not as a lid.
 local POTHOLE_TOP = 0.14
--- How far past the sides of its zone its oval reaches, so that its corners are not left out by much.
-local POTHOLE_REACH = { x = 1.12, z = 1.35 }
 -- Mud reads wetter than a pothole; its top stays under the potholes' marks, so where
 -- a pool and a pothole overlap the pothole shows and nothing flickers.
 local MUD = Color3.fromRGB(196, 146, 100)
@@ -50,7 +48,7 @@ local function buildGround(name: string, model: Model)
 	local size = { x = strip.width, z = strip.length }
 	local ground = Parts.slab("Ground", center, size, 0, Parts.GROUND_THICKNESS)
 	ground.Color = Biomes[name].Color
-	ground.Material = BiomeLooks[name].Ground
+	Parts.stud(ground)
 	ground.Parent = model
 end
 
@@ -59,7 +57,7 @@ end
 local function buildLane(name: string, zone: WorldLayout.Zone, model: Model)
 	local lane = Parts.slab("Lane", zone.center, zone.size, LANE_THICKNESS, LANE_THICKNESS)
 	lane.Color = Biomes[name].Color:Lerp(Color3.new(), LANE_SHADE)
-	lane.Material = BiomeLooks[name].Ground
+	Parts.stud(lane)
 	lane.CanCollide = false
 	lane.CanQuery = false
 	lane.CanTouch = false
@@ -80,20 +78,11 @@ local function buildGate(name: string, model: Model)
 	gate.Parent = model
 end
 
--- A pothole of `zone`: a flat mark on its side, drawn as the oval of a cylinder. What trips a player
--- is the zone (Hazards), not this.
+-- A pothole of `zone`: a dark flat mark just as big. What trips a player is the zone (Hazards), not this.
 local function buildPothole(zone: WorldLayout.Zone, model: Model)
 	local hole = Parts.flatMark("Pothole", zone, POTHOLE)
-	hole.Size = Vector3.new(Parts.MARK_THICKNESS, zone.size.x, zone.size.z)
-	local y = POTHOLE_TOP - Parts.MARK_THICKNESS / 2
-	hole.CFrame = CFrame.new(zone.center.x, y, zone.center.z) * CFrame.Angles(0, 0, math.pi / 2)
-	-- The mesh is as wide as the shorter side of the part: its scale stretches it to both.
-	local least = math.min(zone.size.x, zone.size.z)
-	local oval = Instance.new("SpecialMesh")
-	oval.MeshType = Enum.MeshType.Cylinder
-	oval.Scale =
-		Vector3.new(1, POTHOLE_REACH.x * zone.size.x / least, POTHOLE_REACH.z * zone.size.z / least)
-	oval.Parent = hole
+	hole.Position -= Vector3.new(0, Parts.MARK_THICKNESS - POTHOLE_TOP, 0)
+	Parts.stud(hole)
 	hole.Parent = model
 end
 
@@ -160,7 +149,7 @@ function Strips.plan(map: Instance, seed: number, steps: { () -> () })
 			end)
 		end
 		table.insert(steps, function()
-			model:SetAttribute(BUILT, true)
+			model:SetAttribute(BUILT, #model:GetChildren())
 		end)
 	end
 end

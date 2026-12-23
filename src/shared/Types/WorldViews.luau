@@ -1,0 +1,27 @@
+--!strict
+-- WorldViews: what the controllers that draw the map ask of each other (spec 003). ClientContext makes
+-- a controller of each.
+local Creature = require(script.Parent.Creature)
+
+export type Scenery = {
+	-- How much of the scenery moves from now on: nothing at its lowest (decision D98 of spec 001).
+	read setDetail: (detail: Creature.Detail) -> (),
+}
+
+export type CartShow = {
+	-- A drawing of cart `index` standing still with its wheels on `ground`, without a parent: the
+	-- caller owns it. nil for a cart that does not exist.
+	read display: (index: number, ground: CFrame) -> Model?,
+}
+
+-- Makes the pieces of the voxel map.
+export type MapPieces = {
+	-- Whether every piece is made, or waited for long enough.
+	read isReady: () -> boolean,
+	-- Whether the piece is still being made: a phone on a bad network gets some meshes late.
+	read isComing: (name: string) -> boolean,
+	-- A new model of the piece, around the origin of the world, or nil when its mesh is not there.
+	read make: (name: string, tint: Color3?) -> Model?,
+}
+
+return {}

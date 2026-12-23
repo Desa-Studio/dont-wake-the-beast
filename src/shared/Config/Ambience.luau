@@ -1,0 +1,137 @@
+--!strict
+-- Ambience: the light of each stage of the map (decision D13 of spec 003), which changes only for the
+-- player who walks into it (Controllers/AmbienceView). The base has no row: its light is the one of the
+-- place (default.project.json, decision D115 of spec 001), under the sky of Meadow.
+
+-- The pictures of a sky: the one of its four sides, the one above and the one below (mapgen/skies.py).
+export type Skybox = { read Side: string, read Up: string, read Down: string }
+
+export type Ambience = {
+	-- Where the sun is, in hours, and how strong.
+	read ClockTime: number,
+	read Brightness: number,
+	-- What lights the shade, indoors and out, and what the sun adds to what it hits.
+	read Ambient: Color3,
+	read OutdoorAmbient: Color3,
+	read Shift: Color3,
+	-- The air: how much of it, how much it hides, and its colour by the sun and away from it,
+	-- which is also what shows under the horizon: the one of the foot of the sky.
+	read Density: number,
+	read Haze: number,
+	read Air: Color3,
+	read Decay: Color3,
+	-- The colour of the whole picture and how vivid it is.
+	read Tint: Color3,
+	read Saturation: number,
+	read Sky: Skybox,
+}
+
+export type AmbienceConfig = {
+	-- Seconds a change takes.
+	read Seconds: number,
+	read Stages: { [string]: Ambience },
+	-- The sky of the base.
+	read HomeSky: Skybox,
+}
+
+local RGB, C = Color3.fromRGB, Color3.new
+
+local function sky(side: string, up: string, down: string): Skybox
+	local prefix = "rbxassetid://"
+	return table.freeze({ Side = prefix .. side, Up = prefix .. up, Down = prefix .. down })
+end
+
+local DAY = sky("98216980610681", "76677409286487", "95273023964598")
+
+-- Spring noon.
+local MEADOW: Ambience = table.freeze({
+	ClockTime = 14,
+	Brightness = 2.3,
+	Ambient = C(0.46, 0.46, 0.44),
+	OutdoorAmbient = C(0.54, 0.54, 0.5),
+	Shift = C(0.06, 0.04, 0),
+	Density = 0.2,
+	Haze = 0.35,
+	Air = RGB(214, 236, 252),
+	Decay = RGB(214, 238, 252),
+	Tint = RGB(255, 253, 246),
+	Saturation = 0.06,
+	Sky = DAY,
+})
+
+-- Green dusk under the trees.
+local SWAMP: Ambience = table.freeze({
+	ClockTime = 14.6,
+	Brightness = 1.9,
+	Ambient = C(0.42, 0.48, 0.46),
+	OutdoorAmbient = C(0.46, 0.54, 0.5),
+	Shift = C(0, 0.03, 0.01),
+	Density = 0.27,
+	Haze = 1,
+	Air = RGB(196, 230, 206),
+	Decay = RGB(180, 220, 184),
+	Tint = RGB(244, 255, 248),
+	Saturation = 0.05,
+	Sky = sky("138876118387906", "88603492020753", "110380002485357"),
+})
+
+-- A golden afternoon.
+local CANYON: Ambience = table.freeze({
+	ClockTime = 15.8,
+	Brightness = 2.6,
+	Ambient = C(0.5, 0.45, 0.4),
+	OutdoorAmbient = C(0.57, 0.5, 0.44),
+	Shift = C(0.09, 0.045, 0),
+	Density = 0.25,
+	Haze = 0.9,
+	Air = RGB(255, 222, 184),
+	Decay = RGB(255, 220, 166),
+	Tint = RGB(255, 249, 240),
+	Saturation = 0.05,
+	Sky = sky("119750462735394", "121968332822786", "123307708745795"),
+})
+
+-- A cold blue evening.
+local FROST: Ambience = table.freeze({
+	ClockTime = 15.6,
+	Brightness = 2,
+	Ambient = C(0.44, 0.48, 0.58),
+	OutdoorAmbient = C(0.46, 0.51, 0.64),
+	Shift = C(0, 0.02, 0.07),
+	Density = 0.26,
+	Haze = 0.9,
+	Air = RGB(214, 222, 252),
+	Decay = RGB(213, 218, 252),
+	Tint = RGB(246, 249, 255),
+	Saturation = 0.04,
+	Sky = sky("101973420454642", "130065241099764", "119544125001172"),
+})
+
+-- Red ash and embers.
+local VOLCANO: Ambience = table.freeze({
+	ClockTime = 16.2,
+	Brightness = 2.1,
+	Ambient = C(0.5, 0.39, 0.39),
+	OutdoorAmbient = C(0.55, 0.41, 0.4),
+	Shift = C(0.16, 0.05, 0),
+	Density = 0.27,
+	Haze = 1,
+	Air = RGB(250, 200, 178),
+	Decay = RGB(255, 189, 146),
+	Tint = RGB(255, 244, 236),
+	Saturation = 0.05,
+	Sky = sky("97915575617946", "83139223751225", "124316334643724"),
+})
+
+local STAGES: { [string]: Ambience } = {
+	Meadow = MEADOW,
+	Swamp = SWAMP,
+	Canyon = CANYON,
+	Frost = FROST,
+	Volcano = VOLCANO,
+}
+table.freeze(STAGES)
+
+local Config: AmbienceConfig = table.freeze({ Seconds = 2, Stages = STAGES, HomeSky = DAY })
+
+return Config

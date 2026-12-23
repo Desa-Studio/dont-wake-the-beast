@@ -3,8 +3,12 @@
 -- not edit it, change mapgen/pieces and write it again.
 local MapPiece = require(script.Parent.Parent.Parent.Types.MapPiece)
 
+local function solid(center: Vector3, size: Vector3): MapPiece.Solid
+	return table.freeze({ Center = center, Size = size })
+end
+
 local Base: { [string]: MapPiece.MapPiece } = {
-	Barrel = table.freeze({
+	Barrel = {
 		MeshId = "rbxassetid://113606657354103",
 		Size = Vector3.new(5, 5, 5),
 		Offset = Vector3.new(0.5, 2.5, 0.5),
@@ -13,11 +17,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0.5, 2.5, 0.5), Size = Vector3.new(5, 5, 5) },
-		}),
-	}),
-	BerryBush = table.freeze({
+		Solids = {
+			solid(Vector3.new(0.5, 2.5, 0.5), Vector3.new(5, 5, 5)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	BerryBush = {
 		MeshId = "rbxassetid://128173569221606",
 		Size = Vector3.new(11, 6, 8),
 		Offset = Vector3.new(-0.5, 3, 0),
@@ -26,9 +32,11 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({}),
-	}),
-	CartStand = table.freeze({
+		Solids = {},
+		Room = 0,
+		Quiet = false,
+	},
+	CartStand = {
 		MeshId = "rbxassetid://81982476410328",
 		Size = Vector3.new(14, 5, 16),
 		Offset = Vector3.new(0, 2.5, 0),
@@ -37,11 +45,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 1.5, 0), Size = Vector3.new(15, 3, 17) },
-		}),
-	}),
-	EggNest = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 1.5, 0), Vector3.new(15, 3, 17)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	EggNest = {
 		MeshId = "rbxassetid://76041418457841",
 		Size = Vector3.new(20, 9, 19),
 		Offset = Vector3.new(0, 4.5, 0.5),
@@ -50,11 +60,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 3, 0), Size = Vector3.new(15, 6, 15) },
-		}),
-	}),
-	GateCanyon = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 3, 0), Vector3.new(15, 6, 15)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	GateCanyon = {
 		MeshId = "rbxassetid://70733489320134",
 		Size = Vector3.new(216, 67, 24),
 		Offset = Vector3.new(0, 33.5, 0),
@@ -63,12 +75,14 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.new(0, 27.5, 0),
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(-93.5, 7, 0), Size = Vector3.new(29, 14, 20) },
-			{ Center = Vector3.new(93.5, 7, 0), Size = Vector3.new(29, 14, 20) },
-		}),
-	}),
-	GateMeadow = table.freeze({
+		Solids = {
+			solid(Vector3.new(-93.5, 7, 0), Vector3.new(29, 14, 20)),
+			solid(Vector3.new(93.5, 7, 0), Vector3.new(29, 14, 20)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	GateMeadow = {
 		MeshId = "rbxassetid://135312811656568",
 		Size = Vector3.new(218, 67, 22),
 		Offset = Vector3.new(0, 33.5, 0),
@@ -77,12 +91,14 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.new(0, 38.5, 0),
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(-97, 7, 0), Size = Vector3.new(24, 14, 22) },
-			{ Center = Vector3.new(97, 7, 0), Size = Vector3.new(24, 14, 22) },
-		}),
-	}),
-	GateSwamp = table.freeze({
+		Solids = {
+			solid(Vector3.new(-97, 7, 0), Vector3.new(24, 14, 22)),
+			solid(Vector3.new(97, 7, 0), Vector3.new(24, 14, 22)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	GateSwamp = {
 		MeshId = "rbxassetid://110576468269517",
 		Size = Vector3.new(214, 71, 20),
 		Offset = Vector3.new(0, 35.5, 0),
@@ -91,12 +107,14 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.new(0, 37, 0),
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(-97, 7, 0), Size = Vector3.new(20, 14, 18) },
-			{ Center = Vector3.new(97, 7, 0), Size = Vector3.new(20, 14, 18) },
-		}),
-	}),
-	HayBale = table.freeze({
+		Solids = {
+			solid(Vector3.new(-97, 7, 0), Vector3.new(20, 14, 18)),
+			solid(Vector3.new(97, 7, 0), Vector3.new(20, 14, 18)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	HayBale = {
 		MeshId = "rbxassetid://86036579838579",
 		Size = Vector3.new(8, 5, 4),
 		Offset = Vector3.new(0, 2.5, 0),
@@ -105,11 +123,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 2.5, 0), Size = Vector3.new(8, 5, 4) },
-		}),
-	}),
-	HillBack = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 2.5, 0), Vector3.new(8, 5, 4)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	HillBack = {
 		MeshId = "rbxassetid://85486757421262",
 		Size = Vector3.new(500, 36, 92),
 		Offset = Vector3.new(0, 18, 96),
@@ -118,9 +138,11 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({}),
-	}),
-	HillEast = table.freeze({
+		Solids = {},
+		Room = 0,
+		Quiet = false,
+	},
+	HillEast = {
 		MeshId = "rbxassetid://106610121902993",
 		Size = Vector3.new(164, 36, 210),
 		Offset = Vector3.new(182, 18, -55),
@@ -129,9 +151,11 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({}),
-	}),
-	HillWest = table.freeze({
+		Solids = {},
+		Room = 0,
+		Quiet = false,
+	},
+	HillWest = {
 		MeshId = "rbxassetid://123274410292976",
 		Size = Vector3.new(164, 37, 210),
 		Offset = Vector3.new(-182, 18.5, -55),
@@ -140,9 +164,11 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({}),
-	}),
-	Lantern = table.freeze({
+		Solids = {},
+		Room = 0,
+		Quiet = false,
+	},
+	Lantern = {
 		MeshId = "rbxassetid://120578679932382",
 		Size = Vector3.new(9, 14, 5),
 		Offset = Vector3.new(2.5, 7, 0.5),
@@ -151,11 +177,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.new(4.5, 8.5, 0.5),
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 6, 0), Size = Vector3.new(3, 12, 3) },
-		}),
-	}),
-	OakA = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 6, 0), Vector3.new(3, 12, 3)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	OakA = {
 		MeshId = "rbxassetid://73365451750502",
 		Size = Vector3.new(23, 29, 22),
 		Offset = Vector3.new(-0.5, 12.5, 0),
@@ -164,11 +192,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 7, 0), Size = Vector3.new(5, 14, 5) },
-		}),
-	}),
-	OakB = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 7, 0), Vector3.new(5, 14, 5)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	OakB = {
 		MeshId = "rbxassetid://127964093816863",
 		Size = Vector3.new(21, 29, 21),
 		Offset = Vector3.new(-0.5, 12.5, 0.5),
@@ -177,11 +207,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 7, 0), Size = Vector3.new(5, 14, 5) },
-		}),
-	}),
-	OakC = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 7, 0), Vector3.new(5, 14, 5)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	OakC = {
 		MeshId = "rbxassetid://106125243457809",
 		Size = Vector3.new(20, 29, 21),
 		Offset = Vector3.new(0, 12.5, -0.5),
@@ -190,11 +222,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 7, 0), Size = Vector3.new(5, 14, 5) },
-		}),
-	}),
-	Pen = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 7, 0), Vector3.new(5, 14, 5)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	Pen = {
 		MeshId = "rbxassetid://88028032986264",
 		Size = Vector3.new(42, 19, 51),
 		Offset = Vector3.new(0, 8.5, 24.5),
@@ -203,18 +237,20 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(-19.5, 3.5, 25.5), Size = Vector3.new(1, 7, 47) },
-			{ Center = Vector3.new(19.5, 3.5, 25.5), Size = Vector3.new(1, 7, 47) },
-			{ Center = Vector3.new(0, 3.5, 48.5), Size = Vector3.new(40, 7, 1) },
-			{ Center = Vector3.new(-18.5, 4, 0.5), Size = Vector3.new(3, 8, 3) },
-			{ Center = Vector3.new(18.5, 4, 0.5), Size = Vector3.new(3, 8, 3) },
-			{ Center = Vector3.new(-16, 3.5, 43), Size = Vector3.new(6, 7, 10) },
-			{ Center = Vector3.new(16, 1, 44.5), Size = Vector3.new(5, 2, 3) },
-			{ Center = Vector3.new(16.5, 2.5, 39), Size = Vector3.new(4, 5, 3) },
-		}),
-	}),
-	PenTint = table.freeze({
+		Solids = {
+			solid(Vector3.new(-19.5, 3.5, 25.5), Vector3.new(1, 7, 47)),
+			solid(Vector3.new(19.5, 3.5, 25.5), Vector3.new(1, 7, 47)),
+			solid(Vector3.new(0, 3.5, 48.5), Vector3.new(40, 7, 1)),
+			solid(Vector3.new(-18.5, 4, 0.5), Vector3.new(3, 8, 3)),
+			solid(Vector3.new(18.5, 4, 0.5), Vector3.new(3, 8, 3)),
+			solid(Vector3.new(-16, 3.5, 43), Vector3.new(6, 7, 10)),
+			solid(Vector3.new(16, 1, 44.5), Vector3.new(5, 2, 3)),
+			solid(Vector3.new(16.5, 2.5, 39), Vector3.new(4, 5, 3)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	PenTint = {
 		MeshId = "rbxassetid://132594327320633",
 		Size = Vector3.new(31, 15, 50),
 		Offset = Vector3.new(-3.5, 6.5, 24),
@@ -223,9 +259,11 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = true,
-		Solids = table.freeze({}),
-	}),
-	Pine = table.freeze({
+		Solids = {},
+		Room = 0,
+		Quiet = false,
+	},
+	Pine = {
 		MeshId = "rbxassetid://136310165951249",
 		Size = Vector3.new(16, 28, 16),
 		Offset = Vector3.new(0, 12, 0),
@@ -234,11 +272,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 7, 0), Size = Vector3.new(5, 14, 5) },
-		}),
-	}),
-	PlazaFloor = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 7, 0), Vector3.new(5, 14, 5)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	PlazaFloor = {
 		MeshId = "rbxassetid://115909773575721",
 		Size = Vector3.new(368, 1, 60),
 		Offset = Vector3.new(0, 0.5, -30),
@@ -247,9 +287,11 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({}),
-	}),
-	Sacks = table.freeze({
+		Solids = {},
+		Room = 0,
+		Quiet = false,
+	},
+	Sacks = {
 		MeshId = "rbxassetid://105565256510657",
 		Size = Vector3.new(12, 5, 7),
 		Offset = Vector3.new(0, 2.5, 0.5),
@@ -258,11 +300,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 2, 0), Size = Vector3.new(12, 4, 6) },
-		}),
-	}),
-	StallEggs = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 2, 0), Vector3.new(12, 4, 6)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	StallEggs = {
 		MeshId = "rbxassetid://94577694851473",
 		Size = Vector3.new(16, 13, 13),
 		Offset = Vector3.new(0, 6.5, 0.5),
@@ -271,11 +315,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 5, 1.5), Size = Vector3.new(14, 10, 11) },
-		}),
-	}),
-	StallFood = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 5, 1.5), Vector3.new(14, 10, 11)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	StallFood = {
 		MeshId = "rbxassetid://122751038768887",
 		Size = Vector3.new(16, 13, 13),
 		Offset = Vector3.new(0, 6.5, 0.5),
@@ -284,11 +330,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 5, 1.5), Size = Vector3.new(14, 10, 11) },
-		}),
-	}),
-	StallPotions = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 5, 1.5), Vector3.new(14, 10, 11)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	StallPotions = {
 		MeshId = "rbxassetid://89937657766236",
 		Size = Vector3.new(16, 13, 13),
 		Offset = Vector3.new(0, 6.5, 0.5),
@@ -297,11 +345,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 5, 1.5), Size = Vector3.new(14, 10, 11) },
-		}),
-	}),
-	StallStraw = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 5, 1.5), Vector3.new(14, 10, 11)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	StallStraw = {
 		MeshId = "rbxassetid://125922904940367",
 		Size = Vector3.new(16, 13, 13),
 		Offset = Vector3.new(0, 6.5, 0.5),
@@ -310,11 +360,13 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({
-			{ Center = Vector3.new(0, 5, 1.5), Size = Vector3.new(14, 10, 11) },
-		}),
-	}),
-	Tortoise = table.freeze({
+		Solids = {
+			solid(Vector3.new(0, 5, 1.5), Vector3.new(14, 10, 11)),
+		},
+		Room = 0,
+		Quiet = false,
+	},
+	Tortoise = {
 		MeshId = "rbxassetid://89542338917034",
 		Size = Vector3.new(89, 62, 98),
 		Offset = Vector3.new(37.5, 31, 0),
@@ -323,8 +375,10 @@ local Base: { [string]: MapPiece.MapPiece } = {
 		GlowOffset = Vector3.zero,
 		TextureId = "rbxassetid://83717475543933",
 		Tinted = false,
-		Solids = table.freeze({}),
-	}),
+		Solids = {},
+		Room = 0,
+		Quiet = false,
+	},
 }
 table.freeze(Base)
 

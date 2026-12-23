@@ -5,6 +5,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
+local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
+local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -161,6 +164,27 @@ describe("LooseRules beside a rock", function()
 			expect(away.x * side > 0).toBe(true)
 			expect(math.sqrt(at.x ^ 2 + at.z ^ 2)).toBeCloseTo(Trip.LooseDropStuds, 5)
 		end
+	end)
+
+	it("never lands in what is solid of the plaza, nor runs through it", function()
+		local ground = LooseRules.ground(1)
+		local plot, inside = WorldLayout.plot(4), 0
+		local solids = LandmarkRules.solids(nil, Landmarks, MapPieces)
+		for seed = 1, 40 do
+			local rng = Random.new(seed)
+			local from =
+				{ x = rng:NextNumber(-150, 150), z = rng:NextNumber(-55, plot.delivery.center.z) }
+			-- Not against one: a beast that starts wedged runs straight on until it is clear.
+			if not ZoneRules.isClear(from, ground.rocks) then
+				continue
+			end
+			local at, heading = LooseRules.escape(from, LooseRules.heading(rng), 1, ground)
+			for _ = 1, 40 do
+				at, heading = LooseRules.run(at, heading, 0.25, ground)
+				inside += if ZoneRules.isClear(at, solids) then 0 else 1
+			end
+		end
+		expect(inside).toBe(0)
 	end)
 
 	it("bounces off a rock in its way", function()

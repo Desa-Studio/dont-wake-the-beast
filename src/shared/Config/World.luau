@@ -25,9 +25,11 @@ export type WorldConfig = {
 	-- The collision group of the beasts asleep in the world: a character walks round them and a
 	-- cart goes through them.
 	read BeastGroup: string,
-	-- The collision group of what stands solid on a plot, such as its treadmill: a character walks
-	-- round it and a cart goes through it.
+	-- The collision group of what stands solid on the ground, such as a treadmill or a piece of the map: a
+	-- character walks round it and a cart goes through it.
 	read FurnitureGroup: string,
+	-- The variant of plastic with studs that the ground wears (MaterialService in default.project.json).
+	read StudVariant: string,
 	-- The spots of a pen where its beasts are shown: a grid of PenColumns by PenRows, as many as
 	-- the biggest pen holds (Config/Economy.PenMax).
 	read PenColumns: number,
@@ -53,6 +55,7 @@ local World: WorldConfig = table.freeze({
 	StepSlackStuds = 2,
 	BeastGroup = "Beasts",
 	FurnitureGroup = "Furniture",
+	StudVariant = "Studs",
 	PenColumns = 6,
 	PenRows = 5,
 	-- Three plot widths: the plots on each side and a little more (plan of sprint 3).

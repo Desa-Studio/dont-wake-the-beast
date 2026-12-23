@@ -56,9 +56,6 @@ local PLATE_SHARE: Point = { x = 0.15, z = 0.12 }
 -- width: it takes -0.4..-0.2 of the width from the middle, and the treadmill -0.075..0.075.
 local CART_LEFT = 0.3
 local CART_SHARE: Point = { x = 0.2, z = 0.25 }
--- The sign stands on the front edge, this far in from the left side and from the front.
-local SIGN_INSET = 4
-local SIGN_FRONT = 2
 -- How far past their edge the ground beside the strips starts: inRectangle counts edges as inside.
 local PAST_EDGE = 1e-6
 -- How thick the gate of a biome is along the strip, in studs: it stands just inside the biome.
@@ -92,7 +89,8 @@ function WorldLayout.plot(index: number): Plot
 		treadmillSize = sized(TREADMILL_SHARE),
 		cart = { x = x - Config.PlotWidth * CART_LEFT, z = Config.PlotDepth * TREADMILL_DEPTH },
 		cartSize = sized(CART_SHARE),
-		sign = { x = x - Config.PlotWidth / 2 + SIGN_INSET, z = SIGN_FRONT },
+		-- The sign hangs over the mouth of the plot, in the middle of its front edge.
+		sign = { x = x, z = 0 },
 		spawn = spot(SPAWN_DEPTH),
 	}
 end

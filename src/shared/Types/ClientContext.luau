@@ -8,6 +8,7 @@ local CollectionTypes = require(script.Parent.Collection)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local MapPiece = require(script.Parent.MapPiece)
 local MomentsTypes = require(script.Parent.Moments)
 local Packages = require(script.Parent.Packages)
 local Progress = require(script.Parent.Progress)
@@ -15,6 +16,7 @@ local SettingsTypes = require(script.Parent.Settings)
 local ShopTypes = require(script.Parent.Shop)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
+local WorldViews = require(script.Parent.WorldViews)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -69,6 +71,13 @@ export type ClientDeps = {
 	-- Makes the part of a mesh; it yields. `AssetService:CreateMeshPartAsync` in the game, a
 	-- plain part in a test.
 	read createMeshPart: ((meshId: string) -> BasePart)?,
+	-- The pieces of the voxel map, by name: Config/MapPieces in the game. Without them, or without
+	-- `createMeshPart`, the map is only what the server builds.
+	read mapPieces: { [string]: MapPiece.MapPiece }?,
+	-- What a piece that the game colours wears: the studs, whose Color is the one it is given.
+	read pieceTint: SurfaceAppearance?,
+	-- The light of the place, whose changes only this client sees: `Lighting` in the game.
+	read lighting: Lighting?,
 	-- The Robux price of a product, or of a pass, for this player; it yields and may throw.
 	read priceOf: ((id: number, isPass: boolean) -> number?)?,
 	-- The tag the player with that UserId shows in the chat, or nil without one.
@@ -306,12 +315,16 @@ export type PenViewController = ClientModule & {
 export type TreadmillViewController = ClientModule
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
-export type CartViewController = ClientModule
+export type CartViewController = ClientModule & WorldViews.CartShow
+-- The voxel map (spec 003): what makes its pieces, draws the fixed ones, lights and moves it.
+export type MapPieceViewController = ClientModule & WorldViews.MapPieces
+export type LandmarkViewController = ClientModule
+export type AmbienceViewController = ClientModule
+export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
 export type GateViewController = ClientModule
-
--- Dresses each biome over what the server lays in it: its ground, plants, borders, rocks and mud.
+-- Dresses each biome over what the server lays in it: its field, its rocks, its mud and its potholes.
 export type BiomeViewController = ClientModule
 
 export type EffectsController = ClientModule & {
@@ -372,6 +385,10 @@ export type ClientContext = {
 	read GateView: GateViewController,
 	read TutorialView: TutorialViewController,
 	read BiomeView: BiomeViewController,
+	read MapPieceView: MapPieceViewController,
+	read LandmarkView: LandmarkViewController,
+	read AmbienceView: AmbienceViewController,
+	read SceneryView: SceneryViewController,
 	read Moments: MomentsController,
 	read Effects: EffectsController,
 	read Audio: AudioController,

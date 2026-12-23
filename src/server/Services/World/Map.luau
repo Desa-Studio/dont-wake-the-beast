@@ -1,13 +1,13 @@
 --!strict
--- Map: builds the grey map of World under `deps.worldRoot`, a few parts per frame. The map comes
+-- Map: builds the map of World under `deps.worldRoot`, a few parts per frame. The map comes
 -- from Rules/WorldLayout: eight plots in a row, each a Model tagged `Plot` with its PlotIndex, its
 -- pen, delivery zone, collect plate and sign, and the treadmill that World/TreadmillShow builds;
 -- the plaza in front of them, with a spawn of last resort; the strips of the biomes with their
--- potholes and gates (World/Strips); and an invisible wall on every edge.
+-- potholes and gates (World/Strips); what is solid of the pieces that each client draws on all of it
+-- (World/Solids); and an invisible wall on every edge.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local BiomeLooks = require(ReplicatedStorage.Shared.Config.BiomeLooks)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Config = require(ReplicatedStorage.Shared.Config.World)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -15,6 +15,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Parts = require(script.Parent.Parts)
+local Solids = require(script.Parent.Solids)
 local Strips = require(script.Parent.Strips)
 
 type Point = WorldLayout.Point
@@ -39,19 +40,26 @@ local PLOT_INDEX = "PlotIndex"
 local BUILD_SLICE_SECONDS = 0.003
 local GROUND_THICKNESS = Parts.GROUND_THICKNESS
 local MARK_THICKNESS = Parts.MARK_THICKNESS
-local SIGN_SIZE = Vector3.new(6, 4, 0.5)
+-- The sign is the writing on the board that hangs between the tusks of the pen (the piece PenTint),
+-- over the heads: a sheet just in front of the board, `SIGN_BOTTOM` from the ground.
+local SIGN_SIZE = Vector3.new(15.6, 2.9, 0.1)
+local SIGN_BOTTOM = 11.05
+local SIGN_PROUD = 1.1
+local SIGN_PIXELS = 40
+local SIGN_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 local SPAWN_SIZE = { x = 6, z = 6 }
 local WALL_THICKNESS = 2
 local GROUND = Color3.fromRGB(214, 200, 176)
-local PLOT = Color3.fromRGB(140, 143, 152)
+-- As the floor of the pen that covers it.
+local PLOT = Color3.fromRGB(217, 196, 154)
 local MARK = Color3.fromRGB(110, 113, 122)
 -- The collect plate shines gold, the colour of the coins it collects.
 local PLATE = Color3.fromRGB(255, 200, 40)
 local RATE_TEXT = Color3.fromRGB(255, 220, 110)
--- The share of the sign's height that the owner's name takes; the rate and the rebirths share the
--- rest.
-local NAME_SHARE = 0.5
-local RATE_SHARE = 0.25
+-- The share of the sign's height that the owner's name takes; the rate and the rebirths go under it,
+-- side by side.
+local NAME_SHARE = 0.56
+local TEXT_EDGE = Color3.fromRGB(40, 30, 40)
 local REBIRTHS_TEXT = Color3.fromRGB(200, 230, 255)
 
 local Map = {}
@@ -59,22 +67,28 @@ local Map = {}
 local slab = Parts.slab
 local flatMark = Parts.flatMark
 
--- A line of the sign, `share` of its height from `top` down.
+-- A line of the sign in `color`, from `at` and as big as `size`, as shares of it.
 local function signLine(
 	name: string,
-	top: number,
-	share: number,
+	at: UDim2,
+	size: UDim2,
 	color: Color3,
 	gui: SurfaceGui
 ): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
-	label.Position = UDim2.fromScale(0, top)
-	label.Size = UDim2.fromScale(1, share)
+	label.Position = at
+	label.Size = size
 	label.BackgroundTransparency = 1
+	label.FontFace = SIGN_FONT
 	label.TextColor3 = color
 	label.TextScaled = true
 	label.Text = ""
+	-- The boards are of eight colours: the edge keeps the text readable on all of them.
+	local edge = Instance.new("UIStroke")
+	edge.Color = TEXT_EDGE
+	edge.Thickness = 3
+	edge.Parent = label
 	label.Parent = gui
 	return label
 end
@@ -83,21 +97,24 @@ local function buildSign(at: Point, parent: Instance): SignLabels
 	local board = Instance.new("Part")
 	board.Name = "Sign"
 	board.Anchored = true
-	-- It stands on the straight way home, where the trail of the tutorial goes through it: solid,
-	-- it held whoever followed the trail and any cart.
 	board.CanCollide = false
 	board.Size = SIGN_SIZE
-	-- The board stands on the ground.
-	board.Position = Vector3.new(at.x, SIGN_SIZE.Y / 2, at.z)
-	board.Color = MARK
+	board.CanQuery = false
+	board.CanTouch = false
+	board.CastShadow = false
+	board.Transparency = 1
+	board.Position = Vector3.new(at.x, SIGN_BOTTOM + SIGN_SIZE.Y / 2, at.z - SIGN_PROUD)
 	local gui = Instance.new("SurfaceGui")
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = SIGN_PIXELS
 	-- The row faces the plaza, towards the smaller z.
 	gui.Face = Enum.NormalId.Front
 	-- The name goes first: it is the first label anyone looks for on the sign.
-	local name = signLine("Name", 0, NAME_SHARE, Color3.fromRGB(255, 255, 255), gui)
-	local rate = signLine("Rate", NAME_SHARE, RATE_SHARE, RATE_TEXT, gui)
-	local rebirthsTop = NAME_SHARE + RATE_SHARE
-	local rebirths = signLine("Rebirths", rebirthsTop, 1 - rebirthsTop, REBIRTHS_TEXT, gui)
+	local line, half = UDim2.fromScale(1, NAME_SHARE), UDim2.fromScale(0.5, 1 - NAME_SHARE)
+	local name = signLine("Name", UDim2.new(), line, Color3.fromRGB(255, 255, 255), gui)
+	local rate = signLine("Rate", UDim2.fromScale(0, NAME_SHARE), half, RATE_TEXT, gui)
+	local rebirths =
+		signLine("Rebirths", UDim2.fromScale(0.5, NAME_SHARE), half, REBIRTHS_TEXT, gui)
 	gui.Parent = board
 	board.Parent = parent
 	return { name = name, rate = rate, rebirths = rebirths }
@@ -131,7 +148,8 @@ local function buildSpawn(map: Instance)
 	spawn.Duration = 0
 	spawn.Size = Vector3.new(SPAWN_SIZE.x, MARK_THICKNESS, SPAWN_SIZE.z)
 	spawn.Position = Vector3.new(0, MARK_THICKNESS / 2, -Config.PlazaDepth / 2)
-	spawn.Color = MARK
+	-- The paw of the plaza is there to be seen instead.
+	spawn.Transparency = 1
 	-- A solid pad is a ledge that holds a cart; who spawns stands on the plaza under it.
 	spawn.CanCollide = false
 	spawn.Parent = map
@@ -153,7 +171,10 @@ local function planPlot(index: number, map: Instance, steps: { () -> () }, handl
 	handlers.plot(index, model)
 	local function mark(name: string, zone: WorldLayout.Zone)
 		table.insert(steps, function()
-			flatMark(name, zone, MARK).Parent = model
+			-- Only a place: the straw and the mat of the pen that each client draws show it.
+			local place = flatMark(name, zone, MARK)
+			place.Transparency = 1
+			place.Parent = model
 		end)
 	end
 	mark("Pen", { center = plot.pen, size = plot.penSize })
@@ -168,7 +189,7 @@ local function planPlot(index: number, map: Instance, steps: { () -> () }, handl
 	end)
 end
 
--- Builds under `map` the ground of the row that no plot covers, in the look of biome `first`:
+-- Builds under `map` the ground of the row that no plot covers, in the colour of biome `first`:
 -- between two plots and out to the `width` of the base. It is level with the plots and does not go
 -- under them: one ground lower than the other is an edge that holds a cart, and two at the same
 -- height flicker.
@@ -182,7 +203,7 @@ local function buildRow(map: Instance, first: string, width: number)
 		local size = { x = plotLeft - left, z = Config.PlotDepth }
 		local gap = slab("Row", center, size, 0, GROUND_THICKNESS)
 		gap.Color = Biomes[first].Color
-		gap.Material = BiomeLooks[first].Ground
+		Parts.stud(gap)
 		gap.Parent = map
 		left = plotLeft + Config.PlotWidth
 	end
@@ -197,7 +218,7 @@ local function plan(map: Instance, seed: number, handlers: Handlers): { () -> ()
 	local center = { x = 0, z = -Config.PlazaDepth / 2 }
 	local plaza = slab("Plaza", center, { x = width, z = Config.PlazaDepth }, 0, GROUND_THICKNESS)
 	plaza.Color = GROUND
-	plaza.Material = Enum.Material.Cobblestone
+	Parts.stud(plaza)
 	plaza.Parent = map
 	buildRow(map, first, width)
 	buildSpawn(map)
@@ -205,6 +226,7 @@ local function plan(map: Instance, seed: number, handlers: Handlers): { () -> ()
 		planPlot(index, map, steps, handlers)
 	end
 	Strips.plan(map, seed, steps)
+	Solids.plan(map, steps)
 	planWalls(map, steps)
 	return steps
 end

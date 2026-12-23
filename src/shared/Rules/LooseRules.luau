@@ -1,7 +1,10 @@
 --!strict
 -- LooseRules: how long a loose beast lasts and how one that got away awake lands and runs across
--- the map, clear of its rocks.
+-- the map, clear of its rocks and of what is solid of its fixed pieces.
+local Landmarks = require(script.Parent.Parent.Config.Landmarks)
+local MapPieces = require(script.Parent.Parent.Config.MapPieces)
 local Trip = require(script.Parent.Parent.Config.Trip)
+local LandmarkRules = require(script.Parent.LandmarkRules)
 local SpawnRules = require(script.Parent.SpawnRules)
 local WorldLayout = require(script.Parent.WorldLayout)
 local ZoneRules = require(script.Parent.ZoneRules)
@@ -10,7 +13,7 @@ type Point = WorldLayout.Point
 type Zone = WorldLayout.Zone
 
 -- Where loose beasts run: inside `bounds`, never in `outside`, the ground beside the strips, and out
--- of `rocks`, which count the room of a beast.
+-- of `rocks`, those of the seed and what is solid of the map, which count the room of a beast.
 export type Ground = { read bounds: Zone, read outside: { Zone }, read rocks: { Zone } }
 
 -- How far from the edge of a rock the middle of a loose beast stays, in studs: from the middle to a
@@ -43,7 +46,7 @@ end
 
 -- Returns the ground of the server whose seed is `seed`, for `escape` and `run`.
 function LooseRules.ground(seed: number): Ground
-	local rocks: { Zone } = {}
+	local rocks: { Zone } = LandmarkRules.solids(nil, Landmarks, MapPieces)
 	for _, biome in WorldLayout.biomes() do
 		local found = SpawnRules.rocks(seed, biome)
 		table.move(found, 1, #found, #rocks + 1, rocks)

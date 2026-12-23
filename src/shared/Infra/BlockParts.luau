@@ -1,6 +1,5 @@
 --!strict
--- BlockParts: makes the parts of what a client draws from the blocks of a Config: a beast or the
--- decoration of a biome.
+-- BlockParts: makes the parts of what a client draws from the blocks of a Config, such as a beast.
 local BlockTypes = require(script.Parent.Parent.Types.Block)
 
 type Block = BlockTypes.Block
@@ -14,6 +13,18 @@ function BlockParts.frameOf(block: Block, scale: number?): CFrame
 	return if tilt
 		then at * CFrame.fromOrientation(math.rad(tilt.X), math.rad(tilt.Y), math.rad(tilt.Z))
 		else at
+end
+
+-- Returns how far `blocks` reach over the ground from their middle, in studs, each as it is turned.
+function BlockParts.footprint(blocks: { Block }): number
+	local farthest = 0
+	for _, block in blocks do
+		local turn, half = BlockParts.frameOf(block), block.Size / 2
+		local x, y, z = turn.XVector * half.X, turn.YVector * half.Y, turn.ZVector * half.Z
+		local far = block.Offset:Abs() + x:Abs() + y:Abs() + z:Abs()
+		farthest = math.max(farthest, far.X, far.Z)
+	end
+	return farthest
 end
 
 -- Returns a part for `block`, without a parent, `scale` times as big and placed as if the origin of
