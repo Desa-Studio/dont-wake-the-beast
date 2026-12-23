@@ -158,7 +158,7 @@ export type BeastViewController = ClientModule & {
 	read buildDrawing: (spec: DrawingSpec) -> Model,
 	-- Whether a beast of `species`, with a mutation or without one, is drawn as its creature now. Its
 	-- meshes take a moment to arrive: a drawing asked for before that is of blocks for good. One of a
-	-- mutation whose own meshes come later changes by itself, in place.
+	-- mutation whose own meshes come later changes by itself, in place: see `Dressed`.
 	read isCreature: (species: string?) -> boolean,
 	-- Has a drawing built with a clip play `clip`. One of blocks has no clips: it breathes and
 	-- blows its bubble in `Sleep` and is still in any other. A still drawing stays still.
@@ -177,6 +177,9 @@ export type BeastViewController = ClientModule & {
 	-- Fires with the model of a carried beast that got away awake, once its drawing is in the
 	-- world.
 	read Escaped: Signal<Model>,
+	-- Fires with a drawing, of whoever owns it, that has just changed into its mutation: its box is
+	-- another, mostly a bigger one.
+	read Dressed: Signal<Model>,
 }
 
 export type CarryController = ClientModule & {

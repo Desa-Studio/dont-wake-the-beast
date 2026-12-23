@@ -88,12 +88,13 @@ local function coatOf(drawing: Model, name: string): SpecialMesh?
 	return part(drawing, name):FindFirstChildOfClass("SpecialMesh")
 end
 
--- Lets the meshes that were held arrive, and waits for them.
+-- Lets the meshes that were held arrive, and waits until a frame has dressed a drawing.
 local function arrive()
 	held = false
 	local deadline = os.clock() + 2
 	while #dressed == 0 and os.clock() < deadline do
 		task.wait()
+		CreatureDrawings.step(0, HERE)
 	end
 end
 

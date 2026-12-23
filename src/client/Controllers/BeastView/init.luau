@@ -44,6 +44,7 @@ type Entry = {
 }
 
 local escaped: Packages.Signal<Model> = Signal.new()
+local dressed: Packages.Signal<Model> = Signal.new()
 
 local BeastView = {}
 
@@ -51,6 +52,8 @@ BeastView.name = "BeastView"
 
 -- Fires with the model of a carried beast that got away awake, once its drawing is in the world.
 BeastView.Escaped = escaped
+-- Fires with a drawing, of whoever owns it, that has just changed into its mutation.
+BeastView.Dressed = dressed
 -- Shows as much as a Detail says of every drawing, of those there are and of the new ones.
 BeastView.setDetail = CreatureLevels.setDetail
 
@@ -237,6 +240,7 @@ local function onDressed(drawing: Model)
 			measure(entry, drawing)
 		end
 	end
+	dressed:Fire(drawing)
 end
 
 -- Makes the folder of the drawings, follows the tagged models and starts the view loop.

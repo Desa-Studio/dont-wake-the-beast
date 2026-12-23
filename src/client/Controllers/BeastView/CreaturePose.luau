@@ -45,10 +45,28 @@ local function breathProblem(asleep: Creature.Asleep): string?
 	return nil
 end
 
--- What is wrong with the data of `creature`, or nil when every clip has the keys it says it has
--- and its sleeping body, if any, can breathe. The functions below trust that, so a creature with
--- a problem is not drawn at all.
+-- The name of a piece of `creature` that no bone moves, or nil.
+local function looseOf(creature: Creature.Creature): string?
+	local bones: { [string]: boolean } = {}
+	for _, bone in creature.Bones do
+		bones[bone.Name] = true
+	end
+	for _, piece in creature.Pieces do
+		if not bones[piece.Name] then
+			return piece.Name
+		end
+	end
+	return nil
+end
+
+-- What is wrong with the data of `creature`, or nil when every piece has its bone, every clip has the
+-- keys it says it has and its sleeping body, if any, can breathe. The functions below trust that, so
+-- a creature with a problem is not drawn at all.
 function CreaturePose.problem(creature: Creature.Creature): string?
+	local loose = looseOf(creature)
+	if loose then
+		return `the piece {loose} has no bone`
+	end
 	for name, clip in creature.Clips do
 		local keys = math.round(clip.Seconds * clip.Fps) + 1
 		for bone, track in clip.Tracks do

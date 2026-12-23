@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local CreatureArrivals = require(script.Parent.CreatureArrivals)
 local CreatureAssembly = require(script.Parent.CreatureAssembly)
 local CreatureLevels = require(script.Parent.CreatureLevels)
 local CreaturePose = require(script.Parent.CreaturePose)
@@ -21,16 +22,11 @@ local CreatureVariants = require(script.Parent.CreatureVariants)
 
 type Drawing = CreatureAssembly.Drawing
 
--- A drawing that waits for the variant `key` of its creature: the parts to change then, and how far
--- under its pivot the ground is.
-type Waiting = { key: string, parts: { Instance }, drop: number }
-
 local AWAKE = "Awake"
 
 local CreatureDrawings = {}
 
 local drawings: { [Model]: Drawing } = {}
-local waiting: { [Model]: Waiting } = {}
 local onDressed: ((model: Model) -> ())? = nil
 local originOf = CreatureAssembly.originOf
 -- The near drawings of a frame, and what moves in it and where to: the step fills them again
@@ -42,15 +38,16 @@ local parts: { BasePart }, places: { CFrame } = {}, {}
 CreatureDrawings.configure = CreatureTemplates.configure
 CreatureDrawings.has = CreatureTemplates.has
 
--- Changes what `model` is made of for what `source` draws, where it is, at its scale and going on with
--- the clip it plays: whoever holds the drawing has nothing to do.
-local function dress(model: Model, wait: Waiting, source: CreatureVariants.Source)
+-- Changes what a drawing is made of for what its variant draws, where it is, at its scale and going on
+-- with the clip it plays: whoever holds it has nothing to do but to look at its new size.
+local function dress(due: CreatureArrivals.Due)
+	local model = due.model
 	local scale, old = model:GetScale(), drawings[model]
-	for _, part in wait.parts do
+	for _, part in due.parts do
 		part:Destroy()
 	end
 	model:ScaleTo(1)
-	local new = CreatureAssembly.fill(model, source, if old then old.clip else nil, wait.drop)
+	local new = CreatureAssembly.fill(model, due.source, if old then old.clip else nil, due.drop)
 	if old and new then
 		new.after, new.seconds, new.near = old.after, old.seconds, old.near
 		new.pose, new.from, new.blendLeft = old.pose, old.from, old.blendLeft
@@ -60,18 +57,13 @@ local function dress(model: Model, wait: Waiting, source: CreatureVariants.Sourc
 	model:ScaleTo(scale)
 end
 
--- Dresses every drawing that waited for the variant `key`, which arrived as `source` or not at all.
-local function dressAll(key: string, source: CreatureVariants.Source?)
+-- Changes the drawings whose variant arrived, a few a frame.
+local function dressSome(camera: Vector3?)
 	local tell = onDressed
-	for model, wait in waiting do
-		if wait.key == key then
-			waiting[model] = nil
-			if source then
-				dress(model, wait, source)
-				if tell then
-					tell(model)
-				end
-			end
+	for _, due in CreatureArrivals.take(camera, CreatureView.DressedPerFrame) do
+		dress(due)
+		if tell then
+			tell(due.model)
 		end
 	end
 end
@@ -80,22 +72,8 @@ end
 -- on, and `dressed` of each drawing that has just changed into its variant.
 function CreatureDrawings.load(ready: (species: string) -> (), dressed: ((model: Model) -> ())?)
 	onDressed = dressed
-	CreatureVariants.listen(dressAll)
+	CreatureVariants.listen(CreatureArrivals.arrive)
 	CreatureTemplates.load(ready)
-end
-
--- Has `model`, just filled, change into the variant `key` once it arrives.
-local function await(model: Model, key: string, drop: number)
-	local worn = {}
-	for _, child in model:GetChildren() do
-		if child ~= model.PrimaryPart then
-			table.insert(worn, child)
-		end
-	end
-	waiting[model] = { key = key, parts = worn, drop = drop }
-	model.Destroying:Once(function()
-		waiting[model] = nil
-	end)
 end
 
 -- A new drawing of the beast `spec` says, without a parent and pivoted at the middle of its body:
@@ -119,7 +97,7 @@ function CreatureDrawings.build(spec: ClientContext.DrawingSpec, bodyHeight: num
 		end)
 	end
 	if source.awaits then
-		await(model, source.awaits, drop)
+		CreatureArrivals.await(model, source.awaits, drop)
 	end
 	CreatureLevels.finish(model, spec.size)
 	return model
@@ -170,9 +148,9 @@ function CreatureDrawings.standingBox(model: Model): ClientContext.Box?
 	return { low = (middle - half) * scale, high = (middle + half) * scale }
 end
 
--- Whether there is any drawing to move: without one, a frame costs nothing here.
+-- Whether there is any drawing to move or to change: without one, a frame costs nothing here.
 function CreatureDrawings.any(): boolean
-	return next(drawings) ~= nil
+	return next(drawings) ~= nil or CreatureArrivals.any()
 end
 
 -- Stops moving the drawing `model`. Destroying it does the same.
@@ -242,9 +220,13 @@ local function follow(drawing: Drawing)
 	drawing.placed, drawing.placedNear = drawing.pivot, drawing.near
 end
 
--- The one loop of the module, every frame: picks each drawing's level by how far it is from
--- `camera`, and moves the nearest ones, all in one call to the engine.
+-- The one loop of the module, every frame: changes a few of the drawings whose variant arrived, picks
+-- each drawing's level by how far it is from `camera`, and moves the nearest ones, all in one call to
+-- the engine.
 function CreatureDrawings.step(seconds: number, camera: Vector3?)
+	if CreatureArrivals.any() then
+		dressSome(camera)
+	end
 	for model, drawing in drawings do
 		local pivot = model:GetPivot()
 		local distance = if camera then (camera - pivot.Position).Magnitude else 0

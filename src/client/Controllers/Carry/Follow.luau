@@ -169,6 +169,21 @@ local function settle(entry: Held)
 	embrace(entry)
 end
 
+-- Measures again the beast whose `drawing` has just changed into its mutation, and holds it as it is
+-- now. One that is up keeps the box it lay in: it cannot be measured, and it is up only for a moment.
+local function onDressed(drawing: Model)
+	for _, entry in held do
+		if entry.drawing == drawing then
+			drawing:ScaleTo(entry.scale)
+			entry.standing = ctx.BeastView.standingBox(drawing)
+			if not entry.awake then
+				entry.lying = boxOf(drawing)
+			end
+			settle(entry)
+		end
+	end
+end
+
 -- The clip of a carried beast in `mood`: in the arms even one that has just woken stirs, since the
 -- server takes it out of them; in a cart it is awake (decisions D99 and D122 of spec 002).
 local function clipFor(mood: unknown, inCart: boolean): string
@@ -261,6 +276,11 @@ end
 -- Stores the context. Must not yield.
 function Follow.init(context: ClientContext)
 	ctx = context
+end
+
+-- Follows the changes of the drawings from now on, with a connection of the caller's.
+function Follow.start(connections: Packages.Trove)
+	connections:Connect(ctx.BeastView.Dressed, onDressed)
 end
 
 -- Whether `entry` wears blocks because the meshes of the creature of `model` had not arrived, and now

@@ -134,3 +134,24 @@ describe("BeastView sizes in motion", function()
 		expect(depthOf(drawing, "SleepBody")).toBeCloseTo(0.5, 3)
 	end)
 end)
+
+describe("BeastView sizes of a painted creature", function()
+	it("draws its mesh as big as its size, awake, asleep and from afar", function()
+		for size, scale in { Small = 0.8, Large = 1.25 } do
+			local drawing = ctx.BeastView.buildDrawing({
+				name = "painted",
+				species = "meadow_uncommon",
+				mutation = "Crystal",
+				size = size,
+				clip = "Idle",
+			})
+			drawing.Parent = harness.viewRoot
+			-- The part does not say how big a SpecialMesh is drawn: its own Scale does.
+			for _, name in { "Body", "Head", "FarSleep", "FarStand", "SleepBody" } do
+				local mesh = part(drawing, name):FindFirstChildOfClass("SpecialMesh")
+				local drawn = assert(mesh, `{name} is not painted`).Scale
+				expect(drawn:FuzzyEq(Vector3.one * scale, 1e-4)).toBe(true)
+			end
+		end
+	end)
+end)
