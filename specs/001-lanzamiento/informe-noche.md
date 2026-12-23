@@ -236,5 +236,5 @@ tarea tiene su revisión aprobada.
 
 Del sprint 7 quedan el arreglo del guardado (R001-T122), los del rendimiento (R001-T090) y la evidencia final (R001-T097), los tres en
 marcha. Lo tuyo sigue siendo juzgar las criaturas, los
-sonidos y los precios, y decidir si esta rama se une con la del mapa (`r003-mapa-voxel`), que choca con ella en cuatro archivos. La
+sonidos y los precios, y decidir si esta rama se une con la del mapa (`r003-mapa-voxel`), que choca con ella en cinco archivos. La
 rama no entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.
