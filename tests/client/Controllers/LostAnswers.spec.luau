@@ -102,6 +102,46 @@ describe("CollectionControls without an answer", function()
 	end)
 end)
 
+describe("CollectionControls when a repeat is refused", function()
+	-- Claims Meadow twice, the first time without an answer, and has the second refused.
+	local function claimAgain(): ({ string }, { string })
+		local paid, codes = followPaid(), {}
+		ctx.CollectionControls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		ctx.CollectionControls.claim("Meadow")
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.CollectionControls.claim("Meadow")
+		held[2](Result.fail("incomplete"))
+		return paid, codes
+	end
+
+	it("asks once more and hears only the good answer", function()
+		local paid, codes = claimAgain()
+
+		expect(#harness.sent).toBe(3)
+		expect(harness.sent[3].opId == harness.sent[1].opId).toBe(false)
+		expect(ctx.CollectionControls.claiming()).toBe("Meadow")
+		expect(codes).toEqual({})
+
+		held[3](Result.ok(5000))
+		push({ collection = { obtained = {}, claimed = { Meadow = true } } })
+		expect(paid).toEqual({ "Meadow 5000" })
+		expect(codes).toEqual({})
+		expect(ctx.CollectionControls.claiming()).toBeNil()
+	end)
+
+	it("hears a second refusal once", function()
+		local paid, codes = claimAgain()
+
+		assert(held[3], "expected a third request")(Result.fail("incomplete"))
+
+		expect(#harness.sent).toBe(3)
+		expect(paid).toEqual({})
+		expect(codes).toEqual({ "incomplete" })
+	end)
+end)
+
 describe("ShopControls without an answer", function()
 	it("lets the player press again after 8 s, as a new request", function()
 		local controls = ctx.ShopControls

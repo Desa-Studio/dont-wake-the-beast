@@ -72,6 +72,8 @@ del 2026-12-11.
 - **D126** la escribe R001-T095 (2026-12-23), provisional: cómo se ven las ventanas y sus cinco estados.
 - **D127** sale de R001-T116 (2026-12-23), provisional: qué manda en la pantalla cuando varias cosas quieren el mismo sitio, y
   qué se avisa. Precisa D89 y D106.
+- **D128** sale de R001-T090 (2026-12-23), provisional: cada bestia conserva su hueco del corral, y de lejos se anima un
+  fotograma sí y otro no. Precisa D99 y D104.
 - **D129** la escribe R001-T122 (2026-12-23), provisional: tienda, colección y ajustes con los estados de D126, y un guardado que falla
   no hace fallar lo que ya se hizo.
 
@@ -2086,8 +2088,11 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
   Después el botón vuelve, y una respuesta tardía no dice nada. Volver a pulsar por lo mismo (el mismo nivel, la misma bestia, el mismo
   renacer) repite el `opId`, así que el servidor lo hace una vez.
 - **Motivo:** un mensaje perdido dejaba el botón apagado hasta salir del juego, y reintentar con otro `opId` podía comprar dos niveles.
-- **Coste asumido:** si la venta sí llegó, se perdió su respuesta y otra bestia igual ocupa ese sitio, la primera venta de la gemela no hace
-  nada; la segunda sí. Es mejor que vender dos.
+- **Regla:** si el servidor rechaza una repetición, sale una vez más con otro `opId`: puede ser el rechazo de antes de tener las monedas.
+  No, si pudo quedar a medias (`server_error`, `in_progress`, `rate_limited`, `not_ready`) ni pasados los 8 s.
+- **Coste asumido:** la venta cuenta también cuántas bestias hay en el corral. Si la primera llegó y el corral aún no se ha actualizado, volver a
+  pulsar no vende otra. Si el corral cambia de tamaño por otra causa mientras la primera sigue en camino, y una bestia igual ocupa su sitio,
+  podrían venderse las dos.
 - **Regla:** el corral vacío ofrece `Let's go!`: cierra el panel y la flecha del tutorial lleva 30 s a la bestia dormida más cercana de un bioma
   abierto; si no se ve ninguna, a la entrada del primero. Se va antes si el jugador coge una bestia o entrena. Durante el tutorial manda su flecha.
 - **Coste si es un error:** la flecha, `leadToBeast` en `TutorialView`; la espera, `ANSWER_SECONDS` en `Infra/Requests`; la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
@@ -2099,7 +2104,7 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
 
 - **Regla:** arriba en el centro mandan las barras `Sleep` y la de la jaula. Los avisos salen debajo de todo lo que cuelga de ahí,
   no encima. En un teléfono caben menos: los que acaban por encima del botón `Calm`, y dos como mucho en los más bajos. Si no cabe
-  ninguno (dos bestias o más, con el carro), queda solo el último, a la izquierda de `Calm`.
+  ninguno (dos bestias o más, con el carro), queda solo el último, a la izquierda de `Calm` y debajo de los botones.
 - **Motivo:** tres avisos tapaban las barras, el carro roto y su cuenta atrás, que es justo lo que el jugador tiene que mirar.
 - **Regla:** en un teléfono, la oferta de `Second Chance` va abajo en el centro, entre los dos pulgares. En tableta y PC sigue arriba,
   debajo de las barras. La frase del tutorial y el aviso de `Legendary` ya se apartan mientras está abierta.
@@ -2113,13 +2118,35 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
 - **Regla:** dos avisos iguales son uno, que empieza de nuevo su tiempo.
 - **Regla:** el punto rojo de `Index` por una bestia nueva se va al abrir el panel; el de un premio sin cobrar sigue hasta cobrarlo.
 - **Regla:** todo rechazo de `Capture` o de `Calm` que el jugador puede remediar se dice. Callan los que pasan solos (demasiadas
-  pulsaciones, servidor cargando) y todos los de un jugador que acaba de morir.
+  pulsaciones, servidor cargando, un `Calm` que ya está en marcha) y todos los de un jugador que acaba de morir. No se pide otro
+  `Calm` mientras uno espera respuesta, 8 s como mucho. Una captura sin respuesta también suelta el botón a los 8 s; si el
+  servidor sí dio la bestia, su estado la pone en brazos.
 - **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y un rechazo que llegue después no
   dice nada, se haya pulsado otra cosa o no. Lo que el servidor sí hizo se ve igual, porque el carro llega por su cuenta.
 - **Motivo:** sin tope, un mensaje perdido dejaba el carro bloqueado hasta salir del juego. El servidor sigue decidiendo: repetir la
   petición no cobra ni repara dos veces, porque la segunda se mira contra el estado que dejó la primera.
 - **Coste si es un error:** cada regla está en un sitio: `TopToasts`, `SecondChanceButton`, `Announcement`, `HudPieces`, `Toast` y
   `CartControls`. Ningún dato guardado ni nada del servidor.
+
+## D128 · Cada bestia conserva su hueco, y de lejos se mueve a medio ritmo
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T090. Precisa D99 y D104.
+
+- **Regla:** una bestia del corral se queda con su hueco mientras siga en él (`PenSpotRules`). Vender una vacía un hueco y no toca
+  los demás; la siguiente que llega ocupa el primero libre.
+- **Motivo:** antes, al vender una se corrían todas las de detrás: el servidor cambiaba hasta 29 piezas y el corral se paraba unos
+  10 s. Ya no hace falta la regla de D99 de acabar antes el tramo que llevaban.
+- **Regla:** a más de 30 studs de la cámara, una criatura se anima un fotograma sí y otro no, la mitad en cada uno. La que cambia
+  de sitio se mueve siempre en ese mismo fotograma, así que sus piezas no se separan.
+- **Regla:** entre 30 y 60 studs, un corral avanza uno de cada tres fotogramas, no uno de cada dos (D99): 0,13 studs por paso.
+- **Regla:** las posturas se calculan una vez por criatura y clip, en pasos de 1/60 s, y las comparten todas las de esa especie.
+- **Regla:** cuando hay más criaturas que el tope (40, o 12 en `Low`), se animan primero las que andan y luego las más cercanas.
+- **Motivo:** una bestia quieta sin animar apenas se nota; una que se desliza con las patas quietas, sí.
+- **Regla:** la moneda de arriba de una pila a más de 60 studs no gira.
+- **Lo que cuesta al jugador:** en un corral con huecos, las bestias no están juntas al principio. No se nota: pasean por todo el
+  corral.
+- **Coste si es un error:** `EveryFrameStuds` en `Config/CreatureView`, un número; el orden, `goingFirst` en `CreatureLevels`; el ritmo
+  del corral, `NearSeconds` en `Config/PenWalk`; los huecos, `PenSpotRules` y su llamada en `PenShow`. Ningún dato guardado.
 
 ## D129 · La tienda, la colección y los ajustes dicen en qué están
 

@@ -100,6 +100,38 @@ describe("Herd creatures", function()
 	end)
 end)
 
+-- Where each part of the drawings of the pen is from the pivot of its drawing.
+local function shapes(): { [BasePart]: CFrame }
+	local found: { [BasePart]: CFrame } = {}
+	for _, drawing in PenHarness.drawingsOf(harness, 1) do
+		for _, part in drawing:GetChildren() do
+			if part:IsA("BasePart") then
+				found[part] = drawing:GetPivot():ToObjectSpace(part.CFrame)
+			end
+		end
+	end
+	return found
+end
+
+describe("Herd blocks", function()
+	it("walk and hop in one piece", function()
+		ClientHarness.boot(harness)
+		local coins = PenHarness.coins(PenHarness.Own, 0)
+		PenHarness.plotWith(harness, 1, coins, PenHarness.alike("meadow_rare", 10))
+		PenHarness.cameraNear(harness, 1, 20)
+		ClientHarness.check(harness)
+		local before, loose = shapes(), 0
+		for _ = 1, PenWalk.LegSeconds * 60 do
+			ClientHarness.advance(harness, PenHarness.Frame)
+		end
+		for part, at in shapes() do
+			loose += if at:FuzzyEq(before[part], 1e-2) then 0 else 1
+		end
+		expect(next(before) ~= nil).toBe(true)
+		expect(loose).toBe(0)
+	end)
+end)
+
 -- How many drawings of the pen are creatures.
 local function count(): number
 	local creatures, drawings = 0, PenHarness.drawingsOf(harness, 1)

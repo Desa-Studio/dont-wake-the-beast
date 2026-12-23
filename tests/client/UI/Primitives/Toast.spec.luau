@@ -33,6 +33,19 @@ local function visibleTexts(stack: Instance): { string }
 	return texts
 end
 
+-- The scale of the toast that says `text`.
+local function scaleOf(stack: Instance, text: string): UIScale
+	for _, label in stack:GetDescendants() do
+		if label:IsA("TextLabel") and label.Name == "Text" and label.Text == text then
+			local row = label:FindFirstAncestor("Toast")
+			local scale = row and row:FindFirstChild("Scale")
+			assert(scale and scale:IsA("UIScale"), "expected the scale of the toast")
+			return scale
+		end
+	end
+	error(`no toast says {text}`)
+end
+
 beforeEach(function()
 	jest.resetModules()
 	Toast = require(UI.Primitives.Toast)
@@ -105,15 +118,19 @@ end)
 
 describe("Toast on a row that is leaving", function()
 	it("comes in whole and leaves in its turn", function()
-		local toasts = Toast.new(root, { seconds = 0.3 })
+		-- Longer than it takes to come in.
+		local seconds = Theme.Motion.ToastIn.Time * 2
+		local toasts = Toast.new(root, { seconds = seconds })
 		-- One at a time, as on a phone with cargo: the second one takes the row of the first.
 		toasts.setPlace(300, 16, 1)
 		Toast.show("First", "bad")
-		task.wait(0.3 + Theme.Motion.ToastOut.Time / 2)
+		task.wait(seconds + Theme.Motion.ToastOut.Time / 2)
 
 		Toast.show("Second", "good")
-		expect(visibleTexts(toasts.instance)).toEqual({ "Second" })
-		task.wait(0.25)
+		local scale = scaleOf(toasts.instance, "Second")
+		expect(Stage.settle(function()
+			return scale.Scale
+		end, 1)).toBeCloseTo(1, 3)
 		expect(visibleTexts(toasts.instance)).toEqual({ "Second" })
 
 		local isGone = Stage.waitFor(function()

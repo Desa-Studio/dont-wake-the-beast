@@ -4,7 +4,7 @@
 -- trains on it (`TrainingUserId`), and makes that runner run in place with the run animation of
 -- their own Animate, on every client (conflict C12 of plan-s4.md). A runner without Animate or
 -- without Animator gets only the belt. Everything comes in by streaming: what is not there yet is
--- looked for again a few times per second.
+-- looked for again a few times per second, and who trains is followed as it changes.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -31,6 +31,9 @@ type Plot = {
 	phase: number,
 	runner: number?,
 	run: Run?,
+	-- The treadmill whose runner is followed, and how.
+	treadmill: Instance?,
+	watch: RBXScriptConnection?,
 }
 
 local TAG = "Plot"
@@ -98,6 +101,13 @@ local function draw(plot: Plot, belt: BasePart, root: Folder)
 	plot.view = view
 end
 
+local function unwatch(plot: Plot)
+	if plot.watch then
+		plot.watch:Disconnect()
+	end
+	plot.treadmill, plot.watch = nil, nil
+end
+
 local function stopRun(plot: Plot)
 	local run = plot.run
 	if run then
@@ -154,6 +164,20 @@ local function followRunner(plot: Plot, treadmill: Instance)
 	end
 end
 
+-- Follows who runs on `treadmill`, that of `plot`, from now on: the belt starts with the runner and does
+-- not wait for the next look.
+local function watch(plot: Plot, treadmill: Instance)
+	if plot.treadmill ~= treadmill then
+		unwatch(plot)
+		plot.treadmill = treadmill
+		plot.watch = treadmill:GetAttributeChangedSignal("TrainingUserId"):Connect(function()
+			if plot.view then
+				followRunner(plot, treadmill)
+			end
+		end)
+	end
+end
+
 -- Whether the treadmill of `plot`, whose belt is `belt`, is drawn now. One already drawn stays
 -- drawn until PenViewMargin past the reach.
 local function inReach(plot: Plot, belt: BasePart, camera: Vector3?): boolean
@@ -173,6 +197,7 @@ local function check(root: Folder)
 			if plot.view == nil then
 				draw(plot, belt, root)
 			end
+			watch(plot, treadmill)
 			followRunner(plot, treadmill)
 		elseif plot.view then
 			plot.runner = nil
@@ -215,6 +240,8 @@ local function track(instance: Instance)
 		phase = 0,
 		runner = nil,
 		run = nil,
+		treadmill = nil,
+		watch = nil,
 	}
 end
 
@@ -222,6 +249,7 @@ local function untrack(instance: Instance)
 	local plot = if instance:IsA("Model") then plots[instance] else nil
 	if plot then
 		plots[plot.model] = nil
+		unwatch(plot)
 		drop(plot)
 	end
 end

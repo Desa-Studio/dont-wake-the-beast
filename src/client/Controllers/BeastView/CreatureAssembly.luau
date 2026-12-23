@@ -40,6 +40,10 @@ export type Drawing = {
 	from: CreaturePose.Pose?,
 	blendLeft: number,
 	near: boolean,
+	-- For one some way off, which moves in one of every two frames: whether it is of the half that skips
+	-- first, and whether it moved in the last frame, so that it may skip this one.
+	odd: boolean,
+	rested: boolean,
 	-- Where its pivot is and how far from the camera, as the step last saw them.
 	pivot: CFrame,
 	distance: number,
@@ -112,6 +116,8 @@ local function whole(
 		from = nil,
 		blendLeft = 0,
 		near = true,
+		odd = false,
+		rested = false,
 		pivot = model:GetPivot(),
 		distance = 0,
 		placed = nil,

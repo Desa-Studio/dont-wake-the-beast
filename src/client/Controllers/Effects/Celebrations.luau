@@ -42,7 +42,13 @@ local function ownRoot(): BasePart?
 end
 
 local function remember(id: unknown, at: Vector3)
-	if type(id) == "string" then
+	if type(id) ~= "string" then
+		return
+	end
+	local place = places[id]
+	if place then
+		place.at, place.age = at, 0
+	else
 		places[id] = { at = at, age = 0 }
 	end
 end
@@ -200,6 +206,10 @@ function Celebrations.step(seconds: number)
 		delivered = nil
 		party(species)
 	end
+	-- Only the cloud of a capture asks where a beast lay, and `Low` has none.
+	if detail == "Low" then
+		return
+	end
 	sinceLook += seconds
 	if sinceLook >= BeastLook.ViewCheckSeconds then
 		look(sinceLook)
@@ -211,6 +221,7 @@ end
 function Celebrations.setDetail(wanted: Creature.Detail)
 	detail = wanted
 	if wanted == "Low" then
+		table.clear(places)
 		Flash.stop()
 	end
 end

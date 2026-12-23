@@ -34,15 +34,17 @@ local function plotModel(index: number): Model
 	return plot
 end
 
--- The parts that stand for the beasts of plot `index`, in the order of the pen.
+-- The parts that stand for the beasts of plot `index`, spot after spot.
 local function beastsOn(index: number): { BasePart }
 	local folder = assert(plotModel(index):FindFirstChild("PenBeasts"), "expected PenBeasts")
 	local found: { BasePart } = {}
-	for at = 1, #folder:GetChildren() do
+	for at = 1, #WorldLayout.penSpots(index) do
 		local part = folder:FindFirstChild(`PenBeast{at}`)
-		assert(part and part:IsA("BasePart"), `expected PenBeast{at}`)
-		table.insert(found, part)
+		if part and part:IsA("BasePart") then
+			table.insert(found, part)
+		end
 	end
+	expect(#found).toBe(#folder:GetChildren())
 	return found
 end
 
@@ -94,6 +96,13 @@ describe("World/PenShow pen", function()
 				false,
 			})
 		end
+	end)
+
+	it("keeps the part of a beast that stays, on its spot, when another is sold", function()
+		local _, session = ServerHarness.enter(h, OWNER, AWAY)
+		Pen.admit(session, COMMON)
+		Pen.admit(session, GOLDEN_RARE)
+		local beasts, spots = beastsOn(1), WorldLayout.penSpots(1)
 
 		expect(Pen.sell(session, 1, COMMON).ok).toBe(true)
 
@@ -101,9 +110,30 @@ describe("World/PenShow pen", function()
 		expect(#left).toBe(1)
 		expect(left[1]:GetAttribute("Species")).toBe("meadow_rare")
 		expect(left[1]:GetAttribute("Mutation")).toBe("Golden")
-		expect(isOn(left[1], spots[1])).toBe(true)
+		-- It is the very same part, on the spot it had.
+		expect(left[1]).toBe(beasts[2])
+		expect(isOn(left[1], spots[2])).toBe(true)
 	end)
+end)
 
+describe("World/PenShow after a sale", function()
+	it("puts a new beast on the spot of the one that was sold", function()
+		local _, session = ServerHarness.enter(h, OWNER, AWAY)
+		Pen.admit(session, COMMON)
+		Pen.admit(session, GOLDEN_RARE)
+		expect(Pen.sell(session, 1, COMMON).ok).toBe(true)
+		Pen.admit(session, { species = "meadow_uncommon" })
+
+		local beasts, spots = beastsOn(1), WorldLayout.penSpots(1)
+		expect(#beasts).toBe(2)
+		for at, species in { "meadow_uncommon", "meadow_rare" } do
+			expect(beasts[at]:GetAttribute("Species")).toBe(species)
+			expect(isOn(beasts[at], spots[at])).toBe(true)
+		end
+	end)
+end)
+
+describe("World/PenShow coins", function()
 	it("writes the coins on the plot as value, instant and rate", function()
 		local _, session = ServerHarness.enter(h, OWNER, AWAY)
 		Pen.admit(session, GOLDEN_RARE)
@@ -138,17 +168,17 @@ describe("World/PenShow sizes", function()
 		expect(heights).toEqual({ 1.6, 2, 2.5 })
 	end)
 
-	it("makes a new stand when the beast of a spot is now of another size", function()
+	it("keeps the stand of a beast of another size than the one sold", function()
 		local _, session = ServerHarness.enter(h, OWNER, AWAY)
 		Pen.admit(session, { species = "meadow_common", size = "Large" })
 		Pen.admit(session, COMMON)
-		local before = beastsOn(1)[1]
+		local before = beastsOn(1)
 
 		expect(Pen.sell(session, 1, { species = "meadow_common", size = "Large" }).ok).toBe(true)
 
 		local now = beastsOn(1)
 		expect(#now).toBe(1)
-		expect(now[1]).never.toBe(before)
+		expect(now[1]).toBe(before[2])
 		expect(now[1]:GetAttribute("Size")).toBeNil()
 	end)
 end)

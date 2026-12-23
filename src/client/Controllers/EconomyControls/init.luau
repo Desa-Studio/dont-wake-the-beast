@@ -157,7 +157,8 @@ local function saleOf(action: string, index: number, entry: PenEntry): Requests.
 			mutation = entry.mutation,
 			size = entry.size,
 		},
-		about = `{index}:{entry.species}:{entry.mutation or ""}:{entry.size or ""}`,
+		-- With one beast less, the twin that took the place of the one sold is another sale.
+		about = `{#pen}:{index}:{entry.species}:{entry.mutation or ""}:{entry.size or ""}`,
 	}
 end
 

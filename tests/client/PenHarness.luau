@@ -4,6 +4,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local PenSpotRules = require(ReplicatedStorage.Shared.Rules.PenSpotRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
@@ -16,6 +17,9 @@ type Harness = ClientHarness.Harness
 local FOLDER = "PenBeasts"
 
 local PenHarness = {}
+
+-- Who is on which spot of each plot, by its model.
+local held: { [Model]: { PenSpotRules.Held } } = {}
 
 -- The local player of ClientHarness, and another player of the server.
 PenHarness.Own = 8000000001
@@ -44,22 +48,23 @@ function PenHarness.stands(model: Model): Folder
 	return assert(model:FindFirstChild(FOLDER), "no stands") :: Folder
 end
 
--- Makes the stand-ins of `model`, plot `index`, those of `beasts`, as World/PenShow does: a spot
--- whose beast changed gets a new part.
+-- Makes the stand-ins of `model`, plot `index`, those of `beasts`, as World/PenShow does: a beast
+-- that stays keeps its part on its spot.
 function PenHarness.show(model: Model, index: number, beasts: { Beast })
-	local folder = PenHarness.stands(model)
-	for at = 1, #WorldLayout.penSpots(index) do
-		local part, beast = folder:FindFirstChild(`PenBeast{at}`), beasts[at]
-		local same = part
-			and beast
-			and part:GetAttribute("Species") == beast.species
-			and part:GetAttribute("Mutation") == beast.mutation
-			and part:GetAttribute("Size") == beast.size
-		if part and not same then
+	local folder, before = PenHarness.stands(model), held[model] or {}
+	-- Reason: a beast of a spec names its mutation and its size with any text, here and below.
+	local entries = beasts :: { any }
+	local now = PenSpotRules.settle(before, entries, #WorldLayout.penSpots(index))
+	held[model] = now
+	for _, beast in before do
+		local part = folder:FindFirstChild(`PenBeast{beast.spot}`)
+		if part and not table.find(now, beast) then
 			part:Destroy()
 		end
-		if beast and not same then
-			standIn(index, at, beast).Parent = folder
+	end
+	for _, beast in now do
+		if not table.find(before, beast) then
+			standIn(index, beast.spot, beast.entry :: any).Parent = folder
 		end
 	end
 end

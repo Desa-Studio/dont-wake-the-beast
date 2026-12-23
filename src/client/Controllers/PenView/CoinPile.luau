@@ -58,6 +58,8 @@ local LABEL_COLORS = ColorSequence.new(Color3.fromRGB(255, 240, 160), Color3.fro
 
 -- Where each coin lies in the heap at scale 1, around its middle: flat, a little turned.
 local SPOTS: { CFrame } = {}
+-- How much the scale of a heap has to change for its coins to be put again: a hundredth is not seen.
+local SCALE_STEP = 0.01
 local widest = 0
 for layer, spec in LAYERS do
 	widest = math.max(widest, spec.radius)
@@ -198,11 +200,12 @@ local function placeAll(pile: Pile)
 	end
 end
 
--- Shows `value` coins on `pile`: CoinPileRules.pile of them, the rest back in the reserve.
+-- Shows `value` coins on `pile`: CoinPileRules.pile of them, the rest back in the reserve. A heap that
+-- grows as its coins accrue takes its new size once it is different enough to be seen.
 function CoinPile.set(pile: Pile, value: number)
 	local wanted = CoinPileRules.pile(value)
-	local changed = wanted.scale ~= pile.scale or wanted.count ~= #pile.coins
-	pile.scale = wanted.scale
+	local changed = wanted.count ~= #pile.coins or math.abs(wanted.scale - pile.scale) >= SCALE_STEP
+	pile.scale = if changed then wanted.scale else pile.scale
 	if wanted.count > #pile.coins then
 		pile.swelling = SWELL_SECONDS
 	end
@@ -225,12 +228,15 @@ function CoinPile.set(pile: Pile, value: number)
 	pile.label.Text = Format.thousands(math.max(0, math.floor(value)))
 end
 
--- Moves the pops, the spin of the top coin and the swell of the label on by `seconds`.
-function CoinPile.step(pile: Pile, seconds: number)
-	pile.spin = (pile.spin + seconds * SPIN_SPEED) % (2 * math.pi)
+-- Moves the pops, the spin of the top coin and the swell of the label on by `seconds`. Without `spins`,
+-- for a pile too far to see it, the top coin stands still.
+function CoinPile.step(pile: Pile, seconds: number, spins: boolean)
+	if spins then
+		pile.spin = (pile.spin + seconds * SPIN_SPEED) % (2 * math.pi)
+	end
 	local top = #pile.coins
 	for at, age in pile.ages do
-		if age < POP_SECONDS or at == top then
+		if age < POP_SECONDS or (spins and at == top) then
 			pile.ages[at] = math.min(age + seconds, POP_SECONDS)
 			place(pile, at, pile.ages[at] / POP_SECONDS)
 		end

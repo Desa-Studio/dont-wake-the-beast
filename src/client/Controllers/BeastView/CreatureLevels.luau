@@ -24,6 +24,8 @@ export type Leveled = {
 	farStand: BasePart,
 	bubble: Bubble,
 	clip: string,
+	-- The one it plays when that one ends; nil for one that nothing follows.
+	after: string?,
 	near: boolean,
 	distance: number,
 	-- The level and the clip its parts last showed, so that they change only when it does.
@@ -106,19 +108,25 @@ function CreatureLevels.isNear(was: boolean, distance: number): boolean
 	return distance <= switch + margin
 end
 
-local function nearestFirst(a: Leveled, b: Leveled): boolean
+-- Those that go somewhere first, and then the nearest: one that stands still with its legs still is
+-- seen by nobody, and one that slides, by everybody.
+local function goingFirst(a: Leveled, b: Leveled): boolean
+	local goes = CreaturePose.goes(a.after or a.clip)
+	if goes ~= CreaturePose.goes(b.after or b.clip) then
+		return goes
+	end
 	return a.distance < b.distance
 end
 
 -- How many of the drawings of `nearby` move this frame. When not all of them do, it puts the
--- nearest first.
+-- ones that go somewhere first, and then the nearest.
 function CreatureLevels.moving<T>(nearby: { T & Leveled }): number
 	local allowed = CreatureTemplates.maxAnimated()
 	if detail == "Low" then
 		allowed = math.min(allowed, CreatureView.Low.MaxAnimated)
 	end
 	if #nearby > allowed then
-		table.sort(nearby, nearestFirst)
+		table.sort(nearby, goingFirst)
 	end
 	return math.min(#nearby, allowed)
 end
