@@ -346,3 +346,49 @@ describe("What tells a repeat", function()
 		end
 	end)
 end)
+
+describe("A sale whose answer was lost, when the pen changes meanwhile", function()
+	it("is the same sale after another beast came in", function()
+		loseAnswers("SellBeast")
+		Steps.push(harness, { pen = { COMMON, RARE } })
+		ctx.EconomyControls.sell(2, RARE)
+
+		-- The first press may still be on its way: a new one would sell the two twins.
+		Steps.push(harness, { pen = { COMMON, RARE, RARE } })
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.EconomyControls.sell(2, RARE)
+
+		expect(isRepeated()).toBe(true)
+	end)
+
+	it("is the same sale after the beast that waited for room is gone", function()
+		loseAnswers("SellBeast")
+		Steps.push(harness, { pen = { COMMON, RARE, RARE }, fullPen = COMMON })
+		ctx.EconomyControls.sell(2, RARE)
+
+		-- It left the arms, not the pen: the first press may still be on its way.
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = {}, cleared = { "fullPen" } })
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.EconomyControls.sell(2, RARE)
+
+		expect(isRepeated()).toBe(true)
+	end)
+
+	it("is another one for the twin that waits after the one that waited", function()
+		loseAnswers("ResolveFullPen")
+		Steps.push(harness, { pen = { COMMON }, fullPen = RARE })
+		ctx.EconomyControls.resolveFullPen(0, RARE)
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.EconomyControls.resolveFullPen(0, RARE)
+		expect(isRepeated()).toBe(true)
+
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = {}, cleared = { "fullPen" } })
+		Steps.push(harness, { fullPen = RARE })
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.EconomyControls.resolveFullPen(0, RARE)
+
+		expect(isRepeated()).toBe(false)
+	end)
+end)

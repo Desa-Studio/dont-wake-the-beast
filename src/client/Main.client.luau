@@ -100,8 +100,8 @@ local function rootOf(userId: number): BasePart?
 	return if root and root:IsA("BasePart") then root else nil
 end
 
--- Whether the window of the game has the focus: Roblox only tells when that changes.
-local hasFocus = true
+-- Whether the window of the game has the focus: Roblox only tells when that changes, so nil until then.
+local hasFocus: boolean? = nil
 UserInputService.WindowFocused:Connect(function()
 	hasFocus = true
 end)
@@ -180,7 +180,7 @@ local deps: ClientContext.ClientDeps = {
 		local saved = UserSettings().GameSettings.SavedQualityLevel
 		return if saved == Enum.SavedQualitySetting.Automatic then nil else saved.Value
 	end,
-	isFocused = function(): boolean
+	isFocused = function(): boolean?
 		return hasFocus
 	end,
 	preferredInput = function()

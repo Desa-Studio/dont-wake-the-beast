@@ -9,6 +9,7 @@ local DevToolsGuard = require("./lib/DevToolsGuard")
 local Files = require("./lib/Files")
 local GameProject = require("./lib/GameProject")
 local ReceiptGuard = require("./lib/ReceiptGuard")
+local WalletGuard = require("./lib/WalletGuard")
 
 local SCANNED = { "src", "tests", "tools" }
 -- Fixtures break the rules on purpose.
@@ -46,6 +47,9 @@ for _, found in receipts do
 	table.insert(violations, found)
 end
 for _, found in ReceiptGuard.checkCallbacks(files) do
+	table.insert(violations, found)
+end
+for _, found in WalletGuard.check(files) do
 	table.insert(violations, found)
 end
 

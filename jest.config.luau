@@ -4,8 +4,8 @@ return {
 	-- would put beasts of a random seed in the world of the specs.
 	rojoProject = "jest.project.json",
 	jestPath = "ReplicatedStorage/DevPackages/Jest",
-	-- Milliseconds the runner waits for Studio, apart from `projectTimeout` below: with its default, five
-	-- minutes, the suite of the joined branches was cut on a busy PC before it ended.
+	-- Milliseconds until the run of Studio is cut from outside, apart from projectTimeout below: the
+	-- default, five minutes, is about what a whole run takes on a busy PC.
 	timeout = 600000,
 	test = {
 		-- Milliseconds for the whole suite, the start of Studio included: the default, one minute, runs

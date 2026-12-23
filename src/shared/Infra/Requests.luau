@@ -1,6 +1,6 @@
 --!strict
 -- Requests: what the player asked the server for and has no answer yet. A request with the key of one
--- that waits is not sent, so a double tap asks once. A request waits ANSWER_SECONDS at most: then the
+-- that waits is not sent, so a double tap asks once. A request waits AnswerSeconds at most: then the
 -- player may press again, and an answer that comes later says nothing. A press about the same thing as a
 -- request without a known end goes out under its opId: the server, which does each opId once, answers
 -- it again instead of doing it twice.
@@ -17,8 +17,6 @@ type ActionResult = Context.ActionResult
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
 
--- How long a request waits for its answer, as in CartControls: more than a slow phone needs.
-local ANSWER_SECONDS = 8
 -- The refusals that say nothing of the first run of a repeated request: it may be done, or go on.
 local UNDECIDED: { [string]: boolean } =
 	{ in_progress = true, rate_limited = true, not_ready = true }
@@ -50,6 +48,10 @@ type Fields = {
 
 local Requests = {}
 Requests.__index = Requests
+
+-- How long whatever asks the server waits for its answer: more than a slow phone needs. The cart, the
+-- Calm and the capture, which do not ask through here, wait as long.
+Requests.AnswerSeconds = 8
 
 export type Requests = typeof(setmetatable({} :: Fields, Requests))
 
@@ -139,7 +141,7 @@ function Requests.ask(self: Requests, key: string, request: Request)
 	local isRepeat = opId == slot.opId
 	slot.about = request.about
 	slot.count += 1
-	local count, limit = slot.count, nowOf(self) + ANSWER_SECONDS
+	local count, limit = slot.count, nowOf(self) + Requests.AnswerSeconds
 	slot.limit = limit
 	follow(self)
 	self._changed:Fire()

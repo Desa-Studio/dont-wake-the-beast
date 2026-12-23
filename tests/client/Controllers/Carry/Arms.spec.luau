@@ -21,6 +21,9 @@ local CARRIER = 8000000002
 local SIDES = { "Left", "Right" }
 -- How many frames the engine gets to move an arm.
 local FRAMES = 30
+-- The shoulders of an R6 avatar turn in the simulation steps of the engine, which hidden Studio (the
+-- local gate) runs and the cloud place of the CI does not, as in tests/shared/Infra/HumanoidEvents.
+local itWhereTheEngineSteps = if RunService:IsStudio() then it else it.skip
 
 local harness: ClientHarness.Harness
 
@@ -297,7 +300,7 @@ local function expectAtRest(joints: { Motor6D })
 end
 
 describe("Carry arms of an R6 avatar", function()
-	it("turns both shoulders towards the beast", function()
+	itWhereTheEngineSteps("turns both shoulders towards the beast", function()
 		local character = r6()
 
 		carried()
@@ -305,7 +308,7 @@ describe("Carry arms of an R6 avatar", function()
 		expect(missAfterReaching(character) < 0.3).toBe(true)
 	end)
 
-	it("puts the shoulders back when it lets go", function()
+	itWhereTheEngineSteps("puts the shoulders back when it lets go", function()
 		local character = r6()
 		local model = carried()
 		expect(missAfterReaching(character) < 0.3).toBe(true)
@@ -316,7 +319,7 @@ describe("Carry arms of an R6 avatar", function()
 		expectAtRest({ shoulderOf(character, "Left"), shoulderOf(character, "Right") })
 	end)
 
-	it("lets go of the shoulders of a carrier that leaves", function()
+	itWhereTheEngineSteps("lets go of the shoulders of a carrier that leaves", function()
 		local character = r6()
 		carried()
 		expect(missAfterReaching(character) < 0.3).toBe(true)
@@ -359,20 +362,23 @@ describe("Carry arms of an R6 avatar under Server Authority", function()
 		)
 	end
 
-	it("turns the shoulders in the fixed step, and stops when it lets go", function()
-		local character = r6()
-		local joints = { shoulderOf(character, "Left"), shoulderOf(character, "Right") }
-		overwrite(joints)
-		local model = carried()
-		overwrite(joints)
-		expect(missAfterReaching(character) < 0.3).toBe(true)
+	itWhereTheEngineSteps(
+		"turns the shoulders in the fixed step, and stops when it lets go",
+		function()
+			local character = r6()
+			local joints = { shoulderOf(character, "Left"), shoulderOf(character, "Right") }
+			overwrite(joints)
+			local model = carried()
+			overwrite(joints)
+			expect(missAfterReaching(character) < 0.3).toBe(true)
 
-		for _, connection in overwriting do
-			connection:Disconnect()
+			for _, connection in overwriting do
+				connection:Disconnect()
+			end
+			model:SetAttribute("State", "Loose")
+			task.wait()
+
+			expectAtRest(joints)
 		end
-		model:SetAttribute("State", "Loose")
-		task.wait()
-
-		expectAtRest(joints)
-	end)
+	)
 end)

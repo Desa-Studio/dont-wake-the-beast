@@ -8,6 +8,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local CaptureRules = require(ReplicatedStorage.Shared.Rules.CaptureRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -34,8 +35,6 @@ type Capture = {
 }
 
 local MAX_FINISH_ATTEMPTS = 2
--- How long CaptureFinish waits for its answer, as the requests of the cart: more than a slow phone needs.
-local ANSWER_SECONDS = 8
 -- The refusals the player is told about. A beast that is not available any more was caught by somebody
 -- else, loose or asleep. `no_room`: they press with their arms or their cart full. `locked`: the
 -- beast comes from a biome the player has not opened (decision D78). `vanished`: it disappeared,
@@ -113,11 +112,25 @@ local function isGone(beastId: string): boolean
 	return state == nil or state == "Gone"
 end
 
+-- Whether the local player already has `beastId`: their cargo or its carrier says so.
+local function isMine(beastId: string): boolean
+	if table.find(cargo(), beastId) then
+		return true
+	end
+	for model, carrier in ctx.BeastView.carried() do
+		if carrier == ctx.deps.userId and model:GetAttribute("BeastId") == beastId then
+			return true
+		end
+	end
+	return false
+end
+
 -- Tells the player why `beastId` was refused, when that is worth telling: the server answers
--- not_available too for a beast that nobody has any more and for a player who just died.
+-- not_available too for a beast that nobody has any more, for a player who just died and, after a cut,
+-- for one it already gave to the player who presses again.
 local function tellRefusal(code: string, beastId: string)
 	local ownPosition = ctx.deps.ownPosition
-	if not TOLD[code] or (ownPosition and ownPosition() == nil) then
+	if not TOLD[code] or (ownPosition and ownPosition() == nil) or isMine(beastId) then
 		return
 	end
 	local why = if code == "not_available" and isGone(beastId) then "vanished" else code
@@ -154,7 +167,7 @@ end
 local function finish()
 	capture.phase = "finishing"
 	capture.attempts += 1
-	capture.answerBy = now() + ANSWER_SECONDS
+	capture.answerBy = now() + Requests.AnswerSeconds
 	local token, beastId = capture.token, capture.beastId
 	task.spawn(function()
 		local result = ctx.NetClient.request("CaptureFinish", { beastId = beastId })

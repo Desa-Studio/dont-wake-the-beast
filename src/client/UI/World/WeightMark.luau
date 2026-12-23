@@ -142,7 +142,8 @@ function WeightMark.show(
 		mark.gui.Adornee = beast.body
 	end
 	mark.gui.Size = UDim2.fromOffset(MARK.Size.X * factor, MARK.Size.Y * factor)
-	mark.gui.StudsOffset = Vector3.new(0, WeightMark.liftOf(beast), 0)
+	-- Straight up in the world: StudsOffset would go up the screen, not where WeightIndicator looks.
+	mark.gui.StudsOffsetWorldSpace = Vector3.new(0, WeightMark.liftOf(beast), 0)
 	local isNew = mark.beast ~= beast.id or mark.indicator ~= indicator
 	if mark.indicator ~= indicator then
 		mark.indicator = indicator

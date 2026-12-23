@@ -42,6 +42,8 @@ local connections = Trove.new()
 local current: Settings.Settings = table.freeze(ProfileChecks.defaultSettings())
 local loaded = false
 local auto = EffectsRules.start(nil)
+-- Whether Roblox has already told of the focus of the window: it only tells when that changes.
+local focusTold = false
 -- How long the frames still go unmeasured after the window got the focus back.
 local settling = 0
 -- What the views and the sounds were last told. The views start in High.
@@ -54,7 +56,8 @@ local musicAt = 0
 -- a field in either is older than what the player chose.
 local pending: { [Field]: boolean } = {}
 local waiting: { [Sent]: true } = {}
--- When what is pending goes; nil while nothing is, or after too many refusals.
+-- When what is pending goes; nil while nothing is, or after too many refusals until the server accepts
+-- something.
 local sendAt: number? = nil
 -- Until when the changes after the last request wait to go together.
 local groupUntil = 0
@@ -96,6 +99,10 @@ local function finish(sent: Sent, isOk: boolean)
 	waiting[sent] = nil
 	if isOk then
 		refusals = 0
+		-- The server hears again: what was given up after too many refusals goes too.
+		if next(pending) and sendAt == nil then
+			sendAt = now() + Sync.RetrySeconds
+		end
 		return
 	end
 	for _, field in sent.fields do
@@ -213,11 +220,23 @@ local function onState(value: unknown)
 	changed:Fire()
 end
 
+-- What Auto means before a frame is measured.
+local function startAuto()
+	local savedQuality = ctx.deps.savedQuality
+	auto = EffectsRules.start(if savedQuality then savedQuality() else nil)
+end
+
 -- Moves what Auto means on one frame of `seconds`, unless the window has no focus or has just got it
--- back: that says nothing about the device.
+-- back: that says nothing about the device. If the first Roblox tells is that the focus came, the game
+-- was measured without it since it started, and that does not count.
 local function measure(seconds: number)
 	local isFocused = ctx.deps.isFocused
-	if isFocused and not isFocused() then
+	local focus = if isFocused then isFocused() else nil
+	if focus and not focusTold then
+		startAuto()
+	end
+	focusTold = focusTold or focus ~= nil
+	if focus == false then
 		settling = Effects.RefocusSeconds
 	elseif settling > 0 then
 		settling -= seconds
@@ -249,8 +268,7 @@ end
 
 -- Sets the levels the game starts with and follows the saved settings, the panel and the frames.
 function SettingsControls.start()
-	local savedQuality = ctx.deps.savedQuality
-	auto = EffectsRules.start(if savedQuality then savedQuality() else nil)
+	startAuto()
 	musicAt = now() + Sync.MusicWaitSeconds
 	apply()
 	connections:Connect(ctx.ClientState.changed("settings"), onState)

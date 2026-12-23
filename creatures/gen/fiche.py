@@ -65,7 +65,7 @@ _BONE = {"name", "parent", "pivot", "glow", "mirror", "joint", "glow_level"}
 _VOLUME = {"name", "bone", "shape", "a", "b", "radii", "material", "blend", "cut", "paint", "mirror", "tip",
            "asleep"}  # fmt: skip
 _POINT = {"bone", "at", "asleep"}
-_MUTATION = {"materials", "volume"}  # and what its recipe grows
+_MUTATION = {"materials", "volume", "glow_level"}  # and what its recipe grows
 _GROWTH = {"name", "bone", "asleep", "at", "toward", "size", "mirror"}
 _PLATE = {"name", "bone", "asleep", "shape", "a", "b", "radii", "tip", "lift", "mirror"}
 _ASLEEP = {"copies", "side", "joint", "pose"}
@@ -224,6 +224,14 @@ def _is_number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+def _level(value, field: str) -> float:
+    """A glow level: how bright the game draws a piece that glows."""
+    level = _number(value, field)
+    if not 0.0 <= level <= 1.0:
+        raise FicheError(field, f"must be from 0 to 1, got {level:g}")
+    return level
+
+
 def _number(value, field: str) -> float:
     if not _is_number(value):
         raise FicheError(field, f"must be a number, got {value!r}")
@@ -307,11 +315,9 @@ def _bones(tables, plan: str) -> tuple[tuple[Bone, ...], dict[str, float]]:
             raise FicheError(where + "joint", f"must be 0 or more, got {joint}")
         if joint > 0 and (parent is None or glow):
             raise FicheError(where + "joint", "only a bone that hangs from another and does not glow turns on a joint")
-        level = _number(table.get("glow_level", 1.0), where + "glow_level")
+        level = _level(table.get("glow_level", 1.0), where + "glow_level")
         if "glow_level" in table and not glow:
             raise FicheError(where + "glow_level", "only a bone that glows has a glow level")
-        if not 0.0 <= level <= 1.0:
-            raise FicheError(where + "glow_level", f"must be from 0 to 1, got {level:g}")
         sides = ("L", "R") if _flag(table, "mirror", where) else ("",)
         for side in sides:
             # A mirrored bone hangs from the bone of its own side when its parent is mirrored too.
@@ -618,9 +624,14 @@ def _mutations(
         )  # fmt: skip
         places = _tables(table.get(recipe.grows, []), f"{field}.{recipe.grows}")
         grown = _growths(name, places, bones, turned, joints, cell)
-        level = dict(glow_level)
-        if recipe.glow_level is not None:
-            level |= {bone.name: recipe.glow_level for bone in bones if bone.glow and bone.name != EYES}
+        level, own_level = dict(glow_level), recipe.glow_level
+        glowing = [bone.name for bone in bones if bone.glow and bone.name != EYES]
+        if "glow_level" in table:
+            own_level = _level(table["glow_level"], field + ".glow_level")
+            if not glowing:
+                raise FicheError(field + ".glow_level", "only a creature with a bone that glows has a glow level")
+        if own_level is not None:
+            level |= dict.fromkeys(glowing, own_level)
         found.append(Mutation(name, turned, (*own, *grown), level))
     return tuple(found)
 

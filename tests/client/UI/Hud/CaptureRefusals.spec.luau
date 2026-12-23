@@ -91,6 +91,44 @@ describe("Capture refusals", function()
 	end)
 end)
 
+describe("Capture refusals of a beast the player already has", function()
+	-- Presses on a beast that `take` puts in somebody's arms before the refusal arrives.
+	local function press(take: (model: Model) -> ())
+		local model = sleeper("meadow_common", 3)
+		harness.answers.CaptureStart = function()
+			take(model)
+			return { ok = false, code = "not_available" }
+		end
+		ctx.Carry.beginCapture()
+	end
+
+	it("says nothing when the cargo already holds it", function()
+		press(function(model)
+			ClientHarness.setCargo(harness, { model:GetAttribute("BeastId") :: string })
+		end)
+
+		expect(told).toEqual({})
+	end)
+
+	it("says nothing when the world already shows it in their arms", function()
+		press(function(model)
+			model:SetAttribute("State", "Carried")
+			model:SetAttribute("Carrier", harness.userId)
+		end)
+
+		expect(told).toEqual({})
+	end)
+
+	it("says who has it when it is in the arms of another", function()
+		press(function(model)
+			model:SetAttribute("State", "Carried")
+			model:SetAttribute("Carrier", harness.userId + 1)
+		end)
+
+		expect(told).toEqual({ "Someone else caught it!" })
+	end)
+end)
+
 describe("Capture refusals of what the server counts another way", function()
 	it("answers a press the server measured another way", function()
 		sleeper("meadow_common", 3)

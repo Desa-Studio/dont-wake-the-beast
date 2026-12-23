@@ -52,6 +52,8 @@ local uncollected: Economy.Uncollected? = nil
 local levels: Economy.UpgradeLevels =
 	{ Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
 local fullPen: PenEntry? = nil
+-- How many times a beast was seen to leave the pen, and how many one stopped waiting for room in it.
+local departures, resolved = 0, 0
 local offlineEarned = 0
 -- What the player asked for: "sell", "resolve" and "buy:<upgrade>".
 local requests: Requests.Requests
@@ -77,6 +79,9 @@ local function onPen(value: unknown)
 	if entries == nil then
 		Log.warn(SCOPE, "ignored a pen state that is not a list of entries")
 		return
+	end
+	if #entries < #pen then
+		departures += 1
 	end
 	pen = entries
 	loaded.pen = value ~= nil
@@ -120,6 +125,9 @@ local function onFullPen(value: unknown)
 		Log.warn(SCOPE, "ignored a fullPen state that is not an entry")
 		return
 	end
+	if fullPen and entry == nil then
+		resolved += 1
+	end
 	fullPen = entry
 	fullPenChanged:Fire(entry)
 end
@@ -147,8 +155,14 @@ local READERS: { [string]: (value: unknown) -> () } = {
 }
 table.freeze(READERS)
 
--- The request `action` about the beast `entry` at `index`, which the server sells only if it is that one.
-local function saleOf(action: string, index: number, entry: PenEntry): Requests.Request
+-- The request `action` about the beast `entry` at `index`, which the server sells only if it is that one,
+-- after `left` beasts left.
+local function saleOf(
+	action: string,
+	index: number,
+	entry: PenEntry,
+	left: number
+): Requests.Request
 	return {
 		action = action,
 		args = {
@@ -157,8 +171,9 @@ local function saleOf(action: string, index: number, entry: PenEntry): Requests.
 			mutation = entry.mutation,
 			size = entry.size,
 		},
-		-- With one beast less, the twin that took the place of the one sold is another sale.
-		about = `{#pen}:{index}:{entry.species}:{entry.mutation or ""}:{entry.size or ""}`,
+		-- Once a beast has left, the twin that took the place of the one sold is another sale. One that
+		-- came in says nothing of the sale: it may still be on its way.
+		about = `{left}:{index}:{entry.species}:{entry.mutation or ""}:{entry.size or ""}`,
 	}
 end
 
@@ -226,13 +241,14 @@ end
 -- Asks the server to sell the beast `entry` at `index` of the pen.
 function EconomyControls.sell(index: number, entry: PenEntry)
 	-- Any sale waits for the one before: it moves the places of the pen.
-	requests:ask("sell", saleOf("SellBeast", index, entry))
+	-- The one that waits for room is not in the pen: its end says nothing of this sale.
+	requests:ask("sell", saleOf("SellBeast", index, entry, departures))
 end
 
 -- Asks the server to make room for the beast that waits: `index` 0 sells it, another index sells
 -- that beast of the pen.
 function EconomyControls.resolveFullPen(index: number, entry: PenEntry)
-	requests:ask("resolve", saleOf("ResolveFullPen", index, entry))
+	requests:ask("resolve", saleOf("ResolveFullPen", index, entry, departures + resolved))
 end
 
 -- Asks the server for the next level of upgrade `name`.

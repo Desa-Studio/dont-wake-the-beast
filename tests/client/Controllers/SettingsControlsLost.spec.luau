@@ -102,6 +102,36 @@ describe("SettingsControls when an answer never comes", function()
 	end)
 end)
 
+describe("SettingsControls when three answers in a row are lost", function()
+	it("still sends what is left once the server answers", function()
+		arrive(true, true, "Auto")
+		local waiting: { thread } = {}
+		harness.answers.SetSettings = function(): unknown
+			table.insert(waiting, coroutine.running())
+			return coroutine.yield()
+		end
+		-- At 0, 1 and 3 s, each in a request of its own.
+		settings.setSound(false)
+		advance(1)
+		settings.setMusic(false)
+		advance(2)
+		settings.setEffects("Low")
+		expect(#sent()).toBe(3)
+		-- The first two are lost at 8 and 9 s and go together at 10 s; the third is lost at 11 s.
+		advance(5)
+		advance(1)
+		advance(1)
+		advance(1)
+		expect(sent()[4]).toEqual({ sound = false, music = false })
+		advance(0.5)
+
+		task.spawn(waiting[4], { ok = true, value = true })
+		advance(2)
+
+		expect(sent()[5]).toEqual({ effects = "Low" })
+	end)
+end)
+
 describe("SettingsControls after the limit of an answer", function()
 	it("takes no notice of an answer that comes after the limit", function()
 		arrive(true, true, "Auto")

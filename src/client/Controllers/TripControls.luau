@@ -9,6 +9,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -21,9 +22,6 @@ local SCOPE = "TripControls"
 local BAR_FIELDS: { [string]: string } =
 	{ id = "string", species = "string", value = "number", at = "number", rate = "number" }
 table.freeze(BAR_FIELDS)
--- How long a CalmStart waits for its answer, as in Infra/Requests: more than a slow phone needs. It does
--- not go through there because the Calm in progress, which the state brings, ends the wait too.
-local ANSWER_SECONDS = 8
 -- The refusals of a Calm the player is not told about: one is going on already, or they pass on their own.
 local QUIET: { [string]: boolean } = {
 	busy = true,
@@ -280,15 +278,16 @@ end
 
 -- Asks the server for a Calm of the cargo of `targetUserId`, or of the own one, in its own thread, unless
 -- the last one still waits: the second tap of a double one comes before the Calm it started. An answer
--- that never comes does not lock it: after ANSWER_SECONDS it may be asked for again, and a late one says
--- nothing.
+-- that never comes does not lock it: after Requests.AnswerSeconds it may be asked for again, and a late
+-- one says nothing. It does not go through Requests because the Calm in progress, which the state brings,
+-- ends the wait too.
 local function askCalm(targetUserId: number?)
 	local clock = ctx.deps.clock or os.clock
 	if calmLimit and clock() < calmLimit then
 		return
 	end
 	calmsAsked += 1
-	local turn, limit = calmsAsked, clock() + ANSWER_SECONDS
+	local turn, limit = calmsAsked, clock() + Requests.AnswerSeconds
 	calmLimit = limit
 	task.spawn(function()
 		local result = ctx.NetClient.request("CalmStart", { targetUserId = targetUserId })

@@ -97,6 +97,18 @@ código final** se repitieron tres (30 s cada una, sin otro Studio, carga del 50
 **El fotograma más largo no siempre cabe en 33 ms.** En la 4 hubo uno de 58,6: no volvió a salir en 30 s, y no se sabe su causa. En la 5
 hubo 8, el peor de 42. Los que sí tienen causa son los de llenar los paneles del corral, más abajo.
 
+**Otra vez, con las pantallas ya cambiadas** (R001-T097, 2026-12-23, `30e9b24`): escenas 2 y 5, en la copia con reloj (`tools/clocked`), con el turno
+tomado y con otro Studio abierto sin ningún lugar. Carga del 62 al 67 %, vista de 1438 × 823, calidad 21, 30 s cada medida:
+
+| Escena | Detalle | FPS | Media / p95 / máx. (ms) | `BeastView` / `PenView` | Llamadas, con sombras |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `High` | 104 | 9,6 / 11,9 / 21,0 | 0,34 / 0,20 | 48 |
+| 2 | `Low` | 110 | 9,1 / 11,0 / 15,1 | 0,15 / 0,13 | 18 |
+
+Son turnos distintos: dicen que las pantallas nuevas no lo han empeorado, no que vaya más rápido. `BeastView` sigue pasándose de 0,3 en `High`. En la
+escena 5, diez vueltas de 30 s abriendo los ocho paneles, en `Low`: 19.800 instancias en todas y el montón de Luau entre 6,7 y 10,4 MB, subiendo y
+bajando, sin crecer. Seis fotogramas de unos 30.000 pasaron de 33 ms; el peor, de 143, en la segunda vuelta y sin causa conocida.
+
 **Qué cuesta cada etiqueta.** Medias por fotograma en ms, de 1.500 a 1.900 fotogramas por escena, antes y después en el mismo
 turno y sin otro Studio abierto (carga del 57 %). El reloj es `os.clock` alrededor de cada etiqueta, en una copia del juego que hace
 `lune run tools/clocked` (`tests/perf/Clock.luau`), y no el MicroProfiler: mientras captura, el MicroProfiler de Studio encarece las que mueven muchas piezas una a una (`WildBeastView` marca

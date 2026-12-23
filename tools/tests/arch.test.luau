@@ -184,5 +184,6 @@ require("./cases/DevToolsCases")
 require("./cases/ReleaseCases")
 require("./cases/ReceiptCases")
 require("./cases/BootOrderCases")
+require("./cases/WalletCases")
 
 Harness.finish()

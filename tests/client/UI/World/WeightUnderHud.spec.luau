@@ -108,6 +108,29 @@ describe("WeightIndicator under the HUD", function()
 	end)
 end)
 
+describe("WeightIndicator as the HUD moves", function()
+	it("hides a mark in the next frame when the load changes and the HUD grows over it", function()
+		counter.Visible = false
+		ClientHarness.beast(harness, "Sleeping", Vector3.zero)
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		local cage = { value = 100, at = 1000, rate = 0 }
+		local cart = { index = 1, slots = 2, mode = "out", cage = cage, cageMax = 100 }
+		listener({ values = { cart = cart }, cleared = {} })
+		ClientHarness.check(harness)
+		expect(#marked()).toBe(1)
+
+		-- A Sleep bar more moves the bar of the cage down at once.
+		ctx.TripControls.CargoChanged:Connect(function()
+			counter.Visible = true
+		end)
+		local bar = { id = "b", species = "meadow_common", value = 90, at = 1000, rate = 0 }
+		listener({ values = { trip = { bar } }, cleared = {} })
+		harness.frame:Fire(1 / 60)
+
+		expect(marked()).toEqual({})
+	end)
+end)
+
 describe("WeightIndicator at the edge of another mark", function()
 	it(
 		"does not have the farther mark come and go as the way between them changes a little",
@@ -120,8 +143,9 @@ describe("WeightIndicator at the edge of another mark", function()
 			end
 			ClientHarness.beast(harness, "Sleeping", Vector3.zero)
 			ClientHarness.beast(harness, "Sleeping", Vector3.new(12, 0, 0))
+			-- `gap` is what shows between the outlines of the two.
 			local function shownAt(gap: number): number
-				apart = mark.Size.X + gap
+				apart = mark.Size.X + 2 * mark.Stroke + gap
 				ClientHarness.check(harness)
 				return #marked()
 			end
