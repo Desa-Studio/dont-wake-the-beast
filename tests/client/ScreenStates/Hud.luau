@@ -5,12 +5,21 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
+local Theme = require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme)
 
 type Harness = ClientHarness.Harness
 
 local HUD: { Steps.State } = {
 	{
 		name = "Hud.Fresh",
+		shows = {
+			"PenButton",
+			"OpenShop",
+			"CalmButton",
+			"SprintButton",
+			"CoinsCounter",
+			"TutorialHint",
+		},
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			local tutorial = { step = 1, goal = "capture" }
@@ -19,6 +28,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.Carrying",
+		shows = { "SleepBar", "CageRow", "CartButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			Steps.push(harness, Steps.trip(6, { coins = 3200000, speed = 12500 }))
@@ -26,6 +36,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.AtTheBarrier",
+		shows = { "SleepBar", "CageRow", "BarrierHint" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.barrier
 			Steps.push(harness, Steps.trip(6))
@@ -33,6 +44,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.AtTheTreadmill",
+		shows = { "TreadmillPrompt", "EnergyDrinkButton", "CartButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.treadmill
 			Steps.push(harness, Steps.trip(0))
@@ -40,6 +52,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.Capturing",
+		shows = { "CaptureButton", "SleepBar" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.wild
 			local running = { calm = { endsAt = 1002 }, drinkUntil = 1200 }
@@ -54,6 +67,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.CartBroken",
+		shows = { "Broken", "RepairButton", "Toast" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			local cage = { value = 0, at = 1000, rate = 0 }
@@ -63,6 +77,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.SecondChance",
+		shows = { "SecondChanceButton", "SleepBar" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.wild
 			local now = harness.clock:now()
@@ -72,10 +87,33 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.Legendary",
+		shows = { "Announcement", "SleepBar" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.wild
 			local legendary = { species = "meadow_legendary", biome = "Meadow" }
 			Steps.push(harness, Steps.trip(1, { legendary = legendary }))
+		end,
+	},
+	{
+		name = "Hud.ChatOpen",
+		-- With a keyboard the chat covers nothing and nothing slides away.
+		on = { "Phone", "Notch", "Tablet" },
+		shows = { "CalmButton", "SprintButton", "CoinsCounter" },
+		hides = { "PenButton", "MoreButton", "OpenShop", "OpenSettings", "CartButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			Steps.push(harness, Steps.trip(0))
+			-- Until then it is Roblox who opens the chat of a tablet, and the game closes it.
+			ClientHarness.advance(harness, Theme.Chat.OpensWithin)
+			harness.chatOpen = true
+		end,
+	},
+	{
+		name = "Hud.WelcomeBack",
+		shows = { "Toast", "PenButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			Steps.push(harness, { plot = 1, coins = 3200000, offlineEarned = 1240000 })
 		end,
 	},
 }

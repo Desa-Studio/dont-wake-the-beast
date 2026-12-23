@@ -67,11 +67,10 @@ local function fold(away: boolean)
 	end
 end
 
--- Whether the chat of `layer` goes at the top: on a phone, and wherever the player touches.
-local function isTouched(ctx: ClientContext, layer: GuiObject): boolean
+-- Whether the player touches the screen: the chat goes at the top then.
+local function isTouched(ctx: ClientContext): boolean
 	local preferredInput = ctx.deps.preferredInput
-	return HudLayout.isCompact(layer)
-		or (preferredInput ~= nil and preferredInput() == Enum.PreferredInput.Touch)
+	return preferredInput ~= nil and preferredInput() == Enum.PreferredInput.Touch
 end
 
 -- The room of the chat in `layer`, in the px of the layer: at the top, up to the Sleep bars; at the
@@ -79,10 +78,40 @@ end
 local function roomOf(layer: GuiObject, touched: boolean): Vector2
 	local size = HudLayout.sizeOf(layer)
 	local center = if touched then HudLayout.stackWidth else PLACE.BottomCenter
+	local buttons = if HudLayout.isCompact(layer) then PLACE.TilesBottom else PLACE.ButtonsBottom
 	return Vector2.new(
 		(size.X - center) / 2 - PLACE.Clear,
-		if touched then size.Y else size.Y - PLACE.ButtonsBottom
+		if touched then size.Y else size.Y - buttons
 	)
+end
+
+-- A function that closes the chat if it was Roblox who opened it, and says whether it did. Roblox opens
+-- a tablet's chat by itself as the game starts, over the buttons a new player needs first, and may do
+-- it again right after the game closes it. Any later, and for a player who did not start `touched`, it
+-- is the player who opens it.
+local function undoer(
+	chat: ClientContext.ChatWindow,
+	touched: boolean,
+	clock: (() -> number)?
+): () -> boolean
+	if clock == nil then
+		return function()
+			return false
+		end
+	end
+	local startedAt = clock()
+	local closedAt: number? = nil
+	return function()
+		local now = clock()
+		local isRoblox = touched
+			and now - startedAt < PLACE.OpensWithin
+			and now - (closedAt or now) < PLACE.Settle
+		if isRoblox and chat.setOpen(false) then
+			closedAt = closedAt or now
+			return true
+		end
+		return false
+	end
 end
 
 -- Keeps the chat and the left edge of `layer`, the root of the HUD, apart until `trove` is cleaned.
@@ -92,28 +121,25 @@ function ChatRoom.follow(layer: GuiObject, ctx: ClientContext, trove: Packages.T
 		return
 	end
 	local clock, frame = ctx.deps.clock, ctx.deps.frame
-	-- When a tablet's chat first closed. Roblox opens it by itself there, over the buttons a new player
-	-- needs first, and may do it again right after the game closes it: until `Settle` seconds later
-	-- it is Roblox and not the player who opens it.
-	local closedAt: number? = nil
+	local undo = undoer(chat, isTouched(ctx), clock)
 	local function look()
-		local touched, open = isTouched(ctx, layer), chat.isOpen()
-		if touched and open and clock and not HudLayout.isCompact(layer) then
-			local now = clock()
-			if now - (closedAt or now) < PLACE.Settle and chat.setOpen(false) then
-				closedAt, open = closedAt or now, false
-			end
+		local touched, open = isTouched(ctx), chat.isOpen()
+		if touched and open and not HudLayout.isCompact(layer) and undo() then
+			open = false
 		end
 		fold(touched and open)
 	end
 	local function place()
-		local touched = isTouched(ctx, layer)
+		local touched = isTouched(ctx)
 		local screen, size = layer.AbsoluteSize, HudLayout.sizeOf(layer)
 		if size.X > 0 then
 			chat.place(not touched, screen, roomOf(layer, touched) * (screen.X / size.X))
 		end
 		look()
 	end
+	trove:Add(function()
+		folded = false
+	end)
 	HudLayout.follow(layer, trove, place)
 	local onPreferredInput = ctx.deps.onPreferredInput
 	if onPreferredInput then

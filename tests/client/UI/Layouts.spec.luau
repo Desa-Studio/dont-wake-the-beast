@@ -25,6 +25,17 @@ jest.mock(StarterPlayer.StarterPlayerScripts.Client.UI.Gallery, function()
 	} :: any
 end)
 
+-- A notice leaves on its own by the clock of the PC, and a busy one measures it while it shrinks: here it
+-- stays longer than any state takes.
+jest.mock(StarterPlayer.StarterPlayerScripts.Client.UI.Theme, function()
+	local theme =
+		table.clone(jest.requireActual(StarterPlayer.StarterPlayerScripts.Client.UI.Theme) :: any)
+	theme.Motion = table.clone(theme.Motion)
+	theme.Motion.Toast = table.clone(theme.Motion.Toast)
+	theme.Motion.Toast.Seconds = 60
+	return theme
+end)
+
 type Device = Device.Device
 type Piece = Device.Piece
 type State = ScreenStates.State
@@ -72,27 +83,23 @@ local function covers(one: Piece, other: Piece): boolean
 		and Device.shared(one.seen, other.seen) ~= nil
 end
 
--- Notes what is wrong with the button `pieces[index]` of `device`.
-local function checkButton(
-	name: string,
-	state: string,
-	device: Device,
-	pieces: { Piece },
-	index: number
-)
+-- Notes whether `piece`, a button, a window or a list, leaves the screen of `device` or what holds it.
+local function checkEdges(name: string, state: string, device: Device, piece: Piece)
+	local screen = Rect.new(Vector2.zero, device.area.AbsoluteSize)
+	if piece.spills then
+		note("window", name, `{state}: {piece.name}`)
+	end
+	-- What a list scrolls is out of the screen until it comes.
+	if not piece.scrolls and not Device.isInside(piece.rect, screen) then
+		note("screen", name, `{state}: {piece.name}`)
+	end
+end
+
+-- Notes what is wrong with the button `pieces[index]` for a finger.
+local function checkButton(name: string, state: string, pieces: { Piece }, index: number)
 	local piece = pieces[index]
 	local line = `{state}: {piece.name}`
 	local size = Vector2.new(piece.rect.Width, piece.rect.Height)
-	local screen = Rect.new(Vector2.zero, device.area.AbsoluteSize)
-	if piece.spills then
-		note("window", name, line)
-	elseif piece.seen and not Device.isInside(piece.seen, screen) then
-		note("screen", name, line)
-	end
-	-- What a list scrolls is out of the screen until it comes.
-	if piece.group == "Hud" and not Device.isInside(piece.rect, screen) then
-		note("screen", name, line)
-	end
 	if math.min(size.X, size.Y) < MIN_TOUCH - 0.5 then
 		note("touch", name, `{line} is {math.round(size.X)} x {math.round(size.Y)}`)
 	end
@@ -103,12 +110,44 @@ local function checkButton(
 	end
 end
 
--- Notes everything that is wrong on `device`, which is in `state`.
-local function check(name: string, state: string, device: Device)
-	local pieces = Device.pieces(device)
+-- Notes what `state` says the player sees on `device` and does not, and the other way round. App leaves
+-- out a screen that fails to build, and a screen that is not there breaks no other rule.
+local function checkShown(name: string, state: State, device: Device, pieces: { Piece })
+	if state.panel then
+		local current = device.ctx.PanelControls.current()
+		if current ~= state.panel then
+			note("shown", name, `{state.name}: {current or "nothing"} is open`)
+		end
+		local hasButton = false
+		for _, piece in pieces do
+			hasButton = hasButton or (piece.isButton and piece.group == "Window")
+		end
+		if not hasButton then
+			note("shown", name, `{state.name}: no button in the window`)
+		end
+	elseif state.shows == nil then
+		note("shown", name, `{state.name} does not say what it shows`)
+	end
+	for _, piece in state.shows or {} do
+		if not Device.isShown(device, piece) then
+			note("shown", name, `{state.name}: no {piece}`)
+		end
+	end
+	for _, piece in state.hides or {} do
+		if Device.isShown(device, piece) then
+			note("shown", name, `{state.name}: {piece} shows`)
+		end
+	end
+end
+
+-- Notes everything else that is wrong on `device`, which is in `state`.
+local function check(name: string, state: string, device: Device, pieces: { Piece })
 	for index, piece in pieces do
 		if piece.isButton then
-			checkButton(name, state, device, pieces, index)
+			checkButton(name, state, pieces, index)
+		end
+		if piece.isButton or piece.isHolder then
+			checkEdges(name, state, device, piece)
 		end
 		if piece.isText then
 			if not piece.fits then
@@ -127,21 +166,24 @@ local function check(name: string, state: string, device: Device)
 	end
 end
 
--- Mounts `state` once and takes it to every device.
+-- Mounts `state` once and takes it to every device that has it.
 local function checkState(state: State)
 	jest.resetModules()
-	local device = Device.mount(ClientHarness.new(), Device.Screens[DEVICES[1]])
+	local devices = state.on or DEVICES
+	local device = Device.mount(ClientHarness.new(), Device.Screens[devices[1]])
 	state.seed(device.harness)
 	if state.panel then
-		device.ctx.PanelControls.open(state.panel :: any)
+		device.ctx.PanelControls.open(state.panel)
 	end
-	for index, name in DEVICES do
+	for index, name in devices do
 		Device.show(device, Device.Screens[name])
 		if index == 1 then
 			task.wait(SETTLE_SECONDS)
 		end
 		layers[name] = Device.layers(device)
-		check(name, state.name, device)
+		local pieces = Device.pieces(device)
+		checkShown(name, state, device, pieces)
+		check(name, state.name, device, pieces)
 	end
 	device.destroy()
 end
@@ -156,9 +198,13 @@ end, MOUNT_TIMEOUT)
 
 -- Each rule: what the player gets, by the name `check` gives it.
 local RULES: { { read name: string, read rule: string } } = {
-	{ name = "keeps every button inside the screen", rule = "screen" },
+	{ name = "shows what each state is about", rule = "shown" },
+	{ name = "keeps every button, window and list inside the screen", rule = "screen" },
 	{ name = "covers no button with another", rule = "apart" },
-	{ name = "keeps every button inside its window and every clipping parent", rule = "window" },
+	{
+		name = "keeps every button and list inside its window and every clipping parent",
+		rule = "window",
+	},
 	{ name = "gives every button 44 real px", rule = "touch" },
 	{ name = "keeps the thumbstick and the jump button free", rule = "thumbs" },
 	{ name = "fits every text", rule = "fits" },

@@ -17,7 +17,7 @@ local WelcomeBack = {}
 
 -- What the player reads for `coins` made while away.
 local function textFor(coins: number): string
-	return `Welcome back! Your pen made {Format.thousands(coins)} coins while you were away.`
+	return `Welcome back! Your pen made {Format.thousands(coins)} coins!`
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
