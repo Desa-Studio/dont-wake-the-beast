@@ -83,27 +83,44 @@ local function cornersOf(drawing: Model): { Vector3 }
 	return corners
 end
 
--- Puts `camera` as near `drawing` as shows all of it in `view`.
-local function aim(view: ViewportFrame, camera: Camera, drawing: Model)
-	local room = view.AbsoluteSize
-	local corners = cornersOf(drawing)
-	if room.X <= 0 or room.Y <= 0 or #corners == 0 then
-		return
-	end
+-- Where the camera goes to see all of `corners`, as near as it can, in a view `ratio` times as wide as
+-- it is tall.
+local function frameOf(corners: { Vector3 }, ratio: number): CFrame
 	local low, high = corners[1], corners[1]
 	for _, corner in corners do
 		low, high = low:Min(corner), high:Max(corner)
 	end
 	local middle = (low + high) / 2
 	local tall = math.tan(math.rad(LOOK.FieldOfView) / 2)
-	local wide = tall * room.X / room.Y
+	local wide = tall * ratio
 	local distance = 0
 	for _, corner in corners do
 		local from = corner - middle
 		local needed = math.max(math.abs(from.X) / wide, math.abs(from.Y) / tall) + from.Z
 		distance = math.max(distance, needed)
 	end
-	camera.CFrame = TURN * CFrame.new(middle + Vector3.new(0, 0, distance))
+	return TURN * CFrame.new(middle + Vector3.new(0, 0, distance))
+end
+
+-- The functions that aim the camera of `views`: at a new drawing, and again when the view changes its
+-- shape. One that only grows or shrinks, as when a page pops in, sees the same.
+local function aimer(views: Views): ((drawing: Model) -> (), () -> ())
+	local corners: { Vector3 }, aimed = {}, 0
+	local function aim()
+		local room = views.front.AbsoluteSize
+		if room.X <= 0 or room.Y <= 0 or #corners == 0 then
+			return
+		end
+		local ratio = room.X / room.Y
+		if math.abs(ratio - aimed) > LOOK.SameShape then
+			aimed = ratio
+			views.camera.CFrame = frameOf(corners, ratio)
+		end
+	end
+	return function(drawing: Model)
+		corners, aimed = cornersOf(drawing), 0
+		aim()
+	end, aim
 end
 
 -- Draws `species` under `parent`, as a shadow, owned by `trove`.
@@ -115,6 +132,7 @@ function CollectionDrawing.new(
 ): Handle
 	local views = buildViews(parent)
 	local holder, front, back = trove:Add(views.holder), views.front, views.back
+	local aimAt, aim = aimer(views)
 	local isCreature, drawing = false, nil :: Model?
 	local function draw()
 		if drawing then
@@ -125,15 +143,11 @@ function CollectionDrawing.new(
 		made.Parent = front
 		back:ClearAllChildren()
 		made:Clone().Parent = back
-		aim(front, views.camera, made)
+		aimAt(made)
 		drawing = made
 	end
 	draw()
-	trove:Connect(front:GetPropertyChangedSignal("AbsoluteSize"), function()
-		if drawing then
-			aim(front, views.camera, drawing)
-		end
-	end)
+	trove:Connect(front:GetPropertyChangedSignal("AbsoluteSize"), aim)
 	local up = REST - UDim2.fromOffset(0, LOOK.HopRise)
 	local goal = { Position = up, Rotation = LOOK.HopTurn }
 	local hop: Tween = trove:Add(TweenService:Create(holder, LOOK.Hop, goal))

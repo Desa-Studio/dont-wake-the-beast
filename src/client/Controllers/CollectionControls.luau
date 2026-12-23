@@ -139,9 +139,14 @@ function CollectionControls.claim(biome: string)
 	task.spawn(function()
 		local result = ctx.NetClient.request("ClaimCollectionReward", { biome = biome })
 		if not result.ok then
-			waiting = nil
-			changed:Fire()
-			refused:Fire(result.code)
+			-- The state may have shown this one paid first, and another claim may wait since.
+			if waiting == biome then
+				waiting = nil
+				changed:Fire()
+			end
+			if not CollectionControls.view().claimed[biome] then
+				refused:Fire(result.code)
+			end
 			return
 		end
 		local coins = result.value

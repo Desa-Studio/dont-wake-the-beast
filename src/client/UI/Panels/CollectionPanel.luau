@@ -57,6 +57,8 @@ type View = {
 	-- What the row of the cards holds: nothing, gray cards or those of the species.
 	shows: "nothing" | "waiting" | "cards",
 	isSlow: boolean,
+	-- Whether the player pressed a tab since the window opened.
+	hasChosen: boolean,
 }
 
 local CollectionPanel = {}
@@ -111,11 +113,16 @@ local function build(view: View)
 	end
 end
 
--- Writes what shows for what the player has now.
+-- Writes what shows for what the player has now. The collection that comes with the panel open turns it
+-- to the tab whose reward waits, unless the player already chose one.
 local function refresh(view: View)
 	local controls = view.ctx.CollectionControls
 	local isStale = view.shows == (if controls.isLoaded() then "waiting" else "cards")
 	if isStale then
+		if controls.isLoaded() and not view.hasChosen then
+			view.tab = CollectionOffers.firstTab(view.ctx, view.tab)
+			lastTab = view.tab
+		end
 		build(view)
 	end
 	local obtained = controls.view().obtained
@@ -168,7 +175,7 @@ local function buildLegend(body: Frame, trove: Packages.Trove): Frame
 		local entry = Layers.frame(`{mutation}Chance`, legend)
 		entry.Position = UDim2.fromScale((index - 1) / #MUTATIONS, 0)
 		entry.Size = UDim2.fromScale(1 / #MUTATIONS, 1)
-		CollectionGem.new(entry, mutation, SIZES.Legend.Gem, trove).setFound(true)
+		CollectionGem.sample(entry, mutation, SIZES.Legend.Gem, trove)
 		local text = CollectionPanel.chanceOf(mutation)
 		local label = Label.new(entry, { text = text, size = "small", align = "left" })
 		Layers.own(trove, label)
@@ -214,6 +221,7 @@ local function buildView(body: Frame, ctx: ClientContext, trove: Packages.Trove)
 		end
 	end
 	local tabs = CollectionTabs.new(content, function(tab: string)
+		view.hasChosen = true
 		if tab ~= view.tab then
 			show(view, tab)
 		end
@@ -236,6 +244,7 @@ local function buildView(body: Frame, ctx: ClientContext, trove: Packages.Trove)
 		waiting = {},
 		shows = "nothing",
 		isSlow = false,
+		hasChosen = false,
 	}
 	return view
 end
@@ -245,7 +254,7 @@ local function followWindow(view: View, window: Frame, trove: Packages.Trove)
 	local visit = trove:Add(Trove.new())
 	local function onVisible()
 		visit:Clean()
-		view.isSlow = false
+		view.isSlow, view.hasChosen = false, false
 		if not window.Visible then
 			clear(view)
 			return

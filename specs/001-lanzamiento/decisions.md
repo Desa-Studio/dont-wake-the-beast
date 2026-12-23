@@ -1925,11 +1925,12 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T094.
 - **Regla:** las pestañas son los biomas de `Config`, en el orden de `BiomeOrder`, y al final `Legendary`. Nada del panel cuenta
   tres. Un bioma nuevo entra con sus bestias, su premio y, si lo tiene, su icono; sin icono sale su nombre o su inicial.
 - **Regla:** en el teléfono las pestañas van en columna. Con más de cuatro pasan a dos columnas de iconos de 56 px, con el nombre
-  de la elegida debajo.
+  de la elegida debajo. Entre lo que se toca quedan 8 px reales, también entre cinco tarjetas.
 - **Motivo:** cinco biomas y `Legendary` no caben con nombre en 667 × 375 sin bajar de 44 px o tapar las tarjetas.
 - **Regla:** en un bioma cerrado el botón dice `Go to Biomes` y lleva allí, en vez de `Catch 4 more`.
 - **Motivo:** ahí no se puede cazar: lo que falta es abrirlo.
-- **Regla:** al abrirse, el panel enseña el primer bioma con premio sin cobrar.
+- **Regla:** al abrirse, el panel enseña el primer bioma con premio sin cobrar. Si la colección llega con el panel ya abierto,
+  salta a él, salvo que el jugador haya elegido pestaña.
 - **Regla:** la bestia se dibuja con sus colores normales aunque solo se haya entregado mutada; las gemas dicen qué mutaciones van.
 - **Coste si es un error:** solo cliente (`CollectionTabs`, `CollectionOffers`, `ThemeCollection`), sin tocar perfiles ni red.
 
