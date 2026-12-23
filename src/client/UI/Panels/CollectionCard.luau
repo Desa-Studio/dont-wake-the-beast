@@ -76,7 +76,11 @@ local function buildFound(body: Frame, rarity: Beast.Rarity, trove: Packages.Tro
 	Layers.corner(texture, CARD.Corner)
 	texture.Parent = ground
 	if SHINING[rarity] then
-		CollectionGem.rays(buildClip(ground), COLORS.White, CARD.Rays, CARD.RaysFade, trove)
+		CollectionGem.rays(
+			buildClip(ground),
+			{ color = COLORS.White, share = CARD.Rays, fade = CARD.RaysFade },
+			trove
+		)
 	end
 	Layers.stroke(ground, COLORS.StrokeDark, CARD.Stroke)
 	Layers.line(ground, CARD.Inset, COLORS.White, SIZES.Bevel.Fade)
@@ -293,7 +297,11 @@ function CollectionCard.waiting(
 	card.Size = UDim2.fromOffset(size.X, size.Y)
 	local ground = buildGround(card, "Ground", WAITING.Ground)
 	Layers.studs(ground, true)
-	CollectionGem.rays(buildClip(ground), COLORS.White, CARD.Rays, WAITING.RaysFade, trove)
+	CollectionGem.rays(
+		buildClip(ground),
+		{ color = COLORS.White, share = CARD.Rays, fade = WAITING.RaysFade },
+		trove
+	)
 	Layers.stroke(ground, COLORS.StrokeDark, CARD.Stroke)
 	local glow = Layers.line(ground, CARD.Inset, COLORS.White, SIZES.Bevel.Fade)
 	local stopPulse = Motion.pulse(glow)

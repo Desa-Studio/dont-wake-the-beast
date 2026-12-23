@@ -94,7 +94,11 @@ local function buildDrawing(poster: Frame, icon: string, trove: Packages.Trove)
 	local drawing = Layers.frame("Drawing", poster)
 	drawing.LayoutOrder = 1
 	drawing.Size = UDim2.fromOffset(POSTER.Drawing, POSTER.Drawing)
-	CollectionGem.rays(drawing, Theme.Colors.Highlight, POSTER.Rays, POSTER.RaysFade, trove)
+	CollectionGem.rays(
+		drawing,
+		{ color = Theme.Colors.Highlight, share = POSTER.Rays, fade = POSTER.RaysFade },
+		trove
+	)
 	local sticker = Icon.new(drawing, { name = icon, size = POSTER.Icon })
 	Layers.own(trove, sticker)
 	sticker.instance.AnchorPoint = CENTER

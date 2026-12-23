@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Assets = require(script.Parent.Parent.Assets)
 local Motion = require(script.Parent.Parent.Motion)
@@ -24,7 +25,6 @@ local ROW = Theme.Shop.Row
 local RIBBON = Theme.Shop.Ribbon
 local CENTER = Vector2.new(0.5, 0.5)
 local LEFT = ROW.Picture + 3 * GAP
-local TEST_TEXT = "TEST"
 
 -- What a row offers: nothing to press ("off"), a purchase Roblox has to confirm, what the player has,
 -- the step after one they lack, a pretend purchase of a trial server, or a real one.
@@ -37,6 +37,8 @@ export type Offer = {
 	read note: string?,
 	-- The step of the ladder the player is on.
 	read current: boolean?,
+	-- Whether the server still has to answer the press: the button is off and keeps the focus.
+	read waiting: boolean?,
 	-- The step to buy now, which pulses.
 	read calls: boolean?,
 }
@@ -84,7 +86,8 @@ function ShopRows.ribbon(
 		Layers.shine(ribbon, shine, COLORS.White)
 	end
 	Layers.line(ribbon, SIZES.Outline, COLORS.White, SIZES.Bevel.Fade)
-	local title = Label.new(ribbon, { text = group, size = "body", align = "left" })
+	local name = Copy.Panels.Shop.Groups[group]
+	local title = Label.new(ribbon, { text = name, size = "body", align = "left" })
 	local note = Label.new(ribbon, { text = "", size = "small", align = "right" })
 	for index, label in { title, note } do
 		Layers.own(trove, label)
@@ -248,7 +251,7 @@ local function buildButton(
 ): Button.Handle
 	local button = Button.new(
 		holder,
-		{ text = TEST_TEXT, theme = style.theme, style = style.style, onActivated = props.onBuy }
+		{ text = "", theme = style.theme, style = style.style, onActivated = props.onBuy }
 	)
 	Layers.own(trove, button)
 	button.instance.Name = style.name
@@ -275,7 +278,7 @@ local function buildAction(card: Frame, props: Props, trove: Packages.Trove): (o
 		buildButton(holder, props, { name = "BuyButton", theme = "gray", style = "Glossy" }, trove)
 	local test: Button.Handle? = nil
 	return function(offer: Offer)
-		local pretend = offer.look == "test"
+		local pretend, waiting = offer.look == "test", offer.waiting == true
 		if pretend and test == nil then
 			test = buildButton(
 				holder,
@@ -285,14 +288,18 @@ local function buildAction(card: Frame, props: Props, trove: Packages.Trove): (o
 			)
 		end
 		if test then
+			test.setText(offer.text)
+			test.setTheme(if waiting then "gray" else "yellow")
+			test.setWaiting(waiting)
 			test.instance.Visible = pretend
 			test.setDisabled(not pretend)
 		end
 		buy.instance.Visible = not pretend
 		buy.setText(offer.text)
-		buy.setTheme(
-			if offer.look == "sale" then "robux" elseif offer.look == "owned" then "cash" else "gray"
-		)
+		buy.setTheme(if offer.look == "sale" and not waiting then "robux" else "gray")
+		buy.setWaiting(waiting)
+		-- As an upgrade at its top level: a dull green looked like a purchase that does not work.
+		buy.setIcon(if offer.look == "owned" then "Check" else nil)
 		buy.setDisabled(offer.look ~= "sale")
 		Pulse.toggle(pulse, scale, offer.calls == true)
 	end

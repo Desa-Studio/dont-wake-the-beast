@@ -72,6 +72,8 @@ del 2026-12-11.
 - **D126** la escribe R001-T095 (2026-12-23), provisional: cómo se ven las ventanas y sus cinco estados.
 - **D127** sale de R001-T116 (2026-12-23), provisional: qué manda en la pantalla cuando varias cosas quieren el mismo sitio, y
   qué se avisa. Precisa D89 y D106.
+- **D129** la escribe R001-T122 (2026-12-23), provisional: tienda, colección y ajustes con los estados de D126, y un guardado que falla
+  no hace fallar lo que ya se hizo.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2120,3 +2122,34 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
   petición no cobra ni repara dos veces, porque la segunda se mira contra el estado que dejó la primera.
 - **Coste si es un error:** cada regla está en un sitio: `TopToasts`, `SecondChanceButton`, `Announcement`, `HudPieces`, `Toast` y
   `CartControls`. Ningún dato guardado ni nada del servidor.
+
+## D129 · La tienda, la colección y los ajustes dicen en qué están
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tres paneles más y precisa D75, D85 y D95.
+
+- **Regla:** mientras no llega la tienda hay tarjetas grises, como en el corral. Si todavía no se vende nada, la primera cinta dice
+  `Opening soon!` y cada botón, `Coming soon`.
+- **Motivo:** doce botones con `Loading…` y unas monedas calculadas sin datos parecían una tienda rota.
+- **Regla:** lo que ya se tiene (`Owned`, `Active`) va en gris con la marca, como una mejora al máximo. El verde apagado parecía una
+  compra que no funciona.
+- **Regla:** `Instant Repair` sin carro tiene candado y dice `Needs a cart`. El servidor lo sigue rechazando.
+- **Regla:** un pase que empieza a funcionar con el jugador dentro lo dice (`VIP is on!`), también si lo compró fuera de esta tienda. Los
+  que ya traía no se anuncian. Lo que se gasta al momento dice lo que hizo: `Your cart is good as new!`, `Your Calm is full!`.
+- **Regla:** los paquetes de monedas conservan la cifra entera, por D88: es lo que se paga. El premio de la colección y lo que gana una
+  bestia se acortan desde 10.000.
+- **Regla:** en la colección, `Catch 4 more` se puede pulsar y cierra el panel. No pone la flecha de `Let's go!`: la bestia
+  más cercana puede ser de otro bioma, o una que ya tiene. `Claim` lleva la moneda y `Go to Biomes`, el candado.
+- **Motivo:** el botón gris no decía qué hacer.
+- **Regla:** ningún texto cuenta las especies de memoria: `You found all 4!` sale de cuántas tiene el bioma.
+- **Regla:** con `Auto`, si el juego bajó solo a `Low`, el ajuste lo dice.
+- **Regla:** dos toques en 0,3 s son uno en toda la tienda, no en cada fila.
+- **Motivo:** jugado con teclado, el segundo `Enter` caía en la fila siguiente y pedía otra compra.
+- **Regla:** sin respuesta en 8 s, `Claim` y los botones de la tienda vuelven, con la pieza común (`Infra/Requests`). Repetir un premio es
+  la misma petición para el servidor, que lo paga una vez; repetir una compra pide otra ventana de Roblox, que siempre pregunta.
+- **Regla:** un rechazo que llega tarde no dice nada. Un premio pagado sí, una sola vez, y lo comprado también: llega por su propio aviso.
+- **Motivo:** lo que se cobró no se puede dar por fallido.
+- **Regla:** si el guardado que pide una acción falla, la acción sigue hecha: el fallo se cuenta (`save_failed`) y el guardado queda
+  pendiente para el siguiente hueco. No cambia el guardado confirmado de las compras de Roblox (D86).
+- **Motivo:** el jugador cobraba y leía que no se pudo.
+- **Coste si es un error:** los textos, `Copy/Panels` y `Copy/Collection`; el aviso del pase, `followPasses` en `ShopPanel`; el botón de la
+  colección, `LOOKS` en `CollectionFooter`; el guardado, `Persistence.saveNow`. Ningún dato guardado cambia de forma.

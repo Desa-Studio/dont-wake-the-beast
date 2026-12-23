@@ -2,13 +2,14 @@
 -- ShopControls: what the shop panel and the Second Chance button read and ask for: what the player
 -- bought, what is for sale and at what price, and the escape window (decisions D85 and D89). It
 -- checks the shape of the state the server sends (Shapes), asks Roblox for the prices (Prices) and
--- turns a press into a request. A request is not sent again while the same one waits for its answer,
--- so a double tap sends one.
+-- turns a press into a request (Infra/Requests), which only asks for the prompt of Roblox: what the
+-- player pays for comes in the state and in a notice, also when the answer was late or got lost.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
@@ -47,7 +48,7 @@ ShopControls.Changed = changed
 ShopControls.EscapeChanged = escapeChanged
 -- Fires with the key whose price arrived, or is late.
 ShopControls.PriceChanged = priceChanged
--- Fires with the key whose request was sent, or answered.
+-- Fires with the key whose request was sent, was answered or waited too long.
 ShopControls.AskingChanged = askingChanged
 -- Fires with the code of the server's refusal of a request.
 ShopControls.Refused = refused
@@ -57,7 +58,10 @@ local ctx: ClientContext
 local connections = Trove.new()
 local shop: Shop.ShopView? = nil
 local window: Shop.EscapeView? = nil
--- The keys whose request has not been answered yet.
+-- What the player asked for, by key, what tells that one starts or stops to wait, and which ones the
+-- others were told that wait.
+local requests: Requests.Requests
+local waitingChanged: Signal<> = Signal.new()
 local waiting: { [string]: boolean } = {}
 
 -- Asks for the price of all the panel sells, but for that of the Second Chance, which has no row.
@@ -102,27 +106,28 @@ end
 local READERS: { [string]: (value: unknown) -> () } = { shop = onShop, escape = onEscape }
 table.freeze(READERS)
 
--- Sends `action` for `key` in a thread of its own, unless the same one still waits for its answer,
--- and fires Refused if the server refuses it.
-local function ask(key: string, action: string, args: { [string]: unknown }?)
-	if waiting[key] then
-		return
-	end
-	waiting[key] = true
-	askingChanged:Fire(key)
-	task.spawn(function()
-		local result = ctx.NetClient.request(action, args)
-		waiting[key] = nil
-		askingChanged:Fire(key)
-		if not result.ok then
-			refused:Fire(result.code)
+-- Tells of each key whose request started or stopped to wait.
+local function onWaiting()
+	for key, wasWaiting in table.clone(waiting) do
+		local isWaiting = requests:isWaiting(key)
+		if isWaiting ~= wasWaiting then
+			waiting[key] = isWaiting
+			askingChanged:Fire(key)
 		end
-	end)
+	end
+end
+
+-- Sends `action` for `key`, unless the same one still waits for its answer. Each one is a new request:
+-- the player who presses again wants the prompt, not to know that it opened before.
+local function ask(key: string, action: string, args: { [string]: unknown }?)
+	waiting[key] = waiting[key] == true
+	requests:ask(key, { action = action, args = args })
 end
 
 -- Stores dependencies and creates state. Must not yield.
 function ShopControls.init(context: ClientContext)
 	ctx = context
+	requests = Requests.new(context, waitingChanged, refused)
 	Prices.init(context, function(key: string)
 		priceChanged:Fire(key)
 	end)
@@ -132,6 +137,7 @@ end
 -- opening asks for the prices.
 function ShopControls.start()
 	local state = ctx.ClientState
+	connections:Connect(waitingChanged, onWaiting)
 	for key, read in READERS do
 		connections:Connect(state.changed(key), read)
 		local arrived = state.get(key)
@@ -183,7 +189,7 @@ end
 
 -- Whether a request for `key` waits for its answer.
 function ShopControls.isAsking(key: string): boolean
-	return waiting[key] == true
+	return requests:isWaiting(key)
 end
 
 -- Asks the server for the prompt of the product or the pass `key`.

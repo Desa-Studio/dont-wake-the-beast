@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Effects = require(ReplicatedStorage.Shared.Config.Effects)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
@@ -98,6 +99,21 @@ describe("SettingsPanel", function()
 		press("AutoButton")
 		expect(lit()).toEqual({ "Auto" })
 		expect(Probe.shows(screen.instance, "Auto picks the best for your device.")).toBe(true)
+	end)
+end)
+
+describe("SettingsPanel in Auto", function()
+	it("says that Auto went down to Low", function()
+		arrive(true, true, "Auto")
+		expect(Probe.shows(screen.instance, "Auto picked Low to keep it smooth.")).toBe(false)
+
+		local frame = 0.2
+		for _ = 1, (Effects.WarmupSeconds + Effects.SlowSeconds) / frame + 2 do
+			harness.frame:Fire(frame)
+		end
+
+		expect(Probe.shows(screen.instance, "Auto picked Low to keep it smooth.")).toBe(true)
+		expect(lit()).toEqual({ "Auto" })
 	end)
 end)
 

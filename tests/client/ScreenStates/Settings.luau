@@ -2,6 +2,7 @@
 -- Settings: the states of the settings panel that Layouts checks.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Effects = require(ReplicatedStorage.Shared.Config.Effects)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
 
@@ -41,6 +42,19 @@ local SETTINGS: { Steps.State } = {
 		panel = "Settings",
 		shows = with({ "On", "ChosenCheck" }),
 		hides = { "Off" },
+	},
+	{
+		name = "Settings.AutoLow",
+		seed = function(harness: ClientHarness.Harness)
+			saved(true, true, "Auto")(harness)
+			-- Slow frames for as long as Auto takes to drop.
+			local frame = 0.2
+			for _ = 1, (Effects.WarmupSeconds + Effects.SlowSeconds) / frame + 2 do
+				harness.frame:Fire(frame)
+			end
+		end,
+		panel = "Settings",
+		shows = with({ "On", "ChosenCheck" }),
 	},
 	{
 		name = "Settings.Low",

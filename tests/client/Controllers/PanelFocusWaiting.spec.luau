@@ -8,6 +8,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 
 local afterEach = JestGlobals.afterEach
@@ -104,5 +105,45 @@ describe("The focus while a button waits", function()
 		frames(2)
 		expect(focus()).toBe("RebirthButton")
 		expect(ctx.PanelControls.current()).toBe("Rebirth")
+	end)
+end)
+
+describe("The focus while the collection or the shop waits", function()
+	it("stays on Claim until the server answers", function()
+		local answer = Probe.holdAnswer(harness, "ClaimCollectionReward", "not_ready")
+		local obtained = {}
+		for _, rarity in { "common", "uncommon", "rare", "epic" } do
+			obtained[`meadow_{rarity}`] = { Normal = true }
+		end
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = { collection = { obtained = obtained, claimed = {} } }, cleared = {} })
+		ctx.PanelControls.open("Index")
+		frames(8)
+		activate("RewardButton")
+		frames(40)
+
+		expect(Probe.isEnabled(device.area, "RewardButton")).toBe(false)
+		expect(focus()).toBe("RewardButton")
+		answer()
+		frames(2)
+		expect(focus()).toBe("RewardButton")
+		expect(Probe.isEnabled(device.area, "RewardButton")).toBe(true)
+	end)
+
+	it("stays on the row of the shop until the server answers", function()
+		local answer = Probe.holdAnswer(harness, "BuyProduct", "busy")
+		-- Every id is 0: it is the only row with this button.
+		ShopSteps.push(harness, { forSale = { "SpeedX2" } })
+		ctx.PanelControls.open("Shop")
+		frames(8)
+		activate("TestButton")
+		frames(40)
+
+		expect(Probe.isEnabled(device.area, "TestButton")).toBe(false)
+		expect(focus()).toBe("TestButton")
+		answer()
+		frames(2)
+		expect(focus()).toBe("TestButton")
+		expect(ctx.PanelControls.current()).toBe("Shop")
 	end)
 end)
