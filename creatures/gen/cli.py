@@ -103,11 +103,17 @@ def _assets(path: Path, build: pipeline.Build, identity: str, reduced: str) -> d
     another way is the same creature with other meshes, and the ids are used for those of the
     file only.
     """
-    creature = build.fiche.id
     try:
         assets = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        raise Refused(f"{path} is not valid JSON ({error}): write the ids of the meshes of {creature} there") from None
+        raise Refused(f"{path} is not valid JSON ({error}): "
+                      f"write the ids of the meshes of {build.fiche.id} there") from None  # fmt: skip
+    return _ids(assets, path, build, identity, reduced)
+
+
+def _ids(assets: object, path: Path, build: pipeline.Build, identity: str, reduced: str) -> dict:
+    """What `path` says of a creature or of a mutation of it, when it has the ids of these meshes."""
+    creature = " ".join(filter(None, (build.fiche.id, build.fiche.mutation)))
     if not isinstance(assets, dict):
         raise Refused(f"{path} is not a JSON object with the ids of the meshes of {creature}")
     upload = ("upload the approved meshes and write their ids there, with the two values of "
@@ -132,7 +138,8 @@ def _assets(path: Path, build: pipeline.Build, identity: str, reduced: str) -> d
             wanted.append(asleep.GLOW)
     missing = [name for name in wanted if not isinstance(meshes, dict) or name not in meshes]
     if missing:
-        raise Refused(f"{path} has no mesh id for {', '.join(missing)}: upload them and write their ids there")
+        of = f" of {creature}" if build.fiche.mutation else ""
+        raise Refused(f"{path} has no mesh id for {', '.join(missing)}{of}: upload them and write their ids there")
     empty = [name for name in wanted if not isinstance(meshes[name], str) or not meshes[name].strip()]
     if empty:
         raise Refused(f"{path} has a mesh id that is not a non-empty string for {', '.join(empty)}: "
@@ -291,6 +298,28 @@ def _export_mutations(
     )
 
 
+def _uploaded_mutations(
+    base: pipeline.Build, assets: dict, approved: Path, workers: int
+) -> dict[str, luau.Uploaded]:
+    """The approved mutations of a creature whose meshes are uploaded: those under `variants` in its
+    assets.json, each with the same keys as the creature. None is built when there are none."""
+    creature, path, said = base.fiche.id, approved / ASSETS_FILE, assets.get("variants")
+    if not said:
+        return {}
+    if not isinstance(said, dict):
+        raise Refused(f'{path}: its "variants" is not a JSON object with the ids of each mutation of {creature}')
+    unknown = [name for name in said if name not in {mutation.name for mutation in base.fiche.mutations}]
+    if unknown:
+        raise Refused(f"{path} has ids for {', '.join(unknown)}, and the fiche of {creature} has no such mutation")
+    variants = _built_mutations(base, workers)
+    kept = _kept_mutations(variants, approved / MUTATIONS, "run `mutations`, have them approved and upload them")
+    return {
+        name: (build, kept[name], _ids(said[name], path, build, checks.identity(build), reduce.digest(kept[name])))
+        for name, build in variants.items()
+        if name in said
+    }
+
+
 def _wall(root: Path) -> str:
     """Every creature whose mutations are painted, in one picture: `out/mutations.png`."""
     names, rows = [preview.BASE, *fiches.MUTATIONS], {}
@@ -311,17 +340,22 @@ def _wall(root: Path) -> str:
     return f"wrote {made}"
 
 
+def _built_mutations(base: pipeline.Build, workers: int) -> dict[str, pipeline.Build]:
+    """Every mutation of a creature, or what to do when there is no memory for that."""
+    try:
+        return pipeline.variants(base.fiche, base, workers)
+    except (MemoryError, BrokenProcessPool):
+        # A process that the system stops is nearly always one that asked for memory there was not.
+        fewer = "`--workers 1` builds them one by one" if workers > 1 else "close other programs"
+        raise Refused(f"{base.fiche.id}: there was not enough memory to build its mutations: {fewer}") from None
+
+
 def _mutations(command: str, base: pipeline.Build, root: Path, workers: int) -> str:
     """What a command does with the mutations of a creature; what it says is the line to print."""
     creature = base.fiche.id
     if not base.fiche.mutations:
         raise Refused(f"{creature} has no mutations: write them in its fiche, in `[mutation.<Name>]`")
-    try:
-        variants = pipeline.variants(base.fiche, base, workers)
-    except (MemoryError, BrokenProcessPool):
-        # A process that the system stops is nearly always one that asked for memory there was not.
-        fewer = "`--workers 1` builds them one by one" if workers > 1 else "close other programs"
-        raise Refused(f"{creature}: there was not enough memory to build its mutations: {fewer}") from None
+    variants = _built_mutations(base, workers)
     out, approved = root / "out" / creature, root / "approved" / creature
     if command == "approve":
         return _approve_mutations(base, variants, out / MUTATIONS, approved)
@@ -416,13 +450,14 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
             reduced = reduce.reduce(build)
         reduce.match(build, reduced)
         # The ids are of these meshes, or no module is written with them.
-        assets = {}
+        assets, variants = {}, {}
         if args.command == "luau":
             assets = _assets(approved / ASSETS_FILE, build, identity, reduce.digest(reduced))
+            variants = _uploaded_mutations(build, assets, approved, args.workers)
     except Refused as refusal:
         print(refusal)
         return 1
-    except (*BLENDER_ERRORS, reduce.Mismatch) as error:
+    except (*BLENDER_ERRORS, reduce.Mismatch, mesh.EmptyPiece) as error:
         print(f"{creature}: {error}")
         return 1
     problems = checks.check(build, reduced)
@@ -448,13 +483,18 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
     if args.command == "luau":
         game.mkdir(parents=True, exist_ok=True)
         module = game / f"{luau.module_name(creature)}.luau"
-        module.write_text(luau.data_module(build, reduced, assets), encoding="utf-8", newline="\n")
+        module.write_text(luau.data_module(build, reduced, assets, variants), encoding="utf-8", newline="\n")
         # Every creature with uploaded meshes, the ones of the voxel style too (D113).
         with_assets = [p.parent.name for p in sorted((root / "approved").glob(f"*/{ASSETS_FILE}"))]
         index = game / "init.luau"
         index.write_text(luau.index_module(with_assets), encoding="utf-8", newline="\n")
         format_luau([module, index])
         print(f"wrote {module} and {index}")
+        painted = _painted(approved / MUTATIONS)
+        waiting = [each.name for each in build.fiche.mutations if each.name in painted and each.name not in variants]
+        if waiting:
+            print(f"{creature}: {', '.join(waiting)} approved and not uploaded: the game paints the creature "
+                  f'instead, until their ids are in the "variants" of {approved / ASSETS_FILE}')  # fmt: skip
         return 0
 
     if args.command == "approve":

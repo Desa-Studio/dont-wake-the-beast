@@ -1,74 +1,38 @@
 --!strict
 -- CreatureDrawings: the local drawing of a beast whose species has a model of its own (spec 002).
--- It clones the template parts CreatureTemplates makes into a drawing, and moves the pieces of
--- the nearest drawings with their clip. A creature with a sleeping body shows it instead of the
--- pieces while it sleeps, and changes one for the other in a single frame (decision D123). What
--- shows of each one, near and far, is CreatureLevels'. BeastView owns the drawings: it builds them,
--- places them with PivotTo and tells them which clip to play. The scale of a drawing is that of its
--- Model, whoever sets it: everything that moves in it follows.
+-- CreatureAssembly puts one together from template parts, those of its mutation when it has one
+-- (CreatureVariants), and this moves the pieces of the nearest drawings with their clip. A creature
+-- with a sleeping body shows it instead of the pieces while it sleeps, and changes one for the other
+-- in a single frame (decision D123). What shows of each one, near and far, is CreatureLevels'.
+-- BeastView owns the drawings: it builds them, places them with PivotTo and tells them which clip to
+-- play. The scale of a drawing is that of its Model, whoever sets it: everything that moves in it
+-- follows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
-local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local CreatureAssembly = require(script.Parent.CreatureAssembly)
 local CreatureLevels = require(script.Parent.CreatureLevels)
 local CreaturePose = require(script.Parent.CreaturePose)
 local CreatureSleeper = require(script.Parent.CreatureSleeper)
 local CreatureTemplates = require(script.Parent.CreatureTemplates)
+local CreatureVariants = require(script.Parent.CreatureVariants)
 
-type Creature = Creature.Creature
+type Drawing = CreatureAssembly.Drawing
 
--- A drawing that moves. `rest` is where each piece is at rest, from the creature's origin.
-type Drawing = {
-	creature: Creature,
-	pieces: { [string]: BasePart },
-	rest: { [string]: CFrame },
-	-- The body it sleeps in and what glows on it, for a creature that has them.
-	asleep: BasePart?,
-	asleepGlow: BasePart?,
-	-- The height that body was last written with, and where the creature's origin was then; no
-	-- height when it has not been written since it was built or last hidden.
-	writtenHeight: number?,
-	writtenOrigin: CFrame?,
-	farSleep: BasePart,
-	farStand: BasePart,
-	bubble: CreatureLevels.Bubble,
-	-- How far under the drawing's pivot the ground is at scale 1, and the scale of its Model, as
-	-- the step last saw it.
-	drop: number,
-	scale: number,
-	clip: string,
-	-- The clip to play once the one that plays once is over.
-	after: string?,
-	seconds: number,
-	-- The pose its pieces were last seen in, to melt from; nil while its sleeping body hides them.
-	pose: CreaturePose.Pose?,
-	from: CreaturePose.Pose?,
-	blendLeft: number,
-	near: boolean,
-	-- Where its pivot is and how far from the camera, as the step last saw them.
-	pivot: CFrame,
-	distance: number,
-	-- Where its pivot was when what shows of it was last put in its place, and whether that was the
-	-- near level: whoever moves a drawing may move its root alone.
-	placed: CFrame?,
-	placedNear: boolean,
-	-- What CreatureLevels last showed of it.
-	shownNear: boolean?,
-	shownClip: string?,
-}
+-- A drawing that waits for the variant `key` of its creature: the parts to change then, and how far
+-- under its pivot the ground is.
+type Waiting = { key: string, parts: { Instance }, drop: number }
 
--- The data of a creature and the templates of its parts.
-type Source = { creature: Creature, made: CreatureTemplates.Templates }
-
-local ROOT = "Root"
-local SLEEP, AWAKE = "Sleep", "Awake"
+local AWAKE = "Awake"
 
 local CreatureDrawings = {}
 
 local drawings: { [Model]: Drawing } = {}
-local seenOnly = CreatureTemplates.seenOnly
+local waiting: { [Model]: Waiting } = {}
+local onDressed: ((model: Model) -> ())? = nil
+local originOf = CreatureAssembly.originOf
 -- The near drawings of a frame, and what moves in it and where to: the step fills them again
 -- every frame.
 local nearby: { Drawing } = {}
@@ -76,65 +40,62 @@ local parts: { BasePart }, places: { CFrame } = {}, {}
 
 -- Templates are CreatureTemplates' to make and to know; peers of BeastView ask here.
 CreatureDrawings.configure = CreatureTemplates.configure
-CreatureDrawings.load = CreatureTemplates.load
 CreatureDrawings.has = CreatureTemplates.has
 
--- Where the creature's origin is, on the ground: `pivot`, that of its drawing, is the middle of
--- the server's body, `drop` studs over it.
-local function originOf(pivot: CFrame, drop: number): CFrame
-	return pivot * CFrame.new(0, -drop, 0)
+-- Changes what `model` is made of for what `source` draws, where it is, at its scale and going on with
+-- the clip it plays: whoever holds the drawing has nothing to do.
+local function dress(model: Model, wait: Waiting, source: CreatureVariants.Source)
+	local scale, old = model:GetScale(), drawings[model]
+	for _, part in wait.parts do
+		part:Destroy()
+	end
+	model:ScaleTo(1)
+	local new = CreatureAssembly.fill(model, source, if old then old.clip else nil, wait.drop)
+	if old and new then
+		new.after, new.seconds, new.near = old.after, old.seconds, old.near
+		new.pose, new.from, new.blendLeft = old.pose, old.from, old.blendLeft
+		drawings[model] = new
+	end
+	CreatureLevels.follow(model)
+	model:ScaleTo(scale)
 end
 
--- An empty drawing named `name`, whose pivot is that of a part nobody sees.
-local function emptyDrawing(name: string): Model
-	local model = Instance.new("Model")
-	model.Name = name
-	local root = Instance.new("Part")
-	seenOnly(root, ROOT)
-	root.Size = Vector3.one
-	root.Transparency = 1
-	root.Parent = model
-	model.PrimaryPart = root
-	return model
+-- Dresses every drawing that waited for the variant `key`, which arrived as `source` or not at all.
+local function dressAll(key: string, source: CreatureVariants.Source?)
+	local tell = onDressed
+	for model, wait in waiting do
+		if wait.key == key then
+			waiting[model] = nil
+			if source then
+				dress(model, wait, source)
+				if tell then
+					tell(model)
+				end
+			end
+		end
+	end
 end
 
--- Everything of `source` under `model`, at scale 1, about to play `clip` over ground `drop` studs
--- under the pivot.
-local function drawingOf(model: Model, source: Source, clip: string, drop: number): Drawing
-	local creature, made = source.creature, source.made
-	local origin = originOf(model:GetPivot(), drop)
-	local asleep, asleepGlow = CreatureSleeper.build(model, creature, made, origin)
-	local lies = CreaturePose.lying(creature, clip) ~= nil
-	local pose = CreaturePose.sample(creature, if lies then AWAKE else clip, 0)
-	local pieces, rest = CreatureTemplates.pieces(model, creature, made, origin, pose)
-	local farSleep, farStand = CreatureTemplates.farMeshes(model, creature, made, origin)
-	return {
-		creature = creature,
-		pieces = pieces,
-		rest = rest,
-		asleep = asleep,
-		asleepGlow = asleepGlow,
-		writtenHeight = nil,
-		writtenOrigin = nil,
-		farSleep = farSleep,
-		farStand = farStand,
-		bubble = CreatureLevels.newBubble(model),
-		drop = drop,
-		scale = 1,
-		clip = clip,
-		after = nil,
-		seconds = 0,
-		pose = if lies then nil else pose,
-		from = nil,
-		blendLeft = 0,
-		near = true,
-		pivot = model:GetPivot(),
-		distance = 0,
-		placed = nil,
-		placedNear = true,
-		shownNear = nil,
-		shownClip = nil,
-	}
+-- Makes the templates of every creature: `ready` is told of each species that can be drawn from then
+-- on, and `dressed` of each drawing that has just changed into its variant.
+function CreatureDrawings.load(ready: (species: string) -> (), dressed: ((model: Model) -> ())?)
+	onDressed = dressed
+	CreatureVariants.listen(dressAll)
+	CreatureTemplates.load(ready)
+end
+
+-- Has `model`, just filled, change into the variant `key` once it arrives.
+local function await(model: Model, key: string, drop: number)
+	local worn = {}
+	for _, child in model:GetChildren() do
+		if child ~= model.PrimaryPart then
+			table.insert(worn, child)
+		end
+	end
+	waiting[model] = { key = key, parts = worn, drop = drop }
+	model.Destroying:Once(function()
+		waiting[model] = nil
+	end)
 end
 
 -- A new drawing of the beast `spec` says, without a parent and pivoted at the middle of its body:
@@ -142,26 +103,23 @@ end
 -- from the start; without one it stays in its sleeping pose, or is its sleeping body and nothing
 -- else. `bodyHeight` is how tall the server's body of the beast is, when there is one.
 function CreatureDrawings.build(spec: ClientContext.DrawingSpec, bodyHeight: number?): Model?
-	local made, creature = CreatureTemplates.of(spec.species or "")
-	if made == nil or creature == nil then
+	local source = CreatureVariants.of(spec.species or "", spec.mutation)
+	if source == nil then
 		return nil
 	end
-	local model, clip = emptyDrawing(spec.name), spec.clip
+	local model = CreatureAssembly.empty(spec.name)
 	-- The ground is under the middle of the body, which is as many times bigger as the drawing.
 	local scale = CreatureLevels.scaleOf(spec.size)
 	local drop = (if bodyHeight then bodyHeight / scale else CreatureView.BodyHeight) / 2
-	if clip == nil and creature.Asleep then
-		CreatureSleeper.build(model, creature, made, originOf(model:GetPivot(), drop))
-	else
-		local source = { creature = creature, made = made }
-		local drawing = drawingOf(model, source, clip or SLEEP, drop)
-		CreatureLevels.show(drawing)
-		if clip then
-			drawings[model] = drawing
-			model.Destroying:Once(function()
-				drawings[model] = nil
-			end)
-		end
+	local drawing = CreatureAssembly.fill(model, source, spec.clip, drop)
+	if drawing then
+		drawings[model] = drawing
+		model.Destroying:Once(function()
+			drawings[model] = nil
+		end)
+	end
+	if source.awaits then
+		await(model, source.awaits, drop)
 	end
 	CreatureLevels.finish(model, spec.size)
 	return model

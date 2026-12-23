@@ -116,6 +116,26 @@ function CreatureTemplates.configure(given: Deps)
 	deps = given
 end
 
+-- Tells the client's log, when there is one, that something is not drawn as it should.
+function CreatureTemplates.warn(message: string)
+	if deps.warn then
+		deps.warn(message)
+	end
+end
+
+-- The templates of `creature`, or what is wrong with its data or its meshes. It yields.
+function CreatureTemplates.make(creature: Creature): (Templates?, string?)
+	local problem = CreaturePose.problem(creature)
+	if problem then
+		return nil, problem
+	end
+	local ok, made: any = pcall(templatesOf, creature)
+	if ok then
+		return made, nil
+	end
+	return nil, tostring(made)
+end
+
 -- Makes the templates of every creature, each in its own thread because making a mesh part
 -- yields, and calls `ready` with a species once it can be drawn. A species whose mesh fails is
 -- left to its blocks.
@@ -125,17 +145,12 @@ function CreatureTemplates.load(ready: (species: string) -> ())
 	end
 	for species, creature in deps.creatures do
 		task.spawn(function()
-			local problem = CreaturePose.problem(creature)
-			local ok, made = false, nil :: any
-			if problem == nil then
-				ok, made = pcall(templatesOf, creature)
-				problem = if ok then nil else tostring(made)
-			end
-			if ok then
+			local made, problem = CreatureTemplates.make(creature)
+			if made then
 				templates[species] = made
 				ready(species)
-			elseif deps.warn then
-				deps.warn(`CreatureDrawings: {species} keeps its blocks: {problem}`)
+			else
+				CreatureTemplates.warn(`CreatureDrawings: {species} keeps its blocks: {problem}`)
 			end
 		end)
 	end

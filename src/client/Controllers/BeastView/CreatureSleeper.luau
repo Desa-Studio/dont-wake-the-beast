@@ -14,6 +14,8 @@ local CreatureTemplates = require(script.Parent.CreatureTemplates)
 export type Sleeper = {
 	asleep: BasePart?,
 	asleepGlow: BasePart?,
+	-- The mesh of a body that is painted: it takes a scale, and not the size of its part.
+	asleepCoat: SpecialMesh?,
 	clip: string,
 	seconds: number,
 	-- How many times its size at rest the drawing is.
@@ -76,9 +78,13 @@ function CreatureSleeper.breathe(
 	local height = restHeight * growth.Y
 	if isDue(sleeper, height, restHeight, origin) then
 		sleeper.writtenHeight, sleeper.writtenOrigin = height, origin
-		local body, glow = sleeper.asleep, sleeper.asleepGlow
+		local body, glow, coat = sleeper.asleep, sleeper.asleepGlow, sleeper.asleepCoat
 		if body then
-			body.Size = lying.Size * growth * scale
+			if coat then
+				coat.Scale = growth * scale
+			else
+				body.Size = lying.Size * growth * scale
+			end
 			local at = CreaturePose.grown(lying, lying.Offset, growth) * scale
 			send(body, origin * CFrame.new(at))
 		end

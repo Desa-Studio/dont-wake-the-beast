@@ -8,6 +8,8 @@ from gen import luau, mesh, pipeline
 
 from .helpers import ASLEEP, VALID, fake_reduce, glowing, quadruped
 
+SHADOWED = glowing("glow_level = 0.5", ASLEEP) + "\n[mutation.Shadow]\n"
+
 
 def assets_of(built) -> dict:
     meshes = {piece.name: f"rbxassetid://{100 + index}" for index, piece in enumerate(built.pieces)}
@@ -237,6 +239,55 @@ class Sleeping(unittest.TestCase):
         for left in ("Asleep", "BREATHS", "Breath", "SleepBody", "SleepGlow"):
             self.assertNotIn(left, text)
         self.assertTrue(text.endswith("\tPieces = PIECES,\n\tClips = CLIPS,\n})\n\nreturn TestBeast\n"))
+
+
+class Variants(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.built = pipeline.build(quadruped(SHADOWED))
+        cls.shadow = pipeline.variants(cls.built.fiche, cls.built)["Shadow"]
+        ids = {name: f"rbxassetid://7{at}" for at, name in enumerate(assets_of(cls.shadow)["meshes"])}
+        # A box nothing of the base has.
+        cls.made = replace(fake_reduce(cls.shadow), far_stand=triangle((-2, 0, 0), (2, 0, 0), (0, 3, 1)))
+        cls.one = {"Shadow": (cls.shadow, cls.made, {"meshes": ids})}
+        cls.text = luau.data_module(cls.built, fake_reduce(cls.built), assets_of(cls.built), cls.one)
+
+    def test_the_module_lists_its_variants(self):
+        at = self.text.index("local SHADOW: Creature.Variant = table.freeze({")
+        said = self.text[at : self.text.index("\n})", at)]
+        # Every field of the type `Creature.Variant`, and no other: bones and clips are the base's.
+        fields = ["Pieces", "FarSleepMeshId", "FarSleepOffset", "FarSleepSize"]
+        fields += ["FarStandMeshId", "FarStandOffset", "FarStandSize", "Asleep"]
+        self.assertEqual(re.findall(r"^\t(\w+) = ", said, re.MULTILINE), fields)
+        self.assertIn("\tFarStandOffset = Vector3.new(0, 1.5, 0.5),\n\tFarStandSize = Vector3.new(4, 3, 1),", said)
+        self.assertNotIn("rbxassetid://1", said)
+        self.assertIn("\tShadow = SHADOW,\n}\ntable.freeze(VARIANTS)\n", self.text)
+        self.assertIn("\tVariants = VARIANTS,\n})\n\nreturn TestBeast\n", self.text)
+
+    def test_a_variant_glows_as_its_own_fiche_says(self):
+        level = luau.number(self.shadow.fiche.glow_level["Spark"], 2)
+        self.assertNotEqual(level, "0.5")
+        pieces = self.text[self.text.index("local SHADOW_PIECES") : self.text.index("table.freeze(SHADOW_PIECES)")]
+        self.assertRegex(pieces, rf'Name = "Spark", MeshId = "rbxassetid://7\d+", .*GlowLevel = {re.escape(level)} ')
+        self.assertEqual(pieces.count("Name = "), len(self.built.pieces))
+
+    def test_its_pieces_take_one_line_each_out_of_the_formatters_reach(self):
+        self.assertIn("-- stylua: ignore start\nlocal SHADOW_PIECES", self.text)
+
+    def test_the_rest_of_the_module_is_the_one_without_variants(self):
+        plain = module_of(self.built)
+        self.assertEqual(plain, luau.data_module(self.built, fake_reduce(self.built), assets_of(self.built), {}))
+        self.assertNotIn("ariant", plain)
+        start, end = self.text.index("-- stylua: ignore start\nlocal SHADOW_PIECES"), self.text.index("local TestBeast:")
+        self.assertEqual((self.text[:start] + self.text[end:]).replace("\tVariants = VARIANTS,\n", ""), plain)
+
+    def test_a_variant_without_its_meshes_is_named(self):
+        for name in ("Head", "FarStand", "SleepBody"):
+            assets = {"meshes": {key: i for key, i in self.one["Shadow"][2]["meshes"].items() if key != name}}
+            with self.assertRaises(KeyError) as raised:
+                luau.data_module(self.built, fake_reduce(self.built), assets_of(self.built),
+                                 {"Shadow": (self.shadow, self.made, assets)})  # fmt: skip
+            self.assertIn(f"Shadow {name}", str(raised.exception))
 
 
 if __name__ == "__main__":

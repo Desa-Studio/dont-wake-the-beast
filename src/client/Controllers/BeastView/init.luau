@@ -86,20 +86,21 @@ local function watchEscape(entry: Entry, state: Beast.State?)
 	end
 end
 
--- Whether a beast of `species` is drawn as its creature now: when that has a model of its own, whose
--- meshes are there, and the beast no `mutation`, which is drawn on the blocks until spec 002 draws it
--- on creatures.
-function BeastView.isCreature(species: string?, mutation: string?): boolean
-	return mutation == nil and CreatureDrawings.has(species)
+-- Whether a beast of `species` is drawn as its creature now, with or without a mutation: when that has
+-- a model of its own whose meshes are there.
+BeastView.isCreature = CreatureDrawings.has
+
+-- A drawing of the beast `spec` says: as the creature of its species, in its mutation, or as its
+-- blocks. Over a `body` it stands on that body's ground.
+local function build(spec: DrawingSpec, body: BasePart?): Model
+	local creature = CreatureDrawings.build(spec, if body then body.Size.Y else nil)
+	return creature or BeastBlocks.build(spec)
 end
 
--- A drawing of the beast `spec` says: as its creature or as its blocks. Over a `body` it stands on
--- that body's ground.
-local function build(spec: DrawingSpec, body: BasePart?): Model
-	local creature = if BeastView.isCreature(spec.species, spec.mutation)
-		then CreatureDrawings.build(spec, if body then body.Size.Y else nil)
-		else nil
-	return creature or BeastBlocks.build(spec)
+-- Measures how far over its pivot the drawing of `entry` reaches, upright as it was built.
+local function measure(entry: Entry, drawing: Model)
+	local middle, size = drawing:GetBoundingBox()
+	entry.top = middle.Y + size.Y / 2 - drawing:GetPivot().Y
 end
 
 -- A new drawing of the beast `spec` says, without a parent: the caller owns it and destroys it.
@@ -131,8 +132,7 @@ local function refresh(entry: Entry)
 		if entry.drawing == nil then
 			-- It comes asleep: one that is awake already wakes up first.
 			local made = build(Queries.specOf(model, "Sleep"), body)
-			local middle, size = made:GetBoundingBox()
-			entry.top = middle.Y + size.Y / 2 - made:GetPivot().Y
+			measure(entry, made)
 			made:PivotTo(body.CFrame)
 			made.Parent = root
 			entry.drawing = made
@@ -223,10 +223,18 @@ end
 -- Draws again the beasts of `species`, whose creature can be drawn from now on.
 local function redraw(species: string)
 	for model, entry in entries do
-		-- A beast with a mutation keeps the blocks it already wears.
-		if Queries.textOf(model, "Mutation") == nil and Queries.speciesOf(model) == species then
+		if Queries.speciesOf(model) == species then
 			dropDrawing(entry)
 			refresh(entry)
+		end
+	end
+end
+
+-- Measures again the beast whose `drawing` has just changed into its mutation.
+local function onDressed(drawing: Model)
+	for _, entry in entries do
+		if entry.drawing == drawing then
+			measure(entry, drawing)
 		end
 	end
 end
@@ -246,7 +254,7 @@ function BeastView.start()
 		track(instance)
 	end
 	-- Making the parts of a creature takes a moment: its species wears blocks until then.
-	CreatureDrawings.load(redraw)
+	CreatureDrawings.load(redraw, onDressed)
 	local frame = ctx.deps.frame
 	if frame then
 		connections:Connect(frame, step)

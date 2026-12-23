@@ -64,8 +64,11 @@ describe("BeastView while a creature cannot be drawn", function()
 			return part
 		end
 		ClientHarness.boot(late)
+		local mutated = ClientHarness.beast(late, "Sleeping", Vector3.new(14, 0, 0))
+		mutated:SetAttribute("Mutation", "Golden")
 		local model = sleeping()
 		expect(drawingOf(model):FindFirstChild("FarSleep")).toBeNil()
+		expect(drawingOf(mutated):FindFirstChild("MutationBand")).never.toBeNil()
 		arrived = true
 		-- The meshes arrive in their own threads: wait for the creature, not for a while.
 		local deadline = os.clock() + 2
@@ -75,5 +78,8 @@ describe("BeastView while a creature cannot be drawn", function()
 		local drawing = drawingOf(model)
 		expect(drawing:FindFirstChild("FarSleep")).never.toBeNil()
 		expect(drawing:FindFirstChild("Nose")).toBeNil()
+		-- One with a mutation leaves its blocks as well.
+		expect(drawingOf(mutated):FindFirstChild("FarSleep")).never.toBeNil()
+		expect(drawingOf(mutated):FindFirstChild("MutationBand")).toBeNil()
 	end)
 end)

@@ -107,7 +107,10 @@ criatura:
 3. Con su sí, y con la criatura ya aprobada: `py -m gen approve <id> --mutations`. Guarda las mallas en
    `creatures/approved/<id>/mutations/`. Aprobar otra vez la criatura no borra esa carpeta, pero si su
    ficha cambió hay que pintar y aprobar también las mutaciones.
-4. `py -m gen export <id> --mutations`: un `.glb` por mutación. `luau` todavía no las escribe.
+4. `py -m gen export <id> --mutations`: un `.glb` por mutación. Se suben como la criatura, y sus
+   identificadores van en `variants`, en el mismo `assets.json` («Subir una criatura a Roblox»).
+5. `py -m gen luau <id>` y `lune run tools/check`. Mientras una mutación no esté subida, el juego pinta
+   entera a la criatura de su color.
 
 Si la ficha cambió desde que se pintó, `approve`, `export` y `luau` se niegan: vuelve a `preview`
 y a la puerta. `luau` se niega también si a `assets.json` le falta `identity` o `reduced`, o si

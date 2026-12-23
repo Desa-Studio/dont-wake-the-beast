@@ -101,11 +101,12 @@ Reglas:
   un `.glb` por variante. `approve` y `luau` exigen la identidad de cada variante igual que la de
   la base.
 - En el juego: una bestia con mutación se dibuja con su variante si existe y cargó; si no, con
-  la criatura base. Deja de volver a los bloques (cambia la regla de S2).
+  la criatura base, teñida del tono de la mutación (D135). Deja de volver a los bloques (cambia la
+  regla de S2).
 - `mutations.png`: una fila por mutación, dormida y despierta en tres cuartos, con la base
   arriba para comparar.
 
-- [ ] **Paso 1: pruebas que fallan** (Python):
+- [x] **Paso 1: pruebas que fallan** (Python):
 
 ```python
 # test_fiche.py
@@ -124,7 +125,7 @@ def test_export_writes_one_file_per_variant(self):
 def test_luau_refuses_a_variant_that_changed_since_it_was_approved(self):
 ```
 
-- [ ] **Paso 2: pruebas que fallan** (Luau):
+- [x] **Paso 2: pruebas que fallan** (Luau):
 
 ```
 tests/client/Controllers/BeastView/CreatureDrawings.spec.luau
@@ -136,7 +137,7 @@ tests/client/Controllers/BeastView/Creatures.spec.luau
   "draws a beast with a mutation as its creature"      -- sustituye a «keeps the blocks of a beast with a mutation»
 ```
 
-- [ ] **Paso 3:** implementar. **Paso 4:** las dos suites y `lune run tools/check` en verde.
+- [x] **Paso 3:** implementar. **Paso 4:** las dos suites y `lune run tools/check` en verde.
 - [ ] **Paso 5:** escribir las tres mutaciones de la Snoozer en su ficha y generar
   `mutations.png`. Preparar además, en Studio, la alternativa barata de D69 (la criatura entera
   de un color con `SurfaceAppearance`) para una mutación. Enseñar las dos al usuario y esperar.
