@@ -180,11 +180,11 @@ describe("Where the cargo of a window is let go, other cases", function()
 		expect(EscapeSteps.distance(h, asleep, CartSteps.spotOf(A)) < 1).toBe(true)
 	end)
 
-	it("is where the player is when the window opened off the map", function()
-		local bounds = WorldLayout.bounds()
+	-- Loses a beast at `place`, off the map, and says where it lies once the player is back home.
+	local function lostFrom(place: Vector3)
 		local player, session = PenSteps.seeded(h, A, {})
 		local beastId = CartSteps.capture(h, session, EscapeSteps.RARE)
-		CartSteps.teleport(h, session, Vector3.new(bounds.size.x, 3, 0))
+		CartSteps.teleport(h, session, place)
 		CartSteps.untilAwake(h, session, 1)
 		EscapeSteps.settle(h)
 		expect(EscapeSteps.view(h, player) ~= nil).toBe(true)
@@ -194,5 +194,13 @@ describe("Where the cargo of a window is let go, other cases", function()
 
 		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
 		expect(EscapeSteps.distance(h, beastId, CartSteps.spotOf(A)) < NEAR).toBe(true)
+	end
+
+	it("is where the player is when the window opened off the map", function()
+		lostFrom(Vector3.new(WorldLayout.bounds().size.x, 3, 0))
+	end)
+
+	it("is where the player is when the window opened beside a strip, past its wall", function()
+		lostFrom(Vector3.new(150, 3, -200))
 	end)
 end)

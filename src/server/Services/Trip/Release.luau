@@ -50,11 +50,7 @@ end
 -- Where a beast the player of `session` lets go lands: at `place` if that is on the map, at the
 -- player, where the player was last seen, or where the beast was.
 local function dropPoint(session: Session, beastId: string, place: Vector3?): Vector3
-	local bounds = ground.bounds
-	if
-		place
-		and WorldLayout.inRectangle({ x = place.X, z = place.Z }, bounds.center, bounds.size)
-	then
+	if place and WorldLayout.isInside({ x = place.X, z = place.Z }) then
 		return place
 	end
 	local position = ctx.Movement.positionOf(session) or lastSeen[session]

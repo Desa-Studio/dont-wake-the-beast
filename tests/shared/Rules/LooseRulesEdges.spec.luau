@@ -4,7 +4,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
-local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 local describe = JestGlobals.describe
@@ -51,19 +50,17 @@ describe("LooseRules where the map narrows", function()
 	end)
 
 	it("never lets out one that starts between a rock and the wall", function()
-		local starts = 0
-		for seed = 1, 20 do
-			local ground = LooseRules.ground(seed)
-			for _, rock in SpawnRules.rocks(seed, "Canyon") do
-				local side = math.sign(rock.center.x)
-				if 100 - math.abs(rock.center.x) - rock.size.x / 2 < 8 then
-					starts += 1
-					local start = { x = side * 99, z = rock.center.z }
-					expect({ start, getsOut(start, ground, 16, 40) }).toEqual({ start, false })
-				end
-			end
+		-- A rock with 5 studs to the wall: less than the room of a beast on both sides of it.
+		local rock = { center = { x = 90, z = -1000 }, size = { x = 16, z = 16 } }
+		local ground: LooseRules.Ground = {
+			bounds = WorldLayout.bounds(),
+			outside = WorldLayout.outside(),
+			rocks = { rock },
+		}
+		for x = 95, 100 do
+			local start = { x = x, z = -1000 }
+			expect({ start, getsOut(start, ground, 32, 60) }).toEqual({ start, false })
 		end
-		expect(starts > 0).toBe(true)
 	end)
 
 	it("never lands a beast outside the map", function()
