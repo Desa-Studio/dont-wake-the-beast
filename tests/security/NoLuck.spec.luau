@@ -94,6 +94,8 @@ describe("What Robux buy", function()
 	it("is the same whatever the luck: every product", function()
 		expectNoLuck(function(h, session)
 			local keys = productsInOrder()
+			-- A step the player already has, which pays coins.
+			table.insert(keys, LADDER[1])
 			for index, key in keys do
 				-- Reason: the keys of Config/Shop.Products are the ProductKey ones, as Validate checks.
 				h.marketplace:receipt(session.userId, key :: any, `r{index}`)
