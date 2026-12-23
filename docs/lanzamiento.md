@@ -69,7 +69,8 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   `src/shared/Config/Shop.luau`.
 - [ ] **Subir los 14 iconos de la tienda** (`assets/ui/icon-*.png`; R001-T083). Di en el chat «sube los iconos»; Roblox los revisa. Hasta entonces se
   dibujan letras y piezas.
-- [ ] **Pedir otra publicación en pruebas, ya con los números puestos.** Entra y abre la tienda: cada cosa debe enseñar su precio en Robux, no
+- [ ] **Pedir otra publicación en pruebas, ya con los números puestos.** Cierra antes ese lugar en Studio, como la primera vez. Después entra
+  y abre la tienda: cada cosa debe enseñar su precio en Robux, no
   `TEST`. Mientras diga `TEST`, la compra es simulada: ni cobra ni prueba nada, y el bloque 4 no vale.
 
 ## 4. Probar con personas
@@ -95,8 +96,8 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Tableta y teléfono de verdad:** al entrar, mira si el chat se abre solo y tapa botones; si tarda más de 10 s en abrirse, dilo. Repite con una
   cuenta sin chat. Con el chat abierto durante el tutorial, la frase debe pedir cerrarlo (`Close the chat, then open Upgrades!`). En la tableta, con
   el carro y dos bestias, mira que tres avisos seguidos no tapen al personaje ni las barras.
-- [ ] **Un mando de verdad**, Xbox y PlayStation. Un viaje entero, comprar una mejora, abrir la barrera de `Swamp`, reparar el carro y salvar una
-  bestia (`R1`). Empuja la palanca a medias: debes andar despacio. Con `Sprint` apretado, coge el teclado: no debe quedarse corriendo. Mira si salen los dibujos de tu mando. Con la tienda abierta, abre el menú de
+- [ ] **Un mando de verdad**, Xbox y PlayStation. Un viaje entero, comprar una mejora, abrir la barrera de `Swamp`, reparar el carro y abrir la
+  oferta de salvar una bestia (`R1`): cancela la compra, que cuesta Robux de verdad. Empuja la palanca a medias: debes andar despacio. Con `Sprint` apretado, coge el teclado: no debe quedarse corriendo. Mira si salen los dibujos de tu mando. Con la tienda abierta, abre el menú de
   Roblox y ciérralo, y después cancela una compra: `B` tiene que cerrar una sola cosa cada vez y el marco del botón elegido, volver.
 - [ ] **Cambiar de ventana en un PC.** Entra al juego en ventana, pasa a otro programa medio minuto y vuelve: el detalle (`Settings → Beast effects`
   en `Auto`) no debe quedarse bajo. Repítelo abriendo el juego y cambiando de ventana mientras carga.
