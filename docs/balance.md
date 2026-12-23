@@ -696,7 +696,8 @@ Lo que tarda cada renacimiento, mediana de 100 partidas (semillas 1 a 100, parce
 - **El 10.º dura unos 26 min más** (de 6.395 a 7.946 s de mediana), y la partida entera, unos 29 con la semilla 1. El corral tiene
   otra vez algo que mejorar: el jugador simulado sale de caza en lugar de esperar en la caminadora.
 - **Los precios tienen poco sitio.** `Frost` por 4,5 millones se compraba antes del 5.º en 29 de 102 partidas, y `Volcano` por 29,
-  antes del 7.º en 4: el jugador cruza esas monedas mientras junta las del renacimiento.
+  antes del 7.º en 4 (medido con monedas por especie casi iguales a estas): el jugador cruza esas monedas mientras junta las del
+  renacimiento.
 
 ### Los viajes con el carro lleno
 
@@ -713,7 +714,8 @@ cada minuto de viaje.
 | `Volcano` | 3 | 40.500 | 82 % | 4.852 | 3.360 | 2.472 | 2 % |
 
 **Con los carros 2, 3 y 4** (3, 4 y 5 huecos) llega siempre el carro con `Common` y un hueco libre, en los tres viajes más lentos a cada
-etapa a la que va el jugador simulado. Lleno de lo mejor, en esos mismos viajes, llega entre un 75 y un 100 %.
+etapa a la que va el jugador simulado. Lleno de lo mejor, en esos mismos viajes, llega entre un 75 y un 100 % (8 viajes por
+casilla).
 
 ### `Canyon` vuelve a ser difícil
 
