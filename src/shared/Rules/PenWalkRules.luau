@@ -93,11 +93,13 @@ end
 table.freeze(TOURS)
 
 -- Where the beast of `slot` rests at the end of its leg number `count`: a little off its spot, and
--- never nearer the fence than it may go.
+-- never nearer the fence than it may go. The beast of the slot before rests at the very same place a
+-- leg later: so one that moves up a slot when another is sold is already where its next leg ends.
 local function restOf(index: number, slot: number, count: number): Point
 	local plot = WorldLayout.plot(index)
-	local room, spot = roomOf(plot), TOURS[index][(slot + count) % SPOTS + 1]
-	local random = Random.new((count * World.PlotCount + index) * SPOTS + slot)
+	local along = slot + count
+	local room, spot = roomOf(plot), TOURS[index][along % SPOTS + 1]
+	local random = Random.new(along * World.PlotCount + index)
 	local function near(middle: number, reach: number, at: number): number
 		local off = random:NextNumber(-PenWalk.Jitter, PenWalk.Jitter)
 		return math.clamp(at + off, middle - reach, middle + reach)

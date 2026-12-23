@@ -184,11 +184,12 @@ local function orphansOf(herd: Herd, parts: { [BasePart]: boolean }): { Walker }
 	return orphans
 end
 
--- Takes out of `orphans` the first beast like that of `part`, or nil.
+-- Takes out of `orphans`, which go by slot, the first beast like that of `part` on its slot or after,
+-- or nil: a sale only moves beasts to lower slots, so one from before is the beast that was sold.
 local function adopt(herd: Herd, orphans: { Walker }, part: BasePart): Walker?
-	local key = keyOf(herd, part)
+	local key, slot = keyOf(herd, part), slotOf(part)
 	for at, walker in orphans do
-		if walker.key == key then
+		if walker.key == key and walker.slot >= slot then
 			return table.remove(orphans, at)
 		end
 	end
@@ -196,11 +197,15 @@ local function adopt(herd: Herd, orphans: { Walker }, part: BasePart): Walker?
 end
 
 -- Has the beasts that wear blocks because the meshes of their creature had not arrived wear their
--- creature once it has, right where they are.
+-- creature once it has, right where they are, and throws away the spare blocks like them.
 function Herd.refresh(herd: Herd)
 	for part, walker in herd.walkers do
 		if walker.root == nil and isCreature(herd, part) then
 			walker.drawing:Destroy()
+			for _, drawing in spares[walker.key] or {} do
+				drawing:Destroy()
+			end
+			spares[walker.key] = nil
 			walker.key, walker.hop = keyOf(herd, part), 0
 			walker.drawing = drawingFor(herd, part, walker.key, walker.walk.moving)
 			walker.root = rootOf(herd, walker.drawing)
@@ -265,11 +270,28 @@ local function halt(herd: Herd, walker: Walker)
 	end
 end
 
+-- The leg `walker` goes on with at `now`, when the one it was on, if any, is over. The slot a sale
+-- gave it starts its legs a little later than the old one did: the leg in course there is nearly over
+-- and ends where the beast came from, so it rests where it is until the next one.
+local function nextLeg(herd: Herd, walker: Walker, now: number): PenWalkRules.Leg
+	local leg, walk = PenWalkRules.leg(herd.index, walker.slot, now), walker.walk
+	if walker.leg and now - leg.startsAt > PenWalk.LegSeconds / 2 then
+		return {
+			from = leg.from,
+			to = { x = walk.x, z = walk.z },
+			facing = leg.facing,
+			startsAt = leg.startsAt,
+			walkSeconds = 0,
+		}
+	end
+	return leg
+end
+
 -- Moves `walker` on by `seconds`, up to `now`. One that rests costs nothing but the look at the clock.
 local function stroll(herd: Herd, walker: Walker, seconds: number, now: number, near: boolean)
 	local leg = walker.leg
 	if leg == nil or now >= leg.startsAt + PenWalk.LegSeconds then
-		leg = PenWalkRules.leg(herd.index, walker.slot, now)
+		leg = nextLeg(herd, walker, now)
 		walker.leg = leg
 	end
 	assert(leg, "Herd: a beast that strolls has a leg")

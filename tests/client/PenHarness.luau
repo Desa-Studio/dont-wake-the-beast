@@ -9,6 +9,7 @@ local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
 export type Attributes = { [string]: unknown }
 export type Beast = { species: string, mutation: string?, size: string? }
+export type Places = { [Model]: CFrame }
 
 type Harness = ClientHarness.Harness
 
@@ -21,6 +22,8 @@ PenHarness.Own = 8000000001
 PenHarness.Other = 8000000002
 -- When the harness's shared clock starts.
 PenHarness.Now = 1000
+-- The seconds of a frame.
+PenHarness.Frame = 1 / 60
 
 -- The stand-in of `beast` on spot `at` of plot `index`, as World/PenShow makes it.
 local function standIn(index: number, at: number, beast: Beast): Part
@@ -113,10 +116,52 @@ function PenHarness.drawingsOf(h: Harness, index: number): { Model }
 	return found
 end
 
+-- Where each beast drawing of plot 1 is now.
+function PenHarness.places(h: Harness): Places
+	local found: Places = {}
+	for _, drawing in PenHarness.drawingsOf(h, 1) do
+		found[drawing] = drawing:GetPivot()
+	end
+	return found
+end
+
+-- How far over the ground `drawing` went from `before`.
+function PenHarness.gone(drawing: Model, before: CFrame): number
+	local move = drawing:GetPivot().Position - before.Position
+	return Vector2.new(move.X, move.Z).Magnitude
+end
+
+-- How many drawings of plot 1 have moved or turned in the next frame.
+function PenHarness.moving(h: Harness): number
+	local before = PenHarness.places(h)
+	ClientHarness.advance(h, PenHarness.Frame)
+	local count = 0
+	for drawing, at in before do
+		count += if drawing:GetPivot() == at then 0 else 1
+	end
+	return count
+end
+
 -- Puts the camera `studs` from the middle of the pen of plot `index`, above it.
 function PenHarness.cameraNear(h: Harness, index: number, studs: number)
 	local pen = WorldLayout.plot(index).pen
 	h.here = Vector3.new(pen.x, studs, pen.z)
+end
+
+-- Boots the client with `beasts` in the pen of plot 1, of `owner`, and the camera `studs` over it.
+function PenHarness.open(h: Harness, owner: number, beasts: { Beast }, studs: number?): Model
+	ClientHarness.boot(h)
+	local model = PenHarness.plotWith(h, 1, PenHarness.coins(owner, 0), beasts)
+	PenHarness.cameraNear(h, 1, studs or 20)
+	ClientHarness.check(h)
+	return model
+end
+
+-- `beasts` once the one at `sold` is gone.
+function PenHarness.without(beasts: { Beast }, sold: number): { Beast }
+	local left = table.clone(beasts)
+	table.remove(left, sold)
+	return left
 end
 
 -- `count` beasts of three kinds, one after the other: a creature, blocks, and a big creature.
