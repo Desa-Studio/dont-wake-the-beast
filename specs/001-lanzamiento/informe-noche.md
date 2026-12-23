@@ -94,6 +94,10 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Fallos raros del viaje** (R001-T121): correr junto a una bestia ya la despierta siempre; si reapareces sin morir, tu carga cae donde
   estabas; andando te bajas de la caminadora; el carro no reaparece dentro de ella ni de una roca; y el fallo de un jugador ya no para
   las entregas de los demás. Puerta completa con 2.266 pruebas. Parte jugada en PC con teclado; faltan dedo, mando y dos jugadores. En revisión.
+- **Pantallas del teléfono y menú `More`** (R001-T119): en el teléfono caben seis botones sin pisar los pulgares, y `More` guarda `Biomes`,
+  `Index` y `Settings`. El botón del carro ya no estorba a la palanca y el chat no tapa nada. Una prueba nueva revisa 22 situaciones en
+  cuatro tamaños de pantalla. `Index` y `Settings` se abren vacías: su contenido va en R001-T094 y R001-T110. Puerta completa con 2.299
+  pruebas; visto en Studio en teléfono, tableta y PC simulados. En revisión.
 
 ## A medias
 
@@ -106,7 +110,6 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   el lugar de pruebas, un teléfono real y ocho jugadores.
 - **Parados al volver tú y retomados a tu petición (22 de diciembre, 19:52).** Cada uno en su carpeta `.worktrees/n-<tarea>`; entra en
   la rama cuando pasa su puerta completa, y después se revisa. Faltan:
-  - Pantallas del teléfono y menú `More` (R001-T119): dos commits (botón del carro y chat) y el resto sin commit.
   - Balance final (R001-T089): recién empezado, sin commit.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
   láminas están enviadas para que las juzgues. En el juego, una mutada ya se ve como su criatura, entera del color de la mutación
