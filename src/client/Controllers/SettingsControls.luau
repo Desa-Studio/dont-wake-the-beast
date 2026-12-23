@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Effects = require(ReplicatedStorage.Shared.Config.Effects)
 local Sync = require(ReplicatedStorage.Shared.Config.SettingsSync)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local EffectsRules = require(ReplicatedStorage.Shared.Rules.EffectsRules)
@@ -39,6 +40,8 @@ local connections = Trove.new()
 local current: Settings.Settings = table.freeze(ProfileChecks.defaultSettings())
 local loaded = false
 local auto = EffectsRules.start(nil)
+-- How long the frames still go unmeasured after the window got the focus back.
+local settling = 0
 -- What the views and the sounds were last told. The views start in High.
 local shownDetail: Creature.Detail = "High"
 -- Whether the music may play: not before the saved settings say so, or the wait is over.
@@ -67,6 +70,7 @@ local function apply()
 		shownDetail = wanted
 		ctx.BeastView.setDetail(wanted)
 		ctx.PenView.setDetail(wanted)
+		ctx.GateView.setDetail(wanted)
 		ctx.Effects.setDetail(wanted)
 	end
 end
@@ -187,6 +191,19 @@ local function onState(value: unknown)
 	changed:Fire()
 end
 
+-- Moves what Auto means on one frame of `seconds`, unless the window has no focus or has just got it
+-- back: that says nothing about the device.
+local function measure(seconds: number)
+	local isFocused = ctx.deps.isFocused
+	if isFocused and not isFocused() then
+		settling = Effects.RefocusSeconds
+	elseif settling > 0 then
+		settling -= seconds
+	else
+		auto = EffectsRules.step(auto, seconds)
+	end
+end
+
 -- The one loop of the module: what waits to be sent, the music and what Auto means.
 local function step(seconds: number)
 	debug.profilebegin(SCOPE)
@@ -195,7 +212,7 @@ local function step(seconds: number)
 		musicReady = true
 		apply()
 	end
-	auto = EffectsRules.step(auto, seconds)
+	measure(seconds)
 	if SettingsControls.detail() ~= shownDetail then
 		apply()
 		changed:Fire()

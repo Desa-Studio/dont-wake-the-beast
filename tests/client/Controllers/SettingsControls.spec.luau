@@ -296,7 +296,7 @@ end)
 
 describe("SettingsControls and the effects", function()
 	it("tells every view the detail", function()
-		local views = { ctx.BeastView, ctx.PenView, ctx.Effects } :: { any }
+		local views = { ctx.BeastView, ctx.PenView, ctx.GateView, ctx.Effects } :: { any }
 		local told = {}
 		for index, view in views do
 			told[index] = jest.spyOn(view, "setDetail")
@@ -342,5 +342,46 @@ describe("SettingsControls and the effects", function()
 		ctx = ClientHarness.boot(harness)
 
 		expect(ctx.SettingsControls.detail()).toBe("Low")
+	end)
+end)
+
+describe("SettingsControls and a window without the focus", function()
+	local focused: boolean
+
+	-- The game runs for `seconds` in frames of `frame` seconds.
+	local function run(seconds: number, frame: number)
+		for _ = 1, math.round(seconds / frame) do
+			harness.frame:Fire(frame)
+		end
+	end
+
+	beforeEach(function()
+		focused = true
+		-- Reason: only these tests need a window, so the harness has none.
+		(ctx.deps :: any).isFocused = function(): boolean
+			return focused
+		end
+		arrive(true, true, "Auto")
+		run(16, 1 / 60)
+	end)
+
+	it("measures nothing while the window is not focused", function()
+		focused = false
+		run(10, 1 / 15)
+
+		expect(settings.detail()).toBe("High")
+	end)
+
+	it("measures nothing in the first second back", function()
+		run(5, 1 / 15)
+		expect(settings.detail()).toBe("High")
+		focused = false
+		run(1, 1 / 15)
+		focused = true
+
+		run(0.9, 1 / 15)
+		expect(settings.detail()).toBe("High")
+		run(5, 1 / 15)
+		expect(settings.detail()).toBe("Low")
 	end)
 end)
