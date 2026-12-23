@@ -50,8 +50,9 @@ Cielos (lado, arriba, abajo): en `src/shared/Config/Ambience.luau`. Vistas de la
 - El tercer push falló a las 02:53: las auroras nuevas pasaban de 400 bloques; con columnas de 10 studs caben.
 - El primer push falló a la 01:40: con dos partidas de la otra sesión abiertas, las pruebas pasaron del tope de 300 s.
   Se repitió sin carga. La otra rama subió ese tope a 600 s; aquí no se ha tocado, para que lo decida el usuario.
-- La CI de GitHub falla en esta rama y en `noche-2026-12-22` desde antes del mapa: las pruebas devuelven a Open Cloud más
-  de los 4 MB que admite (170 MB en `7974aa2`), así que allí no se llega a ver ningún resultado. En local pasan todas.
+- **La CI de GitHub falla en esta rama** aunque en local pasa todo: las pruebas devuelven a Open Cloud 170 MB y el máximo
+  son 4, así que allí no se ve ningún resultado. Causa sin encontrar. En `noche-2026-12-22` la CI ya fallaba antes por
+  otro motivo: cuatro pruebas de `Carry/Arms.spec`.
 - Sin probar: un teléfono real y varios jugadores a la vez.
 - Unir esta rama con `noche-2026-12-22` da choques en `docs/balance.md`, `tests/balance/Hauls.spec.luau`,
   `src/shared/Types/ClientContext.luau` y `tests/client/ClientHarness.luau`. Al unir, `SettingsControls` tiene que
