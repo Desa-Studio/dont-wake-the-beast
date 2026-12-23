@@ -1,6 +1,9 @@
 --!strict
 -- The wallet rule (invariant 3 of the spec): on the server only Services/Wallet writes the coins of a
--- player, so no balance changes without its check and its event.
+-- player, so no balance changes without its check and its event. It reads tokens, not types, so it does
+-- not see: a field that is not the last of an assignment to several (`a.coins, b = 1, 2`); a name kept
+-- in a variable (`profile[key] = 0`) or passed to a function (`rawset`); a whole profile put in the
+-- place of another; and anything in src/shared, whose rules write the profile a service hands them.
 local Checks = require("./Checks")
 local Files = require("./Files")
 local Lexer = require("./Lexer")
@@ -35,9 +38,12 @@ local function fieldEnd(tokens: { Token }, index: number): number?
 	return nil
 end
 
--- Whether an assignment starts at `index`, compound or not.
+-- Whether an assignment starts at `index`, compound or not. The lexer gives `//` as two tokens.
 local function assigns(tokens: { Token }, index: number): boolean
-	local first = if OPERATORS[textAt(tokens, index)] then index + 1 else index
+	local first = index
+	while OPERATORS[textAt(tokens, first)] do
+		first += 1
+	end
 	return textAt(tokens, first) == "=" and textAt(tokens, first + 1) ~= "="
 end
 

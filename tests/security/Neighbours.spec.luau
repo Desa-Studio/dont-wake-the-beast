@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
 local GoodRequests = require(ReplicatedStorage.Tests.security.GoodRequests)
 local Scene = require(ReplicatedStorage.Tests.security.Scene)
 local Snapshot = require(ReplicatedStorage.Tests.security.Snapshot)
@@ -42,8 +43,20 @@ local function expectUntouched(scene: Scene.Scene, name: string, args: Scene.Arg
 	end
 end
 
+-- Every action a player can ask for but Ping, which does nothing.
+local ALL: { [string]: Scene.Setup } = table.clone(GoodRequests.byAction)
+for name, setup in GoodRequests.repeatable do
+	ALL[name] = setup
+end
+
 describe("What a player does", function()
-	for name, setup in GoodRequests.byAction do
+	it("is tried with every action", function()
+		for name in Actions do
+			expect({ name, ALL[name] ~= nil }).toEqual({ name, name ~= "Ping" })
+		end
+	end)
+
+	for name, setup in ALL do
 		it(`{name} leaves the trip of a neighbour as it was`, function()
 			local scene = Scene.enter(h, setup)
 			local args = setup.arrange(scene)

@@ -12,6 +12,7 @@ test("a service that writes coins is reported, however it writes them", function
 			"profile.coins = 0\n",
 			"profile.coins += price\n",
 			"session.profile.coins -= price\n",
+			"profile.coins //= 2\n",
 			'profile["coins"] = 0\n',
 		}
 	do
