@@ -7,6 +7,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -62,8 +63,9 @@ local function mount(size: Vector2): Frame
 	local offer = require(UI.Hud.SecondChanceButton).build(layer, ctx)
 	local hint = require(UI.Hud.TutorialHint).build(layer, ctx)
 	local calm = require(UI.Hud.CalmButton).build(layer, ctx)
+	local barrier = require(UI.Hud.BarrierHint).build(layer, ctx)
 	toasts = require(UI.Hud.TopToasts).build(layer, layer, ctx)
-	built = { offer, hint, calm, toasts }
+	built = { offer, hint, calm, barrier, toasts }
 	task.wait()
 	return layer
 end
@@ -176,31 +178,45 @@ describe("TopToasts with an offer", function()
 	end)
 end)
 
-describe("TopToasts with cargo", function()
-	it("never covers a Sleep bar, the cage, a broken cart nor a button, at any size", function()
-		local wrong = {}
-		-- With a Calm in progress its button has a bar over it.
-		ShopSteps.pushRaw(harness, { calm = { endsAt = 1002 }, calmCharges = 2 })
-		for _, beasts in { 0, 1, 2, 6 } do
-			ShopSteps.carry(harness, beasts)
-			for _, sizes in { PHONES, BIGGER } do
-				for _, size in sizes do
-					local layer = mount(size)
-					table.insert(built, require(UI.Hud.SleepBar).build(layer, ctx))
-					table.insert(built, require(UI.Hud.CartHud).build(layer, ctx))
-					table.insert(built, require(UI.Hud.PanelButtons).build(layer, ctx))
-					table.insert(built, require(UI.Hud.CaptureButton).build(layer, ctx))
-					say(3)
-					for _, piece in targetsOf(layer) do
-						if touches(piece) then
-							table.insert(wrong, `{size} {beasts} {piece:GetFullName()}`)
-						end
-					end
+-- What the toasts cover of the bars and buttons of a HUD of each of `sizes`, with each of `loads` beasts.
+local function coveredOn(sizes: { Vector2 }, loads: { number }): string
+	local wrong = {}
+	for _, beasts in loads do
+		ShopSteps.carry(harness, beasts)
+		for _, size in sizes do
+			local layer = mount(size)
+			table.insert(built, require(UI.Hud.SleepBar).build(layer, ctx))
+			table.insert(built, require(UI.Hud.CartHud).build(layer, ctx))
+			table.insert(built, require(UI.Hud.PanelButtons).build(layer, ctx))
+			table.insert(built, require(UI.Hud.CaptureButton).build(layer, ctx))
+			say(3)
+			for _, piece in targetsOf(layer) do
+				if touches(piece) then
+					table.insert(wrong, `{size} {beasts} {piece:GetFullName()}`)
 				end
 			end
 		end
+	end
+	return table.concat(wrong, " | ")
+end
 
-		expect(table.concat(wrong, " | ")).toBe("")
+describe("TopToasts with cargo", function()
+	it("never covers a Sleep bar, the cage, a broken cart nor a button, at any size", function()
+		-- At home the button of the cart shows, and with a Calm in progress its button has a bar.
+		harness.ownPosition = Steps.home
+		ShopSteps.pushRaw(harness, { plot = 1, calm = { endsAt = 1002 }, calmCharges = 2 })
+
+		expect(coveredOn(PHONES, { 0, 1, 2, 6 })).toBe("")
+		expect(shows(assert(stage:FindFirstChild("CartButton", true), "no cart button"))).toBe(true)
+		expect(coveredOn(BIGGER, { 0, 1, 2, 6 })).toBe("")
+	end, 60000)
+
+	it("never covers the hint of a barrier on a phone", function()
+		harness.ownPosition = Steps.barrier
+		ShopSteps.pushRaw(harness, { plot = 1, biomes = { "Meadow" }, calmCharges = 2 })
+
+		expect(coveredOn(PHONES, { 1, 2, 6 })).toBe("")
+		expect(shows(assert(stage:FindFirstChild("HintButton", true), "no hint"))).toBe(true)
 	end, 60000)
 
 	it("keeps the last message where a phone has room for one", function()
