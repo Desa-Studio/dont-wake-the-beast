@@ -20,7 +20,7 @@ type Session = Context.Session
 local SPECIES = "meadow_common"
 -- Where the test beasts sleep, far from every plot.
 local MEADOW = Vector3.new(0, 3, -200)
--- The delivery check runs five times per second.
+-- Long enough for a check of the trip.
 local CHECK_SECONDS = 0.2
 
 local h: ServerHarness.Harness

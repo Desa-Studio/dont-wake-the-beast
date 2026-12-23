@@ -105,6 +105,19 @@ describe("Carry without the answer to a capture", function()
 			expect(names).toEqual({ "CaptureStart", "CaptureFinish", "CaptureStart" })
 		end
 	)
+
+	it("does not ask again for a hold the server called too short too late", function()
+		capture(Result.fail("too_soon"))
+		ClientHarness.advance(harness, 8)
+
+		release()
+		ClientHarness.advance(harness, TripConfig.CaptureRetrySeconds)
+
+		expect(refused).toEqual({})
+		expect(ClientHarness.sentNames(harness)).toEqual({ "CaptureStart", "CaptureFinish" })
+		ctx.Carry.beginCapture()
+		expect(#harness.sent).toBe(3)
+	end)
 end)
 
 describe("Carry of a beast whose answer is late", function()

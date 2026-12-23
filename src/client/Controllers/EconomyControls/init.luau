@@ -52,6 +52,8 @@ local uncollected: Economy.Uncollected? = nil
 local levels: Economy.UpgradeLevels =
 	{ Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
 local fullPen: PenEntry? = nil
+-- How many times a beast was seen to leave the pen, or to stop waiting for room in it.
+local departures = 0
 local offlineEarned = 0
 -- What the player asked for: "sell", "resolve" and "buy:<upgrade>".
 local requests: Requests.Requests
@@ -77,6 +79,9 @@ local function onPen(value: unknown)
 	if entries == nil then
 		Log.warn(SCOPE, "ignored a pen state that is not a list of entries")
 		return
+	end
+	if #entries < #pen then
+		departures += 1
 	end
 	pen = entries
 	loaded.pen = value ~= nil
@@ -120,6 +125,9 @@ local function onFullPen(value: unknown)
 		Log.warn(SCOPE, "ignored a fullPen state that is not an entry")
 		return
 	end
+	if fullPen and entry == nil then
+		departures += 1
+	end
 	fullPen = entry
 	fullPenChanged:Fire(entry)
 end
@@ -157,8 +165,9 @@ local function saleOf(action: string, index: number, entry: PenEntry): Requests.
 			mutation = entry.mutation,
 			size = entry.size,
 		},
-		-- With one beast less, the twin that took the place of the one sold is another sale.
-		about = `{#pen}:{index}:{entry.species}:{entry.mutation or ""}:{entry.size or ""}`,
+		-- Once a beast has left, the twin that took the place of the one sold is another sale. One that
+		-- came in says nothing of the sale: it may still be on its way.
+		about = `{departures}:{index}:{entry.species}:{entry.mutation or ""}:{entry.size or ""}`,
 	}
 end
 

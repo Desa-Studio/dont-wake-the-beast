@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local Failure = require(ReplicatedStorage.Shared.Infra.Failure)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
@@ -34,7 +35,7 @@ type Signal<T...> = Packages.Signal<T...>
 
 local SCOPE = "Trip"
 -- How often the server looks at the bars and at who walked into a delivery zone.
-local CHECK_SECONDS = 0.2
+local CHECK_SECONDS = MovementConfig.ZoneCheckSeconds
 
 local beastLoaded: Signal<Session, string> = Signal.new()
 local beastDelivered: Signal<Session, string> = Signal.new()

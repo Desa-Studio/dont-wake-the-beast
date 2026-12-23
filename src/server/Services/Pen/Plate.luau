@@ -1,5 +1,5 @@
 --!strict
--- Plate: the one loop of Pen. Every Config/Movement.CheckSeconds it looks where the server has
+-- Plate: the one loop of Pen. Every Config/Movement.ZoneCheckSeconds it looks where the server has
 -- each player: whoever stands on the collect plate of their own plot collects (decision D62), the
 -- cycle they step on it and then at most every CollectEverySeconds while they stay. Whoever has the
 -- Auto Collect pass also collects every AutoCollectSeconds wherever they are. The same loop
@@ -84,7 +84,7 @@ end
 
 local function check()
 	local now = ctx.deps.clock()
-	if now - lastCheck < MovementConfig.CheckSeconds then
+	if now - lastCheck < MovementConfig.ZoneCheckSeconds then
 		return
 	end
 	lastCheck = now

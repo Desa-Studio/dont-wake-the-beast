@@ -76,6 +76,7 @@ del 2026-12-11.
   fotograma sí y otro no. Precisa D99 y D104.
 - **D129** la escribe R001-T122 (2026-12-23), provisional: tienda, colección y ajustes con los estados de D126, y un guardado que falla
   no hace fallar lo que ya se hizo.
+- **D136** la escribe R001-T097 (2026-12-23), provisional: tres rarezas del viaje que se quedan. Salta D130 a D135, que son de la spec 002.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -911,7 +912,8 @@ Decisión de constructor del plan del sprint 3 ([plan-s3.md](plan-s3.md#conflict
 - **Problema:** las fichas de R001-T035 y R001-T037 declaraban una acción `CollectCoins` que el
   cliente pediría al pisar la placa. La spec dice «las cobra pasando por una placa», y la
   integración continua no tiene física: un `Touched` del cliente no se puede probar allí.
-- **Regla:** no hay acción de cobro. `Pen` mira, cada `Config.Movement.CheckSeconds` (0,2 s), la
+- **Regla:** no hay acción de cobro. `Pen` mira, cada `Config.Movement.ZoneCheckSeconds` (0,1 s; eran 0,2 hasta R001-T097: a
+  `Speed` alto se cruzaban los 6 studs entre dos miradas, y tampoco se entregaba), la
   posición que el servidor tiene de cada jugador; quien está sobre la placa de su propia parcela
   (`World.isOnCollectPlate`) cobra la parte entera de lo acumulado por `Wallet.change`, y la
   fracción se queda en el corral. La placa de otra parcela no cobra nada.
@@ -1629,7 +1631,8 @@ Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de construc
   bestias, como dice D29 de la 002.
 - **Regla:** `Auto` empieza en `Low` si la calidad guardada del aparato es de 1 a 3, y si no en `High`. Baja a
   `Low` tras 5 s seguidos por debajo de 28 fotogramas por segundo, sin contar los 15 primeros ni un tirón
-  suelto, y no vuelve a subir hasta la próxima sesión.
+  suelto, y no vuelve a subir hasta la próxima sesión. Lo medido con la ventana sin foco desde el arranque no cuenta: si lo
+  primero que dice Roblox del foco es que ha llegado, `Auto` empieza otra vez (R001-T097).
 - **Motivo:** Roblox no dice a un script el nivel automático en curso, así que se mide. Subir y bajar solo se
   vería como un fallo.
 - **Coste si es un error:** cinco números en `Config.Effects`.
@@ -2090,12 +2093,13 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
 - **Motivo:** un mensaje perdido dejaba el botón apagado hasta salir del juego, y reintentar con otro `opId` podía comprar dos niveles.
 - **Regla:** si el servidor rechaza una repetición, sale una vez más con otro `opId`: puede ser el rechazo de antes de tener las monedas.
   No, si pudo quedar a medias (`server_error`, `in_progress`, `rate_limited`, `not_ready`) ni pasados los 8 s.
-- **Coste asumido:** la venta cuenta también cuántas bestias hay en el corral. Si la primera llegó y el corral aún no se ha actualizado, volver a
-  pulsar no vende otra. Si el corral cambia de tamaño por otra causa mientras la primera sigue en camino, y una bestia igual ocupa su sitio,
-  podrían venderse las dos.
+- **Regla (R001-T097):** la venta cuenta también cuántas veces se ha ido una bestia: el corral se achica, o la que esperaba sitio deja de
+  esperar. Que llegue otra no cuenta: la primera venta puede seguir en camino, y contarla vendería las dos.
+- **Coste asumido:** si la primera llegó y el corral aún no se ha actualizado, volver a pulsar no vende otra. Lo mismo si una venta y una
+  entrega llegan en el mismo mensaje y una bestia igual ocupa el sitio: la primera pulsación no hace nada, la siguiente sí.
 - **Regla:** el corral vacío ofrece `Let's go!`: cierra el panel y la flecha del tutorial lleva 30 s a la bestia dormida más cercana de un bioma
   abierto; si no se ve ninguna, a la entrada del primero. Se va antes si el jugador coge una bestia o entrena. Durante el tutorial manda su flecha.
-- **Coste si es un error:** la flecha, `leadToBeast` en `TutorialView`; la espera, `ANSWER_SECONDS` en `Infra/Requests`; la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
+- **Coste si es un error:** la flecha, `leadToBeast` en `TutorialView`; la espera, `AnswerSeconds` en `Infra/Requests`; la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
   a `Format` por texto; el botón rojo, `LOOKS` y `buy.setDisabled` en `UpgradeRow`. Ningún dato guardado.
 
 ## D127 · Las barras mandan; lo demás se aparta o espera
@@ -2176,7 +2180,8 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tr
   la misma petición para el servidor, que lo paga una vez; repetir una compra pide otra ventana de Roblox, que siempre pregunta.
 - **Regla:** un rechazo que llega tarde no dice nada. Un premio pagado sí, una sola vez, y lo comprado también: llega por su propio aviso.
 - **Motivo:** lo que se cobró no se puede dar por fallido.
-- **Regla:** un ajuste sin respuesta en 8 s se vuelve a enviar, con el valor de ese momento, hasta tres veces.
+- **Regla:** un ajuste sin respuesta en 8 s se vuelve a enviar, con el valor de ese momento: tres envíos en total. Si queda
+  algo sin enviar cuando el servidor vuelve a contestar bien, sale a los 2 s (R001-T097).
 - **Motivo:** se quedaba sin guardar, y al volver a entrar aparecía el de antes.
 - **Regla:** si el almacén no pudo escribir un perfil, la acción que pidió el guardado sigue hecha, el fallo se cuenta una vez
   (`save_failed`) y se guarda otra vez a los 6 s de saberlo (`SaveGapSeconds`), uno solo por muchos que fallen.
@@ -2186,3 +2191,14 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tr
   pendiente y se hace, pero la compra solo se confirma cuando Roblox la vuelve a entregar.
 - **Coste si es un error:** los textos, `Copy/Panels` y `Copy/Collection`; el aviso del pase, `followPasses` en `ShopPanel`; el botón de la
   colección, `LOOKS` en `CollectionFooter`; el guardado, `onStoreError` en `Persistence`. Ningún dato guardado cambia de forma.
+
+## D136 · Tres rarezas del viaje que se quedan
+
+**Provisional**, de R001-T097 (2026-12-23). La revisión de los aplazados encontró tres comportamientos raros y se dejan como están.
+
+- **Regla:** quien muere en el barro puede andar lento hasta 0,2 s tras reaparecer, hasta la siguiente mirada de `Movement`.
+- **Regla:** el barro frena al que está sobre él, también si lo salta. Es una zona del suelo, como dice D80.
+- **Regla:** una bestia suelta sin salida se queda en su sitio, girando, hasta que se acaban sus 10 s. Si las seis caídas están tapadas por
+  rocas, cae donde se perdió y sale en línea recta hasta quedar libre. En Canyon pasa en menos de 2 de cada 100 choques (`LooseRules.spec`).
+- **Motivo:** ninguna quita ni regala nada, casi no se ven, y arreglarlas pide mirar el barro cada fotograma o buscar caminos entre rocas.
+- **Coste si es un error:** el barro, `adopt` en `Movement` y `inMud` en `Hazards`; la bestia, los dos `return from` de `LooseRules`, ya con prueba.

@@ -87,8 +87,8 @@ export type ClientDeps = {
 	read chat: ChatWindow?,
 	-- The quality level saved on this device, from 1 to 10, or nil when Roblox picks it.
 	read savedQuality: (() -> number?)?,
-	-- Whether the window of the game has the focus; without it, it always has.
-	read isFocused: (() -> boolean)?,
+	-- Whether the window of the game has the focus; nil until Roblox first tells, as on a phone.
+	read isFocused: (() -> boolean?)?,
 	-- The device the player uses now, and a signal of its changes: it returns how to stop listening.
 	read preferredInput: (() -> Enum.PreferredInput)?,
 	read onPreferredInput: ((listener: () -> ()) -> () -> ())?,

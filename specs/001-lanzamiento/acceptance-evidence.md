@@ -914,3 +914,118 @@ Los que no están ya en la última tabla de `plan-s7.md`:
 los permisos de lectura siguen sin concederse y la noche del 2026-12-22 staging estaba prohibido.
 D64, D74 y D79 tampoco se han hecho. Ninguna build con R001-T073 se publica en staging antes de ese
 paso 1, y ninguna sin R001-T081: sin ella, un campo de tienda fuera de rango entra sin queja.
+
+## Sprint 7 · Acabado y lanzamiento
+
+Evidencia de E01 a E18 (R001-T097), del 2026-12-23, sobre la rama `n-t097` (cortada de `noche-2026-12-22`), sin el usuario y sin `main`. **El
+sprint no está cerrado**: faltan las tareas del usuario (T074, T083, T086, T096, T098), staging, un teléfono y personas. Su lista está en
+[docs/lanzamiento.md](../../docs/lanzamiento.md). Todo es con el **mapa de esta rama**: si sale el de `r003-union`, hay que repetir los
+recorridos.
+
+### Cómo se jugó
+
+Copias locales en Studio, en este PC. Un guion de prueba, fuera del repositorio, pulsa las teclas, los clics y los toques y apunta la cámara; en
+las listas largas mueve la barra de desplazamiento por código. No teletransporta. Cuando una escena pedía un punto de partida (renacimientos,
+monedas, un corral lleno), se cargó un perfil preparado, y se dice. **No es una persona:** no lee, no duda y conoce el camino.
+
+- **Dos sesiones (E08, E12):** una copia local no guarda. Se leyó el perfil al acabar la primera partida y se cargó en otra, recortado a tres Common
+  y sin renacimientos para poder contar las monedas. Prueba el juego con un
+  perfil que vuelve, **no** que Roblox lo guarde.
+- **Varios jugadores (E05, E06, E07, E09):** un servidor local y dos o tres clientes (`StudioTestService`) en el mismo PC, sin personas.
+- **3G:** 150 y 180 ms de retraso, 70 y 90 de variación y 0,5 % de pérdida por sentido. **Servidor mudo:** recibe y no hace nada, o hace y no
+  contesta, o contesta a los 9,5 s.
+- **Teléfono:** el simulador de Studio, 667 × 375, con toques.
+- Las compras son las de prueba (R001-T109). Ninguna ha pasado por Roblox.
+- **Versiones:** E05 a E09, E12, el teléfono y el servidor mudo se jugaron con `30e9b24`; el resto, antes de ese arreglo (mirar las zonas cada 0,1 s), y no se
+  repitió. Las capturas de E18 y algunas de E13, E14, E16 y E17 son de la primera mitad de la tarea.
+
+### Escenarios
+
+PASA: con prueba automática y jugado. PARCIAL: lo que falta pide personas, un teléfono o un lugar publicado.
+
+| | Estado | Prueba automática | Jugado, y lo que falta |
+|---|---|---|---|
+| E01 | **PARCIAL** | `Tutorial.spec`: «brings the first beast home in under two minutes» | Perfil nuevo, PC: captura a los 15,9 s, **entrega a los 30,1 s**, fin del tutorial a los 132,8 s (`e01-tutorial-terminado`). Falta un niño, en un teléfono |
+| E02 | **PASA** | `Meters.spec`: «a new player walking home without bumps arrives with a Common asleep (E02)» | `Speed` 0, esquivando baches: llega con 74 % (`e02-common-en-casa-75`) |
+| E03 | **PASA** | `Meters.spec`: «sprinting through four potholes on the way home leaves a Common restless (E03)» | Con `Sprint` por los baches baja de 78 a 9 % y la pierde en su puerta (`e03-despierta-en-la-puerta`) |
+| E04 | **PASA** | `Calm.spec`: «Calm on a bar at 20 raises it to 55 after 2 s still, and spends one charge (E04)»; `CalmCancel.spec`: «moving before 2 s cancels Calm and keeps the charge (E04)» | Con la barra en 20, moverse al segundo la corta y siguen dos cargas; quieto, sube de unos 14 a 49 y queda una (`e04-calm-gastado`) |
+| E05 | **PASA** | `Loose.spec`: «…another player catches it with a 1.5 s hold at Sleep 50 and delivers it (E05)» | Dos clientes: `Player1` la pierde e intenta cogerla, sin éxito; `Player2` la coge a 50 y la entrega; deja de existir en el mundo. Sin personas |
+| E06 | **PASA** | `Loose.spec`: «two players finishing the same loose beast at once: one gets it, the other a refusal, and it exists once (E06)» | Dos clientes a la vez sobre la misma suelta: uno la lleva, el otro lee «Someone else caught it!» y hay una sola. Sin personas |
+| E07 | **PARCIAL** | `Escape.spec`: «a player who leaves with cargo leaves it loose and asleep, and the pen stays (E07)»; `PersistenceProfile.spec`: «a player who leaves and joins again keeps coins, upgrades and pen» | Un cliente sale con una Common y los otros dos la ven suelta. Falta volver a entrar en un servidor publicado y ver el corral |
+| E08 | **PARCIAL** | `Coins.spec`: «finds the coins of 10 minutes away with 3 Commons and collects them on the plate (E08)» | Perfil con tres Common guardado 641 s antes: «Welcome back! Your pen made 1,923 coins!» (3 por segundo) y las cobra al pisar la placa (`e08-e12-sesion-2-welcome-back`). Falta con guardado de verdad |
+| E09 | **PASA** | `tests/security/` entera; `Authority.spec`: «refuses {ataque} and changes nothing» | Dos clientes: en la caminadora del otro no sale `Train`, la tecla no hace nada y el `Speed` sigue en 0 |
+| E10 | **PARCIAL** | `Receipts.spec`: «repairs once for a receipt that arrives twice», «grants once when both copies arrive together», «grants once across two sessions» | Jugado en el sprint 6 con el recibo repetido; aquí no se repitió. Falta una compra real |
+| E11 | **PARCIAL** | — | En este PC, con ocho corrales llenos fingidos, 104 FPS en `High` y 110 en `Low` ([rendimiento.md](../../docs/rendimiento.md)). **No dice nada de un teléfono**: falta un Android de gama baja con ocho jugadores |
+| E12 | **PARCIAL** | `BuyBiome.spec`: «keeps Swamp open after leaving and joining another server (E12)» | Compra `Swamp`, captura y entrega; con ese perfil en otra partida, sigue abierto y se captura dentro (`e12-sesion-1-swamp-comprada`). Falta en dos servidores publicados |
+| E13 | **PASA** | `MovementRules.spec`: «turns a heavy beast into a lighter mark with more Speed (E13)»; `WeightIndicator.spec`: «recomputes a mark when the Speed changes (E13)» | La misma `Snorehorn` grande: `Too heavy` con `Speed` 0 y `Risky` con 228, tras 45 s de caminadora (`e13-snorehorn-grande-demasiado-pesada`, `e13-la-misma-tras-entrenar-risky`) |
+| E14 | **PASA** | `Rebirth.spec`: «rebirths in one block: the profile ends as RebirthRules.apply says (E14)»; `RebirthRules.spec`: «resets Speed, coins, coins on the pen and every upgrade but Pen (E14)» | De perfil nuevo al primer renacimiento **sin atajos, en 17 min 55 s** (1.075 s): `Speed` 0, monedas 0, solo queda `Pen` 2 (`e14-primer-renacimiento-sin-atajos`). Que siguen bestias, colección y biomas lo cubre `RebirthKeeps.spec` |
+| E15 | **PASA** | `Carts.spec`: «loses cage health while a beast is awake and drains the others 50 % faster (E15)», «a Calm on the awake beast leaves it asleep at 35 and stops the cage (E15)» | Segundo renacimiento desde su panel (perfil preparado): carro de dos huecos y su aviso. Con dos bestias, una despierta: la jaula baja de 99 a 63 en 3 s; `Calm`, y se para en 24 (`e15-una-despierta-jaula-66`, `e15-tras-calm-jaula-parada-24`) |
+| E16 | **PASA** | `Coins.spec`: «collects exactly 10,000 on the plate (E16)»; `PenView.spec`: «draws 20 coins at most and the label 10,000 for 10,000 coins (E16)» | 20 monedas dibujadas, contadas; rótulo «10,000»; saldo de 0 a 10.000 al pisar (`e16-10000-en-el-corral`, `e16-saldo-10000`) |
+| E17 | **PASA** | `Receipts.spec`: «keeps an x4 receipt pending without x2»; `Bonus.spec`: «trains four times as fast with x4» | Pulsar x4 sin x2 no hace nada, «Get x2 first»; con los dos, la caminadora pasa de 12,06 a 47,94 por segundo (`e17-x4-pide-x2`, `e17-x4-tras-x2`). Compras de prueba |
+| E18 | **PARCIAL** | `Window.spec`: «offers Second Chance and keeps the beast (E18)», «puts the beast back to sleep at 50 (E18)»; `WindowReceipts.spec`: «takes no bump, Calm, delivery or capture» | Sale la oferta al perder una `Snorehorn` y, tras la compra de prueba, vuelve a los brazos (`e18-oferta`, `e18-salvada`, con 48 % un poco después). Falta una compra real |
+
+Ninguno **FALLA**. Los mayores huecos son E11 y todo lo que guarda en Roblox.
+
+### Los ocho invariantes
+
+| | Qué lo cubre |
+|---|---|
+| 1. El servidor decide | `security/Authority.spec` («has an attack for every action», «refuses {ataque} and changes nothing») y `security/Places.spec` («stays in the arms: a position no walk explains delivers nothing») |
+| 2. Una bestia, un sitio | `Loose.spec` (la de E06 y «a capture finishing in the instant the loose beast expires leaves it in one state») y `Delivery.spec` («a delivered beast is Penned and is no longer in the cargo») |
+| 3. Monedas en un solo punto | La regla `wallet` de `tools/arch`, con sus pruebas (`WalletCases`), y `Wallet.spec` («refuses a change that would go below 0 and changes nothing») |
+| 4. Nadie estropea lo de otro | `security/Neighbours.spec` («{acción} leaves the trip of a neighbour as it was» y «…the training…»), con cada acción |
+| 5. Con perfil o fuera | `Persistence.spec` («kicks the player after three failed loads and writes nothing») y `security/Authority.spec` («refuses every action of a player whose profile is not loaded») |
+| 6. Una compra, una entrega | `Receipts.spec`, las tres de E10 |
+| 7. Sin azar en lo comprable | `security/NoLuck.spec`: el mismo resultado con tres semillas, en cada mejora, bebida, arreglo, bioma y producto |
+| 8. Misma semilla, mismo resultado | `SpawnRules.spec` («gives the same points for the same seed»), `LooseRules.spec` y `balance/Rebirths.spec`; `tools/arch` prohíbe reloj y azar propios en `Rules/` |
+
+Los de 3, 4 y 7 se escribieron en esta tarea.
+
+### Otras partidas
+
+- **Ventas seguidas con el corral lleno (30, con gemelas):** se fue siempre la bestia pulsada. En `Pen`: 16 seguidas con red normal, 6 con 3G y 6 con
+  la respuesta perdida o tardía; pulsar otra venta mientras se espera la respuesta no vende nada. En `Your pen is full!`: tres del corral con red normal y
+  la que llega, una vez, con 3G. **Sin comprobar:** el aviso con la respuesta perdida, que solo tiene prueba. Entre dos gemelas iguales no se distingue
+  cuál se va.
+- **`Swamp`, `Canyon`, `Legendary` y colección:** perfil preparado con el carro 5. Una bestia de `Swamp`, otra de `Canyon` y la Dawnmane de `Meadow`
+  (llamada con el atajo), las tres a casa; la colección de `Meadow` (completada con el atajo) paga sus 5.000 una vez (`canyon-dos-en-el-carro-5`,
+  `legendary-dawnmane-capturada`, `index-premio-cobrado`).
+- **Servidor mudo:** captura, `Calm` y el carro vuelven a servir a los 8 s, los dos primeros también con el dedo.
+- **Consola** de servidor y cliente: sin errores del juego en ninguna partida de un jugador (uno salió de una consulta de prueba mía). Studio avisa de un recurso ajeno, `203785492`. De las
+  partidas con varios clientes solo se leyó la del servidor.
+- **Capturas:** 37, miradas una a una, fuera de git, en `.superpowers/sdd/noche/capturas/t097/` del worktree `noche`. `e02-vuelta-con-rare` y
+  `e04-calm` no prueban su escenario y no se citan.
+
+### Puerta de calidad
+
+`puerta.sh`, los seis pasos de `lune run tools/check`, sobre `3503847`; después solo cambia este apartado:
+
+```text
+== format-lint: exit 0 ==
+== types: exit 0 ==
+== architecture: exit 0 ==
+arch: 791 files, 0 errors, 68 warnings
+== tool-tests: exit 0 ==
+77 passed, 0 failed
+== build: exit 0 ==
+== tests ==
+ Test Files  335 passed (335)
+      Tests  2967 passed (2967)
+gate: 6 steps passed in 296 s, queue included
+```
+
+### Defectos
+
+Arreglados en esta tarea, cada uno con su prueba, vista fallar antes:
+
+- **mayor** · a `Speed` alto se cruzaban corriendo la entrega y la placa entre dos miradas del servidor: ni entregaba ni cobraba (visto jugando: 60.000
+  monedas sin cobrar). Ahora mira cada 0,1 s (`ZoneCrossing.spec`)
+- **menor** · con la ventana sin foco al arrancar, `Auto` medía eso y podía dejar los efectos en `Low` (`SettingsControlsFocus.spec`). El arreglo no se vio
+  en Studio, solo en su prueba
+- **menor** · los aplazados del plan sobre respuestas perdidas: la bestia que ya llevas, la venta gemela y el ajuste que se rendía
+
+Aplazados:
+
+- **menor** · `BeastView` pasa de 0,3 ms con ocho corrales llenos en `High` → ya anotado en `docs/rendimiento.md`
+- **menor** · un fotograma de 143 ms abriendo paneles, una vez en cinco minutos, sin causa conocida → mirarlo al medir en el teléfono
+- **bloqueante para publicar** · los ensayos D64, D74, D79, D92 y D97 y una compra real → `docs/lanzamiento.md`, bloques 2 y 4

@@ -17,6 +17,9 @@ export type MovementConfig = {
 	read CarryPerSpeed: number,
 	-- How often the server sets the speed and watches the movement.
 	read CheckSeconds: number,
+	-- How often the server looks at who stands in a delivery zone or on a collect plate: often enough
+	-- that nobody runs across one, 6 studs deep, between two looks.
+	read ZoneCheckSeconds: number,
 	-- Studs beyond the speed that the watch lets pass in each check.
 	read MoveSlack: number,
 	-- How many warnings within MoveWarnSeconds cancel a trip.
@@ -35,6 +38,7 @@ local Movement: MovementConfig = table.freeze({
 	CarryBase = 100,
 	CarryPerSpeed = 0.1,
 	CheckSeconds = 0.2,
+	ZoneCheckSeconds = 0.1,
 	MoveSlack = 10,
 	MoveWarnings = 3,
 	MoveWarnSeconds = 10,

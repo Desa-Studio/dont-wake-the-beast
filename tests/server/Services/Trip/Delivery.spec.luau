@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -26,8 +27,8 @@ local SPECIES = "meadow_common"
 local MEADOW = Vector3.new(0, 3, -200)
 -- The height at which a beast rests on the ground.
 local MEADOW_GROUND = 1
--- The delivery check runs five times per second.
-local CHECK_SECONDS = 0.2
+-- The time between two looks at the zones.
+local CHECK_SECONDS = MovementConfig.ZoneCheckSeconds
 
 local h: ServerHarness.Harness
 local Beasts: Context.BeastsService
@@ -147,7 +148,7 @@ describe("Trip delivery aftermath", function()
 		expect(Trip.cargoOf(session)).toEqual({})
 	end)
 
-	it("does not look at the zones more than five times per second", function()
+	it("does not look at the zones before their time", function()
 		local beastId = Beasts.spawn(SPECIES, MEADOW)
 		local player, session = enter(8000000001, MEADOW + Vector3.new(2, 0, 0))
 		capture(session, beastId)
