@@ -13,6 +13,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ActionArgs = Context.ActionArgs
+type ActionResult = Context.ActionResult
 type ClientContext = ClientContext.ClientContext
 type Signal<T...> = Packages.Signal<T...>
 
@@ -22,6 +23,8 @@ local ANSWER_SECONDS = 8
 local UNDECIDED: { [string]: boolean } =
 	{ in_progress = true, rate_limited = true, not_ready = true }
 table.freeze(UNDECIDED)
+-- What comes back when the server failed on the way or the call was lost.
+local FAILED = "server_error"
 
 export type Request = {
 	read action: string,
@@ -103,7 +106,25 @@ local function opIdFor(slot: Slot, about: string?): string
 	return HttpService:GenerateGUID(false)
 end
 
--- Sends `request` in a thread of its own, unless another one with the same `key` waits.
+-- Sends `request` under `opId`, which `slot` keeps until its end is known, and yields until the answer.
+local function send(self: Requests, slot: Slot, request: Request, opId: string): ActionResult
+	slot.opId = opId
+	local result, hasAnswered = self._ctx.NetClient.send(request.action, request.args, opId)
+	local isUndecided = result.ok == false and UNDECIDED[result.code] == true
+	if hasAnswered and not isUndecided and slot.opId == opId then
+		slot.opId = nil
+	end
+	return result
+end
+
+-- Whether `result` says that nothing was done: a server that failed may have left it half done.
+local function isRefused(result: ActionResult): boolean
+	return result.ok == false and result.code ~= FAILED and not UNDECIDED[result.code]
+end
+
+-- Sends `request` in a thread of its own, unless another one with the same `key` waits. A repeat may
+-- get the refusal of its first run, from before the player had what it takes: it goes out once more, as a
+-- new request.
 function Requests.ask(self: Requests, key: string, request: Request)
 	local slot: Slot = self._slots[key] or { count = 0 }
 	self._slots[key] = slot
@@ -111,26 +132,26 @@ function Requests.ask(self: Requests, key: string, request: Request)
 		return
 	end
 	local opId = opIdFor(slot, request.about)
-	slot.opId, slot.about = opId, request.about
+	local isRepeat = opId == slot.opId
+	slot.about = request.about
 	slot.count += 1
-	slot.limit = nowOf(self) + ANSWER_SECONDS
-	local count = slot.count
+	local count, limit = slot.count, nowOf(self) + ANSWER_SECONDS
+	slot.limit = limit
 	follow(self)
 	self._changed:Fire()
 	task.spawn(function()
-		local send = self._ctx.NetClient.send
-		local result, hasAnswered = send(request.action, request.args, opId)
-		local isUndecided = result.ok == false and UNDECIDED[result.code] == true
-		if hasAnswered and not isUndecided and slot.opId == opId then
-			slot.opId = nil
+		local result = send(self, slot, request, opId)
+		-- Out of time the player presses again if they still want it, and nothing goes out on its own. The
+		-- answer may come before the frame that ends the wait.
+		local isLate = slot.count ~= count or slot.limit == nil or nowOf(self) >= limit
+		if isRepeat and isRefused(result) and not isLate then
+			result = send(self, slot, request, HttpService:GenerateGUID(false))
 		end
-		local limit = slot.limit
-		if slot.count ~= count or limit == nil then
+		if slot.count ~= count or slot.limit == nil then
 			return
 		end
 		slot.limit = nil
 		self._changed:Fire()
-		-- The answer may come before the frame that ends a request out of time.
 		if not result.ok and nowOf(self) < limit then
 			self._refused:Fire(result.code)
 		end

@@ -237,7 +237,93 @@ describe("A request that did arrive", function()
 	end)
 end)
 
+-- A server that answers `codes` in order, "ok" for a request it does and "lost" for no answer.
+local function answers(codes: { string })
+	harness.answers.BuyUpgrade = function(): unknown
+		local code = codes[#harness.sent]
+		if code == "lost" then
+			return coroutine.yield()
+		end
+		return if code == "ok" then Result.ok(1) else Result.fail(code)
+	end
+end
+
+describe("A repeat the server refuses", function()
+	-- Buys Feeder twice, the first time without an answer; returns the refusals the player hears.
+	local function buyAgain(): { string }
+		local codes = {}
+		ctx.EconomyControls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		ctx.EconomyControls.buy("Feeder")
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.EconomyControls.buy("Feeder")
+		return codes
+	end
+
+	it("goes out once more as a new one: the refusal may be the old one", function()
+		answers({ "lost", "no_coins", "ok" })
+
+		expect(buyAgain()).toEqual({})
+		expect(#harness.sent).toBe(3)
+		expect(harness.sent[2].opId).toBe(harness.sent[1].opId)
+		expect(isRepeated()).toBe(false)
+		expect(ctx.EconomyControls.isWaiting("buy:Feeder")).toBe(false)
+	end)
+
+	it("tells a second refusal instead of asking for ever", function()
+		answers({ "lost", "no_coins", "no_coins", "ok" })
+
+		expect(buyAgain()).toEqual({ "no_coins" })
+		expect(#harness.sent).toBe(3)
+	end)
+end)
+
+describe("A repeat that does not go out again", function()
+	it("is one that may be half done", function()
+		for _, code in { "server_error", "in_progress", "rate_limited", "not_ready" } do
+			table.clear(harness.sent)
+			answers({ "lost", code, "ok" })
+			ctx.EconomyControls.buy("Pen")
+			ClientHarness.advance(harness, TOO_LONG)
+			ctx.EconomyControls.buy("Pen")
+			expect(`{code} {#harness.sent}`).toBe(`{code} 2`)
+			-- The next purchase starts from a known end.
+			harness.answers.BuyUpgrade = nil
+			ctx.EconomyControls.buy("Pen")
+		end
+	end)
+
+	it("is one the player stopped waiting for", function()
+		answers({ "lost" })
+		ctx.EconomyControls.buy("Feeder")
+		ClientHarness.advance(harness, TOO_LONG)
+		local answer = Probe.holdAnswer(harness, "BuyUpgrade", "no_coins")
+		ctx.EconomyControls.buy("Feeder")
+		ClientHarness.advance(harness, TOO_LONG)
+
+		answer()
+
+		expect(#harness.sent).toBe(2)
+	end)
+end)
+
 describe("What tells a repeat", function()
+	it("sells the twin of a beast that already left the pen as a new sale", function()
+		loseAnswers("SellBeast")
+		Steps.push(harness, { pen = { COMMON, RARE, RARE } })
+
+		ctx.EconomyControls.sell(2, RARE)
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.EconomyControls.sell(2, RARE)
+		expect(isRepeated()).toBe(true)
+
+		Steps.push(harness, { pen = { COMMON, RARE } })
+		ClientHarness.advance(harness, TOO_LONG)
+		ctx.EconomyControls.sell(2, RARE)
+		expect(isRepeated()).toBe(false)
+	end)
+
 	it("sells another beast as a new sale", function()
 		loseAnswers("SellBeast")
 
