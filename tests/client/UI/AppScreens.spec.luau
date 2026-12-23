@@ -155,10 +155,13 @@ describe("App.screens of the collection and the settings", function()
 
 		expect(names[buttons + 1]).toBe("SettingsButton")
 		expect(layers.SettingsButton).toBe("hud")
-		expect(table.move(names, shop + 1, shop + 2, 1, {})).toEqual({
+		expect(table.move(names, shop + 1, shop + 4, 1, {})).toEqual({
 			"CollectionPanel",
 			"SettingsPanel",
+			"MorePanel",
+			"Toasts",
 		})
+		expect(layers.MorePanel).toBe("panel")
 		expect(layers.CollectionPanel).toBe("panel")
 		expect(layers.SettingsPanel).toBe("panel")
 	end)

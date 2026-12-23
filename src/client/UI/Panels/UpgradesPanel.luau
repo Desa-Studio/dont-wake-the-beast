@@ -104,9 +104,11 @@ local function buildInfo(
 	level.instance.Position = UDim2.fromOffset(left, PANELS.Gap + body)
 	level.instance.Size = UDim2.new(ROW.Info, -left, 0, small)
 	local effect = label(row, trove, "small", CONFIGS[name].EffectText)
+	-- As tall as the name and the level together: a long effect takes two or three lines, not tiny letters.
 	effect.instance.AnchorPoint = Vector2.new(0, 0.5)
 	effect.instance.Position = UDim2.new(ROW.Info, PANELS.Gap, 0.5, 0)
-	effect.instance.Size = UDim2.new(1 - ROW.Info, -(ROW.Button.X + 3 * PANELS.Gap), 0, small)
+	effect.instance.Size =
+		UDim2.new(1 - ROW.Info, -(ROW.Button.X + 3 * PANELS.Gap), 0, body + small)
 	return level, effect
 end
 

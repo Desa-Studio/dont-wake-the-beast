@@ -83,9 +83,12 @@ end
 
 -- How far above the bottom of `layer`, the root of the HUD, the buttons of the bottom-right
 -- corner start for the local player, clear of Roblox's jump button. Sprint and Calm stack on it.
-function CaptureButton.bottomOf(guiRoot: Instance?, layer: Instance): number
-	local clearance =
-		CaptureButton.clearance(UserInputService.PreferredInput, jumpOf(guiRoot, layer))
+function CaptureButton.bottomOf(ctx: ClientContext, layer: Instance): number
+	local deps = ctx.deps
+	local preferred = if deps.preferredInput
+		then deps.preferredInput()
+		else UserInputService.PreferredInput
+	local clearance = CaptureButton.clearance(preferred, jumpOf(deps.guiRoot, layer))
 	return if HudLayout.isCompact(layer)
 		then math.max(clearance, COMPACT.CaptureBottom)
 		else clearance
@@ -145,8 +148,7 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 		local thick = if HudLayout.isCompact(parent) then COMPACT.Bar else BAR_SIZE.Y
 		bar.instance.Size = UDim2.fromOffset(BAR_SIZE.X, thick)
 		root.Size = UDim2.fromOffset(root.Size.X.Offset, BUTTON_SIZE.Y + PLACE.Gap + thick)
-		root.Position =
-			UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx.deps.guiRoot, parent))
+		root.Position = UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx, parent))
 	end
 	ctx.Input.bindButton("Capture", button.instance)
 	trove:Connect(ctx.Carry.CaptureProgress, showProgress)

@@ -98,7 +98,7 @@ local function arrange(view: View, ctx: ClientContext, layer: Instance)
 	if compact then
 		view.root.Position = UDim2.new(1, -COMPACT.Calm.Right, 1, -COMPACT.Calm.Bottom)
 	else
-		local bottom = CaptureButton.bottomOf(ctx.deps.guiRoot, layer) + RISE
+		local bottom = CaptureButton.bottomOf(ctx, layer) + RISE
 		view.root.Position = UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
 	end
 end

@@ -112,7 +112,8 @@ local function tripState(count: number, more: { [string]: unknown }?): { [string
 	return values
 end
 
--- Always four panels, the shop, Sprint, Calm and two counters: 9. With cargo, its sleep bars and the cage; and
+-- On a phone, always four panels, the shop, Sprint, Calm and two counters: 9. A bigger layer adds the
+-- index and the settings, which a phone keeps in More. With cargo, its sleep bars and the cage; and
 -- Park cart at home or the hint in front of the barrier. At the treadmill, Take cart, Train and the
 -- Energy Drink, whose caption counts too. In the wild, with a Calm and a drink running, the bar of
 -- the Calm, the time of the drink, and Capture with its bar.
@@ -153,6 +154,7 @@ local function mountOn(size: Vector2, scene: Scene): Frame
 		require(UI.Hud.EnergyDrinkButton).build(layer, ctx),
 		require(UI.Hud.CaptureButton).build(layer, ctx),
 		require(UI.Hud.ShopButton).build(layer, ctx),
+		require(UI.Hud.SettingsButton).build(layer, ctx),
 	}
 	if scene.capturing then
 		ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
@@ -255,7 +257,10 @@ describe("HudLayout", function()
 			for index, scene in SCENES do
 				local layer = mountOn(size, scene)
 
-				local pieces = scene.pieces + (if scene.capturing and not folded then 1 else 0)
+				local more = if folded then 0 else 2
+				local pieces = scene.pieces
+					+ more
+					+ (if scene.capturing and not folded then 1 else 0)
 				if #drawn(layer) ~= pieces then
 					table.insert(wrong, `scene {index}: {#drawn(layer)} pieces, not {pieces}`)
 				end

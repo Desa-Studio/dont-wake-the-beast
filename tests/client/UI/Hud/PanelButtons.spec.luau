@@ -108,6 +108,99 @@ describe("PanelButtons of the progress", function()
 	end)
 end)
 
+local PHONE, TABLET = Vector2.new(832, 395), Vector2.new(1050, 727)
+
+-- The buttons on a layer of `size`, by name, and whether each shows.
+local function buttonsOn(size: Vector2): { [string]: ImageButton }
+	local layer = Instance.new("Frame")
+	layer.Size = UDim2.fromOffset(size.X, size.Y)
+	layer.Parent = stage
+	task.wait()
+	screen.destroy()
+	screen = require(UI.Hud.PanelButtons).build(layer, ctx)
+	local found = {}
+	for _, piece in screen.instance:GetChildren() do
+		if piece:IsA("ImageButton") then
+			found[piece.Name] = piece
+		end
+	end
+	return found
+end
+
+-- The names of `buttons` that show, in the order in which a player reads them.
+local function shownOf(buttons: { [string]: ImageButton }): { string }
+	local names = {}
+	for name, button in buttons do
+		if button.Visible then
+			table.insert(names, name)
+		end
+	end
+	table.sort(names, function(one, other)
+		local a, b = buttons[one].AbsolutePosition, buttons[other].AbsolutePosition
+		return if a.Y == b.Y then a.X < b.X else a.Y < b.Y
+	end)
+	return names
+end
+
+local function hasMark(button: ImageButton): boolean
+	local mark = button:FindFirstChild("Mark")
+	return mark ~= nil and mark:IsA("GuiObject") and mark.Visible
+end
+
+describe("PanelButtons and More", function()
+	it("keeps Pen, Upgrades and Rebirth outside on a phone", function()
+		local buttons = buttonsOn(PHONE)
+
+		expect(shownOf(buttons)).toEqual({
+			"PenButton",
+			"UpgradesButton",
+			"RebirthButton",
+			"MoreButton",
+		})
+		-- Two by two, 10 px apart, from the corner.
+		local more = buttons.MoreButton
+		local corner = more.AbsolutePosition + more.AbsoluteSize - stage.AbsolutePosition
+		expect(corner).toEqual(Vector2.new(16 + 80 + 10 + 80, 16 + 72 + 10 + 72))
+	end)
+
+	it("folds Biomes, Index and Settings behind More on a phone", function()
+		local buttons = buttonsOn(PHONE)
+
+		expect(buttons.BiomesButton.Visible).toBe(false)
+		expect(buttons.IndexButton.Visible).toBe(false)
+		handlers.MoreButton.activate(nil)
+		expect(ctx.PanelControls.current()).toBe("More")
+	end)
+
+	it("shows no More on a tablet", function()
+		expect(shownOf(buttonsOn(TABLET))).toEqual({
+			"PenButton",
+			"UpgradesButton",
+			"RebirthButton",
+			"BiomesButton",
+			"IndexButton",
+		})
+	end)
+end)
+
+describe("PanelButtons.setMark", function()
+	it("lights a mark on More when something inside has one", function()
+		local PanelButtons = require(UI.Hud.PanelButtons)
+		local buttons = buttonsOn(PHONE)
+		local before = hasMark(buttons.MoreButton)
+
+		PanelButtons.setMark("Index", true)
+		local lit = hasMark(buttons.MoreButton) and hasMark(buttons.IndexButton)
+		PanelButtons.setMark("Pen", true)
+		PanelButtons.setMark("Index", false)
+
+		expect(before).toBe(false)
+		expect(lit).toBe(true)
+		expect(hasMark(buttons.MoreButton)).toBe(false)
+		expect(hasMark(buttons.PenButton)).toBe(true)
+	end)
+end)
+
 describe("PanelButtons of the carts and the biomes", function()
 	it("opens the biomes panel", function()
 		handlers.BiomesButton.activate(nil)

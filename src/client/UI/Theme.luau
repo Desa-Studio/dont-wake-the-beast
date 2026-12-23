@@ -6,6 +6,7 @@ local CartTheme = require(script.Parent.CartTheme)
 local Palette = require(script.Parent.Palette)
 local ThemeCollection = require(script.Parent.ThemeCollection)
 local ThemeGuide = require(script.Parent.ThemeGuide)
+local ThemeMore = require(script.Parent.ThemeMore)
 local ThemeSettings = require(script.Parent.ThemeSettings)
 local ThemeShop = require(script.Parent.ThemeShop)
 
@@ -245,8 +246,8 @@ local Panels = frozen({
 	-- Inside a window: the space around the content, and between rows and cards.
 	Padding = 12,
 	Gap = 8,
-	-- One beast of the pen: its slot over its name and what it makes.
-	Card = Vector2.new(120, 140),
+	-- One beast of the pen: its slot over its name, in up to two lines, and what it makes.
+	Card = Vector2.new(120, 148),
 	-- The column of the pen panel with the count, the chosen beast and the sale.
 	Detail = 220,
 	-- One row of the upgrades panel and the badge over its icon.
@@ -295,6 +296,7 @@ return frozen({
 	Chat = CartTheme.Chat,
 	Shop = ThemeShop,
 	Guide = ThemeGuide,
+	More = ThemeMore,
 	Collection = ThemeCollection,
 	Settings = ThemeSettings,
 })

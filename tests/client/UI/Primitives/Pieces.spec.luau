@@ -161,13 +161,14 @@ describe("Icon", function()
 	end)
 
 	it("draws a lettered tile while the image is not uploaded", function()
-		assert(Assets.Icons.Settings == "", "expected Settings not to be uploaded yet")
-		local icon = Icon.new(root, { name = "Settings", size = 48 })
+		-- Capture is the one name without an image and without a figure of Glyph.
+		assert(Assets.Icons.Capture == "", "expected Capture not to be uploaded yet")
+		local icon = Icon.new(root, { name = "Capture", size = 48 })
 		local tile = icon.instance:FindFirstChild("Tile")
 		assert(tile and tile:IsA("Frame"), "expected a Frame named Tile")
 
 		expect(tile.Visible).toBe(true)
-		expect(textOf(tile, "Letter").Text).toBe("S")
+		expect(textOf(tile, "Letter").Text).toBe("C")
 	end)
 
 	it("refuses a name Assets does not have", function()

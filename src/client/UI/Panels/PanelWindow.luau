@@ -26,6 +26,8 @@ export type Props = {
 	read icon: string,
 	-- The panel of PanelControls the window shows.
 	read panel: ClientContext.PanelName,
+	-- The largest size the window takes, in reference px; Theme's when absent.
+	read size: Vector2?,
 }
 
 local PanelWindow = {}
@@ -43,6 +45,7 @@ function PanelWindow.new(
 		title = props.title,
 		header = props.header,
 		icon = props.icon,
+		size = props.size,
 		onClose = function()
 			panels.close()
 		end,

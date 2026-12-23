@@ -31,6 +31,7 @@ local Motion = require(script.Parent.Motion)
 local BiomesPanel = require(script.Parent.Panels.BiomesPanel)
 local CollectionPanel = require(script.Parent.Panels.CollectionPanel)
 local FullPenPrompt = require(script.Parent.Panels.FullPenPrompt)
+local MorePanel = require(script.Parent.Panels.MorePanel)
 local PenPanel = require(script.Parent.Panels.PenPanel)
 local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
 local SettingsPanel = require(script.Parent.Panels.SettingsPanel)
@@ -44,8 +45,9 @@ type Screen = ClientContext.Screen
 
 type LayerSpec = { read Name: string, read Order: number }
 
--- A layer as mounted: its ScreenGui and the root the screens hang from, which is what scales.
-type Layer = { gui: ScreenGui, root: Frame, scale: UIScale }
+-- A layer as mounted: what covers the screen, which is a ScreenGui in the game, and the root the
+-- screens hang from, which is what scales.
+type Layer = { gui: GuiBase2d, root: Frame, scale: UIScale }
 
 local SCOPE = "App"
 local SIZES = Theme.Sizes
@@ -92,6 +94,7 @@ local screens: { Screen } = {
 	{ name = "ShopPanel", layer = "panel", build = ShopPanel.build },
 	{ name = "CollectionPanel", layer = "panel", build = CollectionPanel.build },
 	{ name = "SettingsPanel", layer = "panel", build = SettingsPanel.build },
+	{ name = "MorePanel", layer = "panel", build = MorePanel.build },
 	{ name = "Toasts", layer = "panel", build = buildToasts },
 }
 if RunService:IsStudio() then
@@ -127,14 +130,28 @@ local function fit(layer: Layer)
 	layer.root.Size = UDim2.fromScale(1 / factor, 1 / factor)
 end
 
-local function buildLayer(spec: LayerSpec): Layer
+-- What covers the screen for a layer: a ScreenGui or, inside `guiRoot` when it is a piece of the
+-- interface itself, a frame as large as it. A test mounts App that way on the screen of any device.
+local function buildGui(spec: LayerSpec, guiRoot: Instance): GuiBase2d
+	if guiRoot:IsA("GuiObject") then
+		local area: Frame = mounted:Add(Instance.new("Frame"))
+		area.BackgroundTransparency = 1
+		area.Size = UDim2.fromScale(1, 1)
+		area.ZIndex = spec.Order
+		return area
+	end
 	local gui: ScreenGui = mounted:Add(Instance.new("ScreenGui"))
-	gui.Name = spec.Name
 	gui.DisplayOrder = spec.Order
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	-- Clear of the notch and of Roblox's own top bar buttons, which DeviceSafeInsets is not.
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	return gui
+end
+
+local function buildLayer(spec: LayerSpec, guiRoot: Instance): Layer
+	local gui = buildGui(spec, guiRoot)
+	gui.Name = spec.Name
 	local root = Instance.new("Frame")
 	root.Name = "Root"
 	root.BackgroundTransparency = 1
@@ -187,7 +204,7 @@ function App.start()
 	end
 	local layers: { [string]: Layer } = {}
 	for name, spec in LAYERS do
-		layers[name] = buildLayer(spec)
+		layers[name] = buildLayer(spec, guiRoot)
 	end
 	hud = layers.hud.root
 	for _, screen in screens do

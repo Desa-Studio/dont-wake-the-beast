@@ -1,0 +1,176 @@
+--!strict
+-- Layouts: each state of each screen, mounted by the real App on the screen of four devices: every
+-- button is whole, apart from the others and large enough for a finger, and every text can be read.
+-- A state that fails names the piece and the device; one with `pending` waits for the task it names.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Device = require(ReplicatedStorage.Tests.client.Device)
+local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
+
+local beforeAll = JestGlobals.beforeAll
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+type Device = Device.Device
+type Piece = Device.Piece
+type State = ScreenStates.State
+
+-- The layers of App on each device, in their own px, as measured in Studio: the specs of the HUD use
+-- them too.
+local LAYERS: { [string]: Vector2 } = {
+	Phone = Vector2.new(832, 395),
+	Notch = Vector2.new(936, 413),
+	Tablet = Vector2.new(1050, 727),
+	Desktop = Vector2.new(1627, 866),
+}
+table.freeze(LAYERS)
+local LAYER_TOLERANCE = 2
+-- Real px: the side of what a finger hits without aiming and the letters a child reads on a phone.
+local MIN_TOUCH = 44
+local MIN_LETTERS = 12
+-- Longer than any window or button takes to come in.
+local SETTLE_SECONDS = 0.45
+-- Milliseconds for mounting every state on every device.
+local MOUNT_TIMEOUT = 120000
+
+-- What is wrong, by rule and then by device: one line per piece.
+type Findings = { [string]: { [string]: { string } } }
+
+local findings: Findings = {}
+local layers: { [string]: { [string]: Vector2 } } = {}
+
+local function note(rule: string, device: string, line: string)
+	local byDevice = findings[rule] or {}
+	findings[rule] = byDevice
+	local lines = byDevice[device] or {}
+	byDevice[device] = lines
+	table.insert(lines, line)
+end
+
+-- Whether what the player can press of `one` and of `other` is over the same place.
+local function covers(one: Piece, other: Piece): boolean
+	return one.group == other.group
+		and one.seen ~= nil
+		and other.seen ~= nil
+		and Device.shared(one.seen, other.seen) ~= nil
+end
+
+-- Notes what is wrong with the button `pieces[index]` of `device`.
+local function checkButton(
+	name: string,
+	state: string,
+	device: Device,
+	pieces: { Piece },
+	index: number
+)
+	local piece = pieces[index]
+	local line = `{state}: {piece.name}`
+	local size = Vector2.new(piece.rect.Width, piece.rect.Height)
+	local screen = Rect.new(Vector2.zero, device.area.AbsoluteSize)
+	if piece.spills then
+		note("window", name, line)
+	elseif piece.seen and not Device.isInside(piece.seen, screen) then
+		note("screen", name, line)
+	end
+	-- What a list scrolls is out of the screen until it comes.
+	if piece.group == "Hud" and not Device.isInside(piece.rect, screen) then
+		note("screen", name, line)
+	end
+	if math.min(size.X, size.Y) < MIN_TOUCH - 0.5 then
+		note("touch", name, `{line} is {math.round(size.X)} x {math.round(size.Y)}`)
+	end
+	for other = index + 1, #pieces do
+		if pieces[other].isButton and covers(piece, pieces[other]) then
+			note("apart", name, `{line} and {pieces[other].name}`)
+		end
+	end
+end
+
+-- Notes everything that is wrong on `device`, which is in `state`.
+local function check(name: string, state: string, device: Device)
+	local pieces = Device.pieces(device)
+	for index, piece in pieces do
+		if piece.isButton then
+			checkButton(name, state, device, pieces, index)
+		end
+		if piece.isText then
+			if not piece.fits then
+				note("fits", name, `{state}: {piece.name}`)
+			end
+			if piece.letters < MIN_LETTERS - 0.05 then
+				local px = string.format("%.1f", piece.letters)
+				note("letters", name, `{state}: {piece.name} has {px} px`)
+			end
+		end
+		for _, control in device.screen.touch do
+			if piece.group == "Hud" and Device.shared(piece.rect, control) then
+				note("thumbs", name, `{state}: {piece.name}`)
+			end
+		end
+	end
+end
+
+-- Mounts `state` on every device at once, so that all their windows open in one wait.
+local function checkState(state: State)
+	local mounted: { [string]: Device } = {}
+	for name, screen in Device.Screens do
+		jest.resetModules()
+		local device = Device.mount(ClientHarness.new(), screen)
+		mounted[name] = device
+		state.seed(device.harness)
+		if state.panel then
+			device.ctx.PanelControls.open(state.panel :: any)
+		end
+		-- What looks a few times per second gets its look.
+		ClientHarness.advance(device.harness, 0.3)
+	end
+	task.wait(SETTLE_SECONDS)
+	for name, device in mounted do
+		layers[name] = Device.layers(device)
+		check(name, state.name, device)
+		device.destroy()
+	end
+end
+
+beforeAll(function()
+	for _, state in ScreenStates.all do
+		if state.pending == nil then
+			checkState(state)
+		end
+	end
+end, MOUNT_TIMEOUT)
+
+-- Each rule: what the player gets, by the name `check` gives it.
+local RULES: { { read name: string, read rule: string } } = {
+	{ name = "keeps every button inside the screen", rule = "screen" },
+	{ name = "covers no button with another", rule = "apart" },
+	{ name = "keeps every button inside its window and every clipping parent", rule = "window" },
+	{ name = "gives every button 44 real px", rule = "touch" },
+	{ name = "keeps the thumbstick and the jump button free", rule = "thumbs" },
+	{ name = "fits every text", rule = "fits" },
+	{ name = "shows no text under 12 real px", rule = "letters" },
+}
+table.freeze(RULES)
+
+for name, size in LAYERS do
+	describe(`Layouts on {name}`, function()
+		it("gives App the layers measured in Studio", function()
+			for _, layer in { "Hud", "Panel" } do
+				local found = assert(layers[name], "expected a mounted device")[layer]
+				expect(math.abs(found.X - size.X)).toBeLessThanOrEqual(LAYER_TOLERANCE)
+				expect(math.abs(found.Y - size.Y)).toBeLessThanOrEqual(LAYER_TOLERANCE)
+			end
+		end)
+
+		for _, rule in RULES do
+			it(rule.name, function()
+				local byDevice = findings[rule.rule] or {}
+				expect(table.concat(byDevice[name] or {}, " | ")).toBe("")
+			end)
+		end
+	end)
+end

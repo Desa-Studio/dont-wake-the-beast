@@ -52,7 +52,9 @@ local ICONS: { [string]: string } = {
 	Legendary = "",
 	Paw = "rbxassetid://78887368177384",
 	Shop = "",
+	-- R001-T119: Settings, More and Index are Glyph figures until somebody uploads their images.
 	Settings = "",
+	More = "",
 	Rebirth = "rbxassetid://111359991876853",
 	Index = "",
 	Lock = "rbxassetid://86211443599412",
