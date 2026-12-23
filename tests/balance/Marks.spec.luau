@@ -83,11 +83,20 @@ local function wishOf(case: Case): HaulPick.Wish
 	return { biome = "Canyon", count = case.slots, rarest = "Epic" }
 end
 
+-- What byMark worked out, for the tests that look at the same trips: they always end the same.
+local played: { [string]: Summary } = {}
+
 -- The trips of a player who fills the cart with what the marks of `marks` say.
 local function byMark(case: Case, levels: Levels, marks: HaulPick.Marks): Summary
-	return average(function(seed: number, plot: number): HaulSim.Result
-		return HaulSim.fill(playerOf(case, levels, plot), seed, wishOf(case), marks)
-	end)
+	local key = `{table.find(CASES, case)} {levels.CalmKit} {marks.tight}`
+	local known = played[key]
+	if known == nil then
+		known = average(function(seed: number, plot: number): HaulSim.Result
+			return HaulSim.fill(playerOf(case, levels, plot), seed, wishOf(case), marks)
+		end)
+		played[key] = known
+	end
+	return known
 end
 
 -- Those of one who fills it with beasts that are easy alone, as the mark said before.
