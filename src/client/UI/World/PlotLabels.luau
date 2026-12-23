@@ -1,8 +1,8 @@
 --!strict
 -- PlotLabels: what each part of the local player's own plot is for, over it: the delivery zone, the
 -- plate of the coins and the pen. Only this client has them, for its plot alone, and they show from
--- near, clear of the buttons. That of the delivery zone pulses while the player carries a beast: it is
--- where to go.
+-- near, that of the pen from the plaza too, clear of the buttons. That of the delivery zone pulses while
+-- the player carries a beast: it is where to go.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -32,6 +32,8 @@ type Spec = {
 	read icon: string,
 	read colors: ColorSequence,
 	read lift: number,
+	-- From how many studs of the camera it shows.
+	read reach: number,
 	read spotOf: (plot: WorldLayout.Plot) -> WorldLayout.Point,
 }
 
@@ -42,6 +44,7 @@ local SPECS: { Spec } = {
 		icon = "Paw",
 		colors = PLACE.Delivery,
 		lift = PLACE.Lift,
+		reach = PLACE.Near,
 		spotOf = function(plot: WorldLayout.Plot): WorldLayout.Point
 			return plot.delivery.center
 		end,
@@ -52,6 +55,7 @@ local SPECS: { Spec } = {
 		icon = "Coin",
 		colors = PLACE.Plate,
 		lift = PLACE.Lift,
+		reach = PLACE.Near,
 		spotOf = function(plot: WorldLayout.Plot): WorldLayout.Point
 			return plot.plate.center
 		end,
@@ -62,6 +66,7 @@ local SPECS: { Spec } = {
 		icon = "Paw",
 		colors = PLACE.Pen,
 		lift = PLACE.PenLift,
+		reach = PLACE.Far,
 		spotOf = function(plot: WorldLayout.Plot): WorldLayout.Point
 			return plot.pen
 		end,
@@ -128,7 +133,7 @@ local function buildLabel(spec: Spec, folder: Folder, trove: Packages.Trove): La
 	local gui: BillboardGui = trove:Add(Instance.new("BillboardGui"))
 	gui.Name = spec.name
 	gui.LightInfluence = 0
-	gui.MaxDistance = PLACE.MaxDistance
+	gui.MaxDistance = spec.reach
 	gui.Enabled = false
 	gui.Adornee = anchor
 	local whole = Layers.frame("Whole", gui)

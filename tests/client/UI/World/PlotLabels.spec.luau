@@ -65,11 +65,21 @@ describe("PlotLabels", function()
 		expect(spot("DeliveryLabel")).toEqual(plot.delivery.center)
 		expect(spot("PlateLabel")).toEqual(plot.plate.center)
 		expect(spot("PenLabel")).toEqual(plot.pen)
-		expect(Probe.shows(label("DeliveryLabel"), "Drop beasts here")).toBe(true)
+		expect(Probe.shows(label("DeliveryLabel"), "Drop here!")).toBe(true)
 		expect(Probe.shows(label("PlateLabel"), "Your coins")).toBe(true)
 		expect(Probe.shows(label("PenLabel"), "Your pen")).toBe(true)
 	end)
 
+	it("says from the plaza which plot is the player's, and the rest only from near", function()
+		Steps.push(harness, { plot = 1 })
+
+		local halfRow = WorldLayout.rowWidth() / 2
+		expect(label("PenLabel").MaxDistance).toBeGreaterThan(halfRow)
+		expect(label("DeliveryLabel").MaxDistance).toBeLessThan(halfRow / 2)
+	end)
+end)
+
+describe("PlotLabels while playing", function()
 	it("hides one that a button would cover", function()
 		Steps.push(harness, { plot = 1 })
 		local button = Instance.new("TextButton")

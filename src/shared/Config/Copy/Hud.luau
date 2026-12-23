@@ -75,5 +75,5 @@ return frozen({
 	-- The mark over a sleeping beast.
 	Marks = MARKS,
 	-- The labels over the player's own plot.
-	Plot = frozen({ Delivery = "Drop beasts here", Plate = "Your coins", Pen = "Your pen" }),
+	Plot = frozen({ Delivery = "Drop here!", Plate = "Your coins", Pen = "Your pen" }),
 })

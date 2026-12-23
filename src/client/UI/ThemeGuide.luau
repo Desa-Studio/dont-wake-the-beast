@@ -87,7 +87,8 @@ return frozen({
 	}),
 	-- The labels over the player's own plot: a pill of `Size` real px, `Compact` times that on a phone,
 	-- `Lift` studs over the ground, under the tip of the arrow; that of the pen goes over its beasts. They
-	-- show from less than `MaxDistance` studs.
+	-- show from less than `Near` studs, and that of the pen from `Far`, the whole row of plots: from the
+	-- plaza it says which one is the player's.
 	Plot = frozen({
 		Size = Vector2.new(216, 42),
 		Compact = 0.6,
@@ -100,7 +101,8 @@ return frozen({
 		TextStroke = 2.4,
 		Lift = 2.4,
 		PenLift = 10,
-		MaxDistance = 55,
+		Near = 55,
+		Far = 260,
 		Delivery = ColorSequence.new(hex(0x8CF04A), hex(0x2FA51B)),
 		Plate = ColorSequence.new(hex(0xFFD84D), hex(0xF09A12)),
 		Pen = ColorSequence.new(hex(0x6CC8FF), hex(0x2374D8)),
