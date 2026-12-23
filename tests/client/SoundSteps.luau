@@ -59,6 +59,8 @@ end
 -- Lets the deferred engine signals run: they are queued before this thread is. A frame of the engine
 -- would do it too, but on a busy PC one takes over a second: the sound would be over, and a test that
 -- makes every cue happen waits for a dozen.
+-- Only the first level of deferred signals runs: what one of them defers in turn comes later, so this
+-- is no proof that something does not happen after a chain of two.
 local function settle()
 	task.defer(coroutine.running())
 	coroutine.yield()
