@@ -30,6 +30,7 @@ class Module(unittest.TestCase):
             '\t\tGlowMeshId = "rbxassetid://2",',
             "\t\tGlowSize = Vector3.new(4, 2, 4),",
             "\t\tGlowOffset = Vector3.new(1, 9, 0),",
+            '\t\tTextureId = "rbxassetid://9",',
             "\t\tTinted = false,",
         ):
             self.assertIn(line, text.splitlines())

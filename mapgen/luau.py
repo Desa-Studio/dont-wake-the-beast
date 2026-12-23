@@ -75,7 +75,7 @@ def module(name: str, pieces: Sequence[Piece], ids: Mapping[str, str], texture: 
             f'\t\tGlowMeshId = "{_id(ids, piece.name + GLOW) if glows else ""}",',
             f"\t\tGlowSize = {glow_size},",
             f"\t\tGlowOffset = {glow_offset},",
-            f'\t\tTexture = "{texture}",' if piece.tint else '\t\tTexture = "",',
+            f'\t\tTextureId = "{texture}",',
             f"\t\tTinted = {str(piece.tint).lower()},",
         ]
         if piece.solids:

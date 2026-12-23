@@ -49,3 +49,4 @@
 | Decisión | Regla | Origen |
 |---|---|---|
 | D24 | Permiso permanente dentro de la spec 003 para subir a Roblox: las piezas de la prueba P1 y, después, cada grupo de piezas cuyo aspecto haya aprobado el usuario. Push, merge y PR siguen esperando a que los pida. | «Las que apruebe», 2026-12-22 |
+| D31 | El usuario aprueba el aspecto de las 25 piezas de la base (lámina v05, guardada en `mapgen/approved/base/`) y su subida a Roblox. | «Sí, súbelas», 2026-12-22 |

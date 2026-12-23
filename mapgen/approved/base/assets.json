@@ -1,0 +1,39 @@
+{
+ "models": [
+  "100334954245582",
+  "124427201328522",
+  "128380845218908"
+ ],
+ "texture": "rbxassetid://83717475543933",
+ "meshes": {
+  "Barrel": "rbxassetid://113606657354103",
+  "BerryBush": "rbxassetid://128173569221606",
+  "CartStand": "rbxassetid://81982476410328",
+  "EggNest": "rbxassetid://76041418457841",
+  "GateCanyon": "rbxassetid://70733489320134",
+  "GateCanyon_Glow": "rbxassetid://100898830485818",
+  "GateMeadow": "rbxassetid://135312811656568",
+  "GateMeadow_Glow": "rbxassetid://137864802131471",
+  "GateSwamp": "rbxassetid://110576468269517",
+  "GateSwamp_Glow": "rbxassetid://117540274682661",
+  "HayBale": "rbxassetid://86036579838579",
+  "HillBack": "rbxassetid://85486757421262",
+  "HillEast": "rbxassetid://106610121902993",
+  "HillWest": "rbxassetid://123274410292976",
+  "Lantern": "rbxassetid://120578679932382",
+  "Lantern_Glow": "rbxassetid://122375349645856",
+  "OakA": "rbxassetid://73365451750502",
+  "OakB": "rbxassetid://127964093816863",
+  "OakC": "rbxassetid://106125243457809",
+  "Pen": "rbxassetid://88028032986264",
+  "PenTint": "rbxassetid://132594327320633",
+  "Pine": "rbxassetid://136310165951249",
+  "PlazaFloor": "rbxassetid://115909773575721",
+  "Sacks": "rbxassetid://105565256510657",
+  "StallEggs": "rbxassetid://94577694851473",
+  "StallFood": "rbxassetid://122751038768887",
+  "StallPotions": "rbxassetid://89937657766236",
+  "StallStraw": "rbxassetid://125922904940367",
+  "Tortoise": "rbxassetid://89542338917034"
+ }
+}
