@@ -5,6 +5,7 @@ local Creature = require(script.Parent.Parent.Types.Creature)
 
 local Creatures: { [string]: Creature.Creature } = {
 	meadow_common = require(script.MeadowCommon),
+	meadow_epic = require(script.MeadowEpic),
 	meadow_rare = require(script.MeadowRare),
 	meadow_uncommon = require(script.MeadowUncommon),
 }

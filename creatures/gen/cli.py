@@ -149,18 +149,47 @@ def _ids(assets: object, path: Path, build: pipeline.Build, identity: str, reduc
     return assets
 
 
-def _no_repeats(path: Path, creature: str, assets: dict, variants: dict[str, luau.Uploaded]) -> None:
-    """Refuses an id that two meshes of a creature and its mutations share: each mesh is uploaded by
-    itself, so one of the two would be drawn as the other."""
-    owners: dict[str, list[str]] = {}
-    for name, said in ((creature, assets), *((f"{creature} {name}", variants[name][2]) for name in variants)):
+def _no_repeats(
+    path: Path, creature: str, assets: dict, reduced: reduce.Reduced, variants: dict[str, luau.Uploaded]
+) -> None:
+    """Refuses an id that two different meshes of a creature and its mutations share: one of the two
+    would be drawn as the other. Roblox gives one id to the same mesh uploaded twice, as the eyes of a
+    Golden, which keep their colour."""
+    owners: dict[str, list[tuple[str, mesh.Mesh | None]]] = {}
+    for name, made, said in (
+        (creature, reduced, assets),
+        *((f"{creature} {name}", variants[name][1], variants[name][2]) for name in variants),
+    ):
+        meshes = _by_upload_name(made)
         for mesh_name, mesh_id in said["meshes"].items():
             # A key nobody asks for may say anything.
             if isinstance(mesh_id, str):
-                owners.setdefault(mesh_id, []).append(f"{name} {mesh_name}")
-    shared = [f"{mesh_id} ({', '.join(names)})" for mesh_id, names in owners.items() if len(names) > 1]
+                owners.setdefault(mesh_id, []).append((f"{name} {mesh_name}", meshes.get(mesh_name)))
+    shared = [
+        f"{mesh_id} ({', '.join(name for name, _ in found)})"
+        for mesh_id, found in owners.items()
+        if not all(_same_mesh(found[0][1], other) for _, other in found[1:])
+    ]
     if shared:
         raise Refused(f"{path} has the same id for several meshes: {'; '.join(shared)}")
+
+
+def _by_upload_name(made: reduce.Reduced) -> dict[str, mesh.Mesh | None]:
+    """The meshes of a creature, by the names they are uploaded with."""
+    return {
+        **made.pieces,
+        luau.FAR_SLEEP: made.far_sleep,
+        luau.FAR_STAND: made.far_stand,
+        asleep.BODY: made.sleep_body,
+        asleep.GLOW: made.sleep_glow,
+    }
+
+
+def _same_mesh(one: mesh.Mesh | None, other: mesh.Mesh | None) -> bool:
+    if one is None or other is None:
+        return False
+    fields = ("positions", "colors", "triangles")
+    return all(np.array_equal(getattr(one, field), getattr(other, field)) for field in fields)
 
 
 def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path, called: str = "") -> Path:
@@ -470,7 +499,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         if args.command == "luau":
             assets = _assets(approved / ASSETS_FILE, build, identity, reduce.digest(reduced))
             variants = _uploaded_mutations(build, assets, approved, args.workers)
-            _no_repeats(approved / ASSETS_FILE, build.fiche.id, assets, variants)
+            _no_repeats(approved / ASSETS_FILE, build.fiche.id, assets, reduced, variants)
     except Refused as refusal:
         print(refusal)
         return 1

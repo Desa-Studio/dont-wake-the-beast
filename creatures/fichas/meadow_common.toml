@@ -1120,8 +1120,10 @@ sz = 1.57
 
 # Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
 
-# Su franja es ámbar, y sobre el oro se perdería: aquí es de brasa.
+# Su franja es ámbar, y sobre el oro se perdería: aquí es de brasa. En el juego, a 0,7 el neón la
+# vuelve roja; a 0 se dibuja como lo demás y sale el naranja de la lámina.
 [mutation.Golden]
+glow_level = 0
 
 [mutation.Golden.materials.bristle]
 main = "#D9541E"

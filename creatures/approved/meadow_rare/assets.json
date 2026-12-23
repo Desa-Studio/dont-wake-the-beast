@@ -16,5 +16,67 @@
   "FarStand": "rbxassetid://113323962904377",
   "SleepBody": "rbxassetid://131500560891334",
   "SleepGlow": "rbxassetid://108904570904765"
+ },
+ "variants": {
+  "Golden": {
+   "identity": "98f89459f3b5539248d360525c26e6c7fba6b7ab78612faac3f8fe382a9a37bd",
+   "reduced": "39d18fa333f972e3e78dd4ceb97559bf04473e9b6b47b55024ff9a52427acb9d",
+   "model": "rbxassetid://129306659612731",
+   "meshes": {
+    "Body": "rbxassetid://132915601669197",
+    "Head": "rbxassetid://132471388035662",
+    "LegFL": "rbxassetid://132710737995989",
+    "LegFR": "rbxassetid://85767704327320",
+    "LegBL": "rbxassetid://87414863937294",
+    "LegBR": "rbxassetid://89183382312285",
+    "Tail": "rbxassetid://104826069997497",
+    "Horn": "rbxassetid://125887256577830",
+    "Eyes": "rbxassetid://83319722341731",
+    "FarSleep": "rbxassetid://75898847694272",
+    "FarStand": "rbxassetid://121063409395480",
+    "SleepBody": "rbxassetid://113094347610329",
+    "SleepGlow": "rbxassetid://132631617087986"
+   }
+  },
+  "Crystal": {
+   "identity": "61ca5f668b730da1cf159c687c7f35a79279e07dd792689e7f626d634cad5eda",
+   "reduced": "ad88fe13d046c7cc3a07c986986ae2e09c78ab4f066ffa617c8cc2ed51f29ef6",
+   "model": "rbxassetid://114240595213059",
+   "meshes": {
+    "Body": "rbxassetid://132228087150724",
+    "Head": "rbxassetid://123116831497788",
+    "LegFL": "rbxassetid://81695415733870",
+    "LegFR": "rbxassetid://139585993492896",
+    "LegBL": "rbxassetid://120905253717401",
+    "LegBR": "rbxassetid://137830550139826",
+    "Tail": "rbxassetid://117048722927170",
+    "Horn": "rbxassetid://108779422226533",
+    "Eyes": "rbxassetid://134417743832491",
+    "FarSleep": "rbxassetid://85355850093436",
+    "FarStand": "rbxassetid://121790179108088",
+    "SleepBody": "rbxassetid://100450385585703",
+    "SleepGlow": "rbxassetid://106064444875844"
+   }
+  },
+  "Shadow": {
+   "identity": "1c54796e037c7c9014937d5cfaf4f9459effb86b14391cf1ec53d22dac0c1797",
+   "reduced": "4717965deef084c64f52cee66faa9e04ac5aa5b09a81859f9dd3bf7261e3cfd3",
+   "model": "rbxassetid://90199397508274",
+   "meshes": {
+    "Body": "rbxassetid://88933572689269",
+    "Head": "rbxassetid://101646941073544",
+    "LegFL": "rbxassetid://134875233794691",
+    "LegFR": "rbxassetid://132651296141194",
+    "LegBL": "rbxassetid://79559507085256",
+    "LegBR": "rbxassetid://78809681408070",
+    "Tail": "rbxassetid://136303501526498",
+    "Horn": "rbxassetid://118253806615525",
+    "Eyes": "rbxassetid://98657546589573",
+    "FarSleep": "rbxassetid://103204780242734",
+    "FarStand": "rbxassetid://96616267510696",
+    "SleepBody": "rbxassetid://115031403191368",
+    "SleepGlow": "rbxassetid://74165559519703"
+   }
+  }
  }
 }

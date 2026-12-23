@@ -13,6 +13,7 @@ from PIL import Image
 from gen import asleep, blender, checks, fiche, pipeline, preview, recipes, reduce, sculpt, sheet
 from gen.mesh import EmptyPiece, Mesh
 
+from tests.test_asleep import EYES
 from tests.test_blender import blender_available
 
 from .helpers import ASLEEP, VALID, as_mesh, fake_reduce, fiche_of, glowing, quadruped, vol
@@ -138,6 +139,18 @@ class Fiches(unittest.TestCase):
         self.assertGreater(shadow.glow_level["Spark"], 0.0)
         self.assertEqual(golden.glow_level, base.glow_level)
         self.assertEqual([m.name for m in shadow.materials if m.glow], ["spark"])
+
+    def test_a_mutation_can_say_how_bright_the_game_draws_what_glows(self):
+        text = glowing("glow_level = 0.7", ASLEEP) + EYES + "\n[mutation.Shadow]\nglow_level = 0.4\n"
+        base = quadruped(text + "\n[mutation.Golden]\nglow_level = 0\n[mutation.Crystal]\n")
+        said = {name: fiche.mutated(base, name).glow_level for name in ("Golden", "Crystal", "Shadow")}
+        # Its own over that of its recipe, and never that of the eyes.
+        self.assertEqual({name: level["Spark"] for name, level in said.items()}, {"Golden": 0, "Crystal": 0.7, "Shadow": 0.4})
+        self.assertNotIn("Eyes", said["Golden"])
+        self.assertEqual(base.glow_level, {"Spark": 0.7})
+        for wrong in ("-0.1", "1.5", '"dim"'):
+            text = glowing(text=ASLEEP) + f"\n[mutation.Golden]\nglow_level = {wrong}\n"
+            self.assertEqual(self.refused(text).field, "mutation.Golden.glow_level")
 
 
 class Shapes(unittest.TestCase):
