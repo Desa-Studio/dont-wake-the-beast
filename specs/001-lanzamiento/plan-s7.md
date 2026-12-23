@@ -275,8 +275,8 @@ R001-T065 esta noche. Aquí no se añade otro.
 |---|---|---|---|
 | `Capture`, `Sprint`, `Calm` | `E`, `LeftShift`, `Q` | `ButtonX`, `ButtonL2`, `ButtonY` | Como hoy; las crea el servidor (D61) |
 | `SaveBeast` | `R` | `ButtonR1` | Pide el `Second Chance` que se ofrece (R001-T108, ya hecha, con su `KeyHint`); la crea el servidor |
-| `Back` | `X` | `ButtonB` | Cierra el panel abierto. Solo existe con un panel abierto |
-| `Menu` | — | `DPadUp` | Enfoca el primer botón de `PanelButtons`. Solo sin panel abierto |
+| `Back` | `X` | `ButtonB` | Cierra el panel abierto o suelta el foco del menú (D121). Solo existe con uno de los dos |
+| `Menu` | `BackSlash` (D121) | `DPadUp` | Enfoca el primer botón de `PanelButtons`; otra vez, lo suelta. Solo sin panel abierto |
 | Paneles | `1` a `7` | — | `Pen`, `Upgrades`, `Rebirth`, `Biomes`, `Shop`, `Index`, `Settings`; la misma tecla cierra |
 
 `DPadUp` era de un atajo de `DevTools`: R001-T115 lo deja solo con teclado (`ButtonL3` es del atajo de la colección y no queda otro botón libre). Una tecla, una acción. Mientras el menú
@@ -1883,7 +1883,7 @@ sprint 5.
 | Medir en una tableta lenta cuándo abre Roblox el chat: si pasa de 10 s, el jugador nuevo empieza sin `Pen`, `Upgrades` ni `Shop`; se sube `Theme.Chat.OpensWithin` (revisión de R001-T119) | R001-T097 |
 | El texto de `WelcomeBack.luau:20` va en `Config/Copy` (revisión de R001-T119) | R001-T116 |
 | `Hauls.spec`, «brings home, as soon as it can», salta los viajes que no llenan la carga: fijar el `Speed` máximo del primer viaje probado, hoy 3.600 (revisión de R001-T089) | R001-T120 |
-| `TutorialHint.spec`, «covers no other piece at any size», falló una vez por `CartButton` y luego pasó tres: buscar la causa (R001-T121) | R001-T116 |
+| `TutorialHint.spec`, «covers no other piece at any size», falló una vez por `CartButton` y luego pasó tres: buscar la causa (R001-T121). Resuelto en R001-T092: el botón del carro es más ancho que la ficha de la tienda y la frase solo apartaba la ficha; la prueba lo medía a veces a medio crecer | R001-T116, ya hecha |
 | Si una variante de mutación llega con la bestia despierta en el carro y vuelve a dormirse ahí, puede salirse hasta un 15 % del hueco hasta que se recoja; solo cuando haya variantes subidas (revisión de R002-T021) | R001-T120 |
 | En PC a 1920 × 1080 la ventana `Index` ocupa un tercio de la pantalla y sus textos se leen mal: tamaño de los paneles en pantallas grandes (capturas `t094/pc-1920x1080-*`) | R001-T122 |
 | Punto rojo de `Index` con premio sin cobrar: `CollectionOffers.firstTab` sirve de base (R001-T094) | R001-T116 |

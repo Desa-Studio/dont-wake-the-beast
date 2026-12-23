@@ -264,6 +264,7 @@ describe("HudLayout", function()
 				if #drawn(layer) ~= pieces then
 					table.insert(wrong, `scene {index}: {#drawn(layer)} pieces, not {pieces}`)
 				end
+				Stage.rest(layer)
 				for _, problem in problems(layer, size) do
 					table.insert(wrong, `scene {index}: {problem}`)
 				end

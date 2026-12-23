@@ -17,6 +17,8 @@ export type ButtonTarget = {
 	read instance: GuiButton,
 	read scale: UIScale,
 	read trove: Packages.Trove,
+	-- Whether its activation makes no click: a button that is held down, whose release is no press.
+	read silent: boolean?,
 }
 
 -- How a button moves; the piece calls it from the handlers Layers.wire connects.
@@ -36,10 +38,12 @@ local tapped: Packages.Signal<> = Signal.new()
 
 local Buttons = {}
 
--- Fires each time a button that takes input is activated, whatever the device.
+-- Fires each time a button that takes input, and is not silent, is activated, whatever the device.
 Buttons.Tapped = tapped
 
 local buttons: { [GuiButton]: ButtonMotion } = {}
+-- The ones that are turned off now.
+local off: { [GuiButton]: boolean } = {}
 
 -- Keeps the motion of a button while its piece lives.
 local function register(target: ButtonTarget, motion: ButtonMotion)
@@ -47,6 +51,7 @@ local function register(target: ButtonTarget, motion: ButtonMotion)
 	buttons[instance] = motion
 	target.trove:Add(function()
 		buttons[instance] = nil
+		off[instance] = nil
 	end)
 end
 
@@ -88,7 +93,9 @@ function Buttons.bind(target: ButtonTarget): ButtonMotion
 			end
 		end,
 		tap = function(inputType: Enum.UserInputType?)
-			tapped:Fire()
+			if not target.silent then
+				tapped:Fire()
+			end
 			if not isHeld and not isPointer(inputType) then
 				target.scale.Scale = TIMING.PressScale
 				local spring = if isOver then backToHover else backToRest
@@ -102,6 +109,17 @@ function Buttons.bind(target: ButtonTarget): ButtonMotion
 	})
 	register(target, motion)
 	return motion
+end
+
+-- Turns a button off, or on. One that is off takes no focus, except in a list: the focus goes from a
+-- row to the next, and could not reach the ones after it.
+function Buttons.setOff(button: GuiButton, isOff: boolean)
+	off[button] = if isOff then true else nil
+	button.Selectable = not isOff or button:FindFirstAncestorWhichIsA("ScrollingFrame") ~= nil
+end
+
+function Buttons.isOff(button: GuiButton): boolean
+	return off[button] == true
 end
 
 -- Puts every live button inside `parent` back to rest.

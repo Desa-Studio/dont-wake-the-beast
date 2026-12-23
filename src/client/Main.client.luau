@@ -16,6 +16,7 @@ local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
+local InputUse = require(ReplicatedStorage.Shared.Infra.InputUse)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local Controllers = script.Parent.Controllers
@@ -103,6 +104,8 @@ local deps: ClientContext.ClientDeps = {
 	net = Net.client(),
 	-- The engine reads a player's input from the actions that hang from that Player.
 	inputOwner = localPlayer,
+	-- Not under the Player: the server would take them for actions of the game it does not know.
+	interfaceOwner = ReplicatedStorage,
 	-- The interface lives in the PlayerGui, which the engine creates with the player.
 	guiRoot = localPlayer:WaitForChild("PlayerGui"),
 	frame = RunService.PreRender,
@@ -171,6 +174,8 @@ local deps: ClientContext.ClientDeps = {
 			connection:Disconnect()
 		end
 	end,
+	onInputUsed = InputUse.onUsed,
+	onWindowBlur = InputUse.onWindowBlur,
 	keyText = function(key: Enum.KeyCode): string
 		return UserInputService:GetStringForKeyCode(key)
 	end,

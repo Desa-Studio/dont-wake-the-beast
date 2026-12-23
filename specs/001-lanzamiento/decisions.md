@@ -66,6 +66,8 @@ del 2026-12-11.
 - **D120** sale de R001-T110 (2026-12-22), provisional: los ajustes se guardan con el perfil, sin pedir un guardado propio. Precisa D98.
 - **D122**, **D123** y **D124** salen de R001-T120 (2026-12-23), provisionales: etiquetas de tamaño, el hueco de una grande en brazos y carro,
   y la marca de peso que cuenta la carga.
+- **D121** sale de R001-T092 (2026-12-23), provisional: cómo entra y sale el foco, y una tecla de menú también en el
+  teclado. Precisa D103.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1995,3 +1997,23 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D1
   menudo conviene volver con un hueco libre. Donde antes ya se llegaba siempre, seguirla da hasta un 13 % menos de monedas por minuto.
 - **Regla:** en teléfono la marca mide 102 × 29 px. De dos que se taparían, solo sale la de la bestia más cercana al jugador.
 - **Coste si es un error:** `HaulRules.mark` se llama desde un solo sitio, `WeightIndicator`. Ni números de `Config` ni datos guardados.
+
+## D121 · El foco entra, vuelve y se suelta; `Menu` también en el teclado
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T092. Precisa D103.
+
+- **Regla:** `Menu` tiene tecla en el teclado: `BackSlash`, la que Roblox usa para eso. Lleva el foco al menú y, pulsada
+  otra vez, lo suelta. Su pista sale en los botones sin tecla propia: carro, reparar, bebida y, con mando, el de la
+  barrera. La letra pintada es la del teclado del jugador (`}` en uno español).
+- **Motivo:** con solo el teclado no se llegaba a esos botones: la tecla de Roblox no hacía nada fuera de un panel.
+- **Regla:** `Back` cierra el panel y, sin panel, suelta el foco del menú. Sin foco ni panel no hace nada ni se come la tecla.
+- **Motivo:** con un botón elegido, `ButtonA` lo pulsa en vez de saltar; tiene que haber una salida.
+- **Regla:** abrir un panel con su número también pone el foco dentro, para seguir con las flechas. Mover el ratón lo quita.
+- **Regla:** dentro de una lista el foco pasa por los botones apagados, y nunca por la `X` mientras haya otro control.
+- **Motivo:** un botón apagado cortaba la lista en dos; y desde la última bestia, ir a la derecha caía en la `X` y la
+  siguiente pulsación cerraba el panel en vez de vender.
+- **Regla:** junto a la caminadora, sin bestia al alcance ni panel abierto, la tecla de `Capture` entrena y para.
+- **Motivo:** es la acción del sitio, como en una bestia; otra tecla sería una más que aprender.
+- **Regla:** el candado de `Capture` pasa a la esquina derecha: la izquierda es de la pista.
+- **Coste si es un error:** la tecla, una línea de `Config/Input`; la caminadora, `followKey` en `TreadmillPrompt`; el foco,
+  `UI/Focus` y `Motion/Windows`. Ningún dato guardado.

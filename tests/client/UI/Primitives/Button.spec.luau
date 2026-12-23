@@ -72,6 +72,35 @@ describe("Button activation", function()
 		button.activate()
 		expect(activations).toBe(2)
 	end)
+end)
+
+describe("Button and its click", function()
+	it("tells Audio of a click, but not of a disabled button nor a silent one", function()
+		local taps = 0
+		require(UI.Motion).Tapped:Connect(function()
+			taps += 1
+		end)
+		local button = newButton("green")
+		-- One that is held down: letting go of it is no click.
+		local held = Button.new(root, {
+			text = "Hold",
+			theme = "green",
+			style = "Stud",
+			silent = true,
+			onActivated = function()
+				activations += 1
+			end,
+		})
+
+		button.activate()
+		expect(taps).toBe(1)
+		button.setDisabled(true)
+		button.activate()
+		expect(taps).toBe(1)
+		held.activate(Enum.UserInputType.Touch)
+		expect(taps).toBe(1)
+		expect(activations).toBe(2)
+	end)
 
 	it("takes a disabled button out of the gamepad's reach but keeps it sinking input", function()
 		local button = newButton("green")

@@ -25,6 +25,8 @@ export type Props = {
 	read style: Theme.ButtonStyle,
 	-- A key of Assets.Icons: a tilted sticker at the left of the label.
 	read icon: string?,
+	-- Whether it makes no click: a button that is held down.
+	read silent: boolean?,
 	read onActivated: () -> (),
 }
 
@@ -169,6 +171,19 @@ local function disable(parts: Parts, motion: Motion.ButtonMotion, disabled: bool
 	end
 end
 
+local function motionOf(
+	pressable: Layers.Pressable,
+	trove: Packages.Trove,
+	silent: boolean?
+): Motion.ButtonMotion
+	return Motion.bindButton({
+		instance = pressable.button,
+		scale = pressable.scale,
+		trove = trove,
+		silent = silent,
+	})
+end
+
 -- What the engine events call. A disabled button stays Active, so a tap on it never falls
 -- through to the game; `state.disabled` is what keeps it still and silent.
 local function handlersOf(motion: Motion.ButtonMotion, props: Props, state: State): Layers.Handlers
@@ -201,7 +216,7 @@ function Button.new(parent: Instance, props: Props): Handle
 	local parts = build(pressable.body, props, shape)
 	local icon = buildIcon(pressable.body, props.icon, shape, trove)
 	arrange(parts, icon, shape, nil)
-	local motion = Motion.bindButton({ instance = button, scale = pressable.scale, trove = trove })
+	local motion = motionOf(pressable, trove, props.silent)
 	local state: State = { disabled = false }
 	local handlers = handlersOf(motion, props, state)
 	Layers.wire(button, trove, handlers)
@@ -216,7 +231,7 @@ function Button.new(parent: Instance, props: Props): Handle
 			-- The screens repeat it several times per second: the rest tween plays once.
 			if disabled ~= state.disabled then
 				state.disabled = disabled
-				button.Selectable = not disabled
+				Motion.setOff(button, disabled)
 				disable(parts, motion, disabled)
 			end
 		end,

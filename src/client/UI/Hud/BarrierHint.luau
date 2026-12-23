@@ -16,6 +16,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
@@ -98,6 +99,8 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 	})
 	Layers.own(trove, button)
 	button.instance.Name = "HintButton"
+	-- The keyboard has the number of the panel it opens; the gamepad gets here through the menu.
+	Layers.own(trove, KeyHint.new(button.instance, ctx, "Biomes", "Menu"))
 	return {
 		root = root,
 		button = button,
