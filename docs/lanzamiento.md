@@ -67,7 +67,7 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   pruebas → **Monetization → Passes → Create pass** \[[E]\] y **Monetization → Developer Products → Create developer product** \[[F]\]. No marques
   ninguno como `Listed`: se venderían fuera del juego \[[F]\]. El número sale con **⋯ → Copy Asset ID**; pásalos por el chat, que van en
   `src/shared/Config/Shop.luau`.
-- [ ] **Subir los 14 iconos de la tienda** (`assets/ui/icon-*.png`; R001-T083). Di en el chat «sube los iconos»; Roblox los revisa. Hasta entonces se
+- [ ] **Subir los 18 iconos de la tienda** (`assets/ui/icon-*.png`; R001-T083). Di en el chat «sube los iconos»; Roblox los revisa. Hasta entonces se
   dibujan letras y piezas.
 - [ ] **Pedir otra publicación en pruebas, ya con los números puestos.** Cierra antes ese lugar en Studio, como la primera vez. Después entra
   y abre la tienda: cada cosa debe enseñar su precio en Robux, no
