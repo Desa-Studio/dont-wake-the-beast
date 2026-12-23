@@ -4,7 +4,11 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+
+local expect = JestGlobals.expect
 
 type Harness = ClientHarness.Harness
 
@@ -14,6 +18,8 @@ local CARRIER = 8000000002
 local CarrySteps = {}
 
 CarrySteps.carrier = CARRIER
+-- How far a breath may move the side of a beast.
+CarrySteps.breathStuds = 0.05
 
 -- The least and the greatest corners of the parts of `drawing` that show, along the axes of the world.
 function CarrySteps.cornersOf(drawing: Model): (Vector3, Vector3)
@@ -70,6 +76,17 @@ function CarrySteps.heldAs(
 	local drawing = harness.viewRoot:FindFirstChild(model.Name, true)
 	assert(drawing and drawing:IsA("Model"), "expected the carried beast to be drawn")
 	return drawing, model
+end
+
+-- Expects `drawing` to lie against the chest of the carrier at `root`, who faces -Z: across it, its
+-- near side as far into it as Config/BeastLook says, and on the forearms. It is asleep, so its
+-- breath moves its sides a little.
+function CarrySteps.expectAtChest(drawing: Model, root: BasePart)
+	local look = BeastLook.Hold
+	local low, high = CarrySteps.cornersOf(drawing)
+	local near = Vector3.new((low.X + high.X) / 2, low.Y, high.Z) - root.Position
+	local wanted = Vector3.new(0, look.Forearm, look.Overlap - look.BodyDepth)
+	expect((near - wanted).Magnitude < CarrySteps.breathStuds).toBe(true)
 end
 
 return CarrySteps

@@ -201,7 +201,8 @@ local Sizes = frozen({
 	}),
 	-- The mark over a sleeping beast: a pill of `Size` real px, `Compact` times that on a phone, with
 	-- the icon at its left, floating `Lift` studs over the beast's body; a beast too heavy pulses. Two
-	-- marks stay `Gap` px apart, or only the one of the nearer beast shows.
+	-- marks stay `Gap` px apart, or only the one of the nearer beast shows: the one that showed counts as
+	-- `KeepStuds` nearer.
 	WeightMark = frozen({
 		Size = Vector2.new(170, 48),
 		Lift = 7,
@@ -214,6 +215,7 @@ local Sizes = frozen({
 		Tilt = -8,
 		Compact = 0.6,
 		Gap = 6,
+		KeepStuds = 2,
 	}),
 })
 

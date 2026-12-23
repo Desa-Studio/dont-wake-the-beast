@@ -75,8 +75,6 @@ describe("HaulRules.mark with nothing on board", function()
 end)
 
 describe("HaulRules.mark with beasts on board", function()
-	local EPIC: HaulRules.Find = table.freeze({ species = "canyon_epic", at = CANYON })
-
 	it("is easy for the first ones, risky and then too heavy as the cart fills", function()
 		local got: { MovementRules.Indicator } = {}
 		for count = 0, 5 do
@@ -108,6 +106,36 @@ describe("HaulRules.mark with beasts on board", function()
 		expect(HaulRules.mark(haul({ riders = tired, calms = 9 }), COMMON)).toBe("reach")
 		expect(HaulRules.mark(haul({ riders = tired, calms = 0, cage = 20 }), COMMON)).toBe("heavy")
 	end)
+end)
+
+describe("HaulRules.mark on the way home", function()
+	it("counts that the others wake up sooner once one is awake", function()
+		-- At their own pace the others would sleep long enough for a cage this big to hold.
+		local load = riders(2, "canyon_common", 95)
+		table.insert(load, { species = "canyon_common", sleep = 0 })
+
+		expect(HaulRules.mark(haul({ riders = load, calms = 0, cage = 525 }), COMMON)).toBe("heavy")
+	end)
+
+	it("counts that one that gets restless on the way slows down the rest of it", function()
+		-- At the pace they set out with, nobody would wake up.
+		local load = haul({ riders = riders(2, "canyon_common", 75), calms = 0 })
+
+		expect(HaulRules.mark(load, COMMON)).toBe("tight")
+	end)
+
+	it("gives an answer from anywhere", function()
+		-- 1 stud apart: rounding once left a way that never ended.
+		local load = riders(1, "canyon_common", 80)
+		for z = -1260, -300 do
+			local find: HaulRules.Find = { species = "canyon_common", at = { x = 0, z = z } }
+			expect(HaulRules.mark(haul({ riders = load }), find)).toBe("reach")
+		end
+	end)
+end)
+
+describe("HaulRules.mark at its limits", function()
+	local EPIC: HaulRules.Find = table.freeze({ species = "canyon_epic", at = CANYON })
 
 	it("never says better of a beast than it would of it alone", function()
 		local slow = haul({ speed = 900, calms = 50, riders = riders(1, "meadow_common", 100) })
