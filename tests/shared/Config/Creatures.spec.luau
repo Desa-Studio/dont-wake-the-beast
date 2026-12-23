@@ -58,6 +58,15 @@ describe("Creatures", function()
 		end
 	end)
 
+	it("lays the Thundernap asleep on the ground, in its own body, with its veins lit", function()
+		local lying = assert(Creatures.meadow_epic.Asleep, "it has no sleeping body")
+		expect(math.abs(lying.Offset.Y - lying.Size.Y / 2) < 0.01).toBe(true)
+		expect(lying.GlowMeshId).never.toBe("")
+		expect(lying.GlowLevel > 0).toBe(true)
+	end)
+end)
+
+describe("Creatures, mutated", function()
 	it("has every mutation of every creature, in meshes of its own", function()
 		for id, creature in Creatures do
 			for name in Mutations do
@@ -76,12 +85,5 @@ describe("Creatures", function()
 				expect({ id, name, shared }).toEqual({ id, name, if name == "Golden" then 1 else 0 })
 			end
 		end
-	end)
-
-	it("lays the Thundernap asleep on the ground, in its own body, with its veins lit", function()
-		local lying = assert(Creatures.meadow_epic.Asleep, "it has no sleeping body")
-		expect(math.abs(lying.Offset.Y - lying.Size.Y / 2) < 0.01).toBe(true)
-		expect(lying.GlowMeshId).never.toBe("")
-		expect(lying.GlowLevel > 0).toBe(true)
 	end)
 end)
