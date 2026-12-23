@@ -17,6 +17,10 @@ local VIEW: CFrame? = CFrame.lookAt(Vector3.new(0, 30, -5), Vector3.new(0, 0, 40
 local FRAMES = 256
 -- Every `debug.profilebegin` of src/client, and those of the server, which shares the process in Studio.
 local LABELS = {
+	"AmbienceView",
+	"LandmarkView",
+	"MapReach",
+	"SceneryView",
 	"Audio",
 	"BeastView",
 	"BiomeView",

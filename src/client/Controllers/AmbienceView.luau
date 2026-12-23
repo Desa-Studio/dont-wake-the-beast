@@ -98,6 +98,7 @@ local function look()
 end
 
 local function step(seconds: number)
+	debug.profilebegin("AmbienceView")
 	sinceCheck += seconds
 	if sinceCheck >= CHECK_SECONDS then
 		sinceCheck = 0
@@ -107,6 +108,7 @@ local function step(seconds: number)
 		share = math.min(1, share + seconds / Config.Seconds)
 		show(if share < 1 then AmbienceRules.between(from, target, share) else target)
 	end
+	debug.profileend()
 end
 
 -- Stores dependencies and creates state. Must not yield.

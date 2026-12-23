@@ -648,6 +648,9 @@ es normal.
 
 ### La marca cuenta la carga (R001-T120)
 
+**Las tablas de este apartado son del mapa de 400 studs.** Las del mapa vóxel, con lo que cambia, están en
+[La marca en el mapa vóxel](#la-marca-en-el-mapa-vóxel-d61).
+
 La marca es de `Rules/HaulRules` (D124): recorre el camino a casa con las reglas del servidor, con el tamaño de la bestia y todo lo que el
 jugador ya lleva. Ningún número de `Config` cambia. El jugador simulado (`HaulSim.fill`) entra en `Canyon`, mira las marcas desde donde
 está, coge la mejor que se fía y vuelve a mirar; cuando no queda ninguna, vuelve a casa. «Antes» llena el carro de lo mejor que decía
@@ -826,3 +829,27 @@ tres etapas:
 | 9 | 274.080 | 32.000.000 | 128.000.000 | 320.000.000 |
 
 El tope manda ya en todos: ningún paquete paga más que el siguiente renacimiento.
+
+### La marca en el mapa vóxel (D61)
+
+Medido al unir las dos ramas, con todas las mejoras y 60 viajes por casilla (mapas 1 a 30, parcelas 4 y 8). «Llegan» es el carro entero
+en casa; «dormidas», los viajes que además llegan con todas dormidas; la última cifra, lo que suma al corral por minuto de viaje:
+
+| Etapa | Carro (huecos) | `Speed` | Solo `Easy`: llegan / dormidas · bestias · suma | También `Risky`: llegan / dormidas · suma | Lo mejor de una en una: llegan |
+|---|---|---|---|---|---|
+| `Canyon` | 1 (2) | 5.400 | 100 / 100 % · 2,0 · 464 | 100 / 100 % · 503 | 100 % |
+| `Canyon` | 2 (3) | 3.600 | 100 / 78 % · 2,4 · 334 | 92 / 50 % · 452 | 100 % |
+| `Canyon` | 3 (4) | 12.600 | 100 / 97 % · 3,1 · 1.018 | 82 / 50 % · 850 | 35 % |
+| `Canyon` | 4 (5) | 28.350 | 100 / 90 % · 4,9 · 1.918 | 100 / 73 % · 2.004 | 100 % |
+| `Canyon` | 5 (6) | 18.000 | 100 / 80 % · 4,0 · 1.319 | 88 / 35 % · 1.239 | 0 % |
+| `Frost` | 2 (3) | 10.800 | 100 / 100 % · 3,0 · 1.905 | 100 / 92 % · 2.152 | 100 % |
+| `Frost` | 4 (5) | 8.100 | 98 / 85 % · 4,6 · 2.354 | 93 / 67 % · 2.470 | 97 % |
+| `Volcano` | 3 (4) | 27.000 | 100 / 95 % · 3,9 · 4.847 | 92 / 63 % · 5.114 | 100 % |
+| `Volcano` | 5 (6) | 54.000 | 98 / 73 % · 3,3 · 5.053 | 72 / 45 % · 4.317 | 58 % |
+
+- **`Easy` cumple en las cinco etapas:** el carro llega siempre o casi, y con más de una bestia.
+- **`Risky` avisa de más.** De media en `Canyon`, el 62 % de esos viajes llega con todas dormidas (la prueba pedía menos del 40 %) y el
+  carro se rompe un 8 % de las veces. El mapa de 200 studs tiene menos barro y menos embestidas, y el camino a casa es más corto.
+- **La prueba cambia con el mapa:** `Marks.spec` pide ahora menos del 65 % y al menos 20 puntos menos que `Easy`, y juega 30 mapas en vez
+  de 4. Para que `Risky` vuelva a asustar con razón habría que endurecer las etapas o contar los `Calm` en la primera bestia: cambia el
+  ritmo del juego y no se ha tocado.

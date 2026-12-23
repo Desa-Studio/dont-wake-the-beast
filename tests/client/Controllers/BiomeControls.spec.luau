@@ -145,6 +145,15 @@ local function holdAnswer(): (result: unknown) -> ()
 	end
 end
 
+describe("BiomeControls and a biome that is open", function()
+	it("asks for nothing", function()
+		pushState({ biomes = { "Meadow", "Swamp" } })
+		ctx.BiomeControls.buy("Swamp")
+
+		expect(#harness.sent).toBe(0)
+	end)
+end)
+
 describe("BiomeControls and an answer that does not come", function()
 	it("stops waiting in the end, so that the player may ask again", function()
 		holdAnswer()

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -19,6 +20,8 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+-- The piece of the map over the mouth of each plot.
+local ARCH = "Pen"
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -76,6 +79,17 @@ describe("PlotLabels", function()
 		local halfRow = WorldLayout.rowWidth() / 2
 		expect(label("PenLabel").MaxDistance).toBeGreaterThan(halfRow)
 		expect(label("DeliveryLabel").MaxDistance).toBeLessThan(halfRow / 2)
+	end)
+end)
+
+describe("PlotLabels and the map", function()
+	it("names the pen over the arch of its plot, which would cover it from the plaza", function()
+		Steps.push(harness, { plot = 1 })
+
+		local anchor = label("PenLabel").Adornee
+		assert(anchor and anchor:IsA("BasePart"), "expected what the label hangs from")
+		local arch = MapPieces[ARCH]
+		expect(anchor.Position.Y).toBeGreaterThan(arch.Offset.Y + arch.Size.Y / 2)
 	end)
 end)
 

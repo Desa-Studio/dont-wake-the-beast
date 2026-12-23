@@ -178,9 +178,9 @@ local function onAnswer(biome: string, result: Context.ActionResult, isLate: boo
 	end
 end
 
--- Asks the server to open `biome` for coins, unless another purchase still waits.
+-- Asks the server to open `biome` for coins, unless it is open or another purchase still waits.
 function BiomeControls.buy(biome: string)
-	if BiomeControls.buying() then
+	if BiomeControls.buying() or BiomeControls.isOpen(biome) then
 		return
 	end
 	asked = biome
