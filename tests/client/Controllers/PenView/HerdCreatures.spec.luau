@@ -100,26 +100,38 @@ describe("Herd creatures", function()
 	end)
 end)
 
-describe("Herd whose meshes come late", function()
-	-- How many drawings of the pen are creatures.
-	local function count(): number
-		local creatures, drawings = 0, PenHarness.drawingsOf(harness, 1)
-		for _, drawing in drawings do
-			creatures += if drawing:FindFirstChild("FarStand") then 1 else 0
-		end
-		return creatures
+-- How many drawings of the pen are creatures.
+local function count(): number
+	local creatures, drawings = 0, PenHarness.drawingsOf(harness, 1)
+	for _, drawing in drawings do
+		creatures += if drawing:FindFirstChild("FarStand") then 1 else 0
 	end
+	return creatures
+end
 
-	it("wears blocks until they arrive and the creature from then on, where it was", function()
-		local arrived = false
-		harness.createMeshPart = function(meshId: string): BasePart
-			while not arrived do
-				task.wait()
-			end
-			local part = Instance.new("Part")
-			part.Name = meshId
-			return part
+-- Has the meshes wait for the function it returns.
+local function hold(): () -> ()
+	local arrived = false
+	harness.createMeshPart = function(meshId: string): BasePart
+		while not arrived do
+			task.wait()
 		end
+		local part = Instance.new("Part")
+		part.Name = meshId
+		return part
+	end
+	return function()
+		arrived = true
+		local deadline = os.clock() + 2
+		repeat
+			ClientHarness.check(harness)
+		until count() > 0 or os.clock() > deadline
+	end
+end
+
+describe("Herd whose meshes come late", function()
+	it("wears blocks until they arrive and the creature from then on, where it was", function()
+		local arrive = hold()
 		start()
 		expect(#PenHarness.drawingsOf(harness, 1)).toBe(30)
 		expect(count()).toBe(0)
@@ -128,11 +140,7 @@ describe("Herd whose meshes come late", function()
 			table.insert(before, drawing:GetPivot().Position)
 		end
 
-		arrived = true
-		local deadline = os.clock() + 2
-		repeat
-			ClientHarness.check(harness)
-		until count() > 0 or os.clock() > deadline
+		arrive()
 
 		expect(#PenHarness.drawingsOf(harness, 1)).toBe(30)
 		expect(count()).toBe(30)
@@ -144,5 +152,22 @@ describe("Herd whose meshes come late", function()
 			-- It may have walked during the looks at the pen, and no more.
 			expect(nearest).toBeLessThan(2)
 		end
+	end)
+
+	it("throws away the blocks it kept for later once they arrive", function()
+		local arrive = hold()
+		start()
+		local model = assert(harness.serverRoot:FindFirstChild("Plot1"), "no plot") :: Model
+		local before = PenHarness.drawingsOf(harness, 1)
+		PenHarness.show(model, 1, PenHarness.alike("meadow_common", 20))
+		ClientHarness.check(harness)
+		arrive()
+
+		expect(count()).toBe(20)
+		local left = 0
+		for _, drawing in before do
+			left += #drawing:GetChildren()
+		end
+		expect(left).toBe(0)
 	end)
 end)

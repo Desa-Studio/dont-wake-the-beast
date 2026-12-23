@@ -1637,7 +1637,8 @@ Precisada al construirla (R001-T112), también provisional:
 - **Regla:** media vuelta tarda 1,2 s, no 0,3, y una bestia avanza solo en la medida en que ya mira a donde va:
   no se desliza de lado ni gira de golpe.
 - **Regla:** al vender una, las que cambian de hueco acaban antes el tramo que llevaban. Si no, medio corral se
-  daría la vuelta a la vez.
+  daría la vuelta a la vez. Después se quedan quietas más o menos un tramo, unos 14 s: ya están donde acaba el
+  siguiente de su hueco nuevo.
 - **Regla:** entre 30 y 60 studs, un corral se mueve un fotograma sí y otro no.
 - **Sabido:** las bestias mayores que ese hueco, sobre todo las `Epic` de bloques, siguen tocándose en un corral de 30: no
   caben en 26 × 18 studs.

@@ -1060,7 +1060,9 @@ paseo, que salen de `init`), `tests/shared/Rules/PenWalkRules.spec.luau`,
 **Interfaces:**
 
 ```luau
-export type Leg = { read from: Point, read to: Point, read startsAt: number, read walkSeconds: number }
+export type Leg = {
+	read from: Point, read to: Point, read facing: number, read startsAt: number, read walkSeconds: number,
+}
 export type Walk = { read x: number, read z: number, read heading: number, read moving: boolean }
 -- The leg in course at `now` (server time): the same on every client, without any message.
 PenWalkRules.leg(plot: number, slot: number, now: number): Leg
