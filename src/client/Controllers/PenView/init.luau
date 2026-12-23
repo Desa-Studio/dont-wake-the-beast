@@ -290,9 +290,10 @@ function PenView.start()
 end
 
 -- How much of the pens shows from now on (decision D98): with `Low`, the beasts of the other pens
--- stand still, also in those drawn later.
+-- stand still, also in those drawn later, and the own plate flashes without halo or sparks.
 function PenView.setDetail(wanted: Creature.Detail)
 	detail = wanted
+	PlateFlash.setDetail(wanted)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

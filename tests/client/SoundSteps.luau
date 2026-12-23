@@ -69,6 +69,8 @@ function SoundSteps.join(s: Steps, more: Values?)
 		rebirths = 0,
 		biomes = { "Meadow" },
 		cart = SoundSteps.cart("parked", 100),
+		-- The music waits for them (decision D98).
+		settings = { sound = true, music = true, effects = "Auto" },
 	}
 	for key, value in more or {} do
 		values[key] = value

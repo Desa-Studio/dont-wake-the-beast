@@ -263,9 +263,11 @@ describe("Audio with the settings", function()
 	end)
 
 	it("keeps what the settings asked for before it started", function()
-		local Audio = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.Audio)
+		local Controllers = StarterPlayer.StarterPlayerScripts.Client.Controllers
 		-- SettingsControls starts before Audio does.
-		Audio.setGroups(false, false)
+		jest.spyOn(require(Controllers.SettingsControls), "start").mockImplementation(function()
+			require(Controllers.Audio).setGroups(false, false)
+		end)
 
 		SoundSteps.boot(s)
 

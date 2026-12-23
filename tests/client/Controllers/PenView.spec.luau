@@ -2,6 +2,7 @@
 -- Tests for PenView: the beasts and the coins this client draws on each plot near the camera, and
 -- always on its own, from a reserve it reuses; and the flash of the own plate after a collect.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
@@ -280,5 +281,28 @@ describe("PenView flash", function()
 		expect(Vector2.new(shown.Position.X - plate.x, shown.Position.Z - plate.z).Magnitude < 0.01).toBe(
 			true
 		)
+	end)
+
+	it("neither glows nor throws sparks in Low", function()
+		local own = plotWith(harness, 1, coins(OWN, 10000), {})
+		cameraNear(harness, 1, 20)
+		ClientHarness.check(harness)
+		local glow = harness.viewRoot:FindFirstChild("PlateFlash", true)
+		assert(glow and glow:IsA("BasePart"), "expected the flash of the plate")
+		local sparks = glow:FindFirstChildOfClass("ParticleEmitter")
+		assert(sparks, "expected the sparks of the plate")
+		local PenView = require(StarterPlayer.StarterPlayerScripts.Client.Controllers.PenView)
+		PenView.setDetail("Low")
+
+		own:SetAttribute("CoinsValue", 0.4)
+		ClientHarness.check(harness)
+
+		-- The plate still says that the coins were taken, with the same color and no halo.
+		expect(glow.Transparency < 1).toBe(true)
+		expect(glow.Material).toBe(Enum.Material.SmoothPlastic)
+		expect(sparks.Parent).toBeNil()
+		PenView.setDetail("High")
+		expect(glow.Material).toBe(Enum.Material.Neon)
+		expect(sparks.Parent).toBe(glow)
 	end)
 end)

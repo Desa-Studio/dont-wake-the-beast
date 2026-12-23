@@ -1926,3 +1926,16 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T094.
 - **Regla:** al abrirse, el panel enseña el primer bioma con premio sin cobrar.
 - **Regla:** la bestia se dibuja con sus colores normales aunque solo se haya entregado mutada; las gemas dicen qué mutaciones van.
 - **Coste si es un error:** solo cliente (`CollectionTabs`, `CollectionOffers`, `ThemeCollection`), sin tocar perfiles ni red.
+
+## D120 · Los ajustes se guardan con el perfil, sin pedir un guardado propio
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T110. Precisa D98.
+
+- **Regla:** cambiar un ajuste lo deja en el perfil del servidor, y se guarda en el siguiente guardado: el de salir, el
+  periódico o el que pida otra cosa. No pide uno.
+- **Motivo:** los guardados se agrupan (D75). Tocar un interruptor retrasaría el de unas monedas o una bestia.
+- **Límite:** si el servidor se cae antes de ese guardado, se pierde el cambio de ajuste y nada más.
+- **Regla:** en `Low`, el destello de la placa del corral conserva la forma y pierde el brillo y las chispas.
+- **Regla:** lo que se toca antes de que lleguen los ajustes guardados se aplica al momento y manda sobre lo guardado, solo en el
+  ajuste tocado. Si el servidor lo rechaza por no estar listo, se reenvía cuando llegan.
+- **Coste si es un error:** pedir el guardado es una línea en `Services/Settings`; el destello, `PlateFlash.setDetail`.

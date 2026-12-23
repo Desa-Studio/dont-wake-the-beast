@@ -1,0 +1,115 @@
+--!strict
+-- Tests for EffectsRules: how many effects show in Auto, which drops once on a device that runs slow
+-- and never comes back by itself, and how the player's own choice goes over it (decision D98).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local EffectsRules = require(ReplicatedStorage.Shared.Rules.EffectsRules)
+
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+
+type Auto = EffectsRules.Auto
+
+local WARMUP = 15
+local FAST = 1 / 60
+local SLOW = 1 / 25
+
+-- `auto` after `seconds` of frames of `frame` seconds.
+local function run(auto: Auto, seconds: number, frame: number): Auto
+	for _ = 1, math.round(seconds / frame) do
+		auto = EffectsRules.step(auto, frame)
+	end
+	return auto
+end
+
+-- A device that has just stopped loading, without a slow frame so far.
+local function warm(): Auto
+	return run(EffectsRules.start(nil), WARMUP + 1, FAST)
+end
+
+describe("EffectsRules.start", function()
+	it("starts low on a device set to low quality", function()
+		expect(EffectsRules.start(1).detail).toBe("Low")
+		expect(EffectsRules.start(3).detail).toBe("Low")
+		expect(EffectsRules.start(4).detail).toBe("High")
+		expect(EffectsRules.start(10).detail).toBe("High")
+		expect(EffectsRules.start(nil).detail).toBe("High")
+		-- The automatic level, as the engine numbers it.
+		expect(EffectsRules.start(0).detail).toBe("High")
+	end)
+end)
+
+describe("EffectsRules.step", function()
+	it("drops after five slow seconds", function()
+		-- Slow from the start: the time to load does not count.
+		local auto = run(EffectsRules.start(nil), WARMUP, SLOW)
+
+		expect(run(auto, 4.8, SLOW).detail).toBe("High")
+		expect(run(auto, 5.2, SLOW).detail).toBe("Low")
+	end)
+
+	it("drops a device that slows down later, a moment after the five seconds", function()
+		-- The average takes that moment to forget the fast frames.
+		expect(run(warm(), 5, SLOW).detail).toBe("High")
+		expect(run(warm(), 8, SLOW).detail).toBe("Low")
+	end)
+
+	it("stays high at thirty frames per second", function()
+		expect(run(warm(), 60, 1 / 30).detail).toBe("High")
+	end)
+
+	it("ignores the first fifteen seconds", function()
+		local loaded = run(EffectsRules.start(nil), WARMUP, 0.2)
+
+		expect(loaded.detail).toBe("High")
+		-- Nor do they count later: the device that runs well once loaded keeps its effects.
+		expect(run(loaded, 30, FAST).detail).toBe("High")
+	end)
+
+	it("ignores one long hitch", function()
+		local auto = EffectsRules.step(warm(), 2)
+
+		expect(auto.detail).toBe("High")
+		expect(run(auto, 10, FAST).detail).toBe("High")
+	end)
+
+	it("starts the count again after a good second", function()
+		local auto = run(warm(), 4, SLOW)
+		auto = run(auto, 2, FAST)
+
+		expect(run(auto, 4, SLOW).detail).toBe("High")
+	end)
+
+	it("never climbs back on its own", function()
+		local low = run(warm(), 8, SLOW)
+		expect(low.detail).toBe("Low")
+
+		expect(run(low, 120, FAST).detail).toBe("Low")
+	end)
+end)
+
+describe("EffectsRules average", function()
+	it("averages the same at 30 and at 60 frames per second", function()
+		-- What is left of an old average of 1/20 after two seconds at each pace.
+		local function left(frame: number): number
+			local before: Auto = { detail = "High", age = 100, slowFor = 0, average = 1 / 20 }
+			return (run(before, 2, frame).average - frame) / (1 / 20 - frame)
+		end
+
+		expect(math.abs(left(1 / 30) / left(1 / 60) - 1)).toBeLessThan(0.05)
+		expect(left(1 / 60)).toBeLessThan(0.2)
+	end)
+end)
+
+describe("EffectsRules.detailFor", function()
+	it("obeys the player over the device", function()
+		local high, low = EffectsRules.start(nil), EffectsRules.start(1)
+
+		expect(EffectsRules.detailFor("High", low)).toBe("High")
+		expect(EffectsRules.detailFor("Low", high)).toBe("Low")
+		expect(EffectsRules.detailFor("Auto", high)).toBe("High")
+		expect(EffectsRules.detailFor("Auto", low)).toBe("Low")
+	end)
+end)
