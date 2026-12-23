@@ -201,9 +201,15 @@ describe("FakeProfileStore when a profile saves", function()
 		expect(saved).toEqual({ { "b1" }, { "b1", "b2" }, { "b1", "b2" } })
 		expect(profile.saves).toBe(3)
 	end)
+end)
 
-	it("failSaves(1) makes the next save write nothing and tell nobody", function()
+describe("FakeProfileStore when a save fails", function()
+	it("failSaves(1) makes the next save write nothing and tell only onError", function()
 		local profile = openSession(KEY)
+		local errors = {}
+		store.onError = function(_: string, key: string)
+			table.insert(errors, key)
+		end
 		local saved = recordSaves(profile)
 		store:failSaves(1)
 		profile.Data.beasts = { "b1" }
@@ -211,9 +217,11 @@ describe("FakeProfileStore when a profile saves", function()
 		profile:Save()
 		expect(saved).toEqual({})
 		expect(savedBeasts(KEY)).toEqual({})
+		expect(errors).toEqual({ KEY })
 		profile:Save()
 
 		expect(saved).toEqual({ { "b1" } })
+		expect(errors).toEqual({ KEY })
 	end)
 end)
 

@@ -77,7 +77,7 @@ describe("ShopPanel requests", function()
 		tap("SpeedX2")
 		expect(#harness.sent).toBe(1)
 
-		-- With a keyboard the focus leaves the row that waits: the second press falls on another one.
+		-- Still the same double tap when it falls on the row beside.
 		tap("CoinsSmall")
 		expect(#harness.sent).toBe(1)
 

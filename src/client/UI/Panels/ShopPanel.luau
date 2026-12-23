@@ -160,8 +160,8 @@ type View = {
 local function buildList(list: Instance, ctx: ClientContext, trove: Packages.Trove): (Rows, Notes)
 	local rows: Rows, notes: Notes = {}, {}
 	local order = 0
-	-- One guard for every row: with a keyboard the focus leaves the row that waits, so the second press
-	-- of a double tap falls on another one.
+	-- One guard for every row: two presses this close are a double tap, also when the second one falls on
+	-- the row beside the first.
 	local buy = PanelWindow.once(ctx.deps.clock or os.clock, ctx.ShopControls.buy)
 	for _, group in GROUPS do
 		order += 1

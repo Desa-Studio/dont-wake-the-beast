@@ -15,13 +15,17 @@ table.freeze(NONE)
 
 local SaveGap = {}
 
--- When each session last saved, on the server clock, and the sessions with a save left pending.
--- Only Persistence, through this module, writes them.
-local lastSaves: { [Session]: number } = {}
-local pending: { [Session]: true } = {}
+-- Why a save is pending: somebody asked for it, or the last one was not written.
+type Reason = "asked" | "failed"
 
--- Notes that `session` saved at `now`; that save took along the one left pending.
-function SaveGap.saved(session: Session, now: number)
+-- When each session last saved, on the server clock, the sessions with a save left pending and how
+-- many calls to saveConfirmed run for each. Only Persistence, through this module, writes them.
+local lastSaves: { [Session]: number } = {}
+local pending: { [Session]: Reason } = {}
+local confirming: { [Session]: number } = {}
+
+-- Notes that a save of `session` starts at `now`; it takes along the one left pending.
+function SaveGap.started(session: Session, now: number)
 	lastSaves[session] = now
 	pending[session] = nil
 end
@@ -34,7 +38,20 @@ end
 
 -- Leaves one save of `session` pending; asking again inside the gap still leaves one.
 function SaveGap.defer(session: Session)
-	pending[session] = true
+	pending[session] = "asked"
+end
+
+-- Notes that saveConfirmed starts to wait for a save of `session`: it makes again the ones that fail,
+-- so the loop does not, until `confirmed` ends the wait.
+function SaveGap.confirm(session: Session)
+	confirming[session] = (confirming[session] or 0) + 1
+end
+
+-- Notes the end of one wait of saveConfirmed, whatever it answered. A save that failed after its last
+-- one is still pending, and goes with the loop.
+function SaveGap.confirmed(session: Session)
+	local count = (confirming[session] or 0) - 1
+	confirming[session] = if count > 0 then count else nil
 end
 
 -- Forgets the saves of `session`, which is closing or whose profile session ended: the store
@@ -52,9 +69,11 @@ function SaveGap.due(now: number): { Session }
 		return NONE
 	end
 	local due = {}
-	for session in pending do
+	for session, reason in pending do
 		if session.state ~= "ready" then
 			pending[session] = nil
+		elseif reason == "failed" and confirming[session] then
+			continue
 		elseif SaveGap.open(session, now) then
 			pending[session] = nil
 			table.insert(due, session)
@@ -63,14 +82,13 @@ function SaveGap.due(now: number): { Session }
 	return due
 end
 
--- Notes that the save of `session` threw at `now` because of `failure`: it is counted, and made again
--- when another gap ends, because what it was asked for is not saved yet.
-function SaveGap.failed(session: Session, now: number, failure: unknown)
+-- Notes at `now` that a save of `session` was not written: it is counted, and made again when another
+-- gap ends, because what it was asked for is not saved yet. However many fail, one is left pending.
+function SaveGap.failed(session: Session, now: number)
 	Log.count(SCOPE, "save_failed")
-	Log.warn(SCOPE, `the save of user {session.userId} failed: {tostring(failure)}`)
 	if session.state == "ready" then
 		lastSaves[session] = now
-		SaveGap.defer(session)
+		pending[session] = pending[session] or "failed"
 	end
 end
 
@@ -81,7 +99,8 @@ function SaveGap.flush(now: number, save: (session: Session) -> boolean)
 	for _, session in SaveGap.due(now) do
 		local ok, saved = pcall(save, session)
 		if not ok then
-			SaveGap.failed(session, now, saved)
+			Log.warn(SCOPE, `the save of user {session.userId} failed: {tostring(saved)}`)
+			SaveGap.failed(session, now)
 		elseif not saved then
 			Log.count(SCOPE, "save_failed")
 		end
