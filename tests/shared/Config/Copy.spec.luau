@@ -75,7 +75,7 @@ local function buttonTexts(): { string }
 		table.insert(texts, string.format(Hud.Cart.Repair, Format.thousands(cart.RepairPrice)))
 	end
 	for biome, price in BiomePrices do
-		local coins = Format.thousands(price)
+		local coins = Format.price(price)
 		table.insert(texts, string.format(Hud.Barrier.Ready, biome, coins))
 		table.insert(texts, string.format(Hud.Barrier.Poor, biome, coins))
 		table.insert(texts, string.format(Hud.Barrier.Previous, biome))

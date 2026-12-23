@@ -147,13 +147,12 @@ local function offerOf(ctx: ClientContext, gate: Gate, tile: boolean): Offer
 		local text = if tile then TEXTS.Tile else string.format(TEXTS.Previous, gate.previous)
 		return { biome = biome, text = text, ready = false }
 	elseif tile then
-		return { biome = biome, text = Format.thousands(price), ready = missing <= 0 }
+		return { biome = biome, text = Format.price(price), ready = missing <= 0 }
 	elseif missing > 0 then
-		-- Never fewer than what is missing: Format cuts the part of a coin.
-		local text = string.format(TEXTS.Poor, biome, Format.thousands(math.ceil(missing)))
+		local text = string.format(TEXTS.Poor, biome, Format.priceUp(missing))
 		return { biome = biome, text = text, ready = false }
 	end
-	local text = string.format(TEXTS.Ready, biome, Format.thousands(price))
+	local text = string.format(TEXTS.Ready, biome, Format.price(price))
 	return { biome = biome, text = text, ready = true }
 end
 

@@ -18,6 +18,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local MapPiece = require(ReplicatedStorage.Shared.Types.MapPiece)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
+local HarnessTroves = require(ReplicatedStorage.Tests.client.HarnessTroves)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
 -- Where the local character stands and where the camera is, unless a test moves them: off the
@@ -91,6 +92,8 @@ export type Harness = {
 	-- The UserId of the local player.
 	userId: number,
 	made: number,
+	-- Cleans every trove made since `new`.
+	letGo: () -> (),
 }
 
 local ClientHarness = {}
@@ -140,6 +143,7 @@ function ClientHarness.new(): Harness
 		chatReady = true,
 		userId = LOCAL_USER_ID,
 		made = 0,
+		letGo = HarnessTroves.watch(),
 	}
 end
 
@@ -354,6 +358,7 @@ function ClientHarness.sentNames(harness: Harness): { string }
 end
 
 function ClientHarness.destroy(harness: Harness)
+	harness.letGo()
 	-- Destroying the models takes their tags out of CollectionService.
 	harness.serverRoot:Destroy()
 	harness.viewRoot:Destroy()

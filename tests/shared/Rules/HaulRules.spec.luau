@@ -92,8 +92,9 @@ describe("HaulRules.mark with beasts on board", function()
 	end)
 
 	it("counts the size of those on board", function()
-		local small = haul({ riders = riders(3, "canyon_rare", 90, "Small") })
-		local large = haul({ riders = riders(3, "canyon_rare", 90, "Large") })
+		-- Faster than THIRD: the potholes of Canyon are on every way home (decision D50 of spec 003).
+		local small = haul({ speed = 14400, riders = riders(3, "canyon_rare", 90, "Small") })
+		local large = haul({ speed = 14400, riders = riders(3, "canyon_rare", 90, "Large") })
 
 		expect(HaulRules.mark(small, COMMON)).toBe("reach")
 		expect(HaulRules.mark(large, COMMON)).never.toBe("reach")

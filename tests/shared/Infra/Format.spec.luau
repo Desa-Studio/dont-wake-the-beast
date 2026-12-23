@@ -40,6 +40,16 @@ describe("Format.short", function()
 		})
 	end)
 
+	it("writes a price whole under a million and shortened from there", function()
+		expect(Format.price(750000)).toBe("750,000")
+		expect(Format.price(5000000)).toBe("5M")
+		expect(Format.price(32000000)).toBe("32M")
+		expect(Format.priceUp(38800)).toBe("38,800")
+		expect(Format.priceUp(0.5)).toBe("1")
+		-- What is missing is never less than it says.
+		expect(Format.priceUp(31999500)).toBe("32M")
+	end)
+
 	it("never says that the player has or misses less than it is", function()
 		-- What they have, rounded down; what they miss, up.
 		expect(Format.short(19999)).toBe("19.9K")

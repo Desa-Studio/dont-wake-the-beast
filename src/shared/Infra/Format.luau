@@ -97,6 +97,20 @@ function Format.shortUp(value: number): string
 	return Format.short(math.ceil(whole / step) * step)
 end
 
+-- From here on a price is shortened: a button has no room for all its digits.
+local SHORT_PRICE_FROM = 1e6
+
+-- Writes a price with all its digits under a million ("750,000") and shortened from there ("32M").
+function Format.price(value: number): string
+	return if value < SHORT_PRICE_FROM then Format.thousands(value) else Format.short(value)
+end
+
+-- The same rounded up, for the coins that are still missing.
+function Format.priceUp(value: number): string
+	local whole = math.ceil(value - EPSILON)
+	return if whole < SHORT_PRICE_FROM then Format.thousands(whole) else Format.shortUp(whole)
+end
+
 -- Writes `value`, what something makes per second: under 10, with one decimal unless it is whole, as
 -- 0.8 is not nothing; from 10 on, whole.
 function Format.rate(value: number): string
