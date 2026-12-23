@@ -198,11 +198,13 @@ local function followView(ctx: ClientContext, trove: Packages.Trove, look: () ->
 	end
 	local sinceCheck = 0
 	trove:Connect(frame, function(seconds: number)
+		debug.profilebegin(NAME)
 		sinceCheck += seconds
 		if sinceCheck >= BeastLook.ViewCheckSeconds then
 			sinceCheck = 0
 			look()
 		end
+		debug.profileend()
 	end)
 end
 

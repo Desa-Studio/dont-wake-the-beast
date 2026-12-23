@@ -308,10 +308,12 @@ local function followTime(ctx: ClientContext, trove: Packages.Trove, update: () 
 	if clock and frame then
 		local lastLook = clock()
 		trove:Connect(frame, function()
+			debug.profilebegin(NAME)
 			if clock() - lastLook >= Theme.Progress.CheckSeconds and ctx.TutorialView.view() then
 				lastLook = clock()
 				update()
 			end
+			debug.profileend()
 		end)
 	end
 end

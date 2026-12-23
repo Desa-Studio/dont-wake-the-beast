@@ -39,6 +39,8 @@ export type Drawing = {
 	pose: CreaturePose.Pose?,
 	from: CreaturePose.Pose?,
 	blendLeft: number,
+	-- The clip whose pose it was last seen whole in; nil while it melts into another one.
+	settled: string?,
 	near: boolean,
 	-- For one some way off, which moves in one of every two frames: whether it is of the half that skips
 	-- first, and whether it moved in the last frame, so that it may skip this one.
@@ -115,6 +117,7 @@ local function whole(
 		pose = if lies then nil else pose,
 		from = nil,
 		blendLeft = 0,
+		settled = nil,
 		near = true,
 		odd = false,
 		rested = false,

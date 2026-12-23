@@ -33,14 +33,21 @@ local PANELS = Theme.Panels
 local CHOICE = PANELS.Choice
 local BODY, SMALL = SIZES.Text.body.Height, SIZES.Text.small.Height
 
--- A beast to choose and the button that sells it.
-type Offer = { entry: PenEntry, button: Button.Handle }
+-- A beast to choose, at its place in the pen, its row and the button that sells it.
+type Offer = {
+	entry: PenEntry,
+	index: number,
+	row: Frame,
+	button: Button.Handle,
+	trove: Packages.Trove,
+}
 
--- The beasts to choose from by their place in the pen (0 the one that arrives), the one that waits for
--- its second press with until when it counts, and the last one that was sold.
+-- The beasts to choose from, in `list`, by their place in the pen (0 the one that arrives), the one that
+-- waits for its second press with until when it counts, and the last one that was sold.
 type Sales = {
 	ctx: ClientContext,
 	clock: () -> number,
+	list: ScrollingFrame,
 	offers: { [number]: Offer },
 	asked: { index: number, limit: number }?,
 	sold: number?,
@@ -98,9 +105,11 @@ local function follow(sales: Sales, trove: Packages.Trove)
 	local frame = ctx.deps.frame
 	if frame then
 		trove:Connect(frame, function()
+			debug.profilebegin(NAME)
 			if sales.asked and sales.clock() >= sales.asked.limit then
 				forget(sales)
 			end
+			debug.profileend()
 		end)
 	end
 	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
@@ -185,15 +194,14 @@ local function buildWords(
 	rate.instance.Size = UDim2.new(1, -(left + width), 0, SMALL)
 end
 
--- The row of `entry`, the beast at `index` of the pen (0 the one that arrives), in `list`.
+-- The row of `entry` in `list`, with a tag for the one that arrives.
 local function buildChoice(
 	list: Instance,
-	index: number,
 	entry: PenEntry,
+	isNew: boolean,
 	trove: Packages.Trove
 ): Frame
-	local row: Frame = trove:Add(Layers.frame(`Choice{index}`, nil))
-	row.LayoutOrder = index
+	local row: Frame = trove:Add(Layers.frame("Choice", nil))
 	row.Size = UDim2.new(1, 0, 0, CHOICE.Height)
 	row.BackgroundTransparency = SIZES.Slot.Fade
 	row.BackgroundColor3 = COLORS.Slot
@@ -203,9 +211,57 @@ local function buildChoice(
 		NumberSequence.new(0.6, 1)
 	local icon = buildIcon(row, entry, trove)
 	local left = 2 * PANELS.Gap + icon
-	buildWords(row, entry, { left = left, isNew = index == 0 }, trove)
+	buildWords(row, entry, { left = left, isNew = isNew }, trove)
 	row.Parent = list
 	return row
+end
+
+-- Puts `offer` at `index` of the list.
+local function place(offer: Offer, index: number)
+	offer.index = index
+	offer.row.Name, offer.row.LayoutOrder = `Choice{index}`, index
+end
+
+-- A new offer of `entry` for `index`, 0 for the one that arrives.
+local function buildOffer(sales: Sales, index: number, entry: PenEntry): Offer
+	local trove = Trove.new()
+	local row = buildChoice(sales.list, entry, index == 0, trove)
+	local offer: Offer
+	local button = buildSale(row, function()
+		press(sales, offer.index)
+	end, trove)
+	offer = { entry = entry, index = index, row = row, button = button, trove = trove }
+	place(offer, index)
+	return offer
+end
+
+-- Offers `arriving` and the beasts of `pen`, or nothing when none arrives: the row of a beast that stays
+-- goes with it to its place, and only a new beast has one built.
+local function offerAll(sales: Sales, arriving: PenEntry?, pen: { PenEntry })
+	local new, left = sales.offers[0], {}
+	for index = 1, #sales.offers do
+		table.insert(left, sales.offers[index])
+	end
+	local offers: { [number]: Offer } = {}
+	if arriving then
+		if new and PanelWindow.same(new.entry, arriving) then
+			offers[0], new = new, nil
+		else
+			offers[0] = buildOffer(sales, 0, arriving)
+		end
+		for index, entry in pen do
+			local offer = PanelWindow.takeAlike(left, entry) or buildOffer(sales, index, entry)
+			place(offer, index)
+			offers[index] = offer
+		end
+	end
+	if new then
+		new.trove:Destroy()
+	end
+	for _, offer in left do
+		offer.trove:Destroy()
+	end
+	sales.offers = offers
 end
 
 -- What tells `entry` from a beast of another kind, in the key below.
@@ -246,15 +302,11 @@ function FullPenPrompt.build(parent: Instance, ctx: ClientContext): ClientContex
 	local window = PanelWindow.new(root, ctx, windowProps, trove)
 	local list = buildBody(window.body, trove)
 	local economy = ctx.EconomyControls
-	local choices: Packages.Trove = trove:Extend()
 	local shownKey: string? = nil
-	local sales: Sales = { ctx = ctx, clock = ctx.deps.clock or os.clock, offers = {} }
-	local function offer(index: number, entry: PenEntry)
-		local button = buildSale(buildChoice(list, index, entry, choices), function()
-			press(sales, index)
-		end, choices)
-		sales.offers[index] = { entry = entry, button = button }
-	end
+	local sales: Sales = { ctx = ctx, clock = ctx.deps.clock or os.clock, list = list, offers = {} }
+	trove:Add(function()
+		offerAll(sales, nil, {})
+	end)
 	local function refresh()
 		local arriving, pen = economy.fullPen(), economy.pen()
 		local key = keyOf(arriving, pen)
@@ -263,15 +315,7 @@ function FullPenPrompt.build(parent: Instance, ctx: ClientContext): ClientContex
 		end
 		shownKey = key
 		sales.asked, sales.sold = nil, nil
-		table.clear(sales.offers)
-		choices:Clean()
-		if arriving == nil then
-			return
-		end
-		offer(0, arriving)
-		for index, entry in pen do
-			offer(index, entry)
-		end
+		offerAll(sales, arriving, pen)
 		show(sales)
 	end
 	follow(sales, trove)

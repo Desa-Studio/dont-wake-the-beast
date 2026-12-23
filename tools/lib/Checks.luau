@@ -33,6 +33,8 @@ local GAME_FOLDERS = table.freeze({ "src/", "tests/" })
 
 -- What the published place does not contain: test.project.json mounts them, the game does not.
 local TEST_ONLY_FOLDER = "tests/"
+-- What is in it is pasted whole in Studio, and is no module of the place.
+local PASTED_FOLDER = "tests/perf/"
 local TEST_ONLY_MOUNT = "DevPackages"
 
 -- Folders whose modules reach their peers through `ctx`, never through `require`.
@@ -108,14 +110,16 @@ local function layerProblem(fromPath: string, toPath: string): string?
 	return nil
 end
 
--- What is wrong with one require of `fromPath`, if anything.
+-- What is wrong with one require of `fromPath`, if anything. A script pasted in Studio may take, as a
+-- value, a library that comes with Studio.
 local function requireProblem(
 	fromPath: string,
 	site: Requires.RequireSite,
 	known: { [string]: boolean }
 ): string?
 	local target, outside = Requires.resolve(fromPath, site, known)
-	if not target and not outside then
+	local isStudios = site.kind == "dynamic" and startsWith(fromPath, PASTED_FOLDER)
+	if not target and not outside and not isStudios then
 		return `cannot resolve require({site.target}): use a static path to a module of this repository`
 	end
 	local isTestOnly = outside == TEST_ONLY_MOUNT

@@ -287,6 +287,7 @@ local function followCreatures(view: View, trove: Packages.Trove)
 		if next(view.cards) == nil then
 			return
 		end
+		debug.profilebegin(NAME)
 		waited += seconds
 		if waited >= SIZES.LookSeconds then
 			waited = 0
@@ -294,6 +295,7 @@ local function followCreatures(view: View, trove: Packages.Trove)
 				card.refresh()
 			end
 		end
+		debug.profileend()
 	end)
 end
 

@@ -23,8 +23,13 @@ local TEXTS = Copy.Panels.Pen
 -- After any beast.
 local LAST = 10000
 
--- One beast of the grid: built for one kind of beast at one place of the pen.
-export type Card = { entry: Economy.PenEntry, slot: ItemSlot.Handle, trove: Packages.Trove }
+-- One beast of the grid: built for one kind of beast, and moved with `place` to its place in the pen.
+export type Card = {
+	entry: Economy.PenEntry,
+	slot: ItemSlot.Handle,
+	trove: Packages.Trove,
+	place: (index: number) -> (),
+}
 
 local PenCards = {}
 
@@ -48,30 +53,39 @@ local function fill(
 	note.instance.Position = UDim2.new(0, 0, 1, -SMALL)
 end
 
--- The card of the beast `entry` at `index` of the pen, in `grid`; picking it calls `choose`.
+-- The card of the beast `entry` in `grid`, without a place yet; picking it calls `choose` with the one it
+-- has by then.
 function PenCards.beast(
 	grid: Instance,
-	index: number,
 	entry: Economy.PenEntry,
-	choose: (number) -> ()
+	choose: (index: number) -> ()
 ): Card
-	local trove = Trove.new()
-	local card: Frame = trove:Add(Layers.frame(`Beast{index}`, nil))
-	card.LayoutOrder = index
+	local trove, place = Trove.new(), 0
+	local card: Frame = trove:Add(Layers.frame("Beast", nil))
 	local slot = ItemSlot.new(card, {
 		icon = BEAST_ICON,
 		rarity = BeastRegistry.get(entry.species).rarity,
 		tag = PanelWindow.tagOf(entry),
 		onActivated = function()
-			choose(index)
+			choose(place)
 		end,
 	})
-	slot.instance.Name = `Slot{index}`
 	PanelWindow.markMutation(slot.instance, entry, Theme.Panels.Gem, trove)
 	local words = { title = PanelWindow.nameOf(entry), note = PanelWindow.rateOf(entry) }
 	fill(card, slot, words, trove)
 	card.Parent = grid
-	return { entry = entry, slot = slot, trove = trove }
+	return {
+		entry = entry,
+		slot = slot,
+		trove = trove,
+		place = function(index: number)
+			if index ~= place then
+				place = index
+				card.LayoutOrder = index
+				card.Name, slot.instance.Name = `Beast{index}`, `Slot{index}`
+			end
+		end,
+	}
 end
 
 -- The places that `level` of the Pen upgrade opens, at the end of `grid` and owned by `trove`; picking

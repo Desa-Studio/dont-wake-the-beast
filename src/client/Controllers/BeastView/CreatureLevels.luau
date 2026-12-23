@@ -26,6 +26,8 @@ export type Leveled = {
 	clip: string,
 	-- The one it plays when that one ends; nil for one that nothing follows.
 	after: string?,
+	-- The clip whose pose it was last seen whole in; nil while it melts into another one.
+	settled: string?,
 	near: boolean,
 	distance: number,
 	-- The level and the clip its parts last showed, so that they change only when it does.
@@ -108,18 +110,28 @@ function CreatureLevels.isNear(was: boolean, distance: number): boolean
 	return distance <= switch + margin
 end
 
--- Those that go somewhere first, and then the nearest: one that stands still with its legs still is
--- seen by nobody, and one that slides, by everybody.
-local function goingFirst(a: Leveled, b: Leveled): boolean
-	local goes = CreaturePose.goes(a.after or a.clip)
-	if goes ~= CreaturePose.goes(b.after or b.clip) then
-		return goes
+-- Whether `drawing` shows the pose of its clip, and nothing is left for it to end.
+function CreatureLevels.isSettled(drawing: Leveled): boolean
+	return drawing.after == nil and drawing.settled == drawing.clip
+end
+
+-- How soon `drawing` moves when not all do: the ones that go somewhere, those that change their pose,
+-- and the rest. One that stands still with its legs still is seen by nobody, and one that slides, by
+-- everybody.
+local function turnOf(drawing: Leveled): number
+	if CreaturePose.goes(drawing.after or drawing.clip) then
+		return 1
 	end
-	return a.distance < b.distance
+	return if CreatureLevels.isSettled(drawing) then 3 else 2
+end
+
+local function goingFirst(a: Leveled, b: Leveled): boolean
+	local turnA, turnB = turnOf(a), turnOf(b)
+	return if turnA == turnB then a.distance < b.distance else turnA < turnB
 end
 
 -- How many of the drawings of `nearby` move this frame. When not all of them do, it puts the
--- ones that go somewhere first, and then the nearest.
+-- ones that go somewhere first, then those that change their pose, and then the nearest.
 function CreatureLevels.moving<T>(nearby: { T & Leveled }): number
 	local allowed = CreatureTemplates.maxAnimated()
 	if detail == "Low" then

@@ -102,7 +102,7 @@ end)
 
 describe("PenWalkRules.leg of the next slot", function()
 	it("takes the beast of the next slot, a leg later, to the very same place", function()
-		-- So a beast that moves up a slot after a sale is already where its next leg ends.
+		-- All follow one tour, each a spot ahead of the slot before.
 		watch(3, LEG, function(plot, slot, now)
 			if slot > 1 then
 				local middle = PenWalkRules.leg(plot, slot, now).startsAt + LEG / 2

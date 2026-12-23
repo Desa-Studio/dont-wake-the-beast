@@ -250,11 +250,13 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 	local frame = ctx.deps.frame
 	if frame and ctx.deps.guiRoot then
 		trove:Connect(frame, function(seconds: number)
+			debug.profilebegin(NAME)
 			sinceCheck += seconds
 			if sinceCheck >= BeastLook.ViewCheckSeconds then
 				sinceCheck = 0
 				refresh()
 			end
+			debug.profileend()
 		end)
 	end
 	root.Parent = parent

@@ -153,3 +153,49 @@ describe("CreatureDrawings over the limit", function()
 		expect(part(shownOne, "Head").CFrame).never.toBe(b)
 	end)
 end)
+
+describe("CreatureDrawings that stop over the limit", function()
+	-- Where the body of `drawing` is over its pivot: a stud higher in the middle of the fake stride.
+	local function bodyOver(drawing: Model): number
+		return part(drawing, "Body").Position.Y - drawing:GetPivot().Position.Y
+	end
+
+	it("ends one that stops in the pose of its clip, and not halfway through a stride", function()
+		boot(1)
+		local stopping, going = drawn(5), drawn(20)
+		local standing = bodyOver(stopping)
+		CreatureDrawings.play(stopping, "Walk")
+		CreatureDrawings.play(going, "Walk")
+		-- A second to wake up, and then the nearest walks to the middle of its stride.
+		for _ = 1, 4 do
+			CreatureDrawings.step(0.5, HERE)
+		end
+		expect(bodyOver(stopping) - standing).toBeGreaterThan(0.4)
+
+		CreatureDrawings.play(stopping, "Idle")
+		for _ = 1, 30 do
+			CreatureDrawings.step(FRAME, HERE)
+		end
+		expect(CreatureDrawings.clipOf(stopping)).toBe("Idle")
+		expect(bodyOver(stopping)).toBeCloseTo(standing, 3)
+	end)
+
+	it("melts the one that stops when there is room, after those that go", function()
+		boot(2)
+		local still, stopping, going = drawn(5), drawn(10), drawn(20)
+		local standing = bodyOver(stopping)
+		CreatureDrawings.play(still, "Idle")
+		CreatureDrawings.play(stopping, "Walk")
+		CreatureDrawings.play(going, "Walk")
+		for _ = 1, 4 do
+			CreatureDrawings.step(0.5, HERE)
+		end
+		local high = bodyOver(stopping) - standing
+		CreatureDrawings.play(stopping, "Idle")
+		CreatureDrawings.step(CreatureView.BlendSeconds / 2, HERE)
+		CreatureDrawings.step(0, HERE)
+		local halfway = bodyOver(stopping) - standing
+		expect(halfway).toBeGreaterThan(0.1)
+		expect(halfway).toBeLessThan(high - 0.1)
+	end)
+end)

@@ -93,7 +93,9 @@ local function follow(self: Requests)
 	self._following:Clean()
 	if frame then
 		self._following:Connect(frame, function()
+			debug.profilebegin("Requests")
 			expire(self)
+			debug.profileend()
 		end)
 	end
 end

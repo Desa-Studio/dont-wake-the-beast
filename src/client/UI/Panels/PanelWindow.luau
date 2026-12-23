@@ -230,4 +230,18 @@ function PanelWindow.same(a: Economy.PenEntry?, b: Economy.PenEntry?): boolean
 	return a ~= nil and b ~= nil and EconomyRules.sameEntry(a, b)
 end
 
+-- Takes out of `left` the first of what is drawn for a beast like `entry`, to go on with it at its new
+-- place; nil when there is none.
+function PanelWindow.takeAlike<T>(
+	left: { T & { read entry: Economy.PenEntry } },
+	entry: Economy.PenEntry
+): T?
+	for at, drawn in left do
+		if EconomyRules.sameEntry(drawn.entry, entry) then
+			return table.remove(left, at)
+		end
+	end
+	return nil
+end
+
 return PanelWindow

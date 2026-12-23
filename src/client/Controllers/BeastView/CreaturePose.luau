@@ -26,7 +26,7 @@ local BURST = 0.75
 local CreaturePose = {}
 
 -- The poses worked out so far, by the clips they come from, which a creature and its variants share,
--- the name of the clip and the step. As many as the clips have steps: 3 s at most make 180.
+-- the name of the clip and the step. As many as the clips have steps: the longest today, of 4 s, makes 240.
 local kept: { [{ [string]: Creature.Clip }]: { [string]: { [number]: Pose } } } = {}
 
 -- The key `seconds` into `clip` falls after, from 0, and how far towards the next one it is.
