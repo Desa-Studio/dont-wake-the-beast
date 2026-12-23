@@ -53,6 +53,9 @@ Cielos (lado, arriba, abajo): en `src/shared/Config/Ambience.luau`. Vistas de la
 - **La CI de GitHub falla en esta rama** aunque en local pasa todo: las pruebas devuelven a Open Cloud 170 MB y el máximo
   son 4, así que allí no se ve ningún resultado. Causa sin encontrar. En `noche-2026-12-22` la CI ya fallaba antes por
   otro motivo: cuatro pruebas de `Carry/Arms.spec`.
+- Avisos de la otra sesión para cuando se unan las ramas: con 30 bestias el corral queda apretado y se atraviesan al
+  pasear (pide más sitio, sin pisar la entrega ni la placa); y su `UI/World/PlotLabels.luau` ya pone los rótulos
+  «Your pen», «Drop here!» y «Your coins», que solo ve el dueño: hay que quedarse con un solo juego de rótulos.
 - Sin probar: un teléfono real y varios jugadores a la vez.
 - Unir esta rama con `noche-2026-12-22` da choques en `docs/balance.md`, `tests/balance/Hauls.spec.luau`,
   `src/shared/Types/ClientContext.luau` y `tests/client/ClientHarness.luau`. Al unir, `SettingsControls` tiene que
