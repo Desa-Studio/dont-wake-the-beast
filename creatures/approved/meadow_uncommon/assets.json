@@ -1,19 +1,21 @@
 {
- "model": "rbxassetid://84456516581840",
- "texture": "rbxassetid://71088668027415",
+ "identity": "f1c184637d4ef2a8b5d765e761277457ced020f89c53c1576eaeee4e2e8dd4ea",
+ "reduced": "dddfefa23825444be1e369787210e380bdff755460d6fca9ac23c953497cee94",
+ "model": "rbxassetid://109767486078643",
  "meshes": {
-  "Body": "rbxassetid://94206940329058",
-  "Chest": "rbxassetid://104407848984347",
-  "Hips": "rbxassetid://103707725633012",
-  "Head": "rbxassetid://118878677699635",
-  "Ears": "rbxassetid://86656318746359",
-  "LegFL": "rbxassetid://101487970372402",
-  "LegFR": "rbxassetid://129881813232173",
-  "LegBL": "rbxassetid://101327524417938",
-  "LegBR": "rbxassetid://96478952751034",
-  "Tufts": "rbxassetid://99111301830855",
-  "Eyes": "rbxassetid://127188906209066",
-  "FarSleep": "rbxassetid://128496941489866",
-  "FarStand": "rbxassetid://110360076088293"
+  "Body": "rbxassetid://108413150518148",
+  "Head": "rbxassetid://114779052378771",
+  "Ears": "rbxassetid://139283754542550",
+  "LegFL": "rbxassetid://129787220891926",
+  "LegFR": "rbxassetid://107725506341014",
+  "LegBL": "rbxassetid://116000762865668",
+  "LegBR": "rbxassetid://116605196601930",
+  "Tail": "rbxassetid://80393884301086",
+  "Tufts": "rbxassetid://86631463939597",
+  "Eyes": "rbxassetid://109350161554348",
+  "FarSleep": "rbxassetid://131121368798934",
+  "FarStand": "rbxassetid://98230434694870",
+  "SleepBody": "rbxassetid://134230093186186",
+  "SleepGlow": "rbxassetid://82225611840712"
  }
 }

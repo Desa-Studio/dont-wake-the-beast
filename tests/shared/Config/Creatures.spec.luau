@@ -1,6 +1,6 @@
 --!strict
 -- Tests for Config/Creatures: the four species of the Meadow have a creature of their own, and every
--- mesh the registry names is one of Roblox, used once (R002-T025).
+-- mesh the registry names is one of Roblox, used once (R002-T025), without a texture (R002-T045).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -46,6 +46,13 @@ describe("Creatures", function()
 				expect({ id, mesh, owners[mesh] }).toEqual({ id, mesh })
 				owners[mesh] = id
 			end
+		end
+	end)
+
+	it("draws none with the texture of the voxel style, and each asleep in its own body", function()
+		for id, creature in Creatures do
+			local texture, isLying = creature.TextureId, creature.Asleep ~= nil
+			expect({ id, texture, isLying }).toEqual({ id, "", true })
 		end
 	end)
 
