@@ -1877,7 +1877,7 @@ sprint 5.
 | Si el servidor no contesta a una acción del carro, sus tres botones se quedan bloqueados; el rechazo de captura nombra el bioma de la bestia más cercana (aplazados que R001-T121 no tenía en su ficha) | R001-T116 |
 | Barro: lento hasta 0,2 s tras reaparecer, y saltar un charco frena igual; `Legendary` suelta al llegar la siguiente, sin prueba; bestia encajonada que gira 10 s o cruza rocas con las seis caídas tapadas; prueba del `return from` (aplazados que R001-T121 no tenía en su ficha) | R001-T097 |
 | Con el chat abierto en táctil, el tutorial puede decir `Open Upgrades` con ese botón apartado; en tableta, el aviso rosa queda a 4 px de `Shop` (visto en R001-T119) | R001-T116 |
-| La marca `Easy` mira cada bestia sola: con el carro 3 y 12.600 de `Speed`, cuatro `Easy` rompen el carro 23 de 24 veces. Que cuente la carga o avise (R001-T089) | R001-T120 |
+| La marca `Easy` mira cada bestia sola: con el carro 3 y 12.600 de `Speed`, cuatro `Easy` rompen el carro el 91 % de 120 viajes simulados; con el 5 y 18.000, siempre. Tampoco cuenta el tamaño. Que cuente la carga y el tamaño, o avise (R001-T089) | R001-T120 |
 | Probar en una tableta real si Roblox abre el chat solo y cuánto tarda, y entrar con una cuenta sin chat: si Roblox diera un tamaño de ventana, los botones de la izquierda quedarían apartados (revisión de R001-T119) | R001-T097 |
 | `Layouts.spec` no nota una clave de estado mal escrita en un panel: cada tarea añade `shows` a sus estados con panel (revisión de R001-T119) | R001-T094, R001-T095, R001-T110 y R001-T122 |
 | Medir en una tableta lenta cuándo abre Roblox el chat: si pasa de 10 s, el jugador nuevo empieza sin `Pen`, `Upgrades` ni `Shop`; se sube `Theme.Chat.OpensWithin` (revisión de R001-T119) | R001-T097 |
