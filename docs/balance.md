@@ -606,45 +606,52 @@ es normal.
 
 ### La marca cuenta la carga (R001-T120)
 
-La marca es de `Rules/HaulRules` (D124): cuenta el tamaño de la bestia y todo lo que el jugador ya lleva. Ningún número de `Config`
-cambia. El jugador simulado (`HaulSim.fill`) entra en `Canyon`, mira las marcas desde donde está con lo que lleva, coge la mejor
-`Easy` y vuelve a mirar; cuando ninguna dice `Easy`, vuelve a casa. «Antes» llena el carro con la marca de R001-T089.
+La marca es de `Rules/HaulRules` (D124): recorre el camino a casa con las reglas del servidor, con el tamaño de la bestia y todo lo que el
+jugador ya lleva. Ningún número de `Config` cambia. El jugador simulado (`HaulSim.fill`) entra en `Canyon`, mira las marcas desde donde
+está, coge la mejor que se fía y vuelve a mirar; cuando no queda ninguna, vuelve a casa. «Antes» llena el carro de lo mejor que decía
+`Easy` en R001-T089.
 
-Con todas las mejoras, 120 viajes por casilla: cuántos llegan, bestias por viaje y monedas por minuto.
+Con todas las mejoras, 120 viajes por casilla. «Llegan» es el carro entero en casa; «dormidas», los viajes que además llegan con todas
+dormidas. La última cifra es lo que el viaje suma al corral, en monedas por segundo, por cada minuto que dura:
 
-| Carro | `Speed` | Antes | Ahora |
+| Carro | `Speed` | Antes: llegan · suma | Solo `Easy`: llegan / dormidas · bestias · suma | También `Risky`: llegan / dormidas · suma |
+|---|---|---|---|---|
+| 1 (2 huecos) | 3.600 | 100 % · 323 | 100 / 100 % · 2,0 · 282 | 100 / 99 % · 372 |
+| 1 | 5.400 | 100 % · 450 | 100 / 100 % · 2,0 · 451 | 100 / 99 % · 490 |
+| 1 | 7.020 | 100 % · 605 | 100 / 100 % · 2,0 · 590 | 98 / 55 % · 606 |
+| 2 (3 huecos) | 3.600 | 100 % · 410 | 100 / 80 % · 2,9 · 361 | 95 / 33 % · 429 |
+| 2 | 7.200 | 87 % · 558 | 100 / 82 % · 2,7 · 592 | 68 / 4 % · 454 |
+| 3 (4 huecos) | 3.600 | 49 % · 231 | 100 / 66 % · 2,9 · 353 | 72 / 6 % · 313 |
+| 3 | 7.200 | **22 %** · 172 | 100 / 75 % · 2,6 · 564 | 45 / 1 % · 285 |
+| 3 | 12.600 | **9 %** · 95 | 100 / 82 % · 3,1 · 969 | 65 / 5 % · 632 |
+| 3 | 18.900 | 96 % · 1.306 | 100 / 85 % · 3,9 · 1.333 | 77 / 10 % · 1.101 |
+| 4 (5 huecos) | 28.350 | 85 % · 1.540 | 97 / 54 % · 4,5 · 1.683 | 85 / 25 % · 1.562 |
+| 4 | 32.400 | 92 % · 1.810 | 98 / 59 % · 4,6 · 1.860 | 95 / 50 % · 1.859 |
+| 5 (6 huecos) | 9.000 | **0 %** · 0 | 100 / 75 % · 3,0 · 681 | 42 / 3 % · 294 |
+| 5 | 18.000 | **0 %** · 0 | 100 / 44 % · 3,8 · 1.191 | 70 / 0 % · 899 |
+| 5 | 27.000 | **37 %** · 617 | 97 / 30 % · 4,4 · 1.562 | 50 / 0 % · 866 |
+| 5 | 36.000 | 65 % · 1.352 | 97 / 26 % · 4,9 · 1.837 | 84 / 7 % · 1.669 |
+| 5 | 54.000 | 94 % · 2.169 | 99 / 53 % · 5,5 · 2.195 | 96 / 45 % · 2.204 |
+
+Con pocas mejoras (`Soft Grip` 3, `Calm Kit` 2, `Cage` 2, `Suspension` 2) y sin ninguna, 60 viajes por casilla, solo con `Easy`:
+
+| Carro | `Speed` | Pocas: antes → ahora (bestias) | Ninguna: antes → ahora (bestias) |
 |---|---|---|---|
-| 1 (2 huecos) | 3.600 | 100 % · 2,0 · 323 | 100 % · 2,0 · 282 |
-| 1 | 5.400 | 100 % · 2,0 · 450 | 100 % · 2,0 · 451 |
-| 1 | 7.020 | 100 % · 2,0 · 605 | 100 % · 2,0 · 590 |
-| 2 (3 huecos) | 3.600 | 100 % · 3,0 · 410 | 100 % · 3,0 · 363 |
-| 2 | 7.200 | 87 % · 3,0 · 558 | 100 % · 2,7 · 598 |
-| 3 (4 huecos) | 3.600 | 49 % · 4,0 · 231 | 100 % · 3,0 · 358 |
-| 3 | 7.200 | **22 %** · 4,0 · 172 | 98 % · 2,7 · 560 |
-| 3 | 12.600 | **9 %** · 4,0 · 95 | 100 % · 3,2 · 971 |
-| 3 | 18.900 | 96 % · 4,0 · 1.306 | 100 % · 3,9 · 1.340 |
-| 4 (5 huecos) | 28.350 | 85 % · 5,0 · 1.540 | 97 % · 4,6 · 1.688 |
-| 4 | 32.400 | 92 % · 5,0 · 1.810 | 98 % · 4,7 · 1.863 |
-| 5 (6 huecos) | 9.000 | **0 %** · 6,0 · 0 | 100 % · 3,0 · 678 |
-| 5 | 18.000 | **0 %** · 6,0 · 0 | 98 % · 3,8 · 1.165 |
-| 5 | 27.000 | **37 %** · 6,0 · 617 | 95 % · 4,6 · 1.532 |
-| 5 | 36.000 | 65 % · 6,0 · 1.352 | 95 % · 5,0 · 1.798 |
-| 5 | 54.000 | 94 % · 6,0 · 2.169 | 99 % · 5,6 · 2.206 |
+| 1 | 3.600 a 7.020 | 93–100 % → 100 % (1,6 a 2) | 0–15 % → 98–100 % (1) |
+| 2 | 3.600 y 7.200 | 0 % → 100 % (1,6 a 2) | 0 % → 100 % (1) |
+| 3 | 3.600 a 18.900 | 0–1 % → 100 % (1,6 a 2,7) | 0 % → 100 % (1) |
+| 4 | 28.350 y 32.400 | 0–6 % → 93–100 % (2,5 a 2,9) | 0 % → 100 % (1) |
+| 5 | 9.000 a 54.000 | 0–11 % → 100 % (2 a 3,2) | 0 % → 100 % (1 a 1,6) |
 
-Con pocas mejoras (`Soft Grip` 3, `Calm Kit` 2, `Cage` 2, `Suspension` 2) y sin ninguna, 60 viajes por casilla:
-
-| Carro | `Speed` | Pocas: antes → ahora | Ninguna: antes → ahora |
-|---|---|---|---|
-| 1 | 3.600 a 7.020 | 93–100 % → 100 % (1,7 a 2 bestias) | 0–15 % → 98–100 % (1 bestia) |
-| 2 | 3.600 y 7.200 | 0 % → 100 % (1,8 a 2) | 0 % → 100 % (1) |
-| 3 | 3.600 a 18.900 | 0–1 % → 100 % (1,8 a 2,8) | 0 % → 100 % (1) |
-| 4 | 28.350 y 32.400 | 0–6 % → 98 % (2,7 a 3) | 0 % → 100 % (1 a 1,1) |
-| 5 | 9.000 a 54.000 | 0–11 % → 95–100 % (2 a 3,3) | 0 % → 100 % (1 a 1,7) |
-
-- **Trae menos bestias y más monedas** en cuanto antes fallaba algún viaje. Donde antes ya llegaba siempre, la marca es algo
-  prudente: con los carros 1 y 2 a 3.600 de `Speed`, hasta un 13 % menos de monedas por minuto.
-- **En `Meadow` y `Swamp` casi nada cambia:** `Meadow` llegaba siempre y llega siempre. En `Swamp` suben los dos casos que fallaban:
-  el carro 3 a 3.600, del 71 al 100 %, y el 5 a 9.000, del 68 al 98 %. El carro 5 se queda en el 95 % desde 18.000, antes y ahora.
-- **`Risky` avisa de verdad:** quien también carga las `Risky` llega entre el 8 y el 100 % de las veces, según el carro.
-- **Lo que no cuenta:** las embestidas, el barro y lo que se tarda en llegar a otra bestia lejana. De ahí sale el 5 % que falla.
-- `tests/balance/Marks.spec.luau` lo exige por carro, con todas las mejoras, con pocas y sin ninguna.
+- **`Easy`: el carro llega a casa.** Siempre o casi: del 93 al 100 % en todas las casillas de `Canyon`. No promete que todas lleguen
+  dormidas: la estimación dice que sí, pero no ve las embestidas ni el barro, y con los carros grandes alguna despierta a menudo. Una
+  despierta que llega con la jaula entera también entra en el corral.
+- **`Risky`: puede romperse.** Quien también las carga llega entre el 40 y el 100 % de las veces y, salvo con el carro 1, en la mitad de los
+  viajes o más despierta alguna. Con todas las mejoras, arriesgar suma más con el carro 1 y con el 2 a 3.600 de `Speed`; en lo demás, lo
+  mismo o menos.
+- **No deja el carro medio vacío por prudencia.** Se probó exigir que ninguna se inquietara: el carro 5 a 54.000 volvía con 3,8 bestias en vez de
+  5,8 y sumaba 1.979 en vez de 2.281 (24 viajes). Y se probó dejar gastar parte de la jaula: el carro 3 a 7.200 caía del 100 al 66–83 % de
+  llegadas, sin sumar más.
+- **El coste:** donde antes ya llegaba siempre, hasta un 13 % menos por minuto (carros 1 y 2 a 3.600).
+- **En `Meadow` no cambia nada.** En `Swamp` suben los dos casos que fallaban: el carro 3 a 3.600, del 71 al 100 %, y el 5 a 9.000, del 68 al 98 %.
+- `tests/balance/Marks.spec.luau` exige las dos promesas, y las llegadas por carro con todas las mejoras, con pocas y sin ninguna.

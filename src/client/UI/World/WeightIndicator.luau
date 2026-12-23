@@ -4,12 +4,14 @@
 -- HaulRules: with the player's Speed, the size of the beast, the straight way to the delivery zone of
 -- their own plot and everything they already carry (decision D124). The marks are BillboardGuis
 -- in a folder of their own under the PlayerGui, made as more beasts come near and reused after
--- that. Of two that would cover each other only the one of the nearer beast shows.
+-- that. Of two that would cover each other only the one of the nearer beast shows, and it stays until
+-- the other is clearly nearer. Nothing shows for a player with no room for another beast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
@@ -34,7 +36,7 @@ local MARK = Theme.Sizes.WeightMark
 -- The Speed of a new player, while the server has sent none or sent one that is not a number.
 local NEW_PLAYER_SPEED = 0
 
--- What a beast gets: its mark, and how far it is from the player.
+-- What a beast gets: its mark, and how far from the player it counts as.
 type Marked = { read beast: NearBeast, read indicator: Indicator, read away: number }
 
 local WeightIndicator = {}
@@ -82,6 +84,13 @@ local function ridersOf(ctx: ClientContext, now: number): { HaulRules.Rider }
 	return riders
 end
 
+-- Whether the local player has room for one more beast: in their cart, if it is out, or in their arms.
+local function hasRoom(ctx: ClientContext): boolean
+	local cart = ctx.CartControls.view()
+	local slots = if cart and cart.mode == "out" then cart.slots else Trip.ArmSlots
+	return #ctx.TripControls.cargo() < slots
+end
+
 -- The way home the local player would make now, or nil while they have no plot to go to.
 local function haulOf(ctx: ClientContext): HaulRules.Haul?
 	local plot = OwnPlot.layout(ctx)
@@ -104,8 +113,14 @@ local function haulOf(ctx: ClientContext): HaulRules.Haul?
 	}
 end
 
--- The sleeping beasts near the camera with their marks for `haul`, the nearest to the player first.
-local function markedOf(ctx: ClientContext, haul: HaulRules.Haul): { Marked }
+-- The sleeping beasts near the camera with their marks for `haul`, the nearest to the player first. One
+-- of `shown`, the beasts whose marks show now, counts as a little nearer: walking between two whose
+-- marks cover each other does not swap them back and forth.
+local function markedOf(
+	ctx: ClientContext,
+	haul: HaulRules.Haul,
+	shown: { [string]: boolean }
+): { Marked }
 	local ownPosition = ctx.deps.ownPosition
 	local here = if ownPosition then ownPosition() else nil
 	local marked: { Marked } = {}
@@ -113,10 +128,11 @@ local function markedOf(ctx: ClientContext, haul: HaulRules.Haul): { Marked }
 		if BeastRegistry.has(beast.species) then
 			local at = { x = beast.position.X, z = beast.position.Z }
 			local find = { species = beast.species, size = SizeRules.read(beast.size), at = at }
+			local away = if here then (beast.position - here).Magnitude else 0
 			table.insert(marked, {
 				beast = beast,
 				indicator = HaulRules.mark(haul, find),
-				away = if here then (beast.position - here).Magnitude else 0,
+				away = if shown[beast.id] then away - MARK.KeepStuds else away,
 			})
 		end
 	end
@@ -153,6 +169,17 @@ end
 
 -- The marks there are, and what makes one more.
 type Marks = { read all: { WeightMark.Mark }, read make: () -> WeightMark.Mark }
+
+-- The ids of the beasts that `all` are over now.
+local function shownOf(all: { WeightMark.Mark }): { [string]: boolean }
+	local shown: { [string]: boolean } = {}
+	for _, mark in all do
+		if mark.beast then
+			shown[mark.beast] = true
+		end
+	end
+	return shown
+end
 
 -- Has `marks` show `shown` and nothing else: a beast keeps the mark it had.
 local function showAll(marks: Marks, shown: { Marked }, factor: number)
@@ -201,8 +228,8 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 	local sinceCheck = 0
 	local function refresh()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
-		local haul = haulOf(ctx)
-		local marked = if haul then markedOf(ctx, haul) else {}
+		local haul = if hasRoom(ctx) then haulOf(ctx) else nil
+		local marked = if haul then markedOf(ctx, haul, shownOf(all)) else {}
 		showAll(marks, clearOf(ctx, marked, factor), factor)
 	end
 	local frame = ctx.deps.frame
