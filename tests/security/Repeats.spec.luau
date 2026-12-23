@@ -94,7 +94,7 @@ local GOOD: { [string]: Scene.Setup } = {
 	},
 	SetSettings = { arrange = with({ music = false }) },
 }
--- The hold in progress is kept by nobody a snapshot can ask.
+-- The hold in progress is kept by nobody a snapshot can ask: it has a test of its own.
 local UNSEEN = "CaptureStart"
 
 local h: ServerHarness.Harness
@@ -137,6 +137,19 @@ describe("A request that arrives twice", function()
 		dispatch(scene.session, "SetSettings", { music = false }, "off")
 
 		expect(assert(scene.session.profile).settings.music).toBe(true)
+	end)
+
+	it("does not start a hold over again", function()
+		local scene = Scene.enter(h, GOOD.CaptureStart)
+		local args = { beastId = Scene.sleeper(scene) }
+		local dispatch = h.ctx.NetRouter.dispatch
+		dispatch(scene.session, "CaptureStart", args, "hold")
+		h.clock:advance(TripConfig.CaptureHoldSeconds / 2)
+
+		dispatch(scene.session, "CaptureStart", args, "hold")
+		h.clock:advance(TripConfig.CaptureHoldSeconds / 2)
+
+		expect(ServerHarness.act(h, scene.session, "CaptureFinish", args).ok).toBe(true)
 	end)
 
 	it("is tried with every action that changes something", function()
