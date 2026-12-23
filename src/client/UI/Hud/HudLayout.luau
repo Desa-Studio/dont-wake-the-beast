@@ -16,7 +16,12 @@ local BAR = Theme.Sizes.Bar.Size
 local CART = Theme.Cart
 local COMPACT = Theme.Compact
 
+-- The name of the screen that offers a Second Chance, which others make room for.
+local OFFER = "SecondChanceButton"
+
 local HudLayout = {}
+
+HudLayout.offer = OFFER
 
 -- The width of the stack at the top center: an icon, a gap and a bar.
 HudLayout.stackWidth = SLEEP.Icon + SLEEP.Gap + BAR.X
@@ -68,6 +73,12 @@ end
 function HudLayout.isCompact(layer: Instance): boolean
 	local height = HudLayout.sizeOf(layer).Y
 	return height > 0 and height < COMPACT.Height
+end
+
+-- Whether the offer of a Second Chance shows on `layer`. The player may close it before its window ends.
+function HudLayout.offerShows(layer: Instance): boolean
+	local offer = layer:FindFirstChild(OFFER)
+	return offer ~= nil and offer:IsA("GuiObject") and offer.Visible
 end
 
 -- How many times as big a piece that is read in a moment goes on `layer`: more on a tall one, that of a

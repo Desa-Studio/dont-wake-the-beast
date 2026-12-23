@@ -25,7 +25,7 @@ local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 
-local NAME = "SecondChanceButton"
+local NAME = HudLayout.offer
 local KEY: Shop.ProductKey = "SecondChance"
 local ACTION: ClientContext.GameAction = "SaveBeast"
 local TEXTS = Copy.Hud.Chance

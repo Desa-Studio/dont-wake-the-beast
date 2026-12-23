@@ -1,0 +1,135 @@
+--!strict
+-- Tests for the offer of a Second Chance that comes back while it leaves, and for what it takes the
+-- place of on a phone, which comes back when the player closes it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local PHONE = Vector2.new(832, 395)
+-- Longer than the offer ignores presses once a window started.
+local READY = 0.5
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local layer: Frame
+local watch: Probe.Watch
+local built: { ClientContext.ScreenHandle }
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	watch = Probe.watch()
+	stage = Stage.mount()
+	layer = Instance.new("Frame")
+	layer.Size = UDim2.fromOffset(PHONE.X, PHONE.Y)
+	layer.Parent = stage
+	task.wait()
+	-- In the order of App.
+	built = {
+		require(UI.Hud.Announcement).build(layer, ctx),
+		require(UI.Hud.SecondChanceButton).build(layer, ctx),
+		require(UI.Hud.TutorialHint).build(layer, ctx),
+	}
+end)
+
+afterEach(function()
+	for _, screen in built do
+		screen.destroy()
+	end
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function pieceOf(name: string): GuiObject
+	local piece = layer:FindFirstChild(name)
+	assert(piece and piece:IsA("GuiObject"), `expected {name}`)
+	return piece
+end
+
+-- Waits until the piece `name` shows, or until it does not.
+local function becomes(name: string, shown: boolean): boolean
+	return Stage.waitFor(function()
+		ClientHarness.advance(harness, 0)
+		return pieceOf(name).Visible == shown
+	end)
+end
+
+-- Opens a window the way the server does, and lets the moment pass in which the offer ignores presses.
+local function open()
+	local now = harness.clock:now()
+	ShopSteps.pushRaw(harness, { escape = { openedAt = now, endsAt = now + 5, requested = false } })
+	harness.clock:advance(READY)
+end
+
+local function close()
+	ShopSteps.pushRaw(harness, {}, { "escape" })
+end
+
+describe("SecondChanceButton that comes back while it leaves", function()
+	it("comes in whole, and leaves when its window closes", function()
+		local offer = pieceOf("SecondChanceButton")
+		local pop = offer:FindFirstChild("Pop", true)
+		assert(pop and pop:IsA("UIScale"), "expected the scale it pops with")
+		open()
+		task.wait(0.4)
+		for _ = 1, 3 do
+			close()
+			task.wait(0.1)
+			open()
+			expect(Stage.settle(function()
+				return pop.Scale
+			end, 1)).toBeCloseTo(1, 3)
+			expect(offer.Visible).toBe(true)
+		end
+
+		close()
+
+		expect(becomes("SecondChanceButton", false)).toBe(true)
+	end)
+end)
+
+describe("What a phone hides for the offer", function()
+	it("shows the hint of the tutorial again once the player closed it", function()
+		ShopSteps.pushRaw(harness, { tutorial = { step = 5, goal = "bring" } })
+		expect(becomes("TutorialHint", true)).toBe(true)
+		open()
+		expect(becomes("TutorialHint", false)).toBe(true)
+
+		Probe.handlers(watch, pieceOf("SecondChanceButton"), "NoThanks").activate(nil)
+
+		expect(ctx.ShopControls.escape()).never.toBeNil()
+		expect(becomes("TutorialHint", true)).toBe(true)
+	end)
+
+	it("shows a Legendary that is still news again once the player closed it", function()
+		ShopSteps.pushRaw(harness, { pen = {} })
+		ClientHarness.check(harness)
+		ShopSteps.pushRaw(harness, {
+			legendary = { species = "meadow_legendary", biome = "Meadow" },
+		})
+		expect(becomes("Announcement", true)).toBe(true)
+		open()
+		expect(becomes("Announcement", false)).toBe(true)
+
+		Probe.handlers(watch, pieceOf("SecondChanceButton"), "NoThanks").activate(nil)
+
+		expect(ctx.ShopControls.escape()).never.toBeNil()
+		expect(becomes("Announcement", true)).toBe(true)
+	end)
+end)

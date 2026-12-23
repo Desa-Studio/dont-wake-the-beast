@@ -35,7 +35,9 @@ local MAX_FINISH_ATTEMPTS = 2
 -- The refusals the player is told about. A beast that is not available any more was caught by somebody
 -- else, loose or asleep. `no_room`: they press with their arms or their cart full. `locked`: the
 -- beast comes from a biome the player has not opened (decision D78). `vanished`: it disappeared,
--- as a Legendary does when the next one comes, and nobody has it.
+-- as a Legendary does when the next one comes, and nobody has it. `too_far`, `no_capture` and
+-- `too_soon`: the server, which has them a little behind, did not count the press or the hold. The
+-- rest, a press too many or a server still loading, pass on their own.
 local TOLD: { [string]: boolean } = {
 	not_available = true,
 	lost_it = true,
@@ -43,6 +45,9 @@ local TOLD: { [string]: boolean } = {
 	locked = true,
 	vanished = true,
 	no_room = true,
+	too_far = true,
+	no_capture = true,
+	too_soon = true,
 }
 table.freeze(TOLD)
 
@@ -59,7 +64,7 @@ Carry.CapturableChanged = capturableChanged
 -- Fires with how much of the hold is done, from 0 to 1, and with 0 when a capture ends.
 Carry.CaptureProgress = captureProgress
 -- Fires with the code of the server's refusal when a capture is refused for a reason the player
--- is told, and with the beast: not_available, lost_it, noticed, locked, vanished or no_room.
+-- is told, one of TOLD, and with the beast.
 Carry.CaptureRefused = captureRefused
 
 local ctx: ClientContext
@@ -97,11 +102,21 @@ local function cargo(): { unknown }
 	return if type(value) == "table" then value :: { unknown } else {}
 end
 
--- Tells the player why `beastId` was refused, when that is worth telling.
+-- Whether `beastId` left the world: one that somebody caught keeps its model.
+local function isGone(beastId: string): boolean
+	local state = ctx.BeastView.stateOf(beastId)
+	return state == nil or state == "Gone"
+end
+
+-- Tells the player why `beastId` was refused, when that is worth telling: the server answers
+-- not_available too for a beast that nobody has any more and for a player who just died.
 local function tellRefusal(code: string, beastId: string)
-	if TOLD[code] then
-		captureRefused:Fire(code, beastId)
+	local ownPosition = ctx.deps.ownPosition
+	if not TOLD[code] or (ownPosition and ownPosition() == nil) then
+		return
 	end
+	local why = if code == "not_available" and isGone(beastId) then "vanished" else code
+	captureRefused:Fire(why, beastId)
 end
 
 local function setProgress(value: number)
@@ -228,15 +243,14 @@ local function stepCapture()
 end
 
 -- Gives up a capture whose beast is no longer the one in reach, or whose player has no
--- character: the hold would only end in a refusal. A beast this close whose model left the world
--- vanished: one that somebody caught keeps its model.
+-- character: the hold would only end in a refusal. A beast this close that left the world vanished.
 local function checkReach()
 	local phase = capture.phase
 	if phase == "starting" or phase == "holding" then
 		if ctx.BeastView.nearestCapturable() ~= capture.beastId then
-			local state = ctx.BeastView.stateOf(capture.beastId)
+			local gone = isGone(capture.beastId)
 			Carry.endCapture()
-			if state == nil or state == "Gone" then
+			if gone then
 				tellRefusal("vanished", capture.beastId)
 			end
 		end

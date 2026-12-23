@@ -103,6 +103,61 @@ describe("Toast of what is already said", function()
 	end)
 end)
 
+describe("Toast on a row that is leaving", function()
+	it("comes in whole and leaves in its turn", function()
+		local toasts = Toast.new(root, { seconds = 0.3 })
+		-- One at a time, as on a phone with cargo: the second one takes the row of the first.
+		toasts.setPlace(300, 16, 1)
+		Toast.show("First", "bad")
+		task.wait(0.3 + Theme.Motion.ToastOut.Time / 2)
+
+		Toast.show("Second", "good")
+		expect(visibleTexts(toasts.instance)).toEqual({ "Second" })
+		task.wait(0.25)
+		expect(visibleTexts(toasts.instance)).toEqual({ "Second" })
+
+		local isGone = Stage.waitFor(function()
+			return #visibleTexts(toasts.instance) == 0
+		end)
+		expect(isGone).toBe(true)
+	end)
+end)
+
+describe("Toast on a row that was busy before", function()
+	it("leaves in its turn after one that was taken away in the frame it began to leave", function()
+		local toasts = Toast.new(root, { seconds = 0.1 })
+		for index = 1, 3 do
+			toasts.setPlace(300, 16, 3)
+			Toast.show(`Old {index}`, "info")
+			Toast.show(`Last {index}`, "info")
+			-- Cargo leaves room for one just as both begin to leave.
+			task.delay(0.1, toasts.setPlace, 300, 16, 1, 0)
+			task.wait(0.2)
+			Toast.show(`New {index}`, "good")
+			task.wait(0.15)
+		end
+
+		local isGone = Stage.waitFor(function()
+			return #visibleTexts(toasts.instance) == 0
+		end)
+		expect(isGone).toBe(true)
+	end)
+
+	it("does the same time after time", function()
+		local toasts = Toast.new(root, { seconds = 0.1 })
+		toasts.setPlace(300, 16, 1)
+		for index = 1, 4 do
+			Toast.show(`Message {index}`, "info")
+			task.wait(0.1 + Theme.Motion.ToastOut.Time / 2)
+		end
+
+		local isGone = Stage.waitFor(function()
+			return #visibleTexts(toasts.instance) == 0
+		end)
+		expect(isGone).toBe(true)
+	end)
+end)
+
 describe("Toast lifetime", function()
 	it("does nothing when a retained handle shows a message after destroy", function()
 		local toasts = Toast.new(root, { seconds = 0.05 })

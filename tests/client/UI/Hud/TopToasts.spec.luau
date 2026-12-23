@@ -61,8 +61,9 @@ local function mount(size: Vector2): Frame
 	layer.Parent = stage
 	local offer = require(UI.Hud.SecondChanceButton).build(layer, ctx)
 	local hint = require(UI.Hud.TutorialHint).build(layer, ctx)
+	local calm = require(UI.Hud.CalmButton).build(layer, ctx)
 	toasts = require(UI.Hud.TopToasts).build(layer, layer, ctx)
-	built = { offer, hint, toasts }
+	built = { offer, hint, calm, toasts }
 	task.wait()
 	return layer
 end
@@ -115,6 +116,18 @@ local function shows(piece: Instance): boolean
 	return true
 end
 
+-- The bars and the buttons that show on `layer`.
+local function targetsOf(layer: Frame): { GuiObject }
+	local found: { GuiObject } = {}
+	for _, piece in layer:GetDescendants() do
+		local isTarget = piece.Name == "ProgressBar" or piece:IsA("GuiButton")
+		if isTarget and piece:IsA("GuiObject") and shows(piece) then
+			table.insert(found, piece)
+		end
+	end
+	return found
+end
+
 -- Whether any toast touches `piece`, once each has sprung in.
 local function touches(piece: GuiObject): boolean
 	for _, row in rows() do
@@ -164,19 +177,23 @@ describe("TopToasts with an offer", function()
 end)
 
 describe("TopToasts with cargo", function()
-	it("never covers a Sleep bar, the cage nor a broken cart, at any size", function()
+	it("never covers a Sleep bar, the cage, a broken cart nor a button, at any size", function()
 		local wrong = {}
-		for _, beasts in { 1, 2, 6 } do
+		-- With a Calm in progress its button has a bar over it.
+		ShopSteps.pushRaw(harness, { calm = { endsAt = 1002 }, calmCharges = 2 })
+		for _, beasts in { 0, 1, 2, 6 } do
 			ShopSteps.carry(harness, beasts)
 			for _, sizes in { PHONES, BIGGER } do
 				for _, size in sizes do
 					local layer = mount(size)
 					table.insert(built, require(UI.Hud.SleepBar).build(layer, ctx))
 					table.insert(built, require(UI.Hud.CartHud).build(layer, ctx))
+					table.insert(built, require(UI.Hud.PanelButtons).build(layer, ctx))
+					table.insert(built, require(UI.Hud.CaptureButton).build(layer, ctx))
 					say(3)
-					for _, bar in layer:QueryDescendants("#ProgressBar") do
-						if shows(bar) and touches(bar :: GuiObject) then
-							table.insert(wrong, `{size} {beasts} {bar:GetFullName()}`)
+					for _, piece in targetsOf(layer) do
+						if touches(piece) then
+							table.insert(wrong, `{size} {beasts} {piece:GetFullName()}`)
 						end
 					end
 				end
@@ -189,7 +206,8 @@ describe("TopToasts with cargo", function()
 	it("keeps the last message where a phone has room for one", function()
 		mount(PHONES[1])
 		say(3)
-		expect(count(rows())).toBe(3)
+		-- As many as end over Calm.
+		expect(count(rows())).toBe(2)
 
 		ShopSteps.carry(harness, 6)
 		task.wait()

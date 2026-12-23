@@ -181,6 +181,7 @@ local function followPlayer(connections: Packages.Trove)
 	on(connections, ctx.Carry.CaptureRefused, "Refused")
 	for _, refused in
 		{
+			ctx.TripControls.CalmRefused,
 			ctx.EconomyControls.Refused,
 			ctx.ProgressControls.Refused,
 			ctx.CartControls.Refused,

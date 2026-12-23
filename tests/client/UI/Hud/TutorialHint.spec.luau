@@ -96,6 +96,7 @@ local function mount(size: Vector2?): Frame
 		require(UI.Hud.Announcement).build(layer, ctx),
 		require(UI.Hud.CaptureButton).build(layer, ctx),
 		require(UI.Hud.CartHud).build(layer, ctx),
+		require(UI.Hud.SecondChanceButton).build(layer, ctx),
 		require(UI.Hud.TutorialHint).build(layer, ctx),
 	}
 	task.wait()
@@ -167,9 +168,12 @@ describe("TutorialHint standing aside", function()
 
 		local window = { openedAt = 1000, endsAt = 1005, requested = false }
 		ShopSteps.pushRaw(harness, { escape = window })
+		task.wait()
 		expect(root.Visible).toBe(false)
 		ShopSteps.pushRaw(harness, {}, { "escape" })
-		expect(root.Visible).toBe(true)
+		expect(Stage.waitFor(function()
+			return root.Visible
+		end)).toBe(true)
 	end)
 
 	it("gives its place on a phone to the banner of a Legendary", function()
