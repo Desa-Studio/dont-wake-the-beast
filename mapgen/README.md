@@ -32,7 +32,8 @@ tiene de sólido y si la tiñe el juego. Van en `pieces/`, reunidas por conjunto
 
 ## Qué mide `check`
 
-Techo de triángulos por tipo (D26), que no quede vacía, que nada flote, que los sólidos no se salgan, que el
+Techo de triángulos por tipo (D26), que no quede vacía, que llegue al suelo sin nada flotando (salvo lo teñido
+y lo que va en la ladera, que se apoyan en otra pieza), que los sólidos no pasen de lo que se dibuja, que el
 paso de una pieza central quede libre, que lo teñido sea blanco o gris y que lo que va en el campo no esconda
 a una bestia (regla 2 de la spec). Si se parece al diseño, eso lo dice la lámina.
 

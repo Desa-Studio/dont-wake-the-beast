@@ -120,7 +120,7 @@ Como en [plan.md](plan.md#s2--piezas-juego-y-base), con estos cambios:
 - **T013:** `MaterialVariant` con `StudsPerTile = 8` (P1), también para el suelo de las etapas.
 - **T015:** los colores de cada dueño entran con `SurfaceAppearance.Color` sobre `PenTint`.
 - **T016:** `PlazaFloor` va 0,02 studs por encima de la losa del servidor, sin chocar.
-- **T017:** los basamentos del portón son sólidos y dejan 170 libres en la boca.
+- **T017:** los pies de cada portón son sólidos solo donde se ven y dejan 158 studs libres o más.
 
 ### R003-T036 · Ladera y bosque de la base
 

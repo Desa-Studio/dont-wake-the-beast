@@ -75,7 +75,7 @@ def pen_tint() -> Grid:
     grid = Grid(LOW, HIGH, seed=2)
     x, y, z = grid.X, grid.Y, grid.Z
     for step in range(4):
-        grid.put(grid.box((-16, 43), 7 + step, (8 - 2 * step, 1, 12)), WHITE if step % 2 == 0 else SHADE)
+        grid.put(grid.box((-16, 43), 7 + step, (min(6, 8 - 2 * step), 1, 12)), WHITE if step % 2 == 0 else SHADE)
     mat = (abs(x) < 12) & (y < 0) & (z > 22) & (z < 28)
     grid.put(mat, WHITE)
     grid.paint(mat & ((abs(x) > 11) | (z < 23) | (z > 27)), SHADE)
@@ -99,7 +99,8 @@ PIECES = (
             Box((-18.5, 4, 0.5), (3, 8, 3)),
             Box((18.5, 4, 0.5), (3, 8, 3)),
             Box((-16, 3.5, 43), (6, 7, 10)),
-            Box((16.5, 2, 41.5), (5, 4, 9)),
+            Box((16, 1, 44.5), (5, 2, 3)),
+            Box((16.5, 2.5, 39), (4, 5, 3)),
         ),
         buried=-1,
     ),

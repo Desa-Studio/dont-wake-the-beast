@@ -97,10 +97,17 @@ def rock() -> Grid:
     return grid
 
 
-SOLIDS = tuple(Box((side * 91, 7, 0), (30, 14, 18)) for side in (-1, 1))
+# What stands on the ground on each side: where its middle is, how wide and how deep.
+FEET = {"GateMeadow": (97, 24, 22), "GateSwamp": (97, 20, 18), "GateCanyon": (93.5, 29, 20)}
 WAY = Box((0, 6, 0), (150, 12, 26))
 
+
+def _feet(name: str) -> tuple[Box, ...]:
+    middle, wide, deep = FEET[name]
+    return tuple(Box((side * middle, 7, 0), (wide, 14, deep)) for side in (-1, 1))
+
+
 PIECES = tuple(
-    Piece(name, "giant", "center", build, solids=SOLIDS, passage=WAY)
+    Piece(name, "giant", "center", build, solids=_feet(name), passage=WAY)
     for name, build in (("GateMeadow", tusks), ("GateSwamp", backbone), ("GateCanyon", rock))
 )

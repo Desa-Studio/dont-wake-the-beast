@@ -127,7 +127,7 @@ STALLS = {
 PIECES = (
     Piece("PlazaFloor", "giant", "base", floor),
     *(
-        Piece(name, "small", "base", partial(stall, *look), solids=(Box((0, 5, 0), (16, 10, 11)),))
+        Piece(name, "small", "base", partial(stall, *look), solids=(Box((0, 5, 1.5), (14, 10, 11)),))
         for name, look in STALLS.items()
     ),
     Piece("Barrel", "small", "base", barrel, solids=(Box((0.5, 2.5, 0.5), (5, 5, 5)),)),

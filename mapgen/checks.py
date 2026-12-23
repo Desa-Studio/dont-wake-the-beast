@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .mesher import Mesh, mesh, rgb
@@ -10,7 +12,8 @@ from .voxels import Grid
 
 # Rule 2 of the spec for what stands in the field: low, thin or over the heads.
 LOW, THIN, OVER = 1.3, 1.5, 7.0
-SLACK = 1.0  # how far past its piece a solid may reach, in studs
+SLACK = 1.0  # how far a solid may reach past what is drawn, in studs
+HEAD = 6.0  # what is higher does not stop a player, so a solid may not stand for it alone
 
 
 def meshes(piece: Piece, grid: Grid) -> tuple[Mesh | None, Mesh | None]:
@@ -32,7 +35,7 @@ def _inside(grid: Grid, box: Box) -> np.ndarray:
 def _hides(grid: Grid) -> bool:
     """Whether something of it is thick and stands between the ground and the head of a beast."""
     tall = grid.full & (grid.Y > LOW) & (grid.Y < OVER)
-    reach = round(THIN / grid.cell)
+    reach = math.ceil(THIN / grid.cell) - 1  # cubes past the first that are still thin
     thick = tall.any(axis=1)
     for axis in (0, 1):
         run = thick
@@ -59,6 +62,17 @@ def _floating(grid: Grid) -> int:
     return int(grid.full.sum()) - count
 
 
+def _unseen(grid: Grid, solid: Box) -> bool:
+    """Whether `solid` reaches, at the height of a player, farther than what is drawn in it."""
+    seen = np.argwhere(_inside(grid, solid) & (grid.Y < HEAD))
+    if not len(seen):
+        return True
+    low, high = grid.low + seen.min(0) * grid.cell, grid.low + (seen.max(0) + 1) * grid.cell
+    middle, half = np.array(solid.center), np.array(solid.size) / 2
+    past = np.maximum(low - (middle - half), (middle + half) - high)
+    return bool(max(past[0], past[2]) > SLACK)
+
+
 def problems(piece: Piece) -> list[str]:
     grid = piece.build()
     if not grid.full.any():
@@ -73,10 +87,14 @@ def problems(piece: Piece) -> list[str]:
     if not piece.tint and piece.place != "slope" and (loose := _floating(grid)):
         found.append(f"{piece.name} floats: {loose} of its cubes hang on nothing")
     low, high = _bounds(grid)
+    if not piece.tint and piece.place != "slope" and low[1] > 0:
+        found.append(f"{piece.name} does not reach the ground")
     for solid in piece.solids:
         middle, half = np.array(solid.center), np.array(solid.size) / 2
         if (middle - half < low - SLACK).any() or (middle + half > high + SLACK).any():
             found.append(f"{piece.name} has a solid past its sides, at {solid.center}")
+        elif _unseen(grid, solid):
+            found.append(f"{piece.name} has a solid that nobody sees, at {solid.center}")
     if piece.passage and _inside(grid, piece.passage).any():
         found.append(f"{piece.name} blocks the way it should leave open")
     if piece.tint and any(len(set(rgb(color))) > 1 for color in grid.palette):
