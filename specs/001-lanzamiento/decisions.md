@@ -2175,7 +2175,8 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tr
   la misma petición para el servidor, que lo paga una vez; repetir una compra pide otra ventana de Roblox, que siempre pregunta.
 - **Regla:** un rechazo que llega tarde no dice nada. Un premio pagado sí, una sola vez, y lo comprado también: llega por su propio aviso.
 - **Motivo:** lo que se cobró no se puede dar por fallido.
-- **Regla:** un ajuste sin respuesta en 8 s se vuelve a enviar, con el valor de ese momento, hasta tres veces.
+- **Regla:** un ajuste sin respuesta en 8 s se vuelve a enviar, con el valor de ese momento: tres envíos en total. Si queda
+  algo sin enviar cuando el servidor vuelve a contestar bien, sale a los 2 s (R001-T097).
 - **Motivo:** se quedaba sin guardar, y al volver a entrar aparecía el de antes.
 - **Regla:** si el almacén no pudo escribir un perfil, la acción que pidió el guardado sigue hecha, el fallo se cuenta una vez
   (`save_failed`) y se guarda otra vez a los 6 s de saberlo (`SaveGapSeconds`), uno solo por muchos que fallen.

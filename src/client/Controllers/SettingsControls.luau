@@ -54,7 +54,8 @@ local musicAt = 0
 -- a field in either is older than what the player chose.
 local pending: { [Field]: boolean } = {}
 local waiting: { [Sent]: true } = {}
--- When what is pending goes; nil while nothing is, or after too many refusals.
+-- When what is pending goes; nil while nothing is, or after too many refusals until the server accepts
+-- something.
 local sendAt: number? = nil
 -- Until when the changes after the last request wait to go together.
 local groupUntil = 0
@@ -93,6 +94,10 @@ local function finish(sent: Sent, isOk: boolean)
 	waiting[sent] = nil
 	if isOk then
 		refusals = 0
+		-- The server hears again: what was given up after too many refusals goes too.
+		if next(pending) and sendAt == nil then
+			sendAt = now() + Sync.RetrySeconds
+		end
 		return
 	end
 	for _, field in sent.fields do
