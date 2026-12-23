@@ -112,10 +112,13 @@ function Buttons.bind(target: ButtonTarget): ButtonMotion
 end
 
 -- Turns a button off, or on. One that is off takes no focus, except in a list: the focus goes from a
--- row to the next, and could not reach the ones after it.
-function Buttons.setOff(button: GuiButton, isOff: boolean)
+-- row to the next, and could not reach the ones after it; or when it `holdsFocus`, which one that only
+-- waits for the server does.
+function Buttons.setOff(button: GuiButton, isOff: boolean, holdsFocus: boolean?)
 	off[button] = if isOff then true else nil
-	button.Selectable = not isOff or button:FindFirstAncestorWhichIsA("ScrollingFrame") ~= nil
+	button.Selectable = not isOff
+		or holdsFocus == true
+		or button:FindFirstAncestorWhichIsA("ScrollingFrame") ~= nil
 end
 
 function Buttons.isOff(button: GuiButton): boolean

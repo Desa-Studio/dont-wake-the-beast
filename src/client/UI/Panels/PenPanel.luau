@@ -29,9 +29,18 @@ local BEAST_ICON = "Paw"
 local TEXTS = Copy.Panels.Pen
 local PANELS = Theme.Panels
 
--- The beast the player chose, at its place in the pen, until when a press confirms its sale, and
--- whether it is sold and waits for the server.
-type Choice = { index: number, entry: PenEntry, confirmUntil: number?, isSold: boolean }
+-- Seconds the pen may come after the answer of a sale: without it by then, there was no sale.
+local PEN_SECONDS = 1
+
+-- The beast the player chose, at its place in the pen, until when a press confirms its sale, whether it
+-- is sold and waits for the server, and until when the pen may come once the request waits no more.
+type Choice = {
+	index: number,
+	entry: PenEntry,
+	confirmUntil: number?,
+	isSold: boolean,
+	penUntil: number?,
+}
 
 -- What the panel shows and what it remembers between events. `lockedTo` is the level of the Pen upgrade
 -- that opens the places at the end of the grid, in `locked`.
@@ -153,8 +162,23 @@ end
 local function settle(view: View)
 	local choice = view.chosen
 	if choice then
-		choice.confirmUntil, choice.isSold = nil, false
+		choice.confirmUntil, choice.isSold, choice.penUntil = nil, false, nil
 		showChoice(view)
+	end
+end
+
+-- Lets the confirmation of the chosen beast run out, and its sale when the server never answered or the
+-- pen stayed as it was.
+local function expire(view: View)
+	local choice, now = view.chosen, view.clock()
+	if choice == nil then
+		return
+	elseif choice.isSold and not view.ctx.EconomyControls.isWaiting("sell") then
+		choice.penUntil = choice.penUntil or now + PEN_SECONDS
+	end
+	local limit = choice.confirmUntil or choice.penUntil
+	if limit and now >= limit then
+		settle(view)
 	end
 end
 
@@ -194,10 +218,7 @@ local function follow(view: View, trove: Packages.Trove)
 	local frame = ctx.deps.frame
 	if frame then
 		trove:Connect(frame, function()
-			local choice = view.chosen
-			if choice and choice.confirmUntil and view.clock() >= choice.confirmUntil then
-				settle(view)
-			end
+			expire(view)
 		end)
 	end
 	trove:Connect(economy.PenChanged, function()

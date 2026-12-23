@@ -228,14 +228,14 @@ describe("PenPanel sale that waits", function()
 	end)
 end)
 
-describe("PenPanel requests", function()
-	-- Two presses that sell the chosen beast.
-	local function sell()
-		press("SellButton")
-		ClientHarness.advance(harness, 1)
-		press("SellButton")
-	end
+-- Two presses that sell the chosen beast.
+local function sell()
+	press("SellButton")
+	ClientHarness.advance(harness, 1)
+	press("SellButton")
+end
 
+describe("PenPanel requests", function()
 	it("sends one request for a double tap", function()
 		Probe.holdAnswer(harness, "SellBeast", "no_such_beast")
 		pushState({ pen = PEN, penCapacity = 10 })
@@ -248,6 +248,34 @@ describe("PenPanel requests", function()
 
 		expect(ClientHarness.sentNames(harness)).toEqual({ "SellBeast" })
 		expect(Probe.isEnabled(screen.instance, "SellButton")).toBe(false)
+	end)
+end)
+
+describe("PenPanel while it sells", function()
+	it("keeps to the beast that is being sold", function()
+		Probe.holdAnswer(harness, "SellBeast", "no_such_beast")
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+		sell()
+
+		press("Slot1")
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Selling…")
+		local detail = assert(screen.instance:FindFirstChild("Detail", true), "expected the column")
+		expect(Probe.shows(detail, "Golden Snorehorn")).toBe(true)
+	end)
+
+	it("gives the sale back when the server never answers", function()
+		harness.answers.SellBeast = function(): unknown
+			return coroutine.yield()
+		end
+		pushState({ pen = PEN, penCapacity = 10 })
+		press("Slot2")
+		sell()
+
+		ClientHarness.advance(harness, 8.1)
+		ClientHarness.advance(harness, 1.1)
+		expect(Probe.buttonText(screen.instance, "SellButton")).toBe("Sell 960")
+		expect(Probe.isEnabled(screen.instance, "SellButton")).toBe(true)
 	end)
 
 	it("lets the player try again after a refusal", function()

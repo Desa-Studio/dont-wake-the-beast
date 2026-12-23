@@ -1,0 +1,144 @@
+--!strict
+-- Requests: what the player asked the server for and has no answer yet. A request with the key of one
+-- that waits is not sent, so a double tap asks once. A request waits ANSWER_SECONDS at most: then the
+-- player may press again, and an answer that comes later says nothing. A press about the same thing as a
+-- request without a known end goes out under its opId: the server, which does each opId once, answers
+-- it again instead of doing it twice.
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+
+type ActionArgs = Context.ActionArgs
+type ClientContext = ClientContext.ClientContext
+type Signal<T...> = Packages.Signal<T...>
+
+-- How long a request waits for its answer, as in CartControls: more than a slow phone needs.
+local ANSWER_SECONDS = 8
+-- The refusals that say nothing of the first run of a repeated request: it may be done, or go on.
+local UNDECIDED: { [string]: boolean } =
+	{ in_progress = true, rate_limited = true, not_ready = true }
+table.freeze(UNDECIDED)
+
+export type Request = {
+	read action: string,
+	read args: ActionArgs?,
+	-- What the request is about, as the player sees it: a repeat is one about the same. Without it every
+	-- request is a new one.
+	read about: string?,
+}
+
+-- The requests of one key: until when the last one waits, how many there were, and the opId of the one
+-- whose end is not known.
+type Slot = { limit: number?, count: number, opId: string?, about: string? }
+
+type Fields = {
+	_ctx: ClientContext,
+	_changed: Signal<>,
+	_refused: Signal<string>,
+	_slots: { [string]: Slot },
+	_following: Packages.Trove,
+}
+
+local Requests = {}
+Requests.__index = Requests
+
+export type Requests = typeof(setmetatable({} :: Fields, Requests))
+
+-- Creates the requests of a controller. `changed` fires when one starts to wait and when it stops, and
+-- `refused` with the code of a refusal that came in time.
+function Requests.new(ctx: ClientContext, changed: Signal<>, refused: Signal<string>): Requests
+	return setmetatable({
+		_ctx = ctx,
+		_changed = changed,
+		_refused = refused,
+		_slots = {},
+		_following = Trove.new(),
+	}, Requests)
+end
+
+local function nowOf(self: Requests): number
+	return (self._ctx.deps.clock or os.clock)()
+end
+
+-- Stops waiting for the requests that waited too long.
+local function expire(self: Requests)
+	local now, isWaiting, hasExpired = nowOf(self), false, false
+	for _, slot in self._slots do
+		if slot.limit and now >= slot.limit then
+			slot.limit = nil
+			hasExpired = true
+		end
+		isWaiting = isWaiting or slot.limit ~= nil
+	end
+	if not isWaiting then
+		self._following:Clean()
+	end
+	if hasExpired then
+		self._changed:Fire()
+	end
+end
+
+-- Follows the frames while a request waits.
+local function follow(self: Requests)
+	local frame = self._ctx.deps.frame
+	self._following:Clean()
+	if frame then
+		self._following:Connect(frame, function()
+			expire(self)
+		end)
+	end
+end
+
+-- The opId for a request about `about`: the one of the last request, if it may be done and was about
+-- the same.
+local function opIdFor(slot: Slot, about: string?): string
+	local kept = slot.opId
+	if kept and about ~= nil and slot.about == about then
+		return kept
+	end
+	return HttpService:GenerateGUID(false)
+end
+
+-- Sends `request` in a thread of its own, unless another one with the same `key` waits.
+function Requests.ask(self: Requests, key: string, request: Request)
+	local slot: Slot = self._slots[key] or { count = 0 }
+	self._slots[key] = slot
+	if slot.limit then
+		return
+	end
+	local opId = opIdFor(slot, request.about)
+	slot.opId, slot.about = opId, request.about
+	slot.count += 1
+	slot.limit = nowOf(self) + ANSWER_SECONDS
+	local count = slot.count
+	follow(self)
+	self._changed:Fire()
+	task.spawn(function()
+		local send = self._ctx.NetClient.send
+		local result, hasAnswered = send(request.action, request.args, opId)
+		local isUndecided = result.ok == false and UNDECIDED[result.code] == true
+		if hasAnswered and not isUndecided and slot.opId == opId then
+			slot.opId = nil
+		end
+		if slot.count ~= count or slot.limit == nil then
+			return
+		end
+		slot.limit = nil
+		self._changed:Fire()
+		if not result.ok then
+			self._refused:Fire(result.code)
+		end
+	end)
+end
+
+-- Whether a request with `key` waits for its answer.
+function Requests.isWaiting(self: Requests, key: string): boolean
+	local slot = self._slots[key]
+	return slot ~= nil and slot.limit ~= nil
+end
+
+return Requests
