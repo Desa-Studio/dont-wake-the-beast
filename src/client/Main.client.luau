@@ -6,6 +6,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -138,6 +139,11 @@ local deps: ClientContext.ClientDeps = {
 	-- Shows or hides the engine's touch controls and their UI (GuiService.TouchControlsEnabled).
 	setTouchControls = function(on: boolean)
 		GuiService.TouchControlsEnabled = on
+	end,
+	-- Turned off and on again, the list stays folded until the player opens it.
+	foldPlayerList = function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, true)
 	end,
 	creatures = Creatures,
 	-- The pieces of a creature are only seen: a box is all their collision needs.

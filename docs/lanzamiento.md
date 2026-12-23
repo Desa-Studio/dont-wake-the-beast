@@ -75,6 +75,9 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
 
 - [ ] **Encender la tabla de líderes** (D140). Con el juego ya publicado y alguna marca guardada: Creator Hub → la experiencia → **Leaderboard →
   Create**, con el almacén `BestSpeed`, y actívala. En el juego, la lista de jugadores gana las pestañas `Friends` y `Global`. En producción se repite.
+  Míralo en un PC con dos personas: si con esas pestañas la lista crece y tapa las monedas, dilo (`Theme.PlayerList`).
+- [ ] **Registrar el borrado de datos a petición.** Creator Hub → Data Stores Manager → **RTBF Deletion**: la plantilla `Player_{UserId}`, ámbito
+  `global`, para `PlayerProfiles` y `BestSpeed` (tabla «Datos guardados» de `docs/entorno.md`). En producción se repite.
 
 ## 4. Probar con personas
 

@@ -1,7 +1,8 @@
 --!strict
 -- HudLayout: where the pieces of the HUD that share a place go, so none covers another: the stack at
--- the top center (the Sleep bars, the cage of the cart, the barrier hint) and the folded HUD of a
--- phone, whose layer is too low for the columns of buttons of a bigger screen.
+-- the top center (the Sleep bars, the cage of the cart, the barrier hint), the counters under Roblox's
+-- list of players and the folded HUD of a phone, whose layer is too low for the columns of buttons of a
+-- bigger screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -15,6 +16,9 @@ local SLEEP = Theme.Sizes.SleepBar
 local BAR = Theme.Sizes.Bar.Size
 local CART = Theme.Cart
 local COMPACT = Theme.Compact
+local COUNTER = Theme.Panels.Counter
+local COUNTER_GAP = Theme.Progress.Counter.Gap
+local LIST = Theme.PlayerList
 
 -- The name of the screen that offers a Second Chance, which others make room for.
 local OFFER = "SecondChanceButton"
@@ -73,6 +77,44 @@ end
 function HudLayout.isCompact(layer: Instance): boolean
 	local height = HudLayout.sizeOf(layer).Y
 	return height > 0 and height < COMPACT.Height
+end
+
+-- How far from the top of `layer` the counters start when Roblox's list of players takes their corner;
+-- nil where they keep it, for lack of room: on a touch screen, whose Calm is higher, and in a low window.
+function HudLayout.underList(layer: Instance, ctx: ClientContext): number?
+	local preferredInput = ctx.deps.preferredInput
+	local touched = preferredInput ~= nil and preferredInput() == Enum.PreferredInput.Touch
+	local top = LIST.Bottom / scaleOf(layer) + COUNTER.Margin
+	local bottom = top + 2 * COUNTER.Size.Y + COUNTER_GAP
+	local hasRoom = bottom + LIST.Under <= HudLayout.sizeOf(layer).Y
+	return if hasRoom and not touched then top else nil
+end
+
+-- Puts `counter`, a pill of the top right corner with `above` of them over it, in its place on `layer`.
+function HudLayout.placeCounter(counter: Frame, layer: Instance, ctx: ClientContext, above: number)
+	local top = HudLayout.underList(layer, ctx) or COUNTER.Margin
+	local y = top + above * (COUNTER.Size.Y + COUNTER_GAP)
+	counter.AnchorPoint = Vector2.new(1, 0)
+	counter.Position = UDim2.new(1, -COUNTER.Margin, 0, y)
+	counter.Size = UDim2.fromOffset(COUNTER.Size.X, COUNTER.Size.Y)
+end
+
+-- Folds Roblox's list of players each time the counters go to its corner: when `layer` gets its first
+-- size, if they find no room under it, and when a window gets too low for them. While they stay there it
+-- is not folded again: then it is the player who opened it over them.
+function HudLayout.foldList(layer: Instance, ctx: ClientContext, trove: Packages.Trove)
+	local isCornered = false
+	HudLayout.follow(layer, trove, function()
+		if HudLayout.sizeOf(layer).Y <= 0 then
+			return
+		end
+		local wasCornered = isCornered
+		isCornered = HudLayout.underList(layer, ctx) == nil
+		local fold = ctx.deps.foldPlayerList
+		if fold and isCornered and not wasCornered then
+			fold()
+		end
+	end)
 end
 
 -- Whether the offer of a Second Chance shows on `layer`. The player may close it before its window ends.

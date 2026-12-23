@@ -20,6 +20,7 @@ type State = {
 	blurListeners: { [() -> ()]: boolean },
 	selected: GuiObject?,
 	touchControls: { boolean },
+	folds: number,
 }
 
 local HarnessInput = {}

@@ -29,6 +29,13 @@ export type HumanoidEvents = {
 	read pushOf: (humanoid: Humanoid) -> number,
 }
 
+-- Where the best score of each player is kept: Infra/ScoreStore in the game.
+export type ScoreStore = {
+	-- Keeps under `key` the higher of `score` and what it held, and returns it. Yields, and throws when
+	-- the store fails.
+	read raise: (key: string, score: number) -> number,
+}
+
 -- What the server receives from outside, so tests can replace it with doubles.
 export type ServerDeps = {
 	read players: Players,
@@ -73,6 +80,10 @@ export type ServerDeps = {
 	read whenConnected: ((player: Player, fn: () -> ()) -> () -> ())?,
 	-- Shows `tag` beside the player's name in every client's chat, or none with nil.
 	read setChatTag: ((player: Player, tag: string?) -> ())?,
+	-- Shows a player's Speed and rebirths in Roblox's list of players: Infra/Leaderstats in the game.
+	read showStats: ((player: Player, speed: number, rebirths: number) -> ())?,
+	-- Where the best Speed of each player is kept. Without it none is.
+	read bestSpeeds: ScoreStore?,
 }
 
 return {}

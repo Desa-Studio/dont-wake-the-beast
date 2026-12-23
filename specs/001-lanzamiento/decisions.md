@@ -2237,6 +2237,16 @@ Pedida por el usuario el 2026-12-23 («Sí, con tabla»); saca las clasificacion
   cero, y no puede bajarlo de la tabla. La marca solo sube.
 - **Regla:** la escribe el servidor, una entrada por jugador con su `UserId` en la clave: al entrar, cada 120 s si subió y al salir. Un
   fallo del almacén se cuenta y no cambia nada para el jugador.
+- **Regla (R001-T124, provisional):** la lista empieza abierta en PC y en tabletas grandes, arriba a la derecha, y ningún script puede
+  saberlo. En PC las monedas y el `Speed` van debajo de ella, con sitio para ocho jugadores, y la bebida a su izquierda. Donde no caben
+  debajo (pantalla táctil o ventana baja) se quedan en la esquina y el juego pliega la lista una vez, al empezar o cada vez que la ventana
+  baja de ese alto; el jugador la abre cuando quiera.
+- **Regla (R001-T124, provisional):** la lista recibe el `Speed` cada 3 s, y en el acto al renacer. Ningún cierre de servidor espera al
+  almacén: lo que no llegue a escribirse está en el perfil y va a la tabla en la siguiente entrada. Al renacer, la marca que aún no
+  estaba en la tabla se escribe en el acto, porque deja de estar en el perfil: solo se pierde si el servidor se va sin que ninguna de sus
+  escrituras llegue.
+- **Regla (R001-T124, provisional):** Studio no usa el almacén, ni con acceso a la API: sus atajos dan un `Speed` inventado, y la tabla de
+  pruebas la leen todos. En Studio solo se ve `Here`; `BestSpeed` se prueba en la experiencia de pruebas publicada.
 - **Motivo:** es lo que Roblox recomienda desde este mes en lugar de tableros propios
   (create.roblox.com/docs/players/leaderboards, leída el 2026-12-23), y no choca con el mapa.
 - **Lo que hace una persona:** con el juego publicado, registrar el almacén y activar la tabla en Creator Hub. Hasta entonces solo se ve `Here`.

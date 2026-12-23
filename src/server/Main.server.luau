@@ -12,11 +12,13 @@ local Workspace = game:GetService("Workspace")
 local ReceiptDesk = require(ReplicatedStorage.Shared.Infra.ReceiptDesk)
 local receiptDesk = ReceiptDesk.open(MarketplaceService)
 
+local LeaderboardConfig = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
 local AnalyticsSink = require(ReplicatedStorage.Shared.Infra.AnalyticsSink)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local HumanoidEvents = require(ReplicatedStorage.Shared.Infra.HumanoidEvents)
+local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Marketplace = require(ReplicatedStorage.Shared.Infra.Marketplace)
@@ -24,6 +26,7 @@ local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
 local PlayerPresence = require(ReplicatedStorage.Shared.Infra.PlayerPresence)
 local PlayerStateSync = require(ReplicatedStorage.Shared.Infra.PlayerStateSync)
+local ScoreStore = require(ReplicatedStorage.Shared.Infra.ScoreStore)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -31,6 +34,7 @@ local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
 
 local CrossCutting = script.Parent.CrossCutting
 local Analytics = require(CrossCutting.Analytics)
+local Leaderboard = require(CrossCutting.Leaderboard)
 local Tutorial = require(CrossCutting.Tutorial)
 local Services = script.Parent.Services
 local Beasts = require(Services.Beasts)
@@ -65,8 +69,8 @@ Validate.assert()
 -- first because the others hang their per-player state from its sessions. Its `start` opens the
 -- sessions of the players already here before the others listen, so a module that needs every
 -- session uses `PlayerSession.observe`. PlayerStateSync lives in Infra and boots here: it owns
--- the loop that sends each player's state to that player's client. Tutorial and Analytics listen
--- to the services, so they go after all of them.
+-- the loop that sends each player's state to that player's client. Tutorial, Analytics
+-- and Leaderboard listen to the services, so they go after all of them.
 local MODULES: { Lifecycle.Module } = {
 	PlayerSession,
 	PlayerInput,
@@ -93,6 +97,7 @@ local MODULES: { Lifecycle.Module } = {
 	Legendary,
 	Tutorial,
 	Analytics,
+	Leaderboard,
 	DevTools,
 }
 
@@ -161,6 +166,11 @@ local deps: Context.ServerDeps = {
 	setChatTag = function(player: Player, tag: string?)
 		player:SetAttribute(ChatPrefix.TAG_ATTRIBUTE, tag)
 	end,
+	showStats = Leaderstats.show,
+	-- Studio keeps none: with access to the API it would write there the Speed its shortcuts give.
+	bestSpeeds = if RunService:IsStudio()
+		then nil
+		else ScoreStore.live(LeaderboardConfig.StoreName),
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -192,6 +202,7 @@ local expected: Context.ServerContext = {
 	Legendary = Legendary,
 	Tutorial = Tutorial,
 	Analytics = Analytics,
+	Leaderboard = Leaderboard,
 	DevTools = DevTools,
 }
 

@@ -1,11 +1,12 @@
 --!strict
--- ValidateFinish: checks the sizes of the beasts, the rewards of the collection and the numbers of
--- the effects before the server starts (decisions D95, D96 and D98). ValidateProgress.all calls
--- `all`.
+-- ValidateFinish: checks the sizes of the beasts, the rewards of the collection, the numbers of the
+-- effects and the leaderboard before the server starts (decisions D95, D96, D98 and D140).
+-- ValidateProgress.all calls `all`.
 local BiomePrices = require(script.Parent.BiomePrices)
 local Biomes = require(script.Parent.Biomes)
 local Collection = require(script.Parent.Collection)
 local Effects = require(script.Parent.Effects)
+local Leaderboard = require(script.Parent.Leaderboard)
 local Sizes = require(script.Parent.Sizes)
 local World = require(script.Parent.World)
 local Beast = require(script.Parent.Parent.Types.Beast)
@@ -26,6 +27,11 @@ local EFFECT_FIELDS = table.freeze({
 	"AverageSeconds",
 	"HitchSeconds",
 })
+local LEADERBOARD_FIELDS = table.freeze({ "SaveSeconds", "ShowSeconds", "AnswerSeconds" })
+-- The longest name of a DataStore, in characters.
+local NAME_MAX = 50
+-- The last whole number that Luau tells from the next one.
+local LAST_WHOLE = 2 ^ 53
 
 local ValidateFinish = {}
 
@@ -167,7 +173,33 @@ function ValidateFinish.effects(config: Effects.EffectsConfig): { string }
 	return problems
 end
 
--- Returns every problem of the game's own sizes, rewards and effects, or an empty list.
+-- Returns one message per problem of `config`, or an empty list when it has none: times above 0, a
+-- highest score that Luau counts to one by one, and a name and a key that Roblox takes, the key with
+-- the UserId in it.
+function ValidateFinish.leaderboard(config: Leaderboard.LeaderboardConfig): { string }
+	-- Reason: a broken Config breaks the type too; this is where that gets checked.
+	local raw = config :: any
+	local problems = {}
+	checkPositive(problems, "leaderboard", raw, LEADERBOARD_FIELDS)
+	local most = raw.MaxScore
+	if not (isPositive(most) and most % 1 == 0 and most <= LAST_WHOLE) then
+		table.insert(problems, "leaderboard: MaxScore must be a whole number from 1 to 2^53")
+	end
+	local name = raw.StoreName
+	if type(name) ~= "string" or name == "" or #name > NAME_MAX then
+		table.insert(problems, `leaderboard: StoreName must have 1 to {NAME_MAX} characters`)
+	end
+	-- `%d` once and no other `%`, so that nothing but the UserId fills it.
+	local key = raw.KeyFormat
+	local _, marks = string.gsub(tostring(key), "%%", "")
+	if type(key) ~= "string" or marks ~= 1 or not string.find(key, "%d", 1, true) then
+		table.insert(problems, "leaderboard: KeyFormat must have one %d, for the UserId")
+	end
+	return problems
+end
+
+-- Returns every problem of the game's own sizes, rewards, effects and leaderboard, or an empty
+-- list.
 function ValidateFinish.all(): { string }
 	local order = {}
 	for _, biome in World.BiomeOrder do
@@ -178,6 +210,7 @@ function ValidateFinish.all(): { string }
 	local problems = ValidateFinish.sizes(Sizes)
 	append(problems, ValidateFinish.collection(Collection, order, BiomePrices))
 	append(problems, ValidateFinish.effects(Effects))
+	append(problems, ValidateFinish.leaderboard(Leaderboard))
 	return problems
 end
 

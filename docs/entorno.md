@@ -57,6 +57,18 @@ siempre al universo de pruebas.
   de IP. Caduca tras 60 días sin uso.
 - El entorno `staging` de GitHub ya existe; el secreto lo guarda quien generó la clave.
 
+## Datos guardados
+
+Los borra Roblox a petición de un jugador si su plantilla está registrada en Creator Hub (Data Stores Manager → RTBF Deletion).
+
+| Almacén | Tipo | Clave | Qué guarda |
+|---|---|---|---|
+| `PlayerProfiles` | Normal, por ProfileStore (D41) | `Player_<UserId>` | El perfil |
+| `BestSpeed` | Ordenado (D140) | `Player_<UserId>` | El `Speed` más alto que ha tenido, entero |
+
+`BestSpeed` no se escribe desde Studio, ni con el acceso a la API activado: sus atajos llenarían la tabla de marcas inventadas. Para
+probarlo hace falta la experiencia de pruebas publicada.
+
 ## Dispositivo de referencia
 
 - Teléfono Android de gama baja: por elegir.

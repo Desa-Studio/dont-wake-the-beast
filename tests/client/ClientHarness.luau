@@ -54,6 +54,8 @@ export type Harness = {
 	sounds: { [string]: string },
 	-- Every call to `deps.setTouchControls`, in order.
 	touchControls: { boolean },
+	-- How many times the client folded Roblox's list of players.
+	folds: number,
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,
 	-- How the part of a mesh is made: a plain part at once unless a spec sets it before `boot`.
@@ -124,6 +126,7 @@ function ClientHarness.new(): Harness
 		noticeListener = nil,
 		sounds = {},
 		touchControls = {},
+		folds = 0,
 		chatTags = {},
 		preferredInput = Enum.PreferredInput.KeyboardAndMouse,
 		inputListeners = {},
@@ -195,6 +198,13 @@ local function clockOf(harness: Harness): () -> number
 	end
 end
 
+-- Counts each fold of Roblox's list of players.
+local function foldOf(harness: Harness): () -> ()
+	return function()
+		harness.folds += 1
+	end
+end
+
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
@@ -232,6 +242,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		userId = LOCAL_USER_ID,
 		sounds = harness.sounds,
 		setTouchControls = device.setTouchControls,
+		foldPlayerList = foldOf(harness),
 		creatures = harness.creatures,
 		createMeshPart = harness.createMeshPart or plainPart,
 		priceOf = pricesOf(harness),
