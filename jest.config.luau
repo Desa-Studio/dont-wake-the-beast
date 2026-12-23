@@ -4,6 +4,9 @@ return {
 	-- would put beasts of a random seed in the world of the specs.
 	rojoProject = "jest.project.json",
 	jestPath = "ReplicatedStorage/DevPackages/Jest",
+	-- Milliseconds until the run of Studio is cut from outside, apart from projectTimeout below: the
+	-- default, five minutes, is about what a whole run takes on a busy PC.
+	timeout = 600000,
 	test = {
 		-- Milliseconds for the whole suite, the start of Studio included: the default, one minute, runs
 		-- out on a busy PC before the first test, and 2,600 tests take almost four. With two games open
