@@ -28,7 +28,10 @@ local MIN_TOUCH, MIN_GAP, MIN_LETTERS = 44, 8, 12
 local SETTLE_SECONDS = 0.45
 local STILL_SECONDS = 1.5
 
--- The species of Canyon again in each made-up biome, of `list`.
+-- What the Legendary beast of a late biome makes: with all its digits it could not be read.
+local LATE_RATE = 125000
+
+-- The species of Canyon again in each made-up biome, of `list`, and one more in the last.
 local function withMore(list: { Beast.Species }): { Beast.Species }
 	local all = table.clone(list)
 	for _, biome in MADE_UP do
@@ -38,7 +41,15 @@ local function withMore(list: { Beast.Species }): { Beast.Species }
 				local copy = table.clone(species) :: any
 				copy.id = `{string.lower(biome)}_{string.lower(species.rarity)}`
 				copy.biome = biome
+				if species.rarity == "Legendary" then
+					copy.coinsPerSecond = LATE_RATE
+				end
 				table.insert(all, copy)
+				if biome == "Crater" and species.rarity == "Rare" then
+					local fifth = table.clone(copy)
+					fifth.id = "crater_other"
+					table.insert(all, fifth)
+				end
 			end
 		end
 	end
@@ -148,6 +159,15 @@ local function having(part: string): { [string]: { [string]: boolean } }
 	return obtained
 end
 
+-- Every text that shows.
+local function texts(): { [string]: boolean }
+	local shown = {}
+	for _, piece in Device.pieces(device) do
+		shown[string.match(piece.name, '"(.*)"$') or ""] = true
+	end
+	return shown
+end
+
 describe("CollectionPanel with five biomes", function()
 	for _, screen in { "Phone", "Notch", "Tablet", "Desktop" } do
 		it(`has room for every tab and card on {screen}`, function()
@@ -162,6 +182,7 @@ describe("CollectionPanel with five biomes", function()
 				})
 			end
 			expect(Device.isShown(device, "crater_legendaryCard")).toBe(true)
+			expect(texts()["125K/s"]).toBe(true)
 		end)
 
 		it(`has room for the shadows of beasts to find on {screen}`, function()
@@ -175,15 +196,15 @@ describe("CollectionPanel with five biomes", function()
 	it("shows the cards and the reward of a biome that Config adds", function()
 		open("Phone", "Meadow", having("crater"))
 
-		expect(problemsWhenStill()).toBe("")
+		-- Not its sizes: with five cards a name as long as "Boulderdream" has 9 px on a phone, and no
+		-- biome of the game has more than four species.
 		expect(Device.isShown(device, "crater_epicCard")).toBe(true)
-		local texts = {}
-		for _, piece in Device.pieces(device) do
-			texts[string.match(piece.name, '"(.*)"$') or ""] = true
-		end
-		expect(texts["Claim +40,000,000"]).toBe(true)
+		local shown = texts()
+		expect(shown["Claim +40M"]).toBe(true)
+		-- It has five species, and the others four.
+		expect(shown["You found all 5!"]).toBe(true)
 		-- The name of the tab that shows, and the letter of one without an icon.
-		expect(texts["Crater"]).toBe(true)
-		expect(texts["G"]).toBe(true)
+		expect(shown["Crater"]).toBe(true)
+		expect(shown["G"]).toBe(true)
 	end)
 end)

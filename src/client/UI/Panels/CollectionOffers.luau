@@ -50,9 +50,9 @@ end
 -- The offer of a biome that has all its species, with its reward still there.
 local function readyOffer(ctx: ClientContext, biome: string, total: number): Offer
 	local waiting = ctx.CollectionControls.claiming()
-	local coins = Format.thousands(Rewards[biome] or 0)
+	local coins = Format.short(Rewards[biome] or 0)
 	return {
-		caption = TEXTS.Ready,
+		caption = string.format(TEXTS.Ready, total),
 		have = total,
 		total = total,
 		action = if waiting then "claiming" else "claim",
@@ -71,7 +71,7 @@ local function openOffer(ctx: ClientContext, biome: string, have: number, total:
 			text = TEXTS.GoToBiomes,
 		}
 	end
-	local goal = string.format(TEXTS.Goal, total, Format.thousands(Rewards[biome] or 0))
+	local goal = string.format(TEXTS.Goal, total, Format.short(Rewards[biome] or 0))
 	return {
 		caption = if have == 0 then TEXTS.Empty else goal,
 		have = have,
@@ -99,7 +99,7 @@ function CollectionOffers.of(ctx: ClientContext, tab: string, isSlow: boolean): 
 	local state = CollectionRules.claimState(view, tab)
 	if state == "claimed" then
 		local isComplete = CollectionRules.isComplete(view.obtained)
-		local caption = if isComplete then TEXTS.Complete else TEXTS.Done
+		local caption = if isComplete then TEXTS.Complete else string.format(TEXTS.Done, total)
 		return { caption = caption, have = have, total = total, claimed = true }
 	elseif state == "ready" then
 		return readyOffer(ctx, tab, total)

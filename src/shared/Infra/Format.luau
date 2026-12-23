@@ -50,16 +50,38 @@ table.freeze(UNITS)
 -- From here on an amount is shortened: up to four digits are read at a glance.
 local SHORT_FROM = 10000
 
--- Writes an amount of 0 or more the way a button or a bar has room for: "1,240", "12.5K", "3.2M". It is
--- rounded down, so it never says there is more than there is. Throws as Format.thousands does.
-function Format.short(value: number): string
+-- `value` in the largest unit that shortens it, with up to `decimals` places, rounded down and without
+-- the zeros at the end.
+local function shorten(value: number, decimals: number): string
 	for _, unit in UNITS do
 		if value >= math.max(unit.Value, SHORT_FROM) and value ~= math.huge then
-			local tenths = math.floor(value / unit.Value * 10 + EPSILON)
-			return Format.thousands(tenths / 10, if tenths % 10 == 0 then 0 else 1) .. unit.Letter
+			local scale = 10 ^ decimals
+			local amount = math.floor(value / unit.Value * scale + EPSILON)
+			local places = decimals
+			while places > 0 and amount % 10 == 0 do
+				amount //= 10
+				places -= 1
+			end
+			return Format.thousands(amount / 10 ^ places, places) .. unit.Letter
 		end
 	end
 	return Format.thousands(value)
+end
+
+-- Writes an amount of 0 or more the way a button or a bar has room for: "1,240", "12.5K", "3.2M". It is
+-- rounded down, so it never says there is more than there is. Throws as Format.thousands does.
+function Format.short(value: number): string
+	return shorten(value, 1)
+end
+
+-- Writes how much of `needed` the player has, `have` first: like `short`, with the decimals `needed` asks
+-- for, up to three. "1.2M / 1.2M" would look done with 1,240,000 of 1,250,000.
+function Format.progress(have: number, needed: number): (string, string)
+	local decimals = 1
+	while decimals < 3 and shorten(needed, decimals) ~= shorten(needed, 3) do
+		decimals += 1
+	end
+	return shorten(have, decimals), shorten(needed, decimals)
 end
 
 -- The same rounded up, for what is still missing: whoever gets as many has enough.

@@ -74,6 +74,8 @@ del 2026-12-11.
   qué se avisa. Precisa D89 y D106.
 - **D128** sale de R001-T090 (2026-12-23), provisional: cada bestia conserva su hueco del corral, y de lejos se anima un
   fotograma sí y otro no. Precisa D99 y D104.
+- **D129** la escribe R001-T122 (2026-12-23), provisional: tienda, colección y ajustes con los estados de D126, y un guardado que falla
+  no hace fallar lo que ya se hizo.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2082,8 +2084,15 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
   se queda en dos columnas, y dice lo que lo impide, también llevar una bestia.
 - **Regla:** la pista de tecla no sale en un botón que ya dice esa letra: con teclado, la `X` de cerrar va sola; con mando lleva su `B`.
 - **Motivo:** una `X` sobre otra `X` se leía como dos botones de cerrar.
-- **Regla:** el corral vacío ofrece `Let's go!`, que cierra el panel. Señalar la bestia más cercana queda para quien lleve `TutorialView`.
-- **Coste si es un error:** la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
+- **Regla:** comprar, vender, renacer y las demás peticiones de la economía y del progreso esperan 8 s como mucho, como el carro (D127).
+  Después el botón vuelve, y una respuesta tardía no dice nada. Volver a pulsar por lo mismo (el mismo nivel, la misma bestia, el mismo
+  renacer) repite el `opId`, así que el servidor lo hace una vez.
+- **Motivo:** un mensaje perdido dejaba el botón apagado hasta salir del juego, y reintentar con otro `opId` podía comprar dos niveles.
+- **Coste asumido:** si la venta sí llegó, se perdió su respuesta y otra bestia igual ocupa ese sitio, la primera venta de la gemela no hace
+  nada; la segunda sí. Es mejor que vender dos.
+- **Regla:** el corral vacío ofrece `Let's go!`: cierra el panel y la flecha del tutorial lleva 30 s a la bestia dormida más cercana de un bioma
+  abierto; si no se ve ninguna, a la entrada del primero. Se va antes si el jugador coge una bestia o entrena. Durante el tutorial manda su flecha.
+- **Coste si es un error:** la flecha, `leadToBeast` en `TutorialView`; la espera, `ANSWER_SECONDS` en `Infra/Requests`; la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
   a `Format` por texto; el botón rojo, `LOOKS` y `buy.setDisabled` en `UpgradeRow`. Ningún dato guardado.
 
 ## D127 · Las barras mandan; lo demás se aparta o espera
@@ -2092,7 +2101,7 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
 
 - **Regla:** arriba en el centro mandan las barras `Sleep` y la de la jaula. Los avisos salen debajo de todo lo que cuelga de ahí,
   no encima. En un teléfono caben menos: los que acaban por encima del botón `Calm`, y dos como mucho en los más bajos. Si no cabe
-  ninguno (dos bestias o más, con el carro), queda solo el último, a la izquierda de `Calm`.
+  ninguno (dos bestias o más, con el carro), queda solo el último, a la izquierda de `Calm` y debajo de los botones.
 - **Motivo:** tres avisos tapaban las barras, el carro roto y su cuenta atrás, que es justo lo que el jugador tiene que mirar.
 - **Regla:** en un teléfono, la oferta de `Second Chance` va abajo en el centro, entre los dos pulgares. En tableta y PC sigue arriba,
   debajo de las barras. La frase del tutorial y el aviso de `Legendary` ya se apartan mientras está abierta.
@@ -2106,7 +2115,9 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la 
 - **Regla:** dos avisos iguales son uno, que empieza de nuevo su tiempo.
 - **Regla:** el punto rojo de `Index` por una bestia nueva se va al abrir el panel; el de un premio sin cobrar sigue hasta cobrarlo.
 - **Regla:** todo rechazo de `Capture` o de `Calm` que el jugador puede remediar se dice. Callan los que pasan solos (demasiadas
-  pulsaciones, servidor cargando) y todos los de un jugador que acaba de morir.
+  pulsaciones, servidor cargando, un `Calm` que ya está en marcha) y todos los de un jugador que acaba de morir. No se pide otro
+  `Calm` mientras uno espera respuesta, 8 s como mucho. Una captura sin respuesta también suelta el botón a los 8 s; si el
+  servidor sí dio la bestia, su estado la pone en brazos.
 - **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y un rechazo que llegue después no
   dice nada, se haya pulsado otra cosa o no. Lo que el servidor sí hizo se ve igual, porque el carro llega por su cuenta.
 - **Motivo:** sin tope, un mensaje perdido dejaba el carro bloqueado hasta salir del juego. El servidor sigue decidiendo: repetir la
@@ -2133,3 +2144,34 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T090. Precisa D99 y D1
   corral.
 - **Coste si es un error:** `EveryFrameStuds` en `Config/CreatureView`, un número; el orden, `goingFirst` en `CreatureLevels`; el ritmo
   del corral, `NearSeconds` en `Config/PenWalk`; los huecos, `PenSpotRules` y su llamada en `PenShow`. Ningún dato guardado.
+
+## D129 · La tienda, la colección y los ajustes dicen en qué están
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tres paneles más y precisa D75, D85 y D95.
+
+- **Regla:** mientras no llega la tienda hay tarjetas grises, como en el corral. Si todavía no se vende nada, la primera cinta dice
+  `Opening soon!` y cada botón, `Coming soon`.
+- **Motivo:** doce botones con `Loading…` y unas monedas calculadas sin datos parecían una tienda rota.
+- **Regla:** lo que ya se tiene (`Owned`, `Active`) va en gris con la marca, como una mejora al máximo. El verde apagado parecía una
+  compra que no funciona.
+- **Regla:** `Instant Repair` sin carro tiene candado y dice `Needs a cart`. El servidor lo sigue rechazando.
+- **Regla:** un pase que empieza a funcionar con el jugador dentro lo dice (`VIP is on!`), también si lo compró fuera de esta tienda. Los
+  que ya traía no se anuncian. Lo que se gasta al momento dice lo que hizo: `Your cart is good as new!`, `Your Calm is full!`.
+- **Regla:** los paquetes de monedas conservan la cifra entera, por D88: es lo que se paga. El premio de la colección y lo que gana una
+  bestia se acortan desde 10.000.
+- **Regla:** en la colección, `Catch 4 more` se puede pulsar y cierra el panel. No pone la flecha de `Let's go!`: la bestia
+  más cercana puede ser de otro bioma, o una que ya tiene. `Claim` lleva la moneda y `Go to Biomes`, el candado.
+- **Motivo:** el botón gris no decía qué hacer.
+- **Regla:** ningún texto cuenta las especies de memoria: `You found all 4!` sale de cuántas tiene el bioma.
+- **Regla:** con `Auto`, si el juego bajó solo a `Low`, el ajuste lo dice.
+- **Regla:** dos toques en 0,3 s son uno en toda la tienda, no en cada fila.
+- **Motivo:** jugado con teclado, el segundo `Enter` caía en la fila siguiente y pedía otra compra.
+- **Regla:** sin respuesta en 8 s, `Claim` y los botones de la tienda vuelven, con la pieza común (`Infra/Requests`). Repetir un premio es
+  la misma petición para el servidor, que lo paga una vez; repetir una compra pide otra ventana de Roblox, que siempre pregunta.
+- **Regla:** un rechazo que llega tarde no dice nada. Un premio pagado sí, una sola vez, y lo comprado también: llega por su propio aviso.
+- **Motivo:** lo que se cobró no se puede dar por fallido.
+- **Regla:** si el guardado que pide una acción falla, la acción sigue hecha: el fallo se cuenta (`save_failed`) y el guardado queda
+  pendiente para el siguiente hueco. No cambia el guardado confirmado de las compras de Roblox (D86).
+- **Motivo:** el jugador cobraba y leía que no se pudo.
+- **Coste si es un error:** los textos, `Copy/Panels` y `Copy/Collection`; el aviso del pase, `followPasses` en `ShopPanel`; el botón de la
+  colección, `LOOKS` en `CollectionFooter`; el guardado, `Persistence.saveNow`. Ningún dato guardado cambia de forma.

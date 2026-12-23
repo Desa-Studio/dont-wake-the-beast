@@ -21,6 +21,17 @@ local SCOPE = "TripControls"
 local BAR_FIELDS: { [string]: string } =
 	{ id = "string", species = "string", value = "number", at = "number", rate = "number" }
 table.freeze(BAR_FIELDS)
+-- How long a CalmStart waits for its answer, as in Infra/Requests: more than a slow phone needs. It does
+-- not go through there because the Calm in progress, which the state brings, ends the wait too.
+local ANSWER_SECONDS = 8
+-- The refusals of a Calm the player is not told about: one is going on already, or they pass on their own.
+local QUIET: { [string]: boolean } = {
+	busy = true,
+	rate_limited = true,
+	in_progress = true,
+	not_ready = true,
+}
+table.freeze(QUIET)
 
 local cargoChanged: Signal<{ TripTypes.TripBeast }> = Signal.new()
 local calmChanged: Signal<TripTypes.CalmView?> = Signal.new()
@@ -39,8 +50,8 @@ TripControls.CalmChanged = calmChanged
 TripControls.CalmChargesChanged = calmChargesChanged
 TripControls.SprintChanged = sprintChanged
 TripControls.HelpTargetChanged = helpTargetChanged
--- Fires with why a Calm the player asked for does not start: the code of the server's refusal, or
--- no_charges without asking it.
+-- Fires with why a Calm the player asked for does not start, when it is worth telling: the code of the
+-- server's refusal, or no_charges without asking it.
 TripControls.CalmRefused = calmRefused
 
 local ctx: ClientContext
@@ -51,6 +62,10 @@ local charges = 0
 local calm: TripTypes.CalmView? = nil
 local sprinting = false
 local helpTarget: number? = nil
+-- Until when the last CalmStart waits, nil while none does, and how many were sent: only the last one's
+-- answer counts.
+local calmLimit: number? = nil
+local calmsAsked = 0
 -- Seconds since the last look at whom a Calm would help.
 local sinceCheck = 0
 
@@ -142,6 +157,10 @@ local function onCalm(value: unknown)
 		return
 	end
 	calm = view
+	if view then
+		-- It started: its answer brings nothing new, and the player may cancel it and start another.
+		calmLimit = nil
+	end
 	calmChanged:Fire(view)
 end
 
@@ -251,12 +270,34 @@ function TripControls.helpTarget(): number?
 	return helpTarget
 end
 
--- Asks the server for a Calm of the cargo of `targetUserId`, or of the own one, in its own thread.
+-- Tells why a Calm does not start, when that is worth telling and to a player who is alive.
+local function tellCalmRefusal(code: string)
+	local ownPosition = ctx.deps.ownPosition
+	if not QUIET[code] and not (ownPosition and ownPosition() == nil) then
+		calmRefused:Fire(code)
+	end
+end
+
+-- Asks the server for a Calm of the cargo of `targetUserId`, or of the own one, in its own thread, unless
+-- the last one still waits: the second tap of a double one comes before the Calm it started. An answer
+-- that never comes does not lock it: after ANSWER_SECONDS it may be asked for again, and a late one says
+-- nothing.
 local function askCalm(targetUserId: number?)
+	local clock = ctx.deps.clock or os.clock
+	if calmLimit and clock() < calmLimit then
+		return
+	end
+	calmsAsked += 1
+	local turn, limit = calmsAsked, clock() + ANSWER_SECONDS
+	calmLimit = limit
 	task.spawn(function()
 		local result = ctx.NetClient.request("CalmStart", { targetUserId = targetUserId })
+		if turn ~= calmsAsked or clock() >= limit then
+			return
+		end
+		calmLimit = nil
 		if not result.ok then
-			calmRefused:Fire(result.code)
+			tellCalmRefusal(result.code)
 		end
 	end)
 end
@@ -272,7 +313,7 @@ function TripControls.beginCalm()
 	elseif ctx.ShopControls.escape() or (#cargo == 0 and target == nil) then
 		return
 	elseif charges < 1 then
-		calmRefused:Fire("no_charges")
+		tellCalmRefusal("no_charges")
 	else
 		askCalm(target)
 	end

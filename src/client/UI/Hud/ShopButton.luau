@@ -82,6 +82,12 @@ function ShopButton.under(piece: GuiObject, layer: Instance, row: number, wanted
 	piece.Position = UDim2.fromOffset(left + size.X / 2, MARGIN + row * step + size.Y / 2)
 end
 
+-- How far from the top of a phone's layer what goes under its tiles starts: those of the panels and, in the
+-- same row as the last of them, the one of the cart or of a barrier.
+function ShopButton.underTiles(): number
+	return MARGIN + (Theme.Compact.CartRow + 1) * (TILE_SIZE.Y + Theme.Panels.Buttons.Gap)
+end
+
 -- How wide a piece at the top center of `layer` may be, up to `wanted`, to stay clear of the button
 -- beside it and of the one of the cart under it, which may be wider: the one rule of what shares that
 -- place (the toasts, the Second Chance and the hints).

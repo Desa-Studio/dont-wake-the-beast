@@ -116,6 +116,12 @@ export type ClientModule = {
 
 export type NetClientController = ClientModule & {
 	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
+	-- The same under an `opId` of the caller, who may repeat it; also returns whether the server answered.
+	read send: (
+		name: string,
+		args: Context.ActionArgs?,
+		opId: string
+	) -> (Context.ActionResult, boolean),
 	-- Fires with each notice the server sent about the local player's trip, once checked.
 	read Noticed: Signal<TripTypes.Notice>,
 	-- Fires with each notice about something the player bought, once checked.

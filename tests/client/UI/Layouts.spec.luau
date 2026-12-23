@@ -9,6 +9,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
 local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 
 local beforeAll = JestGlobals.beforeAll
 local describe = JestGlobals.describe
@@ -166,14 +167,28 @@ local function check(name: string, state: string, device: Device, pieces: { Piec
 	end
 end
 
+-- Presses the button at `path`: its name or, inside another piece, "Choice0.SellButton".
+local function press(watch: Probe.Watch, device: Device, path: string)
+	local root: Instance, names = device.area, string.split(path, ".")
+	for index = 1, #names - 1 do
+		root = assert(root:FindFirstChild(names[index], true), `expected {names[index]}`)
+	end
+	Probe.handlers(watch, root, names[#names]).activate(nil)
+	ClientHarness.advance(device.harness, 0.5)
+end
+
 -- Mounts `state` once and takes it to every device that has it.
 local function checkState(state: State)
 	jest.resetModules()
+	local watch = Probe.watch()
 	local devices = state.on or DEVICES
 	local device = Device.mount(ClientHarness.new(), Device.Screens[devices[1]])
 	state.seed(device.harness)
 	if state.panel then
 		device.ctx.PanelControls.open(state.panel)
+	end
+	for _, path in state.press or {} do
+		press(watch, device, path)
 	end
 	for index, name in devices do
 		Device.show(device, Device.Screens[name])
@@ -211,6 +226,32 @@ local RULES: { { read name: string, read rule: string } } = {
 	{ name = "shows no text under 12 real px", rule = "letters" },
 }
 table.freeze(RULES)
+
+-- The panel of the biomes is made in the branch of the map (R003): until both meet, its states are the
+-- only ones that may wait or not say what they show.
+local OTHERS = "Biomes"
+
+describe("Layouts", function()
+	it("skips no state", function()
+		local skipped = {}
+		for _, state in ScreenStates.all do
+			if state.pending and state.panel ~= OTHERS then
+				table.insert(skipped, `{state.name} waits for {state.pending}`)
+			end
+		end
+		expect(skipped).toEqual({})
+	end)
+
+	it("knows what every state shows", function()
+		local mute = {}
+		for _, state in ScreenStates.all do
+			if (state.shows == nil or #state.shows == 0) and state.panel ~= OTHERS then
+				table.insert(mute, state.name)
+			end
+		end
+		expect(mute).toEqual({})
+	end)
+end)
 
 for name, size in LAYERS do
 	describe(`Layouts on {name}`, function()

@@ -23,23 +23,20 @@ export type Handle = {
 
 local CollectionGem = {}
 
--- Rays of `color` that turn behind what is in `parent`, `share` times its size.
-function CollectionGem.rays(
-	parent: Instance,
-	color: Color3,
-	share: number,
-	fade: number,
-	trove: Packages.Trove
-)
+-- Their color, how large they are for what they turn behind and how much shows through them.
+export type Rays = { read color: Color3, read share: number, read fade: number }
+
+-- Rays that turn behind what is in `parent`.
+function CollectionGem.rays(parent: Instance, look: Rays, trove: Packages.Trove)
 	local rays = Instance.new("ImageLabel")
 	rays.Name = "Sunburst"
 	rays.BackgroundTransparency = 1
 	rays.Image = Assets.Textures.Sunburst
-	rays.ImageColor3 = color
-	rays.ImageTransparency = fade
+	rays.ImageColor3 = look.color
+	rays.ImageTransparency = look.fade
 	rays.AnchorPoint = CENTER
 	rays.Position = MIDDLE
-	rays.Size = UDim2.fromScale(share, share)
+	rays.Size = UDim2.fromScale(look.share, look.share)
 	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
 	rays.Parent = parent
 	local stopSpin = Motion.spin(rays)
@@ -48,9 +45,8 @@ function CollectionGem.rays(
 	end)
 end
 
--- The stone of `mutation`, `size` px with its glint, in a frame named `name`.
+-- The stone of `mutation`, `size` px with its glint, in a frame that covers `holder`.
 local function buildStone(
-	name: string,
 	holder: Instance,
 	mutation: string,
 	size: number,
@@ -58,9 +54,9 @@ local function buildStone(
 ): Frame
 	local look = BeastLook.Mutations[mutation]
 	local color = if look then look.Accent else COLORS.White
-	local found = Layers.frame(name, holder)
+	local found = Layers.frame("Stone", holder)
 	local light = color:Lerp(COLORS.White, GEM.Tint)
-	CollectionGem.rays(found, light, GEM.Glint, GEM.GlintFade, trove)
+	CollectionGem.rays(found, { color = light, share = GEM.Glint, fade = GEM.GlintFade }, trove)
 	local stone = Layers.frame("Cut", found)
 	stone.AnchorPoint = CENTER
 	stone.Position = MIDDLE
@@ -100,7 +96,8 @@ function CollectionGem.sample(
 	size: number,
 	trove: Packages.Trove
 )
-	local sample: Frame = trove:Add(buildStone("Sample", parent, mutation, size, trove))
+	local sample: Frame = trove:Add(buildStone(parent, mutation, size, trove))
+	sample.Name = "Sample"
 	sample.Size = UDim2.fromOffset(size, size)
 end
 
@@ -113,7 +110,7 @@ function CollectionGem.new(
 ): Handle
 	local holder: Frame = trove:Add(Layers.frame(mutation, nil))
 	holder.Size = UDim2.fromOffset(size, size)
-	local stone = buildStone("Stone", holder, mutation, size, trove)
+	local stone = buildStone(holder, mutation, size, trove)
 	local hole = buildHole(holder, size, trove)
 	stone.Visible = false
 	holder.Parent = parent

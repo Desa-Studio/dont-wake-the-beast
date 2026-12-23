@@ -224,13 +224,24 @@ function SettingsPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 	local showSound = buildSwitchRow(list, 1, sound, trove)
 	local showMusic = buildSwitchRow(list, 2, music, trove)
 	local showEffects = buildEffectsRow(list, 3, ctx, trove)
+	local isSlow = false
 	local function refresh()
 		local now = settings.get()
 		showSound(now.sound)
 		showMusic(now.music)
-		-- The controls work before the saved settings arrive: the line says that they are coming.
-		showEffects(now.effects, if settings.isLoaded() then HINTS[now.effects] else TEXTS.Loading)
+		local hint = HINTS[now.effects]
+		if not settings.isLoaded() then
+			-- The controls work before the saved settings arrive: the line says that they are coming.
+			hint = if isSlow then Copy.Panels.Slow else Copy.Panels.Loading
+		elseif now.effects == "Auto" and settings.detail() == "Low" then
+			hint = TEXTS.AutoLow
+		end
+		showEffects(now.effects, hint)
 	end
+	trove:Add(task.delay(Theme.Panels.Waiting.SlowSeconds, function()
+		isSlow = true
+		refresh()
+	end))
 	trove:Connect(settings.Changed, refresh)
 	refresh()
 	root.Parent = parent

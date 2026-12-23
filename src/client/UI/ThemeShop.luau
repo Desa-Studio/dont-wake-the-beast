@@ -47,4 +47,6 @@ return frozen({
 		Current = 3,
 	}),
 	Scenes = SCENES,
+	-- The gray cards that stand for the rows until the server sends the shop.
+	Waiting = frozen({ Count = 3, Size = Vector2.new(600, 68) }),
 })
