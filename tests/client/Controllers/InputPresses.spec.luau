@@ -46,40 +46,42 @@ describe("Input.Presses", function()
 	end)
 end)
 
-describe("Input and the steps the engine plays again", function()
-	local harness: ClientHarness.Harness
-	local ctx: ClientContext.ClientContext
-	local key: InputBinding
-	local heard: { string }
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local key: InputBinding
+local heard: { string }
 
-	beforeEach(function()
-		jest.resetModules()
-		harness = ClientHarness.new()
-		ctx = ClientHarness.boot(harness)
-		key = Instance.new("InputBinding")
-		key.Type = Enum.InputBindingType.Scriptable
-		key.Parent = assert(harness.inputOwner:FindFirstChild("Capture", true), "no Capture")
-		heard = {}
-		ctx.Input.ActionBegan:Connect(function(action: ClientContext.GameAction)
-			table.insert(heard, `{action} down`)
-		end)
-		ctx.Input.ActionEnded:Connect(function(action: ClientContext.GameAction)
-			table.insert(heard, `{action} up`)
-		end)
+local function mount()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	key = Instance.new("InputBinding")
+	key.Type = Enum.InputBindingType.Scriptable
+	key.Parent = assert(harness.inputOwner:FindFirstChild("Capture", true), "no Capture")
+	heard = {}
+	ctx.Input.ActionBegan:Connect(function(action: ClientContext.GameAction)
+		table.insert(heard, `{action} down`)
 	end)
+	ctx.Input.ActionEnded:Connect(function(action: ClientContext.GameAction)
+		table.insert(heard, `{action} up`)
+	end)
+end
+
+-- Moves the key, now or in a step that the engine plays again.
+local function move(down: boolean, isReplay: boolean)
+	harness.isResimulating = isReplay
+	key:Fire(down)
+	-- The engine delivers the change on the next resumption point.
+	task.wait()
+	harness.isResimulating = false
+end
+
+describe("Input and the steps the engine plays again", function()
+	beforeEach(mount)
 
 	afterEach(function()
 		ClientHarness.destroy(harness)
 	end)
-
-	-- Moves the key, now or in a step that the engine plays again.
-	local function move(down: boolean, isReplay: boolean)
-		harness.isResimulating = isReplay
-		key:Fire(down)
-		-- The engine delivers the change on the next resumption point.
-		task.wait()
-		harness.isResimulating = false
-	end
 
 	it("does not tell a tap again once the key is up", function()
 		move(true, false)

@@ -188,11 +188,15 @@ local function chatOf(harness: Harness): ClientContext.ChatWindow
 	}
 end
 
-function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
-	local device = HarnessInput.deviceOf(harness)
-	local function now(): number
+-- The fake clock, read when asked.
+local function clockOf(harness: Harness): () -> number
+	return function(): number
 		return harness.clock:now()
 	end
+end
+
+function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
+	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
 		savedQuality = device.savedQuality,
 		preferredInput = device.preferredInput,
