@@ -87,8 +87,9 @@ sube a la caminadora:** el paso 4 espera unas monedas y un `Speed` exactos. En e
 
 1. anota cuántas bestias ve, el saldo y los renacimientos (esperado: N, C y los del paso 1);
 2. abre la colección: están marcadas las K parejas del paso 1 y ninguna más;
-3. en el pedestal, mantiene `U` (`Deliver this biome's four`): entran cuatro bestias en el corral y
-   `Meadow` queda con 4 de 4;
+3. en el pedestal, mantiene `U` (`Deliver the next biome's four`): entran cuatro bestias en el corral y
+   `Meadow` queda con 4 de 4. Si las K parejas ya tenían las cuatro de `Meadow`, entran las del
+   siguiente bioma abierto e incompleto (R001-T115): se anota, y en los pasos 4 y 5 se cuentan esas;
 4. cobra el premio de `Meadow`: el saldo sube 5.000 una vez. Toca el botón otra vez: no sube más;
 5. apaga `Music` en los ajustes;
 6. sale en cuanto lo ha hecho, sin esperar: así se mira también el último guardado.

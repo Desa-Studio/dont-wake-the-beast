@@ -40,6 +40,19 @@ local function promptsOf(harness: ServerHarness.Harness): { ProximityPrompt }
 	return found
 end
 
+-- Notes in `keys` every key and button that `rows`, a part of Config/Input, gives to an action, at
+-- any depth: the actions of the game and those of the interface.
+-- Reason: the config is read as plain tables, whatever its lists are called.
+local function noteKeys(rows: any, keys: { [Enum.KeyCode]: string })
+	for _, value in rows do
+		if type(value) == "table" then
+			noteKeys(value, keys)
+		elseif typeof(value) == "EnumItem" then
+			keys[value :: any] = "Config/Input"
+		end
+	end
+end
+
 beforeEach(function()
 	jest.resetModules()
 	h = nil
@@ -72,29 +85,41 @@ describe("DevTools wiring", function()
 			expect(shortcut(player)).toEqual({ ok = false, code = "disabled" })
 		end
 	end)
+end)
 
+describe("DevTools keys", function()
 	it("gives every prompt its own keys", function()
 		local prompts = promptsOf(boot(DevToolsRules.isEnabled(0, true)))
 		expect(#prompts).toBeGreaterThan(0)
 		-- A prompt in range takes its key before the game's own actions see it.
 		local keys: { [Enum.KeyCode]: string } = {}
-		-- Reason: the config is a record; every row of it that names a key is a game action.
-		for _, row in (InputConfig :: any) :: { [string]: unknown } do
-			if type(row) == "table" and (row :: any).Keyboard then
-				keys[(row :: any).Keyboard] = "a game action"
-				keys[(row :: any).Gamepad] = "a game action"
-			end
-		end
+		noteKeys(InputConfig, keys)
+		expect(keys[InputConfig.Actions[1].Binding.Keyboard]).never.toBeNil()
+		-- The ones of the interface (decision D103), also before Config/Input has them.
+		keys[Enum.KeyCode.X], keys[Enum.KeyCode.ButtonB] = "Back", "Back"
+		keys[Enum.KeyCode.DPadUp] = "Menu"
+		-- What a prompt without a button has, which is no button.
+		keys[Enum.KeyCode.None] = nil
 
 		local clashes: { string } = {}
 		for _, prompt in prompts do
 			for _, key in { prompt.KeyboardKeyCode, prompt.GamepadKeyCode } do
-				if keys[key] then
+				if key == Enum.KeyCode.None then
+					continue
+				elseif keys[key] then
 					table.insert(clashes, `{prompt.ActionText}: {key.Name} is taken by {keys[key]}`)
 				end
 				keys[key] = prompt.ActionText
 			end
 		end
 		expect(clashes).toEqual({})
+	end)
+
+	it("adds a beast from the keyboard only", function()
+		for _, prompt in promptsOf(boot(true)) do
+			local isAddBeast = prompt.ActionText == DevToolsConfig.PromptText
+			expect(prompt.GamepadKeyCode == Enum.KeyCode.None).toBe(isAddBeast)
+			expect(prompt.KeyboardKeyCode).never.toBe(Enum.KeyCode.None)
+		end
 	end)
 end)

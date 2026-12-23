@@ -12,9 +12,11 @@ local Config = require(ReplicatedStorage.Shared.Config.DevTools)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Stage = require(script.Stage)
@@ -59,7 +61,6 @@ local function prompts(): { Stage.Prompt }
 		{
 			text = c.PromptText,
 			keyboard = c.PromptKey,
-			gamepad = c.PromptGamepadKey,
 			use = DevTools.addBeast,
 		},
 		{
@@ -138,8 +139,8 @@ function DevTools.start()
 	connections:Add(ctx.PlayerSession.SessionReady:Connect(refresh))
 	-- A closing session is no longer ready, so its line leaves the board at once.
 	connections:Add(ctx.PlayerSession.SessionClosing:Connect(refresh))
-	-- A delivery puts a beast in a profile, which is what the board counts.
-	connections:Add(ctx.Trip.BeastDelivered:Connect(refresh))
+	-- A beast that comes in or is sold changes what the board counts.
+	connections:Add(ctx.Pen.PenChanged:Connect(refresh))
 	refresh()
 	Log.info(SCOPE, "development shortcuts are on in this server")
 end
@@ -154,23 +155,6 @@ local function readySession(player: Player): Result<Session>
 		return Result.fail("not_ready")
 	end
 	return Result.ok(session)
-end
-
--- Adds a beast of the trial species to the pen of `player`, by the same Pen.admit a delivery goes
--- through, and returns how many beasts the pen holds now; pen_full when it has no room. The
--- profile is not saved here: it is saved when its session ends, which is what a trial of the save
--- wants to see.
-function DevTools.addBeast(player: Player): Result<number>
-	local found = readySession(player)
-	if not found.ok then
-		return found
-	end
-	local session = found.value
-	if not ctx.Pen.admit(session, { species = Config.TrialSpecies }) then
-		return Result.fail("pen_full")
-	end
-	refresh()
-	return Result.ok(#ctx.Pen.entriesOf(session))
 end
 
 -- Adds TrialCoins to the coins on the pen of `player` (conflict C14), never to the balance: they
@@ -246,27 +230,75 @@ local function refusalOf(session: Session, biome: string): string
 	return if ctx.Biomes.isOpen(session, biome) then "refused" else "locked"
 end
 
--- Spawns one beast of each species that the reward of a biome asks for and takes it home through
--- Trip.bringHome, one after the other, as captures are: the biome where `player` stands, or the
--- first one outside every biome. Returns how many; stops at the first one Trip does not take, which
--- leaves the world, and fails with why.
+-- Spawns a beast of `speciesId` and takes it home through Trip.bringHome, so that all that hears of a
+-- delivery hears of this one: the collection too. Returns nil, or why Trip did not take it: the beast
+-- then leaves the world.
+local function bring(session: Session, speciesId: string): string?
+	local position = ctx.Movement.positionOf(session)
+	if position == nil then
+		return "no_character"
+	end
+	local beastId = ctx.Beasts.spawn(speciesId, position)
+	if ctx.Trip.bringHome(session, beastId) then
+		return nil
+	end
+	ctx.Beasts.apply(beastId, "Vanished")
+	return refusalOf(session, BeastRegistry.get(speciesId).biome)
+end
+
+-- Delivers a beast of the trial species to `player` and returns how many beasts the pen holds now;
+-- fails with why Trip did not take it.
+function DevTools.addBeast(player: Player): Result<number>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local refusal = bring(found.value, Config.TrialSpecies)
+	if refusal then
+		return Result.fail(refusal)
+	end
+	return Result.ok(#ctx.Pen.entriesOf(found.value))
+end
+
+-- The biome whose four deliverBiome takes to a player who stands at `position`: the one they are in or,
+-- outside every biome, as on the plaza, the first open one that `obtained` does not complete; the first
+-- of all when none is left.
+local function nextBiome(
+	session: Session,
+	obtained: CollectionTypes.Obtained,
+	position: Vector3
+): string
+	local here = WorldLayout.biomeAt(position.Z)
+	if here then
+		return here
+	end
+	for _, biome in WorldLayout.biomes() do
+		local have, total = CollectionRules.progress(obtained, biome)
+		if have < total and ctx.Biomes.isOpen(session, biome) then
+			return biome
+		end
+	end
+	return WorldLayout.biomes()[1]
+end
+
+-- Delivers to `player` one beast of each species that the reward of nextBiome asks for, one after the
+-- other, as captures are, and returns how many. Stops at the first one Trip does not take and fails
+-- with why.
 function DevTools.deliverBiome(player: Player): Result<number>
 	local found = readySession(player)
 	if not found.ok then
 		return found
 	end
 	local session = found.value
-	local position = ctx.Movement.positionOf(session)
-	if position == nil then
+	local profile, position = session.profile, ctx.Movement.positionOf(session)
+	if profile == nil or position == nil then
 		return Result.fail("no_character")
 	end
-	local biome = WorldLayout.biomeAt(position.Z) or WorldLayout.biomes()[1]
-	local asked = CollectionRules.speciesOf(biome)
+	local asked = CollectionRules.speciesOf(nextBiome(session, profile.collection, position))
 	for _, species in asked do
-		local beastId = ctx.Beasts.spawn(species.id, position)
-		if not ctx.Trip.bringHome(session, beastId) then
-			ctx.Beasts.apply(beastId, "Vanished")
-			return Result.fail(refusalOf(session, biome))
+		local refusal = bring(session, species.id)
+		if refusal then
+			return Result.fail(refusal)
 		end
 	end
 	return Result.ok(#asked)

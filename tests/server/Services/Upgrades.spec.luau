@@ -5,7 +5,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local UpgradesConfig = require(ReplicatedStorage.Shared.Config.Upgrades)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -183,6 +185,42 @@ describe("Upgrades with a cart", function()
 		expect(Wallet.balanceOf(session)).toBe(100)
 		expect(h.ctx.Upgrades.levelOf(session, "Feeder")).toBe(0)
 		expect({ #bought, #balances }).toEqual({ 0, 0 })
+	end)
+end)
+
+describe("The upgrades of the game", function()
+	-- The names of `record`, in order.
+	local function namesOf(record: { [string]: unknown }): { string }
+		local names = {}
+		for name in record do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		return names
+	end
+
+	it("knows every upgrade in every list", function()
+		-- Upgrades.restore walks UpgradeNames: one missing there would keep its level in a rebirth, and
+		-- one missing in the config or in the profile would stop the rebirth.
+		local listed = table.clone(Economy.UpgradeNames) :: { string }
+		table.sort(listed)
+
+		-- Reason: both are records with a field per upgrade; read here by their names.
+		expect(namesOf(UpgradesConfig :: any)).toEqual(listed)
+		expect(namesOf(ProfileRules.template().upgrades :: any)).toEqual(listed)
+	end)
+
+	it("restores every upgrade that a profile holds", function()
+		local held, wanted: { [string]: number } = {}, {}
+		for _, name in namesOf(ProfileRules.template().upgrades :: any) do
+			held[name], wanted[name] = 1, 2
+		end
+		local _, session = PenSteps.seeded(h, A, { upgrades = held })
+
+		-- Reason: the levels are built by the names of the template.
+		h.ctx.Upgrades.restore(session, wanted :: any)
+
+		expect(assert(session.profile, "expected a profile").upgrades).toEqual(wanted)
 	end)
 end)
 

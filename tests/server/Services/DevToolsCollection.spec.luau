@@ -78,6 +78,37 @@ describe("DevTools.deliverBiome", function()
 	end)
 end)
 
+describe("DevTools.deliverBiome from the plaza", function()
+	it("goes on with the next open biome once one has its four", function()
+		local player, session = PenSteps.seeded(h, A, {})
+		assert(h.ctx.DevTools.openBiomes(player).ok, "expected the biomes")
+
+		expect(h.ctx.DevTools.deliverBiome(player)).toEqual({ ok = true, value = 4 })
+		expect(h.ctx.DevTools.deliverBiome(player)).toEqual({ ok = true, value = 4 })
+		-- Ten fit in the pen: the player makes room for the four of Canyon.
+		for _ = 1, 4 do
+			local sale = { index = 1, species = h.ctx.Pen.entriesOf(session)[1].species }
+			assert(ServerHarness.act(h, session, "SellBeast", sale).ok, "expected a sale")
+		end
+		expect(h.ctx.DevTools.deliverBiome(player)).toEqual({ ok = true, value = 4 })
+
+		expect(h.ctx.Collection.isComplete(session)).toBe(true)
+		h.clock:advance(1)
+		for _, biome in { "Meadow", "Swamp", "Canyon" } do
+			expect(CollectionSteps.claim(h, session, biome).ok).toBe(true)
+		end
+	end)
+
+	it("skips a biome that is closed and starts again when none is left", function()
+		local player, session = PenSteps.seeded(h, A, { collection = CollectionSteps.meadow() })
+
+		expect(h.ctx.DevTools.deliverBiome(player)).toEqual({ ok = true, value = 4 })
+
+		expect(CollectionSteps.collectionOf(session)).toEqual(CollectionSteps.meadow())
+		expect(#h.ctx.Pen.entriesOf(session)).toBe(4)
+	end)
+end)
+
 describe("DevTools.deliverBiome refused", function()
 	it("stops at a full pen, says so and leaves no beast behind", function()
 		local beasts = PenSteps.beasts(8, "meadow_common")
@@ -130,7 +161,7 @@ describe("The prompt of the collection", function()
 		end
 
 		local found = assert(prompt, "expected a prompt that answers to U")
-		expect(found.ActionText).toBe("Deliver this biome's four")
+		expect(found.ActionText).toBe("Deliver the next biome's four")
 		expect(found.GamepadKeyCode).toBe(Enum.KeyCode.ButtonL3)
 	end)
 end)

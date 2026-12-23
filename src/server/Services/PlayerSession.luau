@@ -46,6 +46,37 @@ local players: Players
 local connections = Trove.new()
 local sessions: { [Player]: OwnedSession } = {}
 
+-- A trove whose cleanups run one by one, each in its own thread: one that throws is counted, and
+-- neither it nor one that never returns stops the ones after it. One of those saves the profile and
+-- gives it back to the store (Persistence). The troves it extends into are like it.
+local function newTrove(userId: number): Packages.Trove
+	local trove = Trove.new()
+	-- Reason: every cleanup of a Trove goes through this method, which its type leaves out. On its own
+	-- Trove runs them in one thread, where the first object to throw or wait cuts the rest.
+	-- SessionCleanup.spec fails if another version of the package drops it.
+	local inner = trove :: any
+	local cleanUp = inner._cleanupObject
+	function inner._cleanupObject(self: any, object: any, method: any)
+		task.spawn(function()
+			local ok, failure
+			if type(object) == "function" then
+				-- Trove gives it a thread of its own, where nobody hears it throw.
+				ok, failure = pcall(object)
+			else
+				ok, failure = pcall(cleanUp, self, object, method)
+			end
+			if not ok then
+				Log.count(SCOPE, "cleanup_failed")
+				Log.warn(SCOPE, `a cleanup of user {userId} failed: {tostring(failure)}`)
+			end
+		end)
+	end
+	function inner.Extend(self: any): Packages.Trove
+		return self:Add(newTrove(userId))
+	end
+	return trove
+end
+
 local function open(player: Player)
 	-- With deferred signals, PlayerAdded can arrive for a player that `start` already picked up.
 	if sessions[player] then
@@ -54,7 +85,7 @@ local function open(player: Player)
 	local session: OwnedSession = {
 		player = player,
 		userId = player.UserId,
-		trove = Trove.new(),
+		trove = newTrove(player.UserId),
 		profile = nil,
 		state = "loading",
 	}
@@ -70,13 +101,7 @@ local function close(player: Player)
 	session.state = "closing"
 	sessionClosing:Fire(session)
 	sessions[player] = nil
-	-- A cleanup that throws stops the ones after it (Trove does not go on); the session is closed
-	-- all the same, and the failure is counted so that it shows.
-	local ok, failure = pcall(session.trove.Destroy, session.trove)
-	if not ok then
-		Log.count(SCOPE, "cleanup_failed")
-		Log.warn(SCOPE, `a cleanup of user {session.userId} failed: {tostring(failure)}`)
-	end
+	session.trove:Destroy()
 end
 
 -- Stores the players service. Must not yield.
