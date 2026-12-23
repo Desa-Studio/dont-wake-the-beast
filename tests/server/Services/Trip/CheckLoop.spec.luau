@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
+local CartSteps = require(ReplicatedStorage.Tests.server.Services.Carts.CartSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
+local EscapeSteps = require(ReplicatedStorage.Tests.server.Services.Trip.EscapeSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -54,7 +56,7 @@ describe("The check loop of Trip", function()
 	it("lets go of who left first, so the others go on though its cleanup throws", function()
 		local gone, goneSession = ServerHarness.enter(h, A, SPAWN)
 		local stays, session = ServerHarness.enter(h, B, SPAWN)
-		PenSteps.carry(h, gone, goneSession)
+		local beastId = PenSteps.carry(h, gone, goneSession)
 		-- They throw from now on, not only while the player leaves.
 		local release, positionOf = h.ctx.Beasts.release, h.ctx.Movement.positionOf
 		local looks = 0
@@ -69,7 +71,8 @@ describe("The check loop of Trip", function()
 			return positionOf(of)
 		end)
 
-		expect(Log.counter("PlayerSession", "cleanup_failed")).toBe(1)
+		expect(Log.counter("Trip", "let_go_failed")).toBe(1)
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Gone")
 		expectTripsGoOn(stays, session)
 		expect(looks).toBe(0)
 	end)
@@ -87,5 +90,61 @@ describe("The check loop of Trip", function()
 
 		expect(Log.counter("Trip", "check_failed") > 2).toBe(true)
 		expect(warnings).toEqual({ "Trip" })
+	end)
+end)
+
+local function throws(): ()
+	error("a step that breaks")
+end
+
+describe("A cargo that throws as it is let go", function()
+	it("leaves the rest of the cargo loose when one beast cannot be let go", function()
+		local player, session = CartSteps.enter(h, A)
+		local first, second = CartSteps.capture(h, session), CartSteps.capture(h, session)
+		local release = h.ctx.Beasts.release
+		jest.spyOn(h.ctx.Beasts, "release").mockImplementation(function(id, at, lostBy, flight)
+			assert(id ~= first, "a beast that breaks")
+			return release(id, at, lostBy, flight)
+		end)
+
+		ServerHarness.die(h, player)
+
+		expect({ EscapeSteps.stateOf(h, first), EscapeSteps.stateOf(h, second) }).toEqual({
+			"Gone",
+			"Loose",
+		})
+		expect(h.ctx.Trip.countOf(session)).toBe(0)
+	end)
+
+	it("carries nothing off with who leaves when nothing of the cart can be let go", function()
+		local player, session = CartSteps.enter(h, A)
+		local first, second = CartSteps.capture(h, session), CartSteps.capture(h, session)
+		jest.spyOn(h.ctx.Carts, "setCageDamage").mockImplementation(throws)
+
+		h.players:leave(player)
+
+		expect({ EscapeSteps.stateOf(h, first), EscapeSteps.stateOf(h, second) }).toEqual({
+			"Gone",
+			"Gone",
+		})
+	end)
+end)
+
+describe("A player Trip could not follow", function()
+	it("is let go of as they leave", function()
+		local level = jest.spyOn(h.ctx.Upgrades, "levelOf").mockImplementation(throws)
+		local player = h.players:join(A)
+		local session = assert(h.ctx.PlayerSession.get(player), "expected a session")
+		level.mockRestore()
+
+		h.players:leave(player)
+
+		local positionOf, looks = h.ctx.Movement.positionOf, 0
+		jest.spyOn(h.ctx.Movement, "positionOf").mockImplementation(function(of: Session)
+			looks += if of == session then 1 else 0
+			return positionOf(of)
+		end)
+		ServerHarness.run(h, SEVERAL_CHECKS)
+		expect(looks).toBe(0)
 	end)
 end)

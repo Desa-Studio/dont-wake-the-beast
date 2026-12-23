@@ -76,19 +76,42 @@ local function flightOf(session: Session, at: Vector3): (Vector3, Beast.Flight)
 	return Vector3.new(land.x, at.Y, land.z), flight
 end
 
--- Lets `beastId` go from the arms of `session`: asleep where the player is, or awake beside their
--- way; at `place` instead, if there is one. Returns false, and counts it, when Beasts refuses: the
--- beast was no longer Carried.
-function Release.letGo(session: Session, beastId: string, awake: boolean, place: Vector3?): boolean
+-- Puts `beastId` down as `letGo` says. Returns false when Beasts refuses.
+local function putDown(session: Session, beastId: string, awake: boolean, place: Vector3?): boolean
 	local at: Vector3, flight: Beast.Flight? = dropPoint(session, beastId, place), nil
 	if awake then
 		at, flight = flightOf(session, at)
 	end
-	if ctx.Beasts.release(beastId, at, session.userId, flight) then
+	return ctx.Beasts.release(beastId, at, session.userId, flight)
+end
+
+-- Lets `beastId` go from the arms of `session`: asleep where the player is, or awake beside their
+-- way; at `place` instead, if there is one. Returns false, and counts it, when Beasts refuses: the
+-- beast was no longer Carried. One that throws is counted and leaves the world, as in a cancelled
+-- trip: nobody carries it any more, and it must not stop the others of the same cargo.
+function Release.letGo(session: Session, beastId: string, awake: boolean, place: Vector3?): boolean
+	local ok, result = pcall(putDown, session, beastId, awake, place)
+	if not ok then
+		Log.count(SCOPE, "let_go_failed")
+		Log.warn(SCOPE, `letting go of {beastId} failed: {tostring(result)}`)
+		Release.vanish({ beastId })
 		return true
+	elseif not result then
+		Log.count(SCOPE, "release_failed")
 	end
-	Log.count(SCOPE, "release_failed")
-	return false
+	return result == true
+end
+
+-- Takes `beastIds`, which nobody carries any more, out of the world. One that throws does not stop
+-- the others.
+function Release.vanish(beastIds: { string })
+	for _, beastId in beastIds do
+		local ok, failure = pcall(ctx.Beasts.apply, beastId, "Cancelled" :: "Cancelled")
+		if not ok then
+			Log.count(SCOPE, "vanish_failed")
+			Log.warn(SCOPE, `{beastId} did not leave the world: {tostring(failure)}`)
+		end
+	end
 end
 
 return Release

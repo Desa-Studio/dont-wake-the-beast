@@ -168,3 +168,26 @@ describe("Trip with the cart out and its slots", function()
 		expect(slotOf(second)).toBe(1)
 	end)
 end)
+
+describe("A cart with a beast the pen breaks on", function()
+	it("delivers the others once, tells of them and keeps that one", function()
+		local _, session = CartSteps.enter(h, A)
+		local first, second = CartSteps.capture(h, session), CartSteps.capture(h, session)
+		local admit, asked = h.ctx.Pen.admit, 0
+		jest.spyOn(h.ctx.Pen, "admit").mockImplementation(function(of, entry)
+			asked += 1
+			assert(asked % 2 == 1, "a pen that breaks")
+			return admit(of, entry)
+		end)
+		local told = {}
+		h.ctx.Trip.BeastDelivered:Connect(function(_, beastId)
+			table.insert(told, beastId)
+		end)
+
+		CartSteps.home(h, session)
+
+		expect(told).toEqual({ first })
+		expect(h.ctx.Trip.cargoOf(session)).toEqual({ second })
+		expect(h.ctx.Pen.countOf(session)).toBe(1)
+	end)
+end)

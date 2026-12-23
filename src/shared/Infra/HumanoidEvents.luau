@@ -1,5 +1,5 @@
 --!strict
--- HumanoidEvents: the jumps and deaths of a Humanoid as the engine reports them, and how hard it is
+-- HumanoidEvents: the jumps and deaths of a Humanoid as the engine reports them, and whether it is
 -- told to walk, handed to the services as `deps.humanoidEvents`. A jump is the Humanoid entering the
 -- Jumping state; a death is its Died event.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,8 +30,9 @@ function HumanoidEvents.onDied(humanoid: Humanoid, fn: () -> ()): () -> ()
 	end
 end
 
--- How hard the player of `humanoid` pushes to walk now, from 0 to 1, on any device: under Server
--- Authority the server moves the character from their input, so it knows.
+-- 1 while the player of `humanoid` pushes to walk, and 0 while they do not: the size of its
+-- MoveDirection, which was 1 for a push of 0.6 too. Under Server Authority the server moves the
+-- character from their input, so it knows.
 function HumanoidEvents.pushOf(humanoid: Humanoid): number
 	return humanoid.MoveDirection.Magnitude
 end

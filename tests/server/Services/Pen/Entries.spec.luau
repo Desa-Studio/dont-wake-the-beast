@@ -219,3 +219,19 @@ describe("Pen sale that fails", function()
 		expect(#Pen.entriesOf(session)).toBe(2)
 	end)
 end)
+
+describe("A pen whose coins cannot be worked out", function()
+	it("takes no beast, however often it is offered", function()
+		local _, session = PenSteps.seeded(h, A, {})
+		local factor = jest.spyOn(h.ctx.Shop, "coinsFactor").mockImplementation(function()
+			error("a factor that breaks")
+		end)
+		for _ = 1, 3 do
+			local ok = pcall(Pen.admit, session, { species = COMMON })
+			expect(ok).toBe(false)
+		end
+		factor.mockRestore()
+
+		expect(Pen.countOf(session)).toBe(0)
+	end)
+end)

@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
+local Failure = require(ReplicatedStorage.Shared.Infra.Failure)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local HazardRules = require(ReplicatedStorage.Shared.Rules.HazardRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -61,8 +62,8 @@ local connections = Trove.new()
 -- The open sessions, which the check loop goes over.
 local sessions: { [Session]: true } = {}
 local lastCheck = 0
--- The failures of a check already warned about.
-local warned: { [string]: true } = {}
+-- The sessions whose check threw and were warned about, so the warning is given once.
+local failing: { [Session]: true } = {}
 
 -- Ends the trip of `session` with `reason` once nothing is left in the player's arms: the only
 -- place that fires TripEnded.
@@ -124,13 +125,13 @@ local function checkSession(session: Session)
 	Delivery.check(session, if stays then nil else position)
 end
 
--- Counts a session whose check threw, and warns about each failure once: the check runs again in
+-- Counts a session whose check threw, and warns about it once per session: the check runs again in
 -- CHECK_SECONDS and may throw the same.
-local function checkFailed(failure: string)
+local function checkFailed(session: Session, failure: string)
 	Log.count(SCOPE, "check_failed")
-	if not warned[failure] then
-		warned[failure] = true
-		Log.warn(SCOPE, `the check of a player failed: {failure}`)
+	if not failing[session] then
+		failing[session] = true
+		Log.warn(SCOPE, `the check of user {session.userId} failed: {failure}`)
 	end
 end
 
@@ -147,9 +148,11 @@ local function check()
 	lastCheck = now
 	debug.profilebegin(SCOPE)
 	for session in sessions do
-		local ok, failure = pcall(checkSession, session)
-		if not ok then
-			checkFailed(tostring(failure))
+		local failure = Failure.of(function()
+			checkSession(session)
+		end)
+		if failure then
+			checkFailed(session, failure)
 		end
 	end
 	Calm.check()
@@ -205,33 +208,38 @@ local function died(session: Session, isReplaced: boolean)
 end
 
 -- The player of `session` leaves, and what they carry stays behind. The check loop lets go of them
--- first, and everything about them is forgotten even if letting their cargo go throws; the failure
--- then goes on to the trove, which counts it.
+-- first, and everything about them is forgotten even if a step throws: a cargo that could not be let
+-- go leaves the world. The first failure then goes on to the trove, which counts it.
 local function left(session: Session)
-	sessions[session] = nil
-	local ok, failure = pcall(function()
+	sessions[session], failing[session] = nil, nil
+	local calmFailure = Failure.of(function()
 		Calm.forget(session)
+	end)
+	local dropFailure = Failure.of(function()
 		dropAll(session, "left")
 	end)
+	Release.vanish(Meters.clear(session))
 	Escape.ended(session)
 	Delivery.forget(session)
 	Meters.forget(session)
 	Capture.forget(session)
 	Release.forget(session)
-	if not ok then
+	local failure = calmFailure or dropFailure
+	if failure then
 		error(failure, 0)
 	end
 end
 
--- Follows `session`: what it carries stays behind, loose, when the player dies or leaves.
+-- Follows `session`: what it carries stays behind, loose, when the player dies or leaves. How it
+-- goes is settled first, so that it goes even if a step after that throws.
 local function track(session: Session)
 	sessions[session] = true
-	Meters.track(session)
-	Calm.track(session)
-	Deaths.watch(session, ctx.deps.humanoidEvents, died)
 	session.trove:Add(function()
 		left(session)
 	end)
+	Meters.track(session)
+	Calm.track(session)
+	Deaths.watch(session, ctx.deps.humanoidEvents, died)
 end
 
 -- Stores dependencies and creates state. Must not yield.
@@ -305,9 +313,7 @@ function Trip.cancel(session: Session)
 	end
 	Cage.forget(session)
 	local ids = Meters.clear(session)
-	for _, beastId in ids do
-		ctx.Beasts.apply(beastId, "Cancelled")
-	end
+	Release.vanish(ids)
 	if #ids > 0 then
 		endIfEmpty(session, "cancelled")
 	end

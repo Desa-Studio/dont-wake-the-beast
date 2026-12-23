@@ -24,7 +24,8 @@ export type HumanoidListen = (humanoid: Humanoid, fn: () -> ()) -> () -> ()
 export type HumanoidEvents = {
 	read onJumped: HumanoidListen,
 	read onDied: HumanoidListen,
-	-- How hard its player pushes to walk now, from 0 to 1, whatever its WalkSpeed.
+	-- Whether its player pushes to walk now, whatever its WalkSpeed: 0 when not and 1 when they do.
+	-- The engine gave 1 for a push of 0.6 too, so how hard they push does not show.
 	read pushOf: (humanoid: Humanoid) -> number,
 }
 

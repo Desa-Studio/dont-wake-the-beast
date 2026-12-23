@@ -49,11 +49,12 @@ function Deaths.watch(session: Session, events: Context.HumanoidEvents, died: Di
 		local isReplaced = worn ~= nil and worn ~= character and not dead[session]
 		worn = character
 		dead[session] = nil
+		-- A character can arrive before its Humanoid does: the wait gets its own thread.
+		current:Add(task.spawn(watchHumanoid, session, character, current, events, died))
+		-- Last, so that the new one is watched even if this throws.
 		if isReplaced then
 			died(session, true)
 		end
-		-- A character can arrive before its Humanoid does: the wait gets its own thread.
-		current:Add(task.spawn(watchHumanoid, session, character, current, events, died))
 	end
 	session.trove:Add(function()
 		dead[session] = nil

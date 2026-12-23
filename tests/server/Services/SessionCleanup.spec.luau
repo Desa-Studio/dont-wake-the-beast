@@ -121,7 +121,7 @@ describe("A cleanup of Trip that throws", function()
 		local player, session = ServerHarness.enter(h, A, SPAWN)
 		PenSteps.carry(h, player, session)
 		assert(session.profile, "expected a profile").coins = COINS
-		jest.spyOn(h.ctx.Beasts, "release").mockImplementation(throws)
+		jest.spyOn(h.ctx.Carts, "setCageDamage").mockImplementation(throws)
 
 		h.players:leave(player)
 

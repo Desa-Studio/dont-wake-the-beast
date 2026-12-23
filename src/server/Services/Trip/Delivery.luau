@@ -5,6 +5,7 @@
 -- player sells it or a beast of the pen for it (ResolveFullPen, decision D66).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Failure = require(ReplicatedStorage.Shared.Infra.Failure)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local BeastFsm = require(ReplicatedStorage.Shared.Rules.BeastFsm)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
@@ -110,19 +111,29 @@ local function firstAsleep(session: Session): string?
 end
 
 -- Moves what `session` carries into its pen, as far as it has room, and asks for a save. An awake
--- beast in the cart does not go in: it waits there until a Calm puts it back to sleep (D77).
+-- beast in the cart does not go in: it waits there until a Calm puts it back to sleep (D77). One that
+-- throws stays in the arms and stops none of the others; its failure goes on once they are told of.
 local function deliver(session: Session)
 	if session.state ~= "ready" or session.profile == nil or Meters.count(session) == 0 then
 		return
 	end
-	local deliveredIds = {}
+	local deliveredIds, failure = {}, nil :: string?
 	for _, beastId in Meters.ids(session) do
-		if not Meters.isAwake(session, beastId) and deliverOne(session, beastId) then
-			table.insert(deliveredIds, beastId)
+		if Meters.isAwake(session, beastId) then
+			continue
 		end
+		local raised = Failure.of(function()
+			if deliverOne(session, beastId) then
+				table.insert(deliveredIds, beastId)
+			end
+		end)
+		failure = failure or raised
 	end
 	if #deliveredIds > 0 then
 		finish(session, deliveredIds)
+	end
+	if failure then
+		error(failure, 0)
 	end
 end
 

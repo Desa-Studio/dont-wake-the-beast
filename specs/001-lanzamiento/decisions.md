@@ -61,6 +61,7 @@ del 2026-12-11.
   atraviesa a las bestias dormidas y vender con el corral lleno pide dos pulsaciones. Precisa D77
   y D66.
 - **D117** sale de R001-T089 (2026-12-22), provisional: balance final. Sustituye a D108 y precisa D82.
+- **D118** sale de R001-T121 (2026-12-22), provisional: andando también se baja de la caminadora. Precisa D71.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1887,3 +1888,16 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T089. Sustituye a D108
 - **Motivo:** se cumple con los números de hoy. Lo que casi nunca llegaba en R001-T070 era un robot sin mejoras y con dos `Calm`.
 - **Coste si es un error:** solo pruebas (`Hauls.spec`). Si al jugar se pierden demasiados carros, lo primero es bajar el
   `cageDamage` de `Canyon`: cuatro números que no tocan el ritmo.
+
+## D118 · Andando también se baja de la caminadora
+
+Provisional, 2026-12-22. Decisión de constructor de R001-T121. Precisa D71.
+
+- **Regla:** quien entrena se baja al empujar para andar 0,25 s seguidos, y cobra hasta ese momento. Saltar y `Stop` siguen
+  igual.
+- **Motivo:** andando no pasaba nada, y al jugar el sprint 6 el robot no sabía que había que pulsar `Stop`.
+- **Regla:** un toque más corto no baja, y el empuje con el que se llegó no cuenta hasta soltarlo.
+- **Motivo:** quien se sube andando se bajaría al instante.
+- **Límite:** un empuje flojo cuenta como uno fuerte: el motor dio 1 también con 0,6. Se jugó con teclado; con el dedo y con
+  mando, no.
+- **Coste si es un error:** dos números en `Config/Treadmill`. Para quitarlo del todo, la llamada a `Training.watch`.
