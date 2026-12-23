@@ -646,7 +646,7 @@ Con pocas mejoras (`Soft Grip` 3, `Calm Kit` 2, `Cage` 2, `Suspension` 2) y sin 
 - **`Easy`: el carro llega a casa.** Siempre o casi: del 93 al 100 % en todas las casillas de `Canyon`. No promete que todas lleguen
   dormidas: la estimación dice que sí, pero no ve las embestidas ni el barro, y con los carros grandes alguna despierta a menudo. Una
   despierta que llega con la jaula entera también entra en el corral.
-- **`Risky`: puede romperse.** Quien también las carga llega entre el 40 y el 100 % de las veces y, salvo con el carro 1, en la mitad de los
+- **`Risky`: puede romperse.** Con todas las mejoras, quien también las carga llega entre el 40 y el 100 % de las veces y, salvo con el carro 1, en la mitad de los
   viajes o más despierta alguna. Con todas las mejoras, arriesgar suma más con el carro 1 y con el 2 a 3.600 de `Speed`; en lo demás, lo
   mismo o menos.
 - **No deja el carro medio vacío por prudencia.** Se probó exigir que ninguna se inquietara: el carro 5 a 54.000 volvía con 3,8 bestias en vez de
