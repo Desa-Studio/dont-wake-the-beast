@@ -95,5 +95,17 @@ check: 6 steps passed in 342 s
 | `Beast effects` en `Low`, junto al portón de Swamp | sin sombras; de 170.225 a 153.351 triángulos |
 | HUD en un iPhone 7 simulado | nada tapado; el portón enseña su precio |
 
+Con el cierre de la interfaz y las criaturas nuevas de Meadow (`200c1da`), jugado de nuevo el mismo día:
+
+| Qué se jugó | Resultado |
+|---|---|
+| Entrega andando desde Meadow (perfil nuevo, sin mejoras) | entregada dentro de la zona, a los 5 studs de entrar |
+| Cruzar la placa corriendo, a 48 studs por segundo | cobra |
+| Tercer viaje con carro (cuatro renacimientos): una `meadow_common` dorada | entregada; el carro no se engancha entre Meadow y el corral |
+| Thundernap y Dandy Dozer en el carro | caben las dos; se entretuvo el viaje, despertaron y rompieron la jaula |
+| Corral con criaturas de Meadow | con 10, bien; con 20 algunas se tocan; con 30 se atraviesan |
+
+Las bestias del corral con 10, 20 y 30 son figuras puestas a mano en Studio, no entregas.
+
 Capturas en [jugado/union/](jugado/union/).
 

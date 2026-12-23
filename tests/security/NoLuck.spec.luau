@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Biome = require(ReplicatedStorage.Shared.Types.Biome)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local RebirthSteps = require(ReplicatedStorage.Tests.server.Services.RebirthSteps)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -96,8 +97,9 @@ describe("What coins buy", function()
 				end
 				pay("BuyEnergyDrink", {})
 				pay("CartRepair", {})
-				for _, name in { "Swamp", "Canyon" } do
-					pay("BuyBiome", { name = name })
+				-- All but the first, which is everybody's.
+				for index = 2, #Biome.Names do
+					pay("BuyBiome", { name = Biome.Names[index] })
 				end
 			end)
 		end

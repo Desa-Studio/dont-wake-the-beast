@@ -37,9 +37,9 @@ Sin esto no se crea nada.
   perjudica a quien ya juega.
 - [ ] **Decisiones tomadas por el agente:** D85 a D129 y D136 en [decisions.md](../specs/001-lanzamiento/decisions.md). Todas son provisionales.
   Di cuáles cambian; las que no nombres se quedan.
-- [ ] **El mapa nuevo.** Otra sesión lo está uniendo a esta rama en `r003-union`, con dos biomas más. Los recorridos de la evidencia son del mapa de
+- [ ] **El mapa nuevo.** Ya está unido a esta rama en `r003-union`, con dos biomas más. Los recorridos de la evidencia son del mapa de
   ahora: tras la unión hay que repetir, como mínimo, E01, E02, E11 y los carros. Di si el juego sale con el mapa nuevo o con este.
-- [ ] **Criaturas:** mira las láminas de Thundernap, Dandy Dozer y sus mutaciones, y di cuáles apruebas. Solo entonces se suben.
+- [x] **Criaturas:** Thundernap, Dandy Dozer y las mutaciones de Meadow, aprobadas y subidas.
 - [ ] **Teléfono de referencia:** di qué Android de gama baja se usa. Sin él, E11 no se puede cerrar.
 
 ## 2. Ensayar el guardado, antes de publicar nada en pruebas

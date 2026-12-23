@@ -58,7 +58,8 @@ Cielos (lado, arriba, abajo): en `src/shared/Config/Ambience.luau`. Vistas de la
 
 ## La unión con la interfaz (2026-12-23, pedida por el usuario)
 
-Rama local `r003-union`, cortada de `r003-mapa-voxel` (`145abba`), con `noche-2026-12-22` hasta `3324de9`. Sin subir a GitHub.
+Rama `r003-union`, cortada de `r003-mapa-voxel` (`145abba`), con `noche-2026-12-22` hasta `200c1da` (cierre de la interfaz y
+criaturas nuevas de Meadow). En GitHub está en `2d92bd0`; la suma de `200c1da` es solo local.
 
 **Qué se arregló al juntarlas,** además de los cinco choques de git:
 
@@ -75,8 +76,11 @@ Rama local `r003-union`, cortada de `r003-mapa-voxel` (`145abba`), con `noche-20
 
 **Queda:**
 
-- El corral lleno con 30 bestias está apretado y se atraviesan al pasear (aviso de la otra sesión, sin mirar aquí).
-- La otra sesión prepara un último commit, el de R001-T097: hay que sumarlo cuando tenga su puerta en verde.
+- El corral lleno: con 10 criaturas de Meadow se ve bien, con 20 algunas se tocan y con 30 se atraviesan. El recinto donde
+  pasean mide 26 × 18 studs. Agrandarlo o enseñar menos bestias es decisión del usuario.
+- La CI de GitHub: fallaban las cuatro pruebas de los hombros R6, porque el lugar de la nube no da pasos de simulación; ahora
+  corren solo en Studio, como las de `HumanoidEvents`. Queda otro límite: la tarea de Open Cloud se corta a los cinco minutos
+  y la suite dura más o menos eso; hay que partirla.
 
 ## Siguiente
 
