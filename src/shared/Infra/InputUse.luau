@@ -13,16 +13,21 @@ local GAMEPAD = "^Gamepad%d$"
 
 local InputUse = {}
 
-local function kindOf(input: InputObject): InputTypes.InputKind?
-	local inputType = input.UserInputType
+-- What moved the interface, from the fields of an InputObject; nil for the keyboard and for what did
+-- not really move.
+function InputUse.kindOf(
+	inputType: Enum.UserInputType,
+	keyCode: Enum.KeyCode,
+	delta: Vector3,
+	position: Vector3
+): InputTypes.InputKind?
 	if inputType == Enum.UserInputType.Touch or inputType == Enum.UserInputType.MouseButton1 then
 		return "Pointer"
 	elseif inputType == Enum.UserInputType.MouseMovement then
-		return if input.Delta.Magnitude > 0 then "Pointer" else nil
+		return if delta.Magnitude > 0 then "Pointer" else nil
 	elseif string.find(inputType.Name, GAMEPAD) then
-		local isStick = input.KeyCode == Enum.KeyCode.Thumbstick1
-			or input.KeyCode == Enum.KeyCode.Thumbstick2
-		return if isStick and input.Position.Magnitude < DEAD_ZONE then nil else "Gamepad"
+		local isStick = keyCode == Enum.KeyCode.Thumbstick1 or keyCode == Enum.KeyCode.Thumbstick2
+		return if isStick and position.Magnitude < DEAD_ZONE then nil else "Gamepad"
 	end
 	return nil
 end
@@ -30,7 +35,8 @@ end
 -- Calls `listener` with the kind of each input of a pointer or a gamepad. Returns how to stop.
 function InputUse.onUsed(listener: (kind: InputTypes.InputKind) -> ()): () -> ()
 	local function tell(input: InputObject)
-		local kind = kindOf(input)
+		local kind =
+			InputUse.kindOf(input.UserInputType, input.KeyCode, input.Delta, input.Position)
 		if kind then
 			listener(kind)
 		end

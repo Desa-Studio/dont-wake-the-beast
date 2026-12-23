@@ -14,6 +14,8 @@ type State = {
 	inputListeners: { [() -> ()]: boolean },
 	interfaceOwner: Folder,
 	hasKeyImages: boolean,
+	-- Whether the engine is playing the last steps again, as after a correction of the server.
+	isResimulating: boolean,
 	useListeners: { [(kind: ClientContext.InputKind) -> ()]: boolean },
 	blurListeners: { [() -> ()]: boolean },
 	selected: GuiObject?,
@@ -22,14 +24,18 @@ type State = {
 
 local HarnessInput = {}
 
+local function toScreenOf(harness: State): (point: Vector3) -> Vector2?
+	return function(point: Vector3): Vector2?
+		local toScreen = harness.toScreen
+		-- One under the other, so that none covers another.
+		return if toScreen then toScreen(point) else Vector2.new(0, point.X * 1000)
+	end
+end
+
 -- The device in use, its keys and the focus of the gamepad.
 function HarnessInput.deviceOf(harness: State)
 	return {
-		toScreen = function(point: Vector3): Vector2?
-			local toScreen = harness.toScreen
-			-- One under the other, so that none covers another.
-			return if toScreen then toScreen(point) else Vector2.new(0, point.X * 1000)
-		end,
+		toScreen = toScreenOf(harness),
 		savedQuality = function(): number?
 			return harness.savedQuality
 		end,
@@ -51,6 +57,9 @@ function HarnessInput.deviceOf(harness: State)
 		end,
 		setTouchControls = function(on: boolean)
 			table.insert(harness.touchControls, on)
+		end,
+		isResimulating = function(): boolean
+			return harness.isResimulating
 		end,
 		onInputUsed = function(listener: (kind: ClientContext.InputKind) -> ()): () -> ()
 			harness.useListeners[listener] = true

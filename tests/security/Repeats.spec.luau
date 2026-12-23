@@ -116,7 +116,7 @@ describe("A request that arrives twice", function()
 			local before = Snapshot.of(h)
 
 			local first = h.ctx.NetRouter.dispatch(scene.session, name, args, "twice")
-			local after = Snapshot.of(h)
+			local after, writes = Snapshot.of(h), Snapshot.listen(h)
 			local second = h.ctx.NetRouter.dispatch(scene.session, name, args, "twice")
 
 			expect(first.ok).toBe(true)
@@ -125,9 +125,18 @@ describe("A request that arrives twice", function()
 			end
 			expect(second).toEqual(first)
 			expect(Snapshot.of(h)).toEqual(after)
+			expect(writes).toEqual({})
 		end)
 	end
 
+	it("is tried with every action that changes something", function()
+		for name, action in Actions do
+			expect({ name, GOOD[name] ~= nil }).toEqual({ name, action.mutating })
+		end
+	end)
+end)
+
+describe("A repeat that arrives late", function()
 	it("does not bring back a setting that changed since", function()
 		local scene = Scene.enter(h, GOOD.SetSettings)
 		local dispatch = h.ctx.NetRouter.dispatch
@@ -150,11 +159,5 @@ describe("A request that arrives twice", function()
 		h.clock:advance(TripConfig.CaptureHoldSeconds / 2)
 
 		expect(ServerHarness.act(h, scene.session, "CaptureFinish", args).ok).toBe(true)
-	end)
-
-	it("is tried with every action that changes something", function()
-		for name, action in Actions do
-			expect({ name, GOOD[name] ~= nil }).toEqual({ name, action.mutating })
-		end
 	end)
 end)

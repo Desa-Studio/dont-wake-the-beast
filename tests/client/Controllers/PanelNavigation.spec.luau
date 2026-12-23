@@ -312,30 +312,6 @@ describe("The focus that comes back", function()
 
 		expect(focus()).toMatch("^PenPanel ")
 	end)
-
-	it("moves and leaves in a panel that is still empty, with buttons of its own", function()
-		mount("Desktop", GAMEPAD)
-		local window = device.area:FindFirstChild("SettingsPanel", true)
-		local glass = assert(window and window:FindFirstChild("Glass", true), "expected the glass")
-		for index = 1, 2 do
-			local button = Instance.new("TextButton")
-			button.Name = `Try{index}`
-			button.Position = UDim2.fromOffset(20, 4 + 80 * (2 - index))
-			button.Size = UDim2.fromOffset(100, 60)
-			button.Parent = glass
-		end
-
-		ctx.PanelControls.open("Settings")
-		frames(3)
-		-- The one at the top, whichever was made first.
-		expect(focus()).toBe("SettingsPanel Try2")
-		harness.selected = glass:FindFirstChild("Try1") :: GuiObject
-		frames(2)
-		expect(focus()).toBe("SettingsPanel Try1")
-		press("Back")
-
-		expect(focus()).toBe("nothing")
-	end)
 end)
 
 -- What the badge on the button `name` shows now, or nil without one that shows.

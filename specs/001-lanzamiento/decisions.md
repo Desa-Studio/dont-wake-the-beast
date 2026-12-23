@@ -2020,12 +2020,16 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D1
 Provisional, 2026-12-23. Decisión de constructor de R001-T092. Precisa D103.
 
 - **Regla:** `Menu` tiene tecla en el teclado: `BackSlash`, la que Roblox usa para eso. Lleva el foco al menú y, pulsada
-  otra vez, lo suelta. Su pista sale en los botones sin tecla propia: carro, reparar, bebida y, con mando, el de la
+  otra vez, lo suelta. Con mando no lo suelta: mientras hay foco, `DPadUp` sube por el menú y sale `ButtonB`. Su pista sale en los botones sin tecla propia: carro, reparar, bebida y, con mando, el de la
   barrera. La letra pintada es la del teclado del jugador (`}` en uno español).
 - **Motivo:** con solo el teclado no se llegaba a esos botones: la tecla de Roblox no hacía nada fuera de un panel.
 - **Regla:** `Back` cierra el panel y, sin panel, suelta el foco del menú. Sin foco ni panel no hace nada ni se come la tecla.
 - **Motivo:** con un botón elegido, `ButtonA` lo pulsa en vez de saltar; tiene que haber una salida.
 - **Regla:** abrir un panel con su número también pone el foco dentro, para seguir con las flechas. Mover el ratón lo quita.
+- **Regla:** al cerrar un panel el foco vuelve a su botón solo si el jugador sigue con teclado o mando; con ratón o dedo, no.
+- **Regla:** Roblox no elige botón por su cuenta (`AutoSelectGuiEnabled` apagado): con `Select` caía en uno cualquiera.
+- **Regla:** `Input` no cuenta las pulsaciones que el motor repite al resimular (`IsResimulating`).
+- **Motivo:** con 200 ms de ping, 19 toques contaban 36: `E` subía y bajaba de la caminadora, y `Q` cancelaba el `Calm`.
 - **Regla:** dentro de una lista el foco pasa por los botones apagados, y nunca por la `X` mientras haya otro control.
 - **Motivo:** un botón apagado cortaba la lista en dos; y desde la última bestia, ir a la derecha caía en la `X` y la
   siguiente pulsación cerraba el panel en vez de vender.
@@ -2047,8 +2051,9 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T093. Precisa D57.
 - **Regla:** lo preguntan el bucle de `Trip` (entregar, parar las barras y recargar `Calm`) y `Carts` (rellenar la jaula). La placa del
   corral no: quien no lleva carga no se vigila (D57), y en su placa solo cobra lo suyo.
 - **Regla para las pruebas:** quien lleva a un jugador con carga a su zona usa `Movement.teleport`, no `PivotTo`.
-- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona se le entrega 0,2 s más tarde. Quitarlo son dos
-  condiciones, una en cada servicio.
+- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona con carga no se le entrega: el vigía lo devuelve
+  adonde estaba y le suma un aviso, y con tres en 10 s pierde el viaje (D57). Antes podía librarse si `Trip` miraba primero. Quitarlo
+  son dos condiciones, una en cada servicio.
 
 ## D126 · Ventanas opacas que crecen, y botones que explican
 

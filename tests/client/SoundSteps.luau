@@ -1,10 +1,11 @@
 --!strict
 -- SoundSteps: what the specs of Audio do with the client: join, make each cue happen and read which
--- sounds play. Every sound gets the same made-up asset id: a player that was told to play says so
--- whether it loads or not.
+-- sounds play. Every sound gets the same asset id. It lasts 1.09 s of real time, after which its player
+-- says it is not playing: nothing here waits for a frame of the engine between a cue and its reading.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -55,6 +56,20 @@ function SoundSteps.cart(mode: string, cage: number): Values
 	return { index = 1, slots = 2, mode = mode, cage = state, cageMax = 100 }
 end
 
+-- Lets the deferred engine signals run: they are queued before this thread is. A frame of the engine
+-- would do it too, but on a busy PC one takes over a second: the sound would be over, and a test that
+-- makes every cue happen waits for a dozen.
+local function settle()
+	task.defer(coroutine.running())
+	coroutine.yield()
+end
+
+-- The same as ClientHarness.check, without a frame of the engine.
+local function check(s: Steps)
+	settle()
+	s.harness.frame:Fire(BeastLook.ViewCheckSeconds)
+end
+
 -- The first message of the server, with `more` in it, and a look of every controller. The player
 -- stands on their plate.
 function SoundSteps.join(s: Steps, more: Values?)
@@ -76,7 +91,7 @@ function SoundSteps.join(s: Steps, more: Values?)
 		values[key] = value
 	end
 	SoundSteps.send(s, values)
-	ClientHarness.check(s.harness)
+	check(s)
 end
 
 -- The AudioPlayer of the sound `name`, or nil without one.
@@ -123,11 +138,11 @@ end
 -- A carried beast `offset` studs from the camera that gets away awake, lost by `lostBy`.
 function SoundSteps.escape(s: Steps, offset: Vector3, lostBy: number)
 	local model = ClientHarness.beast(s.harness, "Carried", offset)
-	ClientHarness.check(s.harness)
+	check(s)
 	model:SetAttribute("State", "Loose")
 	model:SetAttribute("LostBy", lostBy)
 	model:SetAttribute("Awake", true)
-	task.wait()
+	settle()
 end
 
 local function purchase(outcome: string): (s: Steps) -> ()
@@ -140,7 +155,7 @@ end
 local function sends(values: Values, cleared: { string }?): (s: Steps) -> ()
 	return function(s: Steps)
 		SoundSteps.send(s, values, cleared)
-		ClientHarness.check(s.harness)
+		check(s)
 	end
 end
 

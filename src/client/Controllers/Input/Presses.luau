@@ -1,8 +1,6 @@
 --!strict
 -- Presses: the part of Input that knows which actions are held down for the game, so that each press
--- begins once and ends once. With Server Authority the engine plays the last frames again when the
--- server's differ, and tells of one press, or of one release, twice, some 40 ms apart: seen in Studio
--- on 2026-12-22, where the second one took the player off the treadmill they had just got on.
+-- begins once and ends once, also when the game lets go of it before the device does.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local InputTypes = require(ReplicatedStorage.Shared.Types.Input)
