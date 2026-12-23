@@ -134,7 +134,8 @@ local function beastPlace(): Vector3
 		return Vector3.new(best.X, ARROW.BeastLift, best.Z)
 	end
 	local first = WorldLayout.biome(WorldLayout.biomes()[1])
-	return Vector3.new(0, ARROW.BeastLift, first.start)
+	-- The biomes lie towards the smaller z.
+	return Vector3.new(0, ARROW.BeastLift, -first.start)
 end
 
 -- Goes on leading to a beast: until its time is up, the player holds one or trains, or the server says

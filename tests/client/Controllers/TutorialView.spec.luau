@@ -227,7 +227,8 @@ describe("TutorialView ways", function()
 	end)
 end)
 
-local MEADOW = WorldLayout.biome("Meadow").start
+-- The near edge of Meadow: the biomes lie towards the smaller z.
+local MEADOW = -WorldLayout.biome("Meadow").start
 
 -- A beast at `z`, `x` studs from the middle of the biomes.
 local function beastAt(x: number, z: number, state: string): Model
@@ -260,7 +261,7 @@ describe("TutorialView.leadToBeast", function()
 	end)
 
 	it("does not lead behind a gate the player has not opened", function()
-		local gate = WorldLayout.biome("Swamp").start
+		local gate = -WorldLayout.biome("Swamp").start
 		standAt(gate + 5)
 		beastAt(0, gate - 5, "Sleeping")
 		beastAt(10, gate + 60, "Sleeping")
@@ -278,6 +279,7 @@ describe("TutorialView.leadToBeast without a way", function()
 		ctx.TutorialView.leadToBeast()
 		frames(SETTLED)
 		expect(tip().Z).toBeCloseTo(MEADOW, 1)
+		expect(WorldLayout.biomeAt(tip().Z - 1)).toBe("Meadow")
 		expect(trail()).toBe(true)
 
 		frames(30 * 60)
