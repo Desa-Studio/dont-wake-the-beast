@@ -2080,8 +2080,15 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
   se queda en dos columnas, y dice lo que lo impide, también llevar una bestia.
 - **Regla:** la pista de tecla no sale en un botón que ya dice esa letra: con teclado, la `X` de cerrar va sola; con mando lleva su `B`.
 - **Motivo:** una `X` sobre otra `X` se leía como dos botones de cerrar.
-- **Regla:** el corral vacío ofrece `Let's go!`, que cierra el panel. Señalar la bestia más cercana queda para quien lleve `TutorialView`.
-- **Coste si es un error:** la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
+- **Regla:** comprar, vender, renacer y las demás peticiones de la economía y del progreso esperan 8 s como mucho, como el carro (D127).
+  Después el botón vuelve, y una respuesta tardía no dice nada. Volver a pulsar por lo mismo (el mismo nivel, la misma bestia, el mismo
+  renacer) repite el `opId`, así que el servidor lo hace una vez.
+- **Motivo:** un mensaje perdido dejaba el botón apagado hasta salir del juego, y reintentar con otro `opId` podía comprar dos niveles.
+- **Coste asumido:** si la venta sí llegó, se perdió su respuesta y otra bestia igual ocupa ese sitio, la primera venta de la gemela no hace
+  nada; la segunda sí. Es mejor que vender dos.
+- **Regla:** el corral vacío ofrece `Let's go!`: cierra el panel y la flecha del tutorial lleva 30 s a la bestia dormida más cercana de un bioma
+  abierto; si no se ve ninguna, a la entrada del primero. Se va antes si el jugador coge una bestia o entrena. Durante el tutorial manda su flecha.
+- **Coste si es un error:** la flecha, `leadToBeast` en `TutorialView`; la espera, `ANSWER_SECONDS` en `Infra/Requests`; la letra, `followScale` en `Layers/Text`; la pista, `says` en `KeyHint`; el fondo, `WindowBody` en `Palette`; el crecimiento, `MaxGrowth = 1` en `Theme`; las cifras cortas, una llamada
   a `Format` por texto; el botón rojo, `LOOKS` y `buy.setDisabled` en `UpgradeRow`. Ningún dato guardado.
 
 ## D127 · Las barras mandan; lo demás se aparta o espera

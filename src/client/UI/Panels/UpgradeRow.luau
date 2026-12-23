@@ -204,7 +204,8 @@ local function update(parts: Parts, name: UpgradeName, status: Status): number
 			elseif reason == "needs_cart" then TEXTS.NeedsCart
 			else Format.short(price)
 	)
-	buy.setDisabled(status.isWaiting or not (canBuy or reason == "no_coins"))
+	buy.setWaiting(status.isWaiting)
+	buy.setDisabled(not (canBuy or reason == "no_coins"))
 	return missing
 end
 
@@ -222,17 +223,18 @@ function UpgradeRow.new(list: Instance, props: Props, trove: Packages.Trove): (s
 	local missing, pressedAt = 0, -math.huge
 	local level, effect = buildInfo(row, props.name, trove)
 	local buy, note = buildBuy(row, function()
-		if missing > 0 then
+		-- The second tap of a double one, once the server answered the first, would buy two levels or say
+		-- that the coins just spent are missing.
+		local now = props.clock()
+		if now - pressedAt < PANELS.DoubleTapSeconds then
+			return
+		elseif missing > 0 then
 			local text = string.format(Copy.Panels.MissingCoins, Format.shortUp(missing))
 			Toast.show(text, "bad")
 			return
 		end
-		-- The server may answer before the second tap of a double one: it would buy two levels.
-		local now = props.clock()
-		if now - pressedAt >= PANELS.DoubleTapSeconds then
-			pressedAt = now
-			props.onBuy()
-		end
+		pressedAt = now
+		props.onBuy()
 	end, trove)
 	local parts: Parts = { level = level, effect = effect, buy = buy, note = note }
 	row.Parent = list

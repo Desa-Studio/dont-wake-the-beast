@@ -1,14 +1,15 @@
 --!strict
 -- EconomyControls: what the economy HUD and panels read and ask for: the coins, the pen, the
 -- coins on it, the upgrades and the beast waiting for room. It reads the economy state the server
--- sends, checks its shape, and turns a sale or a purchase into a request; a refusal comes back
--- through Refused.
+-- sends, checks its shape, and turns a sale or a purchase into a request (Infra/Requests); a refusal
+-- comes back through Refused.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.Economy)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -52,8 +53,8 @@ local levels: Economy.UpgradeLevels =
 	{ Pen = 0, Feeder = 0, CalmKit = 0, SoftGrip = 0, Cage = 0, Suspension = 0 }
 local fullPen: PenEntry? = nil
 local offlineEarned = 0
--- The requests sent that have not been answered yet, by key.
-local waiting: { [string]: boolean } = {}
+-- What the player asked for: "sell", "resolve" and "buy:<upgrade>".
+local requests: Requests.Requests
 -- What the server already sent, by the key of its state.
 local loaded: { [string]: boolean } = {}
 
@@ -146,32 +147,24 @@ local READERS: { [string]: (value: unknown) -> () } = {
 }
 table.freeze(READERS)
 
--- Sends `action` with `args` in a thread of its own, unless a request with the same `key` still
--- waits for its answer, so a double tap sends one; fires Refused if the server refuses it.
-local function ask(action: string, args: { [string]: unknown }, key: string)
-	if waiting[key] then
-		return
-	end
-	waiting[key] = true
-	waitingChanged:Fire()
-	task.spawn(function()
-		local result = ctx.NetClient.request(action, args)
-		waiting[key] = nil
-		waitingChanged:Fire()
-		if not result.ok then
-			refused:Fire(result.code)
-		end
-	end)
-end
-
--- What names the beast `entry` at `index` to the server, which sells it only if it is that one.
-local function saleOf(index: number, entry: PenEntry): { [string]: unknown }
-	return { index = index, species = entry.species, mutation = entry.mutation, size = entry.size }
+-- The request `action` about the beast `entry` at `index`, which the server sells only if it is that one.
+local function saleOf(action: string, index: number, entry: PenEntry): Requests.Request
+	return {
+		action = action,
+		args = {
+			index = index,
+			species = entry.species,
+			mutation = entry.mutation,
+			size = entry.size,
+		},
+		about = `{index}:{entry.species}:{entry.mutation or ""}:{entry.size or ""}`,
+	}
 end
 
 -- Stores dependencies and creates state. Must not yield.
 function EconomyControls.init(context: ClientContext)
 	ctx = context
+	requests = Requests.new(context, waitingChanged, refused)
 end
 
 -- Follows every key of the economy state, starting from what already arrived.
@@ -191,7 +184,7 @@ end
 
 -- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>".
 function EconomyControls.isWaiting(key: string): boolean
-	return waiting[key] == true
+	return requests:isWaiting(key)
 end
 
 -- The player's balance of coins.
@@ -232,18 +225,23 @@ end
 -- Asks the server to sell the beast `entry` at `index` of the pen.
 function EconomyControls.sell(index: number, entry: PenEntry)
 	-- Any sale waits for the one before: it moves the places of the pen.
-	ask("SellBeast", saleOf(index, entry), "sell")
+	requests:ask("sell", saleOf("SellBeast", index, entry))
 end
 
 -- Asks the server to make room for the beast that waits: `index` 0 sells it, another index sells
 -- that beast of the pen.
 function EconomyControls.resolveFullPen(index: number, entry: PenEntry)
-	ask("ResolveFullPen", saleOf(index, entry), "resolve")
+	requests:ask("resolve", saleOf("ResolveFullPen", index, entry))
 end
 
 -- Asks the server for the next level of upgrade `name`.
 function EconomyControls.buy(name: Economy.UpgradeName)
-	ask("BuyUpgrade", { name = name }, `buy:{name}`)
+	-- Reason: UpgradeLevels has a field per upgrade name; read here by one of them.
+	local level = (levels :: any)[name]
+	requests:ask(
+		`buy:{name}`,
+		{ action = "BuyUpgrade", args = { name = name }, about = tostring(level) }
+	)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

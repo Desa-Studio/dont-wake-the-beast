@@ -81,8 +81,10 @@ describe("UpgradesPanel", function()
 
 		-- The button is not dead: it explains, and asks the server for nothing.
 		expect(Probe.isEnabled(row("Pen"), "BuyButton")).toBe(true)
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 		Probe.handlers(watch, row("Pen"), "BuyButton").activate(nil)
 		expect(harness.sent).toEqual({})
+		expect(show.mock.calls).toEqual({ { "Need 150 more coins!", "bad" } })
 
 		pushState({ coins = 400 })
 		expect(Probe.shows(row("Pen"), "Need 150 more")).toBe(false)
@@ -110,11 +112,39 @@ describe("UpgradesPanel without a cart", function()
 	end)
 end)
 
-describe("UpgradesPanel requests", function()
-	local function press(name: string)
-		Probe.handlers(watch, row(name), "BuyButton").activate(nil)
-	end
+local function press(name: string)
+	Probe.handlers(watch, row(name), "BuyButton").activate(nil)
+end
 
+describe("UpgradesPanel requests", function()
+	it("says nothing at the second tap of the press that bought", function()
+		pushState({ upgrades = LEVELS, coins = 400 })
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		press("Pen")
+		pushState({ coins = 0 })
+
+		ClientHarness.advance(harness, 0.2)
+		press("Pen")
+		expect(#show.mock.calls).toBe(0)
+		ClientHarness.advance(harness, 0.2)
+		press("Pen")
+		expect(#show.mock.calls).toBe(1)
+	end)
+
+	it("gives the button back when the server never answers", function()
+		harness.answers.BuyUpgrade = function(): unknown
+			return coroutine.yield()
+		end
+		pushState({ upgrades = LEVELS, coins = 5000 })
+
+		press("Feeder")
+		expect(Probe.isEnabled(row("Feeder"), "BuyButton")).toBe(false)
+		ClientHarness.advance(harness, 8.1)
+		expect(Probe.isEnabled(row("Feeder"), "BuyButton")).toBe(true)
+	end)
+end)
+
+describe("UpgradesPanel double taps", function()
 	it("sends one request for a double tap", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
 
