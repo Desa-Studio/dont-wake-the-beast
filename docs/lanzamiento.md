@@ -81,9 +81,10 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Un niño, en un teléfono, sin ayuda** (E01). Cuenta nueva. Cronometra hasta que la primera bestia entra en el corral: menos de 2 minutos.
   No expliques nada; apunta dónde duda.
 - [ ] **Tableta y teléfono de verdad:** al entrar, mira si el chat se abre solo y tapa botones; si tarda más de 10 s en abrirse, dilo. Repite con una
-  cuenta sin chat. Con dos bestias en brazos, los avisos no deben tapar las barras.
+  cuenta sin chat. Con el chat abierto durante el tutorial, la frase debe pedir cerrarlo (`Close the chat, then open Upgrades!`). En la tableta, con
+  el carro y dos bestias, mira que tres avisos seguidos no tapen al personaje ni las barras.
 - [ ] **Un mando de verdad**, Xbox y PlayStation. Un viaje entero, comprar una mejora, abrir la barrera de `Swamp`, reparar el carro y salvar una
-  bestia (`R1`). Empuja la palanca a medias: debes andar despacio. Mira si salen los dibujos de tu mando. Con la tienda abierta, abre el menú de
+  bestia (`R1`). Empuja la palanca a medias: debes andar despacio. Con `Sprint` apretado, coge el teclado: no debe quedarse corriendo. Mira si salen los dibujos de tu mando. Con la tienda abierta, abre el menú de
   Roblox y ciérralo, y después cancela una compra: `B` tiene que cerrar una sola cosa cada vez y el marco del botón elegido, volver.
 - [ ] **Cambiar de ventana en un PC.** Entra al juego en ventana, pasa a otro programa medio minuto y vuelve: el detalle (`Settings → Beast effects`
   en `Auto`) no debe quedarse bajo. Repítelo abriendo el juego y cambiando de ventana mientras carga.
