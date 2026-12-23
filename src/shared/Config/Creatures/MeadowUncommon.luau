@@ -227,6 +227,124 @@ local BREATHS: { [string]: Creature.Breath } = {
 }
 table.freeze(BREATHS)
 
+-- stylua: ignore start
+local GOLDEN_PIECES: { Creature.Piece } = {
+	table.freeze({ Name = "Body", MeshId = "rbxassetid://123448203163603", Offset = Vector3.new(0, 0.016, -0.098), Size = Vector3.new(1.363, 1.582, 3.398), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Head", MeshId = "rbxassetid://96221419671202", Offset = Vector3.new(-0.008, 0.373, -0.531), Size = Vector3.new(0.878, 1.601, 1.951), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Ears", MeshId = "rbxassetid://121314029840139", Offset = Vector3.new(0.004, 0.505, 0.212), Size = Vector3.new(1.359, 1.466, 0.886), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegFL", MeshId = "rbxassetid://94702831099869", Offset = Vector3.new(-0.021, -0.59, -0.109), Size = Vector3.new(0.656, 2.034, 0.885), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegFR", MeshId = "rbxassetid://135455587416178", Offset = Vector3.new(0.025, -0.57, -0.099), Size = Vector3.new(0.672, 2.059, 0.884), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegBL", MeshId = "rbxassetid://125195275651954", Offset = Vector3.new(-0.04, -0.481, -0.11), Size = Vector3.new(0.862, 2.043, 1.462), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegBR", MeshId = "rbxassetid://89027727644501", Offset = Vector3.new(0.039, -0.476, -0.109), Size = Vector3.new(0.873, 2.032, 1.465), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Tail", MeshId = "rbxassetid://110920195361241", Offset = Vector3.new(0.004, 0.096, 0.045), Size = Vector3.new(0.338, 0.519, 0.335), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Tufts", MeshId = "rbxassetid://77692152212236", Offset = Vector3.new(-0.002, 0.159, -0.07), Size = Vector3.new(1.473, 0.638, 0.938), Glow = true, GlowLevel = 0 }),
+	table.freeze({ Name = "Eyes", MeshId = "rbxassetid://109350161554348", Offset = Vector3.new(0, -0.018, -0.004), Size = Vector3.new(0.466, 0.096, 0.208), Glow = true, GlowLevel = 1 }),
+}
+-- stylua: ignore end
+table.freeze(GOLDEN_PIECES)
+
+local GOLDEN: Creature.Variant = table.freeze({
+	Pieces = GOLDEN_PIECES,
+	FarSleepMeshId = "rbxassetid://103365031699919",
+	FarSleepOffset = Vector3.new(0.428, 0.933, -0.168),
+	FarSleepSize = Vector3.new(3.126, 1.861, 3.337),
+	FarStandMeshId = "rbxassetid://116803446362603",
+	FarStandOffset = Vector3.new(0.002, 1.896, -0.419),
+	FarStandSize = Vector3.new(1.957, 3.738, 4.485),
+	Asleep = table.freeze({
+		MeshId = "rbxassetid://99662873720145",
+		Offset = Vector3.new(0.276, 0.774, -0.147),
+		Size = Vector3.new(2.876, 1.548, 3.359),
+		GlowMeshId = "rbxassetid://80466480072412",
+		GlowOffset = Vector3.new(1.597, 1.425, -1.227),
+		GlowSize = Vector3.new(0.961, 1.014, 1.366),
+		GlowLevel = 0,
+		Snout = Vector3.new(1.533, 0.335, -0.812),
+		Breaths = BREATHS,
+	}),
+})
+
+-- stylua: ignore start
+local CRYSTAL_PIECES: { Creature.Piece } = {
+	table.freeze({ Name = "Body", MeshId = "rbxassetid://113408192915052", Offset = Vector3.new(0.121, 0.288, -0.098), Size = Vector3.new(1.453, 2.127, 3.398), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Head", MeshId = "rbxassetid://135593460740408", Offset = Vector3.new(-0.008, 0.373, -0.531), Size = Vector3.new(0.878, 1.601, 1.951), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Ears", MeshId = "rbxassetid://131282668411077", Offset = Vector3.new(0.004, 0.505, 0.212), Size = Vector3.new(1.359, 1.466, 0.886), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegFL", MeshId = "rbxassetid://79131633749110", Offset = Vector3.new(0.016, -0.606, -0.105), Size = Vector3.new(0.581, 2.001, 0.892), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegFR", MeshId = "rbxassetid://80954288372626", Offset = Vector3.new(-0.013, -0.599, -0.099), Size = Vector3.new(0.595, 2.001, 0.884), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegBL", MeshId = "rbxassetid://128206720357781", Offset = Vector3.new(-0.007, -0.484, -0.11), Size = Vector3.new(0.797, 2.04, 1.462), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegBR", MeshId = "rbxassetid://118383890087197", Offset = Vector3.new(0.002, -0.481, -0.112), Size = Vector3.new(0.8, 2.022, 1.458), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Tail", MeshId = "rbxassetid://137100346107547", Offset = Vector3.new(0.004, 0.096, 0.045), Size = Vector3.new(0.338, 0.519, 0.335), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Tufts", MeshId = "rbxassetid://132227838944612", Offset = Vector3.new(-0.002, 0.159, -0.07), Size = Vector3.new(1.473, 0.638, 0.938), Glow = true, GlowLevel = 0 }),
+	table.freeze({ Name = "Eyes", MeshId = "rbxassetid://128864304634484", Offset = Vector3.new(0, -0.018, -0.004), Size = Vector3.new(0.466, 0.096, 0.208), Glow = true, GlowLevel = 1 }),
+}
+-- stylua: ignore end
+table.freeze(CRYSTAL_PIECES)
+
+local CRYSTAL: Creature.Variant = table.freeze({
+	Pieces = CRYSTAL_PIECES,
+	FarSleepMeshId = "rbxassetid://130695511202521",
+	FarSleepOffset = Vector3.new(0.221, 1.02, -0.149),
+	FarSleepSize = Vector3.new(3.539, 2.04, 3.376),
+	FarStandMeshId = "rbxassetid://102196788363649",
+	FarStandOffset = Vector3.new(-0.001, 1.896, -0.417),
+	FarStandSize = Vector3.new(1.821, 3.738, 4.489),
+	Asleep = table.freeze({
+		MeshId = "rbxassetid://101753241171573",
+		Offset = Vector3.new(0.083, 1.018, -0.129),
+		Size = Vector3.new(3.262, 2.035, 3.395),
+		GlowMeshId = "rbxassetid://77077152883433",
+		GlowOffset = Vector3.new(1.597, 1.426, -1.227),
+		GlowSize = Vector3.new(0.961, 1.014, 1.366),
+		GlowLevel = 0,
+		Snout = Vector3.new(1.533, 0.335, -0.812),
+		Breaths = BREATHS,
+	}),
+})
+
+-- stylua: ignore start
+local SHADOW_PIECES: { Creature.Piece } = {
+	table.freeze({ Name = "Body", MeshId = "rbxassetid://103058645816777", Offset = Vector3.new(0.008, 0.179, 0.008), Size = Vector3.new(1.221, 1.908, 3.61), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Head", MeshId = "rbxassetid://107736582543326", Offset = Vector3.new(-0.008, 0.376, -0.531), Size = Vector3.new(0.878, 1.595, 1.951), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Ears", MeshId = "rbxassetid://128823528536074", Offset = Vector3.new(0.004, 0.504, 0.212), Size = Vector3.new(1.359, 1.469, 0.886), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegFL", MeshId = "rbxassetid://88877825571895", Offset = Vector3.new(0.016, -0.606, -0.105), Size = Vector3.new(0.581, 2.001, 0.892), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegFR", MeshId = "rbxassetid://101354192698518", Offset = Vector3.new(-0.013, -0.599, -0.099), Size = Vector3.new(0.595, 2.001, 0.884), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegBL", MeshId = "rbxassetid://76646170497234", Offset = Vector3.new(-0.006, -0.484, -0.05), Size = Vector3.new(0.794, 2.04, 1.582), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "LegBR", MeshId = "rbxassetid://107816312287330", Offset = Vector3.new(0.002, -0.481, -0.041), Size = Vector3.new(0.8, 2.022, 1.6), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Tail", MeshId = "rbxassetid://78597421207277", Offset = Vector3.new(-0.004, 0.08, 0.042), Size = Vector3.new(0.327, 0.485, 0.346), Glow = false, GlowLevel = 1 }),
+	table.freeze({ Name = "Tufts", MeshId = "rbxassetid://78587868478800", Offset = Vector3.new(-0.002, 0.159, -0.07), Size = Vector3.new(1.473, 0.638, 0.938), Glow = true, GlowLevel = 0.7 }),
+	table.freeze({ Name = "Eyes", MeshId = "rbxassetid://102887671613341", Offset = Vector3.new(0, -0.018, -0.004), Size = Vector3.new(0.466, 0.096, 0.208), Glow = true, GlowLevel = 1 }),
+}
+-- stylua: ignore end
+table.freeze(SHADOW_PIECES)
+
+local SHADOW: Creature.Variant = table.freeze({
+	Pieces = SHADOW_PIECES,
+	FarSleepMeshId = "rbxassetid://105022690554132",
+	FarSleepOffset = Vector3.new(0.368, 0.935, -0.172),
+	FarSleepSize = Vector3.new(3.247, 1.869, 3.33),
+	FarStandMeshId = "rbxassetid://138807133449165",
+	FarStandOffset = Vector3.new(-0.001, 1.896, -0.366),
+	FarStandSize = Vector3.new(1.818, 3.738, 4.592),
+	Asleep = table.freeze({
+		MeshId = "rbxassetid://103361314583033",
+		Offset = Vector3.new(0.21, 0.965, -0.158),
+		Size = Vector3.new(3.009, 1.929, 3.336),
+		GlowMeshId = "rbxassetid://101098982937613",
+		GlowOffset = Vector3.new(1.597, 1.425, -1.227),
+		GlowSize = Vector3.new(0.961, 1.014, 1.366),
+		GlowLevel = 0.7,
+		Snout = Vector3.new(1.533, 0.335, -0.812),
+		Breaths = BREATHS,
+	}),
+})
+
+local VARIANTS: { [string]: Creature.Variant } = {
+	Golden = GOLDEN,
+	Crystal = CRYSTAL,
+	Shadow = SHADOW,
+}
+table.freeze(VARIANTS)
+
 local MeadowUncommon: Creature.Creature = table.freeze({
 	Id = "meadow_uncommon",
 	Body = Vector3.new(1.6, 2.4, 3.6),
@@ -253,6 +371,7 @@ local MeadowUncommon: Creature.Creature = table.freeze({
 		Snout = Vector3.new(1.533, 0.335, -0.812),
 		Breaths = BREATHS,
 	}),
+	Variants = VARIANTS,
 })
 
 return MeadowUncommon

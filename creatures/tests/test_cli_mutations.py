@@ -13,6 +13,7 @@ from PIL import Image
 from gen import blender, cli, pipeline, preview, reduce, sheet
 
 from . import test_cli
+from .helpers import glowing
 from .test_mutations import CLUSTER, HUMP, PLATE
 
 # Its Shadow grows nothing: smoke is thinner than the big cells of the tests, and comes out loose.
@@ -370,6 +371,23 @@ class Mutations(test_cli.Cli):
                 printed = self.refused_luau()
                 self.assertIn(taken, printed)
                 self.assertIn(f"{' '.join(filter(None, ('test_beast', name)))} Body, test_beast Shadow Head", printed)
+
+    def test_luau_takes_one_id_for_two_meshes_that_are_the_same(self):
+        # Roblox gives the same id to the same mesh: Golden leaves what glows as it was.
+        self.write(glowing(text=test_cli.ASLEEP) + "\n[mutation.Golden]\n\n[mutation.Shadow]\n")
+        self.approve_both()
+        for mutation, refused in (("Shadow", True), ("Golden", False)):
+            with self.subTest(mutation):
+                self.write_variants(mutation)
+                file = self.kept.parent / "assets.json"
+                assets = json.loads(file.read_text(encoding="utf-8"))
+                assets["meshes"] |= {"Spark": "rbxassetid://90", "SleepGlow": "rbxassetid://91"}
+                assets["variants"][mutation]["meshes"] |= {"Spark": "rbxassetid://90", "SleepGlow": "rbxassetid://92"}
+                file.write_text(json.dumps(assets), encoding="utf-8")
+                if refused:
+                    self.assertIn("test_beast Spark, test_beast Shadow Spark", self.refused_luau())
+                else:
+                    self.assertEqual(self.write_module()[1].count('"rbxassetid://90"'), 2)
 
     def change_id(self, mutation: str, mesh_name: str, mesh_id: str) -> None:
         """Writes `mesh_id` for a mesh of a mutation in the assets.json."""

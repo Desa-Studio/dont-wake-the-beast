@@ -1,10 +1,12 @@
 --!strict
 -- Tests for Config/Creatures: the four species of the Meadow have a creature of their own, and every
--- mesh the registry names is one of Roblox, used once (R002-T025), without a texture (R002-T045).
+-- mesh the registry names is one of Roblox, used once (R002-T025), without a texture (R002-T045), and
+-- the mutations of each are its own (R002-T021).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
+local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local ValidateWorld = require(ReplicatedStorage.Shared.Config.ValidateWorld)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 
@@ -13,7 +15,7 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 -- Every mesh `creature` is drawn with. One that sleeps with its pieces has no sleeping body.
-local function meshesOf(creature: Creature.Creature): { string }
+local function meshesOf(creature: Creature.Creature | Creature.Variant): { string }
 	local ids = { creature.FarSleepMeshId, creature.FarStandMeshId }
 	for _, piece in creature.Pieces do
 		table.insert(ids, piece.MeshId)
@@ -53,6 +55,26 @@ describe("Creatures", function()
 		for id, creature in Creatures do
 			local texture, isLying = creature.TextureId, creature.Asleep ~= nil
 			expect({ id, texture, isLying }).toEqual({ id, "", true })
+		end
+	end)
+
+	it("has every mutation of every creature, in meshes of its own", function()
+		for id, creature in Creatures do
+			for name in Mutations do
+				local variant =
+					assert(creature.Variants and creature.Variants[name], `{id} has no {name}`)
+				local owners = {}
+				for _, mesh in meshesOf(creature) do
+					owners[mesh] = true
+				end
+				local shared = 0
+				for _, mesh in meshesOf(variant) do
+					expect({ id, string.match(mesh, "^rbxassetid://%d+$") }).toEqual({ id, mesh })
+					shared += if owners[mesh] then 1 else 0
+				end
+				-- A Golden keeps the eyes of its creature, and Roblox gives one id to the same mesh.
+				expect({ id, name, shared }).toEqual({ id, name, if name == "Golden" then 1 else 0 })
+			end
 		end
 	end)
 
