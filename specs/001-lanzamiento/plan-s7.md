@@ -1904,3 +1904,4 @@ sprint 5.
 | `Upgrades` sin monedas dice `Buy 400`; `Need 400` se entiende mejor, como en biomas (sesión del mapa) | R001-T095 |
 | El corral vacío no lleva a ninguna parte: un botón que cierre y señale la bestia más cercana (sesión del mapa) | R001-T095 |
 | La pista de la tecla `X` sobre el botón `X` parece dos botones de cerrar (sesión del mapa) | R001-T095 |
+| `CollectionGem.luau:52` (`buildStone`) y `CollectionGem.rays` reciben cinco parámetros; el máximo es cuatro (revisión de R001-T094) | R001-T122 |
