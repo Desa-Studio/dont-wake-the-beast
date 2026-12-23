@@ -91,11 +91,12 @@ describe("WeightIndicator marks", function()
 end)
 
 describe("WeightIndicator over the beast", function()
-	-- How high over the middle of the server's body the mark of `model` is.
+	-- How high over the middle of the server's body the mark of `model` is, whatever the camera does.
 	local function liftOf(model: Model): number
 		for _, mark in WeightSteps.billboards(stage) do
 			if mark.Enabled and mark.Adornee == model.PrimaryPart then
-				return mark.StudsOffset.Y
+				expect(mark.StudsOffset).toBe(Vector3.zero)
+				return mark.StudsOffsetWorldSpace.Y
 			end
 		end
 		error("expected a mark")

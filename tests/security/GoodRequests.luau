@@ -1,6 +1,6 @@
 --!strict
--- GoodRequests: for each action that changes something, a request that the server takes, in the server
--- of Scene. The security specs send it twice, and look at what it does to the neighbour.
+-- GoodRequests: for each action a request that the server takes, in the server of Scene. The security
+-- specs look at what it does to the neighbour, and send twice those that never run twice.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
@@ -17,6 +17,8 @@ local GoodRequests = {}
 
 -- Enough to pay for everything twice.
 local RICH: PenSteps.Saved = { coins = 1e9, speed = 1e6 }
+-- The rebirths that give the first cart, which comes in hitched.
+local WITH_CART: PenSteps.Saved = { rebirths = 2 }
 
 local function with(args: Scene.Args): (scene: Scene) -> Scene.Args
 	return function(): Scene.Args
@@ -88,5 +90,45 @@ local byAction: { [string]: Scene.Setup } = {
 	SetSettings = { arrange = with({ music = false }) },
 }
 GoodRequests.byAction = byAction
+
+local function calming(scene: Scene): Scene.Args
+	restless(scene)
+	Scene.must(scene, "CalmStart")
+	return {}
+end
+
+local function training(scene: Scene): Scene.Args
+	Scene.put(scene, Scene.ownPlot(scene).treadmill)
+	Scene.must(scene, "TreadmillMount")
+	return {}
+end
+
+-- The same for the actions that may run twice: they say how something is, on or off.
+local repeatable: { [string]: Scene.Setup } = {
+	CaptureCancel = {
+		arrange = function(scene: Scene): Scene.Args
+			Scene.must(scene, "CaptureStart", { beastId = Scene.sleeper(scene) })
+			return {}
+		end,
+	},
+	CalmCancel = { arrange = calming },
+	SprintSet = { arrange = with({ on = true }) },
+	TreadmillMount = {
+		arrange = function(scene: Scene): Scene.Args
+			Scene.put(scene, Scene.ownPlot(scene).treadmill)
+			return {}
+		end,
+	},
+	TreadmillDismount = { arrange = training },
+	CartTakeOut = {
+		saved = WITH_CART,
+		arrange = function(scene: Scene): Scene.Args
+			Scene.must(scene, "CartPark")
+			return {}
+		end,
+	},
+	CartPark = { saved = WITH_CART, arrange = with({}) },
+}
+GoodRequests.repeatable = repeatable
 
 return GoodRequests
