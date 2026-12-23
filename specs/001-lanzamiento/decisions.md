@@ -1941,7 +1941,13 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T110. Precisa D98.
 - **Regla:** en `Low`, el destello de la placa del corral conserva la forma y pierde el brillo y las chispas.
 - **Regla:** lo que se toca antes de que lleguen los ajustes guardados se aplica al momento y manda sobre lo guardado, solo en el
   ajuste tocado. Si el servidor lo rechaza por no estar listo, se reenvía cuando llegan.
-- **Coste si es un error:** pedir el guardado es una línea en `Services/Settings`; el destello, `PlateFlash.setDetail`.
+- **Regla:** en `Low`, la luz con la que se va la puerta de un bioma recién comprado tampoco brilla ni suelta chispas.
+- **Regla:** `Auto` no mide mientras la ventana está sin foco ni durante el primer segundo al volver: en PC puede ir más lenta a
+  propósito, y `Auto` no vuelve a subir.
+- **Precisión de D98:** la media pesa más los fotogramas largos. Un juego que va a tirones baja a `Low` aunque pase de 28 fotogramas
+  por segundo: si alternan 10 y 50 ms, baja a 33.
+- **Coste si es un error:** pedir el guardado es una línea en `Services/Settings`; los destellos, `PlateFlash.setDetail` y
+  `GateView.setDetail`; el foco, `SettingsControls.measure`.
 
 ## D122 · El tamaño se lee sin comparar
 
