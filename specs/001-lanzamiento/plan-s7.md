@@ -1885,3 +1885,7 @@ sprint 5.
 | `Hauls.spec`, «brings home, as soon as it can», salta los viajes que no llenan la carga: fijar el `Speed` máximo del primer viaje probado, hoy 3.600 (revisión de R001-T089) | R001-T120 |
 | `TutorialHint.spec`, «covers no other piece at any size», falló una vez por `CartButton` y luego pasó tres: buscar la causa (R001-T121) | R001-T116 |
 | Si una variante de mutación llega con la bestia despierta en el carro y vuelve a dormirse ahí, puede salirse hasta un 15 % del hueco hasta que se recoja; solo cuando haya variantes subidas (revisión de R002-T021) | R001-T120 |
+| En PC a 1920 × 1080 la ventana `Index` ocupa un tercio de la pantalla y sus textos se leen mal: tamaño de los paneles en pantallas grandes (capturas `t094/pc-1920x1080-*`) | R001-T122 |
+| Punto rojo de `Index` con premio sin cobrar: `CollectionOffers.firstTab` sirve de base (R001-T094) | R001-T116 |
+| Con cinco biomas, una `Legendary` de 10.000/s o más bajaría de 12 px en teléfono; «all four» supone cuatro especies por bioma (R001-T094) | R001-T122 |
+| Tocar con el dedo los botones de `Index` en el simulador: el ratón simulado no pulsaba (R001-T094) | R001-T122 |
