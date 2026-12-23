@@ -52,7 +52,8 @@ function FakeHumanoidEvents.die(self: FakeHumanoidEvents, humanoid: Humanoid)
 	fire(self._died, humanoid)
 end
 
--- The player of `humanoid` pushes to walk with `strength`, from 0 to 1, until the next call.
+-- The player of `humanoid` pushes to walk (1) or does not (0), as the engine says it, until the next
+-- call.
 function FakeHumanoidEvents.push(self: FakeHumanoidEvents, humanoid: Humanoid, strength: number)
 	self._pushed[humanoid] = strength
 end

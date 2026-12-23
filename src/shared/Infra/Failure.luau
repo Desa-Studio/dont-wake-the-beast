@@ -1,6 +1,6 @@
 --!strict
 -- Failure: runs a step and catches what it raised, with the traceback of where it was raised.
--- Lifecycle and NetRouter use it to report a module or an action handler that throws.
+-- Lifecycle, NetRouter and Trip use it to report a module, an action handler or a player that throws.
 
 local Failure = {}
 

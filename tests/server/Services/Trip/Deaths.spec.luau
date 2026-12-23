@@ -81,3 +81,50 @@ describe("A character that left without dying", function()
 		expect(CartSteps.bar(h, a, 1) < TripConfig.SleepMax - 10).toBe(true)
 	end)
 end)
+
+describe("A character announced or replaced at a bad moment", function()
+	it("closes the escape window and lets its beast go where it opened", function()
+		h.marketplace:sell("SecondChance")
+		local player, session = CartSteps.enter(h, A, { rebirths = 0 })
+		local beastId = EscapeSteps.open(h, player, session)
+		local ended = {}
+		h.ctx.Trip.TripEnded:Connect(function(_, reason)
+			table.insert(ended, reason)
+		end)
+
+		h.players:spawn(player)
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.view(h, player)).toBeNil()
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
+		expect(EscapeSteps.distance(h, beastId, CartSteps.spotOf(A)) < NEAR).toBe(true)
+		expect({ h.ctx.Trip.countOf(session), ended }).toEqual({ 0, { "lost" } } :: { any })
+	end)
+
+	it("keeps the cargo when the same character is announced twice", function()
+		local player, session = CartSteps.enter(h, A, { rebirths = 0 })
+		local beastId = CartSteps.capture(h, session)
+
+		-- Reason: the fake player is a table with a signal that a test may fire.
+		local fake = player :: any
+		fake.CharacterAdded:Fire(fake.Character)
+		EscapeSteps.settle(h)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Carried")
+		expect(h.ctx.Trip.countOf(session)).toBe(1)
+	end)
+
+	it("hears the death of the new one though dropping what the last carried threw", function()
+		local player, session = CartSteps.enter(h, A, { rebirths = 0 })
+		local broken = jest.spyOn(h.ctx.Carts, "setCageDamage").mockImplementation(function()
+			error("a drop that breaks")
+		end)
+		h.players:spawn(player)
+		broken.mockRestore()
+		local beastId = CartSteps.capture(h, session)
+
+		ServerHarness.die(h, player)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
+	end)
+end)

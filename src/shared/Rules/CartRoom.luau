@@ -1,7 +1,8 @@
 --!strict
 -- CartRoom: on which side of its owner a cart appears: behind, or on the nearest side where it
--- stands clear of everything solid with nothing between the two, or the least bad one. On the ground plane, in numbers
--- only: what stands there is a list of rectangles along the axes, as all the map builds.
+-- stands clear of everything solid with nothing between the two, or the least bad one. On the
+-- ground plane, in numbers only: what stands there is a list of rectangles along the axes, as all
+-- the map builds.
 local Carts = require(script.Parent.Parent.Config.Carts)
 local WorldLayout = require(script.Parent.WorldLayout)
 

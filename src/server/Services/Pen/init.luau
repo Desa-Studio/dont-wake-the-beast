@@ -196,11 +196,17 @@ function Pen.admit(session: Session, entry: Economy.PenEntry): boolean
 	if profile == nil or #profile.beasts >= Pen.capacityOf(session) then
 		return false
 	end
+	-- Everything that can throw runs before the pen changes: a beast that went in and was refused
+	-- would stay in the arms too, and go in again at every check.
+	local with: { Economy.PenEntry } = table.clone(entriesIn(profile))
+	table.insert(with, entry)
+	local state = EconomyRules.settle(Ledger.stateOf(session), Ledger.now(), rateOf(session, with))
 	table.insert(
 		profile.beasts,
 		{ species = entry.species, mutation = entry.mutation, size = entry.size }
 	)
-	settleProfile(session, profile)
+	Ledger.write(session, profile, state)
+	penChanged:Fire(session)
 	publishPen(session, profile)
 	return true
 end

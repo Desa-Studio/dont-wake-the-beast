@@ -22,8 +22,9 @@ export type TreadmillConfig = {
 	read TickSeconds: number,
 	-- Studs the treadmill's rectangle grows on each side, to get on it and to stay on it.
 	read MountReach: number,
-	-- Who trains gets off by walking: pushing at least WalkOffPush of the way, from 0 to 1, for
-	-- WalkOffSeconds without letting go. Less than that is a touch or a stick that does not rest.
+	-- Who trains gets off by walking for WalkOffSeconds without letting go; less is a touch of the
+	-- controls. WalkOffPush is what HumanoidEvents.pushOf has to reach to count as walking. It does
+	-- not tell a light push from a strong one: the engine gave 1 for a push of 0.6 too.
 	read WalkOffPush: number,
 	read WalkOffSeconds: number,
 }

@@ -30,7 +30,7 @@ local function humanoid(): Humanoid
 	return assert(character:FindFirstChildOfClass("Humanoid"), "expected a Humanoid")
 end
 
--- The player pushes to walk with `strength`, from 0 to 1, for `seconds`, and goes on pushing.
+-- The player pushes to walk (`strength` 1) or lets go (0) for `seconds`, and goes on so.
 local function push(strength: number, seconds: number)
 	h.humanoidEvents:push(humanoid(), strength)
 	for _ = 1, math.round(seconds / FRAME) do
@@ -72,14 +72,6 @@ describe("Walking on the treadmill", function()
 			push(0, FRAME)
 			push(1, Config.WalkOffSeconds - FRAME)
 		end
-
-		expect(isTraining()).toBe(true)
-	end)
-
-	it("keeps on it whoever barely pushes the stick", function()
-		ServerHarness.act(h, session, "TreadmillMount", {})
-		push(0, FRAME)
-		push(Config.WalkOffPush - 0.1, 5)
 
 		expect(isTraining()).toBe(true)
 	end)
