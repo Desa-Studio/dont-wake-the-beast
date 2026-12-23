@@ -40,6 +40,9 @@ export type CollectionControlsApi = {
 	read view: () -> CollectionView,
 	-- Asks for the reward of `biome`.
 	read claim: (biome: string) -> (),
+	-- The biome whose claim waits: from the request until the server refuses it or shows it collected.
+	-- Nil while none does. Changed fires when it changes.
+	read claiming: () -> string?,
 	read Changed: Signal<>,
 	-- Fires with the biome and the coins its reward paid.
 	read Claimed: Signal<string, number>,
