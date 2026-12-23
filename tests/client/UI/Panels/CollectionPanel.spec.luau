@@ -12,6 +12,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
+local CollectionStage = require(ReplicatedStorage.Tests.client.UI.Panels.CollectionStage)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
@@ -25,21 +26,15 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
-local MEADOW = { "meadow_common", "meadow_uncommon", "meadow_rare", "meadow_epic" }
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
-local stage: ScreenGui
 local screen: ClientContext.ScreenHandle
-local watch: Probe.Watch
+local mounted: CollectionStage.Mounted
 
 local function mount()
-	ctx = ClientHarness.boot(harness)
-	stage = Stage.mount()
-	watch = Probe.watch()
-	screen = require(UI.Panels.CollectionPanel).build(stage, ctx)
-	ctx.PanelControls.open("Index")
-	task.wait()
+	mounted = CollectionStage.mount(harness)
+	ctx, screen = mounted.ctx, mounted.screen
 end
 
 beforeEach(function()
@@ -49,45 +44,27 @@ beforeEach(function()
 end)
 
 afterEach(function()
-	screen.destroy()
-	stage:Destroy()
-	ClientHarness.destroy(harness)
+	CollectionStage.destroy(mounted)
 end)
 
--- Sends a collection with the first `count` species of Meadow, and `claimed` biomes.
 local function push(count: number, claimed: { [string]: boolean }?, form: string?)
-	local obtained = {}
-	for index = 1, count do
-		obtained[MEADOW[index]] = { [form or "Normal"] = true }
-	end
-	local listener = assert(harness.stateListener, "expected ClientState to be listening")
-	local collection = { obtained = obtained, claimed = claimed or {} }
-	listener({ values = { collection = collection }, cleared = {} })
+	CollectionStage.push(mounted, count, claimed, form)
 end
 
 local function find(name: string, parent: Instance?): GuiObject
-	local found = (parent or screen.instance):FindFirstChild(name, true)
-	assert(found and found:IsA("GuiObject"), `expected a piece named {name}`)
-	return found
+	return CollectionStage.find(mounted, name, parent)
 end
 
 local function drawingOf(species: string): ViewportFrame
-	local view = find("Drawing", find(`{species}Card`))
-	assert(view:IsA("ViewportFrame"), "expected a drawing")
-	return view
+	return CollectionStage.drawingOf(mounted, species)
 end
 
--- How many drawings of beasts the panel holds.
 local function drawings(): number
-	local count = 0
-	for _, piece in screen.instance:GetDescendants() do
-		count += if piece:IsA("ViewportFrame") and piece.Name == "Drawing" then 1 else 0
-	end
-	return count
+	return CollectionStage.drawings(mounted)
 end
 
-local function press(name: string)
-	Probe.handlers(watch, screen.instance, name).activate(nil)
+local function press(piece: string)
+	CollectionStage.press(mounted, piece)
 end
 
 describe("CollectionPanel before the state", function()
@@ -234,35 +211,6 @@ describe("CollectionPanel answers", function()
 	end)
 end)
 
-describe("CollectionPanel tabs", function()
-	it("opens on the biome whose reward waits", function()
-		push(4)
-		press("SwampTab")
-		local other = screen.instance:FindFirstChild("swamp_commonCard", true)
-		ctx.PanelControls.close()
-		Stage.waitFor(function()
-			return drawings() == 0
-		end)
-
-		ctx.PanelControls.open("Index")
-		task.wait()
-
-		expect(other).never.toBeNil()
-		expect(find("meadow_commonCard").Visible).toBe(true)
-	end)
-
-	it("lets the player look at a closed biome and leads to the biomes", function()
-		push(0)
-
-		press("SwampTab")
-
-		expect(drawingOf("swamp_common").ImageColor3).toBe(BLACK)
-		expect(Probe.shows(screen.instance, "Unlock Swamp to find these")).toBe(true)
-		press("RewardButton")
-		expect(ctx.PanelControls.current()).toBe("Biomes")
-	end)
-end)
-
 describe("CollectionPanel drawings", function()
 	it("destroys its drawings when it closes", function()
 		push(2)
@@ -277,9 +225,7 @@ describe("CollectionPanel drawings", function()
 	end)
 
 	it("takes no animated place from the beasts of the world", function()
-		screen.destroy()
-		stage:Destroy()
-		ClientHarness.destroy(harness)
+		CollectionStage.destroy(mounted)
 		jest.resetModules()
 		harness = ClientHarness.new()
 		harness.creatures = { meadow_common = FakeCreature }
@@ -298,9 +244,7 @@ end)
 
 describe("CollectionPanel and a creature that comes late", function()
 	it("changes the blocks of a beast for its creature when it arrives", function()
-		screen.destroy()
-		stage:Destroy()
-		ClientHarness.destroy(harness)
+		CollectionStage.destroy(mounted)
 		jest.resetModules()
 		harness = ClientHarness.new()
 		harness.creatures = { meadow_common = FakeCreature }

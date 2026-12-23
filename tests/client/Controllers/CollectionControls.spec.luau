@@ -118,6 +118,26 @@ describe("CollectionControls answers", function()
 		expect(paid).toEqual({ { biome = "Swamp", coins = 40000 } })
 		expect(controls.claiming()).toBeNil()
 	end)
+end)
+
+describe("CollectionControls refusals", function()
+	it("keeps the claim that waits when an older one is refused late", function()
+		local controls = ctx.CollectionControls
+		local codes: { string } = {}
+		controls.Refused:Connect(function(code: string)
+			table.insert(codes, code)
+		end)
+		local answer = holdAnswer()
+
+		controls.claim("Meadow")
+		-- The server paid it: the state says so before the answer, which gets lost.
+		push({ obtained = {}, claimed = { Meadow = true } })
+		controls.claim("Swamp")
+		answer(Result.fail("timeout"))
+
+		expect(controls.claiming()).toBe("Swamp")
+		expect(codes).toEqual({})
+	end)
 
 	it("fires Refused with the code", function()
 		local controls = ctx.CollectionControls

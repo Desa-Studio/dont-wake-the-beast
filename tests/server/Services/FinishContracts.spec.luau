@@ -1,12 +1,11 @@
 --!strict
 -- Tests for the contracts of the sprint 7 services (R001-T087): Collection and Settings boot in
--- their place, their actions are declared, every code of a refusal is in its list, and the game
--- plays as before. What each service does is tested by the tasks that fill them.
+-- their place, their actions are declared and the game plays as before. What each service does is
+-- tested by the tasks that fill them, and the codes of the refusals by tests/security.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Actions = require(ReplicatedStorage.Shared.Infra.Net.Actions)
-local RefusalCodes = require(ReplicatedStorage.Shared.Infra.Net.RefusalCodes)
 local Schema = require(ReplicatedStorage.Shared.Infra.Net.Schema)
 local HarnessModules = require(ReplicatedStorage.Tests.server.HarnessModules)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -92,37 +91,5 @@ describe("The actions of sprint 7", function()
 		assert(sale.ok, "expected the sale to go through")
 		expect(h.ctx.Wallet.balanceOf(session)).toBe(sale.value)
 		expect(#h.ctx.Pen.entriesOf(session)).toBe(1)
-	end)
-end)
-
-describe("RefusalCodes", function()
-	it("lists every code a handler can answer", function()
-		-- What each action answers to a player who has nothing and stands in Meadow.
-		local _, session = PenSteps.seeded(h, USER_ID, {})
-		PenSteps.away(h, session)
-		local cases: { [string]: { [string]: unknown } } = {
-			CaptureStart = { beastId = "nobody" },
-			CaptureFinish = { beastId = "nobody" },
-			CalmStart = {},
-			SellBeast = { index = 1, species = "meadow_common" },
-			ResolveFullPen = { index = 0, species = "meadow_common" },
-			BuyUpgrade = { name = "Cage" },
-			TreadmillMount = {},
-			BuyEnergyDrink = {},
-			Rebirth = {},
-			CartTakeOut = {},
-			CartPark = {},
-			CartRepair = {},
-			BuyBiome = { name = "Canyon" },
-			BuyProduct = { key = "SpeedX2" },
-			BuyPass = { key = "Vip" },
-			SecondChanceRequest = {},
-		}
-		for name, args in cases do
-			local answer = ServerHarness.act(h, session, name, args)
-			assert(not answer.ok, `expected {name} to be refused`)
-			local isListed = table.find(RefusalCodes.byAction[name], answer.code) ~= nil
-			expect({ name, answer.code, isListed }).toEqual({ name, answer.code, true })
-		end
 	end)
 end)

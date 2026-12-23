@@ -121,7 +121,10 @@ local function checkSession(session: Session)
 			escape(session, beastId)
 		end
 	end
-	local stays = Cage.spent(session) or Escape.isOpen(session)
+	-- This check may run before the one of Movement that puts back who jumped into the zone (D125).
+	local stays = Cage.spent(session)
+		or Escape.isOpen(session)
+		or not ctx.Movement.hasWalked(session)
 	Delivery.check(session, if stays then nil else position)
 end
 
