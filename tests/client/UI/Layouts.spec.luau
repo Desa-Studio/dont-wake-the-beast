@@ -3,6 +3,7 @@
 -- button is whole, apart from the others and large enough for a finger, and every text can be read.
 -- A state that fails names the piece and the device; one with `pending` waits for the task it names.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -15,10 +16,22 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
+-- The gallery of pieces only shows in Studio, no player sees it, and it is the dearest screen to build.
+jest.mock(StarterPlayer.StarterPlayerScripts.Client.UI.Gallery, function()
+	return {
+		build = function()
+			return { instance = Instance.new("Frame"), destroy = function() end }
+		end,
+	} :: any
+end)
+
 type Device = Device.Device
 type Piece = Device.Piece
 type State = ScreenStates.State
 
+-- The devices, in the order in which each state goes through them.
+local DEVICES = { "Phone", "Notch", "Tablet", "Desktop" }
+table.freeze(DEVICES)
 -- The layers of App on each device, in their own px, as measured in Studio: the specs of the HUD use
 -- them too.
 local LAYERS: { [string]: Vector2 } = {
@@ -114,26 +127,23 @@ local function check(name: string, state: string, device: Device)
 	end
 end
 
--- Mounts `state` on every device at once, so that all their windows open in one wait.
+-- Mounts `state` once and takes it to every device.
 local function checkState(state: State)
-	local mounted: { [string]: Device } = {}
-	for name, screen in Device.Screens do
-		jest.resetModules()
-		local device = Device.mount(ClientHarness.new(), screen)
-		mounted[name] = device
-		state.seed(device.harness)
-		if state.panel then
-			device.ctx.PanelControls.open(state.panel :: any)
-		end
-		-- What looks a few times per second gets its look.
-		ClientHarness.advance(device.harness, 0.3)
+	jest.resetModules()
+	local device = Device.mount(ClientHarness.new(), Device.Screens[DEVICES[1]])
+	state.seed(device.harness)
+	if state.panel then
+		device.ctx.PanelControls.open(state.panel :: any)
 	end
-	task.wait(SETTLE_SECONDS)
-	for name, device in mounted do
+	for index, name in DEVICES do
+		Device.show(device, Device.Screens[name])
+		if index == 1 then
+			task.wait(SETTLE_SECONDS)
+		end
 		layers[name] = Device.layers(device)
 		check(name, state.name, device)
-		device.destroy()
 	end
+	device.destroy()
 end
 
 beforeAll(function()

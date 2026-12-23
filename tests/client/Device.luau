@@ -21,7 +21,8 @@ export type Screen = {
 }
 
 export type Device = {
-	read screen: Screen,
+	-- The one it has now: Device.show changes it.
+	screen: Screen,
 	read harness: ClientHarness.Harness,
 	read ctx: ClientContext.ClientContext,
 	-- The useful area of the screen, where the layers of App are.
@@ -80,6 +81,10 @@ table.freeze(SKIPPED)
 local MOST_LINES = 6
 -- A piece may stick out this much by rounding.
 local ROUNDING = 1
+-- The size at which texts are measured once: their width grows with it.
+local MEASURED = 100
+-- Longer than between two looks of the HUD.
+local LOOK_SECONDS = 0.3
 
 local Device = {}
 
@@ -102,28 +107,55 @@ local function buildJump(area: Frame, rect: Rect)
 	end
 end
 
--- Mounts the real App on the useful area of `screen`, for a player who touches it if it is touched.
-function Device.mount(harness: ClientHarness.Harness, screen: Screen): Device
-	local stage = Stage.mount()
-	local area = Instance.new("Frame")
-	area.Name = "UsefulArea"
-	area.Size = UDim2.fromOffset(screen.size.X - 2 * screen.side, screen.size.Y - screen.top)
-	area.Parent = stage
+-- Waits until the engine has the fonts of the interface: until then it lays the texts out with another
+-- one, and what is measured is not what the player sees.
+local function loadFonts()
+	local fonts = require(StarterPlayer.StarterPlayerScripts.Client.UI.Theme).Fonts
+	for _, font in { fonts.Hud, fonts.Heavy, fonts.Bold } do
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text = "Aa"
+		params.Font = font
+		TextService:GetTextBoundsAsync(params)
+	end
+end
+
+-- Gives `area` the size of `screen` and the jump button Roblox has there, and says what the player uses.
+local function dress(area: Frame, harness: ClientHarness.Harness, screen: Screen)
+	local before = area:FindFirstChild("TouchGui")
+	if before then
+		before:Destroy()
+	end
 	local jump = screen.touch[2]
 	if jump then
 		buildJump(area, jump)
-		harness.preferredInput = Enum.PreferredInput.Touch
 	end
+	area.Size = UDim2.fromOffset(screen.size.X - 2 * screen.side, screen.size.Y - screen.top)
+	local input = if jump then Enum.PreferredInput.Touch else Enum.PreferredInput.KeyboardAndMouse
+	ClientHarness.setPreferredInput(harness, input)
+end
+
+-- One wait for the sizes the pieces follow, another for the engine to lay them out.
+local function settle()
+	task.wait()
+	task.wait()
+end
+
+-- Mounts the real App on the useful area of `screen`, for a player who touches it if it is touched.
+function Device.mount(harness: ClientHarness.Harness, screen: Screen): Device
+	loadFonts()
+	local stage = Stage.mount()
+	local area = Instance.new("Frame")
+	area.Name = "UsefulArea"
+	dress(area, harness, screen)
+	area.Parent = stage
 	harness.guiRoot = area
 	local ctx = ClientHarness.boot(harness)
 	local App: ClientContext.AppInterface =
 		require(StarterPlayer.StarterPlayerScripts.Client.UI.App)
 	App.init(ctx)
 	App.start()
-	-- One wait for the sizes the pieces follow, another for the engine to lay them out.
-	task.wait()
-	task.wait()
-	return table.freeze({
+	settle()
+	return {
 		screen = screen,
 		harness = harness,
 		ctx = ctx,
@@ -132,7 +164,18 @@ function Device.mount(harness: ClientHarness.Harness, screen: Screen): Device
 			stage:Destroy()
 			ClientHarness.destroy(harness)
 		end,
-	})
+	}
+end
+
+-- Moves `device`, with App as it is, to `screen`: App follows the size of its screen and what the player
+-- uses, and mounting it again takes most of a second.
+function Device.show(device: Device, screen: Screen)
+	device.screen = screen
+	dress(device.area, device.harness, screen)
+	settle()
+	-- What looks a few times per second gets its look.
+	ClientHarness.advance(device.harness, LOOK_SECONDS)
+	settle()
 end
 
 -- The size of each layer of App in its own px, by its name.
@@ -170,6 +213,24 @@ function Device.isInside(inner: Rect, outer: Rect): boolean
 		and inner.Max.Y <= outer.Max.Y + ROUNDING
 end
 
+local widths: { [string]: number } = {}
+
+-- How wide `text` is in one line of `size` px letters of `font`.
+local function widthOf(text: string, font: Font, size: number): number
+	local key = `{font.Family}|{font.Weight.Name}|{text}`
+	local known = widths[key]
+	if known == nil then
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text = text
+		params.Font = font
+		params.Width = math.huge
+		params.Size = MEASURED
+		known = TextService:GetTextBoundsAsync(params).X
+		widths[key] = known
+	end
+	return known * size / MEASURED
+end
+
 -- The px of the letters of `label`. The engine gives the height of the whole text, not its lines: the
 -- fewest that keep each under the largest size allowed, which no UIScale changes, and under the width
 -- it was given.
@@ -177,15 +238,10 @@ local function lettersOf(label: TextLabel): number
 	local bounds = label.TextBounds
 	local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
 	local largest = if limit then limit.MaxTextSize else math.huge
-	local params = Instance.new("GetTextBoundsParams")
-	params.Text = label.Text
-	params.Font = label.FontFace
-	params.Width = math.huge
 	local lines = 1
 	while lines < MOST_LINES do
 		local size = bounds.Y / lines
-		params.Size = math.max(1, size)
-		local wide = TextService:GetTextBoundsAsync(params).X
+		local wide = widthOf(label.Text, label.FontFace, size)
 		if size <= largest + ROUNDING and wide <= lines * label.AbsoluteSize.X + 2 * ROUNDING then
 			break
 		end

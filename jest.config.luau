@@ -4,8 +4,9 @@ return {
 	jestPath = "ReplicatedStorage/DevPackages/Jest",
 	test = {
 		-- Milliseconds for the whole suite, the start of Studio included: the default, one minute, runs
-		-- out on a busy PC before the first test. A test that hangs still fails, later.
-		projectTimeout = 180000,
+		-- out on a busy PC before the first test, and the screens of Layouts take most of another one. A
+		-- test that hangs still fails, later.
+		projectTimeout = 300000,
 		projects = {
 			{
 				test = {

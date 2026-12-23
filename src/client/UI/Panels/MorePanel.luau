@@ -31,13 +31,9 @@ table.freeze(TILES)
 
 local MorePanel = {}
 
--- The panel of glass inside `body` and, over it, the row where the tiles go.
+-- The row where the tiles go, over the glass of `body`.
 local function buildRow(body: Frame): Frame
-	local glass = Layers.frame("Glass", body)
-	glass.Position = UDim2.fromOffset(PLACE.Inset, PLACE.Inset)
-	glass.Size = UDim2.new(1, -2 * PLACE.Inset, 1, -2 * PLACE.Inset)
-	PanelWindow.dress(glass)
-	local row = Layers.frame("Row", glass)
+	local row = Layers.frame("Row", PanelWindow.glass(body))
 	row.ZIndex = Layers.Z.Text
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal

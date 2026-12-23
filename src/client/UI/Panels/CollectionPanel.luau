@@ -21,12 +21,13 @@ function CollectionPanel.build(
 ): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	PanelWindow.new(
+	local window = PanelWindow.new(
 		root,
 		ctx,
 		{ title = Copy.Panels.Index, header = "blue", icon = "Index", panel = PANEL },
 		trove
 	)
+	PanelWindow.glass(window.body)
 	root.Parent = parent
 	return table.freeze({
 		instance = root,

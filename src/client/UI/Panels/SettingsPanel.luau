@@ -21,12 +21,13 @@ function SettingsPanel.build(
 ): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	PanelWindow.new(
+	local window = PanelWindow.new(
 		root,
 		ctx,
 		{ title = Copy.Panels.Settings, header = "blue", icon = "Settings", panel = PANEL },
 		trove
 	)
+	PanelWindow.glass(window.body)
 	root.Parent = parent
 	return table.freeze({
 		instance = root,

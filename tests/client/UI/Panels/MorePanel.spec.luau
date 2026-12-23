@@ -78,6 +78,18 @@ describe("MorePanel", function()
 		end)
 	end
 
+	it("shows glass and not a hole in the windows that wait for their content", function()
+		for _, panel in { "Index", "Settings" } do
+			ctx.PanelControls.open(panel)
+			local glass = windowOf(panel):FindFirstChild("Glass", true)
+			assert(glass and glass:IsA("Frame"), `expected the glass of {panel}`)
+
+			expect(glass.BackgroundTransparency).toBeLessThan(0.5)
+			expect(glass:FindFirstChild("Studs")).toBeDefined()
+			expect(glass.AbsoluteSize.Y).toBeGreaterThan(100)
+		end
+	end)
+
 	it("closes with the X and goes back to the game", function()
 		expect(windowOf("More").Visible).toBe(true)
 

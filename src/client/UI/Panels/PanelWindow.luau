@@ -109,6 +109,15 @@ function PanelWindow.dress(panel: Frame)
 	Layers.line(panel, sizes.Slot.Inset / 2, Theme.Colors.SlotLine, sizes.Slot.LineFade)
 end
 
+-- A panel of glass that covers `body`, the body of a window, for what goes over it.
+function PanelWindow.glass(body: Frame): Frame
+	local glass = Layers.frame("Glass", body)
+	glass.Position = UDim2.fromOffset(PANELS.Gap, PANELS.Gap)
+	glass.Size = UDim2.new(1, -2 * PANELS.Gap, 1, -2 * PANELS.Gap)
+	PanelWindow.dress(glass)
+	return glass
+end
+
 -- Dresses `panel` and returns the frame where its content goes, laid out by `layout` (without a
 -- parent yet) inside `padding` px on the left.
 function PanelWindow.column(panel: Frame, layout: UIListLayout, padding: number): Frame
