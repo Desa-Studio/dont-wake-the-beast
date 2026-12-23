@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Rewards = require(ReplicatedStorage.Shared.Config.Collection).Rewards
+local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
@@ -215,6 +217,70 @@ describe("Persistence.saveSoon after a save that throws", function()
 		expect(PenSteps.saved(h, A).coins).toBe(77)
 		ServerHarness.step(h, 10)
 		expect(tries).toBe(2)
+	end)
+end)
+
+-- Has the first save of the profile of A throw, and returns how many were tried.
+local function failOnce(): () -> number
+	local stored = assert(h.store:active(PenSteps.keyOf(A)), "expected a profile")
+	local save, tries = stored.Save, 0
+	stored.Save = function(self)
+		tries += 1
+		if tries == 1 then
+			error("the store failed")
+		end
+		save(self)
+	end
+	return function(): number
+		return tries
+	end
+end
+
+-- How many saves failed so far.
+local function count(): number
+	return require(ReplicatedStorage.Shared.Infra.Log).counter("Persistence", "save_failed")
+end
+
+describe("Persistence when a save asked for by an action throws", function()
+	beforeEach(function()
+		jest.spyOn(require(ReplicatedStorage.Shared.Infra.Log), "warn")
+			.mockImplementation(function() end)
+	end)
+
+	it("answers a collection reward as paid and saves it when the gap ends", function()
+		local _, session = ServerHarness.enter(h, A, SPAWN)
+		local profile = profileOf(session)
+		local obtained = {}
+		for _, species in CollectionRules.speciesOf("Meadow") do
+			obtained[species.id] = { Normal = true }
+		end
+		profile.collection = obtained
+		local tries, failed = failOnce(), count()
+
+		local result = ServerHarness.act(h, session, "ClaimCollectionReward", { biome = "Meadow" })
+
+		expect(result.ok).toBe(true)
+		expect(profile.coins).toBe(Rewards.Meadow)
+		expect(count()).toBe(failed + 1)
+		ServerHarness.step(h, 5)
+		expect(tries()).toBe(1)
+		ServerHarness.step(h, 1)
+		expect(tries()).toBe(2)
+		expect(PenSteps.saved(h, A).coins).toBe(Rewards.Meadow)
+	end)
+
+	it("saveNow leaves the save pending instead of failing whoever asked for it", function()
+		local _, session = ServerHarness.enter(h, A, SPAWN)
+		profileOf(session).coins = 77
+		local tries, failed = failOnce(), count()
+
+		local ok, saved = pcall(h.ctx.Persistence.saveNow, session)
+
+		expect({ ok, saved } :: { unknown }).toEqual({ true, true })
+		expect(count()).toBe(failed + 1)
+		ServerHarness.step(h, 6)
+		expect(tries()).toBe(2)
+		expect(PenSteps.saved(h, A).coins).toBe(77)
 	end)
 end)
 
