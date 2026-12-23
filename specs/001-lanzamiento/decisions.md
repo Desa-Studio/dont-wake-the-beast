@@ -69,6 +69,8 @@ del 2026-12-11.
 - **D121** sale de R001-T092 (2026-12-23), provisional: cómo entra y sale el foco, y una tecla de menú también en el
   teclado. Precisa D103.
 - **D125** sale de R001-T093 (2026-12-23), provisional: un salto que ningún paso explica no entrega ni repara la jaula. Precisa D57.
+- **D128** sale de R001-T090 (2026-12-23), provisional: cada bestia conserva su hueco del corral, y de lejos se anima un
+  fotograma sí y otro no. Precisa D99 y D104.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2046,3 +2048,22 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T093. Precisa D57.
 - **Regla para las pruebas:** quien lleva a un jugador con carga a su zona usa `Movement.teleport`, no `PivotTo`.
 - **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona se le entrega 0,2 s más tarde. Quitarlo son dos
   condiciones, una en cada servicio.
+
+## D128 · Cada bestia conserva su hueco, y de lejos se mueve a medio ritmo
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T090. Precisa D99 y D104.
+
+- **Regla:** una bestia del corral se queda con su hueco mientras siga en él (`PenSpotRules`). Vender una vacía un hueco y no toca
+  los demás; la siguiente que llega ocupa el primero libre.
+- **Motivo:** antes, al vender una se corrían todas las de detrás: el servidor cambiaba hasta 29 piezas y el corral se paraba unos
+  10 s. Ya no hace falta la regla de D99 de acabar antes el tramo que llevaban.
+- **Regla:** a más de 30 studs de la cámara, una criatura se anima un fotograma sí y otro no, la mitad en cada uno. La que cambia
+  de sitio se mueve siempre en ese mismo fotograma, así que sus piezas no se separan.
+- **Regla:** las posturas se calculan una vez por criatura y clip, en pasos de 1/60 s, y las comparten todas las de esa especie.
+- **Regla:** cuando hay más criaturas que el tope (40, o 12 en `Low`), se animan primero las que andan y luego las más cercanas.
+- **Motivo:** una bestia quieta sin animar apenas se nota; una que se desliza con las patas quietas, sí.
+- **Regla:** la moneda de arriba de una pila a más de 60 studs no gira.
+- **Lo que cuesta al jugador:** en un corral con huecos, las bestias no están juntas al principio. No se nota: pasean por todo el
+  corral.
+- **Coste si es un error:** `EveryFrameStuds` en `Config/CreatureView`, un número; el orden, `goingFirst` en `CreatureLevels`; los
+  huecos, `PenSpotRules` y su llamada en `PenShow`. Ningún dato guardado.

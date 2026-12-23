@@ -6,6 +6,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -112,6 +113,24 @@ describe("Celebrations of the coins", function()
 		Steps.frame()
 
 		expect(Steps.shown()).toEqual({})
+	end)
+end)
+
+describe("Celebrations in Low", function()
+	it("does not look for beasts whose cloud would not show", function()
+		-- Reason: the spec counts the questions Celebrations asks; the others ask with another reach.
+		local view, looks = ctx.BeastView :: any, 0
+		local near = view.sleepingNear
+		view.sleepingNear = function(radius: number): { ClientContext.NearBeast }
+			looks += if radius == BeastLook.MarkDistance then 1 else 0
+			return near(radius)
+		end
+		ClientHarness.check(harness)
+		expect(looks).toBe(1)
+
+		ctx.Effects.setDetail("Low")
+		ClientHarness.check(harness)
+		expect(looks).toBe(1)
 	end)
 end)
 

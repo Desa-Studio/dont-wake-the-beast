@@ -66,12 +66,14 @@ end
 -- the root.
 local function turnWith(arms: Arms, hip: Motor6D, shoulders: { Shoulder })
 	local function turn()
+		debug.profilebegin("CarryArms")
 		local torso = hip.C0 * hip.Transform * hip.C1:Inverse()
 		for _, shoulder in shoulders do
 			local joint = shoulder.joint
 			joint.Transform =
 				HoldRules.aim(torso * joint.C0, shoulder.tip, shoulder.target.Position)
 		end
+		debug.profileend()
 	end
 	-- Under Server Authority animations run in the fixed step, after PreSimulation: what is written
 	-- there is lost (measured in R001-T113).

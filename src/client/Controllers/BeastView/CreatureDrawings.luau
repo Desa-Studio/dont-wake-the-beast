@@ -33,6 +33,8 @@ local originOf = CreatureAssembly.originOf
 -- every frame.
 local nearby: { Drawing } = {}
 local parts: { BasePart }, places: { CFrame } = {}, {}
+-- How many drawings were built: half of them skip the frames the other half moves in.
+local built = 0
 
 -- Templates are CreatureTemplates' to make and to know; peers of BeastView ask here.
 CreatureDrawings.configure = CreatureTemplates.configure
@@ -50,6 +52,7 @@ local function dress(due: CreatureArrivals.Due)
 	local new = CreatureAssembly.fill(model, due.source, if old then old.clip else nil, due.drop)
 	if old and new then
 		new.after, new.seconds, new.near = old.after, old.seconds, old.near
+		new.odd, new.rested = old.odd, old.rested
 		new.pose, new.from, new.blendLeft = old.pose, old.from, old.blendLeft
 		drawings[model] = new
 	end
@@ -91,6 +94,9 @@ function CreatureDrawings.build(spec: ClientContext.DrawingSpec, bodyHeight: num
 	local drop = (if bodyHeight then bodyHeight / scale else CreatureView.BodyHeight) / 2
 	local drawing = CreatureAssembly.fill(model, source, spec.clip, drop)
 	if drawing then
+		built += 1
+		drawing.odd = built % 2 == 1
+		drawing.rested = not drawing.odd
 		drawings[model] = drawing
 		model.Destroying:Once(function()
 			drawings[model] = nil
@@ -186,7 +192,7 @@ local function animate(drawing: Drawing, seconds: number)
 		CreatureLevels.blow(drawing.bubble, blown, snoutAt, send)
 		return
 	end
-	local pose = CreaturePose.sample(creature, drawing.clip, drawing.seconds)
+	local pose = CreaturePose.at(creature, drawing.clip, drawing.seconds)
 	if drawing.from and drawing.blendLeft > 0 then
 		local share = 1 - drawing.blendLeft / CreatureView.BlendSeconds
 		pose = CreaturePose.blend(drawing.from, pose, share)
@@ -220,14 +226,27 @@ local function follow(drawing: Drawing)
 	drawing.placed, drawing.placedNear = drawing.pivot, drawing.near
 end
 
+-- Whether `drawing` skips this frame: some way off it does after each one it moves in, unless something
+-- moved it or what shows of it is about to change.
+local function skips(drawing: Drawing): boolean
+	return drawing.distance > CreatureView.EveryFrameStuds
+		and not drawing.rested
+		and drawing.placed == drawing.pivot
+		and drawing.placedNear
+		and drawing.shownClip == drawing.clip
+end
+
 -- The one loop of the module, every frame: changes a few of the drawings whose variant arrived, picks
 -- each drawing's level by how far it is from `camera`, and moves the nearest ones, all in one call to
--- the engine.
+-- the engine. The ones out of the world, which wait for a pen, cost nothing.
 function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	if CreatureArrivals.any() then
 		dressSome(camera)
 	end
 	for model, drawing in drawings do
+		if model.Parent == nil then
+			continue
+		end
 		local pivot = model:GetPivot()
 		local distance = if camera then (camera - pivot.Position).Magnitude else 0
 		drawing.pivot, drawing.distance, drawing.scale = pivot, distance, model:GetScale()
@@ -241,9 +260,14 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	end
 	local moving = CreatureLevels.moving(nearby)
 	for place, drawing in nearby do
-		if place <= moving then
+		if place <= moving and skips(drawing) then
+			drawing.seconds += seconds
+			drawing.blendLeft -= seconds
+			drawing.rested = true
+		elseif place <= moving then
 			animate(drawing, seconds)
 			drawing.placed, drawing.placedNear = drawing.pivot, true
+			drawing.rested = drawing.distance <= CreatureView.EveryFrameStuds and not drawing.odd
 		else
 			follow(drawing)
 			-- It stops where it is, but no bubble stays on the snout of one that does not breathe.

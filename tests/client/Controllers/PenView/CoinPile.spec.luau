@@ -17,7 +17,7 @@ local FAR = 1000
 local function clearance(value: number): number
 	local pile = CoinPile.new("Pile", CFrame.new(), ReplicatedStorage)
 	CoinPile.set(pile, value)
-	CoinPile.step(pile, FAR)
+	CoinPile.step(pile, FAR, true)
 	local top = 0
 	for _, coin in pile.coins do
 		-- The highest coin stands on its edge: its height is its diameter.
@@ -33,7 +33,7 @@ end
 local function heights(value: number): { number }
 	local pile = CoinPile.new("Pile", CFrame.new(), ReplicatedStorage)
 	CoinPile.set(pile, value)
-	CoinPile.step(pile, FAR)
+	CoinPile.step(pile, FAR, true)
 	local found = {}
 	for _, coin in pile.coins do
 		-- The axis of a coin is its RightVector: upright while it lies flat.

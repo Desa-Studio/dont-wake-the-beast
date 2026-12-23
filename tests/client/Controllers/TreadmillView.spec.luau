@@ -120,7 +120,7 @@ local function playing(animator: Animator, animation: Animation): AnimationTrack
 	return nil
 end
 
-describe("TreadmillView", function()
+describe("TreadmillView belt", function()
 	it("moves the belt of a treadmill with a runner and leaves the others", function()
 		plotWith(1, Vector3.new(0, 0, 10), RUNNER)
 		plotWith(2, Vector3.new(20, 0, 10), nil)
@@ -140,6 +140,26 @@ describe("TreadmillView", function()
 		expect(zOf(marksOf(2))).toEqual(still)
 	end)
 
+	it("starts and stops the belt in the frame its runner gets on or off", function()
+		local plot = plotWith(1, Vector3.new(0, 0, 10), nil)
+		ClientHarness.check(harness)
+		local still = zOf(marksOf(1))
+		local treadmill = assert(plot:FindFirstChild("Treadmill"), "expected the treadmill")
+
+		treadmill:SetAttribute("TrainingUserId", RUNNER)
+		task.wait()
+		harness.frame:Fire(1 / 60)
+		local moved = zOf(marksOf(1))
+		expect(moved).never.toEqual(still)
+
+		treadmill:SetAttribute("TrainingUserId", nil)
+		task.wait()
+		harness.frame:Fire(1 / 60)
+		expect(zOf(marksOf(1))).toEqual(moved)
+	end)
+end)
+
+describe("TreadmillView runner", function()
 	it("plays the runner's own run animation and stops it when they step off", function()
 		local animator, runAnim = runnerCharacter(RUNNER)
 		local plot = plotWith(1, Vector3.new(0, 0, 10), RUNNER)

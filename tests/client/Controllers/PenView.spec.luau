@@ -143,6 +143,7 @@ describe("PenView coins", function()
 
 	it("spins the top coin of the pile on its edge", function()
 		plotWith(harness, 1, coins(OWN, 100), {})
+		cameraNear(harness, 1, 20)
 		ClientHarness.check(harness)
 		local top = pileOf(harness, 1)[1]
 		for _, coin in pileOf(harness, 1) do
@@ -156,6 +157,29 @@ describe("PenView coins", function()
 
 		expect(math.abs(top.CFrame.RightVector.Y) < 0.01).toBe(true)
 		expect(top.CFrame.RightVector:Dot(before) < 0.999).toBe(true)
+	end)
+end)
+
+describe("PenView coins from afar", function()
+	it("leaves the top coin of a far pile still, and grows the pile anyway", function()
+		plotWith(harness, 2, coins(OTHER, 100, 10), {})
+		cameraNear(harness, 2, 100)
+		ClientHarness.check(harness)
+		-- Long enough for the coins to pop in.
+		harness.frame:Fire(0.2)
+		local before: { [BasePart]: CFrame } = {}
+		for _, coin in pileOf(harness, 2) do
+			before[coin] = coin.CFrame
+		end
+
+		harness.frame:Fire(0.01)
+		for coin, at in before do
+			expect(coin.CFrame).toBe(at)
+		end
+
+		harness.clock:advance(5)
+		ClientHarness.check(harness)
+		expect(#pileOf(harness, 2)).toBe(15)
 	end)
 end)
 

@@ -225,12 +225,15 @@ function CoinPile.set(pile: Pile, value: number)
 	pile.label.Text = Format.thousands(math.max(0, math.floor(value)))
 end
 
--- Moves the pops, the spin of the top coin and the swell of the label on by `seconds`.
-function CoinPile.step(pile: Pile, seconds: number)
-	pile.spin = (pile.spin + seconds * SPIN_SPEED) % (2 * math.pi)
+-- Moves the pops, the spin of the top coin and the swell of the label on by `seconds`. Without `spins`,
+-- for a pile too far to see it, the top coin stands still.
+function CoinPile.step(pile: Pile, seconds: number, spins: boolean)
+	if spins then
+		pile.spin = (pile.spin + seconds * SPIN_SPEED) % (2 * math.pi)
+	end
 	local top = #pile.coins
 	for at, age in pile.ages do
-		if age < POP_SECONDS or at == top then
+		if age < POP_SECONDS or (spins and at == top) then
 			pile.ages[at] = math.min(age + seconds, POP_SECONDS)
 			place(pile, at, pile.ages[at] / POP_SECONDS)
 		end
