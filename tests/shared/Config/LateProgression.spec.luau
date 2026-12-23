@@ -15,13 +15,13 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
--- Rebirths 7 to 10 of plan-s4.md, the ninth with the Speed of D82: the Speed, the coins and whether
--- each gives a cart.
+-- Rebirths 7 to 10 of plan-s4.md, the ninth with the Speed of D82 and the tenth with that of D117: the
+-- Speed, the coins and whether each gives a cart.
 local LATE_STEPS = table.freeze({
 	table.freeze({ Speed = 220000, Coins = 25000000, Cart = false }),
 	table.freeze({ Speed = 350000, Coins = 60000000, Cart = true }),
 	table.freeze({ Speed = 600000, Coins = 140000000, Cart = false }),
-	table.freeze({ Speed = 850000, Coins = 320000000, Cart = true }),
+	table.freeze({ Speed = 1250000, Coins = 320000000, Cart = true }),
 })
 -- Treadmill levels 7 to 10 of plan-s4.md.
 local LATE_LEVELS = table.freeze({
@@ -68,7 +68,7 @@ describe("Late progression", function()
 	it("ends the game at the tenth rebirth", function()
 		local ninth = ProfileRules.template()
 		ninth.rebirths = 9
-		ninth.speed = 850000
+		ninth.speed = 1250000
 		ninth.coins = 320000000
 		expect({ RebirthRules.canRebirth(ninth) }).toEqual({ true })
 

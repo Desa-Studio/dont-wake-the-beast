@@ -180,8 +180,10 @@ conexión y renacer no la quita (D72).
 | 4 | 27 | 400.000 |
 | 5 | 40 | 1.000.000 |
 | 6 | 60 | 2.500.000 |
-
-R001-T051 añade los niveles 7 a 10.
+| 7 | 90 | 6.000.000 |
+| 8 | 135 | 14.000.000 |
+| 9 | 200 | 32.000.000 |
+| 10 | 300 | 80.000.000 |
 
 ### Requisitos de los renacimientos
 
@@ -197,8 +199,13 @@ D73). Los renacimientos 2, 4 y 6 dan un carro (D74).
 | 4 | 40.000 | 1.500.000 | 2.º |
 | 5 | 75.000 | 4.000.000 | — |
 | 6 | 130.000 | 10.000.000 | 3.º |
+| 7 | 220.000 | 25.000.000 | — |
+| 8 | 350.000 | 60.000.000 | 4.º |
+| 9 | 600.000 | 140.000.000 | — |
+| 10 | 1.250.000 | 320.000.000 | 5.º |
 
-R001-T051 añade del 7 al 10.
+El 9.º pide 600.000 de `Speed` y no 550.000: con 550.000 tardaba menos que el 8.º (4.831 s frente a 5.133 s, D82). El
+10.º pide 1.250.000 y no 850.000 (D117): ver [Balance final](#balance-final-r001-t089).
 
 ### Qué abre el `Speed` en `Meadow`
 
@@ -263,7 +270,7 @@ Del 1.º al 6.º con 30 s por viaje (ventanas de la prueba: el 1.º entre 720 y 
 ## Biomas y carros
 
 `src/shared/Config/BiomePrices.luau`, `Carts.luau`, `Upgrades.luau` y `Rebirth.luau` (D77, D78, D82 y
-D108). Todo es valor de partida; R001-T089 hace el balance final, con los tamaños y la colección.
+D117). El ritmo con los tamaños y la colección está en [Balance final](#balance-final-r001-t089).
 
 | Qué | Precio en monedas |
 |---|---|
@@ -271,17 +278,10 @@ D108). Todo es valor de partida; R001-T089 hace el balance final, con los tamañ
 | `Canyon` (exige `Swamp`) | 750.000 |
 | Reparar el carro 1 a 5 | 7.500, 60.000, 180.000, 450.000, 600.000 |
 
-Requisitos de los renacimientos 7 a 10. El 9.º pide 600.000 de `Speed` y no 550.000: con 550.000
-tardaba menos que el 8.º (4.831 s frente a 5.133 s).
-
-| Renacimiento | `Speed` | Monedas | Carro |
-|---|---|---|---|
-| 7 | 220.000 | 25.000.000 | — |
-| 8 | 350.000 | 60.000.000 | 4.º |
-| 9 | 600.000 | 140.000.000 | — |
-| 10 | 850.000 | 320.000.000 | 5.º |
-
 ### Simulación con biomas y carros (R001-T107)
+
+Es el juego del sprint 5, sin tamaños ni colección (`ProgressSim.SPRINT_5`), con 850.000 de `Speed` en el 10.º y sin contar
+cuántas bestias de cada especie hay en el mapa.
 
 `ProgressSim` amplía la política de D73 con la de D82:
 
@@ -333,23 +333,18 @@ Lo que tarda cada renacimiento (30 s, parcela 4):
   entre 918 y 973 s, el 2.º entre 2.503 y 2.570 s. Recoge el aplazado de R001-T056.
 - **Con 15 s por viaje no se cumplen** (pregunta 2 de plan-s5.md, sin responder): el 2.º llega entre
   2.778 y 2.811 s, y la ventana acaba en 2.700. Lo frena el `Speed` del 2.º renacimiento (9.000).
-- **El 10.º puede tardar menos que el 9.º si el corral tiene suerte** (D108): pasa en 2 de las semillas 1 a
-  25 (la 1 y la 19). El 10.º depende de reunir 320 millones, y con un corral muy mutado llegan antes;
-  entonces lo pone el `Speed`: 850.000 a 200 por segundo son 4.250 s de caminadora. Del 1.º al 9.º, cada
-  uno tarda más que el anterior en las 25. La prueba exige eso en las semillas 1 a 9 y mide el 10.º con
-  la mediana. **Pendiente de R001-T089:** con 1.000.000 de `Speed` en el 10.º las dos semillas siguen
-  fallando por poco (5.120 s frente a 5.240, y 5.133 frente a 5.239); hace falta algo más.
+- **El 10.º podía tardar menos que el 9.º** (D108): aquí, en las semillas 1 y 19 de 25. Lo cierra D117.
 - **`Cage` y `Suspension` se compran enteras en unos 8 min** tras el 2.º renacimiento (de los 2.556 a los
   3.054 s), y cada renacimiento las devuelve a 0.
 - **Lo que la simulación no cuenta,** y en el juego alarga los viajes: baches, barro, rocas, embestidas y
-  la rotura del carro. Tampoco cuenta lo que los acorta: `Sprint`, la bebida y las `Legendary`. Y trae
-  varias de la misma especie aunque haya menos en el mapa: con el tope de cada banda (una `Epic` por
-  bioma) el 9.º tarda unos 100 a 150 s más y lo demás no cambia.
+  la rotura del carro. Tampoco cuenta lo que los acorta: `Sprint`, la bebida y las `Legendary`. Desde
+  R001-T089 no trae más bestias de una especie que las que hay en el mapa (una `Epic` por bioma): el 9.º tarda unos 100 s
+  más (5.340 con la semilla 1) y lo demás no cambia.
 
 ## Tienda
 
 `src/shared/Config/Shop.luau` y `src/shared/Rules/ShopRules.luau` (D85, D88 y D105). Precios en Robux:
-`docs/precios.md`. Todo es valor de partida; R001-T089 ajusta los números.
+`docs/precios.md`. R001-T089 comprobó los paquetes con la producción simulada y no cambió ninguno.
 
 La escalera de `Speed` es la de `Config.Treadmill.Ladder` (x2, x4, x8 y x16) y se compra de un escalón en
 un escalón. `2x Coins` multiplica por 2 las monedas del corral y `VIP` suma un 10 % encima (x2,2 con los
@@ -381,3 +376,187 @@ renacimiento. Con los diez hechos no hay tope.
   `Chest of Coins`; x8 y x16, el `Vault of Coins`.
 
 La simulación no compra nada: sus ritmos son los de quien no paga.
+
+## Balance final (R001-T089)
+
+El juego entero: biomas, carros, tamaños (D96) y premios de la colección (D95). Metas en `tests/balance/Final.spec.luau` y
+`Hauls.spec.luau`.
+
+### Qué cambió
+
+| Número | Antes | Ahora | Por qué |
+|---|---|---|---|
+| `Rebirth.Steps[10].Speed` | 850.000 | 1.250.000 | Con todo puesto, en 55 de 100 partidas el 10.º tardaba menos que el 9.º |
+
+Un solo número. Lo que se probó, en 25 partidas (parcela 4) salvo donde se dice:
+
+| `Speed` del 10.º | Partidas con el 10.º más corto | Margen más pequeño | 10.º, mediana |
+|---|---|---|---|
+| 850.000 | 10 | −1.095 s | 5.666 s |
+| 1.000.000 | 10 | −715 s | 5.666 s |
+| 1.100.000 | 3 | −215 s | 5.666 s |
+| 1.200.000 | 0; 1 de 100 | −19 s (en 100) | 6.145 s (en 100) |
+| **1.250.000** | **0 de 100** | **+230 s** | **6.395 s** |
+
+Las de 100 reparten las parcelas 1, 4 y 8. Con 1.250.000 el 10.º lo pone siempre la caminadora (6.250 s a 200 por segundo),
+así que la suerte con las mutaciones ya no lo acorta.
+
+### Cómo juega el simulador
+
+Sobre la política de D82 (`HuntSim`, `ProgressSim`):
+
+- Tira el tamaño de cada bestia con el generador del servidor, aparte del de las mutaciones. Deja una grande si con ella la
+  primera del viaje no llegaría dormida.
+- No trae más bestias de una especie que las que hay en el mapa.
+- Va primero a por la especie que le falta en la colección, en cuanto es `reach`, y cobra el premio al completar el bioma.
+- `ProgressSim.SPRINT_4` y `SPRINT_5` siguen dando las cifras de esos sprints.
+
+### Ritmo
+
+Semilla 1. Segundo de cada renacimiento:
+
+| Caminadora por viaje, parcela | Primera mejora | 1.º | 2.º | 3.º | 4.º | 5.º | 6.º | 7.º | 8.º | 9.º | 10.º | `Swamp` | `Canyon` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **30 s, 4** | 124 | 892 | 2.479 | 4.762 | 7.662 | 10.990 | 14.909 | 19.491 | 24.508 | 29.955 | 36.323 | 1.217 | 5.356 |
+| 30 s, 1 | 111 | 959 | 2.548 | 4.891 | 7.840 | 11.100 | 15.029 | 19.620 | 24.703 | 30.212 | 36.581 | 1.303 | 5.566 |
+| 30 s, 8 | 111 | 959 | 2.549 | 4.893 | 7.842 | 11.102 | 15.031 | 19.622 | 24.705 | 30.214 | 36.583 | 1.304 | 5.568 |
+| 15 s, 4 | 86 | 1.064 | **2.807** | 5.337 | 8.433 | 11.818 | 15.931 | 20.712 | 25.994 | 31.844 | 38.373 | 1.392 | 6.045 |
+| 60 s, 4 | 148 | 895 | 2.355 | 4.481 | 7.194 | 10.411 | 14.194 | 18.590 | 23.410 | 28.841 | 35.174 | 1.325 | 4.975 |
+
+Lo que tarda cada renacimiento, 30 s y parcela 4. «Antes» es el sprint 5 con el tope del mapa:
+
+| Renacimiento | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Antes, semilla 1 | 918 | 1.585 | 2.284 | 2.903 | 3.335 | 3.887 | 4.524 | 5.076 | 5.340 | **4.620** |
+| Ahora, semilla 1 | 892 | 1.586 | 2.284 | 2.899 | 3.328 | 3.919 | 4.583 | 5.017 | 5.446 | 6.368 |
+| Ahora, mediana de 100 | 929 | 1.587 | 2.330 | 2.901 | 3.317 | 3.923 | 4.533 | 5.075 | 5.630 | 6.395 |
+
+En 25 semillas y las parcelas 1, 4 y 8:
+
+| Caminadora por viaje | Primera mejora, la más tardía | 1.º (ventana 720–1.080) | 2.º (ventana 2.100–2.700) |
+|---|---|---|---|
+| 15 s | 100 s | 893–1.177 | 2.617–2.980 |
+| **30 s** | **126 s** | **749–965** | **2.336–2.602** |
+| 60 s | 160 s | 713–1.008 | 2.147–2.547 |
+
+- **Con 30 s se cumple todo**, y cada renacimiento tarda más que el anterior, los diez, en las 100 partidas.
+- **Con 15 s siguen sin cumplirse las ventanas** (pregunta 2 de plan-s5.md, sin responder). Con 60 s, alguna partida hace el
+  1.º hasta 7 s antes de su ventana.
+- Los tamaños y los premios casi no mueven el ritmo: con la semilla 1, menos de un 3 % en cada renacimiento hasta el 9.º.
+
+### Volver de `Canyon` con el carro lleno
+
+`tests/balance/HaulSim.luau` juega un viaje con el mapa, las reglas y los `Config` reales: baches, barro, embestidas, peso,
+barras, `Calm` y jaula. El jugador va recto, sin `Sprint`, no esquiva más que las rocas y tarda 2 s en usar `Calm` desde que
+una barra se pone roja. Una bestia que llega despierta con la jaula entera se salva en casa: la zona de entrega rellena los
+`Calm`.
+
+**Quien acaba de comprar `Canyon`** (750.000 monedas, tras el 3.er renacimiento) llega con el carro 1, entre 4.860 y 7.020 de
+`Speed` y todas las mejoras, porque las compra antes de reunir los 750.000. Carro lleno, 36 viajes por fila y columna:
+
+| `Speed` | Con sus mejoras | Con mejoras por 16.310 monedas | Sus mejoras, sin usar `Calm`: llega / dormidas | Sin mejoras |
+|---|---|---|---|---|
+| 4.860 | 100 % | 100 % | 100 % / 47 % | 8 % |
+| 5.400 | 100 % | 97 % | 94 % / 79 % | 44 % |
+| 5.940 | 100 % | 97 % | 50 % / 23 % | 13 % |
+| 6.480 | 100 % | 97 % | 25 % / 0 % | 0 % |
+| 7.020 | 100 % | 100 % | 50 % / 1 % | 0 % |
+
+Las de 16.310 monedas son `Soft Grip` 3, `Calm Kit` 2, `Cage` 2 y `Suspension` 2: el 2,2 % de lo que cuesta `Canyon`.
+
+- **La meta** (D117): el carro lleno de quien acaba de comprar `Canyon` llega al menos 3 de cada 4 veces, también con esas pocas
+  mejoras; sin ninguna, como mucho 1 de cada 4 de media. Y trae más monedas por minuto que un carro lleno de `Swamp` o que
+  una bestia sola de `Canyon`.
+- **Se cumple sin cambiar un número.** Lo que se vio en R001-T070 era un robot sin mejoras y con dos `Calm`.
+
+**Los carros siguientes**, con todas las mejoras (24 viajes por casilla). Cuántas veces llega el carro según con qué se llena:
+
+| Carro | `Speed` | Lleno de lo mejor que sale `Easy` | Lleno, hasta `Uncommon` | Lleno de `Common` | `Common`, un hueco libre |
+|---|---|---|---|---|---|
+| 2 (3 huecos) | 3.600 | 100 % | 100 % | 100 % | 100 % |
+| 2 | 7.200 | 75 % | 75 % | 100 % | 100 % |
+| 3 (4 huecos) | 3.600 | 54 % | 54 % | 54 % | 100 % |
+| 3 | 7.200 | 20 % | 20 % | 100 % | 100 % |
+| 3 | 12.600 | **4 %** | 100 % | 100 % | 100 % |
+| 3 | 18.900 | 100 % | 100 % | 100 % | 100 % |
+| 4 (5 huecos) | 28.350 | 66 % | 100 % | 100 % | 100 % |
+| 4 | 32.400 | 100 % | 100 % | 100 % | 100 % |
+| 5 (6 huecos) | 18.000 | **0 %** | 95 % | 100 %* | 100 % |
+| 5 | 36.000 | 54 % | 100 % | 100 %* | 100 % |
+| 5 | 54.000 | 100 % | 100 % | 100 %* | 100 % |
+
+\* En el mapa solo hay cinco `Common`. El jugador simulado no sale de caza con el carro 5; sus filas son `Speed` elegidos.
+
+- **Siempre hay una carga que llega**, y la prueba lo exige desde el primer viaje con cada carro.
+- **Un rato tras cada renacimiento, llenar el carro de lo mejor lo rompe casi siempre.** La marca `Easy` mira cada bestia sola,
+  no la carga, así que el juego no avisa. No se arregla con números: si las bestias de `Canyon` pesan o se despiertan menos, se
+  vuelven `Easy` antes y el tramo malo se mueve con ellas.
+- **Lo que más lo alivia es bajar el `cageDamage` de `Canyon`**, que no toca el ritmo ni las marcas. A la mitad (5, 7, 10 y 13),
+  el carro 3 lleno de lo mejor llega el 83 % de las veces con 7.200 de `Speed` (antes el 20 %), pero solo el 37 % con 12.600
+  (antes el 4 %). No se ha hecho: ninguna meta falla y no lo cura.
+
+### Tablas de precios en monedas
+
+Las que ya están arriba: [mejoras por nivel](#mejoras), [biomas y reparación](#biomas-y-carros),
+[bebida](#speed-por-segundo-y-energy-drink) y [renacimientos](#requisitos-de-los-renacimientos).
+
+**Venta por especie y tamaño**, sin mutación. `Golden`, `Crystal` y `Shadow` multiplican por 2, 4 y 8. Una `Legendary` siempre
+es normal.
+
+| Especie | Monedas/s | `Small` (×0,8) | Normal | `Large` (×1,5) |
+|---|---|---|---|---|
+| Meadow Snoozer | 1 | 48 | 60 | 90 |
+| Dandy Dozer | 3 | 144 | 180 | 270 |
+| Snorehorn | 8 | 384 | 480 | 720 |
+| Thundernap | 20 | 960 | 1.200 | 1.800 |
+| Dawnmane (`Legendary`) | 250 | — | 15.000 | — |
+| Mudnapper | 35 | 1.680 | 2.100 | 3.150 |
+| Bogsnore | 60 | 2.880 | 3.600 | 5.400 |
+| Mossy Mumbler | 100 | 4.800 | 6.000 | 9.000 |
+| Gloomgator | 170 | 8.160 | 10.200 | 15.300 |
+| Mire Monarch (`Legendary`) | 1.500 | — | 90.000 | — |
+| Pebble Puff | 300 | 14.400 | 18.000 | 27.000 |
+| Dusty Drowse | 450 | 21.600 | 27.000 | 40.500 |
+| Cliffsnorer | 700 | 33.600 | 42.000 | 63.000 |
+| Boulderdream | 1.100 | 52.800 | 66.000 | 99.000 |
+| Snoozelord (`Legendary`) | 6.000 | — | 360.000 | — |
+
+**Premios de la colección**, una vez en la vida (semilla 1, 30 s, parcela 4):
+
+| Bioma | Premio | El jugador simulado lo cobra | Parte de ese renacimiento |
+|---|---|---|---|
+| `Meadow` | 5.000 | a los 583 s, en el 1.º | 25 % de las monedas; lo acorta un 4 % |
+| `Swamp` | 40.000 | a los 11.561 s, en el 6.º | 0,4 % |
+| `Canyon` | 400.000 | a los 16.213 s, en el 7.º | 1,6 % |
+
+- Con las semillas 1 a 5, ningún premio acorta un renacimiento más de un 4 % (el tope es un 10 %).
+- Los de `Swamp` y `Canyon` llegan mucho más tarde de lo que supuso el plan (en el 3.º y el 5.º) y entonces son calderilla. Un
+  jugador que se lo proponga puede completarlos antes; no se han tocado, porque la meta es un tope.
+
+**Paquetes de monedas** con la producción simulada al hacer cada renacimiento, sin pases (semilla 1, 30 s, parcela 4):
+
+| Renacimientos hechos | Monedas/s | Siguiente renacimiento | `Bag` | `Chest` | `Vault` | Un producto que sobra |
+|---|---|---|---|---|---|---|
+| 0 | 223 | 20.000 | 2.000 | 8.000 | 20.000 | 2.000 |
+| 1 | 574 | 150.000 | 15.000 | 60.000 | 150.000 | 15.000 |
+| 2 | 1.832 | 500.000 | 50.000 | 200.000 | 500.000 | 50.000 |
+| 3 | 5.184 | 1.500.000 | 150.000 | 600.000 | 1.500.000 | 150.000 |
+| 4 | 7.983 | 4.000.000 | 400.000 | 1.600.000 | 4.000.000 | 400.000 |
+| 5 | 15.548 | 10.000.000 | 1.000.000 | 4.000.000 | 10.000.000 | 1.000.000 |
+| 6 | 28.358 | 25.000.000 | 2.500.000 | 10.000.000 | 25.000.000 | 2.500.000 |
+| 7 | 44.910 | 60.000.000 | 6.000.000 | 24.000.000 | 60.000.000 | 5.389.200 |
+| 8 | 71.070 | 140.000.000 | 14.000.000 | 56.000.000 | 140.000.000 | 8.528.400 |
+| 9 | 71.070 | 320.000.000 | 21.321.000 | 127.926.000 | 320.000.000 | 8.528.400 |
+
+- **Ningún paquete paga más que el siguiente renacimiento, ni un producto que sobra más que la `Bag`**, tampoco con `2x Coins` y
+  `VIP`.
+- **El tope manda casi siempre.** Al final de cada renacimiento el corral gana lo de un `Vault` en 1,5 a 15 min hasta el 7.º: lo que
+  falta entonces es `Speed`, no monedas. Hay que tenerlo en cuenta al aprobar sus precios en Robux (R001-T072).
+
+### Lo que la simulación no dice
+
+- **Cómo juega un niño de verdad.** El simulado nunca se para, no se pierde, no falla una captura y compra siempre lo más barato.
+- **`ProgressSim` no pierde bestias.** Sus viajes no llevan baches, barro, embestidas ni jaula; `HaulSim` sí, pero no mueve el ritmo.
+- **Rocas, saltos, otros jugadores,** `Second Chance`, la bebida, las `Legendary`, la tienda y lo ganado sin conexión.
+- `HaulSim` lleva bestias de tamaño normal: una `Large` pesa un 25 % más.
+- **Si es divertido.** Las metas dicen que se puede, no que apetezca.
