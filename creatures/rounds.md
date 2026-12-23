@@ -30,3 +30,4 @@ menos rondas que la anterior (D45).
 | Meadow Snoozer | 3 | 1 | 2026-12-22 | «Sí, apruebo» | Color, respiración, despertar y demás animaciones v11 aprobados; falta verla dentro del juego |
 | Meadow Snoozer | 3 | 2 | 2026-12-22 | Sin corrección del usuario: vista en el juego por el agente | `ficha`: `glow_level = 0.7` en la franja (D130). Subida como recurso `111480197177853`; capturas enviadas |
 | Thundernap | 3 | 1 | 2026-12-23 | «Sí, apruebo» | Silueta, postura dormida, color y animaciones v02 aprobados de una vez, sobre la lámina en color y los GIF |
+| Dandy Dozer | 3 | 4 | 2026-12-23 | «Sí, apruebo» (rehecha en low poly; se le avisó de que los penachos parecen estrellas) | Lámina y animaciones v04 en low poly aprobadas de una vez; sustituyen a la de vóxel (R002-T045) |
