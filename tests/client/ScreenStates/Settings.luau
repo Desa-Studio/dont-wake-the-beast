@@ -2,12 +2,16 @@
 -- Settings: the states of the settings panel that Layouts checks.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Effects = require(ReplicatedStorage.Shared.Config.Effects)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
 
 -- What the panel shows in every state.
 local CONTROLS = { "SoundSwitch", "MusicSwitch", "AutoButton", "HighButton", "LowButton", "Hint" }
+
+-- What only an Auto that went down by itself says.
+local PICKED_LOW = Steps.text(Copy.Settings.AutoLow)
 
 -- A seed of a player with those settings saved.
 local function saved(
@@ -41,7 +45,7 @@ local SETTINGS: { Steps.State } = {
 		seed = saved(true, true, "Auto"),
 		panel = "Settings",
 		shows = with({ "On", "ChosenCheck" }),
-		hides = { "Off" },
+		hides = { "Off", PICKED_LOW },
 	},
 	{
 		name = "Settings.AutoLow",
@@ -54,13 +58,14 @@ local SETTINGS: { Steps.State } = {
 			end
 		end,
 		panel = "Settings",
-		shows = with({ "On", "ChosenCheck" }),
+		shows = with({ "On", "ChosenCheck", PICKED_LOW }),
 	},
 	{
 		name = "Settings.Low",
 		seed = saved(true, true, "Low"),
 		panel = "Settings",
 		shows = with({ "On", "ChosenCheck" }),
+		hides = { PICKED_LOW },
 	},
 	{
 		name = "Settings.Muted",

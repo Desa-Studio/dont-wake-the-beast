@@ -109,7 +109,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Sprint 7, tanda del 23 de diciembre
 
-Todo esto está en GitHub en el commit `5772391`, con la puerta completa en verde (2.800 pruebas). Salvo que se diga, cada
+Todo esto está en GitHub en el commit `72c946d`, con la puerta completa en verde (2.901 pruebas). Salvo que se diga, cada
 tarea tiene su revisión aprobada.
 
 - **Colección** (R001-T094, D119). El panel `Index` enseña las especies por bioma, con su premio, y admite cinco biomas.
@@ -117,16 +117,21 @@ tarea tiene su revisión aprobada.
 - **Tamaños y marca de peso** (R001-T120, D122 a D124). `Easy` quiere decir que el carro llega; `Risky`, que puede romperse.
 - **Seguridad** (R001-T093, D125). 85 intentos de trampa como pruebas. La entrega solo vale para quien llegó andando.
 - **Teclado y mando** (R001-T092, D121). Con 200 ms de retardo, 10 toques contaban 17; ahora, 10. Falta un mando de verdad.
-- **HUD, avisos y tutorial** (R001-T116, D127). Los avisos no tapan las barras ni `Calm`, la parcela lleva rótulos y `Calm` y capturar
-  dicen por qué no pueden. Quedan dos retoques: `Calm` se queja con un doble toque, y en teléfono un aviso pisa unos píxeles del
-  botón del carro. **Decidido por mí:** en teléfono, con carga, solo cabe un aviso y el último borra al anterior, aunque sea una compra.
-- **Paneles del corral** (R001-T095, D126), primera versión: ventanas opacas que crecen en PC, letra incluida, y botones que explican
-  lo que falta. La revisión pidió cuatro arreglos que aún no están dentro; el principal, que un botón no quede muerto si el
-  servidor no contesta.
+- **HUD, avisos y tutorial** (R001-T116, D127). Los avisos no tapan las barras ni `Calm`, la parcela lleva rótulos, `Calm` y capturar
+  dicen por qué no pueden, y una captura sin respuesta del servidor ya no te deja sin capturar. Los últimos retoques solo tienen pruebas,
+  no se han mirado en Studio. **Decidido por mí:** en teléfono, con carga, solo cabe un aviso y el último borra al anterior, aunque sea
+  una compra.
+- **Paneles del corral** (R001-T095, D126). Ventanas opacas que crecen en PC, letra incluida; botones que explican lo que falta y que
+  vuelven a los 8 s si el servidor no contesta, sin comprar ni vender dos veces; y una flecha a la bestia más cercana con el corral vacío.
+- **Tienda, colección, ajustes y `More`** (R001-T122, D129). Cada panel dice en qué está. La revisión pidió un arreglo que aún no está
+  dentro: si Roblox falla al guardar, el juego no lo reintenta enseguida, y una caída del servidor justo entonces perdería lo último
+  cobrado. Ya pasaba antes, y las compras de Roblox están a salvo.
+- **Rendimiento** (R001-T090, D128). Ocho corrales llenos en `High`, en este PC: de 79 a 100 fotogramas por segundo. No cabe: las bestias
+  salvajes (0,33 ms, tope 0,30) y algún fotograma suelto (58,6 ms, tope 33). Tres arreglos de su revisión, en marcha.
 - **Pruebas que fallaban a ratos:** la suite arrancaba también el juego real y sus bestias se colaban en una. Ya no lo arranca
   (`jest.project.json`), y tarda 222 s en vez de 251. Falta ver la primera corrida en la nube de GitHub.
-- **Tope de la suite de 300 a 600 s, decidido por mí:** con el PC cargado se cortaba antes de acabar. No quita ninguna prueba. La
-  última puerta entera tardó 294 s, así que ya cabría en el tope de antes. Se deshace en una línea de `jest.config.luau`.
+- **Tope de la suite de 300 a 600 s, decidido por mí:** con el PC cargado se cortaba antes de acabar. No quita ninguna prueba. Las
+  últimas puertas enteras tardaron 294 y 324 s: el tope de antes quedaría muy justo. Se deshace en una línea de `jest.config.luau`.
 
 ## A medias
 
@@ -229,7 +234,7 @@ tarea tiene su revisión aprobada.
 
 ## Siguiente paso
 
-Del sprint 7 quedan los retoques del HUD (R001-T116), los arreglos de los paneles del corral (R001-T095), la tienda y los demás paneles
-(R001-T122) y el rendimiento (R001-T090), los cuatro en marcha; después, la evidencia final (R001-T097). Lo tuyo sigue siendo juzgar las criaturas, los
-sonidos y los precios, y decidir si esta rama se une con la del mapa (`r003-mapa-voxel`), que choca con ella en cuatro archivos. La
+Del sprint 7 quedan el arreglo del guardado (R001-T122), los del rendimiento (R001-T090) y la evidencia final (R001-T097), los tres en
+marcha. Lo tuyo sigue siendo juzgar las criaturas, los
+sonidos y los precios, y decidir si esta rama se une con la del mapa (`r003-mapa-voxel`), que choca con ella en cinco archivos. La
 rama no entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.

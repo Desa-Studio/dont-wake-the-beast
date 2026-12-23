@@ -7,7 +7,9 @@ export type SettingsSyncConfig = {
 	read GroupSeconds: number,
 	-- How long a change the server refused waits before it goes again.
 	read RetrySeconds: number,
-	-- After this many refusals in a row it waits for the next change.
+	-- How long an answer may take before the change goes again: as in Infra/Requests.
+	read AnswerSeconds: number,
+	-- After this many refusals or lost answers in a row it waits for the next change.
 	read MaxRefusals: number,
 	-- The music starts without the saved settings after this long.
 	read MusicWaitSeconds: number,
@@ -16,6 +18,7 @@ export type SettingsSyncConfig = {
 local SettingsSync: SettingsSyncConfig = table.freeze({
 	GroupSeconds = 1,
 	RetrySeconds = 2,
+	AnswerSeconds = 8,
 	MaxRefusals = 3,
 	MusicWaitSeconds = 5,
 })
