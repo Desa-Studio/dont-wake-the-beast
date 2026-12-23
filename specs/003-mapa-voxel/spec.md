@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Version | 1 |
+| Version | 2 |
 | Date | 2026-12-22 |
 | Status | Borrador, pendiente de que el usuario lo apruebe |
 | Fuente | Conversación con el usuario del 2026-12-22 |
@@ -28,8 +28,10 @@ gigantes, y algunas siguen dormidas.
 - Etapas largas: 200 × 400 cada una.
 - Mapa muy detallado, con muchos elementos; ninguna etapa plana ni vacía.
 - Suelo por donde se camina llano, muy vestido, con el relieve a los lados.
-- Tema: tierra de bestias gigantes (huesos, huevos, nidos, huellas, colosos dormidos).
+- Tema: tierra de bestias gigantes (huesos, huevos, nidos, huellas, gigantes dormidos).
 - En la plaza, exhibición de carros y mercado.
+- Tras ver el primer concepto: un poco menos de elementos en las etapas (un poco, no mucho) y más
+  variedad de gigantes y esqueletos, sin repetir animal entre zonas.
 
 ## Objetivos
 
@@ -79,7 +81,7 @@ gigantes, y algunas siguen dormidas.
 |---|---|---|
 | Campo | los 152 centrales | Bestias, obstáculos, camino, y elementos bajos, finos o altos |
 | Margen | 24 a cada lado | Piezas grandes y sólidas que se rodean. Aquí no duerme ninguna bestia |
-| Ladera | fuera del muro | Terrazas, bosque y colosos. Solo para ver |
+| Ladera | fuera del muro | Terrazas, bosque y gigantes. Solo para ver |
 
 - El camino serpentea por el centro, de portón a portón, con 14 de ancho. Se camina igual de rápido
   dentro que fuera: guía la vista, no cambia el juego.
@@ -125,34 +127,39 @@ turquesa, azul, morado, rosa) en tejado, felpudo, tablero y portón.
 - **Exhibición de carros**, en el otro: los cinco carros sobre pedestales, cada uno con el rótulo del
   renacimiento que lo da (`Rebirth 2`, `Rebirth 4`…). Usa el aspecto real de cada carro.
 - Farolas de hueso, arbustos con bayas y un nido con huevos gigantes a cada lado de la boca.
-- **Telón de fondo:** detrás de los corrales, un coloso dormido con hierba en el lomo.
+- **Telón de fondo:** detrás de los corrales, una tortuga gigante dormida con árboles en el caparazón.
 
 ## Portones
 
-Un arco de costillas con cuernos en la clave y farolillos colgando, de lado a lado de la etapa. Uno a
-la entrada de cada etapa, con el color de la zona a la que da paso. El de Meadow está siempre abierto.
+Un arco con farolillos colgando, de lado a lado de la etapa, distinto en cada una: dos colmillos de
+mamut enfrentados (Meadow), un espinazo de serpiente (Swamp) y roca a franjas con fósiles (Canyon).
+Va uno a la entrada de cada etapa, con el color de la zona a la que da paso. El de Meadow está siempre abierto.
 En los de Swamp y Canyon, la barrera translúcida de hoy llena el arco para quien no los ha comprado.
 
 ## Las tres etapas
 
 | | Meadow | Swamp | Canyon |
 |---|---|---|---|
-| Idea | El prado del gigante dormido | El pantano que mira | El cementerio de colosos |
+| Idea | El prado del gigante dormido | El pantano que mira | El cementerio del dragón |
 | Luz | Mañana clara | Verde y brumosa, con brillos | Atardecer dorado |
 | Colores | Verde vivo, camino claro, agua azul | Verde oliva, turquesa, violeta | Arcilla, crema, turquesa en los cristales |
-| Coloso | Bestia cornuda con hierba y árboles en el lomo | Bestia con púas y musgo entre setas | La mayor: cierra el fondo del mapa |
-| Pieza central | Túnel de costillas sobre el camino | Calavera con ojos que brillan, por cuya boca pasa el camino | Calavera a la entrada y túnel de costillas después |
+| Gigante dormido | Toro cornudo con hierba en el lomo | Cocodrilo con musgo, tumbado en la orilla | Dragón con las alas plegadas: cierra el fondo del mapa |
+| Pieza central, sobre el camino | Costillas de mamut | Cráneo de serpiente con ojos que brillan: se pasa por su boca | Huesos de una garra gigante: se pasa bajo los dedos |
+| Otros huesos | Cráneo de mamut con colmillos, junto al muro | Espinazo de la serpiente, que entra y sale del suelo | Cráneo de tres cuernos medio enterrado, junto al muro, y fósiles en las paredes |
 | Margen | Nidos con huevos, robles, rocas con musgo | Setas gigantes, árboles muertos con lianas | Chimeneas de roca a franjas, nidos, cristales |
 | Suelo | Arroyo poco profundo, charcas con forma de huella, flores por colores, setas, troncos | Charcas turquesa con nenúfares y juncos, setas que brillan, barro con burbujas | Montones de huesos, cactus con flor, matas secas, marcas de garras |
 | Aire | Nubes, mariposas | Luciérnagas, niebla baja | Polvo dorado |
 | Ladera | Bosque de robles y pinos en terrazas | Bosque de setas y árboles caídos | Paredes de estratos con nidos y chimeneas |
 
-- **Colosos:** cada uno es un modelo distinto y queda entero fuera de los 200 × 400 jugables. En las
-  imágenes de concepto comparten molde, y el de Canyon invade el campo; en el juego no.
+- **Variedad:** ningún gigante, cráneo ni portón se repite entre zonas; cada uno es de un animal
+  distinto. Los gigantes quedan enteros fuera de los 200 × 400 jugables; el dragón, en una
+  cueva abierta al fondo de Canyon.
+- **Carga:** entre un cuarto y un tercio menos de elementos que en el primer concepto. Entre dos piezas grandes
+  queda siempre un tramo tranquilo, con suelo a la vista.
 - **Agua:** arroyo y charcas quedan medio stud hundidos a la vista. No frenan ni quitan `Sleep`.
 - **Obstáculos:** baches, barro, rocas y bestias salvajes conservan su regla y su zona. Cambian de
   aspecto, y cada tipo usa un color que ningún adorno repite.
-- **Vida:** los colosos respiran despacio y los farolillos se mecen. Todo ese movimiento se apaga con
+- **Vida:** los gigantes respiran despacio y los farolillos se mecen. Todo ese movimiento se apaga con
   el ajuste de efectos.
 - **La luz cambia** en unos dos segundos al cruzar un portón, solo para ese jugador.
 
@@ -160,10 +167,11 @@ En los de Swamp y Canyon, la barrera translúcida de hoy llena el arco para quie
 
 1. Un taco por stud, alineados en todo el mapa. Las piezas se giran en cuartos de vuelta.
 2. En el campo, una pieza mide menos de 1,3 de alto, o menos de 1,5 de grueso, o empieza por encima de
-   7. Es la regla actual contra esconder bestias (`DecorRules`). La única excepción son las piezas
-   centrales de la tabla.
+   7. Es la regla actual contra esconder bestias (`DecorRules`). Las únicas excepciones son las
+   piezas centrales y los otros huesos de la tabla.
 3. Una pieza central deja un paso de 20 de ancho y 12 de alto, o más, y por debajo solo tapan sus
-   patas. Ninguna bestia duerme a menos de 30 por delante ni por detrás de ella.
+   patas. Ninguna bestia duerme a menos de 30 por delante ni por detrás de una pieza central
+   o de un cráneo.
 4. Las piezas sólidas tienen sitio fijo, lejos de las filas de baches. Las bestias, el barro, las
    rocas y las patrullas, que salen de la semilla, las evitan con 4 de separación.
 5. Lo que es sólido lo pone el servidor y chocar con ello no quita `Sleep`. Lo demás lo dibuja cada
@@ -189,10 +197,10 @@ repositorio; el nuestro es propio.
 Valores de partida, por medir:
 
 - 250.000 triángulos de decorado a la vista en el peor punto; 60 modelos distintos en todo el mapa.
-- 1.500 triángulos por pieza pequeña, 4.000 por árbol o roca, 15.000 por coloso o calavera.
+- 1.500 triángulos por pieza pequeña, 4.000 por árbol o roca, 15.000 por gigante o cráneo.
 - El suelo son bloques de Roblox con el taco como material, no modelos.
 - Si no cabe, se recorta en este orden: árboles de las filas traseras, flores y matas, animaciones,
-  piezas del margen. Los colosos, los portones y las piezas centrales se quedan.
+  piezas del margen. Los gigantes, los portones y las piezas centrales se quedan.
 
 ## Orden de trabajo
 

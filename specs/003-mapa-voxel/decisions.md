@@ -12,6 +12,8 @@
 | D06 | El suelo de juego es llano y muy vestido; el relieve va a los lados. | Eligió entre tres opciones |
 | D07 | Tema: tierra de bestias gigantes. | Eligió entre cuatro temas |
 | D08 | La plaza lleva exhibición de carros y mercado, sin estatua ni jardines como piezas propias. | Eligió dos de cuatro |
+| D17 | Un poco menos de elementos en las etapas que en el primer concepto. | «disminuir un poco, no tanto, pero sí un poco, la carga de elementos» |
+| D18 | Cada zona tiene su propio gigante y su propio esqueleto. | «todas tienen el mismo animal grande y los mismos calaveras o esqueletos» |
 
 ## Del constructor, a la espera de aprobación con la spec
 
@@ -19,9 +21,10 @@
 |---|---|---|
 | D09 | Campo de 152 y margen de 24 a cada lado, donde no duermen bestias. | Permite piezas grandes sin esconder ninguna bestia |
 | D10 | Barro 7 en Swamp y 4 en Canyon, 10 rocas y 2 bestias salvajes con recorrido de 55. | Un viaje recto cruza tantos obstáculos como hoy |
-| D11 | Un portón de costillas por etapa; la barrera actual llena el arco. | Marca el cambio de zona sin tocar la regla de D78 (spec 001) |
-| D12 | Un coloso dormido por zona. | Cuenta el tema y da una referencia visible desde lejos |
+| D11 | Un portón de hueso o roca por etapa, distinto en cada una; la barrera actual llena el arco. | Marca el cambio de zona sin tocar la regla de D78 (spec 001) |
+| D12 | Gigantes: tortuga (base), toro (Meadow), cocodrilo (Swamp), dragón (Canyon). Esqueletos: mamut, serpiente, reptil de tres cuernos y garra. | Cuenta el tema y da una referencia visible desde lejos |
 | D13 | Cada etapa tiene su luz, que cambia solo para quien la cruza. | Las distingue sin gastar piezas |
 | D14 | Piezas modeladas por código, subidas a Roblox y colocadas por el juego. | Detalle sin miles de bloques |
 | D15 | Las bestias siguen en low poly. | El usuario pidió vóxel para el mapa y no habló de las bestias |
 | D16 | Las piezas sólidas tienen sitio fijo y lo que sale de la semilla las evita. | Nada aparece dentro de una pieza |
+| D19 | Los elementos bajan entre un cuarto y un tercio y se deja un tramo tranquilo entre piezas grandes. | Concreta D17 |
