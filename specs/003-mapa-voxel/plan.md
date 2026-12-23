@@ -29,7 +29,8 @@ lo que midió el anterior; aquí quedan sus fichas: archivos, interfaces y acept
   20.000 por malla subida, 250.000 de decorado a la vista. 60 modelos distintos en todo el mapa.
 - Nada de `kit-folk/` entra en git ni en `src/`: se usa como referencia y el código es propio.
 - Textos del jugador en inglés de EE. UU. Código y comentarios en inglés. Documentos en español.
-- Subir a Roblox: solo con el permiso del usuario. Push, merge y PR: solo cuando los pida.
+- Subir a Roblox: la prueba P1 y las piezas cuyo aspecto aprobó el usuario (D24). Push, merge y PR:
+  solo cuando los pida.
 - Commits de cada tarea autorizados, solo con sus archivos y sin atribución a asistentes.
 - Los lugares abiertos en Studio por otra sesión no se tocan.
 
@@ -75,7 +76,7 @@ lo que midió el anterior; aquí quedan sus fichas: archivos, interfaces y acept
 
 ### R003-T002 · Prueba P1: tacos sobre una pieza y sobre el suelo
 
-- **Depende de:** R003-T001 · **Aprobación:** la subida a Roblox la autoriza el usuario.
+- **Depende de:** R003-T001 · **Aprobación:** la subida está autorizada (D24).
 - **Archivos:** crear `specs/003-mapa-voxel/trials/P1-tacos/pieces.py`, `P1-tacos.md` y sus capturas.
 
 Prueba de usar y tirar, sin revisión de código. La prueba P2 de la spec 002 ya demostró que una

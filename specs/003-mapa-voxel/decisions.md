@@ -32,3 +32,9 @@
 | D21 | Lo sólido del decorado usa el grupo `Furniture`: un personaje lo rodea y un carro lo atraviesa. | Un carro no puede quedarse enganchado (M03); es la regla de la caminadora |
 | D22 | El generador de piezas vive en `mapgen/`, aparte de `creatures/`, y reutiliza su `gen/blender.py`. | Las criaturas son low poly sin textura; el mapa, vóxel con tacos |
 | D23 | Para una bestia suelta, el terreno a los lados de las etapas cuenta como una roca. | `LooseRules` ya rebota en las rocas y no hace falta otra regla |
+
+## Permisos
+
+| Decisión | Regla | Origen |
+|---|---|---|
+| D24 | Permiso permanente dentro de la spec 003 para subir a Roblox: las piezas de la prueba P1 y, después, cada grupo de piezas cuyo aspecto haya aprobado el usuario. Push, merge y PR siguen esperando a que los pida. | «Las que apruebe», 2026-12-22 |
