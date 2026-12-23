@@ -758,7 +758,155 @@ Cada uno con su prueba, vista fallar antes, y su commit `fix(001): … (R001-T07
 
 ## Sprint 6 · Tienda y tutorial
 
-El estado, la puerta y los defectos del sprint los escribe su cierre (R001-T084).
+Cierre redactado la noche del 2026-12-22 sobre la rama `n-t084` (cortada de `noche-2026-12-22` en
+`e1ed52e`), sin el usuario y sin `main`. **El sprint no está cerrado**: ninguna compra ha sido real, y
+faltan staging, el teléfono y lo que pide personas.
+
+### Estado frente a la definición de terminado
+
+| Requisito | Estado |
+| --- | --- |
+| Todas sus tareas terminadas | T073 a T082, T108 y T109 construidas e integradas en la rama de la noche; T084 es este cierre. Después de esta rama entran un ajuste de la tienda (`Confirming…` y `Loading…`, T082) y la guarda de la X de la oferta (T108): **no se jugaron aquí**. Sin integrar en `main` |
+| Suite en verde en la rama principal | Verde en `n-t084`; en `main`, pendiente de que el usuario pida la integración |
+| Protocolo de cuatro niveles | Nivel 1 hecho; niveles 2, 3 y 4 pendientes |
+| Versión publicada en el universo de pruebas | **No publicada**: staging estaba prohibido esa noche y espera al paso 1 de D64, D74, D79 y D92 |
+| Migraciones ensayadas si cambió el perfil | **Pendiente** (abajo) |
+| Medición de rendimiento anotada | Solo referencia en este PC, en `docs/rendimiento.md`; la del teléfono, pendiente |
+| Capturas de las pantallas nuevas | Hechas (abajo) |
+| Defectos clasificados | Abajo |
+
+### Puerta de calidad
+
+`puerta.sh`, los seis pasos de `lune run tools/check`, sobre `12e1caf`, con los arreglos de este cierre:
+
+```text
+== format-lint: exit 0 ==
+== types: exit 0 ==
+== architecture: exit 0 ==
+== tool-tests: exit 0 ==
+71 passed, 0 failed
+== build: exit 0 ==
+== tests ==
+ Test Files  241 passed (241)
+      Tests  1981 passed (1981)
+gate: 6 steps passed in 826 s, queue included
+```
+
+`it("never lets the first Common wake up")` está en `TutorialTrip.spec` y corre con el `Trip` real
+(`ServerHarness`, sin doble): 100 s con la primera Common en brazos y sigue en 15.
+
+### Protocolo de cuatro niveles
+
+Se jugó una copia local con el **mercado simulado** de R001-T109: ninguna compra ha pasado por Roblox.
+Un guion de prueba, fuera del repositorio, pulsa las teclas, los clics y los toques de un jugador y
+apunta la cámara; no cambia estado ni teletransporta. Los atajos de DevTools se usaron para monedas,
+`Speed`, renacimientos previos, llenar el corral, la `Legendary` y el modo de las compras; nunca en los
+recorridos del tutorial que se cronometran.
+
+1. **Solo en Studio — hecho:**
+   - **Tutorial desde cero (E01)**, siguiendo solo la frase, la flecha y el camino. Segundos desde que
+     entra el cliente:
+
+     | | Teléfono 667x375, con toques | PC 1920x1080, con teclado |
+     |---|---|---|
+     | Captura la primera | 19 | 19 |
+     | La entrega | **34** (segunda partida, 32) | **34** |
+     | Cobra | 37 | 36 |
+     | Termina de entrenar | 81 | 80 |
+     | Captura la `Snorehorn` | 117 | 160 (unos 35 perdidos contra el letrero) |
+     | La entrega | 153, con dos `Calm` | 191, sin `Calm`: aguanta en 15 |
+     | Compra la mejora y acaba | 169 | 209 |
+
+     En la tableta 1024x768 también se completó con toques, sin cronometrar. El embudo entero, `Start` a
+     `Upgrade`, sale en el registro local. Con pausas de lectura, un niño tardará más.
+   - **Las trece claves de la tienda, con toques.** Doce desde su panel: la escalera, los tres pases, los
+     tres paquetes (+2.000, +8.000 y +20.000), `Calm Refill` e `Instant Repair`. La otra, `Second Chance`,
+     desde su oferta. Con el `Calm` lleno, `Calm Refill` responde «Your Calm is already full.».
+   - **E17 cumplido:** el panel enseña x4 bloqueado, «Get x2 first»; `BuyProduct` de `SpeedX4` responde
+     `needs_previous`. En modo `Ahead`, el jugador lee «x4 Speed is waiting! Get the step before it.» y a
+     los 5 s tiene x2 y x4. En la caminadora de nivel 2, de 12 por segundo, entrena a 48.
+   - **E10 cumplido:** `Instant Repair` en modo `Twice`, lejos de casa: dos recibos con el mismo id, una
+     reparación y ninguna moneda de compensación.
+   - **E18 cumplido con un solo jugador**, en brazos y en el carro (allí con el recibo repetido): vuelve a 50,
+     no baja de 15 y se entrega. Si no se compra, se suelta a los 5 s. Con la X, igual. Si el recibo llega
+     tarde, la bestia se va y el siguiente escape se salva solo. Que otro no pueda llevársela pide dos clientes.
+   - **Con el sprint 6 encima, siguen los del 5:** una Common perdida; el carro roto, arreglado pagando
+     (7.500) y gratis a los 20 s; el corral lleno, con su confirmación; el tercer renacimiento desde su
+     panel; la barrera de `Swamp` y el cartel de la `Legendary`. `Swamp` y `Canyon` no se recorrieron.
+   - **Etiqueta `[VIP]`** en el chat abierto, en el teléfono simulado.
+   - **Registros de servidor y cliente:** ningún error del juego. Dos avisos, `no handler for the declared
+     action` de `SetSettings` y `ClaimCollectionReward`: sus tareas son del sprint 7. Studio avisa además de que
+     no encuentra la textura `112772574349214`; los botones la enseñan igual. Un fallo de otro recurso
+     (`203785492`) no es del juego.
+2. **Dos clientes en Studio — pendiente** en este sprint.
+3. **Teléfono de referencia — pendiente**: sin elegir (R001-T001). Todo lo de «teléfono» es el simulador.
+4. **Lugar de pruebas publicado — pendiente**: no se publicó.
+
+| Criterio | Estado |
+|---|---|
+| E01 | Cumplido en Studio: 34 s hasta la primera entrega |
+| E10 | Cumplido con recibos simulados; falta una compra real |
+| E17 | Cumplido con recibos simulados; falta una compra real |
+| E18 | Cumplido con recibos simulados y un jugador; faltan una compra real y un segundo jugador |
+
+**No comprobado, y no se da por bueno:** una compra real, con su ventana y su recibo; staging; el ensayo
+D92; el panel de analítica (los embudos solo se han visto en el registro local); dos clientes; un teléfono
+de verdad; mando; los recursos subidos y su moderación; `Welcome back` (la copia local no guarda perfiles); el
+chat abierto en tableta y PC; y el arreglo del carro con los carros 2 a 5, que solo cubre la prueba de choques: lo
+jugado, los 14 caminos, fue con el carro 1.
+
+### Capturas
+
+73 imágenes, miradas una a una, fuera de git, en `.superpowers/sdd/noche/capturas/t084/` del worktree
+`noche`, con el nombre de la pantalla y el tamaño. Las que acaban en `ANTES` enseñan los dos defectos
+arreglados; dos de la tienda son reducciones de 450x253. En los tres tamaños: tutorial, corral, corral lleno,
+mejoras, renacimiento y su confirmación, biomas, tienda, oferta con el carro, barrera, cartel de la
+`Legendary` y carro. Solo en el teléfono: la oferta en brazos, `Waiting…`, la bestia salvada y el chat. La
+tienda se fotografió antes de sus filas `Confirming…` y `Loading…`.
+
+### Defectos
+
+#### Arreglados en este cierre
+
+Cada uno con su prueba, vista fallar antes, y su commit `fix(001): … (R001-T084)`:
+
+- **bloqueante** · R001-T061 · el carro se enganchaba en la caminadora y en el letrero de la propia parcela y
+  sujetaba a su dueño: con el carro aparcado se cruza la parcela por 6 caminos de 6; con él fuera, por 2 de
+  6. En un viaje costó 30 s, la bestia y el carro. Ahora el carro los atraviesa y el letrero no frena a
+  nadie (el camino del tutorial pasa por él): 14 de 14, con teclas y con toques.
+- **bloqueante** · R001-T108 · con la oferta de `Second Chance` abierta, `Calm` se ponía rojo y latía, y el
+  servidor lo rechaza: quien hacía lo que acaba de enseñarle el tutorial gastaba sus 5 s. Ahora se apaga.
+
+Además, `TopToasts.spec` comparaba una altura sin margen y fallaba por 0,000002: el mismo cambio que ya
+tenía la rama de la noche.
+
+#### Bloqueantes
+
+- **bloqueante** · R001-T064 · `Park cart` bajo el pulgar izquierdo, visto otra vez en la tableta: 90 s
+  sin poder salir de la parcela → R001-T119, ya anotado
+- **bloqueante** · R001-T073 · ensayos D64, D74, D79 y D92 sin hacer → «Ensayo de las migraciones en
+  staging» (una persona que conceda los permisos de lectura)
+- **bloqueante** · R001-T084 · una compra real de cada clave, dos clientes, teléfono y publicación → «Niveles
+  2 a 4 del sprint 6» (personas)
+- Siguen los bloqueantes de los sprints 1 a 5 que piden personas, un teléfono o staging.
+
+#### Aplazados
+
+Los que no están ya en la última tabla de `plan-s7.md`:
+
+- **aplazado** · R001-T108 · en el paso de la caminadora, la frase no dice cuánto falta (30 s), y al
+  acabar manda a por una `Snorehorn` sin decir que hay que pulsar `Stop`: es donde más fácil se pierde un
+  niño de 10 años → «Tutorial en la caminadora» (R001-T116)
+- **aplazado** · R001-T108 · en PC, «Hold Capture» no dice que la tecla es `E` → R001-T092
+- **aplazado** · R001-T076 · quien compra `Instant Repair` sin tener carro lee «Your cart is fine.» →
+  R001-T122
+- **aplazado** · R001-T082 · comprar un pase solo cambia su fila a activo, sin aviso; «Instant Repair is
+  yours!» suena raro en algo que ya se gastó → R001-T122
+- **aplazado** · R001-T042 · en el teléfono, lo que da cada mejora se lee a unos 9 px → R001-T095
+- **aplazado** · R001-T027 · la marca de peso («Easy») se dibuja debajo de `Gallery`, de los contadores
+  y de la oferta → R001-T116
+- **aplazado** · R001-T069 · la textura `112772574349214` avisa de que no se encuentra al arrancar →
+  R001-T122
 
 ### Ensayo de la migración (D92)
 

@@ -18,6 +18,7 @@ desde el menú de Roblox) y leer:
 | Pendiente | 24 | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 3: faltan los dos casos de R001-T044 (Studio con MicroProfiler y corrales llenos al alcance de `PenViewDistance` con 10.000 monedas cada uno; luego el teléfono). No se midió en Studio: con la pantalla bloqueada no pinta |
 | Pendiente | — (sprint 4, sin publicar) | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 4: faltan los casos de R001-T057 (ocho jugadores entrenando a la vez, con el bucle de `Treadmill` y la cinta de `TreadmillView`, y el peor caso de corrales del sprint 3; luego el teléfono). No se midió en Studio: con la pantalla bloqueada no pinta. La versión se publica tras el ensayo D64/D74 |
 | Pendiente | — (sprint 5, sin publicar) | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 5: falta E11 (ocho jugadores volviendo de `Canyon`, 30 fotogramas en un Android de gama baja). Referencia en PC, abajo. La versión se publica tras los ensayos D64, D74 y D79 |
+| Pendiente | — (sprint 6, sin publicar) | Pendiente de elegir (R001-T001) | — | — | — | — | — | Sprint 6: falta la medición en el teléfono. Referencia en PC, abajo. La versión se publica tras los ensayos D64, D74, D79 y D92 |
 
 ## Lo que se midió en Studio, solo como referencia
 
@@ -52,3 +53,12 @@ de fotograma en ms, medido andando por el bioma:
 El carro 4 lleno no se midió en `Canyon` ni en `Swamp`: se rompió mientras se llenaba. A pie por
 `Meadow`, entre 13 y 16 ms. En esta máquina el carro lleno no hunde los fotogramas en ningún bioma; el
 pico de 557 ms de `Swamp` ocurrió una vez y no se buscó su causa.
+
+### Sprint 6: andando con la tienda y el tutorial puestos
+
+El 2026-12-22, con la build de `n-t084` en Play, un jugador, en el PC de desarrollo y con pruebas y Studio de
+otros agentes en marcha. El tamaño es el del simulador: mide este PC, no un teléfono. Andando 3 a 9 s por la
+parcela, la plaza y `Meadow`, la media del fotograma quedó entre 14 y 20 ms en 667x375, entre 13 y 20 en 1024x768 y
+entre 13 y 19 en 1920x1080, con el p95 casi siempre bajo 25 ms y picos sueltos de hasta 282 ms sin causa
+buscada. No se comparó con el sprint 5 en las mismas condiciones. Se anotaron mientras se jugaba y no se guardó
+el registro: no se pueden repasar. Las que cuentan salen de R001-T090.

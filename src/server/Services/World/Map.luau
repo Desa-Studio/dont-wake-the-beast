@@ -83,6 +83,9 @@ local function buildSign(at: Point, parent: Instance): SignLabels
 	local board = Instance.new("Part")
 	board.Name = "Sign"
 	board.Anchored = true
+	-- It stands on the straight way home, where the trail of the tutorial goes through it: solid,
+	-- it held whoever followed the trail and any cart.
+	board.CanCollide = false
 	board.Size = SIGN_SIZE
 	-- The board stands on the ground.
 	board.Position = Vector3.new(at.x, SIGN_SIZE.Y / 2, at.z)

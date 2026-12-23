@@ -2,14 +2,15 @@
 -- PenView: draws, on each plot the server tags `Plot`, the beasts of its pen and the coins on it,
 -- for the player's own plot and for those whose pen is within Config/World.PenViewDistance of
 -- the camera. A plot that goes out of reach gives its drawings and its coins back to a reserve.
--- The plot streams in: a beast is drawn once its stand-in part is there. After a collect, the
--- own plate flashes (PenView/PlateFlash); the heaps of coins are PenView/CoinPile.
+-- The plot streams in: a beast is drawn once its stand-in part is there. The beasts stroll about
+-- their pen (PenView/Herd); the heaps of coins are PenView/CoinPile, and after a collect the own
+-- plate flashes (PenView/PlateFlash).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
-local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
+local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -17,6 +18,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local CoinPile = require(script.CoinPile)
+local Herd = require(script.Herd)
 local PlateFlash = require(script.PlateFlash)
 
 type ClientContext = ClientContext.ClientContext
@@ -25,12 +27,12 @@ type ClientContext = ClientContext.ClientContext
 type Plot = {
 	model: Model,
 	index: number,
+	layout: WorldLayout.Plot,
 	trove: Packages.Trove,
 	-- The folder of what is drawn, while the plot is drawn.
 	view: Folder?,
 	pile: CoinPile.Pile?,
-	-- The drawing of each stand-in part of a beast.
-	drawings: { [BasePart]: Model },
+	herd: Herd.Herd?,
 	-- Whether the beasts may have changed since they were last drawn.
 	dirty: boolean,
 	-- The CoinsValue last seen, to tell a collect from a sale or a new beast.
@@ -40,8 +42,6 @@ type Plot = {
 local TAG = "Plot"
 local FOLDER_NAME = "PenViews"
 local BEASTS_FOLDER = "PenBeasts"
--- The heap of coins stands this far behind the collect plate, beside the pen.
-local PILE_BEHIND_PLATE = 3
 
 local PenView = {}
 
@@ -52,11 +52,9 @@ local ctx: ClientContext
 local connections = Trove.new()
 local plots: { [Model]: Plot } = {}
 local folder: Folder? = nil
--- Drawings no plot shows, by species, mutation and size, out of the world.
-local spareDrawings: { [string]: { Model } } = {}
 local sinceCheck = 0
--- What the settings asked for. Nothing reads it until R001-T112.
-local _detail: Creature.Detail = "High"
+-- What the settings asked for, maybe before `start`: every pen is drawn by it, whenever it comes.
+local detail: Creature.Detail = "High"
 
 local function numberAttribute(model: Model, name: string): number?
 	local value = model:GetAttribute(name)
@@ -76,60 +74,39 @@ local function inReach(plot: Plot, camera: Vector3?): boolean
 	if isOwn(plot) then
 		return true
 	end
-	local pen = WorldLayout.plot(plot.index).pen
+	local pen = plot.layout.pen
 	local reach = WorldConfig.PenViewDistance + if plot.view then WorldConfig.PenViewMargin else 0
 	return camera ~= nil and (camera - Vector3.new(pen.x, 0, pen.z)).Magnitude < reach
 end
 
-local function drawingKey(part: BasePart): string
-	local size = part:GetAttribute(CreatureView.SizeAttribute)
-	return `{part:GetAttribute("Species")}|{part:GetAttribute("Mutation")}|{size}`
+-- Whether the beasts of `plot` stroll: with less detail, only those of the own pen (decision D98).
+local function strolls(plot: Plot): boolean
+	return detail == "High" or isOwn(plot)
 end
 
--- A drawing of the beast `part` stands for, from the spares or new.
-local function takeDrawing(part: BasePart): Model
-	local spares = spareDrawings[drawingKey(part)]
-	local spare = if spares then table.remove(spares) else nil
-	if spare then
-		return spare
+-- How long the beasts of `plot` go without moving, by how far its pen is from the camera: nothing
+-- when it is close.
+local function waitOf(plot: Plot, camera: Vector3?): number
+	if camera == nil then
+		return 0
 	end
-	local species, mutation = part:GetAttribute("Species"), part:GetAttribute("Mutation")
-	local size = part:GetAttribute(CreatureView.SizeAttribute)
-	return ctx.BeastView.buildDrawing({
-		name = "PenBeast",
-		species = if type(species) == "string" then species else nil,
-		mutation = if type(mutation) == "string" then mutation else nil,
-		size = if type(size) == "string" then size else nil,
-	})
+	local layout = plot.layout
+	local off = Vector3.new(
+		math.max(0, math.abs(camera.X - layout.pen.x) - layout.penSize.x / 2),
+		camera.Y,
+		math.max(0, math.abs(camera.Z - layout.pen.z) - layout.penSize.z / 2)
+	)
+	local studs = off.Magnitude
+	if studs <= PenWalk.CloseStuds then
+		return 0
+	end
+	return if studs <= PenWalk.NearStuds then PenWalk.NearSeconds else BeastLook.ViewCheckSeconds
 end
 
-local function spareDrawing(part: BasePart, drawing: Model)
-	drawing.Parent = nil
-	local key = drawingKey(part)
-	local spares = spareDrawings[key] or {}
-	spareDrawings[key] = spares
-	table.insert(spares, drawing)
-end
-
--- Draws the beasts whose stand-ins are on the plot now and spares the rest.
-local function drawBeasts(plot: Plot, view: Folder)
-	plot.dirty = false
-	local beasts = view:FindFirstChild("Beasts")
-	local stands = plot.model:FindFirstChild(BEASTS_FOLDER)
-	for part, drawing in plot.drawings do
-		if part.Parent == nil or part.Parent ~= stands then
-			plot.drawings[part] = nil
-			spareDrawing(part, drawing)
-		end
-	end
-	for _, part in if stands and beasts then stands:GetChildren() else {} do
-		if part:IsA("BasePart") and plot.drawings[part] == nil then
-			local drawing = takeDrawing(part)
-			drawing:PivotTo(part.CFrame)
-			drawing.Parent = beasts
-			plot.drawings[part] = drawing
-		end
-	end
+-- The clock the client shares with the server, or nil without one.
+local function sharedNow(): number?
+	local serverTime = ctx.deps.serverTime
+	return if serverTime then serverTime() else nil
 end
 
 -- The coins on the plot now, on the clock the client shares with the server.
@@ -141,32 +118,30 @@ local function coinsNow(model: Model): number
 	if value == nil or at == nil or rate == nil then
 		return 0
 	end
-	local serverTime = ctx.deps.serverTime
-	local now = if serverTime then serverTime() else at
-	return EconomyRules.accrued({ value = value, at = at, rate = rate }, now)
+	return EconomyRules.accrued({ value = value, at = at, rate = rate }, sharedNow() or at)
 end
 
-local function draw(plot: Plot, root: Folder): Folder
+local function draw(plot: Plot, root: Folder)
 	local view = Instance.new("Folder")
 	view.Name = `Plot{plot.index}`
 	local beasts = Instance.new("Folder")
 	beasts.Name = "Beasts"
 	beasts.Parent = view
-	local plate = WorldLayout.plot(plot.index).plate
-	local base =
-		CFrame.new(plate.center.x, 0, plate.center.z + plate.size.z / 2 + PILE_BEHIND_PLATE)
+	plot.herd = Herd.new(plot.index, beasts, ctx.BeastView)
+	local plate = plot.layout.plate
+	-- The heap stands behind the collect plate, beside the pen, and never reaches over either.
+	local base = CFrame.new(plate.center.x, 0, plate.center.z + plate.size.z / 2 + CoinPile.Reach)
 	plot.pile = CoinPile.new("Pile", base, view)
 	view.Parent = root
 	plot.view = view
 	plot.dirty = true
-	return view
 end
 
 local function drop(plot: Plot)
-	for part, drawing in plot.drawings do
-		spareDrawing(part, drawing)
+	if plot.herd then
+		Herd.release(plot.herd)
+		plot.herd = nil
 	end
-	table.clear(plot.drawings)
 	if plot.pile then
 		CoinPile.release(plot.pile)
 		plot.pile = nil
@@ -183,7 +158,7 @@ local function onCoins(plot: Plot)
 	local last = plot.lastValue
 	plot.lastValue = value
 	if value and last and value < last and isOwn(plot) then
-		PlateFlash.play(WorldLayout.plot(plot.index).plate)
+		PlateFlash.play(plot.layout.plate)
 	end
 end
 
@@ -204,8 +179,8 @@ local function track(instance: Instance)
 	local plot: Plot = {
 		model = instance,
 		index = index,
+		layout = WorldLayout.plot(index),
 		trove = Trove.new(),
-		drawings = {},
 		dirty = true,
 		lastValue = numberAttribute(instance, "CoinsValue"),
 	}
@@ -229,15 +204,29 @@ local function untrack(instance: Instance)
 	end
 end
 
+-- Draws the beasts whose stand-ins are on the plot now.
+local function drawBeasts(plot: Plot, herd: Herd.Herd)
+	plot.dirty = false
+	local stands = plot.model:FindFirstChild(BEASTS_FOLDER)
+	Herd.match(
+		herd,
+		if stands then stands:GetChildren() else {},
+		if strolls(plot) then sharedNow() else nil
+	)
+end
+
 -- Draws what is in reach and drops what is not, a few times per second.
-local function check(root: Folder)
-	local cameraPosition = ctx.deps.cameraPosition
-	local camera = if cameraPosition then cameraPosition() else nil
+local function check(root: Folder, camera: Vector3?)
 	for _, plot in plots do
 		if inReach(plot, camera) then
-			local view = plot.view or draw(plot, root)
-			if plot.dirty then
-				drawBeasts(plot, view)
+			if plot.view == nil then
+				draw(plot, root)
+			end
+			if plot.herd then
+				Herd.refresh(plot.herd)
+				if plot.dirty then
+					drawBeasts(plot, plot.herd)
+				end
 			end
 			CoinPile.set(
 				assert(plot.pile, "PenView: a drawn plot has a pile"),
@@ -249,17 +238,23 @@ local function check(root: Folder)
 	end
 end
 
--- The one loop of the module: what is in reach a few times per second, the heaps and the flash
--- every frame.
+-- The one loop of the module: what is in reach a few times per second, the herds, the heaps and the
+-- flash every frame.
 local function step(seconds: number)
 	debug.profilebegin("PenView")
 	sinceCheck += seconds
-	local root = folder
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local root, now = folder, sharedNow()
 	if root and sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
-		check(root)
+		check(root, camera)
 	end
 	for _, plot in plots do
+		if plot.herd and now then
+			local pace = { walks = strolls(plot), wait = waitOf(plot, camera) }
+			Herd.step(plot.herd, seconds, now, pace)
+		end
 		if plot.pile then
 			CoinPile.step(plot.pile, seconds)
 		end
@@ -294,9 +289,10 @@ function PenView.start()
 	end
 end
 
--- How much of the pens shows from now on (decision D98): kept, and nothing else until R001-T112.
-function PenView.setDetail(detail: Creature.Detail)
-	_detail = detail
+-- How much of the pens shows from now on (decision D98): with `Low`, the beasts of the other pens
+-- stand still, also in those drawn later.
+function PenView.setDetail(wanted: Creature.Detail)
+	detail = wanted
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

@@ -1,6 +1,7 @@
 --!strict
 -- Tests for where a cart that is out appears: clear of everything solid the map builds, from any
 -- point of any plot, with any cart (R001-T070). The map is the real one, asked by the engine.
+local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -163,5 +164,37 @@ describe("Carts taken out and parked", function()
 		h.clock:advance(2)
 		assert(ServerHarness.act(h, session, "CartTakeOut", {}).ok, "expected it out")
 		expect(hits(body)).toEqual({})
+	end)
+end)
+
+describe("Carts and what stands on a plot", function()
+	it("goes through all of it, so nothing on the way home holds its owner", function()
+		local map = assert(h.root:FindFirstChild("World"), "expected the map")
+		local held = {}
+		for index = 1, Config.PlotCount do
+			local plot = assert(map:FindFirstChild(`Plot{index}`), "expected the plot")
+			for _, part in plot:GetDescendants() do
+				if not (part:IsA("BasePart") and part.CanCollide) or part.Name == "Ground" then
+					continue
+				end
+				local group = CartsConfig.CollisionGroup
+				if PhysicsService:CollisionGroupsAreCollidable(part.CollisionGroup, group) then
+					table.insert(held, `plot {index}: {part.Name}`)
+				end
+			end
+		end
+
+		expect(held).toEqual({})
+	end)
+
+	it("keeps the treadmill solid for its runner and the sign for nobody", function()
+		local map = assert(h.root:FindFirstChild("World"), "expected the map")
+		local plot = assert(map:FindFirstChild("Plot1"), "expected the plot")
+		local belt = assert(plot:FindFirstChild("Belt", true), "expected the belt") :: BasePart
+		local sign = assert(plot:FindFirstChild("Sign"), "expected the sign") :: BasePart
+		local onBelt =
+			PhysicsService:CollisionGroupsAreCollidable(belt.CollisionGroup, "Characters")
+
+		expect({ belt.CanCollide, onBelt, sign.CanCollide }).toEqual({ true, true, false })
 	end)
 end)

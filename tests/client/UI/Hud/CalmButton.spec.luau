@@ -151,3 +151,23 @@ describe("CalmButton and an awake beast", function()
 		expect(button().Selectable).toBe(true)
 	end)
 end)
+
+describe("CalmButton in the escape window", function()
+	it("offers nothing while the window is open, when the server takes no Calm", function()
+		local Motion = require(UI.Motion)
+		local awake = { id = "beast-2", species = "meadow_rare", value = 0, at = 1000, rate = 0 }
+		local resting = Motion.activeCount()
+		pushState({ trip = { awake }, calmCharges = 2 })
+		expect(select(2, looks())).toEqual(THEMES.red.Outline)
+
+		pushState({ escape = { openedAt = 1000, endsAt = 1005, requested = false } })
+
+		expect(button().Selectable).toBe(false)
+		expect(Motion.activeCount()).toBe(resting)
+
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = {}, cleared = { "escape" } })
+
+		expect(button().Selectable).toBe(true)
+	end)
+end)
