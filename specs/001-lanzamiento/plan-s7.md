@@ -1909,3 +1909,4 @@ sprint 5.
 | Color del suelo de las parcelas y recinto más grande para 30 bestias. Si el mapa nuevo pone rótulos en la entrega o la placa, quitar los de `UI/World/PlotLabels` (R001-T116) | R003, sesión del mapa |
 | En tableta, tres avisos seguidos con dos bestias rozan el pelo del personaje; según la cámara, la flecha aún puede quedar tras las barras (R001-T116) | R001-T097 |
 | Con dedo, mando y red lenta: aviso del primer carro, `No room left!`, `Close the chat…`, punto rojo de `Index` y botones del carro a los 8 s (R001-T116) | R001-T097 |
+| Con red lenta y pérdida de paquetes: `Calm` con bestia, pasar de mando a teclado, y que `Sprint` no se quede puesto si se pierde su `Released` (`Controllers/Input/init.luau:108-112`; si pasa, cerrar la acción cuyo `GetState()` sea falso) (revisión de R001-T092) | R001-T097 |
