@@ -1,0 +1,120 @@
+--!strict
+-- Tests for what Capture says besides its button: every press it cannot serve gets an answer, of the
+-- beast that was pressed, and the ring around the button fills over the hold.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local FULL = "No room left! Take them home first."
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+-- What the player was told.
+local told: { string }
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	told = {}
+	jest.spyOn(require(UI.Primitives.Toast), "show").mockImplementation(function(text: string)
+		table.insert(told, text)
+	end)
+	screen = require(UI.Hud.CaptureButton).build(stage, ctx)
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- A sleeping beast of `species` in reach, `studs` away.
+local function sleeper(species: string, studs: number): Model
+	local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(studs, 0, 0))
+	model:SetAttribute("Species", species)
+	ClientHarness.check(harness)
+	return model
+end
+
+describe("Capture refusals", function()
+	it("says somebody else got a sleeping beast first", function()
+		sleeper("meadow_common", 3)
+		harness.answers.CaptureStart = function()
+			return { ok = false, code = "not_available" }
+		end
+
+		ctx.Carry.beginCapture()
+
+		expect(told).toEqual({ "Someone else caught it!" })
+	end)
+
+	it("answers a press with the arms full, and with the cart full", function()
+		sleeper("meadow_common", 3)
+		ClientHarness.setCargo(harness, { "beast-1" })
+		ctx.Carry.beginCapture()
+		expect(told).toEqual({ FULL })
+
+		Steps.push(harness, Steps.trip(6))
+		ClientHarness.setCargo(harness, { "b1", "b2", "b3", "b4", "b5", "b6" })
+		ctx.Carry.beginCapture()
+
+		expect(told).toEqual({ FULL, FULL })
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+	end)
+
+	it("names the biome of the beast that was pressed, not of the nearest one", function()
+		sleeper("swamp_common", 4)
+		harness.answers.CaptureStart = function()
+			-- Another beast gets nearer while the answer is on its way.
+			local nearer = ClientHarness.beast(harness, "Sleeping", Vector3.new(1, 0, 0))
+			nearer:SetAttribute("Species", "canyon_common")
+			return { ok = false, code = "locked" }
+		end
+
+		ctx.Carry.beginCapture()
+
+		expect(told).toEqual({ "Unlock Swamp first!" })
+	end)
+end)
+
+describe("Capture ring", function()
+	it("fills around the button over the hold and goes away with it", function()
+		sleeper("meadow_common", 3)
+		local ring = screen.instance:FindFirstChild("CaptureRing", true)
+		assert(ring and ring:IsA("GuiObject") and ring.Parent, "expected the ring")
+		local button = ring.Parent :: GuiObject
+		local gradient = ring:FindFirstChildWhichIsA("UIGradient", true)
+		assert(gradient, "expected what fills the ring")
+		expect(button:IsA("GuiButton")).toBe(true)
+		expect(ring.Visible).toBe(false)
+
+		ctx.Carry.beginCapture()
+		ClientHarness.advance(harness, TripConfig.CaptureHoldSeconds / 4)
+		expect(ring.Visible).toBe(true)
+		expect(ring.AbsoluteSize.X).toBeGreaterThan(button.AbsoluteSize.X)
+		local early = gradient.Offset.X
+		ClientHarness.advance(harness, TripConfig.CaptureHoldSeconds / 2)
+		expect(gradient.Offset.X).toBeGreaterThan(early)
+
+		ctx.Carry.endCapture()
+		expect(ring.Visible).toBe(false)
+	end)
+end)

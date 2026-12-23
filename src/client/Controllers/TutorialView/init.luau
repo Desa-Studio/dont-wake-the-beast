@@ -3,7 +3,8 @@
 -- the player, with a trail on the ground that leads there (decision D90). The server says the goal
 -- and the place; this checks their shape and draws them, on this client alone. A new target moves
 -- the arrow, which glides there. A player sent for another Rare without a Calm left is led home to
--- refill it first: the way there and back is what the server's goal does not know.
+-- refill it first: the way there and back is what the server's goal does not know. While the player
+-- trains there is no arrow: it would hang over the camera, and they are where they have to be.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -60,6 +61,8 @@ local trail: Trail.Handle? = nil
 local target: Vector3? = nil
 local at: Vector3? = nil
 local drop = 0
+-- How many times as big the arrow may get.
+local most = ARROW.Most
 -- How far the bob of the arrow has gone, in radians.
 local bob = 0
 
@@ -110,15 +113,20 @@ end
 -- Works out again where the arrow goes and tells the listeners.
 local function refresh()
 	refilling = needsCalm()
-	local lift = if current
-			and BEASTS[current.goal]
-			and not refilling
-		then ARROW.BeastLift
-		else ARROW.Lift
+	local lift = ARROW.Lift
+	most = ARROW.Most
+	if #ctx.TripControls.cargo() > 0 then
+		lift, most = ARROW.CargoLift, ARROW.CargoMost
+	elseif current and BEASTS[current.goal] and not refilling then
+		lift = ARROW.BeastLift
+	end
 	local place: WorldLayout.Point? = if current then current.at else nil
 	if refilling then
 		local plot = OwnPlot.layout(ctx)
 		place = if plot then plot.delivery.center else place
+	end
+	if ctx.ProgressControls.training() then
+		place = nil
 	end
 	target = if place then Vector3.new(place.x, lift, place.z) else nil
 	changed:Fire(current)
@@ -135,6 +143,13 @@ local function onState(value: unknown)
 	end
 	current = read
 	refresh()
+end
+
+-- The player got on or off the treadmill, or took or left a beast: the arrow goes away or lower.
+local function onDoing()
+	if current then
+		refresh()
+	end
 end
 
 -- The Calm or the plot changed: only a player sent for a Rare may have to go somewhere else.
@@ -156,7 +171,7 @@ local function stepArrow(drawn: Arrow.Handle, goal: Vector3, seconds: number)
 	bob = (bob + ARROW.BobSpeed * seconds) % (2 * math.pi)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = (if cameraPosition then cameraPosition() else nil) or place + Vector3.zAxis
-	local scale = math.clamp((camera - place).Magnitude / ARROW.FullSize, 1, ARROW.Most)
+	local scale = math.clamp((camera - place).Magnitude / ARROW.FullSize, 1, most)
 	local rise = Vector3.new(0, drop + ARROW.Bob * (1 + math.sin(bob)), 0)
 	drawn.place(place + rise, camera, scale)
 end
@@ -205,6 +220,8 @@ function TutorialView.start()
 	local state = ctx.ClientState
 	connections:Connect(state.changed(STATE), onState)
 	connections:Connect(ctx.TripControls.CalmChargesChanged, onHome)
+	connections:Connect(ctx.TripControls.CargoChanged, onDoing)
+	connections:Connect(ctx.ProgressControls.TrainingChanged, onDoing)
 	connections:Connect(state.changed("plot"), onHome)
 	onState(state.get(STATE))
 end

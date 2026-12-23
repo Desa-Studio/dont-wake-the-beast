@@ -68,6 +68,8 @@ del 2026-12-11.
   y la marca de peso que cuenta la carga.
 - **D121** sale de R001-T092 (2026-12-23), provisional: cómo entra y sale el foco, y una tecla de menú también en el
   teclado. Precisa D103.
+- **D127** sale de R001-T116 (2026-12-23), provisional: qué manda en la pantalla cuando varias cosas quieren el mismo sitio, y
+  qué se avisa. Precisa D89 y D106.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2017,3 +2019,27 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T092. Precisa D103.
 - **Regla:** el candado de `Capture` pasa a la esquina derecha: la izquierda es de la pista.
 - **Coste si es un error:** la tecla, una línea de `Config/Input`; la caminadora, `followKey` en `TreadmillPrompt`; el foco,
   `UI/Focus` y `Motion/Windows`. Ningún dato guardado.
+
+## D127 · Las barras mandan; lo demás se aparta o espera
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T116. Precisa D89 (la oferta de `Second Chance`) y D106.
+
+- **Regla:** arriba en el centro mandan las barras `Sleep` y la de la jaula. Los avisos salen debajo de todo lo que cuelga de ahí,
+  no encima. En un teléfono caben menos: con seis bestias solo queda el último aviso.
+- **Motivo:** tres avisos tapaban las barras, el carro roto y su cuenta atrás, que es justo lo que el jugador tiene que mirar.
+- **Regla:** en un teléfono, la oferta de `Second Chance` va abajo en el centro, entre los dos pulgares. En tableta y PC sigue arriba,
+  debajo de las barras. La frase del tutorial y el aviso de `Legendary` ya se apartan mientras está abierta.
+- **Motivo:** con seis bestias, arriba no queda sitio: tapaba barras o caía sobre el personaje.
+- **Regla:** el aviso de `Legendary` solo sale si la bestia aparece mientras el jugador ya está dentro, y se quita mientras haya un panel
+  abierto. Vuelve al cerrarlo si aún no han pasado sus segundos.
+- **Motivo:** a quien entraba le decía que «apareció» una que llevaba minutos, y tapaba el borde del panel. El de biomas ya la
+  enseña con su sitio.
+- **Regla:** lo que flota en el mundo (las marcas de peso y los rótulos de la parcela) no se enseña si queda debajo de un botón, un
+  contador o una barra.
+- **Regla:** dos avisos iguales son uno, que empieza de nuevo su tiempo.
+- **Regla:** si el servidor no contesta a una acción del carro en 8 s, los botones vuelven, y una respuesta que llegue después no
+  dice nada.
+- **Motivo:** sin tope, un mensaje perdido dejaba el carro bloqueado hasta salir del juego. El servidor sigue decidiendo: repetir la
+  petición no cobra ni repara dos veces, porque la segunda se mira contra el estado que dejó la primera.
+- **Coste si es un error:** cada regla está en un sitio: `TopToasts`, `SecondChanceButton`, `Announcement`, `HudPieces`, `Toast` y
+  `CartControls`. Ningún dato guardado ni nada del servidor.

@@ -19,6 +19,7 @@ local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
+local HudPieces = require(script.Parent.Parent.Hud.HudPieces)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
@@ -126,19 +127,26 @@ local function markedOf(ctx: ClientContext, haul: HaulRules.Haul): { Marked }
 	return marked
 end
 
--- Those of `marked` whose marks, at `factor` times their size, show whole: in front of the camera and
--- clear of every nearer one.
-local function clearOf(ctx: ClientContext, marked: { Marked }, factor: number): { Marked }
+-- Those of `marked` whose marks, at `factor` times their size, show whole: in front of the camera,
+-- clear of every nearer one and not under a button, a bar or a counter of `hud`.
+local function clearOf(
+	ctx: ClientContext,
+	marked: { Marked },
+	factor: number,
+	hud: Instance
+): { Marked }
 	local toScreen = ctx.deps.toScreen
-	if toScreen == nil then
+	if toScreen == nil or #marked == 0 then
 		return marked
 	end
-	local room = MARK.Size * factor + Vector2.one * MARK.Gap
+	local size = MARK.Size * factor
+	local room = size + Vector2.one * MARK.Gap
+	local pieces = HudPieces.places(hud)
 	local shown: { Marked }, places: { Vector2 } = {}, {}
 	for _, one in marked do
 		local lift = Vector3.new(0, WeightMark.liftOf(one.beast), 0)
 		local at = toScreen(one.beast.position + lift)
-		local isClear = at ~= nil
+		local isClear = at ~= nil and not HudPieces.covers(pieces, at, size)
 		for _, place in places do
 			local off = if at then (at - place):Abs() else Vector2.zero
 			isClear = isClear and (off.X >= room.X or off.Y >= room.Y)
@@ -203,7 +211,7 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
 		local haul = haulOf(ctx)
 		local marked = if haul then markedOf(ctx, haul) else {}
-		showAll(marks, clearOf(ctx, marked, factor), factor)
+		showAll(marks, clearOf(ctx, marked, factor, parent), factor)
 	end
 	local frame = ctx.deps.frame
 	if frame and ctx.deps.guiRoot then

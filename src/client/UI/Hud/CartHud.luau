@@ -3,7 +3,8 @@
 -- under the Sleep bars, on the clock shared with the server, and turns to danger when little is
 -- left. Broken, a bar fills in its place until the cart is back. At home, a button under that of the
 -- shop, away from the thumb that moves the player, takes the cart out, parks it or repairs it for
--- coins; on a phone, a tile. Without a cart it shows nothing.
+-- coins, which only saves the wait: the bar says it is free. On a phone, a tile. Without a cart it shows
+-- nothing; the first one a player gets is said in a toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -38,8 +39,6 @@ local ICON = "Cart"
 -- A hammer, so that on a phone the price alone says what it is for.
 local REPAIR_ICON = "InstantRepair"
 local REPAIR = "RepairButton"
-local BROKE_TEXT = "Your cart broke!"
-local HOME_TEXT = "Go home to fix it"
 local TEXTS = Copy.Hud.Cart
 local PLACE = Theme.Cart
 local SLEEP = Theme.Sizes.SleepBar
@@ -126,7 +125,7 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 	local cage = buildRow(root, "CageRow", trove)
 	local countdown = buildRow(root, "Countdown", trove)
 	local home = buildRow(root, "Broken", trove)
-	home.bar.setText(HOME_TEXT)
+	home.bar.setText(TEXTS.Home)
 	home.bar.setValue(0)
 	local slot, pulse, holder, pop = buildSlot(ChatRoom.holder(root, trove))
 	local cart = buildButton(holder, "CartButton", trove, function()
@@ -171,14 +170,18 @@ local function showBars(view: View, cart: CartView?, cage: number, now: number)
 		local share = cage / cart.cageMax
 		view.cage.bar.setValue(share)
 		view.cage.bar.setText(
-			`Cage {Format.thousands(math.ceil(cage))}/{Format.thousands(cart.cageMax)}`
+			string.format(
+				TEXTS.Cage,
+				Format.thousands(math.ceil(cage)),
+				Format.thousands(cart.cageMax)
+			)
 		)
 		view.cage.bar.setTone(if share < PLACE.Danger then "danger" else "calm")
 	end
 	if repairAt then
 		local left = math.max(0, repairAt - now)
 		view.countdown.bar.setValue(1 - left / Carts.RespawnSeconds)
-		view.countdown.bar.setText(`Back in {math.ceil(left)}s`)
+		view.countdown.bar.setText(string.format(TEXTS.Back, math.ceil(left)))
 	end
 end
 
@@ -202,7 +205,7 @@ local function writeButtons(view: View, cart: CartView, compact: boolean)
 	local offer = if cart.mode == "out" then TEXTS.Park else TEXTS.Take
 	view.cart.setText(if compact then offer.Tile else offer.Button)
 	local price = Format.thousands(priceOf(cart))
-	view.repair.setText(if compact then price else `Repair ({price})`)
+	view.repair.setText(if compact then price else string.format(TEXTS.Repair, price))
 end
 
 -- Puts the buttons in their place of `layer`.
@@ -258,9 +261,21 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 
 	local mode = if cart then cart.mode else nil
 	if mode == "broken" and view.mode ~= "broken" then
-		Toast.show(BROKE_TEXT, "bad")
+		Toast.show(TEXTS.Broke, "bad")
 	end
 	view.mode = mode
+end
+
+-- Tells the player what the cart is for when they get their first one: the server said before that they
+-- had none, so whoever joins with one hears nothing.
+local function followFirst(ctx: ClientContext, trove: Packages.Trove)
+	local had = ctx.ClientState.get("carts")
+	trove:Connect(ctx.ClientState.changed("carts"), function(count: unknown)
+		if had == 0 and type(count) == "number" and count > 0 then
+			Toast.show(TEXTS.New, "good")
+		end
+		had = count
+	end)
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -279,6 +294,7 @@ function CartHud.build(parent: Instance, ctx: ClientContext): ClientContext.Scre
 		look()
 	end)
 	trove:Connect(ctx.CartControls.Changed, look)
+	followFirst(ctx, trove)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
 	trove:Connect(ctx.EconomyControls.CoinsChanged, look)
 	trove:Connect(ctx.ClientState.changed("plot"), look)

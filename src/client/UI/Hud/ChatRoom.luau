@@ -67,6 +67,11 @@ local function fold(away: boolean)
 	end
 end
 
+-- Whether what is at the left edge is away, with the chat in its place.
+function ChatRoom.isFolded(): boolean
+	return folded
+end
+
 -- Whether the player touches the screen: the chat goes at the top then.
 local function isTouched(ctx: ClientContext): boolean
 	local preferredInput = ctx.deps.preferredInput

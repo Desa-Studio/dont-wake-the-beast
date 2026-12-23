@@ -1,7 +1,7 @@
 --!strict
 -- CameraShake: shakes the local camera through the CameraOffset of the local Humanoid, fading out.
 -- The offset belongs to the Humanoid it was given to: it goes back to zero when the shake ends and
--- when the character changes in the middle of it.
+-- when the character changes in the middle of it. A weak shake never cuts a stronger one short.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
@@ -22,14 +22,18 @@ local function stop()
 	end
 end
 
--- Shakes the camera of `humanoid`: as a bump of the way does, or `strength` times that.
+-- Shakes the camera of `humanoid`: as a bump of the way does, or `strength` times that. One weaker than
+-- what is left of the shake in course changes nothing.
 function CameraShake.start(humanoid: Humanoid?, strength: EffectLooks.Shake?)
+	local wide = BeastLook.ShakeStuds * if strength then strength.Studs else 1
 	if humanoid ~= shaken then
 		stop()
+	elseif humanoid and wide < studs * left / total then
+		return
 	end
 	shaken = humanoid
 	total = BeastLook.ShakeSeconds * if strength then strength.Seconds else 1
-	studs = BeastLook.ShakeStuds * if strength then strength.Studs else 1
+	studs = wide
 	left = total
 end
 

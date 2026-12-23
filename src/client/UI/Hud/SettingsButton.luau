@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
@@ -37,6 +38,7 @@ function SettingsButton.build(
 	Layers.own(trove, button)
 	button.instance.Name = "OpenSettings"
 	button.setTile(true, PLACE.Settings)
+	Layers.own(trove, KeyHint.new(button.instance, ctx, PANEL))
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		root.Visible = not compact
 		ShopButton.under(root, parent, PLACE.SettingsRow, PLACE.Settings.Size)

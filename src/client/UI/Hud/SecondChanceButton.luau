@@ -1,14 +1,15 @@
 --!strict
 -- SecondChanceButton: offers to save the beast that woke up while the escape window is open (decision
 -- D89): what it is for with the time left, the button that asks for it with its price, and one as
--- tall that closes it. It springs in at the top center, away from the thumbs, and leaves with the
--- window; a panel that is open closes for it, once. The SaveBeast action of Input presses it too. Once
+-- tall that closes it. It springs in at the top center or, on a phone, at the bottom one, away from the
+-- thumbs and from the Sleep bars, and leaves with the window; a panel that is open closes for it, once. The SaveBeast action of Input presses it too. Once
 -- asked it waits, still and without a clock. A refusal lets it be pressed again; ShopPanel says why,
 -- as for everything the shop refuses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -27,12 +28,10 @@ type ClientContext = ClientContext.ClientContext
 local NAME = "SecondChanceButton"
 local KEY: Shop.ProductKey = "SecondChance"
 local ACTION: ClientContext.GameAction = "SaveBeast"
-local TITLE = "Save your beast!"
-local TEXT = "Second Chance"
-local WAITING = "Waiting…"
+local TEXTS = Copy.Hud.Chance
 -- Purple is Robux; yellow, a trial server where nothing is paid.
 local THEME, TEST_THEME = "robux", "yellow"
-local CLOSE_TEXT, CLOSE_THEME = "X", "close"
+local CLOSE_THEME = "close"
 local STYLE: Theme.ButtonStyle = "Chunky"
 local PLACE = Theme.Guide.Chance
 local COLORS = Theme.Colors
@@ -41,6 +40,8 @@ local TIMING = Theme.Motion
 -- What the screen changes after it is built, and what it remembers between changes.
 type View = {
 	root: Frame,
+	-- Draws the offer so many times as big.
+	grow: (times: number) -> (),
 	pop: UIScale,
 	popIn: Tween,
 	popOut: Tween,
@@ -64,7 +65,7 @@ local SecondChanceButton = {}
 local function buildBacking(holder: Frame)
 	local backing = Layers.frame("Backing", holder)
 	backing.BackgroundTransparency = PLACE.Fade
-	backing.BackgroundColor3 = COLORS.Body
+	backing.BackgroundColor3 = PLACE.Glass
 	backing.Position = UDim2.fromOffset(-PLACE.Backing, -PLACE.Backing)
 	backing.Size = UDim2.new(1, 2 * PLACE.Backing, 1, 2 * PLACE.Backing)
 	backing.ZIndex = 0
@@ -97,7 +98,7 @@ local function buildButtons(
 	row.Size = UDim2.new(1, 0, 0, PLACE.Row)
 	local close = Button.new(
 		row,
-		{ text = CLOSE_TEXT, theme = CLOSE_THEME, style = STYLE, onActivated = onClose }
+		{ text = TEXTS.Close, theme = CLOSE_THEME, style = STYLE, onActivated = onClose }
 	)
 	Layers.own(trove, close)
 	close.instance.Name = "NoThanks"
@@ -107,20 +108,28 @@ local function buildButtons(
 	local slot = Layers.frame("Buy", row)
 	slot.Size = UDim2.new(1, -PLACE.Row - PLACE.Gap, 1, 0)
 	local pulsing, pulse = scaled("Pulse", slot)
-	local buy =
-		Button.new(pulsing, { text = TEXT, theme = THEME, style = STYLE, onActivated = onBuy })
+	local buy = Button.new(
+		pulsing,
+		{ text = TEXTS.Button, theme = THEME, style = STYLE, onActivated = onBuy }
+	)
 	Layers.own(trove, buy)
 	buy.instance.Name = "SaveBeast"
 	buy.instance.Size = UDim2.fromScale(1, 1)
 	return buy, pulse
 end
 
-local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()): View
+local function build(
+	layer: Instance,
+	trove: Packages.Trove,
+	onBuy: () -> (),
+	onClose: () -> ()
+): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.AnchorPoint = Vector2.new(0.5, 0)
 	root.ZIndex = PLACE.Order
 	root.Visible = false
-	local holder, pop = scaled("Pop", root)
+	local grower, grow = HudLayout.grower(root, layer)
+	local holder, pop = scaled("Pop", grower)
 	buildBacking(holder)
 	local bar = ProgressBar.new(holder, { tone = "calm" })
 	Layers.own(trove, bar)
@@ -128,6 +137,7 @@ local function build(trove: Packages.Trove, onBuy: () -> (), onClose: () -> ()):
 	local buy, pulse = buildButtons(holder, trove, onBuy, onClose)
 	return {
 		root = root,
+		grow = grow,
 		pop = pop,
 		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
 		popOut = trove:Add(
@@ -165,10 +175,12 @@ end
 -- own prompt before anything is paid.
 local function labelOf(ctx: ClientContext): string
 	if ctx.ShopControls.isTest(KEY) then
-		return `{TEXT} TEST`
+		return TEXTS.Test
 	end
 	local price = ctx.ShopControls.priceOf(KEY)
-	return if price then `{TEXT} {Theme.Shop.Robux} {Format.thousands(price)}` else TEXT
+	return if price
+		then string.format(TEXTS.Priced, Theme.Shop.Robux, Format.thousands(price))
+		else TEXTS.Button
 end
 
 -- Whether what the player asked for is on its way.
@@ -193,11 +205,11 @@ local function tick(view: View, ctx: ClientContext, window: Shop.EscapeView)
 	local left = timeLeft(ctx, window)
 	if left <= 0 or isWaiting(view, ctx, window) then
 		view.bar.setValue(if left <= 0 then 0 else 1)
-		view.bar.setText(TITLE)
+		view.bar.setText(TEXTS.Title)
 		return
 	end
 	view.bar.setValue(left / (window.endsAt - window.openedAt))
-	view.bar.setText(`{TITLE} {math.ceil(left)}`)
+	view.bar.setText(string.format(TEXTS.Left, math.ceil(left)))
 end
 
 -- Starts over for the window that opened at `openedAt`, if any: what the player pressed in the last
@@ -239,24 +251,32 @@ local function refresh(view: View, ctx: ClientContext)
 	local waiting = isWaiting(view, ctx, window)
 	view.over = timeLeft(ctx, window) <= 0
 	view.buy.setDisabled(waiting or view.over)
-	view.buy.setText(if waiting then WAITING else labelOf(ctx))
+	view.buy.setText(if waiting then TEXTS.Waiting else labelOf(ctx))
 	view.buy.setTheme(if ctx.ShopControls.isTest(KEY) then TEST_THEME else THEME)
 	Pulse.toggle(view, view.pulse, not (waiting or view.over))
 	tick(view, ctx, window)
 end
 
 -- Puts the offer under the Sleep bars of `layer` and, where that would take it past the middle, up
--- over the last of them: they stand still while the window is open. On a phone it always ends at the
--- middle, to leave room for a toast over it.
+-- over the last of them: they stand still while the window is open. On a phone it goes at the bottom,
+-- where the hint of the tutorial and the banner of a Legendary make room for it.
 local function arrange(view: View, ctx: ClientContext, layer: Instance, compact: boolean)
-	local height = HudLayout.sizeOf(layer).Y
-	local top = HudLayout.underCart(ctx, compact) + PLACE.Backing
-	if height > 0 then
-		local lowest = math.floor(height / 2) - PLACE.Size.Y - PLACE.Backing
-		top = if compact then lowest else math.min(top, lowest)
+	local times = HudLayout.growth(layer)
+	local size, backing = PLACE.Size * times, PLACE.Backing * times
+	view.grow(times)
+	view.root.Size = UDim2.fromOffset(ShopButton.widthBeside(layer, size.X), size.Y)
+	if compact then
+		view.root.AnchorPoint = Vector2.new(0.5, 1)
+		view.root.Position = UDim2.new(0.5, 0, 1, -PLACE.Bottom - backing)
+		return
 	end
+	local height = HudLayout.sizeOf(layer).Y
+	local top = HudLayout.underCart(ctx, compact) + backing
+	if height > 0 then
+		top = math.min(top, math.floor(height / 2 - size.Y - backing))
+	end
+	view.root.AnchorPoint = Vector2.new(0.5, 0)
 	view.root.Position = UDim2.new(0.5, 0, 0, top)
-	view.root.Size = UDim2.fromOffset(ShopButton.widthBeside(layer, PLACE.Size.X), PLACE.Size.Y)
 end
 
 -- Keeps `view` as the shop, the window and the time say.
@@ -310,7 +330,7 @@ function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientC
 			refresh(view, ctx)
 		end
 	end
-	view = build(trove, askOnce, function()
+	view = build(parent, trove, askOnce, function()
 		-- The finger that comes down first was going to the panel that just closed.
 		if nowOf(ctx) >= view.readyAt then
 			view.closed = true
