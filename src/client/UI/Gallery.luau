@@ -172,16 +172,30 @@ local function buildSections(body: Instance): ScrollingFrame
 	return sections
 end
 
--- Builds the gallery under `parent`: a small button at the top that opens a window with every
--- piece, which its close button closes. Closed by default, so it stays out of the way of play.
-function Gallery.build(parent: Instance, _ctx: ClientContext.ClientContext): ScreenHandle
-	local trove = Trove.new()
-	local root: Frame = trove:Add(Instance.new("Frame"))
+-- Puts every piece in its section.
+local function fill(sections: ScrollingFrame, trove: Trove)
+	buildButtons(sections, trove)
+	buildTexts(sections, trove)
+	buildSlots(sections, trove)
+	buildIcons(sections, trove)
+	buildToasts(sections, trove)
+end
+
+local function buildRoot(): Frame
+	local root = Instance.new("Frame")
 	root.Name = "Gallery"
 	-- Under every panel and toast of its layer: an open panel covers the launcher.
 	root.ZIndex = -1
 	root.BackgroundTransparency = 1
 	root.Size = UDim2.fromScale(1, 1)
+	return root
+end
+
+-- Builds the gallery under `parent`: a small button at the top that opens a window with every
+-- piece, which its close button closes. Closed by default, so it stays out of the way of play.
+function Gallery.build(parent: Instance, ctx: ClientContext.ClientContext): ScreenHandle
+	local trove = Trove.new()
+	local root = trove:Add(buildRoot())
 
 	-- The launcher hides while the window is open: drawn after it, it would sit on top of it.
 	local launcher: Button.Handle
@@ -195,12 +209,7 @@ function Gallery.build(parent: Instance, _ctx: ClientContext.ClientContext): Scr
 		end,
 	})
 	Layers.own(trove, window)
-	local sections = buildSections(window.body)
-	buildButtons(sections, trove)
-	buildTexts(sections, trove)
-	buildSlots(sections, trove)
-	buildIcons(sections, trove)
-	buildToasts(sections, trove)
+	fill(buildSections(window.body), trove)
 
 	launcher = button(root, trove, {
 		text = "Gallery",
@@ -214,6 +223,13 @@ function Gallery.build(parent: Instance, _ctx: ClientContext.ClientContext): Scr
 	launcher.instance.Name = "Launcher"
 	launcher.instance.Position = LAUNCHER_PLACE
 	launcher.instance.Size = LAUNCHER_SIZE
+	trove:Connect(ctx.Input.InterfaceBegan, function(action: ClientContext.InterfaceAction)
+		-- It is no panel, so nobody else closes it with the key that goes back.
+		if action == "Back" and not launcher.instance.Visible then
+			window.close()
+			launcher.instance.Visible = true
+		end
+	end)
 	root.Parent = parent
 
 	return table.freeze({

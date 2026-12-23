@@ -9,7 +9,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local Input = require(ReplicatedStorage.Shared.Config.Input)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -113,10 +112,6 @@ local function buildButtons(
 	Layers.own(trove, buy)
 	buy.instance.Name = "SaveBeast"
 	buy.instance.Size = UDim2.fromScale(1, 1)
-	local hint = KeyHint.new(pulsing, Input.SaveBeast)
-	Layers.own(trove, hint)
-	hint.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	hint.instance.Position = UDim2.fromOffset(PLACE.Key.X, PLACE.Key.Y)
 	return buy, pulse
 end
 
@@ -322,6 +317,10 @@ function SecondChanceButton.build(parent: Instance, ctx: ClientContext): ClientC
 			refresh(view, ctx)
 		end
 	end)
+	local hint = KeyHint.new(view.buy.instance, ctx, ACTION)
+	Layers.own(trove, hint)
+	hint.instance.AnchorPoint = Vector2.new(0.5, 0.5)
+	hint.instance.Position = UDim2.fromOffset(PLACE.Key.X, PLACE.Key.Y)
 	trove:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
 		-- Under a panel the player does not see what they would be asking for.
 		if action == ACTION and ctx.PanelControls.current() == nil then

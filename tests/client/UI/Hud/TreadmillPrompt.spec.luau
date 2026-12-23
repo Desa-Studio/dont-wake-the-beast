@@ -120,3 +120,38 @@ describe("TreadmillPrompt with a beast or a press", function()
 		expect(ClientHarness.sentNames(harness)).toEqual({ "TreadmillMount", "TreadmillDismount" })
 	end)
 end)
+
+describe("TreadmillPrompt without a finger", function()
+	it("trains and stops with the Capture key, which has nothing to capture there", function()
+		pushState({ plot = OWN_PLOT })
+		ctx.Input.ActionBegan:Fire("Capture")
+		standAt(OWN_PLOT, 0)
+		ctx.Input.ActionBegan:Fire("Capture")
+		ctx.Input.ActionBegan:Fire("Calm")
+		pushState({ training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 } })
+		ctx.Input.ActionBegan:Fire("Capture")
+
+		local mounts = {}
+		for _, name in ClientHarness.sentNames(harness) do
+			if string.find(name, "Treadmill") then
+				table.insert(mounts, name)
+			end
+		end
+		expect(mounts).toEqual({ "TreadmillMount", "TreadmillDismount" })
+		expect(screen.instance:FindFirstChild("KeyHint", true)).never.toBeNil()
+	end)
+
+	it("leaves the key to a beast in reach and to an open panel", function()
+		pushState({ plot = OWN_PLOT })
+		standAt(OWN_PLOT, 0)
+		ctx.PanelControls.open("Shop")
+		ctx.Input.ActionBegan:Fire("Capture")
+		ctx.PanelControls.close()
+		jest.spyOn(ctx.Carry, "canCapture").mockImplementation(function()
+			return true
+		end)
+		ctx.Input.ActionBegan:Fire("Capture")
+
+		expect(table.find(ClientHarness.sentNames(harness), "TreadmillMount")).toBeNil()
+	end)
+end)

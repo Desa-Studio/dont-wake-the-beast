@@ -33,16 +33,21 @@ local UPGRADES = "UpgradesButton"
 local BARRIER = "BarrierHint"
 local BANNER = "Announcement"
 
--- What the player reads for each goal, with the icon that goes with it.
-type Line = { read text: string, read icon: string }
+-- What the player reads for each goal, with the icon that goes with it. Where the text has a "%s" goes
+-- how the player asks for `action`: its key or, on touch, its button, which has the action's name.
+type Line = {
+	read text: string,
+	read icon: string,
+	read action: ClientContext.GameAction?,
+}
 
 local LINES: { [Tutorial.Goal]: Line } = {
-	capture = { text = "Hold Capture next to the sleeping beast!", icon = "Paw" },
+	capture = { text = "Hold %s next to the sleeping beast!", icon = "Paw", action = "Capture" },
 	deliver = { text = "Carry it home before it wakes up!", icon = "Sleep" },
 	collect = { text = "Step on the plate to grab your coins!", icon = "Coin" },
 	train = { text = "Hop on your treadmill to get faster!", icon = "Treadmill" },
 	rare = { text = "You're faster now! Go get a Snorehorn!", icon = "Speed" },
-	bring = { text = "Bar low? Stop and press Calm!", icon = "Calm" },
+	bring = { text = "Bar low? Stop and press %s!", icon = "Calm", action = "Calm" },
 	upgrade = { text = "Open Upgrades and buy one!", icon = "Upgrades" },
 }
 table.freeze(LINES)
@@ -163,14 +168,23 @@ local function buildRing(button: GuiObject, trove: Packages.Trove): Ring
 	return { frame = frame, scale = scale, stopPulse = nil }
 end
 
+-- What the player reads of `line` on the device in use.
+local function textOf(ctx: ClientContext, line: Line): string
+	if line.action == nil then
+		return line.text
+	end
+	local hint = ctx.Input.hintFor(line.action)
+	return string.format(line.text, if hint and hint.text then hint.text else line.action)
+end
+
 -- Shows `line`, popping in when it is another one, or hides the hint.
-local function show(view: View, line: Line?)
+local function show(view: View, ctx: ClientContext, line: Line?)
 	view.root.Visible = line ~= nil
 	if line == nil or line == view.line then
 		return
 	end
 	view.line = line
-	Layers.write(view.text, line.text)
+	Layers.write(view.text, textOf(ctx, line))
 	for name, icon in view.icons do
 		icon.Visible = name == line.icon
 	end
@@ -217,7 +231,7 @@ local function refresh(view: View, ctx: ClientContext, layer: Instance, ring: Ri
 	if step and not isCovered(view, ctx, layer) then
 		line = if ctx.TutorialView.isRefilling() then REFILL else LINES[step.goal]
 	end
-	show(view, line)
+	show(view, ctx, line)
 	if ring then
 		local rings = line == LINES.upgrade
 		ring.frame.Visible = rings
@@ -247,6 +261,11 @@ function TutorialHint.build(parent: Instance, ctx: ClientContext): ClientContext
 	end
 	HudLayout.follow(parent, trove, place)
 	trove:Connect(ctx.TutorialView.Changed, update)
+	trove:Connect(ctx.Input.DeviceChanged, function()
+		-- The same line reads another way.
+		view.line = nil
+		update()
+	end)
 	trove:Connect(ctx.PanelControls.Changed, update)
 	trove:Connect(ctx.ShopControls.EscapeChanged, update)
 	trove:Add(function()

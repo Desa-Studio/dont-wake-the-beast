@@ -32,8 +32,24 @@ return frozen({
 		Ready = 0.4,
 		Key = Vector2.new(8, -2),
 	}),
-	-- The key or the gamepad button of an action: a dark badge on a corner of the button it presses.
-	Key = frozen({ Size = 30, Corner = 8, Stroke = 2, Text = 18, TextStroke = 2, Face = DARK }),
+	-- The key or the gamepad button of an action: a small keycap on the top left corner of the button
+	-- it presses, `Outset` px out of it. The cap stands `Lip` px over its base and sinks when pressed;
+	-- a name longer than a letter widens it by `Letter` px each.
+	Key = frozen({
+		Size = 28,
+		Outset = 7,
+		Corner = 8,
+		Stroke = 2,
+		Lip = 3,
+		Letter = 8,
+		Text = 20,
+		TextStroke = 2,
+		Face = DARK,
+		Cap = ColorSequence.new(Color3.fromHex("6A7396"), Color3.fromHex("2B3048")),
+		Gloss = 0.72,
+		-- The seconds it takes to sink, there and back.
+		Dip = 0.07,
+	}),
 	-- The sentence of the tutorial: a pill with the icon of the goal as a tilted sticker. On a phone it
 	-- goes `Bottom` px off the bottom edge, between the thumbs, where the banner of a Legendary also
 	-- goes: at the top it would hide the arrow, which is at the height of the horizon.

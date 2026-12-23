@@ -77,11 +77,12 @@ function Probe.buttonText(root: Instance, name: string): string
 	return text.Text
 end
 
--- Whether the button named `name` under `root` can be pressed: a disabled one is not selectable.
+-- Whether the button named `name` under `root` can be pressed. One of a list takes the focus even when
+-- it is off, so `Selectable` does not tell.
 function Probe.isEnabled(root: Instance, name: string): boolean
 	local button = root:FindFirstChild(name, true)
 	assert(button and button:IsA("GuiButton"), `expected a button named {name}`)
-	return button.Selectable
+	return not require(UI.Motion.Buttons).isOff(button)
 end
 
 -- The visible texts of `column` drawn, whole or in part, above or below it: a text that is there

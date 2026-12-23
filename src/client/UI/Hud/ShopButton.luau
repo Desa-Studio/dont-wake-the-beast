@@ -9,6 +9,7 @@ local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
@@ -81,14 +82,18 @@ function ShopButton.under(piece: GuiObject, layer: Instance, row: number, wanted
 end
 
 -- How wide a piece at the top center of `layer` may be, up to `wanted`, to stay clear of the button
--- beside it: the one rule of what shares that place (the toasts, the Second Chance and the hints).
+-- beside it and of the one of the cart under it, which may be wider: the one rule of what shares that
+-- place (the toasts, the Second Chance and the hints).
 function ShopButton.widthBeside(layer: Instance, wanted: number): number
 	local width = HudLayout.sizeOf(layer).X
 	if width == 0 then
 		return wanted
 	end
-	local left, size = placeOf(layer, HudLayout.isCompact(layer))
-	return math.min(wanted, width - 2 * (left + size.X + PLACE.Clear))
+	local compact = HudLayout.isCompact(layer)
+	local left, size = placeOf(layer, compact)
+	local _, room = columnOf(layer, compact)
+	local widest = if compact then size.X else math.max(size.X, math.min(Theme.Cart.Button.X, room))
+	return math.min(wanted, width - 2 * (left + widest + PLACE.Clear))
 end
 
 -- Builds the screen under `parent`, the root of the HUD layer, and returns its handle.
@@ -112,6 +117,7 @@ function ShopButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	})
 	Layers.own(trove, button)
 	button.instance.Name = "OpenShop"
+	Layers.own(trove, KeyHint.new(button.instance, ctx, PANEL))
 
 	local pulse: Pulse.Holder = {}
 	local opened = false

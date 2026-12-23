@@ -2,14 +2,20 @@
 -- Input: turns touch, keyboard and gamepad into game actions. The engine's input actions of the
 -- game are the server's: it puts them under the Player, with their keys and gamepad buttons from
 -- Config/Input, and Server Authority reads input only from those (decision D61). Input follows
--- them from whenever they reach the client and adds the touch buttons the interface hands over.
+-- them from whenever they reach the client and adds the touch buttons the interface hands over. It
+-- also knows the device in use and tells the presses of the interface (decision D103).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Input)
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local InputTypes = require(ReplicatedStorage.Shared.Types.Input)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local InterfaceActions = require(script.InterfaceActions)
+local KeyNames = require(script.KeyNames)
+local Presses = require(script.Presses)
 
 type ClientContext = ClientContext.ClientContext
 type GameAction = ClientContext.GameAction
@@ -20,6 +26,8 @@ type Waiting = { button: GuiButton, scope: Packages.Trove }
 
 local actionBegan: Signal<GameAction> = Signal.new()
 local actionEnded: Signal<GameAction> = Signal.new()
+local interfaceBegan: Signal<InputTypes.InterfaceAction> = Signal.new()
+local deviceChanged: Signal<InputTypes.Device> = Signal.new()
 
 local Input = {}
 
@@ -29,17 +37,22 @@ Input.name = "Input"
 Input.ActionBegan = actionBegan
 -- Fires once when that action is released.
 Input.ActionEnded = actionEnded
+-- Fires once per press of an action of the interface.
+Input.InterfaceBegan = interfaceBegan
+-- Fires with the device the player changed to.
+Input.DeviceChanged = deviceChanged
 
 -- Under which instance the server puts the actions: the local Player in the game.
 local owner: Instance
+local deps: ClientContext.ClientDeps
+local device: InputTypes.Device = "Keyboard"
+-- The actions of the interface, once started and where there is a place for them.
+local interface: InterfaceActions.Handle? = nil
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local actions: { [GameAction]: InputAction } = {}
 local started = false
 local adopted = false
--- The actions that began and have not ended for the game. `release` ends one while a device may
--- still hold it, so the engine's own release that follows finds it ended and ends nothing.
-local held: { [GameAction]: boolean } = {}
 -- The touch buttons bindButton follows, by the action each presses.
 local followed: { [GuiButton]: { [GameAction]: boolean } } = {}
 -- The touch buttons waiting for their action to arrive, by action.
@@ -83,12 +96,12 @@ local function attach(name: GameAction, action: InputAction)
 	end
 	actions[name] = action
 	connections:Connect(action.Pressed, function()
-		held[name] = true
-		actionBegan:Fire(name)
+		if Presses.begin(name) then
+			actionBegan:Fire(name)
+		end
 	end)
 	connections:Connect(action.Released, function()
-		if held[name] then
-			held[name] = nil
+		if Presses.finish(name) then
 			actionEnded:Fire(name)
 		end
 	end)
@@ -125,7 +138,49 @@ end
 
 -- Stores dependencies and creates state. Must not yield.
 function Input.init(context: ClientContext)
-	owner = assert(context.deps.inputOwner, "Input: deps.inputOwner is missing")
+	deps = context.deps
+	owner = assert(deps.inputOwner, "Input: deps.inputOwner is missing")
+	device = KeyNames.deviceOf(deps)
+end
+
+-- Ends every action that began: whatever was held stays behind with the device, or with the window.
+local function releaseAll()
+	for _, name in Presses.all() do
+		Input.release(name)
+	end
+end
+
+-- Looks again at which device the player uses. Roblox may tell of a change that is none.
+local function lookAtDevice()
+	local now = KeyNames.deviceOf(deps)
+	if now ~= device then
+		device = now
+		releaseAll()
+		deviceChanged:Fire(now)
+	end
+end
+
+-- Warns, once, if the server's actions take longer than ArrivalSeconds: without them no key of the
+-- game does anything, and nothing else would say why.
+local function watchArrival()
+	local clock, frame = deps.clock, deps.frame
+	if adopted or not (clock and frame) then
+		return
+	end
+	local since = clock()
+	local watch = connections:Extend()
+	watch:Connect(frame, function()
+		local late = clock() - since >= Config.ArrivalSeconds
+		if late and not adopted then
+			Log.warn(
+				Input.name,
+				`no {Config.ContextName} from the server: no key of the game works`
+			)
+		end
+		if late or adopted then
+			connections:Remove(watch)
+		end
+	end)
 end
 
 -- Follows the server's actions under the owner, now or whenever they arrive; it never waits, so
@@ -139,6 +194,42 @@ function Input.start()
 	local present = owner:FindFirstChild(Config.ContextName)
 	if present then
 		adopt(present)
+	end
+	watchArrival()
+	if deps.interfaceOwner then
+		interface = InterfaceActions.new(deps.interfaceOwner, connections, function(action)
+			interfaceBegan:Fire(action)
+		end)
+	end
+	if deps.onPreferredInput then
+		local stop = deps.onPreferredInput(lookAtDevice)
+		connections:Add(function()
+			stop()
+		end)
+	end
+	if deps.onWindowBlur then
+		local stop = deps.onWindowBlur(releaseAll)
+		connections:Add(function()
+			stop()
+		end)
+	end
+	lookAtDevice()
+end
+
+-- The device the player uses now.
+function Input.device(): InputTypes.Device
+	return device
+end
+
+-- What to press for `action` on that device, or nil on touch or without a key.
+function Input.hintFor(action: GameAction | InputTypes.InterfaceAction): InputTypes.KeyHintView?
+	return KeyNames.viewOf(deps, device, action)
+end
+
+-- Says whether there is a `reason` to go back: without any, Back leaves its key and its button alone.
+function Input.setBack(reason: InputTypes.BackReason, on: boolean)
+	if interface then
+		interface.setBack(reason, on)
 	end
 end
 
@@ -187,11 +278,9 @@ end
 -- action again. Writing it from code instead (a Scriptable binding firing false) was seen in
 -- Studio to leave Capture pressed after the key went up (decision D61).
 function Input.release(action: GameAction)
-	if not held[action] then
-		return
+	if Presses.finish(action) then
+		actionEnded:Fire(action)
 	end
-	held[action] = nil
-	actionEnded:Fire(action)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
