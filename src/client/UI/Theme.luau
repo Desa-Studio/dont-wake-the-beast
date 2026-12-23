@@ -107,7 +107,7 @@ local BUTTONS: { [string]: ButtonShape } = {
 frozen(BUTTONS)
 
 local TEXT_SIZES: { [string]: TextSize } = {
-	small = frozen({ Height = 22, Size = 16, Stroke = 2 }),
+	small = frozen({ Height = 24, Size = 18, Stroke = 2.2 }),
 	body = frozen({ Height = 30, Size = 22, Stroke = 2.6 }),
 	title = frozen({ Height = 60, Size = 50, Stroke = 4 }),
 }
@@ -147,13 +147,14 @@ local Sizes = frozen({
 	ButtonText = frozen({ Start = 1.05, Height = 0.62, Padding = 9, DisabledFade = 0.45 }),
 	Text = TEXT_SIZES,
 	-- `Size` is the largest a window takes; `Margin` keeps it, and the sticker that overflows its
-	-- corner, inside a layer that is smaller.
+	-- corner, inside a layer that is smaller. On a big screen, where the layers stop growing at MaxScale,
+	-- a window goes on, up to `MaxGrowth` times, so that it is read from where a PC or a TV is watched.
 	Window = frozen({
 		Size = Vector2.new(640, 470),
 		Margin = 16,
 		Header = 78,
 		Corner = 4,
-		BodyFade = 0.5,
+		MaxGrowth = 2,
 	}),
 	WindowLine = frozen({ Stroke = 1.5, Fade = 0.62, Rise = 21 }),
 	WindowIcon = frozen({ Size = 96, Tilt = -10, Overflow = 14 }),

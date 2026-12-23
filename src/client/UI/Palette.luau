@@ -188,13 +188,16 @@ local Colors = frozen({
 	StrokeDark = hex(0x0C141A),
 	StrokeSlot = hex(0x0A0806),
 	StrokeTitle = hex(0x0A1628),
-	-- The body of a window is dark glass: the world shows through.
+	-- The body of a window: night blue that darkens downwards. Nothing shows through it, or the world and
+	-- the HUD would mix with what is written on it.
+	WindowBody = even(0x2F4870, 0x141F38),
+	-- The dark glass behind what floats over the world.
 	Body = hex(0x000000),
 	BodyStroke = hex(0x020403),
 	HeaderBase = hex(0x070505),
-	Slot = hex(0x141210),
+	Slot = hex(0x0C1424),
 	SlotStroke = hex(0x040302),
-	SlotLine = hex(0xEBE8E4),
+	SlotLine = hex(0xA9C8EE),
 	Selection = hex(0xB4FF19),
 	-- The recessed track of a progress bar.
 	Track = hex(0x0E161A),

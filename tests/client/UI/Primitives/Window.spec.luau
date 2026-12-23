@@ -141,7 +141,7 @@ describe("Window size", function()
 	end)
 
 	it("takes the size it is given, and the Theme's without one, where there is room", function()
-		local layer = holder(Vector2.new(3000, 2000))
+		local layer = holder(Theme.Sizes.Reference)
 
 		local plain = Window.new(layer, { title = "Pen", header = "blue" })
 		local wide =
@@ -150,6 +150,43 @@ describe("Window size", function()
 
 		expect(plain.instance.AbsoluteSize).toBe(Theme.Sizes.Window.Size)
 		expect(wide.instance.AbsoluteSize).toBe(Vector2.new(900, 500))
+	end)
+end)
+
+describe("Window on a big screen", function()
+	it("goes on growing where the layers stop, and follows the size of the screen", function()
+		-- What Roblox leaves of 1920 x 1080 under its bar.
+		local layer = holder(Vector2.new(1920, 1021))
+		local window = Window.new(layer, { title = "Pen", header = "blue" })
+		task.wait()
+
+		local share = window.instance.AbsoluteSize.Y * Theme.Sizes.MaxScale / 1021
+		expect(share).toBeCloseTo(Theme.Sizes.Window.Size.Y / Theme.Sizes.Reference.Y, 2)
+
+		layer.Size = UDim2.fromOffset(1050, 620)
+		task.wait()
+		task.wait()
+		expect(window.instance.AbsoluteSize).toBe(Theme.Sizes.Window.Size)
+	end)
+
+	it("stops growing at MaxGrowth and never shrinks", function()
+		expect(Window.growthFor(Vector2.new(20000, 20000))).toBe(Theme.Sizes.Window.MaxGrowth)
+		expect(Window.growthFor(Vector2.new(667, 316))).toBe(1)
+		expect(Window.growthFor(Vector2.zero)).toBe(1)
+	end)
+end)
+
+describe("Window body", function()
+	it("lets nothing show through and is not flat", function()
+		local window = newWindow()
+
+		local back = window.instance:FindFirstChild("BodyBack", true)
+		assert(back and back:IsA("Frame"), "expected the ground of the body")
+		expect(back.BackgroundTransparency).toBe(0)
+		expect(back:FindFirstChildOfClass("UIGradient")).toBeDefined()
+		expect(back:FindFirstChild("Studs")).toBeDefined()
+		-- A list in the body would lay out what is painted there as one more row.
+		expect(window.body:FindFirstChildWhichIsA("GuiObject")).toBeNil()
 	end)
 end)
 
