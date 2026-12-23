@@ -75,3 +75,5 @@ test("the project of the suite is the test project without the two Main", functi
 	end
 	expectEqual(flat(suite.tree, "", {}), flat(whole.tree, "", {}), "tree")
 end)
+
+return {}
