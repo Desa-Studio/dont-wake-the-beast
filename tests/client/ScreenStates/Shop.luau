@@ -72,26 +72,27 @@ local SHOP: { Steps.State } = {
 		seed = function() end,
 		panel = "Shop",
 		shows = { "Waiting" },
-		hides = { "BuyButton", "SpeedX2Row" },
+		hides = { "BuyButton", "SpeedRow" },
 	},
 	{
 		name = "Shop.Soon",
 		seed = sells({}),
 		panel = "Shop",
-		shows = { "SpeedX2Row", "BuyButton" },
+		shows = { "SpeedRow", "BuyButton" },
 		hides = { "Waiting", "TestButton", "LockBadge" },
 	},
 	{
 		name = "Shop.Open",
 		seed = sells({ step = 1, passes = { "Vip" }, forSale = ALL }, Steps.trip(0)),
 		panel = "Shop",
-		shows = { "Current", "CheckBadge", "TestButton", "LockBadge" },
+		shows = { "SpeedRow", "CheckBadge", "TestButton" },
 	},
 	{
 		name = "Shop.Prices",
-		seed = priced({ step = 1, forSale = ALL }, 1299, Steps.trip(0)),
+		seed = priced({ step = 7, forSale = ALL }, 299, Steps.trip(0)),
 		panel = "Shop",
-		shows = { "BuyButton", "LockBadge", "CheckBadge" },
+		-- The longest texts of the row: from x128 to x256.
+		shows = { "BuyButton", "SpeedRow", Steps.text("Train x128 → x256, forever") },
 		hides = { "TestButton" },
 	},
 	{
@@ -104,7 +105,7 @@ local SHOP: { Steps.State } = {
 	{
 		name = "Shop.Confirming",
 		seed = priced({
-			step = 4,
+			step = 8,
 			forSale = ALL,
 			pending = { "DoubleCoins" },
 			unread = { "AutoCollect" },
@@ -115,13 +116,26 @@ local SHOP: { Steps.State } = {
 	{
 		name = "Shop.Rich",
 		seed = priced({
-			step = 4,
+			step = 8,
 			passes = Shop.PassKeys,
 			forSale = ALL,
 			secondChances = 12,
 		}, 12999, RICH),
 		panel = "Shop",
 		shows = { "CoinsLargeRow", "CheckBadge" },
+	},
+	{
+		-- A step that was paid before the one it needs.
+		name = "Shop.StepWaiting",
+		seed = function(harness: Harness)
+			priced({ forSale = ALL }, 5, Steps.trip(0))(harness)
+			ClientHarness.notice(
+				harness,
+				{ kind = "purchase", key = "SpeedX256", outcome = "waiting" }
+			)
+		end,
+		panel = "Shop",
+		shows = { "BuyButton", "Note", Steps.text("x256 is paid! Get this first.") },
 	},
 	{
 		name = "Shop.Opening",
@@ -135,7 +149,7 @@ local SHOP: { Steps.State } = {
 			require(Controllers.ShopControls).buy("SpeedX2")
 		end,
 		panel = "Shop",
-		shows = { "BuyButton", "SpeedX2Row", Steps.text(Copy.Panels.Shop.Opening) },
+		shows = { "BuyButton", "SpeedRow", Steps.text(Copy.Panels.Shop.Opening) },
 		hides = { "Toast" },
 	},
 	{

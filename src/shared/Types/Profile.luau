@@ -28,7 +28,7 @@ export type Profile = {
 	biomes: { string },
 	-- Whether the cart was left broken; a parked one is not saved (decision D79).
 	cartBroken: boolean,
-	-- The steps of the Speed ladder bought, from 0 to 4 (decision D92).
+	-- The steps of the Speed ladder bought, from 0 to 8 (decisions D92 and D139).
 	speedStep: number,
 	-- The Second Chances paid and not used yet, a whole number of 0 or more.
 	secondChances: number,

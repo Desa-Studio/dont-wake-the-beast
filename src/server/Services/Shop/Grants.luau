@@ -1,5 +1,6 @@
 --!strict
--- Grants: what each product gives (table of R001-T076; decisions D86, D88 and D105). `give` never
+-- Grants: what each product gives (table of R001-T076; decisions D86, D88, D105 and
+-- D139). `give` never
 -- yields and checks everything before its first write, so a grant that throws or answers nil
 -- changed nothing. It asks for no save: the receipt that called it notes its id in the same block
 -- and saves both together.
@@ -78,11 +79,14 @@ local function payUnused(session: Session, profile: Profile): (Outcome?, number?
 	return pay(session, coins, "coins")
 end
 
--- Step `step` of the Speed ladder: nil while the one before it is missing (E17), and the coins of
--- a pack for a step the player already has.
+-- Step `step` of the Speed ladder: nil while the one before it is missing (E17), and coins for a step
+-- the player already has: never those of a pack that costs more than the step.
 local function giveStep(session: Session, profile: Profile, step: number): (Outcome?, number?)
 	if step <= profile.speedStep then
 		local pack = ShopRules.packForOwnedStep(step)
+		if pack == nil then
+			return payUnused(session, profile)
+		end
 		local coins = ShopRules.packCoins(pack, ctx.Pen.rateOf(session), profile.rebirths)
 		return pay(session, coins, "coins")
 	elseif not ShopRules.canBuyStep(profile.speedStep, step) then

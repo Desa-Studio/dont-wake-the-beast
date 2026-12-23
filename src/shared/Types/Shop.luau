@@ -12,6 +12,10 @@ export type ProductKey =
 	| "SpeedX4"
 	| "SpeedX8"
 	| "SpeedX16"
+	| "SpeedX32"
+	| "SpeedX64"
+	| "SpeedX128"
+	| "SpeedX256"
 	| "CoinsSmall"
 	| "CoinsMedium"
 	| "CoinsLarge"
@@ -77,7 +81,7 @@ export type Marketplace = {
 export type ShopApi<S> = {
 	-- The steps of the Speed ladder bought; 0 without a profile.
 	read speedStep: (session: S) -> number,
-	-- 1, 2, 4, 8 or 16.
+	-- One of Config/Treadmill.Ladder, from 1 to 256.
 	read speedMultiplier: (session: S) -> number,
 	-- 1 without passes.
 	read coinsFactor: (session: S) -> number,
@@ -132,6 +136,10 @@ local ProductKeys: { ProductKey } = {
 	"SpeedX4",
 	"SpeedX8",
 	"SpeedX16",
+	"SpeedX32",
+	"SpeedX64",
+	"SpeedX128",
+	"SpeedX256",
 	"CoinsSmall",
 	"CoinsMedium",
 	"CoinsLarge",

@@ -32,7 +32,7 @@ local HUD: { Steps.State } = {
 		shows = { "SleepBar", "CageRow", "CartButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
-			Steps.push(harness, Steps.trip(6, { coins = 3200000, speed = 12500 }))
+			Steps.push(harness, Steps.trip(6, { coins = 3200000, speed = 608256000000 }))
 		end,
 	},
 	{

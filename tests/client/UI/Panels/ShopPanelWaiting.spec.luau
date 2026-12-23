@@ -108,7 +108,7 @@ describe("ShopPanel with a pass that was not read yet", function()
 			expect({ button(key) }).toEqual({ "Loading…", false } :: { unknown })
 			expect(Probe.shows(row(key), PRICE)).toBe(false)
 		end
-		expect({ button("SpeedX2") }).toEqual({ PRICE, true } :: { unknown })
+		expect({ button("Speed") }).toEqual({ PRICE, true } :: { unknown })
 
 		ShopSteps.push(harness, { forSale = onSale, passes = { "DoubleCoins" } })
 		expect((button("DoubleCoins"))).toBe("Active")
@@ -125,7 +125,7 @@ describe("ShopPanel with a price that does not come", function()
 			end
 			return 299
 		end
-		ShopSteps.push(harness, { step = 1, forSale = { "DoubleCoins", "SpeedX2" } })
+		ShopSteps.push(harness, { step = 8, forSale = { "DoubleCoins", "SpeedX256" } })
 		expect({ button("DoubleCoins") }).toEqual({ "Buy", true } :: { unknown })
 		expect(Probe.shows(row("DoubleCoins"), LATE)).toBe(false)
 
@@ -135,7 +135,7 @@ describe("ShopPanel with a price that does not come", function()
 		-- What the pass does is still there to read.
 		expect(Probe.shows(row("DoubleCoins"), "Your pen makes double coins")).toBe(true)
 		-- What the player has needs no price.
-		expect(Probe.shows(row("SpeedX2"), LATE)).toBe(false)
+		expect(Probe.shows(row("Speed"), LATE)).toBe(false)
 
 		isAway = false
 		task.wait(0.1)

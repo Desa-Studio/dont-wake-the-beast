@@ -12,7 +12,7 @@ export type TreadmillLevel = {
 
 export type TreadmillConfig = {
 	read Levels: { TreadmillLevel }, -- Levels[level + 1]
-	-- The steps of the shop's ladder that multiply the gain; 1 until sprint 6.
+	-- What the steps of the shop's ladder multiply the gain by (decision D139); 1 is that of who bought none.
 	read Ladder: { number },
 	read VipFactor: number,
 	read DrinkFactor: number,
@@ -43,7 +43,7 @@ local Treadmill: TreadmillConfig = table.freeze({
 		table.freeze({ SpeedPerSecond = 200, DrinkPrice = 32000000 }),
 		table.freeze({ SpeedPerSecond = 300, DrinkPrice = 80000000 }),
 	}),
-	Ladder = table.freeze({ 1, 2, 4, 8, 16 }),
+	Ladder = table.freeze({ 1, 2, 4, 8, 16, 32, 64, 128, 256 }),
 	VipFactor = 1.1,
 	DrinkFactor = 2,
 	DrinkSeconds = 300,
