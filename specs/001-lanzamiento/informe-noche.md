@@ -109,8 +109,8 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Sprint 7, tanda del 23 de diciembre
 
-Todo esto está en GitHub en el commit `72c946d`, con la puerta completa en verde (2.901 pruebas). Salvo que se diga, cada
-tarea tiene su revisión aprobada.
+Todo esto está en GitHub en el commit `3324de9`, con la puerta completa en verde (2.923 pruebas). Cada tarea de esta lista está
+revisada y aprobada.
 
 - **Colección** (R001-T094, D119). El panel `Index` enseña las especies por bioma, con su premio, y admite cinco biomas.
 - **Ajustes** (R001-T110, D120). `Auto` baja el detalle solo si el juego va lento, y no mide con la ventana sin foco.
@@ -123,15 +123,15 @@ tarea tiene su revisión aprobada.
   una compra.
 - **Paneles del corral** (R001-T095, D126). Ventanas opacas que crecen en PC, letra incluida; botones que explican lo que falta y que
   vuelven a los 8 s si el servidor no contesta, sin comprar ni vender dos veces; y una flecha a la bestia más cercana con el corral vacío.
-- **Tienda, colección, ajustes y `More`** (R001-T122, D129). Cada panel dice en qué está. La revisión pidió un arreglo que aún no está
-  dentro: si Roblox falla al guardar, el juego no lo reintenta enseguida, y una caída del servidor justo entonces perdería lo último
-  cobrado. Ya pasaba antes, y las compras de Roblox están a salvo.
-- **Rendimiento** (R001-T090, D128). Ocho corrales llenos en `High`, en este PC: de 79 a 100 fotogramas por segundo. No cabe: las bestias
-  salvajes (0,33 ms, tope 0,30) y algún fotograma suelto (58,6 ms, tope 33). Tres arreglos de su revisión, en marcha.
+- **Tienda, colección, ajustes y `More`** (R001-T122, D129). Cada panel dice en qué está. Si Roblox falla al guardar, el juego lo repite a los 6 s;
+  antes esperaba hasta 5 minutos. Las compras de Roblox solo se confirman cuando están guardadas. El fallo está simulado, no probado de verdad.
+- **Rendimiento** (R001-T090, D128). Vender con el corral lleno daba un tirón de 28 a 57 ms; ahora cuesta 1,4. En `Low` ya no quedan bestias paradas
+  a media zancada. En este PC, de 84 a 93 fotogramas por segundo en las tres escenas repetidas. No caben en el presupuesto las bestias salvajes en
+  `High`, a ratos las de los corrales, ni abrir el aviso de corral lleno con 30 bestias (34 ms). Falta un teléfono.
 - **Pruebas que fallaban a ratos:** la suite arrancaba también el juego real y sus bestias se colaban en una. Ya no lo arranca
   (`jest.project.json`), y tarda 222 s en vez de 251. Falta ver la primera corrida en la nube de GitHub.
 - **Tope de la suite de 300 a 600 s, decidido por mí:** con el PC cargado se cortaba antes de acabar. No quita ninguna prueba. Las
-  últimas puertas enteras tardaron 294 y 324 s: el tope de antes quedaría muy justo. Se deshace en una línea de `jest.config.luau`.
+  últimas puertas enteras tardaron 295 y 324 s: el tope de antes quedaría muy justo. Se deshace en una línea de `jest.config.luau`.
 
 ## A medias
 
@@ -234,7 +234,5 @@ tarea tiene su revisión aprobada.
 
 ## Siguiente paso
 
-Del sprint 7 quedan el arreglo del guardado (R001-T122), los del rendimiento (R001-T090) y la evidencia final (R001-T097), los tres en
-marcha. Lo tuyo sigue siendo juzgar las criaturas, los
-sonidos y los precios, y decidir si esta rama se une con la del mapa (`r003-mapa-voxel`), que choca con ella en cinco archivos. La
-rama no entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.
+Del sprint 7 queda la evidencia final (R001-T097), en marcha. La unión con el mapa la hace la otra sesión en su rama local `r003-union`.
+Lo tuyo sigue siendo juzgar las criaturas, los sonidos y los precios. Esta rama no entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.
