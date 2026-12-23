@@ -61,8 +61,12 @@ Valen las de `plan.md` y `plan-s2.md`. Además:
   cada criatura).
 - **Archivos:** modificar `creatures/gen/fiche.py`, `pipeline.py`, `checks.py`, `preview.py`,
   `sheet.py`, `luau.py`, `cli.py`, `src/shared/Types/Creature.luau`,
-  `src/client/Controllers/BeastView/CreatureTemplates.luau`, `CreatureDrawings.luau`, `init.luau`,
-  sus pruebas y `creatures/README.md`.
+  `src/shared/Types/ClientContext.luau`, `src/shared/Config/CreatureView.luau`,
+  `src/client/Controllers/BeastView/CreatureTemplates.luau`, `CreatureDrawings.luau`,
+  `CreatureLevels.luau`, `CreaturePose.luau`, `CreatureSleeper.luau`, `init.luau`,
+  `Controllers/Carry/Follow.luau`, `Controllers/PenView/Herd.luau`, sus pruebas y
+  `creatures/README.md`; crear en `BeastView/` `CreatureVariants.luau`, `CreatureAssembly.luau` y
+  `CreatureArrivals.luau`.
 
 **Interfaces (produce):**
 
@@ -84,9 +88,14 @@ export type Variant = {
 	read Pieces: { Piece },
 	read FarSleepMeshId: string, read FarSleepOffset: Vector3, read FarSleepSize: Vector3,
 	read FarStandMeshId: string, read FarStandOffset: Vector3, read FarStandSize: Vector3,
+	read Asleep: Asleep?,
 }
--- Creature gana: read Variants: { [string]: Variant }
--- CreatureDrawings.build(name, species, animated, bodyHeight, mutation: string?)
+-- Creature gana: read Variants: { [string]: Variant }?
+-- CreatureVariants.of(species, mutation: string?): Source?    -- de qué se dibuja ahora y qué espera
+-- CreatureDrawings.build(spec: DrawingSpec, bodyHeight: number?)    -- la mutación, en spec.mutation
+-- Config/CreatureView: DressedPerFrame    -- cuántos dibujos cambian a su variante por fotograma
+-- BeastView.isCreature(species: string?): boolean    -- con mutación o sin ella
+-- BeastView.Dressed: Signal<Model>    -- un dibujo acaba de cambiar a su variante, y de tamaño
 ```
 
 Reglas:
@@ -128,11 +137,13 @@ def test_luau_refuses_a_variant_that_changed_since_it_was_approved(self):
 - [x] **Paso 2: pruebas que fallan** (Luau):
 
 ```
-tests/client/Controllers/BeastView/CreatureDrawings.spec.luau
+tests/client/Controllers/BeastView/Variants.spec.luau
   "draws a mutated beast with the pieces of its variant"
-  "draws the base creature for a mutation it does not have"
-tests/client/Controllers/BeastView/CreatureTemplates.spec.luau
-  "keeps the base when a mesh of a variant fails, and says so"
+  "draws the base creature painted in the accent of the mutation"
+  "keeps the painted base when a mesh of a variant fails, and says so once"
+tests/client/Controllers/BeastView/Arrivals.spec.luau    -- el cambio por lotes y los datos malos
+tests/client/Controllers/BeastView/Mutants.spec.luau     -- corral, brazos y huida
+tests/client/Controllers/Carry/Mutants.spec.luau         -- carro, y soltarla con la variante en camino
 tests/client/Controllers/BeastView/Creatures.spec.luau
   "draws a beast with a mutation as its creature"      -- sustituye a «keeps the blocks of a beast with a mutation»
 ```
