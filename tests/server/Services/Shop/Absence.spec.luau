@@ -175,4 +175,20 @@ describe("A pass bought before its first read", function()
 		expect(hasDouble(session)).toBe(true)
 		expect(onPen(session)).toBeCloseTo(HOUR)
 	end)
+
+	it("does not double it either for the second of two bought within 5 s", function()
+		h.marketplace:sell("AutoCollect", "DoubleCoins")
+		h.marketplace:holdOwns()
+		local _, session = enter(HOUR)
+
+		-- The second one gets no read of its own so soon, but it was bought all the same.
+		h.marketplace:closePrompt(session.player, "AutoCollect", true)
+		h.marketplace:closePrompt(session.player, "DoubleCoins", true)
+		h.marketplace:own(A, "AutoCollect", true)
+		h.marketplace:own(A, "DoubleCoins", true)
+		h.marketplace:releaseOwns()
+
+		expect(hasDouble(session)).toBe(true)
+		expect(onPen(session)).toBeCloseTo(HOUR)
+	end)
 end)

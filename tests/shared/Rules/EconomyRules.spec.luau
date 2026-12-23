@@ -98,6 +98,37 @@ describe("EconomyRules.offline", function()
 	end)
 end)
 
+describe("EconomyRules with sizes", function()
+	it("multiplies what a beast makes by its size", function()
+		expect(EconomyRules.beastRate({ species = "meadow_rare", size = "Large" })).toBe(12)
+		expect(EconomyRules.beastRate({ species = "meadow_common", size = "Small" })).toBe(0.8)
+		local golden: PenEntry = { species = "meadow_rare", mutation = "Golden", size = "Large" }
+		expect(EconomyRules.beastRate(golden)).toBe(24)
+	end)
+
+	it("sells every size for 60 s of its coins, without losing one to rounding", function()
+		expect(EconomyRules.sellValue({ species = "meadow_common", size = "Small" })).toBe(48)
+		expect(EconomyRules.sellValue({ species = "meadow_uncommon", size = "Small" })).toBe(144)
+		expect(EconomyRules.sellValue({ species = "meadow_rare", size = "Large" })).toBe(720)
+	end)
+
+	it("takes two beasts for the same only with the same species, mutation and size", function()
+		local golden: PenEntry = { species = "meadow_rare", mutation = "Golden", size = "Large" }
+		expect(EconomyRules.sameEntry(golden, table.clone(golden))).toBe(true)
+		expect(EconomyRules.sameEntry(COMMON, { species = "meadow_common" })).toBe(true)
+
+		local others: { PenEntry } = {
+			{ species = "meadow_epic", mutation = "Golden", size = "Large" },
+			{ species = "meadow_rare", mutation = "Shadow", size = "Large" },
+			{ species = "meadow_rare", mutation = "Golden", size = "Small" },
+			{ species = "meadow_rare", mutation = "Golden" },
+		}
+		for _, other in others do
+			expect(EconomyRules.sameEntry(golden, other)).toBe(false)
+		end
+	end)
+end)
+
 describe("EconomyRules.collect and sellValue", function()
 	it("collects exactly 10,000 and leaves 0 (E16)", function()
 		local coins, rest = EconomyRules.collect(uncollected(10000, 50, 0), 60)

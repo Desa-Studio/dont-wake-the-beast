@@ -27,11 +27,12 @@ local function studsHome(player: Player, position: Vector3): number
 	return Vector2.new(position.X - home.x, position.Z - home.z).Magnitude
 end
 
--- How far from home the sleeping beast of `species` nearest to it is.
+-- How far from home the sleeping beast of `species` nearest to it is, among those that are not
+-- Large: the tutorial skips those while there are others.
 local function nearestStuds(player: Player, species: string): number
 	local nearest = math.huge
 	for _, beast in h.ctx.Beasts.all() do
-		if beast.species == species and beast.state == "Sleeping" then
+		if beast.species == species and beast.state == "Sleeping" and beast.size ~= "Large" then
 			nearest = math.min(nearest, studsHome(player, beast.position))
 		end
 	end
@@ -96,6 +97,39 @@ describe("Where the tutorial points", function()
 		end
 
 		expect(ids).toEqual({ near, far, near })
+	end)
+end)
+
+describe("Where the tutorial points with large beasts", function()
+	-- Takes every Snorehorn of the world, so that only those of the test sleep.
+	local function takeSnorehorns()
+		for _, beast in h.ctx.Beasts.all() do
+			if beast.species == Config.RareSpecies then
+				h.ctx.Beasts.apply(beast.id, "Captured")
+			end
+		end
+	end
+
+	it("points to a Snorehorn a new player can bring home", function()
+		takeSnorehorns()
+		h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(-115, 1, -300), nil, "Large")
+		local normal = h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(100, 1, -340))
+		local player = TutorialSteps.enter(h, USER_ID, 4)
+		local neighbour = TutorialSteps.enter(h, USER_ID + 1, 4)
+
+		expect(TutorialSteps.target(h, player).id).toBe(normal)
+		-- Shared with a neighbour rather than a large one of their own.
+		expect(TutorialSteps.target(h, neighbour).id).toBe(normal)
+	end)
+
+	it("points to a large one when there is no other", function()
+		takeSnorehorns()
+		h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(100, 1, -340), nil, "Large")
+		local near =
+			h.ctx.Beasts.spawn(Config.RareSpecies, Vector3.new(-115, 1, -300), nil, "Large")
+		local player = TutorialSteps.enter(h, USER_ID, 4)
+
+		expect(TutorialSteps.target(h, player).id).toBe(near)
 	end)
 end)
 

@@ -248,8 +248,8 @@ function Persistence.start()
 		-- In its own thread: the load waits for the store.
 		task.spawn(load, session)
 	end))
-	-- Also here, and not only in the trove: a cleanup that throws before the trove's release
-	-- would leave the session's last save behind.
+	-- Also here, and not only when the trove releases the profile: no entry outlives its session,
+	-- whatever becomes of the trove.
 	connections:Connect(ctx.PlayerSession.SessionClosing, SaveGap.forget)
 	connections:Connect(ctx.deps.frame, function()
 		SaveGap.flush(ctx.deps.clock(), Persistence.saveNow)

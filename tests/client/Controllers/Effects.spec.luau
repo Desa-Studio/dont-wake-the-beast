@@ -47,12 +47,14 @@ local function effectsOf(className: string): { Instance }
 	return found
 end
 
--- A beast OTHER carries that gets away awake `offset` studs from the local character.
-local function escape(offset: Vector3): BasePart
+-- A beast that `carrier`, OTHER without one, carries and that gets away awake `offset` studs from
+-- the local character.
+local function escape(offset: Vector3, carrier: number?): BasePart
 	local model = ClientHarness.beast(harness, "Carried", offset)
-	model:SetAttribute("Carrier", OTHER)
+	model:SetAttribute("Carrier", carrier or OTHER)
 	ClientHarness.check(harness)
 	model:SetAttribute("Carrier", nil)
+	model:SetAttribute("LostBy", carrier or OTHER)
 	model:SetAttribute("State", "Loose")
 	model:SetAttribute("Awake", true)
 	task.wait()
@@ -123,6 +125,61 @@ describe("Effects camera shake", function()
 			expect(humanoid.CameraOffset).toEqual(Vector3.zero)
 		end
 	)
+
+	it("puts the camera back when the character changes in the middle of a shake", function()
+		local before = localHumanoid()
+		ClientHarness.notice(harness, { kind = "bump", hazard = "pothole" })
+		harness.frame:Fire(BeastLook.ShakeSeconds / 4)
+		expect(before.CameraOffset.Magnitude > 0).toBe(true)
+
+		local after = localHumanoid()
+		harness.frame:Fire(BeastLook.ShakeSeconds / 4)
+		expect(before.CameraOffset).toEqual(Vector3.zero)
+		expect(after.CameraOffset).toEqual(Vector3.zero)
+	end)
+
+	it("puts the old camera back when the new character bumps at once", function()
+		local before = localHumanoid()
+		ClientHarness.notice(harness, { kind = "bump", hazard = "pothole" })
+		harness.frame:Fire(BeastLook.ShakeSeconds / 4)
+
+		local after = localHumanoid()
+		ClientHarness.notice(harness, { kind = "bump", hazard = "pothole" })
+		harness.frame:Fire(BeastLook.ShakeSeconds / 4)
+		expect(before.CameraOffset).toEqual(Vector3.zero)
+		expect(after.CameraOffset.Magnitude > 0).toBe(true)
+	end)
+end)
+
+describe("Effects of a blow and of a loss", function()
+	it("shakes more when a wild beast rams the player, and stars fly", function()
+		local humanoid = localHumanoid()
+		local function strongest(hazard: string): number
+			ClientHarness.notice(harness, { kind = "bump", hazard = hazard })
+			local most = 0
+			for _ = 1, 60 do
+				harness.frame:Fire(1 / 60)
+				most = math.max(most, humanoid.CameraOffset.Magnitude)
+			end
+			return most
+		end
+		local pothole = strongest("pothole")
+		expect(#effectsOf("ParticleEmitter")).toBe(0)
+
+		expect(strongest("ram") > pothole * 1.5).toBe(true)
+		expect(#effectsOf("ParticleEmitter") > 0).toBe(true)
+	end)
+
+	it("shakes the camera of whoever lost the beast, and of nobody else", function()
+		local humanoid = localHumanoid()
+		escape(Vector3.new(20, 0, 0))
+		harness.frame:Fire(1 / 60)
+		expect(humanoid.CameraOffset).toEqual(Vector3.zero)
+
+		escape(Vector3.new(20, 0, 0), ctx.deps.userId)
+		harness.frame:Fire(1 / 60)
+		expect(humanoid.CameraOffset.Magnitude > 0).toBe(true)
+	end)
 end)
 
 -- A loose beast in the world, lost by `lostBy`.
@@ -170,6 +227,23 @@ describe("Effects beacons", function()
 			expect(marked()).toEqual({ (drawing :: Model).PrimaryPart })
 		end
 	)
+
+	it("never shows a highlight without its beast", function()
+		local loose = looseBeast(Vector3.new(100, 0, 0), OTHER)
+		ClientHarness.check(harness)
+		-- Without an adornee it lights its parent: every effect at once.
+		for _, highlight in effectsOf("Highlight") do
+			expect((highlight :: Highlight).Adornee).never.toBeNil()
+		end
+		expect(#highlighted()).toBe(1)
+
+		-- Somebody takes it: its drawing goes at once, long before the next look.
+		loose:SetAttribute("State", "Carried")
+		task.wait()
+		harness.frame:Fire(1 / 60)
+		expect(highlighted()).toEqual({})
+		expect(marked()).toEqual({})
+	end)
 
 	it("marks a catchable beast with an outline only", function()
 		looseBeast(Vector3.new(100, 0, 0), OTHER)

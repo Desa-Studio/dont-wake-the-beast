@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
+local Sizes = require(ReplicatedStorage.Shared.Config.Sizes)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -27,7 +28,7 @@ function Shapes.entryOf(value: unknown): PenEntry?
 	end
 	-- Reason: the value crossed the wire; each field is checked before it is kept.
 	local fields = value :: { [string]: unknown }
-	local species, mutation = fields.species, fields.mutation
+	local species, mutation, size = fields.species, fields.mutation, fields.size
 	if type(species) ~= "string" or not BeastRegistry.has(species) then
 		return nil
 	end
@@ -36,8 +37,13 @@ function Shapes.entryOf(value: unknown): PenEntry?
 	if mutation ~= nil and (type(mutation) ~= "string" or mutations[mutation] == nil) then
 		return nil
 	end
-	-- Reason: species is known and mutation is nil or a known mutation, checked above.
-	return table.freeze({ species = species, mutation = mutation :: any })
+	-- Reason: Config/Sizes is keyed by size name; an unknown string finds nothing.
+	local sizes = Sizes :: { [string]: unknown }
+	if size ~= nil and (type(size) ~= "string" or sizes[size] == nil) then
+		return nil
+	end
+	-- Reason: species is known, and mutation and size are nil or known ones, checked above.
+	return table.freeze({ species = species, mutation = mutation :: any, size = size :: any })
 end
 
 -- Reads the pen state as a list of entries, or returns nil when it is not one. No state is none.

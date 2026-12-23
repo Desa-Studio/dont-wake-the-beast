@@ -26,6 +26,8 @@ local A = 8000000001
 local ALREADY = { ok = false, code = "already_claimed" }
 -- Long enough for PlayerStateSync to send again to the same player.
 local SEND_SECONDS = 0.1
+-- The frames a claim that waits gets to finish.
+local MAX_FRAMES = 30
 
 local h: ServerHarness.Harness
 -- Every change of coins, as "<delta> <reason>".
@@ -83,13 +85,28 @@ describe("ClaimCollectionReward", function()
 		expect(paid).toEqual({ "5000 collection" })
 		expect(saveSoon).toHaveBeenCalledTimes(1)
 	end)
+end)
 
+describe("ClaimCollectionReward asked for twice", function()
 	it("pays once for two claims in the same frame", function()
 		local _, session = withMeadow()
 
-		local first, second = claim(h, session, "Meadow"), claim(h, session, "Meadow")
+		-- Each in its own thread, as two requests arrive: the second one would run inside any wait of
+		-- the first, between the payment and the mark.
+		local answers: { Context.ActionResult } = {}
+		for index = 1, 2 do
+			task.spawn(function()
+				answers[index] = claim(h, session, "Meadow")
+			end)
+		end
+		for _ = 1, MAX_FRAMES do
+			if answers[1] and answers[2] then
+				break
+			end
+			task.wait()
+		end
 
-		expect({ first, second }).toEqual({ { ok = true, value = 5000 }, ALREADY })
+		expect(answers).toEqual({ { ok = true, value = 5000 }, ALREADY })
 		expect(paid).toEqual({ "5000 collection" })
 	end)
 
@@ -207,6 +224,16 @@ describe("ClaimCollectionReward and the save", function()
 		local saved = PenSteps.saved(h, A)
 
 		expect({ saved.coins, saved.collectionClaimed }).toEqual({ 5000, { Meadow = true } })
+	end)
+
+	it("counts a claim whose save was refused", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		local _, session = withMeadow()
+		jest.spyOn(h.ctx.Persistence, "saveSoon").mockReturnValue(false)
+
+		expect(claim(h, session, "Meadow")).toEqual({ ok = true, value = 5000 })
+
+		expect(Log.counter("Collection", "save_failed")).toBe(1)
 	end)
 
 	it("keeps collection and claims through a rebirth and a new session", function()

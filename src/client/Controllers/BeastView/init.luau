@@ -86,8 +86,12 @@ local function watchEscape(entry: Entry, state: Beast.State?)
 	end
 end
 
--- A drawing of the beast `spec` says: as the creature of its species, in its mutation, when that has
--- a model of its own, or as its blocks. Over a `body` it stands on that body's ground.
+-- Whether a beast of `species` is drawn as its creature now, with or without a mutation: when that has
+-- a model of its own whose meshes are there.
+BeastView.isCreature = CreatureDrawings.has
+
+-- A drawing of the beast `spec` says: as the creature of its species, in its mutation, or as its
+-- blocks. Over a `body` it stands on that body's ground.
 local function build(spec: DrawingSpec, body: BasePart?): Model
 	local creature = CreatureDrawings.build(spec, if body then body.Size.Y else nil)
 	return creature or BeastBlocks.build(spec)

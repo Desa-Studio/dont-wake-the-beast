@@ -43,6 +43,10 @@ export type Drawing = {
 	-- Where its pivot is and how far from the camera, as the step last saw them.
 	pivot: CFrame,
 	distance: number,
+	-- Where its pivot was when what shows of it was last put in its place, and whether that was the
+	-- near level: whoever moves a drawing may move its root alone.
+	placed: CFrame?,
+	placedNear: boolean,
 	-- What CreatureLevels last showed of it.
 	shownNear: boolean?,
 	shownClip: string?,
@@ -110,6 +114,8 @@ local function whole(
 		near = true,
 		pivot = model:GetPivot(),
 		distance = 0,
+		placed = nil,
+		placedNear = true,
 		shownNear = nil,
 		shownClip = nil,
 	}

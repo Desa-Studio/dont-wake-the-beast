@@ -31,7 +31,8 @@ local DEFAULT_SEED = 1
 -- pair draws its own numbers and Meadow's spawns and potholes keep the seed as it is.
 local BIOME_SALT: { [string]: number } = { Meadow = 0, Swamp = 1000, Canyon = 2000 }
 table.freeze(BIOME_SALT)
-local KIND_SALT: { [string]: number } = { spawns = 0, mud = 101, rocks = 202, patrols = 303 }
+local KIND_SALT: { [string]: number } =
+	{ spawns = 0, mud = 101, rocks = 202, patrols = 303, sizes = 404 }
 table.freeze(KIND_SALT)
 
 local SpawnRules = {}
@@ -49,8 +50,8 @@ local function pointAt(strip: WorldLayout.Biome, along: number, x: number): Poin
 	return { x = x, z = -(strip.start + along * strip.length) }
 end
 
--- Returns a generator for the things of `kind` (spawns, mud, rocks or patrols) in `biome`, seeded
--- with `seed` plus the salts of both. Throws for a biome or a kind without a salt.
+-- Returns a generator for the things of `kind` (spawns, mud, rocks, patrols or sizes) in `biome`,
+-- seeded with `seed` plus the salts of both. Throws for a biome or a kind without a salt.
 function SpawnRules.rngFor(seed: number, biome: string, kind: string): Random
 	local biomeSalt, kindSalt = BIOME_SALT[biome], KIND_SALT[kind]
 	if biomeSalt == nil or kindSalt == nil then

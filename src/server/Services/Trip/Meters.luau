@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Holds = require(script.Parent.Holds)
@@ -112,24 +113,30 @@ function Meters.count(session: Session): number
 	return #barsOf(session)
 end
 
--- Puts `beastId`, of `species`, in the arms of `session` with its bar at `value`, falling at the
--- drain of its species, slowed by the player's Soft Grip as it is now (decision D65), unless
--- something holds the cargo.
-function Meters.add(session: Session, beastId: string, species: string, value: number)
+-- Puts `beast` in the arms of `session` with its bar at `value`, falling at the drain of its
+-- species, slowed by the player's Soft Grip as it is now (decision D65), unless something holds
+-- the cargo.
+function Meters.add(session: Session, beast: Beast.Record, value: number)
 	local cargo = cargos[session]
 	if cargo == nil then
 		return
 	end
 	local now = Meters.now()
 	local softGrip = ctx.Upgrades.effect(session, "SoftGrip")
-	local baseRate = SleepRules.rateFor(BeastRegistry.get(species).sleepDrain, softGrip)
+	local baseRate = SleepRules.rateFor(BeastRegistry.get(beast.species).sleepDrain, softGrip)
 	local state = SleepRules.start(value, now, baseRate * cargo.factor)
 	local mood = SleepRules.stateOf(state.value)
-	local bar: Bar =
-		{ id = beastId, species = species, state = state, baseRate = baseRate, mood = mood }
+	local bar: Bar = {
+		id = beast.id,
+		species = beast.species,
+		size = beast.size,
+		state = state,
+		baseRate = baseRate,
+		mood = mood,
+	}
 	table.insert(cargo.bars, bar)
 	settle(session, cargo)
-	ctx.Beasts.setMood(beastId, mood)
+	ctx.Beasts.setMood(beast.id, mood)
 	publish(session, cargo)
 end
 

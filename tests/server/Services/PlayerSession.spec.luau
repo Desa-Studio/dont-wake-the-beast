@@ -272,8 +272,7 @@ describe("PlayerSession when a cleanup throws", function()
 		boot()
 		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
 		local player = players:join(406)
-		-- An object whose Destroy throws: Trove runs a cleanup function in its own thread, but calls
-		-- an object's Destroy in its own, so that error reaches whoever destroys the trove.
+		-- An object whose Destroy throws; SessionCleanup.spec has what happens to the other cleanups.
 		-- Reason: Trove's `T & Trackable` parameter rejects a plain table literal under the new solver.
 		local breaking: any = {
 			Destroy = function()

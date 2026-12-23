@@ -100,6 +100,18 @@ describe("Collection saves", function()
 		expect(saveSoon).toHaveBeenCalledTimes(3)
 	end)
 
+	it("counts a note whose save was refused", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		local _, session = PenSteps.seeded(h, A, {})
+		jest.spyOn(h.ctx.Persistence, "saveSoon").mockReturnValue(false)
+
+		CollectionSteps.deliver(h, session, "meadow_common")
+		-- Nothing new: it asks for no save.
+		CollectionSteps.deliver(h, session, "meadow_common")
+
+		expect(Log.counter("Collection", "save_failed")).toBe(1)
+	end)
+
 	it("tells its peers of each new species and form once", function()
 		local _, session = PenSteps.seeded(h, A, {})
 		local noted: { string } = {}

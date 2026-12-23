@@ -2,6 +2,33 @@
 	"name": "dont-wake-the-beast",
 	"tree": {
 		"$className": "DataModel",
+		"Lighting": {
+			"$properties": {
+				"LightingStyle": "Soft",
+				"Technology": "Voxel",
+				"PrioritizeLightingQuality": false,
+				"GlobalShadows": true,
+				"TimeOfDay": "14:00:00",
+				"GeographicLatitude": 58,
+				"Brightness": 2.1,
+				"ExposureCompensation": 0,
+				"Ambient": [0.45, 0.45, 0.45],
+				"OutdoorAmbient": [0.52, 0.52, 0.5],
+				"ColorShift_Top": [0.04, 0.02, 0],
+				"EnvironmentDiffuseScale": 0.15,
+				"EnvironmentSpecularScale": 0.2
+			},
+			"Atmosphere": {
+				"$className": "Atmosphere",
+				"$properties": {
+					"Density": 0.22,
+					"Offset": 0.3,
+					"Haze": 0.6,
+					"Glare": 0,
+					"StartDistance": { "Float32": 100 }
+				}
+			}
+		},
 		"ReplicatedStorage": {
 			"Shared": {
 				"$path": "src/shared"

@@ -3,8 +3,10 @@
 -- carrier (decision D58), with the charges left. A bar over it fills over the Calm in progress.
 -- It belongs to the Calm action of Input, so a touch goes the same way as the key and the
 -- gamepad. It turns red and pulses while the lowest bar of the own cargo is at 0: that beast is
--- awake, and Calm is what puts it back to sleep; not during a Calm, when a press cancels it. It sits over the Sprint button, clear of Roblox's
--- jump button on touch; on a phone it folds to a tile up and left of Sprint, beside Capture.
+-- awake, and Calm is what puts it back to sleep; not during a Calm, when a press cancels it. In the
+-- escape window it is off: the server takes no Calm then, and a press would spend the seconds the
+-- player has to save the beast. It sits over the Sprint button, clear of Roblox's jump button on
+-- touch; on a phone it folds to a tile up and left of Sprint, beside Capture.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -113,17 +115,20 @@ end
 -- Writes what the button offers after the trip state: Calm for the own cargo, Help for the
 -- nearest carrier with empty arms, and off with no charges or nothing to calm. A Calm in progress
 -- keeps it on, since pressing it then cancels, but without inviting. An awake beast turns it red.
+-- With the escape window open it offers nothing.
 local function refresh(view: View, ctx: ClientContext)
 	local trip, button = ctx.TripControls, view.button
 	local serverTime = ctx.deps.serverTime
 	local charges, cargo = trip.calmCharges(), trip.cargo()
 	local carrying = #cargo > 0
 	local calming = trip.calm() ~= nil
-	local awake = not calming and isAwake(cargo, if serverTime then serverTime() else 0)
+	local escaping = ctx.ShopControls.escape() ~= nil
+	local awake = not (calming or escaping)
+		and isAwake(cargo, if serverTime then serverTime() else 0)
 	local helping = not carrying and trip.helpTarget() ~= nil
 	button.setText(`{if helping then HELP_TEXT else CALM_TEXT} x{charges}`)
 	button.setTheme(if helping then HELP_THEME elseif awake then AWAKE_THEME else CALM_THEME)
-	local idle = charges < 1 or not (carrying or helping)
+	local idle = escaping or charges < 1 or not (carrying or helping)
 	button.setDisabled(not calming and idle)
 	Pulse.toggle(view, view.scale, awake and not idle)
 end
@@ -179,6 +184,7 @@ function CalmButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	trove:Connect(trip.CalmChargesChanged, update)
 	trove:Connect(trip.HelpTargetChanged, update)
 	trove:Connect(trip.CalmChanged, update)
+	trove:Connect(ctx.ShopControls.EscapeChanged, update)
 	trove:Connect(trip.CargoChanged, function()
 		update()
 		place()

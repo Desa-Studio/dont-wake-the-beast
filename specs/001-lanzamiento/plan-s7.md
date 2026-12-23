@@ -235,9 +235,10 @@ celebran (`Moments.SpeedStep`).
 
 ### Corral (`Config.PenWalk`, D99)
 
-`WalkStuds` 2,5 por segundo; `LegSeconds` 14 (camina y luego se queda); `Margin` 3 studs a la valla; `NearStuds`
-60 (más cerca, cada fotograma; más lejos, cada `BeastLook.ViewCheckSeconds`); `TurnSeconds` 0,3 (lo que tarda en
-girar). El tramo más largo, 23,3 studs, dura 9,4 s y cabe en `LegSeconds`.
+`WalkStuds` 2,5 por segundo; `LegSeconds` 14 (camina y luego se queda); `Margin` 3 studs a la valla; `CloseStuds` 30
+(más cerca, cada fotograma), `NearStuds` 60 (hasta ahí, uno sí y otro no; más lejos, cada
+`BeastLook.ViewCheckSeconds`); `TurnSeconds` 1,2 (lo que tarda media vuelta). El tramo más largo posible, 23,3 studs, dura
+10,5 s con su giro y cabe en `LegSeconds`. Los puntos de descanso y los saltitos, en `Config/PenWalk`.
 
 ### Brazos (`BeastLook.Hold`, D100)
 
@@ -1059,7 +1060,9 @@ paseo, que salen de `init`), `tests/shared/Rules/PenWalkRules.spec.luau`,
 **Interfaces:**
 
 ```luau
-export type Leg = { read from: Point, read to: Point, read startsAt: number, read walkSeconds: number }
+export type Leg = {
+	read from: Point, read to: Point, read facing: number, read startsAt: number, read walkSeconds: number,
+}
 export type Walk = { read x: number, read z: number, read heading: number, read moving: boolean }
 -- The leg in course at `now` (server time): the same on every client, without any message.
 PenWalkRules.leg(plot: number, slot: number, now: number): Leg
@@ -1838,6 +1841,30 @@ sprint 5.
 | `Repair` no dice que esperar 20 s es gratis; nada explica el carro la primera vez | R001-T116 |
 | La zona de entrega, el corral y la placa no tienen rótulo, y las parcelas son grises | R001-T116 |
 | Andando no se sale de la caminadora | R001-T121 |
+| Un corral lleno, con 30 bestias, queda apretado y se atraviesan al pasear: agrandar el recinto hacia el hueco libre de delante de la parcela, sin pisar la entrega ni la placa (`capturas/t112/pc-0s`) | R001-T116 |
+| Con un corral lleno a la vista, `PenView` cuesta 0,31–0,38 ms y `BeastView` 1,6–1,8; con ocho, 1,28 y 3,4 (D104 pide 0,3): animar uno sí y otro no las que están a más de 30 studs, o bajar `MaxAnimated` | R001-T090 |
+| Los tres recortes que más rinden, según la revisión de R001-T112: (1) guardar las posturas por criatura y clip en pasos de 1/60 s (`CreaturePose.luau:69`), que hoy se calculan enteras cada fotograma; (2) animar a medio ritmo las criaturas a más de 30 studs (`CreatureDrawings.luau:303`) y no recorrer las de reserva; (3) mover los bloques con un solo `BulkMoveTo` (`Herd.luau:102`) y no tocar las pilas lejanas | R001-T090 |
+| El tope de 40 criaturas animadas también corta en `High`: con el corral propio y dos vecinos a la vista, el resto se desliza | R001-T090 |
+| Medir otra vez los efectos con el PC libre: 0,29 ms de media, 39 ms el fotograma más largo y `Low` más caro que `High` (0,47 frente a 0,34), sin causa conocida (R001-T117) | R001-T090 |
+| De la revisión de R001-T117: en `Low`, `Effects/Celebrations.luau:203` busca bestias cuatro veces por segundo para una nube que no sale, y `remember` crea una tabla por bestia; ver en Studio el color de la columna de renacer en `Low` | R001-T090 |
+| Una sacudida floja corta a una fuerte (`Effects/CameraShake.luau:26`): ignorar la que sea menor que lo que queda. Y una prueba con `Low` puesto a media rabieta | R001-T116 |
+| `PlateFlash` sigue brillando y soltando chispas en `Low` (R001-T117) | R001-T110 |
+| En `Low` solo se animan 12 criaturas: en un corral propio lleno, el resto se desliza con las patas quietas | R001-T090 |
+| En la caminadora del tutorial nada dice cuánto falta ni que hay que pulsar `Stop`: es donde se pierde un niño de 10 años (R001-T084) | R001-T116 |
+| La marca de peso se dibuja debajo de `Gallery`, los contadores y la oferta de `Second Chance` (R001-T084) | R001-T116 |
+| En PC, «Hold Capture…» no dice la tecla `E` (R001-T084) | R001-T092 |
+| Los paneles son translúcidos y dejan ver los botones del HUD: en teléfono `Take cart` se mezcla con los nombres de `My Pen` y con `Treadmill level` de `Rebirth` (`capturas/t084/corral-667x375`, `renacer-667x375`). Fondo opaco o HUD escondido con un panel abierto | R001-T095 |
+| En `Upgrades`, lo que hace cada mejora mide unos 9 px en teléfono (R001-T084) | R001-T095 |
+| Comprar un pase no enseña ningún aviso, y «Instant Repair is yours!» suena raro (R001-T084) | R001-T122 |
+| Si el guardado inmediato de `saveSoon` falla (`Persistence/init.luau:281`), el jugador cobra pero ve la acción como fallida: protegerlo, contar `save_failed` y dejarlo pendiente (revisión de R001-T115) | R001-T122 |
+| `Instant Repair` sin carro dice «Your cart is fine.» (R001-T084) | R001-T122 |
+| Studio avisa al arrancar de que no encuentra la textura de botón `112772574349214`, aunque se dibuja (R001-T084) | R001-T122 |
+| En brazos una `Large` se ve como una normal, y en el carro las tres tallas se ven iguales: el ajuste al hueco las iguala. Que la diferencia se note sin tapar la cámara ni salirse del asiento (`Controllers/Carry`, `Rules/HoldRules`), con su decisión (capturas `t111/pc-02` a `pc-05`) | R001-T120 |
+| En teléfono los carteles `Easy` de las bestias cercanas salen enormes, se pisan entre sí y tapan el HUD: tope de tamaño en px y solo el de la más cercana, o los que quepan (capturas `t111/tel667-01` a `03`) | R001-T120 |
+| Con `Beast effects` en `Low`, las quietas de un corral ajeno se pisan si hay grandes en dos filas (3,6 studs entre filas): mirarlo con una captura (revisión de R001-T111) | R001-T120 |
+| El corral redondea hacia abajo: una `Small` de la `Snoozer` dice `0/s`. Con un decimal por debajo de 10 | R001-T120 |
+| Los tamaños suben la media de monedas un 2 %, justo en el límite de la ficha, y las simulaciones no los tiran | R001-T089 |
+| Los botones que se mantienen (`Capture`, `Sprint`, `Calm`) hacen `Click` al soltarlos, a veces encima de `Capture`: una marca de silencio en su `ButtonTarget`; y probar que un botón apagado no suena (revisión de R001-T091) | R001-T092 |
 | Atajos de prueba: `Add a beast` no pasa por la entrega, así que su bestia no se anota en la colección hasta volver a entrar; y el de la colección solo sirve en `Meadow`, porque su pedestal está en la plaza (R001-T088) | R001-T115 |
 | Dos pases comprados con el botón de Roblox en menos de 5 s, antes de la primera lectura, pueden aplicar el segundo a la ausencia (2 h como mucho, a favor del jugador): subir `entry.wasHinted = true` por encima del `if isPrompted` en `Shop/Passes.luau:249` (revisión de R001-T082) | R001-T115 |
 | `FinishContracts.spec` «lists every code a handler can answer» prueba un código por acción y salta `SecondChanceRequest`: añadir los que faltan (revisión de R001-T087) | R001-T093 |

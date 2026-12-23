@@ -1,12 +1,14 @@
 --!strict
--- Models: the model of each beast in the world, tagged `Beast`, with its id, species, mutation
--- (if it has one) and state as attributes for the client to draw. A carried one also has
+-- Models: the model of each beast in the world, tagged `Beast`, with its id, species, mutation and
+-- size (if it has them) and state as attributes for the client to draw. A carried one also has
 -- `Carrier`; a loose one, `LostBy` and `Awake`; a carried one, `Mood`, and `CartSlot` while it
 -- rides in a cart.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -15,7 +17,7 @@ type Record = Beast.Record
 
 local TAG = "Beast"
 local FOLDER_NAME = "Beasts"
--- The grey stand-in of a beast, until the client draws the real one.
+-- The grey stand-in of a normal beast, until the client draws the real one.
 local BODY_SIZE = Vector3.new(3, 2, 4)
 local BODY_COLOR = Color3.fromRGB(120, 170, 120)
 -- Which states have the beast lying in the world, where its model shows.
@@ -29,11 +31,13 @@ local PERSISTENT: { [Beast.State]: boolean } = { Carried = true, Loose = true }
 
 local Models = {}
 
--- A beast rests on the ground: its middle is half its height up.
-Models.GROUND_HEIGHT = BODY_SIZE.Y / 2
-
 local models: { [string]: Model } = {}
 local folder: Folder? = nil
+
+-- How high the middle of a beast of `size` that rests on the ground is: half its height up.
+function Models.groundHeight(size: Beast.Size?): number
+	return BODY_SIZE.Y / 2 * SizeRules.scale(size)
+end
 
 -- Makes the folder of the beasts' models under `root`; the trove takes it away.
 function Models.start(root: Instance, trove: Packages.Trove)
@@ -54,7 +58,7 @@ function Models.build(record: Record)
 	local body = Instance.new("Part")
 	body.Name = "Body"
 	body.Anchored = true
-	body.Size = BODY_SIZE
+	body.Size = BODY_SIZE * SizeRules.scale(record.size)
 	body.Color = BODY_COLOR
 	body.Position = record.position
 	body.CollisionGroup = WorldConfig.BeastGroup
@@ -62,8 +66,10 @@ function Models.build(record: Record)
 	model.PrimaryPart = body
 	model:SetAttribute("BeastId", record.id)
 	model:SetAttribute("Species", record.species)
-	-- Born with the beast and never changed: it goes wherever the beast goes (decision D67).
+	-- Born with the beast and never changed: they go wherever the beast goes (decisions D67, D96).
+	-- A client draws the beast once, with what the model has when it arrives.
 	model:SetAttribute("Mutation", record.mutation)
+	model:SetAttribute(CreatureView.SizeAttribute, record.size)
 	model:SetAttribute("State", record.state)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder

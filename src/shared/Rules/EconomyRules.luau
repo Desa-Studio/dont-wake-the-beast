@@ -7,6 +7,7 @@ local Economy = require(script.Parent.Parent.Config.Economy)
 local Mutations = require(script.Parent.Parent.Config.Mutations)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
 local EconomyTypes = require(script.Parent.Parent.Types.Economy)
+local SizeRules = require(script.Parent.SizeRules)
 
 type PenEntry = EconomyTypes.PenEntry
 type Uncollected = EconomyTypes.Uncollected
@@ -19,13 +20,19 @@ local function make(value: number, at: number, rate: number): Uncollected
 	return table.freeze({ value = value, at = at, rate = rate })
 end
 
--- The coins per second one beast makes: its species' coinsPerSecond times its mutation's Coins.
--- Throws for a species BeastRegistry does not know.
+-- The coins per second one beast makes: its species' coinsPerSecond times its mutation's Coins
+-- and its size's. Throws for a species BeastRegistry does not know.
 function EconomyRules.beastRate(entry: PenEntry): number
 	local species = BeastRegistry.get(entry.species)
 	local mutation = entry.mutation
 	local factor = if mutation then Mutations[mutation].Coins else 1
-	return species.coinsPerSecond * factor
+	return species.coinsPerSecond * factor * SizeRules.coins(entry.size)
+end
+
+-- Whether `a` and `b` are the same kind of beast: same species, same mutation and same size. What
+-- a sale names has to match the beast in that place this way (decisions D66 and D96).
+function EconomyRules.sameEntry(a: PenEntry, b: PenEntry): boolean
+	return a.species == b.species and a.mutation == b.mutation and a.size == b.size
 end
 
 -- The coins per second a pen makes: the sum of its beasts, plus Feeder.Step per Feeder level,

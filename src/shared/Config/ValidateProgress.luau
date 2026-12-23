@@ -1,7 +1,8 @@
 --!strict
--- ValidateProgress: checks the treadmill, its looks and the rebirths before the server starts
+-- ValidateProgress: checks the treadmill, its looks, the rebirths and the saves before the server starts
 -- (conflict C4 of plan-s4.md). Validate.all calls `all`; a later check of the progress goes into
 -- `all` too.
+local Persistence = require(script.Parent.Persistence)
 local Rebirth = require(script.Parent.Rebirth)
 local Treadmill = require(script.Parent.Treadmill)
 local TreadmillLooks = require(script.Parent.TreadmillLooks)
@@ -185,12 +186,23 @@ function ValidateProgress.treadmillLooks(looks: TreadmillLooks.TreadmillLooksCon
 	return problems
 end
 
--- Returns every problem of the game's own treadmill, its looks, the rebirths and what ValidateShop
--- and ValidateFinish check, or an empty list.
+-- Returns one message per problem of `config`, or an empty list when it has none: SaveGapSeconds finite
+-- and above 0. With 0 every sale would write to the store at once, and with an endless one no pending
+-- save would ever go.
+function ValidateProgress.persistence(config: Persistence.PersistenceConfig): { string }
+	if isPositive(config.SaveGapSeconds) then
+		return {}
+	end
+	return { "persistence: SaveGapSeconds is missing or not a positive number" }
+end
+
+-- Returns every problem of the game's own treadmill, its looks, the rebirths, the saves and what
+-- ValidateShop and ValidateFinish check, or an empty list.
 function ValidateProgress.all(): { string }
 	local problems = ValidateProgress.treadmill(Treadmill)
 	append(problems, ValidateProgress.rebirth(Rebirth, Treadmill))
 	append(problems, ValidateProgress.treadmillLooks(TreadmillLooks))
+	append(problems, ValidateProgress.persistence(Persistence))
 	append(problems, ValidateShop.all())
 	append(problems, ValidateFinish.all())
 	return problems

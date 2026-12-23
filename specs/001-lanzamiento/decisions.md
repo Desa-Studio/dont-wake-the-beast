@@ -1629,6 +1629,20 @@ paseen despiertas lo pidió el usuario (D39 y D99 de la spec 002).
 - **Coste si es un error:** dos bestias pueden cruzarse por dentro; separarlas es una regla más en
   `PenWalkRules`.
 
+Precisada al construirla (R001-T112), también provisional:
+
+- **Regla:** los puntos de descanso son una rejilla de 35 que las bestias de una parcela recorren por turno, y cada una
+  sale 0,4 s después de la que ocupa su destino. Así dos centros en reposo quedan siempre a 2 studs o más. Con
+  puntos al azar, de 30 bestias había unas diez parejas descansando una dentro de otra.
+- **Regla:** media vuelta tarda 1,2 s, no 0,3, y una bestia avanza solo en la medida en que ya mira a donde va:
+  no se desliza de lado ni gira de golpe.
+- **Regla:** al vender una, las que cambian de hueco acaban antes el tramo que llevaban. Si no, medio corral se
+  daría la vuelta a la vez. Después se quedan quietas más o menos un tramo, unos 14 s: ya están donde acaba el
+  siguiente de su hueco nuevo.
+- **Regla:** entre 30 y 60 studs, un corral se mueve un fotograma sí y otro no.
+- **Sabido:** las bestias mayores que ese hueco, sobre todo las `Epic` de bloques, siguen tocándose en un corral de 30: no
+  caben en 26 × 18 studs.
+
 ## D100 · La bestia se lleva abrazada
 
 Provisional, tomada de noche el 2026-12-22 sin el usuario. Decisión de constructor.
@@ -1830,3 +1844,25 @@ D89 y extiende D90.
 - **Motivo:** a 50, una `Thundernap` duraba unos 17 s: comprada lejos de casa volvía a despertar y se perdía, ya
   sin otra ventana. Y dos amigos podían llevarla a casa por turnos de 30 s sin pagar.
 - **Coste si es un error:** una línea de `Escape.save` y otra de `Escape.open`, con sus pruebas.
+
+## D115 · El proyecto fija la luz y la versión del chat
+
+Provisional, tomada de noche el 2026-12-22 sin el usuario. Sale de R001-T078 y R001-T117. Los dos valores viven en
+`default.project.json`.
+
+- **Regla:** `Lighting` lleva `Technology = Voxel`, aunque Roblox la da por superada, junto a `LightingStyle = Soft`; y la hora va
+  en `TimeOfDay`, porque `ClockTime` no se guarda.
+- **Motivo:** sin `Technology`, Studio cambia `Brightness` de 2,1 a 3,13 al abrir el lugar, y ninguna prueba lo nota.
+- **Regla:** `TextChatService.ChatVersion = TextChatService`.
+- **Motivo:** un lugar construido con Rojo sale con el chat antiguo: sin ventana de chat ni etiqueta `[VIP]`.
+- **Coste si es un error:** son líneas de un archivo. Al quitarlas hay que mirar la luz de los tres biomas y el chat en Studio.
+
+## D116 · La limpieza de cada sesión no se corta por un fallo
+
+Provisional, 2026-12-22. Sale de R001-T115.
+
+- **Regla:** el trove de cada sesión, y los que cuelgan de él, sustituyen el método privado `_cleanupObject` de Trove: cada
+  limpieza corre protegida, el fallo se registra y las demás siguen.
+- **Motivo:** si un servicio fallaba al irse un jugador, lo que venía detrás no se limpiaba, y ahí está cerrar su guardado.
+- **Coste si es un error:** se deshace en `newTrove`. Trove está fijado en 1.8.0; al actualizarlo hay que correr la puerta
+  entera, y `SessionCleanup.spec` se pone en rojo si el método desaparece.

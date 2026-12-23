@@ -166,13 +166,18 @@ local function buildChoice(
 	return row
 end
 
+-- What tells `entry` from a beast of another kind, in the key below.
+local function kindOf(entry: PenEntry): string
+	return `{entry.species}:{entry.mutation or ""}:{entry.size or ""}`
+end
+
 -- A key that changes when the beasts to choose from do.
 local function keyOf(arriving: PenEntry?, pen: { PenEntry }): string
 	local parts = {}
 	for _, entry in pen do
-		table.insert(parts, `{entry.species}:{entry.mutation or ""}`)
+		table.insert(parts, kindOf(entry))
 	end
-	local first = if arriving then `{arriving.species}:{arriving.mutation or ""}` else "none"
+	local first = if arriving then kindOf(arriving) else "none"
 	return `{first}|{table.concat(parts, ",")}`
 end
 

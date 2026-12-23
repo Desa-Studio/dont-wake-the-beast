@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Persistence = require(ReplicatedStorage.Shared.Config.Persistence)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local TreadmillLooks = require(ReplicatedStorage.Shared.Config.TreadmillLooks)
@@ -109,6 +110,28 @@ describe("ValidateProgress.treadmillLooks", function()
 		expect(problems[3]).toMatch("level 3: RailHeight")
 		expect(problems[4]).toMatch("level 4: RailHeight")
 		expect(problems[5]).toMatch("BeltSpeed")
+	end)
+end)
+
+describe("ValidateProgress.persistence", function()
+	it("passes the game's own save gap", function()
+		expect(ValidateProgress.persistence(Persistence)).toEqual({})
+	end)
+
+	it("rejects a save gap of 0", function()
+		-- Reason: the list holds what a broken Config would hand, a missing value included.
+		local gaps: { any } = { 0, -6, 0 / 0, math.huge, "6" }
+		for _, gap in gaps do
+			-- Reason: the frozen config is read as plain tables to copy it.
+			local broken = copy(Persistence :: any)
+			broken.SaveGapSeconds = gap
+
+			-- Reason: the broken copy stands in for the config type on purpose.
+			local problems = ValidateProgress.persistence(broken :: any)
+
+			expect(#problems).toBe(1)
+			expect(problems[1]).toMatch("SaveGapSeconds")
+		end
 	end)
 end)
 

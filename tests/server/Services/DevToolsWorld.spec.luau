@@ -20,7 +20,7 @@ local USER_ID = 8000000002
 local SPAWN = Vector3.new(0, 3, 0)
 -- The prompts of the earlier sprints, which these three must not clash with.
 local EARLIER: { { keyboard: Enum.KeyCode, gamepad: Enum.KeyCode } } = {
-	{ keyboard = DevToolsConfig.PromptKey, gamepad = DevToolsConfig.PromptGamepadKey },
+	{ keyboard = DevToolsConfig.PromptKey, gamepad = Enum.KeyCode.None },
 	{ keyboard = DevToolsConfig.CoinsPromptKey, gamepad = DevToolsConfig.CoinsPromptGamepadKey },
 	{ keyboard = DevToolsConfig.SpeedPromptKey, gamepad = DevToolsConfig.SpeedPromptGamepadKey },
 }
@@ -73,7 +73,8 @@ describe("DevTools for the carts, the biomes and the Legendary", function()
 			DevToolsConfig.LegendaryPromptText,
 		}
 		local taken = table.clone(EARLIER)
-		for _, binding in { InputConfig.Capture, InputConfig.Sprint, InputConfig.Calm } do
+		for _, action in InputConfig.Actions do
+			local binding = action.Binding
 			table.insert(taken, { keyboard = binding.Keyboard, gamepad = binding.Gamepad })
 		end
 
