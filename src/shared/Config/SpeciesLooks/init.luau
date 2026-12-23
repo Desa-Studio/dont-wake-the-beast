@@ -5,14 +5,16 @@
 -- studs from the middle of the server's body: the ground is one stud under it and the front is -Z.
 local BlockKit = require(script.Parent.BlockKit)
 local Canyon = require(script.Canyon)
+local Frost = require(script.Frost)
 local Legendary = require(script.Legendary)
 local Meadow = require(script.Meadow)
 local Swamp = require(script.Swamp)
+local Volcano = require(script.Volcano)
 
 export type SpeciesLook = BlockKit.SpeciesLook
 
 local SpeciesLooks: { [string]: SpeciesLook } = {}
-for _, looks in { Meadow, Swamp, Canyon, Legendary } do
+for _, looks in { Meadow, Swamp, Canyon, Frost, Volcano, Legendary } do
 	for id, look in looks do
 		SpeciesLooks[id] = look
 	end

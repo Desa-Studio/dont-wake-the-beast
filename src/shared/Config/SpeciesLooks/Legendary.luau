@@ -93,8 +93,69 @@ local SNOOZELORD = look({
 	turned(wedge("Claw", V(1.4, 1, 1.8), V(2.8, -0.5, -4.4), CREAM), 0, 8, 0),
 }, MAGMA)
 
+-- Aurora Slumberer: a golden stag with a dragon's tail, its chin on its knees. Its antlers and the
+-- fins of its back shine like the aurora: green, then blue, then violet.
+local AURORA_ACCENT = RGB(16, 146, 84)
+local AURORA_BLUE, AURORA_VIOLET = RGB(18, 104, 190), RGB(124, 40, 190)
+local AURORA_SLUMBERER = look({
+	block("Torso", V(3.2, 2.2, 6), V(0, 0.1, 1.2), GOLD),
+	turned(block("Back", V(2.4, 2.4, 5.6), V(0, 0.7, 1.2), GOLD_DARK), 0, 0, 45),
+	turned(block("Neck", V(1.9, 2, 3), V(0, 1.1, -2.6), GOLD), -16, 0, 0),
+	block("Ruff", V(2.5, 1.9, 1.2), V(0, 0, -2.5), CREAM),
+	block("Head", V(1.8, 1.6, 1.9), V(0, 0.7, -4.6), GOLD),
+	block("Snout", V(1.15, 0.95, 1.3), V(0, 0.35, -6.1), CREAM),
+	block("NoseTip", V(0.7, 0.36, 0.2), V(0, 0.66, -6.8), RGB(96, 56, 20)),
+	glow(wedge("FinFront", V(0.4, 1.5, 1.6), V(0, 2.9, -0.4), AURORA_ACCENT)),
+	glow(wedge("FinBack", V(0.4, 1.3, 1.6), V(0, 2.8, 1.8), AURORA_BLUE)),
+	turned(block("TailRoot", V(1.7, 1.3, 3), V(0.8, -0.3, 5.2), GOLD), 0, 30, 0),
+	turned(block("TailMiddle", V(1.2, 1, 2.8), V(2.8, -0.45, 6.6), GOLD), 0, 72, 0),
+	glow(turned(wedge("TailFin", V(0.5, 2, 2), V(4.8, 0.1, 6.5), AURORA_VIOLET), 0, 95, 0)),
+}, {
+	glow(
+		turned(block("AntlerRoot", V(0.55, 2.2, 0.55), V(1.2, 2.3, -4.2), AURORA_ACCENT), 0, 0, -38)
+	),
+	glow(turned(block("AntlerBeam", V(0.5, 2.6, 0.5), V(2.1, 4.2, -4), AURORA_BLUE), 0, 0, -8)),
+	glow(turned(wedge("AntlerTip", V(0.5, 1.8, 0.7), V(2.1, 6.2, -4), AURORA_VIOLET), 0, 90, 10)),
+	glow(turned(wedge("TineLow", V(0.45, 1.5, 0.6), V(1.5, 2.9, -5), AURORA_ACCENT), -40, 0, -10)),
+	glow(turned(wedge("TineHigh", V(0.45, 1.7, 0.6), V(3, 4.6, -4), AURORA_VIOLET), 0, 90, -44)),
+	turned(wedge("Ear", V(0.4, 0.7, 1.2), V(1.3, 1.1, -4), GOLD_DARK), 0, 60, 0),
+	turned(block("EyeShut", V(0.1, 0.16, 0.7), V(0.92, 0.9, -5), RGB(96, 56, 20)), -10, 0, 0),
+	turned(block("ForeLeg", V(0.9, 0.8, 3), V(1.2, -0.6, -4.2), GOLD_DARK), 0, 8, 0),
+	turned(block("Haunch", V(1.4, 2.1, 2.8), V(1.7, 0.05, 3), GOLD), 0, -10, 0),
+}, AURORA_ACCENT)
+
+-- Eruption King: a golden ape with a lion's mane and a crown, slumped on its arms; the crater on
+-- its back drips lava while it snores.
+local ERUPTION_ACCENT = RGB(210, 60, 8)
+local MANE, CRATER, CRATER_DARK = RGB(126, 58, 36), RGB(92, 70, 74), RGB(62, 48, 54)
+local ERUPTION_KING = look({
+	block("Torso", V(4.6, 3, 4.6), V(0, 0.5, 1.8), GOLD),
+	block("Shoulders", V(5.4, 2.6, 2.6), V(0, 1.3, -0.6), GOLD),
+	turned(block("CraterLow", V(4.4, 1.4, 4.2), V(0, 2.9, 1.2), CRATER_DARK), 0, 12, 0),
+	turned(block("CraterHigh", V(3.2, 1.3, 3), V(0, 4.1, 1.2), CRATER), 0, 40, 0),
+	glow(turned(block("Lava", V(2.1, 0.5, 2.1), V(0, 4.75, 1.2), ERUPTION_ACCENT), 0, 40, 0)),
+	block("ManeCore", V(4.2, 3.6, 1.4), V(0, 1.1, -2.4), MANE),
+	turned(block("ManeTurned", V(3.7, 3.7, 1.2), V(0, 1.4, -2.5), MANE), 0, 0, 45),
+	block("Head", V(2.5, 2, 1.6), V(0, 0.9, -3.7), GOLD),
+	block("Snout", V(2, 1.1, 1), V(0, 0.2, -4.8), CREAM),
+	block("Crown", V(2.7, 0.6, 1.8), V(0, 2.1, -3.7), GOLD_DARK),
+	glow(turned(wedge("CrownTop", V(0.6, 1.5, 0.8), V(0, 3.1, -4.2), ERUPTION_ACCENT), 0, 180, 0)),
+	turned(block("Tail", V(0.6, 0.6, 3), V(-2, -0.6, 4.8), GOLD), 0, -50, 0),
+	turned(block("TailTuft", V(1.2, 1, 1.4), V(-3.6, -0.5, 5.8), MANE), 0, -50, 0),
+}, {
+	glow(turned(wedge("CrownPoint", V(0.6, 1.3, 0.9), V(0.95, 3, -4), ERUPTION_ACCENT), 0, 90, 0)),
+	glow(turned(block("Drip", V(0.6, 2.2, 0.4), V(0.9, 3.5, -0.6), ERUPTION_ACCENT), 24, 0, 0)),
+	turned(block("EyeShut", V(0.8, 0.18, 0.1), V(0.65, 1.1, -4.53), RGB(96, 56, 20)), 0, 0, -10),
+	turned(block("Arm", V(1.6, 2.6, 1.9), V(3, 0.4, -1.4), GOLD), 0, 0, -8),
+	turned(block("Forearm", V(1.5, 1.2, 3.2), V(2.6, -0.4, -3.6), GOLD), 0, 16, 0),
+	turned(block("Fist", V(1.6, 1.3, 1.3), V(2, -0.35, -5.5), CREAM), 0, 16, 0),
+	turned(block("Foot", V(1.6, 1.6, 2.4), V(2.6, -0.2, 3), GOLD_DARK), 0, -14, 0),
+}, ERUPTION_ACCENT)
+
 return table.freeze({
 	meadow_legendary = DAWNMANE,
 	swamp_legendary = MIRE_MONARCH,
 	canyon_legendary = SNOOZELORD,
+	frost_legendary = AURORA_SLUMBERER,
+	volcano_legendary = ERUPTION_KING,
 })

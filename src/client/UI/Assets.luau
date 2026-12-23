@@ -43,12 +43,14 @@ local ICONS: { [string]: string } = {
 	Capture = "",
 	Sprint = "rbxassetid://78275656657765",
 	Calm = "rbxassetid://110467313817951",
-	-- R001-T064: Cart, the three biomes and the Legendary (R001-T067) are Glyph figures until
+	-- R001-T064: Cart, the biomes and the Legendary (R001-T067) are Glyph figures until
 	-- somebody draws and uploads their images.
 	Cart = "",
 	Meadow = "",
 	Swamp = "",
 	Canyon = "",
+	Frost = "",
+	Volcano = "",
 	Legendary = "",
 	Paw = "rbxassetid://78887368177384",
 	Shop = "",

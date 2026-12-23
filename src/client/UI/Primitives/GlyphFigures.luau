@@ -81,6 +81,27 @@ local function ladder(step: number, text: string): { Shape }
 	return shapes
 end
 
+-- A snowflake: three bars that cross and, on each of the six arms, two branches that open outwards.
+local function snowflake(): { Shape }
+	local shapes = {}
+	for arm = 0, 300, 60 do
+		for _, open in { -48, 48 } do
+			local along, out = math.rad(arm), math.rad(arm + open)
+			local x = 0.5 + 0.27 * math.sin(along) + 0.07 * math.sin(out)
+			local y = 0.5 - 0.27 * math.cos(along) - 0.07 * math.cos(out)
+			table.insert(shapes, light({ x, y, 0.06, 0.16 }, 0.5, arm + open))
+		end
+	end
+	for bar = 0, 120, 60 do
+		table.insert(shapes, light({ 0.5, 0.5, 0.08, 0.96 }, 0.5, bar))
+	end
+	-- Covers the outlines where the bars cross.
+	for bar = 0, 120, 60 do
+		table.insert(shapes, patch({ 0.5, 0.5, 0.08, 0.92 }, 0.5, bar))
+	end
+	return shapes
+end
+
 -- `shapes` with `more` over them.
 local function over(shapes: { Shape }, ...: Shape): { Shape }
 	for _, shape in { ... } do
@@ -132,6 +153,22 @@ local FIGURES: { [string]: { Shape } } = {
 		light({ 0.35, 0.25, 0.52, 0.16 }, 0.25),
 		ink({ 0.35, 0.47, 0.24, 0.045 }, 0.5),
 		ink({ 0.35, 0.62, 0.24, 0.045 }, 0.5),
+		light({ 0.5, 0.87, 0.92, 0.13 }, 0.5),
+	},
+	Frost = snowflake(),
+	-- A volcano that drips lava, with a plume of smoke.
+	Volcano = {
+		light({ 0.5, 0.33, 0.12, 0.24 }, 0.3),
+		light({ 0.68, 0.13, 0.24, 0.2 }, 0.5),
+		light({ 0.48, 0.19, 0.28, 0.24 }, 0.5),
+		light({ 0.34, 0.66, 0.2, 0.46 }, 0.1, 27),
+		light({ 0.66, 0.66, 0.2, 0.46 }, 0.1, -27),
+		patch({ 0.5, 0.67, 0.34, 0.4 }),
+		patch({ 0.37, 0.69, 0.2, 0.36 }, 0.1, 27),
+		patch({ 0.63, 0.69, 0.2, 0.36 }, 0.1, -27),
+		ink({ 0.43, 0.57, 0.07, 0.24 }, 0.5),
+		ink({ 0.57, 0.59, 0.07, 0.32 }, 0.5),
+		light({ 0.5, 0.45, 0.36, 0.1 }, 0.5),
 		light({ 0.5, 0.87, 0.92, 0.13 }, 0.5),
 	},
 	-- A medal: a star of eight points, made of two squares, around a gem.
