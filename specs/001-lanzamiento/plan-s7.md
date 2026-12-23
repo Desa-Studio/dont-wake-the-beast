@@ -1883,3 +1883,4 @@ sprint 5.
 | Medir en una tableta lenta cuándo abre Roblox el chat: si pasa de 10 s, el jugador nuevo empieza sin `Pen`, `Upgrades` ni `Shop`; se sube `Theme.Chat.OpensWithin` (revisión de R001-T119) | R001-T097 |
 | El texto de `WelcomeBack.luau:20` va en `Config/Copy` (revisión de R001-T119) | R001-T116 |
 | `Hauls.spec`, «brings home, as soon as it can», salta los viajes que no llenan la carga: fijar el `Speed` máximo del primer viaje probado, hoy 3.600 (revisión de R001-T089) | R001-T120 |
+| `TutorialHint.spec`, «covers no other piece at any size», falló una vez por `CartButton` y luego pasó tres: buscar la causa (R001-T121) | R001-T116 |
