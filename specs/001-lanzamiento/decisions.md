@@ -2003,7 +2003,7 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D1
 - **Regla:** a quien no tiene hueco, en los brazos o en el carro, no le sale ninguna marca.
 - **Motivo:** con el carro 3 y 12.600 de `Speed`, cuatro `Easy` rompían el carro el 91 % de los viajes, y con el 5 y 18.000,
   siempre. Siguiendo `Easy` llega del 93 al 100 %, con cualquier mejora; cargando también las
-  `Risky`, del 40 al 100 %.
+  `Risky`, del 40 al 100 % con todas las mejoras y bastante menos con pocas: eso no lo vigila ninguna prueba.
 - **Descartado:** que `Easy` exija que ninguna se inquiete (el carro 5 vuelve con dos bestias menos y suma un 13 % menos) y que deje gastar
   parte de la jaula (el carro 3 se rompe hasta 1 de cada 3 veces sin sumar más).
 - **Lo que cuesta al jugador:** la marca cambia al cargar. Una bestia que decía `Easy` puede decir `Too heavy` tras coger otra, y a
