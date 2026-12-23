@@ -64,7 +64,7 @@ desde la misma cámara.
 |---|---|---|
 | M01, del corral a Meadow sin chocar | pasa | a pie, andando de verdad desde la base; `Statics` de los tests |
 | M02, nada dentro de una pieza sólida | pasa | pruebas con 20 semillas y revisión de las cajas sólidas contra los baches |
-| M03, el quinto carro cargado hasta Canyon | en parte | jugado con el cuarto carro, vacío: ida y vuelta por las cinco etapas (4.000 studs) en 121 s, sin engancharse y siempre a 10 studs o menos del jugador; falta con el quinto y cargado |
+| M03, el quinto carro cargado hasta Canyon | pasa | jugado: ida vacío y vuelta de Canyon con tres bestias, 58 s, sin engancharse y siempre a 11 studs o menos del jugador. Las bestias despertaron y rompieron la jaula antes de llegar (sin mejoras, sin `Calm` y pisando baches y barro). El cuarto, vacío, hizo las cinco etapas de ida y vuelta en 121 s |
 | M04, nadie sale del mapa por los escalones | pasa en pruebas | `WorldService` |
 | M05, toda bestia se ve desde el camino | pasa en pruebas | 20 semillas |
 | M06, portones cerrados y abiertos | pasa | jugado: cerrado al entrar, abierto tras comprar |

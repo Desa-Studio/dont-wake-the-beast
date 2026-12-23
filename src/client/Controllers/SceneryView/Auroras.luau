@@ -10,7 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Scenery)
 type Curtain = { read parts: { BasePart }, read still: { CFrame }, read ahead: Vector3 }
 
 -- The width and the depth of a column.
-local WIDE, DEEP = 8, 3
+local WIDE, DEEP = 10, 3
 -- The three blocks of a column: how much of its height each takes and how much it lets through.
 local BLOCKS = {
 	{ share = 0.22, through = 0.55 },
@@ -51,7 +51,7 @@ local function build(aurora: Config.Aurora, parent: Instance): Curtain
 	for index = 1, count do
 		local along = (index - 0.5) / count
 		-- Folds that roll from one end to the other, as a curtain has, and lower towards its ends.
-		local uneven = 0.8 + 0.2 * math.sin(index * 0.42)
+		local uneven = 0.8 + 0.2 * math.sin(index * 0.5)
 		local height = aurora.Height * uneven * (0.45 + 0.55 * math.sin(math.pi * along))
 		local foot = aurora.From + line * along
 		local up = 0

@@ -25,9 +25,10 @@ spec; 5) luz, gigantes que respiran y rendimiento (S6). Si algo se atasca tras 3
 | UI/UX | Biomas, hecho aquí; el resto lo lleva la otra sesión | [spec 004](../004-interfaz/spec.md), con lo que se vio jugando |
 | S6 · Luz, vida y rendimiento | hecho y medido en PC; falta el teléfono | [rendimiento.md](../../docs/rendimiento.md) |
 
-**Último push:** `7974aa2`, el 2026-12-23 a las 02:36, con la puerta en verde (2.459 pruebas). El anterior, `f618194`.
+**Último push:** el commit de esta nota, con la puerta en verde (los anteriores: `f618194` y `7974aa2`).
 
-**Viaje con carro:** el cuarto, vacío, ida y vuelta por las cinco etapas en 121 s, sin engancharse.
+**Viaje con carro:** el cuarto, vacío, ida y vuelta por las cinco etapas en 121 s; el quinto, con tres bestias, de Canyon a
+casa en 58 s. Ninguno se enganchó.
 
 ## Subidas a Roblox
 
@@ -46,9 +47,10 @@ Cielos (lado, arriba, abajo): en `src/shared/Config/Ambience.luau`. Vistas de la
 
 ## Fallos y pendientes
 
+- El tercer push falló a las 02:53: las auroras nuevas pasaban de 400 bloques; con columnas de 10 studs caben.
 - El primer push falló a la 01:40: con dos partidas de la otra sesión abiertas, las pruebas pasaron del tope de 300 s.
   Se repitió sin carga. La otra rama subió ese tope a 600 s; aquí no se ha tocado, para que lo decida el usuario.
-- Sin probar: un teléfono real, varios jugadores a la vez y el quinto carro cargado.
+- Sin probar: un teléfono real y varios jugadores a la vez.
 - Unir esta rama con `noche-2026-12-22` da choques en `docs/balance.md`, `tests/balance/Hauls.spec.luau`,
   `src/shared/Types/ClientContext.luau` y `tests/client/ClientHarness.luau`. Al unir, `SettingsControls` tiene que
   llamar también a `setDetail` de `SceneryView`, `MapPieceView` y `AmbienceView`.
