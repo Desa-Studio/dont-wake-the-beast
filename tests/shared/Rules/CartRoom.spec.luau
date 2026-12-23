@@ -45,7 +45,15 @@ describe("CartRoom.side", function()
 		expect(sideOf({ box(0, 0, 6, 6) })).toBe(0)
 	end)
 
-	it("is behind the owner when no side is clear", function()
+	it("is behind the owner when every side is as bad", function()
 		expect(sideOf({ box(0, 0, 100, 100) })).toBe(0)
+	end)
+
+	it("is the side the cart is least inside something when no side is clear", function()
+		-- Walls behind, ahead and at the right, 3 studs away; at the left, 10: the cart needs 11.
+		local pocket =
+			{ box(0, 9, 60, 12), box(0, -9, 60, 12), box(9, 0, 12, 60), box(-16, 0, 12, 60) }
+
+		expect(sideOf(pocket)).toBe(-90)
 	end)
 end)

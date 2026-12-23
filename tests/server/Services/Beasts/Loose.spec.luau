@@ -163,3 +163,47 @@ describe("Beasts notice who sprints", function()
 		expect(h.ctx.Movement.isSprinting(a)).toBe(false)
 	end)
 end)
+
+describe("Beasts notice who sprints past", function()
+	-- Outside the reach of a beast on the PLAZA, a stud off the line through it, on each side.
+	local BEFORE, AFTER = PLAZA + Vector3.new(-13, 0, 1), PLAZA + Vector3.new(13, 0, 1)
+
+	it("notices a sprinter who crosses between two checks", function()
+		local id = h.ctx.Beasts.spawn(SPECIES, PLAZA)
+		local player, a = ServerHarness.enter(h, A, BEFORE)
+		h.ctx.Movement.setSprint(a, true)
+		ServerHarness.step(h, CYCLE_SECONDS)
+		expect(h.ctx.Beasts.noticedUntil(id, A)).toBeNil()
+
+		ServerHarness.moveTo(h, player, AFTER)
+		ServerHarness.step(h, CYCLE_SECONDS)
+
+		expect(h.ctx.Beasts.noticedUntil(id, A)).toBe(h.clock:now() + Config.NoticeSeconds)
+	end)
+
+	it("does not notice who starts to sprint once past it", function()
+		local id = h.ctx.Beasts.spawn(SPECIES, PLAZA)
+		local player, a = ServerHarness.enter(h, A, BEFORE)
+		ServerHarness.step(h, CYCLE_SECONDS)
+
+		ServerHarness.moveTo(h, player, AFTER)
+		h.ctx.Movement.setSprint(a, true)
+		ServerHarness.step(h, CYCLE_SECONDS)
+
+		expect(h.ctx.Beasts.noticedUntil(id, A)).toBeNil()
+	end)
+
+	it("takes no teleport and no new character for a way run", function()
+		local id = h.ctx.Beasts.spawn(SPECIES, PLAZA)
+		local player, a = ServerHarness.enter(h, A, BEFORE)
+		h.ctx.Movement.setSprint(a, true)
+		ServerHarness.step(h, CYCLE_SECONDS)
+
+		h.ctx.Movement.teleport(a, CFrame.new(AFTER))
+		ServerHarness.step(h, CYCLE_SECONDS)
+		h.players:spawn(player, BEFORE)
+		ServerHarness.step(h, CYCLE_SECONDS)
+
+		expect(h.ctx.Beasts.noticedUntil(id, A)).toBeNil()
+	end)
+end)

@@ -2,19 +2,21 @@
 -- Loose: the beasts that got loose and the notice of Sprint. A loose beast disappears
 -- LooseSeconds after it got away; one that got away awake gets up and then runs across the map,
 -- inside its bounds and round its rocks. A sleeping beast notices every player who sprints within
--- NoticeDistance of it, and that player alone cannot capture it for NoticeSeconds after the last
--- time it noticed them.
+-- NoticeDistance of it, at a check or on the way between two, and that player alone cannot capture
+-- it for NoticeSeconds after the last time it noticed them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Trip)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 
 type Record = Beast.Record
 type ServerContext = Context.ServerContext
+type Session = Context.Session
 
 -- What Loose asks of Beasts: to read the beasts, to move one and to let one disappear.
 export type Hooks = {
@@ -25,6 +27,9 @@ export type Hooks = {
 
 -- A loose beast: when it disappears and, if it runs, where it heads and since when it moves.
 type Running = { expiresAt: number, heading: WorldLayout.Point?, movedAt: number }
+
+-- Where a player who sprinted at the last check was then, and with which character.
+type Runner = { character: Model?, at: WorldLayout.Point }
 
 local Loose = {}
 
@@ -38,9 +43,8 @@ local ground: LooseRules.Ground
 local loose: { [string]: Running } = {}
 local noticed: { [string]: { [number]: number } } = {}
 
-local function flatDistance(a: Vector3, b: Vector3): number
-	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
-end
+-- Who sprinted at the last check: where their way to this one starts. No other module writes it.
+local runners: { [Session]: Runner } = {}
 
 -- Stores the context, what Loose asks of Beasts and the generator of the headings. Must not yield.
 function Loose.init(context: ServerContext, beastHooks: Hooks, generator: Random)
@@ -91,14 +95,12 @@ local function forgetOld(now: number)
 	end
 end
 
--- Marks, for the player `userId` who sprints at `position`, every sleeping beast within
--- NoticeDistance.
-local function markNear(now: number, userId: number, position: Vector3)
+-- Marks, for the player `userId` who sprinted `from → to`, every sleeping beast that way passed
+-- within NoticeDistance of.
+local function markNear(now: number, userId: number, from: WorldLayout.Point, to: WorldLayout.Point)
 	for beastId, record in hooks.records() do
-		if
-			record.state == "Sleeping"
-			and flatDistance(position, record.position) <= Config.NoticeDistance
-		then
+		local at = { x = record.position.X, z = record.position.Z }
+		if record.state == "Sleeping" and ZoneRules.gap(at, from, to) <= Config.NoticeDistance then
 			local byUser = noticed[beastId] or {}
 			noticed[beastId] = byUser
 			byUser[userId] = now + Config.NoticeSeconds
@@ -106,15 +108,31 @@ local function markNear(now: number, userId: number, position: Vector3)
 	end
 end
 
--- Marks every sleeping beast within NoticeDistance of a player who sprints, for that player.
+-- The server moved the player of `session`, who did not run there: their way starts again.
+function Loose.moved(session: Session)
+	runners[session] = nil
+end
+
+-- Marks, for every player who sprints, the sleeping beasts near their way since the last check. The
+-- way of one who did not sprint then, or had another character, starts where they are.
 local function notice(now: number)
 	forgetOld(now)
+	for session in runners do
+		-- Nobody sprints in a session that closed.
+		if not ctx.Movement.isSprinting(session) then
+			runners[session] = nil
+		end
+	end
 	for _, session in ctx.PlayerSession.all() do
 		local position = if ctx.Movement.isSprinting(session)
 			then ctx.Movement.positionOf(session)
 			else nil
 		if position then
-			markNear(now, session.userId, position)
+			local character, last = session.player.Character, runners[session]
+			local to = { x = position.X, z = position.Z }
+			local from = if last and last.character == character then last.at else to
+			markNear(now, session.userId, from, to)
+			runners[session] = { character = character, at = to }
 		end
 	end
 end

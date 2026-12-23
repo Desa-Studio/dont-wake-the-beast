@@ -1,5 +1,5 @@
 --!strict
--- Hand-made Humanoid events for tests: a Humanoid jumps or dies only when a test says so.
+-- Hand-made Humanoid events for tests: a Humanoid jumps, dies or walks only when a test says so.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -12,13 +12,14 @@ FakeHumanoidEvents.__index = FakeHumanoidEvents
 type Fields = {
 	_jumped: Listeners,
 	_died: Listeners,
+	_pushed: { [Humanoid]: number },
 }
 
 export type FakeHumanoidEvents = typeof(setmetatable({} :: Fields, FakeHumanoidEvents))
 
 -- Creates the events with nobody listening yet.
 function FakeHumanoidEvents.new(): FakeHumanoidEvents
-	return setmetatable({ _jumped = {}, _died = {} }, FakeHumanoidEvents)
+	return setmetatable({ _jumped = {}, _died = {}, _pushed = {} }, FakeHumanoidEvents)
 end
 
 -- Adds `fn` to the listeners of `humanoid` in `into` and returns what takes it out again.
@@ -51,6 +52,11 @@ function FakeHumanoidEvents.die(self: FakeHumanoidEvents, humanoid: Humanoid)
 	fire(self._died, humanoid)
 end
 
+-- The player of `humanoid` pushes to walk with `strength`, from 0 to 1, until the next call.
+function FakeHumanoidEvents.push(self: FakeHumanoidEvents, humanoid: Humanoid, strength: number)
+	self._pushed[humanoid] = strength
+end
+
 -- Returns this fake as the services see it, to hand it over as `ctx.deps.humanoidEvents`.
 function FakeHumanoidEvents.asEvents(self: FakeHumanoidEvents): Context.HumanoidEvents
 	return {
@@ -59,6 +65,9 @@ function FakeHumanoidEvents.asEvents(self: FakeHumanoidEvents): Context.Humanoid
 		end,
 		onDied = function(humanoid: Humanoid, fn: () -> ()): () -> ()
 			return listen(self._died, humanoid, fn)
+		end,
+		pushOf = function(humanoid: Humanoid): number
+			return self._pushed[humanoid] or 0
 		end,
 	}
 end

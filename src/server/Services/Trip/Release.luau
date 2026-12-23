@@ -37,6 +37,11 @@ function Release.saw(session: Session, position: Vector3?)
 	lastSeen[session] = position or lastSeen[session]
 end
 
+-- Where the player of `session` was at the last check; nil before the first one.
+function Release.lastSeen(session: Session): Vector3?
+	return lastSeen[session]
+end
+
 -- Forgets where the player of `session` was: the session is closing.
 function Release.forget(session: Session)
 	lastSeen[session] = nil

@@ -65,6 +65,8 @@ describe("A cart repaired while the window of the arms is open", function()
 
 	it("does not keep it when the time ends, nor lose its cage meanwhile", function()
 		local _, session, beastId = repairMeanwhile()
+		-- Out of the delivery zone, which would fill the cage again.
+		CartSteps.toPlot(h, session)
 		ServerHarness.run(h, 10)
 		expect(CartSteps.cage(h, session)).toBe(CartSteps.view(h, session).cageMax)
 

@@ -152,7 +152,7 @@ local function levelsAt(map: Instance, x: number, z: number): number
 	return count
 end
 
--- Whether `part` belongs to a treadmill, which a player climbs and no cart crosses.
+-- Whether `part` belongs to a treadmill, which a player climbs and a cart goes through.
 local function isOfTreadmill(part: BasePart): boolean
 	local model = part:FindFirstAncestorOfClass("Model")
 	return model ~= nil and model.Name == "Treadmill"

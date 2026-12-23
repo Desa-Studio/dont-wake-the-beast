@@ -128,6 +128,11 @@ function Beasts.start()
 	end
 	Population.start()
 	lastCheck = ctx.deps.clock()
+	local movement: Context.MovementService? = ctx.Movement
+	if movement then
+		connections:Connect(movement.Teleported, Loose.moved)
+		connections:Connect(movement.PutBack, Loose.moved)
+	end
 	connections:Connect(ctx.deps.frame, check)
 end
 

@@ -6,8 +6,10 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local Creatures = require(ReplicatedStorage.Shared.Config.Creatures)
 local LooseRules = require(ReplicatedStorage.Shared.Rules.LooseRules)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -190,5 +192,36 @@ describe("LooseRules in Canyon", function()
 			end
 		end
 		expect(ran > 0.95 * landed and landed > 500).toBe(true)
+	end)
+end)
+
+describe("LooseRules with a Large beast in Canyon", function()
+	-- From the middle of the body of a Large beast to its corner: 3 by 4 studs, grown by its size.
+	local CORNER = math.sqrt(3 ^ 2 + 4 ^ 2) / 2 * SizeRules.scale("Large")
+
+	it("keeps its corners out of the rocks, and almost always finds where to land", function()
+		local landed, stayed, corners = 0, 0, 0
+		for seed = 1, 10 do
+			local ground = LooseRules.ground(seed)
+			local rocks = SpawnRules.rocks(seed, "Canyon")
+			local reach = ZoneRules.grown(rocks, CORNER)
+			for index = 0, 4 * #rocks - 1 do
+				local angle = index * math.pi / 2
+				local facing = { x = math.round(math.cos(angle)), z = math.round(math.sin(angle)) }
+				local from = atFace(rocks[1 + index // 4], facing)
+				if isInside(from, rocks) then
+					continue
+				end
+				local at = LooseRules.escape(from, facing, 1, ground)
+				landed += 1
+				if at == from then
+					stayed += 1
+				elseif isInside(at, reach) then
+					corners += 1
+				end
+			end
+		end
+		expect(corners).toBe(0)
+		expect(landed > 500 and stayed < 0.02 * landed).toBe(true)
 	end)
 end)

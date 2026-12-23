@@ -23,8 +23,16 @@ export type Hooks = {
 	read changed: (session: Session, on: boolean) -> (),
 }
 
--- A player on their treadmill: the training in progress and what stops listening to the Humanoid.
-type Rider = { training: Progress.Training, stops: { () -> () } }
+-- A player on their treadmill: the training in progress, the Humanoid and what stops listening to
+-- it. `letGo` once they stopped walking since they got on; `walksSince`, when they began to walk
+-- again.
+type Rider = {
+	training: Progress.Training,
+	stops: { () -> () },
+	humanoid: Humanoid?,
+	letGo: boolean,
+	walksSince: number?,
+}
 
 local SCOPE = "Treadmill"
 
@@ -154,6 +162,7 @@ local function listen(session: Session, rider: Rider)
 	local function getOff()
 		Training.stop(session, true)
 	end
+	rider.humanoid = humanoid
 	table.insert(rider.stops, ctx.deps.humanoidEvents.onJumped(humanoid, getOff))
 	table.insert(rider.stops, ctx.deps.humanoidEvents.onDied(humanoid, getOff))
 end
@@ -161,7 +170,13 @@ end
 -- Puts the player of `session`, whose profile holds `speed`, on the belt at `belt` and starts their
 -- training now. The training is made first: a level without a row throws before anything changes.
 function Training.begin(session: Session, speed: number, belt: CFrame)
-	local rider: Rider = { training = trainingFrom(session, speed, Training.now()), stops = {} }
+	local rider: Rider = {
+		training = trainingFrom(session, speed, Training.now()),
+		stops = {},
+		humanoid = nil,
+		letGo = false,
+		walksSince = nil,
+	}
 	ctx.Movement.teleport(session, belt)
 	riders[session] = rider
 	listen(session, rider)
@@ -193,13 +208,32 @@ local function tickSession(session: Session, at: number)
 	end
 end
 
--- Credits every player who trains until `at`. A session that throws is counted and taken off
--- without a credit, so it does not stay on the belt gaining nothing; the others are still credited.
+-- Takes the player of `session` off, credited, once they walk: a push of WalkOffPush or more held for
+-- WalkOffSeconds until `at`. The walk that brought them there does not count until they let go.
+local function watchSession(session: Session, at: number)
+	local rider = riders[session]
+	local humanoid = if rider then rider.humanoid else nil
+	if humanoid == nil then
+		return
+	end
+	if ctx.deps.humanoidEvents.pushOf(humanoid) < Config.WalkOffPush then
+		rider.letGo, rider.walksSince = true, nil
+	elseif rider.letGo then
+		local since = rider.walksSince or at
+		rider.walksSince = since
+		if at - since >= Config.WalkOffSeconds then
+			Training.stop(session, true)
+		end
+	end
+end
+
+-- Runs `step` at `at` for every player who trains. A session that throws is counted and taken off
+-- without a credit, so it does not stay on the belt gaining nothing; the others still get theirs.
 -- Getting it off runs in its own pcall too: `stop` forgets the rider first, so a throw after that
 -- still leaves the player off, and the loop goes on.
-function Training.tick(at: number)
+local function eachRider(step: (session: Session, at: number) -> (), at: number)
 	for session in riders do
-		local ok, failure = pcall(tickSession, session, at)
+		local ok, failure = pcall(step, session, at)
 		if not ok then
 			tickFailed(session, failure)
 			local stopped, stopFailure = pcall(Training.stop, session, false)
@@ -208,6 +242,16 @@ function Training.tick(at: number)
 			end
 		end
 	end
+end
+
+-- Credits every player who trains until `at`.
+function Training.tick(at: number)
+	eachRider(tickSession, at)
+end
+
+-- Takes off every player who walks at `at`. Runs every frame.
+function Training.watch(at: number)
+	eachRider(watchSession, at)
 end
 
 return Training

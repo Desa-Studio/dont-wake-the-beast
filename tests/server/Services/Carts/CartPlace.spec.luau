@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
 local Config = require(ReplicatedStorage.Shared.Config.World)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -30,9 +31,9 @@ local TURNS = 8
 
 local h: ServerHarness.Harness
 
-beforeEach(function()
-	jest.resetModules()
-	h = ServerHarness.boot({ world = true })
+-- Boots the server with the whole map of `seed`, which the engine answers about.
+local function build(seed: number?)
+	h = ServerHarness.boot({ world = true, seed = seed })
 	for _ = 1, FRAMES_TO_FINISH do
 		h.frame:Fire(1 / 60)
 	end
@@ -43,19 +44,25 @@ beforeEach(function()
 			item.CanQuery = true
 		end
 	end
+end
+
+beforeEach(function()
+	jest.resetModules()
+	build()
 end)
 
 afterEach(function()
 	ServerHarness.destroy(h)
 end)
 
--- The solid parts of the map that `body` stands in, and "outside" when it is off the map.
+-- The solid parts of the map that `body` stands in, and "outside" when it is off the map. Those a
+-- cart goes through count too: one that appears drawn inside a treadmill looks broken (R001-T121).
 local function hits(body: BasePart): { string }
 	local asked = OverlapParams.new()
 	asked.FilterType = Enum.RaycastFilterType.Include
 	local map = assert(h.root:FindFirstChild("World"), "expected the map")
 	asked.FilterDescendantsInstances = { map }
-	asked.CollisionGroup = CartsConfig.CollisionGroup
+	asked.CollisionGroup = "Default"
 	asked.RespectCanCollide = true
 	local names = {}
 	for _, part in workspace:GetPartsInPart(body, asked) do
@@ -120,6 +127,40 @@ describe("Carts out on a plot", function()
 			expect(sweep(session, cart)).toEqual({})
 		end)
 	end
+end)
+
+describe("Carts among the rocks of Canyon", function()
+	-- A spot where the last cart fits on none of its twelve sides, facing most ways, and where a rock
+	-- is behind whoever faces +z. In 40 maps there is only this one.
+	local SEED = 4
+	local POCKET = Vector3.new(-162.1, ON_GROUND, -911.4)
+
+	it("never puts the middle of the cart inside a rock, even with rocks all around", function()
+		ServerHarness.destroy(h)
+		jest.resetModules()
+		build(SEED)
+		local last = CartsConfig.Carts[#CartsConfig.Carts]
+		local _, session = CartSteps.enter(h, A, { rebirths = last.Rebirth })
+		local rocks = SpawnRules.rocks(SEED, "Canyon")
+		local touched, inside = 0, {}
+		for turn = 0, TURNS - 1 do
+			local yaw = math.rad(turn * 360 / TURNS)
+			h.ctx.Movement.teleport(session, CFrame.new(POCKET) * CFrame.Angles(0, yaw, 0))
+			local body = CartSteps.body(h)
+			body.Anchored = true
+			touched += #hits(body)
+			for _, rock in rocks do
+				local at = { x = body.Position.X, z = body.Position.Z }
+				if WorldLayout.inRectangle(at, rock.center, rock.size) then
+					table.insert(inside, turn)
+				end
+			end
+		end
+
+		-- The spot is what it says: the cart does touch a rock there.
+		expect(touched > 0).toBe(true)
+		expect(inside).toEqual({})
+	end)
 end)
 
 describe("Carts taken out and parked", function()

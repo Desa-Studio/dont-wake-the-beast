@@ -3,7 +3,8 @@
 -- D71), and the Energy Drink (D72). The only module that writes `profile.speed` and
 -- `profile.drinkUntil`. A player gets on from the rectangle of their own treadmill with nothing in
 -- their arms; one loop credits everyone who trains every TickSeconds (Training), and getting off,
--- jumping, dying, a new character, loading a beast or leaving stops it, credited up to that moment.
+-- walking, jumping, dying, a new character, loading a beast or leaving stops it, credited up to that
+-- moment.
 -- Nothing trains while the player is away (D26); the drink, saved in Unix time, runs out anyway.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -65,7 +66,7 @@ local function mount(session: Session, _args: Context.ActionArgs): Context.Actio
 	elseif #ctx.Trip.cargoOf(session) > 0 then
 		return Result.fail("carrying")
 	elseif not alive(session) then
-		return Result.fail("not_available")
+		return Result.fail("not_ready")
 	end
 	local position = ctx.Movement.positionOf(session)
 	local index = ctx.World.plotOf(session)
@@ -120,10 +121,11 @@ local function expireDrinks(at: number)
 	end
 end
 
--- The loop of the module: every TickSeconds, credits everyone who trains and ends the drinks that
--- ran out.
+-- The loop of the module: takes off who walks every frame and, every TickSeconds, credits everyone
+-- who trains and ends the drinks that ran out.
 local function tick()
 	local clockNow = ctx.deps.clock()
+	Training.watch(clockNow)
 	if clockNow - lastTick < Config.TickSeconds then
 		return
 	end

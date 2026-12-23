@@ -61,3 +61,19 @@ describe("ZoneRules.grown", function()
 		end
 	)
 end)
+
+describe("ZoneRules.gap", function()
+	it("is the distance from the nearest point of the step", function()
+		local from, to = { x = -13, z = 0 }, { x = 13, z = 0 }
+
+		expect(ZoneRules.gap({ x = 2, z = 5 }, from, to)).toBe(5)
+		expect(ZoneRules.gap({ x = 16, z = -4 }, from, to)).toBe(5)
+		expect(ZoneRules.gap({ x = -16, z = 4 }, from, to)).toBe(5)
+	end)
+
+	it("is the distance from the point of a step that went nowhere", function()
+		local at = { x = 1, z = 1 }
+
+		expect(ZoneRules.gap({ x = 4, z = 5 }, at, at)).toBe(5)
+	end)
+end)

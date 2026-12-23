@@ -224,7 +224,7 @@ end
 local function refusalOf(session: Session, biome: string): string
 	if ctx.Trip.countOf(session) > 0 then
 		return "carrying"
-	elseif #ctx.Pen.entriesOf(session) >= ctx.Pen.capacityOf(session) then
+	elseif ctx.Pen.countOf(session) >= ctx.Pen.capacityOf(session) then
 		return "pen_full"
 	end
 	return if ctx.Biomes.isOpen(session, biome) then "refused" else "locked"
@@ -257,7 +257,7 @@ function DevTools.addBeast(player: Player): Result<number>
 	if refusal then
 		return Result.fail(refusal)
 	end
-	return Result.ok(#ctx.Pen.entriesOf(found.value))
+	return Result.ok(ctx.Pen.countOf(found.value))
 end
 
 -- The biome whose four deliverBiome takes to a player who stands at `position`: the one they are in or,
