@@ -40,6 +40,20 @@ describe("SizeRules", function()
 		end
 	end)
 
+	it("knows the largest one of each species: a Legendary is always normal", function()
+		expect(SizeRules.largest("meadow_rare")).toBe(CreatureView.Sizes.Large)
+		expect(SizeRules.largest("meadow_legendary")).toBe(1)
+		expect(SizeRules.largest(nil)).toBe(CreatureView.Sizes.Large)
+		expect(SizeRules.largest("meadow_dragon")).toBe(CreatureView.Sizes.Large)
+	end)
+
+	it("reads a size that crossed the wire: one it does not know is normal", function()
+		expect(SizeRules.read("Large")).toBe("Large")
+		expect(SizeRules.read("Small")).toBe("Small")
+		expect(SizeRules.read("Huge")).toBeNil()
+		expect(SizeRules.read(nil)).toBeNil()
+	end)
+
 	it("throws for the weight of a species the game does not have", function()
 		expect(function()
 			SizeRules.weight("meadow_dragon", "Large")

@@ -26,6 +26,8 @@ export type PenWalkConfig = {
 	read CloseStuds: number,
 	read NearStuds: number,
 	read NearSeconds: number,
+	-- How many times as long as wide a beast is, for those that stand still to leave each other room.
+	read LongTimes: number,
 	-- A beast drawn with blocks has no legs to move: it goes in small hops, this high and this long.
 	read HopStuds: number,
 	read HopSeconds: number,
@@ -44,6 +46,7 @@ local PenWalk: PenWalkConfig = table.freeze({
 	CloseStuds = 30,
 	NearStuds = 60,
 	NearSeconds = 1 / 40,
+	LongTimes = 2,
 	HopStuds = 0.2,
 	HopSeconds = 0.45,
 })

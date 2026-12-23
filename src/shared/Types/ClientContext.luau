@@ -48,6 +48,8 @@ export type ClientDeps = {
 	read ownPosition: (() -> Vector3?)?,
 	-- Where the camera is, or nil while there is none.
 	read cameraPosition: (() -> Vector3?)?,
+	-- Where a point of the world is on the screen, in real px, or nil behind the camera.
+	read toScreen: ((point: Vector3) -> Vector2?)?,
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,
 	-- Seconds on a clock that only moves forward: `os.clock` in the game, a FakeClock in a test.

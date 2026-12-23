@@ -9,6 +9,17 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+describe("Format.rate", function()
+	it("keeps one decimal under 10, so that a small one does not read as nothing", function()
+		local got = {}
+		for index, value in { 0, 0.8, 1, 1.5, 2.4, 9.99, 12.8, 1234.5 } do
+			got[index] = Format.rate(value)
+		end
+
+		expect(got).toEqual({ "0", "0.8", "1", "1.5", "2.4", "9.9", "12", "1,234" })
+	end)
+end)
+
 describe("Format.thousands", function()
 	it("separates thousands with commas", function()
 		expect(Format.thousands(0)).toBe("0")

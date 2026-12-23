@@ -72,6 +72,10 @@ export type Harness = {
 	chatOpen: boolean,
 	chatReady: boolean,
 	chatPlace: { atBottom: boolean, screen: Vector2, room: Vector2 }?,
+	-- Where a point of the world is on the screen: unless a spec sets it, no two are near each other.
+	toScreen: ((point: Vector3) -> Vector2?)?,
+	-- The UserId of the local player.
+	userId: number,
 	made: number,
 }
 
@@ -109,6 +113,7 @@ function ClientHarness.new(): Harness
 		inputListeners = {},
 		chatOpen = false,
 		chatReady = true,
+		userId = LOCAL_USER_ID,
 		made = 0,
 	}
 end
@@ -146,9 +151,14 @@ local function pricesOf(harness: Harness): (id: number, isPass: boolean) -> numb
 	end
 end
 
--- The device in use, its keys and the focus of the gamepad.
+-- The device in use: its screen, its keys and the focus of the gamepad.
 local function deviceOf(harness: Harness)
 	return {
+		toScreen = function(point: Vector3): Vector2?
+			local toScreen = harness.toScreen
+			-- One under the other, so that none covers another.
+			return if toScreen then toScreen(point) else Vector2.new(0, point.X * 1000)
+		end,
 		savedQuality = function(): number?
 			return harness.savedQuality
 		end,
@@ -216,6 +226,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		cameraPosition = function()
 			return harness.here
 		end,
+		toScreen = device.toScreen,
 		rootOf = function(userId: number)
 			harness.lookups += 1
 			return harness.roots[userId]

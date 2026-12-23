@@ -170,6 +170,25 @@ function PenWalkRules.advance(from: Walk, leg: Leg, seconds: number): Walk
 	}
 end
 
+-- The spot of the pen of plot `index` for a beast that will stand still there facing the plaza, with
+-- others standing at `taken`: the one with the most room, so that they spread over the whole pen
+-- before any two stand one behind the other.
+function PenWalkRules.clearSpot(index: number, taken: { Point }): Point
+	local spots = WorldLayout.penSpots(index)
+	local best, most = spots[1], -1
+	for _, spot in spots do
+		local room = math.huge
+		for _, other in taken do
+			local beside, behind = math.abs(spot.x - other.x), math.abs(spot.z - other.z)
+			room = math.min(room, math.max(beside, behind / PenWalk.LongTimes))
+		end
+		if room > most then
+			best, most = spot, room
+		end
+	end
+	return best
+end
+
 -- Where the beast of `leg` is at `now`, for a drawing that is born then.
 function PenWalkRules.at(leg: Leg, now: number): Walk
 	local start: Walk = { x = leg.from.x, z = leg.from.z, heading = leg.facing, moving = false }

@@ -106,6 +106,11 @@ local deps: ClientContext.ClientDeps = {
 		local camera = Workspace.CurrentCamera
 		return if camera then camera.CFrame.Position else nil
 	end,
+	toScreen = function(point: Vector3): Vector2?
+		local camera = Workspace.CurrentCamera
+		local at = if camera then camera:WorldToViewportPoint(point) else Vector3.zero
+		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
+	end,
 	rootOf = rootOf,
 	clock = os.clock,
 	-- The clock the client shares with the server (decision D53).

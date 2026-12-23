@@ -214,6 +214,17 @@ function SpawnRules.rollMutation(rng: Random): Beast.Mutation?
 	return SpawnRules.mutationFor(rng:NextNumber())
 end
 
+-- Returns how deep in the world the middle of each row of potholes of `biome` is, from the plaza.
+function SpawnRules.potholeRows(biome: string): { number }
+	local holes, strip = configOf(biome).Potholes, WorldLayout.biome(biome)
+	local rows: { number } = {}
+	for row = 1, holes.Rows do
+		local along = holes.From + (holes.To - holes.From) * (row - 1) / (holes.Rows - 1)
+		table.insert(rows, -(strip.start + along * strip.length))
+	end
+	return rows
+end
+
 -- Returns the potholes of `biome`: Rows rows spread evenly from From to To of the strip's length,
 -- in pairs. A row is one pothole every Width + Gap studs, from wall to wall; the seed picks where
 -- the first row of each pair starts and the second is shifted half a period, so the pair covers
@@ -229,8 +240,7 @@ function SpawnRules.potholes(seed: number, biome: string): { Zone }
 	local rng = SpawnRules.rngFor(seed, biome, "spawns")
 	local potholes: { Zone } = {}
 	local offset = 0
-	for row = 1, holes.Rows do
-		local along = holes.From + (holes.To - holes.From) * (row - 1) / (holes.Rows - 1)
+	for row, z in SpawnRules.potholeRows(biome) do
 		offset = if row % 2 == 1 then rng:NextNumber(0, period) else (offset + period / 2) % period
 		-- The pothole at x = -edge + offset + k · period, for every k that reaches into the strip.
 		local first = math.floor(-(offset + half) / period) + 1
@@ -239,10 +249,7 @@ function SpawnRules.potholes(seed: number, biome: string): { Zone }
 			local x = -edge + offset + k * period
 			local left, right = math.max(x - half, -edge), math.min(x + half, edge)
 			local size = { x = right - left, z = holes.Depth }
-			table.insert(
-				potholes,
-				{ center = pointAt(strip, along, (left + right) / 2), size = size }
-			)
+			table.insert(potholes, { center = { x = (left + right) / 2, z = z }, size = size })
 		end
 	end
 	return potholes

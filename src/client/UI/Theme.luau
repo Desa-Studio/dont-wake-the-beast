@@ -165,7 +165,14 @@ local Sizes = frozen({
 	BarGloss = frozen({ Height = 0.28, Inset = 3, Fade = 0.55 }),
 	BarPulse = frozen({ Stroke = 2, Fade = 0.35 }),
 	Slot = frozen({ Size = 80, Stroke = 3, Line = 1.4, LineFade = 0.15, Inset = 8, Fade = 0.35 }),
-	SlotContent = frozen({ Icon = 0.62, Lift = 0.06, Tint = 0.6, Rays = 1.6, RaysFade = 0.45 }),
+	SlotContent = frozen({
+		Icon = 0.62,
+		Lift = 0.06,
+		Tint = 0.6,
+		Rays = 1.6,
+		RaysFade = 0.45,
+		Tag = Vector2.new(0.2, 0.82),
+	}),
 	SlotQuantity = frozen({ Width = 44, Height = 20, Inset = 6, Size = 15, Stroke = 2.4 }),
 	IconTile = frozen({ Corner = 0.22, Stroke = 2, Letter = 0.6 }),
 	Toast = frozen({ Size = Vector2.new(360, 52), Rows = 3, Gap = 8, Top = 16, ZIndex = 100 }),
@@ -182,8 +189,18 @@ local Sizes = frozen({
 	-- icon as a tilted sticker at the left.
 	-- From `PairFrom` beasts on, which only a cart holds, the rows go in two columns of smaller ones.
 	SleepBar = frozen({ Top = 12, Icon = 44, Gap = 6, Tilt = -8, PairFrom = 3, PairIcon = 36 }),
-	-- The mark over a sleeping beast: a pill of `Size` px with the icon at its left, floating
-	-- `Lift` studs over the beast's body; a beast too heavy pulses.
+	-- A sticker with one word, such as the size of a beast.
+	Tag = frozen({
+		Size = Vector2.new(58, 26),
+		Corner = 6,
+		Stroke = 2,
+		Tilt = -8,
+		Text = 17,
+		TextStroke = 2,
+	}),
+	-- The mark over a sleeping beast: a pill of `Size` real px, `Compact` times that on a phone, with
+	-- the icon at its left, floating `Lift` studs over the beast's body; a beast too heavy pulses. Two
+	-- marks stay `Gap` px apart, or only the one of the nearer beast shows.
 	WeightMark = frozen({
 		Size = Vector2.new(170, 48),
 		Lift = 7,
@@ -194,6 +211,8 @@ local Sizes = frozen({
 		TextStroke = 2.6,
 		Padding = 6,
 		Tilt = -8,
+		Compact = 0.6,
+		Gap = 6,
 	}),
 })
 
@@ -246,8 +265,9 @@ local Panels = frozen({
 	-- Inside a window: the space around the content, and between rows and cards.
 	Padding = 12,
 	Gap = 8,
-	-- One beast of the pen: its slot over its name, in up to two lines, and what it makes.
-	Card = Vector2.new(120, 148),
+	-- One beast of the pen: its slot over its name, in up to two lines, and what it makes. As wide as
+	-- "Tiny Crystal Meadow Snoozer" needs to be read on a phone; three never fitted in a row.
+	Card = Vector2.new(144, 148),
 	-- The column of the pen panel with the count, the chosen beast and the sale.
 	Detail = 220,
 	-- One row of the upgrades panel and the badge over its icon.

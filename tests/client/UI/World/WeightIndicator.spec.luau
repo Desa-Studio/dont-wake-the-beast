@@ -150,6 +150,147 @@ describe("WeightIndicator over the beast", function()
 	end)
 end)
 
+describe("WeightIndicator and the size", function()
+	it("marks a large beast by its own weight", function()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		-- As far from plot 4 as the band of Snorehorn, but to the side.
+		local home = WorldLayout.plot(4).delivery.center
+		local spot = Vector3.new(home.x + 366, 3, home.z)
+		harness.here, harness.ownPosition = spot, spot
+		listener({ values = { plot = 4, speed = 150 }, cleared = {} })
+		local model = sleeper("meadow_rare", 0)
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ meadow_rare = "Easy/Reach" })
+
+		model:SetAttribute("Size", "Large")
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ meadow_rare = "Risky/Tight" })
+	end)
+end)
+
+-- Canyon, but outside its strip, far from the beasts of the game's own server.
+local CANYON = Vector3.new(300, 3, -900)
+local LEVELS = { Pen = 4, Feeder = 5, CalmKit = 3, SoftGrip = 5, Cage = 5, Suspension = 5 }
+
+-- A player of plot 4 in Canyon with the third cart out, with `values` on top.
+local function setOut(values: { [string]: unknown })
+	harness.here, harness.ownPosition = CANYON, CANYON
+	local cage = { value = 325, at = 1000, rate = 0 }
+	local all: { [string]: unknown } = {
+		plot = 4,
+		speed = 12600,
+		upgrades = LEVELS,
+		calmCharges = 5,
+		cart = { index = 3, slots = 4, mode = "out", cage = cage, cageMax = 325 },
+	}
+	for name, value in values do
+		all[name] = value
+	end
+	local listener = assert(harness.stateListener, "expected ClientState to be listening")
+	listener({ values = all, cleared = {} })
+end
+
+-- The bars of `count` beasts of `species` and `size` the local player carries, at `sleep`.
+local function carrying(count: number, species: string, sleep: number, size: string?): unknown
+	local bars = {}
+	for index = 1, count do
+		local model = ClientHarness.beast(harness, "Carried", Vector3.new(30, 0, 0))
+		model:SetAttribute("Species", species)
+		model:SetAttribute("Size", size)
+		model:SetAttribute("Carrier", harness.userId)
+		local id = model:GetAttribute("BeastId")
+		bars[index] = { id = id, species = species, value = sleep, at = 1000, rate = 0 }
+	end
+	return bars
+end
+
+describe("WeightIndicator and the load", function()
+	it("stops saying Easy of the one that would break the cart", function()
+		setOut({})
+		sleeper("canyon_rare", 0)
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ canyon_rare = "Easy/Reach" })
+
+		setOut({ trip = carrying(3, "canyon_rare", 60) })
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ canyon_rare = "Too heavy/Heavy" })
+	end)
+
+	it("counts the size of what the player carries", function()
+		setOut({})
+		sleeper("canyon_common", 0)
+		setOut({ trip = carrying(3, "canyon_rare", 90, "Small") })
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ canyon_common = "Easy/Reach" })
+
+		for _, model in harness.serverRoot:GetChildren() do
+			if model:GetAttribute("State") == "Carried" then
+				model:SetAttribute("Size", "Large")
+			end
+		end
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ canyon_common = "Risky/Tight" })
+	end)
+
+	it("counts the bars as they are now and the Calms that are left", function()
+		setOut({})
+		sleeper("canyon_common", 0)
+		setOut({ trip = carrying(3, "canyon_common", 25) })
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ canyon_common = "Risky/Tight" })
+
+		setOut({ calmCharges = 9 })
+		ClientHarness.check(harness)
+		expect(marks()).toEqual({ canyon_common = "Easy/Reach" })
+	end)
+end)
+
+describe("WeightIndicator on the screen", function()
+	-- Has each beast drawn at (`x` of its place) px across the screen for each stud.
+	local function project(pxPerStud: number)
+		harness.toScreen = function(point: Vector3): Vector2?
+			return Vector2.new((point.X - harness.here.X) * pxPerStud, 100)
+		end
+	end
+
+	it("leaves out the marks that would cover a nearer one, and shows those that fit", function()
+		project(20)
+		sleeper("meadow_common", 0)
+		sleeper("meadow_rare", 5)
+		sleeper("meadow_epic", 12)
+		ClientHarness.check(harness)
+
+		-- 100 px apart they would overlap; 240 px apart they do not.
+		expect(marks()).toEqual({ meadow_common = "Easy/Reach", meadow_epic = "Too heavy/Heavy" })
+	end)
+
+	it("shows no mark over a beast behind the camera", function()
+		harness.toScreen = function(_point: Vector3): Vector2?
+			return nil
+		end
+		sleeper("meadow_common", 0)
+		ClientHarness.check(harness)
+
+		expect(marks()).toEqual({})
+	end)
+
+	it("is smaller on a phone, with letters a child still reads", function()
+		screen.destroy()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		screen = require(UI.World.WeightIndicator).build(layer, ctx)
+		sleeper("meadow_common", 0)
+		ClientHarness.check(harness)
+
+		local mark = billboards()[1]
+		local full = Theme.Sizes.WeightMark
+		local scale = mark.Size.X.Offset / full.Size.X
+		expect(mark.Size.X.Offset).toBeLessThanOrEqual(120)
+		expect(full.Text * scale).toBeGreaterThanOrEqual(12)
+	end)
+end)
+
 describe("WeightIndicator and the Speed", function()
 	it("recomputes a mark when the Speed changes (E13)", function()
 		local listener = assert(harness.stateListener, "expected ClientState to be listening")

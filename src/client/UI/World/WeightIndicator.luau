@@ -1,150 +1,43 @@
 --!strict
 -- WeightIndicator: a mark over each sleeping beast near the camera that says whether the local
 -- player would bring it home asleep (Easy), restless (Risky) or not at all (Too heavy), after
--- MovementRules with the player's Speed (the state key `speed`), the species' weight and drain,
--- and the straight way to the delivery zone of the player's own plot. With the cart out a beast
--- counts half its weight, as it would ride in it (decision D77). The marks are BillboardGuis
+-- HaulRules: with the player's Speed, the size of the beast, the straight way to the delivery zone of
+-- their own plot and everything they already carry (decision D124). The marks are BillboardGuis
 -- in a folder of their own under the PlayerGui, made as more beasts come near and reused after
--- that.
+-- that. Of two that would cover each other only the one of the nearer beast shows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
-local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
+local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
+local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
+local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
-local Packages = require(ReplicatedStorage.Shared.Types.Packages)
-local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
-local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local WeightMark = require(script.Parent.WeightMark)
 
 type ClientContext = ClientContext.ClientContext
+type NearBeast = ClientContext.NearBeast
 type Indicator = MovementRules.Indicator
 
 local NAME = "WeightIndicator"
 local FOLDER_NAME = "WeightMarks"
 local MARK = Theme.Sizes.WeightMark
-local COLORS = Theme.Colors
 -- The Speed of a new player, while the server has sent none or sent one that is not a number.
 local NEW_PLAYER_SPEED = 0
 
--- What a mark shows for each indicator: its icon in Assets, its text and its colors.
-type Look = { read icon: string, read text: string, read colors: ColorSequence }
-
-local LOOKS: { [Indicator]: Look } = {
-	reach = table.freeze({ icon = "Reach", text = "Easy", colors = COLORS.Marks.reach }),
-	tight = table.freeze({ icon = "Tight", text = "Risky", colors = COLORS.Marks.tight }),
-	heavy = table.freeze({ icon = "Heavy", text = "Too heavy", colors = COLORS.Marks.heavy }),
-}
-table.freeze(LOOKS)
-
--- One mark: the billboard, what changes in it, what it says now and the pulse it has while that is
--- heavy.
-type Mark = {
-	gui: BillboardGui,
-	fill: UIGradient,
-	scale: UIScale,
-	text: Layers.Text,
-	icons: { [string]: GuiObject },
-	indicator: Indicator?,
-	stopPulse: (() -> ())?,
-}
+-- What a beast gets: its mark, and how far it is from the player.
+type Marked = { read beast: NearBeast, read indicator: Indicator, read away: number }
 
 local WeightIndicator = {}
-
--- The pill of a mark: a gradient under studs, an outline, an inner line and its text.
-local function buildPanel(body: Frame): (UIGradient, Layers.Text)
-	local panel = Layers.frame("Panel", body)
-	Layers.corner(panel, MARK.Corner)
-	local fill = Layers.paint(panel, COLORS.Marks.reach)
-	Layers.stroke(panel, COLORS.StrokeDark, MARK.Stroke)
-	Layers.studs(panel, true)
-	Layers.line(panel, Theme.Sizes.Bevel.Inset, COLORS.White, Theme.Sizes.Bevel.Fade)
-	local text = Layers.text(panel, {
-		name = "Text",
-		text = "",
-		font = Theme.Fonts.Hud,
-		size = MARK.Text,
-		stroke = MARK.TextStroke,
-		tint = COLORS.StrokeDark,
-		extruded = true,
-	})
-	local left = MARK.Icon + MARK.Padding
-	text.box.Position = UDim2.fromOffset(left, 0)
-	text.box.Size = UDim2.new(1, -(left + MARK.Padding), 1, 0)
-	return fill, text
-end
-
--- The three icons of a mark, stacked at its left as a tilted sticker; one shows at a time.
-local function buildIcons(body: Frame, trove: Packages.Trove): { [string]: GuiObject }
-	local holder = Layers.frame("Icons", body)
-	holder.Size = UDim2.fromOffset(MARK.Icon, MARK.Icon)
-	holder.AnchorPoint = Vector2.new(0, 0.5)
-	holder.Position = UDim2.new(0, MARK.Padding / 2, 0.5, 0)
-	holder.Rotation = MARK.Tilt
-	holder.ZIndex = Layers.Z.Sticker
-	local icons: { [string]: GuiObject } = {}
-	for _, look in LOOKS do
-		local icon = Icon.new(holder, { name = look.icon, size = MARK.Icon })
-		Layers.own(trove, icon)
-		icon.instance.Name = look.icon
-		icon.instance.Visible = false
-		icons[look.icon] = icon.instance
-	end
-	return icons
-end
-
--- A new mark in `folder`, hidden until it is put over a beast.
-local function buildMark(folder: Folder, trove: Packages.Trove): Mark
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "WeightMark"
-	gui.Size = UDim2.fromOffset(MARK.Size.X, MARK.Size.Y)
-	gui.LightInfluence = 0
-	gui.MaxDistance = BeastLook.MarkDistance
-	gui.Enabled = false
-	local body = Layers.frame("Body", gui)
-	local scale = Instance.new("UIScale")
-	scale.Parent = body
-	local fill, text = buildPanel(body)
-	local icons = buildIcons(body, trove)
-	gui.Parent = folder
-	trove:Add(gui)
-	return { gui = gui, fill = fill, scale = scale, text = text, icons = icons }
-end
-
--- Puts `mark` over `beast`, clear of the top of its drawing, with the look of `indicator`, painted
--- again only when that changed.
-local function show(mark: Mark, beast: ClientContext.NearBeast, indicator: Indicator)
-	if mark.gui.Adornee ~= beast.body then
-		mark.gui.Adornee = beast.body
-	end
-	local lift = math.max(MARK.Lift, beast.top + BeastLook.MarkClear)
-	mark.gui.StudsOffset = Vector3.new(0, lift, 0)
-	if mark.indicator ~= indicator then
-		mark.indicator = indicator
-		local look = LOOKS[indicator]
-		mark.fill.Color = look.colors
-		Layers.write(mark.text, look.text)
-		for name, icon in mark.icons do
-			icon.Visible = name == look.icon
-		end
-	end
-	Pulse.toggle(mark, mark.scale, indicator == "heavy")
-	mark.gui.Enabled = true
-end
-
-local function hide(mark: Mark)
-	-- Disabled is enough: the next beast it shows over takes its Adornee.
-	mark.gui.Enabled = false
-	Pulse.toggle(mark, mark.scale, false)
-end
-
--- What the marks are worked out for: the player's own delivery zone, their Speed and whether their
--- cart is out, in which a beast counts half its weight.
-type Trip = { home: Vector2, speed: number, inCart: boolean }
 
 -- The Speed the server sent for the local player: that of a new player while it is missing or is
 -- not a finite number of 0 or more (NaN compares false).
@@ -156,29 +49,132 @@ local function speedOf(speed: unknown): number
 		else NEW_PLAYER_SPEED
 end
 
--- The trip the local player would make now, or nil while they have no plot to go to.
-local function tripOf(ctx: ClientContext): Trip?
+-- The size of each beast the local player carries, by its id, as the server shows it on its model.
+local function sizesOf(ctx: ClientContext): { [string]: Beast.Size }
+	local sizes: { [string]: Beast.Size } = {}
+	for model, carrier in ctx.BeastView.carried() do
+		local id = model:GetAttribute("BeastId")
+		local value = model:GetAttribute(CreatureView.SizeAttribute)
+		local size = SizeRules.read(if type(value) == "string" then value else nil)
+		if carrier == ctx.deps.userId and type(id) == "string" and size then
+			sizes[id] = size
+		end
+	end
+	return sizes
+end
+
+-- The beasts the local player carries, in their arms or in their cart, with their bars at `now`.
+local function ridersOf(ctx: ClientContext, now: number): { HaulRules.Rider }
+	local riders: { HaulRules.Rider } = {}
+	local cargo = ctx.TripControls.cargo()
+	local sizes: { [string]: Beast.Size } = if #cargo > 0 then sizesOf(ctx) else {}
+	for _, bar in cargo do
+		-- A species this client does not know, after an update of the server, has no weight here.
+		if BeastRegistry.has(bar.species) then
+			local rider: HaulRules.Rider = {
+				species = bar.species,
+				size = sizes[bar.id],
+				sleep = SleepRules.meterAt(bar, now),
+			}
+			table.insert(riders, rider)
+		end
+	end
+	return riders
+end
+
+-- The way home the local player would make now, or nil while they have no plot to go to.
+local function haulOf(ctx: ClientContext): HaulRules.Haul?
 	local plot = OwnPlot.layout(ctx)
 	if plot == nil then
 		return nil
 	end
-	local home, cart = plot.delivery.center, ctx.CartControls.view()
+	local serverTime = ctx.deps.serverTime
+	local now = if serverTime then serverTime() else 0
+	local cart, levels = ctx.CartControls.view(), ctx.EconomyControls.upgrades()
+	local inCart = cart ~= nil and cart.mode == "out"
 	return {
-		home = Vector2.new(home.x, home.z),
+		home = plot.delivery.center,
 		speed = speedOf(ctx.ClientState.get("speed")),
-		inCart = cart ~= nil and cart.mode == "out",
+		inCart = inCart,
+		riders = ridersOf(ctx, now),
+		calms = ctx.TripControls.calmCharges(),
+		cage = if inCart then ctx.CartControls.cageAt(now) or 0 else 0,
+		softGrip = UpgradeRules.effect("SoftGrip", levels.SoftGrip),
+		suspension = UpgradeRules.effect("Suspension", levels.Suspension),
 	}
 end
 
--- The indicator of a beast of `speciesId` at `position` for `trip`.
-local function indicatorOf(speciesId: string, position: Vector3, trip: Trip): Indicator?
-	if not BeastRegistry.has(speciesId) then
-		return nil
+-- The sleeping beasts near the camera with their marks for `haul`, the nearest to the player first.
+local function markedOf(ctx: ClientContext, haul: HaulRules.Haul): { Marked }
+	local ownPosition = ctx.deps.ownPosition
+	local here = if ownPosition then ownPosition() else nil
+	local marked: { Marked } = {}
+	for _, beast in ctx.BeastView.sleepingNear(BeastLook.MarkDistance) do
+		if BeastRegistry.has(beast.species) then
+			local at = { x = beast.position.X, z = beast.position.Z }
+			local find = { species = beast.species, size = SizeRules.read(beast.size), at = at }
+			table.insert(marked, {
+				beast = beast,
+				indicator = HaulRules.mark(haul, find),
+				away = if here then (beast.position - here).Magnitude else 0,
+			})
+		end
 	end
-	local species = BeastRegistry.get(speciesId)
-	local distance = (Vector2.new(position.X, position.Z) - trip.home).Magnitude
-	local weight = if trip.inCart then CartRules.loadWeight(species.weight) else species.weight
-	return MovementRules.indicator(trip.speed, weight, species.sleepDrain, distance)
+	table.sort(marked, function(a: Marked, b: Marked): boolean
+		return if a.away == b.away then a.beast.id < b.beast.id else a.away < b.away
+	end)
+	return marked
+end
+
+-- Those of `marked` whose marks, at `factor` times their size, show whole: in front of the camera and
+-- clear of every nearer one.
+local function clearOf(ctx: ClientContext, marked: { Marked }, factor: number): { Marked }
+	local toScreen = ctx.deps.toScreen
+	if toScreen == nil then
+		return marked
+	end
+	local room = MARK.Size * factor + Vector2.one * MARK.Gap
+	local shown: { Marked }, places: { Vector2 } = {}, {}
+	for _, one in marked do
+		local lift = Vector3.new(0, WeightMark.liftOf(one.beast), 0)
+		local at = toScreen(one.beast.position + lift)
+		local isClear = at ~= nil
+		for _, place in places do
+			local off = if at then (at - place):Abs() else Vector2.zero
+			isClear = isClear and (off.X >= room.X or off.Y >= room.Y)
+		end
+		if at and isClear then
+			table.insert(shown, one)
+			table.insert(places, at)
+		end
+	end
+	return shown
+end
+
+-- The marks there are, and what makes one more.
+type Marks = { read all: { WeightMark.Mark }, read make: () -> WeightMark.Mark }
+
+-- Has `marks` show `shown` and nothing else: a beast keeps the mark it had.
+local function showAll(marks: Marks, shown: { Marked }, factor: number)
+	local byBeast: { [string]: WeightMark.Mark }, free: { WeightMark.Mark } = {}, {}
+	local isShown: { [string]: boolean } = {}
+	for _, one in shown do
+		isShown[one.beast.id] = true
+	end
+	for _, mark in marks.all do
+		if mark.beast and isShown[mark.beast] then
+			byBeast[mark.beast] = mark
+		else
+			table.insert(free, mark)
+		end
+	end
+	for _, one in shown do
+		local mark = byBeast[one.beast.id] or table.remove(free) or marks.make()
+		WeightMark.show(mark, one.beast, one.indicator, factor)
+	end
+	for _, mark in free do
+		WeightMark.hide(mark)
+	end
 end
 
 -- Builds the screen: an empty frame in the HUD, `parent`, and the folder of the marks under
@@ -188,28 +184,26 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	local folder: Folder = trove:Add(Instance.new("Folder"))
 	folder.Name = FOLDER_NAME
-	local marks: { Mark } = {}
+	local all: { WeightMark.Mark } = {}
+	local marks: Marks = {
+		all = all,
+		make = function(): WeightMark.Mark
+			local mark = WeightMark.new(folder, trove)
+			table.insert(all, mark)
+			return mark
+		end,
+	}
 	trove:Add(function()
-		-- What pulses leaves the loop of Motion with its mark.
-		for _, mark in marks do
-			Pulse.toggle(mark, mark.scale, false)
+		for _, mark in all do
+			WeightMark.rest(mark)
 		end
 	end)
 	local sinceCheck = 0
 	local function refresh()
-		local trip = tripOf(ctx)
-		local used = 0
-		for _, beast in if trip then ctx.BeastView.sleepingNear(BeastLook.MarkDistance) else {} do
-			local indicator = if trip then indicatorOf(beast.species, beast.position, trip) else nil
-			if indicator then
-				used += 1
-				marks[used] = marks[used] or buildMark(folder, trove)
-				show(marks[used], beast, indicator)
-			end
-		end
-		for index = used + 1, #marks do
-			hide(marks[index])
-		end
+		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
+		local haul = haulOf(ctx)
+		local marked = if haul then markedOf(ctx, haul) else {}
+		showAll(marks, clearOf(ctx, marked, factor), factor)
 	end
 	local frame = ctx.deps.frame
 	if frame and ctx.deps.guiRoot then
