@@ -137,7 +137,7 @@ end)
 
 describe("BeastView sizes of a painted creature", function()
 	it("draws its mesh as big as its size, awake, asleep and from afar", function()
-		for size, scale in { Small = 0.8, Large = 1.25 } do
+		for size, scale in CreatureView.Sizes do
 			local drawing = ctx.BeastView.buildDrawing({
 				name = "painted",
 				species = "meadow_uncommon",

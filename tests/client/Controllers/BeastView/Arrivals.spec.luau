@@ -88,7 +88,7 @@ end
 describe("BeastView when a variant arrives", function()
 	it("changes a few drawings a frame, the nearest first and the spare ones last", function()
 		boot()
-		local far, near = {}, {}
+		local far: { Model }, near: { Model } = {}, {}
 		local spare = golden(1, "Idle")
 		spare.Parent = nil
 		for at = 1, LIMIT do
@@ -120,7 +120,7 @@ describe("BeastView when a variant arrives", function()
 
 	it("has the ones that wait go on breathing, painted", function()
 		boot()
-		local drawings = {}
+		local drawings: { Model } = {}
 		for at = 1, LIMIT + 1 do
 			table.insert(drawings, golden(10 + at, "Sleep"))
 		end
