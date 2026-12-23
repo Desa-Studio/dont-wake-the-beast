@@ -47,7 +47,7 @@ gigantes, y algunas siguen dormidas.
 - Rampas, puentes que se pisan o desniveles en la zona de juego.
 - Funciones nuevas en la plaza: mercado y carros son para mirar.
 - Cambiar las bestias (siguen en low poly, spec 002), los carros del juego o la interfaz.
-- Un cuarto bioma.
+- ~~Un cuarto bioma.~~ Sustituido por D33: el mapa tiene cinco etapas.
 
 ## Anti-objetivos (fallaría aunque se vea bien)
 
@@ -143,7 +143,7 @@ En los de Swamp y Canyon, la barrera translúcida de hoy llena el arco para quie
 | Idea | El prado del gigante dormido | El pantano que mira | El cementerio del dragón |
 | Luz | Mañana clara | Verde y brumosa, con brillos | Atardecer dorado |
 | Colores | Verde vivo, camino claro, agua azul | Verde oliva, turquesa, violeta | Arcilla, crema, turquesa en los cristales |
-| Gigante dormido | Toro cornudo con hierba en el lomo | Cocodrilo con musgo, tumbado en la orilla | Dragón con las alas plegadas: cierra el fondo del mapa |
+| Gigante dormido | Toro cornudo con hierba en el lomo | Cocodrilo con musgo, tumbado en la orilla | Dragón con las alas plegadas, en su cueva del lado oeste |
 | Pieza central, sobre el camino | Costillas de mamut | Cráneo de serpiente con ojos que brillan: se pasa por su boca | Huesos de una garra gigante: se pasa bajo los dedos |
 | Otros huesos | Cráneo de mamut con colmillos, junto al muro | Espinazo de la serpiente, que entra y sale del suelo | Cráneo de tres cuernos medio enterrado, junto al muro, y fósiles en las paredes |
 | Margen | Nidos con huevos, robles, rocas con musgo | Setas gigantes, árboles muertos con lianas | Chimeneas de roca a franjas, nidos, cristales |
@@ -151,9 +151,28 @@ En los de Swamp y Canyon, la barrera translúcida de hoy llena el arco para quie
 | Aire | Nubes, mariposas | Luciérnagas, niebla baja | Polvo dorado |
 | Ladera | Bosque de robles y pinos en terrazas | Bosque de setas y árboles caídos | Paredes de estratos con nidos y chimeneas |
 
+- **Frost y Volcano** (D33) siguen a Canyon con las mismas medidas y reglas. Su concepto lo da la lámina de
+  `mapgen`, porque el usuario no llegó a ver uno:
+
+| | Frost | Volcano |
+|---|---|---|
+| Idea | La banquisa que respira | El corazón de la tierra |
+| Luz | Atardecer azul y frío, con auroras verdes y violetas | Rojo y ceniza, con brillos de lava desde abajo |
+| Colores | Nieve, azul hielo, turquesa; acentos violeta | Basalto, ceniza, obsidiana morada; acentos naranja |
+| Gigante dormido | Oso polar enroscado, con nieve en el lomo | Salamandra negra con manchas que brillan, enroscada en su terraza |
+| Pieza central, sobre el camino | Mandíbula de ballena: dos huesos que se cierran en punta sobre el camino | Alas de pterosaurio: los huesos de las dos alas abiertas forman el paso |
+| Otros huesos | Cráneo y espinazo de la ballena, medio hundidos en el hielo, junto al muro | Cráneo con cresta del pterosaurio, junto al muro |
+| Portón | Arco de hielo con carámbanos | Columnas de basalto con dintel de obsidiana y grietas de lava |
+| Margen | Agujas de hielo, pinos nevados, iglús con huevos | Columnas de basalto, conos que humean, nidos con huevos de fuego |
+| Suelo | Charcas heladas con grietas, montones de nieve, bayas azules, huellas | Ríos de lava decorativos pegados a los márgenes, grietas que brillan, flores de fuego, ceniza |
+| Aire | Copos lentos y auroras | Ascuas |
+| Ladera | Terrazas de hielo y nieve con pinos nevados | Terrazas de basalto con cascadas de lava; al fondo, el volcán cierra el mapa |
+
+- **La lava es solo para ver:** ningún jugador puede creer que quema y rodearla. Va en los márgenes y las
+  laderas, nunca en el camino, y no tiene regla.
 - **Variedad:** ningún gigante, cráneo ni portón se repite entre zonas; cada uno es de un animal
   distinto. Los gigantes quedan enteros fuera de los 200 × 400 jugables; el dragón, en una
-  cueva abierta al fondo de Canyon.
+  cueva abierta en el lado oeste de Canyon, hacia su final (D37).
 - **Carga:** entre un cuarto y un tercio menos de elementos que en el primer concepto. Entre dos piezas grandes
   queda siempre un tramo tranquilo, con suelo a la vista.
 - **Agua:** arroyo y charcas quedan medio stud hundidos a la vista. No frenan ni quitan `Sleep`.

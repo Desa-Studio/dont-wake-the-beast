@@ -396,3 +396,53 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
   - Los nueve criterios con su evidencia
   - Defectos abiertos clasificados
 - **Verificación:** `lune run tools/check` completo en verde; acceptance-evidence.md completo
+
+### R003-T037 · Piezas de Frost y Volcano
+
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T010
+- **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `mapgen/pieces/frost.py`, `mapgen/pieces/volcano.py`, `mapgen/scenes/`, `mapgen/approved/`
+- **Aceptación:**
+  - Lámina de cada etapa aprobada por un subagente limpio (D32)
+  - Piezas subidas y sus módulos escritos
+- **Verificación:** `lune run tools/check` completo en verde; capturas
+
+### R003-T038 · Reglas de Frost y Volcano
+
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T021
+- **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/shared/Config/`, `src/shared/Types/Biome.luau`, `src/shared/Rules/SpawnRules.luau`, `tests/`
+- **Aceptación:**
+  - Cinco etapas en orden, con cuatro especies y una Legendary cada una
+  - Un perfil de versión 6 entra sin perder nada
+- **Verificación:** `lune run tools/check` completo en verde; capturas
+
+### R003-T039 · Bestias de Frost y Volcano
+
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T038
+- **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/shared/Config/SpeciesLooks/`, `src/client/UI/CartTheme.luau`, `src/client/UI/Primitives/GlyphFigures.luau`
+- **Aceptación:**
+  - Diez especies con siluetas distintas
+  - Escena e icono de cada etapa en el panel de biomas
+- **Verificación:** `lune run tools/check` completo en verde; capturas
+
+### R003-T040 · Balance de cinco etapas
+
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T038
+- **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `tests/balance/`, `docs/balance.md`
+- **Aceptación:**
+  - Los ritmos de la spec 001 se cumplen
+  - Frost se abre entre el 5.º y el 6.º renacimiento y Volcano entre el 7.º y el 8.º
+- **Verificación:** `lune run tools/check` completo en verde; capturas
+
+### R003-T041 · Frost y Volcano en el juego
+
+- **Hito:** S7 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T037, R003-T038, R003-T039, R003-T040
+- **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/client/Controllers/`, `specs/003-mapa-voxel/`
+- **Aceptación:**
+  - Recorridas a pie de punta a punta, con compra, captura, carro y vuelta
+  - Capturas al lado de su lámina
+- **Verificación:** `lune run tools/check` completo en verde; capturas

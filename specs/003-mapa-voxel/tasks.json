@@ -1,6 +1,6 @@
 {
  "spec_id": "003-mapa-voxel",
- "version": 1,
+ "version": 2,
  "title": "Mapa vóxel",
  "execution_policy": "Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin dependencia entre sí y que no tocan los mismos archivos pueden correr a la vez. Cada hito desde S2 abre con su plan detallado (plan-s<N>.md). Nada se sube a Roblox sin permiso del usuario; push, merge y PR, solo cuando los pida.",
  "milestones": [
@@ -133,6 +133,28 @@
    "release_gate_task": "R003-T035",
    "exit_criteria": [
     "M01 a M09 con evidencia"
+   ]
+  },
+  {
+   "id": "S7",
+   "title": "Frost y Volcano",
+   "status": "planned",
+   "window": "sin fecha",
+   "release_target": null,
+   "depends_on": [
+    "S5"
+   ],
+   "task_ids": [
+    "R003-T037",
+    "R003-T038",
+    "R003-T039",
+    "R003-T040",
+    "R003-T041"
+   ],
+   "release_gate_task": "R003-T041",
+   "exit_criteria": [
+    "Las cinco etapas se juegan de punta a punta",
+    "El balance de la spec 001 se cumple con cinco etapas"
    ]
   }
  ],
@@ -1731,6 +1753,214 @@
    "run_id": null,
    "evidence": [],
    "release_target": null
+  },
+  {
+   "id": "R003-T037",
+   "milestone": "S7",
+   "title": "Piezas de Frost y Volcano",
+   "prompt": "Sigue la ficha de R003-T037 en specs/003-mapa-voxel/plan-s7.md.",
+   "depends_on": [
+    "R003-T010"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "mapgen/pieces/frost.py",
+    "mapgen/pieces/volcano.py",
+    "mapgen/scenes/",
+    "mapgen/approved/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Lámina de cada etapa aprobada por un subagente limpio (D32)",
+    "Piezas subidas y sus módulos escritos"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T038",
+   "milestone": "S7",
+   "title": "Reglas de Frost y Volcano",
+   "prompt": "Sigue la ficha de R003-T038 en specs/003-mapa-voxel/plan-s7.md.",
+   "depends_on": [
+    "R003-T021"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/",
+    "src/shared/Types/Biome.luau",
+    "src/shared/Rules/SpawnRules.luau",
+    "tests/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Cinco etapas en orden, con cuatro especies y una Legendary cada una",
+    "Un perfil de versión 6 entra sin perder nada"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T039",
+   "milestone": "S7",
+   "title": "Bestias de Frost y Volcano",
+   "prompt": "Sigue la ficha de R003-T039 en specs/003-mapa-voxel/plan-s7.md.",
+   "depends_on": [
+    "R003-T038"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/shared/Config/SpeciesLooks/",
+    "src/client/UI/CartTheme.luau",
+    "src/client/UI/Primitives/GlyphFigures.luau"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Diez especies con siluetas distintas",
+    "Escena e icono de cada etapa en el panel de biomas"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T040",
+   "milestone": "S7",
+   "title": "Balance de cinco etapas",
+   "prompt": "Sigue la ficha de R003-T040 en specs/003-mapa-voxel/plan-s7.md.",
+   "depends_on": [
+    "R003-T038"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "tests/balance/",
+    "docs/balance.md"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Los ritmos de la spec 001 se cumplen",
+    "Frost se abre entre el 5.º y el 6.º renacimiento y Volcano entre el 7.º y el 8.º"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
+  },
+  {
+   "id": "R003-T041",
+   "milestone": "S7",
+   "title": "Frost y Volcano en el juego",
+   "prompt": "Sigue la ficha de R003-T041 en specs/003-mapa-voxel/plan-s7.md.",
+   "depends_on": [
+    "R003-T037",
+    "R003-T038",
+    "R003-T039",
+    "R003-T040"
+   ],
+   "status": "planned",
+   "profile": "standard",
+   "model": "claude-opus-5-6",
+   "effort": "high",
+   "approval": "not_required",
+   "approval_requirements": "Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+   "lane": "A",
+   "owner": "equipo",
+   "cut_block": null,
+   "scope": [
+    "src/client/Controllers/",
+    "specs/003-mapa-voxel/"
+   ],
+   "cwd": ".",
+   "sandbox": {
+    "type": "workspaceWrite",
+    "writable_roots": [
+     "."
+    ]
+   },
+   "acceptance": [
+    "Recorridas a pie de punta a punta, con compra, captura, carro y vuelta",
+    "Capturas al lado de su lámina"
+   ],
+   "verify": "`lune run tools/check` completo en verde; capturas",
+   "scenario_ids": [],
+   "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
+   "route_id": null,
+   "run_id": null,
+   "evidence": [],
+   "release_target": null
   }
  ],
  "revision_history": [
@@ -1738,6 +1968,11 @@
    "version": 1,
    "date": "2026-12-22",
    "change": "Plan inicial, con la spec 003 versión 2 aprobada"
+  },
+  {
+   "version": 2,
+   "date": "2026-12-22",
+   "change": "S7: Frost y Volcano (D33, D38), por encargo del usuario"
   }
  ]
 }
