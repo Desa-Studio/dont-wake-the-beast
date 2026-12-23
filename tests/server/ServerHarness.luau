@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Config = require(ReplicatedStorage.Shared.Config.Persistence)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local RefusalCodes = require(ReplicatedStorage.Shared.Infra.Net.RefusalCodes)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
@@ -50,7 +51,7 @@ export type Harness = {
 	-- Jumps and deaths reach the services only when a test fires them: `jump` and `die`.
 	humanoidEvents: FakeHumanoidEvents.FakeHumanoidEvents,
 	store: FakeProfileStore.FakeProfileStore,
-	-- What the store reports about itself; Persistence hears it when a test fires one.
+	-- What the store reports about itself: the saves that fail, and what a test fires.
 	storeEvents: FakeStoreEvents.FakeStoreEvents,
 	-- The shop sells through it: nothing is for sale until a test says so.
 	marketplace: FakeMarketplace.FakeMarketplace,
@@ -189,6 +190,9 @@ function ServerHarness.boot(options: Options?): Harness
 	}
 	-- Reason: `ctx` is filled below, once the modules have booted against the harness.
 	local harness = (h :: any) :: Harness
+	harness.store.onError = function(message: string, key: string)
+		harness.storeEvents.OnError:Fire(message, Config.StoreName, key)
+	end
 	harness.wallNow = function(): number
 		return WALL_START + harness.clock:now()
 	end

@@ -2141,13 +2141,19 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tr
 - **Regla:** ningún texto cuenta las especies de memoria: `You found all 4!` sale de cuántas tiene el bioma.
 - **Regla:** con `Auto`, si el juego bajó solo a `Low`, el ajuste lo dice.
 - **Regla:** dos toques en 0,3 s son uno en toda la tienda, no en cada fila.
-- **Motivo:** jugado con teclado, el segundo `Enter` caía en la fila siguiente y pedía otra compra.
+- **Motivo:** jugado con teclado, el segundo `Enter` caía en la fila siguiente y pedía otra compra. Hoy el botón que espera conserva el
+  foco, pero un doble toque puede caer en la fila de al lado.
 - **Regla:** sin respuesta en 8 s, `Claim` y los botones de la tienda vuelven, con la pieza común (`Infra/Requests`). Repetir un premio es
   la misma petición para el servidor, que lo paga una vez; repetir una compra pide otra ventana de Roblox, que siempre pregunta.
 - **Regla:** un rechazo que llega tarde no dice nada. Un premio pagado sí, una sola vez, y lo comprado también: llega por su propio aviso.
 - **Motivo:** lo que se cobró no se puede dar por fallido.
-- **Regla:** si el guardado que pide una acción falla, la acción sigue hecha: el fallo se cuenta (`save_failed`) y el guardado queda
-  pendiente para el siguiente hueco. No cambia el guardado confirmado de las compras de Roblox (D86).
-- **Motivo:** el jugador cobraba y leía que no se pudo.
+- **Regla:** un ajuste sin respuesta en 8 s se vuelve a enviar, con el valor de ese momento, hasta tres veces.
+- **Motivo:** se quedaba sin guardar, y al volver a entrar aparecía el de antes.
+- **Regla:** si el almacén no pudo escribir un perfil, la acción que pidió el guardado sigue hecha, el fallo se cuenta una vez
+  (`save_failed`) y se guarda otra vez a los 6 s de saberlo (`SaveGapSeconds`), uno solo por muchos que fallen.
+- **Motivo:** ProfileStore no lanza nada: lo dice en `OnError` y no repite un guardado normal hasta su autoguardado, a hasta 300 s. Lo
+  cobrado se perdía si el servidor caía antes, contra D75.
+- **Regla:** mientras `saveConfirmed` espera, los que fallan los repite él (D86) y no el bucle. Si termina sin confirmar, el guardado queda
+  pendiente y se hace, pero la compra solo se confirma cuando Roblox la vuelve a entregar.
 - **Coste si es un error:** los textos, `Copy/Panels` y `Copy/Collection`; el aviso del pase, `followPasses` en `ShopPanel`; el botón de la
-  colección, `LOOKS` en `CollectionFooter`; el guardado, `Persistence.saveNow`. Ningún dato guardado cambia de forma.
+  colección, `LOOKS` en `CollectionFooter`; el guardado, `onStoreError` en `Persistence`. Ningún dato guardado cambia de forma.

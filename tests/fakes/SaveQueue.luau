@@ -10,8 +10,9 @@ local StoreData = require(script.Parent.StoreData)
 
 type Data = StoreData.Data
 
--- A save on its way: `land` writes `data` under `key` and tells the profile.
-export type Save = { key: string, data: Data, land: (data: Data) -> () }
+-- A save on its way: `land` writes `data` under `key` and tells the profile; `fail`, which the last one
+-- of a session has not, reports that the store could not write it.
+export type Save = { key: string, data: Data, land: (data: Data) -> (), fail: (() -> ())? }
 
 local SaveQueue = {}
 SaveQueue.__index = SaveQueue
@@ -44,6 +45,9 @@ end
 function SaveQueue.take(self: SaveQueue, save: Save)
 	if self._failures > 0 then
 		self._failures -= 1
+		if save.fail then
+			save.fail()
+		end
 	else
 		self:takeLast(save)
 	end
@@ -65,6 +69,19 @@ function SaveQueue.finish(self: SaveQueue, count: number?)
 			save.land(save.data)
 		end
 	end
+end
+
+-- Has the oldest save held fail instead: the store took a while to say so.
+function SaveQueue.failHeld(self: SaveQueue)
+	local save = table.remove(self._held, 1)
+	if save and save.fail then
+		save.fail()
+	end
+end
+
+-- How many saves are held.
+function SaveQueue.count(self: SaveQueue): number
+	return #self._held
 end
 
 -- Makes the next `count` saves fail: they never land.

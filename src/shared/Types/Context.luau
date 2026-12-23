@@ -95,7 +95,9 @@ export type PlayerStateSync = ServerModule & {
 
 export type PersistenceService = ServerModule & {
 	-- Starts a save of the session's profile now, without waiting for it. Returns false, and
-	-- saves nothing, when the session has no profile loaded or its profile session has ended.
+	-- saves nothing, when the session has no profile loaded or its profile session has ended. True
+	-- does not mean saved: one that fails is made again after the gap of saveSoon, and whoever has to
+	-- know that the store kept the data asks saveConfirmed.
 	read saveNow: (session: Session) -> boolean,
 	-- Saves the session's profile soon: now, or once the gap since its last save has passed
 	-- (decision D75). Returns false, as saveNow does, when there is nothing to save.
