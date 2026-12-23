@@ -60,6 +60,7 @@ local function makePiece(job: Plan.Job, view: Model): boolean
 	end
 	model.WorldPivot = job.at
 	model.Parent = view
+	ctx.MapPieceView.keep(model, view)
 	if job.covers then
 		-- The server's part goes on being there; this client shows its piece instead.
 		job.covers.LocalTransparencyModifier = 1

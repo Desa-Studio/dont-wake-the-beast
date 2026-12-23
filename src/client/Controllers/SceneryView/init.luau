@@ -1,7 +1,7 @@
 --!strict
 -- SceneryView: what moves in the map without being part of the game (Config/Scenery; spec 003, T033):
 -- the giants near the player breathe, something floats in the air of each stage, mist lies on Swamp,
--- butterflies fly over the flowers and ribbons of light wave over Frost. One loop, a few times a second, and nothing moves with the effects at their lowest.
+-- butterflies fly over the flowers and curtains of light wave over Frost. One loop, a few times a second, and nothing moves with the effects at their lowest.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Scenery)
 local AmbienceRules = require(ReplicatedStorage.Shared.Rules.AmbienceRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local Auroras = require(script.Auroras)
 local Butterflies = require(script.Butterflies)
 
 type ClientContext = ClientContext.ClientContext
@@ -17,8 +18,6 @@ type ClientContext = ClientContext.ClientContext
 -- A part of a giant as it is when it does not breathe, from the origin of its piece.
 type Still = { read part: BasePart, read size: Vector3, read at: CFrame }
 type Giant = { read name: string, read origin: CFrame, read parts: { Still } }
--- A ribbon and its two ends.
-type Ribbon = { read beam: Beam, read phase: number }
 
 -- LandmarkView tags with it the pieces of Config/Scenery.Breath.
 local TAG = "MapGiant"
@@ -30,8 +29,6 @@ local MIST_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
 local AIR_BOX, AIR_UP = Vector3.new(150, 40, 150), 14
 -- The slab where the mist lies.
 local MIST_BOX = Vector3.new(170, 1, 170)
--- How far the middle of a ribbon waves, in studs, and the seconds it takes.
-local WAVE, WAVE_SECONDS = 70, 14
 local MIST_THROUGH = NumberSequence.new({
 	NumberSequenceKeypoint.new(0, 1),
 	NumberSequenceKeypoint.new(0.4, 0.86),
@@ -52,7 +49,6 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local giants: { [Instance]: Giant } = {}
-local ribbons: { [string]: { Ribbon } } = {}
 local box: Part? = nil
 local floor: Part? = nil
 -- What floats, each with the stage it belongs to.
@@ -96,19 +92,12 @@ local function breathe(place: Vector3)
 	end
 end
 
--- Lets the air and the ribbons of `stage` be seen, and no other.
+-- Lets the air and the auroras of `stage` be seen, and no other.
 local function showStage(stage: string?)
 	for _, entry in emitters do
 		entry.emitter.Enabled = entry.stage == stage
 	end
-	for name, some in ribbons do
-		for _, ribbon in some do
-			ribbon.beam.Enabled = name == stage
-			local wave = math.sin(elapsed * 2 * math.pi / WAVE_SECONDS + ribbon.phase)
-			ribbon.beam.CurveSize0 = WAVE * wave
-			ribbon.beam.CurveSize1 = -WAVE * math.cos(elapsed * 1.7 / WAVE_SECONDS + ribbon.phase)
-		end
-	end
+	Auroras.wave(stage, elapsed)
 end
 
 local function step(seconds: number)
@@ -159,29 +148,6 @@ local function buildAir(name: string, air: Config.Air, parent: Instance): Partic
 	return emitter
 end
 
-local function buildRibbon(aurora: Config.Aurora, phase: number, parent: BasePart): Ribbon
-	local ends: { Attachment } = {}
-	for _, at in { aurora.From, aurora.To } do
-		local attachment = Instance.new("Attachment")
-		attachment.WorldPosition = at
-		attachment.Parent = parent
-		attachment.WorldPosition = at
-		table.insert(ends, attachment)
-	end
-	local beam = Instance.new("Beam")
-	beam.Enabled = false
-	beam.Attachment0, beam.Attachment1 = ends[1], ends[2]
-	beam.FaceCamera = true
-	beam.LightEmission = 1
-	beam.LightInfluence = 0
-	beam.Segments = 24
-	beam.Width0, beam.Width1 = aurora.Width, aurora.Width * 0.7
-	beam.Color = aurora.Colors
-	beam.Transparency = THROUGH
-	beam.Parent = parent
-	return { beam = beam, phase = phase }
-end
-
 local function unseenPart(name: string, size: Vector3, parent: Instance): Part
 	local part = Instance.new("Part")
 	part.Name = name
@@ -201,7 +167,7 @@ function SceneryView.init(context: ClientContext)
 	ctx = context
 end
 
--- Moves everything, or with "Low" leaves it still and takes the air and the ribbons away.
+-- Moves everything, or with "Low" leaves it still and takes the air and the auroras away.
 function SceneryView.setDetail(detail: Creature.Detail)
 	isMoving = detail ~= "Low"
 	if not isMoving then
@@ -213,7 +179,7 @@ function SceneryView.setDetail(detail: Creature.Detail)
 	end
 end
 
--- Makes the air and the ribbons, follows the giants as they are drawn and starts the loop.
+-- Makes the air, the butterflies and the auroras, follows the giants as they are drawn and starts the loop.
 function SceneryView.start()
 	local worldRoot, frame = ctx.deps.worldRoot, ctx.deps.frame
 	if worldRoot == nil or frame == nil then
@@ -235,18 +201,18 @@ function SceneryView.start()
 	end
 	floor = ground
 	Butterflies.build(folder)
-	for name, some in Config.Auroras do
-		local anchor = unseenPart(name, Vector3.one, folder)
-		ribbons[name] = {}
-		for index, aurora in some do
-			table.insert(ribbons[name], buildRibbon(aurora, index * 2, anchor))
-		end
-	end
+	Auroras.build(folder)
+	connections:Add(Auroras.clear)
 	connections:Connect(CollectionService:GetInstanceAddedSignal(TAG), follow)
 	connections:Connect(
 		CollectionService:GetInstanceRemovedSignal(TAG),
 		function(instance: Instance)
-			giants[instance] = nil
+			local giant = giants[instance]
+			if giant then
+				-- Out of sight, not gone: it comes back as tall as it was made.
+				stretch(giant, 0)
+				giants[instance] = nil
+			end
 		end
 	)
 	for _, instance in CollectionService:GetTagged(TAG) do

@@ -99,6 +99,7 @@ local function plan(root: Folder): { () -> boolean }
 					model:AddTag(GIANT_TAG)
 				end
 				model.Parent = root
+				ctx.MapPieceView.keep(model, root)
 			end
 			return model ~= nil or not ctx.MapPieceView.isComing(landmark.Piece)
 		end)

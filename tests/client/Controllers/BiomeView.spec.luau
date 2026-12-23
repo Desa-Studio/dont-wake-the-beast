@@ -31,12 +31,16 @@ local harness: ClientHarness.Harness
 
 beforeEach(function()
 	jest.resetModules()
-	-- The place of the tests also runs the game: its own map is not the one these tests lay.
-	for _, model in CollectionService:GetTagged("Biome") do
-		CollectionService:RemoveTag(model, "Biome")
+	-- The place of the tests also runs the game: its own map and its beasts are not those these tests lay.
+	for _, tag in { "Biome", "Beast" } do
+		for _, model in CollectionService:GetTagged(tag) do
+			CollectionService:RemoveTag(model, tag)
+		end
 	end
 	harness = ClientHarness.new()
 	harness.mapPieces = MapPieces
+	-- Without a player nothing is too far to be drawn.
+	harness.ownPosition = nil
 	ClientHarness.boot(harness)
 end)
 

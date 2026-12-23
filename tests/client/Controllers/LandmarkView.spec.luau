@@ -28,6 +28,8 @@ beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
 	harness.mapPieces = MapPieces
+	-- Without a player nothing is too far to be drawn.
+	harness.ownPosition = nil
 end)
 
 afterEach(function()

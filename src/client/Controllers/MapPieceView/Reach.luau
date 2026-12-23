@@ -1,0 +1,83 @@
+--!strict
+-- Reach: takes out of the world the pieces of the map that the player cannot make out (Rules/ReachRules)
+-- and puts them back as they come near: a few each frame, so that nothing stutters at a gate. What it
+-- takes out is kept, not destroyed. Without a position it leaves everything in the world.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ReachRules = require(ReplicatedStorage.Shared.Rules.ReachRules)
+
+type Entry = {
+	read model: Model,
+	-- Where it goes, and is destroyed with.
+	read home: Instance,
+	read x: number,
+	read z: number,
+	read size: number,
+	shown: boolean,
+}
+
+-- How many pieces it looks at each frame, and how many of them it may put in or take out.
+local LOOKS, MOVES = 60, 12
+
+local Reach = {}
+
+local entries: { Entry } = {}
+local cursor = 0
+local isLow = false
+
+-- Follows from now on `model`, `size` studs from corner to corner with its middle `at`, that stands in
+-- `home` already.
+function Reach.keep(model: Model, home: Instance, at: Vector3, size: number)
+	table.insert(
+		entries,
+		{ model = model, home = home, x = at.X, z = at.Z, size = size, shown = true }
+	)
+end
+
+function Reach.setLow(low: boolean)
+	isLow = low
+end
+
+-- Takes the entry at `index` out of the list: the last one takes its place.
+local function forget(index: number)
+	entries[index] = entries[#entries]
+	entries[#entries] = nil
+end
+
+-- Looks at the next pieces from `place`, where the player is.
+function Reach.step(place: Vector3)
+	local from = { x = place.X, z = place.Z }
+	local moves = 0
+	for _ = 1, math.min(LOOKS, #entries) do
+		cursor = cursor % #entries + 1
+		local entry = entries[cursor]
+		if not entry.home:IsDescendantOf(game) then
+			-- The view it was in is gone; what was out of the world would stay for ever.
+			entry.model:Destroy()
+			forget(cursor)
+			cursor -= 1
+			if #entries == 0 then
+				return
+			end
+			continue
+		end
+		local at = { x = entry.x, z = entry.z }
+		local seen = ReachRules.isSeen(from, at, entry.size, entry.shown, isLow)
+		if seen ~= entry.shown then
+			entry.shown = seen
+			entry.model.Parent = if seen then entry.home else nil
+			moves += 1
+			if moves >= MOVES then
+				return
+			end
+		end
+	end
+end
+
+-- Forgets every piece.
+function Reach.clear()
+	table.clear(entries)
+	cursor = 0
+end
+
+return Reach

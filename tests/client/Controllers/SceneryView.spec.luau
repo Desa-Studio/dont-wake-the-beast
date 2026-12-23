@@ -84,7 +84,9 @@ describe("SceneryView giants", function()
 	end)
 
 	it("leaves alone a giant far from the player", function()
-		local least, most = breathOf("DragonBody", bodyOf("DragonBody"))
+		harness.ownPosition = Vector3.new(0, 3, 260)
+		frames(5)
+		local least, most = breathOf("Bull", bodyOf("Bull"))
 		expect(most).toBe(least)
 	end)
 
@@ -127,6 +129,26 @@ describe("SceneryView life", function()
 
 		ctx.SceneryView.setDetail("Low")
 		expect(#flying()).toBe(0)
+	end)
+end)
+
+describe("SceneryView auroras", function()
+	it("waves the curtains of light over Frost, and only there", function()
+		local views = harness.viewRoot:FindFirstChild("SceneryViews") :: Folder
+		expect(views:FindFirstChild("FrostAurora")).toBeNil()
+
+		harness.ownPosition = Vector3.new(0, 3, -(WorldLayout.biome("Frost").start + 50))
+		frames(2)
+		local aurora = assert(views:FindFirstChild("FrostAurora"), "expected the auroras")
+		local light = aurora:FindFirstChildWhichIsA("BasePart") :: BasePart
+		local before = light.Position
+		frames(20)
+		expect(light.Position == before).toBe(false)
+		expect(#aurora:GetChildren() < 400).toBe(true)
+
+		harness.ownPosition = Vector3.new(0, 3, 0)
+		frames(2)
+		expect(views:FindFirstChild("FrostAurora")).toBeNil()
 	end)
 end)
 

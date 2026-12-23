@@ -24,12 +24,14 @@ export type Butterflies = {
 	read Stages: { [string]: boolean },
 }
 
--- A ribbon of light in the sky, from one end to the other.
+-- A curtain of light in the sky: the two ends of its foot, how tall it is in the middle and its colour at
+-- the foot of the first end and at the top of the last.
 export type Aurora = {
 	read From: Vector3,
 	read To: Vector3,
-	read Width: number,
-	read Colors: ColorSequence,
+	read Height: number,
+	read Low: Color3,
+	read High: Color3,
 }
 
 export type SceneryConfig = {
@@ -143,23 +145,24 @@ local BUTTERFLIES: Butterflies = table.freeze({
 table.freeze(BUTTERFLIES.Colors)
 table.freeze(BUTTERFLIES.Stages)
 
-local GREEN, TEAL, VIOLET = RGB(96, 255, 170), RGB(80, 220, 255), RGB(176, 120, 255)
-
-local function ribbon(
+local function curtain(
 	from: Vector3,
 	to: Vector3,
-	width: number,
-	first: Color3,
-	last: Color3
+	height: number,
+	low: Color3,
+	high: Color3
 ): Aurora
-	return table.freeze({ From = from, To = to, Width = width, Colors = fade(first, last) })
+	return table.freeze({ From = from, To = to, Height = height, Low = low, High = high })
 end
 
+local GREEN, TEAL, VIOLET = RGB(70, 255, 160), RGB(60, 210, 255), RGB(170, 90, 255)
+
 local AURORAS: { [string]: { Aurora } } = {
+	-- Over the gate at the end, over the bear and over the way back.
 	Frost = {
-		ribbon(Vector3.new(-330, 170, -1420), Vector3.new(230, 215, -1700), 90, GREEN, TEAL),
-		ribbon(Vector3.new(-210, 225, -1500), Vector3.new(350, 185, -1640), 70, TEAL, VIOLET),
-		ribbon(Vector3.new(330, 180, -1240), Vector3.new(-260, 230, -1330), 80, VIOLET, GREEN),
+		curtain(Vector3.new(-250, 120, -1740), Vector3.new(230, 140, -1780), 95, GREEN, VIOLET),
+		curtain(Vector3.new(-300, 130, -1620), Vector3.new(-250, 120, -1300), 85, TEAL, VIOLET),
+		curtain(Vector3.new(240, 135, -1170), Vector3.new(-230, 120, -1140), 85, GREEN, TEAL),
 	},
 }
 table.freeze(AURORAS.Frost)

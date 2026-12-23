@@ -1,12 +1,16 @@
 --!strict
 -- MapPieceView: makes the pieces of the voxel map (Config/MapPieces, spec 003) from their meshes. Each
 -- mesh is made once, when the client starts, and cloned from then on. A mesh that fails is asked for
--- again; the log says so once, and a piece that never comes is not drawn.
+-- again; the log says so once, and a piece that never comes is not drawn. Of the pieces that stand, only
+-- those the player can make out are in the world (Reach).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local MapPiece = require(ReplicatedStorage.Shared.Types.MapPiece)
+local Reach = require(script.Reach)
 
 type ClientContext = ClientContext.ClientContext
 type MapPiece = MapPiece.MapPiece
@@ -30,6 +34,8 @@ local MapPieceView = {}
 MapPieceView.name = "MapPieceView"
 
 local ctx: ClientContext
+-- Every connection of the module goes into a trove when it is made.
+local connections = Trove.new()
 local templates: { [string]: Template } = {}
 -- The pieces still being made, how many of them were never tried through, and since when.
 local coming: { [string]: boolean } = {}
@@ -127,6 +133,37 @@ function MapPieceView.start()
 		coming[name] = true
 		task.spawn(obtain, name, piece, make)
 	end
+	Reach.clear()
+	local ownPosition, frame = ctx.deps.ownPosition, ctx.deps.frame
+	if ownPosition and frame then
+		connections:Connect(frame, function()
+			local place = ownPosition()
+			if place then
+				debug.profilebegin("MapReach")
+				Reach.step(place)
+				debug.profileend()
+			end
+		end)
+	end
+end
+
+-- Leaves in the world `model`, a piece that stands in `home` from now on, only while the player can make
+-- it out.
+function MapPieceView.keep(model: Model, home: Instance)
+	local piece = ctx.deps.mapPieces and ctx.deps.mapPieces[model.Name]
+	if piece then
+		local isBody = piece.MeshId ~= ""
+		local size = if isBody then piece.Size else piece.GlowSize
+		-- A side of a stage starts at its gate and is 400 studs long: its middle is what counts.
+		local middle = (if isBody then piece.Offset else piece.GlowOffset) * model:GetScale()
+		local at = model:GetPivot():PointToWorldSpace(middle)
+		Reach.keep(model, home, at, size.Magnitude * model:GetScale())
+	end
+end
+
+-- With "Low", the pieces show from nearer.
+function MapPieceView.setDetail(detail: Creature.Detail)
+	Reach.setLow(detail == "Low")
 end
 
 -- Whether the map can be drawn: every piece was made or failed once, or MOST_WAIT went by.

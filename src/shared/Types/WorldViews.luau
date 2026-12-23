@@ -22,6 +22,10 @@ export type MapPieces = {
 	read isComing: (name: string) -> boolean,
 	-- A new model of the piece, around the origin of the world, or nil when its mesh is not there.
 	read make: (name: string, tint: Color3?) -> Model?,
+	-- Takes `model`, which stands in `home`, out of the world while the player is too far to make it out.
+	read keep: (model: Model, home: Instance) -> (),
+	-- How far the pieces show from now on (decision D98 of spec 001).
+	read setDetail: (detail: Creature.Detail) -> (),
 }
 
 return {}
