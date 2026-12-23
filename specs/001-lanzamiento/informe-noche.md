@@ -131,7 +131,8 @@ revisada y aprobada.
 - **Pruebas que fallaban a ratos:** la suite arrancaba también el juego real y sus bestias se colaban en una. Ya no lo arranca
   (`jest.project.json`), y tarda 222 s en vez de 251. Falta ver la primera corrida en la nube de GitHub.
 - **Tope de la suite de 300 a 600 s, decidido por mí:** con el PC cargado se cortaba antes de acabar. No quita ninguna prueba. Las
-  últimas puertas enteras tardaron 295 y 324 s: el tope de antes quedaría muy justo. Se deshace en una línea de `jest.config.luau`.
+  últimas puertas enteras tardaron 295 y 324 s: el tope de antes quedaría muy justo. Son dos límites,
+  `timeout` y `projectTimeout`, en `jest.config.luau`; el primero faltaba y lo encontró la sesión del mapa.
 
 ## A medias
 
