@@ -191,6 +191,48 @@ describe("CollectionPanel while a claim waits", function()
 	end)
 end)
 
+describe("CollectionPanel requests", function()
+	it("sends one request for a double tap", function()
+		harness.answers.ClaimCollectionReward = function()
+			return Result.fail("internal")
+		end
+		push(4)
+
+		press("RewardButton")
+		ClientHarness.advance(harness, 0.1)
+		press("RewardButton")
+
+		expect(#harness.sent).toBe(1)
+	end)
+
+	it("lets the player try again after a refusal", function()
+		harness.answers.ClaimCollectionReward = function()
+			return Result.fail("internal")
+		end
+		push(4)
+
+		press("RewardButton")
+		ClientHarness.advance(harness, 1)
+		expect(reward()).toEqual({ "Claim +5,000", true })
+		press("RewardButton")
+
+		expect(#harness.sent).toBe(2)
+	end)
+
+	it("ignores a broken state", function()
+		Probe.muteLog()
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = { collection = { obtained = 0 / 0 } }, cleared = {} })
+		local early = Probe.shows(screen.instance, Copy.Collection.Loading)
+		push(2)
+
+		listener({ values = { collection = { obtained = {}, claimed = "all" } }, cleared = {} })
+
+		expect(early).toBe(true)
+		expect(Probe.shows(screen.instance, "2/4")).toBe(true)
+	end)
+end)
+
 describe("CollectionPanel cameras", function()
 	it("aims a drawing again only when its shape changes", function()
 		push(1)

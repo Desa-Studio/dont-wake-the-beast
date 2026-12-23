@@ -32,6 +32,8 @@ export type Request = {
 	-- What the request is about, as the player sees it: a repeat is one about the same. Without it every
 	-- request is a new one.
 	read about: string?,
+	-- Takes every answer in place of the signal of refusals, a late one too: what the server did is done.
+	read onAnswer: ((result: ActionResult, isLate: boolean) -> ())?,
 }
 
 -- The requests of one key: until when the last one waits, how many there were, and the opId of the one
@@ -140,19 +142,29 @@ function Requests.ask(self: Requests, key: string, request: Request)
 	follow(self)
 	self._changed:Fire()
 	task.spawn(function()
+		-- The answer may come before the frame that ends a request out of time.
+		local function isInTime(): boolean
+			return slot.count == count and slot.limit ~= nil and nowOf(self) < limit
+		end
+
 		local result = send(self, slot, request, opId)
-		-- Out of time the player presses again if they still want it, and nothing goes out on its own. The
-		-- answer may come before the frame that ends the wait.
-		local isLate = slot.count ~= count or slot.limit == nil or nowOf(self) >= limit
-		if isRepeat and isRefused(result) and not isLate then
+		-- Out of time the player presses again if they still want it: nothing goes out on its own.
+		if isRepeat and isRefused(result) and isInTime() then
 			result = send(self, slot, request, HttpService:GenerateGUID(false))
 		end
-		if slot.count ~= count or slot.limit == nil then
-			return
+		local isLate = not isInTime()
+		local hasWaited = slot.count == count and slot.limit ~= nil
+		if hasWaited then
+			slot.limit = nil
 		end
-		slot.limit = nil
-		self._changed:Fire()
-		if not result.ok and nowOf(self) < limit then
+		-- Before the others hear that the wait ended, so that they see what came of it.
+		if request.onAnswer then
+			request.onAnswer(result, isLate)
+		end
+		if hasWaited then
+			self._changed:Fire()
+		end
+		if not (result.ok or isLate or request.onAnswer) then
 			self._refused:Fire(result.code)
 		end
 	end)
