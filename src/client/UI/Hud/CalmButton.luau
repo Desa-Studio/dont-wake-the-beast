@@ -157,6 +157,7 @@ local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
 	end
 	local sinceCheck = 0
 	trove:Connect(frame, function(seconds: number)
+		debug.profilebegin(NAME)
 		sinceCheck += seconds
 		if ctx.TripControls.calm() then
 			showCalm(view.bar, ctx)
@@ -165,6 +166,7 @@ local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
 			sinceCheck = 0
 			refresh(view, ctx)
 		end
+		debug.profileend()
 	end)
 end
 

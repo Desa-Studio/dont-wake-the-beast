@@ -2142,7 +2142,9 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T090. Precisa D99 y D1
   de sitio se mueve siempre en ese mismo fotograma, así que sus piezas no se separan.
 - **Regla:** entre 30 y 60 studs, un corral avanza uno de cada tres fotogramas, no uno de cada dos (D99): 0,13 studs por paso.
 - **Regla:** las posturas se calculan una vez por criatura y clip, en pasos de 1/60 s, y las comparten todas las de esa especie.
-- **Regla:** cuando hay más criaturas que el tope (40, o 12 en `Low`), se animan primero las que andan y luego las más cercanas.
+- **Regla:** cuando hay más criaturas que el tope (40, o 12 en `Low`), se animan primero las que andan, después
+  las que cambian de postura y luego las más cercanas. La que se queda sin turno pasa de golpe a la postura de lo que hace: nunca se queda
+  parada a media zancada.
 - **Motivo:** una bestia quieta sin animar apenas se nota; una que se desliza con las patas quietas, sí.
 - **Regla:** la moneda de arriba de una pila a más de 60 studs no gira.
 - **Lo que cuesta al jugador:** en un corral con huecos, las bestias no están juntas al principio. No se nota: pasean por todo el

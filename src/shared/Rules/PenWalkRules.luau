@@ -93,8 +93,8 @@ end
 table.freeze(TOURS)
 
 -- Where the beast of `slot` rests at the end of its leg number `count`: a little off its spot, and
--- never nearer the fence than it may go. The beast of the slot before rests at the very same place a
--- leg later: so one that moves up a slot when another is sold is already where its next leg ends.
+-- never nearer the fence than it may go. All follow one tour, each a spot ahead of the slot before: so
+-- no two of them ever rest on the same spot.
 local function restOf(index: number, slot: number, count: number): Point
 	local plot = WorldLayout.plot(index)
 	local along = slot + count

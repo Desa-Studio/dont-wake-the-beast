@@ -277,9 +277,11 @@ local function press(
 	local frame = ctx.deps.frame
 	if frame then
 		confirming:Connect(frame, function()
+			debug.profilebegin(NAME)
 			if view.confirmUntil and clock() >= view.confirmUntil then
 				endConfirm()
 			end
+			debug.profileend()
 		end)
 	end
 	refresh(view, ctx)

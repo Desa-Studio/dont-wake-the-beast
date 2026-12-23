@@ -216,11 +216,13 @@ local function presence(ctx: ClientContext, trove: Trove): () -> boolean
 	local frame = ctx.deps.frame
 	if frame then
 		trove:Connect(frame, function(seconds: number)
+			debug.profilebegin(NAME)
 			sinceCheck += seconds
 			if sinceCheck >= BeastLook.ViewCheckSeconds then
 				sinceCheck = 0
 				isIn = ctx.ClientState.get("pen") ~= nil
 			end
+			debug.profileend()
 		end)
 	end
 	return function()
@@ -270,9 +272,11 @@ local function follow(
 	local frame = ctx.deps.frame
 	if frame then
 		trove:Connect(frame, function()
+			debug.profilebegin(NAME)
 			if overAt then
 				look()
 			end
+			debug.profileend()
 		end)
 	end
 end

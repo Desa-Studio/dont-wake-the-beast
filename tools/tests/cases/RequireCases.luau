@@ -93,6 +93,17 @@ test("a require that is not a static path is reported as unresolved and is no cy
 	expectEqual(#Checks.checkCycles({ rules, LOG }), 0, "cycles")
 end)
 
+test("a script pasted in Studio may take a library of Studio as a value", function()
+	local source = { "--!strict", 'local LibMP = (require :: any)("@rbx/LibMP")', "return LibMP" }
+	local pasted, spec =
+		file("tests/perf/measure.luau", source), file("tests/shared/A.luau", source)
+	expectEqual(
+		pathsOf(Checks.checkLayers({ pasted, spec })),
+		"tests/shared/A.luau:2",
+		"violations"
+	)
+end)
+
 test("a local that is not a whole static path does not stand for one", function()
 	local rules = file("src/shared/Rules/A.luau", {
 		"--!strict",

@@ -28,8 +28,8 @@ local function findAlike(
 end
 
 -- The beasts of `held` that are still in `entries`, by their place there. In the order of the pen
--- first, which a sale does not change, so that of two alike the one that goes is the one that was
--- sold; and then in any order.
+-- first, which a sale does not change, and then in any order. Of two alike with none between them
+-- the last one goes, whichever was sold: nothing tells them apart.
 local function stayers(held: { Held }, entries: { Entry }, count: number): { [number]: Held }
 	local kept: { [number]: Held } = {}
 	local used: { [Held]: boolean } = {}
