@@ -1921,6 +1921,7 @@ sprint 5.
 ## Añadido el 2026-12-23: `Speed` hasta x256 y tabla de líderes
 
 Pedido por el usuario tras cerrar el sprint. Las dos tareas no comparten archivos y pueden ir a la par.
+En Linear: R001-T123 es DESA-465 y R001-T124, DESA-466.
 
 ### R001-T123 · Escalera de `Speed` hasta x256, en una sola fila
 
