@@ -1892,9 +1892,17 @@ sprint 5.
 | Jugado por la sesión del mapa en PC: el fondo translúcido ensucia el texto, textos secundarios de unos 14 px, precios sin moneda (`Buy 400`) y estados vacíos sin dibujo | R001-T095 y R001-T122 |
 | El aviso de `Legendary` tapa el borde inferior del panel (sesión del mapa) | R001-T116 |
 | `BiomesPanel` y `BiomeCard`, con cinco biomas: los hace la sesión del mapa en su rama (acordado el 2026-12-23). R001-T122 no los toca | R003, sesión del mapa |
-| Al unir con `r003-mapa-voxel`: `SettingsControls` llama también a `ctx.SceneryView.setDetail`, que solo existe en esa rama | Al unir las ramas |
+| Al unir con `r003-mapa-voxel`: `SettingsControls` llama también a `ctx.SceneryView.setDetail`, `ctx.MapPieceView.setDetail` y `ctx.AmbienceView.setDetail`, que solo existen en esa rama; y su `default.project.json` (ShadowMap, hora 14:48, brillo 2,6) sustituye en eso a D115 | Al unir las ramas |
 | En `Low`, la puerta cerrada de un bioma sigue en `Neon`: la pieza la crea el servidor (`World.<bioma>.Gate`). Con el mapa nuevo la rehace la sesión del mapa (R001-T110) | R003, sesión del mapa |
 | Los eventos de foco de la ventana y la bajada de fps sin foco, en un PC de verdad. Si la ventana ya está sin foco al arrancar, `Auto` mide igual (`Main.client.luau`, `hasFocus`): reiniciar la medida con el primer `WindowFocused`, tras ver si Roblox lo lanza al entrar (R001-T110) | R001-T097 |
 | `SettingsButton` no enseña su tecla; en un teléfono con teclado, `Shift` tapa el dibujo de `Sprint` (R001-T092) | R001-T116 |
 | Con teclado y con mando: cobrar en `Index` y cambiar un ajuste, que al hacer R001-T092 estaban vacíos | R001-T122 |
 | Mando de verdad, dibujos de PlayStation y empuje flojo de la palanca; `SaveBeast`, la barrera y reparar, con mando (R001-T092) | R001-T097 |
+| `needs_previous` dice «Unlock Swamp first.»: con cinco biomas el que falta puede ser otro (sesión del mapa) | R001-T116 |
+| Con un panel abierto y el menú de Roblox o el aviso de compra encima: que el foco y `ButtonB` no se estorben (revisión de R001-T092) | R001-T097 |
+| El veto de la zona tras un salto (D125) jugado en Studio con red lenta: que nadie honrado se quede sin entregar (R001-T093) | R001-T097 |
+| `Upgrades` sin monedas dice `Buy 400`; `Need 400` se entiende mejor, como en biomas (sesión del mapa) | R001-T095 |
+| El corral vacío no lleva a ninguna parte: un botón que cierre y señale la bestia más cercana (sesión del mapa) | R001-T095 |
+| La pista de la tecla `X` sobre el botón `X` parece dos botones de cerrar (sesión del mapa) | R001-T095 |
+| `CollectionGem.luau:52` (`buildStone`) y `CollectionGem.rays` reciben cinco parámetros; el máximo es cuatro (revisión de R001-T094) | R001-T122 |
+| La suite tarda casi 4 minutos y crece: medir con `--verbose` las pruebas más lentas (`Layouts`, `Marks`, balance) y aligerarlas sin quitar casos. El tope de la suite entera subió de 300 a 600 s el 2026-12-23 | R001-T090 |

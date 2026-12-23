@@ -91,7 +91,9 @@ local function checkOne(session: Session, state: State, at: number, due: boolean
 			return
 		end
 		local position = ctx.Movement.positionOf(session)
-		local inZone = position ~= nil and ctx.World.isInDeliveryZone(session, position)
+		local inZone = position ~= nil
+			and ctx.World.isInDeliveryZone(session, position)
+			and ctx.Movement.hasWalked(session)
 		if inZone and CartRules.cageAt(state.cage, at) < state.cageMax then
 			state.cage = Body.cageOf(state, state.cageMax, state.cage.rate)
 			publish(session, state)

@@ -55,10 +55,10 @@ local function mutationOf(beastId: string): string?
 end
 
 -- The player of `session` walks into their own delivery zone and the server sees it.
-local function deliver(player: Player, session: Session)
+local function deliver(session: Session)
 	local plot = assert(h.ctx.World.plotOf(session), "expected a plot")
 	local center = WorldLayout.plot(plot).delivery.center
-	ServerHarness.moveTo(h, player, Vector3.new(center.x, 3, center.z))
+	h.ctx.Movement.teleport(session, CFrame.new(center.x, 3, center.z))
 	ServerHarness.step(h, CYCLE_SECONDS)
 end
 
@@ -76,7 +76,7 @@ describe("Trip mutations", function()
 		local player, session, beastId = carryGolden(A)
 		expect({ mutationOf(beastId), shownMutation(beastId) }).toEqual({ "Golden", "Golden" })
 
-		deliver(player, session)
+		deliver(session)
 
 		expect(ServerHarness.lastState(h, player, "pen")).toEqual({
 			{ species = SPECIES, mutation = "Golden" },
@@ -92,7 +92,7 @@ describe("Trip mutations", function()
 		assert(act(b, "CaptureFinish", beastId), "expected the catch to finish")
 		expect({ mutationOf(beastId), shownMutation(beastId) }).toEqual({ "Golden", "Golden" })
 
-		deliver(playerB, b)
+		deliver(b)
 
 		expect(ServerHarness.lastState(h, playerB, "pen")).toEqual({
 			{ species = SPECIES, mutation = "Golden" },

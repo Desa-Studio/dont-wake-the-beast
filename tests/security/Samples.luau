@@ -1,0 +1,48 @@
+--!strict
+-- Samples: for each action, arguments its schema takes, every optional one included. The security
+-- specs spoil them one at a time. An action without a row fails Shapes.spec.
+
+export type Args = { [string]: unknown }
+
+export type SamplesList = {
+	read args: { [string]: Args },
+	-- The arguments a client may leave out, by action.
+	read optional: { [string]: { string } },
+}
+
+local ARGS: { [string]: Args } = {
+	Ping = {},
+	CaptureStart = { beastId = "nobody" },
+	CaptureFinish = { beastId = "nobody" },
+	CaptureCancel = {},
+	CalmStart = { targetUserId = 1 },
+	CalmCancel = {},
+	SprintSet = { on = false },
+	SellBeast = { index = 1, species = "meadow_epic", mutation = "Golden", size = "Large" },
+	ResolveFullPen = { index = 1, species = "meadow_epic", mutation = "Golden", size = "Large" },
+	BuyUpgrade = { name = "Pen" },
+	TreadmillMount = {},
+	TreadmillDismount = {},
+	BuyEnergyDrink = {},
+	Rebirth = {},
+	CartTakeOut = {},
+	CartPark = {},
+	CartRepair = {},
+	BuyBiome = { name = "Swamp" },
+	BuyProduct = { key = "SpeedX2" },
+	BuyPass = { key = "Vip" },
+	SecondChanceRequest = {},
+	ClaimCollectionReward = { biome = "Meadow" },
+	SetSettings = { sound = true, music = true, effects = "Low" },
+}
+
+local OPTIONAL: { [string]: { string } } = {
+	CalmStart = { "targetUserId" },
+	SellBeast = { "mutation", "size" },
+	ResolveFullPen = { "mutation", "size" },
+	SetSettings = { "sound", "music", "effects" },
+}
+
+local Samples: SamplesList = table.freeze({ args = ARGS, optional = OPTIONAL })
+
+return Samples

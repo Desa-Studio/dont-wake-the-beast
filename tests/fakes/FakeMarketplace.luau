@@ -64,6 +64,11 @@ function FakeMarketplace.sell(self: FakeMarketplace, ...: string)
 	end
 end
 
+-- Takes `key` off sale, as an id that Roblox retires.
+function FakeMarketplace.withdraw(self: FakeMarketplace, key: string)
+	self._forSale[key] = nil
+end
+
 -- From now on the player `userId` owns the pass `key`, or does not.
 function FakeMarketplace.own(
 	self: FakeMarketplace,

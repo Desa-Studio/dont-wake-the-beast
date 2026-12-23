@@ -99,13 +99,13 @@ describe("Trip sleep bar", function()
 	end)
 
 	it("a new player walking home without bumps arrives with a Common asleep (E02)", function()
-		local player, session, id = carry(h, 8000000001)
+		local _, session, id = carry(h, 8000000001)
 		local escaped = 0
 		h.ctx.Trip.BeastEscaped:Connect(function()
 			escaped += 1
 		end)
 		ServerHarness.run(h, 20)
-		ServerHarness.moveTo(h, player, deliveryOf(1))
+		h.ctx.Movement.teleport(session, CFrame.new(deliveryOf(1)))
 		cycle()
 		local record = h.ctx.Beasts.get(id)
 		expect(record and record.state).toBe("Penned")
