@@ -1915,3 +1915,4 @@ sprint 5.
 | Tras un corte de más de 8 s, «Someone else caught it!» de una bestia que lleva el propio jugador: callar en `tellRefusal` si ya está en `cargo()` o su portador es él (`Carry/init.luau:250-252`), y prueba de un `too_soon` tardío (revisión de R001-T116) | R001-T097 |
 | El tope de 8 s está escrito en `Carry`, `CartControls`, `TripControls` y `Infra/Requests`: exportarlo desde `Requests` (revisión de R001-T116) | R001-T097 |
 | Mirar en Studio, en teléfono: aviso bajado junto a `Park` y a la barrera, y captura y `Calm` con el servidor mudo (R001-T116, ronda 2, solo probado) | R001-T097 |
+| Venta gemela con la respuesta perdida (`EconomyControls/init.luau:161` y `:235`): en el `about`, en vez de `#pen`, un contador que suba solo cuando el corral se achica o `fullPen` pasa a `nil`. Con prueba, y D126 acorde (revisión de R001-T095) | R001-T097 |
