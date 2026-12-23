@@ -112,11 +112,25 @@ local function isGone(beastId: string): boolean
 	return state == nil or state == "Gone"
 end
 
+-- Whether the local player already has `beastId`: their cargo or its carrier says so.
+local function isMine(beastId: string): boolean
+	if table.find(cargo(), beastId) then
+		return true
+	end
+	for model, carrier in ctx.BeastView.carried() do
+		if carrier == ctx.deps.userId and model:GetAttribute("BeastId") == beastId then
+			return true
+		end
+	end
+	return false
+end
+
 -- Tells the player why `beastId` was refused, when that is worth telling: the server answers
--- not_available too for a beast that nobody has any more and for a player who just died.
+-- not_available too for a beast that nobody has any more, for a player who just died and, after a cut,
+-- for one it already gave to the player who presses again.
 local function tellRefusal(code: string, beastId: string)
 	local ownPosition = ctx.deps.ownPosition
-	if not TOLD[code] or (ownPosition and ownPosition() == nil) then
+	if not TOLD[code] or (ownPosition and ownPosition() == nil) or isMine(beastId) then
 		return
 	end
 	local why = if code == "not_available" and isGone(beastId) then "vanished" else code
