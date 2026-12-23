@@ -59,15 +59,18 @@ local Cart = frozen({
 
 -- The room of Roblox's chat window, `Clear` px from what is beside it (UI/Hud/ChatRoom). At the bottom
 -- it ends before the banner of the Legendary with its halo, `BottomCenter` px wide, and under the
--- column of buttons, which ends `ButtonsBottom` px from the top. What is at the left edge slides out
--- by `Slide` of the width of the layer. A chat that opens within `Settle` seconds of the first time
--- the game closed it was opened by Roblox.
+-- column of buttons, which ends `ButtonsBottom` px from the top, or `TilesBottom` where it folds to
+-- tiles. What is at the left edge slides out by `Slide` of the width of the layer. A chat that opens
+-- within `OpensWithin` seconds of the start, and within `Settle` of the first time the game closed it,
+-- was opened by Roblox.
 local Chat = frozen({
 	Clear = 6,
 	BottomCenter = 458,
 	ButtonsBottom = 391,
+	TilesBottom = 180,
 	Slide = 0.5,
 	Settle = 3,
+	OpensWithin = 10,
 })
 
 -- One card of the biomes panel: the picture at its left, the words after it and the button at its

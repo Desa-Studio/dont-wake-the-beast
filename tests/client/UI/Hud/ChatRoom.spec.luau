@@ -24,8 +24,11 @@ local TOUCHED: { [string]: Vector2 } = { phone = PHONE, tablet = TABLET }
 local LOOK = 0.3
 -- More than Roblox takes to leave the chat as it starts it.
 local SETTLED = 4
+-- How many buttons there are at the left edge.
+local ALL = 4
 local PLOT_1 = WorldLayout.plot(1).origin
-local BUTTONS = { "PenButton", "OpenShop", "CartButton" }
+-- Long after Roblox opens the chat of a tablet by itself.
+local LATE = 20
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -90,13 +93,34 @@ local function isShown(layer: Instance, piece: Instance): boolean
 	return true
 end
 
+-- The buttons of the left edge of a layer of `size`: a phone keeps the index inside More.
+local function buttonsOn(size: Vector2): { string }
+	return {
+		"PenButton",
+		"OpenShop",
+		"CartButton",
+		if size == PHONE then "MoreButton" else "IndexButton",
+	}
+end
+
 -- How many of the buttons of the left edge are drawn on `layer`.
 local function shown(layer: Frame): number
 	local count = 0
-	for _, name in BUTTONS do
+	for _, name in buttonsOn(Vector2.new(layer.Size.X.Offset, layer.Size.Y.Offset)) do
 		count += if isShown(layer, buttonOf(layer, name)) then 1 else 0
 	end
 	return count
+end
+
+-- How far from the top of `layer` its lowest button of the left edge ends.
+local function lowestOf(layer: Frame): number
+	local lowest = 0
+	for _, name in buttonsOn(Vector2.new(layer.Size.X.Offset, layer.Size.Y.Offset)) do
+		local button = buttonOf(layer, name)
+		local bottom = button.AbsolutePosition.Y + button.AbsoluteSize.Y - layer.AbsolutePosition.Y
+		lowest = math.max(lowest, bottom)
+	end
+	return lowest
 end
 
 -- The player opens or closes the chat with its button in Roblox's top bar.
@@ -120,15 +144,26 @@ describe("ChatRoom on touch", function()
 			end)
 			setChat(false)
 
-			expect(before).toBe(#BUTTONS)
+			expect(before).toBe(ALL)
 			expect(isAway).toBe(true)
-			expect(shown(layer)).toBe(#BUTTONS)
+			expect(shown(layer)).toBe(ALL)
 			local pen = buttonOf(layer, "PenButton")
 			expect(Stage.waitFor(function()
 				return pen.AbsolutePosition.X - layer.AbsolutePosition.X == 16
 			end)).toBe(true)
 		end)
 	end
+
+	it("keeps the chat at the top, clear of the Sleep bars", function()
+		for _, size in { PHONE, TABLET } do
+			mountOn(size, Enum.PreferredInput.Touch)
+			local place = assert(harness.chatPlace, "expected the chat to have a place")
+			local bars = (size.X - require(UI.Hud.HudLayout).stackWidth) / 2
+
+			expect(place.atBottom).toBe(false)
+			expect(place.room.X).toBeLessThan(bars)
+		end
+	end)
 end)
 
 describe("ChatRoom when the game starts on touch", function()
@@ -154,23 +189,21 @@ describe("ChatRoom when the game starts on touch", function()
 		end)).toBe(true)
 	end)
 
-	it("leaves open the chat a player opens on a phone, where Roblox starts it closed", function()
-		mountOn(PHONE, Enum.PreferredInput.Touch)
+	it("leaves open the chat a player opens on a tablet long after the start", function()
+		mountOn(TABLET, Enum.PreferredInput.Touch)
+		ClientHarness.advance(harness, LATE)
 
 		setChat(true)
 
 		expect(harness.chatOpen).toBe(true)
 	end)
 
-	it("keeps the chat at the top, clear of the Sleep bars", function()
-		for _, size in { PHONE, TABLET } do
-			mountOn(size, Enum.PreferredInput.Touch)
-			local place = assert(harness.chatPlace, "expected the chat to have a place")
-			local bars = (size.X - require(UI.Hud.HudLayout).stackWidth) / 2
+	it("leaves open the chat a player opens on a phone, where Roblox starts it closed", function()
+		mountOn(PHONE, Enum.PreferredInput.Touch)
 
-			expect(place.atBottom).toBe(false)
-			expect(place.room.X).toBeLessThan(bars)
-		end
+		setChat(true)
+
+		expect(harness.chatOpen).toBe(true)
 	end)
 end)
 
@@ -183,14 +216,23 @@ describe("ChatRoom with a keyboard", function()
 
 		expect(place.atBottom).toBe(true)
 		expect(harness.chatOpen).toBe(true)
-		expect(shown(layer)).toBe(#BUTTONS)
-		for _, name in BUTTONS do
-			local button = buttonOf(layer, name)
-			local bottom = button.AbsolutePosition.Y + button.AbsoluteSize.Y
-			expect(bottom - layer.AbsolutePosition.Y).toBeLessThanOrEqual(PC.Y - place.room.Y)
-		end
+		expect(shown(layer)).toBe(ALL)
+		expect(lowestOf(layer)).toBeLessThanOrEqual(PC.Y - place.room.Y)
 	end)
 
+	it("does the same in a window as low as a phone", function()
+		harness.chatOpen = true
+		local layer = mountOn(PHONE, Enum.PreferredInput.KeyboardAndMouse)
+		ClientHarness.advance(harness, LOOK)
+		local place = assert(harness.chatPlace, "expected the chat to have a place")
+
+		expect(place.atBottom).toBe(true)
+		expect(shown(layer)).toBe(ALL)
+		expect(lowestOf(layer)).toBeLessThanOrEqual(PHONE.Y - place.room.Y)
+	end)
+end)
+
+describe("ChatRoom when the player changes the keyboard for touch", function()
 	it("follows the player who starts to touch the screen", function()
 		mountOn(TABLET, Enum.PreferredInput.KeyboardAndMouse)
 		local before = assert(harness.chatPlace, "expected the chat to have a place").atBottom
@@ -199,5 +241,18 @@ describe("ChatRoom with a keyboard", function()
 
 		expect(before).toBe(true)
 		expect(assert(harness.chatPlace, "expected a place").atBottom).toBe(false)
+	end)
+
+	it("leaves open the chat of the player who starts to touch the screen", function()
+		harness.chatOpen = true
+		local layer = mountOn(TABLET, Enum.PreferredInput.KeyboardAndMouse)
+
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Touch)
+		ClientHarness.advance(harness, LOOK)
+
+		expect(harness.chatOpen).toBe(true)
+		expect(Stage.waitFor(function()
+			return shown(layer) == 0
+		end)).toBe(true)
 	end)
 end)

@@ -202,6 +202,21 @@ describe("App layers", function()
 		expect(layerOf("Panel")).never.toBeNil()
 	end)
 
+	it("shows every layer even while Roblox takes its time to talk about the chat", function()
+		local deps = table.clone(depsWith(guiRoot)) :: any
+		deps.chat = {
+			-- As GetCore may do until Roblox's own scripts are ready.
+			isOpen = coroutine.yield,
+			setOpen = coroutine.yield,
+			place = function() end,
+		}
+
+		task.spawn(bootClient, deps)
+
+		expect(layerOf("Hud")).never.toBeNil()
+		expect(layerOf("Panel")).never.toBeNil()
+	end)
+
 	it("keeps mounting the other screens when one fails to build", function()
 		local warn = jest.spyOn(Log, "warn").mockImplementation(function() end)
 		jest.spyOn(Toast, "new").mockImplementation(function()
