@@ -15,9 +15,9 @@ local Refusals: { [string]: { [string]: string } } = {
 		no_capture = "Almost! Hold it again.",
 		too_soon = "Hold it a little longer!",
 	},
+	-- A Calm. One that is refused because another goes on says nothing.
 	Calm = {
 		not_available = "Nobody to calm here.",
-		busy = "One Calm at a time!",
 		no_charges = "Out of Calm! Go home to refill it.",
 		nothing_to_calm = "Everyone's asleep already!",
 		too_far = "Get closer to help!",
