@@ -76,6 +76,16 @@ describe("BiomesPanel cards", function()
 		end
 	)
 
+	it("shows on each card a view of its biome, a different one each", function()
+		local seen: { [string]: string } = {}
+		for _, name in WorldLayout.biomes() do
+			local portrait = card(name):FindFirstChild("Portrait", true)
+			assert(portrait and portrait:IsA("ImageLabel"), `expected the view of {name}`)
+			expect({ name, seen[portrait.Image] }).toEqual({ name })
+			seen[portrait.Image] = name
+		end
+	end)
+
 	it("follows the open biomes when they change", function()
 		jest.spyOn(ctx.BiomeControls, "isOpen").mockImplementation(function(biome: string)
 			return biome == "Meadow" or biome == "Swamp"

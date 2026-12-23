@@ -2,6 +2,7 @@
 -- CartTheme: the sizes, colors and distances of the cart HUD, the barrier hint and the biomes panel
 -- (R001-T064), and how the HUD folds on a phone. It is a part of Theme, which hands it on: a screen
 -- requires Theme. Pixels on the reference screen.
+local ThemeBiomes = require(script.Parent.ThemeBiomes)
 
 local frozen = table.freeze
 
@@ -18,6 +19,8 @@ local SCENES: { [string]: ColorSequence } = {
 	Meadow = scene(0xB2FF58, 0x34B012),
 	Swamp = scene(0x62E0B0, 0x17614C),
 	Canyon = scene(0xFFC45C, 0xD84E1C),
+	Frost = scene(0xC4F4FF, 0x3A8CE0),
+	Volcano = scene(0xFF6238, 0x561A34),
 }
 frozen(SCENES)
 
@@ -82,11 +85,12 @@ local Biomes = frozen({
 	Badge = 36,
 	Rays = 1.6,
 	RaysFade = 0.55,
-	Shade = 0.45,
+	Shade = 0.68,
 	Lines = 34,
 	Bar = 28,
 	Button = Vector2.new(176, 56),
 	Scenes = SCENES,
+	Portraits = ThemeBiomes.Portraits,
 })
 
 return frozen({ Compact = Compact, Cart = Cart, Chat = Chat, Biomes = Biomes })

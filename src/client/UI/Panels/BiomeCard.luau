@@ -1,6 +1,6 @@
 --!strict
--- BiomeCard: one card of the biomes panel: the picture of the biome with rays turning behind its
--- icon, its name, its obstacles and, while it is closed, how much of its price the player has and
+-- BiomeCard: one card of the biomes panel: a view of the biome as it is in the game (or, without one,
+-- rays turning behind its icon), its name, its obstacles and, while it is closed, how much of its price the player has and
 -- the button that unlocks it, which says how many coins are missing while there are not enough. A
 -- padlock or a check over the picture says which.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -69,6 +69,30 @@ local function buildRays(picture: Frame, trove: Packages.Trove)
 	end)
 end
 
+-- The view `image` of the biome, up to the edges of `picture`.
+local function buildPortrait(picture: Frame, image: string)
+	local portrait = Instance.new("ImageLabel")
+	portrait.Name = "Portrait"
+	portrait.BackgroundTransparency = 1
+	portrait.Image = image
+	portrait.ScaleType = Enum.ScaleType.Crop
+	portrait.Size = UDim2.fromScale(1, 1)
+	Layers.corner(portrait, SIZES.Bar.Corner)
+	portrait.Parent = picture
+end
+
+-- Rays and, over them, the icon of `biome`, for one without a view.
+local function buildEmblem(picture: Frame, biome: string, trove: Packages.Trove)
+	Layers.studs(picture, true)
+	buildRays(picture, trove)
+	local icon = Icon.new(picture, { name = biome, size = CARD.Icon })
+	Layers.own(trove, icon)
+	icon.instance.AnchorPoint = CENTER
+	icon.instance.Position = UDim2.fromScale(0.5, 0.5)
+	icon.instance.Rotation = SIZES.WindowIcon.Tilt / 2
+	icon.instance.ZIndex = Layers.Z.Line
+end
+
 -- The icon `name` as a badge over the corner of `picture`.
 local function buildBadge(picture: Frame, name: string, trove: Packages.Trove): Frame
 	local badge = Icon.new(picture, { name = name, size = CARD.Badge })
@@ -80,7 +104,7 @@ local function buildBadge(picture: Frame, name: string, trove: Packages.Trove): 
 	return badge.instance
 end
 
--- The picture at the left of the card: the colors of the biome under studs, rays and its icon.
+-- The picture at the left of the card: the colors of the biome under its view or its emblem.
 -- Returns it with the shade of a closed biome.
 local function buildPicture(card: Frame, biome: string, trove: Packages.Trove): (Frame, Frame)
 	local picture = Layers.frame("Picture", card)
@@ -91,16 +115,13 @@ local function buildPicture(card: Frame, biome: string, trove: Packages.Trove): 
 	Layers.corner(picture, SIZES.Bar.Corner)
 	Layers.paint(picture, CARD.Scenes[biome] or COLORS.IconTile)
 	Layers.stroke(picture, COLORS.StrokeDark, SIZES.Slot.Stroke)
-	Layers.studs(picture, true)
-	buildRays(picture, trove)
+	local portrait = CARD.Portraits[biome]
+	if portrait then
+		buildPortrait(picture, portrait)
+	else
+		buildEmblem(picture, biome, trove)
+	end
 	Layers.line(picture, SIZES.Slot.Inset / 2, COLORS.White, SIZES.Bevel.Fade)
-
-	local icon = Icon.new(picture, { name = biome, size = CARD.Icon })
-	Layers.own(trove, icon)
-	icon.instance.AnchorPoint = CENTER
-	icon.instance.Position = UDim2.fromScale(0.5, 0.5)
-	icon.instance.Rotation = SIZES.WindowIcon.Tilt / 2
-	icon.instance.ZIndex = Layers.Z.Line
 
 	local shade = Layers.frame("Shade", picture)
 	shade.BackgroundTransparency = CARD.Shade
