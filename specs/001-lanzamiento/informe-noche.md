@@ -109,8 +109,7 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 
 ## Sprint 7, tanda del 23 de diciembre
 
-Todo esto está en GitHub en el commit `3324de9`, con la puerta completa en verde (2.923 pruebas). Cada tarea de esta lista está
-revisada y aprobada.
+Las diez tareas de esta tanda están construidas y en la rama `noche-2026-12-22`, que solo sube a GitHub con la puerta completa en verde.
 
 - **Colección** (R001-T094, D119). El panel `Index` enseña las especies por bioma, con su premio, y admite cinco biomas.
 - **Ajustes** (R001-T110, D120). `Auto` baja el detalle solo si el juego va lento, y no mide con la ventana sin foco.
@@ -128,6 +127,12 @@ revisada y aprobada.
 - **Rendimiento** (R001-T090, D128). Vender con el corral lleno daba un tirón de 28 a 57 ms; ahora cuesta 1,4. En `Low` ya no quedan bestias paradas
   a media zancada. En este PC, de 84 a 93 fotogramas por segundo en las tres escenas repetidas. No caben en el presupuesto las bestias salvajes en
   `High`, a ratos las de los corrales, ni abrir el aviso de corral lleno con 30 bestias (34 ms). Falta un teléfono.
+- **Comprobación final** (R001-T097, D136). De los 18 escenarios de la spec, 9 pasan, 9 quedan a medias porque piden personas, un teléfono o Roblox
+  de verdad, y ninguno falla. Un jugador nuevo entrega su primera bestia a los 30 s y renace a los 17 min 55 s, sin atajos; lo juega un guion
+  que conoce el camino. Está en [acceptance-evidence.md](acceptance-evidence.md), «Sprint 7». De ahí salieron tres arreglos: corriendo se cruzaba la
+  placa sin cobrar, la ventana sin foco bajaba el detalle, y las marcas de peso se encimaban o quedaban bajo las barras.
+- **Lo que haces tú para lanzar** está en orden en [docs/lanzamiento.md](../../docs/lanzamiento.md). Lo primero afecta a la fecha: recién publicado, el
+  juego solo lo ven mayores de 16 años.
 - **Pruebas que fallaban a ratos:** la suite arrancaba también el juego real y sus bestias se colaban en una. Ya no lo arranca
   (`jest.project.json`), y tarda 222 s en vez de 251. Falta ver la primera corrida en la nube de GitHub.
 - **Tope de la suite de 300 a 600 s, decidido por mí:** con el PC cargado se cortaba antes de acabar. No quita ninguna prueba. Las
@@ -235,5 +240,8 @@ revisada y aprobada.
 
 ## Siguiente paso
 
-Del sprint 7 queda la evidencia final (R001-T097), en marcha. La unión con el mapa la hace la otra sesión en su rama local `r003-union`.
-Lo tuyo sigue siendo juzgar las criaturas, los sonidos y los precios. Esta rama no entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.
+El sprint 7 está construido. No se da por cerrado sin ti: faltan los precios, los pases y productos, el lugar de pruebas, un teléfono y personas. Lo
+tuyo, en orden, está en [docs/lanzamiento.md](../../docs/lanzamiento.md). Se puede ir haciendo ya: juzgar las criaturas, los sonidos y los precios.
+
+El mapa nuevo ya está unido a esta rama en `r003-union`, una rama local de la otra sesión; le falta sumar lo último de aquí. Si el juego sale con ese mapa,
+hay que repetir los recorridos. Nada entra en `main` ni se publica en el lugar de pruebas sin que lo pidas, y antes van los ensayos de guardado.
