@@ -32,7 +32,7 @@ Decide con esto la fecha: el día de publicar no es el día en que entran los ni
 
 Sin esto no se crea nada.
 
-- [ ] **Precios en Robux** (R001-T072). Abre [precios.md](precios.md) y di «apruebo los precios» o qué número cambia.
+- [x] **Precios en Robux** (R001-T072). Aprobados el 2026-12-23: [precios.md](precios.md).
 - [ ] **El décimo renacimiento** (D117): pide 1.250.000 de `Speed`, unos 107 minutos, casi todo caminadora. Di si se queda. Subirlo después
   perjudica a quien ya juega.
 - [ ] **Decisiones tomadas por el agente:** D85 a D129 y D136 en [decisions.md](../specs/001-lanzamiento/decisions.md). Todas son provisionales.
@@ -63,7 +63,7 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   aunque `Public` esté apagada: en **Manage access → Playtest**, `Early testers` está siempre encendido. `Playtesters`, en la misma pestaña, solo
   hace falta para miembros con permiso `Playtest`. **Edades:** si tienes 18 o más, tus invitados han de tener 16 o más, salvo que sean
   **amigos de confianza** (los menores de 9, además, con permiso de sus padres). Quien haga la prueba del niño tiene que serlo.
-- [ ] **Crear tres pases y diez productos** (R001-T074), con los nombres y precios de [precios.md](precios.md). Panel → la experiencia de
+- [ ] **Crear tres pases y catorce productos** (R001-T074), con los nombres y precios de [precios.md](precios.md). Panel → la experiencia de
   pruebas → **Monetization → Passes → Create pass** \[[E]\] y **Monetization → Developer Products → Create developer product** \[[F]\]. No marques
   ninguno como `Listed`: se venderían fuera del juego \[[F]\]. El número sale con **⋯ → Copy Asset ID**; pásalos por el chat, que van en
   `src/shared/Config/Shop.luau`.
@@ -73,12 +73,15 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   y abre la tienda: cada cosa debe enseñar su precio en Robux, no
   `TEST`. Mientras diga `TEST`, la compra es simulada: ni cobra ni prueba nada, y el bloque 4 no vale.
 
+- [ ] **Encender la tabla de líderes** (D140). Con el juego ya publicado y alguna marca guardada: Creator Hub → la experiencia → **Leaderboard →
+  Create**, con el almacén `BestSpeed`, y actívala. En el juego, la lista de jugadores gana las pestañas `Friends` y `Global`. En producción se repite.
+
 ## 4. Probar con personas
 
 Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una captura.
 
-- [ ] **Compra real** (E10, E18). **Gasta Robux de verdad**, de la cuenta con la que entres: 49 la bolsa y desde 149 un pase, si apruebas esos
-  precios. Si el botón dice `TEST`, para: falta la segunda publicación del bloque 3. Compra `Bag of Coins`: las monedas suben **una vez**. Sal y
+- [ ] **Compra real** (E10, E18). **Gasta Robux de verdad**, de la cuenta con la que entres: 49 la bolsa y desde 149 un pase, con los
+  precios aprobados. Si el botón dice `TEST`, para: falta la segunda publicación del bloque 3. Compra `Bag of Coins`: las monedas suben **una vez**. Sal y
   entra: siguen ahí. Compra un pase y cuenta los segundos hasta ver su efecto. Más de unos pocos segundos: dilo antes de vender pases (D87).
 - [ ] **Salvar una bestia pagando** (E18). **También gasta Robux de verdad**: 39. El botón no debe decir `TEST`. Lleva una `Rare` lejos de
   casa hasta que despierte. Sale `Save your …!`; compra. Debe volver a tus brazos.

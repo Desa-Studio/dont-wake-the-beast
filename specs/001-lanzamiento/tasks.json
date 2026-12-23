@@ -1,6 +1,6 @@
 {
   "spec_id": "001-lanzamiento",
-  "version": 8,
+  "version": 9,
   "title": "Lanzamiento de Don't Wake the Beast!",
   "execution_policy": "Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus agentes; dentro de una línea, en orden de número. Dos tareas de líneas distintas que pueden correr a la vez no tocan los mismos archivos. Cada sprint abre con su plan detallado (plan-s<N>.md) y su tarea de contratos, y cierra con la definición de terminado de la guía. Una tarea con cut_block sale entera si el tiempo no alcanza, en el orden legendary, coleccion, vip, canyon, progresion-tardia (D28). Las tareas con owner usuario las hace el usuario. Push, merge y PR, solo cuando el desarrollador lo pide; publicar en producción, solo cuando el usuario lo pide.",
   "milestones": [
@@ -237,7 +237,9 @@
         "R001-T119",
         "R001-T120",
         "R001-T121",
-        "R001-T122"
+        "R001-T122",
+        "R001-T123",
+        "R001-T124"
       ],
       "release_gate_task": "R001-T098",
       "exit_criteria": [
@@ -6880,6 +6882,110 @@
       "run_id": null,
       "evidence": [],
       "release_target": null
+    },
+    {
+      "id": "R001-T123",
+      "milestone": "S7",
+      "title": "Escalera de Speed hasta x256, en una sola fila",
+      "prompt": "Sigue la ficha de R001-T123 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T122"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "C",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/shared/Config/Shop.luau",
+        "src/shared/Config/Treadmill.luau",
+        "src/shared/Config/ValidateProgress.luau",
+        "src/shared/Config/Copy/",
+        "src/shared/Types/Shop.luau",
+        "src/shared/Types/Profile.luau",
+        "src/shared/Rules/ShopRules.luau",
+        "src/shared/Rules/TreadmillRules.luau",
+        "src/shared/Infra/MarketplaceSim.luau",
+        "src/server/Services/Shop/",
+        "src/client/UI/Panels/ShopPanel.luau",
+        "src/client/UI/Panels/ShopRows.luau",
+        "src/client/UI/Primitives/GlyphFigures.luau",
+        "src/client/UI/Assets.luau",
+        "docs/balance.md",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Los ocho escalones se compran en orden y multiplican lo que dicen, con los precios de D139",
+        "La tienda enseña una sola fila de Speed: el siguiente escalón y a cuánto se entrena ya",
+        "Un escalón que ya se tiene nunca compensa con un paquete más caro que él",
+        "Un perfil guardado con 0 a 4 escalones carga igual"
+      ],
+      "verify": "`lune run tools/check` completo; la tienda jugada en Studio con las compras de prueba, de x1 a x256, en los tres tamaños",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R001-T124",
+      "milestone": "S7",
+      "title": "Tabla de líderes de Speed",
+      "prompt": "Sigue la ficha de R001-T124 en specs/001-lanzamiento/plan-s7.md.",
+      "depends_on": [
+        "R001-T093"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.",
+      "lane": "B",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/server/CrossCutting/Leaderboard.luau",
+        "src/server/Main.server.luau",
+        "src/shared/Config/Leaderboard.luau",
+        "src/shared/Config/Validate.luau",
+        "src/shared/Rules/LeaderboardRules.luau",
+        "src/shared/Types/",
+        "docs/entorno.md",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "La lista de jugadores enseña el Speed de cada uno en el servidor",
+        "La mejor marca se guarda con el UserId en la clave, solo sube y sobrevive a renacer",
+        "Un fallo del almacén no cambia nada para el jugador y se cuenta",
+        "La lista no tapa el HUD en los tres tamaños"
+      ],
+      "verify": "`lune run tools/check` completo; jugada en Studio con dos clientes, en los tres tamaños; Global y Friends, para una persona con el juego publicado",
+      "scenario_ids": [],
+      "verification_artifact": "specs/001-lanzamiento/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
     }
   ],
   "revision_history": [
@@ -6937,6 +7043,13 @@
       "date": "2026-12-22",
       "reason": "Plan del sprint 7 corregido tras su revisión con contexto limpio (19 importantes y 14 menores), de noche y sin el usuario. Cuatro tareas nuevas que salen de partir otras: R001-T119 (pruebas de pantalla y menú More, de T087), R001-T120 (tamaños en la interfaz, de T111), R001-T121 (defectos del viaje, de T115) y R001-T122 (los otros paneles, de T095). R001-T114 espera a R001-T069 y, con R001-T113, va antes de R001-T073. El tope de los paquetes de monedas (D105) se construye en R001-T073 y R001-T075. Cambian las dependencias de T073, T090, T092 a T097, T110, T114 a T116.",
       "previous_contract": 7,
+      "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
+    },
+    {
+      "version": 9,
+      "date": "2026-12-23",
+      "reason": "Pedido por el usuario: precios en Robux aprobados y Speed hasta x256 (R001-T123, D139) y tabla de líderes (R001-T124, D140). Las clasificaciones salen de los no objetivos de la spec.",
+      "previous_contract": 8,
       "status_policy": "Las tareas nuevas empiezan planned; las demás conservan su estado."
     }
   ]

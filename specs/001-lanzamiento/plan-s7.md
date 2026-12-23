@@ -1917,3 +1917,41 @@ sprint 5.
 | Mirar en Studio, en teléfono: aviso bajado junto a `Park` y a la barrera, y captura y `Calm` con el servidor mudo (R001-T116, ronda 2, solo probado) | R001-T097, vista en el teléfono simulado: captura y `Calm` con el dedo y el servidor mudo vuelven a servir a los 8 s. El aviso queda a la derecha de `Park` y de la barrera, sin tocarlos; se vieron en capturas separadas, no a la vez |
 | Venta gemela con la respuesta perdida (`EconomyControls/init.luau:161` y `:235`): en el `about`, en vez de `#pen`, un contador que suba solo cuando el corral se achica o `fullPen` pasa a `nil`. Con prueba, y D126 acorde (revisión de R001-T095) | R001-T097, hecha, con prueba (9f73dde) |
 | `SettingsControls.finish`: tras un `ok`, si queda algo en `pending` sin `sendAt`, programarlo (`now() + Sync.RetrySeconds`); hoy un ajuste puede quedarse sin reenviar con tres respuestas perdidas seguidas. En D129, «tres envíos en total», no «hasta tres veces» (revisión de R001-T122) | R001-T097, hecha, con prueba en `SettingsControlsLost.spec` (07501e5) |
+
+## Añadido el 2026-12-23: `Speed` hasta x256 y tabla de líderes
+
+Pedido por el usuario tras cerrar el sprint. Las dos tareas no comparten archivos y pueden ir a la par.
+
+### R001-T123 · Escalera de `Speed` hasta x256, en una sola fila
+
+- **Línea:** C · **Depende de:** R001-T122 · **Decisión:** D139 · **Recorte:** no
+- **Conducta:** ocho escalones en orden. `Config.Treadmill.Ladder` es `{ 1, 2, 4, 8, 16, 32, 64, 128, 256 }`; cada uno, un producto
+  `SpeedX<n>` con `Id = 0` y el precio de `docs/precios.md`. `CoinsLarge` baja a 399.
+- **Tienda:** el grupo `Speed` es una fila: el siguiente escalón, con su botón, y a cuánto entrena ya el jugador. Con todos, la fila dice que
+  ya está al máximo. Un escalón pagado que espera al anterior se sigue diciendo.
+- **Compensación:** `packForOwnedStep` deja de dar `CoinsMedium` y `CoinsLarge`: x2 a x16 pagan como un producto sin uso; x32 a x256, `CoinsSmall`.
+
+- [ ] **Paso 1: pruebas que fallan:** cada escalón exige el anterior y multiplica por su número; `ValidateProgress` rechaza otra escalera; ningún
+  escalón que ya se tiene paga un paquete cuyo `PlannedRobux` pase del suyo; un perfil con `speedStep` 0 a 8 vale y con 9 no; una sola fila
+  en los estados sin comprar, x4, x256, precio sin llegar, esperando, prueba y `Coming soon`.
+- [ ] **Paso 2: el código mínimo.** Los iconos nuevos se dibujan como los que hay (`GlyphFigures.ladder`), legibles con ocho marcas o con otra seña.
+- [ ] **Paso 3: jugarlo** con las compras de prueba: de x1 a x256 y 60 s de caminadora con x256. Que ningún número grande se salga de su cápsula, y
+  capturas en 667 × 375, 1024 × 768 y 1920 × 1080.
+- [ ] **Paso 4: `docs/balance.md`:** la tabla de D139 y lo que cambia un minuto a x256; puerta completa y commit `feat(001): Speed hasta x256 en una sola fila (R001-T123)`.
+
+### R001-T124 · Tabla de líderes de `Speed`
+
+- **Línea:** B · **Depende de:** R001-T093 · **Decisión:** D140 · **Recorte:** no
+- **Lee antes:** <https://create.roblox.com/docs/players/leaderboards.md>, entera.
+- **Conducta:** `CrossCutting/Leaderboard` solo escucha. Con el perfil listo crea `leaderstats` con `Speed` (primero) y `Rebirths`, y los
+  mantiene al día sin escribir en cada tic. Guarda la mejor marca en el `OrderedDataStore` `BestSpeed`, clave `Player_<UserId>`: al
+  entrar, cada 120 s si subió y al salir, con `UpdateAsync` y el máximo. El almacén entra por `ctx.deps`, con su doble en `tests/fakes/`.
+- **Fuera:** registrar la tabla en Creator Hub (persona, con el juego publicado), tableros en el mapa y pantallas propias.
+
+- [ ] **Paso 1: pruebas que fallan:** la marca nunca baja, tampoco si el almacén tenía otra mayor; renacer no la toca; dos cambios en 120 s son una
+  escritura; al salir se guarda lo que falte; un almacén que lanza o no responde se cuenta y no frena la salida ni el cierre; sin perfil no hay
+  entrada; el valor es entero y finito.
+- [ ] **Paso 2: el código mínimo,** con sus límites en `Config/Leaderboard` y su comprobación en `Validate`.
+- [ ] **Paso 3: jugarlo:** la lista abierta y cerrada con el HUD en 667 × 375, 1024 × 768 y 1920 × 1080. En PC la lista sale abierta arriba a la
+  derecha, donde están las monedas y el `Speed`: si se tapan, mover o plegar lo justo y anotarlo.
+- [ ] **Paso 4: puerta completa y commit** `feat(001): tabla de líderes de Speed (R001-T124)`.

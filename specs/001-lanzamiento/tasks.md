@@ -1,4 +1,4 @@
-# 001 · Tareas (versión 8)
+# 001 · Tareas (versión 9)
 
 Contrato autoritativo: [tasks.json](tasks.json). Esta página lo resume para leerlo; si difieren, manda el JSON. Plan de ejecución: [plan.md](plan.md) (2026-12-11); pasos del sprint 2 en [plan-s2.md](plan-s2.md) (2026-12-13), del sprint 3 en [plan-s3.md](plan-s3.md) (2026-12-13), del sprint 4 en [plan-s4.md](plan-s4.md) (2026-12-13), del sprint 5 en [plan-s5.md](plan-s5.md) (2026-12-13), del sprint 6 en [plan-s6.md](plan-s6.md) (2026-12-22, provisional) y del sprint 7 en [plan-s7.md](plan-s7.md) (2026-12-22, provisional).
 
@@ -16,7 +16,7 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
 - **S4 · Caminadora y renacimientos** (planned, 2026-12-21 a 2026-12-23): R001-T045 a R001-T057 y R001-T104. Puerta: R001-T057. Salida: Entrenar Speed en la caminadora propia y renacer; Primer renacimiento hacia el minuto 15 y segundo hacia el 40 en la simulación.
 - **S5 · Carros y biomas** (planned, 2026-12-24 a 2026-12-26): R001-T058 a R001-T070 y R001-T105 a R001-T107. Puerta: R001-T070. Salida: Tirar de un carro y jugar los biomas del alcance; E11 medido en el teléfono de referencia.
 - **S6 · Tienda y tutorial** (planned, 2026-12-27 a 2026-12-29): R001-T071 a R001-T084, R001-T108 y R001-T109. Puerta: R001-T084. Salida: Comprar con Robux sin duplicados, completar el tutorial y ver los embudos en la analítica; Recursos con moderación subidos y aprobados.
-- **S7 · Acabado y lanzamiento** (planned, 2026-12-30 a 2027-01-01): R001-T085 a R001-T098 y R001-T110 a R001-T122. Puerta: R001-T098. Salida: E01 a E18 con evidencia, y dicho lo que pide personas; Cada pantalla mirada en tres tamaños y en sus cinco estados; Experiencia publicada y vigilada a los 15 min, a la hora y a las 24 h.
+- **S7 · Acabado y lanzamiento** (planned, 2026-12-30 a 2027-01-01): R001-T085 a R001-T098 y R001-T110 a R001-T124. Puerta: R001-T098. Salida: E01 a E18 con evidencia, y dicho lo que pide personas; Cada pantalla mirada en tres tamaños y en sus cinco estados; Experiencia publicada y vigilada a los 15 min, a la hora y a las 24 h.
 
 ## Tareas
 
@@ -1944,3 +1944,31 @@ Tres líneas en paralelo (A, B y C), una por desarrollador, cada uno con sus age
   - Ningún estado queda saltado en Layouts.spec
   - Todos sus textos salen de Config/Copy y están en inglés de EE. UU.
 - **Verificación:** `lune run tools/check` completo; capturas en 667 × 375, 1024 × 768 y 1920 × 1080, con la barra de Roblox, miradas una a una
+
+### R001-T123 · Escalera de Speed hasta x256, en una sola fila
+
+- **Hito:** S7 · **Línea:** C · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T122
+- **Recorte:** no
+- **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/shared/Config/Shop.luau`, `src/shared/Config/Treadmill.luau`, `src/shared/Config/ValidateProgress.luau`, `src/shared/Config/Copy/`, `src/shared/Types/Shop.luau`, `src/shared/Types/Profile.luau`, `src/shared/Rules/ShopRules.luau`, `src/shared/Rules/TreadmillRules.luau`, `src/shared/Infra/MarketplaceSim.luau`, `src/server/Services/Shop/`, `src/client/UI/Panels/ShopPanel.luau`, `src/client/UI/Panels/ShopRows.luau`, `src/client/UI/Primitives/GlyphFigures.luau`, `src/client/UI/Assets.luau`, `docs/balance.md`, `tests/`
+- **Escenarios:** ninguno
+- **Aceptación:**
+  - Los ocho escalones se compran en orden y multiplican lo que dicen, con los precios de D139
+  - La tienda enseña una sola fila de Speed: el siguiente escalón y a cuánto se entrena ya
+  - Un escalón que ya se tiene nunca compensa con un paquete más caro que él
+  - Un perfil guardado con 0 a 4 escalones carga igual
+- **Verificación:** `lune run tools/check` completo; la tienda jugada en Studio con las compras de prueba, de x1 a x256, en los tres tamaños
+
+### R001-T124 · Tabla de líderes de Speed
+
+- **Hito:** S7 · **Línea:** B · **Dueño:** equipo · **Estado:** planned · **Depende de:** R001-T093
+- **Recorte:** no
+- **Aprobación:** not_required. Commit de la tarea autorizado (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
+- **Alcance:** `src/server/CrossCutting/Leaderboard.luau`, `src/server/Main.server.luau`, `src/shared/Config/Leaderboard.luau`, `src/shared/Config/Validate.luau`, `src/shared/Rules/LeaderboardRules.luau`, `src/shared/Types/`, `docs/entorno.md`, `tests/`
+- **Escenarios:** ninguno
+- **Aceptación:**
+  - La lista de jugadores enseña el Speed de cada uno en el servidor
+  - La mejor marca se guarda con el UserId en la clave, solo sube y sobrevive a renacer
+  - Un fallo del almacén no cambia nada para el jugador y se cuenta
+  - La lista no tapa el HUD en los tres tamaños
+- **Verificación:** `lune run tools/check` completo; jugada en Studio con dos clientes, en los tres tamaños; Global y Friends, para una persona con el juego publicado
