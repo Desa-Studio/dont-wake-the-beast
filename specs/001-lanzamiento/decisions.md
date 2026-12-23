@@ -76,6 +76,7 @@ del 2026-12-11.
   fotograma sí y otro no. Precisa D99 y D104.
 - **D129** la escribe R001-T122 (2026-12-23), provisional: tienda, colección y ajustes con los estados de D126, y un guardado que falla
   no hace fallar lo que ya se hizo.
+- **D136** la escribe R001-T097 (2026-12-23), provisional: tres rarezas del viaje que se quedan. Salta D130 a D135, que son de la spec 002.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2186,3 +2187,14 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tr
   pendiente y se hace, pero la compra solo se confirma cuando Roblox la vuelve a entregar.
 - **Coste si es un error:** los textos, `Copy/Panels` y `Copy/Collection`; el aviso del pase, `followPasses` en `ShopPanel`; el botón de la
   colección, `LOOKS` en `CollectionFooter`; el guardado, `onStoreError` en `Persistence`. Ningún dato guardado cambia de forma.
+
+## D136 · Tres rarezas del viaje que se quedan
+
+**Provisional**, de R001-T097 (2026-12-23). La revisión de los aplazados encontró tres comportamientos raros y se dejan como están.
+
+- **Regla:** quien muere en el barro puede andar lento hasta 0,2 s tras reaparecer, hasta la siguiente mirada de `Movement`.
+- **Regla:** el barro frena al que está sobre él, también si lo salta. Es una zona del suelo, como dice D80.
+- **Regla:** una bestia suelta sin salida se queda en su sitio, girando, hasta que se acaban sus 10 s. Si las seis caídas están tapadas por
+  rocas, cae donde se perdió y sale en línea recta hasta quedar libre. En Canyon pasa en menos de 2 de cada 100 choques (`LooseRules.spec`).
+- **Motivo:** ninguna quita ni regala nada, casi no se ven, y arreglarlas pide mirar el barro cada fotograma o buscar caminos entre rocas.
+- **Coste si es un error:** el barro, `adopt` en `Movement` y `inMud` en `Hazards`; la bestia, los dos `return from` de `LooseRules`, ya con prueba.
