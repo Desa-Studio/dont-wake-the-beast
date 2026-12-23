@@ -361,16 +361,33 @@ describe("The hints of the interface", function()
 			expect(`{name} {hintOn(name)}`).toBe(`{name} nil`)
 		end
 	end)
+end)
+
+describe("The hint of the X", function()
+	-- How many panels show a hint on their X, and how many do not.
+	local function count(): (number, number)
+		local shown, hidden = 0, 0
+		for _, button in device.area:GetDescendants() do
+			if button.Name == "Close" and button:FindFirstAncestor("Window") then
+				local isShown = (button:FindFirstChild("KeyHint", true) :: GuiObject).Visible
+				shown += if isShown then 1 else 0
+				hidden += if isShown then 0 else 1
+			end
+		end
+		return shown, hidden
+	end
 
 	it("shows how to go back on the X of every panel", function()
 		mount("Desktop", GAMEPAD)
-		local count = 0
-		for _, button in device.area:GetDescendants() do
-			if button.Name == "Close" and button:FindFirstAncestor("Window") then
-				count += 1
-				expect((button:FindFirstChild("KeyHint", true) :: GuiObject).Visible).toBe(true)
-			end
-		end
-		expect(count).toBeGreaterThanOrEqual(#PANELS)
+		local shown, hidden = count()
+		expect(shown).toBeGreaterThanOrEqual(#PANELS)
+		expect(hidden).toBe(0)
+	end)
+
+	it("shows no key on an X that already says it", function()
+		mount("Desktop", KEYBOARD)
+		local shown, hidden = count()
+		expect(shown).toBe(0)
+		expect(hidden).toBeGreaterThanOrEqual(#PANELS)
 	end)
 end)

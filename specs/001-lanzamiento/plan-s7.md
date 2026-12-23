@@ -1906,6 +1906,7 @@ sprint 5.
 | La pista de la tecla `X` sobre el botón `X` parece dos botones de cerrar (sesión del mapa) | R001-T095 |
 | `CollectionGem.luau:52` (`buildStone`) y `CollectionGem.rays` reciben cinco parámetros; el máximo es cuatro (revisión de R001-T094) | R001-T122 |
 | La suite tarda casi 4 minutos y crece: medir con `--verbose` las pruebas más lentas (`Layouts`, `Marks`, balance) y aligerarlas sin quitar casos. El tope de la suite entera subió de 300 a 600 s el 2026-12-23 | R001-T090 |
+| `FullPenPrompt` rehace todas sus filas (31 con el corral al máximo) en cuanto cambia una bestia (`refresh`, `choices:Clean()`): medir lo que cuesta en el teléfono y, si se nota, cambiar solo la fila que cambia (revisión de R001-T095) | R001-T090 |
 | Color del suelo de las parcelas y recinto más grande para 30 bestias. Si el mapa nuevo pone rótulos en la entrega o la placa, quitar los de `UI/World/PlotLabels` (R001-T116) | R003, sesión del mapa |
 | En tableta, tres avisos seguidos con dos bestias rozan el pelo del personaje; según la cámara, la flecha aún puede quedar tras las barras (R001-T116) | R001-T097 |
 | Con dedo, mando y red lenta: aviso del primer carro, `No room left!`, `Close the chat…`, punto rojo de `Index` y botones del carro a los 8 s (R001-T116) | R001-T097 |

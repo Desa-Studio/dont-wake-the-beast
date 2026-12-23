@@ -178,7 +178,8 @@ function PanelWindow.showSale(button: Button.Handle, entry: Economy.PenEntry, st
 			else string.format(if state == "confirm" then texts.Sure else texts.Sell, value)
 	)
 	button.setTheme(if state == "confirm" then "red" else "cash")
-	button.setDisabled(isWaiting or state == "off")
+	button.setWaiting(isWaiting)
+	button.setDisabled(state == "off")
 end
 
 -- Puts the gem of the mutation of `entry`, if it has one, `size` px, on the top right corner of

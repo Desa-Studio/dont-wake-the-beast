@@ -5,6 +5,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Result = require(ReplicatedStorage.Shared.Types.Result)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(script.Parent.Steps)
 
@@ -15,6 +16,20 @@ local function sends(values: { [string]: unknown }): (harness: Harness) -> ()
 	return function(harness: Harness)
 		harness.ownPosition = Steps.home
 		Steps.push(harness, values)
+	end
+end
+
+-- The same, with a server that refuses `action`, or that never answers it when there is no `code`.
+local function sendsTo(
+	action: string,
+	code: string?,
+	values: { [string]: unknown }
+): (harness: Harness) -> ()
+	return function(harness: Harness)
+		harness.answers[action] = function(): unknown
+			return if code then Result.fail(code) else coroutine.yield()
+		end
+		sends(values)(harness)
 	end
 end
 
@@ -43,6 +58,13 @@ local SIZES = {
 	{ species = "meadow_common", size = "Small" },
 	{ species = "meadow_common" },
 }
+local SOLD = { pen = SIZES, penCapacity = 10 }
+local ARRIVED = {
+	pen = SIZES,
+	penCapacity = #SIZES,
+	fullPen = { species = "meadow_common", mutation = "Crystal", size = "Large" },
+}
+local READY = { speed = 10000, coins = RICH, rebirths = 1 }
 -- A beast in the player's arms, as the trip sends it.
 local CARRIED = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
 
@@ -86,12 +108,44 @@ local PANELS: { Steps.State } = {
 		shows = { "Tag", "Stone" },
 	},
 	{
+		name = "Pen.Confirm",
+		seed = sends(SOLD),
+		panel = "Pen",
+		press = { "Slot1", "SellButton" },
+		shows = { "SellButton" },
+	},
+	{
+		name = "Pen.Selling",
+		seed = sendsTo("SellBeast", nil, SOLD),
+		panel = "Pen",
+		press = { "Slot1", "SellButton", "SellButton" },
+		shows = { "SellButton" },
+		hides = { "Toast" },
+	},
+	{
+		name = "Pen.Refused",
+		seed = sendsTo("SellBeast", "no_such_beast", SOLD),
+		panel = "Pen",
+		press = { "Slot1", "SellButton", "SellButton" },
+		shows = { "SellButton", "Toast" },
+	},
+	{
+		name = "FullPen.Confirm",
+		seed = sends(ARRIVED),
+		panel = "FullPen",
+		press = { "Choice0.SellButton" },
+		shows = { "SellButton", "NewTag" },
+	},
+	{
+		name = "FullPen.Selling",
+		seed = sendsTo("ResolveFullPen", nil, ARRIVED),
+		panel = "FullPen",
+		press = { "Choice0.SellButton", "Choice0.SellButton" },
+		shows = { "SellButton", "NewTag" },
+	},
+	{
 		name = "FullPen.Sizes",
-		seed = sends({
-			pen = SIZES,
-			penCapacity = #SIZES,
-			fullPen = { species = "meadow_common", mutation = "Crystal", size = "Large" },
-		}),
+		seed = sends(ARRIVED),
 		panel = "FullPen",
 		shows = { "Tag", "NewTag", "Stone" },
 	},
@@ -164,9 +218,30 @@ local PANELS: { Steps.State } = {
 	},
 	{
 		name = "Rebirth.Ready",
-		seed = sends({ speed = 10000, coins = RICH, rebirths = 1 }),
+		seed = sends(READY),
 		panel = "Rebirth",
 		shows = { "Lose", "Keep", "CartReward", "RebirthButton" },
+	},
+	{
+		name = "Rebirth.Confirm",
+		seed = sends(READY),
+		panel = "Rebirth",
+		press = { "RebirthButton" },
+		shows = { "Lose", "Keep", "RebirthButton" },
+		hides = { "Offer" },
+	},
+	{
+		name = "Rebirth.Waiting",
+		seed = sendsTo("Rebirth", nil, READY),
+		panel = "Rebirth",
+		press = { "RebirthButton", "RebirthButton" },
+		shows = { "Offer", "RebirthButton" },
+	},
+	{
+		name = "Rebirth.Last",
+		seed = sends({ speed = 1249999, coins = RICH, rebirths = 9 }),
+		panel = "Rebirth",
+		shows = { "SpeedBar", "Note", "RebirthButton" },
 	},
 	{
 		name = "Rebirth.Max",

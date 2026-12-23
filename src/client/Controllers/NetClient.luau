@@ -134,11 +134,10 @@ function NetClient.start()
 	end)
 end
 
--- Asks the server to run the action `name` and yields until it answers. Every request carries a
--- new opId, which is what lets the server tell a repeat from a second request. A call that does
--- not get through, or an answer that is not a result, comes back as `server_error`.
-function NetClient.request(name: string, args: ActionArgs?): ActionResult
-	local opId = HttpService:GenerateGUID(false)
+-- Asks the server to run the action `name` under `opId`, which is what lets it tell a repeat from a
+-- second request, and yields until it answers. A call that does not get through, or an answer that is
+-- not a result, comes back as `server_error`; the second value says whether the server answered.
+function NetClient.send(name: string, args: ActionArgs?, opId: string): (ActionResult, boolean)
 	local answer: unknown = nil
 	-- InvokeServer throws when the call cannot reach the server or the server drops it.
 	local sent, problem = pcall(function()
@@ -148,8 +147,14 @@ function NetClient.request(name: string, args: ActionArgs?): ActionResult
 	if not result then
 		local detail = if sent then "the answer is not a result" else tostring(problem)
 		Log.warn(SCOPE, `{name} got no answer: {detail}`)
-		return Result.fail("server_error")
+		return Result.fail("server_error"), false
 	end
+	return result, true
+end
+
+-- The same for a request that is never repeated: every one carries a new opId.
+function NetClient.request(name: string, args: ActionArgs?): ActionResult
+	local result = NetClient.send(name, args, HttpService:GenerateGUID(false))
 	return result
 end
 

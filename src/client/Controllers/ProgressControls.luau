@@ -1,14 +1,15 @@
 --!strict
 -- ProgressControls: what the progress HUD and the rebirth panel read and ask for: the Speed, the
 -- training, the Energy Drink and the rebirths. It reads the progress state the server sends,
--- checks its shape, and turns a press into a request; a refusal comes back through Refused. A
--- request is not sent again while the same one waits for its answer, so a double tap sends one.
+-- checks its shape, and turns a press into a request (Infra/Requests), one at a time of each action; a
+-- refusal comes back through Refused.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local Requests = require(ReplicatedStorage.Shared.Infra.Requests)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -49,8 +50,8 @@ local rebirths = 0
 local loaded = false
 local carts = 0
 local drinkUntil: number? = nil
--- The actions sent that have not been answered yet.
-local waiting: { [string]: boolean } = {}
+-- What the player asked for, by action.
+local requests: Requests.Requests
 
 -- Whether `value` is a finite number of 0 or more.
 local function isAmount(value: unknown): boolean
@@ -150,27 +151,10 @@ local READERS: { [string]: (value: unknown) -> () } = {
 }
 table.freeze(READERS)
 
--- Sends `action` in a thread of its own, unless the same one still waits for its answer, and
--- fires Refused if the server refuses it.
-local function ask(action: string)
-	if waiting[action] then
-		return
-	end
-	waiting[action] = true
-	waitingChanged:Fire()
-	task.spawn(function()
-		local result = ctx.NetClient.request(action)
-		waiting[action] = nil
-		waitingChanged:Fire()
-		if not result.ok then
-			refused:Fire(result.code)
-		end
-	end)
-end
-
 -- Stores dependencies and creates state. Must not yield.
 function ProgressControls.init(context: ClientContext)
 	ctx = context
+	requests = Requests.new(context, waitingChanged, refused)
 end
 
 -- Follows every key of the progress state, starting from what already arrived.
@@ -189,7 +173,7 @@ end
 
 -- Whether `action` waits for its answer: "Rebirth", "BuyEnergyDrink"…
 function ProgressControls.isWaiting(action: string): boolean
-	return waiting[action] == true
+	return requests:isWaiting(action)
 end
 
 -- The Speed as the server last credited it.
@@ -224,22 +208,23 @@ end
 
 -- Asks the server to put the player on their treadmill.
 function ProgressControls.mount()
-	ask("TreadmillMount")
+	requests:ask("TreadmillMount", { action = "TreadmillMount" })
 end
 
 -- Asks the server to take the player off the treadmill.
 function ProgressControls.dismount()
-	ask("TreadmillDismount")
+	requests:ask("TreadmillDismount", { action = "TreadmillDismount" })
 end
 
 -- Asks the server for an Energy Drink.
 function ProgressControls.buyDrink()
-	ask("BuyEnergyDrink")
+	local about = tostring(drinkUntil)
+	requests:ask("BuyEnergyDrink", { action = "BuyEnergyDrink", about = about })
 end
 
 -- Asks the server for a rebirth.
 function ProgressControls.rebirth()
-	ask("Rebirth")
+	requests:ask("Rebirth", { action = "Rebirth", about = tostring(rebirths) })
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
