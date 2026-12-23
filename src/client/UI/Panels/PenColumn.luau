@@ -4,6 +4,7 @@
 -- press that confirms.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
@@ -14,17 +15,16 @@ local PanelWindow = require(script.Parent.PanelWindow)
 
 local SIZES = Theme.Sizes
 local PANELS = Theme.Panels
-local CAPTION = "Pen space"
-local HINT = "Pick a beast to sell it."
-local SELL_THEME = "cash"
-local CONFIRM_THEME = "red"
+local TEXTS = Copy.Panels.Pen
 
 export type Column = {
 	-- The scale of the sale button's holder: what pulses while a sale waits for confirmation.
 	read sellScale: UIScale,
 	read setCount: (text: string) -> (),
-	-- Shows `entry` as the chosen beast, or the hint when nil; `confirming` asks for the second press.
-	read show: (entry: Economy.PenEntry?, confirming: boolean) -> (),
+	-- Shows `entry` as the chosen beast, with its sale as `sale` asks.
+	read show: (entry: Economy.PenEntry, sale: PanelWindow.SaleState) -> (),
+	-- Shows no beast, and how to choose one if there is any.
+	read clear: (hasBeasts: boolean) -> (),
 }
 
 local PenColumn = {}
@@ -66,10 +66,8 @@ local function buildSell(
 	holder.Size = UDim2.new(1, 0, 0, shape.Size.Y + PANELS.Gap)
 	local scale = Instance.new("UIScale")
 	scale.Parent = holder
-	local sell = Button.new(
-		holder,
-		{ text = "", theme = SELL_THEME, style = "Glossy", onActivated = onSell }
-	)
+	local sell =
+		Button.new(holder, { text = "", theme = "cash", style = "Glossy", onActivated = onSell })
 	Layers.own(trove, sell)
 	sell.instance.Name = "SellButton"
 	sell.instance.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -81,28 +79,28 @@ end
 -- Builds the column in `body`, owned by `trove`; the sale button calls `onSell`.
 function PenColumn.new(body: Frame, trove: Packages.Trove, onSell: () -> ()): Column
 	local panel = buildPanel(body)
-	line(panel, trove, "small", 1).setText(CAPTION)
+	line(panel, trove, "small", 1).setText(TEXTS.Space)
 	local count = line(panel, trove, "title", 2)
 	count.instance.Name = "Count"
 	local name = line(panel, trove, "body", 3)
 	local rate = line(panel, trove, "small", 4)
 	local hint = line(panel, trove, "small", 5)
-	hint.setText(HINT)
+	hint.setText(TEXTS.Hint)
 	local scale, sell = buildSell(panel, trove, onSell)
 
 	return table.freeze({
 		sellScale = scale,
 		setCount = count.setText,
-		show = function(entry: Economy.PenEntry?, confirming: boolean)
-			hint.instance.Visible = entry == nil
-			sell.instance.Visible = entry ~= nil
-			name.setText(if entry then PanelWindow.nameOf(entry) else "")
-			rate.setText(if entry then PanelWindow.rateOf(entry) else "")
-			if entry then
-				local text = PanelWindow.sellText(entry)
-				sell.setText(if confirming then `Sure? {text}` else text)
-				sell.setTheme(if confirming then CONFIRM_THEME else SELL_THEME)
-			end
+		show = function(entry: Economy.PenEntry, sale: PanelWindow.SaleState)
+			hint.instance.Visible, sell.instance.Visible = false, true
+			name.setText(PanelWindow.nameOf(entry))
+			rate.setText(PanelWindow.rateOf(entry))
+			PanelWindow.showSale(sell, entry, sale)
+		end,
+		clear = function(hasBeasts: boolean)
+			hint.instance.Visible, sell.instance.Visible = hasBeasts, false
+			name.setText("")
+			rate.setText("")
 		end,
 	})
 end

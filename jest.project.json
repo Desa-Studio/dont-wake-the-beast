@@ -1,0 +1,45 @@
+{
+	"name": "dont-wake-the-beast-suite",
+	"globIgnorePaths": ["**/Main.server.luau", "**/Main.client.luau"],
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Shared": {
+				"$path": "src/shared"
+			},
+			"Packages": {
+				"$path": "Packages"
+			},
+			"DevPackages": {
+				"$path": "DevPackages"
+			},
+			"Tests": {
+				"$path": "tests"
+			}
+		},
+		"ServerScriptService": {
+			"$properties": {
+				"LoadStringEnabled": true
+			},
+			"Server": {
+				"$path": "src/server"
+			},
+			"Vendor": {
+				"$path": "vendor"
+			}
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"Client": {
+					"$path": "src/client"
+				}
+			}
+		},
+		"Workspace": {
+			"$properties": {
+				"SignalBehavior": "Deferred",
+				"StreamingEnabled": true
+			}
+		}
+	}
+}

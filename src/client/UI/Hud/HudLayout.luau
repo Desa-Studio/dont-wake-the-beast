@@ -89,26 +89,18 @@ function HudLayout.growth(layer: Instance): number
 end
 
 -- A frame that covers `root`, of `layer`, and the function that draws what hangs from it so many times
--- as big. The engine does not scale the largest size a text may take, so that one is written.
-function HudLayout.grower(root: Frame, layer: Instance): (Frame, (times: number) -> ())
+-- as big.
+function HudLayout.grower(root: Frame): (Frame, (times: number) -> ())
 	local frame = Layers.frame("Grower", root)
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.fromScale(0.5, 0.5)
 	local scale = Instance.new("UIScale")
 	scale.Name = "Growth"
 	scale.Parent = frame
-	local sizes: { [UITextSizeConstraint]: number } = {}
 	return frame,
 		function(times: number)
 			scale.Scale = times
 			frame.Size = UDim2.fromScale(1 / times, 1 / times)
-			local textTimes = if times > 1 then times * math.max(scaleOf(layer), 1) else 1
-			for _, piece in frame:GetDescendants() do
-				if piece:IsA("UITextSizeConstraint") then
-					sizes[piece] = sizes[piece] or piece.MaxTextSize
-					piece.MaxTextSize = math.round(sizes[piece] * textTimes)
-				end
-			end
 		end
 end
 

@@ -256,6 +256,12 @@ export type EconomyControlsController = ClientModule & {
 	read sell: (index: number, entry: Economy.PenEntry) -> (),
 	read resolveFullPen: (index: number, entry: Economy.PenEntry) -> (),
 	read buy: (name: Economy.UpgradeName) -> (),
+	-- Whether the server already sent it.
+	read isLoaded: (key: "pen" | "upgrades") -> boolean,
+	-- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>". WaitingChanged fires
+	-- when one starts and when it ends.
+	read isWaiting: (key: string) -> boolean,
+	read WaitingChanged: Signal<>,
 	read CoinsChanged: Signal<number>,
 	read PenChanged: Signal<>,
 	read UpgradesChanged: Signal<>,

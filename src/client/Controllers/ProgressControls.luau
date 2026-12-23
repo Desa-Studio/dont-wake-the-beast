@@ -24,6 +24,7 @@ local speedChanged: Signal<number> = Signal.new()
 local trainingChanged: Signal<Training?> = Signal.new()
 local rebirthsChanged: Signal<number> = Signal.new()
 local drinkChanged: Signal<number?> = Signal.new()
+local waitingChanged: Signal<> = Signal.new()
 local refused: Signal<string> = Signal.new()
 
 local ProgressControls = {}
@@ -35,6 +36,7 @@ ProgressControls.SpeedChanged = speedChanged
 ProgressControls.TrainingChanged = trainingChanged
 ProgressControls.RebirthsChanged = rebirthsChanged
 ProgressControls.DrinkChanged = drinkChanged
+ProgressControls.WaitingChanged = waitingChanged
 ProgressControls.Refused = refused
 
 local ctx: ClientContext
@@ -43,6 +45,8 @@ local connections = Trove.new()
 local speed = 0
 local training: Training? = nil
 local rebirths = 0
+-- Whether the server already sent the rebirths.
+local loaded = false
 local carts = 0
 local drinkUntil: number? = nil
 -- The actions sent that have not been answered yet.
@@ -112,6 +116,7 @@ local function onRebirths(value: unknown)
 	end
 	-- Reason: checked to be a number above.
 	rebirths = count :: number
+	loaded = value ~= nil
 	rebirthsChanged:Fire(rebirths)
 end
 
@@ -152,9 +157,11 @@ local function ask(action: string)
 		return
 	end
 	waiting[action] = true
+	waitingChanged:Fire()
 	task.spawn(function()
 		local result = ctx.NetClient.request(action)
 		waiting[action] = nil
+		waitingChanged:Fire()
 		if not result.ok then
 			refused:Fire(result.code)
 		end
@@ -173,6 +180,16 @@ function ProgressControls.start()
 		connections:Connect(state.changed(key), read)
 		read(state.get(key))
 	end
+end
+
+-- Whether the server already sent how many rebirths the player did.
+function ProgressControls.isLoaded(): boolean
+	return loaded
+end
+
+-- Whether `action` waits for its answer: "Rebirth", "BuyEnergyDrink"…
+function ProgressControls.isWaiting(action: string): boolean
+	return waiting[action] == true
 end
 
 -- The Speed as the server last credited it.

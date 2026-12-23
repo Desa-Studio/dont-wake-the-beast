@@ -270,3 +270,37 @@ describe("Button as a tile", function()
 		end
 	)
 end)
+
+describe("Button icon", function()
+	it("changes its icon, and its label takes the place of one that goes", function()
+		local button = Button.new(root, {
+			text = "400",
+			theme = "cash",
+			style = "Glossy",
+			icon = "Coin",
+			onActivated = function() end,
+		})
+		local box = button.instance:FindFirstChild("TextBox", true)
+		assert(box and box:IsA("Frame"), "expected the label")
+		local function icons(): number
+			local count = 0
+			for _, piece in button.instance:GetDescendants() do
+				count += if piece.Name == "Icon" then 1 else 0
+			end
+			return count
+		end
+		local beside = box.Position.X.Offset
+
+		button.setIcon("Lock")
+		expect(icons()).toBe(1)
+		expect(box.Position.X.Offset).toBe(beside)
+
+		button.setIcon(nil)
+		expect(icons()).toBe(0)
+		expect(box.Position.X.Offset).toBeLessThan(beside)
+
+		button.setIcon("Coin")
+		expect(icons()).toBe(1)
+		expect(box.Position.X.Offset).toBe(beside)
+	end)
+end)

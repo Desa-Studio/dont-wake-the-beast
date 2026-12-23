@@ -46,6 +46,8 @@ export type Handle = {
 	read setText: (text: string) -> (),
 	read setDisabled: (disabled: boolean) -> (),
 	read setTheme: (theme: string) -> (),
+	-- Changes the sticker for another key of Assets.Icons, or takes it away: the label gets its place.
+	read setIcon: (icon: string?) -> (),
 	-- Folds the button to a tile, its icon over its label, or gives it back the size of its style. The
 	-- tile is Theme.Sizes.ButtonTile unless `shape` is another one.
 	read setTile: (tile: boolean, shape: TileShape?) -> (),
@@ -67,6 +69,9 @@ type Parts = {
 }
 
 type State = { disabled: boolean }
+
+-- The sticker of the button, by its name, and the tile the button is folded to.
+type Look = { name: string?, icon: Icon.Handle?, tile: TileShape? }
 
 local Button = {}
 
@@ -94,22 +99,19 @@ local function buildText(body: Frame, props: Props, shape: Theme.ButtonShape): L
 	return text
 end
 
--- The sticker named `name`, owned by `trove`, or nil for a button without one.
-local function buildIcon(
-	body: Frame,
-	name: string?,
-	shape: Theme.ButtonShape,
-	trove: Packages.Trove
-): GuiObject?
-	if name == nil then
-		return nil
+-- Puts the sticker named `name` in `body` in the place of the one `look` has, or none for nil.
+local function changeIcon(look: Look, body: Frame, name: string?, shape: Theme.ButtonShape)
+	if look.icon then
+		look.icon.destroy()
 	end
-	local icon = Icon.new(body, { name = name, size = math.floor(shape.Size.Y * ICON.Size) })
-	icon.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	icon.instance.Rotation = ICON.Tilt
-	icon.instance.ZIndex = Layers.Z.Icon
-	Layers.own(trove, icon)
-	return icon.instance
+	look.name, look.icon = name, nil
+	if name then
+		local icon = Icon.new(body, { name = name, size = math.floor(shape.Size.Y * ICON.Size) })
+		icon.instance.AnchorPoint = Vector2.new(0.5, 0.5)
+		icon.instance.Rotation = ICON.Tilt
+		icon.instance.ZIndex = Layers.Z.Icon
+		look.icon = icon
+	end
 end
 
 -- The body is the outline; over it go the lip that gives the thickness and the face.
@@ -134,8 +136,9 @@ local function build(body: Frame, props: Props, shape: Theme.ButtonShape): Parts
 end
 
 -- Puts the icon at the left of the label, in a button of its style's size, or over it, in a `tile`.
-local function arrange(parts: Parts, icon: GuiObject?, shape: Theme.ButtonShape, tile: TileShape?)
-	local box = parts.text.box
+local function arrange(parts: Parts, look: Look, shape: Theme.ButtonShape)
+	local box, tile = parts.text.box, look.tile
+	local icon = if look.icon then look.icon.instance else nil
 	local height = shape.Size.Y
 	if tile then
 		box.Position = UDim2.new(0, tile.Padding, 1, -(tile.Text / 2 + shape.FaceCut))
@@ -154,6 +157,12 @@ local function arrange(parts: Parts, icon: GuiObject?, shape: Theme.ButtonShape,
 	end
 end
 
+-- The size of the button, as its style or as a tile.
+local function sizeOf(look: Look, shape: Theme.ButtonShape): UDim2
+	local size = if look.tile then look.tile.Size else shape.Size
+	return UDim2.fromOffset(size.X, size.Y)
+end
+
 local function recolor(parts: Parts, theme: Theme.ButtonTheme)
 	parts.body.BackgroundColor3 = theme.Outline
 	parts.lip.Color = theme.Lip
@@ -168,6 +177,23 @@ local function disable(parts: Parts, motion: Motion.ButtonMotion, disabled: bool
 	parts.text.front.TextColor3 = if disabled then COLORS.TextDisabled else COLORS.White
 	if disabled then
 		motion.reset()
+	end
+end
+
+-- What `setDisabled` of the handle does. The screens repeat it several times per second: the rest tween
+-- plays once.
+local function switchOf(
+	button: ImageButton,
+	parts: Parts,
+	motion: Motion.ButtonMotion,
+	state: State
+): (disabled: boolean) -> ()
+	return function(disabled: boolean)
+		if disabled ~= state.disabled then
+			state.disabled = disabled
+			Motion.setOff(button, disabled)
+			disable(parts, motion, disabled)
+		end
 	end
 end
 
@@ -214,8 +240,9 @@ function Button.new(parent: Instance, props: Props): Handle
 	local button: ImageButton = trove:Add(pressable.button)
 	trove:Add(pressable.ring)
 	local parts = build(pressable.body, props, shape)
-	local icon = buildIcon(pressable.body, props.icon, shape, trove)
-	arrange(parts, icon, shape, nil)
+	local look: Look = {}
+	changeIcon(look, pressable.body, props.icon, shape)
+	arrange(parts, look, shape)
 	local motion = motionOf(pressable, trove, props.silent)
 	local state: State = { disabled = false }
 	local handlers = handlersOf(motion, props, state)
@@ -227,22 +254,20 @@ function Button.new(parent: Instance, props: Props): Handle
 		setText = function(text: string)
 			Layers.write(parts.text, text)
 		end,
-		setDisabled = function(disabled: boolean)
-			-- The screens repeat it several times per second: the rest tween plays once.
-			if disabled ~= state.disabled then
-				state.disabled = disabled
-				Motion.setOff(button, disabled)
-				disable(parts, motion, disabled)
-			end
-		end,
+		setDisabled = switchOf(button, parts, motion, state),
 		setTheme = function(theme: string)
 			recolor(parts, themeOf(theme))
 		end,
+		setIcon = function(name: string?)
+			if name ~= look.name then
+				changeIcon(look, pressable.body, name, shape)
+				arrange(parts, look, shape)
+			end
+		end,
 		setTile = function(tile: boolean, tileShape: TileShape?)
-			local folded: TileShape? = if tile then tileShape or TILE else nil
-			local size = if folded then folded.Size else shape.Size
-			button.Size = UDim2.fromOffset(size.X, size.Y)
-			arrange(parts, icon, shape, folded)
+			look.tile = if tile then tileShape or TILE else nil
+			button.Size = sizeOf(look, shape)
+			arrange(parts, look, shape)
 		end,
 		activate = handlers.activate,
 		hover = handlers.hover,
