@@ -29,3 +29,4 @@ menos rondas que la anterior (D45).
 | Meadow Snoozer | 2 | 2 | 2026-12-22 | «Apruebo la silueta» (en low poly y dormida en ovillo, junto a la foto de un tejón) | Silueta v10 aprobada, con la cola corta: el bestiario pasa de «el hocico bajo la cola» a «junto a la cola». Antes de enseñarla se acortaron las orejas, que dormida parecían cuernos |
 | Meadow Snoozer | 3 | 1 | 2026-12-22 | «Sí, apruebo» | Color, respiración, despertar y demás animaciones v11 aprobados; falta verla dentro del juego |
 | Meadow Snoozer | 3 | 2 | 2026-12-22 | Sin corrección del usuario: vista en el juego por el agente | `ficha`: `glow_level = 0.7` en la franja (D130). Subida como recurso `111480197177853`; capturas enviadas |
+| Thundernap | 3 | 1 | 2026-12-23 | «Sí, apruebo» | Silueta, postura dormida, color y animaciones v02 aprobados de una vez, sobre la lámina en color y los GIF |
