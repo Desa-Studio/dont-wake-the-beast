@@ -227,6 +227,79 @@ describe("TutorialView ways", function()
 	end)
 end)
 
+local MEADOW = WorldLayout.biome("Meadow").start
+
+-- A beast at `z`, `x` studs from the middle of the biomes.
+local function beastAt(x: number, z: number, state: string): Model
+	return ClientHarness.beast(harness, state, Vector3.new(x, 2, z) - harness.here)
+end
+
+-- Puts the player at `z` with only Meadow open.
+local function standAt(z: number)
+	harness.ownPosition = Vector3.new(0, 3, z)
+	ShopSteps.pushRaw(harness, { biomes = { "Meadow" } })
+end
+
+describe("TutorialView.leadToBeast", function()
+	it("points at the nearest beast that sleeps, and at the next one once it is gone", function()
+		standAt(MEADOW + 40)
+		beastAt(5, MEADOW - 10, "Carried")
+		local near = beastAt(10, MEADOW - 20, "Sleeping")
+		beastAt(-10, MEADOW - 60, "Sleeping")
+		task.wait()
+
+		ctx.TutorialView.leadToBeast()
+		frames(SETTLED)
+		expect(tip().X).toBeCloseTo(10, 1)
+		expect(tip().Z).toBeCloseTo(MEADOW - 20, 1)
+		expect(ctx.TutorialView.view()).toBeNil()
+
+		near:SetAttribute("State", "Carried")
+		frames(SETTLED)
+		expect(tip().X).toBeCloseTo(-10, 1)
+	end)
+
+	it("does not lead behind a gate the player has not opened", function()
+		local gate = WorldLayout.biome("Swamp").start
+		standAt(gate + 5)
+		beastAt(0, gate - 5, "Sleeping")
+		beastAt(10, gate + 60, "Sleeping")
+		task.wait()
+
+		ctx.TutorialView.leadToBeast()
+		frames(SETTLED)
+		expect(tip().Z).toBeCloseTo(gate + 60, 1)
+	end)
+end)
+
+describe("TutorialView.leadToBeast without a way", function()
+	it("leads to the first biome while no beast is in sight, and stops after a while", function()
+		standAt(MEADOW + 40)
+		ctx.TutorialView.leadToBeast()
+		frames(SETTLED)
+		expect(tip().Z).toBeCloseTo(MEADOW, 1)
+		expect(trail()).toBe(true)
+
+		frames(30 * 60)
+		expect(arrow()).toBeNil()
+	end)
+
+	it("stops once the player holds a beast, and leaves the tutorial alone", function()
+		standAt(MEADOW + 40)
+		ctx.TutorialView.leadToBeast()
+		frames(2)
+		expect(arrow()).never.toBeNil()
+		ShopSteps.carry(harness, 1)
+		frames(1)
+		expect(arrow()).toBeNil()
+
+		push("collect", 3040, 3020)
+		ctx.TutorialView.leadToBeast()
+		frames(SETTLED)
+		expect(tip().X).toBeCloseTo(3040, 1)
+	end)
+end)
+
 describe("TutorialView of a busy player", function()
 	it("shows no arrow on the treadmill, and shows it again off it", function()
 		push("train", 3040, 3020)
