@@ -170,7 +170,7 @@ function DevTools.addBeast(player: Player): Result<number>
 		return Result.fail("pen_full")
 	end
 	refresh()
-	return Result.ok(#ctx.Pen.entriesOf(session))
+	return Result.ok(ctx.Pen.countOf(session))
 end
 
 -- Adds TrialCoins to the coins on the pen of `player` (conflict C14), never to the balance: they
@@ -240,7 +240,7 @@ end
 local function refusalOf(session: Session, biome: string): string
 	if ctx.Trip.countOf(session) > 0 then
 		return "carrying"
-	elseif #ctx.Pen.entriesOf(session) >= ctx.Pen.capacityOf(session) then
+	elseif ctx.Pen.countOf(session) >= ctx.Pen.capacityOf(session) then
 		return "pen_full"
 	end
 	return if ctx.Biomes.isOpen(session, biome) then "refused" else "locked"

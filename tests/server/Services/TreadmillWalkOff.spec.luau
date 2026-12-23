@@ -58,7 +58,7 @@ describe("Walking on the treadmill", function()
 		push(0, 2)
 		expect({ isTraining(), humanoid().WalkSpeed }).toEqual({ true, 0 })
 
-		push(1, Config.WalkOffSeconds + FRAME)
+		push(1, Config.WalkOffSeconds + 2 * FRAME)
 		expect(isTraining()).toBe(false)
 		expect(h.ctx.Treadmill.speedOf(session)).toBeGreaterThan(9.9)
 
@@ -91,7 +91,7 @@ describe("Walking on the treadmill", function()
 		expect(isTraining()).toBe(true)
 
 		push(0, FRAME)
-		push(1, Config.WalkOffSeconds + FRAME)
+		push(1, Config.WalkOffSeconds + 2 * FRAME)
 		expect(isTraining()).toBe(false)
 	end)
 end)

@@ -146,14 +146,18 @@ end
 
 -- Leaves what `session` carries, loose, where its player is or where its escape window opened, and
 -- ends that trip as lost. The player cannot catch it again. An awake beast runs, unless the player
--- left; from a broken cart it counts as an escape.
-local function dropAll(session: Session, cause: "broken" | "died" | "left")
+-- left; from a broken cart it counts as an escape. With a character `replaced`, the player is where
+-- they were last seen: the new one is already somewhere else.
+local function dropAll(session: Session, cause: "broken" | "died" | "replaced" | "left")
 	local awake: { [string]: boolean } = {}
 	for _, beastId in Meters.ids(session) do
 		awake[beastId] = cause ~= "left" and Meters.isAwake(session, beastId)
 	end
 	Cage.forget(session)
 	local place, dropped = Escape.placeOf(session), false
+	if cause == "replaced" then
+		place = place or Release.lastSeen(session)
+	end
 	for _, beastId in Meters.clear(session) do
 		if Release.letGo(session, beastId, awake[beastId], place) then
 			dropped = true
@@ -168,12 +172,13 @@ local function dropAll(session: Session, cause: "broken" | "died" | "left")
 	end
 end
 
--- The player of `session` died: their Calm and their capture end without spending, and their
--- cargo stays where they fell; an awake beast of their cart runs (spec, «Bestias sueltas»).
-local function died(session: Session)
+-- The player of `session` died, or has a new character without having died: their Calm and their
+-- capture end without spending, and their cargo stays where they fell; an awake beast of their cart
+-- runs (spec, «Bestias sueltas»).
+local function died(session: Session, isReplaced: boolean)
 	Calm.drop(session)
 	Capture.forget(session)
-	dropAll(session, "died")
+	dropAll(session, if isReplaced then "replaced" else "died")
 end
 
 -- Follows `session`: what it carries stays behind, loose, when the player dies or leaves.
@@ -300,7 +305,7 @@ function Trip.bringHome(session: Session, beastId: string): boolean
 	if Meters.count(session) > 0 or Escape.isOpen(session) or Cage.spent(session) then
 		return false
 	end
-	local hasRoom = #ctx.Pen.entriesOf(session) < ctx.Pen.capacityOf(session)
+	local hasRoom = ctx.Pen.countOf(session) < ctx.Pen.capacityOf(session)
 	if not hasRoom or not Capture.bring(session, beastId) then
 		return false
 	end

@@ -1,6 +1,7 @@
 --!strict
 -- ZoneRules: which zones on the ground a step walks into. A step is a straight segment between
--- two positions, so a zone crossed between two frames, at any speed, still counts. Also widens zones.
+-- two positions, so a zone crossed between two frames, at any speed, still counts. Also how near a
+-- step passes a point, and wider zones.
 local WorldLayout = require(script.Parent.WorldLayout)
 
 type Point = WorldLayout.Point
@@ -50,6 +51,15 @@ function ZoneRules.isClear(point: Point, zones: { Zone }): boolean
 		end
 	end
 	return true
+end
+
+-- Returns how near the step `from → to` passes `point`, in studs.
+function ZoneRules.gap(point: Point, from: Point, to: Point): number
+	local stepX, stepZ = to.x - from.x, to.z - from.z
+	local square = stepX * stepX + stepZ * stepZ
+	local along = (point.x - from.x) * stepX + (point.z - from.z) * stepZ
+	local t = if square > 0 then math.clamp(along / square, 0, 1) else 0
+	return math.sqrt((from.x + t * stepX - point.x) ^ 2 + (from.z + t * stepZ - point.z) ^ 2)
 end
 
 -- Returns `zones`, each `room` studs wider on every side.

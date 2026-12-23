@@ -150,7 +150,7 @@ local function swap(
 	entry: Economy.PenEntry,
 	sold: { index: number, expected: Economy.PenEntry }
 ): ActionResult
-	if #ctx.Pen.entriesOf(session) - 1 >= ctx.Pen.capacityOf(session) then
+	if ctx.Pen.countOf(session) - 1 >= ctx.Pen.capacityOf(session) then
 		return Result.fail("still_full")
 	end
 	local sale = ctx.Pen.sell(session, sold.index, sold.expected)

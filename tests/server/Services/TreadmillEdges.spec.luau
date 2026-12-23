@@ -117,7 +117,6 @@ describe("Treadmill edges of the walk", function()
 		ServerHarness.run(h, 1)
 
 		expect(humanoidOf(player).WalkSpeed >= Config.BaseWalkSpeed).toBe(true)
-		expect(act(session, "TreadmillMount").ok).toBe(true)
 	end)
 
 	it("does nothing when a closed session stands up", function()

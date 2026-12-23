@@ -175,6 +175,12 @@ function Pen.entriesOf(session: Session): { Economy.PenEntry }
 	return entries
 end
 
+-- How many beasts there are in the pen of `session`; 0 while the profile is not loaded. Copies none.
+function Pen.countOf(session: Session): number
+	local profile = profileOf(session)
+	return if profile then #profile.beasts else 0
+end
+
 -- How many beasts the pen of `session` holds at the level of its Pen upgrade.
 function Pen.capacityOf(session: Session): number
 	return UpgradeRules.penCapacity(ctx.Upgrades.levelOf(session, "Pen"))

@@ -128,6 +128,8 @@ function Beasts.start()
 	end
 	Population.start()
 	lastCheck = ctx.deps.clock()
+	connections:Connect(ctx.Movement.Teleported, Loose.moved)
+	connections:Connect(ctx.Movement.PutBack, Loose.moved)
 	connections:Connect(ctx.deps.frame, check)
 end
 

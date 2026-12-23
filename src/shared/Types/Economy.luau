@@ -69,6 +69,8 @@ export type UpgradesApi<S> = {
 -- The pen of each player: its beasts, the coins they make and the plate that collects them.
 export type PenApi<S> = {
 	read entriesOf: (session: S) -> { PenEntry },
+	-- How many beasts it holds now, without copying them.
+	read countOf: (session: S) -> number,
 	read capacityOf: (session: S) -> number,
 	-- Puts a beast in the pen; false, and no change, when it is full.
 	read admit: (session: S, entry: PenEntry) -> boolean,
