@@ -81,7 +81,7 @@ lo que midió el anterior; aquí quedan sus fichas: archivos, interfaces y acept
 Prueba de usar y tirar, sin revisión de código. La prueba P2 de la spec 002 ya demostró que una
 textura de taco se multiplica por el color de los vértices; faltan las cinco preguntas de abajo.
 
-- [ ] **Paso 1:** `pieces.py` crea un roble de unos 20 studs de alto y un tejado de un solo color, con cubos de
+- [x] **Paso 1:** `pieces.py` crea un roble de unos 20 studs de alto y un tejado de un solo color, con cubos de
   1 stud. Une las caras del mismo color y plano, reparte UV por coordenadas del mundo entre 8
   (la textura propia lleva 8 × 8 tacos) y exporta un `.glb` como `creatures/gen/bpy_export.py`:
   girado media vuelta y con los colores sin gamma. Imprime los triángulos de cada pieza.
