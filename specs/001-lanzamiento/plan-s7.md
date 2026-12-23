@@ -276,7 +276,7 @@ R001-T065 esta noche. Aquí no se añade otro.
 | `Capture`, `Sprint`, `Calm` | `E`, `LeftShift`, `Q` | `ButtonX`, `ButtonL2`, `ButtonY` | Como hoy; las crea el servidor (D61) |
 | `SaveBeast` | `R` | `ButtonR1` | Pide el `Second Chance` que se ofrece (R001-T108, ya hecha, con su `KeyHint`); la crea el servidor |
 | `Back` | `X` | `ButtonB` | Cierra el panel abierto o suelta el foco del menú (D121). Solo existe con uno de los dos |
-| `Menu` | `BackSlash` (D121) | `DPadUp` | Enfoca el primer botón de `PanelButtons`; otra vez, lo suelta. Solo sin panel abierto |
+| `Menu` | `BackSlash` (D121) | `DPadUp` | Enfoca el primer botón de `PanelButtons`; `BackSlash` otra vez, lo suelta (con mando, `ButtonB`). Solo sin panel abierto |
 | Paneles | `1` a `7` | — | `Pen`, `Upgrades`, `Rebirth`, `Biomes`, `Shop`, `Index`, `Settings`; la misma tecla cierra |
 
 `DPadUp` era de un atajo de `DevTools`: R001-T115 lo deja solo con teclado (`ButtonL3` es del atajo de la colección y no queda otro botón libre). Una tecla, una acción. Mientras el menú
