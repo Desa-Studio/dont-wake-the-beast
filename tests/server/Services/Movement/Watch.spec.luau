@@ -132,6 +132,33 @@ describe("Movement watch put-backs", function()
 	end)
 end)
 
+describe("Movement.hasWalked", function()
+	it("is false from a jump no walk explains until the check puts the player back", function()
+		local player, session = carrying()
+		expect(h.ctx.Movement.hasWalked(session)).toBe(true)
+
+		-- Whoever asks may run before the check of Movement (D125).
+		ServerHarness.moveTo(h, player, START + PUSH)
+		expect(h.ctx.Movement.hasWalked(session)).toBe(false)
+
+		cycle()
+		expect(positionOf(session)).toEqual(START)
+		expect(h.ctx.Movement.hasWalked(session)).toBe(true)
+	end)
+
+	it("changes nothing by being asked, and takes a walk and a teleport for good", function()
+		local player, session = carrying()
+		ServerHarness.moveTo(h, player, START + Vector3.new(3, 0, 0))
+		expect(h.ctx.Movement.hasWalked(session)).toBe(true)
+
+		h.ctx.Movement.teleport(session, CFrame.new(START + PUSH))
+		for _ = 1, 3 do
+			expect(h.ctx.Movement.hasWalked(session)).toBe(true)
+		end
+		expect(Log.counter(SCOPE, "impossible_move")).toBe(0)
+	end)
+end)
+
 describe("Movement watch cancel warning", function()
 	it(
 		"says in the cancel warning each move, its seconds and that no teleport came first",

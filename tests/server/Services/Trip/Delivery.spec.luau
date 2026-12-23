@@ -43,8 +43,11 @@ local function enter(userId: number, position: Vector3): (Player, Session)
 	return ServerHarness.enter(h, userId, position)
 end
 
+-- Puts `player` there as the server does on purpose: nothing is delivered after a jump that no walk
+-- explains (Movement.hasWalked).
 local function moveTo(player: Player, position: Vector3)
-	ServerHarness.moveTo(h, player, position)
+	local session = assert(h.ctx.PlayerSession.get(player), "expected a session")
+	h.ctx.Movement.teleport(session, CFrame.new(position))
 end
 
 local function act(session: Session, name: string, args: Context.ActionArgs): Context.ActionResult
