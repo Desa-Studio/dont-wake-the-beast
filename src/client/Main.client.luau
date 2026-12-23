@@ -16,6 +16,7 @@ local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
+local InputUse = require(ReplicatedStorage.Shared.Infra.InputUse)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 
 local Controllers = script.Parent.Controllers
@@ -88,12 +89,23 @@ local function rootOf(userId: number): BasePart?
 	return if root and root:IsA("BasePart") then root else nil
 end
 
+-- Whether the window of the game has the focus: Roblox only tells when that changes.
+local hasFocus = true
+UserInputService.WindowFocused:Connect(function()
+	hasFocus = true
+end)
+UserInputService.WindowFocusReleased:Connect(function()
+	hasFocus = false
+end)
+
 -- What the controllers receive from outside; tests replace these with doubles. `Net.client`
 -- waits here, before the lifecycle, for the remotes the server created.
 local deps: ClientContext.ClientDeps = {
 	net = Net.client(),
 	-- The engine reads a player's input from the actions that hang from that Player.
 	inputOwner = localPlayer,
+	-- Not under the Player: the server would take them for actions of the game it does not know.
+	interfaceOwner = ReplicatedStorage,
 	-- The interface lives in the PlayerGui, which the engine creates with the player.
 	guiRoot = localPlayer:WaitForChild("PlayerGui"),
 	frame = RunService.PreRender,
@@ -149,6 +161,9 @@ local deps: ClientContext.ClientDeps = {
 		local saved = UserSettings().GameSettings.SavedQualityLevel
 		return if saved == Enum.SavedQualitySetting.Automatic then nil else saved.Value
 	end,
+	isFocused = function(): boolean
+		return hasFocus
+	end,
 	preferredInput = function()
 		return UserInputService.PreferredInput
 	end,
@@ -159,6 +174,8 @@ local deps: ClientContext.ClientDeps = {
 			connection:Disconnect()
 		end
 	end,
+	onInputUsed = InputUse.onUsed,
+	onWindowBlur = InputUse.onWindowBlur,
 	keyText = function(key: Enum.KeyCode): string
 		return UserInputService:GetStringForKeyCode(key)
 	end,

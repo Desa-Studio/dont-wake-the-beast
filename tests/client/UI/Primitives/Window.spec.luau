@@ -34,12 +34,8 @@ local function newWindow()
 end
 
 -- The gamepad focus cannot move outside a PlayerGui, and the tests have none: Motion reads and
--- writes it through a stand-in that starts on `start` and enters `window` on its close button.
--- Returns what holds the focus now.
-local function useSelection(
-	window: { read closeButton: { read instance: GuiObject } },
-	start: GuiObject
-): () -> GuiObject?
+-- writes it through a stand-in that starts on `start`. Returns what holds the focus now.
+local function useSelection(start: GuiObject): () -> GuiObject?
 	local current: GuiObject? = start
 	Motion.setSelection({
 		get = function(): GuiObject?
@@ -48,8 +44,8 @@ local function useSelection(
 		set = function(object: GuiObject?)
 			current = object
 		end,
-		enter = function(_parent: GuiObject)
-			current = window.closeButton.instance
+		usesGamepad = function(): boolean
+			return true
 		end,
 	})
 	return function(): GuiObject?
@@ -178,7 +174,7 @@ describe("Window and the gamepad", function()
 		local outside = Instance.new("TextButton")
 		outside.Parent = root
 		local window = newWindow()
-		local selected = useSelection(window, outside)
+		local selected = useSelection(outside)
 
 		window.open()
 		expect(selected()).toBe(window.closeButton.instance)
@@ -189,6 +185,128 @@ describe("Window and the gamepad", function()
 		outside:Destroy()
 		window.close()
 		expect(selected()).toBeNil()
+	end)
+end)
+
+-- A button named `name` inside `parent`, `y` px from its top.
+local function control(parent: Instance, name: string, y: number): TextButton
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Position = UDim2.fromOffset(0, y)
+	button.Size = UDim2.fromOffset(80, 40)
+	button.Parent = parent
+	return button
+end
+
+describe("Window and the first control", function()
+	it("enters on the first control that works and never on the X while there is one", function()
+		local window = newWindow()
+		local low, off = control(window.body, "Low", 200), control(window.body, "Off", 0)
+		local high = control(window.body, "High", 100)
+		off.Selectable = false
+		local selected = useSelection(control(root, "Outside", 0))
+		task.wait()
+
+		window.open()
+		expect(selected()).toBe(high)
+		window.close()
+
+		high.Visible = false
+		window.open()
+		expect(selected()).toBe(low)
+	end)
+
+	it("gives the focus back to the button that led there, whichever window hears first", function()
+		for _, closesFirst in { true, false } do
+			local menu, panel = newWindow(), newWindow()
+			local entry = control(menu.body, "Entry", 0)
+			local outside = control(root, "Outside", 0)
+			local selected = useSelection(outside)
+			menu.open()
+			expect(selected()).toBe(entry)
+
+			for _, isMenu in { closesFirst, not closesFirst } do
+				if isMenu then
+					menu.close()
+				else
+					panel.open()
+				end
+			end
+			expect(selected()).toBe(panel.closeButton.instance)
+			panel.close()
+
+			expect(selected()).toBe(outside)
+			menu.destroy()
+			panel.destroy()
+			outside:Destroy()
+		end
+	end)
+end)
+
+describe("Window and its X", function()
+	it("does not stop on the X on the way to a control, unless it is all there is", function()
+		local window = newWindow()
+		local close = window.closeButton.instance
+		local selected = useSelection(control(root, "Outside", 0))
+		window.open()
+		expect(close.Selectable).toBe(true)
+		window.close()
+
+		control(window.body, "Sell", 0)
+		window.open()
+
+		expect(close.Selectable).toBe(false)
+		expect(assert(selected(), "no focus").Name).toBe("Sell")
+	end)
+end)
+
+describe("Window with a list", function()
+	-- A list in `window` of buttons of the game, the ones in `off` turned off.
+	local function listOf(window: { read body: Frame }, off: { boolean }): { GuiButton }
+		local Button = require(UI.Primitives.Button)
+		local list = Instance.new("ScrollingFrame")
+		list.Size = UDim2.fromScale(1, 1)
+		list.Parent = window.body
+		local buttons = {}
+		for index, isOff in off do
+			local button = Button.new(list, {
+				text = "Buy",
+				theme = "green",
+				style = "Stud",
+				onActivated = function() end,
+			})
+			button.instance.Position = UDim2.fromOffset(0, 80 * index)
+			button.setDisabled(isOff)
+			table.insert(buttons, button.instance)
+		end
+		task.wait()
+		return buttons
+	end
+
+	it("goes past a button that is off, which would cut the list in two", function()
+		local window = newWindow()
+		local buttons = listOf(window, { true, false, true, false })
+		local selected = useSelection(control(root, "Outside", 0))
+
+		window.open()
+
+		expect(selected()).toBe(buttons[2])
+		for _, button in buttons do
+			expect(button.Selectable).toBe(true)
+		end
+		-- The list itself is no stop on the way.
+		local list = assert(buttons[1].Parent, "no list")
+		expect((list :: any).Selectable).toBe(false)
+	end)
+
+	it("enters on the first of the list when all of them are off", function()
+		local window = newWindow()
+		local buttons = listOf(window, { true, true })
+		local selected = useSelection(control(root, "Outside", 0))
+
+		window.open()
+
+		expect(selected()).toBe(buttons[1])
 	end)
 end)
 

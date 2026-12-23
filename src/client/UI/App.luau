@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Focus = require(script.Parent.Focus)
 local Gallery = require(script.Parent.Gallery)
 local Announcement = require(script.Parent.Hud.Announcement)
 local BarrierHint = require(script.Parent.Hud.BarrierHint)
@@ -37,6 +38,8 @@ local RebirthPanel = require(script.Parent.Panels.RebirthPanel)
 local SettingsPanel = require(script.Parent.Panels.SettingsPanel)
 local ShopPanel = require(script.Parent.Panels.ShopPanel)
 local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
+local KeyHint = require(script.Parent.Primitives.KeyHint)
+local Window = require(script.Parent.Primitives.Window)
 local Theme = require(script.Parent.Theme)
 local WeightIndicator = require(script.Parent.World.WeightIndicator)
 
@@ -202,6 +205,10 @@ function App.start()
 	else
 		Log.warn(SCOPE, "no frame signal: nothing in the interface will spin or pulse")
 	end
+	-- Before the windows are built: each takes one.
+	Window.setBackHint(function(closeButton: GuiObject)
+		return KeyHint.new(closeButton, context, "Back")
+	end)
 	local layers: { [string]: Layer } = {}
 	for name, spec in LAYERS do
 		layers[name] = buildLayer(spec, guiRoot)
@@ -213,6 +220,7 @@ function App.start()
 	for _, layer in layers do
 		layer.gui.Parent = guiRoot
 	end
+	Focus.follow(context, layers.hud.root, guiRoot, mounted)
 	-- Last: asking Roblox about its chat may yield.
 	ChatRoom.follow(layers.hud.root, context, mounted)
 end

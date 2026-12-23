@@ -8,6 +8,7 @@ local CollectionTypes = require(script.Parent.Collection)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local InputTypes = require(script.Parent.Input)
 local MomentsTypes = require(script.Parent.Moments)
 local Packages = require(script.Parent.Packages)
 local Progress = require(script.Parent.Progress)
@@ -35,6 +36,9 @@ export type ClientDeps = {
 	-- local Player in the game, a folder in a test (decision D61). Optional for the tests of the
 	-- other controllers; Input refuses to boot without it.
 	read inputOwner: Instance?,
+	-- Under which instance the client puts the actions of the interface, never the Player. Without it
+	-- the interface has no keys.
+	read interfaceOwner: Instance?,
 	-- Under which instance App mounts the interface: the PlayerGui in the game, a folder in a
 	-- test. Optional for the tests of the controllers; App then mounts nothing.
 	read guiRoot: Instance?,
@@ -82,9 +86,15 @@ export type ClientDeps = {
 	read chat: ChatWindow?,
 	-- The quality level saved on this device, from 1 to 10, or nil when Roblox picks it.
 	read savedQuality: (() -> number?)?,
+	-- Whether the window of the game has the focus; without it, it always has.
+	read isFocused: (() -> boolean)?,
 	-- The device the player uses now, and a signal of its changes: it returns how to stop listening.
 	read preferredInput: (() -> Enum.PreferredInput)?,
 	read onPreferredInput: ((listener: () -> ()) -> () -> ())?,
+	-- What the player moves the interface with, each time, and the window of the game losing the
+	-- focus: each returns how to stop listening.
+	read onInputUsed: ((listener: (kind: InputTypes.InputKind) -> ()) -> () -> ())?,
+	read onWindowBlur: ((listener: () -> ()) -> () -> ())?,
 	-- How a key or a button is called, and its picture.
 	read keyText: ((key: Enum.KeyCode) -> string)?,
 	read keyImage: ((key: Enum.KeyCode) -> string)?,
@@ -117,19 +127,14 @@ export type ClientState = ClientModule & {
 	read changed: (key: string) -> Signal<unknown>,
 }
 
--- What the player can ask for besides moving.
-export type GameAction = "Capture" | "Sprint" | "Calm" | "SaveBeast"
+-- What the player asks for and with which device; what each is, is in Types/Input.
+export type GameAction = InputTypes.GameAction
+export type InterfaceAction = InputTypes.InterfaceAction
+export type PanelName = InputTypes.PanelName
+export type Device = InputTypes.Device
+export type InputKind = InputTypes.InputKind
+export type InputController = ClientModule & InputTypes.InputApi
 
-export type InputController = ClientModule & {
-	-- Each fires once per press, whatever the device: when it begins and when it ends.
-	read ActionBegan: Signal<GameAction>,
-	read ActionEnded: Signal<GameAction>,
-	-- Makes a button of the interface press and release an action, for touch screens.
-	read bindButton: (action: GameAction, button: GuiButton) -> (),
-	-- Ends an action for the game if it began, such as one under a button that hides; the engine's
-	-- state stays the device's, and the next press after it lets go begins the action again.
-	read release: (action: GameAction) -> (),
-}
 -- A sleeping beast near the camera, and the server's body of it, which a mark over it adorns.
 export type NearBeast = {
 	read id: string,
@@ -278,17 +283,6 @@ export type SettingsControlsController = ClientModule & SettingsTypes.SettingsCo
 -- moment out by itself.
 export type MomentsController = ClientModule & MomentsTypes.MomentsApi
 
-export type PanelName =
-	"Pen"
-	| "Upgrades"
-	| "FullPen"
-	| "Rebirth"
-	| "Biomes"
-	| "Shop"
-	| "Index"
-	| "Settings"
-	| "More"
-
 -- Which panel is open: at most one at a time.
 export type PanelControlsController = ClientModule & {
 	read open: (name: PanelName) -> (),
@@ -311,7 +305,10 @@ export type TreadmillViewController = ClientModule
 export type CartViewController = ClientModule
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
-export type GateViewController = ClientModule
+export type GateViewController = ClientModule & {
+	-- How much of the goodbye of a gate shows from now on (decision D98).
+	read setDetail: (detail: Creature.Detail) -> (),
+}
 
 -- Dresses each biome over what the server lays in it: its ground, plants, borders, rocks and mud.
 export type BiomeViewController = ClientModule

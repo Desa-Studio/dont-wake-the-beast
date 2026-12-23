@@ -18,6 +18,7 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
@@ -136,13 +137,18 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 			controls.takeOut()
 		end
 	end)
+	local repair = buildButton(holder, REPAIR, trove, controls.repair)
+	for _, button in { cart, repair } do
+		-- Neither has a key of its own: the player gets here through the menu.
+		Layers.own(trove, KeyHint.new(button.instance, ctx, "Menu"))
+	end
 	return {
 		root = root,
 		cage = cage,
 		countdown = countdown,
 		home = home,
 		cart = cart,
-		repair = buildButton(holder, REPAIR, trove, controls.repair),
+		repair = repair,
 		slot = slot,
 		pop = pop,
 		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),

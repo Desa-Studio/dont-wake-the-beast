@@ -70,7 +70,8 @@ function CaptureLock.new(
 	Layers.own(trove, badge)
 	badge.instance.Name = "LockBadge"
 	badge.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	badge.instance.Position = UDim2.fromOffset(BADGE / 4, BADGE / 4)
+	-- The other corner is the one of the key.
+	badge.instance.Position = UDim2.new(1, -BADGE / 4, 0, BADGE / 4)
 	badge.instance.Rotation = Theme.Sizes.ButtonIcon.Tilt
 	badge.instance.ZIndex = Layers.Z.Sticker
 	return function()

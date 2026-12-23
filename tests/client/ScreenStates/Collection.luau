@@ -53,6 +53,8 @@ local EVERY: { string } = Biome.Names :: { any }
 local ALL: Counts = { Meadow = 4, Swamp = 4, Canyon = 4 }
 -- What shows of a species the player has, and of one they never had.
 local HAD, NEVER = "SpeciesName", "Unknown"
+-- The gem of a mutation the player got, on a card: those of the legend are samples.
+local GEM = "Stone"
 
 local COLLECTION: { Steps.State } = {
 	{
@@ -67,13 +69,13 @@ local COLLECTION: { Steps.State } = {
 		seed = has("Meadow", {}, {}, FIRST),
 		panel = "Index",
 		shows = { "meadow_commonCard", NEVER, "RewardButton", "Legend" },
-		hides = { HAD, "WaitingCard" },
+		hides = { HAD, GEM, "WaitingCard" },
 	},
 	{
 		name = "Index.Some",
 		seed = has("Meadow", { Meadow = 2 }, {}, FIRST),
 		panel = "Index",
-		shows = { HAD, NEVER, "Rate", "Stone", "RewardButton" },
+		shows = { HAD, NEVER, "Rate", GEM, "RewardButton" },
 		hides = { "Claimed" },
 	},
 	{

@@ -48,7 +48,18 @@ export type Handle = {
 	read destroy: () -> (),
 }
 
+-- Puts on a close button the hint of how to go back.
+export type BackHint = (closeButton: GuiObject) -> { read destroy: () -> () }
+
 local Window = {}
+
+local backHint: BackHint? = nil
+
+-- Gives every window built from now on the hint `build` makes for its close button: App calls it, since
+-- a window knows nothing of the devices.
+function Window.setBackHint(build: BackHint?)
+	backHint = build
+end
 
 local function buildBody(content: Frame): Frame
 	local outline = SIZES.Outline
@@ -195,6 +206,9 @@ function Window.new(parent: Instance, props: Props): Handle
 		end
 	end)
 	Layers.own(trove, closeButton)
+	if backHint then
+		Layers.own(trove, backHint(closeButton.instance))
+	end
 	frame.Parent = parent
 
 	return table.freeze({

@@ -167,6 +167,8 @@ local function ringOf(corner: number): Frame
 	return ring
 end
 
+Layers.ring = ringOf
+
 -- A button of `size` that draws nothing itself, with the body the piece fills. Neither the
 -- button nor its ring has a parent yet: the piece owns both and destroys both.
 function Layers.pressable(name: string, size: Vector2, corner: number): Pressable

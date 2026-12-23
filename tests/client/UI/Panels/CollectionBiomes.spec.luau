@@ -9,6 +9,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
+local Touches = require(ReplicatedStorage.Tests.client.Touches)
 
 local afterEach = JestGlobals.afterEach
 local describe = JestGlobals.describe
@@ -22,7 +23,7 @@ table.freeze(BIOMES)
 local MADE_UP = { "Glacier", "Crater" }
 table.freeze(MADE_UP)
 -- Real px: what a finger hits and what a child reads on a phone.
-local MIN_TOUCH, MIN_LETTERS = 44, 12
+local MIN_TOUCH, MIN_GAP, MIN_LETTERS = 44, 8, 12
 -- Longer than the window takes to come in.
 local SETTLE_SECONDS = 0.45
 local STILL_SECONDS = 1.5
@@ -63,14 +64,18 @@ jest.mock(Shared.Config.Collection, function()
 		},
 	} :: any
 end)
--- The world keeps the strips it has: only who asks for the biomes of the game gets the five.
-jest.mock(Shared.Rules.WorldLayout, function()
-	local layout = table.clone(jest.requireActual(Shared.Rules.WorldLayout) :: any)
-	local biomesOf = layout.biomes
-	layout.biomes = function(biomes: any): { string }
-		return if biomes then biomesOf(biomes) else table.clone(BIOMES)
+-- The made-up ones are whole, each with the strip of Canyon: every rule of the game may read them.
+jest.mock(Shared.Config.Biomes, function()
+	local biomes = table.clone(jest.requireActual(Shared.Config.Biomes) :: any)
+	for _, biome in MADE_UP do
+		biomes[biome] = biomes.Canyon
 	end
-	return layout
+	return biomes
+end)
+jest.mock(Shared.Config.World, function()
+	local world = table.clone(jest.requireActual(Shared.Config.World) :: any)
+	world.BiomeOrder = BIOMES
+	return world
 end)
 
 local device: Device.Device
@@ -92,10 +97,14 @@ local function open(screen: string, tab: string, obtained: { [string]: { [string
 	task.wait(SETTLE_SECONDS)
 end
 
--- What is wrong with the window of the panel: a button too small, over another or cut, or a text that
--- does not fit or cannot be read.
+-- What is wrong with the window of the panel: a button too small, too near another or cut, or a text
+-- that does not fit or cannot be read.
 local function problems(): string
-	local found, buttons = {}, {}
+	local found = {}
+	local near = Touches.near(device, MIN_GAP)
+	if near ~= "" then
+		table.insert(found, near)
+	end
 	for _, piece in Device.pieces(device) do
 		if piece.group ~= "Window" then
 			continue
@@ -103,12 +112,6 @@ local function problems(): string
 			if math.min(piece.rect.Width, piece.rect.Height) < MIN_TOUCH - 0.5 then
 				table.insert(found, `{piece.name} is small`)
 			end
-			for _, other in buttons do
-				if Device.shared(piece.rect, other.rect) then
-					table.insert(found, `{piece.name} over {other.name}`)
-				end
-			end
-			table.insert(buttons, piece)
 		elseif piece.isText and (not piece.fits or piece.letters < MIN_LETTERS - 0.05) then
 			table.insert(found, `{piece.name} has {string.format("%.1f", piece.letters)} px`)
 		end

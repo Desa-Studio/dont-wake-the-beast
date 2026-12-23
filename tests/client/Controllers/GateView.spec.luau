@@ -106,6 +106,42 @@ describe("GateView after a purchase", function()
 	end)
 end)
 
+describe("GateView in Low", function()
+	it("says goodbye without glow or sparks", function()
+		buildGate("Swamp")
+		pass(LOOK)
+		local light = harness.viewRoot:FindFirstChild("GateCurtain")
+		assert(light and light:IsA("BasePart"), "expected the light of the goodbye")
+		local sparks = light:FindFirstChildOfClass("ParticleEmitter")
+		assert(sparks, "expected the sparks of the goodbye")
+		ctx.GateView.setDetail("Low")
+
+		ctx.BiomeControls.buy("Swamp")
+		pushBiomes(OPEN_SWAMP)
+		pass(HALF)
+
+		-- The gate still goes behind a plain light.
+		expect(light.Transparency < 1).toBe(true)
+		expect(light.Material).toBe(Enum.Material.SmoothPlastic)
+		expect(sparks.Parent).toBeNil()
+		ctx.GateView.setDetail("High")
+		expect(light.Material).toBe(Enum.Material.Neon)
+		expect(sparks.Parent).toBe(light)
+	end)
+
+	it("starts plain when the settings said so before it did", function()
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		harness = ClientHarness.new()
+		harness.savedQuality = 1
+		ctx = ClientHarness.boot(harness)
+
+		local light = harness.viewRoot:FindFirstChild("GateCurtain")
+		assert(light and light:IsA("BasePart"), "expected the light of the goodbye")
+		expect(light.Material).toBe(Enum.Material.SmoothPlastic)
+	end)
+end)
+
 describe("GateView beside BiomeView", function()
 	it("is the only one that writes on a gate, open or closed, as its biome is dressed", function()
 		local swamp, canyon = buildGate("Swamp"), buildGate("Canyon")

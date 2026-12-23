@@ -12,6 +12,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
@@ -111,6 +112,7 @@ local function buildPieces(root: Frame, trove: Packages.Trove): (Button.Handle, 
 		theme = BUTTON_THEME,
 		style = STYLE,
 		-- Input's Capture action takes the press and the release; a tap alone does nothing.
+		silent = true,
 		onActivated = function() end,
 	})
 	Layers.own(trove, button)
@@ -151,6 +153,7 @@ function CaptureButton.build(parent: Instance, ctx: ClientContext): ClientContex
 		root.Position = UDim2.new(1, -PLACE.Margin, 1, -CaptureButton.bottomOf(ctx, parent))
 	end
 	ctx.Input.bindButton("Capture", button.instance)
+	Layers.own(trove, KeyHint.new(button.instance, ctx, "Capture"))
 	trove:Connect(ctx.Carry.CaptureProgress, showProgress)
 	explainRefusals(ctx, trove)
 	trove:Connect(ctx.BiomeControls.Changed, showLock)

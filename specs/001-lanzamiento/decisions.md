@@ -66,6 +66,9 @@ del 2026-12-11.
 - **D120** sale de R001-T110 (2026-12-22), provisional: los ajustes se guardan con el perfil, sin pedir un guardado propio. Precisa D98.
 - **D122**, **D123** y **D124** salen de R001-T120 (2026-12-23), provisionales: etiquetas de tamaño, el hueco de una grande en brazos y carro,
   y la marca de peso que cuenta la carga.
+- **D121** sale de R001-T092 (2026-12-23), provisional: cómo entra y sale el foco, y una tecla de menú también en el
+  teclado. Precisa D103.
+- **D125** sale de R001-T093 (2026-12-23), provisional: un salto que ningún paso explica no entrega ni repara la jaula. Precisa D57.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -1922,11 +1925,12 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T094.
 - **Regla:** las pestañas son los biomas de `Config`, en el orden de `BiomeOrder`, y al final `Legendary`. Nada del panel cuenta
   tres. Un bioma nuevo entra con sus bestias, su premio y, si lo tiene, su icono; sin icono sale su nombre o su inicial.
 - **Regla:** en el teléfono las pestañas van en columna. Con más de cuatro pasan a dos columnas de iconos de 56 px, con el nombre
-  de la elegida debajo.
+  de la elegida debajo. Entre lo que se toca quedan 8 px reales, también entre cinco tarjetas.
 - **Motivo:** cinco biomas y `Legendary` no caben con nombre en 667 × 375 sin bajar de 44 px o tapar las tarjetas.
 - **Regla:** en un bioma cerrado el botón dice `Go to Biomes` y lleva allí, en vez de `Catch 4 more`.
 - **Motivo:** ahí no se puede cazar: lo que falta es abrirlo.
-- **Regla:** al abrirse, el panel enseña el primer bioma con premio sin cobrar.
+- **Regla:** al abrirse, el panel enseña el primer bioma con premio sin cobrar. Si la colección llega con el panel ya abierto,
+  salta a él, salvo que el jugador haya elegido pestaña.
 - **Regla:** la bestia se dibuja con sus colores normales aunque solo se haya entregado mutada; las gemas dicen qué mutaciones van.
 - **Coste si es un error:** solo cliente (`CollectionTabs`, `CollectionOffers`, `ThemeCollection`), sin tocar perfiles ni red.
 
@@ -1941,7 +1945,13 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T110. Precisa D98.
 - **Regla:** en `Low`, el destello de la placa del corral conserva la forma y pierde el brillo y las chispas.
 - **Regla:** lo que se toca antes de que lleguen los ajustes guardados se aplica al momento y manda sobre lo guardado, solo en el
   ajuste tocado. Si el servidor lo rechaza por no estar listo, se reenvía cuando llegan.
-- **Coste si es un error:** pedir el guardado es una línea en `Services/Settings`; el destello, `PlateFlash.setDetail`.
+- **Regla:** en `Low`, la luz con la que se va la puerta de un bioma recién comprado tampoco brilla ni suelta chispas.
+- **Regla:** `Auto` no mide mientras la ventana está sin foco ni durante el primer segundo al volver: en PC puede ir más lenta a
+  propósito, y `Auto` no vuelve a subir.
+- **Precisión de D98:** la media pesa más los fotogramas largos. Un juego que va a tirones baja a `Low` aunque pase de 28 fotogramas
+  por segundo: si alternan 10 y 50 ms, baja a 33.
+- **Coste si es un error:** pedir el guardado es una línea en `Services/Settings`; los destellos, `PlateFlash.setDetail` y
+  `GateView.setDetail`; el foco, `SettingsControls.measure`.
 
 ## D122 · El tamaño se lee sin comparar
 
@@ -2001,3 +2011,38 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D1
 - **Regla:** en teléfono la marca mide 102 × 29 px. De dos que se taparían, solo sale la de la bestia más cercana al jugador, y
   no cambia hasta que la otra está 2 studs más cerca.
 - **Coste si es un error:** `HaulRules.mark` se llama desde un solo sitio, `WeightIndicator`. Ni números de `Config` ni datos guardados.
+
+## D121 · El foco entra, vuelve y se suelta; `Menu` también en el teclado
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T092. Precisa D103.
+
+- **Regla:** `Menu` tiene tecla en el teclado: `BackSlash`, la que Roblox usa para eso. Lleva el foco al menú y, pulsada
+  otra vez, lo suelta. Su pista sale en los botones sin tecla propia: carro, reparar, bebida y, con mando, el de la
+  barrera. La letra pintada es la del teclado del jugador (`}` en uno español).
+- **Motivo:** con solo el teclado no se llegaba a esos botones: la tecla de Roblox no hacía nada fuera de un panel.
+- **Regla:** `Back` cierra el panel y, sin panel, suelta el foco del menú. Sin foco ni panel no hace nada ni se come la tecla.
+- **Motivo:** con un botón elegido, `ButtonA` lo pulsa en vez de saltar; tiene que haber una salida.
+- **Regla:** abrir un panel con su número también pone el foco dentro, para seguir con las flechas. Mover el ratón lo quita.
+- **Regla:** dentro de una lista el foco pasa por los botones apagados, y nunca por la `X` mientras haya otro control.
+- **Motivo:** un botón apagado cortaba la lista en dos; y desde la última bestia, ir a la derecha caía en la `X` y la
+  siguiente pulsación cerraba el panel en vez de vender.
+- **Regla:** junto a la caminadora, sin bestia al alcance ni panel abierto, la tecla de `Capture` entrena y para.
+- **Motivo:** es la acción del sitio, como en una bestia; otra tecla sería una más que aprender.
+- **Regla:** el candado de `Capture` pasa a la esquina derecha: la izquierda es de la pista.
+- **Coste si es un error:** la tecla, una línea de `Config/Input`; la caminadora, `followKey` en `TreadmillPrompt`; el foco,
+  `UI/Focus` y `Motion/Windows`. Ningún dato guardado.
+
+## D125 · Un salto que ningún paso explica no entrega ni repara la jaula
+
+Provisional, 2026-12-23. Decisión de constructor de R001-T093. Precisa D57.
+
+- **Problema:** `Trip`, `Carts` y el vigía de `Movement` miran la posición cada uno en su bucle. Si `Trip` miraba primero, una
+  posición imposible dentro de la zona de entrega ya había entregado la bestia cuando el vigía devolvía al jugador atrás. En las
+  pruebas ese era el orden siempre; en el motor, el orden entre conexiones de una misma señal no está documentado.
+- **Regla:** la zona de entrega solo cuenta para quien ha llegado andando. `Movement.hasWalked(session)` aplica la misma medida que el
+  vigía (48 studs/s más 10 studs desde la última comprobación) y no cambia nada: preguntar no da margen ni avisos.
+- **Regla:** lo preguntan el bucle de `Trip` (entregar, parar las barras y recargar `Calm`) y `Carts` (rellenar la jaula). La placa del
+  corral no: quien no lleva carga no se vigila (D57), y en su placa solo cobra lo suyo.
+- **Regla para las pruebas:** quien lleva a un jugador con carga a su zona usa `Movement.teleport`, no `PivotTo`.
+- **Coste si es un error:** a quien el servidor empuje de golpe dentro de su zona se le entrega 0,2 s más tarde. Quitarlo son dos
+  condiciones, una en cada servicio.

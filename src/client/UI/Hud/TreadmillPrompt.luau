@@ -12,6 +12,7 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
+local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
@@ -124,6 +125,32 @@ local function show(view: View, root: Frame, offer: Offer?)
 	end
 end
 
+-- Lets the key of Capture train and stop too, and says so on the button: there is no beast to catch on
+-- a treadmill. A beast in reach keeps the key, and so does an open panel.
+local function followKey(view: View, ctx: ClientContext, trove: Packages.Trove)
+	Layers.own(trove, KeyHint.new(view.button.instance, ctx, "Capture"))
+	trove:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
+		local isFree = ctx.PanelControls.current() == nil and not ctx.Carry.canCapture()
+		if action == "Capture" and view.offer and isFree then
+			view.button.activate()
+		end
+	end)
+end
+
+-- Calls `look` every CheckSeconds: where the character stands changes without an event.
+local function followSteps(ctx: ClientContext, trove: Packages.Trove, look: () -> ())
+	local clock, frame = ctx.deps.clock, ctx.deps.frame
+	if clock and frame then
+		local lastLook = clock()
+		trove:Connect(frame, function()
+			if clock() - lastLook >= PROGRESS.CheckSeconds then
+				lastLook = clock()
+				look()
+			end
+		end)
+	end
+end
+
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function TreadmillPrompt.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
@@ -150,19 +177,11 @@ function TreadmillPrompt.build(parent: Instance, ctx: ClientContext): ClientCont
 	local function look()
 		show(view, root, offerOf(ctx))
 	end
+	followKey(view, ctx, trove)
 	trove:Connect(progress.TrainingChanged, look)
 	trove:Connect(ctx.TripControls.CargoChanged, look)
 	trove:Connect(ctx.ClientState.changed("plot"), look)
-	local clock, frame = ctx.deps.clock, ctx.deps.frame
-	if clock and frame then
-		local lastLook = clock()
-		trove:Connect(frame, function()
-			if clock() - lastLook >= PROGRESS.CheckSeconds then
-				lastLook = clock()
-				look()
-			end
-		end)
-	end
+	followSteps(ctx, trove, look)
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		place(root, compact)
 	end)

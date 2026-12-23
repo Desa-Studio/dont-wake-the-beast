@@ -51,6 +51,8 @@ local toasts: { string }
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
+	-- TEXTS name the buttons, which is what a finger presses.
+	harness.preferredInput = Enum.PreferredInput.Touch
 	ctx = ClientHarness.boot(harness)
 	stage = Stage.mount()
 	built = {}
@@ -133,6 +135,23 @@ describe("TutorialHint", function()
 		expect(Probe.shows(root, REFILL)).toBe(true)
 		push("capture")
 		expect(Probe.shows(root, TEXTS.capture)).toBe(true)
+	end)
+end)
+
+describe("TutorialHint without a finger", function()
+	it("names the key of the device in use, and changes with it", function()
+		local root = mount()
+		push("capture")
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.KeyboardAndMouse)
+		expect(Probe.shows(root, "Hold E next to the sleeping beast!")).toBe(true)
+
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Gamepad)
+		expect(Probe.shows(root, "Hold X next to the sleeping beast!")).toBe(true)
+		push("bring", 5)
+		expect(Probe.shows(root, "Bar low? Stop and press Y!")).toBe(true)
+
+		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Touch)
+		expect(Probe.shows(root, TEXTS.bring)).toBe(true)
 	end)
 end)
 
@@ -296,6 +315,7 @@ describe("TutorialHint in the HUD", function()
 						harness.ownPosition = place
 						ClientHarness.check(harness)
 						local root = mount(size)
+						Stage.rest(layer)
 						for _, name in covered(root, seen) do
 							table.insert(wrong, `{size} {#trip} {index}: {name}`)
 						end
@@ -311,6 +331,6 @@ describe("TutorialHint in the HUD", function()
 				expect(`{name} {seen[name]}`).toBe(`{name} true`)
 			end
 		end,
-		30000
+		60000
 	)
 end)

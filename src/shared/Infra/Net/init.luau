@@ -15,6 +15,9 @@ local WAIT_SECONDS = 10
 
 local Net = {}
 
+-- The server's end of the wire once it was asked for: there is one set of remotes per server.
+local serverEnd: Context.ServerTransport? = nil
+
 -- Returns the child the server created under this module, or throws when it does not arrive.
 local function waitFor(name: string): Instance
 	local remote = script:WaitForChild(name, WAIT_SECONDS)
@@ -40,8 +43,12 @@ local function listenerOf(event: RemoteEvent): (listener: (payload: unknown) -> 
 	end
 end
 
--- Creates the remotes and returns the server's end of the wire. Main calls it once.
+-- Creates the remotes and returns the server's end of the wire. Asked again, it returns the same one:
+-- a second set would leave some clients calling remotes that nobody answers.
 function Net.server(): Context.ServerTransport
+	if serverEnd then
+		return serverEnd
+	end
 	local action = Instance.new("RemoteFunction")
 	action.Name = ACTION
 	local state = Instance.new("RemoteEvent")
@@ -52,7 +59,7 @@ function Net.server(): Context.ServerTransport
 	state.Parent = script
 	notice.Parent = script
 
-	return table.freeze({
+	local transport: Context.ServerTransport = table.freeze({
 		onAction = function(answer: (
 			player: Player,
 			name: unknown,
@@ -68,6 +75,8 @@ function Net.server(): Context.ServerTransport
 			notice:FireClient(player, payload)
 		end,
 	})
+	serverEnd = transport
+	return transport
 end
 
 -- Waits for the remotes and returns the client's end of the wire. Yields: Main calls it once,

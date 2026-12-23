@@ -48,26 +48,34 @@ function CollectionGem.rays(
 	end)
 end
 
--- The stone of `color`, `size` px with its glint.
-local function buildStone(holder: Frame, color: Color3, size: number, trove: Packages.Trove): Frame
-	local found = Layers.frame("Stone", holder)
+-- The stone of `mutation`, `size` px with its glint, in a frame named `name`.
+local function buildStone(
+	name: string,
+	holder: Instance,
+	mutation: string,
+	size: number,
+	trove: Packages.Trove
+): Frame
+	local look = BeastLook.Mutations[mutation]
+	local color = if look then look.Accent else COLORS.White
+	local found = Layers.frame(name, holder)
 	local light = color:Lerp(COLORS.White, GEM.Tint)
 	CollectionGem.rays(found, light, GEM.Glint, GEM.GlintFade, trove)
 	local stone = Layers.frame("Cut", found)
 	stone.AnchorPoint = CENTER
 	stone.Position = MIDDLE
 	stone.Size = UDim2.fromScale(GEM.Stone, GEM.Stone)
-	stone.Rotation = 45
+	stone.Rotation = GEM.Tilt
 	stone.ZIndex = Layers.Z.Icon
 	Layers.corner(stone, math.max(1, math.round(size * GEM.Corner)))
-	Layers.paint(stone, ColorSequence.new(light, color), 45)
+	Layers.paint(stone, ColorSequence.new(light, color), GEM.Tilt)
 	Layers.stroke(stone, COLORS.StrokeDark, GEM.Stroke)
 	local shine = Layers.frame("Shine", stone)
 	shine.BackgroundTransparency = 0
 	shine.BackgroundColor3 = COLORS.White
 	shine.Position = UDim2.fromScale(GEM.Shine, GEM.Shine)
 	shine.Size = UDim2.fromScale(GEM.Shine, GEM.Shine)
-	Layers.corner(shine, 1)
+	Layers.corner(shine, GEM.ShineCorner)
 	return found
 end
 
@@ -77,12 +85,23 @@ local function buildHole(holder: Frame, size: number, trove: Packages.Trove): Fr
 	hole.BackgroundTransparency = GEM.HoleFade
 	hole.BackgroundColor3 = COLORS.Track
 	Layers.corner(hole, size / 2)
-	Layers.stroke(hole, COLORS.TrackLine, 1)
+	Layers.stroke(hole, COLORS.TrackLine, GEM.HoleStroke)
 	local lock = Icon.new(hole, { name = "Lock", size = math.floor(size * GEM.Lock) })
 	Layers.own(trove, lock)
 	lock.instance.AnchorPoint = CENTER
 	lock.instance.Position = MIDDLE
 	return hole
+end
+
+-- Creates a stone of `mutation` under `parent`, `size` px, that only shows what its gem looks like.
+function CollectionGem.sample(
+	parent: Instance,
+	mutation: string,
+	size: number,
+	trove: Packages.Trove
+)
+	local sample: Frame = trove:Add(buildStone("Sample", parent, mutation, size, trove))
+	sample.Size = UDim2.fromOffset(size, size)
 end
 
 -- Creates the gem of `mutation` under `parent`, `size` px, as one the player does not have.
@@ -94,8 +113,7 @@ function CollectionGem.new(
 ): Handle
 	local holder: Frame = trove:Add(Layers.frame(mutation, nil))
 	holder.Size = UDim2.fromOffset(size, size)
-	local look = BeastLook.Mutations[mutation]
-	local stone = buildStone(holder, if look then look.Accent else COLORS.White, size, trove)
+	local stone = buildStone("Stone", holder, mutation, size, trove)
 	local hole = buildHole(holder, size, trove)
 	stone.Visible = false
 	holder.Parent = parent

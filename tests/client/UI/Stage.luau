@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 -- How long a tween may take to reach its goal before the test gives up waiting.
 local SETTLE_TIMEOUT = 2
 local SETTLE_TOLERANCE = 0.0004
+-- The name of the scale of what pops in.
+local POP = "Pop"
 
 local Stage = {}
 
@@ -41,6 +43,18 @@ function Stage.waitFor(isDone: () -> boolean): boolean
 		task.wait()
 	end
 	return isDone()
+end
+
+-- Waits until every piece of `root` that pops in is at its own size: one measured on its way there is
+-- smaller, and hides what it will cover, or a little larger.
+function Stage.rest(root: Instance)
+	for _, scale in root:GetDescendants() do
+		if scale:IsA("UIScale") and scale.Name == POP then
+			Stage.settle(function()
+				return scale.Scale
+			end, 1)
+		end
+	end
 end
 
 -- Whether `one` and `other` share any part of the screen.
