@@ -1,8 +1,9 @@
 --!strict
 -- ProgressSim: BalanceSim's player with the treadmill, the rebirths, the biomes and the carts, built
 -- on the real rules and Config, that turns the pace goals into tests: the first rebirth around
--- minute 15, the second around 40, each one longer, Swamp between the first and the second and
--- Canyon between the third and the fourth (decisions D73 and D82, tasks R001-T056 and R001-T107).
+-- minute 15, the second around 40, each one longer, Swamp between the first and the second, Canyon
+-- between the third and the fourth, Frost between the fifth and the sixth and Volcano between the
+-- seventh and the eighth (decisions D73 and D82, and D52 of spec 003).
 -- Each round the player hunts if the pen wants a beast, collects, and rebirths as soon as
 -- RebirthRules lets it; otherwise it buys the next biome if it can pay it, then every upgrade it
 -- can, and walks to its treadmill: with the coins of the next rebirth already there it trains until
@@ -80,9 +81,9 @@ ProgressSim.SPRINT_4 = table.freeze({
 	collects = false,
 	rewards = false,
 }) :: SimState.World
--- The game of sprint 5, with the policy of D82: every biome and the carts, before sizes and rewards.
+-- The game of sprint 5, with the policy of D82: its three biomes and the carts, before sizes and rewards.
 ProgressSim.SPRINT_5 = table.freeze({
-	biomes = table.freeze(WorldLayout.biomes()),
+	biomes = table.freeze({ "Meadow", "Swamp", "Canyon" }),
 	carts = true,
 	swaps = true,
 	sizes = false,

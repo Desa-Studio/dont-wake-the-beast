@@ -75,9 +75,20 @@ llevan menos obstáculos para que un viaje recto por el centro (x de −60 a 60)
 | Obstáculo | Antes, en 368 | Ahora, en 200 | Cruces antes | Cruces ahora |
 |---|---|---|---|---|
 | Barro de Swamp | 16 | 7 | 1,37 | 1,40 |
-| Barro de Canyon | 8 | 4 | 0,68 | 0,78 |
+| Barro de Canyon | 8 | 3 | 0,68 | 0,62 |
 | Rocas de Canyon | 24 | 10 | 0,61 | 0,60 |
 | Bestias salvajes de Canyon | 4, con recorrido de 80 en 10 s | 2, con recorrido de 70 en 8,75 s | 1,18 | 1,01 |
+
+Canyon llevaba 4 charcos hasta que sus piezas fijas empujaron el barro hacia el centro: con 4 se cruzaban 0,83, un 22 %
+más que antes (D50 de la spec 003).
+
+| Etapa | Filas de baches, en partes de su largo | Barro | Rocas | Bestias salvajes |
+|---|---|---|---|---|
+| Meadow | 8, de 0,02 a 0,18 | — | — | — |
+| Swamp | 4, de 0,45 a 0,55 | 7 | — | — |
+| Canyon | 4, de 0,095 a 0,128 | 3 | 10 | 2 |
+| Frost | 4, de 0,78 a 0,88 | — | 5 | 2 |
+| Volcano | 4, de 0,45 a 0,55 | 4 (ceniza) | 10 | 3 |
 
 Ninguna bestia duerme ni patrulla a menos de 24 studs de un muro (`EdgeMargin`): ahí van las piezas
 grandes del mapa.
@@ -292,6 +303,8 @@ D117). El ritmo con los tamaños y la colección está en [Balance final](#balan
 |---|---|
 | `Swamp` | 40.000 |
 | `Canyon` (exige `Swamp`) | 750.000 |
+| `Frost` (exige `Canyon`) | 5.000.000 |
+| `Volcano` (exige `Frost`) | 32.000.000 |
 | Reparar el carro 1 a 5 | 7.500, 60.000, 180.000, 450.000, 600.000 |
 
 ### Simulación con biomas y carros (R001-T107)
@@ -397,6 +410,9 @@ La simulación no compra nada: sus ritmos son los de quien no paga.
 
 El juego entero: biomas, carros, tamaños (D96) y premios de la colección (D95). Metas en `tests/balance/Final.spec.luau` y
 `Hauls.spec.luau`.
+
+**Las tablas de ritmo, viajes, premios y paquetes de esta sección son las del juego de tres etapas.** Las de hoy están en
+[Cinco etapas](#cinco-etapas-r003-t040); el resto de la sección sigue valiendo.
 
 ### Qué cambió
 
@@ -576,6 +592,16 @@ es normal.
 | Cliffsnorer | 700 | 33.600 | 42.000 | 63.000 |
 | Boulderdream | 1.100 | 52.800 | 66.000 | 99.000 |
 | Snoozelord (`Legendary`) | 6.000 | — | 360.000 | — |
+| Frosty Flopper | 1.500 | 72.000 | 90.000 | 135.000 |
+| Glacier Grump | 1.900 | 91.200 | 114.000 | 171.000 |
+| Snowdrift Snorer | 2.600 | 124.800 | 156.000 | 234.000 |
+| Blizzard Dozer | 3.600 | 172.800 | 216.000 | 324.000 |
+| Aurora Slumberer (`Legendary`) | 19.000 | — | 1.140.000 | — |
+| Ember Napper | 3.800 | 182.400 | 228.000 | 342.000 |
+| Cinder Slumber | 4.600 | 220.800 | 276.000 | 414.000 |
+| Magma Mumbler | 5.700 | 273.600 | 342.000 | 513.000 |
+| Obsidian Dreamer | 7.200 | 345.600 | 432.000 | 648.000 |
+| Eruption King (`Legendary`) | 40.000 | — | 2.400.000 | — |
 
 **Premios de la colección**, una vez en la vida (semilla 1, 30 s, parcela 4):
 
@@ -617,3 +643,128 @@ es normal.
 - **El arrastre del carro.** En `HaulSim` el carro es un punto que va con el jugador: ni se engancha, ni se queda atrás en las curvas,
   ni pisa un bache que el jugador esquiva.
 - **Si es divertido.** Las metas dicen que se puede, no que apetezca.
+
+## Cinco etapas (R003-T040)
+
+`Frost` y `Volcano` siguen a `Canyon` (D33, D52 de la spec 003). Lo comprueban `tests/balance/Stages.spec.luau`,
+`Final.spec` y `Hauls.spec`; ninguna ventana ni umbral de los que había ha cambiado.
+
+### Las especies
+
+| id | Nombre en pantalla | Rareza | `weight` | `sleepDrain` (por s) | `cageDamage` | `coinsPerSecond` |
+|---|---|---|---|---|---|---|
+| `frost_common` | Frosty Flopper | `Common` | 900 | 1,0 | 12 | 1.500 |
+| `frost_uncommon` | Glacier Grump | `Uncommon` | 1.150 | 1,1 | 16 | 1.900 |
+| `frost_rare` | Snowdrift Snorer | `Rare` | 1.500 | 1,2 | 22 | 2.600 |
+| `frost_epic` | Blizzard Dozer | `Epic` | 2.000 | 1,3 | 29 | 3.600 |
+| `frost_legendary` | Aurora Slumberer | `Legendary` | 4.000 | 1,4 | 48 | 19.000 |
+| `volcano_common` | Ember Napper | `Common` | 3.200 | 0,7 | 14 | 3.800 |
+| `volcano_uncommon` | Cinder Slumber | `Uncommon` | 4.200 | 0,8 | 18 | 4.600 |
+| `volcano_rare` | Magma Mumbler | `Rare` | 5.600 | 0,9 | 25 | 5.700 |
+| `volcano_epic` | Obsidian Dreamer | `Epic` | 7.600 | 1,0 | 33 | 7.200 |
+| `volcano_legendary` | Eruption King | `Legendary` | 14.000 | 1,1 | 55 | 40.000 |
+
+- Cada especie pesa y da más que la `Epic` de la etapa anterior, como en D81.
+- La barra baja más despacio cuanto más lejos está la etapa: desde el centro de sus bandas hay 1.405 a 1.639 studs en `Frost`
+  y 1.805 a 2.039 en `Volcano`, y nadie anda a más de 48 studs por segundo.
+- Las monedas suben poco dentro de una etapa. Con más, el 9.º renacimiento tardaba menos que el 8.º en alguna partida.
+
+### Ritmo
+
+Semilla 1. Segundo de cada renacimiento, y cuándo se compra cada etapa:
+
+| Caminadora por viaje, parcela | 1.º | 2.º | 3.º | 4.º | 5.º | 6.º | 7.º | 8.º | 9.º | 10.º | `Swamp` | `Canyon` | `Frost` | `Volcano` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **30 s, 4** | 892 | 2.478 | 4.762 | 7.661 | 10.989 | 15.097 | 19.411 | 24.504 | 30.112 | 38.054 | 1.217 | 5.356 | 11.651 | 20.264 |
+| 30 s, 1 | 958 | 2.548 | 4.891 | 7.839 | 11.099 | 15.291 | 19.613 | 24.831 | 30.319 | 38.098 | 1.303 | 5.565 | 11.771 | 20.472 |
+| 30 s, 8 | 958 | 2.549 | 4.893 | 7.841 | 11.101 | 15.293 | 19.615 | 24.833 | 30.321 | 38.100 | 1.304 | 5.567 | 11.773 | 20.474 |
+| 15 s, 4 | 1.064 | **2.806** | 5.337 | 8.433 | 11.818 | 16.164 | 20.640 | 25.900 | 31.360 | 39.464 | 1.392 | 6.044 | 12.516 | 21.418 |
+| 60 s, 4 | 894 | 2.355 | 4.481 | 7.193 | 10.410 | 14.405 | 18.660 | 23.496 | 28.895 | 36.512 | 1.325 | 4.974 | 11.128 | 19.518 |
+
+Lo que tarda cada renacimiento, mediana de 100 partidas (semillas 1 a 100, parcelas 1, 4 y 8 por turnos, 30 s):
+
+| Renacimiento | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Tres etapas | 929 | 1.587 | 2.330 | 2.901 | 3.317 | 3.923 | 4.533 | 5.075 | 5.631 | 6.395 |
+| Cinco etapas | 929 | 1.587 | 2.331 | 2.902 | 3.318 | 4.155 | 4.322 | 5.114 | 5.541 | 7.946 |
+
+- **`Frost` se compra entre el 5.º y el 6.º, y `Volcano`, entre el 7.º y el 8.º, en las 100 partidas:** `Frost` entre los
+  11.305 y los 11.868 s, `Volcano` entre los 19.974 y los 20.548.
+- **Cada renacimiento tarda más que el anterior en las 100 partidas.** El margen más pequeño es de 99 s, en el 7.º: los 5 millones
+  de `Frost` alargan el 6.º y lo que da acorta el 7.º.
+- **Hasta el 5.º no cambia nada.** Las ventanas del 1.º y del 2.º son las de antes, también con 15 s sin cumplirse.
+- **El 10.º dura unos 26 min más** (de 6.395 a 7.946 s de mediana), y la partida entera, unos 29 con la semilla 1. El corral tiene
+  otra vez algo que mejorar: el jugador simulado sale de caza en lugar de esperar en la caminadora.
+- **Los precios tienen poco sitio.** `Frost` por 4,5 millones se compraba antes del 5.º en 29 de 102 partidas, y `Volcano` por 29,
+  antes del 7.º en 4: el jugador cruza esas monedas mientras junta las del renacimiento.
+
+### Los viajes con el carro lleno
+
+`HaulSim`, 60 viajes por casilla (mapas 1 a 30, parcelas 4 y 8), con todas las mejoras. «Monedas» son las que trae por segundo por
+cada minuto de viaje.
+
+| Quien acaba de abrir | Carro | `Speed` | Llega lleno | Monedas | La etapa anterior, lleno | Una bestia sola | Sin mejoras |
+|---|---|---|---|---|---|---|---|
+| `Frost` | 2 | 10.800 | 100 % | 1.940 | 895 | 1.155 | 0 % |
+| `Frost` | 2 | 12.000 | 100 % | 2.288 | 1.014 | 1.311 | 0 % |
+| `Frost` | 2 | 16.800 | 100 % | 2.364 | 1.292 | 1.548 | 0 % |
+| `Volcano` | 3 | 27.000 | 100 % | 5.249 | 3.527 | 1.885 | 8 % |
+| `Volcano` | 3 | 35.100 | 100 % | 5.323 | 3.274 | 2.276 | 8 % |
+| `Volcano` | 3 | 40.500 | 82 % | 4.852 | 3.360 | 2.472 | 2 % |
+
+**Con los carros 2, 3 y 4** (3, 4 y 5 huecos) llega siempre el carro con `Common` y un hueco libre, en los tres viajes más lentos a cada
+etapa a la que va el jugador simulado. Lleno de lo mejor, en esos mismos viajes, llega entre un 75 y un 100 %.
+
+### `Canyon` vuelve a ser difícil
+
+El mapa de 200 studs acercó las bestias a casa, y quien iba a `Canyon` sin una sola mejora llegaba más de lo que pide la meta (menos
+del 25 %, D117). No era la muestra:
+
+| Mapas, por 2 parcelas y 4 viajes | Llega sin mejoras |
+|---|---|
+| 4 (la muestra de la prueba) | 37,5 % |
+| 32 | 37,9 % |
+| 400 | 37,1 % |
+
+- **La causa:** sin mejoras se traen dos `Common`, que duermen antes de los baches de `Canyon`, en su mitad. Volvían sin cruzar ni uno.
+- **El cambio (D50 de la spec 003):** las cuatro filas pasan a estar tras el portón, de 0,095 a 0,128 de su largo, y las cruza todo el
+  que vuelve.
+- **Lo que no bastó:** con el triple de `cageDamage`, un 29,7 %; con seis u ocho filas en el sitio de antes, un 34 %; con tres bestias
+  salvajes, un 38 %. Subir `sleepDrain` o el peso lo hacía más fácil: el jugador elige entonces bestias más cercanas.
+
+| `Speed` | Con sus mejoras | Con mejoras por 16.310 monedas | Sus mejoras, sin usar `Calm`: llega / dormidas | Sin mejoras |
+|---|---|---|---|---|
+| 5.400 | 100 % | 98 % | 89 % / 49 % | 34 % |
+| 5.940 | 100 % | 91 % | 48 % / 19 % | 13 % |
+| 6.480 | 100 % | 95 % | 49 % / 14 % | 9 % |
+| 7.020 | 100 % | 100 % | 70 % / 28 % | 17 % |
+
+Son 120 viajes por casilla (mapas 1 a 60). De media, sin mejoras llega un 18 %. `Hauls.spec` mide esa parte y la de quien no usa
+`Calm` con 32 mapas en lugar de 4.
+
+### Premios y paquetes
+
+Semilla 1, 30 s, parcela 4:
+
+| Bioma | Premio | El jugador simulado lo cobra | Parte de las monedas de ese renacimiento |
+|---|---|---|---|
+| `Meadow` | 5.000 | a los 582 s, en el 1.º | 25 % |
+| `Swamp` | 40.000 | a los 11.561 s, en el 6.º | 0,4 % |
+| `Canyon` | 400.000 | a los 20.754 s, en el 8.º | 0,7 % |
+| `Frost` | 2.000.000 | a los 20.664 s, en el 8.º | 3,3 % |
+| `Volcano` | 10.000.000 | a los 38.052 s, en el 10.º | 3,1 % |
+
+Con las semillas 1 a 5 ningún premio acorta un renacimiento más de un 4 %.
+
+Monedas por segundo del corral al hacer cada renacimiento, y lo que paga cada paquete entonces. Hasta el 5.º son las de la tabla de
+tres etapas:
+
+| Renacimientos hechos | Monedas/s | `Bag` | `Chest` | `Vault` |
+|---|---|---|---|---|
+| 5 | 26.070 | 1.000.000 | 4.000.000 | 10.000.000 |
+| 6 | 39.030 | 2.500.000 | 10.000.000 | 25.000.000 |
+| 7 | 83.775 | 6.000.000 | 24.000.000 | 60.000.000 |
+| 8 | 129.195 | 14.000.000 | 56.000.000 | 140.000.000 |
+| 9 | 274.080 | 32.000.000 | 128.000.000 | 320.000.000 |
+
+El tope manda ya en todos: ningún paquete paga más que el siguiente renacimiento.
