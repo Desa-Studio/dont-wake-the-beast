@@ -77,6 +77,18 @@ describe("BarrierHint", function()
 		expect(isShown()).toBe(false)
 	end)
 
+	it("folds to a tile with the price on a phone", function()
+		screen.destroy()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		task.wait()
+		screen = require(UI.Hud.BarrierHint).build(layer, ctx)
+		stand(shortOfSwamp(20))
+
+		expect(Probe.buttonText(screen.instance, "HintButton")).toBe("40,000")
+	end)
+
 	it("opens the biomes panel when pressed", function()
 		stand(shortOfSwamp(20))
 

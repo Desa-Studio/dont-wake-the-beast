@@ -26,6 +26,8 @@ export type Props = {
 	read icon: string,
 	-- The panel of PanelControls the window shows.
 	read panel: ClientContext.PanelName,
+	-- The largest size the window takes, in reference px; Theme's when absent.
+	read size: Vector2?,
 }
 
 local PanelWindow = {}
@@ -43,6 +45,7 @@ function PanelWindow.new(
 		title = props.title,
 		header = props.header,
 		icon = props.icon,
+		size = props.size,
 		onClose = function()
 			panels.close()
 		end,
@@ -104,6 +107,15 @@ function PanelWindow.dress(panel: Frame)
 	Layers.stroke(panel, Theme.Colors.SlotStroke, sizes.Slot.Stroke)
 	Layers.studs(panel, true)
 	Layers.line(panel, sizes.Slot.Inset / 2, Theme.Colors.SlotLine, sizes.Slot.LineFade)
+end
+
+-- A panel of glass that covers `body`, the body of a window, for what goes over it.
+function PanelWindow.glass(body: Frame): Frame
+	local glass = Layers.frame("Glass", body)
+	glass.Position = UDim2.fromOffset(PANELS.Gap, PANELS.Gap)
+	glass.Size = UDim2.new(1, -2 * PANELS.Gap, 1, -2 * PANELS.Gap)
+	PanelWindow.dress(glass)
+	return glass
 end
 
 -- Dresses `panel` and returns the frame where its content goes, laid out by `layout` (without a

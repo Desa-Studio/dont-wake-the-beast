@@ -1,7 +1,8 @@
 --!strict
--- PanelButtons: the HUD buttons that open the pen, the upgrades, the rebirth and the biomes panels, a
--- column at the left edge under Roblox's top bar, clear of the thumbstick that holds the bottom-left
--- corner on touch; on a phone, two columns of tiles. The economy, the progress, the cart and the
+-- PanelButtons: the HUD buttons that open the pen, the upgrades, the rebirth, the biomes and the index
+-- panels, a column at the left edge under Roblox's top bar, clear of the thumbstick that holds the
+-- bottom-left corner on touch. On a phone, two columns of tiles with those of every trip; the others
+-- wait inside More, with the settings (decision D103). The economy, the progress, the cart and the
 -- biomes belong to them, so they also tell the player why the server refused a sale, a purchase, a
 -- drink, the treadmill, a rebirth, the cart or a biome, as a bad toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +15,9 @@ local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
+local PanelMarks = require(script.Parent.PanelMarks)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -29,13 +32,15 @@ local REFUSALS = Copy.Refusals
 -- Any other refusal of a biome: its button was waiting, so it never goes back without a word.
 local BIOME_FAILED = "That didn't work. Try again."
 
--- Each button, top to bottom: its name, label, icon, theme and the panel it opens.
+-- Each button, top to bottom: its name, label, icon, theme and the panel it opens. `on` is where it
+-- shows: everywhere when absent.
 type Spec = {
 	read name: string,
 	read text: string,
 	read icon: string,
 	read theme: string,
 	read panel: ClientContext.PanelName,
+	read on: ("phone" | "bigger")?,
 }
 
 local BUTTONS: { Spec } = {
@@ -56,13 +61,33 @@ local BUTTONS: { Spec } = {
 	},
 	{
 		name = "BiomesButton",
-		text = "Biomes",
+		text = Copy.Panels.Biomes,
 		icon = "Meadow",
 		theme = "yellow",
 		panel = "Biomes",
+		on = "bigger",
+	},
+	{
+		name = "IndexButton",
+		text = Copy.Panels.Index,
+		icon = "Index",
+		theme = "blue",
+		panel = "Index",
+		on = "bigger",
+	},
+	{
+		name = "MoreButton",
+		text = Copy.Panels.More,
+		icon = "More",
+		theme = "yellow",
+		panel = "More",
+		on = "phone",
 	},
 }
 table.freeze(BUTTONS)
+-- The panels that wait inside More, whose marks More shows.
+local INSIDE_MORE: { ClientContext.PanelName } = { "Biomes", "Index", "Settings" }
+table.freeze(INSIDE_MORE)
 
 local PanelButtons = {}
 
@@ -74,6 +99,10 @@ local function explain(texts: { [string]: string }, code: string)
 	end
 end
 
+-- Shows or hides the mark that says `panel` has something new, on its button and on More if it is
+-- inside.
+PanelButtons.setMark = PanelMarks.set
+
 -- How far from the left edge of the HUD the piece at the right of the buttons goes, on a phone's
 -- layer or on a bigger one.
 function PanelButtons.right(compact: boolean): number
@@ -81,17 +110,24 @@ function PanelButtons.right(compact: boolean): number
 	return PLACE.Margin + columns * ((if compact then TILE_SIZE.X else BUTTON_SIZE.X) + PLACE.Gap)
 end
 
--- Puts the buttons in a column, or in two of tiles on a phone.
+-- Puts the buttons that show in a column, or in two of tiles on a phone.
 local function arrange(root: Frame, buttons: { Button.Handle }, compact: boolean)
 	local size = if compact then TILE_SIZE else BUTTON_SIZE
 	local columns = if compact then TILE_COLUMNS else 1
 	local stepX, stepY = size.X + PLACE.Gap, size.Y + PLACE.Gap
+	local count = 0
 	for index, button in buttons do
-		local column, line = (index - 1) % columns, (index - 1) // columns
-		button.setTile(compact)
-		button.instance.Position = UDim2.fromOffset(column * stepX, line * stepY)
+		local on = BUTTONS[index].on
+		local shows = on == nil or (on == "phone") == compact
+		button.instance.Visible = shows
+		if shows then
+			local column, line = count % columns, count // columns
+			button.setTile(compact)
+			button.instance.Position = UDim2.fromOffset(column * stepX, line * stepY)
+			count += 1
+		end
 	end
-	root.Size = UDim2.fromOffset(columns * stepX, math.ceil(#buttons / columns) * stepY)
+	root.Size = UDim2.fromOffset(columns * stepX, math.ceil(count / columns) * stepY)
 end
 
 -- Tells the player why the server refused what these panels and the cart ask for, and that a biome
@@ -131,13 +167,18 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 		})
 		Layers.own(trove, button)
 		button.instance.Name = spec.name
+		local panels: { ClientContext.PanelName } = { spec.panel }
+		if spec.panel == "More" then
+			panels = INSIDE_MORE
+		end
+		PanelMarks.attach(button.instance, panels, trove)
 		table.insert(buttons, button)
 	end
 	explainRefusals(ctx, trove)
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		arrange(root, buttons, compact)
 	end)
-	root.Parent = parent
+	root.Parent = ChatRoom.holder(parent, trove)
 	return table.freeze({
 		instance = root,
 		destroy = function()

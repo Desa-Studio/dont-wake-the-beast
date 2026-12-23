@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Motion = require(script.Parent.Parent.Motion)
 local Theme = require(script.Parent.Parent.Theme)
 local Face = require(script.Parent.Face)
@@ -27,14 +28,25 @@ export type Props = {
 	read onActivated: () -> (),
 }
 
+-- The sizes of a tile: its icon, with its middle `Center` px from the top, over a label `Text` px tall,
+-- `Padding` px from the sides.
+export type TileShape = {
+	read Size: Vector2,
+	read Icon: number,
+	read Center: number,
+	read Text: number,
+	read Padding: number,
+}
+
 export type Handle = {
 	-- Born with the size of its style; a screen may resize and place it, never under 44 px.
 	read instance: ImageButton,
 	read setText: (text: string) -> (),
 	read setDisabled: (disabled: boolean) -> (),
 	read setTheme: (theme: string) -> (),
-	-- Folds the button to a tile, its icon over its label, or gives it back the size of its style.
-	read setTile: (tile: boolean) -> (),
+	-- Folds the button to a tile, its icon over its label, or gives it back the size of its style. The
+	-- tile is Theme.Sizes.ButtonTile unless `shape` is another one.
+	read setTile: (tile: boolean, shape: TileShape?) -> (),
 	-- What the engine events call (Layers.wire), so a screen or a test can drive the button
 	-- without input. `inputType` is what activated it; nil when code does.
 	read activate: (inputType: Enum.UserInputType?) -> (),
@@ -80,12 +92,22 @@ local function buildText(body: Frame, props: Props, shape: Theme.ButtonShape): L
 	return text
 end
 
-local function buildIcon(body: Frame, name: string, shape: Theme.ButtonShape): Icon.Handle
+-- The sticker named `name`, owned by `trove`, or nil for a button without one.
+local function buildIcon(
+	body: Frame,
+	name: string?,
+	shape: Theme.ButtonShape,
+	trove: Packages.Trove
+): GuiObject?
+	if name == nil then
+		return nil
+	end
 	local icon = Icon.new(body, { name = name, size = math.floor(shape.Size.Y * ICON.Size) })
 	icon.instance.AnchorPoint = Vector2.new(0.5, 0.5)
 	icon.instance.Rotation = ICON.Tilt
 	icon.instance.ZIndex = Layers.Z.Icon
-	return icon
+	Layers.own(trove, icon)
+	return icon.instance
 end
 
 -- The body is the outline; over it go the lip that gives the thickness and the face.
@@ -109,23 +131,23 @@ local function build(body: Frame, props: Props, shape: Theme.ButtonShape): Parts
 	return { body = body, lip = lip, face = face, text = buildText(body, props, shape) }
 end
 
--- Puts the icon at the left of the label, in a button of its style's size, or over it, in a tile.
-local function arrange(parts: Parts, icon: GuiObject?, shape: Theme.ButtonShape, tile: boolean)
+-- Puts the icon at the left of the label, in a button of its style's size, or over it, in a `tile`.
+local function arrange(parts: Parts, icon: GuiObject?, shape: Theme.ButtonShape, tile: TileShape?)
 	local box = parts.text.box
 	local height = shape.Size.Y
 	if tile then
-		box.Position = UDim2.new(0, TILE.Padding, 1, -(TILE.Text / 2 + shape.FaceCut))
-		box.Size = UDim2.new(1, -2 * TILE.Padding, 0, TILE.Text)
+		box.Position = UDim2.new(0, tile.Padding, 1, -(tile.Text / 2 + shape.FaceCut))
+		box.Size = UDim2.new(1, -2 * tile.Padding, 0, tile.Text)
 	else
 		local left = if icon then math.floor(height * TEXT.Start) else TEXT.Padding
 		box.Position = UDim2.new(0, left, 0.5, -shape.Text.Lift)
 		box.Size = UDim2.new(1, -(left + TEXT.Padding), TEXT.Height, 0)
 	end
 	if icon then
-		local side = if tile then TILE.Icon else math.floor(height * ICON.Size)
+		local side = if tile then tile.Icon else math.floor(height * ICON.Size)
 		icon.Size = UDim2.fromOffset(side, side)
 		icon.Position = if tile
-			then UDim2.new(0.5, 0, 0, TILE.Center)
+			then UDim2.new(0.5, 0, 0, tile.Center)
 			else UDim2.new(0, math.floor(height * ICON.Center), 0.5, -ICON.Lift)
 	end
 end
@@ -177,13 +199,8 @@ function Button.new(parent: Instance, props: Props): Handle
 	local button: ImageButton = trove:Add(pressable.button)
 	trove:Add(pressable.ring)
 	local parts = build(pressable.body, props, shape)
-	local icon: GuiObject? = nil
-	if props.icon then
-		local made = buildIcon(pressable.body, props.icon, shape)
-		Layers.own(trove, made)
-		icon = made.instance
-	end
-	arrange(parts, icon, shape, false)
+	local icon = buildIcon(pressable.body, props.icon, shape, trove)
+	arrange(parts, icon, shape, nil)
 	local motion = Motion.bindButton({ instance = button, scale = pressable.scale, trove = trove })
 	local state: State = { disabled = false }
 	local handlers = handlersOf(motion, props, state)
@@ -206,10 +223,11 @@ function Button.new(parent: Instance, props: Props): Handle
 		setTheme = function(theme: string)
 			recolor(parts, themeOf(theme))
 		end,
-		setTile = function(tile: boolean)
-			local size = if tile then TILE.Size else shape.Size
+		setTile = function(tile: boolean, tileShape: TileShape?)
+			local folded: TileShape? = if tile then tileShape or TILE else nil
+			local size = if folded then folded.Size else shape.Size
 			button.Size = UDim2.fromOffset(size.X, size.Y)
-			arrange(parts, icon, shape, tile)
+			arrange(parts, icon, shape, folded)
 		end,
 		activate = handlers.activate,
 		hover = handlers.hover,

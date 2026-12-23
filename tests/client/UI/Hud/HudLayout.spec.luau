@@ -48,6 +48,10 @@ local TOUCH: { [Vector2]: { Rect } } = {
 	[SMALL_PHONE] = { Rect.new(36, 261, 129, 353), Rect.new(682, 264, 769, 352) },
 	[TABLET] = { Rect.new(59, 536, 210, 688) },
 }
+-- A thumb rests around the thumbstick, not only on its picture: Roblox starts a drag anywhere near
+-- it, but not on a button. This many times its size, over it and at its right, stays free of what
+-- the HUD puts there now and then (R001-T070 lost its drags on Park cart).
+local THUMB_REACH = 0.9
 local PLOT_1 = WorldLayout.plot(1).origin
 local HOME = Vector3.new(PLOT_1.x, 3, PLOT_1.z)
 local GATE = WorldLayout.gate("Swamp")
@@ -108,7 +112,8 @@ local function tripState(count: number, more: { [string]: unknown }?): { [string
 	return values
 end
 
--- Always four panels, the shop, Sprint, Calm and two counters: 9. With cargo, its sleep bars and the cage; and
+-- On a phone, always four panels, the shop, Sprint, Calm and two counters: 9. A bigger layer adds the
+-- index and the settings, which a phone keeps in More. With cargo, its sleep bars and the cage; and
 -- Park cart at home or the hint in front of the barrier. At the treadmill, Take cart, Train and the
 -- Energy Drink, whose caption counts too. In the wild, with a Calm and a drink running, the bar of
 -- the Calm, the time of the drink, and Capture with its bar.
@@ -149,6 +154,7 @@ local function mountOn(size: Vector2, scene: Scene): Frame
 		require(UI.Hud.EnergyDrinkButton).build(layer, ctx),
 		require(UI.Hud.CaptureButton).build(layer, ctx),
 		require(UI.Hud.ShopButton).build(layer, ctx),
+		require(UI.Hud.SettingsButton).build(layer, ctx),
 	}
 	if scene.capturing then
 		ClientHarness.beast(harness, "Sleeping", Vector3.new(3, 0, 0))
@@ -251,7 +257,10 @@ describe("HudLayout", function()
 			for index, scene in SCENES do
 				local layer = mountOn(size, scene)
 
-				local pieces = scene.pieces + (if scene.capturing and not folded then 1 else 0)
+				local more = if folded then 0 else 2
+				local pieces = scene.pieces
+					+ more
+					+ (if scene.capturing and not folded then 1 else 0)
 				if #drawn(layer) ~= pieces then
 					table.insert(wrong, `scene {index}: {#drawn(layer)} pieces, not {pieces}`)
 				end
@@ -264,6 +273,28 @@ describe("HudLayout", function()
 		end, MOUNT_TIMEOUT)
 	end
 
+	it("leaves the resting thumb free at home, at the barrier and at the treadmill", function()
+		local wrong: { string } = {}
+		for size, areas in TOUCH do
+			local stick = areas[1]
+			local right = stick.Max.X + THUMB_REACH * stick.Width
+			local top = stick.Min.Y - THUMB_REACH * stick.Height
+			for index = 1, 3 do
+				local layer = mountOn(size, SCENES[index])
+				for _, piece in drawn(layer) do
+					local from = piece.AbsolutePosition - layer.AbsolutePosition
+					if from.X < right and from.Y + piece.AbsoluteSize.Y > top then
+						table.insert(wrong, `scene {index} on {size}: {nameOf(piece)}`)
+					end
+				end
+			end
+		end
+
+		expect(table.concat(wrong, " | ")).toBe("")
+	end, MOUNT_TIMEOUT)
+end)
+
+describe("HudLayout.isCompact", function()
 	it("folds only a layer as low as a phone's", function()
 		local HudLayout = require(UI.Hud.HudLayout)
 		local folded = {}

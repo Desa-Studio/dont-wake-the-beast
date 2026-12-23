@@ -57,7 +57,7 @@ function SprintButton.build(parent: Instance, ctx: ClientContext): ClientContext
 			root.Position = UDim2.new(1, -COMPACT.Right, 1, -COMPACT.Bottom)
 			return
 		end
-		local bottom = CaptureButton.bottomOf(ctx.deps.guiRoot, parent) + RISE
+		local bottom = CaptureButton.bottomOf(ctx, parent) + RISE
 		root.Position = UDim2.new(1, -SIZES.CaptureButton.Margin, 1, -bottom)
 	end
 	ctx.Input.bindButton("Sprint", button.instance)

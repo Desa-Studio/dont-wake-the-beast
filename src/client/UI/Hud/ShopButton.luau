@@ -11,6 +11,7 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local PanelButtons = require(script.Parent.PanelButtons)
 
@@ -30,14 +31,23 @@ local function nextStepOnSale(ctx: ClientContext): boolean
 	return factor ~= nil and ctx.ShopControls.isForSale(`SpeedX{factor}`)
 end
 
--- How far from the left edge of `layer` the button goes, between the buttons of the panels and the
--- Sleep bars, its size there and whether it is a whole button and not a tile.
-local function placeOf(layer: Instance, compact: boolean): (number, Vector2, boolean)
+-- How far from the left edge of `layer` the second column goes, right of the buttons of the panels,
+-- and how wide it may be to stay clear of the Sleep bars.
+local function columnOf(layer: Instance, compact: boolean): (number, number)
 	local left = PanelButtons.right(compact) + PLACE.Gap
 	local width = HudLayout.sizeOf(layer).X
-	local room = (width - HudLayout.stackWidth) / 2 - PLACE.Clear - left
 	-- A layer without a size yet has no room to measure.
-	local whole = not compact and (room >= PLACE.Size.X or width == 0)
+	local room = if width == 0
+		then math.huge
+		else (width - HudLayout.stackWidth) / 2 - PLACE.Clear - left
+	return left, room
+end
+
+-- How far from the left edge of `layer` the button goes, its size there and whether it is a whole
+-- button and not a tile.
+local function placeOf(layer: Instance, compact: boolean): (number, Vector2, boolean)
+	local left, room = columnOf(layer, compact)
+	local whole = not compact and room >= PLACE.Size.X
 	local size = if whole
 		then PLACE.Size
 		else Vector2.new(
@@ -54,6 +64,20 @@ local function arrange(root: Frame, button: Button.Handle, layer: Instance, comp
 	root.Position = UDim2.fromOffset(left, MARGIN)
 	root.Size = UDim2.fromOffset(size.X, size.Y)
 	button.instance.Size = UDim2.fromScale(1, 1)
+end
+
+-- Puts `piece` `row` rows under the button of the shop in `layer`, as large as `wanted` where there
+-- is room and as a tile on a phone. It keeps its middle there, so a pulse grows it evenly.
+function ShopButton.under(piece: GuiObject, layer: Instance, row: number, wanted: Vector2)
+	local compact = HudLayout.isCompact(layer)
+	local left, tile = placeOf(layer, compact)
+	local _, room = columnOf(layer, compact)
+	local size = if compact then tile else Vector2.new(math.min(wanted.X, room), wanted.Y)
+	local step = Theme.Panels.Buttons.Gap
+		+ (if compact then TILE_SIZE.Y else Theme.Sizes.Buttons.Stud.Size.Y)
+	piece.AnchorPoint = Vector2.new(0.5, 0.5)
+	piece.Size = UDim2.fromOffset(size.X, size.Y)
+	piece.Position = UDim2.fromOffset(left + size.X / 2, MARGIN + row * step + size.Y / 2)
 end
 
 -- How wide a piece at the top center of `layer` may be, up to `wanted`, to stay clear of the button
@@ -108,7 +132,7 @@ function ShopButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	HudLayout.follow(parent, trove, function(compact: boolean)
 		arrange(root, button, parent, compact)
 	end)
-	root.Parent = parent
+	root.Parent = ChatRoom.holder(parent, trove)
 	return table.freeze({
 		instance = root,
 		destroy = function()

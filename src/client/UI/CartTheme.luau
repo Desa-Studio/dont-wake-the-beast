@@ -26,7 +26,8 @@ frozen(SCENES)
 -- bar of `Bar` px, up and left of it, beside Capture: each `Right` and `Bottom` px off its corner of
 -- the layer. The bottom center stays free for the banner of the Legendary (UI/Hud/Announcement,
 -- 440 x 88 px); the Train button goes right over it, `Prompt.Left` px left of the center to clear
--- Calm, and the cart button `CartBottom` px off the edge, over the thumbstick.
+-- Calm. The cart button and the hint of a barrier are tiles `CartRow` rows under that of the shop,
+-- away from the thumb that rests on the thumbstick.
 -- Capture sits `CaptureBottom` px off the edge, over the jump button and Sprint whatever the input.
 -- The icon of the Sleep bars in two columns is `PairIcon` px, so three rows and the cage end over Calm.
 local Compact = frozen({
@@ -38,23 +39,35 @@ local Compact = frozen({
 	PairIcon = 30,
 	CaptureBottom = 121,
 	Prompt = frozen({ Left = 46, Bottom = 114 }),
-	CartBottom = 140,
+	CartRow = 1,
 })
 
 -- The cart HUD: the bar of the cage, `Gap` px under the last row of the Sleep bars, turns to danger
--- under `Danger` of its life. The buttons sit at the left edge, `ButtonsBottom` px off the bottom,
--- over the thumbstick of a tablet.
--- The barrier hint shows from `HintDistance` studs away, as a button of `Hint` px;
--- on a phone it takes the place and the size of the cart button.
+-- under `Danger` of its life. The buttons go `ButtonsRow` rows under that of the shop, up to `Button`
+-- px: the row between is of the settings button, and lower they would be under the thumb on a tablet.
+-- The barrier hint shows from `HintDistance` studs away, as a button of `Hint` px; on a phone it
+-- takes the place of the cart button.
 local Cart = frozen({
 	CageBar = Vector2.new(240, 30),
 	Gap = 6,
 	Danger = 0.3,
-	Margin = 16,
 	Button = Vector2.new(240, 65),
-	ButtonsBottom = 200,
+	ButtonsRow = 2,
 	HintDistance = 30,
 	Hint = Vector2.new(300, 72),
+})
+
+-- The room of Roblox's chat window, `Clear` px from what is beside it (UI/Hud/ChatRoom). At the bottom
+-- it ends before the banner of the Legendary with its halo, `BottomCenter` px wide, and under the
+-- column of buttons, which ends `ButtonsBottom` px from the top. What is at the left edge slides out
+-- by `Slide` of the width of the layer. A chat that opens within `Settle` seconds of the first time
+-- the game closed it was opened by Roblox.
+local Chat = frozen({
+	Clear = 6,
+	BottomCenter = 458,
+	ButtonsBottom = 391,
+	Slide = 0.5,
+	Settle = 3,
 })
 
 -- One card of the biomes panel: the picture at its left, the words after it and the button at its
@@ -73,4 +86,4 @@ local Biomes = frozen({
 	Scenes = SCENES,
 })
 
-return frozen({ Compact = Compact, Cart = Cart, Biomes = Biomes })
+return frozen({ Compact = Compact, Cart = Cart, Chat = Chat, Biomes = Biomes })

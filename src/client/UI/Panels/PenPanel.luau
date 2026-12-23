@@ -69,11 +69,14 @@ local function buildCard(
 	slot.instance.Name = `Slot{index}`
 	slot.instance.AnchorPoint = Vector2.new(0.5, 0)
 	slot.instance.Position = UDim2.fromScale(0.5, 0)
-	for line, text in { PanelWindow.nameOf(entry), PanelWindow.rateOf(entry) } do
-		local label = Label.new(card, { text = text, size = "small" })
-		Layers.own(trove, label)
-		label.instance.Position = UDim2.new(0, 0, 1, -SMALL * (3 - line))
-	end
+	-- Two lines for the name: that of a mutation does not fit in one.
+	local name = Label.new(card, { text = PanelWindow.nameOf(entry), size = "small" })
+	Layers.own(trove, name)
+	name.instance.Position = UDim2.new(0, 0, 1, -3 * SMALL)
+	name.instance.Size = UDim2.new(1, 0, 0, 2 * SMALL)
+	local rate = Label.new(card, { text = PanelWindow.rateOf(entry), size = "small" })
+	Layers.own(trove, rate)
+	rate.instance.Position = UDim2.new(0, 0, 1, -SMALL)
 	card.Parent = grid
 	return { entry = entry, slot = slot, trove = trove }
 end

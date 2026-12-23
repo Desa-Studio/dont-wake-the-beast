@@ -67,6 +67,11 @@ export type Harness = {
 	inputListeners: { [() -> ()]: boolean },
 	-- What has the focus of the gamepad.
 	selected: GuiObject?,
+	-- Roblox's chat window: whether it shows, whether Roblox lets the game open and close it yet, and
+	-- where it was last put.
+	chatOpen: boolean,
+	chatReady: boolean,
+	chatPlace: { atBottom: boolean, screen: Vector2, room: Vector2 }?,
 	made: number,
 }
 
@@ -102,6 +107,8 @@ function ClientHarness.new(): Harness
 		chatTags = {},
 		preferredInput = Enum.PreferredInput.KeyboardAndMouse,
 		inputListeners = {},
+		chatOpen = false,
+		chatReady = true,
 		made = 0,
 	}
 end
@@ -170,6 +177,23 @@ local function deviceOf(harness: Harness)
 	}
 end
 
+local function chatOf(harness: Harness): ClientContext.ChatWindow
+	return {
+		isOpen = function(): boolean
+			return harness.chatOpen
+		end,
+		setOpen = function(open: boolean): boolean
+			if harness.chatReady then
+				harness.chatOpen = open
+			end
+			return harness.chatReady
+		end,
+		place = function(atBottom: boolean, screen: Vector2, room: Vector2)
+			harness.chatPlace = { atBottom = atBottom, screen = screen, room = room }
+		end,
+	}
+end
+
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device = deviceOf(harness)
 	return {
@@ -180,6 +204,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		keyImage = device.keyImage,
 		select = device.select,
 		selected = device.selected,
+		chat = chatOf(harness),
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
 		guiRoot = harness.guiRoot,

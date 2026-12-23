@@ -1,0 +1,136 @@
+--!strict
+-- ChatRoom: keeps Roblox's chat window, which is drawn over the interface and takes its touches, off
+-- the buttons at the left edge. With a keyboard or a gamepad the chat goes to the bottom left corner,
+-- which the HUD leaves free. On touch that corner is of the thumb that moves the player: there the
+-- chat stays at the top, closed until the player opens it, and what is at the left edge slides away
+-- while it is open. Roblox starts it closed on a phone and open on a tablet.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
+
+type ClientContext = ClientContext.ClientContext
+
+local PLACE = Theme.Chat
+local TIMING = Theme.Motion
+
+-- What slides away: a holder that covers its layer, and what its last move is made of.
+type Slide = { holder: Frame, move: Packages.Trove }
+
+local ChatRoom = {}
+
+local slides: { Slide } = {}
+local folded = false
+
+-- Takes `slide` out, or brings it back. Each move starts from where the last one left it.
+local function play(slide: Slide)
+	local holder, away = slide.holder, folded
+	slide.move:Clean()
+	holder.Visible = true
+	local goal = { Position = if away then UDim2.fromScale(-PLACE.Slide, 0) else UDim2.new() }
+	local info = if away then TIMING.WindowClose else TIMING.WindowOpen
+	local tween: Tween = slide.move:Add(TweenService:Create(holder, info, goal))
+	slide.move:Connect(tween.Completed, function(playback: Enum.PlaybackState)
+		if away and playback == Enum.PlaybackState.Completed then
+			holder.Visible = false
+		end
+	end)
+	tween:Play()
+end
+
+-- A frame that covers `parent`, owned by `trove`, for a piece the chat window would cover on touch.
+function ChatRoom.holder(parent: Instance, trove: Packages.Trove): Frame
+	local holder: Frame = trove:Add(Layers.frame("LeftEdge", nil))
+	local slide: Slide = { holder = holder, move = trove:Extend() }
+	table.insert(slides, slide)
+	trove:Add(function()
+		local index = table.find(slides, slide)
+		if index then
+			table.remove(slides, index)
+		end
+	end)
+	holder.Parent = parent
+	return holder
+end
+
+local function fold(away: boolean)
+	if away == folded then
+		return
+	end
+	folded = away
+	for _, slide in slides do
+		play(slide)
+	end
+end
+
+-- Whether the chat of `layer` goes at the top: on a phone, and wherever the player touches.
+local function isTouched(ctx: ClientContext, layer: GuiObject): boolean
+	local preferredInput = ctx.deps.preferredInput
+	return HudLayout.isCompact(layer)
+		or (preferredInput ~= nil and preferredInput() == Enum.PreferredInput.Touch)
+end
+
+-- The room of the chat in `layer`, in the px of the layer: at the top, up to the Sleep bars; at the
+-- bottom, up to what goes at the bottom center and under the buttons.
+local function roomOf(layer: GuiObject, touched: boolean): Vector2
+	local size = HudLayout.sizeOf(layer)
+	local center = if touched then HudLayout.stackWidth else PLACE.BottomCenter
+	return Vector2.new(
+		(size.X - center) / 2 - PLACE.Clear,
+		if touched then size.Y else size.Y - PLACE.ButtonsBottom
+	)
+end
+
+-- Keeps the chat and the left edge of `layer`, the root of the HUD, apart until `trove` is cleaned.
+function ChatRoom.follow(layer: GuiObject, ctx: ClientContext, trove: Packages.Trove)
+	local chat = ctx.deps.chat
+	if chat == nil then
+		return
+	end
+	local clock, frame = ctx.deps.clock, ctx.deps.frame
+	-- When a tablet's chat first closed. Roblox opens it by itself there, over the buttons a new player
+	-- needs first, and may do it again right after the game closes it: until `Settle` seconds later
+	-- it is Roblox and not the player who opens it.
+	local closedAt: number? = nil
+	local function look()
+		local touched, open = isTouched(ctx, layer), chat.isOpen()
+		if touched and open and clock and not HudLayout.isCompact(layer) then
+			local now = clock()
+			if now - (closedAt or now) < PLACE.Settle and chat.setOpen(false) then
+				closedAt, open = closedAt or now, false
+			end
+		end
+		fold(touched and open)
+	end
+	local function place()
+		local touched = isTouched(ctx, layer)
+		local screen, size = layer.AbsoluteSize, HudLayout.sizeOf(layer)
+		if size.X > 0 then
+			chat.place(not touched, screen, roomOf(layer, touched) * (screen.X / size.X))
+		end
+		look()
+	end
+	HudLayout.follow(layer, trove, place)
+	local onPreferredInput = ctx.deps.onPreferredInput
+	if onPreferredInput then
+		local stop = onPreferredInput(place)
+		trove:Add(function()
+			stop()
+		end)
+	end
+	if clock and frame then
+		local lastLook = clock()
+		trove:Connect(frame, function()
+			if clock() - lastLook >= Theme.Progress.CheckSeconds then
+				lastLook = clock()
+				look()
+			end
+		end)
+	end
+end
+
+return ChatRoom
