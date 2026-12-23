@@ -135,7 +135,7 @@ local function update(parts: Parts, offer: Offer)
 	parts.caption.setText(offer.caption)
 	parts.bar.instance.Visible = have ~= nil
 	if have and total then
-		parts.bar.setValue(have / total)
+		parts.bar.setValue(if total > 0 then have / total else 0)
 		parts.bar.setText(`{have}/{total}`)
 	end
 	local claimed, button = offer.claimed == true, parts.button

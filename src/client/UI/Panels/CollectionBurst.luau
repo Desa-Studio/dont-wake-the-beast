@@ -28,19 +28,19 @@ function CollectionBurst.new(holder: Frame, trove: Packages.Trove): () -> ()
 		local spark = Layers.frame("Spark", sparks)
 		spark.AnchorPoint = Vector2.new(0.5, 0.5)
 		spark.BackgroundColor3 = TINTS[index % #TINTS + 1]
-		Layers.corner(spark, 2)
+		Layers.corner(spark, BURST.Corner)
 		local angle = 2 * math.pi * index / BURST.Count
-		-- Every other one stops halfway, so they do not fly as a ring.
-		local reach = BURST.Reach * (if index % 2 == 0 then 1 else 0.6)
+		-- Every other one stops nearer, so they do not fly as a ring.
+		local reach = BURST.Reach * (if index % 2 == 0 then 1 else BURST.Near)
 		local flight = trove:Add(TweenService:Create(spark, BURST.Time, {
 			Position = MIDDLE
 				+ UDim2.fromOffset(math.cos(angle) * reach.X, math.sin(angle) * reach.Y),
-			Size = UDim2.fromOffset(BURST.Size / 4, BURST.Size / 4),
-			Rotation = 45 + BURST.Turn,
+			Size = UDim2.fromOffset(BURST.EndSize, BURST.EndSize),
+			Rotation = BURST.Tilt + BURST.Turn,
 			BackgroundTransparency = 1,
 		}))
 		table.insert(plays, function()
-			spark.Position, spark.Rotation = MIDDLE, 45
+			spark.Position, spark.Rotation = MIDDLE, BURST.Tilt
 			spark.Size = UDim2.fromOffset(BURST.Size, BURST.Size)
 			spark.BackgroundTransparency = 0
 			flight:Play()

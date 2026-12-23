@@ -17,8 +17,6 @@ local PanelWindow = require(script.Parent.PanelWindow)
 local TABS = CollectionOffers.tabs
 local SIZES = Theme.Collection
 local SHOWN, OTHER = "yellow", "blue"
--- What a button takes over and under the label of a tab without an icon.
-local LABEL_ROOM = 16
 
 type Layout = ThemeCollection.Layout
 
@@ -103,7 +101,7 @@ local function placeTab(tab: Tab, index: number, layout: Layout)
 		Size = size,
 		Icon = shape.Icon,
 		Center = shape.Center,
-		Text = if tab.hasIcon then shape.Text else size.Y - LABEL_ROOM,
+		Text = if tab.hasIcon then shape.Text else size.Y - SIZES.TabRoom,
 		Padding = shape.Padding,
 	})
 	tab.button.instance.Position = UDim2.fromOffset(step.X, step.Y)
