@@ -114,7 +114,9 @@ describe("A cleanup that throws", function()
 
 		expectSaved(player, A)
 	end)
+end)
 
+describe("A cleanup of Trip that throws", function()
 	it("saves a player whose Trip cleanup throws", function()
 		local player, session = ServerHarness.enter(h, A, SPAWN)
 		PenSteps.carry(h, player, session)
