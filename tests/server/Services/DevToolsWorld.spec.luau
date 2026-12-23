@@ -52,8 +52,8 @@ describe("DevTools for the carts, the biomes and the Legendary", function()
 		local player = ServerHarness.enter(h, USER_ID, SPAWN)
 
 		expect(h.ctx.DevTools.addRebirth(player)).toEqual({ ok = true, value = 1 })
-		-- Swamp and Canyon, the biomes after Meadow.
-		expect(h.ctx.DevTools.openBiomes(player)).toEqual({ ok = true, value = 2 })
+		-- Swamp, Canyon, Frost and Volcano, the biomes after Meadow.
+		expect(h.ctx.DevTools.openBiomes(player)).toEqual({ ok = true, value = 4 })
 		local spawned = h.ctx.DevTools.spawnLegendary(player)
 		expect(spawned).toEqual({ ok = true, value = h.ctx.Legendary.current() })
 	end)

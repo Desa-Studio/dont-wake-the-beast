@@ -10,6 +10,7 @@ local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local PatrolRules = require(ReplicatedStorage.Shared.Rules.PatrolRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -180,18 +181,24 @@ describe("WildBeasts clocks and failures", function()
 end)
 
 describe("WildBeasts models", function()
-	it("publishes each patrol of Canyon on an anchored model that nothing bumps into", function()
+	it("publishes each patrol of every biome on an anchored model nothing bumps into", function()
 		boot({ world = true })
-		local wild = assert(Biomes.Canyon.Wild, "Canyon has wild beasts")
-		local centers = SpawnRules.patrols(1, "Canyon")
+		local patrols: { { wild: Biomes.WildConfig, center: WorldLayout.Point } } = {}
+		for _, biome in WorldLayout.biomes() do
+			for _, center in SpawnRules.patrols(1, biome) do
+				local wild = assert(Biomes[biome].Wild, `{biome} has wild beasts`)
+				table.insert(patrols, { wild = wild, center = center })
+			end
+		end
 		local models = wildModels()
 
-		expect(#models).toBe(wild.Count)
+		expect(#models).toBe(#patrols)
 		for index, model in models do
 			local body = assert(model.PrimaryPart, "expected a body")
+			local wild, center = patrols[index].wild, patrols[index].center
 			expect(model:GetAttribute("Species")).toBe(wild.Species)
-			expect(numberOf(model, "CenterX")).toBeCloseTo(centers[index].x, 5)
-			expect(numberOf(model, "CenterZ")).toBeCloseTo(centers[index].z, 5)
+			expect(numberOf(model, "CenterX")).toBeCloseTo(center.x, 5)
+			expect(numberOf(model, "CenterZ")).toBeCloseTo(center.z, 5)
 			expect({ numberOf(model, "Length"), numberOf(model, "Seconds") }).toEqual({
 				wild.Length,
 				wild.Seconds,
@@ -208,8 +215,8 @@ describe("WildBeasts models", function()
 
 	it("builds no wild beast without Canyon", function()
 		-- The copy of WorldLayout the services load, in a world where Canyon was cut.
-		local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
-		jest.spyOn(WorldLayout, "biomes").mockReturnValue({ "Meadow", "Swamp" })
+		local fresh = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+		jest.spyOn(fresh, "biomes").mockReturnValue({ "Meadow", "Swamp" })
 
 		boot({ world = true })
 

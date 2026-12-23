@@ -3,10 +3,13 @@
 local MapPiece = require(script.Parent.Parent.Types.MapPiece)
 local Base = require(script.Base)
 local Canyon = require(script.Canyon)
+local Frost = require(script.Frost)
+local Hazards = require(script.Hazards)
 local Meadow = require(script.Meadow)
 local Swamp = require(script.Swamp)
+local Volcano = require(script.Volcano)
 
-local SETS = { Base, Meadow, Swamp, Canyon }
+local SETS = { Base, Meadow, Swamp, Canyon, Frost, Volcano, Hazards }
 
 local MapPieces: { [string]: MapPiece.MapPiece } = {}
 for _, set in SETS do

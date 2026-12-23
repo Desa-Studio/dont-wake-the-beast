@@ -155,8 +155,8 @@ describe("ValidateFinish.collection", function()
 
 	it("names a reward of a biome no profile has", function()
 		expect(collectionProblem(function(rewards)
-			rewards.Volcano = 5
-		end)).toMatch("Volcano")
+			rewards.Atlantis = 5
+		end)).toMatch("Atlantis")
 	end)
 end)
 

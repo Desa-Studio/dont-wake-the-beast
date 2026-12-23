@@ -174,7 +174,7 @@ end)
 describe("Collection.isComplete", function()
 	it("is complete with every species that is not Legendary", function()
 		local noted: Collection.Obtained = {}
-		for _, biome in { "meadow", "swamp", "canyon" } do
+		for _, biome in { "meadow", "swamp", "canyon", "frost", "volcano" } do
 			for _, rarity in { "common", "uncommon", "rare", "epic" } do
 				noted[`{biome}_{rarity}`] = { Normal = true }
 			end

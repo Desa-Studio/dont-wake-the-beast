@@ -68,7 +68,9 @@ describe("ValidateWorld.biomes", function()
 		expect(mentions(late, "Meadow")).toBe(true)
 		expect(mentions(twice, "Swamp")).toBe(true)
 	end)
+end)
 
+describe("ValidateWorld.biomes along the order", function()
 	it("refuses a biome whose previous one is missing or comes later", function()
 		local without = loose(Biomes)
 		without.Swamp = nil
@@ -82,8 +84,8 @@ describe("ValidateWorld.biomes", function()
 		for _, problems in { cut, unlisted, swapped } do
 			expect(mentions(problems, "Canyon needs Swamp before it")).toBe(true)
 		end
-		without.Canyon = nil
-		-- Reason: as above. Canyon cut alone is the cut the game allows (decision D78).
+		without.Canyon, without.Frost, without.Volcano = nil, nil, nil
+		-- Reason: as above. The last biomes are the ones the game may cut (decision D78).
 		expect(ValidateWorld.biomes(World.BiomeOrder, without :: any, BiomePrices)).toEqual({})
 	end)
 
@@ -91,6 +93,7 @@ describe("ValidateWorld.biomes", function()
 		local biomes = loose(Biomes)
 		biomes.Swamp = swamp()
 		biomes.Canyon = swamp()
+		biomes.Frost, biomes.Volcano = nil, nil
 		local order = { "Meadow", "Swamp", "Canyon" }
 
 		-- Reason: the broken copy stands in for the config type on purpose.

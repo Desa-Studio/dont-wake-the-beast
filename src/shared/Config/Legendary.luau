@@ -47,6 +47,26 @@ local SPECIES: { Beast.Species } = {
 		cageDamage = 40,
 		coinsPerSecond = 6000,
 	}),
+	table.freeze({
+		id = "frost_legendary",
+		name = "Aurora Slumberer",
+		biome = "Frost",
+		rarity = "Legendary" :: Beast.Rarity,
+		weight = 4000,
+		sleepDrain = 1.4,
+		cageDamage = 48,
+		coinsPerSecond = 19000,
+	}),
+	table.freeze({
+		id = "volcano_legendary",
+		name = "Eruption King",
+		biome = "Volcano",
+		rarity = "Legendary" :: Beast.Rarity,
+		weight = 14000,
+		sleepDrain = 1.1,
+		cageDamage = 55,
+		coinsPerSecond = 40000,
+	}),
 }
 table.freeze(SPECIES)
 

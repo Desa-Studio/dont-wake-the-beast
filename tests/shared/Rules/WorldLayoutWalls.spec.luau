@@ -55,7 +55,7 @@ describe("WorldLayout.walls", function()
 	it("closes the whole edge of the map, its shoulders too, with eight walls", function()
 		local walls = WorldLayout.walls(2)
 		expect(#walls).toBe(8)
-		expect(gaps(outline(-1260), walls)).toEqual({})
+		expect(gaps(outline(-2060), walls)).toEqual({})
 	end)
 
 	it("closes a world without Canyon where Swamp ends", function()

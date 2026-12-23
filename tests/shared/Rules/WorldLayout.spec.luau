@@ -224,8 +224,8 @@ describe("WorldLayout base and stages", function()
 			size = { x = 368, z = 110 },
 		})
 		expect(WorldLayout.stages()).toEqual({
-			center = { x = 0, z = -660 },
-			size = { x = 200, z = 1200 },
+			center = { x = 0, z = -1060 },
+			size = { x = 200, z = 2000 },
 		})
 	end)
 
@@ -233,7 +233,7 @@ describe("WorldLayout base and stages", function()
 		expect(WorldLayout.isInside({ x = 150, z = -59 })).toBe(true)
 		expect(WorldLayout.isInside({ x = 150, z = -61 })).toBe(false)
 		expect(WorldLayout.isInside({ x = 100, z = -61 })).toBe(true)
-		expect(WorldLayout.isInside({ x = 0, z = -1261 })).toBe(false)
+		expect(WorldLayout.isInside({ x = 0, z = -2061 })).toBe(false)
 	end)
 
 	it("says which ground beside the stages is outside, without their edges", function()

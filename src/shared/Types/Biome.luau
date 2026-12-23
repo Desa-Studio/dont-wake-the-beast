@@ -7,7 +7,7 @@ local SessionTypes = require(script.Parent.Session)
 type Signal<T...> = Packages.Signal<T...>
 type Session = SessionTypes.Session
 
-export type BiomeName = "Meadow" | "Swamp" | "Canyon"
+export type BiomeName = "Meadow" | "Swamp" | "Canyon" | "Frost" | "Volcano"
 
 -- A Legendary alive somewhere: state key `legendary` (decision D81).
 export type LegendaryView = { read species: string, read biome: string }
@@ -56,7 +56,7 @@ export type LegendaryApi = {
 }
 
 -- Every biome a profile may name, in the order a player reaches them (spec).
-local Names: { BiomeName } = { "Meadow", "Swamp", "Canyon" }
+local Names: { BiomeName } = { "Meadow", "Swamp", "Canyon", "Frost", "Volcano" }
 table.freeze(Names)
 
 return { Names = Names }

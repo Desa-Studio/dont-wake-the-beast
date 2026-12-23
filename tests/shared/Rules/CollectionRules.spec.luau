@@ -153,17 +153,17 @@ describe("CollectionRules.claimState", function()
 	it("is never ready for a biome without species", function()
 		local view = { obtained = meadow(), claimed = {} }
 
-		expect(CollectionRules.claimState(view, "Volcano")).toBe("open")
+		expect(CollectionRules.claimState(view, "Atlantis")).toBe("open")
 	end)
 end)
 
 describe("CollectionRules.isComplete", function()
 	it("is complete with every species that is not Legendary", function()
 		local obtained, count = everySpecies()
-		expect(count).toBe(12)
+		expect(count).toBe(20)
 		expect(CollectionRules.isComplete(obtained)).toBe(true)
 
-		obtained.canyon_epic = nil :: any
+		obtained.volcano_epic = nil :: any
 		expect(CollectionRules.isComplete(obtained)).toBe(false)
 	end)
 end)

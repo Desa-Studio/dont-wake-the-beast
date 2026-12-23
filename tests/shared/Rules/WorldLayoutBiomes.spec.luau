@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Config = require(ReplicatedStorage.Shared.Config.World)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Biome = require(ReplicatedStorage.Shared.Types.Biome)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -19,6 +20,22 @@ local WITHOUT_CANYON: { [string]: Biomes.BiomeConfig } = {
 }
 
 describe("WorldLayout biomes", function()
+	it("has five biomes, of 400 studs each, from Meadow to Volcano", function()
+		local starts = {}
+		for index, name in WorldLayout.biomes() do
+			starts[index] = { name, WorldLayout.biome(name).start }
+		end
+
+		expect(starts).toEqual({
+			{ "Meadow", 60 },
+			{ "Swamp", 460 },
+			{ "Canyon", 860 },
+			{ "Frost", 1260 },
+			{ "Volcano", 1660 },
+		})
+		expect(WorldLayout.biomes()).toEqual(Biome.Names)
+	end)
+
 	it("lays the biomes one after the other in BiomeOrder", function()
 		local swamp = WorldLayout.biome("Swamp")
 		local bounds = WorldLayout.bounds(WITHOUT_CANYON)

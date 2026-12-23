@@ -1,6 +1,6 @@
 --!strict
--- WildBeasts: the wild beasts that pace across the strip of a biome with `Wild` (Canyon) and ram
--- whoever carries a load (decision D80). Where each one is comes from Rules/PatrolRules and the
+-- WildBeasts: the wild beasts that pace across the strip of a biome with `Wild` (Canyon and those
+-- after it) and ram whoever carries a load (decision D80). Where each one is comes from Rules/PatrolRules and the
 -- shared clock, so the server never moves them: it publishes each patrol once, on a model tagged
 -- `WildBeast` that Controllers/WildBeastView draws, and a few times per second looks at who is in
 -- reach. A ram goes through Hazards.bump, which owns Bumped (conflict C9).

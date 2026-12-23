@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Biome = require(ReplicatedStorage.Shared.Types.Biome)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local HarnessModules = require(ReplicatedStorage.Tests.server.HarnessModules)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -85,17 +86,22 @@ describe("DevTools.deliverBiome from the plaza", function()
 
 		expect(h.ctx.DevTools.deliverBiome(player)).toEqual({ ok = true, value = 4 })
 		expect(h.ctx.DevTools.deliverBiome(player)).toEqual({ ok = true, value = 4 })
-		-- Ten fit in the pen: the player makes room for the four of Canyon.
-		for _ = 1, 4 do
-			local sale = { index = 1, species = h.ctx.Pen.entriesOf(session)[1].species }
-			assert(ServerHarness.act(h, session, "SellBeast", sale).ok, "expected a sale")
+		-- Ten fit in the pen: the player makes room for the four of each biome after Swamp.
+		for _ = 1, 3 do
+			for _ = 1, 4 do
+				local sale = { index = 1, species = h.ctx.Pen.entriesOf(session)[1].species }
+				assert(ServerHarness.act(h, session, "SellBeast", sale).ok, "expected a sale")
+				-- No faster than the action lets a player sell.
+				h.clock:advance(1)
+			end
+			expect(h.ctx.DevTools.deliverBiome(player)).toEqual({ ok = true, value = 4 })
 		end
-		expect(h.ctx.DevTools.deliverBiome(player)).toEqual({ ok = true, value = 4 })
 
 		expect(h.ctx.Collection.isComplete(session)).toBe(true)
 		h.clock:advance(1)
-		for _, biome in { "Meadow", "Swamp", "Canyon" } do
+		for _, biome in Biome.Names do
 			expect(CollectionSteps.claim(h, session, biome).ok).toBe(true)
+			h.clock:advance(1)
 		end
 	end)
 

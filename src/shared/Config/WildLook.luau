@@ -1,5 +1,5 @@
 --!strict
--- WildLook: how each client makes a wild beast of Canyon move over the drawing of its species: the
+-- WildLook: how each client makes a wild beast move over the drawing of its species: the
 -- legs it stands on, its gallop and how it turns round at the ends of its patrol. Starting
 -- values, pending the team's approval.
 

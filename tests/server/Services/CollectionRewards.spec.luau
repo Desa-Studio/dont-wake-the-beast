@@ -154,7 +154,7 @@ describe("ClaimCollectionReward refused", function()
 		local _, session = withMeadow()
 
 		expect(claim(h, session, "Swamp")).toEqual({ ok = false, code = "incomplete" })
-		expect(claim(h, session, "Volcano")).toEqual({ ok = false, code = "bad_request" })
+		expect(claim(h, session, "Atlantis")).toEqual({ ok = false, code = "bad_request" })
 		expect(ServerHarness.act(h, session, "ClaimCollectionReward", {})).toEqual({
 			ok = false,
 			code = "bad_request",

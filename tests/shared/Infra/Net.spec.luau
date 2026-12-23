@@ -189,11 +189,11 @@ describe("Net actions of the collection and the sizes", function()
 	end)
 
 	it("takes the reward of a biome of the game and nothing else", function()
-		for _, biome in { "Meadow", "Swamp", "Canyon" } do
+		for _, biome in { "Meadow", "Swamp", "Canyon", "Frost", "Volcano" } do
 			expect(takes("ClaimCollectionReward", { biome = biome })).toBe(true)
 		end
 		-- Reason: the cases mix the types a client could send.
-		for _, biome in { "Volcano", "meadow", 1, true, {} } :: { any } do
+		for _, biome in { "Atlantis", "meadow", 1, true, {} } :: { any } do
 			expect(takes("ClaimCollectionReward", { biome = biome })).toBe(false)
 		end
 		expect(takes("ClaimCollectionReward", {})).toBe(false)

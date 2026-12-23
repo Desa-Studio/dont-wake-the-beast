@@ -126,8 +126,8 @@ describe("LandmarkRules.of", function()
 		end
 
 		expect(#LandmarkRules.of(list)).toBe(3)
-		expect(#LandmarkRules.of(list, without("Canyon"))).toBe(2)
-		expect(#LandmarkRules.of(list, without("Canyon", "Swamp"))).toBe(1)
+		expect(#LandmarkRules.of(list, without("Canyon", "Frost", "Volcano"))).toBe(2)
+		expect(#LandmarkRules.of(list, without("Swamp", "Canyon", "Frost", "Volcano"))).toBe(1)
 	end)
 end)
 

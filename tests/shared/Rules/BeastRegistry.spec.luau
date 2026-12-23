@@ -7,6 +7,7 @@ local Beasts = require(ReplicatedStorage.Shared.Config.Beasts)
 local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -104,5 +105,36 @@ describe("BeastRegistry in Canyon", function()
 
 		expect(ids).toEqual({ "canyon_common", "canyon_uncommon", "canyon_rare", "canyon_epic" })
 		expect(rarities).toEqual({ "Common", "Uncommon", "Rare", "Epic" })
+	end)
+end)
+
+describe("BeastRegistry in Frost and Volcano", function()
+	it("names their four species and their Legendary, from Common on", function()
+		local names: { [string]: { string } } = {}
+		for _, biome in { "Frost", "Volcano" } do
+			names[biome] = {}
+			for index, species in BeastRegistry.inBiome(biome) do
+				table.insert(names[biome], species.name)
+				expect(species.rarity).toBe(Beast.Rarities[index])
+				expect(species.id).toBe(string.lower(`{biome}_{species.rarity}`))
+			end
+		end
+
+		expect(names).toEqual({
+			Frost = {
+				"Frosty Flopper",
+				"Glacier Grump",
+				"Snowdrift Snorer",
+				"Blizzard Dozer",
+				"Aurora Slumberer",
+			},
+			Volcano = {
+				"Ember Napper",
+				"Cinder Slumber",
+				"Magma Mumbler",
+				"Obsidian Dreamer",
+				"Eruption King",
+			},
+		})
 	end)
 end)

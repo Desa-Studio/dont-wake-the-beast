@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
@@ -133,5 +134,26 @@ describe("BuyBiome refused", function()
 		expect(h.ctx.Wallet.balanceOf(session)).toBe(800000)
 		-- What was bought stays in the profile, for a server that has it.
 		expect(assert(session.profile, "expected a profile").biomes).toEqual({ "Swamp", "Canyon" })
+	end)
+end)
+
+describe("BuyBiome after Canyon", function()
+	it("leaves Frost and Volcano closed to who had Canyon, and sells them in order", function()
+		local prices = BiomePrices.Frost + BiomePrices.Volcano
+		local _, session = PenSteps.seeded(h, A, { coins = prices, biomes = { "Swamp", "Canyon" } })
+		expect(h.ctx.Biomes.ownedOf(session)).toEqual({ "Meadow", "Swamp", "Canyon" })
+
+		expect(buy(session, "Volcano")).toEqual({ ok = false, code = "needs_previous" })
+		expect(buy(session, "Frost")).toEqual({ ok = true, value = "Frost" })
+		expect(buy(session, "Volcano")).toEqual({ ok = true, value = "Volcano" })
+
+		expect(h.ctx.Wallet.balanceOf(session)).toBe(0)
+		expect(h.ctx.Biomes.ownedOf(session)).toEqual({
+			"Meadow",
+			"Swamp",
+			"Canyon",
+			"Frost",
+			"Volcano",
+		})
 	end)
 end)

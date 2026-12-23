@@ -174,6 +174,88 @@ local Biomes: { [string]: BiomeConfig } = {
 			Seconds = 8.75,
 		}),
 	}),
+	-- Decision D44 of spec 003: the hazards of Canyon but the mud, as ice has none. The bones of the
+	-- whale take its middle, so there are fewer rocks and its potholes lie past them.
+	Frost = table.freeze({
+		Length = 400,
+		Color = Color3.fromRGB(220, 230, 240),
+		Species = table.freeze({
+			table.freeze({ species = "frost_common", count = 5, from = 0.2, to = 0.4 }),
+			table.freeze({ species = "frost_uncommon", count = 3, from = 0.4, to = 0.6 }),
+			table.freeze({ species = "frost_rare", count = 2, from = 0.6, to = 0.8 }),
+			table.freeze({ species = "frost_epic", count = 1, from = 0.8, to = 0.97 }),
+		}),
+		Potholes = table.freeze({
+			Rows = 4,
+			From = 0.78,
+			To = 0.88,
+			Width = 10,
+			Depth = 4,
+			Gap = 6,
+		}),
+		EdgeMargin = 24,
+		RespawnShift = 20,
+		Rocks = table.freeze({
+			Count = 5,
+			From = 0.05,
+			To = 0.95,
+			MinSize = 6,
+			MaxSize = 12,
+			Height = 8,
+		}),
+		Wild = table.freeze({
+			Count = 2,
+			From = 0.2,
+			To = 0.9,
+			Species = "frost_rare",
+			Length = 70,
+			Seconds = 8.75,
+		}),
+	}),
+	-- The hazards of Canyon (plan-s7.md of spec 003), with soft ash for mud and one wild beast more.
+	Volcano = table.freeze({
+		Length = 400,
+		Color = Color3.fromRGB(122, 103, 106),
+		Species = table.freeze({
+			table.freeze({ species = "volcano_common", count = 5, from = 0.2, to = 0.4 }),
+			table.freeze({ species = "volcano_uncommon", count = 3, from = 0.4, to = 0.6 }),
+			table.freeze({ species = "volcano_rare", count = 2, from = 0.6, to = 0.8 }),
+			table.freeze({ species = "volcano_epic", count = 1, from = 0.8, to = 0.97 }),
+		}),
+		Potholes = table.freeze({
+			Rows = 4,
+			From = 0.45,
+			To = 0.55,
+			Width = 10,
+			Depth = 4,
+			Gap = 6,
+		}),
+		EdgeMargin = 24,
+		RespawnShift = 20,
+		Mud = table.freeze({
+			Count = 4,
+			From = 0.05,
+			To = 0.95,
+			Width = 30,
+			Depth = 14,
+		}),
+		Rocks = table.freeze({
+			Count = 10,
+			From = 0.05,
+			To = 0.95,
+			MinSize = 6,
+			MaxSize = 12,
+			Height = 8,
+		}),
+		Wild = table.freeze({
+			Count = 3,
+			From = 0.2,
+			To = 0.9,
+			Species = "volcano_rare",
+			Length = 70,
+			Seconds = 8.75,
+		}),
+	}),
 }
 table.freeze(Biomes)
 

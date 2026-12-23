@@ -188,7 +188,8 @@ describe("ProfileRules.validate with biomes and the cart", function()
 			local cases: { any } = {
 				{ biomes = { "Meadow" }, says = "Meadow" },
 				{ biomes = { "Swamp", "Swamp" }, says = "twice" },
-				{ biomes = { "Swamp", "Volcano" }, says = "Volcano" },
+				{ biomes = { "Swamp", "Atlantis" }, says = "Atlantis" },
+				{ biomes = { "Swamp", "Frost" }, says = "Frost without Canyon" },
 				{ biomes = { "Swamp", 7 }, says = "7" },
 				{ biomes = { "Canyon" }, says = "without Swamp" },
 				{ biomes = { [1] = "Swamp", [3] = "Canyon" }, says = "not a list" },

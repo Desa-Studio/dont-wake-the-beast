@@ -33,7 +33,8 @@ local SLEEP_ROOM = 4
 local DEFAULT_SEED = 1
 -- What rngFor adds to the seed for each biome and for each kind of thing it places, so that every
 -- pair draws its own numbers and Meadow's spawns and potholes keep the seed as it is.
-local BIOME_SALT: { [string]: number } = { Meadow = 0, Swamp = 1000, Canyon = 2000 }
+local BIOME_SALT: { [string]: number } =
+	{ Meadow = 0, Swamp = 1000, Canyon = 2000, Frost = 3000, Volcano = 4000 }
 table.freeze(BIOME_SALT)
 local KIND_SALT: { [string]: number } =
 	{ spawns = 0, mud = 101, rocks = 202, patrols = 303, sizes = 404 }

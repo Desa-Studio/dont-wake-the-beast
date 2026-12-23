@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local LegendaryRules = require(ReplicatedStorage.Shared.Rules.LegendaryRules)
+local Biome = require(ReplicatedStorage.Shared.Types.Biome)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -32,24 +33,26 @@ describe("LegendaryRules", function()
 
 	it("picks only among the biomes that exist", function()
 		expect(pickedFrom({ "Meadow", "Swamp" })).toEqual({ "Meadow", "Swamp" })
-		expect(pickedFrom({ "Meadow", "Swamp", "Canyon" })).toEqual({ "Meadow", "Swamp", "Canyon" })
+		-- Reason: pick takes plain names; this list holds only string literals.
+		local all = Biome.Names :: { string }
+		expect(pickedFrom(all)).toEqual(all)
 		-- A biome without a Legendary of its own is never picked.
-		expect(pickedFrom({ "Volcano", "Swamp" })).toEqual({ "Swamp" })
+		expect(pickedFrom({ "Atlantis", "Swamp" })).toEqual({ "Swamp" })
 	end)
 
 	it("throws when no biome has a Legendary", function()
 		expect(function()
-			LegendaryRules.pick({ "Volcano" }, 0)
+			LegendaryRules.pick({ "Atlantis" }, 0)
 		end).toThrow("no biome with a Legendary")
 	end)
 
 	it("knows the Legendary of each biome", function()
-		for _, biome in { "Meadow", "Swamp", "Canyon" } do
+		for _, biome in Biome.Names do
 			local id = assert(LegendaryRules.speciesOf(biome), `expected a Legendary in {biome}`)
 			local species = BeastRegistry.get(id)
 			expect(species.biome).toBe(biome)
 			expect(species.rarity).toBe("Legendary")
 		end
-		expect(LegendaryRules.speciesOf("Volcano")).toBeNil()
+		expect(LegendaryRules.speciesOf("Atlantis")).toBeNil()
 	end)
 end)

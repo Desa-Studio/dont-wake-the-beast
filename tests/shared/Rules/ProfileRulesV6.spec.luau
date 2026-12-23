@@ -6,8 +6,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
+local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
 local profileV6 = require(ReplicatedStorage.Tests.fixtures.ProfileV6)
 
@@ -137,6 +139,35 @@ describe("ProfileRules.migrate from version 6", function()
 
 		expect(profile.settings).toEqual({ sound = true, music = false, effects = "Auto" })
 		expect(mended).toEqual({})
+	end)
+end)
+
+describe("ProfileRules.migrate in a world with more biomes", function()
+	it("keeps all of a player who had Canyon and gives them neither Frost nor Volcano", function()
+		-- The names are what a profile keeps, so two more biomes ask for no new version (D33 of spec 003).
+		local saved = broken("biomes", { "Swamp", "Canyon" })
+		saved.collection.canyon_epic = { Golden = true }
+		saved.collectionClaimed = { Meadow = true, Swamp = true, Canyon = true }
+		local expected = broken("biomes", { "Swamp", "Canyon" })
+		expected.collection = table.clone(saved.collection)
+		expected.collectionClaimed = table.clone(saved.collectionClaimed)
+
+		local profile, mended = ProfileRules.migrate(saved)
+
+		expect(profile).toEqual(expected)
+		expect(mended).toEqual({})
+		expect(ProfileRules.validate(profile)).toEqual({})
+		local open = {}
+		for _, biome in WorldLayout.biomes() do
+			open[biome] = BiomeRules.isOpen(profile.biomes, biome, WorldLayout.biomes())
+		end
+		expect(open).toEqual({
+			Meadow = true,
+			Swamp = true,
+			Canyon = true,
+			Frost = false,
+			Volcano = false,
+		})
 	end)
 end)
 
