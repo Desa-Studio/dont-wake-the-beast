@@ -91,6 +91,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Guardado a prueba de fallos** (R001-T115): si una parte del juego falla cuando alguien se va, el resto de su salida sigue y
   su progreso se guarda. Puerta completa con 2.241 pruebas, visto en Studio al expulsar a un jugador, revisado y aprobado. El
   guardado real en la nube toca en los ensayos del lugar de pruebas.
+- **Fallos raros del viaje** (R001-T121): correr junto a una bestia ya la despierta siempre; si reapareces sin morir, tu carga cae donde
+  estabas; andando te bajas de la caminadora; el carro no reaparece dentro de ella ni de una roca; y el fallo de un jugador ya no para
+  las entregas de los demás. Puerta completa con 2.266 pruebas. Parte jugada en PC con teclado; faltan dedo, mando y dos jugadores. En revisión.
 
 ## A medias
 
@@ -104,11 +107,12 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
 - **Parados al volver tú y retomados a tu petición (22 de diciembre, 19:52).** Cada uno en su carpeta `.worktrees/n-<tarea>`; entra en
   la rama cuando pasa su puerta completa, y después se revisa. Faltan:
   - Pantallas del teléfono y menú `More` (R001-T119): dos commits (botón del carro y chat) y el resto sin commit.
-  - Fallos raros del viaje (R001-T121): sin commit.
-  - Mutaciones dentro del juego (R002-T021, `n-mutsrc`): sin commit.
   - Balance final (R001-T089): recién empezado, sin commit.
 - **Mutaciones** (R002-T021): el generador ya hace `Golden`, `Crystal` y `Shadow` de las cuatro bestias del Meadow, y las
-  láminas están enviadas para que las juzgues. En el juego una mutada se sigue viendo como la bestia de bloques.
+  láminas están enviadas para que las juzgues. En el juego, una mutada ya se ve como su criatura, entera del color de la mutación
+  (la Thundernap sigue en bloques: su modelo no está subido). Con tu aprobación se cambian por los modelos de las láminas, sin tocar código.
+  Vistas en Studio las doce, sin subir nada. **Míralo:** la cresta de la Snoozer dorada es naranja en la lámina y sale roja en el juego.
+  Puerta completa con 2.269 pruebas; en revisión.
 
 ## Lo que decidí por ti
 

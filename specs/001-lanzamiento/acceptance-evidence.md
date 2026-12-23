@@ -741,14 +741,14 @@ Cada uno con su prueba, vista fallar antes, y su commit `fix(001): … (R001-T07
   R001-T116
 - **aplazado** · R001-T066 · la embestida solo se nota en la barra → R001-T117
 - **aplazado** · R001-T105 · morir en el barro deja lento hasta 0,2 s tras reaparecer; saltar un charco
-  frena igual → R001-T121
+  frena igual → R001-T097 (no cabía en R001-T121)
 - **aplazado** · R001-T067, R001-T065 · «Someone else caught it!» si la `Legendary` se esfuma en plena
   captura; sin prueba de una `Legendary` suelta al llegar la siguiente; el rechazo nombra el bioma de
-  la bestia más cercana → R001-T121
+  la bestia más cercana → el rechazo, R001-T116; lo demás, R001-T097
 - **aplazado** · R001-T066 · una bestia suelta encajonada gira 10 s; con las seis caídas tapadas cruza
-  rocas; falta la prueba del `return from` del escape → R001-T121
+  rocas; falta la prueba del `return from` del escape → R001-T097
 - **aplazado** · R001-T064 · si el servidor no contesta a una acción del carro, sus tres botones se
-  quedan bloqueados → R001-T121
+  quedan bloqueados → R001-T116
 - **aplazado** · R001-T107 · `BalanceSim.nextTrip` ignora `count`: los renacimientos tardíos salen
   optimistas → R001-T089
 - **aplazado** · R001-T069 · los árboles de un bioma se destapan hasta 0,5 s al cargarlo; la prueba

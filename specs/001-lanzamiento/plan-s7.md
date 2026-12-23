@@ -1874,4 +1874,5 @@ sprint 5.
 | Sin efecto a la vista: falta en `Seats.spec` una bestia `Large` despierta en su asiento; quitar la escala de `standingBox` pasaría las pruebas (revisión de R001-T113) | R001-T111 |
 | En PC a 1920×1080, la frase del tutorial y los textos de la ventana de `Second Chance` se ven pequeños (capturas de R001-T108) | R001-T116 |
 | Llevando una bestia, la barra de sueño tapa parte de la flecha; con seis bestias en un teléfono, la ventana de `Second Chance` tapa barras (R001-T108) | R001-T116 |
-
+| Si el servidor no contesta a una acción del carro, sus tres botones se quedan bloqueados; el rechazo de captura nombra el bioma de la bestia más cercana (aplazados que R001-T121 no tenía en su ficha) | R001-T116 |
+| Barro: lento hasta 0,2 s tras reaparecer, y saltar un charco frena igual; `Legendary` suelta al llegar la siguiente, sin prueba; bestia encajonada que gira 10 s o cruza rocas con las seis caídas tapadas; prueba del `return from` (aplazados que R001-T121 no tenía en su ficha) | R001-T097 |
