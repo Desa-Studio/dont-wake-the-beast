@@ -173,13 +173,16 @@ end
 -- Leaves what `session` carries, loose, where its player is or where its escape window opened, and
 -- ends that trip as lost. The player cannot catch it again. An awake beast runs, unless the player
 -- left; from a broken cart it counts as an escape. With a character `replaced`, the player is where
--- they were last seen: the new one is already somewhere else.
+-- they were last seen: the new one is already somewhere else. A cart that throws does not keep the
+-- cargo in it: its failure goes on once all of it is let go.
 local function dropAll(session: Session, cause: "broken" | "died" | "replaced" | "left")
 	local awake: { [string]: boolean } = {}
 	for _, beastId in Meters.ids(session) do
 		awake[beastId] = cause ~= "left" and Meters.isAwake(session, beastId)
 	end
-	Cage.forget(session)
+	local cageFailure = Failure.of(function()
+		Cage.forget(session)
+	end)
 	local place, dropped = Escape.placeOf(session), false
 	if cause == "replaced" then
 		place = place or Release.lastSeen(session)
@@ -196,20 +199,28 @@ local function dropAll(session: Session, cause: "broken" | "died" | "replaced" |
 	if dropped then
 		endIfEmpty(session, "lost")
 	end
+	if cageFailure then
+		error(cageFailure, 0)
+	end
 end
 
 -- The player of `session` died, or has a new character without having died: their Calm and their
 -- capture end without spending, and their cargo stays where they fell; an awake beast of their cart
--- runs (spec, «Bestias sueltas»).
+-- runs (spec, «Bestias sueltas»). A Calm that throws does not keep the cargo in their arms.
 local function died(session: Session, isReplaced: boolean)
-	Calm.drop(session)
+	local calmFailure = Failure.of(function()
+		Calm.drop(session)
+	end)
 	Capture.forget(session)
 	dropAll(session, if isReplaced then "replaced" else "died")
+	if calmFailure then
+		error(calmFailure, 0)
+	end
 end
 
 -- The player of `session` leaves, and what they carry stays behind. The check loop lets go of them
--- first, and everything about them is forgotten even if a step throws: a cargo that could not be let
--- go leaves the world. The first failure then goes on to the trove, which counts it.
+-- first, and everything about them is forgotten even if a step throws. The first failure then goes
+-- on to the trove, which counts it.
 local function left(session: Session)
 	sessions[session], failing[session] = nil, nil
 	local calmFailure = Failure.of(function()
@@ -218,7 +229,6 @@ local function left(session: Session)
 	local dropFailure = Failure.of(function()
 		dropAll(session, "left")
 	end)
-	Release.vanish(Meters.clear(session))
 	Escape.ended(session)
 	Delivery.forget(session)
 	Meters.forget(session)

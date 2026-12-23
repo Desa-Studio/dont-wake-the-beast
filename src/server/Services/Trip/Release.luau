@@ -102,14 +102,16 @@ function Release.letGo(session: Session, beastId: string, awake: boolean, place:
 	return result == true
 end
 
--- Takes `beastIds`, which nobody carries any more, out of the world. One that throws does not stop
--- the others.
+-- Takes `beastIds`, which nobody carries any more, out of the world, even one that got as far as
+-- being loose. One that throws does not stop the others.
 function Release.vanish(beastIds: { string })
 	for _, beastId in beastIds do
-		local ok, failure = pcall(ctx.Beasts.apply, beastId, "Cancelled" :: "Cancelled")
-		if not ok then
+		local ok, result = pcall(function(): boolean
+			return ctx.Beasts.apply(beastId, "Cancelled") or ctx.Beasts.apply(beastId, "Expired")
+		end)
+		if not (ok and result) then
 			Log.count(SCOPE, "vanish_failed")
-			Log.warn(SCOPE, `{beastId} did not leave the world: {tostring(failure)}`)
+			Log.warn(SCOPE, `{beastId} did not leave the world: {tostring(result)}`)
 		end
 	end
 end

@@ -58,11 +58,11 @@ describe("The check loop of Trip", function()
 		local stays, session = ServerHarness.enter(h, B, SPAWN)
 		local beastId = PenSteps.carry(h, gone, goneSession)
 		-- They throw from now on, not only while the player leaves.
-		local release, positionOf = h.ctx.Beasts.release, h.ctx.Movement.positionOf
+		local setCageDamage, positionOf = h.ctx.Carts.setCageDamage, h.ctx.Movement.positionOf
 		local looks = 0
-		jest.spyOn(h.ctx.Beasts, "release").mockImplementation(function(id, at, lostBy, flight)
-			assert(lostBy ~= A, "a cleanup that breaks")
-			return release(id, at, lostBy, flight)
+		jest.spyOn(h.ctx.Carts, "setCageDamage").mockImplementation(function(of: Session, lost)
+			assert(of ~= goneSession, "a cleanup that breaks")
+			setCageDamage(of, lost)
 		end)
 		h.players:leave(gone)
 		jest.spyOn(h.ctx.Movement, "positionOf").mockImplementation(function(of: Session)
@@ -71,8 +71,8 @@ describe("The check loop of Trip", function()
 			return positionOf(of)
 		end)
 
-		expect(Log.counter("Trip", "let_go_failed")).toBe(1)
-		expect(EscapeSteps.stateOf(h, beastId)).toBe("Gone")
+		expect(Log.counter("PlayerSession", "cleanup_failed")).toBe(1)
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
 		expectTripsGoOn(stays, session)
 		expect(looks).toBe(0)
 	end)
@@ -116,17 +116,49 @@ describe("A cargo that throws as it is let go", function()
 		expect(h.ctx.Trip.countOf(session)).toBe(0)
 	end)
 
-	it("carries nothing off with who leaves when nothing of the cart can be let go", function()
+	it("takes out of the world a beast that threw once it was loose", function()
+		local player, session = CartSteps.enter(h, A, { rebirths = 0 })
+		local beastId = CartSteps.capture(h, session)
+		local release = h.ctx.Beasts.release
+		jest.spyOn(h.ctx.Beasts, "release").mockImplementation(function(id, at, lostBy, flight)
+			release(id, at, lostBy, flight)
+			error("a beast that breaks")
+		end)
+
+		ServerHarness.die(h, player)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Gone")
+	end)
+end)
+
+describe("A death with a step that throws before the cargo goes", function()
+	it("leaves it loose though the cage throws", function()
 		local player, session = CartSteps.enter(h, A)
 		local first, second = CartSteps.capture(h, session), CartSteps.capture(h, session)
 		jest.spyOn(h.ctx.Carts, "setCageDamage").mockImplementation(throws)
 
-		h.players:leave(player)
+		pcall(ServerHarness.die, h, player)
 
 		expect({ EscapeSteps.stateOf(h, first), EscapeSteps.stateOf(h, second) }).toEqual({
-			"Gone",
-			"Gone",
+			"Loose",
+			"Loose",
 		})
+	end)
+
+	it("leaves it loose though the Calm they were giving throws", function()
+		local player, session = CartSteps.enter(h, A, { rebirths = 0 })
+		local beastId = CartSteps.capture(h, session)
+		ServerHarness.run(h, 10)
+		assert(ServerHarness.act(h, session, "CalmStart", {}).ok, "expected a Calm")
+		local set = h.ctx.PlayerStateSync.set
+		jest.spyOn(h.ctx.PlayerStateSync, "set").mockImplementation(function(of, key, value)
+			assert(key ~= "calm", "a Calm that breaks")
+			set(of, key, value)
+		end)
+
+		pcall(ServerHarness.die, h, player)
+
+		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
 	end)
 end)
 

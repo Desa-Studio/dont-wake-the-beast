@@ -133,9 +133,15 @@ describe("A cleanup of Trip that throws", function()
 		local gone, goneSession = ServerHarness.enter(h, A, SPAWN)
 		local stays, session = ServerHarness.enter(h, B, SPAWN)
 		PenSteps.carry(h, gone, goneSession)
-		local release = jest.spyOn(h.ctx.Beasts, "release").mockImplementation(throws)
+		local setCageDamage = h.ctx.Carts.setCageDamage
+		jest.spyOn(h.ctx.Carts, "setCageDamage").mockImplementation(function(of: Session, lost)
+			if of == goneSession then
+				throws()
+			end
+			setCageDamage(of, lost)
+		end)
 		h.players:leave(gone)
-		release.mockRestore()
+		expect(Log.counter("PlayerSession", "cleanup_failed")).toBe(1)
 
 		ServerHarness.step(h, 1)
 		PenSteps.carryHome(h, stays, session)
