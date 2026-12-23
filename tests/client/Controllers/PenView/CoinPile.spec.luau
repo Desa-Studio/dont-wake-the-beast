@@ -46,6 +46,35 @@ local function heights(value: number): { number }
 	return found
 end
 
+-- How many coins of `pile` are not where or as big as `before` says.
+local function touched(pile: CoinPile.Pile, before: { Vector3 }): number
+	local count = 0
+	for at, coin in pile.coins do
+		count += if coin.Size == before[at] then 0 else 1
+	end
+	return count
+end
+
+describe("CoinPile as its coins accrue", function()
+	it("puts its coins again only once the heap is a hundredth bigger", function()
+		local pile = CoinPile.new("Pile", CFrame.new(), ReplicatedStorage)
+		CoinPile.set(pile, 10000)
+		CoinPile.step(pile, FAR, true)
+		local before = {}
+		for at, coin in pile.coins do
+			before[at] = coin.Size
+		end
+
+		CoinPile.set(pile, 10050)
+		expect(pile.label.Text).toBe("10,050")
+		expect(touched(pile, before)).toBe(0)
+
+		CoinPile.set(pile, 12000)
+		expect(touched(pile, before)).toBe(#pile.coins)
+		CoinPile.release(pile)
+	end)
+end)
+
 describe("CoinPile", function()
 	it("puts no two coins in the same plane", function()
 		for _, value in { 200, 10000, 2000000 } do

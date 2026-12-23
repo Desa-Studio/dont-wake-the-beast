@@ -2123,11 +2123,12 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T090. Precisa D99 y D1
   10 s. Ya no hace falta la regla de D99 de acabar antes el tramo que llevaban.
 - **Regla:** a más de 30 studs de la cámara, una criatura se anima un fotograma sí y otro no, la mitad en cada uno. La que cambia
   de sitio se mueve siempre en ese mismo fotograma, así que sus piezas no se separan.
+- **Regla:** entre 30 y 60 studs, un corral avanza uno de cada tres fotogramas, no uno de cada dos (D99): 0,13 studs por paso.
 - **Regla:** las posturas se calculan una vez por criatura y clip, en pasos de 1/60 s, y las comparten todas las de esa especie.
 - **Regla:** cuando hay más criaturas que el tope (40, o 12 en `Low`), se animan primero las que andan y luego las más cercanas.
 - **Motivo:** una bestia quieta sin animar apenas se nota; una que se desliza con las patas quietas, sí.
 - **Regla:** la moneda de arriba de una pila a más de 60 studs no gira.
 - **Lo que cuesta al jugador:** en un corral con huecos, las bestias no están juntas al principio. No se nota: pasean por todo el
   corral.
-- **Coste si es un error:** `EveryFrameStuds` en `Config/CreatureView`, un número; el orden, `goingFirst` en `CreatureLevels`; los
-  huecos, `PenSpotRules` y su llamada en `PenShow`. Ningún dato guardado.
+- **Coste si es un error:** `EveryFrameStuds` en `Config/CreatureView`, un número; el orden, `goingFirst` en `CreatureLevels`; el ritmo
+  del corral, `NearSeconds` en `Config/PenWalk`; los huecos, `PenSpotRules` y su llamada en `PenShow`. Ningún dato guardado.

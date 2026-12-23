@@ -167,10 +167,10 @@ describe("Herd pace", function()
 		expect(framesMoved(20)).toBe(60)
 	end)
 
-	it("moves a pen some way off every other frame", function()
+	it("moves a pen some way off every third frame", function()
 		local moved = framesMoved(45)
-		expect(moved).toBeGreaterThanOrEqual(29)
-		expect(moved).toBeLessThanOrEqual(31)
+		expect(moved).toBeGreaterThanOrEqual(19)
+		expect(moved).toBeLessThanOrEqual(21)
 	end)
 end)
 

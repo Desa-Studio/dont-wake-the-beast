@@ -265,9 +265,13 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 			drawing.blendLeft -= seconds
 			drawing.rested = true
 		elseif place <= moving then
+			-- One that is near, new or on another clip, as others may be at once, takes its turn again.
+			local anew = drawing.distance <= CreatureView.EveryFrameStuds
+				or drawing.placed == nil
+				or drawing.shownClip ~= drawing.clip
+			drawing.rested = anew and not drawing.odd
 			animate(drawing, seconds)
 			drawing.placed, drawing.placedNear = drawing.pivot, true
-			drawing.rested = drawing.distance <= CreatureView.EveryFrameStuds and not drawing.odd
 		else
 			follow(drawing)
 			-- It stops where it is, but no bubble stays on the snout of one that does not breathe.
