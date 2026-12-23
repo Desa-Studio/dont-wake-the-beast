@@ -72,12 +72,12 @@ pegado a un muro.
 llevan menos obstáculos para que un viaje recto por el centro (x de −60 a 60) cruce más o menos los mismos.
 `tests/balance/Crossings.spec.luau` lo mide con 400 semillas y admite un 20 % de diferencia.
 
-| Obstáculo | Antes, en 368 | Ahora, en 200 | Cruces por viaje que se conservan |
-|---|---|---|---|
-| Barro de Swamp | 16 | 7 | 1,37 |
-| Barro de Canyon | 8 | 4 | 0,68 |
-| Rocas de Canyon | 24 | 10 | 0,61 |
-| Bestias salvajes de Canyon | 4, con recorrido de 80 en 10 s | 2, con recorrido de 70 en 8,75 s | 1,18 |
+| Obstáculo | Antes, en 368 | Ahora, en 200 | Cruces antes | Cruces ahora |
+|---|---|---|---|---|
+| Barro de Swamp | 16 | 7 | 1,37 | 1,40 |
+| Barro de Canyon | 8 | 4 | 0,68 | 0,78 |
+| Rocas de Canyon | 24 | 10 | 0,61 | 0,60 |
+| Bestias salvajes de Canyon | 4, con recorrido de 80 en 10 s | 2, con recorrido de 70 en 8,75 s | 1,18 | 1,01 |
 
 Ninguna bestia duerme ni patrulla a menos de 24 studs de un muro (`EdgeMargin`): ahí van las piezas
 grandes del mapa.

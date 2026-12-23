@@ -60,8 +60,8 @@ end
 -- How far its head reaches past the end of the patrol of a wild beast, in studs.
 local HEAD_REACH = 4.9
 
--- A seed that drew a rock where the head of a wild beast turns, when its ground was 8 studs deep.
-local TIGHT_SEED = 787
+-- A seed that draws a rock where the head of a wild beast turns, if its ground is 8 studs deep.
+local TIGHT_SEED = 255
 
 -- The ground the wild beast of the patrol around `center` runs over, 4 studs wide.
 local function lane(center: Point): Zone

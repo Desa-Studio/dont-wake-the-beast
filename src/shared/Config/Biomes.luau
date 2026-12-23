@@ -127,9 +127,10 @@ local Biomes: { [string]: BiomeConfig } = {
 			Depth = 14,
 		}),
 	}),
-	-- Starting values (decisions D78 and D80): the bands and the potholes of Swamp, about half its mud, rocks
-	-- that leave the way open (each at most 12 of the 200 studs across) and wild beasts at 16 studs
-	-- per second, the pace of a new player.
+	-- Starting values (decisions D78 and D80): the bands and the potholes of Swamp, about half its
+	-- mud, rocks that leave the way open (each at most 12 of the 200 studs across) and wild beasts at
+	-- 16 studs per second, the pace of a new player. How many there are of each comes from decision
+	-- D10 of spec 003.
 	Canyon = table.freeze({
 		Length = 400,
 		Color = Color3.fromRGB(214, 150, 98),
