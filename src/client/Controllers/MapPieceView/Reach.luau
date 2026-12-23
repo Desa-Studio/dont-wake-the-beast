@@ -26,11 +26,23 @@ local cursor = 0
 local isLow = false
 
 -- Follows from now on `model`, `size` studs from corner to corner with its middle `at`, that stands in
--- `home` already.
-function Reach.keep(model: Model, home: Instance, at: Vector3, size: number)
+-- `home` already. One that nobody at `place` could make out leaves the world at once: when the game
+-- starts, the whole map is made and little of it shows.
+function Reach.keep(model: Model, home: Instance, at: Vector3, size: number, place: Vector3?)
+	local shown = place == nil
+		or ReachRules.isSeen(
+			{ x = place.X, z = place.Z },
+			{ x = at.X, z = at.Z },
+			size,
+			false,
+			isLow
+		)
+	if not shown then
+		model.Parent = nil
+	end
 	table.insert(
 		entries,
-		{ model = model, home = home, x = at.X, z = at.Z, size = size, shown = true }
+		{ model = model, home = home, x = at.X, z = at.Z, size = size, shown = shown }
 	)
 end
 

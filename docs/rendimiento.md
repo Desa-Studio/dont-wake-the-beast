@@ -62,3 +62,19 @@ parcela, la plaza y `Meadow`, la media del fotograma quedó entre 14 y 20 ms en 
 entre 13 y 19 en 1920x1080, con el p95 casi siempre bajo 25 ms y picos sueltos de hasta 282 ms sin causa
 buscada. No se comparó con el sprint 5 en las mismas condiciones. Se anotaron mientras se jugaba y no se guardó
 el registro: no se pueden repasar. Las que cuentan salen de R001-T090.
+
+### Spec 003: el mapa vóxel de cinco etapas
+
+Medido el 2026-12-23 en Studio (PC, un jugador, ventana de 1436 × 821) con `Stats.SceneTriangleCount` y
+`Stats.SceneDrawcallCount`. No es el teléfono: solo sirve para comparar.
+
+| | Triángulos a la vista | Llamadas de dibujo |
+|---|---|---|
+| Al aparecer, con todo el mapa dibujado | 640.457 | 167 |
+| Al aparecer, con `ReachRules` | 229.503 | 54 |
+| Entrando en Meadow, su punto más caro | 268.873 | 67 |
+| Swamp, Canyon y Frost, en dos puntos de cada una | de 130.827 a 215.915 | de 53 a 67 |
+| Volcano, en dos puntos | 101.821 y 50.841 | 59 y 43 |
+
+Se midió con un alcance de 12 veces el tamaño de cada pieza; después subió a 15 para que no faltaran los
+cactus de los muros de Canyon.

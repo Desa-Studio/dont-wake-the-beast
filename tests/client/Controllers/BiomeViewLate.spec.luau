@@ -200,3 +200,33 @@ describe("BiomeView over a beast that lay down first", function()
 		expect(plant.LocalTransparencyModifier).toBe(1)
 	end)
 end)
+
+describe("BiomeView and how far the player sees", function()
+	it(
+		"takes the field out of the world from far, brings it back and destroys it with its biome",
+		function()
+			local model = biome("Canyon")
+			build(model)
+			local all = #fieldOf("Canyon")
+			local plant = fieldOf("Canyon")[1]
+			expect(all > 0).toBe(true)
+
+			harness.ownPosition = Vector3.new(0, 3, 0)
+			frames(100)
+			expect(#fieldOf("Canyon")).toBe(0)
+			expect(plant.Parent).never.toBeNil()
+
+			harness.ownPosition = Vector3.new(0, 3, model:GetPivot().Position.Z)
+			frames(100)
+			expect(#fieldOf("Canyon") > 0).toBe(true)
+
+			harness.ownPosition = Vector3.new(0, 3, 0)
+			frames(100)
+			model:Destroy()
+			task.wait()
+			frames(100)
+			-- Destroyed, not just out of the world: a part that is kept still has its model.
+			expect(plant.Parent).toBeNil()
+		end
+	)
+end)

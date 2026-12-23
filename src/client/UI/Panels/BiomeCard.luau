@@ -1,6 +1,6 @@
 --!strict
--- BiomeCard: one card of the biomes panel: a view of the biome as it is in the game (or, without one,
--- rays turning behind its icon), its name, its obstacles and, while it is closed, how much of its price the player has and
+-- BiomeCard: one card of the biomes panel: a view of the biome as it is in the game, over its icon with
+-- rays turning behind (which show while the view does not), its name, its obstacles and, while it is closed, how much of its price the player has and
 -- the button that unlocks it, which says how many coins are missing while there are not enough. A
 -- padlock or a check over the picture says which.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -77,11 +77,12 @@ local function buildPortrait(picture: Frame, image: string)
 	portrait.Image = image
 	portrait.ScaleType = Enum.ScaleType.Crop
 	portrait.Size = UDim2.fromScale(1, 1)
+	portrait.ZIndex = Layers.Z.Line
 	Layers.corner(portrait, SIZES.Bar.Corner)
 	portrait.Parent = picture
 end
 
--- Rays and, over them, the icon of `biome`, for one without a view.
+-- Rays and, over them, the icon of `biome`.
 local function buildEmblem(picture: Frame, biome: string, trove: Packages.Trove)
 	Layers.studs(picture, true)
 	buildRays(picture, trove)
@@ -115,11 +116,10 @@ local function buildPicture(card: Frame, biome: string, trove: Packages.Trove): 
 	Layers.corner(picture, SIZES.Bar.Corner)
 	Layers.paint(picture, CARD.Scenes[biome] or COLORS.IconTile)
 	Layers.stroke(picture, COLORS.StrokeDark, SIZES.Slot.Stroke)
+	buildEmblem(picture, biome, trove)
 	local portrait = CARD.Portraits[biome]
 	if portrait then
 		buildPortrait(picture, portrait)
-	else
-		buildEmblem(picture, biome, trove)
 	end
 	Layers.line(picture, SIZES.Slot.Inset / 2, COLORS.White, SIZES.Bevel.Fade)
 

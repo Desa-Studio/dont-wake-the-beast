@@ -76,6 +76,8 @@ local function showCart(index: number, stand: CFrame, root: Folder)
 		model.Name = `Cart{index}`
 		buildLabel(cart.Rebirth, stand, model)
 		model.Parent = root
+		-- It comes and goes with its stand, or it would float without it.
+		ctx.MapPieceView.keep(model, root, STAND)
 	end
 end
 

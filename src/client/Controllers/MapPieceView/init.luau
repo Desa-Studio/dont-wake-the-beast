@@ -147,18 +147,20 @@ function MapPieceView.start()
 	end
 end
 
--- Leaves in the world `model`, a piece that stands in `home` from now on, only while the player can make
--- it out.
-function MapPieceView.keep(model: Model, home: Instance)
-	local piece = ctx.deps.mapPieces and ctx.deps.mapPieces[model.Name]
-	if piece then
-		local isBody = piece.MeshId ~= ""
-		local size = if isBody then piece.Size else piece.GlowSize
-		-- A side of a stage starts at its gate and is 400 studs long: its middle is what counts.
-		local middle = (if isBody then piece.Offset else piece.GlowOffset) * model:GetScale()
-		local at = model:GetPivot():PointToWorldSpace(middle)
-		Reach.keep(model, home, at, size.Magnitude * model:GetScale())
+-- Leaves in the world `model`, which stands in `home` from now on, only while the player can make it out.
+-- It is a piece, or something else that shows as far as the piece `like`.
+function MapPieceView.keep(model: Model, home: Instance, like: string?)
+	local pieces, ownPosition = ctx.deps.mapPieces, ctx.deps.ownPosition
+	local piece = pieces and pieces[like or model.Name]
+	if piece == nil then
+		return
 	end
+	local isBody, scale = piece.MeshId ~= "", model:GetScale()
+	local size = if isBody then piece.Size else piece.GlowSize
+	-- A side of a stage starts at its gate and is 400 studs long: its middle is what counts.
+	local middle = (if isBody then piece.Offset else piece.GlowOffset) * scale
+	local at = model:GetPivot():PointToWorldSpace(middle)
+	Reach.keep(model, home, at, size.Magnitude * scale, if ownPosition then ownPosition() else nil)
 end
 
 -- With "Low", the pieces show from nearer.

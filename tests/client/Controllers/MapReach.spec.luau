@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
 local afterEach = JestGlobals.afterEach
@@ -16,6 +17,7 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
 
 local function frames(count: number)
 	for _ = 1, count do
@@ -28,7 +30,7 @@ beforeEach(function()
 	harness = ClientHarness.new()
 	harness.mapPieces = MapPieces
 	harness.ownPosition = Vector3.new(0, 3, 0)
-	ClientHarness.boot(harness)
+	ctx = ClientHarness.boot(harness)
 	task.wait()
 	frames(400)
 end)
@@ -36,6 +38,16 @@ end)
 afterEach(function()
 	ClientHarness.destroy(harness)
 end)
+
+-- Where the player is after a while at `place`.
+local function goTo(place: Vector3)
+	harness.ownPosition = place
+	frames(400)
+end
+
+local function inside(stage: string, deep: number): Vector3
+	return Vector3.new(0, 3, -(WorldLayout.biome(stage).start + deep))
+end
 
 local function isThere(name: string): boolean
 	return (harness.viewRoot:FindFirstChild("LandmarkViews") :: Folder):FindFirstChild(name) ~= nil
@@ -50,15 +62,52 @@ describe("MapPieceView reach", function()
 	end)
 
 	it("brings the pieces back as the player goes on, and takes the ones behind", function()
-		harness.ownPosition = Vector3.new(0, 3, -(WorldLayout.biome("Volcano").start + 50))
-		frames(400)
+		goTo(inside("Volcano", 50))
 		expect(isThere("Salamander")).toBe(true)
 		expect(isThere("PolarBear")).toBe(true)
 		expect(isThere("Tortoise")).toBe(false)
 
-		harness.ownPosition = Vector3.new(0, 3, 0)
-		frames(400)
+		goTo(Vector3.new(0, 3, 0))
 		expect(isThere("Tortoise")).toBe(true)
 		expect(isThere("Salamander")).toBe(false)
 	end)
+end)
+
+describe("MapPieceView reach and what goes with a piece", function()
+	it("never leaves a cart on show floating without its stand", function()
+		local together = { [true] = 0, [false] = 0 }
+		for _, place in
+			{
+				Vector3.new(120, 3, -20),
+				Vector3.new(-161, 3, 25),
+				inside("Meadow", 340),
+				inside("Swamp", 50),
+			}
+		do
+			goTo(place)
+			local views = harness.viewRoot:FindFirstChild("LandmarkViews") :: Folder
+			local stands, carts = 0, 0
+			for _, view in views:GetChildren() do
+				stands += if view.Name == "CartStand" then 1 else 0
+				carts += if string.match(view.Name, "^Cart%d$") then 1 else 0
+			end
+			expect({ place, carts }).toEqual({ place, stands })
+			together[carts > 0] += 1
+		end
+		expect(together[true] > 0 and together[false] > 0).toBe(true)
+	end)
+
+	it(
+		"gives a giant back its height when it goes out of sight halfway through a breath",
+		function()
+			local tall = MapPieces.Bull.Size.Y
+			goTo(inside("Meadow", 200))
+			goTo(inside("Volcano", 50))
+			goTo(inside("Meadow", 200))
+			local views = harness.viewRoot:FindFirstChild("LandmarkViews") :: Folder
+			local body = (views:FindFirstChild("Bull") :: Model):FindFirstChild("Body") :: BasePart
+			ctx.SceneryView.setDetail("Low")
+			expect(body.Size.Y).toBeCloseTo(tall, 2)
+		end
+	)
 end)
