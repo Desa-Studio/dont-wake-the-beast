@@ -30,7 +30,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T002 · Prueba P1: tacos sobre una pieza y sobre el suelo
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T001
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T001
 - **Aprobación:** required. Subir a Roblox espera el permiso del usuario para esa subida. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `specs/003-mapa-voxel/trials/P1-tacos/`
 - **Aceptación:**

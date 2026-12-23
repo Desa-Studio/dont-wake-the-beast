@@ -86,20 +86,20 @@ textura de taco se multiplica por el color de los vértices; faltan las cinco pr
   1 stud. Une las caras del mismo color y plano, reparte UV por coordenadas del mundo entre 8
   (la textura propia lleva 8 × 8 tacos) y exporta un `.glb` como `creatures/gen/bpy_export.py`:
   girado media vuelta y con los colores sin gamma. Imprime los triángulos de cada pieza.
-- [ ] **Paso 2:** con la skill `rbx-import-asset`, subir el `.glb` al laboratorio «DWTB Creature Lab»
+- [x] **Paso 2:** con la skill `rbx-import-asset`, subir el `.glb` al laboratorio «DWTB Creature Lab»
   (`creator.groupId` 592844336).
-- [ ] **Paso 3:** en el laboratorio, capturas a 12 y a 60 studs del roble girado 0° y 90° sobre un bloque
+- [x] **Paso 3:** en el laboratorio, capturas a 12 y a 60 studs del roble girado 0° y 90° sobre un bloque
   de suelo de 40 × 40, con las dos formas de poner tacos al suelo: `Texture` en la cara de arriba con
   `StudsPerTileU = StudsPerTileV = 8`, y `MaterialVariant` con `StudsPerTile = 8`.
-- [ ] **Paso 4:** 120 copias del roble en cuatro grupos, entre 20 y 200 studs. Medir llamadas de
+- [x] **Paso 4:** 120 copias del roble en cuatro grupos, entre 20 y 200 studs. Medir llamadas de
   dibujo, triángulos y tiempo de fotograma con la skill `rbx-scene-analysis`.
-- [ ] **Paso 5:** escribir `P1-tacos.md`, con captura y cifra en cada respuesta:
+- [x] **Paso 5:** escribir `P1-tacos.md`, con captura y cifra en cada respuesta:
   1. ¿Los tacos se repiten bien con UV mayores que 1, sin estirarse?
   2. ¿Se alinean con los del suelo, también con la pieza girada?
   3. ¿Qué forma de suelo conserva el color del bloque y se ve igual que la pieza?
   4. ¿El tejado cambia de color con `SurfaceAppearance.Color` y conserva sus tacos?
   5. ¿El roble cabe en 4.000 triángulos y las 120 copias comparten llamadas de dibujo?
-- [ ] **Paso 6: commit.** Si la 1, la 2 o la 5 es «no», se para y se le cuenta al usuario con las
+- [x] **Paso 6: commit.** Si la 1, la 2 o la 5 es «no», se para y se le cuenta al usuario con las
   capturas. Un «no» en la 3 o en la 4 solo cambia R003-T013 o R003-T015.
 
 ### R003-T003 · Base ancha y etapas estrechas
@@ -408,7 +408,7 @@ del muro del final. El muro invisible no se mueve.
 ## Linear
 
 Hitos `003·S1` a `003·S6` del proyecto «Don't Wake the Beast», subidos el 2026-12-22. Issues sin asignar,
-con sus dependencias como bloqueos. Hecha: T001. En curso: T002. El resto, en Backlog.
+con sus dependencias como bloqueos. Hechas: T001 y T002. El resto, en Backlog o en curso.
 
 | Tarea | Issue | Tarea | Issue | Tarea | Issue |
 |---|---|---|---|---|---|
