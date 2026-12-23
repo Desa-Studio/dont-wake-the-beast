@@ -272,8 +272,8 @@ function Windows.open(target: WindowTarget)
 	end
 end
 
--- Gives the focus a window held back to where it was before the window opened, or lets go of
--- it when that piece is gone or hidden.
+-- Gives the focus a window held back to where it was before the window opened, or lets go of it when that
+-- piece is gone or hidden, or when the player has moved on to a mouse or a finger.
 local function giveFocusBack(target: WindowTarget, state: WindowState)
 	local current = selection.get()
 	local returnTo = state.returnTo
@@ -287,7 +287,8 @@ local function giveFocusBack(target: WindowTarget, state: WindowState)
 	if current and not current:IsDescendantOf(target.instance) then
 		return
 	end
-	selection.set(if returnTo and Windows.isShown(returnTo) then returnTo else nil)
+	local goesBack = returnTo ~= nil and selection.usesGamepad() and Windows.isShown(returnTo)
+	selection.set(if goesBack then returnTo else nil)
 end
 
 -- Hides a window once it has shrunk away, puts its buttons back to rest and gives back the

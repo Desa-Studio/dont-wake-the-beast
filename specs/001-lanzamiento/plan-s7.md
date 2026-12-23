@@ -276,7 +276,7 @@ R001-T065 esta noche. Aquí no se añade otro.
 | `Capture`, `Sprint`, `Calm` | `E`, `LeftShift`, `Q` | `ButtonX`, `ButtonL2`, `ButtonY` | Como hoy; las crea el servidor (D61) |
 | `SaveBeast` | `R` | `ButtonR1` | Pide el `Second Chance` que se ofrece (R001-T108, ya hecha, con su `KeyHint`); la crea el servidor |
 | `Back` | `X` | `ButtonB` | Cierra el panel abierto o suelta el foco del menú (D121). Solo existe con uno de los dos |
-| `Menu` | `BackSlash` (D121) | `DPadUp` | Enfoca el primer botón de `PanelButtons`; otra vez, lo suelta. Solo sin panel abierto |
+| `Menu` | `BackSlash` (D121) | `DPadUp` | Enfoca el primer botón de `PanelButtons`; `BackSlash` otra vez, lo suelta (con mando, `ButtonB`). Solo sin panel abierto |
 | Paneles | `1` a `7` | — | `Pen`, `Upgrades`, `Rebirth`, `Biomes`, `Shop`, `Index`, `Settings`; la misma tecla cierra |
 
 `DPadUp` era de un atajo de `DevTools`: R001-T115 lo deja solo con teclado (`ButtonL3` es del atajo de la colección y no queda otro botón libre). Una tecla, una acción. Mientras el menú
@@ -1909,3 +1909,4 @@ sprint 5.
 | Color del suelo de las parcelas y recinto más grande para 30 bestias. Si el mapa nuevo pone rótulos en la entrega o la placa, quitar los de `UI/World/PlotLabels` (R001-T116) | R003, sesión del mapa |
 | En tableta, tres avisos seguidos con dos bestias rozan el pelo del personaje; según la cámara, la flecha aún puede quedar tras las barras (R001-T116) | R001-T097 |
 | Con dedo, mando y red lenta: aviso del primer carro, `No room left!`, `Close the chat…`, punto rojo de `Index` y botones del carro a los 8 s (R001-T116) | R001-T097 |
+| Con red lenta y pérdida de paquetes: `Calm` con bestia, pasar de mando a teclado, y que `Sprint` no se quede puesto si se pierde su `Released` (`Controllers/Input/init.luau:108-112`; si pasa, cerrar la acción cuyo `GetState()` sea falso) (revisión de R001-T092) | R001-T097 |
