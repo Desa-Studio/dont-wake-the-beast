@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -174,7 +175,7 @@ describe("CollectionPanel reward", function()
 
 		expect(find("Reward").Visible).toBe(false)
 		expect(Probe.shows(screen.instance, Copy.Collection.LegendaryNote)).toBe(true)
-		expect(Probe.shows(screen.instance, "0/3")).toBe(true)
+		expect(Probe.shows(screen.instance, `0/{#Legendary.Species}`)).toBe(true)
 	end)
 end)
 
