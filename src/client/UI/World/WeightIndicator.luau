@@ -20,6 +20,7 @@ local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local HudLayout = require(script.Parent.Parent.Hud.HudLayout)
 local HudPieces = require(script.Parent.Parent.Hud.HudPieces)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
@@ -220,15 +221,15 @@ local function showAll(marks: Marks, shown: { Marked }, factor: number)
 	end
 end
 
--- Builds the screen: an empty frame in the HUD, `parent`, and the folder of the marks under
--- `deps.guiRoot`. Without a guiRoot, as in the test of a controller, it shows no mark.
-function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
-	local trove = Trove.new()
-	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	local folder: Folder = trove:Add(Instance.new("Folder"))
-	folder.Name = FOLDER_NAME
+-- No marks yet, with what makes them in `folder`; `trove` takes them out of the loop of Motion.
+local function newMarks(folder: Folder, trove: Packages.Trove): Marks
 	local all: { WeightMark.Mark } = {}
-	local marks: Marks = {
+	trove:Add(function()
+		for _, mark in all do
+			WeightMark.rest(mark)
+		end
+	end)
+	return {
 		all = all,
 		make = function(): WeightMark.Mark
 			local mark = WeightMark.new(folder, trove)
@@ -236,16 +237,21 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 			return mark
 		end,
 	}
-	trove:Add(function()
-		for _, mark in all do
-			WeightMark.rest(mark)
-		end
-	end)
+end
+
+-- Builds the screen: an empty frame in the HUD, `parent`, and the folder of the marks under
+-- `deps.guiRoot`. Without a guiRoot, as in the test of a controller, it shows no mark.
+function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	local folder: Folder = trove:Add(Instance.new("Folder"))
+	folder.Name = FOLDER_NAME
+	local marks = newMarks(folder, trove)
 	local sinceCheck = 0
 	local function refresh()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
 		local haul = if hasRoom(ctx) then haulOf(ctx) else nil
-		local marked = if haul then markedOf(ctx, haul, shownOf(all)) else {}
+		local marked = if haul then markedOf(ctx, haul, shownOf(marks.all)) else {}
 		showAll(marks, clearOf(ctx, marked, factor, parent), factor)
 	end
 	local frame = ctx.deps.frame
