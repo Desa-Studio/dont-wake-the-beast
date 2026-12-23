@@ -265,7 +265,7 @@
    "depends_on": [
     "R003-T001"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -300,7 +300,10 @@
    "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
    "route_id": null,
    "run_id": null,
-   "evidence": [],
+   "evidence": [
+    "commits d96b1b2, 6079821",
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
    "release_target": null
   },
   {
@@ -311,7 +314,7 @@
    "depends_on": [
     "R003-T003"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -341,7 +344,10 @@
    "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
    "route_id": null,
    "run_id": null,
-   "evidence": [],
+   "evidence": [
+    "commits 8da26db",
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
    "release_target": null
   },
   {
@@ -352,7 +358,7 @@
    "depends_on": [
     "R003-T003"
    ],
-   "status": "planned",
+   "status": "done",
    "profile": "standard",
    "model": "claude-opus-5-6",
    "effort": "high",
@@ -386,7 +392,10 @@
    "verification_artifact": "specs/003-mapa-voxel/acceptance-evidence.md",
    "route_id": null,
    "run_id": null,
-   "evidence": [],
+   "evidence": [
+    "commits fabbcdb, 8776010",
+    "specs/003-mapa-voxel/acceptance-evidence.md"
+   ],
    "release_target": null
   },
   {

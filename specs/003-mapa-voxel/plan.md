@@ -123,7 +123,7 @@ function WorldLayout.walls(thickness: number, biomes: BiomeTable?): { Zone }   -
 -- WorldLayout.biome(name).width pasa a StageWidth; gate() lo sigue
 ```
 
-- [ ] **Paso 1: pruebas que fallan.**
+- [x] **Paso 1: pruebas que fallan.**
 
 ```luau
 -- WorldLayout.spec
@@ -151,17 +151,17 @@ end)
 -- Map.spec: 8 partes "Wall"; la prueba de los bordes recorre los de WorldLayout.walls
 ```
 
-- [ ] **Paso 2:** `jest-roblox --testPathPattern tests/shared/Rules/WorldLayout` → fallan por `base` y
+- [x] **Paso 2:** `jest-roblox --testPathPattern tests/shared/Rules/WorldLayout` → fallan por `base` y
   `StageWidth` inexistentes.
-- [ ] **Paso 3: implementar.** `LooseRules.ground` añade `WorldLayout.outside()` a `rocks` **sin**
+- [x] **Paso 3: implementar.** `LooseRules.ground` añade `WorldLayout.outside()` a `rocks` **sin**
   ensancharlo: ensanchado, una bestia pegada al muro empezaría «dentro de una roca» y lo cruzaría.
   Por lo mismo, las zonas de `outside` empiezan 0,01 studs por fuera del borde: `inRectangle` cuenta los
   bordes como dentro.
   `Map.planWalls` construye `WorldLayout.walls(WALL_THICKNESS)`; la plaza y las franjas de la fila
   usan `WorldLayout.base().size.x`. `CartPlace.spec` pregunta a `isInside`.
-- [ ] **Paso 4:** `lune run tools/check` completo. Se adaptan las pruebas que citan 368 como ancho de
+- [x] **Paso 4:** `lune run tools/check` completo. Se adaptan las pruebas que citan 368 como ancho de
   etapa, sin tocar lo que comprueban.
-- [ ] **Paso 5: commit.** `feat(003): base ancha y etapas de 200 centradas (R003-T003)`
+- [x] **Paso 5: commit.** `feat(003): base ancha y etapas de 200 centradas (R003-T003)`
 
 ### R003-T004 · El decorado de hoy, en la forma nueva
 
@@ -179,7 +179,7 @@ function DecorRules.sides(biome: string, from: number, to: number): { Zone }
 function DecorRules.shoulders(biome: string, from: number, to: number): { Zone }
 ```
 
-- [ ] **Paso 1: pruebas que fallan.**
+- [x] **Paso 1: pruebas que fallan.**
 
 ```luau
 it("puts nothing of the border on ground a player walks", function()
@@ -200,10 +200,10 @@ end)
 -- BiomeView.spec, "marks the walls": además, los dos hombros cubiertos de punta a punta
 ```
 
-- [ ] **Paso 2:** verlas fallar.
-- [ ] **Paso 3: implementar.** En `Plan`, el suelo de fuera, los setos y cada `Border` recorren `sides`
+- [x] **Paso 2:** verlas fallar.
+- [x] **Paso 3: implementar.** En `Plan`, el suelo de fuera, los setos y cada `Border` recorren `sides`
   y `shoulders`.
-- [ ] **Paso 4:** `lune run tools/check` completo. **Paso 5: commit.**
+- [x] **Paso 4:** `lune run tools/check` completo. **Paso 5: commit.**
 
 ### R003-T005 · Los mismos obstáculos por viaje
 
@@ -220,7 +220,7 @@ end)
 | `Canyon.Wild.Count` | 4 | 2 |
 | `Canyon.Wild.Length` / `Seconds` | 80 / 10 | 70 / 8,75 (16 studs por segundo, como hoy) |
 
-- [ ] **Paso 1: prueba que falla.** Las cifras de hoy, calculadas sobre la franja de 368:
+- [x] **Paso 1: prueba que falla.** Las cifras de hoy, calculadas sobre la franja de 368:
 
 ```luau
 -- What a straight walk home met in the strips of 368 studs (decision D10).
@@ -233,22 +233,22 @@ end)
 it("keeps every hazard inside the stage", function() ... end)  -- 20 semillas, los tres biomas, |x| + ancho/2 <= 100
 ```
 
-- [ ] **Paso 2:** verla fallar por cifras de más del doble.
-- [ ] **Paso 3:** poner los valores de la tabla. Adaptar las pruebas que citan 24 rocas, 4 patrullas y
+- [x] **Paso 2:** verla fallar por cifras de más del doble.
+- [x] **Paso 3:** poner los valores de la tabla. Adaptar las pruebas que citan 24 rocas, 4 patrullas y
   el margen de 8; actualizar en `docs/balance.md` el reparto a lo ancho (±76 en lugar de ±176).
-- [ ] **Paso 4:** `lune run tools/check` completo, con `tests/balance` en sus ventanas de hoy (M07).
-- [ ] **Paso 5: commit.**
+- [x] **Paso 4:** `lune run tools/check` completo, con `tests/balance` en sus ventanas de hoy (M07).
+- [x] **Paso 5: commit.**
 
 ### R003-T006 · Cierre de S1: la forma, jugada
 
 - **Depende de:** R003-T002, R003-T004, R003-T005 · **Aprobación:** el usuario ve la forma en el juego.
 - **Archivos:** crear `specs/003-mapa-voxel/acceptance-evidence.md`.
 
-- [ ] En Studio, con un lugar propio: salir andando de los corrales 1, 4 y 8 y entrar en Meadow en
+- [x] En Studio, con un lugar propio: salir andando de los corrales 1, 4 y 8 y entrar en Meadow en
   línea recta (M01); empujar las cuatro esquinas de los hombros a pie y con carro (M04); ida y vuelta
   a Canyon con el quinto carro cargado (M03).
-- [ ] Capturas desde arriba y desde la salida del corral, enviadas al usuario.
-- [ ] Anotar lo jugado y la salida de `lune run tools/check`. Escribir `plan-s2.md` empieza después.
+- [x] Capturas desde arriba y desde la salida del corral, enviadas al usuario.
+- [x] Anotar lo jugado y la salida de `lune run tools/check`. Escribir `plan-s2.md` empieza después.
 
 ---
 
@@ -408,7 +408,7 @@ del muro del final. El muro invisible no se mueve.
 ## Linear
 
 Hitos `003·S1` a `003·S6` del proyecto «Don't Wake the Beast», subidos el 2026-12-22. Issues sin asignar,
-con sus dependencias como bloqueos. Hechas: T001 y T002. El resto, en Backlog o en curso.
+con sus dependencias como bloqueos. Hechas: T001 a T005. T006 espera el visto bueno del usuario. El resto, en Backlog.
 
 | Tarea | Issue | Tarea | Issue | Tarea | Issue |
 |---|---|---|---|---|---|

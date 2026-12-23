@@ -40,7 +40,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T003 · Base ancha y etapas estrechas
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T001
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T001
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/World.luau`, `src/shared/Rules/WorldLayout.luau`, `src/shared/Rules/LooseRules.luau`, `src/server/Services/World/Map.luau`, `tests/`
 - **Aceptación:**
@@ -51,7 +51,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T004 · El decorado de hoy, en la forma nueva
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T003
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T003
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Rules/DecorRules.luau`, `src/client/Controllers/BiomeView/Plan.luau`, `tests/`
 - **Aceptación:**
@@ -61,7 +61,7 @@ Una sola línea (A), en orden de número; dentro de un hito, dos tareas sin depe
 
 ### R003-T005 · Los mismos obstáculos por viaje
 
-- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** planned · **Depende de:** R003-T003
+- **Hito:** S1 · **Línea:** A · **Dueño:** equipo · **Estado:** done · **Depende de:** R003-T003
 - **Aprobación:** not_required. Commits de la tarea autorizados (AGENTS.md); push, merge y PR solo cuando el desarrollador lo pide.
 - **Alcance:** `src/shared/Config/Biomes.luau`, `docs/balance.md`, `tests/balance/Crossings.spec.luau`, `tests/shared/Rules/`
 - **Aceptación:**
