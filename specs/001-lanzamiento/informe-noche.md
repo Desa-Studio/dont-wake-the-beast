@@ -95,9 +95,9 @@ Registro técnico para retomar: `.worktrees/noche/.superpowers/sdd/noche/progres
   estabas; andando te bajas de la caminadora; el carro no reaparece dentro de ella ni de una roca; y el fallo de un jugador ya no para
   las entregas de los demás. Puerta completa con 2.266 pruebas. Parte jugada en PC con teclado; faltan dedo, mando y dos jugadores. En revisión.
 - **Pantallas del teléfono y menú `More`** (R001-T119): en el teléfono caben seis botones sin pisar los pulgares, y `More` guarda `Biomes`,
-  `Index` y `Settings`. El botón del carro ya no estorba a la palanca y el chat no tapa nada. Una prueba nueva revisa 22 situaciones en
-  cuatro tamaños de pantalla. `Index` y `Settings` se abren vacías: su contenido va en R001-T094 y R001-T110. Puerta completa con 2.299
-  pruebas; visto en Studio en teléfono, tableta y PC simulados. En revisión.
+  `Index` y `Settings`. El botón del carro ya no estorba a la palanca y el chat no tapa nada. Una prueba nueva revisa 25 situaciones en
+  cuatro tamaños de pantalla. `Index` y `Settings` se abren vacías: su contenido va en R001-T094 y R001-T110. Puerta completa con 2.365
+  pruebas; visto en Studio en teléfono, tableta y PC simulados. Revisado y, tras un arreglo del chat, aprobado.
 - **Balance final** (R001-T089): cambia un solo número. El 10.º renacimiento pide 1.250.000 de `Speed` en vez de 850.000, porque en 55 de
   100 partidas simuladas era más corto que el 9.º. Dura entre 10 y 15 minutos más, y casi todo ese renacimiento es caminadora. **Decidido por
   mí (D117);** míralo antes de publicar, porque subirlo después perjudica a quien ya juega. El carro lleno desde `Canyon` llega a casa si

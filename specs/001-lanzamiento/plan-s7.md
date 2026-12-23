@@ -1879,3 +1879,6 @@ sprint 5.
 | Con el chat abierto en táctil, el tutorial puede decir `Open Upgrades` con ese botón apartado; en tableta, el aviso rosa queda a 4 px de `Shop` (visto en R001-T119) | R001-T116 |
 | La marca `Easy` mira cada bestia sola: con el carro 3 y 12.600 de `Speed`, cuatro `Easy` rompen el carro 23 de 24 veces. Que cuente la carga o avise (R001-T089) | R001-T120 |
 | Probar en una tableta real si Roblox abre el chat solo y cuánto tarda, y entrar con una cuenta sin chat: si Roblox diera un tamaño de ventana, los botones de la izquierda quedarían apartados (revisión de R001-T119) | R001-T097 |
+| `Layouts.spec` no nota una clave de estado mal escrita en un panel: cada tarea añade `shows` a sus estados con panel (revisión de R001-T119) | R001-T094, R001-T095, R001-T110 y R001-T122 |
+| Medir en una tableta lenta cuándo abre Roblox el chat: si pasa de 10 s, el jugador nuevo empieza sin `Pen`, `Upgrades` ni `Shop`; se sube `Theme.Chat.OpensWithin` (revisión de R001-T119) | R001-T097 |
+| El texto de `WelcomeBack.luau:20` va en `Config/Copy` (revisión de R001-T119) | R001-T116 |
