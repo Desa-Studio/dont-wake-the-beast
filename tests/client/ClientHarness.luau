@@ -19,8 +19,8 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
--- Where the local character stands and where the camera is, unless a test moves them: far from
--- the beasts the game's own server puts in Meadow, which share this DataModel.
+-- Where the local character stands and where the camera is, unless a test moves them: off the
+-- map of WorldLayout, far from every plot and biome.
 local HERE = Vector3.new(3000, 3, 3000)
 -- The UserId of the local player.
 local LOCAL_USER_ID = 8000000001

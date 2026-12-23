@@ -21,8 +21,8 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
--- Where the local character stands and where the camera is, unless a test moves them: far from
--- the beasts the game's own server puts in Meadow, which share this DataModel.
+-- Where the local character stands and where the camera is, unless a test moves them: off the
+-- map of WorldLayout, far from every plot and biome.
 local HERE = Vector3.new(3000, 3, 3000)
 
 local BeastView: ClientContext.BeastViewController
@@ -194,7 +194,6 @@ describe("BeastView letters", function()
 		settle()
 		settle()
 
-		-- Nor over any of the beasts the game's own server puts in Meadow.
 		local views = assert(viewRoot:FindFirstChild("BeastViews"), "no BeastViews folder")
 		expect(views:FindFirstChild(model.Name)).never.toBeNil()
 		expect(views:FindFirstChildWhichIsA("BillboardGui", true)).toBeNil()
