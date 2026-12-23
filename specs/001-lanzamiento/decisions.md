@@ -913,7 +913,8 @@ Decisión de constructor del plan del sprint 3 ([plan-s3.md](plan-s3.md#conflict
   cliente pediría al pisar la placa. La spec dice «las cobra pasando por una placa», y la
   integración continua no tiene física: un `Touched` del cliente no se puede probar allí.
 - **Regla:** no hay acción de cobro. `Pen` mira, cada `Config.Movement.ZoneCheckSeconds` (0,1 s; eran 0,2 hasta R001-T097: a
-  `Speed` alto se cruzaban los 6 studs entre dos miradas, y tampoco se entregaba), la
+  `Speed` alto se cruzaban los 6 studs entre dos miradas, y tampoco se entregaba. Con el servidor a 30 fotogramas por segundo la
+  mirada puede tardar 0,13 s, y a 48 studs/s aún se cruza una zona de 6 studs sin que cuente: se asume), la
   posición que el servidor tiene de cada jugador; quien está sobre la placa de su propia parcela
   (`World.isOnCollectPlate`) cobra la parte entera de lo acumulado por `Wallet.change`, y la
   fracción se queda en el corral. La placa de otra parcela no cobra nada.
@@ -2024,6 +2025,9 @@ Provisional, 2026-12-22. Decisión de constructor de R001-T120. Cierra lo que D1
   menudo conviene volver con un hueco libre. Donde antes ya se llegaba siempre, seguirla da hasta un 13 % menos de monedas por minuto.
 - **Regla:** en teléfono la marca mide 102 × 29 px. De dos que se taparían, solo sale la de la bestia más cercana al jugador, y
   no cambia hasta que la otra está 2 studs más cerca.
+- **Regla (R001-T097):** la marca flota hacia arriba en el mundo, no en la pantalla, que es donde se calcula si dos se tapan; la cuenta
+  incluye su borde. Al cambiar la carga se mira otra vez en el fotograma siguiente, porque las barras de arriba bajan al instante.
+- **Coste asumido:** con la cámara casi vertical, la marca queda pegada a su bestia y puede taparla en parte; antes flotaba más arriba.
 - **Coste si es un error:** `HaulRules.mark` se llama desde un solo sitio, `WeightIndicator`. Ni números de `Config` ni datos guardados.
 
 ## D121 · El foco entra, vuelve y se suelta; `Menu` también en el teclado
@@ -2093,8 +2097,9 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T095. Precisa D106.
 - **Motivo:** un mensaje perdido dejaba el botón apagado hasta salir del juego, y reintentar con otro `opId` podía comprar dos niveles.
 - **Regla:** si el servidor rechaza una repetición, sale una vez más con otro `opId`: puede ser el rechazo de antes de tener las monedas.
   No, si pudo quedar a medias (`server_error`, `in_progress`, `rate_limited`, `not_ready`) ni pasados los 8 s.
-- **Regla (R001-T097):** la venta cuenta también cuántas veces se ha ido una bestia: el corral se achica, o la que esperaba sitio deja de
-  esperar. Que llegue otra no cuenta: la primera venta puede seguir en camino, y contarla vendería las dos.
+- **Regla (R001-T097):** la venta cuenta también cuántas veces se ha ido una bestia: el corral se achica o, solo para el aviso de corral
+  lleno, la que esperaba sitio deja de esperar. Una venta desde `Pen` no cuenta eso último: esa bestia no estaba en el corral. Que llegue
+  otra no cuenta: la primera venta puede seguir en camino, y contarla vendería las dos.
 - **Coste asumido:** si la primera llegó y el corral aún no se ha actualizado, volver a pulsar no vende otra. Lo mismo si una venta y una
   entrega llegan en el mismo mensaje y una bestia igual ocupa el sitio: la primera pulsación no hace nada, la siguiente sí.
 - **Regla:** el corral vacío ofrece `Let's go!`: cierra el panel y la flecha del tutorial lleva 30 s a la bestia dormida más cercana de un bioma

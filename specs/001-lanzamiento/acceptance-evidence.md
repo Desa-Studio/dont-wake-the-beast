@@ -936,12 +936,12 @@ monedas, un corral lleno), se cargó un perfil preparado, y se dice. **No es una
   contesta, o contesta a los 9,5 s.
 - **Teléfono:** el simulador de Studio, 667 × 375, con toques.
 - Las compras son las de prueba (R001-T109). Ninguna ha pasado por Roblox.
-- **Versiones:** E05 a E09, E12, el teléfono y el servidor mudo se jugaron con `30e9b24`; el resto, antes de ese arreglo (mirar las zonas cada 0,1 s), y no se
-  repitió. Las capturas de E18 y algunas de E13, E14, E16 y E17 son de la primera mitad de la tarea.
+- **Versiones:** E16 se repitió en la ronda de revisión, sobre `8931526` y sus arreglos. E05 a E09, E12, el teléfono y el servidor mudo se jugaron con `30e9b24`; el resto, antes de ese arreglo (mirar las zonas cada 0,1 s), y no se
+  repitió. Las capturas de E18 y algunas de E13, E14 y E17 son de la primera mitad de la tarea.
 
 ### Escenarios
 
-PASA: con prueba automática y jugado. PARCIAL: lo que falta pide personas, un teléfono o un lugar publicado.
+9 PASA y 9 PARCIAL. PASA: con prueba automática y jugado. PARCIAL: lo que falta pide personas, un teléfono o un lugar publicado.
 
 | | Estado | Prueba automática | Jugado, y lo que falta |
 |---|---|---|---|
@@ -949,8 +949,8 @@ PASA: con prueba automática y jugado. PARCIAL: lo que falta pide personas, un t
 | E02 | **PASA** | `Meters.spec`: «a new player walking home without bumps arrives with a Common asleep (E02)» | `Speed` 0, esquivando baches: llega con 74 % (`e02-common-en-casa-75`) |
 | E03 | **PASA** | `Meters.spec`: «sprinting through four potholes on the way home leaves a Common restless (E03)» | Con `Sprint` por los baches baja de 78 a 9 % y la pierde en su puerta (`e03-despierta-en-la-puerta`) |
 | E04 | **PASA** | `Calm.spec`: «Calm on a bar at 20 raises it to 55 after 2 s still, and spends one charge (E04)»; `CalmCancel.spec`: «moving before 2 s cancels Calm and keeps the charge (E04)» | Con la barra en 20, moverse al segundo la corta y siguen dos cargas; quieto, sube de unos 14 a 49 y queda una (`e04-calm-gastado`) |
-| E05 | **PASA** | `Loose.spec`: «…another player catches it with a 1.5 s hold at Sleep 50 and delivers it (E05)» | Dos clientes: `Player1` la pierde e intenta cogerla, sin éxito; `Player2` la coge a 50 y la entrega; deja de existir en el mundo. Sin personas |
-| E06 | **PASA** | `Loose.spec`: «two players finishing the same loose beast at once: one gets it, the other a refusal, and it exists once (E06)» | Dos clientes a la vez sobre la misma suelta: uno la lleva, el otro lee «Someone else caught it!» y hay una sola. Sin personas |
+| E05 | **PARCIAL** | `Loose.spec`: «…another player catches it with a 1.5 s hold at Sleep 50 and delivers it (E05)» | Dos clientes: `Player1` la pierde e intenta cogerla, sin éxito; `Player2` la coge a 50 y la entrega; deja de existir en el mundo. Falta con dos personas |
+| E06 | **PARCIAL** | `Loose.spec`: «two players finishing the same loose beast at once: one gets it, the other a refusal, and it exists once (E06)» | Dos clientes a la vez sobre la misma suelta: uno la lleva, el otro lee «Someone else caught it!» y hay una sola. Falta con dos personas |
 | E07 | **PARCIAL** | `Escape.spec`: «a player who leaves with cargo leaves it loose and asleep, and the pen stays (E07)»; `PersistenceProfile.spec`: «a player who leaves and joins again keeps coins, upgrades and pen» | Un cliente sale con una Common y los otros dos la ven suelta. Falta volver a entrar en un servidor publicado y ver el corral |
 | E08 | **PARCIAL** | `Coins.spec`: «finds the coins of 10 minutes away with 3 Commons and collects them on the plate (E08)» | Perfil con tres Common guardado 641 s antes: «Welcome back! Your pen made 1,923 coins!» (3 por segundo) y las cobra al pisar la placa (`e08-e12-sesion-2-welcome-back`). Falta con guardado de verdad |
 | E09 | **PASA** | `tests/security/` entera; `Authority.spec`: «refuses {ataque} and changes nothing» | Dos clientes: en la caminadora del otro no sale `Train`, la tecla no hace nada y el `Speed` sigue en 0 |
@@ -958,9 +958,9 @@ PASA: con prueba automática y jugado. PARCIAL: lo que falta pide personas, un t
 | E11 | **PARCIAL** | — | En este PC, con ocho corrales llenos fingidos, 104 FPS en `High` y 110 en `Low` ([rendimiento.md](../../docs/rendimiento.md)). **No dice nada de un teléfono**: falta un Android de gama baja con ocho jugadores |
 | E12 | **PARCIAL** | `BuyBiome.spec`: «keeps Swamp open after leaving and joining another server (E12)» | Compra `Swamp`, captura y entrega; con ese perfil en otra partida, sigue abierto y se captura dentro (`e12-sesion-1-swamp-comprada`). Falta en dos servidores publicados |
 | E13 | **PASA** | `MovementRules.spec`: «turns a heavy beast into a lighter mark with more Speed (E13)»; `WeightIndicator.spec`: «recomputes a mark when the Speed changes (E13)» | La misma `Snorehorn` grande: `Too heavy` con `Speed` 0 y `Risky` con 228, tras 45 s de caminadora (`e13-snorehorn-grande-demasiado-pesada`, `e13-la-misma-tras-entrenar-risky`) |
-| E14 | **PASA** | `Rebirth.spec`: «rebirths in one block: the profile ends as RebirthRules.apply says (E14)»; `RebirthRules.spec`: «resets Speed, coins, coins on the pen and every upgrade but Pen (E14)» | De perfil nuevo al primer renacimiento **sin atajos, en 17 min 55 s** (1.075 s): `Speed` 0, monedas 0, solo queda `Pen` 2 (`e14-primer-renacimiento-sin-atajos`). Que siguen bestias, colección y biomas lo cubre `RebirthKeeps.spec` |
+| E14 | **PASA** | `Rebirth.spec`: «rebirths in one block: the profile ends as RebirthRules.apply says (E14)»; `RebirthRules.spec`: «resets Speed, coins, coins on the pen and every upgrade but Pen (E14)» | De perfil nuevo al primer renacimiento **sin atajos, en 17 min 55 s** (1.075 s): `Speed` 0, monedas 0, y se ven los dos ceros (`e14-primer-renacimiento-sin-atajos`). La captura no enseña las mejoras: que solo queda `Pen` lo prueba la de `RebirthRules.spec` de al lado. Que siguen bestias, colección y biomas lo cubre `RebirthKeeps.spec` |
 | E15 | **PASA** | `Carts.spec`: «loses cage health while a beast is awake and drains the others 50 % faster (E15)», «a Calm on the awake beast leaves it asleep at 35 and stops the cage (E15)» | Segundo renacimiento desde su panel (perfil preparado): carro de dos huecos y su aviso. Con dos bestias, una despierta: la jaula baja de 99 a 63 en 3 s; `Calm`, y se para en 24 (`e15-una-despierta-jaula-66`, `e15-tras-calm-jaula-parada-24`) |
-| E16 | **PASA** | `Coins.spec`: «collects exactly 10,000 on the plate (E16)»; `PenView.spec`: «draws 20 coins at most and the label 10,000 for 10,000 coins (E16)» | 20 monedas dibujadas, contadas; rótulo «10,000»; saldo de 0 a 10.000 al pisar (`e16-10000-en-el-corral`, `e16-saldo-10000`) |
+| E16 | **PASA** | `Coins.spec`: «collects exactly 10,000 on the plate (E16)»; `PenView.spec`: «draws 20 coins at most and the label 10,000 for 10,000 coins (E16)» | Con la placa, el montón y el saldo a la vista en la misma partida: 20 monedas dibujadas, contadas, rótulo «10,000» y saldo 0; al pisar, saldo 10.000 justos y ninguna moneda (`e16-10000-en-el-corral`, `e16-saldo-10000`). Perfil preparado: sin bestias y con 10.000 sin cobrar |
 | E17 | **PASA** | `Receipts.spec`: «keeps an x4 receipt pending without x2»; `Bonus.spec`: «trains four times as fast with x4» | Pulsar x4 sin x2 no hace nada, «Get x2 first»; con los dos, la caminadora pasa de 12,06 a 47,94 por segundo (`e17-x4-pide-x2`, `e17-x4-tras-x2`). Compras de prueba |
 | E18 | **PARCIAL** | `Window.spec`: «offers Second Chance and keeps the beast (E18)», «puts the beast back to sleep at 50 (E18)»; `WindowReceipts.spec`: «takes no bump, Calm, delivery or capture» | Sale la oferta al perder una `Snorehorn` y, tras la compra de prueba, vuelve a los brazos (`e18-oferta`, `e18-salvada`, con 48 % un poco después). Falta una compra real |
 
@@ -972,11 +972,11 @@ Ninguno **FALLA**. Los mayores huecos son E11 y todo lo que guarda en Roblox.
 |---|---|
 | 1. El servidor decide | `security/Authority.spec` («has an attack for every action», «refuses {ataque} and changes nothing») y `security/Places.spec` («stays in the arms: a position no walk explains delivers nothing») |
 | 2. Una bestia, un sitio | `Loose.spec` (la de E06 y «a capture finishing in the instant the loose beast expires leaves it in one state») y `Delivery.spec` («a delivered beast is Penned and is no longer in the cargo») |
-| 3. Monedas en un solo punto | La regla `wallet` de `tools/arch`, con sus pruebas (`WalletCases`), y `Wallet.spec` («refuses a change that would go below 0 and changes nothing») |
-| 4. Nadie estropea lo de otro | `security/Neighbours.spec` («{acción} leaves the trip of a neighbour as it was» y «…the training…»), con cada acción |
+| 3. Monedas en un solo punto | La regla `wallet` de `tools/arch`, con sus pruebas (`WalletCases`) y, en su cabecera, lo que no ve, y `Wallet.spec` («refuses a change that would go below 0 and changes nothing») |
+| 4. Nadie estropea lo de otro | `security/Neighbours.spec` («{acción} leaves the trip of a neighbour as it was» y «…the training…»), con las 22 acciones que hacen algo («is tried with every action») |
 | 5. Con perfil o fuera | `Persistence.spec` («kicks the player after three failed loads and writes nothing») y `security/Authority.spec` («refuses every action of a player whose profile is not loaded») |
 | 6. Una compra, una entrega | `Receipts.spec`, las tres de E10 |
-| 7. Sin azar en lo comprable | `security/NoLuck.spec`: el mismo resultado con tres semillas, en cada mejora, bebida, arreglo, bioma y producto |
+| 7. Sin azar en lo comprable | `security/NoLuck.spec`: el mismo resultado con doce semillas, en cada mejora, bebida, arreglo, bioma, producto y pase |
 | 8. Misma semilla, mismo resultado | `SpawnRules.spec` («gives the same points for the same seed»), `LooseRules.spec` y `balance/Rebirths.spec`; `tools/arch` prohíbe reloj y azar propios en `Rules/` |
 
 Los de 3, 4 y 7 se escribieron en esta tarea.
@@ -993,7 +993,12 @@ Los de 3, 4 y 7 se escribieron en esta tarea.
 - **Servidor mudo:** captura, `Calm` y el carro vuelven a servir a los 8 s, los dos primeros también con el dedo.
 - **Consola** de servidor y cliente: sin errores del juego en ninguna partida de un jugador (uno salió de una consulta de prueba mía). Studio avisa de un recurso ajeno, `203785492`. De las
   partidas con varios clientes solo se leyó la del servidor.
-- **Capturas:** 37, miradas una a una, fuera de git, en `.superpowers/sdd/noche/capturas/t097/` del worktree `noche`. `e02-vuelta-con-rare` y
+- **Marcas de peso:** la captura de `Canyon` enseñaba dos `Easy` bajo la barra de la jaula y pegadas. Repetido con dos bestias juntas en
+  `Meadow` y la cámara puesta por un guion, antes y después del arreglo. Al coger una bestia, la marca seguía 176 ms (21 fotogramas) bajo la barra; ahora, uno. Con la
+  cámara inclinada se tocaban o se montaban (`marcas-antes-pegadas`, `marcas-antes-camara-inclinada`, `marcas-antes-telefono`); ahora hay hueco
+  o solo sale la de la más cercana (`marcas-despues-camara-inclinada`, `marcas-despues-no-cabe`, `marcas-despues-telefono`). Con la cámara casi vertical,
+  la marca tapa parte de su bestia.
+- **Capturas:** 43, miradas una a una, fuera de git, en `.superpowers/sdd/noche/capturas/t097/` del worktree `noche`. `e02-vuelta-con-rare` y
   `e04-calm` no prueban su escenario y no se citan.
 
 ### Puerta de calidad
@@ -1022,6 +1027,7 @@ Arreglados en esta tarea, cada uno con su prueba, vista fallar antes:
   monedas sin cobrar). Ahora mira cada 0,1 s (`ZoneCrossing.spec`)
 - **menor** · con la ventana sin foco al arrancar, `Auto` medía eso y podía dejar los efectos en `Low` (`SettingsControlsFocus.spec`). El arreglo no se vio
   en Studio, solo en su prueba
+- **menor** · dos marcas de peso se tocaban, y una quedaba hasta 0,25 s bajo la barra de la jaula (`WeightIndicator.spec`, `WeightUnderHud.spec`)
 - **menor** · los aplazados del plan sobre respuestas perdidas: la bestia que ya llevas, la venta gemela y el ajuste que se rendía
 
 Aplazados:

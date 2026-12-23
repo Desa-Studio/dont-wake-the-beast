@@ -21,7 +21,9 @@ corchetes lleva a la página; **«sin confirmar»** quiere decir que ninguna pá
   no vuelven si Roblox retira el juego por incumplir sus normas. Cuenta con poder perderlos.
 - [ ] **100 jugadas de personas distintas** muy activas, de 16 años o más con la edad comprobada, en 60 días. «Muy activa» es cuenta con antigüedad,
   tiempo en nuestro juego y alguna compra en Roblox en esos 60 días. Se sigue en el panel → el juego → **Publish settings → Manage Audience** \[[A]\].
-  Existe una revisión rápida de 50.000 Robux, que se puede pedir de vuelta a los 90 días \[[C]\].
+  Existe una revisión rápida de 50.000 Robux. A los 90 días se puede pedir de vuelta: si el juego sigue en regla y mantiene 25 jugadores
+  muy activos, la recuperas y sigues llegando a los niños; si aún no los tiene, hay que dejarla puesta para seguir llegando. No vuelve si
+  Roblox retira el juego por incumplir sus normas \[[C]\].
 - [ ] **Cuestionario de contenido completo**, con resultado `Minimal`, `Mild` o `Moderate` (bloque 5). `Moderate` deja fuera a los de 5 a 8 años \[[A]\].
 
 Decide con esto la fecha: el día de publicar no es el día en que entran los niños.
@@ -56,26 +58,36 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
 - [ ] **Pedir la publicación en pruebas** en el chat. Cierra antes ese lugar en Studio, o Roblox responde «Server is busy».
 - [ ] **Mantenerlo privado.** Ahí las compras simuladas son gratis para cualquiera. Panel → *Don't Wake the Beast (Test)* → **Publish settings →
   Manage Audience → Manage access** \[[C]\]: la pestaña `Public` tiene que estar apagada.
+- [ ] **Invitar a los probadores sin hacerlo público.** En Studio, con ese lugar abierto: **File → Invite early testers**, hasta 10 amigos de tu
+  cuenta de Roblox; la primera vez te pide comprobar tu edad. Se ven y se quitan en **Manage Collaborators**, arriba a la derecha \[[C]\]. Entran
+  aunque `Public` esté apagada: en **Manage access → Playtest**, `Early testers` está siempre encendido. `Playtesters`, en la misma pestaña, solo
+  hace falta para miembros con permiso `Playtest`. **Edades:** si tienes 18 o más, tus invitados han de tener 16 o más, salvo que sean
+  **amigos de confianza** (los menores de 9, además, con permiso de sus padres). Quien haga la prueba del niño tiene que serlo.
 - [ ] **Crear tres pases y diez productos** (R001-T074), con los nombres y precios de [precios.md](precios.md). Panel → la experiencia de
   pruebas → **Monetization → Passes → Create pass** \[[E]\] y **Monetization → Developer Products → Create developer product** \[[F]\]. No marques
   ninguno como `Listed`: se venderían fuera del juego \[[F]\]. El número sale con **⋯ → Copy Asset ID**; pásalos por el chat, que van en
   `src/shared/Config/Shop.luau`.
 - [ ] **Subir los 14 iconos de la tienda** (`assets/ui/icon-*.png`; R001-T083). Di en el chat «sube los iconos»; Roblox los revisa. Hasta entonces se
   dibujan letras y piezas.
+- [ ] **Pedir otra publicación en pruebas, ya con los números puestos.** Entra y abre la tienda: cada cosa debe enseñar su precio en Robux, no
+  `TEST`. Mientras diga `TEST`, la compra es simulada: ni cobra ni prueba nada, y el bloque 4 no vale.
 
 ## 4. Probar con personas
 
 Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una captura.
 
-- [ ] **Compra real** (E10, E18). En el lugar de pruebas compra `Bag of Coins`: las monedas suben **una vez**. Sal y entra: siguen ahí. Compra un
-  pase y cuenta los segundos hasta ver su efecto. Más de unos pocos segundos: dilo antes de vender pases (D87).
-- [ ] **Salvar una bestia pagando** (E18). Lleva una `Rare` lejos de casa hasta que despierte. Sale `Save your …!`; compra. Debe volver a tus brazos.
+- [ ] **Compra real** (E10, E18). **Gasta Robux de verdad**, de la cuenta con la que entres: 49 la bolsa y desde 149 un pase, si apruebas esos
+  precios. Si el botón dice `TEST`, para: falta la segunda publicación del bloque 3. Compra `Bag of Coins`: las monedas suben **una vez**. Sal y
+  entra: siguen ahí. Compra un pase y cuenta los segundos hasta ver su efecto. Más de unos pocos segundos: dilo antes de vender pases (D87).
+- [ ] **Salvar una bestia pagando** (E18). **También gasta Robux de verdad**: 39. El botón no debe decir `TEST`. Lleva una `Rare` lejos de
+  casa hasta que despierte. Sale `Save your …!`; compra. Debe volver a tus brazos.
 - [ ] **Dos personas** (E05, E06, E07), cinco viajes cada una:
   1. Una lleva una bestia inquieta y se queda quieta; la otra, al lado, pulsa `Calm`. La barra sube.
   2. Una deja que se le escape; la otra la coge del suelo. Se la queda la segunda, y solo hay una.
   3. Una se desconecta con una bestia en brazos. La otra la ve suelta en el suelo.
 - [ ] **Salir y volver** (E08, E12). Compra `Swamp`, llena el corral, sal, espera 10 minutos y entra. Debes ver `Welcome back` con monedas y `Swamp`
-  abierto. El panel → **Configurations → Server management → Restart Servers** \[[G]\] te asegura que es otro servidor.
+  abierto. El panel → **Configurations → Server management → Restart Servers** \[[G]\] te asegura que es otro servidor. **No marques** `Restart only
+  servers with outdated versions`: el tuyo ya está en la última y no se reiniciaría.
 - [ ] **El teléfono con ocho jugadores** (E11). Los pasos y dónde leer los fotogramas están en [rendimiento.md](rendimiento.md). Tiene que mantener
   30 por segundo con ocho personas volviendo de `Canyon`.
 - [ ] **Un niño, en un teléfono, sin ayuda** (E01). Cuenta nueva. Cronometra hasta que la primera bestia entra en el corral: menos de 2 minutos.
@@ -98,14 +110,14 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Crear la experiencia de producción** bajo el grupo Desa Studio (R001-T086). Studio → archivo nuevo → **File → Publish**: nace privada \[[C]\];
   déjala así. Pasa por el chat sus dos números, `UniverseId` y `PlaceId`: van en [entorno.md](entorno.md).
 - [ ] **Su clave de publicación.** Panel → [**API Keys**](https://create.roblox.com/dashboard/credentials?activeTab=ApiKeysTab) **→ Create API Key** \[[H]\],
-  solo para esa experiencia. Guárdala tú en GitHub → **Settings → Environments →
-  production**, con el nombre `ROBLOX_OPEN_CLOUD_API_KEY`. Nunca en el chat ni en un archivo.
+  solo para esa experiencia y con un solo permiso, `universe:publish`, el que usa la publicación ([entorno.md](entorno.md)). Guárdala tú en
+  GitHub → **Settings → Environments → production**, con el nombre `ROBLOX_OPEN_CLOUD_API_KEY`. Nunca en el chat ni en un archivo.
 - [ ] **Ajustes.** Ocho jugadores por servidor: panel → **Configurations → Places** → el lugar → **Access** (el número solo se pone en el panel \[[I]\];
   el nombre de la casilla, sin confirmar). Teléfono, tableta, PC y consola activados (dónde, sin confirmar). En Studio, **Game Settings → Security →
   Enable Studio Access to API Services**, **apagado**. Solo horizontal: ya lo pone el proyecto.
 - [ ] **Cuestionario de contenido completo**, no solo la primera pregunta. Panel → **Publish settings → Content ratings → Get a rating** \[[J]\]; pide antes
   nombre, descripción y género, y lleva de 15 minutos a una hora. Sin sangre, sin apuestas; compras, sí; objetos de pago al azar, **no**. Debe salir
-  `Minimal` o `Mild`. Si solo respondes la primera pregunta sale `Content May Vary`, que es solo para mayores de 16.
+  `Minimal` o `Mild`. Si solo respondes la primera pregunta sale `Content May Vary`, que es solo para mayores de 16 \[[C]\].
 - [ ] **Página** (R001-T096): busca otra vez «Don't Wake the Beast» en Roblox y, si ya existe, decide el nombre. Icono de 512×512, tres
   miniaturas de 1920×1080 con escenas reales \[[K]\], descripción en inglés que nombre solo lo que hay, y traducción automática a español y portugués:
   en la página de traducción del juego, **Settings → Use Translated Content** y luego **Languages** \[[L]\].
