@@ -33,6 +33,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent  # creatures/
 GAME = ROOT.parent / "src" / "shared" / "Config" / "Creatures"
 ASSETS_FILE = "assets.json"
+# The id Roblox gives a mesh that is uploaded.
+MESH_ID = re.compile(r"rbxassetid://[1-9][0-9]*")
 COMMANDS = ("check", "silhouette", "preview", "mutations", "export", "approve", "luau")
 # Where the mutations of a creature are kept, in its folder of versions and in the approved one.
 MUTATIONS = "mutations"
@@ -140,11 +142,25 @@ def _ids(assets: object, path: Path, build: pipeline.Build, identity: str, reduc
     if missing:
         of = f" of {creature}" if build.fiche.mutation else ""
         raise Refused(f"{path} has no mesh id for {', '.join(missing)}{of}: upload them and write their ids there")
-    empty = [name for name in wanted if not isinstance(meshes[name], str) or not meshes[name].strip()]
-    if empty:
-        raise Refused(f"{path} has a mesh id that is not a non-empty string for {', '.join(empty)}: "
-                      'write the id Roblox gave each one, as "rbxassetid://123"')  # fmt: skip
+    wrong = [name for name in wanted if not isinstance(meshes[name], str) or not MESH_ID.fullmatch(meshes[name])]
+    if wrong:
+        raise Refused(f'{path} has a mesh id that is not "rbxassetid://<number>" for {", ".join(wrong)} '
+                      f"of {creature}: write the id Roblox gave each one")  # fmt: skip
     return assets
+
+
+def _no_repeats(path: Path, creature: str, assets: dict, variants: dict[str, luau.Uploaded]) -> None:
+    """Refuses an id that two meshes of a creature and its mutations share: each mesh is uploaded by
+    itself, so one of the two would be drawn as the other."""
+    owners: dict[str, list[str]] = {}
+    for name, said in ((creature, assets), *((f"{creature} {name}", variants[name][2]) for name in variants)):
+        for mesh_name, mesh_id in said["meshes"].items():
+            # A key nobody asks for may say anything.
+            if isinstance(mesh_id, str):
+                owners.setdefault(mesh_id, []).append(f"{name} {mesh_name}")
+    shared = [f"{mesh_id} ({', '.join(names)})" for mesh_id, names in owners.items() if len(names) > 1]
+    if shared:
+        raise Refused(f"{path} has the same id for several meshes: {'; '.join(shared)}")
 
 
 def _export(build: pipeline.Build, reduced: reduce.Reduced, folder: Path, called: str = "") -> Path:
@@ -454,6 +470,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         if args.command == "luau":
             assets = _assets(approved / ASSETS_FILE, build, identity, reduce.digest(reduced))
             variants = _uploaded_mutations(build, assets, approved, args.workers)
+            _no_repeats(approved / ASSETS_FILE, build.fiche.id, assets, variants)
     except Refused as refusal:
         print(refusal)
         return 1
@@ -493,7 +510,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, game: Path = GAME) ->
         painted = _painted(approved / MUTATIONS)
         waiting = [each.name for each in build.fiche.mutations if each.name in painted and each.name not in variants]
         if waiting:
-            print(f"{creature}: {', '.join(waiting)} approved and not uploaded: the game paints the creature "
+            print(f"{creature}: {', '.join(waiting)} kept and not uploaded: the game paints the creature "
                   f'instead, until their ids are in the "variants" of {approved / ASSETS_FILE}')  # fmt: skip
         return 0
 

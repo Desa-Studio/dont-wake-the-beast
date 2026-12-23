@@ -48,7 +48,7 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
 | `py -m gen mutations <id>` | Pinta la criatura junto a sus mutaciones, de pie y dormida, en `out/<id>/mutations/vNN/mutations.png`, y guarda las mallas de cada una. Con `--all`, junta además las últimas de todas en `out/mutations.png`, con el hueco en blanco de la mutación que a una le falte. Avisa de la placa que no levanta nada. Con `--workers <n>` construye `n` a la vez, 3 si no se dice | Sí | La ficha no tiene ninguna mutación; alguna incumple algo; no hay memoria para construirlas (con `--workers 1` hace falta menos) |
 | `py -m gen approve <id>` | Copia la última versión de `out/<id>/` a `approved/<id>/`, con sus mallas y su identidad. Borra lo que hubiera allí de una aprobación anterior, salvo `assets.json` y la carpeta `mutations/`, que tiene su propia aprobación | No | La ficha no tiene `[asleep]`; la última versión no es de color; no guarda sus mallas (`reduced.npz`); la ficha cambió desde que se pintó; las mallas guardadas no son las que se pintaron; esas mallas incumplen algo |
 | `py -m gen export <id>` | Escribe `out/<id>/upload/<id>.glb` con las mallas aprobadas: cada pieza en su sitio, las dos mallas lejanas a los lados y, detrás, el cuerpo dormido (`SleepBody`) con lo que brilla de él (`SleepGlow`) | Sí | No hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; esas mallas incumplen algo |
-| `py -m gen luau <id>` | Escribe el módulo de la criatura en `src/shared/Config/Creatures/` y el índice `init.luau`, con las cajas de las mallas aprobadas y los identificadores de `approved/<id>/assets.json` | No | La criatura está aprobada en el estilo anterior; falta `assets.json`; no hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; `assets.json` no es JSON válido, no lleva `identity` o `reduced`, lleva los de otra versión o de otras mallas, lleva `texture`, o el identificador de alguna malla falta o no es un texto con algo escrito; las mallas incumplen algo |
+| `py -m gen luau <id>` | Escribe el módulo de la criatura en `src/shared/Config/Creatures/` y el índice `init.luau`, con las cajas de las mallas aprobadas y los identificadores de `approved/<id>/assets.json` | No | La criatura está aprobada en el estilo anterior; falta `assets.json`; no hay mallas aprobadas; la ficha o el generador ya no construyen lo aprobado; las mallas guardadas no son las que se aprobaron; `assets.json` no es JSON válido, no lleva `identity` o `reduced`, lleva los de otra versión o de otras mallas, lleva `texture`, o el identificador de alguna malla falta, no es `rbxassetid://<número>` o está repetido, también entre la criatura y sus mutaciones; las mallas incumplen algo |
 
 - Toda orden se niega, además, si el identificador no es el de una ficha o si la ficha no carga
   (dice qué campo está mal). Las que usan Blender, también si Blender no está instalado o su
@@ -62,8 +62,10 @@ Se lanzan desde `creatures/`. El identificador es el nombre de la ficha, como `m
   carpetas guardadas no son las de las mutaciones de la ficha.
 - `luau` escribe con la criatura las mutaciones que tienen sus identificadores en `variants`, dentro de
   `assets.json`, y comprueba de cada una lo mismo que de la criatura. Sin `variants` no construye
-  ninguna y el módulo es el de siempre; dice cuáles están aprobadas y sin subir. El juego pinta
-  entera a la criatura del color de la mutación que le falte.
+  ninguna y el módulo es el de siempre; dice cuáles están guardadas y sin subir. El juego pinta
+  entera a la criatura del color de la mutación que le falte. Con alguna en `variants`, se niega si
+  cualquier mutación de la ficha cambió desde que se guardó, aunque esa no esté subida: hay que
+  volver a pintarlas y guardarlas todas con `approve --mutations`.
 - Una orden que se niega lo dice en una línea, sale con 1 y no escribe nada.
 - `check` sale con 1 si la criatura incumple algo o si una aprobada cambió, y con 0 si no.
 - Si la ficha no tiene `[asleep]`, `check` lo avisa con esta línea, que no cuenta como fallo:
