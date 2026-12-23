@@ -10,7 +10,8 @@ export type Block = BlockTypes.Block
 
 export type SpeciesLook = SpeciesLooks.SpeciesLook
 
--- The look of a mutation: the color its neon takes (decision D67).
+-- The look of a mutation: the color its neon takes (decision D67), and all of a creature whose variant
+-- is missing.
 export type MutationLook = { read Accent: Color3 }
 
 -- The neon band round the body of a beast with a mutation: how far it stands out of the body on
@@ -40,7 +41,8 @@ export type BeastLookConfig = {
 	read Species: { [string]: SpeciesLook },
 	-- A beast with a mutation paints every neon block of its look in the mutation's accent and
 	-- wears a band of it round its body, so that it stands out even when its species' accent is
-	-- close to the mutation's.
+	-- close to the mutation's. That is for a beast of blocks: one with a creature of its own is drawn
+	-- with its variant, or with its base painted in the accent.
 	read Mutations: { [string]: MutationLook },
 	read MutationBand: MutationBand,
 	read Material: Enum.Material,

@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local CartsConfig = require(ReplicatedStorage.Shared.Config.Carts)
+local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local CartRoom = require(ReplicatedStorage.Shared.Rules.CartRoom)
 local CartSeats = require(ReplicatedStorage.Shared.Rules.CartSeats)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -141,8 +142,10 @@ local function zoneOf(part: BasePart): WorldLayout.Zone
 	}
 end
 
--- What stands in `map` near `at` and stops a cart. The parts are read one by one because the
--- engine does not answer for those with CanQuery off, such as a treadmill or the edge of the map.
+-- What stands in `map` near `at` where no cart appears if it can help it: what stops one, and what
+-- stands on a plot, such as a treadmill, which carts go through but look broken inside. The parts are
+-- read one by one because the engine does not answer for those with CanQuery off, such as a treadmill
+-- or the edge of the map.
 local function solidsNear(map: Instance, at: Vector3): { WorldLayout.Zone }
 	local solids: { WorldLayout.Zone } = {}
 	for _, part in map:GetDescendants() do
@@ -155,8 +158,14 @@ local function solidsNear(map: Instance, at: Vector3): { WorldLayout.Zone }
 		local zone = zoneOf(part)
 		local isNear = math.abs(zone.center.x - at.X) <= zone.size.x / 2 + REACH
 			and math.abs(zone.center.z - at.Z) <= zone.size.z / 2 + REACH
-		local group = CartsConfig.CollisionGroup
-		if isNear and PhysicsService:CollisionGroupsAreCollidable(part.CollisionGroup, group) then
+		if not isNear then
+			continue
+		end
+		local group = part.CollisionGroup
+		if
+			group == WorldConfig.FurnitureGroup
+			or PhysicsService:CollisionGroupsAreCollidable(group, CartsConfig.CollisionGroup)
+		then
 			table.insert(solids, zone)
 		end
 	end
@@ -185,8 +194,8 @@ local function placeOf(rig: Rig, root: BasePart, map: Instance?): CFrame
 end
 
 -- Hitches the cart to the root of `character`, unanchored, with a rod of HitchLength. It appears
--- behind them, or beside them where something solid of `map` stands: a cart inside a treadmill
--- holds its owner (R001-T070).
+-- behind them, or beside them where something solid of `map` stands: a cart inside a rock holds its
+-- owner (R001-T070), and one inside a treadmill holds nobody but looks broken.
 function Rig.hitch(rig: Rig, character: Model, map: Instance?)
 	local root = rootOf(character)
 	if rig.hitchedTo ~= character then

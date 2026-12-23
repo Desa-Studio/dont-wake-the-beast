@@ -64,6 +64,20 @@ export type Asleep = {
 	read Breaths: { [string]: Breath },
 }
 
+-- What a creature with a mutation is drawn with instead of its own: other pieces on the same bones,
+-- other far meshes and another sleeping body. Its bones and its clips are the creature's (decision
+-- D96 of spec 002).
+export type Variant = {
+	read Pieces: { Piece },
+	read FarSleepMeshId: string,
+	read FarSleepOffset: Vector3,
+	read FarSleepSize: Vector3,
+	read FarStandMeshId: string,
+	read FarStandOffset: Vector3,
+	read FarStandSize: Vector3,
+	read Asleep: Asleep?,
+}
+
 export type Creature = {
 	-- The species id of Config/Beasts.
 	read Id: string,
@@ -87,6 +101,8 @@ export type Creature = {
 	read Clips: { [string]: Clip },
 	-- Without it the creature sleeps with its pieces, moved by its clips Sleep and Stir.
 	read Asleep: Asleep?,
+	-- By the name of the mutation, those that have one.
+	read Variants: { [string]: Variant }?,
 }
 
 -- How much of the drawings a client shows: `Low` moves fewer creatures, only nearer ones, and

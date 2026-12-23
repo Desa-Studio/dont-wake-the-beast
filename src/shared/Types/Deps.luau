@@ -24,6 +24,8 @@ export type HumanoidListen = (humanoid: Humanoid, fn: () -> ()) -> () -> ()
 export type HumanoidEvents = {
 	read onJumped: HumanoidListen,
 	read onDied: HumanoidListen,
+	-- How hard its player pushes to walk now, from 0 to 1, whatever its WalkSpeed.
+	read pushOf: (humanoid: Humanoid) -> number,
 }
 
 -- What the server receives from outside, so tests can replace it with doubles.

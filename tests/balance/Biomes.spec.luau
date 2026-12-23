@@ -1,7 +1,8 @@
 --!strict
 -- Tests for the pace of the biomes and the carts: an active player buys Swamp between the first and
 -- the second rebirth and Canyon between the third and the fourth, hunts in them and fills the cart
--- once it has one (decision D82, task R001-T107).
+-- once it has one, with no more beasts than the map holds (decision D82, task R001-T107); and for
+-- the sizes of what it brings (decision D96, task R001-T089).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -15,6 +16,8 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 local OPTIONS: ProgressSim.Options = { seed = 1, plot = 4, seconds = 10000, trainPerTrip = 30 }
+-- Up to where the player goes for the Epic of Canyon, one of a kind, with a cart of five slots.
+local LATE: ProgressSim.Options = { seed = 1, plot = 4, seconds = 30000, trainPerTrip = 30 }
 local SPRINT_4: ProgressSim.Options = {
 	seed = 1,
 	plot = 4,
@@ -24,6 +27,16 @@ local SPRINT_4: ProgressSim.Options = {
 }
 -- The seconds of rebirths 1 to 6 in sprint 4, with seed 1 on plot 4 (docs/balance.md).
 local SPRINT_4_REBIRTHS = { 918.3, 2399.9, 4377.0, 6663.8, 12335.7, 26411.0 }
+-- The game of sprint 5, and the seconds of its rebirths 1 to 6 with seed 1 on plot 4
+-- (docs/balance.md).
+local SPRINT_5: ProgressSim.Options = {
+	seed = 1,
+	plot = 4,
+	seconds = 16000,
+	trainPerTrip = 30,
+	world = ProgressSim.SPRINT_5,
+}
+local SPRINT_5_REBIRTHS = { 918.3, 2503.4, 4786.8, 7689.9, 11025.3, 14912.1 }
 -- The rebirth that gives the first cart.
 local CART_REBIRTH = 2
 
@@ -43,6 +56,27 @@ local function mostPerTrip(events: { ProgressSim.Event }, from: number, to: numb
 		end
 	end
 	return most
+end
+
+-- The species, the mutation and the size of each delivery of `events`, in order.
+local function deliveriesOf(events: { ProgressSim.Event }): { { string } }
+	local deliveries = {}
+	for _, event in events do
+		if event.kind == "delivered" then
+			table.insert(deliveries, string.split(event.detail, " "))
+		end
+	end
+	return deliveries
+end
+
+-- The deliveries that say `word`, a mutation or a size, among the first `count`: 1 for each one that
+-- does and 0 for each one that does not.
+local function marks(deliveries: { { string } }, word: string, count: number): { number }
+	local found = {}
+	for index = 1, count do
+		found[index] = if table.find(deliveries[index], word) then 1 else 0
+	end
+	return found
 end
 
 describe("ProgressSim with biomes", function()
@@ -90,5 +124,47 @@ describe("ProgressSim with carts", function()
 			expect(times[index]).toBeCloseTo(expected, 0)
 		end
 		expect(run.biomeAt).toEqual({})
+	end)
+
+	it("gives the sprint 5 numbers without sizes or rewards", function()
+		local times = ProgressSim.rebirthsAt(ProgressSim.run(SPRINT_5).events)
+		for index, expected in SPRINT_5_REBIRTHS do
+			expect(times[index]).toBeCloseTo(expected, 0)
+		end
+	end)
+
+	it("brings no more of a species in one trip than the map holds", function()
+		local held: { [string]: number } = {}
+		for _, biome in Biomes do
+			for _, band in biome.Species do
+				held[band.species] = band.count
+			end
+		end
+		local trips: { [string]: number } = {}
+		for _, event in ProgressSim.run(LATE).events do
+			if event.kind == "delivered" then
+				local species = string.split(event.detail, " ")[1]
+				local key = `{species} at {event.at}`
+				trips[key] = (trips[key] or 0) + 1
+				expect({ key, trips[key] <= held[species] }).toEqual({ key, true })
+			end
+		end
+	end)
+end)
+
+describe("ProgressSim with sizes", function()
+	it("brings large and small beasts home", function()
+		local deliveries = deliveriesOf(ProgressSim.run(OPTIONS).events)
+		local all = #deliveries
+		expect(table.find(marks(deliveries, "Large", all), 1)).never.toBeNil()
+		expect(table.find(marks(deliveries, "Small", all), 1)).never.toBeNil()
+	end)
+
+	it("rolls the same mutations with sizes and without them (D96)", function()
+		local with = deliveriesOf(ProgressSim.run(OPTIONS).events)
+		local without = deliveriesOf(ProgressSim.run(SPRINT_5).events)
+		local count = math.min(#with, #without)
+		expect(count).toBeGreaterThan(50)
+		expect(marks(with, "Golden", count)).toEqual(marks(without, "Golden", count))
 	end)
 end)

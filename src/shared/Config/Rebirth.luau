@@ -1,6 +1,6 @@
 --!strict
 -- Rebirth: what each rebirth asks for and whether it gives a cart (decision D73). The carts come
--- from the spec; the Speed and the coins are starting values.
+-- from the spec; docs/balance.md says where the Speed and the coins come from (decision D117).
 
 -- One rebirth: the Speed the player needs and the coins it takes, the whole balance going with
 -- them, and whether it gives a cart.
@@ -19,7 +19,7 @@ local Rebirth: RebirthConfig = table.freeze({
 		table.freeze({ Speed = 220000, Coins = 25000000, Cart = false }),
 		table.freeze({ Speed = 350000, Coins = 60000000, Cart = true }),
 		table.freeze({ Speed = 600000, Coins = 140000000, Cart = false }),
-		table.freeze({ Speed = 850000, Coins = 320000000, Cart = true }),
+		table.freeze({ Speed = 1250000, Coins = 320000000, Cart = true }),
 	}),
 })
 

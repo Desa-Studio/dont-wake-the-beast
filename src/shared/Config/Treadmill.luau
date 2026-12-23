@@ -22,6 +22,10 @@ export type TreadmillConfig = {
 	read TickSeconds: number,
 	-- Studs the treadmill's rectangle grows on each side, to get on it and to stay on it.
 	read MountReach: number,
+	-- Who trains gets off by walking: pushing at least WalkOffPush of the way, from 0 to 1, for
+	-- WalkOffSeconds without letting go. Less than that is a touch or a stick that does not rest.
+	read WalkOffPush: number,
+	read WalkOffSeconds: number,
 }
 
 local Treadmill: TreadmillConfig = table.freeze({
@@ -44,6 +48,8 @@ local Treadmill: TreadmillConfig = table.freeze({
 	DrinkSeconds = 300,
 	TickSeconds = 1,
 	MountReach = 2,
+	WalkOffPush = 0.5,
+	WalkOffSeconds = 0.25,
 })
 
 return Treadmill

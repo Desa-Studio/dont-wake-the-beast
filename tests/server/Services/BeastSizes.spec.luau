@@ -195,15 +195,17 @@ describe("Beast sizes in the population", function()
 		ServerHarness.destroy(h)
 		boot(SEED)
 		-- What the generator of the server gives when nothing but mutations comes out of it.
-		local rng, expected = Random.new(SEED), {}
+		local rng, expected, mutated = Random.new(SEED), {}, 0
 		for index in h.ctx.Beasts.all() do
 			expected[index] = SpawnRules.rollMutation(rng) or "none"
+			mutated += if expected[index] == "none" then 0 else 1
 		end
 
 		expect(everyBeast(function(record: Beast.Record): unknown
 			return record.mutation
 		end)).toEqual(expected)
-		expect(#expected > 0).toBe(true)
+		-- With none, a world that rolls no mutation at all would pass.
+		expect(mutated > 0).toBe(true)
 	end)
 end)
 

@@ -12,8 +12,9 @@ type Zone = WorldLayout.Zone
 -- Where loose beasts run: inside `bounds` and out of `rocks`, which count the room of a beast.
 export type Ground = { read bounds: Zone, read rocks: { Zone } }
 
--- How far from the edge of a rock the middle of a loose beast stays, in studs: half its body.
-local BODY_ROOM = 2.5
+-- How far from the edge of a rock the middle of a loose beast stays, in studs: from the middle to a
+-- corner of the biggest body, a Large one (decision D96), so none of it goes into the rock.
+local BODY_ROOM = 3.2
 -- Which way a beast gets away from whoever faces ahead, in order: diagonally ahead of them, beside
 -- them and diagonally behind them. The first one clear of the rocks is taken.
 local TURNS = table.freeze({ math.pi / 4, math.pi / 2, 3 * math.pi / 4 })

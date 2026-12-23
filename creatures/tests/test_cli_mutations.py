@@ -288,6 +288,79 @@ class Mutations(test_cli.Cli):
         self.assertEqual(code, 1)
         self.assertIn("Crystal", printed)
 
+    def write_variants(self, *names: str, **changes) -> None:
+        """The ids of the uploaded meshes of a creature and of these mutations of it."""
+        self.write_assets()
+        file = self.kept.parent / "assets.json"
+        said = {}
+        for at, name in enumerate(names):
+            stored = json.loads((self.kept / name / "identity.json").read_text(encoding="utf-8"))
+            meshes = {mesh_name: f"rbxassetid://{at + 5}{i}" for i, mesh_name in enumerate(test_cli.MESHES)}
+            said[name] = {"identity": stored["identity"], "reduced": stored["meshes"], "meshes": meshes, **changes}
+        assets = json.loads(file.read_text(encoding="utf-8"))
+        file.write_text(json.dumps({**assets, "variants": said}), encoding="utf-8")
+
+    def write_module(self) -> tuple[str, str]:
+        """What `luau` prints and the module it writes."""
+        with mock.patch.object(cli, "format_luau"):
+            code, printed = self.run_cli("luau", "test_beast")
+        self.assertEqual(code, 0, printed)
+        return printed, (self.game / "TestBeast.luau").read_text(encoding="utf-8")
+
+    def test_luau_writes_the_variants_that_are_uploaded(self):
+        self.approve_both()
+        self.write_variants("Golden", "Shadow")
+        self.reduce.reset_mock()
+        printed, text = self.write_module()
+        self.reduce.assert_not_called()
+        self.assertIn("\tGolden = GOLDEN,\n\tShadow = SHADOW,\n}", text)
+        self.assertNotIn("CRYSTAL", text)
+        self.assertIn("rbxassetid://50", text)
+        # The one that is approved and not uploaded is told.
+        self.assertIn("Crystal", printed)
+
+    def test_luau_without_uploaded_variants_writes_the_module_it_wrote(self):
+        self.preview_and_approve()
+        self.write_assets()
+        printed, before = self.write_module()
+        self.assertNotIn("Golden", printed)
+        self.paint()
+        self.run_cli("approve", "test_beast", "--mutations")
+        with mock.patch.object(pipeline, "variants") as built:
+            printed, after = self.write_module()
+        built.assert_not_called()
+        self.assertEqual(after, before)
+        self.assertIn("Golden, Crystal, Shadow", printed)
+
+    def test_luau_refuses_a_variant_that_changed_since_it_was_approved(self):
+        self.approve_both()
+        self.write_variants("Crystal")
+        self.write(THREE.replace("size = 0.6", "size = 0.5"))
+        printed = self.refused_luau()
+        self.assertIn("Crystal", printed)
+        self.assertIn("changed", printed)
+
+    def test_luau_refuses_the_ids_of_other_meshes_of_a_variant(self):
+        self.approve_both()
+        for changes, told in (({"identity": "0" * 64}, "another version"), ({"reduced": "0" * 64}, "other meshes"),
+                              ({"meshes": {}}, "no mesh id")):  # fmt: skip
+            self.write_variants("Golden", **changes)
+            with self.subTest(told):
+                printed = self.refused_luau()
+                self.assertIn(told, printed)
+                self.assertIn("test_beast Golden", printed)
+
+    def test_luau_refuses_variants_that_are_not_mutations_of_the_creature(self):
+        self.approve_both()
+        self.write_variants("Golden")
+        file = self.kept.parent / "assets.json"
+        assets = json.loads(file.read_text(encoding="utf-8"))
+        for variants, told in (({"Rainbow": assets["variants"]["Golden"]}, "Rainbow"), (["Golden"], "variants"),
+                               ({"Golden": "x"}, "Golden")):  # fmt: skip
+            file.write_text(json.dumps({**assets, "variants": variants}), encoding="utf-8")
+            with self.subTest(told):
+                self.assertIn(told, self.refused_luau())
+
     def test_mutations_only_go_with_what_has_them(self):
         for command in ("check", "luau", "preview"):
             code, printed = self.run_cli(command, "test_beast", "--mutations")

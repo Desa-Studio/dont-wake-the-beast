@@ -23,5 +23,19 @@ de prueba en Studio.
 | `InstantRepair` | `Instant Repair` | Producto | 29 | Ahorra 20 s y la vuelta a casa |
 | `SecondChance` | `Second Chance` | Producto | 39 | Vale menos que la bestia que salva |
 
-Cada paquete de monedas tiene un mínimo y un tope: ver D88 y D105 en
-[decisions.md](../specs/001-lanzamiento/decisions.md).
+## Tope de los paquetes de monedas
+
+Cada paquete paga lo que el corral hace en sus minutos, con un mínimo, y nunca más que una parte de lo que cuesta el siguiente
+renacimiento (D88 y D105 en [decisions.md](../specs/001-lanzamiento/decisions.md)). Con los diez hechos no hay tope.
+
+| Paquete | Producción | Mínimo | Tope, del siguiente renacimiento |
+|---|---|---|---|
+| `Bag of Coins` | 5 min | 1.000 | 10 % |
+| `Chest of Coins` | 30 min | 8.000 | 40 % |
+| `Vault of Coins` | 2 h | 40.000 | 100 % |
+
+Comprobado con la producción simulada de cada renacimiento, también con `2x Coins` y `VIP` (R001-T089): ningún paquete paga más
+que el siguiente renacimiento, y un producto que sobra nunca paga más que la `Bag`.
+
+**Para decidir los precios:** un jugador activo llega casi siempre al tope. Al final de cada renacimiento, hasta el 7.º, su corral
+gana lo de un `Vault` en 1,5 a 15 min, y lo que le falta es `Speed`. Tabla completa en [balance.md](balance.md#tablas-de-precios-en-monedas).

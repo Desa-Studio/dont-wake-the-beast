@@ -54,7 +54,7 @@ end
 
 -- Whether the beast `part` stands for is drawn as its creature now.
 local function isCreature(herd: Herd, part: BasePart): boolean
-	return herd.beastView.isCreature(textOf(part, "Species"), textOf(part, "Mutation"))
+	return herd.beastView.isCreature(textOf(part, "Species"))
 end
 
 -- What tells the drawing of one beast from that of another.

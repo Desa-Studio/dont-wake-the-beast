@@ -20,35 +20,49 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local BalanceSim = require(script.Parent.BalanceSim)
+local HuntSim = require(script.Parent.HuntSim)
+local SimState = require(script.Parent.SimState)
 
--- What the simulated game has: its biomes, in order, whether the rebirths give carts and whether a
--- full pen sells its worst beast for a better one.
-export type World = { read biomes: { string }, read carts: boolean, read swaps: boolean }
 export type Options = {
 	read seed: number,
 	read plot: number,
 	read seconds: number,
 	read trainPerTrip: number,
 	-- The whole game of Config when nil.
-	read world: World?,
+	read world: SimState.World?,
 }
-export type Event = BalanceSim.Event
--- What happened, in order, when each biome was bought and when its first beast was delivered.
+export type Event = SimState.Event
+-- What the player had when it left for a trip: the biome it went to, its Speed, its upgrades and the
+-- slots of its cart.
+export type Outing = {
+	read at: number,
+	read biome: string,
+	read speed: number,
+	read levels: { [Economy.UpgradeName]: number },
+	read slots: number,
+}
+-- What happened, in order, when each biome was bought, when its first beast was delivered and when
+-- its reward was collected, what the player had on every trip, and the coins per second of its pen
+-- when it did each rebirth.
 export type Run = {
 	read events: { Event },
 	read biomeAt: { [string]: number },
 	read firstHuntAt: { [string]: number },
+	read rewardAt: { [string]: number },
+	read outings: { Outing },
+	read rates: { number },
 }
 
 type Sim = {
-	read state: BalanceSim.State,
+	read state: SimState.State,
 	rebirths: number,
 	read trainPerTrip: number,
-	read carts: boolean,
 	biomeAt: { [string]: number },
+	outings: { Outing },
+	rates: { number },
 }
 
--- No ladder step and no VIP before sprint 6, and the simulated player buys no Energy Drink.
+-- The simulated player buys nothing: no ladder step, no VIP and no Energy Drink.
 local LADDER = 1
 local VIP = false
 local DRINK = false
@@ -62,7 +76,28 @@ ProgressSim.SPRINT_4 = table.freeze({
 	biomes = table.freeze({ "Meadow" }),
 	carts = false,
 	swaps = false,
-}) :: World
+	sizes = false,
+	collects = false,
+	rewards = false,
+}) :: SimState.World
+-- The game of sprint 5, with the policy of D82: every biome and the carts, before sizes and rewards.
+ProgressSim.SPRINT_5 = table.freeze({
+	biomes = table.freeze(WorldLayout.biomes()),
+	carts = true,
+	swaps = true,
+	sizes = false,
+	collects = false,
+	rewards = false,
+}) :: SimState.World
+-- The whole game: a player who also goes for its collection and collects its rewards.
+ProgressSim.FULL = table.freeze({
+	biomes = table.freeze(WorldLayout.biomes()),
+	carts = true,
+	swaps = true,
+	sizes = true,
+	collects = true,
+	rewards = true,
+}) :: SimState.World
 
 -- The profile RebirthRules reads: the template with the simulation's Speed, coins, upgrades and
 -- rebirths.
@@ -86,6 +121,7 @@ local function tryRebirth(sim: Sim): boolean
 	if not RebirthRules.canRebirth(profile) then
 		return false
 	end
+	table.insert(sim.rates, SimState.penRate(state))
 	local reborn = RebirthRules.apply(profile, state.now)
 	state.speed, state.coins, sim.rebirths = reborn.speed, reborn.coins, reborn.rebirths
 	-- Reason: the upgrade levels are read by name.
@@ -94,21 +130,21 @@ local function tryRebirth(sim: Sim): boolean
 		state.levels[name] = levels[name]
 	end
 	local cart = CartRules.cartFor(RebirthRules.cartsFor(sim.rebirths))
-	state.slots = if sim.carts and cart then cart.Slots else 0
-	state.pending = { value = reborn.uncollected, at = state.now, rate = BalanceSim.penRate(state) }
-	BalanceSim.record(state, "rebirth", `{sim.rebirths}`)
+	state.slots = if state.world.carts and cart then cart.Slots else 0
+	state.pending = { value = reborn.uncollected, at = state.now, rate = SimState.penRate(state) }
+	SimState.record(state, "rebirth", `{sim.rebirths}`)
 	return true
 end
 
 -- Buys the next biomes while the balance pays for them.
 local function buyBiomes(sim: Sim)
 	local state = sim.state
-	for _, name in state.available do
-		if BiomeRules.canBuy(state.biomes, name, state.coins, state.available) then
+	for _, name in state.world.biomes do
+		if BiomeRules.canBuy(state.biomes, name, state.coins, state.world.biomes) then
 			state.coins -= BiomeRules.priceOf(name) :: number
 			table.insert(state.biomes, name)
 			sim.biomeAt[name] = state.now
-			BalanceSim.record(state, "biome", name)
+			SimState.record(state, "biome", name)
 		end
 	end
 end
@@ -117,7 +153,7 @@ end
 -- level of the rebirths done. False when the run ends first.
 local function train(sim: Sim, seconds: number): boolean
 	local state = sim.state
-	BalanceSim.walkTo(state, state.plot.treadmill)
+	SimState.walkTo(state, state.plot.treadmill)
 	local training = {
 		speed = state.speed,
 		at = state.now,
@@ -127,7 +163,7 @@ local function train(sim: Sim, seconds: number): boolean
 	local stop = math.min(state.now + seconds, state.seconds)
 	state.speed = TreadmillRules.speedAt(training, stop)
 	state.now = stop
-	BalanceSim.record(state, "trained", `Speed {state.speed}`)
+	SimState.record(state, "trained", `Speed {state.speed}`)
 	return state.now < state.seconds
 end
 
@@ -152,12 +188,27 @@ local function trainAfterTrip(sim: Sim): boolean
 	return train(sim, sim.trainPerTrip)
 end
 
+-- Keeps what the player has as it leaves for `trip`.
+local function noteOuting(sim: Sim, trip: HuntSim.Trip)
+	local state = sim.state
+	table.insert(sim.outings, {
+		at = state.now,
+		biome = trip.target.species.biome,
+		speed = state.speed,
+		levels = table.clone(state.levels),
+		slots = state.slots,
+	})
+end
+
 -- One round of the policy. False when the run ends.
 local function round(sim: Sim): boolean
 	local state = sim.state
-	local trip = BalanceSim.nextTrip(state)
-	if trip and not BalanceSim.hunt(state, trip) then
-		return false
+	local trip = HuntSim.nextTrip(state)
+	if trip then
+		noteOuting(sim, trip)
+		if not HuntSim.hunt(state, trip) then
+			return false
+		end
 	end
 	if not BalanceSim.collect(state) then
 		return false
@@ -173,23 +224,38 @@ end
 -- Plays `options.seconds` seconds of an active player on plot `options.plot` from its spawn, with
 -- one generator seeded with `options.seed` for every mutation, and returns what happened, in order.
 function ProgressSim.run(options: Options): Run
-	local world: World = options.world
-		or { biomes = WorldLayout.biomes(), carts = true, swaps = true }
 	local player = { seed = options.seed, plot = options.plot, seconds = options.seconds }
 	local sim: Sim = {
-		state = BalanceSim.newState(player, world.biomes, world.swaps),
+		state = SimState.new(player, options.world or ProgressSim.FULL),
 		rebirths = 0,
 		trainPerTrip = options.trainPerTrip,
-		carts = world.carts,
 		biomeAt = {},
+		outings = {},
+		rates = {},
 	}
 	while sim.state.now < sim.state.seconds do
 		if not round(sim) then
 			break
 		end
 	end
-	local state = sim.state
-	return { events = state.events, biomeAt = sim.biomeAt, firstHuntAt = state.firstHuntAt }
+	return {
+		events = sim.state.events,
+		biomeAt = sim.biomeAt,
+		firstHuntAt = sim.state.firstHuntAt,
+		rewardAt = sim.state.rewardAt,
+		outings = sim.outings,
+		rates = sim.rates,
+	}
+end
+
+-- How long each rebirth in `events` took, in order.
+function ProgressSim.lengthsOf(events: { Event }): { number }
+	local lengths, last = {}, 0
+	for _, at in ProgressSim.rebirthsAt(events) do
+		table.insert(lengths, at - last)
+		last = at
+	end
+	return lengths
 end
 
 -- The second of each rebirth in `events`, in order.

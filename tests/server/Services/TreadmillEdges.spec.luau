@@ -58,13 +58,13 @@ afterEach(function()
 end)
 
 describe("Treadmill edges", function()
-	it("refuses to mount a dead player", function()
+	it("does not train a dead player", function()
 		local player, session = ServerHarness.enter(h, A, ON_TREADMILL)
 
 		humanoidOf(player).Health = 0
-		expect(act(session, "TreadmillMount")).toEqual({ ok = false, code = "not_available" })
+		expect(act(session, "TreadmillMount")).toEqual({ ok = false, code = "not_ready" })
 		h.players:spawn(player, ON_TREADMILL, false)
-		expect(act(session, "TreadmillMount")).toEqual({ ok = false, code = "not_available" })
+		expect(act(session, "TreadmillMount")).toEqual({ ok = false, code = "not_ready" })
 		ServerHarness.run(h, 3)
 
 		expect(treadmill().isTraining(session)).toBe(false)
@@ -104,6 +104,19 @@ describe("Treadmill edges of the walk", function()
 		})
 		expect(treadmill().isTraining(session)).toBe(false)
 		expect(humanoidOf(player).WalkSpeed).toBeCloseTo(Config.BaseWalkSpeed * factor)
+	end)
+
+	it("walks again after dying on the treadmill", function()
+		local player, session = ServerHarness.enter(h, A, ON_TREADMILL)
+		act(session, "TreadmillMount")
+		ServerHarness.step(h, 1)
+
+		ServerHarness.die(h, player)
+		h.players:spawn(player, ON_TREADMILL)
+		expect(humanoidOf(player).WalkSpeed >= Config.BaseWalkSpeed).toBe(true)
+		ServerHarness.run(h, 1)
+
+		expect(humanoidOf(player).WalkSpeed >= Config.BaseWalkSpeed).toBe(true)
 	end)
 
 	it("does nothing when a closed session stands up", function()

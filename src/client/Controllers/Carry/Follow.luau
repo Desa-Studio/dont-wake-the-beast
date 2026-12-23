@@ -263,16 +263,22 @@ function Follow.init(context: ClientContext)
 	ctx = context
 end
 
+-- Whether `entry` wears blocks because the meshes of the creature of `model` had not arrived, and now
+-- they have.
+local function isOutdated(model: Model, entry: Held): boolean
+	return entry.blocks and ctx.BeastView.isCreature(textAttribute(model, "Species"))
+end
+
 -- Starts drawing the beasts that became carried by somebody with a character, and drops the ones
--- BeastView no longer sees carried.
+-- BeastView no longer sees carried. One whose creature has just arrived is drawn again at once.
 function Follow.check()
 	local worldRoot = ctx.deps.worldRoot
 	if worldRoot == nil then
 		return
 	end
 	local carried = ctx.BeastView.carried()
-	for model in held do
-		if carried[model] == nil then
+	for model, entry in held do
+		if carried[model] == nil or isOutdated(model, entry) then
 			drop(model)
 		end
 	end
