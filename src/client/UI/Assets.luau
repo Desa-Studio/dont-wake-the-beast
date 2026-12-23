@@ -54,6 +54,10 @@ local ICONS: { [string]: string } = {
 	Shop = "",
 	-- R001-T119: Settings, More and Index are Glyph figures until somebody uploads their images.
 	Settings = "",
+	-- R001-T110: the three rows of the settings, Glyph figures too.
+	Sound = "",
+	Music = "",
+	Sparkles = "",
 	More = "",
 	Rebirth = "rbxassetid://111359991876853",
 	Index = "",

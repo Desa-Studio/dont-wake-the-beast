@@ -1,4 +1,20 @@
 --!strict
--- Settings: the texts of the settings panel. Empty until R001-T110.
+-- Settings: the texts of the settings panel (decision D98).
 
-return table.freeze({})
+return table.freeze({
+	Sound = "Sound",
+	Music = "Music",
+	Effects = "Beast effects",
+	-- What a switch says of itself.
+	On = "On",
+	Off = "Off",
+	-- Each choice of effects, by its name in Types/Settings, and the line under them while it is chosen.
+	Choices = table.freeze({ Auto = "Auto", High = "High", Low = "Low" }),
+	Hints = table.freeze({
+		Auto = "Auto picks the best for your device.",
+		High = "All the sparkles!",
+		Low = "Fewer effects, smoother game.",
+	}),
+	-- Until the saved settings arrive.
+	Loading = "Loading…",
+})
