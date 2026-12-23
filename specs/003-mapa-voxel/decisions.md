@@ -78,3 +78,4 @@
 | D57 | Cielos nuevos para Canyon (azul violeta sobre arena) y Volcano (violeta sobre naranja). | Los primeros se apartaban del concepto |
 | D58 | Las rocas de Volcano son de basalto con ceniza arriba y una veta de brasa. | Las de color óxido parecían pasteles |
 | D59 | La exhibición enseña los carros tal como son en el juego. | Lo pide la spec, aunque en el dibujo del concepto salen de otra forma |
+| D60 | En todo el mapa es por la mañana (de las 8:36 a las 10:36 según la etapa), con el sol por el este. | Los gigantes del oeste miran al camino: con sol de tarde, el toro, el oso y el dragón quedaban a contraluz |

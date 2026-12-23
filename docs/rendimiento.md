@@ -83,3 +83,13 @@ Con sombras (D56) el fotograma medio en ese PC pasa de unos 12,5 a unos 19 ms. C
 pantalla de un teléfono, en el simulador de Studio, Roblox no dibuja ninguna sombra: el fotograma queda entre 12 y
 19 ms y los triángulos, entre 57.000 y 357.000 con un alcance de 15; por ese pico el alcance se quedó en 13. El
 simulador imita la pantalla y la calidad, no el procesador del teléfono: M08 sigue sin medir.
+
+Sombras, en el mismo punto (la plaza, mirando a Meadow), con calidad 21 y la media de 150 fotogramas:
+
+| | Fotograma | CPU de dibujo |
+|---|---|---|
+| Con sombras | 18,0 ms | 13,5 ms |
+| Sin las de los gigantes, que respiran | 17,0 ms | 13,1 ms |
+| Sin ninguna | 14,7 ms | 11,0 ms |
+
+Con calidad 4 Roblox no dibuja sombras, así que ahí no cuestan. Falta medirlo en un teléfono.

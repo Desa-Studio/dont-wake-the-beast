@@ -7,7 +7,8 @@
 export type Skybox = { read Side: string, read Up: string, read Down: string }
 
 export type Ambience = {
-	-- Where the sun is, in hours, and how strong.
+	-- Where the sun is, in hours, and how strong. It is morning all over the map: from the east it lights
+	-- the face of the giants of the west, which lie looking at the way.
 	read ClockTime: number,
 	read Brightness: number,
 	-- What lights the shade, indoors and out, and what the sun adds to what it hits.
@@ -45,7 +46,7 @@ local DAY = sky("98216980610681", "76677409286487", "95273023964598")
 
 -- Spring noon.
 local MEADOW: Ambience = table.freeze({
-	ClockTime = 14.6,
+	ClockTime = 9.4,
 	Brightness = 2.8,
 	Ambient = C(0.4, 0.42, 0.44),
 	OutdoorAmbient = C(0.46, 0.49, 0.52),
@@ -61,7 +62,7 @@ local MEADOW: Ambience = table.freeze({
 
 -- Green dusk under the trees.
 local SWAMP: Ambience = table.freeze({
-	ClockTime = 15,
+	ClockTime = 9,
 	Brightness = 2,
 	Ambient = C(0.32, 0.4, 0.4),
 	OutdoorAmbient = C(0.36, 0.46, 0.44),
@@ -75,9 +76,9 @@ local SWAMP: Ambience = table.freeze({
 	Sky = sky("138876118387906", "88603492020753", "110380002485357"),
 })
 
--- A golden afternoon.
+-- A golden morning.
 local CANYON: Ambience = table.freeze({
-	ClockTime = 15.6,
+	ClockTime = 8.6,
 	Brightness = 2.8,
 	Ambient = C(0.38, 0.35, 0.4),
 	OutdoorAmbient = C(0.46, 0.42, 0.48),
@@ -91,9 +92,9 @@ local CANYON: Ambience = table.freeze({
 	Sky = sky("81987360595087", "75409242864157", "95688230805257"),
 })
 
--- A cold blue evening.
+-- A cold blue morning.
 local FROST: Ambience = table.freeze({
-	ClockTime = 15.6,
+	ClockTime = 8.6,
 	Brightness = 2,
 	Ambient = C(0.34, 0.38, 0.52),
 	OutdoorAmbient = C(0.38, 0.44, 0.6),
@@ -109,10 +110,10 @@ local FROST: Ambience = table.freeze({
 
 -- Red ash and embers.
 local VOLCANO: Ambience = table.freeze({
-	ClockTime = 15.8,
+	ClockTime = 10.6,
 	Brightness = 2.2,
-	Ambient = C(0.42, 0.33, 0.38),
-	OutdoorAmbient = C(0.46, 0.36, 0.42),
+	Ambient = C(0.52, 0.42, 0.48),
+	OutdoorAmbient = C(0.62, 0.5, 0.56),
 	Shift = C(0.14, 0.05, 0),
 	Density = 0.3,
 	Haze = 1.4,

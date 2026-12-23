@@ -22,10 +22,12 @@ spec; 5) luz, gigantes que respiran y rendimiento (S6). Si algo se atasca tras 3
 | S4 · Swamp | en el juego, recorrida ida y vuelta | igual |
 | S5 · Canyon | en el juego, recorrida ida y vuelta | 1.200 studs de ida y otros tantos de vuelta en 164 s, con un roce contra una roca-obstáculo |
 | S7 · Frost y Volcano | en el juego, recorridas ida y vuelta | 109 s, con dos roces contra rocas-obstáculo |
-| UI/UX | Biomas, hecho aquí; el resto lo lleva la otra sesión | ver el reparto |
-| S6 · Luz, vida y rendimiento | luz, cielos, gigantes, partículas y auroras hechos; falta medir | |
+| UI/UX | Biomas, hecho aquí; el resto lo lleva la otra sesión | [spec 004](../004-interfaz/spec.md), con lo que se vio jugando |
+| S6 · Luz, vida y rendimiento | hecho y medido en PC; falta el teléfono | [rendimiento.md](../../docs/rendimiento.md) |
 
-**Último push:** ninguno.
+**Último push:** `7974aa2`, el 2026-12-23 a las 02:36, con la puerta en verde (2.459 pruebas). El anterior, `f618194`.
+
+**Viaje con carro:** el cuarto, vacío, ida y vuelta por las cinco etapas en 121 s, sin engancharse.
 
 ## Subidas a Roblox
 
@@ -37,19 +39,24 @@ spec; 5) luz, gigantes que respiran y rendimiento (S6). Si algo se atasca tras 3
 | `canyon` | `137278182796433`, `89896414711318`, `104566984529426` | [assets.json](../../mapgen/approved/canyon/assets.json) |
 | `frost` | `73691845798076`, `81612434017925`, `124346260402734` | [assets.json](../../mapgen/approved/frost/assets.json) |
 | `volcano` | `83706035019063`, `75804466260857`, `119559594952756` | [assets.json](../../mapgen/approved/volcano/assets.json) |
-| `hazards` | `82311385465444`, `137692652384548` | [assets.json](../../mapgen/approved/hazards/assets.json) |
+| `hazards` | `134867692624593` (rocas de basalto; sustituye a `82311385465444`), `137692652384548` | [assets.json](../../mapgen/approved/hazards/assets.json) |
 
 Cielos (lado, arriba, abajo): en `src/shared/Config/Ambience.luau`. Vistas de las etapas para el panel de biomas: en
 `src/client/UI/ThemeBiomes.luau`. La de Canyon quedó «en revisión» de Roblox al subirla.
 
 ## Fallos y pendientes
 
-- `Arrivals.spec` y `TutorialHint.spec` fallan a veces en la puerta completa y pasan solas: las lleva la otra sesión.
-- La suite completa roza su tope de 300 s con cinco etapas.
+- El primer push falló a la 01:40: con dos partidas de la otra sesión abiertas, las pruebas pasaron del tope de 300 s.
+  Se repitió sin carga. La otra rama subió ese tope a 600 s; aquí no se ha tocado, para que lo decida el usuario.
+- Sin probar: un teléfono real, varios jugadores a la vez y el quinto carro cargado.
+- Unir esta rama con `noche-2026-12-22` da choques en `docs/balance.md`, `tests/balance/Hauls.spec.luau`,
+  `src/shared/Types/ClientContext.luau` y `tests/client/ClientHarness.luau`. Al unir, `SettingsControls` tiene que
+  llamar también a `setDetail` de `SceneryView`, `MapPieceView` y `AmbienceView`.
+- La vista de Canyon del panel de biomas quedó en revisión de Roblox al subirla; en el juego ya se ve.
 
 ## Siguiente
 
-Puerta completa en verde, push, láminas junto al concepto y medir el rendimiento.
+El visto bueno del usuario a cada zona, y unir las dos ramas cuando lo pida.
 
 ## Reparto con la otra sesión
 

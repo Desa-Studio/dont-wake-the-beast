@@ -10,12 +10,12 @@ local Config = require(ReplicatedStorage.Shared.Config.Scenery)
 type Curtain = { read parts: { BasePart }, read still: { CFrame }, read ahead: Vector3 }
 
 -- The width and the depth of a column.
-local WIDE, DEEP = 12, 3
+local WIDE, DEEP = 8, 3
 -- The three blocks of a column: how much of its height each takes and how much it lets through.
 local BLOCKS = {
-	{ share = 0.3, through = 0.5 },
-	{ share = 0.35, through = 0.72 },
-	{ share = 0.35, through = 0.88 },
+	{ share = 0.22, through = 0.55 },
+	{ share = 0.33, through = 0.74 },
+	{ share = 0.45, through = 0.9 },
 }
 -- How far a column sways and rises, in studs, and how many seconds that takes.
 local SWAY, RISE, SECONDS = 16, 9, 11
@@ -50,8 +50,8 @@ local function build(aurora: Config.Aurora, parent: Instance): Curtain
 	local parts: { BasePart }, still: { CFrame } = {}, {}
 	for index = 1, count do
 		local along = (index - 0.5) / count
-		-- Uneven tops, as a curtain has, and lower towards its ends.
-		local uneven = 0.75 + 0.25 * math.sin(index * 1.9) * math.cos(index * 0.7)
+		-- Folds that roll from one end to the other, as a curtain has, and lower towards its ends.
+		local uneven = 0.8 + 0.2 * math.sin(index * 0.42)
 		local height = aurora.Height * uneven * (0.45 + 0.55 * math.sin(math.pi * along))
 		local foot = aurora.From + line * along
 		local up = 0
@@ -92,7 +92,7 @@ function Auroras.wave(stage: string?, elapsed: number)
 	for _, curtain in if stage then curtains[stage] or {} else {} do
 		local places = table.create(#curtain.still) :: { CFrame }
 		for index, still in curtain.still do
-			local turn = elapsed * 2 * math.pi / SECONDS + math.ceil(index / #BLOCKS) * 0.33
+			local turn = elapsed * 2 * math.pi / SECONDS + math.ceil(index / #BLOCKS) * 0.2
 			local move = curtain.ahead * (SWAY * math.sin(turn))
 				+ Vector3.new(0, RISE * math.sin(turn * 0.6), 0)
 			places[index] = still + move

@@ -24,11 +24,11 @@ a 667 × 375 miden 44 px o más.
 
 | N.º | Gravedad | Dónde | Problema | Arreglo | Estado |
 |---|---|---|---|---|---|
-| U1 | alta | Colección, teléfono | Las cuatro pestañas llenan la altura; con Frost y Volcano son seis y no caben | que la columna de pestañas se desplace, o pestañas con solo el icono | pasado a la otra rama; aparece al unir las dos |
-| U2 | alta | Todas las ventanas, PC | El fondo deja ver el mundo y al personaje detrás del texto: «Your pen is empty» se lee sobre el jugador | fondo casi opaco, con su textura | pasado a la otra rama |
-| U3 | media | Mejoras | Sin monedas, el botón sigue diciendo `Buy 400` en verde apagado | `Need 400`, como en biomas | pasado a la otra rama |
-| U4 | media | Corral vacío | El panel dice que está vacío, pero no lleva a ninguna parte | un botón que cierre y señale la bestia más cercana | pasado a la otra rama |
-| U5 | baja | Cabecera, PC | La tecla `X` sobre el botón `X` se lee como dos botones de cerrar | enseñar `Esc` o quitar la tecla en ese botón | pasado a la otra rama |
+| U1 | alta | Colección, teléfono | Las cuatro pestañas llenan la altura; con Frost y Volcano son seis y no caben | que la columna de pestañas se desplace, o pestañas con solo el icono | resuelto en la otra rama: con más de cuatro biomas pasan a dos columnas de iconos (D119 de la 001); se mira al unir |
+| U2 | alta | Todas las ventanas, PC | El fondo deja ver el mundo y al personaje detrás del texto: «Your pen is empty» se lee sobre el jugador | fondo casi opaco, con su textura | lo hace R001-T095, en la otra rama |
+| U3 | media | Mejoras | Sin monedas, el botón sigue diciendo `Buy 400` en verde apagado | `Need 400`, como en biomas | lo hace R001-T095, en la otra rama |
+| U4 | media | Corral vacío | El panel dice que está vacío, pero no lleva a ninguna parte | un botón que cierre y señale la bestia más cercana | lo hace R001-T095, en la otra rama |
+| U5 | baja | Cabecera, PC | La tecla `X` sobre el botón `X` se lee como dos botones de cerrar | enseñar `Esc` o quitar la tecla en ese botón | lo hace R001-T095, en la otra rama |
 | U6 | alta | Biomas | Las tarjetas enseñaban un icono que no decía qué hay detrás del portón | una vista real de cada etapa | hecho en `r003-mapa-voxel` |
 | U7 | media | Rechazo de compra de bioma | `Unlock Swamp first.` también sale cuando falta otro bioma | texto sin nombre fijo | lo hace R001-T116 |
 
