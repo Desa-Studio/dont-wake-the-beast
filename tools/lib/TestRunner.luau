@@ -2,7 +2,8 @@
 -- Which arguments and environment the test runner gets for each backend of tools/check.
 local Publish = require("./Publish")
 
-export type Plan = { arguments: { string }, env: { [string]: string } }
+-- `grouped`: the suite goes in groups of spec files, each in a run of its own (CloudSuite).
+export type Plan = { arguments: { string }, env: { [string]: string }, grouped: boolean }
 
 local TestRunner = {}
 
@@ -16,7 +17,7 @@ local STUDIO_BOOT_TIMEOUT_MS = "150000"
 function TestRunner.planFor(backend: string, readDoc: () -> string): (Plan?, string?)
 	local env = { JEST_ROBLOX_STUDIO_BOOT_TIMEOUT = STUDIO_BOOT_TIMEOUT_MS }
 	if backend ~= OPEN_CLOUD then
-		return { arguments = { "--backend", backend }, env = env }, nil
+		return { arguments = { "--backend", backend }, env = env, grouped = false }, nil
 	end
 	local target, problem = Publish.targetOf(readDoc(), "ci")
 	if target == nil then
@@ -24,7 +25,8 @@ function TestRunner.planFor(backend: string, readDoc: () -> string): (Plan?, str
 	end
 	env.JEST_ROBLOX_UNIVERSE_ID = target.universeId
 	env.JEST_ROBLOX_PLACE_ID = target.placeId
-	return { arguments = { "--backend", backend, "--formatters", "agent" }, env = env }, nil
+	local arguments = { "--backend", backend, "--formatters", "agent" }
+	return { arguments = arguments, env = env, grouped = true }, nil
 end
 
 return TestRunner

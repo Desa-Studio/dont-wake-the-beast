@@ -27,4 +27,13 @@ test("the placement rule runs with the others", function()
 	expectEqual(pathsOf(placed), MISPLACED, "violations")
 end)
 
+test("a spec file outside tests/, where the runner never looks, is reported", function()
+	local lost = Harness.file("src/shared/Rules/Lost.spec.luau", { "--!strict", "return {}" })
+	local found = Checks.checkPlacement({ lost })
+	expectEqual(pathsOf(found), "src/shared/Rules/Lost.spec.luau:1", "violations")
+	expectContains(found[1].message, "tests/", "message")
+	local kept = Harness.file("tests/shared/Rules/Kept.spec.luau", { "--!strict", "return {}" })
+	expectEqual(#Checks.checkPlacement({ kept }), 0, "a spec in tests/")
+end)
+
 return {}

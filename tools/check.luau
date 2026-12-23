@@ -7,7 +7,10 @@
 local fs = require("@lune/fs")
 local net = require("@lune/net")
 local process = require("@lune/process")
+local task = require("@lune/task")
 
+local CloudSuite = require("./lib/CloudSuite")
+local Files = require("./lib/Files")
 local GateSources = require("./lib/GateSources")
 local TestRunner = require("./lib/TestRunner")
 
@@ -15,6 +18,8 @@ type Step = { name: string, fast: boolean, run: () -> number }
 
 local CACHE_DIR = ".cache"
 local ENVIRONMENT_DOC = "docs/entorno.md"
+-- What the test runner writes for a group of the suite, inside its own scratch folder.
+local GROUP_REPORT = ".jest-roblox/group-report.json"
 local TYPES_URL =
 	"https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/%s/scripts/globalTypes.d.luau"
 
@@ -88,6 +93,28 @@ local function checkTypes(): number
 	)
 end
 
+-- Runs the suite in groups of spec files, one Open Cloud task after another.
+local function runGroups(plan: TestRunner.Plan): number
+	local arguments = table.clone(plan.arguments)
+	table.insert(arguments, "--outputFile")
+	table.insert(arguments, GROUP_REPORT)
+	return CloudSuite.run(CloudSuite.specsOf(Files.collect(".", { "tests" })), arguments, {
+		run = function(groupArguments: { string }): (number, string?)
+			-- The report of an earlier group must not pass for the one of this group.
+			if fs.isFile(GROUP_REPORT) then
+				fs.removeFile(GROUP_REPORT)
+			end
+			local code = run("jest-roblox", groupArguments, plan.env)
+			return code, if fs.isFile(GROUP_REPORT) then fs.readFile(GROUP_REPORT) else nil
+		end,
+		clock = os.clock,
+		wait = function(seconds: number)
+			task.wait(seconds)
+		end,
+		say = print,
+	})
+end
+
 local function runTests(): number
 	local code = run("lune", { "run", "tools/tests/arch.test" })
 	if code ~= 0 then
@@ -99,6 +126,9 @@ local function runTests(): number
 	if plan == nil then
 		print(`check: {problem}`)
 		return 1
+	end
+	if plan.grouped then
+		return runGroups(plan)
 	end
 	return run("jest-roblox", plan.arguments, plan.env)
 end

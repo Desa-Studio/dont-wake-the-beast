@@ -155,6 +155,9 @@ local function placementProblem(path: string): string?
 	if string.match(path, "%.lua$") then
 		return "rename it to .luau: the sources of this repository are .luau files"
 	end
+	if string.match(path, "%.spec%.luau$") and not startsWith(path, "tests/") then
+		return "move it into tests/: the test runner looks nowhere else, so this one never runs"
+	end
 	local isPlaced = ENTRY_POINTS[path] or Requires.layerOf(path) ~= nil
 	if startsWith(path, "src/") and not isPlaced then
 		return "module outside the layer folders: move it into the layer folder it belongs to"
