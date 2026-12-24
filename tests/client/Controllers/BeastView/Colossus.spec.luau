@@ -99,7 +99,8 @@ describe("A Legendary somebody gets", function()
 		local drawing = take(model)
 		ClientHarness.advance(harness, FRAME)
 		local first = drawing:GetScale()
-		expect(first < asleep).toBe(true)
+		-- From as big as it was asleep, not from as many times what fits in the arms.
+		expect(first < asleep and first > asleep * 0.75).toBe(true)
 
 		for _ = 1, math.ceil(Wonders.Colossus.ShrinkSeconds / FRAME) + 1 do
 			ClientHarness.advance(harness, FRAME)
