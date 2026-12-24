@@ -43,6 +43,7 @@ type Star = {
 	read mark: Part,
 	read ring: Rings.Ring,
 	read ball: Part,
+	read plain: SphereHandleAdornment,
 }
 
 local FallingStar = {}
@@ -58,12 +59,20 @@ local elapsed = 0
 -- How long the ball of light has left.
 local ballLeft = 0
 
-local function buildBall(folder: Instance): Part
+local function buildBall(folder: Instance): (Part, SphereHandleAdornment)
 	local ball = Ribbons.spot("StarBall")
 	ball.Shape = Enum.PartType.Ball
 	ball.Color = BALL_COLOR
+	-- What `Low` shows in its place: a part without Neon goes dark at night.
+	local plain = Instance.new("SphereHandleAdornment")
+	plain.Name = "Plain"
+	plain.Color3 = BALL_COLOR
+	plain.Visible = false
+	plain.Adornee = ball
+	plain.Parent = ball
+	ball.Material = Enum.Material.Neon
 	ball.Parent = folder
-	return ball
+	return ball, plain
 end
 
 local function build(folder: Instance): Star
@@ -95,6 +104,7 @@ local function build(folder: Instance): Star
 	spot.Parent = folder
 	local mark = Ribbons.spot("StarMark")
 	mark.Parent = folder
+	local ball, plain = buildBall(folder)
 	return {
 		tail = tail,
 		halo = halo,
@@ -102,7 +112,8 @@ local function build(folder: Instance): Star
 		specks = specks,
 		mark = mark,
 		ring = Rings.build(mark, RING_COLOR, 0),
-		ball = buildBall(folder),
+		ball = ball,
+		plain = plain,
 	}
 end
 
@@ -143,7 +154,8 @@ end
 -- Draws the ball of light it ends in: at its size almost at once, and then it fades.
 local function drawBall(made: Star, seconds: number)
 	ballLeft -= seconds
-	local ball = made.ball
+	local ball, plain = made.ball, made.plain
+	plain.Visible = detail == "Low" and ballLeft > 0
 	if ballLeft <= 0 then
 		ball.Transparency = 1
 		return
@@ -151,9 +163,10 @@ local function drawBall(made: Star, seconds: number)
 	local done = 1 - ballLeft / LOOK.BallSeconds
 	local grown = 1 - (1 - math.min(done / BALL_GROWS, 1)) ^ 3
 	local gone = math.max(done - BALL_GROWS, 0) / (1 - BALL_GROWS)
-	ball.Material = if detail == "Low" then Enum.Material.SmoothPlastic else Enum.Material.Neon
-	ball.Size = Vector3.one * (2 + (LOOK.BallStuds - 2) * grown)
-	ball.Transparency = 0.1 + 0.9 * gone
+	local across, clear = 2 + (LOOK.BallStuds - 2) * grown, 0.1 + 0.9 * gone
+	ball.Size = Vector3.one * across
+	ball.Transparency = if detail == "Low" then 1 else clear
+	plain.Radius, plain.Transparency = across / 2, clear
 	ball.CFrame = CFrame.new(goal + Vector3.yAxis * 2)
 end
 

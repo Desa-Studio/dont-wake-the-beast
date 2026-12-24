@@ -37,10 +37,11 @@ local SECOND: { [string]: string } = {
 	BuyPass = "busy",
 	SecondChanceRequest = "busy",
 	ClaimCollectionReward = "already_claimed",
+	ClaimSpeciesReward = "already_claimed",
 	ClaimGoal = "wrong_goal",
 }
 -- The ones that say how something is: asked again, they say it again.
-local SAME: { [string]: true } = { CaptureStart = true, SetSettings = true }
+local SAME: { [string]: true } = { CaptureStart = true, SetSettings = true, SetCompanion = true }
 
 -- Of what the good request may do more than once, just enough for one.
 local ONE: { [string]: PenSteps.Saved } = {
