@@ -372,6 +372,9 @@ function Trip.bringHome(session: Session, beastId: string): boolean
 	return beast ~= nil and beast.state == "Penned"
 end
 
+-- Whether somebody is capturing `beastId` now.
+Trip.isCapturing = Capture.isHeld
+
 -- Stops every sleep bar of `session`, also of what it loads later, while `cause` is on (Types/Trip).
 Trip.hold = Holds.hold
 
