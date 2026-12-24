@@ -58,10 +58,21 @@ cuatro hace bueno. Entra y sale en cuatro segundos. Solo se ve: no cambia barras
   bioma distinto. Moverlo descuadraría el horario fijo.
 - **W1-D04 · El cielo y la hora del bioma no cambian.** Las caras del cielo son imágenes y no tienen punto medio: cambiarlas daría un salto.
 - **W1-D05 · Lo grande y blando nace lejos.** El polvo y el muro de nieve nacen de 75 a 115 studs por delante de la cámara; cerca solo hay rayas finas.
+  El viento cruza siempre la pantalla, mire donde mire: de frente, una raya que pasa junto a la cámara la llena entera (visto).
 - **W1-D06 · Sin charcos ni nieve que cuaje.** En un juego en el que hay que esquivar baches y barro, una mancha en el suelo parece un
   peligro. Deshacerla: una capa más.
 - **W1-D07 · El reloj es el de `NightControls`,** con el adelanto de los ensayos de la noche dentro: el clima nunca se desajusta de ella.
 
+- **W1-D08 · Todo cae en 34 × 26 studs delante de la cámara.** Repartidas por 70 × 70, las 120 partículas no se veían: media docena de gotas
+  en pantalla. Por eso la lluvia usa cuatro emisores iguales (un teléfono saca 100 por segundo de cada uno) y pasa de los tres de la skill.
+
 ## Evidencia
 
-Pendiente.
+Studio, 2026-12-24, copia del juego con el reloj movible, dos Studio abiertos y el PC cargado.
+
+- Los cinco climas, vistos entrar, durar y salir en PC (775 × 683). `Canyon` y `Frost`, además, en un iPhone 7 simulado (667 × 375).
+- En gris se distinguen baches, bestias y camino en los cinco.
+- De `Frost` a `Volcano` con ventisca, hora y luz cambian seguidas en 2,4 s. **Solo con el arreglo de `AmbienceRules.under` pedido a J1:** sin él la hora salta.
+- `WeatherView`: de 0,04 a 0,11 ms de media por fotograma con el clima puesto, 0,60 el peor. Con 6 a 56 fotogramas por segundo, así que el
+  tiempo de fotograma de esa medida no dice nada.
+- Falta: jugarlo con los números finales de arena y nieve, con una bestia encima y en `Low`; un teléfono de verdad.
