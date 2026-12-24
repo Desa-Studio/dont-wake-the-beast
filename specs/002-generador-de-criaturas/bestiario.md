@@ -48,6 +48,18 @@ Cómo leerlo:
 | Bonesnore | Rare | Coloso encorvado de brazos largos que apoya los nudillos en el suelo. Lleva un cráneo con cuernos por máscara y hombreras de hueso. | Bípedo | Las grietas de la máscara, blanco frío | De pie, apoyado en los nudillos, con la cabeza colgando | 6,5 × 5 |
 | Rumblerest | Epic | Mole de roca entre rinoceronte y anquilosaurio. Coraza de losas, dos cuernos en fila y una maza en la cola. | Cuadrúpedo | Vetas de mineral en la coraza, rojo cobre | Cabeza sobre las patas, como un derrumbe | 8 × 11 |
 
+## Volcano · ceniza, basalto y lava
+
+**Propuesta, por aprobar** (2026-12-24). Estas cinco no estaban entre las quince: su idea sale de
+cómo se ven hoy en bloques en el juego, llevada a la anatomía de las de Meadow.
+
+| Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
+|---|---|---|---|---|---|---|
+| **Ember Napper** | Common | Zorro adulto y flaco, del color del hollín. Patas largas y negras, orejas altas, pecho de ceniza y una cola espesa que arde desde la mitad. | Cuadrúpedo | Las llamas de la cola, naranja brasa | En ovillo, como un zorro, con la cola junto al hocico | 3,6 × 6,2 |
+| **Cinder Slumber** | Uncommon | Galápago gigante de lava enfriada. Domo alto y limpio de placas, patas de columna, cuello largo y pico ganchudo. | Cuadrúpedo | La lava de las grietas del caparazón, naranja rojizo | El caparazón en el suelo y el cuello estirado entre las manos, como un galápago gigante | 4,2 × 6,7 |
+| **Magma Mumbler** | Rare | Rinoceronte de basalto. Columnas de basalto en vertical por todo el lomo, piel en placas y un solo cuerno enorme. | Cuadrúpedo | El cuerno, rojo lava | Sobre el vientre, como un rinoceronte: las manos dobladas bajo el pecho y la barbilla en el suelo | 5,8 × 8 |
+| **Obsidian Dreamer** | Epic | Pantera de vidrio volcánico, larga y baja, de caras afiladas. Hojas de obsidiana por el lomo y una cola que acaba en hoja. | Cuadrúpedo | Las hojas del lomo, magenta | Como un leopardo: la barbilla sobre las manos y la cadera vencida a un lado | 5,4 × 11,5 |
+
 ## Legendary · las míticas
 
 Una por bioma. Sus formas (alas, varias cabezas, tentáculos) llegan en el hito S4.

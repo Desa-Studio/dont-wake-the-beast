@@ -1,0 +1,1218 @@
+# Obsidian Dreamer: a panther of volcanic glass, long and low, its muscles flaked into hard faces. Blades
+# of obsidian down the back, the tallest between the shoulders, which are what glows, and
+# a tail that ends in a blade. Proposed line of the bestiary: quadruped, 5,3 tall x 11,5 long. It
+# sleeps as a leopard does: chin on its paws, hips rolled to one side, hind legs out.
+id = "volcano_epic"
+name = "Obsidian Dreamer"
+plan = "quadruped"
+triangles = 4000
+size = [3.0, 5.6, 11.8]
+body = [2.0, 2.6, 6.0]
+sleep = "head_on_paws"
+
+[materials.glass]
+main = "#352C45"
+
+[materials.deep]
+main = "#231D2E"
+
+[materials.flake]
+main = "#4F4367"
+
+[materials.edge]
+main = "#8576A6"
+
+[materials.dark]
+main = "#15121B"
+
+[materials.fang]
+main = "#C9C2D2"
+
+[materials.blade]
+main = "#E42A9C"
+glow = true
+
+[materials.eye]
+main = "#FF5FC4"
+glow = true
+
+# --- bones ---
+
+[[bone]]
+name = "Body"
+pivot = [0.0, 2.8, 0.0]
+
+[[bone]]
+name = "Head"
+parent = "Body"
+pivot = [0.0, 3.05, -3.3]
+joint = 0.5
+
+[[bone]]
+name = "LegF"
+parent = "Body"
+pivot = [-0.75, 2.4, -1.9]
+joint = 0.46
+mirror = true
+
+[[bone]]
+name = "LegB"
+parent = "Body"
+pivot = [-0.68, 2.55, 2.1]
+joint = 0.52
+mirror = true
+
+[[bone]]
+name = "Tail"
+parent = "Body"
+pivot = [0.0, 3.1, 2.85]
+joint = 0.3
+
+[[bone]]
+name = "Blades"
+parent = "Body"
+pivot = [0.0, 3.8, 0.0]
+glow = true
+glow_level = 0.7
+
+[[bone]]
+name = "Eyes"
+parent = "Head"
+pivot = [0.0, 3.15, -4.0]
+glow = true
+
+# --- body: long and low, slung between the shoulder blades and the hips as a cat that stalks
+
+[[volume]]
+name = "ribs"
+bone = "Body"
+asleep = "Ribs"
+shape = "ellipsoid"
+a = [0.0, 2.72, -0.6]
+radii = [0.84, 0.92, 1.6]
+material = "glass"
+blend = 0.3
+
+[[volume]]
+name = "chest"
+bone = "Body"
+asleep = "Chest"
+shape = "ellipsoid"
+a = [0.0, 2.62, -1.75]
+radii = [0.88, 1.0, 0.95]
+material = "glass"
+blend = 0.25
+
+[[volume]]
+name = "loin"
+bone = "Body"
+asleep = "Loin"
+shape = "capsule"
+a = [0.0, 3.0, 0.1]
+b = [0.0, 2.98, 1.8]
+radii = [0.7, 0.7, 0.7]
+tip = 0.64
+material = "glass"
+blend = 0.3
+
+[[volume]]
+name = "hips"
+bone = "Body"
+asleep = "Hips"
+shape = "ellipsoid"
+a = [0.0, 2.85, 2.1]
+radii = [0.78, 0.86, 0.95]
+material = "glass"
+blend = 0.25
+
+[[volume]]
+name = "neck"
+bone = "Body"
+asleep = "Neck"
+shape = "capsule"
+a = [0.0, 2.85, -2.2]
+b = [0.0, 2.98, -3.2]
+radii = [0.72, 0.72, 0.72]
+tip = 0.54
+material = "glass"
+blend = 0.2
+
+# The flakes: hard faces laid over the muscles, that catch the light as broken obsidian.
+
+[[volume]]
+name = "flank_a"
+bone = "Body"
+asleep = "Ribs"
+shape = "crystal"
+a = [-0.52, 2.95, -1.3]
+b = [-0.78, 2.55, 0.55]
+radii = [0.36, 0.36, 0.36]
+material = "flake"
+mirror = true
+
+[[volume]]
+name = "flank_b"
+bone = "Body"
+asleep = "Ribs"
+shape = "crystal"
+a = [-0.55, 2.35, -1.2]
+b = [-0.6, 2.5, 0.75]
+radii = [0.32, 0.32, 0.32]
+material = "deep"
+mirror = true
+
+[[volume]]
+name = "flank_c"
+bone = "Body"
+asleep = "Loin"
+shape = "crystal"
+a = [-0.42, 3.1, 0.3]
+b = [-0.62, 2.75, 1.75]
+radii = [0.3, 0.3, 0.3]
+material = "flake"
+mirror = true
+
+[[volume]]
+name = "scapula"
+bone = "Body"
+asleep = "Scapula"
+shape = "crystal"
+a = [-0.8, 2.3, -2.15]
+b = [-0.45, 4.15, -1.35]
+radii = [0.46, 0.46, 0.46]
+material = "flake"
+mirror = true
+
+[[volume]]
+name = "scapula_e"
+bone = "Body"
+asleep = "Scapula"
+shape = "crystal"
+a = [-0.98, 2.5, -1.9]
+b = [-0.72, 3.75, -1.0]
+radii = [0.26, 0.26, 0.26]
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "haunch"
+bone = "Body"
+asleep = "Thigh"
+shape = "crystal"
+a = [-0.72, 2.2, 2.5]
+b = [-0.66, 3.55, 1.85]
+radii = [0.52, 0.52, 0.52]
+material = "flake"
+mirror = true
+
+[[volume]]
+name = "haunch_e"
+bone = "Body"
+asleep = "Thigh"
+shape = "crystal"
+a = [-1.05, 2.35, 1.75]
+b = [-0.85, 3.4, 2.75]
+radii = [0.27, 0.27, 0.27]
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "nape"
+bone = "Body"
+asleep = "Neck"
+shape = "crystal"
+a = [0.0, 3.1, -3.2]
+b = [0.0, 3.62, -2.0]
+radii = [0.42, 0.42, 0.42]
+material = "deep"
+
+[[volume]]
+name = "nape_s"
+bone = "Body"
+asleep = "Neck"
+shape = "crystal"
+a = [-0.35, 2.8, -3.25]
+b = [-0.85, 2.95, -2.2]
+radii = [0.3, 0.3, 0.3]
+material = "flake"
+mirror = true
+
+[[volume]]
+name = "breast"
+bone = "Body"
+asleep = "Chest"
+shape = "crystal"
+a = [0.0, 2.7, -2.9]
+b = [0.0, 1.55, -1.75]
+radii = [0.42, 0.42, 0.42]
+material = "deep"
+
+# --- the blades down its back, which is what glows: the tallest between the shoulders
+
+[[volume]]
+name = "blade_0"
+bone = "Blades"
+asleep = "Chest"
+shape = "crystal"
+a = [0.0, 3.25, -1.75]
+b = [0.0, 4.57, -0.93]
+radii = [0.2, 0.2, 0.2]
+material = "blade"
+
+[[volume]]
+name = "blade_1"
+bone = "Blades"
+asleep = "Chest"
+shape = "crystal"
+a = [0.0, 3.25, -1.05]
+b = [0.0, 4.99, 0.03]
+radii = [0.23, 0.23, 0.23]
+material = "blade"
+
+[[volume]]
+name = "blade_2"
+bone = "Blades"
+asleep = "Ribs"
+shape = "crystal"
+a = [0.0, 3.3, -0.3]
+b = [0.0, 4.83, 0.65]
+radii = [0.21, 0.21, 0.21]
+material = "blade"
+
+[[volume]]
+name = "blade_3"
+bone = "Blades"
+asleep = "Loin"
+shape = "crystal"
+a = [0.0, 3.3, 0.42]
+b = [0.0, 4.62, 1.24]
+radii = [0.2, 0.2, 0.2]
+material = "blade"
+
+[[volume]]
+name = "blade_4"
+bone = "Blades"
+asleep = "Loin"
+shape = "crystal"
+a = [0.0, 3.3, 1.1]
+b = [0.0, 4.45, 1.81]
+radii = [0.18, 0.18, 0.18]
+material = "blade"
+
+[[volume]]
+name = "blade_5"
+bone = "Blades"
+asleep = "Hips"
+shape = "crystal"
+a = [0.0, 3.3, 1.75]
+b = [0.0, 4.36, 2.41]
+radii = [0.17, 0.17, 0.17]
+material = "blade"
+
+[[volume]]
+name = "blade_6"
+bone = "Blades"
+asleep = "Hips"
+shape = "crystal"
+a = [0.0, 3.3, 2.35]
+b = [0.0, 4.19, 2.9]
+radii = [0.15, 0.15, 0.15]
+material = "blade"
+
+[[volume]]
+name = "shard_0"
+bone = "Body"
+asleep = "Ribs"
+shape = "crystal"
+a = [-0.34, 3.22, -0.72]
+b = [-0.7, 3.95, -0.14]
+radii = [0.15, 0.15, 0.15]
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "shard_1"
+bone = "Body"
+asleep = "Ribs"
+shape = "crystal"
+a = [-0.36, 3.25, 0.1]
+b = [-0.69, 3.9, 0.62]
+radii = [0.14, 0.14, 0.14]
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "shard_2"
+bone = "Body"
+asleep = "Loin"
+shape = "crystal"
+a = [-0.34, 3.25, 0.85]
+b = [-0.64, 3.85, 1.33]
+radii = [0.13, 0.13, 0.13]
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "shard_3"
+bone = "Body"
+asleep = "Hips"
+shape = "crystal"
+a = [-0.38, 3.25, 2.2]
+b = [-0.71, 3.9, 2.72]
+radii = [0.14, 0.14, 0.14]
+material = "edge"
+mirror = true
+
+# --- head: flat and wide
+
+[[volume]]
+name = "skull"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 3.15, -3.75]
+radii = [0.58, 0.46, 0.6]
+material = "glass"
+blend = 0.08
+
+[[volume]]
+name = "muzzle"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 3.02, -4.0]
+b = [0.0, 2.9, -4.62]
+radii = [0.42, 0.42, 0.42]
+tip = 0.33
+material = "glass"
+blend = 0.08
+
+[[volume]]
+name = "bridge"
+bone = "Head"
+asleep = "Head"
+shape = "crystal"
+a = [0.0, 3.32, -3.55]
+b = [0.0, 2.98, -4.92]
+radii = [0.22, 0.22, 0.22]
+material = "flake"
+
+[[volume]]
+name = "jaw"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [0.0, 2.72, -3.6]
+b = [0.0, 2.62, -4.42]
+radii = [0.34, 0.34, 0.34]
+tip = 0.22
+material = "deep"
+blend = 0.05
+
+[[volume]]
+name = "nose"
+bone = "Head"
+asleep = "Head"
+shape = "ellipsoid"
+a = [0.0, 3.06, -4.95]
+radii = [0.17, 0.11, 0.1]
+material = "dark"
+blend = 0.02
+
+[[volume]]
+name = "cheek"
+bone = "Head"
+asleep = "Head"
+shape = "crystal"
+a = [-0.3, 2.95, -4.15]
+b = [-0.78, 2.78, -3.2]
+radii = [0.24, 0.24, 0.24]
+material = "flake"
+mirror = true
+
+[[volume]]
+name = "brow"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.52, 3.45, -3.72]
+b = [-0.17, 3.24, -4.38]
+radii = [0.13, 0.13, 0.13]
+tip = 0.07
+material = "deep"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "ear"
+bone = "Head"
+asleep = "Head"
+shape = "crystal"
+a = [-0.38, 3.35, -3.5]
+b = [-0.62, 3.98, -3.2]
+radii = [0.19, 0.19, 0.19]
+material = "deep"
+mirror = true
+
+[[volume]]
+name = "fang"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.2, 2.78, -4.76]
+b = [-0.21, 2.5, -4.78]
+radii = [0.07, 0.07, 0.07]
+tip = 0.03
+material = "fang"
+mirror = true
+
+[[volume]]
+name = "socket"
+bone = "Head"
+asleep = "Head"
+shape = "box"
+a = [-0.48, 3.17, -4.12]
+radii = [0.13, 0.06, 0.16]
+material = "dark"
+cut = true
+mirror = true
+
+[[volume]]
+name = "eye"
+bone = "Eyes"
+shape = "box"
+a = [-0.36, 3.17, -4.1]
+radii = [0.09, 0.07, 0.14]
+material = "eye"
+mirror = true
+
+# --- legs: thick at the shoulder, wide in the paw
+
+[[volume]]
+name = "arm"
+bone = "LegF"
+asleep = "Arm"
+shape = "capsule"
+a = [-0.75, 2.4, -1.9]
+b = [-0.92, 1.55, -1.35]
+radii = [0.46, 0.46, 0.46]
+tip = 0.34
+material = "glass"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "forearm"
+bone = "LegF"
+asleep = "Forearm"
+shape = "capsule"
+a = [-0.92, 1.55, -1.35]
+b = [-0.88, 0.62, -1.8]
+radii = [0.34, 0.34, 0.34]
+tip = 0.23
+material = "glass"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "shin_f"
+bone = "LegF"
+asleep = "Forearm"
+shape = "crystal"
+a = [-0.94, 1.75, -1.29]
+b = [-0.91, 0.74, -1.9]
+radii = [0.22, 0.22, 0.22]
+material = "flake"
+mirror = true
+
+[[volume]]
+name = "elbow"
+bone = "LegF"
+asleep = "Forearm"
+shape = "capsule"
+a = [-0.92, 1.55, -1.35]
+b = [-0.97, 1.67, -0.85]
+radii = [0.2, 0.2, 0.2]
+tip = 0.05
+material = "deep"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "wrist"
+bone = "LegF"
+asleep = "Wrist"
+shape = "capsule"
+a = [-0.88, 0.62, -1.8]
+b = [-0.88, 0.24, -1.88]
+radii = [0.23, 0.23, 0.23]
+tip = 0.24
+material = "deep"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "thigh"
+bone = "LegB"
+asleep = "Thigh"
+shape = "capsule"
+a = [-0.68, 2.55, 2.1]
+b = [-0.92, 1.65, 1.5]
+radii = [0.55, 0.55, 0.55]
+tip = 0.38
+material = "glass"
+blend = 0.12
+mirror = true
+
+[[volume]]
+name = "shank"
+bone = "LegB"
+asleep = "Shank"
+shape = "capsule"
+a = [-0.92, 1.65, 1.5]
+b = [-0.86, 0.98, 2.62]
+radii = [0.36, 0.36, 0.36]
+tip = 0.2
+material = "glass"
+blend = 0.06
+mirror = true
+
+[[volume]]
+name = "shin_b"
+bone = "LegB"
+asleep = "Shank"
+shape = "crystal"
+a = [-0.96, 1.8, 1.38]
+b = [-0.89, 1.08, 2.52]
+radii = [0.22, 0.22, 0.22]
+material = "flake"
+mirror = true
+
+[[volume]]
+name = "cannon"
+bone = "LegB"
+asleep = "Cannon"
+shape = "capsule"
+a = [-0.86, 0.98, 2.62]
+b = [-0.86, 0.24, 2.4]
+radii = [0.21, 0.21, 0.21]
+tip = 0.22
+material = "deep"
+blend = 0.05
+mirror = true
+
+[[volume]]
+name = "heel"
+bone = "LegB"
+asleep = "Cannon"
+shape = "capsule"
+a = [-0.86, 0.93, 2.62]
+b = [-0.86, 1.28, 2.94]
+radii = [0.18, 0.18, 0.18]
+tip = 0.05
+material = "deep"
+blend = 0.03
+mirror = true
+
+[[volume]]
+name = "paw_f"
+bone = "LegF"
+asleep = "PawF"
+shape = "ellipsoid"
+a = [-0.88, 0.21, -2.04]
+radii = [0.34, 0.21, 0.44]
+material = "deep"
+blend = 0.04
+mirror = true
+
+[[volume]]
+name = "claw_f0"
+bone = "LegF"
+asleep = "PawF"
+shape = "capsule"
+a = [-1.1, 0.24, -2.3]
+b = [-1.14, 0.05, -2.66]
+radii = [0.1, 0.1, 0.1]
+tip = 0.03
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "claw_f1"
+bone = "LegF"
+asleep = "PawF"
+shape = "capsule"
+a = [-0.88, 0.24, -2.38]
+b = [-0.88, 0.05, -2.74]
+radii = [0.1, 0.1, 0.1]
+tip = 0.03
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "claw_f2"
+bone = "LegF"
+asleep = "PawF"
+shape = "capsule"
+a = [-0.66, 0.24, -2.3]
+b = [-0.62, 0.05, -2.66]
+radii = [0.1, 0.1, 0.1]
+tip = 0.03
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "paw_b"
+bone = "LegB"
+asleep = "PawB"
+shape = "ellipsoid"
+a = [-0.86, 0.21, 2.24]
+radii = [0.34, 0.21, 0.44]
+material = "deep"
+blend = 0.04
+mirror = true
+
+[[volume]]
+name = "claw_b0"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-1.08, 0.24, 1.98]
+b = [-1.12, 0.05, 1.62]
+radii = [0.1, 0.1, 0.1]
+tip = 0.03
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "claw_b1"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.86, 0.24, 1.9]
+b = [-0.86, 0.05, 1.54]
+radii = [0.1, 0.1, 0.1]
+tip = 0.03
+material = "edge"
+mirror = true
+
+[[volume]]
+name = "claw_b2"
+bone = "LegB"
+asleep = "PawB"
+shape = "capsule"
+a = [-0.64, 0.24, 1.98]
+b = [-0.6, 0.05, 1.62]
+radii = [0.1, 0.1, 0.1]
+tip = 0.03
+material = "edge"
+mirror = true
+
+# --- tail: long, and it ends in a blade
+
+[[volume]]
+name = "tail_0"
+bone = "Tail"
+asleep = "Tail1"
+shape = "capsule"
+a = [0.0, 3.1, 2.85]
+b = [0.0, 2.35, 3.95]
+radii = [0.27, 0.27, 0.27]
+tip = 0.21
+material = "glass"
+blend = 0.06
+
+[[volume]]
+name = "tail_1"
+bone = "Tail"
+asleep = "Tail2"
+shape = "capsule"
+a = [0.0, 2.35, 3.95]
+b = [0.0, 1.75, 5.0]
+radii = [0.21, 0.21, 0.21]
+tip = 0.16
+material = "glass"
+blend = 0.06
+
+[[volume]]
+name = "tail_2"
+bone = "Tail"
+asleep = "Tail3"
+shape = "capsule"
+a = [0.0, 1.75, 5.0]
+b = [0.0, 1.95, 5.75]
+radii = [0.16, 0.16, 0.16]
+tip = 0.13
+material = "deep"
+blend = 0.06
+
+[[volume]]
+name = "tail_blade"
+bone = "Tail"
+asleep = "TailBlade"
+shape = "crystal"
+a = [0.0, 1.85, 5.5]
+b = [0.0, 2.95, 6.47]
+radii = [0.2, 0.2, 0.2]
+material = "edge"
+
+[[volume]]
+name = "tail_barb"
+bone = "Tail"
+asleep = "TailBlade"
+shape = "crystal"
+a = [0.0, 1.93, 5.45]
+b = [0.0, 1.73, 6.47]
+radii = [0.14, 0.14, 0.14]
+material = "edge"
+
+# How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
+[sleep_pose.Body]
+rx = 2.0
+ry = -6.0
+rz = 14.0
+ty = -1.5
+
+[sleep_pose.Head]
+rx = -6.0
+ry = -1.9
+rz = -10.0
+tx = -0.29
+ty = -0.45
+tz = 0.11
+
+[sleep_pose.LegFL]
+rx = 75.0
+ry = -14.5
+rz = 1.8
+tx = -0.27
+ty = 0.13
+tz = 0.3
+
+[sleep_pose.LegFR]
+rx = 75.0
+ry = -10.5
+rz = -20.5
+tx = -0.32
+ty = -0.23
+tz = 0.15
+
+[sleep_pose.LegBL]
+rx = 75.0
+ry = -18.5
+rz = 34.8
+tx = 0.24
+ty = -0.29
+tz = -0.13
+
+[sleep_pose.LegBR]
+rx = 75.0
+ry = -18.5
+rz = 34.8
+tx = 0.16
+ty = -0.1
+tz = -0.28
+
+[sleep_pose.Tail]
+rx = -17.8
+ry = 52.7
+rz = 4.0
+
+# Where the snore bubble grows: over the nose.
+[points.snout]
+bone = "Head"
+asleep = "Head"
+at = [0.0, 2.95, -5.15]
+
+# --- asleep ---
+
+[asleep]
+copies = "un leopardo dormido: la barbilla sobre las manos y la cadera vencida a un lado"
+side = "left"
+
+[[asleep.joint]]
+name = "Chest"
+pivot = [0.0, 2.7, -1.6]
+
+[[asleep.joint]]
+name = "Neck"
+parent = "Chest"
+pivot = [0.0, 2.95, -2.4]
+
+[[asleep.joint]]
+name = "Head"
+parent = "Neck"
+pivot = [0.0, 3.05, -3.3]
+
+[[asleep.joint]]
+name = "Ribs"
+parent = "Chest"
+pivot = [0.0, 2.8, -0.4]
+
+[[asleep.joint]]
+name = "Loin"
+parent = "Ribs"
+pivot = [0.0, 2.95, 0.8]
+
+[[asleep.joint]]
+name = "Hips"
+parent = "Loin"
+pivot = [0.0, 2.9, 1.8]
+
+[[asleep.joint]]
+name = "Scapula"
+parent = "Chest"
+pivot = [-0.6, 2.7, -1.8]
+mirror = true
+
+[[asleep.joint]]
+name = "Tail1"
+parent = "Hips"
+pivot = [0.0, 3.1, 2.85]
+
+[[asleep.joint]]
+name = "Tail2"
+parent = "Tail1"
+pivot = [0.0, 2.35, 3.95]
+
+[[asleep.joint]]
+name = "Tail3"
+parent = "Tail2"
+pivot = [0.0, 1.75, 5.0]
+
+[[asleep.joint]]
+name = "TailBlade"
+parent = "Tail3"
+pivot = [0.0, 1.95, 5.75]
+
+[[asleep.joint]]
+name = "Arm"
+parent = "Chest"
+pivot = [-0.75, 2.4, -1.9]
+mirror = true
+
+[[asleep.joint]]
+name = "Forearm"
+parent = "Arm"
+pivot = [-0.92, 1.55, -1.35]
+mirror = true
+
+[[asleep.joint]]
+name = "Wrist"
+parent = "Forearm"
+pivot = [-0.88, 0.62, -1.8]
+mirror = true
+
+[[asleep.joint]]
+name = "PawF"
+parent = "Wrist"
+pivot = [-0.88, 0.24, -1.88]
+mirror = true
+
+[[asleep.joint]]
+name = "Thigh"
+parent = "Hips"
+pivot = [-0.68, 2.55, 2.1]
+mirror = true
+
+[[asleep.joint]]
+name = "Shank"
+parent = "Thigh"
+pivot = [-0.92, 1.65, 1.5]
+mirror = true
+
+[[asleep.joint]]
+name = "Cannon"
+parent = "Shank"
+pivot = [-0.86, 0.98, 2.62]
+mirror = true
+
+[[asleep.joint]]
+name = "PawB"
+parent = "Cannon"
+pivot = [-0.86, 0.24, 2.4]
+mirror = true
+
+[asleep.pose.Chest]
+rx = -3.0
+rz = 5.0
+ty = -1.48
+
+[asleep.pose.Neck]
+rx = -17.3
+ry = -2.3
+rz = -6.2
+tx = 0.02
+ty = -0.03
+tz = 0.01
+
+[asleep.pose.Head]
+rx = 16.6
+ry = -5.2
+rz = 3.6
+tx = 0.04
+ty = -0.07
+
+[asleep.pose.Ribs]
+rx = 2.6
+ry = -4.2
+rz = 7.0
+
+[asleep.pose.Loin]
+rx = -1.3
+ry = -5.9
+rz = 13.9
+
+[asleep.pose.Hips]
+rx = 0.8
+ry = -7.1
+rz = 15.1
+tx = -0.25
+ty = -0.51
+
+[asleep.pose.ScapulaL]
+rx = -5.0
+ry = 0.4
+rz = 6.0
+
+[asleep.pose.ScapulaR]
+rx = -5.0
+ry = 0.4
+rz = -6.0
+
+[asleep.pose.Tail1]
+rx = 60.0
+ry = 62.0
+rz = -70.8
+
+[asleep.pose.Tail2]
+rx = -12.0
+ry = 21.4
+rz = 10.4
+
+[asleep.pose.Tail3]
+rx = 47.3
+ry = 42.7
+rz = -15.7
+
+[asleep.pose.TailBlade]
+rx = 30.5
+ry = 24.1
+rz = -23.5
+
+[asleep.pose.ArmL]
+rx = 78.9
+ry = 9.9
+rz = -34.7
+tx = -0.06
+ty = 0.17
+tz = -0.06
+
+[asleep.pose.ArmR]
+rx = 93.2
+ry = -33.7
+rz = 79.0
+tx = 0.03
+ty = 0.03
+tz = -0.06
+
+[asleep.pose.ForearmL]
+rx = 6.5
+ry = -31.6
+rz = 60.0
+
+[asleep.pose.ForearmR]
+rx = 36.2
+ry = 33.9
+rz = -103.9
+
+[asleep.pose.WristL]
+rx = 8.4
+ry = 1.8
+rz = -1.2
+
+[asleep.pose.WristR]
+rx = 7.5
+ry = 0.8
+rz = -5.3
+
+[asleep.pose.PawFL]
+rx = -68.0
+ry = 12.5
+
+[asleep.pose.PawFR]
+rx = -68.0
+ry = -12.5
+
+[asleep.pose.ThighL]
+rx = 44.7
+ry = -54.8
+rz = 26.1
+tx = 0.07
+ty = 0.08
+tz = -0.01
+
+[asleep.pose.ThighR]
+rx = 35.9
+ry = -47.7
+rz = -22.2
+
+[asleep.pose.ShankL]
+rx = 64.7
+ry = 33.8
+rz = 38.7
+
+[asleep.pose.ShankR]
+rx = 10.0
+ry = 30.9
+rz = 145.6
+
+[asleep.pose.CannonL]
+rx = -53.8
+ry = 15.1
+rz = -88.2
+
+[asleep.pose.CannonR]
+rx = -8.9
+ry = 19.5
+rz = -145.8
+
+[asleep.pose.PawBL]
+rx = -73.2
+ry = 4.6
+rz = -11.8
+
+[asleep.pose.PawBR]
+rx = -64.8
+ry = 11.0
+rz = -12.7
+
+# The three mutations. The recipe is in gen/recipes.py; here, where each feature grows.
+
+[mutation.Golden]
+
+[[mutation.Golden.plate]]
+name = "band_a"
+bone = "Body"
+asleep = "Ribs"
+shape = "box"
+a = [-0.7, 2.85, -0.75]
+radii = [0.5, 0.8, 0.17]
+lift = 0.09
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_b"
+bone = "Body"
+asleep = "Ribs"
+shape = "box"
+a = [-0.7, 2.85, -0.2]
+radii = [0.5, 0.8, 0.17]
+lift = 0.09
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_c"
+bone = "Body"
+asleep = "Loin"
+shape = "box"
+a = [-0.7, 2.95, 0.4]
+radii = [0.5, 0.8, 0.17]
+lift = 0.09
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_d"
+bone = "Body"
+asleep = "Loin"
+shape = "box"
+a = [-0.7, 2.95, 0.95]
+radii = [0.5, 0.8, 0.17]
+lift = 0.09
+mirror = true
+
+[[mutation.Golden.plate]]
+name = "band_e"
+bone = "Body"
+asleep = "Loin"
+shape = "box"
+a = [-0.7, 2.95, 1.5]
+radii = [0.5, 0.8, 0.17]
+lift = 0.09
+mirror = true
+
+[mutation.Crystal]
+
+[[mutation.Crystal.cluster]]
+name = "shoulder"
+bone = "Body"
+asleep = "Chest"
+at = [0.7, 3.35, -1.6]
+toward = [0.8, 1.0, 0.3]
+size = 1.2
+
+[[mutation.Crystal.cluster]]
+name = "flank"
+bone = "Body"
+asleep = "Ribs"
+at = [-0.65, 3.25, -0.1]
+toward = [-0.8, 1.0, 0.2]
+size = 1.0
+
+[[mutation.Crystal.cluster]]
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.5, 3.55, 2.2]
+toward = [0.6, 1.0, 0.6]
+size = 1.15
+
+[[mutation.Crystal.cluster]]
+name = "neck"
+bone = "Body"
+asleep = "Neck"
+at = [-0.3, 3.55, -2.7]
+toward = [-0.5, 1.0, 0.0]
+size = 0.85
+
+[mutation.Shadow]
+
+[[mutation.Shadow.wisp]]
+name = "shoulder"
+bone = "Body"
+asleep = "Chest"
+at = [0.55, 3.5, -1.3]
+toward = [0.4, 1.0, 0.8]
+size = 1.3
+
+[[mutation.Shadow.wisp]]
+name = "flank"
+bone = "Body"
+asleep = "Loin"
+at = [-0.5, 3.45, 0.5]
+toward = [-0.4, 1.0, 0.8]
+size = 1.2
+
+[[mutation.Shadow.wisp]]
+name = "rump"
+bone = "Body"
+asleep = "Hips"
+at = [0.3, 3.6, 2.4]
+toward = [0.2, 1.0, 1.0]
+size = 1.3
+
+[[mutation.Shadow.wisp]]
+name = "heel"
+bone = "LegBL"
+asleep = "CannonL"
+at = [-0.86, 1.0, 2.8]
+toward = [-0.2, 0.5, 1.0]
+size = 0.9
+
+[[mutation.Shadow.wisp]]
+name = "heel_r"
+bone = "LegBR"
+asleep = "CannonR"
+at = [0.86, 1.0, 2.8]
+toward = [0.2, 0.5, 1.0]
+size = 0.9
