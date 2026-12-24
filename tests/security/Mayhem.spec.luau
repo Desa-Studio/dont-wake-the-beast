@@ -67,6 +67,11 @@ local function playerProblems(m: Mayhem.Mayhem): { string }
 			end
 			seen[id] = true
 		end
+		for index, code in profile.codes do
+			if table.find(profile.codes, code) ~= index then
+				table.insert(problems, `the code {code} paid twice`)
+			end
+		end
 		if m.h.ctx.Trip.calmChargesOf(session) < 0 then
 			table.insert(problems, "less than no Calm charges")
 		end

@@ -41,6 +41,7 @@ local function mix(from: Light, to: Light, share: number, top: Top): Light
 		Saturation = math.lerp(from.Saturation, to.Saturation, share),
 		Sky = top.Sky,
 		Stars = top.Stars,
+		KeepsSky = from.KeepsSky and to.KeepsSky,
 	}
 end
 

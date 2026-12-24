@@ -68,7 +68,7 @@ local BUTTONS: { Spec } = {
 		icon = "More",
 		theme = "yellow",
 		panel = MENU,
-		marks = { "Pen", "Upgrades", "Rebirth", "Biomes", "Settings" },
+		marks = { "Pen", "Upgrades", "Rebirth", "Biomes", "Codes", "Settings" },
 	},
 }
 table.freeze(BUTTONS)

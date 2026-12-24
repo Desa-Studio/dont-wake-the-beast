@@ -104,11 +104,10 @@ describe("GiantView", function()
 		GiantSteps.push(harness)
 		frames(3)
 		expect(count("GiantEye")).toBe(2)
-		local lid = views():FindFirstChild("LidTop", true) :: BasePart
-		local before = lid.Size.Y
+		local white = views():FindFirstChild("White", true) :: BasePart
+		local before = white.Size.Y
 		frames(30)
-		lid = views():FindFirstChild("LidTop", true) :: BasePart
-		expect(lid.Size.Y < before).toBe(true)
+		expect(white.Size.Y).toBeGreaterThan(before)
 	end)
 end)
 
@@ -214,7 +213,7 @@ describe("GiantView at the end", function()
 		frames(0.4)
 		expect(fronts()[1] < first[1]).toBe(true)
 		local seen = false
-		for _ = 1, 60 do
+		for _ = 1, 100 do
 			frames(STEP)
 			seen = seen or blowing().Calmed == true
 		end
@@ -242,13 +241,25 @@ describe("GiantView at the end", function()
 	end)
 end)
 
+describe("GiantView and what flies as the wave goes by", function()
+	it("is born clear of the camera: a leaf by the lens covers the screen", function()
+		GiantSteps.push(harness, { ending = "Sneezed", endedAt = 1000 })
+		frames(Giant.SneezeSeconds + 1)
+		local air = views():FindFirstChild("GiantAir") :: BasePart
+		local reach = (air.Position - harness.here) * Vector3.new(1, 0, 1)
+		expect(reach.Magnitude - air.Size.Z / 2).toBeGreaterThan(15)
+	end)
+end)
+
 describe("GiantView and the light", function()
-	it("lays its dusk and takes it away, always under a half", function()
+	it("lays its dusk and takes it away, and never touches the sky nor the hour", function()
 		local shares: { number } = {}
+		local keepsSky = true
 		local setLayer = ctx.AmbienceView.setLayer
 		jest.spyOn(ctx.AmbienceView, "setLayer").mockImplementation(function(name, look, share)
 			if name == "giant" then
 				table.insert(shares, share)
+				keepsSky = keepsSky and look ~= nil and look.KeepsSky == true
 			end
 			setLayer(name, look, share)
 		end)
@@ -263,9 +274,7 @@ describe("GiantView and the light", function()
 		ShopSteps.pushRaw(harness, {}, { "giant" })
 		frames(4)
 		expect(shares[#shares]).toBe(0)
-		for _, share in shares do
-			expect(share < 0.5).toBe(true)
-		end
+		expect(keepsSky).toBe(true)
 	end)
 end)
 

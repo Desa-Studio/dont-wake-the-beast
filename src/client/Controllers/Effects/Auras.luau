@@ -1,14 +1,16 @@
 --!strict
 -- Auras: a low pillar and some specks over the mutated beasts of the pens, so that whoever goes by the
--- plaza sees who has one (spec 007, J4): the rarest ones of each pen, a few in all. None shows in `Low`,
--- where the paint of the beast tells its mutation.
+-- plaza sees who has one, and a shape of its own at its feet (Crowns), which tells the mutation without its
+-- color (spec 007, J4): the rarest ones of each pen, a few in all. In `Low` the shape alone is left.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local CrownLooks = require(ReplicatedStorage.Shared.Config.CrownLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
+local Crowns = require(script.Parent.Crowns)
 local Ribbons = require(script.Parent.Ribbons)
 local Specks = require(script.Parent.Specks)
 
@@ -17,8 +19,11 @@ type PenMutant = WorldViews.PenMutant
 type Aura = {
 	read stack: Ribbons.Stack,
 	read emitters: { ParticleEmitter },
+	read crown: Crowns.Crown,
 	read mutation: string,
 	drawing: Model?,
+	-- The scale of the drawing it was fitted to.
+	scale: number,
 }
 
 local NAME = "MutantAura"
@@ -27,6 +32,8 @@ local RANK: { [string]: number } = { Shadow = 1, Crystal = 2, Golden = 3 }
 table.freeze(RANK)
 -- The specks come out of a box this big, times the scale of the beast.
 local ROOM = Vector3.new(4, 3, 4)
+-- The ground of the pens: the feet of some drawings go a little under it.
+local GROUND = 0
 
 local Auras = {}
 
@@ -35,6 +42,7 @@ local parent: Instance? = nil
 local detail: Creature.Detail = "High"
 local auras: { Aura } = {}
 local sinceLook = 0
+local elapsed = 0
 
 local function take(mutation: string, folder: Instance): Aura
 	for _, aura in auras do
@@ -48,21 +56,42 @@ local function take(mutation: string, folder: Instance): Aura
 	local aura: Aura = {
 		stack = stack,
 		emitters = Specks.fill(stack.spot, look.Specks),
+		crown = Crowns.build(mutation, folder),
 		mutation = mutation,
 		drawing = nil,
+		scale = 0,
 	}
 	stack.spot.Parent = folder
 	table.insert(auras, aura)
 	return aura
 end
 
-local function leave(aura: Aura)
-	aura.drawing = nil
+-- Leaves the shape of `aura` alone.
+local function dim(aura: Aura)
 	Ribbons.hide(aura.stack)
 	Specks.set(aura.emitters, false)
 end
 
--- Those of `mutants` that get an aura, the rarest first and, of these, the nearest to `camera`.
+local function leave(aura: Aura)
+	aura.drawing = nil
+	dim(aura)
+	Crowns.hide(aura.crown)
+end
+
+-- Makes `aura` as big as its `drawing`, which is smaller in a full pen.
+local function fit(aura: Aura, drawing: Model)
+	local scale = drawing:GetScale()
+	if aura.scale == scale then
+		return
+	end
+	aura.scale = scale
+	aura.stack.spot.Size = ROOM * scale
+	local box = ctx.BeastView.boxOf(drawing)
+	local size = box.high - box.low
+	Crowns.show(aura.crown, math.max(size.X, size.Z) / 2, GROUND)
+end
+
+-- Those of `mutants` near enough that get an aura, the rarest first and, of these, the nearest to `camera`.
 local function chosen(mutants: { PenMutant }, camera: Vector3?): { [Model]: string }
 	local far: { [PenMutant]: number } = {}
 	for _, mutant in mutants do
@@ -78,7 +107,9 @@ local function chosen(mutants: { PenMutant }, camera: Vector3?): { [Model]: stri
 	local count = 0
 	for _, mutant in mutants do
 		local mine = ofPen[mutant.plot] or 0
-		local fits = count < WonderLooks.MaxAuras and mine < WonderLooks.MaxPenAuras
+		local fits = count < WonderLooks.MaxAuras
+			and mine < WonderLooks.MaxPenAuras
+			and far[mutant] < CrownLooks.PenStuds
 		if fits and WonderLooks.Auras[mutant.mutation] then
 			found[mutant.drawing] = mutant.mutation
 			ofPen[mutant.plot] = mine + 1
@@ -90,20 +121,21 @@ end
 
 -- Gives an aura to each beast that gets one and takes it from the rest.
 local function look(folder: Instance, camera: Vector3?)
-	local wanted = if detail == "High" then chosen(ctx.PenView.mutants(), camera) else {}
+	local wanted = chosen(ctx.PenView.mutants(), camera)
 	for _, aura in auras do
 		local drawing = aura.drawing
 		if drawing and wanted[drawing] == aura.mutation then
 			wanted[drawing] = nil
+			fit(aura, drawing)
 		elseif drawing then
 			leave(aura)
 		end
 	end
 	for drawing, mutation in wanted do
 		local aura = take(mutation, folder)
-		aura.drawing = drawing
-		aura.stack.spot.Size = ROOM * drawing:GetScale()
-		Specks.set(aura.emitters, true)
+		aura.drawing, aura.scale = drawing, 0
+		fit(aura, drawing)
+		Specks.set(aura.emitters, detail == "High")
 	end
 end
 
@@ -119,6 +151,8 @@ function Auras.step(seconds: number, camera: Vector3?)
 		return
 	end
 	sinceLook += seconds
+	-- For who wants less motion they neither turn nor float.
+	elapsed += if detail == "High" then seconds else 0
 	if sinceLook >= BeastLook.ViewCheckSeconds then
 		sinceLook = 0
 		look(folder, camera)
@@ -127,8 +161,11 @@ function Auras.step(seconds: number, camera: Vector3?)
 		local drawing = aura.drawing
 		if drawing then
 			local at = drawing:GetPivot().Position
-			local up = Vector3.yAxis * WonderLooks.Auras[aura.mutation].Pillar.Height
-			Ribbons.draw(aura.stack, at, at + up, 1, detail)
+			Crowns.place(aura.crown, at, elapsed)
+			if detail == "High" then
+				local up = Vector3.yAxis * WonderLooks.Auras[aura.mutation].Pillar.Height
+				Ribbons.draw(aura.stack, at, at + up, 1, detail)
+			end
 		end
 	end
 end
@@ -136,9 +173,11 @@ end
 -- How much shows from now on.
 function Auras.setDetail(wanted: Creature.Detail)
 	detail = wanted
-	if wanted == "Low" then
-		for _, aura in auras do
-			leave(aura)
+	for _, aura in auras do
+		if wanted == "Low" then
+			dim(aura)
+		elseif aura.drawing then
+			Specks.set(aura.emitters, true)
 		end
 	end
 end

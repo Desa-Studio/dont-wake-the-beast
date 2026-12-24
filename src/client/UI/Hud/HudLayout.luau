@@ -252,7 +252,14 @@ local function placeSpeech(root: Frame, layer: Instance, ctx: ClientContext, siz
 		width = math.min(width, HudLayout.sizeOf(layer).X - 2 * DRINK_RIGHT)
 	end
 	root.AnchorPoint = Vector2.new(0.5, if isLow then 1 else 0)
-	root.Position = UDim2.new(0.5, 0, if isLow then 1 else 0, if isLow then -SPEECH.Bottom else top)
+	-- In a narrow window it moves off the clock of the night, at its left.
+	local room = HudLayout.sizeOf(layer).X - width
+	local clock = Theme.Night.Clock
+	local isBeside = not compact and top < clock.Top + clock.Size.Y
+	local left = if isBeside then clock.Left + clock.Size.X + SPEECH.Gap else 0
+	local shift = math.clamp(left - room / 2, 0, math.max(0, room / 2))
+	root.Position =
+		UDim2.new(0.5, shift, if isLow then 1 else 0, if isLow then -SPEECH.Bottom else top)
 	root.Size = UDim2.fromOffset(width, size.Y)
 end
 

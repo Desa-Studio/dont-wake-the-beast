@@ -166,8 +166,8 @@ describe("Input keys", function()
 		end
 
 		expect(clashes).toEqual({})
-		-- Four actions of the game, Back and Menu with two each, the cart, the drink and seven numbers.
-		expect(count).toBe(21)
+		-- Four actions of the game, Back and Menu with two each, the cart, the drink and eight numbers.
+		expect(count).toBe(22)
 	end)
 end)
 

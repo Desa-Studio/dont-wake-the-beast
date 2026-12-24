@@ -261,6 +261,16 @@ function Shop.takeSecondChance(session: Session): boolean
 	return true
 end
 
+-- Saves `count` Second Chances for the player of `session`, a present of the game, and tells their
+-- client. It asks for no save: whoever gives them saves what they are given for too.
+function Shop.addSecondChances(session: Session, count: number)
+	local profile = session.profile
+	if session.state == "ready" and profile and count > 0 then
+		profile.secondChances += count
+		publish(session)
+	end
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local service: Context.ShopService = Shop
 

@@ -19,6 +19,7 @@ export type Speaker =
 	| "Giant"
 	| "Zone"
 	| "Tutorial"
+	| "Invite"
 	| "Goal"
 
 export type Voice = {
@@ -31,7 +32,7 @@ export type Voice = {
 -- The first one speaks over the others. What says it in seconds goes before a giant, which takes over a minute: a
 -- mutation or a star that waited for it would be old news.
 local ORDER: { Speaker } =
-	{ "Danger", "Trip", "Banner", "Wonder", "Giant", "Zone", "Tutorial", "Goal" }
+	{ "Danger", "Trip", "Banner", "Wonder", "Giant", "Zone", "Tutorial", "Invite", "Goal" }
 table.freeze(ORDER)
 
 -- Who wants to speak on a layer and what is called when that changes, by speaker.
