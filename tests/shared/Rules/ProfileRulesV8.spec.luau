@@ -110,7 +110,7 @@ describe("ProfileRules.migrate and the rewards of version 8", function()
 		expect(#(kept :: { string })).toBe(50)
 		expect(#over).toBe(3)
 
-		expect(mendedTo("codes", "WELCOME")).toEqual({})
+		expect((mendedTo("codes", "WELCOME"))).toEqual({})
 	end)
 
 	it("never lets a broken count of friends pay twice", function()

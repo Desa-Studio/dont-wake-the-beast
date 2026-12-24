@@ -42,11 +42,8 @@ end)
 
 test("the client harness boots what Main boots but App, in its order", function()
 	local main = listOf("src/client/Main.client.luau", MAIN_LIST, "^%s*(%w+),$")
-	local harness = listOf(
-		"tests/client/ClientHarness.luau",
-		"local modules: { Lifecycle.Module } = {",
-		"^%s*require%([%w%.]-(%w+)%),$"
-	)
+	local harness =
+		listOf("tests/client/HarnessModules.luau", "\treturn {", "^%s*require%([%w%.]-(%w+)%),$")
 	table.insert(harness, "App")
 	expectEqual(table.concat(harness, " "), table.concat(main, " "), "modules")
 end)

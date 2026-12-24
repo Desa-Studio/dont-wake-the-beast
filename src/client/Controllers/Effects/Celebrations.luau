@@ -116,6 +116,10 @@ local function onPartied(party: MomentsTypes.Party)
 	if layout then
 		local at = CFrame.new(layout.pen.x, EffectLooks.ConfettiHeight, layout.pen.z)
 		Bursts.play("Confetti", at, colorOf(party.best))
+		local mutation = party.best.mutation
+		if mutation and party.isPremiere then
+			ctx.Effects.burst(mutation, CFrame.new(layout.pen.x, 1, layout.pen.z))
+		end
 	end
 end
 

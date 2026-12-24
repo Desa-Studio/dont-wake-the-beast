@@ -1,6 +1,7 @@
 --!strict
 -- PenShow: what every client sees of the pen on each plot. On the plot's model, the owner and the
--- coins on the pen as a function of time (`OwnerUserId`, `CoinsValue`, `CoinsAt`, `CoinsRate`);
+-- coins on the pen as a function of time (`OwnerUserId`, `CoinsValue`, `CoinsAt`, `CoinsRate`) and
+-- the owner's `Rebirths`;
 -- in its folder `PenBeasts`, an invisible part per beast on the spot of WorldLayout.penSpots that
 -- Rules/PenSpotRules gives it, with its `Species`, `Mutation` and `Size`; and on the sign, the
 -- owner's name, the coins per second and the owner's rebirths.
@@ -99,6 +100,12 @@ local function showCoins(model: Model, view: View?)
 	model:SetAttribute("CoinsRate", if coins then coins.rate else nil)
 end
 
+-- Writes the owner's rebirths on the model of the plot, which give the pen its look on every client
+-- (Config/PlotLooks), or takes them away.
+local function showRebirths(model: Model, view: View?)
+	model:SetAttribute("Rebirths", if view then view.rebirths else nil)
+end
+
 local function showSign(plot: Shown)
 	local labels, view = plot.labels, plot.view
 	if labels == nil then
@@ -151,6 +158,7 @@ function PenShow.write(index: number, view: View?)
 	plot.view = view
 	showBeasts(plot, if view then view.entries else {})
 	showCoins(plot.model, view)
+	showRebirths(plot.model, view)
 	showSign(plot)
 end
 
