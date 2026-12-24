@@ -1,0 +1,232 @@
+{
+ "name": "Horned",
+ "triangles": 5762,
+ "accent": "#ff5a18",
+ "head": [
+  0.0,
+  9.0,
+  -0.75
+ ],
+ "belt": {
+  "tile": 3.5999999999999996,
+  "size": [
+   4.8,
+   0.3,
+   9.9
+  ],
+  "center": [
+   0,
+   0.7499999999999999,
+   1.3499999999999999
+  ]
+ },
+ "meshes": [
+  {
+   "mesh": "Body",
+   "name": "Body",
+   "glow": false,
+   "triangles": 2336,
+   "size": [
+    9.0,
+    9.9,
+    13.8
+   ],
+   "offset": [
+    0.0,
+    4.95,
+    0.0
+   ]
+  },
+  {
+   "mesh": "Body_Glow",
+   "name": "Body",
+   "glow": true,
+   "triangles": 1128,
+   "size": [
+    9.021,
+    8.4,
+    12.921
+   ],
+   "offset": [
+    0.0,
+    5.1,
+    -0.45
+   ]
+  },
+  {
+   "mesh": "Head",
+   "name": "Head",
+   "glow": false,
+   "triangles": 1132,
+   "size": [
+    5.4,
+    7.8,
+    4.2
+   ],
+   "offset": [
+    0.0,
+    9.9,
+    -1.8
+   ],
+   "pivot": [
+    0.0,
+    7.8,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Head_Glow",
+   "name": "Head",
+   "glow": true,
+   "triangles": 26,
+   "size": [
+    3.621,
+    1.05,
+    0.3105
+   ],
+   "offset": [
+    0.0,
+    8.775,
+    -1.0448
+   ],
+   "pivot": [
+    0.0,
+    7.8,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Crest",
+   "name": "Crest",
+   "glow": false,
+   "triangles": 292,
+   "size": [
+    8.4,
+    6.6,
+    1.2
+   ],
+   "offset": [
+    0.0,
+    9.6,
+    -4.5
+   ],
+   "pivot": [
+    0.0,
+    6.9,
+    -4.5
+   ],
+   "motion": "rockZ",
+   "amp": 2.5,
+   "speed": 0.5,
+   "phase": 0.25
+  },
+  {
+   "mesh": "Crest_Glow",
+   "name": "Crest",
+   "glow": true,
+   "triangles": 446,
+   "size": [
+    7.821,
+    6.621,
+    1.221
+   ],
+   "offset": [
+    0.0,
+    9.6,
+    -4.5
+   ],
+   "pivot": [
+    0.0,
+    6.9,
+    -4.5
+   ],
+   "motion": "rockZ",
+   "amp": 2.5,
+   "speed": 0.5,
+   "phase": 0.25
+  },
+  {
+   "mesh": "Tail",
+   "name": "Tail",
+   "glow": false,
+   "triangles": 248,
+   "size": [
+    4.8,
+    3.3,
+    1.2
+   ],
+   "offset": [
+    1.5,
+    3.75,
+    -6.3
+   ],
+   "pivot": [
+    0.0,
+    3.0,
+    -6.45
+   ],
+   "motion": "rockZ",
+   "amp": 8,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Tail_Glow",
+   "name": "Tail",
+   "glow": true,
+   "triangles": 82,
+   "size": [
+    1.521,
+    2.121,
+    0.921
+   ],
+   "offset": [
+    3.15,
+    4.35,
+    -6.45
+   ],
+   "pivot": [
+    0.0,
+    3.0,
+    -6.45
+   ],
+   "motion": "rockZ",
+   "amp": 8,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Lids",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 72,
+   "size": [
+    4.8,
+    1.8,
+    0.3
+   ],
+   "offset": [
+    0.0,
+    9.0,
+    -0.75
+   ],
+   "pivot": [
+    0.0,
+    7.8,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  }
+ ]
+}

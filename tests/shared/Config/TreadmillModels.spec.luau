@@ -15,7 +15,7 @@ local describe, expect, it = JestGlobals.describe, JestGlobals.expect, JestGloba
 local ROOM = Vector3.new(9, 15, 14)
 -- What glows stands a hair off what it lies on.
 local SLACK = 2e-2
-local LAST_LEVEL = 3
+local LAST_LEVEL = 10
 local BELT_TOP = 0.9
 local RUNNER_TALL = 5
 local UPLOADED = "^rbxassetid://%d+$"

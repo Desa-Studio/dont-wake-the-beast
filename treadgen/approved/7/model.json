@@ -1,0 +1,257 @@
+{
+ "name": "Stag",
+ "triangles": 5402,
+ "accent": "#40e8ff",
+ "head": [
+  0.0,
+  9.3,
+  -1.35
+ ],
+ "belt": {
+  "tile": 3.5999999999999996,
+  "size": [
+   4.8,
+   0.3,
+   9.9
+  ],
+  "center": [
+   0,
+   0.7499999999999999,
+   1.3499999999999999
+  ]
+ },
+ "meshes": [
+  {
+   "mesh": "Body",
+   "name": "Body",
+   "glow": false,
+   "triangles": 3018,
+   "size": [
+    9.0,
+    10.2,
+    13.8
+   ],
+   "offset": [
+    0.0,
+    5.1,
+    0.0
+   ]
+  },
+  {
+   "mesh": "Body_Glow",
+   "name": "Body",
+   "glow": true,
+   "triangles": 62,
+   "size": [
+    1.521,
+    1.8105,
+    2.1
+   ],
+   "offset": [
+    3.45,
+    1.5052,
+    3.6
+   ]
+  },
+  {
+   "mesh": "Head",
+   "name": "Head",
+   "glow": false,
+   "triangles": 1550,
+   "size": [
+    9.0,
+    8.1,
+    5.4
+   ],
+   "offset": [
+    0.0,
+    10.95,
+    -2.1
+   ],
+   "pivot": [
+    0.0,
+    7.8,
+    -3.6
+   ],
+   "motion": "rockZ",
+   "amp": 3,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Head_Glow",
+   "name": "Head",
+   "glow": true,
+   "triangles": 428,
+   "size": [
+    9.021,
+    5.7105,
+    3.321
+   ],
+   "offset": [
+    0.0,
+    12.1552,
+    -2.85
+   ],
+   "pivot": [
+    0.0,
+    7.8,
+    -3.6
+   ],
+   "motion": "rockZ",
+   "amp": 3,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Tail",
+   "name": "Tail",
+   "glow": false,
+   "triangles": 128,
+   "size": [
+    1.8,
+    2.7,
+    1.5
+   ],
+   "offset": [
+    0.0,
+    6.45,
+    -6.15
+   ],
+   "pivot": [
+    0.0,
+    5.4,
+    -6.3
+   ],
+   "motion": "rockZ",
+   "amp": 14,
+   "speed": 1.5,
+   "phase": 0
+  },
+  {
+   "mesh": "WispL",
+   "name": "WispL",
+   "glow": false,
+   "triangles": 36,
+   "size": [
+    0.9,
+    1.2,
+    0.6
+   ],
+   "offset": [
+    -3.45,
+    5.7,
+    3.0
+   ],
+   "pivot": [
+    -3.45,
+    4.2,
+    3.9
+   ],
+   "motion": "bob",
+   "amp": 0.6,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "WispL_Glow",
+   "name": "WispL",
+   "glow": true,
+   "triangles": 36,
+   "size": [
+    0.921,
+    1.221,
+    0.621
+   ],
+   "offset": [
+    -3.45,
+    5.7,
+    3.0
+   ],
+   "pivot": [
+    -3.45,
+    4.2,
+    3.9
+   ],
+   "motion": "bob",
+   "amp": 0.6,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "WispR",
+   "name": "WispR",
+   "glow": false,
+   "triangles": 36,
+   "size": [
+    0.9,
+    1.2,
+    0.6
+   ],
+   "offset": [
+    3.45,
+    4.2,
+    3.9
+   ],
+   "pivot": [
+    3.45,
+    4.2,
+    3.9
+   ],
+   "motion": "bob",
+   "amp": 0.6,
+   "speed": 0.5,
+   "phase": 0.5
+  },
+  {
+   "mesh": "WispR_Glow",
+   "name": "WispR",
+   "glow": true,
+   "triangles": 36,
+   "size": [
+    0.921,
+    1.221,
+    0.621
+   ],
+   "offset": [
+    3.45,
+    4.2,
+    3.9
+   ],
+   "pivot": [
+    3.45,
+    4.2,
+    3.9
+   ],
+   "motion": "bob",
+   "amp": 0.6,
+   "speed": 0.5,
+   "phase": 0.5
+  },
+  {
+   "mesh": "Lids",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 72,
+   "size": [
+    4.2,
+    1.8,
+    0.3
+   ],
+   "offset": [
+    0.0,
+    9.3,
+    -1.35
+   ],
+   "pivot": [
+    0.0,
+    7.8,
+    -3.6
+   ],
+   "motion": "rockZ",
+   "amp": 3,
+   "speed": 0.5,
+   "phase": 0
+  }
+ ]
+}
