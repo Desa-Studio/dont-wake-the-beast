@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local TreadmillEffects = require(ReplicatedStorage.Shared.Config.TreadmillEffects)
 local TreadmillLooks = require(ReplicatedStorage.Shared.Config.TreadmillLooks)
+local TreadmillModels = require(ReplicatedStorage.Shared.Config.TreadmillModels)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -14,6 +15,9 @@ local it = JestGlobals.it
 -- The most particles a treadmill may have in the air at once, and how many more than the level before.
 local MOST_ALIVE = 45
 local MOST_MORE = 10
+-- How much light may fall on the face of a beast, as its eye sees it: the stag, at 0.78, still reads and
+-- the dragon, at 1.26, was burnt.
+local MOST_GLARE = 0.8
 
 -- How many particles of `level` are in the air at once, at most.
 local function alive(level: number): number
@@ -31,10 +35,17 @@ describe("TreadmillEffects", function()
 			local more = alive(level) - alive(level - 1)
 			expect(more).toBeGreaterThan(0)
 			expect(more).toBeLessThanOrEqual(MOST_MORE)
-			local light = TreadmillEffects.Levels[level + 1].Light
-			expect(light).toBeGreaterThanOrEqual(TreadmillEffects.Levels[level].Light)
 		end
 		expect(alive(#TreadmillEffects.Levels - 1)).toBeLessThanOrEqual(MOST_ALIVE)
+	end)
+
+	it("never lights a face so much that it burns", function()
+		for index, level in TreadmillEffects.Levels do
+			local model = assert(TreadmillModels[index - 1], `level {index - 1} has no model`)
+			local color = model.Accent
+			local seen = 0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B
+			expect(level.Light * seen).toBeLessThanOrEqual(MOST_GLARE)
+		end
 	end)
 
 	it("puts a new treadmill up in less than two seconds", function()
