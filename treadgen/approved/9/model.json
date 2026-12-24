@@ -1,0 +1,382 @@
+{
+ "name": "Pack",
+ "triangles": 7420,
+ "accent": "#b060ff",
+ "head": [
+  0.0,
+  9.365,
+  -1.911
+ ],
+ "belt": {
+  "tile": 3.5999999999999996,
+  "size": [
+   4.8,
+   0.3,
+   9.9
+  ],
+  "center": [
+   0,
+   0.7499999999999999,
+   1.3499999999999999
+  ]
+ },
+ "meshes": [
+  {
+   "mesh": "Body",
+   "name": "Body",
+   "glow": false,
+   "triangles": 3370,
+   "size": [
+    9.0,
+    12.3,
+    13.8
+   ],
+   "offset": [
+    0.0,
+    6.15,
+    0.0
+   ]
+  },
+  {
+   "mesh": "Body_Glow",
+   "name": "Body",
+   "glow": true,
+   "triangles": 566,
+   "size": [
+    9.021,
+    11.4105,
+    13.521
+   ],
+   "offset": [
+    0.0,
+    6.0052,
+    -0.15
+   ]
+  },
+  {
+   "mesh": "Head",
+   "name": "Head",
+   "glow": false,
+   "triangles": 994,
+   "size": [
+    4.2,
+    6.3,
+    6.3
+   ],
+   "offset": [
+    0.0,
+    11.85,
+    -3.15
+   ],
+   "pivot": [
+    0.0,
+    9.0,
+    -4.5
+   ],
+   "motion": "rockZ",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Head_Glow",
+   "name": "Head",
+   "glow": true,
+   "triangles": 44,
+   "size": [
+    3.021,
+    4.221,
+    1.2105
+   ],
+   "offset": [
+    0.0,
+    10.8,
+    -2.9947
+   ],
+   "pivot": [
+    0.0,
+    9.0,
+    -4.5
+   ],
+   "motion": "rockZ",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "SideL",
+   "name": "SideL",
+   "glow": false,
+   "triangles": 710,
+   "size": [
+    3.6,
+    4.8,
+    5.1
+   ],
+   "offset": [
+    -2.7,
+    8.1,
+    -2.55
+   ],
+   "pivot": [
+    -2.7,
+    6.0,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0.2
+  },
+  {
+   "mesh": "SideL_Glow",
+   "name": "SideL",
+   "glow": true,
+   "triangles": 56,
+   "size": [
+    2.421,
+    3.321,
+    1.3605
+   ],
+   "offset": [
+    -2.7,
+    7.35,
+    -2.1698
+   ],
+   "pivot": [
+    -2.7,
+    6.0,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0.2
+  },
+  {
+   "mesh": "SideR",
+   "name": "SideR",
+   "glow": false,
+   "triangles": 716,
+   "size": [
+    3.6,
+    4.8,
+    5.1
+   ],
+   "offset": [
+    2.7,
+    8.1,
+    -2.55
+   ],
+   "pivot": [
+    2.7,
+    6.0,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0.7
+  },
+  {
+   "mesh": "SideR_Glow",
+   "name": "SideR",
+   "glow": true,
+   "triangles": 56,
+   "size": [
+    2.421,
+    3.321,
+    1.3605
+   ],
+   "offset": [
+    2.7,
+    7.35,
+    -2.1698
+   ],
+   "pivot": [
+    2.7,
+    6.0,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0.7
+  },
+  {
+   "mesh": "TailL",
+   "name": "TailL",
+   "glow": false,
+   "triangles": 188,
+   "size": [
+    1.8,
+    5.1,
+    1.5
+   ],
+   "offset": [
+    -3.6,
+    6.15,
+    -6.15
+   ],
+   "pivot": [
+    -3.75,
+    3.6,
+    -6.45
+   ],
+   "motion": "rockZ",
+   "amp": 9,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "TailL_Glow",
+   "name": "TailL",
+   "glow": true,
+   "triangles": 134,
+   "size": [
+    1.821,
+    3.321,
+    1.521
+   ],
+   "offset": [
+    -3.6,
+    7.05,
+    -6.15
+   ],
+   "pivot": [
+    -3.75,
+    3.6,
+    -6.45
+   ],
+   "motion": "rockZ",
+   "amp": 9,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "TailR",
+   "name": "TailR",
+   "glow": false,
+   "triangles": 188,
+   "size": [
+    1.8,
+    5.1,
+    1.5
+   ],
+   "offset": [
+    3.6,
+    6.15,
+    -6.15
+   ],
+   "pivot": [
+    3.75,
+    3.6,
+    -6.45
+   ],
+   "motion": "rockZ",
+   "amp": 9,
+   "speed": 1,
+   "phase": 0.5
+  },
+  {
+   "mesh": "TailR_Glow",
+   "name": "TailR",
+   "glow": true,
+   "triangles": 134,
+   "size": [
+    1.821,
+    3.321,
+    1.521
+   ],
+   "offset": [
+    3.6,
+    7.05,
+    -6.15
+   ],
+   "pivot": [
+    3.75,
+    3.6,
+    -6.45
+   ],
+   "motion": "rockZ",
+   "amp": 9,
+   "speed": 1,
+   "phase": 0.5
+  },
+  {
+   "mesh": "Lids",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 120,
+   "size": [
+    4.2,
+    1.8,
+    0.3
+   ],
+   "offset": [
+    0.0,
+    11.4,
+    -2.25
+   ],
+   "pivot": [
+    0.0,
+    9.0,
+    -4.5
+   ],
+   "motion": "rockZ",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Lids2",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 72,
+   "size": [
+    3.0,
+    1.2,
+    0.3
+   ],
+   "offset": [
+    -2.7,
+    7.8,
+    -1.65
+   ],
+   "pivot": [
+    -2.7,
+    6.0,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0.2
+  },
+  {
+   "mesh": "Lids3",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 72,
+   "size": [
+    3.0,
+    1.2,
+    0.3
+   ],
+   "offset": [
+    2.7,
+    7.8,
+    -1.65
+   ],
+   "pivot": [
+    2.7,
+    6.0,
+    -3.9
+   ],
+   "motion": "rockX",
+   "amp": 5,
+   "speed": 0.5,
+   "phase": 0.7
+  }
+ ]
+}

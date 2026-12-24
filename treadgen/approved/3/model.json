@@ -1,11 +1,11 @@
 {
  "name": "Ram",
- "triangles": 4936,
+ "triangles": 5512,
  "accent": "#ffc830",
  "head": [
-  -0.075,
-  8.313,
-  -1.425
+  0.0,
+  8.388,
+  -1.35
  ],
  "belt": {
   "tile": 3.5999999999999996,
@@ -25,7 +25,7 @@
    "mesh": "Body",
    "name": "Body",
    "glow": false,
-   "triangles": 3366,
+   "triangles": 3938,
    "size": [
     9.0,
     9.3,
@@ -38,10 +38,35 @@
    ]
   },
   {
+   "mesh": "Bell",
+   "name": "Bell",
+   "glow": false,
+   "triangles": 40,
+   "size": [
+    1.8,
+    1.5,
+    1.2
+   ],
+   "offset": [
+    0.0,
+    5.25,
+    -1.5
+   ],
+   "pivot": [
+    0.0,
+    6.15,
+    -2.1
+   ],
+   "motion": "rockZ",
+   "amp": 16,
+   "speed": 1,
+   "phase": 0
+  },
+  {
    "mesh": "Head",
    "name": "Head",
    "glow": false,
-   "triangles": 1478,
+   "triangles": 1454,
    "size": [
     9.0,
     6.3,
@@ -60,31 +85,6 @@
    "motion": "rockX",
    "amp": 4,
    "speed": 0.5,
-   "phase": 0
-  },
-  {
-   "mesh": "Bell",
-   "name": "Bell",
-   "glow": false,
-   "triangles": 12,
-   "size": [
-    1.2,
-    1.2,
-    1.2
-   ],
-   "offset": [
-    0.0,
-    5.1,
-    -2.1
-   ],
-   "pivot": [
-    0.0,
-    6.0,
-    -2.1
-   ],
-   "motion": "rockZ",
-   "amp": 16,
-   "speed": 1,
    "phase": 0
   },
   {

@@ -1,0 +1,46 @@
+{
+ "WispR": {
+  "mesh": "rbxassetid://110655425543615",
+  "texture": "rbxassetid://94842731990433"
+ },
+ "Tail": {
+  "mesh": "rbxassetid://124393125685159",
+  "texture": "rbxassetid://94842731990433"
+ },
+ "WispR_Glow": {
+  "mesh": "rbxassetid://79155255884054",
+  "texture": ""
+ },
+ "Head_Glow": {
+  "mesh": "rbxassetid://120185772386074",
+  "texture": ""
+ },
+ "WispL_Glow": {
+  "mesh": "rbxassetid://96732470326718",
+  "texture": ""
+ },
+ "Lids": {
+  "mesh": "rbxassetid://81377650763637",
+  "texture": "rbxassetid://94842731990433"
+ },
+ "Body_Glow": {
+  "mesh": "rbxassetid://100963693592008",
+  "texture": ""
+ },
+ "Head": {
+  "mesh": "rbxassetid://100581771388053",
+  "texture": "rbxassetid://94842731990433"
+ },
+ "WispL": {
+  "mesh": "rbxassetid://109935540561306",
+  "texture": "rbxassetid://94842731990433"
+ },
+ "Body": {
+  "mesh": "rbxassetid://86077150667050",
+  "texture": "rbxassetid://94842731990433"
+ },
+ "Belt": {
+  "mesh": "rbxassetid://95385226136919",
+  "texture": "rbxassetid://126245986704663"
+ }
+}
