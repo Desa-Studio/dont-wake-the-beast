@@ -43,20 +43,24 @@ Cómo leerlo:
 
 | Especie | Rareza | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
 |---|---|---|---|---|---|---|
-| Dustdozer | Common | Armadillo de placas de roca. Hocico corto, garras romas y una maza de piedra en la punta de la cola. | Cuadrúpedo | Las juntas entre las placas, color brasa | En ovillo, hecho una bola de placas | 3 × 5 |
-| Cragnapper | Uncommon | Lagarto del desierto cubierto de púas de piedra, con un collar de hueso tras la cabeza y la cola gruesa. | Reptante | Las puntas de las púas del lomo, amarillo pálido | Cabeza sobre las patas, pegado al suelo | 3,5 × 7 |
-| Bonesnore | Rare | Coloso encorvado de brazos largos que apoya los nudillos en el suelo. Lleva un cráneo con cuernos por máscara y hombreras de hueso. | Bípedo | Las grietas de la máscara, blanco frío | De pie, apoyado en los nudillos, con la cabeza colgando | 6,5 × 5 |
-| Rumblerest | Epic | Mole de roca entre rinoceronte y anquilosaurio. Coraza de losas, dos cuernos en fila y una maza en la cola. | Cuadrúpedo | Vetas de mineral en la coraza, rojo cobre | Cabeza sobre las patas, como un derrumbe | 8 × 11 |
+| Dustdozer | Common | Armadillo de placas de roca. Hocico corto, garras romas y una maza de piedra en la punta de la cola. | Cuadrúpedo | Las juntas entre las placas, color brasa | Hecho una bola, como un armadillo de tres bandas: las placas cerradas, la cabeza encajada en el hueco y la maza al lado | 3 × 5 |
+| Cragnapper | Uncommon | Lagarto del desierto cubierto de púas de piedra, con un collar de hueso tras la cabeza y la cola gruesa. | Reptante | Las puntas de las púas del lomo, amarillo pálido | Pegado al suelo, como un dragón barbudo: el vientre y la barbilla en el suelo, las patas hacia los lados y la cola en curva | 3,5 × 7 |
+| Bonesnore | Rare | Coloso encorvado de brazos largos que apoya los nudillos en el suelo. Lleva un cráneo con cuernos por máscara y hombreras de hueso. | Bípedo | Las grietas de la máscara, blanco frío | Sobre el vientre y algo de lado, como un gorila en su nido, con la cabeza en el brazo doblado | 6,5 × 5 |
+| Rumblerest | Epic | Mole de roca entre rinoceronte y anquilosaurio. Coraza de losas, dos cuernos en fila y una maza en la cola. | Cuadrúpedo | Vetas de mineral en la coraza, rojo cobre | Sobre el vientre, como un rinoceronte: las patas recogidas y la mandíbula en el suelo | 8 × 11 |
+
+Las posturas de Canyon cambiaron el 2026-12-24 por las del animal real que copia cada una (D119). Los
+demás rasgos son los que aprobó el usuario.
 
 ## Legendary · las míticas
 
-Una por bioma. Sus formas (alas, varias cabezas, tentáculos) llegan en el hito S4.
+Una por bioma. Las alas y los cuellos se suman a la forma de cuerpo; la masa con tentáculos tiene
+forma propia (D152).
 
 | Especie | Bioma | Qué es y rasgos | Forma | Brilla | Duerme | Tamaño |
 |---|---|---|---|---|---|---|
-| Slumberstag | Meadow | Ciervo-dragón del prado. Cuello largo, alas de pluma plegadas y una cornamenta ancha como un árbol sin hojas. | Cuadrúpedo con alas | La cornamenta entera, oro | En ovillo, tapado con sus alas como con una manta | 12,5 × 12 |
-| Hushhydra | Swamp | Hidra de tres cabezas sobre un cuerpo de caimán. Cuellos largos, crestas y colmillos. | Reptante con tres cabezas | Las tres gargantas, verde | Cabeza sobre las patas: los cuellos enredados, y cada cabeza ronca a destiempo | 9 × 14 |
-| Quakenap | Canyon | Coloso de concha: una concha de roca en espiral, grande como una casa, de la que salen tentáculos acorazados. | Masa con tentáculos | El interior de la concha, magma | En ovillo, dentro de la concha, con los tentáculos colgando fuera | 11 × 12 |
+| Slumberstag | Meadow | Ciervo-dragón del prado. Cuello largo, alas de pluma plegadas y una cornamenta ancha como un árbol sin hojas. | Cuadrúpedo con alas | La cornamenta entera, oro | Como un ciervo echado: sobre el vientre, las patas dobladas, el cuello vuelto sobre el flanco y un ala por encima como una manta | 12,5 × 12 |
+| Hushhydra | Swamp | Hidra de tres cabezas sobre un cuerpo de caimán. Cuellos largos, crestas y colmillos. | Reptante con tres cabezas | Las tres gargantas, verde | Como un caimán al sol: el vientre en el suelo, las patas sueltas a los lados, los cuellos cruzados y las tres mandíbulas en el suelo | 9 × 14 |
+| Quakenap | Canyon | Coloso de concha: una concha de roca en espiral, grande como una casa, de la que salen tentáculos acorazados. | Masa con tentáculos | El interior de la concha, magma | Como un cangrejo ermitaño: metida en la concha, que descansa en el suelo, con los tentáculos caídos fuera | 11 × 12 |
 
 ## Efecto en el juego
 
@@ -76,3 +80,5 @@ una bestia más grande que el personaje y cómo cabe en el carro son reglas de l
 - **2026-12-19 · todas:** el usuario pidió que dormir se vea real («no se ven naturales, sino
   animaciones sin sentido forzadas») y eligió el animal real como referencia (D119). La Snorehorn
   pasa a dormir sobre el vientre (D120) y la Thundernap deja de dormir de pie (D126).
+- **2026-12-24 · Slumberstag, Hushhydra y Quakenap:** sin corrección del usuario. Al llegar a su lámina,
+  la postura pasa a la del animal real que copia cada una (D119, D153).

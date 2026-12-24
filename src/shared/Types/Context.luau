@@ -9,6 +9,7 @@ local CartTypes = require(script.Parent.Cart)
 local CollectionTypes = require(script.Parent.Collection)
 local Deps = require(script.Parent.Deps)
 local Economy = require(script.Parent.Economy)
+local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
@@ -131,6 +132,9 @@ export type DevToolsService = ServerModule & {
 	-- collection does not complete, or Meadow. Stops at the first one that Trip does not take
 	-- and fails with why: "no_character", "carrying", "pen_full", "locked" or "refused".
 	read deliverBiome: (player: Player) -> Result.Result<number>,
+	-- Moves the clock of the night to a little before the next one of a kind, a normal one first and then
+	-- the others in turns, and returns which.
+	read nextNight: (player: Player) -> Result.Result<NightTypes.Trial>,
 	-- Changes what the next trial purchase does and returns the new mode (decision D93). Fails with
 	-- "disabled" where the server has no trial purchases.
 	read nextPurchase: (player: Player) -> Result.Result<string>,
@@ -213,6 +217,24 @@ export type BeastsService = ServerModule & {
 	read setSlot: (beastId: string, slot: number?) -> (),
 }
 
+-- The night that falls on every server at once (spec 007, J1). Every other module asks it, and not
+-- NightRules, what time of the night it is: a trial may have moved its clock.
+export type NightService = ServerModule & {
+	-- Seconds of the clock of the night, which NightRules takes: the one the clients share plus the
+	-- shift of a trial.
+	read now: () -> number,
+	-- Whether it is night: no beast wakes up by itself.
+	read isAsleep: () -> boolean,
+	-- What the chance of each mutation of a beast born now is multiplied by.
+	read mutationFactor: () -> number,
+	-- Moves the clock of the night ahead, for every client too, to a little before the next night of
+	-- that kind. Only DevTools calls it.
+	read jump: (kind: NightTypes.Trial) -> (),
+	-- Fires when a night falls, with its number, and when it ends and the new beasts come.
+	read Fell: Signal<number>,
+	read Dawned: Signal<number>,
+}
+
 -- The trip of each player on foot: its functions are in Types/Trip.
 export type TripService = ServerModule & TripTypes.TripApi<Session>
 
@@ -284,6 +306,7 @@ export type ServerContext = {
 	read Movement: MovementService,
 	read World: WorldService,
 	read Hazards: HazardsService,
+	read Night: NightService,
 	read Beasts: BeastsService,
 	read Pen: PenService,
 	read Trip: TripService,

@@ -2,8 +2,10 @@
 -- LooseRules: how long a loose beast lasts and how one that got away awake lands and runs across
 -- the map, clear of its rocks and of what is solid of its fixed pieces.
 local Landmarks = require(script.Parent.Parent.Config.Landmarks)
+local Legendary = require(script.Parent.Parent.Config.Legendary)
 local MapPieces = require(script.Parent.Parent.Config.MapPieces)
 local Trip = require(script.Parent.Parent.Config.Trip)
+local BeastRegistry = require(script.Parent.BeastRegistry)
 local LandmarkRules = require(script.Parent.LandmarkRules)
 local SpawnRules = require(script.Parent.SpawnRules)
 local WorldLayout = require(script.Parent.WorldLayout)
@@ -25,9 +27,11 @@ local TURNS = table.freeze({ math.pi / 4, math.pi / 2, 3 * math.pi / 4 })
 
 local LooseRules = {}
 
--- Returns when a beast that got loose at `escapedAt` disappears: LooseSeconds later.
-function LooseRules.expiresAt(escapedAt: number): number
-	return escapedAt + Trip.LooseSeconds
+-- Returns when a beast of `species` that got loose at `escapedAt` disappears: LooseSeconds later, those
+-- of Config/Legendary for a Legendary and those of Config/Trip for any other.
+function LooseRules.expiresAt(escapedAt: number, species: string?): number
+	local isLegendary = species ~= nil and BeastRegistry.get(species).rarity == "Legendary"
+	return escapedAt + if isLegendary then Legendary.LooseSeconds else Trip.LooseSeconds
 end
 
 -- Returns a random direction on the ground, of length 1, from the caller's generator: within
