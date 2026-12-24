@@ -18,6 +18,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local MapPiece = require(ReplicatedStorage.Shared.Types.MapPiece)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
+local HarnessChat = require(ReplicatedStorage.Tests.client.HarnessChat)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
 local HarnessTroves = require(ReplicatedStorage.Tests.client.HarnessTroves)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
@@ -189,23 +190,6 @@ local function pricesOf(harness: Harness): (id: number, isPass: boolean) -> numb
 	end
 end
 
-local function chatOf(harness: Harness): ClientContext.ChatWindow
-	return {
-		isOpen = function(): boolean
-			return harness.chatOpen
-		end,
-		setOpen = function(open: boolean): boolean
-			if harness.chatReady then
-				harness.chatOpen = open
-			end
-			return harness.chatReady
-		end,
-		place = function(atBottom: boolean, screen: Vector2, room: Vector2)
-			harness.chatPlace = { atBottom = atBottom, screen = screen, room = room }
-		end,
-	}
-end
-
 -- The fake clock, read when asked.
 local function clockOf(harness: Harness): () -> number
 	return function(): number
@@ -248,7 +232,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		selected = device.selected,
 		onInputUsed = device.onInputUsed,
 		onWindowBlur = device.onWindowBlur,
-		chat = chatOf(harness),
+		chat = HarnessChat.of(harness),
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
 		interfaceOwner = harness.interfaceOwner,

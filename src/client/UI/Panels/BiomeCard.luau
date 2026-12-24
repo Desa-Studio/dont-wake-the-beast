@@ -16,7 +16,7 @@ local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Theme = require(script.Parent.Parent.Theme)
-local BiomeUnlock = require(script.Parent.BiomeUnlock)
+local PanelMoves = require(script.Parent.PanelMoves)
 
 local COLORS = Theme.Colors
 local SIZES = Theme.Sizes
@@ -239,7 +239,7 @@ function BiomeCard.new(list: Instance, props: Props, trove: Packages.Trove): Han
 		Pulse.toggle(pulse, scale, false)
 	end)
 	return table.freeze({
-		celebrate = BiomeUnlock.new({ card = card, picture = picture, open = open }, trove),
+		celebrate = PanelMoves.celebration(card, { picture, open }, trove),
 		-- A biome the player cannot pay yet keeps a gray button that answers: the refusal tells
 		-- them why.
 		update = function(offer: Offer, coins: number, buying: boolean)

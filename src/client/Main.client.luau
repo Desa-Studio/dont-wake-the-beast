@@ -167,8 +167,8 @@ local deps: ClientContext.ClientDeps = {
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, true)
 	end,
 	creatures = Creatures,
-	mapPieces = MapPieces,
 	treadmillModels = TreadmillModels,
+	mapPieces = MapPieces,
 	lighting = Lighting,
 	-- It comes with the place: a script may colour a SurfaceAppearance, not give it its texture.
 	pieceTint = assets and assets:FindFirstChildOfClass("SurfaceAppearance"),

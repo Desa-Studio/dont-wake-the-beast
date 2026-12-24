@@ -1,6 +1,6 @@
 --!strict
--- UpgradesPanel: the panel of the upgrades bought with coins: one row per upgrade (UpgradeRow), and
--- gray ones until the server sends their levels.
+-- UpgradesPanel: the window of the upgrades bought with coins: a shelf with a large card per upgrade
+-- (UpgradeCard), three in sight, and gray ones until the server sends their levels.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -9,42 +9,58 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
-local Theme = require(script.Parent.Parent.Theme)
+local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
+local PanelCards = require(script.Parent.PanelCards)
+local PanelMoves = require(script.Parent.PanelMoves)
 local PanelStates = require(script.Parent.PanelStates)
 local PanelWindow = require(script.Parent.PanelWindow)
-local UpgradeRow = require(script.Parent.UpgradeRow)
+local UpgradeCard = require(script.Parent.UpgradeCard)
 
 type ClientContext = ClientContext.ClientContext
-type Rows = { [Economy.UpgradeName]: (status: UpgradeRow.Status) -> () }
+type Cards = { [Economy.UpgradeName]: UpgradeCard.Handle }
 
 local NAME = "UpgradesPanel"
-local PANELS = Theme.Panels
+local PANEL: ClientContext.PanelName = "Upgrades"
 
 local UpgradesPanel = {}
 
--- A row per upgrade in `list`, owned by `trove`: the functions that write them, by name.
-local function buildRows(list: Instance, ctx: ClientContext, trove: Packages.Trove): Rows
-	local rows: Rows = {}
+-- A card per upgrade in `shelf`, owned by `trove`: they come in when the window opens, and one whose
+-- purchase is refused shakes.
+local function buildCards(shelf: Instance, ctx: ClientContext, trove: Packages.Trove): Cards
+	local cards: Cards, faces = {}, {}
+	local asked: Economy.UpgradeName? = nil
 	for order, name in Economy.UpgradeNames do
-		rows[name] = UpgradeRow.new(list, {
+		local card = UpgradeCard.new(shelf, {
 			name = name,
 			order = order,
 			clock = ctx.deps.clock or os.clock,
 			onBuy = function()
+				asked = name
 				ctx.EconomyControls.buy(name)
 			end,
 		}, trove)
+		cards[name], faces[order] = card, card.face
 	end
-	return rows
+	PanelMoves.enter(faces, ctx, PANEL, trove)
+	trove:Connect(ctx.EconomyControls.Refused, function()
+		if asked then
+			cards[asked].shake()
+			asked = nil
+		end
+	end)
+	trove:Connect(ctx.EconomyControls.UpgradesChanged, function()
+		asked = nil
+	end)
+	return cards
 end
 
--- Writes `rows` as `ctx` has the player.
-local function refresh(rows: Rows, ctx: ClientContext)
+-- Writes `cards` as `ctx` has the player.
+local function refresh(cards: Cards, ctx: ClientContext)
 	local economy = ctx.EconomyControls
-	-- Reason: UpgradeLevels has a field per upgrade name; read here by the name of each row.
+	-- Reason: UpgradeLevels has a field per upgrade name; read here by the name of each card.
 	local levels = (economy.upgrades() :: any) :: { [string]: number }
-	for name, update in rows do
-		update({
+	for name, card in cards do
+		card.update({
 			level = levels[name],
 			coins = economy.coins(),
 			hasCart = ctx.CartControls.view() ~= nil,
@@ -61,18 +77,16 @@ function UpgradesPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 		title = Copy.Panels.Upgrades.Title,
 		header = "blue",
 		icon = "Upgrades",
-		panel = "Upgrades",
+		panel = PANEL,
 	}
 	local body = PanelWindow.new(root, ctx, windowProps, trove).body
 	local content = Layers.frame("Content", body)
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, PANELS.Gap)
-	local rows = buildRows(PanelWindow.scroller(content, "Rows", layout), ctx, trove)
+	local cards = buildCards(PanelCards.shelf(content, "Cards"), ctx, trove)
 	local economy = ctx.EconomyControls
-	local setLoaded = PanelStates.waiting(body, content, PANELS.Waiting.Upgrades, trove)
+	local setLoaded = PanelStates.waiting(body, content, ThemeWindows.Upgrade.Waiting, trove)
 	local function update()
 		setLoaded(economy.isLoaded("upgrades"))
-		refresh(rows, ctx)
+		refresh(cards, ctx)
 	end
 	trove:Connect(economy.UpgradesChanged, update)
 	trove:Connect(economy.CoinsChanged, update)
