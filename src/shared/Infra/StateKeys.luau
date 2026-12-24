@@ -57,10 +57,15 @@ local StateKeys: { string } = {
 	-- What the player delivered and the rewards collected, a Types/Collection.CollectionView
 	-- (decision D95).
 	"collection",
+	-- The species and mutations whose reward waits, a Types/Collection.Obtained (spec 007).
+	"collectionDue",
 	-- The player's settings, a Types/Settings.Settings (decision D98).
 	"settings",
 	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
 	"goals",
+	-- The giant that wakes up and how calm it is, a Types/Giant.GiantView; cleared once it is over
+	-- (spec 007, G1).
+	"giant",
 	-- The rare beasts that sleep somewhere, a list of Types/Wonder.WonderView, and the star about to fall on
 	-- one, a Types/Wonder.StarView; cleared while there is none (spec 007, J4).
 	"wonders",

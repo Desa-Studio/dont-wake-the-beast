@@ -10,6 +10,8 @@ local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local MomentsTypes = require(ReplicatedStorage.Shared.Types.Moments)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Shop = require(ReplicatedStorage.Shared.Types.Shop)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
@@ -32,8 +34,6 @@ local detail: Creature.Detail = "High"
 -- Where the beasts near the player lie, by id.
 local places: { [string]: Place } = {}
 local sinceLook = 0
--- The rarest species delivered since the last frame: a full cart is one party, not six.
-local delivered: string? = nil
 
 -- The root of the local character, or nil while it has none.
 local function ownRoot(): BasePart?
@@ -94,32 +94,33 @@ local function onCaptured(species: string)
 	end
 end
 
--- The place of `species` in the ladder of rarities; 0 for one the game lacks.
-local function orderOf(species: string): number
-	return if BeastRegistry.has(species)
-		then Theme.Rarities[BeastRegistry.get(species).rarity].Order
-		else 0
-end
-
-local function onDelivered(species: string)
-	if delivered == nil or orderOf(species) > orderOf(delivered) then
-		delivered = species
+-- The colour of the papers for `entry`: that of its mutation, or that of a rarity from Rare up.
+local function colorOf(entry: Economy.PenEntry): Color3?
+	local mutation = entry.mutation
+	local mutated = if mutation then BeastLook.Mutations[mutation] else nil
+	if mutated then
+		return mutated.Accent
 	end
+	local rarity = Theme.Rarities[BeastRegistry.get(entry.species).rarity]
+	if rarity.Order < RICH_ORDER then
+		return nil
+	end
+	local face = rarity.Face.Keypoints
+	return face[math.ceil(#face / 2)].Value
 end
 
--- Throws the papers of what was delivered over the own pen, in the colour of a rare one.
-local function party(species: string)
+-- Throws the papers of a delivery over the own pen, for the best beast of it: a full cart is one party, not
+-- six.
+local function onPartied(party: MomentsTypes.Party)
 	local layout = OwnPlot.layout(ctx)
-	if layout == nil then
-		return
+	if layout then
+		local at = CFrame.new(layout.pen.x, EffectLooks.ConfettiHeight, layout.pen.z)
+		Bursts.play("Confetti", at, colorOf(party.best))
+		local mutation = party.best.mutation
+		if mutation and party.isPremiere then
+			ctx.Effects.burst(mutation, CFrame.new(layout.pen.x, 1, layout.pen.z))
+		end
 	end
-	local color: Color3? = nil
-	if orderOf(species) >= RICH_ORDER then
-		local face = Theme.Rarities[BeastRegistry.get(species).rarity].Face.Keypoints
-		color = face[math.ceil(#face / 2)].Value
-	end
-	local pen = layout.pen
-	Bursts.play("Confetti", CFrame.new(pen.x, EffectLooks.ConfettiHeight, pen.z), color)
 end
 
 local function onCollected(coins: number, inPerson: boolean)
@@ -186,7 +187,7 @@ function Celebrations.start(context: ClientContext, trove: Packages.Trove)
 	ctx = context
 	local moments = ctx.Moments
 	trove:Connect(moments.Captured, onCaptured)
-	trove:Connect(moments.Delivered, onDelivered)
+	trove:Connect(moments.Partied, onPartied)
 	trove:Connect(moments.Collected, onCollected)
 	trove:Connect(moments.Upgraded, function()
 		onCharacter("Glow")
@@ -198,14 +199,8 @@ function Celebrations.start(context: ClientContext, trove: Packages.Trove)
 	trove:Connect(ctx.NetClient.PurchaseNoticed, onPurchase)
 end
 
--- Plays what was delivered since the last frame and looks, a few times per second, at where the
--- beasts lie.
+-- Looks, a few times per second, at where the beasts lie.
 function Celebrations.step(seconds: number)
-	local species = delivered
-	if species then
-		delivered = nil
-		party(species)
-	end
 	-- Only the cloud of a capture asks where a beast lay, and `Low` has none.
 	if detail == "Low" then
 		return

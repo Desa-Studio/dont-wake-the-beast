@@ -228,7 +228,7 @@ function TripControls.start()
 	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
 		if action == "Sprint" then
 			setSprint(true)
-		elseif action == "Calm" then
+		elseif action == "Calm" and not ctx.GiantControls.takesPress() then
 			TripControls.beginCalm()
 		end
 	end)

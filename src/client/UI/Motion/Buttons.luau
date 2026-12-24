@@ -1,13 +1,12 @@
 --!strict
--- Buttons: the hover, press and focus motion of a button, made of tweens built once per piece
--- and played again. It keeps the motion of every live button so a window that closes can put the
--- buttons inside it back to rest.
+-- Buttons: the hover, press and focus motion of a button. It keeps the motion of every live button so a
+-- window that closes can put the buttons inside it back to rest.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Theme = require(script.Parent.Parent.Theme)
+local OneMove = require(script.Parent.OneMove)
 
 local TIMING = Theme.Motion
 
@@ -63,33 +62,28 @@ end
 -- Hover, press and focus of a button: its scale grows under the pointer or the gamepad focus,
 -- drops at once on a press and springs back on release.
 function Buttons.bind(target: ButtonTarget): ButtonMotion
-	local trove = target.trove
-	local function tween(info: TweenInfo, scale: number): Tween
-		return trove:Add(TweenService:Create(target.scale, info, { Scale = scale }))
-	end
-	local toRest, toHover = tween(TIMING.Hover, 1), tween(TIMING.Hover, TIMING.HoverScale)
-	local toPressed = tween(TIMING.Press, TIMING.PressScale)
-	local backToRest = tween(TIMING.Release, 1)
-	local backToHover = tween(TIMING.Release, TIMING.HoverScale)
+	local move = OneMove.new(target.scale, target.trove)
 	local isOver, isHeld = false, false
+	-- To its size with nothing pressed: larger under the pointer.
+	local function settle(info: TweenInfo)
+		move(info, { Scale = if isOver then TIMING.HoverScale else 1 })
+	end
 
 	local motion: ButtonMotion = table.freeze({
 		hover = function(over: boolean)
 			isOver = over
 			if not isHeld then
-				local settle = if isOver then toHover else toRest
-				settle:Play()
+				settle(TIMING.Hover)
 			end
 		end,
 		press = function()
 			isHeld = true
-			toPressed:Play()
+			move(TIMING.Press, { Scale = TIMING.PressScale })
 		end,
 		release = function()
 			if isHeld then
 				isHeld = false
-				local spring = if isOver then backToHover else backToRest
-				spring:Play()
+				settle(TIMING.Release)
 			end
 		end,
 		tap = function(inputType: Enum.UserInputType?)
@@ -98,13 +92,12 @@ function Buttons.bind(target: ButtonTarget): ButtonMotion
 			end
 			if not isHeld and not isPointer(inputType) then
 				target.scale.Scale = TIMING.PressScale
-				local spring = if isOver then backToHover else backToRest
-				spring:Play()
+				settle(TIMING.Release)
 			end
 		end,
 		reset = function()
 			isOver, isHeld = false, false
-			toRest:Play()
+			settle(TIMING.Hover)
 		end,
 	})
 	register(target, motion)

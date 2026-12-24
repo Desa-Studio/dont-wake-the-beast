@@ -260,7 +260,7 @@ describe("World/Map signs", function()
 end)
 
 describe("World/Map plots", function()
-	it("tags each plot with its index and lays a golden neon plate on it", function()
+	it("tags each plot with its index and lays a plate of golden studs", function()
 		local harness = boot()
 		finishBuilding(harness)
 
@@ -272,8 +272,12 @@ describe("World/Map plots", function()
 			local plate = plot:FindFirstChild("Plate")
 			assert(plate and plate:IsA("BasePart"), "expected a plate on every plot")
 			local zone = WorldLayout.plot(index).plate
-			expect(plate.Material).toBe(Enum.Material.Neon)
-			expect({ plate.Position.X, plate.Position.Z }).toEqual({ zone.center.x, zone.center.z })
+			expect(plate.Material).never.toBe(Enum.Material.Neon)
+			expect(plate.MaterialVariant).toBe(Config.StudVariant)
+			expect({ plate.Position.X, plate.Position.Z }).toEqual({
+				zone.center.x,
+				zone.center.z,
+			})
 			expect({ plate.Size.X, plate.Size.Z }).toEqual({ zone.size.x, zone.size.z })
 			expect({ plate.CanCollide, plate.CanTouch, plate.CanQuery }).toEqual({
 				false,
