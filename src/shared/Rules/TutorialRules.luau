@@ -7,6 +7,7 @@ local Config = require(script.Parent.Parent.Config.Tutorial)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local Tutorial = require(script.Parent.Parent.Types.Tutorial)
 local BeastRegistry = require(script.Parent.BeastRegistry)
+local StandRules = require(script.Parent.StandRules)
 local TreadmillRules = require(script.Parent.TreadmillRules)
 local WorldLayout = require(script.Parent.WorldLayout)
 
@@ -92,14 +93,19 @@ function TutorialRules.goalOf(done: number, carrying: boolean): Tutorial.Goal?
 	return if carrying then step.carrying else step.goal
 end
 
--- Where `goal` is in `plot`, the player's own; nil for a sleeping beast and for one in the interface.
-function TutorialRules.placeIn(plot: WorldLayout.Plot, goal: Tutorial.Goal): Point?
+-- Where `goal` is on plot `index`, the player's own: an upgrade, in the circle that opens its window; nil
+-- for a sleeping beast.
+function TutorialRules.placeIn(index: number, goal: Tutorial.Goal): Point?
+	local plot = WorldLayout.plot(index)
 	if goal == "deliver" or goal == "bring" then
 		return plot.delivery.center
 	elseif goal == "collect" then
 		return plot.plate.center
 	elseif goal == "train" then
 		return plot.treadmill
+	elseif goal == "upgrade" then
+		local stand = StandRules.spot(index, "Upgrades")
+		return if stand then stand.center else nil
 	end
 	return nil
 end
