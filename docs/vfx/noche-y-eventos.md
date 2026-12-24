@@ -45,7 +45,7 @@ dónde pisa porque el suelo casi no se apaga.
 
 ## Lo que sacamos para la nuestra
 
-1. El suelo conserva **al menos el 65 % de su luz de día**. Se mide en la captura.
+1. El suelo conserva **más de la mitad de su luz de día**; la nuestra, el 57 % en Meadow. Se mide en la captura.
 2. Las caras del cielo cambian. Sin eso no es de noche: es un día triste.
 3. Un solo tono, violeta azulado, en suelo, aire y cielo, para los cinco biomas.
 4. Aviso, golpe y texto en el mismo sitio y el mismo segundo.

@@ -110,7 +110,7 @@ local Bone: PlotLook.Look = table.freeze({
 		{},
 		{}
 	),
-	Token = Kit.set(SKULL, {}, {}),
+	Token = Kit.set(Kit.scaled(SKULL, 0.45), {}, {}),
 })
 
 return Bone

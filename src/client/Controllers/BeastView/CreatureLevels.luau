@@ -178,7 +178,7 @@ function CreatureLevels.blow(
 	local appears = not bubble.shown
 	if appears then
 		bubble.shown = true
-		showPart(bubble.part, true)
+		bubble.part.Transparency = CreatureView.BubbleThrough
 	end
 	local step = CreatureView.BubbleStep
 	local grew = math.abs(radius - bubble.radius) >= step

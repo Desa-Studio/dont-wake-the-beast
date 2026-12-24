@@ -30,6 +30,10 @@ local NAME = "Pillar"
 local MARK = "star"
 -- How long the light takes to come, before it settles.
 local RISE_SECONDS = 0.08
+-- Who gets one when there are too many, and more studs than any two beasts are apart.
+local RANK: { [Wonder.Kind]: number } = { Shadow = 1, Legendary = 2, Crystal = 3, Golden = 4 }
+table.freeze(RANK)
+local RANK_STUDS = 1e5
 
 local Pillars = {}
 
@@ -73,13 +77,20 @@ local function take(kind: Kind, folder: Instance): Pillar
 	return pillar
 end
 
--- What wants a pillar now, by id: the nearest ones to `camera`, and the star on its way.
+-- What wants a pillar now, by id: the new ones, the rarest and the nearest ones to `camera`, in that order,
+-- and the star on its way.
 local function wanted(camera: Vector3?): { [string]: Place }
 	local all = table.clone(ctx.WonderControls.all())
 	if #all > WonderLooks.MaxPillars and camera then
+		local serverTime = ctx.deps.serverTime
+		local newSince = if serverTime then serverTime() - WonderLooks.NewSeconds else math.huge
+		local order: { [Wonder.WonderView]: number } = {}
+		for _, view in all do
+			local rank = if view.at > newSince then 0 else RANK[view.kind]
+			order[view] = rank * RANK_STUDS + (Vector3.new(view.x, 0, view.z) - camera).Magnitude
+		end
 		table.sort(all, function(a: Wonder.WonderView, b: Wonder.WonderView): boolean
-			return (Vector3.new(a.x, 0, a.z) - camera).Magnitude
-				< (Vector3.new(b.x, 0, b.z) - camera).Magnitude
+			return order[a] < order[b]
 		end)
 	end
 	local places: { [string]: Place } = {}

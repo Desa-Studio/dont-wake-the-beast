@@ -163,6 +163,9 @@ export type SneakLook = {
 	read HushBend: number,
 	read HushLean: number,
 	read HushArm: number,
+	-- The finger at the lips, and how far under the middle of the head it starts, as a share of it.
+	read FingerSize: Vector3,
+	read FingerBase: number,
 	-- How much of all this who asked Roblox for less motion sees.
 	read LessMotion: number,
 }
@@ -325,6 +328,8 @@ local Poses: PosesConfig = table.freeze({
 		HushBend = 18,
 		HushLean = 14,
 		HushArm = 30,
+		FingerSize = Vector3.new(0.24, 0.62, 0.24),
+		FingerBase = 0.62,
 		LessMotion = 0.5,
 	}),
 	Blur = table.freeze({ From = 0.6, Seconds = 0.13, Transparency = 0.25, Pale = 0.35 }),

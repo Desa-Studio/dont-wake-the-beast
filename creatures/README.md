@@ -179,7 +179,8 @@ frente es −z y su lado izquierdo es −x.
   `glow_level`, de 0 a 1, es cuánto brilla en el juego una pieza que brilla (a 0 no brilla y se
   dibuja como las demás): las vistas previas no lo enseñan, se elige mirándolo en Studio, y
   cambiarlo no pide subir el modelo otra vez ni deshace la aprobación. Lo que brilla del cuerpo
-  dormido es una sola malla, y toma el nivel más alto de sus huesos, sin contar `Eyes`.
+  dormido es una sola malla, y toma el nivel más alto de sus huesos, sin contar `Eyes`, o
+  el de `glow_level` en `[asleep]` si es menor.
 - **Alas, cuellos y tentáculos:** se mueven solos si sus huesos llevan estos nombres. Alas plegadas, `Wing` y,
   colgando de ella, `Pinion`, las dos con `mirror`: se abren al despertar. Cuellos, `Neck` con `Head` y, a
   los lados, los mismos con `mirror`: las cabezas se mueven a destiempo. Un `Neck` solo se mueve en un
@@ -258,6 +259,10 @@ mirror = true
 
 - **`copies`** dice qué animal y qué conducta copia la postura. Sale en la lámina, en una línea
   que no se parte: escríbela corta.
+- **`glow_level`**, de 0 a 1 y opcional, es cuánto brilla dormida, en el juego, lo que le brilla. Sirve
+  para que despertar se note más: el rasgo sube a su brillo de siempre al abrir los ojos. Nunca pasa del
+  de su hueso que más brilla despierta y, sin la clave, es ese. No sale en las láminas, y cambiarlo no deshace una
+  aprobación ni pide subir el modelo otra vez. El rasgo se tiene que seguir viendo dormida (D14).
 - **`side`**, `"left"` o `"right"`, es el lado sobre el que se echa. Solo elige desde dónde se pinta
   la vista de lado: quien tumba a la bestia es la postura. Cambiar `copies` o `side` no deshace una
   aprobación; cambiar las articulaciones o la postura, sí.

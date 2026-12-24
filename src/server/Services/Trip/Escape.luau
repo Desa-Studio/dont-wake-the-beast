@@ -201,10 +201,14 @@ function Escape.promptClosed(session: Session, key: string, isPurchased: boolean
 	end
 end
 
--- Turns on or off the protection of what `session` carries now: each beast keeps it until it
--- leaves the arms.
-function Escape.protect(session: Session, on: boolean)
-	Meters.keep(session, if on then Config.ProtectedSleep else nil)
+-- Protects `beastId`, which `session` carries, until it leaves the arms, and nothing else that rides with
+-- it: while one is protected, no other is. nil ends the protection.
+function Escape.protect(session: Session, beastId: string?)
+	if beastId then
+		Meters.keepOne(session, beastId, Config.ProtectedSleep)
+	else
+		Meters.keep(session, nil)
+	end
 end
 
 -- The trip of `session` ended, however it did. Holds keeps its causes by session and not by trip:
