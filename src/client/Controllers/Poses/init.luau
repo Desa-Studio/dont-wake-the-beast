@@ -7,13 +7,13 @@
 -- goes as soon as they stop, die or change their avatar. The pose is made once per frame and written in
 -- every step of the simulation, after the animation.
 local CollectionService = game:GetService("CollectionService")
-local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Poses)
+local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local PoseRules = require(ReplicatedStorage.Shared.Rules.PoseRules)
@@ -160,7 +160,7 @@ local function check()
 	carts = CollectionService:GetTagged(CART_TAG)
 	Loads.weigh(ctx.BeastView.carried())
 	Sneaks.look(ctx.BeastView.sleepingNear(Config.Sneak.SeenStuds), players, rootOf)
-	lessMotion = GuiService.ReducedMotionEnabled
+	lessMotion = CameraShot.isStill()
 	for userId, body in bodies do
 		if isValid(userId, body) then
 			body.isFar = distanceTo(body.root) > Config.FarDistance

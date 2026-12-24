@@ -43,6 +43,23 @@ export type UnrestLook = {
 	read TurnSeconds: number,
 }
 
+-- What the feet of a beast raise from the ground each time they hit it, and what it blows meanwhile.
+export type DustLook = {
+	read Texture: string,
+	-- How much a blow of 1 throws.
+	read Burst: number,
+	read Color: ColorSequence,
+	read Size: NumberSequence,
+	read Lifetime: NumberRange,
+	read Speed: NumberRange,
+	read Spread: number,
+	read Drag: number,
+	read Acceleration: Vector3,
+	read Spin: NumberRange,
+	-- How many puffs of steam it blows per second.
+	read SteamRate: number,
+}
+
 -- Where the eye that is up is on a creature that lies asleep, from its origin, and which way it looks.
 export type Eye = { read At: Vector3, read Out: Vector3, read Ahead: Vector3 }
 
@@ -62,6 +79,7 @@ export type TantrumsConfig = {
 	-- this, and then it is on its body in so long.
 	read LeashStuds: number,
 	read CatchUpSeconds: number,
+	read Dust: DustLook,
 	read Unrest: UnrestLook,
 	read Eyes: { [string]: Eye },
 }
@@ -159,6 +177,24 @@ local Tantrums: TantrumsConfig = table.freeze({
 	MaxShown = 3,
 	LeashStuds = 4,
 	CatchUpSeconds = 0.4,
+	Dust = table.freeze({
+		Texture = "rbxasset://textures/particles/SquareParticle.png",
+		Burst = 9,
+		Color = ColorSequence.new(Color3.fromRGB(226, 208, 172), Color3.fromRGB(122, 98, 70)),
+		Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.5),
+			NumberSequenceKeypoint.new(0.3, 1.1),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+		Lifetime = NumberRange.new(0.35, 0.6),
+		Speed = NumberRange.new(12, 20),
+		-- All around, but hugging the ground.
+		Spread = 80,
+		Drag = 5,
+		Acceleration = Vector3.new(0, -14, 0),
+		Spin = NumberRange.new(-180, 180),
+		SteamRate = 14,
+	}),
 	Unrest = table.freeze({
 		EarAt = 50,
 		EyeAt = 25,

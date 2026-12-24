@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local Tantrums = require(ReplicatedStorage.Shared.Config.Tantrums)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 
@@ -61,12 +62,15 @@ local function escape(offset: Vector3, carrier: number?): BasePart
 	return assert(model.PrimaryPart, "expected the beast's body")
 end
 
+-- The steam of a tantrum and the dust of its blows.
+local EMITTERS = 2
+
 describe("Effects tantrum", function()
 	it("plays the tantrum where a carried beast escapes awake", function()
 		local body = escape(Vector3.new(20, 0, 0))
 
 		local emitters = effectsOf("ParticleEmitter") :: { ParticleEmitter }
-		expect(#emitters).toBe(1)
+		expect(#emitters).toBe(EMITTERS)
 		expect(emitters[1].Enabled).toBe(true)
 		local spot = emitters[1].Parent :: BasePart
 		expect((spot.Position - body.Position).Magnitude < 0.01).toBe(true)
@@ -83,19 +87,27 @@ describe("Effects tantrum", function()
 
 			model:SetAttribute("Awake", true)
 			task.wait()
-			expect(#effectsOf("ParticleEmitter")).toBe(1)
+			expect(#effectsOf("ParticleEmitter")).toBe(EMITTERS)
 		end
 	)
 
 	it("recycles its effects: a second tantrum makes no new emitter", function()
 		escape(Vector3.new(20, 0, 0))
-		harness.frame:Fire(BeastLook.TantrumSeconds + 0.1)
+		harness.frame:Fire(Tantrums.LegendarySeconds + 0.1)
 
 		escape(Vector3.new(-20, 0, 0))
 
 		local emitters = effectsOf("ParticleEmitter") :: { ParticleEmitter }
-		expect(#emitters).toBe(1)
+		expect(#emitters).toBe(EMITTERS)
 		expect(emitters[1].Enabled).toBe(true)
+	end)
+
+	it("throws no more of them than beasts may show their tantrum at once", function()
+		for index = 1, Tantrums.MaxShown + 2 do
+			escape(Vector3.new(20, 0, index * 8))
+		end
+
+		expect(#effectsOf("ParticleEmitter")).toBe(EMITTERS * Tantrums.MaxShown)
 	end)
 end)
 

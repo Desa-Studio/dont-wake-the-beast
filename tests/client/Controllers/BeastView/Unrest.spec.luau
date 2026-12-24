@@ -1,0 +1,184 @@
+--!strict
+-- Tests for Unrest: a carried beast lets see how near it is to waking up, in the arms and in a cart, and one
+-- that heard the player sprint looks at them for as long as it knows about them.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local FakeSleeper = require(ReplicatedStorage.Tests.fakes.FakeSleeper)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local OTHER = 8000000002
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	harness.creatures = { meadow_uncommon = FakeSleeper }
+	ctx = ClientHarness.boot(harness)
+	task.wait()
+end)
+
+afterEach(function()
+	ClientHarness.destroy(harness)
+end)
+
+local function drawingOf(model: Model): Model
+	return assert(harness.viewRoot:FindFirstChild(model.Name, true), "it is not drawn") :: Model
+end
+
+-- A beast of `species` in the arms of `carrier`.
+local function carried(species: string, carrier: number): Model
+	local model = ClientHarness.beast(harness, "Carried", Vector3.new(40, 0, 0))
+	model:SetAttribute("Species", species)
+	model:SetAttribute("Carrier", carrier)
+	ClientHarness.character(harness, carrier, harness.here)
+	ClientHarness.check(harness)
+	return model
+end
+
+-- Has the server say that the bar of `model`, the player's own, stands at `value`.
+local function setBar(model: Model, value: number)
+	local listener = assert(harness.stateListener, "ClientState is not listening")
+	local bar = {
+		id = model.Name,
+		species = model:GetAttribute("Species"),
+		value = value,
+		at = harness.clock:now(),
+		rate = 0,
+	}
+	listener({ values = { trip = { bar } }, cleared = {} })
+end
+
+-- How much `drawing` turns at most in three seconds, in degrees, from how it was held.
+local function shakeOf(drawing: Model): number
+	harness.frame:Fire(1 / 60)
+	local before, most = drawing:GetPivot().Rotation, 0
+	for _ = 1, 180 do
+		harness.frame:Fire(1 / 60)
+		local _, angle = before:ToObjectSpace(drawing:GetPivot().Rotation):ToAxisAngle()
+		most = math.max(most, math.deg(math.abs(angle)))
+	end
+	return most
+end
+
+local function eyeOf(drawing: Model): BasePart?
+	local eye = drawing:FindFirstChild("OpenEye")
+	return if eye and eye:IsA("BasePart") and eye.Transparency < 1 then eye else nil
+end
+
+describe("Unrest of a beast the player carries", function()
+	for _, species in { "meadow_common", "meadow_uncommon" } do
+		it(`has a {species} say the same as its bar`, function()
+			local model = carried(species, harness.userId)
+			local drawing = drawingOf(model)
+
+			setBar(model, 80)
+			expect(shakeOf(drawing)).toBeLessThan(0.5)
+			expect(eyeOf(drawing)).toBeNil()
+
+			setBar(model, 45)
+			expect(shakeOf(drawing)).toBeGreaterThan(2)
+			expect(eyeOf(drawing)).toBeNil()
+
+			setBar(model, 20)
+			shakeOf(drawing)
+			local half = assert(eyeOf(drawing), "expected an eye").Size.Y
+
+			setBar(model, 5)
+			expect(shakeOf(drawing)).toBeGreaterThan(9)
+			expect(assert(eyeOf(drawing), "expected an eye").Size.Y).toBeGreaterThan(half * 1.5)
+
+			setBar(model, 60)
+			harness.frame:Fire(1 / 60)
+			expect(eyeOf(drawing)).toBeNil()
+		end)
+	end
+
+	it("moves an ear of one that has them", function()
+		local model = carried("meadow_common", harness.userId)
+		local drawing = drawingOf(model)
+		local ear = drawing:FindFirstChild("LeftEar") :: BasePart
+		setBar(model, 45)
+		harness.frame:Fire(1 / 60)
+
+		local rest, most = drawing:GetPivot():ToObjectSpace(ear.CFrame), 0
+		for _ = 1, 180 do
+			harness.frame:Fire(1 / 60)
+			local now = drawing:GetPivot():ToObjectSpace(ear.CFrame)
+			local _, angle = rest:ToObjectSpace(now):ToAxisAngle()
+			most = math.max(most, math.deg(math.abs(angle)))
+		end
+		expect(most).toBeGreaterThan(20)
+
+		setBar(model, 90)
+		harness.frame:Fire(1 / 60)
+		expect(drawing:GetPivot():ToObjectSpace(ear.CFrame):FuzzyEq(rest, 1e-2)).toBe(true)
+	end)
+end)
+
+describe("Unrest of the beast of another player", function()
+	it("shows the mood the server tells", function()
+		local model = carried("meadow_uncommon", OTHER)
+		local drawing = drawingOf(model)
+		expect(shakeOf(drawing)).toBeLessThan(0.5)
+
+		model:SetAttribute("Mood", "Restless")
+		task.wait()
+		expect(shakeOf(drawing)).toBeGreaterThan(2)
+		expect(eyeOf(drawing)).never.toBeNil()
+	end)
+end)
+
+describe("Unrest of a beast that heard the player", function()
+	-- A sleeping beast `studs` to the side of the player, who sprints by.
+	local function heard(species: string, studs: number): (Model, Model)
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(studs, 0, 0))
+		model:SetAttribute("Species", species)
+		ClientHarness.check(harness)
+		local root = ClientHarness.character(harness, harness.userId, harness.here)
+		root.AssemblyLinearVelocity = Vector3.new(0, 0, 22)
+		ctx.Input.ActionBegan:Fire("Sprint")
+		ClientHarness.check(harness)
+		for _ = 1, 40 do
+			harness.frame:Fire(1 / 60)
+		end
+		return model, drawingOf(model)
+	end
+
+	for _, species in { "meadow_common", "meadow_uncommon" } do
+		it(`has a {species} open an eye and turn to them, until it forgets`, function()
+			expect(ctx.TripControls.sprinting()).toBe(false)
+			local model, drawing = heard(species, 8)
+			expect(eyeOf(drawing)).never.toBeNil()
+			local head = drawing:FindFirstChild("Head") :: BasePart
+			local body = assert(model.PrimaryPart, "it has no body")
+			local shown = if species == "meadow_common" then head.CFrame else drawing:GetPivot()
+			-- The player is on its left, along -X.
+			expect(shown.LookVector.X).toBeLessThan(-0.15)
+
+			ctx.Input.ActionEnded:Fire("Sprint")
+			harness.clock:advance(TripConfig.NoticeSeconds + 1)
+			for _ = 1, 60 do
+				harness.frame:Fire(1 / 60)
+			end
+			expect(eyeOf(drawing)).toBeNil()
+			expect(drawing:GetPivot():FuzzyEq(body.CFrame, 1e-2)).toBe(true)
+		end)
+	end
+
+	it("lets one farther than it can hear sleep", function()
+		local _, drawing = heard("meadow_common", TripConfig.NoticeDistance + 3)
+		expect(eyeOf(drawing)).toBeNil()
+	end)
+end)

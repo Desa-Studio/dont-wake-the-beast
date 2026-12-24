@@ -22,6 +22,7 @@ local CreatureDrawings = require(script.CreatureDrawings)
 local CreatureLevels = require(script.CreatureLevels)
 local CreaturePose = require(script.CreaturePose)
 local Queries = require(script.Queries)
+local Unrest = require(script.Unrest)
 
 type ClientContext = ClientContext.ClientContext
 type DrawingSpec = ClientContext.DrawingSpec
@@ -99,6 +100,9 @@ local function build(spec: DrawingSpec, body: BasePart?): Model
 	local creature = CreatureDrawings.build(spec, if body then body.Size.Y else nil)
 	return creature or BeastBlocks.build(spec)
 end
+
+-- How a carried beast that sleeps badly is off the place it is held at, frame by frame.
+BeastView.unrest = Unrest.of
 
 -- Measures how far over its pivot the drawing of `entry` reaches, upright as it was built.
 local function measure(entry: Entry, drawing: Model)
@@ -199,6 +203,7 @@ local function step(seconds: number)
 		sinceCheck = 0
 		look()
 	end
+	Unrest.step(seconds)
 	-- The drawings move their parts last; while there is none, this costs nothing.
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
@@ -214,6 +219,7 @@ end
 -- Stores dependencies and creates state. Must not yield.
 function BeastView.init(context: ClientContext)
 	ctx = context
+	Unrest.follow(context)
 	CreatureDrawings.configure({
 		creatures = ctx.deps.creatures,
 		createMeshPart = ctx.deps.createMeshPart,
