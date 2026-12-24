@@ -288,6 +288,25 @@ export type PanelControlsController = ClientModule & {
 -- Draws the beasts and the coins of the pens near the camera.
 export type PenViewController = ClientModule & WorldViews.Detailed
 
+-- Which beast of the pen follows the player and the request for another one (spec 007, M1). Each is named
+-- by the key of Rules/CompanionRules.
+export type CompanionControlsController = ClientModule & {
+	-- The one that follows now, or nil without any.
+	read current: () -> string?,
+	-- The one that was asked for and waits for the server, or nil.
+	read waiting: () -> string?,
+	-- Asks the server to have a beast like `entry` follow.
+	read choose: (entry: Economy.PenEntry) -> (),
+	-- Fires when either of the two may be another one.
+	read Changed: Signal<>,
+}
+
+-- Draws the beast that follows each player around (spec 007, M1).
+export type CompanionViewController = ClientModule & {
+	-- What a tap on the companion of the player with that UserId does, on this client alone.
+	read pat: (userId: number) -> (),
+}
+
 -- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
 
@@ -351,10 +370,12 @@ export type ClientContext = {
 	read BiomeControls: BiomeControlsController,
 	read ShopControls: ShopControlsController,
 	read CollectionControls: CollectionControlsController,
+	read CompanionControls: CompanionControlsController,
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
+	read CompanionView: CompanionViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,

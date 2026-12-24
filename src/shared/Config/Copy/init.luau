@@ -2,6 +2,7 @@
 -- Copy: every text the player reads, short and in US English. Each file is a part of it, owned by
 -- one task at a time, so that two tasks never write the same one.
 local Collection = require(script.Collection)
+local Companions = require(script.Companions)
 local Goals = require(script.Goals)
 local Hud = require(script.Hud)
 local Panels = require(script.Panels)
@@ -11,6 +12,7 @@ local Sizes = require(script.Sizes)
 
 return table.freeze({
 	Collection = Collection,
+	Companions = Companions,
 	Goals = Goals,
 	Hud = Hud,
 	Panels = Panels,

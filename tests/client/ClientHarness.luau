@@ -299,10 +299,12 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.BiomeControls),
 		require(Client.Controllers.ShopControls),
 		require(Client.Controllers.CollectionControls),
+		require(Client.Controllers.CompanionControls),
 		require(Client.Controllers.SettingsControls),
 		require(Client.Controllers.GoalControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
+		require(Client.Controllers.CompanionView),
 		require(Client.Controllers.TreadmillView),
 		require(Client.Controllers.Poses),
 		require(Client.Controllers.CartView),
@@ -320,8 +322,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.Audio),
 		require(Client.Controllers.ChatTags),
 	}
-	-- Reason: Lifecycle builds the context by name; these are the modules ClientContext lists.
-	return Lifecycle.run(modules, ClientHarness.deps(harness)) :: any
+	return Lifecycle.run(modules, ClientHarness.deps(harness)) :: any -- Reason: built by name.
 end
 
 -- A beast's model as the server builds it, `offset` studs from where the local character stands.
@@ -366,8 +367,7 @@ function ClientHarness.notice(harness: Harness, payload: unknown)
 	listener(payload)
 end
 
--- Lets the deferred engine signals run, then fires one frame long enough for a look of the
--- controllers that check a few times per second.
+-- Lets the deferred signals run, then fires a frame long enough for whoever looks a few times a second.
 function ClientHarness.check(harness: Harness)
 	task.wait()
 	harness.frame:Fire(BeastLook.ViewCheckSeconds)

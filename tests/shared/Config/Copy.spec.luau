@@ -76,6 +76,9 @@ local function buttonTexts(): { string }
 		string.format(Copy.Goals.Claim, "999.9M"),
 		Copy.Goals.Waiting,
 		Copy.Goals.CanRebirth,
+		Copy.Companions.Follow,
+		Copy.Companions.Following,
+		Copy.Companions.Waiting,
 	}
 	for _, text in Copy.Goals.List do
 		table.insert(texts, text)
