@@ -274,9 +274,11 @@ local function follow(view: View, trove: Packages.Trove)
 	trove:Connect(economy.WaitingChanged, function()
 		refresh(view)
 	end)
-	trove:Connect(ctx.CompanionControls.Changed, function()
-		refreshFollow(view)
-	end)
+	if view.props.follows then
+		trove:Connect(ctx.CompanionControls.Changed, function()
+			refreshFollow(view)
+		end)
+	end
 	trove:Connect(economy.Refused, function()
 		local sold = view.sold
 		if sold and not economy.isWaiting(view.props.waitKey) then
