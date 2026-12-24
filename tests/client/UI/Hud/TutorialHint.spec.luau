@@ -134,6 +134,17 @@ describe("TutorialHint", function()
 		end
 	end)
 
+	it("stays in its place when it pulses", function()
+		local root = mount()
+		push("bring", 5)
+		Stage.rest(layer)
+		local body = root:FindFirstChild("Body", true)
+		assert(body and body:IsA("Frame"), "expected the body of the sentence")
+		local most = 1 + require(UI.Theme).Motion.Pulse.Scale
+
+		expect(body.Size.X.Scale * most).toBeLessThanOrEqual(1.0001)
+	end)
+
 	it("sends a player without Calm home to refill it, and only then", function()
 		local root = mount()
 		ShopSteps.pushRaw(harness, { calmCharges = 0 })
