@@ -212,6 +212,11 @@ function Effects.burst(mutation: string, at: CFrame)
 	end
 end
 
+-- Shakes the camera of the player: `strength` times a bump of the way (Types/WorldViews).
+function Effects.shake(strength: EffectLooks.Shake)
+	CameraShake.start(ownHumanoid(), strength)
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.EffectsController = Effects
 

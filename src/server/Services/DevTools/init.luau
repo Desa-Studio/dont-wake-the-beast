@@ -22,6 +22,7 @@ local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local GiantTrial = require(script.GiantTrial)
 local Stage = require(script.Stage)
 
 type ServerContext = Context.ServerContext
@@ -132,6 +133,18 @@ local function purchasesPrompt(): Stage.Prompt
 	}
 end
 
+-- The session of `player` when the server has the shortcuts and the player's profile is loaded.
+local function readySession(player: Player): Result<Session>
+	if ctx.deps.devTools == nil then
+		return Result.fail("disabled")
+	end
+	local session = ctx.PlayerSession.get(player)
+	if session == nil or session.state ~= "ready" or session.profile == nil then
+		return Result.fail("not_ready")
+	end
+	return Result.ok(session)
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function DevTools.init(context: ServerContext)
 	ctx = context
@@ -153,6 +166,7 @@ function DevTools.start()
 		keyboard = Config.NightPromptKey,
 		use = DevTools.nextNight,
 	})
+	built.addPrompt(GiantTrial.prompt(ctx, readySession))
 	if tools.purchases then
 		setPurchasesText = built.addPrompt(purchasesPrompt())
 	end
@@ -163,18 +177,6 @@ function DevTools.start()
 	connections:Add(ctx.Pen.PenChanged:Connect(refresh))
 	refresh()
 	Log.info(SCOPE, "development shortcuts are on in this server")
-end
-
--- The session of `player` when the server has the shortcuts and the player's profile is loaded.
-local function readySession(player: Player): Result<Session>
-	if ctx.deps.devTools == nil then
-		return Result.fail("disabled")
-	end
-	local session = ctx.PlayerSession.get(player)
-	if session == nil or session.state ~= "ready" or session.profile == nil then
-		return Result.fail("not_ready")
-	end
-	return Result.ok(session)
 end
 
 -- Adds TrialCoins to the coins on the pen of `player` (conflict C14), never to the balance: they

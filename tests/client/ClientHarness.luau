@@ -44,7 +44,6 @@ export type Harness = {
 	-- looked one up.
 	roots: { [number]: BasePart },
 	lookups: number,
-	-- What stands for the Player of each player, by UserId.
 	players: { [number]: Instance },
 	serverRoot: Folder,
 	viewRoot: Folder,
@@ -59,7 +58,6 @@ export type Harness = {
 	sounds: { [string]: string },
 	-- Every call to `deps.setTouchControls`, in order.
 	touchControls: { boolean },
-	-- How many times the client folded Roblox's list of players.
 	folds: number,
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,

@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
@@ -181,6 +182,24 @@ local function claimGoals(sim: Sim)
 	end
 end
 
+-- Leaves what it does for the giant that wakes up, however late, calms it alone from its nearest light and
+-- is paid: all that a giant can give, and the time it takes. Those that everybody reaches take turns.
+local function calmGiant(sim: Sim)
+	local state = sim.state
+	if state.now < state.giantAt then
+		return
+	end
+	local newcomer = { biomes = { "Meadow" }, walkSpeed = 0 }
+	local name = GiantRules.pick(state.giantTurn, { newcomer })
+	local spot = GiantRules.nearestSpot(name, Vector3.new(state.at.x, 0, state.at.z))
+	SimState.walkTo(state, { x = spot.X, z = spot.Y })
+	state.now += GiantRules.goalFor(1)
+	state.coins += GiantRules.reward(SimState.penRate(state))
+	state.giantAt += GiantRules.every
+	state.giantTurn += 1
+	SimState.record(state, "giant", name)
+end
+
 -- Buys the next biomes while the balance pays for them.
 local function buyBiomes(sim: Sim)
 	local state = sim.state
@@ -259,6 +278,7 @@ local function round(sim: Sim): boolean
 		return false
 	end
 	claimGoals(sim)
+	calmGiant(sim)
 	if tryRebirth(sim) then
 		return true
 	end

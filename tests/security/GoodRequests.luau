@@ -8,6 +8,7 @@ local Scene = require(ReplicatedStorage.Tests.security.Scene)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local CartSteps = require(ReplicatedStorage.Tests.server.Services.Carts.CartSteps)
 local CollectionSteps = require(ReplicatedStorage.Tests.server.Services.CollectionSteps)
+local GiantSteps = require(ReplicatedStorage.Tests.server.Services.Giant.GiantSteps)
 local PenSteps = require(ReplicatedStorage.Tests.server.Services.Pen.PenSteps)
 local EscapeSteps = require(ReplicatedStorage.Tests.server.Services.Trip.EscapeSteps)
 
@@ -143,6 +144,13 @@ local repeatable: { [string]: Scene.Setup } = {
 		end,
 	},
 	CartPark = { saved = WITH_CART, arrange = with({}) },
+	GiantCalm = {
+		arrange = function(scene: Scene): Scene.Args
+			GiantSteps.wake(scene.h, "Bull")
+			GiantSteps.put(scene.h, scene.session, GiantSteps.light("Bull", 1))
+			return { on = true }
+		end,
+	},
 }
 GoodRequests.repeatable = repeatable
 
