@@ -79,7 +79,7 @@ local function part(drawing: Model, name: string): BasePart
 end
 
 local function shown(drawing: Model, name: string): boolean
-	return part(drawing, name).Transparency == 0
+	return part(drawing, name).Transparency < 1
 end
 
 -- Expects `drawing` to show every part of `names`, or none of them.
@@ -232,7 +232,7 @@ describe("CreatureDrawings snore and neighbours", function()
 		expect(bubble.Transparency).toBe(1)
 		-- 2.5 seconds in, the bubble is half grown and the body 0.691342 of the way up.
 		CreatureDrawings.step(1.7, HERE)
-		expect(bubble.Transparency).toBe(0)
+		expect(bubble.Transparency).toBe(CreatureView.BubbleThrough)
 		expect(bubble.Size.X).toBeCloseTo(0.3, 3)
 		local snout = ASLEEP.Snout * (Vector3.one + (GROWN - Vector3.one) * 0.691342)
 		local over = Vector3.new(0, CreatureView.BubbleLift * 0.15, 0)

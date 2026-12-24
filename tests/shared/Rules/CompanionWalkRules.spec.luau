@@ -163,20 +163,33 @@ describe("A companion in the way", function()
 	end)
 end)
 
-describe("How fast the legs of a companion go", function()
-	it("keeps up with the ground, faster the smaller it is, within what looks right", function()
-		local pace = CompanionWalkRules.pace
+describe("The stride of a companion", function()
+	it("keeps up with the ground, faster the smaller it is", function()
+		local gait = CompanionWalkRules.gait
 
-		expect(pace("Run", 14, 3)).toBeCloseTo(14 / (3 * Config.RunStride))
-		expect(pace("Run", 14, 2.5)).toBeGreaterThan(pace("Run", 14, 3))
-		expect(pace("Walk", 3, 3)).toBeCloseTo(3 / (3 * Config.WalkStride))
-		expect(pace("Run", 60, 1.3)).toBe(Config.PaceMost)
-		expect(pace("Walk", 0.1, 3)).toBe(Config.PaceLeast)
+		expect((gait("Run", 14, 3))).toBeCloseTo(14 / (3 * Config.RunStride))
+		expect((gait("Run", 14, 2.8))).toBeGreaterThan((gait("Run", 14, 3)))
+		expect((gait("Walk", 3, 3))).toBeCloseTo(3 / (3 * Config.WalkStride))
+		expect((gait("Walk", 0.1, 3))).toBe(Config.PaceLeast)
+	end)
+
+	it("leaps once its legs can go no faster, and no farther than looks right", function()
+		local fits = Config.PaceMost * Config.RunStride * 2
+		local pace, leap = CompanionWalkRules.gait("Run", fits * 1.5, 2)
+		expect(pace).toBe(Config.PaceMost)
+		expect(leap).toBeCloseTo(1.5)
+
+		local _, short = CompanionWalkRules.gait("Run", fits * 0.9, 2)
+		expect(short).toBe(1)
+		local _, long = CompanionWalkRules.gait("Run", fits * 9, 2)
+		expect(long).toBe(Config.LeapMost)
 	end)
 
 	it("is that of the clip when it goes nowhere", function()
 		for _, doing in { "Idle", "Sit", "Sleep" } :: { CompanionWalkRules.Doing } do
-			expect(CompanionWalkRules.pace(doing, 9, 2)).toBe(1)
+			local pace, leap = CompanionWalkRules.gait(doing, 9, 2)
+			expect(pace).toBe(1)
+			expect(leap).toBe(1)
 		end
 	end)
 end)

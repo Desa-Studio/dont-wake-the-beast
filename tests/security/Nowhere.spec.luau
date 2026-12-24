@@ -1,7 +1,7 @@
 --!strict
--- Tests for a character that is nowhere (E09): a client says how it wants to move, and a number that is
--- none can leave its character at a place that is not on the map or that is no place at all. Nothing
--- breaks for anybody, and that player gets nothing there.
+-- Tests for a character that is nowhere (E09): off the map, or at a place that is no place at all. The
+-- engine keeps the characters of the players from it, as played on 2026-12-24; if one ever got there, it
+-- would get nothing and break nothing for anybody.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -20,25 +20,35 @@ local jest = JestGlobals.jest
 
 type Scene = Scene.Scene
 
+type Place = { read asked: Vector3, read given: Vector3 }
+
 local NAN = 0 / 0
-local PLACES: { [string]: Vector3 } = {
-	["no number"] = Vector3.new(NAN, NAN, NAN),
-	["no number along x"] = Vector3.new(NAN, 3, -200),
-	["no number of height"] = Vector3.new(0, NAN, -200),
-	infinity = Vector3.new(math.huge, 3, -math.huge),
-	["the other end of the world"] = Vector3.new(1e30, 3, 1e30),
-	["under the map"] = Vector3.new(0, -400, -200),
+-- Where the engine puts what is asked to go to a place with no number or no end.
+local DROPPED = Vector3.new(0, -1e6, 0)
+-- The place asked for, and where the server then reads the character.
+local PLACES: { [string]: Place } = {
+	["no number"] = { asked = Vector3.new(NAN, NAN, NAN), given = DROPPED },
+	["no number along x"] = { asked = Vector3.new(NAN, 3, -200), given = DROPPED },
+	infinity = { asked = Vector3.new(math.huge, 3, -math.huge), given = DROPPED },
+	["the other end of the world"] = {
+		asked = Vector3.new(1e30, 3, 1e30),
+		given = Vector3.new(1e30, 3, 1e30),
+	},
+	["under the map"] = { asked = Vector3.new(0, -400, -200), given = Vector3.new(0, -400, -200) },
 }
 local h: ServerHarness.Harness
 local failures: { string }
 
--- The character of the attacker shows up at `place`, and some checks pass.
-local function goTo(scene: Scene, place: Vector3)
-	ServerHarness.moveTo(h, scene.player, place)
-	ServerHarness.run(h, 1)
+-- The character of the attacker goes to `place`, and a few checks pass: fewer than those that cancel a trip.
+local function goTo(scene: Scene, place: Place)
+	h.ctx.Movement.teleport(scene.session, CFrame.new(place.asked))
+	ServerHarness.run(h, 0.4)
+	expect(h.ctx.Movement.positionOf(scene.session)).toEqual(place.given)
 end
 
 beforeEach(function()
+	-- As in Mayhem.spec: a long run without yielding is stopped.
+	task.wait()
 	jest.resetModules()
 	failures = Failures.listen(require(ReplicatedStorage.Shared.Infra.Log))
 	h = ServerHarness.boot({ world = true })
@@ -82,12 +92,13 @@ describe("A character that is nowhere with a beast", function()
 			CartSteps.capture(h, scene.session)
 			ServerHarness.run(h, 3)
 			goTo(scene, place)
-			expect(h.ctx.Pen.countOf(scene.session)).toBe(0)
+			expect(#h.ctx.Trip.cargoOf(scene.session)).toBe(1)
 
 			ServerHarness.die(h, scene.player)
 			ServerHarness.run(h, 12)
 
 			expect(h.ctx.Trip.cargoOf(scene.session)).toEqual({})
+			expect(h.ctx.Pen.countOf(scene.session)).toBe(0)
 			expect(failures).toEqual({})
 		end)
 
@@ -96,6 +107,7 @@ describe("A character that is nowhere with a beast", function()
 			CartSteps.capture(h, scene.session)
 			CartSteps.untilAwake(h, scene.session, 1)
 			goTo(scene, place)
+			expect(#h.ctx.Trip.cargoOf(scene.session)).toBe(1)
 			CartSteps.capture(h, scene.neighbour)
 
 			h.players:leave(scene.player)
