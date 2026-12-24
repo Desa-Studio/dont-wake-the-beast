@@ -59,6 +59,9 @@ export type OmenLook = {
 	-- How much of that the bolt gives back for an instant, as slow as a Flash comes: never brighter than the
 	-- picture was, and none in `Low`.
 	read Relief: number,
+	-- How much of all that is left at night, which is dark enough by itself: the player and what they carry
+	-- are always seen.
+	read AtNight: number,
 	read BoltHeight: number,
 	read BoltJoints: number,
 	read BoltStray: number,
@@ -277,6 +280,7 @@ local OMEN: OmenLook = frozen({
 	Gray = -0.35,
 	Tint = rgb(122, 98, 188),
 	Relief = 0.45,
+	AtNight = 0.2,
 	BoltHeight = 620,
 	BoltJoints = 10,
 	BoltStray = 34,

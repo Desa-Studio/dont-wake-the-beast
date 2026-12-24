@@ -184,8 +184,9 @@ function Omen.play(view: Wonder.WonderView)
 	Pillars.hold(view.id, LOOK.PillarAt)
 end
 
--- Moves the omen on by `seconds`. `strike` is told where the bolt falls, when it does.
-function Omen.step(seconds: number, camera: Vector3?, strike: (at: Vector3) -> ())
+-- Moves the omen on by `seconds`. `night` is how much of a night it is, from 0 to 1, and `strike` is told
+-- where the bolt falls, when it does.
+function Omen.step(seconds: number, camera: Vector3?, night: number, strike: (at: Vector3) -> ())
 	local at = since
 	if at == nil then
 		return
@@ -199,7 +200,7 @@ function Omen.step(seconds: number, camera: Vector3?, strike: (at: Vector3) -> (
 		paint(0)
 		return
 	end
-	paint(darkness(at))
+	paint(darkness(at) * (1 - (1 - LOOK.AtNight) * night))
 	drawBolt((at - LOOK.StrikeAt) / LOOK.BoltSeconds, camera)
 	drawGround(at)
 	if at >= LOOK.StrikeAt and not hasStruck then
