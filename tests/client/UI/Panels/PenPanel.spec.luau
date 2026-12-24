@@ -261,7 +261,32 @@ describe("PenPanel while it sells", function()
 		expect(sellText(1)).toBe("Sell 60")
 		expect(Probe.isEnabled(card(1), "SellButton")).toBe(false)
 	end)
+end)
 
+describe("PenPanel while the pen changes", function()
+	it("keeps every sale waiting when the pen changes before the answer", function()
+		Probe.holdAnswer(harness, "SellBeast", "no_such_beast")
+		pushState({ pen = PEN, penCapacity = 10 })
+		sell()
+
+		-- One more beast: the sale still waits, on its card.
+		pushState({ pen = { PEN[1], PEN[2], PEN[3], { species = "meadow_epic" } } })
+		expect({ sellText(1), sellText(2) }).toEqual({ "Sell 60", "Selling…" })
+		expect(Probe.isEnabled(card(1), "SellButton")).toBe(false)
+
+		-- The one sold is gone, and its answer has not come.
+		pushState({ pen = { PEN[1], PEN[3], { species = "meadow_epic" } } })
+		ClientHarness.advance(harness, 1)
+		pressSell(1)
+		ClientHarness.advance(harness, 1)
+		pressSell(1)
+		expect(sellText(1)).toBe("Sell 60")
+		expect(Probe.isEnabled(card(1), "SellButton")).toBe(false)
+		expect(#harness.sent).toBe(1)
+	end)
+end)
+
+describe("PenPanel and its sales", function()
 	it("asks about one beast at a time", function()
 		pushState({ pen = PEN, penCapacity = 10 })
 		pressSell(1)
