@@ -107,7 +107,13 @@ describe("RebirthPanel on a phone, at its moments", function()
 	end)
 
 	it("keeps what it says after the last rebirth whole", function()
+		-- The rebirth closes the window, and the player opens it again once it is gone.
 		pushState({ rebirths = #Rebirth.Steps })
+		local window = assert(screen.instance:FindFirstChild("Window", true), "expected a window")
+		assert(window:IsA("Frame"), "expected the frame of a window")
+		expect(Stage.waitFor(function()
+			return not window.Visible
+		end)).toBe(true)
 		ctx.PanelControls.open("Rebirth")
 		Stage.rest(stage)
 

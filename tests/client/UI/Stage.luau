@@ -53,10 +53,12 @@ local function restWindow(frame: Frame)
 	local content = frame:FindFirstChild("Content")
 	local scale = content and content:FindFirstChildOfClass("UIScale")
 	if scale then
-		Stage.waitFor(function()
+		local isStill = Stage.waitFor(function()
 			-- Only the end of the tween writes the very 1.
 			return not frame.Visible or scale.Scale == 1
 		end)
+		-- To measure one that never gets there says nothing of what a player sees.
+		assert(isStill, `expected a window at its own size, and it stays at {scale.Scale}`)
 	end
 end
 
