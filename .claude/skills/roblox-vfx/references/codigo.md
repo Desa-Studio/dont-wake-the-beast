@@ -160,6 +160,8 @@ nuestro laboratorio; lo marcado «otros», no lo hemos comprobado.
   cuanta más pantalla cubre. Ya lo usan `Beacons`: ninguna aura lleva uno.
 - **Destruir o sacar del mundo un emisor** borra sus partículas vivas: vuelve a la reserva después
   de su `Lifetime` más larga.
+- **Un `Beam` sin `FaceCamera` va por el eje X de sus `Attachment` y se ensancha por el Y** (visto por G1). Con el
+  eje cambiado, una franja que debía cruzar el mapa corre a lo largo de él.
 - **`ZOffset` en un `Beam` lo agranda** (en una partícula, no): déjalo a menos de 1 (otros).
 - **El humo a ras de suelo** sale cortado en línea recta: levántalo con `Acceleration` hacia arriba (otros).
 - **`SmoothPlastic` recibe la luz;** un `HandleAdornment` y una partícula con `LightInfluence` 0, no.
