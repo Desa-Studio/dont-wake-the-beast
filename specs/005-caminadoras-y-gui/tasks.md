@@ -203,7 +203,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T020 · Estados y foco de las ventanas
 
-- **Hito:** S3 · **Línea:** C5 · Ventanas · **Estado:** planned · **Depende de:** R005-T013
+- **Hito:** S3 · **Línea:** C5 · Ventanas · **Estado:** done · **Depende de:** R005-T013
 - **Alcance:** `src/client/UI/Panels/`, `tests/`
 - **Aceptación:**
   - Vacío, sin monedas, al máximo, cargando y rechazado, en cada ventana de C5
