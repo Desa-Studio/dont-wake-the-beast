@@ -1,10 +1,9 @@
 --!strict
--- Tests for TreadmillView with the player beside a treadmill: the beast turns to glass while it stands
+-- Tests for TreadmillView with the player beside a treadmill: the beast goes out of sight while it stands
 -- between the camera and them, and only then.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local Looks = require(ReplicatedStorage.Shared.Config.TreadmillLooks)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local TreadmillScene =
 	require(ReplicatedStorage.Tests.client.Controllers.TreadmillView.TreadmillScene)
@@ -23,6 +22,7 @@ local SPOT = Vector3.new(0, 0, -20)
 
 local harness: ClientHarness.Harness
 local middle: Vector3
+local plot: Model
 
 beforeEach(function()
 	jest.resetModules()
@@ -30,27 +30,39 @@ beforeEach(function()
 	harness.treadmillModels = { [LEVEL] = FakeTreadmill }
 	ClientHarness.boot(harness)
 	middle = (harness.here + SPOT) * Vector3.new(1, 0, 1)
-	TreadmillScene.plot(harness, 1, SPOT, nil, LEVEL)
+	plot = TreadmillScene.plot(harness, 1, SPOT, nil, LEVEL)
 end)
 
 afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
--- How see-through the beast is once the camera has been at `eye` and the player at `player` for a while,
+-- How see-through every part of the beast is, at least, once the camera has been at `eye` and the player at `player` for a while,
 -- both from the middle of the treadmill.
 local function glassFrom(eye: Vector3, player: Vector3): number
 	harness.here, harness.ownPosition = middle + eye, middle + player
 	for _ = 1, 4 do
 		ClientHarness.check(harness)
 	end
-	return TreadmillScene.part(harness, 1, "Body").LocalTransparencyModifier
+	local view = assert(TreadmillScene.drawn(harness, 1), "expected the drawing")
+	local least = 1
+	for _, part in view:GetChildren() do
+		if part:IsA("BasePart") then
+			least = math.min(least, part.LocalTransparencyModifier)
+		end
+	end
+	return least
 end
 
 describe("TreadmillView sight", function()
-	it("turns the beast to glass for a player behind it, and back", function()
-		expect(glassFrom(Vector3.new(0, 7, 3), Vector3.new(0, 3, -9.5))).toBeCloseTo(Looks.Glass, 3)
+	it("leaves no veil of the beast before a player behind it, and brings it back", function()
+		expect(glassFrom(Vector3.new(0, 7, 3), Vector3.new(0, 3, -9.5))).toBe(1)
 		expect(glassFrom(Vector3.new(0, 7, -22), Vector3.new(0, 3, -9.5))).toBe(0)
+	end)
+
+	it("does the same with one of blocks, as the first the player sees", function()
+		TreadmillScene.treadmillOf(plot):SetAttribute("Level", LEVEL + 1)
+		expect(glassFrom(Vector3.new(0, 4, 3), Vector3.new(0, 3, -9.5))).toBe(1)
 	end)
 
 	it("keeps it whole for its runner, seen from behind, and for who walks by", function()

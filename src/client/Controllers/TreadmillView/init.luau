@@ -4,9 +4,9 @@
 -- that has no model or it has not come, as blocks. The server's body, which holds the runner, is hidden
 -- under it. While somebody trains (`TrainingUserId`) the belt runs, the beast is awake and lets out its
 -- effects; beyond Config/TreadmillLooks.MotionStuds it is only a still shape. A treadmill of a higher level
--- is put up with a moment of its own, and the player sees their own training whole (RunCamera). The runner
--- is moved by Controllers/Poses. Everything comes in by streaming: what is not there yet is looked for
--- again a few times per second.
+-- is put up with a moment of its own. The player sees whole their own training (RunCamera) and their new
+-- treadmill (RewardCamera). The runner is moved by Controllers/Poses. Everything comes in by streaming:
+-- what is not there yet is looked for again a few times per second.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -23,6 +23,7 @@ local Belt = require(script.Belt)
 local Drawing = require(script.Drawing)
 local Effects = require(script.Effects)
 local Mounting = require(script.Mounting)
+local RewardCamera = require(script.RewardCamera)
 local RunCamera = require(script.RunCamera)
 local Sight = require(script.Sight)
 local SpeedNumbers = require(script.SpeedNumbers)
@@ -253,11 +254,12 @@ local function step(seconds: number)
 	for _, plot in plots do
 		advance(plot, seconds)
 		local drawing, sight = plot.drawing, plot.sight
-		if drawing and sight and drawing.model and plot.near then
-			local isGlass = eye ~= nil
+		if drawing and sight and plot.near then
+			local isHidden = not RewardCamera.isOn()
+				and eye ~= nil
 				and player ~= nil
 				and Sight.isBetween(sight, drawing, eye, player)
-			Sight.step(sight, isGlass, seconds)
+			Sight.step(sight, isHidden, seconds)
 		end
 	end
 	if #moves.parts > 0 then
@@ -267,6 +269,7 @@ local function step(seconds: number)
 	end
 	SpeedNumbers.step(seconds)
 	RunCamera.step(seconds)
+	RewardCamera.step()
 	debug.profileend()
 end
 
@@ -309,7 +312,11 @@ local function followCamera()
 		local player, camera = ctx.deps.inputOwner, Workspace.CurrentCamera
 		if training == nil then
 			RunCamera.stop()
-		elseif player and player:IsA("Player") and camera then
+			return
+		end
+		-- First: the training looks at where the camera of the player is.
+		RewardCamera.stop()
+		if player and player:IsA("Player") and camera then
 			RunCamera.start(camera, player)
 		end
 	end)
@@ -338,6 +345,7 @@ function TreadmillView.start()
 		folder = views
 		SpeedNumbers.start(ctx, connections, worldRoot)
 	end
+	RewardCamera.start(ctx, connections)
 	followCamera()
 	local settings = ctx.SettingsControls
 	local function readDetail()

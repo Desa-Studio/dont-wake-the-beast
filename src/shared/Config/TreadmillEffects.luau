@@ -42,6 +42,15 @@ export type TreadmillEffectsConfig = {
 	-- Where the player sees their training from: how far, how many degrees up, and how long the camera
 	-- takes to get there.
 	read Camera: { read Studs: number, read Pitch: number, read Seconds: number },
+	-- From where the player sees their new treadmill being put up, and what they look at, both from the
+	-- middle of its base; how long the camera takes to get there, the same as to come back; and how long
+	-- it all lasts.
+	read Reward: {
+		read From: Vector3,
+		read Look: Vector3,
+		read Glide: number,
+		read Seconds: number,
+	},
 }
 
 local SQUARE = "rbxasset://textures/particles/SquareParticle.png"
@@ -221,6 +230,12 @@ local TreadmillEffects: TreadmillEffectsConfig = table.freeze({
 	BlinkEvery = 3.4,
 	BlinkSeconds = 0.14,
 	Camera = table.freeze({ Studs = 21, Pitch = -10, Seconds = 0.6 }),
+	Reward = table.freeze({
+		From = Vector3.new(9, 9, 13.5),
+		Look = Vector3.new(1.5, 5, -1),
+		Glide = 0.4,
+		Seconds = 2.2,
+	}),
 })
 
 return TreadmillEffects

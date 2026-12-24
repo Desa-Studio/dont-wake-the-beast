@@ -90,6 +90,8 @@ export type Harness = {
 	-- Who listens to what the player moves the interface with, and to the window losing the focus.
 	useListeners: { [(kind: ClientContext.InputKind) -> ()]: boolean },
 	blurListeners: { [() -> ()]: boolean },
+	-- Who listens to the player pressing or moving anything of the game.
+	takeListeners: { [() -> ()]: boolean },
 	-- What has the focus of the gamepad.
 	selected: GuiObject?,
 	-- Roblox's chat window: whether it shows, whether Roblox lets the game open and close it yet, and
@@ -112,6 +114,7 @@ local ClientHarness = {}
 ClientHarness.setPreferredInput = HarnessInput.setPreferredInput
 ClientHarness.use = HarnessInput.use
 ClientHarness.blur = HarnessInput.blur
+ClientHarness.take = HarnessInput.take
 ClientHarness.press = HarnessInput.press
 
 function ClientHarness.new(): Harness
@@ -151,6 +154,7 @@ function ClientHarness.new(): Harness
 		hasKeyImages = true,
 		useListeners = {},
 		blurListeners = {},
+		takeListeners = {},
 		chatOpen = false,
 		chatReady = true,
 		userId = LOCAL_USER_ID,
@@ -241,6 +245,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		selected = device.selected,
 		onInputUsed = device.onInputUsed,
 		onWindowBlur = device.onWindowBlur,
+		onInputTaken = device.onInputTaken,
 		chat = HarnessChat.of(harness),
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
