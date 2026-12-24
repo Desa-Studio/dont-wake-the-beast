@@ -47,14 +47,20 @@ describe("ProgressSim with every star", function()
 	end
 
 	it("takes no rebirth out of its window", function()
+		local out = {}
 		for _, player in players do
 			for index, window in WINDOWS do
 				local at, before = player.with[index], player.without[index]
 				-- One that is out of it without any star is not the star's doing.
-				local isIn = at >= math.min(window[1], before) and at <= math.max(window[2], before)
-				expect({ player.label, index, at, isIn }).toEqual({ player.label, index, at, true })
+				if at < math.min(window[1], before) or at > math.max(window[2], before) then
+					table.insert(
+						out,
+						string.format("%s #%d: %d -> %d", player.label, index, before, at)
+					)
+				end
 			end
 		end
+		expect(table.concat(out, ", ")).toBe("")
 	end)
 
 	it("brings them forward by a twentieth at most", function()
