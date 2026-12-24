@@ -1,7 +1,7 @@
 # Las once caminadoras
 
 Cada una es una bestia dormida entera: cabeza alta al fondo, el cuerpo detrás, los brazos o lo que haga de baranda a los lados y
-la cinta que entra bajo su pecho. Los ojos están modelados a medio abrir, de recién despertada; encima llevan los párpados (`Lids`),
+la cinta que entra bajo su pecho. Los ojos están modelados con el párpado algo caído, de recién despertada; encima llevan los párpados (`Lids`),
 que el juego esconde mientras alguien entrena.
 
 | Nivel | Nombre | Qué es | Silueta que la distingue | Barandas | Cinta | Lo que se mueve | Lo que brilla | Efecto que le va |
@@ -13,15 +13,17 @@ que el juego esconde mientras alguien entrena.
 | 4 | `Owl` | Búho nocturno | Penachos altos y ojos enormes | Las alas abiertas, pluma a pluma | Cielo con estrellas | Cabeza y alas | Puntos de luz en alas y frente | Plumas y estrellas |
 | 5 | `Mammoth` | Mamut con hielo en el lomo | Colmillos largos y corona de cristales | Los colmillos, sobre nieve | Hielo | Cabeza, trompa, cola | Cristales de hielo | Nieve y vaho |
 | 6 | `Scorpion` | Escorpión rojo del cañón | Cola de eslabones en gancho, con un aguijón fino | Las pinzas | Negra con flechas verdes | Cola, cabeza, pinzas | Aguijón y marcas | Gotas de veneno |
-| 7 | `Stag` | Ciervo espectral, acurrucado | Cornamenta ancha con puntas de luz | Patas con pulsera de luz | Rombos de luz | Cabeza, cola, dos llamas | Puntas, frente y llamas | Estelas azules |
+| 7 | `Stag` | Ciervo espectral, acurrucado | Cornamenta ancha con puntas de luz | Una pata estirada con pulsera de luz; la otra, recogida | Rombos de luz | Cabeza, cola, dos llamas | Puntas, frente y llamas | Estelas azules |
 | 8 | `Horned` | Tricornio que asoma de un cráter | Volante abierto y tres cuernos | El borde del cráter, con sus garras encima | Ríos de lava | Cabeza, volante, cola | Grietas, ojos y púas | Brasas y humo |
-| 9 | `Pack` | Lobo de tres cabezas, cada una con su sueño | Tres cabezas | Patas con garras de luz | Negra con flechas violeta | Las tres cabezas y dos colas | Lomo, colas, collares y ojos | Llamas violeta |
-| 10 | `Dragon` | Dragón blanco y dorado, enroscado en la cinta | Alas de luz en puntas, curvadas hacia atrás, y cuernos en corona | Su cuerpo a un lado; al otro, una garra con una gema | Arcoíris sobre morado | Cabeza, alas, cola, gema | Alas, ojos y gema | Todo lo anterior: estelas de cuatro colores |
+| 9 | `Pack` | Lobo de tres cabezas, cada una con su sueño | Tres cabezas | Patas con garras de luz | Negra con flechas violeta | Las tres cabezas y dos colas | Lomo, colas, ojos, garras y la gema de cada collar | Llamas violeta |
+| 10 | `Dragon` | Dragón blanco y dorado, enroscado en la cinta | Alas de luz en puntas, curvadas hacia atrás, y cuernos en corona | Su cuerpo a un lado; al otro, una garra con una gema | Arcoíris sobre morado | Cabeza, alas, cola, gema | Alas, púas, gemas y la llama de la cola | Todo lo anterior: estelas de cuatro colores |
 
 ## Reglas
 
 - **Medidas.** 9 × 14 studs como mucho y 15 de alto. La cara de arriba de la cinta, a 0,9. El corredor, de cinco studs, cabe entre las
-  barandas sin tocar la cabeza: donde corre no hay nada por debajo de 6 studs. `build.py` avisa con `LOW` si lo hay.
+  barandas sin tocar la cabeza: la suya llega a 5,9 studs del suelo y lo más bajo que pasa por encima, a unos 6,5 (en z = +0,5, con
+  cada pieza en los extremos de su balanceo). `build.py` solo avisa con `LOW` de lo que baja de 6 con el modelo quieto. Al moverse, orejas, alas y pinzas se salen del
+  hueco hasta 0,55 studs por lado.
 - **Triángulos.** 8.000 hasta el nivel 4 y 14.000 desde el 5. `luau.py` se niega a escribir un nivel que se pase o no quepa.
 - **Bloques.** Un bloque son 0,3 studs y un píxel de color, 0,15. El dibujo va en una textura de 512 por nivel, así que los
   triángulos dependen solo de la forma.

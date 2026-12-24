@@ -1,0 +1,43 @@
+{
+ "models": [
+  "82330716466757"
+ ],
+ "meshes": {
+  "NeonCruiser_Body": {
+   "id": "rbxassetid://103495721497555",
+   "print": "6781a2f7d48110ba"
+  },
+  "NeonCruiser_Body_Glow": {
+   "id": "rbxassetid://127231030489996",
+   "print": "79aedb3229d1f8c3"
+  },
+  "NeonCruiser_Damage1": {
+   "id": "rbxassetid://135497558559587",
+   "print": "8b6f7755701fbe65"
+  },
+  "NeonCruiser_Damage2": {
+   "id": "rbxassetid://99869911864520",
+   "print": "7e0a895f691b3fb9"
+  },
+  "NeonCruiser_Damage3": {
+   "id": "rbxassetid://122086672504009",
+   "print": "ef30eba28a95d297"
+  },
+  "NeonCruiser_Grip": {
+   "id": "rbxassetid://74848052201661",
+   "print": "38a214020f3a4d6d"
+  },
+  "NeonCruiser_Tongue": {
+   "id": "rbxassetid://102415350960161",
+   "print": "4f97cd8f5c3194fa"
+  },
+  "NeonCruiser_Wheel": {
+   "id": "rbxassetid://132927596437029",
+   "print": "bd506f16ca070ff5"
+  },
+  "NeonCruiser_Wheel_Glow": {
+   "id": "rbxassetid://101919711394098",
+   "print": "8f79a90f773e44a8"
+  }
+ }
+}

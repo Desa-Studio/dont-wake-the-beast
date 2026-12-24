@@ -186,6 +186,50 @@ describe("StandRules.step", function()
 	end)
 end)
 
+-- What is asked for, besides nothing, of who walks at `speed` studs per second through the middle of the
+-- circle of `panel`, and stops there for `pause` seconds.
+local function crossing(panel: PanelName, speed: number, pause: number): { string }
+	local center, frame = spotOf(1, panel).center, 1 / 60
+	local state, found, now, z = StandRules.away, {}, 0, -Stands.Size
+	local current: PanelName? = nil
+	while z < Stands.Size do
+		now += frame
+		if z < 0 or pause <= 0 then
+			z += speed * frame
+		else
+			pause -= frame
+		end
+		local act: StandRules.Act?
+		state, act = StandRules.step(state, {
+			plot = 1,
+			at = { x = center.x, z = center.z + z },
+			now = now,
+			isBusy = false,
+			current = current,
+		})
+		if act then
+			current = if act == "open" then panel else nil
+			table.insert(found, act)
+		end
+	end
+	return found
+end
+
+describe("StandRules.step for who walks", function()
+	it("opens nothing for who walks through the middle, as slow as the game has it", function()
+		for _, speed in { 10, 16, 24, 60 } do
+			expect({ speed = speed, acts = crossing("Upgrades", speed, 0) }).toEqual({
+				speed = speed,
+				acts = {},
+			})
+		end
+	end)
+
+	it("opens for who stops in it, and closes when they go on", function()
+		expect(crossing("Upgrades", 16, 1)).toEqual({ "open", "close" })
+	end)
+end)
+
 describe("StandRules.step for who is busy", function()
 	it("never opens for who carries, pulls the cart or trains, nor when they stop", function()
 		expect(acts({

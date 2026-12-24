@@ -23,6 +23,7 @@ local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local LegendaryScene = require(script.Parent.LegendaryScene)
 local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
@@ -238,8 +239,10 @@ local function follow(
 		if overAt and clock() >= overAt then
 			overAt = nil
 		end
-		voice.want(overAt ~= nil or banner.Visible)
-		if overAt and voice.may() then
+		-- The film tells it better, to whom it is shown.
+		local isUp = overAt ~= nil and not LegendaryScene.tells()
+		voice.want(isUp or banner.Visible)
+		if isUp and voice.may() then
 			mover.enter()
 		else
 			mover.leave()

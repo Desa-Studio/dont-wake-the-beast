@@ -28,7 +28,7 @@ local PLOT_1 = WorldLayout.plot(1).origin
 local ON_PLOT = Vector3.new(PLOT_1.x, 3, PLOT_1.z)
 -- Beside where the cart is parked.
 local PARKED = WorldLayout.plot(1).cart
-local BY_CART = Vector3.new(PARKED.x + 6, 3, PARKED.z)
+local BY_CART = Vector3.new(PARKED.x + 5, 3, PARKED.z)
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
