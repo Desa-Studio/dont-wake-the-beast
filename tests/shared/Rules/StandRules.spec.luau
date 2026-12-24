@@ -111,7 +111,9 @@ describe("StandRules.spot and the map", function()
 		end
 		expect(wrong).toEqual({})
 	end)
+end)
 
+describe("StandRules.spot and who walks or parks", function()
 	it("keeps every circle off the handle of any parked cart", function()
 		local wrong: { string } = {}
 		local cart = WorldLayout.plot(1).cart
