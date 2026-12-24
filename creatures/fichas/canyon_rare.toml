@@ -8,7 +8,7 @@ name = "Bonesnore"
 plan = "biped"
 # The ceiling of a Rare (D109).
 triangles = 3000
-size = [6.0, 6.5, 5.2]
+size = [6.2, 6.5, 5.3]
 body = [3.6, 4.4, 3.6]
 sleep = "head_on_paws"
 
