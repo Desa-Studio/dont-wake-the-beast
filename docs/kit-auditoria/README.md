@@ -59,6 +59,8 @@ traseras en Luau ni archivos ejecutables.
   uso comercial del paquete de modelos y de Toybox, que no traen archivo de licencia, y la subida
   a Roblox de las 84 caminadoras ya hechas. Los textos de licencia de caminadoras y mapas piden
   permiso «por escrito»: conviene guardar el mensaje donde se dio.
+- **Código derivado, en un repositorio público.** El usuario confirmó el 2026-12-24 que el autor permite publicar código
+  derivado de su kit. Lo derivado está en `treadgen/`; `kit-folk/` sigue fuera de git (D25 de la spec 005).
 - **Cuatro carpetas del paquete de iconos** (monedas y objetos, huevos, emojis, menú y controles)
   no traen licencia y parecen recopiladas de otras fuentes, así que el permiso del autor de las
   skills no las cubre. No se usan hasta conocer su origen.

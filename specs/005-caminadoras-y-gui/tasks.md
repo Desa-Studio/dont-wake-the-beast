@@ -46,7 +46,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T004 · Correr en la caminadora y tirar de la carreta
 
-- **Hito:** S1 · **Línea:** C3 · Animaciones · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C3 · Animaciones · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `src/client/Controllers/Poses/`, `src/shared/Config/Poses.luau`, `src/shared/Rules/PoseRules.luau`, `tests/`
 - **Aceptación:**
   - Quien entrena corre en el sitio, más rápido e inclinado cuanta más `Speed`, y se cansa al rato
