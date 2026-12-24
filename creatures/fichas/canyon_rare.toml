@@ -1159,7 +1159,7 @@ size = 0.8
 name = "nape"
 bone = "Body"
 asleep = "Chest"
-at = [-0.60, 5.50, 0.99]
+at = [-0.61, 5.48, 0.89]
 toward = [0.15, 1.02, 0.97]
 size = 1.2
 
@@ -1167,7 +1167,7 @@ size = 1.2
 name = "back"
 bone = "Body"
 asleep = "Waist"
-at = [0.60, 4.50, 1.42]
+at = [0.54, 4.46, 1.35]
 toward = [0.58, 1.18, 0.72]
 size = 1.1
 
@@ -1175,7 +1175,7 @@ size = 1.1
 name = "loin"
 bone = "Body"
 asleep = "Waist"
-at = [-0.40, 3.30, 1.93]
+at = [-0.33, 3.21, 1.74]
 toward = [-0.31, 1.19, 0.87]
 size = 1.0
 
