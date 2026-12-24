@@ -24,13 +24,12 @@ local FACE = {
 table.freeze(CRATERS)
 table.freeze(FACE)
 
--- How it looks: asleep, about to fall, golden, or the sun that wakes up.
-export type Face = "Moon" | "Alarm" | "Gold" | "Sun"
+export type Face = Theme.MoonFace
 
 export type Handle = {
 	read instance: Frame,
 	read setFace: (face: Face) -> (),
-	-- Whether the night is about to fall.
+	-- Whether the night is about to fall: it grows and beats, whatever its face.
 	read setAlarm: (on: boolean) -> (),
 }
 
@@ -103,6 +102,7 @@ function Moon.new(parent: Frame, trove: Packages.Trove): Handle
 	local beat = Instance.new("UIScale")
 	beat.Parent = ball
 	root:SetAttribute("Alarm", false)
+	root:SetAttribute("Face", "Moon")
 	root.Parent = parent
 
 	local holder: Pulse.Holder = { stopPulse = nil }
@@ -112,6 +112,10 @@ function Moon.new(parent: Frame, trove: Packages.Trove): Handle
 	local grow: Tween = trove:Add(TweenService:Create(grown, LOOK.Grow, { Scale = LOOK.Grown }))
 	local shrink: Tween = trove:Add(TweenService:Create(grown, LOOK.Grow, { Scale = 1 }))
 	local function paint(face: Face)
+		if root:GetAttribute("Face") == face then
+			return
+		end
+		root:SetAttribute("Face", face)
 		local look = LOOK.Faces[face]
 		skin.Color, rays.ImageColor3 = look.Skin, look.Rays
 	end
@@ -123,7 +127,6 @@ function Moon.new(parent: Frame, trove: Packages.Trove): Handle
 				return
 			end
 			root:SetAttribute("Alarm", on)
-			paint(if on then "Alarm" else "Moon")
 			Pulse.toggle(holder, beat, on)
 			if on then
 				grow:Play()

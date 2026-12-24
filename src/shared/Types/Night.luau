@@ -35,6 +35,8 @@ export type NightControlsApi = {
 	read toNight: () -> number,
 	read toDawn: () -> number,
 	read toLegendary: () -> number,
+	-- Whether what is born now has the chances of a Golden Moon: from one to the next night.
+	read isGolden: () -> boolean,
 	-- Fires with the moment in which a phase begins; never for the one the client starts in.
 	read PhaseChanged: Signal<Moment>,
 }

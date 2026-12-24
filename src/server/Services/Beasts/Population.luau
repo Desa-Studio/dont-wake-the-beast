@@ -61,7 +61,8 @@ end
 
 -- Puts a new sleeping beast in `spot`, with the mutation and the size it rolls now.
 local function fill(spot: Spot)
-	local mutation = SpawnRules.rollMutation(rng)
+	local night: Context.NightService? = ctx.Night
+	local mutation = SpawnRules.rollMutation(rng, if night then night.mutationFactor() else 1)
 	local size = SizeRules.sizeFor(sizeRng:NextNumber())
 	spotOf[hooks.spawn(spot.species, spot.point, mutation, size)] = spot
 end

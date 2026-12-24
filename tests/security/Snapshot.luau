@@ -5,6 +5,7 @@
 -- published when it changes, and `listen` hears it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Companions = require(ReplicatedStorage.Shared.Config.Companions)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 local RebirthSteps = require(ReplicatedStorage.Tests.server.Services.RebirthSteps)
@@ -36,6 +37,7 @@ local function playerOf(h: Harness, session: Session): Tree
 		training = ctx.Treadmill.isTraining(session),
 		sprinting = ctx.Movement.isSprinting(session),
 		position = ctx.Movement.positionOf(session),
+		companion = session.player:GetAttribute(Companions.Attributes.Key),
 	}
 end
 

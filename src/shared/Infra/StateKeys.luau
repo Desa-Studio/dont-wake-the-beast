@@ -44,6 +44,9 @@ local StateKeys: { string } = {
 	"biomes",
 	-- The Legendary alive, a Types/Biome.LegendaryView; cleared while there is none (decision D81).
 	"legendary",
+	-- The last step of the story of a Legendary, a Types/Biome.LegendaryStory; empty until somebody who
+	-- plays with the player catches one (spec 007).
+	"legendaryStory",
 	-- What the player bought with Robux and what is for sale, a Types/Shop.ShopView.
 	"shop",
 	-- The escape window, a Types/Shop.EscapeView; cleared while none is open (decision D89).
@@ -58,6 +61,10 @@ local StateKeys: { string } = {
 	"settings",
 	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
 	"goals",
+	-- The rare beasts that sleep somewhere, a list of Types/Wonder.WonderView, and the star about to fall on
+	-- one, a Types/Wonder.StarView; cleared while there is none (spec 007, J4).
+	"wonders",
+	"star",
 	-- How many seconds a trial moved the clock of the night ahead; empty in any other server (spec 007).
 	"nightShift",
 }

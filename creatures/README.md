@@ -172,13 +172,19 @@ frente es −z y su lado izquierdo es −x.
   `light` ni `shade`: las caras son planas y el tono lo pone la luz. Como mucho 16 materiales.
 - **Huesos** (`[[bone]]`): nombre, padre y pivote. Con `mirror = true` se desdobla en izquierdo
   (`…L`, tal como está escrito) y derecho (`…R`). Con `glow = true` es una pieza que brilla.
-  Hasta 9 huesos y 2 piezas que brillan. `joint` es el radio, en studs, de la rótula del hueso:
+  Hasta 9 huesos y 5 piezas que brillan; una Legendary (`<bioma>_legendary`), hasta 14 y 6.
+  Los ojos cuelgan del hueso `Eyes`, y con varias cabezas, de `Eyes`, `EyesL` y `EyesR`. `joint` es el radio, en studs, de la rótula del hueso:
   la pieza lleva además las celdas ocultas a esa distancia de su pivote, y al girar enseña
   una bola y no un corte plano. Conviene que el pivote esté en el centro del hombro o del anca.
   `glow_level`, de 0 a 1, es cuánto brilla en el juego una pieza que brilla (a 0 no brilla y se
   dibuja como las demás): las vistas previas no lo enseñan, se elige mirándolo en Studio, y
   cambiarlo no pide subir el modelo otra vez ni deshace la aprobación. Lo que brilla del cuerpo
   dormido es una sola malla, y toma el nivel más alto de sus huesos, sin contar `Eyes`.
+- **Alas, cuellos y tentáculos:** se mueven solos si sus huesos llevan estos nombres. Alas plegadas, `Wing` y,
+  colgando de ella, `Pinion`, las dos con `mirror`: se abren al despertar. Cuellos, `Neck` con `Head` y, a
+  los lados, los mismos con `mirror`: las cabezas se mueven a destiempo. Un `Neck` solo se mueve en un
+  cuadrúpedo y en una masa. La forma `tentacled` lleva
+  `Body`, `Head` y tres tentáculos por lado en dos piezas, `ArmF`, `ArmM`, `ArmB` y `TipF`, `TipM`, `TipB`.
 - **Volúmenes** (`[[volume]]`): `ellipsoid`, `capsule`, `box` o `crystal` (un prisma de seis lados que
   va de `a` a `b` y acaba en punta), con su hueso y su material. Se
   funden entre sí en `blend` studs. Una celda es del último volumen de la ficha que la

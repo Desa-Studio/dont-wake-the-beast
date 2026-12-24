@@ -9,6 +9,7 @@ local Panels = require(script.Panels)
 local Refusals = require(script.Refusals)
 local Settings = require(script.Settings)
 local Sizes = require(script.Sizes)
+local Wonders = require(script.Wonders)
 
 return table.freeze({
 	Collection = Collection,
@@ -19,4 +20,5 @@ return table.freeze({
 	Refusals = Refusals,
 	Settings = Settings,
 	Sizes = Sizes,
+	Wonders = Wonders,
 })
