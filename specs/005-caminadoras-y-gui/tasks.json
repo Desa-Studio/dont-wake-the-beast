@@ -115,7 +115,7 @@
       "title": "Plan, rama y contratos",
       "prompt": "Sigue la ficha de R005-T001 en specs/005-caminadoras-y-gui/plan.md.",
       "depends_on": [],
-      "status": "planned",
+      "status": "done",
       "profile": "standard",
       "model": "claude-opus-5-6",
       "effort": "high",
@@ -245,7 +245,7 @@
       "depends_on": [
         "R005-T001"
       ],
-      "status": "done",
+      "status": "planned",
       "profile": "standard",
       "model": "claude-opus-5-6",
       "effort": "high",
