@@ -278,6 +278,17 @@ describe("Config/Landmarks and the potholes", function()
 	end)
 end)
 
+-- All that `seed` lays on the ground of `biome`.
+local function laid(seed: number, biome: string): { WorldLayout.Zone }
+	local zones: { WorldLayout.Zone } = {}
+	for _, lay in { SpawnRules.rocks, SpawnRules.lanes, SpawnRules.mud, SpawnRules.potholes } do
+		for _, zone in lay(seed, biome) do
+			table.insert(zones, zone)
+		end
+	end
+	return zones
+end
+
 describe("Config/Landmarks by the path", function()
 	it("hangs no lamp over the path, where it would hide who walks by its edge", function()
 		local across: { [string]: boolean } = {}
@@ -295,5 +306,31 @@ describe("Config/Landmarks by the path", function()
 		end
 		expect(across).toEqual({})
 		expect(lanterns).toBeGreaterThan(0)
+	end)
+
+	it("hangs no lamp of the field over a rock, a lane, mud or a pothole", function()
+		local over: { [string]: boolean } = {}
+		for _, biome in WorldLayout.biomes() do
+			for seed = 1, SEEDS do
+				local taken = laid(seed, biome)
+				for _, landmark in LandmarkRules.field(biome, Landmarks, MapPieces) do
+					local piece, at = MapPieces[landmark.Piece], landmark.At
+					local side = 2 * piece.Room
+					local ground =
+						{ center = { x = at.X, z = at.Z }, size = { x = side, z = side } }
+					-- One that would stand on something is not planted (BiomeView).
+					if
+						string.match(landmark.Piece, "Lantern$")
+						and ZoneRules.isApart(ground, taken)
+					then
+						local lamp = LandmarkRules.frameOf(landmark) * piece.GlowOffset
+						if not ZoneRules.isClear({ x = lamp.X, z = lamp.Z }, taken) then
+							over[`{landmark.Piece} {at}`] = true
+						end
+					end
+				end
+			end
+		end
+		expect(over).toEqual({})
 	end)
 end)

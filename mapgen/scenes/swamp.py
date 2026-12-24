@@ -7,7 +7,7 @@ from functools import partial
 
 from ..piece import Piece
 from ..pieces import swamp
-from ..stage import ALONG, LIFT, Layout, ground_at, shifted, way
+from ..stage import LIFT, Layout, ground_at, hang, shifted, way
 from .common import beasts, holes, player, players, sleepers
 
 HAZE = ("#8cc4ac", 120, 560, 0.55)
@@ -92,7 +92,7 @@ def _open() -> Layout:
     layout = Layout(12)
     _landscape(layout)
     for z, off in LANTERNS:
-        layout.put("SwampLantern", float(way(z)) + off, z, turn=ALONG, room=4)
+        layout.put("SwampLantern", float(way(z)) + off, z, turn=hang(z, away=(-325,)), room=4)
     for x, z in MUD_AT:
         layout.keep(x, z, 11)
     return layout
