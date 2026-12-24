@@ -1,6 +1,6 @@
 --!strict
--- Shop: what the Robux shop sells and what each thing gives (decisions D85, D87, D88 and D105). An
--- Id of 0 is not for sale: the panel says Coming soon. PlannedRobux is the price to create the
+-- Shop: what the Robux shop sells and what each thing gives (decisions D85, D87, D88, D105 and
+-- D139). An Id of 0 is not for sale: the panel says Coming soon. PlannedRobux is the price to create the
 -- product with (docs/precios.md); in a published server the player only sees the one of Roblox.
 -- Write every Id as a number: tools/publish reads them from this text.
 
@@ -62,28 +62,56 @@ local PRODUCTS: { [string]: Product } = {
 		DisplayName = "x2 Speed",
 		EffectText = "Train 2x faster, forever",
 		Icon = "SpeedX2",
-		PlannedRobux = 99,
+		PlannedRobux = 5,
 	}),
 	SpeedX4 = table.freeze({
 		Id = 0,
 		DisplayName = "x4 Speed",
 		EffectText = "Train 4x faster, forever",
 		Icon = "SpeedX4",
-		PlannedRobux = 249,
+		PlannedRobux = 9,
 	}),
 	SpeedX8 = table.freeze({
 		Id = 0,
 		DisplayName = "x8 Speed",
 		EffectText = "Train 8x faster, forever",
 		Icon = "SpeedX8",
-		PlannedRobux = 599,
+		PlannedRobux = 24,
 	}),
 	SpeedX16 = table.freeze({
 		Id = 0,
 		DisplayName = "x16 Speed",
 		EffectText = "Train 16x faster, forever",
 		Icon = "SpeedX16",
-		PlannedRobux = 1299,
+		PlannedRobux = 39,
+	}),
+	SpeedX32 = table.freeze({
+		Id = 0,
+		DisplayName = "x32 Speed",
+		EffectText = "Train 32x faster, forever",
+		Icon = "SpeedX32",
+		PlannedRobux = 79,
+	}),
+	SpeedX64 = table.freeze({
+		Id = 0,
+		DisplayName = "x64 Speed",
+		EffectText = "Train 64x faster, forever",
+		Icon = "SpeedX64",
+		PlannedRobux = 129,
+	}),
+	SpeedX128 = table.freeze({
+		Id = 0,
+		DisplayName = "x128 Speed",
+		EffectText = "Train 128x faster, forever",
+		Icon = "SpeedX128",
+		PlannedRobux = 199,
+	}),
+	SpeedX256 = table.freeze({
+		Id = 0,
+		DisplayName = "x256 Speed",
+		EffectText = "Train 256x faster, forever",
+		Icon = "SpeedX256",
+		PlannedRobux = 299,
 	}),
 	CoinsSmall = table.freeze({
 		Id = 0,
@@ -104,7 +132,7 @@ local PRODUCTS: { [string]: Product } = {
 		DisplayName = "Vault of Coins",
 		EffectText = "Coins right now",
 		Icon = "CoinsLarge",
-		PlannedRobux = 499,
+		PlannedRobux = 399,
 	}),
 	CalmRefill = table.freeze({
 		Id = 0,

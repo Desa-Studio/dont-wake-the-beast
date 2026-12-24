@@ -93,4 +93,16 @@ local Biomes = frozen({
 	Portraits = ThemeBiomes.Portraits,
 })
 
-return frozen({ Compact = Compact, Cart = Cart, Chat = Chat, Biomes = Biomes })
+-- Roblox's own list of players (decision D140), at the top right corner. It starts open on a PC and on a
+-- big tablet, and no script can tell: the counters go under it. `Bottom` is how far down it gets, in real px,
+-- with the 8 players of a full server; what goes at that side under the counters, up from the bottom
+-- edge, is `Under` px high.
+local PlayerList = frozen({ Bottom = 212, Under = 280 })
+
+return frozen({
+	Compact = Compact,
+	Cart = Cart,
+	Chat = Chat,
+	Biomes = Biomes,
+	PlayerList = PlayerList,
+})

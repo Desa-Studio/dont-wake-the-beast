@@ -79,17 +79,22 @@ return table.freeze({
 		Soon = "Coming soon",
 		Opening = "Opening…",
 		Confirming = "Confirming…",
-		Owned = "Owned",
 		Active = "Active",
 		Test = "TEST",
 		Buy = "Buy",
-		StepFirst = "Get x%d first",
 		NeedsCart = "Needs a cart",
+		-- What the next step of the Speed ladder does, and what the row says after the last one.
+		Step = "Train x%d → x%d, forever",
+		TopStep = "Top speed, forever!",
+		Max = "MAX",
 		-- Under what a row does.
 		ConfirmingNote = "Roblox is checking. Hang on!",
 		-- The prompt of Roblox always shows the price.
 		LateNote = "Tap Buy to see the price!",
+		-- A step paid before the one it needs, which is the one on sale.
+		StepPaid = "x%d is paid! Get this first.",
 		-- At the right of the name of a group.
+		TrainsAt = "You train at x%d",
 		SoonNote = "Opening soon!",
 		CoinsNote = "Coins reset when you rebirth.",
 		SavedNote = "Second Chance saved: %d",

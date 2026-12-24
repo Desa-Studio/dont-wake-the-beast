@@ -77,6 +77,8 @@ del 2026-12-11.
 - **D129** la escribe R001-T122 (2026-12-23), provisional: tienda, colección y ajustes con los estados de D126, y un guardado que falla
   no hace fallar lo que ya se hizo.
 - **D136** la escribe R001-T097 (2026-12-23), provisional: tres rarezas del viaje que se quedan. Salta D130 a D135, que son de la spec 002.
+- **D139** y **D140** son del usuario (2026-12-23): `Speed` hasta x256 con los precios en Robux, y la tabla de líderes. Amplían D15 y cambian
+  D86 y D88. Saltan D137 y D138, que son de la spec 002.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2207,3 +2209,52 @@ Provisional, 2026-12-23. Decisión de constructor de R001-T122. Aplica D126 a tr
   rocas, cae donde se perdió y sale en línea recta hasta quedar libre. En Canyon pasa en menos de 2 de cada 100 choques (`LooseRules.spec`).
 - **Motivo:** ninguna quita ni regala nada, casi no se ven, y arreglarlas pide mirar el barro cada fotograma o buscar caminos entre rocas.
 - **Coste si es un error:** el barro, `adopt` en `Movement` y `inMud` en `Hazards`; la bestia, los dos `return from` de `LooseRules`, ya con prueba.
+
+## D139 · La escalera de `Speed` llega a x256, y los precios en Robux
+
+Decidida por el usuario el 2026-12-23: «Los escalones de speed son muy altos, el primero puede ser de 5, el segundo de 9…», «hasta 256
+mejor» y «Sí, con tabla». Amplía D15 y sustituye los precios de D88.
+
+- **Regla:** ocho escalones, cada uno con el anterior ya comprado: x2 5, x4 9, x8 24, x16 39, x32 79, x64 129, x128 199 y x256 299 Robux
+  (783 en total). El `Vault of Coins` baja de 499 a 399. Los demás precios son los de D88, aprobados.
+- **Regla:** la tienda enseña una sola fila de `Speed`, la del siguiente escalón, y dice a cuánto entrena ya el jugador.
+- **Regla:** cambia D86: un escalón que ya se tiene nunca compensa con un paquete que vale más de lo que costó. x2 a x16 pagan como un
+  producto sin uso (2 min de producción, 400 como mínimo); x32 a x256, la `Bag of Coins`. Solo pasa con un cobro duplicado, porque el
+  servidor rechaza pedir un escalón que ya se tiene; por eso se acepta que 2 min de un corral grande valgan tanto como una `Bag`.
+- **Motivo:** Steal An Egg, el más jugado del género ese día, vende la misma escalera desde 3 Robux (guía copiada de su wiki, sin comprobar
+  dentro del juego). Con los precios nuevos, D86 habría dado un `Vault` por 39 Robux.
+- **Regla (del constructor, R001-T123):** la fila enseña los ocho escalones en una tira: encendidos los que se tienen, con borde el que se vende. Con todos
+  dice `MAX`. Si un escalón posterior está pagado y espera, la fila lo dice (`x4 is paid! Get this first.`) además del aviso.
+- **Regla (del constructor, R001-T123):** el número del contador de `Speed` no da el salto de cada cambio mientras se entrena: cambia en cada fotograma y se
+  quedaba un 10 % más grande que su sitio.
+- **Lo que se sabe y se acepta:** desde x16 frenan las monedas, no `Speed`. Simulado con dos partidas por escalón, minutos hasta el 10.º
+  renacimiento: sin comprar 606, x2 387, x4 287, x8 247, x16 234, x32 226, x64 210, x128 208, x256 210. Los dos últimos se notan
+  en la tabla de líderes (D140), no en el ritmo.
+- **Al publicar esta versión:** reiniciar los servidores. Uno con la versión anterior no carga un perfil con más de 4 escalones: saca al
+  jugador con el mensaje de carga fallida, sin tocar sus datos.
+- **Coste si es un error:** quitar escalones ya vendidos no se puede sin compensar a quien los compró. Los precios se cambian en Roblox.
+
+## D140 · Tabla de líderes de `Speed`, la de Roblox
+
+Pedida por el usuario el 2026-12-23 («Sí, con tabla»); saca las clasificaciones de los no objetivos de la spec. La forma es del constructor.
+
+- **Regla:** se usa la lista de jugadores de Roblox: `Here` con `leaderstats`, y `Global` y `Friends` leídas de un `OrderedDataStore`. No
+  se construye ni tablero en el mapa ni pantalla propia.
+- **Regla:** `Global` y `Friends` ordenan por la **mejor marca**: el `Speed` más alto que ha tenido el jugador. Renacer pone su `Speed` a
+  cero, y no puede bajarlo de la tabla. La marca solo sube.
+- **Regla:** la escribe el servidor, una entrada por jugador con su `UserId` en la clave: al entrar, cada 120 s si subió y al salir. Un
+  fallo del almacén se cuenta y no cambia nada para el jugador.
+- **Regla (R001-T124, provisional):** la lista empieza abierta en PC y en tabletas grandes, arriba a la derecha, y ningún script puede
+  saberlo. En PC las monedas y el `Speed` van debajo de ella, con sitio para ocho jugadores, y la bebida a su izquierda. Donde no caben
+  debajo (pantalla táctil o ventana baja) se quedan en la esquina y el juego pliega la lista una vez, al empezar o cada vez que la ventana
+  baja de ese alto; el jugador la abre cuando quiera.
+- **Regla (R001-T124, provisional):** la lista recibe el `Speed` cada 3 s, y en el acto al renacer. Ningún cierre de servidor espera al
+  almacén: lo que no llegue a escribirse está en el perfil y va a la tabla en la siguiente entrada. Al renacer, la marca que aún no
+  estaba en la tabla se escribe en el acto, porque deja de estar en el perfil: solo se pierde si el servidor se va sin que ninguna de sus
+  escrituras llegue.
+- **Regla (R001-T124, provisional):** Studio no usa el almacén, ni con acceso a la API: sus atajos dan un `Speed` inventado, y la tabla de
+  pruebas la leen todos. En Studio solo se ve `Here`; `BestSpeed` se prueba en la experiencia de pruebas publicada.
+- **Motivo:** es lo que Roblox recomienda desde este mes en lugar de tableros propios
+  (create.roblox.com/docs/players/leaderboards, leída el 2026-12-23), y no choca con el mapa.
+- **Lo que hace una persona:** con el juego publicado, registrar el almacén y activar la tabla en Creator Hub. Hasta entonces solo se ve `Here`.
+- **Coste si es un error:** un módulo que solo escucha; quitarlo no toca perfiles. Las marcas guardadas se quedan en su almacén.

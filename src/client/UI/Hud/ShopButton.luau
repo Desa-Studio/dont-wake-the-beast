@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
-local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local ShopRules = require(ReplicatedStorage.Shared.Rules.ShopRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
@@ -29,8 +29,8 @@ local ShopButton = {}
 
 -- Whether the player can buy the step of the Speed ladder after the one they are on.
 local function nextStepOnSale(ctx: ClientContext): boolean
-	local factor = Treadmill.Ladder[ctx.ShopControls.view().step + 2]
-	return factor ~= nil and ctx.ShopControls.isForSale(`SpeedX{factor}`)
+	local key = ShopRules.keyOf(ctx.ShopControls.view().step + 1)
+	return key ~= nil and ctx.ShopControls.isForSale(key)
 end
 
 -- How far from the left edge of `layer` the second column goes, right of the buttons of the panels,

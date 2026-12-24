@@ -35,6 +35,7 @@ HarnessModules.BOOT_ORDER = table.freeze({
 	"Legendary",
 	"Tutorial",
 	"Analytics",
+	"Leaderboard",
 })
 
 -- Every module of Main in its boot order, DevTools last: what a server with the development
@@ -79,6 +80,7 @@ function HarnessModules.catalog(): { [string]: Lifecycle.Module }
 		Legendary = require(Services.Legendary),
 		Tutorial = require(CrossCutting.Tutorial),
 		Analytics = require(CrossCutting.Analytics),
+		Leaderboard = require(CrossCutting.Leaderboard),
 		DevTools = require(Services.DevTools),
 	}
 end

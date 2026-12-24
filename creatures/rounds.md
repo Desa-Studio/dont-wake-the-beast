@@ -32,3 +32,4 @@ menos rondas que la anterior (D45).
 | Thundernap | 3 | 1 | 2026-12-23 | «Sí, apruebo» | Silueta, postura dormida, color y animaciones v02 aprobados de una vez, sobre la lámina en color y los GIF |
 | Dandy Dozer | 3 | 4 | 2026-12-23 | «Sí, apruebo» (rehecha en low poly; se le avisó de que los penachos parecen estrellas) | Lámina y animaciones v04 en low poly aprobadas de una vez; sustituyen a la de vóxel (R002-T045) |
 | Las cuatro del Meadow | 3 | mutaciones | 2026-12-23 | «Sí, todas» | `Golden`, `Crystal` y `Shadow` de la Snoozer, la Dandy Dozer (v02), la Snorehorn y la Thundernap aprobadas (R002-T021). Se le avisó de que la cresta de la Snoozer dorada sale naranja en la lámina y roja en el juego |
+| Las cuatro del Meadow y sus mutaciones | en el juego | 1 | 2026-12-23 | «Sí, todas» | Capturas de dentro del juego dadas por buenas: Thundernap, Dandy Dozer low poly y las doce mutaciones. La melena de la Thundernap se queda como está |

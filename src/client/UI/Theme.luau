@@ -355,6 +355,7 @@ return frozen({
 	Biomes = CartTheme.Biomes,
 	Compact = CartTheme.Compact,
 	Chat = CartTheme.Chat,
+	PlayerList = CartTheme.PlayerList,
 	Shop = ThemeShop,
 	Guide = ThemeGuide,
 	More = ThemeMore,

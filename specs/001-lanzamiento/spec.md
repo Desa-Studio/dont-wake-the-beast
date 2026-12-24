@@ -46,7 +46,7 @@ Tomadas con sus palabras el 2026-12-11; el detalle está en `decisions.md`.
 - **D12:** corrales en fila, uno junto a otro, con un cartel que identifica al dueño.
 - **D13:** los biomas van uno a continuación del otro.
 - **D14:** las monedas se cobran a mano y se dibuja un número limitado de ellas.
-- **D15:** el multiplicador de `Speed` es una escalera (x2, x4, x8, x16); el de monedas es solo x2.
+- **D15 y D139:** el multiplicador de `Speed` es una escalera (x2 a x256, ocho escalones); el de monedas es solo x2.
 - **D16:** el juego se llama Don't Wake the Beast!
 
 El resto de las reglas de esta spec son propuestas del agente que el usuario aprobó en la
@@ -77,7 +77,7 @@ El usuario eligió el primero (D04, D06).
 
 ## No objetivos
 
-- Vehículos motorizados, intercambio entre jugadores, clasificaciones, recompensas diarias,
+- Vehículos motorizados, intercambio entre jugadores, recompensas diarias,
   eventos de temporada y más de tres biomas.
 - Combate o minijuego de captura.
 - Cosméticos comprables (pieles de carro, decoración del corral, estelas).
@@ -309,7 +309,7 @@ con las doce especies; las `Legendary` y las mutaciones se muestran, pero no cue
 
 | Tipo | Producto | Efecto |
 |---|---|---|
-| Escalera | `Speed` x2, x4, x8 y x16 | Multiplica el `Speed` ganado en la caminadora. Cada escalón se compra con el anterior ya comprado; vale el más alto |
+| Escalera | `Speed` x2, x4, x8, x16, x32, x64, x128 y x256 (D139) | Multiplica el `Speed` ganado en la caminadora. Cada escalón se compra con el anterior ya comprado; vale el más alto |
 | Pase | `2x Coins` | Duplica la producción del corral |
 | Pase | `Auto Collect` | Las monedas pasan al saldo sin pisar la placa |
 | Pase | `VIP` | Etiqueta en el chat, +10 % de `Speed` ganado y +10 % de producción |
@@ -321,6 +321,11 @@ con las doce especies; las `Legendary` y las mutaciones se muestran, pero no cue
 `2x Coins`, `Auto Collect` y `VIP` son pases. Los escalones de `Speed` son productos cuyo nivel
 se guarda en el perfil, para que cada uno exija el anterior. Los precios los propone el
 constructor y los aprueba el usuario.
+
+### Tabla de líderes (D140)
+
+La lista de jugadores de Roblox ordena por `Speed`: en el servidor, entre amigos y en todo el juego. Las dos últimas usan la mejor
+marca de cada jugador, que solo sube.
 
 ### Primera sesión y tutorial (D09, D27)
 

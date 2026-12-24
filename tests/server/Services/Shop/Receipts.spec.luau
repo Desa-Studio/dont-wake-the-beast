@@ -21,7 +21,7 @@ local jest = JestGlobals.jest
 
 local A = 8000000001
 local BAG = 1000
-local CHEST = 8000
+local LEFTOVER = 400
 
 local h: ServerHarness.Harness
 local Log: typeof(require(ReplicatedStorage.Shared.Infra.Log))
@@ -123,7 +123,7 @@ describe("A Speed step out of order", function()
 		ShopSteps.receipt(h, session, "SpeedX2", "r2")
 
 		expect(ShopSteps.profileOf(session).speedStep).toBe(3)
-		expect(ShopSteps.profileOf(session).coins).toBe(CHEST)
+		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER)
 		expect(#ShopSteps.profileOf(session).purchaseIds).toBe(4)
 	end)
 end)
@@ -141,20 +141,30 @@ describe("A Speed step in another session, or twice", function()
 		expect(ShopSteps.profileOf(again).speedStep).toBe(2)
 	end)
 
-	it("pays coins for a step the player already has", function()
+	it("pays a few coins for a cheap step the player already has", function()
 		local player, session = PenSteps.seeded(h, A, {})
 
 		expect(ShopSteps.receipt(h, session, "SpeedX2", "r1").granted).toBe(true)
 		expect(ShopSteps.receipt(h, session, "SpeedX2", "r2").granted).toBe(true)
 
 		expect(ShopSteps.profileOf(session).speedStep).toBe(1)
-		expect(ShopSteps.profileOf(session).coins).toBe(CHEST)
+		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER)
 		expect(ShopSteps.notices(h, player)[2]).toEqual({
 			kind = "purchase",
 			key = "SpeedX2",
 			outcome = "coins",
-			coins = CHEST,
+			coins = LEFTOVER,
 		})
+	end)
+
+	it("pays a bag of coins for a repeated step from x32 on", function()
+		local _, session = PenSteps.seeded(h, A, { speedStep = 8 })
+
+		expect(ShopSteps.receipt(h, session, "SpeedX16", "r1").granted).toBe(true)
+		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER)
+		expect(ShopSteps.receipt(h, session, "SpeedX32", "r2").granted).toBe(true)
+		expect(ShopSteps.profileOf(session).coins).toBe(LEFTOVER + BAG)
+		expect(ShopSteps.profileOf(session).speedStep).toBe(8)
 	end)
 end)
 
@@ -188,7 +198,7 @@ describe("Every product", function()
 		local profiles: { PenSteps.Saved } = {
 			{},
 			-- Every step bought, and a cart that is whole.
-			{ speedStep = 4, secondChances = 3, rebirths = 2 },
+			{ speedStep = 8, secondChances = 3, rebirths = 2 },
 			{ rebirths = 2, cartBroken = true },
 		}
 		local userId = A

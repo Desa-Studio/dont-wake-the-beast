@@ -18,6 +18,8 @@ export type Screen = {
 	read top: number,
 	read side: number,
 	read touch: { Rect },
+	-- Where Roblox's list of players is, in the same px, on a screen where it starts open.
+	read list: Rect?,
 }
 
 export type Device = {
@@ -75,7 +77,14 @@ local SCREENS: { [string]: Screen } = {
 		side = 0,
 		touch = { Rect.new(58, 524, 206, 672), Rect.new(853, 500, 973, 620) },
 	},
-	Desktop = { size = Vector2.new(1920, 1080), top = BAR, side = 0, touch = {} },
+	Desktop = {
+		size = Vector2.new(1920, 1080),
+		top = BAR,
+		side = 0,
+		touch = {},
+		-- With two stats and the eight players of a full server.
+		list = Rect.new(1592, 0, 1920, 212),
+	},
 }
 table.freeze(SCREENS)
 -- Development tools and pictures: no player reads or presses them.

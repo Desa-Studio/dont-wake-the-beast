@@ -1,12 +1,13 @@
 --!strict
--- Tests for ValidateFinish: the checks of the sizes, the rewards of the collection and the numbers
--- of the effects before the server starts (decisions D95, D96 and D98).
+-- Tests for ValidateFinish: the checks of the sizes, the rewards of the collection, the numbers of the
+-- effects and the leaderboard before the server starts (decisions D95, D96, D98 and D140).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local BiomePrices = require(ReplicatedStorage.Shared.Config.BiomePrices)
 local Collection = require(ReplicatedStorage.Shared.Config.Collection)
 local Effects = require(ReplicatedStorage.Shared.Config.Effects)
+local Leaderboard = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local Sizes = require(ReplicatedStorage.Shared.Config.Sizes)
 local ValidateFinish = require(ReplicatedStorage.Shared.Config.ValidateFinish)
 local ValidateProgress = require(ReplicatedStorage.Shared.Config.ValidateProgress)
@@ -179,5 +180,45 @@ describe("ValidateFinish.effects", function()
 		expect(effectsProblem(function(effects)
 			effects.SpeedMarks[3] = effects.SpeedMarks[2]
 		end)).toMatch("SpeedMarks")
+	end)
+end)
+
+-- The one problem of the game's own leaderboard once `field` holds `value`.
+local function leaderboardProblem(field: string, value: unknown): string
+	-- Reason: the copy stands in for the config type, broken on purpose.
+	local broken = copy(Leaderboard :: any)
+	broken[field] = value
+	return only(ValidateFinish.leaderboard(broken :: any))
+end
+
+describe("ValidateFinish.leaderboard", function()
+	it("accepts the one of the game", function()
+		expect(ValidateFinish.leaderboard(Leaderboard)).toEqual({})
+	end)
+
+	it("names a time that is not above 0", function()
+		for _, field in { "SaveSeconds", "ShowSeconds", "AnswerSeconds" } do
+			for _, value in { 0, 0 / 0, math.huge, "x" } :: { any } do
+				expect(leaderboardProblem(field, value)).toMatch(field)
+			end
+		end
+	end)
+
+	it("names a highest score that is not whole or that Luau cannot count to", function()
+		for _, value in { 10.5, 2 ^ 54, 0 } do
+			expect(leaderboardProblem("MaxScore", value)).toMatch("MaxScore")
+		end
+	end)
+
+	it("names a store without a name or with one Roblox does not take", function()
+		for _, value in { "", string.rep("a", 51), 5 } :: { any } do
+			expect(leaderboardProblem("StoreName", value)).toMatch("StoreName")
+		end
+	end)
+
+	it("names a key that does not carry the UserId", function()
+		for _, value in { "Player", "%s", "%d%d", 5 } :: { any } do
+			expect(leaderboardProblem("KeyFormat", value)).toMatch("KeyFormat")
+		end
 	end)
 end)

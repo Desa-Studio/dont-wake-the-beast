@@ -255,8 +255,8 @@ export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
 
--- The modules of sprint 6: their functions are in Types/Shop and Types/Tutorial. Tutorial and
--- Analytics live in CrossCutting: they listen to the services, and no service reads them.
+-- The modules of sprint 6: their functions are in Types/Shop and Types/Tutorial. Tutorial, Analytics
+-- and Leaderboard live in CrossCutting: they listen to the services, and no service reads them.
 export type ShopService = ServerModule & ShopTypes.ShopApi<Session>
 export type VipService = ServerModule
 -- The services of sprint 7: what Collection offers is in Types/Collection. Nobody reads Settings.
@@ -264,6 +264,7 @@ export type CollectionService = ServerModule & CollectionTypes.CollectionApi<Ses
 export type SettingsService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
 export type AnalyticsService = ServerModule
+export type LeaderboardService = ServerModule
 
 -- Puts the game's input actions under every player; it only has its lifecycle.
 export type PlayerInputService = ServerModule
@@ -296,6 +297,7 @@ export type ServerContext = {
 	read Legendary: LegendaryService,
 	read Tutorial: TutorialService,
 	read Analytics: AnalyticsService,
+	read Leaderboard: LeaderboardService,
 	read DevTools: DevToolsService,
 }
 
