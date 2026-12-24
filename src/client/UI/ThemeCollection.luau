@@ -184,6 +184,9 @@ return frozen({
 	Legend = frozen({ Height = 24, Gem = 24, Gap = 4 }),
 	-- The words over the bar at the left of the footer, and the button at its right.
 	Footer = frozen({ Height = 58, Caption = 24, Bar = 30, Gap = 8, Check = 44 }),
+	-- The coins a new species or mutation left, over the feet of its beast: as wide as the card lets it
+	-- be, up to `Width`, with a coin of `Icon` px that goes `Over` px out at its left.
+	Find = frozen({ Width = 112, Height = 34, Icon = 30, Over = 5, Gap = 2, Low = 2, Corner = 3 }),
 	-- The sparks of a reward: how many, how far they fly, half of them only `Near` as far, and how large
 	-- they start and end.
 	Burst = frozen({

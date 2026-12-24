@@ -236,6 +236,77 @@ local Scene = frozen({
 	Stroke = 5,
 })
 
+-- What the player trains for (UI/Hud/TrainingGoal), `Gap` px over the Stop button: a card of `Size` px with
+-- the beast in a square of `Portrait` px that sticks out of it by `Outset`, its name over the bar and, at
+-- its end, the mark that beast gets. Once there, the button that leads to it shows for `OfferSeconds`.
+local Training = frozen({
+	Size = Vector2.new(336, 68),
+	Portrait = 76,
+	Outset = 6,
+	Gap = 8,
+	Padding = 9,
+	Name = 24,
+	Bar = 28,
+	Mark = Vector2.new(82, 32),
+	MarkText = 20,
+	MarkTilt = -5,
+	Icon = 60,
+	Face = ColorSequence.new(Color3.fromHex("3F5E93"), Color3.fromHex("1C2C50")),
+	Button = Vector2.new(262, 62),
+	OfferSeconds = 10,
+})
+
+-- The film of the first of its kind that the player brings home (UI/Hud/DeliveryScene): `Seconds` long, over
+-- the own pen, seen from the plaza. The beast is a shadow until `Reveal`, `Share` of the height of the screen
+-- tall with its middle at `At`; then its light turns on and what it makes counts up for `Count` seconds. A
+-- delivery that finds the player busy waits `Wait` seconds at most.
+local Premiere = frozen({
+	Seconds = 3,
+	Reveal = 0.8,
+	Count = 0.6,
+	Wait = 0.6,
+	From = 150,
+	To = 190,
+	Far = 34,
+	Near = 26,
+	Height = 15,
+	Look = 4,
+	At = 0.64,
+	Share = 0.5,
+	Dim = Color3.fromHex("3A3550"),
+	-- How much of a pale light there is in that of a mutation: Shadow is dark.
+	Tint = 0.35,
+})
+
+-- What a rebirth gives (UI/Hud/RebirthScene), for `Seconds`: the coins it took count down to 0 and fly off
+-- for `Spill` seconds; then its cards, of `Card` px and `Gap` px apart, come in one after another, `Stagger`
+-- seconds apart, with their middle at `At` of the height of the screen. In the last `Fly` seconds the one of
+-- the training goes to the counter of the Speed. A tap ends it, but for the first `Deaf` seconds: it may be
+-- the one that asked for the rebirth. One that finds a window open waits `Wait` seconds at most.
+local Reborn = frozen({
+	Seconds = 4.2,
+	Spill = 1,
+	Stagger = 0.22,
+	Fly = 0.45,
+	Deaf = 0.5,
+	Wait = 0.6,
+	At = 0.7,
+	Card = Vector2.new(206, 112),
+	Gap = 14,
+	Icon = 62,
+	Rise = 20,
+	Main = 34,
+	Sub = 24,
+	Padding = 10,
+	Small = 0.15,
+	Coins = 14,
+	Coin = 46,
+	Reach = Vector2.new(330, 210),
+	Training = ColorSequence.new(Color3.fromHex("8FE3FC"), Color3.fromHex("1F6FE0")),
+	Stay = ColorSequence.new(Color3.fromHex("A8F07A"), Color3.fromHex("2E9E3A")),
+	Cart = ColorSequence.new(Color3.fromHex("FFD873"), Color3.fromHex("F0851E")),
+})
+
 return frozen({
 	Buttons = Buttons,
 	Counter = Counter,
@@ -249,4 +320,7 @@ return frozen({
 	News = News,
 	Zone = Zone,
 	Scene = Scene,
+	Training = Training,
+	Premiere = Premiere,
+	Reborn = Reborn,
 })

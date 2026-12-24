@@ -2,13 +2,16 @@
 -- PlotLabels: what each part of the local player's own plot is for, over it: the delivery zone, the
 -- plate of the coins and the pen. Only this client has them, for its plot alone, and they show from
 -- near, that of the pen from the plaza too, clear of the buttons and not while the player trains. That of
--- the delivery zone shows, and pulses, only while the player carries a beast: it is where to go. And where
+-- the delivery zone shows, and pulses, only while the player carries a beast: it is where to go. Under that
+-- of the pen a line says how much it makes until the player comes back (J3-T5 of spec 007). And where
 -- the cart parks says, while it comes back broken, that who can pay fixes it sooner there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Economy = require(ReplicatedStorage.Shared.Config.Economy)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -28,8 +31,12 @@ type ClientContext = ClientContext.ClientContext
 local NAME = "PlotLabels"
 local DELIVERY = "DeliveryLabel"
 local CART = "CartLabel"
+local PEN = "PenLabel"
 local PLACE = Theme.Guide.Plot
 local TEXTS = Copy.Hud.Plot
+local AWAY = PLACE.Away
+-- How large the label of the pen is with its line.
+local TALL = Vector2.new(AWAY.Size.X, PLACE.Size.Y + AWAY.Gap + AWAY.Size.Y)
 -- The room a label needs around it to show again, as a mark of weight.
 local GAP = Theme.Sizes.WeightMark.Gap
 
@@ -69,7 +76,7 @@ local SPECS: { Spec } = {
 		end,
 	},
 	{
-		name = "PenLabel",
+		name = PEN,
 		text = TEXTS.Pen,
 		icon = "Paw",
 		colors = PLACE.Pen,
@@ -98,8 +105,11 @@ type Label = {
 	spec: Spec,
 	anchor: Part,
 	gui: BillboardGui,
+	whole: Frame,
 	size: UIScale,
 	pulse: UIScale,
+	-- How large it is now on the reference screen.
+	box: Vector2,
 	stopPulse: (() -> ())?,
 }
 
@@ -119,28 +129,37 @@ local function buildAnchor(name: string): Part
 	return anchor
 end
 
--- The pill of a label inside `body`: a gradient under studs, its icon as a tilted sticker and its text.
-local function buildPill(body: Frame, spec: Spec, trove: Packages.Trove)
+-- The ground of a pill: a gradient under studs, inside a dark outline and a light line.
+local function dress(body: Frame, colors: ColorSequence)
 	Layers.corner(body, PLACE.Corner)
-	Layers.paint(body, spec.colors)
+	Layers.paint(body, colors)
 	Layers.stroke(body, Theme.Colors.StrokeDark, PLACE.Stroke)
 	Layers.studs(body, true)
 	Layers.line(body, Theme.Sizes.Bevel.Inset, Theme.Colors.White, Theme.Sizes.Bevel.Fade)
-	local icon = Icon.new(body, { name = spec.icon, size = PLACE.Icon })
-	Layers.own(trove, icon)
-	icon.instance.AnchorPoint = Vector2.new(0, 0.5)
-	icon.instance.Position = UDim2.new(0, PLACE.Padding / 2, 0.5, 0)
-	icon.instance.Rotation = PLACE.Tilt
-	icon.instance.ZIndex = Layers.Z.Sticker
-	local text = Layers.text(body, {
+end
+
+local function write(body: Frame, text: string): Layers.Text
+	return Layers.text(body, {
 		name = "Text",
-		text = spec.text,
+		text = text,
 		font = Theme.Fonts.Hud,
 		size = PLACE.Text,
 		stroke = PLACE.TextStroke,
 		tint = Theme.Colors.StrokeDark,
 		extruded = true,
 	})
+end
+
+-- The pill of a label inside `body`: a gradient under studs, its icon as a tilted sticker and its text.
+local function buildPill(body: Frame, spec: Spec, trove: Packages.Trove)
+	dress(body, spec.colors)
+	local icon = Icon.new(body, { name = spec.icon, size = PLACE.Icon })
+	Layers.own(trove, icon)
+	icon.instance.AnchorPoint = Vector2.new(0, 0.5)
+	icon.instance.Position = UDim2.new(0, PLACE.Padding / 2, 0.5, 0)
+	icon.instance.Rotation = PLACE.Tilt
+	icon.instance.ZIndex = Layers.Z.Sticker
+	local text = write(body, spec.text)
 	local left = PLACE.Icon + PLACE.Padding
 	text.box.Position = UDim2.fromOffset(left, 0)
 	text.box.Size = UDim2.new(1, -(left + PLACE.Padding), 1, 0)
@@ -163,12 +182,54 @@ local function buildLabel(spec: Spec, holder: ScreenGui, trove: Packages.Trove):
 	size.Parent = whole
 	local body = Layers.frame("Body", whole)
 	body.AnchorPoint = Vector2.new(0.5, 0.5)
-	body.Position = UDim2.fromScale(0.5, 0.5)
+	body.Position = UDim2.new(0.5, 0, 0, PLACE.Size.Y / 2)
+	body.Size = UDim2.fromOffset(PLACE.Size.X, PLACE.Size.Y)
 	local pulse = Instance.new("UIScale")
 	pulse.Parent = body
 	buildPill(body, spec, trove)
 	gui.Parent = holder
-	return { spec = spec, anchor = anchor, gui = gui, size = size, pulse = pulse, stopPulse = nil }
+	return {
+		spec = spec,
+		anchor = anchor,
+		gui = gui,
+		whole = whole,
+		size = size,
+		pulse = pulse,
+		box = PLACE.Size,
+		stopPulse = nil,
+	}
+end
+
+-- Gives `label` the size of its box, at the scale of the screen.
+local function fit(label: Label)
+	local box, factor = label.box, label.size.Scale
+	label.whole.Size = UDim2.fromOffset(box.X, box.Y)
+	label.gui.Size = UDim2.fromOffset(box.X * factor, box.Y * factor)
+end
+
+-- The line under the name of the pen, `label`, which follows what the pen makes: until OfflineCapSeconds
+-- after the player leaves, as EconomyRules.offline pays it. Hidden while the pen makes nothing.
+local function followAway(label: Label, ctx: ClientContext, trove: Packages.Trove)
+	local line = Layers.frame("Away", label.whole)
+	line.AnchorPoint = Vector2.new(0.5, 1)
+	line.Position = UDim2.fromScale(0.5, 1)
+	line.Size = UDim2.fromOffset(AWAY.Size.X, AWAY.Size.Y)
+	dress(line, PLACE.Plate)
+	local text = write(line, "")
+	text.box.Position = UDim2.fromOffset(PLACE.Padding, 0)
+	text.box.Size = UDim2.new(1, -2 * PLACE.Padding, 1, 0)
+	local function show()
+		local state = ctx.EconomyControls.uncollected()
+		local coins = if state then math.floor(state.rate * Economy.OfflineCapSeconds) else 0
+		line.Visible = coins > 0
+		label.box = if coins > 0 then TALL else PLACE.Size
+		fit(label)
+		if coins > 0 then
+			Layers.write(text, string.format(Copy.Home.Away, Format.short(coins)))
+		end
+	end
+	trove:Connect(ctx.EconomyControls.RateChanged, show)
+	show()
 end
 
 -- Puts every label over its part of `plot`, at the size of the screen.
@@ -176,7 +237,7 @@ local function arrange(labels: { Label }, plot: WorldLayout.Plot?, compact: bool
 	local factor = if compact then PLACE.Compact else 1
 	for _, label in labels do
 		label.size.Scale = factor
-		label.gui.Size = UDim2.fromOffset(PLACE.Size.X * factor, PLACE.Size.Y * factor)
+		fit(label)
 		if plot then
 			local spot = label.spec.spotOf(plot)
 			label.anchor.Position = Vector3.new(spot.x, label.spec.lift, spot.z)
@@ -222,7 +283,7 @@ local function showClear(labels: { Label }, ctx: ClientContext, hud: Instance)
 			local at = toScreen(spot)
 			local places = pieces or HudPieces.places(hud)
 			pieces = places
-			local size = PLACE.Size * label.size.Scale
+			local size = label.box * label.size.Scale
 			local room = if label.gui.Enabled then size else size + Vector2.one * GAP
 			isUnder = at ~= nil and HudPieces.covers(places, at, room)
 		end
@@ -260,6 +321,9 @@ function PlotLabels.build(parent: Instance, ctx: ClientContext): ClientContext.S
 		for _, spec in SPECS do
 			local label = buildLabel(spec, holder, trove)
 			label.anchor.Parent = worldRoot
+			if spec.name == PEN then
+				followAway(label, ctx, trove)
+			end
 			table.insert(labels, label)
 		end
 	end

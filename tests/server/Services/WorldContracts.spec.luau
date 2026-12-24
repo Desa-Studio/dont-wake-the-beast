@@ -199,7 +199,8 @@ describe("Sprint 5 services", function()
 			end
 		end
 
-		expect(#names).toBe(30)
+		-- Every module in the list, and no other: each one puts itself in the context.
+		expect(#names).toBe(#modules)
 		expect(harness.ctx.WildBeasts.name).toBe("WildBeasts")
 		expect(harness.ctx.Carts.slotsOf(session)).toBe(1)
 		expect(harness.ctx.Carts.viewOf(session)).toBeNil()

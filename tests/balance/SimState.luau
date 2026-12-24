@@ -8,6 +8,7 @@ local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 
 type Point = WorldLayout.Point
@@ -23,6 +24,7 @@ export type EventKind =
 	| "bought"
 	| "biome"
 	| "reward"
+	| "find"
 	| "goal"
 	| "trained"
 	| "rebirth"
@@ -35,7 +37,7 @@ export type Event = {
 -- What the simulated game has: its biomes, in order, whether the rebirths give carts, whether a
 -- full pen sells its worst beast for a better one (decision D66), whether beasts have a size (D96),
 -- whether the player goes for the species its collection misses, whether a biome completed pays its
--- reward (D95) and whether the goals after the tutorial pay theirs (spec 006).
+-- reward (D95), whether each new species and mutation pays its own (spec 007) and whether the goals after the tutorial pay theirs (spec 006).
 export type World = {
 	read biomes: { string },
 	read carts: boolean,
@@ -43,6 +45,7 @@ export type World = {
 	read sizes: boolean,
 	read collects: boolean,
 	read rewards: boolean,
+	read finds: boolean,
 	read goals: boolean,
 	-- Whether every trip arrives just in time and is paid for it, and whether one of every `losesEvery`
 	-- trips loses its beast half way home, with the Speed that comforts it or without (spec 007, J2).
@@ -72,6 +75,8 @@ export type State = {
 	-- When the first beast of each species and of each biome was delivered.
 	speciesAt: { [string]: number },
 	firstHuntAt: { [string]: number },
+	-- What was noted in the collection.
+	formsHad: CollectionTypes.Obtained,
 	-- How many goals were collected.
 	goalsDone: number,
 	-- When the reward of each biome was collected.
@@ -120,6 +125,7 @@ function SimState.new(options: Options, world: World): State
 		world = world,
 		slots = 0,
 		speciesAt = {},
+		formsHad = {},
 		firstHuntAt = {},
 		goalsDone = 0,
 		rewardAt = {},

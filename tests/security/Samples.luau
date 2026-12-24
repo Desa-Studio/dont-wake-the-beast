@@ -33,6 +33,7 @@ local ARGS: { [string]: Args } = {
 	BuyPass = { key = "Vip" },
 	SecondChanceRequest = {},
 	ClaimCollectionReward = { biome = "Meadow" },
+	ClaimSpeciesReward = { species = "meadow_epic" },
 	SetSettings = { sound = true, music = true, effects = "Low" },
 	ClaimGoal = { goal = 1 },
 	SetCompanion = { species = "meadow_epic", mutation = "Golden" },
