@@ -73,3 +73,25 @@ Por eso el panel de códigos no nombra ninguna red social ni promete que los có
   sean una palabra corriente. Deshacerla: `guesses` en `Services/Codes`.
 - **I1-D10 · El tope de los códigos cuenta los que valen a la vez.** Uno que empieza cuando otro acaba no se estorba con él, así
   se pueden dejar escritos los de varias semanas.
+
+## Evidencia (2026-12-24)
+
+**Jugado en Studio**, en iPhone 7 (667×375) y PC. Era un archivo local con tres cosas puestas a mano: códigos inventados en lugar
+de la configuración en vivo, el tutorial ya hecho y «este jugador vino invitado».
+
+| Qué se hizo | Qué pasó |
+|---|---|
+| Canjear un código de monedas y otro de los dos premios | `+200 coins!` y `+400 coins and 2 Second Chances!`; el contador, en 600 |
+| El mismo otra vez, uno caducado, uno que no ha empezado, uno inventado | `You already used it!`, `That code is over!`, y `That code doesn't work.` los dos últimos |
+| Cinco fallos seguidos | `Too many tries! Wait a minute.`, también con un código bueno |
+| Peticiones falsas al servidor: sin datos, un número, una tabla, 200.000 letras, un campo de más, sin `opId` | `bad_request` en todas |
+| Abrir el panel antes de que lleguen los códigos | `Still loading. Try again.` |
+| Escribir con teclas del juego (`X`, `2`, `E`) | No cierran ni abren nada mientras la caja está activa; fuera de ella, `X` cierra |
+| El teclado del teléfono | La ventana sube lo justo y vuelve |
+| Un renacer | La tarjeta de invitar sale a los 7 s; al pulsarla se abre la invitación y la tarjeta se va |
+| La primera bestia de quien vino invitado | `Second Chance` y su aviso |
+
+Capturas, fuera del repositorio: `D:\desa-studio-trabajo\tanda1\capturas\i1\`.
+
+**Sin probar, y dónde se podrá:** leer la configuración en vivo de verdad y recibir a un amigo invitado de verdad piden el juego
+publicado; dar una insignia, que exista. El premio a quien invitó, entre dos servidores, solo está en las pruebas automáticas.
