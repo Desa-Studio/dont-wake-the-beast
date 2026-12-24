@@ -30,7 +30,7 @@ local function stand(panel: PanelName, at: Vector2, sign: Vector2, turn: number)
 	return table.freeze({ Panel = panel, At = at, Sign = sign, Turn = turn })
 end
 
--- Between the fence, at 19 studs, and the treadmill, the parked cart, the delivery and the plate. The
+-- Between the fence, at 19 studs, and the treadmill, the parked cart with its handle, the delivery and the plate. The
 -- signs look at who comes in through the mouth.
 local Stands: StandsConfig = table.freeze({
 	Size = 5,
@@ -41,7 +41,7 @@ local Stands: StandsConfig = table.freeze({
 		stand("Upgrades", Vector2.new(13.5, 15), Vector2.new(16.6, 17.6), 35),
 		stand("Rebirth", Vector2.new(13.5, 5.5), Vector2.new(16.6, 8.1), 35),
 		stand("Pen", Vector2.new(-16, 25.2), Vector2.new(-16.4, 28.6), -25),
-		stand("Biomes", Vector2.new(-12.5, 4.6), Vector2.new(-16.4, 6), -45),
+		stand("Biomes", Vector2.new(-16.1, 4.55), Vector2.new(-18, 8.6), -65),
 	}),
 })
 
