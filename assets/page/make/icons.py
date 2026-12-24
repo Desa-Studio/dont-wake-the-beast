@@ -47,11 +47,11 @@ def storm(samples: int, size=1024) -> Image.Image:
     meadow_ground(scene)
     beast = at(x=-0.5, z=2.6, yaw=40, scale=2.25)
     scene.beast("meadow_epic", beast, strength=2.6)
-    scene.player(at(x=2.95, z=-8.6, yaw=46), {**TIPTOE, "Head": (2, -34, 0)})
+    scene.player(at(x=2.35, z=-10.4, yaw=46), {**TIPTOE, "Head": (2, -34, 0)})
     scene.lamp("SUN", (6, 9, -8), 4.2, "#c3c8ff", size=6)
     scene.lamp("AREA", (-2, 13, 17), 4200, "#ff8fd0", to=(0, 4, 0), size=9)
-    scene.lamp("AREA", (10, 7, -14), 900, "#ffd9a0", to=(3.4, 3, -8.6), size=3)
-    scene.lamp("AREA", (1, 4, -16), 520, "#fff0e0", to=(3.4, 4, -8.6), size=2)
+    scene.lamp("AREA", (10, 7, -14), 900, "#ffd9a0", to=(2.4, 3, -10.4), size=3)
+    scene.lamp("AREA", (1, 4, -16), 520, "#fff0e0", to=(2.4, 4, -10.4), size=2)
     scene.lamp("POINT", (2, 9, -7), 700, "#3aa8ff")
     picture, glow = scene.paint(
         "icon-a", (size, size), {"eye": (0.1, 1.7, -21), "to": (0.0, 5.3, 0), "lens": 49},
@@ -83,7 +83,7 @@ def armful(samples: int, size=1024) -> Image.Image:
     scene.lamp("AREA", (-3.5, 3, -11), 620, "#fff4e4", to=(-1, 4.4, -2), size=3)
     scene.lamp("SUN", (5, 9, -8), 2.9, "#fff0d2", size=5)
     scene.lamp("AREA", (-7, 7, 9), 900, "#fff3a0", to=(0, 3, 0), size=5)
-    scene.lamp("AREA", (6, 4, -11), 260, "#ffe6d0", to=(0, 3, 0), size=6)
+    scene.lamp("AREA", (6, 5, -12), 800, "#fff2e4", to=(2.3, 3, 0.6), size=5)
     picture, glow = scene.paint(
         "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (0.2, 3.85, 0), "lens": 68},
         [(0, "#7fb35a"), (0.5, "#bfe6ff"), (1, "#5aaef0")], samples, clear=True, air=0.8,
@@ -94,23 +94,23 @@ def armful(samples: int, size=1024) -> Image.Image:
 
 
 def hush(samples: int, size=1024) -> Image.Image:
-    """C: a face as big as a house, and somebody before it who asks YOU to be quiet."""
+    """C: a face as big as a house, and somebody who tiptoes away from it, towards you."""
     scene = Scene()
     meadow_ground(scene)
     beast = at(x=-1.6, z=12.5, yaw=-6, scale=4.3)
     scene.beast("meadow_rare", beast, strength=0.8)
     pose = {
-        "Hips": (-4, 0, 0), "Chest": (-8, 0, 0), "Head": (8, 0, -6),
-        "LegL": (40, 0, -4), "KneeL": (-74, 0, 0), "FootL": (-30, 0, 0),
+        "Hips": (-6, 0, 0), "Chest": (-8, 0, 0), "Head": (6, 0, -8),
+        "LegL": (46, 0, -4), "KneeL": (-78, 0, 0), "FootL": (-30, 0, 0),
         "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-50, 0, 0),
-        "ArmL": (10, 0, -66), "ElbowL": (20, 0, -30), "ArmR": (70, 60, 0), "ElbowR": (92, 0, 0), "HandR": (12, 0, 0),
+        "ArmL": (34, 0, -20), "ElbowL": (74, 0, 0), "ArmR": (52, 0, 16), "ElbowR": (84, 0, 0),
     }  # fmt: skip
-    scene.player(at(x=2.5, z=-8.6, yaw=-8), pose)
+    scene.player(at(x=2.15, z=-10.2, yaw=-16), pose)
     nose = scene.snout("meadow_rare", beast)
     scene.bubble(nose + (-6.6, 1.6, 1.0), 1.75)
     scene.lamp("SUN", (7, 9, -9), 2.6, "#ffd6b0", size=5)
     scene.lamp("AREA", (-8, 20, 24), 9000, "#ff6a3a", to=(0, 4, 0), size=8)
-    scene.lamp("AREA", (6, 5, -17), 520, "#fff0dc", to=(2.5, 3, -8), size=3)
+    scene.lamp("AREA", (6, 5, -18), 640, "#fff0dc", to=(2.2, 3, -10), size=3)
     scene.lamp("POINT", (nose[0] - 0.5, 12, nose[2] - 3), 1500, "#ff9130", size=1.5)
     scene.lamp("AREA", (-9, 4, -14), 1500, "#ffb0a0", to=(-3, 5, 2), size=5)
     picture, glow = scene.paint(
