@@ -1,7 +1,7 @@
 --!strict
--- ClientHarness: boots the client's controllers against doubles, the way Main boots them in the
--- game, for the specs of what sits on top of them. The server is a table of scripted answers,
--- time is a FakeClock and frames are fired by hand. The spec calls `jest.resetModules()` before `new`.
+-- ClientHarness: boots the client's controllers against doubles, as Main does in the game, for the specs
+-- of what sits on top of them. The server is a table of scripted answers, time is a FakeClock and frames
+-- are fired by hand. The spec calls `jest.resetModules()` before `new` and `destroy` after each test.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
@@ -58,7 +58,6 @@ export type Harness = {
 	sounds: { [string]: string },
 	-- Every call to `deps.setTouchControls`, in order.
 	touchControls: { boolean },
-	-- How many times the client folded Roblox's list of players.
 	folds: number,
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,
@@ -298,6 +297,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.CollectionControls),
 		require(Client.Controllers.SettingsControls),
 		require(Client.Controllers.GoalControls),
+		require(Client.Controllers.WonderControls),
 		require(Client.Controllers.NightControls),
 		require(Client.Controllers.GiantControls),
 		require(Client.Controllers.PanelControls),

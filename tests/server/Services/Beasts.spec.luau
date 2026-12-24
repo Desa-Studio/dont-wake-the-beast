@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
@@ -262,5 +263,54 @@ describe("Beasts before anyone notices or loses them", function()
 
 		expect(Beasts.noticedUntil(id, 8000000001)).toBeNil()
 		expect(Beasts.release("beast-unknown", Vector3.new(0, 3, -200))).toBe(false)
+	end)
+end)
+
+describe("Beasts.mutate", function()
+	it("gives a sleeping beast a mutation, on its model too", function()
+		boot(true)
+		local id = Beasts.spawn(SPECIES, Vector3.new(10, 1, -100))
+
+		expect(Beasts.mutate(id, "Crystal")).toBe(true)
+
+		expect(assert(Beasts.get(id)).mutation).toBe("Crystal")
+		local model = assert(root:FindFirstChild(id, true), "expected its model")
+		expect(model:GetAttribute("Mutation")).toBe("Crystal")
+	end)
+
+	it("changes no beast that has one, that does not sleep or that does not exist", function()
+		boot(false)
+		local golden = Beasts.spawn(SPECIES, Vector3.zero, "Golden")
+		local carried = Beasts.spawn(SPECIES, Vector3.zero)
+		Beasts.apply(carried, "Captured")
+
+		expect(Beasts.mutate(golden, "Shadow")).toBe(false)
+		expect(Beasts.mutate(carried, "Shadow")).toBe(false)
+		expect(Beasts.mutate("nobody", "Shadow")).toBe(false)
+		expect(assert(Beasts.get(golden)).mutation).toBe("Golden")
+		expect(assert(Beasts.get(carried)).mutation).toBeNil()
+	end)
+end)
+
+describe("Beasts that come and go", function()
+	it("tells of each one that comes to sleep and of each one that stops", function()
+		boot(false)
+		local born: { string }, ended: { string } = {}, {}
+		Beasts.Born:Connect(function(record: Beast.Record)
+			table.insert(born, `{record.id} {record.mutation}`)
+		end)
+		Beasts.SleepEnded:Connect(function(id: string)
+			table.insert(ended, id)
+		end)
+
+		local caught = Beasts.spawn(SPECIES, Vector3.zero, "Shadow")
+		local gone = Beasts.spawn(SPECIES, Vector3.zero)
+		expect(born).toEqual({ `{caught} Shadow`, `{gone} nil` })
+
+		Beasts.apply(caught, "Captured")
+		Beasts.apply(gone, "Vanished")
+		-- What happens to it later is not about its sleep.
+		Beasts.apply(caught, "Escaped")
+		expect(ended).toEqual({ caught, gone })
 	end)
 end)

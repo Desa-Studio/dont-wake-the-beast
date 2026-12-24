@@ -37,7 +37,7 @@ local BIOME_SALT: { [string]: number } =
 	{ Meadow = 0, Swamp = 1000, Canyon = 2000, Frost = 3000, Volcano = 4000 }
 table.freeze(BIOME_SALT)
 local KIND_SALT: { [string]: number } =
-	{ spawns = 0, mud = 101, rocks = 202, patrols = 303, sizes = 404 }
+	{ spawns = 0, mud = 101, rocks = 202, patrols = 303, sizes = 404, strays = 505 }
 table.freeze(KIND_SALT)
 
 local SpawnRules = {}
@@ -55,7 +55,7 @@ local function pointAt(strip: WorldLayout.Biome, along: number, x: number): Poin
 	return { x = x, z = -(strip.start + along * strip.length) }
 end
 
--- Returns a generator for the things of `kind` (spawns, mud, rocks, patrols or sizes) in `biome`,
+-- Returns a generator for the things of `kind` (spawns, mud, rocks, patrols, sizes or strays) in `biome`,
 -- seeded with `seed` plus the salts of both. Throws for a biome or a kind without a salt.
 function SpawnRules.rngFor(seed: number, biome: string, kind: string): Random
 	local biomeSalt, kindSalt = BIOME_SALT[biome], KIND_SALT[kind]

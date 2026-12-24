@@ -1,0 +1,77 @@
+# J4 · Espectáculo de mutaciones
+
+Cuanto más rara es una bestia, más grande es lo que pasa. Base: H17 y H22 de los hallazgos del 2026-12-24.
+
+## Qué verá el jugador
+
+| Momento | `Golden` | `Crystal` | `Shadow` | `Legendary` |
+|---|---|---|---|---|
+| Aparece | destellos de cerca (60 studs) | columna azul hielo y una línea para todos | 3 s para todo el servidor: cielo oscuro, rayo, onda, temblor, cartel, y una columna que se queda | haz dorado y el doble de grande dormida |
+| La capturan | estallido de su color | estallido mayor | estallido mayor aún | encoge a su tamaño en 0,3 s |
+| La llevan | estela corta | estela corta | estela corta | — |
+| En el corral | aura | aura | aura | — |
+
+La estrella fugaz: cada 10 minutos, al amanecer, un aviso (`A star is falling on Swamp!`), diez segundos después cae sobre una bestia
+dormida y la cambia delante de todos.
+
+## Criterios
+
+1. Nace una `Crystal` o una `Shadow` y todos los clientes saben cuál, dónde y desde cuándo, aunque estén lejos y su modelo no les haya
+   llegado. Una `Golden` no lo cuenta a nadie.
+2. Quien entra después ve la columna, pero ni el aviso ni la escena.
+3. La columna se va en cuanto alguien captura a la bestia o ella desaparece.
+4. La estrella se llama al terminar el amanecer de una de cada dos noches (`NightRules`), a la misma hora en todos los servidores; avisa 10 s antes; elige un bioma que alguien tenga
+   abierto; nunca cae sobre una `Legendary`, sobre una mutada ni sobre una que alguien esté capturando. Si su bestia deja de valer mientras
+   cae, se desvía a la más cercana del mismo bioma. Sin ninguna, no cae.
+5. La mutación de la estrella sale con 75 % `Golden`, 22 % `Crystal` y 3 % `Shadow`, y el cliente no la sabe hasta que cae.
+6. A quien lleva una bestia, ningún aviso le tapa las barras.
+7. Con `Beast effects` en `Low` o con menos movimiento pedido en Roblox quedan la luz y el texto: ni partículas, ni temblor.
+8. Ningún destello pasa de la opacidad de `Config/EffectLooks.Flash`.
+9. Ni la estrella ni las mutaciones adelantan los renacimientos más de un 5 % en `tests/balance`.
+10. Una `Legendary` dormida se dibuja al doble, o a lo que quepa para llegar a ella por su lado estrecho sin meterse en su cuerpo: la
+    captura sigue siendo a 8 studs de su centro. En brazos y en carreta mide lo de hoy (D123).
+11. En el corral, tres auras como mucho por corral y doce en total: las más raras primero.
+
+## Decisiones
+
+| | Qué | Por qué | Deshacerlo |
+|---|---|---|---|
+| J4-D01 | El servidor cuenta las bestias raras en la clave de estado `wonders` (especie, tipo, bioma, lugar y hora) y la estrella en `star` | El lugar tiene `StreamingEnabled`: a quien está en la plaza no le llega el modelo de una bestia a 600 studs | Quitar `Services/Wonders` y las dos claves |
+| J4-D02 | Una `Legendary` va en `wonders` como `Legendary`, tenga la mutación que tenga | Su haz dorado es lo que se busca; el aviso ya es suyo | Una línea en `Services/Wonders` |
+| J4-D03 | Una `Golden` no se cuenta a nadie: los destellos salen del atributo del modelo cercano | Nace cada 2 o 3 minutos; contarla sería ruido | `Wonders.Told.Golden = true` |
+| J4-D04 | Más allá de 400 studs, los efectos se dibujan a 400 en la misma dirección y encogidos en proporción | El motor deja de dibujar un `Beam` entre 535 y 650 studs. En pantalla es idéntico | `WonderLooks.FarStuds` |
+| J4-D05 | La estrella que se queda sin su bestia se desvía a la más cercana del mismo bioma | Perderla castigaría a todo el servidor por la captura de uno | `Services/Wonders.aim` |
+| J4-D06 | El bioma de la estrella se sortea con el peso de quién lo tiene abierto | Con uno solo en `Volcano` y siete en `Meadow`, casi siempre cae donde alguien puede correr | `StarRules.pick` |
+| J4-D07 | La mutación no se sabe hasta que cae; el lugar se marca desde el aviso con un hilo dorado | La sorpresa es el premio, y diez segundos no dan para buscar además el sitio | `WonderLooks.Pillars.Star` |
+| J4-D08 | Una `Shadow` hecha por la estrella también tiene sus tres segundos | Es igual de rara | Una condición en `Effects.onWonder` |
+| J4-D09 | La oscuridad de la `Shadow` es un `ColorCorrectionEffect` propio que solo oscurece | `AmbienceView` es de J1 y está cambiando; dura 4 s. Puede pasar a `AmbienceView.setLayer` cuando exista | `Effects/Omen` |
+| J4-D10 | El temblor y el destello de la `Shadow` solo alcanzan 300 studs y se debilitan con la distancia | El cielo y el cartel ya son de todos; sacudir a quien carga una bestia lejos sería un castigo | `WonderLooks.Omen.NearStuds` |
+| J4-D11 | Un aviso a la vez y por rareza: `Shadow`, estrella, `Crystal`; lo que espera más de 6 s no se dice | En una `Golden Moon` pueden nacer varias en el mismo amanecer | `rank` en `Hud/WonderNotice` |
+| J4-D12 | La columna no vuelve si una bestia capturada se escapa | Entonces ya tiene su baliza de bestia suelta | `Services/Wonders` |
+
+## Fichas de los efectos
+
+**`Shadow` que nace** · peldaño 4, una vez por hora · el jugador siente «esto no pasa nunca» y corre hacia el violeta.
+Se ve desde todo el mapa (columna de 640 studs de alto; más allá de 400 studs, dibujada a 400). Se entera por `wonders`, con su lugar.
+En gris: una pantalla que se apaga y una línea quebrada blanca. Colores: 242, 218, 255 / 158, 66, 255 / 46, 8, 96.
+
+| t (s) | Fase | Qué | Números |
+|---|---|---|---|
+| −1,2 a −0,2 | Anticipación | el cielo se oscurece hacia el violeta | brillo −0,30 |
+| −0,6 a 0 | Anticipación | un anillo se cierra donde va a caer | de 16 a 2 studs |
+| 0 | Golpe | rayo entero, de golpe, con dos ramas; destello y temblor a menos de 300 studs | 0,5 s, una sola bajada |
+| 0 a 1,2 | Resto | onda por el suelo que se rompe en tres arcos, y otra oscura detrás; cartel | 90 studs |
+| 0,3 | Resto | se abre la columna, y se queda | 15 studs de ancho, más de lejos |
+| 1,4 a 2,6 | Salida | vuelve la luz | |
+
+En `Low` o con menos movimiento: cielo, rayo, el anillo claro, columna y cartel. Momento para el sonido: `WonderAppeared` con `Shadow`.
+
+**`Crystal` que nace** · peldaño 3, cada 12 minutos · «hay una, ¿llego?». Estallido de cristales y anillo a sus pies, columna azul que se
+queda hasta la captura, y una línea para todos. En `Low`: columna, anillo claro y línea. Momento: `WonderAppeared` con `Crystal`.
+
+**Estrella fugaz** · peldaño 4, cada diez minutos · «¡cae allí!». Aviso e hilo dorado en el lugar a los −10 s; cruza el cielo desde −6 s;
+el anillo se cierra desde −1,2 s; bola de luz de 11 studs a los 0 s, y la bestia cambia detrás de ella; anillo y chispas de la mutación que
+tocó. En `Low`: estrella, estela, hilo y anillo. Momentos: `StarCalled` y `StarFell`.
+
+**Tener una** · peldaño 1 · destellos del color sobre la que duerme cerca (`Golden`, 60 studs), estallido al capturarla, estela corta al
+llevarla y aura baja en el corral, tres por corral como mucho. En `Low`: solo el color de su modelo.

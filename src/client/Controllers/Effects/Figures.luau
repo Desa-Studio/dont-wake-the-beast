@@ -1,6 +1,6 @@
 --!strict
 -- Figures: what a burst moves besides its particles: the coins that fly to the player, the ring that
--- climbs the character, the column of light of a rebirth and the bubble that wraps a beast. Each
+-- climbs the character, the wave over the ground, the column of light of a rebirth and the bubble that wraps a beast. Each
 -- one is made once, comes into the world when its burst starts and leaves it when it ends. In `Low`
 -- they show without glow.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,9 +8,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local Rings = require(script.Parent.Rings)
 
--- What a figure may need to know of the burst: how many coins, how wide the bubble.
-export type Extra = { read count: number?, read size: number? }
+-- What a figure may need to know of the burst: how many coins, how wide the bubble or how far the wave,
+-- and the color of that.
+export type Extra = { read count: number?, read size: number?, read color: Color3? }
 
 export type Figure = {
 	-- Comes into the world under `spot`, the anchor of its burst.
@@ -58,6 +60,15 @@ local BUBBLE_CLEAR = 0.45
 -- The bubble has its full size after this share of the time, and bursts after that one.
 local BUBBLE_GROWN = 0.3
 local BUBBLE_BURSTS = 0.8
+
+-- How thick the band of a wave is, as a share of how far it runs, and how high over the ground it goes
+-- from the middle of the burst.
+local WAVE_WIDTH = 0.16
+local WAVE_DOWN = -0.6
+local WAVE_TURN = 70
+-- How far the dark one goes, in shares of the way of the other, and how dark it is.
+local WAVE_SHORT, WAVE_DARK = 0.72, 0.62
+local WAVE_STUDS = 12
 
 local function piece(name: string, shape: Enum.PartType, color: Color3): Part
 	local part = Instance.new("Part")
@@ -213,11 +224,48 @@ local function bubble(): Figure
 	}
 end
 
+-- A ring that runs over the ground and breaks, and a darker one behind it, which is the one that is seen
+-- on snow. In `Low` the first one alone.
+local function wave(): Figure
+	local rings: { Rings.Ring } = {}
+	local studs, isPlain = WAVE_STUDS, false
+	return {
+		start = function(spot: BasePart, extra: Extra)
+			studs = extra.size or WAVE_STUDS
+			local color = extra.color or RING_COLOR
+			for index, one in { color, color:Lerp(Color3.new(), WAVE_DARK) } do
+				rings[index] = rings[index] or Rings.build(spot, one, WAVE_DOWN)
+				Rings.wear(rings[index], spot, one)
+			end
+		end,
+		step = function(done: number)
+			local width = studs * WAVE_WIDTH
+			Rings.draw(rings[1], done / (1 - RING_DELAY), studs, width, WAVE_TURN)
+			if not isPlain then
+				local late = (done - RING_DELAY) / (1 - RING_DELAY)
+				Rings.draw(rings[2], late, studs * WAVE_SHORT, width, -WAVE_TURN)
+			end
+		end,
+		stop = function()
+			for _, one in rings do
+				Rings.hide(one)
+			end
+		end,
+		setDetail = function(detail: Creature.Detail)
+			isPlain = detail == "Low"
+			if isPlain and rings[2] then
+				Rings.hide(rings[2])
+			end
+		end,
+	}
+end
+
 local BUILDERS: { [EffectLooks.FigureName]: () -> Figure } = {
 	Coins = coins,
 	Ring = ring,
 	Column = column,
 	Bubble = bubble,
+	Wave = wave,
 }
 table.freeze(BUILDERS)
 

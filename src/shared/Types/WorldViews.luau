@@ -14,8 +14,25 @@ export type Shake = { read Seconds: number, read Studs: number }
 
 -- What the effects show for their peers.
 export type EffectsApi = Detailed & {
+	-- A burst of the color of a mutation at `at`, the bigger the rarer: for a capture or a first delivery.
+	read burst: (mutation: string, at: CFrame) -> (),
 	-- Shakes the camera of the player, unless it already shakes harder.
 	read shake: (strength: Shake) -> (),
+}
+
+-- The drawing of a beast with a mutation in the pen of plot `plot`.
+export type PenMutant = { read plot: number, read mutation: string, read drawing: Model }
+
+-- What PenView shows its peers.
+export type Pens = Detailed & {
+	-- The beasts with a mutation drawn now, in a new list. Ask a few times per second, not every frame:
+	-- a drawing that is no longer in the list may be in another pen.
+	read mutants: () -> { PenMutant },
+}
+
+export type Groups = {
+	-- Whether the sound effects and the music are heard from now on (decision D98 of spec 001).
+	read setGroups: (sound: boolean, music: boolean) -> (),
 }
 
 -- A light of the place, in the numbers of Config/Ambience, which this layer cannot require.

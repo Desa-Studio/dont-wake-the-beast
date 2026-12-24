@@ -34,6 +34,7 @@ local TopToasts = require(script.Parent.Hud.TopToasts)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local TutorialHint = require(script.Parent.Hud.TutorialHint)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
+local WonderNotice = require(script.Parent.Hud.WonderNotice)
 local ZoneName = require(script.Parent.Hud.ZoneName)
 local Motion = require(script.Parent.Motion)
 local BiomesPanel = require(script.Parent.Panels.BiomesPanel)
@@ -106,6 +107,7 @@ local screens: { Screen } = {
 	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
 	{ name = "DangerEdge", layer = "edge", build = DangerEdge.build },
 	{ name = "DangerOrder", layer = "hud", build = DangerOrder.build },
+	{ name = "WonderNotice", layer = "hud", build = WonderNotice.build },
 	{ name = "ZoneName", layer = "hud", build = ZoneName.build },
 	-- After what goes before it, in the same place.
 	{ name = "TutorialHint", layer = "hud", build = TutorialHint.build },
