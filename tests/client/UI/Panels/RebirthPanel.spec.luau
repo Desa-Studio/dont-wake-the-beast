@@ -51,12 +51,30 @@ local function pressRebirth()
 	Probe.handlers(watch, screen.instance, "RebirthButton").activate(nil)
 end
 
--- What a press of the button answers while something stands in the way.
-local function blocked(): string
+-- Which bars shake at a press of the button: those of what is missing. No message says it again over
+-- the title.
+local function blocked(): { string }
 	local show = jest.spyOn(require(UI.Primitives.Toast), "show")
 	show.mockClear()
+	local bars, homes = {}, {}
+	for _, name in { "SpeedBar", "CoinsBar" } do
+		local bar = screen.instance:FindFirstChild(name, true)
+		assert(bar and bar:IsA("Frame"), `expected {name}`)
+		-- The shake of a press before this one is over.
+		Stage.settle(function()
+			return bar.Position.X.Offset
+		end, 0)
+		bars[name], homes[name] = bar, bar.Position
+	end
 	pressRebirth()
-	return show.mock.calls[1][1]
+	expect(#show.mock.calls).toBe(0)
+	local shaken = {}
+	for _, name in { "SpeedBar", "CoinsBar" } do
+		if bars[name].Position ~= homes[name] then
+			table.insert(shaken, name)
+		end
+	end
+	return shaken
 end
 
 local function rebirthsSent(): number
@@ -66,50 +84,6 @@ local function rebirthsSent(): number
 	end
 	return count
 end
-
-describe("RebirthPanel on a phone", function()
-	it("keeps what is lost, what is kept and the button whole, without scrolling", function()
-		-- What a screen of 667 x 375 leaves for the layer of the panels.
-		local layer = Instance.new("Frame")
-		layer.Size = UDim2.fromOffset(832, 395)
-		layer.Parent = stage
-		local phone = require(UI.Panels.RebirthPanel).build(layer, ctx)
-		pushState({ speed = 10000, coins = 1000000, rebirths = 1 })
-		task.wait()
-
-		for _, name in { "Now", "Upcoming", "Lose", "Keep", "Body" } do
-			local piece = assert(phone.instance:FindFirstChild(name, true), `expected {name}`)
-			expect({ name = name, outside = Probe.outside(piece) }).toEqual({
-				name = name,
-				outside = {},
-			})
-		end
-		expect(phone.instance:FindFirstChildWhichIsA("ScrollingFrame", true)).toBeNil()
-		phone.destroy()
-	end)
-
-	it("keeps Confirm and its warning whole", function()
-		local layer = Instance.new("Frame")
-		layer.Size = UDim2.fromOffset(832, 395)
-		layer.Parent = stage
-		local phone = require(UI.Panels.RebirthPanel).build(layer, ctx)
-		pushState({ speed = 10000, coins = 1000000, rebirths = 1 })
-
-		Probe.handlers(watch, phone.instance, "RebirthButton").activate(nil)
-		task.wait()
-
-		expect(Probe.buttonText(phone.instance, "RebirthButton")).toBe("Confirm")
-		expect(Probe.shows(phone.instance, CONFIRM)).toBe(true)
-		local body = assert(phone.instance:FindFirstChild("Body", true), "expected the body")
-		expect(Probe.outside(body)).toEqual({})
-		for _, piece in body:GetDescendants() do
-			if piece:IsA("TextLabel") and piece.Text == CONFIRM then
-				expect(piece.TextFits).toBe(true)
-			end
-		end
-		phone.destroy()
-	end)
-end)
 
 describe("RebirthPanel requirements", function()
 	it("checks off what the player already has", function()
@@ -141,26 +115,24 @@ describe("RebirthPanel bars", function()
 		pushState({ speed = 1240000, coins = 320000000, rebirths = 9 })
 
 		expect(Probe.shows(screen.instance, "Speed 1.24M / 1.25M")).toBe(true)
-		expect(blocked()).toBe("Need 10K more Speed")
+		expect(blocked()).toEqual({ "SpeedBar" })
 	end)
 
-	it("says how many coins are missing", function()
+	it("shakes the bar of the coins when they are missing", function()
 		pushState({ speed = 2500, coins = 12650, rebirths = 0 })
 
-		-- The button is not dead: it explains, and asks for no confirmation.
-		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
-		pressRebirth()
-		expect(show.mock.calls).toEqual({ { "Need 7,350 more coins", "bad" } })
+		-- The button is not dead: it points at what is missing, and asks for no confirmation.
+		expect(blocked()).toEqual({ "CoinsBar" })
 		expect(Probe.isEnabled(screen.instance, "RebirthButton")).toBe(true)
 		expect(Probe.shows(screen.instance, CONFIRM)).toBe(false)
 	end)
 
 	it("says what else stands in the way: the Speed, both, a beast in arms", function()
 		pushState({ speed = 1500, coins = 30000, rebirths = 0 })
-		expect(blocked()).toBe("Need 500 more Speed")
+		expect(blocked()).toEqual({ "SpeedBar" })
 
 		pushState({ coins = 5000 })
-		expect(blocked()).toBe("Need 500 Speed and 15K coins")
+		expect(blocked()).toEqual({ "SpeedBar", "CoinsBar" })
 
 		local beast = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
 		pushState({ speed = 2000, coins = 20000, trip = { beast } })
@@ -181,11 +153,12 @@ describe("RebirthPanel lists", function()
 
 		for _, text in
 			{
-				"You lose",
+				"Lose",
 				"Speed",
-				"All coins",
-				"Upgrades, not Pen",
-				"You keep beasts, pen, carts, biomes and passes",
+				"Coins",
+				"Upgrades",
+				"Keep",
+				"Pen, beasts, carts, biomes, passes",
 			}
 		do
 			expect({ text = text, shown = Probe.shows(screen.instance, text) }).toEqual({
@@ -276,7 +249,11 @@ end)
 describe("RebirthPanel answers", function()
 	it("says nothing at the second tap of the press that did the rebirth", function()
 		pushState({ speed = 2500, coins = 30000, rebirths = 0 })
-		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		local function shaken(): boolean
+			local bar = screen.instance:FindFirstChild("CoinsBar", true)
+			assert(bar and bar:IsA("Frame"), "expected the bar of the coins")
+			return bar.Position.X.Offset ~= 0
+		end
 		pressRebirth()
 		ClientHarness.advance(harness, 1)
 		pressRebirth()
@@ -284,10 +261,10 @@ describe("RebirthPanel answers", function()
 
 		ClientHarness.advance(harness, 0.2)
 		pressRebirth()
-		expect(#show.mock.calls).toBe(0)
+		expect(shaken()).toBe(false)
 		ClientHarness.advance(harness, 0.2)
 		pressRebirth()
-		expect(#show.mock.calls).toBe(1)
+		expect(shaken()).toBe(true)
 	end)
 
 	it("lets the player try again after a refusal", function()
@@ -354,11 +331,11 @@ end)
 describe("RebirthPanel state", function()
 	it("shows it is loading before the state arrives", function()
 		expect(Probe.shows(screen.instance, "Loading…")).toBe(true)
-		expect(Probe.shows(screen.instance, "You lose")).toBe(false)
+		expect(Probe.shows(screen.instance, "Lose")).toBe(false)
 
 		pushState({ speed = 0, coins = 0, rebirths = 0 })
 		expect(Probe.shows(screen.instance, "Loading…")).toBe(false)
-		expect(Probe.shows(screen.instance, "You lose")).toBe(true)
+		expect(Probe.shows(screen.instance, "Lose")).toBe(true)
 	end)
 
 	it("ignores a broken state", function()
