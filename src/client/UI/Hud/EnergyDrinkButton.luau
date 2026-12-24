@@ -19,7 +19,7 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
-local TreadmillPrompt = require(script.Parent.TreadmillPrompt)
+local Nearby = require(script.Parent.Nearby)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -77,7 +77,7 @@ local function refresh(view: View, ctx: ClientContext, now: number)
 	local drinkUntil = progress.drinkUntil()
 	local left = if drinkUntil then drinkUntil - now else 0
 	local drinking = left > 0
-	local atTreadmill = progress.training() ~= nil or TreadmillPrompt.nearOwnTreadmill(ctx)
+	local atTreadmill = progress.training() ~= nil or Nearby.of(ctx) == "treadmill"
 	view.root.Visible = drinking or atTreadmill
 	view.button.instance.Visible = atTreadmill
 	view.caption.setText(if drinking then timeLeft(left) else CAPTION)

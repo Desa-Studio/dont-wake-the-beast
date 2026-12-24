@@ -28,8 +28,9 @@ export type Layout = {
 	read Plate: number?,
 	read Page: Vector2,
 	read Width: number,
-	-- The largest card: with many in a row they are narrower.
+	-- The largest card: with many in a row they are narrower. They go in `Rows` rows.
 	read Card: Vector2,
+	read Rows: number,
 	read CardGap: number,
 	-- How far from the top of the page the legend and the footer are.
 	read Legend: number,
@@ -47,42 +48,46 @@ local Wide: Layout = frozen({
 	Page = Vector2.new(0, 70),
 	Width = 605,
 	Card = Vector2.new(140, 170),
+	Rows = 1,
 	CardGap = 15,
 	Legend = 179,
 	Footer = 216,
 	Button = 220,
 })
 
--- A phone's: the tabs in a column at the left, so that everything shows without scrolling.
+-- A phone's: the tabs in a column at the left and the cards, which lie down, in two rows, so that
+-- everything shows without scrolling.
 local Compact: Layout = frozen({
-	Content = Vector2.new(613, 254),
+	Content = Vector2.new(708, 282),
 	Columns = 1,
 	Tab = frozen({ Size = Vector2.new(100, 56), Icon = 28, Center = 15, Text = 23, Padding = 2 }),
 	TabGap = TOUCH_GAP,
 	Plate = nil,
 	Page = Vector2.new(100 + TOUCH_GAP, 0),
-	Width = 503,
-	Card = Vector2.new(118, 152),
+	Width = 598,
+	Card = Vector2.new(293, 92),
+	Rows = 2,
 	CardGap = TOUCH_GAP,
-	Legend = 161,
-	Footer = 196,
+	Legend = 196,
+	Footer = 224,
 	Button = 205,
 })
 
 -- A phone's with more tabs than a column holds: two columns of icons, with the name of the one that
 -- shows under them.
 local Dense: Layout = frozen({
-	Content = Vector2.new(613, 254),
+	Content = Vector2.new(708, 282),
 	Columns = 2,
 	Tab = frozen({ Size = Vector2.new(56, 56), Icon = 40, Center = 25, Text = 0, Padding = 0 }),
 	TabGap = TOUCH_GAP,
-	Plate = 54,
+	Plate = 58,
 	Page = Vector2.new(2 * 56 + 2 * TOUCH_GAP, 0),
-	Width = 481,
-	Card = Vector2.new(112, 152),
+	Width = 576,
+	Card = Vector2.new(282, 92),
+	Rows = 2,
 	CardGap = TOUCH_GAP,
-	Legend = 161,
-	Footer = 196,
+	Legend = 196,
+	Footer = 224,
 	Button = 205,
 })
 
@@ -111,6 +116,9 @@ return frozen({
 		Name = 40,
 		NameSpill = 3,
 		Narrow = 100,
+		-- One more than `Ratio` times as wide as it is tall has the beast at the left of its words, which
+		-- take `Words` px or more, with the name `Name` px tall.
+		Beside = frozen({ Ratio = 1.4, Words = 116, Name = 34 }),
 		Gems = 26,
 		Gem = 22,
 		GemGap = 7,

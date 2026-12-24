@@ -67,6 +67,24 @@ local function offered(): string?
 end
 
 describe("TreadmillPrompt", function()
+	it("stays close to the bottom edge, off the character", function()
+		pushState({ training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 } })
+		for _, size in { Vector2.new(832, 395), Vector2.new(1050, 727), Vector2.new(1627, 866) } do
+			local layer = Instance.new("Frame")
+			layer.Size = UDim2.fromOffset(size.X, size.Y)
+			layer.Parent = stage
+			task.wait()
+			screen.destroy()
+			screen = require(UI.Hud.TreadmillPrompt).build(layer, ctx)
+			task.wait()
+			local root = screen.instance :: Frame
+			-- The character is in the middle, and a phone shows it whole in the third under it.
+			expect(root.AbsolutePosition.Y - layer.AbsolutePosition.Y).toBeGreaterThan(
+				size.Y * 0.75
+			)
+		end
+	end)
+
 	it("offers Train on the own treadmill, Stop while training and nothing elsewhere", function()
 		pushState({ plot = OWN_PLOT })
 		local edge = WorldLayout.plot(OWN_PLOT).treadmillSize.x / 2 + Treadmill.MountReach

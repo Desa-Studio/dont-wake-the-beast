@@ -1,7 +1,7 @@
 --!strict
--- Toast: short messages that drop in at the top of the screen and leave on their own. A stack
--- is built once with all its rows; a message takes a free row, or the oldest one. One that already
--- shows pops again and stays its whole time from then on, instead of piling up.
+-- Toast: short messages that drop in at the top of the screen, one at a time, and leave on their own. A
+-- message that comes while another shows waits for its turn, and the one that shows leaves sooner. One that
+-- already shows pops again and its time starts over, and one that already waits, waits once.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -18,21 +18,23 @@ local TIMING = Theme.Motion
 export type Tone = "info" | "good" | "bad"
 
 export type Props = {
-	-- How long a message stays; the time of Theme.Motion when absent.
+	-- How long a message stays with no other waiting; the time of Theme.Motion when absent.
 	read seconds: number?,
 }
 
 export type Handle = {
-	-- Covers its parent and takes no input; the messages pile up at its top.
+	-- Covers its parent and takes no input; the message goes at its top.
 	read instance: Frame,
 	read show: (text: string, tone: Tone) -> (),
-	-- Where the messages go among what shares the top with them: how wide they are, how far from the
-	-- top the first one goes, how many show at once, up to the rows of the stack, and how far left of
-	-- the middle, 0 when absent. The oldest that no longer fit leave at once.
-	read setPlace: (width: number, top: number, count: number, shift: number?) -> (),
+	-- Where the message goes among what shares the top with it: how wide it is, how far from the top and
+	-- how far left of the middle, 0 when absent.
+	read setPlace: (width: number, top: number, shift: number?) -> (),
 	read destroy: () -> (),
 }
 
+type Message = { read text: string, read tone: Tone }
+
+-- The toast on screen and what moves it.
 type Row = {
 	frame: Frame,
 	fill: UIGradient,
@@ -40,20 +42,38 @@ type Row = {
 	scale: UIScale,
 	enter: Tween,
 	leave: Tween,
-	-- 0 while the row is free; otherwise the turn in which its message was shown.
-	turn: number,
-	-- What it says while it is taken, the tone first.
-	message: string,
+}
+
+-- What a stack says: the message on screen, since when, those that wait and what will take it away.
+type State = {
+	current: Message?,
+	since: number,
+	waiting: { Message },
 	timer: thread?,
+	isLeaving: boolean,
+	isDestroyed: boolean,
 }
 
 local Toast = {}
 
 -- Every stack alive, oldest first: `Toast.show` speaks through the last one.
 local stacks: { Handle } = {}
+-- How many toasts show, and what is called when one comes or goes.
+local showing = 0
+local followers: { [{}]: () -> () } = {}
+
+-- Counts `change` more toasts on screen and tells the followers.
+local function count(change: number)
+	showing += change
+	for _, look in table.clone(followers) do
+		look()
+	end
+end
 
 local function buildRow(stack: Frame, trove: Packages.Trove): Row
 	local frame = Layers.frame("Toast", nil)
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.Position = UDim2.new(0.5, 0, 0, TOAST.Top)
 	frame.Size = UDim2.fromOffset(TOAST.Size.X, TOAST.Size.Y)
 	frame.Visible = false
 	Layers.corner(frame, PANEL.Corner)
@@ -77,122 +97,101 @@ local function buildRow(stack: Frame, trove: Packages.Trove): Row
 	scale.Name = "Scale"
 	scale.Parent = frame
 	frame.Parent = stack
+	local out = { Scale = TIMING.Toast.OutScale }
 	return {
 		frame = frame,
 		fill = fill,
 		text = text,
 		scale = scale,
 		enter = trove:Add(TweenService:Create(scale, TIMING.ToastIn, { Scale = 1 })),
-		leave = trove:Add(
-			TweenService:Create(scale, TIMING.ToastOut, { Scale = TIMING.Toast.OutScale })
-		),
-		turn = 0,
-		message = "",
+		leave = trove:Add(TweenService:Create(scale, TIMING.ToastOut, out)),
 	}
 end
 
-local function buildStack(): (Frame, UIPadding)
-	local stack = Layers.frame("Toasts", nil)
-	stack.ZIndex = TOAST.ZIndex
-	local list = Instance.new("UIListLayout")
-	list.FillDirection = Enum.FillDirection.Vertical
-	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	list.Padding = UDim.new(0, TOAST.Gap)
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = stack
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, TOAST.Top)
-	padding.Parent = stack
-	return stack, padding
+local function isSame(one: Message?, other: Message): boolean
+	return one ~= nil and one.text == other.text and one.tone == other.tone
 end
 
--- Every row of a stack, built once. A row hides itself when it has finished leaving.
-local function buildRows(stack: Frame, trove: Packages.Trove): { Row }
-	local rows: { Row } = {}
-	for index = 1, TOAST.Rows do
-		local row = buildRow(stack, trove)
-		rows[index] = row
-		trove:Connect(row.leave.Completed, function(playback: Enum.PlaybackState)
-			-- A row that got a new message while it was leaving stays.
-			if playback == Enum.PlaybackState.Completed and row.timer == nil then
-				row.frame.Visible = false
-				row.turn = 0
-			end
+local function stopTimer(state: State)
+	if state.timer then
+		task.cancel(state.timer)
+		state.timer = nil
+	end
+end
+
+-- Takes the toast off the screen.
+local function hide(state: State, row: Row)
+	state.current, state.isLeaving = nil, false
+	if row.frame.Visible then
+		row.frame.Visible = false
+		count(-1)
+	end
+end
+
+-- Says the next message that waits, or nothing more.
+local advance: (state: State, row: Row, seconds: number) -> ()
+
+-- Has the message on screen leave once it was there for `seconds`, or sooner if others wait. The clock
+-- says when it is gone and not the end of the tween, which may never come.
+local function schedule(state: State, row: Row, seconds: number)
+	stopTimer(state)
+	local stay = if #state.waiting > 0 then math.min(seconds, TIMING.Toast.Hurried) else seconds
+	state.timer = task.delay(math.max(0, state.since + stay - os.clock()), function()
+		state.isLeaving = true
+		row.leave:Play()
+		state.timer = task.delay(TIMING.ToastOut.Time, function()
+			state.timer = nil
+			advance(state, row, seconds)
 		end)
-	end
-	return rows
+	end)
 end
 
--- The row that has shown its message the longest and how many show one; no row while none does.
-local function oldest(rows: { Row }): (Row?, number)
-	local chosen: Row?, showing = nil, 0
-	for _, row in rows do
-		if row.turn > 0 then
-			showing += 1
-			if chosen == nil or row.turn < chosen.turn then
-				chosen = row
-			end
-		end
-	end
-	return chosen, showing
-end
-
--- The row a new message takes where `count` show at once: the one that already says it, a free one or
--- the oldest.
-local function pick(rows: { Row }, count: number, message: string): Row
-	for _, row in rows do
-		-- One that is leaving has no timer: it counts as gone.
-		if row.turn > 0 and row.timer and row.message == message then
-			return row
-		end
-	end
-	local old, showing = oldest(rows)
-	if old and showing >= count then
-		return old
-	end
-	for _, row in rows do
-		if row.turn == 0 then
-			return row
-		end
-	end
-	return old or rows[1]
-end
-
-local function dismiss(row: Row)
-	if row.timer then
-		task.cancel(row.timer)
-		row.timer = nil
-	end
-end
-
-local function resize(rows: { Row }, width: number)
-	for _, row in rows do
-		row.frame.Size = UDim2.fromOffset(width, TOAST.Size.Y)
-	end
-end
-
--- Takes the oldest messages away until no more than `count` show.
-local function trim(rows: { Row }, count: number)
-	local old, showing = oldest(rows)
-	while old and showing > count do
-		dismiss(old)
-		old.leave:Cancel()
-		old.frame.Visible = false
-		old.turn = 0
-		old, showing = oldest(rows)
-	end
-end
-
--- Writes the message number `turn` on `row` and drops it in.
-local function enter(row: Row, turn: number, text: string, tone: Tone)
-	row.turn = turn
-	row.message = tone .. text
-	row.fill.Color = COLORS.Toasts[tone]
-	Layers.write(row.text, text)
-	row.frame.LayoutOrder = turn
+-- Drops `message` in.
+local function enter(state: State, row: Row, message: Message, seconds: number)
+	local appears = not row.frame.Visible
+	state.current, state.since, state.isLeaving = message, os.clock(), false
+	row.leave:Cancel()
+	row.fill.Color = COLORS.Toasts[message.tone]
+	Layers.write(row.text, message.text)
 	row.frame.Visible = true
 	row.scale.Scale = TIMING.Toast.InScale
 	row.enter:Play()
+	schedule(state, row, seconds)
+	if appears then
+		count(1)
+	end
+end
+
+advance = function(state: State, row: Row, seconds: number)
+	local message = table.remove(state.waiting, 1)
+	if message then
+		enter(state, row, message, seconds)
+	else
+		hide(state, row)
+	end
+end
+
+-- Says `message` now, if nothing else is on screen, or puts it at the end of those that wait. When there
+-- are too many the oldest of them is not said: it is old news by then.
+local function receive(state: State, row: Row, message: Message, seconds: number)
+	if state.isDestroyed then
+		return
+	elseif state.current == nil or isSame(state.current, message) then
+		enter(state, row, message, seconds)
+		return
+	end
+	for _, other in state.waiting do
+		if isSame(other, message) then
+			return
+		end
+	end
+	table.insert(state.waiting, message)
+	if #state.waiting > TOAST.Waiting then
+		table.remove(state.waiting, 1)
+	end
+	if not state.isLeaving then
+		schedule(state, row, seconds)
+	end
 end
 
 -- Takes a stack out of those `Toast.show` may speak through.
@@ -203,49 +202,36 @@ local function forget(handle: Handle)
 	end
 end
 
--- Creates a stack of toasts under `parent` and returns its handle. `Toast.show` uses the stack
+-- Creates the place of the toasts under `parent` and returns its handle. `Toast.show` uses the one
 -- created last.
 function Toast.new(parent: Instance, props: Props): Handle
 	local trove = Trove.new()
-	local stack, padding = buildStack()
-	trove:Add(stack)
+	local stack: Frame = trove:Add(Layers.frame("Toasts", nil))
+	stack.ZIndex = TOAST.ZIndex
 	local seconds = props.seconds or TIMING.Toast.Seconds
-	local rows = buildRows(stack, trove)
-	local turn, limit = 0, TOAST.Rows
-	-- A handle kept after `destroy` must not schedule a timer nobody will cancel.
-	local destroyed = false
-
-	local function show(text: string, tone: Tone)
-		if destroyed then
-			return
-		end
-		local row = pick(rows, limit, tone .. text)
-		dismiss(row)
-		turn += 1
-		enter(row, turn, text, tone)
-		row.timer = task.delay(seconds, function()
-			row.timer = nil
-			row.leave:Play()
-		end)
-	end
-
+	local row = buildRow(stack, trove)
+	local state: State = {
+		current = nil,
+		since = 0,
+		waiting = {},
+		timer = nil,
+		isLeaving = false,
+		isDestroyed = false,
+	}
 	local handle: Handle
 	handle = table.freeze({
 		instance = stack,
-		show = show,
-		setPlace = function(width: number, top: number, count: number, shift: number?)
-			limit = count
-			padding.PaddingTop = UDim.new(0, top)
-			-- The messages are in the middle of what the padding leaves.
-			padding.PaddingRight = UDim.new(0, 2 * (shift or 0))
-			resize(rows, width)
-			trim(rows, count)
+		show = function(text: string, tone: Tone)
+			receive(state, row, { text = text, tone = tone }, seconds)
+		end,
+		setPlace = function(width: number, top: number, shift: number?)
+			row.frame.Size = UDim2.fromOffset(width, TOAST.Size.Y)
+			row.frame.Position = UDim2.new(0.5, -(shift or 0), 0, top)
 		end,
 		destroy = function()
-			destroyed = true
-			for _, row in rows do
-				dismiss(row)
-			end
+			state.isDestroyed = true
+			stopTimer(state)
+			hide(state, row)
 			forget(handle)
 			trove:Destroy()
 		end,
@@ -261,6 +247,20 @@ function Toast.show(text: string, tone: Tone)
 	if stack then
 		stack.show(text, tone)
 	end
+end
+
+-- Whether a toast is on screen.
+function Toast.isShowing(): boolean
+	return showing > 0
+end
+
+-- Calls `look` when a toast comes to an empty place or leaves it empty, until `trove` is cleaned.
+function Toast.follow(trove: Packages.Trove, look: () -> ())
+	local key = {}
+	followers[key] = look
+	trove:Add(function()
+		followers[key] = nil
+	end)
 end
 
 return Toast

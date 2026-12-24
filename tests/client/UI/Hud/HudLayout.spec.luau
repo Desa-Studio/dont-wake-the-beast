@@ -4,9 +4,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -34,12 +36,6 @@ local LAYERS: { [string]: Vector2 } = {
 	["a PC"] = PC,
 }
 table.freeze(LAYERS)
--- The banner of a Legendary (UI/Hud/Announcement, R001-T067), centered, this far off the bottom edge,
--- and how far its halo goes around it. Nothing else goes there; only on the smallest phone may the
--- halo, which is a glow, touch the Sprint tile.
-local BANNER = Vector2.new(440, 88)
-local BANNER_BOTTOM = 16
-local HALO = 9
 -- Where Roblox draws its thumbstick and its jump button on each touch layer, measured in Studio. The
 -- buttons of a tablet find the jump button by themselves, and only with touch as the preferred
 -- input, which a test cannot set: CaptureButton.spec covers that.
@@ -58,7 +54,7 @@ local GATE = WorldLayout.gate("Swamp")
 local TREADMILL = WorldLayout.plot(1).treadmill
 local AT_THE_TREADMILL = Vector3.new(TREADMILL.x, 3, TREADMILL.z)
 local PARKED = WorldLayout.plot(1).cart
-local BY_THE_CART = Vector3.new(PARKED.x + 6, 3, PARKED.z)
+local BY_THE_CART = Vector3.new(PARKED.x + 5, 3, PARKED.z)
 -- Where ClientHarness puts its beasts, far from every plot.
 local IN_THE_WILD = Vector3.new(3000, 3, 3000)
 local AT_THE_BARRIER = Vector3.new(0, 3, GATE.center.z + GATE.size.z / 2 + 18)
@@ -66,6 +62,8 @@ local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 local stage: ScreenGui
 local built: { ClientContext.ScreenHandle }
+-- What the place of the sentences follows.
+local trove: Packages.Trove
 
 beforeEach(function()
 	jest.resetModules()
@@ -73,6 +71,7 @@ beforeEach(function()
 	ctx = ClientHarness.boot(harness)
 	stage = Stage.mount()
 	built = {}
+	trove = Trove.new()
 end)
 
 local function unmount()
@@ -83,6 +82,7 @@ local function unmount()
 end
 
 afterEach(function()
+	trove:Destroy()
 	unmount()
 	stage:Destroy()
 	ClientHarness.destroy(harness)
@@ -209,14 +209,12 @@ local function touchControls(layer: Frame, size: Vector2): { Frame }
 	return controls
 end
 
--- The place of the banner on `layer`, as one more piece.
-local function banner(layer: Frame, size: Vector2): Frame
-	local halo = if size == SMALL_PHONE then 0 else HALO
+-- The place on `layer` of what the game says, as one more piece.
+local function speech(layer: Frame): Frame
+	local HudLayout = require(UI.Hud.HudLayout)
 	local place = Instance.new("Frame")
-	place.Name = "Banner"
-	place.AnchorPoint = Vector2.new(0.5, 1)
-	place.Position = UDim2.new(0.5, 0, 1, halo - BANNER_BOTTOM)
-	place.Size = UDim2.fromOffset(BANNER.X + 2 * halo, BANNER.Y + 2 * halo)
+	place.Name = "Speech"
+	HudLayout.followSpeech(place, layer, ctx, require(UI.Theme).Hud.Speech.Size, trove)
 	place.Parent = layer
 	task.wait()
 	return place
@@ -233,7 +231,7 @@ local function problems(layer: Frame, size: Vector2): { string }
 	for _, control in touchControls(layer, size) do
 		table.insert(pieces, control)
 	end
-	table.insert(pieces, banner(layer, size))
+	table.insert(pieces, speech(layer))
 	local min, max = layer.AbsolutePosition, layer.AbsolutePosition + layer.AbsoluteSize
 	for index, piece in pieces do
 		local from, to = piece.AbsolutePosition, piece.AbsolutePosition + piece.AbsoluteSize

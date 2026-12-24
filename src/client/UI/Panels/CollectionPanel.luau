@@ -77,9 +77,10 @@ function CollectionPanel.chanceOf(mutation: Beast.Mutation): string
 	return string.format(TEXTS.Chance, mutation, percent)
 end
 
--- The size of the cards of the tab that shows: as many as its species fit in the page.
+-- The size of the cards of the tab that shows: as many as its species fit in the rows of the page.
 local function cardSize(view: View): Vector2
-	local layout, count = view.layout, #CollectionOffers.speciesOf(view.tab)
+	local layout = view.layout
+	local count = math.ceil(#CollectionOffers.speciesOf(view.tab) / layout.Rows)
 	local share = (layout.Width - (count - 1) * layout.CardGap) / count
 	return Vector2.new(math.min(layout.Card.X, math.floor(share)), layout.Card.Y)
 end
@@ -151,8 +152,9 @@ local function place(view: View, layout: ThemeCollection.Layout)
 	view.content.Size = UDim2.fromOffset(layout.Content.X, layout.Content.Y)
 	view.body.Position = UDim2.fromOffset(layout.Page.X, layout.Page.Y)
 	view.body.Size = UDim2.new(0, layout.Width, 1, -layout.Page.Y)
-	view.row.Size = UDim2.new(1, 0, 0, layout.Card.Y)
-	view.row.Position = UDim2.new(0.5, 0, 0, layout.Card.Y / 2)
+	local tall = layout.Rows * layout.Card.Y + (layout.Rows - 1) * layout.CardGap
+	view.row.Size = UDim2.new(1, 0, 0, tall)
+	view.row.Position = UDim2.new(0.5, 0, 0, tall / 2)
 	view.rowLayout.Padding = UDim.new(0, layout.CardGap)
 	view.legend.Position = UDim2.fromOffset(0, layout.Legend)
 	view.footerHolder.Position = UDim2.fromOffset(0, layout.Footer)
@@ -195,6 +197,7 @@ local function buildPage(page: Frame): (Frame, UIListLayout, UIScale, Frame)
 	rowLayout.FillDirection = Enum.FillDirection.Horizontal
 	rowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	rowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rowLayout.Wraps = true
 	rowLayout.Parent = row
 	local scale = Instance.new("UIScale")
 	scale.Parent = row

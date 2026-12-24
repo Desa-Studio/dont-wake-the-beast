@@ -90,14 +90,6 @@ local function rows(): { [string]: GuiObject }
 	return found
 end
 
-local function count(of: { [string]: GuiObject }): number
-	local total = 0
-	for _ in of do
-		total += 1
-	end
-	return total
-end
-
 -- The part of the screen `name` that shows: its root, or the glass behind it.
 local function pieceOf(layer: Frame, name: string): GuiObject
 	local root = layer:FindFirstChild(name)
@@ -168,14 +160,6 @@ describe("TopToasts with an offer", function()
 			end
 		end
 	end, 60000)
-
-	it("shows all of them under it where there is room", function()
-		openWindow()
-		mount(BIGGER[1])
-		say(3)
-
-		expect(count(rows())).toBe(3)
-	end)
 end)
 
 -- What the toasts cover of the bars and buttons of a HUD of each of `sizes`, with each of `loads` beasts.
@@ -218,46 +202,31 @@ describe("TopToasts with cargo", function()
 		expect(coveredOn(PHONES, { 1, 2, 6 })).toBe("")
 		expect(shows(assert(stage:FindFirstChild("HintButton", true), "no hint"))).toBe(true)
 	end, 60000)
-
-	it("keeps the last message where a phone has room for one", function()
-		mount(PHONES[1])
-		say(3)
-		-- As many as end over Calm.
-		expect(count(rows())).toBe(2)
-
-		ShopSteps.carry(harness, 6)
-		task.wait()
-
-		expect(count(rows())).toBe(1)
-		expect(rows()["Message 3"]).never.toBeNil()
-	end)
 end)
 
-describe("TopToasts with the hint of the tutorial", function()
-	it("goes under it on a tablet and a PC, and back up without it", function()
+describe("TopToasts and the tutorial", function()
+	it("takes the place of its sentence, which comes back after it", function()
 		ShopSteps.pushRaw(harness, { tutorial = { step = 1, goal = "capture" } })
-		for _, size in BIGGER do
-			local layer = mount(size)
-			say(1)
-			expect(touches(pieceOf(layer, "TutorialHint"))).toBe(false)
-			local under = rows()["Message 1"].AbsolutePosition.Y
+		for _, sizes in { PHONES, BIGGER } do
+			for _, size in sizes do
+				local layer = mount(size)
+				local hint = layer:FindFirstChild("TutorialHint")
+				assert(hint and hint:IsA("GuiObject"), "expected the hint")
+				expect(hint.Visible).toBe(true)
 
-			ctx.PanelControls.open("Pen")
-			task.wait()
-			expect(rows()["Message 1"].AbsolutePosition.Y).toBeLessThan(under)
-			ctx.PanelControls.close()
+				say(1)
+				expect(hint.Visible).toBe(false)
+				unmount()
+				say(1)
+			end
 		end
-	end)
-
-	it("stays at the top of a phone, where the hint is at the bottom", function()
-		mount(PHONES[1])
+		local layer = mount(PHONES[1])
+		local hint = layer:FindFirstChild("TutorialHint")
+		assert(hint and hint:IsA("GuiObject"), "expected the hint")
 		say(1)
-		local top = rows()["Message 1"].AbsolutePosition.Y
-
-		ShopSteps.pushRaw(harness, { tutorial = { step = 1, goal = "capture" } })
-		task.wait()
-
-		expect(rows()["Message 1"].AbsolutePosition.Y).toBeCloseTo(top, 2)
+		expect(Stage.waitFor(function()
+			return hint.Visible
+		end, 5)).toBe(true)
 	end)
 end)
 
@@ -274,14 +243,14 @@ describe("TopToasts in the App", function()
 		App.init(ctx)
 		App.start()
 		local stack = guiRoot:FindFirstChild("Toasts", true)
-		local padding = stack and stack:FindFirstChildWhichIsA("UIPadding")
-		assert(padding, "expected the stack of toasts")
-		local top = padding.PaddingTop.Offset
+		local toast = stack and stack:FindFirstChild("Toast")
+		assert(toast and toast:IsA("Frame"), "expected the toast")
+		local top = toast.Position.Y.Offset
 
-		ShopSteps.pushRaw(harness, { tutorial = { step = 1, goal = "capture" } })
+		ShopSteps.carry(harness, 1)
 		task.wait()
 
-		expect(padding.PaddingTop.Offset).toBeGreaterThan(top)
+		expect(toast.Position.Y.Offset).toBeGreaterThan(top)
 		guiRoot:Destroy()
 	end)
 end)

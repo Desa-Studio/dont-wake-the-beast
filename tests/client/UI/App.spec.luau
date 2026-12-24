@@ -111,12 +111,25 @@ afterEach(function()
 	inputOwner:Destroy()
 end)
 
+local LAYER_NAMES: { [string]: string } = { edge = "Edge", hud = "Hud", panel = "Panel" }
+table.freeze(LAYER_NAMES)
+
+describe("App and the edge of the screen", function()
+	it("tints it all under the HUD, also beyond a notch", function()
+		bootClient(depsWith(guiRoot))
+		local edge = layerOf("Edge")
+		expect(edge.DisplayOrder).toBeLessThan(layerOf("Hud").DisplayOrder)
+		expect(edge.ScreenInsets).toBe(Enum.ScreenInsets.None)
+		expect(edge.ClipToDeviceSafeArea).toBe(false)
+	end)
+end)
+
 describe("App", function()
 	it("mounts every registered screen in the ScreenGui of its layer", function()
 		bootClient(depsWith(guiRoot))
 
 		for _, screen in App.screens do
-			local layer = layerOf(if screen.layer == "hud" then "Hud" else "Panel")
+			local layer = layerOf(LAYER_NAMES[screen.layer])
 			expect(layer:FindFirstChild(screen.name, true)).never.toBeNil()
 		end
 		-- Panels draw over the HUD.

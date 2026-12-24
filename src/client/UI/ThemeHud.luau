@@ -38,8 +38,7 @@ local Counter = frozen({
 -- The HUD of a layer lower than `Height`, which is a phone's. Sprint goes at the left of Roblox's jump
 -- button and Calm, with a bar of `Bar` px, up and left of it, beside Capture: each `Right` and `Bottom`
 -- px off its corner of the layer. The key of Sprint sticks `KeyDip` px into its tile, from over it. The
--- bottom center stays free for the banner of the Legendary (UI/Hud/Announcement, 440 x 88 px); the Train
--- button goes right over it, `Prompt.Left` px left of the center to clear Calm.
+-- Train and Stop button goes at the bottom center, `PromptBottom` px off the edge, under the character.
 -- Capture sits `CaptureBottom` px off the edge, over the jump button and Sprint whatever the input.
 -- The icon of the Sleep bars in two columns is `PairIcon` px, so three rows and the cage end over Calm.
 local Compact = frozen({
@@ -50,7 +49,7 @@ local Compact = frozen({
 	Bar = 18,
 	PairIcon = 30,
 	CaptureBottom = 121,
-	Prompt = frozen({ Left = 46, Bottom = 114 }),
+	PromptBottom = 12,
 	-- The tile of the cart or of a barrier, under those of the buttons.
 	Cart = Vector2.new(80, 72),
 })
@@ -72,7 +71,7 @@ local Cart = frozen({
 })
 
 -- The room of Roblox's chat window, `Clear` px from what is beside it (UI/Hud/ChatRoom). At the bottom
--- it ends before the banner of the Legendary with its halo, `BottomCenter` px wide, and under the
+-- it ends before the character and the Train button, `BottomCenter` px wide, and under the
 -- column of buttons, which ends `ButtonsBottom` px from the top, or `TilesBottom` where it folds to
 -- tiles. What is at the left edge slides out by `Slide` of the width of the layer. A chat that opens
 -- within `OpensWithin` seconds of the start, and within `Settle` of the first time the game closed it,
@@ -87,10 +86,58 @@ local Chat = frozen({
 	OpensWithin = 10,
 })
 
+-- The short sentences without a panel at the top center, one at a time, under the Sleep bars and the row
+-- of the cart: `Size` is their room, and the letters shrink to fit in it.
+local Speech = frozen({
+	Size = Vector2.new(440, 56),
+	Text = 30,
+	Stroke = 3.5,
+	Gap = 6,
+	-- On a phone, how much of the screen it may reach down, and how far off the bottom it goes else.
+	Lowest = 0.32,
+	Bottom = 14,
+	-- Those of the tutorial, in the color of its arrow.
+	Fill = ColorSequence.new(Color3.fromHex("FFFFFF"), Color3.fromHex("FF9BD6")),
+	Outline = Color3.fromHex("7A0B4C"),
+})
+
+-- The order and the red edge of the screen while a beast is about to wake up: from `Seconds` before its
+-- bar is empty. The edge takes `Depth` of each side of the screen and breathes
+-- between `Strongest` and `Faintest`, two transparencies.
+local Danger = frozen({
+	Seconds = 6,
+	Depth = Vector2.new(0.14, 0.2),
+	Color = Color3.fromHex("FF1F2D"),
+	Breathe = TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+	Leave = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	Strongest = 0.25,
+	Faintest = 0.75,
+	Fill = ColorSequence.new(Color3.fromHex("FFE3A0"), Color3.fromHex("FF5A3C")),
+	Outline = Color3.fromHex("4A0410"),
+})
+
+-- The name of the biome the player walks into, over a row of paws, as many lit as it is hard: `Name` px
+-- of letters over `Paw` px of paws, for `Seconds`.
+local Zone = frozen({
+	Width = 420,
+	Text = 46,
+	Stroke = 4.5,
+	Name = 54,
+	Paw = 30,
+	Gap = 6,
+	Lit = Color3.new(1, 1, 1),
+	Dark = Color3.fromHex("2B2F3A"),
+	Unlit = 0.35,
+	Seconds = 2.6,
+})
+
 return frozen({
 	Buttons = Buttons,
 	Counter = Counter,
 	Compact = Compact,
 	Cart = Cart,
 	Chat = Chat,
+	Speech = Speech,
+	Danger = Danger,
+	Zone = Zone,
 })

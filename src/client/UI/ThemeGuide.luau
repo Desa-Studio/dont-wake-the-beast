@@ -68,23 +68,6 @@ return frozen({
 		-- The seconds it takes to sink, there and back.
 		Dip = 0.07,
 	}),
-	-- The sentence of the tutorial: a pill with the icon of the goal as a tilted sticker. On a phone it
-	-- goes `Bottom` px off the bottom edge, between the thumbs, where the banner of a Legendary also
-	-- goes: at the top it would hide the arrow, which is at the height of the horizon.
-	Hint = frozen({
-		Size = Vector2.new(440, 56),
-		Icon = 50,
-		Tilt = -8,
-		Corner = 12,
-		Stroke = 3,
-		Padding = 8,
-		Text = 21,
-		TextStroke = 2.6,
-		Gap = 6,
-		Bottom = 24,
-		Face = ColorSequence.new(BRIGHT, DEEP),
-		Outline = DARK,
-	}),
 	-- The labels over the player's own plot: a pill of `Size` real px, `Compact` times that on a phone,
 	-- `Lift` studs over the ground, under the tip of the arrow; that of the pen goes over the arch of the
 	-- plot, which would hide it from the plaza. They show from less than `Near` studs, and that of the pen

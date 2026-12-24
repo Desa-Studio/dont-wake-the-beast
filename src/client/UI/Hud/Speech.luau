@@ -1,0 +1,92 @@
+--!strict
+-- Speech: who says something at the top center of the HUD, one at a time (spec 005). A panel, the offer of
+-- a Second Chance and a toast silence them all; after those, whoever is first in ORDER of the ones that
+-- want to speak on that layer.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Toast = require(script.Parent.Parent.Primitives.Toast)
+local HudLayout = require(script.Parent.HudLayout)
+
+type ClientContext = ClientContext.ClientContext
+
+export type Speaker = "Danger" | "Banner" | "Zone" | "Tutorial"
+
+export type Voice = {
+	-- Says whether it has something to say.
+	read want: (wants: boolean) -> (),
+	-- Whether it may say it now.
+	read may: () -> boolean,
+}
+
+-- The first one speaks over the others.
+local ORDER: { Speaker } = { "Danger", "Banner", "Zone", "Tutorial" }
+table.freeze(ORDER)
+
+-- Who wants to speak on a layer and what is called when that changes, by speaker.
+type Floor = { wants: { [string]: boolean }, looks: { [string]: () -> () } }
+
+-- Kept by the speakers of the layer, and gone with them.
+local floors: { [Instance]: Floor } = setmetatable({}, { __mode = "k" }) :: any
+
+local Speech = {}
+
+-- Whether `speaker` may say something on `layer`, whose `floor` says who else wants to.
+local function mayTalk(layer: Instance, ctx: ClientContext, speaker: Speaker, floor: Floor): boolean
+	if ctx.PanelControls.current() ~= nil or Toast.isShowing() or HudLayout.offerShows(layer) then
+		return false
+	end
+	for _, other in ORDER do
+		if other == speaker then
+			break
+		elseif floor.wants[other] then
+			return false
+		end
+	end
+	return true
+end
+
+-- Gives `speaker` its voice on `layer`, the root of the HUD, until `trove` is cleaned. `look` is called
+-- each time it may have to speak or to be silent.
+function Speech.join(
+	layer: Instance,
+	ctx: ClientContext,
+	speaker: Speaker,
+	trove: Packages.Trove,
+	look: () -> ()
+): Voice
+	local floor: Floor = floors[layer] or { wants = {}, looks = {} }
+	floors[layer] = floor
+	floor.looks[speaker] = look
+	local function want(wants: boolean)
+		if (floor.wants[speaker] == true) == wants then
+			return
+		end
+		floor.wants[speaker] = wants
+		for _, other in ORDER do
+			local tell = floor.looks[other]
+			if tell and other ~= speaker then
+				tell()
+			end
+		end
+	end
+	trove:Add(function()
+		floor.looks[speaker] = nil
+		want(false)
+	end)
+	local offer = layer:FindFirstChild(HudLayout.offer)
+	if offer and offer:IsA("GuiObject") then
+		trove:Connect(offer:GetPropertyChangedSignal("Visible"), look)
+	end
+	trove:Connect(ctx.PanelControls.Changed, look)
+	Toast.follow(trove, look)
+	return table.freeze({
+		want = want,
+		may = function(): boolean
+			return mayTalk(layer, ctx, speaker, floor)
+		end,
+	})
+end
+
+return Speech
