@@ -24,7 +24,8 @@ una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida
 3. Tras la noche la barra vuelve a bajar a su ritmo. Quien captura o entra a mitad de noche también está protegido.
 4. Un hueco vaciado antes o durante la noche tiene bestia nueva al amanecer, y ninguno se llena durante la noche.
 5. El contador se ve siempre, con carga también; rojo los últimos 15 s. No tapa las barras de sueño en 667 × 375.
-6. No se mueve a nadie de sitio. Con `Beast effects` en `Low` o menos movimiento quedan la luz y el texto.
+6. No se mueve a nadie de sitio. Con `Beast effects` en `Low` quedan la luz, el reloj y el texto; con menos movimiento se van además solo el
+   borde y las luciérnagas, que son lo que cruza la pantalla.
 
 **T2 · La `Legendary` con hora**
 1. Entre `Legendary` seguidas pasan 600, 900, 600, 900 s, siempre en un amanecer.
@@ -64,7 +65,8 @@ una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida
 - **J1-D07 · La bestia perdida es una cría** (`Small`: 0,8 de peso y de monedas). Adulta, adelantaba el primer renacimiento un 4,9 % de media; así, un
   4,3 %. Deshacerla: `STRAY_SIZE` en `Services/Beasts`.
 - **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 130, de 9 studs. En `Low` quedan solo las del cielo.
-- **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe; en los demás casos, cada paso sale al momento.
+- **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe y va antes que
+  las demás noticias. `Good morning!` cede el sitio a la `Legendary` y no vuelve: es solo un saludo.
 - **J1-D10 · Se rellenan los huecos, no se cambia el mapa entero.** Una bestia que nadie cogió sigue ahí tras la noche.
 
 ## Ficha de los efectos
