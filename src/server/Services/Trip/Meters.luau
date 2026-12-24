@@ -216,6 +216,22 @@ function Meters.keep(session: Session, floor: number?)
 	refresh(session)
 end
 
+-- Stops at `floor`, from now on, only the bar of `beastId`, unless one of `session` has a floor already.
+function Meters.keepOne(session: Session, beastId: string, floor: number)
+	local found: Bar? = nil
+	for _, bar in barsOf(session) do
+		if bar.floor then
+			return
+		elseif bar.id == beastId then
+			found = bar
+		end
+	end
+	if found then
+		found.floor = floor
+		refresh(session)
+	end
+end
+
 -- Whether any bar of `session` is below SleepMax now: something a Calm can raise.
 function Meters.belowMax(session: Session): boolean
 	return MeterViews.belowMax(barsOf(session), Meters.now())

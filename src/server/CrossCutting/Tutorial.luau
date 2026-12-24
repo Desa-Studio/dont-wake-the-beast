@@ -93,7 +93,7 @@ end
 local function protect(session: Session, beastId: string, done: number)
 	local beast = ctx.Beasts.get(beastId)
 	if beast and beast.species == TutorialRules.protectedSpecies(done) then
-		ctx.Trip.setEscapeProtection(session, true)
+		ctx.Trip.setEscapeProtection(session, beastId)
 	end
 end
 
