@@ -33,6 +33,16 @@ function Prices.idOf(key: string): (number?, boolean)
 	return if product then product.Id else nil, false
 end
 
+-- The key of the product with `id` in Roblox, or nil when it is not of this game.
+function Prices.productOf(id: number): string?
+	for key, row in ShopConfig.Products do
+		if row.Id == id and id > 0 then
+			return key
+		end
+	end
+	return nil
+end
+
 -- Marks the price of `key` as late, unless it already came or was late before.
 local function delayed(key: string, why: string)
 	if known[key] == "waiting" then

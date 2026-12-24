@@ -72,6 +72,8 @@ export type Harness = {
 	lighting: Lighting?,
 	-- The Robux price of a product or a pass, as Roblox answers it: none until a spec sets it.
 	priceOf: ((id: number, isPass: boolean) -> number?)?,
+	-- Fires as Roblox does when the prompt of a product closes: a UserId, the id and whether it was bought.
+	productClosed: Packages.Signal<number, number, boolean>,
 	-- The tag of each player in the chat, by UserId, and what the last `deps.setChatPrefix` was given.
 	chatTags: { [number]: string },
 	chatPrefix: ((userId: number, prefix: string) -> string?)?,
@@ -128,6 +130,7 @@ function ClientHarness.new(): Harness
 		ownPosition = HERE,
 		clock = FakeClock.new(1000),
 		frame = Signal.new(),
+		productClosed = Signal.new(),
 		sent = {},
 		answers = {},
 		roots = {},
@@ -227,6 +230,13 @@ local function tagsOf(harness: Harness): (userId: number) -> string?
 	end
 end
 
+-- The start of the names in the chat is what the client sets last.
+local function chatPrefixOf(harness: Harness)
+	return function(prefixOf: (userId: number, prefix: string) -> string?)
+		harness.chatPrefix = prefixOf
+	end
+end
+
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
@@ -271,10 +281,9 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		createMeshPart = harness.createMeshPart or plainPart,
 		preload = harness.preload,
 		priceOf = pricesOf(harness),
+		productClosed = harness.productClosed,
 		chatTagOf = tagsOf(harness),
-		setChatPrefix = function(prefixOf: (userId: number, prefix: string) -> string?)
-			harness.chatPrefix = prefixOf
-		end,
+		setChatPrefix = chatPrefixOf(harness),
 	}
 end
 

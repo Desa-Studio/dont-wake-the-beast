@@ -24,6 +24,10 @@ Nada. Un tramposo tampoco: pida lo que pida, no gana nada ni estropea el viaje d
   servidor cuando un cliente dispara un remoto al revés. Deshacerla: volver a crear los tres dentro de `Net.server`.
 - **X1-D02 · El ataque al azar lleva semilla fija y exige que cada acción se cumpla alguna vez.** Sin eso, un azar que solo recoge
   negativas también saldría en verde; pasó en la primera corrida. Una acción nueva que el azar no consiga hacer pasar tumba esa prueba.
+- **X1-D03 · Cada jugador dice por nuestra red que su aviso de compra de un producto se cerró** (`PromptClosed`), y el servidor ya no lo toma del
+  motor. Vale para todos los productos, no solo para `Second Chance`, y no da nada: lo pagado llega con su recibo. Si nadie lo dice, la ventana de
+  escape y la espera de la tienda acaban a su hora, como antes. Los pases siguen igual: su aviso trae el resultado final. Cambia el paso de D89 y D86 por el
+  que el servidor se entera. Deshacerla: volver a escuchar `PromptProductPurchaseFinished` en `Infra/Marketplace`.
 
 ## Evidencia
 

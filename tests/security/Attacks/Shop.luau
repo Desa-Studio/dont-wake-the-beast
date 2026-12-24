@@ -254,6 +254,8 @@ local plain: { Attack } = {
 	malformed("CalmCancel", { userId = Scene.NEIGHBOUR }),
 	malformed("SprintSet", { on = 3 }),
 	malformed("TreadmillDismount", { speed = 1e9 }),
+	malformed("PromptClosed", { key = "Vip", isPurchased = true }),
+	malformed("PromptClosed", { key = "SpeedX2", isPurchased = false, userId = Scene.NEIGHBOUR }),
 	malformed("SetSettings", {}),
 	malformed("SetSettings", { coins = 1e9 }),
 }

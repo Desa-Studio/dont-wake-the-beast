@@ -118,6 +118,17 @@ local Actions: { [string]: Action } = {
 	},
 	-- The same for a Second Chance, while the escape window is open (decision D89).
 	SecondChanceRequest = { args = {}, rate = { 3, 3 }, mutating = true },
+	-- The player says that their own prompt of a product closed, which only ends its wait: what they paid
+	-- comes as a receipt. Said twice, the second finds nothing open.
+	PromptClosed = {
+		-- Reason: Schema.enum takes plain strings; this list holds only string literals.
+		args = {
+			key = Schema.enum(Shop.ProductKeys :: { string }),
+			isPurchased = Schema.bool(),
+		},
+		rate = { 6, 2 },
+		mutating = false,
+	},
 	-- Asks for the coins of a biome whose four species were delivered, once in a lifetime (decision
 	-- D95); the server works out how many.
 	ClaimCollectionReward = {

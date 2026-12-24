@@ -97,6 +97,10 @@ export type ClientDeps = {
 	read lighting: Lighting?,
 	-- The Robux price of a product, or of a pass, for this player; it yields and may throw.
 	read priceOf: ((id: number, isPass: boolean) -> number?)?,
+	-- The prompt of a product closed on this client: whose, which id and whether Roblox says it was bought.
+	read productClosed: (
+		RBXScriptSignal<number, number, boolean> | Signal<number, number, boolean>
+	)?,
 	-- The tag the player with that UserId shows in the chat, or nil without one.
 	read chatTagOf: ((userId: number) -> string?)?,
 	-- Shows each message with the prefix `prefixOf` gives it, if any: Infra/ChatPrefix in the game.

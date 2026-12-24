@@ -67,6 +67,7 @@ local BY_ACTION: { [string]: { string } } = {
 	},
 	BuyPass = { "coming_soon", "busy", "already_owned", "not_ready" },
 	SecondChanceRequest = { "no_window", "coming_soon", "busy" },
+	PromptClosed = {},
 	ClaimCollectionReward = { "not_ready", "incomplete", "already_claimed" },
 	ClaimSpeciesReward = { "not_ready", "incomplete", "already_claimed" },
 	SetSettings = { "not_ready" },

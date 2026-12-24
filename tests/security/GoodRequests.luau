@@ -144,6 +144,13 @@ local repeatable: { [string]: Scene.Setup } = {
 		end,
 	},
 	CartPark = { saved = WITH_CART, arrange = with({}) },
+	PromptClosed = {
+		before = selling("SpeedX2"),
+		arrange = function(scene: Scene): Scene.Args
+			Scene.must(scene, "BuyProduct", { key = "SpeedX2" })
+			return { key = "SpeedX2", isPurchased = false }
+		end,
+	},
 	GiantCalm = {
 		arrange = function(scene: Scene): Scene.Args
 			GiantSteps.wake(scene.h, "Bull")
