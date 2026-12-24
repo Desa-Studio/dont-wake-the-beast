@@ -845,8 +845,8 @@ material = "crack"
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 
 [sleep_pose.Body]
-rx = -38.0
-rz = 18.0
+rx = -32.0
+rz = 6.0
 ty = -2.1
 tz = 0.3
 
@@ -860,19 +860,21 @@ tz = -0.3
 [sleep_pose.ArmL]
 rx = 75.0
 rz = -10.0
-ty = 0.55
+ty = 0.9
 
 [sleep_pose.ArmR]
 rx = 75.0
 rz = 14.0
-ty = 0.3
+ty = 0.5
 
 [sleep_pose.LegL]
-rx = 60.0
+rx = 68.0
+ty = 1.1
 
 [sleep_pose.LegR]
-rx = 60.0
+rx = 68.0
 rz = 20.0
+ty = 0.8
 
 # Where the snore bubble grows: under the nose of the mask.
 
