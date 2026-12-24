@@ -9,6 +9,15 @@ export type Detailed = {
 	read setDetail: (detail: Creature.Detail) -> (),
 }
 
+-- How hard the camera shakes and for how long, in times a bump of the way.
+export type Shake = { read Seconds: number, read Studs: number }
+
+-- What the effects show for their peers.
+export type EffectsApi = Detailed & {
+	-- Shakes the camera of the player, unless it already shakes harder.
+	read shake: (strength: Shake) -> (),
+}
+
 -- A light of the place, in the numbers of Config/Ambience, which this layer cannot require.
 export type Light = {
 	read ClockTime: number,
@@ -39,9 +48,18 @@ export type Ambience = {
 	read setLayer: (name: AmbienceLayer, look: Light?, share: number) -> (),
 }
 
+-- How a giant breathes when it does not sleep in peace (spec 007, G1): how many times as deep and as fast
+-- as asleep, and how much taller it is held on top of that, as a share of its height.
+export type Stir = { read depth: number, read pace: number, read push: number }
+
 export type Scenery = {
 	-- How much of the scenery moves from now on: nothing at its lowest (decision D98 of spec 001).
 	read setDetail: (detail: Creature.Detail) -> (),
+	-- Makes the pieces `names`, which are one giant, breathe as `stir` says from now on, or as they sleep
+	-- without it. It never jumps: another pace goes on from where the breath is.
+	read stir: (names: { string }, stir: Stir?) -> (),
+	-- How much taller than at rest the piece `name` is now, as a share; nil while it is not drawn.
+	read riseOf: (name: string) -> number?,
 }
 
 export type CartShow = {

@@ -306,6 +306,7 @@ export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
 export type AmbienceViewController = ClientModule & WorldViews.Ambience
 export type NightViewController = ClientModule & WorldViews.Detailed
+export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
@@ -314,7 +315,7 @@ export type GateViewController = ClientModule & WorldViews.Detailed
 -- Dresses each biome over what the server lays in it: its field, its rocks, its mud and its potholes.
 export type BiomeViewController = ClientModule
 
-export type EffectsController = ClientModule & WorldViews.Detailed
+export type EffectsController = ClientModule & WorldViews.EffectsApi
 export type AudioController = ClientModule & {
 	-- Whether the sound effects and the music are heard from now on (decision D98).
 	read setGroups: (sound: boolean, music: boolean) -> (),
@@ -379,6 +380,7 @@ export type ClientContext = {
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
 	read NightView: NightViewController,
+	read GiantView: GiantViewController,
 	read Moments: MomentsController,
 	read Effects: EffectsController,
 	read Audio: AudioController,

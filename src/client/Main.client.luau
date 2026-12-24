@@ -39,6 +39,7 @@ local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
 local GiantControls = require(Controllers.GiantControls)
+local GiantView = require(Controllers.GiantView)
 local GoalControls = require(Controllers.GoalControls)
 local Input = require(Controllers.Input)
 local LandmarkView = require(Controllers.LandmarkView)
@@ -97,6 +98,7 @@ local MODULES: { Lifecycle.Module } = {
 	AmbienceView,
 	SceneryView,
 	NightView,
+	GiantView,
 	Moments,
 	Effects,
 	Audio,
@@ -328,6 +330,7 @@ local expected: ClientContext.ClientContext = {
 	AmbienceView = AmbienceView,
 	SceneryView = SceneryView,
 	NightView = NightView,
+	GiantView = GiantView,
 	Moments = Moments,
 	Effects = Effects,
 	Audio = Audio,

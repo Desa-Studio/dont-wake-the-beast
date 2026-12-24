@@ -44,7 +44,6 @@ export type Harness = {
 	-- looked one up.
 	roots: { [number]: BasePart },
 	lookups: number,
-	-- What stands for the Player of each player, by UserId.
 	players: { [number]: Instance },
 	serverRoot: Folder,
 	viewRoot: Folder,
@@ -316,6 +315,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.AmbienceView),
 		require(Client.Controllers.SceneryView),
 		require(Client.Controllers.NightView),
+		require(Client.Controllers.GiantView),
 		require(Client.Controllers.Moments),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),

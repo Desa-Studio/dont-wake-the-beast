@@ -53,5 +53,8 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
   tocar `Meters`, de otra línea, y se notaría menos. Los baches siguen quitando.
 - **G1-D04 · Quien carga no ayuda.** Su botón de `Calm` sigue siendo el de su bestia: el gigante no le cambia nada.
 - **G1-D05 · Un toque basta:** se calma mientras se está quieto. Mantener el dedo 40 s cansa en un teléfono.
+- **G1-D07 · Lo cobrado se recuerda en cada servidor, no en el perfil.** Todos despiertan a la vez: quien acaba pronto y
+  salta a otro puede ayudar 5 s y cobrar otro minuto de su corral. Cerrarlo pide un campo más en el perfil, de J3; hoy da
+  menos que quedarse jugando lo que tarda el salto.
 - **G1-D06 · Los puntos de la Tortuga están en la plaza,** delante de los corrales: detrás hay callejones sin salida, y
   desde la plaza se le ve la cara.

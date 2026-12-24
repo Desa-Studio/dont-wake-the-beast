@@ -20,16 +20,28 @@ local ctx: Context.ServerContext
 -- Those who asked, and the seconds each one helped. No other module writes them.
 local helpers: { [Session]: Helper } = {}
 local seconds: { [Session]: number } = {}
+-- Goes up each time somebody begins to calm it or stops: one may take the place of another.
+local version = 0
 
 local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
 
--- Where the player of `session` is, or nil without a character that lives.
+-- Where the player of `session` is, or nil without a character that lives and that walked there.
 local function placeOf(session: Session): Vector3?
 	local character = session.player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	return if humanoid and humanoid.Health > 0 then ctx.Movement.positionOf(session) else nil
+	local isThere = humanoid ~= nil and humanoid.Health > 0 and ctx.Movement.hasWalked(session)
+	return if isThere then ctx.Movement.positionOf(session) else nil
+end
+
+-- Takes `session` out of those who calm it, or wait to.
+local function drop(session: Session)
+	local helper = helpers[session]
+	if helper then
+		helpers[session] = nil
+		version += if helper.origin then 1 else 0
+	end
 end
 
 -- Stores the context. Must not yield.
@@ -55,12 +67,13 @@ end
 
 -- The player of `session` does not calm it any more. What they helped stays.
 function Helpers.stop(session: Session)
-	helpers[session] = nil
+	drop(session)
 end
 
 -- Forgets a session that is closing.
 function Helpers.forget(session: Session)
-	helpers[session], seconds[session] = nil, nil
+	drop(session)
+	seconds[session] = nil
 end
 
 -- Forgets everybody: another giant begins, or this one ended.
@@ -90,6 +103,7 @@ local function goesOn(helper: Helper, position: Vector3, now: number): boolean
 		return flatDistance(position, origin) <= TripConfig.CalmMoveTolerance
 	elseif now - helper.movedAt >= TripConfig.CalmRestSeconds then
 		helper.origin = position
+		version += 1
 		return true
 	end
 	return now - helper.askedAt <= TripConfig.CalmSettleSeconds
@@ -104,12 +118,12 @@ function Helpers.watch(name: string, now: number)
 			or ctx.Trip.countOf(session) > 0
 			or not GiantRules.canCalm(name, position)
 		then
-			helpers[session] = nil
+			drop(session)
 			continue
 		end
 		follow(helper, position, now)
 		if not goesOn(helper, position, now) then
-			helpers[session] = nil
+			drop(session)
 		end
 	end
 end
@@ -118,6 +132,11 @@ end
 function Helpers.isCalming(session: Session): boolean
 	local helper = helpers[session]
 	return helper ~= nil and helper.origin ~= nil
+end
+
+-- A number that changes each time who calms it does.
+function Helpers.version(): number
+	return version
 end
 
 -- How many calm it now.

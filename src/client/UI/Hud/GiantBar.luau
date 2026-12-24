@@ -205,15 +205,15 @@ local function follow(ctx: ClientContext, view: View, trove: Packages.Trove, loo
 	if frame == nil then
 		return
 	end
-	local since = 0
+	local clock = ctx.deps.clock or os.clock
+	local lastLook = clock()
 	trove:Connect(frame, function(seconds: number)
 		if ctx.GiantControls.view() == nil then
 			return
 		end
 		debug.profilebegin(NAME)
-		since += seconds
-		if since >= PLACE.LookSeconds then
-			since = 0
+		if clock() - lastLook >= PLACE.LookSeconds then
+			lastLook = clock()
 			look()
 		end
 		if view.root.Visible then

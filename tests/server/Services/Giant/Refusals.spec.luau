@@ -51,6 +51,13 @@ describe("GiantCalm refused", function()
 		expect(h.ctx.Trip.metersOf(session)[1].rate).toBe(before)
 	end)
 
+	it("from a jump that no walk explains", function()
+		local player, session = PenSteps.seeded(h, FIRST, {})
+		GiantSteps.wake(h, "Bull")
+		ServerHarness.moveTo(h, player, GiantSteps.light("Bull", 1))
+		expect(GiantSteps.calm(h, session)).toEqual({ ok = false, code = "not_available" })
+	end)
+
 	it("counts who asks ten times as one", function()
 		local _, session = PenSteps.seeded(h, FIRST, {})
 		GiantSteps.wake(h, "Bull")

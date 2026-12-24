@@ -30,10 +30,12 @@ type Awakening = {
 	ending: GiantTypes.Ending?,
 	endedAt: number,
 	paid: { [Session]: number },
-	-- When the clients were last told, and with how many helpers and what goal.
+	-- When the clients were last told, with which helpers and what goal, and when the players were last
+	-- counted.
 	toldAt: number,
-	toldCount: number,
+	toldVersion: number,
 	toldGoal: number,
+	countedAt: number,
 }
 
 local SCOPE = "Giant"
@@ -99,8 +101,8 @@ end
 local function publishAll()
 	local current = awakening
 	if current then
-		current.toldAt, current.toldCount, current.toldGoal =
-			current.at, Helpers.count(), current.goal
+		current.toldAt, current.toldVersion, current.toldGoal =
+			current.at, Helpers.version(), current.goal
 	end
 	for _, session in ctx.PlayerSession.all() do
 		publish(session)
@@ -160,8 +162,9 @@ local function begin(name: string, stirsAt: number, now: number)
 		endedAt = 0,
 		paid = {},
 		toldAt = now,
-		toldCount = 0,
+		toldVersion = 0,
 		toldGoal = 0,
+		countedAt = now,
 	}
 	publishAll()
 end
@@ -218,11 +221,14 @@ local function step(current: Awakening, now: number)
 		end
 		return
 	end
-	-- Until it wakes up the goal follows the players; from then on who comes in does not raise it.
-	local goal = GiantRules.goalFor(#readySessions())
-	current.goal = if now < current.wakesAt then goal else math.min(current.goal, goal)
+	if now - current.countedAt >= Config.TellSeconds then
+		current.countedAt = now
+		-- Until it wakes up the goal follows the players; from then on who comes in does not raise it.
+		local goal = GiantRules.goalFor(#readySessions())
+		current.goal = if now < current.wakesAt then goal else math.min(current.goal, goal)
+	end
 	stepWaking(current, now)
-	local isNews = Helpers.count() ~= current.toldCount or current.goal ~= current.toldGoal
+	local isNews = Helpers.version() ~= current.toldVersion or current.goal ~= current.toldGoal
 	if current.ending == nil and isNews and now - current.toldAt >= Config.TellSeconds then
 		publishAll()
 	end
