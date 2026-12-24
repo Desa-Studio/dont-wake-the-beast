@@ -50,6 +50,14 @@ function FakePlayers.join(self: FakePlayers, userId: number): Player
 	}
 	-- Reason: a test cannot create a real Player; services read only the fields set here.
 	local player = (fields :: any) :: Player
+	-- The attributes of the player, as those of an Instance; they stay once the player left.
+	local attributes: { [string]: unknown } = {}
+	function fields.SetAttribute(_: unknown, name: string, value: unknown)
+		attributes[name] = value
+	end
+	function fields.GetAttribute(_: unknown, name: string): unknown
+		return attributes[name]
+	end
 	-- `player:Kick(message)`: the fake remembers the message and the player leaves at once. The
 	-- engine removes the player a moment later; leaving inside the call is the harsher order.
 	function fields.Kick(_: unknown, message: string?)
