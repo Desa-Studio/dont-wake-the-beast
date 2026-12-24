@@ -2,7 +2,7 @@
 -- Codes: gives what a gift code gives, once per player (spec 007, I1). The codes come from the live
 -- config through `deps.giftCodes` and stay in this server: no client, no log and no file of this
 -- repository ever has one. Owns `profile.codes`. Whoever types wrong ones waits, by UserId, so that
--- leaving and coming back does not help; a profile is open in one server at a time, so two servers
+-- leaving and coming back to the same server does not help; a profile is open in one server at a time, so two servers
 -- never pay the same code.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

@@ -11,10 +11,12 @@ local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
 local GoalTypes = require(script.Parent.Goal)
-local InviteTypes = require(script.Parent.Invite)
 local InputTypes = require(script.Parent.Input)
+local InviteTypes = require(script.Parent.Invite)
 local MapPiece = require(script.Parent.MapPiece)
 local MomentsTypes = require(script.Parent.Moments)
+local NetClientTypes = require(script.Parent.NetClient)
+local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
 local PosesTypes = require(script.Parent.Poses)
 local Progress = require(script.Parent.Progress)
@@ -23,6 +25,7 @@ local ShopTypes = require(script.Parent.Shop)
 local TreadmillModel = require(script.Parent.TreadmillModel)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
+local WonderTypes = require(script.Parent.Wonder)
 local WorldViews = require(script.Parent.WorldViews)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -131,21 +134,8 @@ export type ClientModule = {
 	read start: () -> (),
 }
 
-export type NetClientController = ClientModule & {
-	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
-	-- The same under an `opId` of the caller, who may repeat it; also returns whether the server answered.
-	read send: (
-		name: string,
-		args: Context.ActionArgs?,
-		opId: string
-	) -> (Context.ActionResult, boolean),
-	-- Fires with each notice the server sent about the local player's trip, once checked.
-	read Noticed: Signal<TripTypes.Notice>,
-	-- Fires with each notice about something the player bought, once checked.
-	read PurchaseNoticed: Signal<ShopTypes.PurchaseNotice>,
-	-- Fires with each notice that a friend counted, once checked.
-	read InviteNoticed: Signal<InviteTypes.InviteNotice>,
-}
+-- The client's end of the network: its functions are in Types/NetClient.
+export type NetClientController = ClientModule & NetClientTypes.NetClientApi
 
 -- The player's own state as the server last sent it. It has no way to write: the interface reads
 -- it and sends intents to a controller. `get` and `changed` throw on a key outside Infra/StateKeys.
@@ -167,8 +157,12 @@ export type InputController = ClientModule & InputTypes.InputApi
 export type NearBeast = {
 	read id: string,
 	read species: string,
+	-- The mutation the server shows on it, or nil without one.
+	read mutation: string?,
 	-- The size the server shows on it, or nil when it is a normal one.
 	read size: string?,
+	-- The biome it wandered into, for a stray (spec 007).
+	read stray: string?,
 	read position: Vector3,
 	read body: BasePart,
 	-- How far over the middle of its body its drawing reaches, at its size.
@@ -217,6 +211,10 @@ export type BeastViewController = ClientModule & {
 	read setDetail: (detail: Creature.Detail) -> (),
 	-- The drawing of a beast that lies in the world, or nil while it has none.
 	read drawingOf: (model: Model) -> Model?,
+	-- The box of what shows of a drawing as it is now.
+	read boxOf: (drawing: Model) -> Box,
+	-- How many times its size the beast of `model` was drawn asleep when somebody took it, told once.
+	read takeColossus: (model: Model) -> number,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
 	read catchable: () -> { [Model]: BasePart },
 	-- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.
@@ -277,9 +275,14 @@ export type SettingsControlsController = ClientModule & SettingsTypes.SettingsCo
 -- What the player is asked to do once the tutorial is over (spec 006): its functions are in Types/Goal.
 export type GoalControlsController = ClientModule & GoalTypes.GoalControlsApi
 
+-- The rare beasts that sleep somewhere and the star about to fall on one: in Types/Wonder.
+export type WonderControlsController = ClientModule & WonderTypes.WonderControlsApi
+
+-- What time of the night it is (spec 007, J1): its functions are in Types/Night.
+export type NightControlsController = ClientModule & NightTypes.NightControlsApi
+
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
 -- moment out by itself.
-export type GiftControlsController = ClientModule & InviteTypes.GiftControlsApi
 export type MomentsController = ClientModule & MomentsTypes.MomentsApi
 
 -- Which panel is open: at most one at a time.
@@ -292,7 +295,7 @@ export type PanelControlsController = ClientModule & {
 }
 
 -- Draws the beasts and the coins of the pens near the camera.
-export type PenViewController = ClientModule & WorldViews.Detailed
+export type PenViewController = ClientModule & WorldViews.Pens
 
 -- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
@@ -303,6 +306,7 @@ export type CartViewController = ClientModule & WorldViews.CartShow
 export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
 export type AmbienceViewController = ClientModule & WorldViews.Ambience
+export type NightViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
@@ -311,7 +315,10 @@ export type GateViewController = ClientModule & WorldViews.Detailed
 -- Dresses each biome over what the server lays in it: its field, its rocks, its mud and its potholes.
 export type BiomeViewController = ClientModule
 
-export type EffectsController = ClientModule & WorldViews.Detailed
+export type EffectsController = ClientModule & WorldViews.Detailed & {
+	-- A burst of the color of a mutation at `at`, the bigger the rarer: for a capture or a first delivery.
+	read burst: (mutation: string, at: CFrame) -> (),
+}
 export type AudioController = ClientModule & {
 	-- Whether the sound effects and the music are heard from now on (decision D98).
 	read setGroups: (sound: boolean, music: boolean) -> (),
@@ -359,6 +366,8 @@ export type ClientContext = {
 	read CollectionControls: CollectionControlsController,
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
+	read WonderControls: WonderControlsController,
+	read NightControls: NightControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read TreadmillView: TreadmillViewController,
@@ -373,8 +382,9 @@ export type ClientContext = {
 	read LandmarkView: LandmarkViewController,
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
+	read NightView: NightViewController,
 	read Moments: MomentsController,
-	read GiftControls: GiftControlsController,
+	read GiftControls: ClientModule & InviteTypes.GiftControlsApi,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read ChatTags: ChatTagsController,

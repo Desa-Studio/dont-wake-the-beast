@@ -28,7 +28,7 @@ export type Particles = {
 }
 
 -- What a burst moves besides its particles: Controllers/Effects/Figures has one of each.
-export type FigureName = "Coins" | "Ring" | "Column" | "Bubble"
+export type FigureName = "Coins" | "Ring" | "Column" | "Bubble" | "Wave"
 
 export type BurstLook = {
 	read Seconds: number,
@@ -39,6 +39,9 @@ export type BurstLook = {
 	read Area: Vector3,
 	read Particles: { Particles },
 	read Figure: FigureName?,
+	-- Of a Wave: how far it runs over the ground and its color.
+	read WaveStuds: number?,
+	read WaveColor: Color3?,
 	-- Whether its figure shows in `Low`, where no particle does.
 	read ShowsInLow: boolean,
 }
@@ -169,6 +172,65 @@ local CLOUD: Particles = table.freeze({
 	LightInfluence = 0.3,
 })
 
+-- What jumps out of a mutated beast: its glints in `color`, `size` studs at most.
+local function glints(color: Color3, count: number, speed: number, size: number): Particles
+	return table.freeze({
+		Texture = SPARKLE,
+		Burst = count,
+		Rate = 0,
+		Color = ColorSequence.new(WHITE, color),
+		Lifetime = NumberRange.new(0.5, 0.95),
+		Size = sequence(0, size, size * 0.7, 0),
+		Speed = NumberRange.new(speed * 0.5, speed),
+		Spread = 180,
+		Acceleration = Vector3.new(0, -12, 0),
+		Drag = 2.5,
+		Spin = NumberRange.new(-220, 220),
+		LightEmission = 1,
+		LightInfluence = 0,
+	})
+end
+
+-- The dark smoke round what is violet.
+local INK: Particles = table.freeze({
+	Texture = SMOKE,
+	Burst = 12,
+	Rate = 0,
+	Color = ColorSequence.new(Color3.fromRGB(62, 14, 120), Color3.fromRGB(20, 4, 48)),
+	Lifetime = NumberRange.new(0.5, 0.9),
+	Size = sequence(1.5, 5, 6.5),
+	Transparency = sequence(0.15, 0.4, 1),
+	Speed = NumberRange.new(8, 16),
+	Spread = 180,
+	Drag = 4,
+	Spin = NumberRange.new(-80, 80),
+	LightEmission = 0,
+	LightInfluence = 0,
+})
+
+-- The burst of a mutation: the rarer, the bigger and the longer.
+local function mutation(
+	color: Color3,
+	seconds: number,
+	studs: number,
+	particles: { Particles }
+): BurstLook
+	return table.freeze({
+		Seconds = seconds,
+		EmitSeconds = 0.1,
+		GapSeconds = 0,
+		Area = Vector3.new(4, 2, 4),
+		Particles = table.freeze(particles),
+		Figure = "Wave" :: FigureName,
+		WaveStuds = studs,
+		WaveColor = color,
+		ShowsInLow = true,
+	})
+end
+
+local ICE = Color3.fromRGB(110, 220, 255)
+local VIOLET = Color3.fromRGB(168, 84, 255)
+
 local NONE: { Particles } = {}
 table.freeze(NONE)
 
@@ -242,6 +304,12 @@ local BURSTS: { [string]: BurstLook } = {
 		Particles = table.freeze({ stars(6, 20, 0.5, 1.8) }),
 		ShowsInLow = false,
 	}),
+	-- Somebody gets a mutated beast, or a star makes one (spec 007, J4).
+	GoldenBurst = mutation(GOLD, 1, 12, { glints(GOLD, 18, 30, 2.4) }),
+	CrystalBurst = mutation(ICE, 1.2, 20, { glints(ICE, 28, 42, 3) }),
+	ShadowBurst = mutation(VIOLET, 1.4, 30, { INK, glints(VIOLET, 36, 54, 3.4) }),
+	-- The star itself, over which goes the burst of what it made.
+	StarFall = mutation(GOLD, 1.3, 46, { glints(STAR, 40, 80, 5) }),
 }
 table.freeze(BURSTS)
 

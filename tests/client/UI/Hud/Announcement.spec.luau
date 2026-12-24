@@ -6,7 +6,9 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
 local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -90,6 +92,20 @@ local function hides(root: GuiObject): boolean
 	return Stage.waitFor(function()
 		return not root.Visible
 	end)
+end
+
+-- The first night after the start that is `kind`.
+local function nightOf(kind: NightRules.Kind): (number, number)
+	local index = 4
+	while NightRules.kindOf(index) ~= kind do
+		index += 1
+	end
+	return NightRules.spanOf(index)
+end
+-- Brings the clock to just before `at` and then to it.
+local function goTo(at: number)
+	ClientHarness.advance(harness, at - 0.1 - harness.clock:now())
+	ClientHarness.advance(harness, 0.1)
 end
 
 describe("Announcement", function()
@@ -181,6 +197,82 @@ describe("Announcement of what is no news", function()
 		expect(Stage.waitFor(function()
 			return root.Visible and scale.Scale == 1
 		end)).toBe(true)
+	end)
+end)
+
+describe("Announcement of the story of the Legendary", function()
+	local function story(step: string, biome: string?)
+		local told = { number = 1, stage = step, species = "volcano_legendary", who = "Alex" }
+		-- Reason: the biome is only there when it got away in one.
+		local values = told :: any
+		values.biome = biome
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = { legendaryStory = values }, cleared = {} })
+	end
+
+	it("tells who caught it, where it got away and who got it home", function()
+		local root = build()
+		join()
+		tell(DAWNMANE)
+		tell(nil)
+		story("caught")
+		expect(shown(root)).toBe("Alex caught the Eruption King!")
+		story("escaped", "Volcano")
+		expect(shown(root)).toBe("It got away in Volcano! Catch it!")
+		story("escaped")
+		expect(shown(root)).toBe("It got away by the plaza! Catch it!")
+		story("home")
+		expect(shown(root)).toBe("Alex got it home!")
+	end)
+
+	it("keeps the news of who caught it when the state clears the Legendary after it", function()
+		local root = build()
+		join()
+		tell(DAWNMANE)
+		story("caught")
+		tell(nil)
+		expect(shown(root)).toBe("Alex caught the Eruption King!")
+	end)
+end)
+
+describe("Announcement of the night", function()
+	it("tells that beasts won't wake up, and at dawn that there are new ones", function()
+		local root = build()
+		join()
+		local startsAt, endsAt = nightOf("Normal")
+		goTo(startsAt)
+		expect(shown(root)).toBe("Deep Sleep! Beasts won't wake up for 20s!")
+		ClientHarness.advance(harness, NightConfig.NewsSeconds + 0.1)
+		expect(hides(root)).toBe(true)
+		goTo(endsAt)
+		expect(shown(root)).toBe("Good morning! New beasts are out!")
+	end)
+
+	it("tells a Golden Moon and a Long Nap as they fall", function()
+		local root = build()
+		join()
+		goTo((nightOf("Golden")))
+		expect(shown(root)).toBe("GOLDEN MOON! More mutated beasts!")
+	end)
+
+	it("tells how long a Long Nap is", function()
+		local root = build()
+		join()
+		goTo((nightOf("Long")))
+		expect(shown(root)).toBe("LONG NAP! 40s of deep sleep!")
+	end)
+
+	it("lets the Legendary of a dawn go first, and then tells of the stray", function()
+		local root = build()
+		join()
+		local _, endsAt = nightOf("Normal")
+		goTo(endsAt)
+		tell(DAWNMANE)
+		expect(shown(root)).toBe("A Legendary Dawnmane appeared in Meadow!")
+		ClientHarness.advance(harness, SECONDS + 0.1)
+		expect(shown(root)).toBe("A Swamp beast wandered into Meadow!")
+		ClientHarness.advance(harness, NightConfig.NewsSeconds + 0.1)
+		expect(hides(root)).toBe(true)
 	end)
 end)
 

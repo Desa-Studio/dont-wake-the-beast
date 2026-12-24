@@ -4,19 +4,23 @@
 local Collection = require(script.Collection)
 local Goals = require(script.Goals)
 local Hud = require(script.Hud)
+local Night = require(script.Night)
 local Panels = require(script.Panels)
 local Refusals = require(script.Refusals)
 local Rewards = require(script.Rewards)
 local Settings = require(script.Settings)
 local Sizes = require(script.Sizes)
+local Wonders = require(script.Wonders)
 
 return table.freeze({
 	Collection = Collection,
 	Goals = Goals,
 	Hud = Hud,
+	Night = Night,
 	Panels = Panels,
 	Refusals = Refusals,
 	Rewards = Rewards,
 	Settings = Settings,
 	Sizes = Sizes,
+	Wonders = Wonders,
 })

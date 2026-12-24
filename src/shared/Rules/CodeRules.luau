@@ -56,10 +56,35 @@ local function readEntry(raw: any): (CodeEntry?, string?)
 	return { share = share, chances = chances, startsAt = startsAt, endsAt = raw.endsAt }, nil
 end
 
+-- The most that the codes of `book` pay together with `entry` at any one moment of it from `now` on. It can
+-- only go up where one of them starts, so those are the moments to look at.
+local function mostTogether(book: Book, entry: CodeEntry, now: number): number
+	local from = math.max(entry.startsAt, now)
+	local starts = { from }
+	for _, other in book do
+		if other.startsAt > from then
+			table.insert(starts, other.startsAt)
+		end
+	end
+	local most = 0
+	for _, at in starts do
+		if at < entry.endsAt then
+			local share = entry.share
+			for _, other in book do
+				if other.startsAt <= at and at < other.endsAt then
+					share += other.share
+				end
+			end
+			most = math.max(most, share)
+		end
+	end
+	return most
+end
+
 -- The codes of `raw`, what the live config holds under the key of the codes, at `now`, and one line for
 -- each entry that was left out. The lines name an entry by its place in the alphabet, never by its code:
--- they go to the console. Codes that together pay more than MaxShare before they end are left out from
--- the last one in the alphabet, so that a slip there never breaks the pace of the game.
+-- they go to the console. Codes that at some moment pay more than MaxShare together are left out from the
+-- last one in the alphabet, so that a slip there never breaks the pace of the game.
 -- Reason: `raw` is whatever was written there.
 function CodeRules.read(raw: unknown, now: number): (Book, { string })
 	local book: Book, problems: { string } = {}, {}
@@ -73,11 +98,10 @@ function CodeRules.read(raw: unknown, now: number): (Book, { string })
 		table.insert(names, tostring(name))
 	end
 	table.sort(names)
-	local count, share = 0, 0
+	local count = 0
 	for index, name in names do
 		local code = CodeRules.normalize(name)
 		local entry, problem = readEntry((raw :: { [any]: any })[name])
-		local pays = if entry and entry.endsAt > now then entry.share else 0
 		if code == nil then
 			local limits = `{Config.MinLength} to {Config.MaxLength}`
 			problem = `the code is not {limits} letters and digits`
@@ -85,13 +109,12 @@ function CodeRules.read(raw: unknown, now: number): (Book, { string })
 			problem = "the code is there twice"
 		elseif count >= Config.MaxCodes then
 			problem = `there are more than {Config.MaxCodes}`
-		elseif share + pays > Config.MaxShare then
+		elseif entry and mostTogether(book, entry, now) > Config.MaxShare then
 			problem = `the codes pay more than {Config.MaxShare} hundredths together`
 		end
 		if code and entry and problem == nil then
 			book[code] = entry
 			count += 1
-			share += pays
 		else
 			table.insert(problems, `gift code {index} of {#names} left out: {problem}`)
 		end

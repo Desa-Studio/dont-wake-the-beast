@@ -34,7 +34,8 @@ Por eso el panel de códigos no nombra ninguna red social ni promete que los có
 1. Ningún código está en el repositorio, en el cliente ni en la consola: viven en la configuración en vivo, solo del servidor.
 2. Un código vale una vez por jugador, también con dos peticiones a la vez y desde dos servidores.
 3. Uno caducado, uno que aún no empieza o uno desconocido no dan nada. No se distingue «no existe» de «aún no empieza».
-4. A lo bruto: cinco fallos y hay que esperar, también saliendo y volviendo a entrar.
+4. A lo bruto: cinco fallos y hay que esperar un minuto, también saliendo y volviendo a entrar en ese servidor. La cuenta es de
+   cada servidor: cambiar de servidor da otros cinco, y entrar cuesta más que esperar (I1-D09).
 5. Un error al escribir la configuración no rompe el servidor ni el balance: lo que no cuadra se ignora y se avisa.
 6. Con todos los códigos a la vez, ningún renacimiento se adelanta más de un 5 %.
 
@@ -67,3 +68,8 @@ Por eso el panel de códigos no nombra ninguna red social ni promete que los có
 - **I1-D07 · La invitación de media partida es una tarjeta, no la ventana de Roblox.** La ventana solo se abre si el jugador
   pulsa: abrirla sola tapa el juego y las normas piden que decida él.
 - **I1-D08 · Los códigos se abren desde `More`** y con la tecla `8` en ordenador. El panel no nombra redes sociales.
+- **I1-D09 · Los fallos se cuentan en cada servidor.** Guardarlos en el perfil o en `MemoryStore` añade una espera y un campo para
+  proteger algo que se anuncia en público y vale como mucho dos `Second Chances`. A cambio, `docs/codigos.md` pide códigos que no
+  sean una palabra corriente. Deshacerla: `guesses` en `Services/Codes`.
+- **I1-D10 · El tope de los códigos cuenta los que valen a la vez.** Uno que empieza cuando otro acaba no se estorba con él, así
+  se pueden dejar escritos los de varias semanas.

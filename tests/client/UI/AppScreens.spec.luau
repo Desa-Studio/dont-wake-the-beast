@@ -134,6 +134,7 @@ describe("App.screens of the shop and the tutorial", function()
 			"SecondChanceButton",
 			"DangerEdge",
 			"DangerOrder",
+			"WonderNotice",
 			"ZoneName",
 			"TutorialHint",
 			"GoalLine",

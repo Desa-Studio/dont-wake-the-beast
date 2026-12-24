@@ -91,8 +91,11 @@ describe("Who asks for a code more than once", function()
 	it("gets it once from many requests in the same frame", function()
 		local _, session = PenSteps.seeded(h, ATTACKER, {})
 		local answers = {}
-		for _ = 1, 3 do
-			table.insert(answers, redeem(session, "FAKEONE"))
+		-- Each one on its own thread: if the answer ever waited halfway, the others would get in.
+		for index = 1, 3 do
+			task.spawn(function()
+				answers[index] = redeem(session, "FAKEONE")
+			end)
 		end
 		expect(answers).toEqual({ "ok", "already_redeemed", "already_redeemed" })
 		expect(assert(session.profile).secondChances).toBe(1)

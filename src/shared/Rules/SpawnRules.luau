@@ -37,7 +37,7 @@ local BIOME_SALT: { [string]: number } =
 	{ Meadow = 0, Swamp = 1000, Canyon = 2000, Frost = 3000, Volcano = 4000 }
 table.freeze(BIOME_SALT)
 local KIND_SALT: { [string]: number } =
-	{ spawns = 0, mud = 101, rocks = 202, patrols = 303, sizes = 404 }
+	{ spawns = 0, mud = 101, rocks = 202, patrols = 303, sizes = 404, strays = 505 }
 table.freeze(KIND_SALT)
 
 local SpawnRules = {}
@@ -55,7 +55,7 @@ local function pointAt(strip: WorldLayout.Biome, along: number, x: number): Poin
 	return { x = x, z = -(strip.start + along * strip.length) }
 end
 
--- Returns a generator for the things of `kind` (spawns, mud, rocks, patrols or sizes) in `biome`,
+-- Returns a generator for the things of `kind` (spawns, mud, rocks, patrols, sizes or strays) in `biome`,
 -- seeded with `seed` plus the salts of both. Throws for a biome or a kind without a salt.
 function SpawnRules.rngFor(seed: number, biome: string, kind: string): Random
 	local biomeSalt, kindSalt = BIOME_SALT[biome], KIND_SALT[kind]
@@ -242,12 +242,12 @@ end
 
 -- Returns the mutation a beast is born with for `roll`, a number from 0 to 1: the rarest first,
 -- each one below the sum of its Chance and those of the rarer ones (decision D67), or nil above
--- them all.
-function SpawnRules.mutationFor(roll: number): Beast.Mutation?
+-- them all. Every Chance counts `factor` times: 1, but after a Golden Moon (NightRules.mutationFactor).
+function SpawnRules.mutationFor(roll: number, factor: number?): Beast.Mutation?
 	local below = 0
 	for index = #Beast.Mutations, 1, -1 do
 		local mutation = Beast.Mutations[index]
-		below += Mutations[mutation].Chance
+		below += Mutations[mutation].Chance * (factor or 1)
 		if roll < below then
 			return mutation
 		end
@@ -255,9 +255,10 @@ function SpawnRules.mutationFor(roll: number): Beast.Mutation?
 	return nil
 end
 
--- Rolls the mutation of a beast that is born now, with the server's generator `rng`.
-function SpawnRules.rollMutation(rng: Random): Beast.Mutation?
-	return SpawnRules.mutationFor(rng:NextNumber())
+-- Rolls the mutation of a beast that is born now, with the server's generator `rng` and `factor` times
+-- the chance of each one.
+function SpawnRules.rollMutation(rng: Random, factor: number?): Beast.Mutation?
+	return SpawnRules.mutationFor(rng:NextNumber(), factor)
 end
 
 -- Returns how deep in the world the middle of each row of potholes of `biome` is, from the plaza.

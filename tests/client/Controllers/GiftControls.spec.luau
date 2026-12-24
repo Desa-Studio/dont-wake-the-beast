@@ -164,16 +164,50 @@ describe("GiftControls and when not to offer", function()
 		expect(ctx.GiftControls.isOffering()).toBe(false)
 	end)
 
-	it("never comes in the tutorial, over a panel or to who may not invite", function()
+	it("never comes over a panel", function()
 		boot()
 		ctx.PanelControls.open("Shop")
 		goodThing(1)
 		pass(Config.WaitSeconds + 3)
 		expect(ctx.GiftControls.isOffering()).toBe(false)
+		ctx.PanelControls.close()
+		pass(1)
+		expect(ctx.GiftControls.isOffering()).toBe(true)
+	end)
+end)
 
-		ClientHarness.destroy(harness)
-		jest.resetModules()
-		harness = ClientHarness.new()
+describe("GiftControls and who is busy", function()
+	it("never comes in the tutorial, which has no goal yet", function()
+		boot()
+		push({}, { "goals" })
+		goodThing(1)
+		pass(Config.WaitSeconds + 3)
+		expect(ctx.GiftControls.isOffering()).toBe(false)
+		push({ goals = 1 })
+		pass(1)
+		expect(ctx.GiftControls.isOffering()).toBe(true)
+	end)
+
+	it("never comes on the treadmill nor over the offer of a Second Chance", function()
+		boot()
+		local at = harness.clock:now()
+		local busy: { { [string]: unknown } } = {
+			{ training = { speed = 1, at = at, rate = 1, boostedUntil = 0 } },
+			{ escape = { openedAt = at, endsAt = at + 1000, requested = false } },
+		}
+		goodThing(1)
+		for _, state in busy do
+			local key = assert(next(state))
+			push(state)
+			pass(Config.WaitSeconds + 3)
+			expect({ key, ctx.GiftControls.isOffering() }).toEqual({ key, false })
+			push({}, { key })
+		end
+		pass(1)
+		expect(ctx.GiftControls.isOffering()).toBe(true)
+	end)
+
+	it("never comes to who may not invite", function()
 		harness.invites.canInvite = function()
 			return false
 		end

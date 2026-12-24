@@ -1,0 +1,186 @@
+--!strict
+-- NightClock: how long the next night takes to come, always in sight, with a beast in the arms too (spec
+-- 007, J1). In the last minute it says what comes, a mystery or a Legendary; in the last seconds its moon
+-- turns red and beats; at night it counts down to the dawn. It takes no press.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Config = require(ReplicatedStorage.Shared.Config.Night)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Icon = require(script.Parent.Parent.Primitives.Icon)
+local Label = require(script.Parent.Parent.Primitives.Label)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+local ChatRoom = require(script.Parent.ChatRoom)
+local HudLayout = require(script.Parent.HudLayout)
+local Moon = require(script.Parent.Moon)
+
+type ClientContext = ClientContext.ClientContext
+
+local NAME = "NightClock"
+local PLACE = Theme.Night.Clock
+local MOON = Theme.Night.Moon.Size
+local TEXTS = Copy.Night
+
+-- What the clock reads: the seconds left, what they are to, if it says so, and its colours.
+type Reading = {
+	read seconds: number,
+	read caption: string?,
+	read fill: ColorSequence,
+	read isAlarm: boolean,
+	read isLegendary: boolean,
+}
+
+type View = {
+	read root: Frame,
+	read moon: Moon.Handle,
+	read medal: Frame,
+	read time: Label.Handle,
+	read caption: Label.Handle,
+}
+
+local NightClock = {}
+
+-- What the clock says at `moment`. The Legendary goes before anything else in its last minute, which goes
+-- over the night that brings it.
+local function readingOf(ctx: ClientContext, moment: NightTypes.Moment): Reading
+	local controls = ctx.NightControls
+	local toLegendary = controls.toLegendary()
+	local isAlarm = moment.phase == "Warning"
+	if toLegendary <= Config.AnnounceSeconds then
+		return {
+			seconds = toLegendary,
+			caption = TEXTS.Legendary,
+			fill = PLACE.Legendary,
+			isAlarm = isAlarm,
+			isLegendary = true,
+		}
+	end
+	local isNight = moment.phase == "Falling" or moment.phase == "Deep"
+	local toNight = controls.toNight()
+	local caption = if isNight
+		then TEXTS.Asleep
+		elseif toNight <= Config.AnnounceSeconds then TEXTS.Mystery
+		else nil
+	return {
+		seconds = if isNight then controls.toDawn() else toNight,
+		caption = caption,
+		fill = if isAlarm then PLACE.Alarm else PLACE.Time,
+		isAlarm = isAlarm,
+		isLegendary = false,
+	}
+end
+
+-- `seconds` as a clock does: "1:24".
+local function clockOf(seconds: number): string
+	local whole = math.floor(seconds)
+	return string.format("%d:%02d", whole // 60, whole % 60)
+end
+
+local function buildShade(root: Frame): (Frame, UIGradient)
+	local shade = Layers.frame("Shade", root)
+	shade.BackgroundTransparency = 0
+	shade.BackgroundColor3 = Theme.Colors.StrokeDark
+	Layers.corner(shade, Theme.Hud.Counter.ShadeCorner)
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = Theme.Hud.Counter.Shade
+	fade.Parent = shade
+	return shade, fade
+end
+
+local function build(parent: Instance, trove: Packages.Trove): View
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	local shade, fade = buildShade(root)
+	local moon = Moon.new(root, trove)
+	local medal = Icon.new(moon.instance, { name = "Legendary", size = PLACE.Medal })
+	Layers.own(trove, medal)
+	medal.instance.AnchorPoint = Vector2.new(0.5, 0.5)
+	medal.instance.Position = UDim2.fromScale(0.95, 0.9)
+	medal.instance.ZIndex = Layers.Z.Sticker + 1
+	local time = Label.new(root, { text = "", size = "body", fill = PLACE.Time })
+	local caption = Label.new(root, { text = "", size = "small" })
+	Layers.own(trove, time)
+	Layers.own(trove, caption)
+	time.instance.Name, caption.instance.Name = "Time", "Caption"
+	local left = MOON + PLACE.Gap
+	for _, label in { time, caption } do
+		label.instance.Size = UDim2.new(1, -left, 0, label.instance.Size.Y.Offset)
+	end
+	local timeTall = time.instance.Size.Y.Offset
+	HudLayout.follow(parent, trove, function(compact: boolean)
+		HudLayout.placeCounter(root, parent, PLACE.Above)
+		if not compact then
+			root.Position = UDim2.fromOffset(PLACE.Left, PLACE.Top)
+		end
+		root.Size = UDim2.fromOffset(PLACE.Size.X, PLACE.Size.Y)
+		shade.Size = UDim2.fromScale(1, 1)
+		fade.Rotation = if compact then 180 else 0
+		moon.instance.Position =
+			UDim2.new(if compact then 1 else 0, if compact then -MOON / 2 else MOON / 2, 0.5, 0)
+		local x = if compact then 0 else left
+		time.instance.Position = UDim2.fromOffset(x, 2)
+		caption.instance.Position = UDim2.fromOffset(x, timeTall)
+		time.setAlign(if compact then "right" else "left")
+		caption.setAlign(if compact then "right" else "left")
+	end)
+	return {
+		root = root,
+		moon = moon,
+		medal = medal.instance,
+		time = time,
+		caption = caption,
+	}
+end
+
+-- Writes `reading` on the clock, whose moon is golden while a Golden Moon still counts. Alone, the time goes at the middle of its height.
+local function write(view: View, reading: Reading, isGolden: boolean)
+	view.time.setLive(clockOf(reading.seconds))
+	view.time.setFill(reading.fill)
+	view.caption.instance.Visible = reading.caption ~= nil
+	if reading.caption then
+		view.caption.setText(reading.caption)
+		view.caption.setFill(reading.fill)
+	end
+	local time = view.time.instance
+	local top = if reading.caption then 2 else (PLACE.Size.Y - time.Size.Y.Offset) / 2
+	time.Position = UDim2.fromOffset(time.Position.X.Offset, top)
+	view.moon.setAlarm(reading.isAlarm)
+	view.moon.setFace(if reading.isAlarm then "Alarm" elseif isGolden then "Gold" else "Moon")
+	view.medal.Visible = reading.isLegendary
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function NightClock.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local view = build(parent, trove)
+	local function look()
+		local controls = ctx.NightControls
+		write(view, readingOf(ctx, controls.moment()), controls.isGolden())
+	end
+	look()
+	trove:Connect(ctx.NightControls.PhaseChanged, look)
+	local frame, clock = ctx.deps.frame, ctx.deps.clock or os.clock
+	if frame then
+		local lastLook = clock()
+		trove:Connect(frame, function()
+			debug.profilebegin(NAME)
+			if clock() - lastLook >= PLACE.LookSeconds then
+				lastLook = clock()
+				look()
+			end
+			debug.profileend()
+		end)
+	end
+	ChatRoom.keepAside(view.root, parent, trove)
+	return table.freeze({
+		instance = view.root,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return NightClock

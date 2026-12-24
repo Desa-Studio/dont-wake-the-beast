@@ -7,6 +7,7 @@ local CartLooks = require(script.Parent.CartLooks)
 local Carts = require(script.Parent.Carts)
 local Beasts = require(script.Parent.Beasts)
 local Legendary = require(script.Parent.Legendary)
+local Night = require(script.Parent.Night)
 local Rebirth = require(script.Parent.Rebirth)
 local Trip = require(script.Parent.Trip)
 local ValidateProgress = require(script.Parent.ValidateProgress)
@@ -249,23 +250,20 @@ function ValidateWorld.carts(
 	return problems
 end
 
--- Returns the problems of the Legendary: SpawnEverySeconds { a, b } with 0 < a <= b, a band of
+-- Returns the problems of the Legendary: a band of
 -- 0 <= From < To <= 1, AnnounceSeconds above 0, and each species of rarity Legendary, of a biome
 -- of Types/Biome.Names, at most one per biome.
 function ValidateWorld.legendary(config: Legendary.LegendaryConfig): { string }
 	-- Reason: a broken Config breaks the type too; this is where that gets checked.
 	local raw = config :: any
 	local problems = {}
-	local every = if type(raw.SpawnEverySeconds) == "table" then raw.SpawnEverySeconds else {}
-	local a, b = every[1], every[2]
-	if not (#every == 2 and isPositive(a) and isPositive(b) and a <= b) then
-		table.insert(problems, "legendary: SpawnEverySeconds must be { a, b } with 0 < a <= b")
-	end
 	if not isShare(raw.From, raw.To) then
 		table.insert(problems, "legendary: needs 0 <= From < To <= 1")
 	end
-	if not isPositive(raw.AnnounceSeconds) then
-		table.insert(problems, "legendary: AnnounceSeconds is missing or not a positive number")
+	for _, field in { "AnnounceSeconds", "StorySeconds", "LooseSeconds" } do
+		if not isPositive(raw[field]) then
+			table.insert(problems, `legendary: {field} is missing or not a positive number`)
+		end
 	end
 	local taken: { [string]: string } = {}
 	for _, species in if type(raw.Species) == "table" then raw.Species else {} do
@@ -279,6 +277,41 @@ function ValidateWorld.legendary(config: Legendary.LegendaryConfig): { string }
 			table.insert(problems, `legendary {id}: {biome} already has {taken[biome]}`)
 		end
 		taken[tostring(biome)] = id
+	end
+	return problems
+end
+
+-- Returns the problems of the night: a Long Nap with its warning and its dawn fits between two, the edge
+-- of the dark gets to the end of the map, the chances are shares that leave room for a normal night and
+-- LegendaryEvery is two whole numbers of nights.
+function ValidateWorld.night(config: Night.NightConfig): { string }
+	-- Reason: a broken Config breaks the type too; this is where that gets checked.
+	local raw = config :: any
+	local problems = {}
+	if raw.WarnSeconds + raw.LongSeconds + raw.DawnSeconds >= raw.EverySeconds then
+		table.insert(problems, "night: EverySeconds must hold a whole Long Nap")
+	end
+	if raw.FallSeconds >= raw.LastsSeconds then
+		table.insert(problems, "night: FallSeconds must be below LastsSeconds")
+	end
+	if raw.TurnSeconds >= math.min(raw.FallSeconds, raw.DawnSeconds) then
+		table.insert(problems, "night: TurnSeconds must be below FallSeconds and DawnSeconds")
+	end
+	-- Two nights of every five bring a Legendary and are never long: the others hold every Long Nap.
+	if raw.GoldenChance + raw.LongChance * 5 / 3 >= 1 then
+		table.insert(problems, "night: GoldenChance and LongChance leave no normal night")
+	end
+	local every = raw.LegendaryEvery
+	if
+		#every ~= 2
+		or every[1] % 1 ~= 0
+		or every[2] % 1 ~= 0
+		or math.min(every[1], every[2]) < 1
+	then
+		table.insert(problems, "night: LegendaryEvery must be two whole numbers of nights")
+	end
+	if not (raw.WarnDark >= 0 and raw.WarnDark < 1) then
+		table.insert(problems, "night: WarnDark must be from 0 to below 1")
 	end
 	return problems
 end
@@ -315,6 +348,7 @@ function ValidateWorld.all(): { string }
 	local problems = ValidateWorld.biomes(World.BiomeOrder, Biomes, BiomePrices)
 	append(problems, ValidateWorld.carts(Carts, CartLooks, Rebirth))
 	append(problems, ValidateWorld.legendary(Legendary))
+	append(problems, ValidateWorld.night(Night))
 	append(problems, ValidateWorld.hazards(Trip))
 	return problems
 end

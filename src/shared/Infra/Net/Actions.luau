@@ -154,6 +154,12 @@ local Actions: { [string]: Action } = {
 		rate = { 3, 3 },
 		mutating = true,
 	},
+	-- Has a beast of the own pen follow the player (spec 007, M1): one of `species` and `mutation`.
+	SetCompanion = {
+		args = { species = species, mutation = mutation },
+		rate = { 4, 2 },
+		mutating = true,
+	},
 	-- There is no TutorialAdvance: the server sees each step done itself (decision D90).
 	-- There is no CollectCoins: the server sees a player on their plate itself (decision D62).
 }

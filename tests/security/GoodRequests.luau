@@ -100,6 +100,10 @@ local byAction: { [string]: Scene.Setup } = {
 		end,
 		arrange = with({ code = "FAKECODE" }),
 	},
+	SetCompanion = {
+		saved = { beasts = { { species = "meadow_epic" }, { species = "meadow_common" } } },
+		arrange = with({ species = "meadow_common" }),
+	},
 }
 GoodRequests.byAction = byAction
 

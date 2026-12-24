@@ -99,7 +99,35 @@ describe("CodeRules.read and the limits of the config", function()
 		expect(share).toBe(Config.MaxShare)
 		expect(#problems).toBe(2)
 	end)
+end)
 
+describe("CodeRules.read and the codes of other weeks", function()
+	it("counts together only the codes that work at the same time", function()
+		local all = Config.MaxShare
+		-- One after the other, whatever their order in the alphabet.
+		local book = bookOf({
+			FAKETHIRD = { share = all, startsAt = NOW + 20, endsAt = NOW + 30 },
+			FAKEFIRST = { share = all, endsAt = NOW + 10 },
+			FAKESECOND = { share = all, startsAt = NOW + 10, endsAt = NOW + 20 },
+		})
+		expect(book.FAKETHIRD ~= nil and book.FAKEFIRST ~= nil and book.FAKESECOND ~= nil).toBe(
+			true
+		)
+	end)
+
+	it("finds the moment when a long code meets a later one", function()
+		local book, problems = CodeRules.read({
+			AFAKELATER = { share = Config.MaxShare, startsAt = NOW + 50, endsAt = NOW + 60 },
+			BFAKELONG = { share = 1, endsAt = NOW + 100 },
+			CFAKENOW = { share = Config.MaxShare, endsAt = NOW + 40 },
+		}, NOW)
+		expect(#problems).toBe(1)
+		expect(book.BFAKELONG).toBe(nil)
+		expect(book.CFAKENOW).never.toBe(nil)
+	end)
+end)
+
+describe("CodeRules.read and how many codes", function()
 	it("reads MaxCodes at most", function()
 		local raw = {}
 		for index = 1, Config.MaxCodes + 5 do
