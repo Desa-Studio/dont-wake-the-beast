@@ -190,9 +190,6 @@ local deps: ClientContext.ClientDeps = {
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	film = film,
-	isStill = function(): boolean
-		return GuiService.ReducedMotionEnabled
-	end,
 	bring = bring,
 	rootOf = rootOf,
 	players = function(): { [number]: Instance }

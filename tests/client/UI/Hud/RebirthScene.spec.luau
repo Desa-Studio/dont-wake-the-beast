@@ -45,7 +45,8 @@ beforeEach(function()
 		isFilmed = isFilmed or at ~= nil
 		return true
 	end
-	open.deps.isStill = function(): boolean
+	-- Reason: a test says it for the player.
+	(require(UI.Hud.Film) :: any).isStill = function(): boolean
 		return isStill
 	end
 	hud = Instance.new("Frame")

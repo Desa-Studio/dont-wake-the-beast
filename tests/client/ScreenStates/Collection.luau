@@ -180,12 +180,6 @@ local COLLECTION: { Steps.State } = {
 		shows = { "Find", Steps.text("+60"), "RewardButton" },
 	},
 	{
-		name = "Index.FindsVolcano",
-		seed = owes("Volcano", "volcano_common", "volcano_epic"),
-		panel = "Index",
-		shows = { "Find", "RewardButton" },
-	},
-	{
 		name = "Index.Claiming",
 		seed = asks(function(): unknown
 			-- The server never answers.

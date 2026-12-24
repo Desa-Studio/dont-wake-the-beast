@@ -68,6 +68,11 @@ function Film.isPlaying(): boolean
 	return playing ~= nil
 end
 
+-- Whether the player asked Roblox for less motion.
+function Film.isStill(): boolean
+	return GuiService.ReducedMotionEnabled
+end
+
 -- Whether nothing of the interface would be lost by looking away: no window, no offer, no tutorial and no
 -- gamepad going through the buttons of the HUD, which would lose its place, nor a film but `own`.
 function Film.isClear(ctx: ClientContext, own: Handle?): boolean
