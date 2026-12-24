@@ -18,6 +18,7 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
+local Arrivals = require(script.Arrivals)
 local Auras = require(script.Auras)
 local Beacons = require(script.Beacons)
 local Bursts = require(script.Bursts)
@@ -124,7 +125,7 @@ local function onWonder(view: Wonder.WonderView)
 	if view.kind == "Shadow" then
 		Omen.play(view)
 	elseif view.kind == "Crystal" and not view.fell then
-		Effects.burst(view.kind, CFrame.new(view.x, 1, view.z))
+		Arrivals.play(view)
 	end
 end
 
@@ -162,6 +163,7 @@ local function step(seconds: number)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
 	Omen.step(seconds, camera, nightShare(), onStrike)
+	Arrivals.step(seconds, Effects.burst)
 	Pillars.step(seconds, camera)
 	FallingStar.step(seconds, camera)
 	Gleams.step(seconds, camera, Effects.burst)
@@ -186,6 +188,7 @@ function Effects.start()
 		Bursts.mount(folder)
 		Beacons.mount(folder)
 		Omen.mount(folder, ctx.deps.lighting, connections)
+		Arrivals.mount(folder)
 		Pillars.mount(folder, ctx)
 		FallingStar.mount(folder, ctx)
 		Gleams.mount(folder, ctx)

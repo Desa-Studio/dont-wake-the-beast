@@ -78,6 +78,16 @@ export type OmenLook = {
 	read Shake: { read Seconds: number, read Studs: number },
 }
 
+-- A ring that closes on a beast before it bursts: from how far to how near, in how long, and when it hits.
+export type ArrivalLook = {
+	read FromStuds: number,
+	read ToStuds: number,
+	read Width: number,
+	read Color: Color3,
+	read CloseSeconds: number,
+	read StrikeAt: number,
+}
+
 export type StarLook = {
 	-- Where it comes from, from the beast it falls on: high and to a side, farther into the map, so that who
 	-- looks at the biomes sees it all the way.
@@ -129,6 +139,7 @@ export type WonderLooksConfig = {
 	read MaxGleams: number,
 	read Gleams: { [string]: { SpeckLook } },
 	read Omen: OmenLook,
+	read Arrival: ArrivalLook,
 	read Star: StarLook,
 	read Trails: { [string]: TrailLook },
 	read MaxTrails: number,
@@ -351,6 +362,14 @@ local WonderLooks: WonderLooksConfig = frozen({
 	MaxGleams = 6,
 	Gleams = GLEAMS,
 	Omen = OMEN,
+	Arrival = frozen({
+		FromStuds = 13,
+		ToStuds = 2.5,
+		Width = 1.6,
+		Color = ICE.Deep,
+		CloseSeconds = 0.4,
+		StrikeAt = 0.5,
+	}),
 	Star = STAR,
 	Trails = TRAILS,
 	MaxTrails = 8,

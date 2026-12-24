@@ -103,8 +103,10 @@ describe("Auras", function()
 		Steps.look(harness)
 		expect(Steps.lit(harness, AURA)).toEqual({})
 	end)
+end)
 
-	it("keep in Low the shape at the feet of each, without light nor specks", function()
+describe("The shape at the feet of a mutated beast", function()
+	it("stays in Low, without its light nor its specks", function()
 		pen({ "Golden", "Crystal", "Shadow" })
 		expect(#shapes()).toBe(3)
 		ctx.Effects.setDetail("Low")
@@ -113,11 +115,11 @@ describe("Auras", function()
 		expect(#shapes()).toBe(3)
 	end)
 
-	it("have another shape for each mutation, as big as the beast", function()
+	it("is another one for each mutation", function()
 		pen({ "Golden", "Crystal", "Shadow" })
 		local kinds = {}
 		for _, spot in shapes() do
-			local pieces = {}
+			local pieces: { [string]: number } = {}
 			for _, item in spot:GetChildren() do
 				pieces[item.ClassName] = (pieces[item.ClassName] or 0) + 1
 			end
@@ -129,7 +131,7 @@ describe("Auras", function()
 		expect(kinds[1]).never.toEqual(kinds[3])
 	end)
 
-	it("take their shape away with the beast", function()
+	it("goes away with the beast", function()
 		local model = pen({ "Golden" })
 		expect(#shapes()).toBe(1)
 		PenHarness.show(model, 1, {})

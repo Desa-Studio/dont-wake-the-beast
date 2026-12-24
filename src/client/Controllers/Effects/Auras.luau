@@ -1,7 +1,7 @@
 --!strict
 -- Auras: a low pillar and some specks over the mutated beasts of the pens, so that whoever goes by the
--- plaza sees who has one (spec 007, J4): the rarest ones of each pen, a few in all. None shows in `Low`,
--- where the paint of the beast tells its mutation.
+-- plaza sees who has one, and a shape of its own at its feet (Crowns), which tells the mutation without its
+-- color (spec 007, J4): the rarest ones of each pen, a few in all. In `Low` the shape alone is left.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
@@ -9,6 +9,7 @@ local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
+local Crowns = require(script.Parent.Crowns)
 local Ribbons = require(script.Parent.Ribbons)
 local Specks = require(script.Parent.Specks)
 
@@ -17,6 +18,7 @@ type PenMutant = WorldViews.PenMutant
 type Aura = {
 	read stack: Ribbons.Stack,
 	read emitters: { ParticleEmitter },
+	read crown: Crowns.Crown,
 	read mutation: string,
 	drawing: Model?,
 }
@@ -35,6 +37,7 @@ local parent: Instance? = nil
 local detail: Creature.Detail = "High"
 local auras: { Aura } = {}
 local sinceLook = 0
+local elapsed = 0
 
 local function take(mutation: string, folder: Instance): Aura
 	for _, aura in auras do
@@ -48,6 +51,7 @@ local function take(mutation: string, folder: Instance): Aura
 	local aura: Aura = {
 		stack = stack,
 		emitters = Specks.fill(stack.spot, look.Specks),
+		crown = Crowns.build(mutation, folder),
 		mutation = mutation,
 		drawing = nil,
 	}
@@ -56,10 +60,16 @@ local function take(mutation: string, folder: Instance): Aura
 	return aura
 end
 
-local function leave(aura: Aura)
-	aura.drawing = nil
+-- Leaves the shape of `aura` alone.
+local function dim(aura: Aura)
 	Ribbons.hide(aura.stack)
 	Specks.set(aura.emitters, false)
+end
+
+local function leave(aura: Aura)
+	aura.drawing = nil
+	dim(aura)
+	Crowns.hide(aura.crown)
 end
 
 -- Those of `mutants` that get an aura, the rarest first and, of these, the nearest to `camera`.
@@ -90,7 +100,7 @@ end
 
 -- Gives an aura to each beast that gets one and takes it from the rest.
 local function look(folder: Instance, camera: Vector3?)
-	local wanted = if detail == "High" then chosen(ctx.PenView.mutants(), camera) else {}
+	local wanted = chosen(ctx.PenView.mutants(), camera)
 	for _, aura in auras do
 		local drawing = aura.drawing
 		if drawing and wanted[drawing] == aura.mutation then
@@ -103,7 +113,11 @@ local function look(folder: Instance, camera: Vector3?)
 		local aura = take(mutation, folder)
 		aura.drawing = drawing
 		aura.stack.spot.Size = ROOM * drawing:GetScale()
-		Specks.set(aura.emitters, true)
+		Specks.set(aura.emitters, detail == "High")
+		local box = ctx.BeastView.boxOf(drawing)
+		local size = box.high - box.low
+		local ground = drawing:GetPivot().Position.Y + box.low.Y
+		Crowns.show(aura.crown, math.max(size.X, size.Z) / 2, ground)
 	end
 end
 
@@ -119,6 +133,7 @@ function Auras.step(seconds: number, camera: Vector3?)
 		return
 	end
 	sinceLook += seconds
+	elapsed += seconds
 	if sinceLook >= BeastLook.ViewCheckSeconds then
 		sinceLook = 0
 		look(folder, camera)
@@ -127,8 +142,11 @@ function Auras.step(seconds: number, camera: Vector3?)
 		local drawing = aura.drawing
 		if drawing then
 			local at = drawing:GetPivot().Position
-			local up = Vector3.yAxis * WonderLooks.Auras[aura.mutation].Pillar.Height
-			Ribbons.draw(aura.stack, at, at + up, 1, detail)
+			Crowns.place(aura.crown, at, elapsed)
+			if detail == "High" then
+				local up = Vector3.yAxis * WonderLooks.Auras[aura.mutation].Pillar.Height
+				Ribbons.draw(aura.stack, at, at + up, 1, detail)
+			end
 		end
 	end
 end
@@ -136,9 +154,11 @@ end
 -- How much shows from now on.
 function Auras.setDetail(wanted: Creature.Detail)
 	detail = wanted
-	if wanted == "Low" then
-		for _, aura in auras do
-			leave(aura)
+	for _, aura in auras do
+		if wanted == "Low" then
+			dim(aura)
+		elseif aura.drawing then
+			Specks.set(aura.emitters, true)
 		end
 	end
 end
