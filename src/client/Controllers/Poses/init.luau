@@ -1,10 +1,11 @@
 --!strict
 -- Poses: has the body of every player do what they do (spec 005, decision D10): run on their treadmill,
--- faster, lower and more tired as they train, and pull their cart with both hands on its handle. Each
--- client works the pose out by itself from what the server already shows: `TrainingUserId` on each
--- treadmill, the owner and the mode of each cart, and the Speed of each player. It is only a drawing:
--- it moves joints, never the character, and goes as soon as they stop, die or change their avatar.
--- The pose is made once per frame and written in every step of the simulation, after the animation.
+-- pull their cart with both hands on its handle, hold a beast by its weight, catch it, rock it, put it
+-- down and jump when it wakes up. Each client works it out by itself from what the server shows:
+-- `TrainingUserId` on each treadmill, the owner and the mode of each cart, the Speed and the `Act` of
+-- each player, and the beasts Carry draws. It is only a drawing: it moves joints, never the character, and
+-- goes as soon as they stop, die or change their avatar. The pose is made once per frame and written in
+-- every step of the simulation, after the animation.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -13,40 +14,35 @@ local Workspace = game:GetService("Workspace")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local Config = require(ReplicatedStorage.Shared.Config.Poses)
+local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local PoseRules = require(ReplicatedStorage.Shared.Rules.PoseRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Pose = require(ReplicatedStorage.Shared.Types.Pose)
+local PosesTypes = require(ReplicatedStorage.Shared.Types.Poses)
+local Acts = require(script.Acts)
 local Blur = require(script.Blur)
 local Rig = require(script.Rig)
 
 type ClientContext = ClientContext.ClientContext
+type Act = Acts.Act
+type Body = Acts.Body
 
--- What a player does that has a pose.
-type Act = "train" | "pull"
+-- A beast in somebody's arms: where their hands are, what it weighs and for how long they have it.
+type Held = { hands: Pose.Hands, read model: Instance, read weight: number, seconds: number }
 
--- One player in a pose.
-type Body = {
-	act: Act,
-	read root: BasePart,
-	read humanoid: Humanoid,
-	read rig: Rig.Rig,
-	read blur: Blur.Blur,
-	read pose: Pose.Pose,
-	-- How much of the pose shows, from 0 to 1.
-	weight: number,
-	phase: number,
-	-- How long they have been at it.
-	seconds: number,
-	-- How much they walk and how much their load weighs, from 0 to 1, as they are drawn now.
-	moving: number,
-	load: number,
-	air: number,
-}
-
+local REST = CFrame.identity
 local PLOT_TAG, CART_TAG = "Plot", "Cart"
+-- The attribute of a Player with what they do, for the others: Services/Trip writes it.
+local ACT_ATTRIBUTE = "Act"
+-- How long each act that takes a moment lasts.
+local MOMENTS: { [Act]: number } = {
+	putDown = Config.Moments.DropSeconds,
+	fright = Config.Moments.FrightSeconds,
+}
+table.freeze(MOMENTS)
 
 local Poses = {}
 
@@ -56,23 +52,41 @@ local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
 local bodies: { [number]: Body } = {}
--- The treadmills and the carts of the world, looked for a few times per second.
+-- The players, the treadmills and the carts of the world, looked for a few times per second.
+local players: { [number]: Instance } = {}
 local treadmills: { Instance } = {}
 local carts: { Instance } = {}
--- What each player with a cart out carries in it, in the weight that slows them down.
+-- What each cart carries, in the weight that slows its owner down.
 local cargo: { [number]: number } = {}
--- What every player does this frame.
+local held: { [number]: Held } = {}
+-- How long each player has been on their treadmill, and what each one does for how many seconds more.
+local trained: { [number]: number } = {}
+local moments: { [number]: { act: Act, left: number } } = {}
+-- What every player does this frame, and who calms what they carry.
 local acts: { [number]: Act } = {}
+local calms: { [number]: boolean } = {}
+-- Who has no body that can be posed, until the next look.
+local missed: { [number]: boolean } = {}
 local sinceCheck = math.huge
 
-local function speedOf(userId: number): number
-	local find = ctx.deps.speedOf
-	return math.max(if find then find(userId) or 0 else 0, 0)
+local function rootOf(userId: number): BasePart?
+	local find = ctx.deps.rootOf
+	return if find then find(userId) else nil
 end
 
--- `value` nearer to `goal` by what `seconds` do of a change that takes `span`.
-local function toward(value: number, goal: number, seconds: number, span: number): number
-	return value + (goal - value) * (1 - math.exp(-3 * seconds / span))
+local function speedOf(userId: number): number
+	local player = players[userId]
+	return math.max(if player then Leaderstats.speedOf(player) or 0 else 0, 0)
+end
+
+-- What the beast of `model` weighs, or 0 for one of a species nobody knows.
+local function weightOf(model: Instance): number
+	local species = model:GetAttribute("Species")
+	if type(species) ~= "string" or not BeastRegistry.has(species) then
+		return 0
+	end
+	local size = model:GetAttribute(CreatureView.SizeAttribute)
+	return SizeRules.weight(species, SizeRules.read(if type(size) == "string" then size else nil))
 end
 
 local function drop(userId: number)
@@ -92,38 +106,40 @@ local function isSeen(root: BasePart, humanoid: Humanoid): boolean
 		and (camera == nil or (camera - root.Position).Magnitude < Config.MaxDistance)
 end
 
--- Takes the body of `userId` for `act`, once their character is all here.
-local function take(userId: number, act: Act)
-	local rootOf = ctx.deps.rootOf
-	local root = if rootOf then rootOf(userId) else nil
+-- The body of `userId`, about to do `act`, or nil while their character is not all here.
+local function bodyOf(userId: number, act: Act): Body?
+	local root = rootOf(userId)
 	local character = if root then root.Parent else nil
 	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	if root == nil or character == nil or humanoid == nil or not isSeen(root, humanoid) then
-		return
+		return nil
 	end
 	local rig = Rig.take(character)
-	if rig then
-		bodies[userId] = {
-			act = act,
-			root = root,
-			humanoid = humanoid,
-			rig = rig,
-			blur = Blur.take(character),
-			pose = PoseRules.straight(),
-			weight = 0,
-			phase = 0,
-			seconds = 0,
-			moving = 0,
-			load = 0,
-			air = 0,
-		}
+	if rig == nil then
+		return nil
 	end
+	return {
+		act = act,
+		root = root,
+		humanoid = humanoid,
+		rig = rig,
+		blur = Blur.take(character),
+		pose = PoseRules.straight(),
+		weight = 0,
+		phase = 0,
+		seconds = 0,
+		moving = 0,
+		load = 0,
+		air = 0,
+		calm = 0,
+		hands = Config.Carry.EmptyHands,
+		sway = CFrame.identity,
+	}
 end
 
 -- Whether the body taken of `userId` still is theirs, and is seen.
 local function isValid(userId: number, body: Body): boolean
-	local rootOf = ctx.deps.rootOf
-	local root = if rootOf then rootOf(userId) else nil
+	local root = rootOf(userId)
 	local character = if root then root.Parent else nil
 	return root == body.root
 		and character ~= nil
@@ -131,23 +147,21 @@ local function isValid(userId: number, body: Body): boolean
 		and isSeen(body.root, body.humanoid)
 end
 
--- Adds up what every cart carries, from the beasts on their slots.
+-- Adds up what every cart carries.
 local function weigh()
 	table.clear(cargo)
 	for model, carrier in ctx.BeastView.carried() do
-		local species = model:GetAttribute("Species")
-		if type(species) ~= "string" or not BeastRegistry.has(species) then
-			continue
+		if model:GetAttribute("CartSlot") ~= nil then
+			cargo[carrier] = (cargo[carrier] or 0) + weightOf(model)
 		end
-		local size = model:GetAttribute(CreatureView.SizeAttribute)
-		local weight =
-			SizeRules.weight(species, SizeRules.read(if type(size) == "string" then size else nil))
-		cargo[carrier] = (cargo[carrier] or 0) + weight
 	end
 end
 
 -- Looks again at what there is in the world, and lets go of the bodies that changed.
 local function check()
+	table.clear(missed)
+	local listed = ctx.deps.players
+	players = if listed then listed() else {}
 	table.clear(treadmills)
 	for _, plot in CollectionService:GetTagged(PLOT_TAG) do
 		local treadmill = plot:FindFirstChild("Treadmill")
@@ -164,76 +178,91 @@ local function check()
 	end
 end
 
--- Reads what every player does now.
-local function readActs()
+-- Reads what `userId` does with their hands: `kind` is what the server or their own controls say.
+local function readHands(userId: number, kind: unknown)
+	if kind == "capture" then
+		acts[userId] = "catch"
+	elseif kind == "calm" then
+		calms[userId] = true
+		-- Whoever helps another player has nothing in the arms, and rocks them all the same.
+		acts[userId] = acts[userId] or "carry"
+	end
+end
+
+-- Reads what every player does now: what comes later here goes before what came first.
+local function readActs(seconds: number)
 	table.clear(acts)
+	table.clear(calms)
 	for _, cart in carts do
 		local owner = cart:GetAttribute("OwnerUserId")
 		if type(owner) == "number" and cart:GetAttribute("Mode") == "out" then
 			acts[owner] = "pull"
 		end
 	end
+	for userId, entry in held do
+		entry.seconds += seconds
+		acts[userId] = "carry"
+	end
+	for userId, player in players do
+		readHands(userId, player:GetAttribute(ACT_ATTRIBUTE))
+	end
+	-- Their own controls know it before the server says so.
+	local own = ctx.deps.userId
+	if own and ctx.Carry.isCapturing() then
+		readHands(own, "capture")
+	elseif own and ctx.TripControls.calm() then
+		readHands(own, "calm")
+	end
 	for _, treadmill in treadmills do
 		local runner = treadmill:GetAttribute("TrainingUserId")
 		if type(runner) == "number" then
 			acts[runner] = "train"
+			trained[runner] = (trained[runner] or 0) + seconds
+		end
+	end
+	for userId in trained do
+		if acts[userId] ~= "train" then
+			trained[userId] = nil
+		end
+	end
+	for userId, moment in moments do
+		moment.left -= seconds
+		if moment.left > 0 then
+			acts[userId] = moment.act
+		else
+			moments[userId] = nil
 		end
 	end
 end
 
-local function train(userId: number, body: Body, seconds: number)
-	local effort = PoseRules.effort(speedOf(userId))
-	local tired = PoseRules.tired(body.seconds)
-	body.phase = PoseRules.advance(body.phase, PoseRules.runCadence(effort, tired), seconds)
-	PoseRules.run(body.pose, {
-		phase = body.phase,
-		effort = effort,
-		tired = tired,
-		legs = body.rig.legs,
-	})
-	Blur.show(body.blur, effort)
+-- What `userId` carries weighs, in the arms or in the cart.
+local function loadOf(userId: number): number
+	local entry = held[userId]
+	return if entry then entry.weight else CartRules.loadWeight(cargo[userId] or 0)
 end
 
-local function pull(userId: number, body: Body, seconds: number)
-	local velocity = body.root.AssemblyLinearVelocity
-	local pace = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
-	local load = PoseRules.load(speedOf(userId), CartRules.loadWeight(cargo[userId] or 0))
-	local isWalking = pace > Config.Pull.MovingSpeed
-	local ease = Config.EaseSeconds
-	body.moving = toward(body.moving, if isWalking then 1 else 0, seconds, ease)
-	body.load = toward(body.load, load, seconds, ease)
-	body.air =
-		toward(body.air, if math.abs(velocity.Y) > Config.AirSpeed then 1 else 0, seconds, ease)
-	if isWalking then
-		body.phase = PoseRules.advance(body.phase, PoseRules.pullCadence(pace, body.load), seconds)
-	end
-	PoseRules.pull(body.pose, {
-		phase = body.phase,
-		breath = 2 * math.pi * Config.Pull.BreathsPerSecond * body.seconds,
-		moving = body.moving,
-		load = body.load,
-		legs = body.rig.legs,
-	})
-	body.pose.legs = 1 - body.air
-	Blur.show(body.blur, 0)
-end
-
-local ACTS: { [Act]: (userId: number, body: Body, seconds: number) -> () } = {
-	train = train,
-	pull = pull,
-}
-
--- Moves one body on by `seconds`: its pose comes while its player is at it, and goes once they are not.
+-- Moves one body on by `seconds`: its pose comes while its player does something, turns into another
+-- one when they do, and goes once they do nothing.
 local function step(userId: number, body: Body, seconds: number)
-	local on = acts[userId] == body.act
-	local span = if on then Config.BlendIn else -Config.BlendOut
+	local act = acts[userId]
+	if act and act ~= body.act then
+		Acts.turnTo(body, act)
+	end
+	local span = if act then Config.BlendIn else -Config.BlendOut
 	body.weight = math.clamp(body.weight + seconds / span, 0, 1)
 	if body.weight <= 0 or body.humanoid.Health <= 0 then
 		drop(userId)
 		return
 	end
-	body.seconds += seconds
-	ACTS[body.act](userId, body, seconds)
+	local entry = held[userId]
+	Acts.step(body, {
+		speed = speedOf(userId),
+		weight = loadOf(userId),
+		calms = calms[userId] == true,
+		trained = trained[userId] or 0,
+		held = if entry then entry.seconds else math.huge,
+		hands = if entry then entry.hands else nil,
+	}, seconds)
 end
 
 local function onFrame(seconds: number)
@@ -243,10 +272,12 @@ local function onFrame(seconds: number)
 		sinceCheck = 0
 		check()
 	end
-	readActs()
+	readActs(seconds)
 	for userId, act in acts do
-		if bodies[userId] == nil then
-			take(userId, act)
+		if bodies[userId] == nil and not missed[userId] then
+			local body = bodyOf(userId, act)
+			bodies[userId] = body
+			missed[userId] = body == nil
 		end
 	end
 	for userId, body in bodies do
@@ -263,6 +294,19 @@ local function write()
 	debug.profileend()
 end
 
+-- Has `userId` do `act` for as long as it takes.
+local function begin(userId: number, act: Act)
+	moments[userId] = { act = act, left = MOMENTS[act] or 0 }
+end
+
+-- The beast of `model` got away awake: whoever lost it jumps.
+local function onEscaped(model: Model)
+	local loser = model:GetAttribute("LostBy")
+	if type(loser) == "number" then
+		begin(loser, "fright")
+	end
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function Poses.init(context: ClientContext)
 	ctx = context
@@ -270,6 +314,7 @@ end
 
 -- Starts the loop that makes the poses and the one that writes them.
 function Poses.start()
+	connections:Connect(ctx.BeastView.Escaped, onEscaped)
 	local frame = ctx.deps.frame
 	if frame then
 		connections:Connect(frame, onFrame)
@@ -287,7 +332,35 @@ function Poses.start()
 	end)
 end
 
+-- Has the player `userId` hold the beast of `model` with their hands at `hands`, from the root.
+function Poses.hold(userId: number, hands: Pose.Hands, model: Instance)
+	local entry = held[userId]
+	if entry and entry.model == model then
+		entry.hands = hands
+		return
+	end
+	held[userId] = { hands = hands, model = model, weight = weightOf(model), seconds = 0 }
+	moments[userId] = nil
+end
+
+-- Frees the hands of `userId`; with `down`, they have just put what they held on the ground.
+function Poses.letGo(userId: number, down: boolean)
+	if held[userId] == nil then
+		return
+	end
+	held[userId] = nil
+	if down then
+		begin(userId, "putDown")
+	end
+end
+
+-- Where what `userId` holds is now, from where they were told to hold it.
+function Poses.swayOf(userId: number): CFrame
+	local body = bodies[userId]
+	return if body then REST:Lerp(body.sway, body.weight) else REST
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
-local controller: ClientContext.ClientModule = Poses
+local controller: ClientContext.ClientModule & PosesTypes.PosesApi = Poses
 
 return controller

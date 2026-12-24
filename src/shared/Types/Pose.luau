@@ -30,7 +30,9 @@ export type Pose = {
 	read turns: { [JointName]: CFrame },
 	-- With it, the arms reach for these places and the turns of shoulders and elbows do not count.
 	hands: Hands?,
-	-- How much of the legs is the pose's, from 0, those of the animation, to 1.
+	-- How much of the hips, the back and the head is the pose's, from 0, those of the animation, to 1,
+	-- and how much of the legs.
+	body: number,
 	legs: number,
 }
 

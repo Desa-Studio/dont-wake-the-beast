@@ -6,24 +6,33 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Poses = require(ReplicatedStorage.Shared.Config.Poses)
 local PoseRules = require(ReplicatedStorage.Shared.Rules.PoseRules)
 local Pose = require(ReplicatedStorage.Shared.Types.Pose)
+local Soles = require(ReplicatedStorage.Tests.shared.Rules.Soles)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
-local LEGS = { thigh = 0.8, shin = 1.1 }
+-- The legs of an R15 avatar and those of an R6 one, of one piece.
+local LEGS, STIFF = { thigh = 0.8, shin = 1.1 }, { thigh = 2, shin = 0 }
 local STEPS = 24
 local TIRED = Poses.Tired
 
-local function running(phase: number, effort: number, tired: number): Pose.Pose
+local function running(phase: number, effort: number, tired: number, legs: Pose.Legs?): Pose.Pose
 	local pose = PoseRules.straight()
-	PoseRules.run(pose, { phase = phase, effort = effort, tired = tired, legs = LEGS })
+	PoseRules.run(pose, { phase = phase, effort = effort, tired = tired, legs = legs or LEGS })
 	return pose
 end
 
-local function pulling(phase: number, moving: number, load: number): Pose.Pose
+local function pulling(phase: number, moving: number, load: number, legs: Pose.Legs?): Pose.Pose
 	local pose = PoseRules.straight()
-	PoseRules.pull(pose, { phase = phase, breath = 0, moving = moving, load = load, legs = LEGS })
+	PoseRules.pull(pose, {
+		phase = phase,
+		breath = 0,
+		moving = moving,
+		load = load,
+		rocking = 0,
+		legs = legs or LEGS,
+	})
 	return pose
 end
 
@@ -36,15 +45,6 @@ end
 local function headOf(pose: Pose.Pose): number
 	local look = (pose.turns.Root.Rotation * pose.turns.Waist * pose.turns.Neck).LookVector
 	return -math.deg(math.asin(look.Y))
-end
-
--- Where the sole of the leg `side` is from the hips of somebody who stands.
-local function soleOf(pose: Pose.Pose, side: "Left" | "Right"): Vector3
-	local turns = pose.turns
-	local hip = if side == "Left" then turns.LeftHip else turns.RightHip
-	local knee = if side == "Left" then turns.LeftKnee else turns.RightKnee
-	local thigh, shin = Vector3.new(0, -LEGS.thigh, 0), Vector3.new(0, -LEGS.shin, 0)
-	return turns.Root * (hip * (thigh + knee * shin))
 end
 
 local function eachPhase(check: (phase: number) -> ())
@@ -91,22 +91,22 @@ describe("PoseRules.run", function()
 	end)
 
 	it("never puts a sole through the ground, and always has one near it", function()
-		local ground = -(LEGS.thigh + LEGS.shin)
-		for _, effort in { 0, 0.5, 1 } do
-			eachPhase(function(phase)
-				local pose = running(phase, effort, 0)
-				local lowest = math.min(soleOf(pose, "Left").Y, soleOf(pose, "Right").Y)
-				expect(lowest).toBeGreaterThan(ground - 0.02)
-				expect(lowest).toBeLessThan(ground + 0.45)
-			end)
+		for _, legs in { LEGS, STIFF } do
+			for _, effort in { 0, 0.5, 1 } do
+				eachPhase(function(phase)
+					local height = Soles.lowest(running(phase, effort, 0, legs), legs)
+					expect(height).toBeGreaterThan(-0.02)
+					expect(height).toBeLessThan(0.45)
+				end)
+			end
 		end
 	end)
 
 	it("has one leg forward while the other is back", function()
 		local pose = running(math.pi / 2, 0.5, 0)
 
-		expect(soleOf(pose, "Left").Z).toBeLessThan(-0.5)
-		expect(soleOf(pose, "Right").Z).toBeGreaterThan(0.5)
+		expect(Soles.of(pose, "Left", LEGS).Z).toBeLessThan(-0.5)
+		expect(Soles.of(pose, "Right", LEGS).Z).toBeGreaterThan(0.5)
 	end)
 
 	it("pumps each arm against its leg", function()
@@ -149,24 +149,18 @@ describe("PoseRules.pull", function()
 	it("keeps the legs still at rest", function()
 		local one, other = pulling(1, 0, 1), pulling(2.5, 0, 1)
 
-		expect((soleOf(one, "Left") - soleOf(other, "Left")).Magnitude).toBeLessThan(1e-3)
+		expect((Soles.of(one, "Left", LEGS) - Soles.of(other, "Left", LEGS)).Magnitude).toBeLessThan(
+			1e-3
+		)
 	end)
 
 	it("never puts a sole through the ground", function()
-		eachPhase(function(phase)
-			for _, load in { 0, 1 } do
-				local pose = pulling(phase, 1, load)
-				local lowest = math.min(soleOf(pose, "Left").Y, soleOf(pose, "Right").Y)
-				expect(lowest).toBeGreaterThan(-(LEGS.thigh + LEGS.shin) - 0.02)
-			end
-		end)
-	end)
-end)
-
-describe("PoseRules.advance", function()
-	it("goes round without a jump", function()
-		local phase = PoseRules.advance(4 * math.pi - 0.1, 1, 0.1)
-
-		expect(phase).toBeCloseTo(0.2 * math.pi - 0.1, 5)
+		for _, legs in { LEGS, STIFF } do
+			eachPhase(function(phase)
+				for _, load in { 0, 1 } do
+					expect(Soles.lowest(pulling(phase, 1, load, legs), legs)).toBeGreaterThan(-0.02)
+				end
+			end)
+		end
 	end)
 end)

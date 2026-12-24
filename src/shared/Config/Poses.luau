@@ -55,6 +55,8 @@ export type PullLook = {
 	read Crouch: Range,
 	-- How far the body rocks to the leg that pushes.
 	read Rock: Range,
+	-- How far it rocks to each side to calm what is in the cart.
+	read CalmRock: number,
 	-- At rest: how far it leans, how much it breathes, how often, and how the head hangs.
 	read RestLean: number,
 	read Breath: number,
@@ -62,6 +64,63 @@ export type PullLook = {
 	read RestHead: number,
 	-- From this speed on it is walking.
 	read MovingSpeed: number,
+}
+
+-- A beast in the arms. The first number of a range is that of a light one; the second, the heaviest.
+export type CarryLook = {
+	-- Where the hands are, from the root, for somebody who rocks what another player carries.
+	read EmptyHands: { read left: Vector3, read right: Vector3 },
+	-- Under this load the carrier walks as their avatar does; from the second one on, as told here.
+	read Heavy: Range,
+	-- How far the back arches, how bent the legs are and how far apart.
+	read Arch: Range,
+	read Bend: Range,
+	read Apart: Range,
+	read Swing: Range,
+	read Flex: number,
+	read Stride: Range,
+	read StridePerSpeed: number,
+	-- How far the body waddles to each side with a step.
+	read Waddle: Range,
+	-- How much lower a heavy beast is held, and how much nearer the body the hands under it are.
+	read Sink: number,
+	read Near: number,
+	-- Standing, every so often they hitch a heavy beast up: how high and how often.
+	read Hitch: number,
+	read HitchEvery: number,
+	-- How long it takes to lift one off the ground, and how deep they go down for it.
+	read LiftSeconds: number,
+	read LiftBend: number,
+	read LiftLean: number,
+	read LiftDrop: number,
+	-- To calm it: how far they rock it, how far to a side, how often, and how far the head bows to it.
+	read RockTurn: number,
+	read RockStuds: number,
+	read RocksPerSecond: number,
+	read RockHead: number,
+	-- How long rocking takes to come and go.
+	read RockEase: number,
+}
+
+-- What takes a moment: crouching over a beast to catch it, putting one down and the fright when one
+-- wakes up.
+export type MomentsLook = {
+	-- Where the hands go to catch it, how much they pat it and how often, and how the body bends.
+	read CatchHands: Vector3,
+	read CatchPat: number,
+	read CatchPatsPerSecond: number,
+	read CatchBend: number,
+	read CatchLean: number,
+	read DropSeconds: number,
+	read DropBend: number,
+	read DropLean: number,
+	read DropHands: Vector3,
+	read DropStuds: number,
+	read FrightSeconds: number,
+	read FrightArch: number,
+	read FrightArms: number,
+	read FrightShake: number,
+	read FrightHop: number,
 }
 
 export type BlurLook = {
@@ -77,6 +136,8 @@ export type PosesConfig = {
 	-- How long a pose takes to come and to go.
 	read BlendIn: number,
 	read BlendOut: number,
+	-- How long the body takes from one pose to another.
+	read TurnSeconds: number,
 	-- How long the gait takes to change with the speed.
 	read EaseSeconds: number,
 	-- Farther than this from the camera a player keeps the animation of their avatar.
@@ -88,12 +149,15 @@ export type PosesConfig = {
 	read Run: RunLook,
 	read Tired: TiredLook,
 	read Pull: PullLook,
+	read Carry: CarryLook,
+	read Moments: MomentsLook,
 	read Blur: BlurLook,
 }
 
 local Poses: PosesConfig = table.freeze({
 	BlendIn = 0.2,
 	BlendOut = 0.18,
+	TurnSeconds = 0.16,
 	EaseSeconds = 0.15,
 	MaxDistance = 170,
 	CheckSeconds = 0.25,
@@ -131,11 +195,57 @@ local Poses: PosesConfig = table.freeze({
 		Flex = 55,
 		Crouch = table.freeze({ 3, 16 }),
 		Rock = table.freeze({ 3, 8 }),
+		CalmRock = 7,
 		RestLean = 3,
 		Breath = 4,
 		BreathsPerSecond = 0.4,
 		RestHead = 10,
 		MovingSpeed = 1.5,
+	}),
+	Carry = table.freeze({
+		EmptyHands = table.freeze({
+			left = Vector3.new(-0.9, -0.2, -1.2),
+			right = Vector3.new(0.9, -0.2, -1.2),
+		}),
+		Heavy = table.freeze({ 0.28, 0.4 }),
+		Arch = table.freeze({ 4, 19 }),
+		Bend = table.freeze({ 6, 20 }),
+		Apart = table.freeze({ 2, 10 }),
+		Swing = table.freeze({ 28, 22 }),
+		Flex = 45,
+		Stride = table.freeze({ 6, 3.6 }),
+		StridePerSpeed = 0.08,
+		Waddle = table.freeze({ 3, 8 }),
+		Sink = 0.35,
+		Near = 0.55,
+		Hitch = 0.3,
+		HitchEvery = 3.5,
+		LiftSeconds = 0.4,
+		LiftBend = 42,
+		LiftLean = 38,
+		LiftDrop = 1.2,
+		RockTurn = 18,
+		RockStuds = 0.32,
+		RocksPerSecond = 0.9,
+		RockHead = 18,
+		RockEase = 0.3,
+	}),
+	Moments = table.freeze({
+		CatchHands = Vector3.new(0.55, -1.35, -1.65),
+		CatchPat = 0.22,
+		CatchPatsPerSecond = 2.2,
+		CatchBend = 48,
+		CatchLean = 44,
+		DropSeconds = 0.5,
+		DropBend = 40,
+		DropLean = 42,
+		DropHands = Vector3.new(0.8, -1.5, -1.4),
+		DropStuds = 1.6,
+		FrightSeconds = 0.75,
+		FrightArch = 20,
+		FrightArms = 165,
+		FrightShake = 16,
+		FrightHop = 0.7,
 	}),
 	Blur = table.freeze({ From = 0.6, Seconds = 0.13, Transparency = 0.25, Pale = 0.35 }),
 })

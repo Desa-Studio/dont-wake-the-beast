@@ -3,24 +3,21 @@
 -- and has their body back once they stop, die or leave.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Config = require(ReplicatedStorage.Shared.Config.Poses)
 local Avatars = require(ReplicatedStorage.Tests.client.Avatars)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local PoseSteps = require(ReplicatedStorage.Tests.client.Controllers.Poses.PoseSteps)
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
-local it = JestGlobals.it
 local jest = JestGlobals.jest
 
-local PLAYER = 8000000002
--- Joints are written in the simulation steps of the engine, which hidden Studio (the local gate) runs
--- and the cloud place of the CI does not, as in the specs of Carry/Arms.
-local itWhereTheEngineSteps = if RunService:IsStudio() then it else it.skip
+local PLAYER = PoseSteps.Player
+local itWhereTheEngineSteps = PoseSteps.itWhereTheEngineSteps
 
 local harness: ClientHarness.Harness
 
@@ -36,7 +33,7 @@ end)
 
 -- The character of the player, of the kind `rig`.
 local function avatarOf(rig: string): Model
-	return if rig == "r6" then Avatars.r6(harness, PLAYER) else Avatars.r15(harness, PLAYER)
+	return PoseSteps.avatarOf(harness, PLAYER, rig)
 end
 
 local function treadmillOf(runner: number?): Model
@@ -60,45 +57,12 @@ local function cartOf(owner: number, mode: string): Model
 	return cart
 end
 
--- Lets `seconds` go by in frames, with what the engine does after each.
 local function play(seconds: number)
-	for _ = 1, math.ceil(seconds / 0.05) do
-		harness.frame:Fire(0.05)
-		RunService.PostSimulation:Wait()
-	end
-end
-
--- How far the joint `name` of `character` is from rest, in degrees.
-local function turnOf(character: Model, name: string): number
-	local _, angle = Avatars.joint(character, name).Transform:ToAxisAngle()
-	return math.deg(math.abs(angle))
-end
-
-local function expectAtRest(character: Model)
-	for _, joint in character:GetDescendants() do
-		if joint:IsA("Motor6D") then
-			expect(joint.Transform:FuzzyEq(CFrame.identity, 1e-3)).toBe(true)
-		end
-	end
-end
-
--- How far the hands of `character` are from the handle of a cart.
-local function missOf(character: Model): number
-	local worst = 0
-	for _, side in { "Left", "Right" } do
-		local way = if side == "Left" then -1 else 1
-		local target = Config.Pull.Handle * Vector3.new(way, 1, 1)
-		local isR6 = character:FindFirstChild("Torso") ~= nil
-		local hand = if isR6
-			then Avatars.placeOf(character, `{side} Arm`) * Vector3.new(0, -1, 0)
-			else Avatars.placeOf(character, `{side}Hand`).Position
-		worst = math.max(worst, (hand - target).Magnitude)
-	end
-	return worst
+	PoseSteps.play(harness, seconds)
 end
 
 describe("Poses of a runner", function()
-	for _, rig in { "r15", "r6" } do
+	for _, rig in PoseSteps.Rigs do
 		itWhereTheEngineSteps(`has an avatar {rig} run on the treadmill, and stop`, function()
 			local character = avatarOf(rig)
 			local hip = if rig == "r6" then "Left Hip" else "LeftHip"
@@ -108,13 +72,13 @@ describe("Poses of a runner", function()
 			local most = 0
 			for _ = 1, 12 do
 				play(0.05)
-				most = math.max(most, turnOf(character, hip))
+				most = math.max(most, PoseSteps.turnOf(character, hip))
 			end
 			expect(most).toBeGreaterThan(20)
 
 			treadmill:SetAttribute("TrainingUserId", nil)
 			play(0.4)
-			expectAtRest(character)
+			PoseSteps.expectAtRest(character)
 		end)
 	end
 end)
@@ -141,7 +105,7 @@ describe("Poses of a runner who goes", function()
 		humanoid.Health = 0
 		play(0.1)
 
-		expectAtRest(character)
+		PoseSteps.expectAtRest(character)
 	end)
 
 	itWhereTheEngineSteps("takes the next body of a runner whose character changes", function()
@@ -153,19 +117,19 @@ describe("Poses of a runner who goes", function()
 		local character = Avatars.r6(harness, PLAYER)
 		play(0.6)
 
-		expect(turnOf(character, "RootJoint")).toBeGreaterThan(2)
+		expect(PoseSteps.turnOf(character, "RootJoint")).toBeGreaterThan(2)
 	end)
 end)
 
 describe("Poses of who pulls a cart", function()
 	itWhereTheEngineSteps("puts both hands on the handle, with both kinds of avatar", function()
-		for _, rig in { "r15", "r6" } do
+		for _, rig in PoseSteps.Rigs do
 			local character = avatarOf(rig)
 			local cart = cartOf(PLAYER, "out")
 
 			play(0.5)
 
-			expect(missOf(character)).toBeLessThan(0.35)
+			expect(PoseSteps.missOf(character, Config.Pull.Handle)).toBeLessThan(0.35)
 			cart:Destroy()
 			character:Destroy()
 		end
@@ -179,6 +143,25 @@ describe("Poses of who pulls a cart", function()
 		cart:SetAttribute("Mode", "parked")
 		play(0.4)
 
-		expectAtRest(character)
+		PoseSteps.expectAtRest(character)
+	end)
+end)
+
+describe("Poses of a runner nobody looked at", function()
+	itWhereTheEngineSteps("is as tired when the camera comes back", function()
+		local character = Avatars.r15(harness, PLAYER)
+		treadmillOf(PLAYER)
+		local root = harness.roots[PLAYER]
+		root.CFrame += Vector3.new(0, 0, Config.MaxDistance + 50)
+		for _ = 1, Config.Tired.Full do
+			harness.frame:Fire(1)
+		end
+		expect(PoseSteps.turnOf(character, "LeftHip")).toBeLessThan(1)
+
+		root.CFrame -= Vector3.new(0, 0, Config.MaxDistance + 50)
+		play(0.6)
+
+		-- Upright, the elbows of a runner are bent by about 90 degrees; tired, they hang.
+		expect(PoseSteps.turnOf(character, "LeftElbow")).toBeLessThan(65)
 	end)
 end)

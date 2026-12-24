@@ -16,7 +16,6 @@ local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local Character = require(ReplicatedStorage.Shared.Infra.Character)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local ChatWindow = require(ReplicatedStorage.Shared.Infra.ChatWindow)
-local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Net = require(ReplicatedStorage.Shared.Infra.Net)
@@ -143,9 +142,12 @@ local deps: ClientContext.ClientDeps = {
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	rootOf = rootOf,
-	speedOf = function(userId: number): number?
-		local player = Players:GetPlayerByUserId(userId)
-		return if player then Leaderstats.speedOf(player) else nil
+	players = function(): { [number]: Instance }
+		local found: { [number]: Instance } = {}
+		for _, player in Players:GetPlayers() do
+			found[player.UserId] = player
+		end
+		return found
 	end,
 	clock = os.clock,
 	-- The clock the client shares with the server (decision D53).
