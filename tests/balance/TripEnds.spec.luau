@@ -19,6 +19,9 @@ local it = JestGlobals.it
 local WINDOWS: { { number } } = { { 720, 1080 }, { 2100, 2700 } }
 local SHARE = 0.05
 local SECONDS = 3000
+-- The players of an average.
+local SEEDS = 10
+local PLOTS: { number } = { 1, 4 }
 
 type Change = { read [string]: any }
 
@@ -42,18 +45,20 @@ local function rebirths(seed: number, plot: number, change: Change): { number }
 	}).events)
 end
 
--- Expects the first two rebirths of a few players to come at most SHARE sooner with `change` than with
--- `before`.
+-- Expects the first two rebirths to come at most SHARE sooner with `change` than with `before`, on average:
+-- one game alone moves more than that with the night it meets.
 local function expectNear(before: Change, change: Change)
-	for seed = 1, 3 do
-		for _, plot in { 1, 4 } do
+	local saved = { 0, 0 }
+	for seed = 1, SEEDS do
+		for _, plot in PLOTS do
 			local without, with = rebirths(seed, plot, before), rebirths(seed, plot, change)
 			for index = 1, 2 do
-				local label = `seed {seed} plot {plot}: {without[index]} -> {with[index]}`
-				local isNear = with[index] >= without[index] * (1 - SHARE)
-				expect({ label, isNear }).toEqual({ label, true })
+				saved[index] += (1 - with[index] / without[index]) / (SEEDS * #PLOTS)
 			end
 		end
+	end
+	for index, share in saved do
+		expect({ index, share, share <= SHARE }).toEqual({ index, share, true })
 	end
 end
 

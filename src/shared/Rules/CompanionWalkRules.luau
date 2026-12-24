@@ -1,8 +1,8 @@
 --!strict
--- CompanionWalkRules: where the companion of a player walks and what it does there (spec 007, M1). It is as
--- if on a loose rope: it stands until its player is some way off, closes the distance little by little,
--- goes round to its side of their back as they walk and never lets them through it. The ground of the
--- whole map is flat, so all of this is on it.
+-- CompanionWalkRules: where the companion of a player walks and what it does there (spec 007, M1). It
+-- stands until its player is some way off and then goes with them: it closes the distance little by little,
+-- gets to the side of them it is nearer to, where the camera behind them sees it, and never lets them
+-- through it. The ground of the whole map is flat, so all of this is on it.
 local Config = require(script.Parent.Parent.Config.Companions)
 
 export type Point = { read x: number, read z: number }
@@ -47,14 +47,22 @@ local function lengthOf(x: number, z: number): number
 	return math.sqrt(x * x + z * z)
 end
 
--- Which way from a player who goes or faces along `heading` its companion walks: to one side of their back.
-local function sideOf(heading: number): number
-	return heading + math.pi - SIDE
+-- Which way from a player who faces along `heading` one side of their back is: that of `side`, 1 or -1.
+local function sideOf(heading: number, side: number): number
+	return heading + math.pi - side * SIDE
+end
+
+-- The turn that takes a companion which is along `way` from a player who goes along `heading` to the
+-- nearer side of them.
+local function turnToSide(way: number, heading: number): number
+	local left = turnBetween(way, sideOf(heading, 1))
+	local right = turnBetween(way, sideOf(heading, -1))
+	return if math.abs(left) <= math.abs(right) then left else right
 end
 
 -- The companion of `owner` standing in its place behind them, facing as they do.
 function CompanionWalkRules.behind(owner: Owner): Walk
-	local way = sideOf(owner.heading)
+	local way = sideOf(owner.heading, 1)
 	return {
 		x = owner.x - math.sin(way) * FOLLOW,
 		z = owner.z - math.cos(way) * FOLLOW,
@@ -67,7 +75,7 @@ function CompanionWalkRules.behind(owner: Owner): Walk
 	}
 end
 
--- Where on its rope `walk` goes in `seconds`, with its player at `owner` going along `course`.
+-- Where `walk` goes in `seconds`, with its player at `owner` going along `course`.
 local function trail(walk: Walk, owner: Owner, course: Point, seconds: number): (Point, boolean)
 	local dx, dz = walk.x - owner.x, walk.z - owner.z
 	local studs = lengthOf(dx, dz)
@@ -76,9 +84,15 @@ local function trail(walk: Walk, owner: Owner, course: Point, seconds: number): 
 	if not isOff and not (walk.moving and (isGoing or math.abs(studs - FOLLOW) > THERE)) then
 		return walk, false
 	end
-	local way = if studs > 1e-3 then math.atan2(-dx, -dz) else sideOf(owner.heading)
 	if isGoing then
-		local turn = turnBetween(way, sideOf(math.atan2(-course.x, -course.z)))
+		-- It goes as they do, so that its place beside them holds at any speed.
+		dx += course.x * seconds
+		dz += course.z * seconds
+		studs = lengthOf(dx, dz)
+	end
+	local way = if studs > 1e-3 then math.atan2(-dx, -dz) else sideOf(owner.heading, 1)
+	if isGoing then
+		local turn = turnToSide(way, math.atan2(-course.x, -course.z))
 		way += math.clamp(turn * Config.OrbitRate, -ORBIT_MOST, ORBIT_MOST) * seconds
 	end
 	studs += (FOLLOW - studs) * shareOf(Config.FollowRate, seconds)
@@ -142,6 +156,19 @@ function CompanionWalkRules.doing(walk: Walk, hasBed: boolean): Doing
 		return "Sleep"
 	end
 	return if walk.still >= Config.SitSeconds then "Sit" else "Idle"
+end
+
+-- How many times faster than it was made a companion `tall` studs tall plays the clip of `doing`, going at
+-- `speed`, so that its feet do not slide: at most as fast as still looks like legs.
+function CompanionWalkRules.pace(doing: Doing, speed: number, tall: number): number
+	local stride = if doing == "Run"
+		then Config.RunStride
+		elseif doing == "Walk" then Config.WalkStride
+		else nil
+	if stride == nil then
+		return 1
+	end
+	return math.clamp(speed / (tall * stride), Config.PaceLeast, Config.PaceMost)
 end
 
 -- How high a companion is `seconds` into `jumps` jumps of joy, one after another.
