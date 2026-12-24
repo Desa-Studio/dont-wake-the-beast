@@ -228,7 +228,7 @@ local function riseOver(root: Frame, holder: Frame, ctx: ClientContext, trove: P
 	end
 	local rise: Tween? = nil
 	local risen = 0
-	trove:Add(onScreenKeyboard(function(top: number?)
+	local stop = onScreenKeyboard(function(top: number?)
 		-- The window has a scale: what is measured is in real pixels and what is written is not.
 		local scale = holder.AbsoluteSize.Y / CARD.Button
 		local bottom = holder.AbsolutePosition.Y + holder.AbsoluteSize.Y + risen * scale
@@ -246,7 +246,10 @@ local function riseOver(root: Frame, holder: Frame, ctx: ClientContext, trove: P
 		)
 		rise = moving
 		moving:Play()
-	end))
+	end)
+	trove:Add(function()
+		stop()
+	end)
 end
 
 -- Shows what the controller says on both cards.
