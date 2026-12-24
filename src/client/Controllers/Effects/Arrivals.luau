@@ -1,9 +1,10 @@
 --!strict
 -- Arrivals: how a Crystal comes: a dark ring closes on the feet of the beast, there is nothing for an
--- instant, and then it hits (spec 007, J4). Its pillar waits for the hit.
+-- instant, and then it hits (spec 007, J4). Its pillar waits for the hit. In `Low` there is no ring.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local Pillars = require(script.Parent.Pillars)
 local Ribbons = require(script.Parent.Ribbons)
@@ -26,6 +27,7 @@ local Arrivals = {}
 
 local parent: Instance? = nil
 local arrivals: { Arrival } = {}
+local detail: Creature.Detail = "High"
 
 local function take(folder: Instance): Arrival
 	for _, arrival in arrivals do
@@ -66,18 +68,18 @@ function Arrivals.step(seconds: number, strike: (kind: string, at: CFrame) -> ()
 		end
 		since += seconds
 		arrival.since = since
-		Rings.close(
-			arrival.ring,
-			since / LOOK.CloseSeconds,
-			LOOK.FromStuds,
-			LOOK.ToStuds,
-			LOOK.Width
-		)
+		local done = if detail == "High" then since / LOOK.CloseSeconds else 1
+		Rings.close(arrival.ring, done, LOOK.FromStuds, LOOK.ToStuds, LOOK.Width)
 		if since >= LOOK.StrikeAt then
 			arrival.since = nil
 			strike(arrival.kind, arrival.spot.CFrame)
 		end
 	end
+end
+
+-- How much shows from now on.
+function Arrivals.setDetail(wanted: Creature.Detail)
+	detail = wanted
 end
 
 return Arrivals

@@ -43,6 +43,8 @@ local function pen(mutations: { string }): Model
 	end
 	local model = PenHarness.plotWith(harness, 1, PenHarness.coins(PenHarness.Own, 0), beasts)
 	Steps.look(harness)
+	-- The player looks at the pen from its gate.
+	harness.here = PenHarness.drawingsOf(harness, 1)[1]:GetPivot().Position + Vector3.new(0, 5, 20)
 	Steps.look(harness)
 	return model
 end

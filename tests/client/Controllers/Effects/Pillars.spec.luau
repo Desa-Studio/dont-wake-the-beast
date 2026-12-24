@@ -124,7 +124,6 @@ end)
 describe("A Crystal that comes, in Low", function()
 	it("has its pillar at the same time, with no ring that closes", function()
 		ctx.Effects.setDetail("Low")
-		show(Steps.wonder(harness, "a", "Crystal", near, OLD))
 		Steps.send(harness, { wonders = { Steps.wonder(harness, "b", "Crystal", near) } })
 		for _ = 1, 4 do
 			Steps.wait(harness, WonderLooks.Arrival.StrikeAt / 5)

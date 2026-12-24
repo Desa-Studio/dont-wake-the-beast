@@ -44,13 +44,16 @@ dormida y la cambia delante de todos.
 | J4-D06 | El bioma de la estrella se sortea con el peso de quién lo tiene abierto | Con uno solo en `Volcano` y siete en `Meadow`, casi siempre cae donde alguien puede correr | `StarRules.pick` |
 | J4-D07 | La mutación no se sabe hasta que cae; el lugar se marca desde el aviso con un hilo dorado | La sorpresa es el premio, y diez segundos no dan para buscar además el sitio | `WonderLooks.Pillars.Star` |
 | J4-D08 | Una `Shadow` hecha por la estrella también tiene sus tres segundos | Es igual de rara | Una condición en `Effects.onWonder` |
-| J4-D09 | La oscuridad de la `Shadow` es un `ColorCorrectionEffect` propio que solo oscurece | `AmbienceView` es de J1 y está cambiando; dura 4 s. Puede pasar a `AmbienceView.setLayer` cuando exista | `Effects/Omen` |
+| J4-D09 | La `Shadow` oscurece con la luz del sitio: una capa `omen` de `AmbienceView`, sobre el Gigante y bajo la noche | Un filtro de pantalla apagaba también el rayo y la columna; la luz del sitio no toca lo que brilla por sí mismo. La capa la aprobó el orquestador por J1 | `Config/OmenLight` y `Effects.darken` |
 | J4-D10 | El temblor y el destello de la `Shadow` solo alcanzan 300 studs y se debilitan con la distancia | El cielo y el cartel ya son de todos; sacudir a quien carga una bestia lejos sería un castigo | `WonderLooks.Omen.NearStuds` |
 | J4-D11 | Un aviso a la vez y por rareza: `Shadow`, estrella, `Crystal`; lo que espera más de 6 s no se dice | En una `Golden Moon` pueden nacer varias en el mismo amanecer | `rank` en `Hud/WonderNotice` |
-| J4-D13 | De noche queda un 20 % de la oscuridad de la `Shadow` | La noche ya oscurece: las dos juntas dejaban la pantalla ciega | `WonderLooks.Omen.AtNight` |
-| J4-D14 | La `Shadow` oscurece con el tinte y no restando brillo; en `Low`, el rayo no aclara nada | Restar brillo deja negro lo que ya estaba en sombra; aclarar de golpe es un destello para todo el mapa | `WonderLooks.Omen` |
+| J4-D13 | De noche la `Shadow` no oscurece nada: la noche va por encima | Las dos juntas dejaban la pantalla ciega; de noche la cuentan el rayo, la columna y el cartel | El orden de `AmbienceView.LAYERS` |
+| J4-D14 | La luz de la `Shadow` es violeta y nunca negra; el rayo no aclara nada | Se tienen que ver el camino y lo que se lleva; aclarar de golpe es un destello para todo el mapa | `Config/OmenLight` |
 | J4-D15 | Una `Legendary` dormida mide entre 1 y 2 veces su tamaño: lo que quepa para tocarla desde 8 studs | El doble justo obligaría a meterse en las más anchas | `Rules/ColossusRules` |
 | J4-D12 | La columna no vuelve si una bestia capturada se escapa | Entonces ya tiene su baliza de bestia suelta | `Services/Wonders` |
+| J4-D16 | Cada mutación tiene una forma a los pies: sol (`Golden`), esquirlas (`Crystal`), charco (`Shadow`). Es lo único que queda en `Low`, quieta | Se distinguen sin el color, y en `Low` no se veía nada. Diseño de V1 | `Config/CrownLooks` |
+| J4-D17 | La forma va también con quien lleva una en brazos, a menos de 120 studs de la cámara, y no con las carretas | En una carreta van varias y se montarían unas sobre otras | `CrownLooks.CarriedStuds`; `Trails.shoe` |
+| J4-D18 | Un corral a más de 260 studs de la cámara no tiene auras | Las doce que caben son para los que se ven | `CrownLooks.PenStuds` |
 
 ## La estrella y el 5 %
 
@@ -82,7 +85,7 @@ En gris: una pantalla que se apaga y una línea quebrada blanca. Colores: 242, 2
 
 | t (s) | Fase | Qué | Números |
 |---|---|---|---|
-| −1,2 a −0,2 | Anticipación | el cielo se oscurece hacia el violeta | brillo −0,30 |
+| −1,2 a −0,2 | Anticipación | la luz del sitio pasa a una noche violeta | `Config/OmenLight`, en 1 s |
 | −0,6 a 0 | Anticipación | un anillo se cierra donde va a caer | de 16 a 2 studs |
 | 0 | Golpe | rayo entero, de golpe, con dos ramas; destello y temblor a menos de 300 studs | 0,5 s, una sola bajada |
 | 0 a 1,2 | Resto | onda por el suelo que se rompe en tres arcos, y otra oscura detrás; cartel | 90 studs |
@@ -91,12 +94,13 @@ En gris: una pantalla que se apaga y una línea quebrada blanca. Colores: 242, 2
 
 En `Low` o con menos movimiento: cielo, rayo, el anillo claro, columna y cartel. Momento para el sonido: `WonderAppeared` con `Shadow`.
 
-**`Crystal` que nace** · peldaño 3, cada 12 minutos · «hay una, ¿llego?». Estallido de cristales y anillo a sus pies, columna azul que se
-queda hasta la captura, y una línea para todos. En `Low`: columna, anillo claro y línea. Momento: `WonderAppeared` con `Crystal`.
+**`Crystal` que nace** · peldaño 3, cada 12 minutos · «hay una, ¿llego?». Un anillo oscuro se cierra a sus pies en 0,4 s, una décima de nada, y el golpe: estallido de cristales y anillo a sus pies, columna azul que se
+queda hasta la captura, y una línea para todos. En `Low`: columna y línea, sin el anillo que se cierra. Momento: `WonderAppeared` con `Crystal`.
 
 **Estrella fugaz** · peldaño 4, cada diez minutos · «¡cae allí!». Aviso e hilo dorado en el lugar a los −10 s; cruza el cielo desde −6 s;
 el anillo se cierra desde −1,2 s; bola de luz de 11 studs a los 0 s, y la bestia cambia detrás de ella; anillo y chispas de la mutación que
 tocó. En `Low`: estrella, estela, hilo y anillo. Momentos: `StarCalled` y `StarFell`.
 
 **Tener una** · peldaño 1 · destellos del color sobre la que duerme cerca (`Golden`, 60 studs), estallido al capturarla, estela corta al
-llevarla y aura baja en el corral, tres por corral como mucho. En `Low`: solo el color de su modelo.
+llevarla y aura baja en el corral, tres por corral como mucho; y a los pies, en el corral y en brazos, la forma de su mutación. En `Low`: solo
+la forma, quieta.

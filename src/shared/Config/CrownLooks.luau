@@ -119,6 +119,12 @@ return frozen({
 	Reach = 4,
 	Least = 0.5,
 	Most = 1.4,
+	-- How big it is under who carries one in their arms, as if they were a beast that reaches this far, and how
+	-- near the camera they must be to have it.
+	CarriedReach = 2.6,
+	CarriedStuds = 120,
+	-- How near the camera a pen must be for its beasts to have theirs and their light.
+	PenStuds = 260,
 	-- How fast it turns, in degrees per second.
 	Turn = 22,
 })

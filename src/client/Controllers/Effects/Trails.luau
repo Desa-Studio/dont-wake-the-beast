@@ -1,25 +1,30 @@
 --!strict
 -- Trails: the short trail of its color behind each mutated beast in somebody's arms or cart, so that all
--- who cross it see what goes home (spec 007, J4). None shows in `Low`.
+-- who cross it see what goes home, and the shape of its mutation (Crowns) at the feet of who has it in
+-- their arms (spec 007, J4). In `Low` the shape alone is left.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local CrownLooks = require(ReplicatedStorage.Shared.Config.CrownLooks)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local Crowns = require(script.Parent.Crowns)
 local Ribbons = require(script.Parent.Ribbons)
 
 -- `model` is the beast it goes behind; nil in the reserve. `holder` is what carries it and `offset` where
--- it goes from there.
+-- it goes from there. `drop` is how far under `holder` its feet are; nil while its shape does not show.
 type Entry = {
 	spot: Part,
 	trail: Trail,
+	crown: Crowns.Crown,
 	mutation: string,
 	model: Model?,
 	holder: BasePart?,
 	offset: CFrame,
+	drop: number?,
 }
 
 local NAME, CART_TAG = "MutantTrail", "Cart"
@@ -32,6 +37,7 @@ local parent: Instance? = nil
 local detail: Creature.Detail = "High"
 local entries: { Entry } = {}
 local sinceLook = 0
+local elapsed = 0
 
 local function build(mutation: string, folder: Instance): Entry
 	local look = WonderLooks.Trails[mutation]
@@ -55,10 +61,12 @@ local function build(mutation: string, folder: Instance): Entry
 	local entry: Entry = {
 		spot = spot,
 		trail = trail,
+		crown = Crowns.build(mutation, folder),
 		mutation = mutation,
 		model = nil,
 		holder = nil,
 		offset = HELD,
+		drop = nil,
 	}
 	table.insert(entries, entry)
 	return entry
@@ -76,8 +84,9 @@ local function take(mutation: string, folder: Instance): Entry?
 end
 
 local function leave(entry: Entry)
-	entry.model, entry.holder = nil, nil
+	entry.model, entry.holder, entry.drop = nil, nil, nil
 	entry.trail.Enabled = false
+	Crowns.hide(entry.crown)
 end
 
 -- What holds `model`, which `carrier` carries: the body of their cart with the place of its slot, or their
@@ -95,9 +104,29 @@ local function holderOf(model: Model, carrier: number): (BasePart?, CFrame)
 	return if rootOf then rootOf(carrier) else nil, HELD
 end
 
--- Gives a trail to each mutated beast somebody carries and takes it from the rest.
-local function look(folder: Instance)
-	local carried = if detail == "High" then ctx.BeastView.carried() else {}
+-- Shows the shape of `entry` under who has its beast in their arms, if they are near `camera`: a cart takes
+-- several, and theirs would be one over the other.
+local function shoe(entry: Entry, camera: Vector3?)
+	local model, holder = entry.model, entry.holder
+	if model == nil or holder == nil then
+		return
+	end
+	local far = if camera then (holder.Position - camera).Magnitude else 0
+	local isShown = model:GetAttribute("CartSlot") == nil and far < CrownLooks.CarriedStuds
+	if isShown and entry.drop == nil then
+		local character = holder.Parent
+		local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		entry.drop = holder.Size.Y / 2 + (if humanoid then humanoid.HipHeight else 0)
+		Crowns.show(entry.crown, CrownLooks.CarriedReach, 0)
+	elseif not isShown and entry.drop then
+		entry.drop = nil
+		Crowns.hide(entry.crown)
+	end
+end
+
+-- Follows each mutated beast somebody carries and leaves the rest.
+local function look(folder: Instance, camera: Vector3?)
+	local carried = ctx.BeastView.carried()
 	local has: { [Model]: boolean } = {}
 	for _, entry in entries do
 		local model = entry.model
@@ -120,8 +149,11 @@ local function look(folder: Instance)
 			entry.spot.CFrame = holder.CFrame * offset
 			-- What it left where it was last is not of this one.
 			entry.trail:Clear()
-			entry.trail.Enabled = true
+			entry.trail.Enabled = detail == "High"
 		end
+	end
+	for _, entry in entries do
+		shoe(entry, camera)
 	end
 end
 
@@ -130,21 +162,28 @@ function Trails.mount(folder: Instance, context: ClientContext.ClientContext)
 	parent, ctx = folder, context
 end
 
--- Moves each trail with its beast, and looks a few times per second at who carries one.
-function Trails.step(seconds: number)
+-- Moves each trail and each shape with its beast, and looks a few times per second at who carries one.
+function Trails.step(seconds: number, camera: Vector3?)
 	local folder = parent
 	if folder == nil then
 		return
 	end
 	sinceLook += seconds
+	-- For who wants less motion the shapes neither turn nor float.
+	elapsed += if detail == "High" then seconds else 0
 	if sinceLook >= BeastLook.ViewCheckSeconds then
 		sinceLook = 0
-		look(folder)
+		look(folder, camera)
 	end
 	for _, entry in entries do
 		local holder = entry.holder
 		if holder and holder.Parent then
 			entry.spot.CFrame = holder.CFrame * entry.offset
+			local drop = entry.drop
+			if drop then
+				entry.crown.ground = holder.Position.Y - drop
+				Crowns.place(entry.crown, holder.Position, elapsed)
+			end
 		end
 	end
 end
@@ -152,10 +191,8 @@ end
 -- How much shows from now on.
 function Trails.setDetail(wanted: Creature.Detail)
 	detail = wanted
-	if wanted == "Low" then
-		for _, entry in entries do
-			leave(entry)
-		end
+	for _, entry in entries do
+		entry.trail.Enabled = wanted == "High" and entry.model ~= nil
 	end
 end
 

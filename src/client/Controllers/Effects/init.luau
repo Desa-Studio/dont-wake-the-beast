@@ -84,7 +84,7 @@ end
 -- Tells each part how much shows now.
 local function applyDetail()
 	local shown: Creature.Detail = if isStill then "Low" else detail
-	for _, part in { Tantrum, Bursts, Celebrations, Omen, Pillars, FallingStar } do
+	for _, part in { Tantrum, Bursts, Celebrations, Omen, Arrivals, Pillars, FallingStar } do
 		part.setDetail(shown)
 	end
 	for _, part in { Gleams, Trails, Auras } do
@@ -162,7 +162,7 @@ local function step(seconds: number)
 	Pillars.step(seconds, camera)
 	FallingStar.step(seconds, camera)
 	Gleams.step(seconds, camera, Effects.burst)
-	Trails.step(seconds)
+	Trails.step(seconds, camera)
 	Auras.step(seconds, camera)
 	debug.profileend()
 end

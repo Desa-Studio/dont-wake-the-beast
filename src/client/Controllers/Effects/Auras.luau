@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local CrownLooks = require(ReplicatedStorage.Shared.Config.CrownLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
@@ -72,7 +73,7 @@ local function leave(aura: Aura)
 	Crowns.hide(aura.crown)
 end
 
--- Those of `mutants` that get an aura, the rarest first and, of these, the nearest to `camera`.
+-- Those of `mutants` near enough that get an aura, the rarest first and, of these, the nearest to `camera`.
 local function chosen(mutants: { PenMutant }, camera: Vector3?): { [Model]: string }
 	local far: { [PenMutant]: number } = {}
 	for _, mutant in mutants do
@@ -88,7 +89,9 @@ local function chosen(mutants: { PenMutant }, camera: Vector3?): { [Model]: stri
 	local count = 0
 	for _, mutant in mutants do
 		local mine = ofPen[mutant.plot] or 0
-		local fits = count < WonderLooks.MaxAuras and mine < WonderLooks.MaxPenAuras
+		local fits = count < WonderLooks.MaxAuras
+			and mine < WonderLooks.MaxPenAuras
+			and far[mutant] < CrownLooks.PenStuds
 		if fits and WonderLooks.Auras[mutant.mutation] then
 			found[mutant.drawing] = mutant.mutation
 			ofPen[mutant.plot] = mine + 1
@@ -133,7 +136,8 @@ function Auras.step(seconds: number, camera: Vector3?)
 		return
 	end
 	sinceLook += seconds
-	elapsed += seconds
+	-- For who wants less motion they neither turn nor float.
+	elapsed += if detail == "High" then seconds else 0
 	if sinceLook >= BeastLook.ViewCheckSeconds then
 		sinceLook = 0
 		look(folder, camera)
