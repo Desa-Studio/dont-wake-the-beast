@@ -7,6 +7,7 @@ local Economy = require(script.Parent.Parent.Parent.Types.Economy)
 local Settings = require(script.Parent.Parent.Parent.Types.Settings)
 local Shop = require(script.Parent.Parent.Parent.Types.Shop)
 local EconomyConfig = require(script.Parent.Parent.Parent.Config.Economy)
+local Goals = require(script.Parent.Parent.Parent.Config.Goals)
 local Schema = require(script.Parent.Schema)
 
 export type Action = {
@@ -136,6 +137,13 @@ local Actions: { [string]: Action } = {
 		},
 		needsOne = true,
 		rate = { 5, 5 },
+		mutating = true,
+	},
+	-- Asks for the coins of the goal in course, by its place in the list (spec 006): a second press that
+	-- arrives late never takes the next one. The server checks that it is met and works out the coins.
+	ClaimGoal = {
+		args = { goal = Schema.int(1, #Goals.List) },
+		rate = { 4, 2 },
 		mutating = true,
 	},
 	-- There is no TutorialAdvance: the server sees each step done itself (decision D90).

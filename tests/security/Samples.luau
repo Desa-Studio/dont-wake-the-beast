@@ -34,6 +34,7 @@ local ARGS: { [string]: Args } = {
 	SecondChanceRequest = {},
 	ClaimCollectionReward = { biome = "Meadow" },
 	SetSettings = { sound = true, music = true, effects = "Low" },
+	ClaimGoal = { goal = 1 },
 }
 
 local OPTIONAL: { [string]: { string } } = {

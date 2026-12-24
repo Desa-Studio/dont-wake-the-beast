@@ -263,6 +263,8 @@ export type VipService = ServerModule
 export type CollectionService = ServerModule & CollectionTypes.CollectionApi<Session>
 export type SettingsService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
+-- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal, and no module reads it.
+export type GoalsService = ServerModule
 export type AnalyticsService = ServerModule
 export type LeaderboardService = ServerModule
 
@@ -296,6 +298,7 @@ export type ServerContext = {
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
 	read Tutorial: TutorialService,
+	read Goals: GoalsService,
 	read Analytics: AnalyticsService,
 	read Leaderboard: LeaderboardService,
 	read DevTools: DevToolsService,

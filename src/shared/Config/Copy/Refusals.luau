@@ -63,6 +63,11 @@ local Refusals: { [string]: { [string]: string } } = {
 		already_claimed = "You already got this reward.",
 		not_ready = "Still loading. Try again.",
 	},
+	-- The coins of a goal after the tutorial.
+	Goals = {
+		incomplete = "Almost! Not done yet.",
+		wrong_goal = "You already got this one.",
+	},
 	-- What is paid with Robux. The button of a window that closed went with it.
 	Shop = {
 		coming_soon = "Coming soon!",

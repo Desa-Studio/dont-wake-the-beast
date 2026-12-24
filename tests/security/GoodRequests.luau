@@ -88,6 +88,10 @@ local byAction: { [string]: Scene.Setup } = {
 		arrange = with({ biome = "Meadow" }),
 	},
 	SetSettings = { arrange = with({ music = false }) },
+	ClaimGoal = {
+		saved = { beasts = PenSteps.beasts(4, "meadow_common") },
+		arrange = with({ goal = 1 }),
+	},
 }
 GoodRequests.byAction = byAction
 

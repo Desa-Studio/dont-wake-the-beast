@@ -56,6 +56,8 @@ local StateKeys: { string } = {
 	"collection",
 	-- The player's settings, a Types/Settings.Settings (decision D98).
 	"settings",
+	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
+	"goals",
 }
 table.freeze(StateKeys)
 
