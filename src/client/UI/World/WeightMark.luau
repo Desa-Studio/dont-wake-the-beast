@@ -91,8 +91,8 @@ local function buildIcons(body: Frame, trove: Packages.Trove): { [string]: GuiOb
 	return icons
 end
 
--- A new mark in `folder`, owned by `trove`, hidden until it is put over a beast.
-function WeightMark.new(folder: Folder, trove: Packages.Trove): Mark
+-- A new mark in `holder`, owned by `trove`, hidden until it is put over a beast.
+function WeightMark.new(holder: ScreenGui, trove: Packages.Trove): Mark
 	local gui: BillboardGui = trove:Add(Instance.new("BillboardGui"))
 	gui.Name = "WeightMark"
 	gui.LightInfluence = 0
@@ -111,7 +111,7 @@ function WeightMark.new(folder: Folder, trove: Packages.Trove): Mark
 	scale.Parent = body
 	local fill, text = buildPanel(body)
 	local icons = buildIcons(body, trove)
-	gui.Parent = folder
+	gui.Parent = holder
 	return { gui = gui, size = size, scale = scale, fill = fill, text = text, icons = icons }
 end
 

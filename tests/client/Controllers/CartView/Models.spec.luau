@@ -92,6 +92,7 @@ describe("CartView with meshes", function()
 			end
 			for k in model.Glow do
 				expect(partOf(`Glow{k}`).Material).toBe(Enum.Material.Neon)
+				expect(partOf(`Glow{k}`).Color.R).toBeCloseTo(CartLooks.Looks[index].Shine, 2)
 			end
 			for _, part in drawing():GetDescendants() do
 				if part:IsA("BasePart") then

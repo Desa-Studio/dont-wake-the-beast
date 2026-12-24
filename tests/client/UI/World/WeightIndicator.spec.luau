@@ -78,6 +78,12 @@ describe("WeightIndicator marks", function()
 		end
 	)
 
+	it("outlives the character, at whose spawn the engine empties the PlayerGui", function()
+		local holder = stage:FindFirstChild("WeightMarks")
+		assert(holder and holder:IsA("ScreenGui"), "expected a holder that the engine can keep")
+		expect(holder.ResetOnSpawn).toBe(false)
+	end)
+
 	it("shows none behind the film that takes the HUD away", function()
 		local hud = Instance.new("Frame")
 		hud.Parent = stage

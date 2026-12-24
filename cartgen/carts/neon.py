@@ -15,6 +15,8 @@ NIGHT, NIGHT_LIGHT, NIGHT_DARK, CHROME = "#363b78", "#5159a8", "#22264f", "#aeb8
 # Dimmer than they could be: they only go along the edges, and shine all the way.
 PINK, CYAN = "#e23cbf", "#38c4dc"
 RADIUS = 1.5
+# Where the runners roll back: further ahead they touch who pulls it in a turn of 90 degrees.
+NOSE = -4.75
 
 
 def body() -> Shape:
@@ -48,24 +50,24 @@ def _floor(made: Shape) -> None:
 def _edge(z: np.ndarray) -> np.ndarray:
     """How high the side is at each point: a sleigh, high behind, low in the middle and curled in front."""
     behind = 2.75 + 0.9 * np.clip((z - 1) / 4, 0, 1) ** 1.6
-    ahead = 2.75 + 0.75 * np.clip((-3 - z) / 3, 0, 1) ** 1.5
+    ahead = 2.75 + 0.75 * np.clip((z + 3) / (NOSE + 3), 0, 1) ** 1.5
     return np.where(z > -1, behind, ahead)
 
 
 def _side(grid: Grid, side: int) -> None:
     x, z, y = side * grid.X, grid.Z, grid.Y
     top = np.round(_edge(z) * 4) / 4
-    low = np.round((1.75 + 1.3 * np.clip((-4 - z) / 2, 0, 1) ** 1.5) * 4) / 4
-    panel = (x > 3) & (x < 3.5) & (z > -6) & (z < 5.25) & (y > low) & (y < top)
+    low = np.round((1.75 + 1.3 * np.clip((z + 3.5) / (NOSE + 3.5), 0, 1) ** 1.5) * 4) / 4
+    panel = (x > 3) & (x < 3.5) & (z > NOSE) & (z < 5.25) & (y > low) & (y < top)
     grid.put(panel, NIGHT)
     grid.paint(panel & (y < low + 0.25), NIGHT_LIGHT)
     grid.paint(panel & (y > 2.25) & (y < 2.5) & (abs(z) < 4), CHROME)
     # The edge is a tube of light from the curl in front to the wing behind.
-    grid.put((x > 3) & (x < 3.5) & (z > -6) & (z < 5.25) & (y > top - 0.01) & (y < top + 0.25), PINK, glow=True)
+    grid.put((x > 3) & (x < 3.5) & (z > NOSE) & (z < 5.25) & (y > top - 0.01) & (y < top + 0.25), PINK, glow=True)
     # In front it rises and rolls back over itself, as the runner of a sleigh.
-    curl = np.hypot(z + 6, y - 4)
-    grid.put((x > 3) & (x < 3.5) & (curl < 0.85) & (curl > 0.5) & ((z < -6) | (y > 4)), PINK, glow=True)
-    grid.put((x > 3) & (x < 3.5) & (z > -6) & (z < -5.5) & (y > 3.25) & (y < 3.5), PINK, glow=True)
+    curl = np.hypot(z - NOSE, y - 4)
+    grid.put((x > 3) & (x < 3.5) & (curl < 0.85) & (curl > 0.5) & ((z < NOSE) | (y > 4)), PINK, glow=True)
+    grid.put((x > 3) & (x < 3.5) & (z > NOSE) & (z < NOSE + 0.5) & (y > 3.25) & (y < 3.5), PINK, glow=True)
     # Posts and a rail of metal stand over the side: the cage.
     for at in (-4, -2.5, -1, 0.5, 2, 3.5):
         edge = float(np.round(_edge(np.array(at)) * 4) / 4)

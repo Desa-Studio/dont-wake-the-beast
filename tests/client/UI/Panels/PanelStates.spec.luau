@@ -15,6 +15,8 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local SLOW_SECONDS = 0.2
+-- The gray cards of a panel that waits.
+local WAITING = table.freeze({ Count = 4, Size = Vector2.new(140, 200) })
 
 -- The wait of the game is 10 s: here it is short.
 jest.mock(UI.Theme, function()
@@ -27,12 +29,11 @@ end)
 
 describe("PanelStates.waiting", function()
 	it("cheers a player who waits for long, until the state comes", function()
-		local Theme = require(UI.Theme)
 		local PanelStates = require(UI.Panels.PanelStates)
 		local stage, trove = Stage.mount(), Trove.new()
 		local body, content = Instance.new("Frame"), Instance.new("Frame")
 		body.Parent, content.Parent = stage, body
-		local setLoaded = PanelStates.waiting(body, content, Theme.Panels.Waiting.Pen, trove)
+		local setLoaded = PanelStates.waiting(body, content, WAITING, trove)
 
 		setLoaded(false)
 		expect(Probe.texts(body)).toEqual({ "Loading…" })

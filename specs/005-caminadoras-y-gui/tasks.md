@@ -56,7 +56,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T005 · Carretas 1 y 2, hasta Roblox y en el juego
 
-- **Hito:** S1 · **Línea:** C4 · Carretas 3D · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C4 · Carretas 3D · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `cartgen/`, `src/shared/Config/CartModels/`, `src/client/Controllers/CartView/`, `src/shared/Config/CartLooks.luau`, `tests/`
 - **Aceptación:**
   - Las cinco carretas diseñadas en `cartgen/disenos.md`
@@ -76,7 +76,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T007 · La línea del tutorial rodea los obstáculos y el poste de Swamp
 
-- **Hito:** S1 · **Línea:** C6 · Arreglos · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C6 · Arreglos · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `src/shared/Rules/PathRules.luau`, `src/client/Controllers/TutorialView/`, `src/shared/Config/Landmarks/`, `mapgen/scenes/`, `tests/`
 - **Aceptación:**
   - `PathRules` da un camino por puntos que no cruza ningún sólido de `LandmarkRules.solids`, las caminadoras ni las carretas aparcadas
@@ -87,7 +87,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T008 · Pantalla principal despejada y puestos del mundo
 
-- **Hito:** S1 · **Línea:** C7 · GUI · **Estado:** planned · **Depende de:** R005-T001
+- **Hito:** S1 · **Línea:** C7 · GUI · **Estado:** done · **Depende de:** R005-T001
 - **Alcance:** `src/client/UI/Hud/`, `src/client/UI/Theme.luau`, `src/client/Controllers/Stands/`, `src/shared/Config/Stands.luau`, `src/shared/Rules/StandRules.luau`, `tests/`
 - **Aceptación:**
   - Fijos: `Shop`, `Index` y un menú pequeño con el resto; monedas y `Speed` pequeñas y sin panel
@@ -107,7 +107,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T010 · Efectos por nivel y momento al subir
 
-- **Hito:** S2 · **Línea:** C2 · Caminadoras en el juego · **Estado:** planned · **Depende de:** R005-T003
+- **Hito:** S2 · **Línea:** C2 · Caminadoras en el juego · **Estado:** done · **Depende de:** R005-T003
 - **Alcance:** `src/client/Controllers/TreadmillView/`, `src/shared/Config/TreadmillLooks.luau`, `tests/`
 - **Aceptación:**
   - Efectos solo cerca y solo con alguien entrenando, más ricos de nivel en nivel, y apagados con `Beast effects` en `Low`
@@ -127,7 +127,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T012 · Carretas 3 a 5 y daño visible
 
-- **Hito:** S2 · **Línea:** C4 · Carretas 3D · **Estado:** planned · **Depende de:** R005-T005
+- **Hito:** S2 · **Línea:** C4 · Carretas 3D · **Estado:** done · **Depende de:** R005-T005
 - **Alcance:** `cartgen/`, `src/shared/Config/CartModels/`, `src/client/Controllers/CartView/`, `tests/`
 - **Aceptación:**
   - `Iron Hauler`, `Neon Cruiser` y `Beast Barge` modeladas, subidas y en el juego
@@ -147,7 +147,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T014 · `Calm` al frenar y el corral con 30 bestias
 
-- **Hito:** S2 · **Línea:** C6 · Arreglos · **Estado:** planned · **Depende de:** R005-T007, R005-T003
+- **Hito:** S2 · **Línea:** C6 · Arreglos · **Estado:** done · **Depende de:** R005-T007, R005-T003
 - **Alcance:** `src/server/Services/Trip/`, `src/client/Controllers/PenView/`, `src/shared/Config/PenWalk.luau`, `src/shared/Rules/WorldLayout.luau`, `tests/`
 - **Aceptación:**
   - `Calm` pedido al soltar el mando empieza cuando el personaje para, sin cancelarse por el resbalón
@@ -156,7 +156,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T015 · Un aviso a la vez, ventanas con aire y pantalla según el momento
 
-- **Hito:** S2 · **Línea:** C7 · GUI · **Estado:** planned · **Depende de:** R005-T008
+- **Hito:** S2 · **Línea:** C7 · GUI · **Estado:** done · **Depende de:** R005-T008
 - **Alcance:** `src/client/UI/Hud/`, `src/client/UI/Primitives/`, `src/client/UI/Panels/Shop*`, `src/client/UI/Panels/Collection*`, `src/client/UI/World/`, `tests/`
 - **Aceptación:**
   - Los avisos hacen cola y duran lo justo; el del tutorial es una frase de seis palabras como mucho, sin caja
@@ -176,7 +176,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T017 · Coste de ocho caminadoras
 
-- **Hito:** S3 · **Línea:** C2 · Caminadoras en el juego · **Estado:** planned · **Depende de:** R005-T010, R005-T009
+- **Hito:** S3 · **Línea:** C2 · Caminadoras en el juego · **Estado:** done · **Depende de:** R005-T010, R005-T009
 - **Alcance:** `src/client/Controllers/TreadmillView/`, `docs/rendimiento.md`, `tests/`
 - **Aceptación:**
   - Ocho caminadoras de nivel 10 con sus efectos, por debajo de 0,3 ms por fotograma
@@ -212,7 +212,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T021 · Recorridos repetidos en la rama final
 
-- **Hito:** S3 · **Línea:** C6 · Arreglos · **Estado:** planned · **Depende de:** R005-T014, R005-T015, R005-T011, R005-T012
+- **Hito:** S3 · **Línea:** C6 · Arreglos · **Estado:** done · **Depende de:** R005-T014, R005-T015, R005-T011, R005-T012
 - **Alcance:** `specs/005-caminadoras-y-gui/acceptance-evidence.md`
 - **Aceptación:**
   - Primera partida, viaje a pie y los cinco carros, jugados otra vez

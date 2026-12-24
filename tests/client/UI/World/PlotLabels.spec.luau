@@ -74,6 +74,12 @@ describe("PlotLabels", function()
 		expect(Probe.shows(label("PenLabel"), "Your pen")).toBe(true)
 	end)
 
+	it("outlives the character, at whose spawn the engine empties the PlayerGui", function()
+		local holder = label("PenLabel").Parent
+		assert(holder and holder:IsA("ScreenGui"), "expected a holder that the engine can keep")
+		expect(holder.ResetOnSpawn).toBe(false)
+	end)
+
 	it("says from the plaza which plot is the player's, and the rest only from near", function()
 		Steps.push(harness, { plot = 1 })
 

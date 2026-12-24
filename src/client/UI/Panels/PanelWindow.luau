@@ -6,7 +6,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Sizes = require(ReplicatedStorage.Shared.Config.Copy.Sizes)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
-local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -139,16 +138,6 @@ function PanelWindow.column(panel: Frame, layout: UIListLayout, padding: number)
 	space.PaddingRight = UDim.new(0, PANELS.Gap)
 	space.Parent = content
 	return content
-end
-
--- What the player calls a beast of the pen: its size, its mutation and its species: "Big Golden
--- Snorehorn".
-function PanelWindow.nameOf(entry: Economy.PenEntry): string
-	local name = BeastRegistry.get(entry.species).name
-	if entry.mutation then
-		name = `{entry.mutation} {name}`
-	end
-	return if entry.size then `{Sizes[entry.size].Name} {name}` else name
 end
 
 -- The sticker that says the size of a beast without its name being read, or nil for a normal one.

@@ -45,6 +45,11 @@ table.freeze(BEASTS)
 -- to cross the plaza, and few looks for a list of every beast.
 local LEAD_SECONDS = 30
 local LOOK_SECONDS = 0.5
+-- Nearer than `ARROW.FullSize` the arrow shrinks, so that it looks no bigger from up close, down to this
+-- many times its size. It goes away for a player so many studs from its target, and for a camera so near it.
+local LEAST_SCALE = 0.15
+local THERE_STUDS = 10
+local CAMERA_STUDS = 8
 
 local changed: Packages.Signal<Tutorial.TutorialView?> = Signal.new()
 
@@ -220,9 +225,21 @@ local function stepArrow(drawn: Arrow.Handle, goal: Vector3, seconds: number)
 	bob = (bob + ARROW.BobSpeed * seconds) % (2 * math.pi)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = (if cameraPosition then cameraPosition() else nil) or place + Vector3.zAxis
-	local scale = math.clamp((camera - place).Magnitude / ARROW.FullSize, 1, most)
+	local scale = math.clamp((camera - place).Magnitude / ARROW.FullSize, LEAST_SCALE, most)
 	local rise = Vector3.new(0, drop + ARROW.Bob * (1 + math.sin(bob)), 0)
 	drawn.place(place + rise, camera, scale)
+end
+
+-- Whether the arrow over `goal` would be in the way: of a window that is open, of the hint for a player who
+-- is there, where what they do has its own button, or of everything for a camera beside it.
+local function isInTheWay(goal: Vector3): boolean
+	local ownPosition, cameraPosition = ctx.deps.ownPosition, ctx.deps.cameraPosition
+	local here = if ownPosition then ownPosition() else nil
+	local camera = if cameraPosition then cameraPosition() else nil
+	local ground = Vector3.new(1, 0, 1)
+	return ctx.PanelControls.current() ~= nil
+		or (here ~= nil and ((goal - here) * ground).Magnitude < THERE_STUDS)
+		or (camera ~= nil and ((at or goal) - camera).Magnitude < CAMERA_STUDS)
 end
 
 -- Lays the trail from the feet of the player to `goal`, or takes it away while they have no character.
@@ -253,7 +270,7 @@ local function step(seconds: number)
 		stepArrow(drawn, goal, seconds)
 		stepTrail(guide, goal, seconds)
 	end
-	drawn.setShown(goal ~= nil)
+	drawn.setShown(goal ~= nil and not isInTheWay(goal))
 	debug.profileend()
 end
 

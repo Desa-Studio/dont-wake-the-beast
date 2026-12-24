@@ -18,6 +18,7 @@ local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local Overhead = require(script.Parent.Overhead)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -130,8 +131,8 @@ local function buildPill(body: Frame, spec: Spec, trove: Packages.Trove)
 	text.box.Size = UDim2.new(1, -(left + PLACE.Padding), 1, 0)
 end
 
--- A label in `folder`, hidden until the player has a plot.
-local function buildLabel(spec: Spec, folder: Folder, trove: Packages.Trove): Label
+-- A label in `holder`, hidden until the player has a plot.
+local function buildLabel(spec: Spec, holder: ScreenGui, trove: Packages.Trove): Label
 	local anchor: Part = trove:Add(buildAnchor(spec.name))
 	local gui: BillboardGui = trove:Add(Instance.new("BillboardGui"))
 	gui.Name = spec.name
@@ -151,7 +152,7 @@ local function buildLabel(spec: Spec, folder: Folder, trove: Packages.Trove): La
 	local pulse = Instance.new("UIScale")
 	pulse.Parent = body
 	buildPill(body, spec, trove)
-	gui.Parent = folder
+	gui.Parent = holder
 	return { spec = spec, anchor = anchor, gui = gui, size = size, pulse = pulse, stopPulse = nil }
 end
 
@@ -223,13 +224,12 @@ end
 function PlotLabels.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	local folder: Folder = trove:Add(Instance.new("Folder"))
-	folder.Name = NAME
+	local holder: ScreenGui = trove:Add(Overhead.new(NAME))
 	local labels: { Label } = {}
 	local guiRoot, worldRoot = ctx.deps.guiRoot, ctx.deps.worldRoot
 	if guiRoot and worldRoot then
 		for _, spec in SPECS do
-			local label = buildLabel(spec, folder, trove)
+			local label = buildLabel(spec, holder, trove)
 			label.anchor.Parent = worldRoot
 			table.insert(labels, label)
 		end
@@ -258,7 +258,7 @@ function PlotLabels.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	HudLayout.follow(parent, trove, place)
 	invite()
 	root.Parent = parent
-	folder.Parent = guiRoot
+	holder.Parent = guiRoot
 	return table.freeze({
 		instance = root,
 		destroy = function()
