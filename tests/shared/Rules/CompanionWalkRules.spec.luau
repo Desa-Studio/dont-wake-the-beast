@@ -22,6 +22,13 @@ local function apart(walk: Walk, owner: Owner): number
 	return math.sqrt((walk.x - owner.x) ^ 2 + (walk.z - owner.z) ^ 2)
 end
 
+-- How far `walk` is from `owner` along `heading`, where behind is negative, and to one side of it.
+local function from(walk: Walk, owner: Owner, heading: number): (number, number)
+	local dx, dz = walk.x - owner.x, walk.z - owner.z
+	local sin, cos = math.sin(heading), math.cos(heading)
+	return -dx * sin - dz * cos, dx * cos - dz * sin
+end
+
 -- The owner walks from `owner` at `speed` studs per second along `heading` for `seconds`, `frame` seconds
 -- each step. `see` gets the walk before and after each one.
 local function go(
@@ -54,7 +61,7 @@ local function studsOf(was: Walk, now: Walk): number
 end
 
 describe("A companion that walks", function()
-	it("starts four studs behind its player, a bit to one side", function()
+	it("starts four studs from its player, to one side of their back", function()
 		local walk = CompanionWalkRules.behind(START)
 
 		expect(apart(walk, START)).toBeCloseTo(Config.FollowStuds)
@@ -62,25 +69,30 @@ describe("A companion that walks", function()
 		expect(walk.moving).toBe(false)
 	end)
 
-	it(
-		"goes behind a player who runs, facing the same way, and not farther than its leash",
-		function()
-			for _, speed in { 8, 16, 32, 60 } do
-				local walk, owner = go(CompanionWalkRules.behind(START), START, speed, 1, 4)
+	it("runs at the side of its player at any speed, a little behind, where it shows", function()
+		for _, speed in { 8, 16, 32, 60 } do
+			local walk, owner = go(CompanionWalkRules.behind(START), START, speed, 1, 4)
 
-				-- Along the way they go: behind is negative.
-				local along = (walk.x - owner.x) * -math.sin(1) + (walk.z - owner.z) * -math.cos(1)
-				expect({ speed, along < -3 }).toEqual({ speed, true })
-				expect({ speed, apart(walk, owner) <= Config.LeashStuds + 1e-6 }).toEqual({
-					speed,
-					true,
-				})
-				expect(math.cos(walk.heading - 1)).toBeGreaterThan(0.98)
-				expect(walk.speed).toBeGreaterThan(speed * 0.95)
-				expect(walk.speed).toBeLessThan(speed * 1.05)
-			end
+			local along, aside = from(walk, owner, 1)
+			expect({ speed, along < -1.5, along > -2.5 }).toEqual({ speed, true, true })
+			expect({ speed, math.abs(aside) > 3 }).toEqual({ speed, true })
+			expect(math.cos(walk.heading - 1)).toBeGreaterThan(0.98)
+			expect(walk.speed).toBeGreaterThan(speed * 0.95)
+			expect(walk.speed).toBeLessThan(speed * 1.05)
 		end
-	)
+	end)
+
+	it("keeps to the side it is on when its player turns back", function()
+		local walk, owner = go(CompanionWalkRules.behind(START), START, 16, 0, 2)
+		local _, before = from(walk, owner, 0)
+		walk, owner = go(walk, owner, 16, math.pi, 2, function(_, now, at)
+			local _, aside = from(now, at, 0)
+			expect(aside * before).toBeGreaterThan(0)
+		end)
+
+		local along = from(walk, owner, math.pi)
+		expect(along).toBeLessThan(-1.5)
+	end)
 
 	it("does not tremble: at an even pace every frame takes it as far as the last one", function()
 		local walk, owner = go(CompanionWalkRules.behind(START), START, 16, 0, 4)
@@ -128,9 +140,8 @@ describe("A companion in the way", function()
 		end)
 
 		expect(nearest).toBeGreaterThan(Config.NearStuds - 1e-6)
-		local along = (walk.x - owner.x) * -math.sin(heading)
-			+ (walk.z - owner.z) * -math.cos(heading)
-		expect(along).toBeLessThan(-3)
+		local along = from(walk, owner, heading)
+		expect(along).toBeLessThan(-1.5)
 	end)
 
 	it("is beside a player who was moved far away at once", function()
@@ -149,6 +160,37 @@ describe("A companion in the way", function()
 
 		expect(math.abs(slow.x - fast.x)).toBeLessThan(0.6)
 		expect(math.abs(slow.z - fast.z)).toBeLessThan(0.6)
+	end)
+end)
+
+describe("The stride of a companion", function()
+	it("keeps up with the ground, faster the smaller it is", function()
+		local gait = CompanionWalkRules.gait
+
+		expect((gait("Run", 14, 3))).toBeCloseTo(14 / (3 * Config.RunStride))
+		expect((gait("Run", 14, 2.8))).toBeGreaterThan((gait("Run", 14, 3)))
+		expect((gait("Walk", 3, 3))).toBeCloseTo(3 / (3 * Config.WalkStride))
+		expect((gait("Walk", 0.1, 3))).toBe(Config.PaceLeast)
+	end)
+
+	it("leaps once its legs can go no faster, and no farther than looks right", function()
+		local fits = Config.PaceMost * Config.RunStride * 2
+		local pace, leap = CompanionWalkRules.gait("Run", fits * 1.5, 2)
+		expect(pace).toBe(Config.PaceMost)
+		expect(leap).toBeCloseTo(1.5)
+
+		local _, short = CompanionWalkRules.gait("Run", fits * 0.9, 2)
+		expect(short).toBe(1)
+		local _, long = CompanionWalkRules.gait("Run", fits * 9, 2)
+		expect(long).toBe(Config.LeapMost)
+	end)
+
+	it("is that of the clip when it goes nowhere", function()
+		for _, doing in { "Idle", "Sit", "Sleep" } :: { CompanionWalkRules.Doing } do
+			local pace, leap = CompanionWalkRules.gait(doing, 9, 2)
+			expect(pace).toBe(1)
+			expect(leap).toBe(1)
+		end
 	end)
 end)
 

@@ -56,6 +56,7 @@ function CreatureTemplates.bubble(): Part
 	bubble.Shape = Enum.PartType.Ball
 	bubble.Material = Enum.Material.SmoothPlastic
 	bubble.Color = CreatureView.BubbleColor
+	bubble.Reflectance = CreatureView.BubbleShine
 	bubble.Transparency = 1
 	return bubble
 end
