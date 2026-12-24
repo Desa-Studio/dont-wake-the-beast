@@ -124,7 +124,7 @@ local function onPartied(party: MomentsTypes.Party)
 	end
 end
 
--- Throws as many papers again, over who brings them, for a beast that got home by a hair.
+-- Throws a second cloud of papers, over the delivery zone, for a beast that got home by a hair.
 local function onNoticed(notice: Trip.Notice)
 	local layout = OwnPlot.layout(ctx)
 	if notice.kind == "close" and layout then

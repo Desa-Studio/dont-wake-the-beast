@@ -132,6 +132,71 @@ local function lookAt(index: number)
 	harness.here = Vector3.new(plate.x, 10, plate.z)
 end
 
+-- Where the label of the pen of plot 1 is for a camera `studs` in front of its gate, or nil when hidden.
+local function seenFrom(studs: number): Vector3?
+	local gate = WorldLayout.plot(1).sign
+	harness.here = Vector3.new(gate.x, 10, gate.z - studs)
+	ClientHarness.check(harness)
+	local gui = label("PenLabel")
+	return if gui.Enabled then (gui.Adornee :: BasePart).Position else nil
+end
+
+describe("PlotLabels in front of the gate", function()
+	it(
+		"hangs under the board for who comes home, and over the pen from far and from inside",
+		function()
+			local plot, place = WorldLayout.plot(1), require(UI.Theme).Guide.Plot
+			local over = Vector3.new(plot.pen.x, place.PenLift, plot.pen.z)
+			local under = Vector3.new(plot.sign.x, place.Gate.Lift, plot.sign.z - place.Gate.Ahead)
+			Steps.push(harness, { plot = 1 })
+
+			expect(seenFrom(place.Gate.Far + 1)).toEqual(over)
+			expect(label("PenLabel").SizeOffset).toEqual(Vector2.zero)
+			expect(seenFrom(place.Gate.Far - 1)).toEqual(under)
+			expect(label("PenLabel").SizeOffset).toEqual(Vector2.new(0, -0.5))
+			expect(seenFrom(place.Gate.Near - 1)).toBeNil()
+			expect(seenFrom(-10)).toEqual(over)
+		end
+	)
+end)
+
+describe("PlotLabels by the gate", function()
+	it("stays over the pen for who looks from the side of the plot", function()
+		local plot, gate = WorldLayout.plot(1), require(UI.Theme).Guide.Plot.Gate
+		Steps.push(harness, { plot = 1 })
+		harness.here = Vector3.new(plot.sign.x + gate.Far - 10, 10, plot.sign.z - 1)
+		ClientHarness.check(harness)
+		expect(label("PenLabel").Enabled).toBe(true)
+		expect(spot("PenLabel")).toEqual(plot.pen)
+	end)
+
+	it("looks for what covers it where it is drawn, under what it hangs from", function()
+		local gate, gap = require(UI.Theme).Guide.Plot.Gate, require(UI.Theme).Sizes.WeightMark.Gap
+		Steps.push(harness, { plot = 1, uncollected = { value = 0, at = 1000, rate = 60 } })
+		local button = Instance.new("TextButton")
+		button.Size = UDim2.fromOffset(80, 80)
+		button.Position = UDim2.fromOffset(300, 300)
+		button.Parent = stage
+		-- The button starts lower than half the label from the point on the screen.
+		local above = label("PenLabel").Size.Y.Offset / 2 + gap
+		harness.toScreen = function(): Vector2?
+			return button.AbsolutePosition + Vector2.new(40, -above)
+		end
+		expect(seenFrom(gate.Far + 1)).never.toBeNil()
+		expect(seenFrom(gate.Far - 1)).toBeNil()
+	end)
+
+	it("does not come and go at the edge of a place", function()
+		local gate = require(UI.Theme).Guide.Plot.Gate
+		Steps.push(harness, { plot = 1 })
+		local under = seenFrom(gate.Far - 1)
+		expect(seenFrom(gate.Far + 1)).toEqual(under)
+		expect(seenFrom(gate.Near - 1)).toBeNil()
+		expect(seenFrom(gate.Near + 1)).toBeNil()
+		expect(seenFrom(gate.Near + gate.Slack + 1)).toEqual(under)
+	end)
+end)
+
 describe("PlotLabels of a plot that changes", function()
 	it("moves with the player to another plot and goes away without one", function()
 		Steps.push(harness, { plot = 1 })
