@@ -5,7 +5,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from kit import CORAL, MINT, SUNNY, WORK, Scene, at, grade, halo
+from kit import WORK, Scene, at, grade, halo
 from mapgen.pieces import meadow
 from kit import drawn
 
@@ -47,7 +47,7 @@ def storm(samples: int, size=1024) -> Image.Image:
     meadow_ground(scene)
     beast = at(x=-0.5, z=2.6, yaw=40, scale=2.25)
     scene.beast("meadow_epic", beast, strength=2.6)
-    scene.player(at(x=2.95, z=-8.6, yaw=46), "shh", SUNNY, {**TIPTOE, "Head": (2, -34, 0)})
+    scene.player(at(x=2.95, z=-8.6, yaw=46), {**TIPTOE, "Head": (2, -34, 0)})
     scene.lamp("SUN", (6, 9, -8), 4.2, "#c3c8ff", size=6)
     scene.lamp("AREA", (-2, 13, 17), 4200, "#ff8fd0", to=(0, 4, 0), size=9)
     scene.lamp("AREA", (10, 7, -14), 900, "#ffd9a0", to=(3.4, 3, -8.6), size=3)
@@ -67,7 +67,7 @@ HUG = {
     "LegL": (52, 0, 0), "KneeL": (-76, 0, 0), "FootL": (-34, 0, 0),
     "LegR": (-12, 0, 0), "KneeR": (-14, 0, 0), "FootR": (-50, 0, 0),
     "ArmL": (14, 0, -4), "ElbowL": (66, 0, 0), "HandL": (24, 0, 0),
-    "ArmR": (14, 0, 4), "ElbowR": (66, 0, 0), "HandR": (24, 0, 0), "Reach": 0.9,
+    "ArmR": (14, 0, 4), "ElbowR": (66, 0, 0), "HandR": (24, 0, 0),
 }  # fmt: skip
 
 
@@ -75,7 +75,7 @@ def armful(samples: int, size=1024) -> Image.Image:
     """B: the trip home on tiptoe, with a beast far too big in the arms."""
     scene = Scene()
     meadow_ground(scene)
-    scene.player(at(x=2.3, z=0.6, yaw=62), "strain", CORAL, HUG)
+    scene.player(at(x=2.3, z=0.6, yaw=62), HUG)
     beast = at(x=-1.0, y=2.95, z=0.9, yaw=-6, scale=0.84, pitch=-5)
     scene.beast("meadow_epic", beast, strength=1.6)
     scene.bubble(scene.snout("meadow_epic", beast) + (-1.75, 0.55, -0.3), 0.6)
@@ -103,9 +103,9 @@ def hush(samples: int, size=1024) -> Image.Image:
         "Hips": (-4, 0, 0), "Chest": (-8, 0, 0), "Head": (8, 0, -6),
         "LegL": (40, 0, -4), "KneeL": (-74, 0, 0), "FootL": (-30, 0, 0),
         "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-50, 0, 0),
-        "ArmL": (10, 0, -66), "ElbowL": (20, 0, -30), "ArmR": (70, 60, 0), "ElbowR": (92, 0, 0), "HandR": (12, 0, 0), "PointR": True,
+        "ArmL": (10, 0, -66), "ElbowL": (20, 0, -30), "ArmR": (70, 60, 0), "ElbowR": (92, 0, 0), "HandR": (12, 0, 0),
     }  # fmt: skip
-    scene.player(at(x=2.5, z=-8.6, yaw=-8), "shh", MINT, pose)
+    scene.player(at(x=2.5, z=-8.6, yaw=-8), pose)
     nose = scene.snout("meadow_rare", beast)
     scene.bubble(nose + (-6.6, 1.6, 1.0), 1.75)
     scene.lamp("SUN", (7, 9, -9), 2.6, "#ffd6b0", size=5)

@@ -13,7 +13,6 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-HEAD = 1.34  # studs a side: a little over what Roblox draws, so that the face reads in small
 
 
 def linear(value):
@@ -191,102 +190,73 @@ def joint(parent, at, turn=(0, 0, 0), name="Joint"):
 
 # --- the player -----------------------------------------------------------------------------------
 
+STONE = "#a3a2a5"  # the grey of the dummy: Medium stone grey
+# Each piece of the R15 dummy of Roblox Studio: what it hangs from, where its joint is in that piece, where in its own,
+# and its size. As they are in content/avatar/characterR15.rbxm; the right side, which the left mirrors.
+RIG = (
+    ("Chest", "Hips", (0, 0.2, 0), (0, -0.8, 0), (2, 1.6, 1)),
+    ("ArmR", "Chest", (1, 0.563, 0), (-0.5, 0.394, 0), (1, 1.169, 1)),
+    ("ElbowR", "ArmR", (0, -0.334, 0), (0, 0.259, 0), (1, 1.052, 1)),
+    ("HandR", "ElbowR", (0, -0.501, 0), (0, 0.125, 0), (1, 0.3, 1)),
+    ("LegR", "Hips", (0.5, -0.2, 0), (0, 0.421, 0), (1, 1.217, 1)),
+    ("KneeR", "LegR", (0, -0.401, 0), (0, 0.379, 0), (1, 1.193, 1)),
+    ("FootR", "KneeR", (0, -0.547, 0), (0, 0.102, 0), (1, 0.3, 1)),
+)
 
-def person(spec):
-    """A character of round blocks. `pose` turns its joints, in degrees: a positive x swings a limb to the
-    front, and L is its own left, at -x... of who looks at its back. Its lowest point is put on the ground."""
-    look, pose = spec["look"], spec.get("pose", {})
-    skin, top, pants, shoes = (plain(look[k]) for k in ("skin", "top", "pants", "shoes"))
-    trim, sole, hair = plain(look["trim"]), plain(look.get("sole", "#f4f1ea")), plain(look["hair"], 0.75)
+
+def mirrored(point):
+    return (-point[0], *point[1:])
+
+
+def head_of(arrays, material, face, parent):
+    """The head of the dummy, from its own mesh, and its face over the part of it that looks to the front."""
+    points, triangles = arrays["dummy.head/points"], arrays["dummy.head/triangles"]
+    skull = bpy.data.meshes.new("Head")
+    skull.from_pydata(points.astype(float).tolist(), [], triangles.tolist())
+    skull.polygons.foreach_set("use_smooth", [True] * len(triangles))
+    skull.materials.append(material)
+    skull.normals_split_custom_set_from_vertices(arrays["dummy.head/normals"].astype(float).tolist())
+    normals = arrays["dummy.head/normals"]
+    front = triangles[(normals[triangles][:, :, 2] < -0.05).all(1)]
+    mask = bpy.data.meshes.new("Face")
+    mask.from_pydata((points + normals * 0.006).astype(float).tolist(), [], front.tolist())
+    wide, tall = 0.6, 0.6  # half of what the picture covers
+    corner = np.empty(len(mask.loops), int)
+    mask.loops.foreach_get("vertex_index", corner)
+    # Its right is at x > 0, which is the left of who looks at it.
+    uv = np.c_[0.5 - points[:, 0] / wide / 2, 0.5 + points[:, 1] / tall / 2][corner]
+    mask.uv_layers.new(name="UVMap").data.foreach_set("uv", uv.astype("f").ravel())
+    mask.materials.append(decal(face))
+    made = []
+    for name, data in (("Head", skull), ("Face", mask)):
+        thing = bpy.data.objects.new(name, data)
+        bpy.context.scene.collection.objects.link(thing)
+        thing.parent, thing.matrix_local = parent, Matrix.Translation((0, 0.5, 0))
+        made.append(thing)
+    return made
+
+
+def person(spec, arrays):
+    """The dummy of Roblox in a pose, with its lowest point on the ground. `pose` turns its joints, in degrees: a
+    positive x swings a limb to the front. L is its own left, at -x."""
+    pose, stone = spec.get("pose", {}), plain(STONE, 0.6)
     root = joint(None, (0, 0, 0), name="Person")
-    hips = joint(root, (0, 2, 0), pose.get("Hips", (0, 0, 0)))
-    chest = joint(hips, (0, 0.35, 0), pose.get("Chest", (0, 0, 0)))
-    parts = [
-        box((1.9, 0.5, 1.0), pants, (0, 0.2, 0), hips),
-        box((2.0, 1.65, 1.08), top, (0, 0.82, 0), chest, bevel=0.14),
-        box((2.06, 0.24, 1.14), trim, (0, 0.12, 0), chest),
-        # The pocket of the hoodie and its strings.
-        box((1.15, 0.5, 0.1), trim, (0, 0.52, -0.55), chest, bevel=0.05),
-        box((0.09, 0.42, 0.07), sole, (-0.24, 1.18, -0.57), chest, bevel=0.03),
-        box((0.09, 0.42, 0.07), sole, (0.24, 1.18, -0.57), chest, bevel=0.03),
-        # The hood, down on the back.
-        box((1.5, 0.55, 0.6), top, (0, 1.5, 0.52), chest, (-14, 0, 0), bevel=0.2),
-    ]
-    neck = joint(chest, (0, 1.66, 0), pose.get("Head", (0, 0, 0)))
-    parts.append(box((HEAD, HEAD * 0.98, HEAD), skin, (0, HEAD / 2, 0), neck, bevel=0.2))
-    face = bpy.data.meshes.new("Face")
-    s = HEAD * 0.47
-    face.from_pydata([(s, -s, 0), (-s, -s, 0), (-s, s, 0), (s, s, 0)], [], [(0, 1, 2, 3)])
-    # Seen from the front its right is at -x... the picture is drawn as the viewer sees it.
-    face.uv_layers.new(name="UVMap").data.foreach_set("uv", [0, 0, 1, 0, 1, 1, 0, 1])
-    face.materials.append(decal(spec["face"]))
-    shown = bpy.data.objects.new("Face", face)
-    bpy.context.scene.collection.objects.link(shown)
-    shown.parent = neck
-    shown.matrix_local = Matrix.Translation((0, HEAD / 2, -HEAD / 2 - 0.012))
-    for size, at, turn in HAIR[look.get("cut", "tufts")]:
-        parts.append(box(size, hair, at, neck, turn, bevel=0.12))
-    if look.get("band"):
-        band = plain(look["band"])
-        parts.append(box((HEAD + 0.12, 0.24, HEAD + 0.12), band, (0, HEAD * 0.86, 0), neck, bevel=0.06))
-    for side, hand in (("L", -1), ("R", 1)):
-        shoulder = joint(chest, (hand * 1.02, 1.42, 0), pose.get(f"Arm{side}", (0, 0, 0)))
-        middle = hand * 0.42
-        parts.append(box((0.86, 1.05, 0.9), top, (middle, -0.36, 0), shoulder, bevel=0.14))
-        elbow = joint(shoulder, (middle, -0.8, 0), pose.get(f"Elbow{side}", (0, 0, 0)))
-        more = pose.get("Reach", 0)  # studs the forearms stretch to go round a beast
-        parts.append(box((0.84, 0.72 + more, 0.86), top, (0, -0.24 - more / 2, 0), elbow, bevel=0.14))
-        parts.append(box((0.9, 0.2, 0.92), trim, (0, -0.58 - more, 0), elbow, bevel=0.06))
-        wrist = joint(elbow, (0, -0.68 - more, 0), pose.get(f"Hand{side}", (0, 0, 0)))
-        parts.append(box((0.7, 0.5, 0.72), skin, (0, -0.24, 0), wrist, bevel=0.14))
-        if pose.get(f"Point{side}"):
-            parts.append(box((0.22, 0.62, 0.24), skin, (0, -0.72, -0.2), wrist, bevel=0.08))
-        thigh = joint(hips, (hand * 0.5, 0.05, 0), pose.get(f"Leg{side}", (0, 0, 0)))
-        parts.append(box((0.92, 1.1, 0.96), pants, (0, -0.45, 0), thigh, bevel=0.12))
-        knee = joint(thigh, (0, -0.95, 0), pose.get(f"Knee{side}", (0, 0, 0)))
-        parts.append(box((0.84, 0.8, 0.86), skin if look.get("shorts") else pants, (0, -0.32, 0), knee, bevel=0.12))
-        parts.append(box((0.88, 0.2, 0.9), sole, (0, -0.62, 0), knee, bevel=0.05))
-        ankle = joint(knee, (0, -0.72, 0.1), pose.get(f"Foot{side}", (0, 0, 0)))
-        parts.append(box((0.92, 0.36, 1.3), shoes, (0, -0.12, -0.24), ankle, bevel=0.13))
-        parts.append(box((0.96, 0.12, 1.36), sole, (0, -0.3, -0.24), ankle, bevel=0.05))
-    if look.get("pack"):
-        pack = plain(look["pack"])
-        parts.append(box((1.5, 1.5, 0.7), pack, (0, 0.75, 0.86), chest, bevel=0.2))
-        parts.append(box((1.1, 0.6, 0.25), trim, (0, 0.45, 1.25), chest, bevel=0.1))
+    pieces = {"Hips": joint(root, (0, 2.2, 0), pose.get("Hips", (0, 0, 0)))}
+    parts = [box((2, 0.4, 1), stone, (0, 0, 0), pieces["Hips"], bevel=0.05)]
+    for name, of, there, own, size in RIG:
+        both = ((name, of, there, own), (name[:-1] + "L", of[:-1] + "L" if of.endswith("R") else of, mirrored(there), mirrored(own)))
+        for label, parent, at, mine in both if name.endswith("R") else both[:1]:
+            turned = joint(pieces[parent], at, pose.get(label, (0, 0, 0)))
+            pieces[label] = joint(turned, tuple(-v for v in mine))
+            parts.append(box(size, stone, (0, 0, 0), pieces[label], bevel=0.05))
+    neck = joint(pieces["Chest"], (0, 0.8, 0), pose.get("Head", (0, 0, 0)))
+    skull, face = head_of(arrays, stone, spec["face"], neck)
+    parts.append(skull)
     bpy.context.view_layer.update()
     low = min((p.matrix_world @ Vector(c)).y for p in parts for c in p.bound_box)
     lift = Matrix.Translation((0, 0 if spec.get("floats") else -low, 0))
     root.matrix_world = TO_BLENDER @ matrix(spec["matrix"]) @ lift
-    return parts + [shown]
-
-
-T = HEAD  # the top of the head
-HAIR = {
-    "tufts": [
-        ((T + 0.1, 0.34, T + 0.12), (0, T - 0.02, 0.03), (0, 0, 0)),
-        ((T + 0.1, 0.9, 0.36), (0, T - 0.45, T / 2 - 0.1), (0, 0, 0)),
-        ((0.44, 0.56, 0.24), (-0.48, T - 0.14, -T / 2 - 0.02), (0, 0, 12)),
-        ((0.44, 0.4, 0.24), (-0.1, T - 0.06, -T / 2 - 0.05), (0, 0, -10)),
-        ((0.5, 0.48, 0.24), (0.38, T - 0.1, -T / 2 - 0.03), (0, 0, -18)),
-        ((0.56, 0.5, 0.5), (-0.4, T + 0.2, -0.36), (22, 0, 22)),
-        ((0.6, 0.62, 0.5), (0.08, T + 0.28, -0.38), (28, 0, -8)),
-        ((0.5, 0.46, 0.46), (0.48, T + 0.16, -0.2), (14, 0, -30)),
-        ((0.56, 0.54, 0.5), (-0.24, T + 0.26, 0.22), (-14, 0, 14)),
-        ((0.54, 0.46, 0.5), (0.3, T + 0.22, 0.34), (-22, 0, -16)),
-        ((0.16, 0.5, 0.44), (-T / 2 - 0.02, T - 0.36, 0.16), (0, 0, 0)),
-        ((0.16, 0.5, 0.44), (T / 2 + 0.02, T - 0.36, 0.16), (0, 0, 0)),
-    ],
-    "tail": [
-        ((T + 0.1, 0.34, T + 0.12), (0, T - 0.02, 0.03), (0, 0, 0)),
-        ((T + 0.1, 1.05, 0.36), (0, T - 0.52, T / 2 - 0.1), (0, 0, 0)),
-        ((0.9, 0.34, 0.22), (0.2, T - 0.12, -T / 2 - 0.03), (0, 0, -16)),
-        ((0.42, 0.42, 0.22), (-0.48, T - 0.12, -T / 2 - 0.02), (0, 0, 20)),
-        ((0.16, 0.86, 0.34), (-T / 2 - 0.02, T - 0.5, -0.2), (0, 0, 0)),
-        ((0.16, 0.86, 0.34), (T / 2 + 0.02, T - 0.5, -0.2), (0, 0, 0)),
-        ((0.62, 0.62, 0.6), (0, T + 0.12, T / 2 + 0.24), (-20, 0, 0)),
-        ((0.52, 1.2, 0.48), (0, T - 0.56, T / 2 + 0.62), (-22, 0, 0)),
-    ],
-}
+    return parts + [face]
 
 
 # --- the picture ----------------------------------------------------------------------------------
@@ -369,7 +339,7 @@ def main(path):
         scene.collection.objects.link(thing)
         (glowing if item["kind"] == "glow" else solid).append(thing)
     for one in spec.get("people", []):
-        solid += person(one)
+        solid += person(one, arrays)
     bubbles = []
     for ball in spec.get("bubbles", []):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=ball["radius"], segments=64, ring_count=32)

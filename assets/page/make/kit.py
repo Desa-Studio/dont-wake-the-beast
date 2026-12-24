@@ -1,4 +1,4 @@
-"""What every picture of the page is made of: the meshes of the game, the faces of the player and the paint
+"""What every picture of the page is made of: the meshes of the game, the dummy of Roblox and the paint
 that goes on top. Nothing here is a new model: beasts, maps and carts are the ones the game draws."""
 
 from __future__ import annotations
@@ -113,8 +113,9 @@ class Scene:
     def bubble(self, where, radius: float, color: str = "#dff4ff") -> None:
         self.bubbles.append({"at": [float(v) for v in where], "radius": radius, "color": color})
 
-    def player(self, where: np.ndarray, face: str, look: dict, pose: dict, **more) -> None:
-        self.people.append({"matrix": where.reshape(-1).tolist(), "face": str(face_of(face)), "look": look, "pose": pose, **more})
+    def player(self, where: np.ndarray, pose: dict, **more) -> None:
+        self.meshes |= dummy_head()
+        self.people.append({"matrix": where.reshape(-1).tolist(), "face": str(dummy_face()), "pose": pose, **more})
 
     def pieces(self, made: dict, places: list[dict], move: np.ndarray | None = None, strength: float = 2.0) -> None:
         """The pieces of the map, as mapgen lays them, all of them moved by `move`."""
@@ -159,58 +160,36 @@ class Scene:
 
 # --- the player -----------------------------------------------------------------------------------
 
-SUNNY = {"skin": "#eaa67c", "top": "#ffb31a", "trim": "#e8830c", "pants": "#2b3a67", "shoes": "#e5484d", "hair": "#4a2a1c", "cut": "tufts"}
-MINT = {"skin": "#b87a50", "top": "#23c4a4", "trim": "#0f8f7a", "pants": "#4b3b78", "shoes": "#ffd23f", "hair": "#1f1a24", "cut": "tail"}
-CORAL = {"skin": "#eeb48c", "top": "#f2557a", "trim": "#b92e58", "pants": "#27324a", "shoes": "#38b6ff", "hair": "#c4682a", "cut": "tufts"}
+
+def studio(file: str) -> Path:
+    """A file of the content folder that Roblox Studio brings."""
+    return sorted(Path.home().glob(f"AppData/Local/Roblox/Versions/*/content/{file}"))[0]
 
 
-def face_of(kind: str) -> Path:
-    """The face of a player, drawn by us: `shh`, `strain`, `panic` or `joy`."""
-    out = WORK / "faces" / f"{kind}.png"
+@lru_cache
+def dummy_head() -> dict[str, np.ndarray]:
+    """The head of the dummy as it is in Studio, a mesh of version 2.00, a stud and a quarter tall as its character has it."""
+    raw = studio("avatar/heads/head.mesh").read_bytes()
+    assert raw.startswith(b"version 2.00\n"), raw[:16]
+    start = raw.index(b"\n") + 1
+    header, wide = int.from_bytes(raw[start : start + 2], "little"), raw[start + 2]
+    points, faces = (int.from_bytes(raw[start + k : start + k + 4], "little") for k in (4, 8))
+    at = start + header
+    table = np.frombuffer(raw, np.uint8, points * wide, at).reshape(points, wide)
+    values = table[:, :32].copy().view("<f4").reshape(points, 8)
+    triangles = np.frombuffer(raw, "<u4", faces * 3, at + points * wide).reshape(faces, 3)
+    return {"dummy.head/points": values[:, :3] * 1.04, "dummy.head/normals": values[:, 3:6], "dummy.head/triangles": triangles}
+
+
+def dummy_face() -> Path:
+    """The face of the dummy, eight times larger and with its edges sharp: Studio brings it at 128 pixels."""
+    out = WORK / "faces" / "dummy.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    n = 1024
-    face = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    pen, ink, white = ImageDraw.Draw(face), "#22161a", "#ffffff"
-
-    def eye(x, y, wide, tall, look=(0, 0), iris=0.62):
-        pen.ellipse((x - wide - 14, y - tall - 14, x + wide + 14, y + tall + 14), ink)
-        pen.ellipse((x - wide, y - tall, x + wide, y + tall), white)
-        r = wide * iris
-        a, b = x + look[0], y + look[1]
-        pen.ellipse((a - r, b - r * 1.15, a + r, b + r * 1.15), ink)
-        pen.ellipse((a - r * 0.55, b - r * 0.8, a + r * 0.05, b - r * 0.2), white)
-
-    def brow(x, y, wide, tilt, thick=40):
-        pen.line((x - wide, y + tilt, x + wide, y - tilt), ink, thick)
-        for s in (-1, 1):
-            pen.ellipse((x + s * wide - thick / 2, y - s * tilt - thick / 2, x + s * wide + thick / 2, y - s * tilt + thick / 2), ink)
-
-    if kind == "shh":
-        eye(310, 470, 108, 150, (46, 24)), eye(714, 470, 108, 150, (46, 24))
-        brow(290, 236, 92, 34), brow(734, 236, 92, -34)
-        pen.ellipse((462, 740, 562, 836), ink)
-        pen.ellipse((486, 770, 538, 822), "#b5413f")
-    elif kind == "strain":
-        eye(310, 470, 104, 128, (-30, -40), 0.5), eye(714, 470, 104, 128, (-30, -40), 0.5)
-        brow(300, 258, 96, 44), brow(724, 258, 96, -44)
-        pen.rounded_rectangle((300, 706, 724, 872), 70, ink)
-        pen.rounded_rectangle((324, 728, 700, 850), 52, white)
-        for x in range(399, 700, 75):
-            pen.line((x, 728, x, 850), ink, 14)
-        pen.line((324, 789, 700, 789), ink, 14)
-    elif kind == "panic":
-        eye(300, 440, 124, 164, (0, 10), 0.42), eye(724, 440, 124, 164, (0, 10), 0.42)
-        brow(290, 196, 96, 50), brow(734, 196, 96, -50)
-        pen.rounded_rectangle((330, 684, 694, 936), 116, ink)
-        pen.rounded_rectangle((396, 706, 628, 756), 20, white)
-        pen.ellipse((404, 806, 620, 930), "#c9484a")
-    else:
-        eye(310, 460, 104, 136, (0, 0), 0.7), eye(714, 460, 104, 136, (0, 0), 0.7)
-        brow(300, 240, 90, 14), brow(724, 240, 90, -14)
-        pen.pieslice((296, 560, 728, 912), 0, 180, ink)
-        pen.pieslice((330, 596, 694, 880), 0, 180, "#c9484a")
-        pen.rectangle((352, 736, 672, 778), white)
-    face.resize((512, 512), Image.LANCZOS).save(out)
+    alpha = Image.open(studio("textures/face.png")).convert("LA").getchannel("A").resize((1024, 1024), Image.BICUBIC)
+    alpha = alpha.filter(ImageFilter.GaussianBlur(3)).point([min(255, max(0, round((v - 128) * 6 + 128))) for v in range(256)])
+    face = Image.new("RGBA", alpha.size, "#0b0b0d")
+    face.putalpha(alpha)
+    face.save(out)
     return out
 
 
@@ -219,8 +198,7 @@ def face_of(kind: str) -> Path:
 
 def font(size: int) -> ImageFont.FreeTypeFont:
     """The letters of the buttons of the game: Montserrat (SIL OFL), as Roblox Studio brings it."""
-    found = sorted(Path.home().glob("AppData/Local/Roblox/Versions/*/content/fonts/Montserrat-Black.ttf"))
-    return ImageFont.truetype(str(found[0]), size)
+    return ImageFont.truetype(str(studio("fonts/Montserrat-Black.ttf")), size)
 
 
 def halo(picture: Image.Image, glow: Image.Image, sizes=((6, 0.5), (22, 0.5), (60, 0.45))) -> Image.Image:

@@ -14,7 +14,7 @@ from cartgen.cart import HANDS, HITCH_HEIGHT, HITCH_LENGTH, ROOT_HEIGHT, ROOT_HI
 from cartgen.carts import CARTS
 from cartgen.shape import joined, moved, turn
 from mapgen.sheet import DAY as NOON
-from kit import CORAL, MINT, SUNNY, WORK, Scene, at, beast_meshes, drawn, grade, halo, words
+from kit import WORK, Scene, at, beast_meshes, drawn, grade, halo, words
 
 FULL, DRAFT = (1920, 1080), (960, 540)
 DAY = [(0, "#d9efff"), (0.4, "#4fa8f0")]  # from the horizon up
@@ -109,7 +109,7 @@ def heist(samples: int, size) -> tuple[Image.Image, dict]:
     scene.pieces(made, without(places, spot[0], spot[1], 17), strength=2.0)
     beast = at(x=spot[0], z=spot[1], yaw=132, scale=1.25)
     scene.beast("meadow_epic", beast, strength=1.6)
-    scene.player(at(x=spot[0] - 7.6, z=spot[1] + 6.8, yaw=-118), "shh", SUNNY, {**SNEAK, "Head": (4, -26, 0)})
+    scene.player(at(x=spot[0] - 7.6, z=spot[1] + 6.8, yaw=-118), {**SNEAK, "Head": (4, -26, 0)})
     scene.bubble(scene.snout("meadow_epic", beast) + (0.2, 0.7, 0.5), 0.8)
     sun(scene, module.LIGHT, 0.9)
     eye = (spot[0] - 3.4, 3.4, spot[1] + 25)
@@ -120,7 +120,7 @@ def heist(samples: int, size) -> tuple[Image.Image, dict]:
     return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.25, 0.17), 0.17, tilt=5)
 
 
-def hitched(scene: Scene, index: int, where: np.ndarray, load: list, look: dict, face: str) -> None:
+def hitched(scene: Scene, index: int, where: np.ndarray, load: list) -> None:
     """A cart as the game puts it together, its beasts on their seats and who pulls it, running."""
     cart = CARTS[index - 1]
     shapes, solid, light = cart.shapes, [], []
@@ -145,7 +145,7 @@ def hitched(scene: Scene, index: int, where: np.ndarray, load: list, look: dict,
         wide, _, deep = np.ptp(body, axis=0)
         scale = min(seat.room[0] / wide, seat.room[2] / deep, 1.0)
         scene.beast(name, where @ at(*seat.at, scale=scale), mutation, clip, strength=1.4)
-    scene.player(where @ at(root[0], 0, root[2]), face, look, {**HAUL, "Head": (20, -34, 0)})
+    scene.player(where @ at(root[0], 0, root[2]), {**HAUL, "Head": (20, -34, 0)})
 
 
 def escape(samples: int, size) -> tuple[Image.Image, dict]:
@@ -156,7 +156,7 @@ def escape(samples: int, size) -> tuple[Image.Image, dict]:
     scene.pieces(made, without(places, 4, z, 15), strength=2.0)
     where = at(x=4, z=z, yaw=180 + 14)
     load = [("meadow_rare", None, None), ("meadow_epic", None, ("Idle", 0.4)), ("meadow_uncommon", "Golden", None), ("meadow_common", None, None)]
-    hitched(scene, 3, where, load, CORAL, "panic")
+    hitched(scene, 3, where, load)
     sun(scene, module.LIGHT, 0.95)
     scene.lamp("AREA", (-4, 8, z + 24), 700, "#fff0d8", to=(2, 3, z + 8), size=4)
     picture, glow = scene.paint(
@@ -178,8 +178,8 @@ def legendary(samples: int, size) -> tuple[Image.Image, dict]:
     scene, (x, z) = Scene(), (-6, -318)
     scene.pieces(made, without(places, x, z, 20), strength=2.0)
     scene.beast("meadow_legendary", at(x=x, z=z, yaw=180 - 20), clip=("Idle", 0.5), strength=0.9)
-    scene.player(at(x=x - 8.2, z=z + 8.5, yaw=-78), "panic", MINT, GAPE)
-    scene.player(at(x=x + 8.4, z=z + 9.0, yaw=74), "joy", SUNNY, {**GAPE, "ArmR": (0, 0, 150), "ElbowR": (10, 0, 0)})
+    scene.player(at(x=x - 8.2, z=z + 8.5, yaw=-78), GAPE)
+    scene.player(at(x=x + 8.4, z=z + 9.0, yaw=74), {**GAPE, "ArmR": (0, 0, 150), "ElbowR": (10, 0, 0)})
     dusk = {**module.LIGHT, "color": (1, 0.72, 0.46), "power": 2.4}
     sun(scene, dusk, 1.0)
     scene.lamp("POINT", (x + 1, 14, z + 7), 2600, "#ffc23a", size=2.5)
@@ -208,7 +208,7 @@ def pen(samples: int, size) -> tuple[Image.Image, dict]:
     ]  # fmt: skip
     for name, mutation, clip, seconds, a, z, yaw in herd:
         scene.beast(name, at(x=x + a, y=0.1, z=z, yaw=yaw + 180, scale=1.15), mutation, (clip, seconds), strength=1.2)
-    scene.player(at(x=x - 5.4, y=0.9, z=1.8, yaw=-10), "joy", MINT, CHEER, floats=True)
+    scene.player(at(x=x - 5.4, y=0.9, z=1.8, yaw=-10), CHEER, floats=True)
     sun(scene, NOON, 0.95)
     scene.lamp("AREA", (x - 2, 9, -12), 1100, "#fff0d8", to=(x - 1, 3, 6), size=6)
     picture, glow = scene.paint(
