@@ -105,7 +105,8 @@ describe("The painted ring", function()
 		local points = ring.Size.Keypoints
 		local studs = LOOK.WaveStuds :: number
 		local wide = points[#points].Value
-		expect(wide >= 2 * studs and wide <= 2.5 * studs).toBe(true)
+		-- The size of a particle that lies flat goes from its middle to its side (seen in Studio).
+		expect(wide >= studs and wide <= 1.25 * studs).toBe(true)
 	end)
 
 	it("leaves the arcs when its picture does not come", function()

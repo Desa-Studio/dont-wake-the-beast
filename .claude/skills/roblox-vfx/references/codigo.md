@@ -156,7 +156,8 @@ nuestro laboratorio; lo marcado «otros», no lo hemos comprobado.
 - **`Acceleration`** es del mundo: no gira con el emisor.
 - **`Shape` `Sphere` y `Cylinder`** solo van bien en una pieza, no en un `Attachment`.
 - **`Orientation = VelocityPerpendicular`** con `Speed` 0,01 hacia arriba tumba la partícula en el
-  suelo. `Speed` 0 la deja sin dirección.
+  suelo. `Speed` 0 la deja sin dirección. Tumbada, su `Size` va **del centro al borde**: para un anillo de radio 12,
+  12 y no 24. No hay tope hasta 71 studs (visto).
 - **Una textura que no ha cargado** convierte un `Beam` en una cinta lisa opaca. Precarga.
 - **`Segments` de un `Beam`:** al menos los puntos de color o transparencia menos uno.
 - **Un `Trail` que se enciende** une el lugar donde se apagó con el de ahora: `Clear()` antes.
@@ -164,7 +165,7 @@ nuestro laboratorio; lo marcado «otros», no lo hemos comprobado.
   cuanta más pantalla cubre. Ya lo usan `Beacons`: ninguna aura lleva uno.
 - **Destruir o sacar del mundo un emisor** borra sus partículas vivas: vuelve a la reserva después
   de su `Lifetime` más larga.
-- **Un `Beam` sin `FaceCamera` va por el eje X de sus `Attachment` y se ensancha por el Y** (visto por G1). Con el
+- **Un `Beam` sin `FaceCamera` va por el eje X de sus `Attachment` y se ensancha por el Y** (visto por G1; corregido en la franja de la noche de J1). Con el
   eje cambiado, una franja que debía cruzar el mapa corre a lo largo de él.
 - **`ZOffset` en un `Beam` lo agranda** (en una partícula, no): déjalo a menos de 1 (otros).
 - **El humo a ras de suelo** sale cortado en línea recta: levántalo con `Acceleration` hacia arriba (otros).

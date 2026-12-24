@@ -45,7 +45,8 @@ end
 
 -- Lets `ring` go around `spot`: most of its way at once, as Rings.
 function PaintedRing.play(ring: PaintedRing, spot: BasePart, way: Way)
-	local full = 2 * way.Studs * MARGIN
+	-- The size of a particle that lies flat goes from its middle to its side (seen in Studio).
+	local full = way.Studs * MARGIN
 	ring.middle.Position = Vector3.new(0, way.Up, 0)
 	ring.middle.Parent = spot
 	ring.emitter.Color = ColorSequence.new(way.Color)

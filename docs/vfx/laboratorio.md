@@ -79,5 +79,7 @@ sale sin parar, en `streams`. `Kit.luau` trae piezas, emisores, curvas y los dos
 
 - **Con la ventana de Studio minimizada, `screen_capture` pinta la interfaz y deja el mundo en negro**, sin
   avisar (lo encontró J1).
+- **`Burst…` y `OldBurst…`** (`Golden`, `Crystal`, `Shadow`) son el estallido del juego con y sin las texturas propias; `AuraGame…`
+  y `Old…`, el aura.
 - **En el juego, `Auto` baja a `Low` si Studio va en calidad 4 (J1) o el PC está cargado (G1)**, y no sale ninguna partícula. Pon `High`
   en Settings antes de juzgar un efecto. El laboratorio no lo necesita: `low` se le dice en cada toma.

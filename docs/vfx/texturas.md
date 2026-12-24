@@ -23,7 +23,7 @@ Hay **cuatro subidas** (privadas, el 2026-12-24, con el sí del usuario): las ho
   lado. El primer fotograma vale solo: Roblox apaga las hojas en teléfonos con poca memoria.
 - Sin subir: `glow`, `spark` y `bolt`, y las siete sueltas. Hoy nada las necesita.
 
-**En el juego, sin ver todavía en Studio.**
+**Vistas en Studio, en PC,** a 26, 34 y 40 studs, de día, de noche y en la nieve. Sin ver en un teléfono.
 
 ## Las que trae Roblox
 
