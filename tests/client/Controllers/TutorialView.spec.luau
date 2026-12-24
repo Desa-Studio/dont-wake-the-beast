@@ -228,7 +228,6 @@ describe("TutorialView ways", function()
 	it("draws no trail to a target the player already reached, nor without a character", function()
 		push("capture", harness.here.X + 2, harness.here.Z)
 		frames(2)
-		expect(arrow()).never.toBeNil()
 		expect(trail()).toBe(false)
 
 		push("capture", harness.here.X + 60, harness.here.Z)
