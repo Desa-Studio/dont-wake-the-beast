@@ -1,0 +1,17 @@
+{
+  "name": "dwtb-trailer",
+  "private": true,
+  "description": "The edit of the trailer and of the three clips. It runs from a copy on D:, never from the repository: see edit.sh.",
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}
