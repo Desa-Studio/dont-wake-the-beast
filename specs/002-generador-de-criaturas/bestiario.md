@@ -60,8 +60,9 @@ cómo se ven hoy en bloques en el juego, llevada a la anatomía de las de Meadow
 |---|---|---|---|---|---|---|
 | **Ember Napper** | Common | Zorro adulto y flaco, del color del hollín. Patas largas y negras, orejas altas, pecho de ceniza y una cola espesa que arde desde la mitad. | Cuadrúpedo | Las llamas de la cola, naranja brasa | En ovillo, como un zorro, con la cola junto al hocico | 3,6 × 6,2 |
 | **Cinder Slumber** | Uncommon | Galápago gigante de lava enfriada. Domo alto y limpio de placas, patas de columna, cuello largo y pico ganchudo. | Cuadrúpedo | La lava de las grietas del caparazón, naranja rojizo | El caparazón en el suelo y el cuello estirado entre las manos, como un galápago gigante | 4,2 × 6,7 |
-| **Magma Mumbler** | Rare | Rinoceronte de basalto. Columnas de basalto en vertical por todo el lomo, piel en placas y un solo cuerno enorme. | Cuadrúpedo | El cuerno, rojo lava | Sobre el vientre, como un rinoceronte: las manos dobladas bajo el pecho y la barbilla en el suelo | 5,8 × 8 |
+| **Magma Mumbler** | Rare | Rinoceronte de basalto. Columnas de basalto en vertical por todo el lomo, piel en placas y un solo cuerno enorme. | Cuadrúpedo | El cuerno, rojo lava | Sobre el vientre, como un rinoceronte: las manos dobladas bajo el pecho y la barbilla en el suelo | 6,2 × 8,5 |
 | **Obsidian Dreamer** | Epic | Pantera de vidrio volcánico, larga y baja, de caras afiladas. Hojas de obsidiana por el lomo y una cola que acaba en hoja. | Cuadrúpedo | Las hojas del lomo, magenta | Como un leopardo: la barbilla sobre las manos y la cadera vencida a un lado | 5,4 × 11,5 |
+| **Eruption King** | Legendary | Gorila de lomo plateado con un volcán a la espalda: un cono de coladas viejas con el borde roto. Hombros enormes, melena alrededor de la cara y una corona de puntas de basalto. | Bípedo, sobre los nudillos | La lava del cráter y la que se derrama por el cono, naranja | De bruces, como un gorila, con la cabeza sobre los brazos | 12,1 × 9,7 |
 
 ## Legendary · las míticas
 
