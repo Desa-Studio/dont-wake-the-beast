@@ -20,10 +20,12 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 
 -- What to fill: change these before pasting. `TRAINING` puts the eight treadmills to run and tells the
 -- player of a delivery every 3 s, scene 4, by the state a real one sends: nothing changes in the server.
+-- `LEVEL` is the level of the eight treadmills; nil leaves each as it is.
 -- `EFFECTS` is the detail of the effects the player's client is told; nil leaves it alone. Always give
 -- one to measure: `Auto` goes down to `Low` on its own.
 local BEASTS, COINS, RATE = 30, 10000, 50
 local TRAINING = false
+local LEVEL: number? = nil
 local EFFECTS: ("High" | "Low")? = "High"
 local DELIVERIES = 60
 
@@ -70,6 +72,9 @@ local function fill(model: Instance, index: number, owner: number)
 	local treadmill = model:FindFirstChild("Treadmill")
 	if treadmill then
 		treadmill:SetAttribute("TrainingUserId", if TRAINING then owner else nil)
+		if LEVEL then
+			treadmill:SetAttribute("Level", LEVEL)
+		end
 	end
 end
 
