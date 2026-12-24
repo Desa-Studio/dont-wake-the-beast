@@ -4,6 +4,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
+local CartModels = require(ReplicatedStorage.Shared.Config.CartModels)
 local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local Stands = require(ReplicatedStorage.Shared.Config.Stands)
@@ -104,6 +106,26 @@ describe("StandRules.spot and the map", function()
 					if touches(spotOf(index, panel), solid) then
 						table.insert(wrong, `{panel} of plot {index}`)
 					end
+				end
+			end
+		end
+		expect(wrong).toEqual({})
+	end)
+
+	it("keeps every circle off the handle of any parked cart", function()
+		local wrong: { string } = {}
+		local cart = WorldLayout.plot(1).cart
+		for index, model in CartModels do
+			local look = assert(CartLooks.Looks[index], "expected the look of the cart")
+			local length = CartLooks.TongueLength + model.Grip.Size.Z
+			local front = cart.z - look.Size.Z / 2
+			local handle: Zone = {
+				center = { x = cart.x, z = front - length / 2 },
+				size = { x = model.Grip.Size.X, z = length },
+			}
+			for _, panel in PANELS do
+				if touches(spotOf(1, panel), handle) then
+					table.insert(wrong, `{panel} and cart {index}`)
 				end
 			end
 		end
