@@ -20,7 +20,7 @@ dormida y la cambia delante de todos.
    llegado. Una `Golden` no lo cuenta a nadie.
 2. Quien entra después ve la columna, pero ni el aviso ni la escena.
 3. La columna se va en cuanto alguien captura a la bestia o ella desaparece.
-4. La estrella cae cada 600 s de la hora del servidor, la misma en todos los servidores; avisa 10 s antes; elige un bioma que alguien tenga
+4. La estrella se llama al terminar el amanecer de una de cada dos noches (`NightRules`), a la misma hora en todos los servidores; avisa 10 s antes; elige un bioma que alguien tenga
    abierto; nunca cae sobre una `Legendary`, sobre una mutada ni sobre una que alguien esté capturando. Si su bestia deja de valer mientras
    cae, se desvía a la más cercana del mismo bioma. Sin ninguna, no cae.
 5. La mutación de la estrella sale con 75 % `Golden`, 22 % `Crystal` y 3 % `Shadow`, y el cliente no la sabe hasta que cae.
@@ -28,3 +28,23 @@ dormida y la cambia delante de todos.
 7. Con `Beast effects` en `Low` o con menos movimiento pedido en Roblox quedan la luz y el texto: ni partículas, ni temblor.
 8. Ningún destello pasa de la opacidad de `Config/EffectLooks.Flash`.
 9. Ni la estrella ni las mutaciones adelantan los renacimientos más de un 5 % en `tests/balance`.
+10. Una `Legendary` dormida se dibuja al doble, o a lo que quepa para llegar a ella por su lado estrecho sin meterse en su cuerpo: la
+    captura sigue siendo a 8 studs de su centro. En brazos y en carreta mide lo de hoy (D123).
+11. En el corral, tres auras como mucho por corral y doce en total: las más raras primero.
+
+## Decisiones
+
+| | Qué | Por qué | Deshacerlo |
+|---|---|---|---|
+| J4-D01 | El servidor cuenta las bestias raras en la clave de estado `wonders` (especie, tipo, bioma, lugar y hora) y la estrella en `star` | El lugar tiene `StreamingEnabled`: a quien está en la plaza no le llega el modelo de una bestia a 600 studs | Quitar `Services/Wonders` y las dos claves |
+| J4-D02 | Una `Legendary` va en `wonders` como `Legendary`, tenga la mutación que tenga | Su haz dorado es lo que se busca; el aviso ya es suyo | Una línea en `Services/Wonders` |
+| J4-D03 | Una `Golden` no se cuenta a nadie: los destellos salen del atributo del modelo cercano | Nace cada 2 o 3 minutos; contarla sería ruido | `Wonders.Told.Golden = true` |
+| J4-D04 | Más allá de 400 studs, los efectos se dibujan a 400 en la misma dirección y encogidos en proporción | El motor deja de dibujar un `Beam` entre 535 y 650 studs. En pantalla es idéntico | `WonderLooks.FarStuds` |
+| J4-D05 | La estrella que se queda sin su bestia se desvía a la más cercana del mismo bioma | Perderla castigaría a todo el servidor por la captura de uno | `Services/Wonders.aim` |
+| J4-D06 | El bioma de la estrella se sortea con el peso de quién lo tiene abierto | Con uno solo en `Volcano` y siete en `Meadow`, casi siempre cae donde alguien puede correr | `StarRules.pick` |
+| J4-D07 | La mutación no se sabe hasta que cae; el lugar se marca desde el aviso con un hilo dorado | La sorpresa es el premio, y diez segundos no dan para buscar además el sitio | `WonderLooks.Pillars.Star` |
+| J4-D08 | Una `Shadow` hecha por la estrella también tiene sus tres segundos | Es igual de rara | Una condición en `Effects.onWonder` |
+| J4-D09 | La oscuridad de la `Shadow` es un `ColorCorrectionEffect` propio que solo oscurece | `AmbienceView` es de J1 y está cambiando; dura 4 s. Puede pasar a `AmbienceView.setLayer` cuando exista | `Effects/Omen` |
+| J4-D10 | El temblor y el destello de la `Shadow` solo alcanzan 300 studs y se debilitan con la distancia | El cielo y el cartel ya son de todos; sacudir a quien carga una bestia lejos sería un castigo | `WonderLooks.Omen.NearStuds` |
+| J4-D11 | Un aviso a la vez y por rareza: `Shadow`, estrella, `Crystal`; lo que espera más de 6 s no se dice | En una `Golden Moon` pueden nacer varias en el mismo amanecer | `rank` en `Hud/WonderNotice` |
+| J4-D12 | La columna no vuelve si una bestia capturada se escapa | Entonces ya tiene su baliza de bestia suelta | `Services/Wonders` |
