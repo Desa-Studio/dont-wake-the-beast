@@ -8,13 +8,13 @@ from mapgen.voxels import Grid
 
 from ..cart import Cart, Wheel, rows
 from ..shape import Shape, fill
-from .common import lantern, spoked, straight_grip
+from .common import jar, spoked, straight_grip
 from .wounds import Cage, wounds
 
 HULL, HULL_LIGHT, HULL_DARK = "#5a3350", "#77466a", "#3b2238"
 GOLD, GOLD_LIGHT, GOLD_DARK = "#ffb829", "#ffe07a", "#c9821a"
 DECK, DECK_LIGHT, IVORY = "#b57a45", "#cf9558", "#fff0cf"
-RED, TEAL, METAL, LIGHT = "#d63d3d", "#2fb5a5", "#40303c", "#ffc845"
+RED, TEAL, LIGHT = "#d63d3d", "#2fb5a5", "#ffc845"
 RADIUS = 1.5
 
 
@@ -29,7 +29,7 @@ def body() -> Shape:
     _prow(base)
     _stern(base)
     for x in (-3.1, 3.1):
-        lantern(made, (x, 4.45, 5.85), GOLD_DARK, LIGHT)
+        jar(made, (x, 4.45, 5.85), GOLD, LIGHT)
     return made
 
 

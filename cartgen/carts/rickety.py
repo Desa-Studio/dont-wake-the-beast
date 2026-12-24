@@ -1,4 +1,4 @@
-"""Rickety Wagon: crooked old boards tied with rope, a lantern and a wheel that was mended."""
+"""Rickety Wagon: crooked old boards tied with rope, a jar and a wheel that was mended."""
 
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ from mapgen.voxels import Grid
 
 from ..cart import Cart, Wheel
 from ..shape import Shape, fill
-from .common import disc, lantern, spoked, straight_grip, whole
+from .common import disc, jar, spoked, straight_grip, whole
 from .wounds import Cage, wounds
 
 OLD, OLD_LIGHT, OLD_DARK, DEEP = "#b27a45", "#cd9a60", "#8c5a33", "#5f3d24"
 NEW, ROPE, NAIL = "#f4cf86", "#eedba6", "#4d4e58"
 CLOTH, CLOTH_LIGHT = "#c8473c", "#f0dcb8"
-METAL, LIGHT = "#4a4148", "#ffc53d"
+LIGHT = "#ffc53d"
 RADIUS = 1.5
 
 
@@ -27,7 +27,7 @@ def body() -> Shape:
     for side in (-1, 1):
         _side(made, side)
     _ends(made)
-    lantern(made, (2.75, 4.05, 3.5), METAL, LIGHT)
+    jar(made, (2.75, 4.05, 3.5), OLD_DARK, LIGHT)
     return made
 
 

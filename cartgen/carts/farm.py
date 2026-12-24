@@ -8,7 +8,7 @@ from mapgen.voxels import Grid
 
 from ..cart import Cart, Wheel, rows
 from ..shape import Shape, fill
-from .common import lantern, spoked, straight_grip
+from .common import jar, spoked, straight_grip
 from .wounds import Cage, wounds
 
 RED, RED_DARK, WHITE, CREAM = "#d2402f", "#a52d24", "#fff6e2", "#ecd9b0"
@@ -34,7 +34,7 @@ def body() -> Shape:
     _ends(made)
     _sunflower(made, (2.5, 2.9, -4.75))
     for x in (-2.9, 2.9):
-        lantern(made, (x, 3.6, 4.4), METAL, LIGHT)
+        jar(made, (x, 3.6, 4.4), WOOD_DARK, LIGHT)
     return made
 
 

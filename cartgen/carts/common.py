@@ -11,6 +11,8 @@ from mapgen.voxels import Grid
 
 from ..shape import CELL, Shape, Vec, fill
 
+STRING, GLASS = "#e9d6a4", "#a9d8c4"
+
 
 def disc(radius: float, thick: float) -> Grid:
     """An empty box for a wheel round an axle along x."""
@@ -53,16 +55,21 @@ def whole(grid: Grid) -> Shape:
     return Shape([(grid, np.eye(3), np.zeros(3))])
 
 
-def lantern(shape: Shape, at: Vec, metal: str, light: str) -> None:
-    """A small lantern between four thin posts, hanging from its top at `at`."""
-    grid = shape.grid((-0.5, -1.25, -0.5), (0.5, 0.25, 0.5), at)
-    fill(grid, (-0.5, -1, -0.5), (0.5, -0.25, 0.5), light, glow=True)
-    for x in (-0.5, 0.25):
-        for z in (-0.5, 0.25):
-            fill(grid, (x, -1, z), (x + 0.25, -0.25, z + 0.25), metal)
-    fill(grid, (-0.5, -1.25, -0.5), (0.5, -1, 0.5), metal)
-    fill(grid, (-0.5, -0.25, -0.5), (0.5, 0, 0.5), metal)
-    fill(grid, (-0.25, 0, -0.25), (0.25, 0.25, 0.25), metal)
+def jar(shape: Shape, at: Vec, stopper: str, light: str) -> None:
+    """A round jar of glass with fireflies in it, a string tied under its lip and a stopper that ends at
+    `at`."""
+    grid = shape.grid((-0.75, -1.25, -0.75), (0.75, 0.25, 0.75), at)
+    x, y, z = abs(grid.X), grid.Y, abs(grid.Z)
+    belly = (x < 0.75) & (z < 0.75) & (x + z < 1.05)
+    glass = (belly & (y > -1) & (y < -0.25)) | ((x < 0.5) & (z < 0.5) & (y > -1.25) & (y < -1))
+    grid.put(glass, GLASS)
+    # The fireflies, one cube each and never two together.
+    i, j, k = (np.floor(axis / CELL).astype(int) for axis in (grid.X, grid.Y, grid.Z))
+    grid.put(glass & ((i + 2 * j + 3 * k) % 7 < 2) & ((i + j + k) % 2 == 0), light, glow=True)
+    grid.put((x < 0.5) & (z < 0.5) & (x + z < 0.8) & (y > -0.25) & (y < 0), STRING)
+    grid.put((x < 0.25) & (z < 0.25) & (y > 0) & (y < 0.25), stopper)
+    # The ends of the string hang down one side, in a loose knot.
+    grid.put((grid.X > 0.25) & (grid.X < 0.5) & (grid.Z > 0.5) & (y > -0.75) & (y < -0.25), STRING)
 
 
 def straight_grip(bar: str, ends: str, ring: str) -> Shape:
