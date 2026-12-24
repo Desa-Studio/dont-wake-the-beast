@@ -1918,6 +1918,22 @@ sprint 5.
 | Venta gemela con la respuesta perdida (`EconomyControls/init.luau:161` y `:235`): en el `about`, en vez de `#pen`, un contador que suba solo cuando el corral se achica o `fullPen` pasa a `nil`. Con prueba, y D126 acorde (revisión de R001-T095) | R001-T097, hecha, con prueba (9f73dde) |
 | `SettingsControls.finish`: tras un `ok`, si queda algo en `pending` sin `sendAt`, programarlo (`now() + Sync.RetrySeconds`); hoy un ajuste puede quedarse sin reenviar con tres respuestas perdidas seguidas. En D129, «tres envíos en total», no «hasta tres veces» (revisión de R001-T122) | R001-T097, hecha, con prueba en `SettingsControlsLost.spec` (07501e5) |
 
+### Comprobado el 2026-12-24 (Q1-T2)
+
+Las 87 filas de la tabla, contrastadas con el código y no con lo que dicen los documentos. **Las que no están abajo están hechas.**
+
+| Fila | Estado |
+|---|---|
+| `BeastView` a 0,34–0,38 ms en `High` con ocho corrales llenos (el tope es 0,3) | **Viva.** Se mide otra vez en Q1-T4, con las bestias nuevas; el primer recorte sería `MaxAnimated`, de 40 a 32 |
+| La suite tarda casi 4 minutos y crece | **Viva.** No afecta al jugador: unos 500 s la puerta entera, con más de 3.550 pruebas |
+| La oferta de `Second Chance` y la flecha con seis bestias a bordo | **Por ver** en tableta. En teléfono la oferta va abajo (D127) |
+| Studio no encuentra la textura `112772574349214` | No se repite: dos arranques sin ese aviso. `203785492` no es del juego |
+| Tocar con el dedo los botones de `Index` | Hecha: iPhone 7 simulado, tres pestañas pulsadas y las tres llegan como toque |
+| El tutorial decía `Open Upgrades` con ese botón apartado | Sin objeto: ahora es un círculo en el suelo (spec 005) |
+| Tableta y teléfono de verdad, chat, mando y red lenta (siete filas) | Para una persona: `docs/lanzamiento.md`, bloque 4 |
+
+R001-T123 y R001-T124 están en el código y con pruebas. No hay capturas suyas en los tres tamaños en `acceptance-evidence.md`.
+
 ## Añadido el 2026-12-23: `Speed` hasta x256 y tabla de líderes
 
 Pedido por el usuario tras cerrar el sprint. Las dos tareas no comparten archivos y pueden ir a la par.

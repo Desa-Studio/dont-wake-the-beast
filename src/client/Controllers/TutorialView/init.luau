@@ -84,6 +84,8 @@ local most = ARROW.Most
 local leading, untilLook = 0, 0
 local askedPlace: Goal.Place = "Beast"
 local askedBeasts: Tutorial.Wanted = {}
+-- Whether what they were led to do is already done; nil when nothing but the above ends it.
+local isAskedDone: (() -> boolean)? = nil
 -- How far the bob of the arrow has gone, in radians.
 local bob = 0
 
@@ -131,8 +133,8 @@ local function needsCalm(): boolean
 		and ctx.TripControls.calmCharges() < 1
 end
 
--- Goes on leading who asked: until its time is up, they hold a beast, train or open a window at home, or
--- the server says where to go.
+-- Goes on leading who asked: until its time is up, they hold a beast, train or open a window at home, what
+-- they were led to do is done, or the server says where to go.
 local function stepLead(seconds: number)
 	if leading <= 0 then
 		return
@@ -148,7 +150,11 @@ local function stepLead(seconds: number)
 		leading, target = 0, nil
 	elseif untilLook <= 0 then
 		untilLook = LOOK_SECONDS
-		most, target = ARROW.Most, Lead.find(ctx, askedPlace, askedBeasts)
+		if isAskedDone and isAskedDone() then
+			leading, target = 0, nil
+		else
+			most, target = ARROW.Most, Lead.find(ctx, askedPlace, askedBeasts)
+		end
 	end
 end
 
@@ -300,10 +306,10 @@ function TutorialView.isRefilling(): boolean
 end
 
 -- Leads the player to where `goal` is done, unless the tutorial leads them. `beasts` says which ones will
--- do when it is a beast.
-function TutorialView.leadTo(goal: Goal.Place, beasts: Tutorial.Wanted?)
+-- do when it is a beast, and `isDone` whether there is nothing left to do there.
+function TutorialView.leadTo(goal: Goal.Place, beasts: Tutorial.Wanted?, isDone: (() -> boolean)?)
 	if current == nil then
-		askedPlace, askedBeasts = goal, beasts or {}
+		askedPlace, askedBeasts, isAskedDone = goal, beasts or {}, isDone
 		leading, untilLook = if goal == "Beast" then LEAD_SECONDS else HOME_SECONDS, 0
 	end
 end

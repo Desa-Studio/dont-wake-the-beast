@@ -59,7 +59,7 @@ local Goal = frozen({
 -- px off its corner of the layer. The key of Sprint sticks `KeyDip` px into its tile, from over it. The
 -- Train and Stop button goes at the bottom center, `PromptBottom` px off the edge, under the character.
 -- Capture sits `CaptureBottom` px off the edge, over the jump button and Sprint whatever the input.
--- The icon of the Sleep bars in two columns is `PairIcon` px, so three rows and the cage end over Calm.
+-- The icon of the Sleep bars in two columns, and in the row that folds, is `PairIcon` px.
 local Compact = frozen({
 	Height = 560,
 	Sprint = frozen({ Size = Vector2.new(57, 72), Right = 122, Bottom = 24, KeyDip = 7 }),
@@ -67,8 +67,10 @@ local Compact = frozen({
 	Gap = 4,
 	Bar = 18,
 	PairFrom = 2,
-	TripleFrom = 5,
-	TripleWidth = 324,
+	-- From so many beasts on, their Sleep bars fold in one row as wide as this, with at most so many whole.
+	FoldFrom = 3,
+	FoldWidth = 324,
+	FoldWhole = 2,
 	PairIcon = 30,
 	CaptureBottom = 121,
 	PromptBottom = 12,
@@ -138,6 +140,57 @@ local Danger = frozen({
 	Faintest = 0.75,
 	Fill = ColorSequence.new(Color3.fromHex("FFE3A0"), Color3.fromHex("FF5A3C")),
 	Outline = Color3.fromHex("4A0410"),
+})
+
+-- How a trip ended (UI/Hud/TripNews): a title of `Title` px over a line of `Line` px, on a dark band that
+-- fades to its sides, with a sticker of `Icon` px beside the title. Each tone stays its seconds; one that
+-- could not be said for `Late` seconds is old news.
+local News = frozen({
+	Size = Vector2.new(440, 84),
+	Title = frozen({ Text = 42, Stroke = 4.5, Height = 0.58 }),
+	Line = frozen({ Text = 26, Stroke = 3 }),
+	Icon = 46,
+	Gap = 4,
+	Tilt = -10,
+	Rays = 300,
+	RaysFade = 0.72,
+	Late = 8,
+	Band = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.45),
+		NumberSequenceKeypoint.new(0.75, 0.45),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+	Dark = Color3.fromHex("140D18"),
+	Tones = frozen({
+		lost = frozen({
+			Seconds = 3,
+			Icon = "Sleep",
+			Fill = ColorSequence.new(Color3.fromHex("FFD9A0"), Color3.fromHex("FF4A33")),
+			Outline = Color3.fromHex("4A0410"),
+		}),
+		comfort = frozen({
+			Seconds = 2.4,
+			Icon = "Speed",
+			Rays = Color3.fromHex("4FB4FD"),
+			Fill = ColorSequence.new(Color3.fromHex("DDF9FF"), Color3.fromHex("3FA9FF")),
+			Outline = Color3.fromHex("0A2A5C"),
+		}),
+		close = frozen({
+			Seconds = 2.6,
+			Icon = "Coin",
+			Rays = Color3.fromHex("FFD23F"),
+			Fill = ColorSequence.new(Color3.fromHex("FFF9B0"), Color3.fromHex("FFA800")),
+			Outline = Color3.fromHex("5A2C00"),
+		}),
+		saved = frozen({
+			Seconds = 1,
+			Icon = "Calm",
+			Rays = Color3.fromHex("7CF29A"),
+			Fill = ColorSequence.new(Color3.fromHex("E6FFD9"), Color3.fromHex("3FD96A")),
+			Outline = Color3.fromHex("0B4420"),
+		}),
+	}),
 })
 
 -- The name of the biome the player walks into, over a row of paws, as many lit as it is hard: `Name` px
@@ -274,6 +327,7 @@ return frozen({
 	Chat = Chat,
 	Speech = Speech,
 	Danger = Danger,
+	News = News,
 	Zone = Zone,
 	Scene = Scene,
 	Training = Training,

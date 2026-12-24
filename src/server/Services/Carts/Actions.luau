@@ -52,14 +52,14 @@ local function movable(session: Session): (State?, string?)
 end
 
 -- The handler of CartTakeOut or CartPark: the cart to `mode`, on the own plot, with nothing
--- loaded. A cart already there answers ok.
+-- loaded. A cart already there answers ok, and stays there if it was only waiting for its owner.
 function Actions.mover(mode: CartTypes.CartMode): Context.ActionHandler
 	return function(session: Session, _args: ActionArgs): ActionResult
 		local state, code = movable(session)
 		if state == nil then
 			return Result.fail(code or "not_ready")
 		end
-		if state.mode ~= mode then
+		if state.mode ~= mode or state.isResting then
 			hooks.setMode(session, state, mode)
 		end
 		return Result.ok(true)

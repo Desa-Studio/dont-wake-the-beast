@@ -70,7 +70,10 @@ export type BeastViewApi = {
 	read takeColossus: (model: Model) -> number,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
 	read catchable: () -> { [Model]: BasePart },
-	-- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.
+	-- Moves what a carried beast that sleeps badly shows, over its `drawing`, on by `seconds`, and returns
+	-- how far its body is off the place it is held at.
+	read unrest: (model: Model, drawing: Model, seconds: number) -> CFrame,
+	-- Has the drawing of `model` throw its tantrum, or shake for `seconds` when enough others do.
 	read shake: (model: Model, seconds: number) -> (),
 	-- Fires with the model of a carried beast that got away awake, once its drawing is in the
 	-- world.
