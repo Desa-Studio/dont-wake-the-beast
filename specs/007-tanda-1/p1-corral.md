@@ -94,5 +94,8 @@ Fotograma mediano en ocho rondas alternas de 4 s: de 10,6 a 12,3 ms con P1 y de 
 100 % por otras sesiones: los milisegundos solo sirven para comparar una cosa con la otra. Referencia de `docs/rendimiento.md`: 229.503
 triángulos y 54 llamadas al aparecer.
 
+**Pruebas** sobre `a150ed96`: 58 de 58 en la nube (reglas, aspectos, `PlotView`, `PenShow`, `LandmarkView` y textos); tipos y `tools/arch`,
+limpios.
+
 **Sin comprobar:** un teléfono de verdad; ocho jugadores reales; la escena de renacer de J3 con la obra detrás; y el último retoque de tamaño
 de dos piezas apagadas (fósil y cristal), hecho después de cerrar Studio.
