@@ -4,9 +4,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Giant = require(ReplicatedStorage.Shared.Config.Giant)
 local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Config = require(ReplicatedStorage.Shared.Config.Weather)
 local World = require(ReplicatedStorage.Shared.Config.World)
+local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WeatherRules = require(ReplicatedStorage.Shared.Rules.WeatherRules)
 
@@ -107,36 +109,30 @@ describe("WeatherRules and what is around it", function()
 end)
 
 describe("WeatherRules and the Giant", function()
-	it(
-		"keeps clear of the Giant, and does not take the turn of the same stage each time",
-		function()
-			-- The stages that have their turn before the Giant wakes.
-			local spared: { [string]: boolean } = {}
-			local count = 0
-			for index = START / Night.EverySeconds, START / Night.EverySeconds + 29 do
-				if index % Config.GiantEvery ~= 0 then
-					continue
-				end
-				count += 1
-				local _, dawnAt = NightRules.spanOf(index)
-				for now = dawnAt + Config.GiantAfter, dawnAt + Config.GiantAfter + Config.GiantLasts do
-					for _, stage in World.BiomeOrder do
-						expect(WeatherRules.at(now, stage)).toBeNil()
-					end
-				end
-				local stage = WeatherRules.stageAt(dawnAt + 30)
-				if stage then
-					spared[stage] = true
-				end
+	it("keeps clear of the Giant, from when it stirs until all is over", function()
+		local awake = 0
+		for now = START, START + SPAN do
+			if GiantRules.at(now).phase ~= "Asleep" then
+				awake += 1
+				expect(WeatherRules.stageAt(now)).toBeNil()
 			end
-			local kept = 0
-			for _ in spared do
-				kept += 1
-			end
-			expect(count).toBe(5)
-			expect(kept).toBe(5)
 		end
-	)
+		expect(awake > 0).toBe(true)
+	end)
+
+	it("does not take the turn of the same stages each time", function()
+		-- The stages that have their turn before the Giant wakes, in five of its nights.
+		local spared: { [string]: boolean } = {}
+		local every = Giant.EveryNights * Night.EverySeconds
+		local first = math.ceil(START / every) * every
+		for time = 0, 4 do
+			local stage = WeatherRules.stageAt(first + time * every + Config.FirstSeconds)
+			spared[assert(stage, "expected a weather before the Giant")] = true
+		end
+		for _, stage in World.BiomeOrder do
+			expect({ stage, spared[stage] }).toEqual({ stage, true })
+		end
+	end)
 
 	it("has no weather in a stage it does not know", function()
 		for now = START, START + 600, 10 do

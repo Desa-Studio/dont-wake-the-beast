@@ -44,6 +44,7 @@ local Carts = require(Services.Carts)
 local Collection = require(Services.Collection)
 local Companions = require(Services.Companions)
 local DevTools = require(Services.DevTools)
+local Giant = require(Services.Giant)
 local Hazards = require(Services.Hazards)
 local Legendary = require(Services.Legendary)
 local Movement = require(Services.Movement)
@@ -101,6 +102,7 @@ local MODULES: { Lifecycle.Module } = {
 	Companions,
 	WildBeasts,
 	Legendary,
+	Giant,
 	Wonders,
 	Tutorial,
 	Goals,
@@ -210,6 +212,7 @@ local expected: Context.ServerContext = {
 	Companions = Companions,
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
+	Giant = Giant,
 	Wonders = Wonders,
 	Tutorial = Tutorial,
 	Goals = Goals,

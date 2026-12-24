@@ -19,7 +19,7 @@ local it = JestGlobals.it
 
 -- The most loose parts a pen may add, and the most triangles it may have with the pen of the map under it:
 -- eight of them are seen at once.
-local MOST_PARTS, MOST_TRIANGLES = 72, 4000
+local MOST_PARTS, MOST_TRIANGLES = 70, 4000
 local BLOCK_TRIANGLES = 12
 -- What the pieces of the map have, as `py -m mapgen check <piece>` counts them.
 local TRIANGLES: { [string]: number } = {

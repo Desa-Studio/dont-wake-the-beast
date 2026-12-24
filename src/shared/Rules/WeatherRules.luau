@@ -3,7 +3,7 @@
 -- alone, as the night: every client sees the same one without being told (spec 007, W1). The stages
 -- take turns between a night and the next.
 local Config = require(script.Parent.Parent.Config.Weather)
-local NightRules = require(script.Parent.NightRules)
+local GiantRules = require(script.Parent.GiantRules)
 local Night = require(script.Parent.Parent.Config.Night)
 
 export type Weather = {
@@ -16,14 +16,10 @@ export type Weather = {
 
 local WeatherRules = {}
 
--- Whether the turn from `startsAt` to `endsAt`, after the night `index`, would touch the Giant awake.
-local function meetsGiant(index: number, startsAt: number, endsAt: number): boolean
-	if index % Config.GiantEvery ~= 0 then
-		return false
-	end
-	local _, dawnAt = NightRules.spanOf(index)
-	local wakesAt = dawnAt + Config.GiantAfter
-	return startsAt < wakesAt + Config.GiantLasts and endsAt > wakesAt
+-- Whether a giant is awake, or wakes, at any moment from `startsAt` to `endsAt`.
+local function meetsGiant(startsAt: number, endsAt: number): boolean
+	local giant = GiantRules.at(startsAt)
+	return giant.phase ~= "Asleep" or giant.stirsAt < endsAt
 end
 
 -- Returns the stage whose turn it is at `now`, in seconds of the clock of the servers, and when that turn
@@ -36,7 +32,7 @@ function WeatherRules.stageAt(now: number): (string?, number)
 	local startsAt = firstAt + turn * Config.LastsSeconds
 	if turn < 0 or turn >= Config.Turns then
 		return nil, startsAt
-	elseif meetsGiant(index, startsAt, startsAt + Config.LastsSeconds) then
+	elseif meetsGiant(startsAt, startsAt + Config.LastsSeconds) then
 		return nil, startsAt
 	end
 	return Config.Order[(index * Config.Turns + turn) % #Config.Order + 1], startsAt

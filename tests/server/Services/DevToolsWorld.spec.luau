@@ -2,6 +2,7 @@
 -- Tests for the shortcuts of DevTools for the trials of sprint 5 (R001-T059): a rebirth for free,
 -- every biome open and a Legendary now, each behind its own prompt.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
@@ -135,5 +136,22 @@ describe("DevTools.nextNight", function()
 			expect(moment.startsAt - h.ctx.Night.now() <= NightConfig.TrialLeadSeconds).toBe(true)
 		end
 		expect(kinds).toEqual({ "Normal", "Golden", "Long", "Legendary", "Normal" })
+	end)
+end)
+
+describe("The shortcut of the giants", function()
+	it("wakes them up in turns, and not while one is awake", function()
+		local player = ServerHarness.enter(h, USER_ID, SPAWN)
+		local prompt = promptOf(DevToolsConfig.GiantPromptText)
+		expect(prompt.KeyboardKeyCode).toBe(DevToolsConfig.GiantPromptKey)
+		local GiantTrial = require(ServerScriptService.Server.Services.DevTools.GiantTrial)
+		local session = assert(h.ctx.PlayerSession.get(player), "expected a session")
+		local use = GiantTrial.prompt(h.ctx, function()
+			return { ok = true, value = session } :: any
+		end).use
+		expect(use(player)).toEqual({ ok = true, value = "Tortoise" })
+		expect(use(player)).toEqual({ ok = false, code = "none" })
+		ServerHarness.run(h, 95)
+		expect(use(player)).toEqual({ ok = true, value = "Bull" })
 	end)
 end)

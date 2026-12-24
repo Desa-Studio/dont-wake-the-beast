@@ -26,6 +26,7 @@ export type EventKind =
 	| "reward"
 	| "find"
 	| "goal"
+	| "giant"
 	| "trained"
 	| "rebirth"
 export type Event = {
@@ -50,6 +51,9 @@ export type World = {
 	-- Whether a star falls every other night and the player gets its beast every time, of the species it
 	-- hunts (spec 007, J4): the most it can give. None when nil.
 	read stars: boolean?,
+	-- When the first giant wakes up, for a player who calms every one of them alone (spec 007, G1); none
+	-- when nil.
+	read giants: number?,
 }
 
 export type State = {
@@ -84,6 +88,9 @@ export type State = {
 	-- What each star makes, and when the next one falls.
 	read starRng: Random,
 	starAt: number,
+	-- When the next giant wakes up, and how many did.
+	giantAt: number,
+	giantTurn: number,
 	read plot: WorldLayout.Plot,
 	read seconds: number,
 }
@@ -129,6 +136,8 @@ function SimState.new(options: Options, world: World): State
 		sizeRng = SpawnRules.rngFor(options.seed, SIZE_BIOME, "sizes"),
 		starRng = Random.new(options.seed + STAR_SALT),
 		starAt = StarRules.nextFall(0),
+		giantAt = world.giants or math.huge,
+		giantTurn = 0,
 		plot = plot,
 		seconds = options.seconds,
 	}

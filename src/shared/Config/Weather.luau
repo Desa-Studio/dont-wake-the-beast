@@ -16,10 +16,6 @@ export type WeatherConfig = {
 	read Turns: number,
 	read LastsSeconds: number,
 	read FadeSeconds: number,
-	-- The nights the Giant wakes after, how long after their dawn and for how long: no turn touches it.
-	read GiantEvery: number,
-	read GiantAfter: number,
-	read GiantLasts: number,
 }
 
 local KINDS: { [string]: Kind } = {
@@ -38,9 +34,6 @@ local Weather: WeatherConfig = table.freeze({
 	Turns = 4,
 	LastsSeconds = 60,
 	FadeSeconds = 4,
-	GiantEvery = 6,
-	GiantAfter = 120,
-	GiantLasts = 90,
 })
 
 return Weather
