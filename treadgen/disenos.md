@@ -32,11 +32,10 @@ que el juego esconde mientras alguien entrena.
 
 ## Cómo se hace una
 
-El kit FOLK no está en el repositorio: es de pago y no se puede redistribuir. `build.py` busca una copia de sus `scripts/` en la
-carpeta que diga la variable `KIT`. Varias funciones de `shape.py`, `build.py` y `designs.py` derivan de las suyas, y en los diseños,
-la cinta de la tortuga, las escamas del búho y parte de la composición del dragón. Antes de publicar esta carpeta, el usuario
-decide si se puede. Hasta entonces esos tres archivos no cambian aquí: la versión que construyó los once modelos de `approved/` es
-posterior y está fuera del repositorio.
+El kit FOLK no está en el repositorio ni se publica. `build.py` busca una copia de sus `scripts/` en la carpeta que diga la variable
+`KIT`. Varias funciones de `shape.py`, `build.py` y `designs.py` derivan de las suyas, y en los diseños, la cinta de la tortuga, las
+escamas del búho y parte de la composición del dragón. El usuario confirmó el 2026-12-24 que el autor permite publicar código derivado
+de su kit.
 
 1. Dibujarla en `designs.py`, con las formas de `shape.py`, y añadirla a `LEVELS`.
 2. `blender -b --factory-startup --python-exit-code 1 --python treadgen/build.py -- <carpeta> <niveles…>` y
