@@ -135,8 +135,8 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	}
 end
 
--- Writes `reading` on the clock. Alone, the time goes at the middle of its height.
-local function write(view: View, reading: Reading)
+-- Writes `reading` on the clock, whose moon is golden while a Golden Moon still counts. Alone, the time goes at the middle of its height.
+local function write(view: View, reading: Reading, isGolden: boolean)
 	view.time.setLive(clockOf(reading.seconds))
 	view.time.setFill(reading.fill)
 	view.caption.instance.Visible = reading.caption ~= nil
@@ -148,6 +148,7 @@ local function write(view: View, reading: Reading)
 	local top = if reading.caption then 2 else (PLACE.Size.Y - time.Size.Y.Offset) / 2
 	time.Position = UDim2.fromOffset(time.Position.X.Offset, top)
 	view.moon.setAlarm(reading.isAlarm)
+	view.moon.setFace(if reading.isAlarm then "Alarm" elseif isGolden then "Gold" else "Moon")
 	view.medal.Visible = reading.isLegendary
 end
 
@@ -156,7 +157,8 @@ function NightClock.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	local trove = Trove.new()
 	local view = build(parent, trove)
 	local function look()
-		write(view, readingOf(ctx, ctx.NightControls.moment()))
+		local controls = ctx.NightControls
+		write(view, readingOf(ctx, controls.moment()), controls.isGolden())
 	end
 	look()
 	trove:Connect(ctx.NightControls.PhaseChanged, look)

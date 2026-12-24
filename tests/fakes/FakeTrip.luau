@@ -40,15 +40,16 @@ local function noMeters(_session: Session): { TripTypes.TripBeast }
 	return {}
 end
 
+local function noHold(_session: Session, _cause: string, _on: boolean) end
+
 local function noCharges(_session: Session): number
 	return 0
 end
 
 -- A Trip in which nobody carries anything until a test says so.
 function FakeTrip.new(): FakeTrip
-	local loads: { [Session]: Load } = {}
-	local cancelled: { Session }, broken: { [Session]: true } = {}, {}
-	local protections: { Protection } = {}
+	local loads: { [Session]: Load }, broken: { [Session]: true } = {}, {}
+	local cancelled: { Session }, protections: { Protection } = {}, {}
 	local fake: FakeTrip = {
 		name = "Trip",
 		init = function(_context: Context.ServerContext) end,
@@ -83,7 +84,7 @@ function FakeTrip.new(): FakeTrip
 		setEscapeProtection = function(session: Session, on: boolean)
 			table.insert(protections, { session = session, on = on })
 		end,
-		hold = function(_session: Session, _cause: string, _on: boolean) end,
+		hold = noHold,
 		holdsCage = no,
 		rescue = no,
 		refillCalm = no,

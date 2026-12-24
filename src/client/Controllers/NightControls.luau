@@ -95,6 +95,11 @@ function NightControls.toLegendary(): number
 	return math.max(0, NightRules.nextLegendaryAt(now()) - now())
 end
 
+-- Whether what is born now has the chances of a Golden Moon.
+function NightControls.isGolden(): boolean
+	return NightRules.mutationFactor(now()) > 1
+end
+
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.NightControlsController = NightControls
 

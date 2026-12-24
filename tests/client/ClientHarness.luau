@@ -203,7 +203,6 @@ local function clockOf(harness: Harness): () -> number
 	end
 end
 
--- Counts each fold of Roblox's list of players.
 local function foldOf(harness: Harness): () -> ()
 	return function()
 		harness.folds += 1
@@ -316,6 +315,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.LandmarkView),
 		require(Client.Controllers.AmbienceView),
 		require(Client.Controllers.SceneryView),
+		require(Client.Controllers.NightView),
 		require(Client.Controllers.Moments),
 		require(Client.Controllers.Effects),
 		require(Client.Controllers.Audio),

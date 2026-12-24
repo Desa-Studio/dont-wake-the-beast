@@ -1,11 +1,10 @@
 --!strict
--- Legendary: when a Legendary beast appears and which ones there are (decision D81). One is alive
+-- Legendary: where a Legendary beast appears and which ones there are (decision D81); when, is in
+-- Config/Night. One is alive
 -- at a time, in a biome picked at random, somewhere between From and To of its strip.
 local Beast = require(script.Parent.Parent.Types.Beast)
 
 export type LegendaryConfig = {
-	-- { shortest, longest } seconds between two Legendary beasts (spec).
-	read SpawnEverySeconds: { number },
 	-- Where it sleeps, as shares of its strip's length from the plaza.
 	read From: number,
 	read To: number,
@@ -71,7 +70,6 @@ local SPECIES: { Beast.Species } = {
 table.freeze(SPECIES)
 
 local Legendary: LegendaryConfig = table.freeze({
-	SpawnEverySeconds = table.freeze({ 600, 900 }),
 	From = 0.85,
 	To = 0.97,
 	AnnounceSeconds = 6,
