@@ -128,34 +128,30 @@ describe("What is refused", function()
 		local answer = Probe.holdAnswer(harness, "SellBeast", "no_such_beast")
 		open("Pen", { pen = PEN, penCapacity = 10 })
 		confirm("Beast2", "SellButton")
-		local still = faceOf("Beast2").Position.X.Offset
+		local first, second = Probe.motionOf(faceOf("Beast1")), Probe.motionOf(faceOf("Beast2"))
 		answer()
 
-		expect(still).toBe(0)
-		expect(faceOf("Beast2").Position.X.Offset).never.toBe(0)
-		expect(faceOf("Beast1").Position.X.Offset).toBe(0)
+		expect({ first(), second() }).toEqual({ false, true })
 	end)
 
 	it("shakes the treadmill of a rebirth that was not done", function()
 		local answer = Probe.holdAnswer(harness, "Rebirth", "needs_coins")
 		open("Rebirth", { speed = 2500, coins = 30000, rebirths = 0 })
 		confirm("Bottom", "RebirthButton")
-		local still = faceOf("Upcoming").Position.X.Offset
+		local hasMoved = Probe.motionOf(faceOf("Upcoming"))
 		answer()
 
-		expect(still).toBe(0)
-		expect(faceOf("Upcoming").Position.X.Offset).never.toBe(0)
+		expect(hasMoved()).toBe(true)
 	end)
 
 	it("shakes the biome that was not opened", function()
 		local answer = Probe.holdAnswer(harness, "BuyBiome", "server_error")
 		open("Biomes", { coins = 40000, biomes = { "Meadow" } })
 		Probe.handlers(watch, piece("Hero"), "UnlockButton").activate(nil)
-		local still = faceOf("Hero").Position.X.Offset
+		local hasMoved = Probe.motionOf(faceOf("Hero"))
 		answer()
 
-		expect(still).toBe(0)
-		expect(faceOf("Hero").Position.X.Offset).never.toBe(0)
+		expect(hasMoved()).toBe(true)
 	end)
 end)
 

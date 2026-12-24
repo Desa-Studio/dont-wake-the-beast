@@ -1,6 +1,7 @@
 --!strict
 -- RebirthDrawing: the treadmill of a level inside a card of the rebirth window: its model, which turns a
--- little to each side, or an icon while its meshes are not there or when the level has no model.
+-- little to each side, or an icon while its meshes and its pictures are not there, for without them it is
+-- gray, or when the level has no model.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
@@ -22,6 +23,8 @@ local CENTER = Vector2.new(0.5, 0.5)
 
 -- What is drawn: the level asked for last, its drawing and the icon that takes its place.
 type View = { level: number?, drawing: PanelDrawing.Handle, icon: Frame }
+
+type Piece = { read mesh: ModelMesh.ModelMesh, read glows: boolean }
 
 export type Handle = {
 	-- Says of which level the treadmill is.
@@ -53,60 +56,84 @@ local function beltPart(belt: TreadmillModel.Belt): BasePart
 	return part
 end
 
--- The parts of `config`, still, or nil when a mesh does not come; `onFailure` hears why. It yields.
-local function build(
-	config: TreadmillModel.TreadmillModel,
-	make: MakePart,
-	onFailure: (failure: string) -> ()
-): Model?
-	local model = Instance.new("Model")
-	model.Name = "Treadmill"
-	beltPart(config.Belt).Parent = model
-	local function add(mesh: ModelMesh.ModelMesh, glows: boolean): boolean
-		local part = MeshParts.obtain(function(): BasePart
-			return MeshParts.make(make, if glows then "Glow" else "Body", mesh, glows)
-		end, onFailure)
-		if part then
-			part.Parent = model
-		end
-		return part ~= nil
-	end
+-- Every mesh of `config`, and whether it glows.
+local function meshesOf(config: TreadmillModel.TreadmillModel): { Piece }
+	local pieces: { Piece } = {}
 	for _, mesh in config.Body do
-		if not add(mesh, false) then
-			return nil
-		end
+		table.insert(pieces, { mesh = mesh, glows = false })
 	end
 	for _, mesh in config.Glow do
-		if not add(mesh, true) then
-			return nil
-		end
+		table.insert(pieces, { mesh = mesh, glows = true })
 	end
 	for _, moving in config.Moving do
-		if not add(moving.Mesh, moving.Glow) then
-			return nil
-		end
+		table.insert(pieces, { mesh = moving.Mesh, glows = moving.Glow })
 	end
-	return model
+	return pieces
 end
 
--- Draws the model of `level`, once its meshes come, if by then `view` still is of that level.
+-- The pictures that `pieces` and the belt, whose picture is `belt`, wear.
+local function picturesOf(pieces: { Piece }, belt: string): { string }
+	local ids: { string } = if belt ~= "" then { belt } else {}
+	for _, piece in pieces do
+		local id = piece.mesh.TextureId
+		if id ~= "" and not table.find(ids, id) then
+			table.insert(ids, id)
+		end
+	end
+	return ids
+end
+
+-- Draws the model of `level` once all its meshes, each asked for in a thread of its own because it yields,
+-- and its pictures come, if by then `view` still is of that level. Pictures that do not come keep nothing
+-- waiting: the engine goes on asking for them.
 local function draw(view: View, ctx: ClientContext, level: number)
-	local models, make = ctx.deps.treadmillModels, ctx.deps.createMeshPart
+	local models, make: MakePart? = ctx.deps.treadmillModels, ctx.deps.createMeshPart
 	local config = models and models[level]
 	if not (config and make) then
 		return
 	end
-	local made = build(config, make, function(failure: string)
-		Log.warn(SCOPE, `the treadmill of level {level} shows as an icon for now: {failure}`)
-	end)
-	if made == nil then
-		return
-	elseif view.level ~= level then
-		made:Destroy()
-		return
+	local model = Instance.new("Model")
+	model.Name = "Treadmill"
+	beltPart(config.Belt).Parent = model
+	-- The pictures are one thing more to wait for.
+	local pieces = meshesOf(config)
+	local left, warned = #pieces + 1, false
+	local function onCame()
+		left -= 1
+		if left > 0 then
+			return
+		elseif view.level ~= level then
+			model:Destroy()
+			return
+		end
+		view.drawing.show(model)
+		view.icon.Visible = false
 	end
-	view.drawing.show(made)
-	view.icon.Visible = false
+	local function onFailure(failure: string)
+		if not warned then
+			warned = true
+			Log.warn(SCOPE, `the treadmill of level {level} shows as an icon for now: {failure}`)
+		end
+	end
+	for _, piece in pieces do
+		task.spawn(function()
+			local part = MeshParts.obtain(function(): BasePart
+				local name = if piece.glows then "Glow" else "Body"
+				return MeshParts.make(make, name, piece.mesh, piece.glows)
+			end, onFailure)
+			if part then
+				part.Parent = model
+				onCame()
+			end
+		end)
+	end
+	task.spawn(function()
+		local preload = ctx.deps.preload
+		if preload then
+			pcall(preload, picturesOf(pieces, config.Belt.TextureId))
+		end
+		onCame()
+	end)
 end
 
 local function buildIcon(parent: Instance, trove: Packages.Trove): Frame
@@ -138,9 +165,7 @@ function RebirthDrawing.new(parent: Instance, ctx: ClientContext, trove: Package
 		view.level = level
 		view.drawing.show(nil)
 		view.icon.Visible = true
-		-- A mesh yields until it comes. The thread ends by itself: the level it drew for tells it whether
-		-- somebody still waits.
-		task.spawn(draw, view, ctx, level)
+		draw(view, ctx, level)
 	end
 	return table.freeze({ show = show, sway = view.drawing.sway })
 end

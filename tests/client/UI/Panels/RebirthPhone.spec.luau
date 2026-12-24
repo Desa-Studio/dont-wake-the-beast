@@ -5,6 +5,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
@@ -87,7 +88,9 @@ describe("RebirthPanel on a phone", function()
 			[TEXTS.KeepItems] = 2 * line,
 		})
 	end)
+end)
 
+describe("RebirthPanel on a phone, at its moments", function()
 	it("keeps Confirm and its warning whole", function()
 		Probe.handlers(watch, screen.instance, "RebirthButton").activate(nil)
 		Stage.rest(stage)
@@ -101,5 +104,18 @@ describe("RebirthPanel on a phone", function()
 				expect(piece.TextFits).toBe(true)
 			end
 		end
+	end)
+
+	it("keeps what it says after the last rebirth whole, also while it is celebrated", function()
+		pushState({ rebirths = #Rebirth.Steps })
+		Stage.rest(stage)
+
+		local max = assert(screen.instance:FindFirstChild("Max", true), "expected the last words")
+		expect(Probe.outside(max)).toEqual({})
+		-- What shines around them must not take a place among them.
+		local icon = assert(max:FindFirstChild("Drawing", true), "expected the drawing")
+		assert(max:IsA("GuiObject") and icon:IsA("GuiObject"), "expected pieces of the interface")
+		local above = icon.AbsolutePosition.Y - max.AbsolutePosition.Y
+		expect(above).toBeLessThan(max.AbsoluteSize.Y / 4)
 	end)
 end)
