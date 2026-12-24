@@ -40,6 +40,12 @@ export type TripConfig = {
 	read CalmDistance: number,
 	-- How many studs a player may move during a Calm before it is cancelled.
 	read CalmMoveTolerance: number,
+	-- A Calm asked for by who still slides, as after letting go of the stick at full speed, begins once
+	-- they have gone slower than CalmRestSpeed, in studs per second, for CalmRestSeconds, if that is
+	-- within CalmSettleSeconds.
+	read CalmRestSpeed: number,
+	read CalmRestSeconds: number,
+	read CalmSettleSeconds: number,
 	-- Studs per second of a loose beast that got away awake.
 	read LooseRunSpeed: number,
 	-- How long a loose beast that got away awake takes to get up before it runs: the longest clip
@@ -95,6 +101,9 @@ local Trip: TripConfig = table.freeze({
 	CalmCharges = 2,
 	CalmDistance = 8,
 	CalmMoveTolerance = 1,
+	CalmRestSpeed = 2,
+	CalmRestSeconds = 0.1,
+	CalmSettleSeconds = 1.2,
 	LooseRunSpeed = 10,
 	LooseRiseSeconds = 1,
 	LooseDropStuds = 5,

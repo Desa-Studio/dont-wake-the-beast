@@ -3,14 +3,13 @@
 -- (RebirthStage), what goes and what stays (RebirthLists), and at the bottom a bar for the Speed and one
 -- for the coins it asks, beside the button. A rebirth asks for a second press within ConfirmSeconds,
 -- while a warning says every coin goes, bought ones too, and the button turns red. While something
--- stands in the way the button is gray, and a press says what; without it, it pulses to invite. After
--- the last rebirth the window says so and the button stays off.
+-- stands in the way the button is gray, and a press shakes what is missing; without it, it pulses to
+-- invite. After the last rebirth the window says so and the button stays off.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
-local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -18,7 +17,6 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
-local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelMoves = require(script.Parent.PanelMoves)
@@ -63,8 +61,8 @@ type View = {
 	note: Label.Handle,
 	button: Button.Handle,
 	buttonScale: UIScale,
-	-- What a press answers while something stands in the way.
-	blocked: string?,
+	-- Whether something stands in the way.
+	isBlocked: boolean,
 	confirmUntil: number?,
 	-- When the press that asked for the last rebirth came.
 	askedAt: number?,
@@ -167,24 +165,10 @@ local function buildView(
 		note = buildNote(bottom, beside, trove),
 		button = button,
 		buttonScale = buttonScale,
+		isBlocked = false,
 		isAsked = false,
 		celebrateMax = PanelMoves.celebration(max, {}, trove),
 	}
-end
-
--- What of `step` the player lacks with `speed` and `coins`, or nil when nothing.
-local function lackOf(step: Rebirth.RebirthStep, speed: number, coins: number): string?
-	local lacksSpeed, lacksCoins = speed < step.Speed, coins < step.Coins
-	local needSpeed = if lacksSpeed then Format.shortUp(step.Speed - speed) else ""
-	local needCoins = if lacksCoins then Format.shortUp(step.Coins - coins) else ""
-	if lacksSpeed and lacksCoins then
-		return string.format(TEXTS.NeedBoth, needSpeed, needCoins)
-	elseif lacksSpeed then
-		return string.format(TEXTS.NeedSpeed, needSpeed)
-	elseif lacksCoins then
-		return string.format(TEXTS.NeedCoins, needCoins)
-	end
-	return nil
 end
 
 -- What else keeps the player from a rebirth now, or nil when nothing does. The server checks it all
@@ -230,15 +214,15 @@ local function refresh(view: View, ctx: ClientContext)
 	view.setLoaded(progress.isLoaded())
 	view.next.Visible, view.max.Visible = step ~= nil, step == nil
 	local state, note = "max", nil :: string?
-	view.blocked = nil
+	view.isBlocked = false
 	if step then
-		local lack = lackOf(step, speed, coins)
+		local isLacking = speed < step.Speed or coins < step.Coins
 		-- While the bars say what is missing, nothing else has to.
-		note = if lack then nil else busyOf(ctx)
-		view.blocked = lack or note
+		note = if isLacking then nil else busyOf(ctx)
+		view.isBlocked = isLacking or note ~= nil
 		state = if progress.isWaiting("Rebirth")
 			then "waiting"
-			elseif view.blocked then "blocked"
+			elseif view.isBlocked then "blocked"
 			elseif view.confirmUntil then "confirm"
 			else "ready"
 		view.speed.update(speed, step.Speed)
@@ -260,7 +244,7 @@ local function refresh(view: View, ctx: ClientContext)
 	Pulse.toggle(view, view.buttonScale, state == "ready" or state == "confirm")
 end
 
--- Answers a press of the button: what stands in the way, if anything does; if not, the first asks for
+-- Answers a press of the button: it shakes what stands in the way, if anything does; if not, the first asks for
 -- confirmation for ConfirmSeconds, following the frames of `ctx` in `confirming` to let it run out,
 -- and a second one before then asks for the rebirth, unless it comes so soon that it is a double tap.
 -- `endConfirm` forgets the confirmation.
@@ -274,9 +258,10 @@ local function press(
 	local now = clock()
 	if view.askedAt and now - view.askedAt < PANELS.DoubleTapSeconds then
 		return
-	elseif view.blocked then
+	elseif view.isBlocked then
 		view.stage.shake()
-		Toast.show(view.blocked, "bad")
+		view.speed.shakeLack()
+		view.coins.shakeLack()
 		return
 	end
 	local answer = PanelWindow.answer(now, view.confirmUntil)

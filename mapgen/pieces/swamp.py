@@ -405,11 +405,12 @@ def _trunk(wide: float, high: float = 14) -> tuple[Box, ...]:
     return (Box((0, high / 2, 0), (wide, high, wide)),)
 
 
-# The jaws on the ground, where they rise at the back, and the fangs.
+# The jaws on the ground, where they rise at the back, and the fangs. Each fang is solid up to its jaw: the
+# stud and a half between the two looks like a way out of the mouth and nobody fits in it.
 SKULL_SOLIDS = tuple(
     Box((hand * x, high / 2, z), (wide, high, long))
     for hand in (-1, 1)
-    for x, z, wide, long, high in ((22, 7, 8, 56, 4), (24.5, -18.5, 7, 9, 20), (15, 33, 3, 4, 14))
+    for x, z, wide, long, high in ((22, 7, 8, 56, 4), (24.5, -18.5, 7, 9, 20), (16, 33, 5, 4, 14))
 )
 
 PIECES = (

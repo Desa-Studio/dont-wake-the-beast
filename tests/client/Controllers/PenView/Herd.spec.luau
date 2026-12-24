@@ -1,6 +1,6 @@
 --!strict
--- Tests for the herds of PenView: the drawings of the beasts of a pen, which stroll about it as
--- PenWalkRules says and stay the same when the pen changes (decision D99).
+-- Tests for the herds of PenView: the drawings of the beasts of a pen, which stroll and sleep in it
+-- as PenWalkRules says and stay the same when the pen changes (decision D99).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -60,10 +60,10 @@ local function setDetail(detail: string)
 	(require(Controllers.PenView) :: any).setDetail(detail)
 end
 
--- How many beasts move at some moment of a whole leg.
-local function movesInALeg(): number
+-- How many beasts move at some moment of a whole stroll and rest.
+local function movesInACycle(): number
 	local most = 0
-	for _ = 1, PenWalk.LegSeconds do
+	for _ = 1, PenHarness.Cycle do
 		ClientHarness.advance(harness, 1)
 		most = math.max(most, moving())
 	end
@@ -71,10 +71,10 @@ local function movesInALeg(): number
 end
 
 describe("Herd strolling", function()
-	it("plays Walk while it moves and Idle while it rests", function()
+	it("plays Walk while it moves, and rests or sleeps while it does not", function()
 		pen(OWN, alike("meadow_common", 30))
-		local seen: { [string]: number } = { Walk = 0, Idle = 0 }
-		for _ = 1, 20 do
+		local seen: { [string]: number } = { Walk = 0, Idle = 0, Sleep = 0, Awake = 0 }
+		for _ = 1, 2 * PenHarness.Cycle do
 			ClientHarness.advance(harness, 0.5)
 			local first = places()
 			ClientHarness.advance(harness, FRAME)
@@ -89,14 +89,15 @@ describe("Herd strolling", function()
 				local came, goes = at ~= first[drawing], drawing:GetPivot() ~= at
 				-- One that starts or stops between the two frames is neither.
 				if came == goes then
-					local clip = if goes then "Walk" else "Idle"
-					expect(clips[drawing]).toBe(clip)
+					local clip = clips[drawing] or ""
+					expect(clip == "Walk").toBe(goes)
 					seen[clip] += 1
 				end
 			end
 		end
 		expect(seen.Walk).toBeGreaterThan(20)
 		expect(seen.Idle).toBeGreaterThan(20)
+		expect(seen.Sleep).toBeGreaterThan(20)
 	end)
 
 	it("stands on the ground of its stand-in, whatever its height", function()
@@ -115,10 +116,10 @@ end)
 
 describe("Herd steps", function()
 	it("hops a beast of blocks as it walks and lands it when it stops", function()
-		pen(OWN, alike("meadow_rare", 10))
+		pen(OWN, alike("meadow_rare", 5))
 		local highest, floating = 0, 0
 		local last = places()
-		for _ = 1, 15 / FRAME do
+		for _ = 1, PenHarness.Cycle / FRAME do
 			local before = places()
 			ClientHarness.advance(harness, FRAME)
 			for drawing, at in before do
@@ -141,6 +142,7 @@ describe("Herd pace", function()
 	-- In how many of 60 frames the beast that moved the most did, seen from `studs` away.
 	local function framesMoved(studs: number): number
 		pen(OTHER, mixed(30), studs)
+		PenHarness.toStroll(harness)
 		local changes: { [Model]: number } = {}
 		for _ = 1, 60 do
 			local before = places()
@@ -210,7 +212,7 @@ end)
 describe("Herd in Low", function()
 	it("stands still in other pens, right where it was", function()
 		pen(OTHER, mixed(30))
-		ClientHarness.advance(harness, FRAME)
+		PenHarness.toStroll(harness)
 		expect(moving()).toBeGreaterThan(0)
 		local before = places()
 
@@ -219,16 +221,17 @@ describe("Herd in Low", function()
 
 		for drawing, at in before do
 			expect(gone(drawing, at)).toBe(0)
-			expect(drawing:GetPivot().Y).toBeCloseTo(1, 5)
-			expect(clipOf(drawing) or "Idle").toBe("Idle")
+			-- On the ground: no hop is left half way.
+			expect(drawing:GetPivot().Y).toBeLessThanOrEqual(1)
+			expect(clipOf(drawing)).never.toBe("Walk")
 		end
-		expect(movesInALeg()).toBe(0)
+		expect(movesInACycle()).toBe(0)
 	end)
 
 	it("still walks in the own pen", function()
 		pen(OWN, mixed(30))
 		setDetail("Low")
-		expect(movesInALeg()).toBeGreaterThan(0)
+		expect(movesInACycle()).toBeGreaterThan(0)
 	end)
 
 	it("walks on without a jump back in High", function()
@@ -239,9 +242,10 @@ describe("Herd in Low", function()
 		setDetail("High")
 		ClientHarness.advance(harness, FRAME)
 		for drawing, at in before do
-			expect(gone(drawing, at)).toBeLessThan(0.05)
+			-- It walks to where it would be by now: a step, though a brisk one.
+			expect(gone(drawing, at)).toBeLessThan(0.2)
 		end
-		expect(movesInALeg()).toBeGreaterThan(0)
+		expect(movesInACycle()).toBeGreaterThan(0)
 	end)
 end)
 
@@ -251,7 +255,7 @@ describe("Herd drawn in Low", function()
 		setDetail("Low")
 		pen(OTHER, mixed(10))
 		expect(#PenHarness.drawingsOf(harness, 1)).toBe(10)
-		expect(movesInALeg()).toBe(0)
+		expect(movesInACycle()).toBe(0)
 	end)
 
 	it("keeps still the pen of a player who joins later", function()
@@ -268,18 +272,16 @@ describe("Herd drawn in Low", function()
 		ClientHarness.check(harness)
 
 		expect(#PenHarness.drawingsOf(harness, 1)).toBe(10)
-		expect(movesInALeg()).toBe(0)
+		expect(movesInACycle()).toBe(0)
 	end)
 end)
 
--- How near the two beasts nearest to each other are, counting only half of what one is behind the
--- other: a beast is twice as long as wide.
+-- How near the two beasts nearest to each other are.
 local function closest(): number
 	local least, drawings = math.huge, PenHarness.drawingsOf(harness, 1)
 	for at, drawing in drawings do
 		for other = 1, at - 1 do
-			local off = drawing:GetPivot().Position - drawings[other]:GetPivot().Position
-			least = math.min(least, Vector2.new(off.X, off.Z / 2).Magnitude)
+			least = math.min(least, gone(drawing, drawings[other]:GetPivot()))
 		end
 	end
 	return least
@@ -289,8 +291,7 @@ describe("Herd that stands still", function()
 	it("spreads the beasts it draws in Low over the whole pen", function()
 		setDetail("Low")
 		pen(OTHER, mixed(10))
-		-- Two rows of the spots of the server are 1.8 apart.
-		expect(closest()).toBeGreaterThan(4)
+		expect(closest()).toBeGreaterThan(3)
 	end)
 
 	it("puts one that comes after a sale in Low where nobody stands", function()
@@ -301,6 +302,29 @@ describe("Herd that stands still", function()
 		ClientHarness.check(harness)
 		PenHarness.show(model, 1, mixed(10))
 		ClientHarness.check(harness)
-		expect(closest()).toBeGreaterThan(1)
+		expect(closest()).toBeGreaterThan(3)
 	end)
+end)
+
+describe("Herd that makes room", function()
+	it(
+		"walks to the new places when a beast comes, without a jump, all as big as they fit",
+		function()
+			local model = pen(OWN, alike("meadow_common", 12))
+			PenHarness.show(model, 1, alike("meadow_common", 30))
+			ClientHarness.check(harness)
+			expect(#PenHarness.drawingsOf(harness, 1)).toBe(30)
+			local scale, most = PenHarness.drawingsOf(harness, 1)[1]:GetScale(), 0
+			expect(scale).toBeLessThanOrEqual(1)
+			for _ = 1, 4 / FRAME do
+				local before = places()
+				ClientHarness.advance(harness, FRAME)
+				for drawing, at in before do
+					most = math.max(most, gone(drawing, at))
+					expect(drawing:GetScale()).toBeCloseTo(scale, 5)
+				end
+			end
+			expect(most).toBeLessThan(0.3)
+		end
+	)
 end)

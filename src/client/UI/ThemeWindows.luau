@@ -60,7 +60,7 @@ return frozen({
 		Padding = 10,
 		Gap = 8,
 		-- The share of the width of the treadmill of now, and the room of the arrow after it.
-		Now = 0.36,
+		Now = 0.28,
 		Arrow = 52,
 		ArrowIcon = 54,
 		NowFace = even(0x7C93B4, 0x3E5274, 0x24324E),
@@ -70,13 +70,13 @@ return frozen({
 		-- What comes with the next one, on pills one over the other at its left, and where its drawing
 		-- starts, which they leave free.
 		Gain = 146,
-		Aside = 0.36,
+		Aside = 0.32,
 		Rays = 1.3,
 		RaysFade = 0.35,
 		Strip = 46,
-		-- The share of the width of the strip of what goes, its heading and the icon of each thing.
-		Lose = 0.61,
-		Heading = 58,
+		-- The share of the width of the strip of what goes, its headings and the icon of each thing.
+		Lose = 0.58,
+		Heading = 50,
 		Item = 28,
 		Bottom = 64,
 		Bar = 29,
@@ -153,8 +153,8 @@ return frozen({
 		EnterSeconds = 0.22,
 		EnterStep = 0.035,
 		EnterScale = 0.7,
-		-- What says no: a card that turns `ShakeTurn` degrees to each side.
+		-- What says no: a piece that goes `ShakeBy` px to each side. Turned, what it clips would spill.
 		Shake = TweenInfo.new(0.05, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 2, true),
-		ShakeTurn = 2.5,
+		ShakeBy = 7,
 	}),
 })
