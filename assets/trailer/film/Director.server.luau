@@ -17,8 +17,10 @@ local Services = ServerScriptService.Server.Services
 local Beasts = require(Services.Beasts) :: any
 local Carts = require(Services.Carts) :: any
 local CartActions = require(Services.Carts.Actions) :: any
+local CartRepair = require(Services.Carts.Repair) :: any
 local DevTools = require(Services.DevTools) :: any
 local Movement = require(Services.Movement) :: any
+local Night = require(Services.Night) :: any
 local Pen = require(Services.Pen) :: any
 local PlayerSession = require(Services.PlayerSession) :: any
 local Trip = require(Services.Trip) :: any
@@ -119,11 +121,8 @@ end)
 -- The night would change the light of a shot: it waits for a day long enough for it.
 local function waitForDay(seconds: number)
 	while true do
-		local night = NightRules.at(Workspace:GetServerTimeNow())
-		if
-			night.phase == "Day"
-			and Workspace:GetServerTimeNow() + seconds < night.startsAt - 16
-		then
+		local night = NightRules.at(Night.now())
+		if night.phase == "Day" and Night.now() + seconds < night.startsAt - 16 then
 			return
 		end
 		task.wait(1)
@@ -157,7 +156,20 @@ local function shoot(session: any, name: string): string
 	while Giant.current() do
 		task.wait(0.5)
 	end
-	waitForDay(shot.seconds + SETTLE + (if shot.wakes then GiantConfig.StirSeconds else 0) + 2)
+	if shot.night then
+		Night.jump("Normal")
+		while NightRules.at(Night.now()).phase ~= "Deep" do
+			task.wait(0.2)
+		end
+	else
+		waitForDay(
+			shot.seconds
+				+ SETTLE
+				+ (shot.early or 0)
+				+ (if shot.wakes then GiantConfig.StirSeconds else 0)
+				+ 2
+		)
+	end
 	clear(session, shot.from)
 	local from = shot.from
 	-- The plot the player got: not the same in every server.
@@ -174,6 +186,8 @@ local function shoot(session: any, name: string): string
 		-- It is taken out, and put away, on the own plot, with nothing in the arms.
 		Movement.teleport(session, CFrame.new(plot.spawn.x, 4, plot.spawn.z))
 		task.wait(1)
+		-- The last beast that got away left it broken.
+		CartRepair.home(session)
 		local taken = CartActions.mover(if shot.cart then "out" else "parked")(session, {})
 		if not taken.ok then
 			warn(`Film: {name} has no cart: {taken.code}`)
@@ -198,7 +212,8 @@ local function shoot(session: any, name: string): string
 		Workspace:SetAttribute("FilmBeast", (shot.beasts :: any)[1].at)
 	end
 	Workspace:SetAttribute("FilmBeastId", first)
-	local settle = SETTLE
+	local early = shot.early or 0
+	local settle = SETTLE + early
 	if shot.wakes then
 		-- Its eyes begin to open a moment after the slate.
 		Giant.wakeNow(shot.wakes)
@@ -207,7 +222,7 @@ local function shoot(session: any, name: string): string
 	local at = Workspace:GetServerTimeNow() + settle
 	Workspace:SetAttribute("FilmAt", at)
 	Workspace:SetAttribute("Film", name)
-	task.wait(settle - 0.4)
+	task.wait(settle - early - 0.4)
 	if shot.carries then
 		-- Loaded a moment ago: what it lost since then does not matter.
 		local bar = Trip.metersOf(session)[1]

@@ -1,5 +1,6 @@
 """The edit, with what Windows brings to cut video: nothing to install. It reads the shots of shots.json and the takes film/takes.py found.
-py -X utf8 assets/trailer/cut/cut.py trailer|clip1|clip2|clip3 [--draft]     into D:/desa-studio-trabajo/tanda1/v2/salida"""
+py -X utf8 assets/trailer/cut/cut.py trailer|clip1|clip2|clip3 [last shot]     into D:/desa-studio-trabajo/tanda1/v2/salida
+With a last shot it cuts only up to it, to show how it goes while the rest has no take."""
 
 import json
 import shutil
@@ -47,7 +48,8 @@ def lettering(piece: dict, screen: tuple[int, int], folder: Path) -> list[dict]:
     wait = 26 if piece["id"] == "A1" else round(BEAT * FPS) if is_title else 0
     lines = title(wide * 0.84, 230) if is_title else [(piece["text"], words.size_for(piece["text"], wide * 0.8, 150), piece["tone"])]
     drawn = words.block(lines, 3 if is_title else 4)
-    middle = (0.5, 0.42 if is_title else 0.18 if tall > wide else 0.15)
+    # With the bar of sleep in the shot, under it.
+    middle = (0.5, 0.42 if is_title else 0.18 if tall > wide else 0.25 if piece.get("bar") else 0.15)
     begins, stays = piece["from"] + wait, piece["frames"] - wait
     leaves = 0 if is_title else 5
     made = []
@@ -65,14 +67,24 @@ def lettering(piece: dict, screen: tuple[int, int], folder: Path) -> list[dict]:
     return made
 
 
-def main(name: str) -> None:
+def cover(found: dict, screen: tuple[int, int]) -> list[float]:
+    """Where the take goes to fill the whole video: Studio records a few rows less, which would be left black."""
+    scale = max(screen[0] / found["width"], screen[1] / found["height"])
+    across, down = found["width"] * scale, found["height"] * scale
+    return [(screen[0] - across) / 2, (screen[1] - down) / 2, across, down]
+
+
+def main(name: str, last_shot: str | None = None) -> None:
     takes = json.loads((WORK / "takes.json").read_text())
     screen = (1920, 1080) if name == "trailer" else (1080, 1920)
     folder = WORK / "letras" / name
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     clips, overlays = [], []
-    for piece in pieces(name):
+    listed = pieces(name)
+    if last_shot:
+        listed = listed[: [piece["id"] for piece in listed].index(last_shot) + 1]
+    for piece in listed:
         ids = SPLIT.get(piece["id"], [piece["id"]])
         for i, take in enumerate(ids):
             first, last = (piece["from"] + round(piece["frames"] * n / len(ids)) for n in (i, i + 1))
@@ -84,9 +96,9 @@ def main(name: str) -> None:
             spare = found["seconds"] - skip - (last - first) / FPS
             if spare < -0.02:
                 sys.exit(f"cut: the take of {take} is {-spare:.2f} s short")
-            clips.append({"id": take, "file": str(WORK / found["file"]), "from": found["from"] + skip, "frames": last - first})
+            clips.append({"id": take, "file": str(WORK / found["file"]), "from": found["from"] + skip, "frames": last - first, "cover": cover(found, screen)})
         overlays += lettering(piece, screen, folder)
-    out = WORK / "salida" / f"{name}.mp4"
+    out = WORK / "salida" / f"{name}{'-' + last_shot if last_shot else ''}.mp4"
     out.parent.mkdir(exist_ok=True)
     job = folder / "job.json"
     job.write_text(json.dumps({"width": screen[0], "height": screen[1], "fps": FPS, "bitrate": 24_000_000, "out": str(out), "clips": clips, "overlays": overlays}))
@@ -94,4 +106,4 @@ def main(name: str) -> None:
     print(out, sum(c["frames"] for c in clips) / FPS, "s")
 
 
-main(sys.argv[1])
+main(*sys.argv[1:3])

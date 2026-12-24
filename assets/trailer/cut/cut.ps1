@@ -15,6 +15,7 @@ $Clip = [Windows.Media.Editing.MediaClip]; $Over = [Windows.Media.Editing.MediaO
 $plan = [IO.File]::ReadAllText($Job) | ConvertFrom-Json
 function Get-Span($frames) { [TimeSpan]::FromTicks([long][Math]::Round($frames * 10000000 / $plan.fps)) }
 $whole = New-Object Windows.Media.Editing.MediaComposition
+$fill = New-Object Windows.Media.Editing.MediaOverlayLayer
 $at = 0
 foreach ($c in $plan.clips) {
   $made = Wait-Op ($Clip::CreateFromFileAsync((Get-File $c.file))) $Clip
@@ -25,6 +26,11 @@ foreach ($c in $plan.clips) {
   $made.TrimTimeFromEnd = $made.OriginalDuration - $first - $length
   $made.Volume = 0
   Add-To $whole.Clips $Clip $made
+  # The same take over itself, filling the frame: a clip alone leaves black what it lacks, and cropping it fails (0xC00DA7FC).
+  $big = New-Object Windows.Media.Editing.MediaOverlay ($made.Clone())
+  $big.Position = New-Object Windows.Foundation.Rect $c.cover[0], $c.cover[1], $c.cover[2], $c.cover[3]
+  $big.Delay = Get-Span $at
+  Add-To $fill.Overlays $Over $big
   $at += $c.frames
 }
 $layer = New-Object Windows.Media.Editing.MediaOverlayLayer
@@ -35,6 +41,7 @@ foreach ($o in $plan.overlays) {
   $over1.Position = $screen; $over1.Delay = Get-Span $o.from
   Add-To $layer.Overlays $Over $over1
 }
+Add-To $whole.OverlayLayers ([Windows.Media.Editing.MediaOverlayLayer]) $fill
 Add-To $whole.OverlayLayers ([Windows.Media.Editing.MediaOverlayLayer]) $layer
 $kind = [Windows.Media.MediaProperties.MediaEncodingProfile]::CreateMp4([Windows.Media.MediaProperties.VideoEncodingQuality]::HD1080p)
 $kind.Video.Width = $plan.width; $kind.Video.Height = $plan.height; $kind.Video.Bitrate = $plan.bitrate

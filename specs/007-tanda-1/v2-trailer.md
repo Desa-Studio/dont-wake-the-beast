@@ -36,6 +36,9 @@ desastre. En TikTok, Shorts y Reels, tres clips verticales que cuentan una sola 
 - **V2-D03 · Los cortes van a 132 golpes por minuto,** el ritmo de la primera pista propuesta. Deshacerla: el número `bpm` de `shots.json`.
 - **V2-D06 · El protagonista es el dummy R15 de Studio,** gris y con su cara de siempre. Lo prefiere el usuario para la página (2026-12-24) y así todo
   parece del mismo juego. Un segundo jugador, si sale, es otro dummy con camiseta de color. Deshacerla: `actor()`, en `film/Director.server.luau`, y rodar de nuevo.
+- **V2-D07 · Se graba con la calidad de Studio en 10.** Con la 14 y la gráfica limitada, A1 salía a 12 fotogramas por segundo; con la 10, todas las tomas
+  salen a 30 y sin huecos de más de 61 ms. Al terminar se deja en 8, como estaba, con el simulador ya parado: si no,
+  el valor no se guarda.
 - **V2-D05 · Primer corte sin Remotion.** Lo que trae Windows corta y pone rótulos a 1080p y 60 fotogramas (`assets/trailer/cut/`). No hace cámara lenta ni
   efectos sobre la imagen. Deshacerla: el montaje con Remotion está en el commit `b8dbc293`, sin probar.
 - **V2-D04 · El nombre del juego está en un solo sitio** (`title`), porque el usuario puede cambiarlo. Deshacerla: nada que deshacer.
