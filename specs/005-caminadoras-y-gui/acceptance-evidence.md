@@ -2,7 +2,7 @@
 
 ## Arreglos de C6 (2026-12-24)
 
-Jugado en Studio en dos turnos: sobre `e43bd88`, unos 11 minutos, y sobre `e400db6`, unos 22. Un jugador, PC. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones
+Jugado en Studio en cuatro turnos: sobre `e43bd88`, `e400db6`, `2098135` (solo la flecha grande) y `6f0e5d7`. Un jugador, PC. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones
 del juego y gira la cámara; nunca escribe la posición. En los tramos del tutorial va hacia la flecha del suelo más cercana y, al acabarse, hacia la flecha grande. La compra se hizo con un clic del ratón
 simulado. Capturas en [jugado/arreglos/](jugado/arreglos/).
 
@@ -29,6 +29,7 @@ Captura y entrega, desde que arranca el cliente. «Andando», desde que el guion
 |---|---|
 | PC, cámara a 46 y a 31 studs | La flecha mide unos 75 píxeles de alto de 823 y deja libre el texto (16 y 17) |
 | iPhone 7 simulado, jugador a 13 studs | Pequeña; su punta asoma por debajo del texto, que se lee entero (18) |
+| iPhone 7 simulado, junto a la placa, en «Hop on your treadmill!» | Pequeña, sobre la caminadora; es el sitio donde a C3 le tapaba media pantalla (21) |
 | A 6,8 studs del destino | Se quita, con el botón `Capture` ya puesto (19) |
 | Parado en el círculo de `Rebirth`, en el último paso | Sin flecha con la ventana abierta (20) |
 
@@ -73,16 +74,23 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
 | 2 | 4, 10.800 | `Frost` | 3 | 167 s (171) | 120 s (120) | 11 | de 8,7 a 38,9 | 3 entregadas |
 | 3 | 6, 27.000 | `Volcano` | 4 | 199 s (207) | 140 s (145) | 14 | de 6,3 a 39,3 | 4 entregadas |
 | 4 | 8, 40.500 | `Volcano` | 5 | 208 s (207) | 144 s (144) | 14 y 1 embestida | tres en 0 · 0,5 · 2,7 | 5 entregadas |
+| 4 | igual | `Volcano` | 5 | 193 s | 135 s | 10 | de 22,3 a 29,4 | 5 entregadas |
+| 4 | igual | `Volcano` | 5 | 193 s | 134 s | 11 | de 18,1 a 25,8 | 5 entregadas |
 | 5 | 10, 54.000 | `Canyon` | 6 | 93 s (115) | 45 s (59) | 9 | de 22,9 a 53,7 | 6 entregadas |
+| 5 | igual | `Frost` | 6 | 142 s (164) | 80 s (94) | 9 y 1 embestida | de 10,9 a 31,5 | 6 entregadas |
 
-- **El carro 4 llega al límite:** tres de las cinco despertaron antes de entrar. Dentro de la zona hubo que calmarlas de una en una, 13 s más, y contaron las cinco. La vez anterior llegaron dormidas,
-  de 4,6 a 12,8; esta vez hubo una embestida y una `Uncommon`. Es balance, no un fallo nuevo.
-- **Atascos con carro:** ninguno. El único aviso fue 1 s dentro de la zona de entrega.
+- **Carro 4 lleno en `Volcano`, tres viajes:** despiertas al llegar, 3 de 5, 0 de 5 y 0 de 5. En el primero, tres de las cinco despertaron antes de entrar. Dentro de la zona hubo que calmarlas de una en una, 13 s más, y contaron las cinco. La vez anterior llegaron dormidas,
+  de 4,6 a 12,8; en ese viaje hubo una embestida y una `Uncommon`; en los otros dos, cinco `Common` y ninguna embestida.
+- **Atascos con carro:** ninguno. Los dos avisos de 1 s fueron paradas del guion para usar `Calm`.
+- **Romper:** carro 1, dos bestias de `Swamp` sin `Calm`. Despiertas las dos, la jaula aguantó 13 s más; saltan las piezas, salen `Your cart broke!` y `Go home to fix it`, y se pierden las dos (22).
+- **Arreglo gratis:** en casa, `Free fix in 20s`; la carreta vuelve enganchada, con la jaula llena y sin cobrar (23).
+- **Arreglo de pago:** carro 4, `Fix now (450,000)` con un clic: de 1.000.000 a 550.000 monedas, y vuelve al momento con la jaula a 375 de 375 (24).
+- **A la vista de C7:** `Fix now` solo sale junto al sitio donde se aparca la carreta. Quien espera en otro punto de su parcela ve la cuenta atrás, pero no sabe que puede pagar.
 
 ### Sin probar
 
-- El carro 5 en `Frost` y en `Volcano`, donde la otra noche se rompió lleno; y romper y arreglar un carro.
-- Un solo viaje por carro: son muestras, no porcentajes.
+- El carro 5 en `Volcano`, donde la otra noche se rompió lleno.
+- Un solo viaje por carro y etapa, salvo el 4: son muestras, no porcentajes.
 - Móvil, mando, teclas reales y más de un jugador.
 - La captura de `Swamp` antes del cambio.
 
