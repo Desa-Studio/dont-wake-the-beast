@@ -77,10 +77,9 @@ describe("PenPanel when the pen changes", function()
 
 	it("sells the beast of a card that moved, at its new place", function()
 		pushState({ pen = { RARE, UNCOMMON } })
-		press(screen.instance, "Slot2")
-		press(screen.instance, "SellButton")
+		press(piece("Beast2"), "SellButton")
 		ClientHarness.advance(harness, 0.5)
-		press(screen.instance, "SellButton")
+		press(piece("Beast2"), "SellButton")
 
 		expect(ClientHarness.sentNames(harness)).toEqual({ "SellBeast" })
 		expect(harness.sent[1].args).toMatchObject({ index = 2 })
@@ -122,8 +121,8 @@ describe("FullPenPrompt when the pen changes", function()
 
 			expect(new.Parent).toBeNil()
 			expect(piece("Choice2")).toBe(rare)
-			expect(Probe.shows(piece("Choice0"), "New")).toBe(true)
-			expect(Probe.shows(piece("Choice1"), "New")).toBe(false)
+			expect(Probe.shows(piece("Choice0"), "NEW")).toBe(true)
+			expect(Probe.shows(piece("Choice1"), "NEW")).toBe(false)
 		end
 	)
 end)

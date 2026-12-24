@@ -16,16 +16,15 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Button = require(script.Parent.Parent.Primitives.Button)
-local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
-local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelMoves = require(script.Parent.PanelMoves)
 local PanelStates = require(script.Parent.PanelStates)
 local PanelWindow = require(script.Parent.PanelWindow)
+local RebirthBar = require(script.Parent.RebirthBar)
 local RebirthLists = require(script.Parent.RebirthLists)
 local RebirthStage = require(script.Parent.RebirthStage)
 
@@ -50,9 +49,6 @@ for _, look in LOOKS do
 end
 table.freeze(LOOKS)
 
--- A bar of what a rebirth asks for, after its icon, which is a check once the player has it.
-type Bar = { bar: ProgressBar.Handle, icon: Frame, check: Frame }
-
 -- What the panel shows and what it remembers between events. `next` holds what only shows while a
 -- rebirth is left, and `max` what shows after the last one.
 type View = {
@@ -62,8 +58,8 @@ type View = {
 	stage: RebirthStage.Handle,
 	-- The two bars and what takes their place: what else stands in the way, or the warning.
 	needs: Frame,
-	speed: Bar,
-	coins: Bar,
+	speed: RebirthBar.Handle,
+	coins: RebirthBar.Handle,
 	note: Label.Handle,
 	button: Button.Handle,
 	buttonScale: UIScale,
@@ -72,44 +68,15 @@ type View = {
 	confirmUntil: number?,
 	-- When the press that asked for the last rebirth came.
 	askedAt: number?,
-	-- How many rebirths the window showed last.
+	-- Whether that rebirth waits for its answer.
+	isAsked: boolean,
+	-- How many rebirths the window showed last, and what celebrates the last one.
 	shown: number?,
+	celebrateMax: () -> (),
 	stopPulse: (() -> ())?,
 }
 
 local RebirthPanel = {}
-
--- The icon `name` at the left of `row`.
-local function buildIcon(row: Frame, name: string, trove: Packages.Trove): Frame
-	local icon = Icon.new(row, { name = name, size = REBIRTH.BarIcon })
-	Layers.own(trove, icon)
-	icon.instance.AnchorPoint = Vector2.new(0, 0.5)
-	icon.instance.Position = UDim2.fromScale(0, 0.5)
-	icon.instance.Rotation = Theme.Sizes.WindowIcon.Tilt
-	return icon.instance
-end
-
--- The bar `name` in `needs`, at its top or at its bottom (`side` 0 or 1), owned by `trove`.
-local function buildBar(
-	needs: Frame,
-	props: { read name: string, read icon: string, read side: number },
-	trove: Packages.Trove
-): Bar
-	local row = Layers.frame(props.name, needs)
-	row.AnchorPoint = Vector2.new(0, props.side)
-	row.Position = UDim2.fromScale(0, props.side)
-	row.Size = UDim2.new(1, 0, 0, REBIRTH.Bar)
-	local bar = ProgressBar.new(row, { tone = "calm" })
-	Layers.own(trove, bar)
-	local left = REBIRTH.BarIcon + REBIRTH.Gap
-	bar.instance.Position = UDim2.fromOffset(left, 0)
-	bar.instance.Size = UDim2.new(1, -left, 1, 0)
-	return {
-		bar = bar,
-		icon = buildIcon(row, props.icon, trove),
-		check = buildIcon(row, "Check", trove),
-	}
-end
 
 -- The button at the right of `bottom`, which pulses with its holder and calls `onPress`.
 local function buildButton(
@@ -147,6 +114,15 @@ local function buildNext(
 	return RebirthStage.new(stage, ctx, trove)
 end
 
+-- What takes the place of the bars, with their `size`: what else stands in the way, or the warning.
+local function buildNote(bottom: Frame, size: UDim2, trove: Packages.Trove): Label.Handle
+	local note = Label.new(bottom, { text = "", size = "body", fill = NOTES.bad })
+	Layers.own(trove, note)
+	note.instance.Name = "Note"
+	note.instance.Size = size
+	return note
+end
+
 -- Builds every piece of the panel in `body`; the button calls `onPress`.
 local function buildView(
 	body: Frame,
@@ -171,10 +147,6 @@ local function buildView(
 	local beside = UDim2.new(1, -(REBIRTH.Button.X + 2 * REBIRTH.Gap), 1, 0)
 	local needs = Layers.frame("Needs", bottom)
 	needs.Size = beside
-	local blocked = Label.new(bottom, { text = "", size = "body", fill = NOTES.bad })
-	Layers.own(trove, blocked)
-	blocked.instance.Name = "Note"
-	blocked.instance.Size = beside
 	local buttonScale, button = buildButton(bottom, onPress, trove)
 	return {
 		setLoaded = PanelStates.waiting(body, content, REBIRTH.Waiting, trove),
@@ -182,11 +154,21 @@ local function buildView(
 		max = max,
 		stage = buildNext(next, ctx, trove),
 		needs = needs,
-		speed = buildBar(needs, { name = "SpeedBar", icon = "Speed", side = 0 }, trove),
-		coins = buildBar(needs, { name = "CoinsBar", icon = "Coin", side = 1 }, trove),
-		note = blocked,
+		speed = RebirthBar.new(
+			needs,
+			{ name = "SpeedBar", icon = "Speed", text = TEXTS.Speed, side = 0 },
+			trove
+		),
+		coins = RebirthBar.new(
+			needs,
+			{ name = "CoinsBar", icon = "Coin", text = TEXTS.Coins, side = 1 },
+			trove
+		),
+		note = buildNote(bottom, beside, trove),
 		button = button,
 		buttonScale = buttonScale,
+		isAsked = false,
+		celebrateMax = PanelMoves.celebration(max, {}, trove),
 	}
 end
 
@@ -214,27 +196,27 @@ local function busyOf(ctx: ClientContext): string?
 	return if ctx.ProgressControls.training() then TEXTS.Training else nil
 end
 
--- Writes the bar of a requirement: how much of `needed` the player has.
-local function showBar(row: Bar, text: string, have: number, needed: number)
-	row.bar.setValue(have / needed)
-	row.bar.setText(string.format(text, Format.progress(have, needed)))
-	row.check.Visible, row.icon.Visible = have >= needed, have < needed
-end
-
 -- Shows the treadmills of the player, who did `rebirths`, once the window is open: nobody looks at their
--- meshes before.
+-- meshes before. One more than it showed last is celebrated.
 local function showStage(
 	view: View,
 	ctx: ClientContext,
 	rebirths: number,
-	step: Rebirth.RebirthStep
+	step: Rebirth.RebirthStep?
 )
 	if ctx.PanelControls.current() ~= PANEL or not ctx.ProgressControls.isLoaded() then
 		return
 	end
-	view.stage.update(rebirths, step.Cart)
+	if step then
+		view.stage.update(rebirths, step.Cart)
+	end
 	if view.shown and rebirths > view.shown then
-		view.stage.celebrate()
+		view.isAsked = false
+		if step then
+			view.stage.celebrate()
+		else
+			view.celebrateMax()
+		end
 	end
 	view.shown = rebirths
 end
@@ -259,10 +241,10 @@ local function refresh(view: View, ctx: ClientContext)
 			elseif view.blocked then "blocked"
 			elseif view.confirmUntil then "confirm"
 			else "ready"
-		showBar(view.speed, TEXTS.Speed, speed, step.Speed)
-		showBar(view.coins, TEXTS.Coins, coins, step.Coins)
-		showStage(view, ctx, rebirths, step)
+		view.speed.update(speed, step.Speed)
+		view.coins.update(coins, step.Coins)
 	end
+	showStage(view, ctx, rebirths, step)
 	if state == "confirm" then
 		note = TEXTS.Warning
 	end
@@ -301,7 +283,7 @@ local function press(
 	if answer == "ignore" then
 		return
 	elseif answer == "confirm" then
-		view.askedAt = now
+		view.askedAt, view.isAsked = now, true
 		endConfirm()
 		ctx.ProgressControls.rebirth()
 		return
@@ -327,7 +309,9 @@ type Actions = { read update: () -> (), read endConfirm: () -> () }
 -- Writes the panel on each change of what it shows, and forgets the confirmation when it closes.
 local function follow(view: View, ctx: ClientContext, actions: Actions, trove: Packages.Trove)
 	local update = actions.update
-	PanelMoves.enter(view.stage.faces, ctx, PANEL, trove)
+	PanelMoves.enter(function(): { Frame }
+		return view.stage.faces
+	end, ctx, PANEL, trove)
 	-- A confirmation does not wait behind a closed panel: whoever opens it again reads the warning.
 	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
 		if current == PANEL then
@@ -345,7 +329,8 @@ local function follow(view: View, ctx: ClientContext, actions: Actions, trove: P
 	trove:Connect(progress.RebirthsChanged, update)
 	trove:Connect(progress.WaitingChanged, update)
 	trove:Connect(progress.Refused, function()
-		if view.askedAt and ctx.PanelControls.current() == PANEL then
+		if view.isAsked and not progress.isWaiting("Rebirth") then
+			view.isAsked = false
 			view.stage.shake()
 		end
 	end)
