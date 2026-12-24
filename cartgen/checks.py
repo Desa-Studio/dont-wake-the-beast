@@ -13,6 +13,11 @@ TALLEST = 4.75
 # The least a sleeping beast needs clear over its seat, as a share of the room of the seat.
 CLEAR = 0.6
 SLACK = 0.02
+# Where who pulls a cart gets to in turns of 90 degrees, walking and at 45 studs a second, as measured in the
+# game: to the right of the cart, ahead of the front of its body, and where they face in degrees. And how
+# far from their body, of 2 x 1 studs, the cart stays there.
+TURNS = ((-4.1, 1.9, -84), (-3.8, 2.4, -73), (4.5, 1.0, 54), (4.1, 1.9, 39), (0.6, 4.0, 90), (-3.5, 2.9, -60))
+GAP = 0.2
 
 
 def _points(shape) -> np.ndarray:
@@ -26,6 +31,23 @@ def _middles(shape) -> np.ndarray:
         if made:
             found.append(made.points.reshape(-1, 4, 3).mean(1))
     return np.concatenate(found)
+
+
+def _touches(cart: Cart) -> bool:
+    """Whether some of `cart` is on who pulls it in a turn of 90 degrees, to either side."""
+    parts = [_points(cart.shapes["Body"])]
+    parts += [_points(cart.shapes[wheel.mesh]) + np.array(wheel.pivot) for wheel in cart.wheels]
+    points = np.concatenate(parts)
+    for right, ahead, degrees in TURNS:
+        for side in (-1, 1):
+            turn = np.radians(side * degrees)
+            x = points[:, 0] - side * right
+            z = points[:, 2] + cart.size[2] / 2 + ahead
+            forward = x * np.sin(turn) - z * np.cos(turn)
+            across = x * np.cos(turn) + z * np.sin(turn)
+            if ((abs(forward) < 0.5 + GAP) & (abs(across) < 1 + GAP)).any():
+                return True
+    return False
 
 
 def problems(cart: Cart) -> list[str]:
@@ -55,6 +77,8 @@ def problems(cart: Cart) -> list[str]:
     for name, shape in shapes.items():
         if name != "Body" and name not in cart.rims and shape.mesh(True):
             found.append(f"{cart.name}: its {name} glows, and the game only lights the body and the wheels")
+    if _touches(cart):
+        found.append(f"{cart.name} touches who pulls it in a turn of 90 degrees")
     grip = _points(shapes["Grip"])
     if abs(grip[:, 0]).max() < HANDS[0] or abs(grip[:, 0]).max() > HANDS[0] + 0.5:
         found.append(f"{cart.name} has a bar that does not end at the hands")

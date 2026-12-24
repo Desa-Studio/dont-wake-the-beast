@@ -14,6 +14,9 @@ export type CartLook = {
 	-- one lean and back takes.
 	read Sway: number,
 	read SwayStuds: number,
+	-- How bright what glows on its model is, from 0 to 1. The one with lines of light all round it tires the
+	-- eyes up close with that of the others.
+	read Shine: number,
 }
 
 export type CartLooksConfig = {
@@ -48,6 +51,9 @@ export type CartLooksConfig = {
 	-- How far up the tongue of a cart on show stands, in degrees, and how long a tongue is, in studs.
 	read RestAngle: number,
 	read TongueLength: number,
+	-- Where the player sees themselves pulling a cart from: how far, past the length of the cart, how many
+	-- degrees up, and how long the camera takes to get there. From nearer, big beasts in it hide them.
+	read Camera: { read Behind: number, read Pitch: number, read Seconds: number },
 }
 
 local CartLooks: CartLooksConfig = table.freeze({
@@ -60,6 +66,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 4,
 			Sway = 1.4,
 			SwayStuds = 12,
+			Shine = 0.78,
 		}),
 		table.freeze({
 			Name = "Farm Cart",
@@ -69,6 +76,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 4,
 			Sway = 0.7,
 			SwayStuds = 15,
+			Shine = 0.78,
 		}),
 		table.freeze({
 			Name = "Iron Hauler",
@@ -78,6 +86,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 6,
 			Sway = 0.35,
 			SwayStuds = 10,
+			Shine = 0.78,
 		}),
 		table.freeze({
 			Name = "Neon Cruiser",
@@ -87,6 +96,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 6,
 			Sway = 0.5,
 			SwayStuds = 24,
+			Shine = 0.64,
 		}),
 		table.freeze({
 			Name = "Beast Barge",
@@ -96,6 +106,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 8,
 			Sway = 1.1,
 			SwayStuds = 30,
+			Shine = 0.78,
 		}),
 	}),
 	ShakeStuds = 0.15,
@@ -112,6 +123,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 	DamageAt = table.freeze({ 0.75, 0.5, 0.25 }),
 	RestAngle = 62,
 	TongueLength = 4.25,
+	Camera = table.freeze({ Behind = 10.5, Pitch = -24, Seconds = 0.8 }),
 })
 
 return CartLooks

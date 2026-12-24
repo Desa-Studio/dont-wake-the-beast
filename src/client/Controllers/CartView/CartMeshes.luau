@@ -76,17 +76,19 @@ local function pieceOf(parts: Parts, mesh: ModelMesh, name: string, model: Model
 	return part
 end
 
--- The body and the wheels of `source`, in `model`, and which of them are lit.
+-- The body and the wheels of `source`, in `model`, and which of them are lit, as bright as `shine`.
 local function piecesOf(
 	parts: Parts,
 	source: CartModel,
-	model: Model
+	model: Model,
+	shine: number
 ): ({ CartDrawing.Piece }, { CartDrawing.Lit })
 	local pieces: { CartDrawing.Piece }, lit: { CartDrawing.Lit } = {}, {}
 	local function add(mesh: ModelMesh, name: string, glows: boolean, roll: CartDrawing.Roll?)
 		local part = pieceOf(parts, mesh, name, model)
 		table.insert(pieces, { part = part, at = CFrame.new(mesh.Offset), roll = roll })
 		if glows then
+			part.Color = Color3.new(shine, shine, shine)
 			table.insert(lit, { part = part, color = part.Color })
 		end
 	end
@@ -111,7 +113,7 @@ function CartMeshes.build(index: number, name: string): CartDrawing.Drawing?
 	end
 	local model = Instance.new("Model")
 	model.Name = name
-	local pieces, lit = piecesOf(parts, source, model)
+	local pieces, lit = piecesOf(parts, source, model, look.Shine)
 	model.PrimaryPart = pieces[1].part
 	local damage: { CartDrawing.Piece } = {}
 	for k, mesh in source.Damage do
