@@ -931,6 +931,7 @@ at = [0.0, 2.05, -4.95]
 [asleep]
 copies = "un rinoceronte dormido sobre el vientre, con la barbilla en el suelo"
 side = "left"
+glow_level = 0.35
 
 [[asleep.joint]]
 name = "Chest"
