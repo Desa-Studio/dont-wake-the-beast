@@ -15,6 +15,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local ShopTypes = require(ReplicatedStorage.Shared.Types.Shop)
 local FakeAnalytics = require(ReplicatedStorage.Tests.fakes.FakeAnalytics)
+local FakeBadgeDesk = require(ReplicatedStorage.Tests.fakes.FakeBadgeDesk)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 local FakeHumanoidEvents = require(ReplicatedStorage.Tests.fakes.FakeHumanoidEvents)
 local FakeMarketplace = require(ReplicatedStorage.Tests.fakes.FakeMarketplace)
@@ -62,6 +63,8 @@ export type Harness = {
 	chatTags: { [Player]: string? },
 	-- Where the best Speeds are kept, and every pair of numbers the list of players was given.
 	scores: FakeScoreStore.FakeScoreStore,
+	-- The badges Roblox gave, and those it was asked for.
+	badges: FakeBadgeDesk.FakeBadgeDesk,
 	stats: { [Player]: { { speed: number, rebirths: number } } },
 	ctx: Context.ServerContext,
 	root: Folder,
@@ -166,6 +169,7 @@ local function depsOf(h: Harness, chosen: Options): Context.ServerDeps
 			table.insert(h.stats[player], { speed = speed, rebirths = rebirths })
 		end,
 		bestSpeeds = h.scores:asStore(),
+		badges = h.badges:asDesk(),
 	}
 end
 
@@ -192,6 +196,7 @@ function ServerHarness.boot(options: Options?): Harness
 		analytics = FakeAnalytics.new(),
 		chatTags = {},
 		scores = FakeScoreStore.new(),
+		badges = FakeBadgeDesk.new(),
 		stats = {},
 		root = Instance.new("Folder"),
 		sent = {},

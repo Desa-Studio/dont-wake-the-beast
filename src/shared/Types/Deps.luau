@@ -2,6 +2,7 @@
 -- Deps: what the server receives from outside, so tests can replace it with doubles. Context
 -- re-exports every type here under the same name.
 local Analytics = require(script.Parent.Analytics)
+local Badge = require(script.Parent.Badge)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
 local Shop = require(script.Parent.Shop)
 local Wire = require(script.Parent.Wire)
@@ -84,6 +85,8 @@ export type ServerDeps = {
 	read showStats: ((player: Player, speed: number, rebirths: number) -> ())?,
 	-- Where the best Speed of each player is kept. Without it none is.
 	read bestSpeeds: ScoreStore?,
+	-- Roblox's badges, by name: Infra/BadgeDesk in the game. Without it nobody gets one.
+	read badges: Badge.Desk?,
 }
 
 return {}

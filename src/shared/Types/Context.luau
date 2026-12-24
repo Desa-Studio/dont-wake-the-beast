@@ -3,6 +3,7 @@
 -- ClientContext; the session is in Session, the server's dependencies in Deps, the wire in Wire
 -- and the profile store in ProfileStore. This layer cannot require the modules it describes, so
 -- each service has its interface type here and checks itself against it where it returns.
+local Badge = require(script.Parent.Badge)
 local Beast = require(script.Parent.Beast)
 local BiomeTypes = require(script.Parent.Biome)
 local CartTypes = require(script.Parent.Cart)
@@ -262,6 +263,8 @@ export type VipService = ServerModule
 -- The services of sprint 7: what Collection offers is in Types/Collection. Nobody reads Settings.
 export type CollectionService = ServerModule & CollectionTypes.CollectionApi<Session>
 export type SettingsService = ServerModule
+-- Gives the badges of Roblox (spec 007): what it offers is in Types/Badge.
+export type BadgesService = ServerModule & Badge.BadgesApi<Session>
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
 -- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal, and no module reads it.
 export type GoalsService = ServerModule
@@ -297,6 +300,7 @@ export type ServerContext = {
 	read Settings: SettingsService,
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
+	read Badges: BadgesService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,
 	read Analytics: AnalyticsService,

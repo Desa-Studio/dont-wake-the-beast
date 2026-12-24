@@ -16,6 +16,7 @@ local LeaderboardConfig = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
 local AnalyticsSink = require(ReplicatedStorage.Shared.Infra.AnalyticsSink)
+local BadgeDesk = require(ReplicatedStorage.Shared.Infra.BadgeDesk)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local HumanoidEvents = require(ReplicatedStorage.Shared.Infra.HumanoidEvents)
 local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
@@ -38,6 +39,7 @@ local Goals = require(CrossCutting.Goals)
 local Leaderboard = require(CrossCutting.Leaderboard)
 local Tutorial = require(CrossCutting.Tutorial)
 local Services = script.Parent.Services
+local Badges = require(Services.Badges)
 local Beasts = require(Services.Beasts)
 local Biomes = require(Services.Biomes)
 local Carts = require(Services.Carts)
@@ -96,6 +98,7 @@ local MODULES: { Lifecycle.Module } = {
 	Settings,
 	WildBeasts,
 	Legendary,
+	Badges,
 	Tutorial,
 	Goals,
 	Analytics,
@@ -173,6 +176,7 @@ local deps: Context.ServerDeps = {
 	bestSpeeds = if RunService:IsStudio()
 		then nil
 		else ScoreStore.live(LeaderboardConfig.StoreName),
+	badges = BadgeDesk.live(),
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -202,6 +206,7 @@ local expected: Context.ServerContext = {
 	Settings = Settings,
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
+	Badges = Badges,
 	Tutorial = Tutorial,
 	Goals = Goals,
 	Analytics = Analytics,

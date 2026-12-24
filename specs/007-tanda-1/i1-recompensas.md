@@ -1,0 +1,57 @@
+# 007 · I1 Insignias, códigos de regalo e invitar amigos
+
+## Qué verá el jugador
+
+- **Insignias.** Doce, las de siempre de Roblox, con el dibujo de una bestia nuestra: la primera bestia en casa, el primer
+  renacimiento, el corral lleno, cada bioma abierto, la primera `Crystal`, `Shadow` y `Legendary`, calmar al Gigante y tener
+  todas las bestias. El aviso lo pone Roblox.
+- **Códigos.** En `More` hay un sitio donde escribir un código de regalo. Dice qué dio, o por qué no, en una línea.
+- **Invitar.** También en `More`, y una vez por partida en una tarjeta pequeña después de algo bueno. Cuando el amigo lleva a
+  casa su primera bestia, los dos ganan una `Second Chance`.
+
+## Lo que dice Roblox (documentación leída el 2026-12-24)
+
+| Pregunta | Respuesta | Fuente |
+|---|---|---|
+| ¿Se puede premiar por invitar? | Sí, a quien invita y a quien llega, con monedas del juego o una insignia | [Friend referral system](https://create.roblox.com/docs/production/promotion/referral-system) |
+| ¿A qué edades? | «All players are eligible»: sin límite de edad para cobrar. Si alguien puede **enviar** depende del jugador y del aparato: se pregunta con `CanSendGameInviteAsync` | La misma, y [Player invite prompts](https://create.roblox.com/docs/production/promotion/invite-prompts) |
+| ¿Cuándo funciona? | Con el juego publicado desde hace un día. `ReferredByPlayerId` llega con cualquier invitación | La misma |
+| ¿Qué aconseja contra el abuso? | Un premio por amigo, una sola vez, y vigilar | La misma |
+| ¿Premiar «me gusta», seguir o entrar en un grupo o en Discord? | No se hace: sacar a los jugadores de Roblox está prohibido y los enlaces sociales piden 16 años | [Community Standards](https://about.roblox.com/community-standards) |
+| ¿Cuánto cuesta una insignia? | Cinco gratis cada 24 h (hora GMT) por juego; las demás de ese día, 100 Robux cada una | [Badges](https://create.roblox.com/docs/production/publishing/badges) |
+
+Por eso el panel de códigos no nombra ninguna red social ni promete que los códigos estén fuera de Roblox.
+
+## Criterios
+
+**T1 · Insignias**
+1. `ctx.Badges.award(session, name)` vuelve en el acto, sin esperar a Roblox, y nunca lanza un error.
+2. Pedir la misma dos veces la concede una. La que el jugador ya tiene no se vuelve a pedir.
+3. Con el identificador a 0 no pasa nada. Al crearla, quien ya lo había hecho la recibe al entrar (menos la del Gigante).
+4. Si Roblox falla, tres intentos cada 10 s; si no contesta, el juego sigue igual.
+
+**T2 · Códigos**
+1. Ningún código está en el repositorio, en el cliente ni en la consola: viven en la configuración en vivo, solo del servidor.
+2. Un código vale una vez por jugador, también con dos peticiones a la vez y desde dos servidores.
+3. Uno caducado, uno que aún no empieza o uno desconocido no dan nada. No se distingue «no existe» de «aún no empieza».
+4. A lo bruto: cinco fallos y hay que esperar, también saliendo y volviendo a entrar.
+5. Un error al escribir la configuración no rompe el servidor ni el balance: lo que no cuadra se ignora y se avisa.
+6. Con todos los códigos a la vez, ningún renacimiento se adelanta más de un 5 %.
+
+**T3 · Invitar**
+1. Cobran los dos, una vez por amigo, cuando el amigo entrega su primera bestia; quien invita, diez veces como mucho.
+2. Quien invitó cobra aunque esté en otro servidor o no esté jugando.
+3. Invitarse a uno mismo, o entrar otra vez, no da nada. Quien ya jugaba antes no cuenta como amigo nuevo.
+4. En ningún perfil queda el `UserId` de otra persona.
+
+**T4 · El momento justo**
+1. La tarjeta sale una vez por partida como mucho, después de algo bueno, y nunca con una bestia encima, en el tutorial ni con
+   un panel abierto. Se va sola y no tapa nada.
+2. Si Roblox dice que ese jugador no puede invitar, no se le enseña ni la tarjeta ni el botón.
+
+## Decisiones
+
+- **I1-D01 · Las insignias se miran por lo que el jugador tiene, no por el momento.** Una regla pura dice cuáles se ganó con su
+  colección, sus renacimientos, sus biomas y su corral, y se repasa al entrar. Así se pueden crear después del lanzamiento.
+  Deshacerla: quitar `look` y llamar a `award` desde cada sitio.
+- **I1-D02 · La duodécima es «todas las bestias»** (las 20 que no son `Legendary`): es la única meta larga de la lista.
