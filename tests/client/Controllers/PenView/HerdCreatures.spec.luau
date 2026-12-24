@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local PenWalk = require(ReplicatedStorage.Shared.Config.PenWalk)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local PenHarness = require(ReplicatedStorage.Tests.client.PenHarness)
 local FakeCreature = require(ReplicatedStorage.Tests.fakes.FakeCreature)
@@ -57,10 +56,10 @@ end
 -- Every part of FakeCreature is within this of its pivot, in any clip.
 local WHOLE = 2.5
 
--- The farthest a part gets from its beast over a whole leg.
+-- The farthest a part gets from its beast over a whole stroll and rest.
 local function strays(): number
 	local most = 0
-	for _ = 1, PenWalk.LegSeconds * 4 do
+	for _ = 1, PenHarness.Cycle * 4 do
 		for _ = 1, 4 do
 			ClientHarness.advance(harness, 1 / 16)
 		end
@@ -121,7 +120,7 @@ describe("Herd blocks", function()
 		PenHarness.cameraNear(harness, 1, 20)
 		ClientHarness.check(harness)
 		local before, loose = shapes(), 0
-		for _ = 1, PenWalk.LegSeconds * 60 do
+		for _ = 1, PenHarness.Cycle * 60 do
 			ClientHarness.advance(harness, PenHarness.Frame)
 		end
 		for part, at in shapes() do

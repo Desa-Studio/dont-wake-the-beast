@@ -43,12 +43,12 @@ local SPAWN_DEPTH = 0.1
 local TREADMILL_DEPTH = 0.29
 local CART_DEPTH = 0.3
 local DELIVERY_DEPTH = 0.5
-local PEN_DEPTH = 0.75
+local PEN_DEPTH = 0.758
 -- The size of each zone, as shares of the plot's width and depth. From front to back they take
--- 0.15..0.43, 0.44..0.56 and 0.57..0.93 of the depth, so they never touch, whatever the plot's size.
+-- 0.15..0.43, 0.44..0.56 and 0.563..0.953 of the depth, so they never touch, whatever the plot's size.
 local TREADMILL_SHARE: Point = { x = 0.225, z = 0.28 }
 local DELIVERY_SHARE: Point = { x = 0.6, z = 0.12 }
-local PEN_SHARE: Point = { x = 0.65, z = 0.36 }
+local PEN_SHARE: Point = { x = 0.65, z = 0.39 }
 -- The collect plate sits at the depth of the delivery zone, to its right: the zone reaches 0.3 of
 -- the width from the middle, and the plate takes 0.325..0.475 of it.
 local PLATE_RIGHT = 0.4
