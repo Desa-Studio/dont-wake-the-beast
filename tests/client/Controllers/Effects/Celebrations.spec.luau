@@ -76,6 +76,30 @@ describe("Celebrations of a delivery", function()
 	end)
 end)
 
+describe("Celebrations of a premiere", function()
+	beforeEach(Steps.join)
+
+	-- Brings home a species in Crystal that the player had not in `had`.
+	local function bring(had: { [string]: { [string]: boolean } })
+		Steps.send({ collection = { obtained = had, claimed = {} } })
+		Steps.send({ trip = { { id = "a", species = COMMON, value = 80, at = 0, rate = 1 } } })
+		local pen = PenSteps.beasts(5, COMMON)
+		table.insert(pen, { species = COMMON, mutation = "Crystal" } :: any)
+		Steps.send({ trip = {}, pen = pen })
+		Steps.frame()
+	end
+
+	it("bursts in the color of a mutation the first time, and only then", function()
+		bring({ [COMMON] = { Normal = true } })
+		expect(#Steps.playing("CrystalBurst")).toBe(1)
+	end)
+
+	it("does not burst for one the player had", function()
+		bring({ [COMMON] = { Crystal = true } })
+		expect(#Steps.playing("CrystalBurst")).toBe(0)
+	end)
+end)
+
 describe("Celebrations of the coins", function()
 	beforeEach(Steps.join)
 

@@ -13,11 +13,23 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+-- What the profile of version 7 becomes today.
+local function profileNow(): any
+	local profile = profileV7()
+	profile.version = 8
+	profile.collectionDue = {}
+	profile.codes, profile.referrals, profile.wasReferred, profile.companion = {}, 0, false, ""
+	return profile
+end
+
 describe("ProfileRules.migrate from version 6", function()
 	it("brings everything of a version 6 profile and starts at the first goal", function()
 		local expected = profileV6()
-		expected.version = 7
+		expected.version = 8
 		expected.goalsDone = 0
+		expected.collectionDue = {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 
 		local profile, mended = ProfileRules.migrate(profileV6())
 
@@ -29,15 +41,15 @@ describe("ProfileRules.migrate from version 6", function()
 		local once = profileV7()
 		once.version = 6
 
-		expect((ProfileRules.migrate(once))).toEqual(profileV7())
+		expect((ProfileRules.migrate(once))).toEqual(profileNow())
 	end)
 end)
 
 describe("ProfileRules.migrate from version 7", function()
-	it("returns a version 7 profile as it was saved, with nothing to mend", function()
+	it("brings everything of a version 7 profile, with nothing to mend", function()
 		local profile, mended = ProfileRules.migrate(profileV7())
 
-		expect(profile).toEqual(profileV7())
+		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({})
 	end)
 
