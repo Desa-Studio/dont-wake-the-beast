@@ -4,7 +4,7 @@
 local ModelMesh = require(script.Parent.Parent.Parent.Types.ModelMesh)
 local TreadmillModel = require(script.Parent.Parent.Parent.Types.TreadmillModel)
 
-local TEXTURE = "rbxassetid://119578069411246"
+local TEXTURE = "rbxassetid://102182538988170"
 
 local function mesh(
 	id: string,
@@ -17,10 +17,10 @@ end
 
 local Body: { ModelMesh.ModelMesh } = {
 	mesh(
-		"rbxassetid://76335670606036",
+		"rbxassetid://105858616107801",
 		TEXTURE,
-		Vector3.new(9, 11.4, 13.8),
-		Vector3.new(0, 5.7, 0)
+		Vector3.new(9, 11.7, 13.8),
+		Vector3.new(0, 5.85, 0)
 	),
 }
 table.freeze(Body)
@@ -39,7 +39,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Head",
 		Mesh = mesh(
-			"rbxassetid://76314370267124",
+			"rbxassetid://133832429907210",
 			TEXTURE,
 			Vector3.new(6.6, 6.3, 5.7),
 			Vector3.new(0, 11.25, -1.95)
@@ -69,7 +69,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "WingL",
 		Mesh = mesh(
-			"rbxassetid://87895464043708",
+			"rbxassetid://90016149071217",
 			TEXTURE,
 			Vector3.new(3.3, 6.9, 1.8),
 			Vector3.new(-2.85, 11.55, -5.7)
@@ -99,7 +99,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "WingR",
 		Mesh = mesh(
-			"rbxassetid://129030355993608",
+			"rbxassetid://71308636300558",
 			TEXTURE,
 			Vector3.new(3.3, 6.9, 1.8),
 			Vector3.new(2.85, 11.55, -5.7)
@@ -129,7 +129,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Tail",
 		Mesh = mesh(
-			"rbxassetid://134341680090563",
+			"rbxassetid://136755118184094",
 			TEXTURE,
 			Vector3.new(1.8, 2.4, 1.8),
 			Vector3.new(3.6, 4.8, 5.4)
@@ -159,7 +159,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Orb",
 		Mesh = mesh(
-			"rbxassetid://112318706233221",
+			"rbxassetid://84992140051932",
 			TEXTURE,
 			Vector3.new(2.1, 2.1, 1.8),
 			Vector3.new(-3.45, 4.05, 4.5)
@@ -189,7 +189,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Lids",
 		Mesh = mesh(
-			"rbxassetid://79947768116971",
+			"rbxassetid://93014823785835",
 			TEXTURE,
 			Vector3.new(4.2, 1.8, 0.3),
 			Vector3.new(0, 10.8, -1.05)
@@ -219,7 +219,7 @@ local Level10: TreadmillModel.TreadmillModel = table.freeze({
 		Center = Vector3.new(0, 0.75, 1.35),
 	}),
 	Accent = Color3.fromRGB(255, 200, 48),
-	Head = Vector3.new(0, 10.8, -1.05),
+	Head = Vector3.new(0, 10.796, -1.05),
 })
 
 return Level10

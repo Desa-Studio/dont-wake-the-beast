@@ -1,6 +1,6 @@
 {
  "name": "Mammoth",
- "triangles": 6950,
+ "triangles": 7368,
  "accent": "#40e8ff",
  "head": [
   0.0,
@@ -25,7 +25,7 @@
    "mesh": "Body",
    "name": "Body",
    "glow": false,
-   "triangles": 4026,
+   "triangles": 4038,
    "size": [
     9.0,
     11.1,
@@ -41,7 +41,7 @@
    "mesh": "Body_Glow",
    "name": "Body",
    "glow": true,
-   "triangles": 610,
+   "triangles": 596,
    "size": [
     9.021,
     10.5105,
@@ -57,7 +57,7 @@
    "mesh": "Head",
    "name": "Head",
    "glow": false,
-   "triangles": 1582,
+   "triangles": 1572,
    "size": [
     9.0,
     8.1,
@@ -82,16 +82,16 @@
    "mesh": "Head_Glow",
    "name": "Head",
    "glow": true,
-   "triangles": 242,
+   "triangles": 226,
    "size": [
-    6.9,
-    6.021,
-    1.9605
+    5.421,
+    3.3105,
+    1.3605
    ],
    "offset": [
     0.0,
-    11.7,
-    -4.4302
+    13.0552,
+    -4.1302
    ],
    "pivot": [
     0.0,
@@ -107,24 +107,24 @@
    "mesh": "Trunk",
    "name": "Trunk",
    "glow": false,
-   "triangles": 352,
+   "triangles": 798,
    "size": [
-    2.7,
-    3.3,
-    3.0
+    5.7,
+    6.9,
+    7.2
    ],
    "offset": [
-    -0.15,
-    8.55,
-    -1.2
+    -1.65,
+    6.45,
+    0.9
    ],
    "pivot": [
     0.0,
-    8.1,
-    -1.8
+    8.7,
+    -1.5
    ],
-   "motion": "rockZ",
-   "amp": 9,
+   "motion": "rockY",
+   "amp": 5,
    "speed": 0.75,
    "phase": 0
   },

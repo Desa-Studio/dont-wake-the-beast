@@ -11,12 +11,12 @@ que el juego esconde mientras alguien entrena.
 | 2 | `Gator` | Caimán que bosteza: se corre sobre su lengua | Boca abierta, ojos saltones arriba | La mandíbula con sus dientes | La lengua | Mandíbula y cola | Nada | Burbujas verdes |
 | 3 | `Ram` | Carnero de lana clara y cara negra, sentado | Dos cuernos en espiral | Patas negras con pezuña dorada | Alfombra roja con flecos | Cabeza y cencerro | Nada | Destellos dorados al sonar |
 | 4 | `Owl` | Búho nocturno | Penachos altos y ojos enormes | Las alas abiertas, pluma a pluma | Cielo con estrellas | Cabeza y alas | Puntos de luz en alas y frente | Plumas y estrellas |
-| 5 | `Mammoth` | Mamut con hielo en el lomo | Colmillos largos y corona de cristales | Los colmillos, sobre nieve | Hielo | Cabeza, trompa, cola | Cristales de hielo | Nieve y vaho |
+| 5 | `Mammoth` | Mamut con hielo en el lomo | Trompa larga echada sobre un colmillo y corona de cristales | Los colmillos, sobre nieve | Hielo | Cabeza, trompa, cola | Cristales de hielo | Nieve y vaho |
 | 6 | `Scorpion` | Escorpión rojo del cañón | Cola de eslabones en gancho, con un aguijón fino | Las pinzas | Negra con flechas verdes | Cola, cabeza, pinzas | Aguijón y marcas | Gotas de veneno |
 | 7 | `Stag` | Ciervo espectral, acurrucado | Cornamenta ancha con puntas de luz | Una pata estirada con pulsera de luz; la otra, recogida | Rombos de luz | Cabeza, cola, dos llamas | Puntas, frente y llamas | Estelas azules |
 | 8 | `Horned` | Tricornio que asoma de un cráter | Volante abierto y tres cuernos | El borde del cráter, con sus garras encima | Ríos de lava | Cabeza, volante, cola | Grietas, ojos y púas | Brasas y humo |
-| 9 | `Pack` | Lobo de tres cabezas, cada una con su sueño | Tres cabezas | Patas con garras de luz | Negra con flechas violeta | Las tres cabezas y dos colas | Lomo, colas, ojos, garras y la gema de cada collar | Llamas violeta |
-| 10 | `Dragon` | Dragón blanco y dorado, enroscado en la cinta | Alas de luz en puntas, curvadas hacia atrás, y cuernos en corona | Su cuerpo a un lado; al otro, una garra con una gema | Arcoíris sobre morado | Cabeza, alas, cola, gema | Alas, púas, gemas y la llama de la cola | Todo lo anterior: estelas de cuatro colores |
+| 9 | `Pack` | Lobo de tres cabezas, cada una con su sueño | Tres cabezas de hocico largo y ojos amarillos | Patas con garras de luz | Negra con flechas violeta | Las tres cabezas y dos colas | Lomo, colas, ojos, garras y la gema de cada collar | Llamas violeta |
+| 10 | `Dragon` | Dragón blanco y dorado, enroscado en la cinta | Alas de luz en puntas, curvadas hacia atrás, y cuernos morados con la punta dorada | Su cuerpo a un lado; al otro, una garra con una gema | Arcoíris sobre morado | Cabeza, alas, cola, gema | Alas, púas, gemas y la llama de la cola | Todo lo anterior: estelas de cuatro colores |
 
 ## Reglas
 
