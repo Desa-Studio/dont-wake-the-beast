@@ -242,12 +242,12 @@ end
 
 -- Returns the mutation a beast is born with for `roll`, a number from 0 to 1: the rarest first,
 -- each one below the sum of its Chance and those of the rarer ones (decision D67), or nil above
--- them all.
-function SpawnRules.mutationFor(roll: number): Beast.Mutation?
+-- them all. Every Chance counts `factor` times: 1, but after a Golden Moon (NightRules.mutationFactor).
+function SpawnRules.mutationFor(roll: number, factor: number?): Beast.Mutation?
 	local below = 0
 	for index = #Beast.Mutations, 1, -1 do
 		local mutation = Beast.Mutations[index]
-		below += Mutations[mutation].Chance
+		below += Mutations[mutation].Chance * (factor or 1)
 		if roll < below then
 			return mutation
 		end
@@ -255,9 +255,10 @@ function SpawnRules.mutationFor(roll: number): Beast.Mutation?
 	return nil
 end
 
--- Rolls the mutation of a beast that is born now, with the server's generator `rng`.
-function SpawnRules.rollMutation(rng: Random): Beast.Mutation?
-	return SpawnRules.mutationFor(rng:NextNumber())
+-- Rolls the mutation of a beast that is born now, with the server's generator `rng` and `factor` times
+-- the chance of each one.
+function SpawnRules.rollMutation(rng: Random, factor: number?): Beast.Mutation?
+	return SpawnRules.mutationFor(rng:NextNumber(), factor)
 end
 
 -- Returns how deep in the world the middle of each row of potholes of `biome` is, from the plaza.

@@ -9,10 +9,34 @@ export type Detailed = {
 	read setDetail: (detail: Creature.Detail) -> (),
 }
 
+-- A light of the place, in the numbers of Config/Ambience, which this layer cannot require.
+export type Light = {
+	read ClockTime: number,
+	read Brightness: number,
+	read Ambient: Color3,
+	read OutdoorAmbient: Color3,
+	read Shift: Color3,
+	read Density: number,
+	read Haze: number,
+	read Air: Color3,
+	read Decay: Color3,
+	read Tint: Color3,
+	read Saturation: number,
+	read Sky: { read Side: string, read Up: string, read Down: string },
+	read Stars: number?,
+}
+
+-- What may lay its light over that of the biome (spec 007), from the lowest.
+export type AmbienceLayer = "weather" | "giant" | "night"
+
 -- What AmbienceView shows its peers.
 export type Ambience = {
 	-- With "Low" nothing casts a shadow, the dearest of the light (decision D98 of spec 001).
 	read setDetail: (detail: Creature.Detail) -> (),
+	-- Lays `share`, from 0 to 1, of the light `look` over that of the place, or takes the layer `name`
+	-- away without one. Nobody else writes on Lighting: who wants it to change by and by says so in every
+	-- frame. The night goes over the giant, the giant over the weather and the weather over the biome.
+	read setLayer: (name: AmbienceLayer, look: Light?, share: number) -> (),
 }
 
 export type Scenery = {

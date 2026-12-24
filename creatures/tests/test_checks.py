@@ -277,6 +277,13 @@ class Check(unittest.TestCase):
         self.assertEqual(found, {"triangles_near"})
         self.assertEqual(lying, {"triangles_near", "triangles_asleep", "asleep_sunk", "asleep_rests"})
 
+    def test_the_eyes_of_every_head_count(self):
+        # The same eyes, parted between two bones: they are as big as they were.
+        sided = WITH_EYES.replace('name = "Eyes"', 'name = "Eyes"\nmirror = true').replace('name = "eye"', 'name = "eye"\nmirror = true')
+        sided = sided.replace("a = [0.0, 1.35, -1.6]\nradii = [0.4,", "a = [-0.2, 1.35, -1.6]\nradii = [0.2,")
+        self.assertEqual({"EyesL", "EyesR"}, {bone.name for bone in quadruped(sided).bones if bone.glow})
+        self.assertIn("eye_share", rules(checked(sided)))
+
     def test_loose_bricks_are_a_problem(self):
         text = VALID + '\n[[volume]]\nname = "crumb"\nbone = "Body"\nshape = "ellipsoid"\na = [0.0, 1.2, 1.35]\nradii = [0.2, 0.2, 0.2]\nmaterial = "fur"\n'
         text = text.replace("a = [0.0, 1.2, 1.35]", "a = [0.0, 1.6, 1.45]")

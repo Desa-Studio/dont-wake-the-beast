@@ -1,0 +1,234 @@
+# Recetas con números
+
+Seis efectos que el juego necesita. Todos menos la noche están hechos en el laboratorio
+(`vfxlab/lab/Looks/`): copia de ahí las curvas y mira ahí el resultado. Los números de esta página
+son los que se vieron bien en PC el 2026-12-24, a 40 studs, en `Swamp`, `Frost` y `Meadow`. **En un
+teléfono real no se ha visto ninguno.**
+
+- [Colores](#colores)
+- [1 · Columna de luz](#1--columna-de-luz)
+- [2 · Rayo que cae](#2--rayo-que-cae)
+- [3 · Anillo por el suelo](#3--anillo-por-el-suelo)
+- [4 · Estrella fugaz](#4--estrella-fugaz)
+- [5 · Aura de mutación](#5--aura-de-mutación)
+- [6 · Entrada y salida de la noche](#6--entrada-y-salida-de-la-noche)
+
+En todas, `t` son segundos desde el golpe y los negativos son la anticipación. «Crecer frenando»
+es `1 - (1 - x)^3`; «cerrar acelerando», `x^2`.
+
+## Colores
+
+Tres valores por efecto: uno claro y fino (el corazón), uno saturado (el cuerpo) y uno oscuro del
+mismo tono (lo que recorta la forma contra un suelo claro). Parten del acento de
+`Config/BeastLook.Mutations`, con dos ajustes vistos en pantalla: el oro translúcido sobre cielo azul
+sale verdoso, así que va más naranja; y el morado del acento es demasiado oscuro para brillar.
+
+| | Claro | Cuerpo | Oscuro | Silueta propia |
+|---|---|---|---|---|
+| `Golden` | 255, 244, 190 | 255, 160, 20 | 150, 84, 10 | Destellos sueltos que se abren |
+| `Crystal` | 232, 252, 255 | 120, 230, 255 | 24, 92, 150 | Columna recta y esquirlas con punta |
+| `Shadow` | 206, 160, 255 | 130, 60, 210 | 26, 10, 48 | Humo que sube y un rayo quebrado |
+
+La silueta propia es lo que las distingue para quien no separa bien los colores. El cuerpo de
+`Shadow` es casi negro: de noche solo se ve por su borde claro, así que el borde nunca falta.
+
+## 1 · Columna de luz
+
+Para «algo raro está **aquí**» visto desde lejos. La figura `Column` de `Figures` dura lo que su
+estallido; la que se queda hasta la captura es un módulo con su propia reserva
+([codigo.md](codigo.md#efectos-que-se-quedan)). Prototipo: `Looks/Column.luau` y `Birth.luau`.
+
+| `t` | Capa | Qué hace |
+|---|---|---|
+| −0,35 a 0 | Hilo | Cilindro claro de 0,5 studs de grueso que baja del cielo al suelo, acelerando |
+| 0 a 0,12 | Cuerpo | De 0,5 studs a 1,5 veces su ancho de reposo, frenando |
+| 0,12 a 0,7 | Cuerpo | Se asienta en su ancho de reposo |
+| 0,03 a 0,9 | Anillos | Receta 3, radio 14: el claro y el oscuro |
+| 0 a 0,8 | Esquirlas | 14 de una vez, 24 a 38 studs/s, `Drag` 3, caen con −30. Solo a menos de 120 studs |
+| 0,7 en adelante | Reposo | Respira: la transparencia va ±0,05 cada 4 s |
+| salida, 0,35 s | Cuerpo | Se estrecha hasta un hilo, acelerando, y se va |
+
+- **Dos cilindros de Neon:** corazón claro al 24 % del ancho, transparencia 0,35; cuerpo, 0,75. Con
+  el corazón al 35 % era un tubo fluorescente. Alto, 140 studs.
+- **Ancho de reposo:** `math.max(distancia * 0.03, 4)`, unos 8 px en un teléfono desde cualquier
+  sitio. Con los 6 studs fijos de `Column`, a 600 studs quedan 3 px.
+- **A más de 400 studs** se dibuja a 400, en la misma dirección y todo por `400 / distancia`: en
+  pantalla es igual, y Roblox solo asegura 500 studs de dibujo en la calidad más baja. Esa columna
+  acercada sigue a la cámara: su lugar se calcula en cada fotograma. Las demás, cuatro veces por
+  segundo.
+- **A menos de 25 studs** el cuerpo sube a 0,9 y el corazón a 0,8: la bestia se ve dentro.
+- **`Low`:** un solo `CylinderHandleAdornment` del color del cuerpo, transparencia 0,35, y el anillo
+  claro. **No una pieza `SmoothPlastic`:** le afecta la luz, y de noche queda un tubo azul marino.
+- **Sobre nieve** el cuerpo celeste se pierde contra el suelo y se salva por tres cosas: el corazón
+  contra el cielo, el anillo oscuro y la propia bestia. No quites el anillo oscuro.
+- **Coste:** 2 piezas, 6 adornos durante 0,9 s, 14 partículas, 0 luces.
+
+**Nacer** es esta receta con el anillo de la 3; el aura de la 5 se enciende al asentarse la columna.
+El servidor crea a la bestia al momento, así que quien esté al lado la ve 0,3 s antes del golpe. No
+la escondas: cuesta más de lo que arregla.
+
+## 2 · Rayo que cae
+
+Para una vez por hora (`Shadow`). Todos los jugadores ven el mismo: el servidor manda semilla,
+lugar y la hora del golpe (`Workspace:GetServerTimeNow()`), y cada cliente lo dibuja.
+
+| `t` | Capa | Qué hace |
+|---|---|---|
+| −3 a −0,8 | Cielo | Oscurece por el camino de la receta 6, a un 60 % de una noche |
+| −0,8 a 0 | Suelo | Anillo que se **cierra** de 12 a 2 studs, acelerando: dice dónde va a caer |
+| 0 a 0,10 | Rayo entero | Tronco y ramas de golpe. Sin crecer desde arriba: a esta velocidad no se lee |
+| 0 | Destello | `Flash.play()`, con su tope. Solo a menos de 250 studs |
+| 0,05 | Cámara | `CameraShake` con `Studs` 1,2 cerca y 0 a partir de 250 studs |
+| 0,05 a 1,1 | Anillo | Receta 3, radio 40 |
+| 0,10 a 0,16 | Rayo | Baja a la mitad y se van las ramas: es la única oscilación |
+| 0,16 a 0,26 | Rayo | Vuelve el tronco solo |
+| 0,26 a 0,40 | Rayo | Se afina hasta cero |
+| 0 a 1,2 | Humo | 10 bocanadas oscuras pegadas al suelo |
+| 0,3 en adelante | Columna | Receta 1 en violeta, que se queda |
+
+- **Trazado:** 9 puntos de 150 studs de alto al suelo. Cada uno se aparta hasta 8 studs, con el
+  desvío multiplicado por `math.sin(math.pi * i / 8)` para que arranque y acabe en su sitio. Dos
+  ramas de 3 tramos salen de los puntos 3 y 5, a la mitad de grosor.
+- **Grosor:** 1,8 studs arriba y 1 abajo, con el color claro. Detrás, los 8 tramos del tronco otra
+  vez a 2,4 veces de grosor, con el color del cuerpo y transparencia 0,5. Son 22 piezas, hechas una vez.
+- **Nada de repetirlo:** un segundo rayo seguido convierte el momento en tormenta y roza el tope
+  de destellos.
+- **`Low`:** tronco sin halo ni ramas, en `SmoothPlastic` claro, sin destello ni humo. Quedan el
+  anillo, la columna y el cartel.
+- **Coste:** 22 piezas durante 0,4 s, 2 adornos, 10 partículas, 1 luz opcional (`Range` 40, sin
+  sombras, 0,3 s).
+
+## 3 · Anillo por el suelo
+
+La onda de un golpe. **Un círculo perfecto que crece y se desvanece es la marca del efecto barato.**
+Este nace pequeño y gordo, llega casi entero enseguida, adelgaza y se **rompe**: tres arcos
+desiguales que se sueltan uno detrás de otro. Prototipo: `Kit.ring`.
+
+| Parte de su vida | Qué pasa |
+|---|---|
+| 0 a 20 % | Del 30 % al 85 % del radio, frenando. Banda en su máximo hasta el 12 % |
+| 20 a 100 % | El 15 % que falta. La banda baja al 18 % de su ancho |
+| 50 a 76 %, 62 a 88 %, 74 a 100 % | Cada arco se acorta hasta cero, acelerando |
+
+| | Pequeño (columna, estrella) | Grande (`Shadow`) |
+|---|---|---|
+| Radio | 14 studs | 40 studs |
+| Dura | 0,7 s | 1,05 s |
+| Banda | 1,8 studs | 3,4 studs |
+| Gira | 70° en toda su vida | 60° |
+| Alto sobre el suelo | 0,2 studs | 0,2 studs |
+
+- Se hace con tres `CylinderHandleAdornment`: `InnerRadius` da la banda y `Angle`, el arco (38, 33 y
+  27 % de la vuelta). No les afecta la luz, así que conservan su color de día, de noche y en `Low`.
+- **El segundo, oscuro:** sale 0,12 s después, llega al 65 o 75 % del radio y gira al revés. En
+  `Frost` es **el que se lee**; el claro casi desaparece.
+- **La transparencia no cambia.** Acaba porque ya no queda anillo.
+- **El que se cierra** (`Kit.closing`) es la anticipación: dice dónde va a caer algo. Termina justo
+  en el fotograma del golpe.
+- Un anillo tiene un trabajo: hasta dónde llegó, o cuándo ocurre. Si al taparlo no falta nada, sobra.
+- Es plano: en una cuesta se corta con el suelo. Mira el sitio antes de pasar de radio 14.
+- **`Low`:** solo el claro. **Coste:** 3 adornos cada uno.
+
+## 4 · Estrella fugaz
+
+Seis segundos para que todo el servidor mire arriba, vea hacia dónde va y eche a correr.
+
+| `t` | Capa | Qué hace |
+|---|---|---|
+| −6 a 0 | Estrella | Bola clara. Avanza `x^1.6`: lenta al principio, que es cuando se la busca |
+| −6 a 0 | Estela | Dos cintas, de donde está a donde estaba hace 1,6 s |
+| −1,2 a 0 | Suelo | Anillo que se cierra de 16 a 3 studs donde va a caer |
+| 0 a 0,10 | Golpe | Bola clara de 2 a 9 studs, frenando, encima de la bestia; se va en 0,2 s |
+| 0,10 | Bestia | Cambia a su mutación **detrás** de la bola: el cambio no se ve, se descubre |
+| 0,03 a 0,7 | Anillo | Receta 3, radio 14, con el color de la mutación que tocó |
+| 0,03 a 1 | Chispas | 24 partículas en semiesfera, 30 a 55 studs/s, `Drag` 3 |
+| 0,2 a 1,5 | Columna | Receta 1; se queda en `Crystal` y `Shadow`, y se cierra en `Golden` |
+
+- **Recorrido:** desde unos 500 studs a un lado y 300 de alto. Una curva suave de tres puntos, igual
+  para todos los clientes: el servidor manda origen, destino y hora del golpe.
+- **Estela con dos `Beam`, no con un `Trail`:** los dos extremos se calculan con el tiempo, así que
+  no quedan saltos cuando un teléfono pierde fotogramas. Ancha (`Width0` 18, cuerpo) y fina
+  (`Width0` 8, claro), acabadas en punta, `FaceCamera`. **`LightEmission` 0,4, no 1:** sumando, sobre
+  un cielo de día la estela dorada es una mancha blanca.
+- **Que se vea a cualquier distancia:** más allá de 400 studs se dibuja a 400, como la columna.
+- **Tamaño:** 10 studs de bola a 400 studs son 7 px en un teléfono. Con 6 no se la encontraba.
+- **`Low`:** bola y estela, sin chispas. El golpe es el anillo y la columna.
+- **Coste:** 1 pieza, 1 `Beam`, 24 partículas, 2 adornos. Un solo destello de pantalla, y solo
+  para quien esté a menos de 80 studs.
+
+## 5 · Aura de mutación
+
+Está siempre encendida, así que las reglas cambian: pocas partículas, nada que tape a la bestia y
+se duerme de lejos.
+
+| | `Golden` | `Crystal` | `Shadow` |
+|---|---|---|---|
+| Qué es | Destellos que se abren sobre el lomo | Centelleo más rápido y menudo | Humo que sube, y chispas claras |
+| Por segundo | 5 | 6 | 6 humo + 3 chispas |
+| `Lifetime` | 0,8 a 1,2 | 0,5 a 0,8 | 1,2 a 1,8 / 0,6 a 0,9 |
+| `Size` | 0 → 2,6 → 0 | 0 → 2 → 0 | 1,6 → 4 / 0 → 1,4 → 0 |
+| `Speed` | 1,2 | 2 | 1,5 a 3 / 2 a 4 |
+| `LightEmission` | 0,5 (`Brightness` 2) | 0,5 (`Brightness` 2) | 0 / 1 |
+| `ZOffset` | 2,5 | 2,5 | 0,5 / 2,5 |
+| Vivas a la vez | 5 | 4 | 9 + 2 |
+
+- **Nacen en la piel, no dentro:** una caja invisible un poco mayor que el cuerpo,
+  `ShapeStyle = Surface`, y `ZOffset` por encima. Con la caja del tamaño del cuerpo y 1,2 studs de
+  destello **no se veía nada a 16 studs**: todo quedaba tapado por la bestia.
+- **Alcance:** `Golden` se nota a 60 studs de día. Más lejos no llega ninguna; para eso está la
+  columna.
+- **Dormir:** se apaga a más de 120 studs (`PenViewDistance`) y vuelve a menos de 100. Con un solo
+  límite parpadea cuando el jugador se queda justo en él.
+- **Tope:** 6 auras encendidas por corral y 12 a la vista, las más raras primero y luego las más
+  cercanas. El resto conserva el color de su modelo, que ya las distingue.
+- **Estallido al capturarla:** 18 partículas de su color, 0,6 s, y un anillo de radio 7. Se juega con
+  `Bursts.play(nombre, lugar, color)`.
+- **Estela en brazos o en carro:** un `Trail` de 0,35 s, `WidthScale` de 1 a 0, transparencia 0,5.
+  `Clear()` antes de encenderlo: sin eso traza una raya desde donde se apagó.
+- **`Low`:** nada de partículas. Queda el color del modelo.
+- **Coste:** de 4 a 11 partículas vivas por bestia y 1 o 2 emisores.
+
+## 6 · Entrada y salida de la noche
+
+Sin prototipo: lo lleva J1. En el laboratorio solo está su luz (`Sky.Night`, `"SwampNight"`).
+
+La noche es luz, así que pasa por el único dueño de la luz, `AmbienceView`: una fila más de
+`Config/Ambience` y `AmbienceRules.between`. Un segundo `ColorCorrectionEffect` se pelearía con el
+primero al cruzar un portón.
+
+| Momento | Dura | Qué se ve |
+|---|---|---|
+| Aviso | 15 s | El cielo va al violeta un 35 % del camino. Luciérnagas: 10/s alrededor de la cámara |
+| Cae | 3 s | La sombra corre de la plaza al fondo. Detrás se encienden las estrellas |
+| Durante | 20 s | Quieta. Las bestias dormidas brillan suave y laten con su respiración |
+| Amanece | 3 s | Una franja cálida cruza el mapa y las bestias nuevas aparecen a su paso |
+
+Números de partida de la noche, en el formato de `Config/Ambience`:
+
+| Campo | Valor | Por qué |
+|---|---|---|
+| `ClockTime` | el del bioma | Moverla 12 horas en 3 s hace girar todas las sombras del mapa |
+| `Brightness` | 0,9 | Sigue habiendo una luz que da forma |
+| `Ambient` / `OutdoorAmbient` | (0,30, 0,30, 0,46) / (0,28, 0,29, 0,48) | Sombra azul, nunca negra |
+| `Air` / `Decay` | 74, 68, 124 / 48, 44, 98 | El horizonte también es noche |
+| `Tint` | 210, 208, 255 | Une los cinco biomas |
+| `Saturation` | 0 | Los colores raros siguen siendo raros |
+
+- **La sombra que corre:** el mapa mide unos 2.060 studs de la plaza al fondo; en 3 s son 690
+  studs/s. Cada cliente empieza su cambio cuando la franja llega a su `Z`, y tarda 1 s. La franja
+  es un `Beam` tumbado de 200 studs de ancho y 60 de fondo, transparente por los dos bordes, que
+  se ve pasar.
+- **El cielo se queda de día** si solo cambias la luz: se ven las nubes del bioma, apagadas, sobre un
+  mapa oscuro (visto). Hay que cambiar las caras del cielo por una noche pintada, en el momento en que
+  pasa la franja. `StageSky` nace con `StarCount = 0`, y con `ClockTime` de día las estrellas no salen.
+- **Bestias que brillan:** un emisor por bestia, 1 partícula viva, redonda, de 6 studs,
+  `LightEmission` 1 y transparencia 0,75; las 12 más cercanas. Sin luces: veinte `PointLight` no
+  caben en un teléfono.
+- **El amanecer con bestias nuevas:** aparecen al pasar la franja, no todas en el mismo
+  fotograma. La reserva de `Bursts` es de cuatro por nombre: con veinte estallidos se verían
+  cuatro. El efecto es **uno**, la franja; solo las mutadas tienen el suyo, 0,5 s después.
+- **El suelo de `Swamp` queda casi negro** con estos números (visto). Empieza por ellos y sube.
+- **Se tiene que poder jugar:** pasa la captura a grises. El camino, los obstáculos y las bestias
+  se distinguen sin color; si no, sube `Ambient` antes que nada.
+- **Menos movimiento o `Low`:** sin franja ni luciérnagas. El cambio de luz, el contador y el texto.
+- **Coste:** 1 `Beam`, 10 a 15 luciérnagas y 12 partículas vivas, 0 luces.

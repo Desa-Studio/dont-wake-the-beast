@@ -1,0 +1,305 @@
+Key,Context,Example,Source,es,pt
+Beasts.canyon_common,,Beasts.canyon_common,Pebble Puff,Pebble Puff,Pebble Puff
+Beasts.canyon_epic,,Beasts.canyon_epic,Boulderdream,Boulderdream,Boulderdream
+Beasts.canyon_legendary,,Beasts.canyon_legendary,Snoozelord,Snoozelord,Snoozelord
+Beasts.canyon_rare,,Beasts.canyon_rare,Cliffsnorer,Cliffsnorer,Cliffsnorer
+Beasts.canyon_uncommon,,Beasts.canyon_uncommon,Dusty Drowse,Dusty Drowse,Dusty Drowse
+Beasts.frost_common,,Beasts.frost_common,Frosty Flopper,Frosty Flopper,Frosty Flopper
+Beasts.frost_epic,,Beasts.frost_epic,Blizzard Dozer,Blizzard Dozer,Blizzard Dozer
+Beasts.frost_legendary,,Beasts.frost_legendary,Aurora Slumberer,Aurora Slumberer,Aurora Slumberer
+Beasts.frost_rare,,Beasts.frost_rare,Snowdrift Snorer,Snowdrift Snorer,Snowdrift Snorer
+Beasts.frost_uncommon,,Beasts.frost_uncommon,Glacier Grump,Glacier Grump,Glacier Grump
+Beasts.meadow_common,,Beasts.meadow_common,Meadow Snoozer,Meadow Snoozer,Meadow Snoozer
+Beasts.meadow_epic,,Beasts.meadow_epic,Thundernap,Thundernap,Thundernap
+Beasts.meadow_legendary,,Beasts.meadow_legendary,Dawnmane,Dawnmane,Dawnmane
+Beasts.meadow_rare,,Beasts.meadow_rare,Snorehorn,Snorehorn,Snorehorn
+Beasts.meadow_uncommon,,Beasts.meadow_uncommon,Dandy Dozer,Dandy Dozer,Dandy Dozer
+Beasts.swamp_common,,Beasts.swamp_common,Mudnapper,Mudnapper,Mudnapper
+Beasts.swamp_epic,,Beasts.swamp_epic,Gloomgator,Gloomgator,Gloomgator
+Beasts.swamp_legendary,,Beasts.swamp_legendary,Mire Monarch,Mire Monarch,Mire Monarch
+Beasts.swamp_rare,,Beasts.swamp_rare,Mossy Mumbler,Mossy Mumbler,Mossy Mumbler
+Beasts.swamp_uncommon,,Beasts.swamp_uncommon,Bogsnore,Bogsnore,Bogsnore
+Beasts.volcano_common,,Beasts.volcano_common,Ember Napper,Ember Napper,Ember Napper
+Beasts.volcano_epic,,Beasts.volcano_epic,Obsidian Dreamer,Obsidian Dreamer,Obsidian Dreamer
+Beasts.volcano_legendary,,Beasts.volcano_legendary,Eruption King,Eruption King,Eruption King
+Beasts.volcano_rare,,Beasts.volcano_rare,Magma Mumbler,Magma Mumbler,Magma Mumbler
+Beasts.volcano_uncommon,,Beasts.volcano_uncommon,Cinder Slumber,Cinder Slumber,Cinder Slumber
+Biomes.Canyon,,Biomes.Canyon,Canyon,Cañón,Cânion
+Biomes.Frost,,Biomes.Frost,Frost,Hielo,Gelo
+Biomes.Meadow,,Biomes.Meadow,Meadow,Pradera,Campina
+Biomes.Swamp,,Biomes.Swamp,Swamp,Pantano,Pântano
+Biomes.Volcano,,Biomes.Volcano,Volcano,Volcán,Vulcão
+Collection.CatchMore,,Collection.CatchMore,Catch {1} more,Atrapa {1} más,Pegue mais {1}
+Collection.Claim,,Collection.Claim,Claim +{1},Cobrar +{1},Pegar +{1}
+Collection.Claimed,,Collection.Claimed,Claimed,Cobrado,Recebido
+Collection.Claiming,,Collection.Claiming,Claiming…,Cobrando…,Recebendo…
+Collection.Complete,,Collection.Complete,You found them all! Wow!,¡Las encontraste todas! ¡Guau!,Você achou todas! Uau!
+Collection.Done,,Collection.Done,All {1} are yours!,¡Las {1} son tuyas!,As {1} são suas!
+Collection.Empty,,Collection.Empty,Bring one home to start!,¡Lleva una a casa para empezar!,Leve uma pra casa para começar!
+Collection.GoToBiomes,,Collection.GoToBiomes,Go to Biomes,Ir a Biomas,Ir para Biomas
+Collection.Goal,,Collection.Goal,Get all {1} for {2} coins!,¡Consigue las {1} y gana {2} monedas!,Pegue as {1} e ganhe {2} moedas!
+Collection.LegendaryNote,,Collection.LegendaryNote,Just for show. No reward here!,Solo para presumir. ¡Sin premio!,Só para exibir. Sem prêmio!
+Collection.Loading,,Collection.Loading · Panels.Loading,Loading…,Cargando…,Carregando…
+Collection.Locked,,Collection.Locked,Unlock {1} to find these,Desbloquea {1} para hallarlas,Libere {1} para achar estas
+Collection.Paid,,Collection.Paid · Panels.Shop.Paid,+{1} coins!,¡+{1} monedas!,+{1} moedas!
+Collection.Ready,,Collection.Ready,You found all {1}!,¡Encontraste las {1}!,Você achou as {1}!
+Collection.Slow,,Collection.Slow · Panels.Slow,Still loading. Hang tight!,Sigue cargando. ¡Espera!,Ainda carregando. Aguenta aí!
+Goals.CanRebirth,,Goals.CanRebirth,Ready to rebirth!,¡Listo para renacer!,Pronto pra renascer!
+Goals.Claim,,Goals.Claim,Claim {1}!,¡Cobra {1}!,Pegue {1}!
+Goals.List.beasts4,,Goals.List.beasts4,Bring home 4 beasts,Lleva 4 bestias a casa,Leve 4 feras pra casa
+Goals.List.beasts8,,Goals.List.beasts8,Bring home 8 beasts,Lleva 8 bestias a casa,Leve 8 feras pra casa
+Goals.List.canyon,,Goals.List.canyon,Unlock Canyon,Desbloquea Cañón,Libere o Cânion
+Goals.List.cart,,Goals.List.cart,Upgrade your cart,Mejora tu carrito,Melhore seu carrinho
+Goals.List.epic,,Goals.List.epic,Bring home an Epic,Lleva una Épica a casa,Leve uma Épica pra casa
+Goals.List.rebirth1,,Goals.List.rebirth1,Rebirth: new treadmill!,Renace: ¡caminadora!,Renasça: nova esteira!
+Goals.List.rebirth2,,Goals.List.rebirth2,Rebirth again: a cart!,Renace: ¡un carrito!,Renasça: um carrinho!
+Goals.List.speed1000,,Goals.List.speed1000,"Reach 1,000 Speed","Llega a 1,000 de vel.","Chegue a 1,000 de vel."
+Goals.List.speed300,,Goals.List.speed300,Reach 300 Speed,Llega a 300 de vel.,Chegue a 300 de vel.
+Goals.List.speed800,,Goals.List.speed800,Reach 800 Speed,Llega a 800 de vel.,Chegue a 800 de vel.
+Goals.List.swamp,,Goals.List.swamp,Unlock Swamp,Desbloquea Pantano,Libere o Pântano
+Goals.List.swampBeast,,Goals.List.swampBeast,Haul a Swamp beast home,Trae una del Pantano,Traga uma do Pântano
+Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compre 3 melhorias
+Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1} %,Renascer {1}%
+Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
+Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
+Hud.Barrier.Poor,,Hud.Barrier.Poor,{1}: {2} to go,{1}: faltan {2},{1}: faltam {2}
+Hud.Barrier.Previous,,Hud.Barrier.Previous,Unlock {1} first,"Antes, abre {1}","Antes, abra {1}"
+Hud.Barrier.Ready,,Hud.Barrier.Ready,Unlock {1}: {2},Abrir {1}: {2},Abrir {1}: {2}
+Hud.Barrier.Tile,,Hud.Barrier.Tile · Hud.Locked,Locked,Cerrado,Fechado
+Hud.BiomeOpen,,Hud.BiomeOpen,{1} is open! Walk right in!,¡{1} está abierto! ¡Entra!,{1} abriu! Pode entrar!
+Hud.Calm,,Hud.Calm,Calm x{1},Calma x{1},Calma x{1}
+Hud.Capture,,Hud.Capture,Capture,Capturar,Capturar
+Hud.Cart.Back,,Hud.Cart.Back,Free fix in {1}s,Gratis en {1} s,Grátis em {1}s
+Hud.Cart.Broke,,Hud.Cart.Broke,Your cart broke!,¡Se rompió tu carrito!,Seu carrinho quebrou!
+Hud.Cart.Cage,,Hud.Cart.Cage,Cage {1}/{2},Jaula {1}/{2},Jaula {1}/{2}
+Hud.Cart.Home,,Hud.Cart.Home,Go home to fix it,Arréglalo en casa,Conserte em casa
+Hud.Cart.New,,Hud.Cart.New,You got a cart! It holds more beasts.,¡Ganaste un carrito! Lleva más bestias.,Você ganhou um carrinho! Leva mais feras.
+Hud.Cart.Park.Button,,Hud.Cart.Park.Button,Park cart,Dejar carrito,Deixar carrinho
+Hud.Cart.Park.Tile,,Hud.Cart.Park.Tile,Park,Dejar,Deixar
+Hud.Cart.Repair,,Hud.Cart.Repair,Fix now ({1}),Arreglar ({1}),Consertar ({1})
+Hud.Cart.Take.Button,,Hud.Cart.Take.Button,Take cart,Sacar carrito,Pegar carrinho
+Hud.Cart.Take.Tile,,Hud.Cart.Take.Tile,Take,Sacar,Pegar
+Hud.Chance.Button,,Hud.Chance.Button · Shop.SecondChance.Name,Second Chance,Otra oportunidad,Segunda chance
+Hud.Chance.Close,,Hud.Chance.Close,X,X,X
+Hud.Chance.Left,,Hud.Chance.Left,Save your beast! {1},¡Salva a tu bestia! {1},Salve sua fera! {1}
+Hud.Chance.Priced,,Hud.Chance.Priced,Second Chance {1} {2},Otra oportun. {1} {2},Segunda chance {1} {2}
+Hud.Chance.Test,,Hud.Chance.Test,Second Chance TEST,Otra oportunidad TEST,Segunda chance TEST
+Hud.Chance.Title,,Hud.Chance.Title,Save your beast!,¡Salva a tu bestia!,Salve sua fera!
+Hud.Danger.Calm,,Hud.Danger.Calm,Stop! Use Calm!,¡Para! ¡Usa Calma!,Pare! Use Calma!
+Hud.Danger.Run,,Hud.Danger.Run,Run home!,¡Corre a casa!,Corra pra casa!
+Hud.Drink,,Hud.Drink,Energy Drink,Energizante,Energético
+Hud.Goodbye,,Hud.Goodbye,You're ready! Fill that pen!,¡Ya sabes! ¡Llena ese corral!,Você já sabe! Encha o curral!
+Hud.Help,,Hud.Help,Help x{1},Ayuda x{1},Ajuda x{1}
+Hud.Legendary,,Hud.Legendary,A Legendary {1} appeared in {2}!,"¡{1}, una Legendaria, apareció en {2}!","{1}, uma Lendária, apareceu em {2}!"
+Hud.Marks.heavy,,Hud.Marks.heavy,Too heavy,Muy pesada,Pesada demais
+Hud.Marks.reach,,Hud.Marks.reach,Easy,Fácil,Fácil
+Hud.Marks.tight,,Hud.Marks.tight,Risky,Justo,Por pouco
+Hud.Panels.Pen,,Hud.Panels.Pen · Upgrades.Pen,Pen,Corral,Curral
+Hud.Panels.Rebirth,,Hud.Panels.Rebirth · Panels.Rebirth.Button · Panels.Rebirth.Title,Rebirth,Renacer,Renascer
+Hud.Panels.Shop,,Hud.Panels.Shop · Panels.Shop.Title,Shop,Tienda,Loja
+Hud.Panels.Upgrades,,Hud.Panels.Upgrades · Panels.Rebirth.LoseItems.Upgrades · Panels.Upgrades.Title,Upgrades,Mejoras,Melhorias
+Hud.Plot.Cart,,Hud.Plot.Cart,Fix it sooner,Arréglalo ya,Conserte já
+Hud.Plot.Delivery,,Hud.Plot.Delivery,Drop here!,¡Déjala aquí!,Solte aqui!
+Hud.Plot.Pen,,Hud.Plot.Pen,Your pen,Tu corral,Seu curral
+Hud.Plot.Plate,,Hud.Plot.Plate,Your coins,Tus monedas,Suas moedas
+Hud.Refill,,Hud.Refill,Out of Calm! Go home!,¡Sin Calma! ¡A casa!,Sem Calma! Pra casa!
+Hud.Scene,,Hud.Scene,Legendary in {1}!,¡Legendaria en {1}!,Lendária em {1}!
+Hud.Sleep.Asleep,,Hud.Sleep.Asleep,Sleep {1}%,Sueño {1} %,Sono {1}%
+Hud.Sleep.AtHome,,Hud.Sleep.AtHome,Use Calm!,¡Usa Calma!,Use Calma!
+Hud.Sleep.Awake,,Hud.Sleep.Awake,Awake!,¡Despierta!,Acordou!
+Hud.Sprint,,Hud.Sprint,Sprint,Correr,Correr
+Hud.Stands.AllOpen,,Hud.Stands.AllOpen,All open!,¡Todos abiertos!,Tudo aberto!
+Hud.Stands.Beasts,,Hud.Stands.Beasts,{1}/{2} beasts,{1}/{2} bestias,{1}/{2} feras
+Hud.Stands.Level,,Hud.Stands.Level,Lv {1} → {2},Nv {1} → {2},Nv {1} → {2}
+Hud.Stands.Max,,Hud.Stands.Max · Panels.Rebirth.Max · Panels.Shop.Max · Panels.Upgrades.Max,MAX,MÁX,MÁX
+Hud.Stands.Next,,Hud.Stands.Next,Next biome,Otro bioma,Novo bioma
+Hud.Stands.Spaces,,Hud.Stands.Spaces,{1} → {2} spaces,{1} → {2} lugares,{1} → {2} vagas
+Hud.Stands.Treadmill,,Hud.Stands.Treadmill,Treadmill,Caminadora,Esteira
+Hud.Trained,,Hud.Trained,Fast enough! Press Stop!,¡Ya corres bien! ¡Pulsa Parar!,Já está rápido! Aperte Parar!
+Hud.Training,,Hud.Training,{1} Speed to go!,¡Faltan {1} de velocidad!,Faltam {1} de velocidade!
+Hud.Tutorial.bring,,Hud.Tutorial.bring,"Bar low? Stop, press {1}!",¿Barra baja? ¡Para y pulsa {1}!,Barra baixa? Pare e aperte {1}!
+Hud.Tutorial.capture,,Hud.Tutorial.capture,Hold {1} by the beast!,¡Mantén {1} junto a la bestia!,Segure {1} perto da fera!
+Hud.Tutorial.collect,,Hud.Tutorial.collect,Step on the gold plate!,¡Pisa la placa dorada!,Pise na placa dourada!
+Hud.Tutorial.deliver,,Hud.Tutorial.deliver,Carry it home before it wakes!,¡Llévala a casa antes de que despierte!,Leve pra casa antes que acorde!
+Hud.Tutorial.rare,,Hud.Tutorial.rare,Now catch a Snorehorn!,¡Ahora atrapa un Snorehorn!,Agora pegue um Snorehorn!
+Hud.Tutorial.train,,Hud.Tutorial.train,Hop on your treadmill!,¡Súbete a tu caminadora!,Suba na sua esteira!
+Hud.Tutorial.upgrade,,Hud.Tutorial.upgrade,Step on the Upgrades circle!,¡Pisa el círculo de Mejoras!,Pise no círculo de Melhorias!
+Hud.WelcomeBack,,Hud.WelcomeBack,Welcome back! Your pen made {1} coins!,¡Hola otra vez! ¡Tu corral dio {1} monedas!,Oi de novo! Seu curral rendeu {1} moedas!
+Mutations.Crystal,,Mutations.Crystal,Crystal,Cristal,Cristal
+Mutations.Golden,,Mutations.Golden,Golden,Dorada,Dourada
+Mutations.Shadow,,Mutations.Shadow,Shadow,Sombra,Sombra
+Panels.Biome.First,,Panels.Biome.First,Unlock {1} first!,"¡Antes, abre {1}!","Antes, abra {1}!"
+Panels.Biome.Needs,,Panels.Biome.Needs,Needs {1},Requiere {1},Requer {1}
+Panels.Biome.Open,,Panels.Biome.Open,Open,Abierto,Aberto
+Panels.Biome.Price,,Panels.Biome.Price,{1} coins,{1} monedas,{1} moedas
+Panels.Biome.Unlock,,Panels.Biome.Unlock,Unlock,Abrir,Abrir
+Panels.Biome.Unlocking,,Panels.Biome.Unlocking,Unlocking…,Abriendo…,Abrindo…
+Panels.Biomes,,Panels.Biomes,Biomes,Biomas,Biomas
+Panels.FullPen.Message,,Panels.FullPen.Message,Sell one to make room. The new beast can go too.,Vende una para hacer lugar. También puede ser la nueva.,Venda uma para abrir espaço. Pode ser a nova também.
+Panels.FullPen.New,,Panels.FullPen.New,NEW,NUEVA,NOVA
+Panels.FullPen.Title,,Panels.FullPen.Title,Your pen is full!,¡Tu corral está lleno!,Seu curral está cheio!
+Panels.Index,,Panels.Index,Index,Índice,Índice
+Panels.Missing,,Panels.Missing,Need {1},Faltan {1},Faltam {1}
+Panels.More,,Panels.More,More,Más,Mais
+Panels.Pen.Empty,,Panels.Pen.Empty,Go catch a beast!,¡Ve por una bestia!,Vá pegar uma fera!
+Panels.Pen.Go,,Panels.Pen.Go,Let's go!,¡Vamos!,Vamos!
+Panels.Pen.Locked,,Panels.Pen.Locked,Pen upgrade Lv {1},Mejora Corral Nv {1},Melhoria Curral Nv {1}
+Panels.Pen.LockedSpaces,,Panels.Pen.LockedSpaces,+{1} spaces,+{1} lugares,+{1} vagas
+Panels.Pen.Sell,,Panels.Pen.Sell,Sell {1},Vender {1},Vender {1}
+Panels.Pen.Selling,,Panels.Pen.Selling,Selling…,Vendiendo…,Vendendo…
+Panels.Pen.Sure,,Panels.Pen.Sure,Sure? {1},¿Vender? {1},Certeza? {1}
+Panels.Pen.Title,,Panels.Pen.Title,My Pen,Mi corral,Meu curral
+Panels.Pen.Upgrade,,Panels.Pen.Upgrade,Upgrade,Mejorar,Melhorar
+Panels.Rebirth.Carrying,,Panels.Rebirth.Carrying,Drop off your beast first,Deja primero tu bestia,Entregue sua fera antes
+Panels.Rebirth.Cart,,Panels.Rebirth.Cart,+ Cart,+ Carrito,+ Carrinho
+Panels.Rebirth.Coins,,Panels.Rebirth.Coins,Coins {1} / {2},Monedas {1} / {2},Moedas {1} / {2}
+Panels.Rebirth.Confirm,,Panels.Rebirth.Confirm,Confirm,Confirmar,Confirmar
+Panels.Rebirth.Faster,,Panels.Rebirth.Faster,x{1} faster,x{1} más rápido,x{1} mais rápido
+Panels.Rebirth.Keep,,Panels.Rebirth.Keep,Keep,Te quedas,Mantém
+Panels.Rebirth.KeepItems,,Panels.Rebirth.KeepItems,"Pen, beasts, carts, biomes, passes","Corral, bestias, carritos, biomas, pases","Curral, feras, carrinhos, biomas, passes"
+Panels.Rebirth.Level,,Panels.Rebirth.Level,Lv {1},Nv {1},Nv {1}
+Panels.Rebirth.Lose,,Panels.Rebirth.Lose,Lose,Pierdes,Perde
+Panels.Rebirth.LoseItems.Coins,,Panels.Rebirth.LoseItems.Coins · Panels.Shop.Groups.Coins,Coins,Monedas,Moedas
+Panels.Rebirth.LoseItems.Speed,,Panels.Rebirth.LoseItems.Speed · Panels.Shop.Groups.Speed,Speed,Velocidad,Velocidade
+Panels.Rebirth.MaxNote,,Panels.Rebirth.MaxNote,You did all {1}. Wow!,Hiciste los {1}. ¡Guau!,Você fez os {1}. Uau!
+Panels.Rebirth.MaxTitle,,Panels.Rebirth.MaxTitle · Refusals.Progress.max_rebirths,Max rebirths reached!,¡Ya renaciste al máximo!,Você já renasceu ao máximo!
+Panels.Rebirth.Speed,,Panels.Rebirth.Speed,Speed {1} / {2},Velocidad {1} / {2},Velocidade {1} / {2}
+Panels.Rebirth.Training,,Panels.Rebirth.Training,Step off the treadmill first,Baja primero de la caminadora,Desça da esteira antes
+Panels.Rebirth.Waiting,,Panels.Rebirth.Waiting,Rebirthing…,Renaciendo…,Renascendo…
+Panels.Rebirth.Warning,,Panels.Rebirth.Warning,"Sure? All your coins will be gone, bought ones too.","¿De verdad? Perderás todas tus monedas, también las compradas.","Tem certeza? Você perde todas as moedas, até as compradas."
+Panels.Settings,,Panels.Settings,Settings,Ajustes,Ajustes
+Panels.Shop.Active,,Panels.Shop.Active,Active,Activo,Ativo
+Panels.Shop.Buy,,Panels.Shop.Buy,Buy,Comprar,Comprar
+Panels.Shop.CoinsNote,,Panels.Shop.CoinsNote,Coins reset when you rebirth.,Al renacer pierdes las monedas.,Ao renascer você perde as moedas.
+Panels.Shop.Confirming,,Panels.Shop.Confirming,Confirming…,Confirmando…,Confirmando…
+Panels.Shop.ConfirmingNote,,Panels.Shop.ConfirmingNote,Roblox is checking. Hang on!,Roblox lo está revisando. ¡Espera!,O Roblox está conferindo. Espere!
+Panels.Shop.Got,,Panels.Shop.Got,{1} is yours!,¡{1} es tuyo!,{1} é seu!
+Panels.Shop.Groups.Helpers,,Panels.Shop.Groups.Helpers,Helpers,Ayudas,Ajudas
+Panels.Shop.Groups.Passes,,Panels.Shop.Groups.Passes,Passes,Pases,Passes
+Panels.Shop.LateNote,,Panels.Shop.LateNote,Tap Buy to see the price!,¡Toca Comprar para ver el precio!,Toque em Comprar para ver o preço!
+Panels.Shop.NeedsCart,,Panels.Shop.NeedsCart · Panels.Upgrades.NeedsCart,Needs a cart,Pide carrito,Pede carrinho
+Panels.Shop.Opening,,Panels.Shop.Opening,Opening…,Abriendo…,Abrindo…
+Panels.Shop.Pack,,Panels.Shop.Pack,+{1} coins,+{1} monedas,+{1} moedas
+Panels.Shop.PassOn,,Panels.Shop.PassOn,{1} is on!,¡{1} activado!,{1} ativado!
+Panels.Shop.Rescued,,Panels.Shop.Rescued,Saved! Your beast is asleep again.,¡Salvada! Tu bestia duerme otra vez.,Salva! Sua fera dormiu de novo.
+Panels.Shop.Saved,,Panels.Shop.Saved,Second Chance saved for your next escape!,¡Guardamos tu otra oportunidad para el próximo escape!,Segunda chance guardada para a próxima fuga!
+Panels.Shop.SavedNote,,Panels.Shop.SavedNote,Second Chance saved: {1},Oportunidades guardadas: {1},Segundas chances guardadas: {1}
+Panels.Shop.Soon,,Panels.Shop.Soon,Coming soon,Próximamente,Em breve
+Panels.Shop.SoonNote,,Panels.Shop.SoonNote,Opening soon!,¡Abre pronto!,Abre em breve!
+Panels.Shop.Step,,Panels.Shop.Step,"Train x{1} → x{2}, forever","Entrena x{1} → x{2}, para siempre","Treine x{1} → x{2}, para sempre"
+Panels.Shop.StepPaid,,Panels.Shop.StepPaid,x{1} is paid! Get this first.,"¡x{1} ya está pagado! Antes, este.","x{1} já está pago! Antes, este."
+Panels.Shop.Test,,Panels.Shop.Test,TEST,TEST,TEST
+Panels.Shop.TopStep,,Panels.Shop.TopStep,"Top speed, forever!","¡Máxima rapidez, siempre!","O mais rápido, para sempre!"
+Panels.Shop.TrainsAt,,Panels.Shop.TrainsAt,You train at x{1},Entrenas a x{1},Você treina a x{1}
+Panels.Shop.Unknown,,Panels.Shop.Unknown,Your purchase,Tu compra,Sua compra
+Panels.Shop.Unused,,Panels.Shop.Unused,"Nothing to use it on, so you got {1} coins!",No había en qué usarlo: ¡ganaste {1} monedas!,Não havia onde usar: você ganhou {1} moedas!
+Panels.Shop.Used.CalmRefill,,Panels.Shop.Used.CalmRefill,Your Calm is full!,¡Tu Calma está llena!,Sua Calma está cheia!
+Panels.Shop.Used.InstantRepair,,Panels.Shop.Used.InstantRepair,Your cart is good as new!,¡Tu carrito quedó como nuevo!,Seu carrinho ficou novo em folha!
+Panels.Shop.Waiting,,Panels.Shop.Waiting,{1} is waiting! Get the step before it.,¡{1} te espera! Compra antes el anterior.,{1} espera por você! Compre antes o anterior.
+Panels.Upgrades.CartFrom,,Panels.Upgrades.CartFrom,You get a cart at rebirth {1}!,¡Tu carrito llega al renacer {1} veces!,O carrinho vem ao renascer {1} vezes!
+Panels.Upgrades.Effects.Cage.Text,,Panels.Upgrades.Effects.Cage.Text,Cage health,Vida de la jaula,Vida da jaula
+Panels.Upgrades.Effects.CalmKit.Text,,Panels.Upgrades.Effects.CalmKit.Text,Calm charges,Cargas de Calma,Cargas de Calma
+Panels.Upgrades.Effects.Feeder.Text,,Panels.Upgrades.Effects.Feeder.Text,More coins,Más monedas,Mais moedas
+Panels.Upgrades.Effects.Pen.Text,,Panels.Upgrades.Effects.Pen.Text,Pen spaces,Más lugares,Vagas no curral
+Panels.Upgrades.Effects.SoftGrip.Text,,Panels.Upgrades.Effects.SoftGrip.Text,Sleep drains slower,El sueño baja lento,O sono cai devagar
+Panels.Upgrades.Effects.Suspension.Text,,Panels.Upgrades.Effects.Suspension.Text,Softer bumps,Golpes más suaves,Batidas mais leves
+Rarities.Common,,Rarities.Common,Common,Común,Comum
+Rarities.Epic,,Rarities.Epic,Epic,Épica,Épica
+Rarities.Legendary,,Rarities.Legendary,Legendary,Legendaria,Lendária
+Rarities.Rare,,Rarities.Rare,Rare,Rara,Rara
+Rarities.Uncommon,,Rarities.Uncommon,Uncommon,Poco común,Incomum
+Refusals.Biomes.already_open,,Refusals.Biomes.already_open,Already open!,¡Ya está abierto!,Já está aberto!
+Refusals.Biomes.needs_previous,,Refusals.Biomes.needs_previous,Unlock the biome before it first.,Abre primero el bioma anterior.,Abra antes o bioma anterior.
+Refusals.Biomes.no_coins,,Refusals.Biomes.no_coins · Refusals.Cart.no_coins · Refusals.Economy.no_coins · Refusals.Progress.needs_coins,Not enough coins!,¡Te faltan monedas!,Faltam moedas!
+Refusals.Biomes.not_available,,Refusals.Biomes.not_available · Refusals.Shop.coming_soon,Coming soon!,¡Próximamente!,Em breve!
+Refusals.Biomes.not_ready,,Refusals.Biomes.not_ready · Refusals.Collection.not_ready · Refusals.Common.not_ready,Still loading. Try again.,Sigue cargando. Intenta otra vez.,Ainda carregando. Tente de novo.
+Refusals.Calm.busy,,Refusals.Calm.busy,One Calm at a time!,¡Una Calma a la vez!,Uma Calma por vez!
+Refusals.Calm.no_charges,,Refusals.Calm.no_charges,Out of Calm! Go home to refill it.,¡Sin Calma! Ve a casa a recargarla.,Sem Calma! Vá pra casa recarregar.
+Refusals.Calm.not_available,,Refusals.Calm.not_available,Nobody to calm here.,Aquí no hay a quién calmar.,Não há quem acalmar aqui.
+Refusals.Calm.nothing_to_calm,,Refusals.Calm.nothing_to_calm,Everyone's asleep already!,¡Ya duermen todas!,Todas já estão dormindo!
+Refusals.Calm.too_far,,Refusals.Calm.too_far,Get closer to help!,¡Acércate para ayudar!,Chegue perto para ajudar!
+Refusals.Capture.locked,,Refusals.Capture.locked,Unlock its biome first!,¡Abre primero su bioma!,Abra antes o bioma dela!
+Refusals.Capture.lost_it,,Refusals.Capture.lost_it,It got away from you!,¡Se te escapó!,Ela escapou de você!
+Refusals.Capture.no_capture,,Refusals.Capture.no_capture,Almost! Hold it again.,¡Casi! Mantén otra vez.,Quase! Segure de novo.
+Refusals.Capture.no_room,,Refusals.Capture.no_room,No room left! Take them home first.,¡No caben más! Llévalas a casa.,Não cabe mais! Leve-as pra casa.
+Refusals.Capture.not_available,,Refusals.Capture.not_available,Someone else caught it!,¡Alguien la atrapó antes!,Alguém pegou antes!
+Refusals.Capture.noticed,,Refusals.Capture.noticed,"It heard you! Walk, don't run.","¡Te oyó! Camina, no corras.","Ela te ouviu! Ande, não corra."
+Refusals.Capture.too_far,,Refusals.Capture.too_far,Get closer to it!,¡Acércate más!,Chegue mais perto!
+Refusals.Capture.too_soon,,Refusals.Capture.too_soon,Hold it a little longer!,¡Mantén un poco más!,Segure um pouco mais!
+Refusals.Capture.vanished,,Refusals.Capture.vanished,It vanished!,¡Desapareció!,Ela sumiu!
+Refusals.Cart.broken,,Refusals.Cart.broken,Your cart is broken.,Tu carrito está roto.,Seu carrinho está quebrado.
+Refusals.Cart.carrying,,Refusals.Cart.carrying · Refusals.Progress.carrying,Drop off your beast first.,Deja primero tu bestia.,Entregue sua fera antes.
+Refusals.Cart.no_cart,,Refusals.Cart.no_cart,You don't have a cart yet.,Aún no tienes carrito.,Você ainda não tem carrinho.
+Refusals.Cart.not_broken,,Refusals.Cart.not_broken · Refusals.Shop.cart_fine,Your cart is fine.,Tu carrito está bien.,Seu carrinho está bem.
+Refusals.Cart.too_far,,Refusals.Cart.too_far,Go to your plot first.,Ve primero a tu terreno.,Vá antes ao seu terreno.
+Refusals.Collection.already_claimed,,Refusals.Collection.already_claimed,You already got this reward.,Ya cobraste este premio.,Você já pegou este prêmio.
+Refusals.Collection.incomplete,,Refusals.Collection.incomplete,Catch every beast there first!,¡Atrapa antes todas las de ahí!,Pegue antes todas de lá!
+Refusals.Common.in_progress,,Refusals.Common.in_progress · Refusals.Common.rate_limited,Slow down! Try again.,¡Más despacio! Intenta otra vez.,Mais devagar! Tente de novo.
+Refusals.Economy.max_level,,Refusals.Economy.max_level,Already maxed out!,¡Ya está al máximo!,Já está no máximo!
+Refusals.Economy.needs_cart,,Refusals.Economy.needs_cart,You need a cart for that.,Para eso necesitas un carrito.,Para isso você precisa de um carrinho.
+Refusals.Economy.no_such_beast,,Refusals.Economy.no_such_beast,That beast is gone. Try again.,Esa bestia ya no está. Intenta otra vez.,Essa fera sumiu. Tente de novo.
+Refusals.Economy.nothing_waiting,,Refusals.Economy.nothing_waiting,That beast is gone.,Esa bestia ya no está.,Essa fera sumiu.
+Refusals.Economy.still_full,,Refusals.Economy.still_full,Still no room. Sell the new beast instead.,Sigue lleno. Vende la bestia nueva.,Ainda sem espaço. Venda a fera nova.
+Refusals.Economy.too_far,,Refusals.Economy.too_far,Go to your pen to choose.,Ve a tu corral para elegir.,Vá ao seu curral para escolher.
+Refusals.Goals.incomplete,,Refusals.Goals.incomplete,Almost! Not done yet.,¡Casi! Aún no terminas.,Quase! Ainda falta.
+Refusals.Goals.wrong_goal,,Refusals.Goals.wrong_goal,You already got this one.,Este ya lo cobraste.,Você já pegou este.
+Refusals.Progress.needs_speed,,Refusals.Progress.needs_speed,Train more Speed first.,Entrena más velocidad antes.,Treine mais velocidade antes.
+Refusals.Progress.too_far,,Refusals.Progress.too_far,Step onto your treadmill first.,Súbete primero a tu caminadora.,Suba antes na sua esteira.
+Refusals.Progress.training,,Refusals.Progress.training,Step off the treadmill first.,Baja primero de la caminadora.,Desça da esteira antes.
+Refusals.Shop.already_owned,,Refusals.Shop.already_owned,You already have it!,¡Ya lo tienes!,Você já tem!
+Refusals.Shop.busy,,Refusals.Shop.busy,Finish your other purchase first.,Termina antes tu otra compra.,Termine antes a outra compra.
+Refusals.Shop.calm_full,,Refusals.Shop.calm_full,Your Calm is already full.,Tu Calma ya está llena.,Sua Calma já está cheia.
+Refusals.Shop.needs_previous,,Refusals.Shop.needs_previous,Get the step before it first.,Compra primero el anterior.,Compre antes o anterior.
+Refusals.Shop.no_window,,Refusals.Shop.no_window,Too late this time!,¡Esta vez no llegaste!,Desta vez não deu!
+Settings.AutoLow,,Settings.AutoLow,Auto picked Low to keep it smooth.,Auto eligió Bajo para que vaya fluido.,O Auto escolheu Baixo para rodar liso.
+Settings.Choices.Auto,,Settings.Choices.Auto,Auto,Auto,Auto
+Settings.Choices.High,,Settings.Choices.High,High,Alto,Alto
+Settings.Choices.Low,,Settings.Choices.Low,Low,Bajo,Baixo
+Settings.Effects,,Settings.Effects,Beast effects,Efectos de bestias,Efeitos das feras
+Settings.Hints.Auto,,Settings.Hints.Auto,Auto picks the best for your device.,Auto elige lo mejor para tu equipo.,O Auto escolhe o melhor para você.
+Settings.Hints.High,,Settings.Hints.High,All the sparkles!,¡Todos los brillos!,Todos os brilhos!
+Settings.Hints.Low,,Settings.Hints.Low,"Fewer effects, smoother game.","Menos efectos, juego más fluido.","Menos efeitos, jogo mais liso."
+Settings.Music,,Settings.Music,Music,Música,Música
+Settings.Off,,Settings.Off,Off,No,Não
+Settings.On,,Settings.On,On,Sí,Sim
+Settings.Sound,,Settings.Sound,Sound,Sonido,Som
+Shop.AutoCollect.Effect,,Shop.AutoCollect.Effect,Coins fly to you. No plate!,Las monedas vuelan a ti. ¡Sin placa!,As moedas voam até você. Sem placa!
+Shop.AutoCollect.Name,,Shop.AutoCollect.Name,Auto Collect,Cobro automático,Coleta automática
+Shop.CalmRefill.Effect,,Shop.CalmRefill.Effect,Fill your Calm right now,Llena tu Calma ahora,Encha sua Calma agora
+Shop.CalmRefill.Name,,Shop.CalmRefill.Name,Calm Refill,Calma llena,Calma cheia
+Shop.CoinsLarge.Effect,,Shop.CoinsLarge.Effect · Shop.CoinsMedium.Effect · Shop.CoinsSmall.Effect,Coins right now,Monedas al instante,Moedas na hora
+Shop.CoinsLarge.Name,,Shop.CoinsLarge.Name,Vault of Coins,Bóveda de monedas,Cofre de moedas
+Shop.CoinsMedium.Name,,Shop.CoinsMedium.Name,Chest of Coins,Cofre de monedas,Baú de moedas
+Shop.CoinsSmall.Name,,Shop.CoinsSmall.Name,Bag of Coins,Bolsa de monedas,Saco de moedas
+Shop.DoubleCoins.Effect,,Shop.DoubleCoins.Effect,Your pen makes double coins,Tu corral da el doble de monedas,Seu curral rende moedas em dobro
+Shop.DoubleCoins.Name,,Shop.DoubleCoins.Name,2x Coins,2x Monedas,2x Moedas
+Shop.InstantRepair.Effect,,Shop.InstantRepair.Effect,"Your cart is back, right here","Tu carrito vuelve, aquí mismo","Seu carrinho volta, aqui mesmo"
+Shop.InstantRepair.Name,,Shop.InstantRepair.Name,Instant Repair,Arreglo al instante,Conserto na hora
+Shop.SecondChance.Effect,,Shop.SecondChance.Effect,Save a beast that woke up,Salva a una bestia que despertó,Salve uma fera que acordou
+Shop.SpeedX128.Effect,,Shop.SpeedX128.Effect,"Train 128x faster, forever","Entrena 128x más rápido, siempre","Treine 128x mais rápido, sempre"
+Shop.SpeedX128.Name,,Shop.SpeedX128.Name,x128 Speed,x128 Velocidad,x128 Velocidade
+Shop.SpeedX16.Effect,,Shop.SpeedX16.Effect,"Train 16x faster, forever","Entrena 16x más rápido, siempre","Treine 16x mais rápido, sempre"
+Shop.SpeedX16.Name,,Shop.SpeedX16.Name,x16 Speed,x16 Velocidad,x16 Velocidade
+Shop.SpeedX2.Effect,,Shop.SpeedX2.Effect,"Train 2x faster, forever","Entrena 2x más rápido, siempre","Treine 2x mais rápido, sempre"
+Shop.SpeedX2.Name,,Shop.SpeedX2.Name,x2 Speed,x2 Velocidad,x2 Velocidade
+Shop.SpeedX256.Effect,,Shop.SpeedX256.Effect,"Train 256x faster, forever","Entrena 256x más rápido, siempre","Treine 256x mais rápido, sempre"
+Shop.SpeedX256.Name,,Shop.SpeedX256.Name,x256 Speed,x256 Velocidad,x256 Velocidade
+Shop.SpeedX32.Effect,,Shop.SpeedX32.Effect,"Train 32x faster, forever","Entrena 32x más rápido, siempre","Treine 32x mais rápido, sempre"
+Shop.SpeedX32.Name,,Shop.SpeedX32.Name,x32 Speed,x32 Velocidad,x32 Velocidade
+Shop.SpeedX4.Effect,,Shop.SpeedX4.Effect,"Train 4x faster, forever","Entrena 4x más rápido, siempre","Treine 4x mais rápido, sempre"
+Shop.SpeedX4.Name,,Shop.SpeedX4.Name,x4 Speed,x4 Velocidad,x4 Velocidade
+Shop.SpeedX64.Effect,,Shop.SpeedX64.Effect,"Train 64x faster, forever","Entrena 64x más rápido, siempre","Treine 64x mais rápido, sempre"
+Shop.SpeedX64.Name,,Shop.SpeedX64.Name,x64 Speed,x64 Velocidad,x64 Velocidade
+Shop.SpeedX8.Effect,,Shop.SpeedX8.Effect,"Train 8x faster, forever","Entrena 8x más rápido, siempre","Treine 8x mais rápido, sempre"
+Shop.SpeedX8.Name,,Shop.SpeedX8.Name,x8 Speed,x8 Velocidad,x8 Velocidade
+Shop.Vip.Effect,,Shop.Vip.Effect,"[VIP] tag, +10% Speed and coins","[VIP], +10 % velocidad y monedas","[VIP], +10% velocidade e moedas"
+Shop.Vip.Name,,Shop.Vip.Name,VIP,VIP,VIP
+Sizes.Large.Name,,Sizes.Large.Name,Big,Gran,Grande
+Sizes.Large.Tag,,Sizes.Large.Tag,BIG,GRAN,GRANDE
+Sizes.Small.Name,,Sizes.Small.Name,Tiny,Mini,Mini
+Sizes.Small.Tag,,Sizes.Small.Tag,TINY,MINI,MINI
+Upgrades.Cage,,Upgrades.Cage,Cage,Jaula,Jaula
+Upgrades.CalmKit,,Upgrades.CalmKit,Calm Kit,Kit de Calma,Kit de Calma
+Upgrades.Feeder,,Upgrades.Feeder,Feeder,Comedero,Comedouro
+Upgrades.SoftGrip,,Upgrades.SoftGrip,Soft Grip,Manos suaves,Mãos leves
+Upgrades.Suspension,,Upgrades.Suspension,Suspension,Suspensión,Suspensão
