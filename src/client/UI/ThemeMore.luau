@@ -20,5 +20,5 @@ return frozen({
 	}),
 	-- The mark of a button with something new inside: a red disc with a "!" over its top right corner,
 	-- its middle `Inset` px in from both sides.
-	Mark = frozen({ Size = 28, Inset = 9, Stroke = 3, Text = 22, TextStroke = 2 }),
+	Mark = frozen({ Size = 28, Inset = 2, Stroke = 3, Text = 22, TextStroke = 2 }),
 })

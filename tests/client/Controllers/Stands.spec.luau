@@ -114,6 +114,35 @@ describe("The windows of the stands", function()
 	end)
 end)
 
+describe("How the stands look", function()
+	it("floats an icon that stops growing before it fills the screen", function()
+		Steps.push(harness, { plot = 1 })
+		local floating = standOf("Upgrades"):FindFirstChild("Floating", true)
+		assert(floating and floating:IsA("BillboardGui"), "expected the icon over the sign")
+		local sign = floating.Parent
+		assert(sign and sign:IsA("BasePart"), "expected the sign under the icon")
+		for _, studs in { 3, 8, 20, 60 } do
+			local over = Vector3.new(0, floating.StudsOffsetWorldSpace.Y, studs)
+			harness.here = sign.Position + over
+			ClientHarness.advance(harness, 0)
+			-- What a screen 1080 px high shows from there, in px.
+			local seen = 2 * studs * math.tan(math.rad(70 / 2))
+			expect(floating.Size.Y.Scale / seen * 1080).toBeLessThanOrEqual(100)
+		end
+	end)
+
+	it("says what each is from behind too", function()
+		Steps.push(harness, { plot = 1 })
+		-- The title of each is the name of its panel.
+		for _, panel in { "Upgrades", "Rebirth", "Pen", "Biomes" } do
+			local back = standOf(panel):FindFirstChild("BackSign", true)
+			assert(back and back:IsA("SurfaceGui"), `expected the back of {panel}`)
+			expect(back.Face).toBe(Enum.NormalId.Back)
+			expect(Probe.shows(back, panel)).toBe(true)
+		end
+	end)
+end)
+
 describe("Who the stands open nothing for", function()
 	it("opens nothing for who carries, pulls the cart or trains", function()
 		local training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 }
