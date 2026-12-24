@@ -2,11 +2,14 @@
 -- Legendary: one Legendary beast at a time, asleep in a biome picked at random (decision D81). It comes
 -- with the dawn of a night, 600 and 900 s after the last one, in turns (NightRules, spec 007 J1). The only module that publishes the `legendary` key, to every session: which one
 -- waits and in which biome. It stops being the Legendary once a player captures it; from then on it
--- is a beast like the others. One nobody captured vanishes when the next one comes.
+-- is a beast like the others, but its story goes on: every session hears who caught it, that it got away
+-- and where, and who got it home (the `legendaryStory` key). One nobody captured vanishes when the next
+-- one comes.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Legendary)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local LegendaryRules = require(ReplicatedStorage.Shared.Rules.LegendaryRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
@@ -16,8 +19,9 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 
 type ServerContext = Context.ServerContext
 type Session = Context.Session
+type Stage = BiomeTypes.LegendaryStage
 
-local KEY = "legendary"
+local KEY, STORY_KEY = "legendary", "legendaryStory"
 
 local Legendary = {}
 
@@ -30,6 +34,10 @@ local connections = Trove.new()
 -- The Legendary that waits and what the clients know of it.
 local currentId: string? = nil
 local view: BiomeTypes.LegendaryView? = nil
+-- The Legendary beasts somebody caught and did not get home yet, each with the last step of its story, and
+-- how many steps were told.
+local caught: { [string]: BiomeTypes.LegendaryStory } = {}
+local steps = 0
 
 -- Tells the client of a ready `session` which Legendary waits, or that none does.
 local function publish(session: Session)
@@ -47,10 +55,64 @@ local function setCurrent(beastId: string?, newView: BiomeTypes.LegendaryView?)
 	end
 end
 
--- A player captured the beast `beastId`: if it was the Legendary, none waits any more.
-local function onLoaded(_session: Session, beastId: string)
+-- Tells every session the next step of the story of `beastId`, a beast `species`.
+local function tell(
+	session: Session,
+	beastId: string,
+	species: string,
+	stage: Stage,
+	biome: string?
+)
+	steps += 1
+	local story: BiomeTypes.LegendaryStory = table.freeze({
+		number = steps,
+		stage = stage,
+		species = species,
+		who = session.player.DisplayName,
+		biome = biome,
+	})
+	caught[beastId] = if stage == "home" then nil else story
+	for _, listener in ctx.PlayerSession.all() do
+		if listener.state == "ready" then
+			ctx.PlayerStateSync.set(listener, STORY_KEY, story)
+		end
+	end
+end
+
+-- The player of `session` captured the beast `beastId`, asleep or loose. If it was the Legendary, none
+-- waits any more.
+local function onLoaded(session: Session, beastId: string)
 	if beastId == currentId then
 		setCurrent(nil, nil)
+	end
+	local beast = ctx.Beasts.get(beastId)
+	if beast and BeastRegistry.get(beast.species).rarity == "Legendary" then
+		tell(session, beastId, beast.species, "caught")
+	end
+end
+
+-- Tells that the Legendary beasts the player of `session` was carrying got away: an awake one runs, and
+-- one that sleeps stays where they fell.
+local function onLost(session: Session)
+	for beastId, story in caught do
+		local beast = ctx.Beasts.get(beastId)
+		if beast == nil or beast.state == "Gone" then
+			caught[beastId] = nil
+		elseif
+			beast.state == "Loose"
+			and beast.lostBy == session.userId
+			and story.stage == "caught"
+		then
+			local biome = WorldLayout.biomeAt(beast.position.Z)
+			tell(session, beastId, beast.species, "escaped", biome)
+		end
+	end
+end
+
+local function onDelivered(session: Session, beastId: string)
+	local story = caught[beastId]
+	if story then
+		tell(session, beastId, story.species, "home")
 	end
 end
 
@@ -64,6 +126,9 @@ end
 function Legendary.start()
 	connections:Connect(ctx.PlayerSession.SessionReady, publish)
 	connections:Connect(ctx.Trip.BeastLoaded, onLoaded)
+	connections:Connect(ctx.Trip.BeastEscaped, onLost)
+	connections:Connect(ctx.Trip.TripEnded, onLost)
+	connections:Connect(ctx.Trip.BeastDelivered, onDelivered)
 	connections:Connect(ctx.Night.Dawned, function(index: number)
 		if NightRules.bringsLegendary(index) then
 			Legendary.spawnNow()

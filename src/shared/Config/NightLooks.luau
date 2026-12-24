@@ -38,6 +38,8 @@ export type NightLooksConfig = {
 		read Texture: string,
 		read Color: Color3,
 		read Golden: Color3,
+		-- That of a beast that wandered into another biome, by day too.
+		read Stray: Color3,
 		read Count: number,
 		read Reach: number,
 		read Seconds: number,
@@ -80,6 +82,7 @@ local NightLooks: NightLooksConfig = table.freeze({
 		Texture = "rbxasset://textures/particles/sparkles_main.dds",
 		Color = RGB(190, 176, 255),
 		Golden = RGB(255, 214, 110),
+		Stray = RGB(90, 255, 220),
 		Count = 12,
 		Reach = 260,
 		Seconds = 3,

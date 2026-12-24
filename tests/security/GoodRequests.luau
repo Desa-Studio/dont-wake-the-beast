@@ -99,6 +99,10 @@ local byAction: { [string]: Scene.Setup } = {
 		saved = { beasts = PenSteps.beasts(4, "meadow_common") },
 		arrange = with({ goal = 1 }),
 	},
+	SetCompanion = {
+		saved = { beasts = { { species = "meadow_epic" }, { species = "meadow_common" } } },
+		arrange = with({ species = "meadow_common" }),
+	},
 }
 GoodRequests.byAction = byAction
 

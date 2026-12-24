@@ -299,6 +299,39 @@ local goals: { Attack } = {
 	},
 }
 
-local lists: { { Attack } } = { sales, purchases, trainings, rebirths, claims, finds, goals }
+local FOLLOW = "SetCompanion"
+local companions: { Attack } = {
+	{
+		name = "a companion they do not have",
+		action = FOLLOW,
+		code = "no_such_beast",
+		saved = PEN,
+		arrange = with({ species = "volcano_legendary", mutation = "Shadow" }),
+	},
+	{
+		name = "a companion of a species that does not exist",
+		action = FOLLOW,
+		code = "no_such_beast",
+		saved = PEN,
+		arrange = with({ species = "nobody" }),
+	},
+	{
+		name = "a companion with a mutation theirs does not have",
+		action = FOLLOW,
+		code = "no_such_beast",
+		saved = PEN,
+		arrange = with({ species = "swamp_rare", mutation = "Shadow" }),
+	},
+	{
+		name = "a companion only the neighbour has",
+		action = FOLLOW,
+		code = "no_such_beast",
+		saved = PEN,
+		arrange = with({ species = "meadow_rare" }),
+	},
+}
+
+local lists: { { Attack } } =
+	{ sales, purchases, trainings, rebirths, claims, finds, goals, companions }
 
 return lists

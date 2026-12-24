@@ -43,6 +43,7 @@ local GROUPS: { [string]: string } = {
 	ClaimSpeciesReward = "Collection",
 	SetSettings = COMMON,
 	ClaimGoal = "Goals",
+	SetCompanion = "Economy",
 }
 table.freeze(GROUPS)
 local MOST_LETTERS = 24

@@ -4,6 +4,7 @@
 local Beast = require(script.Parent.Beast)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
+local Wonder = require(script.Parent.Wonder)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -34,6 +35,11 @@ export type MomentsApi = {
 	read SpeedStep: Signal<number>,
 	-- How many the player has now.
 	read Rebirthed: Signal<number>,
+	-- A rare beast has just come somewhere of the map: a Crystal, a Shadow or a Legendary (spec 007, J4).
+	read WonderAppeared: Signal<Wonder.WonderView>,
+	-- A star was called, and it fell on its beast.
+	read StarCalled: Signal<Wonder.StarView>,
+	read StarFell: Signal<Wonder.StarView>,
 }
 
 return {}

@@ -23,6 +23,7 @@ local ShopTypes = require(script.Parent.Shop)
 local TreadmillModel = require(script.Parent.TreadmillModel)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
+local WonderTypes = require(script.Parent.Wonder)
 local WorldViews = require(script.Parent.WorldViews)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -164,8 +165,12 @@ export type InputController = ClientModule & InputTypes.InputApi
 export type NearBeast = {
 	read id: string,
 	read species: string,
+	-- The mutation the server shows on it, or nil without one.
+	read mutation: string?,
 	-- The size the server shows on it, or nil when it is a normal one.
 	read size: string?,
+	-- The biome it wandered into, for a stray (spec 007).
+	read stray: string?,
 	read position: Vector3,
 	read body: BasePart,
 	-- How far over the middle of its body its drawing reaches, at its size.
@@ -214,6 +219,10 @@ export type BeastViewController = ClientModule & {
 	read setDetail: (detail: Creature.Detail) -> (),
 	-- The drawing of a beast that lies in the world, or nil while it has none.
 	read drawingOf: (model: Model) -> Model?,
+	-- The box of what shows of a drawing as it is now.
+	read boxOf: (drawing: Model) -> Box,
+	-- How many times its size the beast of `model` was drawn asleep when somebody took it, told once.
+	read takeColossus: (model: Model) -> number,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
 	read catchable: () -> { [Model]: BasePart },
 	-- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.
@@ -274,6 +283,9 @@ export type SettingsControlsController = ClientModule & SettingsTypes.SettingsCo
 -- What the player is asked to do once the tutorial is over (spec 006): its functions are in Types/Goal.
 export type GoalControlsController = ClientModule & GoalTypes.GoalControlsApi
 
+-- The rare beasts that sleep somewhere and the star about to fall on one: in Types/Wonder.
+export type WonderControlsController = ClientModule & WonderTypes.WonderControlsApi
+
 -- What time of the night it is (spec 007, J1): its functions are in Types/Night.
 export type NightControlsController = ClientModule & NightTypes.NightControlsApi
 
@@ -291,7 +303,7 @@ export type PanelControlsController = ClientModule & {
 }
 
 -- Draws the beasts and the coins of the pens near the camera.
-export type PenViewController = ClientModule & WorldViews.Detailed
+export type PenViewController = ClientModule & WorldViews.Pens
 
 -- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
@@ -311,7 +323,10 @@ export type GateViewController = ClientModule & WorldViews.Detailed
 -- Dresses each biome over what the server lays in it: its field, its rocks, its mud and its potholes.
 export type BiomeViewController = ClientModule
 
-export type EffectsController = ClientModule & WorldViews.Detailed
+export type EffectsController = ClientModule & WorldViews.Detailed & {
+	-- A burst of the color of a mutation at `at`, the bigger the rarer: for a capture or a first delivery.
+	read burst: (mutation: string, at: CFrame) -> (),
+}
 export type AudioController = ClientModule & {
 	-- Whether the sound effects and the music are heard from now on (decision D98).
 	read setGroups: (sound: boolean, music: boolean) -> (),
@@ -359,6 +374,7 @@ export type ClientContext = {
 	read CollectionControls: CollectionControlsController,
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
+	read WonderControls: WonderControlsController,
 	read NightControls: NightControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
