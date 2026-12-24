@@ -14,7 +14,7 @@ local function scene(top: number, bottom: number): ColorSequence
 	)
 end
 
--- The sky and the ground behind the icon of each biome in its card.
+-- The sky and the ground behind the view of each biome.
 local SCENES: { [string]: ColorSequence } = {
 	Meadow = scene(0xB2FF58, 0x34B012),
 	Swamp = scene(0x62E0B0, 0x17614C),
@@ -76,19 +76,8 @@ local Chat = frozen({
 	OpensWithin = 10,
 })
 
--- One card of the biomes panel: the picture at its left, the words after it and the button at its
--- right. `Lines` is the height of the two lines of the obstacles.
+-- The views of the biomes: the colors behind each and its picture.
 local Biomes = frozen({
-	Height = 116,
-	Picture = 92,
-	Icon = 66,
-	Badge = 36,
-	Rays = 1.6,
-	RaysFade = 0.55,
-	Shade = 0.68,
-	Lines = 34,
-	Bar = 28,
-	Button = Vector2.new(176, 56),
 	Scenes = SCENES,
 	Portraits = ThemeBiomes.Portraits,
 })

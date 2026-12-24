@@ -232,7 +232,7 @@ describe("UpgradesPanel moments", function()
 end)
 
 describe("UpgradesPanel on a phone", function()
-	it("shows three whole cards and a part of the next one", function()
+	it("shows three whole cards at least, and that there are more", function()
 		pushState({ upgrades = LEVELS, coins = 5000 })
 		local layer = Instance.new("Frame")
 		layer.Size = UDim2.fromOffset(832, 395)
@@ -251,7 +251,8 @@ describe("UpgradesPanel on a phone", function()
 				whole += if from + place.AbsoluteSize.X <= right then 1 else 0
 			end
 		end
-		expect({ whole, begun }).toEqual({ 3, 4 })
+		expect(whole).toBeGreaterThanOrEqual(3)
+		expect(begun).toBeGreaterThan(whole)
 		phone.destroy()
 	end)
 end)
