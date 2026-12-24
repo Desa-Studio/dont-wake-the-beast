@@ -70,6 +70,15 @@ Goals.List.upgrades3,,Goals.List.upgrades3,Buy 3 upgrades,Compra 3 mejoras,Compr
 Goals.Rebirth,,Goals.Rebirth,Rebirth {1}%,Renacer {1}%,Renascer {1}%
 Goals.RebirthReady,,Goals.RebirthReady,Ready!,¡Listo!,Pronto!
 Goals.Waiting,,Goals.Waiting · Hud.Chance.Waiting,Waiting…,Esperando…,Esperando…
+Home.Away,,Home.Away,Makes {1} while you're away!,¡Da {1} mientras no estás!,Rende {1} enquanto você sai!
+Home.Reborn.Cart,,Home.Reborn.Cart,New cart!,¡Carrito nuevo!,Carrinho novo!
+Home.Reborn.Stay,,Home.Reborn.Stay,Your beasts stay!,¡Tus bestias se quedan!,Suas feras ficam!
+Home.Reborn.Title,,Home.Reborn.Title,REBIRTH {1}!,¡RENACER {1}!,RENASCER {1}!
+Home.Reborn.Training,,Home.Reborn.Training,Training {1},Entreno {1},Treino {1}
+Home.Reborn.Was,,Home.Reborn.Was,was {1},antes {1},antes {1}
+Home.Training.GetIt,,Home.Training.GetIt,Go get it!,¡Ve por ella!,Vá pegar!
+Home.Training.Left,,Home.Training.Left,{1} to go,Faltan {1},Faltam {1}
+Home.Training.Rebirth,,Home.Training.Rebirth,Next rebirth,Próximo renacer,Próximo renascer
 Hud.Barrier.Poor,,Hud.Barrier.Poor,{1}: {2} to go,{1}: faltan {2},{1}: faltam {2}
 Hud.Barrier.Previous,,Hud.Barrier.Previous,Unlock {1} first,"Antes, abre {1}","Antes, abra {1}"
 Hud.Barrier.Ready,,Hud.Barrier.Ready,Unlock {1}: {2},Abrir {1}: {2},Abrir {1}: {2}
@@ -137,12 +146,17 @@ Mutations.Crystal,,Mutations.Crystal,Crystal,Cristal,Cristal
 Mutations.Golden,,Mutations.Golden,Golden,Dorada,Dourada
 Mutations.Shadow,,Mutations.Shadow,Shadow,Sombra,Sombra
 Night.Asleep,,Night.Asleep,Deep Sleep,Sueño profundo,Sono profundo
+Night.Caught,,Night.Caught,{1} caught the {2}!,¡{1} atrapó: {2}!,{1} pegou: {2}!
 Night.Dawned,,Night.Dawned,Good morning! New beasts are out!,¡Buenos días! ¡Hay bestias nuevas!,Bom dia! Há feras novas!
+Night.Escaped,,Night.Escaped,It got away in {1}! Catch it!,¡Se escapó en el bioma {1}! ¡Atrápala!,Ela fugiu no bioma {1}! Pegue!
+Night.EscapedHome,,Night.EscapedHome,It got away by the plaza! Catch it!,¡Se escapó junto a la plaza! ¡Atrápala!,Ela fugiu perto da praça! Pegue!
 Night.Fell,,Night.Fell,Deep Sleep! Beasts won't wake up for {1}s!,¡Sueño profundo! ¡Ninguna despierta en {1} s!,Sono profundo! Nenhuma acorda por {1}s!
 Night.Golden,,Night.Golden,GOLDEN MOON! More mutated beasts!,¡LUNA DORADA! ¡Más bestias mutantes!,LUA DOURADA! Mais feras mutantes!
+Night.Home,,Night.Home,{1} got it home!,¡{1} la llevó a casa!,{1} levou pra casa!
 Night.Legendary,,Night.Legendary · Rarities.Legendary,Legendary,Legendaria,Lendária
 Night.Long,,Night.Long,LONG NAP! {1}s of deep sleep!,¡SIESTA LARGA! ¡{1} s de sueño profundo!,SONECA LONGA! {1}s de sono profundo!
 Night.Mystery,,Night.Mystery,Mystery night,Noche misteriosa,Noite misteriosa
+Night.Stray,,Night.Stray,A {1} beast wandered into {2}!,¡Una bestia del bioma {1} entró en {2}!,Uma fera do bioma {1} entrou em {2}!
 Obstacles.Canyon,,Obstacles.Canyon · Obstacles.Volcano,"Potholes, mud, rocks and charging beasts","Hoyos, lodo, rocas y bestias que embisten","Buracos, lama, pedras e feras que atacam"
 Obstacles.Frost,,Obstacles.Frost,"Potholes, rocks and charging beasts","Hoyos, rocas y bestias que embisten","Buracos, pedras e feras que atacam"
 Obstacles.Meadow,,Obstacles.Meadow,Potholes,Hoyos,Buracos
@@ -222,6 +236,7 @@ Panels.Upgrades.Effects.Feeder.Text,,Panels.Upgrades.Effects.Feeder.Text,More co
 Panels.Upgrades.Effects.Pen.Text,,Panels.Upgrades.Effects.Pen.Text,Pen spaces,Más lugares,Vagas no curral
 Panels.Upgrades.Effects.SoftGrip.Text,,Panels.Upgrades.Effects.SoftGrip.Text,Sleep drains slower,El sueño baja lento,O sono cai devagar
 Panels.Upgrades.Effects.Suspension.Text,,Panels.Upgrades.Effects.Suspension.Text,Softer bumps,Golpes más suaves,Batidas mais leves
+Plots.NextLook,,Plots.NextLook,New pen at Rebirth {1},Corral nuevo al renacer {1},Curral novo ao renascer {1}
 Rarities.Common,,Rarities.Common,Common,Común,Comum
 Rarities.Epic,,Rarities.Epic,Epic,Épica,Épica
 Rarities.Rare,,Rarities.Rare,Rare,Rara,Rara
@@ -321,3 +336,7 @@ Upgrades.CalmKit,,Upgrades.CalmKit,Calm Kit,Kit de Calma,Kit de Calma
 Upgrades.Feeder,,Upgrades.Feeder,Feeder,Comedero,Comedouro
 Upgrades.SoftGrip,,Upgrades.SoftGrip,Soft Grip,Manos suaves,Pegada suave
 Upgrades.Suspension,,Upgrades.Suspension,Suspension,Suspensión,Suspensão
+Wonders.Sleeps,,Wonders.Sleeps,A {1} {2} is sleeping in {3}!,¡{2} ({1}) duerme en el bioma {3}!,{2} ({1}) dorme no bioma {3}!
+Wonders.StarFalls,,Wonders.StarFalls,A star is falling on {1}!,¡Cae una estrella en el bioma {1}!,Uma estrela cai no bioma {1}!
+Wonders.StarMade,,Wonders.StarMade,The star made a {1} {2}!,¡La estrella cambió a {2}: {1}!,A estrela mudou {2}: {1}!
+Wonders.Where,,Wonders.Where,It sleeps in {1}!,¡Duerme en el bioma {1}!,Dorme no bioma {1}!

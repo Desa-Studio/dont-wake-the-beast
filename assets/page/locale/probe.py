@@ -13,7 +13,10 @@ NAMED = {  # the texts whose first parameters are names; the rest take amounts
     "A Legendary {1} appeared in {2}!": ("Dawnmane", "Swamp"), "Legendary in {1}!": ("Swamp",), "Needs {1}": ("Swamp",),
     "Hold {1} by the beast!": ("Capture",), "Bar low? Stop, press {1}!": ("Calm",), "{1} is yours!": ("Bag of Coins",),
     "{1} is on!": ("Auto Collect",), "{1} is waiting! Get the step before it.": ("x4 Speed",),
-    "{1} {2}%": ("Golden", "5"),
+    "{1} {2}%": ("Golden", "5"), "{1} caught the {2}!": ("Alex_07", "Dawnmane"), "{1} got it home!": ("Alex_07",),
+    "It got away in {1}! Catch it!": ("Swamp",), "A {1} beast wandered into {2}!": ("Swamp", "Meadow"), "It sleeps in {1}!": ("Swamp",),
+    "A {1} {2} is sleeping in {3}!": ("Crystal", "Snorehorn", "Swamp"), "A star is falling on {1}!": ("Swamp",),
+    "The star made a {1} {2}!": ("Golden", "Snorehorn"),
 }  # fmt: skip
 
 

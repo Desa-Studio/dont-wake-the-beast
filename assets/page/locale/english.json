@@ -292,6 +292,54 @@
     "text": "Waiting…"
   },
   {
+    "key": "Home.Away",
+    "text": "Makes %s while you're away!"
+  },
+  {
+    "key": "Home.Find.Coins",
+    "text": "+%s"
+  },
+  {
+    "key": "Home.Party.Gain",
+    "text": "+%s"
+  },
+  {
+    "key": "Home.Party.Mutated",
+    "text": "%s %s"
+  },
+  {
+    "key": "Home.Reborn.Cart",
+    "text": "New cart!"
+  },
+  {
+    "key": "Home.Reborn.Stay",
+    "text": "Your beasts stay!"
+  },
+  {
+    "key": "Home.Reborn.Title",
+    "text": "REBIRTH %d!"
+  },
+  {
+    "key": "Home.Reborn.Training",
+    "text": "Training %s"
+  },
+  {
+    "key": "Home.Reborn.Was",
+    "text": "was %s"
+  },
+  {
+    "key": "Home.Training.GetIt",
+    "text": "Go get it!"
+  },
+  {
+    "key": "Home.Training.Left",
+    "text": "%s to go"
+  },
+  {
+    "key": "Home.Training.Rebirth",
+    "text": "Next rebirth"
+  },
+  {
     "key": "Hud.Barrier.Poor",
     "text": "%s: %s to go"
   },
@@ -568,8 +616,20 @@
     "text": "Deep Sleep"
   },
   {
+    "key": "Night.Caught",
+    "text": "%s caught the %s!"
+  },
+  {
     "key": "Night.Dawned",
     "text": "Good morning! New beasts are out!"
+  },
+  {
+    "key": "Night.Escaped",
+    "text": "It got away in %s! Catch it!"
+  },
+  {
+    "key": "Night.EscapedHome",
+    "text": "It got away by the plaza! Catch it!"
   },
   {
     "key": "Night.Fell",
@@ -578,6 +638,10 @@
   {
     "key": "Night.Golden",
     "text": "GOLDEN MOON! More mutated beasts!"
+  },
+  {
+    "key": "Night.Home",
+    "text": "%s got it home!"
   },
   {
     "key": "Night.Legendary",
@@ -590,6 +654,10 @@
   {
     "key": "Night.Mystery",
     "text": "Mystery night"
+  },
+  {
+    "key": "Night.Stray",
+    "text": "A %s beast wandered into %s!"
   },
   {
     "key": "Obstacles.Canyon",
@@ -994,6 +1062,10 @@
   {
     "key": "Panels.Upgrades.Title",
     "text": "Upgrades"
+  },
+  {
+    "key": "Plots.NextLook",
+    "text": "New pen at Rebirth %d"
   },
   {
     "key": "Rarities.Common",
@@ -1454,5 +1526,25 @@
   {
     "key": "Upgrades.Suspension",
     "text": "Suspension"
+  },
+  {
+    "key": "Wonders.Sleeps",
+    "text": "A %s %s is sleeping in %s!"
+  },
+  {
+    "key": "Wonders.StarFalls",
+    "text": "A star is falling on %s!"
+  },
+  {
+    "key": "Wonders.StarMade",
+    "text": "The star made a %s %s!"
+  },
+  {
+    "key": "Wonders.Title",
+    "text": "%s %s"
+  },
+  {
+    "key": "Wonders.Where",
+    "text": "It sleeps in %s!"
   }
 ]

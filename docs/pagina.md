@@ -204,7 +204,7 @@ Saca los textos del código y rehace `game.csv`. Se niega si a un texto le falta
 camino, o si un botón de la pantalla principal pasa de 23 letras; avisa de lo que queda más de 1,6 veces más ancho que en inglés. Las traducciones se escriben en
 `assets/page/locale/translations.py`. `bash assets/page/locale/probe.sh` repite la comprobación en el motor.
 
-**Los nombres de las bestias no se traducen:** los niños los dicen igual en todos los países, y son chistes en inglés que se perderían.
+**Los nombres de las bestias no se traducen,** ni cuando llevan delante su mutación o su tamaño (`Golden Snorehorn`): los niños los dicen igual en todos los países, y son chistes en inglés que se perderían.
 
 ## Cómo se rehacen las imágenes
 
