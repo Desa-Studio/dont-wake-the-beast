@@ -50,6 +50,7 @@ dormida y la cambia delante de todos.
 | J4-D13 | De noche la `Shadow` no oscurece nada: la noche va por encima | Las dos juntas dejaban la pantalla ciega; de noche la cuentan el rayo, la columna y el cartel | El orden de `AmbienceView.LAYERS` |
 | J4-D14 | La luz de la `Shadow` es violeta y nunca negra; el rayo no aclara nada | Se tienen que ver el camino y lo que se lleva; aclarar de golpe es un destello para todo el mapa | `Config/OmenLight` |
 | J4-D15 | Una `Legendary` dormida mide entre 1 y 2 veces su tamaño: lo que quepa para tocarla desde 8 studs | El doble justo obligaría a meterse en las más anchas | `Rules/ColossusRules` |
+| J4-D19 | La estrella solo se llama si hay alguien que ya terminó el tutorial, y cae en los biomas que esos tienen abiertos | A los 40 s de empezar, sobre la primera bestia de un recién llegado, adelantaba el primer renacimiento a los 689 s. Con otros jugadores delante, uno nuevo aún puede correr a por ella | `Services/Wonders.isForStars` |
 | J4-D12 | La columna no vuelve si una bestia capturada se escapa | Entonces ya tiene su baliza de bestia suelta | `Services/Wonders` |
 | J4-D16 | Cada mutación tiene una forma a los pies: sol (`Golden`), esquirlas (`Crystal`), charco (`Shadow`). Es lo único que queda en `Low`, quieta | Se distinguen sin el color, y en `Low` no se veía nada. Diseño de V1 | `Config/CrownLooks` |
 | J4-D17 | La forma va también con quien lleva una en brazos, a menos de 120 studs de la cámara, y no con las carretas | En una carreta van varias y se montarían unas sobre otras | `CrownLooks.CarriedStuds`; `Trails.shoe` |
@@ -70,12 +71,17 @@ adelantan los dos primeros renacimientos frente a la misma partida sin estrella.
 | Sin estrellas hasta el minuto 20 | 0 % | 0,40 % |
 | Sobre una bestia cualquiera del bioma, como cae en el juego | 2,33 % | 0,34 % |
 
-- La estrella cabe en el 5 %, también en el caso exagerado que usa la prueba.
 - **El pago de colección no es la causa** de lo que adelanta: sin él, el primer renacimiento se adelanta más.
-- **Espaciarla no baja el primero** (`EveryNights`): lo decide la primera estrella que se lleva. Solo lo baja que no haya ninguna en los
-  primeros 20 minutos, y eso no se puede dar por jugador: la estrella es de todo el servidor.
-- La prueba medía seis semillas en una sola parcela y daba un 5,6 %. Mide veinte desde entonces, con el mismo tope.
-- Hay partidas que renacen a los 706 s, fuera de la ventana de 720, con estrella y sin ella.
+- **Espaciarla no baja el primero** (`EveryNights`): lo decide la primera estrella que se lleva.
+
+La primera caía a los 33 s de empezar, sobre la primera bestia del jugador. Con cuarenta partidas (veinte semillas, parcelas 1 y 4):
+
+| Primera estrella | Primero | Segundo | Fuera de su ventana |
+|---|---|---|---|
+| A los 33 s, como estaba | 3,36 % | 2,95 % | dos: 689 y 717 s (la ventana empieza en 720) |
+| Pasado el tutorial, como queda (J4-D19) | 1,64 % | 2,12 % | ninguna |
+
+Sin estrella, ninguna de las cuarenta baja de 759 s. La prueba mide veinte, con el mismo tope del 5 % y las mismas ventanas.
 
 ## Fichas de los efectos
 

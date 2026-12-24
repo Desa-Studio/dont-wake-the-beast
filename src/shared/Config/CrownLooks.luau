@@ -33,10 +33,10 @@ local GOLD = frozen({ Body = rgb(255, 160, 20), Dark = rgb(150, 84, 10) })
 local ICE = frozen({ Light = rgb(232, 252, 255), Dark = rgb(24, 92, 150) })
 local VIOLET = frozen({ Body = rgb(130, 60, 210), Dark = rgb(26, 10, 48) })
 
+-- `size` is its radius and how wide its band is.
 local function ring(
 	up: number,
-	radius: number,
-	band: number,
+	size: { number },
 	color: Color3,
 	arc: { read Start: number, read Angle: number, read Clear: number }?
 ): Piece
@@ -44,8 +44,8 @@ local function ring(
 	return frozen({
 		Shape = "Ring" :: "Ring",
 		At = CFrame.new(0, up, 0) * CFrame.Angles(0, start, 0) * FLAT,
-		Radius = radius,
-		Long = band,
+		Radius = size[1],
+		Long = size[2],
 		Angle = if arc then arc.Angle else 360,
 		Color = color,
 		Clear = if arc then arc.Clear else 0,
@@ -66,7 +66,7 @@ end
 
 -- A long ray and a short one, in turns.
 local function sun(): { Piece }
-	local pieces = { ring(0.12, OUT, 1.1, GOLD.Dark), ring(0.2, 4.5, 0.4, GOLD.Body) }
+	local pieces = { ring(0.12, { OUT, 1.1 }, GOLD.Dark), ring(0.2, { 4.5, 0.4 }, GOLD.Body) }
 	for index = 1, 12 do
 		local turn = CFrame.new(0, 0.2, 0) * CFrame.Angles(0, index * math.pi / 6, 0)
 		local isLong = index % 2 == 0
@@ -97,10 +97,11 @@ local function shards(): { Piece }
 end
 
 local function pool(): { Piece }
-	local pieces = { ring(0.12, 5.4, 5.35, VIOLET.Dark, { Start = 0, Angle = 360, Clear = 0.25 }) }
+	local pieces =
+		{ ring(0.12, { 5.4, 5.35 }, VIOLET.Dark, { Start = 0, Angle = 360, Clear = 0.25 }) }
 	for index, share in { 0.3, 0.24, 0.2 } do
 		local arc = { Start = index * 2.2, Angle = 360 * share, Clear = 0 }
-		table.insert(pieces, ring(0.2, 6.2 - index * 0.25, 0.4, VIOLET.Body, arc))
+		table.insert(pieces, ring(0.2, { 6.2 - index * 0.25, 0.4 }, VIOLET.Body, arc))
 	end
 	return pieces
 end

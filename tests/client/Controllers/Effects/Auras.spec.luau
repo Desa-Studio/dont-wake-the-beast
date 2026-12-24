@@ -152,7 +152,9 @@ describe("The shape at the feet of a mutated beast", function()
 		Steps.look(harness)
 		expect(Steps.crowns(harness)).toEqual({})
 	end)
+end)
 
+describe("The shape at the feet of a beast that changes", function()
 	it("changes its size with that of the beast, which a full pen draws smaller", function()
 		pen({ "Shadow" })
 		local spot = Steps.crowns(harness)[1]

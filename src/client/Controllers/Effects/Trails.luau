@@ -28,6 +28,8 @@ type Entry = {
 }
 
 local NAME, CART_TAG = "MutantTrail", "Cart"
+-- How long the legs of an R6 avatar are: its HipHeight leaves them out.
+local R6_LEGS = 2
 local HELD = CFrame.new(EffectLooks.HeldOffset)
 
 local Trails = {}
@@ -38,6 +40,11 @@ local detail: Creature.Detail = "High"
 local entries: { Entry } = {}
 local sinceLook = 0
 local elapsed = 0
+
+-- Whether `model` goes in a cart, and not in the arms of who carries it.
+local function inCart(model: Model): boolean
+	return model:GetAttribute("CartSlot") ~= nil
+end
 
 local function build(mutation: string, folder: Instance): Entry
 	local look = WonderLooks.Trails[mutation]
@@ -72,13 +79,16 @@ local function build(mutation: string, folder: Instance): Entry
 	return entry
 end
 
-local function take(mutation: string, folder: Instance): Entry?
+-- One for a beast of `mutation`, in a cart or in somebody's arms: each has its own reserve, so that those in
+-- carts leave nobody without the shape at their feet. Nil when there are too many.
+local function take(mutation: string, isInCart: boolean, folder: Instance): Entry?
 	local busy = 0
 	for _, entry in entries do
 		if entry.model == nil and entry.mutation == mutation then
 			return entry
 		end
-		busy += if entry.model then 1 else 0
+		local model = entry.model
+		busy += if model and inCart(model) == isInCart then 1 else 0
 	end
 	return if busy < WonderLooks.MaxTrails then build(mutation, folder) else nil
 end
@@ -104,22 +114,31 @@ local function holderOf(model: Model, carrier: number): (BasePart?, CFrame)
 	return if rootOf then rootOf(carrier) else nil, HELD
 end
 
+-- How far under `root` the feet of its avatar are.
+local function dropOf(root: BasePart): number
+	local character = root.Parent
+	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if humanoid == nil then
+		return root.Size.Y / 2
+	end
+	local legs = if humanoid.RigType == Enum.HumanoidRigType.R6 then R6_LEGS else 0
+	return root.Size.Y / 2 + humanoid.HipHeight + legs
+end
+
 -- Shows the shape of `entry` under who has its beast in their arms, if they are near `camera`: a cart takes
 -- several, and theirs would be one over the other.
 local function shoe(entry: Entry, camera: Vector3?)
 	local model, holder = entry.model, entry.holder
-	if model == nil or holder == nil then
-		return
+	local wasShown = entry.drop ~= nil
+	entry.drop = nil
+	if model and holder and not inCart(model) then
+		local far = if camera then (holder.Position - camera).Magnitude else 0
+		-- Measured each time: they may come back as another avatar.
+		entry.drop = if far < CrownLooks.CarriedStuds then dropOf(holder) else nil
 	end
-	local far = if camera then (holder.Position - camera).Magnitude else 0
-	local isShown = model:GetAttribute("CartSlot") == nil and far < CrownLooks.CarriedStuds
-	if isShown and entry.drop == nil then
-		local character = holder.Parent
-		local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
-		entry.drop = holder.Size.Y / 2 + (if humanoid then humanoid.HipHeight else 0)
+	if entry.drop and not wasShown then
 		Crowns.show(entry.crown, CrownLooks.CarriedReach, 0)
-	elseif not isShown and entry.drop then
-		entry.drop = nil
+	elseif wasShown and not entry.drop then
 		Crowns.hide(entry.crown)
 	end
 end
@@ -142,7 +161,7 @@ local function look(folder: Instance, camera: Vector3?)
 		if has[model] or type(mutation) ~= "string" or not WonderLooks.Trails[mutation] then
 			continue
 		end
-		local entry = take(mutation, folder)
+		local entry = take(mutation, inCart(model), folder)
 		local holder, offset = holderOf(model, carrier)
 		if entry and holder then
 			entry.model, entry.holder, entry.offset = model, holder, offset
