@@ -10,6 +10,8 @@
 | D04 | El estilo de los botones se queda; sobra cantidad. | «el diseño de los botones actual no es malo pero todo se ve sobrecargado en los dispositivos» |
 | D05 | `Pen`, `Upgrades`, `Rebirth` y `Biomes` pasan a puestos del mundo. | «Mejoras a carteles del mundo» |
 | D06 | Se pueden subir modelos, texturas y animaciones al grupo de Roblox y hacer push de `noche-2026-12-24`. `main` no se toca. | «subidas a Roblox y push nocturno; main no se toca» |
+| D25 | El repositorio sigue público y lleva el código de `treadgen/` derivado del kit FOLK. `kit-folk/` sigue fuera de git. (2026-12-24) | Eligió «Dejarlo público», con la confirmación de que el autor permite publicar código derivado de su kit |
+| D26 | Solo queda la rama `main`, aquí y en GitHub. (2026-12-24) | «necesito que unifiques todas las ramas y únicamente quede la rama de main actualizada» |
 
 ## Del orquestador, provisionales
 

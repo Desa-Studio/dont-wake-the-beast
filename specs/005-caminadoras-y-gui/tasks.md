@@ -167,7 +167,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T016 · Repaso de las caminadoras vistas en el juego
 
-- **Hito:** S3 · **Línea:** C1 · Caminadoras 3D · **Estado:** planned · **Depende de:** R005-T009, R005-T010
+- **Hito:** S3 · **Línea:** C1 · Caminadoras 3D · **Estado:** done · **Depende de:** R005-T009, R005-T010
 - **Alcance:** `treadgen/`, `src/shared/Config/TreadmillModels/`
 - **Aceptación:**
   - Las tres más flojas en la captura del juego, rehechas
