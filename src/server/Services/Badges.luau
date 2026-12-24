@@ -36,6 +36,9 @@ Badges.name = "Badges"
 local ctx: Context.ServerContext
 -- Every connection of the module goes into a trove when it is made.
 local connections = Trove.new()
+-- Who did something that may earn a badge since the last look. They are looked at in the next frame: by
+-- then every module heard of it, whatever the order.
+local doers: { [Session]: boolean } = {}
 -- One entry per player who was asked a badge for, until they leave.
 local entries: { [Session]: Entry } = {}
 
@@ -110,21 +113,6 @@ local function serve(session: Session, entry: Entry, desk: Badge.Desk)
 	entry.isBusy = false
 end
 
--- The one loop of the module: starts the thread of whoever has a badge to receive and none at it.
-local function tick()
-	local desk = ctx.deps.badges
-	if desk == nil then
-		return
-	end
-	local now = ctx.deps.clock()
-	for session, entry in entries do
-		if #entry.queue > 0 and not entry.isBusy and now >= entry.readyAt then
-			entry.isBusy = true
-			task.spawn(serve, session, entry, desk)
-		end
-	end
-end
-
 -- Asks for every badge that the player of `session` earned with what they have now.
 local function look(session: Session)
 	local profile = session.profile
@@ -142,6 +130,30 @@ local function look(session: Session)
 	end
 end
 
+local function noteDoer(session: Session)
+	doers[session] = true
+end
+
+-- The one loop of the module: looks at who did something, and starts the thread of whoever has a badge to
+-- receive and none at it.
+local function tick()
+	local desk = ctx.deps.badges
+	if desk == nil then
+		return
+	end
+	for session in doers do
+		doers[session] = nil
+		look(session)
+	end
+	local now = ctx.deps.clock()
+	for session, entry in entries do
+		if #entry.queue > 0 and not entry.isBusy and now >= entry.readyAt then
+			entry.isBusy = true
+			task.spawn(serve, session, entry, desk)
+		end
+	end
+end
+
 -- Stores dependencies. Must not yield.
 function Badges.init(context: Context.ServerContext)
 	ctx = context
@@ -150,17 +162,18 @@ end
 -- Follows what earns badges and the sessions that become ready, the ones already ready included, and
 -- starts the loop.
 function Badges.start()
-	connections:Connect(ctx.PlayerSession.SessionReady, look)
-	connections:Connect(ctx.Collection.Noted, look)
-	connections:Connect(ctx.Rebirth.Rebirthed, look)
-	connections:Connect(ctx.Biomes.BiomeOpened, look)
-	connections:Connect(ctx.Pen.PenChanged, look)
+	connections:Connect(ctx.PlayerSession.SessionReady, noteDoer)
+	connections:Connect(ctx.Collection.Noted, noteDoer)
+	connections:Connect(ctx.Rebirth.Rebirthed, noteDoer)
+	connections:Connect(ctx.Biomes.BiomeOpened, noteDoer)
+	connections:Connect(ctx.Pen.PenChanged, noteDoer)
 	connections:Connect(ctx.PlayerSession.SessionClosing, function(session: Session)
+		doers[session] = nil
 		entries[session] = nil
 	end)
 	connections:Connect(ctx.deps.frame, tick)
 	for _, session in ctx.PlayerSession.all() do
-		look(session)
+		noteDoer(session)
 	end
 end
 

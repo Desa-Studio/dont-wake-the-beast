@@ -55,3 +55,15 @@ Por eso el panel de códigos no nombra ninguna red social ni promete que los có
   colección, sus renacimientos, sus biomas y su corral, y se repasa al entrar. Así se pueden crear después del lanzamiento.
   Deshacerla: quitar `look` y llamar a `award` desde cada sitio.
 - **I1-D02 · La duodécima es «todas las bestias»** (las 20 que no son `Legendary`): es la única meta larga de la lista.
+- **I1-D03 · Un código da un porcentaje, no una cifra.** `share` son centésimas de lo que cuesta el siguiente renacimiento de
+  quien lo canjea, y entre todos los códigos vivos no pasan de 3. Así vale lo mismo para quien empieza que para quien lleva
+  semanas, y nunca adelanta un renacimiento. También puede dar 1 o 2 `Second Chances`. Deshacerla: la regla `giftOf`.
+- **I1-D04 · Por un amigo se gana una `Second Chance`, nunca monedas ni `Speed`.** Diez amigos no tocan el balance, y el premio
+  sirve justo cuando se juega con otro. Deshacerla: `Chances` en `Config/Invites` y `Invites.pay`.
+- **I1-D05 · El amigo cuenta cuando lleva a casa su primera bestia.** Entrar y salir con cuentas nuevas no da nada; jugar un
+  minuto, sí. Deshacerla: la condición de `InviteRules`.
+- **I1-D06 · A quien invitó se le avisa con un mensaje en su perfil** (el de ProfileStore, en su propio almacén). Llega aunque
+  esté en otro servidor o sin jugar, y ningún perfil guarda el `UserId` de otra persona.
+- **I1-D07 · La invitación de media partida es una tarjeta, no la ventana de Roblox.** La ventana solo se abre si el jugador
+  pulsa: abrirla sola tapa el juego y las normas piden que decida él.
+- **I1-D08 · Los códigos se abren desde `More`** y con la tecla `8` en ordenador. El panel no nombra redes sociales.

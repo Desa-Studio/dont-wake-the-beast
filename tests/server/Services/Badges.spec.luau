@@ -57,7 +57,9 @@ describe("Badges.award", function()
 		expect(h.badges.asked).toEqual({})
 		expect(h.badges.reads).toBe(0)
 	end)
+end)
 
+describe("Badges.award to who has some, leaves or waits", function()
 	it("does not ask for one the player already has", function()
 		h.badges.owned[A] = { "GiantCalmed" }
 		local _, session = PenSteps.seeded(h, A, {})
