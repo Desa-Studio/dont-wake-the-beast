@@ -66,8 +66,8 @@ function Models.build(record: Record)
 	model.PrimaryPart = body
 	model:SetAttribute("BeastId", record.id)
 	model:SetAttribute("Species", record.species)
-	-- Born with the beast and never changed: they go wherever the beast goes (decisions D67, D96).
-	-- A client draws the beast once, with what the model has when it arrives.
+	-- Born with the beast: they go wherever the beast goes (decisions D67, D96). Its size never
+	-- changes; its mutation, once at most, while it sleeps, when a star falls on it (spec 007, J4).
 	model:SetAttribute("Mutation", record.mutation)
 	model:SetAttribute(CreatureView.SizeAttribute, record.size)
 	model:SetAttribute("State", record.state)
@@ -128,6 +128,14 @@ function Models.remove(beastId: string)
 	if model then
 		models[beastId] = nil
 		model:Destroy()
+	end
+end
+
+-- Shows on the model of `beastId` the `mutation` it changed into.
+function Models.setMutation(beastId: string, mutation: Beast.Mutation)
+	local model = models[beastId]
+	if model then
+		model:SetAttribute("Mutation", mutation)
 	end
 end
 

@@ -18,6 +18,7 @@ local ShopTypes = require(script.Parent.Shop)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local Wire = require(script.Parent.Wire)
+local WonderTypes = require(script.Parent.Wonder)
 
 type Signal<T...> = Packages.Signal<T...>
 
@@ -131,6 +132,10 @@ export type DevToolsService = ServerModule & {
 	-- collection does not complete, or Meadow. Stops at the first one that Trip does not take
 	-- and fails with why: "no_character", "carrying", "pen_full", "locked" or "refused".
 	read deliverBiome: (player: Player) -> Result.Result<number>,
+	-- Puts a mutated beast to sleep in the biome the player stands in, or in Swamp, and returns its id.
+	read spawnWonder: (player: Player) -> Result.Result<string>,
+	-- Calls a star now; fails with "none" when it cannot.
+	read callStar: (player: Player) -> Result.Result<boolean>,
 	-- Changes what the next trial purchase does and returns the new mode (decision D93). Fails with
 	-- "disabled" where the server has no trial purchases.
 	read nextPurchase: (player: Player) -> Result.Result<string>,
@@ -185,6 +190,13 @@ export type BeastsService = ServerModule & {
 		mutation: Beast.Mutation?,
 		size: Beast.Size?
 	) -> string,
+	-- Gives a sleeping beast without one a mutation; false, and no change, for any other.
+	read mutate: (beastId: string, mutation: Beast.Mutation) -> boolean,
+	-- Fires with a copy of the record of a beast that has just come to sleep in the world.
+	read Born: Signal<Beast.Record>,
+	-- Fires with the id of a beast that slept in the world and does not any more: somebody captured it or
+	-- it vanished.
+	read SleepEnded: Signal<string>,
 	-- A copy of the beast's record, or nil for an id no beast has.
 	read get: (beastId: string) -> Beast.Record?,
 	read all: () -> { Beast.Record },
@@ -254,6 +266,8 @@ export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
+-- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
+export type WondersService = ServerModule & WonderTypes.WondersApi
 
 -- The modules of sprint 6: their functions are in Types/Shop and Types/Tutorial. Tutorial, Analytics
 -- and Leaderboard live in CrossCutting: they listen to the services, and no service reads them.
@@ -297,6 +311,7 @@ export type ServerContext = {
 	read Settings: SettingsService,
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
+	read Wonders: WondersService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,
 	read Analytics: AnalyticsService,

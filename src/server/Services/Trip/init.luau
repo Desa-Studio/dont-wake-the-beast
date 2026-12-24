@@ -371,6 +371,9 @@ function Trip.bringHome(session: Session, beastId: string): boolean
 	return beast ~= nil and beast.state == "Penned"
 end
 
+-- Whether somebody is capturing `beastId` now.
+Trip.isCapturing = Capture.isHeld
+
 -- Fills the Calm charges of `session`; false when they are all there already.
 Trip.refillCalm = Calm.top
 

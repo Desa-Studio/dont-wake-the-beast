@@ -1,0 +1,312 @@
+--!strict
+-- WonderLooks: how the beasts worth running for look (spec 007, J4), the bigger the rarer: the pillar of
+-- light over one that sleeps far away, its gleam from near, the sky of a Shadow, the star that falls, the
+-- trail of one in somebody's arms and its aura in a pen. Seen in Studio; not on a phone yet.
+local Wonder = require(script.Parent.Parent.Types.Wonder)
+
+-- A flat band of light that always faces the camera. Some of them, one over the other, look like a round
+-- beam with soft edges, without a texture.
+export type Ribbon = {
+	read Width: number,
+	-- How clear it is, from 0 to 1, and how much it adds to what is behind it.
+	read Clear: number,
+	read Glow: number,
+	read Color: Color3,
+}
+
+export type PillarLook = {
+	read Height: number,
+	-- From the widest to the core. `Low` shows the last two.
+	read Ribbons: { Ribbon },
+}
+
+-- The specks that come out of a beast.
+export type SpeckLook = {
+	read Texture: string,
+	read Rate: number,
+	read Color: ColorSequence,
+	read Size: NumberSequence,
+	read Lifetime: NumberRange,
+	read Speed: NumberRange,
+	read Glow: number,
+	read Rise: number,
+}
+
+export type AuraLook = {
+	read Pillar: PillarLook,
+	read Specks: { SpeckLook },
+}
+
+export type OmenLook = {
+	read Seconds: number,
+	-- When the sky is dark, when the bolt falls, how long it is seen and when the light starts to come back.
+	read DarkAt: number,
+	read StrikeAt: number,
+	read BoltSeconds: number,
+	read DawnAt: number,
+	-- What the whole picture takes while it is dark: how much darker, how gray and which tint.
+	read Dark: number,
+	read Gray: number,
+	read Tint: Color3,
+	-- How much of that the bolt gives back for an instant: never brighter than the picture was.
+	read Relief: number,
+	read BoltHeight: number,
+	read BoltJoints: number,
+	read BoltStray: number,
+	read BoltBranches: number,
+	read Bolt: { Ribbon },
+	-- The wave over the ground: how far it goes, in how long and how thick it is.
+	read WaveStuds: number,
+	read WaveSeconds: number,
+	read WaveWidth: number,
+	read WaveColors: { Color3 },
+	read Shake: { read Seconds: number, read Studs: number },
+}
+
+export type StarLook = {
+	-- Where it comes from, from the middle of the plaza: over the heads of who is home.
+	read From: Vector3,
+	-- How much it speeds up on its way, and how high over the straight line it goes halfway.
+	read Haste: number,
+	read Arc: number,
+	-- The head, in studs, and how long its tail is, in seconds of its way.
+	read Head: number,
+	read TailSeconds: number,
+	read Tail: { Ribbon },
+	read Specks: SpeckLook,
+	read Shake: { read Seconds: number, read Studs: number },
+	-- How near it has to fall to be felt.
+	read ShakeStuds: number,
+}
+
+export type TrailLook = { read Color: ColorSequence, read Width: number, read Seconds: number }
+
+export type WonderLooksConfig = {
+	-- Farther than this from the camera, what stands far is drawn at this distance and as much smaller: the
+	-- engine draws no beam past some 550 studs, and on the screen it is the same.
+	read FarStuds: number,
+	-- How long a pillar takes to open and to close, how many times its width it opens with, and how much
+	-- it breathes and how fast, in radians per second.
+	read OpenSeconds: number,
+	read CloseSeconds: number,
+	read Overshoot: number,
+	read Breath: number,
+	read BreathSpeed: number,
+	-- The most pillars at once: the nearest ones.
+	read MaxPillars: number,
+	read Pillars: { [Wonder.Kind | "Star"]: PillarLook },
+	-- How near a mutated beast that sleeps gleams, and how many at once: the nearest ones.
+	read GleamStuds: number,
+	read MaxGleams: number,
+	read Gleams: { [string]: { SpeckLook } },
+	read Omen: OmenLook,
+	read Star: StarLook,
+	read Trails: { [string]: TrailLook },
+	read MaxTrails: number,
+	read Auras: { [string]: AuraLook },
+	-- The most auras of one pen, the rarest first, and in all.
+	read MaxPenAuras: number,
+	read MaxAuras: number,
+}
+
+local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+
+local rgb = Color3.fromRGB
+local frozen = table.freeze
+local WHITE = rgb(255, 255, 255)
+-- Of each: the deep edge, the body and the core.
+local GOLD =
+	frozen({ Deep = rgb(255, 140, 20), Body = rgb(255, 200, 60), Core = rgb(255, 250, 220) })
+local ICE =
+	frozen({ Deep = rgb(40, 130, 255), Body = rgb(110, 220, 255), Core = rgb(235, 251, 255) })
+local VIOLET =
+	frozen({ Deep = rgb(46, 8, 96), Body = rgb(158, 66, 255), Core = rgb(242, 218, 255) })
+
+local function sequence(...: number): NumberSequence
+	local points, values = {}, { ... }
+	for index, value in values do
+		table.insert(points, NumberSequenceKeypoint.new((index - 1) / (#values - 1), value))
+	end
+	return NumberSequence.new(points)
+end
+
+local function ribbon(width: number, clear: number, glow: number, color: Color3): Ribbon
+	return frozen({ Width = width, Clear = clear, Glow = glow, Color = color })
+end
+
+-- A pillar `width` wide of light that adds to what is behind it.
+local function light(height: number, width: number, tones: typeof(GOLD)): PillarLook
+	return frozen({
+		Height = height,
+		Ribbons = frozen({
+			ribbon(width, 0.86, 1, tones.Deep),
+			ribbon(width * 0.68, 0.8, 1, tones.Body),
+			ribbon(width * 0.42, 0.7, 1, tones.Body),
+			ribbon(width * 0.16, 0.25, 1, tones.Core),
+		}),
+	})
+end
+
+-- A pillar of dark light: an ink round it that takes light away, so that it stands out in any sky.
+local function dark(height: number, width: number): PillarLook
+	return frozen({
+		Height = height,
+		Ribbons = frozen({
+			ribbon(width, 0.62, 0, VIOLET.Deep),
+			ribbon(width * 0.72, 0.55, 0.1, VIOLET.Deep),
+			ribbon(width * 0.46, 0.55, 0.8, VIOLET.Body),
+			ribbon(width * 0.16, 0.12, 1, VIOLET.Core),
+		}),
+	})
+end
+
+local function sparkles(color: Color3, rate: number, size: number, rise: number): SpeckLook
+	return frozen({
+		Texture = SPARKLE,
+		Rate = rate,
+		Color = ColorSequence.new(WHITE, color),
+		Size = sequence(0, size, size * 0.6, 0),
+		Lifetime = NumberRange.new(0.8, 1.5),
+		Speed = NumberRange.new(0.5, 2),
+		Glow = 1,
+		Rise = rise,
+	})
+end
+
+local WISPS: SpeckLook = frozen({
+	Texture = SMOKE,
+	Rate = 7,
+	Color = ColorSequence.new(VIOLET.Deep, rgb(20, 4, 48)),
+	Size = sequence(0.6, 2.2, 3),
+	Lifetime = NumberRange.new(1, 1.6),
+	Speed = NumberRange.new(0.4, 1.2),
+	Glow = 0,
+	Rise = 1.6,
+})
+
+local PILLARS: { [Wonder.Kind | "Star"]: PillarLook } = {
+	Golden = light(120, 5, GOLD),
+	Crystal = light(260, 9, ICE),
+	Shadow = dark(340, 13),
+	Legendary = light(300, 12, GOLD),
+	-- Where the star is about to fall: a thread.
+	Star = light(200, 2.4, GOLD),
+}
+frozen(PILLARS)
+
+local GLEAMS: { [string]: { SpeckLook } } = {
+	Golden = frozen({ sparkles(GOLD.Body, 10, 1.7, 1.5) }),
+	Crystal = frozen({ sparkles(ICE.Body, 12, 1.8, 1.8) }),
+	Shadow = frozen({ WISPS, sparkles(VIOLET.Body, 12, 1.9, 2.2) }),
+}
+frozen(GLEAMS)
+
+local TRAILS: { [string]: TrailLook } = {
+	Golden = frozen({
+		Color = ColorSequence.new(GOLD.Core, GOLD.Deep),
+		Width = 1.6,
+		Seconds = 0.45,
+	}),
+	Crystal = frozen({
+		Color = ColorSequence.new(ICE.Core, ICE.Deep),
+		Width = 1.9,
+		Seconds = 0.55,
+	}),
+	Shadow = frozen({
+		Color = ColorSequence.new(VIOLET.Body, VIOLET.Deep),
+		Width = 2.3,
+		Seconds = 0.7,
+	}),
+}
+frozen(TRAILS)
+
+local AURAS: { [string]: AuraLook } = {
+	Golden = frozen({
+		Pillar = light(7, 3, GOLD),
+		Specks = frozen({ sparkles(GOLD.Body, 5, 1.1, 2) }),
+	}),
+	Crystal = frozen({
+		Pillar = light(14, 3.6, ICE),
+		Specks = frozen({ sparkles(ICE.Body, 6, 1.2, 2.5) }),
+	}),
+	Shadow = frozen({
+		Pillar = dark(20, 4.4),
+		Specks = frozen({ WISPS, sparkles(VIOLET.Body, 6, 1.3, 3) }),
+	}),
+}
+frozen(AURAS)
+
+local OMEN: OmenLook = frozen({
+	Seconds = 3.2,
+	DarkAt = 0.5,
+	StrikeAt = 0.7,
+	BoltSeconds = 0.45,
+	DawnAt = 2.2,
+	Dark = -0.24,
+	Gray = -0.35,
+	Tint = rgb(205, 170, 255),
+	Relief = 0.7,
+	BoltHeight = 340,
+	BoltJoints = 9,
+	BoltStray = 26,
+	BoltBranches = 3,
+	Bolt = frozen({
+		ribbon(15, 0.55, 0.2, VIOLET.Deep),
+		ribbon(8, 0.5, 1, VIOLET.Body),
+		ribbon(2.6, 0, 1, VIOLET.Core),
+	}),
+	WaveStuds = 150,
+	WaveSeconds = 1.3,
+	WaveWidth = 7,
+	WaveColors = frozen({ VIOLET.Body, VIOLET.Deep }),
+	Shake = frozen({ Seconds = 2.4, Studs = 1.3 }),
+})
+
+local STAR: StarLook = frozen({
+	From = Vector3.new(-260, 420, 260),
+	Haste = 1.7,
+	Arc = 90,
+	Head = 34,
+	TailSeconds = 0.9,
+	Tail = frozen({
+		ribbon(20, 0.72, 1, GOLD.Deep),
+		ribbon(11, 0.55, 1, GOLD.Body),
+		ribbon(4, 0.05, 1, GOLD.Core),
+	}),
+	Specks = frozen({
+		Texture = SPARKLE,
+		Rate = 45,
+		Color = ColorSequence.new(WHITE, GOLD.Body),
+		Size = sequence(5, 3, 0),
+		Lifetime = NumberRange.new(0.6, 1.3),
+		Speed = NumberRange.new(2, 10),
+		Glow = 1,
+		Rise = 0,
+	}),
+	Shake = frozen({ Seconds = 1.6, Studs = 1.4 }),
+	ShakeStuds = 120,
+})
+
+local WonderLooks: WonderLooksConfig = frozen({
+	FarStuds = 400,
+	OpenSeconds = 0.45,
+	CloseSeconds = 0.35,
+	Overshoot = 1.9,
+	Breath = 0.08,
+	BreathSpeed = 2.2,
+	MaxPillars = 8,
+	Pillars = PILLARS,
+	GleamStuds = 70,
+	MaxGleams = 6,
+	Gleams = GLEAMS,
+	Omen = OMEN,
+	Star = STAR,
+	Trails = TRAILS,
+	MaxTrails = 8,
+	Auras = AURAS,
+	MaxPenAuras = 3,
+	MaxAuras = 12,
+})
+
+return WonderLooks

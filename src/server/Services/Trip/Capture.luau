@@ -173,6 +173,16 @@ function Capture.check()
 	end
 end
 
+-- Whether somebody holds next to `beastId` now.
+function Capture.isHeld(beastId: string): boolean
+	for _, pending in pendings do
+		if pending.beastId == beastId then
+			return true
+		end
+	end
+	return false
+end
+
 -- Forgets the capture of a session that is closing.
 function Capture.forget(session: Session)
 	drop(session)

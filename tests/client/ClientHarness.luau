@@ -301,6 +301,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.CollectionControls),
 		require(Client.Controllers.SettingsControls),
 		require(Client.Controllers.GoalControls),
+		require(Client.Controllers.WonderControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.TreadmillView),
@@ -366,8 +367,7 @@ function ClientHarness.notice(harness: Harness, payload: unknown)
 	listener(payload)
 end
 
--- Lets the deferred engine signals run, then fires one frame long enough for a look of the
--- controllers that check a few times per second.
+-- Lets the deferred signals run, then fires one frame long enough for the slow looks of the controllers.
 function ClientHarness.check(harness: Harness)
 	task.wait()
 	harness.frame:Fire(BeastLook.ViewCheckSeconds)

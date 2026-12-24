@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local HarnessModules = require(ReplicatedStorage.Tests.server.HarnessModules)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
 
@@ -90,5 +91,32 @@ describe("DevTools for the carts, the biomes and the Legendary", function()
 			)
 		end
 		expect(texts).toEqual({ "Add a rebirth", "Open every biome", "Spawn a Legendary" })
+	end)
+end)
+
+describe("DevTools for the mutations", function()
+	it("puts to sleep a beast of each mutation in turns, in Swamp from the plaza", function()
+		local player = ServerHarness.enter(h, USER_ID, SPAWN)
+		for _, mutation in { "Golden", "Crystal", "Shadow", "Golden" } do
+			local made = h.ctx.DevTools.spawnWonder(player)
+			assert(made.ok, "expected a beast")
+			local beast = assert(h.ctx.Beasts.get(made.value), "expected its record")
+			expect(beast.mutation).toBe(mutation)
+			expect(beast.state).toBe("Sleeping")
+			expect(WorldLayout.biomeAt(beast.position.Z)).toBe("Swamp")
+			expect(beast.position.Y > 0).toBe(true)
+		end
+	end)
+
+	it("calls a star, one at a time, behind prompts of its own", function()
+		local player = ServerHarness.enter(h, USER_ID, SPAWN)
+		expect(h.ctx.DevTools.callStar(player)).toEqual({ ok = true, value = true })
+		expect(h.ctx.DevTools.callStar(player)).toEqual({ ok = false, code = "none" })
+		expect(promptOf(DevToolsConfig.WonderPromptText).KeyboardKeyCode).toBe(
+			DevToolsConfig.WonderPromptKey
+		)
+		expect(promptOf(DevToolsConfig.StarPromptText).KeyboardKeyCode).toBe(
+			DevToolsConfig.StarPromptKey
+		)
 	end)
 end)

@@ -130,6 +130,7 @@ function Queries.sleepingNear<T>(
 			table.insert(found, {
 				id = id,
 				species = species,
+				mutation = Queries.textOf(model, "Mutation"),
 				size = Queries.textOf(model, CreatureView.SizeAttribute),
 				position = body.Position,
 				body = body,

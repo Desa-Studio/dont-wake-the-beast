@@ -2,22 +2,33 @@
 -- Effects: what the client shows of what happens, and changes nothing of the game: the bursts that
 -- celebrate what the player did (Celebrations, over Bursts, Figures and Flash), the tantrum of a
 -- beast that gets away awake (Tantrum), the shake of the camera when something hits the player or
--- they lose a beast (CameraShake) and the beacon over each loose beast (Beacons). Every effect
--- comes from a reserve and goes back to it: nothing is made twice.
+-- they lose a beast (CameraShake) and the beacon over each loose beast (Beacons). A beast with a good
+-- mutation is a show of its own (spec 007, J4): its gleam from near (Gleams), its pillar from anywhere
+-- (Pillars), three seconds of the whole server for a Shadow (Omen), the star that makes one
+-- (FallingStar) and its trail on the way home (Trails). Every effect comes from a reserve and goes back
+-- to it: nothing is made twice.
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
+local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
+local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local Beacons = require(script.Beacons)
 local Bursts = require(script.Bursts)
 local CameraShake = require(script.CameraShake)
 local Celebrations = require(script.Celebrations)
+local FallingStar = require(script.FallingStar)
 local Flash = require(script.Flash)
+local Gleams = require(script.Gleams)
+local Omen = require(script.Omen)
+local Pillars = require(script.Pillars)
 local Tantrum = require(script.Tantrum)
+local Trails = require(script.Trails)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -30,6 +41,7 @@ Effects.name = "Effects"
 local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
+local detail: Creature.Detail = "High"
 
 -- The Humanoid of the local character, or nil while it has none.
 local function ownHumanoid(): Humanoid?
@@ -65,6 +77,41 @@ local function onNotice(notice: TripTypes.Notice)
 	end
 end
 
+-- Whether the camera may shake for something that did not happen to the player: not in `Low` nor for who
+-- asked Roblox for less motion.
+local function mayShake(): boolean
+	return detail == "High" and not GuiService.ReducedMotionEnabled
+end
+
+-- The bolt of a Shadow fell.
+local function onStrike()
+	if mayShake() then
+		CameraShake.start(ownHumanoid(), WonderLooks.Omen.Shake)
+	end
+end
+
+-- A rare beast has just come: a Shadow stops the whole server.
+local function onWonder(view: Wonder.WonderView)
+	if view.kind == "Shadow" then
+		Omen.play(view)
+	end
+end
+
+-- The star `view` fell and changed its beast.
+local function onStarFell(view: Wonder.StarView)
+	local at = Vector3.new(view.x, 1, view.z)
+	Bursts.play("StarFall", CFrame.new(at))
+	if view.kind then
+		Effects.burst(view.kind, CFrame.new(at))
+	end
+	local ownPosition = ctx.deps.ownPosition
+	local here = if ownPosition then ownPosition() else nil
+	local look = WonderLooks.Star
+	if here and (here - at).Magnitude <= look.ShakeStuds and mayShake() then
+		CameraShake.start(ownHumanoid(), look.Shake)
+	end
+end
+
 -- The one loop of the module.
 local function step(seconds: number)
 	debug.profilebegin("Effects")
@@ -74,6 +121,13 @@ local function step(seconds: number)
 	Flash.step(seconds)
 	Celebrations.step(seconds)
 	Beacons.step(seconds, ctx.BeastView)
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	Omen.step(seconds, camera, onStrike)
+	Pillars.step(seconds, camera)
+	FallingStar.step(seconds, camera)
+	Gleams.step(seconds, camera, Effects.burst)
+	Trails.step(seconds)
 	debug.profileend()
 end
 
@@ -92,6 +146,11 @@ function Effects.start()
 		Tantrum.mount(folder)
 		Bursts.mount(folder)
 		Beacons.mount(folder)
+		Omen.mount(folder, ctx.deps.lighting, connections)
+		Pillars.mount(folder, ctx)
+		FallingStar.mount(folder, ctx)
+		Gleams.mount(folder, ctx)
+		Trails.mount(folder, ctx)
 	end
 	if guiRoot then
 		Flash.mount(guiRoot, connections)
@@ -99,6 +158,9 @@ function Effects.start()
 	Celebrations.start(ctx, connections)
 	connections:Connect(ctx.BeastView.Escaped, onEscaped)
 	connections:Connect(ctx.NetClient.Noticed, onNotice)
+	connections:Connect(ctx.Moments.WonderAppeared, onWonder)
+	connections:Connect(ctx.Moments.StarCalled, FallingStar.call)
+	connections:Connect(ctx.Moments.StarFell, onStarFell)
 	local frame = ctx.deps.frame
 	if frame then
 		connections:Connect(frame, step)
@@ -107,10 +169,20 @@ end
 
 -- How many effects show from now on (decision D98). It may come before `start`: each part keeps it
 -- and what it makes later follows it.
-function Effects.setDetail(detail: Creature.Detail)
-	Tantrum.setDetail(detail)
-	Bursts.setDetail(detail)
-	Celebrations.setDetail(detail)
+function Effects.setDetail(wanted: Creature.Detail)
+	detail = wanted
+	for _, part in { Tantrum, Bursts, Celebrations, Omen, Pillars, FallingStar, Gleams, Trails } do
+		part.setDetail(wanted)
+	end
+end
+
+-- Plays the burst of `mutation` at `at`: when somebody gets the beast, a star makes it or it comes home
+-- for the first time. Nothing for a mutation without one.
+function Effects.burst(mutation: string, at: CFrame)
+	local name = `{mutation}Burst`
+	if EffectLooks.Bursts[name] then
+		Bursts.play(name, at)
+	end
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

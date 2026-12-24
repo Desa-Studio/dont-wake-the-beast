@@ -160,6 +160,11 @@ local function track(instance: Instance)
 	for _, name in WATCHED do
 		entry.trove:Connect(instance:GetAttributeChangedSignal(name), onChange)
 	end
+	-- A star falls on it: it is another drawing from then on (spec 007, J4).
+	entry.trove:Connect(instance:GetAttributeChangedSignal("Mutation"), function()
+		dropDrawing(entry)
+		refresh(entry)
+	end)
 	entry.trove:Connect(instance.ChildAdded, onChange)
 	entry.trove:Connect(instance.ChildRemoved, onChange)
 	refresh(entry)

@@ -56,6 +56,7 @@ local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
 local TutorialView = require(Controllers.TutorialView)
 local WildBeastView = require(Controllers.WildBeastView)
+local WonderControls = require(Controllers.WonderControls)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
 local Assets = require(script.Parent.UI.Assets)
@@ -77,6 +78,7 @@ local MODULES: { Lifecycle.Module } = {
 	CollectionControls,
 	SettingsControls,
 	GoalControls,
+	WonderControls,
 	PanelControls,
 	PenView,
 	TreadmillView,
@@ -305,6 +307,7 @@ local expected: ClientContext.ClientContext = {
 	CollectionControls = CollectionControls,
 	SettingsControls = SettingsControls,
 	GoalControls = GoalControls,
+	WonderControls = WonderControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
 	TreadmillView = TreadmillView,

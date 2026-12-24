@@ -60,6 +60,7 @@ local Upgrades = require(Services.Upgrades)
 local Vip = require(Services.Vip)
 local Wallet = require(Services.Wallet)
 local WildBeasts = require(Services.WildBeasts)
+local Wonders = require(Services.Wonders)
 local World = require(Services.World)
 
 -- Broken config stops the boot here, naming each problem, before the profile store or any module
@@ -96,6 +97,7 @@ local MODULES: { Lifecycle.Module } = {
 	Settings,
 	WildBeasts,
 	Legendary,
+	Wonders,
 	Tutorial,
 	Goals,
 	Analytics,
@@ -202,6 +204,7 @@ local expected: Context.ServerContext = {
 	Settings = Settings,
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
+	Wonders = Wonders,
 	Tutorial = Tutorial,
 	Goals = Goals,
 	Analytics = Analytics,

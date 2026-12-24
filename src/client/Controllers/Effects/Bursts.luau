@@ -181,7 +181,11 @@ function Bursts.play(name: string, at: CFrame, color: Color3?, options: Options?
 		emit(burst, color)
 	end
 	if burst.figure then
-		burst.figure.start(burst.spot, { count = extra.count, size = extra.size })
+		burst.figure.start(burst.spot, {
+			count = extra.count,
+			size = extra.size or look.WaveStuds,
+			color = look.WaveColor,
+		})
 	end
 	place(burst)
 end

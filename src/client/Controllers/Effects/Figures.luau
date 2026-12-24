@@ -1,6 +1,6 @@
 --!strict
 -- Figures: what a burst moves besides its particles: the coins that fly to the player, the ring that
--- climbs the character, the column of light of a rebirth and the bubble that wraps a beast. Each
+-- climbs the character, the wave over the ground, the column of light of a rebirth and the bubble that wraps a beast. Each
 -- one is made once, comes into the world when its burst starts and leaves it when it ends. In `Low`
 -- they show without glow.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,8 +9,9 @@ local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 
--- What a figure may need to know of the burst: how many coins, how wide the bubble.
-export type Extra = { read count: number?, read size: number? }
+-- What a figure may need to know of the burst: how many coins, how wide the bubble or how far the wave,
+-- and the color of that.
+export type Extra = { read count: number?, read size: number?, read color: Color3? }
 
 export type Figure = {
 	-- Comes into the world under `spot`, the anchor of its burst.
@@ -58,6 +59,12 @@ local BUBBLE_CLEAR = 0.45
 -- The bubble has its full size after this share of the time, and bursts after that one.
 local BUBBLE_GROWN = 0.3
 local BUBBLE_BURSTS = 0.8
+
+-- How thick the band of a wave is, as a share of how far it runs, and how high over the ground it goes
+-- from the middle of the burst.
+local WAVE_WIDTH = 0.16
+local WAVE_DOWN = -0.6
+local WAVE_STUDS = 12
 
 local function piece(name: string, shape: Enum.PartType, color: Color3): Part
 	local part = Instance.new("Part")
@@ -213,11 +220,47 @@ local function bubble(): Figure
 	}
 end
 
+-- Two hoops that run over the ground, one behind the other, and thin out.
+local function wave(): Figure
+	local hoops = { hoop(), hoop() }
+	local studs = WAVE_STUDS
+	return {
+		start = function(spot: BasePart, extra: Extra)
+			studs = extra.size or WAVE_STUDS
+			for _, one in hoops do
+				one.Color3 = extra.color or RING_COLOR
+				one.Adornee = spot
+				one.Parent = spot
+			end
+		end,
+		step = function(done: number)
+			for index, one in hoops do
+				local late = (index - 1) * RING_DELAY
+				local way = math.clamp((done - late) / (1 - RING_DELAY), 0, 1)
+				local radius = math.max(studs * (1 - (1 - way) ^ 3) / index, 0.1)
+				one.Visible = done >= late and way < 1
+				one.Radius = radius
+				one.InnerRadius = math.max(radius - studs * WAVE_WIDTH * (1 - way), 0)
+				one.CFrame = CFrame.new(0, WAVE_DOWN, 0) * CFrame.Angles(math.pi / 2, 0, 0)
+				one.Transparency = 0.15 + 0.85 * way * way
+			end
+		end,
+		stop = function()
+			for _, one in hoops do
+				one.Visible = false
+				one.Parent = nil
+			end
+		end,
+		setDetail = function() end,
+	}
+end
+
 local BUILDERS: { [EffectLooks.FigureName]: () -> Figure } = {
 	Coins = coins,
 	Ring = ring,
 	Column = column,
 	Bubble = bubble,
+	Wave = wave,
 }
 table.freeze(BUILDERS)
 
