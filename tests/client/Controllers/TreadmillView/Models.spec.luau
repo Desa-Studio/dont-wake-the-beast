@@ -149,6 +149,27 @@ describe("TreadmillView meshes", function()
 		local view = assert(TreadmillScene.drawn(harness, 1), "expected the drawing")
 		expect(view:FindFirstChild("Rail")).toBeNil()
 	end)
+end)
+
+describe("TreadmillView missing meshes", function()
+	it(
+		"keeps the blocks while one of its pictures is not there: without it the beast is grey",
+		function()
+			local asked: { string } = {}
+			harness.preload = function(ids: { string }): boolean
+				asked = ids
+				return false
+			end
+			ClientHarness.boot(harness)
+			TreadmillScene.plot(harness, 1, NEAR, nil, LEVEL)
+
+			ClientHarness.check(harness)
+			ClientHarness.check(harness)
+
+			expect(TreadmillScene.part(harness, 1, "Rail")).never.toBeNil()
+			expect(asked).toEqual({ FakeTreadmill.Belt.TextureId })
+		end
+	)
 
 	it("keeps the blocks, with their belt, while a mesh fails", function()
 		harness.createMeshPart = function(meshId: string): BasePart

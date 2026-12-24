@@ -25,8 +25,8 @@ type Number = {
 
 local FOLDER_NAME = "SpeedNumbers"
 local ICON = "Speed"
-local SIZE = Vector2.new(170, 44)
-local ICON_SIZE = 38
+local SIZE = Vector2.new(134, 44)
+local ICON_SIZE = 34
 local TEXT_SIZE = 32
 local STROKE = 3
 -- The share of its time a number takes to pop in, and the share after which it shrinks away.
@@ -49,7 +49,7 @@ local function build(parent: Folder): Number
 	local gui: BillboardGui = trove:Add(Instance.new("BillboardGui"))
 	gui.Name = "SpeedNumber"
 	gui.LightInfluence = 0
-	gui.AlwaysOnTop = true
+	-- Not AlwaysOnTop: the engine drew none of those (seen in Studio on 2026-12-24).
 	gui.Size = UDim2.fromOffset(SIZE.X, SIZE.Y)
 	gui.Enabled = false
 	local body = Layers.frame("Body", gui)
@@ -68,6 +68,7 @@ local function build(parent: Folder): Number
 		stroke = STROKE,
 		tint = Theme.Colors.StrokeDark,
 		extruded = true,
+		align = Enum.TextXAlignment.Left,
 	})
 	text.box.Position = UDim2.fromOffset(ICON_SIZE, 0)
 	text.box.Size = UDim2.new(1, -ICON_SIZE, 1, 0)

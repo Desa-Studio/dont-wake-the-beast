@@ -70,6 +70,8 @@ export type Harness = {
 	mapPieces: { [string]: MapPiece.MapPiece }?,
 	-- The models of the treadmills, by level: none unless a spec sets them before `boot`.
 	treadmillModels: { [number]: TreadmillModel.TreadmillModel }?,
+	-- Whether the pictures asked for before they show came: they do at once unless a spec says otherwise.
+	preload: ((ids: { string }) -> boolean)?,
 	-- The light AmbienceView changes; without it, it does nothing.
 	lighting: Lighting?,
 	-- The Robux price of a product or a pass, as Roblox answers it: none until a spec sets it.
@@ -219,6 +221,13 @@ local function playersOf(harness: Harness): () -> { [number]: Instance }
 	end
 end
 
+-- The tag a player shows in the chat, from the table of `harness`.
+local function tagsOf(harness: Harness): (userId: number) -> string?
+	return function(userId: number): string?
+		return harness.chatTags[userId]
+	end
+end
+
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
@@ -260,10 +269,9 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		treadmillModels = harness.treadmillModels,
 		lighting = harness.lighting,
 		createMeshPart = harness.createMeshPart or plainPart,
+		preload = harness.preload,
 		priceOf = pricesOf(harness),
-		chatTagOf = function(userId: number): string?
-			return harness.chatTags[userId]
-		end,
+		chatTagOf = tagsOf(harness),
 		setChatPrefix = function(prefixOf: (userId: number, prefix: string) -> string?)
 			harness.chatPrefix = prefixOf
 		end,
