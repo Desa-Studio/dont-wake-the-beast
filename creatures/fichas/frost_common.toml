@@ -51,13 +51,7 @@ joint = 0.52
 name = "Tail"
 parent = "Body"
 pivot = [0.0, 0.87, 1.5]
-joint = 0.62
-
-[[bone]]
-name = "Tail2"
-parent = "Tail"
-pivot = [0.0, 0.5, 2.5]
-joint = 0.26
+joint = 0.74
 
 [[bone]]
 name = "Saw"
@@ -207,7 +201,7 @@ shape = "capsule"
 a = [-0.2, 2.12, -3.42]
 b = [-0.22, 1.66, -3.5]
 radii = [0.1, 0.1, 0.1]
-tip = 0.035
+tip = 0.055
 material = "fang"
 mirror = true
 
@@ -219,7 +213,7 @@ shape = "capsule"
 a = [-0.3, 2.1, -3.08]
 b = [-0.34, 1.8, -3.12]
 radii = [0.085, 0.085, 0.085]
-tip = 0.035
+tip = 0.055
 material = "fang"
 mirror = true
 
@@ -231,7 +225,7 @@ shape = "capsule"
 a = [-0.13, 1.9, -3.32]
 b = [-0.15, 2.2, -3.52]
 radii = [0.075, 0.075, 0.075]
-tip = 0.03
+tip = 0.05
 material = "fang"
 mirror = true
 
@@ -278,7 +272,7 @@ shape = "capsule"
 a = [-1.69, 0.14, -0.55]
 b = [-1.92, 0.07, -0.43]
 radii = [0.1, 0.1, 0.1]
-tip = 0.035
+tip = 0.055
 material = "dark"
 mirror = true
 
@@ -303,7 +297,7 @@ shape = "capsule"
 a = [-1.69, 0.14, -0.2]
 b = [-1.86, 0.07, -0.02]
 radii = [0.1, 0.1, 0.1]
-tip = 0.035
+tip = 0.055
 material = "dark"
 mirror = true
 
@@ -328,13 +322,13 @@ shape = "capsule"
 a = [-1.52, 0.14, 0.12]
 b = [-1.63, 0.07, 0.36]
 radii = [0.1, 0.1, 0.1]
-tip = 0.035
+tip = 0.055
 material = "dark"
 mirror = true
 
 [[volume]]
 name = "fluke_a"
-bone = "Tail2"
+bone = "Tail"
 asleep = "Fluke"
 shape = "capsule"
 a = [-0.18, 0.5, 2.5]
@@ -347,7 +341,7 @@ mirror = true
 
 [[volume]]
 name = "fluke_b"
-bone = "Tail2"
+bone = "Tail"
 asleep = "Fluke"
 shape = "capsule"
 a = [-0.18, 0.5, 2.5]
@@ -360,7 +354,7 @@ mirror = true
 
 [[volume]]
 name = "fluke_c"
-bone = "Tail2"
+bone = "Tail"
 asleep = "Fluke"
 shape = "capsule"
 a = [-0.18, 0.5, 2.5]
@@ -488,7 +482,7 @@ shape = "capsule"
 a = [0.0, 2.031, -1.05]
 b = [0.07, 2.746, -0.63]
 radii = [0.2, 0.2, 0.2]
-tip = 0.035
+tip = 0.055
 material = "ice"
 
 [[volume]]
@@ -499,7 +493,7 @@ shape = "capsule"
 a = [0.0, 2.026, -0.62]
 b = [-0.07, 3.038, 0.01]
 radii = [0.26, 0.26, 0.26]
-tip = 0.035
+tip = 0.055
 material = "ice"
 
 [[volume]]
@@ -510,7 +504,7 @@ shape = "capsule"
 a = [0.0, 1.881, -0.12]
 b = [0.07, 2.851, 0.48]
 radii = [0.26, 0.26, 0.26]
-tip = 0.035
+tip = 0.055
 material = "ice"
 
 [[volume]]
@@ -521,7 +515,7 @@ shape = "capsule"
 a = [0.0, 1.761, 0.36]
 b = [-0.07, 2.561, 0.84]
 radii = [0.23, 0.23, 0.23]
-tip = 0.035
+tip = 0.055
 material = "ice"
 
 [[volume]]
@@ -532,7 +526,7 @@ shape = "capsule"
 a = [0.0, 1.651, 0.8]
 b = [0.07, 2.281, 1.16]
 radii = [0.19, 0.19, 0.19]
-tip = 0.035
+tip = 0.055
 material = "ice"
 
 [[volume]]
@@ -543,24 +537,23 @@ shape = "capsule"
 a = [0.0, 1.566, 1.15]
 b = [-0.07, 2.043, 1.402]
 radii = [0.15, 0.15, 0.15]
-tip = 0.035
+tip = 0.055
 material = "ice"
 
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 [sleep_pose.Body]
 rz = 30.0
-ty = -0.05
+ty = -0.25
 
 [sleep_pose.Head]
 rx = -40.0
 ry = 8.0
-ty = -0.3
+tx = -0.07
+ty = -0.55
+tz = 0.32
 
 [sleep_pose.Tail]
 ry = -10.0
-
-[sleep_pose.Tail2]
-ry = -8.0
 
 # Where the snore bubble grows: at the nose.
 [points.snout]
@@ -611,7 +604,7 @@ mirror = true
 
 [asleep.pose.Chest]
 rz = 40.0
-ty = -0.08
+ty = -0.16
 sy = 0.97
 
 [asleep.pose.Belly]

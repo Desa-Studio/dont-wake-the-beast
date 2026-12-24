@@ -2,7 +2,7 @@
 # lower at the hips, with forelegs made to hold prey down, a short broad head, two sabres of ivory
 # and the long, thick tail of a snow leopard. The aurora rises from its spine, from the nape to
 # the root of the tail, like a curtain of light, and is what glows.
-# Bestiary line proposed in batch 1, to be approved: quadruped, 11.4 tall x 16.4 long, a third of it tail. It was a
+# Bestiary line proposed in batch 1, to be approved: quadruped, 11.5 tall x 16.4 long, a third of it tail. It was a
 # golden stag with the tail of a dragon, too near to the Slumberstag. It sleeps as a snow leopard
 # does: lying in a half moon, its head on its paws and its tail brought round to its nose.
 id = "frost_legendary"
@@ -10,7 +10,7 @@ name = "Aurora Slumberer"
 plan = "quadruped"
 # The ceiling of a Legendary (D109).
 triangles = 6000
-size = [6.0, 11.4, 16.4]
+size = [6.0, 11.5, 16.4]
 body = [4.4, 7.6, 11.0]
 sleep = "head_on_paws"
 
@@ -625,26 +625,6 @@ tip = 0.08
 material = "stripe"
 blend = 0.05
 
-[[volume]]
-name = "tail_ring"
-bone = "Tail"
-asleep = "TailC"
-shape = "ellipsoid"
-a = [0.0, 4.3, 7.4]
-radii = [0.9, 0.9, 0.2]
-material = "stripe"
-paint = true
-
-[[volume]]
-name = "tail_ring_b"
-bone = "Tail"
-asleep = "TailB"
-shape = "ellipsoid"
-a = [0.0, 4.55, 6.3]
-radii = [0.9, 0.9, 0.2]
-material = "stripe"
-paint = true
-
 # --- the coat: pale underneath, and dark stripes that run down from the back and end in a point ---
 
 [[volume]]
@@ -670,53 +650,53 @@ paint = true
 [[volume]]
 name = "stripe_a1"
 bone = "Body"
-asleep = "Chest"
+asleep = "Shoulder"
 shape = "capsule"
-a = [-0.956, 7.25, -2.9]
-b = [-1.727, 6.525, -2.6]
-radii = [0.13, 0.13, 0.13]
-tip = 0.23
+a = [-0.863, 7.138, -2.3]
+b = [-1.726, 6.51, -1.97]
+radii = [0.2, 0.2, 0.2]
+tip = 0.32
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
 name = "stripe_a2"
 bone = "Body"
-asleep = "Chest"
+asleep = "Shoulder"
 shape = "capsule"
-a = [-1.727, 6.525, -2.6]
-b = [-2.331, 5.611, -2.25]
-radii = [0.23, 0.23, 0.23]
-tip = 0.05
+a = [-1.726, 6.51, -1.97]
+b = [-2.23, 5.278, -1.52]
+radii = [0.32, 0.32, 0.32]
+tip = 0.08
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
 name = "stripe_b1"
 bone = "Body"
-asleep = "Shoulder"
+asleep = "Belly"
 shape = "capsule"
-a = [-0.911, 7.154, -1.9]
-b = [-1.817, 6.314, -1.6]
-radii = [0.13, 0.13, 0.13]
-tip = 0.23
+a = [-0.682, 6.731, -0.6]
+b = [-1.124, 6.11, -0.27]
+radii = [0.2, 0.2, 0.2]
+tip = 0.32
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
 name = "stripe_b2"
 bone = "Body"
-asleep = "Shoulder"
+asleep = "Belly"
 shape = "capsule"
-a = [-1.817, 6.314, -1.6]
-b = [-2.075, 5.128, -1.25]
-radii = [0.23, 0.23, 0.23]
-tip = 0.05
+a = [-1.124, 6.11, -0.27]
+b = [-1.438, 5.351, 0.18]
+radii = [0.32, 0.32, 0.32]
+tip = 0.08
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
@@ -724,12 +704,12 @@ name = "stripe_c1"
 bone = "Body"
 asleep = "Belly"
 shape = "capsule"
-a = [-0.682, 6.889, -0.7]
-b = [-1.28, 5.984, -0.37]
-radii = [0.13, 0.13, 0.13]
-tip = 0.23
+a = [-0.57, 6.48, 0.75]
+b = [-0.97, 6.037, 1.052]
+radii = [0.2, 0.2, 0.2]
+tip = 0.32
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
@@ -737,116 +717,64 @@ name = "stripe_c2"
 bone = "Body"
 asleep = "Belly"
 shape = "capsule"
-a = [-1.28, 5.984, -0.37]
-b = [-1.435, 5.074, 0.015]
-radii = [0.23, 0.23, 0.23]
-tip = 0.05
+a = [-0.97, 6.037, 1.052]
+b = [-1.276, 5.425, 1.465]
+radii = [0.32, 0.32, 0.32]
+tip = 0.08
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
 name = "stripe_d1"
 bone = "Body"
-asleep = "Belly"
+asleep = "Hips"
 shape = "capsule"
-a = [-0.553, 6.569, 0.35]
-b = [-1.141, 5.969, 0.68]
-radii = [0.13, 0.13, 0.13]
-tip = 0.23
+a = [-0.505, 6.334, 2.0]
+b = [-1.057, 6.142, 2.22]
+radii = [0.2, 0.2, 0.2]
+tip = 0.32
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
 name = "stripe_d2"
 bone = "Body"
-asleep = "Belly"
+asleep = "Hips"
 shape = "capsule"
-a = [-1.141, 5.969, 0.68]
-b = [-1.321, 5.2, 1.065]
-radii = [0.23, 0.23, 0.23]
-tip = 0.05
+a = [-1.057, 6.142, 2.22]
+b = [-1.732, 5.568, 2.52]
+radii = [0.32, 0.32, 0.32]
+tip = 0.08
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
 name = "stripe_e1"
 bone = "Body"
-asleep = "Belly"
+asleep = "Haunch"
 shape = "capsule"
-a = [-0.504, 6.448, 1.35]
-b = [-1.003, 5.956, 1.65]
-radii = [0.13, 0.13, 0.13]
-tip = 0.23
+a = [-0.621, 6.473, 3.15]
+b = [-1.204, 6.137, 3.205]
+radii = [0.2, 0.2, 0.2]
+tip = 0.32
 material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 [[volume]]
 name = "stripe_e2"
 bone = "Body"
-asleep = "Belly"
-shape = "capsule"
-a = [-1.003, 5.956, 1.65]
-b = [-1.642, 5.373, 2.0]
-radii = [0.23, 0.23, 0.23]
-tip = 0.05
-material = "stripe"
-blend = 0.03
-mirror = true
-
-[[volume]]
-name = "stripe_f1"
-bone = "Body"
-asleep = "Hips"
-shape = "capsule"
-a = [-0.51, 6.462, 2.3]
-b = [-1.307, 6.167, 2.51]
-radii = [0.13, 0.13, 0.13]
-tip = 0.23
-material = "stripe"
-blend = 0.03
-mirror = true
-
-[[volume]]
-name = "stripe_f2"
-bone = "Body"
-asleep = "Hips"
-shape = "capsule"
-a = [-1.307, 6.167, 2.51]
-b = [-1.834, 5.36, 2.755]
-radii = [0.23, 0.23, 0.23]
-tip = 0.05
-material = "stripe"
-blend = 0.03
-mirror = true
-
-[[volume]]
-name = "stripe_g1"
-bone = "Body"
 asleep = "Haunch"
 shape = "capsule"
-a = [-0.605, 6.497, 3.2]
-b = [-1.335, 6.084, 3.26]
-radii = [0.13, 0.13, 0.13]
-tip = 0.23
+a = [-1.204, 6.137, 3.205]
+b = [-1.742, 5.383, 3.28]
+radii = [0.32, 0.32, 0.32]
+tip = 0.08
 material = "stripe"
-blend = 0.03
-mirror = true
-
-[[volume]]
-name = "stripe_g2"
-bone = "Body"
-asleep = "Haunch"
-shape = "capsule"
-a = [-1.335, 6.084, 3.26]
-b = [-1.82, 5.264, 3.33]
-radii = [0.23, 0.23, 0.23]
-tip = 0.05
-material = "stripe"
-blend = 0.03
+blend = 0.02
 mirror = true
 
 # --- the aurora: a curtain that stands on the spine and waves; green at its foot, then blue, then
@@ -883,7 +811,7 @@ shape = "capsule"
 a = [-0.173, 9.119, -1.972]
 b = [-0.364, 9.705, -1.33]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -918,7 +846,7 @@ shape = "capsule"
 a = [-0.346, 9.775, -0.973]
 b = [-0.495, 10.681, 0.019]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -953,7 +881,7 @@ shape = "capsule"
 a = [-0.392, 9.704, -0.53]
 b = [-0.444, 10.577, 0.426]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -988,14 +916,14 @@ shape = "capsule"
 a = [-0.294, 10.051, 0.204]
 b = [-0.229, 11.077, 1.328]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
 [[volume]]
 name = "light_e1"
 bone = "Aurora"
-asleep = "SailC"
+asleep = "SailM"
 shape = "capsule"
 a = [-0.115, 7.261, -0.929]
 b = [-0.165, 8.803, -0.282]
@@ -1006,7 +934,7 @@ blend = 0.12
 [[volume]]
 name = "light_e2"
 bone = "Aurora"
-asleep = "SailC"
+asleep = "SailM"
 shape = "capsule"
 a = [-0.165, 8.803, -0.282]
 b = [-0.088, 10.182, 0.87]
@@ -1018,19 +946,19 @@ blend = 0.12
 [[volume]]
 name = "light_e3"
 bone = "Aurora"
-asleep = "SailC"
+asleep = "SailM"
 shape = "capsule"
 a = [-0.088, 10.182, 0.87]
 b = [0.069, 11.317, 2.114]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
 [[volume]]
 name = "light_f1"
 bone = "Aurora"
-asleep = "SailB"
+asleep = "SailM"
 shape = "capsule"
 a = [-0.065, 6.916, -0.436]
 b = [-0.014, 8.25, 0.124]
@@ -1041,7 +969,7 @@ blend = 0.12
 [[volume]]
 name = "light_f2"
 bone = "Aurora"
-asleep = "SailB"
+asleep = "SailM"
 shape = "capsule"
 a = [-0.014, 8.25, 0.124]
 b = [0.151, 9.443, 1.12]
@@ -1053,12 +981,12 @@ blend = 0.12
 [[volume]]
 name = "light_f3"
 bone = "Aurora"
-asleep = "SailB"
+asleep = "SailM"
 shape = "capsule"
 a = [0.151, 9.443, 1.12]
 b = [0.343, 10.425, 2.196]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -1093,7 +1021,7 @@ shape = "capsule"
 a = [0.334, 9.359, 1.703]
 b = [0.49, 10.398, 2.842]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -1128,7 +1056,7 @@ shape = "capsule"
 a = [0.394, 9.358, 2.236]
 b = [0.457, 10.423, 3.401]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -1163,14 +1091,14 @@ shape = "capsule"
 a = [0.31, 8.727, 2.377]
 b = [0.256, 9.569, 3.299]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
 [[volume]]
 name = "light_j1"
 bone = "Aurora"
-asleep = "SailB"
+asleep = "SailW"
 shape = "capsule"
 a = [0.117, 6.496, 1.536]
 b = [0.178, 7.641, 2.016]
@@ -1181,7 +1109,7 @@ blend = 0.12
 [[volume]]
 name = "light_j2"
 bone = "Aurora"
-asleep = "SailB"
+asleep = "SailW"
 shape = "capsule"
 a = [0.178, 7.641, 2.016]
 b = [0.111, 8.666, 2.872]
@@ -1193,19 +1121,19 @@ blend = 0.12
 [[volume]]
 name = "light_j3"
 bone = "Aurora"
-asleep = "SailB"
+asleep = "SailW"
 shape = "capsule"
 a = [0.111, 8.666, 2.872]
 b = [-0.039, 9.51, 3.797]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
 [[volume]]
 name = "light_k1"
 bone = "Aurora"
-asleep = "SailH"
+asleep = "SailW"
 shape = "capsule"
 a = [0.071, 6.436, 2.029]
 b = [0.03, 7.549, 2.496]
@@ -1216,7 +1144,7 @@ blend = 0.12
 [[volume]]
 name = "light_k2"
 bone = "Aurora"
-asleep = "SailH"
+asleep = "SailW"
 shape = "capsule"
 a = [0.03, 7.549, 2.496]
 b = [-0.128, 8.545, 3.327]
@@ -1228,12 +1156,12 @@ blend = 0.12
 [[volume]]
 name = "light_k3"
 bone = "Aurora"
-asleep = "SailH"
+asleep = "SailW"
 shape = "capsule"
 a = [-0.128, 8.545, 3.327]
 b = [-0.32, 9.365, 4.225]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -1268,7 +1196,7 @@ shape = "capsule"
 a = [-0.32, 8.06, 3.411]
 b = [-0.483, 8.622, 4.026]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -1303,7 +1231,7 @@ shape = "capsule"
 a = [-0.395, 8.041, 3.867]
 b = [-0.469, 8.58, 4.457]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -1338,7 +1266,7 @@ shape = "capsule"
 a = [-0.324, 7.823, 4.291]
 b = [-0.282, 8.318, 4.832]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
@@ -1373,20 +1301,22 @@ shape = "capsule"
 a = [-0.134, 6.845, 4.36]
 b = [0.008, 7.072, 4.608]
 radii = [0.25, 0.25, 0.25]
-tip = 0.05
+tip = 0.11
 material = "violet"
 blend = 0.12
 
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 [sleep_pose.Body]
 ty = -3.35
-rz = 6.0
+ry = 18.0
+rz = -6.0
 
 [sleep_pose.Head]
 rx = -10.0
-ry = 35.0
-ty = -2.0
-tx = -0.4
+ry = 40.0
+ty = -1.65
+tx = -1.3
+tz = 0.6
 
 [sleep_pose.LegFL]
 rx = 74.0
@@ -1538,6 +1468,16 @@ name = "SailH"
 parent = "Hips"
 pivot = [0.0, 6.7, 2.6]
 
+[[asleep.joint]]
+name = "SailM"
+parent = "Belly"
+pivot = [0.0, 5.2, -1.1]
+
+[[asleep.joint]]
+name = "SailW"
+parent = "Belly"
+pivot = [0.0, 5.2, 1.8]
+
 # The spine bends to its left, bit by bit, from the hips to the nose.
 [asleep.pose.Belly]
 ty = -3.35
@@ -1550,6 +1490,14 @@ rz = -4.0
 [asleep.pose.Hips]
 ry = -24.0
 rz = -6.0
+
+[asleep.pose.SailM]
+ry = 12.0
+rz = -2.0
+
+[asleep.pose.SailW]
+ry = -12.0
+rz = -3.0
 
 [asleep.pose.Neck]
 turns = [["x", -50.0], ["y", 34.0]]
