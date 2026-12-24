@@ -170,14 +170,13 @@ local function shoot(session: any, name: string): string
 				+ 2
 		)
 	end
-	clear(session, shot.from)
-	local from = shot.from
 	-- The plot the player got: not the same in every server.
 	local plot = WorldLayout.plot(World.plotOf(session))
-	Workspace:SetAttribute(
-		"FilmHome",
-		Vector3.new(plot.delivery.center.x, 0, plot.delivery.center.z)
-	)
+	local home = Vector3.new(plot.delivery.center.x, 0, plot.delivery.center.z)
+	Workspace:SetAttribute("FilmHome", home)
+	local origin = if shot.atHome then home else Vector3.zero
+	local from = origin + shot.from
+	clear(session, from)
 	if shot.pen then
 		from = Vector3.new(plot.spawn.x - 6, from.Y, plot.spawn.z)
 		Workspace:SetAttribute("FilmBeast", Vector3.new(plot.pen.x, 0, plot.pen.z))
@@ -201,15 +200,15 @@ local function shoot(session: any, name: string): string
 	end
 	local first: string? = nil
 	for index, beast in shot.beasts or {} do
-		local id = Beasts.spawn(beast.species, beast.at)
-		Beasts.moveTo(id, beast.at, beast.facing)
+		local id = Beasts.spawn(beast.species, origin + beast.at)
+		Beasts.moveTo(id, origin + beast.at, beast.facing)
 		first = first or id
 		if shot.carries and (index == 1 or shot.cart) and not Capture.bring(session, id) then
 			warn(`Film: {name} could not load {beast.species}`)
 		end
 	end
 	if first then
-		Workspace:SetAttribute("FilmBeast", (shot.beasts :: any)[1].at)
+		Workspace:SetAttribute("FilmBeast", origin + (shot.beasts :: any)[1].at)
 	end
 	Workspace:SetAttribute("FilmBeastId", first)
 	local early = shot.early or 0

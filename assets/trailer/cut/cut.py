@@ -74,6 +74,15 @@ def cover(found: dict, screen: tuple[int, int]) -> list[float]:
     return [(screen[0] - across) / 2, (screen[1] - down) / 2, across, down]
 
 
+def light(video: Path, screen: tuple[int, int], seconds: float) -> Path:
+    """A copy a phone receives: 720 lines, or columns when upright, and less than 20 MB."""
+    copy = video.with_name(f"{video.stem}-720p.mp4")
+    size = [str(side * 2 // 3) for side in screen]
+    bitrate = min(8_000_000, int(17e6 * 8 / seconds))
+    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HERE / "small.ps1"), str(video), str(copy), *size, str(bitrate)], check=True)
+    return copy
+
+
 def main(name: str, last_shot: str | None = None) -> None:
     takes = json.loads((WORK / "takes.json").read_text())
     screen = (1920, 1080) if name == "trailer" else (1080, 1920)
@@ -103,7 +112,9 @@ def main(name: str, last_shot: str | None = None) -> None:
     job = folder / "job.json"
     job.write_text(json.dumps({"width": screen[0], "height": screen[1], "fps": FPS, "bitrate": 24_000_000, "out": str(out), "clips": clips, "overlays": overlays}))
     subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HERE / "cut.ps1"), str(job)], check=True)
-    print(out, sum(c["frames"] for c in clips) / FPS, "s")
+    seconds = sum(c["frames"] for c in clips) / FPS
+    copy = light(out, screen, seconds)
+    print(out, seconds, "s;", copy.name, round(copy.stat().st_size / 1e6, 1), "MB")
 
 
 main(*sys.argv[1:3])

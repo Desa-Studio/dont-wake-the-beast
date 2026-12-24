@@ -45,6 +45,23 @@ A 132 golpes por minuto, 66 golpes son 30,0 segundos. Todos los cortes caen en u
 
 En los clips, los textos van entre el 12 % y el 25 % de la altura: la aplicación tapa la parte de abajo y la franja derecha con sus botones.
 
+El clip 1 se rueda en dos tomas, y salta de los baches a la parcela: de una sola vez son 270 studs y no cabe en 15 segundos.
+
+## Orden de rodaje
+
+Todo lo que falta cabe en una ventana de Studio de 20 minutos: cinco grabaciones, ninguna de más de 25 segundos (Studio corta a los 30). Antes de cada
+una, `Film:Invoke("wait 30")`, para que no la pille la noche.
+
+| | Pantalla | `Film:Invoke` | Dura, más o menos | Qué mirar antes de seguir |
+|---|---|---|---|---|
+| 1 | 1920 × 1080 | `A7,A10` | 21 s | La bestia sale corriendo hacia el segundo 0,9; la carreta lleva tres |
+| 2 | 1920 × 1080 | `A9a,A9b,A9c,A9d` | 18 s | Que cada bioma esté cargado entero en el primer fotograma |
+| 3 | 1080 × 1920 | `clip1a,clip1b` | 22 s | La barra: entre 6 y 22 al acabar los baches, y por encima de 0 al llegar |
+| 4 | 1080 × 1920 | `clip2` | 17 s | Cada bestia en el centro con su rótulo; al final, el Toro entero |
+| 5 | 1080 × 1920 | `clip3a,clip3b` | 18 s | La primera la levanta; la segunda le salta la alarma a la bestia |
+
+A11 se rueda aparte, cuando el Gigante tenga arreglados los párpados. La calidad de Studio va en 10 (V2-D07).
+
 ## Lo que pide Roblox
 
 Leído el 2026-12-24 en su página de miniaturas \[[A]\]:

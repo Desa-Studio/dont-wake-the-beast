@@ -15,6 +15,8 @@ export type Shot = {
 	-- Where the player stands when it begins, and which way they look.
 	from: Vector3,
 	facing: Vector3,
+	-- `from` and `beasts` are counted from the delivery zone of their plot.
+	atHome: boolean?,
 	-- Where they walk to, each from its second on; nothing, and they stay. With `home`, counted from the delivery zone of
 	-- their plot, which is not the same in every server.
 	walk: { { at: number, to: Vector3, home: boolean? } }?,
@@ -184,10 +186,9 @@ Shots.A7 = {
 	drops = { { at = 0.9 - TripConfig.EscapeWindowSeconds, loss = 50 } },
 	camera = function(t: number, world: World): (CFrame, number)
 		local r = V(6, 3, -140)
-		return look(
-			r + V(4, 0.2, 13),
-			r + V(1, 1.4, 0):Lerp(world.beast - r + V(0, 2, 0), 0.5 * ease(t, 1.2, 2.6))
-		),
+		-- It runs past the lens, by the left or by the right: the look goes after it a little, and comes back to who is left alone.
+		local after = 0.35 * (ease(t, 0.9, 1.6) - ease(t, 1.8, 2.5))
+		return look(r + V(0, 0.8, 13), r + V(0, 1.4, 0):Lerp(world.beast - r + V(0, 2, 0), after)),
 			62
 	end,
 }
@@ -220,24 +221,26 @@ Shots.A8 = {
 	end,
 }
 
--- One of the far biomes, going in.
-local function biome(from: Vector3, to: Vector3): Shot
+-- One of the far biomes, going in: from where its look was approved (mapgen/scenes), with the lens it had there. `walker` is where
+-- the player goes in, to tell how big it all is; without it they are out of sight, near enough for the map to be there.
+local function biome(from: Vector3, to: Vector3, view: number, walker: { Vector3 }?): Shot
 	return {
 		seconds = 1.6,
-		-- The player is out of sight, near enough for the map to be there.
-		from = V(from.X, 4, from.Z + 14),
+		from = if walker then walker[1] else V(from.X, 4, from.Z + 14),
 		facing = V(0, 0, -1),
+		walk = if walker then { { at = -0.6, to = walker[2] } } else nil,
+		pace = 12,
 		camera = function(t: number): (CFrame, number)
-			local step = (to - from).Unit * 16
-			return glide(t, -0.6, 2.2, look(from, to), look(from + step, to + step)), 54
+			local step = (to - from).Unit * 14
+			return glide(t, -0.6, 2.2, look(from, to), look(from + step, to + step)), view
 		end,
 	}
 end
--- Where the camera was when the look of each biome was approved (mapgen/scenes).
-Shots.A9a = biome(V(2, 18, -470), V(6, 11, -650))
-Shots.A9b = biome(V(30, 46, -1156), V(-160, 26, -1197))
-Shots.A9c = biome(V(4, 20, -1290), V(-9, 13, -1460))
-Shots.A9d = biome(V(4, 20, -1690), V(-1, 21, -1860))
+-- The skull of the snake, the dragon, the jaw of the whale and the wings before the volcano.
+Shots.A9a = biome(V(-2, 9, -634), V(18, 20, -718), 46, { V(9, 4, -673), V(17, 4, -704) })
+Shots.A9b = biome(V(30, 50, -1156), V(-160, 26, -1197), 44)
+Shots.A9c = biome(V(-14, 12, -1318), V(14, 19, -1418), 51, { V(-11, 4, -1356), V(-16, 4, -1390) })
+Shots.A9d = biome(V(-18, 11, -1726), V(-14, 34, -1810), 54, { V(-18, 4, -1794), V(-16, 4, -1820) })
 
 -- The cart with several asleep, from side to side.
 Shots.A10 = {
@@ -280,71 +283,91 @@ Shots.A11 = {
 
 -- The clips, upright: each in one go, so that the only cuts are those of the edit.
 
--- Home with the bar going down, over every pothole of the way.
-Shots.clip1 = {
-	seconds = 15.6,
-	from = V(-40, 4, -196),
+-- Home with the bar going down, over every pothole of the way: they lie from z -132 to -68.
+local function beside(world: World): (CFrame, number)
+	-- From the sunny side, a little ahead.
+	return look(world.root + V(5, 1.3, 7), world.root + V(0, 1.5, 0)), 64
+end
+Shots.clip1a = {
+	seconds = 8.4,
+	from = V(-50, 4, -196),
 	facing = V(0, 0, 1),
-	walk = {
-		{ at = 0.9, to = V(-52, 4, -62) },
-		{ at = 8.4, to = V(0, 4, -2), home = true },
-	},
+	walk = { { at = -0.6, to = V(-50, 4, -20) } },
 	pace = 19,
-	beasts = { { species = "meadow_epic", at = V(-40, 0, -200) } },
-	carries = 100,
+	beasts = { { species = "meadow_epic", at = V(-50, 0, -201) } },
+	carries = 78,
 	hud = { "SleepBar" },
 	camera = function(_: number, world: World): (CFrame, number)
-		local r = world.root
-		return look(r + V(2.6, 1.4, 9), r + V(0, 1.7, 0)), 64
+		return beside(world)
 	end,
 }
 
--- Along four sleepers, each bigger, up to what looked like a hill.
-Shots.clip2 = {
-	seconds = 14.6,
-	from = V(22, 4, -284),
-	facing = V(-1, 0, 0),
-	walk = { { at = 0, to = V(-78, 4, -284) } },
-	pace = 7,
-	beasts = {
-		{ species = "meadow_common", at = V(15, 0, -290), facing = V(0.4, 0, 1) },
-		{ species = "meadow_uncommon", at = V(1, 0, -290), facing = V(0.4, 0, 1) },
-		{ species = "meadow_rare", at = V(-13, 0, -291), facing = V(0.4, 0, 1) },
-		{ species = "meadow_epic", at = V(-28, 0, -292), facing = V(0.4, 0, 1) },
-	},
-	camera = function(t: number): (CFrame, number)
-		local x = 15 - 7 * math.min(t, 8)
-		local along = look(V(x, 3.4, -271), V(x, 2.6, -290))
-		local up = look(V(-40, 3, -276), V(-104, 25, -291))
-		return along:Lerp(up, ease(t, 7.6, 10)), 62 + 10 * ease(t, 7.6, 10)
+-- Their plot, with almost nothing left. By the right of the treadmill, which stands in the middle.
+Shots.clip1b = {
+	seconds = 7.4,
+	from = V(8, 4, -58),
+	atHome = true,
+	facing = V(0, 0, 1),
+	walk = { { at = -0.6, to = V(8, 4, 1), home = true } },
+	pace = 19,
+	beasts = { { species = "meadow_epic", at = V(8, 0, -63) } },
+	carries = 13,
+	hud = { "SleepBar" },
+	camera = function(t: number, world: World): (CFrame, number)
+		if t < 3.4 then
+			return beside(world)
+		end
+		-- And round, to see it among the others of the pen.
+		local turn = ease(t, 3.4, 5)
+		local r = world.root
+		local out = V(5, 1.3, 7):Lerp(V(3, 4.5, -11), turn) + V(5 * math.sin(math.pi * turn), 0, 0)
+		return look(r + out, (r + V(0, 1.5, 0)):Lerp(world.home + V(2, 1.6, 13), 0.7 * turn)), 64
 	end,
 }
+
+-- Along four sleepers, each bigger, up to what looked like a hill. Each is in the middle of the picture when its two seconds are half gone.
+Shots.clip2 = {
+	seconds = 14.4,
+	from = V(8, 4, -284),
+	facing = V(-1, 0, 0),
+	walk = { { at = 0, to = V(-72, 4, -284) } },
+	pace = 5,
+	beasts = {
+		{ species = "meadow_common", at = V(0, 0, -290), facing = V(0.4, 0, 1) },
+		{ species = "meadow_uncommon", at = V(-10, 0, -290), facing = V(0.4, 0, 1) },
+		{ species = "meadow_rare", at = V(-20, 0, -291), facing = V(0.4, 0, 1) },
+		{ species = "meadow_epic", at = V(-30, 0, -292), facing = V(0.4, 0, 1) },
+	},
+	camera = function(t: number): (CFrame, number)
+		local x = 5 - 5 * math.min(t, 8.4)
+		local along = look(V(x, 3.4, -271), V(x, 2.6, -290))
+		local up = look(V(-37, 3, -278), V(-104, 24, -291))
+		return along:Lerp(up, ease(t, 7.8, 10)), 62 + 10 * ease(t, 7.8, 10)
+	end,
+}
+
+-- Where clip3 looks from at first, both times: the sleeper on the left and whoever comes on the right.
+local APART = look(V(3.4, 3, -238), V(3.2, 3.6, -262))
 
 -- The same way twice: slowly, and it never knows.
 Shots.clip3a = {
 	seconds = 6,
-	from = V(17, 4, -262),
+	-- In the picture from the first frame: upright it is twelve studs wide.
+	from = V(10, 4, -262),
 	facing = V(-1, 0, 0),
-	walk = { { at = 0, to = V(4.5, 4, -262) } },
-	pace = 5.5,
-	capture = { 2.8, 5.4 },
+	walk = { { at = -0.3, to = V(4.5, 4, -262) } },
+	pace = 3,
+	capture = { 2, 4.8 },
 	beasts = { { species = "meadow_rare", at = V(0, 0, -262), facing = V(0.5, 0, 1) } },
 	camera = function(t: number): (CFrame, number)
-		return glide(
-			t,
-			0,
-			5,
-			look(V(5, 3, -243), V(4.5, 3.4, -262)),
-			look(V(5, 3, -246), V(4, 3.8, -262))
-		),
-			60
+		return glide(t, 0.4, 3, APART, look(V(3, 3, -246), V(2.6, 3.4, -262))), 60
 	end,
 }
 
 -- And running: it hears.
 Shots.clip3b = {
 	seconds = 5.6,
-	from = V(46, 4, -262),
+	from = V(32, 4, -262),
 	facing = V(-1, 0, 0),
 	walk = { { at = -0.5, to = V(4.5, 4, -262) } },
 	sprint = { -0.8, 2.4 },
@@ -352,14 +375,7 @@ Shots.clip3b = {
 	hud = { "Toasts" },
 	beasts = { { species = "meadow_rare", at = V(0, 0, -262), facing = V(0.5, 0, 1) } },
 	camera = function(t: number): (CFrame, number)
-		return glide(
-			t,
-			1.8,
-			3,
-			look(V(5, 3, -243), V(4.5, 3.4, -262)),
-			look(V(4, 2.4, -252), V(1, 2.2, -262))
-		),
-			60
+		return glide(t, 1.8, 3, APART, look(V(3.4, 2.6, -248), V(2.4, 2.8, -262))), 60
 	end,
 }
 

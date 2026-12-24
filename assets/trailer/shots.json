@@ -37,11 +37,11 @@
       "name": "1 % · ¿Llega a casa?",
       "seconds": 15,
       "shots": [
-        { "id": "K1", "seconds": 2, "text": "1 BEAST. 1 TRIP.", "tone": "gold", "say": "La levanta. La barra empieza a bajar.", "take": "clip1", "at": 0 },
-        { "id": "K2", "seconds": 4, "text": "DON'T TRIP", "tone": "gold", "say": "Corre a casa; la barra baja sola.", "take": "clip1", "at": 2 },
-        { "id": "K3", "seconds": 4, "text": "OH NO", "tone": "red", "say": "Dos baches seguidos: la barra se pone roja.", "take": "clip1", "at": 6 },
-        { "id": "K4", "seconds": 2, "text": "ALMOST...", "tone": "red", "say": "La puerta del corral, a tres pasos.", "take": "clip1", "at": 10 },
-        { "id": "K5", "seconds": 3, "text": "MADE IT!", "tone": "gold", "say": "Entra. La bestia sigue dormida.", "take": "clip1", "at": 12 }
+        { "id": "K1", "seconds": 2.5, "text": "1 BEAST. 1 TRIP.", "tone": "gold", "say": "Ya la lleva en brazos, corriendo. La barra baja sola.", "take": "clip1a", "at": 0 },
+        { "id": "K2", "seconds": 2.5, "text": "DON'T TRIP", "tone": "gold", "say": "Entra en los baches: cada uno le quita un trozo a la barra.", "take": "clip1a", "at": 2.5 },
+        { "id": "K3", "seconds": 3, "text": "OH NO", "tone": "red", "say": "Más baches: la barra se pone roja.", "take": "clip1a", "at": 5 },
+        { "id": "K4", "seconds": 2.8, "text": "ALMOST...", "tone": "red", "say": "Su parcela, a tres pasos, y casi no queda barra.", "take": "clip1b", "at": 0 },
+        { "id": "K5", "seconds": 4.2, "text": "MADE IT!", "tone": "gold", "say": "Entra. La bestia sigue dormida, en el corral con las otras.", "take": "clip1b", "at": 2.8 }
       ]
     },
     "clip2": {
@@ -60,7 +60,7 @@
       "seconds": 13,
       "shots": [
         { "id": "K1", "seconds": 3, "text": "WALK", "tone": "gold", "say": "Se acerca despacio: la bestia ni se entera.", "take": "clip3a", "at": 0 },
-        { "id": "K2", "seconds": 2, "text": "PICK IT UP", "tone": "gold", "say": "Se la lleva.", "take": "clip3a", "at": 3.2 },
+        { "id": "K2", "seconds": 2, "text": "PICK IT UP", "tone": "gold", "say": "Se la lleva.", "take": "clip3a", "at": 3 },
         { "id": "K3", "seconds": 2, "text": "NOW RUN", "tone": "red", "say": "El mismo plano, corriendo.", "take": "clip3b", "at": 0 },
         { "id": "K4", "seconds": 3, "text": "IT HEARD YOU", "tone": "red", "say": "La bestia lo nota y no se deja coger.", "take": "clip3b", "at": 2.2 },
         { "id": "K5", "seconds": 3, "text": "SHHH...", "tone": "gold", "say": "Vuelve a empezar, despacio: encadena con el primer plano.", "take": "clip3a", "at": 0 }
