@@ -61,6 +61,16 @@ local function play(seconds: number)
 	PoseSteps.play(harness, seconds)
 end
 
+-- How far the joint `name` of a runner turns at most in a few steps, in degrees.
+local function mostOf(character: Model, name: string): number
+	local most = 0
+	for _ = 1, 14 do
+		play(0.05)
+		most = math.max(most, PoseSteps.turnOf(character, name))
+	end
+	return most
+end
+
 describe("Poses of a runner", function()
 	for _, rig in PoseSteps.Rigs do
 		itWhereTheEngineSteps(`has an avatar {rig} run on the treadmill, and stop`, function()
@@ -69,12 +79,7 @@ describe("Poses of a runner", function()
 			local treadmill = treadmillOf(PLAYER)
 
 			play(0.3)
-			local most = 0
-			for _ = 1, 12 do
-				play(0.05)
-				most = math.max(most, PoseSteps.turnOf(character, hip))
-			end
-			expect(most).toBeGreaterThan(20)
+			expect(mostOf(character, hip)).toBeGreaterThan(20)
 
 			treadmill:SetAttribute("TrainingUserId", nil)
 			play(0.4)
@@ -163,5 +168,52 @@ describe("Poses of a runner nobody looked at", function()
 
 		-- Upright, the elbows of a runner are bent by about 90 degrees; tired, they hang.
 		expect(PoseSteps.turnOf(character, "LeftElbow")).toBeLessThan(65)
+	end)
+end)
+
+describe("Poses of an avatar that changes while it runs", function()
+	itWhereTheEngineSteps("keeps running with another size", function()
+		local character = Avatars.r15(harness, PLAYER)
+		treadmillOf(PLAYER)
+		play(0.3)
+
+		-- As the engine does with the look of another avatar: the joints are the same, elsewhere.
+		for _, name in { "LeftHip", "RightHip" } do
+			local joint = Avatars.joint(character, name)
+			joint.C0 *= CFrame.new(0, -0.3, 0)
+		end
+		play(0.5)
+
+		expect(mostOf(character, "LeftHip")).toBeGreaterThan(20)
+	end)
+
+	itWhereTheEngineSteps("waits for a body that is still coming in, and takes it then", function()
+		local character = Avatars.r15(harness, PLAYER)
+		local knee = Avatars.joint(character, "LeftKnee")
+		local shin = knee.Parent
+		knee.Parent = nil
+		treadmillOf(PLAYER)
+		play(0.4)
+		PoseSteps.expectAtRest(character)
+
+		knee.Parent = shin
+		play(0.6)
+
+		expect(PoseSteps.turnOf(character, "LeftElbow")).toBeGreaterThan(40)
+	end)
+end)
+
+describe("Poses of who arrives late", function()
+	itWhereTheEngineSteps("shows a runner who was there before this client", function()
+		ClientHarness.destroy(harness)
+		jest.resetModules()
+		harness = ClientHarness.new()
+		treadmillOf(PLAYER)
+		local character = Avatars.r6(harness, PLAYER)
+
+		ClientHarness.boot(harness)
+		play(0.5)
+
+		expect(mostOf(character, "Left Hip")).toBeGreaterThan(20)
 	end)
 end)
