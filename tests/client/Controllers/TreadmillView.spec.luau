@@ -185,6 +185,37 @@ describe("TreadmillView drawing", function()
 	end)
 end)
 
+describe("TreadmillView streaming", function()
+	it("hides a part of the server's body that comes after the drawing", function()
+		local plot = TreadmillScene.plot(harness, 1, NEAR, nil)
+		local treadmill = TreadmillScene.treadmillOf(plot)
+		local belt = assert(treadmill:FindFirstChild("Belt"), "expected the belt")
+		belt.Parent = nil
+		ClientHarness.check(harness)
+
+		belt.Parent = treadmill
+		ClientHarness.check(harness)
+
+		expect((belt :: BasePart).LocalTransparencyModifier).toBe(1)
+	end)
+
+	it("follows the runner of a treadmill that streamed out and in again", function()
+		local plot = TreadmillScene.plot(harness, 1, NEAR, nil)
+		ClientHarness.check(harness)
+		TreadmillScene.treadmillOf(plot):Destroy()
+		ClientHarness.check(harness)
+		expect(TreadmillScene.drawn(harness, 1)).toBeNil()
+
+		local other = TreadmillScene.plot(harness, 2, NEAR, RUNNER)
+		TreadmillScene.treadmillOf(other).Parent = plot
+		ClientHarness.check(harness)
+		local before = TreadmillScene.marks(harness, 1)
+		harness.frame:Fire(FRAME)
+
+		expect(TreadmillScene.marks(harness, 1)).never.toEqual(before)
+	end)
+end)
+
 describe("TreadmillView teardown", function()
 	it("drops the drawing when the plot goes away", function()
 		local plot = TreadmillScene.plot(harness, 1, NEAR, RUNNER)

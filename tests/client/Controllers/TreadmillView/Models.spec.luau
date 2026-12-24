@@ -142,7 +142,7 @@ describe("TreadmillView meshes", function()
 		expect(view:FindFirstChild("Rail")).toBeNil()
 	end)
 
-	it("keeps the blocks when a mesh cannot be had", function()
+	it("keeps the blocks, with their belt, while a mesh fails", function()
 		harness.createMeshPart = function(meshId: string): BasePart
 			if meshId == "mesh://Tail" then
 				error("in moderation")
