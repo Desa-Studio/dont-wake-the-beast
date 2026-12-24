@@ -221,7 +221,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T022 · Anuncio de la bestia Legendary y pasada final de pantalla
 
-- **Hito:** S3 · **Línea:** C7 · GUI · **Estado:** planned · **Depende de:** R005-T015
+- **Hito:** S3 · **Línea:** C7 · GUI · **Estado:** done · **Depende de:** R005-T015
 - **Alcance:** `src/client/UI/Hud/`, `src/client/UI/Primitives/`, `tests/`
 - **Aceptación:**
   - Una escena de menos de 4 s esconde la pantalla y enseña dónde salió; no interrumpe a quien carga una bestia
