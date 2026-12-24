@@ -21,15 +21,15 @@ type ClientContext = ClientContext.ClientContext
 -- A carried beast: what it shows, and since when.
 type Carried = {
 	read drawing: Model,
-	face: Faces.Face?,
 	stage: UnrestRules.Stage,
 	seconds: number,
+	-- Whether its face has ever moved: until then there is none to bring back to rest.
+	hasFace: boolean,
 }
 
 -- A sleeping beast that heard the player: until when it knows, and how far it has turned.
 type Alert = {
 	read drawing: Model,
-	face: Faces.Face?,
 	untilAt: number,
 	seconds: number,
 	turn: number,
@@ -83,7 +83,7 @@ local function entryOf(model: Model, drawing: Model): Carried
 	if known and known.drawing == drawing then
 		return known
 	end
-	local entry: Carried = { drawing = drawing, face = nil, stage = "Calm", seconds = 0 }
+	local entry: Carried = { drawing = drawing, stage = "Calm", seconds = 0, hasFace = false }
 	carried[model] = entry
 	drawing.Destroying:Once(function()
 		if carried[model] == entry then
@@ -102,10 +102,8 @@ function Unrest.of(model: Model, drawing: Model, seconds: number): CFrame
 		entry.stage, entry.seconds = stage, 0
 	end
 	entry.seconds += seconds
-	if stage ~= "Calm" and entry.face == nil then
-		entry.face = faceOf(model, drawing)
-	end
-	local face = entry.face
+	entry.hasFace = entry.hasFace or stage ~= "Calm"
+	local face = if entry.hasFace then faceOf(model, drawing) else nil
 	if face then
 		Faces.show(
 			face,
@@ -148,7 +146,6 @@ local function listen(here: Vector3, now: number)
 			elseif drawing then
 				alerts[model] = {
 					drawing = drawing,
-					face = faceOf(model, drawing),
 					untilAt = now + TripConfig.NoticeSeconds,
 					seconds = 0,
 					turn = 0,
@@ -158,14 +155,16 @@ local function listen(here: Vector3, now: number)
 	end
 end
 
--- Has the beast of `model`, whose body is at `at`, look at `here`, or go back to sleep once it forgets.
-local function look(model: Model, alert: Alert, at: CFrame, here: Vector3, seconds: number)
+-- Has the beast of `model`, whose body is at `at`, look at `here`, or go back to sleep once it forgets or the
+-- player is nowhere.
+local function look(model: Model, alert: Alert, at: CFrame, here: Vector3?, seconds: number)
 	local clock = ctx.deps.clock
-	local knows = clock ~= nil and clock() < alert.untilAt
-	local face, isWhole = alert.face, alert.drawing:FindFirstChild("SleepBody") ~= nil
+	local knows = here ~= nil and clock ~= nil and clock() < alert.untilAt
+	local face = faceOf(model, alert.drawing)
+	local isWhole = alert.drawing:FindFirstChild("SleepBody") ~= nil
 	local most = (if isWhole then LOOK.BodyTurn else LOOK.HeadTurn)
 		* (if CameraShot.isStill() then Config.LessMotion else 1)
-	local goal = if knows then UnrestRules.towards(at, here, most) else 0
+	local goal = if knows and here then UnrestRules.towards(at, here, most) else 0
 	alert.turn += (goal - alert.turn) * (1 - math.exp(-3 * seconds / LOOK.TurnSeconds))
 	alert.seconds = if knows then alert.seconds + seconds else 0
 	local isOver = not knows and math.abs(alert.turn) < 0.5
@@ -196,7 +195,7 @@ function Unrest.step(seconds: number)
 	for model, alert in alerts do
 		local body = Queries.bodyOf(model)
 		local isHere = body ~= nil and alert.drawing.Parent ~= nil
-		if here and body and isHere and Queries.stateOf(model) == "Sleeping" then
+		if body and isHere and Queries.stateOf(model) == "Sleeping" then
 			look(model, alert, body.CFrame, here, seconds)
 		else
 			alerts[model] = nil

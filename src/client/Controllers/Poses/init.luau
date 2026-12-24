@@ -298,7 +298,8 @@ end
 local function write()
 	debug.profilebegin("PosesWrite")
 	for _, body in bodies do
-		local isHalf = lessMotion and (body.act == "sneak" or body.act == "hush")
+		-- A finger halfway to the lips says nothing, and it is as still as standing.
+		local isHalf = lessMotion and body.act == "sneak"
 		Rig.write(body.rig, body.pose, SneakRules.shown(body.weight, isHalf))
 	end
 	debug.profileend()

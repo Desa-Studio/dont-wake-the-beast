@@ -15,7 +15,9 @@ export type Face = {
 	read drawing: Model,
 	-- The body it sleeps in, for a creature: its eye is on it and shows only with it.
 	read lying: BasePart?,
-	read ears: { Piece },
+	-- One ear, whole, and where it grows from: two at once look like a nod.
+	read ear: { Piece },
+	read root: Vector3,
 	read head: { Piece },
 	-- Where the head turns, from the pivot.
 	read neck: Vector3,
@@ -25,7 +27,7 @@ export type Face = {
 	read eyeSize: Vector3,
 	-- What it shows now, not to write it again.
 	open: number,
-	ear: number,
+	flick: number,
 	turn: number,
 }
 
@@ -40,7 +42,14 @@ local FRONT = Vector3.new(0.5, 0.3, -1)
 
 local Faces = {}
 
+-- The face of each drawing that has shown one, or false for one that has none.
+local faces: { [Model]: Face | false } = {}
+
 local function eyePart(drawing: Model): BasePart
+	local before = drawing:FindFirstChild(EYE)
+	if before and before:IsA("BasePart") then
+		return before
+	end
 	local eye = Instance.new("Part")
 	CreatureTemplates.seenOnly(eye, EYE)
 	eye.Material = Enum.Material.Neon
@@ -104,49 +113,107 @@ local function eyeOfBlocks(pieces: { Piece }, head: Piece, scale: number): (CFra
 	return head.rest * CFrame.new(half * FRONT - Vector3.new(0, 0, PROUD)), LOOK.EyeSize
 end
 
--- The face of `drawing`, of a beast of `species`, which is at rest now; `data` is how its creature sleeps.
-function Faces.of(drawing: Model, species: string?, data: Creature.Asleep?): Face?
-	local found = drawing:FindFirstChild(LYING)
-	local lying = if found and found:IsA("BasePart") then found else nil
-	local ears: { Piece }, front: { Piece } = {}, {}
-	local neck, eyeAt, eyeSize = Vector3.zero, CFrame.identity, LOOK.EyeSize
-	if lying then
-		if data == nil then
-			return nil
-		end
-		eyeAt, eyeSize = eyeOfCreature(data, species or "")
-	else
-		local pieces, scale = piecesOf(drawing), drawing:GetScale()
-		local head = headOf(pieces)
-		if head == nil then
-			return nil
-		end
-		local back = head.rest.Z + head.part.Size.Z / scale / 2
-		neck = Vector3.new(head.rest.X, head.rest.Y, back)
-		for _, piece in pieces do
-			local reach = piece.part.Size.Z / scale / 2
-			if piece == head or piece.rest.Z + reach <= back + SLACK then
-				table.insert(front, piece)
-			end
-			if string.find(piece.part.Name, "Ear") then
-				table.insert(ears, piece)
+-- The ear of `pieces` that moves, with its tip, and where it grows from: the bottom of its lowest part.
+local function earOf(pieces: { Piece }, scale: number): ({ Piece }, Vector3)
+	local ear: { Piece } = {}
+	local lowest: Piece? = nil
+	local side: number? = nil
+	for _, piece in pieces do
+		if string.find(piece.part.Name, "Ear") then
+			side = side or math.sign(piece.rest.X)
+			if math.sign(piece.rest.X) == side then
+				table.insert(ear, piece)
+				if lowest == nil or piece.rest.Y < lowest.rest.Y then
+					lowest = piece
+				end
 			end
 		end
-		eyeAt, eyeSize = eyeOfBlocks(pieces, head, scale)
 	end
+	local root = if lowest
+		then lowest.rest * Vector3.new(0, -lowest.part.Size.Y / scale / 2, 0)
+		else Vector3.zero
+	return ear, root
+end
+
+-- The face of a creature that lies as `lying`; `data` is how it sleeps.
+local function faceOfCreature(
+	drawing: Model,
+	lying: BasePart,
+	species: string?,
+	data: Creature.Asleep
+): Face
+	local eyeAt, eyeSize = eyeOfCreature(data, species or "")
 	return {
 		drawing = drawing,
 		lying = lying,
-		ears = ears,
-		head = front,
-		neck = neck,
+		ear = {},
+		root = Vector3.zero,
+		head = {},
+		neck = Vector3.zero,
 		eye = eyePart(drawing),
 		eyeAt = eyeAt,
 		eyeSize = eyeSize,
 		open = 0,
-		ear = 0,
+		flick = 0,
 		turn = 0,
 	}
+end
+
+local function faceOfBlocks(drawing: Model): Face?
+	local pieces, scale = piecesOf(drawing), drawing:GetScale()
+	local head = headOf(pieces)
+	if head == nil then
+		return nil
+	end
+	local back = head.rest.Z + head.part.Size.Z / scale / 2
+	local front: { Piece } = {}
+	for _, piece in pieces do
+		local reach = piece.part.Size.Z / scale / 2
+		if piece == head or piece.rest.Z + reach <= back + SLACK then
+			table.insert(front, piece)
+		end
+	end
+	local ear, root = earOf(pieces, scale)
+	local eyeAt, eyeSize = eyeOfBlocks(pieces, head, scale)
+	return {
+		drawing = drawing,
+		lying = nil,
+		ear = ear,
+		root = root,
+		head = front,
+		neck = Vector3.new(head.rest.X, head.rest.Y, back),
+		eye = eyePart(drawing),
+		eyeAt = eyeAt,
+		eyeSize = eyeSize,
+		open = 0,
+		flick = 0,
+		turn = 0,
+	}
+end
+
+-- The face of `drawing`, of a beast of `species`, always the same one; `data` is how its creature sleeps. The
+-- first time, the drawing is at rest. nil for one without a head.
+function Faces.of(drawing: Model, species: string?, data: Creature.Asleep?): Face?
+	local known = faces[drawing]
+	-- A drawing that changes into its mutation has another body.
+	if known == false then
+		return nil
+	elseif known and (known.lying == nil or known.lying.Parent == drawing) then
+		return known
+	elseif known == nil then
+		drawing.Destroying:Once(function()
+			faces[drawing] = nil
+		end)
+	end
+	local found = drawing:FindFirstChild(LYING)
+	local face: Face? = nil
+	if found and found:IsA("BasePart") then
+		face = if data then faceOfCreature(drawing, found, species, data) else nil
+	else
+		face = faceOfBlocks(drawing)
+	end
+	faces[drawing] = face or false
+	return face
 end
 
 -- Whether the eye of `face` may show: that of a creature, while the body it is on does.
@@ -154,28 +221,26 @@ local function hasEye(face: Face): boolean
 	return face.lying == nil or face.lying.Transparency < 1
 end
 
--- Shows `face` with its eye `open`, from 0 to 1, an ear turned by `ear` and the head by `turn`, in
+-- Shows `face` with its eye `open`, from 0 to 1, an ear turned by `flick` and the head by `turn`, in
 -- degrees. A face at rest costs nothing.
-function Faces.show(face: Face, open: number, ear: number, turn: number)
+function Faces.show(face: Face, open: number, flick: number, turn: number)
 	local drawing = face.drawing
 	local seen = if hasEye(face) then open else 0
-	local isStill = turn == face.turn and ear == face.ear
+	local isStill = turn == face.turn and flick == face.flick
 	if isStill and seen == face.open and (seen == 0 or face.lying == nil) then
 		return
 	end
 	local scale, pivot = drawing:GetScale(), drawing:GetPivot()
 	local neck = CFrame.new(face.neck * scale)
-	local turned = neck * CFrame.Angles(0, math.rad(turn), 0) * neck:Inverse()
+	local turned = pivot * neck * CFrame.Angles(0, math.rad(turn), 0) * neck:Inverse()
 	if not isStill then
 		for _, piece in face.head do
-			piece.part.CFrame = pivot * turned * (piece.rest.Rotation + piece.rest.Position * scale)
+			piece.part.CFrame = turned * (piece.rest.Rotation + piece.rest.Position * scale)
 		end
-		for index, piece in face.ears do
-			-- One ear only: two at once look like a nod.
-			local flick = CFrame.Angles(0, 0, math.rad(if index == 1 then ear else 0))
-			local at = piece.rest.Rotation + piece.rest.Position * scale
-			local root = CFrame.new(0, -piece.part.Size.Y / 2, 0)
-			piece.part.CFrame = pivot * turned * at * root * flick * root:Inverse()
+		local root = CFrame.new(face.root * scale)
+		local flicked = turned * root * CFrame.Angles(0, 0, math.rad(flick)) * root:Inverse()
+		for _, piece in face.ear do
+			piece.part.CFrame = flicked * (piece.rest.Rotation + piece.rest.Position * scale)
 		end
 	end
 	local eye = face.eye
@@ -183,9 +248,9 @@ function Faces.show(face: Face, open: number, ear: number, turn: number)
 	if seen > 0 then
 		local size, at = face.eyeSize * scale, face.eyeAt.Rotation + face.eyeAt.Position * scale
 		eye.Size = Vector3.new(size.X, size.Y * seen, size.Z)
-		eye.CFrame = if face.lying then face.lying.CFrame * at else pivot * turned * at
+		eye.CFrame = (if face.lying then face.lying.CFrame else turned) * at
 	end
-	face.open, face.ear, face.turn = seen, ear, turn
+	face.open, face.flick, face.turn = seen, flick, turn
 end
 
 return Faces

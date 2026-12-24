@@ -21,7 +21,7 @@ fuerte, otra se tira de panza, otra gira como una peonza.
 **T2 · Las ocho rabietas**
 1. Cada una de las 25 especies tiene una de las ocho, y ninguna de las ocho se queda sin especie.
 2. Dura de 1,2 a 2 s; la de una `Legendary`, 2 s y con el gesto más grande.
-3. Acabada la rabieta, el dibujo está donde el cuerpo del servidor en medio segundo como mucho, y nunca se aleja de él más de 4 studs.
+3. Acabada la rabieta, el dibujo corre donde le toca en medio segundo como mucho, y entre tanto nunca se aleja más de 4 studs de ahí.
 4. Se ven tres a la vez como mucho; las demás tiemblan como hoy.
 5. En `Low`, el gesto sin partículas. Con menos movimiento pedido en Roblox, la mitad del gesto.
 6. Vale para las bestias de modelo y para las de bloques.

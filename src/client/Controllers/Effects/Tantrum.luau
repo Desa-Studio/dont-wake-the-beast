@@ -144,9 +144,10 @@ function Tantrum.step(seconds: number)
 		if plan then
 			entry.seconds += seconds
 			beat(entry, plan)
-			if entry.seconds >= plan.seconds then
+			entry.steam.Enabled = entry.seconds < plan.seconds
+			-- As long as BeastView keeps the drawing: the two let in the same ones.
+			if entry.seconds >= plan.seconds + Tantrums.CatchUpSeconds then
 				entry.plan = nil
-				entry.steam.Enabled = false
 			end
 		end
 	end

@@ -93,7 +93,7 @@ describe("Effects tantrum", function()
 
 	it("recycles its effects: a second tantrum makes no new emitter", function()
 		escape(Vector3.new(20, 0, 0))
-		harness.frame:Fire(Tantrums.LegendarySeconds + 0.1)
+		harness.frame:Fire(Tantrums.LegendarySeconds + Tantrums.CatchUpSeconds)
 
 		escape(Vector3.new(-20, 0, 0))
 

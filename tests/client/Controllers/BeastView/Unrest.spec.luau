@@ -104,7 +104,9 @@ describe("Unrest of a beast the player carries", function()
 			expect(eyeOf(drawing)).toBeNil()
 		end)
 	end
+end)
 
+describe("Unrest of an ear", function()
 	it("moves an ear of one that has them", function()
 		local model = carried("meadow_common", harness.userId)
 		local drawing = drawingOf(model)
@@ -122,6 +124,20 @@ describe("Unrest of a beast the player carries", function()
 		setBar(model, 90)
 		harness.frame:Fire(1 / 60)
 		expect(drawing:GetPivot():ToObjectSpace(ear.CFrame):FuzzyEq(rest, 1e-2)).toBe(true)
+	end)
+
+	it("moves the tip with the ear", function()
+		local model = carried("volcano_common", harness.userId)
+		local drawing = drawingOf(model)
+		local ear = drawing:FindFirstChild("LeftEar") :: BasePart
+		local tip = drawing:FindFirstChild("LeftEarTip") :: BasePart
+		local before = ear.CFrame:ToObjectSpace(tip.CFrame)
+		setBar(model, 45)
+
+		for _ = 1, 60 do
+			harness.frame:Fire(1 / 60)
+			expect(ear.CFrame:ToObjectSpace(tip.CFrame):FuzzyEq(before, 1e-2)).toBe(true)
+		end
 	end)
 end)
 
@@ -151,22 +167,31 @@ describe("Unrest of a beast that is up in a cart", function()
 	end)
 end)
 
-describe("Unrest of a beast that heard the player", function()
-	-- A sleeping beast `studs` to the side of the player, who sprints by.
-	local function heard(species: string, studs: number): (Model, Model)
-		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(studs, 0, 0))
-		model:SetAttribute("Species", species)
-		ClientHarness.check(harness)
-		local root = ClientHarness.character(harness, harness.userId, harness.here)
-		root.AssemblyLinearVelocity = Vector3.new(0, 0, 22)
-		ctx.Input.ActionBegan:Fire("Sprint")
-		ClientHarness.check(harness)
-		for _ = 1, 40 do
-			harness.frame:Fire(1 / 60)
-		end
-		return model, drawingOf(model)
+local function rest(seconds: number)
+	for _ = 1, math.round(seconds * 60) do
+		harness.frame:Fire(1 / 60)
 	end
+end
 
+-- Has the player sprint where they are.
+local function run()
+	local root = ClientHarness.character(harness, harness.userId, harness.here)
+	root.AssemblyLinearVelocity = Vector3.new(0, 0, 22)
+	ctx.Input.ActionBegan:Fire("Sprint")
+	ClientHarness.check(harness)
+	rest(0.7)
+end
+
+-- A sleeping beast `studs` to the side of the player, who sprints by.
+local function heard(species: string, studs: number): (Model, Model)
+	local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(studs, 0, 0))
+	model:SetAttribute("Species", species)
+	ClientHarness.check(harness)
+	run()
+	return model, drawingOf(model)
+end
+
+describe("Unrest of a beast that heard the player", function()
 	for _, species in { "meadow_common", "meadow_uncommon" } do
 		it(`has a {species} open an eye and turn to them, until it forgets`, function()
 			expect(ctx.TripControls.sprinting()).toBe(false)
@@ -187,6 +212,40 @@ describe("Unrest of a beast that heard the player", function()
 			expect(drawing:GetPivot():FuzzyEq(body.CFrame, 1e-2)).toBe(true)
 		end)
 	end
+end)
+
+describe("Unrest of a beast that heard them before", function()
+	it("opens the same eye again, and not one more", function()
+		local _, drawing = heard("meadow_common", 8)
+		ctx.Input.ActionEnded:Fire("Sprint")
+		harness.clock:advance(TripConfig.NoticeSeconds + 1)
+		rest(1)
+		ctx.Input.ActionBegan:Fire("Sprint")
+		rest(1)
+
+		expect(eyeOf(drawing)).never.toBeNil()
+		local eyes = 0
+		for _, part in drawing:GetChildren() do
+			eyes += if part.Name == "OpenEye" then 1 else 0
+		end
+		expect(eyes).toBe(1)
+	end)
+
+	it("goes back to sleep when the player it heard dies", function()
+		local model = ClientHarness.beast(harness, "Sleeping", Vector3.new(8, 0, 0))
+		ClientHarness.check(harness)
+		local drawing = drawingOf(model)
+		local head = drawing:FindFirstChild("Head") :: BasePart
+		local before = head.CFrame
+		run()
+		expect(eyeOf(drawing)).never.toBeNil()
+
+		harness.ownPosition = nil
+		rest(2)
+
+		expect(eyeOf(drawing)).toBeNil()
+		expect(head.CFrame:FuzzyEq(before, 1e-2)).toBe(true)
+	end)
 
 	it("lets one farther than it can hear sleep", function()
 		local _, drawing = heard("meadow_common", TripConfig.NoticeDistance + 3)
