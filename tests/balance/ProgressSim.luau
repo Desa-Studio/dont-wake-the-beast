@@ -90,6 +90,7 @@ ProgressSim.SPRINT_4 = table.freeze({
 	rewards = false,
 	finds = false,
 	goals = false,
+	nights = false,
 }) :: SimState.World
 -- The game of sprint 5, with the policy of D82: its three biomes and the carts, before sizes and rewards.
 ProgressSim.SPRINT_5 = table.freeze({
@@ -101,6 +102,7 @@ ProgressSim.SPRINT_5 = table.freeze({
 	rewards = false,
 	finds = false,
 	goals = false,
+	nights = false,
 }) :: SimState.World
 -- The whole game: a player who also goes for its collection and collects its rewards and its goals.
 ProgressSim.FULL = table.freeze({
@@ -112,6 +114,7 @@ ProgressSim.FULL = table.freeze({
 	rewards = true,
 	finds = true,
 	goals = true,
+	nights = true,
 }) :: SimState.World
 
 -- The profile RebirthRules reads: the template with the simulation's Speed, coins, upgrades and
@@ -261,7 +264,7 @@ local function noteOuting(sim: Sim, trip: HuntSim.Trip)
 	local state = sim.state
 	table.insert(sim.outings, {
 		at = state.now,
-		biome = trip.target.species.biome,
+		biome = trip.target.stray or trip.target.species.biome,
 		speed = state.speed,
 		levels = table.clone(state.levels),
 		slots = state.slots,
