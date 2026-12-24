@@ -20,7 +20,7 @@ def frames(video: str, times: list[float], width: int = 0) -> tuple[list[Image.I
         listed = Path(folder) / "times.txt"
         listed.write_text("\n".join(f"{t:.4f}" for t in times))
         command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HERE / "frames.ps1"), str(Path(video)), folder, str(listed), str(width)]
-        said = subprocess.run(command, check=True, capture_output=True, text=True).stdout.split()
+        said = subprocess.run(command, check=True, capture_output=True, text=True, errors="replace").stdout.split()
         return [Image.open(Path(folder) / f"t{n}.png").convert("RGB").copy() for n in range(len(times))], said
 
 

@@ -1,0 +1,95 @@
+"""The edit, with what Windows brings to cut video: nothing to install. It reads the shots of shots.json and the takes film/takes.py found.
+py -X utf8 assets/trailer/cut/cut.py trailer|clip1|clip2|clip3 [--draft]     into D:/desa-studio-trabajo/tanda1/v2/salida"""
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import words
+
+HERE = Path(__file__).resolve().parent
+WORK = Path("D:/desa-studio-trabajo/tanda1/v2")
+FPS = 60
+PLAN = json.loads((HERE.parent / "shots.json").read_text(encoding="utf8"))
+BEAT = 60 / PLAN["bpm"]
+# The far biomes share the shot A9, two beats each.
+SPLIT = {"A9": ["A9a", "A9b", "A9c", "A9d"]}
+
+
+def pieces(name: str) -> list[dict]:
+    """Every shot of the edit with the frame it begins on and how many it lasts, rounded from the start so that no error adds up."""
+    listed = PLAN["trailer"] if name == "trailer" else [{**s, "id": name + s["id"]} for s in PLAN["clips"][name]["shots"]]
+    made, at = [], 0.0
+    for shot in listed:
+        first, at = round(at * FPS), at + (shot["beats"] * BEAT if "beats" in shot else shot["seconds"])
+        made.append({**shot, "from": first, "frames": round(at * FPS) - first})
+    return made
+
+
+def title(room: float, most: int) -> list[tuple[str, int, str]]:
+    """The name of the game in two lines, cut near its middle, wherever that is: it may change (V2-D04)."""
+    said = PLAN["title"].split(" ")
+    cut = min(range(1, len(said)), key=lambda i: abs(len(" ".join(said[:i])) - len(PLAN["title"]) / 2))
+    high, low = " ".join(said[:cut]), " ".join(said[cut:])
+    size = min(words.size_for(high, room, most), words.size_for(low, room, most))
+    return [(high, size, "title"), (low, size, "gold")]
+
+
+def lettering(piece: dict, screen: tuple[int, int], folder: Path) -> list[dict]:
+    """The pictures of the words of a shot, each with its frame and how many it stays."""
+    if "text" not in piece:
+        return []
+    wide, tall = screen
+    is_title = piece["tone"] == "title"
+    # The first words wait until the picture has been seen; the title, for the second beat.
+    wait = 26 if piece["id"] == "A1" else round(BEAT * FPS) if is_title else 0
+    lines = title(wide * 0.84, 230) if is_title else [(piece["text"], words.size_for(piece["text"], wide * 0.8, 150), piece["tone"])]
+    drawn = words.block(lines, 3 if is_title else 4)
+    middle = (0.5, 0.42 if is_title else 0.18 if tall > wide else 0.15)
+    begins, stays = piece["from"] + wait, piece["frames"] - wait
+    leaves = 0 if is_title else 5
+    made = []
+
+    def put(first: int, count: int, **how) -> None:
+        path = folder / f"{piece['id']}-{first}.png"
+        words.placed(drawn, screen, middle, **how).save(path, compress_level=1)
+        made.append({"file": str(path), "from": begins + first, "frames": count})
+
+    for frame in range(words.POP):
+        put(frame, 1, scale=words.bounce(frame), alpha=min(1, (frame + 1) / 4))
+    put(words.POP, stays - words.POP - leaves)
+    for frame in range(leaves):
+        put(stays - leaves + frame, 1, alpha=1 - (frame + 1) / (leaves + 1))
+    return made
+
+
+def main(name: str) -> None:
+    takes = json.loads((WORK / "takes.json").read_text())
+    screen = (1920, 1080) if name == "trailer" else (1080, 1920)
+    folder = WORK / "letras" / name
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    clips, overlays = [], []
+    for piece in pieces(name):
+        ids = SPLIT.get(piece["id"], [piece["id"]])
+        for i, take in enumerate(ids):
+            first, last = (piece["from"] + round(piece["frames"] * n / len(ids)) for n in (i, i + 1))
+            found = takes.get(take)
+            if found is None:
+                sys.exit(f"cut: there is no take of {take}")
+            spare = found["seconds"] - (last - first) / FPS
+            if spare < -0.02:
+                sys.exit(f"cut: the take of {take} is {-spare:.2f} s short")
+            clips.append({"id": take, "file": str(WORK / found["file"]), "from": found["from"], "frames": last - first})
+        overlays += lettering(piece, screen, folder)
+    out = WORK / "salida" / f"{name}.mp4"
+    out.parent.mkdir(exist_ok=True)
+    job = folder / "job.json"
+    job.write_text(json.dumps({"width": screen[0], "height": screen[1], "fps": FPS, "bitrate": 24_000_000, "out": str(out), "clips": clips, "overlays": overlays}))
+    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HERE / "cut.ps1"), str(job)], check=True)
+    print(out, sum(c["frames"] for c in clips) / FPS, "s")
+
+
+main(sys.argv[1])
