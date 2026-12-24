@@ -5,6 +5,7 @@
 -- asked Roblox for less motion, it neither flashes nor shakes.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -28,6 +29,8 @@ local DIP_AT, DIP_END = 0.25, 0.4
 local WAVE_UP, WAVE_TURN, WAVE_LATE, WAVE_SHORT = 0.4, 60, 0.1, 0.72
 -- How small the ring that closes ends, and how wide its band is.
 local GATHER_END, GATHER_WIDTH = 2, 1.6
+-- How long the light the bolt gives takes to come: as a Flash, for who a sudden one hurts.
+local RELIEF_RISES = EffectLooks.Flash.RiseSeconds
 
 local Omen = {}
 
@@ -129,18 +132,17 @@ local function drawGround(at: number)
 	end
 	local done = (at - LOOK.StrikeAt) / LOOK.WaveSeconds
 	Rings.draw(light, done, LOOK.WaveStuds, LOOK.WaveWidth, WAVE_TURN)
-	if detail == "High" then
-		Rings.draw(dark, done - WAVE_LATE, LOOK.WaveStuds * WAVE_SHORT, LOOK.WaveWidth, -WAVE_TURN)
-	else
-		Rings.hide(dark)
-	end
+	Rings.draw(dark, done - WAVE_LATE, LOOK.WaveStuds * WAVE_SHORT, LOOK.WaveWidth, -WAVE_TURN)
 end
 
 -- How dark the picture is at `at`, from 0 to 1: the bolt gives some of it back for an instant.
 local function darkness(at: number): number
 	local dark = math.min(at / LOOK.DarkAt, (LOOK.Seconds - at) / (LOOK.Seconds - LOOK.DawnAt), 1)
-	local lit = (at - LOOK.StrikeAt) / LOOK.BoltSeconds
-	local relief = if lit >= 0 and lit < 1 then LOOK.Relief * (1 - lit) else 0
+	local lit = at - LOOK.StrikeAt
+	local relief = 0
+	if detail == "High" and lit >= 0 and lit < LOOK.BoltSeconds then
+		relief = LOOK.Relief * math.min(lit / RELIEF_RISES, 1 - lit / LOOK.BoltSeconds)
+	end
 	return math.clamp(dark, 0, 1) * (1 - relief)
 end
 

@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -123,6 +124,33 @@ describe("Omen and what was there", function()
 		low = watch()
 		expect(low).toBe(0)
 		expect(#Steps.lit(harness, PILLAR)).toBe(1)
+	end)
+end)
+
+-- The most the picture brightens from one frame to the next while the bolt is seen, in shares of the dark.
+local function sharpest(): number
+	come("Shadow")
+	Steps.wait(harness, OMEN.StrikeAt - 0.1)
+	local most, before = 0, grade().Brightness / OMEN.Dark
+	for _ = 1, math.ceil((OMEN.BoltSeconds + 0.2) * 60) do
+		Steps.wait(harness, 1 / 60)
+		local now = grade().Brightness / OMEN.Dark
+		most, before = math.max(most, before - now), now
+	end
+	return most
+end
+
+describe("Omen and sensitive eyes", function()
+	it("gives light back little by little, as a Flash does", function()
+		local steps = EffectLooks.Flash.RiseSeconds * 60
+		local most = sharpest()
+		expect(most > 0).toBe(true)
+		expect(most <= OMEN.Relief / steps + 0.02).toBe(true)
+	end)
+
+	it("gives none back in Low", function()
+		ctx.Effects.setDetail("Low")
+		expect(sharpest() < 0.001).toBe(true)
 	end)
 end)
 
