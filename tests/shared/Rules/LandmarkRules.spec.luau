@@ -277,3 +277,23 @@ describe("Config/Landmarks and the potholes", function()
 		expect(covered).toEqual({})
 	end)
 end)
+
+describe("Config/Landmarks by the path", function()
+	it("hangs no lamp over the path, where it would hide who walks by its edge", function()
+		local across: { [string]: boolean } = {}
+		local lanterns = 0
+		for _, landmark in Landmarks do
+			-- The two of the plaza stand far from where anybody walks.
+			if string.match(landmark.Piece, "Lantern$") and WorldLayout.biomeAt(landmark.At.Z) then
+				lanterns += 1
+				local lamp = MapPieces[landmark.Piece].GlowOffset
+				local side = LandmarkRules.frameOf(landmark):VectorToWorldSpace(lamp)
+				if math.abs(side.X) > math.abs(side.Z) then
+					across[`{landmark.Piece} {landmark.At}`] = true
+				end
+			end
+		end
+		expect(across).toEqual({})
+		expect(lanterns).toBeGreaterThan(0)
+	end)
+end)

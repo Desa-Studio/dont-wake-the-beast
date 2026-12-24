@@ -7,7 +7,7 @@ from functools import partial
 
 from ..piece import Piece
 from ..pieces import volcano
-from ..stage import LIFT, Layout, ground_at, shifted, way
+from ..stage import ALONG, LIFT, Layout, ground_at, shifted, way
 from .common import beasts, holes, players, sleepers
 from .frost import _beyond
 
@@ -85,7 +85,7 @@ def _lanterns(layout: Layout) -> None:
     """Lanterns at the two sides of the path, by turns."""
     for index, z in enumerate((-40, -74, -108, -168, -232, -266, -300, -334, -368)):
         hand = 1 if index % 2 else -1
-        layout.put("VolcanoLantern", float(way(z)) + hand * 12, z, turn=0 if hand < 0 else 2, room=3)
+        layout.put("VolcanoLantern", float(way(z)) + hand * 12, z, turn=ALONG, room=3)
 
 
 def _mix_trees(places: list[dict]) -> None:

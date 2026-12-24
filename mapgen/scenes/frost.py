@@ -9,7 +9,7 @@ import numpy as np
 
 from ..piece import Piece
 from ..pieces import frost, gates
-from ..stage import LIFT, Layout, ground_at, shifted, way
+from ..stage import ALONG, LIFT, Layout, ground_at, shifted, way
 from ..voxels import Grid
 from .common import beasts, holes, players, sleepers
 
@@ -80,7 +80,7 @@ def _by_the_path(layout: Layout) -> None:
         if HOLES[-1] < z < HOLES[0]:
             z = min((-319, -332, -345), key=lambda gap: abs(gap - z))  # between two rows
         hand = 1 if index // 2 % 2 else -1
-        name, turn = ("TrailFlag", 0) if index % 2 else ("FrostLantern", 0 if hand < 0 else 2)
+        name, turn = ("TrailFlag", 0) if index % 2 else ("FrostLantern", ALONG)
         layout.put(name, float(way(z)) + hand * 12, z, turn=turn, room=3)
     for index, (x, z, wide, long) in enumerate(p for p in frost.PONDS if p[3] < 40):
         for turn in (0.6 + index, 3.4 + index):
