@@ -214,7 +214,7 @@ local TreadmillEffects: TreadmillEffectsConfig = table.freeze({
 		LightEmission = 0.7,
 		LightInfluence = 0,
 	}),
-	Numbers = table.freeze({ Every = 0.9, Seconds = 1.2, Rise = 2.2, Side = 2.6, Lift = 1.6 }),
+	Numbers = table.freeze({ Every = 0.9, Seconds = 1.2, Rise = 2.2, Side = 3.6, Lift = 1.6 }),
 	MountSeconds = 1.5,
 	GrowSeconds = 0.55,
 	BlinkEvery = 3.4,

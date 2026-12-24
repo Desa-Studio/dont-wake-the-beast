@@ -1,6 +1,7 @@
 --!strict
 -- Main: the only LocalScript of the client. Lists every module in boot order and runs the lifecycle.
 local AssetService = game:GetService("AssetService")
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -178,6 +179,17 @@ local deps: ClientContext.ClientDeps = {
 			Content.fromUri(meshId),
 			{ CollisionFidelity = Enum.CollisionFidelity.Box }
 		)
+	end,
+	preload = function(ids: { string }): boolean
+		local came = true
+		-- Reason: PreloadAsync takes ids and instances alike, and its type says so with a list of any.
+		ContentProvider:PreloadAsync(
+			ids :: { any },
+			function(_id: string, status: Enum.AssetFetchStatus)
+				came = came and status == Enum.AssetFetchStatus.Success
+			end
+		)
+		return came
 	end,
 	-- Asked by the client, so that each player sees their own price: Roblox may give a discount.
 	priceOf = function(id: number, isPass: boolean): number?
