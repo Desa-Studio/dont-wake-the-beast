@@ -9,7 +9,8 @@ local Specks = require(Effects.Specks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Kit = require(script.Parent.Parent.Kit)
 
-return function(name: string): Kit.Builder
+-- With `isOld`, with the textures of Roblox it had before those of our own.
+return function(name: string, isOld: boolean?): Kit.Builder
 	return function(folder: Folder, options: Kit.Options): Kit.Look
 		local look = WonderLooks.Auras[name]
 		local stack = Ribbons.build("Aura", look.Pillar.Ribbons, "pillar")
@@ -17,7 +18,13 @@ return function(name: string): Kit.Builder
 		stack.spot.Parent = folder
 		local streams: { Kit.Stream } = {}
 		if not options.low then
-			for index, emitter in Specks.fill(stack.spot, look.Specks) do
+			local rows = {}
+			for index, row in look.Specks do
+				local copy = table.clone(row) :: any
+				copy.Sheet = if isOld then nil else row.Sheet
+				rows[index] = copy
+			end
+			for index, emitter in Specks.fill(stack.spot, rows) do
 				table.insert(
 					streams,
 					{ from = 0, to = 1e6, rate = look.Specks[index].Rate, emitter = emitter }

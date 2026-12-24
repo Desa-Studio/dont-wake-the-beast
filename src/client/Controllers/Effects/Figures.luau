@@ -7,10 +7,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
-local ParticleSheets = require(ReplicatedStorage.Shared.Config.ParticleSheets)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local PaintedRing = require(script.Parent.PaintedRing)
 local Rings = require(script.Parent.Rings)
-local Sheets = require(script.Parent.Sheets)
 
 -- What a figure may need to know of the burst: how many coins, how wide the bubble or how far the wave,
 -- and the color of that.
@@ -77,8 +76,6 @@ local WAVE_TURN = 70
 -- How far the dark one goes, in shares of the way of the other, and how dark it is.
 local WAVE_SHORT, WAVE_DARK = 0.72, 0.5
 local WAVE_STUDS = 12
--- The picture of the painted one is 64 pixels to each side of its middle, and the ring is drawn 54 out.
-local PAINTED_MARGIN = 64 / 54
 
 local function piece(name: string, shape: Enum.PartType, color: Color3): Part
 	local part = Instance.new("Part")
@@ -234,59 +231,12 @@ local function bubble(): Figure
 	}
 end
 
--- The light ring of a wave, painted: one particle that lies on the ground (Config/ParticleSheets.Ring). Out
--- until it is let go.
-local function paintedRing(): (Attachment, ParticleEmitter)
-	local middle = Instance.new("Attachment")
-	middle.Name = "Painted"
-	middle.Position = Vector3.new(0, WAVE_DOWN, 0)
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Enabled = false
-	emitter.LightEmission = 0
-	emitter.LightInfluence = 0
-	-- Slow enough to stay, and not still: the way it goes is what lays it flat.
-	emitter.Speed = NumberRange.new(0.01)
-	emitter.SpreadAngle = Vector2.zero
-	emitter.EmissionDirection = Enum.NormalId.Top
-	emitter.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-	Sheets.wear(emitter, ParticleSheets.Ring)
-	emitter.Parent = middle
-	return middle, emitter
-end
-
--- How wide a painted ring that runs `studs` is along its life: as Rings, most of it at once.
-local function widthOf(studs: number): NumberSequence
-	local full = 2 * studs * PAINTED_MARGIN
-	return NumberSequence.new({
-		NumberSequenceKeypoint.new(0, full * 0.3),
-		NumberSequenceKeypoint.new(0.2, full * 0.85),
-		NumberSequenceKeypoint.new(1, full),
-	})
-end
-
 -- A ring that runs over the ground and breaks, and a darker one behind it, which is the one that is seen
 -- on snow. The first one is painted, but in `Low`, or while its picture is not uploaded, it is of plain arcs.
 local function wave(): Figure
 	local rings: { Rings.Ring } = {}
 	local studs, isPlain, isPainted = WAVE_STUDS, false, false
-	local middle: Attachment? = nil
-	local painted: ParticleEmitter? = nil
-
-	-- Lets the painted ring go from `spot`, to last `seconds`.
-	local function paint(spot: BasePart, color: Color3, seconds: number)
-		if middle == nil or painted == nil then
-			middle, painted = paintedRing()
-		end
-		local emitter = painted
-		if middle and emitter then
-			middle.Parent = spot
-			emitter.Color = ColorSequence.new(color)
-			emitter.Lifetime = NumberRange.new(seconds)
-			emitter.Size = widthOf(studs)
-			emitter:Emit(1)
-		end
-	end
-
+	local painted: PaintedRing.PaintedRing? = nil
 	return {
 		start = function(spot: BasePart, extra: Extra)
 			studs = extra.size or WAVE_STUDS
@@ -296,9 +246,11 @@ local function wave(): Figure
 				Rings.wear(rings[index], spot, one)
 			end
 			local seconds = extra.seconds
-			isPainted = seconds ~= nil and not isPlain and ParticleSheets.Ring.Texture ~= nil
+			isPainted = seconds ~= nil and not isPlain and PaintedRing.isReady()
 			if isPainted and seconds then
-				paint(spot, color, seconds * (1 - RING_DELAY))
+				local one = painted or PaintedRing.build()
+				painted = one
+				PaintedRing.play(one, spot, WAVE_DOWN, color, studs, seconds * (1 - RING_DELAY))
 			end
 		end,
 		step = function(done: number)
@@ -320,7 +272,7 @@ local function wave(): Figure
 			isPlain = detail == "Low"
 			if isPlain and isPainted and painted then
 				isPainted = false
-				painted:Clear()
+				PaintedRing.clear(painted)
 			end
 		end,
 	}
