@@ -162,6 +162,8 @@ Seis segundos para que todo el servidor mire arriba, vea hacia dónde va y eche 
 | 0,03 a 1 | Chispas | 24 partículas en semiesfera, 30 a 55 studs/s, `Drag` 3 |
 | 0,2 a 1,5 | Columna | Receta 1; se queda en `Crystal` y `Shadow`, y se cierra en `Golden` |
 
+- **Ideas de los vídeos, sin probar aquí:** una sombra redonda en el suelo que llega antes que la estrella, y
+  aros que suben por la columna ([videos.md](../../../../docs/vfx/videos.md)).
 - **Recorrido:** desde unos 500 studs a un lado y 300 de alto. Una curva suave de tres puntos, igual
   para todos los clientes: el servidor manda origen, destino y hora del golpe.
 - **Estela con dos `Beam`, no con un `Trail`:** los dos extremos se calculan con el tiempo, así que
@@ -220,8 +222,8 @@ portón. En el laboratorio, la luz del juego es `"Night"` y `"GoldenNight"`; la 
 | Amanece | 3 s | Una franja cálida cruza el mapa y las bestias nuevas aparecen a su paso |
 
 **La noche es el cielo, no el suelo.** En los juegos de referencia el suelo conserva cerca del 70 % de
-su luz de día y el cielo cae casi a negro ([medido](../../../../docs/vfx/noche-y-eventos.md)). Meta: 65 %
-o más, medido en la captura.
+su luz de día y el cielo cae casi a negro ([medido](../../../../docs/vfx/noche-y-eventos.md)). La nuestra se
+queda en el 57 % en `Meadow` (166 → 95) y se lee bien: por debajo del 50 % hay que mirarlo dos veces.
 
 | Campo | Primera versión | Propuesta de J1 |
 |---|---|---|
@@ -234,7 +236,7 @@ o más, medido en la captura.
 | `Tint` | 210, 208, 255 | 236, 232, 255 |
 
 La primera dejaba la hierba negra y el suelo de `Swamp` en el 35 a 45 % de su luz de día. J1 eligió la
-segunda mirándola en Studio sobre `Meadow`; los otros cuatro biomas, sin ver. Lo que vale es lo que diga
+segunda mirándola en Studio; en sus capturas se lee en `Meadow`, `Swamp` y `Frost`. `Canyon` y `Volcano`, sin ver. Lo que vale es lo que diga
 `Config/Ambience`: esta tabla es para entender el cambio.
 
 - **Las estrellas del motor miden un píxel** (visto por J1). Para que se lean, partículas propias en lo
