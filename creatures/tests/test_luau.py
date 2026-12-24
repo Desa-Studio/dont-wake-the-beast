@@ -215,6 +215,21 @@ class Sleeping(unittest.TestCase):
         # The eyes are shut: they are not in that mesh, however bright they are awake.
         self.assertEqual(level(("Spark", 0.25), ("Tail", 0.5), ("Eyes", 1.0)), "0.5")
 
+    def test_a_creature_that_glows_less_asleep_says_its_own_level(self):
+        def levels(awake: float, lying: float | None) -> tuple[str, str]:
+            """The level of its glow awake and asleep, as its module says them."""
+            skeleton = replace(self.lit.fiche.asleep, glow_level=lying)
+            fiche = replace(self.lit.fiche, asleep=skeleton, glow_level={"Spark": awake})
+            text = module_of(replace(self.lit, fiche=fiche))
+            piece = re.search(r'Name = "Spark", .*GlowLevel = ([\d.]+) ', text).group(1)
+            return piece, re.search(r"GlowLevel = (.*),", asleep_of(text)).group(1)
+
+        self.assertEqual(levels(0.7, 0.35), ("0.7", "0.35"))
+        self.assertEqual(levels(0.7, 0.0), ("0.7", "0"))
+        self.assertEqual(levels(0.7, None), ("0.7", "0.7"))
+        # Never brighter asleep than awake: a mutation that does not glow does not light up lying down.
+        self.assertEqual(levels(0.0, 0.35), ("0", "0"))
+
     def test_a_sleeping_body_that_does_not_glow_has_an_empty_glow_id(self):
         assets = assets_of(self.built)
         # Whatever is left there of when something of it glowed.
