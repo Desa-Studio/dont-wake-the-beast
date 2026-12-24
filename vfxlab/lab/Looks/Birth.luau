@@ -7,7 +7,7 @@ return function(folder: Folder, options: Kit.Options): Kit.Look
 	local colors = Kit.Colors.Crystal
 	local show = column(folder, options.at, colors, options.low, 5)
 	local ring = Kit.ring(folder, options.at, 14, 1.8, colors[2], 70)
-	local deep = Kit.ring(folder, options.at, 11, 1.2, colors[3], -50)
+	local deep = Kit.ring(folder, options.at, 10.5, 1.2, colors[3], -50)
 	local host = Kit.host(folder, options.at + Vector3.new(0, 2, 0), Vector3.new(4, 2, 4))
 	local chips = Kit.emitter(host, Kit.SQUARE, {
 		Color = ColorSequence.new(colors[1], colors[3]),
@@ -28,9 +28,7 @@ return function(folder: Folder, options: Kit.Options): Kit.Look
 		step = function(t: number, eye: Vector3)
 			show(t, eye)
 			ring((t - 0.03) / 0.7)
-			if not options.low then
-				deep((t - 0.12) / 0.8)
-			end
+			deep((t - 0.12) / 0.8)
 		end,
 	}
 end
