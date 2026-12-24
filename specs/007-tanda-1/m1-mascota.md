@@ -59,8 +59,11 @@ fuera no se ve, y no celebra tarde lo que no vio.
 - **Jugado en Studio** el 2026-12-24 de 17:46 a 17:57, un jugador, sobre `d8f3008e`. Bien: elegir otra en `My Pen` en PC y en 667 × 375; dormir
   junto a la caminadora, fuera de ella; irse al cargar y al sacar la carreta, y volver al aparcarla; tres saltos por entrega; saltito y
   corazón con un clic de verdad; irse con la cámara cerca y volver; botón de capturar libre en las dos pantallas.
-- **Mal en ese turno, y corregido en `90ee1f86`:** patinaba al correr, en el teléfono quedaba cortada por abajo y sentada apenas se
-  notaba. **Falta verlo jugado**, y verla con dos jugadores de verdad.
+- **Mal en ese turno, y corregido:** patinaba al correr, en el teléfono quedaba cortada por abajo y sentada apenas se notaba.
+- **Vuelto a jugar** de 18:43 a 18:48 sobre `2522207f`: corriendo a 16 studs/s va a 3,5 studs a un lado y unos 3 atrás, entera en PC y en
+  667 × 375; al dar la vuelta cambia de lado sin tirones; sentada se lee de perfil y de espaldas; la `Meadow Snoozer`, la más pequeña, va a
+  saltitos de unos 0,4 studs, 2,8 por segundo. Sin medir cuánto resbalan aún sus patas en el suelo.
+- **Dos jugadores de verdad:** lo mira Q1.
 
 ### Coste con ocho a la vista (T5)
 
@@ -73,5 +76,5 @@ de los dos módulos con reloj, porque en Studio no hay ocho jugadores. Una pasad
 | Paradas | 0,233 / 0,346 / 0,692 / 2,214 | 0,399 / 0,649 / 1,048 / 1,387 | 0,631 | 19,3 |
 
 - **El criterio se cumple de media y no en el p95**, y solo para `CompanionView`: animar las ocho criaturas cuesta el doble que seguir.
-- Son 155 instancias. Desde `90ee1f86` una mascota sentada ya no se reescribe: el ahorro está sin medir.
+- Son 155 instancias. Desde `90ee1f86` una mascota sentada ya no se reescribe y en `Low` se dibujan menos: el ahorro está sin medir.
 - **Falta un teléfono.**
