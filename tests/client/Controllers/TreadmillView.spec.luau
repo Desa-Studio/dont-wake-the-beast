@@ -1,6 +1,6 @@
 --!strict
 -- Tests for TreadmillView: the belt of each treadmill near the camera moves while somebody trains
--- on it, and the runner plays the run animation of their own Animate (conflict C12).
+-- on it. The runner is not its business: Controllers/Poses moves them.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,8 +15,8 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 local jest = JestGlobals.jest
 
--- Two other players of the server, who train.
-local RUNNER, NEXT_RUNNER = 8000000002, 8000000003
+-- Another player of the server, who trains.
+local RUNNER = 8000000002
 -- The belt of the server's treadmill: its size and how high its middle is.
 local BELT_SIZE = Vector3.new(4.4, 0.2, 9)
 local BELT_HEIGHT = 0.7
@@ -82,9 +82,8 @@ local function zOf(marks: { BasePart }): { number }
 end
 
 -- A character as the engine makes it for `userId`: a root, a Humanoid with its Animator and the
--- default Animate with its run animation, unless `withoutAnimate`. Returns the Animator and the
--- run animation.
-local function runnerCharacter(userId: number, withoutAnimate: boolean?): (Animator, Animation)
+-- default Animate with its run animation. Returns the Animator and the run animation.
+local function runnerCharacter(userId: number): (Animator, Animation)
 	local character = Instance.new("Model")
 	character.Name = `Character{userId}`
 	local root = Instance.new("Part")
@@ -104,7 +103,7 @@ local function runnerCharacter(userId: number, withoutAnimate: boolean?): (Anima
 	runAnim.AnimationId = RUN_ANIMATION
 	runAnim.Parent = run
 	run.Parent = animate
-	animate.Parent = if withoutAnimate then nil else character
+	animate.Parent = character
 	character.Parent = harness.serverRoot
 	harness.roots[userId] = root
 	return animator, runAnim
@@ -160,77 +159,36 @@ describe("TreadmillView belt", function()
 end)
 
 describe("TreadmillView runner", function()
-	it("plays the runner's own run animation and stops it when they step off", function()
+	it("leaves the character of the runner to the poses", function()
 		local animator, runAnim = runnerCharacter(RUNNER)
-		local plot = plotWith(1, Vector3.new(0, 0, 10), RUNNER)
-
-		ClientHarness.check(harness)
-
-		local track = playing(animator, runAnim)
-		assert(track, "expected the run animation to play")
-		expect(track.Looped).toBe(true)
-		expect(track.Priority).toBe(Enum.AnimationPriority.Action)
-
-		local treadmill = assert(plot:FindFirstChild("Treadmill"), "expected the treadmill")
-		treadmill:SetAttribute("TrainingUserId", nil)
-		ClientHarness.check(harness)
-
-		expect(track.IsPlaying).toBe(false)
-	end)
-end)
-
-describe("TreadmillView runners", function()
-	it("plays the run of the new runner when somebody else gets on", function()
-		local firstAnimator, firstRun = runnerCharacter(RUNNER)
-		local nextAnimator, nextRun = runnerCharacter(NEXT_RUNNER)
-		local plot = plotWith(1, Vector3.new(0, 0, 10), RUNNER)
-		ClientHarness.check(harness)
-		local first = assert(playing(firstAnimator, firstRun), "expected the first runner to run")
-
-		local treadmill = assert(plot:FindFirstChild("Treadmill"), "expected the treadmill")
-		treadmill:SetAttribute("TrainingUserId", NEXT_RUNNER)
-		ClientHarness.check(harness)
-
-		expect(first.IsPlaying).toBe(false)
-		expect(playing(nextAnimator, nextRun)).never.toBeNil()
-	end)
-
-	it("moves the belt of a runner whose character has no Animate", function()
-		runnerCharacter(RUNNER, true)
 		plotWith(1, Vector3.new(0, 0, 10), RUNNER)
+
 		ClientHarness.check(harness)
-		local before = zOf(marksOf(1))
 
-		harness.frame:Fire(FRAME)
-
-		expect(zOf(marksOf(1))).never.toEqual(before)
+		expect(playing(animator, runAnim)).toBeNil()
 	end)
 end)
 
 describe("TreadmillView teardown", function()
-	it("drops the marks and stops the run when the plot goes away", function()
-		local animator, runAnim = runnerCharacter(RUNNER)
+	it("drops the marks when the plot goes away", function()
 		local plot = plotWith(1, Vector3.new(0, 0, 10), RUNNER)
 		ClientHarness.check(harness)
-		local track = assert(playing(animator, runAnim), "expected the run animation to play")
+		expect(#marksOf(1) > 0).toBe(true)
 
 		plot:Destroy()
 		task.wait()
 
 		expect(#marksOf(1)).toBe(0)
-		expect(track.IsPlaying).toBe(false)
 	end)
 
 	it("drops a treadmill that leaves the camera's reach", function()
-		local animator, runAnim = runnerCharacter(RUNNER)
 		plotWith(1, Vector3.new(0, 0, 10), RUNNER)
 		ClientHarness.check(harness)
-		local track = assert(playing(animator, runAnim), "expected the run animation to play")
+		expect(#marksOf(1) > 0).toBe(true)
 
 		harness.here += Vector3.new(1000, 0, 0)
 		ClientHarness.check(harness)
 
 		expect(#marksOf(1)).toBe(0)
-		expect(track.IsPlaying).toBe(false)
 	end)
 end)

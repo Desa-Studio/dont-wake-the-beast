@@ -1,10 +1,9 @@
 --!strict
 -- TreadmillView: on each plot the server tags `Plot` whose treadmill is within
 -- Config/World.PenViewDistance of the camera, draws marks on the belt and runs them while somebody
--- trains on it (`TrainingUserId`), and makes that runner run in place with the run animation of
--- their own Animate, on every client (conflict C12 of plan-s4.md). A runner without Animate or
--- without Animator gets only the belt. Everything comes in by streaming: what is not there yet is
--- looked for again a few times per second, and who trains is followed as it changes.
+-- trains on it (`TrainingUserId`). The runner is moved by Controllers/Poses. Everything comes in by
+-- streaming: what is not there yet is looked for again a few times per second, and who trains is
+-- followed as it changes.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,9 +16,6 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ClientContext = ClientContext.ClientContext
 
--- The run animation playing on a runner's character.
-type Run = { userId: number, character: Instance, track: AnimationTrack }
-
 -- One tagged plot and what this client draws for it while its treadmill is in reach.
 type Plot = {
 	model: Model,
@@ -31,7 +27,6 @@ type Plot = {
 	-- How far the marks have run along the belt, from 0 up to the belt's length.
 	phase: number,
 	runner: number?,
-	run: Run?,
 	-- The treadmill whose runner is followed, and what follows it.
 	treadmill: Instance?,
 	watch: Packages.Trove,
@@ -102,17 +97,7 @@ local function draw(plot: Plot, belt: BasePart, root: Folder)
 	plot.view = view
 end
 
-local function stopRun(plot: Plot)
-	local run = plot.run
-	if run then
-		run.track:Stop()
-		run.track:Destroy()
-		plot.run = nil
-	end
-end
-
 local function drop(plot: Plot)
-	stopRun(plot)
 	table.clear(plot.marks)
 	if plot.view then
 		plot.view:Destroy()
@@ -120,42 +105,10 @@ local function drop(plot: Plot)
 	end
 end
 
--- The run animation of the character of `userId`, from its own Animate, playing in a loop above
--- its walk and idle. Nil while it has no character, no Animate or no Animator.
-local function startRun(userId: number): Run?
-	local rootOf = ctx.deps.rootOf
-	local root = if rootOf then rootOf(userId) else nil
-	local character = if root then root.Parent else nil
-	if character == nil then
-		return nil
-	end
-	local animate = character:FindFirstChild("Animate")
-	local run = if animate then animate:FindFirstChild("run") else nil
-	local animation = if run then run:FindFirstChild("RunAnim") else nil
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	local animator = if humanoid then humanoid:FindFirstChildOfClass("Animator") else nil
-	if animator == nil or animation == nil or not animation:IsA("Animation") then
-		return nil
-	end
-	local track = animator:LoadAnimation(animation)
-	track.Priority = Enum.AnimationPriority.Action
-	track.Looped = true
-	track:Play()
-	return { userId = userId, character = character, track = track }
-end
-
--- Plays the run of the runner of `plot`, and stops one that is not theirs any more: they stepped
--- off, somebody else trains, or their character is a new one.
-local function followRunner(plot: Plot, treadmill: Instance)
+-- Reads who runs on `treadmill`, that of `plot`.
+local function readRunner(plot: Plot, treadmill: Instance)
 	local value = treadmill:GetAttribute("TrainingUserId")
 	plot.runner = if type(value) == "number" then value else nil
-	local run, runner = plot.run, plot.runner
-	if run and (run.userId ~= runner or run.character.Parent == nil) then
-		stopRun(plot)
-	end
-	if runner and plot.run == nil then
-		plot.run = startRun(runner)
-	end
 end
 
 -- Follows who runs on `treadmill`, that of `plot`, from now on: the belt starts with the runner and does
@@ -166,7 +119,7 @@ local function watch(plot: Plot, treadmill: Instance)
 		plot.treadmill = treadmill
 		plot.watch:Connect(treadmill:GetAttributeChangedSignal("TrainingUserId"), function()
 			if plot.view then
-				followRunner(plot, treadmill)
+				readRunner(plot, treadmill)
 			end
 		end)
 	end
@@ -192,7 +145,7 @@ local function check(root: Folder)
 				draw(plot, belt, root)
 			end
 			watch(plot, treadmill)
-			followRunner(plot, treadmill)
+			readRunner(plot, treadmill)
 		elseif plot.view then
 			plot.runner = nil
 			drop(plot)
@@ -233,7 +186,6 @@ local function track(instance: Instance)
 		marks = {},
 		phase = 0,
 		runner = nil,
-		run = nil,
 		treadmill = nil,
 		watch = connections:Extend(),
 	}

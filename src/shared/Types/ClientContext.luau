@@ -311,7 +311,7 @@ export type PanelControlsController = ClientModule & {
 -- Draws the beasts and the coins of the pens near the camera.
 export type PenViewController = ClientModule & WorldViews.Detailed
 
--- Draws each treadmill's belt moving and the player who trains on it running in place.
+-- Draws each treadmill's belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
