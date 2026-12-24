@@ -2,6 +2,7 @@
 -- Tests for the numbers of Speed of TreadmillView: what the player gains goes up by their head, together
 -- and never many at once, and nothing shows for who does not train.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local TreadmillEffects = require(ReplicatedStorage.Shared.Config.TreadmillEffects)
@@ -68,6 +69,15 @@ local function shown(): { string }
 end
 
 describe("TreadmillView numbers", function()
+	it("are smaller on the screen of a phone", function()
+		local SpeedNumbers = require(
+			StarterPlayer.StarterPlayerScripts.Client.Controllers.TreadmillView.SpeedNumbers
+		)
+
+		expect(SpeedNumbers.factorFor(1080)).toBe(1)
+		expect(SpeedNumbers.factorFor(375)).toBe(0.6)
+	end)
+
 	it("shows together what was gained since the last one", function()
 		train(true)
 		pass(TreadmillEffects.Numbers.Every + 2 * FRAME)
