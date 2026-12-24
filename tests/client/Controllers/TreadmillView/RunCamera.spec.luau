@@ -29,6 +29,8 @@ end)
 
 afterEach(function()
 	RunCamera.stop()
+	-- To the end of the way back, and the limit the step after.
+	RunCamera.step(1)
 	RunCamera.step(0)
 	camera:Destroy()
 end)
@@ -90,7 +92,9 @@ describe("RunCamera zoom", function()
 		expect(zoom.CameraMinZoomDistance).toBe(0.5)
 		expect(zoom.CameraMaxZoomDistance).toBe(128)
 	end)
+end)
 
+describe("RunCamera got on again", function()
 	it("remembers where the player was when they get on again in the same frame", function()
 		RunCamera.start(camera, zoom)
 		pass(LOOK.Seconds + 0.1)
@@ -99,6 +103,24 @@ describe("RunCamera zoom", function()
 		RunCamera.start(camera, zoom)
 		RunCamera.stop()
 
+		-- The whole way back (Infra/CameraShot).
+		RunCamera.step(1)
+		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
+	end)
+
+	it("remembers it too when they get on again on the way back", function()
+		RunCamera.start(camera, zoom)
+		pass(LOOK.Seconds + 0.1)
+		camera.CFrame = CFrame.new(0, 0, LOOK.Studs)
+		RunCamera.stop()
+		pass(0.15)
+		camera.CFrame = CFrame.new(0, 0, 16)
+		RunCamera.start(camera, zoom)
+		pass(LOOK.Seconds + 0.1)
+		camera.CFrame = CFrame.new(0, 0, LOOK.Studs)
+		RunCamera.stop()
+
+		RunCamera.step(1)
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 	end)
 

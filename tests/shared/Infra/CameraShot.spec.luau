@@ -30,6 +30,11 @@ local function pass(key: string)
 	end
 end
 
+-- Has the camera come back from `key`, which stopped. How it does is in CameraShotReturn.spec.
+local function comeBack(key: string)
+	CameraShot.step(key, 1)
+end
+
 beforeEach(function()
 	camera = Instance.new("Camera")
 	camera.Focus = CFrame.identity
@@ -40,8 +45,10 @@ end)
 afterEach(function()
 	CameraShot.stop("run")
 	CameraShot.stop("pull")
-	CameraShot.step("run", 0)
-	CameraShot.step("pull", 0)
+	for _, key in { "run", "pull" } do
+		comeBack(key)
+		CameraShot.step(key, 0)
+	end
 	camera:Destroy()
 end)
 
@@ -65,6 +72,7 @@ describe("CameraShot", function()
 		stand(PULL.Studs)
 
 		CameraShot.stop("pull")
+		comeBack("pull")
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 		CameraShot.step("pull", 0.05)
 		expect(zoom.CameraMaxZoomDistance).toBe(128)
@@ -77,6 +85,7 @@ describe("CameraShot", function()
 			pass("pull")
 			stand(PULL.Studs)
 			CameraShot.stop("pull")
+			comeBack("pull")
 			CameraShot.step("run", 0.05)
 			expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 		end
@@ -89,6 +98,7 @@ describe("CameraShot and who goes farther", function()
 		pass("run")
 		stand(45)
 		CameraShot.stop("run")
+		comeBack("run")
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 		CameraShot.step("run", 0.05)
 	end)
@@ -117,12 +127,15 @@ describe("CameraShot with two shots", function()
 		stand(RUN.Studs)
 
 		CameraShot.stop("run")
+		comeBack("run")
+		CameraShot.step("run", 0)
 		pass("pull")
 		expect(zoom.CameraMinZoomDistance).toBe(0.5)
 		expect(zoom.CameraMaxZoomDistance).toBe(128)
 
 		-- It was the training that took the camera that far, not the player.
 		CameraShot.stop("pull")
+		comeBack("pull")
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 	end)
 
@@ -136,6 +149,7 @@ describe("CameraShot with two shots", function()
 		stand(RUN.Studs)
 
 		CameraShot.stop("run")
+		comeBack("run")
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 	end)
 end)
@@ -151,6 +165,7 @@ describe("CameraShot started again", function()
 		stand(PULL.Studs)
 
 		CameraShot.stop("pull")
+		comeBack("pull")
 		expect(zoom.CameraMinZoomDistance).toBe(0.5)
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 		CameraShot.step("pull", 0.05)
