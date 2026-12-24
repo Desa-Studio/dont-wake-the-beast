@@ -1,12 +1,12 @@
 # Eruption King: a silverback with a volcano on its back. All shoulders, on its knuckles, a mane round
 # the face and a crown of basalt; behind the neck rises a cone of old flows with a broken rim, and
 # the lava of its crater, that spills through two gaps, is what glows. Proposed line of the bestiary:
-# biped, 12 tall x 11 long. It sleeps on its belly as a gorilla does, its head on its arms.
+# biped, 12,1 tall x 10 long. It sleeps on its belly as a gorilla does, its head on its arms.
 id = "volcano_legendary"
 name = "Eruption King"
 plan = "biped"
 triangles = 6000
-size = [9.4, 12.4, 11.4]
+size = [9.4, 12.4, 10.6]
 body = [5.5, 5.5, 8.0]
 sleep = "head_on_paws"
 
