@@ -172,6 +172,13 @@ function HudLayout.placeCounter(counter: Frame, layer: Instance, above: number)
 	counter.Size = UDim2.fromOffset(COUNTER.Size.X, COUNTER.Size.Y)
 end
 
+-- Puts `meter`, the bar of the next rebirth, right under the Speed on `layer`.
+function HudLayout.placeMeter(meter: Frame, layer: Instance)
+	HudLayout.placeCounter(meter, layer, 2)
+	local size = Theme.Hud.Meter.Size
+	meter.Size = UDim2.fromOffset(size.X, size.Y)
+end
+
 -- Folds Roblox's list of players each time the counters go to its corner, which is when `layer` gets as
 -- low as a phone's. While they stay there it is not folded again: then it is the player who opened it over
 -- them.

@@ -42,6 +42,18 @@ local Counter = frozen({
 	}),
 })
 
+-- The bar of the next rebirth, right under the Speed: `Size` px with its icon, which sticks out of it.
+local Meter = frozen({ Size = Vector2.new(176, 24), Icon = 30, Gap = 4 })
+
+-- What to do next, once the tutorial is over, where the tutorial spoke: a button of `Button` px with the bar
+-- of how far the player is, `Bar` px tall and `Share` of its width, over its lower edge.
+local Goal = frozen({
+	Size = Vector2.new(340, 74),
+	Button = 56,
+	Bar = 24,
+	Share = 0.62,
+})
+
 -- The HUD of a layer lower than `Height`, which is a phone's. Sprint goes at the left of Roblox's jump
 -- button and Calm, with a bar of `Bar` px, up and left of it, beside Capture: each `Right` and `Bottom`
 -- px off its corner of the layer. The key of Sprint sticks `KeyDip` px into its tile, from over it. The
@@ -65,7 +77,7 @@ local Compact = frozen({
 })
 
 -- The cart HUD: the bar of the cage, `Gap` px under the last row of the Sleep bars, turns to danger
--- under `Danger` of its life. The button that takes the cart out goes under the counters, up to `Button`
+-- under `Danger` of its life. The button that takes the cart out goes under the counters and the bar of the rebirth, up to `Button`
 -- px, `ButtonTop` px from the top, over the thumb that rests on a tablet's thumbstick, from `Near` studs
 -- around the parked cart; that of the repair takes no press before `Settle` seconds. The barrier hint shows from `HintDistance` studs away, as a button of `Hint` px;
 -- on a phone it goes under the buttons.
@@ -74,7 +86,7 @@ local Cart = frozen({
 	Gap = 6,
 	Danger = 0.3,
 	Button = Vector2.new(220, 60),
-	ButtonTop = 292,
+	ButtonTop = 314,
 	Near = 3,
 	Settle = 0.4,
 	HintDistance = 30,
@@ -90,7 +102,7 @@ local Cart = frozen({
 local Chat = frozen({
 	Clear = 6,
 	BottomCenter = 458,
-	ButtonsBottom = 360,
+	ButtonsBottom = 382,
 	TilesBottom = 168,
 	Slide = 0.5,
 	Settle = 3,
@@ -174,6 +186,8 @@ local Scene = frozen({
 return frozen({
 	Buttons = Buttons,
 	Counter = Counter,
+	Meter = Meter,
+	Goal = Goal,
 	Compact = Compact,
 	Cart = Cart,
 	Chat = Chat,

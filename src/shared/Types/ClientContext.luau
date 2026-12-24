@@ -271,6 +271,8 @@ export type EconomyControlsController = ClientModule & {
 	read WaitingChanged: Signal<>,
 	read CoinsChanged: Signal<number>,
 	read PenChanged: Signal<>,
+	-- Fires with the coins per second the pen makes, when they change.
+	read RateChanged: Signal<number>,
 	read UpgradesChanged: Signal<>,
 	read FullPenChanged: Signal<Economy.PenEntry?>,
 	read OfflineEarnedChanged: Signal<number>,

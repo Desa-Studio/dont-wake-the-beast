@@ -1,0 +1,158 @@
+--!strict
+-- Tests for GoalLine (spec 006): what the player should do next, how far they are, and the button that
+-- pays it or shows the way.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+local root: Frame
+local watch: Probe.Watch
+
+beforeEach(function()
+	jest.resetModules()
+	watch = Probe.watch()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	screen = require(UI.Hud.GoalLine).build(stage, ctx)
+	root = screen.instance :: Frame
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function push(values: { [string]: unknown }, cleared: { string }?)
+	ShopSteps.pushRaw(harness, values, cleared)
+end
+
+local function text(): string
+	return Probe.buttonText(root, "GoalButton")
+end
+
+local function press()
+	Probe.handlers(watch, root, "GoalButton").activate(nil)
+end
+
+describe("GoalLine", function()
+	it("shows nothing in the tutorial, and the first goal as it ends", function()
+		push({ tutorial = { step = 6, goal = "upgrade" }, speed = 200 })
+		expect(root.Visible).toBe(false)
+
+		push({ goals = 0 }, { "tutorial" })
+
+		expect(root.Visible).toBe(true)
+		expect(text()).toBe("Bring home 4 beasts")
+		expect(Probe.shows(root, "0/4")).toBe(true)
+	end)
+
+	it("says how far the player is as they train", function()
+		push({
+			goals = 1,
+			speed = 150,
+			training = { speed = 150, at = harness.clock:now(), rate = 5, boostedUntil = 0 },
+		})
+		expect(Probe.shows(root, "150/300")).toBe(true)
+
+		ClientHarness.advance(harness, 10)
+
+		expect(Probe.shows(root, "200/300")).toBe(true)
+	end)
+
+	it("counts nothing for what is done at once", function()
+		push({ goals = 7 })
+		expect(text()).toBe("Unlock Swamp")
+		expect(Probe.shows(root, "0/1")).toBe(false)
+	end)
+
+	it("goes away with a beast in the arms and comes back without it", function()
+		push({ goals = 1 })
+		ShopSteps.carry(harness, 1)
+		expect(root.Visible).toBe(false)
+
+		push({ trip = {} })
+		expect(root.Visible).toBe(true)
+	end)
+
+	it("is silent under a panel", function()
+		push({ goals = 1 })
+		ctx.PanelControls.open("Shop")
+		expect(root.Visible).toBe(false)
+		ctx.PanelControls.close()
+		expect(root.Visible).toBe(true)
+	end)
+
+	it("leaves for good after the last goal", function()
+		push({ goals = 12, rebirths = 4 })
+		expect(root.Visible).toBe(false)
+	end)
+end)
+
+describe("GoalLine pressed", function()
+	it("leads to where the goal is done", function()
+		local lead = jest.spyOn(ctx.GoalControls, "lead")
+		push({ goals = 2 })
+		press()
+		expect(lead).toHaveBeenCalledTimes(1)
+		expect(ClientHarness.sentNames(harness)).toEqual({})
+	end)
+
+	it("claims a goal that is met, waits and shows the next one", function()
+		push({ goals = 1, speed = 450, uncollected = { value = 0, at = 1000, rate = 4 } })
+		expect(text()).toBe("Claim 120!")
+
+		press()
+		expect(harness.sent[1].args).toEqual({ goal = 2 })
+		expect(text()).toBe("Waiting…")
+		expect(Probe.isEnabled(root, "GoalButton")).toBe(false)
+
+		push({ goals = 2 })
+		expect(text()).toBe("Buy 3 upgrades")
+		expect(Probe.isEnabled(root, "GoalButton")).toBe(true)
+	end)
+
+	it("sends who can rebirth to the circle, once there is nothing to claim", function()
+		local lead = jest.spyOn(ctx.GoalControls, "leadToRebirth")
+		push({ goals = 1, speed = 2000, coins = 20000 })
+		expect(text()).toBe("Claim 50!")
+
+		push({ goals = 2 })
+		expect(text()).toBe("Ready to rebirth!")
+		press()
+		expect(lead).toHaveBeenCalledTimes(1)
+	end)
+
+	it("says to step off the treadmill to who asks for the way from it", function()
+		local Toast = require(UI.Primitives.Toast)
+		local show = jest.spyOn(Toast, "show").mockImplementation(function() end)
+		local lead = jest.spyOn(ctx.GoalControls, "lead")
+		push({
+			goals = 2,
+			training = { speed = 0, at = harness.clock:now(), rate = 5, boostedUntil = 0 },
+		})
+		press()
+		expect(show).toHaveBeenCalledWith("Step off the treadmill first.", "bad")
+		expect(lead).never.toHaveBeenCalled()
+	end)
+end)

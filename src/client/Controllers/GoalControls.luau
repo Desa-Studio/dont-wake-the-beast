@@ -112,6 +112,7 @@ end
 function GoalControls.start()
 	connections:Connect(ctx.ClientState.changed(KEY), onGoals)
 	connections:Connect(ctx.EconomyControls.PenChanged, tell)
+	connections:Connect(ctx.EconomyControls.RateChanged, tell)
 	connections:Connect(ctx.EconomyControls.UpgradesChanged, tell)
 	connections:Connect(ctx.EconomyControls.CoinsChanged, tell)
 	connections:Connect(ctx.ProgressControls.SpeedChanged, tell)

@@ -129,13 +129,15 @@ describe("App.screens of the shop and the tutorial", function()
 		local at = assert(table.find(names, "Announcement"), "expected the Announcement")
 		local panel = assert(table.find(names, "BiomesPanel"), "expected the BiomesPanel")
 
-		expect(table.move(names, at + 1, at + 6, 1, {})).toEqual({
+		expect(table.move(names, at + 1, at + 8, 1, {})).toEqual({
 			"LegendaryScene",
 			"SecondChanceButton",
 			"DangerEdge",
 			"DangerOrder",
 			"ZoneName",
 			"TutorialHint",
+			"GoalLine",
+			"RebirthMeter",
 		})
 		expect(layers.DangerEdge).toBe("edge")
 		expect(names[panel + 1]).toBe("ShopPanel")

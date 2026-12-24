@@ -1,0 +1,248 @@
+--!strict
+-- GoalLine: what the player should do next once the tutorial is over (spec 006), where the tutorial spoke:
+-- one goal, with a bar of how far they are. A press leads there with the arrow. A goal that is met turns
+-- green and a press pays it; with nothing to claim, who can rebirth reads that instead. It goes away with a
+-- beast in the arms, and it is the last of those who speak at the top center (Hud/Speech).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Pulse = require(script.Parent.Parent.Motion.Pulse)
+local Button = require(script.Parent.Parent.Primitives.Button)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
+local Toast = require(script.Parent.Parent.Primitives.Toast)
+local Refusal = require(script.Parent.Parent.Refusal)
+local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
+local Speech = require(script.Parent.Speech)
+
+type ClientContext = ClientContext.ClientContext
+
+local NAME = "GoalLine"
+local TEXTS = Copy.Goals
+local PLACE = Theme.Hud.Goal
+local TIMING = Theme.Motion
+-- The icon of each kind of goal; one of a biome has that of the biome.
+local ICONS: { [Goal.Kind]: string } = {
+	beasts = "Paw",
+	speed = "Speed",
+	upgrades = "Upgrades",
+	cart = "Cart",
+	epic = "Paw",
+	biome = "Meadow",
+	beastOf = "Paw",
+	rebirths = "Rebirth",
+}
+table.freeze(ICONS)
+-- The kinds with nothing to count: the bar would only say none or all.
+local AT_ONCE: { [Goal.Kind]: boolean } = { rebirths = true }
+table.freeze(AT_ONCE)
+
+-- What the button says and what a press does. Two with the same `key` are the same thing to the player.
+type Face = {
+	read key: string,
+	read text: string,
+	read theme: string,
+	read icon: string,
+	read calls: boolean,
+	read isWaiting: boolean,
+	read counts: Goal.GoalView?,
+	read press: () -> (),
+}
+
+type View = {
+	read root: Frame,
+	read button: Button.Handle,
+	read bar: ProgressBar.Handle,
+	read pop: UIScale,
+	read popIn: Tween,
+	read pulsing: UIScale,
+	stopPulse: (() -> ())?,
+	face: Face?,
+}
+
+local GoalLine = {}
+
+-- Runs `lead`, unless the player is on the treadmill: from there nobody follows an arrow.
+local function guide(ctx: ClientContext, place: Goal.Place, lead: () -> ())
+	if ctx.ProgressControls.training() == nil then
+		lead()
+	elseif place ~= "Treadmill" then
+		Toast.show(Refusal.text("Progress", "training"), "bad")
+	end
+end
+
+-- The face of a goal that is not met yet.
+local function goalFace(ctx: ClientContext, view: Goal.GoalView): Face
+	local goal = view.goal
+	return {
+		key = goal.Id,
+		text = TEXTS.List[goal.Id],
+		theme = "blue",
+		icon = if goal.Kind == "biome" and goal.Biome then goal.Biome else ICONS[goal.Kind],
+		calls = false,
+		isWaiting = false,
+		counts = if goal.Need > 1 and not AT_ONCE[goal.Kind] then view else nil,
+		press = function()
+			guide(ctx, goal.Place, ctx.GoalControls.lead)
+		end,
+	}
+end
+
+-- What the line says now, whatever covers it; nil when there is nothing to do next.
+local function faceOf(ctx: ClientContext): Face?
+	local goals = ctx.GoalControls
+	local view = goals.view()
+	if view and view.isMet then
+		local isWaiting = goals.isClaiming()
+		return {
+			key = `claim{view.number}{isWaiting}`,
+			text = if isWaiting
+				then TEXTS.Waiting
+				else string.format(TEXTS.Claim, Format.short(view.reward)),
+			theme = "green",
+			icon = "Coin",
+			calls = not isWaiting,
+			isWaiting = isWaiting,
+			counts = nil,
+			press = goals.claim,
+		}
+	elseif goals.rebirthProgress() == 1 then
+		return {
+			key = "rebirth",
+			text = TEXTS.CanRebirth,
+			theme = "orange",
+			icon = "Rebirth",
+			calls = true,
+			isWaiting = false,
+			counts = nil,
+			press = function()
+				guide(ctx, "Rebirth", goals.leadToRebirth)
+			end,
+		}
+	end
+	return if view then goalFace(ctx, view) else nil
+end
+
+-- Draws `face` on `view`: another thing to do pops in; the same one only counts.
+local function draw(view: View, face: Face)
+	local before = view.face
+	view.face = face
+	if before == nil or before.key ~= face.key then
+		view.button.setTheme(face.theme)
+		view.button.setIcon(face.icon)
+		view.button.setWaiting(face.isWaiting)
+		view.pop.Scale = TIMING.Toast.InScale
+		view.popIn:Play()
+	end
+	if before == nil or before.text ~= face.text then
+		view.button.setText(face.text)
+	end
+	Pulse.toggle(view, view.pulsing, face.calls)
+	local counts = face.counts
+	view.bar.instance.Visible = counts ~= nil
+	if counts then
+		view.bar.setValue(counts.have / counts.goal.Need)
+		view.bar.setText(
+			string.format(TEXTS.Progress, Format.progress(counts.have, counts.goal.Need))
+		)
+	end
+end
+
+local function build(parent: Instance, trove: Packages.Trove): View
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	root.Visible = false
+	-- Three frames, for three things that scale: the pulse, the pop and the button under a finger.
+	local holder = Layers.frame("Holder", root)
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Position = UDim2.fromScale(0.5, 0.5)
+	holder.Size = UDim2.fromScale(1, 1)
+	local pulsing = Instance.new("UIScale")
+	pulsing.Name = "Pulse"
+	pulsing.Parent = holder
+	local body = Layers.frame("Body", holder)
+	body.AnchorPoint = Vector2.new(0.5, 0.5)
+	body.Position = UDim2.fromScale(0.5, 0.5)
+	body.Size = UDim2.fromScale(1, 1)
+	local pop = Instance.new("UIScale")
+	pop.Name = "Pop"
+	pop.Parent = body
+	local press: () -> ()
+	local button = Button.new(body, {
+		text = "",
+		theme = "blue",
+		style = "Small",
+		icon = "Paw",
+		onActivated = function()
+			press()
+		end,
+	})
+	Layers.own(trove, button)
+	button.instance.Name = "GoalButton"
+	button.instance.Size = UDim2.new(1, 0, 0, PLACE.Button)
+	local bar = ProgressBar.new(body, { tone = "calm" })
+	Layers.own(trove, bar)
+	bar.instance.Name = "GoalBar"
+	bar.instance.AnchorPoint = Vector2.new(0.5, 1)
+	bar.instance.Position = UDim2.fromScale(0.5, 1)
+	bar.instance.Size = UDim2.new(PLACE.Share, 0, 0, PLACE.Bar)
+	bar.instance.ZIndex = Layers.Z.Sticker
+	local view: View = {
+		root = root,
+		button = button,
+		bar = bar,
+		pop = pop,
+		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
+		pulsing = pulsing,
+		stopPulse = nil,
+		face = nil,
+	}
+	press = function()
+		local face = view.face
+		if face then
+			face.press()
+		end
+	end
+	trove:Add(function()
+		Pulse.toggle(view, pulsing, false)
+	end)
+	root.Parent = parent
+	return view
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function GoalLine.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local view = build(parent, trove)
+	local voice: Speech.Voice
+	local function look()
+		local isFree = #ctx.TripControls.cargo() == 0 and voice.may()
+		local face = if isFree then faceOf(ctx) else nil
+		view.root.Visible = face ~= nil
+		if face then
+			draw(view, face)
+		end
+	end
+	voice = Speech.join(parent, ctx, "Goal", trove, look)
+	HudLayout.followSpeech(view.root, parent, ctx, PLACE.Size, trove)
+	trove:Connect(ctx.GoalControls.Changed, look)
+	trove:Connect(ctx.TripControls.CargoChanged, look)
+	trove:Connect(ctx.GoalControls.Refused, function(code: string)
+		Toast.show(Refusal.text("Goals", code), "bad")
+	end)
+	look()
+	return table.freeze({
+		instance = view.root,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return GoalLine

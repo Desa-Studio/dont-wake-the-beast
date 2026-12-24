@@ -32,9 +32,51 @@ local HUD: { Steps.State } = {
 	{
 		name = "Hud.Carrying",
 		shows = { "SleepBar", "CageRow", "CartButton" },
+		-- What guides the player at home would be in the way.
+		hides = { "GoalLine", "RebirthMeter" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
-			Steps.push(harness, Steps.trip(6, { coins = 3200000, speed = 608256000000 }))
+			Steps.push(harness, Steps.trip(6, { coins = 3200000, speed = 608256000000, goals = 3 }))
+		end,
+	},
+	{
+		name = "Hud.Goal",
+		shows = { "GoalLine", "GoalBar", "RebirthMeter", "OpenShop", "CoinsCounter" },
+		hides = { "TutorialHint", "CartButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			Steps.push(
+				harness,
+				{ plot = 1, goals = 5, pen = Steps.pen(6), coins = 5200, speed = 640 }
+			)
+		end,
+	},
+	{
+		-- All that may be there at once at home: the parked cart too, and the longest goal.
+		name = "Hud.GoalAtTheCart",
+		shows = { "GoalLine", "RebirthMeter", "CartButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.cart
+			Steps.push(harness, Steps.trip(0, { goals = 8, rebirths = 2, coins = 99999 }))
+		end,
+	},
+	{
+		name = "Hud.GoalClaim",
+		shows = { "GoalLine", "RebirthMeter", Steps.text("Claim 108K!") },
+		hides = { "GoalBar" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			local uncollected = { value = 0, at = 1000, rate = 3600 }
+			Steps.push(harness, { plot = 1, goals = 1, speed = 900, uncollected = uncollected })
+		end,
+	},
+	{
+		name = "Hud.CanRebirth",
+		shows = { Steps.text("Ready to rebirth!"), Steps.text("Rebirth ready!") },
+		hides = { "GoalBar" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			Steps.push(harness, { plot = 1, goals = 6, speed = 2100, coins = 21000 })
 		end,
 	},
 	{

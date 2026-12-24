@@ -23,6 +23,7 @@ local SCOPE = "EconomyControls"
 
 local coinsChanged: Signal<number> = Signal.new()
 local penChanged: Signal<> = Signal.new()
+local rateChanged: Signal<number> = Signal.new()
 local upgradesChanged: Signal<> = Signal.new()
 local fullPenChanged: Signal<PenEntry?> = Signal.new()
 local offlineEarnedChanged: Signal<number> = Signal.new()
@@ -36,6 +37,7 @@ EconomyControls.name = "EconomyControls"
 -- Each fires when what it names changes; Refused, with the code of a refusal of the server.
 EconomyControls.CoinsChanged = coinsChanged
 EconomyControls.PenChanged = penChanged
+EconomyControls.RateChanged = rateChanged
 EconomyControls.UpgradesChanged = upgradesChanged
 EconomyControls.FullPenChanged = fullPenChanged
 EconomyControls.OfflineEarnedChanged = offlineEarnedChanged
@@ -105,7 +107,12 @@ local function onUncollected(value: unknown)
 		Log.warn(SCOPE, "ignored an uncollected state that is not value, instant and rate")
 		return
 	end
+	local before = if uncollected then uncollected.rate else 0
 	uncollected = state
+	local rate = if state then state.rate else 0
+	if rate ~= before then
+		rateChanged:Fire(rate)
+	end
 end
 
 local function onUpgrades(value: unknown)
