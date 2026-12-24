@@ -247,38 +247,8 @@ export type TripControlsController = ClientModule & {
 	read CalmRefused: Signal<string>,
 }
 
--- What the economy HUD and panels read and ask for: the coins, the pen and the upgrades. The
--- requests are fire and forget; a refusal comes back through Refused with its code.
-export type EconomyControlsController = ClientModule & {
-	read coins: () -> number,
-	read pen: () -> { Economy.PenEntry },
-	read penCapacity: () -> number,
-	-- The coins on the pen as a function of time, or nil until the server sent them.
-	read uncollected: () -> Economy.Uncollected?,
-	read upgrades: () -> Economy.UpgradeLevels,
-	-- The beast waiting in the player's arms for room in a full pen, or nil when none waits.
-	read fullPen: () -> Economy.PenEntry?,
-	-- What the pen made while the player was away, as the server sent it once after the load.
-	read offlineEarned: () -> number,
-	read sell: (index: number, entry: Economy.PenEntry) -> (),
-	read resolveFullPen: (index: number, entry: Economy.PenEntry) -> (),
-	read buy: (name: Economy.UpgradeName) -> (),
-	-- Whether the server already sent it.
-	read isLoaded: (key: "pen" | "upgrades") -> boolean,
-	-- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>". WaitingChanged fires
-	-- when one starts and when it ends.
-	read isWaiting: (key: string) -> boolean,
-	read WaitingChanged: Signal<>,
-	read CoinsChanged: Signal<number>,
-	read PenChanged: Signal<>,
-	-- Fires with the coins per second the pen makes, when they change.
-	read RateChanged: Signal<number>,
-	read UpgradesChanged: Signal<>,
-	read FullPenChanged: Signal<Economy.PenEntry?>,
-	read OfflineEarnedChanged: Signal<number>,
-	-- Fires with the code of the server's refusal of a sale or a purchase.
-	read Refused: Signal<string>,
-}
+-- What the economy HUD and panels read and ask for: its functions are in Types/Economy.
+export type EconomyControlsController = ClientModule & Economy.EconomyControlsApi
 
 -- What the progress HUD and the rebirth panel read and ask for: its functions are in
 -- Types/Progress.

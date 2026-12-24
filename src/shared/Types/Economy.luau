@@ -93,6 +93,39 @@ export type PenApi<S> = {
 	read Collected: Signal<S, number>,
 }
 
+-- What the economy HUD and panels read and ask for: the coins, the pen and the upgrades. The
+-- requests are fire and forget; a refusal comes back through Refused with its code. ClientContext wraps it.
+export type EconomyControlsApi = {
+	read coins: () -> number,
+	read pen: () -> { PenEntry },
+	read penCapacity: () -> number,
+	-- The coins on the pen as a function of time, or nil until the server sent them.
+	read uncollected: () -> Uncollected?,
+	read upgrades: () -> UpgradeLevels,
+	-- The beast waiting in the player's arms for room in a full pen, or nil when none waits.
+	read fullPen: () -> PenEntry?,
+	-- What the pen made while the player was away, as the server sent it once after the load.
+	read offlineEarned: () -> number,
+	read sell: (index: number, entry: PenEntry) -> (),
+	read resolveFullPen: (index: number, entry: PenEntry) -> (),
+	read buy: (name: UpgradeName) -> (),
+	-- Whether the server already sent it.
+	read isLoaded: (key: "pen" | "upgrades") -> boolean,
+	-- Whether a request waits for its answer: "sell", "resolve" or "buy:<upgrade>". WaitingChanged fires
+	-- when one starts and when it ends.
+	read isWaiting: (key: string) -> boolean,
+	read WaitingChanged: Signal<>,
+	read CoinsChanged: Signal<number>,
+	read PenChanged: Signal<>,
+	-- Fires with the coins per second the pen makes, when they change.
+	read RateChanged: Signal<number>,
+	read UpgradesChanged: Signal<>,
+	read FullPenChanged: Signal<PenEntry?>,
+	read OfflineEarnedChanged: Signal<number>,
+	-- Fires with the code of the server's refusal of a sale or a purchase.
+	read Refused: Signal<string>,
+}
+
 -- Every upgrade, in the order the upgrades panel lists them.
 local UpgradeNames: { UpgradeName } =
 	{ "Pen", "Feeder", "CalmKit", "SoftGrip", "Cage", "Suspension" }

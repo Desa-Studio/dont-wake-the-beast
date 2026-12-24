@@ -90,7 +90,9 @@ describe("GoalControls.view", function()
 		expect(shown()).toBe("1 3 false")
 		expect(changes).toBeGreaterThan(0)
 	end)
+end)
 
+describe("GoalControls.view between messages", function()
 	it("counts the Speed that training makes without a message of the server", function()
 		push({
 			goals = 1,

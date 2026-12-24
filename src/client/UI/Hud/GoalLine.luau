@@ -155,24 +155,36 @@ local function draw(view: View, face: Face)
 	end
 end
 
+-- A frame that covers `parent` and grows from its middle, and its scale.
+local function scaler(parent: Frame, name: string): (Frame, UIScale)
+	local frame = Layers.frame(name, parent)
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.Size = UDim2.fromScale(1, 1)
+	local scale = Instance.new("UIScale")
+	scale.Name = "Scale"
+	scale.Parent = frame
+	return frame, scale
+end
+
+-- The bar over the lower edge of the button.
+local function buildBar(body: Frame, trove: Packages.Trove): ProgressBar.Handle
+	local bar = ProgressBar.new(body, { tone = "calm" })
+	Layers.own(trove, bar)
+	bar.instance.Name = "GoalBar"
+	bar.instance.AnchorPoint = Vector2.new(0.5, 1)
+	bar.instance.Position = UDim2.fromScale(0.5, 1)
+	bar.instance.Size = UDim2.new(PLACE.Share, 0, 0, PLACE.Bar)
+	bar.instance.ZIndex = Layers.Z.Sticker
+	return bar
+end
+
 local function build(parent: Instance, trove: Packages.Trove): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Visible = false
-	-- Three frames, for three things that scale: the pulse, the pop and the button under a finger.
-	local holder = Layers.frame("Holder", root)
-	holder.AnchorPoint = Vector2.new(0.5, 0.5)
-	holder.Position = UDim2.fromScale(0.5, 0.5)
-	holder.Size = UDim2.fromScale(1, 1)
-	local pulsing = Instance.new("UIScale")
-	pulsing.Name = "Pulse"
-	pulsing.Parent = holder
-	local body = Layers.frame("Body", holder)
-	body.AnchorPoint = Vector2.new(0.5, 0.5)
-	body.Position = UDim2.fromScale(0.5, 0.5)
-	body.Size = UDim2.fromScale(1, 1)
-	local pop = Instance.new("UIScale")
-	pop.Name = "Pop"
-	pop.Parent = body
+	-- Three things scale: the pulse, the pop and, on its own, the button under a finger.
+	local holder, pulsing = scaler(root, "Holder")
+	local body, pop = scaler(holder, "Body")
 	local press: () -> ()
 	local button = Button.new(body, {
 		text = "",
@@ -186,17 +198,10 @@ local function build(parent: Instance, trove: Packages.Trove): View
 	Layers.own(trove, button)
 	button.instance.Name = "GoalButton"
 	button.instance.Size = UDim2.new(1, 0, 0, PLACE.Button)
-	local bar = ProgressBar.new(body, { tone = "calm" })
-	Layers.own(trove, bar)
-	bar.instance.Name = "GoalBar"
-	bar.instance.AnchorPoint = Vector2.new(0.5, 1)
-	bar.instance.Position = UDim2.fromScale(0.5, 1)
-	bar.instance.Size = UDim2.new(PLACE.Share, 0, 0, PLACE.Bar)
-	bar.instance.ZIndex = Layers.Z.Sticker
 	local view: View = {
 		root = root,
 		button = button,
-		bar = bar,
+		bar = buildBar(body, trove),
 		pop = pop,
 		popIn = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 })),
 		pulsing = pulsing,
