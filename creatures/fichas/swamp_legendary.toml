@@ -1570,47 +1570,47 @@ ty = -0.72
 
 [sleep_pose.Neck]
 rx = -74.0
-ry = 0.5
-rz = 12.6
+ry = 10.4
+rz = 37.4
 tx = 0.1
-ty = -0.18
+ty = -0.08
 
 [sleep_pose.Head]
 rx = 68.0
-ry = 68.0
-rz = 3.4
-tx = -0.01
-ty = -0.07
-tz = -0.13
+ry = 28.1
+rz = -0.1
+tx = -0.04
+ty = -0.01
+tz = -0.14
 
 [sleep_pose.NeckL]
-rx = -30.8
-ry = 9.0
-rz = 47.7
+rx = -51.1
+ry = -49.8
+rz = -1.4
 tx = 0.05
 ty = -0.22
 tz = -0.08
 
 [sleep_pose.NeckR]
-rx = -30.5
-ry = 11.5
-rz = -34.5
+rx = -29.8
+ry = 4.7
+rz = -38.4
 tx = 0.05
 ty = -0.23
 tz = -0.01
 
 [sleep_pose.HeadL]
 rx = 68.0
-ry = 68.0
-rz = -36.0
-tx = -0.07
-ty = -0.02
-tz = -0.11
+ry = 25.2
+rz = -48.0
+tx = -0.09
+ty = 0.03
+tz = -0.1
 
 [sleep_pose.HeadR]
-rx = 12.2
-ry = 53.9
-rz = 41.5
+rx = 55.2
+ry = 0.2
+rz = 37.9
 tx = 0.1
 ty = 0.05
 tz = -0.08
@@ -1837,44 +1837,43 @@ ty = -0.01
 tz = 0.03
 
 [asleep.pose.Mid1]
-rx = -32.6
-ry = 12.6
-rz = -83.1
+rx = -28.6
+ry = 28.0
+rz = -34.6
 tx = 0.1
-ty = -0.18
+ty = -0.08
 
 [asleep.pose.Mid2]
-rx = -58.6
-ry = -22.7
-rz = 25.2
-ty = -0.01
-tz = 0.02
+rx = -30.2
+ry = -41.8
+rz = 57.2
+ty = -0.02
+tz = 0.03
 
 [asleep.pose.Mid3]
-rx = 84.6
-ry = -73.3
-rz = 131.4
-ty = 0.04
-tz = -0.01
+rx = -11.0
+ry = -40.6
+rz = 22.3
+ty = -0.01
 
 [asleep.pose.Mid4]
-rx = 64.3
-ry = -4.5
-rz = 18.6
-ty = -0.03
-tz = -0.01
+rx = 67.0
+ry = 0.4
+rz = 22.5
+ty = -0.09
+tz = -0.03
 
 [asleep.pose.Head]
-rx = 84.5
-ry = 7.9
-rz = -48.1
-ty = -0.02
-tz = 0.01
+rx = 36.9
+ry = -25.6
+rz = -66.7
+ty = -0.12
+tz = 0.07
 
 [asleep.pose.Side1L]
-rx = -19.6
-ry = 11.6
-rz = 35.9
+rx = -64.6
+ry = 37.4
+rz = -83.1
 tx = 0.11
 ty = -0.48
 tz = -0.17
@@ -1888,66 +1887,63 @@ ty = -0.48
 tz = -0.02
 
 [asleep.pose.Side2L]
-rx = -15.9
-ry = -10.8
-rz = 0.5
-tx = 0.02
-ty = -0.01
-tz = 0.03
+rx = -2.6
+ry = 0.8
+rz = 14.0
 
 [asleep.pose.Side2R]
-rx = -14.7
-ry = 22.4
-rz = -2.2
+rx = -10.2
+ry = 15.9
+rz = -6.3
 tx = 0.03
 ty = 0.01
 tz = -0.03
 
 [asleep.pose.Side3L]
-rx = 11.8
-ry = 20.6
-rz = 47.4
-tx = -0.04
-ty = 0.03
-tz = -0.03
+rx = 0.3
+ry = 6.0
+rz = 14.3
+tx = -0.02
+ty = 0.02
+tz = -0.01
 
 [asleep.pose.Side3R]
-rx = -37.8
-ry = 16.0
-rz = -9.6
+rx = -28.2
+ry = 14.5
+rz = -17.1
 tx = 0.05
-ty = 0.04
-tz = -0.03
+ty = 0.05
+tz = -0.04
 
 [asleep.pose.Side4L]
-rx = 83.8
-ry = 46.7
-rz = 5.8
-tx = -0.04
-ty = 0.17
+rx = 56.6
+ry = 8.4
+rz = 8.4
+tx = -0.05
+ty = 0.22
 
 [asleep.pose.Side4R]
-rx = 12.8
-ry = -14.9
-rz = 24.7
-tx = 0.05
-ty = 0.19
+rx = 25.7
+ry = -6.1
+rz = -2.9
+tx = 0.04
+ty = 0.17
 
 [asleep.pose.SideHeadL]
-rx = 66.0
-ry = -7.4
-rz = -48.0
+rx = 9.8
+ry = 40.3
+rz = 51.2
 tx = 0.01
-ty = 0.06
-tz = -0.05
+ty = 0.08
+tz = -0.06
 
 [asleep.pose.SideHeadR]
-rx = 43.7
-ry = 39.8
-rz = 30.5
+rx = 55.8
+ry = 16.9
+rz = 57.0
 tx = -0.01
-ty = 0.07
-tz = -0.06
+ty = 0.06
+tz = -0.05
 
 [asleep.pose.ArmL]
 rx = 2.5
