@@ -14,6 +14,7 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
+local LONGEST_CODE = string.rep("A", 64)
 -- Reason: the cases mix the types a broken save could hold.
 local BAD_COMPANIONS: { any } =
 	{ 7, {}, "moon_common", "swamp_rare:Pearl", "swamp_rare:", "swamp_rare:Shadow:Shadow" }
@@ -115,7 +116,7 @@ describe("ProfileRules.migrate and the rewards of version 8", function()
 		expect(#over).toBe(3)
 
 		expect((mendedTo("codes", "WELCOME"))).toEqual({})
-		expect((mendedTo("codes", { "BEAST", string.rep("A", 65) }))).toEqual({ "BEAST" })
+		expect((mendedTo("codes", { LONGEST_CODE, LONGEST_CODE .. "A" }))).toEqual({ LONGEST_CODE })
 	end)
 
 	it("never lets a broken count of friends pay twice", function()

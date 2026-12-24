@@ -2,14 +2,15 @@
 -- RebirthScene: what the player wins with a rebirth, told in five seconds (J3-T3 of spec 007): the coins it
 -- took count down to 0 and fly off, and then its number and a card for each thing it gave
 -- (UI/Hud/RebirthCards). Behind them the camera shows the new treadmill (TreadmillView/RewardCamera), which
--- this film leaves alone; at the end it takes the camera to the pen, which is built again (PlotView). A tap
--- ends it. For who asked Roblox for less motion nothing flies nor grows, and the camera stays with them.
+-- this film leaves alone; at the end it takes the camera to the pen, which is built again (PlotView). A tap,
+-- or walking away, ends it. For who asked Roblox for less motion nothing flies nor grows, and the camera stays with them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
@@ -37,6 +38,8 @@ type Show = {
 	read lost: number,
 	read since: number,
 	read moves: boolean,
+	-- Where the player was when it began.
+	read stood: WorldLayout.Point?,
 	read cards: RebirthCards.Handle,
 	hasTitle: boolean,
 	hasLeft: boolean,
@@ -144,9 +147,18 @@ local function showPen(ctx: ClientContext, film: Film.Handle, show: Show, passed
 			-- What rises behind the pen is as tall as the title.
 			film.name.say(nil)
 			show.cards.hide()
+			film.rays.Visible = false
 		end
 		ctx.PlotView.grow()
 	end
+end
+
+-- Whether the player walked away since the film of `show` began: then they want their own camera.
+local function hasWalked(ctx: ClientContext, show: Show): boolean
+	local stood, here = show.stood, OwnPlot.standing(ctx)
+	return stood ~= nil
+		and here ~= nil
+		and math.sqrt((here.x - stood.x) ^ 2 + (here.z - stood.z) ^ 2) > LOOK.Walked
 end
 
 -- What plays from `news.at` on, with its first picture: the coins that go.
@@ -157,6 +169,7 @@ local function begin(
 	news: { read rebirths: number, read lost: number, read at: number }
 ): Show
 	local moves = not Film.isStill()
+	film.rays.Visible = true
 	if news.lost > 0 then
 		film.name.say(Format.thousands(news.lost))
 		if moves then
@@ -168,6 +181,7 @@ local function begin(
 		lost = news.lost,
 		since = news.at,
 		moves = moves,
+		stood = OwnPlot.standing(ctx),
 		cards = RebirthCards.new(buildRow(film.root, drawn), ctx, news.rebirths, drawn),
 		hasTitle = false,
 		hasLeft = false,
@@ -201,7 +215,8 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 		end,
 		step = function(current: Show)
 			local passed = clock() - current.since
-			if passed >= LOOK.Seconds or not Film.isClear(ctx, film) then
+			local isOver = passed >= LOOK.Seconds or hasWalked(ctx, current)
+			if isOver or not Film.isClear(ctx, film) then
 				stop()
 				return
 			end
