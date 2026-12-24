@@ -7,7 +7,7 @@ Hallazgos H01, H06, H07, H11 y H08 de `docs/referencias-juegos-2026-12-24/hallaz
 Cada 5 minutos, a las y 0, y 5, y 10…, cae la noche para todos los servidores a la vez. Un contador con luna dice
 cuánto falta. Durante 20 s ninguna bestia se despierta sola y todas brillan. Al amanecer un rayo de sol cruza el mapa,
 aparecen a la vez las bestias nuevas y empieza la carrera. A veces la noche es dorada o dura el doble, algunas traen
-una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida del siguiente.
+una `Legendary` anunciada, y tras una de cada dos duerme en tu bioma una bestia perdida del siguiente.
 
 | Momento | Cuándo | Qué pasa |
 |---|---|---|
@@ -24,7 +24,8 @@ una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida
 3. Tras la noche la barra vuelve a bajar a su ritmo. Quien captura o entra a mitad de noche también está protegido.
 4. Un hueco vaciado antes o durante la noche tiene bestia nueva al amanecer, y ninguno se llena durante la noche.
 5. El contador se ve siempre, con carga también; rojo los últimos 15 s. No tapa las barras de sueño en 667 × 375.
-6. No se mueve a nadie de sitio. Con `Beast effects` en `Low` o menos movimiento quedan la luz y el texto.
+6. No se mueve a nadie de sitio. Con `Beast effects` en `Low` quedan la luz, el reloj y el texto; con menos movimiento se van además solo el
+   borde y las luciérnagas, que son lo que cruza la pantalla.
 
 **T2 · La `Legendary` con hora**
 1. Entre `Legendary` seguidas pasan 600, 900, 600, 900 s, siempre en un amanecer.
@@ -41,10 +42,10 @@ una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida
 3. Al llegar a casa llueve oro sobre el corral de quien la trajo, 4 s, con una columna de luz que se ve desde la plaza.
 
 **T5 · La bestia perdida**
-1. Tras cada noche duerme en el último 10 % de cada bioma, menos `Volcano`, una `Common` del siguiente. Nunca hay dos.
+1. Tras una noche de cada dos duerme en el último 10 % de cada bioma, menos `Volcano`, una `Common` del siguiente. Nunca hay dos.
 2. Se captura con su bioma cerrado; ninguna otra de ese bioma se puede. Si nadie la coge, se va con la noche siguiente.
 
-3. Es una cría, `Small` y sin mutación, y la rodean niebla y chispas turquesa, de día y de noche.
+3. Llega tras una noche de cada dos, las impares; tras las pares cae la estrella de J4. Es una cría, `Small` y sin mutación, y la rodean niebla y chispas turquesa, de día y de noche.
 
 **Ritmo:** el primer renacimiento sigue entre 720 y 1.080 s, el segundo entre 2.100 y 2.700, y ninguno se adelanta más de un 5 %.
 
@@ -63,8 +64,11 @@ una `Legendary` anunciada, y tras cada una duerme en tu bioma una bestia perdida
 - **J1-D06 · El aviso es igual antes de cualquier noche.** Con los tonos dorados desde el aviso, la `Golden Moon` se adivinaba 15 s antes.
 - **J1-D07 · La bestia perdida es una cría** (`Small`: 0,8 de peso y de monedas). Adulta, adelantaba el primer renacimiento un 4,9 % de media; así, un
   4,3 %. Deshacerla: `STRAY_SIZE` en `Services/Beasts`.
+- **J1-D11 · La perdida llega una noche de cada dos,** no tras cada noche como pedía el encargo. Con los premios de J3 también paga por ser especie
+  nueva, y cada noche adelantaba el primer renacimiento un 5,9 %. Se alterna con la estrella, que así nunca le cae encima. Deshacerla: `StrayEvery`.
 - **J1-D08 · Estrellas propias.** Las de Roblox miden un píxel. Un emisor sobre el jugador pone unas 130, de 9 studs. En `Low` quedan solo las del cielo.
-- **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe; en los demás casos, cada paso sale al momento.
+- **J1-D09 · El anuncio de una `Legendary` nueva no se corta.** La historia de otra espera a que acabe y va antes que
+  las demás noticias. `Good morning!` cede el sitio a la `Legendary` y no vuelve: es solo un saludo.
 - **J1-D10 · Se rellenan los huecos, no se cambia el mapa entero.** Una bestia que nadie cogió sigue ahí tras la noche.
 
 ## Ficha de los efectos

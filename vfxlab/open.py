@@ -1,10 +1,12 @@
-"""Builds the laboratory and opens it in a Studio of its own; the one it opened before is closed first.
+"""Builds the laboratory and opens it in a Studio of its own; one that has this same place open is
+closed first, and no other.
 
     py vfxlab/open.py [folder of the place]
 
 Prints the id of the process, which strip.py asks for. Press Play to walk among the effects.
 """
 import os
+import re
 import subprocess
 import sys
 import time
@@ -13,10 +15,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def studios():
-    listed = subprocess.run(["tasklist", "/FI", "IMAGENAME eq RobloxStudioBeta.exe", "/FO", "CSV", "/NH"],
-                            capture_output=True, text=True).stdout
-    return {int(line.split('","')[1]) for line in listed.splitlines() if line.startswith('"Roblox')}
+def studios(place):
+    """The ids of the Studios that have `place` open: whatever else is open belongs to somebody else."""
+    ask = ("Get-CimInstance Win32_Process -Filter \"Name='RobloxStudioBeta.exe'\" | "
+           "ForEach-Object { \"$($_.ProcessId)|$($_.CommandLine)\" }")
+    listed = subprocess.run(["powershell", "-NoProfile", "-Command", ask],
+                            capture_output=True, text=True, check=True).stdout
+    wanted, found = str(place.resolve()).replace("\\", "/").lower(), set()
+    for line in listed.splitlines():
+        process, _, command = line.partition("|")
+        command = command.replace("\\", "/").strip().rstrip('"').lower()
+        if process.isdigit() and re.search(r'[\s"]' + re.escape(wanted) + "$", command):
+            found.add(int(process))
+    return found
 
 
 def program():
@@ -27,20 +38,17 @@ def program():
 
 def main(folder):
     folder.mkdir(parents=True, exist_ok=True)
-    note, place = folder / "studio.pid", folder / "vfxlab.rbxl"
-    own = note.read_text().strip() if note.exists() else ""
-    if own and int(own) in studios():
-        subprocess.run(["taskkill", "/PID", own, "/F"], capture_output=True, check=True)
+    place = folder.resolve() / "vfxlab.rbxl"
+    for own in studios(place):
+        subprocess.run(["taskkill", "/PID", str(own), "/F"], capture_output=True, check=True)
         time.sleep(1)
     subprocess.run(["rojo", "build", "vfxlab.project.json", "-o", str(place)], cwd=ROOT, check=True)
-    before = studios()
     subprocess.Popen([str(program()), str(place)], creationflags=subprocess.DETACHED_PROCESS)
-    for _ in range(60):
-        time.sleep(0.5)
-        new = studios() - before
-        if new:
-            note.write_text(str(max(new)))
-            print("Studio", max(new))
+    for _ in range(15):
+        time.sleep(1)
+        opened = studios(place)
+        if opened:
+            print("Studio", max(opened))
             return
     sys.exit("Studio did not open")
 
