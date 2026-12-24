@@ -9,6 +9,16 @@ export type Detailed = {
 	read setDetail: (detail: Creature.Detail) -> (),
 }
 
+-- The drawing of a beast with a mutation in the pen of plot `plot`.
+export type PenMutant = { read plot: number, read mutation: string, read drawing: Model }
+
+-- What PenView shows its peers.
+export type Pens = Detailed & {
+	-- The beasts with a mutation drawn now, in a new list. Ask a few times per second, not every frame:
+	-- a drawing that is no longer in the list may be in another pen.
+	read mutants: () -> { PenMutant },
+}
+
 -- A light of the place, in the numbers of Config/Ambience, which this layer cannot require.
 export type Light = {
 	read ClockTime: number,
@@ -48,6 +58,13 @@ export type CartShow = {
 	-- A drawing of cart `index` standing still with its wheels on `ground`, without a parent: the
 	-- caller owns it. nil for a cart that does not exist.
 	read display: (index: number, ground: CFrame) -> Model?,
+}
+
+-- Draws over each pen the look of its owner's rebirths (spec 007, P1).
+export type Plots = {
+	-- Builds the player's own pen again after a rebirth, in about two seconds. Without a call, the pen does
+	-- so by itself some seconds after the rebirth.
+	read grow: () -> (),
 }
 
 -- Makes the pieces of the voxel map.

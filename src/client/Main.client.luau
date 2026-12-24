@@ -48,6 +48,7 @@ local NightControls = require(Controllers.NightControls)
 local NightView = require(Controllers.NightView)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
+local PlotView = require(Controllers.PlotView)
 local Poses = require(Controllers.Poses)
 local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
@@ -58,6 +59,7 @@ local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
 local TutorialView = require(Controllers.TutorialView)
 local WildBeastView = require(Controllers.WildBeastView)
+local WonderControls = require(Controllers.WonderControls)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
 local Assets = require(script.Parent.UI.Assets)
@@ -79,9 +81,11 @@ local MODULES: { Lifecycle.Module } = {
 	CollectionControls,
 	SettingsControls,
 	GoalControls,
+	WonderControls,
 	NightControls,
 	PanelControls,
 	PenView,
+	PlotView,
 	TreadmillView,
 	Poses,
 	CartView,
@@ -309,9 +313,11 @@ local expected: ClientContext.ClientContext = {
 	CollectionControls = CollectionControls,
 	SettingsControls = SettingsControls,
 	GoalControls = GoalControls,
+	WonderControls = WonderControls,
 	NightControls = NightControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
+	PlotView = PlotView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
 	CartView = CartView,
