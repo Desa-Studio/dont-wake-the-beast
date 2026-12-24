@@ -9,8 +9,6 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 
 local LOOK = ThemeWindows.Drawing
--- Where the camera looks from before it turns.
-local TURN = CFrame.lookAt(Vector3.zero, -LOOK.From)
 
 export type Handle = {
 	-- Draws `model`, which it owns from now on, in place of the one it had; nothing for nil.
@@ -23,6 +21,8 @@ export type Handle = {
 type View = {
 	port: ViewportFrame,
 	camera: Camera,
+	-- The way the camera looks before it turns.
+	look: CFrame,
 	model: Model?,
 	box: { Vector3 },
 	seconds: number,
@@ -35,20 +35,29 @@ local function cornerOf(size: Vector3, index: number): Vector3
 	return size * (Vector3.new(index % 2, index // 2 % 2, index // 4) - Vector3.one / 2)
 end
 
+-- The two opposite corners of the box around `points`, of which there is at least one.
+local function boundsOf(points: { Vector3 }): (Vector3, Vector3)
+	local low, high = points[1], points[1]
+	for _, point in points do
+		low, high = low:Min(point), high:Max(point)
+	end
+	return low, high
+end
+
 -- The corners of the box around the parts of `model` that show. A creature also carries parts nobody
 -- sees, larger than it: those of its other poses.
 local function boxOf(model: Model): { Vector3 }
-	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	local points = {}
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") and part.Transparency < 1 then
 			for index = 0, 7 do
-				local corner = part.CFrame * cornerOf(part.Size, index)
-				low, high = low:Min(corner), high:Max(corner)
+				table.insert(points, part.CFrame * cornerOf(part.Size, index))
 			end
 		end
 	end
 	local box = {}
-	if low.X <= high.X then
+	if #points > 0 then
+		local low, high = boundsOf(points)
 		for index = 0, 7 do
 			table.insert(box, (low + high) / 2 + cornerOf(high - low, index))
 		end
@@ -63,17 +72,17 @@ local function aim(view: View)
 		return
 	end
 	local angle = LOOK.Sway * math.sin(view.seconds * 2 * math.pi / LOOK.SwaySeconds)
-	local turn = CFrame.Angles(0, math.rad(angle), 0) * TURN
+	local turn = CFrame.Angles(0, math.rad(angle), 0) * view.look
 	local tall = math.tan(math.rad(LOOK.FieldOfView) / 2) * LOOK.Fill
 	local wide = tall * room.X / room.Y
-	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
-	for _, corner in view.box do
-		local seen = turn:Inverse() * corner
-		low, high = low:Min(seen), high:Max(seen)
+	local seen = {}
+	for index, corner in view.box do
+		seen[index] = turn:Inverse() * corner
 	end
+	local low, high = boundsOf(seen)
 	local middle, distance = (low + high) / 2, 0
-	for _, corner in view.box do
-		local from = turn:Inverse() * corner - middle
+	for _, corner in seen do
+		local from = corner - middle
 		local needed = math.max(math.abs(from.X) / wide, math.abs(from.Y) / tall) + from.Z
 		distance = math.max(distance, needed)
 	end
@@ -96,11 +105,13 @@ local function buildPort(parent: Instance): (ViewportFrame, Camera)
 	return port, camera
 end
 
--- Prepares a drawing that fills `parent`, without a model yet, owned by `trove`.
-function PanelDrawing.new(parent: Instance, trove: Packages.Trove): Handle
+-- Prepares a drawing that fills `parent`, seen from the side `from`, without a model yet, owned by `trove`.
+function PanelDrawing.new(parent: Instance, from: Vector3, trove: Packages.Trove): Handle
 	local port, camera = buildPort(parent)
 	trove:Add(port)
-	local view: View = { port = port, camera = camera, model = nil, box = {}, seconds = 0 }
+	local look = CFrame.lookAt(Vector3.zero, -from)
+	local view: View =
+		{ port = port, camera = camera, look = look, model = nil, box = {}, seconds = 0 }
 	trove:Connect(port:GetPropertyChangedSignal("AbsoluteSize"), function()
 		aim(view)
 	end)

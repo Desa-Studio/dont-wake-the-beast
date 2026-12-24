@@ -225,6 +225,9 @@ describe("UpgradesPanel moments", function()
 
 		expect(still).toBe(0)
 		expect(face.Rotation).never.toBe(0)
+		expect(Stage.settle(function()
+			return face.Rotation
+		end, 0)).toBe(0)
 	end)
 end)
 
@@ -278,7 +281,7 @@ end)
 describe("UpgradesPanel with a cart", function()
 	it("sells Cage and Suspension to a player who has one", function()
 		pushState({ upgrades = LEVELS, coins = 1000000 })
-		local before = Probe.isEnabled(card("Cage"), "BuyButton")
+		local before = Probe.buttonText(card("Cage"), "BuyButton")
 
 		pushState({
 			cart = {
@@ -290,7 +293,9 @@ describe("UpgradesPanel with a cart", function()
 			},
 		})
 
-		expect(before).toBe(false)
+		expect(before).toBe("Needs a cart")
+		expect(Probe.buttonText(card("Cage"), "BuyButton")).toBe("2,000")
+		expect(Probe.buttonText(card("Suspension"), "BuyButton")).toBe("1,500")
 		for _, name in { "Cage", "Suspension" } do
 			expect(Probe.isEnabled(card(name), "BuyButton")).toBe(true)
 		end

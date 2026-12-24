@@ -13,13 +13,14 @@ local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelCards = require(script.Parent.PanelCards)
 
 local STRIP = ThemeWindows.Rebirth
-local SMALL = Theme.Sizes.Text.small.Height
+-- Two lines of small text.
+local WORDS = STRIP.Strip - 4
 local TEXTS = Copy.Panels.Rebirth
 -- What goes: the icon and the word of each, and how much of the room it takes.
 local ITEMS: { { read icon: string, read text: string, read share: number } } = {
-	{ icon = "Speed", text = TEXTS.LoseItems.Speed, share = 0.3 },
+	{ icon = "Speed", text = TEXTS.LoseItems.Speed, share = 0.28 },
 	{ icon = "Coin", text = TEXTS.LoseItems.Coins, share = 0.29 },
-	{ icon = "Upgrades", text = TEXTS.LoseItems.Upgrades, share = 0.41 },
+	{ icon = "Upgrades", text = TEXTS.LoseItems.Upgrades, share = 0.43 },
 }
 for _, item in ITEMS do
 	table.freeze(item)
@@ -28,13 +29,8 @@ table.freeze(ITEMS)
 
 local RebirthLists = {}
 
--- The icon `icon` and, after it, `text` in up to `lines` lines, across `room`.
-local function sticker(
-	room: Frame,
-	icon: string,
-	words: { read text: string, read lines: number },
-	trove: Packages.Trove
-)
+-- The icon `icon` and, after it, `text` in up to two lines, across `room`.
+local function sticker(room: Frame, icon: string, text: string, trove: Packages.Trove)
 	local picture = Icon.new(room, { name = icon, size = STRIP.Item })
 	Layers.own(trove, picture)
 	picture.instance.AnchorPoint = Vector2.new(0, 0.5)
@@ -42,11 +38,11 @@ local function sticker(
 	picture.instance.Rotation = Theme.Sizes.WindowIcon.Tilt
 	picture.instance.ZIndex = Layers.Z.Text
 	local left = STRIP.Item + STRIP.Gap / 2
-	local label = Label.new(room, { text = words.text, size = "small", align = "left" })
+	local label = Label.new(room, { text = text, size = "small", align = "left" })
 	Layers.own(trove, label)
 	label.instance.AnchorPoint = Vector2.new(0, 0.5)
 	label.instance.Position = UDim2.new(0, left, 0.5, 0)
-	label.instance.Size = UDim2.new(1, -left, 0, math.min(words.lines * SMALL, STRIP.Strip - 4))
+	label.instance.Size = UDim2.new(1, -left, 0, WORDS)
 	label.instance.ZIndex = Layers.Z.Text
 end
 
@@ -60,7 +56,7 @@ function RebirthLists.build(parent: Frame, trove: Packages.Trove)
 	Layers.own(trove, heading)
 	heading.instance.AnchorPoint = Vector2.new(0, 0.5)
 	heading.instance.Position = UDim2.fromScale(0, 0.5)
-	heading.instance.Size = UDim2.fromOffset(STRIP.Heading, SMALL)
+	heading.instance.Size = UDim2.fromOffset(STRIP.Heading, WORDS)
 	heading.instance.ZIndex = Layers.Z.Text
 	local items = Layers.frame("Items", lose)
 	items.Position = UDim2.fromOffset(STRIP.Heading, 0)
@@ -71,7 +67,7 @@ function RebirthLists.build(parent: Frame, trove: Packages.Trove)
 		local room = Layers.frame(item.icon, items)
 		room.Position = UDim2.fromScale(left, 0)
 		room.Size = UDim2.fromScale(item.share, 1)
-		sticker(room, item.icon, { text = item.text, lines = 1 }, trove)
+		sticker(room, item.icon, item.text, trove)
 		left += item.share
 	end
 	local keep = Layers.frame("Keep", parent)
@@ -83,7 +79,7 @@ function RebirthLists.build(parent: Frame, trove: Packages.Trove)
 	room.Position = UDim2.fromOffset(STRIP.Gap, 0)
 	room.Size = UDim2.new(1, -1.5 * STRIP.Gap, 1, 0)
 	room.ZIndex = Layers.Z.Text
-	sticker(room, "Check", { text = TEXTS.Keep, lines = 2 }, trove)
+	sticker(room, "Check", TEXTS.Keep, trove)
 end
 
 return RebirthLists

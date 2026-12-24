@@ -12,8 +12,8 @@ local PILL = ThemeWindows.Pill
 local CENTER = Vector2.new(0.5, 0.5)
 
 -- The place a list gives a card and, over all of it, its face: what is drawn, which turns and grows
--- without moving its neighbors.
-export type Card = { read place: Frame, read face: Frame }
+-- without moving its neighbors. `paint` holds its colors.
+export type Card = { read place: Frame, read face: Frame, read paint: UIGradient }
 
 local PanelCards = {}
 
@@ -37,9 +37,9 @@ function PanelCards.new(parent: Instance, name: string, size: UDim2, colors: Col
 	local face = Layers.frame("Face", place)
 	face.AnchorPoint = CENTER
 	face.Position = UDim2.fromScale(0.5, 0.5)
-	PanelCards.paint(face, colors)
+	local paint = PanelCards.paint(face, colors)
 	place.Parent = parent
-	return table.freeze({ place = place, face = face })
+	return table.freeze({ place = place, face = face, paint = paint })
 end
 
 -- A dark pill in `parent`, for the words that go over a card.

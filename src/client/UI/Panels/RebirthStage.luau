@@ -36,40 +36,45 @@ export type Handle = {
 
 local RebirthStage = {}
 
--- A treadmill over its level and its name, in `face`; returns what says of which level it is.
+-- A treadmill in `face`, from `aside` of its width to its right edge, and its level in the corner; returns
+-- what says of which level it is and what turns it.
 local function buildTreadmill(
 	face: Frame,
+	aside: number,
 	ctx: ClientContext,
 	trove: Packages.Trove
-): (level: number) -> ()
-	local draw = RebirthDrawing.new(face, ctx, trove)
-	local title = Label.new(face, { text = "", size = "body" })
+): RebirthDrawing.Handle
+	local room = Layers.frame("Room", face)
+	room.Position = UDim2.fromScale(aside, 0)
+	room.Size = UDim2.fromScale(1 - aside, 1)
+	room.ZIndex = Layers.Z.Line
+	local drawing = RebirthDrawing.new(room, ctx, trove)
+	local title = Label.new(face, { text = "", size = "body", align = "left" })
 	Layers.own(trove, title)
 	title.instance.Name = "Level"
-	title.instance.Size = UDim2.new(1, 0, 0, STAGE.Title)
+	title.instance.Position = UDim2.fromOffset(1.5 * STAGE.Gap, STAGE.Gap / 2)
+	title.instance.Size = UDim2.new(1, -2 * STAGE.Gap, 0, STAGE.Title)
 	title.instance.ZIndex = Layers.Z.Text
-	return function(level: number)
-		title.setText(string.format(TEXTS.Level, level))
-		draw(level)
-	end
+	return table.freeze({
+		show = function(level: number)
+			title.setText(string.format(TEXTS.Level, level))
+			drawing.show(level)
+		end,
+		sway = drawing.sway,
+	})
 end
 
--- A pill at the foot of `face`, on its left or its right, `width` px wide, with `text` after `icon`.
+-- A pill at the left of `face`, `above` pills from its foot, with a text after `icon`.
 local function buildGain(
 	face: Frame,
-	props: {
-		read name: string,
-		read icon: string,
-		read isLeft: boolean,
-		read width: number,
-	},
+	props: { read name: string, read icon: string, read above: number },
 	trove: Packages.Trove
 ): (Frame, Label.Handle)
-	local side = if props.isLeft then 0 else 1
 	local pill = PanelCards.pill(face, props.name)
-	pill.AnchorPoint = Vector2.new(side, 1)
-	pill.Position = UDim2.new(side, (1 - 2 * side) * STAGE.Gap, 1, -STAGE.Gap)
-	pill.Size = UDim2.fromOffset(props.width, STAGE.Pill)
+	pill.AnchorPoint = Vector2.new(0, 1)
+	pill.Position =
+		UDim2.new(0, STAGE.Gap, 1, -(STAGE.Gap + props.above * (STAGE.Pill + STAGE.Gap / 2)))
+	pill.Size = UDim2.fromOffset(STAGE.Gain, STAGE.Pill)
 	local icon = Icon.new(pill, { name = props.icon, size = STAGE.Pill })
 	Layers.own(trove, icon)
 	icon.instance.Rotation = Theme.Sizes.WindowIcon.Tilt
@@ -79,7 +84,7 @@ local function buildGain(
 		{ text = "", size = "small", align = "left", fill = Theme.Colors.Notes.good }
 	)
 	Layers.own(trove, label)
-	local left = STAGE.Pill + STAGE.Gap / 2
+	local left = STAGE.Pill + STAGE.Gap
 	label.instance.AnchorPoint = Vector2.new(0, 0.5)
 	label.instance.Position = UDim2.new(0, left, 0.5, 0)
 	label.instance.Size = UDim2.new(1, -(left + STAGE.Gap / 2), 0, SMALL)
@@ -126,25 +131,26 @@ function RebirthStage.new(stage: Frame, ctx: ClientContext, trove: Packages.Trov
 		{ color = Theme.Colors.White, share = STAGE.Rays, fade = STAGE.RaysFade },
 		trove
 	)
-	local showNow = buildTreadmill(now.face, ctx, trove)
-	local showNext = buildTreadmill(next.face, ctx, trove)
+	local current = buildTreadmill(now.face, 0, ctx, trove)
+	local upcoming = buildTreadmill(next.face, STAGE.Aside, ctx, trove)
+	if ctx.deps.frame then
+		trove:Connect(ctx.deps.frame, function(step: number)
+			debug.profilebegin("RebirthStage")
+			current.sway(step)
+			upcoming.sway(step)
+			debug.profileend()
+		end)
+	end
 	buildArrow(stage, trove)
-	local _, faster = buildGain(
-		next.face,
-		{ name = "Faster", icon = "Speed", isLeft = true, width = STAGE.Faster },
-		trove
-	)
-	local cart, cartText = buildGain(
-		next.face,
-		{ name = "CartReward", icon = "Cart", isLeft = false, width = STAGE.Cart },
-		trove
-	)
+	local _, faster = buildGain(next.face, { name = "Faster", icon = "Speed", above = 0 }, trove)
+	local cart, cartText =
+		buildGain(next.face, { name = "CartReward", icon = "Cart", above = 1 }, trove)
 	cartText.setText(TEXTS.Cart)
 	return table.freeze({
 		faces = table.freeze({ now.face, next.face }),
 		update = function(level: number, hasCart: boolean)
-			showNow(level)
-			showNext(level + 1)
+			current.show(level)
+			upcoming.show(level + 1)
 			faster.setText(string.format(TEXTS.Faster, fasterThan(level)))
 			cart.Visible = hasCart
 		end,

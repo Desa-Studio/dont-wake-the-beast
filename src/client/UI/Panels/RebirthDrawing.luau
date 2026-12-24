@@ -3,13 +3,14 @@
 -- little to each side, or an icon while its meshes are not there or when the level has no model.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Log = require(ReplicatedStorage.Shared.Infra.Log)
+local MeshParts = require(ReplicatedStorage.Shared.Infra.MeshParts)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ModelMesh = require(ReplicatedStorage.Shared.Types.ModelMesh)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
-local Theme = require(script.Parent.Parent.Theme)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 local PanelDrawing = require(script.Parent.PanelDrawing)
 
@@ -22,21 +23,16 @@ local CENTER = Vector2.new(0.5, 0.5)
 -- What is drawn: the level asked for last, its drawing and the icon that takes its place.
 type View = { level: number?, drawing: PanelDrawing.Handle, icon: Frame }
 
-local RebirthDrawing = {}
+export type Handle = {
+	-- Says of which level the treadmill is.
+	read show: (level: number) -> (),
+	-- Turns it a little more.
+	read sway: (step: number) -> (),
+}
 
-local function meshPart(make: MakePart, mesh: ModelMesh.ModelMesh, glows: boolean): BasePart
-	local part = make(mesh.MeshId)
-	part.Name = if glows then "Glow" else "Body"
-	part.Anchored = true
-	part.Size = mesh.Size
-	part.CFrame = CFrame.new(mesh.Offset)
-	part.Color = Theme.Colors.White
-	part.Material = if glows then Enum.Material.Neon else Enum.Material.SmoothPlastic
-	if mesh.TextureId ~= "" and not glows and part:IsA("MeshPart") then
-		part.TextureID = mesh.TextureId
-	end
-	return part
-end
+local SCOPE = "RebirthDrawing"
+
+local RebirthDrawing = {}
 
 local function beltPart(belt: TreadmillModel.Belt): BasePart
 	local part = Instance.new("Part")
@@ -57,19 +53,38 @@ local function beltPart(belt: TreadmillModel.Belt): BasePart
 	return part
 end
 
--- The parts of `config`, still. It yields, and throws when a mesh does not come.
-local function build(config: TreadmillModel.TreadmillModel, make: MakePart): Model
+-- The parts of `config`, still, or nil when a mesh does not come; `onFailure` hears why. It yields.
+local function build(
+	config: TreadmillModel.TreadmillModel,
+	make: MakePart,
+	onFailure: (failure: string) -> ()
+): Model?
 	local model = Instance.new("Model")
 	model.Name = "Treadmill"
 	beltPart(config.Belt).Parent = model
+	local function add(mesh: ModelMesh.ModelMesh, glows: boolean): boolean
+		local part = MeshParts.obtain(function(): BasePart
+			return MeshParts.make(make, if glows then "Glow" else "Body", mesh, glows)
+		end, onFailure)
+		if part then
+			part.Parent = model
+		end
+		return part ~= nil
+	end
 	for _, mesh in config.Body do
-		meshPart(make, mesh, false).Parent = model
+		if not add(mesh, false) then
+			return nil
+		end
 	end
 	for _, mesh in config.Glow do
-		meshPart(make, mesh, true).Parent = model
+		if not add(mesh, true) then
+			return nil
+		end
 	end
 	for _, moving in config.Moving do
-		meshPart(make, moving.Mesh, moving.Glow).Parent = model
+		if not add(moving.Mesh, moving.Glow) then
+			return nil
+		end
 	end
 	return model
 end
@@ -81,8 +96,10 @@ local function draw(view: View, ctx: ClientContext, level: number)
 	if not (config and make) then
 		return
 	end
-	local ok, made = pcall(build, config, make)
-	if not ok then
+	local made = build(config, make, function(failure: string)
+		Log.warn(SCOPE, `the treadmill of level {level} shows as an icon for now: {failure}`)
+	end)
+	if made == nil then
 		return
 	elseif view.level ~= level then
 		made:Destroy()
@@ -103,22 +120,18 @@ local function buildIcon(parent: Instance, trove: Packages.Trove): Frame
 	return icon.instance
 end
 
--- Prepares a drawing that fills `parent`, owned by `trove`, and returns the function that says of which
--- level it is.
-function RebirthDrawing.new(
-	parent: Instance,
-	ctx: ClientContext,
-	trove: Packages.Trove
-): (level: number) -> ()
+-- Prepares a drawing that fills `parent`, owned by `trove`.
+function RebirthDrawing.new(parent: Instance, ctx: ClientContext, trove: Packages.Trove): Handle
 	local view: View = {
 		level = nil,
-		drawing = PanelDrawing.new(parent, trove),
+		drawing = PanelDrawing.new(parent, LOOK.From, trove),
 		icon = buildIcon(parent, trove),
 	}
-	if ctx.deps.frame then
-		trove:Connect(ctx.deps.frame, view.drawing.sway)
-	end
-	return function(level: number)
+	-- A mesh that comes once the window is gone draws nothing.
+	trove:Add(function()
+		view.level = nil
+	end)
+	local function show(level: number)
 		if level == view.level then
 			return
 		end
@@ -129,6 +142,7 @@ function RebirthDrawing.new(
 		-- somebody still waits.
 		task.spawn(draw, view, ctx, level)
 	end
+	return table.freeze({ show = show, sway = view.drawing.sway })
 end
 
 return RebirthDrawing

@@ -26,30 +26,42 @@ local UpgradesPanel = {}
 
 -- A card per upgrade in `shelf`, owned by `trove`: they come in when the window opens, and one whose
 -- purchase is refused shakes.
-local function buildCards(shelf: Instance, ctx: ClientContext, trove: Packages.Trove): Cards
-	local cards: Cards, faces = {}, {}
-	local asked: Economy.UpgradeName? = nil
+local function buildCards(shelf: ScrollingFrame, ctx: ClientContext, trove: Packages.Trove): Cards
+	local cards: Cards = {}
+	-- What the player bought since the window opened, until its answer.
+	local asked: { [Economy.UpgradeName]: boolean } = {}
 	for order, name in Economy.UpgradeNames do
 		local card = UpgradeCard.new(shelf, {
 			name = name,
 			order = order,
 			clock = ctx.deps.clock or os.clock,
 			onBuy = function()
-				asked = name
+				asked[name] = true
 				ctx.EconomyControls.buy(name)
 			end,
 		}, trove)
-		cards[name], faces[order] = card, card.face
+		cards[name] = card
 	end
-	PanelMoves.enter(faces, ctx, PANEL, trove)
-	trove:Connect(ctx.EconomyControls.Refused, function()
-		if asked then
-			cards[asked].shake()
-			asked = nil
+	PanelMoves.enterShelf(shelf, ctx, PANEL, trove)
+	-- Whatever waits no more was answered: with a refusal, or with its level.
+	local function settle(act: (card: UpgradeCard.Handle) -> ())
+		for name, card in cards do
+			if asked[name] and not ctx.EconomyControls.isWaiting(`buy:{name}`) then
+				asked[name] = nil
+				act(card)
+			end
 		end
+	end
+	trove:Connect(ctx.EconomyControls.Refused, function()
+		settle(function(card: UpgradeCard.Handle)
+			card.shake()
+		end)
 	end)
 	trove:Connect(ctx.EconomyControls.UpgradesChanged, function()
-		asked = nil
+		settle(function() end)
+	end)
+	trove:Connect(ctx.PanelControls.Changed, function()
+		table.clear(asked)
 	end)
 	return cards
 end
@@ -85,8 +97,12 @@ function UpgradesPanel.build(parent: Instance, ctx: ClientContext): ClientContex
 	local economy = ctx.EconomyControls
 	local setLoaded = PanelStates.waiting(body, content, ThemeWindows.Upgrade.Waiting, trove)
 	local function update()
-		setLoaded(economy.isLoaded("upgrades"))
-		refresh(cards, ctx)
+		local isLoaded = economy.isLoaded("upgrades")
+		setLoaded(isLoaded)
+		-- The levels of before the state are not the player's: the first ones would look just bought.
+		if isLoaded then
+			refresh(cards, ctx)
+		end
 	end
 	trove:Connect(economy.UpgradesChanged, update)
 	trove:Connect(economy.CoinsChanged, update)

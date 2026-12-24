@@ -47,7 +47,6 @@ return frozen({
 		IconMax = 150,
 		Rays = 1.7,
 		RaysFade = 0.62,
-		Shade = 0.42,
 		Lock = 48,
 		Waiting = frozen({ Count = 3, Size = Vector2.new(190, 210) }),
 		Faces = UPGRADE_FACES,
@@ -68,30 +67,77 @@ return frozen({
 		NextFace = even(0xFFE05A, 0xFFA61E, 0xE0640A),
 		Title = 32,
 		Pill = 32,
-		-- What the next one trains and the cart that comes with it, on the pills at its foot.
-		Faster = 184,
-		Cart = 122,
+		-- What comes with the next one, on pills one over the other at its left, and where its drawing
+		-- starts, which they leave free.
+		Gain = 146,
+		Aside = 0.36,
 		Rays = 1.3,
 		RaysFade = 0.35,
 		Strip = 46,
 		-- The share of the width of the strip of what goes, its heading and the icon of each thing.
 		Lose = 0.61,
-		Heading = 96,
+		Heading = 58,
 		Item = 28,
 		Bottom = 64,
 		Bar = 29,
 		BarIcon = 30,
 		Button = Vector2.new(236, 60),
 		Waiting = frozen({ Count = 2, Size = Vector2.new(290, 190) }),
+		-- Where the treadmill is seen from: behind the runner, whom its beast looks at.
+		From = Vector3.new(-0.75, 0.55, 1),
 		Belt = Color3.fromRGB(45, 48, 58),
 		-- The icon of a treadmill without a model, as a share of the height of its card, and its px.
 		Icon = 0.62,
 		IconSize = 90,
 	}),
-	-- A model on a card, as its camera sees it: from its front, a bit over it, turning `Sway` degrees to
+	-- The card of a beast, of the pen or of the one that arrives at a full one, from the top: its species
+	-- and its mutation, the beast itself and, over the button that sells it, what it makes.
+	Beast = frozen({
+		Width = 190,
+		Padding = 8,
+		Title = 30,
+		Rate = 32,
+		RateWidth = 124,
+		Button = 54,
+		Gem = 34,
+		-- Where the beast is seen from: its front, a bit over it.
+		From = Vector3.new(0.8, 0.5, -1),
+		-- Of a card out of sight nothing is drawn, but of those up to `Ahead` px away.
+		Ahead = 200,
+		-- The place that the next level of the Pen upgrade opens, and its padlock.
+		Locked = even(0x56688A, 0x33425F, 0x1E2942),
+		Lock = 84,
+		-- How much of its accent the name of a mutation keeps, over white.
+		Tint = 0.45,
+		Waiting = frozen({ Count = 3, Size = Vector2.new(190, 210) }),
+	}),
+	-- The biomes: the one the player looks at, large, over the path of all of them. `Picture` is the share
+	-- of its width its view takes; its words and its button go beside it.
+	Biome = frozen({
+		Padding = 10,
+		Gap = 8,
+		Inner = 9,
+		Picture = 0.37,
+		Title = 40,
+		TitleText = 34,
+		Lines = 34,
+		Bar = 28,
+		Button = 52,
+		Badge = 56,
+		Tile = 76,
+		TileBadge = 32,
+		TileName = 26,
+		Shade = 0.45,
+		NameFade = 0.35,
+		Waiting = frozen({ Count = 2, Size = Vector2.new(290, 190) }),
+	}),
+	-- How full the pen is, on a pill in the header, `Right` px from its edge: at the left of the X.
+	Count = frozen({ Size = Vector2.new(124, 46), Right = 82, Icon = 40 }),
+	-- The sentence over the cards of a full pen.
+	Message = 34,
+	-- A model on a card, as its camera sees it, turning `Sway` degrees to
 	-- each side in `SwaySeconds`. `Fill` is how much of the view it takes.
 	Drawing = frozen({
-		From = Vector3.new(0.8, 0.5, -1),
 		FieldOfView = 26,
 		Fill = 0.94,
 		Sway = 16,
@@ -101,7 +147,9 @@ return frozen({
 		LightDirection = Vector3.new(-0.6, -1, 0.8),
 	}),
 	Moves = frozen({
-		-- The cards of a window come in one after another, `EnterStep` seconds apart, from `EnterScale`.
+		-- The cards of a window come in one after another, `EnterStep` seconds apart, from `EnterScale`;
+		-- after `EnterMost` of them, all at once.
+		EnterMost = 4,
 		EnterSeconds = 0.22,
 		EnterStep = 0.035,
 		EnterScale = 0.7,
