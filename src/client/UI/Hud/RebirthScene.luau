@@ -137,7 +137,6 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 	trove:Add(stop)
 	return {
 		open = function(rebirths: number, lost: number): boolean
-			local isStill = ctx.deps.isStill
 			if not film.open(nil, true) then
 				return false
 			end
@@ -145,7 +144,7 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 				rebirths = rebirths,
 				lost = lost,
 				since = clock(),
-				moves = isStill == nil or not isStill(),
+				moves = not Film.isStill(),
 				cards = RebirthCards.new(buildRow(film.root, drawn), ctx, rebirths, drawn),
 				hasTitle = false,
 				hasFlown = false,

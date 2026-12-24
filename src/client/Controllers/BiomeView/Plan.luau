@@ -9,7 +9,6 @@ local Landmarks = require(ReplicatedStorage.Shared.Config.Landmarks)
 local MapPieces = require(ReplicatedStorage.Shared.Config.MapPieces)
 local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
-local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
 local Clearing = require(script.Parent.Clearing)
 
 type BiomeLook = BiomeLooks.BiomeLook
@@ -109,10 +108,14 @@ end
 -- Plants what grows in the field of `biome`, but for what would stand on something of `taken`.
 local function plant(biome: string, taken: { Zone }, jobs: { Job }, things: { Clearing.Thing })
 	for _, landmark in LandmarkRules.field(biome, Landmarks, MapPieces) do
-		local x, z, room = landmark.At.X, landmark.At.Z, MapPieces[landmark.Piece].Room
-		local ground: Zone = { center = { x = x, z = z }, size = { x = 2 * room, z = 2 * room } }
-		if ZoneRules.isApart(ground, taken) then
-			local thing: Clearing.Thing = { x = x, z = z, room = room, parts = {}, beasts = 0 }
+		if LandmarkRules.fits(landmark, MapPieces, taken) then
+			local thing: Clearing.Thing = {
+				x = landmark.At.X,
+				z = landmark.At.Z,
+				room = MapPieces[landmark.Piece].Room,
+				parts = {},
+				beasts = 0,
+			}
 			table.insert(things, thing)
 			table.insert(jobs, {
 				piece = landmark.Piece,

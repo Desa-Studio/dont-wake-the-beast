@@ -57,11 +57,10 @@ end
 -- Plays the tantrum of `model`, a beast that just got away awake, where its body is. Whoever lost
 -- it feels it too.
 local function onEscaped(model: Model)
-	local body = model.PrimaryPart
-	if body == nil then
+	if model.PrimaryPart == nil then
 		return
 	end
-	Tantrum.play(body.CFrame)
+	Tantrum.play(model)
 	ctx.BeastView.shake(model, BeastLook.TantrumSeconds)
 	if model:GetAttribute("LostBy") == ctx.deps.userId then
 		CameraShake.start(ownHumanoid(), EffectLooks.LostShake)
@@ -211,6 +210,11 @@ function Effects.burst(mutation: string, at: CFrame)
 	if EffectLooks.Bursts[name] then
 		Bursts.play(name, at)
 	end
+end
+
+-- Shakes the camera of the player: `strength` times a bump of the way (Types/WorldViews).
+function Effects.shake(strength: EffectLooks.Shake)
+	CameraShake.start(ownHumanoid(), strength)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

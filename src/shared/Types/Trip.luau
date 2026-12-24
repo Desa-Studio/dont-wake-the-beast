@@ -30,8 +30,17 @@ export type Load = { read weight: number, read restless: boolean }
 
 export type EndReason = "delivered" | "lost" | "cancelled"
 
--- What the server tells one client about its own trip.
-export type Notice = { read kind: "bump", read hazard: Hazard }
+-- What woke a beast up: potholes and rocks, jumps, wild beasts, or a way too long for the Speed.
+export type LossCause = "bumps" | "jumps" | "rams" | "speed"
+
+-- What the server tells one client about its own trip: a hazard they hit; a beast that got away, why,
+-- how many times that hit them and the Speed that comforts them, 0 for none; one that got home with
+-- `seconds` left and what it paid; and one that a Calm put back to sleep at the last moment.
+export type Notice =
+	{ read kind: "bump", read hazard: Hazard }
+	| { read kind: "lost", read cause: LossCause, read count: number, read speed: number }
+	| { read kind: "close", read seconds: number, read coins: number }
+	| { read kind: "saved" }
 
 -- What the service of the trips offers its peers. The session type comes as `S`, as in
 -- Types/Economy: Types/Context passes Session.

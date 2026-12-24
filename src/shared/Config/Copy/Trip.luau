@@ -1,0 +1,29 @@
+--!strict
+-- Trip: the sentence that ends a trip (spec 007, J2): why a beast woke up, what comforts its player, a
+-- close call and a Calm at the last moment.
+local TripTypes = require(script.Parent.Parent.Parent.Types.Trip)
+
+local frozen = table.freeze
+
+-- Under `Lost`, by what woke the beast up. The `%d` is how many times it hit.
+local WHY: { [TripTypes.LossCause]: { read one: string, read many: string } } = {
+	bumps = frozen({ one = "1 bump on the way", many = "%d bumps on the way" }),
+	jumps = frozen({ one = "Carry it, don't jump!", many = "Carry it, don't jump!" }),
+	rams = frozen({ one = "A wild beast hit you", many = "Wild beasts hit you x%d" }),
+	speed = frozen({ one = "Too slow! Train more!", many = "Too slow! Train more!" }),
+}
+frozen(WHY)
+
+return frozen({
+	Lost = "It woke up!",
+	Why = WHY,
+	Comfort = frozen({ Title = "+%s Speed!", Detail = "So close!" }),
+	-- `Last` is for less than a second.
+	Close = frozen({
+		Title = "Phew!",
+		Many = "%d seconds left! +%s",
+		One = "1 second left! +%s",
+		Last = "Just in time! +%s",
+	}),
+	Saved = "Saved it!",
+})

@@ -38,6 +38,8 @@ local CollectionControls = require(Controllers.CollectionControls)
 local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
+local GiantControls = require(Controllers.GiantControls)
+local GiantView = require(Controllers.GiantView)
 local GoalControls = require(Controllers.GoalControls)
 local Input = require(Controllers.Input)
 local LandmarkView = require(Controllers.LandmarkView)
@@ -48,6 +50,7 @@ local NightControls = require(Controllers.NightControls)
 local NightView = require(Controllers.NightView)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
+local PlotView = require(Controllers.PlotView)
 local Poses = require(Controllers.Poses)
 local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
@@ -82,8 +85,10 @@ local MODULES: { Lifecycle.Module } = {
 	GoalControls,
 	WonderControls,
 	NightControls,
+	GiantControls,
 	PanelControls,
 	PenView,
+	PlotView,
 	TreadmillView,
 	Poses,
 	CartView,
@@ -97,6 +102,7 @@ local MODULES: { Lifecycle.Module } = {
 	AmbienceView,
 	SceneryView,
 	NightView,
+	GiantView,
 	Moments,
 	Effects,
 	Audio,
@@ -190,9 +196,6 @@ local deps: ClientContext.ClientDeps = {
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	film = film,
-	isStill = function(): boolean
-		return GuiService.ReducedMotionEnabled
-	end,
 	bring = bring,
 	rootOf = rootOf,
 	players = function(): { [number]: Instance }
@@ -316,8 +319,10 @@ local expected: ClientContext.ClientContext = {
 	GoalControls = GoalControls,
 	WonderControls = WonderControls,
 	NightControls = NightControls,
+	GiantControls = GiantControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
+	PlotView = PlotView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
 	CartView = CartView,
@@ -331,6 +336,7 @@ local expected: ClientContext.ClientContext = {
 	AmbienceView = AmbienceView,
 	SceneryView = SceneryView,
 	NightView = NightView,
+	GiantView = GiantView,
 	Moments = Moments,
 	Effects = Effects,
 	Audio = Audio,

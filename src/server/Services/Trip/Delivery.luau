@@ -13,6 +13,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Calm = require(script.Parent.Calm)
+local Ending = require(script.Parent.Ending)
 local Meters = require(script.Parent.Meters)
 
 type ActionArgs = Context.ActionArgs
@@ -118,6 +119,7 @@ local function deliver(session: Session)
 		return
 	end
 	local deliveredIds, failure = {}, nil :: string?
+	local close = Ending.closest(session)
 	for _, beastId in Meters.ids(session) do
 		if Meters.isAwake(session, beastId) then
 			continue
@@ -129,12 +131,26 @@ local function deliver(session: Session)
 		end)
 		failure = failure or raised
 	end
+	if close and table.find(deliveredIds, close.beastId) then
+		Ending.arrived(session, close)
+	end
 	if #deliveredIds > 0 then
 		finish(session, deliveredIds)
 	end
 	if failure then
 		error(failure, 0)
 	end
+end
+
+-- Takes in `beastId`, which waited for room in the arms of `session`, and tells of it: one that got home
+-- just in time did so before it waited.
+local function bringIn(session: Session, beastId: string)
+	local close = Ending.closest(session)
+	takeIn(session, beastId)
+	if close and close.beastId == beastId then
+		Ending.arrived(session, close)
+	end
+	finish(session, { beastId })
 end
 
 -- ResolveFullPen with index 0: sells the beast that waits, which counts as delivered.
@@ -148,8 +164,7 @@ local function sellArriving(
 	if not paid.ok then
 		return paid
 	end
-	takeIn(session, beastId)
-	finish(session, { beastId })
+	bringIn(session, beastId)
 	return Result.ok(price)
 end
 
@@ -173,8 +188,7 @@ local function swap(
 		Log.count(SCOPE, "admit_failed")
 		return sale
 	end
-	takeIn(session, beastId)
-	finish(session, { beastId })
+	bringIn(session, beastId)
 	return sale
 end
 
