@@ -21,3 +21,4 @@ creatures/approved/*/*.gif
 
 # Sheets and meshes of the map generator, before they are approved.
 mapgen/out/
+cartgen/out/

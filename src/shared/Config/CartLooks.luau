@@ -32,6 +32,18 @@ export type CartLooksConfig = {
 	-- How far, in degrees, a beast in the cart is turned from the front of it: its face to whoever
 	-- walks behind, a little to the side.
 	read SeatTurn: number,
+	-- Where the hitch of a cart is over the middle of its front, as Services/Carts/Rig puts it.
+	read HitchHeight: number,
+	-- The right hand of who pulls a cart, from the root of their character; the left one mirrors it (D11).
+	read HandAt: Vector3,
+	-- The longest a tongue reaches, in studs: farther than that, as in the frames of a teleport, nobody
+	-- holds it.
+	read LongestPull: number,
+	-- The share of its life a cage has left when each step of its damage shows, from the first crack.
+	read DamageAt: { number },
+	-- How far up the tongue of a cart on show stands, in degrees, and how long a tongue is, in studs.
+	read RestAngle: number,
+	read TongueLength: number,
 }
 
 local CartLooks: CartLooksConfig = table.freeze({
@@ -80,6 +92,12 @@ local CartLooks: CartLooksConfig = table.freeze({
 	SeatSpill = 1.25,
 	SeatHeight = 2.6,
 	SeatTurn = 150,
+	HitchHeight = 0.2,
+	HandAt = Vector3.new(1.25, -0.4, 0.6),
+	LongestPull = 6,
+	DamageAt = table.freeze({ 0.75, 0.5, 0.25 }),
+	RestAngle = 62,
+	TongueLength = 4.25,
 })
 
 return CartLooks
