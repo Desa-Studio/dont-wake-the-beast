@@ -12,6 +12,7 @@ local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local Assets = require(script.Parent.Parent.Parent.UI.Assets)
 local Ribbons = require(script.Parent.Ribbons)
+local Rings = require(script.Parent.Rings)
 local Specks = require(script.Parent.Specks)
 
 local LOOK = WonderLooks.Star
@@ -27,7 +28,9 @@ local RAYS = table.freeze({
 })
 
 local BALL_COLOR = Color3.fromRGB(255, 246, 214)
-local RING_COLOR = Color3.fromRGB(255, 214, 84)
+-- The ring that closes on where it falls: its color, how small it ends, its band and how high it is.
+local RING_COLOR = Color3.fromRGB(255, 176, 40)
+local RING_END, RING_WIDTH, RING_UP = 3, 1.6, 0.4
 -- The share of its time the ball takes to grow; the rest, it fades.
 local BALL_GROWS = 0.22
 
@@ -37,7 +40,8 @@ type Star = {
 	read rays: { ImageLabel },
 	read specks: ParticleEmitter,
 	-- The ring that closes on where it will fall, and the ball it ends in.
-	read ring: CylinderHandleAdornment,
+	read mark: Part,
+	read ring: Rings.Ring,
 	read ball: Part,
 }
 
@@ -90,20 +94,14 @@ local function build(folder: Instance): Star
 	specks.Parent = spot
 	spot.Parent = folder
 	local mark = Ribbons.spot("StarMark")
-	local ring = Instance.new("CylinderHandleAdornment")
-	ring.Name = "Ring"
-	ring.Color3 = RING_COLOR
-	ring.Height = 0.3
-	ring.Visible = false
-	ring.Adornee = mark
-	ring.Parent = mark
 	mark.Parent = folder
 	return {
 		tail = tail,
 		halo = halo,
 		rays = rays,
 		specks = specks,
-		ring = ring,
+		mark = mark,
+		ring = Rings.build(mark, RING_COLOR, 0),
 		ball = buildBall(folder),
 	}
 end
@@ -115,7 +113,7 @@ local function hide()
 		Ribbons.hide(made.tail)
 		made.halo.Enabled = false
 		made.specks.Enabled = false
-		made.ring.Visible = false
+		Rings.hide(made.ring)
 	end
 end
 
@@ -137,15 +135,9 @@ local function draw(made: Star, share: number, camera: Vector3?)
 		image.Rotation = elapsed * SPIN * RAYS[index].Turn
 	end
 	made.specks.Enabled = detail == "High"
-	local left = (1 - share) * FLIGHT / LOOK.GatherSeconds
-	made.ring.Visible = left < 1
-	if left < 1 then
-		local radius = 2 + LOOK.GatherStuds * (1 - (1 - left) ^ 2)
-		made.ring.Radius, made.ring.InnerRadius = radius, radius * 0.84
-		made.ring.Transparency = 0.1 + 0.8 * left
-		local spot = made.ring.Adornee :: BasePart
-		spot.CFrame = CFrame.new(goal + Vector3.yAxis * 0.4) * CFrame.Angles(math.pi / 2, 0, 0)
-	end
+	local closed = 1 - (1 - share) * FLIGHT / LOOK.GatherSeconds
+	made.mark.CFrame = CFrame.new(goal + Vector3.yAxis * RING_UP)
+	Rings.close(made.ring, closed, LOOK.GatherStuds, RING_END, RING_WIDTH)
 end
 
 -- Draws the ball of light it ends in: at its size almost at once, and then it fades.
@@ -192,6 +184,10 @@ function FallingStar.step(seconds: number, camera: Vector3?)
 		goal = wanted:Lerp(goal, TURN_LEFT ^ seconds)
 	end
 	local share = 1 - (at - serverTime()) / FLIGHT
+	if view and share >= 1 then
+		-- Its beast may have been another one until the end.
+		goal = Vector3.new(view.x, 0, view.z)
+	end
 	if share >= 1 or view == nil then
 		ballLeft = if share >= 1 then LOOK.BallSeconds else 0
 		hide()

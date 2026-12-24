@@ -7,13 +7,13 @@
 -- (Pillars), three seconds of the whole server for a Shadow (Omen), the star that makes one
 -- (FallingStar), its trail on the way home (Trails) and its light in the pen (Auras). Every effect comes from a reserve and goes back
 -- to it: nothing is made twice.
-local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
+local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
@@ -43,6 +43,8 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local detail: Creature.Detail = "High"
+-- Whether the player asked Roblox for less motion: they see what `Low` shows.
+local isStill = false
 
 -- The Humanoid of the local character, or nil while it has none.
 local function ownHumanoid(): Humanoid?
@@ -78,10 +80,23 @@ local function onNotice(notice: TripTypes.Notice)
 	end
 end
 
--- Whether the camera may shake for something that did not happen to the player: not in `Low` nor for who
--- asked Roblox for less motion.
-local function mayShake(): boolean
-	return detail == "High" and not GuiService.ReducedMotionEnabled
+-- Tells each part how much shows now.
+local function applyDetail()
+	local shown: Creature.Detail = if isStill then "Low" else detail
+	for _, part in { Tantrum, Bursts, Celebrations, Omen, Pillars, FallingStar } do
+		part.setDetail(shown)
+	end
+	for _, part in { Gleams, Trails, Auras } do
+		part.setDetail(shown)
+	end
+end
+
+-- The player may ask Roblox for less motion at any time.
+local function watchStill()
+	if CameraShot.isStill() ~= isStill then
+		isStill = not isStill
+		applyDetail()
+	end
 end
 
 -- Has the player feel something that hits `at`: a shake as `look` says, weaker the farther it is and none
@@ -90,7 +105,7 @@ local function feel(at: Vector3, look: EffectLooks.Shake, studs: number): boolea
 	local ownPosition = ctx.deps.ownPosition
 	local here = if ownPosition then ownPosition() else nil
 	local distance = if here then (here - at).Magnitude else math.huge
-	if distance >= studs or not mayShake() then
+	if distance >= studs or isStill or detail == "Low" then
 		return false
 	end
 	local share = 1 - distance / studs
@@ -105,10 +120,12 @@ local function onStrike(at: Vector3)
 	end
 end
 
--- A rare beast has just come: a Shadow stops the whole server.
+-- A rare beast has just come: a Shadow stops the whole server, and a Crystal bursts out of the ground.
 local function onWonder(view: Wonder.WonderView)
 	if view.kind == "Shadow" then
 		Omen.play(view)
+	elseif view.kind == "Crystal" and not view.fell then
+		Effects.burst(view.kind, CFrame.new(view.x, 1, view.z))
 	end
 end
 
@@ -125,6 +142,7 @@ end
 -- The one loop of the module.
 local function step(seconds: number)
 	debug.profilebegin("Effects")
+	watchStill()
 	CameraShake.step(seconds, ownHumanoid)
 	Tantrum.step(seconds)
 	Bursts.step(seconds)
@@ -183,12 +201,7 @@ end
 -- and what it makes later follows it.
 function Effects.setDetail(wanted: Creature.Detail)
 	detail = wanted
-	for _, part in { Tantrum, Bursts, Celebrations, Omen, Pillars, FallingStar } do
-		part.setDetail(wanted)
-	end
-	for _, part in { Gleams, Trails, Auras } do
-		part.setDetail(wanted)
-	end
+	applyDetail()
 end
 
 -- Plays the burst of `mutation` at `at`: when somebody gets the beast, a star makes it or it comes home

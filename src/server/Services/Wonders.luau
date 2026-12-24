@@ -31,7 +31,7 @@ local rng: Random
 local connections = Trove.new()
 -- The rare beasts that sleep, in the order they came.
 local wonders: { Wonder.WonderView } = {}
--- The star on its way or that has just fallen, when the next one falls and when this one was last
+-- The star on its way or that has just fallen, when the next one falls, on the clock of the night, and when this one was last
 -- checked.
 local star: Wonder.StarView? = nil
 local nextAt = math.huge
@@ -168,9 +168,13 @@ end
 
 -- Moves the star on, up to `time`, on the clock of the players.
 local function stepStar(time: number)
-	if star == nil and time >= nextAt - Config.Star.WarnSeconds then
-		call(nextAt)
-		nextAt = StarRules.nextFall(math.max(time, nextAt))
+	local night = ctx.Night.now()
+	if star == nil and night >= nextAt - Config.Star.WarnSeconds then
+		-- A tester may have moved the clock past it: that one is lost.
+		if night < nextAt then
+			call(time + nextAt - night)
+		end
+		nextAt = StarRules.nextFall(math.max(night, nextAt))
 	end
 	local view = star
 	if view == nil then
@@ -206,7 +210,7 @@ function Wonders.start()
 		publish(WONDERS, wonders, session)
 		publish(STAR, star, session)
 	end)
-	nextAt = StarRules.nextFall(now())
+	nextAt = StarRules.nextFall(ctx.Night.now())
 	connections:Connect(ctx.deps.frame, function()
 		debug.profilebegin("Wonders")
 		stepStar(now())

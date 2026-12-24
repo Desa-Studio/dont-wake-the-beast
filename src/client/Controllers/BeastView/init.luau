@@ -23,6 +23,7 @@ local Chase = require(script.Chase)
 local CreatureDrawings = require(script.CreatureDrawings)
 local CreatureLevels = require(script.CreatureLevels)
 local CreaturePose = require(script.CreaturePose)
+local DrawingBox = require(script.DrawingBox)
 local Queries = require(script.Queries)
 
 type ClientContext = ClientContext.ClientContext
@@ -33,6 +34,8 @@ local FOLDER_NAME = "BeastViews"
 -- The attributes whose change can redraw a beast.
 local WATCHED = { "State", "Awake" }
 table.freeze(WATCHED)
+-- A second, in looks of ViewCheckSeconds.
+local GROWN_LOOKS = 4
 
 -- One tagged model and what this client draws for it.
 type Entry = {
@@ -43,6 +46,10 @@ type Entry = {
 	top: number,
 	-- How many times its size it is drawn, or was before somebody took it (Rules/ColossusRules).
 	grown: number,
+	-- How far over the middle of its body its pivot goes then.
+	lift: number,
+	-- At how many looks it was not drawn: after GROWN_LOOKS nobody sees it shrink any more.
+	looks: number,
 	-- Whether it was last seen in somebody's arms, so that getting loose awake is an escape.
 	wasCarried: boolean,
 }
@@ -104,32 +111,27 @@ local function build(spec: DrawingSpec, body: BasePart?): Model
 	return creature or BeastBlocks.build(spec)
 end
 
--- How far over the middle of its body the pivot of the drawing of `entry` goes, for a colossus to lie on the
--- ground too.
-local function liftOf(entry: Entry): number
-	local body = Queries.bodyOf(entry.model)
-	return if body then (entry.grown - 1) * body.Size.Y / 2 else 0
-end
-
 -- Where the drawing of `entry` lies over its `body`.
 local function placeOf(entry: Entry, body: BasePart): CFrame
-	return if entry.grown == 1 then body.CFrame else body.CFrame * CFrame.new(0, liftOf(entry), 0)
+	return if entry.grown == 1 then body.CFrame else body.CFrame * CFrame.new(0, entry.lift, 0)
 end
 
 -- Measures how far over its body the drawing of `entry` reaches, upright as it was built.
 local function measure(entry: Entry, drawing: Model)
 	local middle, size = drawing:GetBoundingBox()
-	entry.top = middle.Y + size.Y / 2 - drawing:GetPivot().Y + liftOf(entry)
+	entry.top = middle.Y + size.Y / 2 - drawing:GetPivot().Y + entry.lift
 end
 
 -- Has the new `drawing` of `entry`, in `state`, be a colossus if it sleeps and its species is one.
 local function grow(entry: Entry, drawing: Model, state: Beast.State?)
 	local species = Queries.speciesOf(entry.model)
-	entry.grown = 1
+	entry.grown, entry.lift = 1, 0
 	if state == "Sleeping" and species and BeastRegistry.has(species) then
-		local _, size = drawing:GetBoundingBox()
-		entry.grown = ColossusRules.scale(BeastRegistry.get(species).rarity, size)
+		local box = DrawingBox.of(drawing)
+		entry.grown = ColossusRules.scale(BeastRegistry.get(species).rarity, box.high - box.low)
 		drawing:ScaleTo(drawing:GetScale() * entry.grown)
+		-- It grows from the ground up.
+		entry.lift = -box.low.Y * (entry.grown - 1)
 	end
 end
 
@@ -145,6 +147,8 @@ function BeastView.playDrawing(drawing: Model, clip: string)
 	BlockSleeper.play(drawing, clip)
 end
 
+-- The box of what shows of `drawing` as it is now.
+BeastView.boxOf = DrawingBox.of
 -- The box of `drawing` standing, or nil for one that never stands: of blocks, or without a clip.
 BeastView.standingBox = CreatureDrawings.standingBox
 
@@ -180,8 +184,15 @@ local function track(instance: Instance)
 	if not instance:IsA("Model") or entries[instance] then
 		return
 	end
-	local entry: Entry =
-		{ model = instance, trove = Trove.new(), top = 0, grown = 1, wasCarried = false }
+	local entry: Entry = {
+		model = instance,
+		trove = Trove.new(),
+		top = 0,
+		grown = 1,
+		lift = 0,
+		looks = 0,
+		wasCarried = false,
+	}
 	entries[instance] = entry
 	local function onChange()
 		refresh(entry)
@@ -216,6 +227,8 @@ end
 local function look()
 	for model, entry in entries do
 		local body, drawing = Queries.bodyOf(model), entry.drawing
+		entry.looks = if drawing then 0 else entry.looks + 1
+		entry.grown = if entry.looks > GROWN_LOOKS then 1 else entry.grown
 		local still = body and drawing and not Chase.owns(model)
 		local place = if body and still then placeOf(entry, body) else nil
 		if drawing and place and drawing:GetPivot() ~= place then

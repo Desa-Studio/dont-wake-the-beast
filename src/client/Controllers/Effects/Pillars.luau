@@ -96,18 +96,19 @@ end
 -- Opens a pillar for each new place and closes those whose place is gone.
 local function look(folder: Instance, camera: Vector3?)
 	local places = wanted(camera)
+	for id, opensAt in held do
+		held[id] = if elapsed < opensAt then opensAt else nil
+	end
 	for _, pillar in pillars do
 		local place = if pillar.id then places[pillar.id] else nil
 		if place then
 			pillar.at = Vector3.new(place.x, 0, place.z)
 		elseif pillar.id then
-			held[pillar.id] = nil
 			pillar.id, pillar.closing = nil, WonderLooks.CloseSeconds
 		end
 	end
 	for id, place in places do
-		local opensAt = held[id]
-		if find(id) == nil and (opensAt == nil or elapsed >= opensAt) then
+		if find(id) == nil and held[id] == nil then
 			local pillar = take(place.kind, folder)
 			pillar.id, pillar.open, pillar.closing = id, 0, 0
 			pillar.at = Vector3.new(place.x, 0, place.z)

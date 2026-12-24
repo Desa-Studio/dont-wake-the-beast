@@ -216,6 +216,8 @@ export type BeastViewController = ClientModule & {
 	read setDetail: (detail: Creature.Detail) -> (),
 	-- The drawing of a beast that lies in the world, or nil while it has none.
 	read drawingOf: (model: Model) -> Model?,
+	-- The box of what shows of a drawing as it is now.
+	read boxOf: (drawing: Model) -> Box,
 	-- How many times its size the beast of `model` was drawn asleep when somebody took it: 1 but for a
 	-- colossus, and 1 from the second time it is asked.
 	read takeColossus: (model: Model) -> number,

@@ -11,6 +11,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local Pillars = require(script.Parent.Pillars)
 local Ribbons = require(script.Parent.Ribbons)
+local Rings = require(script.Parent.Rings)
 
 -- A stretch of the bolt: its light, both its ends in the world and how wide it is next to the trunk.
 type Stretch = { stack: Ribbons.Stack, from: Vector3, to: Vector3, width: number }
@@ -22,8 +23,11 @@ local GRADE, BOLT, WAVE = "OmenGrade", "Bolt", "OmenWave"
 local TWIGS, TWIG_LENGTH, TWIG_WIDTH = 2, 1.1, 0.45
 -- Of the time the bolt is seen: when it is down to half its width, its only dip, and when it is back.
 local DIP_AT, DIP_END = 0.25, 0.4
--- How high over the ground the wave runs, and how thick its hoops are.
-local WAVE_UP, WAVE_THICK = 0.4, 0.3
+-- How high over the ground the wave runs and how much it turns; how late the dark one goes, in shares of
+-- its life, and how far, in shares of the way of the other.
+local WAVE_UP, WAVE_TURN, WAVE_LATE, WAVE_SHORT = 0.4, 60, 0.1, 0.72
+-- How small the ring that closes ends, and how wide its band is.
+local GATHER_END, GATHER_WIDTH = 2, 1.6
 
 local Omen = {}
 
@@ -32,7 +36,8 @@ local grade: ColorCorrectionEffect? = nil
 local detail: Creature.Detail = "High"
 local stretches: { Stretch } = {}
 local ground: Part? = nil
-local hoops: { CylinderHandleAdornment } = {}
+-- The light one and the dark one.
+local rings: { Rings.Ring } = {}
 -- How long the one that plays has been on; nil while none does. Where it falls and whether it struck.
 local since: number? = nil
 local place = Vector3.zero
@@ -106,45 +111,28 @@ end
 
 local function buildWave(folder: Instance): Part
 	local spot = Ribbons.spot(WAVE)
-	for index, color in LOOK.WaveColors do
-		local hoop = Instance.new("CylinderHandleAdornment")
-		hoop.Name = `Hoop{index}`
-		hoop.Color3 = color
-		hoop.Height = WAVE_THICK
-		hoop.Visible = false
-		hoop.CFrame = CFrame.Angles(math.pi / 2, 0, 0)
-		hoop.Adornee = spot
-		hoop.Parent = spot
-		table.insert(hoops, hoop)
+	for _, color in LOOK.WaveColors do
+		table.insert(rings, Rings.build(spot, color, 0))
 	end
 	spot.Parent = folder
 	return spot
 end
 
--- Closes a ring on where the bolt will fall, `done` of its way through, from 0 to 1.
-local function drawGather(done: number)
-	local hoop = hoops[1]
-	if hoop then
-		local radius = LOOK.GatherStuds * (1 - done * done) + 1
-		hoop.Visible = true
-		hoop.Radius = radius
-		hoop.InnerRadius = radius * 0.86
-		hoop.Transparency = 0.9 - 0.75 * done
+-- Draws what runs over the ground at `at` seconds: a ring that closes on where the bolt will fall, and the
+-- wave it makes, with a darker one behind.
+local function drawGround(at: number)
+	local light, dark = rings[1], rings[2]
+	if at < LOOK.StrikeAt then
+		local done = (at - LOOK.GatherAt) / (LOOK.StrikeAt - LOOK.GatherAt)
+		Rings.close(light, done, LOOK.GatherStuds, GATHER_END, GATHER_WIDTH)
+		return
 	end
-end
-
--- Draws the wave `done` of its way through, from 0 to 1.
-local function drawWave(done: number)
-	local shows = done >= 0 and done < 1
-	for index, hoop in hoops do
-		hoop.Visible = shows
-		if shows then
-			local way = 1 - (1 - done) * (1 - done)
-			local radius = math.max(LOOK.WaveStuds * way - (index - 1) * LOOK.WaveWidth, 0.5)
-			hoop.Radius = radius
-			hoop.InnerRadius = math.max(radius - LOOK.WaveWidth * (1 - 0.6 * done), 0)
-			hoop.Transparency = 0.25 + 0.75 * done * done
-		end
+	local done = (at - LOOK.StrikeAt) / LOOK.WaveSeconds
+	Rings.draw(light, done, LOOK.WaveStuds, LOOK.WaveWidth, WAVE_TURN)
+	if detail == "High" then
+		Rings.draw(dark, done - WAVE_LATE, LOOK.WaveStuds * WAVE_SHORT, LOOK.WaveWidth, -WAVE_TURN)
+	else
+		Rings.hide(dark)
 	end
 end
 
@@ -205,17 +193,13 @@ function Omen.step(seconds: number, camera: Vector3?, strike: (at: Vector3) -> (
 	if at >= LOOK.Seconds then
 		since = nil
 		hideBolt()
-		drawWave(1)
+		drawGround(math.huge)
 		paint(0)
 		return
 	end
 	paint(darkness(at))
 	drawBolt((at - LOOK.StrikeAt) / LOOK.BoltSeconds, camera)
-	if at >= LOOK.GatherAt and at < LOOK.StrikeAt then
-		drawGather((at - LOOK.GatherAt) / (LOOK.StrikeAt - LOOK.GatherAt))
-	else
-		drawWave((at - LOOK.StrikeAt) / LOOK.WaveSeconds)
-	end
+	drawGround(at)
 	if at >= LOOK.StrikeAt and not hasStruck then
 		hasStruck = true
 		strike(place)

@@ -112,15 +112,16 @@ describe("A Legendary somebody gets", function()
 	end)
 
 	it("shrinks against the chest, wherever its carrier looks", function()
-		local model = lying("meadow_legendary", "Sleeping")
-		local drawing = take(model)
-		local root = harness.roots[CarrySteps.carrier] :: BasePart
-		root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, math.pi / 2, 0)
-		ClientHarness.advance(harness, FRAME)
-
-		-- It looks along X: Z is from side to side.
-		local low, high = CarrySteps.cornersOf(drawing)
-		expect(math.abs((low.Z + high.Z) / 2 - root.Position.Z) < 0.15).toBe(true)
+		local places: { CFrame } = {}
+		for turn = 0, 1 do
+			-- Its tail is to one side: the middle of it is not over its pivot.
+			local drawing = take((lying("swamp_legendary", "Sleeping")))
+			local root = harness.roots[CarrySteps.carrier] :: BasePart
+			root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, turn * math.pi / 2, 0)
+			ClientHarness.advance(harness, FRAME)
+			table.insert(places, (root.CFrame:ToObjectSpace(drawing:GetPivot())))
+		end
+		expect((places[1].Position - places[2].Position).Magnitude < 0.02).toBe(true)
 	end)
 end)
 

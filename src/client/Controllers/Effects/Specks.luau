@@ -27,6 +27,9 @@ function Specks.build(look: WonderLooks.SpeckLook): ParticleEmitter
 	emitter.Rotation = NumberRange.new(0, 360)
 	emitter.RotSpeed = SPIN
 	emitter.LightEmission = look.Glow
+	emitter.ZOffset = look.Over
+	-- From the skin out: what is born inside a beast is never seen.
+	emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
 	emitter.LightInfluence = 0
 	return emitter
 end

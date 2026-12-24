@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CreatureView = require(ReplicatedStorage.Shared.Config.CreatureView)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local Rings = require(script.Parent.Rings)
 
 -- What a figure may need to know of the burst: how many coins, how wide the bubble or how far the wave,
 -- and the color of that.
@@ -64,6 +65,9 @@ local BUBBLE_BURSTS = 0.8
 -- from the middle of the burst.
 local WAVE_WIDTH = 0.16
 local WAVE_DOWN = -0.6
+local WAVE_TURN = 70
+-- How far the dark one goes, in shares of the way of the other, and how dark it is.
+local WAVE_SHORT, WAVE_DARK = 0.72, 0.62
 local WAVE_STUDS = 12
 
 local function piece(name: string, shape: Enum.PartType, color: Color3): Part
@@ -220,38 +224,39 @@ local function bubble(): Figure
 	}
 end
 
--- Two hoops that run over the ground, one behind the other, and thin out.
+-- A ring that runs over the ground and breaks, and a darker one behind it, which is the one that is seen
+-- on snow. In `Low` the first one alone.
 local function wave(): Figure
-	local hoops = { hoop(), hoop() }
-	local studs = WAVE_STUDS
+	local rings: { Rings.Ring } = {}
+	local studs, isPlain = WAVE_STUDS, false
 	return {
 		start = function(spot: BasePart, extra: Extra)
 			studs = extra.size or WAVE_STUDS
-			for _, one in hoops do
-				one.Color3 = extra.color or RING_COLOR
-				one.Adornee = spot
-				one.Parent = spot
+			local color = extra.color or RING_COLOR
+			for index, one in { color, color:Lerp(Color3.new(), WAVE_DARK) } do
+				rings[index] = rings[index] or Rings.build(spot, one, WAVE_DOWN)
+				Rings.wear(rings[index], spot, one)
 			end
 		end,
 		step = function(done: number)
-			for index, one in hoops do
-				local late = (index - 1) * RING_DELAY
-				local way = math.clamp((done - late) / (1 - RING_DELAY), 0, 1)
-				local radius = math.max(studs * (1 - (1 - way) ^ 3) / index, 0.1)
-				one.Visible = done >= late and way < 1
-				one.Radius = radius
-				one.InnerRadius = math.max(radius - studs * WAVE_WIDTH * (1 - way), 0)
-				one.CFrame = CFrame.new(0, WAVE_DOWN, 0) * CFrame.Angles(math.pi / 2, 0, 0)
-				one.Transparency = 0.15 + 0.85 * way * way
+			local width = studs * WAVE_WIDTH
+			Rings.draw(rings[1], done / (1 - RING_DELAY), studs, width, WAVE_TURN)
+			if not isPlain then
+				local late = (done - RING_DELAY) / (1 - RING_DELAY)
+				Rings.draw(rings[2], late, studs * WAVE_SHORT, width, -WAVE_TURN)
 			end
 		end,
 		stop = function()
-			for _, one in hoops do
-				one.Visible = false
-				one.Parent = nil
+			for _, one in rings do
+				Rings.hide(one)
 			end
 		end,
-		setDetail = function() end,
+		setDetail = function(detail: Creature.Detail)
+			isPlain = detail == "Low"
+			if isPlain and rings[2] then
+				Rings.hide(rings[2])
+			end
+		end,
 	}
 end
 

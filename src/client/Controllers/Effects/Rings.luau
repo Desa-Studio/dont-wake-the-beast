@@ -46,6 +46,15 @@ function Rings.build(spot: BasePart, color: Color3, up: number): Ring
 	return { arcs = arcs, lie = CFrame.new(0, up, 0) * FLAT }
 end
 
+-- Puts `ring` around another `spot`, in another `color`.
+function Rings.wear(ring: Ring, spot: BasePart, color: Color3)
+	for _, arc in ring.arcs do
+		arc.Color3 = color
+		arc.Adornee = spot
+		arc.Parent = spot
+	end
+end
+
 -- Puts `ring` out.
 function Rings.hide(ring: Ring)
 	for _, arc in ring.arcs do

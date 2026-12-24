@@ -30,6 +30,8 @@ export type SpeckLook = {
 	read Speed: NumberRange,
 	read Glow: number,
 	read Rise: number,
+	-- How many studs nearer to the camera they are drawn: what is born on a beast hides in it.
+	read Over: number,
 }
 
 export type AuraLook = {
@@ -137,7 +139,7 @@ local frozen = table.freeze
 local WHITE = rgb(255, 255, 255)
 -- Of each: the deep edge, the body and the core.
 local GOLD =
-	frozen({ Deep = rgb(214, 104, 0), Body = rgb(255, 196, 44), Core = rgb(255, 250, 220) })
+	frozen({ Deep = rgb(214, 104, 0), Body = rgb(255, 172, 30), Core = rgb(255, 250, 220) })
 local ICE = frozen({ Deep = rgb(16, 92, 214), Body = rgb(96, 214, 255), Core = rgb(235, 251, 255) })
 local VIOLET =
 	frozen({ Deep = rgb(46, 8, 96), Body = rgb(158, 66, 255), Core = rgb(242, 218, 255) })
@@ -187,21 +189,23 @@ local function sparkles(color: Color3, rate: number, size: number, rise: number)
 		Rate = rate,
 		Color = ColorSequence.new(WHITE, color),
 		Size = sequence(0, size, size * 0.6, 0),
-		Lifetime = NumberRange.new(0.8, 1.5),
-		Speed = NumberRange.new(0.5, 2),
-		Glow = 1,
+		Lifetime = NumberRange.new(0.7, 1.2),
+		Speed = NumberRange.new(0.8, 2),
+		Glow = 0.6,
+		Over = 2.5,
 		Rise = rise,
 	})
 end
 
 local WISPS: SpeckLook = frozen({
 	Texture = SMOKE,
-	Rate = 7,
-	Color = ColorSequence.new(VIOLET.Deep, rgb(20, 4, 48)),
-	Size = sequence(0.6, 2.2, 3),
-	Lifetime = NumberRange.new(1, 1.6),
-	Speed = NumberRange.new(0.4, 1.2),
+	Rate = 6,
+	Color = ColorSequence.new(rgb(96, 44, 160), rgb(26, 10, 48)),
+	Size = sequence(1.6, 3, 4),
+	Lifetime = NumberRange.new(1.2, 1.8),
+	Speed = NumberRange.new(1, 2.4),
 	Glow = 0,
+	Over = 0.5,
 	Rise = 1.6,
 })
 
@@ -216,9 +220,9 @@ local PILLARS: { [Wonder.Kind | "Star"]: PillarLook } = {
 frozen(PILLARS)
 
 local GLEAMS: { [string]: { SpeckLook } } = {
-	Golden = frozen({ sparkles(GOLD.Body, 10, 1.7, 1.5) }),
-	Crystal = frozen({ sparkles(ICE.Body, 12, 1.8, 1.8) }),
-	Shadow = frozen({ WISPS, sparkles(VIOLET.Body, 12, 1.9, 2.2) }),
+	Golden = frozen({ sparkles(GOLD.Body, 9, 2.8, 1.5) }),
+	Crystal = frozen({ sparkles(ICE.Body, 11, 2.6, 1.8) }),
+	Shadow = frozen({ WISPS, sparkles(VIOLET.Body, 9, 2.4, 2.2) }),
 }
 frozen(GLEAMS)
 
@@ -244,15 +248,15 @@ frozen(TRAILS)
 local AURAS: { [string]: AuraLook } = {
 	Golden = frozen({
 		Pillar = light(7, 3, GOLD),
-		Specks = frozen({ sparkles(GOLD.Body, 5, 1.1, 2) }),
+		Specks = frozen({ sparkles(GOLD.Body, 5, 2.6, 2) }),
 	}),
 	Crystal = frozen({
 		Pillar = light(14, 3.6, ICE),
-		Specks = frozen({ sparkles(ICE.Body, 6, 1.2, 2.5) }),
+		Specks = frozen({ sparkles(ICE.Body, 6, 2.3, 2.5) }),
 	}),
 	Shadow = frozen({
 		Pillar = dark(20, 4.4),
-		Specks = frozen({ WISPS, sparkles(VIOLET.Body, 6, 1.3, 3) }),
+		Specks = frozen({ WISPS, sparkles(VIOLET.Body, 4, 2, 3) }),
 	}),
 }
 frozen(AURAS)
@@ -306,6 +310,7 @@ local STAR: StarLook = frozen({
 		Lifetime = NumberRange.new(0.6, 1.3),
 		Speed = NumberRange.new(2, 10),
 		Glow = 1,
+		Over = 0,
 		Rise = 0,
 	}),
 	GatherStuds = 18,
