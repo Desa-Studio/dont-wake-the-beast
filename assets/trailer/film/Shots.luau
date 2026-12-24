@@ -28,6 +28,10 @@ export type Shot = {
 	-- How many beasts fill the pen of the player before it begins.
 	pen: { string }?,
 	cart: boolean?,
+	-- The giant that opens its eyes in it.
+	wakes: string?,
+	-- Whether the companion of the player is in it.
+	pet: boolean?,
 	-- The pieces of the HUD that stay; without them the screen is clean.
 	hud: { string }?,
 	camera: (t: number, world: World) -> (CFrame, number),
@@ -53,127 +57,126 @@ local Shots: { [string]: Shot } = {}
 
 -- On tiptoe before the head of the sleeping Bull.
 Shots.A1 = {
-	seconds = 3.2,
-	from = V(-92, 4, -268),
+	seconds = 3.4,
+	from = V(-73, 4, -279),
 	facing = V(0, 0, -1),
-	walk = { { at = -0.6, to = V(-92, 4, -330) } },
-	pace = 9,
+	walk = { { at = -0.4, to = V(-73, 4, -330) } },
+	pace = 6.5,
 	camera = function(t: number): (CFrame, number)
 		return glide(
 			t,
 			0,
-			3.2,
-			look(V(-48, 2.2, -272), V(-130, 20, -291)),
-			look(V(-51, 2.2, -274), V(-130, 20, -291))
+			3.4,
+			look(V(-53, 1.4, -290), V(-110, 20, -292)),
+			look(V(-56, 1.4, -290), V(-110, 20, -292))
 		),
-			58
+			56
 	end,
 }
 
 -- The Thundernap from up close, and somebody who comes for it.
 Shots.A2 = {
-	seconds = 2.8,
-	from = V(24, 4, -262),
+	seconds = 3,
+	from = V(46, 4, -262),
 	facing = V(-1, 0, 0),
-	walk = { { at = 0, to = V(16.5, 4, -262) } },
-	pace = 6,
-	beasts = { { species = "meadow_epic", at = V(10, 0, -262), facing = V(0.3, 0, 1) } },
-	camera = function(t: number, world: World): (CFrame, number)
-		local b = world.beast
+	walk = { { at = -0.6, to = V(39.8, 4, -266) } },
+	pace = 3.4,
+	beasts = { { species = "meadow_epic", at = V(34, 0, -268), facing = V(0.85, 0, 0.75) } },
+	camera = function(t: number): (CFrame, number)
 		return glide(
 			t,
 			0,
-			2.8,
-			look(b + V(3, 2.4, 13), b + V(1.5, 3, 0)),
-			look(b + V(2, 2, 10.5), b + V(1.2, 2.8, 0))
+			3,
+			look(V(38.5, 2, -255), V(37.6, 3, -268)),
+			look(V(38, 1.8, -257), V(37.4, 3, -268))
 		),
 			52
 	end,
 }
 
 Shots.A3 = {
-	seconds = 2.8,
-	from = V(15.5, 4, -262),
+	seconds = 3,
+	from = V(40.2, 4, -266),
 	facing = V(-1, 0, 0),
-	capture = { 0, 2.2 },
-	beasts = { { species = "meadow_epic", at = V(10, 0, -262), facing = V(0.3, 0, 1) } },
+	-- The hold takes two seconds: the end of it is what is seen.
+	capture = { -1.1, 1.8 },
+	beasts = { { species = "meadow_epic", at = V(34, 0, -268), facing = V(0.85, 0, 0.75) } },
 	camera = function(t: number): (CFrame, number)
-		local b = V(10, 0, -262)
 		return glide(
 			t,
-			0,
-			2.6,
-			look(b + V(6, 3, 15), b + V(3, 3.4, 0)),
-			look(b + V(8, 1.6, 12), b + V(4, 5, 0))
+			0.7,
+			1.6,
+			look(V(38.5, 2.2, -256), V(37.4, 3, -267)),
+			look(V(37.4, 2.6, -258.5), V(39.4, 3.4, -266))
 		),
-			55
+			52
 	end,
 }
 
 -- Home under the ribs of the mammoth, the camera ahead and going back.
 Shots.A4 = {
-	seconds = 4.2,
-	from = V(-12, 4, -252),
+	seconds = 4.4,
+	from = V(-12, 4, -256),
 	facing = V(0, 0, 1),
-	walk = { { at = -0.5, to = V(-22, 4, -120) } },
+	walk = { { at = -0.8, to = V(-24, 4, -120) } },
 	pace = 15,
-	beasts = { { species = "meadow_epic", at = V(-12, 0, -258) } },
+	beasts = { { species = "meadow_epic", at = V(-12, 0, -262) } },
 	carries = 92,
 	hud = { "SleepBar" },
 	camera = function(t: number, world: World): (CFrame, number)
 		local r = world.root
-		return look(r + V(5, 2.5, 15 - 2 * ease(t, 0, 4)), r + V(0, 3, 0)), 62
+		return look(r + V(3, 1, 8.5 - 1.5 * ease(t, 0, 4)), r + V(-0.4, 1.3, 0)), 60
 	end,
 }
 
 Shots.A5 = {
-	seconds = 2.8,
-	from = V(6, 4, -128),
+	seconds = 3,
+	from = V(6, 4, -138),
 	facing = V(0, 0, 1),
-	walk = { { at = -0.5, to = V(6, 4, -40) } },
+	walk = { { at = -0.6, to = V(6, 4, -30) } },
 	pace = 20,
-	beasts = { { species = "meadow_epic", at = V(6, 0, -132) } },
-	carries = 62,
+	beasts = { { species = "meadow_epic", at = V(6, 0, -144) } },
+	carries = 66,
 	hud = { "SleepBar" },
 	camera = function(_: number, world: World): (CFrame, number)
 		local r = world.root
-		return look(r + V(-9, 1.2, 9), r + V(0, 2.6, 0)), 62
+		return look(r + V(-5.5, 0.4, 6.5), r + V(0.2, 0.9, 0)), 62
 	end,
 }
 
 -- Silence, and its eyes open.
 Shots.A6 = {
-	seconds = 2.2,
-	from = V(6, 4, -96),
+	seconds = 2.4,
+	from = V(6, 4, -140),
 	facing = V(0, 0, 1),
-	beasts = { { species = "meadow_epic", at = V(6, 0, -100) } },
-	carries = 6,
+	beasts = { { species = "meadow_epic", at = V(6, 0, -146) } },
+	carries = 9,
 	hud = { "SleepBar" },
 	camera = function(t: number, world: World): (CFrame, number)
 		local r = world.root
 		return glide(
 			t,
 			0,
-			2.2,
-			look(r + V(5, 4.6, 8), r + V(0, 4.4, 0)),
-			look(r + V(3.4, 4.6, 6), r + V(0, 4.5, 0))
+			2.4,
+			look(r + V(2.4, 1.4, 6.4), r + V(0, 0.9, 0.6)),
+			look(r + V(1.6, 1.2, 4.6), r + V(0, 0.8, 0.8))
 		),
-			45
+			46
 	end,
 }
 
 Shots.A7 = {
-	seconds = 3.2,
-	from = V(6, 4, -110),
+	seconds = 3.4,
+	from = V(6, 4, -140),
 	facing = V(0, 0, 1),
-	beasts = { { species = "meadow_epic", at = V(6, 0, -114) } },
-	carries = 3,
-	drops = { { at = 0.1, loss = 50 } },
+	beasts = { { species = "meadow_epic", at = V(6, 0, -146) } },
+	carries = 6,
+	drops = { { at = -0.1, loss = 50 } },
 	camera = function(t: number, world: World): (CFrame, number)
-		local r = V(6, 3, -110)
+		local r = V(6, 3, -140)
 		return look(
-			r + V(8, 1, 17),
-			r + V(-2, 2.4, 0):Lerp(world.beast - r + V(0, 2, 0), 0.4 * ease(t, 1.4, 3))
+			r + V(4, 0.2, 13),
+			r + V(1, 1.4, 0):Lerp(world.beast - r + V(0, 2, 0), 0.5 * ease(t, 1.2, 2.6))
 		),
 			62
 	end,
@@ -200,8 +203,8 @@ Shots.A8 = {
 			t,
 			0,
 			2.8,
-			look(pen + V(9, 4, -19), pen + V(0, 1.5, 0)),
-			look(pen + V(4, 13, -20), pen + V(0, 1, 0))
+			look(pen + V(5, 2.4, -14), pen + V(0, 1.6, 0)),
+			look(pen + V(3, 9, -15), pen + V(0, 0.8, 0))
 		),
 			60
 	end,
@@ -215,15 +218,16 @@ local function biome(from: Vector3, to: Vector3): Shot
 		from = V(from.X, 4, from.Z + 14),
 		facing = V(0, 0, -1),
 		camera = function(t: number): (CFrame, number)
-			local step = (to - from).Unit * 9
-			return glide(t, -0.6, 2.2, look(from, to), look(from + step, to + step)), 66
+			local step = (to - from).Unit * 16
+			return glide(t, -0.6, 2.2, look(from, to), look(from + step, to + step)), 54
 		end,
 	}
 end
-Shots.A9a = biome(V(8, 9, -478), V(0, 12, -600))
-Shots.A9b = biome(V(14, 9, -1070), V(-30, 14, -1200))
-Shots.A9c = biome(V(4, 9, -1290), V(-10, 16, -1400))
-Shots.A9d = biome(V(2, 9, -1690), V(0, 22, -1800))
+-- Where the camera was when the look of each biome was approved (mapgen/scenes).
+Shots.A9a = biome(V(2, 18, -470), V(6, 11, -650))
+Shots.A9b = biome(V(30, 46, -1156), V(-160, 26, -1197))
+Shots.A9c = biome(V(4, 20, -1290), V(-9, 13, -1460))
+Shots.A9d = biome(V(4, 20, -1690), V(-1, 21, -1860))
 
 -- The cart with several asleep, from side to side.
 Shots.A10 = {
@@ -239,9 +243,10 @@ Shots.A10 = {
 	},
 	carries = 95,
 	cart = true,
+	pet = true,
 	camera = function(_: number, world: World): (CFrame, number)
 		local r = world.root
-		return look(V(r.X - 2, 3.4, r.Z + 19), r + V(-6, 2, 0)), 60
+		return look(V(r.X - 3, 2.6, r.Z + 15), r + V(-5, 1, 0)), 60
 	end,
 }
 
@@ -250,6 +255,7 @@ Shots.A11 = {
 	seconds = 5,
 	from = V(-60, 4, -240),
 	facing = V(0, 0, -1),
+	wakes = "Bull",
 	camera = function(t: number): (CFrame, number)
 		return glide(
 			t,
@@ -279,7 +285,7 @@ Shots.clip1 = {
 	hud = { "SleepBar" },
 	camera = function(_: number, world: World): (CFrame, number)
 		local r = world.root
-		return look(r + V(4, 3, 15), r + V(0, 3.4, 0)), 66
+		return look(r + V(2.6, 1.4, 9), r + V(0, 1.7, 0)), 64
 	end,
 }
 

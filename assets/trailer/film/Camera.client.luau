@@ -11,6 +11,8 @@ local Shots = require(ReplicatedStorage:WaitForChild("FilmShots")) :: any
 
 -- How long the slate lasts, before the first frame and after the last one.
 local SLATE = 0.3
+-- How much bigger the pieces of the HUD are in a shot.
+local HUD_SCALE = 1.9
 -- After the camera of Roblox.
 local PRIORITY = Enum.RenderPriority.Camera.Value + 1
 
@@ -62,13 +64,42 @@ local function dressScreen(kept: { string })
 		for _, piece in drawer:GetChildren() do
 			if table.find(kept, piece.Name) then
 				piece.Parent = root
+				-- The bar is made to be read by who plays: in a video seen on a phone it has to be bigger.
+				if piece:IsA("GuiObject") and not piece:FindFirstChild("FilmScale") then
+					local scale = Instance.new("UIScale")
+					scale.Name = "FilmScale"
+					scale.Scale = HUD_SCALE
+					scale.Parent = piece
+				end
 			end
 		end
 	end
-	for _, item in Workspace:GetDescendants() do
-		if item:IsA("BillboardGui") then
-			item.Enabled = false
+end
+
+-- What never is in a shot: the marks and labels over things, which say the name of the account, and the butterflies, which fly
+-- into a camera that is near the player. Taken out of the game for good: each keeps drawing where nobody sees.
+local LABELS = { "WeightMarks", "PlotLabels", "DeliveryTag" }
+local function strip()
+	for _, name in LABELS do
+		local holder = screen:FindFirstChild(name)
+		if holder then
+			holder.Parent = nil
 		end
+	end
+	local scenery = Workspace:FindFirstChild("SceneryViews")
+	for _, item in if scenery then scenery:GetChildren() else {} do
+		if item.Name == "Wing" then
+			item.Parent = nil
+		end
+	end
+end
+
+-- The companion of the player, out of the shots that are of one beast.
+local pets: Instance? = nil
+local function showPet(on: boolean)
+	pets = pets or Workspace:FindFirstChild("CompanionViews")
+	if pets then
+		pets.Parent = if on then Workspace else nil
 	end
 end
 
@@ -76,6 +107,18 @@ local function press(name: string, on: boolean)
 	local action = player:FindFirstChild(name, true)
 	if action and action:IsA("InputAction") then
 		action:Fire(on)
+	end
+end
+
+-- Pushes the stick of the player so that they go towards `way`, on the ground, as fast as it is long: with Server Authority nothing
+-- else moves them. The stick is read from where the camera looks.
+local function walk(way: Vector3, camera: Camera)
+	local stick = player:FindFirstChild("MoveAction", true)
+	if stick and stick:IsA("InputAction") then
+		local ahead = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+		ahead = if ahead.Magnitude > 0.01 then ahead.Unit else -Vector3.zAxis
+		local right = ahead:Cross(Vector3.yAxis)
+		stick:Fire(Vector2.new(way:Dot(right), way:Dot(ahead)))
 	end
 end
 
@@ -101,6 +144,7 @@ end
 RunService.PreRender:Connect(point)
 
 local shown: unknown = nil
+local isWalking = false
 RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 	local name = Workspace:GetAttribute("Film")
 	local shot = if type(name) == "string" then Shots[name] else nil
@@ -109,10 +153,16 @@ RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 		shown = name
 		if shot then
 			dressScreen(shot.hud or {})
+			showPet(shot.pet == true)
+			strip()
 		end
 	end
 	aim = nil
 	if shot == nil or camera == nil then
+		if camera and isWalking then
+			isWalking = false
+			walk(Vector3.zero, camera)
+		end
 		colour.Visible = false
 		return
 	end
@@ -123,6 +173,7 @@ RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 	local place = if root and root:IsA("BasePart") then root.Position else shot.from
 	-- Walks: the last order whose second has come.
 	local home = Workspace:GetAttribute("FilmHome") or Vector3.zero
+	isWalking = true
 	local target: Vector3? = nil
 	for _, order in shot.walk or {} do
 		if t >= order.at then
@@ -133,7 +184,7 @@ RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 	local humanoid = character and character:FindFirstChildWhichIsA("Humanoid")
 	local fastest = if humanoid then math.max(humanoid.WalkSpeed, 1) else 16
 	local push = math.min((shot.pace or fastest) / fastest, 1)
-	player:Move(if way.Magnitude > 1 then way.Unit * push else Vector3.zero, false)
+	walk(if way.Magnitude > 1 then way.Unit * push else Vector3.zero, camera)
 	hold("Capture", shot.capture, t)
 	hold("Sprint", shot.sprint, t)
 

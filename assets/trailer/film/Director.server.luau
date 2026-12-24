@@ -7,27 +7,35 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local GiantConfig = require(ReplicatedStorage.Shared.Config.Giant)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Shots = require(ReplicatedStorage.FilmShots)
 
 local Services = ServerScriptService.Server.Services
 local Beasts = require(Services.Beasts) :: any
+local Carts = require(Services.Carts) :: any
+local CartActions = require(Services.Carts.Actions) :: any
 local DevTools = require(Services.DevTools) :: any
 local Movement = require(Services.Movement) :: any
 local Pen = require(Services.Pen) :: any
 local PlayerSession = require(Services.PlayerSession) :: any
 local Trip = require(Services.Trip) :: any
 local Capture = require(Services.Trip.Capture) :: any
+local Giant = require(Services.Giant) :: any
 local Meters = require(Services.Trip.Meters) :: any
 local World = require(Services.World) :: any
 
 -- From when the scene is set until the slate: what comes by streaming has to be there.
 local SETTLE = 2.5
+-- How long into its shot a giant begins to open its eyes.
+local EYES = 0.9
 -- The beasts this near the shot, but its own, go away.
 local CLEAR = 70
 -- What the player walks to on the treadmill would take minutes: here it is given.
 local SPEED_GIFTS = 1
+local REBIRTHS = 4
 
 -- Nobody's avatar: the plain body of Roblox in the colours of the pictures of the page, with a hair of Roblox's own.
 local function actor(): HumanoidDescription
@@ -91,6 +99,10 @@ task.spawn(function()
 	player.CharacterAdded:Connect(dress)
 	dress(player.Character :: Model)
 	DevTools.openBiomes(player)
+	-- Before the Speed: a rebirth may take it. The fourth gives the cart of three places.
+	for _ = 1, REBIRTHS do
+		DevTools.addRebirth(player)
+	end
 	for _ = 1, SPEED_GIFTS do
 		DevTools.addSpeed(player)
 	end
@@ -126,7 +138,10 @@ local function clear(session: any, around: Vector3)
 		Beasts.apply(id, "Vanished")
 	end
 	for _, beast in Beasts.all() do
+		-- A rare one raises a column of light that is seen from everywhere.
 		local isNear = (beast.position - around).Magnitude < CLEAR
+			or beast.mutation ~= nil
+			or BeastRegistry.get(beast.species).rarity == "Legendary"
 		if isNear and (beast.state == "Sleeping" or beast.state == "Loose") then
 			Beasts.apply(beast.id, "Vanished")
 		end
@@ -138,11 +153,12 @@ local function shoot(session: any, name: string): string
 	if shot == nil then
 		return `{name}: no such shot`
 	end
-	waitForDay(shot.seconds + SETTLE + 2)
-	clear(session, shot.from)
-	if shot.cart and require(Services.Rebirth).cartsOf(session) == 0 then
-		DevTools.addRebirth(session.player)
+	-- One that wakes up by itself changes the light of the shot.
+	while Giant.current() do
+		task.wait(0.5)
 	end
+	waitForDay(shot.seconds + SETTLE + (if shot.wakes then GiantConfig.StirSeconds else 0) + 2)
+	clear(session, shot.from)
 	local from = shot.from
 	-- The plot the player got: not the same in every server.
 	local plot = WorldLayout.plot(World.plotOf(session))
@@ -154,7 +170,21 @@ local function shoot(session: any, name: string): string
 		from = Vector3.new(plot.spawn.x - 6, from.Y, plot.spawn.z)
 		Workspace:SetAttribute("FilmBeast", Vector3.new(plot.pen.x, 0, plot.pen.z))
 	end
+	if (shot.cart == true) ~= Carts.isOut(session) then
+		-- It is taken out, and put away, on the own plot, with nothing in the arms.
+		Movement.teleport(session, CFrame.new(plot.spawn.x, 4, plot.spawn.z))
+		task.wait(1)
+		local taken = CartActions.mover(if shot.cart then "out" else "parked")(session, {})
+		if not taken.ok then
+			warn(`Film: {name} has no cart: {taken.code}`)
+		end
+		task.wait(1)
+	end
 	Movement.teleport(session, CFrame.lookAt(from, from + shot.facing))
+	if shot.cart then
+		-- The cart comes after its owner.
+		task.wait(1)
+	end
 	local first: string? = nil
 	for index, beast in shot.beasts or {} do
 		local id = Beasts.spawn(beast.species, beast.at)
@@ -168,10 +198,16 @@ local function shoot(session: any, name: string): string
 		Workspace:SetAttribute("FilmBeast", (shot.beasts :: any)[1].at)
 	end
 	Workspace:SetAttribute("FilmBeastId", first)
-	local at = Workspace:GetServerTimeNow() + SETTLE
+	local settle = SETTLE
+	if shot.wakes then
+		-- Its eyes begin to open a moment after the slate.
+		Giant.wakeNow(shot.wakes)
+		settle = GiantConfig.StirSeconds - EYES
+	end
+	local at = Workspace:GetServerTimeNow() + settle
 	Workspace:SetAttribute("FilmAt", at)
 	Workspace:SetAttribute("Film", name)
-	task.wait(SETTLE - 0.4)
+	task.wait(settle - 0.4)
 	if shot.carries then
 		-- Loaded a moment ago: what it lost since then does not matter.
 		local bar = Trip.metersOf(session)[1]
@@ -195,7 +231,8 @@ local function shoot(session: any, name: string): string
 		task.wait()
 	end
 	Workspace:SetAttribute("Film", "")
-	return `{name}: ok`
+	-- When it began, by the clock takes.py counts from.
+	return string.format("%s %.3f", name, at)
 end
 
 local film = Instance.new("BindableFunction")
@@ -203,6 +240,12 @@ film.Name = "Film"
 film.OnInvoke = function(names: string): string
 	while not ready do
 		task.wait(0.2)
+	end
+	-- "wait 40": returns when there are that many seconds of day left, so that no recording is spent on a night.
+	local wanted = string.match(names, "^wait (%d+)$")
+	if wanted then
+		waitForDay(tonumber(wanted) :: number)
+		return "day"
 	end
 	local session, said = sessionOf(), {}
 	for name in string.gmatch(names, "[%w]+") do
