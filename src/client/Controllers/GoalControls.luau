@@ -198,8 +198,9 @@ local function isBeside(panel: ClientContext.PanelName): boolean
 end
 
 -- Shows the way to `place`. The window of a stand opens at once for who is beside its circle, where no arrow
--- shows, and for who pulls the cart, for whom the circle opens nothing (Controllers/Stands).
-local function guide(place: Goal.Place, wanted: Tutorial.Wanted)
+-- shows, and for who pulls the cart, for whom the circle opens nothing (Controllers/Stands). The way goes
+-- away once `isDone`.
+local function guide(place: Goal.Place, wanted: Tutorial.Wanted, isDone: () -> boolean)
 	if place ~= "Beast" and place ~= "Treadmill" then
 		local cart = ctx.CartControls.view()
 		if isBeside(place) or (cart and cart.mode == "out") then
@@ -207,21 +208,26 @@ local function guide(place: Goal.Place, wanted: Tutorial.Wanted)
 			return
 		end
 	end
-	ctx.TutorialView.leadTo(place, wanted)
+	ctx.TutorialView.leadTo(place, wanted, isDone)
 end
 
--- Shows the way to where the goal in course is done.
+-- Shows the way to where the goal in course is done, until it is met.
 function GoalControls.lead()
 	local view = GoalControls.view()
 	if view then
-		local goal = view.goal
-		guide(goal.Place, { biome = goal.Biome, isEpic = goal.Kind == "epic" })
+		local goal, number = view.goal, view.number
+		guide(goal.Place, { biome = goal.Biome, isEpic = goal.Kind == "epic" }, function()
+			local now = GoalControls.view()
+			return now == nil or now.number ~= number or now.isMet
+		end)
 	end
 end
 
--- Shows the way to the rebirth.
+-- Shows the way to the rebirth, while the player can do it.
 function GoalControls.leadToRebirth()
-	guide("Rebirth", {})
+	guide("Rebirth", {}, function()
+		return GoalControls.rebirthProgress() ~= 1
+	end)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

@@ -4,7 +4,6 @@
 -- are fired by hand. The spec calls `jest.resetModules()` before `new` and `destroy` after each test.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local StarterPlayer = game:GetService("StarterPlayer")
 local Workspace = game:GetService("Workspace")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -19,14 +18,14 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
 local HarnessChat = require(ReplicatedStorage.Tests.client.HarnessChat)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
+local HarnessModules = require(ReplicatedStorage.Tests.client.HarnessModules)
 local HarnessTroves = require(ReplicatedStorage.Tests.client.HarnessTroves)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
 -- Where the local character stands and where the camera is, unless a test moves them: off the
 -- map of WorldLayout, far from every plot and biome.
 local HERE = Vector3.new(3000, 3, 3000)
--- The UserId of the local player.
-local LOCAL_USER_ID = 8000000001
+local LOCAL_USER_ID = 8000000001 -- The local player.
 
 export type Sent = { name: string, args: Context.ActionArgs, opId: string }
 
@@ -44,7 +43,6 @@ export type Harness = {
 	-- looked one up.
 	roots: { [number]: BasePart },
 	lookups: number,
-	-- What stands for the Player of each player, by UserId.
 	players: { [number]: Instance },
 	serverRoot: Folder,
 	viewRoot: Folder,
@@ -59,7 +57,6 @@ export type Harness = {
 	sounds: { [string]: string },
 	-- Every call to `deps.setTouchControls`, in order.
 	touchControls: { boolean },
-	-- How many times the client folded Roblox's list of players.
 	folds: number,
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,
@@ -283,46 +280,8 @@ end
 
 -- Boots every client module but App, in the order of Main, and returns their context.
 function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
-	local Client = StarterPlayer.StarterPlayerScripts.Client
-	local modules: { Lifecycle.Module } = {
-		require(Client.Controllers.NetClient),
-		require(Client.State.ClientState),
-		require(Client.Controllers.Input),
-		require(Client.Controllers.BeastView),
-		require(Client.Controllers.Carry),
-		require(Client.Controllers.TripControls),
-		require(Client.Controllers.EconomyControls),
-		require(Client.Controllers.ProgressControls),
-		require(Client.Controllers.CartControls),
-		require(Client.Controllers.BiomeControls),
-		require(Client.Controllers.ShopControls),
-		require(Client.Controllers.CollectionControls),
-		require(Client.Controllers.SettingsControls),
-		require(Client.Controllers.GoalControls),
-		require(Client.Controllers.WonderControls),
-		require(Client.Controllers.NightControls),
-		require(Client.Controllers.PanelControls),
-		require(Client.Controllers.PenView),
-		require(Client.Controllers.TreadmillView),
-		require(Client.Controllers.Poses),
-		require(Client.Controllers.CartView),
-		require(Client.Controllers.WildBeastView),
-		require(Client.Controllers.GateView),
-		require(Client.Controllers.TutorialView),
-		require(Client.Controllers.Stands),
-		require(Client.Controllers.BiomeView),
-		require(Client.Controllers.MapPieceView),
-		require(Client.Controllers.LandmarkView),
-		require(Client.Controllers.AmbienceView),
-		require(Client.Controllers.SceneryView),
-		require(Client.Controllers.NightView),
-		require(Client.Controllers.Moments),
-		require(Client.Controllers.Effects),
-		require(Client.Controllers.Audio),
-		require(Client.Controllers.ChatTags),
-	}
 	-- Reason: Lifecycle builds the context by name; these are the modules ClientContext lists.
-	return Lifecycle.run(modules, ClientHarness.deps(harness)) :: any
+	return Lifecycle.run(HarnessModules.all(), ClientHarness.deps(harness)) :: any
 end
 
 -- A beast's model as the server builds it, `offset` studs from where the local character stands.

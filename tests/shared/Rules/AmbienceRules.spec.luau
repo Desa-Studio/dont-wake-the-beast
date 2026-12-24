@@ -36,3 +36,34 @@ describe("AmbienceRules", function()
 		expect(AmbienceRules.between(from, to, 1).ClockTime).toBeCloseTo(to.ClockTime, 6)
 	end)
 end)
+
+describe("AmbienceRules.under", function()
+	it("takes the hour and the sky of the night halfway", function()
+		local light, night = Ambience.Stages.Meadow, Ambience.Night
+		local before = AmbienceRules.under(light, night, 0.49)
+		expect({ before.ClockTime, before.Sky, before.Stars }).toEqual({
+			light.ClockTime,
+			light.Sky,
+			light.Stars,
+		})
+		local after = AmbienceRules.under(light, night, 0.5)
+		expect({ after.ClockTime, after.Sky, after.Stars }).toEqual({
+			night.ClockTime,
+			night.Sky,
+			night.Stars,
+		})
+	end)
+
+	it("never touches the hour nor the sky with a light that keeps them", function()
+		local light = Ambience.Stages.Volcano
+		local storm = table.clone(Ambience.Stages.Frost) :: any
+		storm.KeepsSky = true
+		for share = 0, 1, 0.1 do
+			local under = AmbienceRules.under(light, storm, share)
+			expect(under.ClockTime).toBe(light.ClockTime)
+			expect(under.Sky).toBe(light.Sky)
+			expect(under.Stars).toBe(light.Stars)
+		end
+		expect(AmbienceRules.under(light, storm, 1).Haze).toBeCloseTo(storm.Haze, 6)
+	end)
+end)

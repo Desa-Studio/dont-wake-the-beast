@@ -79,15 +79,18 @@ describe("Legendary, its story", function()
 	it("tells where it got away, once, and who caught it then", function()
 		catch(hunterSession)
 		ServerHarness.die(h, hunter)
-		local told = ServerHarness.stateCount(h, other, "legendaryStory")
 		expect(heard()).toEqual({
 			stage = "escaped",
 			species = "meadow_legendary",
 			who = "Kid1",
 			biome = "Meadow",
 		})
-		ServerHarness.run(h, 1)
-		expect(ServerHarness.stateCount(h, other, "legendaryStory") <= told + 1).toBe(true)
+		-- The same player loses another beast while it still runs: that is no news of the Legendary.
+		local escaped = ServerHarness.stateCount(h, other, "legendaryStory")
+		h.ctx.Trip.BeastEscaped:Fire(hunterSession, beastId)
+		h.ctx.Trip.TripEnded:Fire(hunterSession, "lost")
+		ServerHarness.step(h, SEND_SECONDS)
+		expect(ServerHarness.stateCount(h, other, "legendaryStory")).toBe(escaped)
 
 		local second = assert(h.ctx.PlayerSession.get(other), "expected a session")
 		catch(second)
@@ -100,7 +103,12 @@ describe("Legendary, its story", function()
 		local home = WorldLayout.plot(plot).delivery.center
 		h.ctx.Movement.teleport(hunterSession, CFrame.new(home.x, 3, home.z))
 		ServerHarness.run(h, 1)
-		expect(heard()).toEqual({ stage = "home", species = "meadow_legendary", who = "Kid1" })
+		expect(heard()).toEqual({
+			stage = "home",
+			species = "meadow_legendary",
+			who = "Kid1",
+			plot = plot,
+		})
 	end)
 
 	it("says nothing of a beast that is no Legendary", function()

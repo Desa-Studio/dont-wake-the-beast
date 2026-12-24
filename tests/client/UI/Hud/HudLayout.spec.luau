@@ -116,25 +116,26 @@ local function tripState(count: number, more: { [string]: unknown }?): { [string
 	return values
 end
 
--- Always the three buttons and the two counters: 5. With cargo, Sprint, Calm, its sleep bars and the cage;
+-- Without cargo, the three buttons and the two counters: 5. With it, none of them: Sprint, Calm, its sleep bars and the cage;
 -- and Park cart at home or the hint in front of the barrier. At the treadmill, Train and the Energy
 -- Drink, whose caption counts too. In the wild, with a Calm and a drink running, the bar of the Calm, the
--- time of the drink, and Capture with its bar. At home a phone has three buttons at most: that of the cart
+-- time of the drink, and Capture with its bar. The sleep bars of a big cart are one on a phone. At home a phone has three buttons at most: that of the cart
 -- or Train instead of the index, and no drink before the training.
 local SCENES: { Scene } = {
-	{ place = HOME, values = tripState(6), pieces = 15, onPhone = 14 },
-	{ place = AT_THE_BARRIER, values = tripState(6), pieces = 15 },
+	{ place = HOME, values = tripState(6), pieces = 10, onPhone = 5 },
+	{ place = AT_THE_BARRIER, values = tripState(6), pieces = 10, onPhone = 5 },
 	{ place = AT_THE_TREADMILL, values = tripState(0), pieces = 8, onPhone = 5 },
 	{
 		place = HOME,
 		values = tripState(6, { calm = { endsAt = 1002 } }),
-		pieces = 16,
-		onPhone = 15,
+		pieces = 11,
+		onPhone = 6,
 	},
 	{
 		place = IN_THE_WILD,
 		values = tripState(5, { calm = { endsAt = 1002 }, drinkUntil = 1200 }),
-		pieces = 17,
+		pieces = 12,
+		onPhone = 8,
 		capturing = true,
 	},
 	{ place = BY_THE_CART, values = tripState(0), pieces = 6, onPhone = 5 },

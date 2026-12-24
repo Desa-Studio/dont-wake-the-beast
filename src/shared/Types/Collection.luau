@@ -46,6 +46,13 @@ export type CollectionControlsApi = {
 	read Changed: Signal<>,
 	-- Fires with the biome and the coins its reward paid.
 	read Claimed: Signal<string, number>,
+	-- The species and mutations whose own reward waits (spec 007).
+	read due: () -> Obtained,
+	-- Asks for the reward of `species`, all its forms at once.
+	read claimSpecies: (species: string) -> (),
+	read isClaiming: (species: string) -> boolean,
+	-- Fires with the species and the coins it paid.
+	read SpeciesClaimed: Signal<string, number>,
 	read Refused: Signal<string>,
 }
 

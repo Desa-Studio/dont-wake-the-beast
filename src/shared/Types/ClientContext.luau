@@ -1,15 +1,17 @@
 --!strict
 -- ClientContext: what a client module sees of its peers through `ctx`. Each controller, the
 -- client state and App check themselves against their interface type here where they return.
-local Beast = require(script.Parent.Beast)
+local BeastViewTypes = require(script.Parent.BeastView)
 local BiomeTypes = require(script.Parent.Biome)
 local CarryTypes = require(script.Parent.Carry)
 local CartTypes = require(script.Parent.Cart)
 local ChatTypes = require(script.Parent.ChatWindow)
 local CollectionTypes = require(script.Parent.Collection)
+local CompanionTypes = require(script.Parent.Companion)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local GiantTypes = require(script.Parent.Giant)
 local GoalTypes = require(script.Parent.Goal)
 local InputTypes = require(script.Parent.Input)
 local MapPiece = require(script.Parent.MapPiece)
@@ -160,79 +162,11 @@ export type Device = InputTypes.Device
 export type InputKind = InputTypes.InputKind
 export type InputController = ClientModule & InputTypes.InputApi
 
--- A sleeping beast near the camera, and the server's body of it, which a mark over it adorns.
-export type NearBeast = {
-	read id: string,
-	read species: string,
-	-- The mutation the server shows on it, or nil without one.
-	read mutation: string?,
-	-- The size the server shows on it, or nil when it is a normal one.
-	read size: string?,
-	-- The biome it wandered into, for a stray (spec 007).
-	read stray: string?,
-	read position: Vector3,
-	read body: BasePart,
-	-- How far over the middle of its body its drawing reaches, at its size.
-	read top: number,
-}
-
--- The least and the greatest corners of a drawing, from its pivot along its axes.
-export type Box = { read low: Vector3, read high: Vector3 }
-
--- A drawing of a beast that a peer asks BeastView for.
-export type DrawingSpec = {
-	read name: string,
-	read species: string?,
-	read mutation: string?,
-	-- The `Size` attribute as the server wrote it; unknown is drawn normal.
-	read size: string?,
-	-- The clip it plays from the start; without one it stays still and asleep.
-	read clip: string?,
-}
-
-export type BeastViewController = ClientModule & {
-	-- The id of the nearest beast the local player can capture: Sleeping or Loose, with its body
-	-- streamed in, within Config/Trip.CaptureDistance. nil when there is none.
-	read nearestCapturable: () -> string?,
-	-- The state of the beast with that id as the server last showed it, or nil when unknown.
-	read stateOf: (beastId: string) -> Beast.State?,
-	-- Every model of a Carried beast with a carrier, and that carrier's UserId.
-	read carried: () -> { [Model]: number },
-	-- The Sleeping beasts with a body and a species within `radius` studs of the camera.
-	read sleepingNear: (radius: number) -> { NearBeast },
-	-- A new drawing of the beast `spec` says, without a parent: the caller owns it and destroys
-	-- it. Its Model:GetScale() is the scale of its size; a caller with less room scales it from
-	-- there with ScaleTo, and what moves in it follows.
-	read buildDrawing: (spec: DrawingSpec) -> Model,
-	-- Whether a beast of `species`, with a mutation or without one, is drawn as its creature now. Its
-	-- meshes take a moment to arrive: a drawing asked for before that is of blocks for good. One of a
-	-- mutation whose own meshes come later changes by itself, in place: see `Dressed`.
-	read isCreature: (species: string?) -> boolean,
-	-- Has a drawing built with a clip play `clip`. One of blocks has no clips: it breathes and
-	-- blows its bubble in `Sleep` and is still in any other. A still drawing stays still.
-	read playDrawing: (drawing: Model, clip: string) -> (),
-	-- The box of a drawing built with a clip as its creature stands, at the scale the drawing has now;
-	-- nil for one of blocks, which has the same shape awake and asleep.
-	read standingBox: (drawing: Model) -> Box?,
-	-- How much of every drawing shows from now on, of those there are and of the new ones.
-	read setDetail: (detail: Creature.Detail) -> (),
-	-- The drawing of a beast that lies in the world, or nil while it has none.
-	read drawingOf: (model: Model) -> Model?,
-	-- The box of what shows of a drawing as it is now.
-	read boxOf: (drawing: Model) -> Box,
-	-- How many times its size the beast of `model` was drawn asleep when somebody took it, told once.
-	read takeColossus: (model: Model) -> number,
-	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
-	read catchable: () -> { [Model]: BasePart },
-	-- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.
-	read shake: (model: Model, seconds: number) -> (),
-	-- Fires with the model of a carried beast that got away awake, once its drawing is in the
-	-- world.
-	read Escaped: Signal<Model>,
-	-- Fires with a drawing, of whoever owns it, that has just changed into its mutation: its box is
-	-- another, mostly a bigger one.
-	read Dressed: Signal<Model>,
-}
+-- What draws the beasts: its functions and what they give are in Types/BeastView.
+export type NearBeast = BeastViewTypes.NearBeast
+export type Box = BeastViewTypes.Box
+export type DrawingSpec = BeastViewTypes.DrawingSpec
+export type BeastViewController = ClientModule & BeastViewTypes.BeastViewApi
 
 -- What takes a beast in the arms: its functions are in Types/Carry.
 export type CarryController = ClientModule & CarryTypes.CarryApi
@@ -287,6 +221,7 @@ export type WonderControlsController = ClientModule & WonderTypes.WonderControls
 
 -- What time of the night it is (spec 007, J1): its functions are in Types/Night.
 export type NightControlsController = ClientModule & NightTypes.NightControlsApi
+export type GiantControlsController = ClientModule & GiantTypes.GiantControlsApi
 
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
 -- moment out by itself.
@@ -301,11 +236,14 @@ export type PanelControlsController = ClientModule & {
 	read Changed: Signal<PanelName?>,
 }
 
--- Draws the beasts and the coins of the pens near the camera.
+-- What is on each plot: its beasts and coins, the look of its owner's rebirths and its treadmill.
 export type PenViewController = ClientModule & WorldViews.Pens
-
--- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
+export type PlotViewController = ClientModule & WorldViews.Plots
 export type TreadmillViewController = ClientModule
+
+-- The beast that follows each player, and the choice of which one.
+export type CompanionControlsController = ClientModule & CompanionTypes.CompanionControlsApi
+export type CompanionViewController = ClientModule & CompanionTypes.CompanionViewApi
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
 export type CartViewController = ClientModule & WorldViews.CartShow
@@ -314,6 +252,7 @@ export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
 export type AmbienceViewController = ClientModule & WorldViews.Ambience
 export type NightViewController = ClientModule & WorldViews.Detailed
+export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
@@ -322,14 +261,8 @@ export type GateViewController = ClientModule & WorldViews.Detailed
 -- Dresses each biome over what the server lays in it: its field, its rocks, its mud and its potholes.
 export type BiomeViewController = ClientModule
 
-export type EffectsController = ClientModule & WorldViews.Detailed & {
-	-- A burst of the color of a mutation at `at`, the bigger the rarer: for a capture or a first delivery.
-	read burst: (mutation: string, at: CFrame) -> (),
-}
-export type AudioController = ClientModule & {
-	-- Whether the sound effects and the music are heard from now on (decision D98).
-	read setGroups: (sound: boolean, music: boolean) -> (),
-}
+export type EffectsController = ClientModule & WorldViews.EffectsApi
+export type AudioController = ClientModule & WorldViews.Groups
 -- Shows the tag of each player before their name in the chat.
 export type ChatTagsController = ClientModule
 
@@ -371,12 +304,16 @@ export type ClientContext = {
 	read BiomeControls: BiomeControlsController,
 	read ShopControls: ShopControlsController,
 	read CollectionControls: CollectionControlsController,
+	read CompanionControls: CompanionControlsController,
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
 	read WonderControls: WonderControlsController,
 	read NightControls: NightControlsController,
+	read GiantControls: GiantControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
+	read CompanionView: CompanionViewController,
+	read PlotView: PlotViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,
@@ -390,6 +327,7 @@ export type ClientContext = {
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
 	read NightView: NightViewController,
+	read GiantView: GiantViewController,
 	read Moments: MomentsController,
 	read Effects: EffectsController,
 	read Audio: AudioController,

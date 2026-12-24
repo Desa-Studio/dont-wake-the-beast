@@ -1,6 +1,7 @@
 --!strict
 -- CollectionPanel: the species and mutations the player delivered, a tab per biome and one for the
--- Legendary beasts, and the reward of each biome (decision D95). The cards of a tab exist while it
+-- Legendary beasts, the reward of each biome (decision D95) and the one of each new species and mutation
+-- on its card (spec 007). The cards of a tab exist while it
 -- shows, with their drawings; the rest of the window stays. It also tells the player, with the panel
 -- open or closed, what a reward paid and why one was refused. It opens on a reward that waits.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -107,6 +109,9 @@ local function build(view: View)
 				size = size,
 				mutations = MUTATIONS,
 				beastView = ctx.BeastView,
+				onClaim = function()
+					ctx.CollectionControls.claimSpecies(species.id)
+				end,
 			}, view.page)
 		else
 			table.insert(view.waiting, CollectionCard.waiting(view.row, order, size, view.page))
@@ -126,12 +131,13 @@ local function refresh(view: View)
 		end
 		build(view)
 	end
-	local obtained = controls.view().obtained
+	local obtained, due = controls.view().obtained, controls.due()
 	for species, card in view.cards do
-		card.update(obtained[species])
+		local coins = CollectionRules.dueCoins(due, species)
+		card.update(obtained[species], coins, controls.isClaiming(species))
 	end
 	view.footer.update(CollectionOffers.of(view.ctx, view.tab, view.isSlow))
-	view.tabs.select(view.tab)
+	view.tabs.select(view.tab, CollectionOffers.waitingTabs(view.ctx))
 end
 
 -- Shows the page of `tab`, which pops in.
@@ -309,6 +315,13 @@ local function explain(view: View, trove: Packages.Trove)
 		Toast.show(string.format(TEXTS.Paid, Format.thousands(coins)), "good")
 		if view.shows == "cards" and view.tab == biome then
 			view.footer.burst()
+		end
+	end)
+	trove:Connect(controls.SpeciesClaimed, function(species: string, coins: number)
+		Toast.show(string.format(TEXTS.Paid, Format.thousands(coins)), "good")
+		local card = view.cards[species]
+		if card then
+			card.celebrate()
 		end
 	end)
 	trove:Connect(controls.Refused, function(code: string)

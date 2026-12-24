@@ -32,7 +32,14 @@ return frozen({
 	Sprint = "Sprint",
 	Drink = "Energy Drink",
 	-- The Sleep bar of a beast. One that is awake waits for a Calm in the cart once it is home.
-	Sleep = frozen({ Asleep = "Sleep %d%%", Awake = "Awake!", AtHome = "Use Calm!" }),
+	-- On a phone, `Rest` and `More` are for the ones that do not show, asleep or not: how many and the lowest.
+	Sleep = frozen({
+		Asleep = "Sleep %d%%",
+		Awake = "Awake!",
+		AtHome = "Use Calm!",
+		Rest = "%d asleep %d%%",
+		More = "%d more %d%%",
+	}),
 	-- The cart: its buttons, its bar and what it says when it breaks and the first time there is one.
 	Cart = frozen({
 		Take = frozen({ Button = "Take cart", Tile = "Take" }),

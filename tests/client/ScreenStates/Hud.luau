@@ -14,15 +14,20 @@ local HUD: { Steps.State } = {
 	{
 		name = "Hud.Fresh",
 		shows = {
-			"OpenShop",
-			"IndexButton",
 			"MoreButton",
 			"CoinsCounter",
 			"SpeedCounter",
 			"TutorialHint",
 		},
-		-- At home nothing of a trip.
-		hides = { "CalmButton", "SprintButton", "CartButton", "TreadmillPrompt" },
+		-- At home nothing of a trip, and in the tutorial nothing it does not need.
+		hides = {
+			"OpenShop",
+			"IndexButton",
+			"CalmButton",
+			"SprintButton",
+			"CartButton",
+			"TreadmillPrompt",
+		},
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			local tutorial = { step = 1, goal = "capture" }
@@ -33,7 +38,14 @@ local HUD: { Steps.State } = {
 		name = "Hud.Carrying",
 		shows = { "SleepBar", "CageRow", "CartButton" },
 		-- What guides the player at home would be in the way.
-		hides = { "GoalLine", "RebirthMeter" },
+		hides = {
+			"GoalLine",
+			"RebirthMeter",
+			"OpenShop",
+			"MoreButton",
+			"CoinsCounter",
+			"SpeedCounter",
+		},
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			Steps.push(harness, Steps.trip(6, { coins = 3200000, speed = 608256000000, goals = 3 }))
@@ -94,6 +106,39 @@ local HUD: { Steps.State } = {
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.treadmill
 			Steps.push(harness, Steps.trip(0))
+		end,
+	},
+	{
+		-- All there may be while the player trains: what they train for, and the goal and the rebirth.
+		name = "Hud.Training",
+		shows = {
+			"TreadmillPrompt",
+			"TrainingGoal",
+			"GoalLine",
+			"RebirthMeter",
+			Steps.text("Snorehorn"),
+			Steps.text("Easy"),
+		},
+		hides = { "GetItButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.treadmill
+			local training = { speed = 90, at = 1000, rate = 5, boostedUntil = 0 }
+			local values = { plot = 1, goals = 1, speed = 90, training = training, coins = 5200 }
+			Steps.push(harness, { biomes = { "Meadow" }, pen = Steps.pen(4) })
+			Steps.push(harness, values)
+		end,
+	},
+	{
+		name = "Hud.TrainingDone",
+		shows = { "TreadmillPrompt", "GetItButton", Steps.text("Go get it!") },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.treadmill
+			-- After its last goal: that of a rebirth would call too.
+			Steps.push(harness, { plot = 1, goals = 13, biomes = { "Meadow" } })
+			for _, speed in { 90, 1200 } do
+				local training = { speed = speed, at = 1000, rate = 5, boostedUntil = 0 }
+				Steps.push(harness, { speed = speed, training = training })
+			end
 		end,
 	},
 	{
