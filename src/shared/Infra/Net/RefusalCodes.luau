@@ -71,6 +71,7 @@ local BY_ACTION: { [string]: { string } } = {
 	ClaimSpeciesReward = { "not_ready", "incomplete", "already_claimed" },
 	SetSettings = { "not_ready" },
 	ClaimGoal = { "not_ready", "wrong_goal", "incomplete" },
+	GiantCalm = { "not_available", "carrying", "too_far" },
 	SetCompanion = { "not_ready", "no_such_beast" },
 }
 for _, codes in BY_ACTION do

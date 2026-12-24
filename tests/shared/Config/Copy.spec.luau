@@ -44,6 +44,7 @@ local GROUPS: { [string]: string } = {
 	SetSettings = COMMON,
 	ClaimGoal = "Goals",
 	SetCompanion = "Economy",
+	GiantCalm = "Giant",
 }
 table.freeze(GROUPS)
 local MOST_LETTERS = 24
@@ -70,6 +71,8 @@ local function buttonTexts(): { string }
 		Hud.Panels.Upgrades,
 		Hud.Panels.Rebirth,
 		Hud.Panels.Shop,
+		Copy.Giant.Button,
+		Copy.Giant.Holding,
 		Panels.Biomes,
 		Panels.Index,
 		Panels.More,
