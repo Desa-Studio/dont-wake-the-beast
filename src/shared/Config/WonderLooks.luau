@@ -173,11 +173,11 @@ local function light(height: number, width: number, tones: typeof(GOLD)): Pillar
 		Height = height,
 		Ribbons = frozen({
 			ribbon(width, 0.9, 0, tones.Deep),
-			ribbon(width * 0.84, 0.84, 0, tones.Deep),
-			ribbon(width * 0.68, 0.74, 0.1, tones.Deep),
-			ribbon(width * 0.52, 0.6, 0.3, tones.Body),
-			ribbon(width * 0.36, 0.45, 0.5, tones.Body),
-			ribbon(width * 0.18, 0.15, 1, tones.Core),
+			ribbon(width * 0.84, 0.78, 0, tones.Deep),
+			ribbon(width * 0.68, 0.6, 0, tones.Deep),
+			ribbon(width * 0.52, 0.45, 0.1, tones.Body),
+			ribbon(width * 0.36, 0.35, 0.3, tones.Body),
+			ribbon(width * 0.18, 0.1, 1, tones.Core),
 		}),
 	})
 end
@@ -187,9 +187,9 @@ local function dark(height: number, width: number): PillarLook
 	return frozen({
 		Height = height,
 		Ribbons = frozen({
-			ribbon(width, 0.82, 0, VIOLET.Deep),
-			ribbon(width * 0.84, 0.72, 0, VIOLET.Deep),
-			ribbon(width * 0.68, 0.55, 0, VIOLET.Deep),
+			ribbon(width, 0.9, 0, VIOLET.Deep),
+			ribbon(width * 0.84, 0.78, 0, VIOLET.Deep),
+			ribbon(width * 0.68, 0.6, 0, VIOLET.Deep),
 			ribbon(width * 0.5, 0.45, 0.3, VIOLET.Body),
 			ribbon(width * 0.34, 0.4, 0.5, VIOLET.Body),
 			ribbon(width * 0.16, 0.1, 1, VIOLET.Core),
@@ -269,15 +269,15 @@ frozen(TRAILS)
 
 local AURAS: { [string]: AuraLook } = {
 	Golden = frozen({
-		Pillar = light(7, 2.6, GOLD),
+		Pillar = light(7, 2, GOLD),
 		Specks = frozen({ sparkles(GOLD.Body, 5, 2.6, 2, ParticleSheets.Star) }),
 	}),
 	Crystal = frozen({
-		Pillar = light(12, 2.8, ICE),
+		Pillar = light(12, 2.2, ICE),
 		Specks = frozen({ sparkles(ICE.Body, 6, 2.3, 2.5, ParticleSheets.Shard) }),
 	}),
 	Shadow = frozen({
-		Pillar = dark(17, 3.2),
+		Pillar = dark(17, 2.6),
 		Specks = frozen({ WISPS, sparkles(VIOLET.Body, 4, 2, 3) }),
 	}),
 }
@@ -294,12 +294,12 @@ local OMEN: OmenLook = frozen({
 	DawnAt = 2.6,
 	BoltHeight = 620,
 	BoltJoints = 14,
-	BoltStray = 26,
+	BoltStray = 38,
 	BoltBranches = 3,
 	Bolt = frozen({
-		ribbon(9, 0.55, 0, VIOLET.Deep),
-		ribbon(5.5, 0.2, 0.6, VIOLET.Body),
-		ribbon(2.8, 0, 1, WHITE),
+		ribbon(22, 0.6, 0.2, VIOLET.Deep),
+		ribbon(12, 0.25, 0.6, VIOLET.Body),
+		ribbon(6, 0, 1, WHITE),
 	}),
 	WaveStuds = 90,
 	WaveSeconds = 1.2,
@@ -313,12 +313,12 @@ local STAR: StarLook = frozen({
 	From = Vector3.new(-400, 290, -170),
 	Haste = 1.7,
 	Arc = 90,
-	Head = 34,
+	Head = 52,
 	TailSeconds = 0.9,
 	Tail = frozen({
-		ribbon(20, 0.72, 1, GOLD.Deep),
-		ribbon(11, 0.55, 1, GOLD.Body),
-		ribbon(4, 0.05, 1, GOLD.Core),
+		ribbon(30, 0.72, 1, GOLD.Deep),
+		ribbon(17, 0.55, 1, GOLD.Body),
+		ribbon(6, 0.05, 1, GOLD.Core),
 	}),
 	Specks = frozen({
 		Texture = SPARKLE,

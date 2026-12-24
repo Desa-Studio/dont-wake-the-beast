@@ -9,7 +9,6 @@ local Night = require(ReplicatedStorage.Shared.Config.Night)
 local WondersConfig = require(ReplicatedStorage.Shared.Config.Wonders)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
-local TutorialRules = require(ReplicatedStorage.Shared.Rules.TutorialRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
@@ -46,13 +45,6 @@ end)
 local function toldTo(player: Player, key: string): any
 	ServerHarness.step(h, SEND_SECONDS)
 	return ServerHarness.lastState(h, player, key)
-end
-
--- A player who knows the game already: stars fall for them.
-local function veteran(userId: number): (Player, Context.Session)
-	local player, session = ServerHarness.enter(h, userId, SPAWN)
-	assert(session.profile, "expected a profile").tutorialStep = TutorialRules.STEPS
-	return player, session
 end
 
 local function wondersOf(player: Player): { Wonder.WonderView }
@@ -160,7 +152,7 @@ end)
 
 describe("Wonders star", function()
 	it("is told WarnSeconds before it falls, in a biome somebody has open", function()
-		local player = veteran(USER)
+		local player = ServerHarness.enter(h, USER, SPAWN)
 		untilFall(STAR.WarnSeconds + 1)
 		expect(toldTo(player, "star")).toBeNil()
 
@@ -174,7 +166,7 @@ describe("Wonders star", function()
 	end)
 
 	it("changes the beast it falls on, says into what and is gone", function()
-		local player = veteran(USER)
+		local player = ServerHarness.enter(h, USER, SPAWN)
 		untilFall(5)
 		local star = toldTo(player, "star") :: Wonder.StarView
 
@@ -194,7 +186,7 @@ end)
 
 describe("Wonders star and its beast", function()
 	it("turns to another beast when somebody starts to capture its own", function()
-		local player, session = veteran(USER)
+		local player, session = ServerHarness.enter(h, USER, SPAWN)
 		untilFall(8)
 		local before = toldTo(player, "star") :: Wonder.StarView
 		hold(session, before.id)
@@ -219,7 +211,8 @@ describe("Wonders star without a beast", function()
 	end)
 
 	it("does not fall for who is still in the tutorial", function()
-		local player = ServerHarness.enter(h, USER, SPAWN)
+		local player, session = ServerHarness.enter(h, USER, SPAWN)
+		assert(session.profile, "expected a profile").tutorialStep = 0
 		untilFall(STAR.WarnSeconds - 0.5)
 		expect(toldTo(player, "star")).toBeNil()
 		untilFall(-1)
@@ -229,7 +222,7 @@ describe("Wonders star without a beast", function()
 	end)
 
 	it("never falls on a Legendary nor on a beast with a mutation", function()
-		veteran(USER)
+		ServerHarness.enter(h, USER, SPAWN)
 		for _, record in h.ctx.Beasts.all() do
 			if BeastRegistry.get(record.species).biome == "Meadow" then
 				h.ctx.Beasts.mutate(record.id, "Golden")
@@ -248,7 +241,7 @@ end)
 
 describe("Wonders star of a tester", function()
 	it("comes with the nights of a tester who moves the clock", function()
-		local player = veteran(USER)
+		local player = ServerHarness.enter(h, USER, SPAWN)
 		h.ctx.Night.jump("Golden")
 		-- The dawn of this night or of the next one.
 		local seen: Wonder.StarView? = nil
@@ -263,7 +256,8 @@ describe("Wonders star of a tester", function()
 	end)
 
 	it("falls when a tester asks for one, whoever is there", function()
-		local player = ServerHarness.enter(h, USER, SPAWN)
+		local player, session = ServerHarness.enter(h, USER, SPAWN)
+		assert(session.profile, "expected a profile").tutorialStep = 0
 		expect(h.ctx.Wonders.callStar()).toBe(true)
 
 		local star = toldTo(player, "star") :: Wonder.StarView

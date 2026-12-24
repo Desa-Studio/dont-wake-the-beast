@@ -32,6 +32,8 @@ local RANK: { [string]: number } = { Shadow = 1, Crystal = 2, Golden = 3 }
 table.freeze(RANK)
 -- The specks come out of a box this big, times the scale of the beast.
 local ROOM = Vector3.new(4, 3, 4)
+-- The ground of the pens: the feet of some drawings go a little under it.
+local GROUND = 0
 
 local Auras = {}
 
@@ -86,8 +88,7 @@ local function fit(aura: Aura, drawing: Model)
 	aura.stack.spot.Size = ROOM * scale
 	local box = ctx.BeastView.boxOf(drawing)
 	local size = box.high - box.low
-	local ground = drawing:GetPivot().Position.Y + box.low.Y
-	Crowns.show(aura.crown, math.max(size.X, size.Z) / 2, ground)
+	Crowns.show(aura.crown, math.max(size.X, size.Z) / 2, GROUND)
 end
 
 -- Those of `mutants` near enough that get an aura, the rarest first and, of these, the nearest to `camera`.

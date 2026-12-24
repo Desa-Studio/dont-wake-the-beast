@@ -125,7 +125,7 @@ describe("The shape at the feet of a carrier who changes", function()
 		local root = take(sleeper(Vector3.new(20, 0, 0), "Golden"))
 		local character = Instance.new("Model")
 		local humanoid = Instance.new("Humanoid")
-		humanoid.HipHeight = 1.5
+		humanoid.RigType, humanoid.HipHeight = Enum.HumanoidRigType.R15, 1.5
 		humanoid.Parent = character
 		character.Parent = harness.serverRoot
 		root.Parent = character

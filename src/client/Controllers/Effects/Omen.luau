@@ -61,7 +61,9 @@ local function shape(at: Vector3, seed: number, folder: Instance)
 	end
 	local joints = { at }
 	for index = 1, LOOK.BoltJoints do
-		local up = LOOK.BoltHeight * index / LOOK.BoltJoints
+		-- Uneven stretches: even ones make a spring of it.
+		local step = if index < LOOK.BoltJoints then rng:NextNumber(-0.38, 0.38) else 0
+		local up = LOOK.BoltHeight * (index + step) / LOOK.BoltJoints
 		table.insert(joints, at + Vector3.yAxis * up + stray(LOOK.BoltStray))
 	end
 	for index = 1, LOOK.BoltJoints do

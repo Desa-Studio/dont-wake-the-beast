@@ -24,10 +24,10 @@ return frozen({
 	Tones = TONES,
 	-- One thing said, in one or two lines; and the title of a Shadow over it. As wide as the clock of the
 	-- night leaves at its side.
-	Line = Vector2.new(420, 60),
+	Line = Vector2.new(368, 60),
 	Text = 30,
 	Title = 52,
-	TitleText = 46,
+	TitleText = 42,
 	Stroke = 4,
 	-- How long each stays, and how long one waits for its turn before it is no news.
 	Seconds = 4,
