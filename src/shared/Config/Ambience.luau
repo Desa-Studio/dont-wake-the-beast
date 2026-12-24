@@ -39,6 +39,8 @@ export type AmbienceConfig = {
 	-- The sky of the base.
 	read HomeSky: Skybox,
 	-- The light of the night all over the map (spec 007, J1), of a normal one and of a Golden Moon.
+	-- That of the warning, before it falls.
+	read Dusk: Ambience,
 	read Night: Ambience,
 	read GoldenNight: Ambience,
 }
@@ -141,36 +143,54 @@ local STAGES: { [string]: Ambience } = {
 }
 table.freeze(STAGES)
 
+-- The violet that says the night comes. It keeps the sun of each place: one that moved would swing every
+-- shadow.
+local DUSK: Ambience = table.freeze({
+	ClockTime = 9,
+	Brightness = 2,
+	Ambient = C(0.46, 0.4, 0.62),
+	OutdoorAmbient = C(0.5, 0.42, 0.7),
+	Shift = C(0.06, 0, 0.06),
+	Density = 0.34,
+	Haze = 2,
+	Air = RGB(188, 128, 232),
+	Decay = RGB(150, 96, 210),
+	Tint = RGB(206, 178, 250),
+	Saturation = 0.1,
+	Sky = DAY,
+	KeepsSky = true,
+})
+
 -- Blue shade, never black: the way, the rocks and the beasts are made out by it. The sky with the darkest
 -- top is that of Frost.
 local NIGHT: Ambience = table.freeze({
 	ClockTime = 0,
-	Brightness = 0.9,
-	Ambient = C(0.3, 0.3, 0.46),
-	OutdoorAmbient = C(0.28, 0.29, 0.48),
+	Brightness = 2.6,
+	Ambient = C(0.52, 0.52, 0.78),
+	OutdoorAmbient = C(0.58, 0.6, 0.92),
 	Shift = C(0, 0, 0.04),
-	Density = 0.26,
-	Haze = 1.2,
-	Air = RGB(74, 68, 124),
-	Decay = RGB(48, 44, 98),
-	Tint = RGB(210, 208, 255),
-	Saturation = 0,
+	Density = 0.3,
+	Haze = 2,
+	Air = RGB(150, 130, 235),
+	Decay = RGB(110, 92, 200),
+	Tint = RGB(236, 232, 255),
+	Saturation = 0.12,
 	Sky = FROST.Sky,
 	Stars = 3000,
 })
 
 local GOLDEN_NIGHT: Ambience = table.freeze({
 	ClockTime = 0,
-	Brightness = 1.1,
-	Ambient = C(0.42, 0.35, 0.34),
-	OutdoorAmbient = C(0.42, 0.34, 0.36),
-	Shift = C(0.08, 0.05, 0),
-	Density = 0.26,
-	Haze = 1.4,
-	Air = RGB(150, 104, 84),
-	Decay = RGB(104, 66, 84),
-	Tint = RGB(255, 232, 196),
-	Saturation = 0.04,
+	Brightness = 2.8,
+	Ambient = C(0.62, 0.54, 0.62),
+	OutdoorAmbient = C(0.76, 0.64, 0.7),
+	Shift = C(0.1, 0.06, 0),
+	Density = 0.3,
+	Haze = 2,
+	Air = RGB(240, 160, 130),
+	Decay = RGB(150, 92, 170),
+	Tint = RGB(255, 240, 208),
+	Saturation = 0.12,
 	Sky = FROST.Sky,
 	Stars = 3000,
 })
@@ -179,6 +199,7 @@ local Config: AmbienceConfig = table.freeze({
 	Seconds = 2,
 	Stages = STAGES,
 	HomeSky = DAY,
+	Dusk = DUSK,
 	Night = NIGHT,
 	GoldenNight = GOLDEN_NIGHT,
 })

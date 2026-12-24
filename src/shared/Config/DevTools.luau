@@ -119,7 +119,7 @@ local DevTools: DevToolsConfig = table.freeze({
 		AheadSeconds = 5,
 	}),
 	WonderPromptText = "Spawn a mutated beast",
-	WonderPromptKey = Enum.KeyCode.G,
+	WonderPromptKey = Enum.KeyCode.P,
 	WonderBiome = "Swamp",
 	StarPromptText = "Call a star",
 	StarPromptKey = Enum.KeyCode.H,

@@ -137,7 +137,7 @@ local function storyOf(value: unknown): LegendaryStory?
 	-- Reason: the value crossed the wire; each field is checked before it is kept.
 	local fields = value :: { [string]: unknown }
 	local number, stage, species = fields.number, fields.stage, fields.species
-	local who, biome = fields.who, fields.biome
+	local who, biome, plot = fields.who, fields.biome, fields.plot
 	local hasTexts = type(species) == "string" and type(who) == "string"
 	if type(number) ~= "number" or not hasTexts or (biome ~= nil and type(biome) ~= "string") then
 		return nil
@@ -151,6 +151,7 @@ local function storyOf(value: unknown): LegendaryStory?
 		species = species :: string,
 		who = who :: string,
 		biome = biome :: string?,
+		plot = if type(plot) == "number" then plot else nil,
 	})
 end
 

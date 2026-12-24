@@ -47,6 +47,7 @@ function HarnessModules.all(): { Lifecycle.Module }
 		require(Client.Controllers.AmbienceView),
 		require(Client.Controllers.SceneryView),
 		require(Client.Controllers.NightView),
+		require(Client.Controllers.WeatherView),
 		require(Client.Controllers.GiantView),
 		require(Client.Controllers.Moments),
 		require(Client.Controllers.Effects),

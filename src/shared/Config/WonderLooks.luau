@@ -51,12 +51,17 @@ export type OmenLook = {
 	-- When the pillar opens, in what is left of the bolt.
 	read PillarAt: number,
 	read DawnAt: number,
-	-- What the whole picture takes while it is dark: how much darker, how gray and which tint.
+	-- What the whole picture takes while it is dark: how much darker, how gray and which tint. The tint does
+	-- the most, since it multiplies: taking light away leaves the shade of a dark place black.
 	read Dark: number,
 	read Gray: number,
 	read Tint: Color3,
-	-- How much of that the bolt gives back for an instant: never brighter than the picture was.
+	-- How much of that the bolt gives back for an instant, as slow as a Flash comes: never brighter than the
+	-- picture was, and none in `Low`.
 	read Relief: number,
+	-- How much of all that is left at night, which is dark enough by itself: the player and what they carry
+	-- are always seen.
+	read AtNight: number,
 	read BoltHeight: number,
 	read BoltJoints: number,
 	read BoltStray: number,
@@ -114,7 +119,8 @@ export type WonderLooksConfig = {
 	read MaxGrowth: number,
 	read ClearStuds: number,
 	read ClearLift: number,
-	-- The most pillars at once: the nearest ones.
+	-- The most pillars at once: those that came less than `NewSeconds` ago, then the rarest and the nearest.
+	read NewSeconds: number,
 	read MaxPillars: number,
 	read Pillars: { [Wonder.Kind | "Star"]: PillarLook },
 	-- How near a mutated beast that sleeps gleams, and how many at once: the nearest ones.
@@ -270,10 +276,11 @@ local OMEN: OmenLook = frozen({
 	BoltSeconds = 0.5,
 	PillarAt = 1.5,
 	DawnAt = 2.6,
-	Dark = -0.3,
+	Dark = -0.08,
 	Gray = -0.35,
-	Tint = rgb(205, 170, 255),
-	Relief = 0.7,
+	Tint = rgb(122, 98, 188),
+	Relief = 0.45,
+	AtNight = 0.2,
 	BoltHeight = 620,
 	BoltJoints = 10,
 	BoltStray = 34,
@@ -332,6 +339,7 @@ local WonderLooks: WonderLooksConfig = frozen({
 	MaxGrowth = 2.4,
 	ClearStuds = 45,
 	ClearLift = 7,
+	NewSeconds = 5,
 	MaxPillars = 8,
 	Pillars = PILLARS,
 	GleamStuds = 70,

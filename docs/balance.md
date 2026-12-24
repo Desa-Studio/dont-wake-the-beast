@@ -929,3 +929,25 @@ tarjeta de `Index` lo que una como ella hace en 60 s, sin `Feeder` ni pases. Una
   pasar del 5 % en cinco semillas y dos parcelas, y comprueba las dos ventanas (720–1.080 y 2.100–2.700).
 - **Es un empujón al principio, no una fuente.** Las cuatro de `Meadow` en su forma normal suman 1.920; las 5.000 del bioma siguen siendo
   el premio grande.
+
+## La noche (spec 007, J1)
+
+`Config/Night.luau`: una noche cada 300 s; una de cada cuatro es `Golden Moon`, que multiplica por 3 la probabilidad de mutación de lo que nace hasta la
+noche siguiente, y tras una de cada dos duerme al fondo de cada bioma una cría del siguiente (`StrayEvery`).
+
+- **El jugador simulado se lleva siempre la bestia perdida** de su bioma más lejano, si puede con ella y rinde más que lo que iba a cazar. Es el
+  máximo: en un servidor lleno hay una para ocho.
+- **La barra parada durante la noche no se simula:** protege unos 20 s de cada 300 a quien ya va cargado, y este jugador nunca pierde una bestia.
+- **Media de diez semillas y dos parcelas,** en segundos, con los premios de J3 ya dentro:
+
+| | 1.er renacimiento | 2.º renacimiento |
+|---|---|---|
+| Sin noches | 873 | 2.435 |
+| Solo `Golden Moon` | 862 | 2.422 |
+| Solo la perdida | 859 | 2.428 |
+| Las dos | 848 (−2,9 %) | 2.408 (−1,1 %) |
+
+- **Con la perdida tras cada noche** el primero se adelantaba un 5,9 % (seis semillas): también paga por ser una especie nueva. Por eso viene una de
+  cada dos.
+- **Partida a partida varía mucho más que la media,** en los dos sentidos: el primero, entre un 10,6 % antes (893 → 798) y un 12,2 % después (735 → 825).
+  `Rebirths.spec` comprueba la media de seis semillas y dos parcelas, que no pasa del 5 %, y las dos ventanas en cada partida.

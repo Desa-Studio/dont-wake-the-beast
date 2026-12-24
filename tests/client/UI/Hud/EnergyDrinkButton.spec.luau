@@ -143,3 +143,37 @@ describe("EnergyDrinkButton while a drink runs or is bought", function()
 		expect(Probe.shows(screen.instance, "G")).toBe(true)
 	end)
 end)
+
+describe("EnergyDrinkButton and its caption", function()
+	it("keeps the badge of its key off it", function()
+		pushState({ plot = OWN_PLOT, coins = 5000 })
+		stand(true)
+		local caption = screen.instance:FindFirstChild("Caption", true) :: GuiObject
+		local key = screen.instance:FindFirstChild("KeyHint", true) :: GuiObject
+		expect(key.Visible).toBe(true)
+		local captionEnd = caption.AbsolutePosition.Y + caption.AbsoluteSize.Y
+		expect(key.AbsolutePosition.Y).toBeGreaterThanOrEqual(captionEnd)
+	end)
+end)
+
+describe("EnergyDrinkButton on a phone", function()
+	it("keeps its caption clear of the Speed and of its icon", function()
+		local layer = Instance.new("Frame")
+		layer.Size = UDim2.fromOffset(832, 395)
+		layer.Parent = stage
+		task.wait()
+		local speed = require(UI.Hud.SpeedCounter).build(layer, ctx)
+		local drink = require(UI.Hud.EnergyDrinkButton).build(layer, ctx)
+		local icon = speed.instance:FindFirstChild("SpeedIcon", true) :: GuiObject
+		assert(icon, "expected the icon of the Speed")
+		-- The icon leans, so it reaches lower than its box says.
+		local lean = math.rad(math.abs(icon.Rotation))
+		local half = icon.AbsoluteSize.Y / 2
+		local iconEnd = icon.AbsolutePosition.Y + half + half * (math.cos(lean) + math.sin(lean))
+		local top = (drink.instance :: GuiObject).AbsolutePosition.Y
+		speed.destroy()
+		drink.destroy()
+
+		expect(top - iconEnd).toBeGreaterThanOrEqual(8)
+	end)
+end)

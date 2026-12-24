@@ -183,7 +183,6 @@ describe("ValidateWorld.night and hazards", function()
 			TurnSeconds = 3,
 			GoldenChance = 0.9,
 			LegendaryEvery = { 2 },
-			WarnDark = 1.5,
 		}
 		for field, value in broken do
 			local night = loose(Night)
