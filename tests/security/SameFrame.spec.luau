@@ -85,7 +85,9 @@ describe("The same request twice in one frame", function()
 			expect(writes).toEqual({})
 		end)
 	end
+end)
 
+describe("A request that says how something is, twice in one frame", function()
 	for name in SAME do
 		it(`says {name} again and changes nothing more`, function()
 			local good = GoodRequests.byAction[name]

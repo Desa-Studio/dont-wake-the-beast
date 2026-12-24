@@ -72,8 +72,12 @@ describe("A character that is nowhere", function()
 			expect(h.ctx.Wallet.balanceOf(scene.session)).toBe(0)
 			expect(failures).toEqual({})
 		end)
+	end
+end)
 
-		it(`gets nothing and breaks nothing with a beast in the arms: {name}`, function()
+describe("A character that is nowhere with a beast", function()
+	for name, place in PLACES do
+		it(`gets nothing and breaks nothing: {name}`, function()
 			local scene = Scene.enter(h, { arrange = Scene.none })
 			CartSteps.capture(h, scene.session)
 			ServerHarness.run(h, 3)
