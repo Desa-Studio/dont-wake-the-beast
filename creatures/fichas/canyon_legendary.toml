@@ -53,14 +53,14 @@ joint = 1.0
 [[bone]]
 name = "ArmF"
 parent = "Body"
-pivot = [-0.95, 3.86, -1.89]
+pivot = [-1.1, 3.86, -1.89]
 joint = 0.6
 mirror = true
 
 [[bone]]
 name = "TipF"
 parent = "ArmF"
-pivot = [-2.75, 1.8, -5.2]
+pivot = [-3.35, 2.0, -4.5]
 joint = 0.5
 mirror = true
 
@@ -74,7 +74,7 @@ mirror = true
 [[bone]]
 name = "TipM"
 parent = "ArmM"
-pivot = [-4.05, 2.0, -3.3]
+pivot = [-4.3, 2.2, -2.7]
 joint = 0.5
 mirror = true
 
@@ -88,7 +88,7 @@ mirror = true
 [[bone]]
 name = "TipB"
 parent = "ArmB"
-pivot = [-3.75, 1.4, 0.35]
+pivot = [-3.9, 1.7, 0.4]
 joint = 0.5
 mirror = true
 
@@ -420,24 +420,26 @@ material = "rock"
 blend = 0.12
 mirror = true
 
+# Bands of older rock across the tube, and blocks that stick out of its edge.
+
 [[volume]]
-name = "core"
+name = "band_0m"
 bone = "Body"
 asleep = "Shell"
-shape = "ellipsoid"
-a = [0.0, 7.05, 0.88]
-radii = [1.15, 0.85, 0.85]
-material = "ridge"
-blend = 0.05
-
-# Bands of older rock across the tube, and blocks that stick out of its edge.
+shape = "capsule"
+a = [-0.9, 2.29, -1.24]
+b = [0.9, 2.29, -1.24]
+radii = [0.39, 0.39, 0.39]
+tip = 0.39
+material = "dust"
+blend = 0.06
 
 [[volume]]
 name = "band_0a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-1.14, 2.3, -1.23]
+a = [-0.9, 2.29, -1.24]
 b = [-2.15, 2.8, -1.01]
 radii = [0.39, 0.39, 0.39]
 tip = 0.34
@@ -472,11 +474,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_1m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.83, 2.25, 1.05]
+b = [0.83, 2.25, 1.05]
+radii = [0.37, 0.37, 0.37]
+tip = 0.37
+material = "ridge"
+blend = 0.06
+
+[[volume]]
 name = "band_1a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-1.05, 2.26, 1.05]
+a = [-0.83, 2.25, 1.05]
 b = [-1.99, 2.76, 1.03]
 radii = [0.37, 0.37, 0.37]
 tip = 0.33
@@ -511,11 +525,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_2m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.77, 3.14, 2.96]
+b = [0.77, 3.14, 2.96]
+radii = [0.35, 0.35, 0.35]
+tip = 0.35
+material = "dust"
+blend = 0.06
+
+[[volume]]
 name = "band_2a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.97, 3.15, 2.95]
+a = [-0.77, 3.14, 2.96]
 b = [-1.83, 3.56, 2.74]
 radii = [0.35, 0.35, 0.35]
 tip = 0.31
@@ -550,11 +576,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_3m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.71, 4.65, 4.18]
+b = [0.71, 4.65, 4.18]
+radii = [0.33, 0.33, 0.33]
+tip = 0.33
+material = "ridge"
+blend = 0.06
+
+[[volume]]
 name = "band_3a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.89, 4.66, 4.17]
+a = [-0.71, 4.65, 4.18]
 b = [-1.69, 4.91, 3.83]
 radii = [0.33, 0.33, 0.33]
 tip = 0.3
@@ -589,11 +627,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_4m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.65, 6.4, 4.58]
+b = [0.65, 6.4, 4.58]
+radii = [0.32, 0.32, 0.32]
+tip = 0.32
+material = "dust"
+blend = 0.06
+
+[[volume]]
 name = "band_4a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.82, 6.4, 4.57]
+a = [-0.65, 6.4, 4.58]
 b = [-1.55, 6.47, 4.19]
 radii = [0.32, 0.32, 0.32]
 tip = 0.28
@@ -628,11 +678,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_5m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.6, 8.0, 4.21]
+b = [0.6, 8.0, 4.21]
+radii = [0.3, 0.3, 0.3]
+tip = 0.3
+material = "ridge"
+blend = 0.06
+
+[[volume]]
 name = "band_5a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.76, 8.0, 4.2]
+a = [-0.6, 8.0, 4.21]
 b = [-1.43, 7.9, 3.85]
 radii = [0.3, 0.3, 0.3]
 tip = 0.27
@@ -667,11 +729,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_6m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.55, 9.19, 3.25]
+b = [0.55, 9.19, 3.25]
+radii = [0.29, 0.29, 0.29]
+tip = 0.29
+material = "dust"
+blend = 0.06
+
+[[volume]]
 name = "band_6a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.7, 9.18, 3.25]
+a = [-0.55, 9.19, 3.25]
 b = [-1.32, 8.96, 3.0]
 radii = [0.29, 0.29, 0.29]
 tip = 0.26
@@ -706,11 +780,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_7m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.51, 9.78, 1.98]
+b = [0.51, 9.78, 1.98]
+radii = [0.27, 0.27, 0.27]
+tip = 0.27
+material = "ridge"
+blend = 0.06
+
+[[volume]]
 name = "band_7a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.64, 9.77, 1.98]
+a = [-0.51, 9.78, 1.98]
 b = [-1.22, 9.49, 1.86]
 radii = [0.27, 0.27, 0.27]
 tip = 0.24
@@ -745,11 +831,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_8m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.47, 9.75, 0.69]
+b = [0.47, 9.75, 0.69]
+radii = [0.26, 0.26, 0.26]
+tip = 0.26
+material = "dust"
+blend = 0.06
+
+[[volume]]
 name = "band_8a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.59, 9.75, 0.69]
+a = [-0.47, 9.75, 0.69]
 b = [-1.12, 9.47, 0.71]
 radii = [0.26, 0.26, 0.26]
 tip = 0.23
@@ -784,11 +882,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_9m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.43, 9.21, -0.37]
+b = [0.43, 9.21, -0.37]
+radii = [0.25, 0.25, 0.25]
+tip = 0.25
+material = "ridge"
+blend = 0.06
+
+[[volume]]
 name = "band_9a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.55, 9.21, -0.37]
+a = [-0.43, 9.21, -0.37]
 b = [-1.03, 8.98, -0.24]
 radii = [0.25, 0.25, 0.25]
 tip = 0.22
@@ -823,11 +933,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_10m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.4, 8.34, -1.03]
+b = [0.4, 8.34, -1.03]
+radii = [0.24, 0.24, 0.24]
+tip = 0.24
+material = "dust"
+blend = 0.06
+
+[[volume]]
 name = "band_10a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.5, 8.33, -1.02]
+a = [-0.4, 8.34, -1.03]
 b = [-0.95, 8.2, -0.83]
 radii = [0.24, 0.24, 0.24]
 tip = 0.21
@@ -862,11 +984,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_11m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.37, 7.35, -1.22]
+b = [0.37, 7.35, -1.22]
+radii = [0.22, 0.22, 0.22]
+tip = 0.22
+material = "ridge"
+blend = 0.06
+
+[[volume]]
 name = "band_11a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.46, 7.34, -1.21]
+a = [-0.37, 7.35, -1.22]
 b = [-0.88, 7.31, -1.0]
 radii = [0.22, 0.22, 0.22]
 tip = 0.2
@@ -901,11 +1035,23 @@ blend = 0.06
 mirror = true
 
 [[volume]]
+name = "band_12m"
+bone = "Body"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.34, 6.45, -0.98]
+b = [0.34, 6.45, -0.98]
+radii = [0.21, 0.21, 0.21]
+tip = 0.21
+material = "dust"
+blend = 0.06
+
+[[volume]]
 name = "band_12a"
 bone = "Body"
 asleep = "Shell"
 shape = "capsule"
-a = [-0.43, 6.45, -0.97]
+a = [-0.34, 6.45, -0.98]
 b = [-0.81, 6.51, -0.78]
 radii = [0.21, 0.21, 0.21]
 tip = 0.19
@@ -1048,42 +1194,6 @@ material = "ridge"
 blend = 0.05
 
 [[volume]]
-name = "crag_9"
-bone = "Body"
-asleep = "Shell"
-shape = "capsule"
-a = [0.0, 7.12, -1.11]
-b = [0.0, 6.67, -1.78]
-radii = [0.41, 0.41, 0.41]
-tip = 0.1
-material = "ridge"
-blend = 0.05
-
-[[volume]]
-name = "crag_10"
-bone = "Body"
-asleep = "Shell"
-shape = "capsule"
-a = [0.0, 6.2, -0.72]
-b = [0.0, 5.51, -1.06]
-radii = [0.39, 0.39, 0.39]
-tip = 0.1
-material = "ridge"
-blend = 0.05
-
-[[volume]]
-name = "crag_11"
-bone = "Body"
-asleep = "Shell"
-shape = "capsule"
-a = [0.0, 5.65, 0.01]
-b = [0.0, 4.92, 0.06]
-radii = [0.37, 0.37, 0.37]
-tip = 0.1
-material = "ridge"
-blend = 0.05
-
-[[volume]]
 name = "crag_s0"
 bone = "Body"
 asleep = "Shell"
@@ -1130,19 +1240,6 @@ shape = "capsule"
 a = [-1.04, 9.22, 0.38]
 b = [-1.65, 9.48, -0.14]
 radii = [0.4, 0.4, 0.4]
-tip = 0.1
-material = "ridge"
-blend = 0.05
-mirror = true
-
-[[volume]]
-name = "crag_s4"
-bone = "Body"
-asleep = "Shell"
-shape = "capsule"
-a = [-0.86, 7.59, -0.88]
-b = [-1.41, 7.29, -1.32]
-radii = [0.36, 0.36, 0.36]
 tip = 0.1
 material = "ridge"
 blend = 0.05
@@ -1362,9 +1459,11 @@ blend = 0.05
 name = "crust_0"
 bone = "Body"
 asleep = "Shell"
-shape = "ellipsoid"
-a = [-1.75, 5.1, -2.05]
-radii = [0.34, 0.27, 0.34]
+shape = "capsule"
+a = [-1.96, 5.07, -1.84]
+b = [-1.08, 5.11, -2.55]
+radii = [0.34, 0.34, 0.34]
+tip = 0.09
 material = "dark"
 mirror = true
 
@@ -1372,9 +1471,11 @@ mirror = true
 name = "crust_1"
 bone = "Body"
 asleep = "Shell"
-shape = "ellipsoid"
-a = [-1.2, 5.59, -1.92]
-radii = [0.3, 0.24, 0.3]
+shape = "capsule"
+a = [-1.34, 5.62, -1.69]
+b = [-0.74, 5.43, -2.5]
+radii = [0.3, 0.3, 0.3]
+tip = 0.09
 material = "dark"
 mirror = true
 
@@ -1382,9 +1483,11 @@ mirror = true
 name = "crust_2"
 bone = "Body"
 asleep = "Shell"
-shape = "ellipsoid"
-a = [-2.05, 4.25, -2.36]
-radii = [0.32, 0.26, 0.32]
+shape = "capsule"
+a = [-2.3, 4.12, -2.2]
+b = [-1.27, 4.56, -2.7]
+radii = [0.32, 0.32, 0.32]
+tip = 0.09
 material = "dark"
 mirror = true
 
@@ -1392,9 +1495,11 @@ mirror = true
 name = "crust_3"
 bone = "Body"
 asleep = "Shell"
-shape = "ellipsoid"
-a = [-0.45, 3.55, -2.98]
-radii = [0.3, 0.24, 0.3]
+shape = "capsule"
+a = [-0.5, 3.32, -2.86]
+b = [-0.28, 4.17, -3.17]
+radii = [0.3, 0.3, 0.3]
+tip = 0.09
 material = "dark"
 mirror = true
 
@@ -1405,8 +1510,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.82, 5.58, -0.11]
 b = [-0.75, 5.43, 0.65]
-radii = [0.31, 0.31, 0.31]
-tip = 0.3
+radii = [0.22, 0.22, 0.22]
+tip = 0.21
 material = "magma"
 mirror = true
 
@@ -1417,8 +1522,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.75, 5.43, 0.65]
 b = [-0.7, 5.61, 1.35]
-radii = [0.3, 0.3, 0.3]
-tip = 0.29
+radii = [0.21, 0.21, 0.21]
+tip = 0.2
 material = "magma"
 mirror = true
 
@@ -1429,8 +1534,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.7, 5.61, 1.35]
 b = [-0.64, 6.05, 1.85]
-radii = [0.29, 0.29, 0.29]
-tip = 0.27
+radii = [0.2, 0.2, 0.2]
+tip = 0.19
 material = "magma"
 mirror = true
 
@@ -1441,8 +1546,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.64, 6.05, 1.85]
 b = [-0.59, 6.61, 2.08]
-radii = [0.27, 0.27, 0.27]
-tip = 0.26
+radii = [0.19, 0.19, 0.19]
+tip = 0.18
 material = "magma"
 mirror = true
 
@@ -1453,8 +1558,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.59, 6.61, 2.08]
 b = [-0.54, 7.17, 2.05]
-radii = [0.26, 0.26, 0.26]
-tip = 0.25
+radii = [0.18, 0.18, 0.18]
+tip = 0.17
 material = "magma"
 mirror = true
 
@@ -1465,8 +1570,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.54, 7.17, 2.05]
 b = [-0.5, 7.63, 1.8]
-radii = [0.25, 0.25, 0.25]
-tip = 0.24
+radii = [0.17, 0.17, 0.17]
+tip = 0.16
 material = "magma"
 mirror = true
 
@@ -1477,8 +1582,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.5, 7.63, 1.8]
 b = [-0.46, 7.9, 1.41]
-radii = [0.24, 0.24, 0.24]
-tip = 0.23
+radii = [0.16, 0.16, 0.16]
+tip = 0.16
 material = "magma"
 mirror = true
 
@@ -1489,8 +1594,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.46, 7.9, 1.41]
 b = [-0.43, 7.97, 0.98]
-radii = [0.23, 0.23, 0.23]
-tip = 0.22
+radii = [0.16, 0.16, 0.16]
+tip = 0.15
 material = "magma"
 mirror = true
 
@@ -1501,8 +1606,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.43, 7.97, 0.98]
 b = [-0.39, 7.85, 0.59]
-radii = [0.22, 0.22, 0.22]
-tip = 0.21
+radii = [0.15, 0.15, 0.15]
+tip = 0.14
 material = "magma"
 mirror = true
 
@@ -1513,8 +1618,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.39, 7.85, 0.59]
 b = [-0.36, 7.6, 0.32]
-radii = [0.21, 0.21, 0.21]
-tip = 0.21
+radii = [0.14, 0.14, 0.14]
+tip = 0.14
 material = "magma"
 mirror = true
 
@@ -1525,8 +1630,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.36, 7.6, 0.32]
 b = [-0.33, 7.27, 0.19]
-radii = [0.21, 0.21, 0.21]
-tip = 0.2
+radii = [0.14, 0.14, 0.14]
+tip = 0.13
 material = "magma"
 mirror = true
 
@@ -1537,8 +1642,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.33, 7.27, 0.19]
 b = [-0.31, 6.96, 0.22]
-radii = [0.2, 0.2, 0.2]
-tip = 0.19
+radii = [0.13, 0.13, 0.13]
+tip = 0.12
 material = "magma"
 mirror = true
 
@@ -1549,8 +1654,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.31, 6.96, 0.22]
 b = [-0.28, 6.71, 0.37]
-radii = [0.19, 0.19, 0.19]
-tip = 0.18
+radii = [0.12, 0.12, 0.12]
+tip = 0.12
 material = "magma"
 mirror = true
 
@@ -1561,8 +1666,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.28, 6.71, 0.37]
 b = [-0.26, 6.56, 0.6]
-radii = [0.18, 0.18, 0.18]
-tip = 0.18
+radii = [0.12, 0.12, 0.12]
+tip = 0.11
 material = "magma"
 mirror = true
 
@@ -1573,8 +1678,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.26, 6.56, 0.6]
 b = [-0.24, 6.53, 0.84]
-radii = [0.18, 0.18, 0.18]
-tip = 0.17
+radii = [0.11, 0.11, 0.11]
+tip = 0.11
 material = "magma"
 mirror = true
 
@@ -1585,8 +1690,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.24, 6.53, 0.84]
 b = [-0.22, 6.6, 1.06]
-radii = [0.17, 0.17, 0.17]
-tip = 0.16
+radii = [0.11, 0.11, 0.11]
+tip = 0.1
 material = "magma"
 mirror = true
 
@@ -1597,8 +1702,8 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.22, 6.6, 1.06]
 b = [-0.2, 6.75, 1.21]
-radii = [0.16, 0.16, 0.16]
-tip = 0.15
+radii = [0.1, 0.1, 0.1]
+tip = 0.1
 material = "magma"
 mirror = true
 
@@ -1609,10 +1714,359 @@ asleep = "Shell"
 shape = "capsule"
 a = [-0.2, 6.75, 1.21]
 b = [-0.19, 6.94, 1.27]
+radii = [0.1, 0.1, 0.1]
+tip = 0.09
+material = "magma"
+mirror = true
+
+[[volume]]
+name = "seam_18"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.19, 6.94, 1.27]
+b = [-0.17, 7.12, 1.25]
+radii = [0.09, 0.09, 0.09]
+tip = 0.09
+material = "magma"
+mirror = true
+
+[[volume]]
+name = "seam_19"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.17, 7.12, 1.25]
+b = [-0.16, 7.25, 1.16]
+radii = [0.09, 0.09, 0.09]
+tip = 0.08
+material = "magma"
+mirror = true
+
+[[volume]]
+name = "seam_20"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.16, 7.25, 1.16]
+b = [-0.15, 7.33, 1.03]
+radii = [0.08, 0.08, 0.08]
+tip = 0.08
+material = "magma"
+mirror = true
+
+[[volume]]
+name = "seam_21"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.15, 7.33, 1.03]
+b = [-0.14, 7.34, 0.89]
+radii = [0.08, 0.08, 0.08]
+tip = 0.08
+material = "magma"
+mirror = true
+
+[[volume]]
+name = "seam_22"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.14, 7.34, 0.89]
+b = [-0.13, 7.3, 0.77]
+radii = [0.08, 0.08, 0.08]
+tip = 0.07
+material = "magma"
+mirror = true
+
+[[volume]]
+name = "seam_23"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.13, 7.3, 0.77]
+b = [-0.12, 7.21, 0.69]
+radii = [0.07, 0.07, 0.07]
+tip = 0.07
+material = "magma"
+mirror = true
+
+# Cracks across the back of the shell, that show it glowing from behind and from above.
+
+[[volume]]
+name = "crack_0_0"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-2.52, 3.15, -0.08]
+b = [-1.71, 2.25, 0.29]
+radii = [0.2, 0.2, 0.2]
+tip = 0.2
+material = "magma"
+
+[[volume]]
+name = "crack_0_1"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-1.71, 2.25, 0.29]
+b = [-0.31, 2.03, -0.36]
+radii = [0.2, 0.2, 0.2]
+tip = 0.2
+material = "magma"
+
+[[volume]]
+name = "crack_0_2"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.31, 2.03, -0.36]
+b = [0.26, 2.03, 0.26]
+radii = [0.2, 0.2, 0.2]
+tip = 0.2
+material = "magma"
+
+[[volume]]
+name = "crack_0_3"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [0.26, 2.03, 0.26]
+b = [1.7, 2.23, -0.31]
+radii = [0.2, 0.2, 0.2]
+tip = 0.2
+material = "magma"
+
+[[volume]]
+name = "crack_0_4"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [1.7, 2.23, -0.31]
+b = [2.37, 2.93, 0.37]
+radii = [0.2, 0.2, 0.2]
+tip = 0.2
+material = "magma"
+
+[[volume]]
+name = "crack_1_0"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-2.14, 4.37, 2.99]
+b = [-1.46, 4.15, 3.78]
+radii = [0.18, 0.18, 0.18]
+tip = 0.18
+material = "magma"
+
+[[volume]]
+name = "crack_1_1"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-1.46, 4.15, 3.78]
+b = [-0.26, 3.6, 3.59]
+radii = [0.18, 0.18, 0.18]
+tip = 0.18
+material = "magma"
+
+[[volume]]
+name = "crack_1_2"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.26, 3.6, 3.59]
+b = [0.22, 4.01, 3.92]
+radii = [0.18, 0.18, 0.18]
+tip = 0.18
+material = "magma"
+
+[[volume]]
+name = "crack_1_3"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [0.22, 4.01, 3.92]
+b = [1.44, 3.73, 3.48]
+radii = [0.18, 0.18, 0.18]
+tip = 0.18
+material = "magma"
+
+[[volume]]
+name = "crack_1_4"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [1.44, 3.73, 3.48]
+b = [2.01, 4.56, 3.37]
+radii = [0.18, 0.18, 0.18]
+tip = 0.18
+material = "magma"
+
+[[volume]]
+name = "crack_2_0"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-1.82, 7.06, 3.78]
+b = [-1.24, 7.48, 4.34]
+radii = [0.17, 0.17, 0.17]
+tip = 0.17
+material = "magma"
+
+[[volume]]
+name = "crack_2_1"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-1.24, 7.48, 4.34]
+b = [-0.22, 7.06, 4.61]
+radii = [0.17, 0.17, 0.17]
+tip = 0.17
+material = "magma"
+
+[[volume]]
+name = "crack_2_2"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.22, 7.06, 4.61]
+b = [0.19, 7.5, 4.5]
+radii = [0.17, 0.17, 0.17]
+tip = 0.17
+material = "magma"
+
+[[volume]]
+name = "crack_2_3"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [0.19, 7.5, 4.5]
+b = [1.22, 7.06, 4.46]
+radii = [0.17, 0.17, 0.17]
+tip = 0.17
+material = "magma"
+
+[[volume]]
+name = "crack_2_4"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [1.22, 7.06, 4.46]
+b = [1.71, 7.42, 3.85]
+radii = [0.17, 0.17, 0.17]
+tip = 0.17
+material = "magma"
+
+[[volume]]
+name = "crack_3_0"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-1.54, 8.99, 2.39]
+b = [-1.05, 9.59, 2.4]
 radii = [0.15, 0.15, 0.15]
 tip = 0.15
 material = "magma"
-mirror = true
+
+[[volume]]
+name = "crack_3_1"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-1.05, 9.59, 2.4]
+b = [-0.19, 9.55, 2.82]
+radii = [0.15, 0.15, 0.15]
+tip = 0.15
+material = "magma"
+
+[[volume]]
+name = "crack_3_2"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.19, 9.55, 2.82]
+b = [0.16, 9.71, 2.48]
+radii = [0.15, 0.15, 0.15]
+tip = 0.15
+material = "magma"
+
+[[volume]]
+name = "crack_3_3"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [0.16, 9.71, 2.48]
+b = [1.04, 9.45, 2.75]
+radii = [0.15, 0.15, 0.15]
+tip = 0.15
+material = "magma"
+
+[[volume]]
+name = "crack_3_4"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [1.04, 9.45, 2.75]
+b = [1.45, 9.23, 2.19]
+radii = [0.15, 0.15, 0.15]
+tip = 0.15
+material = "magma"
+
+[[volume]]
+name = "crack_4_0"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-1.31, 9.08, 0.37]
+b = [-0.89, 9.4, -0.02]
+radii = [0.14, 0.14, 0.14]
+tip = 0.14
+material = "magma"
+
+[[volume]]
+name = "crack_4_1"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.89, 9.4, -0.02]
+b = [-0.16, 9.66, 0.22]
+radii = [0.14, 0.14, 0.14]
+tip = 0.14
+material = "magma"
+
+[[volume]]
+name = "crack_4_2"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [-0.16, 9.66, 0.22]
+b = [0.13, 9.51, -0.06]
+radii = [0.14, 0.14, 0.14]
+tip = 0.14
+material = "magma"
+
+[[volume]]
+name = "crack_4_3"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [0.13, 9.51, -0.06]
+b = [0.88, 9.56, 0.25]
+radii = [0.14, 0.14, 0.14]
+tip = 0.14
+material = "magma"
+
+[[volume]]
+name = "crack_4_4"
+bone = "Magma"
+asleep = "Shell"
+shape = "capsule"
+a = [0.88, 9.56, 0.25]
+b = [1.23, 9.07, 0.11]
+radii = [0.14, 0.14, 0.14]
+tip = 0.14
+material = "magma"
 
 # --- the head: a hood of plates over two sunk eyes, and hooked jaws
 
@@ -1621,8 +2075,8 @@ name = "neck"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [0.0, 4.79, -1.65]
-b = [0.0, 5.23, -2.43]
+a = [0.0, 4.98, -1.7]
+b = [0.0, 5.47, -2.56]
 radii = [1.05, 1.05, 1.05]
 tip = 0.95
 material = "skin"
@@ -1633,7 +2087,7 @@ name = "head"
 bone = "Head"
 asleep = "Head"
 shape = "ellipsoid"
-a = [0.0, 5.38, -2.75]
+a = [0.0, 5.63, -2.91]
 radii = [1.0, 0.9, 0.95]
 material = "skin"
 blend = 0.3
@@ -1643,8 +2097,8 @@ name = "hood_a"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [0.0, 5.51, -1.41]
-b = [0.0, 6.01, -3.0]
+a = [0.0, 5.78, -1.43]
+b = [0.0, 6.33, -3.18]
 radii = [0.72, 0.72, 0.72]
 tip = 0.3
 material = "plate"
@@ -1655,8 +2109,8 @@ name = "hood_b"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [-0.55, 5.37, -1.47]
-b = [-0.62, 5.87, -2.95]
+a = [-0.62, 5.63, -1.5]
+b = [-0.69, 6.18, -3.13]
 radii = [0.6, 0.6, 0.6]
 tip = 0.16
 material = "plate"
@@ -1668,8 +2122,8 @@ name = "hood_ridge"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [0.0, 5.87, -1.12]
-b = [0.0, 6.53, -2.13]
+a = [0.0, 6.19, -1.11]
+b = [0.0, 6.92, -2.22]
 radii = [0.3, 0.3, 0.3]
 tip = 0.09
 material = "ridge"
@@ -1680,8 +2134,8 @@ name = "visor"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [0.0, 6.12, -2.44]
-b = [0.0, 5.99, -3.84]
+a = [0.0, 6.46, -2.56]
+b = [0.0, 6.31, -4.11]
 radii = [0.42, 0.42, 0.42]
 tip = 0.12
 material = "plate"
@@ -1692,11 +2146,11 @@ name = "jaw_hook"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [-0.42, 5.13, -3.15]
-b = [-0.3, 4.74, -4.17]
-radii = [0.3, 0.3, 0.3]
+a = [-0.47, 5.35, -3.35]
+b = [-0.34, 4.91, -4.49]
+radii = [0.32, 0.32, 0.32]
 tip = 0.09
-material = "dark"
+material = "plate"
 blend = 0.05
 mirror = true
 
@@ -1705,11 +2159,11 @@ name = "jaw_side"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [-0.8, 5.09, -2.72]
-b = [-0.95, 4.68, -3.7]
-radii = [0.26, 0.26, 0.26]
+a = [-0.9, 5.31, -2.88]
+b = [-1.06, 4.84, -3.97]
+radii = [0.28, 0.28, 0.28]
 tip = 0.09
-material = "dark"
+material = "plate"
 blend = 0.05
 mirror = true
 
@@ -1717,7 +2171,7 @@ mirror = true
 name = "eye"
 bone = "Eyes"
 shape = "ellipsoid"
-a = [-0.78, 5.55, -3.16]
+a = [-0.87, 5.82, -3.37]
 radii = [0.24, 0.2, 0.24]
 material = "eye"
 mirror = true
@@ -1725,68 +2179,198 @@ mirror = true
 # --- tentacles, plated along the top and bare under it
 
 [[volume]]
-name = "f_arm_0"
+name = "f_arm_0a"
 bone = "ArmF"
 asleep = "F1"
 shape = "capsule"
-a = [-0.95, 3.86, -1.89]
-b = [-2.2, 3.3, -4.1]
-radii = [0.8, 0.8, 0.8]
-tip = 0.66
+a = [-1.1, 3.86, -1.89]
+b = [-1.67, 3.94, -2.61]
+radii = [0.82, 0.82, 0.82]
+tip = 0.79
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "f_arm_1"
+name = "f_arm_0b"
+bone = "ArmF"
+asleep = "F1"
+shape = "capsule"
+a = [-1.67, 3.94, -2.61]
+b = [-2.24, 4.03, -3.33]
+radii = [0.79, 0.79, 0.79]
+tip = 0.75
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_0c"
+bone = "ArmF"
+asleep = "F1"
+shape = "capsule"
+a = [-2.24, 4.03, -3.33]
+b = [-2.7, 3.9, -3.9]
+radii = [0.75, 0.75, 0.75]
+tip = 0.72
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_1a"
 bone = "ArmF"
 asleep = "F2"
 shape = "capsule"
-a = [-2.2, 3.3, -4.1]
-b = [-2.75, 1.8, -5.2]
-radii = [0.66, 0.66, 0.66]
-tip = 0.54
+a = [-2.7, 3.9, -3.9]
+b = [-3.03, 3.4, -4.2]
+radii = [0.72, 0.72, 0.72]
+tip = 0.67
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "f_arm_2"
+name = "f_arm_1b"
+bone = "ArmF"
+asleep = "F2"
+shape = "capsule"
+a = [-3.03, 3.4, -4.2]
+b = [-3.25, 2.68, -4.34]
+radii = [0.67, 0.67, 0.67]
+tip = 0.61
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_1c"
+bone = "ArmF"
+asleep = "F2"
+shape = "capsule"
+a = [-3.25, 2.68, -4.34]
+b = [-3.35, 2.0, -4.5]
+radii = [0.61, 0.61, 0.61]
+tip = 0.56
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_2a"
 bone = "TipF"
 asleep = "F3"
 shape = "capsule"
-a = [-2.75, 1.8, -5.2]
-b = [-2.95, 0.5, -5.55]
-radii = [0.54, 0.54, 0.54]
-tip = 0.42
+a = [-3.35, 2.0, -4.5]
+b = [-3.27, 1.42, -4.71]
+radii = [0.56, 0.56, 0.56]
+tip = 0.51
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "f_arm_3"
+name = "f_arm_2b"
+bone = "TipF"
+asleep = "F3"
+shape = "capsule"
+a = [-3.27, 1.42, -4.71]
+b = [-3.07, 0.89, -4.94]
+radii = [0.51, 0.51, 0.51]
+tip = 0.47
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_2c"
+bone = "TipF"
+asleep = "F3"
+shape = "capsule"
+a = [-3.07, 0.89, -4.94]
+b = [-2.95, 0.5, -5.2]
+radii = [0.47, 0.47, 0.47]
+tip = 0.42
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_3a"
 bone = "TipF"
 asleep = "F4"
 shape = "capsule"
-a = [-2.95, 0.5, -5.55]
-b = [-2.45, 0.36, -6.3]
+a = [-2.95, 0.5, -5.2]
+b = [-2.96, 0.32, -5.54]
 radii = [0.42, 0.42, 0.42]
-tip = 0.28
+tip = 0.37
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "f_arm_4"
+name = "f_arm_3b"
+bone = "TipF"
+asleep = "F4"
+shape = "capsule"
+a = [-2.96, 0.32, -5.54]
+b = [-3.04, 0.29, -5.91]
+radii = [0.37, 0.37, 0.37]
+tip = 0.32
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_3c"
+bone = "TipF"
+asleep = "F4"
+shape = "capsule"
+a = [-3.04, 0.29, -5.91]
+b = [-3.2, 0.3, -6.2]
+radii = [0.32, 0.32, 0.32]
+tip = 0.27
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_4a"
 bone = "TipF"
 asleep = "F5"
 shape = "capsule"
-a = [-2.45, 0.36, -6.3]
-b = [-1.6, 0.2, -6.45]
-radii = [0.28, 0.28, 0.28]
-tip = 0.1
+a = [-3.2, 0.3, -6.2]
+b = [-3.45, 0.34, -6.35]
+radii = [0.27, 0.27, 0.27]
+tip = 0.21
 material = "skin"
-blend = 0.12
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_4b"
+bone = "TipF"
+asleep = "F5"
+shape = "capsule"
+a = [-3.45, 0.34, -6.35]
+b = [-3.78, 0.42, -6.43]
+radii = [0.21, 0.21, 0.21]
+tip = 0.15
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "f_arm_4c"
+bone = "TipF"
+asleep = "F5"
+shape = "capsule"
+a = [-3.78, 0.42, -6.43]
+b = [-4.1, 0.5, -6.5]
+radii = [0.15, 0.15, 0.15]
+tip = 0.09
+material = "skin"
+blend = 0.1
 mirror = true
 
 [[volume]]
@@ -1794,9 +2378,9 @@ name = "f_plate_0"
 bone = "ArmF"
 asleep = "F1"
 shape = "capsule"
-a = [-1.23, 4.12, -2.38]
-b = [-1.71, 4.38, -3.23]
-radii = [0.59, 0.59, 0.59]
+a = [-1.42, 4.33, -2.31]
+b = [-2.01, 4.84, -3.04]
+radii = [0.61, 0.61, 0.61]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -1807,9 +2391,9 @@ name = "f_plate_1"
 bone = "ArmF"
 asleep = "F1"
 shape = "capsule"
-a = [-1.87, 3.8, -3.51]
-b = [-2.31, 4.03, -4.29]
-radii = [0.53, 0.53, 0.53]
+a = [-2.26, 4.36, -3.35]
+b = [-2.8, 4.83, -4.04]
+radii = [0.57, 0.57, 0.57]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -1820,9 +2404,9 @@ name = "f_plate_2"
 bone = "ArmF"
 asleep = "F2"
 shape = "capsule"
-a = [-2.38, 3.31, -4.45]
-b = [-2.72, 2.98, -5.14]
-radii = [0.49, 0.49, 0.49]
+a = [-3.11, 3.94, -4.28]
+b = [-3.63, 3.38, -4.77]
+radii = [0.52, 0.52, 0.52]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -1833,9 +2417,9 @@ name = "f_plate_3"
 bone = "ArmF"
 asleep = "F2"
 shape = "capsule"
-a = [-2.62, 2.6, -4.94]
-b = [-2.94, 2.29, -5.58]
-radii = [0.44, 0.44, 0.44]
+a = [-3.38, 2.92, -4.47]
+b = [-3.85, 2.42, -4.9]
+radii = [0.47, 0.47, 0.47]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -1846,9 +2430,9 @@ name = "f_plate_4"
 bone = "TipF"
 asleep = "F3"
 shape = "capsule"
-a = [-2.89, 1.82, -5.42]
-b = [-3.14, 1.33, -5.83]
-radii = [0.4, 0.4, 0.4]
+a = [-3.26, 1.95, -4.74]
+b = [-2.97, 1.54, -5.25]
+radii = [0.41, 0.41, 0.41]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -1859,8 +2443,8 @@ name = "f_plate_5"
 bone = "TipF"
 asleep = "F3"
 shape = "capsule"
-a = [-2.98, 1.13, -5.58]
-b = [-3.2, 0.69, -5.95]
+a = [-2.99, 1.1, -5.07]
+b = [-2.74, 0.75, -5.51]
 radii = [0.35, 0.35, 0.35]
 tip = 0.09
 material = "plate"
@@ -1872,8 +2456,8 @@ name = "f_plate_6"
 bone = "TipF"
 asleep = "F4"
 shape = "capsule"
-a = [-2.87, 0.67, -5.67]
-b = [-2.61, 0.82, -6.06]
+a = [-2.92, 0.54, -5.4]
+b = [-3.04, 0.68, -5.86]
 radii = [0.29, 0.29, 0.29]
 tip = 0.09
 material = "plate"
@@ -1881,68 +2465,198 @@ blend = 0.03
 mirror = true
 
 [[volume]]
-name = "m_arm_0"
+name = "m_arm_0a"
 bone = "ArmM"
 asleep = "M1"
 shape = "capsule"
 a = [-1.2, 4.0, -1.66]
-b = [-3.1, 3.6, -2.9]
-radii = [0.8, 0.8, 0.8]
-tip = 0.66
+b = [-1.94, 4.1, -2.01]
+radii = [0.82, 0.82, 0.82]
+tip = 0.79
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "m_arm_1"
+name = "m_arm_0b"
+bone = "ArmM"
+asleep = "M1"
+shape = "capsule"
+a = [-1.94, 4.1, -2.01]
+b = [-2.68, 4.21, -2.35]
+radii = [0.79, 0.79, 0.79]
+tip = 0.75
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_0c"
+bone = "ArmM"
+asleep = "M1"
+shape = "capsule"
+a = [-2.68, 4.21, -2.35]
+b = [-3.3, 4.1, -2.6]
+radii = [0.75, 0.75, 0.75]
+tip = 0.72
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_1a"
 bone = "ArmM"
 asleep = "M2"
 shape = "capsule"
-a = [-3.1, 3.6, -2.9]
-b = [-4.05, 2.0, -3.3]
-radii = [0.66, 0.66, 0.66]
-tip = 0.54
+a = [-3.3, 4.1, -2.6]
+b = [-3.77, 3.61, -2.71]
+radii = [0.72, 0.72, 0.72]
+tip = 0.67
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "m_arm_2"
+name = "m_arm_1b"
+bone = "ArmM"
+asleep = "M2"
+shape = "capsule"
+a = [-3.77, 3.61, -2.71]
+b = [-4.11, 2.89, -2.73]
+radii = [0.67, 0.67, 0.67]
+tip = 0.61
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_1c"
+bone = "ArmM"
+asleep = "M2"
+shape = "capsule"
+a = [-4.11, 2.89, -2.73]
+b = [-4.3, 2.2, -2.7]
+radii = [0.61, 0.61, 0.61]
+tip = 0.56
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_2a"
 bone = "TipM"
 asleep = "M3"
 shape = "capsule"
-a = [-4.05, 2.0, -3.3]
-b = [-4.2, 0.46, -3.0]
-radii = [0.54, 0.54, 0.54]
-tip = 0.42
+a = [-4.3, 2.2, -2.7]
+b = [-4.23, 1.56, -2.66]
+radii = [0.56, 0.56, 0.56]
+tip = 0.51
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "m_arm_3"
+name = "m_arm_2b"
+bone = "TipM"
+asleep = "M3"
+shape = "capsule"
+a = [-4.23, 1.56, -2.66]
+b = [-4.01, 0.95, -2.57]
+radii = [0.51, 0.51, 0.51]
+tip = 0.47
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_2c"
+bone = "TipM"
+asleep = "M3"
+shape = "capsule"
+a = [-4.01, 0.95, -2.57]
+b = [-3.85, 0.5, -2.4]
+radii = [0.47, 0.47, 0.47]
+tip = 0.42
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_3a"
 bone = "TipM"
 asleep = "M4"
 shape = "capsule"
-a = [-4.2, 0.46, -3.0]
-b = [-4.35, 0.34, -2.0]
+a = [-3.85, 0.5, -2.4]
+b = [-3.85, 0.3, -2.1]
 radii = [0.42, 0.42, 0.42]
-tip = 0.28
+tip = 0.37
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "m_arm_4"
+name = "m_arm_3b"
+bone = "TipM"
+asleep = "M4"
+shape = "capsule"
+a = [-3.85, 0.3, -2.1]
+b = [-3.93, 0.27, -1.73]
+radii = [0.37, 0.37, 0.37]
+tip = 0.32
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_3c"
+bone = "TipM"
+asleep = "M4"
+shape = "capsule"
+a = [-3.93, 0.27, -1.73]
+b = [-4.05, 0.28, -1.4]
+radii = [0.32, 0.32, 0.32]
+tip = 0.27
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_4a"
 bone = "TipM"
 asleep = "M5"
 shape = "capsule"
-a = [-4.35, 0.34, -2.0]
-b = [-3.75, 0.2, -1.4]
-radii = [0.28, 0.28, 0.28]
-tip = 0.1
+a = [-4.05, 0.28, -1.4]
+b = [-4.23, 0.32, -1.17]
+radii = [0.27, 0.27, 0.27]
+tip = 0.21
 material = "skin"
-blend = 0.12
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_4b"
+bone = "TipM"
+asleep = "M5"
+shape = "capsule"
+a = [-4.23, 0.32, -1.17]
+b = [-4.47, 0.41, -0.99]
+radii = [0.21, 0.21, 0.21]
+tip = 0.15
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "m_arm_4c"
+bone = "TipM"
+asleep = "M5"
+shape = "capsule"
+a = [-4.47, 0.41, -0.99]
+b = [-4.7, 0.5, -0.8]
+radii = [0.15, 0.15, 0.15]
+tip = 0.09
+material = "skin"
+blend = 0.1
 mirror = true
 
 [[volume]]
@@ -1950,9 +2664,9 @@ name = "m_plate_0"
 bone = "ArmM"
 asleep = "M1"
 shape = "capsule"
-a = [-1.58, 4.3, -1.91]
-b = [-2.39, 4.6, -2.44]
-radii = [0.59, 0.59, 0.59]
+a = [-1.57, 4.48, -1.84]
+b = [-2.41, 5.01, -2.22]
+radii = [0.61, 0.61, 0.61]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -1963,9 +2677,9 @@ name = "m_plate_1"
 bone = "ArmM"
 asleep = "M1"
 shape = "capsule"
-a = [-2.55, 4.06, -2.55]
-b = [-3.29, 4.33, -3.02]
-radii = [0.53, 0.53, 0.53]
+a = [-2.66, 4.54, -2.33]
+b = [-3.45, 5.04, -2.68]
+radii = [0.57, 0.57, 0.57]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -1976,9 +2690,9 @@ name = "m_plate_2"
 bone = "ArmM"
 asleep = "M2"
 shape = "capsule"
-a = [-3.46, 3.58, -3.05]
-b = [-4.13, 3.16, -3.33]
-radii = [0.49, 0.49, 0.49]
+a = [-3.85, 4.15, -2.72]
+b = [-4.59, 3.64, -2.79]
+radii = [0.52, 0.52, 0.52]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -1989,9 +2703,9 @@ name = "m_plate_3"
 bone = "ArmM"
 asleep = "M2"
 shape = "capsule"
-a = [-3.88, 2.82, -3.23]
-b = [-4.49, 2.43, -3.49]
-radii = [0.44, 0.44, 0.44]
+a = [-4.29, 3.14, -2.73]
+b = [-4.95, 2.68, -2.8]
+radii = [0.47, 0.47, 0.47]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -2002,9 +2716,9 @@ name = "m_plate_4"
 bone = "TipM"
 asleep = "M3"
 shape = "capsule"
-a = [-4.31, 1.91, -3.32]
-b = [-4.68, 1.33, -3.25]
-radii = [0.4, 0.4, 0.4]
+a = [-4.6, 1.93, -2.74]
+b = [-4.75, 1.24, -2.67]
+radii = [0.41, 0.41, 0.41]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -2015,8 +2729,8 @@ name = "m_plate_5"
 bone = "TipM"
 asleep = "M3"
 shape = "capsule"
-a = [-4.36, 1.1, -3.15]
-b = [-4.69, 0.6, -3.08]
+a = [-4.23, 0.99, -2.6]
+b = [-4.36, 0.4, -2.53]
 radii = [0.35, 0.35, 0.35]
 tip = 0.09
 material = "plate"
@@ -2028,8 +2742,8 @@ name = "m_plate_6"
 bone = "TipM"
 asleep = "M4"
 shape = "capsule"
-a = [-4.23, 0.63, -2.83]
-b = [-4.3, 0.8, -2.36]
+a = [-3.82, 0.52, -2.24]
+b = [-3.92, 0.65, -1.77]
 radii = [0.29, 0.29, 0.29]
 tip = 0.09
 material = "plate"
@@ -2037,68 +2751,198 @@ blend = 0.03
 mirror = true
 
 [[volume]]
-name = "b_arm_0"
+name = "b_arm_0a"
 bone = "ArmB"
 asleep = "B1"
 shape = "capsule"
 a = [-1.15, 3.46, -1.8]
-b = [-2.9, 2.5, -0.6]
-radii = [0.8, 0.8, 0.8]
-tip = 0.66
+b = [-1.8, 3.34, -1.35]
+radii = [0.82, 0.82, 0.82]
+tip = 0.79
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "b_arm_1"
+name = "b_arm_0b"
+bone = "ArmB"
+asleep = "B1"
+shape = "capsule"
+a = [-1.8, 3.34, -1.35]
+b = [-2.45, 3.22, -0.9]
+radii = [0.79, 0.79, 0.79]
+tip = 0.75
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_0c"
+bone = "ArmB"
+asleep = "B1"
+shape = "capsule"
+a = [-2.45, 3.22, -0.9]
+b = [-3.0, 3.0, -0.5]
+radii = [0.75, 0.75, 0.75]
+tip = 0.72
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_1a"
 bone = "ArmB"
 asleep = "B2"
 shape = "capsule"
-a = [-2.9, 2.5, -0.6]
-b = [-3.75, 1.4, 0.35]
-radii = [0.66, 0.66, 0.66]
-tip = 0.54
+a = [-3.0, 3.0, -0.5]
+b = [-3.42, 2.63, -0.17]
+radii = [0.72, 0.72, 0.72]
+tip = 0.67
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "b_arm_2"
+name = "b_arm_1b"
+bone = "ArmB"
+asleep = "B2"
+shape = "capsule"
+a = [-3.42, 2.63, -0.17]
+b = [-3.74, 2.16, 0.11]
+radii = [0.67, 0.67, 0.67]
+tip = 0.61
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_1c"
+bone = "ArmB"
+asleep = "B2"
+shape = "capsule"
+a = [-3.74, 2.16, 0.11]
+b = [-3.9, 1.7, 0.4]
+radii = [0.61, 0.61, 0.61]
+tip = 0.56
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_2a"
 bone = "TipB"
 asleep = "B3"
 shape = "capsule"
-a = [-3.75, 1.4, 0.35]
-b = [-3.85, 0.45, 1.4]
-radii = [0.54, 0.54, 0.54]
-tip = 0.42
+a = [-3.9, 1.7, 0.4]
+b = [-3.82, 1.24, 0.69]
+radii = [0.56, 0.56, 0.56]
+tip = 0.51
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "b_arm_3"
+name = "b_arm_2b"
+bone = "TipB"
+asleep = "B3"
+shape = "capsule"
+a = [-3.82, 1.24, 0.69]
+b = [-3.58, 0.78, 0.99]
+radii = [0.51, 0.51, 0.51]
+tip = 0.47
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_2c"
+bone = "TipB"
+asleep = "B3"
+shape = "capsule"
+a = [-3.58, 0.78, 0.99]
+b = [-3.4, 0.45, 1.3]
+radii = [0.47, 0.47, 0.47]
+tip = 0.42
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_3a"
 bone = "TipB"
 asleep = "B4"
 shape = "capsule"
-a = [-3.85, 0.45, 1.4]
-b = [-3.35, 0.34, 2.3]
+a = [-3.4, 0.45, 1.3]
+b = [-3.35, 0.3, 1.67]
 radii = [0.42, 0.42, 0.42]
-tip = 0.28
+tip = 0.37
 material = "skin"
-blend = 0.12
+blend = 0.1
 mirror = true
 
 [[volume]]
-name = "b_arm_4"
+name = "b_arm_3b"
+bone = "TipB"
+asleep = "B4"
+shape = "capsule"
+a = [-3.35, 0.3, 1.67]
+b = [-3.36, 0.27, 2.06]
+radii = [0.37, 0.37, 0.37]
+tip = 0.32
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_3c"
+bone = "TipB"
+asleep = "B4"
+shape = "capsule"
+a = [-3.36, 0.27, 2.06]
+b = [-3.45, 0.28, 2.4]
+radii = [0.32, 0.32, 0.32]
+tip = 0.27
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_4a"
 bone = "TipB"
 asleep = "B5"
 shape = "capsule"
-a = [-3.35, 0.34, 2.3]
-b = [-2.5, 0.2, 2.5]
-radii = [0.28, 0.28, 0.28]
-tip = 0.1
+a = [-3.45, 0.28, 2.4]
+b = [-3.64, 0.31, 2.64]
+radii = [0.27, 0.27, 0.27]
+tip = 0.21
 material = "skin"
-blend = 0.12
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_4b"
+bone = "TipB"
+asleep = "B5"
+shape = "capsule"
+a = [-3.64, 0.31, 2.64]
+b = [-3.89, 0.38, 2.82]
+radii = [0.21, 0.21, 0.21]
+tip = 0.15
+material = "skin"
+blend = 0.1
+mirror = true
+
+[[volume]]
+name = "b_arm_4c"
+bone = "TipB"
+asleep = "B5"
+shape = "capsule"
+a = [-3.89, 0.38, 2.82]
+b = [-4.15, 0.45, 3.0]
+radii = [0.15, 0.15, 0.15]
+tip = 0.09
+material = "skin"
+blend = 0.1
 mirror = true
 
 [[volume]]
@@ -2106,9 +2950,9 @@ name = "b_plate_0"
 bone = "ArmB"
 asleep = "B1"
 shape = "capsule"
-a = [-1.58, 3.64, -1.5]
-b = [-2.42, 3.69, -0.93]
-radii = [0.59, 0.59, 0.59]
+a = [-1.55, 3.8, -1.53]
+b = [-2.39, 4.09, -0.94]
+radii = [0.61, 0.61, 0.61]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -2119,9 +2963,9 @@ name = "b_plate_1"
 bone = "ArmB"
 asleep = "B1"
 shape = "capsule"
-a = [-2.47, 3.11, -0.89]
-b = [-3.23, 3.16, -0.37]
-radii = [0.53, 0.53, 0.53]
+a = [-2.51, 3.56, -0.86]
+b = [-3.29, 3.83, -0.31]
+radii = [0.57, 0.57, 0.57]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -2132,9 +2976,9 @@ name = "b_plate_2"
 bone = "ArmB"
 asleep = "B2"
 shape = "capsule"
-a = [-3.12, 2.63, -0.36]
-b = [-3.66, 2.43, 0.25]
-radii = [0.49, 0.49, 0.49]
+a = [-3.37, 3.17, -0.21]
+b = [-3.98, 2.88, 0.4]
+radii = [0.52, 0.52, 0.52]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -2145,9 +2989,9 @@ name = "b_plate_3"
 bone = "ArmB"
 asleep = "B2"
 shape = "capsule"
-a = [-3.5, 2.1, 0.07]
-b = [-4.0, 1.92, 0.63]
-radii = [0.44, 0.44, 0.44]
+a = [-3.78, 2.49, 0.17]
+b = [-4.33, 2.23, 0.72]
+radii = [0.47, 0.47, 0.47]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -2158,9 +3002,9 @@ name = "b_plate_4"
 bone = "TipB"
 asleep = "B3"
 shape = "capsule"
-a = [-3.77, 1.54, 0.57]
-b = [-3.83, 1.37, 1.24]
-radii = [0.4, 0.4, 0.4]
+a = [-3.85, 1.75, 0.64]
+b = [-3.53, 1.47, 1.21]
+radii = [0.41, 0.41, 0.41]
 tip = 0.09
 material = "plate"
 blend = 0.03
@@ -2171,8 +3015,8 @@ name = "b_plate_5"
 bone = "TipB"
 asleep = "B3"
 shape = "capsule"
-a = [-3.82, 1.02, 1.1]
-b = [-3.88, 0.87, 1.69]
+a = [-3.51, 1.02, 1.08]
+b = [-3.24, 0.78, 1.57]
 radii = [0.35, 0.35, 0.35]
 tip = 0.09
 material = "plate"
@@ -2184,8 +3028,8 @@ name = "b_plate_6"
 bone = "TipB"
 asleep = "B4"
 shape = "capsule"
-a = [-3.76, 0.62, 1.55]
-b = [-3.54, 0.8, 1.96]
+a = [-3.34, 0.51, 1.52]
+b = [-3.36, 0.67, 1.99]
 radii = [0.29, 0.29, 0.29]
 tip = 0.09
 material = "plate"
@@ -2194,104 +3038,103 @@ mirror = true
 
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
 [sleep_pose.Body]
-rx = -4.0
-rz = 7.0
-ty = -2.28
+rx = -13.0
+rz = 6.0
+ty = -2.04
 
 [sleep_pose.Head]
 rx = -12.0
-ty = -0.51
-tz = 1.03
+ty = -0.13
+tz = 0.27
 
 [sleep_pose.ArmFL]
-rx = 18.8
-ry = -5.4
-rz = -13.6
-ty = -0.09
-tz = 0.18
+rx = 28.2
+ry = -37.0
+rz = -9.5
+ty = -0.08
+tz = 0.16
 
 [sleep_pose.ArmFR]
-rx = 22.2
-ry = 11.6
-rz = -2.5
-ty = -0.09
-tz = 0.18
+rx = 36.8
+ry = 39.0
+rz = -7.3
+ty = -0.08
+tz = 0.16
 
 [sleep_pose.TipFL]
-rx = -35.0
-ry = 72.0
-rz = 22.3
-tx = 1.09
-ty = 0.19
-tz = -0.42
+rx = -28.6
+ry = 57.4
+rz = 16.5
+tx = -0.09
+ty = -0.07
+tz = -0.1
 
 [sleep_pose.TipFR]
-rx = 62.1
+rx = -72.0
 ry = -72.0
-rz = 72.0
-tx = -1.01
-ty = -0.12
-tz = -0.52
+rz = -55.7
+tx = 0.09
+ty = -0.07
+tz = -0.1
 
 [sleep_pose.ArmML]
-rx = 11.9
-ry = -18.4
-rz = -28.1
-ty = -0.09
-tz = 0.17
+rx = 15.6
+ry = -42.0
+rz = -20.3
+ty = -0.08
+tz = 0.16
 
 [sleep_pose.ArmMR]
-rx = 10.9
-ry = -6.2
-rz = 12.1
-ty = -0.09
-tz = 0.17
+rx = 22.0
+ry = 33.2
+rz = 2.9
+ty = -0.08
+tz = 0.16
 
 [sleep_pose.TipML]
-rx = -10.4
-ry = -2.8
-rz = 23.4
-tx = 0.48
-ty = -0.41
-tz = -0.69
+rx = -20.8
+ry = 22.4
+rz = 20.7
+tx = -0.12
+ty = -0.07
+tz = -0.04
 
 [sleep_pose.TipMR]
-rx = -7.5
-ry = 4.7
-rz = -18.0
-tx = -1.5
-ty = -0.02
-tz = -1.06
+rx = -22.4
+ry = -36.9
+rz = -19.8
+tx = 0.04
+ty = -0.03
 
 [sleep_pose.ArmBL]
-rx = -5.2
-ry = -5.8
-rz = -15.6
-ty = -0.09
-tz = 0.18
+rx = -13.4
+ry = -46.6
+rz = -40.9
+ty = -0.08
+tz = 0.16
 
 [sleep_pose.ArmBR]
-rx = -7.8
-ry = -6.7
-rz = 1.4
-ty = -0.09
-tz = 0.18
+rx = 6.6
+ry = 37.5
+rz = 10.3
+ty = -0.08
+tz = 0.16
 
 [sleep_pose.TipBL]
-rx = 22.6
-ry = -61.2
-rz = 15.9
-tx = 0.07
-ty = 1.41
-tz = -2.13
+rx = 6.8
+ry = 14.0
+rz = 17.8
+tx = 0.11
+ty = 0.07
+tz = -0.08
 
 [sleep_pose.TipBR]
-rx = 32.5
-ry = 65.1
-rz = -23.5
-tx = -0.67
-ty = 1.14
-tz = -2.24
+rx = 4.1
+ry = -10.0
+rz = -11.5
+tx = -0.11
+ty = 0.07
+tz = -0.08
 
 # Where the snore bubble grows: at the mouth of the shell.
 [points.snout]
@@ -2317,31 +3160,31 @@ pivot = [0.0, 4.32, -1.71]
 [[asleep.joint]]
 name = "F1"
 parent = "Shell"
-pivot = [-0.95, 3.86, -1.89]
+pivot = [-1.1, 3.86, -1.89]
 mirror = true
 
 [[asleep.joint]]
 name = "F2"
 parent = "F1"
-pivot = [-2.2, 3.3, -4.1]
+pivot = [-2.7, 3.9, -3.9]
 mirror = true
 
 [[asleep.joint]]
 name = "F3"
 parent = "F2"
-pivot = [-2.75, 1.8, -5.2]
+pivot = [-3.35, 2.0, -4.5]
 mirror = true
 
 [[asleep.joint]]
 name = "F4"
 parent = "F3"
-pivot = [-2.95, 0.5, -5.55]
+pivot = [-2.95, 0.5, -5.2]
 mirror = true
 
 [[asleep.joint]]
 name = "F5"
 parent = "F4"
-pivot = [-2.45, 0.36, -6.3]
+pivot = [-3.2, 0.3, -6.2]
 mirror = true
 
 [[asleep.joint]]
@@ -2353,25 +3196,25 @@ mirror = true
 [[asleep.joint]]
 name = "M2"
 parent = "M1"
-pivot = [-3.1, 3.6, -2.9]
+pivot = [-3.3, 4.1, -2.6]
 mirror = true
 
 [[asleep.joint]]
 name = "M3"
 parent = "M2"
-pivot = [-4.05, 2.0, -3.3]
+pivot = [-4.3, 2.2, -2.7]
 mirror = true
 
 [[asleep.joint]]
 name = "M4"
 parent = "M3"
-pivot = [-4.2, 0.46, -3.0]
+pivot = [-3.85, 0.5, -2.4]
 mirror = true
 
 [[asleep.joint]]
 name = "M5"
 parent = "M4"
-pivot = [-4.35, 0.34, -2.0]
+pivot = [-4.05, 0.28, -1.4]
 mirror = true
 
 [[asleep.joint]]
@@ -2383,262 +3226,267 @@ mirror = true
 [[asleep.joint]]
 name = "B2"
 parent = "B1"
-pivot = [-2.9, 2.5, -0.6]
+pivot = [-3.0, 3.0, -0.5]
 mirror = true
 
 [[asleep.joint]]
 name = "B3"
 parent = "B2"
-pivot = [-3.75, 1.4, 0.35]
+pivot = [-3.9, 1.7, 0.4]
 mirror = true
 
 [[asleep.joint]]
 name = "B4"
 parent = "B3"
-pivot = [-3.85, 0.45, 1.4]
+pivot = [-3.4, 0.45, 1.3]
 mirror = true
 
 [[asleep.joint]]
 name = "B5"
 parent = "B4"
-pivot = [-3.35, 0.34, 2.3]
+pivot = [-3.45, 0.28, 2.4]
 mirror = true
 
 [asleep.pose.Shell]
-rx = -4.0
-rz = 7.0
-ty = -2.28
+rx = -13.0
+rz = 6.0
+ty = -2.04
 
 [asleep.pose.Head]
 rx = -12.0
-ty = -0.51
-tz = 1.03
+ty = -0.84
+tz = 1.71
 
 [asleep.pose.F1L]
-rx = 14.1
-ry = -27.1
-rz = -8.7
+rx = 11.0
+ry = -38.9
+rz = -7.5
 ty = -0.09
 tz = 0.18
 
 [asleep.pose.F1R]
-rx = 20.8
-ry = 33.0
-rz = -9.5
+rx = 19.3
+ry = 44.4
+rz = -8.3
 ty = -0.09
 tz = 0.18
 
 [asleep.pose.F2L]
-rx = 1.5
-ry = 22.2
-rz = -6.6
-tx = -0.2
-ty = -0.08
-tz = -0.35
+rx = 18.8
+ry = 10.1
+rz = -26.4
+tx = -0.46
+ty = 0.02
+tz = -0.58
 
 [asleep.pose.F2R]
-rx = 5.1
-ry = -20.8
-rz = 8.4
-tx = 0.24
-ty = -0.1
-tz = -0.43
+rx = 21.2
+ry = -6.6
+rz = 27.4
+tx = 0.5
+ty = 0.02
+tz = -0.63
 
 [asleep.pose.F3L]
-rx = 67.1
-ry = -28.6
-rz = 28.1
-tx = 0.14
-ty = 0.38
-tz = 0.28
+rx = 20.2
+ry = 43.2
+rz = 24.0
+tx = 0.2
+ty = 0.59
+tz = 0.19
 
 [asleep.pose.F3R]
-rx = 35.4
-ry = -12.9
-rz = 50.7
-tx = -0.1
-ty = 0.28
-tz = 0.2
+rx = 111.3
+ry = -53.8
+rz = 121.1
+tx = -0.16
+ty = 0.47
+tz = 0.15
 
 [asleep.pose.F4L]
-rx = 163.1
-ry = 57.7
-rz = 128.7
-tx = 0.02
-ty = 0.14
-tz = 0.04
+rx = -32.5
+ry = 27.7
+rz = -31.8
+tx = -0.11
+ty = 0.43
+tz = 0.2
 
 [asleep.pose.F4R]
-rx = 167.8
-ry = -59.7
-rz = -126.8
-tx = -0.03
-ty = 0.2
-tz = 0.05
+rx = -32.7
+ry = -24.2
+rz = 30.1
+tx = 0.13
+ty = 0.49
+tz = 0.23
 
 [asleep.pose.F5L]
-rx = 173.6
-ry = 61.0
-rz = -171.1
-tx = 0.01
-tz = -0.01
+rx = -10.7
+ry = 14.0
+rz = 19.6
+tx = 0.03
+ty = 0.02
+tz = 0.12
 
 [asleep.pose.F5R]
-rx = 125.6
-ry = -87.0
-rz = 124.4
-tx = -0.04
-ty = -0.01
-tz = -0.06
+rx = -10.7
+ry = 13.1
+rz = -17.6
+tx = -0.01
+ty = 0.01
+tz = 0.06
 
 [asleep.pose.M1L]
-rx = 4.5
-ry = -30.4
-rz = -11.9
+rx = 5.7
+ry = -42.0
+rz = -5.8
 ty = -0.09
 tz = 0.17
 
 [asleep.pose.M1R]
-rx = 10.0
-ry = 30.4
-rz = -6.6
+rx = 14.5
+ry = 40.9
+rz = -11.6
 ty = -0.09
 tz = 0.17
 
 [asleep.pose.M2L]
-rx = 4.6
-ry = 12.9
-rz = -19.8
-tx = -0.54
-ty = -0.11
-tz = -0.35
+rx = 5.0
+ry = 7.9
+rz = -34.4
+tx = -0.81
+ty = 0.04
+tz = -0.36
 
 [asleep.pose.M2R]
-rx = 6.0
-ry = -36.2
-rz = 20.9
-tx = 0.31
-ty = -0.06
-tz = -0.2
+rx = 9.1
+ry = -29.8
+rz = 33.1
+tx = 0.54
+ty = 0.03
+tz = -0.23
 
 [asleep.pose.M3L]
-rx = -66.4
-ry = -17.9
-rz = -36.2
-tx = 0.28
-ty = 0.48
-tz = 0.12
+rx = -178.9
+ry = -73.4
+rz = -124.1
+tx = 0.38
+ty = 0.72
+tz = 0.04
 
 [asleep.pose.M3R]
-rx = -64.6
-ry = 16.2
-rz = 45.1
-tx = -0.29
-ty = 0.49
-tz = 0.12
+rx = -162.4
+ry = 65.6
+rz = 110.1
+tx = -0.39
+ty = 0.74
+tz = 0.04
 
 [asleep.pose.M4L]
-rx = 47.4
-ry = 36.2
-rz = 32.2
-tx = 0.06
-ty = 0.57
-tz = -0.11
+rx = 133.8
+ry = 46.9
+rz = -86.9
+tx = -0.2
+ty = 0.75
+tz = -0.13
 
 [asleep.pose.M4R]
-rx = 44.8
-ry = -40.1
-rz = -34.6
-tx = -0.04
-ty = 0.42
-tz = -0.08
+rx = 140.0
+ry = -46.7
+rz = 90.2
+tx = 0.16
+ty = 0.61
+tz = -0.11
 
 [asleep.pose.M5L]
-rx = -1.6
-ry = 10.2
-rz = 3.1
-tz = -0.03
+rx = 139.2
+ry = 73.4
+rz = -119.6
+tx = 0.01
+ty = 0.01
+tz = -0.05
 
 [asleep.pose.M5R]
-rx = -1.4
-ry = -2.3
-rz = -2.8
-tz = -0.01
+rx = 113.1
+ry = -77.4
+rz = 92.4
+tx = -0.01
+ty = 0.01
+tz = -0.03
 
 [asleep.pose.B1L]
-rx = -34.4
-ry = -49.7
-rz = -63.1
+rx = -30.1
+ry = -63.7
+rz = -59.8
 ty = -0.09
 tz = 0.18
 
 [asleep.pose.B1R]
-rx = -11.2
-ry = 58.9
-rz = 30.5
+rx = 2.3
+ry = 69.4
+rz = 21.5
 ty = -0.09
 tz = 0.18
 
 [asleep.pose.B2L]
-rx = -26.2
-ry = 44.6
-rz = 43.6
-tx = 0.23
-ty = 0.12
-tz = -0.16
+rx = -42.2
+ry = 55.5
+rz = 44.3
+tx = 0.09
+ty = 0.02
+tz = -0.06
 
 [asleep.pose.B2R]
-rx = -44.9
-ry = -54.4
-rz = -51.3
-tx = -0.62
-ty = 0.34
-tz = -0.42
+rx = -69.3
+ry = -62.7
+rz = -64.8
+tx = -0.48
+ty = 0.12
+tz = -0.34
 
 [asleep.pose.B3L]
-rx = -28.0
-ry = 2.9
-rz = 7.5
-tx = 0.23
-ty = 0.3
-tz = -0.26
+rx = -27.3
+ry = -36.8
+rz = 9.9
+tx = 0.3
+ty = 0.43
+tz = -0.3
 
 [asleep.pose.B3R]
-rx = -26.4
-ry = -2.5
-rz = -9.9
-tx = -0.16
-ty = 0.21
-tz = -0.18
-
-[asleep.pose.B4L]
-rx = 44.1
-ry = -68.6
-rz = 8.9
-tx = 0.02
-ty = 0.21
+rx = -23.8
+ry = 37.2
+rz = -13.1
+tx = -0.23
+ty = 0.33
 tz = -0.23
 
+[asleep.pose.B4L]
+rx = 34.2
+ry = -9.6
+rz = -20.7
+tx = -0.16
+ty = 0.39
+tz = -0.28
+
 [asleep.pose.B4R]
-rx = 47.9
-ry = 74.6
-rz = -12.1
-tx = -0.01
-ty = 0.13
-tz = -0.15
+rx = 32.3
+ry = 15.3
+rz = 21.8
+tx = 0.12
+ty = 0.31
+tz = -0.22
 
 [asleep.pose.B5L]
-rx = -179.3
-ry = -37.9
-rz = -177.0
-tx = -0.05
-ty = 0.01
-tz = -0.09
+rx = 18.3
+ry = -45.2
+rz = 24.4
+tx = 0.01
+ty = 0.03
+tz = -0.18
 
 [asleep.pose.B5R]
-rx = -178.7
-ry = 58.3
-rz = 176.1
-tx = 0.04
-ty = 0.01
-tz = -0.08
+rx = 14.7
+ry = 25.4
+rz = -18.2
+tx = -0.01
+ty = 0.03
+tz = -0.16
