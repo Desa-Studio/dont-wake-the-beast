@@ -27,7 +27,7 @@ main = "#6A5B52"
 main = "#DDD1B4"
 
 [materials.tip]
-main = "#FFE27A"
+main = "#F2D97E"
 glow = true
 
 [materials.eye]
@@ -664,21 +664,21 @@ name = "mid_0"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 2.267, -1.038]
-b = [0.0, 3.331, -0.687]
-radii = [0.27, 0.27, 0.27]
+a = [0.0, 2.268, -1.039]
+b = [0.0, 3.365, -0.662]
+radii = [0.33, 0.33, 0.33]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 
 [[volume]]
 name = "mid_0_tip"
 bone = "Tips"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 2.969, -0.806]
-b = [0.0, 3.379, -0.671]
-radii = [0.145, 0.145, 0.145]
+a = [0.0, 3.036, -0.775]
+b = [0.0, 3.412, -0.646]
+radii = [0.155, 0.155, 0.155]
 tip = 0.058
 material = "tip"
 
@@ -687,21 +687,21 @@ name = "mid_1"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 2.163, -0.403]
-b = [0.0, 3.305, 0.154]
-radii = [0.3, 0.3, 0.3]
+a = [0.0, 2.167, -0.41]
+b = [0.0, 3.399, 0.298]
+radii = [0.36, 0.36, 0.36]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 
 [[volume]]
 name = "mid_1_tip"
 bone = "Tips"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 2.917, -0.036]
-b = [0.0, 3.35, 0.175]
-radii = [0.156, 0.156, 0.156]
+a = [0.0, 3.029, 0.085]
+b = [0.0, 3.442, 0.323]
+radii = [0.164, 0.164, 0.164]
 tip = 0.058
 material = "tip"
 
@@ -710,21 +710,21 @@ name = "mid_2"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 2.049, 0.313]
-b = [0.0, 3.209, 0.691]
-radii = [0.3, 0.3, 0.3]
+a = [0.0, 2.053, 0.328]
+b = [0.0, 3.079, 0.825]
+radii = [0.32, 0.32, 0.32]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 
 [[volume]]
 name = "mid_2_tip"
 bone = "Tips"
 asleep = "Trunk"
 shape = "capsule"
-a = [0.0, 2.815, 0.562]
-b = [0.0, 3.257, 0.706]
-radii = [0.156, 0.156, 0.156]
+a = [0.0, 2.771, 0.676]
+b = [0.0, 3.124, 0.847]
+radii = [0.152, 0.152, 0.152]
 tip = 0.058
 material = "tip"
 
@@ -733,21 +733,21 @@ name = "mid_3"
 bone = "Body"
 asleep = "Hips"
 shape = "capsule"
-a = [0.0, 1.981, 0.964]
-b = [0.0, 3.0, 1.288]
+a = [0.0, 1.989, 0.944]
+b = [0.0, 2.766, 1.357]
 radii = [0.27, 0.27, 0.27]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 
 [[volume]]
 name = "mid_3_tip"
 bone = "Tips"
 asleep = "Hips"
 shape = "capsule"
-a = [0.0, 2.654, 1.178]
-b = [0.0, 3.048, 1.304]
-radii = [0.145, 0.145, 0.145]
+a = [0.0, 2.533, 1.233]
+b = [0.0, 2.81, 1.38]
+radii = [0.137, 0.137, 0.137]
 tip = 0.058
 material = "tip"
 
@@ -756,21 +756,21 @@ name = "mid_4"
 bone = "Body"
 asleep = "Hips"
 shape = "capsule"
-a = [0.0, 1.935, 1.494]
-b = [0.0, 2.66, 1.878]
-radii = [0.22, 0.22, 0.22]
+a = [0.0, 1.955, 1.446]
+b = [0.0, 2.443, 1.828]
+radii = [0.21, 0.21, 0.21]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 
 [[volume]]
 name = "mid_4_tip"
 bone = "Tips"
 asleep = "Hips"
 shape = "capsule"
-a = [0.0, 2.414, 1.747]
-b = [0.0, 2.704, 1.901]
-radii = [0.128, 0.128, 0.128]
+a = [0.0, 2.297, 1.713]
+b = [0.0, 2.483, 1.859]
+radii = [0.119, 0.119, 0.119]
 tip = 0.058
 material = "tip"
 
@@ -779,12 +779,12 @@ name = "side_0"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.648, 2.068, -0.738]
-b = [-0.984, 2.893, -0.437]
-radii = [0.24, 0.24, 0.24]
+a = [-0.648, 2.071, -0.789]
+b = [-1.058, 3.026, -0.428]
+radii = [0.3, 0.3, 0.3]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -792,9 +792,9 @@ name = "side_0_tip"
 bone = "Tips"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.87, 2.613, -0.54]
-b = [-1.002, 2.937, -0.421]
-radii = [0.135, 0.135, 0.135]
+a = [-0.935, 2.739, -0.536]
+b = [-1.077, 3.069, -0.411]
+radii = [0.146, 0.146, 0.146]
 tip = 0.058
 material = "tip"
 mirror = true
@@ -804,12 +804,12 @@ name = "side_1"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.592, 1.98, -0.039]
-b = [-0.835, 2.913, 0.292]
-radii = [0.26, 0.26, 0.26]
+a = [-0.593, 1.986, -0.071]
+b = [-0.816, 2.79, 0.318]
+radii = [0.27, 0.27, 0.27]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -817,9 +817,9 @@ name = "side_1_tip"
 bone = "Tips"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.752, 2.596, 0.179]
-b = [-0.847, 2.959, 0.308]
-radii = [0.142, 0.142, 0.142]
+a = [-0.749, 2.549, 0.201]
+b = [-0.828, 2.834, 0.339]
+radii = [0.137, 0.137, 0.137]
 tip = 0.058
 material = "tip"
 mirror = true
@@ -829,12 +829,12 @@ name = "side_2"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.561, 1.94, 0.634]
-b = [-0.756, 2.785, 0.996]
+a = [-0.564, 1.951, 0.598]
+b = [-0.72, 2.601, 1.001]
 radii = [0.24, 0.24, 0.24]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -842,9 +842,9 @@ name = "side_2_tip"
 bone = "Tips"
 asleep = "Trunk"
 shape = "capsule"
-a = [-0.69, 2.498, 0.873]
-b = [-0.766, 2.83, 1.015]
-radii = [0.135, 0.135, 0.135]
+a = [-0.674, 2.406, 0.88]
+b = [-0.73, 2.643, 1.026]
+radii = [0.128, 0.128, 0.128]
 tip = 0.058
 material = "tip"
 mirror = true
@@ -854,12 +854,12 @@ name = "side_3"
 bone = "Body"
 asleep = "Hips"
 shape = "capsule"
-a = [-0.482, 1.863, 1.252]
-b = [-0.702, 2.504, 1.549]
-radii = [0.2, 0.2, 0.2]
+a = [-0.487, 1.876, 1.212]
+b = [-0.64, 2.313, 1.528]
+radii = [0.19, 0.19, 0.19]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -867,9 +867,9 @@ name = "side_3_tip"
 bone = "Tips"
 asleep = "Hips"
 shape = "capsule"
-a = [-0.627, 2.286, 1.448]
-b = [-0.716, 2.547, 1.569]
-radii = [0.122, 0.122, 0.122]
+a = [-0.595, 2.182, 1.433]
+b = [-0.654, 2.352, 1.557]
+radii = [0.113, 0.113, 0.113]
 tip = 0.058
 material = "tip"
 mirror = true
@@ -879,12 +879,12 @@ name = "flank_0"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-1.125, 1.545, -0.37]
-b = [-1.636, 1.881, -0.269]
+a = [-1.124, 1.55, -0.378]
+b = [-1.64, 1.861, -0.232]
 radii = [0.18, 0.18, 0.18]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -892,12 +892,12 @@ name = "flank_1"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-1.188, 1.555, 0.114]
-b = [-1.706, 1.931, 0.313]
+a = [-1.19, 1.561, 0.101]
+b = [-1.698, 1.902, 0.373]
 radii = [0.19, 0.19, 0.19]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 mirror = true
 
 [[volume]]
@@ -905,12 +905,12 @@ name = "flank_2"
 bone = "Body"
 asleep = "Trunk"
 shape = "capsule"
-a = [-1.14, 1.549, 0.564]
-b = [-1.57, 1.859, 0.845]
+a = [-1.145, 1.557, 0.549]
+b = [-1.549, 1.826, 0.902]
 radii = [0.17, 0.17, 0.17]
 tip = 0.06
 material = "stone"
-blend = 0.04
+blend = 0.12
 mirror = true
 
 # How its pieces lie in the first key of Awake, when they take the place of the sleeping body.
@@ -942,7 +942,7 @@ ty = 0.1
 
 [sleep_pose.Tail]
 rx = 8.0
-ry = -22.0
+ry = -26.0
 ty = -0.05
 
 # Where the snore bubble grows: over the nostrils.
@@ -1120,58 +1120,58 @@ ty = -0.083
 tz = -0.335
 
 [asleep.pose.ThighL]
-turns = [["x", -3.223], ["y", 17.006], ["z", 4.557]]
+turns = [["x", -2.33], ["y", 7.049], ["z", 4.176]]
 tx = 0.102
 ty = -0.683
 tz = -0.188
 
 [asleep.pose.ShankL]
-turns = [["x", -44.201], ["y", -5.852], ["z", -8.364]]
-tx = 0.047
-ty = -0.771
-tz = 0.066
+turns = [["x", -40.302], ["y", -10.353], ["z", -11.975]]
+tx = 0.075
+ty = -0.758
+tz = -0.083
 
 [asleep.pose.SoleL]
-turns = [["x", -140.882], ["y", 29.379], ["z", -112.024]]
-tx = -0.09
-ty = -0.029
-tz = 0.511
+turns = [["x", -1.695], ["y", 37.344], ["z", -10.545]]
+tx = -0.162
+ty = -0.053
+tz = 0.325
 
 [asleep.pose.ThighR]
-turns = [["x", -1.88], ["y", 16.888], ["z", -6.331]]
+turns = [["x", -2.873], ["y", 9.112], ["z", -7.541]]
 tx = 0.17
 ty = -0.683
 tz = 0.177
 
 [asleep.pose.ShankR]
-turns = [["x", -41.311], ["y", 6.672], ["z", 9.044]]
-tx = 0.021
-ty = -0.767
-tz = -0.038
+turns = [["x", -46.508], ["y", 0.321], ["z", 4.466]]
+tx = 0.086
+ty = -0.796
+tz = 0.059
 
 [asleep.pose.SoleR]
-turns = [["x", 2.81], ["y", -32.183], ["z", 8.165]]
-tx = 0.18
-ty = -0.071
-tz = 0.39
+turns = [["x", -141.348], ["y", -28.833], ["z", 112.143]]
+tx = 0.108
+ty = -0.036
+tz = 0.526
 
 [asleep.pose.TailA]
-turns = [["x", -16.164], ["y", 12.418], ["z", 3.367]]
+turns = [["x", -14.279], ["y", -22.763], ["z", -6.633]]
 tx = 0.014
 ty = -0.758
 tz = -0.066
 
 [asleep.pose.TailB]
-turns = [["x", -5.773], ["y", 30.656], ["z", 14.66]]
-tx = 0.182
+turns = [["x", 4.155], ["y", -46.318], ["z", -26.135]]
+tx = -0.288
 ty = -0.541
-tz = -0.028
+tz = -0.073
 
 [asleep.pose.TailC]
-turns = [["x", 18.722], ["y", 51.842], ["z", 33.041]]
-tx = 0.576
-ty = -0.367
-tz = -0.119
+turns = [["x", 65.977], ["y", -59.61], ["z", -80.756]]
+tx = -0.878
+ty = -0.365
+tz = -0.255
 
 # Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
 
