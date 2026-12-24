@@ -82,9 +82,7 @@ return function(folder: Folder, options: Kit.Options): Kit.Look
 		step = function(t: number, eye: Vector3)
 			closing(Kit.part(t, -0.8, 0))
 			wave((t - 0.05) / 1.05)
-			if not low then
-				deep((t - 0.17) / 0.9)
-			end
+			deep((t - 0.17) / 0.9)
 			show(if t < 0.3 then -1 else t - 0.3, eye)
 			local thin = 1 - Kit.into(Kit.part(t, 0.26, 0.4))
 			local isDip = t >= 0.1 and t < 0.16

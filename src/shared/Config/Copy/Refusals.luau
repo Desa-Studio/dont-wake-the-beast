@@ -75,6 +75,12 @@ local Refusals: { [string]: { [string]: string } } = {
 		already_redeemed = "You already used it!",
 		too_many = "Too many tries! Wait a minute.",
 	},
+	-- The giant that wakes up.
+	Giant = {
+		too_far = "Get closer to the giant!",
+		carrying = "Drop off your beast first.",
+		not_available = "It's asleep already!",
+	},
 	-- What is paid with Robux. The button of a window that closed went with it.
 	Shop = {
 		coming_soon = "Coming soon!",

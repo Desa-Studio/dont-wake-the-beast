@@ -49,6 +49,7 @@ local Codes = require(Services.Codes)
 local Collection = require(Services.Collection)
 local Companions = require(Services.Companions)
 local DevTools = require(Services.DevTools)
+local Giant = require(Services.Giant)
 local Hazards = require(Services.Hazards)
 local Invites = require(Services.Invites)
 local Legendary = require(Services.Legendary)
@@ -110,6 +111,7 @@ local MODULES: { Lifecycle.Module } = {
 	Badges,
 	Codes,
 	Invites,
+	Giant,
 	Wonders,
 	Tutorial,
 	Goals,
@@ -228,6 +230,7 @@ local expected: Context.ServerContext = {
 	Badges = Badges,
 	Codes = Codes,
 	Invites = Invites,
+	Giant = Giant,
 	Wonders = Wonders,
 	Tutorial = Tutorial,
 	Goals = Goals,

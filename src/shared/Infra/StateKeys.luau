@@ -65,6 +65,9 @@ local StateKeys: { string } = {
 	"goals",
 	-- How many friends who came with the player's invitation counted, up to Config/Invites.MaxFriends.
 	"friends",
+	-- The giant that wakes up and how calm it is, a Types/Giant.GiantView; cleared once it is over
+	-- (spec 007, G1).
+	"giant",
 	-- The rare beasts that sleep somewhere, a list of Types/Wonder.WonderView, and the star about to fall on
 	-- one, a Types/Wonder.StarView; cleared while there is none (spec 007, J4).
 	"wonders",

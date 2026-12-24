@@ -20,6 +20,7 @@ local DangerEdge = require(script.Parent.Hud.DangerEdge)
 local DangerOrder = require(script.Parent.Hud.DangerOrder)
 local DeliveryScene = require(script.Parent.Hud.DeliveryScene)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
+local GiantBar = require(script.Parent.Hud.GiantBar)
 local GoalLine = require(script.Parent.Hud.GoalLine)
 local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
 local HudLayout = require(script.Parent.Hud.HudLayout)
@@ -133,6 +134,7 @@ local screens: { Screen } = {
 	{ name = "InviteOffer", layer = "hud", build = InviteOffer.build },
 	{ name = "RebirthMeter", layer = "hud", build = RebirthMeter.build },
 	{ name = "NightClock", layer = "hud", build = NightClock.build },
+	{ name = "GiantBar", layer = "hud", build = GiantBar.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
 	{ name = "UpgradesPanel", layer = "panel", build = UpgradesPanel.build },

@@ -39,6 +39,8 @@ local CollectionControls = require(Controllers.CollectionControls)
 local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
+local GiantControls = require(Controllers.GiantControls)
+local GiantView = require(Controllers.GiantView)
 local GiftControls = require(Controllers.GiftControls)
 local GoalControls = require(Controllers.GoalControls)
 local Input = require(Controllers.Input)
@@ -85,6 +87,7 @@ local MODULES: { Lifecycle.Module } = {
 	GoalControls,
 	WonderControls,
 	NightControls,
+	GiantControls,
 	PanelControls,
 	PenView,
 	PlotView,
@@ -101,6 +104,7 @@ local MODULES: { Lifecycle.Module } = {
 	AmbienceView,
 	SceneryView,
 	NightView,
+	GiantView,
 	Moments,
 	GiftControls,
 	Effects,
@@ -319,6 +323,7 @@ local expected: ClientContext.ClientContext = {
 	GoalControls = GoalControls,
 	WonderControls = WonderControls,
 	NightControls = NightControls,
+	GiantControls = GiantControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
 	PlotView = PlotView,
@@ -335,6 +340,7 @@ local expected: ClientContext.ClientContext = {
 	AmbienceView = AmbienceView,
 	SceneryView = SceneryView,
 	NightView = NightView,
+	GiantView = GiantView,
 	Moments = Moments,
 	GiftControls = GiftControls,
 	Effects = Effects,
