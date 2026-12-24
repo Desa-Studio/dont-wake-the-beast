@@ -1,6 +1,6 @@
 --!strict
 -- A profile as version 8 of the game saves it: the profile of ProfileV7 with two rewards of its
--- collection still to collect (spec 007).
+-- collection still to collect, a code, the friends they invited and the beast that follows them (spec 007).
 -- ProfileRules.migrate has to keep reading this shape for as long as a
 -- player may still have it; the version that replaces it adds its own fixture and leaves this one
 -- as it is.
@@ -38,6 +38,10 @@ return function(): Saved
 		},
 		collectionClaimed = { Meadow = true },
 		goalsDone = 3,
+		codes = { "WELCOME" },
+		referrals = 2,
+		wasReferred = true,
+		companion = "meadow_common:Golden",
 		collectionDue = {
 			meadow_epic = { Shadow = true },
 			swamp_rare = { Normal = true },

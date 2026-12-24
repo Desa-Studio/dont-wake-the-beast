@@ -46,6 +46,8 @@ describe("ProfileRules.migrate from version 5", function()
 		expected.settings = DEFAULTS
 		expected.goalsDone = 0
 		expected.collectionDue = {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 
 		local profile, mended = ProfileRules.migrate(profileV5())
 

@@ -46,6 +46,8 @@ describe("ProfileRules.migrate from version 4", function()
 		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expected.goalsDone = 0
 		expected.collectionDue = {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 		expect(profile).toEqual(expected)
 	end)
 

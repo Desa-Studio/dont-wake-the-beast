@@ -44,6 +44,10 @@ local PROFILE: Profile.Profile = {
 	settings = { sound = true, music = true, effects = "Auto" },
 	goalsDone = 0,
 	collectionDue = {},
+	codes = {},
+	referrals = 0,
+	wasReferred = false,
+	companion = "",
 }
 
 local PlayerStateSync: Context.PlayerStateSync

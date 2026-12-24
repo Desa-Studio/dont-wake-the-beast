@@ -137,7 +137,7 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 	trove:Add(stop)
 	return {
 		open = function(rebirths: number, lost: number): boolean
-			local moves = Film.canMove(ctx)
+			local isStill = ctx.deps.isStill
 			if not film.open(nil, true) then
 				return false
 			end
@@ -145,7 +145,7 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 				rebirths = rebirths,
 				lost = lost,
 				since = clock(),
-				moves = moves,
+				moves = isStill == nil or not isStill(),
 				cards = RebirthCards.new(buildRow(film.root, drawn), ctx, rebirths, drawn),
 				hasTitle = false,
 				hasFlown = false,
@@ -153,7 +153,7 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 			show = opened
 			if lost > 0 then
 				film.name.say(Format.thousands(lost))
-				if moves then
+				if opened.moves then
 					spill(film.root, drawn)
 				end
 			end
@@ -173,6 +173,30 @@ local function actsOf(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 			return show
 		end,
 	}
+end
+
+-- Has a tap end the film of `acts`, but for its first moments, and so does whatever a gamepad sends: it has
+-- no finger to tap with, and the HUD is away.
+local function followTaps(ctx: ClientContext, film: Film.Handle, acts: Acts, trove: Trove)
+	local clock = ctx.deps.clock or os.clock
+	local function skip(_inputType: Enum.UserInputType?)
+		local current = acts.current()
+		if current and clock() - current.since >= LOOK.Deaf then
+			acts.stop()
+		end
+	end
+	buildTap(film.root, skip, trove)
+	local onInputTaken, preferredInput = ctx.deps.onInputTaken, ctx.deps.preferredInput
+	if onInputTaken and preferredInput then
+		local stopListening = onInputTaken(function()
+			if preferredInput() == Enum.PreferredInput.Gamepad then
+				skip(nil)
+			end
+		end)
+		trove:Add(function()
+			stopListening()
+		end)
+	end
 end
 
 -- Has the film follow the rebirths and the time.
@@ -195,12 +219,7 @@ local function follow(ctx: ClientContext, film: Film.Handle, hud: Instance, trov
 	trove:Connect(ctx.Moments.Rebirthed, function(rebirths: number)
 		waiting, askedAt = rebirths, clock()
 	end)
-	buildTap(film.root, function(_inputType: Enum.UserInputType?)
-		local current = acts.current()
-		if current and clock() - current.since >= LOOK.Deaf then
-			acts.stop()
-		end
-	end, trove)
+	followTaps(ctx, film, acts, trove)
 	trove:Connect(ctx.ProgressControls.TrainingChanged, function()
 		if ctx.ProgressControls.training() then
 			acts.stop()

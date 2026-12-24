@@ -35,6 +35,8 @@ local PEN = "PenLabel"
 local PLACE = Theme.Guide.Plot
 local TEXTS = Copy.Hud.Plot
 local AWAY = PLACE.Away
+-- How large the label of the pen is with its line.
+local TALL = Vector2.new(AWAY.Size.X, PLACE.Size.Y + AWAY.Gap + AWAY.Size.Y)
 -- The room a label needs around it to show again, as a mark of weight.
 local GAP = Theme.Sizes.WeightMark.Gap
 
@@ -103,9 +105,10 @@ type Label = {
 	spec: Spec,
 	anchor: Part,
 	gui: BillboardGui,
+	whole: Frame,
 	size: UIScale,
 	pulse: UIScale,
-	-- How large it is on the reference screen.
+	-- How large it is now on the reference screen.
 	box: Vector2,
 	stopPulse: (() -> ())?,
 }
@@ -174,10 +177,7 @@ local function buildLabel(spec: Spec, holder: ScreenGui, trove: Packages.Trove):
 	local whole = Layers.frame("Whole", gui)
 	whole.AnchorPoint = Vector2.new(0.5, 0.5)
 	whole.Position = UDim2.fromScale(0.5, 0.5)
-	local box = if spec.name == PEN
-		then Vector2.new(AWAY.Size.X, PLACE.Size.Y + AWAY.Gap + AWAY.Size.Y)
-		else PLACE.Size
-	whole.Size = UDim2.fromOffset(box.X, box.Y)
+	whole.Size = UDim2.fromOffset(PLACE.Size.X, PLACE.Size.Y)
 	local size = Instance.new("UIScale")
 	size.Parent = whole
 	local body = Layers.frame("Body", whole)
@@ -192,17 +192,25 @@ local function buildLabel(spec: Spec, holder: ScreenGui, trove: Packages.Trove):
 		spec = spec,
 		anchor = anchor,
 		gui = gui,
+		whole = whole,
 		size = size,
 		pulse = pulse,
-		box = box,
+		box = PLACE.Size,
 		stopPulse = nil,
 	}
+end
+
+-- Gives `label` the size of its box, at the scale of the screen.
+local function fit(label: Label)
+	local box, factor = label.box, label.size.Scale
+	label.whole.Size = UDim2.fromOffset(box.X, box.Y)
+	label.gui.Size = UDim2.fromOffset(box.X * factor, box.Y * factor)
 end
 
 -- The line under the name of the pen, `label`, which follows what the pen makes: until OfflineCapSeconds
 -- after the player leaves, as EconomyRules.offline pays it. Hidden while the pen makes nothing.
 local function followAway(label: Label, ctx: ClientContext, trove: Packages.Trove)
-	local line = Layers.frame("Away", label.size.Parent)
+	local line = Layers.frame("Away", label.whole)
 	line.AnchorPoint = Vector2.new(0.5, 1)
 	line.Position = UDim2.fromScale(0.5, 1)
 	line.Size = UDim2.fromOffset(AWAY.Size.X, AWAY.Size.Y)
@@ -214,6 +222,8 @@ local function followAway(label: Label, ctx: ClientContext, trove: Packages.Trov
 		local state = ctx.EconomyControls.uncollected()
 		local coins = if state then math.floor(state.rate * Economy.OfflineCapSeconds) else 0
 		line.Visible = coins > 0
+		label.box = if coins > 0 then TALL else PLACE.Size
+		fit(label)
 		if coins > 0 then
 			Layers.write(text, string.format(Copy.Home.Away, Format.short(coins)))
 		end
@@ -227,7 +237,7 @@ local function arrange(labels: { Label }, plot: WorldLayout.Plot?, compact: bool
 	local factor = if compact then PLACE.Compact else 1
 	for _, label in labels do
 		label.size.Scale = factor
-		label.gui.Size = UDim2.fromOffset(label.box.X * factor, label.box.Y * factor)
+		fit(label)
 		if plot then
 			local spot = label.spec.spotOf(plot)
 			label.anchor.Position = Vector3.new(spot.x, label.spec.lift, spot.z)

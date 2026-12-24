@@ -108,8 +108,10 @@ describe("PlotLabels of the pen", function()
 
 		Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 80 } })
 		expect(away()).toBe("Makes 576K while you're away!")
+		local tall = label("PenLabel").Size.Y.Offset
 		Steps.push(harness, { uncollected = { value = 40, at = 1000, rate = 0 } })
 		expect(away()).toBeNil()
+		expect(label("PenLabel").Size.Y.Offset).toBeLessThan(tall)
 	end)
 end)
 

@@ -70,9 +70,10 @@ local function save(session: Session)
 end
 
 -- Notes what the pen of `session`, which has just become ready, holds and the collection lacks: a
--- beast in the pen was delivered, whatever became of its note. Then tells the client. It asks for no
--- save, and leaves no reward to collect, which may have been paid already: the pen gives those notes back on every entry, a beast leaves it only with a save of the
--- whole profile, and one asked for here would hold back the player's next (decision D75).
+-- beast in the pen was delivered, whatever became of its note. Those leave no reward to collect: it may
+-- have been paid already. Then tells the client. It asks for no save: the pen gives those notes back on
+-- every entry, a beast leaves it only with a save of the whole profile, and one asked for here would hold
+-- back the player's next (decision D75).
 local function open(session: Session)
 	local profile = readyProfile(session)
 	if profile == nil then

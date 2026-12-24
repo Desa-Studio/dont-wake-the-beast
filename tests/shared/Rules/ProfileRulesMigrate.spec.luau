@@ -50,6 +50,8 @@ describe("ProfileRules.migrate from version 3", function()
 		expected.collectionClaimed = {}
 		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expected.goalsDone, expected.collectionDue = 0, {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 		expect(profile).toEqual(expected)
 	end)
 
@@ -99,6 +101,8 @@ describe("ProfileRules.migrate from version 2", function()
 		expected.collectionClaimed = {}
 		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expected.goalsDone, expected.collectionDue = 0, {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 		expect(profile).toEqual(expected)
 	end)
 

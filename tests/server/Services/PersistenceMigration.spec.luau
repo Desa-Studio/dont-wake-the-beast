@@ -90,6 +90,8 @@ describe("Persistence with a version 2 profile", function()
 		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expected.goalsDone = 0
 		expected.collectionDue = {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_105")).toEqual(expected)
@@ -114,6 +116,8 @@ describe("Persistence with a version 3 profile", function()
 		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expected.goalsDone = 0
 		expected.collectionDue = {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_106")).toEqual(expected)
@@ -132,6 +136,8 @@ describe("Persistence with a version 5 profile", function()
 		expected.settings = { sound = true, music = true, effects = "Auto" }
 		expected.goalsDone = 0
 		expected.collectionDue = {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 		expect(session.profile).toEqual(expected)
 		players:leave(player)
 		expect(store:saved("Player_107")).toEqual(expected)

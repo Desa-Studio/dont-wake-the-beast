@@ -46,6 +46,10 @@ local PROFILE: Profile.Profile = {
 	settings = { sound = true, music = true, effects = "Auto" },
 	goalsDone = 0,
 	collectionDue = {},
+	codes = {},
+	referrals = 0,
+	wasReferred = false,
+	companion = "",
 }
 local BAD_REQUEST = { ok = false, code = "bad_request" }
 local NOT_READY = { ok = false, code = "not_ready" }

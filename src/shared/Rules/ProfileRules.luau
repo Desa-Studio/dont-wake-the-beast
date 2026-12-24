@@ -125,11 +125,17 @@ local function toVersion7(saved: Saved)
 	addMissing(saved, { goalsDone = 0 })
 end
 
--- Version 8 adds the species and mutations whose reward waits: none, whatever the collection has (spec
--- 007). It is set only when it is missing and nothing of version 7 is touched, so running it twice
--- changes nothing.
+-- Version 8 adds the species and mutations whose reward waits: none, whatever the collection has; the codes
+-- used, the friends invited and the beast that follows the player (spec 007). Each field is set only when it
+-- is missing and nothing of version 7 is touched, so running it twice changes nothing.
 local function toVersion8(saved: Saved)
-	addMissing(saved, { collectionDue = {} })
+	addMissing(saved, {
+		collectionDue = {},
+		codes = {},
+		referrals = 0,
+		wasReferred = false,
+		companion = "",
+	})
 end
 
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
@@ -175,6 +181,10 @@ function ProfileRules.template(): Profile
 		settings = ProfileChecks.defaultSettings(),
 		goalsDone = 0,
 		collectionDue = {},
+		codes = {},
+		referrals = 0,
+		wasReferred = false,
+		companion = "",
 	}
 end
 

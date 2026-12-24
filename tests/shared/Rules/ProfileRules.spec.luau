@@ -46,6 +46,10 @@ describe("ProfileRules.template", function()
 				settings = { sound = true, music = true, effects = "Auto" },
 				goalsDone = 0,
 				collectionDue = {},
+				codes = {},
+				referrals = 0,
+				wasReferred = false,
+				companion = "",
 			})
 		end
 	)

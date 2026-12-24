@@ -18,6 +18,7 @@ local function profileNow(): any
 	local profile = profileV7()
 	profile.version = 8
 	profile.collectionDue = {}
+	profile.codes, profile.referrals, profile.wasReferred, profile.companion = {}, 0, false, ""
 	return profile
 end
 
@@ -27,6 +28,8 @@ describe("ProfileRules.migrate from version 6", function()
 		expected.version = 8
 		expected.goalsDone = 0
 		expected.collectionDue = {}
+		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
+			{}, 0, false, ""
 
 		local profile, mended = ProfileRules.migrate(profileV6())
 

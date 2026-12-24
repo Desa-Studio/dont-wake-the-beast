@@ -28,8 +28,8 @@ local hud: Frame
 local screen: ClientContext.ScreenHandle
 local scene: Frame
 local watch: Probe.Watch
--- Whether the camera lets itself be moved, and whether a film has it.
-local obeys: boolean
+-- Whether the player asked for less motion, and whether a film has the camera.
+local isStill: boolean
 local isFilmed: boolean
 
 beforeEach(function()
@@ -38,15 +38,15 @@ beforeEach(function()
 	harness = ClientHarness.new()
 	stage = Stage.mount()
 	ctx = ClientHarness.boot(harness)
-	obeys, isFilmed = true, false
+	isStill, isFilmed = false, false
 	-- Reason: the context is read only for the game; a test gives it a camera.
 	local open = ctx :: any
 	open.deps.film = function(at: CFrame?): boolean
-		if at and not obeys then
-			return false
-		end
-		isFilmed = at ~= nil
+		isFilmed = isFilmed or at ~= nil
 		return true
+	end
+	open.deps.isStill = function(): boolean
+		return isStill
 	end
 	hud = Instance.new("Frame")
 	hud.Size = UDim2.fromScale(1, 1)
@@ -140,8 +140,23 @@ describe("RebirthScene and the player", function()
 		expect(hud.Visible).toBe(true)
 	end)
 
+	it("ends with a button of the gamepad, and goes on for who walks with the keys", function()
+		rebirth(1)
+		reveal()
+		for listener in harness.takeListeners do
+			listener()
+		end
+		expect(scene.Visible).toBe(true)
+
+		harness.preferredInput = Enum.PreferredInput.Gamepad
+		for listener in harness.takeListeners do
+			listener()
+		end
+		expect(scene.Visible).toBe(false)
+	end)
+
 	it("says the same to who asked for less motion, with nothing that flies", function()
-		obeys = false
+		isStill = true
 		rebirth(1)
 		expect(scene:FindFirstChild("Spill")).toBeNil()
 		reveal()

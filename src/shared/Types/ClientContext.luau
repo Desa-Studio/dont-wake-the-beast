@@ -55,6 +55,7 @@ export type ClientDeps = {
 	-- Where a point of the world is on the screen, in real px as an AbsolutePosition; nil behind the camera.
 	read toScreen: ((point: Vector3) -> Vector2?)?,
 	read film: ((at: CFrame?) -> boolean)?, -- The camera there, or back. False: less motion.
+	read isStill: (() -> boolean)?, -- Whether the player asked Roblox for less motion.
 	read bring: ((place: Vector3) -> ())?, -- Asks for the world around a place too far to be here.
 	-- The root part of the character of the player with that UserId, or nil while there is none.
 	read rootOf: ((userId: number) -> BasePart?)?,

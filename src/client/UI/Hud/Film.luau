@@ -6,7 +6,6 @@
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
-local Workspace = game:GetService("Workspace")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -78,17 +77,6 @@ function Film.isClear(ctx: ClientContext, own: Handle?): boolean
 		and ctx.ShopControls.escape() == nil
 		and ctx.TutorialView.view() == nil
 		and not ctx.Carry.canCapture()
-end
-
--- Whether things may move for this player: not for who asked Roblox for less motion, whose camera stays.
--- It gives the camera back at once.
-function Film.canMove(ctx: ClientContext): boolean
-	local film, camera = ctx.deps.film, Workspace.CurrentCamera
-	if film == nil or camera == nil or not film(camera.CFrame) then
-		return false
-	end
-	film(nil)
-	return true
 end
 
 -- A dark bar across the top or the bottom of the screen, out of it until the scene starts.

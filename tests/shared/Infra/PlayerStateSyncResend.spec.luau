@@ -43,6 +43,10 @@ local PROFILE: Profile.Profile = {
 	settings = { sound = true, music = true, effects = "Auto" },
 	goalsDone = 0,
 	collectionDue = {},
+	codes = {},
+	referrals = 0,
+	wasReferred = false,
+	companion = "",
 }
 -- The beast waiting in the player's arms; the transport double refuses any message that holds it.
 local WAITING = { species = "meadow_rare", mutation = "Golden" }
