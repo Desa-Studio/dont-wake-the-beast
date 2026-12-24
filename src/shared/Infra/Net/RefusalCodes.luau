@@ -70,6 +70,7 @@ local BY_ACTION: { [string]: { string } } = {
 	ClaimCollectionReward = { "not_ready", "incomplete", "already_claimed" },
 	SetSettings = { "not_ready" },
 	ClaimGoal = { "not_ready", "wrong_goal", "incomplete" },
+	GiantCalm = { "not_available", "carrying", "too_far" },
 }
 for _, codes in BY_ACTION do
 	table.freeze(codes)

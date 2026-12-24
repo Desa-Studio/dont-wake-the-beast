@@ -146,6 +146,9 @@ local Actions: { [string]: Action } = {
 		rate = { 4, 2 },
 		mutating = true,
 	},
+	-- Calms the giant that wakes up, or stops (spec 007, G1): the server looks at where the player is and
+	-- counts their seconds itself.
+	GiantCalm = { args = { on = Schema.bool() }, rate = { 6, 2 }, mutating = false },
 	-- There is no TutorialAdvance: the server sees each step done itself (decision D90).
 	-- There is no CollectCoins: the server sees a player on their plate itself (decision D62).
 }

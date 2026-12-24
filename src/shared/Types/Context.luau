@@ -9,6 +9,7 @@ local CartTypes = require(script.Parent.Cart)
 local CollectionTypes = require(script.Parent.Collection)
 local Deps = require(script.Parent.Deps)
 local Economy = require(script.Parent.Economy)
+local GiantTypes = require(script.Parent.Giant)
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
@@ -254,6 +255,7 @@ export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
+export type GiantService = ServerModule & GiantTypes.GiantApi
 
 -- The modules of sprint 6: their functions are in Types/Shop and Types/Tutorial. Tutorial, Analytics
 -- and Leaderboard live in CrossCutting: they listen to the services, and no service reads them.
@@ -297,6 +299,7 @@ export type ServerContext = {
 	read Settings: SettingsService,
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
+	read Giant: GiantService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,
 	read Analytics: AnalyticsService,

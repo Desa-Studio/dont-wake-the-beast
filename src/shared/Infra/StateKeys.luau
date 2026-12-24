@@ -58,6 +58,9 @@ local StateKeys: { string } = {
 	"settings",
 	-- How many goals after the tutorial the player collected; empty until the tutorial is over (spec 006).
 	"goals",
+	-- The giant that wakes up and how calm it is, a Types/Giant.GiantView; cleared once it is over
+	-- (spec 007, G1).
+	"giant",
 }
 table.freeze(StateKeys)
 

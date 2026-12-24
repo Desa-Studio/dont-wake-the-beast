@@ -24,4 +24,13 @@ export type GiantView = {
 	read paid: number?,
 }
 
+-- What the service of the giants offers its peers.
+export type GiantApi = {
+	-- The name of the giant that wakes up now, until its ending is over, or nil.
+	read current: () -> string?,
+	-- Begins to wake up `name` now, or the one whose turn it is, and returns its name; nil while one
+	-- does already, for a name no giant has and on a server without players. Only for DevTools.
+	read wakeNow: (name: string?) -> string?,
+}
+
 return {}
