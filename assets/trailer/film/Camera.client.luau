@@ -11,7 +11,7 @@ local Shots = require(ReplicatedStorage:WaitForChild("FilmShots")) :: any
 
 -- How long the slate lasts, before the first frame and after the last one.
 local SLATE = 0.3
--- After the camera of Roblox and before whatever shakes it.
+-- After the camera of Roblox.
 local PRIORITY = Enum.RenderPriority.Camera.Value + 1
 
 local player = Players.LocalPlayer
@@ -88,6 +88,18 @@ local function hold(name: string, span: { number }?, t: number)
 	end
 end
 
+-- Where the camera is in this frame of a shot, or nil between shots.
+local aim: { at: CFrame, view: number }? = nil
+local function point()
+	local camera = Workspace.CurrentCamera
+	if aim and camera then
+		camera.CameraType = Enum.CameraType.Scriptable
+		camera.CFrame, camera.FieldOfView = aim.at, aim.view
+	end
+end
+-- The short films of the game take the camera in this event: here they do not.
+RunService.PreRender:Connect(point)
+
 local shown: unknown = nil
 RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 	local name = Workspace:GetAttribute("Film")
@@ -99,6 +111,7 @@ RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 			dressScreen(shot.hud or {})
 		end
 	end
+	aim = nil
 	if shot == nil or camera == nil then
 		colour.Visible = false
 		return
@@ -128,8 +141,12 @@ RunService:BindToRenderStep("FilmCamera", PRIORITY, function()
 		math.clamp(t, 0, shot.seconds),
 		{ root = place, beast = Workspace:GetAttribute("FilmBeast") or place, home = home }
 	)
-	camera.CameraType = Enum.CameraType.Scriptable
-	camera.CFrame, camera.FieldOfView = at, view
+	-- The game shakes the camera of the player through this; here nobody else would read it.
+	if humanoid then
+		at *= CFrame.new(humanoid.CameraOffset)
+	end
+	aim = { at = at, view = view }
+	point()
 	colour.Visible = (t < 0 and t > -SLATE) or t > shot.seconds
 	colour.BackgroundColor3 = if t < 0 then Color3.new(0, 1, 0) else Color3.new(1, 0, 0)
 end)

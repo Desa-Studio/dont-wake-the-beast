@@ -70,6 +70,19 @@ local function sessionOf(): any
 	return session
 end
 
+local function fillPen(session: any, species: { string })
+	for _, id in species do
+		if Pen.countOf(session) >= #species then
+			return
+		end
+		local beast = Beasts.spawn(id, Movement.positionOf(session))
+		if not Trip.bringHome(session, beast) then
+			Beasts.apply(beast, "Vanished")
+			return
+		end
+	end
+end
+
 local ready = false
 task.spawn(function()
 	local session = sessionOf()
@@ -85,6 +98,9 @@ task.spawn(function()
 	if stage then
 		stage:Destroy()
 	end
+	-- Before any shot: the first beast of a kind that comes home has a film of its own, of three seconds.
+	fillPen(session, Shots.A8.pen or {})
+	task.wait(8)
 	ready = true
 end)
 
@@ -117,19 +133,6 @@ local function clear(session: any, around: Vector3)
 	end
 end
 
-local function fillPen(session: any, species: { string })
-	for _, id in species do
-		if Pen.countOf(session) >= #species then
-			return
-		end
-		local beast = Beasts.spawn(id, Movement.positionOf(session))
-		if not Trip.bringHome(session, beast) then
-			Beasts.apply(beast, "Vanished")
-			return
-		end
-	end
-end
-
 local function shoot(session: any, name: string): string
 	local shot = Shots[name]
 	if shot == nil then
@@ -139,9 +142,6 @@ local function shoot(session: any, name: string): string
 	clear(session, shot.from)
 	if shot.cart and require(Services.Rebirth).cartsOf(session) == 0 then
 		DevTools.addRebirth(session.player)
-	end
-	if shot.pen then
-		fillPen(session, shot.pen)
 	end
 	local from = shot.from
 	-- The plot the player got: not the same in every server.
