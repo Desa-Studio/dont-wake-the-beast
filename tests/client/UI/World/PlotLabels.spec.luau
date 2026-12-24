@@ -188,6 +188,25 @@ describe("PlotLabels while playing", function()
 		ClientHarness.check(harness)
 		expect(label("PlateLabel").Enabled).toBe(true)
 	end)
+
+	it("hides one that a sentence of the HUD would cross, and not an empty one", function()
+		lookAt(1)
+		Steps.push(harness, { plot = 1 })
+		local sentence = Instance.new("TextLabel")
+		sentence.BackgroundTransparency = 1
+		sentence.Size = UDim2.fromOffset(300, 40)
+		sentence.Parent = stage
+		harness.toScreen = function(): Vector2?
+			return sentence.AbsolutePosition + sentence.AbsoluteSize / 2
+		end
+		sentence.Text = ""
+		ClientHarness.check(harness)
+		local isShown = label("PenLabel").Enabled
+		sentence.Text = "Step on the gold plate!"
+		ClientHarness.check(harness)
+
+		expect({ isShown, label("PenLabel").Enabled }).toEqual({ true, false })
+	end)
 end)
 
 describe("PlotLabels and what the player does", function()
