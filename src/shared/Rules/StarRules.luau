@@ -1,9 +1,11 @@
 --!strict
 -- StarRules: when a star falls, on which beast and what it turns it into (spec 007, J4), from rolls
 -- between 0 and 1 the caller makes.
+local Night = require(script.Parent.Parent.Config.Night)
 local Config = require(script.Parent.Parent.Config.Wonders)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local BeastRegistry = require(script.Parent.BeastRegistry)
+local NightRules = require(script.Parent.NightRules)
 local WorldLayout = require(script.Parent.WorldLayout)
 
 type Record = Beast.Record
@@ -16,9 +18,16 @@ local StarRules = {}
 
 -- Returns when the first star after `now` falls, both on the clock all servers share.
 function StarRules.nextFall(now: number): number
-	local first = STAR.DawnSeconds + STAR.WarnSeconds
-	local spans = math.floor((now - first) / STAR.EverySeconds) + 1
-	return first + spans * STAR.EverySeconds
+	local index = math.floor(now / Night.EverySeconds)
+	index -= index % STAR.EveryNights
+	while true do
+		local _, dawn = NightRules.spanOf(index)
+		local fall = dawn + Night.DawnSeconds + STAR.WarnSeconds
+		if fall > now then
+			return fall
+		end
+		index += STAR.EveryNights
+	end
 end
 
 -- Returns what a star turns its beast into for `roll`: the rarest first, each below the sum of its

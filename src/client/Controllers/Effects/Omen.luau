@@ -2,7 +2,7 @@
 -- Omen: three seconds of the whole server when a Shadow comes (spec 007, J4): the sky darkens, a violet
 -- bolt falls where it sleeps, a wave runs over the ground, the camera shakes a little and a pillar stays.
 -- The picture never gets brighter than it was: some players are sensitive to light. In `Low`, or for who
--- asked Roblox for less motion, the dark sky and the pillar are left.
+-- asked Roblox for less motion, it neither flashes nor shakes.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
@@ -20,8 +20,8 @@ local WHITE = Color3.new(1, 1, 1)
 local GRADE, BOLT, WAVE = "OmenGrade", "Bolt", "OmenWave"
 -- The stretches of each branch, how long each one is next to one of the trunk and how much thinner.
 local TWIGS, TWIG_LENGTH, TWIG_WIDTH = 2, 1.1, 0.45
--- Of the time the bolt is seen: when it goes out for an instant, and when it is back.
-local BLINK_FROM, BLINK_TO = 0.3, 0.42
+-- Of the time the bolt is seen: when it is down to half its width, its only dip, and when it is back.
+local DIP_AT, DIP_END = 0.25, 0.4
 -- How high over the ground the wave runs, and how thick its hoops are.
 local WAVE_UP, WAVE_THICK = 0.4, 0.3
 
@@ -83,15 +83,21 @@ local function hideBolt()
 	end
 end
 
--- Draws the bolt `done` of its time through, from 0 to 1: whole at once, out for an instant and back,
--- thinner and thinner.
+-- Draws the bolt `done` of its time through, from 0 to 1: whole at once, thinner for an instant, back
+-- without its branches and then into a thread.
 local function drawBolt(done: number, camera: Vector3?)
-	if done < 0 or done >= 1 or (done > BLINK_FROM and done < BLINK_TO) then
+	if done < 0 or done >= 1 then
 		hideBolt()
 		return
 	end
-	local width = 1 - done * done
-	for _, stretch in stretches do
+	local distance = if camera then (place - camera).Magnitude else 0
+	local width = if done < DIP_AT then 1 elseif done < DIP_END then 0.5 else 1 - done * done
+	width *= Ribbons.growth(distance)
+	for index, stretch in stretches do
+		if index > LOOK.BoltJoints and done >= DIP_AT then
+			Ribbons.hide(stretch.stack)
+			continue
+		end
 		local from, scale = Ribbons.seen(stretch.from, camera, place)
 		local to = Ribbons.seen(stretch.to, camera, place)
 		Ribbons.draw(stretch.stack, from, to, width * stretch.width * scale, detail)
@@ -115,9 +121,21 @@ local function buildWave(folder: Instance): Part
 	return spot
 end
 
+-- Closes a ring on where the bolt will fall, `done` of its way through, from 0 to 1.
+local function drawGather(done: number)
+	local hoop = hoops[1]
+	if hoop then
+		local radius = LOOK.GatherStuds * (1 - done * done) + 1
+		hoop.Visible = true
+		hoop.Radius = radius
+		hoop.InnerRadius = radius * 0.86
+		hoop.Transparency = 0.9 - 0.75 * done
+	end
+end
+
 -- Draws the wave `done` of its way through, from 0 to 1.
 local function drawWave(done: number)
-	local shows = detail == "High" and done >= 0 and done < 1
+	local shows = done >= 0 and done < 1
 	for index, hoop in hoops do
 		hoop.Visible = shows
 		if shows then
@@ -173,11 +191,11 @@ function Omen.play(view: Wonder.WonderView)
 	local spot = ground or buildWave(folder)
 	ground = spot
 	spot.CFrame = CFrame.new(place + Vector3.yAxis * WAVE_UP)
-	Pillars.hold(view.id, LOOK.StrikeAt)
+	Pillars.hold(view.id, LOOK.PillarAt)
 end
 
--- Moves the omen on by `seconds`. `strike` is called when the bolt falls.
-function Omen.step(seconds: number, camera: Vector3?, strike: () -> ())
+-- Moves the omen on by `seconds`. `strike` is told where the bolt falls, when it does.
+function Omen.step(seconds: number, camera: Vector3?, strike: (at: Vector3) -> ())
 	local at = since
 	if at == nil then
 		return
@@ -193,10 +211,14 @@ function Omen.step(seconds: number, camera: Vector3?, strike: () -> ())
 	end
 	paint(darkness(at))
 	drawBolt((at - LOOK.StrikeAt) / LOOK.BoltSeconds, camera)
-	drawWave((at - LOOK.StrikeAt) / LOOK.WaveSeconds)
+	if at >= LOOK.GatherAt and at < LOOK.StrikeAt then
+		drawGather((at - LOOK.GatherAt) / (LOOK.StrikeAt - LOOK.GatherAt))
+	else
+		drawWave((at - LOOK.StrikeAt) / LOOK.WaveSeconds)
+	end
 	if at >= LOOK.StrikeAt and not hasStruck then
 		hasStruck = true
-		strike()
+		strike(place)
 	end
 end
 

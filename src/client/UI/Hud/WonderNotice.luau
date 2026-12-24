@@ -1,0 +1,206 @@
+--!strict
+-- WonderNotice: what the game says to all when a beast worth running for comes (spec 007, J4): a line in
+-- the color of a Crystal, a large title for a Shadow, where a star is about to fall and what it made. One
+-- thing at a time, where the game speaks (Hud/Speech). A Legendary has its own banner (Announcement).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Trove = require(ReplicatedStorage.Packages.Trove)
+local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
+local BigText = require(script.Parent.Parent.Primitives.BigText)
+local Layers = require(script.Parent.Parent.Primitives.Layers)
+local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
+local Speech = require(script.Parent.Speech)
+
+type ClientContext = ClientContext.ClientContext
+
+-- Something to say: in which color, with a title or without, and how long after it is known. The dawn of
+-- a Golden Moon may bring a few at once: the lowest `rank` goes first.
+type News = {
+	read tone: string,
+	read title: string?,
+	read line: string,
+	read delay: number,
+	read rank: number,
+}
+-- One in the queue, and how long it has waited for its turn; below 0 it is not time yet.
+type Waiting = { read news: News, waited: number }
+-- The two lines in one color; only one color shows at a time.
+type Voice = { read title: BigText.Handle, read line: BigText.Handle }
+
+local NAME = "WonderNotice"
+local LOOK = Theme.Wonders
+local COPY = Copy.Wonders
+local SIZE = Vector2.new(LOOK.Line.X, LOOK.Title + LOOK.Line.Y)
+
+local WonderNotice = {}
+
+local function nameOf(species: string): string?
+	return if BeastRegistry.has(species) then BeastRegistry.get(species).name else nil
+end
+
+-- One of the lines, `tall` px at `top`, in the color of `tone`.
+local function buildLine(
+	parent: Frame,
+	name: string,
+	tone: string,
+	place: { read top: number, read tall: number, read text: number },
+	trove: Packages.Trove
+): BigText.Handle
+	local look = LOOK.Tones[tone]
+	local line = BigText.new(parent, {
+		name = name,
+		size = place.text,
+		stroke = LOOK.Stroke,
+		fill = look.Fill,
+		tint = look.Outline,
+	})
+	Layers.own(trove, line)
+	line.instance.Position = UDim2.fromOffset(0, place.top)
+	line.instance.Size = UDim2.new(1, 0, 0, place.tall)
+	return line
+end
+
+-- The two lines in each color, hidden, under `parent`.
+local function buildVoices(parent: Frame, trove: Packages.Trove): { [string]: Voice }
+	local voices: { [string]: Voice } = {}
+	for tone in LOOK.Tones do
+		local title = { top = 0, tall = LOOK.Title, text = LOOK.TitleText }
+		local line = { top = 0, tall = LOOK.Line.Y, text = LOOK.Text }
+		voices[tone] = {
+			title = buildLine(parent, "Title", tone, title, trove),
+			line = buildLine(parent, "Line", tone, line, trove),
+		}
+	end
+	return voices
+end
+
+-- What is worth saying of `view`, or nil: a Legendary has its banner, and what a star made, the star says.
+local function newsOf(view: Wonder.WonderView): News?
+	local name = nameOf(view.species)
+	if name == nil or view.fell and view.kind ~= "Shadow" or view.kind == "Legendary" then
+		return nil
+	elseif view.kind == "Shadow" then
+		return {
+			tone = view.kind,
+			title = string.format(COPY.Title, view.kind, name),
+			line = string.format(COPY.Where, view.biome),
+			-- The bolt brings it.
+			delay = WonderLooks.Omen.StrikeAt,
+			rank = 1,
+		}
+	end
+	return {
+		tone = view.kind,
+		line = string.format(COPY.Sleeps, view.kind, name, view.biome),
+		delay = 0,
+		rank = 3,
+	}
+end
+
+-- What a star made, or nil: a Shadow says it itself.
+local function madeBy(view: Wonder.StarView): News?
+	local name, kind = nameOf(view.species), view.kind
+	if name == nil or kind == nil or kind == "Shadow" then
+		return nil
+	end
+	return { tone = kind, line = string.format(COPY.StarMade, kind, name), delay = 0, rank = 2 }
+end
+
+-- The functions that put `news` in the queue and that move it on by some seconds: what is said stays a
+-- while and what waits for longer than WaitSeconds is no news any more.
+local function speaker(
+	voices: { [string]: Voice },
+	root: Frame
+): ((news: News?) -> (), (seconds: number, voice: Speech.Voice) -> ())
+	local queue: { Waiting } = {}
+	local now: News?, left = nil :: News?, 0
+	local function hush()
+		local said = now
+		if said then
+			voices[said.tone].title.say(nil)
+			voices[said.tone].line.say(nil)
+			now = nil
+		end
+		root.Visible = false
+	end
+	local function say(news: News)
+		local voice = voices[news.tone]
+		now, left = news, if news.title then LOOK.TitleSeconds else LOOK.Seconds
+		voice.title.say(news.title)
+		voice.line.say(news.line)
+		voice.line.instance.Position = UDim2.fromOffset(0, if news.title then LOOK.Title else 0)
+		root.Visible = true
+	end
+	local function add(news: News?)
+		if news == nil then
+			return
+		end
+		local at = #queue + 1
+		while at > 1 and queue[at - 1].news.rank > news.rank do
+			at -= 1
+		end
+		table.insert(queue, at, { news = news, waited = -news.delay })
+	end
+	local function step(seconds: number, voice: Speech.Voice)
+		left -= seconds
+		for index = #queue, 1, -1 do
+			queue[index].waited += seconds
+			if queue[index].waited > LOOK.WaitSeconds then
+				table.remove(queue, index)
+			end
+		end
+		local first = queue[1]
+		voice.want(now ~= nil and left > 0 or first ~= nil and first.waited >= 0)
+		if now and (left <= 0 or not voice.may()) then
+			hush()
+		end
+		if now == nil and first and first.waited >= 0 and voice.may() then
+			table.remove(queue, 1)
+			say(first.news)
+		end
+	end
+	return add, step
+end
+
+-- Builds the screen under `parent`, the root of the HUD, and returns its handle.
+function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	local trove = Trove.new()
+	local root: Frame = trove:Add(Layers.frame(NAME, nil))
+	root.Visible = false
+	local grower, grow = HudLayout.grower(root)
+	local add, step = speaker(buildVoices(grower, trove), root)
+	root.Parent = parent
+	HudLayout.followSpeech(root, parent, ctx, SIZE, trove, grow)
+	local voice = Speech.join(parent, ctx, "Wonder", trove, function() end)
+	trove:Connect(ctx.Moments.WonderAppeared, function(view: Wonder.WonderView)
+		add(newsOf(view))
+	end)
+	trove:Connect(ctx.Moments.StarCalled, function(view: Wonder.StarView)
+		add({ tone = "Star", line = string.format(COPY.StarFalls, view.biome), delay = 0, rank = 2 })
+	end)
+	trove:Connect(ctx.Moments.StarFell, function(view: Wonder.StarView)
+		add(madeBy(view))
+	end)
+	local frame = ctx.deps.frame
+	if frame then
+		trove:Connect(frame, function(seconds: number)
+			debug.profilebegin(NAME)
+			step(seconds, voice)
+			debug.profileend()
+		end)
+	end
+	return table.freeze({
+		instance = root,
+		destroy = function()
+			trove:Destroy()
+		end,
+	})
+end
+
+return WonderNotice

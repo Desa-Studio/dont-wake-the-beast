@@ -92,7 +92,8 @@ describe("Pillars far away", function()
 		local off, real = spot.Position - harness.here, Vector3.new(far.X, 0, far.Z) - harness.here
 		expect(off.Magnitude <= WonderLooks.FarStuds + 1).toBe(true)
 		expect(off.Unit:Dot(real.Unit) > 0.9999).toBe(true)
-		local whole = WonderLooks.Pillars.Crystal.Ribbons[1].Width
+		-- A quarter of what it would measure there, where it is as wide as it gets.
+		local whole = WonderLooks.Pillars.Crystal.Ribbons[1].Width * WonderLooks.MaxGrowth
 		expect(math.abs(widthOf(spot) - whole / 4) < whole * 0.05).toBe(true)
 	end)
 

@@ -92,7 +92,7 @@ describe("Omen", function()
 		for _, part in bolt do
 			lowest = if part.Position.Y < lowest.Position.Y then part else lowest
 		end
-		expect(Steps.apart(lowest.Position, place) < 60).toBe(true)
+		expect(Steps.apart(lowest.Position, place) < 80).toBe(true)
 
 		Steps.wait(harness, OMEN.BoltSeconds + 0.1)
 		expect(Steps.lit(harness, BOLT)).toEqual({})

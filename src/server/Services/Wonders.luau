@@ -1,7 +1,7 @@
 --!strict
 -- Wonders: what makes a good mutation something for the whole server (spec 007, J4). The only module that
 -- publishes `wonders`, the rare beasts that sleep and where, and `star`, the one about to fall; the
--- clients draw both. A star falls every Config/Wonders.Star.EverySeconds on a normal beast of a biome
+-- clients draw both. A star falls after the dawn of every other night on a normal beast of a biome
 -- somebody has open and gives it a mutation; when that beast stops being there for it, it turns to the
 -- nearest one of the same biome.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

@@ -120,6 +120,11 @@ function Ribbons.hide(stack: Stack)
 	end
 end
 
+-- How many times its width what is `distance` studs away takes, so that it is not a thread on a phone.
+function Ribbons.growth(distance: number): number
+	return math.min(1 + distance / WonderLooks.GrowStuds, WonderLooks.MaxGrowth)
+end
+
 -- Where to draw what is at `point` for `camera` to see it, and how many times its size: as it is up to
 -- FarStuds, and beyond that at that distance and as much smaller. `from`, `point` without it, is what the
 -- distance is measured to: all that goes together shrinks together.

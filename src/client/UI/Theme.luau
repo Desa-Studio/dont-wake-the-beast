@@ -8,6 +8,7 @@ local ThemeCollection = require(script.Parent.ThemeCollection)
 local ThemeGuide = require(script.Parent.ThemeGuide)
 local ThemeHud = require(script.Parent.ThemeHud)
 local ThemeMore = require(script.Parent.ThemeMore)
+local ThemeWonders = require(script.Parent.ThemeWonders)
 local ThemeSettings = require(script.Parent.ThemeSettings)
 local ThemeShop = require(script.Parent.ThemeShop)
 local ThemeStands = require(script.Parent.ThemeStands)
@@ -331,6 +332,7 @@ return frozen({
 	Shop = ThemeShop,
 	Guide = ThemeGuide,
 	More = ThemeMore,
+	Wonders = ThemeWonders,
 	Collection = ThemeCollection,
 	Settings = ThemeSettings,
 	Stands = ThemeStands,

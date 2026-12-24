@@ -28,6 +28,9 @@ local at: number
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
+	-- On the plaza: the star comes from behind the plots.
+	harness.here = Vector3.new(0, 3, -30)
+	harness.ownPosition = harness.here
 	ctx = ClientHarness.boot(harness)
 	place = harness.here + Vector3.new(60, 0, -120)
 	at = harness.clock:now() + STAR.WarnSeconds
@@ -98,9 +101,9 @@ describe("FallingStar when it falls", function()
 		call(place, "Golden")
 		Steps.wait(harness, 1 / 60)
 		expect(#Steps.lit(harness, "StarFall")).toBe(1)
-		expect(Steps.lit(harness, PILLAR)).toEqual({})
 
 		Steps.wait(harness, 3)
+		expect(Steps.lit(harness, PILLAR)).toEqual({})
 		call(place, "Golden")
 		Steps.wait(harness, 1 / 60)
 		expect(Steps.lit(harness, "StarFall")).toEqual({})

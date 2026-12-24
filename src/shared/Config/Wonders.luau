@@ -5,10 +5,8 @@
 local Beast = require(script.Parent.Parent.Types.Beast)
 
 export type StarConfig = {
-	-- A star every so many seconds of the clock all servers share: at the dawn of every other night.
-	read EverySeconds: number,
-	-- How far into each of those spans that dawn is.
-	read DawnSeconds: number,
+	-- A star at the dawn of one of every so many nights (Rules/NightRules), once it is day.
+	read EveryNights: number,
 	-- How long before it falls everybody is told, and how much of that it crosses the sky.
 	read WarnSeconds: number,
 	read FlightSeconds: number,
@@ -38,9 +36,7 @@ local Wonders: WondersConfig = table.freeze({
 	Told = TOLD,
 	FreshSeconds = 5,
 	Star = table.freeze({
-		EverySeconds = 600,
-		-- The night starts on the span and lasts 20 s.
-		DawnSeconds = 20,
+		EveryNights = 2,
 		WarnSeconds = 10,
 		FlightSeconds = 6,
 		CheckSeconds = 0.2,

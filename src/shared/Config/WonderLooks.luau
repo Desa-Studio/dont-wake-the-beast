@@ -39,10 +39,15 @@ export type AuraLook = {
 
 export type OmenLook = {
 	read Seconds: number,
-	-- When the sky is dark, when the bolt falls, how long it is seen and when the light starts to come back.
+	-- When the sky is dark, when a ring starts to close on where the bolt will fall, when it falls, how long
+	-- it is seen and when the light starts to come back.
 	read DarkAt: number,
+	read GatherAt: number,
+	read GatherStuds: number,
 	read StrikeAt: number,
 	read BoltSeconds: number,
+	-- When the pillar opens, in what is left of the bolt.
+	read PillarAt: number,
 	read DawnAt: number,
 	-- What the whole picture takes while it is dark: how much darker, how gray and which tint.
 	read Dark: number,
@@ -60,6 +65,9 @@ export type OmenLook = {
 	read WaveSeconds: number,
 	read WaveWidth: number,
 	read WaveColors: { Color3 },
+	-- How near who sees it feels it: the camera shakes less the farther, and past this nothing flashes nor
+	-- shakes.
+	read NearStuds: number,
 	read Shake: { read Seconds: number, read Studs: number },
 }
 
@@ -74,6 +82,12 @@ export type StarLook = {
 	read TailSeconds: number,
 	read Tail: { Ribbon },
 	read Specks: SpeckLook,
+	-- The ring that closes on where it will fall, and the ball of light it ends in, over the beast, which
+	-- changes behind it: how wide each is and how long it takes.
+	read GatherStuds: number,
+	read GatherSeconds: number,
+	read BallStuds: number,
+	read BallSeconds: number,
 	read Shake: { read Seconds: number, read Studs: number },
 	-- How near it has to fall to be felt.
 	read ShakeStuds: number,
@@ -92,6 +106,12 @@ export type WonderLooksConfig = {
 	read Overshoot: number,
 	read Breath: number,
 	read BreathSpeed: number,
+	-- A pillar this far is twice as wide as from near, up to `MaxGrowth` times: a thread is not seen on a
+	-- phone. Nearer than `ClearStuds` it hangs up to `ClearLift` studs over the beast, which must be seen.
+	read GrowStuds: number,
+	read MaxGrowth: number,
+	read ClearStuds: number,
+	read ClearLift: number,
 	-- The most pillars at once: the nearest ones.
 	read MaxPillars: number,
 	read Pillars: { [Wonder.Kind | "Star"]: PillarLook },
@@ -117,9 +137,8 @@ local frozen = table.freeze
 local WHITE = rgb(255, 255, 255)
 -- Of each: the deep edge, the body and the core.
 local GOLD =
-	frozen({ Deep = rgb(255, 140, 20), Body = rgb(255, 200, 60), Core = rgb(255, 250, 220) })
-local ICE =
-	frozen({ Deep = rgb(40, 130, 255), Body = rgb(110, 220, 255), Core = rgb(235, 251, 255) })
+	frozen({ Deep = rgb(214, 104, 0), Body = rgb(255, 196, 44), Core = rgb(255, 250, 220) })
+local ICE = frozen({ Deep = rgb(16, 92, 214), Body = rgb(96, 214, 255), Core = rgb(235, 251, 255) })
 local VIOLET =
 	frozen({ Deep = rgb(46, 8, 96), Body = rgb(158, 66, 255), Core = rgb(242, 218, 255) })
 
@@ -135,15 +154,16 @@ local function ribbon(width: number, clear: number, glow: number, color: Color3)
 	return frozen({ Width = width, Clear = clear, Glow = glow, Color = color })
 end
 
--- A pillar `width` wide of light that adds to what is behind it.
+-- A pillar `width` wide: a saturated edge that does not add to what is behind it, or it would be lost in a
+-- clear sky, a body that adds a little and a white core.
 local function light(height: number, width: number, tones: typeof(GOLD)): PillarLook
 	return frozen({
 		Height = height,
 		Ribbons = frozen({
-			ribbon(width, 0.86, 1, tones.Deep),
-			ribbon(width * 0.68, 0.8, 1, tones.Body),
-			ribbon(width * 0.42, 0.7, 1, tones.Body),
-			ribbon(width * 0.16, 0.25, 1, tones.Core),
+			ribbon(width, 0.72, 0, tones.Deep),
+			ribbon(width * 0.76, 0.5, 0, tones.Deep),
+			ribbon(width * 0.52, 0.3, 0.4, tones.Body),
+			ribbon(width * 0.2, 0.05, 1, tones.Core),
 		}),
 	})
 end
@@ -153,10 +173,10 @@ local function dark(height: number, width: number): PillarLook
 	return frozen({
 		Height = height,
 		Ribbons = frozen({
-			ribbon(width, 0.62, 0, VIOLET.Deep),
-			ribbon(width * 0.72, 0.55, 0.1, VIOLET.Deep),
-			ribbon(width * 0.46, 0.55, 0.8, VIOLET.Body),
-			ribbon(width * 0.16, 0.12, 1, VIOLET.Core),
+			ribbon(width, 0.55, 0, VIOLET.Deep),
+			ribbon(width * 0.76, 0.35, 0, VIOLET.Deep),
+			ribbon(width * 0.5, 0.35, 0.4, VIOLET.Body),
+			ribbon(width * 0.18, 0.02, 1, VIOLET.Core),
 		}),
 	})
 end
@@ -186,12 +206,12 @@ local WISPS: SpeckLook = frozen({
 })
 
 local PILLARS: { [Wonder.Kind | "Star"]: PillarLook } = {
-	Golden = light(120, 5, GOLD),
-	Crystal = light(260, 9, ICE),
-	Shadow = dark(340, 13),
-	Legendary = light(300, 12, GOLD),
+	Golden = light(160, 5, GOLD),
+	Crystal = light(420, 10, ICE),
+	Shadow = dark(640, 15),
+	Legendary = light(520, 13, GOLD),
 	-- Where the star is about to fall: a thread.
-	Star = light(200, 2.4, GOLD),
+	Star = light(300, 3, GOLD),
 }
 frozen(PILLARS)
 
@@ -238,29 +258,33 @@ local AURAS: { [string]: AuraLook } = {
 frozen(AURAS)
 
 local OMEN: OmenLook = frozen({
-	Seconds = 3.2,
-	DarkAt = 0.5,
-	StrikeAt = 0.7,
-	BoltSeconds = 0.45,
-	DawnAt = 2.2,
-	Dark = -0.24,
+	Seconds = 3.8,
+	DarkAt = 1,
+	GatherAt = 0.6,
+	GatherStuds = 16,
+	StrikeAt = 1.2,
+	BoltSeconds = 0.5,
+	PillarAt = 1.5,
+	DawnAt = 2.6,
+	Dark = -0.3,
 	Gray = -0.35,
 	Tint = rgb(205, 170, 255),
 	Relief = 0.7,
-	BoltHeight = 340,
-	BoltJoints = 9,
-	BoltStray = 26,
+	BoltHeight = 620,
+	BoltJoints = 10,
+	BoltStray = 34,
 	BoltBranches = 3,
 	Bolt = frozen({
-		ribbon(15, 0.55, 0.2, VIOLET.Deep),
-		ribbon(8, 0.5, 1, VIOLET.Body),
-		ribbon(2.6, 0, 1, VIOLET.Core),
+		ribbon(26, 0.6, 0, VIOLET.Deep),
+		ribbon(14, 0.35, 0.6, VIOLET.Body),
+		ribbon(5.5, 0, 1, VIOLET.Core),
 	}),
-	WaveStuds = 150,
-	WaveSeconds = 1.3,
-	WaveWidth = 7,
+	WaveStuds = 90,
+	WaveSeconds = 1.2,
+	WaveWidth = 6,
 	WaveColors = frozen({ VIOLET.Body, VIOLET.Deep }),
-	Shake = frozen({ Seconds = 2.4, Studs = 1.3 }),
+	NearStuds = 300,
+	Shake = frozen({ Seconds = 2.4, Studs = 1.4 }),
 })
 
 local STAR: StarLook = frozen({
@@ -284,6 +308,10 @@ local STAR: StarLook = frozen({
 		Glow = 1,
 		Rise = 0,
 	}),
+	GatherStuds = 18,
+	GatherSeconds = 1.2,
+	BallStuds = 11,
+	BallSeconds = 0.5,
 	Shake = frozen({ Seconds = 1.6, Studs = 1.4 }),
 	ShakeStuds = 120,
 })
@@ -295,6 +323,10 @@ local WonderLooks: WonderLooksConfig = frozen({
 	Overshoot = 1.9,
 	Breath = 0.08,
 	BreathSpeed = 2.2,
+	GrowStuds = 420,
+	MaxGrowth = 2.4,
+	ClearStuds = 45,
+	ClearLift = 7,
 	MaxPillars = 8,
 	Pillars = PILLARS,
 	GleamStuds = 70,

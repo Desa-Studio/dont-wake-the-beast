@@ -83,10 +83,24 @@ local function mayShake(): boolean
 	return detail == "High" and not GuiService.ReducedMotionEnabled
 end
 
--- The bolt of a Shadow fell.
-local function onStrike()
-	if mayShake() then
-		CameraShake.start(ownHumanoid(), WonderLooks.Omen.Shake)
+-- Has the player feel something that hits `at`: a shake as `look` says, weaker the farther it is and none
+-- past `studs`. Returns whether they are near enough to feel it.
+local function feel(at: Vector3, look: EffectLooks.Shake, studs: number): boolean
+	local ownPosition = ctx.deps.ownPosition
+	local here = if ownPosition then ownPosition() else nil
+	local distance = if here then (here - at).Magnitude else math.huge
+	if distance >= studs or not mayShake() then
+		return false
+	end
+	local share = 1 - distance / studs
+	CameraShake.start(ownHumanoid(), { Seconds = look.Seconds, Studs = look.Studs * share })
+	return true
+end
+
+-- The bolt of a Shadow fell at `at`.
+local function onStrike(at: Vector3)
+	if feel(at, WonderLooks.Omen.Shake, WonderLooks.Omen.NearStuds) then
+		Flash.play()
 	end
 end
 
@@ -104,12 +118,7 @@ local function onStarFell(view: Wonder.StarView)
 	if view.kind then
 		Effects.burst(view.kind, CFrame.new(at))
 	end
-	local ownPosition = ctx.deps.ownPosition
-	local here = if ownPosition then ownPosition() else nil
-	local look = WonderLooks.Star
-	if here and (here - at).Magnitude <= look.ShakeStuds and mayShake() then
-		CameraShake.start(ownHumanoid(), look.Shake)
-	end
+	feel(at, WonderLooks.Star.Shake, WonderLooks.Star.ShakeStuds)
 end
 
 -- The one loop of the module.

@@ -3,7 +3,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 
@@ -30,18 +32,29 @@ local function nobody(): boolean
 end
 
 describe("StarRules.nextFall", function()
-	it("falls every EverySeconds of the clock all servers share", function()
-		local first = StarRules.nextFall(0)
-		expect(StarRules.nextFall(first)).toBe(first + STAR.EverySeconds)
-		expect(StarRules.nextFall(first + 1)).toBe(first + STAR.EverySeconds)
-		-- Two servers that started at other times agree.
-		local late = 1766600000
-		expect((StarRules.nextFall(late) - first) % STAR.EverySeconds).toBe(0)
+	it("is called at the dawn of every other night, and falls WarnSeconds later", function()
+		local at = 1766600000
+		local called: { number } = {}
+		for _ = 1, 40 do
+			at = StarRules.nextFall(at)
+			table.insert(called, at - STAR.WarnSeconds)
+		end
+		local last: number? = nil
+		for _, instant in called do
+			local moment = NightRules.at(instant - Night.DawnSeconds)
+			expect(moment.phase).toBe("Dawn")
+			expect(instant - Night.DawnSeconds).toBe(moment.endsAt)
+			if last then
+				expect(moment.index).toBe(last + STAR.EveryNights)
+			end
+			last = moment.index
+		end
 	end)
 
-	it("is told at a dawn, WarnSeconds before", function()
-		local called = StarRules.nextFall(5000) - STAR.WarnSeconds
-		expect(called % STAR.EverySeconds).toBe(STAR.DawnSeconds)
+	it("gives the next one from the very instant one falls", function()
+		local first = StarRules.nextFall(5000)
+		expect(StarRules.nextFall(first - 0.1)).toBe(first)
+		expect(StarRules.nextFall(first) > first).toBe(true)
 	end)
 end)
 

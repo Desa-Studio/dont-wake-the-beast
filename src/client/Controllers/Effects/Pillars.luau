@@ -130,9 +130,17 @@ local function widthOf(pillar: Pillar): number
 end
 
 local function draw(pillar: Pillar, camera: Vector3?)
+	local distance = if camera then (pillar.at - camera).Magnitude else 0
+	local lift = WonderLooks.ClearLift * math.max(1 - distance / WonderLooks.ClearStuds, 0)
 	local at, scale = Ribbons.seen(pillar.at, camera)
-	local up = Vector3.yAxis * WonderLooks.Pillars[pillar.kind].Height * scale
-	Ribbons.draw(pillar.stack, at, at + up, widthOf(pillar) * scale, detail)
+	local up = Vector3.yAxis * scale
+	Ribbons.draw(
+		pillar.stack,
+		at + up * lift,
+		at + up * WonderLooks.Pillars[pillar.kind].Height,
+		widthOf(pillar) * Ribbons.growth(distance) * scale,
+		detail
+	)
 end
 
 -- Says where the pillars go in the world and who knows where the beasts are.

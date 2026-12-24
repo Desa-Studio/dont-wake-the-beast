@@ -1,8 +1,8 @@
 --!strict
 -- FallingStar: the star that crosses the sky over the whole map and falls on a sleeping beast when the
 -- server says (spec 007, J4). It comes from behind the plots, so that who is home sees it go to its biome.
--- When its beast changes on the way, it turns to the other one little by little. In `Low` its light is
--- left, without specks.
+-- When its beast changes on the way, it turns to the other one little by little. It ends in a ball of light
+-- over the beast, which changes behind it. In `Low` its light is left, without specks.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
@@ -26,11 +26,19 @@ local RAYS = table.freeze({
 	table.freeze({ Size = 0.55, Clear = 0, Color = Color3.fromRGB(255, 250, 226), Turn = -1.6 }),
 })
 
+local BALL_COLOR = Color3.fromRGB(255, 246, 214)
+local RING_COLOR = Color3.fromRGB(255, 214, 84)
+-- The share of its time the ball takes to grow; the rest, it fades.
+local BALL_GROWS = 0.22
+
 type Star = {
 	read tail: Ribbons.Stack,
 	read halo: BillboardGui,
 	read rays: { ImageLabel },
 	read specks: ParticleEmitter,
+	-- The ring that closes on where it will fall, and the ball it ends in.
+	read ring: CylinderHandleAdornment,
+	read ball: Part,
 }
 
 local FallingStar = {}
@@ -43,6 +51,16 @@ local star: Star? = nil
 local flying: number? = nil
 local goal = Vector3.zero
 local elapsed = 0
+-- How long the ball of light has left.
+local ballLeft = 0
+
+local function buildBall(folder: Instance): Part
+	local ball = Ribbons.spot("StarBall")
+	ball.Shape = Enum.PartType.Ball
+	ball.Color = BALL_COLOR
+	ball.Parent = folder
+	return ball
+end
 
 local function build(folder: Instance): Star
 	local tail = Ribbons.build(NAME, LOOK.Tail, "tail")
@@ -71,7 +89,23 @@ local function build(folder: Instance): Star
 	local specks = Specks.build(LOOK.Specks)
 	specks.Parent = spot
 	spot.Parent = folder
-	return { tail = tail, halo = halo, rays = rays, specks = specks }
+	local mark = Ribbons.spot("StarMark")
+	local ring = Instance.new("CylinderHandleAdornment")
+	ring.Name = "Ring"
+	ring.Color3 = RING_COLOR
+	ring.Height = 0.3
+	ring.Visible = false
+	ring.Adornee = mark
+	ring.Parent = mark
+	mark.Parent = folder
+	return {
+		tail = tail,
+		halo = halo,
+		rays = rays,
+		specks = specks,
+		ring = ring,
+		ball = buildBall(folder),
+	}
 end
 
 local function hide()
@@ -81,6 +115,7 @@ local function hide()
 		Ribbons.hide(made.tail)
 		made.halo.Enabled = false
 		made.specks.Enabled = false
+		made.ring.Visible = false
 	end
 end
 
@@ -102,6 +137,32 @@ local function draw(made: Star, share: number, camera: Vector3?)
 		image.Rotation = elapsed * SPIN * RAYS[index].Turn
 	end
 	made.specks.Enabled = detail == "High"
+	local left = (1 - share) * FLIGHT / LOOK.GatherSeconds
+	made.ring.Visible = left < 1
+	if left < 1 then
+		local radius = 2 + LOOK.GatherStuds * (1 - (1 - left) ^ 2)
+		made.ring.Radius, made.ring.InnerRadius = radius, radius * 0.84
+		made.ring.Transparency = 0.1 + 0.8 * left
+		local spot = made.ring.Adornee :: BasePart
+		spot.CFrame = CFrame.new(goal + Vector3.yAxis * 0.4) * CFrame.Angles(math.pi / 2, 0, 0)
+	end
+end
+
+-- Draws the ball of light it ends in: at its size almost at once, and then it fades.
+local function drawBall(made: Star, seconds: number)
+	ballLeft -= seconds
+	local ball = made.ball
+	if ballLeft <= 0 then
+		ball.Transparency = 1
+		return
+	end
+	local done = 1 - ballLeft / LOOK.BallSeconds
+	local grown = 1 - (1 - math.min(done / BALL_GROWS, 1)) ^ 3
+	local gone = math.max(done - BALL_GROWS, 0) / (1 - BALL_GROWS)
+	ball.Material = if detail == "Low" then Enum.Material.SmoothPlastic else Enum.Material.Neon
+	ball.Size = Vector3.one * (2 + (LOOK.BallStuds - 2) * grown)
+	ball.Transparency = 0.1 + 0.9 * gone
+	ball.CFrame = CFrame.new(goal + Vector3.yAxis * 2)
 end
 
 -- Says where the star goes in the world and who knows of it.
@@ -117,6 +178,9 @@ end
 
 -- Moves the star on by `seconds`.
 function FallingStar.step(seconds: number, camera: Vector3?)
+	if star and ballLeft > 0 then
+		drawBall(star, seconds)
+	end
 	local at, folder, serverTime = flying, parent, ctx and ctx.deps.serverTime
 	if at == nil or folder == nil or serverTime == nil then
 		return
@@ -129,6 +193,7 @@ function FallingStar.step(seconds: number, camera: Vector3?)
 	end
 	local share = 1 - (at - serverTime()) / FLIGHT
 	if share >= 1 or view == nil then
+		ballLeft = if share >= 1 then LOOK.BallSeconds else 0
 		hide()
 	elseif share > 0 then
 		local made = star or build(folder)
