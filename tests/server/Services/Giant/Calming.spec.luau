@@ -38,7 +38,9 @@ describe("Giant while they calm it", function()
 		local seen = GiantSteps.view(h, session)
 		expect(seen.calming).toBe(true)
 		expect(seen.bar.rate).toBe(1)
-		expect(math.abs(seen.helped - 4) < 0.7).toBe(true)
+		-- The client is told at once that they calm it, and counts on from there.
+		local helped = seen.helped + h.clock:now() - seen.bar.at
+		expect(math.abs(helped - 4) < 0.7).toBe(true)
 
 		GiantSteps.put(h, session, GiantSteps.light("Bull", 1) + Vector3.new(0, 0, 3))
 		ServerHarness.run(h, 1)

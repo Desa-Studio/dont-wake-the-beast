@@ -113,6 +113,19 @@ function GiantRules.canCalm(name: string, position: Vector3): boolean
 	return false
 end
 
+-- Returns the light of the giant `name` that is nearest to `position`.
+function GiantRules.nearestSpot(name: string, position: Vector3): Vector2
+	local here = Vector2.new(position.X, position.Z)
+	local nearest, best = Vector2.zero, math.huge
+	for _, spot in Giant.Places[name].Spots do
+		local distance = (spot - here).Magnitude
+		if distance < best then
+			nearest, best = spot, distance
+		end
+	end
+	return nearest
+end
+
 -- How far the lights of `place` are from the edge of the plaza.
 local function walkTo(place: Giant.Place): number
 	return math.max(0, -place.Spots[1].Y - World.PlazaDepth)
@@ -152,6 +165,30 @@ end
 -- Returns the calm that `bar` has at `now`, of the `goal` it needs.
 function GiantRules.calmAt(bar: GiantTypes.Bar, goal: number, now: number): number
 	return math.clamp(bar.value + bar.rate * math.max(0, now - bar.at), 0, goal)
+end
+
+-- Returns what the giant of `view` does at `now`.
+function GiantRules.stageOf(view: GiantTypes.GiantView, now: number): GiantTypes.Stage
+	if view.ending then
+		return "Ending"
+	end
+	return if now < view.wakesAt then "Stirring" else "Waking"
+end
+
+-- Returns how open the eye of the giant of `view` is at `now`, from 0 to 1: it opens all along its time,
+-- and the calm it has closes it.
+function GiantRules.eyeOpen(view: GiantTypes.GiantView, now: number): number
+	local endedAt = view.endedAt or math.huge
+	local at = math.min(now, endedAt, view.endsAt)
+	local woken = math.clamp((at - view.wakesAt) / (view.endsAt - view.wakesAt), 0, 1)
+	local calm = GiantRules.calmAt(view.bar, view.goal, at) / view.goal
+	local open = math.sqrt(woken) * (1 - calm)
+	if view.ending == nil then
+		return open
+	end
+	-- Asleep again, it shuts; the sneeze shuts it too, at once.
+	local shutting = if view.ending == "Calmed" then Giant.ShutSeconds else Giant.SneezeSeconds
+	return open * math.clamp(1 - (now - endedAt) / shutting, 0, 1)
 end
 
 -- Whether a player who helped for `seconds` is paid.

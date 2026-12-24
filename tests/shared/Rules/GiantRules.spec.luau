@@ -133,6 +133,14 @@ describe("GiantRules.canCalm", function()
 	end)
 end)
 
+describe("GiantRules.nearestSpot", function()
+	it("is the light with the fewest studs to the player", function()
+		local spots = Config.Places.Bull.Spots
+		expect(GiantRules.nearestSpot("Bull", Vector3.new(0, 3, 0))).toBe(spots[1])
+		expect(GiantRules.nearestSpot("Bull", Vector3.new(-60, 3, -400))).toBe(spots[6])
+	end)
+end)
+
 describe("the lights of each giant", function()
 	it("are six, inside the map and in its stage, and none touches another", function()
 		for _, name in Config.Order do
@@ -189,6 +197,49 @@ describe("GiantRules.calmAt", function()
 		local bar = { value = 4, at = 100, rate = 3 }
 		expect(GiantRules.calmAt(bar, 25, 1000)).toBe(25)
 		expect(GiantRules.calmAt(bar, 25, 90)).toBe(4)
+	end)
+end)
+
+describe("the eye of the giant", function()
+	-- One that wakes up at 1,000 with `value` seconds of calm out of 25 and nobody on it.
+	local function viewWith(value: number, ending: ("Calmed" | "Sneezed")?, endedAt: number?)
+		return {
+			name = "Bull",
+			stirsAt = 985,
+			wakesAt = 1000,
+			endsAt = 1060,
+			goal = 25,
+			bar = { value = value, at = 1000, rate = 0 },
+			calming = false,
+			helped = 0,
+			ending = ending,
+			endedAt = endedAt,
+		}
+	end
+
+	it("is shut while it stirs and wide open when its time is up", function()
+		expect(GiantRules.eyeOpen(viewWith(0), 990)).toBe(0)
+		expect(GiantRules.eyeOpen(viewWith(0), 1000)).toBe(0)
+		expect(GiantRules.eyeOpen(viewWith(0), 1060)).toBe(1)
+	end)
+
+	it("closes as it gets calm", function()
+		local wild = GiantRules.eyeOpen(viewWith(0), 1030)
+		local half = GiantRules.eyeOpen(viewWith(12.5), 1030)
+		expect(half).toBeCloseTo(wild / 2)
+		expect(GiantRules.eyeOpen(viewWith(25), 1030)).toBe(0)
+	end)
+
+	it("is shut soon after either ending", function()
+		expect(GiantRules.eyeOpen(viewWith(5, "Sneezed", 1060), 1060) > 0.7).toBe(true)
+		expect(GiantRules.eyeOpen(viewWith(5, "Sneezed", 1060), 1063)).toBe(0)
+		expect(GiantRules.eyeOpen(viewWith(20, "Calmed", 1040), 1043)).toBe(0)
+	end)
+
+	it("says what it does at each instant", function()
+		expect(GiantRules.stageOf(viewWith(0), 999)).toBe("Stirring")
+		expect(GiantRules.stageOf(viewWith(0), 1000)).toBe("Waking")
+		expect(GiantRules.stageOf(viewWith(25, "Calmed", 1040), 1041)).toBe("Ending")
 	end)
 end)
 

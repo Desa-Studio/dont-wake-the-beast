@@ -19,6 +19,9 @@ export type GiantConfig = {
 	read StirSeconds: number,
 	read WakeSeconds: number,
 	read EndSeconds: number,
+	-- How long its eye takes to shut once it is calm, and how long its nose itches before it sneezes.
+	read ShutSeconds: number,
+	read SneezeSeconds: number,
 	-- The seconds of calm that put it back to sleep: those of one player and those each other one adds.
 	read GoalSeconds: number,
 	read GoalPerPlayer: number,
@@ -84,6 +87,8 @@ local Giant: GiantConfig = table.freeze({
 	StirSeconds = 15,
 	WakeSeconds = 60,
 	EndSeconds = 15,
+	ShutSeconds = 2,
+	SneezeSeconds = 1.2,
 	GoalSeconds = 25,
 	GoalPerPlayer = 10,
 	SpotRadius = 7,

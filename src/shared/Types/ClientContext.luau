@@ -10,6 +10,7 @@ local CollectionTypes = require(script.Parent.Collection)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local GiantTypes = require(script.Parent.Giant)
 local GoalTypes = require(script.Parent.Goal)
 local InputTypes = require(script.Parent.Input)
 local MapPiece = require(script.Parent.MapPiece)
@@ -276,6 +277,9 @@ export type GoalControlsController = ClientModule & GoalTypes.GoalControlsApi
 -- What time of the night it is (spec 007, J1): its functions are in Types/Night.
 export type NightControlsController = ClientModule & NightTypes.NightControlsApi
 
+-- The giant that wakes up (spec 007, G1): its functions are in Types/Giant.
+export type GiantControlsController = ClientModule & GiantTypes.GiantControlsApi
+
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
 -- moment out by itself.
 export type MomentsController = ClientModule & MomentsTypes.MomentsApi
@@ -359,6 +363,7 @@ export type ClientContext = {
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
 	read NightControls: NightControlsController,
+	read GiantControls: GiantControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read TreadmillView: TreadmillViewController,

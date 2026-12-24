@@ -5,6 +5,7 @@
 local CartTheme = require(script.Parent.CartTheme)
 local Palette = require(script.Parent.Palette)
 local ThemeCollection = require(script.Parent.ThemeCollection)
+local ThemeGiant = require(script.Parent.ThemeGiant)
 local ThemeGuide = require(script.Parent.ThemeGuide)
 local ThemeHud = require(script.Parent.ThemeHud)
 local ThemeMore = require(script.Parent.ThemeMore)
@@ -339,4 +340,5 @@ return frozen({
 	Settings = ThemeSettings,
 	Stands = ThemeStands,
 	Night = ThemeNight,
+	Giant = ThemeGiant,
 })

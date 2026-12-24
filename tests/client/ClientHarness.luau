@@ -1,8 +1,7 @@
 --!strict
 -- ClientHarness: boots the client's controllers against doubles, the way Main boots them in the
 -- game, for the specs of what sits on top of them. The server is a table of scripted answers,
--- time is a FakeClock and frames are fired by hand. The spec calls `jest.resetModules()` before
--- `new` and `destroy` after each test.
+-- time is a FakeClock and frames are fired by hand. The spec calls `jest.resetModules()` before `new`.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
@@ -301,6 +300,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.SettingsControls),
 		require(Client.Controllers.GoalControls),
 		require(Client.Controllers.NightControls),
+		require(Client.Controllers.GiantControls),
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.TreadmillView),

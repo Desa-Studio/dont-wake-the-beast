@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Steps = require(script.Parent.Steps)
 
 type Harness = ClientHarness.Harness
@@ -133,6 +134,36 @@ local MOMENTS: { Steps.State } = {
 			-- The longest of Copy.
 			Toast.show("Still no room. Sell the new beast instead.", "bad")
 		end,
+	},
+	{
+		-- Everybody is at it, beside the giant.
+		name = "Hud.GiantOfEight",
+		shows = { "GiantBar", "Eye", "CalmButton", "NightClock" },
+		hides = { "GoalLine", "GiantLine" },
+		seed = at(GiantSteps.light(), {
+			plot = 1,
+			goals = 3,
+			coins = 5200,
+			speed = 640,
+			giant = GiantSteps.view({
+				goal = 95,
+				bar = { value = 40, at = 1000, rate = 8 },
+				calming = true,
+				helped = 2,
+			}),
+		}),
+	},
+	{
+		name = "Hud.GiantFar",
+		shows = { "GiantBar", "Arrow" },
+		hides = { "CalmButton" },
+		seed = at(Steps.home, { plot = 1, giant = GiantSteps.view({ name = "Salamander" }) }),
+	},
+	{
+		name = "Hud.GiantCarrying",
+		shows = { "GiantLine", "SleepBar", "CageRow", "CalmButton" },
+		hides = { "GiantBar" },
+		seed = at(GiantSteps.light(), Steps.trip(6, { giant = GiantSteps.view() })),
 	},
 	{
 		name = "Hud.IndexNew",

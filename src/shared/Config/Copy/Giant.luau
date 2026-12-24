@@ -1,0 +1,35 @@
+--!strict
+-- Giant: what the game says about the giant that wakes up every half hour (spec 007, G1): on its bar, at
+-- the top center of the HUD, and on the Calm button.
+
+-- What each giant is called: short, so that the longest line fits on a phone.
+local Names: { [string]: string } = {
+	Tortoise = "Turtle",
+	Bull = "Bull",
+	Crocodile = "Croc",
+	Dragon = "Dragon",
+	PolarBear = "Bear",
+	Salamander = "Lizard",
+}
+table.freeze(Names)
+
+return table.freeze({
+	Names = Names,
+	Stirring = "The %s is stirring!",
+	Calm = "Calm the %s!",
+	-- Under those: how far it is, how many calm it, and that the player helped enough to be paid.
+	Far = "%d studs away",
+	Near = "Press Calm!",
+	Helping = "%d calming it",
+	Ready = "Reward ready!",
+	-- Its two endings.
+	Asleep = "Good night, %s!",
+	Paid = "+%s coins",
+	Deep = "Beasts sleep tight!",
+	Itch = "Ah... aah...",
+	Sneeze = "ACHOO!",
+	Harmless = "Hee hee! No harm done!",
+	-- On the Calm button.
+	Button = "Calm it!",
+	Holding = "Shhh...",
+})

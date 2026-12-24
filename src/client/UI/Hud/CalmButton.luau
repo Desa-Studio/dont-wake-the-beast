@@ -7,13 +7,15 @@
 -- escape window it is off: the server takes no Calm then, and a press would spend the seconds the
 -- player has to save the beast. It sits over the Sprint button, clear of Roblox's jump button on
 -- touch; on a phone it folds to a tile up and left of Sprint, beside Capture. It shows while there is a
--- beast to calm, of the player or of who they may help.
+-- beast to calm, of the player or of who they may help. By a giant that wakes up it calms the giant, for
+-- no charge (spec 007, G1), and its bar fills up to the seconds that are paid.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local GiantConfig = require(ReplicatedStorage.Shared.Config.Giant)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -117,11 +119,30 @@ local function isAwake(cargo: { TripTypes.TripBeast }, now: number): boolean
 	return lowest ~= nil and SleepRules.stateOf(SleepRules.meterAt(cargo[lowest], now)) == "Awake"
 end
 
+-- Shows on the button that it calms the giant, if it does; returns whether.
+local function offerGiant(view: View, ctx: ClientContext): boolean
+	local giant = ctx.GiantControls
+	local isCalming = giant.calming()
+	if not isCalming and not giant.offers() then
+		return false
+	end
+	view.button.setText(if isCalming then Copy.Giant.Holding else Copy.Giant.Button)
+	view.button.setTheme(CALM_THEME)
+	view.button.setDisabled(false)
+	view.root.Visible = true
+	-- It asks for a press, and keeps still under who holds on.
+	Pulse.toggle(view, view.scale, not isCalming)
+	return true
+end
+
 -- Writes what the button offers after the trip state: Calm for the own cargo, Help for the
 -- nearest carrier with empty arms, and off with no charges or nothing to calm. A Calm in progress
 -- keeps it on, since pressing it then cancels, but without inviting. An awake beast turns it red.
 -- With the escape window open it offers nothing.
 local function refresh(view: View, ctx: ClientContext)
+	if offerGiant(view, ctx) then
+		return
+	end
 	local trip, button = ctx.TripControls, view.button
 	local serverTime = ctx.deps.serverTime
 	local charges, cargo = trip.calmCharges(), trip.cargo()
@@ -148,7 +169,11 @@ end
 local function showCalm(bar: ProgressBar.Handle, ctx: ClientContext)
 	local calm = ctx.TripControls.calm()
 	local serverTime = ctx.deps.serverTime
-	bar.instance.Visible = calm ~= nil
+	local isOnGiant = calm == nil and ctx.GiantControls.calming()
+	bar.instance.Visible = calm ~= nil or isOnGiant
+	if isOnGiant then
+		bar.setValue(ctx.GiantControls.helped() / GiantConfig.HelpSeconds)
+	end
 	if calm and serverTime then
 		local started = calm.endsAt - TripConfig.CalmSeconds
 		bar.setValue((serverTime() - started) / TripConfig.CalmSeconds)
@@ -166,7 +191,7 @@ local function follow(view: View, ctx: ClientContext, trove: Packages.Trove)
 	trove:Connect(frame, function(seconds: number)
 		debug.profilebegin(NAME)
 		sinceCheck += seconds
-		if ctx.TripControls.calm() then
+		if ctx.TripControls.calm() or ctx.GiantControls.calming() then
 			showCalm(view.bar, ctx)
 		end
 		if sinceCheck >= BeastLook.ViewCheckSeconds then
@@ -199,6 +224,10 @@ function CalmButton.build(parent: Instance, ctx: ClientContext): ClientContext.S
 	trove:Connect(trip.HelpTargetChanged, update)
 	trove:Connect(trip.CalmChanged, update)
 	trove:Connect(ctx.ShopControls.EscapeChanged, update)
+	trove:Connect(ctx.GiantControls.Changed, update)
+	trove:Connect(ctx.GiantControls.Refused, function(code: string)
+		Toast.show(Refusal.text("Giant", code), "bad")
+	end)
 	trove:Connect(trip.CalmRefused, function(code: string)
 		Toast.show(Refusal.text("Calm", code), "bad")
 	end)
