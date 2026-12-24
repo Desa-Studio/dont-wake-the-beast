@@ -85,6 +85,10 @@ local function covers(one: Piece, other: Piece): boolean
 		and Device.shared(one.seen, other.seen) ~= nil
 end
 
+-- What leaves on its own before anything comes over it: the name of a biome is said at its entrance, far from
+-- the barrier at its end.
+local PASSING = "ZoneName"
+
 -- The screen of the HUD that `piece` belongs to.
 local function screenOf(piece: Piece): string?
 	return string.match(piece.name, "^/([^/ ]+)")
@@ -98,6 +102,7 @@ local function hides(button: Piece, piece: Piece): boolean
 		and button.group == "Hud"
 		and piece.group == "Hud"
 		and screenOf(button) ~= screenOf(piece)
+		and screenOf(piece) ~= PASSING
 		and button.seen ~= nil
 		and Device.shared(button.seen, piece.ink) ~= nil
 end
