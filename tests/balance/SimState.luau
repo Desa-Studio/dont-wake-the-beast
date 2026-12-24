@@ -8,7 +8,9 @@ local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 
 type Point = WorldLayout.Point
@@ -24,7 +26,9 @@ export type EventKind =
 	| "bought"
 	| "biome"
 	| "reward"
+	| "find"
 	| "goal"
+	| "giant"
 	| "trained"
 	| "rebirth"
 export type Event = {
@@ -36,8 +40,9 @@ export type Event = {
 -- What the simulated game has: its biomes, in order, whether the rebirths give carts, whether a
 -- full pen sells its worst beast for a better one (decision D66), whether beasts have a size (D96),
 -- whether the player goes for the species its collection misses, whether a biome completed pays its
--- reward (D95), whether the goals after the tutorial pay theirs (spec 006) and whether it has the nights
--- of every five minutes: a Golden Moon and the stray of the farthest biome (spec 007, J1).
+-- reward (D95), whether each new species and mutation pays its own (spec 007), whether the goals after the
+-- tutorial pay theirs (spec 006) and whether it has the nights of every five minutes: a Golden Moon and the
+-- stray of the farthest biome (spec 007, J1).
 export type World = {
 	read biomes: { string },
 	read carts: boolean,
@@ -45,8 +50,20 @@ export type World = {
 	read sizes: boolean,
 	read collects: boolean,
 	read rewards: boolean,
+	read finds: boolean,
 	read goals: boolean,
 	read nights: boolean,
+	-- Whether every trip arrives just in time and is paid for it, and whether one of every `losesEvery`
+	-- trips loses its beast half way home, with the Speed that comforts it or without (spec 007, J2).
+	read close: boolean?,
+	read losesEvery: number?,
+	read comforts: boolean?,
+	-- Whether a star falls every other night and the player gets its beast every time, of the species it
+	-- hunts (spec 007, J4): the most it can give. None when nil.
+	read stars: boolean?,
+	-- When the first giant wakes up, for a player who calms every one of them alone (spec 007, G1); none
+	-- when nil.
+	read giants: number?,
 }
 
 export type State = {
@@ -67,6 +84,8 @@ export type State = {
 	-- When the first beast of each species and of each biome was delivered.
 	speciesAt: { [string]: number },
 	firstHuntAt: { [string]: number },
+	-- What was noted in the collection.
+	formsHad: CollectionTypes.Obtained,
 	-- How many goals were collected.
 	goalsDone: number,
 	-- The number of the night whose stray the player took last; 0 before the first one.
@@ -78,6 +97,12 @@ export type State = {
 	-- seed are the same with sizes and without them (decision D96).
 	read rng: Random,
 	read sizeRng: Random,
+	-- What each star makes, and when the next one falls.
+	read starRng: Random,
+	starAt: number,
+	-- When the next giant wakes up, and how many did.
+	giantAt: number,
+	giantTurn: number,
 	read plot: WorldLayout.Plot,
 	read seconds: number,
 	-- What the clock of the nights says when the player enters.
@@ -89,6 +114,8 @@ local SIZE_BIOME = "Meadow"
 -- How far apart the players of two seeds enter the game, on the clock of the nights: some days and a part of
 -- a night.
 local NIGHTS_APART = 86400 * 3 + 137
+-- Sets the generator of the stars apart from the others of its seed.
+local STAR_SALT = 7919
 -- The passes of the player: none.
 local BONUS = 1
 -- The Speed of a player who never trained: that of a new player (R001-T052).
@@ -117,6 +144,7 @@ function SimState.new(options: Options, world: World): State
 		world = world,
 		slots = 0,
 		speciesAt = {},
+		formsHad = {},
 		firstHuntAt = {},
 		goalsDone = 0,
 		strayNight = 0,
@@ -124,6 +152,10 @@ function SimState.new(options: Options, world: World): State
 		events = {},
 		rng = Random.new(options.seed),
 		sizeRng = SpawnRules.rngFor(options.seed, SIZE_BIOME, "sizes"),
+		starRng = Random.new(options.seed + STAR_SALT),
+		starAt = StarRules.nextFall(0),
+		giantAt = world.giants or math.huge,
+		giantTurn = 0,
 		plot = plot,
 		seconds = options.seconds,
 		nightsFrom = options.seed * NIGHTS_APART,

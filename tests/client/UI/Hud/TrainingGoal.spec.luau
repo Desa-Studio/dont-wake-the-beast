@@ -1,0 +1,182 @@
+--!strict
+-- Tests for TrainingGoal (J3-T1 of spec 007): what the player trains for, over the Stop button: the next
+-- beast that turns Easy, how much Speed is left and, once there, the way to it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
+local HaulRules = require(ReplicatedStorage.Shared.Rules.HaulRules)
+local TrainRules = require(ReplicatedStorage.Shared.Rules.TrainRules)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local PLOT = 4
+local RATE = 5
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+local root: Frame
+local watch: Probe.Watch
+
+beforeEach(function()
+	jest.resetModules()
+	watch = Probe.watch()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	screen = require(UI.Hud.TrainingGoal).build(stage, ctx)
+	root = screen.instance :: Frame
+	ShopSteps.pushRaw(harness, { plot = PLOT, biomes = { "Meadow" } })
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- The Speed that has `species` Easy for a player without upgrades.
+local function needOf(species: string): number
+	local haul: HaulRules.Haul = {
+		home = WorldLayout.plot(PLOT).delivery.center,
+		speed = 0,
+		inCart = false,
+		riders = {},
+		calms = 0,
+		cage = 0,
+		softGrip = 0,
+		suspension = 0,
+	}
+	return assert(TrainRules.needFor(haul, species), "expected a Speed")
+end
+
+local SNOREHORN = needOf("meadow_rare")
+
+-- Has the player train with `speed`, which the server has just credited.
+local function train(speed: number)
+	local training = { speed = speed, at = harness.clock:now(), rate = RATE, boostedUntil = 0 }
+	ShopSteps.pushRaw(harness, { speed = speed, training = training })
+end
+
+local function stopTraining()
+	ShopSteps.pushRaw(harness, {}, { "training" })
+end
+
+-- How much of the bar is full.
+local function filled(): number
+	local fill = root:FindFirstChild("Fill", true)
+	assert(fill and fill:IsA("Frame"), "expected the fill of the bar")
+	return fill.Size.X.Scale
+end
+
+-- Whether the button that leads to the beast shows.
+local function offers(): boolean
+	return Probe.shows(root, "Go get it!")
+end
+
+describe("TrainingGoal", function()
+	it("shows only while the player trains", function()
+		expect(root.Visible).toBe(false)
+		train(0)
+		expect(root.Visible).toBe(true)
+		stopTraining()
+		expect(root.Visible).toBe(false)
+	end)
+
+	it("names the next beast that turns Easy, with half a bar half the way there", function()
+		local half = math.floor(SNOREHORN / 2)
+		train(half)
+		expect(Probe.shows(root, "Snorehorn")).toBe(true)
+		expect(Probe.shows(root, "Easy")).toBe(true)
+		expect(Probe.shows(root, `{SNOREHORN - half} to go`)).toBe(true)
+		expect(filled()).toBeCloseTo(half / SNOREHORN, 3)
+		expect(offers()).toBe(false)
+	end)
+
+	it("counts on between two credits of the server", function()
+		train(0)
+		ClientHarness.advance(harness, 4)
+		expect(Probe.shows(root, `{SNOREHORN - 4 * RATE} to go`)).toBe(true)
+	end)
+
+	it("leaves the tutorial and the windows alone", function()
+		ShopSteps.pushRaw(harness, { tutorial = { step = 4, goal = "train" } })
+		train(0)
+		expect(root.Visible).toBe(false)
+		ShopSteps.pushRaw(harness, {}, { "tutorial" })
+		expect(root.Visible).toBe(true)
+
+		ctx.PanelControls.open("Shop")
+		expect(root.Visible).toBe(false)
+		ctx.PanelControls.close()
+		expect(root.Visible).toBe(true)
+	end)
+
+	it("is the next rebirth when that is nearer", function()
+		train(needOf("meadow_epic"))
+		expect(Probe.shows(root, "Next rebirth")).toBe(true)
+		expect(Probe.shows(root, "Easy")).toBe(false)
+		local left = Rebirth.Steps[1].Speed - needOf("meadow_epic")
+		expect(Probe.shows(root, `{left} to go`)).toBe(true)
+	end)
+end)
+
+describe("TrainingGoal once there", function()
+	it("offers the beast only with the Speed the server credited", function()
+		train(SNOREHORN - 1)
+		ClientHarness.advance(harness, 1)
+		-- By the clock it is there; the mark over the beast still says Risky.
+		expect(offers()).toBe(false)
+		expect(Probe.shows(root, "1 to go")).toBe(true)
+
+		train(SNOREHORN)
+		expect(offers()).toBe(true)
+		expect(Probe.shows(root, "Snorehorn")).toBe(false)
+	end)
+
+	it("goes on with the next beast for who stays", function()
+		train(0)
+		train(SNOREHORN)
+		ClientHarness.advance(harness, require(UI.Theme).Hud.Training.OfferSeconds + 0.1)
+		train(SNOREHORN + 50)
+		expect(offers()).toBe(false)
+		expect(Probe.shows(root, "Thundernap")).toBe(true)
+	end)
+
+	it("takes the player off the treadmill and then leads them to that beast", function()
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		train(0)
+		train(SNOREHORN)
+		Probe.handlers(watch, root, "GetItButton").activate(nil)
+		expect(ClientHarness.sentNames(harness)).toEqual({ "TreadmillDismount" })
+		expect(leadTo).never.toHaveBeenCalled()
+
+		stopTraining()
+		expect(leadTo).toHaveBeenCalledWith("Beast", { species = "meadow_rare" })
+	end)
+
+	it("leads nobody who got off by themselves", function()
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		train(0)
+		train(SNOREHORN)
+		stopTraining()
+		expect(leadTo).never.toHaveBeenCalled()
+		train(SNOREHORN)
+		expect(offers()).toBe(false)
+	end)
+end)

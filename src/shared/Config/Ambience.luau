@@ -27,7 +27,8 @@ export type Ambience = {
 	read Sky: Skybox,
 	-- How many stars it has: none when absent.
 	read Stars: number?,
-	-- Whether, laid over another light, it leaves its sun and its sky where they are.
+	-- Whether it leaves the hour, the sky and the stars of the light it is laid over: they jump halfway, and
+	-- at a gate the light under it is already another.
 	read KeepsSky: boolean?,
 }
 

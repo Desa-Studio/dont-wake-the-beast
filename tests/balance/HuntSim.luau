@@ -21,6 +21,8 @@ local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
+local TripEndRules = require(ReplicatedStorage.Shared.Rules.TripEndRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -252,6 +254,18 @@ local function nameOf(entry: Economy.PenEntry): string
 	return if entry.size then `{name} {entry.size}` else name
 end
 
+-- Notes `entry` and collects at once what a new species or mutation pays.
+local function find(state: State, entry: Economy.PenEntry)
+	local had, isNew = CollectionRules.note(state.formsHad, entry)
+	if not isNew or not state.world.finds then
+		return
+	end
+	state.formsHad = had
+	local form = CollectionRules.formOf(entry)
+	state.coins += CollectionRules.findCoins(entry.species, form)
+	SimState.record(state, "find", `{entry.species} {form}`)
+end
+
 -- Puts `entry`, a beast of `target`, in the pen, which sells its worst one when it was full, and
 -- notes it in the collection.
 local function deliver(state: State, target: Target, entry: Economy.PenEntry)
@@ -265,7 +279,17 @@ local function deliver(state: State, target: Target, entry: Economy.PenEntry)
 	local biome = target.stray or species.biome
 	state.firstHuntAt[biome] = state.firstHuntAt[biome] or state.now
 	SimState.record(state, "delivered", nameOf(entry))
+	find(state, entry)
 	claim(state, species.biome)
+end
+
+-- The mutation of the star that fell since the last trip, or nil without one.
+local function starMade(state: State): Beast.Mutation?
+	if not state.world.stars or state.now < state.starAt then
+		return nil
+	end
+	state.starAt = StarRules.nextFall(state.now)
+	return StarRules.mutationFor(state.starRng:NextNumber())
 end
 
 -- Walks to the target of `trip`, captures its beasts one after the other, each with the mutation it
@@ -292,13 +316,15 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 	if state.now > state.seconds then
 		return false
 	end
+	if state.world.close then
+		state.coins += TripEndRules.closeCoins({ species = species.id, size = trip.sizes[1] })
+	end
 	local factor = if state.world.nights
 		then NightRules.mutationFactor(SimState.nightClock(state))
 		else 1
 	for index = 1, trip.count do
-		local mutation = if trip.target.stray
-			then nil
-			else SpawnRules.rollMutation(state.rng, factor)
+		local rolled = if trip.target.stray then nil else SpawnRules.rollMutation(state.rng, factor)
+		local mutation = starMade(state) or rolled
 		deliver(
 			state,
 			trip.target,
@@ -306,6 +332,16 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 		)
 	end
 	return true
+end
+
+-- Goes to the target of `trip`, takes a beast and loses it half way home.
+function HuntSim.lose(state: State, trip: Trip)
+	local from, home = trip.target.point, state.plot.delivery.center
+	SimState.walkTo(state, from)
+	state.now += Trip.CaptureHoldSeconds
+	local load = loadOf(state, trip.target.species, 1, {})
+	local pace = MovementRules.walkSpeed(state.speed) * MovementRules.loadFactor(state.speed, load)
+	SimState.walkAt(state, { x = (from.x + home.x) / 2, z = (from.z + home.z) / 2 }, pace)
 end
 
 return HuntSim

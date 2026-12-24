@@ -1,9 +1,9 @@
 --!strict
 -- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza
 -- (DevTools/Stage): prompts that add a beast to the tester's pen, coins to it, Speed, a rebirth,
--- every biome, a Legendary, the four species of a biome and the next night, one that chooses what the
--- next trial purchase does, and a board with what each loaded profile holds. It exists only where Main hands
--- it `deps.devTools` (Rules/DevToolsRules).
+-- every biome, a Legendary, the four species of a biome, a mutated beast, a star and the next night,
+-- one that chooses what the next trial purchase does, and a board with what each loaded profile holds.
+-- It exists only where Main hands it `deps.devTools` (Rules/DevToolsRules).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -14,12 +14,15 @@ local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
+local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
+local GiantTrial = require(script.GiantTrial)
 local Stage = require(script.Stage)
 
 type ServerContext = Context.ServerContext
@@ -27,6 +30,8 @@ type Session = Context.Session
 type Result<T> = Result.Result<T>
 
 local SCOPE = "DevTools"
+-- Where along its biome the beast of spawnWonder sleeps.
+local WONDER_BAND = table.freeze({ from = 0.4, to = 0.6 })
 -- The nights nextNight jumps to, in turns.
 local NIGHTS: { NightTypes.Trial } = { "Normal", "Golden", "Long", "Legendary" }
 table.freeze(NIGHTS)
@@ -40,6 +45,8 @@ local ctx: ServerContext
 local connections = Trove.new()
 -- nil where the server has no development shortcuts.
 local stage: Stage.Stage? = nil
+-- How many mutated beasts the shortcut made.
+local wondersMade = 0
 -- Changes what the prompt of the trial purchases says; nil where there are none.
 local setPurchasesText: ((text: string) -> ())? = nil
 -- Changes what the prompt of the nights says, and which one of NIGHTS comes with its next use.
@@ -106,6 +113,8 @@ local function prompts(): { Stage.Prompt }
 			gamepad = c.DeliverPromptGamepadKey,
 			use = DevTools.deliverBiome,
 		},
+		{ text = c.WonderPromptText, keyboard = c.WonderPromptKey, use = DevTools.spawnWonder },
+		{ text = c.StarPromptText, keyboard = c.StarPromptKey, use = DevTools.callStar },
 	}
 end
 
@@ -122,6 +131,18 @@ local function purchasesPrompt(): Stage.Prompt
 		gamepad = Config.PurchasesPromptGamepadKey,
 		use = DevTools.nextPurchase,
 	}
+end
+
+-- The session of `player` when the server has the shortcuts and the player's profile is loaded.
+local function readySession(player: Player): Result<Session>
+	if ctx.deps.devTools == nil then
+		return Result.fail("disabled")
+	end
+	local session = ctx.PlayerSession.get(player)
+	if session == nil or session.state ~= "ready" or session.profile == nil then
+		return Result.fail("not_ready")
+	end
+	return Result.ok(session)
 end
 
 -- Stores dependencies and creates state. Must not yield.
@@ -145,6 +166,7 @@ function DevTools.start()
 		keyboard = Config.NightPromptKey,
 		use = DevTools.nextNight,
 	})
+	built.addPrompt(GiantTrial.prompt(ctx, readySession))
 	if tools.purchases then
 		setPurchasesText = built.addPrompt(purchasesPrompt())
 	end
@@ -155,18 +177,6 @@ function DevTools.start()
 	connections:Add(ctx.Pen.PenChanged:Connect(refresh))
 	refresh()
 	Log.info(SCOPE, "development shortcuts are on in this server")
-end
-
--- The session of `player` when the server has the shortcuts and the player's profile is loaded.
-local function readySession(player: Player): Result<Session>
-	if ctx.deps.devTools == nil then
-		return Result.fail("disabled")
-	end
-	local session = ctx.PlayerSession.get(player)
-	if session == nil or session.state ~= "ready" or session.profile == nil then
-		return Result.fail("not_ready")
-	end
-	return Result.ok(session)
 end
 
 -- Adds TrialCoins to the coins on the pen of `player` (conflict C14), never to the balance: they
@@ -314,6 +324,38 @@ function DevTools.deliverBiome(player: Player): Result<number>
 		end
 	end
 	return Result.ok(#asked)
+end
+
+-- Puts a sleeping beast to the middle of the biome `player` stands in, or of WonderBiome outside every one,
+-- with the next mutation: Golden, Crystal and Shadow in turns. Returns its id.
+function DevTools.spawnWonder(player: Player): Result<string>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local position = ctx.Movement.positionOf(found.value)
+	local here = if position then WorldLayout.biomeAt(position.Z) else nil
+	local biome: string = if here then here else Config.WonderBiome
+	local mutation = Beast.Mutations[wondersMade % #Beast.Mutations + 1]
+	wondersMade += 1
+	local rng = SpawnRules.rngFor(wondersMade, biome, "spawns")
+	local blocked = SpawnRules.blocked(SpawnRules.seedOf(ctx.deps), biome)
+	local point = SpawnRules.drawClear(rng, biome, WONDER_BAND, blocked)
+	local species = BeastRegistry.inBiome(biome)[1].id
+	local beastId = ctx.Beasts.spawn(species, Vector3.new(point.x, 0, point.z), mutation)
+	-- Beasts knows how high a beast lies on the ground.
+	ctx.Beasts.moveTo(beastId, Vector3.new(point.x, 0, point.z))
+	return Result.ok(beastId)
+end
+
+-- Calls a star now through Wonders.callStar; fails with "none" when one is on its way or no beast is
+-- there for it.
+function DevTools.callStar(player: Player): Result<boolean>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	return if ctx.Wonders.callStar() then Result.ok(true) else Result.fail("none")
 end
 
 -- Moves the clock of the night, for the whole server, to a little before the next one of the kind the

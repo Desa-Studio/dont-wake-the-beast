@@ -123,13 +123,15 @@ local function aimer(views: Views): ((drawing: Model) -> (), () -> ())
 	end, aim
 end
 
--- Draws `species` under `parent`, as a shadow, owned by `trove`.
+-- Draws `beast`, a species or one with its mutation, under `parent`, as a shadow, owned by `trove`.
 function CollectionDrawing.new(
 	parent: Instance,
-	species: string,
+	beast: string | { read species: string, read mutation: string? },
 	beastView: ClientContext.BeastViewController,
 	trove: Packages.Trove
 ): Handle
+	local species = if type(beast) == "string" then beast else beast.species
+	local mutation = if type(beast) == "string" then nil else beast.mutation
 	local views = buildViews(parent)
 	local holder, front, back = trove:Add(views.holder), views.front, views.back
 	local aimAt, aim = aimer(views)
@@ -139,7 +141,8 @@ function CollectionDrawing.new(
 			drawing:Destroy()
 		end
 		isCreature = beastView.isCreature(species)
-		local made = beastView.buildDrawing({ name = species, species = species })
+		local made =
+			beastView.buildDrawing({ name = species, species = species, mutation = mutation })
 		made.Parent = front
 		back:ClearAllChildren()
 		made:Clone().Parent = back

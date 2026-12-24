@@ -18,21 +18,27 @@ local ChatRoom = require(script.Parent.Hud.ChatRoom)
 local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local DangerEdge = require(script.Parent.Hud.DangerEdge)
 local DangerOrder = require(script.Parent.Hud.DangerOrder)
+local DeliveryScene = require(script.Parent.Hud.DeliveryScene)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
+local GiantBar = require(script.Parent.Hud.GiantBar)
 local GoalLine = require(script.Parent.Hud.GoalLine)
 local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
 local HudLayout = require(script.Parent.Hud.HudLayout)
 local NightClock = require(script.Parent.Hud.NightClock)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local RebirthMeter = require(script.Parent.Hud.RebirthMeter)
+local RebirthScene = require(script.Parent.Hud.RebirthScene)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
 local SleepBar = require(script.Parent.Hud.SleepBar)
 local SpeedCounter = require(script.Parent.Hud.SpeedCounter)
 local SprintButton = require(script.Parent.Hud.SprintButton)
 local TopToasts = require(script.Parent.Hud.TopToasts)
+local TrainingGoal = require(script.Parent.Hud.TrainingGoal)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local TutorialHint = require(script.Parent.Hud.TutorialHint)
+local TripNews = require(script.Parent.Hud.TripNews)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
+local WonderNotice = require(script.Parent.Hud.WonderNotice)
 local ZoneName = require(script.Parent.Hud.ZoneName)
 local Motion = require(script.Parent.Motion)
 local BiomesPanel = require(script.Parent.Panels.BiomesPanel)
@@ -47,6 +53,7 @@ local UpgradesPanel = require(script.Parent.Panels.UpgradesPanel)
 local KeyHint = require(script.Parent.Primitives.KeyHint)
 local Window = require(script.Parent.Primitives.Window)
 local Theme = require(script.Parent.Theme)
+local DeliveryTag = require(script.Parent.World.DeliveryTag)
 local PlotLabels = require(script.Parent.World.PlotLabels)
 local WeightIndicator = require(script.Parent.World.WeightIndicator)
 
@@ -83,6 +90,14 @@ local function buildScene(parent: Instance, ctx: ClientContext): ClientContext.S
 	return LegendaryScene.build(parent, hud or parent, ctx)
 end
 
+local function buildPremiere(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	return DeliveryScene.build(parent, hud or parent, ctx)
+end
+
+local function buildReborn(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	return RebirthScene.build(parent, hud or parent, ctx)
+end
+
 -- The only place where a screen is registered, in the order in which a layer mounts them.
 local screens: { Screen } = {
 	{ name = "CaptureButton", layer = "hud", build = CaptureButton.build },
@@ -96,21 +111,29 @@ local screens: { Screen } = {
 	{ name = "WelcomeBack", layer = "hud", build = WelcomeBack.build },
 	{ name = "SpeedCounter", layer = "hud", build = SpeedCounter.build },
 	{ name = "TreadmillPrompt", layer = "hud", build = TreadmillPrompt.build },
+	{ name = "TrainingGoal", layer = "hud", build = TrainingGoal.build },
 	{ name = "EnergyDrinkButton", layer = "hud", build = EnergyDrinkButton.build },
 	{ name = "CartHud", layer = "hud", build = CartHud.build },
 	{ name = "BarrierHint", layer = "hud", build = BarrierHint.build },
 	{ name = "Announcement", layer = "hud", build = Announcement.build },
 	-- After the banner: a signal calls the last one first, and the banner is silent while the film tells.
 	{ name = "LegendaryScene", layer = "edge", build = buildScene },
+	{ name = "DeliveryTag", layer = "hud", build = DeliveryTag.build },
+	-- After the tag, for the same reason: a premiere is told once.
+	{ name = "DeliveryScene", layer = "edge", build = buildPremiere },
+	{ name = "RebirthScene", layer = "edge", build = buildReborn },
 	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
 	{ name = "DangerEdge", layer = "edge", build = DangerEdge.build },
 	{ name = "DangerOrder", layer = "hud", build = DangerOrder.build },
+	{ name = "WonderNotice", layer = "hud", build = WonderNotice.build },
 	{ name = "ZoneName", layer = "hud", build = ZoneName.build },
 	-- After what goes before it, in the same place.
 	{ name = "TutorialHint", layer = "hud", build = TutorialHint.build },
 	{ name = "GoalLine", layer = "hud", build = GoalLine.build },
 	{ name = "RebirthMeter", layer = "hud", build = RebirthMeter.build },
+	{ name = "TripNews", layer = "hud", build = TripNews.build },
 	{ name = "NightClock", layer = "hud", build = NightClock.build },
+	{ name = "GiantBar", layer = "hud", build = GiantBar.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
 	{ name = "UpgradesPanel", layer = "panel", build = UpgradesPanel.build },

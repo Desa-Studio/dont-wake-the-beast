@@ -29,7 +29,8 @@ local ctx: ClientContext
 local connections = Trove.new()
 local current: PanelName? = nil
 -- The actions of the interface that name no panel.
-local NOT_PANELS: { [ClientContext.InterfaceAction]: boolean } = { Back = true, Menu = true }
+local NOT_PANELS: { [ClientContext.InterfaceAction]: boolean } =
+	{ Back = true, Menu = true, Cart = true, Drink = true }
 table.freeze(NOT_PANELS)
 
 local function setTouchControls(on: boolean)

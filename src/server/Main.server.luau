@@ -42,7 +42,9 @@ local Beasts = require(Services.Beasts)
 local Biomes = require(Services.Biomes)
 local Carts = require(Services.Carts)
 local Collection = require(Services.Collection)
+local Companions = require(Services.Companions)
 local DevTools = require(Services.DevTools)
+local Giant = require(Services.Giant)
 local Hazards = require(Services.Hazards)
 local Legendary = require(Services.Legendary)
 local Movement = require(Services.Movement)
@@ -61,6 +63,7 @@ local Upgrades = require(Services.Upgrades)
 local Vip = require(Services.Vip)
 local Wallet = require(Services.Wallet)
 local WildBeasts = require(Services.WildBeasts)
+local Wonders = require(Services.Wonders)
 local World = require(Services.World)
 
 -- Broken config stops the boot here, naming each problem, before the profile store or any module
@@ -96,8 +99,11 @@ local MODULES: { Lifecycle.Module } = {
 	Vip,
 	Collection,
 	Settings,
+	Companions,
 	WildBeasts,
 	Legendary,
+	Giant,
+	Wonders,
 	Tutorial,
 	Goals,
 	Analytics,
@@ -203,8 +209,11 @@ local expected: Context.ServerContext = {
 	Vip = Vip,
 	Collection = Collection,
 	Settings = Settings,
+	Companions = Companions,
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
+	Giant = Giant,
+	Wonders = Wonders,
 	Tutorial = Tutorial,
 	Goals = Goals,
 	Analytics = Analytics,

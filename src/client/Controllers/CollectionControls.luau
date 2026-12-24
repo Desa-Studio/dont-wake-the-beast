@@ -1,7 +1,8 @@
 --!strict
 -- CollectionControls: what the collection panel reads and asks for: the species and mutations the
--- player delivered and the reward of each biome (decision D95). It reads the state key `collection`,
--- checks its shape, and turns a claim into a request (Infra/Requests). One claim waits at a time.
+-- player delivered, the reward of each biome (decision D95) and the one of each new species and mutation
+-- (spec 007). It reads the state keys `collection` and `collectionDue`, checks their shape, and turns a
+-- claim into a request (Infra/Requests). One claim of a biome waits at a time, and one per species.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -17,7 +18,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 type ClientContext = ClientContext.ClientContext
 
 local SCOPE = "CollectionControls"
-local KEY = "collection"
+local KEY, DUE_KEY = "collection", "collectionDue"
 -- What the player has until the server says otherwise.
 local EMPTY: Collection.CollectionView = table.freeze({
 	obtained = table.freeze({}) :: Collection.Obtained,
@@ -26,6 +27,7 @@ local EMPTY: Collection.CollectionView = table.freeze({
 
 local changed: Packages.Signal<> = Signal.new()
 local claimed: Packages.Signal<string, number> = Signal.new()
+local speciesClaimed: Packages.Signal<string, number> = Signal.new()
 local refused: Packages.Signal<string> = Signal.new()
 
 local CollectionControls = {}
@@ -36,6 +38,8 @@ CollectionControls.name = "CollectionControls"
 CollectionControls.Changed = changed
 -- Fires with the biome and the coins its reward paid, once for each biome.
 CollectionControls.Claimed = claimed
+-- Fires with the species and the coins its reward paid.
+CollectionControls.SpeciesClaimed = speciesClaimed
 -- Fires with the code of the server's refusal of a claim.
 CollectionControls.Refused = refused
 
@@ -48,6 +52,12 @@ local requests: Requests.Requests
 local asked: string? = nil
 -- The biomes whose reward this client heard was paid.
 local paid: { [string]: boolean } = {}
+-- What waits, as the server says it, and the forms this client heard were paid. Each form pays once in a
+-- lifetime: one that was paid never waits again, whatever a state on its way says.
+local owed: Collection.Obtained = EMPTY.obtained
+local settled: Collection.Obtained = {}
+-- What waits and was not heard paid: `owed` without `settled`.
+local due: Collection.Obtained = EMPTY.obtained
 
 -- Reads a table of names and yes or no that crossed the wire, or returns nil when it is not one.
 local function flagsOf(value: unknown): { [string]: boolean }?
@@ -65,6 +75,23 @@ local function flagsOf(value: unknown): { [string]: boolean }?
 	return flags
 end
 
+-- Reads a table of species with their forms that crossed the wire, or returns nil when it is not one.
+local function formsOf(value: unknown): Collection.Obtained?
+	if type(value) ~= "table" then
+		return nil
+	end
+	local obtained: Collection.Obtained = {}
+	-- Reason: the value crossed the wire; each entry is checked before it is kept.
+	for species, noted in value :: { [unknown]: unknown } do
+		local forms = flagsOf(noted)
+		if type(species) ~= "string" or forms == nil then
+			return nil
+		end
+		obtained[species] = forms
+	end
+	return obtained
+end
+
 -- Reads a collection that crossed the wire, or returns nil when it is not one.
 local function viewOf(value: unknown): Collection.CollectionView?
 	if type(value) ~= "table" then
@@ -72,18 +99,9 @@ local function viewOf(value: unknown): Collection.CollectionView?
 	end
 	-- Reason: the value crossed the wire; each field is checked before it is kept.
 	local fields = value :: { [string]: unknown }
-	local rewards = flagsOf(fields.claimed)
-	if rewards == nil or type(fields.obtained) ~= "table" then
+	local rewards, obtained = flagsOf(fields.claimed), formsOf(fields.obtained)
+	if rewards == nil or obtained == nil then
 		return nil
-	end
-	local obtained: Collection.Obtained = {}
-	-- Reason: as above.
-	for species, noted in fields.obtained :: { [unknown]: unknown } do
-		local forms = flagsOf(noted)
-		if type(species) ~= "string" or forms == nil then
-			return nil
-		end
-		obtained[species] = forms
 	end
 	return table.freeze({ obtained = obtained, claimed = rewards })
 end
@@ -98,16 +116,44 @@ local function onCollection(value: unknown)
 	changed:Fire()
 end
 
+-- Works out what waits from what the server says and what was heard paid.
+local function settle()
+	local waiting: Collection.Obtained = {}
+	for species, forms in owed do
+		local left = table.clone(forms)
+		for form in settled[species] or {} do
+			left[form] = nil
+		end
+		if next(left) ~= nil then
+			waiting[species] = left
+		end
+	end
+	due = waiting
+end
+
+local function onDue(value: unknown)
+	local forms = formsOf(value)
+	if value ~= nil and forms == nil then
+		Log.warn(SCOPE, "ignored rewards that are not some")
+		return
+	end
+	owed = forms or EMPTY.obtained
+	settle()
+	changed:Fire()
+end
+
 -- Stores dependencies. Must not yield.
 function CollectionControls.init(context: ClientContext)
 	ctx = context
 	requests = Requests.new(context, changed, refused)
 end
 
--- Follows the state key `collection`, starting from what already arrived.
+-- Follows its state keys, starting from what already arrived.
 function CollectionControls.start()
 	connections:Connect(ctx.ClientState.changed(KEY), onCollection)
+	connections:Connect(ctx.ClientState.changed(DUE_KEY), onDue)
 	onCollection(ctx.ClientState.get(KEY))
+	onDue(ctx.ClientState.get(DUE_KEY))
 end
 
 -- Whether the server already sent the collection.
@@ -158,6 +204,67 @@ function CollectionControls.claim(biome: string)
 		about = biome,
 		onAnswer = function(result: Context.ActionResult, isLate: boolean)
 			onAnswer(biome, result, isLate)
+		end,
+	})
+end
+
+-- The species and mutations whose own reward waits.
+function CollectionControls.due(): Collection.Obtained
+	return due
+end
+
+-- The key of the requests of `species`: never the name of a biome.
+local function requestOf(species: string): string
+	return `species:{species}`
+end
+
+-- Whether a claim of `species` waits for its answer.
+function CollectionControls.isClaiming(species: string): boolean
+	return requests:isWaiting(requestOf(species))
+end
+
+-- What the server answered to a claim of `species` that asked for `forms`.
+local function onSpeciesAnswer(
+	species: string,
+	forms: { [string]: boolean },
+	result: Context.ActionResult,
+	isLate: boolean
+)
+	if not result.ok then
+		if not isLate and due[species] then
+			refused:Fire(result.code)
+		end
+		return
+	end
+	local known = settled[species] or {}
+	settled[species] = known
+	for form in forms do
+		known[form] = true
+	end
+	settle()
+	local coins = result.value
+	speciesClaimed:Fire(species, if type(coins) == "number" then coins else 0)
+	changed:Fire()
+end
+
+-- Asks the server for the reward of `species`, unless nothing waits or it was asked already.
+function CollectionControls.claimSpecies(species: string)
+	local forms = due[species]
+	if forms == nil then
+		return
+	end
+	-- A repeat is about the same forms: a mutation that came later is another request.
+	local names: { string } = {}
+	for form in forms do
+		table.insert(names, form)
+	end
+	table.sort(names)
+	requests:ask(requestOf(species), {
+		action = "ClaimSpeciesReward",
+		args = { species = species },
+		about = table.concat(names, " "),
+		onAnswer = function(result: Context.ActionResult, isLate: boolean)
+			onSpeciesAnswer(species, forms, result, isLate)
 		end,
 	})
 end

@@ -60,12 +60,23 @@ export type DevToolsConfig = {
 	-- prompts; no button of the gamepad is left.
 	read NightPromptText: string,
 	read NightPromptKey: Enum.KeyCode,
+	-- Wakes up the giant after the last one it woke (spec 007, G1), to see all six without waiting.
+	read GiantPromptText: string,
+	read GiantPromptKey: Enum.KeyCode,
 	-- What the next trial purchase does (decision D93): the prompt says this and the mode. Its keys
 	-- stay clear of Config/Input and of the other prompts.
 	read PurchasesPromptText: string,
 	read PurchasesPromptKey: Enum.KeyCode,
 	read PurchasesPromptGamepadKey: Enum.KeyCode,
 	read Purchases: Purchases,
+	-- Two more for the trials of the mutations (spec 007, J4): a sleeping beast with the next mutation, in the
+	-- biome the tester stands in or, outside every biome, in `WonderBiome`, to see it from afar; and a star
+	-- now. They have no gamepad button: no other one is free.
+	read WonderPromptText: string,
+	read WonderPromptKey: Enum.KeyCode,
+	read WonderBiome: string,
+	read StarPromptText: string,
+	read StarPromptKey: Enum.KeyCode,
 }
 
 local DevTools: DevToolsConfig = table.freeze({
@@ -96,6 +107,8 @@ local DevTools: DevToolsConfig = table.freeze({
 	DeliverPromptGamepadKey = Enum.KeyCode.ButtonL3,
 	NightPromptText = "Next night",
 	NightPromptKey = Enum.KeyCode.Y,
+	GiantPromptText = "Wake the next giant",
+	GiantPromptKey = Enum.KeyCode.O,
 	PurchasesPromptText = "Purchases",
 	PurchasesPromptKey = Enum.KeyCode.T,
 	PurchasesPromptGamepadKey = Enum.KeyCode.ButtonR2,
@@ -105,6 +118,11 @@ local DevTools: DevToolsConfig = table.freeze({
 		LateSeconds = 40,
 		AheadSeconds = 5,
 	}),
+	WonderPromptText = "Spawn a mutated beast",
+	WonderPromptKey = Enum.KeyCode.G,
+	WonderBiome = "Swamp",
+	StarPromptText = "Call a star",
+	StarPromptKey = Enum.KeyCode.H,
 })
 
 return DevTools

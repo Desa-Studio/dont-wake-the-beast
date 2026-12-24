@@ -180,33 +180,71 @@ describe("SleepBar on a phone", function()
 			expect(cage).toBeLessThanOrEqual(112)
 		end
 	end)
+end)
 
-	it("puts five beasts in rows of three, without the picture and with the bar as wide", function()
-		screen.destroy()
-		local layer = Instance.new("Frame")
-		layer.Size = UDim2.fromOffset(832, 395)
-		layer.Parent = stage
-		task.wait()
-		screen = require(UI.Hud.SleepBar).build(layer, ctx)
+-- What a phone shows of a cart whose beasts hold `values`, and how many lines it takes.
+local function onPhone(values: { number }): ({ string }, number)
+	screen.destroy()
+	local layer = Instance.new("Frame")
+	layer.Size = UDim2.fromOffset(832, 395)
+	layer.Parent = stage
+	task.wait()
+	screen = require(UI.Hud.SleepBar).build(layer, ctx)
+	local cargo = {}
+	for index, value in values do
+		local bar =
+			{ id = `b{index}`, species = "meadow_common", value = value, at = 1000, rate = 0 }
+		table.insert(cargo, bar)
+	end
+	assert(harness.stateListener, "no listener")({ values = { trip = cargo }, cleared = {} })
+	local lines: { [number]: true }, count = {}, 0
+	for _, bar in screen.instance:GetDescendants() do
+		local row = if bar.Name == "ProgressBar" then bar.Parent :: Frame else nil
+		if row and row.Visible then
+			count += if lines[row.Position.Y.Offset] then 0 else 1
+			lines[row.Position.Y.Offset] = true
+			expect((bar :: GuiObject).Size.X.Offset).toBeGreaterThanOrEqual(100)
+			expect(row.Position.X.Offset + row.Size.X.Offset).toBeLessThanOrEqual(324)
+		end
+	end
+	return Probe.texts(screen.instance), count
+end
+
+describe("SleepBar of a big cart on a phone", function()
+	it("sums up a full cart that sleeps in one bar", function()
+		expect({ onPhone({ 90, 82, 95, 90, 88, 91 }) }).toEqual({ { "6 asleep 82%" }, 1 })
+	end)
+
+	it("shows whole the two in most danger, in one line with the rest", function()
+		expect({ onPhone({ 90, 20, 95, 0, 88, 91 }) }).toEqual({
+			{ "Sleep 20%", "Awake!", "4 asleep 88%" },
+			1,
+		})
+		expect({ onPhone({ 28, 20, 95, 5 }) }).toEqual({
+			{ "Sleep 20%", "Sleep 5%", "2 more 28%" },
+			1,
+		})
+	end)
+end)
+
+describe("SleepBar of a big cart on a phone, as time goes by", function()
+	it("moves on as they turn restless, with the same cargo", function()
+		onPhone({ 90, 90, 90 })
 		local cargo = {}
-		for index = 1, 5 do
-			local bar =
-				{ id = `b{index}`, species = "meadow_common", value = 90, at = 1000, rate = 0 }
-			table.insert(cargo, bar)
+		for index = 1, 3 do
+			local rate = if index == 2 then 10 else 0
+			table.insert(cargo, {
+				id = `b{index}`,
+				species = "meadow_common",
+				value = 90,
+				at = harness.clock:now(),
+				rate = rate,
+			})
 		end
 		assert(harness.stateListener, "no listener")({ values = { trip = cargo }, cleared = {} })
-
-		local tops: { [number]: number } = {}
-		for _, bar in screen.instance:GetDescendants() do
-			if bar.Name == "ProgressBar" and bar:IsA("GuiObject") then
-				local row = bar.Parent :: Frame
-				local top = row.Position.Y.Offset
-				tops[top] = (tops[top] or 0) + 1
-				expect(bar.Size.X.Offset).toBeGreaterThanOrEqual(100)
-				expect(row.Position.X.Offset + row.Size.X.Offset).toBeLessThanOrEqual(324)
-			end
-		end
-		expect(tops).toEqual({ [0] = 3, [34] = 2 })
+		expect(Probe.texts(screen.instance)).toEqual({ "3 asleep 90%" })
+		elapse(7)
+		expect(Probe.texts(screen.instance)).toEqual({ "Sleep 20%", "2 asleep 90%" })
 	end)
 end)
 

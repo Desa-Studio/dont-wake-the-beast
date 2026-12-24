@@ -14,6 +14,7 @@ local Result = require(ReplicatedStorage.Shared.Types.Result)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Acts = require(script.Parent.Acts)
 local Deaths = require(script.Parent.Deaths)
+local Ending = require(script.Parent.Ending)
 local Escape = require(script.Parent.Escape)
 local Holds = require(script.Parent.Holds)
 local Meters = require(script.Parent.Meters)
@@ -119,6 +120,7 @@ local function stop(session: Session, completed: boolean)
 	calms[session] = nil
 	Acts.stop(session, "calm")
 	if completed and Meters.count(calming.target) > 0 then
+		Ending.calmed(session, calming.target)
 		Meters.calm(calming.target)
 		charges[session] -= 1
 		publishCharges(session)

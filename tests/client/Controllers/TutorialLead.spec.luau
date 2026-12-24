@@ -112,6 +112,35 @@ describe("TutorialView.leadTo", function()
 	end)
 end)
 
+describe("TutorialView.leadTo until something is done", function()
+	it("leads while it is not, and goes away soon after it is", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 3 })
+		local isDone = false
+		ctx.TutorialView.leadTo("Upgrades", nil, function()
+			return isDone
+		end)
+		frames(SETTLED)
+		expect(arrow()).never.toBeNil()
+
+		isDone = true
+		frames(60)
+		expect(arrow()).toBeNil()
+	end)
+
+	it("forgets what ended the last one when it leads somewhere else", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 3 })
+		ctx.TutorialView.leadTo("Upgrades", nil, function()
+			return true
+		end)
+		frames(60)
+		ctx.TutorialView.leadTo("Rebirth")
+		frames(SETTLED)
+		expect(arrow()).never.toBeNil()
+	end)
+end)
+
 -- The middle of where the Epic of Meadow sleeps.
 local function epicBand(): number
 	for _, band in Biomes.Meadow.Species do
@@ -184,5 +213,33 @@ describe("TutorialView.leadTo a beast", function()
 		ctx.TutorialView.leadTo("Beast")
 		frames(SETTLED)
 		expect(tip().X).toBeCloseTo(3040, 1)
+	end)
+end)
+
+describe("TutorialView.leadTo a species", function()
+	it("leads to a species, but not to a large one of it that is not Easy yet", function()
+		local strip, band = WorldLayout.biome("Meadow"), Biomes.Meadow.Species[3]
+		local far = -(strip.start + band.to * strip.length)
+		standAt(far)
+		-- Easy with 200 of Speed when it is normal, wherever it lies.
+		ShopSteps.pushRaw(harness, { plot = 4, speed = 200 })
+		local large = beastAt(60, far, "Sleeping")
+		large:SetAttribute("Species", "meadow_rare")
+		large:SetAttribute("Size", "Large")
+		local normal = beastAt(-10, -(strip.start + band.from * strip.length), "Sleeping")
+		normal:SetAttribute("Species", "meadow_rare")
+		task.wait()
+
+		ctx.TutorialView.leadTo("Beast", { species = "meadow_rare" })
+		frames(SETTLED)
+		expect(tip().X).toBeCloseTo(-10, 1)
+	end)
+
+	it("leads to where that species sleeps while there is none in sight", function()
+		standAt(MEADOW + 40)
+		ctx.TutorialView.leadTo("Beast", { species = "meadow_rare" })
+		frames(SETTLED)
+		local strip, band = WorldLayout.biome("Meadow"), Biomes.Meadow.Species[3]
+		expect(tip().Z).toBeCloseTo(-(strip.start + (band.from + band.to) / 2 * strip.length), 1)
 	end)
 end)

@@ -13,6 +13,7 @@ local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local PenLayoutRules = require(ReplicatedStorage.Shared.Rules.PenLayoutRules)
 local PenWalkRules = require(ReplicatedStorage.Shared.Rules.PenWalkRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local WorldViews = require(ReplicatedStorage.Shared.Types.WorldViews)
 local Bodies = require(script.Parent.Bodies)
 
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
@@ -371,6 +372,20 @@ function Herd.step(herd: Herd, seconds: number, now: number, pace: Pace)
 	local near = pace.wait < BeastLook.ViewCheckSeconds
 	for _, walker in herd.walkers do
 		stroll(herd, walker, passed, now, near)
+	end
+end
+
+-- Adds the beasts of `herd` with a mutation to `found`.
+function Herd.addMutants(herd: Herd, found: { WorldViews.PenMutant })
+	for part, walker in herd.walkers do
+		local mutation = textOf(part, "Mutation")
+		if mutation then
+			table.insert(found, {
+				plot = herd.index,
+				mutation = mutation,
+				drawing = walker.drawing,
+			})
+		end
 	end
 end
 
