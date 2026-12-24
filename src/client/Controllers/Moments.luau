@@ -14,6 +14,7 @@ local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
 
 type ClientContext = ClientContext.ClientContext
@@ -54,6 +55,9 @@ local collected: Signal<number, boolean> = Signal.new()
 local upgraded: Signal<string> = Signal.new()
 local speedStep: Signal<number> = Signal.new()
 local rebirthed: Signal<number> = Signal.new()
+local wonderAppeared: Signal<Wonder.WonderView> = Signal.new()
+local starCalled: Signal<Wonder.StarView> = Signal.new()
+local starFell: Signal<Wonder.StarView> = Signal.new()
 
 local Moments = {}
 
@@ -72,6 +76,10 @@ Moments.Upgraded = upgraded
 Moments.SpeedStep = speedStep
 -- Fires with how many rebirths the player has now.
 Moments.Rebirthed = rebirthed
+-- Fire with a rare beast that has just come, with a star when it is called and with it when it falls.
+Moments.WonderAppeared = wonderAppeared
+Moments.StarCalled = starCalled
+Moments.StarFell = starFell
 
 local ctx: ClientContext
 -- Every connection of the module goes into a trove when it is made.
@@ -297,6 +305,16 @@ function Moments.start()
 	for _, key in KEYS do
 		connections:Connect(ctx.ClientState.changed(key), compare)
 	end
+	local wonders = ctx.WonderControls
+	connections:Connect(wonders.Appeared, function(view: Wonder.WonderView)
+		wonderAppeared:Fire(view)
+	end)
+	connections:Connect(wonders.StarCalled, function(view: Wonder.StarView)
+		starCalled:Fire(view)
+	end)
+	connections:Connect(wonders.StarFell, function(view: Wonder.StarView)
+		starFell:Fire(view)
+	end)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

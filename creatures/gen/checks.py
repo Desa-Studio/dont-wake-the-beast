@@ -18,6 +18,8 @@ MAX_TRIS_NEAR, MAX_TRIS_FAR = fiches.MAX_TRIS, reduce.MAX_FAR_TRIS
 # Shares of cells of the grid. A big head and big eyes read as cute; the vivid colour is kept
 # scarce.
 MAX_HEAD_SHARE, MAX_EYE_SHARE, MAX_GLOW_SHARE = 0.45, 0.04, 0.10
+# The bones of the heads: one, or three.
+HEADS = ("Head", "HeadL", "HeadR")
 # How far from the ground, in studs, the lowest cell of a standing creature may be.
 GROUND = 0.05
 # The same asleep, measured on the far mesh, whose cells are bigger: half of one is the margin,
@@ -80,11 +82,13 @@ def check(build: pipeline.Build, reduced: reduce.Reduced) -> list[Problem]:
     for axis, name in enumerate(("width", "height", "length")):
         over("fits_size", float(spans[axis]), round(fiche.size[axis] * room, 3) + side, f"{name} in studs")
 
-    body, head, eyes = _bricks(build, "Body"), _bricks(build, "Head"), _bricks(build, "Eyes")
-    if head and body:
-        over("head_share", round(head / body, 3), MAX_HEAD_SHARE, "cells of the head for each one of the body")
-    if eyes and head:
-        over("eye_share", round(eyes / head, 3), MAX_EYE_SHARE, "cells of the eyes for each one of the head")
+    # With several heads none of them may be big, and their eyes are measured against them all.
+    body, heads = _bricks(build, "Body"), [_bricks(build, name) for name in HEADS]
+    eyes = sum(_bricks(build, bone.name) for bone in fiche.bones if fiches.is_eyes(bone.name))
+    if max(heads) and body:
+        over("head_share", round(max(heads) / body, 3), MAX_HEAD_SHARE, "cells of the head for each one of the body")
+    if eyes and sum(heads):
+        over("eye_share", round(eyes / sum(heads), 3), MAX_EYE_SHARE, "cells of the eyes for each one of the head")
     glowing = sum(_bricks(build, bone.name) for bone in fiche.bones if bone.glow)
     over("glow_share", round(glowing / len(where), 3), MAX_GLOW_SHARE, "share of cells that glow")
 
@@ -160,7 +164,7 @@ def notices(build: pipeline.Build) -> list[str]:
     if not _posture(fiche.asleep):
         found.append(f"{fiche.id}: its `[asleep]` bends no joint, so its sleeping body is the standing one: "
                      "write its posture in `[asleep.pose.<Joint>]`")  # fmt: skip
-    glowing = [bone.name for bone in fiche.bones if bone.glow and bone.name != fiches.EYES]
+    glowing = [bone.name for bone in fiche.bones if bone.glow and not fiches.is_eyes(bone.name)]
     if glowing and lying.glow is None:
         found.append(f"{fiche.id}: awake it glows ({', '.join(glowing)}), and nothing of it glows asleep: "
                      "its posture leaves that under the ground or inside the body")  # fmt: skip

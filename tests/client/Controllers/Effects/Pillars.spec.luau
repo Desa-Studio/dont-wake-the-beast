@@ -1,0 +1,148 @@
+--!strict
+-- Tests for Pillars: the light over a rare beast that sleeps is seen from anywhere, until somebody gets it
+-- (spec 007, J4).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.Controllers.Effects.WonderSteps)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local PILLAR = "Pillar"
+local OLD = 60
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local near: Vector3
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	near = harness.here + Vector3.new(100, 0, 0)
+end)
+
+afterEach(function()
+	ClientHarness.destroy(harness)
+end)
+
+local function show(...: { [string]: unknown })
+	Steps.send(harness, { wonders = { ... } })
+	Steps.wait(harness, 1)
+end
+
+-- The widest band of light of the pillar at `spot`.
+local function widthOf(spot: BasePart): number
+	local widest = 0
+	for _, item in spot:GetDescendants() do
+		if item:IsA("Beam") and item.Enabled then
+			widest = math.max(widest, item.Width0)
+		end
+	end
+	return widest
+end
+
+describe("Pillars", function()
+	it("stand where each rare beast sleeps", function()
+		show(Steps.wonder(harness, "a", "Crystal", near, OLD))
+
+		local lit = Steps.lit(harness, PILLAR)
+		expect(#lit).toBe(1)
+		expect(Steps.apart(lit[1].Position, near) < 0.1).toBe(true)
+	end)
+
+	it("go when somebody gets the beast, and the next one uses the same light", function()
+		show(Steps.wonder(harness, "a", "Crystal", near, OLD))
+		local made = Steps.made(harness, "Beam")
+		show()
+		expect(Steps.lit(harness, PILLAR)).toEqual({})
+
+		show(Steps.wonder(harness, "b", "Crystal", near, OLD))
+		expect(#Steps.lit(harness, PILLAR)).toBe(1)
+		expect(Steps.made(harness, "Beam")).toBe(made)
+	end)
+
+	it("are bigger the rarer the beast is", function()
+		show(
+			Steps.wonder(harness, "a", "Crystal", near, OLD),
+			Steps.wonder(harness, "b", "Shadow", near + Vector3.new(0, 0, 50), OLD)
+		)
+		local widths: { [boolean]: number } = {}
+		for _, spot in Steps.lit(harness, PILLAR) do
+			widths[Steps.apart(spot.Position, near) < 1] = widthOf(spot)
+		end
+		expect(widths[false] > widths[true]).toBe(true)
+	end)
+end)
+
+describe("A Crystal that comes", function()
+	it("bursts where it sleeps, but not one that was there already", function()
+		show(Steps.wonder(harness, "a", "Crystal", near, OLD))
+		expect(Steps.lit(harness, "CrystalBurst")).toEqual({})
+
+		Steps.send(harness, { wonders = { Steps.wonder(harness, "b", "Crystal", near) } })
+		Steps.wait(harness, 0.03)
+		local lit = Steps.lit(harness, "CrystalBurst")
+		expect(#lit).toBe(1)
+		expect(Steps.apart(lit[1].Position, near) < 0.1).toBe(true)
+	end)
+end)
+
+describe("Pillars far away", function()
+	it("are drawn nearer and as much smaller, in the same place of the screen", function()
+		local far = harness.here + Vector3.new(0, 0, -4 * WonderLooks.FarStuds)
+		show(Steps.wonder(harness, "a", "Crystal", far, OLD))
+
+		local spot = Steps.lit(harness, PILLAR)[1]
+		local off, real = spot.Position - harness.here, Vector3.new(far.X, 0, far.Z) - harness.here
+		expect(off.Magnitude <= WonderLooks.FarStuds + 1).toBe(true)
+		expect(off.Unit:Dot(real.Unit) > 0.9999).toBe(true)
+		-- A quarter of what it would measure there, where it is as wide as it gets.
+		local whole = WonderLooks.Pillars.Crystal.Ribbons[1].Width * WonderLooks.MaxGrowth
+		expect(math.abs(widthOf(spot) - whole / 4) < whole * 0.05).toBe(true)
+	end)
+
+	it("are never more than MaxPillars: the nearest ones", function()
+		local all = {}
+		for index = 1, WonderLooks.MaxPillars + 3 do
+			local at = harness.here + Vector3.new(0, 0, -30 * index)
+			table.insert(all, Steps.wonder(harness, `b{index}`, "Crystal", at, OLD))
+		end
+		show(table.unpack(all))
+
+		local lit = Steps.lit(harness, PILLAR)
+		expect(#lit).toBe(WonderLooks.MaxPillars)
+		for _, spot in lit do
+			local apart = Steps.apart(spot.Position, harness.here)
+			expect(apart <= 30 * WonderLooks.MaxPillars + 1).toBe(true)
+		end
+	end)
+end)
+
+describe("Pillars in Low", function()
+	it("keep their light with fewer bands", function()
+		show(Steps.wonder(harness, "a", "Shadow", near, OLD))
+		local function bands(): number
+			local count = 0
+			for _, item in Steps.lit(harness, PILLAR)[1]:GetDescendants() do
+				count += if item:IsA("Beam") and item.Enabled then 1 else 0
+			end
+			return count
+		end
+		local whole = bands()
+
+		ctx.Effects.setDetail("Low")
+		Steps.wait(harness, 0.1)
+
+		expect(bands() < whole).toBe(true)
+		expect(bands() > 0).toBe(true)
+	end)
+end)

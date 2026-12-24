@@ -199,7 +199,7 @@ describe("Sprint 5 services", function()
 			end
 		end
 
-		expect(#names).toBe(29)
+		expect(#names).toBe(31)
 		expect(harness.ctx.WildBeasts.name).toBe("WildBeasts")
 		expect(harness.ctx.Carts.slotsOf(session)).toBe(1)
 		expect(harness.ctx.Carts.viewOf(session)).toBeNil()

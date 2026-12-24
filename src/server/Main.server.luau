@@ -49,6 +49,7 @@ local Legendary = require(Services.Legendary)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
 local Persistence = require(Services.Persistence)
+local Night = require(Services.Night)
 local PlayerInput = require(Services.PlayerInput)
 local Pen = require(Services.Pen)
 local PlayerSession = require(Services.PlayerSession)
@@ -61,6 +62,7 @@ local Upgrades = require(Services.Upgrades)
 local Vip = require(Services.Vip)
 local Wallet = require(Services.Wallet)
 local WildBeasts = require(Services.WildBeasts)
+local Wonders = require(Services.Wonders)
 local World = require(Services.World)
 
 -- Broken config stops the boot here, naming each problem, before the profile store or any module
@@ -84,6 +86,7 @@ local MODULES: { Lifecycle.Module } = {
 	Movement,
 	World,
 	Hazards,
+	Night,
 	Beasts,
 	Pen,
 	Trip,
@@ -98,6 +101,7 @@ local MODULES: { Lifecycle.Module } = {
 	Companions,
 	WildBeasts,
 	Legendary,
+	Wonders,
 	Tutorial,
 	Goals,
 	Analytics,
@@ -191,6 +195,7 @@ local expected: Context.ServerContext = {
 	Movement = Movement,
 	World = World,
 	Hazards = Hazards,
+	Night = Night,
 	Beasts = Beasts,
 	Pen = Pen,
 	Trip = Trip,
@@ -205,6 +210,7 @@ local expected: Context.ServerContext = {
 	Companions = Companions,
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
+	Wonders = Wonders,
 	Tutorial = Tutorial,
 	Goals = Goals,
 	Analytics = Analytics,
