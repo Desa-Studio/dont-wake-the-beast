@@ -26,6 +26,7 @@ local Capture = require(script.Capture)
 local Deaths = require(script.Deaths)
 local Delivery = require(script.Delivery)
 local Escape = require(script.Escape)
+local Holds = require(script.Holds)
 local Meters = require(script.Meters)
 local Release = require(script.Release)
 
@@ -370,6 +371,12 @@ function Trip.bringHome(session: Session, beastId: string): boolean
 	local beast = ctx.Beasts.get(beastId)
 	return beast ~= nil and beast.state == "Penned"
 end
+
+-- Whether somebody is capturing `beastId` now.
+Trip.isCapturing = Capture.isHeld
+
+-- Stops every sleep bar of `session`, also of what it loads later, while `cause` is on (Types/Trip).
+Trip.hold = Holds.hold
 
 -- Fills the Calm charges of `session`; false when they are all there already.
 Trip.refillCalm = Calm.top

@@ -57,10 +57,15 @@ def _creep(fiche: Fiche, turns: np.ndarray, add: Add, planted: float, stride: fl
         for index in range(len(pieces)):
             behind, before = max(index - 1, 0), min(index + 1, len(pieces) - 1)
             run = abs(pivots[behind, 1] - pivots[before, 1])
-            tips[index] = 0.7 * np.degrees(np.arctan2(high[before] - high[behind], max(run, 1e-6)))
+            slope = np.degrees(np.arctan2(high[before] - high[behind], max(run, 1e-6)))
+            # Only as far as it is off the ground: what holds on lies flat, or its sole would slide.
+            tips[index] = 0.7 * slope * high[index] / lift
     at = {name: index for index, name in enumerate(pieces)}
     for name, index in at.items():
         parent = bones[name].parent
+        while parent is not None and parent not in at:
+            # A bone between two pieces that is none of them stays still on the one it hangs from.
+            parent = bones[parent].parent
         if parent is None:
             add([name], TY, high[index])
             add([name], TZ, ahead[index])

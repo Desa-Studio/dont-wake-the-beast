@@ -52,13 +52,14 @@ function Loose.init(context: ServerContext, beastHooks: Hooks, generator: Random
 	ground = LooseRules.ground(SpawnRules.seedOf(context.deps))
 end
 
--- The beast `beastId` got loose at `now`: it disappears LooseSeconds later and, if it has a
+-- The beast `beastId` got loose at `now`: it disappears LooseSeconds later, more if it is a Legendary, and, if it has a
 -- `flight`, runs once it got up, more or less the way that says.
 function Loose.track(beastId: string, now: number, flight: Beast.Flight?)
 	local off = if flight then flight.away else nil
 	local away = if off then { x = off.X, z = off.Z } else nil
+	local record = hooks.records()[beastId]
 	loose[beastId] = {
-		expiresAt = LooseRules.expiresAt(now),
+		expiresAt = LooseRules.expiresAt(now, if record then record.species else nil),
 		heading = if flight then LooseRules.heading(rng, away) else nil,
 		movedAt = now + Config.LooseRiseSeconds,
 	}

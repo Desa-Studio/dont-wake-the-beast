@@ -9,6 +9,7 @@ local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local ValidateWorld = require(ReplicatedStorage.Shared.Config.ValidateWorld)
@@ -142,7 +143,7 @@ describe("ValidateWorld.carts", function()
 	end)
 end)
 
-describe("ValidateWorld.legendary and hazards", function()
+describe("ValidateWorld.legendary", function()
 	it("refuses a Legendary that is not of rarity Legendary or two in one biome", function()
 		local epic = loose(Legendary)
 		epic.Species = {
@@ -170,6 +171,26 @@ describe("ValidateWorld.legendary and hazards", function()
 
 		expect(mentions(rarity, "meadow_king")).toBe(true)
 		expect(mentions(crowded, "Meadow")).toBe(true)
+	end)
+end)
+
+describe("ValidateWorld.night and hazards", function()
+	it("refuses a night that does not fit in its turn or whose shares are not shares", function()
+		expect(ValidateWorld.night(Night)).toEqual({})
+		local broken: { [string]: unknown } = {
+			EverySeconds = 30,
+			FallSeconds = 25,
+			TurnSeconds = 3,
+			GoldenChance = 0.9,
+			LegendaryEvery = { 2 },
+			WarnDark = 1.5,
+		}
+		for field, value in broken do
+			local night = loose(Night)
+			night[field] = value
+			-- Reason: the broken copy stands in for the config type on purpose.
+			expect(mentions(ValidateWorld.night(night :: any), field)).toBe(true)
+		end
 	end)
 
 	it("refuses a mud slow outside (0, 1)", function()
