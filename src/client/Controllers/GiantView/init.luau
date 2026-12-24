@@ -222,7 +222,9 @@ local function step(seconds: number)
 	end
 	Flock.step(seconds)
 	Blows.step(seconds)
-	local wave, share = Wave.step(seconds, ownPlace())
+	local cameraPosition = ctx.deps.cameraPosition
+	local camera = if cameraPosition then cameraPosition() else nil
+	local wave, share = Wave.step(seconds, ownPlace(), camera)
 	local isUp = view ~= nil and stage ~= "Ending"
 	shine(seconds, if isUp then math.max(0.35, open) else 0, wave, share)
 	debug.profileend()
