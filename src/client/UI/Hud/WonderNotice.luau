@@ -113,8 +113,11 @@ local function madeBy(view: Wonder.StarView): News?
 	return { tone = kind, line = string.format(COPY.StarMade, kind, name), delay = 0, rank = 2 }
 end
 
--- Puts `news` in `queue`, after those that are worth as much or more.
-local function enqueue(queue: { Waiting }, news: News)
+-- Puts `news` in `queue`, after those that are worth as much or more; nil is nothing to say.
+local function enqueue(queue: { Waiting }, news: News?)
+	if news == nil then
+		return
+	end
 	local at = #queue + 1
 	while at > 1 and queue[at - 1].news.rank > news.rank do
 		at -= 1
@@ -148,18 +151,14 @@ local function arrange(voice: Voice, news: News, top: number)
 	voice.line.instance.Position = UDim2.fromOffset(0, top + if news.title then LOOK.Title else 0)
 end
 
--- The functions that put `news` in the queue, that move it on by some seconds, as what is said stays a while,
--- and that put it in its place again.
+-- The functions that say what waits in `queue`, some seconds on, as what is said stays a while, and that put
+-- it in its place again.
 local function speaker(
 	voices: { [string]: Voice },
 	root: Frame,
-	layer: Instance
-): (
-	(news: News?) -> (),
-	(seconds: number, voice: Speech.Voice) -> (),
-	() -> ()
-)
-	local queue: { Waiting } = {}
+	layer: Instance,
+	queue: { Waiting }
+): ((seconds: number, voice: Speech.Voice) -> (), () -> ())
 	local now: News?, left = nil :: News?, 0
 	local function hush()
 		local said = now
@@ -177,11 +176,6 @@ local function speaker(
 		voice.line.say(news.line)
 		arrange(voice, news, dropOf(root, layer))
 		root.Visible = true
-	end
-	local function add(news: News?)
-		if news then
-			enqueue(queue, news)
-		end
 	end
 	local function step(seconds: number, voice: Speech.Voice)
 		left -= seconds
@@ -202,7 +196,7 @@ local function speaker(
 			arrange(voices[now.tone], now, dropOf(root, layer))
 		end
 	end
-	return add, step, settle
+	return step, settle
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -211,7 +205,8 @@ function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Visible = false
 	local grower, grow = HudLayout.grower(root)
-	local add, step, settle = speaker(buildVoices(grower, trove), root, parent)
+	local queue: { Waiting } = {}
+	local step, settle = speaker(buildVoices(grower, trove), root, parent, queue)
 	root.Parent = parent
 	HudLayout.followSpeech(root, parent, ctx, SIZE, trove, grow)
 	trove:Connect(root:GetPropertyChangedSignal("Position"), settle)
@@ -220,13 +215,14 @@ function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext
 	end)
 	local voice = Speech.join(parent, ctx, "Wonder", trove, function() end)
 	trove:Connect(ctx.WonderControls.Appeared, function(view: Wonder.WonderView)
-		add(newsOf(view))
+		enqueue(queue, newsOf(view))
 	end)
 	trove:Connect(ctx.WonderControls.StarCalled, function(view: Wonder.StarView)
-		add({ tone = "Star", line = string.format(COPY.StarFalls, view.biome), delay = 0, rank = 2 })
+		local line = string.format(COPY.StarFalls, view.biome)
+		enqueue(queue, { tone = "Star", line = line, delay = 0, rank = 2 })
 	end)
 	trove:Connect(ctx.WonderControls.StarFell, function(view: Wonder.StarView)
-		add(madeBy(view))
+		enqueue(queue, madeBy(view))
 	end)
 	local frame = ctx.deps.frame
 	if frame then
