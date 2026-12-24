@@ -63,6 +63,17 @@ describe("CoinsCounter", function()
 		expect(image:FindFirstAncestor("CoinIcon")).never.toBeNil()
 	end)
 
+	it("is read over a sign of the world: a shade behind the number that fades out", function()
+		local shade = screen.instance:FindFirstChild("Shade", true)
+		assert(shade and shade:IsA("Frame"), "expected the shade behind the counter")
+		local fade = shade:FindFirstChildOfClass("UIGradient")
+		assert(fade, "expected the shade to fade")
+		local points = fade.Transparency.Keypoints
+
+		expect(points[1].Value).toBeLessThanOrEqual(0.5)
+		expect(points[#points].Value).toBe(1)
+	end)
+
 	it("counts up to the new balance over 0.4 s", function()
 		pushState({ coins = 1000 })
 
