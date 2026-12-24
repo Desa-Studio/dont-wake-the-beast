@@ -2268,7 +2268,8 @@ Decidida por el usuario el 2026-12-23: a «¿Sale el juego con el mapa nuevo?»,
   pasa a ser `r003-union`; `noche-2026-12-22` solo le aporta lo que falte.
 - **Lo que obliga a repetir:** E01, E02, E11 y los viajes con carro, porque su evidencia es del mapa anterior, y las cuentas de ritmo de
   `docs/balance.md` donde cuenten las tres etapas de antes.
-- **Lo que sigue pendiente:** el visto bueno del usuario a cada zona, medir en un teléfono real y su permiso para llevar la rama a `main`.
+- **Zonas:** el usuario aprobó las seis el 2026-12-23 («Sí, las seis»), sobre las láminas de concepto y juego.
+- **Lo que sigue pendiente:** medir en un teléfono real y el permiso del usuario para llevar la rama a `main`.
 - **Coste si es un error:** el mapa anterior sigue entero en `noche-2026-12-22`.
 
 ## D142 · Lo que no sirve paga monedas según su precio

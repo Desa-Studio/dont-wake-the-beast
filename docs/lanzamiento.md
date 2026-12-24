@@ -39,7 +39,7 @@ Sin esto no se crea nada.
   Di cuáles cambian; las que no nombres se quedan.
 - [x] **El mapa nuevo.** El juego sale con él (D141, 2026-12-23), desde la rama `r003-union`. Los recorridos de la evidencia son del mapa
   anterior: hay que repetir, como mínimo, E01, E02, E11 y los carros.
-- [ ] **Las zonas del mapa nuevo:** mira la base, `Meadow`, `Swamp`, `Canyon`, `Frost` y `Volcano`, y di qué cambiarías.
+- [x] **Las zonas del mapa nuevo:** la base, `Meadow`, `Swamp`, `Canyon`, `Frost` y `Volcano`, aprobadas el 2026-12-23.
 - [x] **Criaturas:** las cuatro del Meadow y sus mutaciones, aprobadas y subidas el 2026-12-23.
 - [ ] **Teléfono de referencia:** di qué Android de gama baja se usa. Sin él, E11 no se puede cerrar.
 
