@@ -61,6 +61,13 @@ describe("InputUse.isTaken", function()
 		expect(InputUse.isTaken(Type.MouseWheel, NO_KEY, STILL)).toBe(true)
 	end)
 
+	it("counts a trigger that is pulled, and not one that drifts", function()
+		for _, trigger in { Key.ButtonL2, Key.ButtonR2 } do
+			expect(InputUse.isTaken(Type.Gamepad1, trigger, Vector3.zAxis)).toBe(true)
+			expect(InputUse.isTaken(Type.Gamepad1, trigger, Vector3.zAxis * 0.05)).toBe(false)
+		end
+	end)
+
 	it("counts a stick that goes far, and neither one at rest nor the mouse", function()
 		expect(InputUse.isTaken(Type.Gamepad1, Key.Thumbstick2, far)).toBe(true)
 		expect(InputUse.isTaken(Type.Gamepad1, Key.Thumbstick2, far * 0.1)).toBe(false)

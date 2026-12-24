@@ -11,6 +11,15 @@ local DEAD_ZONE = 0.3
 -- Every kind of gamepad has "Gamepad" and its number for a name.
 local GAMEPAD = "^Gamepad%d$"
 
+-- What a gamepad tells little by little, and also at rest: its sticks and its triggers.
+local ANALOG: { [Enum.KeyCode]: boolean } = {
+	[Enum.KeyCode.Thumbstick1] = true,
+	[Enum.KeyCode.Thumbstick2] = true,
+	[Enum.KeyCode.ButtonL2] = true,
+	[Enum.KeyCode.ButtonR2] = true,
+}
+table.freeze(ANALOG)
+
 local InputUse = {}
 
 -- What moved the interface, from the fields of an InputObject; nil for the keyboard and for what did
@@ -56,7 +65,7 @@ function InputUse.isTaken(
 	keyCode: Enum.KeyCode,
 	position: Vector3
 ): boolean
-	if keyCode == Enum.KeyCode.Thumbstick1 or keyCode == Enum.KeyCode.Thumbstick2 then
+	if ANALOG[keyCode] then
 		return position.Magnitude >= DEAD_ZONE
 	end
 	return inputType == Enum.UserInputType.Keyboard
@@ -69,7 +78,11 @@ end
 -- Calls `listener` each time the player takes the game. Returns how to stop.
 function InputUse.onTaken(listener: () -> ()): () -> ()
 	local function tell(input: InputObject)
-		if InputUse.isTaken(input.UserInputType, input.KeyCode, input.Position) then
+		local isMouse = input.UserInputType == Enum.UserInputType.MouseMovement
+		-- With the right button down since before, the mouse turns the camera.
+		local isTurn = isMouse
+			and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+		if isTurn or InputUse.isTaken(input.UserInputType, input.KeyCode, input.Position) then
 			listener()
 		end
 	end

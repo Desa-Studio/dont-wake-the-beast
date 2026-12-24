@@ -254,11 +254,12 @@ local function step(seconds: number)
 	for _, plot in plots do
 		advance(plot, seconds)
 		local drawing, sight = plot.drawing, plot.sight
-		if drawing and sight and drawing.model and plot.near then
-			local isGlass = eye ~= nil
+		if drawing and sight and plot.near then
+			local isHidden = not RewardCamera.isOn()
+				and eye ~= nil
 				and player ~= nil
 				and Sight.isBetween(sight, drawing, eye, player)
-			Sight.step(sight, isGlass, seconds)
+			Sight.step(sight, isHidden, seconds)
 		end
 	end
 	if #moves.parts > 0 then
@@ -311,7 +312,11 @@ local function followCamera()
 		local player, camera = ctx.deps.inputOwner, Workspace.CurrentCamera
 		if training == nil then
 			RunCamera.stop()
-		elseif player and player:IsA("Player") and camera then
+			return
+		end
+		-- First: the training looks at where the camera of the player is.
+		RewardCamera.stop()
+		if player and player:IsA("Player") and camera then
 			RunCamera.start(camera, player)
 		end
 	end)
@@ -340,7 +345,6 @@ function TreadmillView.start()
 		folder = views
 		SpeedNumbers.start(ctx, connections, worldRoot)
 	end
-	-- First: it lets the camera go before the training takes it.
 	RewardCamera.start(ctx, connections)
 	followCamera()
 	local settings = ctx.SettingsControls

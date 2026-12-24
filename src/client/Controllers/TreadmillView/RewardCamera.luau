@@ -47,8 +47,8 @@ local function apart(a: WorldLayout.Point, b: WorldLayout.Point): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
 end
 
--- Gives the camera back, and forgets the rebirth that waited.
-local function stop()
+-- Gives the camera back, if there is a shot, and forgets the rebirth that waited for one.
+function RewardCamera.stop()
 	askedAt = nil
 	local film = ctx.deps.film
 	if shot and film then
@@ -91,6 +91,11 @@ local function wait(now: number, asked: number, stood: WorldLayout.Point?)
 	end
 end
 
+-- Whether it shows the treadmill now.
+function RewardCamera.isOn(): boolean
+	return shot ~= nil
+end
+
 -- Moves the camera, if there is a shot; once a frame.
 function RewardCamera.step()
 	local current, asked = shot, askedAt
@@ -108,7 +113,7 @@ function RewardCamera.step()
 	local passed = now - current.since
 	local hasWalked = stood == nil or apart(stood, current.stood) > WALKED
 	if passed >= LOOK.Seconds or hasWalked or not isFree() then
-		stop()
+		RewardCamera.stop()
 		return
 	end
 	local share = math.min(passed, LOOK.Seconds - passed, LOOK.Glide) / LOOK.Glide
@@ -127,30 +132,20 @@ function RewardCamera.start(context: ClientContext, connections: Packages.Trove)
 			askedAt, lastStood = clock(), OwnPlot.standing(ctx)
 		end
 	end)
-	-- Before the camera of the training looks at where this one is.
-	connections:Connect(ctx.ProgressControls.TrainingChanged, function(training: unknown)
-		if training ~= nil then
-			stop()
-		end
-	end)
 	connections:Connect(ctx.BiomeControls.LegendaryChanged, function(news: unknown)
 		if news ~= nil then
 			sceneUntil = clock() + SCENE_SECONDS
-			stop()
+			RewardCamera.stop()
 		end
 	end)
 	if onInputTaken then
-		local stopListening = onInputTaken(function()
-			if shot then
-				stop()
-			end
-		end)
+		local stopListening = onInputTaken(RewardCamera.stop)
 		connections:Add(function()
 			stopListening()
 		end)
 	end
 	connections:Add(function()
-		stop()
+		RewardCamera.stop()
 	end)
 end
 
