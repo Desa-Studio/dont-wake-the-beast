@@ -1,6 +1,6 @@
 --!strict
 -- StandRules: where the stands of a plot are (Config/Stands) and what standing in the circle of one does:
--- its window opens for who stays, closes when they leave and does not come back for who closed it until
+-- its window opens for who stops, closes when they leave and does not come back for who closed it until
 -- they step out and in again. Time and place arrive as parameters.
 local Stands = require(script.Parent.Parent.Config.Stands)
 local World = require(script.Parent.Parent.Config.World)
@@ -9,11 +9,12 @@ local WorldLayout = require(script.Parent.WorldLayout)
 
 type PanelName = InputTypes.PanelName
 
--- The circle a player is in, and since when. `isSpent`: it opened already, or may not open, until they
+-- The circle a player is in, and since when they stand still there, at `from`. `isSpent`: it opened already, or may not open, until they
 -- leave it. `isOpen`: the window it opened is still there.
 export type State = {
 	read panel: PanelName?,
 	read since: number,
+	read from: WorldLayout.Point?,
 	read isSpent: boolean,
 	read isOpen: boolean,
 }
@@ -34,7 +35,8 @@ export type Act = "open" | "close"
 local StandRules = {}
 
 -- Nobody in a circle.
-local away: State = table.freeze({ panel = nil, since = 0, isSpent = false, isOpen = false })
+local away: State =
+	table.freeze({ panel = nil, since = 0, from = nil, isSpent = false, isOpen = false })
 StandRules.away = away
 
 local function exists(plot: number): boolean
@@ -76,8 +78,17 @@ local function holding(plot: number, at: WorldLayout.Point, kept: PanelName?): P
 	return nil
 end
 
-local function inside(panel: PanelName?, since: number, isSpent: boolean, isOpen: boolean): State
-	return { panel = panel, since = since, isSpent = isSpent, isOpen = isOpen }
+-- Who is in the circle of `panel`, and stands still since `look`.
+local function inside(panel: PanelName?, look: Look, isSpent: boolean, isOpen: boolean): State
+	return { panel = panel, since = look.now, from = look.at, isSpent = isSpent, isOpen = isOpen }
+end
+
+-- Whether who was at `from` still is, give or take.
+local function isStill(from: WorldLayout.Point?, at: WorldLayout.Point?): boolean
+	if from == nil or at == nil then
+		return false
+	end
+	return Vector2.new(at.x - from.x, at.z - from.z).Magnitude <= Stands.StillStuds
 end
 
 -- The state after `look`, and what to do with the window of the circle, or nil.
@@ -93,24 +104,25 @@ function StandRules.step(state: State, look: Look): (State, Act?)
 		end
 		-- Whoever comes in busy or with a window open is not here for this one.
 		local isSpent = look.isBusy or (look.current ~= nil and not isShown)
-		return inside(here, look.now, isSpent, false), act
+		return inside(here, look, isSpent, false), act
 	elseif isAway then
 		return away, nil
 	end
-	local since = state.since
 	if state.isSpent then
 		local act: Act? = if isShown and look.isBusy then "close" else nil
 		local isOpen = isShown and not look.isBusy
 		if isOpen == state.isOpen then
 			return state, act
 		end
-		return inside(here, since, true, isOpen), act
+		return inside(here, look, true, isOpen), act
 	elseif look.isBusy or look.current ~= nil then
-		return inside(here, since, true, false), nil
-	elseif look.now - since < Stands.OpenSeconds then
+		return inside(here, look, true, false), nil
+	elseif not isStill(state.from, at) then
+		return inside(here, look, false, false), nil
+	elseif look.now - state.since < Stands.OpenSeconds then
 		return state, nil
 	end
-	return inside(here, since, true, true), "open"
+	return inside(here, look, true, true), "open"
 end
 
 return StandRules
