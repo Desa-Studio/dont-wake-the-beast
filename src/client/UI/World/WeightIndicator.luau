@@ -3,7 +3,7 @@
 -- player would bring it home asleep (Easy), restless (Risky) or not at all (Too heavy), after
 -- HaulRules: with the player's Speed, the size of the beast, the straight way to the delivery zone of
 -- their own plot and everything they already carry (decision D124). The marks are BillboardGuis
--- in a folder of their own under the PlayerGui, made as more beasts come near and reused after
+-- in a holder of their own under the PlayerGui, made as more beasts come near and reused after
 -- that. Of two that would cover each other only the one of the nearer beast shows, and it stays until
 -- the other is clearly nearer. Nothing shows for a player with no room for another beast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +26,7 @@ local HudPieces = require(script.Parent.Parent.Hud.HudPieces)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
+local Overhead = require(script.Parent.Overhead)
 local WeightMark = require(script.Parent.WeightMark)
 
 type ClientContext = ClientContext.ClientContext
@@ -33,7 +34,7 @@ type NearBeast = ClientContext.NearBeast
 type Indicator = MovementRules.Indicator
 
 local NAME = "WeightIndicator"
-local FOLDER_NAME = "WeightMarks"
+local HOLDER_NAME = "WeightMarks"
 local MARK = Theme.Sizes.WeightMark
 -- The Speed of a new player, while the server has sent none or sent one that is not a number.
 local NEW_PLAYER_SPEED = 0
@@ -221,8 +222,8 @@ local function showAll(marks: Marks, shown: { Marked }, factor: number)
 	end
 end
 
--- No marks yet, with what makes them in `folder`; `trove` takes them out of the loop of Motion.
-local function newMarks(folder: Folder, trove: Packages.Trove): Marks
+-- No marks yet, with what makes them in `holder`; `trove` takes them out of the loop of Motion.
+local function newMarks(holder: ScreenGui, trove: Packages.Trove): Marks
 	local all: { WeightMark.Mark } = {}
 	trove:Add(function()
 		for _, mark in all do
@@ -232,21 +233,20 @@ local function newMarks(folder: Folder, trove: Packages.Trove): Marks
 	return {
 		all = all,
 		make = function(): WeightMark.Mark
-			local mark = WeightMark.new(folder, trove)
+			local mark = WeightMark.new(holder, trove)
 			table.insert(all, mark)
 			return mark
 		end,
 	}
 end
 
--- Builds the screen: an empty frame in the HUD, `parent`, and the folder of the marks under
+-- Builds the screen: an empty frame in the HUD, `parent`, and the holder of the marks under
 -- `deps.guiRoot`. Without a guiRoot, as in the test of a controller, it shows no mark.
 function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	local folder: Folder = trove:Add(Instance.new("Folder"))
-	folder.Name = FOLDER_NAME
-	local marks = newMarks(folder, trove)
+	local holder: ScreenGui = trove:Add(Overhead.new(HOLDER_NAME))
+	local marks = newMarks(holder, trove)
 	local sinceCheck = 0
 	local function refresh()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
@@ -272,7 +272,7 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 		sinceCheck = BeastLook.ViewCheckSeconds
 	end)
 	root.Parent = parent
-	folder.Parent = ctx.deps.guiRoot
+	holder.Parent = ctx.deps.guiRoot
 	return table.freeze({
 		instance = root,
 		destroy = function()
