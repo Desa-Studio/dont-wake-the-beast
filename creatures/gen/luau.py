@@ -7,7 +7,7 @@ from typing import Mapping, Sequence
 import numpy as np
 
 from . import asleep, clips
-from .fiche import EYES, Fiche
+from .fiche import Fiche, is_eyes
 from .mesh import Mesh
 from .pipeline import Build
 from .reduce import Reduced
@@ -58,7 +58,7 @@ def _sleep_glow_level(fiche: Fiche) -> float:
 
     That glow is one mesh, whatever bones it comes from. The eyes are shut, so they do not count.
     """
-    return max(fiche.glow_level.get(bone.name, 1.0) for bone in fiche.bones if bone.glow and bone.name != EYES)
+    return max(fiche.glow_level.get(bone.name, 1.0) for bone in fiche.bones if bone.glow and not is_eyes(bone.name))
 
 
 def _asleep(build: Build, reduced: Reduced, assets: dict) -> list[str]:

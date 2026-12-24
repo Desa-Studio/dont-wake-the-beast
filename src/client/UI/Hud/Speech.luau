@@ -11,7 +11,7 @@ local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
-export type Speaker = "Danger" | "Banner" | "Zone" | "Tutorial" | "Goal"
+export type Speaker = "Danger" | "Banner" | "Giant" | "Wonder" | "Zone" | "Tutorial" | "Goal"
 
 export type Voice = {
 	-- Says whether it has something to say.
@@ -21,7 +21,7 @@ export type Voice = {
 }
 
 -- The first one speaks over the others.
-local ORDER: { Speaker } = { "Danger", "Banner", "Zone", "Tutorial", "Goal" }
+local ORDER: { Speaker } = { "Danger", "Banner", "Giant", "Wonder", "Zone", "Tutorial", "Goal" }
 table.freeze(ORDER)
 
 -- Who wants to speak on a layer and what is called when that changes, by speaker.

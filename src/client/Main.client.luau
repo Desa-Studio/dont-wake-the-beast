@@ -38,14 +38,19 @@ local CollectionControls = require(Controllers.CollectionControls)
 local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
+local GiantControls = require(Controllers.GiantControls)
+local GiantView = require(Controllers.GiantView)
 local GoalControls = require(Controllers.GoalControls)
 local Input = require(Controllers.Input)
 local LandmarkView = require(Controllers.LandmarkView)
 local MapPieceView = require(Controllers.MapPieceView)
 local Moments = require(Controllers.Moments)
 local NetClient = require(Controllers.NetClient)
+local NightControls = require(Controllers.NightControls)
+local NightView = require(Controllers.NightView)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
+local PlotView = require(Controllers.PlotView)
 local Poses = require(Controllers.Poses)
 local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
@@ -56,6 +61,7 @@ local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
 local TutorialView = require(Controllers.TutorialView)
 local WildBeastView = require(Controllers.WildBeastView)
+local WonderControls = require(Controllers.WonderControls)
 local ClientState = require(script.Parent.State.ClientState)
 local App = require(script.Parent.UI.App)
 local Assets = require(script.Parent.UI.Assets)
@@ -77,8 +83,12 @@ local MODULES: { Lifecycle.Module } = {
 	CollectionControls,
 	SettingsControls,
 	GoalControls,
+	WonderControls,
+	NightControls,
+	GiantControls,
 	PanelControls,
 	PenView,
+	PlotView,
 	TreadmillView,
 	Poses,
 	CartView,
@@ -91,6 +101,8 @@ local MODULES: { Lifecycle.Module } = {
 	LandmarkView,
 	AmbienceView,
 	SceneryView,
+	NightView,
+	GiantView,
 	Moments,
 	Effects,
 	Audio,
@@ -305,8 +317,12 @@ local expected: ClientContext.ClientContext = {
 	CollectionControls = CollectionControls,
 	SettingsControls = SettingsControls,
 	GoalControls = GoalControls,
+	WonderControls = WonderControls,
+	NightControls = NightControls,
+	GiantControls = GiantControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
+	PlotView = PlotView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
 	CartView = CartView,
@@ -319,6 +335,8 @@ local expected: ClientContext.ClientContext = {
 	LandmarkView = LandmarkView,
 	AmbienceView = AmbienceView,
 	SceneryView = SceneryView,
+	NightView = NightView,
+	GiantView = GiantView,
 	Moments = Moments,
 	Effects = Effects,
 	Audio = Audio,

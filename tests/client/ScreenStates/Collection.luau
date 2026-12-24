@@ -77,6 +77,19 @@ end
 local FIRST: { string } = { "Meadow" }
 local EVERY: { string } = Biome.Names :: { any }
 local ALL: Counts = { Meadow = 4, Swamp = 4, Canyon = 4, Frost = 4, Volcano = 4 }
+-- A seed of a player with coins to collect in two species of `tab`, the most that fit in one sign.
+local function owes(tab: string, first: string, second: string): (harness: Harness) -> ()
+	return function(harness: Harness)
+		has(tab, { [tab] = 4 }, {}, EVERY)(harness)
+		Steps.push(harness, {
+			collectionDue = {
+				[first] = { Normal = true },
+				[second] = { Normal = true, Golden = true, Crystal = true, Shadow = true },
+			},
+		})
+	end
+end
+
 -- What shows of a species the player has, and of one they never had.
 local HAD, NEVER = "SpeciesName", "Unknown"
 -- The gem of a mutation the player got, on a card: those of the legend are samples.
@@ -159,6 +172,12 @@ local COLLECTION: { Steps.State } = {
 		panel = "Index",
 		shows = { "canyon_legendaryCard", HAD, "Rate" },
 		hides = { NEVER, "RewardButton" },
+	},
+	{
+		name = "Index.Finds",
+		seed = owes("Meadow", "meadow_common", "meadow_rare"),
+		panel = "Index",
+		shows = { "Find", Steps.text("+60"), "RewardButton" },
 	},
 	{
 		name = "Index.Claiming",

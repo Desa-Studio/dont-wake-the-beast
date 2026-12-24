@@ -18,7 +18,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from . import mesh, sculpt, smooth
-from .fiche import AXES, EYES, Asleep, Bend, Bone, Fiche, Vec3, Volume
+from .fiche import AXES, Asleep, Bend, Bone, Fiche, Vec3, Volume, is_eyes
 from .fiche import GROUND as fiches_ground
 from .fiche import SLEEP_BODY, SLEEP_GLOW
 from .grid import Grid, painted
@@ -58,7 +58,7 @@ def _skeleton(fiche: Fiche) -> Asleep:
 
 def _shown(fiche: Fiche) -> list[Volume]:
     """The volumes the sleeping body is made of: all but those of the eyes, which are shut."""
-    return [volume for volume in fiche.volumes if volume.bone != EYES]
+    return [volume for volume in fiche.volumes if not is_eyes(volume.bone)]
 
 
 def rig(fiche: Fiche) -> Fiche:

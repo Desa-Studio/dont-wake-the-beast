@@ -196,8 +196,10 @@ describe("Beast sizes in the population", function()
 		boot(SEED)
 		-- What the generator of the server gives when nothing but mutations comes out of it.
 		local rng, expected, mutated = Random.new(SEED), {}, 0
+		-- The server may have started after a Golden Moon.
+		local factor = h.ctx.Night.mutationFactor()
 		for index in h.ctx.Beasts.all() do
-			expected[index] = SpawnRules.rollMutation(rng) or "none"
+			expected[index] = SpawnRules.rollMutation(rng, factor) or "none"
 			mutated += if expected[index] == "none" then 0 else 1
 		end
 

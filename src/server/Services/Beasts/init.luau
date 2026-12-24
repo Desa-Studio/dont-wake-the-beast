@@ -5,6 +5,7 @@
 -- and the loose beasts (Loose) and refills Meadow and drops old records (Population).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
 local BeastFsm = require(ReplicatedStorage.Shared.Rules.BeastFsm)
@@ -13,10 +14,12 @@ local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Loose = require(script.Loose)
 local Models = require(script.Models)
 local Population = require(script.Population)
+local Strays = require(script.Strays)
 
 type ServerContext = Context.ServerContext
 type Record = Beast.Record
@@ -24,9 +27,17 @@ type Record = Beast.Record
 local SCOPE = "Beasts"
 local ID_PREFIX = "beast-"
 
+local born: Packages.Signal<Record> = Signal.new()
+local sleepEnded: Packages.Signal<string> = Signal.new()
+
 local Beasts = {}
 
 Beasts.name = "Beasts"
+
+-- Fires with a copy of the record of a beast that has just come to sleep in the world.
+Beasts.Born = born
+-- Fires with the id of a beast that slept in the world and does not any more.
+Beasts.SleepEnded = sleepEnded
 
 local ctx: ServerContext
 -- Every instance of the module goes into a trove when it is made.
@@ -62,6 +73,7 @@ local function create(
 	records[id] = record
 	table.insert(order, id)
 	Models.build(record)
+	born:Fire(copyOf(record))
 	return id
 end
 
@@ -117,6 +129,18 @@ function Beasts.init(context: ServerContext)
 		end,
 		drop = drop,
 	}, rng)
+	Strays.init(context, {
+		spawn = function(speciesId: string, point: WorldLayout.Point, biome: string): string
+			local position = Vector3.new(point.x, Models.groundHeight(), point.z)
+			local id = create(speciesId, position)
+			records[id].stray = biome
+			Models.show(records[id])
+			return id
+		end,
+		vanish = function(beastId: string)
+			Beasts.apply(beastId, "Vanished")
+		end,
+	})
 end
 
 -- Makes the folder of the beasts' models, where the server has a world, fills Meadow and starts
@@ -127,6 +151,7 @@ function Beasts.start()
 		Models.start(root, connections)
 	end
 	Population.start()
+	Strays.start(connections)
 	lastCheck = ctx.deps.clock()
 	local movement: Context.MovementService? = ctx.Movement
 	if movement then
@@ -178,6 +203,7 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 		return false
 	end
 	local state: Beast.State = nextState
+	local slept = record.state == "Sleeping"
 	record.state = state
 	if state ~= "Carried" then
 		record.carrier = nil
@@ -195,6 +221,21 @@ function Beasts.apply(beastId: string, event: Beast.Event): boolean
 		Population.settled(beastId, now)
 	end
 	Models.show(record)
+	if slept then
+		sleepEnded:Fire(beastId)
+	end
+	return true
+end
+
+-- Gives the sleeping beast `beastId` a `mutation`, which every client sees it change into. Returns
+-- false, and changes nothing, for one that does not sleep or that has one already.
+function Beasts.mutate(beastId: string, mutation: Beast.Mutation): boolean
+	local record = records[beastId]
+	if record == nil or record.state ~= "Sleeping" or record.mutation then
+		return false
+	end
+	record.mutation = mutation
+	Models.setMutation(beastId, mutation)
 	return true
 end
 

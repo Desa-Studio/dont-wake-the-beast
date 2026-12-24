@@ -34,6 +34,7 @@ puede rellenar, el efecto no está pensado todavía.
 | … | Resto | | | |
 | … | Salida | | | |
 
+**Texto:** <en inglés, dónde sale, o «ninguno»>   **Momento para el sonido:** <nombre>
 **En `Low`:** <lo que queda>   **Con menos movimiento:** <lo que queda>
 **Coste en el peor fotograma:** <partículas vivas, piezas, luces, capas grandes>
 ```
@@ -44,7 +45,7 @@ puede rellenar, el efecto no está pensado todavía.
 |---|---|---|
 | 1 | Todo el rato | 1 capa, sin luz, menos de 0,6 s. Nadie más se entera |
 | 2 | Cada pocos minutos (`Golden`) | 2 capas; se ve a 60 studs |
-| 3 | Cada 10 minutos o más (`Crystal`) | 3 o 4 capas y algo que se queda; se ve desde la plaza |
+| 3 | Cada 10 minutos, más o menos (`Crystal`) | 3 o 4 capas y algo que se queda; se ve desde la plaza |
 | 4 | Una vez por hora (`Shadow`, `Legendary`) | Todo: cielo, golpe, cámara y algo que se queda |
 
 ## 2. Las cuatro fases
@@ -64,9 +65,10 @@ Si parece largo, recórtalo a la mitad, no un poco.
 
 - Diséñalo en gris. Si en gris no se lee, el color no lo arregla.
 - Tres valores en el golpe: claro y fino en el centro, cuerpo saturado, y una capa **oscura del
-  mismo tono**. Sin la oscura, sobre nieve o arena no hay efecto.
+  mismo tono** donde el efecto toca el suelo. Sobre nieve, la oscura es la que se lee.
 - El blanco es una línea, no una mancha. Dos capas grandes con `LightEmission` 1 encimadas ya son
   una mancha.
+- Nada de círculos perfectos que crecen y se desvanecen: el anillo se rompe (receta 3).
 - Cada capa hace algo que ninguna otra hace. Para añadir una, quita o encoge otra.
 - La bestia y el jugador se ven siempre: lo grande y translúcido va encima o alrededor, no delante.
 
@@ -78,7 +80,7 @@ Si parece largo, recórtalo a la mitad, no un poco.
 | Partículas vivas, un efecto de peldaño 3 o 4 | 80 |
 | Partículas vivas a la vista, entre todos | 300 |
 | Emisores por efecto | 3 |
-| Capas translúcidas grandes encimadas | 2 |
+| Capas translúcidas encimadas que tapan más de un cuarto del ancho de la pantalla | 2 |
 | `PointLight` por efecto / a la vez | 1 / 2, `Shadows = false`, y nunca en algo que se queda |
 | Tiempo medio de la etiqueta `Effects` | 0,1 ms en PC |
 
@@ -86,14 +88,18 @@ Si parece largo, recórtalo a la mitad, no un poco.
 
 - Aclarar la pantalla se hace solo con `Flash.play()`: opacidad 0,4 como mucho, subida de 0,12 s o
   más, y 2 s entre dos. No se sube ninguno de esos números.
+- Cuenta como destello todo lo que aclara la pantalla de golpe: también un cielo oscuro que se ilumina
+  con el rayo, o un velo claro que cruza la cámara. Mismo tope, y nada de eso en `Low`.
 - Nada parpadea. Un rayo tiene una sola bajada de luz; un reposo no va más rápido que cada 3 s.
 - Los cambios de cielo duran 1 s o más.
 
-**`Low`** no es el efecto roto: es el mismo mensaje con una sola capa. Quedan la pieza que dice
-dónde, sin brillo, y el texto. Se van las partículas, el destello, las luces y las segundas capas.
+**`Low`** no es el efecto roto: es el mismo mensaje con lo mínimo. Quedan la forma que dice dónde
+(un adorno, que no se apaga de noche), los anillos y el texto. Se van las partículas, el Neon, el
+destello, las luces y las capas translúcidas de más.
 
-**`GuiService.ReducedMotionEnabled`:** sin temblor, sin barridos y sin respiración. Queda la forma,
-quieta, y aparece fundiéndose.
+**Menos movimiento** (`CameraShot.isStill()`; dentro de `Effects` llega ya como `Low` por `setDetail`):
+sin temblor, barridos, giros, respiración ni cosas que caen. La forma aparece quieta, fundiéndose en
+0,3 s, y se va igual. Queda el texto.
 
 ## 5. Reglas del código
 
@@ -101,22 +107,23 @@ quieta, y aparece fundiéndose.
 - Todo sale de una reserva y vuelve a ella. En un bucle no hay `Instance.new`, tablas ni secuencias.
 - Un bucle: el de `Effects`. Ningún efecto abre el suyo ni usa `task.delay`.
 - Cada pieza: `Anchored`, y `CanCollide`, `CanTouch`, `CanQuery` y `CastShadow` en `false`.
-- Números en `Config/EffectLooks`. El cielo, por `AmbienceView`.
+- Números en `Config/EffectLooks` si es un estallido y en `Config/<Nombre>Looks` si se queda. El cielo,
+  por `AmbienceView`.
 
 ## 6. Verlo antes de enseñarlo
 
-Un efecto está hecho cuando has mirado, con Read, estas imágenes suyas:
+El laboratorio (`vfxlab/`, instrucciones en `docs/vfx/laboratorio.md`) para el reloj del efecto en
+cada momento y saca la hoja de fotogramas. Un efecto está hecho cuando has mirado, con Read:
 
 1. **La secuencia:** 8 fotogramas a −0,3, 0, 0,1, 0,2, 0,4, 0,8, 1,5 y 3 s, desde la altura de la
    cámara del jugador.
 2. **La distancia:** en el golpe y en reposo a 10, 40 y 120 studs, y desde donde dice la ficha.
-3. **El fondo:** sobre el suelo más claro (`Frost`) y el más oscuro, de día y de noche.
-4. **`Low`**, la misma secuencia.
+3. **El fondo:** sobre `Frost` y sobre `Swamp`, de día y de noche.
+4. **`Low`**, de día y de noche.
 5. **En gris**, el golpe.
 
-Pregúntate en cada una: ¿se entiende qué pasó y dónde sin leer nada? ¿Se ve la bestia? El
-laboratorio que saca estas imágenes está en `docs/vfx/laboratorio.md`; si todavía no existe, con
-`execute_luau` y `screen_capture` en tu Studio.
+Pregúntate en cada una: ¿se entiende qué pasó y dónde sin leer nada? ¿Se ve la bestia? Describe lo
+que ves como si no conocieras el código: esa frase es la lista de fallos. Arregla el mayor y repite.
 
 Lo que no hayas visto se entrega como «sin ver», con esas palabras.
 
@@ -130,6 +137,9 @@ Lo que no hayas visto se entrega como «sin ver», con esas palabras.
 | Confuso | Demasiadas capas a la vez | Quita la que no echarías de menos en gris |
 | Flojo | Sin anticipación, o crece a ritmo constante | 0,3 s antes del golpe; crecer frenando |
 | Lento | Resto largo | A la mitad |
-| Una pegatina en el suelo | El anillo nace a su tamaño | Que crezca y se apague a la vez |
+| Partículas que no están | Nacen dentro del cuerpo, o el `Rate` se apagó de lejos | `ShapeStyle` `Surface` y `ZOffset`; piezas para lo lejano |
+| Un tubo oscuro en `Low` | `SmoothPlastic` a la sombra | Un `HandleAdornment` |
+| Una pegatina en el suelo | El anillo nace a su tamaño | Que nazca pequeño y gordo, y se rompa |
+| Suelo negro al oscurecer | `Brightness` del `ColorCorrectionEffect` resta | Oscurece con `TintColor`; mira `Swamp` |
 | Falta en algunos | Reserva de cuatro por nombre | Un efecto que los abarque a todos |
 | Negro de noche | `LightInfluence` 1 | 0, escrito siempre |

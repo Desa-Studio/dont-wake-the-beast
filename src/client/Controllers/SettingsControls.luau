@@ -80,6 +80,8 @@ local function apply()
 		ctx.MapPieceView.setDetail(wanted)
 		ctx.AmbienceView.setDetail(wanted)
 		ctx.SceneryView.setDetail(wanted)
+		ctx.NightView.setDetail(wanted)
+		ctx.GiantView.setDetail(wanted)
 	end
 end
 

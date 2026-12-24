@@ -51,7 +51,7 @@ function EffectSteps.join()
 		trip = {},
 		pen = PenSteps.beasts(5, COMMON),
 		coins = coins,
-		uncollected = { value = 300, at = 0, rate = 0 },
+		uncollected = { value = 300, at = 0, rate = 5 },
 		upgrades = EffectSteps.levels(1),
 		speed = 140,
 		rebirths = 2,

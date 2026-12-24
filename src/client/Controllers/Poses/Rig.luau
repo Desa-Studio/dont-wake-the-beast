@@ -86,6 +86,8 @@ local ELBOW_SHARE = 0.45
 local SAME = 1e-3
 -- Behind the torso and a little down: where the elbows of an arm that reaches point.
 local ELBOWS = Vector3.new(0, -0.3, 1)
+-- The lips on a head, as shares of its size from its middle, and how far before them the hand is.
+local LIPS, BEFORE = Vector3.new(0.04, -0.2, -0.5), Vector3.new(0, 0, -0.12)
 
 local Rig = {}
 
@@ -244,30 +246,37 @@ local function turnJoint(rig: Rig, joint: Joint, turn: CFrame, weight: number): 
 	return goal
 end
 
--- Has both arms reach for `hands`, from the root, with the torso at `torso`.
-local function reach(rig: Rig, hands: Pose.Hands, torso: CFrame, weight: number)
+-- Has the arm on the left, or the other one, reach for `target`, from the root, with the torso at `torso`.
+local function reach(rig: Rig, isLeft: boolean, target: Vector3, torso: CFrame, weight: number)
 	local joints = rig.joints
-	for _, isLeft in { true, false } do
-		local shoulder = if isLeft then joints.LeftShoulder else joints.RightShoulder
-		local from = torso * shoulder.socket
-		local held = LimbRules.reach(
-			if isLeft then rig.arms.left else rig.arms.right,
-			from:PointToObjectSpace(if isLeft then hands.left else hands.right),
-			from:VectorToObjectSpace(ELBOWS)
-		)
-		turnJoint(rig, shoulder, held.shoulder, weight)
-		local elbow = if isLeft then joints.LeftElbow else joints.RightElbow
-		if elbow then
-			turnJoint(rig, elbow, held.elbow, weight)
-		end
+	local shoulder = if isLeft then joints.LeftShoulder else joints.RightShoulder
+	local from = torso * shoulder.socket
+	local held = LimbRules.reach(
+		if isLeft then rig.arms.left else rig.arms.right,
+		from:PointToObjectSpace(target),
+		from:VectorToObjectSpace(ELBOWS)
+	)
+	turnJoint(rig, shoulder, held.shoulder, weight)
+	local elbow = if isLeft then joints.LeftElbow else joints.RightElbow
+	if elbow then
+		turnJoint(rig, elbow, held.elbow, weight)
 	end
+end
+
+-- Where the lips are, from the root, once the neck has turned, with the torso at `torso`.
+local function lipsOf(rig: Rig, torso: CFrame): Vector3
+	local neck = rig.joints.Neck
+	local head = neck.at.Part1
+	local size = if head then head.Size else Vector3.one
+	return torso * neck.c0 * neck.at.Transform * neck.outOf * (LIPS * size + BEFORE)
 end
 
 -- Has the arms of `rig` as `pose` says, with the torso at `torso`.
 local function writeArms(rig: Rig, pose: Pose.Pose, torso: CFrame, weight: number)
 	local joints, turns, hands = rig.joints, pose.turns, pose.hands
 	if hands then
-		reach(rig, hands, torso, weight)
+		reach(rig, true, hands.left, torso, weight)
+		reach(rig, false, hands.right, torso, weight)
 	elseif rig.stiff then
 		local left = REST:Lerp(turns.LeftElbow, ELBOW_SHARE)
 		local right = REST:Lerp(turns.RightElbow, ELBOW_SHARE)
@@ -278,6 +287,10 @@ local function writeArms(rig: Rig, pose: Pose.Pose, torso: CFrame, weight: numbe
 		turnJoint(rig, joints.LeftElbow, turns.LeftElbow, weight)
 		turnJoint(rig, joints.RightShoulder, turns.RightShoulder, weight)
 		turnJoint(rig, joints.RightElbow, turns.RightElbow, weight)
+	end
+	if pose.lips and hands == nil then
+		-- Over what the arm was given above: a joint keeps only the last turn written in it.
+		reach(rig, false, lipsOf(rig, torso), torso, weight)
 	end
 end
 

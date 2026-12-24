@@ -30,6 +30,8 @@ export type Pose = {
 	read turns: { [JointName]: CFrame },
 	-- With it, the arms reach for these places and the turns of shoulders and elbows do not count.
 	hands: Hands?,
+	-- With it, the right hand is at the lips, wherever the head of this avatar is.
+	lips: boolean,
 	-- How much of the hips, the back and the head is the pose's, from 0, those of the animation, to 1,
 	-- and how much of the legs.
 	body: number,

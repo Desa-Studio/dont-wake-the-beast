@@ -62,8 +62,13 @@ export type TripApi<S> = {
 	read holdsCage: (session: S) -> boolean,
 	-- Uses a Second Chance on the escape window that is open; false when none is.
 	read rescue: (session: S) -> boolean,
+	-- Stops every sleep bar of the session, also of what it loads later, from when `cause` is on until
+	-- it is off; what the player runs into still takes from them. The night does (spec 007, J1).
+	read hold: (session: S, cause: string, on: boolean) -> (),
 	-- Fills the Calm charges; false when they are all there already.
 	read refillCalm: (session: S) -> boolean,
+	-- Whether somebody holds next to that beast to capture it.
+	read isCapturing: (beastId: string) -> boolean,
 	-- Only for DevTools: loads that wild beast and delivers it, through every check and signal of a
 	-- capture and of a delivery, from wherever the player is. False, and nothing changes, when the
 	-- player carries, has the escape window open, has a full pen or could not capture that beast.

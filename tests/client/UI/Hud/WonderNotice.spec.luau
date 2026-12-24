@@ -1,0 +1,158 @@
+--!strict
+-- Tests for WonderNotice: one line for a Crystal and for a star, a large title for a Shadow, nothing for a
+-- Golden nor for a Legendary, which has a banner of its own (spec 007, J4).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
+local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.Controllers.Effects.WonderSteps)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local Theme = require(UI.Theme)
+local PLACE = Vector3.new(0, 0, -400)
+local NAME = BeastRegistry.get("swamp_common").name
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local screen: ClientContext.ScreenHandle
+local root: GuiObject
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	stage = Stage.mount()
+	screen = require(UI.Hud.WonderNotice).build(stage, ctx)
+	root = screen.instance :: GuiObject
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- What it says now, its lines joined, or "" while it says nothing.
+local function said(): string
+	local lines: { [string]: string } = {}
+	for _, piece in if root.Visible then root:GetDescendants() else {} do
+		if
+			piece:IsA("Frame")
+			and piece.Visible
+			and (piece.Name == "Title" or piece.Name == "Line")
+		then
+			local text = piece:FindFirstChild("Text", true) :: TextLabel
+			expect(lines[piece.Name]).toBeNil()
+			lines[piece.Name] = text.Text
+		end
+	end
+	return if lines.Title then `{lines.Title} | {lines.Line}` else lines.Line or ""
+end
+
+local function come(id: string, kind: string)
+	Steps.send(harness, { wonders = { Steps.wonder(harness, id, kind, PLACE) } })
+	Steps.wait(harness, 0.05)
+end
+
+local function star(kind: string?)
+	Steps.send(harness, {
+		star = {
+			id = "beast-1",
+			species = "swamp_common",
+			biome = "Swamp",
+			x = 0,
+			z = -400,
+			at = harness.clock:now() + (if kind then 0 else Wonders.Star.WarnSeconds),
+			kind = kind,
+		},
+	})
+	Steps.wait(harness, 0.05)
+end
+
+describe("WonderNotice", function()
+	it("says where a Crystal sleeps, in a line that leaves", function()
+		come("a", "Crystal")
+		expect(said()).toBe(`A Crystal {NAME} is sleeping in Swamp!`)
+
+		Steps.wait(harness, Theme.Wonders.Seconds)
+		expect(said()).toBe("")
+	end)
+
+	it("says a Shadow large, once its bolt falls", function()
+		come("a", "Shadow")
+		expect(said()).toBe("")
+		Steps.wait(harness, WonderLooks.Omen.StrikeAt)
+		expect(said()).toBe(`Shadow {NAME} | It sleeps in Swamp!`)
+
+		Steps.wait(harness, Theme.Wonders.TitleSeconds)
+		expect(said()).toBe("")
+	end)
+
+	it("says nothing of a Legendary, which has its banner", function()
+		come("a", "Legendary")
+		expect(said()).toBe("")
+	end)
+
+	it("says where a star is falling, and what it made", function()
+		star()
+		expect(said()).toBe("A star is falling on Swamp!")
+		Steps.wait(harness, Wonders.Star.WarnSeconds)
+		star("Golden")
+		expect(said()).toBe(`The star made a Golden {NAME}!`)
+	end)
+end)
+
+describe("WonderNotice one at a time", function()
+	it("says one thing after the other", function()
+		come("a", "Crystal")
+		star()
+		expect(said()).toBe(`A Crystal {NAME} is sleeping in Swamp!`)
+		Steps.wait(harness, Theme.Wonders.Seconds)
+		expect(said()).toBe("A star is falling on Swamp!")
+	end)
+
+	it("lets a Shadow go before the rest of what waits", function()
+		come("a", "Crystal")
+		star()
+		Steps.send(harness, {
+			wonders = {
+				Steps.wonder(harness, "a", "Crystal", PLACE, 1),
+				Steps.wonder(harness, "b", "Shadow", PLACE),
+			},
+		})
+		Steps.wait(harness, Theme.Wonders.Seconds)
+		expect(said()).toBe(`Shadow {NAME} | It sleeps in Swamp!`)
+	end)
+
+	it("tells once what a star made of a Crystal", function()
+		star("Crystal")
+		local made = Steps.wonder(harness, "beast-1", "Crystal", PLACE)
+		made.fell = true
+		Steps.send(harness, { wonders = { made } })
+		Steps.wait(harness, 0.05)
+		expect(said()).toBe(`The star made a Crystal {NAME}!`)
+		Steps.wait(harness, Theme.Wonders.Seconds)
+		expect(said()).toBe("")
+	end)
+
+	it("is silent while a panel is open", function()
+		come("a", "Crystal")
+		ctx.PanelControls.open("Shop")
+		Steps.wait(harness, 0.05)
+		expect(said()).toBe("")
+	end)
+end)
