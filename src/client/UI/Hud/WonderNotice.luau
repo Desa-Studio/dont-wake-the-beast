@@ -142,13 +142,23 @@ local function dropOf(root: Frame, layer: Instance): number
 	return math.max(0, under - root.Position.Y.Offset) / HudLayout.growth(layer)
 end
 
--- The functions that put `news` in the queue and that move it on by some seconds: what is said stays a
--- while.
+-- Puts the lines of `voice`, which say `news`, `top` px down.
+local function arrange(voice: Voice, news: News, top: number)
+	voice.title.instance.Position = UDim2.fromOffset(0, top)
+	voice.line.instance.Position = UDim2.fromOffset(0, top + if news.title then LOOK.Title else 0)
+end
+
+-- The functions that put `news` in the queue, that move it on by some seconds, as what is said stays a while,
+-- and that put it in its place again.
 local function speaker(
 	voices: { [string]: Voice },
 	root: Frame,
 	layer: Instance
-): ((news: News?) -> (), (seconds: number, voice: Speech.Voice) -> ())
+): (
+	(news: News?) -> (),
+	(seconds: number, voice: Speech.Voice) -> (),
+	() -> ()
+)
 	local queue: { Waiting } = {}
 	local now: News?, left = nil :: News?, 0
 	local function hush()
@@ -165,10 +175,7 @@ local function speaker(
 		now, left = news, if news.title then LOOK.TitleSeconds else LOOK.Seconds
 		voice.title.say(news.title)
 		voice.line.say(news.line)
-		local top = dropOf(root, layer)
-		voice.title.instance.Position = UDim2.fromOffset(0, top)
-		voice.line.instance.Position =
-			UDim2.fromOffset(0, top + if news.title then LOOK.Title else 0)
+		arrange(voice, news, dropOf(root, layer))
 		root.Visible = true
 	end
 	local function add(news: News?)
@@ -189,7 +196,13 @@ local function speaker(
 			say(first.news)
 		end
 	end
-	return add, step
+	-- Its place moves with the screen and with what the player carries, also while it shows.
+	local function settle()
+		if now then
+			arrange(voices[now.tone], now, dropOf(root, layer))
+		end
+	end
+	return add, step, settle
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -198,9 +211,13 @@ function WonderNotice.build(parent: Instance, ctx: ClientContext): ClientContext
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
 	root.Visible = false
 	local grower, grow = HudLayout.grower(root)
-	local add, step = speaker(buildVoices(grower, trove), root, parent)
+	local add, step, settle = speaker(buildVoices(grower, trove), root, parent)
 	root.Parent = parent
 	HudLayout.followSpeech(root, parent, ctx, SIZE, trove, grow)
+	trove:Connect(root:GetPropertyChangedSignal("Position"), settle)
+	HudLayout.follow(parent, trove, function()
+		settle()
+	end)
 	local voice = Speech.join(parent, ctx, "Wonder", trove, function() end)
 	trove:Connect(ctx.WonderControls.Appeared, function(view: Wonder.WonderView)
 		add(newsOf(view))
