@@ -98,6 +98,20 @@ describe("Omen", function()
 		expect(Steps.lit(harness, BOLT)).toEqual({})
 		expect(#Steps.lit(harness, PILLAR)).toBe(1)
 	end)
+end)
+
+describe("Omen and what was there", function()
+	it("leaves no work for every frame once it is over", function()
+		come("Shadow")
+		-- Somebody gets it before the bolt.
+		Steps.wait(harness, 0.5)
+		Steps.send(harness, { wonders = {} })
+		Steps.wait(harness, OMEN.Seconds)
+
+		local all = jest.spyOn(ctx.WonderControls, "all")
+		Steps.wait(harness, 1)
+		expect(#all.mock.calls < 10).toBe(true)
+	end)
 
 	it("is for a Shadow alone, and not for one that was there before the player", function()
 		come("Crystal")

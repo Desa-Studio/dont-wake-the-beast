@@ -9,6 +9,7 @@ local CartTypes = require(script.Parent.Cart)
 local CollectionTypes = require(script.Parent.Collection)
 local Deps = require(script.Parent.Deps)
 local Economy = require(script.Parent.Economy)
+local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
 local ProfileStoreTypes = require(script.Parent.ProfileStore)
@@ -225,6 +226,24 @@ export type BeastsService = ServerModule & {
 	read setSlot: (beastId: string, slot: number?) -> (),
 }
 
+-- The night that falls on every server at once (spec 007, J1). Every other module asks it, and not
+-- NightRules, what time of the night it is: a trial may have moved its clock.
+export type NightService = ServerModule & {
+	-- Seconds of the clock of the night, which NightRules takes: the one the clients share plus the
+	-- shift of a trial.
+	read now: () -> number,
+	-- Whether it is night: no beast wakes up by itself.
+	read isAsleep: () -> boolean,
+	-- What the chance of each mutation of a beast born now is multiplied by.
+	read mutationFactor: () -> number,
+	-- Moves the clock of the night ahead, for every client too, to a little before the next night of
+	-- that kind. Only DevTools calls it.
+	read jump: (kind: NightTypes.Trial) -> (),
+	-- Fires when a night falls, with its number, and when it ends and the new beasts come.
+	read Fell: Signal<number>,
+	read Dawned: Signal<number>,
+}
+
 -- The trip of each player on foot: its functions are in Types/Trip.
 export type TripService = ServerModule & TripTypes.TripApi<Session>
 
@@ -298,6 +317,7 @@ export type ServerContext = {
 	read Movement: MovementService,
 	read World: WorldService,
 	read Hazards: HazardsService,
+	read Night: NightService,
 	read Beasts: BeastsService,
 	read Pen: PenService,
 	read Trip: TripService,

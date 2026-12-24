@@ -109,6 +109,19 @@ describe("FallingStar when it falls", function()
 		expect(Steps.lit(harness, "StarFall")).toEqual({})
 	end)
 
+	it("ends over the beast that changed, also when it was another one until the end", function()
+		local other = place + Vector3.new(-90, 0, 40)
+		call(place)
+		Steps.wait(harness, STAR.WarnSeconds - 0.05)
+		call(other)
+		Steps.wait(harness, 0.15)
+
+		local effects = assert(harness.viewRoot:FindFirstChild("Effects"), "expected the effects")
+		local ball = effects:FindFirstChild("StarBall", true) :: BasePart
+		expect(ball.Transparency < 1).toBe(true)
+		expect(Steps.apart(ball.Position, other) < 0.1).toBe(true)
+	end)
+
 	it("keeps its light in Low, without specks", function()
 		ctx.Effects.setDetail("Low")
 		call(place)

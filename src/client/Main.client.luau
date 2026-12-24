@@ -44,6 +44,8 @@ local LandmarkView = require(Controllers.LandmarkView)
 local MapPieceView = require(Controllers.MapPieceView)
 local Moments = require(Controllers.Moments)
 local NetClient = require(Controllers.NetClient)
+local NightControls = require(Controllers.NightControls)
+local NightView = require(Controllers.NightView)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
 local Poses = require(Controllers.Poses)
@@ -79,6 +81,7 @@ local MODULES: { Lifecycle.Module } = {
 	SettingsControls,
 	GoalControls,
 	WonderControls,
+	NightControls,
 	PanelControls,
 	PenView,
 	TreadmillView,
@@ -93,6 +96,7 @@ local MODULES: { Lifecycle.Module } = {
 	LandmarkView,
 	AmbienceView,
 	SceneryView,
+	NightView,
 	Moments,
 	Effects,
 	Audio,
@@ -308,6 +312,7 @@ local expected: ClientContext.ClientContext = {
 	SettingsControls = SettingsControls,
 	GoalControls = GoalControls,
 	WonderControls = WonderControls,
+	NightControls = NightControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
 	TreadmillView = TreadmillView,
@@ -322,6 +327,7 @@ local expected: ClientContext.ClientContext = {
 	LandmarkView = LandmarkView,
 	AmbienceView = AmbienceView,
 	SceneryView = SceneryView,
+	NightView = NightView,
 	Moments = Moments,
 	Effects = Effects,
 	Audio = Audio,

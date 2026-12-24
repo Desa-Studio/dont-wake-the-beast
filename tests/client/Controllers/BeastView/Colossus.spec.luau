@@ -111,6 +111,33 @@ describe("A Legendary somebody gets", function()
 		expect((take(loose)):GetScale()).toBeCloseTo(last, 3)
 	end)
 
+	it("shrinks against the chest, wherever its carrier looks", function()
+		local model = lying("meadow_legendary", "Sleeping")
+		local drawing = take(model)
+		local root = harness.roots[CarrySteps.carrier] :: BasePart
+		root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, math.pi / 2, 0)
+		ClientHarness.advance(harness, FRAME)
+
+		-- It looks along X: Z is from side to side.
+		local low, high = CarrySteps.cornersOf(drawing)
+		expect(math.abs((low.Z + high.Z) / 2 - root.Position.Z) < 0.15).toBe(true)
+	end)
+end)
+
+describe("A Legendary that shrank already", function()
+	it("does not when its carrier comes into sight long after", function()
+		local model = lying("meadow_legendary", "Sleeping")
+		model:SetAttribute("Carrier", CarrySteps.carrier)
+		model:SetAttribute("State", "Carried")
+		for _ = 1, 10 do
+			ClientHarness.check(harness)
+		end
+		local drawing = take(model)
+		local before = drawing:GetScale()
+		ClientHarness.advance(harness, 1)
+		expect(drawing:GetScale()).toBeCloseTo(before, 4)
+	end)
+
 	it("does it once: not when another takes it", function()
 		local model = lying("meadow_legendary", "Sleeping")
 		take(model)

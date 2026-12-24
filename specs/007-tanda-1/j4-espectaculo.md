@@ -48,3 +48,30 @@ dormida y la cambia delante de todos.
 | J4-D10 | El temblor y el destello de la `Shadow` solo alcanzan 300 studs y se debilitan con la distancia | El cielo y el cartel ya son de todos; sacudir a quien carga una bestia lejos sería un castigo | `WonderLooks.Omen.NearStuds` |
 | J4-D11 | Un aviso a la vez y por rareza: `Shadow`, estrella, `Crystal`; lo que espera más de 6 s no se dice | En una `Golden Moon` pueden nacer varias en el mismo amanecer | `rank` en `Hud/WonderNotice` |
 | J4-D12 | La columna no vuelve si una bestia capturada se escapa | Entonces ya tiene su baliza de bestia suelta | `Services/Wonders` |
+
+## Fichas de los efectos
+
+**`Shadow` que nace** · peldaño 4, una vez por hora · el jugador siente «esto no pasa nunca» y corre hacia el violeta.
+Se ve desde todo el mapa (columna de 640 studs de alto; más allá de 400 studs, dibujada a 400). Se entera por `wonders`, con su lugar.
+En gris: una pantalla que se apaga y una línea quebrada blanca. Colores: 242, 218, 255 / 158, 66, 255 / 46, 8, 96.
+
+| t (s) | Fase | Qué | Números |
+|---|---|---|---|
+| −1,2 a −0,2 | Anticipación | el cielo se oscurece hacia el violeta | brillo −0,30 |
+| −0,6 a 0 | Anticipación | un anillo se cierra donde va a caer | de 16 a 2 studs |
+| 0 | Golpe | rayo entero, de golpe, con dos ramas; destello y temblor a menos de 300 studs | 0,5 s, una sola bajada |
+| 0 a 1,2 | Resto | onda por el suelo que se rompe en tres arcos, y otra oscura detrás; cartel | 90 studs |
+| 0,3 | Resto | se abre la columna, y se queda | 15 studs de ancho, más de lejos |
+| 1,4 a 2,6 | Salida | vuelve la luz | |
+
+En `Low` o con menos movimiento: cielo, rayo, el anillo claro, columna y cartel. Momento para el sonido: `WonderAppeared` con `Shadow`.
+
+**`Crystal` que nace** · peldaño 3, cada 12 minutos · «hay una, ¿llego?». Estallido de cristales y anillo a sus pies, columna azul que se
+queda hasta la captura, y una línea para todos. En `Low`: columna, anillo claro y línea. Momento: `WonderAppeared` con `Crystal`.
+
+**Estrella fugaz** · peldaño 4, cada diez minutos · «¡cae allí!». Aviso e hilo dorado en el lugar a los −10 s; cruza el cielo desde −6 s;
+el anillo se cierra desde −1,2 s; bola de luz de 11 studs a los 0 s, y la bestia cambia detrás de ella; anillo y chispas de la mutación que
+tocó. En `Low`: estrella, estela, hilo y anillo. Momentos: `StarCalled` y `StarFell`.
+
+**Tener una** · peldaño 1 · destellos del color sobre la que duerme cerca (`Golden`, 60 studs), estallido al capturarla, estela corta al
+llevarla y aura baja en el corral, tres por corral como mucho. En `Low`: solo el color de su modelo.

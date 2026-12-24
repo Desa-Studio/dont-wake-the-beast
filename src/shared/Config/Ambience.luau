@@ -25,6 +25,8 @@ export type Ambience = {
 	read Tint: Color3,
 	read Saturation: number,
 	read Sky: Skybox,
+	-- How many stars it has: none when absent.
+	read Stars: number?,
 }
 
 export type AmbienceConfig = {
@@ -33,6 +35,9 @@ export type AmbienceConfig = {
 	read Stages: { [string]: Ambience },
 	-- The sky of the base.
 	read HomeSky: Skybox,
+	-- The light of the night all over the map (spec 007, J1), of a normal one and of a Golden Moon.
+	read Night: Ambience,
+	read GoldenNight: Ambience,
 }
 
 local RGB, C = Color3.fromRGB, Color3.new
@@ -133,6 +138,46 @@ local STAGES: { [string]: Ambience } = {
 }
 table.freeze(STAGES)
 
-local Config: AmbienceConfig = table.freeze({ Seconds = 2, Stages = STAGES, HomeSky = DAY })
+-- Blue shade, never black: the way, the rocks and the beasts are made out by it. The sky with the darkest
+-- top is that of Frost.
+local NIGHT: Ambience = table.freeze({
+	ClockTime = 0,
+	Brightness = 0.9,
+	Ambient = C(0.3, 0.3, 0.46),
+	OutdoorAmbient = C(0.28, 0.29, 0.48),
+	Shift = C(0, 0, 0.04),
+	Density = 0.26,
+	Haze = 1.2,
+	Air = RGB(74, 68, 124),
+	Decay = RGB(48, 44, 98),
+	Tint = RGB(210, 208, 255),
+	Saturation = 0,
+	Sky = FROST.Sky,
+	Stars = 3000,
+})
+
+local GOLDEN_NIGHT: Ambience = table.freeze({
+	ClockTime = 0,
+	Brightness = 1.1,
+	Ambient = C(0.42, 0.35, 0.34),
+	OutdoorAmbient = C(0.42, 0.34, 0.36),
+	Shift = C(0.08, 0.05, 0),
+	Density = 0.26,
+	Haze = 1.4,
+	Air = RGB(150, 104, 84),
+	Decay = RGB(104, 66, 84),
+	Tint = RGB(255, 232, 196),
+	Saturation = 0.04,
+	Sky = FROST.Sky,
+	Stars = 3000,
+})
+
+local Config: AmbienceConfig = table.freeze({
+	Seconds = 2,
+	Stages = STAGES,
+	HomeSky = DAY,
+	Night = NIGHT,
+	GoldenNight = GOLDEN_NIGHT,
+})
 
 return Config

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local WondersConfig = require(ReplicatedStorage.Shared.Config.Wonders)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
@@ -224,6 +225,21 @@ describe("Wonders star without a beast", function()
 			local isLegendary = BeastRegistry.get(record.species).rarity == "Legendary"
 			expect(record.mutation).toBe(if isMeadow and not isLegendary then "Golden" else nil)
 		end
+	end)
+
+	it("comes with the nights of a tester who moves the clock", function()
+		local player = ServerHarness.enter(h, USER, SPAWN)
+		h.ctx.Night.jump("Golden")
+		-- The dawn of this night or of the next one.
+		local seen: Wonder.StarView? = nil
+		for _ = 1, 2 * Night.EverySeconds do
+			ServerHarness.step(h, 1)
+			seen = seen or ServerHarness.lastState(h, player, "star") :: any
+		end
+		local star = assert(seen, "expected a star")
+		local shift = h.ctx.Night.now() - h.clock:now()
+		local fall = star.at + shift
+		expect(math.abs(StarRules.nextFall(fall - 1) - fall) < 1.5).toBe(true)
 	end)
 
 	it("falls when a tester asks for one", function()
