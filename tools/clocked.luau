@@ -5,12 +5,12 @@
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 
+local ClockSites = require("./lib/ClockSites")
+
 local COPY = "build/clocked"
 local OUTPUT = "build/clocked.rbxl"
 local PROJECT = "default.project.json"
 local CLOCK = "tests/perf/Clock.luau"
--- What the game calls for a label, and what the copy does instead.
-local REQUIRED = 'require(game:GetService("ReplicatedStorage").Shared.Clock)'
 
 -- Puts the clock where the labels are in every file under `folder`, and returns how many labels.
 local function clock(folder: string): number
@@ -20,10 +20,8 @@ local function clock(folder: string): number
 		if fs.isDir(path) then
 			count += clock(path)
 		elseif string.match(name, "%.luau$") then
-			local source, found =
-				string.gsub(fs.readFile(path), "debug%.profilebegin%(", `{REQUIRED}.enter(`)
+			local source, found = ClockSites.stamp(fs.readFile(path))
 			if found > 0 then
-				source = string.gsub(source, "debug%.profileend%(%)", `{REQUIRED}.leave()`)
 				fs.writeFile(path, source)
 				count += found
 			end
