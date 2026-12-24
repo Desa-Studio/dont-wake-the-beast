@@ -37,6 +37,8 @@ export type Options = {
 	read trainPerTrip: number,
 	-- The whole game of Config when nil.
 	read world: SimState.World?,
+	-- The coins somebody gives the player as each rebirth starts, by the rebirths done; none when nil.
+	read gift: ((rebirths: number) -> number)?,
 }
 export type Event = SimState.Event
 -- What the player had when it left for a trip: the biome it went to, its Speed, its upgrades and the
@@ -67,6 +69,9 @@ type Sim = {
 	biomeAt: { [string]: number },
 	outings: { Outing },
 	rates: { number },
+	read gift: ((rebirths: number) -> number)?,
+	-- For how many rebirths the gift came.
+	gifted: number,
 	-- When the player was last comforted for a beast it lost.
 	comfortedAt: number,
 }
@@ -287,6 +292,10 @@ end
 -- One round of the policy. False when the run ends.
 local function round(sim: Sim): boolean
 	local state = sim.state
+	if sim.gift and sim.gifted == sim.rebirths then
+		state.coins += sim.gift(sim.rebirths)
+		sim.gifted += 1
+	end
 	local trip = HuntSim.nextTrip(state)
 	if trip then
 		noteOuting(sim, trip)
@@ -319,6 +328,8 @@ function ProgressSim.run(options: Options): Run
 		biomeAt = {},
 		outings = {},
 		rates = {},
+		gift = options.gift,
+		gifted = 0,
 		comfortedAt = -math.huge,
 	}
 	while sim.state.now < sim.state.seconds do

@@ -39,6 +39,7 @@ beforeEach(function()
 		Upgrades = require(Panels.UpgradesPanel).build(stage, ctx),
 		Rebirth = require(Panels.RebirthPanel).build(stage, ctx),
 		Settings = require(Panels.SettingsPanel).build(stage, ctx),
+		Codes = require(Panels.CodesPanel).build(stage, ctx),
 	}
 	ctx.PanelControls.open("More")
 end)
@@ -63,7 +64,7 @@ local function press(panel: string, name: string)
 end
 
 describe("MorePanel", function()
-	for _, panel in { "Pen", "Upgrades", "Rebirth", "Biomes", "Settings" } do
+	for _, panel in { "Pen", "Upgrades", "Rebirth", "Biomes", "Codes", "Settings" } do
 		it(`opens each panel from More: {panel}, which closes back to the game`, function()
 			press("More", `Open{panel}`)
 			local open = ctx.PanelControls.current()
