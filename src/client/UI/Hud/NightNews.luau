@@ -7,6 +7,7 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -82,7 +83,8 @@ function NightNews.follow(
 		if news then
 			say(news, false)
 		end
-		local stray = if moment.phase == "Dawn" then NightNews.ofStray(ctx) else nil
+		local hasStray = moment.phase == "Dawn" and NightRules.bringsStray(moment.index)
+		local stray = if hasStray then NightNews.ofStray(ctx) else nil
 		if stray then
 			say(stray, false)
 		end

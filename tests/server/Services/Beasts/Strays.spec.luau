@@ -1,5 +1,5 @@
 --!strict
--- Tests for Beasts, strays: after each night a Common of the next biome sleeps at the end of each biome but
+-- Tests for Beasts, strays: after every other night a Common of the next biome sleeps at the end of each biome but
 -- the last one, and who has that biome open may capture it (spec 007, J1).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -8,6 +8,7 @@ local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
+local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -36,10 +37,18 @@ afterEach(function()
 	ServerHarness.destroy(h)
 end)
 
--- Lets the clock get past the next dawn, to the day.
+-- Lets the clock get past the next dawn, to the day, and returns the number of that night.
+local function nextDawn(): number
+	local night = NightRules.at(h.clock:now())
+	ServerHarness.step(h, night.endsAt + NightConfig.DawnSeconds + 0.5 - h.clock:now())
+	return night.index
+end
+
+-- The same until a dawn that brings strays.
 local function dawn()
-	local endsAt = NightRules.at(h.clock:now()).endsAt
-	ServerHarness.step(h, endsAt + NightConfig.DawnSeconds + 0.5 - h.clock:now())
+	repeat
+		local index = nextDawn()
+	until NightRules.bringsStray(index)
 end
 
 -- The strays that sleep now, by the biome they wandered into.
@@ -88,12 +97,23 @@ describe("Strays", function()
 		end
 	)
 
-	it("go with the next night if nobody caught them, and another one comes", function()
+	it(
+		"go with the next night if nobody caught them, and others come with the one after",
+		function()
+			dawn()
+			local old = strays().Meadow
+			nextDawn()
+			expect((h.ctx.Beasts.get(old.id) :: any).state).toBe("Gone")
+			expect(next(strays())).toBeNil()
+			nextDawn()
+			expect(strays().Meadow.id).never.toBe(old.id)
+		end
+	)
+
+	it("never sleep there when a star falls, which would turn one", function()
 		dawn()
-		local old = strays().Meadow
-		dawn()
-		expect((h.ctx.Beasts.get(old.id) :: any).state).toBe("Gone")
-		expect(strays().Meadow.id).never.toBe(old.id)
+		local now = h.clock:now()
+		expect(StarRules.nextFall(now) > NightRules.at(now).endsAt).toBe(true)
 	end)
 
 	it("show the client where each one wandered into", function()
@@ -138,9 +158,8 @@ describe("Strays that somebody took", function()
 		local night = NightRules.at(h.clock:now())
 		ServerHarness.step(h, night.startsAt + 1 - h.clock:now())
 		expect(capture(session, stray).ok).toBe(true)
-		dawn()
+		nextDawn()
 		expect((h.ctx.Beasts.get(stray.id) :: any).state).toBe("Carried")
-		expect(strays().Meadow).never.toBeNil()
 		ServerHarness.die(h, player)
 		local loose = assert(h.ctx.Beasts.get(stray.id), "expected the stray")
 		expect(loose.state).toBe("Loose")
