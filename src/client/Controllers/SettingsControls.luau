@@ -83,6 +83,7 @@ local function apply()
 		ctx.NightView.setDetail(wanted)
 		ctx.WeatherView.setDetail(wanted)
 		ctx.GiantView.setDetail(wanted)
+		ctx.CompanionView.setDetail(wanted)
 	end
 end
 

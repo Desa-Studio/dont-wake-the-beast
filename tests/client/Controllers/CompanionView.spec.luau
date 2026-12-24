@@ -120,6 +120,32 @@ describe("The companion of a player", function()
 	end)
 end)
 
+describe("The companions of a client that shows less", function()
+	it("are the own one and those near the camera, until it shows all again", function()
+		local far = Vector3.new(0, 0, -(Config.LowReachStuds + Config.ReachMargin + 10))
+		local own = enter(OWN, "meadow_common")
+		enter(OTHER, "meadow_common", Vector3.new(6, 0, -10))
+		enter(8000000003, "meadow_common", far)
+		start()
+		play(0.5)
+		expect(find(8000000003)).never.toBeNil()
+
+		ctx.CompanionView.setDetail("Low")
+		play(0.5)
+		expect(find(8000000003)).toBeNil()
+		expect(find(OTHER)).never.toBeNil()
+
+		ClientHarness.character(harness, OWN, harness.here + far)
+		play(0.5)
+		expect(own.Parent).never.toBeNil()
+		expect(find(OWN)).never.toBeNil()
+
+		ctx.CompanionView.setDetail("High")
+		play(0.5)
+		expect(find(8000000003)).never.toBeNil()
+	end)
+end)
+
 describe("The drawing of a companion", function()
 	it("moves its legs faster to keep up with them, and at their pace once it stands", function()
 		harness.creatures = { meadow_common = FakeCreature }
