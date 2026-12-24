@@ -89,7 +89,12 @@ describe("A Crystal that comes", function()
 		expect(Steps.lit(harness, "CrystalBurst")).toEqual({})
 
 		Steps.send(harness, { wonders = { Steps.wonder(harness, "b", "Crystal", near) } })
-		Steps.wait(harness, 0.03)
+		-- First a ring closes on it, and then there is nothing for an instant.
+		Steps.wait(harness, WonderLooks.Arrival.StrikeAt - 0.05)
+		expect(Steps.lit(harness, "CrystalBurst")).toEqual({})
+		expect(Steps.lit(harness, PILLAR)).toEqual({})
+		Steps.wait(harness, 0.1)
+		expect(#Steps.lit(harness, PILLAR)).toBe(1)
 		local lit = Steps.lit(harness, "CrystalBurst")
 		expect(#lit).toBe(1)
 		expect(Steps.apart(lit[1].Position, near) < 0.1).toBe(true)

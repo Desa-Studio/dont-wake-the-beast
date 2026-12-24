@@ -55,6 +55,21 @@ local function nearest(spot: BasePart): number
 	return best
 end
 
+-- The shapes that show at the feet of some beast.
+local function shapes(): { BasePart }
+	local found = {}
+	local effects = assert(harness.viewRoot:FindFirstChild("Effects"), "expected the effects")
+	for _, spot in effects:GetChildren() do
+		local piece = if spot.Name == "MutantCrown"
+			then spot:FindFirstChildWhichIsA("HandleAdornment")
+			else nil
+		if piece and piece.Visible then
+			table.insert(found, spot :: BasePart)
+		end
+	end
+	return found
+end
+
 describe("Auras", function()
 	it("stand on each mutated beast of a pen, and go with it", function()
 		pen({ "Golden", "", "Shadow" })
@@ -89,10 +104,37 @@ describe("Auras", function()
 		expect(Steps.lit(harness, AURA)).toEqual({})
 	end)
 
-	it("do not show in Low", function()
-		pen({ "Golden", "Crystal" })
+	it("keep in Low the shape at the feet of each, without light nor specks", function()
+		pen({ "Golden", "Crystal", "Shadow" })
+		expect(#shapes()).toBe(3)
 		ctx.Effects.setDetail("Low")
 		Steps.look(harness)
 		expect(Steps.lit(harness, AURA)).toEqual({})
+		expect(#shapes()).toBe(3)
+	end)
+
+	it("have another shape for each mutation, as big as the beast", function()
+		pen({ "Golden", "Crystal", "Shadow" })
+		local kinds = {}
+		for _, spot in shapes() do
+			local pieces = {}
+			for _, item in spot:GetChildren() do
+				pieces[item.ClassName] = (pieces[item.ClassName] or 0) + 1
+			end
+			table.insert(kinds, pieces)
+			expect(nearest(spot) < 0.2).toBe(true)
+		end
+		expect(kinds[1]).never.toEqual(kinds[2])
+		expect(kinds[2]).never.toEqual(kinds[3])
+		expect(kinds[1]).never.toEqual(kinds[3])
+	end)
+
+	it("take their shape away with the beast", function()
+		local model = pen({ "Golden" })
+		expect(#shapes()).toBe(1)
+		PenHarness.show(model, 1, {})
+		Steps.look(harness)
+		Steps.look(harness)
+		expect(shapes()).toEqual({})
 	end)
 end)
