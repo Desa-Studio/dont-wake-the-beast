@@ -156,6 +156,15 @@ function Body.place(session: Session, state: State)
 		Rig.park(rig, parkedAt(session, rig))
 	end
 	Rig.setFlags(rig, state.mode, state.restless, state.awake)
+	Rig.setCage(rig, state.cage, state.cageMax)
+end
+
+-- Shows on the body of `state` the life of its cage.
+function Body.showCage(state: State)
+	local rig = state.rig
+	if rig then
+		Rig.setCage(rig, state.cage, state.cageMax)
+	end
 end
 
 -- Shows on the body of `state` its mode and whether anything in it is restless or awake.
