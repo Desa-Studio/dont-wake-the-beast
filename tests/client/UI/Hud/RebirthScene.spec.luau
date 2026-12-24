@@ -1,0 +1,187 @@
+--!strict
+-- Tests for RebirthScene (J3-T3 of spec 007): what a rebirth took and gave, for four seconds or until a tap.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local LOOK = require(UI.Theme).Hud.Reborn
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local hud: Frame
+local screen: ClientContext.ScreenHandle
+local scene: Frame
+local watch: Probe.Watch
+-- Whether the player asked for less motion, and whether a film has the camera.
+local isStill: boolean
+local isFilmed: boolean
+
+beforeEach(function()
+	jest.resetModules()
+	watch = Probe.watch()
+	harness = ClientHarness.new()
+	stage = Stage.mount()
+	ctx = ClientHarness.boot(harness)
+	isStill, isFilmed = false, false
+	-- Reason: the context is read only for the game; a test gives it a camera.
+	local open = ctx :: any
+	open.deps.film = function(at: CFrame?): boolean
+		isFilmed = isFilmed or at ~= nil
+		return true
+	end
+	-- Reason: a test says it for the player.
+	(require(UI.Hud.Film) :: any).isStill = function(): boolean
+		return isStill
+	end
+	hud = Instance.new("Frame")
+	hud.Size = UDim2.fromScale(1, 1)
+	hud.Parent = stage
+	screen = require(UI.Hud.RebirthScene).build(stage, hud, ctx)
+	scene = screen.instance :: Frame
+	Steps.push(harness, { plot = 1, coins = 20400, rebirths = 0, speed = 2000 })
+	ClientHarness.advance(harness, 0)
+end)
+
+afterEach(function()
+	screen.destroy()
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+-- The player does the rebirth number `rebirths`, which takes every coin.
+local function rebirth(rebirths: number)
+	Steps.push(harness, { coins = 0, rebirths = rebirths, speed = 0 })
+	ClientHarness.advance(harness, 0)
+end
+
+-- Goes on until every card is there.
+local function reveal()
+	ClientHarness.advance(harness, LOOK.Spill + 0.01)
+	ClientHarness.advance(harness, 3 * LOOK.Stagger)
+end
+
+-- Whether the card named `name` shows; false when the rebirth has none.
+local function hasCard(name: string): boolean
+	local card = scene:FindFirstChild(name, true)
+	return card ~= nil and card:IsA("GuiObject") and card.Visible
+end
+
+describe("RebirthScene", function()
+	it("counts the coins down to 0, then says what the rebirth gave, and gives all back", function()
+		rebirth(1)
+		expect(scene.Visible and not hud.Visible).toBe(true)
+		expect(Probe.shows(scene, "20,400")).toBe(true)
+		expect(hasCard("TrainingCard")).toBe(false)
+
+		reveal()
+		expect(Probe.shows(scene, "REBIRTH 1!")).toBe(true)
+		expect(Probe.shows(scene, "Training 8/s")).toBe(true)
+		expect(Probe.shows(scene, "was 5/s")).toBe(true)
+		expect(Probe.shows(scene, "Your beasts stay!")).toBe(true)
+		expect(hasCard("CartCard")).toBe(false)
+
+		ClientHarness.advance(harness, LOOK.Seconds)
+		expect(scene.Visible).toBe(false)
+		expect(hud.Visible).toBe(true)
+		-- The camera is of the new treadmill (TreadmillView/RewardCamera).
+		expect(isFilmed).toBe(false)
+	end)
+
+	it("says the new cart of the second one", function()
+		Steps.push(harness, { rebirths = 1 })
+		ClientHarness.advance(harness, LOOK.Seconds + 0.01)
+		ClientHarness.advance(harness, LOOK.Seconds + 0.01)
+		Steps.push(harness, { coins = 150000 })
+
+		rebirth(2)
+		reveal()
+
+		expect(Probe.shows(scene, "Training 12/s")).toBe(true)
+		expect(Probe.shows(scene, "was 8/s")).toBe(true)
+		expect(hasCard("CartCard")).toBe(true)
+	end)
+
+	it("counts the steps of the ladder and the VIP pass, as the server does", function()
+		local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+		local Format = require(ReplicatedStorage.Shared.Infra.Format)
+		ShopSteps.push(harness, { step = 2, passes = { "Vip" } })
+		rebirth(1)
+		reveal()
+
+		local rate = 8 * Treadmill.Ladder[3] * Treadmill.VipFactor
+		expect(Probe.shows(scene, `Training {Format.perSecond(rate)}`)).toBe(true)
+	end)
+end)
+
+describe("RebirthScene and the player", function()
+	it("ends with a tap, but not with the one that asked for the rebirth", function()
+		rebirth(1)
+		Probe.handlers(watch, scene, "Tap").activate(nil)
+		expect(scene.Visible).toBe(true)
+
+		reveal()
+		Probe.handlers(watch, scene, "Tap").activate(nil)
+		expect(scene.Visible).toBe(false)
+		expect(hud.Visible).toBe(true)
+	end)
+
+	it("ends with a button of the gamepad, and goes on for who walks with the keys", function()
+		rebirth(1)
+		reveal()
+		for listener in harness.takeListeners do
+			listener()
+		end
+		expect(scene.Visible).toBe(true)
+
+		harness.preferredInput = Enum.PreferredInput.Gamepad
+		for listener in harness.takeListeners do
+			listener()
+		end
+		expect(scene.Visible).toBe(false)
+	end)
+
+	it("says the same to who asked for less motion, with nothing that flies", function()
+		isStill = true
+		rebirth(1)
+		expect(scene:FindFirstChild("Spill")).toBeNil()
+		reveal()
+		expect(Probe.shows(scene, "Training 8/s")).toBe(true)
+		local card = scene:FindFirstChild("TrainingCard", true)
+		local scale = card and card:FindFirstChildOfClass("UIScale")
+		expect(scale and scale.Scale).toBe(1)
+	end)
+end)
+
+describe("RebirthScene and the windows", function()
+	it("waits for the window of the rebirth to close", function()
+		ctx.PanelControls.open("Rebirth")
+		rebirth(1)
+		expect(scene.Visible).toBe(false)
+		ctx.PanelControls.close()
+		ClientHarness.advance(harness, 0.1)
+		expect(scene.Visible).toBe(true)
+	end)
+
+	it("says nothing of the rebirths the player came with", function()
+		screen.destroy()
+		screen = require(UI.Hud.RebirthScene).build(stage, hud, ctx)
+		ClientHarness.advance(harness, 0)
+		expect((screen.instance :: Frame).Visible).toBe(false)
+	end)
+end)

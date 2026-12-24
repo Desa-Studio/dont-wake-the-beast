@@ -14,9 +14,7 @@ return function(radius: number, seconds: number, name: "Golden" | "Crystal" | "S
 			streams = {},
 			step = function(t: number)
 				ring(t / seconds)
-				if not options.low then
-					deep((t - 0.12) / seconds)
-				end
+				deep((t - 0.12) / seconds)
 			end,
 		}
 	end

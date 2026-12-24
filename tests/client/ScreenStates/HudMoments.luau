@@ -54,7 +54,25 @@ local function chanceSix(harness: Harness)
 	ClientHarness.check(harness)
 end
 
+-- The film of the second rebirth, which has the most cards, with all of them there.
+local function reborn(harness: Harness)
+	harness.ownPosition = Steps.home
+	Steps.push(harness, { plot = 1, coins = 150000, rebirths = 1 })
+	ClientHarness.advance(harness, 0)
+	Steps.push(harness, { coins = 0, rebirths = 2 })
+	for _ = 1, 4 do
+		ClientHarness.advance(harness, 0.5)
+	end
+end
+
 local MOMENTS: { Steps.State } = {
+	{
+		name = "Hud.Reborn",
+		seed = reborn,
+		on = { "Phone", "Desktop" },
+		shows = { "TrainingCard", "StayCard", "CartCard", Steps.text("REBIRTH 2!") },
+		hides = { "CoinsCounter", "PenButton" },
+	},
 	{
 		name = "Hud.Restless",
 		shows = { "SleepBar", "CageRow" },

@@ -242,6 +242,31 @@ local claims: { Attack } = {
 	},
 }
 
+local FIND = "ClaimSpeciesReward"
+local finds: { Attack } = {
+	{
+		name = "the reward of a species that was never delivered",
+		action = FIND,
+		code = "incomplete",
+		saved = { collection = { meadow_common = { Normal = true } } },
+		arrange = with({ species = "meadow_epic" }),
+	},
+	{
+		name = "the reward of a species twice",
+		action = FIND,
+		code = "already_claimed",
+		saved = { collection = { meadow_common = { Normal = true } }, collectionDue = {} },
+		arrange = with({ species = "meadow_common" }),
+	},
+	{
+		name = "the reward of a species the game does not have",
+		action = FIND,
+		code = "incomplete",
+		saved = { collectionDue = { moon_common = { Normal = true } } },
+		arrange = with({ species = "moon_common" }),
+	},
+}
+
 local GOAL = "ClaimGoal"
 local goals: { Attack } = {
 	{
@@ -274,6 +299,39 @@ local goals: { Attack } = {
 	},
 }
 
-local lists: { { Attack } } = { sales, purchases, trainings, rebirths, claims, goals }
+local FOLLOW = "SetCompanion"
+local companions: { Attack } = {
+	{
+		name = "a companion they do not have",
+		action = FOLLOW,
+		code = "no_such_beast",
+		saved = PEN,
+		arrange = with({ species = "volcano_legendary", mutation = "Shadow" }),
+	},
+	{
+		name = "a companion of a species that does not exist",
+		action = FOLLOW,
+		code = "no_such_beast",
+		saved = PEN,
+		arrange = with({ species = "nobody" }),
+	},
+	{
+		name = "a companion with a mutation theirs does not have",
+		action = FOLLOW,
+		code = "no_such_beast",
+		saved = PEN,
+		arrange = with({ species = "swamp_rare", mutation = "Shadow" }),
+	},
+	{
+		name = "a companion only the neighbour has",
+		action = FOLLOW,
+		code = "no_such_beast",
+		saved = PEN,
+		arrange = with({ species = "meadow_rare" }),
+	},
+}
+
+local lists: { { Attack } } =
+	{ sales, purchases, trainings, rebirths, claims, finds, goals, companions }
 
 return lists

@@ -1,0 +1,37 @@
+# 007 · V2 Tráiler y clips
+
+Sexto punto de la lista que aprobó el usuario el 2026-12-24. El guion y las normas de Roblox están en `docs/trailer.md`; los planos, en
+`assets/trailer/shots.json`.
+
+## Qué verá quien aún no juega
+
+En la página del juego, 30 segundos que empiezan en silencio, con alguien diminuto de puntillas junto a un toro enorme dormido, y acaban en
+desastre. En TikTok, Shorts y Reels, tres clips verticales que cuentan una sola cosa cada uno.
+
+## Criterios
+
+**T1 · Guion**
+1. Tres ideas distintas dibujadas plano a plano, una elegida con su porqué, y una para cada clip.
+2. Quien ve los dos primeros segundos sin sonido sabe que hay que no despertar a algo grande.
+
+**T2 · Cámara**
+1. El mismo guion de cámara, corrido dos veces, da el mismo encuadre en el mismo segundo.
+2. Funciona con una versión nueva del juego sin cambiar el juego: ningún archivo de `src/` sabe del tráiler.
+3. Está medido el tamaño, los fotogramas por segundo y la calidad de lo que graba Studio.
+
+**T3 y T4 · Montaje y primer corte**
+1. 1920 × 1080, 30 s, cada corte en su golpe con un fotograma de margen.
+2. Todo lo que se ve pasa en el juego. Ningún nombre ni avatar de una persona real, ni nada de otros juegos.
+3. Como mucho cuatro palabras a la vez, legibles a 400 píxeles de ancho, sin tapar la barra de sueño cuando el plano va de ella.
+
+**T5 · Clips**
+1. 1080 × 1920, de 12 a 20 s, con subtítulos y portada. Nada importante donde la aplicación pone sus botones.
+
+## Decisiones
+
+- **V2-D01 · Idea A, «Shhh…».** Es la única que cuenta en 30 s qué se hace, qué puede salir mal y qué se gana, y se rueda con lo que hay hoy.
+  Deshacerla: otra lista en `shots.json`; las tomas se aprovechan.
+- **V2-D02 · Todo se rueda en el juego; nada de Blender.** Roblox prohíbe en el vídeo imágenes que no sean del juego. Las miniaturas de L1 no tienen
+  esa norma. Deshacerla: no se puede en la página; en los clips, sí.
+- **V2-D03 · Los cortes van a 132 golpes por minuto,** el ritmo de la primera pista propuesta. Deshacerla: el número `bpm` de `shots.json`.
+- **V2-D04 · El nombre del juego está en un solo sitio** (`title`), porque el usuario puede cambiarlo. Deshacerla: nada que deshacer.
