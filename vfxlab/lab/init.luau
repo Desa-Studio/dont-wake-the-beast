@@ -11,6 +11,8 @@ local Sky = require(script.Sky)
 local Stage = require(script.Stage)
 local Looks = script.Looks
 local Aura = require(Looks.Aura)
+local AuraGame = require(Looks.AuraGame)
+local Crown = require(Looks.Crown)
 local Ring = require(Looks.Ring)
 
 type Player = {
@@ -44,13 +46,24 @@ local Lab = {}
 
 local LOOKS: { [string]: Kit.Builder } = {
 	Birth = require(Looks.Birth),
+	BirthVoid = require(Looks.BirthVoid),
 	Strike = require(Looks.Strike),
+	Trial = require(Looks.Trial),
 	Star = require(Looks.Star),
 	RingSmall = Ring(14, 0.7, "Crystal"),
 	RingBig = Ring(40, 1.05, "Shadow"),
 	AuraGolden = Aura("Golden"),
 	AuraCrystal = Aura("Crystal"),
 	AuraShadow = Aura("Shadow"),
+	AuraGameGolden = AuraGame("Golden"),
+	AuraGameCrystal = AuraGame("Crystal"),
+	AuraGameShadow = AuraGame("Shadow"),
+	CrownGolden = Crown("Golden"),
+	CrownCrystal = Crown("Crystal"),
+	CrownShadow = Crown("Shadow"),
+	BothGolden = Crown("Golden", true),
+	BothCrystal = Crown("Crystal", true),
+	BothShadow = Crown("Shadow", true),
 }
 local ORDER =
 	{ "AuraGolden", "AuraCrystal", "AuraShadow", "RingSmall", "Birth", "Star", "RingBig", "Strike" }
@@ -172,6 +185,11 @@ end
 -- 1, 2, 3… in the strip, and 0 means that the next one is on its way. Gives how many there were and the size
 -- of the viewport, which strip.py asks for.
 function Lab.strip(shots: { Shot }, rest: number?): string
+	-- A name that is not there would leave the camera and the player as the photos need them.
+	for index, shot in shots do
+		assert(LOOKS[shot.look], `shot {index}: there is no look "{shot.look}"`)
+		assert(Sky.has(shot.sky or "Swamp"), `shot {index}: there is no sky "{shot.sky}"`)
+	end
 	workspace:SetAttribute(BUSY, true)
 	showPlayer(false)
 	local show = showing or strip()

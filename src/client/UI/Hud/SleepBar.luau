@@ -3,14 +3,15 @@
 -- each one out with SleepRules from what the server last sent and the clock the two share
 -- (decision D53), a few times per second; its tone says the beast's mood, and an awake one says so.
 -- A restless one trembles, and one that is awake in the cart at home, which only a Calm can deliver
--- (decision D77), says that. One or two beasts take a row each; the three or more of a cart go in two columns. Hidden with no
--- cargo.
+-- (decision D77), says that. One or two beasts take a row each; the three or more of a cart go in two
+-- columns or, on a phone, in one row: those in danger, and one bar for the rest. Hidden with no cargo.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
+local SleepFoldRules = require(ReplicatedStorage.Shared.Rules.SleepFoldRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -69,46 +70,104 @@ local function buildRow(root: Frame, trove: Packages.Trove): Row
 	return { frame = frame, icon = icon.instance, bar = bar, tone = "calm" }
 end
 
--- Puts every row in its place for `count` beasts: one column, or two of smaller rows, tighter on a
--- phone's layer, where five or more go in three.
-local function arrange(root: Frame, rows: { Row }, count: number, compact: boolean)
-	local columns = HudLayout.sleepColumns(count, compact)
-	local side, gap = HudLayout.sleepRow(count, compact)
-	local height = math.max(BAR_SIZE.Y, side)
-	local whole = HudLayout.sleepWidth(count, compact)
-	local width = (whole - (columns - 1) * PLACE.Gap) / columns
+-- Puts `rows` in their place, `columns` in each line, which is `whole` px wide, with an icon of `side` px
+-- and `gap` px under each line.
+local function arrange(
+	rows: { Row },
+	columns: number,
+	size: { read whole: number, read side: number, read gap: number }
+)
+	local side, height = size.side, math.max(BAR_SIZE.Y, size.side)
+	local width = (size.whole - (columns - 1) * PLACE.Gap) / columns
 	-- Three in a row have no room for the picture: the bar says what it is.
 	local hasIcon = columns < 3
 	local beside = if hasIcon then side + PLACE.Gap else 0
 	for index, row in rows do
 		local column, line = (index - 1) % columns, (index - 1) // columns
-		row.frame.Position = UDim2.fromOffset(column * (width + PLACE.Gap), line * (height + gap))
+		row.frame.Position =
+			UDim2.fromOffset(column * (width + PLACE.Gap), line * (height + size.gap))
 		row.frame.Size = UDim2.fromOffset(width, height)
 		row.icon.Size = UDim2.fromOffset(side, side)
 		row.icon.Visible = hasIcon
 		row.bar.instance.Size = UDim2.fromOffset(width - beside, BAR_SIZE.Y)
 	end
-	root.Size = UDim2.fromOffset(whole, HudLayout.underSleep(count, compact) - PLACE.Top)
 end
 
--- Shows `beast`'s bar at `now` in `row`: how full, its percent, or that it is awake, and the tone of
--- its mood; `awake` is what it says of one that is.
-local function paint(row: Row, beast: TripTypes.TripBeast, now: number, awake: string)
-	local meter = SleepRules.meterAt(beast, now)
+-- A function that puts `rows` of `root` in their place for `shown` bars of `count` beasts, when that
+-- changes or there are more of them.
+local function placer(
+	root: Frame,
+	rows: { Row }
+): (shown: number, count: number, compact: boolean) -> ()
+	local arranged = ""
+	return function(shown: number, count: number, compact: boolean)
+		local key = `{shown} {count} {compact} {#rows}`
+		if key == arranged then
+			return
+		end
+		arranged = key
+		local side, gap = HudLayout.sleepRow(count, compact)
+		local whole = HudLayout.sleepWidth(count, compact)
+		local columns = if HudLayout.sleepFolds(count, compact)
+			then math.max(shown, 1)
+			else HudLayout.sleepColumns(count, compact)
+		arrange(rows, columns, { whole = whole, side = side, gap = gap })
+		root.Size = UDim2.fromOffset(whole, HudLayout.underSleep(count, compact) - PLACE.Top)
+	end
+end
+
+-- Shows `meter` in `row`, saying `text`, in the tone of its mood. An empty bar would show nothing of its
+-- tone: that of an awake beast is full of danger.
+local function paint(row: Row, meter: number, text: string)
 	local mood = SleepRules.stateOf(meter)
-	-- An empty bar would show nothing of its tone: an awake beast fills it with danger.
 	row.bar.setValue(if mood == "Awake" then 1 else meter / TripConfig.SleepMax)
-	row.bar.setText(
-		if mood == "Awake"
-			then awake
-			else string.format(TEXTS.Asleep, math.ceil(meter * PERCENT / TripConfig.SleepMax))
-	)
+	row.bar.setText(text)
 	local tone = TONES[mood]
 	if tone ~= row.tone then
 		row.tone = tone
 		row.bar.setTone(tone)
 		row.bar.instance.Rotation = 0
 	end
+end
+
+local function percentOf(meter: number): number
+	return math.ceil(meter * PERCENT / TripConfig.SleepMax)
+end
+
+-- What the bar of one beast says; `awake` is for one that is.
+local function textOf(meter: number, awake: string): string
+	return if SleepRules.stateOf(meter) == "Awake"
+		then awake
+		else string.format(TEXTS.Asleep, percentOf(meter))
+end
+
+-- One bar to draw: its meter and what it says.
+type Face = { read meter: number, read text: string }
+
+-- The bars that show for `meters`: one each or, when they fold, those in danger and one for the rest.
+local function facesOf(meters: { number }, folds: boolean, awake: string): { Face }
+	local faces: { Face } = {}
+	if not folds then
+		for _, meter in meters do
+			table.insert(faces, { meter = meter, text = textOf(meter, awake) })
+		end
+		return faces
+	end
+	local fold = SleepFoldRules.fold(meters, Theme.Compact.FoldWhole)
+	for _, index in fold.whole do
+		local meter = meters[index]
+		table.insert(faces, { meter = meter, text = textOf(meter, awake) })
+	end
+	if fold.rest > 0 then
+		local isAsleep = SleepRules.stateOf(fold.restMeter) == "Asleep"
+		local text = string.format(
+			if isAsleep then TEXTS.Rest else TEXTS.More,
+			fold.rest,
+			percentOf(fold.restMeter)
+		)
+		table.insert(faces, { meter = fold.restMeter, text = text })
+	end
+	return faces
 end
 
 -- Shakes the bars of the restless beasts, each out of step with the one before, `phase` radians on.
@@ -152,25 +211,26 @@ function SleepBar.build(parent: Instance, ctx: ClientContext): ClientContext.Scr
 	local trove = Trove.new()
 	local root: Frame = trove:Add(buildRoot())
 	local rows: { Row } = {}
-	local arranged, folded = 0, false
+	local place = placer(root, rows)
 	local function update()
 		local cargo = ctx.TripControls.cargo()
 		local serverTime = ctx.deps.serverTime
 		local now = if serverTime then serverTime() else 0
-		while #rows < #cargo do
-			table.insert(rows, buildRow(root, trove))
+		local meters: { number } = {}
+		for _, beast in cargo do
+			table.insert(meters, SleepRules.meterAt(beast, now))
 		end
 		local compact = HudLayout.isCompact(parent)
-		if #cargo ~= arranged or compact ~= folded then
-			arranged, folded = #cargo, compact
-			arrange(root, rows, arranged, folded)
+		local faces = facesOf(meters, HudLayout.sleepFolds(#cargo, compact), awakeText(ctx))
+		while #rows < #faces do
+			table.insert(rows, buildRow(root, trove))
 		end
-		local awake = awakeText(ctx)
+		place(#faces, #cargo, compact)
 		for index, row in rows do
-			local beast = cargo[index]
-			row.frame.Visible = beast ~= nil
-			if beast then
-				paint(row, beast, now, awake)
+			local face = faces[index]
+			row.frame.Visible = face ~= nil
+			if face then
+				paint(row, face.meter, face.text)
 			end
 		end
 		root.Visible = #cargo > 0

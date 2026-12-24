@@ -3,7 +3,8 @@
 -- of the rebirth the beast gives its back, so the camera goes round to its face, stays and comes back where
 -- it was. The player has it again as soon as they walk, press or look around. It never takes it from who
 -- carries, pulls the cart, trains or has a window open, nor from who asked Roblox for less motion
--- (`film`), and it leaves the scene of a Legendary (UI/Hud/LegendaryScene) alone.
+-- (`film`), it leaves the scene of a Legendary (UI/Hud/LegendaryScene) alone, and it hands the camera over
+-- to the one of the rebirth (UI/Hud/RebirthScene), which goes on to the pen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -11,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config.TreadmillEffects)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Film = require(script.Parent.Parent.Parent.UI.Hud.Film)
 local Moment = require(script.Parent.Parent.Parent.UI.Hud.Moment)
 local OwnPlot = require(script.Parent.Parent.Parent.UI.OwnPlot)
 local Theme = require(script.Parent.Parent.Parent.UI.Theme)
@@ -47,13 +49,15 @@ local function apart(a: WorldLayout.Point, b: WorldLayout.Point): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
 end
 
--- Gives the camera back, if there is a shot, and forgets the rebirth that waited for one.
+-- Gives the camera back, if there is a shot and no film took it over, and forgets the rebirth that waited for one.
 function RewardCamera.stop()
 	askedAt = nil
 	local film = ctx.deps.film
 	if shot and film then
 		shot = nil
-		film(nil)
+		if not Film.isShooting() then
+			film(nil)
+		end
 	end
 end
 
@@ -112,7 +116,7 @@ function RewardCamera.step()
 	end
 	local passed = now - current.since
 	local hasWalked = stood == nil or apart(stood, current.stood) > WALKED
-	if passed >= LOOK.Seconds or hasWalked or not isFree() then
+	if passed >= LOOK.Seconds or hasWalked or Film.isShooting() or not isFree() then
 		RewardCamera.stop()
 		return
 	end

@@ -121,6 +121,35 @@ describe("The one a player chooses", function()
 	end)
 end)
 
+describe("The choice of a player", function()
+	it("is there the next time they enter", function()
+		local player = PenSteps.seeded(h, A, { beasts = PEN, companion = "meadow_common:Shadow" })
+
+		expect(keyOf(player)).toBe("meadow_common:Shadow")
+	end)
+
+	it("is saved, and so is going back to the best", function()
+		local player, session = PenSteps.seeded(h, A, { beasts = PEN })
+		ServerHarness.act(h, session, "SetCompanion", { species = "meadow_common" })
+		h.players:leave(player)
+		expect(PenSteps.saved(h, A).companion).toBe("meadow_common")
+
+		local other, theirs =
+			PenSteps.seeded(h, A + 1, { beasts = PEN, companion = "meadow_common" })
+		ServerHarness.act(h, theirs, "SetCompanion", { species = "meadow_epic" })
+		h.players:leave(other)
+		expect(PenSteps.saved(h, A + 1).companion).toBe("")
+	end)
+
+	it("is forgotten when the saved one is not in the pen any more", function()
+		local player = PenSteps.seeded(h, A, { beasts = PEN, companion = "swamp_epic" })
+
+		expect(keyOf(player)).toBe("meadow_epic")
+		h.players:leave(player)
+		expect(PenSteps.saved(h, A).companion).toBe("")
+	end)
+end)
+
 describe("The mood of a companion", function()
 	it("is away from the capture to the pen, which it cheers", function()
 		local player, session = PenSteps.seeded(h, A, { beasts = PEN })

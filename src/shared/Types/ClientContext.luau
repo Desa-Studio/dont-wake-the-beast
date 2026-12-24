@@ -7,6 +7,7 @@ local CarryTypes = require(script.Parent.Carry)
 local CartTypes = require(script.Parent.Cart)
 local ChatTypes = require(script.Parent.ChatWindow)
 local CollectionTypes = require(script.Parent.Collection)
+local CompanionTypes = require(script.Parent.Companion)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
@@ -25,6 +26,7 @@ local TreadmillModel = require(script.Parent.TreadmillModel)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local WonderTypes = require(script.Parent.Wonder)
+local WeatherTypes = require(script.Parent.Weather)
 local WorldViews = require(script.Parent.WorldViews)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -240,6 +242,10 @@ export type PenViewController = ClientModule & WorldViews.Pens
 export type PlotViewController = ClientModule & WorldViews.Plots
 export type TreadmillViewController = ClientModule
 
+-- The beast that follows each player, and the choice of which one.
+export type CompanionControlsController = ClientModule & CompanionTypes.CompanionControlsApi
+export type CompanionViewController = ClientModule & CompanionTypes.CompanionViewApi
+
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
 export type CartViewController = ClientModule & WorldViews.CartShow
 -- The voxel map (spec 003): what makes its pieces, draws the fixed ones, lights and moves it.
@@ -247,6 +253,7 @@ export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
 export type AmbienceViewController = ClientModule & WorldViews.Ambience
 export type NightViewController = ClientModule & WorldViews.Detailed
+export type WeatherViewController = ClientModule & WeatherTypes.WeatherViewApi
 export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
@@ -299,6 +306,7 @@ export type ClientContext = {
 	read BiomeControls: BiomeControlsController,
 	read ShopControls: ShopControlsController,
 	read CollectionControls: CollectionControlsController,
+	read CompanionControls: CompanionControlsController,
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
 	read WonderControls: WonderControlsController,
@@ -306,6 +314,7 @@ export type ClientContext = {
 	read GiantControls: GiantControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
+	read CompanionView: CompanionViewController,
 	read PlotView: PlotViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
@@ -320,6 +329,7 @@ export type ClientContext = {
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
 	read NightView: NightViewController,
+	read WeatherView: WeatherViewController,
 	read GiantView: GiantViewController,
 	read Moments: MomentsController,
 	read Effects: EffectsController,

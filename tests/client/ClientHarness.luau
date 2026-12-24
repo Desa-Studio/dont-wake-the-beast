@@ -25,8 +25,7 @@ local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 -- Where the local character stands and where the camera is, unless a test moves them: off the
 -- map of WorldLayout, far from every plot and biome.
 local HERE = Vector3.new(3000, 3, 3000)
--- The UserId of the local player.
-local LOCAL_USER_ID = 8000000001
+local LOCAL_USER_ID = 8000000001 -- The local player.
 
 export type Sent = { name: string, args: Context.ActionArgs, opId: string }
 

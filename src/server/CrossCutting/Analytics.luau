@@ -100,7 +100,8 @@ end
 local function loaded(session: Session, beastId: string)
 	local beast = ctx.Beasts.get(beastId)
 	if beast then
-		biomes[session] = BeastRegistry.get(beast.species).biome
+		-- A stray counts where it was caught, which its species does not say.
+		biomes[session] = beast.stray or BeastRegistry.get(beast.species).biome
 	end
 end
 

@@ -54,7 +54,7 @@ local function deepest(hitch: Point, side: Point, size: Point, solids: { Zone })
 		along = side,
 		half = { x = size.x / 2 + MARGIN, z = size.z / 2 + MARGIN },
 	}
-	local rod: Turned = {
+	local tongue: Turned = {
 		center = away(hitch, side, length / 2),
 		along = side,
 		half = { x = 0, z = length / 2 },
@@ -63,7 +63,7 @@ local function deepest(hitch: Point, side: Point, size: Point, solids: { Zone })
 	for _, solid in solids do
 		most = math.max(most, depth(body, solid))
 		if not WorldLayout.inRectangle(hitch, solid.center, solid.size) then
-			most = math.max(most, depth(rod, solid))
+			most = math.max(most, depth(tongue, solid))
 		end
 	end
 	return most
