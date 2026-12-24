@@ -133,6 +133,23 @@ describe("TutorialHint", function()
 			end
 		end
 	end)
+end)
+
+describe("TutorialHint and its room", function()
+	it("says it in one line on the smallest phone", function()
+		local root = mount()
+		-- Its room between the menu and the counters there.
+		root.Size = UDim2.fromOffset(300, root.Size.Y.Offset)
+		for goal, text in TEXTS do
+			push(goal)
+			Stage.rest(layer)
+			local letters = root:FindFirstChild("Text", true)
+			assert(letters and letters:IsA("TextLabel"), "expected the letters of the sentence")
+			-- Two lines are half as wide and twice as tall: a quarter of this.
+			local wide = letters.TextBounds.X / letters.TextBounds.Y / #letters.Text
+			expect(`{text} {wide > 0.3}`).toBe(`{text} true`)
+		end
+	end)
 
 	it("stays in its place when it pulses", function()
 		local root = mount()

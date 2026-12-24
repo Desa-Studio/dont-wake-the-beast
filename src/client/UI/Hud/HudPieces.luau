@@ -45,4 +45,10 @@ function HudPieces.covers(places: { Rect }, middle: Vector2, size: Vector2): boo
 	return false
 end
 
+-- Whether the HUD under `root` is gone for a moment, as during the film of a Legendary: what floats over
+-- the world goes with it.
+function HudPieces.isAway(root: Instance): boolean
+	return root:IsA("GuiObject") and not root.Visible
+end
+
 return HudPieces
