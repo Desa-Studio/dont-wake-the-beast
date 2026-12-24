@@ -158,17 +158,20 @@ function CompanionWalkRules.doing(walk: Walk, hasBed: boolean): Doing
 	return if walk.still >= Config.SitSeconds then "Sit" else "Idle"
 end
 
--- How many times faster than it was made a companion `tall` studs tall plays the clip of `doing`, going at
--- `speed`, so that its feet do not slide: at most as fast as still looks like legs.
-function CompanionWalkRules.pace(doing: Doing, speed: number, tall: number): number
+-- The stride of a companion `tall` studs tall that is `doing` something at `speed`: how many times faster
+-- than it was made its clip goes, so that its feet do not slide, and how many times longer and higher than
+-- one stride it leaps, for what legs that still look like legs do not cover.
+function CompanionWalkRules.gait(doing: Doing, speed: number, tall: number): (number, number)
 	local stride = if doing == "Run"
 		then Config.RunStride
 		elseif doing == "Walk" then Config.WalkStride
 		else nil
 	if stride == nil then
-		return 1
+		return 1, 1
 	end
-	return math.clamp(speed / (tall * stride), Config.PaceLeast, Config.PaceMost)
+	local wanted = speed / (tall * stride)
+	return math.clamp(wanted, Config.PaceLeast, Config.PaceMost),
+		math.clamp(wanted / Config.PaceMost, 1, Config.LeapMost)
 end
 
 -- How high a companion is `seconds` into `jumps` jumps of joy, one after another.
