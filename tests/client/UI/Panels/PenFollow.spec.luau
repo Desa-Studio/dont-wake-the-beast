@@ -76,8 +76,9 @@ describe("The button to be followed", function()
 		push({ pen = PEN, penCapacity = 10 })
 	end)
 
-	it("says on one card alone that its beast follows", function()
-		expect(texts()).toEqual({ TEXTS.Following, TEXTS.Follow, TEXTS.Follow })
+	it("says on every card like the one that follows that it does", function()
+		-- Any of those alike may be the one: none of them has a button that does nothing.
+		expect(texts()).toEqual({ TEXTS.Following, TEXTS.Follow, TEXTS.Following })
 	end)
 
 	it("asks for its beast, waits and says it once it follows", function()

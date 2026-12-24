@@ -174,6 +174,19 @@ describe("When a companion goes", function()
 		expect(find(OTHER)).never.toBeNil()
 	end)
 
+	it("does not flicker with the camera at that distance", function()
+		enter(OWN, "meadow_common", Vector3.new(0, 0, -Config.CloseStuds + 0.5))
+		start()
+		expect(find(OWN)).toBeNil()
+
+		harness.here += Vector3.new(0, 0, 1)
+		ClientHarness.check(harness)
+		expect(find(OWN)).toBeNil()
+		harness.here += Vector3.new(0, 0, Config.CloseMargin)
+		ClientHarness.check(harness)
+		expect(find(OWN)).never.toBeNil()
+	end)
+
 	it("is when it is too far to be seen", function()
 		enter(OTHER, "meadow_common", Vector3.new(0, 0, -Config.ReachStuds - 1))
 		start()
@@ -231,6 +244,26 @@ describe("What a companion feels", function()
 		end
 
 		expect(highest).toBeGreaterThan(ground + Config.JoyStuds * 0.8)
+	end)
+end)
+
+describe("A delivery nobody saw", function()
+	it("is not cheered later, when the cart is parked", function()
+		local player = enter(OWN, "meadow_common")
+		player:SetAttribute(NAMES.Mood, "Away")
+		start()
+		player:SetAttribute(NAMES.Cheers, 3)
+		ClientHarness.check(harness)
+
+		player:SetAttribute(NAMES.Mood, nil)
+		ClientHarness.check(harness)
+		local highest = 0
+		for _ = 1, 60 do
+			harness.frame:Fire(1 / 60)
+			highest = math.max(highest, drawn(OWN):GetPivot().Position.Y)
+		end
+
+		expect(highest).toBeLessThan(Config.JoyStuds * 0.8)
 	end)
 end)
 
