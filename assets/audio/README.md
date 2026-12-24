@@ -66,6 +66,32 @@ fuerte o flojo, se toca `Gain`. Al cambiar un identificador hay que medir otra v
 Si ninguno sirve, el identificador queda vacío y se anota aquí. Subir un audio propio lo confirma el
 usuario en el chat antes de hacerlo.
 
+## Si se generan con ElevenLabs
+
+Los sonidos los hace otra persona del equipo (dicho por el usuario el 2026-12-23). Esto es lo comprobado ese día en las páginas oficiales;
+no se ha generado ninguno.
+
+- **Licencia:** los [efectos](https://elevenlabs.io/sound-effects-terms) se pueden usar en juegos; el uso comercial empieza en el plan
+  `Starter` (6 $ al mes). El gratis (10.000 créditos al mes) es para probar: lo hecho con él no entra en el juego.
+  Sin comprobar: si lo generado conserva la licencia al cancelar el plan.
+- **Música:** `Starter` la permite solo a personas, no a estudios, y ningún plan de pago normal cubre un juego que pase de 500.000 $
+  ([condiciones](https://elevenlabs.io/eleven-music-model-specific-terms)). Mejor la de la tienda de Roblox.
+- **Cómo:** modelo `eleven_text_to_sound_v3`, 40 créditos por segundo, con bucle si hace falta. MCP oficial:
+  `https://api.elevenlabs.io/v1/mcp`, como conector personalizado; sus enlaces caducan a las dos horas.
+- **En Roblox:** hasta 20 MB y 7 minutos, en mp3, ogg, wav o flac, con derechos sobre el audio, y pasa por moderación
+  ([requisitos](https://create.roblox.com/docs/audio/assets)). Súbelo a nombre del grupo, para que el juego pueda usarlo.
+
+Descripciones para empezar por los cuatro que más definen al juego:
+
+| Sonido | Dura | Bucle | Descripción |
+|---|---|---|---|
+| `Snore` | 4 s | Sí | A big friendly cartoon beast sleeping deeply: one slow, low rumbling inhale, then a soft airy exhale with a tiny lip flutter. Animal, not human. Close, dry, no music, no background |
+| `Restless` | 1,2 s | No | A sleepy cartoon beast stirring, half awake: a short, low, questioning grumble with a small snort. Cute, slightly worried. Close, dry, no music |
+| `Tantrum` | 2 s | No | A cartoon beast wakes up furious: a sudden comedic roar that ends in an angry snort. Big but not scary, for a kids' game. Close, dry, no music |
+| `Capture` | 1,2 s | No | Scooping up a heavy, soft, sleeping animal: a gentle cloth-like whump, then a small bouncy pop. Playful, satisfying, no voice, no music |
+
+Al cambiar uno: su identificador en `Assets.Sounds`, su `Gain` medido de nuevo en `Config/Sounds` y su fila en la tabla de arriba.
+
 ## Estado
 
 El 2026-12-22 (R001-T091) se eligieron todos menos `Bump`, `Tantrum` y `Unlock`, que ya estaban. Se

@@ -39,7 +39,7 @@ Sin esto no se crea nada.
   Di cuáles cambian; las que no nombres se quedan.
 - [ ] **El mapa nuevo.** Otra sesión lo está uniendo a esta rama en `r003-union`, con dos biomas más. Los recorridos de la evidencia son del mapa de
   ahora: tras la unión hay que repetir, como mínimo, E01, E02, E11 y los carros. Di si el juego sale con el mapa nuevo o con este.
-- [ ] **Criaturas:** mira las láminas de Thundernap, Dandy Dozer y sus mutaciones, y di cuáles apruebas. Solo entonces se suben.
+- [x] **Criaturas:** las cuatro del Meadow y sus mutaciones, aprobadas y subidas el 2026-12-23.
 - [ ] **Teléfono de referencia:** di qué Android de gama baja se usa. Sin él, E11 no se puede cerrar.
 
 ## 2. Ensayar el guardado, antes de publicar nada en pruebas
@@ -109,7 +109,7 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
   en `Auto`) no debe quedarse bajo. Repítelo abriendo el juego y cambiando de ventana mientras carga.
 - [ ] **Móvil con mala cobertura.** Un viaje por datos, en un sitio con poca señal: capturar, `Sprint`, `Calm`, sacar y guardar el carro, y entregar.
   Ningún botón debe quedarse apagado más de 8 segundos, ni el personaje correr solo.
-- [ ] **Escuchar los sonidos.** Nadie los ha oído. Baja el volumen antes de la rabieta. Los más dudosos y sus repuestos están en
+- [ ] **Escuchar los sonidos.** Los hace otra persona del equipo; hasta entonces suenan los provisionales, que nadie ha oído. Baja el volumen antes de la rabieta. Los más dudosos y sus repuestos están en
   [assets/audio/README.md](../assets/audio/README.md).
 
 ## 5. Preparar el juego de verdad
