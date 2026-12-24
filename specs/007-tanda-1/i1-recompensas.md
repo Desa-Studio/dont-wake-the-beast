@@ -34,7 +34,7 @@ Por eso el panel de códigos no nombra ninguna red social ni promete que los có
 1. Ningún código está en el repositorio, en el cliente ni en la consola: viven en la configuración en vivo, solo del servidor.
 2. Un código vale una vez por jugador, también con dos peticiones a la vez y desde dos servidores.
 3. Uno caducado, uno que aún no empieza o uno desconocido no dan nada. No se distingue «no existe» de «aún no empieza».
-4. A lo bruto: cinco fallos y hay que esperar un minuto, también saliendo y volviendo a entrar en ese servidor. La cuenta es de
+4. A lo bruto: cinco fallos y hay que esperar a que pase un minuto desde el primero, también saliendo y volviendo a entrar en ese servidor. La cuenta es de
    cada servidor: cambiar de servidor da otros cinco, y entrar cuesta más que esperar (I1-D09).
 5. Un error al escribir la configuración no rompe el servidor ni el balance: lo que no cuadra se ignora y se avisa.
 6. Con todos los códigos a la vez, ningún renacimiento se adelanta más de un 5 %.
@@ -72,7 +72,9 @@ Por eso el panel de códigos no nombra ninguna red social ni promete que los có
   proteger algo que se anuncia en público y vale como mucho dos `Second Chances`. A cambio, `docs/codigos.md` pide códigos que no
   sean una palabra corriente. Deshacerla: `guesses` en `Services/Codes`.
 - **I1-D10 · El tope de los códigos cuenta los que valen a la vez.** Uno que empieza cuando otro acaba no se estorba con él, así
-  se pueden dejar escritos los de varias semanas.
+  se pueden dejar escritos los de varias semanas. A cambio, quien
+  canjee los de dos semanas antes del mismo renacimiento junta hasta un 6 % de sus monedas; el simulador solo mide los de un
+  mismo momento. Para evitarlo basta con escribir códigos de `share` 1.
 
 ## Evidencia (2026-12-24)
 

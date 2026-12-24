@@ -28,12 +28,13 @@ Roblox, que solo lee el servidor, y se cambian sin publicar el juego. Llegan a l
 ## Lo que cuida el servidor
 
 - Los códigos que valen a la vez no pueden sumar más de **3** de `share`: si suman más, sobra el último por orden alfabético. Los de
-  semanas distintas no se estorban. Así ninguno
-  adelanta un renacimiento más de un 5 % (`tests/balance/Gifts.spec.luau`).
+  semanas distintas no se estorban. Así, los de un mismo momento no adelantan un renacimiento más de un 5 %
+  (`tests/balance/Gifts.spec.luau`).
 - Como mucho 20 códigos en la lista. Borra los caducados cuando ya nadie pregunte por ellos.
 - Una entrada mal escrita se ignora y las demás siguen. La consola del servidor dice cuál por su orden («gift code 2 of 5»), nunca
   por su nombre.
-- Cada jugador usa un código una vez en la vida, aunque se borre y se vuelva a poner. Tras cinco fallos espera un minuto.
+- Cada jugador usa un código una vez en la vida, aunque se borre y se vuelva a poner. Tras cinco fallos espera hasta
+  que pase un minuto desde el primero.
 - Un código que nadie adivine: mejor dos palabras y un número que una palabra corriente.
 
 ## Dónde anunciarlos
