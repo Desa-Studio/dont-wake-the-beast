@@ -1,6 +1,7 @@
 --!strict
 -- Tests for what the giants give (spec 007, G1): the player who calms every one, alone and from the first,
--- does its first two rebirths inside their windows and a twentieth sooner at most, whenever they come.
+-- does its first two rebirths inside their windows, and on average a twentieth sooner at most, whenever
+-- they come. The run counts the coins and the minute it takes, not the minute of deep sleep after it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)

@@ -60,3 +60,65 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
   menos que quedarse jugando lo que tarda el salto.
 - **G1-D06 · Los puntos de la Tortuga están en la plaza,** delante de los corrales: detrás hay callejones sin salida, y
   desde la plaza se le ve la cara.
+
+## Los efectos
+
+**Efecto:** El gigante se despierta
+**El jugador siente / hace después:** «¡ay, que se despierta!» / corre a un punto de luz y pulsa `Calm`
+**Cada cuánto pasa en un servidor de 8:** cada 30 min   **Peldaño:** 4
+**Se ve desde:** 120 studs el ojo (18 px) y 600 los rayos de los puntos, que crecen con la distancia (≥ 6 px)
+**Cómo se entera quien está lejos:** la barra y su flecha, y los rayos: salen del estado `giant`, no del modelo
+**Silueta en gris:** un ojo claro con raya oscura bajo un párpado, y seis columnas finas en fila
+**Claro / cuerpo / oscuro:** blanco del ojo / iris ámbar / borde y pupila pardos
+
+| t (s) | Fase | Capa | Con qué | Números |
+|---|---|---|---|---|
+| 0 a 15 | Anticipación | Pájaros | 12, de bloques | suben 70 studs en 7 s |
+| 0 a 15 | Anticipación | Latido del suelo | `Effects.shake` y polvo | cada 2,4 s, hasta 0,9 studs, nada a más de 420 |
+| 15 a 75 | Resto | Ojo | bloques | se abre con el tiempo y se cierra con la calma |
+| 15 a 75 | Resto | Respiración, vapor | la malla se estira; 1 emisor | hasta 3 veces más honda y rápida |
+| 0 a 75 | Resto | Luz de atardecer | `AmbienceView.setLayer` | hasta el 45 %, 2,5 s en llegar |
+| 75 | Salida | Puntos | se van | los rayos, con el final |
+
+**Texto:** `The Bull is stirring!`, `Calm the Bull!`   **Momento para el sonido:** `GiantControls.Changed`; sin sonido puesto
+**En `Low`:** el ojo, los puntos, la luz y el texto   **Con menos movimiento:** lo mismo, y respira como dormido
+**Coste en el peor fotograma:** 40 partículas, 24 piezas de pájaro, 18 de ojos, 12 de puntos, ninguna luz
+
+**Efecto:** Se duerme: la ola tibia
+**El jugador siente / hace después:** alivio, «lo hicimos» / mira lo que cobró y sale a capturar tranquilo
+**Cada cuánto pasa en un servidor de 8:** cada 30 min   **Peldaño:** 4
+**Se ve desde:** todo el mapa: la ola pasa por donde está cada uno
+**Cómo se entera quien está lejos:** la ola sale del sitio del gigante, que está en `GiantLooks`, no de su malla
+**Silueta en gris:** una franja clara de lado a lado que avanza, con un velo encima
+**Claro / cuerpo / oscuro:** crema / melocotón / sin capa oscura: no toca nada, pasa
+
+| t (s) | Fase | Capa | Con qué | Números |
+|---|---|---|---|---|
+| 0 a 3,4 | Anticipación | Bostezo | la malla sube | un 8,5 % |
+| 0 a 4 | Golpe | Franja y velo | 2 `Beam` por lado | 420 studs/s, 90 de fondo, 70 de alto |
+| al pasar | Resto | Motas junto al jugador | 1 emisor | 40/s durante 1,6 s |
+| al pasar + 5 | Salida | Luz tibia | `AmbienceView.setLayer` | 45 % como mucho; entra en 1,25 s |
+
+**Texto:** `Good night, Bull!`, `+1.2K coins`   **Momento para el sonido:** `GiantControls.Changed` con `ending = "Calmed"`
+**En `Low`:** el texto, y el ojo que se cierra   **Con menos movimiento:** lo mismo
+**Coste en el peor fotograma:** 64 partículas, 2 piezas, ninguna luz; sin `Flash`
+
+**Efecto:** Estornuda: las hojas
+**El jugador siente / hace después:** risa / sigue jugando, sin perder nada
+**Cada cuánto pasa en un servidor de 8:** cada 30 min, si nadie lo calma   **Peldaño:** 4
+**Se ve desde:** todo el mapa, como la ola
+**Cómo se entera quien está lejos:** igual que la ola
+**Silueta en gris:** una nube baja que corre y trozos cuadrados que giran
+**Claro / cuerpo / oscuro:** arena / hojas verdes, doradas y rojas / tierra
+
+| t (s) | Fase | Capa | Con qué | Números |
+|---|---|---|---|---|
+| 0 a 1,2 | Anticipación | Le pica la nariz | la malla se encoge | un 5 %; `Ah... aah...` |
+| 1,2 | Golpe | Sacudida y soplido | `Effects.shake`, vapor | 2 studs, 1,6 s |
+| 1,2 a 5 | Golpe | Polvo que corre | 2 `Beam` por lado | 520 studs/s, 60 de fondo, 46 de alto |
+| al pasar | Resto | Hojas junto al jugador | 1 emisor | 46/s durante 1,5 s, caen girando |
+| al pasar + 4 | Salida | Luz de polvo | `AmbienceView.setLayer` | 45 % como mucho; entra en 1 s |
+
+**Texto:** `ACHOO!`, `Hee hee! No harm done!`   **Momento para el sonido:** `Changed` con `ending = "Sneezed"`, más 1,2 s
+**En `Low`:** el texto   **Con menos movimiento:** lo mismo
+**Coste en el peor fotograma:** 69 partículas, 2 piezas, ninguna luz; sin `Flash`

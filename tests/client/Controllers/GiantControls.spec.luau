@@ -38,6 +38,16 @@ local function pressCalm()
 	task.wait()
 end
 
+-- Puts the player in a light, with someone who carries a beast at their side.
+local function beside()
+	local light = GiantSteps.light()
+	harness.ownPosition = light
+	local offset = light + Vector3.new(4, 0, 0) - harness.here
+	ClientHarness.beast(harness, "Carried", offset):SetAttribute("Carrier", 77)
+	ClientHarness.character(harness, 77, harness.here + offset)
+	ClientHarness.check(harness)
+end
+
 describe("GiantControls", function()
 	it("works out the calm and the help from what the server said and the clock", function()
 		GiantSteps.push(harness, {
@@ -102,6 +112,21 @@ describe("GiantControls and the Calm action", function()
 		GiantSteps.push(harness, nil, { trip = { BAR }, calmCharges = 2 })
 		pressCalm()
 		expect(ClientHarness.sentNames(harness)).toEqual({ "CalmStart" })
+	end)
+
+	it("stops with a press while someone carries a beast beside, and spends no charge", function()
+		beside()
+		GiantSteps.push(harness, { calming = true }, { calmCharges = 2 })
+		pressCalm()
+		expect(ClientHarness.sentNames(harness)).toEqual({ "GiantCalm" })
+	end)
+
+	it("leaves the press to who needs help, while there is a charge to help with", function()
+		beside()
+		GiantSteps.push(harness, nil, { calmCharges = 1 })
+		expect(ctx.GiantControls.offers()).toBe(false)
+		GiantSteps.push(harness, nil, { calmCharges = 0 })
+		expect(ctx.GiantControls.offers()).toBe(true)
 	end)
 
 	it("asks for nothing from far away", function()

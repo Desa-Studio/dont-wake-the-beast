@@ -72,9 +72,9 @@ local function wakingOf(ctx: ClientContext, view: GiantTypes.GiantView): Reading
 	local isWaking = controls.stage() == "Waking"
 	local distance, turn = wayTo(ctx, view.name)
 	local count = view.bar.rate
-	local note = if controls.calming() and GiantRules.isPaid(controls.helped())
-		then TEXTS.Ready
-		elseif distance then string.format(TEXTS.Far, math.round(distance / 5) * 5)
+	local note = if distance
+		then string.format(TEXTS.Far, math.round(distance / 5) * 5)
+		elseif GiantRules.isPaid(controls.helped()) then string.format(TEXTS.Ready, count)
 		elseif isWaking and controls.offers() and not controls.calming() then TEXTS.Near
 		elseif count > 0 then string.format(TEXTS.Helping, count)
 		else ""

@@ -113,9 +113,10 @@ describe("GiantView", function()
 end)
 
 describe("GiantView from afar and before it wakes up", function()
-	it("has no eyes for who is so far that the giant is not drawn", function()
-		harness.ownPosition = Vector3.new(0, 3, -1700)
-		frames(4)
+	it("has no eyes while the giant itself is not drawn, and keeps its lights", function()
+		local folder = harness.viewRoot:FindFirstChild("LandmarkViews") :: Folder
+		(folder:FindFirstChild("Bull") :: Model).Parent = nil
+		task.wait()
 		GiantSteps.push(harness, { wakesAt = 960, endsAt = 1030 })
 		frames(1)
 		expect(count("GiantEye")).toBe(0)
@@ -150,6 +151,42 @@ describe("GiantView and the breath", function()
 		ShopSteps.pushRaw(harness, {}, { "giant" })
 		frames(1)
 		expect(tallest(Scenery.Breath.Bull.Seconds)).toBeCloseTo(asleep, 3)
+	end)
+end)
+
+describe("GiantView for who asked for less motion", function()
+	it("breathes as asleep and does not lurch, with its eyes and the lights", function()
+		local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+		jest.spyOn(CameraShot, "isStill").mockReturnValue(true)
+		local stir = jest.spyOn(ctx.SceneryView, "stir")
+		GiantSteps.push(harness, { wakesAt = 960, endsAt = 1020 })
+		frames(1)
+		expect(count("GiantEye")).toBe(2)
+		GiantSteps.push(harness, { ending = "Sneezed", endedAt = harness.clock:now() })
+		frames(2)
+		expect(count("GiantWave")).toBe(0)
+		for _, call in stir.mock.calls do
+			expect(call[2]).toBeNil()
+		end
+	end)
+end)
+
+describe("GiantView with the next giant", function()
+	it("draws the second as it did the first, and nothing of the first", function()
+		GiantSteps.push(harness, { ending = "Calmed", endedAt = 1000 })
+		frames(2)
+		GiantSteps.push(harness, {
+			name = "Tortoise",
+			stirsAt = 1002,
+			wakesAt = 1017,
+			endsAt = 1077,
+		})
+		frames(1)
+		expect(count("Wing")).toBe(2 * Looks.Birds.Count)
+		local spot = Giant.Places.Tortoise.Spots[1]
+		local beam = views():FindFirstChild("Beam1", true) :: BasePart
+		expect(beam.Position.X).toBeCloseTo(spot.X)
+		expect(beam.Position.Z).toBeCloseTo(spot.Y)
 	end)
 end)
 
@@ -228,6 +265,26 @@ describe("GiantView and the light", function()
 		for _, share in shares do
 			expect(share < 0.5).toBe(true)
 		end
+	end)
+end)
+
+describe("GiantView and the light as the wave goes by", function()
+	it("goes from the dusk to the light of the wave without a jump", function()
+		local last: number? = nil
+		local most = 0
+		jest.spyOn(ctx.AmbienceView, "setLayer").mockImplementation(function(name, look, share)
+			if name == "giant" then
+				-- How far it takes the light of the place, in the number that differs the most.
+				local pull = share * (look.Brightness - 2.5)
+				most = math.max(most, math.abs(pull - (last or pull)))
+				last = pull
+			end
+		end)
+		GiantSteps.push(harness, { wakesAt = 960, endsAt = 1020 })
+		frames(4)
+		GiantSteps.push(harness, { ending = "Calmed", endedAt = harness.clock:now() })
+		frames(6)
+		expect(most).toBeLessThan(0.12)
 	end)
 end)
 

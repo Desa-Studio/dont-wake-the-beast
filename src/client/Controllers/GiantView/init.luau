@@ -9,6 +9,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Giant)
 local Looks = require(ReplicatedStorage.Shared.Config.GiantLooks)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
+local AmbienceRules = require(ReplicatedStorage.Shared.Rules.AmbienceRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local GiantTypes = require(ReplicatedStorage.Shared.Types.Giant)
@@ -82,6 +83,10 @@ end
 -- Has the giant of `view` breathe by what goes on.
 local function stir(view: GiantTypes.GiantView, open: number)
 	local names = Looks.Faces[view.name].Pieces
+	if not isMoving() then
+		ctx.SceneryView.stir(names, nil)
+		return
+	end
 	if stage == "Ending" then
 		ctx.SceneryView.stir(names, endingStir(serverNow() - (view.endedAt or 0)))
 		return
@@ -152,15 +157,16 @@ local function leave()
 	Blows.stop()
 end
 
--- Lays the dusk of the giant, or the light of the wave that goes by, over the place.
+-- Lays over the place the dusk of the giant and the light of the wave that goes by, one into the other.
 local function shine(seconds: number, wanted: number, wave: Looks.Wave?, share: number)
 	local step = seconds / DUSK_SECONDS
 	dusk += math.clamp(wanted - dusk, -step, step)
-	if wave and share > 0 then
-		ctx.AmbienceView.setLayer(LAYER, wave.Light, wave.Share * share)
-	else
-		ctx.AmbienceView.setLayer(LAYER, Looks.Light, Looks.LightShare * dusk)
-	end
+	local dark = Looks.LightShare * dusk
+	local warm = if wave then wave.Share * share else 0
+	local look = if wave and warm > 0
+		then AmbienceRules.between(Looks.Light, wave.Light, warm / (warm + dark))
+		else Looks.Light
+	ctx.AmbienceView.setLayer(LAYER, look, math.max(dark, warm))
 end
 
 local function drawSpots(view: GiantTypes.GiantView)

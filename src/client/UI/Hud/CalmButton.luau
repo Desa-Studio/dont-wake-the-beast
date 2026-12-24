@@ -122,10 +122,10 @@ end
 -- Shows on the button that it calms the giant, if it does; returns whether.
 local function offerGiant(view: View, ctx: ClientContext): boolean
 	local giant = ctx.GiantControls
-	local isCalming = giant.calming()
-	if not isCalming and not giant.offers() then
+	if not giant.takesPress() then
 		return false
 	end
+	local isCalming = giant.calming()
 	view.button.setText(if isCalming then Copy.Giant.Holding else Copy.Giant.Button)
 	view.button.setTheme(CALM_THEME)
 	view.button.setDisabled(false)

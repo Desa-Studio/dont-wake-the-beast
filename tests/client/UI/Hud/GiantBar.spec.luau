@@ -91,7 +91,7 @@ describe("GiantBar", function()
 		expect(Probe.shows(root, "8 calming it")).toBe(true)
 		ClientHarness.advance(harness, 5)
 		expect(fill()).toBeCloseTo(59 / 95)
-		expect(Probe.shows(root, "Reward ready!")).toBe(true)
+		expect(Probe.shows(root, "8 on it, reward ready!")).toBe(true)
 	end)
 end)
 

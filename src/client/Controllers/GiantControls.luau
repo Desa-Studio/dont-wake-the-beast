@@ -116,7 +116,7 @@ function GiantControls.start()
 	connections:Connect(ctx.ClientState.changed(KEY), onState)
 	onState(ctx.ClientState.get(KEY))
 	connections:Connect(ctx.Input.ActionBegan, function(action: ClientContext.GameAction)
-		if action == "Calm" and (GiantControls.calming() or GiantControls.offers()) then
+		if action == "Calm" and GiantControls.takesPress() then
 			GiantControls.press()
 		end
 	end)
@@ -164,9 +164,15 @@ function GiantControls.offers(): boolean
 		return false
 	end
 	local trip = ctx.TripControls
-	-- That press is for the beast in the arms, or for the player beside this one who needs help.
-	local isFree = #trip.cargo() == 0 and trip.helpTarget() == nil and trip.calm() == nil
+	-- That press is for the beast in the arms, or for who carries one beside this player, with a charge.
+	local mayHelp = trip.helpTarget() ~= nil and trip.calmCharges() > 0
+	local isFree = #trip.cargo() == 0 and not mayHelp and trip.calm() == nil
 	return isFree and GiantRules.canCalm(current.name, position)
+end
+
+-- Whether a press of Calm now is for it, to begin or to stop, and for nobody else.
+function GiantControls.takesPress(): boolean
+	return GiantControls.calming() or GiantControls.offers()
 end
 
 -- Begins to calm it, or stops.

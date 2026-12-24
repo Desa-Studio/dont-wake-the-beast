@@ -21,7 +21,7 @@ return table.freeze({
 	Far = "%d studs away",
 	Near = "Press Calm!",
 	Helping = "%d calming it",
-	Ready = "Reward ready!",
+	Ready = "%d on it, reward ready!",
 	-- Its two endings.
 	Asleep = "Good night, %s!",
 	Paid = "+%s coins",
