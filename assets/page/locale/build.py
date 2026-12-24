@@ -73,7 +73,7 @@ def main() -> int:
     for lost in sorted(set(TEXTS) - set(seen)):
         notes.append(f"translated and no longer in the game: {lost!r}")
     with open(HERE / "game.csv", "w", encoding="utf-8", newline="") as file:
-        out = csv.writer(file)
+        out = csv.writer(file, lineterminator="\n")
         out.writerow(["Key", "Context", "Example", "Source", *LOCALES])
         out.writerows(sorted(rows))
     print("\n".join(["WRONG " + line for line in wrong] + ["note  " + line for line in notes]))
