@@ -1,5 +1,6 @@
 --!strict
--- PanelButtons: the three buttons that always show: the shop, the index and the menu, small, with the
+-- PanelButtons: the three buttons that show but on a trip (Hud/HandsFull): the shop, the index and the
+-- menu, small; a player in the tutorial has only the menu. With the
 -- rest (decision D05 of spec 005: the pen, the upgrades, the rebirth and the biomes have a stand in the
 -- world). A column at the left edge under Roblox's top bar or, on a phone, a row of tiles at the top,
 -- out of the reach of the thumb, with the index last: it gives its place up (Hud/ThirdSeat). The economy, the progress, the cart and the biomes belong to them, so
@@ -18,6 +19,7 @@ local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Refusal = require(script.Parent.Parent.Refusal)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
+local HandsFull = require(script.Parent.HandsFull)
 local HudLayout = require(script.Parent.HudLayout)
 local IndexNews = require(script.Parent.IndexNews)
 local PanelMarks = require(script.Parent.PanelMarks)
@@ -85,10 +87,15 @@ local PanelButtons = {}
 -- menu.
 PanelButtons.setMark = PanelMarks.set
 
--- Puts the buttons in a column, or in a row of tiles on a phone.
-local function arrange(root: Frame, placed: { Placed }, compact: boolean)
+-- Puts the buttons in a column, or in a row of tiles on a phone; of a new player, only the menu.
+local function arrange(root: Frame, placed: { Placed }, compact: boolean, isNew: boolean)
 	local at = Vector2.zero
-	local order = table.clone(placed)
+	local order = {}
+	for _, one in placed do
+		if not isNew or one.panel == MENU then
+			table.insert(order, one)
+		end
+	end
 	if compact then
 		table.sort(order, function(a: Placed, b: Placed): boolean
 			return a.panel ~= LAST and b.panel == LAST
@@ -108,6 +115,11 @@ local function arrange(root: Frame, placed: { Placed }, compact: boolean)
 	root.Size = if compact
 		then UDim2.fromOffset(at.X - PLACE.Gap, PLACE.Tile.Size.Y)
 		else UDim2.fromOffset(PLACE.Size.X, at.Y - PLACE.Gap)
+end
+
+-- Whether the player is still in the tutorial, which needs neither the shop nor the index.
+local function isLearning(ctx: ClientContext): boolean
+	return ctx.ClientState.get("tutorial") ~= nil
 end
 
 -- The button of `spec` in `root`, in a holder with a scale of its own.
@@ -174,15 +186,19 @@ function PanelButtons.build(parent: Instance, ctx: ClientContext): ClientContext
 	explainRefusals(ctx, trove)
 	IndexNews.follow(ctx, trove)
 	local function seat()
+		local isNew = isLearning(ctx)
 		local gives = HudLayout.isCompact(parent) and ThirdSeat.isTaken()
 		for _, one in placed do
-			one.holder.Visible = one.panel ~= LAST or not gives
+			one.holder.Visible = one.panel == MENU or not (isNew or (one.panel == LAST and gives))
 		end
 	end
-	HudLayout.follow(parent, trove, function(compact: boolean)
-		arrange(root, placed, compact)
+	local function place()
+		arrange(root, placed, HudLayout.isCompact(parent), isLearning(ctx))
 		seat()
-	end)
+	end
+	HudLayout.follow(parent, trove, place)
+	trove:Connect(ctx.ClientState.changed("tutorial"), place)
+	HandsFull.hide(root, ctx, trove)
 	ThirdSeat.follow(trove, seat)
 	root.Parent = ChatRoom.holder(parent, trove)
 	return table.freeze({

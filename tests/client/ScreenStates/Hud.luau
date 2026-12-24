@@ -14,15 +14,20 @@ local HUD: { Steps.State } = {
 	{
 		name = "Hud.Fresh",
 		shows = {
-			"OpenShop",
-			"IndexButton",
 			"MoreButton",
 			"CoinsCounter",
 			"SpeedCounter",
 			"TutorialHint",
 		},
-		-- At home nothing of a trip.
-		hides = { "CalmButton", "SprintButton", "CartButton", "TreadmillPrompt" },
+		-- At home nothing of a trip, and in the tutorial nothing it does not need.
+		hides = {
+			"OpenShop",
+			"IndexButton",
+			"CalmButton",
+			"SprintButton",
+			"CartButton",
+			"TreadmillPrompt",
+		},
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			local tutorial = { step = 1, goal = "capture" }
@@ -33,7 +38,14 @@ local HUD: { Steps.State } = {
 		name = "Hud.Carrying",
 		shows = { "SleepBar", "CageRow", "CartButton" },
 		-- What guides the player at home would be in the way.
-		hides = { "GoalLine", "RebirthMeter" },
+		hides = {
+			"GoalLine",
+			"RebirthMeter",
+			"OpenShop",
+			"MoreButton",
+			"CoinsCounter",
+			"SpeedCounter",
+		},
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home
 			Steps.push(harness, Steps.trip(6, { coins = 3200000, speed = 608256000000, goals = 3 }))
