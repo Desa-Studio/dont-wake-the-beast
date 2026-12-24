@@ -1,6 +1,7 @@
 """Runs inside Blender: -- <out> <levels...>. Builds each treadmill, paints its views and writes its .glb.
 
-The kit is read from KIT, a working copy outside the repository. For every level: `<n>.glb` for Roblox,
+Several of these functions derive from the FOLK treadmill kit, whose author lets us publish them; the kit itself
+is not in the repository and is read from KIT, a working copy outside it. For every level: `<n>.glb` for Roblox,
 `<n>.json` with its parts, and `views/<n>_<view>.png`, which `sheet.py` puts together.
 """
 
@@ -11,7 +12,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-KIT = os.environ.get("KIT", r"C:\Users\xkodi\desa-studio\trabajo\caminadoras\kit")
+KIT = os.environ.get("KIT", "")
+if not (Path(KIT) / "vg.py").is_file():
+    raise SystemExit("KIT has to say where the scripts of the FOLK kit are")
 sys.path[:0] = [str(HERE), KIT]
 
 import bpy  # noqa: E402

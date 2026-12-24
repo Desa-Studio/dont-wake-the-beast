@@ -1,6 +1,7 @@
 """What our treadmills share: their colours, the room they have and the forms of a sleeping beast.
 
 It paints on the cell grid of the FOLK kit (`vg.VG`), which is not in the repository: `build.py` finds it.
+Several forms derive from those of the kit (`oval`, `eye`, `paw`, `limb`, `ball`, `mark`); its author lets us publish them.
 A cell is 0.15 studs and the shape is made of blocks of two cells. x is mirrored about 0, y is up and the
 face of the beast looks to +z, where the runner comes from; its back looks to -z.
 """
@@ -107,10 +108,11 @@ def mark(g, m, c, z0=-99, z1=99, deep=2):
     return g.put(on, c)
 
 
-def eye(g, x, y, r, iris, skin, z0=-99, z1=99, glow=False, lash="ink0", rim="ink0"):
+def eye(g, x, y, r, iris, skin, z0=-99, z1=99, glow=False, lash="ink0", rim="ink0", sleepy=0.6, brow=None):
     """An open eye on a plate one block thick, flat on the face, and the lid that shuts it.
 
-    `build.py` makes a part of the lid. The plate stands where most of the face under it reaches."""
+    `build.py` makes a part of the lid. `sleepy` is how high the upper lid stays, from the middle of the eye
+    (0) to its top (1): they have just woken up. The plate stands where most of the face under it reaches."""
     x, y = 2 * round(x / 2), 2 * round(y / 2)
     X, Y = flat(g)
     face, layer = _front(g, z0, z1), np.arange(g.m.shape[2])
@@ -129,6 +131,11 @@ def eye(g, x, y, r, iris, skin, z0=-99, z1=99, glow=False, lash="ink0", rim="ink
                   (np.maximum(np.abs(X - x - r * 0.3), np.abs(Y - y - r * 0.36)) < 1.1, "white5")]
     for shape, color in [(outline, rim), (ball_, iris if glow else "white5"), *inside]:
         g.put(column(shape & outline, plate - 2, plate) & hollow, color)
+
+    # Lower at its ends, and most at the outer one: straight, it looks cross.
+    edge = y + r * (sleepy - 0.35 * ((X - x) / r) ** 2 - 0.22 * (X - x) / r)
+    g.put(column(outline & (Y > edge), plate - 2, plate) & hollow, skin)
+    g.put(column(outline & (np.abs(Y - edge) < 0.9), plate - 2, plate) & hollow, brow or lash)
 
     across = (X - x) / r
     curve = y - r * 0.55 + across**2 * r * 0.55

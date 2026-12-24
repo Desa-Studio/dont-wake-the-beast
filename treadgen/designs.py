@@ -75,14 +75,14 @@ def tortoise():
     for x, z, h, cap in ((22, 30, 18, "red3"), (26, 16, 14, "gold3")):
         box(g, x - 2, x + 2, 6, h, z - 2, z + 2, "cream4")
         ball(g, (x, h, z), (5, 4.5, 5), cap, 2.4, h - 2)
-    limb(g, ((0, 36, -24), (0, 46, -22), (0, 52, -14)), 10, 9, skin)
-    head = ball(g, (0, 53, -8), (17, 13, 12), skin, 2.8)
-    head |= ball(g, (0, 48, 1), (11, 7, 6), "cream5", 2.6)
-    g.re(head & (g.Y > 58) & (floor(g.X + g.Z + 60) % 7 < 3), "leaf3")
-    mark(g, oval(g, 3, 51, 1.2), "leaf1", -2)
-    mark(g, (np.abs(flat(g)[1] - 45 - (flat(g)[0] / 9) ** 2 * 2) < 1.1) & (flat(g)[0] < 9), "leaf1", -2)
-    mark(g, oval(g, 14, 48, 2.6, 2), "pink3", -10)
-    eye(g, 10, 57, 5, "wood2", skin, -8, 6)
+    limb(g, ((0, 36, -24), (0, 48, -23), (0, 56, -16)), 10, 9, skin)
+    head = ball(g, (0, 57, -10), (17, 13, 12), skin, 2.8)
+    head |= ball(g, (0, 52, -1), (11, 7, 6), "cream5", 2.6)
+    g.re(head & (g.Y > 62) & (floor(g.X + g.Z + 60) % 7 < 3), "leaf3")
+    mark(g, oval(g, 3, 55, 1.2), "leaf1", -4)
+    mark(g, (np.abs(flat(g)[1] - 49 - (flat(g)[0] / 9) ** 2 * 2) < 1.1) & (flat(g)[0] < 9), "leaf1", -4)
+    mark(g, oval(g, 14, 52, 2.6, 2), "pink3", -12)
+    eye(g, 10, 60, 5, "wood2", skin, -10, 4)
     stem = limb(g, ((0, 66, -26), (2, 74, -26), (0, 78, -26)), 1.6, 1.6, "moss3", one=True)
     for side in (-1, 1):
         stem |= ball(g, (side * 5, 75, -26), (5, 2.4, 3.6), "moss4", 2, one=True)
@@ -91,7 +91,7 @@ def tortoise():
     tail = limb(g, ((0, 12, -40), (0, 12, -44), (0, 9, -45)), 5, 3, skin)
     mouth(g, "wood0", "sand3")
     parts = [
-        ("Head", head & (g.Y > 39), (0, 46, -14), "rockX", 4, 0.5, 0, False),
+        ("Head", head & (g.Y > 43), (0, 50, -16), "rockX", 4, 0.5, 0, False),
         ("Flower", stem & (g.Y > 69), (0, 68, -26), "rockZ", 12, 1, 0, False),
     ]
     paint = lambda z, X: [(((z // 6) * 5 + X // 5) % 4 == 0, "moss2"), (z % 6 < 1, "moss1"), chevron(z, X, "cream4", 24)]
@@ -118,7 +118,7 @@ def gator():
     mark(g, oval(g, 6, 61, 1.4), "moss0", -4)
     g.re(top & (g.Y < 48), "pink2")
     top |= ball(g, (13, 67, -24), (8.5, 9, 7), "moss4", 2.6)
-    for x, z in ((6, 2), (13, -2)):
+    for x, z in ((9, 2), (15, -3)):
         top |= spike(g, (x, 49, z), (x, 41, z), 3.4, "cream5")
     for z in (-10, -18):
         top |= spike(g, (20, 47, z), (20, 38, z), 3.2, "cream5")
@@ -150,11 +150,16 @@ def ram():
             turned = (i + row % 2 / 2) * math.pi / 4.5
             at = (wide * math.sin(turned), y, -31 - 9 * math.cos(turned))
             ball(g, at, (6.4, 5.6, 5), ("cream5", wool)[(i + row) % 2], 2.2, one=True)
-    for z in (-14, -5, 4):
-        ball(g, (23, 13 - (z > 0) * 2, z), (6.8, 9, 6), wool if z != -5 else "cream5", 2.3)
-    limb(g, ((23, 7, 4), (23, 7, 16), (23, 6, 28)), 4.6, 4.2, face)
-    ball(g, (23, 6, 33), (5.6, 6, 6.5), "gold3", 3.4)
-    g.cut((np.abs(g.X - 23) < 1) & (g.Z > 34) & (g.Y > 4))
+    for z, r in ((-16, 9), (-7, 9), (3, 8.4), (12, 7.6)):
+        ball(g, (22.5, r * 0.9, z), (7, r * 1.1, 6), wool if z % 2 else "cream5", 2.3)
+    ball(g, (23, 9, 20), (5.6, 8.4, 5), face, 2.8)
+    sole = ball(g, (23, 10, 26), (6.8, 10.5, 3.4), "gold3", 3)
+    g.re(sole & (np.abs(g.X - 23) < 1.1) & (g.Y > 3), "gold1")
+    for x in (20, 26):
+        g.re(sole & (np.hypot(g.X - x, g.Y - 11) < 1.8) & (g.Z > 26), "gold5")
+    ball(g, (23, 3, 37), (6, 4, 5), "cream5", 2.4)
+    limb(g, ((22, 40, -20), (24, 30, -14), (17, 34, -12)), 5, 4.4, wool, bands=(wool, "cream5"))
+    ball(g, (16, 34, -11), (3.6, 4, 3.6), face, 2.6)
     head = ball(g, (0, 52, -20), (13, 15, 11), face, 3)
     head |= ball(g, (0, 47, -9), (9, 7, 6), "ink3", 2.8)
     for x, y in ((0, 69), (9, 66), (5, 72)):
@@ -242,8 +247,8 @@ def mammoth():
         ball(g, (23 + dx, 3, 9), (1.9, 3, 2), "cream4", 3)
     head = ball(g, (0, 62, -24), (21, 19, 14), "wood3", 3)
     head |= ball(g, (0, 80, -26), (12, 9, 10), "wood2", 2.6)
-    ear = ball(g, (25, 58, -28), (5.4, 13, 7), "wood2", 2.6)
-    ear |= ball(g, (25, 57, -23), (3.6, 9, 3), "pink2", 2.6)
+    ear = ball(g, (24, 60, -25), (6, 17, 6), "wood1", 2.6)
+    ear |= ball(g, (24.6, 59, -20), (4.4, 13, 2.6), "pink3", 2.6)
     cut = floor(np.abs(g.X0) + g.Z) % 6
     for m, y in ((body, 12), (head, 50)):
         g.re(m & (g.Y < y + cut) & (g.Z < 0), "wood1")
@@ -257,8 +262,12 @@ def mammoth():
     for x, y, z, tip, r in ((5, 82, -26, (5, 98, -26), 4.6), (13, 76, -27, (13, 92, -27), 4.4), (20, 58, -38, (20, 80, -38), 5)):
         head |= spike(g, (x, y, z), tip, r, "*cyan") & (y > 70)
     trunk = np.zeros(g.m.shape, bool)
-    way = ((0, 58, -10), (0, 48, 2), (-5, 47, -5))
-    trunk |= limb(g, way, 7, 4.6, "wood4", n=9, bands=("wood4", "wood4", "wood2"), one=True)
+    for way, a, b, n in (
+        (((0, 58, -11), (-1, 57, 6), (-12, 51, 9)), 7, 5.8, 9),
+        (((-12, 51, 9), (-22, 45, 11), (-23, 31, 13)), 5.8, 4.8, 9),
+        (((-23, 31, 13), (-23, 22, 15), (-25, 25, 25)), 4.8, 3.6, 6),
+    ):
+        trunk |= limb(g, way, a, b, "wood4", n=n, bands=("wood4", "wood4", "wood2"), one=True)
     tusk = limb(g, ((13, 50, -12), (22, 22, 8), (23, 20, 30)), 4.4, 2.6, "cream5", n=16)
     tusk |= limb(g, ((23, 20, 28), (23, 22, 36), (21, 32, 40)), 2.8, 1.4, "cream5")
     g.re(tusk & (g.Z > 4) & (g.Z < 9), "gold3")
@@ -276,7 +285,7 @@ def mammoth():
     mouth(g, "navy0", "ice4", 16, 30)
     parts = [
         ("Head", (head | ear) & (g.Y > 44) & ~trunk & ~tusk, (0, 50, -28), "rockZ", 2.5, 0.5, 0, False),
-        ("Trunk", trunk, (0, 54, -12), "rockZ", 9, 0.75, 0, False),
+        ("Trunk", trunk, (0, 58, -10), "rockY", 5, 0.75, 0, False),
         ("Tail", tail, (0, 28, -45), "rockZ", 14, 1, 0, False),
     ]
     paint = lambda z, X: [((z * 2 + X * 5) % 17 < 1, "white5"), ((z + X * 3) % 24 < 2, "ice4"), chevron(z, X, "navy2", 24)]
@@ -293,20 +302,24 @@ def scorpion():
         limb(g, ((22, 22, z), (30, 30, z - 2), (28, 4, z - 3)), 2.8, 2.2, dark)
     head = ball(g, (0, 48, -22), (20, 14, 12), hide, 3)
     head |= ball(g, (0, 58, -24), (15, 7, 10), dark, 2.6)
-    for x, y in ((3, 63), (8, 62)):
-        mark(g, oval(g, x, y, 1.9), "*lime", -30)
+    for x, y in ((4, 62), (10, 62)):
+        mark(g, oval(g, x, y, 2, 2, 8), "*lime", -30)
     eye(g, 9, 50, 5, "gold4", hide, -20, -4)
     jaw = limb(g, ((8, 41, -12), (8, 38, -9), (3, 37, -9)), 3, 1.8, "gold3")
     mark(g, oval(g, 16, 44, 2.6, 2), "pink3", -22)
-    links = [(0, 34, -44), (0, 46, -43.5), (0, 58, -43), (0, 70, -41), (0, 81, -36), (0, 88, -27), (0, 88, -17)]
+    links = [
+        ((2, 38, -40), 9), ((6, 48, -40), 8.4), ((10, 58, -40), 7.7), ((14, 68, -40), 7), ((15, 78, -38), 6.3),
+        ((12, 87, -34), 5.6), ((5, 92, -28), 5), ((-3, 91, -21), 4.4),
+    ]
     tail = np.zeros(g.m.shape, bool)
-    for i, at in enumerate(links):
-        tail |= ball(g, at, (9 - i * 0.7, 7.2, 7), hide if i % 2 else dark, 2.6)
-        if i in (1, 3, 5):
-            tail |= mark_ring(g, at, 9.4 - i * 0.7)
-    tail |= ball(g, (0, 84, -9), (7.5, 7.5, 7), "ink2", 2.4)
-    tail |= spike(g, (0, 81, -5), (0, 68, 1), 6, "*lime")
-    tail |= ball(g, (6, 85, -7), (2.4, 3, 3.4), "*lime", 2.2)
+    for (a, wide), (b, narrow) in zip(links, links[1:]):
+        joint = rod(g, a, b, wide * 0.62, narrow * 0.62, one=True)
+        tail |= g.put(joint, "gold3")
+    for at, wide in links:
+        tail |= ball(g, at, (wide, 4.4, min(wide, 5.8)), hide, 3, one=True)
+        g.re(tail & (g.Y > at[1] + 1.6) & (g.Y < at[1] + 4.4) & (np.abs(g.X0 - at[0]) < wide) & (g.Z < at[2]), "red4")
+    tail |= ball(g, (-9, 87, -15), (4.4, 4.6, 4.4), dark, 2.4, one=True)
+    tail |= limb(g, ((-10, 85, -13), (-17, 80, -8), (-13, 69, -3)), 2.6, 1.1, "*lime", one=True)
     limb(g, ((22, 24, -20), (26, 18, -8), (24, 10, 6)), 6, 5, dark)
     ball(g, (24, 10, 8), (5.6, 6, 5), "gold3", 2.6)
     claw = ball(g, (23.5, 13, 17), (6.4, 8.6, 9), hide, 2.6)
@@ -320,17 +333,12 @@ def scorpion():
     coat(g, (g.Z < -34) & (g.Y > 8) & ~tail, dark, hide, "red4", 12, 8)
     mouth(g, "ink0", "gold3", 16, 30)
     parts = [
-        ("Tail", tail & (g.Y > 62), (0, 62, -43), "rockX", 5, 0.75, 0, False),
+        ("Tail", tail & (g.Y > 63), (12, 63, -40), "rockX", 5, 0.75, 0, False),
         ("Head", (head | jaw) & (g.Y > 33) & (g.Z > -36), (0, 42, -26), "rockZ", 3, 0.5, 0, False),
         ("Claw", claw & (g.Z > 12), (24, 10, 12), "rockY", 6, 1, 0, True),
     ]
     paint = lambda z, X: [(np.abs(X - 14) < 1, "*lime"), ((z // 4 + X // 4) % 5 == 0, "ink2"), chevron(z, X, "*lime", 20, 3, 11), ]
     return g, parts, (20, "ink1", paint), "lime"
-
-
-def mark_ring(g, at, r):
-    """A gold band round a link of a tail."""
-    return ball(g, at, (r, 1.6, 7.8), "gold3", 3)
 
 
 def stag():
@@ -344,10 +352,20 @@ def stag():
     coat(g, (g.Z < -30) & (g.Y > 6), "ice2", "ice3", "ice4", 8, 8)
     for x, y, z, r in ((14, 48, -40, 2.5), (8, 40, -44, 2.6), (20, 34, -42, 2.6), (12, 26, -44, 2.4)):
         g.put((np.hypot(g.X - x, g.Y - y) < r) & (g.Z < -34) & (g.m > 0), "white5")
-    limb(g, ((22, 22, -26), (25, 16, -10), (23, 10, 8)), 7, 4.6, hair)
-    limb(g, ((23, 9, 8), (23, 8, 20), (23, 7, 30)), 4.6, 4, "white4")
-    ball(g, (23, 6, 35), (5.4, 6.4, 6.4), "navy2", 3.4)
-    g.put((np.abs(g.Z - 27) < 1.6) & (np.hypot(g.X - 23, g.Y - 7) < 6.4) & (g.Y > 4), "*cyan")
+    flank = limb(g, ((-20, 24, -26), (-26, 16, -10), (-23, 11, 8)), 10, 8.6, hair, one=True)
+    flank |= ball(g, (-22, 11, 19), (8, 15, 15), hair, 2.2, one=True)
+    coat(g, flank, "ice2", "ice3", "ice4", 8, 8)
+    for z, y in ((-8, 22), (2, 15), (12, 19), (20, 22), (18, 10), (27, 14)):
+        g.re(flank & (np.hypot(g.Z - z, g.Y - y) < 2.4), "white5")
+    limb(g, ((-22, 7, 22), (-26, 5, 36), (-22, 5, 38)), 5.4, 4, "white4", one=True)
+    limb(g, ((-22, 5, 38), (-20, 4, 34), (-20, 4, 26)), 3.6, 3, "white4", one=True)
+    ball(g, (-22, 5, 40), (5, 4.4, 4), "navy2", 3, one=True)
+    spike(g, (-24, 17, 29), (-25, 27, 37), 5.4, "white5", one=True)
+    limb(g, ((22, 24, -24), (25, 18, -8), (24, 10, 6)), 7.4, 5, hair, one=True)
+    for y, end in ((11, 24), (4, 32)):
+        limb(g, ((23, y, 4), (23, y, end / 2), (23, y, end)), 4, 3.4, "white4", one=True, low=2)
+        ball(g, (23, y, end + 3), (4.4, 4, 4.4), "navy2", 3.4, low=2, one=True)
+        g.put((np.abs(g.Z - end + 4) < 1.6) & (np.hypot(g.X0 - 23, g.Y - y) < 4.8) & (g.Y > 2), "*cyan")
     limb(g, ((0, 36, -28), (0, 48, -26), (0, 56, -22)), 11, 9, hair)
     head = ball(g, (0, 60, -20), (14, 13, 11), hair, 2.8)
     head |= ball(g, (0, 53, -6), (6.4, 6.4, 9), "white5", 2.8)
@@ -365,14 +383,13 @@ def stag():
     mark(g, diamond, "*cyan", -30)
     eye(g, 8, 62, 4.4, "navy2", hair, -20, -6, lash="navy1", rim="ice1")
     tail = spike(g, (0, 34, -42), (0, 52, -45), 7, "white5")
-    for z, h in ((-2, 16), (14, 14)):
-        spike(g, (28, 4, z), (28, h, z), 2.8, "*cyan")
-    wisp = ball(g, (23, 24, 34), (3, 4, 3), "*cyan", 1.5)
+    wisp = ball(g, (23, 28, 26), (3, 4, 3), "*cyan", 1.5, one=True)
+    wisp |= ball(g, (-23, 38, 20), (3, 4, 3), "*cyan", 1.5, one=True)
     mouth(g, "navy0", "white4", 16, 28)
     parts = [
         ("Head", (head | ear | horn | tips) & (g.Y > 44), (0, 52, -24), "rockZ", 3, 0.5, 0, False),
         ("Tail", tail, (0, 36, -42), "rockZ", 14, 1.5, 0, False),
-        ("Wisp", wisp, (23, 24, 34), "bob", 0.6, 0.5, 0, True),
+        ("Wisp", wisp, (23, 28, 26), "bob", 0.6, 0.5, 0, True),
     ]
     paint = lambda z, X: [((X + z // 3) % 9 < 1, "ice3"), (np.abs(X - 14) < 1, "*cyan"), chevron(z, X, "white5", 24), chevron(z, X, "*cyan", 24, 1, 11, 21)]
     return g, parts, (24, "navy2", paint), "cyan"
@@ -383,9 +400,17 @@ def horned():
     deck(g, "ink0", "ink1", "clay2")
     hide = "stone1"
     ball(g, (0, 28, -32), (29, 32, 14), hide, 2.8)
-    limb(g, ((22, 26, -24), (26, 18, -12), (23, 10, 6)), 8.4, 7, hide)
-    limb(g, ((23, 10, 4), (23, 9, 16), (23, 8, 26)), 7, 6.6, hide)
-    paw(g, 23, 32, 7.4, "stone2", "gold3")
+    rng = np.random.default_rng(8)
+    for z, r, tall in ((-20, 10, 34), (-10, 9, 26), (-1, 8, 19), (8, 8, 15), (17, 8, 18), (26, 7, 12), (35, 8, 15)):
+        x = 24 + rng.integers(-1, 2)
+        rock = (np.maximum(np.abs(g.X - x) / 7, np.abs(g.Z - z) / r) + np.maximum(0, g.Y - tall * 0.55) / tall < 1) & (g.Y < tall) & (g.X > 17)
+        g.put(rock, ("stone1", "ink2")[int(rng.integers(2))])
+        g.re(rock & (g.Y > tall - 3), "stone2")
+        g.put((np.hypot(g.X - x, g.Z - z) < 2.6) & (g.Y >= tall - 2) & (g.Y < tall + (2 if tall < 18 else 0)), "*lava")
+    for dx in (-4, 0, 4):
+        limb(g, ((22 + dx, 34, -16), (22 + dx, 37, -8), (22 + dx, 29, -4)), 2.6, 2, "clay3")
+        spike(g, (22 + dx, 30, -4), (22 + dx, 23, -2), 2.2, "cream4")
+    ball(g, (22, 35, -18), (7.4, 5, 6), "clay2", 2.6)
     q = np.hypot(g.X0, (g.Y - 50) * 0.86)
     frill = (q < 28.5) & (g.Y > 42) & (np.abs(g.Z + 30) < 4)
     g.put(frill, "red2")
@@ -396,19 +421,19 @@ def horned():
         s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
         x, y = 25 * s, 50 + 29 * c
         crest |= spike(g, (x, y, -30), (min(29, x + 9 * s), y + 9 * c, -30), 5, "*lava" if a % 52 == 0 else "gold4")
-    head = ball(g, (0, 51, -18), (18, 14, 12), "clay2", 2.8)
-    head |= ball(g, (0, 48, -7), (11, 8, 7), "clay3", 2.8)
-    g.re(head & (g.Y > 60), "clay1")
-    for x, y in ((14, 60), (17, 56), (4, 62)):
+    head = ball(g, (0, 55, -18), (18, 14, 12), "clay2", 2.8)
+    head |= ball(g, (0, 53, -7), (11, 7, 7), "clay3", 2.8)
+    g.re(head & (g.Y > 64), "clay1")
+    for x, y in ((14, 64), (17, 60), (4, 66)):
         mark(g, oval(g, x, y, 1.6), "clay4", -20)
-    beak = ball(g, (0, 47, -1), (6.5, 5, 4), "cream3", 2.4)
-    beak |= spike(g, (0, 47, 1), (0, 41, 2), 4, "cream2")
-    horn = limb(g, ((11, 63, -18), (16, 74, -12), (14, 88, 2)), 4.4, 1.4, "gold4", n=12, bands=("gold4", "gold4", "gold2"))
-    horn |= spike(g, (0, 51, -3), (0, 60, 0), 4.4, "gold4")
+    beak = spike(g, (0, 56, -4), (0, 45, -1.5), 7.4, "cream2") & (g.Z > -8)
+    beak |= g.re(beak & (g.Y > 50), "cream3")
+    horn = limb(g, ((11, 67, -18), (16, 78, -12), (14, 92, 2)), 4.4, 1.4, "gold4", n=12, bands=("gold4", "gold4", "gold2"))
+    horn |= spike(g, (0, 56, -3), (0, 65, 0), 4.4, "gold4")
     head |= beak
-    mark(g, oval(g, 6, 51, 1.3), "clay0", -14)
-    mark(g, oval(g, 15, 46, 2.4, 1.8), "red4", -20)
-    eye(g, 10, 55, 4.8, "*gold", "clay3", -16, -4, glow=True)
+    mark(g, oval(g, 6, 55, 1.3), "clay0", -14)
+    mark(g, oval(g, 15, 50, 2.4, 1.8), "red4", -20)
+    eye(g, 10, 60, 4.8, "*gold", "clay3", -16, -4, glow=True)
     crack = lambda a, b, s: np.abs(np.sin(a * 0.33 + s) * 5 + np.sin(a * 0.8) * 2 - b)
     shell = (g.m > 0) & (g.m < 2000)
     body = shell & ~frill & ~head & ~horn & (g.Y > 6)
@@ -423,7 +448,7 @@ def horned():
         spike(g, (0, y, -40), (0, y + 9, -46), 5, "gold3")
     mouth(g, "*lava", "red1", 16, 29)
     parts = [
-        ("Head", (head | horn) & (g.Y > 34) & (g.Z > -26), (0, 48, -26), "rockX", 4, 0.5, 0, False),
+        ("Head", (head | horn) & (g.Y > 38) & (g.Z > -26), (0, 52, -26), "rockX", 4, 0.5, 0, False),
         ("Crest", crest & (g.Y > 42), (0, 46, -30), "rockZ", 2.5, 0.5, 0.25, False),
         ("Tail", tail, (0, 20, -43), "rockZ", 8, 1, 0, False),
     ]
@@ -439,7 +464,9 @@ def pack():
     ball(g, (0, 30, -33), (28, 34, 13), fur, 2.8)
     limb(g, ((22, 26, -24), (26, 18, -10), (23, 10, 8)), 8, 6.4, fur)
     limb(g, ((23, 10, 6), (23, 8, 18), (23, 7, 28)), 6.4, 5.6, fur)
-    paw(g, 23, 33, 7, "ink2", "*violet", line="ink0")
+    paw(g, 23, 31, 7, "ink2", line="ink0")
+    for dx in (-4.6, 0, 4.6):
+        spike(g, (23 + dx, 4, 36), (23 + dx, 2, 44), 2.6, "*violet")
     for z in (-8, 2, 12):
         spike(g, (27, 14 - z * 0.25, z), (30, 23 - z * 0.25, z - 6), 3.6, pale)
 
@@ -448,8 +475,13 @@ def pack():
         ring = ball(g, (x, y - 14 * s, z - 3), (12.5 * s, 2.6, 11 * s), "ink1", 3, one=one)
         gem = ball(g, (x, y - 14 * s, z + 8 * s), (2.6, 2.6, 2.4), "*violet", 2.2, one=one)
         h = ball(g, (x, y, z), (13 * s, 11 * s, 10 * s), "plum3", 2.8, one=one)
-        h |= ball(g, (x, y - 4 * s, z + 10 * s), (7 * s, 5.6 * s, 7 * s), pale, 2.8, one=one)
-        h |= ball(g, (x, y - 1 * s, z + 16.4 * s), (3 * s, 2.6 * s, 2.2), "ink0", 2.8, one=one)
+        for side in (-1, 1) if x else (1,):
+            for up, out in ((-1, 17), (-7, 15)):
+                h |= spike(g, (x + side * 8 * s, y + up * s, z + 1), (x + side * out * s, y + (up - 6) * s, z - 1), 5 * s, "plum5")
+        h |= ball(g, (x, y - 5 * s, z + 6 * s), (10.6 * s, 6 * s, 6 * s), "plum5", 2.8, one=one)
+        h |= ball(g, (x, y - 5 * s, z + 16 * s), (6 * s, 4.8 * s, 13 * s), "plum5", 3, one=one)
+        h |= ball(g, (x, y - 1.6 * s, z + 15 * s), (3.4 * s, 2.6 * s, 12 * s), "plum3", 3, one=one)
+        h |= ball(g, (x, y - 2 * s, z + 28.6 * s), (3.6 * s, 2.8 * s, 2.4), "ink0", 2.8, one=one)
         X = np.abs((g.X0 if one else g.X) - x)
         for i in (-1, 1) if x else (1,):
             h |= spike(g, (x + i * 8 * s, y + 6 * s, z - 3), (x + i * 11 * s, y + 24 * s, z - 5), 6 * s, "plum3", "ink1")
@@ -460,9 +492,9 @@ def pack():
     side = wolf(18, 50, -20, 0.84, False)
     side &= g.X > 6
     middle = wolf(0, 74, -26, 1.05, False)
-    eye(g, 7, 77, 3.8, "*violet", "plum3", -26, -12, glow=True, lash="white4")
+    eye(g, 7.4, 78, 4.6, "*gold", "plum3", -26, -12, glow=True, lash="white4", brow="ink0")
     for x in (12, 24):
-        eye(g, x, 53, 3, "*violet", "plum3", -20, -8, glow=True, lash="white4")
+        eye(g, x, 54, 3.6, "*gold", "plum3", -20, -8, glow=True, lash="white4", brow="ink0")
     coat(g, (g.Z < -30) & (g.Y > 6) & (g.Y < 60), "plum1", fur, "plum3", 8, 8)
     mane = np.zeros(g.m.shape, bool)
     for y, z in ((30, -44), (42, -44), (54, -43), (66, -41)):
@@ -479,57 +511,87 @@ def pack():
     return g, parts, (24, "ink1", paint), "violet"
 
 
+def back(x):
+    """How far back a wing is at `x`: it leaves the shoulder and bends away from the runner."""
+    return -35 - 8 * (np.clip(x - 8, 0, 22) / 22) ** 1.4
+
+
+def fan(g, root, wrist, tips):
+    """The skin of a wing: it hangs from `wrist` to each of its `tips` and is hollowed between one and the next."""
+    X, Y = g.X[:, :, 0], g.Y[:, :, 0]
+    outline = [root, wrist, tips[0]]
+    for a, b in zip(tips, (*tips[1:], root)):
+        middle = [(p + q) / 2 + 0.5 * (w - (p + q) / 2) for p, q, w in zip(a, b, wrist if b != root else (14, 60))]
+        for t in np.linspace(0, 1, 9)[1:]:
+            outline.append(tuple(p * (1 - t) ** 2 + m * 2 * t * (1 - t) + q * t * t for p, m, q in zip(a, middle, b)))
+    inside = np.zeros(X.shape, bool)
+    for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]):
+        if y0 != y1:
+            inside ^= ((y0 > Y) != (y1 > Y)) & (X < (x1 - x0) * (Y - y0) / (y1 - y0) + x0)
+    return inside[:, :, None] & (np.abs(g.Z - back(g.X)) < 2.1)
+
+
 def dragon():
     g = grid()
     deck(g, "gold1", "white4", "gold3")
     scale = "white4"
     body = ball(g, (0, 30, -32), (26, 34, 14), scale, 2.8)
-    limb(g, ((22, 26, -24), (26, 18, -10), (23, 10, 8)), 8, 6.6, scale)
-    arm = limb(g, ((23, 10, 6), (23, 9, 18), (23, 8, 28)), 6.6, 6, scale)
+    coil = limb(g, ((26, 22, -30), (23, 16, -12), (23, 9, 10)), 11, 7.6, scale, one=True)
+    coil |= limb(g, ((23, 9, 8), (24, 7, 26), (23, 9, 36)), 7.6, 5, scale, one=True)
+    coil |= limb(g, ((23, 9, 35), (25, 16, 43), (24, 28, 37)), 5, 3, scale, one=True)
+    coil &= g.X0 > 16
+    g.cut((g.X0 <= 16) & (g.X0 > 0) & (g.Y >= 6) & (g.Z > -14))
+    coat(g, coil, "ice2", scale, "white5", 8, 6)
+    g.re(coil & (floor(g.Z) % 10 < 2) & (g.Y > 8), "gold3")
+    for z, y in ((-14, 29), (-4, 23), (6, 19), (16, 17), (26, 15)):
+        spike(g, (24, y - 4, z), (25, y + 6, z - 3), 4, "gold3", "*cyan", one=True)
+    tuft = np.zeros(g.m.shape, bool)
+    for tip, c in (((24, 40, 33), "*pink"), ((28, 36, 39), "*violet"), ((20, 36, 30), "*gold")):
+        tuft |= spike(g, (24, 27, 37), tip, 5, c, one=True)
+    limb(g, ((-22, 26, -24), (-26, 18, -10), (-23, 10, 8)), 8, 6.6, scale, one=True)
+    arm = limb(g, ((-23, 10, 6), (-23, 9, 14), (-23, 9, 22)), 6.6, 6, scale, one=True)
     g.re(arm & (floor(g.Z) % 8 < 2) & (g.Y > 9), "gold3")
-    paw(g, 23, 33, 7.2, scale, "gold4", line="gold3")
+    ball(g, (-23, 5, 34), (7, 5.4, 7), "gold2", 3, one=True)
+    for dx in (-4.6, 0, 4.6):
+        limb(g, ((-23 + dx, 13, 22), (-23 + dx, 16, 30), (-23 + dx, 9, 36)), 2.6, 2, scale, one=True)
+        spike(g, (-23 + dx, 10, 36), (-23 + dx, 4, 41), 2.4, "gold4", one=True)
     neck = limb(g, ((0, 36, -30), (0, 50, -32), (0, 62, -26)), 15, 11, scale)
-    coat(g, (body | neck) & (g.Y > 6), "ice4", scale, "white5", 8, 6)
+    coat(g, (body | neck) & (g.Y > 6), "ice2", scale, "white5", 8, 6)
     chest = (g.X < 9) & (g.Z > -27) & (g.Y > 28) & (g.Y < 60) & (g.m > 0)
-    g.re(chest, "gold4")
-    g.re(chest & (floor(g.Y) % 6 < 2), "gold2")
+    g.re(chest, "gold2")
+    g.re(chest & (floor(g.Y) % 6 < 2), "plum1")
     head = ball(g, (0, 68, -20), (15, 12, 12), scale, 2.8)
     head |= ball(g, (0, 63, -5), (8.6, 7, 10), scale, 3)
-    head |= ball(g, (0, 58, -5), (9.4, 2.6, 10), "gold3", 3)
+    head |= ball(g, (0, 58, -5), (9.4, 2.6, 10), "gold2", 3)
     mark(g, oval(g, 4, 66, 1.3), "ink1", -4)
     head |= limb(g, ((6, 78, -9), (12, 79, -10), (17, 76, -14)), 2.4, 1.6, "gold4")
-    horn = limb(g, ((9, 77, -24), (13, 88, -30), (9, 95, -24)), 4, 1.6, "gold4", n=12, bands=("gold4", "gold4", "gold2"))
-    horn |= limb(g, ((14, 70, -26), (22, 74, -32), (22, 84, -34)), 3, 1.4, "gold3", n=8)
+    horn = limb(g, ((9, 77, -24), (13, 88, -30), (9, 95, -24)), 4.4, 1.6, "plum1", n=12, bands=("plum1",) * 9 + ("gold3",) * 3)
+    horn |= limb(g, ((13, 70, -25), (18, 72, -28), (19, 77, -30)), 2.8, 1.4, "plum1", n=8)
     horn |= spike(g, (0, 76, -22), (0, 92, -26), 4.4, "*pink")
     cheek = spike(g, (14, 62, -20), (22, 58, -24), 4, "gold4")
-    eye(g, 9, 71, 4.6, "ice2", scale, -18, -6, rim="gold1", lash="gold1")
+    eye(g, 9, 71, 5.2, "ice2", scale, -18, -6, rim="ice4", lash="plum0", brow="plum0")
     gem = np.abs(g.X) / 5 + np.abs(g.Y - 44) / 7 < 1
     g.put(gem & (g.Z > -26) & (g.Z < -14) & (g.m > 0), "*cyan")
     X, Y = g.X, g.Y
-    wing = np.zeros(g.m.shape, bool)
-    flat_ = np.abs(g.Z + 38) < 2.1
-    edge = 86 + (X - 8) * 0.55 - 5 * (1 - np.abs(np.cos((X - 8) * math.pi / 7.4)))
-    skin = flat_ & (X > 8) & (X < 29.8) & (Y < edge) & (Y > 40 + (X - 8) * 0.3)
-    t = (Y - 40) / 60 + (X - 20) * 0.008
-    for lo, c in ((-1, "*violet"), (0.3, "*pink"), (0.62, "*gold")):
-        g.put(skin & (t > lo), c)
-    wing |= skin
-    for tip in ((9, 88, -38), (15.4, 91, -38), (22.8, 95, -38), (29, 99, -38), (29, 76, -38), (29, 56, -38)):
-        middle = ((10 + tip[0]) / 2, (42 + tip[1]) / 2, -38)
-        wing |= limb(g, ((10, 42, -38), middle, tip), 2.6, 1.6, "gold3", n=12)
-    tail = limb(g, ((0, 24, -42), (-14, 10, -45), (-22, 20, -43)), 6, 3.4, scale, one=True)
-    tail |= limb(g, ((-22, 20, -43), (-26, 28, -43), (-20, 34, -43)), 3.4, 2.4, scale, one=True)
-    tail |= ball(g, (-18, 37, -43), (4.5, 6, 2.8), "*cyan", 1.4, one=True)
+    shoulder, wrist = (8, 42), (12, 80)
+    tips = ((19, 99), (29.6, 95), (29.6, 77), (28, 58))
+    wing = fan(g, shoulder, wrist, tips) & ~(body | neck)
+    reach = np.hypot(X - 8, Y - 50)
+    for far, c in ((0, "*gold"), (23, "*pink"), (37, "*violet")):
+        g.put(wing & (reach > far), c)
+    for a, b in ((shoulder, wrist), *((wrist, tip) for tip in tips)):
+        bone = rod(g, (*a, back(a[0]) + 1), (*b, back(b[0]) + 1), 2, 1.3) & ~(body | neck)
+        wing |= g.put(bone, "white5")
     for y, z in ((28, -45), (40, -46), (52, -44), (64, -38)):
         spike(g, (0, y - 5, z + 4), (0, y + 9, z), 6, "gold3", "*cyan")
-    orb = ball(g, (23, 25, 34), (4.4, 6.4, 4.4), "*cyan", 1.3)
-    orb |= ball(g, (23, 25, 34), (5.4, 1.4, 5.4), "gold4", 2)
+    orb = ball(g, (-23, 27, 30), (5.4, 8, 5.4), "*cyan", 1.3, one=True)
+    orb |= ball(g, (-23, 27, 30), (6.4, 1.6, 6.4), "gold4", 2, one=True)
     mouth(g, "plum0", "gold3", 16, 29, "*cyan")
     parts = [
         ("Head", (head | horn | cheek) & (Y > 50) & ~wing, (0, 60, -26), "rockZ", 4, 0.5, 0, False),
-        ("Wing", wing & (X > 8) & (g.Z < -34) & ((g.Y > 62) | (X > 20)), (10, 42, -38), "rockY", 10, 0.75, 0, True),
-        ("Tail", tail & (Y > 14) & (g.X0 < -14), (-14, 12, -44), "rockZ", 8, 1, 0, False),
-        ("Orb", orb, (23, 25, 34), "spinY", 90, 1, 0, True),
+        ("Wing", wing & (X > 7) & (g.Z < -32) & ((g.Y > 62) | (X > 20)), (10, 42, -36), "rockY", 10, 0.75, 0, True),
+        ("Tail", tuft & (Y > 24), (24, 26, 37), "rockZ", 12, 1, 0, False),
+        ("Orb", orb, (-23, 27, 30), "spinY", 90, 1, 0, False),
     ]
     bands = lambda z, X: ((z - X) % 32) // 8
     paint = lambda z, X: [(X < 32, "plum1"), ((z * 5 + X * 7) % 32 < 1, "white5"), ((X > 13), "gold3")] + [
