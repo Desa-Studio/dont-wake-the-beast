@@ -176,7 +176,7 @@ def legendary(samples: int, size) -> tuple[Image.Image, dict]:
     made, places, _, module = biome("meadow")
     scene, (x, z) = Scene(), (-6, -318)
     scene.pieces(made, without(places, x, z, 20), strength=2.0)
-    scene.beast("meadow_legendary", at(x=x, z=z, yaw=180 - 20), clip=("Idle", 0.5), strength=0.9)
+    scene.beast("meadow_legendary", at(x=x, y=-0.16, z=z, yaw=180 - 20), clip=("Idle", 0.5), strength=0.9)
     scene.player(at(x=x - 8.0, z=z + 5.0, yaw=-122), LOOK_AT_IT)
     scene.player(at(x=x + 8.2, z=z + 5.0, yaw=124), {**CHEER, "Head": (14, 0, 0)}, floats=False)
     dusk = {**module.LIGHT, "color": (1, 0.72, 0.46), "power": 2.4}

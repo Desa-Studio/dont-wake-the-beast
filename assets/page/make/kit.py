@@ -234,6 +234,12 @@ def words(picture: Image.Image, text: str, middle, size: int, fill=("#fff3b0", "
     drop = int(size * 0.09)
     for step in range(drop, -1, -1):
         pen.text((spot[0], spot[1] + step), text, edge, letters, stroke_width=w, stroke_fill=edge)
+    # The edges of an O nearly meet in its middle: what is left between them is filled.
+    closed = layer.getchannel("A").filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
+    whole = Image.new("RGBA", layer.size, edge)
+    whole.putalpha(closed)
+    whole.alpha_composite(layer)
+    layer = whole
     mask = Image.new("L", layer.size, 0)
     ImageDraw.Draw(mask).text(spot, text, 255, letters)
     high, low = (np.array([int(c[i : i + 2], 16) for i in (1, 3, 5)], float) for c in fill)
