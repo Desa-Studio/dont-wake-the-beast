@@ -68,9 +68,6 @@ type View = {
 	askedAt: number?,
 	-- Whether that rebirth waits for its answer.
 	isAsked: boolean,
-	-- How many rebirths the window showed last, and what celebrates the last one.
-	shown: number?,
-	celebrateMax: () -> (),
 	stopPulse: (() -> ())?,
 }
 
@@ -135,11 +132,9 @@ local function buildView(
 	local next = Layers.frame("Next", content)
 	next.Size = over
 	local note = string.format(TEXTS.MaxNote, #Rebirth.Steps)
-	-- What celebrates it goes beside the poster, whose list would lay it out as one more row.
-	local max = Layers.frame("Max", content)
+	local maxProps = { name = "Max", icon = "Rebirth", text = TEXTS.MaxTitle, note = note }
+	local max = PanelStates.poster(content, maxProps, trove)
 	max.Size = over
-	local words = { name = "MaxPoster", icon = "Rebirth", text = TEXTS.MaxTitle, note = note }
-	PanelStates.poster(max, words, trove)
 	local bottom = Layers.frame("Bottom", content)
 	bottom.AnchorPoint = Vector2.new(0, 1)
 	bottom.Position = UDim2.fromScale(0, 1)
@@ -169,7 +164,6 @@ local function buildView(
 		buttonScale = buttonScale,
 		isBlocked = false,
 		isAsked = false,
-		celebrateMax = PanelMoves.celebration(max, {}, trove),
 	}
 end
 
@@ -183,7 +177,7 @@ local function busyOf(ctx: ClientContext): string?
 end
 
 -- Shows the treadmills of the player, who did `rebirths`, once the window is open: nobody looks at their
--- meshes before. One more than it showed last is celebrated.
+-- meshes before.
 local function showStage(
 	view: View,
 	ctx: ClientContext,
@@ -196,15 +190,6 @@ local function showStage(
 	if step then
 		view.stage.update(rebirths, step.Cart)
 	end
-	if view.shown and rebirths > view.shown then
-		view.isAsked = false
-		if step then
-			view.stage.celebrate()
-		else
-			view.celebrateMax()
-		end
-	end
-	view.shown = rebirths
 end
 
 -- Writes the panel as `ctx` has the player.
@@ -313,7 +298,17 @@ local function follow(view: View, ctx: ClientContext, actions: Actions, trove: P
 	local progress = ctx.ProgressControls
 	trove:Connect(progress.SpeedChanged, update)
 	trove:Connect(progress.TrainingChanged, update)
-	trove:Connect(progress.RebirthsChanged, update)
+	local done, isLoaded = progress.rebirths(), progress.isLoaded()
+	trove:Connect(progress.RebirthsChanged, function()
+		local before, wasLoaded = done, isLoaded
+		done, isLoaded = progress.rebirths(), progress.isLoaded()
+		view.isAsked = false
+		-- The new treadmill comes on the plot, behind the window: the player should see it.
+		if wasLoaded and done > before and ctx.PanelControls.current() == PANEL then
+			ctx.PanelControls.close()
+		end
+		update()
+	end)
 	trove:Connect(progress.WaitingChanged, update)
 	trove:Connect(progress.Refused, function()
 		if view.isAsked and not progress.isWaiting("Rebirth") then

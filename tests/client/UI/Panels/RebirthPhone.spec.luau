@@ -106,13 +106,13 @@ describe("RebirthPanel on a phone, at its moments", function()
 		end
 	end)
 
-	it("keeps what it says after the last rebirth whole, also while it is celebrated", function()
+	it("keeps what it says after the last rebirth whole", function()
 		pushState({ rebirths = #Rebirth.Steps })
+		ctx.PanelControls.open("Rebirth")
 		Stage.rest(stage)
 
 		local max = assert(screen.instance:FindFirstChild("Max", true), "expected the last words")
 		expect(Probe.outside(max)).toEqual({})
-		-- What shines around them must not take a place among them.
 		local icon = assert(max:FindFirstChild("Drawing", true), "expected the drawing")
 		assert(max:IsA("GuiObject") and icon:IsA("GuiObject"), "expected pieces of the interface")
 		local above = icon.AbsolutePosition.Y - max.AbsolutePosition.Y

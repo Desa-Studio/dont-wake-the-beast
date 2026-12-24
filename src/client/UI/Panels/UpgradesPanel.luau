@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -24,6 +25,15 @@ local PANEL: ClientContext.PanelName = "Upgrades"
 
 local UpgradesPanel = {}
 
+-- The upgrades by their first price: a new player sees first one they can pay, and no card moves later.
+local function byPrice(): { Economy.UpgradeName }
+	local names = table.clone(Economy.UpgradeNames)
+	table.sort(names, function(a: Economy.UpgradeName, b: Economy.UpgradeName): boolean
+		return (UpgradeRules.price(a, 0) or 0) < (UpgradeRules.price(b, 0) or 0)
+	end)
+	return names
+end
+
 -- A card per upgrade in `shelf`, owned by `trove`: they come in when the window opens, and one whose
 -- purchase is refused shakes.
 local function buildCards(shelf: ScrollingFrame, ctx: ClientContext, trove: Packages.Trove): Cards
@@ -32,7 +42,7 @@ local function buildCards(shelf: ScrollingFrame, ctx: ClientContext, trove: Pack
 	local asked: { [Economy.UpgradeName]: boolean } = {}
 	-- Reason: UpgradeLevels has a field per upgrade name; read here by the name of each card.
 	local levels = (ctx.EconomyControls.upgrades() :: any) :: { [string]: number }
-	for order, name in Economy.UpgradeNames do
+	for order, name in byPrice() do
 		local card = UpgradeCard.new(shelf, {
 			name = name,
 			order = order,

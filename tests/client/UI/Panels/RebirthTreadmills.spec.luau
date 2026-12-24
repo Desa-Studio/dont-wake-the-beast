@@ -80,6 +80,11 @@ local function drawn(card: string): (boolean, boolean)
 	return port:FindFirstChild("Treadmill") ~= nil, icon.Visible
 end
 
+-- Lets a model that has just come settle under its icon.
+local function settle()
+	harness.frame:Fire(require(UI.ThemeWindows).Rebirth.SettleSeconds + 0.1)
+end
+
 -- Builds the window again with `MODEL` for level 2, whose meshes `make` makes and whose pictures
 -- `preload` brings.
 local function rebuild(make: () -> BasePart, preload: ((ids: { string }) -> boolean)?)
@@ -107,7 +112,11 @@ describe("RebirthPanel treadmills", function()
 			return Instance.new("Part")
 		end)
 		pushState({ speed = 100, coins = 100, rebirths = 1 })
+		local early = { drawn("Upcoming") }
+		settle()
 
+		-- Its meshes show a moment after it: until then the icon covers it.
+		expect(early).toEqual({ true, true })
 		expect({ drawn("Now") }).toEqual({ false, true })
 		expect({ drawn("Upcoming") }).toEqual({ true, false })
 	end)
@@ -132,6 +141,7 @@ describe("RebirthPanel treadmills that are not there yet", function()
 			hasCome = true
 			task.wait()
 			task.wait()
+			settle()
 
 			expect(asked).toEqual({ "rbxassetid://2" })
 			expect(before).toEqual({ false, true })
@@ -155,6 +165,7 @@ describe("RebirthPanel treadmills and their meshes", function()
 		hasCome = true
 		task.wait()
 		task.wait()
+		settle()
 
 		expect(together).toBe(2)
 		expect(before).toEqual({ false, true })

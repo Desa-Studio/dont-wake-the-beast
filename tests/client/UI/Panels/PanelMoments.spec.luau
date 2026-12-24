@@ -6,7 +6,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
-local Rebirth = require(ReplicatedStorage.Shared.Config.Rebirth)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
@@ -165,18 +164,6 @@ describe("What the player gets", function()
 		expect(before).toBe(false)
 		expect(shines(piece("Count"))).toBe(true)
 	end)
-
-	it("shines on the treadmill that a rebirth gave, also after the last one", function()
-		local last = #Rebirth.Steps
-		open("Rebirth", { speed = 0, coins = 0, rebirths = last - 2 })
-		local before = shines(piece("Now"))
-		push({ rebirths = last - 1 })
-		local given = shines(piece("Now"))
-		push({ rebirths = last })
-
-		expect({ before, given }).toEqual({ false, true })
-		expect(shines(piece("Max"))).toBe(true)
-	end)
 end)
 
 -- A window closes when the player steps out of its stand, also with a request on its way.
@@ -211,17 +198,6 @@ describe("A window closed before its answer", function()
 end)
 
 describe("A window opened again after its answer", function()
-	it("celebrates when it opens again the rebirth that came while it was closed", function()
-		open("Rebirth", { speed = 2500, coins = 30000, rebirths = 0 })
-		ctx.PanelControls.close()
-		push({ speed = 0, coins = 0, rebirths = 1 })
-		local hidden = shines(piece("Now"))
-		ctx.PanelControls.open("Rebirth")
-
-		expect(hidden).toBe(false)
-		expect(shines(piece("Now"))).toBe(true)
-	end)
-
 	it("offers the biome again after a refusal", function()
 		local answer = Probe.holdAnswer(harness, "BuyBiome", "server_error")
 		open("Biomes", { coins = 40000, biomes = { "Meadow" } })
@@ -232,5 +208,60 @@ describe("A window opened again after its answer", function()
 
 		expect(Probe.buttonText(piece("Hero"), "UnlockButton")).toBe("Unlock")
 		expect(Probe.isEnabled(piece("Hero"), "UnlockButton")).toBe(true)
+	end)
+end)
+
+-- The new treadmill shows on the plot, behind the window.
+describe("The window of a rebirth", function()
+	it("closes when the rebirth comes, so that the player sees what they got", function()
+		harness.answers.Rebirth = function(): unknown
+			return coroutine.yield()
+		end
+		open("Rebirth", { speed = 2500, coins = 30000, rebirths = 0 })
+		confirm("Bottom", "RebirthButton")
+		local before = ctx.PanelControls.current()
+		push({ speed = 0, coins = 0, rebirths = 1 })
+		local after = ctx.PanelControls.current()
+		ctx.PanelControls.open("Rebirth")
+
+		expect({ before, after or "closed" }).toEqual({ "Rebirth", "closed" })
+		expect(Probe.shows(piece("Now"), "Lv 1")).toBe(true)
+		expect(ctx.PanelControls.current()).toBe("Rebirth")
+	end)
+
+	it("stays when the rebirth is refused", function()
+		local answer = Probe.holdAnswer(harness, "Rebirth", "needs_coins")
+		open("Rebirth", { speed = 2500, coins = 30000, rebirths = 0 })
+		confirm("Bottom", "RebirthButton")
+		answer()
+
+		expect(ctx.PanelControls.current()).toBe("Rebirth")
+	end)
+end)
+
+describe("The window of a rebirth that comes late", function()
+	it("stays closed when the rebirth comes after the player closed it", function()
+		harness.answers.Rebirth = function(): unknown
+			return coroutine.yield()
+		end
+		open("Rebirth", { speed = 2500, coins = 30000, rebirths = 0 })
+		confirm("Bottom", "RebirthButton")
+		ctx.PanelControls.close()
+		push({ speed = 0, coins = 0, rebirths = 1 })
+		local after = ctx.PanelControls.current()
+		ctx.PanelControls.open("Rebirth")
+
+		expect(after).toBeNil()
+		expect(ctx.PanelControls.current()).toBe("Rebirth")
+		expect(Probe.shows(piece("Now"), "Lv 1")).toBe(true)
+		expect(Probe.shows(piece("Bottom"), "Speed 0 / 9,000")).toBe(true)
+	end)
+
+	it("leaves another window alone", function()
+		open("Rebirth", { speed = 2500, coins = 30000, rebirths = 0 })
+		ctx.PanelControls.open("Pen")
+		push({ speed = 0, coins = 0, rebirths = 1 })
+
+		expect(ctx.PanelControls.current()).toBe("Pen")
 	end)
 end)

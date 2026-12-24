@@ -9,10 +9,14 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
 
 local LOOK = ThemeWindows.Drawing
+-- How clear a veiled drawing is: at 1 it would not be drawn.
+local VEIL = 0.99
 
 export type Handle = {
 	-- Draws `model`, which it owns from now on, in place of the one it had; nothing for nil.
 	read show: (model: Model?) -> (),
+	-- Leaves it too clear to be seen, though drawn, which is what makes the engine bring its meshes.
+	read setVeiled: (isVeiled: boolean) -> (),
 	-- Turns the camera, `step` seconds later, while the drawing is on the screen.
 	read sway: (step: number) -> (),
 }
@@ -125,6 +129,9 @@ function PanelDrawing.new(parent: Instance, from: Vector3, trove: Packages.Trove
 				model.Parent = port
 				aim(view)
 			end
+		end,
+		setVeiled = function(isVeiled: boolean)
+			port.ImageTransparency = if isVeiled then VEIL else 0
 		end,
 		sway = function(step: number)
 			if view.model and Motion.isShown(port) then

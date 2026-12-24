@@ -86,6 +86,8 @@ return frozen({
 		-- Where the treadmill is seen from: behind the runner, whom its beast looks at.
 		From = Vector3.new(-0.75, 0.55, 1),
 		Belt = Color3.fromRGB(45, 48, 58),
+		-- The engine puts up a mesh a moment after its part: a model settles under the icon meanwhile.
+		SettleSeconds = 1,
 		-- The icon of a treadmill without a model, as a share of the height of its card, and its px.
 		Icon = 0.62,
 		IconSize = 90,
