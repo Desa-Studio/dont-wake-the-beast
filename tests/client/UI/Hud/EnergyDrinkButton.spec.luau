@@ -7,6 +7,7 @@ local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
 local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -157,23 +158,44 @@ describe("EnergyDrinkButton and its caption", function()
 end)
 
 describe("EnergyDrinkButton on a phone", function()
-	it("keeps its caption clear of the Speed and of its icon", function()
+	-- The left, top, right and bottom of `object`.
+	local function edges(object: GuiObject): (number, number, number, number)
+		local from, to = object.AbsolutePosition, object.AbsolutePosition + object.AbsoluteSize
+		return from.X, from.Y, to.X, to.Y
+	end
+
+	it("goes beside Stop, and its time alone beside the bar of the rebirth", function()
 		local layer = Instance.new("Frame")
 		layer.Size = UDim2.fromOffset(832, 395)
 		layer.Parent = stage
 		task.wait()
-		local speed = require(UI.Hud.SpeedCounter).build(layer, ctx)
+		pushState({ plot = OWN_PLOT, goals = 5, coins = 5000 })
+		local prompt = require(UI.Hud.TreadmillPrompt).build(layer, ctx)
+		local meter = require(UI.Hud.RebirthMeter).build(layer, ctx)
 		local drink = require(UI.Hud.EnergyDrinkButton).build(layer, ctx)
-		local icon = speed.instance:FindFirstChild("SpeedIcon", true) :: GuiObject
-		assert(icon, "expected the icon of the Speed")
-		-- The icon leans, so it reaches lower than its box says.
-		local lean = math.rad(math.abs(icon.Rotation))
-		local half = icon.AbsoluteSize.Y / 2
-		local iconEnd = icon.AbsolutePosition.Y + half + half * (math.cos(lean) + math.sin(lean))
-		local top = (drink.instance :: GuiObject).AbsolutePosition.Y
-		speed.destroy()
-		drink.destroy()
+		local training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 }
+		pushState({ training = training, drinkUntil = harness.clock:now() + 125 })
+		task.wait()
+		local _, _, stopRight, stopBottom = edges(prompt.instance :: GuiObject)
+		local left, _, _, bottom = edges(drink.instance :: GuiObject)
+		pushState({}, { "training" })
+		task.wait()
+		local meterLeft, meterTop, meterRight = edges(meter.instance :: GuiObject)
+		local _, awayTop, awayRight = edges(drink.instance :: GuiObject)
+		local time = Probe.shows(drink.instance, "2:05")
+		-- A beast takes the bar away, and its place is free: the middle is of what the game says.
+		pushState(Steps.trip(1))
+		ClientHarness.advance(harness, 0.3)
+		task.wait()
+		local _, _, carryingRight = edges(drink.instance :: GuiObject)
+		for _, screenOf in { prompt, meter, drink } do
+			screenOf.destroy()
+		end
 
-		expect(top - iconEnd).toBeGreaterThanOrEqual(8)
+		expect(left).toBeGreaterThan(stopRight)
+		expect(bottom).toBe(stopBottom)
+		expect({ awayTop, time }).toEqual({ meterTop, true })
+		expect(awayRight).toBeLessThan(meterLeft)
+		expect(carryingRight).toBe(meterRight)
 	end)
 end)
