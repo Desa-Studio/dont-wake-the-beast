@@ -43,8 +43,9 @@ def _spread(t: np.ndarray, add: Add, share: np.ndarray, beat: np.ndarray | float
     """The wings open, from 0 (folded) to 1, and `beat` degrees up from there."""
     for wing, pinion, out in _WINGS:
         add([wing], RY, out * 44.0 * share)
-        add([wing], RX, -34.0 * share)
-        add([wing], RZ, -out * beat)
+        add([wing], RX, -22.0 * share)
+        # Rolled, it carries the open pinion up.
+        add([wing], RZ, out * (36.0 * share + beat))
         add([pinion], RY, out * 48.0 * share)
         add([pinion], RX, -12.0 * share)
 
@@ -83,7 +84,7 @@ def move(fiche: Fiche, name: str, t: np.ndarray, add: Add) -> None:
         sway, nod, still = 7.0, 3.0, 4.0
     elif name == "Walk":
         for wing, _, out in _WINGS:
-            add([wing], RZ, -out * 2.0 * (1.0 + wave(0.1, 2)))
+            add([wing], RZ, out * 2.0 * (1.0 + wave(0.1, 2)))
         sway, nod, still = 3.0, 2.5, 2.0
     elif name == "Run":
         # Half open and beating with the gallop.

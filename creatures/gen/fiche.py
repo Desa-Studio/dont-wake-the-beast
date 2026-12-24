@@ -53,7 +53,7 @@ AXES = ("x", "y", "z")
 # A material is one colour, so the colours of a creature are its materials.
 MAX_BONES, MAX_GLOW, MAX_COLORS = 9, 2, 16
 # The Legendary creatures have wings, three heads or tentacles, and there is one in a server at most,
-# so they may have more of both (decision D139). The id tells them: <biome>_legendary.
+# so they may have more of both (decision D150). The id tells them: <biome>_legendary.
 LEGENDARY = "_legendary"
 MAX_BONES_LEGENDARY, MAX_GLOW_LEGENDARY = 14, 6
 # The cells of the grid along the longest side of `size`, whatever the creature measures.
