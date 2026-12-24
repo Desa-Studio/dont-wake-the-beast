@@ -239,6 +239,17 @@ describe("Carts/Rig.setFlags and destroy", function()
 		expect(rig.model:GetAttribute("Awake")).toBe(false)
 	end)
 
+	it("shows its cage as a function of time, for whoever draws its damage", function()
+		local rig = Rig.build(1, OWNER, root)
+
+		Rig.setCage(rig, { value = 40, at = 12, rate = 3 }, 100)
+
+		expect(rig.model:GetAttribute("Cage")).toBe(40)
+		expect(rig.model:GetAttribute("CageAt")).toBe(12)
+		expect(rig.model:GetAttribute("CageRate")).toBe(3)
+		expect(rig.model:GetAttribute("CageMax")).toBe(100)
+	end)
+
 	it("destroys the cart and the hitch on the character", function()
 		local rig = Rig.build(1, OWNER, root)
 		local model, rootPart = character(CFrame.new(0, 3, 0))
