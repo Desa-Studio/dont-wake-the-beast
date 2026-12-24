@@ -250,7 +250,8 @@ function WeightIndicator.build(parent: Instance, ctx: ClientContext): ClientCont
 	local sinceCheck = 0
 	local function refresh()
 		local factor = if HudLayout.isCompact(parent) then MARK.Compact else 1
-		local haul = if hasRoom(ctx) then haulOf(ctx) else nil
+		local shows = hasRoom(ctx) and not HudPieces.isAway(parent)
+		local haul = if shows then haulOf(ctx) else nil
 		local marked = if haul then markedOf(ctx, haul, shownOf(marks.all)) else {}
 		showAll(marks, clearOf(ctx, marked, factor, parent), factor)
 	end

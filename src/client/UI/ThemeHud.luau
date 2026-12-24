@@ -89,7 +89,8 @@ local Chat = frozen({
 -- The short sentences without a panel at the top center, one at a time, under the Sleep bars and the row
 -- of the cart: `Size` is their room, and the letters shrink to fit in it.
 local Speech = frozen({
-	Size = Vector2.new(440, 56),
+	-- As tall as one line: two would be smaller letters than one that shrinks.
+	Size = Vector2.new(440, 38),
 	Text = 30,
 	Stroke = 3.5,
 	Gap = 6,
@@ -137,7 +138,7 @@ local Zone = frozen({
 -- screen, and at `Title` of it the name of the beast over that of its biome, `Down` px lower.
 local Scene = frozen({
 	Seconds = 3.4,
-	FindSeconds = 1.2,
+	FindSeconds = 2,
 	-- A film cut sooner than this told nothing.
 	Told = 1.5,
 	From = -40,

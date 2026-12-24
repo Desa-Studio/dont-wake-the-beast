@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
@@ -102,6 +103,50 @@ describe("LegendaryScene", function()
 		ClientHarness.advance(harness, 0.1)
 		expect(banner.Visible).toBe(false)
 	end)
+end)
+
+describe("LegendaryScene on the screen", function()
+	it("asks for the far ground where the beast may lie, and shows it when it comes", function()
+		local asked: { Vector3 } = {}
+		-- Reason: the context is read only for the game; a test gives it a server to ask.
+		local open = ctx :: any
+		open.deps.bring = function(place: Vector3)
+			table.insert(asked, place)
+		end
+		isHere = false
+		appear()
+		local waits = not isFilm()
+		isHere = true
+		ClientHarness.advance(harness, 0.1)
+
+		expect(waits).toBe(true)
+		expect(isFilm()).toBe(true)
+		expect(#asked).toBeGreaterThan(0)
+		for _, place in asked do
+			expect(WorldLayout.biomeAt(place.Z)).toBe("Meadow")
+		end
+	end)
+
+	it("draws its two bars inside the screen", function()
+		appear()
+		local bars: { Frame } = {}
+		for _, piece in scene:GetChildren() do
+			if piece.Name == "Bar" and piece:IsA("Frame") then
+				table.insert(bars, piece)
+			end
+		end
+		expect(#bars).toBe(2)
+		expect(Stage.waitFor(function()
+			local top, height = scene.AbsolutePosition.Y, scene.AbsoluteSize.Y
+			for _, bar in bars do
+				local from = bar.AbsolutePosition.Y - top
+				if from < -1 or from + bar.AbsoluteSize.Y > height + 1 then
+					return false
+				end
+			end
+			return true
+		end)).toBe(true)
+	end)
 
 	it("moves the camera closer", function()
 		appear()
@@ -109,7 +154,9 @@ describe("LegendaryScene", function()
 		ClientHarness.advance(harness, SCENE.Seconds * 0.9)
 		expect(((camera :: CFrame).Position - PLACE).Magnitude).toBeLessThan(first)
 	end)
+end)
 
+describe("LegendaryScene and its end", function()
 	it("gives the camera back when it is taken down halfway", function()
 		appear()
 		built[2].destroy()

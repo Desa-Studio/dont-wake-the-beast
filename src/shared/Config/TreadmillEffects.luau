@@ -13,7 +13,8 @@ export type Emitter = { read Place: Place, read Look: Particles }
 
 export type LevelEffects = {
 	read Emitters: { Emitter },
-	-- How bright the light at the head is, in the colour of its level; 0 for none.
+	-- How bright the light at the head is, in the colour of its level; 0 for none. A white beast takes
+	-- less, or it burns its face.
 	read Light: number,
 }
 
@@ -186,7 +187,7 @@ local LEVELS: { LevelEffects } = {
 		on("Muzzle", puffs(rgb(150, 90, 220), 3, 2.6, 5))
 	),
 	level(
-		1.6,
+		0.7,
 		on("Sides", trails(rgb(255, 220, 90), 7)),
 		on("Sides", trails(rgb(110, 235, 255), 7)),
 		on("Runner", stars(rgb(255, 245, 200), 10, 1.8)),

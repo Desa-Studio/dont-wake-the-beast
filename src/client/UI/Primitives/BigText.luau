@@ -12,6 +12,8 @@ local Layers = require(script.Parent.Layers)
 
 local TIMING = Theme.Motion
 local CENTER = Vector2.new(0.5, 0.5)
+-- The share of its place it takes at rest: a pulse takes the rest, and never what is beside it.
+local AT_REST = 1 / (1 + TIMING.Pulse.Scale)
 
 export type Props = {
 	read name: string,
@@ -72,6 +74,7 @@ function BigText.new(parent: Instance, props: Props): Handle
 	local beat, pulse = scaled("Beat", grower)
 	local body, pop = scaled("Body", beat)
 	pop.Name = "Pop"
+	body.Size = UDim2.fromScale(AT_REST, 1)
 	local text = write(body, props)
 	local popIn: Tween = trove:Add(TweenService:Create(pop, TIMING.ToastIn, { Scale = 1 }))
 	local stopPulse: (() -> ())? = nil

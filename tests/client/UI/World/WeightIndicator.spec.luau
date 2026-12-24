@@ -78,6 +78,21 @@ describe("WeightIndicator marks", function()
 		end
 	)
 
+	it("shows none behind the film that takes the HUD away", function()
+		local hud = Instance.new("Frame")
+		hud.Parent = stage
+		screen.destroy()
+		screen = require(UI.World.WeightIndicator).build(hud, ctx)
+		sleeper("meadow_common", 0)
+		ClientHarness.check(harness)
+		local before = marks()
+		hud.Visible = false
+		ClientHarness.check(harness)
+
+		expect(before).toEqual({ meadow_common = "Easy/Reach" })
+		expect(marks()).toEqual({})
+	end)
+
 	it("hides the mark of a beast that is not Sleeping", function()
 		local model = sleeper("meadow_common", 0)
 		ClientHarness.check(harness)

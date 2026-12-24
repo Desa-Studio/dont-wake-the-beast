@@ -229,7 +229,7 @@ Con calidad 4 Roblox no dibuja sombras, así que ahí no cuestan. Falta medirlo 
 
 Medido el 2026-12-24 a las 00:45 en Studio, en la copia con reloj (`lune run tools/clocked`), con `tests/perf/full-server.luau` y
 `LEVEL = 10`: las ocho parcelas entrenando, el jugador en la plaza y la cámara mirando a los corrales. **La ventana estaba minimizada:**
-Studio no dibuja el mundo así, de modo que esto es solo lo que tarda nuestro código. Lo que cuesta dibujarlas falta.
+Studio no dibuja el mundo así, de modo que esta tabla es solo lo que tarda nuestro código. Dibujarlas va aparte, más abajo.
 
 | Pasada (12 s) | `TreadmillView`: media / p95 / p99 / máx. (ms) | Presupuesto |
 | --- | --- | --- |
@@ -246,3 +246,14 @@ Studio no dibuja el mundo así, de modo que esto es solo lo que tarda nuestro c�
 - **Triángulos:** 7.232 por caminadora, según su `model.json`. Unos 43.400 las seis; serían 57.900 las ocho.
 - **Memoria:** el montón de Luau de todo el cliente, 10,3 MB. La parte de `TreadmillView` no se pudo separar.
 - **De lejos, menos:** a más de 70 studs la caminadora se queda quieta, sin sombra y sin efectos; a más de 120 no se dibuja.
+
+**Dibujarlas.** A las 00:59, con la ventana a la vista (1438 × 823, calidad 4 en el menú del juego, otro Studio abierto), en el juego sin
+reloj. Cuatro caminadoras de nivel 10 en marcha a la vista, quitadas y puestas tres veces seguidas, 5 s cada vez, con la cámara quieta:
+
+| | Fotograma en las tres (ms) | Llamadas | Triángulos |
+| --- | --- | --- | --- |
+| Con las cuatro | 9,96 / 9,51 / 9,67 | 99 | 371.940 |
+| Sin ellas | 10,61 / 9,24 / 12,80 | 85 | 343.235 |
+
+Cada una suma unos 7.200 triángulos y de 3 a 4 llamadas. En el tiempo del fotograma no se distingue del ruido. No es un teléfono ni se midieron
+las sombras de calidad alta.

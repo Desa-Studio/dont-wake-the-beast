@@ -3,14 +3,16 @@
 -- appears (spec 005): the HUD goes, the camera circles the beast where it lies and its name and its
 -- biome show over two dark bars; then everything comes back. Who carries, pulls the cart, captures, trains,
 -- is out in the biomes, in a panel or in the tutorial is not interrupted, nor is who asked Roblox for less
--- motion: the banner tells them (Announcement), as when the beast is too far to be on this client.
+-- motion: the banner tells them (Announcement), as when the beast, asked for, does not come in time.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
+local Legendary = require(ReplicatedStorage.Shared.Config.Legendary)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -68,7 +70,7 @@ end
 -- A dark bar across the top or the bottom of the screen, out of it until the scene starts.
 local function buildBar(root: Frame, edge: number): Frame
 	local bar = Layers.frame("Bar", root)
-	bar.AnchorPoint = Vector2.new(0, 1 - edge)
+	bar.AnchorPoint = Vector2.new(0, edge)
 	bar.Position = UDim2.fromScale(0, edge)
 	bar.Size = UDim2.fromScale(1, PLACE.Bar)
 	bar.BackgroundTransparency = 0
@@ -139,6 +141,20 @@ local function cameraAt(at: Vector3, share: number): CFrame
 	local away = PLACE.Far + (PLACE.Near - PLACE.Far) * eased
 	local from = at + Vector3.new(math.sin(angle) * away, PLACE.Height, math.cos(angle) * away)
 	return CFrame.lookAt(from, at + Vector3.yAxis * PLACE.Look)
+end
+
+-- Asks for the ground where a Legendary of `biome` may lie: from home the far biomes are not on this
+-- client. Two places reach from side to side of it.
+local function ask(ctx: ClientContext, biome: string)
+	local bring = ctx.deps.bring
+	if bring == nil then
+		return
+	end
+	local strip = WorldLayout.biome(biome)
+	local along = strip.start + strip.length * (Legendary.From + Legendary.To) / 2
+	for _, side in { -1, 1 } do
+		bring(Vector3.new(side * strip.width / 4, 0, -along))
+	end
 end
 
 -- Where the beast of `news` lies, once its body is on this client.
@@ -251,8 +267,9 @@ local function follow(ctx: ClientContext, view: View, hud: Instance, trove: Trov
 		stop()
 		-- One that waited since before the player joined is no news: it comes with all the rest.
 		tells = news ~= nil and isIn and isFree(ctx) and BeastRegistry.has((news :: any).species)
-		if tells then
+		if tells and news then
 			state.phase, state.news, state.since = "looking", news, clock()
+			ask(ctx, news.biome)
 		end
 	end)
 	trove:Connect(frame, function()

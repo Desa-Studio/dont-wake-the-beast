@@ -138,12 +138,13 @@ local function step(seconds: number)
 	local now = clock()
 	local panels = ctx.PanelControls
 	local before = state.panel
+	local busy = isBusy()
 	local act: StandRules.Act?
 	state, act = StandRules.step(state, {
 		plot = plot,
 		at = OwnPlot.standing(ctx),
 		now = now,
-		isBusy = isBusy(),
+		isBusy = busy,
 		current = panels.current(),
 	})
 	if act == "close" then
@@ -154,6 +155,7 @@ local function step(seconds: number)
 	phase = (phase + Theme.Stands.Icon.BobSpeed * seconds) % (2 * math.pi)
 	for index, stand in stands do
 		stand.board.bob(phase + index)
+		stand.board.call(not busy)
 		stand.ring.fill(fullness(stand.panel, now), seconds)
 	end
 	debug.profileend()
