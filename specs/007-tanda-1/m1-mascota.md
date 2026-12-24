@@ -3,7 +3,7 @@
 ## Qué verá el jugador
 
 La mejor bestia de tu corral te sigue en pequeño por todo el mapa, con su mutación a la vista, y la ven todos. Anda y
-corre detrás de ti, se sienta si te paras, duerme a tu lado mientras entrenas y salta tres veces cuando entregas una
+corre a tu lado, se sienta si te paras, duerme a tu lado mientras entrenas y salta tres veces cuando entregas una
 bestia. Si la tocas, da un saltito y suelta un corazón. En `My Pen`, el botón `Follow me` de cada tarjeta elige otra. No
 da velocidad, monedas ni suerte.
 
@@ -17,12 +17,13 @@ da velocidad, monedas ni suerte.
 5. Pedir una que no tienes, que solo tiene el vecino o que no existe responde `no_such_beast` y no cambia nada.
 
 **T2 · Que te siga**
-1. Va a 4 studs por detrás, un poco a un lado, y nunca a más de 9 ni a menos de 2,2.
+1. Va a 4 studs, al lado de ti que le quede más cerca y un poco atrás, y nunca a más de 9 ni a menos de 2,2.
 2. A paso constante, cada fotograma avanza lo mismo que el anterior (menos de 0,005 studs de diferencia).
-3. Quieto o girando sobre ti mismo, no se mueve. Si andas hacia ella, se aparta y vuelve a tu espalda.
+3. Quieto o girando sobre ti mismo, no se mueve. Si andas hacia ella, se aparta y vuelve a tu lado.
 4. Al teletransportarte aparece a tu lado en el mismo fotograma.
 5. Se va al cargar, al sacar la carreta y con la cámara a menos de 6 studs de ti; vuelve al terminar.
-6. Mide un tercio de su bestia, entre 1,3 y 3 studs de alto.
+6. Sus patas van más deprisa cuanto más corre, hasta 2,6 veces su clip, para no patinar.
+7. Mide un tercio de su bestia, entre 1,3 y 3 studs de alto.
 
 **T3 · Que tenga vida:** se sienta a los 1,5 s, duerme al entrenar, salta al entregar a pie y responde al toque. Con la carreta
 fuera no se ve, y no celebra tarde lo que no vio.
@@ -39,12 +40,15 @@ fuera no se ve, y no celebra tarde lo que no vio.
   botón. Coste: quien la elige por cariño la ve cambiar. Deshacerla: una línea de `Services/Companions`.
 - **M1-D03 · Un mínimo de 1,3 studs de alto.** Un tercio de una `Meadow Snoozer` son 0,9 studs: en un teléfono no se ve su
   mutación. Deshacerla: `TallLeast` a 0.
-- **M1-D04 · Anda 25° a un lado de tu espalda.** Justo detrás queda entre la cámara y tú. Deshacerla: `SideDegrees` a 0.
+- **M1-D04 · Corre a tu lado, a 60° de tu espalda.** A 25° y arrastrada, corriendo quedaba justo detrás: en un teléfono la
+  cortaba el borde de abajo. Elige el lado que le queda más cerca, así no cruza por delante al girar. Deshacerla: `SideDegrees`.
 - **M1-D05 · No busca el suelo: anda a la altura 0.** Todo el suelo del mapa es plano; los baches y el barro son marcas. Atraviesa
   rocas y vallas si corta una esquina. Coste de cambiarlo si llegan cuestas: un rayo por mascota y fotograma.
 - **M1-D06 · El toque es solo para quien toca:** no pasa por el servidor.
 - **M1-D07 · Todas son de tamaño normal,** aunque la bestia sea `Large` o `Small`: la clave guardada no lleva el tamaño.
 - **M1-D08 · Se sienta sin clip nuevo:** se echa atrás sobre las patas delanteras y lo que baja del suelo no se ve.
+- **M1-D09 · Un ritmo de clip en `BeastView`:** `paceDrawing`, 1 si nadie lo llama. A su tamaño las patas hacían de 4 a 6,5 studs/s y el
+  jugador va a 16. El tope de 2,6 deja algo de deslizamiento en las pequeñas: más deprisa dejan de parecer patas.
 
 ## Evidencia
 

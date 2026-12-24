@@ -3,7 +3,8 @@
 -- M1-T5; docs/rendimiento.md). It is a script: paste it whole in `execute_luau`, on the Client of a running
 -- playtest. In Studio there are not eight players, so it boots a second copy of BeastView and of
 -- CompanionView with a clock around each, and eight unseen owners who walk in circles there. It answers a
--- JSON text with the milliseconds per frame of each, moving and standing.
+-- JSON text with the milliseconds per frame of each, moving and standing. Stand near (0, 3, -8) first: farther than
+-- 80 studs from the plaza nothing is drawn, and it measures that.
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")

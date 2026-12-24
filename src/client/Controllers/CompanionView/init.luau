@@ -1,6 +1,6 @@
 --!strict
 -- CompanionView: draws, on every client, the beast that follows each player around (spec 007, M1): the one
--- the server names on the Player (Services/Companions), a third of its size, behind them. It goes while
+-- the server names on the Player (Services/Companions), a third of its size, at their side. It goes while
 -- its player carries or pulls the cart, and the own one also while the camera is close; it sleeps while
 -- they train, jumps for each delivery and, for who taps it, jumps with a heart. The server knows nothing
 -- of where it is.
