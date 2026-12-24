@@ -22,6 +22,8 @@ local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local Theme = require(UI.Theme)
 -- As wide as the narrowest reference layer that has the HUD of a computer (UI/Layouts.spec).
 local TABLET_WIDTH = 1050
+-- How far over its goal a tween of the style Back goes.
+local REBOUND = 1.1
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -175,5 +177,12 @@ describe("NightClock beside the goal", function()
 	it("leaves the goal free on the narrowest screen that is not a phone", function()
 		local place, goal = Theme.Night.Clock, Theme.Hud.Goal
 		expect(place.Left + place.Size.X < TABLET_WIDTH / 2 - goal.Size.X / 2).toBe(true)
+	end)
+
+	it("never lets the moon over the words, as big as it gets", function()
+		local moon = Theme.Night.Moon
+		local widest = moon.Size / 2 * moon.Grown * REBOUND * (1 + Theme.Motion.Pulse.Scale)
+			+ moon.Outline * moon.Grown
+		expect(widest < moon.Size / 2 + Theme.Night.Clock.Gap).toBe(true)
 	end)
 end)

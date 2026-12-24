@@ -43,8 +43,9 @@ local Moon = frozen({
 	-- How wide what turns behind it is, in moons.
 	Rays = 1.85,
 	RaysFade = 0.55,
-	-- How many times as big it is while it is about to fall.
-	Grown = 1.3,
+	-- How many times as big it is while it is about to fall: with its beat and the rebound of `Grow` it stays
+	-- in the gap the clock leaves it.
+	Grown = 1.12,
 	Grow = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 })
 
