@@ -56,8 +56,9 @@ function Blows.mount(parent: Instance)
 	local blown = Blocks.emitter("Leaves", GiantLooks.Waves.Sneezed.Flying, tip)
 	blown.EmissionDirection = Enum.NormalId.Front
 	blown.SpreadAngle = Vector2.new(32, 32)
-	blown.Speed = NumberRange.new(45, 110)
-	blown.Drag = 1.4
+	blown.Speed = NumberRange.new(25, 62)
+	-- They stop short of the camera of who stands in front.
+	blown.Drag = 1.6
 	blown.Size = NumberSequence.new(1.8, 1)
 	nose, ground, steam, dust, leaves = tip, floor, puffs, cloud, blown
 end

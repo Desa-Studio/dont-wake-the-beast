@@ -12,8 +12,10 @@ local Blocks = require(script.Parent.Blocks)
 -- What goes one way: the part that carries the strip, the veil and the crest.
 type Front = { read part: Part, read way: number }
 
--- The box round the camera where things fly, and how high over the player its middle is.
-local BOX, UP = Vector3.new(48, 18, 48), 9
+-- The box where things fly, how high over the player its middle is and how far ahead of the camera: one
+-- that is born beside the lens covers the screen.
+local BOX, UP = Vector3.new(56, 18, 32), 6
+local AHEAD = 34
 local LIFT = 0.7
 -- The share of its time in which the light comes; it goes in the rest.
 local COMING = 0.25
@@ -130,9 +132,19 @@ local function lightAt(since: number, seconds: number): number
 	return math.clamp(if done < COMING then done / COMING else (1 - done) / (1 - COMING), 0, 1)
 end
 
--- Moves it on by `seconds` for a player at `place`. Returns its look and how much of its light there is
+-- Where things fly for a player at `place` seen from `camera`.
+local function airAt(place: Vector3, camera: Vector3?): CFrame
+	local way = if camera then (place - camera) * Vector3.new(1, 0, 1) else Vector3.zero
+	if camera == nil or way.Magnitude < 0.1 then
+		return CFrame.new(place + Vector3.new(0, UP, 0))
+	end
+	local middle = Vector3.new(camera.X, place.Y + UP, camera.Z) + way.Unit * AHEAD
+	return CFrame.lookAt(middle, middle + way)
+end
+
+-- Moves it on by `seconds` for a player at `place` seen from `camera`. Returns its look and how much of its light there is
 -- where they are, or nil when none crosses the map.
-function Wave.step(seconds: number, place: Vector3): (GiantLooks.Wave?, number)
+function Wave.step(seconds: number, place: Vector3, camera: Vector3?): (GiantLooks.Wave?, number)
 	local now = kind
 	if now == nil then
 		return nil, 0
@@ -159,7 +171,7 @@ function Wave.step(seconds: number, place: Vector3): (GiantLooks.Wave?, number)
 	end
 	local since = if passedAt then elapsed - passedAt else nil
 	if box then
-		box.CFrame = CFrame.new(place + Vector3.new(0, UP, 0))
+		box.CFrame = airAt(place, camera)
 	end
 	flying[now].Enabled = since ~= nil and since < look.Flying.Seconds
 	if not isCrossing and since and since > look.LightSeconds then

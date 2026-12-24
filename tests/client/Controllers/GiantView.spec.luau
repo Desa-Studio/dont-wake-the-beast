@@ -212,6 +212,10 @@ describe("GiantView at the end", function()
 		expect(blowing().Calmed).toBeNil()
 		frames(0.4)
 		expect(fronts()[1] < first[1]).toBe(true)
+		-- What flies round the player is born clear of the camera.
+		local air = views():FindFirstChild("GiantAir") :: BasePart
+		local reach = (air.Position - harness.here) * Vector3.new(1, 0, 1)
+		expect(reach.Magnitude - air.Size.Z / 2).toBeGreaterThan(15)
 		local seen = false
 		for _ = 1, 60 do
 			frames(STEP)

@@ -75,9 +75,9 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
 |---|---|---|---|---|
 | 0 a 15 | Anticipación | Pájaros | 12, de bloques | suben 70 studs en 7 s |
 | 0 a 15 | Anticipación | Latido del suelo | `Effects.shake` y polvo | cada 2,4 s, hasta 0,9 studs, nada a más de 420 |
-| 15 a 75 | Resto | Ojo | bloques | se abre con el tiempo y se cierra con la calma |
+| 15 a 75 | Resto | Ojo | bloques, entre dos párpados finos | se abre con el tiempo y se cierra con la calma |
 | 15 a 75 | Resto | Respiración, vapor | la malla se estira; 1 emisor | hasta 3 veces más honda y rápida |
-| 0 a 75 | Resto | Luz de atardecer | `AmbienceView.setLayer` | hasta el 45 %, 2,5 s en llegar |
+| 0 a 75 | Resto | Luz de atardecer | `AmbienceView.setLayer` | hasta el 75 % sin tocar el cielo ni la hora, 2,5 s en llegar |
 | 75 | Salida | Puntos | se van | los rayos, con el final |
 
 **Texto:** `The Bull is stirring!`, `Calm the Bull!`   **Momento para el sonido:** `GiantControls.Changed`; sin sonido puesto
@@ -90,14 +90,14 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
 **Se ve desde:** todo el mapa: la ola pasa por donde está cada uno
 **Cómo se entera quien está lejos:** la ola sale del sitio del gigante, que está en `GiantLooks`, no de su malla
 **Silueta en gris:** una franja clara de lado a lado que avanza, con un velo encima
-**Claro / cuerpo / oscuro:** crema / melocotón / sin capa oscura: no toca nada, pasa
+**Claro / cuerpo / oscuro:** oro / melocotón / sin capa oscura: no toca nada, pasa
 
 | t (s) | Fase | Capa | Con qué | Números |
 |---|---|---|---|---|
 | 0 a 3,4 | Anticipación | Bostezo | la malla sube | un 8,5 % |
-| 0 a 4 | Golpe | Franja y velo | 2 `Beam` por lado | 420 studs/s, 90 de fondo, 70 de alto |
+| 0 a 5 | Golpe | Franja, velo y cresta | 3 `Beam` por lado | sale a 24 studs/s y gana 120 por segundo; 90 de fondo, 70 de alto, cresta de 12 |
 | al pasar | Resto | Motas junto al jugador | 1 emisor | 40/s durante 1,6 s |
-| al pasar + 5 | Salida | Luz tibia | `AmbienceView.setLayer` | 45 % como mucho; entra en 1,25 s |
+| al pasar + 5 | Salida | Luz tibia | `AmbienceView.setLayer` | 65 % como mucho; entra en 1,25 s |
 
 **Texto:** `Good night, Bull!`, `+1.2K coins`   **Momento para el sonido:** `GiantControls.Changed` con `ending = "Calmed"`
 **En `Low`:** el texto, y el ojo que se cierra   **Con menos movimiento:** lo mismo
@@ -114,11 +114,29 @@ adelanta más de un 5 % con el gigante cobrado cada media hora.
 | t (s) | Fase | Capa | Con qué | Números |
 |---|---|---|---|---|
 | 0 a 1,2 | Anticipación | Le pica la nariz | la malla se encoge | un 5 %; `Ah... aah...` |
-| 1,2 | Golpe | Sacudida y soplido | `Effects.shake`, vapor | 2 studs, 1,6 s |
-| 1,2 a 5 | Golpe | Polvo que corre | 2 `Beam` por lado | 520 studs/s, 60 de fondo, 46 de alto |
-| al pasar | Resto | Hojas junto al jugador | 1 emisor | 46/s durante 1,5 s, caen girando |
-| al pasar + 4 | Salida | Luz de polvo | `AmbienceView.setLayer` | 45 % como mucho; entra en 1 s |
+| 1,2 | Golpe | Sacudida, soplido y hojas de la nariz | `Effects.shake`, vapor, 1 emisor | 2 studs, 1,6 s; 24 nubes y 60 hojas |
+| 1,2 a 5 | Golpe | Polvo que corre | 3 `Beam` por lado | sale a 90 studs/s y gana 220 por segundo; 60 de fondo, 46 de alto, cresta de 14 |
+| al pasar | Resto | Hojas junto al jugador | 1 emisor | 52/s durante 1,5 s, caen girando |
+| al pasar + 4 | Salida | Luz de polvo | `AmbienceView.setLayer` | 65 % como mucho; entra en 1 s |
 
 **Texto:** `ACHOO!`, `Hee hee! No harm done!`   **Momento para el sonido:** `Changed` con `ending = "Sneezed"`, más 1,2 s
 **En `Low`:** el texto   **Con menos movimiento:** lo mismo
-**Coste en el peor fotograma:** 69 partículas, 2 piezas, ninguna luz; sin `Flash`
+**Coste en el peor fotograma:** 80 partículas al pasar y 84 en la nariz, 2 piezas, ninguna luz; sin `Flash`
+
+Ni el velo ni la cresta tapan más que un destello (`EffectLooks.Flash.Opacity`); lo vigila `Config/Giant.spec`.
+
+## Evidencia
+
+Jugado en Studio el 2026-12-24, un jugador, con el atajo `Wake the next giant`. Capturas en
+`D:\desa-studio-trabajo\tanda1\capturas\g1\`.
+
+| Criterio | Qué se vio |
+|---|---|
+| T1.3, T1.6 | Uno solo, con un toque de `Q`, calmó al Toro en 25 s y cobró 150 monedas |
+| T2.1 | El botón pasa de `Calm it!` a `Shhh...`, sin gastar carga; el personaje hace el gesto de calmar |
+| T2.2 | 667 × 375 y ventana de 775: la barra no pisa nada. En la ventana pisaba el reloj de la noche: corregido |
+| T3.1 | Pájaros, vapor, ojo que se abre poco a poco y se cierra según se le calma, luz de atardecer |
+| T3.2 | En `Low` (el PC cargado bajó solo): ojo, puntos, luz y texto; ni hojas ni ola |
+| T4.1 | El Cocodrilo, a 580 studs: a la plaza llegan la luz de polvo y las hojas |
+
+**Sin ver:** varios jugadores de verdad, quien carga una bestia mientras pasa, y desde `Volcano`. Los cubren pruebas, no una partida.
