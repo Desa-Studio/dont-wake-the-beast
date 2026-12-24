@@ -82,6 +82,8 @@ table.freeze(LEG_JOINTS)
 local STIFF_HIPS = CFrame.new(0, -1, 0)
 -- An arm of one piece takes this much of the turn its elbow would have.
 local ELBOW_SHARE = 0.45
+-- A joint keeps less detail of a turn than what was written in it: this near, it is still the same.
+local SAME = 1e-3
 -- Behind the torso and a little down: where the elbows of an arm that reaches point.
 local ELBOWS = Vector3.new(0, -0.3, 1)
 
@@ -229,7 +231,7 @@ local function turnJoint(rig: Rig, joint: Joint, turn: CFrame, weight: number): 
 	if weight < 1 then
 		local now = at.Transform
 		-- An animation that rests, or that does not move this joint, leaves here what the pose wrote.
-		if now ~= joint.written then
+		if not now:FuzzyEq(joint.written, SAME) then
 			joint.base = now
 		end
 		goal = joint.base:Lerp(goal, weight)

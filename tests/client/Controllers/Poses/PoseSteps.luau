@@ -41,6 +41,15 @@ function PoseSteps.turnOf(character: Model, name: string): number
 	return math.deg(math.abs(angle))
 end
 
+-- Lets the engine step without a frame between, `times` over, with the joints as an animation that rests
+-- leaves them each time: a slow device steps more often than it draws.
+function PoseSteps.stepAlone(character: Model, name: string, times: number)
+	for _ = 1, times do
+		Avatars.joint(character, name).Transform = CFrame.identity
+		RunService.PostSimulation:Wait()
+	end
+end
+
 -- Expects nothing to move the body of `character` any more.
 function PoseSteps.expectAtRest(character: Model)
 	for _, joint in character:GetDescendants() do
