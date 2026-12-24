@@ -131,6 +131,34 @@ local Zone = frozen({
 	Seconds = 2.6,
 })
 
+-- The film of a Legendary that appears (UI/Hud/LegendaryScene): `Seconds` long, from `From` to `To`
+-- degrees round the beast and from `Far` to `Near` studs of it, `Height` over the ground and looking `Look`
+-- over it; a beast that is not on this client after `FindSeconds` has none. Two bars of `Bar` of the
+-- screen, and at `Title` of it the name of the beast over that of its biome, `Down` px lower.
+local Scene = frozen({
+	Seconds = 3.4,
+	FindSeconds = 1.2,
+	-- A film cut sooner than this told nothing.
+	Told = 1.5,
+	From = -40,
+	To = 25,
+	Far = 36,
+	Near = 21,
+	Height = 10,
+	Look = 5,
+	Bar = 0.12,
+	Dark = Color3.fromHex("0B0910"),
+	Glow = Color3.fromHex("FFD86B"),
+	Rays = 760,
+	RaysFade = 0.6,
+	Title = 0.25,
+	Name = 72,
+	Place = 36,
+	Down = 66,
+	Room = 16,
+	Stroke = 5,
+})
+
 return frozen({
 	Buttons = Buttons,
 	Counter = Counter,
@@ -140,4 +168,5 @@ return frozen({
 	Speech = Speech,
 	Danger = Danger,
 	Zone = Zone,
+	Scene = Scene,
 })

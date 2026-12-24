@@ -52,7 +52,7 @@ end)
 local function mountOn(size: Vector2, device: Enum.PreferredInput): Frame
 	ClientHarness.setPreferredInput(harness, device)
 	-- Beside the cart, whose button shows there.
-	harness.ownPosition = Vector3.new(PLOT_1.x + 6, 3, PLOT_1.z)
+	harness.ownPosition = Vector3.new(PLOT_1.x + 5, 3, PLOT_1.z)
 	local listener = assert(harness.stateListener, "expected ClientState to be listening")
 	local cage = { value = 100, at = 1000, rate = 0 }
 	local cart = { index = 1, slots = 2, mode = "parked", cage = cage, cageMax = 100 }
