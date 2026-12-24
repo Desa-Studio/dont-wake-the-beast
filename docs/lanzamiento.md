@@ -37,8 +37,9 @@ Sin esto no se crea nada.
   perjudica a quien ya juega.
 - [ ] **Decisiones tomadas por el agente:** D85 a D129 y D136 en [decisions.md](../specs/001-lanzamiento/decisions.md). Todas son provisionales.
   Di cuáles cambian; las que no nombres se quedan.
-- [ ] **El mapa nuevo.** Otra sesión lo está uniendo a esta rama en `r003-union`, con dos biomas más. Los recorridos de la evidencia son del mapa de
-  ahora: tras la unión hay que repetir, como mínimo, E01, E02, E11 y los carros. Di si el juego sale con el mapa nuevo o con este.
+- [x] **El mapa nuevo.** El juego sale con él (D141, 2026-12-23), desde la rama `r003-union`. Los recorridos de la evidencia son del mapa
+  anterior: hay que repetir, como mínimo, E01, E02, E11 y los carros.
+- [ ] **Las zonas del mapa nuevo:** mira la base, `Meadow`, `Swamp`, `Canyon`, `Frost` y `Volcano`, y di qué cambiarías.
 - [x] **Criaturas:** las cuatro del Meadow y sus mutaciones, aprobadas y subidas el 2026-12-23.
 - [ ] **Teléfono de referencia:** di qué Android de gama baja se usa. Sin él, E11 no se puede cerrar.
 

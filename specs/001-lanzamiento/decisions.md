@@ -79,6 +79,7 @@ del 2026-12-11.
 - **D136** la escribe R001-T097 (2026-12-23), provisional: tres rarezas del viaje que se quedan. Salta D130 a D135, que son de la spec 002.
 - **D139** y **D140** son del usuario (2026-12-23): `Speed` hasta x256 con los precios en Robux, y la tabla de líderes. Amplían D15 y cambian
   D86 y D88. Saltan D137 y D138, que son de la spec 002.
+- **D141** es del usuario (2026-12-23): el juego sale con el mapa nuevo.
 
 La versión 1 de esta spec, con el viaje en carro desde el primer minuto, no llegó a aprobarse. Esta
 lista la sustituye entera.
@@ -2258,3 +2259,14 @@ Pedida por el usuario el 2026-12-23 («Sí, con tabla»); saca las clasificacion
   (create.roblox.com/docs/players/leaderboards, leída el 2026-12-23), y no choca con el mapa.
 - **Lo que hace una persona:** con el juego publicado, registrar el almacén y activar la tabla en Creator Hub. Hasta entonces solo se ve `Here`.
 - **Coste si es un error:** un módulo que solo escucha; quitarlo no toca perfiles. Las marcas guardadas se quedan en su almacén.
+
+## D141 · El juego sale con el mapa nuevo
+
+Decidida por el usuario el 2026-12-23: a «¿Sale el juego con el mapa nuevo?», «Sí, el nuevo».
+
+- **Regla:** se lanza con el mapa vóxel de la spec 003: base, `Meadow`, `Swamp`, `Canyon`, `Frost` y `Volcano`. La rama del lanzamiento
+  pasa a ser `r003-union`; `noche-2026-12-22` solo le aporta lo que falte.
+- **Lo que obliga a repetir:** E01, E02, E11 y los viajes con carro, porque su evidencia es del mapa anterior, y las cuentas de ritmo de
+  `docs/balance.md` donde cuenten las tres etapas de antes.
+- **Lo que sigue pendiente:** el visto bueno del usuario a cada zona, medir en un teléfono real y su permiso para llevar la rama a `main`.
+- **Coste si es un error:** el mapa anterior sigue entero en `noche-2026-12-22`.
