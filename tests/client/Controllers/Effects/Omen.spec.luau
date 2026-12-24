@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -130,6 +131,22 @@ describe("Omen and what was there", function()
 		come("Shadow", Wonders.FreshSeconds + 1)
 		expect((watch())).toBe(0)
 		expect(#Steps.lit(harness, PILLAR)).toBe(1)
+	end)
+end)
+
+describe("Omen near its bolt", function()
+	it("flashes little: the ground of who stands there is dark, and is still seen", function()
+		harness.ownPosition = place
+		come("Shadow")
+		local most = 0
+		for _ = 1, 60 * OMEN.Seconds do
+			Steps.wait(harness, 1 / 60)
+			local gui = assert(harness.guiRoot, "expected the interface")
+			local cover = gui:FindFirstChild("Cover", true) :: Frame
+			most = math.max(most, if cover.Visible then 1 - cover.BackgroundTransparency else 0)
+		end
+		expect(most > 0).toBe(true)
+		expect(most <= EffectLooks.Flash.Opacity / 2).toBe(true)
 	end)
 end)
 
