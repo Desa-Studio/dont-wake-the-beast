@@ -37,6 +37,7 @@ local TopToasts = require(script.Parent.Hud.TopToasts)
 local TrainingGoal = require(script.Parent.Hud.TrainingGoal)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local TutorialHint = require(script.Parent.Hud.TutorialHint)
+local TripNews = require(script.Parent.Hud.TripNews)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
 local WonderNotice = require(script.Parent.Hud.WonderNotice)
 local ZoneName = require(script.Parent.Hud.ZoneName)
@@ -133,6 +134,7 @@ local screens: { Screen } = {
 	{ name = "GoalLine", layer = "hud", build = GoalLine.build },
 	{ name = "InviteOffer", layer = "hud", build = InviteOffer.build },
 	{ name = "RebirthMeter", layer = "hud", build = RebirthMeter.build },
+	{ name = "TripNews", layer = "hud", build = TripNews.build },
 	{ name = "NightClock", layer = "hud", build = NightClock.build },
 	{ name = "GiantBar", layer = "hud", build = GiantBar.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.

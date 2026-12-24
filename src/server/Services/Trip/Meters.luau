@@ -232,6 +232,27 @@ function Meters.calm(session: Session)
 	end
 end
 
+-- The beast of `session` that is asleep and wakes up first, and in how many seconds once nothing holds its
+-- bar; nil and math.huge without one.
+function Meters.nextAwake(session: Session): (string?, number)
+	local cargo, now = cargos[session], Meters.now()
+	local beastId: string?, least = nil, math.huge
+	for _, bar in if cargo then cargo.bars else {} do
+		local left = if cargo then MeterViews.left(bar, cargo.factor, now) else math.huge
+		if left > 0 and left < least then
+			beastId, least = bar.id, left
+		end
+	end
+	return beastId, least
+end
+
+-- How many seconds the lowest bar of `session`, the one a Calm raises, has left: 0 for an awake beast.
+function Meters.lowestLeft(session: Session): number
+	local cargo, now = cargos[session], Meters.now()
+	local bar = MeterViews.lowest(barsOf(session), now)
+	return if cargo and bar then MeterViews.left(bar, cargo.factor, now) else math.huge
+end
+
 -- Makes every bar of `session` that nothing holds fall at its drain times `factor` from now: 1,
 -- or AwakeDrainFactor while a beast in the cart is awake (decision D77).
 function Meters.setFactor(session: Session, factor: number)

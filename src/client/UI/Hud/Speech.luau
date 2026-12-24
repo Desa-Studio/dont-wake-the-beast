@@ -13,6 +13,7 @@ type ClientContext = ClientContext.ClientContext
 
 export type Speaker =
 	"Danger"
+	| "Trip"
 	| "Banner"
 	| "Giant"
 	| "Wonder"
@@ -30,7 +31,7 @@ export type Voice = {
 
 -- The first one speaks over the others.
 local ORDER: { Speaker } =
-	{ "Danger", "Banner", "Giant", "Wonder", "Zone", "Tutorial", "Invite", "Goal" }
+	{ "Danger", "Trip", "Banner", "Giant", "Wonder", "Zone", "Tutorial", "Invite", "Goal" }
 table.freeze(ORDER)
 
 -- Who wants to speak on a layer and what is called when that changes, by speaker.

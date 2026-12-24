@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
+local TripEnd = require(ReplicatedStorage.Shared.Config.TripEnd)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local GiantRules = require(ReplicatedStorage.Shared.Rules.GiantRules)
@@ -19,6 +20,7 @@ local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
+local TripEndRules = require(ReplicatedStorage.Shared.Rules.TripEndRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Collection = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -70,6 +72,8 @@ type Sim = {
 	read gift: ((rebirths: number) -> number)?,
 	-- For how many rebirths the gift came.
 	gifted: number,
+	-- When the player was last comforted for a beast it lost.
+	comfortedAt: number,
 }
 
 -- The simulated player buys nothing: no ladder step, no VIP and no Energy Drink.
@@ -269,6 +273,19 @@ local function noteOuting(sim: Sim, trip: HuntSim.Trip)
 	})
 end
 
+-- Has the player fail the trip it was about to make first, when this is one of those its world loses.
+local function maybeLose(sim: Sim, trip: HuntSim.Trip)
+	local state, every = sim.state, sim.state.world.losesEvery
+	if every == nil or #sim.outings % every ~= 0 then
+		return
+	end
+	HuntSim.lose(state, trip)
+	if state.world.comforts and state.now - sim.comfortedAt >= TripEnd.ComfortAgainSeconds then
+		sim.comfortedAt = state.now
+		state.speed += TripEndRules.comfort(sim.rebirths)
+	end
+end
+
 -- One round of the policy. False when the run ends.
 local function round(sim: Sim): boolean
 	local state = sim.state
@@ -279,6 +296,7 @@ local function round(sim: Sim): boolean
 	local trip = HuntSim.nextTrip(state)
 	if trip then
 		noteOuting(sim, trip)
+		maybeLose(sim, trip)
 		if not HuntSim.hunt(state, trip) then
 			return false
 		end
@@ -309,6 +327,7 @@ function ProgressSim.run(options: Options): Run
 		rates = {},
 		gift = options.gift,
 		gifted = 0,
+		comfortedAt = -math.huge,
 	}
 	while sim.state.now < sim.state.seconds do
 		if not round(sim) then
