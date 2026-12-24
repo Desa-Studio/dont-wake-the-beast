@@ -15,7 +15,10 @@ local describe, expect, it = JestGlobals.describe, JestGlobals.expect, JestGloba
 local ROOM = Vector3.new(9, 15, 14)
 -- What glows stands a hair off what it lies on.
 local SLACK = 2e-2
+-- The beast of every level, from 0 to 10, and how many heads close their eyes when it is not one.
 local LAST_LEVEL = 10
+local NAMES = "Pup Tortoise Gator Ram Owl Mammoth Scorpion Stag Horned Pack Dragon"
+local HEADS: { [number]: number } = { [9] = 3 }
 local BELT_TOP = 0.9
 local RUNNER_TALL = 5
 local UPLOADED = "^rbxassetid://%d+$"
@@ -82,7 +85,7 @@ local function keeps(level: number, model: TreadmillModel)
 				expect({ level, lids, hasHost(model, part) }).toEqual({ level, lids, true })
 			end
 		end
-		expect(lids).toBeGreaterThan(0)
+		expect(lids).toBe(HEADS[level] or 1)
 	end)
 
 	it("has its belt at the height of every other and its face above the runner's head", function()
@@ -93,14 +96,57 @@ local function keeps(level: number, model: TreadmillModel)
 	end)
 end
 
+-- What is wrong with the pairs of `model`: a left part and its right one swing alike, half a turn apart.
+local function unevenPairs(model: TreadmillModel): { string }
+	local wrong = {}
+	for _, left in model.Moving do
+		local pair = string.match(left.Name, "^(.+)L$")
+		if pair then
+			local found = false
+			for _, right in model.Moving do
+				found = found
+					or right.Name == `{pair}R`
+						and right.Glow == left.Glow
+						and right.Motion == left.Motion
+						and right.Amp == left.Amp
+						and right.Speed == left.Speed
+						and math.abs(math.abs(right.Phase - left.Phase) - 0.5) < 1e-3
+			end
+			if not found then
+				table.insert(wrong, left.Name)
+			end
+		end
+	end
+	return wrong
+end
+
 describe("TreadmillModels", function()
-	it("has a treadmill of its own for every level", function()
+	it("has the beast of every level in its place", function()
 		local names = {}
 		for level = 0, LAST_LEVEL do
 			local model = TreadmillModels[level]
-			expect({ level, model ~= nil }).toEqual({ level, true })
-			expect(names[model.Name]).toBeNil()
-			names[model.Name] = level
+			table.insert(names, if model then model.Name else "none")
+		end
+		expect(table.concat(names, " ")).toBe(NAMES)
+	end)
+
+	it("shares no mesh and no texture between levels", function()
+		local owners: { [string]: number } = {}
+		for level, model in TreadmillModels do
+			for _, each in meshes(model) do
+				for _, id in { each.mesh.MeshId, each.mesh.TextureId } do
+					if id ~= "" then
+						expect({ id, owners[id] or level }).toEqual({ id, level })
+						owners[id] = level
+					end
+				end
+			end
+		end
+	end)
+
+	it("swings the two parts of a pair alike and half a turn apart", function()
+		for level, model in TreadmillModels do
+			expect({ level, unevenPairs(model) } :: { any }).toEqual({ level, {} } :: { any })
 		end
 	end)
 
