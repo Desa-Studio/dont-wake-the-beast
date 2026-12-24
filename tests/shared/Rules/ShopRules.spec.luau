@@ -14,6 +14,17 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 local PACKS: { ShopTypes.CoinPack } = { "CoinsSmall", "CoinsMedium", "CoinsLarge" }
+-- What each step of the ladder is sold as, the first one first (decision D139).
+local LADDER: { ShopTypes.ProductKey } = {
+	"SpeedX2",
+	"SpeedX4",
+	"SpeedX8",
+	"SpeedX16",
+	"SpeedX32",
+	"SpeedX64",
+	"SpeedX128",
+	"SpeedX256",
+}
 -- Nothing on the pen, a fraction, and from a small pen to a huge one.
 local PRODUCTIONS = { 0, 3.337, 25, 1000, 1000000 }
 local LAST_REBIRTH = #Rebirth.Steps
@@ -38,18 +49,21 @@ end
 
 describe("ShopRules ladder", function()
 	it("knows the step each Speed product buys", function()
-		expect(ShopRules.stepOf("SpeedX2")).toBe(1)
-		expect(ShopRules.stepOf("SpeedX4")).toBe(2)
-		expect(ShopRules.stepOf("SpeedX8")).toBe(3)
-		expect(ShopRules.stepOf("SpeedX16")).toBe(4)
+		for step, key in LADDER do
+			expect(ShopRules.stepOf(key)).toBe(step)
+			expect(ShopRules.keyOf(step)).toBe(key)
+			expect(Shop.Products[key]).never.toBeNil()
+		end
 		expect(ShopRules.stepOf("SpeedX1")).toBeNil()
+		expect(ShopRules.keyOf(0)).toBeNil()
+		expect(ShopRules.keyOf(#LADDER + 1)).toBeNil()
 		expect(ShopRules.stepOf("CoinsSmall")).toBeNil()
 	end)
 
 	it("offers only the step after the one the player has", function()
-		for current = 0, 5 do
-			for step = 0, 5 do
-				local offered = step == current + 1 and step <= 4
+		for current = 0, 9 do
+			for step = 0, 9 do
+				local offered = step == current + 1 and step <= 8
 				expect({ current, step, ShopRules.canBuyStep(current, step) }).toEqual({
 					current,
 					step,
@@ -60,13 +74,13 @@ describe("ShopRules ladder", function()
 	end)
 
 	it("multiplies by the highest step", function()
-		for step, multiplier in { 1, 2, 4, 8, 16 } do
+		for step, multiplier in { 1, 2, 4, 8, 16, 32, 64, 128, 256 } do
 			expect(ShopRules.speedMultiplier(step - 1)).toBe(multiplier)
 		end
 	end)
 
 	it("throws on a step the ladder lacks", function()
-		for _, step in { 5, -1, 1.5 } do
+		for _, step in { 9, -1, 1.5 } do
 			expect(function()
 				ShopRules.speedMultiplier(step)
 			end).toThrow("step")
@@ -148,12 +162,25 @@ describe("ShopRules leftovers", function()
 		end)
 	end)
 
-	it("pays a repeated step with a pack", function()
-		expect(ShopRules.packForOwnedStep(1)).toBe("CoinsMedium")
-		expect(ShopRules.packForOwnedStep(2)).toBe("CoinsMedium")
-		expect(ShopRules.packForOwnedStep(3)).toBe("CoinsLarge")
-		expect(ShopRules.packForOwnedStep(4)).toBe("CoinsLarge")
-		for _, step in { 0, 5, 1.5 } do
+	it("pays a repeated step as a leftover up to x16 and with a bag of coins from x32", function()
+		for step = 1, 4 do
+			expect(ShopRules.packForOwnedStep(step)).toBeNil()
+		end
+		for step = 5, 8 do
+			expect(ShopRules.packForOwnedStep(step)).toBe("CoinsSmall")
+		end
+	end)
+
+	it("never pays a repeated step with a pack that costs more than the step", function()
+		for step, key in LADDER do
+			local pack = ShopRules.packForOwnedStep(step)
+			local worth = if pack then Shop.Products[pack].PlannedRobux else 0
+			expect(worth).toBeLessThanOrEqual(Shop.Products[key].PlannedRobux)
+		end
+	end)
+
+	it("throws for a repeated step that is not sold", function()
+		for _, step in { 0, 9, 1.5 } do
 			expect(function()
 				ShopRules.packForOwnedStep(step)
 			end).toThrow("step")

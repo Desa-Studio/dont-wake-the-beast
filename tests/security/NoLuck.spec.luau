@@ -24,7 +24,16 @@ local SEEDS = 12
 -- How long the pen makes coins after a pass, more than Auto Collect takes to come round.
 local PASS_SECONDS = 10
 -- The steps of the Speed ladder, each of which needs the one before.
-local LADDER: { string } = { "SpeedX2", "SpeedX4", "SpeedX8", "SpeedX16" }
+local LADDER: { string } = {
+	"SpeedX2",
+	"SpeedX4",
+	"SpeedX8",
+	"SpeedX16",
+	"SpeedX32",
+	"SpeedX64",
+	"SpeedX128",
+	"SpeedX256",
+}
 
 -- Every product, the ladder first and in its order.
 local function productsInOrder(): { string }

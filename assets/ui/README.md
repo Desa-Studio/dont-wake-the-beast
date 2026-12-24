@@ -84,6 +84,10 @@ identificador va a `Assets.Icons` con el nombre del icono y la figura deja de ve
 | `icon-speedx4.png` | `x4 Speed` |
 | `icon-speedx8.png` | `x8 Speed` |
 | `icon-speedx16.png` | `x16 Speed` |
+| `icon-speedx32.png` | `x32 Speed` (una estrella por escalón desde el quinto) |
+| `icon-speedx64.png` | `x64 Speed` |
+| `icon-speedx128.png` | `x128 Speed` |
+| `icon-speedx256.png` | `x256 Speed` |
 | `icon-doublecoins.png` | `2x Coins` (dos monedas) |
 | `icon-autocollect.png` | `Auto Collect` (imán con moneda) |
 | `icon-vip.png` | `VIP`, para T078 (corona) |

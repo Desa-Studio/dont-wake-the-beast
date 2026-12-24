@@ -56,6 +56,8 @@ export type Harness = {
 	sounds: { [string]: string },
 	-- Every call to `deps.setTouchControls`, in order.
 	touchControls: { boolean },
+	-- How many times the client folded Roblox's list of players.
+	folds: number,
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,
 	-- How the part of a mesh is made: a plain part at once unless a spec sets it before `boot`.
@@ -132,6 +134,7 @@ function ClientHarness.new(): Harness
 		noticeListener = nil,
 		sounds = {},
 		touchControls = {},
+		folds = 0,
 		chatTags = {},
 		preferredInput = Enum.PreferredInput.KeyboardAndMouse,
 		inputListeners = {},
@@ -204,6 +207,21 @@ local function clockOf(harness: Harness): () -> number
 	end
 end
 
+-- Counts each fold of Roblox's list of players.
+local function foldOf(harness: Harness): () -> ()
+	return function()
+		harness.folds += 1
+	end
+end
+
+-- The root of each player, counting how often it is asked for.
+local function rootsOf(harness: Harness): (userId: number) -> BasePart?
+	return function(userId: number): BasePart?
+		harness.lookups += 1
+		return harness.roots[userId]
+	end
+end
+
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
@@ -231,16 +249,14 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 			return harness.here
 		end,
 		toScreen = device.toScreen,
-		rootOf = function(userId: number)
-			harness.lookups += 1
-			return harness.roots[userId]
-		end,
+		rootOf = rootsOf(harness),
 		-- The client's clock and the one it shares with the server are the same fake clock.
 		clock = now,
 		serverTime = now,
 		userId = LOCAL_USER_ID,
 		sounds = harness.sounds,
 		setTouchControls = device.setTouchControls,
+		foldPlayerList = foldOf(harness),
 		creatures = harness.creatures,
 		mapPieces = harness.mapPieces,
 		lighting = harness.lighting,

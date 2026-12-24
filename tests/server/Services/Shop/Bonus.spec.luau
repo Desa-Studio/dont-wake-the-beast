@@ -57,6 +57,15 @@ describe("The Speed ladder", function()
 		expect(rateOf(trainee(2))).toBe(20)
 	end)
 
+	it("credits a minute at x256, the last step", function()
+		local _, session = trainee(8)
+
+		ServerHarness.run(h, 60)
+		ServerHarness.act(h, session, "TreadmillDismount", {})
+
+		expect(h.ctx.Treadmill.speedOf(session)).toBeCloseTo(76800)
+	end)
+
 	it("credits what was trained before the purchase at the old rate", function()
 		local _, session = trainee(1)
 		ServerHarness.run(h, 10)

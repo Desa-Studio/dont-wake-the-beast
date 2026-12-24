@@ -97,7 +97,7 @@ describe("ShopControls with a broken state", function()
 		local broken: { unknown } = {
 			"shop",
 			{ step = 1, passes = {}, forSale = {} },
-			{ step = 5, passes = {}, forSale = {}, secondChances = 0 },
+			{ step = 9, passes = {}, forSale = {}, secondChances = 0 },
 			{ step = 0.5, passes = {}, forSale = {}, secondChances = 0 },
 			{ step = 0, passes = "Vip", forSale = {}, secondChances = 0 },
 			{ step = 0, passes = {}, forSale = { 7 }, secondChances = 0 },

@@ -10,39 +10,35 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Progress = require(ReplicatedStorage.Shared.Types.Progress)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Motion = require(script.Parent.Parent.Motion)
-local Theme = require(script.Parent.Parent.Theme)
 local CoinsCounter = require(script.Parent.CoinsCounter)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "SpeedCounter"
 local ICON = "Speed"
-local COUNTER = Theme.Panels.Counter
-local GAP = Theme.Progress.Counter.Gap
 
 local SpeedCounter = {}
-
--- How far from the top of the HUD the Speed counter sits: under the coins, `Gap` px apart.
-SpeedCounter.top = COUNTER.Margin + COUNTER.Size.Y + GAP
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
 function SpeedCounter.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	root.AnchorPoint = Vector2.new(1, 0)
-	root.Position = UDim2.new(1, -COUNTER.Margin, 0, SpeedCounter.top)
-	root.Size = UDim2.fromOffset(COUNTER.Size.X, COUNTER.Size.Y)
+	HudLayout.follow(parent, trove, function()
+		HudLayout.placeCounter(root, parent, ctx, 1)
+	end)
 	local scale, amount = CoinsCounter.pill(root, ICON, "SpeedIcon", trove)
 	local progress = ctx.ProgressControls
 	local serverTime, frame = ctx.deps.serverTime, ctx.deps.frame
-	local function show()
-		local now = if serverTime then serverTime() else 0
-		amount.setText(Format.thousands(progress.speedAt(now)))
-	end
 	-- What training holds: the pulse of the icon and the frames the number follows.
 	-- The server restarts the training every tick; only its start and its end change that.
 	local training = trove:Extend()
 	local following = false
+	local function show()
+		local now = if serverTime then serverTime() else 0
+		local write = if following then amount.setLive else amount.setText
+		write(Format.thousands(progress.speedAt(now)))
+	end
 	local function follow(current: Progress.Training?)
 		local follows = current ~= nil and serverTime ~= nil and frame ~= nil
 		if follows ~= following then

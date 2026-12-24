@@ -83,12 +83,23 @@ local function twinkle(x: number, y: number, size: number): { Shape }
 	}
 end
 
--- What a step of the Speed ladder multiplies by, over a dash per step climbed.
+-- The steps of the Speed ladder marked with dashes: more of them would not be told apart.
+local DASHED_STEPS = 4
+
+-- What a step of the Speed ladder multiplies by, over a dash per step climbed or, past the fourth, a
+-- star for each one more.
 local function ladder(step: number, text: string): { Shape }
 	local shapes = { letters("light", { 0.5, 0.36, 1.1, 0.8 }, text) }
-	for index = 1, step do
-		local x = 0.5 + (index - (step + 1) / 2) * 0.2
-		table.insert(shapes, light({ x, 0.81, 0.1, 0.26 }, 0.4, 24))
+	local hasStars = step > DASHED_STEPS
+	local marks = if hasStars then step - DASHED_STEPS else step
+	for index = 1, marks do
+		local place = index - (marks + 1) / 2
+		table.insert(
+			shapes,
+			if hasStars
+				then letters("light", { 0.5 + place * 0.25, 0.81, 0.34, 0.34 }, "★")
+				else light({ 0.5 + place * 0.2, 0.81, 0.1, 0.26 }, 0.4, 24)
+		)
 	end
 	return shapes
 end
@@ -248,6 +259,10 @@ local FIGURES: { [string]: { Shape } } = {
 	SpeedX4 = ladder(2, "x4"),
 	SpeedX8 = ladder(3, "x8"),
 	SpeedX16 = ladder(4, "x16"),
+	SpeedX32 = ladder(5, "x32"),
+	SpeedX64 = ladder(6, "x64"),
+	SpeedX128 = ladder(7, "x128"),
+	SpeedX256 = ladder(8, "x256"),
 	-- A coin behind another one that says 2x.
 	DoubleCoins = over(
 		over({ coin(0.67, 0.33, 0.56) }, coin(0.4, 0.6, 0.7)),

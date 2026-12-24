@@ -27,6 +27,9 @@ export type Handle = {
 	-- As wide as its parent and as tall as its size asks: the screen resizes and places it.
 	read instance: Frame,
 	read setText: (text: string) -> (),
+	-- Writes a number that moves with every frame, without the pop: it would never end, and a long number
+	-- would stay larger than its place.
+	read setLive: (text: string) -> (),
 	-- Gives the text other colors, top to bottom; those of every text for nil.
 	read setFill: (fill: ColorSequence?) -> (),
 	read destroy: () -> (),
@@ -77,6 +80,9 @@ function Label.new(parent: Instance, props: Props): Handle
 			Layers.write(text, value)
 			scale.Scale = TIMING.PopScale
 			pop:Play()
+		end,
+		setLive = function(value: string)
+			Layers.write(text, value)
 		end,
 		setFill = function(fill: ColorSequence?)
 			local gradient = text.front:FindFirstChildOfClass("UIGradient")

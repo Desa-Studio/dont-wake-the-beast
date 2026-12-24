@@ -20,10 +20,12 @@ describe("TreadmillRules.gainPerSecond", function()
 	it("multiplies by the ladder step, by 1.1 with VIP and by 2 with the drink", function()
 		expect(TreadmillRules.gainPerSecond(0, 4, false, false)).toBe(20)
 		expect(TreadmillRules.gainPerSecond(3, 2, true, true)).toBeCloseTo(79.2)
+		-- The most there is: the last level at x256 with VIP and the drink.
+		expect(TreadmillRules.gainPerSecond(10, 256, true, true)).toBeCloseTo(168960)
 	end)
 
-	it("refuses a ladder step that is not 1, 2, 4, 8 or 16", function()
-		for _, ladder in { 0, 3, 32 } do
+	it("refuses a ladder step that the shop does not sell", function()
+		for _, ladder in { 0, 3, 512 } do
 			expect(function()
 				TreadmillRules.gainPerSecond(0, ladder, false, false)
 			end).toThrow("ladder")

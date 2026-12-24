@@ -65,6 +65,35 @@ describe("SpeedCounter", function()
 		local root = screen.instance :: Frame
 		expect(root.Position.Y.Offset).toBeGreaterThan(counter.Margin + counter.Size.Y)
 	end)
+end)
+
+describe("SpeedCounter while training", function()
+	it("follows the fastest training there is with every digit", function()
+		-- Ten hours at x256 with VIP, the drink and ten rebirths.
+		pushState({
+			speed = 6082560000,
+			training = { speed = 6082560000, at = 1000, rate = 84480, boostedUntil = 2000 },
+		})
+		ClientHarness.advance(harness, 1)
+
+		expect(shown()).toBe("6,082,728,960")
+	end)
+
+	it("keeps a number that moves with every frame in its place", function()
+		pushState({
+			speed = 608256000000,
+			training = { speed = 608256000000, at = 1000, rate = 84480, boostedUntil = 2000 },
+		})
+		-- Longer than the pop of what it said before.
+		task.wait(0.5)
+		ClientHarness.advance(harness, 1)
+
+		local place = screen.instance:FindFirstChild("Amount", true)
+		local text = place and place:FindFirstChild("Text", true)
+		assert(place and place:IsA("GuiObject"), "expected the place of the Amount")
+		assert(text and text:IsA("GuiObject"), "expected the text of the Amount")
+		expect(text.AbsoluteSize.X).toBeLessThanOrEqual(place.AbsoluteSize.X + 0.5)
+	end)
 
 	it("shows the live Speed while training and stops following frames after", function()
 		local idle = #harness.frame:GetConnections()

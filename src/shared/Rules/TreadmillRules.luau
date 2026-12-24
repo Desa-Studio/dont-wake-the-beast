@@ -27,8 +27,9 @@ function TreadmillRules.gainPerSecond(
 ): number
 	local row = levelRow(level, "gainPerSecond")
 	if table.find(Treadmill.Ladder, ladder) == nil then
+		local steps = table.concat(Treadmill.Ladder, ", ")
 		error(
-			`TreadmillRules.gainPerSecond: the ladder step must be 1, 2, 4, 8 or 16, got {ladder}`,
+			`TreadmillRules.gainPerSecond: the ladder step must be one of {steps}, got {ladder}`,
 			2
 		)
 	end

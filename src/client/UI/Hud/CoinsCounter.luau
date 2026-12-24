@@ -1,7 +1,7 @@
 --!strict
--- CoinsCounter: the HUD counter of the player's coins, a pill in the top-right corner with the
--- coin as a tilted sticker. A new balance is counted up (or down) to over CountSeconds, while
--- the coin pulses and the number pops; it follows the frames only while it counts.
+-- CoinsCounter: the HUD counter of the player's coins, a pill in the top-right corner, or under
+-- Roblox's list of players, with the coin as a tilted sticker. A new balance is counted up (or down) to
+-- over CountSeconds, while the coin pulses and the number pops; it follows the frames only while it counts.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -13,6 +13,7 @@ local Label = require(script.Parent.Parent.Primitives.Label)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Motion = require(script.Parent.Parent.Motion)
 local Theme = require(script.Parent.Parent.Theme)
+local HudLayout = require(script.Parent.HudLayout)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -127,9 +128,10 @@ end
 function CoinsCounter.build(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
 	local trove = Trove.new()
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	root.AnchorPoint = Vector2.new(1, 0)
-	root.Position = UDim2.new(1, -COUNTER.Margin, 0, COUNTER.Margin)
-	root.Size = UDim2.fromOffset(COUNTER.Size.X, COUNTER.Size.Y)
+	HudLayout.follow(parent, trove, function()
+		HudLayout.placeCounter(root, parent, ctx, 0)
+	end)
+	HudLayout.foldList(parent, ctx, trove)
 	local scale, amount = CoinsCounter.pill(root, ICON, "CoinIcon", trove)
 	follow(amount, scale, ctx, trove)
 	root.Parent = parent
