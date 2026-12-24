@@ -59,7 +59,7 @@ local Goal = frozen({
 -- px off its corner of the layer. The key of Sprint sticks `KeyDip` px into its tile, from over it. The
 -- Train and Stop button goes at the bottom center, `PromptBottom` px off the edge, under the character.
 -- Capture sits `CaptureBottom` px off the edge, over the jump button and Sprint whatever the input.
--- The icon of the Sleep bars in two columns is `PairIcon` px, so three rows and the cage end over Calm.
+-- The icon of the Sleep bars in two columns, and in the row that folds, is `PairIcon` px.
 local Compact = frozen({
 	Height = 560,
 	Sprint = frozen({ Size = Vector2.new(57, 72), Right = 122, Bottom = 24, KeyDip = 7 }),
@@ -67,8 +67,10 @@ local Compact = frozen({
 	Gap = 4,
 	Bar = 18,
 	PairFrom = 2,
-	TripleFrom = 5,
-	TripleWidth = 324,
+	-- From so many beasts on, their Sleep bars fold in one row as wide as this, with at most so many whole.
+	FoldFrom = 3,
+	FoldWidth = 324,
+	FoldWhole = 2,
 	PairIcon = 30,
 	CaptureBottom = 121,
 	PromptBottom = 12,
@@ -140,8 +142,6 @@ local Danger = frozen({
 	Outline = Color3.fromHex("4A0410"),
 })
 
--- The name of the biome the player walks into, over a row of paws, as many lit as it is hard: `Name` px
--- of letters over `Paw` px of paws, for `Seconds`.
 -- How a trip ended (UI/Hud/TripNews): a title of `Title` px over a line of `Line` px, on a dark band that
 -- fades to its sides, with a sticker of `Icon` px beside the title. Each tone stays its seconds; one that
 -- could not be said for `Late` seconds is old news.
@@ -193,6 +193,8 @@ local News = frozen({
 	}),
 })
 
+-- The name of the biome the player walks into, over a row of paws, as many lit as it is hard: `Name` px
+-- of letters over `Paw` px of paws, for `Seconds`.
 local Zone = frozen({
 	Width = 420,
 	Text = 46,
@@ -244,7 +246,7 @@ return frozen({
 	Chat = Chat,
 	Speech = Speech,
 	Danger = Danger,
+	News = News,
 	Zone = Zone,
 	Scene = Scene,
-	News = News,
 })
