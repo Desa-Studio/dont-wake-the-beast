@@ -87,16 +87,24 @@ local function showFireflies(moment: NightTypes.Moment, isNight: boolean)
 	end
 end
 
--- Lights the beasts that sleep near the camera at night, and none by day.
+-- Takes out of `beasts` every one that is no stray, in place.
+local function keepStrays(beasts: { ClientContext.NearBeast })
+	for index = #beasts, 1, -1 do
+		if beasts[index].stray == nil then
+			table.remove(beasts, index)
+		end
+	end
+end
+
+-- Lights the beasts that sleep near the camera at night, and by day only the strays.
 local function showGlows(moment: NightTypes.Moment, isNight: boolean)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
 	local look = Looks.Glow
-	local beasts = if camera
-			and isShown
-			and isNight
-		then ctx.BeastView.sleepingNear(look.Reach)
-		else {}
+	local beasts = if camera and isShown then ctx.BeastView.sleepingNear(look.Reach) else {}
+	if not isNight then
+		keepStrays(beasts)
+	end
 	Glows.show(
 		beasts,
 		camera or Vector3.zero,

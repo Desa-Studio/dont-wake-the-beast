@@ -1,7 +1,7 @@
 --!strict
 -- BiomeControls: what the biomes panel, the barriers and the Legendary announcement read and ask
 -- for: the open biomes, buying one and the Legendary alive (decisions D78 and D81). It reads the
--- state keys `biomes` and `legendary`, checks their shape, and turns a purchase into a request.
+-- state keys `biomes`, `legendary` and `legendaryStory`, checks their shape, and turns a purchase into a request.
 -- One purchase waits at a time: a double tap sends one. An answer that does not come is not waited for
 -- forever (Infra/Requests).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +17,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 
 type ClientContext = ClientContext.ClientContext
 type LegendaryView = BiomeTypes.LegendaryView
+type LegendaryStory = BiomeTypes.LegendaryStory
 type Signal<T...> = Packages.Signal<T...>
 
 local SCOPE = "BiomeControls"
@@ -25,6 +26,7 @@ local FIRST: string = BiomeTypes.Names[1]
 
 local changed: Signal<> = Signal.new()
 local legendaryChanged: Signal<LegendaryView?> = Signal.new()
+local legendaryStory: Signal<LegendaryStory> = Signal.new()
 local refused: Signal<string> = Signal.new()
 local buyingChanged: Signal<string?> = Signal.new()
 local bought: Signal<string> = Signal.new()
@@ -39,6 +41,8 @@ BiomeControls.name = "BiomeControls"
 BiomeControls.Changed = changed
 -- Fires with the Legendary alive, or nil when there is none any more, on every message about it.
 BiomeControls.LegendaryChanged = legendaryChanged
+-- Fires with each step of the story of a Legendary: who caught it, that it got away, who got it home.
+BiomeControls.LegendaryStory = legendaryStory
 -- Fires with the code of the server's refusal of a purchase.
 BiomeControls.Refused = refused
 -- Fires with the biome whose purchase waits, or nil once none does.
@@ -125,6 +129,40 @@ local function onLegendary(value: unknown)
 	legendaryChanged:Fire(view)
 end
 
+-- Reads a step of the story of a Legendary that crossed the wire, or returns nil when it is not one.
+local function storyOf(value: unknown): LegendaryStory?
+	if type(value) ~= "table" then
+		return nil
+	end
+	-- Reason: the value crossed the wire; each field is checked before it is kept.
+	local fields = value :: { [string]: unknown }
+	local number, stage, species = fields.number, fields.stage, fields.species
+	local who, biome = fields.who, fields.biome
+	local hasTexts = type(species) == "string" and type(who) == "string"
+	if type(number) ~= "number" or not hasTexts or (biome ~= nil and type(biome) ~= "string") then
+		return nil
+	end
+	if stage ~= "caught" and stage ~= "escaped" and stage ~= "home" then
+		return nil
+	end
+	return table.freeze({
+		number = number,
+		stage = stage :: BiomeTypes.LegendaryStage,
+		species = species :: string,
+		who = who :: string,
+		biome = biome :: string?,
+	})
+end
+
+local function onStory(value: unknown)
+	local story = storyOf(value)
+	if story then
+		legendaryStory:Fire(story)
+	elseif value ~= nil then
+		Log.warn(SCOPE, "ignored a step of the story of the Legendary that is not whole")
+	end
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function BiomeControls.init(context: ClientContext)
 	ctx = context
@@ -137,6 +175,8 @@ function BiomeControls.start()
 	connections:Connect(waitingChanged, tellBuying)
 	connections:Connect(state.changed("biomes"), onBiomes)
 	connections:Connect(state.changed("legendary"), onLegendary)
+	-- What was told before the player joined is no news: only what comes from now on.
+	connections:Connect(state.changed("legendaryStory"), onStory)
 	onBiomes(state.get("biomes"))
 	onLegendary(state.get("legendary"))
 end

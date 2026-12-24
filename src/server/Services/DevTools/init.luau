@@ -1,8 +1,8 @@
 --!strict
 -- DevTools: the development shortcuts of a trial server. It owns a small stage on the plaza
 -- (DevTools/Stage): prompts that add a beast to the tester's pen, coins to it, Speed, a rebirth,
--- every biome, a Legendary and the four species of a biome, one that chooses what the next trial
--- purchase does, and a board with what each loaded profile holds. It exists only where Main hands
+-- every biome, a Legendary, the four species of a biome and the next night, one that chooses what the
+-- next trial purchase does, and a board with what each loaded profile holds. It exists only where Main hands
 -- it `deps.devTools` (Rules/DevToolsRules).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,6 +18,7 @@ local DevToolsRules = require(ReplicatedStorage.Shared.Rules.DevToolsRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local CollectionTypes = require(ReplicatedStorage.Shared.Types.Collection)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
+local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
 local Result = require(ReplicatedStorage.Shared.Types.Result)
 local Stage = require(script.Stage)
 
@@ -26,6 +27,9 @@ type Session = Context.Session
 type Result<T> = Result.Result<T>
 
 local SCOPE = "DevTools"
+-- The nights nextNight jumps to, in turns.
+local NIGHTS: { NightTypes.Trial } = { "Normal", "Golden", "Long", "Legendary" }
+table.freeze(NIGHTS)
 
 local DevTools = {}
 
@@ -38,6 +42,9 @@ local connections = Trove.new()
 local stage: Stage.Stage? = nil
 -- Changes what the prompt of the trial purchases says; nil where there are none.
 local setPurchasesText: ((text: string) -> ())? = nil
+-- Changes what the prompt of the nights says, and which one of NIGHTS comes with its next use.
+local setNightText: ((text: string) -> ())? = nil
+local nightTurn = 1
 
 -- Writes on the board what each loaded profile holds now.
 local function refresh()
@@ -133,6 +140,11 @@ function DevTools.start()
 	for _, prompt in prompts() do
 		built.addPrompt(prompt)
 	end
+	setNightText = built.addPrompt({
+		text = `{Config.NightPromptText}: {NIGHTS[nightTurn]}`,
+		keyboard = Config.NightPromptKey,
+		use = DevTools.nextNight,
+	})
 	if tools.purchases then
 		setPurchasesText = built.addPrompt(purchasesPrompt())
 	end
@@ -302,6 +314,22 @@ function DevTools.deliverBiome(player: Player): Result<number>
 		end
 	end
 	return Result.ok(#asked)
+end
+
+-- Moves the clock of the night, for the whole server, to a little before the next one of the kind the
+-- prompt says, which then says the one after it.
+function DevTools.nextNight(player: Player): Result<NightTypes.Trial>
+	local found = readySession(player)
+	if not found.ok then
+		return found
+	end
+	local kind = NIGHTS[nightTurn]
+	nightTurn = nightTurn % #NIGHTS + 1
+	ctx.Night.jump(kind)
+	if setNightText then
+		setNightText(`{Config.NightPromptText}: {NIGHTS[nightTurn]}`)
+	end
+	return Result.ok(kind)
 end
 
 -- Changes what the next trial purchase does (decision D93), for the whole server, and returns the

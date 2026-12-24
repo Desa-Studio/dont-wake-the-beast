@@ -250,6 +250,16 @@ describe("CaptureButton and a beast of a closed biome", function()
 		expect(face()).toEqual(FREE)
 	end)
 
+	it("is free for a beast of a closed biome that wandered into an open one", function()
+		ClientHarness.beast(harness, "Sleeping", Vector3.new(2, 0, 0))
+			:SetAttribute("Stray", "Meadow")
+		for _, model in harness.serverRoot:GetChildren() do
+			model:SetAttribute("Species", "swamp_common")
+		end
+		ClientHarness.check(harness)
+		expect(face()).toEqual(FREE)
+	end)
+
 	it("follows the nearest beast from an open biome to a closed one", function()
 		beastInReach()
 		local open = face()

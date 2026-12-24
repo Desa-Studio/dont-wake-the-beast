@@ -44,6 +44,9 @@ export type Record = {
 	carrier: number?,
 	-- The UserId of the player who lost it; only while it is Loose.
 	lostBy: number?,
+	-- The biome it wandered into, for a beast that sleeps out of its own (spec 007): who has that one
+	-- open may capture it. It keeps it for good.
+	stray: string?,
 	-- Whether it got away awake, and runs; only while it is Loose.
 	awake: boolean?,
 }

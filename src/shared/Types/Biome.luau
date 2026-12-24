@@ -12,6 +12,18 @@ export type BiomeName = "Meadow" | "Swamp" | "Canyon" | "Frost" | "Volcano"
 -- A Legendary alive somewhere: state key `legendary` (decision D81).
 export type LegendaryView = { read species: string, read biome: string }
 
+-- One step of the story of a Legendary that somebody caught: state key `legendaryStory` (spec 007, J1).
+-- `who` is the name other players see over that player; `biome`, where it got away, out of the base. Each
+-- step has a `number` of its own.
+export type LegendaryStage = "caught" | "escaped" | "home"
+export type LegendaryStory = {
+	read number: number,
+	read stage: LegendaryStage,
+	read species: string,
+	read who: string,
+	read biome: string?,
+}
+
 -- What a client's biomes and Legendary controller reads and asks for; ClientContext wraps it.
 export type BiomeControlsApi = {
 	-- The open biomes, Meadow first, as the server last sent them.
@@ -32,6 +44,8 @@ export type BiomeControlsApi = {
 	-- Fires with every message about the Legendary, even one equal to the last: two in a row of the
 	-- same biome are two.
 	read LegendaryChanged: Signal<LegendaryView?>,
+	-- Fires with each step of the story of a Legendary, as it happens.
+	read LegendaryStory: Signal<LegendaryStory>,
 	-- Fires with the code of the server's refusal of a purchase.
 	read Refused: Signal<string>,
 }

@@ -132,6 +132,9 @@ export type DevToolsService = ServerModule & {
 	-- collection does not complete, or Meadow. Stops at the first one that Trip does not take
 	-- and fails with why: "no_character", "carrying", "pen_full", "locked" or "refused".
 	read deliverBiome: (player: Player) -> Result.Result<number>,
+	-- Moves the clock of the night to a little before the next one of a kind, a normal one first and then
+	-- the others in turns, and returns which.
+	read nextNight: (player: Player) -> Result.Result<NightTypes.Trial>,
 	-- Changes what the next trial purchase does and returns the new mode (decision D93). Fails with
 	-- "disabled" where the server has no trial purchases.
 	read nextPurchase: (player: Player) -> Result.Result<string>,
