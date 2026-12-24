@@ -14,6 +14,9 @@ export type CartLook = {
 	-- one lean and back takes.
 	read Sway: number,
 	read SwayStuds: number,
+	-- How bright what glows on its model is, from 0 to 1. The one with lines of light all round it tires the
+	-- eyes up close with that of the others.
+	read Shine: number,
 }
 
 export type CartLooksConfig = {
@@ -60,6 +63,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 4,
 			Sway = 1.4,
 			SwayStuds = 12,
+			Shine = 0.78,
 		}),
 		table.freeze({
 			Name = "Farm Cart",
@@ -69,6 +73,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 4,
 			Sway = 0.7,
 			SwayStuds = 15,
+			Shine = 0.78,
 		}),
 		table.freeze({
 			Name = "Iron Hauler",
@@ -78,6 +83,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 6,
 			Sway = 0.35,
 			SwayStuds = 10,
+			Shine = 0.78,
 		}),
 		table.freeze({
 			Name = "Neon Cruiser",
@@ -87,6 +93,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 6,
 			Sway = 0.5,
 			SwayStuds = 24,
+			Shine = 0.64,
 		}),
 		table.freeze({
 			Name = "Beast Barge",
@@ -96,6 +103,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Wheels = 8,
 			Sway = 1.1,
 			SwayStuds = 30,
+			Shine = 0.78,
 		}),
 	}),
 	ShakeStuds = 0.15,
