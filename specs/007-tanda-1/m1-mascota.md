@@ -52,6 +52,24 @@ fuera no se ve, y no celebra tarde lo que no vio.
 
 ## Evidencia
 
-- **Pruebas:** 444 de 444 en la nube sobre `c45ed238` (la mascota, `tests/security`, la disposición en cuatro pantallas, `App` y la red).
-  Las seis de la revisión y de la elección guardada se vieron fallar antes.
-- **En Studio y el coste (T5):** pendiente.
+- **Pruebas:** 397 de 397 en la nube sobre `90ee1f86` (la mascota y sus vecinas: `BeastView`, corral, carga y `App`). Antes, 444 de 444
+  sobre `c45ed238`, con `tests/security` y la disposición en cuatro pantallas. Las de cada arreglo se vieron fallar antes.
+- **Jugado en Studio** el 2026-12-24 de 17:46 a 17:57, un jugador, sobre `d8f3008e`. Bien: elegir otra en `My Pen` en PC y en 667 × 375; dormir
+  junto a la caminadora, fuera de ella; irse al cargar y al sacar la carreta, y volver al aparcarla; tres saltos por entrega; saltito y
+  corazón con un clic de verdad; irse con la cámara cerca y volver; botón de capturar libre en las dos pantallas.
+- **Mal en ese turno, y corregido en `90ee1f86`:** patinaba al correr, en el teléfono quedaba cortada por abajo y sentada apenas se
+  notaba. **Falta verlo jugado**, y verla con dos jugadores de verdad.
+
+### Coste con ocho a la vista (T5)
+
+`tests/perf/companions.luau` en Play, sobre `d8f3008e`, vista de 1218 × 791, calidad 14, i5-12500H con otros dos Studio abiertos. Segunda copia
+de los dos módulos con reloj, porque en Studio no hay ocho jugadores. Una pasada de 10 s cada una, en milisegundos por fotograma:
+
+| | `CompanionView`: media / p95 / p99 / máx. | Sus criaturas en `BeastView`: media / p95 / p99 / máx. | Los dos, media | Fotograma |
+| --- | --- | --- | --- | --- |
+| Andando | 0,248 / 0,382 / 0,627 / 0,913 | 0,552 / 0,867 / 1,174 / 3,449 | 0,800 | 21,3 |
+| Paradas | 0,233 / 0,346 / 0,692 / 2,214 | 0,399 / 0,649 / 1,048 / 1,387 | 0,631 | 19,3 |
+
+- **El criterio se cumple de media y no en el p95**, y solo para `CompanionView`: animar las ocho criaturas cuesta el doble que seguir.
+- Son 155 instancias. Desde `90ee1f86` una mascota sentada ya no se reescribe: el ahorro está sin medir.
+- **Falta un teléfono.**
