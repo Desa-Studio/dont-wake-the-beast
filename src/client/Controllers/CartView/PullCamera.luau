@@ -30,9 +30,8 @@ function PullCamera.pulledBy(userId: number, carts: { [unknown]: Seen }): number
 	return nil
 end
 
--- Shows cart `index` to the player whose limits are `zoom`, or nothing with nil. While it is the same one
--- nothing changes.
-function PullCamera.follow(zoom: CameraShot.Zoom, index: number?)
+-- Shows cart `index` to the player whose limits are `zoom`, or nothing with nil.
+local function follow(zoom: CameraShot.Zoom, index: number?)
 	if index == seen then
 		return
 	end
@@ -51,9 +50,12 @@ function PullCamera.follow(zoom: CameraShot.Zoom, index: number?)
 	end
 end
 
--- Moves the camera on by `seconds`.
-function PullCamera.step(seconds: number)
+-- Moves the camera of the player whose limits are `zoom` on by `seconds`, once a frame, while they pull cart
+-- `index`, or none with nil.
+function PullCamera.step(zoom: CameraShot.Zoom, index: number?, seconds: number)
+	-- First: a camera that is let go in this frame comes back before the next one moves it.
 	CameraShot.step(KEY, seconds)
+	follow(zoom, index)
 end
 
 return PullCamera

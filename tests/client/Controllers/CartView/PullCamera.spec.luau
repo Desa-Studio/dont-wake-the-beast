@@ -26,13 +26,18 @@ local function stand(studs: number)
 	camera.Focus = CFrame.identity
 end
 
+-- Pulls cart `index` until the camera gets where it shows it.
+local function pull(index: number)
+	PullCamera.step(zoom, index, 0)
+	PullCamera.step(zoom, index, CartLooks.Camera.Seconds)
+end
+
 -- How far the camera is taken for cart `index`.
 local function farthest(index: number): number
-	PullCamera.follow(zoom, index)
-	PullCamera.step(CartLooks.Camera.Seconds)
+	pull(index)
 	local studs = zoom.CameraMinZoomDistance
-	PullCamera.follow(zoom, nil)
-	PullCamera.step(0)
+	PullCamera.step(zoom, nil, 0)
+	PullCamera.step(zoom, nil, 0)
 	return studs
 end
 
@@ -45,8 +50,8 @@ beforeEach(function()
 end)
 
 afterEach(function()
-	PullCamera.follow(zoom, nil)
-	PullCamera.step(0)
+	PullCamera.step(zoom, nil, 0)
+	PullCamera.step(zoom, nil, 0)
 	Workspace.CurrentCamera = own
 	camera:Destroy()
 end)
@@ -63,29 +68,26 @@ describe("PullCamera", function()
 	end)
 
 	it("gives the zoom back when they leave the cart", function()
-		PullCamera.follow(zoom, 5)
-		PullCamera.step(CartLooks.Camera.Seconds)
-		PullCamera.follow(zoom, nil)
+		pull(5)
+		-- The camera script reads the limit after this frame: it has to be there still.
+		PullCamera.step(zoom, nil, 0.05)
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
-		PullCamera.step(0.05)
+		PullCamera.step(zoom, nil, 0.05)
 		expect(zoom).toEqual({ CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128 })
 	end)
 
 	it("shows the next cart whole when it changes while they pull it", function()
-		PullCamera.follow(zoom, 1)
-		PullCamera.step(CartLooks.Camera.Seconds)
-		PullCamera.follow(zoom, 2)
-		PullCamera.step(CartLooks.Camera.Seconds)
+		pull(1)
+		pull(2)
 		local far = CartLooks.Camera.Behind + CartLooks.Looks[2].Size.Z
 		expect(zoom.CameraMinZoomDistance).toBeCloseTo(far, 3)
-		PullCamera.follow(zoom, nil)
+		PullCamera.step(zoom, nil, 0.05)
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 	end)
 
 	it("leaves the first person alone", function()
 		stand(0.5)
-		PullCamera.follow(zoom, 5)
-		PullCamera.step(CartLooks.Camera.Seconds)
+		pull(5)
 		expect(zoom.CameraMinZoomDistance).toBe(0.5)
 	end)
 end)

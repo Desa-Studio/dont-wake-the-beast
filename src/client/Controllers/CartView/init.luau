@@ -220,11 +220,12 @@ local function check(root: Folder)
 	end
 end
 
--- Has the camera show the cart the player pulls now, whole, or go back to them.
-local function followOwn()
+-- Has the camera show the cart the player pulls, whole, or go back to them.
+local function showOwn(seconds: number)
 	local player = ctx.deps.inputOwner
 	if player and player:IsA("Player") then
-		PullCamera.follow(player, PullCamera.pulledBy(player.UserId, carts :: any)) -- Reason: only read there.
+		local index = PullCamera.pulledBy(player.UserId, carts :: any) -- Reason: only read there.
+		PullCamera.step(player, index, seconds)
 	end
 end
 
@@ -258,15 +259,13 @@ end
 local function step(seconds: number)
 	debug.profilebegin("CartView")
 	sinceCheck += seconds
-	-- Before `followOwn`: what it leaves, the camera has a frame to come back from.
-	PullCamera.step(seconds)
 	local root = folder
 	if root and sinceCheck >= BeastLook.ViewCheckSeconds then
 		sinceCheck = 0
 		check(root)
 		dress()
-		followOwn()
 	end
+	showOwn(seconds)
 	for _, cart in carts do
 		local body, drawing = cart.body, cart.drawing
 		if drawing and body and body.Parent then
