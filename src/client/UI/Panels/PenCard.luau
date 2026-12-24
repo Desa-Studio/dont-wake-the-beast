@@ -143,6 +143,10 @@ local function buildButton(
 	Layers.own(trove, button)
 	button.instance.Name = props.name
 	button.instance.Size = UDim2.fromScale(1, 1)
+	-- The window of the full pen opens for who is still walking, and the engine moves the focus with what
+	-- they walk with, W or the stick: the cards are in a row, so up and down lead nowhere.
+	button.instance.NextSelectionUp, button.instance.NextSelectionDown =
+		button.instance, button.instance
 	return scale, button
 end
 

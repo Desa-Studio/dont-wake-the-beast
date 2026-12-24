@@ -61,6 +61,20 @@ local function pressSell(index: number)
 	Probe.handlers(watch, choice(index), "SellButton").activate(nil)
 end
 
+describe("FullPenPrompt focus", function()
+	it("stays on its card for who walks in: W and the stick go up from it", function()
+		pushState({ pen = PEN, penCapacity = 2, fullPen = ARRIVING })
+
+		for index = 0, 2 do
+			local sell = choice(index):FindFirstChild("SellButton", true)
+			assert(sell and sell:IsA("GuiButton"), `expected the button of the choice {index}`)
+			expect(sell.NextSelectionUp).toBe(sell)
+			expect(sell.NextSelectionDown).toBe(sell)
+			expect(sell.NextSelectionRight).toBeNil()
+		end
+	end)
+end)
+
 describe("FullPenPrompt sizes", function()
 	it("tells the big one from the normal one", function()
 		local large = { species = "meadow_common", size = "Large" }
