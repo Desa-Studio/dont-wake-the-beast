@@ -17,7 +17,7 @@ from mapgen.sheet import DAY as NOON
 from kit import CORAL, MINT, SUNNY, WORK, Scene, at, beast_meshes, drawn, grade, halo, words
 
 FULL, DRAFT = (1920, 1080), (960, 540)
-DAY = [(0, "#8fc46a"), (0.44, "#d9efff"), (0.52, "#a5d8fb"), (1, "#3f9af0")]
+DAY = [(0, "#d9efff"), (0.4, "#4fa8f0")]  # from the horizon up
 
 
 # --- the maps -------------------------------------------------------------------------------------
@@ -104,15 +104,15 @@ def heist(samples: int, size) -> Image.Image:
     scene.pieces(made, without(places, spot[0], spot[1], 17), strength=2.0)
     beast = at(x=spot[0], z=spot[1], yaw=132, scale=1.25)
     scene.beast("meadow_epic", beast, strength=1.6)
-    scene.player(at(x=spot[0] - 7.4, z=spot[1] + 7.6, yaw=-62), "shh", SUNNY, SNEAK)
+    scene.player(at(x=spot[0] - 7.6, z=spot[1] + 6.8, yaw=-118), "shh", SUNNY, {**SNEAK, "Head": (4, -26, 0)})
     scene.bubble(scene.snout("meadow_epic", beast) + (0.2, 0.7, 0.5), 0.8)
     sun(scene, module.LIGHT, 0.9)
-    eye = (spot[0] - 4.5, 4.4, spot[1] + 22)
+    eye = (spot[0] - 3.4, 3.4, spot[1] + 25)
     scene.lamp("AREA", (spot[0] - 14, 7, spot[1] + 18), 700, "#fff0d8", to=(spot[0] - 6, 3, spot[1] + 6), size=4)
     picture, glow = scene.paint(
-        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.6, 5.6, spot[1]), "lens": 30}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.2, 5.2, spot[1]), "lens": 32}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
-    return title(grade(halo(picture, glow), dim=0.2), "SHHH...", (0.24, 0.16), 0.2, tilt=5)
+    return title(grade(halo(picture, glow), dim=0.2), "SHHH...", (0.25, 0.17), 0.17, tilt=5)
 
 
 def hitched(scene: Scene, index: int, where: np.ndarray, load: list, look: dict, face: str) -> None:
@@ -140,7 +140,7 @@ def hitched(scene: Scene, index: int, where: np.ndarray, load: list, look: dict,
         wide, _, deep = np.ptp(body, axis=0)
         scale = min(seat.room[0] / wide, seat.room[2] / deep, 1.0)
         scene.beast(name, where @ at(*seat.at, scale=scale), mutation, clip, strength=1.4)
-    scene.player(where @ at(root[0], 0, root[2]), face, look, HAUL)
+    scene.player(where @ at(root[0], 0, root[2]), face, look, {**HAUL, "Head": (20, -34, 0)})
 
 
 def escape(samples: int, size) -> Image.Image:
@@ -150,14 +150,41 @@ def escape(samples: int, size) -> Image.Image:
     places = [p for p in places if p["mesh"] != "Lantern"]
     scene.pieces(made, without(places, 4, z, 15), strength=2.0)
     where = at(x=4, z=z, yaw=180 + 14)
-    load = [("meadow_rare", None, None), ("meadow_uncommon", "Golden", None), ("meadow_epic", None, ("Awake", 1.2)), ("meadow_common", None, None)]
+    load = [("meadow_rare", None, None), ("meadow_epic", None, ("Idle", 0.4)), ("meadow_uncommon", "Golden", None), ("meadow_common", None, None)]
     hitched(scene, 3, where, load, CORAL, "panic")
     sun(scene, module.LIGHT, 0.95)
     scene.lamp("AREA", (-4, 8, z + 24), 700, "#fff0d8", to=(2, 3, z + 8), size=4)
     picture, glow = scene.paint(
-        "thumb-b", size, {"eye": (-5.5, 3.0, z + 21), "to": (3.4, 5.0, z), "lens": 27, "roll": -5}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-b", size, {"eye": (-1.5, 3.4, z + 22), "to": (3.0, 4.9, z), "lens": 31, "roll": -4}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
-    return title(grade(halo(picture, glow), dim=0.2), "IT WOKE UP!", (0.3, 0.15), 0.17, tilt=4, fill=("#ffe0d0", "#ff4a3a"))
+    return title(grade(halo(picture, glow), dim=0.2), "IT WOKE UP!", (0.36, 0.15), 0.14, tilt=4, fill=("#ffe0d0", "#ff4a3a"))
+
+
+GAPE = {
+    "Hips": (6, 0, 0), "Chest": (10, 0, 0), "Head": (26, 0, 0),
+    "LegL": (14, 0, -6), "KneeL": (-12, 0, 0), "LegR": (-18, 0, 6), "KneeR": (-14, 0, 0), "FootR": (-20, 0, 0),
+    "ArmL": (30, 0, -44), "ElbowL": (66, 0, 0), "ArmR": (30, 0, 44), "ElbowR": (66, 0, 0),
+}  # fmt: skip
+
+
+def legendary(samples: int, size) -> Image.Image:
+    """The Legendary of Meadow, in the light of its own antlers, and two who have never seen one."""
+    made, places, _, module = biome("meadow")
+    scene, (x, z) = Scene(), (-6, -318)
+    scene.pieces(made, without(places, x, z, 20), strength=2.0)
+    scene.beast("meadow_legendary", at(x=x, z=z, yaw=180 - 32), clip=("Idle", 0.5), strength=0.9)
+    scene.player(at(x=x - 9.5, z=z + 9.5, yaw=-50), "panic", MINT, GAPE)
+    scene.player(at(x=x + 10, z=z + 10.5, yaw=48), "joy", SUNNY, {**GAPE, "ArmR": (0, 0, 150), "ElbowR": (10, 0, 0)})
+    dusk = {**module.LIGHT, "color": (1, 0.72, 0.46), "power": 2.4}
+    sun(scene, dusk, 1.0)
+    scene.lamp("POINT", (x + 1, 14, z + 7), 2600, "#ffc23a", size=2.5)
+    scene.lamp("AREA", (x, 16, z - 18), 7000, "#ffd27a", to=(x, 8, z), size=8)
+    scene.lamp("AREA", (x, 6, z + 27), 1100, "#ffe6c8", to=(x, 6, z), size=8)
+    picture, glow = scene.paint(
+        "thumb-c", size, {"eye": (x - 1, 2.8, z + 27), "to": (x + 0.4, 8.2, z), "lens": 27},
+        [(0, "#ffb45e"), (0.16, "#f0768a"), (0.5, "#4a3a96")], samples, air=0.6, haze=("#ffb066", 60, 420, 0.75),
+    )  # fmt: skip
+    return title(grade(halo(picture, glow, ((8, 0.6), (30, 0.6), (90, 0.55))), dim=0.28), "LEGENDARY!", (0.5, 0.13), 0.16, tilt=2)
 
 
 def pen(samples: int, size) -> Image.Image:
@@ -192,7 +219,7 @@ def strip(name: str, samples: int, size) -> Image.Image:
         sun(scene, module.LIGHT)
         shot, (low, high) = shots[0], module.LIGHT["sky"]
         picture, glow = scene.paint(
-            f"strip-{name}", size, {k: shot[k] for k in ("eye", "to", "lens")}, [(0, low), (0.5, low), (0.75, high)], samples,
+            f"strip-{name}", size, {k: shot[k] for k in ("eye", "to", "lens")}, [(0, low), (0.45, high)], samples,
             air=module.LIGHT["air"], haze=module.HAZE,
         )  # fmt: skip
         kept.parent.mkdir(parents=True, exist_ok=True)
@@ -224,7 +251,7 @@ def biomes(samples: int, size) -> Image.Image:
     return title(whole, "5 BIOMES", (0.5, 0.15), 0.19, tilt=2)
 
 
-THUMBS = {"a": heist, "b": escape, "d": pen, "e": biomes}
+THUMBS = {"a": heist, "b": escape, "c": legendary, "d": pen, "e": biomes}
 
 
 def main(names: str, samples: str = "0") -> None:

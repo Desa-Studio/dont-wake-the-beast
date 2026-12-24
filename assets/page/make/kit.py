@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -13,7 +14,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT), str(ROOT / "creatures")]
+# A creature another line still works on: PAGE_CREATURES is the generator that builds it, and PAGE_BEASTS says
+# where its meshes are, as `meadow_legendary=<folder with reduced.npz>`, several with a `;`.
+sys.path[:0] = [str(ROOT), os.environ.get("PAGE_CREATURES", str(ROOT / "creatures"))]
 from gen import asleep, blender, clips, fiche as fiches, reduce  # noqa: E402
 from mapgen.sheet import drawn  # noqa: E402
 from mapgen.stud import tile  # noqa: E402
@@ -40,8 +43,7 @@ def at(x=0.0, y=0.0, z=0.0, yaw=0.0, scale=1.0, pitch=0.0, roll=0.0) -> np.ndarr
 # --- the beasts -----------------------------------------------------------------------------------
 
 
-# Where a creature is read from while its line has not joined ours: `use` adds to it.
-FOLDERS: dict[str, Path] = {}
+FOLDERS = {n: Path(p) for n, _, p in (one.partition("=") for one in os.environ.get("PAGE_BEASTS", "").split(";")) if n}
 
 
 def folder(name: str) -> Path:
