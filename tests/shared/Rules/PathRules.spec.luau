@@ -11,6 +11,7 @@ local World = require(ReplicatedStorage.Shared.Config.World)
 local LandmarkRules = require(ReplicatedStorage.Shared.Rules.LandmarkRules)
 local PathRules = require(ReplicatedStorage.Shared.Rules.PathRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
+local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ZoneRules = require(ReplicatedStorage.Shared.Rules.ZoneRules)
 
@@ -225,7 +226,9 @@ describe("PathRules in the tutorial", function()
 		local faults = ""
 		for index = 1, World.PlotCount do
 			local plot = WorldLayout.plot(index)
-			local spots = { plot.spawn, plot.delivery.center, plot.plate.center, plot.treadmill }
+			local upgrades = assert(StandRules.spot(index, "Upgrades"), "expected a stand").center
+			local spots =
+				{ plot.spawn, plot.delivery.center, plot.plate.center, plot.treadmill, upgrades }
 			for _, from in spots do
 				for _, to in spots do
 					faults ..= faultOf(from, to, PathRules.fixed())
