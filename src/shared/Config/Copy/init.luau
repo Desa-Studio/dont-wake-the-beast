@@ -5,6 +5,7 @@ local Collection = require(script.Collection)
 local Goals = require(script.Goals)
 local Hud = require(script.Hud)
 local Panels = require(script.Panels)
+local Plots = require(script.Plots)
 local Refusals = require(script.Refusals)
 local Settings = require(script.Settings)
 local Sizes = require(script.Sizes)
@@ -14,6 +15,7 @@ return table.freeze({
 	Goals = Goals,
 	Hud = Hud,
 	Panels = Panels,
+	Plots = Plots,
 	Refusals = Refusals,
 	Settings = Settings,
 	Sizes = Sizes,

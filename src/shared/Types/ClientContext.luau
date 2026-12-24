@@ -288,6 +288,9 @@ export type PanelControlsController = ClientModule & {
 -- Draws the beasts and the coins of the pens near the camera.
 export type PenViewController = ClientModule & WorldViews.Detailed
 
+-- Draws over each pen the look of its owner's rebirths.
+export type PlotViewController = ClientModule & WorldViews.Plots
+
 -- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
 
@@ -355,6 +358,7 @@ export type ClientContext = {
 	read GoalControls: GoalControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
+	read PlotView: PlotViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
 	read CartView: CartViewController,
