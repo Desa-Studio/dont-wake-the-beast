@@ -14,6 +14,7 @@ local GoalTypes = require(script.Parent.Goal)
 local InputTypes = require(script.Parent.Input)
 local MapPiece = require(script.Parent.MapPiece)
 local MomentsTypes = require(script.Parent.Moments)
+local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
 local PosesTypes = require(script.Parent.Poses)
 local Progress = require(script.Parent.Progress)
@@ -272,6 +273,9 @@ export type SettingsControlsController = ClientModule & SettingsTypes.SettingsCo
 -- What the player is asked to do once the tutorial is over (spec 006): its functions are in Types/Goal.
 export type GoalControlsController = ClientModule & GoalTypes.GoalControlsApi
 
+-- What time of the night it is (spec 007, J1): its functions are in Types/Night.
+export type NightControlsController = ClientModule & NightTypes.NightControlsApi
+
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
 -- moment out by itself.
 export type MomentsController = ClientModule & MomentsTypes.MomentsApi
@@ -353,6 +357,7 @@ export type ClientContext = {
 	read CollectionControls: CollectionControlsController,
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
+	read NightControls: NightControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
 	read TreadmillView: TreadmillViewController,

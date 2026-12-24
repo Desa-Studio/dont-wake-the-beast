@@ -1,10 +1,10 @@
 --!strict
--- Announcement: the golden banner that tells the whole server a Legendary appeared in a biome
--- (decision D81). It drops in at the top center of the HUD, where the game speaks, under the Sleep bars
--- and the row of the cart; it stays
--- Config/Legendary.AnnounceSeconds, or until somebody gets the beast, and takes no input. It stands
--- aside for what goes first there (Hud/Speech). One that waited since
--- before the player joined is no news: it says nothing of it, as Audio/Cues.
+-- Announcement: the banner that tells the whole server what happens, one thing at a time: a Legendary
+-- that appeared in a biome (decision D81), in gold, and the night of every five minutes (spec 007, J1).
+-- It drops in at the top center of the HUD, where the game speaks, under the Sleep bars and the row of the
+-- cart, stays a few seconds and takes no input. It stands aside for what goes first there (Hud/Speech).
+-- The Legendary goes before the rest, which waits for its turn, and leaves when somebody gets the beast.
+-- What happened before the player joined is no news: it says nothing of it, as Audio/Cues.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -24,6 +24,8 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
 local LegendaryScene = require(script.Parent.LegendaryScene)
+local Moon = require(script.Parent.Moon)
+local NightNews = require(script.Parent.NightNews)
 local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
@@ -33,6 +35,7 @@ local NAME = "Announcement"
 local ICON = "Paw"
 local COLORS = Theme.Colors
 local GOLD = Theme.ButtonThemes.yellow
+local LOOKS = Theme.Night.News
 local TIMING = Theme.Motion
 local CENTER = Vector2.new(0.5, 0.5)
 
@@ -43,7 +46,7 @@ local OUTLINE = 3
 local HALO = { Gap = 5, Stroke = 4, Fade = 0.35 }
 table.freeze(HALO)
 -- The icon is a tilted sticker that sticks out at the left, over rays that turn.
-local STICKER = { Size = 92, Center = 48, Tilt = -10, Rays = 230, RaysFade = 0.35 }
+local STICKER = { Size = 92, Center = 48, Moon = 74, Tilt = -10, Rays = 230, RaysFade = 0.35 }
 table.freeze(STICKER)
 local TEXT = { Start = 104, Padding = 16, Size = 30, Stroke = 3 }
 table.freeze(TEXT)
@@ -60,14 +63,18 @@ type Banner = {
 	read scale: UIScale,
 	read text: Layers.Text,
 	read sweep: UIGradient,
+	-- Gives it the colours and the sticker of a piece of news.
+	read dress: (look: Theme.NewsLook) -> (),
 }
 
 -- What writes the banner, brings it in and takes it out.
 type Mover = {
-	read write: (text: string) -> (),
+	read write: (news: News) -> (),
 	read enter: () -> (),
 	read leave: () -> (),
 }
+
+type News = NightNews.News
 
 local Announcement = {}
 
@@ -80,24 +87,27 @@ local function textFor(view: BiomeTypes.LegendaryView): string?
 end
 
 -- The halo around `root`, pulsing for as long as `trove` lives.
-local function buildHalo(root: Frame, trove: Trove)
+local function buildHalo(root: Frame, trove: Trove): UIStroke
 	local halo = Layers.frame("Halo", root)
 	halo.AnchorPoint = CENTER
 	halo.Position = UDim2.fromScale(0.5, 0.5)
 	halo.Size = UDim2.new(1, 2 * HALO.Gap, 1, 2 * HALO.Gap)
 	Layers.corner(halo, HALO.Gap)
-	local stopPulse = Motion.pulse(Layers.stroke(halo, COLORS.Highlight, HALO.Stroke, HALO.Fade))
+	local stroke = Layers.stroke(halo, COLORS.Highlight, HALO.Stroke, HALO.Fade)
+	local stopPulse = Motion.pulse(stroke)
 	trove:Add(function()
 		stopPulse()
 	end)
+	return stroke
 end
 
 -- The golden face of the banner with the rays that turn behind its icon and the band of light
--- that crosses it. Returns the gradient that moves the band.
-local function buildFace(root: Frame, trove: Trove): UIGradient
+-- that crosses it. Returns the gradient that moves the band and what gives it other colors.
+local function buildFace(root: Frame, trove: Trove): (UIGradient, (colors: Theme.ButtonTheme) -> ())
 	local body = Layers.frame("Body", root)
-	Layers.stroke(body, GOLD.Outline, OUTLINE)
-	local face = Face.new(body, Theme.Sizes.HeaderFace, GOLD).group
+	local outline = Layers.stroke(body, GOLD.Outline, OUTLINE)
+	local parts = Face.new(body, Theme.Sizes.HeaderFace, GOLD)
+	local face = parts.group
 	face.Size = UDim2.fromScale(1, 1)
 	local rays = Instance.new("ImageLabel")
 	rays.Name = "Rays"
@@ -118,7 +128,32 @@ local function buildFace(root: Frame, trove: Trove): UIGradient
 	local gradient = band:FindFirstChildOfClass("UIGradient")
 	assert(gradient, "Announcement: the band of light has no gradient")
 	gradient.Offset = SWEEP_FROM
-	return gradient
+	return gradient,
+		function(colors: Theme.ButtonTheme)
+			outline.Color = colors.Outline
+			Face.recolor(parts, colors)
+		end
+end
+
+-- The two stickers of the banner in `root`, a paw and the moon, one of which shows. Returns what picks it.
+local function buildStickers(root: Frame, trove: Trove): (face: Moon.Face?) -> ()
+	local paw = Icon.new(root, { name = ICON, size = STICKER.Size })
+	Layers.own(trove, paw)
+	paw.instance.Rotation = STICKER.Tilt
+	paw.instance.ZIndex = Layers.Z.Sticker
+	local moon = Moon.new(root, trove)
+	for _, sticker in { paw.instance, moon.instance } do
+		sticker.AnchorPoint = CENTER
+		sticker.Position = UDim2.new(0, STICKER.Center, 0.5, 0)
+	end
+	moon.instance.Size = UDim2.fromOffset(STICKER.Moon, STICKER.Moon)
+	return function(face: Moon.Face?)
+		paw.instance.Visible = face == nil
+		moon.instance.Visible = face ~= nil
+		if face then
+			moon.setFace(face)
+		end
+	end
 end
 
 -- The banner, hidden and without a parent yet; `trove` owns all of it.
@@ -128,14 +163,9 @@ local function buildBanner(trove: Trove): Banner
 	local scale = Instance.new("UIScale")
 	scale.Name = "Scale"
 	scale.Parent = root
-	buildHalo(root, trove)
-	local sweep = buildFace(root, trove)
-	local icon = Icon.new(root, { name = ICON, size = STICKER.Size })
-	Layers.own(trove, icon)
-	icon.instance.AnchorPoint = CENTER
-	icon.instance.Position = UDim2.new(0, STICKER.Center, 0.5, 0)
-	icon.instance.Rotation = STICKER.Tilt
-	icon.instance.ZIndex = Layers.Z.Sticker
+	local halo = buildHalo(root, trove)
+	local sweep, recolor = buildFace(root, trove)
+	local stick = buildStickers(root, trove)
 	local text = Layers.text(root, {
 		name = "Text",
 		text = "",
@@ -148,7 +178,14 @@ local function buildBanner(trove: Trove): Banner
 	text.box.AnchorPoint = Vector2.new(0, 0.5)
 	text.box.Position = UDim2.new(0, TEXT.Start, 0.5, 0)
 	text.box.Size = UDim2.new(1, -TEXT.Start - TEXT.Padding, 1, -TEXT.Padding)
-	return table.freeze({ root = root, scale = scale, text = text, sweep = sweep })
+	local function dress(look: Theme.NewsLook)
+		halo.Color = look.Halo
+		recolor(look.Colors)
+		Layers.tint(text, look.Colors.Text)
+		stick(look.Face)
+	end
+	dress(LOOKS.Legendary)
+	return table.freeze({ root = root, scale = scale, text = text, sweep = sweep, dress = dress })
 end
 
 -- The functions that bring the banner in and take it out. Each way has tweens of its own: one that was
@@ -221,8 +258,51 @@ local function presence(ctx: ClientContext, trove: Trove): () -> boolean
 	end
 end
 
--- Has `enter` and `leave` follow the Legendary, the time and what covers the banner of `layer`, which
--- says what `write` gets.
+-- What the banner tells, one thing at a time.
+type Reel = {
+	-- Tells `news` now, over whatever it was telling.
+	read say: (news: News) -> (),
+	-- Tells `news` once what is before it is over.
+	read queue: (news: News) -> (),
+	-- Forgets what it tells if it is of `look`.
+	read drop: (look: Theme.NewsName) -> (),
+	-- Moves on with the time; returns whether there is something to tell.
+	read turn: () -> boolean,
+}
+
+local function reelOf(clock: () -> number, mover: Mover): Reel
+	local current: News?, overAt = nil, 0
+	local waiting: { News } = {}
+	local function say(news: News)
+		mover.leave()
+		mover.write(news)
+		current, overAt = news, clock() + news.seconds
+	end
+	return {
+		say = say,
+		queue = function(news: News)
+			table.insert(waiting, news)
+		end,
+		drop = function(look: Theme.NewsName)
+			if current and current.look == look then
+				current = nil
+			end
+		end,
+		turn = function(): boolean
+			if current and clock() >= overAt then
+				current = nil
+			end
+			local next = if current then nil else table.remove(waiting, 1)
+			if next then
+				say(next)
+			end
+			return current ~= nil
+		end,
+	}
+end
+
+-- Has `mover` tell the news, following the time and what covers the banner of `layer`. News of the
+-- Legendary goes at once over the rest, and the rest waits for its turn.
 local function follow(
 	ctx: ClientContext,
 	layer: Instance,
@@ -230,17 +310,14 @@ local function follow(
 	trove: Trove,
 	mover: Mover
 )
-	local clock = ctx.deps.clock or os.clock
-	-- When the news on the banner is over; nil while there is none.
-	local overAt: number? = nil
+	local reel = reelOf(ctx.deps.clock or os.clock, mover)
 	local isIn = presence(ctx, trove)
+	local isTelling = false
 	local voice: Speech.Voice
 	local function look()
-		if overAt and clock() >= overAt then
-			overAt = nil
-		end
+		isTelling = reel.turn()
 		-- The film tells it better, to whom it is shown.
-		local isUp = overAt ~= nil and not LegendaryScene.tells()
+		local isUp = isTelling and not LegendaryScene.tells()
 		voice.want(isUp or banner.Visible)
 		if isUp and voice.may() then
 			mover.enter()
@@ -251,13 +328,17 @@ local function follow(
 	trove:Connect(ctx.BiomeControls.LegendaryChanged, function(view: BiomeTypes.LegendaryView?)
 		local text = if view and isIn() then textFor(view) else nil
 		-- Somebody got it: nobody should run there for nothing.
-		overAt = nil
+		reel.drop("Legendary")
 		if text then
-			mover.leave()
-			mover.write(text)
-			overAt = clock() + Config.AnnounceSeconds
+			reel.say({ text = text, look = "Legendary", seconds = Config.AnnounceSeconds })
 		end
 		look()
+	end)
+	NightNews.follow(ctx, trove, function(news: News)
+		if isIn() then
+			reel.queue(news)
+			look()
+		end
 	end)
 	voice = Speech.join(layer, ctx, "Banner", trove, look)
 	-- It speaks until it is gone.
@@ -266,7 +347,7 @@ local function follow(
 	if frame then
 		trove:Connect(frame, function()
 			debug.profilebegin(NAME)
-			if overAt then
+			if isTelling then
 				look()
 			end
 			debug.profileend()
@@ -281,8 +362,9 @@ function Announcement.build(parent: Instance, ctx: ClientContext): ClientContext
 	local enter, leave = moverOf(banner, trove)
 	HudLayout.followSpeech(banner.root, parent, ctx, SIZE, trove)
 	follow(ctx, parent, banner.root, trove, {
-		write = function(text: string)
-			Layers.write(banner.text, text)
+		write = function(news: News)
+			banner.dress(LOOKS[news.look])
+			Layers.write(banner.text, news.text)
 		end,
 		enter = enter,
 		leave = leave,
