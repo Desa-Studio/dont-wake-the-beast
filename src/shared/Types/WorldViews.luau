@@ -54,7 +54,7 @@ export type Light = {
 }
 
 -- What may lay its light over that of the biome (spec 007), from the lowest.
-export type AmbienceLayer = "weather" | "giant" | "night"
+export type AmbienceLayer = "weather" | "giant" | "dusk" | "night"
 
 -- What AmbienceView shows its peers.
 export type Ambience = {
