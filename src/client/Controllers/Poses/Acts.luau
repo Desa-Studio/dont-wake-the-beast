@@ -36,6 +36,11 @@ export type Body = {
 	-- Where their hands hold what they carry, and where that is now from there.
 	hands: Pose.Hands,
 	sway: CFrame,
+	-- How they held it when this act began.
+	start: BearerRules.Grip,
+	-- The time that has gone by since the pose was last made.
+	owed: number,
+	isFar: boolean,
 }
 
 -- What is known of a player this frame.
@@ -129,7 +134,7 @@ local STEPS: { [Act]: (body: Body, news: News, pace: number, seconds: number) ->
 		BearerRules.catch(body.pose, momentOf(body))
 	end,
 	putDown = function(body: Body)
-		body.sway = BearerRules.putDown(body.pose, momentOf(body), body.hands)
+		body.sway = BearerRules.putDown(body.pose, momentOf(body), body.start)
 	end,
 	fright = function(body: Body)
 		BearerRules.fright(body.pose, momentOf(body))
@@ -141,6 +146,7 @@ table.freeze(STEPS)
 function Acts.turnTo(body: Body, act: Act)
 	body.act = act
 	body.seconds = 0
+	body.start = { hands = body.pose.hands or body.hands, sway = body.sway }
 	Rig.turnOver(body.rig)
 end
 
@@ -148,6 +154,7 @@ end
 function Acts.step(body: Body, news: News, seconds: number)
 	local pace = follow(body, news, seconds)
 	body.sway = CFrame.identity
+	body.pose.serial += 1
 	STEPS[body.act](body, news, pace, seconds)
 	if body.act == "train" then
 		Blur.show(body.blur, PoseRules.effort(news.speed))
