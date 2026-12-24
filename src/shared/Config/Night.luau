@@ -23,6 +23,9 @@ export type NightConfig = {
 	read GoldenFactor: number,
 	-- A Legendary comes with the dawn of a night, this many nights after the last one, in turns.
 	read LegendaryEvery: { number },
+	-- Where the stray of each biome sleeps, as shares of its strip's length from the plaza: at its end.
+	read StrayFrom: number,
+	read StrayTo: number,
 	-- For how long before a Legendary, or before a night, the clock says what is coming.
 	read AnnounceSeconds: number,
 	-- How long the banner tells each piece of news of a night.
@@ -44,9 +47,11 @@ local Night: NightConfig = table.freeze({
 	LongChance = 0.2,
 	GoldenFactor = 3,
 	LegendaryEvery = table.freeze({ 2, 3 }),
+	StrayFrom = 0.9,
+	StrayTo = 0.98,
 	AnnounceSeconds = 60,
 	NewsSeconds = 4,
-	TrialLeadSeconds = 25,
+	TrialLeadSeconds = 30,
 })
 
 return Night

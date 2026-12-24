@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local DevToolsConfig = require(ReplicatedStorage.Shared.Config.DevTools)
 local InputConfig = require(ReplicatedStorage.Shared.Config.Input)
+local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local HarnessModules = require(ReplicatedStorage.Tests.server.HarnessModules)
 local ServerHarness = require(ReplicatedStorage.Tests.server.ServerHarness)
@@ -118,5 +120,20 @@ describe("DevTools for the mutations", function()
 		expect(promptOf(DevToolsConfig.StarPromptText).KeyboardKeyCode).toBe(
 			DevToolsConfig.StarPromptKey
 		)
+	end)
+end)
+
+describe("DevTools.nextNight", function()
+	it("jumps to a little before the next night of each kind, in turns", function()
+		local player = ServerHarness.enter(h, USER_ID, SPAWN)
+		local kinds = {}
+		for index = 1, 5 do
+			local result = h.ctx.DevTools.nextNight(player)
+			assert(result.ok, "expected a night")
+			kinds[index] = result.value
+			local moment = NightRules.at(h.ctx.Night.now())
+			expect(moment.startsAt - h.ctx.Night.now() <= NightConfig.TrialLeadSeconds).toBe(true)
+		end
+		expect(kinds).toEqual({ "Normal", "Golden", "Long", "Legendary", "Normal" })
 	end)
 end)

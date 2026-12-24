@@ -137,6 +137,9 @@ export type DevToolsService = ServerModule & {
 	read spawnWonder: (player: Player) -> Result.Result<string>,
 	-- Calls a star now; fails with "none" when it cannot.
 	read callStar: (player: Player) -> Result.Result<boolean>,
+	-- Moves the clock of the night to a little before the next one of a kind, a normal one first and then
+	-- the others in turns, and returns which.
+	read nextNight: (player: Player) -> Result.Result<NightTypes.Trial>,
 	-- Changes what the next trial purchase does and returns the new mode (decision D93). Fails with
 	-- "disabled" where the server has no trial purchases.
 	read nextPurchase: (player: Player) -> Result.Result<string>,

@@ -1,0 +1,70 @@
+{
+  "bpm": 132,
+  "title": "DON'T WAKE THE BEAST!",
+  "trailer": [
+    { "id": "A1", "beats": 6, "text": "SHHH...", "tone": "gold", "say": "Meadow. Alguien diminuto cruza de puntillas ante la cabeza del Toro gigante, que respira dormido. Cámara a ras de suelo, casi quieta: solo se mueven él y la respiración.", "stage": "hoy" },
+    { "id": "A2", "beats": 5, "say": "De cerca: la Thundernap dormida, la burbuja del ronquido crece y mengua. Las manos del jugador entran por la izquierda.", "stage": "hoy" },
+    { "id": "A3", "beats": 5, "text": "PICK IT UP", "tone": "gold", "say": "Se llena el círculo de captura y la levanta. La burbuja tiembla.", "stage": "hoy" },
+    { "id": "A4", "beats": 8, "text": "CARRY IT HOME", "tone": "gold", "say": "La lleva en brazos bajo las costillas del mamut. Cámara delante, retrocediendo. Se ve la barra de sueño de verdad.", "stage": "hoy" },
+    { "id": "A5", "beats": 5, "text": "WATCH YOUR STEP", "tone": "red", "say": "Pisa un bache: la barra baja de golpe. Otro bache.", "stage": "hoy" },
+    { "id": "A6", "beats": 4, "say": "Silencio. Todo quieto. La bestia abre los ojos.", "stage": "hoy" },
+    { "id": "A7", "beats": 6, "text": "IT WOKE UP!", "tone": "red", "say": "Rabieta, temblor de cámara y se escapa corriendo hacia nosotros.", "stage": "mejora con A1" },
+    { "id": "A8", "beats": 5, "text": "FILL YOUR PEN", "tone": "gold", "say": "El corral lleno: bestias que pasean, monedas que saltan. Grúa hacia arriba.", "stage": "mejora con P1" },
+    { "id": "A9", "beats": 8, "text": "5 BIOMES", "tone": "gold", "say": "Swamp, Canyon, Frost y Volcano, dos golpes de música cada uno, siempre avanzando hacia dentro.", "stage": "mejora con W1 y las bestias nuevas" },
+    { "id": "A10", "beats": 5, "text": "BRING THEM ALL", "tone": "gold", "say": "La carreta con varias bestias dormidas cruza de lado a lado, con otro jugador al lado.", "stage": "hoy" },
+    { "id": "A11", "beats": 9, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Vuelta al Toro del primer plano, más cerca. Entra el título. Con el Gigante de G1, abre un ojo en el último golpe.", "stage": "el ojo, con G1" }
+  ],
+  "ideaB": [
+    { "id": "B1", "beats": 7, "text": "THIS ONE IS SMALL", "tone": "gold", "say": "Un jugador coge la Meadow Snoozer, que le llega a la rodilla." },
+    { "id": "B2", "beats": 7, "text": "THIS ONE IS NOT", "tone": "gold", "say": "La Snorehorn: ya le llega al hombro." },
+    { "id": "B3", "beats": 8, "text": "THIS ONE IS HUGE", "tone": "gold", "say": "La Thundernap: la levanta y se le doblan las piernas." },
+    { "id": "B4", "beats": 9, "say": "Tres viajes a la vez en pantalla partida, tres barras que bajan." },
+    { "id": "B5", "beats": 9, "text": "ONE WOKE UP!", "tone": "red", "say": "Despierta la grande." },
+    { "id": "B6", "beats": 12, "text": "AND THIS ONE...", "tone": "gold", "say": "La cámara sube y sube: era la nariz del Toro gigante." },
+    { "id": "B7", "beats": 14, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Título sobre el Toro." }
+  ],
+  "ideaC": [
+    { "id": "C1", "beats": 8, "text": "NIGHT IS COMING", "tone": "gold", "say": "El contador de la luna baja de 3 a 0 sobre la plaza." },
+    { "id": "C2", "beats": 9, "say": "La noche barre el mapa; las bestias dormidas brillan." },
+    { "id": "C3", "beats": 9, "text": "SHHH...", "tone": "gold", "say": "Todos de puntillas entre las bestias que brillan." },
+    { "id": "C4", "beats": 6, "say": "Amanece: el rayo de sol cruza el mapa y nacen bestias nuevas." },
+    { "id": "C5", "beats": 11, "text": "GO!", "tone": "red", "say": "Carrera de cuatro jugadores hacia la misma." },
+    { "id": "C6", "beats": 10, "text": "IT WOKE UP!", "tone": "red", "say": "A uno se le despierta; otro llega a casa." },
+    { "id": "C7", "beats": 13, "text": "DON'T WAKE THE BEAST!", "tone": "title", "say": "Título al caer la noche siguiente." }
+  ],
+  "clips": {
+    "clip1": {
+      "name": "1 % · ¿Llega a casa?",
+      "seconds": 15,
+      "shots": [
+        { "id": "K1", "seconds": 2, "text": "1 BEAST. 1 TRIP.", "tone": "gold", "say": "La levanta. La barra empieza a bajar." },
+        { "id": "K2", "seconds": 4, "text": "DON'T TRIP", "tone": "gold", "say": "Corre a casa; la barra baja sola." },
+        { "id": "K3", "seconds": 4, "text": "OH NO", "tone": "red", "say": "Dos baches seguidos: la barra se pone roja." },
+        { "id": "K4", "seconds": 2, "text": "ALMOST...", "tone": "red", "say": "La puerta del corral, a tres pasos." },
+        { "id": "K5", "seconds": 3, "text": "MADE IT!", "tone": "gold", "say": "Entra. La bestia sigue dormida." }
+      ]
+    },
+    "clip2": {
+      "name": "¿Cuánto crecen?",
+      "seconds": 14,
+      "shots": [
+        { "id": "K1", "seconds": 2, "text": "COMMON", "tone": "gold", "say": "El jugador al lado de la Meadow Snoozer. La cámara va de lado, sin cortar." },
+        { "id": "K2", "seconds": 2, "text": "UNCOMMON", "tone": "gold", "say": "Dandy Dozer." },
+        { "id": "K3", "seconds": 2, "text": "RARE", "tone": "gold", "say": "Snorehorn." },
+        { "id": "K4", "seconds": 2, "text": "EPIC", "tone": "gold", "say": "Thundernap: más alta que él." },
+        { "id": "K5", "seconds": 6, "text": "...AND THAT?", "tone": "red", "say": "Lo de atrás no era una montaña: la cámara sube por el Toro gigante." }
+      ]
+    },
+    "clip3": {
+      "name": "Andar o correr",
+      "seconds": 13,
+      "shots": [
+        { "id": "K1", "seconds": 3, "text": "WALK", "tone": "gold", "say": "Se acerca despacio: la bestia ni se entera." },
+        { "id": "K2", "seconds": 2, "text": "PICK IT UP", "tone": "gold", "say": "Se la lleva." },
+        { "id": "K3", "seconds": 2, "text": "NOW RUN", "tone": "red", "say": "El mismo plano, corriendo." },
+        { "id": "K4", "seconds": 3, "text": "IT HEARD YOU", "tone": "red", "say": "La bestia lo nota y no se deja coger." },
+        { "id": "K5", "seconds": 3, "text": "SHHH...", "tone": "gold", "say": "Vuelve a empezar, despacio: encadena con el primer plano." }
+      ]
+    }
+  }
+}

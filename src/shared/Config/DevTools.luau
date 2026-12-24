@@ -55,6 +55,11 @@ export type DevToolsConfig = {
 	read DeliverPromptText: string,
 	read DeliverPromptKey: Enum.KeyCode,
 	read DeliverPromptGamepadKey: Enum.KeyCode,
+	-- Moves the clock of the night to a little before the next one (spec 007, J1): the prompt says this and
+	-- which kind of night comes with the next use. Its key stays clear of Config/Input and of the other
+	-- prompts; no button of the gamepad is left.
+	read NightPromptText: string,
+	read NightPromptKey: Enum.KeyCode,
 	-- What the next trial purchase does (decision D93): the prompt says this and the mode. Its keys
 	-- stay clear of Config/Input and of the other prompts.
 	read PurchasesPromptText: string,
@@ -97,6 +102,8 @@ local DevTools: DevToolsConfig = table.freeze({
 	DeliverPromptText = "Deliver the next biome's four",
 	DeliverPromptKey = Enum.KeyCode.U,
 	DeliverPromptGamepadKey = Enum.KeyCode.ButtonL3,
+	NightPromptText = "Next night",
+	NightPromptKey = Enum.KeyCode.Y,
 	PurchasesPromptText = "Purchases",
 	PurchasesPromptKey = Enum.KeyCode.T,
 	PurchasesPromptGamepadKey = Enum.KeyCode.ButtonR2,

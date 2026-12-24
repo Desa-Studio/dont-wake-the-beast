@@ -168,6 +168,8 @@ export type NearBeast = {
 	read mutation: string?,
 	-- The size the server shows on it, or nil when it is a normal one.
 	read size: string?,
+	-- The biome it wandered into, for a stray (spec 007).
+	read stray: string?,
 	read position: Vector3,
 	read body: BasePart,
 	-- How far over the middle of its body its drawing reaches, at its size.
@@ -218,8 +220,7 @@ export type BeastViewController = ClientModule & {
 	read drawingOf: (model: Model) -> Model?,
 	-- The box of what shows of a drawing as it is now.
 	read boxOf: (drawing: Model) -> Box,
-	-- How many times its size the beast of `model` was drawn asleep when somebody took it: 1 but for a
-	-- colossus, and 1 from the second time it is asked.
+	-- How many times its size the beast of `model` was drawn asleep when somebody took it, told once.
 	read takeColossus: (model: Model) -> number,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
 	read catchable: () -> { [Model]: BasePart },

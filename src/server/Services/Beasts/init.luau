@@ -19,6 +19,7 @@ local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Loose = require(script.Loose)
 local Models = require(script.Models)
 local Population = require(script.Population)
+local Strays = require(script.Strays)
 
 type ServerContext = Context.ServerContext
 type Record = Beast.Record
@@ -128,6 +129,18 @@ function Beasts.init(context: ServerContext)
 		end,
 		drop = drop,
 	}, rng)
+	Strays.init(context, {
+		spawn = function(speciesId: string, point: WorldLayout.Point, biome: string): string
+			local position = Vector3.new(point.x, Models.groundHeight(), point.z)
+			local id = create(speciesId, position)
+			records[id].stray = biome
+			Models.show(records[id])
+			return id
+		end,
+		vanish = function(beastId: string)
+			Beasts.apply(beastId, "Vanished")
+		end,
+	})
 end
 
 -- Makes the folder of the beasts' models, where the server has a world, fills Meadow and starts
@@ -138,6 +151,7 @@ function Beasts.start()
 		Models.start(root, connections)
 	end
 	Population.start()
+	Strays.start(connections)
 	lastCheck = ctx.deps.clock()
 	local movement: Context.MovementService? = ctx.Movement
 	if movement then

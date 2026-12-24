@@ -2,7 +2,7 @@
 -- Models: the model of each beast in the world, tagged `Beast`, with its id, species, mutation and
 -- size (if it has them) and state as attributes for the client to draw. A carried one also has
 -- `Carrier`; a loose one, `LostBy` and `Awake`; a carried one, `Mood`, and `CartSlot` while it
--- rides in a cart.
+-- rides in a cart; one out of its biome, `Stray`, the biome it wandered into.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -86,6 +86,7 @@ function Models.show(record: Record)
 	model:SetAttribute("Carrier", record.carrier)
 	model:SetAttribute("LostBy", record.lostBy)
 	model:SetAttribute("Awake", record.awake)
+	model:SetAttribute("Stray", record.stray)
 	if record.state ~= "Carried" then
 		model:SetAttribute("Mood", nil)
 		model:SetAttribute("CartSlot", nil)

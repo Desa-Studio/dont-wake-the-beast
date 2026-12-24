@@ -44,6 +44,9 @@ local StateKeys: { string } = {
 	"biomes",
 	-- The Legendary alive, a Types/Biome.LegendaryView; cleared while there is none (decision D81).
 	"legendary",
+	-- The last step of the story of a Legendary, a Types/Biome.LegendaryStory; empty until somebody who
+	-- plays with the player catches one (spec 007).
+	"legendaryStory",
 	-- What the player bought with Robux and what is for sale, a Types/Shop.ShopView.
 	"shop",
 	-- The escape window, a Types/Shop.EscapeView; cleared while none is open (decision D89).

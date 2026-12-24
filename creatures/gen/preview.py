@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image
 
 from . import asleep, blender, clips, mesh, sheet
-from .fiche import EYES
+from .fiche import is_eyes
 from .pipeline import Build
 from .reduce import Reduced
 
@@ -387,7 +387,7 @@ def mutation_job(builds: dict[str, Build], reduced: dict[str, Reduced], frames: 
         # As the game draws it: a piece at level 0 does not glow there.
         lit = [bone.name for bone in build.fiche.bones if bone.glow and build.fiche.glow_level.get(bone.name, 1.0) > 0]
         glow += [f"{name}/{bone}" for bone in lit]
-        if any(bone != EYES for bone in lit) and f"{name}/{asleep.GLOW}" in lying:
+        if any(not is_eyes(bone) for bone in lit) and f"{name}/{asleep.GLOW}" in lying:
             glow.append(f"{name}/{asleep.GLOW}")
     pose, shots = standing | lying, []
     for how, shown in (("stand", standing), ("asleep", lying)):
