@@ -26,6 +26,7 @@ local FIRST_WORLD: SimState.World = table.freeze({
 	sizes = false,
 	collects = false,
 	rewards = false,
+	finds = false,
 	goals = false,
 })
 

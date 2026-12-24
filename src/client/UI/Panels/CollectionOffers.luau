@@ -11,6 +11,7 @@ local Format = require(ReplicatedStorage.Shared.Infra.Format)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
+local Collection = require(ReplicatedStorage.Shared.Types.Collection)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local CollectionFooter = require(script.Parent.CollectionFooter)
 
@@ -36,12 +37,43 @@ function CollectionOffers.speciesOf(tab: string): { Beast.Species }
 	return if tab == LEGENDARY then Legendary.Species else CollectionRules.speciesOf(tab)
 end
 
--- The tab the panel opens on: the first whose reward waits, or `last`, the one it closed on.
+-- Whether a species of `tab` has its own coins to collect.
+local function hasFind(due: Collection.Obtained, tab: string): boolean
+	for _, species in CollectionOffers.speciesOf(tab) do
+		if due[species.id] then
+			return true
+		end
+	end
+	return false
+end
+
+-- The tabs with something to collect: the reward of the biome or that of a species.
+function CollectionOffers.waitingTabs(ctx: ClientContext): { [string]: boolean }
+	local view, due = ctx.CollectionControls.view(), ctx.CollectionControls.due()
+	local waiting: { [string]: boolean } = {}
+	for _, tab in TABS do
+		if CollectionRules.claimState(view, tab) == "ready" or hasFind(due, tab) then
+			waiting[tab] = true
+		end
+	end
+	return waiting
+end
+
+-- The tab the panel opens on: the first biome whose reward waits, `last`, the one it closed on, if a
+-- species of it does, the first one with such a species, or `last`.
 function CollectionOffers.firstTab(ctx: ClientContext, last: string): string
 	local view = ctx.CollectionControls.view()
 	for _, biome in BIOMES do
 		if CollectionRules.claimState(view, biome) == "ready" then
 			return biome
+		end
+	end
+	local waiting = CollectionOffers.waitingTabs(ctx)
+	if not waiting[last] then
+		for _, tab in TABS do
+			if waiting[tab] then
+				return tab
+			end
 		end
 	end
 	return last

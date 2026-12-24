@@ -83,6 +83,7 @@ ProgressSim.SPRINT_4 = table.freeze({
 	sizes = false,
 	collects = false,
 	rewards = false,
+	finds = false,
 	goals = false,
 }) :: SimState.World
 -- The game of sprint 5, with the policy of D82: its three biomes and the carts, before sizes and rewards.
@@ -93,6 +94,7 @@ ProgressSim.SPRINT_5 = table.freeze({
 	sizes = false,
 	collects = false,
 	rewards = false,
+	finds = false,
 	goals = false,
 }) :: SimState.World
 -- The whole game: a player who also goes for its collection and collects its rewards and its goals.
@@ -103,6 +105,7 @@ ProgressSim.FULL = table.freeze({
 	sizes = true,
 	collects = true,
 	rewards = true,
+	finds = true,
 	goals = true,
 }) :: SimState.World
 

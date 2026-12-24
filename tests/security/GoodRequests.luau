@@ -87,6 +87,13 @@ local byAction: { [string]: Scene.Setup } = {
 		saved = { collection = CollectionSteps.meadow() },
 		arrange = with({ biome = "Meadow" }),
 	},
+	ClaimSpeciesReward = {
+		saved = {
+			collection = CollectionSteps.meadow(),
+			collectionDue = { meadow_epic = { Normal = true } },
+		},
+		arrange = with({ species = "meadow_epic" }),
+	},
 	SetSettings = { arrange = with({ music = false }) },
 	ClaimGoal = {
 		saved = { beasts = PenSteps.beasts(4, "meadow_common") },
