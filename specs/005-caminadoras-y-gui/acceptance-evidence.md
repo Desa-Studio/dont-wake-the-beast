@@ -21,7 +21,7 @@ de 0,3 ms, y en esa medida se dibujaban seis de las ocho. Las posturas de ocho c
 
 ## Arreglos de C6 (2026-12-24)
 
-Jugado en Studio en cinco turnos: sobre `e43bd88`, `e400db6`, `2098135` (solo la flecha grande), `6f0e5d7` y `a3c76f5`. Un jugador, PC. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones
+Jugado en Studio en seis turnos: sobre `e43bd88`, `e400db6`, `2098135` (solo la flecha grande), `6f0e5d7`, `a3c76f5` y `753a9900` (solo carretas). Un jugador, PC. Un guion de prueba, fuera de git, empuja la acción de mover de Roblox, aprieta las acciones
 del juego y gira la cámara; nunca escribe la posición. En los tramos del tutorial va hacia la flecha del suelo más cercana y, al acabarse, hacia la flecha grande. La compra se hizo con un clic del ratón
 simulado. Capturas en [jugado/arreglos/](jugado/arreglos/).
 
@@ -112,9 +112,8 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
 - **Carretas 1 y 2 en `Volcano`:** sembradas. En una partida normal esa etapa se compra entre el 7.º y el 8.º renacimiento.
 - **Carro 5 lleno en `Volcano`:** un viaje, perdido. Llevaba dos `Rare`, dos `Uncommon` y dos `Common`, gastó los cinco `Calm` en los primeros 72 s de vuelta y pisó 17 baches sin esquivar ninguno. En `docs/balance.md`, cargando
   también `Risky`, ese carro llega entero el 72 % de las veces. Un viaje no lo confirma ni lo desmiente.
-- **Una parada de 17 s, sin explicar:** en el primer viaje de este turno con el carro 3 a `Volcano`, el jugador quedó quieto en (-71, -55), ya en la plaza, desde 1 s después del último bache y hasta que la jaula se rompió. Soltarse justo entonces
-  apunta a la carreta. Mirado después, allí no hay ningún sólido fijo que frene la carreta salvo el suelo (si había una bestia suelta, no se vio); cerca se juntan el de la plaza y el de `Meadow` (`z = -60`). No se repitió en 8 pasadas en diagonal y 62 de frente con el carro vacío, 10 con bestias
-  de `Meadow`, 26 con cuatro de `Volcano`, ni en otro viaje entero. El guion no parece la causa: simulado sin física, no se para en ninguna de 231 rutas por esa zona.
+- **La parada de 17 s del carro 3:** en el primer viaje sobre `a3c76f5`, el jugador quedó quieto en (-71, -55) hasta que la jaula se rompió. C4 encontró la causa: el morro de la carreta se engancha en la junta del suelo,
+  en `z = -60`. Arreglado en `753a9900`; la comprobación, abajo.
 - **Los demás atascos con carro:** ninguno. Los avisos de 1 s fueron paradas del guion para usar `Calm`.
 - **Nada atraviesa al jugador ni tapa la cámara (C04):** con la cámara del juego girada hacia donde anda, cuatro veces por segundo en la vuelta, se mira si la caja de alguna pieza de la carreta o de la carga contiene la cabeza o el pecho,
   o queda entre la cabeza y la cámara. Las cajas abultan más que la pieza.
@@ -130,6 +129,21 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
   Las 152 del carro 5 son de la caja de su cuerpo; en un tramo corto repetido, la línea entraba unos 0,2 studs bajo el techo de esa caja. En las capturas, con las seis dormidas y con las seis despiertas, el jugador se ve por delante, pero ninguna es de un instante marcado.
   Las 3 del carro 3 tampoco se vieron.
 - **El decorado sí tapa:** al pasar junto a una farola de `Meadow`, en (-21, -142), queda entre la cámara y el jugador y lo esconde (31). La cámara no la esquiva porque los sólidos del mapa llevan `CanQuery = false`.
+- **Con el arreglo de C4 (`753a9900`),** todos cruzan las dos juntas del suelo, `z = -60` y `z = 0`, sin pararse:
+
+  | Carro y etapa | Ida y vuelta (antes) | Vuelta (antes) | Baches (antes) | Embestidas (antes) | Velocidad en las juntas | Resultado |
+  |---|---|---|---|---|---|---|
+  | 3 lleno, `Volcano` | 203 s (211 y 199) | 139 s (141 y 140) | 14 (17 y 14) | 0 (0 y 0) | 13 y 14 studs/s | 4 entregadas, de 7,1 a 26,6 |
+  | 5 lleno, `Volcano`, recto, `Calm` tarde | 219 s (220) | 149 s (138) | 14 (17) | 0 (0) | 12 y 15 | **rota unos 3 s después de llegar**, con las seis despiertas y sin `Calm` |
+  | 5 lleno, `Volcano`, esquivando | 253 s | 184 s | 9 | 1 | 43 y 43, ya sin carreta | **rota por el camino**, antes de la plaza |
+  | 1 lleno, `Meadow` | 22 s | 9 s | 5 | 0 | 40 y 35 | 2 entregadas, 64,8 · 70,1 |
+
+  El 3 cruzó por el mismo sitio de la parada, `x = -71,8`, y con la partida pasada antes por los niveles 1 y 2.
+- **Control del arreglo:** carro 3 con cuatro bestias, a unos 5 studs por segundo, cruzando `z = -60`. Quitando los patines en la copia de prueba, 3 paradas en 8 cruces, con el morro en `z = -60,0` a `-59,7`; con ellos, 0 en 20.
+  A paso normal, 13,6 a 16, no se paró ni con patines ni sin ellos (18 cruces cada uno), así que los viajes limpios, solos, no probarían el arreglo.
+- **Carro 5 lleno en `Volcano`, tres viajes perdidos de tres:** `Calm` pronto, `Calm` tarde y esquivando. Esquivar no compensó con este guion: 9 baches en vez de 14, pero 35 s más de vuelta. Un jugador puede rodearlos mejor. Es balance; no se tocó.
+- **Al girar en seco, la carreta pasa por encima del jugador:** en el viaje en zigzag, 205 de 697 miradas la marcaron atravesándolo. En los viajes rectos con el arreglo, 3 de 527 (carro 3), 0 de 563 (carro 5) y 2 de 21 (carro 1).
+  Las carretas no chocan con los personajes a propósito. No se vio en captura, ni se midió el mismo zigzag sin el arreglo.
 - **Romper:** carro 1, dos bestias de `Swamp` sin `Calm`. Despiertas las dos, la jaula aguantó 13 s más; saltan las piezas, salen `Your cart broke!` y `Go home to fix it`, y se pierden las dos (22).
 - **Arreglo gratis:** en casa, `Free fix in 20s`; la carreta vuelve enganchada, con la jaula llena y sin cobrar (23).
 - **Arreglo de pago:** carro 4, `Fix now (450,000)` con un clic: de 1.000.000 a 550.000 monedas, y vuelve al momento con la jaula a 375 de 375 (24).
@@ -137,7 +151,8 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
 
 ### Sin probar
 
-- El carro 5 en `Volcano` con carga más ligera, o esquivando baches.
+- El carro 5 en `Volcano` con carga más ligera, o esquivando como lo haría una persona.
+- El aspecto de la carreta con los patines: medido, sin captura.
 - El carro 4 a `Volcano` entero con la medida de la cámara: solo un tramo corto, lleno.
 - Uno, dos o tres viajes por carro y etapa: son muestras, no porcentajes.
 - Móvil, mando, teclas reales y más de un jugador.
@@ -145,5 +160,5 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
 
 ### Fallos encontrados
 
-Una parada de 17 s con el carro 3, vista una vez y sin causa conocida (arriba, en T021). En el primer turno, cuatro texturas de las caminadoras 2 y 3 dieron «No asset content representation found»: según C1, a C2 le salió la misma línea con las 22 texturas y todas se
+La parada de 17 s del carro 3 (arriba, en T021), arreglada por C4 en `753a9900`. En el primer turno, cuatro texturas de las caminadoras 2 y 3 dieron «No asset content representation found»: según C1, a C2 le salió la misma línea con las 22 texturas y todas se
 ven bien en sus capturas.
