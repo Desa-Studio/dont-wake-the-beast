@@ -27,6 +27,9 @@ CRYSTAL_END = 0.33
 # How many points are measured at once: their numbers stay near the processor, and a big creature of
 # many volumes does not fill the memory.
 AT_ONCE = 1 << 16
+# How many the field is measured at together: points near each other, which most volumes of a big
+# creature are far from as a whole.
+RUN = 4096
 
 
 @dataclass(frozen=True)
@@ -193,13 +196,16 @@ class _Shape:
         glows = {material.name for material in fiche.materials if material.glow}
         self._dull = [volume.material not in glows for volume in fiche.volumes]
         self._lifts = any(volume.lift > 0.0 for volume in fiche.volumes)
+        self._back = [np.linalg.inv(move).T for move in moves]
+        centres, self._scale, self._radius, self._slope = zip(*(_bound(*each) for each in zip(fiche.volumes, moves)))
+        self._centre = np.asarray(centres)
 
     def distance(self, index: int, points: np.ndarray) -> np.ndarray:
         """How far each point is from one volume."""
         if not self._still[index]:
             # The points go to where the volume was written, which is the same as moving the volume.
             homogeneous = np.concatenate([points, np.ones((len(points), 1))], axis=1)
-            points = (homogeneous @ np.linalg.inv(self.moves[index]).T)[:, :3]
+            points = (homogeneous @ self._back[index])[:, :3]
         return _distance(self.volumes[index], points)
 
     def _joined(self, before: np.ndarray | None, index: int, points: np.ndarray) -> np.ndarray:
@@ -211,10 +217,8 @@ class _Shape:
             return _melt(before, self.distance(index, points), volume.blend)
         # A capsule is no nearer than the ball that holds it, and one farther than its blend from
         # what is there already changes nothing. A move that scales it stretches that distance.
-        centre, radius = _reach(volume)
-        centre = (self.moves[index] @ np.append(centre, 1.0))[:3]
-        scale = float(np.linalg.norm(self.moves[index][:3, :3], ord=2))
-        apart = np.sqrt(((points - centre) ** 2).sum(axis=1)) / scale - radius
+        away = points - self._centre[index]
+        apart = np.sqrt((away * away).sum(axis=1)) / self._scale[index] - self._radius[index]
         near = np.flatnonzero(apart < before + volume.blend)
         if len(near):
             before = before.copy()
@@ -224,9 +228,13 @@ class _Shape:
     def field(self, points: np.ndarray) -> np.ndarray:
         """The field of the creature at some points."""
         total = skin = None
+        least = self._least(points)
         for index in self.solid:
-            total = self._joined(total, index, points)
-            if self._lifts and self._dull[index]:
+            blend = self.volumes[index].blend
+            # One as far from all the points as its blend, past what is there already, changes nothing.
+            if total is None or least[index] < total.max() + blend:
+                total = self._joined(total, index, points)
+            if self._lifts and self._dull[index] and (skin is None or least[index] < skin.max() + blend):
                 skin = self._joined(skin, index, points)
         if skin is not None:
             # A plate lifts the skin as it is without any plate: two that overlap do not pile up.
@@ -235,9 +243,14 @@ class _Shape:
                 if volume.lift > 0.0:
                     total = np.minimum(total, np.maximum(skin - volume.lift, self.distance(index, points)))
         for index, volume in enumerate(self.volumes):
-            if volume.cut:
+            if volume.cut and -least[index] > total.min():
                 total = np.maximum(total, -self.distance(index, points))
         return total
+
+    def _least(self, points: np.ndarray) -> list[float]:
+        """For each volume, the least it may measure at any point of the box of these."""
+        beyond = np.maximum(np.maximum(points.min(axis=0) - self._centre, self._centre - points.max(axis=0)), 0.0)
+        return (self._slope * (np.sqrt((beyond * beyond).sum(axis=1)) / self._scale - self._radius)).tolist()
 
     def lifts(self, index: int, points: np.ndarray) -> bool:
         """Whether a plate raises the skin at any of some points."""
@@ -266,6 +279,53 @@ class _Shape:
         return owner, paint
 
 
+def _bound(volume: Volume, move: np.ndarray) -> tuple[np.ndarray, float, float, float]:
+    """What says how far a volume is at the least: its centre, the scale of its move, a radius and a slope.
+
+    At a point that is `away` studs from the centre, over the scale, the volume measures no less than
+    slope * (away - radius).
+    """
+    a, radii = np.asarray(volume.a, dtype=np.float64), np.asarray(volume.radii, dtype=np.float64)
+    radius, slope = float(radii[0]), 1.0
+    if volume.b is not None:
+        b = np.asarray(volume.b, dtype=np.float64)
+        a, radius = (a + b) / 2.0, max(radius, volume.tip or 0.0) + float(np.linalg.norm(b - a)) / 2.0
+    elif volume.shape == "box":
+        radius = float(np.linalg.norm(radii))
+    else:
+        # The estimate of an ellipsoid may fall short of the distance: as k0 / k1 is at least its
+        # least half size, it is at least that times k0 - 1, and k0 is at least away / the greatest.
+        radius, slope = float(radii.max()), float(radii.min() / radii.max())
+    if volume.shape == "crystal":
+        slope = 0.0  # past its edges it measures less than the distance: it is never left out
+    centre = (move @ np.append(a, 1.0))[:3]
+    return centre, float(np.linalg.norm(move[:3, :3], ord=2)), radius, slope
+
+
+def _runs(points: np.ndarray) -> list[np.ndarray]:
+    """The indices of the points in runs of about RUN that are near each other: along a curve that
+    goes through a cube of cells before it goes on to the next one."""
+    if len(points) <= RUN:
+        return [np.arange(len(points))]
+    low = points.min(axis=0)
+    side = max(float((points.max(axis=0) - low).max()), 1e-9) / 127.0
+    cells = ((points - low) / side).astype(np.int64)
+    curve = np.zeros(len(points), dtype=np.int64)
+    for bit in range(7):
+        for axis in range(3):
+            curve |= ((cells[:, axis] >> bit) & 1) << (3 * bit + axis)
+    return np.array_split(np.argsort(curve, kind="stable"), math.ceil(len(points) / RUN))
+
+
+def _field(shape: _Shape, points: np.ndarray) -> np.ndarray:
+    """The field at any number of points, in their order."""
+    found = np.empty(len(points))
+    for run in _runs(points):
+        if len(run):
+            found[run] = shape.field(points[run])
+    return found
+
+
 def _parts(points: np.ndarray) -> list[np.ndarray]:
     """The points in runs of at most AT_ONCE: every volume is measured on one before the next."""
     return np.array_split(points, max(1, math.ceil(len(points) / AT_ONCE)))
@@ -279,8 +339,7 @@ def field(fiche: Fiche, points: np.ndarray, pose: dict[str, np.ndarray] | None =
     volumes as in `sculpt`.
     """
     points = np.asarray(points, dtype=np.float64)
-    shape = _Shape(fiche, _moves(fiche, pose))
-    return np.concatenate([shape.field(part) for part in _parts(points)])
+    return _field(_Shape(fiche, _moves(fiche, pose)), points)
 
 
 def idle_plates(fiche: Fiche) -> list[str]:
@@ -342,7 +401,7 @@ def sculpt(
     blank = Sculpt(np.zeros(shape, dtype=bool), None, None, origin, side, 0)
     points = centres(blank).reshape(-1, 3)
     measured = _Shape(fiche, moves)
-    full = np.concatenate([measured.field(part) for part in _parts(points)]) < 0
+    full = _field(measured, points) < 0
 
     occ = full.reshape(shape)
     kept = _largest(occ) if occ.any() and ground is None else occ
