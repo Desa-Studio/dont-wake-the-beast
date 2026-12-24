@@ -159,8 +159,8 @@ local function buildIcons(title: Layers.Text, trove: Packages.Trove): { [Tone]: 
 		local share = if width > 0 then title.front.TextBounds.X / width else 0
 		holder.Position = UDim2.new(0.5 - share / 2, -(PLACE.Icon / 2 + PLACE.Gap), 0.5, 0)
 	end
-	title.front:GetPropertyChangedSignal("TextBounds"):Connect(follow)
-	title.box:GetPropertyChangedSignal("AbsoluteSize"):Connect(follow)
+	trove:Connect(title.front:GetPropertyChangedSignal("TextBounds"), follow)
+	trove:Connect(title.box:GetPropertyChangedSignal("AbsoluteSize"), follow)
 	follow()
 	return icons
 end

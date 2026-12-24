@@ -112,7 +112,6 @@ local function escape(session: Session, beastId: string)
 	end
 	Ending.escaped(session, beastId, place)
 	beastEscaped:Fire(session, beastId)
-	Ending.explain(session)
 	endIfEmpty(session, "lost")
 end
 
@@ -129,6 +128,7 @@ local function checkSession(session: Session)
 		for _, beastId in awake do
 			escape(session, beastId)
 		end
+		Ending.explain(session)
 	end
 	-- This check may run before the one of Movement that puts back who jumped into the zone (D125).
 	local stays = Cage.spent(session)
@@ -211,7 +211,6 @@ local function dropAll(session: Session, cause: "broken" | "died" | "replaced" |
 		end
 	end
 	Escape.ended(session)
-	Ending.explain(session)
 	if dropped then
 		endIfEmpty(session, "lost")
 	end

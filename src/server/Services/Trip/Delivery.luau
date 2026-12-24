@@ -142,6 +142,17 @@ local function deliver(session: Session)
 	end
 end
 
+-- Takes in `beastId`, which waited for room in the arms of `session`, and tells of it: one that got home
+-- just in time did so before it waited.
+local function bringIn(session: Session, beastId: string)
+	local close = Ending.closest(session)
+	takeIn(session, beastId)
+	if close and close.beastId == beastId then
+		Ending.arrived(session, close)
+	end
+	finish(session, { beastId })
+end
+
 -- ResolveFullPen with index 0: sells the beast that waits, which counts as delivered.
 local function sellArriving(
 	session: Session,
@@ -153,8 +164,7 @@ local function sellArriving(
 	if not paid.ok then
 		return paid
 	end
-	takeIn(session, beastId)
-	finish(session, { beastId })
+	bringIn(session, beastId)
 	return Result.ok(price)
 end
 
@@ -178,8 +188,7 @@ local function swap(
 		Log.count(SCOPE, "admit_failed")
 		return sale
 	end
-	takeIn(session, beastId)
-	finish(session, { beastId })
+	bringIn(session, beastId)
 	return sale
 end
 

@@ -74,6 +74,14 @@ end)
 describe("The comfort of a loss", function()
 	it("makes up for a little of what losing one trip in four costs", function()
 		expectNear({ losesEvery = 4 }, { losesEvery = 4, comforts = true })
+		-- And does something: the player who gets it is never later, and once sooner.
+		local gained = 0
+		for seed = 1, 3 do
+			local without = rebirths(seed, 4, { losesEvery = 4 })
+			local with = rebirths(seed, 4, { losesEvery = 4, comforts = true })
+			gained += without[2] - with[2]
+		end
+		expect(gained).toBeGreaterThan(0)
 	end)
 
 	it("never makes losing better than not losing", function()

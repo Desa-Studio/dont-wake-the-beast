@@ -183,6 +183,21 @@ describe("Trip, just in time", function()
 		expect(h.ctx.Wallet.balanceOf(session)).toBe(30)
 	end)
 
+	it("pays it too when it had to wait for room in a full pen", function()
+		local player, session = carry()
+		local pen = h.ctx.Pen
+		while pen.countOf(session) < pen.capacityOf(session) do
+			pen.admit(session, { species = SPECIES })
+		end
+		leave(session, 2.4)
+		goHome(session)
+		expect(notices(player, "close")).toEqual({})
+		local sold =
+			ServerHarness.act(h, session, "ResolveFullPen", { index = 0, species = SPECIES })
+		expect(sold.ok).toBe(true)
+		expect(notices(player, "close")).toEqual({ { kind = "close", seconds = 2, coins = 30 } })
+	end)
+
 	it("says nothing of one with time to spare", function()
 		local player, session = carry()
 		leave(session, 7.5)

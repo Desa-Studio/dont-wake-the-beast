@@ -155,8 +155,9 @@ function Ending.calmed(helper: Session, target: Session)
 	end
 end
 
--- The trip of `session` is over.
+-- The trip of `session` is over: whoever lost what was left of it hears why.
 function Ending.ended(session: Session)
+	Ending.explain(session)
 	traces[session] = nil
 end
 
