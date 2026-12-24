@@ -132,7 +132,7 @@ end
 local function placeAt(share: number): Vector3
 	local way = math.clamp(share, 0, 1) ^ LOOK.Haste
 	local arc = Vector3.yAxis * LOOK.Arc * math.sin(math.pi * way)
-	return LOOK.From:Lerp(goal, way) + arc
+	return (goal + LOOK.From):Lerp(goal, way) + arc
 end
 
 local function draw(made: Star, share: number, camera: Vector3?)

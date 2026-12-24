@@ -77,6 +77,19 @@ function WonderSteps.lit(harness: ClientHarness.Harness, name: string): { BasePa
 	return found
 end
 
+-- The shapes that show at the feet of a mutated beast, or of who carries it.
+function WonderSteps.crowns(harness: ClientHarness.Harness): { BasePart }
+	local found = {}
+	for _, spot in effectsOf(harness):GetChildren() do
+		local isCrown = spot.Name == "MutantCrown" and spot:IsA("BasePart")
+		local piece = if isCrown then spot:FindFirstChildWhichIsA("HandleAdornment") else nil
+		if piece and piece.Visible then
+			table.insert(found, spot :: BasePart)
+		end
+	end
+	return found
+end
+
 -- How many `className` there are among the effects, on or off.
 function WonderSteps.made(harness: ClientHarness.Harness, className: string): number
 	local count = 0

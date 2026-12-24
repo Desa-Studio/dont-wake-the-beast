@@ -5,10 +5,8 @@
 -- asked Roblox for less motion, it neither flashes nor shakes.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
-local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local Pillars = require(script.Parent.Pillars)
 local Ribbons = require(script.Parent.Ribbons)
@@ -18,8 +16,7 @@ local Rings = require(script.Parent.Rings)
 type Stretch = { stack: Ribbons.Stack, from: Vector3, to: Vector3, width: number }
 
 local LOOK = WonderLooks.Omen
-local WHITE = Color3.new(1, 1, 1)
-local GRADE, BOLT, WAVE = "OmenGrade", "Bolt", "OmenWave"
+local BOLT, WAVE = "Bolt", "OmenWave"
 -- The stretches of each branch, how long each one is next to one of the trunk and how much thinner.
 local TWIGS, TWIG_LENGTH, TWIG_WIDTH = 2, 1.1, 0.45
 -- Of the time the bolt is seen: when it is down to half its width, its only dip, and when it is back.
@@ -29,13 +26,10 @@ local DIP_AT, DIP_END = 0.25, 0.4
 local WAVE_UP, WAVE_TURN, WAVE_LATE, WAVE_SHORT = 0.4, 60, 0.1, 0.72
 -- How small the ring that closes ends, and how wide its band is.
 local GATHER_END, GATHER_WIDTH = 2, 1.6
--- How long the light the bolt gives takes to come: as a Flash, for who a sudden one hurts.
-local RELIEF_RISES = EffectLooks.Flash.RiseSeconds
 
 local Omen = {}
 
 local parent: Instance? = nil
-local grade: ColorCorrectionEffect? = nil
 local detail: Creature.Detail = "High"
 local stretches: { Stretch } = {}
 local ground: Part? = nil
@@ -135,37 +129,15 @@ local function drawGround(at: number)
 	Rings.draw(dark, done - WAVE_LATE, LOOK.WaveStuds * WAVE_SHORT, LOOK.WaveWidth, -WAVE_TURN)
 end
 
--- How dark the picture is at `at`, from 0 to 1: the bolt gives some of it back for an instant.
+-- How dark the place is at `at`, from 0 to 1.
 local function darkness(at: number): number
 	local dark = math.min(at / LOOK.DarkAt, (LOOK.Seconds - at) / (LOOK.Seconds - LOOK.DawnAt), 1)
-	local lit = at - LOOK.StrikeAt
-	local relief = 0
-	if detail == "High" and lit >= 0 and lit < LOOK.BoltSeconds then
-		relief = LOOK.Relief * math.min(lit / RELIEF_RISES, 1 - lit / LOOK.BoltSeconds)
-	end
-	return math.clamp(dark, 0, 1) * (1 - relief)
+	return math.clamp(dark, 0, 1)
 end
 
-local function paint(share: number)
-	local effect = grade
-	if effect then
-		effect.Enabled = share > 0
-		effect.Brightness = LOOK.Dark * share
-		effect.Saturation = LOOK.Gray * share
-		effect.TintColor = WHITE:Lerp(LOOK.Tint, share)
-	end
-end
-
--- Says where the bolt goes in the world, and the light of the place it darkens; `trove` owns what is made.
-function Omen.mount(folder: Instance, lighting: Lighting?, trove: Packages.Trove)
+-- Says where the bolt goes in the world.
+function Omen.mount(folder: Instance)
 	parent = folder
-	if lighting then
-		local effect: ColorCorrectionEffect = trove:Add(Instance.new("ColorCorrectionEffect"))
-		effect.Name = GRADE
-		effect.Enabled = false
-		effect.Parent = lighting
-		grade = effect
-	end
 end
 
 -- Plays the omen of the Shadow `view`. One that comes while another plays starts it over.
@@ -184,9 +156,14 @@ function Omen.play(view: Wonder.WonderView)
 	Pillars.hold(view.id, LOOK.PillarAt)
 end
 
--- Moves the omen on by `seconds`. `night` is how much of a night it is, from 0 to 1, and `strike` is told
--- where the bolt falls, when it does.
-function Omen.step(seconds: number, camera: Vector3?, night: number, strike: (at: Vector3) -> ())
+-- Moves the omen on by `seconds`. `darken` is told how dark the place is, from 0 to 1, and `strike` where the
+-- bolt falls, when it does.
+function Omen.step(
+	seconds: number,
+	camera: Vector3?,
+	darken: (share: number) -> (),
+	strike: (at: Vector3) -> ()
+)
 	local at = since
 	if at == nil then
 		return
@@ -197,10 +174,10 @@ function Omen.step(seconds: number, camera: Vector3?, night: number, strike: (at
 		since = nil
 		hideBolt()
 		drawGround(math.huge)
-		paint(0)
+		darken(0)
 		return
 	end
-	paint(darkness(at) * (1 - (1 - LOOK.AtNight) * night))
+	darken(darkness(at))
 	drawBolt((at - LOOK.StrikeAt) / LOOK.BoltSeconds, camera)
 	drawGround(at)
 	if at >= LOOK.StrikeAt and not hasStruck then
