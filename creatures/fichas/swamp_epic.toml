@@ -1,6 +1,5 @@
 # Gloomgator: an alligator as long as two cars, black. Two rows of plates of bone stand on its
-# back, tall over the shoulders and lower down the tail; the ones of the back are what glows,
-# violet. Its fangs show with the mouth shut. A crawler, 4.5 tall x 13 long. It sleeps flat on its
+# back, tall over the shoulders and lower down the tail; they are what glows, violet. Its fangs show with the mouth shut. A crawler, 4.5 tall x 13 long. It sleeps flat on its
 # belly as an alligator in the sun: its legs out to the sides, its chin on the ground.
 id = "swamp_epic"
 name = "Gloomgator"
@@ -25,9 +24,6 @@ main = "#120F12"
 
 [materials.tooth]
 main = "#D9CFB6"
-
-[materials.plate]
-main = "#4B3D63"
 
 [materials.crest]
 main = "#9B4DFF"
@@ -85,6 +81,27 @@ joint = 0.38
 name = "Crest"
 parent = "Body"
 pivot = [0.0, 2.8, 0.0]
+glow = true
+glow_level = 0.7
+
+[[bone]]
+name = "CrestTail"
+parent = "Tail"
+pivot = [0.0, 2.4, 3.0]
+glow = true
+glow_level = 0.7
+
+[[bone]]
+name = "CrestTail2"
+parent = "Tail2"
+pivot = [0.0, 1.9, 4.5]
+glow = true
+glow_level = 0.7
+
+[[bone]]
+name = "CrestTail3"
+parent = "Tail3"
+pivot = [0.0, 1.3, 5.7]
 glow = true
 glow_level = 0.7
 
@@ -601,157 +618,157 @@ material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_0a"
-bone = "Body"
+name = "crest_5a"
+bone = "Crest"
 asleep = "Hips"
 shape = "capsule"
 a = [-0.55, 2.664, 1.61]
 b = [-0.7, 3.864, 2.212]
 radii = [0.23, 0.23, 0.23]
 tip = 0.07
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_0b"
-bone = "Body"
+name = "crest_5b"
+bone = "Crest"
 asleep = "Hips"
 shape = "capsule"
 a = [-0.55, 2.664, 1.89]
 b = [-0.7, 3.534, 2.242]
 radii = [0.21, 0.21, 0.21]
 tip = 0.1
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_1a"
-bone = "Tail"
+name = "crest_6a"
+bone = "CrestTail"
 asleep = "TailA"
 shape = "capsule"
 a = [-0.474, 2.396, 2.46]
 b = [-0.603, 3.446, 2.999]
 radii = [0.23, 0.23, 0.23]
 tip = 0.07
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_1b"
-bone = "Tail"
+name = "crest_6b"
+bone = "CrestTail"
 asleep = "TailA"
 shape = "capsule"
 a = [-0.474, 2.396, 2.74]
 b = [-0.603, 3.161, 3.029]
 radii = [0.21, 0.21, 0.21]
 tip = 0.1
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_2a"
-bone = "Tail"
+name = "crest_7a"
+bone = "CrestTail"
 asleep = "TailA"
 shape = "capsule"
 a = [-0.507, 2.011, 3.21]
 b = [-0.624, 2.931, 3.694]
 radii = [0.23, 0.23, 0.23]
 tip = 0.07
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_2b"
-bone = "Tail"
+name = "crest_7b"
+bone = "CrestTail"
 asleep = "TailA"
 shape = "capsule"
 a = [-0.507, 2.011, 3.49]
 b = [-0.624, 2.685, 3.724]
 radii = [0.21, 0.21, 0.21]
 tip = 0.1
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_3a"
-bone = "Tail2"
+name = "crest_8a"
+bone = "CrestTail2"
 asleep = "TailB"
 shape = "capsule"
 a = [-0.254, 1.827, 3.99]
 b = [-0.311, 2.627, 4.394]
 radii = [0.181, 0.181, 0.181]
 tip = 0.07
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_3b"
-bone = "Tail2"
+name = "crest_8b"
+bone = "CrestTail2"
 asleep = "TailB"
 shape = "capsule"
 a = [-0.254, 1.827, 4.21]
 b = [-0.311, 2.417, 4.424]
 radii = [0.165, 0.165, 0.165]
 tip = 0.1
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_4a"
-bone = "Tail2"
+name = "crest_9a"
+bone = "CrestTail2"
 asleep = "TailB"
 shape = "capsule"
 a = [-0.204, 1.511, 4.64]
 b = [-0.252, 2.211, 5.002]
 radii = [0.181, 0.181, 0.181]
 tip = 0.07
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
-name = "plate_4b"
-bone = "Tail2"
+name = "crest_9b"
+bone = "CrestTail2"
 asleep = "TailB"
 shape = "capsule"
 a = [-0.204, 1.511, 4.86]
 b = [-0.252, 2.031, 5.032]
 radii = [0.165, 0.165, 0.165]
 tip = 0.1
-material = "plate"
+material = "crest"
 mirror = true
 
 [[volume]]
 name = "fin_0"
-bone = "Tail3"
+bone = "CrestTail3"
 asleep = "TailC"
 shape = "capsule"
 a = [0.0, 1.29, 5.35]
 b = [0.0, 1.94, 5.55]
 radii = [0.22, 0.22, 0.22]
 tip = 0.07
-material = "plate"
+material = "crest"
 
 [[volume]]
 name = "fin_1"
-bone = "Tail3"
+bone = "CrestTail3"
 asleep = "TailC"
 shape = "capsule"
 a = [0.0, 1.03, 5.8]
 b = [0.0, 1.58, 6.0]
 radii = [0.22, 0.22, 0.22]
 tip = 0.07
-material = "plate"
+material = "crest"
 
 [[volume]]
 name = "fin_2"
-bone = "Tail3"
+bone = "CrestTail3"
 asleep = "TailC"
 shape = "capsule"
 a = [0.0, 0.83, 6.2]
 b = [0.0, 1.27, 6.4]
 radii = [0.22, 0.22, 0.22]
 tip = 0.07
-material = "plate"
+material = "crest"
 
 # Low scutes along the flanks and over the nape.
 

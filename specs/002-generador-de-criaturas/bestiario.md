@@ -13,9 +13,7 @@ Cómo leerlo:
   rareza (D15): la común es algo menor que un personaje y la Legendary llega a dos veces y media.
 - **Brilla:** un solo rasgo por bestia, que se ve también dormida. Despierta, además, los ojos
   (D14).
-- **Duerme:** en la postura del animal real en que se basa, que se nombra (D119, D126). Las
-  filas de Canyon y Legendary conservan su postura de antes (D30) hasta que cada una llegue a su
-  segunda puerta.
+- **Duerme:** en la postura del animal real en que se basa, que se nombra (D119, D126).
 - **Forma:** cuadrúpedo, bípedo, reptante o masa sin patas (D26). Las Legendary añaden alas,
   varias cabezas o tentáculos.
 - Los nombres en **negrita** ya existían en el juego (D22). Los de Canyon y los de las tres
