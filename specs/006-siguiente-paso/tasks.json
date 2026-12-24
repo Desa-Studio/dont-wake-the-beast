@@ -136,7 +136,7 @@
    "depends_on": [
     "R006-T004"
    ],
-   "status": "pending",
+   "status": "done",
    "profile": "standard",
    "approval": "not_required",
    "acceptance": [
