@@ -48,4 +48,6 @@ fuera no se ve, y no celebra tarde lo que no vio.
 
 ## Evidencia
 
-En curso.
+- **Pruebas:** 444 de 444 en la nube sobre `c45ed238` (la mascota, `tests/security`, la disposición en cuatro pantallas, `App` y la red).
+  Las seis de la revisión y de la elección guardada se vieron fallar antes.
+- **En Studio y el coste (T5):** pendiente.
