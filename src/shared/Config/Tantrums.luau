@@ -1,0 +1,188 @@
+--!strict
+-- Tantrums: how each species throws its tantrum when it gets away awake, and what one in somebody's arms, or
+-- one that heard somebody run, lets see before that (spec 007, A1). Only a drawing: nothing here changes a
+-- place, a time or a rule of the server. Angles in degrees, lengths in studs, times in seconds.
+
+-- Stamping its feet, short charges, belly flops, swings of the tail, blows from up on its hind legs,
+-- beating its wings, spinning like a top and roaring.
+export type Kind = "Stomp" | "Ram" | "Flop" | "Swipe" | "Pound" | "Flap" | "Spin" | "Roar"
+
+-- When it hits the ground, as a share of the tantrum, and how much dust that raises.
+export type Beat = { read At: number, read Dust: number }
+
+export type KindLook = { read Seconds: number, read Beats: { Beat } }
+
+export type UnrestLook = {
+	-- At or under these values of the bar it moves an ear, opens an eye and struggles.
+	read EarAt: number,
+	read EyeAt: number,
+	read StruggleAt: number,
+	-- How often it flicks an ear, for how long and how far.
+	read EarEvery: number,
+	read EarSeconds: number,
+	read EarTurn: number,
+	-- A body of one piece has no ear to move: it winces this much.
+	read Wince: number,
+	-- How often it growls, for how long, and how far that shakes it to each side and how fast.
+	read GrowlEvery: number,
+	read GrowlSeconds: number,
+	read GrowlTurn: number,
+	read GrowlsPerSecond: number,
+	-- How far it throws itself about while it struggles, and how fast.
+	read StruggleTurn: number,
+	read StruggleStuds: number,
+	read StrugglesPerSecond: number,
+	-- How long an eye takes to open, how much of it is open when it is half open, and its look, wide open.
+	read EyeSeconds: number,
+	read HalfOpen: number,
+	read EyeSize: Vector3,
+	read EyeColor: Color3,
+	-- How far the head, or a body of one piece, turns to who woke it, and how long that takes.
+	read HeadTurn: number,
+	read BodyTurn: number,
+	read TurnSeconds: number,
+}
+
+-- Where the eye that is up is on a creature that lies asleep, from its origin, and which way it looks.
+export type Eye = { read At: Vector3, read Out: Vector3, read Ahead: Vector3 }
+
+export type TantrumsConfig = {
+	read Kinds: { [Kind]: KindLook },
+	read Species: { [string]: Kind },
+	-- The one of a species that is not in the list.
+	read Default: Kind,
+	-- A Legendary lasts this long, and is this much bigger.
+	read LegendarySeconds: number,
+	read LegendaryPower: number,
+	-- How much of it who asked Roblox for less motion sees.
+	read LessMotion: number,
+	-- How many show at once: any other shakes.
+	read MaxShown: number,
+	-- The server has it run after a second: until it is done the drawing stays back, never farther than
+	-- this, and then it is on its body in so long.
+	read LeashStuds: number,
+	read CatchUpSeconds: number,
+	read Unrest: UnrestLook,
+	read Eyes: { [string]: Eye },
+}
+
+local function beats(list: { { number } }): { Beat }
+	local made: { Beat } = {}
+	for index, beat in list do
+		made[index] = table.freeze({ At = beat[1], Dust = beat[2] })
+	end
+	return table.freeze(made)
+end
+
+local function kind(seconds: number, list: { { number } }): KindLook
+	return table.freeze({ Seconds = seconds, Beats = beats(list) })
+end
+
+local KINDS: { [Kind]: KindLook } = {
+	Stomp = kind(1.5, { { 0.25, 0.6 }, { 0.5, 0.7 }, { 0.75, 0.8 }, { 1, 1 } }),
+	Ram = kind(1.4, { { 0.325, 0.8 }, { 0.825, 1 } }),
+	Flop = kind(1.4, { { 0.5, 1 }, { 1, 1.2 } }),
+	Swipe = kind(1.4, { { 0.2, 0.6 }, { 0.5, 0.8 }, { 0.8, 0.8 } }),
+	Pound = kind(1.6, { { 0.3, 0.4 }, { 0.5, 0.4 }, { 0.7, 0.4 }, { 0.95, 1.2 } }),
+	Flap = kind(1.6, { { 0.15, 0.9 }, { 0.5, 0.4 }, { 0.95, 1 } }),
+	Spin = kind(1.4, { { 0.25, 0.6 }, { 0.5, 0.8 }, { 0.75, 0.6 } }),
+	Roar = kind(1.6, { { 0.3, 1 }, { 0.5, 0.5 }, { 0.7, 0.5 } }),
+}
+table.freeze(KINDS)
+
+-- By its body and its idea, and never two alike in a biome.
+local SPECIES: { [string]: Kind } = {
+	meadow_common = "Spin",
+	meadow_uncommon = "Stomp",
+	meadow_rare = "Ram",
+	meadow_epic = "Roar",
+	meadow_legendary = "Flap",
+	swamp_common = "Flop",
+	swamp_uncommon = "Stomp",
+	swamp_rare = "Spin",
+	swamp_epic = "Swipe",
+	swamp_legendary = "Roar",
+	canyon_common = "Spin",
+	canyon_uncommon = "Swipe",
+	canyon_rare = "Pound",
+	canyon_epic = "Ram",
+	canyon_legendary = "Stomp",
+	frost_common = "Flop",
+	frost_uncommon = "Roar",
+	frost_rare = "Stomp",
+	frost_epic = "Flap",
+	frost_legendary = "Ram",
+	volcano_common = "Spin",
+	volcano_uncommon = "Stomp",
+	volcano_rare = "Ram",
+	volcano_epic = "Swipe",
+	volcano_legendary = "Pound",
+}
+table.freeze(SPECIES)
+
+local function eye(at: Vector3, out: Vector3, ahead: Vector3): Eye
+	return table.freeze({ At = at, Out = out, Ahead = ahead })
+end
+
+-- Worked out from the fiche of each creature, with its joints as they are in its sleep.
+local EYES: { [string]: Eye } = {
+	meadow_common = eye(
+		Vector3.new(0.993, 0.886, -0.48),
+		Vector3.new(-0.42, 0.83, 0.38),
+		Vector3.new(0.43, -0.19, 0.88)
+	),
+	meadow_uncommon = eye(
+		Vector3.new(1.001, 0.814, -0.939),
+		Vector3.new(-0.31, 0.31, 0.9),
+		Vector3.new(0.81, -0.41, 0.42)
+	),
+	meadow_rare = eye(
+		Vector3.new(0.61, 0.973, -2.116),
+		Vector3.new(0.98, 0.15, 0.11),
+		Vector3.new(0.08, 0.22, -0.97)
+	),
+	meadow_epic = eye(
+		Vector3.new(0.806, 1.47, -3.297),
+		Vector3.new(0.99, 0.07, 0.08),
+		Vector3.new(0.08, 0.07, -0.99)
+	),
+}
+table.freeze(EYES)
+
+local Tantrums: TantrumsConfig = table.freeze({
+	Kinds = KINDS,
+	Species = SPECIES,
+	Default = "Stomp" :: Kind,
+	LegendarySeconds = 2,
+	LegendaryPower = 1.3,
+	LessMotion = 0.5,
+	MaxShown = 3,
+	LeashStuds = 4,
+	CatchUpSeconds = 0.4,
+	Unrest = table.freeze({
+		EarAt = 50,
+		EyeAt = 25,
+		StruggleAt = 10,
+		EarEvery = 2.6,
+		EarSeconds = 0.45,
+		EarTurn = 38,
+		Wince = 5,
+		GrowlEvery = 2.2,
+		GrowlSeconds = 0.6,
+		GrowlTurn = 7,
+		GrowlsPerSecond = 13,
+		StruggleTurn = 15,
+		StruggleStuds = 0.22,
+		StrugglesPerSecond = 3.2,
+		EyeSeconds = 0.25,
+		HalfOpen = 0.5,
+		EyeSize = Vector3.new(0.34, 0.24, 0.08),
+		EyeColor = Color3.fromRGB(255, 214, 64),
+		HeadTurn = 50,
+		BodyTurn = 14,
+		TurnSeconds = 0.3,
+	}),
+	Eyes = EYES,
+})
+
+return Tantrums
