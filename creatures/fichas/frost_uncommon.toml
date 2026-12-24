@@ -29,7 +29,10 @@ main = "#211A1A"
 main = "#DDD3BE"
 
 [materials.glacier]
-main = "#A8C4D2"
+main = "#8FA8B4"
+
+[materials.under]
+main = "#A07C6A"
 
 [materials.tusk]
 main = "#3D9BFF"
@@ -201,10 +204,10 @@ name = "brow"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [-0.744, 4.034, -2.86]
-b = [-0.192, 3.794, -3.256]
-radii = [0.228, 0.228, 0.228]
-tip = 0.168
+a = [-0.864, 4.13, -2.824]
+b = [-0.144, 3.842, -3.328]
+radii = [0.276, 0.276, 0.276]
+tip = 0.204
 material = "fold"
 blend = 0.05
 mirror = true
@@ -212,10 +215,10 @@ mirror = true
 [[volume]]
 name = "orbit"
 bone = "Head"
-asleep = "Head"
+asleep = "Lid"
 shape = "ellipsoid"
-a = [-0.648, 3.71, -3.016]
-radii = [0.228, 0.168, 0.192]
+a = [-0.6, 3.722, -3.064]
+radii = [0.264, 0.18, 0.204]
 material = "dark"
 mirror = true
 
@@ -223,8 +226,8 @@ mirror = true
 name = "eye"
 bone = "Eyes"
 shape = "box"
-a = [-0.66, 3.698, -3.148]
-radii = [0.14, 0.085, 0.1]
+a = [-0.6, 3.686, -3.208]
+radii = [0.14, 0.08, 0.1]
 material = "eye"
 mirror = true
 
@@ -234,10 +237,10 @@ name = "whisker_a"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [-0.192, 2.99, -3.58]
-b = [-0.25, 2.342, -3.904]
-radii = [0.13, 0.13, 0.13]
-tip = 0.05
+a = [-0.144, 2.978, -3.58]
+b = [-0.173, 2.594, -3.76]
+radii = [0.12, 0.12, 0.12]
+tip = 0.075
 material = "bristle"
 mirror = true
 
@@ -246,10 +249,22 @@ name = "whisker_b"
 bone = "Head"
 asleep = "Head"
 shape = "capsule"
-a = [-0.696, 2.954, -3.436]
-b = [-0.905, 2.306, -3.736]
-radii = [0.13, 0.13, 0.13]
-tip = 0.05
+a = [-0.432, 2.906, -3.436]
+b = [-0.518, 2.522, -3.616]
+radii = [0.12, 0.12, 0.12]
+tip = 0.075
+material = "bristle"
+mirror = true
+
+[[volume]]
+name = "whisker_c"
+bone = "Head"
+asleep = "Head"
+shape = "capsule"
+a = [-0.72, 2.978, -3.292]
+b = [-0.864, 2.594, -3.472]
+radii = [0.12, 0.12, 0.12]
+tip = 0.075
 material = "bristle"
 mirror = true
 
@@ -291,6 +306,26 @@ tip = 0.05
 material = "tusk"
 blend = 0.05
 mirror = true
+
+[[volume]]
+name = "pale_belly"
+bone = "Body"
+asleep = "Belly"
+shape = "ellipsoid"
+a = [0.0, 0.2, 0.7]
+radii = [1.7, 0.72, 2.2]
+material = "under"
+paint = true
+
+[[volume]]
+name = "pale_chest"
+bone = "Body"
+asleep = "Chest"
+shape = "ellipsoid"
+a = [0.0, 0.75, -1.6]
+radii = [1.0, 1.25, 0.9]
+material = "under"
+paint = true
 
 # --- the hide: folds round the neck and the bosses of an old bull ------------------------------
 
@@ -754,15 +789,15 @@ rz = 5.0
 ty = 0.12
 
 [asleep.pose.Neck]
-rx = -20.0
+rx = -9.0
 ry = -6.0
-ty = -0.1
+ty = -0.05
 
 [asleep.pose.Head]
-rx = 40.0
-ry = -8.0
-rz = -4.0
-ty = -0.1
+rx = 16.0
+ry = -6.0
+rz = -2.0
+ty = -0.07
 
 [asleep.pose.ArmL]
 rz = -22.0
@@ -789,6 +824,18 @@ ty = 0.2
 [asleep.pose.FootR]
 ty = 0.12
 rz = 8.0
+
+[[asleep.joint]]
+name = "Lid"
+parent = "Head"
+pivot = [-0.6, 3.746, -3.064]
+mirror = true
+
+[asleep.pose.LidL]
+sy = 0.32
+
+[asleep.pose.LidR]
+sy = 0.32
 
 # Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
 

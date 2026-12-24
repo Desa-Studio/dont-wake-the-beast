@@ -233,7 +233,7 @@ mirror = true
 [[volume]]
 name = "orbit"
 bone = "Head"
-asleep = "Head"
+asleep = "Lid"
 shape = "ellipsoid"
 a = [-0.42, 2.45, -2.88]
 radii = [0.15, 0.13, 0.17]
@@ -634,6 +634,18 @@ ty = 0.1
 [asleep.pose.FlipperR]
 turns = [["z", 30.0], ["y", -20.0]]
 tx = -0.1
+
+[[asleep.joint]]
+name = "Lid"
+parent = "Head"
+pivot = [-0.42, 2.45, -2.88]
+mirror = true
+
+[asleep.pose.LidL]
+sy = 0.32
+
+[asleep.pose.LidR]
+sy = 0.32
 
 # Las tres mutaciones. La receta está en gen/recipes.py; aquí, dónde crece cada rasgo.
 

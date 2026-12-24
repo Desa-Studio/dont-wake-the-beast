@@ -254,7 +254,7 @@ mirror = true
 [[volume]]
 name = "orbit"
 bone = "Head"
-asleep = "Head"
+asleep = "Lid"
 shape = "ellipsoid"
 a = [-0.7, 7.28, -5.62]
 radii = [0.27, 0.17, 0.2]
@@ -1573,3 +1573,15 @@ ty = -0.05
 
 [asleep.pose.TailD]
 turns = [["x", 18.0], ["y", -34.0]]
+
+[[asleep.joint]]
+name = "Lid"
+parent = "Head"
+pivot = [-0.7, 7.28, -5.62]
+mirror = true
+
+[asleep.pose.LidL]
+sy = 0.32
+
+[asleep.pose.LidR]
+sy = 0.32
