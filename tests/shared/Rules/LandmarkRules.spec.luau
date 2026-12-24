@@ -281,7 +281,9 @@ end)
 -- All that `seed` lays on the ground of `biome`.
 local function laid(seed: number, biome: string): { WorldLayout.Zone }
 	local zones: { WorldLayout.Zone } = {}
-	for _, lay in { SpawnRules.rocks, SpawnRules.lanes, SpawnRules.mud, SpawnRules.potholes } do
+	local lays: { (seed: number, biome: string) -> { WorldLayout.Zone } } =
+		{ SpawnRules.rocks, SpawnRules.lanes, SpawnRules.mud, SpawnRules.potholes }
+	for _, lay in lays do
 		for _, zone in lay(seed, biome) do
 			table.insert(zones, zone)
 		end
