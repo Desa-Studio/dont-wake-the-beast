@@ -14,7 +14,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 6
+local CURRENT_VERSION = 7
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -119,6 +119,12 @@ local function toVersion6(saved: Saved)
 	})
 end
 
+-- Version 7 adds how many goals after the tutorial the player collected, none (spec 006). It is set only
+-- when it is missing and nothing of version 6 is touched, so running it twice changes nothing.
+local function toVersion7(saved: Saved)
+	addMissing(saved, { goalsDone = 0 })
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
@@ -128,6 +134,7 @@ local MIGRATIONS: Migrations = {
 	[3] = toVersion4,
 	[4] = toVersion5,
 	[5] = toVersion6,
+	[6] = toVersion7,
 }
 table.freeze(MIGRATIONS)
 
@@ -158,6 +165,7 @@ function ProfileRules.template(): Profile
 		collection = {},
 		collectionClaimed = {},
 		settings = ProfileChecks.defaultSettings(),
+		goalsDone = 0,
 	}
 end
 
@@ -213,8 +221,8 @@ end
 -- have, biomes nobody can have bought, a cartBroken that is not a boolean and shop fields that no
 -- purchase leaves (ProfileChecks.checkShop). A rule given such a profile could throw
 -- (EconomyRules.beastRate does for an unknown species, Wallet.change at a rebirth for coins that
--- are not whole), so none gets it. It says nothing of the collection, its rewards, the settings or
--- the size of a beast: `migrate` mends those first (ProfileChecks.mendFinish).
+-- are not whole), so none gets it. It says nothing of the collection, its rewards, the settings, the
+-- goals or the size of a beast: `migrate` mends those first (ProfileChecks.mendFinish).
 function ProfileRules.validate(profile: Profile): { string }
 	local problems = {}
 	ProfileChecks.checkUpgrades(profile.upgrades, problems)
@@ -230,7 +238,7 @@ end
 
 -- Brings `data`, a profile as it was saved, to CURRENT_VERSION in the same table and returns it, with
 -- the name of each thing that came broken and was mended: runs the migrations it is missing, mends
--- the fields of version 6 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
+-- the fields of versions 6 and 7 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
 -- nested ones included, and validates the result. Throws when the version is newer than this
 -- server's, has no migration or is not a version, when a migration throws, when a field holds
 -- another type than the template's and when the result does not pass `validate`; `data` is then

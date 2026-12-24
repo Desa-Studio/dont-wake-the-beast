@@ -2,11 +2,13 @@
 -- ValidateProgress: checks the treadmill, its looks, the rebirths and the saves before the server starts
 -- (conflict C4 of plan-s4.md). Validate.all calls `all`; a later check of the progress goes into
 -- `all` too.
+local Goals = require(script.Parent.Goals)
 local Persistence = require(script.Parent.Persistence)
 local Rebirth = require(script.Parent.Rebirth)
 local Treadmill = require(script.Parent.Treadmill)
 local TreadmillLooks = require(script.Parent.TreadmillLooks)
 local ValidateFinish = require(script.Parent.ValidateFinish)
+local ValidateGoals = require(script.Parent.ValidateGoals)
 local ValidateShop = require(script.Parent.ValidateShop)
 
 -- The steps of the shop's ladder, from the spec. Written here on purpose, not read from
@@ -197,7 +199,7 @@ function ValidateProgress.persistence(config: Persistence.PersistenceConfig): { 
 end
 
 -- Returns every problem of the game's own treadmill, its looks, the rebirths, the saves and what
--- ValidateShop and ValidateFinish check, or an empty list.
+-- ValidateShop, ValidateFinish and ValidateGoals check, or an empty list.
 function ValidateProgress.all(): { string }
 	local problems = ValidateProgress.treadmill(Treadmill)
 	append(problems, ValidateProgress.rebirth(Rebirth, Treadmill))
@@ -205,6 +207,7 @@ function ValidateProgress.all(): { string }
 	append(problems, ValidateProgress.persistence(Persistence))
 	append(problems, ValidateShop.all())
 	append(problems, ValidateFinish.all())
+	append(problems, ValidateGoals.all(Goals))
 	return problems
 end
 

@@ -1,7 +1,7 @@
 --!strict
 -- ProfileChecks: what each part of a saved profile must hold. Each check adds one line per problem
--- it finds; ProfileRules.validate runs them all. `mendFinish` repairs the fields of version 6, which
--- never keep a player out (decision D97).
+-- it finds; ProfileRules.validate runs them all. `mendFinish` repairs the fields of versions 6
+-- and 7, which never keep a player out (decision D97).
 local Rebirth = require(script.Parent.Parent.Config.Rebirth)
 local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local Upgrades = require(script.Parent.Parent.Config.Upgrades)
@@ -236,9 +236,10 @@ local function mendCollection(collection: { [any]: any }, mended: { string })
 	end
 end
 
--- Repairs in `draft`, a profile on its way to version 6, what came broken in the fields of that
--- version, and only the broken part: a setting goes back to its default, a broken note or reward is
--- taken out and a beast of an unknown size is a normal one (decision D97). Returns the name of each
+-- Repairs in `draft`, a profile on its way to the current version, what came broken in the fields of
+-- versions 6 and 7, and only the broken part: a setting goes back to its default, a broken note or reward
+-- is taken out, a beast of an unknown size is a normal one (decision D97) and a broken count of goals
+-- starts again. Returns the name of each
 -- thing it mended, empty when all was well. Never throws, whatever `draft` holds, and touches no
 -- other field.
 -- Reason: `draft` is whatever was saved.
@@ -253,6 +254,10 @@ function ProfileChecks.mendFinish(draft: { [string]: any }): { string }
 	end
 	mendCollection(draft.collection or {}, mended)
 	mendMarks(draft.collectionClaimed or {}, "collectionClaimed", mended)
+	if draft.goalsDone ~= nil and not isWholeUpTo(draft.goalsDone, math.huge) then
+		draft.goalsDone = 0
+		table.insert(mended, "goalsDone")
+	end
 	for index, beast in if type(draft.beasts) == "table" then draft.beasts else {} do
 		if type(beast) ~= "table" or beast.size == nil then
 			continue

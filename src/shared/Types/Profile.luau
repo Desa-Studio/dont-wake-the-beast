@@ -42,6 +42,8 @@ export type Profile = {
 	-- The biomes whose reward the player collected.
 	collectionClaimed: { [string]: boolean },
 	settings: Settings.Settings,
+	-- How many goals after the tutorial the player collected, a whole number of 0 or more (spec 006).
+	goalsDone: number,
 }
 
 return {}

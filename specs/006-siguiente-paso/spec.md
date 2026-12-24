@@ -33,12 +33,12 @@ Las dos salen cuando termina el tutorial y se esconden con una bestia encima.
 | 2 | `Reach 300 Speed` | 300 de `Speed` | la caminadora |
 | 3 | `Buy 3 upgrades` | 3 niveles de mejora | `Upgrades` |
 | 4 | `Reach 1,000 Speed` | 1.000 de `Speed` | la caminadora |
-| 5 | `Bring home an Epic beast` | una `Epic` o mejor en el índice | una `Epic` dormida |
-| 6 | `Get 8 beasts in your pen` | 8 bestias en el corral | la bestia dormida más cercana |
-| 7 | `Rebirth for a new treadmill` | 1 renacimiento | `Rebirth` |
+| 5 | `Bring home an Epic` | una `Epic` o mejor en el índice | una `Epic` dormida |
+| 6 | `Fill your pen: 8 beasts` | 8 bestias en el corral | la bestia dormida más cercana |
+| 7 | `Rebirth: new treadmill!` | 1 renacimiento | `Rebirth` |
 | 8 | `Unlock Swamp` | `Swamp` abierto | `Biomes` |
-| 9 | `Bring home a Swamp beast` | una especie de `Swamp` en el índice | una bestia de `Swamp` |
-| 10 | `Rebirth again for a cart` | 2 renacimientos | `Rebirth` |
+| 9 | `Haul a Swamp beast home` | una especie de `Swamp` en el índice | una bestia de `Swamp` |
+| 10 | `Rebirth again: a cart!` | 2 renacimientos | `Rebirth` |
 | 11 | `Upgrade your cart` | un nivel de `Cage` o `Suspension` | `Upgrades` |
 | 12 | `Unlock Canyon` | `Canyon` abierto | `Biomes` |
 

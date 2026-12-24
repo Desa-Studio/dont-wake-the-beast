@@ -35,6 +35,13 @@ function RebirthRules.canRebirth(profile: Profile): (boolean, Progress.RebirthRe
 	return true, nil
 end
 
+-- Returns how much of the next rebirth a player has, from 0 to 1: the worse of the two parts, their Speed
+-- and their coins, so that it never promises more than there is. Nil once every rebirth is done.
+function RebirthRules.progress(rebirths: number, speed: number, coins: number): number?
+	local step = RebirthRules.next(rebirths)
+	return if step then math.clamp(math.min(speed / step.Speed, coins / step.Coins), 0, 1) else nil
+end
+
 -- Returns a copy of `value` that shares no table with it. A profile is a tree, never a cycle.
 -- Reason: copies a profile as a plain tree, so a field the Profile type does not have yet is kept.
 local function copyDeep(value: { [any]: any }): { [any]: any }

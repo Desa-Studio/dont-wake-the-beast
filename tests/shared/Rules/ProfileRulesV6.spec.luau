@@ -11,7 +11,7 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local profileV5 = require(ReplicatedStorage.Tests.fixtures.ProfileV5)
-local profileV6 = require(ReplicatedStorage.Tests.fixtures.ProfileV6)
+local profileNow = require(ReplicatedStorage.Tests.fixtures.ProfileV7)
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -24,9 +24,9 @@ local DEFAULTS = { sound = true, music = true, effects = "Auto" }
 -- What the beasts of ProfileV5 leave in the collection.
 local FROM_V5 = { meadow_common = { Normal = true, Golden = true } }
 
--- The version 6 fixture with `value` in `field`.
+-- The fixture of the current version with `value` in `field`.
 local function broken(field: string, value: unknown): Saved
-	local saved = profileV6()
+	local saved = profileNow()
 	saved[field] = value
 	return saved
 end
@@ -38,12 +38,13 @@ local function expectMended(field: string, saved: Saved, mended: unknown)
 end
 
 describe("ProfileRules.migrate from version 5", function()
-	it("brings a version 5 profile to version 6", function()
+	it("brings a version 5 profile past version 6", function()
 		local expected = profileV5()
-		expected.version = 6
+		expected.version = 7
 		expected.collection = FROM_V5
 		expected.collectionClaimed = {}
 		expected.settings = DEFAULTS
+		expected.goalsDone = 0
 
 		local profile, mended = ProfileRules.migrate(profileV5())
 
@@ -88,10 +89,10 @@ end)
 
 describe("ProfileRules.migrate from version 5 with odd data", function()
 	it("changes nothing when it runs twice", function()
-		local once = profileV6()
+		local once = profileNow()
 		once.version = 5
 
-		expect((ProfileRules.migrate(once))).toEqual(profileV6())
+		expect((ProfileRules.migrate(once))).toEqual(profileNow())
 	end)
 
 	it("names a broken beast instead of failing on it while it fills the collection", function()
@@ -115,16 +116,16 @@ describe("ProfileRules.migrate from version 5 with odd data", function()
 	end)
 end)
 
-describe("ProfileRules.migrate from version 6", function()
-	it("returns a version 6 profile as it was saved, with nothing to mend", function()
-		local profile, mended = ProfileRules.migrate(profileV6())
+describe("ProfileRules.migrate from the current version", function()
+	it("returns a profile of this version as it was saved, with nothing to mend", function()
+		local profile, mended = ProfileRules.migrate(profileNow())
 
-		expect(profile).toEqual(profileV6())
+		expect(profile).toEqual(profileNow())
 		expect(mended).toEqual({})
 	end)
 
 	it("lets in a profile that noted a species the game no longer has", function()
-		local saved = profileV6()
+		local saved = profileNow()
 		saved.collection.meadow_dragon = { Normal = true, Rainbow = true }
 		local expected = table.clone(saved.collection)
 
@@ -256,18 +257,18 @@ describe("ProfileRules.migrate with a broken size", function()
 	it("takes a beast with an unknown size as a normal one", function()
 		-- Reason: the cases mix the types a broken save could hold.
 		for _, size in { "Huge", "large", 2, true, {} } :: { any } do
-			local saved = profileV6()
+			local saved = profileNow()
 			saved.beasts[2].size = size
 
 			local profile, mended = ProfileRules.migrate(saved)
 
-			expect(profile).toEqual(profileV6())
+			expect(profile).toEqual(profileNow())
 			expect(mended).toEqual({ "beasts[2].size" })
 		end
 	end)
 
 	it("keeps the sizes the game has", function()
-		local saved = profileV6()
+		local saved = profileNow()
 		saved.beasts[1].size = "Small"
 
 		local beasts = ProfileRules.migrate(saved).beasts
@@ -280,7 +281,7 @@ end)
 
 describe("ProfileRules.migrate when it mends", function()
 	it("names what it mended", function()
-		local saved = profileV6()
+		local saved = profileNow()
 		saved.settings = { sound = 1, music = true, effects = "Ultra" }
 		saved.collection.meadow_common = true
 		saved.collection.swamp_rare.Golden = 1
@@ -349,7 +350,7 @@ end)
 
 describe("RebirthRules.apply on a version 6 profile", function()
 	it("keeps the collection and the settings through a rebirth", function()
-		local saved = profileV6()
+		local saved = profileNow()
 		saved.rebirths = 0
 		saved.speed = Rebirth.Steps[1].Speed
 		saved.coins = Rebirth.Steps[1].Coins
@@ -357,9 +358,9 @@ describe("RebirthRules.apply on a version 6 profile", function()
 		local reborn = RebirthRules.apply(ProfileRules.migrate(saved), 1765501200)
 
 		expect(reborn.rebirths).toBe(1)
-		expect(reborn.collection).toEqual(profileV6().collection)
+		expect(reborn.collection).toEqual(profileNow().collection)
 		expect(reborn.collectionClaimed).toEqual({ Meadow = true })
 		expect(reborn.settings).toEqual({ sound = true, music = false, effects = "Low" })
-		expect(reborn.beasts).toEqual(profileV6().beasts)
+		expect(reborn.beasts).toEqual(profileNow().beasts)
 	end)
 end)

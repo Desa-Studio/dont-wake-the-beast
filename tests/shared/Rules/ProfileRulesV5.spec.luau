@@ -36,7 +36,7 @@ describe("ProfileRules.migrate from version 4", function()
 		local profile = ProfileRules.migrate(profileV4())
 
 		local expected = profileV4()
-		expected.version = 6
+		expected.version = 7
 		expected.speedStep = 0
 		expected.secondChances = 0
 		expected.tutorialStep = 6
@@ -44,6 +44,7 @@ describe("ProfileRules.migrate from version 4", function()
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
 		expected.collectionClaimed = {}
 		expected.settings = { sound = true, music = true, effects = "Auto" }
+		expected.goalsDone = 0
 		expect(profile).toEqual(expected)
 	end)
 

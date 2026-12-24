@@ -14,11 +14,11 @@ local it = JestGlobals.it
 
 describe("ProfileRules.template", function()
 	it(
-		"template is version 6 with nothing bought, nothing collected and the tutorial to do",
+		"template is version 7 with nothing bought, nothing collected and the tutorial to do",
 		function()
-			expect(ProfileRules.CURRENT_VERSION).toBe(6)
+			expect(ProfileRules.CURRENT_VERSION).toBe(7)
 			expect(ProfileRules.template()).toEqual({
-				version = 6,
+				version = 7,
 				createdAt = 0,
 				beasts = {},
 				coins = 0,
@@ -44,6 +44,7 @@ describe("ProfileRules.template", function()
 				collection = {},
 				collectionClaimed = {},
 				settings = { sound = true, music = true, effects = "Auto" },
+				goalsDone = 0,
 			})
 		end
 	)
@@ -67,7 +68,7 @@ describe("ProfileRules.migrate", function()
 		local profile = ProfileRules.migrate(saved)
 
 		expect(profile.createdAt).toBe(0)
-		expect(profile.version).toBe(6)
+		expect(profile.version).toBe(7)
 		expect(profile.beasts).toEqual(profileV4().beasts)
 	end)
 
@@ -165,6 +166,7 @@ describe("ProfileRules.migrate when it fails halfway", function()
 				old.pens = {}
 				error("unexpected data in the second beast")
 			end,
+			[6] = function() end,
 		}
 
 		expect(function()
@@ -184,13 +186,14 @@ describe("ProfileRules.migrate with a migration to run", function()
 				old.legacyCoins = nil
 				old.beasts = { old.beasts[2] }
 			end,
+			[6] = function() end,
 		}
 
 		local profile = ProfileRules.migrate(saved, migrations)
 
 		-- The same table, because it is the one the store saves; a field the step dropped is gone.
 		expect(profile).toBe(saved)
-		-- The fields of version 6 that the step did not set come from the template.
+		-- The fields of the later versions that the steps did not set come from the template.
 		local expected = ProfileRules.template()
 		expected.createdAt = 1765497600
 		expected.beasts = { { species = "meadow_common", mutation = "Golden" } }
