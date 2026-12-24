@@ -263,6 +263,28 @@ class Refuse(unittest.TestCase):
         self.assertEqual(len(load_text(with_extra(3)).bones), 9)
         self.assertEqual(self.refused(with_extra(4)).field, "bones")
 
+    def test_a_legendary_has_room_for_wings_heads_and_tentacles(self):
+        def with_extra(bones, glows=0):
+            extra = "".join(f'\n[[bone]]\nname = "Extra{i}"\nparent = "Body"\npivot = [0.0, 1.0, 0.0]\n' for i in range(bones))
+            extra += "".join(
+                f'\n[[bone]]\nname = "Glow{i}"\nparent = "Body"\npivot = [0.0, 1.0, 0.0]\nglow = true\n' for i in range(glows)
+            )
+            text = swap(VALID, 'id = "test_beast"', 'id = "test_legendary"')
+            return text.replace("[[volume]]", extra + "\n[[volume]]", 1)
+
+        self.assertEqual(len(load_text(with_extra(8, 6)).bones), 20)
+        for text in (with_extra(9), with_extra(0, 7)):
+            self.assertEqual(self.refused(text).field, "bones")
+
+    def test_each_head_has_eyes_of_its_own(self):
+        # Several heads turn apart, and so do the eyes on each: asleep all of them are shut.
+        sided = EYES.replace('name = "Eyes"', 'name = "Eyes"\nmirror = true')
+        volumes = {volume.name: volume for volume in load_text(ASLEEP + sided + EYE).volumes}
+        self.assertEqual((volumes["eyeL"].bone, volumes["eyeR"].bone), ("EyesL", "EyesR"))
+        self.assertEqual((volumes["eyeL"].asleep, volumes["eyeR"].asleep), (None, None))
+        self.assertTrue(all(fiche.is_eyes(name) for name in ("Eyes", "EyesL", "EyesR")))
+        self.assertFalse(fiche.is_eyes("Eyesore"))
+
     def test_a_glow_piece_can_be_dimmed_for_the_game(self):
         self.assertEqual(load_text(glowing("glow_level = 0.5")).glow_level, {"Spark": 0.5})
         self.assertEqual(load_text(glowing()).glow_level, {})
