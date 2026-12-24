@@ -260,8 +260,10 @@ function ValidateWorld.legendary(config: Legendary.LegendaryConfig): { string }
 	if not isShare(raw.From, raw.To) then
 		table.insert(problems, "legendary: needs 0 <= From < To <= 1")
 	end
-	if not isPositive(raw.AnnounceSeconds) then
-		table.insert(problems, "legendary: AnnounceSeconds is missing or not a positive number")
+	for _, field in { "AnnounceSeconds", "StorySeconds", "LooseSeconds" } do
+		if not isPositive(raw[field]) then
+			table.insert(problems, `legendary: {field} is missing or not a positive number`)
+		end
 	end
 	local taken: { [string]: string } = {}
 	for _, species in if type(raw.Species) == "table" then raw.Species else {} do

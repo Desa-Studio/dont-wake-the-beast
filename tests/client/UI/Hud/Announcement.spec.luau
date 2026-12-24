@@ -200,6 +200,41 @@ describe("Announcement of what is no news", function()
 	end)
 end)
 
+describe("Announcement of the story of the Legendary", function()
+	local function story(step: string, biome: string?)
+		local told = { number = 1, stage = step, species = "volcano_legendary", who = "Alex" }
+		-- Reason: the biome is only there when it got away in one.
+		local values = told :: any
+		values.biome = biome
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = { legendaryStory = values }, cleared = {} })
+	end
+
+	it("tells who caught it, where it got away and who got it home", function()
+		local root = build()
+		join()
+		tell(DAWNMANE)
+		tell(nil)
+		story("caught")
+		expect(shown(root)).toBe("Alex caught the Eruption King!")
+		story("escaped", "Volcano")
+		expect(shown(root)).toBe("It got away in Volcano! Catch it!")
+		story("escaped")
+		expect(shown(root)).toBe("It got away by the plaza! Catch it!")
+		story("home")
+		expect(shown(root)).toBe("Alex got it home!")
+	end)
+
+	it("keeps the news of who caught it when the state clears the Legendary after it", function()
+		local root = build()
+		join()
+		tell(DAWNMANE)
+		story("caught")
+		tell(nil)
+		expect(shown(root)).toBe("Alex caught the Eruption King!")
+	end)
+end)
+
 describe("Announcement of the night", function()
 	it("tells that beasts won't wake up, and at dawn that there are new ones", function()
 		local root = build()
