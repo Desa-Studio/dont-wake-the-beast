@@ -13,8 +13,9 @@ El jugador nuevo tiene que saber siempre qué hacer ahora y cuánto le falta par
 **Línea de objetivo.** Un solo objetivo a la vez, arriba al centro, donde el tutorial daba sus instrucciones.
 
 - Dice qué hacer, con icono, barra y cuánto lleva. Al tocarla, la flecha y las flechas del suelo llevan al sitio.
+- Si el sitio es un puesto y el jugador ya está al lado, o lleva la carreta enganchada, tocarla abre la ventana.
 - Cumplido, se vuelve un botón verde con su premio. Al tocarlo se cobra y sale el siguiente.
-- Son doce, en orden, desde el final del tutorial hasta abrir `Canyon`. Lo que el jugador ya tiene cuenta.
+- Son trece, en orden, desde el final del tutorial hasta abrir `Canyon`. Lo que el jugador ya tiene cuenta.
 - Premio: lo que hace el corral en 30 s, con 50 monedas como mínimo.
 - Cuando el jugador puede renacer, y no tiene un premio por cobrar, la línea lo dice y lleva al puesto.
 
@@ -25,7 +26,7 @@ El jugador nuevo tiene que saber siempre qué hacer ahora y cuánto le falta par
 
 Las dos salen cuando termina el tutorial y se esconden con una bestia encima.
 
-## Los doce objetivos
+## Los trece objetivos
 
 | N.º | Texto | Se cumple con | Lleva a |
 |---|---|---|---|
@@ -34,16 +35,17 @@ Las dos salen cuando termina el tutorial y se esconden con una bestia encima.
 | 3 | `Buy 3 upgrades` | 3 niveles de mejora | `Upgrades` |
 | 4 | `Reach 1,000 Speed` | 1.000 de `Speed` | la caminadora |
 | 5 | `Bring home an Epic` | una `Epic` o mejor en el índice | una `Epic` dormida |
-| 6 | `Fill your pen: 8 beasts` | 8 bestias en el corral | la bestia dormida más cercana |
+| 6 | `Bring home 8 beasts` | 8 bestias en el corral | la bestia dormida más cercana |
 | 7 | `Rebirth: new treadmill!` | 1 renacimiento | `Rebirth` |
 | 8 | `Unlock Swamp` | `Swamp` abierto | `Biomes` |
-| 9 | `Haul a Swamp beast home` | una especie de `Swamp` en el índice | una bestia de `Swamp` |
-| 10 | `Rebirth again: a cart!` | 2 renacimientos | `Rebirth` |
-| 11 | `Upgrade your cart` | un nivel de `Cage` o `Suspension` | `Upgrades` |
-| 12 | `Unlock Canyon` | `Canyon` abierto | `Biomes` |
+| 9 | `Reach 800 Speed` | 800 de `Speed` | la caminadora |
+| 10 | `Haul a Swamp beast home` | una especie de `Swamp` en el índice | una bestia de `Swamp` |
+| 11 | `Rebirth again: a cart!` | 2 renacimientos | `Rebirth` |
+| 12 | `Upgrade your cart` | un nivel de `Cage` o `Suspension` | `Upgrades` |
+| 13 | `Unlock Canyon` | `Canyon` abierto | `Biomes` |
 
-Un renacimiento quita `Speed` y mejoras. Los objetivos 1 a 6 cuentan como cumplidos desde el primero, y el 11, desde el tercero: nadie
-repite lo que ya pasó.
+Un renacimiento quita `Speed` y mejoras. Los objetivos 1 a 6 cuentan como cumplidos desde el primero, el 9, desde el segundo, y
+el 12, desde el tercero: nadie repite lo que ya pasó.
 
 ## Límites
 

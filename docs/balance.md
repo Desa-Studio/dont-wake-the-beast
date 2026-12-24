@@ -886,22 +886,24 @@ en casa; «dormidas», los viajes que además llegan con todas dormidas; la últ
 
 ## Los objetivos tras el tutorial (spec 006)
 
-`src/shared/Config/Goals.luau`. Doce, en orden; cada uno paga lo que hace el corral en 30 s, con 50 monedas como mínimo.
+`src/shared/Config/Goals.luau`. Trece, en orden; cada uno paga lo que hace el corral en 30 s, con 50 monedas como mínimo.
 
 - **El orden sigue lo que el jugador puede hacer.** La `Epic` de `Meadow` es `heavy` hasta unos 657 de `Speed`, así que va después de los
   1.000: pedirla antes manda al jugador a perderla (`Goals.spec` lo comprueba con `MovementRules.indicator`).
+- **Tras el primer renacimiento la `Speed` vuelve a 0,** y `swamp_common` es `heavy` por debajo de unos 600 a 700 según dónde duerma. Por eso
+  hay un objetivo de 800 antes de pedir una bestia de `Swamp` (también en `Goals.spec`).
 - **Los corrales que pide caben sin mejoras:** 4 y 8 bestias, con 10 huecos de partida.
 - **Casi no mueve el ritmo.** Simulado con 30 s de caminadora por viaje, sin objetivos y con ellos, en segundos:
 
 | Semilla, parcela | 1.er renacimiento | 2.º renacimiento |
 |---|---|---|
 | 1, 1 | 959 → 922 | 2.548 → 2.509 |
-| 1, 4 | 892 → 858 | 2.479 → 2.397 |
+| 1, 4 | 892 → 858 | 2.479 → 2.349 |
 | 2, 1 | 930 → 892 | 2.518 → 2.482 |
 | 2, 4 | 898 → 862 | 2.484 → 2.404 |
 | 3, 1 | 929 → 889 | 2.518 → 2.481 |
-| 3, 4 | 901 → 863 | 2.443 → 2.496 |
+| 3, 4 | 901 → 863 | 2.443 → 2.406 |
 
   Las dos ventanas se cumplen (720–1.080 y 2.100–2.700), y `Rebirths.spec` no deja que un renacimiento se adelante más de un 10 %.
 - **Cuándo caen** (semilla 1, parcela 4): los tres primeros hacia los 250 s, 1.000 de `Speed` a los 511, la `Epic` y las 8 bestias a los
-  583, renacer a los 858, `Swamp` a los 1.269 y el segundo renacimiento a los 2.397. El jugador simulado va directo; uno de verdad tarda más.
+  583, renacer a los 858, `Swamp` a los 1.269 y el segundo renacimiento a los 2.349. El jugador simulado va directo; uno de verdad tarda más.

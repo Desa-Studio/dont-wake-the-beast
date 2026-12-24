@@ -27,7 +27,7 @@ export type TutorialApi<S> = {
 	read StepDone: Signal<S, number>,
 }
 
--- Which beasts will do for who is led to one: of `biome`, or of any open one, and Epic or better.
+-- Which beasts will do for who is led to one: of `biome`, or of any open one, and only an Epic.
 export type Wanted = { read biome: string?, read isEpic: boolean? }
 
 -- What a client's tutorial controller reads; ClientContext wraps it.

@@ -19,3 +19,7 @@
 | D08 | Premio: 30 s de corral, con 50 monedas como mínimo. | Sirve para decidir, no para enriquecerse: adelanta el primer renacimiento unos 35 s de 15 min (`docs/balance.md`) |
 | D09 | El módulo que cobra vive en `CrossCutting`, junto al tutorial, aunque paga monedas. | Necesita saber cuándo acaba el tutorial, y ningún servicio puede leerlo. Paga por `Wallet.change`, como todos |
 | D10 | La guía hacia algo de casa dura 60 s y se apaga al abrir una ventana, al entrenar o al cargar una bestia. Desde la caminadora, la línea pide bajarse antes. | Volver de un bioma lleva más de 30 s, y nadie sigue una flecha sin poder andar |
+| D11 | Tras abrir `Swamp`, un objetivo de 800 de `Speed` antes de pedir una bestia de allí. Son trece. | El renacimiento deja la `Speed` a 0, y `swamp_common` es `heavy` por debajo de unos 600 a 700: es el mismo error que evita D04. Salió en la revisión |
+| D12 | La línea abre la ventana del puesto a quien ya está a menos de 8 studs o lleva la carreta enganchada. | A esa distancia no se pinta ninguna flecha, y con la carreta fuera el círculo no abre (D13 de la 005): el toque no hacía nada |
+| D13 | Una `Legendary` cuenta para el objetivo de la `Epic`, pero la guía no lleva a ella. | Con 1.000 de `Speed` se despierta por el camino |
+| D14 | El botón `Claim` sale con la `Speed` que el servidor ya acreditó, y la barra sigue con la del momento. | El servidor acredita una vez por segundo: antes de eso rechazaba el cobro |

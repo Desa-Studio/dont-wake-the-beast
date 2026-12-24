@@ -106,7 +106,7 @@ describe("GoalLine out of the way", function()
 	end)
 
 	it("leaves for good after the last goal", function()
-		push({ goals = 12, rebirths = 4 })
+		push({ goals = 13, rebirths = 4 })
 		expect(root.Visible).toBe(false)
 	end)
 end)

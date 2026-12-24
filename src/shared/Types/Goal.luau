@@ -58,8 +58,6 @@ export type GoalView = {
 
 -- What a client's goals controller offers; ClientContext wraps it.
 export type GoalControlsApi = {
-	-- Whether the tutorial is over: from then on the HUD guides the player.
-	read hasStarted: () -> boolean,
 	-- The goal in course, or nil in the tutorial and once all are done.
 	read view: () -> GoalView?,
 	-- How much of the next rebirth the player has, from 0 to 1; nil in the tutorial and after the last one.
@@ -67,13 +65,12 @@ export type GoalControlsApi = {
 	-- Asks the server for the coins of the goal in course, if it is met.
 	read claim: () -> (),
 	read isClaiming: () -> boolean,
-	-- Has the arrow lead to where the goal in course is done, or to the circle of the rebirth.
+	-- Shows the way to where the goal in course is done, or to the rebirth: the arrow leads there or, for who
+	-- is beside the stand or pulls the cart, its window opens.
 	read lead: () -> (),
 	read leadToRebirth: () -> (),
 	-- Fires when anything of the above may have changed, a few times a second while the player trains.
 	read Changed: Signal<>,
-	-- Fires with the coins of a goal the server paid.
-	read Claimed: Signal<number>,
 	-- Fires with the code of the server's refusal of a claim.
 	read Refused: Signal<string>,
 }

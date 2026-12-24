@@ -3,6 +3,7 @@
 -- sleeping beast that will do, to their own treadmill or to the circle of one of their stands.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
@@ -19,6 +20,11 @@ local ARROW = Theme.Guide.Arrow
 
 local Lead = {}
 
+-- Whether `species` is an Epic. A Legendary counts for the goal but nobody is sent for one: it is too heavy.
+local function isEpic(species: string): boolean
+	return BeastRegistry.has(species) and BeastRegistry.get(species).rarity == "Epic"
+end
+
 -- Whether the beast `near` will do for `wanted`, in a biome the player has open.
 local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wanted: Wanted): boolean
 	local biome = WorldLayout.biomeAt(near.position.Z)
@@ -26,17 +32,25 @@ local function isWanted(ctx: ClientContext, near: ClientContext.NearBeast, wante
 		return false
 	elseif wanted.biome and biome ~= wanted.biome then
 		return false
-	elseif not wanted.isEpic then
-		return true
 	end
-	local rarity = if BeastRegistry.has(near.species)
-		then BeastRegistry.get(near.species).rarity
-		else nil
-	return rarity == "Epic" or rarity == "Legendary"
+	return not wanted.isEpic or isEpic(near.species)
 end
 
--- Where the nearest of those beasts sleeps: the start of the biome that is wanted, or of the first one,
--- while none is in sight.
+-- How far into the world the beasts that are wanted start while none is in sight: where the Epic of the
+-- biome sleeps, or the near edge of the biome.
+local function depthOf(wanted: Wanted): number
+	local name = wanted.biome or WorldLayout.biomes()[1]
+	local strip = WorldLayout.biome(name)
+	for _, band in if wanted.isEpic then Biomes[name].Species else {} do
+		if isEpic(band.species) then
+			return strip.start + (band.from + band.to) / 2 * strip.length
+		end
+	end
+	return strip.start
+end
+
+-- Where the nearest of those beasts sleeps, or where they start while none is in sight: one that is far is
+-- not on this client.
 local function beast(ctx: ClientContext, wanted: Wanted): Vector3
 	local ownPosition = ctx.deps.ownPosition
 	local here = (if ownPosition then ownPosition() else nil) or Vector3.zero
@@ -50,9 +64,8 @@ local function beast(ctx: ClientContext, wanted: Wanted): Vector3
 	if best then
 		return Vector3.new(best.X, ARROW.BeastLift, best.Z)
 	end
-	local start = WorldLayout.biome(wanted.biome or WorldLayout.biomes()[1]).start
 	-- The biomes lie towards the smaller z.
-	return Vector3.new(0, ARROW.BeastLift, -start)
+	return Vector3.new(0, ARROW.BeastLift, -depthOf(wanted))
 end
 
 -- Where `place` is for the player now; nil while they have no plot.

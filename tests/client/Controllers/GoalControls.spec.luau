@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
+local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
@@ -66,15 +67,12 @@ end
 describe("GoalControls.view", function()
 	it("has no goal until the server says the tutorial is over, nor after the last one", function()
 		push({ pen = pen(4) })
-		expect(ctx.GoalControls.hasStarted()).toBe(false)
 		expect(shown()).toBe("none")
 
 		push({ goals = 0 })
-		expect(ctx.GoalControls.hasStarted()).toBe(true)
 		expect(shown()).toBe("1 4 true")
 
 		push({ goals = #Goals.List })
-		expect(ctx.GoalControls.hasStarted()).toBe(true)
 		expect(shown()).toBe("none")
 	end)
 
@@ -93,7 +91,7 @@ describe("GoalControls.view", function()
 end)
 
 describe("GoalControls.view between messages", function()
-	it("counts the Speed that training makes without a message of the server", function()
+	it("counts the Speed that training makes, and is met once the server credits it", function()
 		push({
 			goals = 1,
 			speed = 290,
@@ -107,8 +105,11 @@ describe("GoalControls.view between messages", function()
 
 		ClientHarness.advance(harness, 2)
 
-		expect(shown()).toBe("2 300 true")
+		-- The server would still refuse a claim: it credits what was trained once a second.
+		expect(shown()).toBe("2 300 false")
 		expect(changes).toBe(1)
+		push({ speed = 300 })
+		expect(shown()).toBe("2 300 true")
 	end)
 
 	it("says what the goal pays with the pen as it is", function()
@@ -150,10 +151,6 @@ describe("GoalControls.claim", function()
 	it("asks once for the goal that is met, and is busy until the next one comes", function()
 		push({ goals = 0, pen = pen(4), speed = 400 })
 		local answer = holdAnswer()
-		local paid: { number } = {}
-		ctx.GoalControls.Claimed:Connect(function(coins: number)
-			table.insert(paid, coins)
-		end)
 
 		ctx.GoalControls.claim()
 		ctx.GoalControls.claim()
@@ -162,7 +159,6 @@ describe("GoalControls.claim", function()
 		expect(ctx.GoalControls.isClaiming()).toBe(true)
 
 		answer({ ok = true, value = 120 })
-		expect(paid).toEqual({ 120 })
 		-- The answer and the state that moves on come apart: until then a press asks for nothing.
 		ctx.GoalControls.claim()
 		expect(#harness.sent).toBe(1)
@@ -202,13 +198,56 @@ describe("GoalControls.lead", function()
 		push({ goals = 4 })
 		ctx.GoalControls.lead()
 		expect(leadTo).toHaveBeenLastCalledWith("Beast", { isEpic = true })
-		push({ goals = 8 })
+		push({ goals = 9 })
 		ctx.GoalControls.lead()
 		expect(leadTo).toHaveBeenLastCalledWith("Beast", { biome = "Swamp", isEpic = false })
 		push({ goals = 2 })
 		ctx.GoalControls.lead()
 		expect(leadTo).toHaveBeenLastCalledWith("Upgrades", { isEpic = false })
 		ctx.GoalControls.leadToRebirth()
-		expect(leadTo).toHaveBeenLastCalledWith("Rebirth")
+		expect(leadTo).toHaveBeenLastCalledWith("Rebirth", {})
+	end)
+end)
+
+describe("GoalControls.lead to a stand", function()
+	-- Who is on their plot, `away` studs from the circle of `panel`, with the goal of the upgrades in course.
+	local function standBy(panel: ClientContext.PanelName, away: number)
+		local spot = assert(StandRules.spot(3, panel), "expected a stand")
+		harness.ownPosition = Vector3.new(spot.center.x + away, 3, spot.center.z)
+		push({ plot = 3, goals = 2 })
+	end
+
+	it("opens the window for who is already there, where no arrow would show", function()
+		standBy("Upgrades", 2)
+		ctx.GoalControls.lead()
+		expect(ctx.PanelControls.current()).toBe("Upgrades")
+	end)
+
+	it("opens the window for who pulls the cart, for whom the circle does not", function()
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		standBy("Upgrades", 60)
+		local cage = { value = 0, at = 1000, rate = 0 }
+		push({ cart = { index = 1, slots = 2, mode = "out", cage = cage, cageMax = 100 } })
+		ctx.GoalControls.lead()
+		expect(ctx.PanelControls.current()).toBe("Upgrades")
+		ctx.PanelControls.close()
+		ctx.GoalControls.leadToRebirth()
+		expect(ctx.PanelControls.current()).toBe("Rebirth")
+		expect(leadTo).never.toHaveBeenCalled()
+	end)
+
+	it("leads everybody else, and who pulls the cart to a beast", function()
+		local leadTo = jest.spyOn(ctx.TutorialView, "leadTo")
+		standBy("Upgrades", 60)
+		ctx.GoalControls.lead()
+		expect(leadTo).toHaveBeenLastCalledWith("Upgrades", { isEpic = false })
+		local cage = { value = 0, at = 1000, rate = 0 }
+		push({
+			goals = 0,
+			cart = { index = 1, slots = 2, mode = "out", cage = cage, cageMax = 100 },
+		})
+		ctx.GoalControls.lead()
+		expect(leadTo).toHaveBeenLastCalledWith("Beast", { isEpic = false })
+		expect(ctx.PanelControls.current()).toBeNil()
 	end)
 end)

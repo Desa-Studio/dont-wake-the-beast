@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local StandRules = require(ReplicatedStorage.Shared.Rules.StandRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
@@ -108,6 +109,43 @@ describe("TutorialView.leadTo", function()
 		ShopSteps.pushRaw(harness, { training = training })
 		frames(2)
 		expect(arrow()).toBeNil()
+	end)
+end)
+
+-- The middle of where the Epic of Meadow sleeps.
+local function epicBand(): number
+	for _, band in Biomes.Meadow.Species do
+		if band.species == "meadow_epic" then
+			local strip = WorldLayout.biome("Meadow")
+			return -(strip.start + (band.from + band.to) / 2 * strip.length)
+		end
+	end
+	error("Meadow has no Epic")
+end
+
+describe("TutorialView.leadTo an Epic", function()
+	it(
+		"leads to where it sleeps while there is none in sight, from inside the biome too",
+		function()
+			standAt(MEADOW - 300)
+			beastAt(5, MEADOW - 290, "Sleeping")
+			task.wait()
+
+			ctx.TutorialView.leadTo("Beast", { isEpic = true })
+			frames(SETTLED)
+			expect(tip().Z).toBeCloseTo(epicBand(), 1)
+		end
+	)
+
+	it("does not send anybody for a Legendary, which is far too heavy", function()
+		standAt(MEADOW + 40)
+		local legendary = beastAt(5, MEADOW - 10, "Sleeping")
+		legendary:SetAttribute("Species", "meadow_legendary")
+		task.wait()
+
+		ctx.TutorialView.leadTo("Beast", { isEpic = true })
+		frames(SETTLED)
+		expect(tip().Z).toBeCloseTo(epicBand(), 1)
 	end)
 end)
 

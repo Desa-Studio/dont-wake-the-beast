@@ -57,7 +57,7 @@ local HUD: { Steps.State } = {
 		shows = { "GoalLine", "RebirthMeter", "CartButton" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.cart
-			Steps.push(harness, Steps.trip(0, { goals = 8, rebirths = 2, coins = 99999 }))
+			Steps.push(harness, Steps.trip(0, { goals = 9, rebirths = 1, coins = 99999 }))
 		end,
 	},
 	{

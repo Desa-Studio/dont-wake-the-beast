@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Goals = require(ReplicatedStorage.Shared.Config.Goals)
 local ValidateGoals = require(ReplicatedStorage.Shared.Config.ValidateGoals)
@@ -28,8 +29,8 @@ local function before(id: string): { [string]: number }
 end
 
 describe("Config/Goals", function()
-	it("asks for twelve things and passes its own check", function()
-		expect(#Goals.List).toBe(12)
+	it("asks for thirteen things and passes its own check", function()
+		expect(#Goals.List).toBe(13)
 		expect(ValidateGoals.all(Goals)).toEqual({})
 	end)
 
@@ -51,6 +52,31 @@ describe("Config/Goals", function()
 		expect(MovementRules.indicator(speed, epic.weight, epic.sleepDrain, far)).never.toBe(
 			"heavy"
 		)
+	end)
+end)
+
+describe("Config/Goals after a rebirth, which takes the Speed", function()
+	it("sends nobody for a beast of Swamp that is still too heavy for them", function()
+		local at = 0
+		for index, goal in Goals.List do
+			if goal.Id == "swampBeast" then
+				at = index
+			end
+		end
+		local training = Goals.List[at - 1]
+		expect(training.Kind).toBe("speed")
+		-- One rebirth done is not enough to be past it.
+		expect(training.PassedAt).toBe(2)
+
+		local band = Biomes.Swamp.Species[1]
+		local common = BeastRegistry.get(band.species)
+		local home, strip = WorldLayout.plot(4).delivery.center, WorldLayout.biome("Swamp")
+		for _, along in { band.from, band.to } do
+			local far = home.z + strip.start + along * strip.length
+			local mark =
+				MovementRules.indicator(training.Need, common.weight, common.sleepDrain, far)
+			expect({ along, mark == "heavy" }).toEqual({ along, false })
+		end
 	end)
 end)
 

@@ -12,6 +12,7 @@ export type GoalsConfig = {
 
 -- The rebirths that take the Speed and the upgrades of the goals before them: whoever did one is past them.
 local FIRST_REBIRTH = 1
+local SECOND_REBIRTH = 2
 -- The one after the cart of the second.
 local CART_REBIRTH = 3
 
@@ -31,6 +32,8 @@ local List: { Goal.Goal } = {
 	{ Id = "beasts8", Kind = "beasts", Need = 8, Place = "Beast", PassedAt = FIRST_REBIRTH },
 	{ Id = "rebirth1", Kind = "rebirths", Need = 1, Place = "Rebirth" },
 	{ Id = "swamp", Kind = "biome", Need = 1, Biome = "Swamp", Place = "Biomes" },
+	-- The rebirth took the Speed, and the beasts of Swamp are too heavy without it.
+	{ Id = "speed800", Kind = "speed", Need = 800, Place = "Treadmill", PassedAt = SECOND_REBIRTH },
 	{ Id = "swampBeast", Kind = "beastOf", Need = 1, Biome = "Swamp", Place = "Beast" },
 	{ Id = "rebirth2", Kind = "rebirths", Need = 2, Place = "Rebirth" },
 	{ Id = "cart", Kind = "cart", Need = 1, Place = "Upgrades", PassedAt = CART_REBIRTH },

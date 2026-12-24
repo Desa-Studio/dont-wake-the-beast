@@ -112,6 +112,22 @@ describe("ClaimGoal", function()
 	end)
 end)
 
+describe("ClaimGoal after a sale", function()
+	it(
+		"asks again for the beast that was sold before the claim, and pays once it is back",
+		function()
+			local beasts = PenSteps.beasts(4, "meadow_common")
+			local _, session = PenSteps.seeded(h, USER_ID, { beasts = beasts })
+			local sale = { index = 1, species = "meadow_common" }
+			expect(ServerHarness.act(h, session, "SellBeast", sale).ok).toBe(true)
+			expect(claim(session, 1)).toEqual({ ok = false, code = "incomplete" })
+
+			h.ctx.Pen.admit(session, { species = "meadow_common" })
+			expect(claim(session, 1)).toEqual({ ok = true, value = 120 })
+		end
+	)
+end)
+
 describe("ClaimGoal after the last goal", function()
 	it("refuses, and nobody who did more goals than there are breaks", function()
 		local last = #GoalsConfig.List

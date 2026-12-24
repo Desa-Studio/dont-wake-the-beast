@@ -41,3 +41,8 @@ progress(rebirths, speed, coins): number?   -- 0..1, la peor parte; nil tras el 
 - Vender bestias tras cumplir el 1 o el 6, antes de cobrarlo: vuelve a faltar, y se puede volver a cumplir.
 - Una lista más corta en otra versión: quien va más allá no ve ningún objetivo y no se rompe nada.
 - La guía sigue encendida al abrir la ventana del puesto o al subir a la caminadora: se apaga.
+
+## Linear
+
+Sin subir. El 2026-12-24 Linear rechazó R006-T001 por el límite de issues del plan gratuito del workspace; no se creó el hito
+`006·S1 Siguiente paso y barra de renacer` para no dejarlo vacío. Quedan por subir R006-T001 a T005.
