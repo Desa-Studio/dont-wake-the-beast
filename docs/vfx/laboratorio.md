@@ -53,7 +53,7 @@ Tres pasos, con el lugar en Play.
 | `times` | Segundos desde el golpe, en orden; antes de él, negativos | — |
 | `studs`, `height` | Lejos y alto de la cámara | 40 y 9 |
 | `aim` | A qué altura mira | 6 |
-| `sky` | Un bioma, o la noche del juego: `"Night"`, `"GoldenNight"`; o `"Proposal"`, la que se compara | `"Swamp"` |
+| `sky` | Un bioma, o la noche del juego: `"Night"`, `"GoldenNight"` | `"Swamp"` |
 | `floor` | `"Dark"`, `"Light"` (nieve) o `"Meadow"` | `"Dark"` |
 | `low` | Con `Beast effects` en `Low` | no |
 

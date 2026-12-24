@@ -212,7 +212,7 @@ se duerme de lejos.
 
 La noche es luz, así que pasa por el único dueño de la luz: `AmbienceView`, que la pone encima de la del
 bioma con su capa `"night"`. Un segundo `ColorCorrectionEffect` se pelearía con el primero al cruzar un
-portón. En el laboratorio, la luz del juego es `"Night"` y `"GoldenNight"`; la propuesta, `"Proposal"`.
+portón. En el laboratorio, la misma luz es `"Night"` y `"GoldenNight"`.
 
 | Momento | Dura | Qué se ve |
 |---|---|---|
@@ -225,22 +225,12 @@ portón. En el laboratorio, la luz del juego es `"Night"` y `"GoldenNight"`; la 
 su luz de día y el cielo cae casi a negro ([medido](../../../../docs/vfx/noche-y-eventos.md)). La nuestra se
 queda en el 57 % en `Meadow` (166 → 95) y se lee bien: por debajo del 50 % hay que mirarlo dos veces.
 
-| Campo | Primera versión | Propuesta de J1 |
-|---|---|---|
-| `ClockTime` | 0 | 0 |
-| `Brightness` | 0,9 | 2,6 |
-| `Ambient` | (0,30, 0,30, 0,46) | (0,52, 0,52, 0,78) |
-| `OutdoorAmbient` | (0,28, 0,29, 0,48) | (0,58, 0,60, 0,92) |
-| `Density` / `Haze` | 0,26 / 1,2 | 0,3 / 2 |
-| `Air` | 74, 68, 124 | 150, 130, 235 |
-| `Tint` | 210, 208, 255 | 236, 232, 255 |
+Los números están en `Config/Ambience` (`NIGHT` y `GOLDEN_NIGHT`): `Brightness` 2,6 y `Ambient` (0,52, 0,52,
+0,78). La primera versión, con 0,9 y 0,30, dejaba la hierba negra y el suelo de `Swamp` en el 35 a 45 % de su
+luz de día. Mirada en capturas de `Meadow`, `Swamp` y `Frost`; `Canyon` y `Volcano`, sin ver.
 
-La primera dejaba la hierba negra y el suelo de `Swamp` en el 35 a 45 % de su luz de día. J1 eligió la
-segunda mirándola en Studio; en sus capturas se lee en `Meadow`, `Swamp` y `Frost`. `Canyon` y `Volcano`, sin ver. Lo que vale es lo que diga
-`Config/Ambience`: esta tabla es para entender el cambio.
-
-- **Las estrellas del motor miden un píxel** (visto por J1). Para que se lean, partículas propias en lo
-  alto: 9 studs, unas 130 a la vez.
+- **Las estrellas del motor miden un píxel** (visto por J1). Las que se leen son partículas en lo alto
+  (`NightLooks.Stars`): 9 studs, unas 130 a la vez.
 - **La sombra que corre:** el mapa mide unos 2.060 studs de la plaza al fondo; en 3 s son 690
   studs/s. Cada cliente empieza su cambio cuando la franja llega a su `Z`, y tarda 1 s. La franja
   son dos `Beam` (`NightView/Edge`): uno tumbado, de 70 studs de fondo, y un velo de pie de 60 de alto.

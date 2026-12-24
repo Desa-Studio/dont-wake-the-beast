@@ -25,7 +25,8 @@ salvo lo que se dice:
 | `Gleams`, `Trails`, `Auras` | Los destellos de la que duerme cerca, la estela de quien la lleva y el aura en el corral |
 | `Beacons` | La marca sobre cada bestia suelta. Números en `EffectLooks` |
 | `Effects.burst(mutación, lugar)` | El estallido de su color. Filas `GoldenBurst`, `CrystalBurst` y `ShadowBurst` de `EffectLooks` |
-| `NightView` (fuera de `Effects`) | La franja, las luciérnagas y el brillo de las dormidas. Números en `NightLooks` |
+| `NightView` (fuera de `Effects`) | La franja, las luciérnagas, las estrellas, el brillo de las dormidas (`Glows`), la bestia perdida (`StrayMarks`) y la lluvia de oro de quien trae una `Legendary` (`Shower`). Números en `NightLooks` |
+| `Tantrum` | El vapor y el polvo de una bestia que se escapa. Números en `Config/Tantrums` |
 
 **Dónde está lo raro** lo manda el servidor por la clave de estado `wonders`, y la estrella, por `star`
 (`Types/Wonder`). En el cliente se leen con `ctx.WonderControls.all()` y `.star()`; los momentos son

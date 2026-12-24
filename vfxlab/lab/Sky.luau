@@ -9,40 +9,23 @@ type Light = Ambience.Ambience
 
 local Sky = {}
 
--- A night to compare with the one of the game (Config/Ambience.Night): the same, with these fields instead.
-Sky.Proposal = {
-	Brightness = 2.6,
-	Ambient = Color3.new(0.52, 0.52, 0.78),
-	OutdoorAmbient = Color3.new(0.58, 0.6, 0.92),
-	Density = 0.3,
-	Haze = 2,
-	Air = Color3.fromRGB(150, 130, 235),
-	Tint = Color3.fromRGB(236, 232, 255),
-}
-
 local air = Instance.new("Atmosphere")
 local grade = Instance.new("ColorCorrectionEffect")
 local box = Instance.new("Sky")
 
--- The light called `name`, before the changes of `Proposal`.
+-- The light called `name`: a biome, `"Night"` or `"GoldenNight"`, as the game has them.
 local function lightOf(name: string): any
-	return Ambience.Stages[name]
-		or if name == "Proposal" then Ambience.Night else (Ambience :: any)[name]
+	return Ambience.Stages[name] or (Ambience :: any)[name]
 end
 
--- Whether there is a light called `name`: a biome, `"Night"` or `"GoldenNight"` as the game has them, or
--- `"Proposal"`.
+-- Whether there is a light called `name`.
 function Sky.has(name: string): boolean
 	local light = lightOf(name)
 	return type(light) == "table" and light.ClockTime ~= nil
 end
 
 function Sky.set(name: string)
-	local base = lightOf(name)
-	local light = table.clone(base) :: any
-	for field, value in if name == "Proposal" then Sky.Proposal else {} do
-		light[field] = value
-	end
+	local light = lightOf(name)
 	local atmosphere, effect, sky = air, grade, box
 	air.Parent, grade.Parent, box.Parent = Lighting, Lighting, Lighting
 	Lighting.ClockTime = light.ClockTime
