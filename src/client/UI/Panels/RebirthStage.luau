@@ -31,7 +31,6 @@ export type Handle = {
 	-- Shows the treadmill of `level`, the next one and whether a cart comes with it.
 	read update: (level: number, cart: boolean) -> (),
 	read shake: () -> (),
-	read celebrate: () -> (),
 }
 
 local RebirthStage = {}
@@ -155,7 +154,6 @@ function RebirthStage.new(stage: Frame, ctx: ClientContext, trove: Packages.Trov
 			cart.Visible = hasCart
 		end,
 		shake = PanelMoves.shaker(next.face, trove),
-		celebrate = PanelMoves.celebration(now.face, {}, trove),
 	})
 end
 

@@ -21,8 +21,9 @@ type MakePart = (meshId: string) -> BasePart
 local LOOK = ThemeWindows.Rebirth
 local CENTER = Vector2.new(0.5, 0.5)
 
--- What is drawn: the level asked for last, its drawing and the icon that takes its place.
-type View = { level: number?, drawing: PanelDrawing.Handle, icon: Frame }
+-- What is drawn: the level asked for last, its drawing, the icon that takes its place and, while a model
+-- under it settles, how many seconds are left.
+type View = { level: number?, drawing: PanelDrawing.Handle, icon: Frame, settling: number? }
 
 type Piece = { read mesh: ModelMesh.ModelMesh, read glows: boolean }
 
@@ -107,7 +108,7 @@ local function draw(view: View, ctx: ClientContext, level: number)
 			return
 		end
 		view.drawing.show(model)
-		view.icon.Visible = false
+		view.settling = LOOK.SettleSeconds
 	end
 	local function onFailure(failure: string)
 		if not warned then
@@ -164,10 +165,24 @@ function RebirthDrawing.new(parent: Instance, ctx: ClientContext, trove: Package
 		end
 		view.level = level
 		view.drawing.show(nil)
-		view.icon.Visible = true
+		view.drawing.setVeiled(true)
+		view.icon.Visible, view.settling = true, nil
 		draw(view, ctx, level)
 	end
-	return table.freeze({ show = show, sway = view.drawing.sway })
+	return table.freeze({
+		show = show,
+		sway = function(step: number)
+			view.drawing.sway(step)
+			if view.settling then
+				view.settling -= step
+				if view.settling <= 0 then
+					view.settling = nil
+					view.icon.Visible = false
+					view.drawing.setVeiled(false)
+				end
+			end
+		end,
+	})
 end
 
 return RebirthDrawing

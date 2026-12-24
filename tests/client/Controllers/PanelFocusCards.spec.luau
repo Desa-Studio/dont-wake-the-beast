@@ -89,7 +89,7 @@ describe("The focus in a window of cards", function()
 		end
 
 		expect(starts).toEqual({
-			Upgrades = "PenCard BuyButton",
+			Upgrades = "FeederCard BuyButton",
 			Pen = "Beast1 SellButton",
 			Rebirth = "RebirthButton",
 			Biomes = "Hero UnlockButton",
@@ -134,5 +134,25 @@ describe("The focus after a sale", function()
 		frames(3)
 
 		expect(focus()).toBe("Beast4 SellButton")
+	end)
+end)
+
+describe("The focus after a rebirth", function()
+	it("leaves the window, which closes, and is right when it opens again", function()
+		ctx.PanelControls.open("Rebirth")
+		frames(20)
+		local before = focus()
+		Steps.push(harness, { speed = 0, coins = 0, rebirths = 2 })
+		frames(40)
+
+		local window = assert(device.area:FindFirstChild("RebirthPanel", true), "no window")
+		local selected = harness.selected
+		expect(before).toBe("RebirthButton")
+		expect(ctx.PanelControls.current()).toBeNil()
+		expect(selected ~= nil and selected:IsDescendantOf(window)).toBe(false)
+
+		ctx.PanelControls.open("Rebirth")
+		frames(20)
+		expect(focus()).toBe("RebirthButton")
 	end)
 end)

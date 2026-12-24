@@ -310,6 +310,7 @@ describe("RebirthPanel rewards", function()
 		local firstHasCart = Probe.shows(screen.instance, "+ Cart")
 
 		pushState({ rebirths = 1 })
+		ctx.PanelControls.open("Rebirth")
 
 		expect(firstHasCart).toBe(false)
 		expect(Probe.shows(screen.instance, "Lv 2")).toBe(true)

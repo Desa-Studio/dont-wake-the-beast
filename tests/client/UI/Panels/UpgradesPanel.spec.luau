@@ -119,6 +119,33 @@ describe("UpgradesPanel", function()
 	end)
 end)
 
+describe("UpgradesPanel shelf", function()
+	it("starts with the cheapest one, which a new player can pay", function()
+		pushState({ upgrades = LEVELS, coins = 200 })
+		local cards: { Frame } = {}
+		for _, name in { "Pen", "Feeder", "CalmKit", "SoftGrip", "Cage", "Suspension" } do
+			table.insert(cards, card(name) :: Frame)
+		end
+		table.sort(cards, function(a: Frame, b: Frame): boolean
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		local names = {}
+		for _, one in cards do
+			table.insert(names, one.Name)
+		end
+
+		-- By their first price, whatever level the player has: a card stays where it was.
+		expect(names).toEqual({
+			"FeederCard",
+			"SoftGripCard",
+			"CalmKitCard",
+			"PenCard",
+			"SuspensionCard",
+			"CageCard",
+		})
+	end)
+end)
+
 describe("UpgradesPanel without a cart", function()
 	it("locks Cage and Suspension, and a press says which rebirth gives the cart", function()
 		pushState({ upgrades = LEVELS, coins = 100000 })
