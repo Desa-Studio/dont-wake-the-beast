@@ -55,7 +55,7 @@ end
 
 -- Moves the cart of `session` to `mode`, puts its body there, tells the client and its peers.
 local function setMode(session: Session, state: State, mode: CartTypes.CartMode)
-	state.mode = mode
+	state.mode, state.isResting = mode, false
 	publish(session, state)
 	Body.place(session, state)
 	cartChanged:Fire(session)
@@ -82,7 +82,8 @@ local function breakCart(session: Session, state: State)
 end
 
 -- One pass over the cart of `session` at `at`: a cage that ran out breaks it, unless Trip holds its
--- cargo; the own zone fills it; and, when `due`, a broken one counts down from its owner's arrival.
+-- cargo; the own zone fills it; and, when `due`, one that rests goes back to an owner who left the
+-- treadmill, and a broken one counts down from its owner's arrival.
 local function checkOne(session: Session, state: State, at: number, due: boolean)
 	if state.mode == "out" then
 		if CartRules.emptyAt(state.cage) <= at then
@@ -98,6 +99,14 @@ local function checkOne(session: Session, state: State, at: number, due: boolean
 		if inZone and CartRules.cageAt(state.cage, at) < state.cageMax then
 			state.cage = Body.cageOf(state, state.cageMax, state.cage.rate)
 			publish(session, state)
+		end
+	elseif state.isResting then
+		if
+			due
+			and not ctx.Treadmill.isTraining(session)
+			and Body.isOffTreadmill(session, state)
+		then
+			setMode(session, state, "out")
 		end
 	elseif state.mode == "broken" and due then
 		if state.repairAt == nil and Body.onOwnPlot(session) then
@@ -181,6 +190,16 @@ local function rehitch(session: Session)
 	end
 end
 
+-- The player of `session` got on their treadmill: a cart that was out waits in its place, not across the
+-- belt (spec 007, J2), until they walk away (checkOne). Who trains carries nothing.
+local function trained(session: Session, isOn: boolean)
+	local state = carts[session]
+	if isOn and state and session.state == "ready" and state.mode == "out" then
+		setMode(session, state, "parked")
+		state.isResting = true
+	end
+end
+
 -- Forgets the cart of a session that is closing, and takes its body out of the world. What was
 -- saved stays as it was: a closing session writes nothing (decision D68).
 local function forget(session: Session)
@@ -229,6 +248,10 @@ function Carts.start()
 	local rebirth: Context.RebirthService? = ctx.Rebirth
 	if rebirth then
 		connections:Connect(rebirth.Rebirthed, rebirthed)
+	end
+	local treadmill: Context.TreadmillService? = ctx.Treadmill
+	if treadmill then
+		connections:Connect(treadmill.TrainingChanged, trained)
 	end
 	connections:Connect(ctx.deps.frame, check)
 end
