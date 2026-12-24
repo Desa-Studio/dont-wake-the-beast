@@ -295,10 +295,13 @@ class Refuse(unittest.TestCase):
         dim_head = VALID.replace('pivot = [0.0, 1.3, -1.0]', 'pivot = [0.0, 1.3, -1.0]\nglow_level = 0.5')
         self.assertEqual(self.refused(dim_head).field, "bone[1].glow_level")
 
-    def test_a_third_glow_piece_is_refused(self):
-        extra = "".join(f'\n[[bone]]\nname = "Glow{i}"\nparent = "Body"\npivot = [0.0, 1.0, 0.0]\nglow = true\n' for i in range(3))
+    def test_a_sixth_glow_piece_is_refused(self):
+        # Five: the eyes, and a crest that glows and is parted between the bones it runs over.
+        extra = "".join(f'\n[[bone]]\nname = "Glow{i}"\nparent = "Body"\npivot = [0.0, 1.0, 0.0]\nglow = true\n' for i in range(6))
         error = self.refused(VALID.replace("[[volume]]", extra + "\n[[volume]]", 1))
         self.assertEqual(error.field, "bones")
+        five = extra[: extra.index('\n[[bone]]\nname = "Glow5"')]
+        self.assertEqual(len(load_text(VALID.replace("[[volume]]", five + "\n[[volume]]", 1)).bones), 11)
 
     def test_an_unknown_key_is_refused(self):
         error = self.refused(VALID.replace('sleep = "curl"', 'sleep = "curl"\nsleeep = "curl"'))

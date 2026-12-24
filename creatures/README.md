@@ -172,7 +172,7 @@ frente es −z y su lado izquierdo es −x.
   `light` ni `shade`: las caras son planas y el tono lo pone la luz. Como mucho 16 materiales.
 - **Huesos** (`[[bone]]`): nombre, padre y pivote. Con `mirror = true` se desdobla en izquierdo
   (`…L`, tal como está escrito) y derecho (`…R`). Con `glow = true` es una pieza que brilla.
-  Hasta 9 huesos y 2 piezas que brillan; una Legendary (`<bioma>_legendary`), hasta 14 y 6.
+  Hasta 9 huesos y 5 piezas que brillan; una Legendary (`<bioma>_legendary`), hasta 14 y 6.
   Los ojos cuelgan del hueso `Eyes`, y con varias cabezas, de `Eyes`, `EyesL` y `EyesR`. `joint` es el radio, en studs, de la rótula del hueso:
   la pieza lleva además las celdas ocultas a esa distancia de su pivote, y al girar enseña
   una bola y no un corte plano. Conviene que el pivote esté en el centro del hombro o del anca.
