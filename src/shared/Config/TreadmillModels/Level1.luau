@@ -4,7 +4,7 @@
 local ModelMesh = require(script.Parent.Parent.Parent.Types.ModelMesh)
 local TreadmillModel = require(script.Parent.Parent.Parent.Types.TreadmillModel)
 
-local TEXTURE = "rbxassetid://107238593380819"
+local TEXTURE = "rbxassetid://72321766590454"
 
 local function mesh(
 	id: string,
@@ -17,7 +17,7 @@ end
 
 local Body: { ModelMesh.ModelMesh } = {
 	mesh(
-		"rbxassetid://129010642169808",
+		"rbxassetid://117842563687067",
 		TEXTURE,
 		Vector3.new(9, 10.5, 13.8),
 		Vector3.new(0, 5.25, 0)
@@ -32,13 +32,13 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Head",
 		Mesh = mesh(
-			"rbxassetid://129767574745042",
+			"rbxassetid://87494756668181",
 			TEXTURE,
 			Vector3.new(5.4, 3.9, 4.2),
-			Vector3.new(0, 7.95, -0.9)
+			Vector3.new(0, 8.55, -1.2)
 		),
 		Glow = false,
-		Pivot = Vector3.new(0, 6.9, -2.1),
+		Pivot = Vector3.new(0, 7.5, -2.4),
 		Motion = "rockX",
 		Amp = 4,
 		Speed = 0.5,
@@ -47,7 +47,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Flower",
 		Mesh = mesh(
-			"rbxassetid://96608958514099",
+			"rbxassetid://135157935840208",
 			TEXTURE,
 			Vector3.new(3, 3, 1.2),
 			Vector3.new(0, 11.7, -3.9)
@@ -62,13 +62,13 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Lids",
 		Mesh = mesh(
-			"rbxassetid://112352947738827",
+			"rbxassetid://90035833402644",
 			TEXTURE,
 			Vector3.new(4.8, 1.8, 0.3),
-			Vector3.new(0, 8.4, 0.75)
+			Vector3.new(0, 9, 0.45)
 		),
 		Glow = false,
-		Pivot = Vector3.new(0, 6.9, -2.1),
+		Pivot = Vector3.new(0, 7.5, -2.4),
 		Motion = "rockX",
 		Amp = 4,
 		Speed = 0.5,
@@ -92,7 +92,7 @@ local Level1: TreadmillModel.TreadmillModel = table.freeze({
 		Center = Vector3.new(0, 0.75, 1.35),
 	}),
 	Accent = Color3.fromRGB(160, 255, 64),
-	Head = Vector3.new(-0.075, 8.325, 0.675),
+	Head = Vector3.new(0, 9, 0.45),
 })
 
 return Level1

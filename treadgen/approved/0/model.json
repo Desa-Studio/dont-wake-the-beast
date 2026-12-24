@@ -1,11 +1,11 @@
 {
  "name": "Pup",
- "triangles": 4122,
+ "triangles": 4096,
  "accent": "#ffd070",
  "head": [
-  -0.075,
-  8.025,
-  -1.725
+  0.0,
+  8.1,
+  -1.65
  ],
  "belt": {
   "tile": 3.5999999999999996,
@@ -25,7 +25,7 @@
    "mesh": "Body",
    "name": "Body",
    "glow": false,
-   "triangles": 2184,
+   "triangles": 2158,
    "size": [
     9.0,
     9.0,

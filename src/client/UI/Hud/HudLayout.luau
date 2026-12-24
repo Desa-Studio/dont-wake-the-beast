@@ -18,9 +18,16 @@ local CART = Theme.Cart
 local COMPACT = Theme.Compact
 local BUTTONS = Theme.Hud.Buttons
 local COUNTER = Theme.Hud.Counter
+local SPEECH = Theme.Hud.Speech
+-- How far from the left edge of a big layer the Energy Drink ends, with its gap.
+local DRINK_RIGHT = COUNTER.Margin
+	+ COUNTER.Size.X
+	+ 2 * COUNTER.Gap
+	+ Theme.Progress.Drink.Button.X
 
 -- The name of the screen that offers a Second Chance, which others make room for.
 local OFFER = "SecondChanceButton"
+local BARRIER = "BarrierHint"
 
 local HudLayout = {}
 
@@ -175,6 +182,64 @@ function HudLayout.grower(root: Frame): (Frame, (times: number) -> ())
 			scale.Scale = times
 			frame.Size = UDim2.fromScale(1 / times, 1 / times)
 		end
+end
+
+-- How far from the top of `layer` what the game says goes: under the Sleep bars, the row of the cart and,
+-- on a big layer, the hint of a barrier.
+local function speechTop(ctx: ClientContext, layer: Instance, compact: boolean): number
+	local top = HudLayout.underCart(ctx, compact)
+	local barrier = layer:FindFirstChild(BARRIER)
+	if not compact and barrier and barrier:IsA("GuiObject") and barrier.Visible then
+		top += CART.Hint.Y + SPEECH.Gap
+	end
+	return top
+end
+
+-- Whether something `tall` px that would start `top` px from the top of `layer`, a phone, would go over
+-- the character: then it goes at the bottom center, between the thumbs, where nothing is on a trip.
+function HudLayout.goesLow(layer: Instance, top: number, tall: number): boolean
+	return HudLayout.isCompact(layer) and top + tall > HudLayout.sizeOf(layer).Y * SPEECH.Lowest
+end
+
+-- Puts `root`, of `size` px, where the game speaks in `layer`.
+local function placeSpeech(root: Frame, layer: Instance, ctx: ClientContext, size: Vector2)
+	local compact = HudLayout.isCompact(layer)
+	local top, width = speechTop(ctx, layer, compact), HudLayout.widthBeside(layer, size.X)
+	local isLow = HudLayout.goesLow(layer, top, size.Y)
+	if not compact and top + size.Y > COUNTER.Top then
+		-- As low as the counters and the drink beside them.
+		width = math.min(width, HudLayout.sizeOf(layer).X - 2 * DRINK_RIGHT)
+	end
+	root.AnchorPoint = Vector2.new(0.5, if isLow then 1 else 0)
+	root.Position = UDim2.new(0.5, 0, if isLow then 1 else 0, if isLow then -SPEECH.Bottom else top)
+	root.Size = UDim2.fromOffset(width, size.Y)
+end
+
+-- Keeps `root`, of `size` px, where the game speaks in `layer`: at the top center, as wide as what is
+-- beside it leaves, or at the bottom of a phone whose top is taken. With `grow`, which draws what is in it so many times as big, it is bigger on a tall
+-- layer.
+function HudLayout.followSpeech(
+	root: Frame,
+	layer: Instance,
+	ctx: ClientContext,
+	size: Vector2,
+	trove: Packages.Trove,
+	grow: ((times: number) -> ())?
+)
+	local function place()
+		local times = if grow then HudLayout.growth(layer) else 1
+		if grow then
+			grow(times)
+		end
+		placeSpeech(root, layer, ctx, size * times)
+	end
+	trove:Connect(ctx.TripControls.CargoChanged, place)
+	trove:Connect(ctx.CartControls.Changed, place)
+	local barrier = layer:FindFirstChild(BARRIER)
+	if barrier and barrier:IsA("GuiObject") then
+		trove:Connect(barrier:GetPropertyChangedSignal("Visible"), place)
+	end
+	HudLayout.follow(layer, trove, place)
 end
 
 -- Calls `place` now and each time `layer` changes size, with whether it is a phone's.

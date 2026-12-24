@@ -19,16 +19,16 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 local TEXTS: { [string]: string } = {
-	capture = "Hold Capture next to the sleeping beast!",
-	deliver = "Carry it home before it wakes up!",
-	collect = "Step on the plate to grab your coins!",
-	train = "Hop on your treadmill to get faster!",
-	rare = "You're faster now! Go get a Snorehorn!",
-	bring = "Bar low? Stop and press Calm!",
+	capture = "Hold Capture by the beast!",
+	deliver = "Carry it home before it wakes!",
+	collect = "Step on the gold plate!",
+	train = "Hop on your treadmill!",
+	rare = "Now catch a Snorehorn!",
+	bring = "Bar low? Stop, press Calm!",
 	upgrade = "Step on the Upgrades circle!",
 }
 table.freeze(TEXTS)
-local REFILL = "Out of Calm! Go home to refill it."
+local REFILL = "Out of Calm! Go home!"
 local GOODBYE = "You're ready! Fill that pen!"
 -- The HUD layer in its own px: a phone of 667 x 375, the smallest one, one of 844 x 390 with margins,
 -- a tablet of 1024 x 768 and a PC of 1920 x 1080.
@@ -121,6 +121,19 @@ describe("TutorialHint", function()
 		end
 	end)
 
+	it("says each in six words at most and without a panel", function()
+		local root = mount()
+		for goal, text in TEXTS do
+			push(goal)
+			expect(#string.split(text, " ")).toBeLessThanOrEqual(6)
+		end
+		for _, piece in root:GetDescendants() do
+			if piece:IsA("GuiObject") then
+				expect(piece.BackgroundTransparency).toBe(1)
+			end
+		end
+	end)
+
 	it("sends a player without Calm home to refill it, and only then", function()
 		local root = mount()
 		ShopSteps.pushRaw(harness, { calmCharges = 0 })
@@ -143,12 +156,12 @@ describe("TutorialHint without a finger", function()
 		local root = mount()
 		push("capture")
 		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.KeyboardAndMouse)
-		expect(Probe.shows(root, "Hold E next to the sleeping beast!")).toBe(true)
+		expect(Probe.shows(root, "Hold E by the beast!")).toBe(true)
 
 		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Gamepad)
-		expect(Probe.shows(root, "Hold X next to the sleeping beast!")).toBe(true)
+		expect(Probe.shows(root, "Hold X by the beast!")).toBe(true)
 		push("bring", 5)
-		expect(Probe.shows(root, "Bar low? Stop and press Y!")).toBe(true)
+		expect(Probe.shows(root, "Bar low? Stop, press Y!")).toBe(true)
 
 		ClientHarness.setPreferredInput(harness, Enum.PreferredInput.Touch)
 		expect(Probe.shows(root, TEXTS.bring)).toBe(true)
@@ -175,7 +188,7 @@ describe("TutorialHint standing aside", function()
 		end)).toBe(true)
 	end)
 
-	it("gives its place on a phone to the banner of a Legendary", function()
+	it("gives its place to the banner of a Legendary", function()
 		push("capture")
 		for _, size in { SIZES[1], SIZES[4] } do
 			local root = mount(size)
@@ -184,7 +197,7 @@ describe("TutorialHint standing aside", function()
 
 			banner.Visible = true
 			task.wait()
-			expect(root.Visible).toBe(size ~= SIZES[1])
+			expect(root.Visible).toBe(false)
 			banner.Visible = false
 			task.wait()
 			expect(root.Visible).toBe(true)
@@ -260,15 +273,13 @@ local function placesOf(): { Vector3 }
 end
 
 describe("TutorialHint in the HUD", function()
-	it("leaves the top of a phone, where the arrow is, free", function()
+	it("stays over the character, who is in the middle of the screen", function()
 		push("capture")
 		for _, size in SIZES do
 			local root = mount(size)
-			local middle = root.AbsolutePosition.Y
-				+ root.AbsoluteSize.Y / 2
-				- layer.AbsolutePosition.Y
+			local bottom = root.AbsolutePosition.Y + root.AbsoluteSize.Y - layer.AbsolutePosition.Y
 
-			expect(middle > size.Y / 2).toBe(size.Y < 560)
+			expect(bottom).toBeLessThan(size.Y * 0.3)
 		end
 	end)
 

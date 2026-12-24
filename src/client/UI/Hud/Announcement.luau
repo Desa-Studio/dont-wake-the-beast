@@ -1,9 +1,9 @@
 --!strict
 -- Announcement: the golden banner that tells the whole server a Legendary appeared in a biome
--- (decision D81). It springs up at the bottom center of the HUD, between the thumbs and under the
--- character, so it covers neither the Sleep bars nor what the player walks towards; it stays
+-- (decision D81). It drops in at the top center of the HUD, where the game speaks, under the Sleep bars
+-- and the row of the cart; it stays
 -- Config/Legendary.AnnounceSeconds, or until somebody gets the beast, and takes no input. It stands
--- aside while a panel or, on a phone, the offer of a Second Chance is there. One that waited since
+-- aside for what goes first there (Hud/Speech). One that waited since
 -- before the player joined is no news: it says nothing of it, as Audio/Cues.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -23,6 +23,7 @@ local Icon = require(script.Parent.Parent.Primitives.Icon)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local Speech = require(script.Parent.Speech)
 
 type ClientContext = ClientContext.ClientContext
 type Trove = Packages.Trove
@@ -34,14 +35,8 @@ local GOLD = Theme.ButtonThemes.yellow
 local TIMING = Theme.Motion
 local CENTER = Vector2.new(0.5, 0.5)
 
--- Pixels on the reference screen. The banner fits under the Train button (PromptBottom) and
--- between the thumbstick and the jump button of the smallest phone.
+-- Pixels on the reference screen; as wide as the buttons of the HUD leave.
 local SIZE = Vector2.new(440, 88)
-local MARGIN = 16
--- How far below its place the banner starts and ends.
-local SLIDE = 60
-local REST = UDim2.new(0.5, 0, 1, -MARGIN)
-local AWAY = UDim2.new(0.5, 0, 1, SLIDE)
 local OUTLINE = 3
 -- The golden halo that pulses around the banner.
 local HALO = { Gap = 5, Stroke = 4, Fade = 0.35 }
@@ -64,6 +59,13 @@ type Banner = {
 	read scale: UIScale,
 	read text: Layers.Text,
 	read sweep: UIGradient,
+}
+
+-- What writes the banner, brings it in and takes it out.
+type Mover = {
+	read write: (text: string) -> (),
+	read enter: () -> (),
+	read leave: () -> (),
 }
 
 local Announcement = {}
@@ -121,9 +123,6 @@ end
 -- The banner, hidden and without a parent yet; `trove` owns all of it.
 local function buildBanner(trove: Trove): Banner
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	root.AnchorPoint = Vector2.new(0.5, 1)
-	root.Position = AWAY
-	root.Size = UDim2.fromOffset(SIZE.X, SIZE.Y)
 	root.Visible = false
 	local scale = Instance.new("UIScale")
 	scale.Name = "Scale"
@@ -180,10 +179,8 @@ local function moverOf(banner: Banner, trove: Trove): (() -> (), () -> ())
 		stop()
 		root.Visible = true
 		scale.Scale = TIMING.Toast.InScale
-		root.Position = AWAY
 		banner.sweep.Offset = SWEEP_FROM
 		play(scale, TIMING.ToastIn, { Scale = 1 })
-		play(root, TIMING.WindowSlide, { Position = REST })
 		play(banner.sweep, SWEEP_TIME, { Offset = SWEEP_TO })
 	end
 	local function leave()
@@ -192,7 +189,6 @@ local function moverOf(banner: Banner, trove: Trove): (() -> (), () -> ())
 		end
 		isIn = false
 		stop()
-		play(root, TIMING.ToastOut, { Position = AWAY })
 		local shrink = play(scale, TIMING.ToastOut, { Scale = TIMING.Toast.OutScale })
 		shrink.Completed:Connect(function(playback: Enum.PlaybackState)
 			-- A banner that came back while it was leaving stays.
@@ -202,12 +198,6 @@ local function moverOf(banner: Banner, trove: Trove): (() -> (), () -> ())
 		end)
 	end
 	return enter, leave
-end
-
--- Whether something the player has to see first is over the place of the banner in `layer`.
-local function isCovered(ctx: ClientContext, layer: Instance): boolean
-	return ctx.PanelControls.current() ~= nil
-		or (HudLayout.isCompact(layer) and HudLayout.offerShows(layer))
 end
 
 -- A function that says whether the player was already in the game at the last look: their pen arrived.
@@ -235,22 +225,21 @@ end
 local function follow(
 	ctx: ClientContext,
 	layer: Instance,
+	banner: Frame,
 	trove: Trove,
-	mover: {
-		read write: (text: string) -> (),
-		read enter: () -> (),
-		read leave: () -> (),
-	}
+	mover: Mover
 )
 	local clock = ctx.deps.clock or os.clock
 	-- When the news on the banner is over; nil while there is none.
 	local overAt: number? = nil
 	local isIn = presence(ctx, trove)
+	local voice: Speech.Voice
 	local function look()
 		if overAt and clock() >= overAt then
 			overAt = nil
 		end
-		if overAt and not isCovered(ctx, layer) then
+		voice.want(overAt ~= nil or banner.Visible)
+		if overAt and voice.may() then
 			mover.enter()
 		else
 			mover.leave()
@@ -267,8 +256,9 @@ local function follow(
 		end
 		look()
 	end)
-	trove:Connect(ctx.PanelControls.Changed, look)
-	trove:Connect(ctx.ShopControls.EscapeChanged, look)
+	voice = Speech.join(layer, ctx, "Banner", trove, look)
+	-- It speaks until it is gone.
+	trove:Connect(banner:GetPropertyChangedSignal("Visible"), look)
 	local frame = ctx.deps.frame
 	if frame then
 		trove:Connect(frame, function()
@@ -286,7 +276,8 @@ function Announcement.build(parent: Instance, ctx: ClientContext): ClientContext
 	local trove = Trove.new()
 	local banner = buildBanner(trove)
 	local enter, leave = moverOf(banner, trove)
-	follow(ctx, parent, trove, {
+	HudLayout.followSpeech(banner.root, parent, ctx, SIZE, trove)
+	follow(ctx, parent, banner.root, trove, {
 		write = function(text: string)
 			Layers.write(banner.text, text)
 		end,

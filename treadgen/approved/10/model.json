@@ -1,0 +1,332 @@
+{
+ "name": "Dragon",
+ "triangles": 7232,
+ "accent": "#ffc830",
+ "head": [
+  0.0,
+  10.8,
+  -1.05
+ ],
+ "belt": {
+  "tile": 4.8,
+  "size": [
+   4.8,
+   0.3,
+   9.9
+  ],
+  "center": [
+   0,
+   0.7499999999999999,
+   1.3499999999999999
+  ]
+ },
+ "meshes": [
+  {
+   "mesh": "Body",
+   "name": "Body",
+   "glow": false,
+   "triangles": 3260,
+   "size": [
+    9.0,
+    11.4,
+    13.8
+   ],
+   "offset": [
+    0.0,
+    5.7,
+    0.0
+   ]
+  },
+  {
+   "mesh": "Body_Glow",
+   "name": "Body",
+   "glow": true,
+   "triangles": 478,
+   "size": [
+    6.921,
+    9.9105,
+    10.821
+   ],
+   "offset": [
+    0.45,
+    5.8552,
+    -1.5
+   ]
+  },
+  {
+   "mesh": "Head",
+   "name": "Head",
+   "glow": false,
+   "triangles": 1286,
+   "size": [
+    6.6,
+    6.3,
+    5.7
+   ],
+   "offset": [
+    0.0,
+    11.25,
+    -1.95
+   ],
+   "pivot": [
+    0.0,
+    9.0,
+    -3.9
+   ],
+   "motion": "rockZ",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Head_Glow",
+   "name": "Head",
+   "glow": true,
+   "triangles": 52,
+   "size": [
+    1.221,
+    1.8105,
+    1.0605
+   ],
+   "offset": [
+    0.0,
+    12.9052,
+    -3.3802
+   ],
+   "pivot": [
+    0.0,
+    9.0,
+    -3.9
+   ],
+   "motion": "rockZ",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "WingL",
+   "name": "WingL",
+   "glow": false,
+   "triangles": 286,
+   "size": [
+    3.3,
+    6.9,
+    1.8
+   ],
+   "offset": [
+    -2.85,
+    11.55,
+    -5.7
+   ],
+   "pivot": [
+    -1.5,
+    6.3,
+    -5.4
+   ],
+   "motion": "rockY",
+   "amp": 10,
+   "speed": 0.75,
+   "phase": 0
+  },
+  {
+   "mesh": "WingL_Glow",
+   "name": "WingL",
+   "glow": true,
+   "triangles": 370,
+   "size": [
+    3.021,
+    6.621,
+    1.521
+   ],
+   "offset": [
+    -3.0,
+    11.4,
+    -5.85
+   ],
+   "pivot": [
+    -1.5,
+    6.3,
+    -5.4
+   ],
+   "motion": "rockY",
+   "amp": 10,
+   "speed": 0.75,
+   "phase": 0
+  },
+  {
+   "mesh": "WingR",
+   "name": "WingR",
+   "glow": false,
+   "triangles": 282,
+   "size": [
+    3.3,
+    6.9,
+    1.8
+   ],
+   "offset": [
+    2.85,
+    11.55,
+    -5.7
+   ],
+   "pivot": [
+    1.5,
+    6.3,
+    -5.4
+   ],
+   "motion": "rockY",
+   "amp": 10,
+   "speed": 0.75,
+   "phase": 0.5
+  },
+  {
+   "mesh": "WingR_Glow",
+   "name": "WingR",
+   "glow": true,
+   "triangles": 370,
+   "size": [
+    3.021,
+    6.621,
+    1.521
+   ],
+   "offset": [
+    3.0,
+    11.4,
+    -5.85
+   ],
+   "pivot": [
+    1.5,
+    6.3,
+    -5.4
+   ],
+   "motion": "rockY",
+   "amp": 10,
+   "speed": 0.75,
+   "phase": 0.5
+  },
+  {
+   "mesh": "Tail",
+   "name": "Tail",
+   "glow": false,
+   "triangles": 146,
+   "size": [
+    1.8,
+    2.4,
+    1.8
+   ],
+   "offset": [
+    3.6,
+    4.8,
+    5.4
+   ],
+   "pivot": [
+    3.6,
+    3.9,
+    5.55
+   ],
+   "motion": "rockZ",
+   "amp": 12,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Tail_Glow",
+   "name": "Tail",
+   "glow": true,
+   "triangles": 278,
+   "size": [
+    1.821,
+    2.421,
+    1.821
+   ],
+   "offset": [
+    3.6,
+    4.8,
+    5.4
+   ],
+   "pivot": [
+    3.6,
+    3.9,
+    5.55
+   ],
+   "motion": "rockZ",
+   "amp": 12,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Orb",
+   "name": "Orb",
+   "glow": false,
+   "triangles": 212,
+   "size": [
+    2.1,
+    2.1,
+    1.8
+   ],
+   "offset": [
+    -3.45,
+    4.05,
+    4.5
+   ],
+   "pivot": [
+    -3.45,
+    4.05,
+    4.5
+   ],
+   "motion": "spinY",
+   "amp": 90,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Orb_Glow",
+   "name": "Orb",
+   "glow": true,
+   "triangles": 140,
+   "size": [
+    1.521,
+    2.121,
+    1.221
+   ],
+   "offset": [
+    -3.45,
+    4.05,
+    4.5
+   ],
+   "pivot": [
+    -3.45,
+    4.05,
+    4.5
+   ],
+   "motion": "spinY",
+   "amp": 90,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Lids",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 72,
+   "size": [
+    4.2,
+    1.8,
+    0.3
+   ],
+   "offset": [
+    0.0,
+    10.8,
+    -1.05
+   ],
+   "pivot": [
+    0.0,
+    9.0,
+    -3.9
+   ],
+   "motion": "rockZ",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  }
+ ]
+}

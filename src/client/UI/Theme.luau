@@ -197,7 +197,7 @@ local Sizes = frozen({
 	}),
 	SlotQuantity = frozen({ Width = 44, Height = 20, Inset = 6, Size = 15, Stroke = 2.4 }),
 	IconTile = frozen({ Corner = 0.22, Stroke = 2, Letter = 0.6 }),
-	Toast = frozen({ Size = Vector2.new(360, 52), Rows = 3, Gap = 8, Top = 16, ZIndex = 100 }),
+	Toast = frozen({ Size = Vector2.new(360, 52), Gap = 8, Waiting = 3, Top = 16, ZIndex = 100 }),
 	-- `Rise` px over and under the text leave room for the two lines of a long message.
 	ToastPanel = frozen({ Corner = 6, Stroke = 3, Padding = 14, Rise = 5, LineFade = 0.35 }),
 	-- The Capture button sits in the bottom-right corner of the HUD, clear of the edge, with the
@@ -263,7 +263,8 @@ local Motion = frozen({
 	PopScale = 1.1,
 	ToastIn = TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 	ToastOut = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-	Toast = frozen({ InScale = 0.6, OutScale = 0.5, Seconds = 3.2 }),
+	-- A toast leaves after `Seconds`, or after `Hurried` when another waits for its place.
+	Toast = frozen({ InScale = 0.6, OutScale = 0.5, Seconds = 2.6, Hurried = 1.2 }),
 })
 
 -- R001-T042: the economy HUD and the panels of the pen. Pixels on the reference screen.
@@ -320,7 +321,7 @@ local Progress = frozen({
 	-- The Energy Drink: its caption over a glossy button that buys.
 	Drink = frozen({ Caption = 26, Button = Vector2.new(170, 52) }),
 	-- px from the bottom edge of the HUD to the Train and Stop button, centered.
-	PromptBottom = 140,
+	PromptBottom = 28,
 	-- How often the prompt and the drink look again at where the character stands.
 	CheckSeconds = 0.25,
 	-- The rebirth panel: the two bars at the top, what goes and what stays under them, and at the bottom,

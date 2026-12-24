@@ -12,7 +12,6 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
-local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -27,6 +26,7 @@ local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
+local Nearby = require(script.Parent.Nearby)
 
 type ClientContext = ClientContext.ClientContext
 type CartView = CartTypes.CartView
@@ -192,17 +192,6 @@ local function priceOf(cart: CartView): number
 	return if row then row.RepairPrice else 0
 end
 
--- Whether the local character stands beside where its cart is parked.
-local function isByCart(ctx: ClientContext): boolean
-	local layout, here = OwnPlot.layout(ctx), OwnPlot.standing(ctx)
-	if layout == nil or here == nil then
-		return false
-	end
-	local reach = 2 * PLACE.Near
-	local size = { x = layout.cartSize.x + reach, z = layout.cartSize.z + reach }
-	return WorldLayout.inRectangle(here, layout.cart, size)
-end
-
 -- What the button offers for `cart` to a player who is home, `near` where it is parked or not; nothing
 -- without a cart.
 local function offerOf(cart: CartView?, near: boolean): Offer?
@@ -268,7 +257,11 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 			ready = ctx.EconomyControls.coins() >= priceOf(cart)
 		end
 	end
-	showOffer(view, if OwnPlot.isHome(ctx) then offerOf(cart, isByCart(ctx)) else nil, ready)
+	showOffer(
+		view,
+		if OwnPlot.isHome(ctx) then offerOf(cart, Nearby.of(ctx) == "cart") else nil,
+		ready
+	)
 
 	local mode = if cart then cart.mode else nil
 	if mode == "broken" and view.mode ~= "broken" then

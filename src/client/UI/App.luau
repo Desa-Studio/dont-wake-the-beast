@@ -16,6 +16,8 @@ local CaptureButton = require(script.Parent.Hud.CaptureButton)
 local CartHud = require(script.Parent.Hud.CartHud)
 local ChatRoom = require(script.Parent.Hud.ChatRoom)
 local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
+local DangerEdge = require(script.Parent.Hud.DangerEdge)
+local DangerOrder = require(script.Parent.Hud.DangerOrder)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
@@ -26,6 +28,7 @@ local TopToasts = require(script.Parent.Hud.TopToasts)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local TutorialHint = require(script.Parent.Hud.TutorialHint)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
+local ZoneName = require(script.Parent.Hud.ZoneName)
 local Motion = require(script.Parent.Motion)
 local BiomesPanel = require(script.Parent.Panels.BiomesPanel)
 local CollectionPanel = require(script.Parent.Panels.CollectionPanel)
@@ -45,7 +48,7 @@ local WeightIndicator = require(script.Parent.World.WeightIndicator)
 type ClientContext = ClientContext.ClientContext
 type Screen = ClientContext.Screen
 
-type LayerSpec = { read Name: string, read Order: number }
+type LayerSpec = { read Name: string, read Order: number, read Insets: Enum.ScreenInsets }
 
 -- A layer as mounted: what covers the screen, which is a ScreenGui in the game, and the root the
 -- screens hang from, which is what scales.
@@ -53,10 +56,14 @@ type Layer = { gui: GuiBase2d, root: Frame, scale: UIScale }
 
 local SCOPE = "App"
 local SIZES = Theme.Sizes
--- The ScreenGui of each layer and its place in the drawing order: panels go over the HUD.
+-- Clear of the notch and of Roblox's own top bar buttons, which DeviceSafeInsets is not.
+local CLEAR = Enum.ScreenInsets.CoreUISafeInsets
+-- The ScreenGui of each layer and its place in the drawing order: what tints the whole screen, the HUD
+-- over it and the panels over both.
 local LAYERS: { [string]: LayerSpec } = {
-	hud = table.freeze({ Name = "Hud", Order = 10 }),
-	panel = table.freeze({ Name = "Panel", Order = 20 }),
+	edge = table.freeze({ Name = "Edge", Order = 5, Insets = Enum.ScreenInsets.None }),
+	hud = table.freeze({ Name = "Hud", Order = 10, Insets = CLEAR }),
+	panel = table.freeze({ Name = "Panel", Order = 20, Insets = CLEAR }),
 }
 table.freeze(LAYERS)
 
@@ -85,6 +92,10 @@ local screens: { Screen } = {
 	{ name = "BarrierHint", layer = "hud", build = BarrierHint.build },
 	{ name = "Announcement", layer = "hud", build = Announcement.build },
 	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
+	{ name = "DangerEdge", layer = "edge", build = DangerEdge.build },
+	{ name = "DangerOrder", layer = "hud", build = DangerOrder.build },
+	{ name = "ZoneName", layer = "hud", build = ZoneName.build },
+	-- After what goes before it, in the same place.
 	{ name = "TutorialHint", layer = "hud", build = TutorialHint.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
@@ -145,8 +156,8 @@ local function buildGui(spec: LayerSpec, guiRoot: Instance): GuiBase2d
 	gui.DisplayOrder = spec.Order
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	-- Clear of the notch and of Roblox's own top bar buttons, which DeviceSafeInsets is not.
-	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	gui.ScreenInsets = spec.Insets
+	gui.ClipToDeviceSafeArea = spec.Insets ~= Enum.ScreenInsets.None
 	return gui
 end
 

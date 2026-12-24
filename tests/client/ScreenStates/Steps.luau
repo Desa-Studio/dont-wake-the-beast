@@ -33,7 +33,7 @@ local Steps = {}
 Steps.home = Vector3.new(PLOT.origin.x, 3, PLOT.origin.z)
 Steps.treadmill = Vector3.new(PLOT.treadmill.x, 3, PLOT.treadmill.z)
 -- Beside where the cart is parked, off every circle of a stand.
-Steps.cart = Vector3.new(PLOT.cart.x + 6, 3, PLOT.cart.z)
+Steps.cart = Vector3.new(PLOT.cart.x + 5, 3, PLOT.cart.z)
 Steps.barrier = Vector3.new(0, 3, GATE.center.z + GATE.size.z / 2 + 18)
 -- Where ClientHarness puts its beasts, far from every plot.
 Steps.wild = Vector3.new(3000, 3, 3000)

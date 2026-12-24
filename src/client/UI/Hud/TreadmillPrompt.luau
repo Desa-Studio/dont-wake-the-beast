@@ -1,23 +1,21 @@
 --!strict
 -- TreadmillPrompt: the Train and Stop button of the player's own treadmill (E14), centered over the
--- bottom of the HUD. It offers Train while the character stands on its own treadmill, within
--- Config/Treadmill.MountReach, with empty arms; Stop while the player trains, wherever they are;
+-- bottom of the HUD. It offers Train while the character stands on its own treadmill or beside
+-- it (Hud/Nearby), with empty arms; Stop while the player trains, wherever they are;
 -- and nothing otherwise. Train pulses to invite and the button pops in when it appears.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
-local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
-local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
-local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
+local Nearby = require(script.Parent.Nearby)
 
 type ClientContext = ClientContext.ClientContext
 
@@ -45,23 +43,12 @@ type View = {
 
 local TreadmillPrompt = {}
 
--- Whether the local character stands within MountReach of the treadmill of its own plot.
-function TreadmillPrompt.nearOwnTreadmill(ctx: ClientContext): boolean
-	local layout, here = OwnPlot.layout(ctx), OwnPlot.standing(ctx)
-	if layout == nil or here == nil then
-		return false
-	end
-	local reach = 2 * Treadmill.MountReach
-	local size = { x = layout.treadmillSize.x + reach, z = layout.treadmillSize.z + reach }
-	return WorldLayout.inRectangle(here, layout.treadmill, size)
-end
-
 -- What the prompt offers now: Stop while training, Train on the own treadmill with empty arms.
 local function offerOf(ctx: ClientContext): Offer?
 	if ctx.ProgressControls.training() then
 		return "Stop"
 	end
-	if #ctx.TripControls.cargo() == 0 and TreadmillPrompt.nearOwnTreadmill(ctx) then
+	if #ctx.TripControls.cargo() == 0 and Nearby.of(ctx) == "treadmill" then
 		return "Train"
 	end
 	return nil
@@ -97,13 +84,10 @@ local function buildButton(holder: Frame, trove: Packages.Trove, onPress: () -> 
 	return button
 end
 
--- Puts the prompt PromptBottom px over the bottom edge, centered; on a phone, lower and between the
--- cart button and Calm.
+-- Puts the prompt at the bottom center, close to the edge: the character is right over it.
 local function place(root: Frame, compact: boolean)
-	local phone = Theme.Compact.Prompt
-	root.Position = if compact
-		then UDim2.new(0.5, -phone.Left, 1, -phone.Bottom)
-		else UDim2.new(0.5, 0, 1, -PROGRESS.PromptBottom)
+	local bottom = if compact then Theme.Compact.PromptBottom else PROGRESS.PromptBottom
+	root.Position = UDim2.new(0.5, 0, 1, -bottom)
 end
 
 -- Shows `offer` on the prompt, or hides it; a prompt that appears pops in.
