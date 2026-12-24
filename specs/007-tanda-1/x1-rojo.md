@@ -14,8 +14,9 @@ Nada. Un tramposo tampoco: pida lo que pida, no gana nada ni estropea el viaje d
 3. Salir a mitad y volver no repite ni una bestia ni una moneda, y entrar y salir no da más que quedarse (`ComeAndGo`).
 4. Dos clientes que piden cualquier cosa en cualquier momento dejan el servidor entero: ninguna bestia en dos brazos, ningún
    perfil que no se pueda volver a cargar, ningún fallo contado (`Mayhem`, doce semillas).
-5. Lo que un cliente mande por un remoto que solo va del servidor al cliente se oye y se suelta (`Wire`).
-6. En Studio, un cliente que se cambia la velocidad, la gravedad, el sitio o los muros no se mueve de donde dice el servidor.
+5. Un personaje que está en ningún sitio, con una bestia o sin ella, no gana nada ni rompe nada (`Nowhere`).
+6. Lo que un cliente mande por un remoto que solo va del servidor al cliente se oye y se suelta (`Wire`).
+7. En Studio, un cliente que se cambia la velocidad, la gravedad, el sitio o los muros no se mueve de donde dice el servidor.
 
 ## Decisiones
 
@@ -26,7 +27,9 @@ Nada. Un tramposo tampoco: pida lo que pida, no gana nada ni estropea el viaje d
 
 ## Evidencia
 
-- **Nube (2026-12-24):** `tests/security` e `Infra/Net`, 275 pruebas en verde. Con un fallo puesto a propósito en `Trip`, `Mayhem` salta en 11 de 12 semillas.
+- **Nube (2026-12-24):** `tests/security` e `Infra/Net`, 295 pruebas en verde. Con un fallo puesto a propósito en `Trip`, `Mayhem` salta en 11 de 12 semillas.
 - **Studio, un jugador:** teletransporte, `WalkSpeed` a 300, empuje ×1000, `NaN`, gravedad 0, portones borrados y carreta lanzada. El servidor no pasó de 18,2 studs
   por segundo ni dejó cruzar el portón. 3.000 peticiones en 0,2 s: pasan 10. Sin oyente, 60 MB se quedaban esperando en el servidor; con él, se sueltan.
+- **Lo nuevo de la tanda:** la noche, la bestia perdida, la estrella, el Gigante, la mascota, las insignias, los códigos y las invitaciones, leídos como
+  atacante. Los códigos traen sus ataques en su propia rama.
 - **Falta:** dos clientes de verdad a la vez.

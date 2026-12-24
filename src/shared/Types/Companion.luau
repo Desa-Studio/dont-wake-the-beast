@@ -1,6 +1,7 @@
 --!strict
 -- Companion: what the controllers of the beast that follows each player offer their peers (spec 007, M1);
 -- ClientContext makes a controller of each. A companion is named by the key of Rules/CompanionRules.
+local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
 
@@ -16,6 +17,8 @@ export type CompanionControlsApi = {
 }
 
 export type CompanionViewApi = {
+	-- How much of them shows from now on.
+	read setDetail: (detail: Creature.Detail) -> (),
 	-- What a tap on the companion of the player with that UserId does, on this client alone.
 	read pat: (userId: number) -> (),
 }

@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Companions)
 local CompanionRules = require(ReplicatedStorage.Shared.Rules.CompanionRules)
 local CompanionWalkRules = require(ReplicatedStorage.Shared.Rules.CompanionWalkRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local Hearts = require(script.Hearts)
 local Pet = require(script.Pet)
 
@@ -42,6 +43,7 @@ local connections = Trove.new()
 local companions: { [number]: Companion } = {}
 local folder: Folder? = nil
 local sinceCheck = 0
+local detail: Creature.Detail = "High"
 
 local function cheersOf(player: Instance): number
 	local value = player:GetAttribute(NAMES.Cheers)
@@ -104,10 +106,12 @@ local function inSight(userId: number, root: BasePart, camera: Vector3?, isShown
 	end
 	local studs = (camera - root.Position).Magnitude
 	local closest = Config.CloseStuds + if isShown then 0 else Config.CloseMargin
-	if userId == ctx.deps.userId and studs < closest then
+	local isOwn = userId == ctx.deps.userId
+	if isOwn and studs < closest then
 		return false
 	end
-	return studs < Config.ReachStuds + if isShown then Config.ReachMargin else 0
+	local reach = if detail == "Low" and not isOwn then Config.LowReachStuds else Config.ReachStuds
+	return studs < reach + if isShown then Config.ReachMargin else 0
 end
 
 local function ownerAt(root: BasePart): CompanionWalkRules.Owner
@@ -221,6 +225,11 @@ function CompanionView.start()
 	if frame then
 		connections:Connect(frame, step)
 	end
+end
+
+-- How much of them shows from now on: with "Low", of those of the others only the ones near the camera.
+function CompanionView.setDetail(wanted: Creature.Detail)
+	detail = wanted
 end
 
 -- What a tap on the companion of the player `userId` does, on this client alone: it jumps, with a heart.
