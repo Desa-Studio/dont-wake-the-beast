@@ -298,6 +298,8 @@ export type VipService = ServerModule
 -- The services of sprint 7: what Collection offers is in Types/Collection. Nobody reads Settings.
 export type CollectionService = ServerModule & CollectionTypes.CollectionApi<Session>
 export type SettingsService = ServerModule
+-- Tells every client which beast follows each player (spec 007, M1); no module reads it.
+export type CompanionsService = ServerModule
 export type TutorialService = ServerModule & TutorialTypes.TutorialApi<Session>
 -- Pays the goals after the tutorial (spec 006): its client asks through ClaimGoal, and no module reads it.
 export type GoalsService = ServerModule
@@ -332,6 +334,7 @@ export type ServerContext = {
 	read Vip: VipService,
 	read Collection: CollectionService,
 	read Settings: SettingsService,
+	read Companions: CompanionsService,
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
 	read Wonders: WondersService,
