@@ -165,6 +165,8 @@ export type NearBeast = {
 	read species: string,
 	-- The size the server shows on it, or nil when it is a normal one.
 	read size: string?,
+	-- The biome it wandered into, for a stray (spec 007).
+	read stray: string?,
 	read position: Vector3,
 	read body: BasePart,
 	-- How far over the middle of its body its drawing reaches, at its size.

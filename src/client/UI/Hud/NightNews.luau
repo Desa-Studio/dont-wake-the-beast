@@ -7,6 +7,7 @@ local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local LegendaryConfig = require(ReplicatedStorage.Shared.Config.Legendary)
 local Config = require(ReplicatedStorage.Shared.Config.Night)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local BiomeTypes = require(ReplicatedStorage.Shared.Types.Biome)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local NightTypes = require(ReplicatedStorage.Shared.Types.Night)
@@ -53,6 +54,22 @@ function NightNews.ofStory(story: BiomeTypes.LegendaryStory): News?
 	return { text = text, look = "Story", seconds = LegendaryConfig.StorySeconds }
 end
 
+-- What the banner says at dawn of the stray in the farthest biome the player has open, or nil when that is
+-- the last one: no beast comes from beyond it.
+function NightNews.ofStray(ctx: ClientContext): News?
+	local owned, order = ctx.BiomeControls.owned(), WorldLayout.biomes()
+	local farthest = 1
+	for index, biome in order do
+		farthest = if table.find(owned, biome) then index else farthest
+	end
+	local from = order[farthest + 1]
+	if from == nil then
+		return nil
+	end
+	local text = string.format(TEXTS.Stray, from, order[farthest])
+	return { text = text, look = "Stray", seconds = Config.NewsSeconds }
+end
+
 -- Calls `say` with each piece of news, and whether it goes over the one that is being told, until `trove` is
 -- cleaned. The story of a Legendary does: its next step may come right after.
 function NightNews.follow(
@@ -64,6 +81,10 @@ function NightNews.follow(
 		local news = NightNews.of(moment)
 		if news then
 			say(news, false)
+		end
+		local stray = if moment.phase == "Dawn" then NightNews.ofStray(ctx) else nil
+		if stray then
+			say(stray, false)
 		end
 	end)
 	trove:Connect(ctx.BiomeControls.LegendaryStory, function(story: BiomeTypes.LegendaryStory)
