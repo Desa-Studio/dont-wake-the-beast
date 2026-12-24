@@ -42,8 +42,9 @@ export type TutorialViewApi = {
 	read leadToBeast: () -> (),
 	-- The same for any place where a goal is done (spec 006): the nearest sleeping beast of those that are
 	-- wanted, the player's own treadmill or the circle of one of their stands. It ends when they get what
-	-- they came for: a beast in their arms, the treadmill or a window.
-	read leadTo: (place: Goal.Place, wanted: Wanted?) -> (),
+	-- they came for: a beast in their arms, the treadmill or a window, or once `isDone` says that there is
+	-- nothing left to do there.
+	read leadTo: (place: Goal.Place, wanted: Wanted?, isDone: (() -> boolean)?) -> (),
 	-- Fires when either of the first two changed.
 	read Changed: Signal<TutorialView?>,
 }
