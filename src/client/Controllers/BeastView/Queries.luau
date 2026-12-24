@@ -131,6 +131,7 @@ function Queries.sleepingNear<T>(
 				id = id,
 				species = species,
 				size = Queries.textOf(model, CreatureView.SizeAttribute),
+				stray = Queries.textOf(model, "Stray"),
 				position = body.Position,
 				body = body,
 				top = topOf(value),

@@ -45,6 +45,7 @@ function FakePlayers.join(self: FakePlayers, userId: number): Player
 	local fields = {
 		UserId = userId,
 		Name = `Player{userId}`,
+		DisplayName = `Kid{userId % 100}`,
 		Character = nil :: Model?,
 		CharacterAdded = characterAdded,
 	}

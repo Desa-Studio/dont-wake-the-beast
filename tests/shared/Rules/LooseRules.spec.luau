@@ -33,6 +33,9 @@ local BOX: LooseRules.Ground = {
 describe("LooseRules", function()
 	it("expires 10 s after the escape", function()
 		expect(LooseRules.expiresAt(1000)).toBe(1010)
+		expect(LooseRules.expiresAt(1000, "meadow_common")).toBe(1010)
+		-- A Legendary gives the whole server the time to get there.
+		expect(LooseRules.expiresAt(1000, "swamp_legendary")).toBe(1030)
 	end)
 
 	it("runs 10 studs per second along its heading", function()

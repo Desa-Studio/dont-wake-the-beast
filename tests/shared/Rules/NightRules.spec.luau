@@ -88,7 +88,7 @@ end)
 
 describe("NightRules.kindOf", function()
 	it("gives 25 % Golden Moon, 20 % Long Nap and 55 % normal nights in 1,000", function()
-		local counts = { Normal = 0, Golden = 0, Long = 0 }
+		local counts: { [string]: number } = { Normal = 0, Golden = 0, Long = 0 }
 		for index = INDEX, INDEX + 999 do
 			counts[NightRules.kindOf(index)] += 1
 		end
@@ -128,6 +128,52 @@ describe("NightRules.bringsLegendary", function()
 			expect(gaps[at] == 600 or gaps[at] == 900).toBe(true)
 		end
 		expect(#gaps >= 6).toBe(true)
+	end)
+end)
+
+describe("NightRules.darkness", function()
+	-- How dark it is at `second` of a normal night, `along` the map: 0 at the plaza and 1 at its end.
+	local function darkAt(second: number, along: number): number
+		local _, start = nightOf("Normal")
+		return NightRules.darkness(NightRules.at(start + second), along)
+	end
+
+	it("is none by day and all of it in the deep of the night", function()
+		expect({ darkAt(-100, 0), darkAt(-100, 1) }).toEqual({ 0, 0 })
+		expect({ darkAt(10, 0), darkAt(10, 1) }).toEqual({ 1, 1 })
+	end)
+
+	it("gets a little dark everywhere in the warning", function()
+		expect(darkAt(-7.5, 0) > 0).toBe(true)
+		expect(darkAt(-7.5, 1)).toBe(darkAt(-7.5, 0))
+		expect(darkAt(-0.01, 0) < 0.36).toBe(true)
+	end)
+
+	it("falls on the plaza first and on the end of the map last", function()
+		expect(darkAt(1, 0)).toBeCloseTo(1)
+		expect(darkAt(1, 1)).toBeCloseTo(0.35)
+		expect(darkAt(2.99, 1) > 0.95).toBe(true)
+	end)
+
+	it("dawns from the plaza to the end of the map", function()
+		expect(darkAt(21, 0)).toBeCloseTo(0)
+		expect(darkAt(21, 1)).toBeCloseTo(1)
+		expect(darkAt(22.99, 1) < 0.05).toBe(true)
+	end)
+end)
+
+describe("NightRules.edge", function()
+	it("crosses the map as the night falls and as it dawns, and is nowhere else", function()
+		local _, start = nightOf("Normal")
+		local function edgeAt(second: number): number?
+			return NightRules.edge(NightRules.at(start + second))
+		end
+		expect(edgeAt(-1)).toBeNil()
+		expect(edgeAt(0)).toBeCloseTo(0)
+		expect(edgeAt(1)).toBeCloseTo(0.5)
+		expect(edgeAt(2.5)).toBeNil()
+		expect(edgeAt(10)).toBeNil()
+		expect(edgeAt(21)).toBeCloseTo(0.5)
 	end)
 end)
 
