@@ -68,6 +68,11 @@ function Sight.step(sight: Sight, isGlass: boolean, seconds: number)
 		else math.max(sight.glass - step, goal)
 	for _, part in sight.parts do
 		part.LocalTransparencyModifier = sight.glass
+		-- The picture of a belt does not follow its block.
+		local picture = part:FindFirstChildOfClass("Texture")
+		if picture then
+			picture.LocalTransparencyModifier = sight.glass
+		end
 	end
 end
 

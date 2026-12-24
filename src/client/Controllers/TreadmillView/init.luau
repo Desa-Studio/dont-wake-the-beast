@@ -321,6 +321,7 @@ function TreadmillView.init(context: ClientContext)
 	Templates.configure({
 		models = context.deps.treadmillModels,
 		createMeshPart = context.deps.createMeshPart,
+		preload = context.deps.preload,
 		warn = function(message: string)
 			Log.warn(SCOPE, message)
 		end,
