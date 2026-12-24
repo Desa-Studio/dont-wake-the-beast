@@ -24,7 +24,7 @@ type Session = Context.Session
 
 local SCOPE = "NetRouter"
 local PROFILE: Profile.Profile = {
-	version = 7,
+	version = 8,
 	createdAt = 0,
 	beasts = {},
 	coins = 0,
@@ -44,6 +44,7 @@ local PROFILE: Profile.Profile = {
 	collectionClaimed = {},
 	settings = { sound = true, music = true, effects = "Auto" },
 	goalsDone = 0,
+	collectionDue = {},
 }
 local NOT_READY = { ok = false, code = "not_ready" }
 local RATE_LIMITED = { ok = false, code = "rate_limited" }

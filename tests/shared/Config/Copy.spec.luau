@@ -40,6 +40,7 @@ local GROUPS: { [string]: string } = {
 	BuyPass = "Shop",
 	SecondChanceRequest = "Shop",
 	ClaimCollectionReward = "Collection",
+	ClaimSpeciesReward = "Collection",
 	SetSettings = COMMON,
 	ClaimGoal = "Goals",
 }

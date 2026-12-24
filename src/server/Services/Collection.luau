@@ -1,7 +1,8 @@
 --!strict
--- Collection: owns `profile.collection` and `profile.collectionClaimed`: the species and mutations a
--- player delivered and the rewards of the biomes they completed (decision D95). It publishes both
--- under `collection` and answers ClaimCollectionReward, which pays each biome once in a lifetime.
+-- Collection: owns `profile.collection`, `collectionClaimed` and `collectionDue`: the species and
+-- mutations a player delivered, the rewards of the biomes they completed (decision D95) and what of the
+-- first has its own reward to collect (spec 007). It publishes them under `collection` and
+-- `collectionDue`, and answers ClaimCollectionReward and ClaimSpeciesReward, which pay each thing once.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -45,13 +46,29 @@ local function viewOf(profile: Profile.Profile): CollectionTypes.CollectionView
 	return { obtained = profile.collection, claimed = table.clone(profile.collectionClaimed) }
 end
 
--- Notes `entry` in `profile`; returns whether it was new.
+-- Tells the client of `session` what `profile` has and what waits to be collected.
+local function publish(session: Session, profile: Profile.Profile)
+	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
+	-- As the collection, it never changes inside.
+	ctx.PlayerStateSync.set(session, "collectionDue", profile.collectionDue)
+end
+
+-- Notes `entry` in `profile`, and its reward to collect, when it is new; returns whether it was. Both
+-- go in the same save: neither is ever there without the other.
 local function note(profile: Profile.Profile, entry: Economy.PenEntry): boolean
 	local obtained, isNew = CollectionRules.note(profile.collection, entry)
 	if isNew then
 		profile.collection = obtained
+		profile.collectionDue = CollectionRules.note(profile.collectionDue, entry)
 	end
 	return isNew
+end
+
+-- Asks for a save that nothing waits for.
+local function save(session: Session)
+	if not ctx.Persistence.saveSoon(session) then
+		Log.count(SCOPE, "save_failed")
+	end
 end
 
 -- Notes what the pen of `session`, which has just become ready, holds and the collection lacks: a
@@ -67,7 +84,7 @@ local function open(session: Session)
 	for _, entry in profile.beasts :: { any } do
 		note(profile, entry)
 	end
-	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
+	publish(session, profile)
 end
 
 -- Notes the beast `beastId` that the player of `session` delivered, into the pen or sold at its
@@ -83,10 +100,8 @@ local function delivered(session: Session, beastId: string)
 	if not note(profile, entry) then
 		return
 	end
-	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
-	if not ctx.Persistence.saveSoon(session) then
-		Log.count(SCOPE, "save_failed")
-	end
+	publish(session, profile)
+	save(session)
 	noted:Fire(session, entry.species, CollectionRules.formOf(entry))
 end
 
@@ -110,11 +125,35 @@ local function claim(session: Session, biome: string): Result.Result<number>
 		return paid
 	end
 	profile.collectionClaimed[biome] = true
-	ctx.PlayerStateSync.set(session, "collection", viewOf(profile))
-	if not ctx.Persistence.saveSoon(session) then
-		Log.count(SCOPE, "save_failed")
-	end
+	publish(session, profile)
+	save(session)
 	return Result.ok(reward)
+end
+
+-- Pays the player of `session` what waits for `species`, all its forms at once, and returns its coins.
+-- Refuses, and changes nothing, when it was never delivered, when nothing waits or when Wallet does not
+-- pay.
+local function claimSpecies(session: Session, species: string): Result.Result<number>
+	local profile = readyProfile(session)
+	if profile == nil then
+		return Result.fail("not_ready")
+	end
+	local coins = CollectionRules.dueCoins(profile.collectionDue, species)
+	if coins <= 0 then
+		local isHad = profile.collection[species] ~= nil
+		return Result.fail(if isHad then "already_claimed" else "incomplete")
+	end
+	-- As in `claim`, from the check to the mark nothing yields.
+	local paid = ctx.Wallet.change(session, coins, "collection")
+	if not paid.ok then
+		return paid
+	end
+	local left = table.clone(profile.collectionDue)
+	left[species] = nil
+	profile.collectionDue = left
+	publish(session, profile)
+	save(session)
+	return Result.ok(coins)
 end
 
 -- Stores dependencies. Must not yield.
@@ -123,7 +162,7 @@ function Collection.init(context: ServerContext)
 end
 
 -- Follows the deliveries and the sessions that become ready, the ones already ready included, and
--- answers ClaimCollectionReward.
+-- answers the two claims.
 function Collection.start()
 	connections:Connect(ctx.Trip.BeastDelivered, delivered)
 	connections:Connect(ctx.PlayerSession.SessionReady, open)
@@ -132,6 +171,9 @@ function Collection.start()
 	end
 	ctx.NetRouter.handle("ClaimCollectionReward", function(session, args: Context.ActionArgs)
 		return claim(session, args.biome)
+	end)
+	ctx.NetRouter.handle("ClaimSpeciesReward", function(session, args: Context.ActionArgs)
+		return claimSpecies(session, args.species)
 	end)
 end
 

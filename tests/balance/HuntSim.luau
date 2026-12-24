@@ -210,6 +210,18 @@ local function nameOf(entry: Economy.PenEntry): string
 	return if entry.size then `{name} {entry.size}` else name
 end
 
+-- Notes `entry` and collects at once what a new species or mutation pays.
+local function find(state: State, entry: Economy.PenEntry)
+	local had, isNew = CollectionRules.note(state.formsHad, entry)
+	if not isNew or not state.world.finds then
+		return
+	end
+	state.formsHad = had
+	local form = CollectionRules.formOf(entry)
+	state.coins += CollectionRules.findCoins(entry.species, form)
+	SimState.record(state, "find", `{entry.species} {form}`)
+end
+
 -- Puts `entry`, a beast of `species`, in the pen, which sells its worst one when it was full, and
 -- notes it in the collection.
 local function deliver(state: State, species: Beast.Species, entry: Economy.PenEntry)
@@ -221,6 +233,7 @@ local function deliver(state: State, species: Beast.Species, entry: Economy.PenE
 	state.speciesAt[species.id] = state.speciesAt[species.id] or state.now
 	state.firstHuntAt[species.biome] = state.firstHuntAt[species.biome] or state.now
 	SimState.record(state, "delivered", nameOf(entry))
+	find(state, entry)
 	claim(state, species.biome)
 end
 

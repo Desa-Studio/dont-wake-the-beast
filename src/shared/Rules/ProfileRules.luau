@@ -14,7 +14,7 @@ type Saved = { [string]: any }
 -- The steps between versions, each under the version it starts from.
 export type Migrations = { [number]: (saved: Saved) -> () }
 
-local CURRENT_VERSION = 7
+local CURRENT_VERSION = 8
 
 -- Returns every upgrade at level 0, in a new table on every call.
 local function noUpgrades(): Economy.UpgradeLevels
@@ -125,6 +125,13 @@ local function toVersion7(saved: Saved)
 	addMissing(saved, { goalsDone = 0 })
 end
 
+-- Version 8 adds the species and mutations whose reward waits: none, whatever the collection has (spec
+-- 007). It is set only when it is missing and nothing of version 7 is touched, so running it twice
+-- changes nothing.
+local function toVersion8(saved: Saved)
+	addMissing(saved, { collectionDue = {} })
+end
+
 -- MIGRATIONS[n] turns, in place, a profile of version n into one of version n + 1. A change of
 -- the profile adds its step here, raises CURRENT_VERSION, and comes with a test and with a
 -- fixture of version n in tests/fixtures.
@@ -135,6 +142,7 @@ local MIGRATIONS: Migrations = {
 	[4] = toVersion5,
 	[5] = toVersion6,
 	[6] = toVersion7,
+	[7] = toVersion8,
 }
 table.freeze(MIGRATIONS)
 
@@ -166,6 +174,7 @@ function ProfileRules.template(): Profile
 		collectionClaimed = {},
 		settings = ProfileChecks.defaultSettings(),
 		goalsDone = 0,
+		collectionDue = {},
 	}
 end
 
@@ -238,7 +247,7 @@ end
 
 -- Brings `data`, a profile as it was saved, to CURRENT_VERSION in the same table and returns it, with
 -- the name of each thing that came broken and was mended: runs the migrations it is missing, mends
--- the fields of versions 6 and 7 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
+-- the fields of versions 6 to 8 (ProfileChecks.mendFinish), fills the fields it lacks from the template,
 -- nested ones included, and validates the result. Throws when the version is newer than this
 -- server's, has no migration or is not a version, when a migration throws, when a field holds
 -- another type than the template's and when the result does not pass `validate`; `data` is then

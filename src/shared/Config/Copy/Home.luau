@@ -16,4 +16,16 @@ return frozen({
 		Gain = "+%s",
 		Mutated = "%s %s",
 	}),
+	-- What a rebirth gives, one card each; `Training` and `Was` take an amount per second.
+	Reborn = frozen({
+		Title = "REBIRTH %d!",
+		Training = "Training %s",
+		Was = "was %s",
+		Stay = "Your beasts stay!",
+		Cart = "New cart!",
+	}),
+	-- Under the name of the own pen: the most it makes while the player is not there.
+	Away = "Makes %s while you're away!",
+	-- On the card of a species or a mutation the player had never delivered.
+	Find = frozen({ Coins = "+%s" }),
 })

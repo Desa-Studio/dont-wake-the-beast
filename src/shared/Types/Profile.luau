@@ -44,6 +44,8 @@ export type Profile = {
 	settings: Settings.Settings,
 	-- How many goals after the tutorial the player collected, a whole number of 0 or more (spec 006).
 	goalsDone: number,
+	-- What of `collection` still has its reward to collect (spec 007).
+	collectionDue: Collection.Obtained,
 }
 
 return {}

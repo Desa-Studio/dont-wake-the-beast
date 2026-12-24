@@ -217,12 +217,12 @@ local function mendMarks(marks: { [any]: any }, path: string, mended: { string }
 	end
 end
 
--- As mendMarks, for each species of `collection`. A species left without a form goes too: having
+-- As mendMarks, for each species of `collection`, which goes by `name`. A species left without a form goes too: having
 -- the species is having a form of it.
 -- Reason: saved data, with keys and values of any type.
-local function mendCollection(collection: { [any]: any }, mended: { string })
+local function mendCollection(collection: { [any]: any }, name: string, mended: { string })
 	for species, forms in collection do
-		local path, before = `collection.{tostring(species)}`, #mended
+		local path, before = `{name}.{tostring(species)}`, #mended
 		local isReadable = type(species) == "string" and type(forms) == "table"
 		if isReadable then
 			mendMarks(forms, path, mended)
@@ -237,7 +237,7 @@ local function mendCollection(collection: { [any]: any }, mended: { string })
 end
 
 -- Repairs in `draft`, a profile on its way to the current version, what came broken in the fields of
--- versions 6 and 7, and only the broken part: a setting goes back to its default, a broken note or reward
+-- versions 6 to 8, and only the broken part: a setting goes back to its default, a broken note or reward
 -- is taken out, a beast of an unknown size is a normal one (decision D97) and a broken count of goals
 -- starts again. Returns the name of each
 -- thing it mended, empty when all was well. Never throws, whatever `draft` holds, and touches no
@@ -246,13 +246,14 @@ end
 function ProfileChecks.mendFinish(draft: { [string]: any }): { string }
 	local mended: { string } = {}
 	mendSettings(draft, mended)
-	for _, field in { "collection", "collectionClaimed" } do
+	for _, field in { "collection", "collectionClaimed", "collectionDue" } do
 		if draft[field] ~= nil and type(draft[field]) ~= "table" then
 			draft[field] = {}
 			table.insert(mended, field)
 		end
 	end
-	mendCollection(draft.collection or {}, mended)
+	mendCollection(draft.collection or {}, "collection", mended)
+	mendCollection(draft.collectionDue or {}, "collectionDue", mended)
 	mendMarks(draft.collectionClaimed or {}, "collectionClaimed", mended)
 	if draft.goalsDone ~= nil and not isWholeUpTo(draft.goalsDone, math.huge) then
 		draft.goalsDone = 0
