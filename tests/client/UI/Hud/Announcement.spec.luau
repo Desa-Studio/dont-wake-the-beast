@@ -274,12 +274,32 @@ describe("Announcement of the night", function()
 		goTo((nightOf("Long")))
 		expect(shown(root)).toBe("LONG NAP! 40s of deep sleep!")
 	end)
+end)
+
+describe("Announcement of a stray", function()
+	-- When the first dawn comes that brings a stray, or one that does not.
+	local function dawnWith(stray: boolean): number
+		local index = NightRules.at(harness.clock:now()).index
+		while NightRules.bringsStray(index) ~= stray do
+			index += 1
+		end
+		local _, endsAt = NightRules.spanOf(index)
+		return endsAt
+	end
+
+	it("tells of no stray after a night that brings none", function()
+		local root = build()
+		join()
+		goTo(dawnWith(false))
+		expect(shown(root)).toBe("Good morning! New beasts are out!")
+		ClientHarness.advance(harness, NightConfig.NewsSeconds + 0.1)
+		expect(hides(root)).toBe(true)
+	end)
 
 	it("lets the Legendary of a dawn go first, and then tells of the stray", function()
 		local root = build()
 		join()
-		local _, endsAt = nightOf("Normal")
-		goTo(endsAt)
+		goTo(dawnWith(true))
 		tell(DAWNMANE)
 		expect(shown(root)).toBe("A Legendary Dawnmane appeared in Meadow!")
 		ClientHarness.advance(harness, SECONDS + 0.1)
