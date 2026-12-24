@@ -218,7 +218,7 @@ def pen(samples: int, size) -> tuple[Image.Image, dict]:
 
 # Of each biome: the camera of its sheet, how far across that picture its giant is, and how much nearer to look.
 BIOMES = {
-    "meadow": ("meadow-craneo", 0.46, 1.0), "swamp": ("07-swamp", 0.526, 1.7), "canyon": ("09-canyon", 0.18, 0.86),
+    "meadow": ("meadow-craneo", 0.46, 1.0), "swamp": ("07-swamp", 0.526, 1.25), "canyon": ("09-canyon", 0.18, 0.86),
     "frost": ("13-frost", 0.17, 1.25), "volcano": ("16-volcano", 0.5, 1.0),
 }  # fmt: skip
 SHARE = 0.32  # of the width of the whole, what each one paints: its strip and what its lean takes
