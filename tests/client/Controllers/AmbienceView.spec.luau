@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -85,6 +86,52 @@ describe("AmbienceView", function()
 		wait(Ambience.Seconds + 0.5)
 		harness.ownPosition = nil
 		wait(3)
+		expect(Lighting.Brightness).toBeCloseTo(Ambience.Stages.Swamp.Brightness, 5)
+	end)
+end)
+
+describe("AmbienceView at night", function()
+	local night: NightRules.Moment
+
+	beforeEach(function()
+		night = NightRules.at(harness.clock:now())
+	end)
+
+	-- Brings the clock to `at`, and lets the light look where the player is.
+	local function goTo(at: number)
+		harness.clock:advance(at - harness.clock:now())
+		wait(0.3)
+	end
+
+	local function stars(): number
+		return (Lighting:FindFirstChildOfClass("Sky") :: Sky).StarCount
+	end
+
+	it("gets dark with stars, and at dawn has the light of the day again", function()
+		goTo(night.startsAt + 10)
+		expect(Lighting.Brightness).toBeCloseTo(Ambience.Night.Brightness, 5)
+		expect(stars() > 0).toBe(true)
+
+		goTo(night.endsAt + 5)
+		expect(Lighting.Brightness).toBeCloseTo(BRIGHTNESS, 5)
+		expect(air.Haze).toBeCloseTo(0.6, 5)
+		expect(stars()).toBe(0)
+	end)
+
+	it("gets dark at the end of the map after the plaza", function()
+		goTo(night.startsAt + 1.2)
+		expect(Lighting.Brightness).toBeCloseTo(Ambience.Night.Brightness, 5)
+		harness.ownPosition = inside("Volcano")
+		wait(0.3)
+		expect(Lighting.Brightness > Ambience.Night.Brightness + 0.3).toBe(true)
+	end)
+
+	it("comes back to the light of the stage the player walked into at night", function()
+		goTo(night.startsAt + 10)
+		harness.ownPosition = inside("Swamp")
+		wait(Ambience.Seconds + 0.5)
+		expect(Lighting.Brightness).toBeCloseTo(Ambience.Night.Brightness, 5)
+		goTo(night.endsAt + 5)
 		expect(Lighting.Brightness).toBeCloseTo(Ambience.Stages.Swamp.Brightness, 5)
 	end)
 end)

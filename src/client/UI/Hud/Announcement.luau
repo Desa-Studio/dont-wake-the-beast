@@ -340,8 +340,7 @@ local function follow(
 			look()
 		end
 	end)
-	voice = Speech.join(layer, ctx, "Banner", trove, look)
-	-- It speaks until it is gone.
+	voice = Speech.join(layer, ctx, "Banner", trove, look) -- It speaks until it is gone.
 	trove:Connect(banner:GetPropertyChangedSignal("Visible"), look)
 	local frame = ctx.deps.frame
 	if frame then

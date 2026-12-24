@@ -37,4 +37,21 @@ function AmbienceRules.between(from: Light, to: Light, share: number): Light
 	}
 end
 
+-- Returns `light` as it is once it got `dark`, from 0 to 1, on the way to `night`. The hour is the only
+-- number that jumps, with the sky, halfway.
+function AmbienceRules.atNight(light: Light, night: Light, dark: number): Light
+	if dark <= 0 then
+		return light
+	end
+	local mixed = AmbienceRules.between(light, night, dark)
+	mixed.ClockTime = if dark < 0.5 then light.ClockTime else night.ClockTime
+	return mixed
+end
+
+-- Returns how far along the map the depth `z` is: from 0, at the plaza and behind it, to 1 at its end.
+function AmbienceRules.along(z: number): number
+	local stages = WorldLayout.stages()
+	return math.clamp(-z / (stages.size.z / 2 - stages.center.z), 0, 1)
+end
+
 return AmbienceRules

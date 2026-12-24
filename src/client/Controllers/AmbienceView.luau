@@ -2,12 +2,14 @@
 -- AmbienceView: gives each stage of the map its light (Config/Ambience, decision D13 of spec 003), on
 -- this client alone: it changes over a couple of seconds when its player walks through a gate, from the
 -- light there is at that moment, so going in and out at once never leaves it halfway. In the base it is
--- the light of the place, read when the client starts.
+-- the light of the place, read when the client starts. Over all of them falls the night (spec 007, J1):
+-- it gets dark where the player is once the edge of the dark gets there, with its stars.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Config = require(ReplicatedStorage.Shared.Config.Ambience)
 local AmbienceRules = require(ReplicatedStorage.Shared.Rules.AmbienceRules)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 
@@ -35,10 +37,15 @@ local sky: Sky? = nil
 -- and how much of it went by.
 local home: Light? = nil
 local now: Light? = nil
+-- The pictures the sky wears.
+local shown: Config.Skybox? = nil
 local from: Light? = nil
 local target: Light? = nil
 local share = 1
 local sinceCheck = 0
+-- How dark it is where the player is, from 0 to 1, and how far along the map that is.
+local dark = 0
+local along = 0
 
 local function read(place: Lighting, atmosphere: Atmosphere): Light
 	return {
@@ -63,11 +70,12 @@ local function dress(box: Sky, pictures: Config.Skybox)
 	box.SkyboxUp, box.SkyboxDn = pictures.Up, pictures.Down
 end
 
-local function show(light: Light)
-	if sky and (now == nil or now.Sky ~= light.Sky) then
+-- Puts `light` on the place.
+local function paint(light: Light)
+	if sky and shown ~= light.Sky then
+		shown = light.Sky
 		dress(sky, light.Sky)
 	end
-	now = light
 	if lighting and air and grade then
 		lighting.ClockTime = light.ClockTime
 		lighting.Brightness = light.Brightness
@@ -83,6 +91,19 @@ local function show(light: Light)
 	end
 end
 
+-- Shows the light there is now, by day or as dark as it got.
+local function show()
+	if now == nil then
+		return
+	end
+	local isGolden = ctx.NightControls.moment().kind == "Golden"
+	local night = if isGolden then Config.GoldenNight else Config.Night
+	paint(AmbienceRules.atNight(now, night, dark))
+	if sky then
+		sky.StarCount = if dark < 0.5 then 0 else Config.StarCount
+	end
+end
+
 -- Turns to the light of where the player is; without a character, it stays.
 local function look()
 	local ownPosition = ctx.deps.ownPosition
@@ -90,6 +111,7 @@ local function look()
 	if position == nil then
 		return
 	end
+	along = AmbienceRules.along(position.Z)
 	local stage = AmbienceRules.stageAt(position.Z)
 	local wanted = if stage then Config.Stages[stage] or home else home
 	if wanted ~= target then
@@ -104,9 +126,15 @@ local function step(seconds: number)
 		sinceCheck = 0
 		look()
 	end
-	if share < 1 and from and target then
+	local wasDark = dark
+	dark = NightRules.darkness(ctx.NightControls.moment(), along)
+	local isTurning = share < 1
+	if isTurning and from and target then
 		share = math.min(1, share + seconds / Config.Seconds)
-		show(if share < 1 then AmbienceRules.between(from, target, share) else target)
+		now = if share < 1 then AmbienceRules.between(from, target, share) else target
+	end
+	if isTurning or dark ~= wasDark then
+		show()
 	end
 	debug.profileend()
 end
@@ -134,8 +162,8 @@ function AmbienceView.start()
 	lighting, air, grade, sky = place, atmosphere, effect, box
 	place.GlobalShadows = hasShadows
 	local light = read(place, atmosphere)
-	home, target = light, light
-	show(light)
+	home, target, now = light, light, light
+	show()
 	connections:Connect(frame, step)
 end
 

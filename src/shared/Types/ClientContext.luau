@@ -301,6 +301,7 @@ export type CartViewController = ClientModule & WorldViews.CartShow
 export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
 export type AmbienceViewController = ClientModule & WorldViews.Ambience
+export type NightViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
@@ -372,6 +373,7 @@ export type ClientContext = {
 	read LandmarkView: LandmarkViewController,
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
+	read NightView: NightViewController,
 	read Moments: MomentsController,
 	read Effects: EffectsController,
 	read Audio: AudioController,
