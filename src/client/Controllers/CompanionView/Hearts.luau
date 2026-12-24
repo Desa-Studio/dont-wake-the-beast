@@ -54,7 +54,7 @@ local function make(): Heart
 	local model = Instance.new("Model")
 	model.Name = "Heart"
 	for _, spec in BLOCKS do
-		local part = BlockParts.make(spec, Enum.Material.SmoothPlastic)
+		local part = BlockParts.make(spec, Enum.Material.Neon)
 		part.CastShadow = false
 		part.Parent = model
 	end

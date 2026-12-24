@@ -27,6 +27,9 @@ export type Pet = {
 	tall: number,
 	front: number,
 	doing: Doing,
+	-- How fast BeastView plays its clips, and where it was last put.
+	pace: number,
+	place: CFrame?,
 	-- How far it has come, in seconds, and how much it bounces and sits, from 0 to 1.
 	come: number,
 	bounce: number,
@@ -75,6 +78,7 @@ function Pet.measure(pet: Pet, beastView: BeastView)
 	pet.front = -low.Z * Config.FrontShare * scale
 	pet.touch.Size = (high - low) * scale
 	drawing:ScaleTo(scale)
+	pet.place = nil
 end
 
 local function touchBox(onTap: () -> ()): Part
@@ -108,6 +112,8 @@ function Pet.new(spec: ClientContext.DrawingSpec, beastView: BeastView, onTap: (
 		tall = 0,
 		front = 0,
 		doing = "Idle",
+		pace = 1,
+		place = nil,
 		come = 0,
 		bounce = 0,
 		sit = 0,
@@ -152,6 +158,11 @@ function Pet.step(pet: Pet, walk: Walk, doing: Doing, seconds: number, beastView
 		pet.doing = doing
 		beastView.playDrawing(pet.drawing, CLIPS[doing])
 	end
+	local pace = CompanionWalkRules.pace(doing, walk.speed, pet.tall)
+	if pace ~= pet.pace then
+		pet.pace = pace
+		beastView.paceDrawing(pet.drawing, pace)
+	end
 	local ease = 1 - math.exp(-Config.EaseRate * seconds)
 	pet.bounce += ((if walk.moving then 1 else 0) - pet.bounce) * ease
 	-- It gets up to jump.
@@ -166,6 +177,11 @@ function Pet.step(pet: Pet, walk: Walk, doing: Doing, seconds: number, beastView
 	end
 	grow(pet, seconds)
 	local place = placeOf(pet, walk)
+	-- Once it sits still there is nothing to move.
+	if place == pet.place then
+		return
+	end
+	pet.place = place
 	if pet.root then
 		-- BeastView has the pieces follow it.
 		pet.root.CFrame = place
@@ -185,6 +201,7 @@ function Pet.show(pet: Pet, walk: Walk, parent: Instance)
 	pet.come, pet.bounce, pet.sit, pet.stride, pet.joy, pet.jumps = 0, 0, 0, 0, 0, 0
 	pet.drawing:ScaleTo(pet.scale * Config.PopFrom)
 	pet.drawing:PivotTo(placeOf(pet, walk))
+	pet.place = nil
 	pet.drawing.Parent = parent
 	pet.touch.Parent = parent
 end
