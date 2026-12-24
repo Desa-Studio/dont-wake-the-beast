@@ -70,7 +70,7 @@ describe("RebirthMeter", function()
 
 	it("says it is ready with all of it", function()
 		push({ goals = 0, speed = 2000, coins = 20000 })
-		expect(Probe.shows(root, "Rebirth ready!")).toBe(true)
+		expect(Probe.shows(root, "Ready!")).toBe(true)
 	end)
 
 	it("goes away with a beast in the arms and after the last rebirth", function()

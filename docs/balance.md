@@ -883,3 +883,25 @@ en casa; «dormidas», los viajes que además llegan con todas dormidas; la últ
 - **La prueba cambia con el mapa:** `Marks.spec` pide ahora menos del 65 % y al menos 20 puntos menos que `Easy`, y juega 30 mapas en vez
   de 4. Para que `Risky` vuelva a asustar con razón habría que endurecer las etapas o contar los `Calm` en la primera bestia: cambia el
   ritmo del juego y no se ha tocado.
+
+## Los objetivos tras el tutorial (spec 006)
+
+`src/shared/Config/Goals.luau`. Doce, en orden; cada uno paga lo que hace el corral en 30 s, con 50 monedas como mínimo.
+
+- **El orden sigue lo que el jugador puede hacer.** La `Epic` de `Meadow` es `heavy` hasta unos 657 de `Speed`, así que va después de los
+  1.000: pedirla antes manda al jugador a perderla (`Goals.spec` lo comprueba con `MovementRules.indicator`).
+- **Los corrales que pide caben sin mejoras:** 4 y 8 bestias, con 10 huecos de partida.
+- **Casi no mueve el ritmo.** Simulado con 30 s de caminadora por viaje, sin objetivos y con ellos, en segundos:
+
+| Semilla, parcela | 1.er renacimiento | 2.º renacimiento |
+|---|---|---|
+| 1, 1 | 959 → 922 | 2.548 → 2.509 |
+| 1, 4 | 892 → 858 | 2.479 → 2.397 |
+| 2, 1 | 930 → 892 | 2.518 → 2.482 |
+| 2, 4 | 898 → 862 | 2.484 → 2.404 |
+| 3, 1 | 929 → 889 | 2.518 → 2.481 |
+| 3, 4 | 901 → 863 | 2.443 → 2.496 |
+
+  Las dos ventanas se cumplen (720–1.080 y 2.100–2.700), y `Rebirths.spec` no deja que un renacimiento se adelante más de un 10 %.
+- **Cuándo caen** (semilla 1, parcela 4): los tres primeros hacia los 250 s, 1.000 de `Speed` a los 511, la `Epic` y las 8 bestias a los
+  583, renacer a los 858, `Swamp` a los 1.269 y el segundo renacimiento a los 2.397. El jugador simulado va directo; uno de verdad tarda más.

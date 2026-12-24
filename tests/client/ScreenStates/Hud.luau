@@ -72,7 +72,7 @@ local HUD: { Steps.State } = {
 	},
 	{
 		name = "Hud.CanRebirth",
-		shows = { Steps.text("Ready to rebirth!"), Steps.text("Rebirth ready!") },
+		shows = { Steps.text("Ready to rebirth!"), Steps.text("Ready!") },
 		hides = { "GoalBar" },
 		seed = function(harness: Harness)
 			harness.ownPosition = Steps.home

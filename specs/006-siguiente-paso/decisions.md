@@ -16,4 +16,6 @@
 | D05 | La barra no se toca. Quien puede renacer lo lee en la línea, que lleva al puesto. | En teléfono un botón pide 44 px, y la barra mide menos |
 | D06 | El servidor guarda cuántos objetivos se cobraron (`goalsDone`, perfil versión 7). El avance lo calculan los dos lados con la misma regla, `GoalRules`. | El cliente ya recibe todos los datos: no hace falta otro bucle ni otro mensaje por segundo |
 | D07 | Un `goalsDone` roto vuelve a 0 y no deja fuera a nadie. | Como los ajustes en D97 de la 001: no es dinero ni una bestia |
-| D08 | Premio: 30 s de corral, con 50 monedas como mínimo. Los doce suman 6 min de corral en toda la partida. | Sirve para decidir, no para enriquecerse |
+| D08 | Premio: 30 s de corral, con 50 monedas como mínimo. | Sirve para decidir, no para enriquecerse: adelanta el primer renacimiento unos 35 s de 15 min (`docs/balance.md`) |
+| D09 | El módulo que cobra vive en `CrossCutting`, junto al tutorial, aunque paga monedas. | Necesita saber cuándo acaba el tutorial, y ningún servicio puede leerlo. Paga por `Wallet.change`, como todos |
+| D10 | La guía hacia algo de casa dura 60 s y se apaga al abrir una ventana, al entrenar o al cargar una bestia. Desde la caminadora, la línea pide bajarse antes. | Volver de un bioma lleva más de 30 s, y nadie sigue una flecha sin poder andar |

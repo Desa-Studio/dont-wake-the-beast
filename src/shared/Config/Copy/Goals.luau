@@ -30,5 +30,5 @@ return frozen({
 	Progress = "%s/%s",
 	-- The bar under the Speed: how much of the next rebirth the player has.
 	Rebirth = "Rebirth %d%%",
-	RebirthReady = "Rebirth ready!",
+	RebirthReady = "Ready!",
 })

@@ -14,11 +14,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Treadmill = require(ReplicatedStorage.Shared.Config.Treadmill)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
+local GoalRules = require(ReplicatedStorage.Shared.Rules.GoalRules)
 local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local RebirthRules = require(ReplicatedStorage.Shared.Rules.RebirthRules)
 local TreadmillRules = require(ReplicatedStorage.Shared.Rules.TreadmillRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
+local Collection = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Goal = require(ReplicatedStorage.Shared.Types.Goal)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local BalanceSim = require(script.Parent.BalanceSim)
 local HuntSim = require(script.Parent.HuntSim)
@@ -80,6 +83,7 @@ ProgressSim.SPRINT_4 = table.freeze({
 	sizes = false,
 	collects = false,
 	rewards = false,
+	goals = false,
 }) :: SimState.World
 -- The game of sprint 5, with the policy of D82: its three biomes and the carts, before sizes and rewards.
 ProgressSim.SPRINT_5 = table.freeze({
@@ -89,8 +93,9 @@ ProgressSim.SPRINT_5 = table.freeze({
 	sizes = false,
 	collects = false,
 	rewards = false,
+	goals = false,
 }) :: SimState.World
--- The whole game: a player who also goes for its collection and collects its rewards.
+-- The whole game: a player who also goes for its collection and collects its rewards and its goals.
 ProgressSim.FULL = table.freeze({
 	biomes = table.freeze(WorldLayout.biomes()),
 	carts = true,
@@ -98,6 +103,7 @@ ProgressSim.FULL = table.freeze({
 	sizes = true,
 	collects = true,
 	rewards = true,
+	goals = true,
 }) :: SimState.World
 
 -- The profile RebirthRules reads: the template with the simulation's Speed, coins, upgrades and
@@ -135,6 +141,41 @@ local function tryRebirth(sim: Sim): boolean
 	state.pending = { value = reborn.uncollected, at = state.now, rate = SimState.penRate(state) }
 	SimState.record(state, "rebirth", `{sim.rebirths}`)
 	return true
+end
+
+-- What the player has for the goals.
+local function factsOf(sim: Sim): Goal.Facts
+	local state = sim.state
+	local collection: Collection.Obtained = {}
+	for species in state.speciesAt do
+		collection[species] = { Normal = true }
+	end
+	local biomes = { state.world.biomes[1] }
+	table.move(state.biomes, 1, #state.biomes, 2, biomes)
+	return {
+		beasts = #state.pen,
+		speed = state.speed,
+		rebirths = sim.rebirths,
+		-- Reason: the simulation keeps the levels by name.
+		upgrades = state.levels :: any,
+		biomes = biomes,
+		collection = collection,
+	}
+end
+
+-- Collects every goal that is met, in order, as the player passes by.
+local function claimGoals(sim: Sim)
+	local state = sim.state
+	if not state.world.goals then
+		return
+	end
+	local goal, facts = GoalRules.at(state.goalsDone), factsOf(sim)
+	while goal and GoalRules.isMet(goal, facts) do
+		state.coins += GoalRules.reward(SimState.penRate(state))
+		state.goalsDone += 1
+		SimState.record(state, "goal", goal.Id)
+		goal = GoalRules.at(state.goalsDone)
+	end
 end
 
 -- Buys the next biomes while the balance pays for them.
@@ -214,6 +255,7 @@ local function round(sim: Sim): boolean
 	if not BalanceSim.collect(state) then
 		return false
 	end
+	claimGoals(sim)
 	if tryRebirth(sim) then
 		return true
 	end

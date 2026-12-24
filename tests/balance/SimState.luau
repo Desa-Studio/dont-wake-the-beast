@@ -22,6 +22,7 @@ export type EventKind =
 	| "bought"
 	| "biome"
 	| "reward"
+	| "goal"
 	| "trained"
 	| "rebirth"
 export type Event = {
@@ -32,8 +33,8 @@ export type Event = {
 }
 -- What the simulated game has: its biomes, in order, whether the rebirths give carts, whether a
 -- full pen sells its worst beast for a better one (decision D66), whether beasts have a size (D96),
--- whether the player goes for the species its collection misses, and whether a biome completed pays
--- its reward (D95).
+-- whether the player goes for the species its collection misses, whether a biome completed pays its
+-- reward (D95) and whether the goals after the tutorial pay theirs (spec 006).
 export type World = {
 	read biomes: { string },
 	read carts: boolean,
@@ -41,6 +42,7 @@ export type World = {
 	read sizes: boolean,
 	read collects: boolean,
 	read rewards: boolean,
+	read goals: boolean,
 }
 
 export type State = {
@@ -61,6 +63,8 @@ export type State = {
 	-- When the first beast of each species and of each biome was delivered.
 	speciesAt: { [string]: number },
 	firstHuntAt: { [string]: number },
+	-- How many goals were collected.
+	goalsDone: number,
 	-- When the reward of each biome was collected.
 	rewardAt: { [string]: number },
 	events: { Event },
@@ -103,6 +107,7 @@ function SimState.new(options: Options, world: World): State
 		slots = 0,
 		speciesAt = {},
 		firstHuntAt = {},
+		goalsDone = 0,
 		rewardAt = {},
 		events = {},
 		rng = Random.new(options.seed),

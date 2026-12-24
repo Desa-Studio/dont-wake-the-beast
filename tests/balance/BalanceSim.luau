@@ -26,6 +26,7 @@ local FIRST_WORLD: SimState.World = table.freeze({
 	sizes = false,
 	collects = false,
 	rewards = false,
+	goals = false,
 })
 
 local BalanceSim = {}

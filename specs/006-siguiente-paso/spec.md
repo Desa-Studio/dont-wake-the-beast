@@ -21,7 +21,7 @@ El jugador nuevo tiene que saber siempre qué hacer ahora y cuánto le falta par
 **Barra de renacer.** Bajo el contador de `Speed`: icono, barra y `Rebirth 74%`.
 
 - La cifra es la peor de las dos partes que pide el renacimiento, `Speed` y monedas.
-- Con todo cumplido dice `Rebirth ready!` y late. Tras el décimo renacimiento desaparece.
+- Con todo cumplido dice `Ready!` y late. Tras el décimo renacimiento desaparece.
 
 Las dos salen cuando termina el tutorial y se esconden con una bestia encima.
 

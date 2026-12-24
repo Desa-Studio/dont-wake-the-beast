@@ -26,6 +26,11 @@ local OPTIONS: ProgressSim.Options = { seed = 1, plot = 4, seconds = 10000, trai
 -- The whole game of a player whose world lost Canyon.
 local NO_CANYON: SimState.World = table.clone(ProgressSim.FULL) :: any
 (NO_CANYON :: any).biomes = { "Meadow", "Swamp" }
+-- The whole game but for the goals after the tutorial.
+local NO_GOALS: SimState.World = table.clone(ProgressSim.FULL) :: any
+(NO_GOALS :: any).goals = false
+-- The goals pay a player to know what to do, not to go faster: the most they may take off a rebirth.
+local GOALS_SHARE = 0.1
 
 local function within(value: number?, window: { number }): boolean
 	return value ~= nil and value >= window[1] and value <= window[2]
@@ -58,6 +63,50 @@ describe("ProgressSim", function()
 
 	it("gives the same events for the same seed", function()
 		expect(ProgressSim.run(OPTIONS)).toEqual(ProgressSim.run(OPTIONS))
+	end)
+end)
+
+describe("ProgressSim with the goals after the tutorial", function()
+	-- The run of `seed` on `plot`, with `world`.
+	local function run(seed: number, plot: number, world: SimState.World?): ProgressSim.Run
+		return ProgressSim.run({
+			seed = seed,
+			plot = plot,
+			seconds = 3000,
+			trainPerTrip = 30,
+			world = world,
+		})
+	end
+
+	it("does the first six before the first rebirth", function()
+		for seed = 1, 3 do
+			local events, done = run(seed, 4).events, {}
+			for _, event in events do
+				if event.kind == "goal" then
+					table.insert(done, event.detail)
+				elseif event.kind == "rebirth" then
+					break
+				end
+			end
+			expect({ seed, done }).toEqual({
+				seed,
+				{ "beasts4", "speed300", "upgrades3", "speed1000", "epic", "beasts8" },
+			})
+		end
+	end)
+
+	it("brings the first two rebirths forward by a tenth at most", function()
+		for seed = 1, 3 do
+			for _, plot in { 1, 4 } do
+				local with = ProgressSim.rebirthsAt(run(seed, plot).events)
+				local without = ProgressSim.rebirthsAt(run(seed, plot, NO_GOALS).events)
+				for index = 1, 2 do
+					local label = `seed {seed} plot {plot}: {without[index]} -> {with[index]}`
+					local isNear = with[index] >= without[index] * (1 - GOALS_SHARE)
+					expect({ label, isNear }).toEqual({ label, true })
+				end
+			end
+		end
 	end)
 end)
 

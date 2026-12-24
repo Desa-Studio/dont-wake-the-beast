@@ -69,7 +69,7 @@
    "title": "Reglas, contenido y perfil versión 7",
    "prompt": "Sigue la ficha de R006-T001 en specs/006-siguiente-paso/plan.md.",
    "depends_on": [],
-   "status": "pending",
+   "status": "done",
    "profile": "standard",
    "approval": "not_required",
    "acceptance": [
@@ -86,7 +86,7 @@
    "depends_on": [
     "R006-T001"
    ],
-   "status": "pending",
+   "status": "done",
    "profile": "standard",
    "approval": "not_required",
    "acceptance": [
@@ -102,7 +102,7 @@
    "depends_on": [
     "R006-T002"
    ],
-   "status": "pending",
+   "status": "done",
    "profile": "standard",
    "approval": "not_required",
    "acceptance": [
@@ -117,7 +117,7 @@
    "depends_on": [
     "R006-T003"
    ],
-   "status": "pending",
+   "status": "done",
    "profile": "standard",
    "approval": "not_required",
    "acceptance": [
