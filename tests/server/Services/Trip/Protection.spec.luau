@@ -1,5 +1,5 @@
 --!strict
--- Tests for Trip, the protection the tutorial asks for (decision D90): the bars of the cargo stop
+-- Tests for Trip, the protection the tutorial asks for (decision D90): the bar of the beast it names stops
 -- at ProtectedSleep instead of reaching 0, until the trip ends.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -38,7 +38,7 @@ end)
 -- The player of `session` loads a beast of `species` and Trip is asked to protect it.
 local function protect(session: Session, species: string): string
 	local beastId = CartSteps.capture(h, session, species)
-	h.ctx.Trip.setEscapeProtection(session, true)
+	h.ctx.Trip.setEscapeProtection(session, beastId)
 	return beastId
 end
 
@@ -89,10 +89,10 @@ describe("A protected cargo that is calmed or no longer protected", function()
 	it("may be asked for again and stops when it is turned off", function()
 		local _, session = PenSteps.seeded(h, A, {})
 		local beastId = protect(session, EscapeSteps.COMMON)
-		h.ctx.Trip.setEscapeProtection(session, true)
+		h.ctx.Trip.setEscapeProtection(session, beastId)
 		ServerHarness.run(h, LONG_SECONDS)
 
-		h.ctx.Trip.setEscapeProtection(session, false)
+		h.ctx.Trip.setEscapeProtection(session, nil)
 		ServerHarness.run(h, 10)
 
 		expect(EscapeSteps.stateOf(h, beastId)).toBe("Loose")
@@ -124,9 +124,9 @@ describe("The protection after the trip", function()
 		expect(CartSteps.bar(h, session, 1) < 92).toBe(true)
 	end)
 
-	it("cannot be asked for without cargo", function()
+	it("cannot be asked for a beast nobody carries", function()
 		local _, session = PenSteps.seeded(h, A, {})
-		h.ctx.Trip.setEscapeProtection(session, true)
+		h.ctx.Trip.setEscapeProtection(session, "nobody")
 
 		local beastId = EscapeSteps.wake(h, session, EscapeSteps.COMMON)
 
@@ -135,10 +135,11 @@ describe("The protection after the trip", function()
 end)
 
 describe("A protected cargo in a cart", function()
-	it("puts its beasts back to 15 and takes no more from the cage", function()
+	it("puts its beast back to 15 and takes no more from the cage", function()
 		local _, session = CartSteps.enter(h, A)
-		EscapeSteps.load(h, session, EscapeSteps.COMMON)
-		h.ctx.Trip.setEscapeProtection(session, true)
+		local beastId = CartSteps.capture(h, session, EscapeSteps.COMMON)
+		CartSteps.untilAwake(h, session, 1)
+		h.ctx.Trip.setEscapeProtection(session, beastId)
 		EscapeSteps.settle(h)
 		local cage = CartSteps.cage(h, session)
 		expect(cage > 0).toBe(true)
@@ -147,6 +148,19 @@ describe("A protected cargo in a cart", function()
 
 		expect(CartSteps.view(h, session).mode).toBe("out")
 		expect(CartSteps.cage(h, session)).toBe(cage)
-		expect(h.ctx.Trip.countOf(session)).toBe(2)
+		expect(h.ctx.Trip.countOf(session)).toBe(1)
+	end)
+
+	it("covers one of two alike, the first that was named", function()
+		local _, session = CartSteps.enter(h, A)
+		local first = CartSteps.capture(h, session, EscapeSteps.COMMON)
+		h.ctx.Trip.setEscapeProtection(session, first)
+		local second = CartSteps.capture(h, session, EscapeSteps.COMMON)
+		h.ctx.Trip.setEscapeProtection(session, second)
+
+		CartSteps.untilAwake(h, session, 2)
+
+		expect(CartSteps.bar(h, session, 2)).toBe(0)
+		expect(CartSteps.bar(h, session, 1) >= TripConfig.ProtectedSleep).toBe(true)
 	end)
 end)

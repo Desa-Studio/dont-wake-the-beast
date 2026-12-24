@@ -15,8 +15,8 @@ export type Speaker =
 	"Danger"
 	| "Trip"
 	| "Banner"
-	| "Giant"
 	| "Wonder"
+	| "Giant"
 	| "Zone"
 	| "Tutorial"
 	| "Goal"
@@ -28,9 +28,10 @@ export type Voice = {
 	read may: () -> boolean,
 }
 
--- The first one speaks over the others.
+-- The first one speaks over the others. What says it in seconds goes before a giant, which takes over a minute: a
+-- mutation or a star that waited for it would be old news.
 local ORDER: { Speaker } =
-	{ "Danger", "Trip", "Banner", "Giant", "Wonder", "Zone", "Tutorial", "Goal" }
+	{ "Danger", "Trip", "Banner", "Wonder", "Giant", "Zone", "Tutorial", "Goal" }
 table.freeze(ORDER)
 
 -- Who wants to speak on a layer and what is called when that changes, by speaker.

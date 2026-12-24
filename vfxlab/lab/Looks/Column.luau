@@ -9,14 +9,17 @@ local FARTHEST = 400
 
 export type Column = (t: number, eye: Vector3) -> ()
 
--- The column alone, for the looks that end in one. `leaves` is when it closes.
+-- The column alone, for the looks that end in one. `leaves` is when it closes. With `gap`, the thread is gone
+-- that many seconds before the hit.
 local function column(
 	folder: Instance,
 	at: CFrame,
 	colors: { Color3 },
 	low: boolean,
-	leaves: number
+	leaves: number,
+	gap: number?
 ): Column
+	local lands = -(gap or 0)
 	local core = Kit.piece(folder, Enum.PartType.Cylinder, colors[1], low)
 	local body = Kit.piece(folder, Enum.PartType.Cylinder, colors[2], low)
 	-- In `Low`, an adornment: a plain piece takes the light of the night and turns into a dark pipe.
@@ -39,7 +42,7 @@ local function column(
 		local tall = HEIGHT * share
 		local width = math.max(far * 0.03, 4) * share
 		-- Falling, opening, settling, leaving.
-		local fall = Kit.into(Kit.part(t, -0.35, 0))
+		local fall = Kit.into(Kit.part(t, lands - 0.35, lands))
 		local open = Kit.lerp(0.5, width * 1.5, Kit.out(t / 0.12))
 		if t > 0.12 then
 			open = Kit.lerp(width * 1.5, width, Kit.out(Kit.part(t, 0.12, 0.7)))
@@ -50,7 +53,7 @@ local function column(
 		local near = 1 - Kit.part(far, 15, 25)
 		if t < 0 then
 			local height = tall * fall
-			put(core, if t < -0.35 then 0 else 0.5, height, 0.1)
+			put(core, if t < lands - 0.35 or (gap and t >= lands) then 0 else 0.5, height, 0.1)
 			core.CFrame = CFrame.new(ground + Vector3.new(0, tall - height / 2, 0)) * UPRIGHT
 			body.Transparency = 1
 			return

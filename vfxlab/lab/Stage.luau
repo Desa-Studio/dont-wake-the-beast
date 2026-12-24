@@ -88,7 +88,7 @@ function Stage.beast(at: CFrame, look: string): Model
 	for name, mutation in BeastLook.Mutations do
 		if
 			look:find(name)
-			or (look == "Birth" and name == "Crystal")
+			or ((look:find("Birth") or look == "Trial") and name == "Crystal")
 			or (look == "Strike" and name == "Shadow")
 		then
 			accent = mutation.Accent

@@ -63,9 +63,10 @@ export type TripApi<S> = {
 	read BeastEscaped: Signal<S, string>,
 	read TripStarted: Signal<S>,
 	read TripEnded: Signal<S, EndReason>,
-	-- While on, no bar of what is carried now goes below ProtectedSleep; it ends with the trip
-	-- (the first beast of the tutorial, decision D90).
-	read setEscapeProtection: (session: S, on: boolean) -> (),
+	-- The bar of the carried beast `beastId`, and of no other, does not go below ProtectedSleep until it
+	-- leaves the arms (the beast the tutorial asks for, decision D90). Only the first asked for counts;
+	-- nil ends it.
+	read setEscapeProtection: (session: S, beastId: string?) -> (),
 	-- Asked by Carts before it breaks a cart whose cage is at 0: true while its cargo may still be
 	-- saved, and the cart stays whole (decision D89).
 	read holdsCage: (session: S) -> boolean,

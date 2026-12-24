@@ -10,6 +10,7 @@ local PoseRules = require(ReplicatedStorage.Shared.Rules.PoseRules)
 local SneakRules = require(ReplicatedStorage.Shared.Rules.SneakRules)
 local Pose = require(ReplicatedStorage.Shared.Types.Pose)
 local Blur = require(script.Parent.Blur)
+local Finger = require(script.Parent.Finger)
 local Rig = require(script.Parent.Rig)
 
 -- What a player does that has a pose. The last three take a moment.
@@ -22,6 +23,7 @@ export type Body = {
 	read humanoid: Humanoid,
 	read rig: Rig.Rig,
 	read blur: Blur.Blur,
+	read finger: Finger.Finger,
 	read pose: Pose.Pose,
 	-- How much of the pose shows, from 0 to 1.
 	weight: number,
@@ -180,6 +182,8 @@ function Acts.step(body: Body, news: News, seconds: number)
 		body.pose.legs *= 1 - body.air
 		Blur.show(body.blur, 0)
 	end
+	-- Once the hand is there.
+	Finger.show(body.finger, if body.act == "hush" then body.rig.settled else 0)
 	body.rig.settled = math.min(body.rig.settled + seconds / Config.TurnSeconds, 1)
 end
 

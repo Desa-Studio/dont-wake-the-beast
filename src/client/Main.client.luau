@@ -62,6 +62,7 @@ local Stands = require(Controllers.Stands)
 local TreadmillView = require(Controllers.TreadmillView)
 local TripControls = require(Controllers.TripControls)
 local TutorialView = require(Controllers.TutorialView)
+local WeatherView = require(Controllers.WeatherView)
 local WildBeastView = require(Controllers.WildBeastView)
 local WonderControls = require(Controllers.WonderControls)
 local ClientState = require(script.Parent.State.ClientState)
@@ -106,6 +107,7 @@ local MODULES: { Lifecycle.Module } = {
 	AmbienceView,
 	SceneryView,
 	NightView,
+	WeatherView,
 	GiantView,
 	Moments,
 	Effects,
@@ -342,6 +344,7 @@ local expected: ClientContext.ClientContext = {
 	AmbienceView = AmbienceView,
 	SceneryView = SceneryView,
 	NightView = NightView,
+	WeatherView = WeatherView,
 	GiantView = GiantView,
 	Moments = Moments,
 	Effects = Effects,

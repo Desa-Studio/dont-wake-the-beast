@@ -85,6 +85,28 @@ local function covers(one: Piece, other: Piece): boolean
 		and Device.shared(one.seen, other.seen) ~= nil
 end
 
+-- What leaves on its own before anything comes over it: the name of a biome is said at its entrance, far from
+-- the barrier at its end.
+local PASSING = "ZoneName"
+
+-- The screen of the HUD that `piece` belongs to.
+local function screenOf(piece: Piece): string?
+	return string.match(piece.name, "^/([^/ ]+)")
+end
+
+-- Whether `button`, of one screen of the HUD, is over the letters or the bar of another one. What a screen puts
+-- on its own button is its own business.
+local function hides(button: Piece, piece: Piece): boolean
+	local isRead = piece.isText or string.match(piece.name, "/ProgressBar$") ~= nil
+	return isRead
+		and button.group == "Hud"
+		and piece.group == "Hud"
+		and screenOf(button) ~= screenOf(piece)
+		and screenOf(piece) ~= PASSING
+		and button.seen ~= nil
+		and Device.shared(button.seen, piece.ink) ~= nil
+end
+
 -- Notes whether `piece`, a button, a window or a list, leaves the screen of `device` or what holds it.
 local function checkEdges(name: string, state: string, device: Device, piece: Piece)
 	local screen = Rect.new(Vector2.zero, device.area.AbsoluteSize)
@@ -108,6 +130,11 @@ local function checkButton(name: string, state: string, pieces: { Piece }, index
 	for other = index + 1, #pieces do
 		if pieces[other].isButton and covers(piece, pieces[other]) then
 			note("apart", name, `{line} and {pieces[other].name}`)
+		end
+	end
+	for _, other in pieces do
+		if hides(piece, other) then
+			note("read", name, `{line} and {other.name}`)
 		end
 	end
 end
@@ -234,6 +261,7 @@ local RULES: { { read name: string, read rule: string } } = {
 	{ name = "shows what each state is about", rule = "shown" },
 	{ name = "keeps every button, window and list inside the screen", rule = "screen" },
 	{ name = "covers no button with another", rule = "apart" },
+	{ name = "covers no text nor bar of the HUD with the button of another screen", rule = "read" },
 	{
 		name = "keeps every button and list inside its window and every clipping parent",
 		rule = "window",

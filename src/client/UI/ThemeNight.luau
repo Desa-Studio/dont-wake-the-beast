@@ -43,15 +43,17 @@ local Moon = frozen({
 	-- How wide what turns behind it is, in moons.
 	Rays = 1.85,
 	RaysFade = 0.55,
-	-- How many times as big it is while it is about to fall.
-	Grown = 1.3,
+	-- How many times as big it is while it is about to fall: with its beat and the rebound of `Grow` it stays
+	-- in the gap the clock leaves it.
+	Grown = 1.12,
 	Grow = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 })
 
 -- The clock: on a big layer, `Left` and `Top` px from its corner, beside the buttons; on a phone it is one
 -- more counter, with `Above` of them over it. The caption goes under the time.
 local Clock = frozen({
-	Size = Vector2.new(184, 58),
+	-- It ends before the goal at the middle of the narrowest screen that is not a phone (1,050 px).
+	Size = Vector2.new(166, 58),
 	Left = 178,
 	Top = 14,
 	Above = 3,

@@ -1,12 +1,13 @@
 --!strict
--- Strays: after each night a Common of the next biome sleeps at the end of each biome but the last one, for
--- who dares to go that far (spec 007, J1). One that nobody caught goes as the next one comes, so there are
--- never two asleep in a biome. It is a young one, Small and with no mutation: worth less and easier to carry.
+-- Strays: after every other night a Common of the next biome sleeps at the end of each biome but the last
+-- one, for who dares to go that far (spec 007, J1). One that nobody caught goes with the night after, so
+-- there are never two asleep in a biome, nor one when a star falls. It is a young one, Small and with no mutation: worth less and easier to carry.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Night)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
@@ -44,14 +45,18 @@ local function commonOf(biome: string): string?
 	return nil
 end
 
--- Brings a stray to `host` instead of the one before. When no point can be drawn there is none until the
--- next night, and the failure is counted.
-local function bring(host: Host)
+-- Takes away the last stray of `host`, if nobody caught it.
+local function clear(host: Host)
 	local old = last[host.biome]
 	if old then
 		last[host.biome] = nil
 		hooks.vanish(old)
 	end
+end
+
+-- Brings a stray to `host`. When no point can be drawn there is none until the next time, and the failure is
+-- counted.
+local function bring(host: Host)
 	local drawn, point = pcall(SpawnRules.drawClear, rng, host.biome, BAND, host.blocked)
 	if not drawn then
 		Log.count(SCOPE, "stray_failed")
@@ -83,9 +88,12 @@ function Strays.start(trove: Packages.Trove)
 			table.insert(hosts, { biome = biome, species = species, blocked = blocked })
 		end
 	end
-	trove:Connect(night.Dawned, function()
+	trove:Connect(night.Dawned, function(index: number)
 		for _, host in hosts do
-			bring(host)
+			clear(host)
+			if NightRules.bringsStray(index) then
+				bring(host)
+			end
 		end
 	end)
 end
