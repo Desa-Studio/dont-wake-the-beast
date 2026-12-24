@@ -73,7 +73,7 @@ local function snoring(drawings: { Model }): number
 	local count = 0
 	for _, drawing in drawings do
 		local bubble = drawing:FindFirstChild("Bubble") :: BasePart
-		count += if bubble.Transparency == 0 then 1 else 0
+		count += if bubble.Transparency == CreatureView.BubbleThrough then 1 else 0
 	end
 	return count
 end

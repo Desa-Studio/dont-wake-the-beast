@@ -1,5 +1,5 @@
 --!strict
--- Tests for Carts/Rig: the server's body of a cart, hitched to its owner by a rod as in trial D40.
+-- Tests for Carts/Rig: the server's body of a cart, hitched to its owner by a stiff tongue.
 local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -57,8 +57,8 @@ local function partsOf(model: Model): { BasePart }
 	return parts
 end
 
-local function rodOf(rig: Rig.Rig): RodConstraint?
-	return rig.model:FindFirstChildWhichIsA("RodConstraint", true)
+local function jointOf(rig: Rig.Rig): CylindricalConstraint?
+	return rig.model:FindFirstChildWhichIsA("CylindricalConstraint", true)
 end
 
 describe("Carts/Rig.build", function()
@@ -192,7 +192,7 @@ describe("Carts/Rig on the seams of the ground", function()
 end)
 
 describe("Carts/Rig.hitch", function()
-	it("hitches the cart behind the character with a rod of 4 studs", function()
+	it("hitches the cart behind the character with a stiff tongue of 4 studs", function()
 		local rig = Rig.build(1, OWNER, root)
 		local model = character(CFrame.new(0, 3, 0))
 
@@ -202,18 +202,38 @@ describe("Carts/Rig.hitch", function()
 		expect(position.Z).toBeCloseTo(8.1, 3)
 		expect(position.X).toBeCloseTo(0, 3)
 		expect(position.Y).toBeCloseTo(1.4, 3)
-		local rod = rodOf(rig)
-		assert(rod, "expected a rod")
-		expect(rod.Length).toBe(4)
+		local joint = assert(jointOf(rig), "expected a joint")
 		expect(CartsConfig.HitchLength).toBe(4)
 		expect(rig.body.Anchored).toBe(false)
 		expect(rig.hitchedTo).toBe(model)
-		local onRoot = assert(rod.Attachment0, "expected the rod on the root")
-		local onCart = assert(rod.Attachment1, "expected the rod on the cart")
+		local onRoot = assert(joint.Attachment0, "expected the joint on the root")
+		local onCart = assert(joint.Attachment1, "expected the joint on the cart")
 		expect(onRoot.Name).toBe("CartHitch")
 		expect(onRoot.Parent).toBe(model.PrimaryPart)
 		expect(onCart.Parent).toBe(rig.body)
-		expect((onRoot.WorldPosition - onCart.WorldPosition).Magnitude).toBeCloseTo(4, 1)
+		-- The tip of the tongue is on the owner, wherever it is in height, and 4 studs off the front.
+		local apart = onRoot.WorldPosition - onCart.WorldPosition
+		expect(Vector3.new(apart.X, 0, apart.Z).Magnitude).toBeCloseTo(0, 3)
+		expect(-onCart.Position.Z - rig.body.Size.Z / 2).toBeCloseTo(4, 3)
+		-- Both turn round the vertical, the only way the joint lets go: a jump lifts no cart.
+		for _, attachment in { onRoot, onCart } do
+			expect(attachment.WorldAxis.Y).toBeCloseTo(1, 3)
+		end
+		expect({ joint.LimitsEnabled, joint.InclinationAngle }).toEqual({ false, 0 })
+	end)
+end)
+
+describe("Carts/Rig on the way", function()
+	it("swings to the back of who turns, instead of being pushed along", function()
+		local rig = Rig.build(2, OWNER, root)
+		Rig.hitch(rig, (character(CFrame.new(0, 3, 0))))
+
+		local joint = assert(jointOf(rig), "expected a joint")
+		local onRoot = assert(joint.Attachment0, "expected the joint on the root")
+		local onCart = assert(joint.Attachment1, "expected the joint on the cart")
+		expect(joint.AngularActuatorType).toBe(Enum.ActuatorType.Servo)
+		expect({ joint.TargetAngle, joint.AngularSpeed }).toEqual({ 0, CartsConfig.TurnSpeed })
+		expect(onRoot.WorldSecondaryAxis:Dot(onCart.WorldSecondaryAxis)).toBeCloseTo(1, 3)
 	end)
 
 	it(
@@ -234,7 +254,7 @@ describe("Carts/Rig.hitch", function()
 end)
 
 describe("Carts/Rig.park and placeBehind", function()
-	it("parks the cart anchored without its rod", function()
+	it("parks the cart anchored without its joint", function()
 		local rig = Rig.build(1, OWNER, root)
 		local model, rootPart = character(CFrame.new(0, 3, 0))
 		Rig.hitch(rig, model)
@@ -244,7 +264,7 @@ describe("Carts/Rig.park and placeBehind", function()
 
 		expect(rig.body.Anchored).toBe(true)
 		expect((rig.body.Position - at.Position).Magnitude < 0.001).toBe(true)
-		expect(rodOf(rig)).toBeNil()
+		expect(jointOf(rig)).toBeNil()
 		expect(rootPart:FindFirstChild("CartHitch")).toBeNil()
 		expect(rig.hitchedTo).toBeNil()
 	end)
@@ -269,7 +289,7 @@ describe("Carts/Rig.park and placeBehind", function()
 			end
 		end
 		expect(count).toBe(1)
-		expect(assert(rodOf(rig)).Length).toBe(4)
+		expect(jointOf(rig)).never.toBeNil()
 	end)
 end)
 
@@ -283,8 +303,8 @@ describe("Carts/Rig on a new character", function()
 		Rig.placeBehind(rig, new)
 
 		expect(oldRoot:FindFirstChild("CartHitch")).toBeNil()
-		local rod = assert(rodOf(rig))
-		expect(rod.Attachment0).toBe(newRoot:FindFirstChild("CartHitch"))
+		local joint = assert(jointOf(rig))
+		expect(joint.Attachment0).toBe(newRoot:FindFirstChild("CartHitch"))
 		expect(rig.hitchedTo).toBe(new)
 	end)
 end)

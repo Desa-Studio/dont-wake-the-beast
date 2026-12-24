@@ -19,6 +19,11 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local Theme = require(UI.Theme)
+-- As wide as the narrowest reference layer that has the HUD of a computer (UI/Layouts.spec).
+local TABLET_WIDTH = 1050
+-- How far over its goal a tween of the style Back goes.
+local REBOUND = 1.1
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
@@ -73,7 +78,7 @@ describe("NightClock", function()
 		local startsAt = nightWith(false)
 		goTo(startsAt - 45.4)
 		expect(Probe.shows(root, "0:45")).toBe(true)
-		expect(caption()).toContain("Mystery night")
+		expect(caption()).toContain("Mystery")
 	end)
 
 	it("counts down the last minute to a Legendary, night included", function()
@@ -131,5 +136,53 @@ describe("NightClock about to fall", function()
 		expect(isRed()).toBe(true)
 		goTo(startsAt + 1)
 		expect(isRed()).toBe(false)
+	end)
+end)
+
+describe("NightClock under the banner", function()
+	-- The banner, `aside` px right of where the caption begins.
+	local function bannerAt(aside: number): Frame
+		local label = root:FindFirstChild("Caption", true) :: Frame
+		local banner = Instance.new("Frame")
+		banner.Name = "Announcement"
+		banner.Size = UDim2.fromOffset(200, 80)
+		banner.Parent = stage
+		local offset = label.AbsolutePosition - banner.AbsolutePosition
+		banner.Position = UDim2.fromOffset(offset.X + aside, offset.Y - 20)
+		return banner
+	end
+
+	it("keeps its words to itself while the banner goes over them, not the time", function()
+		local startsAt = nightWith(false)
+		goTo(startsAt - 45.4)
+		local banner = bannerAt(30)
+		goTo(startsAt - 44.4)
+		expect(caption()).toBe("")
+		expect(Probe.shows(root, "0:44")).toBe(true)
+		banner.Visible = false
+		goTo(startsAt - 43.4)
+		expect(caption()).toContain("Mystery")
+	end)
+
+	it("says them beside a banner that leaves them free", function()
+		local startsAt = nightWith(false)
+		goTo(startsAt - 45.4)
+		bannerAt(400)
+		goTo(startsAt - 44.4)
+		expect(caption()).toContain("Mystery")
+	end)
+end)
+
+describe("NightClock beside the goal", function()
+	it("leaves the goal free on the narrowest screen that is not a phone", function()
+		local place, goal = Theme.Night.Clock, Theme.Hud.Goal
+		expect(place.Left + place.Size.X < TABLET_WIDTH / 2 - goal.Size.X / 2).toBe(true)
+	end)
+
+	it("never lets the moon over the words, as big as it gets", function()
+		local moon = Theme.Night.Moon
+		local widest = moon.Size / 2 * moon.Grown * REBOUND * (1 + Theme.Motion.Pulse.Scale)
+			+ moon.Outline * moon.Grown
+		expect(widest < moon.Size / 2 + Theme.Night.Clock.Gap).toBe(true)
 	end)
 end)

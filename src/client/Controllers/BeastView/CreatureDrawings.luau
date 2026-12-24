@@ -52,6 +52,7 @@ local function dress(due: CreatureArrivals.Due)
 	local new = CreatureAssembly.fill(model, due.source, if old then old.clip else nil, due.drop)
 	if old and new then
 		new.after, new.seconds, new.near = old.after, old.seconds, old.near
+		new.pace = old.pace
 		new.odd, new.rested = old.odd, old.rested
 		new.pose, new.from, new.blendLeft = old.pose, old.from, old.blendLeft
 		drawings[model] = new
@@ -175,11 +176,19 @@ local function scaled(place: CFrame, scale: number): CFrame
 	return if scale == 1 then place else place.Rotation + place.Position * scale
 end
 
+-- Has the clips of the drawing `model` go `pace` times as fast as they were made, from now on.
+function CreatureDrawings.pace(model: Model, pace: number)
+	local drawing = drawings[model]
+	if drawing then
+		drawing.pace = pace
+	end
+end
+
 -- Moves `drawing` on by `seconds`: its sleeping body while it lies in it, with its pieces hidden
 -- where they are, or else its pieces.
 local function animate(drawing: Drawing, seconds: number)
 	local creature = drawing.creature
-	drawing.seconds += seconds
+	drawing.seconds += seconds * drawing.pace
 	local clip = creature.Clips[drawing.clip]
 	if clip and not clip.Loop and drawing.after and drawing.seconds >= clip.Seconds then
 		change(drawing, drawing.after, nil)
@@ -277,7 +286,7 @@ function CreatureDrawings.step(seconds: number, camera: Vector3?)
 	local moving = CreatureLevels.moving(nearby)
 	for place, drawing in nearby do
 		if place <= moving and skips(drawing) then
-			drawing.seconds += seconds
+			drawing.seconds += seconds * drawing.pace
 			drawing.blendLeft -= seconds
 			drawing.rested = true
 		elseif place <= moving then

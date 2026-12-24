@@ -22,7 +22,7 @@ type Light = Config.Ambience
 local CHECK_SECONDS = 0.25
 local WHITE = Color3.new(1, 1, 1)
 -- The layers from the lowest: the night goes over all.
-local LAYERS: { WorldViews.AmbienceLayer } = { "weather", "giant", "night" }
+local LAYERS: { WorldViews.AmbienceLayer } = { "weather", "giant", "omen", "dusk", "night" }
 table.freeze(LAYERS)
 
 local AmbienceView = {}
@@ -139,6 +139,8 @@ local function step(seconds: number)
 		look()
 	end
 	local moment = ctx.NightControls.moment()
+	-- The same before every night: which one comes is told once it falls.
+	AmbienceView.setLayer("dusk", Config.Dusk, NightRules.dusk(moment))
 	AmbienceView.setLayer(
 		"night",
 		if moment.kind == "Golden" then Config.GoldenNight else Config.Night,

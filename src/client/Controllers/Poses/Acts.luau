@@ -7,12 +7,14 @@ local Config = require(ReplicatedStorage.Shared.Config.Poses)
 local BearerRules = require(ReplicatedStorage.Shared.Rules.BearerRules)
 local GaitRules = require(ReplicatedStorage.Shared.Rules.GaitRules)
 local PoseRules = require(ReplicatedStorage.Shared.Rules.PoseRules)
+local SneakRules = require(ReplicatedStorage.Shared.Rules.SneakRules)
 local Pose = require(ReplicatedStorage.Shared.Types.Pose)
 local Blur = require(script.Parent.Blur)
+local Finger = require(script.Parent.Finger)
 local Rig = require(script.Parent.Rig)
 
 -- What a player does that has a pose. The last three take a moment.
-export type Act = "train" | "pull" | "carry" | "catch" | "putDown" | "fright"
+export type Act = "train" | "pull" | "carry" | "sneak" | "hush" | "catch" | "putDown" | "fright"
 
 -- One player in a pose.
 export type Body = {
@@ -21,6 +23,7 @@ export type Body = {
 	read humanoid: Humanoid,
 	read rig: Rig.Rig,
 	read blur: Blur.Blur,
+	read finger: Finger.Finger,
 	read pose: Pose.Pose,
 	-- How much of the pose shows, from 0 to 1.
 	weight: number,
@@ -122,6 +125,19 @@ local function carry(body: Body, news: News, pace: number, seconds: number)
 	})
 end
 
+-- An act by a sleeping beast, whose pose `write` makes.
+local function tiptoe(write: (pose: Pose.Pose, stance: SneakRules.Stance) -> ())
+	return function(body: Body, _news: News, pace: number, seconds: number)
+		body.phase = GaitRules.advance(body.phase, SneakRules.cadence(pace), seconds)
+		write(body.pose, {
+			phase = body.phase,
+			seconds = body.seconds,
+			moving = body.moving,
+			legs = body.rig.legs,
+		})
+	end
+end
+
 local function momentOf(body: Body): BearerRules.Moment
 	return { seconds = body.seconds, moving = body.moving, legs = body.rig.legs }
 end
@@ -130,6 +146,8 @@ local STEPS: { [Act]: (body: Body, news: News, pace: number, seconds: number) ->
 	train = train,
 	pull = pull,
 	carry = carry,
+	sneak = tiptoe(SneakRules.sneak),
+	hush = tiptoe(SneakRules.hush),
 	catch = function(body: Body)
 		BearerRules.catch(body.pose, momentOf(body))
 	end,
@@ -155,6 +173,7 @@ function Acts.step(body: Body, news: News, seconds: number)
 	local pace = follow(body, news, seconds)
 	body.sway = CFrame.identity
 	body.pose.serial += 1
+	body.pose.lips = false
 	STEPS[body.act](body, news, pace, seconds)
 	if body.act == "train" then
 		Blur.show(body.blur, PoseRules.effort(news.speed))
@@ -163,6 +182,8 @@ function Acts.step(body: Body, news: News, seconds: number)
 		body.pose.legs *= 1 - body.air
 		Blur.show(body.blur, 0)
 	end
+	-- Once the hand is there, and only as far as the pose is on the body.
+	Finger.show(body.finger, if body.act == "hush" then body.rig.settled * body.weight else 0)
 	body.rig.settled = math.min(body.rig.settled + seconds / Config.TurnSeconds, 1)
 end
 

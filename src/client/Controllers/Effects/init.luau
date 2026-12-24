@@ -12,12 +12,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
+local OmenLight = require(ReplicatedStorage.Shared.Config.OmenLight)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
 local TripTypes = require(ReplicatedStorage.Shared.Types.Trip)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
+local Arrivals = require(script.Arrivals)
 local Auras = require(script.Auras)
 local Beacons = require(script.Beacons)
 local Bursts = require(script.Bursts)
@@ -57,11 +59,10 @@ end
 -- Plays the tantrum of `model`, a beast that just got away awake, where its body is. Whoever lost
 -- it feels it too.
 local function onEscaped(model: Model)
-	local body = model.PrimaryPart
-	if body == nil then
+	if model.PrimaryPart == nil then
 		return
 	end
-	Tantrum.play(body.CFrame)
+	Tantrum.play(model)
 	ctx.BeastView.shake(model, BeastLook.TantrumSeconds)
 	if model:GetAttribute("LostBy") == ctx.deps.userId then
 		CameraShake.start(ownHumanoid(), EffectLooks.LostShake)
@@ -83,7 +84,7 @@ end
 -- Tells each part how much shows now.
 local function applyDetail()
 	local shown: Creature.Detail = if isStill then "Low" else detail
-	for _, part in { Tantrum, Bursts, Celebrations, Omen, Pillars, FallingStar } do
+	for _, part in { Tantrum, Bursts, Celebrations, Omen, Arrivals, Pillars, FallingStar } do
 		part.setDetail(shown)
 	end
 	for _, part in { Gleams, Trails, Auras } do
@@ -125,7 +126,7 @@ local function onWonder(view: Wonder.WonderView)
 	if view.kind == "Shadow" then
 		Omen.play(view)
 	elseif view.kind == "Crystal" and not view.fell then
-		Effects.burst(view.kind, CFrame.new(view.x, 1, view.z))
+		Arrivals.play(view)
 	end
 end
 
@@ -137,6 +138,11 @@ local function onStarFell(view: Wonder.StarView)
 		Effects.burst(view.kind, CFrame.new(at))
 	end
 	feel(at, WonderLooks.Star.Shake, WonderLooks.Star.ShakeStuds)
+end
+
+-- Darkens the place `share` of the way to the light of an omen.
+local function darken(share: number)
+	ctx.AmbienceView.setLayer("omen", OmenLight, share)
 end
 
 -- The one loop of the module.
@@ -151,11 +157,12 @@ local function step(seconds: number)
 	Beacons.step(seconds, ctx.BeastView)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
-	Omen.step(seconds, camera, onStrike)
+	Omen.step(seconds, camera, darken, onStrike)
+	Arrivals.step(seconds, Effects.burst)
 	Pillars.step(seconds, camera)
 	FallingStar.step(seconds, camera)
 	Gleams.step(seconds, camera, Effects.burst)
-	Trails.step(seconds)
+	Trails.step(seconds, camera)
 	Auras.step(seconds, camera)
 	debug.profileend()
 end
@@ -175,7 +182,8 @@ function Effects.start()
 		Tantrum.mount(folder)
 		Bursts.mount(folder)
 		Beacons.mount(folder)
-		Omen.mount(folder, ctx.deps.lighting, connections)
+		Omen.mount(folder)
+		Arrivals.mount(folder)
 		Pillars.mount(folder, ctx)
 		FallingStar.mount(folder, ctx)
 		Gleams.mount(folder, ctx)
@@ -211,6 +219,11 @@ function Effects.burst(mutation: string, at: CFrame)
 	if EffectLooks.Bursts[name] then
 		Bursts.play(name, at)
 	end
+end
+
+-- Shakes the camera of the player: `strength` times a bump of the way (Types/WorldViews).
+function Effects.shake(strength: EffectLooks.Shake)
+	CameraShake.start(ownHumanoid(), strength)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

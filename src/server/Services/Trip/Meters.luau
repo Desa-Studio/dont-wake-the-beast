@@ -216,6 +216,22 @@ function Meters.keep(session: Session, floor: number?)
 	refresh(session)
 end
 
+-- Stops at `floor`, from now on, only the bar of `beastId`, unless one of `session` has a floor already.
+function Meters.keepOne(session: Session, beastId: string, floor: number)
+	local found: Bar? = nil
+	for _, bar in barsOf(session) do
+		if bar.floor then
+			return
+		elseif bar.id == beastId then
+			found = bar
+		end
+	end
+	if found then
+		found.floor = floor
+		refresh(session)
+	end
+end
+
 -- Whether any bar of `session` is below SleepMax now: something a Calm can raise.
 function Meters.belowMax(session: Session): boolean
 	return MeterViews.belowMax(barsOf(session), Meters.now())
@@ -230,6 +246,27 @@ function Meters.calm(session: Session)
 		settle(session, cargo)
 		publish(session, cargo)
 	end
+end
+
+-- The beast of `session` that is asleep and wakes up first, and in how many seconds once nothing holds its
+-- bar; nil and math.huge without one.
+function Meters.nextAwake(session: Session): (string?, number)
+	local cargo, now = cargos[session], Meters.now()
+	local beastId: string?, least = nil, math.huge
+	for _, bar in if cargo then cargo.bars else {} do
+		local left = if cargo then MeterViews.left(bar, cargo.factor, now) else math.huge
+		if left > 0 and left < least then
+			beastId, least = bar.id, left
+		end
+	end
+	return beastId, least
+end
+
+-- How many seconds the lowest bar of `session`, the one a Calm raises, has left: 0 for an awake beast.
+function Meters.lowestLeft(session: Session): number
+	local cargo, now = cargos[session], Meters.now()
+	local bar = MeterViews.lowest(barsOf(session), now)
+	return if cargo and bar then MeterViews.left(bar, cargo.factor, now) else math.huge
 end
 
 -- Makes every bar of `session` that nothing holds fall at its drain times `factor` from now: 1,

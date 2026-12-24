@@ -110,7 +110,7 @@ describe("BeastView sizes in motion", function()
 		-- Half of the breath out later, two thirds of the way to the 0.3 studs it bursts at.
 		harness.frame:Fire(1.2)
 		local bubble = part(drawing, "Bubble")
-		expect(bubble.Transparency).toBe(0)
+		expect(bubble.Transparency).toBe(CreatureView.BubbleThrough)
 		expect(bubble.Size.X).toBeCloseTo(2 * 0.2 * 1.25, 3)
 	end)
 

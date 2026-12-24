@@ -17,10 +17,12 @@ export type PanelName =
 	| "Shop"
 	| "Index"
 	| "Settings"
+	| "Codes"
 	| "More"
 
--- What the interface answers to by itself: going back, entering the menu, and each panel.
-export type InterfaceAction = "Back" | "Menu" | PanelName
+-- What the interface answers to by itself: going back, entering the menu, the button of the cart, the one
+-- of the Energy Drink, and each panel.
+export type InterfaceAction = "Back" | "Menu" | "Cart" | "Drink" | PanelName
 
 export type Device = "Touch" | "Keyboard" | "Gamepad"
 

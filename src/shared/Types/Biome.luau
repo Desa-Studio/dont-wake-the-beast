@@ -13,8 +13,8 @@ export type BiomeName = "Meadow" | "Swamp" | "Canyon" | "Frost" | "Volcano"
 export type LegendaryView = { read species: string, read biome: string }
 
 -- One step of the story of a Legendary that somebody caught: state key `legendaryStory` (spec 007, J1).
--- `who` is the name other players see over that player; `biome`, where it got away, out of the base. Each
--- step has a `number` of its own.
+-- `who` is the name other players see over that player; `biome`, where it got away, out of the base;
+-- `plot`, the one it got home to. Each step has a `number` of its own.
 export type LegendaryStage = "caught" | "escaped" | "home"
 export type LegendaryStory = {
 	read number: number,
@@ -22,6 +22,7 @@ export type LegendaryStory = {
 	read species: string,
 	read who: string,
 	read biome: string?,
+	read plot: number?,
 }
 
 -- What a client's biomes and Legendary controller reads and asks for; ClientContext wraps it.

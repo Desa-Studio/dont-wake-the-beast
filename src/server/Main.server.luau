@@ -12,14 +12,17 @@ local Workspace = game:GetService("Workspace")
 local ReceiptDesk = require(ReplicatedStorage.Shared.Infra.ReceiptDesk)
 local receiptDesk = ReceiptDesk.open(MarketplaceService)
 
+local CodesConfig = require(ReplicatedStorage.Shared.Config.Codes)
 local LeaderboardConfig = require(ReplicatedStorage.Shared.Config.Leaderboard)
 local PersistenceConfig = require(ReplicatedStorage.Shared.Config.Persistence)
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
 local AnalyticsSink = require(ReplicatedStorage.Shared.Infra.AnalyticsSink)
+local BadgeDesk = require(ReplicatedStorage.Shared.Infra.BadgeDesk)
 local ChatPrefix = require(ReplicatedStorage.Shared.Infra.ChatPrefix)
 local HumanoidEvents = require(ReplicatedStorage.Shared.Infra.HumanoidEvents)
 local Leaderstats = require(ReplicatedStorage.Shared.Infra.Leaderstats)
 local Lifecycle = require(ReplicatedStorage.Shared.Infra.Lifecycle)
+local LiveConfig = require(ReplicatedStorage.Shared.Infra.LiveConfig)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
 local Marketplace = require(ReplicatedStorage.Shared.Infra.Marketplace)
 local MarketplaceSim = require(ReplicatedStorage.Shared.Infra.MarketplaceSim)
@@ -38,13 +41,17 @@ local Goals = require(CrossCutting.Goals)
 local Leaderboard = require(CrossCutting.Leaderboard)
 local Tutorial = require(CrossCutting.Tutorial)
 local Services = script.Parent.Services
+local Badges = require(Services.Badges)
 local Beasts = require(Services.Beasts)
 local Biomes = require(Services.Biomes)
 local Carts = require(Services.Carts)
+local Codes = require(Services.Codes)
 local Collection = require(Services.Collection)
 local Companions = require(Services.Companions)
 local DevTools = require(Services.DevTools)
+local Giant = require(Services.Giant)
 local Hazards = require(Services.Hazards)
+local Invites = require(Services.Invites)
 local Legendary = require(Services.Legendary)
 local Movement = require(Services.Movement)
 local NetRouter = require(Services.NetRouter)
@@ -101,6 +108,10 @@ local MODULES: { Lifecycle.Module } = {
 	Companions,
 	WildBeasts,
 	Legendary,
+	Badges,
+	Codes,
+	Invites,
+	Giant,
 	Wonders,
 	Tutorial,
 	Goals,
@@ -179,6 +190,12 @@ local deps: Context.ServerDeps = {
 	bestSpeeds = if RunService:IsStudio()
 		then nil
 		else ScoreStore.live(LeaderboardConfig.StoreName),
+	badges = BadgeDesk.live(),
+	giftCodes = LiveConfig.source(CodesConfig.ConfigKey),
+	referrerOf = function(player: Player): unknown
+		-- Reason: the field is newer than the types of the analyzer.
+		return (player:GetJoinData() :: any).ReferredByPlayerId
+	end,
 }
 
 -- The context the modules are typed against, spelled out. The analyzer fails here when a field of
@@ -210,6 +227,10 @@ local expected: Context.ServerContext = {
 	Companions = Companions,
 	WildBeasts = WildBeasts,
 	Legendary = Legendary,
+	Badges = Badges,
+	Codes = Codes,
+	Invites = Invites,
+	Giant = Giant,
 	Wonders = Wonders,
 	Tutorial = Tutorial,
 	Goals = Goals,

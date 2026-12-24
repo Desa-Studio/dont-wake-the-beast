@@ -46,21 +46,22 @@ function HudLayout.sleepRow(count: number, compact: boolean): (number, number)
 		if compact then COMPACT.Gap else SLEEP.Gap
 end
 
--- How many columns the Sleep bars of `count` beasts take. On a phone two go side by side already: with the
--- cage, a third row would touch the head of the character. So would it with five, which go three in a row.
+-- Whether the Sleep bars of `count` beasts go in one row that shows whole only those in danger
+-- (SleepFoldRules): on a phone, the ones of a bigger cart are too many to read.
+function HudLayout.sleepFolds(count: number, compact: boolean): boolean
+	return compact and count >= COMPACT.FoldFrom
+end
+
+-- How many columns the Sleep bars of `count` beasts take, those that fold aside. On a phone two go side by
+-- side already.
 function HudLayout.sleepColumns(count: number, compact: boolean): number
-	if compact and count >= COMPACT.TripleFrom then
-		return 3
-	end
 	return if count >= (if compact then COMPACT.PairFrom else SLEEP.PairFrom) then 2 else 1
 end
 
--- How wide the Sleep bars of `count` beasts are: three in a row take all that the buttons of the smallest
--- phone leave.
+-- How wide the Sleep bars of `count` beasts are: the row they fold in takes all that the buttons of the
+-- smallest phone leave.
 function HudLayout.sleepWidth(count: number, compact: boolean): number
-	return if HudLayout.sleepColumns(count, compact) == 3
-		then COMPACT.TripleWidth
-		else HudLayout.stackWidth
+	return if HudLayout.sleepFolds(count, compact) then COMPACT.FoldWidth else HudLayout.stackWidth
 end
 
 -- How tall the row of the cart is: on a phone, as tall as those of the beasts.
@@ -70,7 +71,9 @@ end
 
 -- How far from the top of the HUD the piece under the Sleep bars of `count` beasts goes.
 function HudLayout.underSleep(count: number, compact: boolean): number
-	local rows = math.ceil(count / HudLayout.sleepColumns(count, compact))
+	local rows = if HudLayout.sleepFolds(count, compact)
+		then 1
+		else math.ceil(count / HudLayout.sleepColumns(count, compact))
 	local icon, gap = HudLayout.sleepRow(count, compact)
 	return SLEEP.Top + rows * (math.max(BAR.Y, icon) + gap)
 end
@@ -249,7 +252,14 @@ local function placeSpeech(root: Frame, layer: Instance, ctx: ClientContext, siz
 		width = math.min(width, HudLayout.sizeOf(layer).X - 2 * DRINK_RIGHT)
 	end
 	root.AnchorPoint = Vector2.new(0.5, if isLow then 1 else 0)
-	root.Position = UDim2.new(0.5, 0, if isLow then 1 else 0, if isLow then -SPEECH.Bottom else top)
+	-- In a narrow window it moves off the clock of the night, at its left.
+	local room = HudLayout.sizeOf(layer).X - width
+	local clock = Theme.Night.Clock
+	local isBeside = not compact and top < clock.Top + clock.Size.Y
+	local left = if isBeside then clock.Left + clock.Size.X + SPEECH.Gap else 0
+	local shift = math.clamp(left - room / 2, 0, math.max(0, room / 2))
+	root.Position =
+		UDim2.new(0.5, shift, if isLow then 1 else 0, if isLow then -SPEECH.Bottom else top)
 	root.Size = UDim2.fromOffset(width, size.Y)
 end
 

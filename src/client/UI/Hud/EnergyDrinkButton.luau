@@ -1,7 +1,8 @@
 --!strict
--- EnergyDrinkButton: the button that buys an Energy Drink, beside the counters or, on a phone, under them.
--- It shows near the player's own treadmill, but for a phone, and while they train, and while a drink runs its caption shows
--- anywhere. The caption says Energy Drink, or the time the drink has left, which pulses; the glossy button
+-- EnergyDrinkButton: the button that buys an Energy Drink, beside the counters or, on a phone, whose corner is
+-- full of them, beside Stop.
+-- It shows near the player's own treadmill, but for a phone, and while they train, and while a drink runs its
+-- caption shows anywhere. The caption says Energy Drink, or the time the drink has left, which pulses; the glossy button
 -- below says the price at the player's treadmill level and greys out while they cannot pay it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,10 +14,10 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Label = require(script.Parent.Parent.Primitives.Label)
-local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local Theme = require(script.Parent.Parent.Theme)
+local ButtonKey = require(script.Parent.ButtonKey)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local Nearby = require(script.Parent.Nearby)
@@ -25,11 +26,13 @@ type ClientContext = ClientContext.ClientContext
 
 local NAME = "EnergyDrinkButton"
 local CAPTION = Copy.Hud.Drink
+local CAPTION_SHORT = Copy.Hud.DrinkShort
 local ICON = "EnergyDrink"
 local THEME = "cash"
 local COUNTER = Theme.Hud.Counter
 local PROGRESS = Theme.Progress
 local DRINK = PROGRESS.Drink
+local COMPACT = Theme.Compact
 local SECONDS_PER_MINUTE = 60
 
 -- What the screen changes after it is built.
@@ -52,12 +55,12 @@ end
 -- The root, the caption and the button that buys, owned by `trove`.
 local function build(trove: Packages.Trove, onBuy: () -> ()): View
 	local root: Frame = trove:Add(Layers.frame(NAME, nil))
-	root.Size = UDim2.fromOffset(DRINK.Button.X, DRINK.Caption + DRINK.Button.Y)
 	root.Visible = false
 	local caption = Label.new(root, { text = CAPTION, size = "body" })
 	Layers.own(trove, caption)
 	caption.instance.Name = "Caption"
-	caption.instance.Size = UDim2.new(1, 0, 0, DRINK.Caption)
+	caption.instance.AnchorPoint = Vector2.new(1, 0)
+	caption.instance.Position = UDim2.fromScale(1, 0)
 	local captionScale = Instance.new("UIScale")
 	captionScale.Parent = caption.instance
 	local button = Button.new(
@@ -71,6 +74,33 @@ local function build(trove: Packages.Trove, onBuy: () -> ()): View
 	return { root = root, caption = caption, captionScale = captionScale, button = button }
 end
 
+-- Puts the caption of `view`, `wide` px, over the right end of the screen, of `size` px.
+local function resize(view: View, size: Vector2, wide: number)
+	view.root.Size = UDim2.fromOffset(size.X, size.Y)
+	view.caption.instance.Size = UDim2.fromOffset(wide, DRINK.Caption)
+end
+
+-- Puts the screen at the right of both counters. On a phone it goes beside Stop while the player trains, and
+-- the time left alone, no wider than it is, beside the bar of the rebirth or, with a beast in the arms, which
+-- takes that bar away, in its place: the middle is then of what the game says.
+local function place(view: View, compact: boolean, atTreadmill: boolean, carrying: boolean)
+	local root, whole = view.root, Vector2.new(DRINK.Button.X, DRINK.Caption + DRINK.Button.Y)
+	if not compact then
+		root.AnchorPoint = Vector2.zero
+		root.Position = UDim2.fromOffset(COUNTER.Margin + COUNTER.Size.X + COUNTER.Gap, COUNTER.Top)
+		resize(view, whole, DRINK.Button.X)
+	elseif atTreadmill then
+		root.AnchorPoint = Vector2.one
+		root.Position = UDim2.new(1, -COMPACT.Drink.Right, 1, -COMPACT.PromptBottom)
+		resize(view, whole, COMPACT.Drink.Caption)
+	else
+		root.AnchorPoint = Vector2.new(1, 0)
+		local right = if carrying then COUNTER.Margin else COMPACT.Drink.Away
+		root.Position = UDim2.new(1, -right, 0, COUNTER.Margin + 2 * COUNTER.Step)
+		resize(view, Vector2.new(COMPACT.Drink.Time, DRINK.Caption), COMPACT.Drink.Time)
+	end
+end
+
 -- Writes the screen for the progress, the balance and where the character stands at `now`.
 local function refresh(view: View, ctx: ClientContext, now: number, compact: boolean)
 	local progress = ctx.ProgressControls
@@ -82,19 +112,13 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 		or (not compact and Nearby.of(ctx) == "treadmill")
 	view.root.Visible = drinking or atTreadmill
 	view.button.instance.Visible = atTreadmill
-	view.caption.setText(if drinking then timeLeft(left) else CAPTION)
+	place(view, compact, atTreadmill, #ctx.TripControls.cargo() > 0)
+	local name = if compact then CAPTION_SHORT else CAPTION
+	view.caption.setText(if drinking then timeLeft(left) else name)
 	Pulse.toggle(view, view.captionScale, drinking and view.root.Visible)
 	local price = TreadmillRules.drinkPrice(progress.rebirths())
 	view.button.setText(Format.thousands(price))
 	view.button.setDisabled(ctx.EconomyControls.coins() < price)
-end
-
--- Puts `root` at the right of both counters or, on a phone, under them.
-local function place(root: Frame, compact: boolean)
-	root.AnchorPoint = Vector2.new(if compact then 1 else 0, 0)
-	root.Position = if compact
-		then UDim2.new(1, -COUNTER.Margin, 0, COUNTER.Margin + 2 * COUNTER.Step)
-		else UDim2.fromOffset(COUNTER.Margin + COUNTER.Size.X + COUNTER.Gap, COUNTER.Top)
 end
 
 -- Builds the screen under `parent`, the root of the HUD, and returns its handle.
@@ -104,8 +128,11 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 	local view = build(trove, function()
 		progress.buyDrink()
 	end)
-	-- It has no key of its own: the player gets here through the menu.
-	Layers.own(trove, KeyHint.new(view.button.instance, ctx, "Menu"))
+	-- On its lower corner: over the upper one it covers the caption.
+	local outset = Theme.Guide.Key.Outset
+	local key = ButtonKey.bind(view.button, "Drink", ctx, trove)
+	key.AnchorPoint = Vector2.new(0, 1)
+	key.Position = UDim2.new(0, -outset, 1, outset)
 	trove:Add(function()
 		Pulse.toggle(view, view.captionScale, false)
 	end)
@@ -133,10 +160,7 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 			debug.profileend()
 		end)
 	end
-	HudLayout.follow(parent, trove, function(compact: boolean)
-		place(view.root, compact)
-		look()
-	end)
+	HudLayout.follow(parent, trove, look)
 	ChatRoom.keepAside(view.root, parent, trove)
 	return table.freeze({
 		instance = view.root,

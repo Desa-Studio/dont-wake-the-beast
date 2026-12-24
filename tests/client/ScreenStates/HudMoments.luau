@@ -5,7 +5,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local NightConfig = require(ReplicatedStorage.Shared.Config.Night)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local GiantSteps = require(ReplicatedStorage.Tests.client.GiantSteps)
 local Steps = require(script.Parent.Steps)
 
 type Harness = ClientHarness.Harness
@@ -130,6 +133,45 @@ local MOMENTS: { Steps.State } = {
 		}),
 	},
 	{
+		-- All there may be at the right of a phone: the counters, the bar of the rebirth and the clock.
+		name = "Hud.TrainingAtNight",
+		shows = {
+			"TreadmillPrompt",
+			"TrainingGoal",
+			"EnergyDrinkButton",
+			"CoinsCounter",
+			"SpeedCounter",
+			"RebirthMeter",
+			"NightClock",
+		},
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.treadmill
+			local startsAt = NightRules.spanOf(1)
+			Steps.push(harness, { biomes = { "Meadow" }, pen = Steps.pen(4) })
+			Steps.push(harness, {
+				plot = 1,
+				goals = 1,
+				rebirths = 9,
+				coins = 5200,
+				speed = 90,
+				training = { speed = 90, at = 1000, rate = 5, boostedUntil = 0 },
+				drinkUntil = harness.clock:now() + 125,
+				nightShift = startsAt + NightConfig.FallSeconds + 1 - harness.clock:now(),
+			})
+		end,
+	},
+	{
+		-- The time a drink has left, away from the treadmill, beside those four.
+		name = "Hud.DrinkAway",
+		shows = { "EnergyDrinkButton", "RebirthMeter", "NightClock" },
+		hides = { "DrinkButton" },
+		seed = function(harness: Harness)
+			harness.ownPosition = Steps.home
+			local drinkUntil = harness.clock:now() + 125
+			Steps.push(harness, { plot = 1, goals = 5, coins = 5200, drinkUntil = drinkUntil })
+		end,
+	},
+	{
 		name = "Hud.TutorialCarrying",
 		shows = { "TutorialHint", "SleepBar" },
 		seed = at(Steps.wild, moods(1, 90, { tutorial = { step = 5, goal = "bring" } })),
@@ -151,6 +193,36 @@ local MOMENTS: { Steps.State } = {
 			-- The longest of Copy.
 			Toast.show("Still no room. Sell the new beast instead.", "bad")
 		end,
+	},
+	{
+		-- Everybody is at it, beside the giant.
+		name = "Hud.GiantOfEight",
+		shows = { "GiantBar", "Eye", "CalmButton", "NightClock" },
+		hides = { "GoalLine", "GiantLine" },
+		seed = at(GiantSteps.light(), {
+			plot = 1,
+			goals = 3,
+			coins = 5200,
+			speed = 640,
+			giant = GiantSteps.view({
+				goal = 95,
+				bar = { value = 40, at = 1000, rate = 8 },
+				calming = true,
+				helped = 2,
+			}),
+		}),
+	},
+	{
+		name = "Hud.GiantFar",
+		shows = { "GiantBar", "Arrow" },
+		hides = { "CalmButton" },
+		seed = at(Steps.home, { plot = 1, giant = GiantSteps.view({ name = "Salamander" }) }),
+	},
+	{
+		name = "Hud.GiantCarrying",
+		shows = { "GiantLine", "SleepBar", "CageRow", "CalmButton" },
+		hides = { "GiantBar" },
+		seed = at(GiantSteps.light(), Steps.trip(6, { giant = GiantSteps.view() })),
 	},
 	{
 		name = "Hud.IndexNew",

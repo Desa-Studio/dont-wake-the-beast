@@ -7,13 +7,17 @@ local CarryTypes = require(script.Parent.Carry)
 local CartTypes = require(script.Parent.Cart)
 local ChatTypes = require(script.Parent.ChatWindow)
 local CollectionTypes = require(script.Parent.Collection)
+local CompanionTypes = require(script.Parent.Companion)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local GiantTypes = require(script.Parent.Giant)
 local GoalTypes = require(script.Parent.Goal)
 local InputTypes = require(script.Parent.Input)
+local InviteTypes = require(script.Parent.Invite)
 local MapPiece = require(script.Parent.MapPiece)
 local MomentsTypes = require(script.Parent.Moments)
+local NetClientTypes = require(script.Parent.NetClient)
 local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
 local PosesTypes = require(script.Parent.Poses)
@@ -24,6 +28,7 @@ local TreadmillModel = require(script.Parent.TreadmillModel)
 local TripTypes = require(script.Parent.Trip)
 local TutorialTypes = require(script.Parent.Tutorial)
 local WonderTypes = require(script.Parent.Wonder)
+local WeatherTypes = require(script.Parent.Weather)
 local WorldViews = require(script.Parent.WorldViews)
 
 type Signal<T...> = Packages.Signal<T...>
@@ -112,6 +117,8 @@ export type ClientDeps = {
 	read onInputUsed: ((listener: (kind: InputTypes.InputKind) -> ()) -> () -> ())?,
 	read onWindowBlur: ((listener: () -> ()) -> () -> ())?,
 	read onInputTaken: ((listener: () -> ()) -> () -> ())?,
+	-- The keyboard on the screen of a phone: where its top is now, or nil once it is gone.
+	read onScreenKeyboard: ((listener: (top: number?) -> ()) -> () -> ())?,
 	-- Whether the engine is playing again the last steps, which the server corrected.
 	read isResimulating: (() -> boolean)?,
 	-- How a key or a button is called, and its picture.
@@ -120,6 +127,8 @@ export type ClientDeps = {
 	-- Moves the focus of the gamepad to `object`, or lets it go with nil; and where it is.
 	read select: ((object: GuiObject?) -> ())?,
 	read selected: (() -> GuiObject?)?,
+	-- Roblox's window to invite friends. Without it nobody may invite.
+	read invitePrompt: InviteTypes.Prompt?,
 }
 
 -- The lifecycle every client module has. Each controller below is `ClientModule & { ... }` with
@@ -130,19 +139,8 @@ export type ClientModule = {
 	read start: () -> (),
 }
 
-export type NetClientController = ClientModule & {
-	read request: (name: string, args: Context.ActionArgs?) -> Context.ActionResult,
-	-- The same under an `opId` of the caller, who may repeat it; also returns whether the server answered.
-	read send: (
-		name: string,
-		args: Context.ActionArgs?,
-		opId: string
-	) -> (Context.ActionResult, boolean),
-	-- Fires with each notice the server sent about the local player's trip, once checked.
-	read Noticed: Signal<TripTypes.Notice>,
-	-- Fires with each notice about something the player bought, once checked.
-	read PurchaseNoticed: Signal<ShopTypes.PurchaseNotice>,
-}
+-- The client's end of the network: its functions are in Types/NetClient.
+export type NetClientController = ClientModule & NetClientTypes.NetClientApi
 
 -- The player's own state as the server last sent it. It has no way to write: the interface reads
 -- it and sends intents to a controller. `get` and `changed` throw on a key outside Infra/StateKeys.
@@ -219,6 +217,7 @@ export type WonderControlsController = ClientModule & WonderTypes.WonderControls
 
 -- What time of the night it is (spec 007, J1): its functions are in Types/Night.
 export type NightControlsController = ClientModule & NightTypes.NightControlsApi
+export type GiantControlsController = ClientModule & GiantTypes.GiantControlsApi
 
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
 -- moment out by itself.
@@ -233,14 +232,14 @@ export type PanelControlsController = ClientModule & {
 	read Changed: Signal<PanelName?>,
 }
 
--- Draws the beasts and the coins of the pens near the camera.
+-- What is on each plot: its beasts and coins, the look of its owner's rebirths and its treadmill.
 export type PenViewController = ClientModule & WorldViews.Pens
-
--- Draws over each pen the look of its owner's rebirths.
 export type PlotViewController = ClientModule & WorldViews.Plots
-
--- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
+
+-- The beast that follows each player, and the choice of which one.
+export type CompanionControlsController = ClientModule & CompanionTypes.CompanionControlsApi
+export type CompanionViewController = ClientModule & CompanionTypes.CompanionViewApi
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
 export type CartViewController = ClientModule & WorldViews.CartShow
@@ -249,6 +248,8 @@ export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
 export type AmbienceViewController = ClientModule & WorldViews.Ambience
 export type NightViewController = ClientModule & WorldViews.Detailed
+export type WeatherViewController = ClientModule & WeatherTypes.WeatherViewApi
+export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
@@ -257,14 +258,8 @@ export type GateViewController = ClientModule & WorldViews.Detailed
 -- Dresses each biome over what the server lays in it: its field, its rocks, its mud and its potholes.
 export type BiomeViewController = ClientModule
 
-export type EffectsController = ClientModule & WorldViews.Detailed & {
-	-- A burst of the color of a mutation at `at`, the bigger the rarer: for a capture or a first delivery.
-	read burst: (mutation: string, at: CFrame) -> (),
-}
-export type AudioController = ClientModule & {
-	-- Whether the sound effects and the music are heard from now on (decision D98).
-	read setGroups: (sound: boolean, music: boolean) -> (),
-}
+export type EffectsController = ClientModule & WorldViews.EffectsApi
+export type AudioController = ClientModule & WorldViews.Groups
 -- Shows the tag of each player before their name in the chat.
 export type ChatTagsController = ClientModule
 
@@ -306,12 +301,15 @@ export type ClientContext = {
 	read BiomeControls: BiomeControlsController,
 	read ShopControls: ShopControlsController,
 	read CollectionControls: CollectionControlsController,
+	read CompanionControls: CompanionControlsController,
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
 	read WonderControls: WonderControlsController,
 	read NightControls: NightControlsController,
+	read GiantControls: GiantControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
+	read CompanionView: CompanionViewController,
 	read PlotView: PlotViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
@@ -326,7 +324,10 @@ export type ClientContext = {
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
 	read NightView: NightViewController,
+	read WeatherView: WeatherViewController,
+	read GiantView: GiantViewController,
 	read Moments: MomentsController,
+	read GiftControls: ClientModule & InviteTypes.GiftControlsApi,
 	read Effects: EffectsController,
 	read Audio: AudioController,
 	read ChatTags: ChatTagsController,

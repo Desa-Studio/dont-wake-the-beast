@@ -1,7 +1,6 @@
 --!strict
 -- Tests for Omen: three seconds of the whole server when a Shadow comes, wherever each one is (spec 007,
 -- J4), soft on who is sensitive to light and to motion.
-local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
@@ -19,18 +18,19 @@ local it = JestGlobals.it
 local jest = JestGlobals.jest
 
 local OMEN = WonderLooks.Omen
-local BOLT, PILLAR, GRADE = "Bolt", "Pillar", "OmenGrade"
+local BOLT, PILLAR = "Bolt", "Pillar"
 
 local harness: ClientHarness.Harness
 local ctx: ClientContext.ClientContext
 local humanoid: Humanoid
 local place: Vector3
+local lay: any
 
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
-	harness.lighting = Lighting
 	ctx = ClientHarness.boot(harness)
+	lay = jest.spyOn(ctx.AmbienceView, "setLayer")
 	local root = ClientHarness.character(harness, ctx.deps.userId :: number, harness.here)
 	local character = Instance.new("Model")
 	humanoid = Instance.new("Humanoid")
@@ -44,38 +44,47 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
-local function grade(): ColorCorrectionEffect
-	local found = Lighting:FindFirstChild(GRADE)
-	assert(found and found:IsA("ColorCorrectionEffect"), "expected the grade of the omen")
-	return found
-end
-
 local function come(kind: string, ago: number?)
 	Steps.send(harness, { wonders = { Steps.wonder(harness, "a", kind, place, ago) } })
 end
 
--- The darkest and the brightest the picture gets while the whole omen goes by, and whether the camera shook.
-local function watch(): (number, number, boolean)
-	local low, high, shook = 0, -1, false
+-- How dark the place was told to be so far, in order, from 0 to 1.
+local function shades(): { number }
+	local found = {}
+	for _, call in lay.mock.calls do
+		if call[1] == "omen" then
+			table.insert(found, call[3])
+		end
+	end
+	return found
+end
+
+-- The darkest it gets while the whole omen goes by, and whether the camera shook.
+local function watch(): (number, boolean)
+	lay.mockClear()
+	local shook = false
 	for _ = 1, 40 do
 		Steps.wait(harness, OMEN.Seconds / 40)
-		local now = if grade().Enabled then grade().Brightness else 0
-		low, high = math.min(low, now), math.max(high, now)
 		shook = shook or humanoid.CameraOffset.Magnitude > 0
 	end
-	return low, high, shook
+	return math.max(0, table.unpack(shades())), shook
 end
 
 describe("Omen", function()
-	it("darkens the sky, never brightens it, and gives it back", function()
+	it("darkens the place and gives the light back, both little by little", function()
 		come("Shadow")
-		local low, high, shook = watch()
-
-		expect(low <= OMEN.Dark * 0.9).toBe(true)
-		expect(high <= 0).toBe(true)
+		local darkest, shook = watch()
+		expect(darkest).toBe(1)
 		expect(shook).toBe(true)
+
 		Steps.wait(harness, 0.5)
-		expect(grade().Enabled).toBe(false)
+		local before = 0
+		for _, share in shades() do
+			-- No flash for who is sensitive to them: the bolt itself lights nothing.
+			expect(math.abs(share - before) < 0.05).toBe(true)
+			before = share
+		end
+		expect(before).toBe(0)
 		expect(humanoid.CameraOffset).toEqual(Vector3.zero)
 	end)
 
@@ -115,14 +124,31 @@ describe("Omen and what was there", function()
 
 	it("is for a Shadow alone, and not for one that was there before the player", function()
 		come("Crystal")
-		local low = watch()
-		expect(low).toBe(0)
+		expect((watch())).toBe(0)
 
 		Steps.send(harness, { wonders = {} })
 		come("Shadow", Wonders.FreshSeconds + 1)
-		low = watch()
-		expect(low).toBe(0)
+		expect((watch())).toBe(0)
 		expect(#Steps.lit(harness, PILLAR)).toBe(1)
+	end)
+end)
+
+describe("Omen when another Shadow comes meanwhile", function()
+	it("stays dark, and leaves no ring of the first", function()
+		come("Shadow")
+		Steps.wait(harness, OMEN.StrikeAt + 0.4)
+		lay.mockClear()
+		local far = place + Vector3.new(80, 0, 0)
+		Steps.send(harness, { wonders = { Steps.wonder(harness, "b", "Shadow", far) } })
+		Steps.wait(harness, 0.2)
+		for _, share in shades() do
+			expect(share).toBe(1)
+		end
+		local effects = assert(harness.viewRoot:FindFirstChild("Effects"), "expected the effects")
+		local wave = assert(effects:FindFirstChild("OmenWave"), "expected the wave")
+		for _, item in wave:GetChildren() do
+			expect(item:IsA("HandleAdornment") and item.Visible).toBe(false)
+		end
 	end)
 end)
 
@@ -130,9 +156,9 @@ describe("Omen in Low", function()
 	it("keeps the dark sky and the pillar, without shaking the camera", function()
 		ctx.Effects.setDetail("Low")
 		come("Shadow")
-		local low, _, shook = watch()
+		local darkest, shook = watch()
 
-		expect(low <= OMEN.Dark * 0.9).toBe(true)
+		expect(darkest).toBe(1)
 		expect(shook).toBe(false)
 		expect(#Steps.lit(harness, PILLAR)).toBe(1)
 	end)

@@ -37,9 +37,9 @@ local PlotLooks: PlotLooksConfig = table.freeze({
 	GrowSeconds = 2,
 	RiseSeconds = 0.45,
 	HoldSeconds = 5,
-	TokenAt = Vector3.new(19.5, 9, 11),
-	TokenLabelUp = 6.5,
-	Unlit = Color3.fromRGB(84, 80, 98),
+	TokenAt = Vector3.new(19.5, 8.6, 11.5),
+	TokenLabelUp = 5.4,
+	Unlit = Color3.fromRGB(150, 146, 166),
 })
 
 return PlotLooks

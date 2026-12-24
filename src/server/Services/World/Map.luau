@@ -53,7 +53,8 @@ local GROUND = Color3.fromRGB(214, 200, 176)
 -- As the floor of the pen that covers it.
 local PLOT = Color3.fromRGB(217, 196, 154)
 local MARK = Color3.fromRGB(110, 113, 122)
--- The collect plate shines gold, the colour of the coins it collects.
+-- The collect plate is gold, the colour of the coins it collects, and of studs as the floor: of neon it
+-- dazzled more than the beasts beside it. It shines when it pays (PenView/PlateFlash).
 local PLATE = Color3.fromRGB(255, 200, 40)
 local RATE_TEXT = Color3.fromRGB(255, 220, 110)
 -- The share of the sign's height that the owner's name takes; the rate and the rebirths go under it,
@@ -181,7 +182,7 @@ local function planPlot(index: number, map: Instance, steps: { () -> () }, handl
 	mark("Delivery", plot.delivery)
 	table.insert(steps, function()
 		local plate = flatMark("Plate", plot.plate, PLATE)
-		plate.Material = Enum.Material.Neon
+		Parts.stud(plate)
 		plate.Parent = model
 	end)
 	table.insert(steps, function()

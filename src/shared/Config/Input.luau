@@ -44,9 +44,13 @@ local ACTIONS: { Action } = {
 
 local INTERFACE: { InterfaceRow } = {
 	{ Name = "Back", Binding = { Keyboard = KEY.X, Gamepad = KEY.ButtonB } },
-	-- Goes through the buttons of the HUD: the way to the ones without a key, such as the cart's. The key
+	-- Goes through the buttons of the HUD: the way to the ones without a button, such as the cart's. The key
 	-- is the one Roblox uses for that (decision D121).
 	{ Name = "Menu", Binding = { Keyboard = KEY.BackSlash, Gamepad = KEY.DPadUp } },
+	-- What the button of the cart offers and the Energy Drink on offer, with no focus in between (spec 007,
+	-- J2). A gamepad has no button left for them: it goes through the menu.
+	{ Name = "Cart", Binding = { Keyboard = KEY.F } },
+	{ Name = "Drink", Binding = { Keyboard = KEY.G } },
 	{ Name = "Pen", Binding = { Keyboard = KEY.One } },
 	{ Name = "Upgrades", Binding = { Keyboard = KEY.Two } },
 	{ Name = "Rebirth", Binding = { Keyboard = KEY.Three } },
@@ -54,6 +58,7 @@ local INTERFACE: { InterfaceRow } = {
 	{ Name = "Shop", Binding = { Keyboard = KEY.Five } },
 	{ Name = "Index", Binding = { Keyboard = KEY.Six } },
 	{ Name = "Settings", Binding = { Keyboard = KEY.Seven } },
+	{ Name = "Codes", Binding = { Keyboard = KEY.Eight } },
 }
 for _, entry in ACTIONS do
 	table.freeze(entry.Binding)

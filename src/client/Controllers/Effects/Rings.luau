@@ -20,6 +20,8 @@ local FAT_UNTIL, THINS = 0.12, 0.7
 -- How wide the band of one that closes is as it starts and as it ends, in shares of `width`.
 local CLOSING_FROM, CLOSING_TO = 0.35, 1
 local THICK = 0.15
+-- The most of its radius the band takes: more, and it is a disc.
+local MOST_BAND = 0.2
 -- It lies on the ground.
 local FLAT = CFrame.Angles(math.pi / 2, 0, 0)
 
@@ -81,7 +83,7 @@ function Rings.draw(ring: Ring, done: number, radius: number, width: number, tur
 		arc.Visible = gone < 1
 		arc.Transparency = 0
 		arc.Radius = radius * grown
-		arc.InnerRadius = math.max(radius * grown - width * fat, 0.05)
+		arc.InnerRadius = radius * grown - math.min(width * fat, radius * grown * MOST_BAND)
 		arc.Angle = 360 * look.share * (1 - gone * gone)
 		arc.CFrame = ring.lie * CFrame.Angles(0, 0, math.rad(360 * look.start + turn * done))
 	end

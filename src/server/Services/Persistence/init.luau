@@ -11,6 +11,7 @@ local ProfileRules = require(ReplicatedStorage.Shared.Rules.ProfileRules)
 local Context = require(ReplicatedStorage.Shared.Types.Context)
 local Profile = require(ReplicatedStorage.Shared.Types.Profile)
 local Confirm = require(script.Confirm)
+local Mail = require(script.Mail)
 local SaveGap = require(script.SaveGap)
 
 type ServerContext = Context.ServerContext
@@ -160,7 +161,9 @@ local function adopt(session: Session, stored: StoredProfile, profile: Profile.P
 		release(session)
 	end
 	session.trove:Add(cleanUp)
-	if not ctx.PlayerSession.markReady(session, profile) then
+	if ctx.PlayerSession.markReady(session, profile) then
+		Mail.follow(session, stored)
+	else
 		cleanUp()
 	end
 end
@@ -316,6 +319,16 @@ function Persistence.saveConfirmed(session: Session, isSaved: (saved: any) -> bo
 	end, ctx.deps.clock)
 	SaveGap.confirmed(session)
 	return isConfirmed
+end
+
+-- Leaves a message of `kind` on the profile of the player with `userId`, wherever they are. Does not wait.
+function Persistence.sendMail(userId: number, kind: string)
+	Mail.send(store, userId, kind)
+end
+
+-- Has `reader` take the messages of `kind` of every ready session (Mail.read).
+function Persistence.readMail(kind: string, reader: (session: Session) -> boolean)
+	Mail.read(kind, reader)
 end
 
 -- Checked here so that a drift from the interface the peers see fails in this file.

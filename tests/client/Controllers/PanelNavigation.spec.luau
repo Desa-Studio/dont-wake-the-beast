@@ -20,11 +20,11 @@ type PanelName = ClientContext.PanelName
 
 local GAMEPAD = Enum.PreferredInput.Gamepad
 local KEYBOARD = Enum.PreferredInput.KeyboardAndMouse
-local PANELS: { PanelName } =
-	{ "Pen", "Upgrades", "FullPen", "Rebirth", "Biomes", "Shop", "Index", "Settings", "More" }
+local OTHERS: { PanelName } = { "FullPen", "More" }
 -- The panels with a number, in its order.
 local NUMBERED: { PanelName } =
-	{ "Pen", "Upgrades", "Rebirth", "Biomes", "Shop", "Index", "Settings" }
+	{ "Pen", "Upgrades", "Rebirth", "Biomes", "Shop", "Index", "Settings", "Codes" }
+local PANELS = table.move(OTHERS, 1, #OTHERS, #NUMBERED + 1, table.clone(NUMBERED))
 
 -- Each test mounts the whole interface, which on a busy PC takes seconds.
 local function it(name: string, run: () -> ())
@@ -343,7 +343,7 @@ describe("The hints of the interface", function()
 			CalmButton = "Q",
 			SprintButton = "Shift",
 			CaptureButton = "E",
-			CartButton = "BackSlash",
+			CartButton = "F",
 		}
 		for name, key in keys do
 			expect(`{name} {hintOn(name)}`).toBe(`{name} {key}`)

@@ -4,7 +4,7 @@
 
 return table.freeze({
 	-- On the clock, under the time left: what comes, in the last minute, and what there is at night.
-	Mystery = "Mystery night",
+	Mystery = "Mystery",
 	Legendary = "Legendary",
 	Asleep = "Deep Sleep",
 	-- On the banner, as the night falls. The `%d` is how many seconds it lasts.

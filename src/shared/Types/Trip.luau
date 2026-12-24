@@ -30,8 +30,17 @@ export type Load = { read weight: number, read restless: boolean }
 
 export type EndReason = "delivered" | "lost" | "cancelled"
 
--- What the server tells one client about its own trip.
-export type Notice = { read kind: "bump", read hazard: Hazard }
+-- What woke a beast up: potholes and rocks, jumps, wild beasts, or a way too long for the Speed.
+export type LossCause = "bumps" | "jumps" | "rams" | "speed"
+
+-- What the server tells one client about its own trip: a hazard they hit; a beast that got away, why,
+-- how many times that hit them and the Speed that comforts them, 0 for none; one that got home with
+-- `seconds` left and what it paid; and one that a Calm put back to sleep at the last moment.
+export type Notice =
+	{ read kind: "bump", read hazard: Hazard }
+	| { read kind: "lost", read cause: LossCause, read count: number, read speed: number }
+	| { read kind: "close", read seconds: number, read coins: number }
+	| { read kind: "saved" }
 
 -- What the service of the trips offers its peers. The session type comes as `S`, as in
 -- Types/Economy: Types/Context passes Session.
@@ -54,9 +63,10 @@ export type TripApi<S> = {
 	read BeastEscaped: Signal<S, string>,
 	read TripStarted: Signal<S>,
 	read TripEnded: Signal<S, EndReason>,
-	-- While on, no bar of what is carried now goes below ProtectedSleep; it ends with the trip
-	-- (the first beast of the tutorial, decision D90).
-	read setEscapeProtection: (session: S, on: boolean) -> (),
+	-- The bar of the carried beast `beastId`, and of no other, does not go below ProtectedSleep until it
+	-- leaves the arms (the beast the tutorial asks for, decision D90). Only the first asked for counts;
+	-- nil ends it.
+	read setEscapeProtection: (session: S, beastId: string?) -> (),
 	-- Asked by Carts before it breaks a cart whose cage is at 0: true while its cargo may still be
 	-- saved, and the cart stays whole (decision D89).
 	read holdsCage: (session: S) -> boolean,

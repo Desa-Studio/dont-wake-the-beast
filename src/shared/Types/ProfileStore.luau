@@ -59,6 +59,13 @@ export type StoredProfile = {
 	read EndSession: (self: StoredProfile) -> (),
 	-- Starts a save now. Does not yield and does not report how it ended.
 	read Save: (self: StoredProfile) -> (),
+	-- Calls `reader`, in a thread of its own, with each message left on the profile, those there were
+	-- included. One whose `processed` was called leaves with the next save; the others stay.
+	-- Reason: a message is whatever some version left.
+	read MessageHandler: (
+		self: StoredProfile,
+		reader: (message: unknown, processed: () -> ()) -> ()
+	) -> (),
 }
 
 export type StartSessionParams = {
@@ -77,6 +84,9 @@ export type ProfileStore = {
 		key: string,
 		params: StartSessionParams?
 	) -> StoredProfile?,
+	-- Yields. Leaves `message` on the profile of `key`, wherever its session is open, if it is; false when
+	-- the server closed before it got through.
+	read MessageAsync: (self: ProfileStore, key: string, message: { [string]: string }) -> boolean,
 }
 
 -- What the store reports about itself, the signals vendor/ProfileStore.luau keeps on its module

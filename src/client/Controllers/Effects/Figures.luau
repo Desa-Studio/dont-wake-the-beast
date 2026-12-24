@@ -63,11 +63,11 @@ local BUBBLE_BURSTS = 0.8
 
 -- How thick the band of a wave is, as a share of how far it runs, and how high over the ground it goes
 -- from the middle of the burst.
-local WAVE_WIDTH = 0.16
+local WAVE_WIDTH = 0.1
 local WAVE_DOWN = -0.6
 local WAVE_TURN = 70
 -- How far the dark one goes, in shares of the way of the other, and how dark it is.
-local WAVE_SHORT, WAVE_DARK = 0.72, 0.62
+local WAVE_SHORT, WAVE_DARK = 0.72, 0.5
 local WAVE_STUDS = 12
 
 local function piece(name: string, shape: Enum.PartType, color: Color3): Part
@@ -225,10 +225,10 @@ local function bubble(): Figure
 end
 
 -- A ring that runs over the ground and breaks, and a darker one behind it, which is the one that is seen
--- on snow. In `Low` the first one alone.
+-- on snow: both show in `Low` too.
 local function wave(): Figure
 	local rings: { Rings.Ring } = {}
-	local studs, isPlain = WAVE_STUDS, false
+	local studs = WAVE_STUDS
 	return {
 		start = function(spot: BasePart, extra: Extra)
 			studs = extra.size or WAVE_STUDS
@@ -241,22 +241,15 @@ local function wave(): Figure
 		step = function(done: number)
 			local width = studs * WAVE_WIDTH
 			Rings.draw(rings[1], done / (1 - RING_DELAY), studs, width, WAVE_TURN)
-			if not isPlain then
-				local late = (done - RING_DELAY) / (1 - RING_DELAY)
-				Rings.draw(rings[2], late, studs * WAVE_SHORT, width, -WAVE_TURN)
-			end
+			local late = (done - RING_DELAY) / (1 - RING_DELAY)
+			Rings.draw(rings[2], late, studs * WAVE_SHORT, width, -WAVE_TURN)
 		end,
 		stop = function()
 			for _, one in rings do
 				Rings.hide(one)
 			end
 		end,
-		setDetail = function(detail: Creature.Detail)
-			isPlain = detail == "Low"
-			if isPlain and rings[2] then
-				Rings.hide(rings[2])
-			end
-		end,
+		setDetail = function() end,
 	}
 end
 

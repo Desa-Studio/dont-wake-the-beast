@@ -12,9 +12,8 @@ export type NightConfig = {
 	read WarnSeconds: number,
 	read FallSeconds: number,
 	read DawnSeconds: number,
-	-- How dark it gets in the warning, from 0 to 1, and how long one place takes to turn once the edge of the
-	-- dark, or of the light of the dawn, gets to it: it crosses the map in the rest of the fall.
-	read WarnDark: number,
+	-- How long one place takes to turn once the edge of the dark, or of the light of the dawn, gets to it: it
+	-- crosses the map in the rest of the fall.
 	read TurnSeconds: number,
 	-- The share of the nights that are a Golden Moon and a Long Nap; the others are normal.
 	read GoldenChance: number,
@@ -23,6 +22,8 @@ export type NightConfig = {
 	read GoldenFactor: number,
 	-- A Legendary comes with the dawn of a night, this many nights after the last one, in turns.
 	read LegendaryEvery: { number },
+	-- A stray comes with the dawn of one of every so many nights. Config/Wonders.Star counts the same ones.
+	read StrayEvery: number,
 	-- Where the stray of each biome sleeps, as shares of its strip's length from the plaza: at its end.
 	read StrayFrom: number,
 	read StrayTo: number,
@@ -41,12 +42,12 @@ local Night: NightConfig = table.freeze({
 	WarnSeconds = 15,
 	FallSeconds = 3,
 	DawnSeconds = 3,
-	WarnDark = 0.35,
 	TurnSeconds = 1,
 	GoldenChance = 0.25,
 	LongChance = 0.2,
 	GoldenFactor = 3,
 	LegendaryEvery = table.freeze({ 2, 3 }),
+	StrayEvery = 2,
 	StrayFrom = 0.9,
 	StrayTo = 0.98,
 	AnnounceSeconds = 60,

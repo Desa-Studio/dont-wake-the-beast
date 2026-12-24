@@ -310,9 +310,6 @@ function ValidateWorld.night(config: Night.NightConfig): { string }
 	then
 		table.insert(problems, "night: LegendaryEvery must be two whole numbers of nights")
 	end
-	if not (raw.WarnDark >= 0 and raw.WarnDark < 1) then
-		table.insert(problems, "night: WarnDark must be from 0 to below 1")
-	end
 	return problems
 end
 

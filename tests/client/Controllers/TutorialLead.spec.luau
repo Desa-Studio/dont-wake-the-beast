@@ -112,6 +112,35 @@ describe("TutorialView.leadTo", function()
 	end)
 end)
 
+describe("TutorialView.leadTo until something is done", function()
+	it("leads while it is not, and goes away soon after it is", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 3 })
+		local isDone = false
+		ctx.TutorialView.leadTo("Upgrades", nil, function()
+			return isDone
+		end)
+		frames(SETTLED)
+		expect(arrow()).never.toBeNil()
+
+		isDone = true
+		frames(60)
+		expect(arrow()).toBeNil()
+	end)
+
+	it("forgets what ended the last one when it leads somewhere else", function()
+		standAt(MEADOW + 40)
+		ShopSteps.pushRaw(harness, { plot = 3 })
+		ctx.TutorialView.leadTo("Upgrades", nil, function()
+			return true
+		end)
+		frames(60)
+		ctx.TutorialView.leadTo("Rebirth")
+		frames(SETTLED)
+		expect(arrow()).never.toBeNil()
+	end)
+end)
+
 -- The middle of where the Epic of Meadow sleeps.
 local function epicBand(): number
 	for _, band in Biomes.Meadow.Species do

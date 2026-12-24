@@ -493,6 +493,12 @@ class Identity(unittest.TestCase):
         for text in (swapped("A dog asleep on its belly", "A cat asleep"), swapped('side = "left"', 'side = "right"')):
             self.assertEqual(first, checks.identity(pipeline.build(quadruped(text))))
 
+    def test_identity_does_not_change_with_how_bright_it_is_asleep(self):
+        lit = glowing(text=ASLEEP)
+        dim = lit.replace('side = "left"', 'side = "left"\nglow_level = 0.35')
+        self.assertNotEqual(lit, dim)
+        self.assertEqual(checks.identity(pipeline.build(quadruped(lit))), checks.identity(pipeline.build(quadruped(dim))))
+
     def test_identity_does_not_change_with_a_posture_that_bends_nothing(self):
         first = checks.identity(pipeline.build(quadruped(ASLEEP)))
         for how in ("", "rx = 0.0\nty = 0.0\nsz = 1.0", "tx = -0.0"):

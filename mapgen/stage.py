@@ -22,6 +22,11 @@ STARTS = {"meadow": -60, "swamp": -460, "canyon": -860, "frost": -1260, "volcano
 CALM = 40  # the path straightens over these studs before a gate
 
 
+# The quarter turn of a lantern by the path: its lamp hangs along the path, towards home. Over the path, at
+# the height of the camera, it hid who walked by its edge.
+HOMEWARD = 3
+
+
 def way(z):
     """The x of the middle of the path. It goes through the middle of both gates."""
     near_end = np.clip(np.minimum(-np.asarray(z, float), LONG + np.asarray(z, float)) / CALM, 0, 1)

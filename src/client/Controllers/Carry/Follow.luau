@@ -276,7 +276,7 @@ local function pickUp(model: Model, carrier: number, root: BasePart, worldRoot: 
 		end
 	end)
 	settle(entry)
-	Shrink.start(drawing, ctx.BeastView.takeColossus(model))
+	Shrink.start(drawing, (ctx.BeastView.takeColossus(model) or 0) / entry.whole)
 	refresh(model, entry)
 	drawing.Parent = worldRoot
 end
@@ -326,15 +326,16 @@ end
 local function placeOf(entry: Held, root: BasePart, seconds: number): CFrame
 	local seat = entry.seat
 	local body = bodyOf(seat)
+	local unrest = ctx.BeastView.unrest(entry.model, entry.drawing, seconds)
 	if seat and body then
-		return body.CFrame * seat.CFrame * entry.rest
+		return body.CFrame * seat.CFrame * unrest * entry.rest
 	end
 	local chest = root.CFrame * ctx.Poses.swayOf(entry.carrier) * entry.hold.beast
 	if entry.restless and entry.blocks then
 		entry.phase += seconds * BeastLook.WritheSpeed
 		chest *= CFrame.Angles(0, 0, WRITHE * math.sin(entry.phase))
 	end
-	return chest * entry.rest
+	return chest * unrest * entry.rest
 end
 
 -- Moves every carried beast with its carrier or its cart, and drops it once its carrier has no

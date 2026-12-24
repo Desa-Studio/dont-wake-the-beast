@@ -57,6 +57,9 @@ export type BeastViewApi = {
 	-- Has a drawing built with a clip play `clip`. One of blocks has no clips: it breathes and
 	-- blows its bubble in `Sleep` and is still in any other. A still drawing stays still.
 	read playDrawing: (drawing: Model, clip: string) -> (),
+	-- Has the clips of a drawing go `pace` times as fast as they were made, whatever clip it plays: for
+	-- one that is drawn smaller than the ground it covers. It is 1 until somebody calls this.
+	read paceDrawing: (drawing: Model, pace: number) -> (),
 	-- The box of a drawing built with a clip as its creature stands, at the scale the drawing has now;
 	-- nil for one of blocks, which has the same shape awake and asleep.
 	read standingBox: (drawing: Model) -> Box?,
@@ -66,11 +69,14 @@ export type BeastViewApi = {
 	read drawingOf: (model: Model) -> Model?,
 	-- The box of what shows of a drawing as it is now.
 	read boxOf: (drawing: Model) -> Box,
-	-- How many times its size the beast of `model` was drawn asleep when somebody took it, told once.
-	read takeColossus: (model: Model) -> number,
+	-- The scale a colossus was drawn at when somebody took it, told once; nil for any other beast.
+	read takeColossus: (model: Model) -> number?,
 	-- Every Loose beast the local player may catch, with its body: not the ones they lost.
 	read catchable: () -> { [Model]: BasePart },
-	-- Shakes the drawing of `model` for `seconds`, as a beast in a tantrum.
+	-- Moves what a carried beast that sleeps badly shows, over its `drawing`, on by `seconds`, and returns
+	-- how far its body is off the place it is held at.
+	read unrest: (model: Model, drawing: Model, seconds: number) -> CFrame,
+	-- Has the drawing of `model` throw its tantrum, or shake for `seconds` when enough others do.
 	read shake: (model: Model, seconds: number) -> (),
 	-- Fires with the model of a carried beast that got away awake, once its drawing is in the
 	-- world.

@@ -20,11 +20,11 @@ local Pulse = require(script.Parent.Parent.Motion.Pulse)
 local OwnPlot = require(script.Parent.Parent.OwnPlot)
 local Button = require(script.Parent.Parent.Primitives.Button)
 local Icon = require(script.Parent.Parent.Primitives.Icon)
-local KeyHint = require(script.Parent.Parent.Primitives.KeyHint)
 local Layers = require(script.Parent.Parent.Primitives.Layers)
 local ProgressBar = require(script.Parent.Parent.Primitives.ProgressBar)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
+local ButtonKey = require(script.Parent.ButtonKey)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
 local Nearby = require(script.Parent.Nearby)
@@ -149,8 +149,8 @@ local function build(ctx: ClientContext, trove: Packages.Trove): View
 		seenAt = clock()
 	end)
 	for _, button in { cart, repair } do
-		-- Neither has a key of its own: the player gets here through the menu.
-		Layers.own(trove, KeyHint.new(button.instance, ctx, "Menu"))
+		-- One of them shows at a time: the same key does what is on offer.
+		ButtonKey.bind(button, "Cart", ctx, trove)
 	end
 	return {
 		root = root,

@@ -25,6 +25,7 @@ local Calm = require(script.Calm)
 local Capture = require(script.Capture)
 local Deaths = require(script.Deaths)
 local Delivery = require(script.Delivery)
+local Ending = require(script.Ending)
 local Escape = require(script.Escape)
 local Holds = require(script.Holds)
 local Meters = require(script.Meters)
@@ -45,9 +46,7 @@ local tripStarted: Signal<Session> = Signal.new()
 local tripEnded: Signal<Session, TripTypes.EndReason> = Signal.new()
 
 local Trip = {}
-
 Trip.name = "Trip"
-
 -- Fires when a beast goes into a player's arms, with the session and the beast's id.
 Trip.BeastLoaded = beastLoaded
 -- Fires when a beast goes from a player's arms into that player's pen.
@@ -72,6 +71,7 @@ local failing: { [Session]: true } = {}
 local function endIfEmpty(session: Session, reason: TripTypes.EndReason)
 	if Meters.count(session) == 0 then
 		Escape.ended(session)
+		Ending.ended(session)
 		tripEnded:Fire(session, reason)
 	end
 end
@@ -87,6 +87,10 @@ local function loaded(session: Session, beastId: string, wasLoose: boolean)
 	local sleep = if wasLoose then Config.LooseSleep else Config.SleepMax
 	Meters.add(session, beast, sleep)
 	Cage.reslot(session)
+	if first then
+		Ending.began(session)
+	end
+	Ending.took(session, beastId)
 	if first then
 		tripStarted:Fire(session)
 	end
@@ -105,6 +109,7 @@ local function escape(session: Session, beastId: string)
 	if not Meters.remove(session, beastId) or not Release.letGo(session, beastId, true, place) then
 		return
 	end
+	Ending.escaped(session, beastId, place)
 	beastEscaped:Fire(session, beastId)
 	endIfEmpty(session, "lost")
 end
@@ -122,6 +127,7 @@ local function checkSession(session: Session)
 		for _, beastId in awake do
 			escape(session, beastId)
 		end
+		Ending.explain(session)
 	end
 	-- This check may run before the one of Movement that puts back who jumped into the zone (D125).
 	local stays = Cage.spent(session)
@@ -170,7 +176,9 @@ local function bumped(session: Session, kind: TripTypes.Hazard)
 		return
 	end
 	local reduction = if Cage.isOut(session) then ctx.Upgrades.effect(session, "Suspension") else 0
-	Meters.bump(session, HazardRules.loss(kind, ctx.Movement.isSprinting(session), reduction))
+	local loss = HazardRules.loss(kind, ctx.Movement.isSprinting(session), reduction)
+	Meters.bump(session, loss)
+	Ending.bumped(session, kind, loss)
 	local notice: TripTypes.Notice = { kind = "bump", hazard = kind }
 	ctx.deps.net.sendNotice(session.player, notice)
 end
@@ -196,6 +204,7 @@ local function dropAll(session: Session, cause: "broken" | "died" | "replaced" |
 		if Release.letGo(session, beastId, awake[beastId], place) then
 			dropped = true
 			if cause == "broken" and awake[beastId] then
+				Ending.escaped(session, beastId, place)
 				beastEscaped:Fire(session, beastId)
 			end
 		end
@@ -236,6 +245,7 @@ local function left(session: Session)
 	end)
 	Escape.ended(session)
 	Delivery.forget(session)
+	Ending.forget(session)
 	Meters.forget(session)
 	Capture.forget(session)
 	Release.forget(session)
@@ -263,6 +273,7 @@ function Trip.init(context: ServerContext)
 	Release.init(context)
 	Escape.init(context, { opened = Calm.release })
 	Meters.init(context)
+	Ending.init(context)
 	Cage.init(context)
 	Calm.init(context)
 	Capture.init(context, { freeSlots = freeSlots, loaded = loaded })
@@ -374,13 +385,10 @@ end
 
 -- Whether somebody is capturing `beastId` now.
 Trip.isCapturing = Capture.isHeld
-
 -- Stops every sleep bar of `session`, also of what it loads later, while `cause` is on (Types/Trip).
 Trip.hold = Holds.hold
-
 -- Fills the Calm charges of `session`; false when they are all there already.
 Trip.refillCalm = Calm.top
-
 -- The escape window and the protection of the tutorial: Types/Trip says what each one does.
 Trip.setEscapeProtection = Escape.protect
 Trip.holdsCage = Escape.onEmpty

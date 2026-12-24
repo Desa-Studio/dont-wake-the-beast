@@ -87,7 +87,7 @@ end
 local function loosest(drawing: Model): number
 	local most, at = 0, drawing:GetPivot().Position
 	for _, part in drawing:GetChildren() do
-		if part:IsA("BasePart") and part.Transparency == 0 then
+		if part:IsA("BasePart") and part.Transparency < 1 then
 			most = math.max(most, (part.Position - at).Magnitude)
 		end
 	end
