@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local CrownLooks = require(ReplicatedStorage.Shared.Config.CrownLooks)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
@@ -55,21 +56,6 @@ local function nearest(spot: BasePart): number
 	return best
 end
 
--- The shapes that show at the feet of some beast.
-local function shapes(): { BasePart }
-	local found = {}
-	local effects = assert(harness.viewRoot:FindFirstChild("Effects"), "expected the effects")
-	for _, spot in effects:GetChildren() do
-		local piece = if spot.Name == "MutantCrown"
-			then spot:FindFirstChildWhichIsA("HandleAdornment")
-			else nil
-		if piece and piece.Visible then
-			table.insert(found, spot :: BasePart)
-		end
-	end
-	return found
-end
-
 describe("Auras", function()
 	it("stand on each mutated beast of a pen, and go with it", function()
 		pen({ "Golden", "", "Shadow" })
@@ -105,20 +91,45 @@ describe("Auras", function()
 	end)
 end)
 
+describe("Auras of a pen far away", function()
+	it("are none, however rare its beasts are", function()
+		pen({ "Shadow", "Golden" })
+		expect(#Steps.crowns(harness)).toBe(2)
+		harness.here += Vector3.new(0, 0, CrownLooks.PenStuds * 2)
+		Steps.look(harness)
+		expect(Steps.crowns(harness)).toEqual({})
+		expect(Steps.lit(harness, AURA)).toEqual({})
+	end)
+end)
+
 describe("The shape at the feet of a mutated beast", function()
 	it("stays in Low, without its light nor its specks", function()
 		pen({ "Golden", "Crystal", "Shadow" })
-		expect(#shapes()).toBe(3)
+		expect(#Steps.crowns(harness)).toBe(3)
 		ctx.Effects.setDetail("Low")
 		Steps.look(harness)
 		expect(Steps.lit(harness, AURA)).toEqual({})
-		expect(#shapes()).toBe(3)
+		expect(#Steps.crowns(harness)).toBe(3)
+	end)
+
+	it("turns, but not for who wants no motion", function()
+		pen({ "Golden" })
+		local spot = Steps.crowns(harness)[1]
+		local before = spot.CFrame.Rotation
+		Steps.wait(harness, 1)
+		expect(spot.CFrame.Rotation).never.toEqual(before)
+
+		ctx.Effects.setDetail("Low")
+		Steps.look(harness)
+		local still = spot.CFrame.Rotation
+		Steps.wait(harness, 1)
+		expect(spot.CFrame.Rotation).toEqual(still)
 	end)
 
 	it("is another one for each mutation", function()
 		pen({ "Golden", "Crystal", "Shadow" })
 		local kinds = {}
-		for _, spot in shapes() do
+		for _, spot in Steps.crowns(harness) do
 			local pieces: { [string]: number } = {}
 			for _, item in spot:GetChildren() do
 				pieces[item.ClassName] = (pieces[item.ClassName] or 0) + 1
@@ -133,10 +144,10 @@ describe("The shape at the feet of a mutated beast", function()
 
 	it("goes away with the beast", function()
 		local model = pen({ "Golden" })
-		expect(#shapes()).toBe(1)
+		expect(#Steps.crowns(harness)).toBe(1)
 		PenHarness.show(model, 1, {})
 		Steps.look(harness)
 		Steps.look(harness)
-		expect(shapes()).toEqual({})
+		expect(Steps.crowns(harness)).toEqual({})
 	end)
 end)

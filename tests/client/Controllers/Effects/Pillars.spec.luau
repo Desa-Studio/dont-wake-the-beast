@@ -83,6 +83,21 @@ describe("Pillars", function()
 	end)
 end)
 
+-- Whether the ring that comes before a Crystal shows.
+local function closing(): boolean
+	local effects = assert(harness.viewRoot:FindFirstChild("Effects"), "expected the effects")
+	for _, spot in effects:GetChildren() do
+		if spot.Name == "Arrival" then
+			for _, item in spot:GetDescendants() do
+				if item:IsA("HandleAdornment") and item.Visible then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
 describe("A Crystal that comes", function()
 	it("bursts where it sleeps, but not one that was there already", function()
 		show(Steps.wonder(harness, "a", "Crystal", near, OLD))
@@ -90,7 +105,12 @@ describe("A Crystal that comes", function()
 
 		Steps.send(harness, { wonders = { Steps.wonder(harness, "b", "Crystal", near) } })
 		-- First a ring closes on it, and then there is nothing for an instant.
-		Steps.wait(harness, WonderLooks.Arrival.StrikeAt - 0.05)
+		Steps.wait(harness, WonderLooks.Arrival.CloseSeconds / 2)
+		expect(closing()).toBe(true)
+		Steps.wait(
+			harness,
+			WonderLooks.Arrival.StrikeAt - WonderLooks.Arrival.CloseSeconds / 2 - 0.05
+		)
 		expect(Steps.lit(harness, "CrystalBurst")).toEqual({})
 		expect(Steps.lit(harness, PILLAR)).toEqual({})
 		Steps.wait(harness, 0.1)
@@ -98,6 +118,21 @@ describe("A Crystal that comes", function()
 		local lit = Steps.lit(harness, "CrystalBurst")
 		expect(#lit).toBe(1)
 		expect(Steps.apart(lit[1].Position, near) < 0.1).toBe(true)
+	end)
+end)
+
+describe("A Crystal that comes, in Low", function()
+	it("has its pillar at the same time, with no ring that closes", function()
+		ctx.Effects.setDetail("Low")
+		show(Steps.wonder(harness, "a", "Crystal", near, OLD))
+		Steps.send(harness, { wonders = { Steps.wonder(harness, "b", "Crystal", near) } })
+		for _ = 1, 4 do
+			Steps.wait(harness, WonderLooks.Arrival.StrikeAt / 5)
+			expect(Steps.lit(harness, PILLAR)).toEqual({})
+			expect(closing()).toBe(false)
+		end
+		Steps.wait(harness, 0.2)
+		expect(#Steps.lit(harness, PILLAR)).toBe(1)
 	end)
 end)
 
