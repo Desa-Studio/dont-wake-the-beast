@@ -54,14 +54,15 @@ end
 
 -- How far `drawing`, of a beast with `body`, reaches from its middle: as its creature stands, or its blocks.
 local function boxOf(drawing: Model, body: BasePart): TantrumRules.Box
-	local box = CreatureDrawings.standingBox(drawing)
-	if box == nil then
-		local middle, size = drawing:GetBoundingBox()
-		local at = drawing:GetPivot():PointToObjectSpace(middle.Position)
-		box = { low = at - size / 2, high = at + size / 2 }
-	end
 	local ground = -body.Size.Y / 2
-	return { low = Vector3.new(box.low.X, ground, box.low.Z), high = box.high }
+	local box = CreatureDrawings.standingBox(drawing)
+	if box then
+		return { low = Vector3.new(box.low.X, ground, box.low.Z), high = box.high }
+	end
+	local middle, size = drawing:GetBoundingBox()
+	local at = drawing:GetPivot():PointToObjectSpace(middle.Position)
+	local low = at - size / 2
+	return { low = Vector3.new(low.X, ground, low.Z), high = at + size / 2 }
 end
 
 -- Where `drawing`, that of `model`, at its tantrum, goes `seconds` after the last time, its body being
