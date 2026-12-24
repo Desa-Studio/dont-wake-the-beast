@@ -149,6 +149,9 @@ local Actions: { [string]: Action } = {
 		rate = { 4, 2 },
 		mutating = true,
 	},
+	-- Calms the giant that wakes up, or stops (spec 007, G1): the server looks at where the player is and
+	-- counts their seconds itself.
+	GiantCalm = { args = { on = Schema.bool() }, rate = { 6, 2 }, mutating = false },
 	-- Has a beast of the own pen follow the player (spec 007, M1): one of `species` and `mutation`.
 	SetCompanion = {
 		args = { species = species, mutation = mutation },

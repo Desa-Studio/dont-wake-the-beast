@@ -7,9 +7,11 @@ local CarryTypes = require(script.Parent.Carry)
 local CartTypes = require(script.Parent.Cart)
 local ChatTypes = require(script.Parent.ChatWindow)
 local CollectionTypes = require(script.Parent.Collection)
+local CompanionTypes = require(script.Parent.Companion)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
+local GiantTypes = require(script.Parent.Giant)
 local GoalTypes = require(script.Parent.Goal)
 local InputTypes = require(script.Parent.Input)
 local MapPiece = require(script.Parent.MapPiece)
@@ -219,6 +221,7 @@ export type WonderControlsController = ClientModule & WonderTypes.WonderControls
 
 -- What time of the night it is (spec 007, J1): its functions are in Types/Night.
 export type NightControlsController = ClientModule & NightTypes.NightControlsApi
+export type GiantControlsController = ClientModule & GiantTypes.GiantControlsApi
 
 -- What the state says is worth celebrating, told once. Audio and Effects listen; neither works a
 -- moment out by itself.
@@ -233,14 +236,14 @@ export type PanelControlsController = ClientModule & {
 	read Changed: Signal<PanelName?>,
 }
 
--- Draws the beasts and the coins of the pens near the camera.
+-- What is on each plot: its beasts and coins, the look of its owner's rebirths and its treadmill.
 export type PenViewController = ClientModule & WorldViews.Pens
-
--- Draws over each pen the look of its owner's rebirths.
 export type PlotViewController = ClientModule & WorldViews.Plots
-
--- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
+
+-- The beast that follows each player, and the choice of which one.
+export type CompanionControlsController = ClientModule & CompanionTypes.CompanionControlsApi
+export type CompanionViewController = ClientModule & CompanionTypes.CompanionViewApi
 
 -- Draws each cart over the server's body of it (decision D50), and each wild beast of Canyon.
 export type CartViewController = ClientModule & WorldViews.CartShow
@@ -249,6 +252,7 @@ export type MapPieceViewController = ClientModule & WorldViews.MapPieces
 export type LandmarkViewController = ClientModule
 export type AmbienceViewController = ClientModule & WorldViews.Ambience
 export type NightViewController = ClientModule & WorldViews.Detailed
+export type GiantViewController = ClientModule & WorldViews.Detailed
 export type SceneryViewController = ClientModule & WorldViews.Scenery
 export type WildBeastViewController = ClientModule
 -- Takes away, on this client alone, the gate of each biome the player has open.
@@ -257,14 +261,8 @@ export type GateViewController = ClientModule & WorldViews.Detailed
 -- Dresses each biome over what the server lays in it: its field, its rocks, its mud and its potholes.
 export type BiomeViewController = ClientModule
 
-export type EffectsController = ClientModule & WorldViews.Detailed & {
-	-- A burst of the color of a mutation at `at`, the bigger the rarer: for a capture or a first delivery.
-	read burst: (mutation: string, at: CFrame) -> (),
-}
-export type AudioController = ClientModule & {
-	-- Whether the sound effects and the music are heard from now on (decision D98).
-	read setGroups: (sound: boolean, music: boolean) -> (),
-}
+export type EffectsController = ClientModule & WorldViews.EffectsApi
+export type AudioController = ClientModule & WorldViews.Groups
 -- Shows the tag of each player before their name in the chat.
 export type ChatTagsController = ClientModule
 
@@ -306,12 +304,15 @@ export type ClientContext = {
 	read BiomeControls: BiomeControlsController,
 	read ShopControls: ShopControlsController,
 	read CollectionControls: CollectionControlsController,
+	read CompanionControls: CompanionControlsController,
 	read SettingsControls: SettingsControlsController,
 	read GoalControls: GoalControlsController,
 	read WonderControls: WonderControlsController,
 	read NightControls: NightControlsController,
+	read GiantControls: GiantControlsController,
 	read PanelControls: PanelControlsController,
 	read PenView: PenViewController,
+	read CompanionView: CompanionViewController,
 	read PlotView: PlotViewController,
 	read TreadmillView: TreadmillViewController,
 	read Poses: ClientModule & PosesTypes.PosesApi,
@@ -326,6 +327,7 @@ export type ClientContext = {
 	read AmbienceView: AmbienceViewController,
 	read SceneryView: SceneryViewController,
 	read NightView: NightViewController,
+	read GiantView: GiantViewController,
 	read Moments: MomentsController,
 	read Effects: EffectsController,
 	read Audio: AudioController,

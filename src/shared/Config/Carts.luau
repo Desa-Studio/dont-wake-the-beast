@@ -21,8 +21,15 @@ export type CartsConfig = {
 	read RespawnSeconds: number,
 	-- Seconds between two passes of the loop of Services/Carts.
 	read CheckSeconds: number,
-	-- Studs of the rod that hitches the cart to its owner (trial D40).
+	-- How many studs are left between the treadmill and a cart that waited parked and comes back.
+	read TreadmillClear: number,
+	-- Studs of the stiff tongue that hitches the cart to its owner.
 	read HitchLength: number,
+	-- How the cart swings to the back of an owner who turns (spec 007, J2): up to so many radians per second,
+	-- with so much torque, and how readily. With less it swings late; with none its owner pushes it along.
+	read TurnSpeed: number,
+	read TurnTorque: number,
+	read TurnResponse: number,
 	-- What the body of every cart weighs, the load aside: that of the first cart, the one of trial
 	-- D40. A player barely pulls twice as much, and does not move three times as much.
 	read BodyMass: number,
@@ -42,7 +49,11 @@ local Carts: CartsConfig = table.freeze({
 	AwakeDrainFactor = 1.5,
 	RespawnSeconds = 20,
 	CheckSeconds = 0.2,
+	TreadmillClear = 1,
 	HitchLength = 4,
+	TurnSpeed = 6,
+	TurnTorque = 60000,
+	TurnResponse = 45,
 	BodyMass = 21,
 	CollisionGroup = "Carts",
 })

@@ -20,6 +20,7 @@ local DangerEdge = require(script.Parent.Hud.DangerEdge)
 local DangerOrder = require(script.Parent.Hud.DangerOrder)
 local DeliveryScene = require(script.Parent.Hud.DeliveryScene)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
+local GiantBar = require(script.Parent.Hud.GiantBar)
 local GoalLine = require(script.Parent.Hud.GoalLine)
 local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
 local HudLayout = require(script.Parent.Hud.HudLayout)
@@ -35,6 +36,7 @@ local TopToasts = require(script.Parent.Hud.TopToasts)
 local TrainingGoal = require(script.Parent.Hud.TrainingGoal)
 local TreadmillPrompt = require(script.Parent.Hud.TreadmillPrompt)
 local TutorialHint = require(script.Parent.Hud.TutorialHint)
+local TripNews = require(script.Parent.Hud.TripNews)
 local WelcomeBack = require(script.Parent.Hud.WelcomeBack)
 local WonderNotice = require(script.Parent.Hud.WonderNotice)
 local ZoneName = require(script.Parent.Hud.ZoneName)
@@ -129,7 +131,9 @@ local screens: { Screen } = {
 	{ name = "TutorialHint", layer = "hud", build = TutorialHint.build },
 	{ name = "GoalLine", layer = "hud", build = GoalLine.build },
 	{ name = "RebirthMeter", layer = "hud", build = RebirthMeter.build },
+	{ name = "TripNews", layer = "hud", build = TripNews.build },
 	{ name = "NightClock", layer = "hud", build = NightClock.build },
+	{ name = "GiantBar", layer = "hud", build = GiantBar.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
 	{ name = "PenPanel", layer = "panel", build = PenPanel.build },
 	{ name = "UpgradesPanel", layer = "panel", build = UpgradesPanel.build },

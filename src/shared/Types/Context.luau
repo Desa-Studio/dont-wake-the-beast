@@ -9,6 +9,7 @@ local CartTypes = require(script.Parent.Cart)
 local CollectionTypes = require(script.Parent.Collection)
 local Deps = require(script.Parent.Deps)
 local Economy = require(script.Parent.Economy)
+local GiantTypes = require(script.Parent.Giant)
 local NightTypes = require(script.Parent.Night)
 local Packages = require(script.Parent.Packages)
 local Profile = require(script.Parent.Profile)
@@ -288,6 +289,7 @@ export type BiomesService = ServerModule & BiomeTypes.BiomesApi
 export type CartsService = ServerModule & CartTypes.CartsApi
 export type WildBeastsService = ServerModule
 export type LegendaryService = ServerModule & BiomeTypes.LegendaryApi
+export type GiantService = ServerModule & GiantTypes.GiantApi
 -- The rare beasts everybody is told of and the star that falls on one: in Types/Wonder.
 export type WondersService = ServerModule & WonderTypes.WondersApi
 
@@ -337,6 +339,7 @@ export type ServerContext = {
 	read Companions: CompanionsService,
 	read WildBeasts: WildBeastsService,
 	read Legendary: LegendaryService,
+	read Giant: GiantService,
 	read Wonders: WondersService,
 	read Tutorial: TutorialService,
 	read Goals: GoalsService,

@@ -25,8 +25,7 @@ local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 -- Where the local character stands and where the camera is, unless a test moves them: off the
 -- map of WorldLayout, far from every plot and biome.
 local HERE = Vector3.new(3000, 3, 3000)
--- The UserId of the local player.
-local LOCAL_USER_ID = 8000000001
+local LOCAL_USER_ID = 8000000001 -- The local player.
 
 export type Sent = { name: string, args: Context.ActionArgs, opId: string }
 
@@ -44,7 +43,6 @@ export type Harness = {
 	-- looked one up.
 	roots: { [number]: BasePart },
 	lookups: number,
-	-- What stands for the Player of each player, by UserId.
 	players: { [number]: Instance },
 	serverRoot: Folder,
 	viewRoot: Folder,
@@ -59,7 +57,6 @@ export type Harness = {
 	sounds: { [string]: string },
 	-- Every call to `deps.setTouchControls`, in order.
 	touchControls: { boolean },
-	-- How many times the client folded Roblox's list of players.
 	folds: number,
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,

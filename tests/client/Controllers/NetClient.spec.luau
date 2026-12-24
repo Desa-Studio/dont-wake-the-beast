@@ -136,6 +136,26 @@ describe("NetClient.Noticed", function()
 		expect(heard).toEqual({ { kind = "bump", hazard = "pothole" } })
 	end)
 
+	it("hands on how a trip ended, and nothing of one that is not whole", function()
+		local heard: { unknown } = {}
+		NetClient.Noticed:Connect(function(notice)
+			table.insert(heard, notice)
+		end)
+		local whole = {
+			{ kind = "lost", cause = "rams", count = 1, speed = 50 },
+			{ kind = "close", seconds = 2, coins = 30 },
+			{ kind = "saved" },
+		}
+		for _, notice in whole do
+			notify(notice)
+		end
+		notify({ kind = "lost", cause = "ghosts", count = 1, speed = 50 })
+		notify({ kind = "lost", cause = "rams", count = 1, speed = 0 / 0 })
+		notify({ kind = "close", seconds = 2.5, coins = 30 })
+
+		expect(heard).toEqual(whole)
+	end)
+
 	it("ignores a notice that is not a known kind or hazard", function()
 		local heard = 0
 		NetClient.Noticed:Connect(function()

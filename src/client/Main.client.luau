@@ -35,9 +35,13 @@ local Carry = require(Controllers.Carry)
 local Audio = require(Controllers.Audio)
 local ChatTags = require(Controllers.ChatTags)
 local CollectionControls = require(Controllers.CollectionControls)
+local CompanionControls = require(Controllers.CompanionControls)
+local CompanionView = require(Controllers.CompanionView)
 local EconomyControls = require(Controllers.EconomyControls)
 local Effects = require(Controllers.Effects)
 local GateView = require(Controllers.GateView)
+local GiantControls = require(Controllers.GiantControls)
+local GiantView = require(Controllers.GiantView)
 local GoalControls = require(Controllers.GoalControls)
 local Input = require(Controllers.Input)
 local LandmarkView = require(Controllers.LandmarkView)
@@ -79,12 +83,15 @@ local MODULES: { Lifecycle.Module } = {
 	BiomeControls,
 	ShopControls,
 	CollectionControls,
+	CompanionControls,
 	SettingsControls,
 	GoalControls,
 	WonderControls,
 	NightControls,
+	GiantControls,
 	PanelControls,
 	PenView,
+	CompanionView,
 	PlotView,
 	TreadmillView,
 	Poses,
@@ -99,6 +106,7 @@ local MODULES: { Lifecycle.Module } = {
 	AmbienceView,
 	SceneryView,
 	NightView,
+	GiantView,
 	Moments,
 	Effects,
 	Audio,
@@ -311,12 +319,15 @@ local expected: ClientContext.ClientContext = {
 	BiomeControls = BiomeControls,
 	ShopControls = ShopControls,
 	CollectionControls = CollectionControls,
+	CompanionControls = CompanionControls,
 	SettingsControls = SettingsControls,
 	GoalControls = GoalControls,
 	WonderControls = WonderControls,
 	NightControls = NightControls,
+	GiantControls = GiantControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
+	CompanionView = CompanionView,
 	PlotView = PlotView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
@@ -331,6 +342,7 @@ local expected: ClientContext.ClientContext = {
 	AmbienceView = AmbienceView,
 	SceneryView = SceneryView,
 	NightView = NightView,
+	GiantView = GiantView,
 	Moments = Moments,
 	Effects = Effects,
 	Audio = Audio,

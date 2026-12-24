@@ -3,21 +3,26 @@
 -- open biomes the species with the most coinsPerSecond whose indicator is reach for its Speed and
 -- carries it home without bumps, mud, Sprint or Calm. With a cart it brings as many of it as fit
 -- and as the map holds while the first one arrives asleep (decision D82). When it collects, a
--- species it never delivered goes first, as soon as it is reach.
+-- species it never delivered goes first, as soon as it is reach. With the nights, what it catches rolls
+-- its mutation with the factor of a Golden Moon, and it takes the stray of its farthest biome, alone in
+-- the server as it is, once per night, when it is reach and gives more than what it would hunt.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(ReplicatedStorage.Shared.Config.Biomes)
 local Collection = require(ReplicatedStorage.Shared.Config.Collection)
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local Trip = require(ReplicatedStorage.Shared.Config.Trip)
 local BiomeRules = require(ReplicatedStorage.Shared.Rules.BiomeRules)
 local CartRules = require(ReplicatedStorage.Shared.Rules.CartRules)
 local CollectionRules = require(ReplicatedStorage.Shared.Rules.CollectionRules)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SizeRules = require(ReplicatedStorage.Shared.Rules.SizeRules)
 local SleepRules = require(ReplicatedStorage.Shared.Rules.SleepRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local StarRules = require(ReplicatedStorage.Shared.Rules.StarRules)
+local TripEndRules = require(ReplicatedStorage.Shared.Rules.TripEndRules)
 local UpgradeRules = require(ReplicatedStorage.Shared.Rules.UpgradeRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
@@ -29,7 +34,13 @@ type State = SimState.State
 
 -- Where the simulated player hunts: the middle of a species' band, x = 0 (the card's choice), and
 -- how many of the species the map holds.
-type Target = { read species: Beast.Species, read point: Point, read count: number }
+type Target = {
+	read species: Beast.Species,
+	read point: Point,
+	read count: number,
+	-- The biome it wandered into, for a stray.
+	read stray: string?,
+}
 -- One trip: how many beasts of its target the player brings, and the size of each that has one.
 export type Trip = {
 	read target: Target,
@@ -101,6 +112,31 @@ local function chooseTarget(state: State, missing: boolean): Target?
 	return best
 end
 
+-- The stray that sleeps now in the farthest biome the state's player has open, or nil when there is none:
+-- before its first night in the game, once it took that of the last one, or in the last biome.
+local function strayOf(state: State): Target?
+	local available = state.world.biomes
+	local host, from = available[1], available[2]
+	for index, biome in available do
+		if BiomeRules.isOpen(state.biomes, biome, available) then
+			host, from = biome, available[index + 1]
+		end
+	end
+	local night = SimState.lastDawn(state)
+	if not state.world.nights or from == nil or night == nil or night == state.strayNight then
+		return nil
+	end
+	local strip = WorldLayout.biome(host)
+	local along = (Night.StrayFrom + Night.StrayTo) / 2
+	local point = { x = 0, z = -(strip.start + along * strip.length) }
+	for _, species in CollectionRules.speciesOf(from) do
+		if species.rarity == "Common" then
+			return { species = species, point = point, count = 1, stray = host }
+		end
+	end
+	return nil
+end
+
 -- Whether the first of `count` beasts of `target` with `sizes`, captured one after the other,
 -- arrives asleep.
 local function arrivesAsleep(
@@ -160,6 +196,13 @@ function HuntSim.nextTrip(state: State): Trip?
 	local new = if state.world.collects then chooseTarget(state, true) else nil
 	local target = new or chooseTarget(state, false)
 	assert(target, "no species is reach from the delivery zone")
+	local stray = strayOf(state)
+	if stray and stray.species.coinsPerSecond > target.species.coinsPerSecond and new == nil then
+		if isReach(state, stray) and wanted(state, stray.species.coinsPerSecond) > 0 then
+			state.strayNight = SimState.lastDawn(state) or 0
+			return { target = stray, count = 1, sizes = { "Small" } :: { [number]: Beast.Size } }
+		end
+	end
 	local room = wanted(state, target.species.coinsPerSecond)
 	-- A new species goes home even when the pen wants none: it is sold at the door.
 	local count = math.min(math.max(state.slots, 1), target.count, if new then 1 else room)
@@ -223,16 +266,18 @@ local function find(state: State, entry: Economy.PenEntry)
 	SimState.record(state, "find", `{entry.species} {form}`)
 end
 
--- Puts `entry`, a beast of `species`, in the pen, which sells its worst one when it was full, and
+-- Puts `entry`, a beast of `target`, in the pen, which sells its worst one when it was full, and
 -- notes it in the collection.
-local function deliver(state: State, species: Beast.Species, entry: Economy.PenEntry)
+local function deliver(state: State, target: Target, entry: Economy.PenEntry)
+	local species = target.species
 	table.insert(state.pen, entry)
 	if #state.pen > UpgradeRules.penCapacity(state.levels.Pen) then
 		sellWorst(state)
 	end
 	state.pending = EconomyRules.settle(state.pending, state.now, SimState.penRate(state))
 	state.speciesAt[species.id] = state.speciesAt[species.id] or state.now
-	state.firstHuntAt[species.biome] = state.firstHuntAt[species.biome] or state.now
+	local biome = target.stray or species.biome
+	state.firstHuntAt[biome] = state.firstHuntAt[biome] or state.now
 	SimState.record(state, "delivered", nameOf(entry))
 	find(state, entry)
 	claim(state, species.biome)
@@ -271,16 +316,32 @@ function HuntSim.hunt(state: State, trip: Trip): boolean
 	if state.now > state.seconds then
 		return false
 	end
+	if state.world.close then
+		state.coins += TripEndRules.closeCoins({ species = species.id, size = trip.sizes[1] })
+	end
+	local factor = if state.world.nights
+		then NightRules.mutationFactor(SimState.nightClock(state))
+		else 1
 	for index = 1, trip.count do
-		local rolled = SpawnRules.rollMutation(state.rng)
+		local rolled = if trip.target.stray then nil else SpawnRules.rollMutation(state.rng, factor)
 		local mutation = starMade(state) or rolled
 		deliver(
 			state,
-			species,
+			trip.target,
 			{ species = species.id, mutation = mutation, size = trip.sizes[index] }
 		)
 	end
 	return true
+end
+
+-- Goes to the target of `trip`, takes a beast and loses it half way home.
+function HuntSim.lose(state: State, trip: Trip)
+	local from, home = trip.target.point, state.plot.delivery.center
+	SimState.walkTo(state, from)
+	state.now += Trip.CaptureHoldSeconds
+	local load = loadOf(state, trip.target.species, 1, {})
+	local pace = MovementRules.walkSpeed(state.speed) * MovementRules.loadFactor(state.speed, load)
+	SimState.walkAt(state, { x = (from.x + home.x) / 2, z = (from.z + home.z) / 2 }, pace)
 end
 
 return HuntSim
