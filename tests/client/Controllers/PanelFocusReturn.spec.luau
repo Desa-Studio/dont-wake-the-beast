@@ -43,18 +43,18 @@ local function frames(count: number)
 	end
 end
 
--- Opens Upgrades from its button, which has the focus, and leaves the focus inside the panel.
+-- Opens Index from its button, which has the focus, and leaves the focus inside the panel.
 local function openFromMenu(input: Enum.PreferredInput)
 	device = Device.mount(harness, Device.Screens.Desktop)
 	ClientHarness.setPreferredInput(harness, input)
 	ClientHarness.press(harness, "Menu")
 	frames(2)
-	harness.selected = device.area:FindFirstChild("UpgradesButton", true) :: GuiObject
+	harness.selected = device.area:FindFirstChild("IndexButton", true) :: GuiObject
 	frames(1)
-	Probe.handlers(watch, device.area, "UpgradesButton").activate(Enum.UserInputType.Keyboard)
+	Probe.handlers(watch, device.area, "IndexButton").activate(Enum.UserInputType.Keyboard)
 	frames(2)
 	local selected = assert(harness.selected, "no focus in the panel")
-	expect(selected:FindFirstAncestor("UpgradesPanel")).never.toBeNil()
+	expect(selected:FindFirstAncestor("CollectionPanel")).never.toBeNil()
 end
 
 local function close()
@@ -71,7 +71,7 @@ describe("The focus when a panel closes", function()
 			close()
 
 			local selected = harness.selected
-			expect(selected and selected.Name).toBe("UpgradesButton")
+			expect(selected and selected.Name).toBe("IndexButton")
 		end)
 
 		it(`stays away from a mouse or a finger: {input.Name}`, function()

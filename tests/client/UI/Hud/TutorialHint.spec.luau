@@ -25,7 +25,7 @@ local TEXTS: { [string]: string } = {
 	train = "Hop on your treadmill to get faster!",
 	rare = "You're faster now! Go get a Snorehorn!",
 	bring = "Bar low? Stop and press Calm!",
-	upgrade = "Open Upgrades and buy one!",
+	upgrade = "Step on the Upgrades circle!",
 }
 table.freeze(TEXTS)
 local REFILL = "Out of Calm! Go home to refill it."
@@ -89,7 +89,6 @@ local function mount(size: Vector2?): Frame
 		require(UI.Hud.SpeedCounter).build(layer, ctx),
 		require(UI.Hud.SleepBar).build(layer, ctx),
 		require(UI.Hud.BarrierHint).build(layer, ctx),
-		require(UI.Hud.ShopButton).build(layer, ctx),
 		require(UI.Hud.SprintButton).build(layer, ctx),
 		require(UI.Hud.CalmButton).build(layer, ctx),
 		require(UI.Hud.TreadmillPrompt).build(layer, ctx),
@@ -206,37 +205,6 @@ describe("TutorialHint standing aside", function()
 	end)
 end)
 
-describe("TutorialHint and the Upgrades button", function()
-	it("rings it while that is the goal and nothing covers it", function()
-		mount()
-		push("capture")
-		local ring = layer:FindFirstChild("TutorialRing", true)
-		assert(ring and ring:IsA("GuiObject"), "expected a ring round the button")
-		expect(ring.Visible).toBe(false)
-
-		push("upgrade", 6)
-		expect(ring.Parent and ring.Parent.Name).toBe("UpgradesButton")
-		expect(ring.Visible).toBe(true)
-
-		ctx.PanelControls.open("Upgrades")
-		expect(ring.Visible).toBe(false)
-		ctx.PanelControls.close()
-		push("collect", 6)
-		expect(ring.Visible).toBe(false)
-	end)
-
-	it("only says it where there is no such button", function()
-		unmount()
-		layer = Instance.new("Frame")
-		layer.Parent = stage
-		built = { require(UI.Hud.TutorialHint).build(layer, ctx) }
-
-		push("upgrade", 6)
-
-		expect(Probe.shows(layer, TEXTS.upgrade)).toBe(true)
-	end)
-end)
-
 -- Whether `piece` and everything over it up to the layer is visible.
 local function isShown(piece: Instance): boolean
 	local current: Instance? = piece
@@ -254,7 +222,7 @@ local function covered(root: Frame, seen: { [string]: boolean }): { string }
 	for _, piece in layer:GetDescendants() do
 		local counts = piece:IsA("GuiButton")
 			or piece.Name == "ProgressBar"
-			or piece.Name == "Pill"
+			or piece.Name == "Amount"
 			or string.find(piece.Name, "Icon$") ~= nil
 		if counts and piece:IsA("GuiObject") and not piece:IsDescendantOf(root) then
 			local start = piece.AbsolutePosition

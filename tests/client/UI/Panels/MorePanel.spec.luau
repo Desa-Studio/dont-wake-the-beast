@@ -1,6 +1,6 @@
 --!strict
--- Tests for MorePanel: the menu of the phone opens the panels that are not of every trip, and each of
--- them goes back to the game (decision D103).
+-- Tests for MorePanel: the menu opens what has a stand on the plot and the settings, and each of them
+-- goes back to the game (decision D05 of spec 005).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
@@ -35,7 +35,9 @@ beforeEach(function()
 	screens = {
 		More = require(Panels.MorePanel).build(stage, ctx),
 		Biomes = require(Panels.BiomesPanel).build(stage, ctx),
-		Index = require(Panels.CollectionPanel).build(stage, ctx),
+		Pen = require(Panels.PenPanel).build(stage, ctx),
+		Upgrades = require(Panels.UpgradesPanel).build(stage, ctx),
+		Rebirth = require(Panels.RebirthPanel).build(stage, ctx),
 		Settings = require(Panels.SettingsPanel).build(stage, ctx),
 	}
 	ctx.PanelControls.open("More")
@@ -61,7 +63,7 @@ local function press(panel: string, name: string)
 end
 
 describe("MorePanel", function()
-	for _, panel in { "Biomes", "Index", "Settings" } do
+	for _, panel in { "Pen", "Upgrades", "Rebirth", "Biomes", "Settings" } do
 		it(`opens each panel from More: {panel}, which closes back to the game`, function()
 			press("More", `Open{panel}`)
 			local open = ctx.PanelControls.current()
@@ -71,7 +73,7 @@ describe("MorePanel", function()
 
 			expect(open).toBe(panel)
 			expect(isDrawn).toBe(true)
-			expect(Probe.shows(screens[panel].instance, panel)).toBe(true)
+			expect(#Probe.texts(screens[panel].instance)).toBeGreaterThan(0)
 			expect(ctx.PanelControls.current()).toBeNil()
 			-- The thumbstick left when More opened and is back now, once.
 			expect(harness.touchControls).toEqual({ false, true })
@@ -92,25 +94,22 @@ describe("MorePanel", function()
 end)
 
 describe("MorePanel and the screen", function()
-	it("closes when the screen grows and its buttons come out", function()
+	it("stays open when the screen grows", function()
 		screens.More.destroy()
 		local layer = Instance.new("Frame")
 		layer.Size = UDim2.fromOffset(832, 395)
 		layer.Parent = stage
 		task.wait()
 		screens.More = require(Panels.MorePanel).build(layer, ctx)
-		local onPhone = ctx.PanelControls.current()
 
 		layer.Size = UDim2.fromOffset(1050, 727)
+		task.wait()
 
-		expect(onPhone).toBe("More")
-		expect(Stage.waitFor(function()
-			return ctx.PanelControls.current() == nil
-		end)).toBe(true)
+		expect(ctx.PanelControls.current()).toBe("More")
 	end)
 
 	it("shows glass and not a hole in the windows that wait for their content", function()
-		for _, panel in { "Index", "Settings" } do
+		for _, panel in { "Settings" } do
 			ctx.PanelControls.open(panel)
 			local glass = windowOf(panel):FindFirstChild("Glass", true)
 			assert(glass and glass:IsA("Frame"), `expected the glass of {panel}`)

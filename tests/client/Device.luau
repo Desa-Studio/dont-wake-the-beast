@@ -329,7 +329,7 @@ local function isPiece(object: GuiObject): boolean
 	return object:IsA("GuiButton")
 		or isHolder(object)
 		or object.Name == "ProgressBar"
-		or object.Name == "Pill"
+		or object.Name == "Amount"
 end
 
 -- Whether the player sees a piece named `name` on `device`: it and all its parents show.

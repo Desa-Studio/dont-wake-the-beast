@@ -295,6 +295,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.WildBeastView),
 		require(Client.Controllers.GateView),
 		require(Client.Controllers.TutorialView),
+		require(Client.Controllers.Stands),
 		require(Client.Controllers.BiomeView),
 		require(Client.Controllers.MapPieceView),
 		require(Client.Controllers.LandmarkView),

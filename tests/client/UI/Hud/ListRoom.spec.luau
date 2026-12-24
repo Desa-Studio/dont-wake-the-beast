@@ -1,13 +1,12 @@
 --!strict
 -- Tests for the room the HUD leaves to Roblox's list of players (decision D140), which starts open on a
--- PC and on a big tablet, at the top right corner: the counters go under it where they fit, and the list
--- is folded where they do not, once each time they go to its corner.
+-- PC and on a big tablet, at the top right corner: the counters are at the left edge there, and on a
+-- phone, where they take that corner, the list is folded once each time.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Device = require(ReplicatedStorage.Tests.client.Device)
-local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
 local ScreenStates = require(ReplicatedStorage.Tests.client.ScreenStates)
 
 local afterEach = JestGlobals.afterEach
@@ -26,7 +25,9 @@ local LAPTOP: Device.Screen = {
 	list = Rect.new(1038, 0, 1366, 212),
 }
 local LOW: Device.Screen = { size = Vector2.new(1280, 600), top = TOP, side = 0, touch = {} }
-local LOWER: Device.Screen = { size = Vector2.new(1280, 560), top = TOP, side = 0, touch = {} }
+-- As low as a phone, and lower.
+local LOWER: Device.Screen = { size = Vector2.new(1280, 500), top = TOP, side = 0, touch = {} }
+local LOWEST: Device.Screen = { size = Vector2.new(1280, 480), top = TOP, side = 0, touch = {} }
 
 local device: Device.Device? = nil
 
@@ -50,26 +51,26 @@ local function hudOn(screen: Device.Screen): { Device.Piece }
 	return pieces
 end
 
--- The pills of the coins and of the Speed, the higher one first.
-local function pillsOf(pieces: { Device.Piece }): { Rect }
-	local pills: { Rect } = {}
+-- The counters of the coins and of the Speed, the higher one first.
+local function countersOf(pieces: { Device.Piece }): { Rect }
+	local counters: { Rect } = {}
 	for _, piece in pieces do
-		if string.find(piece.name, "Pill$") then
-			table.insert(pills, piece.rect)
+		if string.find(piece.name, "Amount$") then
+			table.insert(counters, piece.rect)
 		end
 	end
-	table.sort(pills, function(one: Rect, other: Rect)
+	table.sort(counters, function(one: Rect, other: Rect)
 		return one.Min.Y < other.Min.Y
 	end)
-	assert(#pills == 2, `expected two pills, got {#pills}`)
-	return pills
+	assert(#counters == 2, `expected two counters, got {#counters}`)
+	return counters
 end
 
--- The buttons and the pills of `pieces` that cover one another.
+-- The buttons and the counters of `pieces` that cover one another.
 local function crossed(pieces: { Device.Piece }): { string }
 	local solid: { Device.Piece } = {}
 	for _, piece in pieces do
-		if piece.isButton or string.find(piece.name, "Pill$") then
+		if piece.isButton or string.find(piece.name, "Amount$") then
 			table.insert(solid, piece)
 		end
 	end
@@ -91,87 +92,34 @@ afterEach(function()
 	end
 end)
 
-describe("The counters on a PC", function()
-	it("go under the list, and cover nothing there", function()
-		for _, screen in { Device.Screens.Desktop, LAPTOP } do
+describe("The counters on a PC and on a tablet", function()
+	it("stay out from under the list, which is not folded, and cover nothing", function()
+		for _, screen in { Device.Screens.Desktop, LAPTOP, LOW, Device.Screens.Tablet } do
 			local pieces = hudOn(screen)
-			local list = assert(screen.list, "expected a list")
+			local list = screen.list or Rect.new(screen.size.X - 328, 0, screen.size.X, 212)
 
-			expect(pillsOf(pieces)[1].Min.Y).toBeGreaterThanOrEqual(list.Max.Y)
+			for _, counter in countersOf(pieces) do
+				expect(Device.shared(counter, list)).toBeNil()
+			end
 			expect(crossed(pieces)).toEqual({})
 			expect(assert(device, "expected a device").harness.folds).toBe(0)
 			assert(device, "expected a device").destroy()
 			device = nil
 		end
-	end)
-
-	it("stay in the corner of a window too low to have them under the list", function()
-		local pieces = hudOn(LOW)
-
-		expect(pillsOf(pieces)[1].Min.Y).toBeLessThan(30)
-		expect(crossed(pieces)).toEqual({})
-		expect(assert(device, "expected a device").harness.folds).toBe(1)
-	end)
+	end, 60000)
 end)
 
-describe("The counters on a touch screen", function()
-	it("stay in the corner, and the list is folded once", function()
-		for _, screen in { Device.Screens.Phone, Device.Screens.Tablet } do
-			expect(pillsOf(hudOn(screen))[1].Min.Y).toBeLessThan(30)
+describe("The counters on a phone", function()
+	it("go to the corner of the list, which is folded once", function()
+		for _, screen in { Device.Screens.Phone, Device.Screens.Notch } do
+			local counters = countersOf(hudOn(screen))
+			expect(counters[1].Min.Y).toBeLessThan(30)
+			expect(counters[1].Max.X).toBeGreaterThan(screen.size.X / 2)
 			expect(assert(device, "expected a device").harness.folds).toBe(1)
 			assert(device, "expected a device").destroy()
 			device = nil
 		end
-	end)
-end)
-
--- The tops of the two pills, the higher one first, and the left side of the drink once the player uses
--- `input`.
-local function placesWith(input: Enum.PreferredInput): (number, number, number)
-	local mounted = assert(device, "expected a device")
-	HarnessInput.setPreferredInput(mounted.harness, input)
-	local pieces: { Device.Piece } = {}
-	for _, piece in Device.pieces(mounted) do
-		if piece.group == "Hud" then
-			table.insert(pieces, piece)
-		end
-	end
-	local drink = mounted.area:FindFirstChild("EnergyDrinkButton", true)
-	assert(drink and drink:IsA("GuiObject"), "expected the drink")
-	local pills = pillsOf(pieces)
-	return pills[1].Min.Y, pills[2].Min.Y, drink.AbsolutePosition.X
-end
-
-describe("The counters when the player changes device", function()
-	it(
-		"go to the corner with a finger and back under the list with a mouse, and so does the drink",
-		function()
-			hudOn(Device.Screens.Desktop)
-			local mounted = assert(device, "expected a device")
-
-			local cornerTop, cornerSecond, cornerLeft = placesWith(Enum.PreferredInput.Touch)
-			expect(mounted.harness.folds).toBe(1)
-			local listTop, listSecond, besideLeft = placesWith(Enum.PreferredInput.KeyboardAndMouse)
-
-			expect(cornerTop).toBeLessThan(30)
-			expect(listTop).toBeGreaterThan(100)
-			-- The lower pill moves as far as the higher one.
-			expect(listSecond - listTop).toBeCloseTo(cornerSecond - cornerTop, 0)
-			expect(besideLeft).toBeLessThan(cornerLeft)
-			expect(mounted.harness.folds).toBe(1)
-		end
-	)
-
-	it("have the list folded again each time the player goes back to a finger", function()
-		hudOn(Device.Screens.Desktop)
-		local mounted = assert(device, "expected a device")
-
-		for expected = 1, 2 do
-			placesWith(Enum.PreferredInput.Touch)
-			expect(mounted.harness.folds).toBe(expected)
-			placesWith(Enum.PreferredInput.KeyboardAndMouse)
-		end
-	end)
+	end, 60000)
 end)
 
 -- How many times the list was folded in all once the window has each of `screens`, one after another.
@@ -186,15 +134,9 @@ local function foldsThrough(screens: { Device.Screen }): { number }
 end
 
 describe("The list of players when the window changes size", function()
-	it("is not folded again in a window that was low already", function()
-		hudOn(LOW)
-
-		expect(foldsThrough({ LOWER, LOW })).toEqual({ 1, 1 })
-	end)
-
-	it("is folded once each time the window gets too low for the counters", function()
+	it("is folded once each time the window gets as low as a phone", function()
 		hudOn(Device.Screens.Desktop)
 
-		expect(foldsThrough({ LAPTOP, LOW, LOWER, LAPTOP, LOW })).toEqual({ 0, 1, 1, 1, 2 })
+		expect(foldsThrough({ LAPTOP, LOWER, LOWEST, LAPTOP, LOWER })).toEqual({ 0, 1, 1, 1, 2 })
 	end)
 end)

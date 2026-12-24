@@ -12,7 +12,6 @@ local Layers = require(script.Parent.Parent.Primitives.Layers)
 local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local HudLayout = require(script.Parent.HudLayout)
-local ShopButton = require(script.Parent.ShopButton)
 
 local TOAST = Theme.Sizes.Toast
 -- The pieces of the HUD the toasts go under when they hang from the top, by name.
@@ -53,7 +52,7 @@ local function besideCalm(layer: Instance, calm: GuiObject?, width: number, top:
 	local shift = math.max((size.X + width) / 2 + TOAST.Gap - corner.X, 0)
 	return {
 		width = width,
-		top = math.max(top, ShopButton.underTiles()),
+		top = math.max(top, HudLayout.underTiles()),
 		count = count,
 		shift = shift,
 	}
@@ -61,7 +60,7 @@ end
 
 -- Where the toasts go in `layer`, under its bars and those of `hud` that show.
 local function placeOf(ctx: ClientContext.ClientContext, layer: Instance, hud: Hud): Place
-	local width = ShopButton.widthBeside(layer, TOAST.Size.X)
+	local width = HudLayout.widthBeside(layer, TOAST.Size.X)
 	local compact = HudLayout.isCompact(layer)
 	local top = math.max(TOAST.Top, HudLayout.underCart(ctx, compact))
 	for _, piece in hud.pieces do

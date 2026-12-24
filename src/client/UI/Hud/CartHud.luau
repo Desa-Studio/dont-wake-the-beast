@@ -1,9 +1,9 @@
 --!strict
 -- CartHud: the player's cart on the HUD (decision D77). While it is out, the bar of its cage hangs
 -- under the Sleep bars, on the clock shared with the server, and turns to danger when little is
--- left. Broken, a bar fills in its place until the cart is back. At home, a button under that of the
--- shop, away from the thumb that moves the player, takes the cart out, parks it or repairs it for
--- coins, which only saves the wait: the bar says it is free. On a phone, a tile. Without a cart it shows
+-- left. Broken, a bar fills in its place until the cart is back. A button at the left edge, away from the
+-- thumb that moves the player, takes the cart out or repairs it for coins, which only saves the wait (the
+-- bar says it is free), beside where it is parked, and parks it anywhere at home. On a phone, a tile. Without a cart it shows
 -- nothing; the first one a player gets is said in a toast.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -12,6 +12,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local Carts = require(ReplicatedStorage.Shared.Config.Carts)
 local Copy = require(ReplicatedStorage.Shared.Config.Copy)
 local Format = require(ReplicatedStorage.Shared.Infra.Format)
+local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local CartTypes = require(ReplicatedStorage.Shared.Types.Cart)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -26,7 +27,6 @@ local Toast = require(script.Parent.Parent.Primitives.Toast)
 local Theme = require(script.Parent.Parent.Theme)
 local ChatRoom = require(script.Parent.ChatRoom)
 local HudLayout = require(script.Parent.HudLayout)
-local ShopButton = require(script.Parent.ShopButton)
 
 type ClientContext = ClientContext.ClientContext
 type CartView = CartTypes.CartView
@@ -192,12 +192,28 @@ local function priceOf(cart: CartView): number
 	return if row then row.RepairPrice else 0
 end
 
--- What the button offers for `cart` to a player who is home; nothing without a cart.
-local function offerOf(cart: CartView?): Offer?
+-- Whether the local character stands beside where its cart is parked.
+local function isByCart(ctx: ClientContext): boolean
+	local layout, here = OwnPlot.layout(ctx), OwnPlot.standing(ctx)
+	if layout == nil or here == nil then
+		return false
+	end
+	local reach = 2 * PLACE.Near
+	local size = { x = layout.cartSize.x + reach, z = layout.cartSize.z + reach }
+	return WorldLayout.inRectangle(here, layout.cart, size)
+end
+
+-- What the button offers for `cart` to a player who is home, `near` where it is parked or not; nothing
+-- without a cart.
+local function offerOf(cart: CartView?, near: boolean): Offer?
 	if cart == nil then
 		return nil
+	elseif cart.mode == "out" then
+		return "park"
+	elseif not near then
+		return nil
 	end
-	return if cart.mode == "broken" then "repair" elseif cart.mode == "out" then "park" else "take"
+	return if cart.mode == "broken" then "repair" else "take"
 end
 
 -- What the buttons say for `cart`, which a tile says in a word or a price beside its icon.
@@ -210,12 +226,7 @@ end
 
 -- Puts the buttons in their place of `layer`.
 local function arrange(view: View, layer: Instance, compact: boolean)
-	ShopButton.under(
-		view.slot,
-		layer,
-		if compact then Theme.Compact.CartRow else PLACE.ButtonsRow,
-		PLACE.Button
-	)
+	HudLayout.placeUnder(view.slot, layer, PLACE.Button)
 	for _, button in { view.cart, view.repair } do
 		button.setTile(compact)
 		button.instance.Size = UDim2.fromScale(1, 1)
@@ -257,7 +268,7 @@ local function refresh(view: View, ctx: ClientContext, now: number, compact: boo
 			ready = ctx.EconomyControls.coins() >= priceOf(cart)
 		end
 	end
-	showOffer(view, if OwnPlot.isHome(ctx) then offerOf(cart) else nil, ready)
+	showOffer(view, if OwnPlot.isHome(ctx) then offerOf(cart, isByCart(ctx)) else nil, ready)
 
 	local mode = if cart then cart.mode else nil
 	if mode == "broken" and view.mode ~= "broken" then

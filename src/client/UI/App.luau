@@ -19,8 +19,6 @@ local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
-local SettingsButton = require(script.Parent.Hud.SettingsButton)
-local ShopButton = require(script.Parent.Hud.ShopButton)
 local SleepBar = require(script.Parent.Hud.SleepBar)
 local SpeedCounter = require(script.Parent.Hud.SpeedCounter)
 local SprintButton = require(script.Parent.Hud.SprintButton)
@@ -79,7 +77,6 @@ local screens: { Screen } = {
 	{ name = "PlotLabels", layer = "hud", build = PlotLabels.build },
 	{ name = "CoinsCounter", layer = "hud", build = CoinsCounter.build },
 	{ name = "PanelButtons", layer = "hud", build = PanelButtons.build },
-	{ name = "SettingsButton", layer = "hud", build = SettingsButton.build },
 	{ name = "WelcomeBack", layer = "hud", build = WelcomeBack.build },
 	{ name = "SpeedCounter", layer = "hud", build = SpeedCounter.build },
 	{ name = "TreadmillPrompt", layer = "hud", build = TreadmillPrompt.build },
@@ -87,7 +84,6 @@ local screens: { Screen } = {
 	{ name = "CartHud", layer = "hud", build = CartHud.build },
 	{ name = "BarrierHint", layer = "hud", build = BarrierHint.build },
 	{ name = "Announcement", layer = "hud", build = Announcement.build },
-	{ name = "ShopButton", layer = "hud", build = ShopButton.build },
 	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
 	{ name = "TutorialHint", layer = "hud", build = TutorialHint.build },
 	-- The panels go before the toasts, so a toast shows over an open panel.
