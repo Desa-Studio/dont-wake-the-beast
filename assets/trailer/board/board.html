@@ -1,0 +1,140 @@
+<!doctype html><meta charset="utf8">
+<style>
+@font-face{font-family:M;src:url(img/M.ttf)}
+body{margin:0;background:#191b1f;color:#f4f4f6;font-family:"Segoe UI",sans-serif;width:2000px}
+#page{padding:36px 40px 40px}
+h1{font:900 44px M;margin:0 0 6px}h2{font:900 28px M;margin:26px 0 12px}h2 small,h1 small{font:400 20px "Segoe UI";color:#a9acb8;margin-left:14px}
+.row{display:flex;flex-wrap:wrap;gap:20px}
+.shot{background:#23262c;border-radius:12px;overflow:hidden}
+.shot p{margin:9px 12px 12px;font-size:17px;line-height:1.32;color:#dcdde4}
+.shot b{color:#ffd23a;margin-right:8px}.shot i{font-style:normal;color:#7fd6a0;font-size:15px;display:block;margin-top:4px}
+</style><div id="page"></div>
+<script src="shots.js"></script><script>
+const Q = new URLSearchParams(location.search), PAGE = Q.get('page');
+let uid = 0;
+const W = 480, H = 270;
+// A blocky player: angles in degrees, seen from the side, facing right unless flipped. `h` is how tall it is.
+const POSES = {
+  tip:   { lean: 14, armA: 62, armB: 88, foreA: 60, foreB: 48, legA: 34, legB: -18, shinA: -40, shinB: -16 },
+  run:   { lean: 20, armA: 70, armB: -60, foreA: 70, foreB: 60, legA: 52, legB: -46, shinA: -50, shinB: -60 },
+  hold:  { lean: -6, armA: 78, armB: 84, foreA: 26, foreB: 26, legA: 20, legB: -20, shinA: -14, shinB: -14 },
+  shush: { lean: 4, armA: 40, armB: 6, foreA: 108, foreB: 8, legA: 4, legB: -4, shinA: 0, shinB: 0 },
+  stand: { lean: 0, armA: 6, armB: -6, foreA: 6, foreB: 6, legA: 3, legB: -3, shinA: 0, shinB: 0 },
+};
+function player(x, y, h, pose, flip, shirt = '#ffb31a') {
+  const p = POSES[pose], u = h / 5.2, turn = (a) => `rotate(${-a})`;
+  const limb = (a, b, color, end, px, py, w = 0.9) => `<g transform="translate(${px} ${py}) ${turn(a)}"><rect x="${-w/2}" y="-.1" width="${w}" height="1.15" rx=".14" fill="${color}"/>
+    <g transform="translate(0 1) ${turn(b)}"><rect x="${-w/2}" y="-.1" width="${w}" height="1.05" rx=".14" fill="${end}"/></g></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -u : u} ${u}) translate(0 -2)" stroke="#2a1433" stroke-width=".07">
+    ${limb(p.legB, p.shinB, '#222f56', '#222f56', 0, 0)}
+    <g transform="rotate(${p.lean})">${limb(p.armB, p.foreB, '#d9930f', '#d18d65', 0, -1.85, .8)}</g>
+    ${limb(p.legA, p.shinA, '#2b3a67', '#2b3a67', 0, 0)}
+    <g transform="rotate(${p.lean})"><rect x="-.55" y="-2.05" width="1.1" height="2.1" rx=".15" fill="${shirt}"/>
+      <rect x="-.62" y="-3.32" width="1.24" height="1.24" rx=".3" fill="#eaa67c"/><rect x="-.7" y="-3.45" width="1.2" height=".5" rx=".2" fill="#4a2a1c"/>
+      <circle cx=".38" cy="-2.7" r=".08" fill="#222" stroke="none"/>${limb(p.armA, p.foreA, shirt, '#eaa67c', 0, -1.85, .8)}</g></g>`;
+}
+const RATIO = {};
+const img = (name, x, y, w, more = '') => `<image href="img/${name}.png" x="${x}" y="${y}" width="${w}" ${more}/>`;
+// A beast standing on (x, y), `w` wide; `flip` looks left.
+function beast(name, x, y, w, flip, tilt = 0) {
+  const h = w * RATIO[name];
+  return `<ellipse cx="${x}" cy="${y - 2}" rx="${w * .5}" ry="${w * .07}" fill="#0004"/><g transform="translate(${x} ${y}) rotate(${tilt}) scale(${flip ? -1 : 1} 1)">${img(name, -w / 2, -h, w)}</g>`;
+}
+// The capture `name`, zoomed `z` times round the point (fx, fy) of it, from 0 to 1.
+function place(name, z = 1, fx = .5, fy = .5, w = W, h = H, dim = 0) {
+  const bw = Math.max(w, h * 16 / 9) * z, bh = bw * 614 / 1092;
+  const x = Math.min(0, Math.max(w - bw, w / 2 - fx * bw)), y = Math.min(0, Math.max(h - bh, h / 2 - fy * bh));
+  return `<image href="img/${name}.png" x="${x}" y="${y}" width="${bw}" height="${bh}" preserveAspectRatio="none"/>${dim ? `<rect width="${w}" height="${h}" fill="#1a1147" opacity="${dim}"/>` : ''}`;
+}
+const TONES = { gold: ['#fff3b0', '#ffb31a'], red: ['#ffd0c0', '#ff4a3d'], title: ['#ffffff', '#ffd23a'] };
+function words(text, x, y, size, tone, tilt = -4) {
+  const id = 'g' + ++uid, [a, b] = TONES[tone];
+  const t = (dy, extra) => `<text x="0" y="${dy}" font-family="M" font-size="${size}" text-anchor="middle" ${extra}>${text}</text>`;
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="${a}"/><stop offset=".85" stop-color="${b}"/></linearGradient>
+    <g transform="translate(${x} ${y}) rotate(${tilt})">${t(size * .09, `stroke="#2a1433" stroke-width="${size * .27}" stroke-linejoin="round" fill="#2a1433"`)}${t(0, `stroke="#2a1433" stroke-width="${size * .27}" stroke-linejoin="round" fill="#2a1433"`)}${t(0, `fill="url(#${id})"`)}</g>`;
+}
+const bar = (x, y, w, share) => `<rect x="${x}" y="${y}" width="${w}" height="${w * .1}" rx="4" fill="#14161c" stroke="#fff" stroke-width="1.6"/><rect x="${x + 2}" y="${y + 2}" width="${(w - 4) * share}" height="${w * .1 - 4}" rx="3" fill="${share < .35 ? '#ff4a3d' : '#43b7ff'}"/>`;
+const bubble = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#dff4ff66" stroke="#fff" stroke-width="1.6"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .18}" fill="#fff"/>`;
+function arrow(x1, y1, x2, y2) {
+  const a = Math.atan2(y2 - y1, x2 - x1), s = 11, p = (d) => `${x2 - s * Math.cos(a + d)},${y2 - s * Math.sin(a + d)}`;
+  return `<g stroke="#fff" stroke-width="4" fill="#fff" stroke-dasharray="none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-dasharray="9 6"/><polygon points="${x2},${y2} ${p(.5)} ${p(-.5)}"/></g>`;
+}
+const eye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r * 2.2}" fill="#7fe6ff" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="#c8f6ff"/><rect x="${x - r * .2}" y="${y - r * .8}" width="${r * .4}" height="${r * 1.6}" rx="2" fill="#0b2a3a"/>`;
+const shake = `<g stroke="#fff" stroke-width="4" opacity=".85"><line x1="20" y1="60" x2="70" y2="86"/><line x1="16" y1="150" x2="62" y2="150"/><line x1="460" y1="60" x2="410" y2="86"/><line x1="464" y1="150" x2="418" y2="150"/></g>`;
+const coins = (pts) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#ffd23a" stroke="#a86a00" stroke-width="2"/>`).join('');
+const ring = (x, y, r, share) => { const a = share * 2 * Math.PI - Math.PI / 2; return `<circle cx="${x}" cy="${y}" r="${r}" fill="#14161caa" stroke="#fff5" stroke-width="6"/><path d="M${x} ${y - r}A${r} ${r} 0 ${share > .5 ? 1 : 0} 1 ${x + r * Math.cos(a)} ${y + r * Math.sin(a)}" stroke="#7dff8a" stroke-width="6" fill="none"/><text x="${x}" y="${y + 7}" font-family="M" font-size="19" fill="#fff" text-anchor="middle">E</text>`; };
+const cart = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-90" y="-46" width="180" height="26" rx="4" fill="#7a5230" stroke="#2a1433" stroke-width="3"/><g fill="#3a3f4a" stroke="#2a1433" stroke-width="3"><circle cx="-58" cy="-12" r="16"/><circle cx="58" cy="-12" r="16"/></g><rect x="90" y="-38" width="44" height="7" fill="#7a5230"/></g>`;
+
+const DRAW = {
+  A1: () => place('above', 3.3, .285, .4) + player(300, 262, 34, 'tip') + arrow(326, 246, 392, 246),
+  A2: () => place('meadow', 1.7, .7, .75) + beast('epic-nap', 300, 262, 290) + bubble(378, 206, 24) + player(60, 268, 150, 'tip'),
+  A3: () => place('meadow', 1.5, .3, .8) + beast('epic-napside', 262, 140, 210, false, -5) + bubble(368, 118, 15) + player(262, 266, 140, 'hold') + ring(412, 206, 24, .8),
+  A4: () => place('meadow', 1.05, .5, .6) + beast('epic-napside', 246, 178, 118, true) + player(246, 262, 90, 'hold', true) + bar(170, 246, 150, .7) + arrow(206, 214, 130, 230),
+  A5: () => place('exit', 1.7, .5, .85) + beast('epic-napside', 270, 160, 118, true, 14) + player(262, 248, 90, 'run', true) + bar(170, 250, 150, .3) + arrow(340, 214, 326, 252),
+  A6: () => place('meadow', 2.6, .5, .75, W, H, .35) + `<g transform="translate(-300 -330) scale(2.9)">${beast('epic-napside', 170, 206, 170)}</g>` + eye(322, 158, 12) + bar(170, 246, 150, .02),
+  A7: () => place('meadow', 1.3, .5, .8) + beast('epic-stand', 300, 262, 220, true, -7) + player(80, 240, 96, 'run', true) + shake,
+  A8: () => place('base', 1.9, .5, .62) + beast('common-stand', 90, 232, 84) + beast('uncommon-stand', 190, 200, 60) + beast('rare-stand', 300, 244, 120, true) + beast('epic-side', 410, 214, 120, true) + coins([[120, 150], [180, 130], [250, 160], [330, 128], [380, 150]]) + arrow(456, 250, 456, 170),
+  A9: () => { const n = ['swamp', 'canyon', 'frost', 'volcano'], c = [[1.6, .5, .5], [1.5, .3, .5], [1.5, .4, .45], [1.4, .5, .4]]; return n.map((k, i) => `<svg x="${i * 120}" width="118" height="270" viewBox="181 0 118 270">${place(k, ...c[i])}</svg>`).join(''); },
+  A10: () => place('exit', 1.4, .5, .8) + cart(210, 246, 1.15) + beast('rare-napside', 160, 196, 96) + beast('epic-napside', 256, 198, 116) + player(372, 254, 96, 'run') + player(440, 236, 70, 'run', false, '#23c4a4') + arrow(60, 252, 6, 252).replace('6,252', '6,252'),
+  A11: () => place('above', 4.6, .285, .42, W, H, .15),
+  B1: () => place('meadow', 1.5, .3, .8) + beast('common-nap', 280, 256, 90) + player(170, 256, 130, 'stand'),
+  B2: () => place('meadow', 1.5, .3, .8) + beast('rare-nap', 300, 258, 170) + player(130, 256, 130, 'shush'),
+  B3: () => place('meadow', 1.5, .3, .8) + beast('epic-napside', 240, 146, 220, false, 4) + player(240, 264, 130, 'hold'),
+  B4: () => ['common', 'rare', 'epic'].map((k, i) => `<svg x="${i * 160}" width="158" height="270" viewBox="0 0 158 270">${place(['meadow', 'canyon', 'frost'][i], 1.4, .5, .7, 158, 270)}${beast(k + '-napside', 80, 170, 60 + i * 22, true)}${player(80, 240, 74, 'run', true)}${bar(24, 250, 110, .8 - i * .3)}</svg>`).join(''),
+  B5: () => DRAW.A7(), B6: () => place('above', 3, .285, .5) + player(240, 264, 22, 'stand') + arrow(446, 230, 446, 90), B7: () => DRAW.A11(),
+  C1: () => place('base', 1.3, .5, .5, W, H, .25) + `<g transform="translate(240 60)"><circle r="26" fill="#fff3b0"/><circle cx="10" cy="-6" r="22" fill="#4a35a0"/><text y="50" font-family="M" font-size="24" fill="#fff" text-anchor="middle">0:03</text></g>`,
+  C2: () => place('above', 1.2, .5, .5, W, H, .6) + [[130, 190], [230, 150], [330, 200], [400, 160]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="26" fill="#7fe6ff" opacity=".35"/><circle cx="${x}" cy="${y}" r="7" fill="#dff"/>`).join(''),
+  C3: () => place('meadow', 1.3, .5, .7, W, H, .55) + beast('rare-nap', 330, 250, 130) + player(80, 262, 80, 'tip') + player(150, 254, 74, 'tip', false, '#23c4a4') + player(214, 262, 80, 'tip', false, '#f2557a'),
+  C4: () => place('above', 1.2, .5, .5) + `<polygon points="150,0 250,0 330,270 190,270" fill="#fff3b0" opacity=".55"/>` + arrow(330, 120, 420, 120),
+  C5: () => place('meadow', 1.2, .5, .7) + beast('epic-nap', 400, 220, 110) + player(60, 262, 86, 'run') + player(140, 250, 76, 'run', false, '#23c4a4') + player(210, 262, 86, 'run', false, '#f2557a') + player(280, 246, 72, 'run', false, '#38b6ff'),
+  C6: () => DRAW.A7(), C7: () => place('above', 3.6, .285, .42, W, H, .55),
+};
+const V = 236, VH = 420;
+const v = (name, z, x, y, d) => place(name, z, x, y, V, VH, d);
+const CLIP = {
+  clip1: [
+    () => v('meadow', 1.1, .3, .7) + beast('epic-napside', 118, 236, 170, true) + player(118, 352, 116, 'hold', true) + bar(28, 372, 180, 1),
+    () => v('meadow', 1, .5, .6) + beast('epic-napside', 118, 256, 130, true) + player(118, 346, 96, 'run', true) + bar(28, 372, 180, .6),
+    () => v('exit', 1.3, .5, .9) + beast('epic-napside', 118, 250, 130, true, 14) + player(110, 340, 96, 'run', true) + bar(28, 372, 180, .14),
+    () => v('base', 1.4, .5, .6) + beast('epic-napside', 118, 250, 130, true) + player(118, 340, 96, 'run', true) + bar(28, 372, 180, .02),
+    () => v('base', 1.8, .5, .7) + beast('epic-nap', 124, 340, 180) + bubble(172, 306, 13) + player(48, 356, 92, 'shush') + coins([[60, 180], [110, 160], [170, 186]])],
+  clip2: [
+    () => v('meadow', 1.1, .3, .8) + beast('common-nap', 156, 350, 84) + player(60, 352, 120, 'stand') + arrow(170, 384, 220, 384),
+    () => v('meadow', 1.1, .4, .8) + beast('uncommon-nap', 160, 350, 106) + player(56, 352, 120, 'shush') + arrow(170, 384, 220, 384),
+    () => v('meadow', 1.1, .5, .8) + beast('rare-nap', 158, 350, 140) + player(46, 352, 120, 'stand') + arrow(170, 384, 220, 384),
+    () => v('meadow', 1.1, .6, .8) + beast('epic-stand', 150, 352, 170) + player(38, 352, 112, 'shush') + arrow(170, 384, 220, 384),
+    () => v('above', 2.6, .285, .4) + player(118, 396, 24, 'stand') + arrow(212, 330, 212, 180)],
+  clip3: [
+    () => v('meadow', 1.1, .3, .8) + beast('rare-nap', 160, 350, 130) + bubble(204, 326, 10) + player(54, 356, 104, 'tip'),
+    () => v('meadow', 1.1, .3, .8) + beast('rare-napside', 118, 244, 140) + player(118, 352, 108, 'hold'),
+    () => v('meadow', 1.1, .3, .8) + beast('rare-nap', 160, 350, 130) + player(48, 356, 104, 'run') + `<g stroke="#fff" stroke-width="4"><line x1="4" y1="290" x2="-20" y2="290"/></g>`,
+    () => v('meadow', 1.6, .3, .8) + beast('rare-stand', 146, 352, 170, true) + eye(94, 278, 7) + player(34, 360, 96, 'stand'),
+    () => v('meadow', 1.1, .3, .8) + beast('rare-nap', 160, 350, 130) + bubble(204, 326, 10) + player(54, 356, 104, 'shush')],
+};
+const WHERE = { A2: [240, 60], A4: [240, 62], A10: [250, 62] };
+function frame(body, shot, w, h, scale) {
+  let t = '';
+  if (shot.text) {
+    if (shot.tone === 'title') t = words("DON'T WAKE", w / 2, h * .4, w * .115, 'title', -3) + words('THE BEAST!', w / 2, h * .66, w * .13, 'gold', -3);
+    else t = words(shot.text, w / 2, h * (h > w ? .15 : .24), Math.min(w * .13, w * 1.32 / shot.text.length), shot.tone);
+  }
+  return `<svg width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}" style="display:block;background:#345">${body}${t}</svg>`;
+}
+function strip(shots, bpm, scale, stage) {
+  let at = 0;
+  return '<div class="row">' + shots.map((s) => {
+    const length = s.beats * 60 / bpm, from = at; at += length;
+    return `<div class="shot" style="width:${W * scale}px">${frame(DRAW[s.id](), s, W, H, scale)}<p><b>${s.id} · ${from.toFixed(1)}–${at.toFixed(1)} s</b>${s.say}${stage && s.stage ? `<i>${s.stage === 'hoy' ? 'Se puede rodar hoy' : s.stage[0].toUpperCase() + s.stage.slice(1)}</i>` : ''}</p></div>`;
+  }).join('') + '</div>';
+}
+(async () => {
+  const S = window.SHOTS;
+  await Promise.all(['common', 'uncommon', 'rare', 'epic'].flatMap((r) => ['stand', 'side', 'nap', 'napside'].map((p) => new Promise((done) => { const i = new Image(); i.onload = () => { RATIO[`${r}-${p}`] = i.height / i.width; done(); }; i.src = `img/${r}-${p}.png`; }))));
+  await document.fonts.load('20px M');
+  const page = document.getElementById('page');
+  if (PAGE === 'a') page.innerHTML = `<h1>Tráiler · Idea A, «Shhh…» <small>La elegida · 30 s · un solo viaje, del silencio al desastre · 66 golpes a 132 por minuto</small></h1><div style="height:16px"></div>` + strip(S.trailer, S.bpm, .967, true);
+  if (PAGE === 'bc') page.innerHTML = `<h1>Tráiler · Las otras dos ideas</h1><h2>Idea B, «Cada vez más grande» <small>Broma de tamaños. Fuerte en miniatura; explica peor qué pasa si despierta. Se aprovecha en el clip 2</small></h2>` + strip(S.ideaB, S.bpm, .967) + `<h2>Idea C, «Cae la noche» <small>Lo más bonito. Necesita la noche y varios jugadores: no se puede rodar hoy</small></h2>` + strip(S.ideaC, S.bpm, .967);
+  if (PAGE === 'clips') page.innerHTML = '<h1>Tres clips verticales <small>1080 × 1920, con el juego de verdad</small></h1>' + Object.entries(S.clips).map(([id, c], n) => { let at = 0; return `<h2>Clip ${n + 1} · ${c.name} <small>${c.seconds} s</small></h2><div class="row">` + c.shots.map((s, i) => { const from = at; at += s.seconds; return `<div class="shot" style="width:368px">${frame(CLIP[id][i](), s, V, VH, 368 / V)}<p><b>${from}–${at} s</b>${s.say}</p></div>`; }).join('') + '</div>'; }).join('');
+  document.title = 'ready ' + page.getBoundingClientRect().height;
+})();
+</script>

@@ -18,11 +18,10 @@ function AmbienceRules.stageAt(z: number): string?
 	return nil
 end
 
--- Returns the light that is `share`, from 0 to 1, of the way from `from` to `to`. A picture has nothing in
--- between: the sky changes halfway.
-function AmbienceRules.between(from: Light, to: Light, share: number): Light
+-- The light that is `share` of the way from `from` to `to`, with the sun of the hour `clockTime`.
+local function mix(from: Light, to: Light, share: number, clockTime: number): Light
 	return {
-		ClockTime = math.lerp(from.ClockTime, to.ClockTime, share),
+		ClockTime = clockTime,
 		Brightness = math.lerp(from.Brightness, to.Brightness, share),
 		Ambient = from.Ambient:Lerp(to.Ambient, share),
 		OutdoorAmbient = from.OutdoorAmbient:Lerp(to.OutdoorAmbient, share),
@@ -34,7 +33,29 @@ function AmbienceRules.between(from: Light, to: Light, share: number): Light
 		Tint = from.Tint:Lerp(to.Tint, share),
 		Saturation = math.lerp(from.Saturation, to.Saturation, share),
 		Sky = if share < 0.5 then from.Sky else to.Sky,
+		Stars = if share < 0.5 then from.Stars else to.Stars,
 	}
+end
+
+-- Returns the light that is `share`, from 0 to 1, of the way from `from` to `to`. A picture has nothing in
+-- between: the sky changes halfway.
+function AmbienceRules.between(from: Light, to: Light, share: number): Light
+	return mix(from, to, share, math.lerp(from.ClockTime, to.ClockTime, share))
+end
+
+-- Returns `light` with `share`, from 0 to 1, of `look` laid over it. The hour is the only number that
+-- jumps, with the sky, halfway: one that ran would swing every shadow of the map.
+function AmbienceRules.under(light: Light, look: Light, share: number): Light
+	if share <= 0 then
+		return light
+	end
+	return mix(light, look, share, if share < 0.5 then light.ClockTime else look.ClockTime)
+end
+
+-- Returns how far along the map the depth `z` is: from 0, at the plaza and behind it, to 1 at its end.
+function AmbienceRules.along(z: number): number
+	local stages = WorldLayout.stages()
+	return math.clamp(-z / (stages.size.z / 2 - stages.center.z), 0, 1)
 end
 
 return AmbienceRules
