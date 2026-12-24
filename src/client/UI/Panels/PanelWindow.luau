@@ -148,9 +148,7 @@ end
 
 -- What a beast of the pen makes, as the panels write it: "16/s", "0.8/s", "12.5K/s".
 function PanelWindow.rateOf(entry: Economy.PenEntry): string
-	local rate = EconomyRules.beastRate(entry)
-	-- Under 10 the tenths count; a long one would not fit in a card.
-	return `{if rate < 10 then Format.rate(rate) else Format.short(rate)}/s`
+	return Format.perSecond(EconomyRules.beastRate(entry))
 end
 
 -- How the button that sells a beast is: at rest, after the first press, while its sale waits for the

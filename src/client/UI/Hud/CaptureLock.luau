@@ -25,29 +25,32 @@ export type Face = { read text: string, read theme: string }
 
 local CaptureLock = {}
 
--- The species of the beast `id`, asleep or loose, or nil when this client does not see it.
-local function speciesOf(ctx: ClientContext, id: string): string?
+-- The species of the beast `id`, asleep or loose, and the biome it wandered into, if it is a stray; nil
+-- when this client does not see it.
+local function lookAt(ctx: ClientContext, id: string): (string?, string?)
 	for _, near in ctx.BeastView.sleepingNear(math.huge) do
 		if near.id == id then
-			return near.species
+			return near.species, near.stray
 		end
 	end
 	for model in ctx.BeastView.catchable() do
 		if model:GetAttribute("BeastId") == id then
-			local species = model:GetAttribute("Species")
-			return if type(species) == "string" then species else nil
+			local species, stray = model:GetAttribute("Species"), model:GetAttribute("Stray")
+			return if type(species) == "string" then species else nil,
+				if type(stray) == "string" then stray else nil
 		end
 	end
-	return nil
+	return nil, nil
 end
 
--- The closed biome the beast `id` comes from, or nil when it is open or its species is not known.
+-- The closed biome the beast `id` counts as of, its own or the one it wandered into, or nil when it is
+-- open or its species is not known.
 local function closedBiomeOf(ctx: ClientContext, id: string): string?
-	local species = speciesOf(ctx, id)
+	local species, stray = lookAt(ctx, id)
 	if species == nil or not BeastRegistry.has(species) then
 		return nil
 	end
-	local biome = BeastRegistry.get(species).biome
+	local biome = stray or BeastRegistry.get(species).biome
 	return if ctx.BiomeControls.isOpen(biome) then nil else biome
 end
 

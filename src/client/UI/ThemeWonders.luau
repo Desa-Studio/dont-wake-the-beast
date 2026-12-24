@@ -1,0 +1,35 @@
+--!strict
+-- ThemeWonders: how the HUD says that a beast worth running for came (spec 007, J4). It is a part of Theme,
+-- which hands it on as Theme.Wonders: a screen requires Theme. Pixels on the reference screen.
+
+local frozen = table.freeze
+local hex = Color3.fromHex
+
+-- The letters, top to bottom, and their outline.
+export type Tone = { read Fill: ColorSequence, read Outline: Color3 }
+
+local function tone(top: string, bottom: string, outline: string): Tone
+	return frozen({ Fill = ColorSequence.new(hex(top), hex(bottom)), Outline = hex(outline) })
+end
+
+local TONES: { [string]: Tone } = {
+	Golden = tone("FFF6BE", "FFC21F", "6B3A00"),
+	Crystal = tone("FFFFFF", "63DBFF", "0B3F73"),
+	Shadow = tone("F3DCFF", "A64DFF", "1E0640"),
+	Star = tone("FFFFFF", "FFD75A", "7A4200"),
+}
+frozen(TONES)
+
+return frozen({
+	Tones = TONES,
+	-- One line; and the title of a Shadow over it.
+	Line = Vector2.new(560, 40),
+	Text = 30,
+	Title = 64,
+	TitleText = 54,
+	Stroke = 4,
+	-- How long each stays, and how long one waits for its turn before it is no news.
+	Seconds = 4,
+	TitleSeconds = 5,
+	WaitSeconds = 6,
+})

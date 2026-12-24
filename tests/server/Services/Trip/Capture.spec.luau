@@ -103,6 +103,22 @@ describe("Trip capture", function()
 	end)
 end)
 
+describe("Trip.isCapturing", function()
+	it("says which beast somebody holds next to, until they let go or get it", function()
+		local beastId = Beasts.spawn(SPECIES, MEADOW)
+		local other = Beasts.spawn(SPECIES, MEADOW + Vector3.new(0, 0, 6))
+		local _, session = enter(8000000001, MEADOW + Vector3.new(5, 0, 0))
+		expect(Trip.isCapturing(beastId)).toBe(false)
+
+		act(session, "CaptureStart", { beastId = beastId })
+		expect(Trip.isCapturing(beastId)).toBe(true)
+		expect(Trip.isCapturing(other)).toBe(false)
+
+		act(session, "CaptureCancel", {})
+		expect(Trip.isCapturing(beastId)).toBe(false)
+	end)
+end)
+
 describe("Trip capture in progress", function()
 	it("moving beyond 8 studs cancels the capture in progress", function()
 		local beastId = Beasts.spawn(SPECIES, MEADOW)

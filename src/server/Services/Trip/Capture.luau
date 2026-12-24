@@ -45,11 +45,13 @@ local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
 
--- Whether the biome `species` comes from is closed to the player of `session`: they cannot capture
--- it, wherever it is now (decision D78). A spec that boots Trip without Biomes closes none.
-local function isLocked(session: Session, species: string): boolean
+-- Whether the biome `beast` comes from is closed to the player of `session`: they cannot capture
+-- it, wherever it is now (decision D78). A stray counts as one of the biome it wandered into (spec
+-- 007, J1). A spec that boots Trip without Biomes closes none.
+local function isLocked(session: Session, beast: Beast.Record): boolean
 	local biomes: Context.BiomesService? = ctx.Biomes
-	return biomes ~= nil and not biomes.isOpen(session, BeastRegistry.get(species).biome)
+	local biome = beast.stray or BeastRegistry.get(beast.species).biome
+	return biomes ~= nil and not biomes.isOpen(session, biome)
 end
 
 -- Why the player of `session` cannot capture `beastId` right now, or nil when they can.
@@ -59,7 +61,7 @@ local function refusal(session: Session, beastId: string): string?
 	if beast == nil or position == nil or Deaths.isDead(session) then
 		return "not_available"
 	end
-	if beast.state ~= "Gone" and isLocked(session, beast.species) then
+	if beast.state ~= "Gone" and isLocked(session, beast) then
 		return "locked"
 	end
 	local allowed, code = CaptureRules.canCapture({
@@ -140,7 +142,7 @@ end
 -- biome is closed to the player or when the player is dead or has no room.
 function Capture.bring(session: Session, beastId: string): boolean
 	local beast = ctx.Beasts.get(beastId)
-	if beast == nil or beast.state ~= "Sleeping" or isLocked(session, beast.species) then
+	if beast == nil or beast.state ~= "Sleeping" or isLocked(session, beast) then
 		return false
 	end
 	if Deaths.isDead(session) or hooks.freeSlots(session) < 1 then
@@ -171,6 +173,16 @@ function Capture.check()
 			Acts.stop(session, "capture")
 		end
 	end
+end
+
+-- Whether somebody holds next to `beastId` now.
+function Capture.isHeld(beastId: string): boolean
+	for _, pending in pendings do
+		if pending.beastId == beastId then
+			return true
+		end
+	end
+	return false
 end
 
 -- Forgets the capture of a session that is closing.

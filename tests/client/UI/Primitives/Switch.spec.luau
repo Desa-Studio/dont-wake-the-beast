@@ -143,3 +143,57 @@ describe("Switch states", function()
 		expect(accepted).toBe(false)
 	end)
 end)
+
+-- Longer than the slide of the knob and the flash, and less than the shortest of them.
+local SETTLED = 0.6
+local HALFWAY = 0.05
+
+describe("A switch pressed several times in one frame", function()
+	-- Where the knob ends, and whether the flash over the track is gone, once everything has settled.
+	local function rest(switch: { read instance: GuiObject }): { [string]: unknown }
+		task.wait(SETTLED)
+		return {
+			isRight = knobAt(switch.instance) > 0.6,
+			word = word(switch.instance),
+			flash = piece(switch.instance, "Flash").BackgroundTransparency,
+		}
+	end
+
+	for _, starts in { false, true } do
+		for presses = 2, 4 do
+			it(
+				`ends as its word says from {starts} with {presses} presses while it slides`,
+				function()
+					local switch = newSwitch(starts)
+					task.wait()
+					switch.activate()
+					task.wait(HALFWAY)
+					for _ = 1, presses do
+						switch.activate()
+					end
+					local isOn = calls[#calls]
+					expect(#calls).toBe(presses + 1)
+					expect(rest(switch)).toEqual({
+						isRight = isOn,
+						word = if isOn then "On" else "Off",
+						flash = 1,
+					})
+				end
+			)
+
+			it(`ends as its word says from {starts} with {presses} presses at rest`, function()
+				local switch = newSwitch(starts)
+				task.wait()
+				for _ = 1, presses do
+					switch.activate()
+				end
+				local isOn = calls[#calls]
+				expect(rest(switch)).toEqual({
+					isRight = isOn,
+					word = if isOn then "On" else "Off",
+					flash = 1,
+				})
+			end)
+		end
+	end
+end)

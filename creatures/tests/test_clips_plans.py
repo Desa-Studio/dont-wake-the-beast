@@ -188,6 +188,31 @@ class Mass(unittest.TestCase):
                 self.assertGreater(min(speeds), 0.0, name)
                 self.assertAlmostEqual(min(speeds), max(speeds), places=6, msg=name)
 
+    def test_the_sole_of_a_piece_that_rests_does_not_slide_nor_sink(self):
+        # The point of it on the ground, and not only its pivot: a piece that holds on does not tip.
+        for name in ("Walk", "Run"):
+            clip = self.made[name]
+            for each in self.fiche.bones:
+                pivot = path(self.fiche, clip, each.name, each.pivot)
+                sole = path(self.fiche, clip, each.name, (0.0, 0.0, each.pivot[2]))
+                low = pivot[:, 1] < each.pivot[1] + 1e-6
+                self.assertTrue(np.allclose(sole[low, 1], 0.0), f"{name} {each.name}")
+                self.assertTrue(np.allclose(sole[low, 2], pivot[low, 2]), f"{name} {each.name}")
+            deepest = min(
+                clips.lowest(self.fiche, {bone: keys[at] for bone, keys in clip.tracks.items()})
+                for at in range(round(clip.seconds * clips.FPS) + 1)
+            )
+            self.assertGreater(deepest, -0.03, name)
+
+    def test_a_piece_may_hang_from_a_bone_the_wave_does_not_know(self):
+        humped = dataclasses.replace(self.fiche, bones=tuple(
+            each if each.name != "Head" else bone("Head", "Hump", *each.pivot)
+            for each in (self.fiche.bones[0], bone("Hump", "Body", 0.0, 1.2, 0.0), *self.fiche.bones[1:])
+        ))  # fmt: skip
+        walk = clips.make(humped)["Walk"]
+        expected = self.walked(self.fiche, self.made["Walk"])["Head"]
+        self.assertTrue(np.allclose(self.walked(humped, walk)["Head"], expected))
+
     def test_the_wave_goes_from_the_tail_to_the_head(self):
         at = self.walked(self.fiche, self.made["Walk"])
         keys = len(at["Body"]) - 1

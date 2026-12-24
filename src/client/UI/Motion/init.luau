@@ -1,8 +1,8 @@
 --!strict
 -- Motion: how the interface moves, with the timings of Theme.Motion. One loop turns and pulses
--- whatever registers in it and is drawn; a press, a hover and the opening of a window are tweens
--- made once per piece and played again (Buttons, Windows). It also carries the gamepad focus in
--- and out of the windows.
+-- whatever registers in it and is drawn; a press, a hover and the opening of a window are tweens,
+-- one at a time for each piece (Buttons, Windows). It also carries the gamepad focus in and out of
+-- the windows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)

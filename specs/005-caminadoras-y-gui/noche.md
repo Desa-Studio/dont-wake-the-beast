@@ -27,7 +27,10 @@ lo que falta en cada uno: [acceptance-evidence.md](acceptance-evidence.md). Deci
 
 ## Restos sin dueño
 
-- Mapa: una farola de `Meadow` en (-21, -142) tapa al jugador; queda una rendija a la vista en `Swamp`; la placa de cobro brilla mucho.
-- Cuatro tirones del jugador, de menos de un stud, cerca de la plaza. Sin explicar.
+- **Resueltos el 2026-12-24 (Q1-T1):** la farola de `Meadow` y las otras 31 del camino cuelgan ahora a lo largo de él, y la placa de cobro es de
+  studs dorados, sin neón.
+- **Explicados (Q1-T1):** los tirones cerca de la plaza son fotogramas de más de 67 ms: la simulación avanza como mucho cuatro pasos (1,07 studs) en
+  cada uno. Andando con teclas, 646 fotogramas: ninguna corrección del servidor.
+- **Se queda:** la rendija de `Swamp`. El colmillo cuelga del cráneo y no toca la mandíbula; cerrarla pide subir otra malla.
 - `mapgen/` y `creatures/` no se han comparado enteros con el kit.
 - Linear: faltan R005-T010 a T023, por el tope del plan gratuito.

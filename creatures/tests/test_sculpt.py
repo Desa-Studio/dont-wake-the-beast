@@ -147,6 +147,89 @@ sz = 1.07
                 self.assertTrue((owner[occ] == horn).any() and (paint[occ] == stripe).any())
 
 
+class FarVolumes(unittest.TestCase):
+    """The field leaves out the volumes that are far from a run of points: that changes no reading."""
+
+    SHAPES = """
+[[volume]]
+name = "slab"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [0.4, 2.6, 0.9]
+radii = [0.08, 0.5, 1.4]
+material = "fur"
+blend = 0.3
+
+[[volume]]
+name = "block"
+bone = "Head"
+asleep = "Head"
+shape = "box"
+a = [-0.9, 2.1, -1.8]
+radii = [0.5, 0.4, 0.6]
+material = "fur"
+blend = 0.1
+
+[[volume]]
+name = "shard"
+bone = "Body"
+asleep = "Trunk"
+shape = "crystal"
+a = [0.6, 1.6, 0.4]
+b = [1.4, 2.8, 0.9]
+radii = [0.2, 0.2, 0.2]
+material = "fur"
+blend = 0.2
+
+[[volume]]
+name = "bite"
+bone = "Body"
+asleep = "Trunk"
+shape = "ellipsoid"
+a = [0.0, 1.7, 0.6]
+radii = [0.5, 0.2, 0.3]
+material = "fur"
+cut = true
+"""
+
+    def test_the_field_is_the_same_as_measuring_every_volume_at_every_point(self):
+        text = Before.TEXT.replace("\n[asleep.pose.Head]", self.SHAPES + "\n[asleep.pose.Head]", 1)
+        loaded = quadruped(text)
+        rigged, posed = asleep.rig(loaded), asleep.matrices(loaded)
+        points = np.random.default_rng(7).uniform((-3.0, -1.0, -4.0), (3.0, 4.0, 4.0), (120000, 3))
+        for how, made, pose in (("standing", loaded, None), ("asleep", rigged, posed)):
+            moves = sculpt._moves(made, pose)
+            homogeneous = np.concatenate([points, np.ones((len(points), 1))], axis=1)
+            total, measured = None, 0
+            for index, volume in enumerate(made.volumes):
+                if volume.paint:
+                    continue
+                d = sculpt._distance(volume, (homogeneous @ np.linalg.inv(moves[index]).T)[:, :3])
+                # What is left out of a capsule was left out before there were runs.
+                measured += len(points) * (volume.shape != "capsule")
+                if not volume.cut:
+                    total = d if total is None else sculpt._melt(total, d, volume.blend)
+            for index, volume in enumerate(made.volumes):
+                if volume.cut:
+                    d = sculpt._distance(volume, (homogeneous @ np.linalg.inv(moves[index]).T)[:, :3])
+                    total = np.maximum(total, -d)
+            # Near the skin, where the corners of the meshes are: everything else is far from there.
+            near = np.abs(total) < 0.2
+            measured, read = measured * near.sum() / len(points), 0
+
+            def counted(volume, at, real=sculpt._distance):
+                nonlocal read
+                read += len(at) * (volume.shape != "capsule")
+                return real(volume, at)
+
+            with self.subTest(how), mock.patch.multiple(sculpt, _distance=counted, RUN=128, create=True):
+                np.testing.assert_allclose(sculpt.field(made, points[near], pose), total[near], rtol=0.0, atol=1e-12)
+                # And it does leave them out.
+                self.assertLess(read, 0.9 * measured)
+            np.testing.assert_array_equal(sculpt.field(made, points, pose) < 0.0, total < 0.0)
+
+
 class Sculpt(unittest.TestCase):
     def test_a_sphere_fills_about_its_volume(self):
         made = sculpt.sculpt(fiche_of([vol("ball")]))

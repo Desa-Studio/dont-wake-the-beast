@@ -123,6 +123,50 @@ export type MomentsLook = {
 	read FrightHop: number,
 }
 
+-- Going on tiptoe by a sleeping beast, and asking for silence (spec 007, A1).
+export type SneakLook = {
+	-- How near a sleeping beast has to be, from how far they walk again as always, and how far from the
+	-- camera a beast still has the players around it tiptoe.
+	read NearStuds: number,
+	read LeaveStuds: number,
+	read SeenStuds: number,
+	-- Who goes this many times as fast as they walk is running.
+	read RunShare: number,
+	-- How long they stand before they ask for silence, for how long, and how often.
+	read StillSeconds: number,
+	read HushSeconds: number,
+	read HushEvery: number,
+	-- The steps: how long one of both legs is, how much longer for each stud per second, and how many
+	-- there are at most per second.
+	read Stride: number,
+	read StridePerSpeed: number,
+	read MaxCadence: number,
+	read Swing: number,
+	read Flex: number,
+	-- How bent the legs are standing and walking, how far the back leans, how high the heels are and
+	-- how much the body rises for it and with each step.
+	read Bend: Range,
+	read Lean: number,
+	read Heel: number,
+	read Rise: number,
+	read Hop: number,
+	-- The arms, up before the chest with the hands hanging, and how far they go with a step.
+	read Arm: number,
+	read ArmOut: number,
+	read ArmSwing: number,
+	read Elbow: number,
+	read Wrist: number,
+	-- How far the head looks to each side while they stand, and how often.
+	read Look: number,
+	read LooksPerSecond: number,
+	-- Asking for silence: how bent the legs are, how far they lean, and the other arm.
+	read HushBend: number,
+	read HushLean: number,
+	read HushArm: number,
+	-- How much of all this who asked Roblox for less motion sees.
+	read LessMotion: number,
+}
+
 export type BlurLook = {
 	-- How much of the top effort it takes to start, and how the legs smear from there on.
 	read From: number,
@@ -154,6 +198,7 @@ export type PosesConfig = {
 	read Pull: PullLook,
 	read Carry: CarryLook,
 	read Moments: MomentsLook,
+	read Sneak: SneakLook,
 	read Blur: BlurLook,
 }
 
@@ -251,6 +296,36 @@ local Poses: PosesConfig = table.freeze({
 		FrightArms = 165,
 		FrightShake = 16,
 		FrightHop = 0.7,
+	}),
+	Sneak = table.freeze({
+		NearStuds = 25,
+		LeaveStuds = 28,
+		SeenStuds = 100,
+		RunShare = 1.2,
+		StillSeconds = 2,
+		HushSeconds = 2.5,
+		HushEvery = 9,
+		Stride = 4.2,
+		StridePerSpeed = 0.08,
+		MaxCadence = 3.4,
+		Swing = 26,
+		Flex = 78,
+		Bend = table.freeze({ 16, 24 }),
+		Lean = 24,
+		Heel = 34,
+		Rise = 0.18,
+		Hop = 0.14,
+		Arm = 50,
+		ArmOut = 12,
+		ArmSwing = 16,
+		Elbow = 84,
+		Wrist = 62,
+		Look = 26,
+		LooksPerSecond = 0.35,
+		HushBend = 18,
+		HushLean = 14,
+		HushArm = 30,
+		LessMotion = 0.5,
 	}),
 	Blur = table.freeze({ From = 0.6, Seconds = 0.13, Transparency = 0.25, Pale = 0.35 }),
 })

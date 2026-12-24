@@ -40,8 +40,11 @@ local GROUPS: { [string]: string } = {
 	BuyPass = "Shop",
 	SecondChanceRequest = "Shop",
 	ClaimCollectionReward = "Collection",
+	ClaimSpeciesReward = "Collection",
 	SetSettings = COMMON,
 	ClaimGoal = "Goals",
+	SetCompanion = "Economy",
+	GiantCalm = "Giant",
 }
 table.freeze(GROUPS)
 local MOST_LETTERS = 24
@@ -68,6 +71,8 @@ local function buttonTexts(): { string }
 		Hud.Panels.Upgrades,
 		Hud.Panels.Rebirth,
 		Hud.Panels.Shop,
+		Copy.Giant.Button,
+		Copy.Giant.Holding,
 		Panels.Biomes,
 		Panels.Index,
 		Panels.More,
@@ -75,6 +80,9 @@ local function buttonTexts(): { string }
 		string.format(Copy.Goals.Claim, "999.9M"),
 		Copy.Goals.Waiting,
 		Copy.Goals.CanRebirth,
+		string.format(Copy.Home.Training.Left, "1,250,000"),
+		Copy.Home.Training.Rebirth,
+		Copy.Home.Training.GetIt,
 	}
 	for _, text in Copy.Goals.List do
 		table.insert(texts, text)

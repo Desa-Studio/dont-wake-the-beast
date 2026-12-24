@@ -1,11 +1,9 @@
 --!strict
--- ClientHarness: boots the client's controllers against doubles, the way Main boots them in the
--- game, for the specs of what sits on top of them. The server is a table of scripted answers,
--- time is a FakeClock and frames are fired by hand. The spec calls `jest.resetModules()` before
--- `new` and `destroy` after each test.
+-- ClientHarness: boots the client's controllers against doubles, as Main does in the game, for the specs
+-- of what sits on top of them. The server is a table of scripted answers, time is a FakeClock and frames
+-- are fired by hand. The spec calls `jest.resetModules()` before `new` and `destroy` after each test.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local StarterPlayer = game:GetService("StarterPlayer")
 local Workspace = game:GetService("Workspace")
 
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -20,6 +18,7 @@ local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
 local HarnessChat = require(ReplicatedStorage.Tests.client.HarnessChat)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
+local HarnessModules = require(ReplicatedStorage.Tests.client.HarnessModules)
 local HarnessTroves = require(ReplicatedStorage.Tests.client.HarnessTroves)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
 
@@ -45,7 +44,6 @@ export type Harness = {
 	-- looked one up.
 	roots: { [number]: BasePart },
 	lookups: number,
-	-- What stands for the Player of each player, by UserId.
 	players: { [number]: Instance },
 	serverRoot: Folder,
 	viewRoot: Folder,
@@ -60,7 +58,6 @@ export type Harness = {
 	sounds: { [string]: string },
 	-- Every call to `deps.setTouchControls`, in order.
 	touchControls: { boolean },
-	-- How many times the client folded Roblox's list of players.
 	folds: number,
 	-- The creatures that have a model of their own: none unless a spec sets them before `boot`.
 	creatures: { [string]: Creature.Creature }?,
@@ -203,7 +200,6 @@ local function clockOf(harness: Harness): () -> number
 	end
 end
 
--- Counts each fold of Roblox's list of players.
 local function foldOf(harness: Harness): () -> ()
 	return function()
 		harness.folds += 1
@@ -285,43 +281,8 @@ end
 
 -- Boots every client module but App, in the order of Main, and returns their context.
 function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
-	local Client = StarterPlayer.StarterPlayerScripts.Client
-	local modules: { Lifecycle.Module } = {
-		require(Client.Controllers.NetClient),
-		require(Client.State.ClientState),
-		require(Client.Controllers.Input),
-		require(Client.Controllers.BeastView),
-		require(Client.Controllers.Carry),
-		require(Client.Controllers.TripControls),
-		require(Client.Controllers.EconomyControls),
-		require(Client.Controllers.ProgressControls),
-		require(Client.Controllers.CartControls),
-		require(Client.Controllers.BiomeControls),
-		require(Client.Controllers.ShopControls),
-		require(Client.Controllers.CollectionControls),
-		require(Client.Controllers.SettingsControls),
-		require(Client.Controllers.GoalControls),
-		require(Client.Controllers.PanelControls),
-		require(Client.Controllers.PenView),
-		require(Client.Controllers.TreadmillView),
-		require(Client.Controllers.Poses),
-		require(Client.Controllers.CartView),
-		require(Client.Controllers.WildBeastView),
-		require(Client.Controllers.GateView),
-		require(Client.Controllers.TutorialView),
-		require(Client.Controllers.Stands),
-		require(Client.Controllers.BiomeView),
-		require(Client.Controllers.MapPieceView),
-		require(Client.Controllers.LandmarkView),
-		require(Client.Controllers.AmbienceView),
-		require(Client.Controllers.SceneryView),
-		require(Client.Controllers.Moments),
-		require(Client.Controllers.Effects),
-		require(Client.Controllers.Audio),
-		require(Client.Controllers.ChatTags),
-	}
 	-- Reason: Lifecycle builds the context by name; these are the modules ClientContext lists.
-	return Lifecycle.run(modules, ClientHarness.deps(harness)) :: any
+	return Lifecycle.run(HarnessModules.all(), ClientHarness.deps(harness)) :: any
 end
 
 -- A beast's model as the server builds it, `offset` studs from where the local character stands.
@@ -366,8 +327,7 @@ function ClientHarness.notice(harness: Harness, payload: unknown)
 	listener(payload)
 end
 
--- Lets the deferred engine signals run, then fires one frame long enough for a look of the
--- controllers that check a few times per second.
+-- Lets the deferred engine signals run, then fires one frame long enough for a look of any controller.
 function ClientHarness.check(harness: Harness)
 	task.wait()
 	harness.frame:Fire(BeastLook.ViewCheckSeconds)
