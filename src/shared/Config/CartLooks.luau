@@ -51,6 +51,9 @@ export type CartLooksConfig = {
 	-- How far up the tongue of a cart on show stands, in degrees, and how long a tongue is, in studs.
 	read RestAngle: number,
 	read TongueLength: number,
+	-- Where the player sees themselves pulling a cart from: how far, past the length of the cart, how many
+	-- degrees up, and how long the camera takes to get there. From nearer, big beasts in it hide them.
+	read Camera: { read Behind: number, read Pitch: number, read Seconds: number },
 }
 
 local CartLooks: CartLooksConfig = table.freeze({
@@ -120,6 +123,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 	DamageAt = table.freeze({ 0.75, 0.5, 0.25 }),
 	RestAngle = 62,
 	TongueLength = 4.25,
+	Camera = table.freeze({ Behind = 10.5, Pitch = -24, Seconds = 0.8 }),
 })
 
 return CartLooks
