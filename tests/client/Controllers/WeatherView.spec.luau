@@ -173,7 +173,9 @@ describe("WeatherView at a gate and in the wind", function()
 		expect(light.look).toBeNil()
 		expect(falling()).toEqual({})
 	end)
+end)
 
+describe("WeatherView round the player", function()
 	it("falls ahead of the camera wherever it looks, and the big dust far from it", function()
 		goTo("Canyon", 20)
 		local own = harness.ownPosition :: Vector3
