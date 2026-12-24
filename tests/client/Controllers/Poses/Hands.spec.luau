@@ -277,6 +277,21 @@ describe("Poses of who catches a beast", function()
 		player:Destroy()
 	end)
 
+	itWhereTheEngineSteps("raises the arms while a player calms the giant that wakes up", function()
+		local character = Avatars.r15(harness, CARRIER)
+		local player = Instance.new("Folder")
+		harness.players[CARRIER] = player
+		player:SetAttribute("CalmsGiant", true)
+
+		play(0.6)
+		expect(PoseSteps.turnOf(character, "LeftShoulder")).toBeGreaterThan(20)
+
+		player:SetAttribute("CalmsGiant", nil)
+		play(0.6)
+		PoseSteps.expectAtRest(character)
+		player:Destroy()
+	end)
+
 	itWhereTheEngineSteps("crouches at once while the local player holds Capture", function()
 		local character = Avatars.r15(harness, harness.userId)
 		ClientHarness.beast(harness, "Sleeping", Vector3.new(0, 0, -4))

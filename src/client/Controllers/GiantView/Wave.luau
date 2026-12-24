@@ -1,6 +1,6 @@
 --!strict
 -- Wave: what crosses the whole map from the giant at its ending, one way and the other (Config/GiantLooks):
--- a strip on the ground and a veil that stands on it. As it goes by each player, something flies round
+-- a strip on the ground, a veil that stands on it and a low crest that is what is made out by day. As it goes by each player, something flies round
 -- them and the light of the place changes for a moment. Everybody sees it, wherever they are.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -9,11 +9,11 @@ local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local GiantTypes = require(ReplicatedStorage.Shared.Types.Giant)
 local Blocks = require(script.Parent.Blocks)
 
--- What goes one way: the part that carries the strip and the veil.
+-- What goes one way: the part that carries the strip, the veil and the crest.
 type Front = { read part: Part, read way: number }
 
 -- The box round the camera where things fly, and how high over the player its middle is.
-local BOX, UP = Vector3.new(70, 24, 70), 10
+local BOX, UP = Vector3.new(48, 18, 48), 9
 local LIFT = 0.7
 -- The share of its time in which the light comes; it goes in the rest.
 local COMING = 0.25
@@ -53,9 +53,9 @@ end
 
 local function buildFront(look: GiantLooks.Wave, way: number): Front
 	local part = Blocks.unseen("GiantWave", Vector3.one, nil)
-	-- A beam goes along the X of its attachments and is as wide as it says along their Z.
-	local along = CFrame.fromMatrix(Vector3.zero, -Vector3.zAxis, Vector3.yAxis, Vector3.xAxis)
-	local up = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.zAxis, Vector3.xAxis)
+	-- A beam goes along the X of its attachments and is as wide as it says along their Y (seen in Studio).
+	local along = CFrame.fromMatrix(Vector3.zero, -Vector3.zAxis, Vector3.xAxis, -Vector3.yAxis)
+	local up = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.xAxis, -Vector3.zAxis)
 	local half = Vector3.new(0, 0, look.Deep / 2)
 	local strip = beamOf(part, along + half, along - half, look)
 	strip.Transparency = NumberSequence.new({
@@ -65,6 +65,9 @@ local function buildFront(look: GiantLooks.Wave, way: number): Front
 	})
 	local veil = beamOf(part, up, up + Vector3.new(0, look.Tall, 0), look)
 	veil.Transparency = NumberSequence.new(look.Veil, 1)
+	local crest = beamOf(part, up, up + Vector3.new(0, look.Crest, 0), look)
+	crest.Color = ColorSequence.new(look.CrestColor)
+	crest.Transparency = NumberSequence.new(look.CrestFade, 1)
 	return { part = part, way = way }
 end
 
@@ -136,7 +139,7 @@ function Wave.step(seconds: number, place: Vector3): (GiantLooks.Wave?, number)
 	end
 	local look = GiantLooks.Waves[now]
 	elapsed += seconds
-	local reach = elapsed * look.Speed
+	local reach = elapsed * look.Speed + elapsed ^ 2 * look.Push / 2
 	local bounds = WorldLayout.bounds()
 	local near = bounds.center.z + bounds.size.z / 2 + look.Deep
 	local far = bounds.center.z - bounds.size.z / 2 - look.Deep

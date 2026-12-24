@@ -77,6 +77,7 @@ local function wakingOf(ctx: ClientContext, view: GiantTypes.GiantView): Reading
 		elseif GiantRules.isPaid(controls.helped()) then string.format(TEXTS.Ready, count)
 		elseif isWaking and controls.offers() and not controls.calming() then TEXTS.Near
 		elseif count > 0 then string.format(TEXTS.Helping, count)
+		elseif not isWaking then TEXTS.Soon
 		else ""
 	return {
 		title = string.format(

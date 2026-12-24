@@ -38,6 +38,8 @@ local REST = CFrame.identity
 local PLOT_TAG, CART_TAG = "Plot", "Cart"
 -- The attribute of a Player with what they do, for the others: Services/Trip writes it.
 local ACT_ATTRIBUTE = "Act"
+-- Whether they calm the giant that wakes up (Services/Giant/Helpers).
+local GIANT_ATTRIBUTE = "CalmsGiant"
 -- How long each act that takes a moment lasts.
 local MOMENTS: { [Act]: number } = {
 	putDown = Config.Moments.DropSeconds,
@@ -207,6 +209,9 @@ local function readActs(seconds: number)
 	end
 	for userId, player in players do
 		readHands(userId, player:GetAttribute(ACT_ATTRIBUTE))
+		if player:GetAttribute(GIANT_ATTRIBUTE) then
+			readHands(userId, "calm")
+		end
 	end
 	-- Their own controls know it before the server says so.
 	local own = ctx.deps.userId

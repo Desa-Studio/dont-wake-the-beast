@@ -104,11 +104,10 @@ describe("GiantView", function()
 		GiantSteps.push(harness)
 		frames(3)
 		expect(count("GiantEye")).toBe(2)
-		local lid = views():FindFirstChild("LidTop", true) :: BasePart
-		local before = lid.Size.Y
+		local white = views():FindFirstChild("White", true) :: BasePart
+		local before = white.Size.Y
 		frames(30)
-		lid = views():FindFirstChild("LidTop", true) :: BasePart
-		expect(lid.Size.Y < before).toBe(true)
+		expect(white.Size.Y).toBeGreaterThan(before)
 	end)
 end)
 
@@ -243,12 +242,14 @@ describe("GiantView at the end", function()
 end)
 
 describe("GiantView and the light", function()
-	it("lays its dusk and takes it away, always under a half", function()
+	it("lays its dusk and takes it away, and never touches the sky nor the hour", function()
 		local shares: { number } = {}
+		local keepsSky = true
 		local setLayer = ctx.AmbienceView.setLayer
 		jest.spyOn(ctx.AmbienceView, "setLayer").mockImplementation(function(name, look, share)
 			if name == "giant" then
 				table.insert(shares, share)
+				keepsSky = keepsSky and look ~= nil and look.KeepsSky == true
 			end
 			setLayer(name, look, share)
 		end)
@@ -263,9 +264,7 @@ describe("GiantView and the light", function()
 		ShopSteps.pushRaw(harness, {}, { "giant" })
 		frames(4)
 		expect(shares[#shares]).toBe(0)
-		for _, share in shares do
-			expect(share < 0.5).toBe(true)
-		end
+		expect(keepsSky).toBe(true)
 	end)
 end)
 

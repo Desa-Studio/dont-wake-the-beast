@@ -45,7 +45,7 @@ describe("Config/Giant", function()
 
 	it("covers the screen with neither ending more than a flash may", function()
 		for ending, wave in GiantLooks.Waves do
-			local covers = 1 - wave.Veil
+			local covers = 1 - math.min(wave.Veil, wave.CrestFade)
 			local most = EffectLooks.Flash.Opacity
 			expect({ ending, covers <= most }).toEqual({ ending, true })
 		end
