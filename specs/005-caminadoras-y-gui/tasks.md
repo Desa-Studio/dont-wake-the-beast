@@ -194,7 +194,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T019 · Repaso de las carretas jugando
 
-- **Hito:** S3 · **Línea:** C4 · Carretas 3D · **Estado:** planned · **Depende de:** R005-T012
+- **Hito:** S3 · **Línea:** C4 · Carretas 3D · **Estado:** done · **Depende de:** R005-T012
 - **Alcance:** `cartgen/`, `src/client/Controllers/CartView/`
 - **Aceptación:**
   - Giros cerrados, cuestas de portón y aparcar sin que nada atraviese al jugador
