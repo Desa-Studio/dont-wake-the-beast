@@ -19,6 +19,10 @@ salvo lo que se dice:
 | `Ribbons` | Un haz de luz hecho de cintas `Beam`, del borde oscuro al corazón: `build`, `draw`, `hide`. `seen` y `growth` lo acercan y lo ensanchan para que se vea de lejos |
 | `Rings` | El anillo que se rompe: `build`, `wear`, `draw`; y el que se cierra: `close` |
 | `Specks` | Un emisor a partir de una fila de números, ya con `Surface`, `ZOffset` y `LightInfluence` 0 |
+| `Sheets` | Viste un emisor con una textura propia de `Config/ParticleSheets` (`wear`); las trae todas al empezar y dice si han llegado (`isHere`) |
+| `PaintedRing` | El anillo pintado que corre por el suelo: `build`, `play`, `clear`. Lo lanza la figura `Wave` |
+| `Crowns` | La forma de cada mutación a los pies: sol, esquirlas o charco. Vale en `Low`. Números en `Config/CrownLooks` |
+| `Arrivals` | Cómo llega una `Crystal`: anillo que se cierra, un instante vacío y el golpe |
 | `Pillars` | La columna de cada bestia rara hasta que la capturan; `hold` la retrasa si la trae un rayo |
 | `Omen` | La escena de una `Shadow`: cielo, anillo que se cierra, rayo y onda |
 | `FallingStar` | La estrella fugaz, con su estela y su bola |
@@ -45,7 +49,7 @@ Fuera de `Effects`, con su propio bucle: `GateView` (el portón que se abre), `G
 | Aclarar la pantalla | `Flash.play()`. Es el único destello del juego: guarda el tope y la espera |
 | Mover la cámara | `CameraShake.start(humanoid, { Seconds, Studs })`, en veces el bache normal |
 | Algo que dura mientras algo es cierto | Un módulo de `Controllers/Effects/` con `mount` y `step`, como `Beacons`, y `setDetail`, como `Tantrum` |
-| Cielo, sol, niebla, color de la imagen | `ctx.AmbienceView.setLayer(capa, luz, parte)`, con la luz en `Config/Ambience`. `Omen` todavía pone su propio `ColorCorrectionEffect`: es una excepción, no un modelo |
+| Cielo, sol, niebla, color de la imagen | `ctx.AmbienceView.setLayer(capa, luz, parte)`, con la luz en `Config`: `Ambience` o la suya, como `OmenLight` |
 | Un aviso con texto | `Hud/WonderNotice` ya anuncia `Crystal`, `Shadow` y la estrella; `Hud/Announcement`, la `Legendary` y la noche. Uno a la vez; el texto, en `Config/Copy`, en inglés |
 | Un sonido | Nada: lo pone otra persona. Mira en `Audio/Cues` si ya suena algo: tu golpe cae a la vez que ese sonido. Si no, deja el nombre del momento en `Moments` |
 | Decidir si pasa, dónde y cuándo | El servidor, por una señal. El cliente solo dibuja |
@@ -175,9 +179,14 @@ nuestro laboratorio; lo marcado «otros», no lo hemos comprobado.
 
 ## Texturas
 
-`Config/EffectLooks` usa las que trae Roblox (`rbxasset://textures/particles/…`): cuadrado, humo y
-destello. Cubren las recetas de esta skill, y no hay que subir nada. Las propias salen del guion de
-`docs/vfx/texturas.md` y solo se suben con el permiso del usuario.
+Hay cuatro propias, en hoja de 16 fotogramas, con su identificador solo en `Config/ParticleSheets`:
+`Star` (`Golden`), `Shard` (`Crystal`), `Smoke` (`Shadow`) y `Ring` (la onda). Se usan con
+`Sheet = ParticleSheets.Star` en la fila del efecto, **además** de su `Texture`: esa, de las que trae
+Roblox (`rbxasset://textures/particles/…`), es la que se ve si falta el identificador. Para lo que no
+es de una mutación bastan las de Roblox. Una nueva sale del guion de `docs/vfx/texturas.md` y se sube
+solo con el permiso del usuario.
+
+Lo que **quita** algo para poner una textura en su lugar pregunta antes `Sheets.isHere`.
 
 Las del kit `kit-folk/` se pueden usar **dentro del juego**, subidas como privadas, pero no copiar a
 este repositorio, que es público: su licencia prohíbe redistribuirlas. Sus vídeos y notas de estudio
