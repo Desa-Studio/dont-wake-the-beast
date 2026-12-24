@@ -1,6 +1,7 @@
 --!strict
 -- BurstGame: the burst of a mutation as the game has it (Config/EffectLooks), out of its own numbers and
 -- modules: as it is, or `isOld`, with the textures of Roblox it had before those of our own.
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Effects = ReplicatedStorage.Client.Controllers.Effects
@@ -8,6 +9,17 @@ local Figures = require(Effects.Figures)
 local Sheets = require(Effects.Sheets)
 local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
 local Kit = require(script.Parent.Parent.Kit)
+
+-- As the client of the game does (Main).
+Sheets.bring(function(ids: { string }): boolean
+	local came = true
+	local wearer = Instance.new("Decal")
+	wearer.Texture = ids[1]
+	ContentProvider:PreloadAsync({ wearer }, function(_id: string, status: Enum.AssetFetchStatus)
+		came = status == Enum.AssetFetchStatus.Success
+	end)
+	return came
+end)
 
 return function(mutation: string, isOld: boolean): Kit.Builder
 	return function(folder: Folder, options: Kit.Options): Kit.Look

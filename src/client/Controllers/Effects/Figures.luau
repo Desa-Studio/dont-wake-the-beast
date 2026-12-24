@@ -232,7 +232,7 @@ local function bubble(): Figure
 end
 
 -- A ring that runs over the ground and breaks, and a darker one behind it, which is the one that is seen
--- on snow. The first one is painted, but in `Low`, or while its picture is not uploaded, it is of plain arcs.
+-- on snow. The first one is painted, but in `Low`, or while its picture is not here, it is of plain arcs.
 local function wave(): Figure
 	local rings: { Rings.Ring } = {}
 	local studs, isPlain, isPainted = WAVE_STUDS, false, false
@@ -250,7 +250,12 @@ local function wave(): Figure
 			if isPainted and seconds then
 				local one = painted or PaintedRing.build()
 				painted = one
-				PaintedRing.play(one, spot, WAVE_DOWN, color, studs, seconds * (1 - RING_DELAY))
+				PaintedRing.play(one, spot, {
+					Up = WAVE_DOWN,
+					Color = color,
+					Studs = studs,
+					Seconds = seconds * (1 - RING_DELAY),
+				})
 			end
 		end,
 		step = function(done: number)
