@@ -47,14 +47,14 @@ def storm(samples: int, size=1024) -> Image.Image:
     meadow_ground(scene)
     beast = at(x=-0.5, z=2.6, yaw=40, scale=2.25)
     scene.beast("meadow_epic", beast, strength=2.6)
-    scene.player(at(x=4.0, z=-6.2, yaw=50), "shh", SUNNY, {**TIPTOE, "Head": (2, -34, 0)})
+    scene.player(at(x=3.35, z=-8.6, yaw=46), "shh", SUNNY, {**TIPTOE, "Head": (2, -34, 0)})
     scene.lamp("SUN", (6, 9, -8), 4.2, "#c3c8ff", size=6)
     scene.lamp("AREA", (-2, 13, 17), 4200, "#ff8fd0", to=(0, 4, 0), size=9)
-    scene.lamp("AREA", (10, 7, -14), 900, "#ffd9a0", to=(4, 3, -6), size=3)
-    scene.lamp("AREA", (1, 4, -15), 420, "#fff0e0", to=(4, 4, -6), size=2)
+    scene.lamp("AREA", (10, 7, -14), 900, "#ffd9a0", to=(3.4, 3, -8.6), size=3)
+    scene.lamp("AREA", (1, 4, -16), 520, "#fff0e0", to=(3.4, 4, -8.6), size=2)
     scene.lamp("POINT", (2, 9, -7), 700, "#3aa8ff")
     picture, glow = scene.paint(
-        "icon-a", (size, size), {"eye": (0.1, 1.9, -21), "to": (0.1, 5.0, 0), "lens": 46},
+        "icon-a", (size, size), {"eye": (0.1, 1.7, -21), "to": (0.0, 5.3, 0), "lens": 49},
         [(0, "#2a1a5e"), (0.5, "#4a35a0"), (1, "#20124a")], samples, clear=True, air=0.6,
     )  # fmt: skip
     sky = backdrop(size, "#1b1147", "#6a3fd0", "#ff9ad5", (0.5, 0.6))
@@ -84,7 +84,7 @@ def armful(samples: int, size=1024) -> Image.Image:
     scene.lamp("AREA", (-7, 7, 9), 900, "#fff3a0", to=(0, 3, 0), size=5)
     scene.lamp("AREA", (-6, 2, -9), 300, "#a0dcff", to=(0, 3, 0), size=6)
     picture, glow = scene.paint(
-        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (0.25, 3.75, 0), "lens": 61},
+        "icon-b", (size, size), {"eye": (0.6, 1.8, -15), "to": (0.2, 3.85, 0), "lens": 68},
         [(0, "#7fb35a"), (0.5, "#bfe6ff"), (1, "#5aaef0")], samples, clear=True, air=0.8,
     )  # fmt: skip
     sky = backdrop(size, "#ff9a1f", "#ffd23a", "#fffbd6", (0.52, 0.42), (0.4, 0.4), rays=14, share=0.8)
@@ -104,7 +104,7 @@ def hush(samples: int, size=1024) -> Image.Image:
         "LegR": (-4, 0, 4), "KneeR": (-12, 0, 0), "FootR": (-50, 0, 0),
         "ArmL": (10, 0, -66), "ElbowL": (20, 0, -30), "ArmR": (36, 42, 0), "ElbowR": (116, 0, 0), "PointR": True,
     }  # fmt: skip
-    scene.player(at(x=3.3, z=-7.4, yaw=-8), "shh", MINT, pose)
+    scene.player(at(x=2.9, z=-8.6, yaw=-8), "shh", MINT, pose)
     nose = scene.snout("meadow_rare", beast)
     scene.bubble(nose + (-6.6, 1.6, 1.0), 1.75)
     scene.lamp("SUN", (7, 9, -9), 2.6, "#ffd6b0", size=5)
@@ -113,7 +113,7 @@ def hush(samples: int, size=1024) -> Image.Image:
     scene.lamp("POINT", (nose[0] - 0.5, 12, nose[2] - 3), 1500, "#ff9130", size=1.5)
     scene.lamp("AREA", (-9, 4, -14), 1500, "#ffb0a0", to=(-3, 5, 2), size=5)
     picture, glow = scene.paint(
-        "icon-c", (size, size), {"eye": (0.2, 1.7, -21), "to": (-0.4, 5.2, 0), "lens": 42},
+        "icon-c", (size, size), {"eye": (0.2, 1.7, -21), "to": (-0.3, 5.6, 0), "lens": 46},
         [(0, "#4a2348"), (0.5, "#c0506a"), (1, "#3a1a50")], samples, clear=True, air=0.6,
     )  # fmt: skip
     sky = backdrop(size, "#4a1a6a", "#ff5a4a", "#ffd25a", (0.5, 0.55), (0.5, 0.36))
