@@ -22,6 +22,8 @@ export type NightConfig = {
 	read GoldenFactor: number,
 	-- A Legendary comes with the dawn of a night, this many nights after the last one, in turns.
 	read LegendaryEvery: { number },
+	-- A stray comes with the dawn of one of every so many nights. Config/Wonders.Star counts the same ones.
+	read StrayEvery: number,
 	-- Where the stray of each biome sleeps, as shares of its strip's length from the plaza: at its end.
 	read StrayFrom: number,
 	read StrayTo: number,
@@ -45,6 +47,7 @@ local Night: NightConfig = table.freeze({
 	LongChance = 0.2,
 	GoldenFactor = 3,
 	LegendaryEvery = table.freeze({ 2, 3 }),
+	StrayEvery = 2,
 	StrayFrom = 0.9,
 	StrayTo = 0.98,
 	AnnounceSeconds = 60,

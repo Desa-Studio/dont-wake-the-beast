@@ -12,6 +12,8 @@ un teléfono, en menos de un segundo. Primero se decide eso; las partículas vie
   con tiempos y números. **Si tu efecto se parece a una, empieza por ella.**
 - [references/codigo.md](references/codigo.md): dónde va cada cosa en nuestro código, qué hace el
   motor que no se espera, texturas y pruebas. Léela antes de escribir Luau.
+- [docs/vfx/referencias.md](../../../docs/vfx/referencias.md): de dónde sale todo esto, con vídeos mirados por
+  fotogramas y hilos del foro. Para inspirarte en un momento de otro juego.
 
 ## 1. La ficha, antes del código
 
@@ -52,10 +54,10 @@ puede rellenar, el efecto no está pensado todavía.
 
 | Fase | Dura | Regla |
 |---|---|---|
-| Anticipación | 0,3 a 1 s; hasta 3 en el peldaño 4 | Algo se junta, baja o se cierra **hacia** el punto. Es lo que hace mirar |
+| Anticipación | 0,3 a 1 s; hasta 3 en el peldaño 4 | Algo se junta, baja o se cierra **hacia** el punto. Es lo que hace mirar. **Acaba en un vacío de 0,1 s:** todo se recoge y no queda nada justo antes del golpe |
 | Golpe | 0,05 a 0,15 s | Lo más claro y a su tamaño casi de golpe. Un solo golpe por efecto |
 | Resto | 0,4 a 1,2 s | Frenando: el 80 % del camino en el primer tercio |
-| Salida | 0,2 a 0,4 s | Se estrecha o se apaga. Nada desaparece de un fotograma a otro |
+| Salida | 0,2 a 0,4 s | Se estrecha o se apaga. La luz primero y el humo después. Nada desaparece de un fotograma a otro |
 
 Lo que se queda (columna, aura) tiene además un reposo lento: ciclos de 3 s o más.
 
@@ -135,7 +137,7 @@ Lo que no hayas visto se entrega como «sin ver», con esas palabras.
 | Lavado sobre nieve | Solo capas claras | Borde o segundo anillo en el oscuro |
 | Nada de lejos | Pocos píxeles, o espera a un modelo que no llegó | La cuenta de píxeles; el lugar, en la señal |
 | Confuso | Demasiadas capas a la vez | Quita la que no echarías de menos en gris |
-| Flojo | Sin anticipación, o crece a ritmo constante | 0,3 s antes del golpe; crecer frenando |
+| Flojo | Sin anticipación, partículas lentas, o crece a ritmo constante | 0,3 s antes del golpe y un vacío; más `Speed` con más `Drag`; crecer frenando |
 | Lento | Resto largo | A la mitad |
 | Partículas que no están | Nacen dentro del cuerpo, o el `Rate` se apagó de lejos | `ShapeStyle` `Surface` y `ZOffset`; piezas para lo lejano |
 | Un tubo oscuro en `Low` | `SmoothPlastic` a la sombra | Un `HandleAdornment` |

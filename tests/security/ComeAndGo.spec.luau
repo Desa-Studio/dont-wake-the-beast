@@ -91,6 +91,7 @@ describe("What a player got just before leaving", function()
 	local AFTER: { [string]: string } = {
 		ClaimGoal = "wrong_goal",
 		ClaimCollectionReward = "already_claimed",
+		ClaimSpeciesReward = "already_claimed",
 		Rebirth = "needs_speed",
 		BuyBiome = "already_open",
 	}

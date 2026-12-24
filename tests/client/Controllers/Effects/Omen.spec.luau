@@ -5,8 +5,11 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local EffectLooks = require(ReplicatedStorage.Shared.Config.EffectLooks)
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local WonderLooks = require(ReplicatedStorage.Shared.Config.WonderLooks)
 local Wonders = require(ReplicatedStorage.Shared.Config.Wonders)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local Steps = require(ReplicatedStorage.Tests.client.Controllers.Effects.WonderSteps)
@@ -123,6 +126,50 @@ describe("Omen and what was there", function()
 		low = watch()
 		expect(low).toBe(0)
 		expect(#Steps.lit(harness, PILLAR)).toBe(1)
+	end)
+end)
+
+-- The most the picture brightens from one frame to the next while the bolt is seen, in shares of the dark.
+local function sharpest(): number
+	come("Shadow")
+	Steps.wait(harness, OMEN.StrikeAt - 0.1)
+	local most, before = 0, grade().Brightness / OMEN.Dark
+	for _ = 1, math.ceil((OMEN.BoltSeconds + 0.2) * 60) do
+		Steps.wait(harness, 1 / 60)
+		local now = grade().Brightness / OMEN.Dark
+		most, before = math.max(most, before - now), now
+	end
+	return most
+end
+
+describe("Omen and sensitive eyes", function()
+	it("gives light back little by little, as a Flash does", function()
+		local steps = EffectLooks.Flash.RiseSeconds * 60
+		local most = sharpest()
+		expect(most > 0).toBe(true)
+		expect(most <= OMEN.Relief / steps + 0.02).toBe(true)
+	end)
+
+	it("gives none back in Low", function()
+		ctx.Effects.setDetail("Low")
+		expect(sharpest() < 0.001).toBe(true)
+	end)
+end)
+
+describe("Omen at night", function()
+	it("adds little to the dark there is already", function()
+		come("Shadow")
+		local byDay = watch()
+		Steps.send(harness, { wonders = {} })
+		local night = NightRules.at(harness.clock:now())
+		harness.clock:advance(night.startsAt + Night.FallSeconds + 1 - harness.clock:now())
+		Steps.wait(harness, 0.1)
+		expect(ctx.NightControls.moment().phase).toBe("Deep")
+
+		come("Shadow")
+		local byNight = watch()
+		expect(byNight < 0).toBe(true)
+		expect(byNight >= byDay * OMEN.AtNight - 0.001).toBe(true)
 	end)
 end)
 

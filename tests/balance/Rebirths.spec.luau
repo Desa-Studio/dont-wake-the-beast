@@ -116,6 +116,23 @@ describe("ProgressSim with the goals after the tutorial", function()
 end)
 
 describe("ProgressSim with the nights", function()
+	it("takes home a stray of Swamp before it opens Swamp, and none without nights", function()
+		local function early(world: SimState.World): number
+			local options = { seed = 1, plot = 4, seconds = 1000, trainPerTrip = 30, world = world }
+			local count = 0
+			for _, event in ProgressSim.run(options).events do
+				if event.kind == "biome" then
+					break
+				elseif event.kind == "delivered" and event.detail == "swamp_common Small" then
+					count += 1
+				end
+			end
+			return count
+		end
+		expect(early(ProgressSim.FULL) > 0).toBe(true)
+		expect(early(NO_NIGHTS)).toBe(0)
+	end)
+
 	it(
 		"brings the first two rebirths forward by a twentieth at most, all seeds together",
 		function()
