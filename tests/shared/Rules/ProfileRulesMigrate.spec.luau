@@ -47,9 +47,8 @@ describe("ProfileRules.migrate from version 3", function()
 		expected.tutorialStep = 6
 		expected.purchaseIds = {}
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
-		expected.collectionClaimed = {}
 		expected.settings = { sound = true, music = true, effects = "Auto" }
-		expected.goalsDone, expected.collectionDue = 0, {}
+		expected.goalsDone, expected.collectionClaimed, expected.collectionDue = 0, {}, {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 		expect(profile).toEqual(expected)
@@ -89,8 +88,7 @@ describe("ProfileRules.migrate from version 2", function()
 		local expected = profileV2()
 		expected.version = 8
 		expected.speed = 0
-		expected.rebirths = 0
-		expected.drinkUntil = 0
+		expected.rebirths, expected.drinkUntil = 0, 0
 		expected.biomes = {}
 		expected.cartBroken = false
 		expected.speedStep = 0
@@ -98,9 +96,8 @@ describe("ProfileRules.migrate from version 2", function()
 		expected.tutorialStep = 6
 		expected.purchaseIds = {}
 		expected.collection = { meadow_common = { Normal = true, Golden = true } }
-		expected.collectionClaimed = {}
 		expected.settings = { sound = true, music = true, effects = "Auto" }
-		expected.goalsDone, expected.collectionDue = 0, {}
+		expected.goalsDone, expected.collectionClaimed, expected.collectionDue = 0, {}, {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 		expect(profile).toEqual(expected)

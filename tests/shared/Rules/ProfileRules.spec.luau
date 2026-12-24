@@ -53,7 +53,9 @@ describe("ProfileRules.template", function()
 			})
 		end
 	)
+end)
 
+describe("ProfileRules.template twice", function()
 	it(
 		"returns a new table on every call, so one profile never shares beasts with another",
 		function()

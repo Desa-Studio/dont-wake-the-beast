@@ -132,7 +132,9 @@ describe("The reward of a new species that waits", function()
 		expect(answers).toEqual({ { ok = true, value = 480 }, ALREADY })
 		expect(paid).toEqual({ "480 collection" })
 	end)
+end)
 
+describe("The reward of a new species and what goes wrong", function()
 	it("does not come back for the beasts of the pen when the collection was lost", function()
 		local _, session = PenSteps.seeded(h, A, {
 			beasts = { { species = RARE } },

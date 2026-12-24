@@ -42,10 +42,8 @@ describe("ProfileRules.migrate from version 5", function()
 		local expected = profileV5()
 		expected.version = 8
 		expected.collection = FROM_V5
-		expected.collectionClaimed = {}
 		expected.settings = DEFAULTS
-		expected.goalsDone = 0
-		expected.collectionDue = {}
+		expected.goalsDone, expected.collectionClaimed, expected.collectionDue = 0, {}, {}
 		expected.codes, expected.referrals, expected.wasReferred, expected.companion =
 			{}, 0, false, ""
 
