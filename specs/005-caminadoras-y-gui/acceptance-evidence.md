@@ -141,6 +141,7 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
   El 3 cruzó por el mismo sitio de la parada, `x = -71,8`, y con la partida pasada antes por los niveles 1 y 2.
 - **Control del arreglo:** carro 3 con cuatro bestias, a unos 5 studs por segundo, cruzando `z = -60`. Quitando los patines en la copia de prueba, 3 paradas en 8 cruces, con el morro en `z = -60,0` a `-59,7`; con ellos, 0 en 20.
   A paso normal, 13,6 a 16, no se paró ni con patines ni sin ellos (18 cruces cada uno), así que los viajes limpios, solos, no probarían el arreglo.
+- **Aspecto con los patines:** en las capturas de C4, con los carros 1 y 5 vacíos, las ruedas tocan el suelo y los patines no se ven (32 y 33).
 - **Carro 5 lleno en `Volcano`, tres viajes perdidos de tres:** `Calm` pronto, `Calm` tarde y esquivando. Esquivar no compensó con este guion: 9 baches en vez de 14, pero 35 s más de vuelta. Un jugador puede rodearlos mejor. Es balance; no se tocó.
 - **Al girar en seco, la carreta pasa por encima del jugador:** en el viaje en zigzag, 205 de 697 miradas la marcaron atravesándolo. En los viajes rectos con el arreglo, 3 de 527 (carro 3), 0 de 563 (carro 5) y 2 de 21 (carro 1).
   Las carretas no chocan con los personajes a propósito. No se vio en captura, ni se midió el mismo zigzag sin el arreglo.
@@ -152,7 +153,6 @@ El guion pulsó `E` antes de llegar a la caminadora y esperó 45 s de más. No e
 ### Sin probar
 
 - El carro 5 en `Volcano` con carga más ligera, o esquivando como lo haría una persona.
-- El aspecto de la carreta con los patines: medido, sin captura.
 - El carro 4 a `Volcano` entero con la medida de la cámara: solo un tramo corto, lleno.
 - Uno, dos o tres viajes por carro y etapa: son muestras, no porcentajes.
 - Móvil, mando, teclas reales y más de un jugador.
