@@ -7,6 +7,7 @@ local Home = require(script.Home)
 local Hud = require(script.Hud)
 local Night = require(script.Night)
 local Panels = require(script.Panels)
+local Plots = require(script.Plots)
 local Refusals = require(script.Refusals)
 local Settings = require(script.Settings)
 local Sizes = require(script.Sizes)
@@ -19,6 +20,7 @@ return table.freeze({
 	Hud = Hud,
 	Night = Night,
 	Panels = Panels,
+	Plots = Plots,
 	Refusals = Refusals,
 	Settings = Settings,
 	Sizes = Sizes,
