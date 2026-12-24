@@ -1800,12 +1800,12 @@ ty = 0.81
 tz = -0.42
 
 [asleep.pose.WebSR]
-rx = -87.3
-ry = 42.3
-rz = 62.7
-tx = 0.08
-ty = 0.84
-tz = -0.33
+rx = -81.0
+ry = 25.7
+rz = 78.9
+tx = -0.06
+ty = 0.86
+tz = -0.23
 
 [asleep.pose.WebPL]
 rx = 11.0
