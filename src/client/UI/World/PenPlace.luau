@@ -30,8 +30,10 @@ function PenPlace.of(plot: WorldLayout.Plot, camera: Vector3, last: Place?): Pla
 	local gate = plot.sign
 	local ahead = gate.z - camera.Z
 	local away = math.sqrt((camera.X - gate.x) ^ 2 + ahead ^ 2)
-	-- From inside the plot nothing covers what is over the pen.
-	if ahead <= 0 or not isWithin(away, GATE.Far, last ~= nil and last.offset == UNDER) then
+	local wasAhead = last == nil or last.offset == UNDER
+	-- From inside the plot nothing covers what is over the pen, and from its sides the board is seen on edge.
+	local isAhead = isWithin(math.abs(camera.X - gate.x), ahead, wasAhead)
+	if not isAhead or not isWithin(away, GATE.Far, wasAhead) then
 		return PenPlace.over(plot)
 	elseif isWithin(away, GATE.Near, last == nil) then
 		return nil
