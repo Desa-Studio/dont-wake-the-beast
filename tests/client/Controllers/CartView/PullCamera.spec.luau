@@ -6,6 +6,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local Workspace = game:GetService("Workspace")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
 local CartLooks = require(ReplicatedStorage.Shared.Config.CartLooks)
 local CameraShot = require(ReplicatedStorage.Shared.Infra.CameraShot)
 local PullCamera =
@@ -36,8 +37,8 @@ end
 local function farthest(index: number): number
 	pull(index)
 	local studs = zoom.CameraMinZoomDistance
-	PullCamera.step(zoom, nil, 0)
-	PullCamera.step(zoom, nil, 0)
+	PullCamera.step(zoom, PullCamera.LEFT, 0)
+	PullCamera.step(zoom, PullCamera.LEFT, 0)
 	return studs
 end
 
@@ -50,8 +51,8 @@ beforeEach(function()
 end)
 
 afterEach(function()
-	PullCamera.step(zoom, nil, 0)
-	PullCamera.step(zoom, nil, 0)
+	PullCamera.step(zoom, PullCamera.LEFT, 0)
+	PullCamera.step(zoom, PullCamera.LEFT, 0)
 	Workspace.CurrentCamera = own
 	camera:Destroy()
 end)
@@ -70,9 +71,9 @@ describe("PullCamera", function()
 	it("gives the zoom back when they leave the cart", function()
 		pull(5)
 		-- The camera script reads the limit after this frame: it has to be there still.
-		PullCamera.step(zoom, nil, 0.05)
+		PullCamera.step(zoom, PullCamera.LEFT, 0.05)
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
-		PullCamera.step(zoom, nil, 0.05)
+		PullCamera.step(zoom, PullCamera.LEFT, 0.05)
 		expect(zoom).toEqual({ CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128 })
 	end)
 
@@ -81,11 +82,61 @@ describe("PullCamera", function()
 		pull(2)
 		local far = CartLooks.Camera.Behind + CartLooks.Looks[2].Size.Z
 		expect(zoom.CameraMinZoomDistance).toBeCloseTo(far, 3)
-		PullCamera.step(zoom, nil, 0.05)
+		PullCamera.step(zoom, PullCamera.LEFT, 0.05)
 		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
 	end)
+end)
 
-	it("leaves the first person alone", function()
+describe("PullCamera when the cart goes", function()
+	it("does not come back while a better cart takes the place of the one they pull", function()
+		pull(1)
+		stand(CartLooks.Camera.Behind + CartLooks.Looks[1].Size.Z)
+		-- The new one is out at once, and its body is looked for a few times a second.
+		for _ = 1, 5 do
+			PullCamera.step(zoom, nil, BeastLook.ViewCheckSeconds / 5)
+			expect(zoom.CameraMaxZoomDistance).toBe(128)
+		end
+		PullCamera.step(zoom, 2, 0.05)
+		expect(zoom.CameraMaxZoomDistance).toBe(128)
+	end)
+
+	it("comes back at once when they park it, and soon when it is gone", function()
+		pull(1)
+		PullCamera.step(zoom, PullCamera.LEFT, 0.05)
+		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
+		PullCamera.step(zoom, PullCamera.LEFT, 0.05)
+
+		pull(1)
+		for _ = 1, 10 do
+			PullCamera.step(zoom, nil, CartLooks.Camera.Hold / 9)
+			if zoom.CameraMaxZoomDistance < 128 then
+				break
+			end
+		end
+		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
+	end)
+end)
+
+describe("PullCamera during a film", function()
+	it("waits for the camera to be the player's again", function()
+		camera.CameraType = Enum.CameraType.Scriptable
+		stand(60)
+		local at = camera.CFrame
+		pull(5)
+		expect(zoom.CameraMinZoomDistance).toBe(0.5)
+		expect(camera.CFrame).toBe(at)
+
+		camera.CameraType = Enum.CameraType.Custom
+		stand(12)
+		pull(5)
+		expect(zoom.CameraMinZoomDistance > 12).toBe(true)
+		PullCamera.step(zoom, PullCamera.LEFT, 0.05)
+		expect(zoom.CameraMaxZoomDistance).toBeCloseTo(12, 3)
+	end)
+end)
+
+describe("PullCamera in first person", function()
+	it("leaves the camera alone", function()
 		stand(0.5)
 		pull(5)
 		expect(zoom.CameraMinZoomDistance).toBe(0.5)
@@ -105,9 +156,13 @@ describe("PullCamera.pulledBy", function()
 		expect(PullCamera.pulledBy(7, { cart(8, "out", true), cart(7, "out", true) })).toBe(3)
 	end)
 
-	it("finds none of another player, parked or without a body", function()
-		for _, other in { cart(8, "out", true), cart(7, "parked", true), cart(7, "out", false) } do
+	it("does not know yet without a body, or with only that of another player", function()
+		for _, other in { cart(8, "out", true), cart(7, "out", false) } do
 			expect(PullCamera.pulledBy(7, { other })).toBeNil()
 		end
+	end)
+
+	it("knows that they left the one that is parked", function()
+		expect(PullCamera.pulledBy(7, { cart(7, "parked", true) })).toBe(PullCamera.LEFT)
 	end)
 end)

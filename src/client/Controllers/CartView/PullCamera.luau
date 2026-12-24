@@ -15,16 +15,20 @@ local KEY = "cart"
 
 local PullCamera = {}
 
--- The cart the camera is drawn back for, by its number, or nil.
-local seen: number? = nil
+-- What stands for the number of a cart when the player left theirs parked.
+PullCamera.LEFT = 0
 
--- The number of the cart of `carts` that the player `userId` pulls now, or nil.
+-- The cart the camera is drawn back for, by its number, or nil, and for how long it has not been here.
+local seen: number? = nil
+local gone = 0
+
+-- The number of the cart of `carts` that the player `userId` pulls now, LEFT if it is parked, or nil if
+-- it is not here: it broke, or it gives way to a better one.
 function PullCamera.pulledBy(userId: number, carts: { [unknown]: Seen }): number?
 	for _, cart in carts do
 		local model = cart.model
-		local isOut = model:GetAttribute("Mode") == "out" and cart.body ~= nil
-		if isOut and model:GetAttribute("OwnerUserId") == userId then
-			return cart.index
+		if model:GetAttribute("OwnerUserId") == userId and cart.body then
+			return if model:GetAttribute("Mode") == "out" then cart.index else PullCamera.LEFT
 		end
 	end
 	return nil
@@ -51,11 +55,20 @@ local function follow(zoom: CameraShot.Zoom, index: number?)
 end
 
 -- Moves the camera of the player whose limits are `zoom` on by `seconds`, once a frame, while they pull cart
--- `index`, or none with nil.
+-- `index`, LEFT or nil, as pulledBy says. One that is not here is waited for a moment: a rebirth takes a
+-- cart away and brings a better one, whose body is looked for a few times per second.
 function PullCamera.step(zoom: CameraShot.Zoom, index: number?, seconds: number)
+	local camera = Workspace.CurrentCamera
+	if camera and camera.CameraType == Enum.CameraType.Scriptable then
+		-- A film has it, such as that of a Legendary: where it is now is not where the player had it.
+		return
+	end
 	-- First: a camera that is let go in this frame comes back before the next one moves it.
 	CameraShot.step(KEY, seconds)
-	follow(zoom, index)
+	gone = if index then 0 else gone + seconds
+	if index or gone > CartLooks.Camera.Hold then
+		follow(zoom, index)
+	end
 end
 
 return PullCamera

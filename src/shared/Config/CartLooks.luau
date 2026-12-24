@@ -53,7 +53,13 @@ export type CartLooksConfig = {
 	read TongueLength: number,
 	-- Where the player sees themselves pulling a cart from: how far, past the length of the cart, how many
 	-- degrees up, and how long the camera takes to get there. From nearer, big beasts in it hide them.
-	read Camera: { read Behind: number, read Pitch: number, read Seconds: number },
+	-- It waits Hold seconds for a cart that is gone before it comes back, more than BeastLook.ViewCheckSeconds.
+	read Camera: {
+		read Behind: number,
+		read Pitch: number,
+		read Seconds: number,
+		read Hold: number,
+	},
 }
 
 local CartLooks: CartLooksConfig = table.freeze({
@@ -123,7 +129,7 @@ local CartLooks: CartLooksConfig = table.freeze({
 	DamageAt = table.freeze({ 0.75, 0.5, 0.25 }),
 	RestAngle = 62,
 	TongueLength = 4.25,
-	Camera = table.freeze({ Behind = 10.5, Pitch = -24, Seconds = 0.8 }),
+	Camera = table.freeze({ Behind = 10.5, Pitch = -24, Seconds = 0.8, Hold = 0.5 }),
 })
 
 return CartLooks
