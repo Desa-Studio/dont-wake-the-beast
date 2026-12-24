@@ -242,7 +242,8 @@ describe("Herd in Low", function()
 		setDetail("High")
 		ClientHarness.advance(harness, FRAME)
 		for drawing, at in before do
-			expect(gone(drawing, at)).toBeLessThan(0.05)
+			-- It walks to where it would be by now: a step, though a brisk one.
+			expect(gone(drawing, at)).toBeLessThan(0.2)
 		end
 		expect(movesInACycle()).toBeGreaterThan(0)
 	end)

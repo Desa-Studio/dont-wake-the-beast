@@ -17,8 +17,9 @@ local Bodies = require(script.Parent.Bodies)
 
 -- One beast of a pen. `root` is the part that carries the pivot of a creature, nil for a drawing of
 -- blocks. `slot` is the number of its stand-in, `height` where the middle of its body is at its whole
--- size, `size` the scale of that and `shrink` how many times that a giant is drawn in a pen. `from` is where it was when it left for a new place, `left` seconds
--- before it gets there. `hop` is how much of a hop a drawing of blocks has done, from 0 to 1.
+-- size, `size` the scale of that and `shrink` how many times that a giant is drawn in a pen. `from` is
+-- where it was when it left for a new place, `gone` seconds ago. `hop` is how much of a hop a drawing of
+-- blocks has done, from 0 to 1.
 type Walker = {
 	drawing: Model,
 	root: BasePart?,
@@ -31,7 +32,7 @@ type Walker = {
 	clip: string,
 	walk: PenWalkRules.Walk,
 	from: PenWalkRules.Walk?,
-	left: number,
+	gone: number,
 	hop: number,
 }
 
@@ -211,7 +212,7 @@ local function born(herd: Herd, part: BasePart, now: number?): Walker
 		clip = clip,
 		walk = walk,
 		from = nil,
-		left = 0,
+		gone = 0,
 		hop = 0,
 	}
 end
@@ -248,7 +249,7 @@ end
 local function move(herd: Herd, walker: Walker, now: number?)
 	walker.drawing:ScaleTo(walker.size * scaleOf(herd, walker))
 	if now then
-		walker.from, walker.left = walker.walk, PenWalk.SeatSeconds
+		walker.from, walker.gone = walker.walk, 0
 	else
 		walker.walk = whereAt(herd, walker.slot, nil)
 	end
@@ -289,7 +290,7 @@ function Herd.match(herd: Herd, stands: { Instance }, now: number?)
 		local walker = born(herd, part, now)
 		if isDrawn and now then
 			walker.walk = PenWalkRules.door(herd.index)
-			walker.from, walker.left = walker.walk, PenWalk.SeatSeconds
+			walker.from, walker.gone = walker.walk, 0
 		end
 		show(herd, walker)
 		herd.walkers[part] = walker
@@ -324,7 +325,7 @@ end
 local function halt(herd: Herd, walker: Walker)
 	local walk = walker.walk
 	-- It goes on from here to where it would have been.
-	walker.from, walker.left = walk, PenWalk.SeatSeconds
+	walker.from, walker.gone = walk, 0
 	if walk.moving or walk.asleep or walker.hop > 0 then
 		walker.walk =
 			{ x = walk.x, z = walk.z, heading = walk.heading, moving = false, asleep = false }
@@ -337,10 +338,13 @@ end
 -- Moves `walker` on by `seconds`, up to `now`. The drawing of one that rests is not touched.
 local function stroll(herd: Herd, walker: Walker, seconds: number, now: number, near: boolean)
 	local was, goal = walker.walk, whereAt(herd, walker.slot, now)
-	if walker.from then
-		walker.left -= seconds
-		goal = PenWalkRules.between(walker.from, goal, 1 - walker.left / PenWalk.SeatSeconds)
-		walker.from = if walker.left > 0 then walker.from else nil
+	local from = walker.from
+	if from then
+		walker.gone += seconds
+		local studs = math.sqrt((goal.x - from.x) ^ 2 + (goal.z - from.z) ^ 2)
+		local share = walker.gone / math.max(studs / PenWalk.SeatStuds, PenWalk.SeatSeconds)
+		goal = PenWalkRules.between(from, goal, share)
+		walker.from = if share < 1 then from else nil
 	end
 	walker.walk = goal
 	hop(walker, seconds, near)

@@ -23,8 +23,9 @@ export type PenWalkConfig = {
 	-- The most room a beast takes in a pen: a giant is drawn there smaller, or it would shrink them all.
 	read MostWide: number,
 	read MostLong: number,
-	-- How long a beast takes to its new place when another one comes, and how far that has to be for it to
-	-- turn to where it goes.
+	-- How fast a beast goes to its new place when another one comes, in studs per second, how long it
+	-- takes at least, and how far that has to be for it to turn to where it goes.
+	read SeatStuds: number,
 	read SeatSeconds: number,
 	read TurnStuds: number,
 	-- Nearer than CloseStuds to the camera a pen moves every frame; up to NearStuds, at most once
@@ -50,7 +51,8 @@ local PenWalk: PenWalkConfig = table.freeze({
 	Strollers = 0.25,
 	MostWide = 6,
 	MostLong = 10,
-	SeatSeconds = 2.5,
+	SeatStuds = 5,
+	SeatSeconds = 0.6,
 	TurnStuds = 1.5,
 	CloseStuds = 30,
 	NearStuds = 60,
