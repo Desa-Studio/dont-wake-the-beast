@@ -88,6 +88,21 @@ describe("BeastView tantrum", function()
 		expect(lid.Size.Y).toBeCloseTo(shut * 3, 2)
 	end)
 
+	it("gives an eye to one of blocks that has no lids", function()
+		local _, drawing = escape("canyon_epic", Vector3.new(20, 0, 0))
+		play(0.1)
+
+		local eye = assert(drawing:FindFirstChild("OpenEye"), "expected an eye") :: BasePart
+		expect(eye.Transparency).toBe(0)
+	end)
+
+	it("adds nothing to a creature, which has its own", function()
+		local _, drawing = escape("meadow_uncommon", Vector3.new(20, 0, 0))
+		play(0.1)
+
+		expect(drawing:FindFirstChild("OpenEye")).toBeNil()
+	end)
+
 	it("stays by a body that runs, and catches up with it", function()
 		local body, drawing = escape("swamp_epic", Vector3.new(20, 0, 0))
 		local farthest = 0
