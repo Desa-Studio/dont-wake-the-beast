@@ -3,6 +3,22 @@
 -- a controller of each.
 local Creature = require(script.Parent.Creature)
 
+-- A sleeping beast near the camera, and the server's body of it, which a mark over it adorns.
+export type NearBeast = {
+	read id: string,
+	read species: string,
+	-- The mutation the server shows on it, or nil without one.
+	read mutation: string?,
+	-- The size the server shows on it, or nil when it is a normal one.
+	read size: string?,
+	-- The biome it wandered into, for a stray (spec 007).
+	read stray: string?,
+	read position: Vector3,
+	read body: BasePart,
+	-- How far over the middle of its body its drawing reaches, at its size.
+	read top: number,
+}
+
 -- A view that shows less on a slow device.
 export type Detailed = {
 	-- How much of it shows from now on (decision D98 of spec 001).

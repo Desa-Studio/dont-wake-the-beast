@@ -7,6 +7,7 @@ local CarryTypes = require(script.Parent.Carry)
 local CartTypes = require(script.Parent.Cart)
 local ChatTypes = require(script.Parent.ChatWindow)
 local CollectionTypes = require(script.Parent.Collection)
+local CompanionTypes = require(script.Parent.Companion)
 local Context = require(script.Parent.Context)
 local Creature = require(script.Parent.Creature)
 local Economy = require(script.Parent.Economy)
@@ -160,21 +161,7 @@ export type Device = InputTypes.Device
 export type InputKind = InputTypes.InputKind
 export type InputController = ClientModule & InputTypes.InputApi
 
--- A sleeping beast near the camera, and the server's body of it, which a mark over it adorns.
-export type NearBeast = {
-	read id: string,
-	read species: string,
-	-- The mutation the server shows on it, or nil without one.
-	read mutation: string?,
-	-- The size the server shows on it, or nil when it is a normal one.
-	read size: string?,
-	-- The biome it wandered into, for a stray (spec 007).
-	read stray: string?,
-	read position: Vector3,
-	read body: BasePart,
-	-- How far over the middle of its body its drawing reaches, at its size.
-	read top: number,
-}
+export type NearBeast = WorldViews.NearBeast
 
 -- The least and the greatest corners of a drawing, from its pivot along its axes.
 export type Box = { read low: Vector3, read high: Vector3 }
@@ -304,24 +291,8 @@ export type PanelControlsController = ClientModule & {
 -- Draws the beasts and the coins of the pens near the camera.
 export type PenViewController = ClientModule & WorldViews.Pens
 
--- Which beast of the pen follows the player and the request for another one (spec 007, M1). Each is named
--- by the key of Rules/CompanionRules.
-export type CompanionControlsController = ClientModule & {
-	-- The one that follows now, or nil without any.
-	read current: () -> string?,
-	-- The one that was asked for and waits for the server, or nil.
-	read waiting: () -> string?,
-	-- Asks the server to have a beast like `entry` follow.
-	read choose: (entry: Economy.PenEntry) -> (),
-	-- Fires when either of the two may be another one.
-	read Changed: Signal<>,
-}
-
--- Draws the beast that follows each player around (spec 007, M1).
-export type CompanionViewController = ClientModule & {
-	-- What a tap on the companion of the player with that UserId does, on this client alone.
-	read pat: (userId: number) -> (),
-}
+export type CompanionControlsController = ClientModule & CompanionTypes.CompanionControlsApi
+export type CompanionViewController = ClientModule & CompanionTypes.CompanionViewApi
 
 -- Draws the treadmill of each plot, with its belt moving while somebody trains on it.
 export type TreadmillViewController = ClientModule
