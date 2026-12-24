@@ -57,11 +57,10 @@ end
 -- Plays the tantrum of `model`, a beast that just got away awake, where its body is. Whoever lost
 -- it feels it too.
 local function onEscaped(model: Model)
-	local body = model.PrimaryPart
-	if body == nil then
+	if model.PrimaryPart == nil then
 		return
 	end
-	Tantrum.play(body.CFrame)
+	Tantrum.play(model)
 	ctx.BeastView.shake(model, BeastLook.TantrumSeconds)
 	if model:GetAttribute("LostBy") == ctx.deps.userId then
 		CameraShake.start(ownHumanoid(), EffectLooks.LostShake)
