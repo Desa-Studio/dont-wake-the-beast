@@ -11,6 +11,7 @@ local Economy = require(script.Parent.Parent.Types.Economy)
 local Profile = require(script.Parent.Parent.Types.Profile)
 local Settings = require(script.Parent.Parent.Types.Settings)
 local BeastRegistry = require(script.Parent.BeastRegistry)
+local CompanionRules = require(script.Parent.CompanionRules)
 
 type Profile = Profile.Profile
 
@@ -18,8 +19,8 @@ type Profile = Profile.Profile
 -- for each of them.
 local UPGRADES_BY_NAME = (Upgrades :: any) :: { [string]: Upgrades.UpgradeConfig }
 
--- The most codes a profile keeps, the most friends that pay and the longest name of a companion.
-local CODES_MAX, REFERRALS_MAX, COMPANION_LETTERS = 50, 10, 64
+-- The most codes a profile keeps, the longest one and the most friends that pay.
+local CODES_MAX, CODE_LETTERS, REFERRALS_MAX = 50, 64, 10
 
 local ProfileChecks = {}
 
@@ -220,15 +221,9 @@ local function mendMarks(marks: { [any]: any }, path: string, mended: { string }
 	end
 end
 
--- Whether `value` names a beast as "species" or "species:mutation", or is "".
+-- Whether `value` is "" or names a beast the game has, as CompanionRules writes it.
 local function isCompanion(value: unknown): boolean
-	return type(value) == "string"
-		and #value <= COMPANION_LETTERS
-		and (
-			value == ""
-			or string.match(value, "^[%l%d_]+$") ~= nil
-			or string.match(value, "^[%l%d_]+:%a+$") ~= nil
-		)
+	return value == "" or CompanionRules.read(value) ~= nil
 end
 
 -- As mendMarks, for each species of `collection`, which goes by `name`. A species left without a form
@@ -258,7 +253,8 @@ local function mendRewards(draft: { [string]: any }, mended: { string })
 	if draft.codes ~= nil then
 		local codes, seen: { [string]: boolean } = {}, {}
 		for index, code in if type(draft.codes) == "table" then draft.codes else {} do
-			if type(code) == "string" and code ~= "" and not seen[code] and #codes < CODES_MAX then
+			local isCode = type(code) == "string" and code ~= "" and #code <= CODE_LETTERS
+			if isCode and not seen[code] and #codes < CODES_MAX then
 				seen[code] = true
 				table.insert(codes, code)
 			else

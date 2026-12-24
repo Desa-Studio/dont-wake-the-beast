@@ -3,7 +3,8 @@
 -- that appeared in a biome (decision D81), in gold, and the night of every five minutes (spec 007, J1).
 -- It drops in at the top center of the HUD, where the game speaks, under the Sleep bars and the row of the
 -- cart, stays a few seconds and takes no input. It stands aside for what goes first there (Hud/Speech).
--- The Legendary goes before the rest, which waits for its turn, and leaves when somebody gets the beast.
+-- A Legendary that appears goes before the rest, which waits for its turn, but for the greeting of the dawn
+-- that brings it, which gives way; it leaves when somebody gets the beast.
 -- What happened before the player joined is no news: it says nothing of it, as Audio/Cues.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -287,10 +288,17 @@ local function reelOf(clock: () -> number, mover: Mover): Reel
 			end
 		end,
 		take = function(news: News, atOnce: boolean)
-			if atOnce and not (current and current.look == "Legendary") then
-				say(news)
-			else
+			if not atOnce then
 				table.insert(waiting, news)
+			elseif current and current.look == "Legendary" then
+				-- Ahead of the rest, behind the steps of a story that already wait.
+				local place = 1
+				while waiting[place] and waiting[place].look == news.look do
+					place += 1
+				end
+				table.insert(waiting, place, news)
+			else
+				say(news)
 			end
 		end,
 		turn = function(): boolean

@@ -2,6 +2,7 @@
 -- Tests for the camera of a rebirth: it shows the new treadmill while it is put up and comes back; whoever
 -- moves, or is busy, keeps their own.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local TreadmillEffects = require(ReplicatedStorage.Shared.Config.TreadmillEffects)
@@ -89,6 +90,18 @@ describe("RewardCamera", function()
 		pass(LOOK.Seconds - TreadmillEffects.MountSeconds)
 		expect(camera).toBe("own")
 		expect(LOOK.Seconds).toBeLessThanOrEqual(2.3)
+	end)
+
+	it("leaves the camera to a film that takes it over, without giving it back", function()
+		rebirth()
+		pass(LOOK.Glide + 0.1)
+		local Film = require(StarterPlayer.StarterPlayerScripts.Client.UI.Hud.Film)
+		jest.spyOn(Film, "isShooting").mockReturnValue(true)
+		local ofFilm = CFrame.new(1, 2, 3)
+		camera = ofFilm
+
+		pass(LOOK.Seconds)
+		expect(camera).toBe(ofFilm)
 	end)
 
 	it("comes back to where it was before it lets go", function()

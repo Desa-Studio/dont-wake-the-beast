@@ -132,6 +132,13 @@ local function argsOf(m: Mayhem, session: Session, name: string): Args
 		return { key = pick(m, ShopTypes.PassKeys :: { string }) }
 	elseif name == "ClaimCollectionReward" then
 		return { biome = pick(m, Biome.Names :: { string }) }
+	elseif name == "ClaimSpeciesReward" then
+		return { species = pick(m, SPECIES) }
+	elseif name == "SetCompanion" then
+		local entry = penArgs(m, session, 1)
+		return { species = entry.species, mutation = entry.mutation }
+	elseif name == "GiantCalm" then
+		return { on = m.rng:NextNumber() < 0.5 }
 	elseif name == "SetSettings" then
 		return { music = m.rng:NextNumber() < 0.5 }
 	elseif name == "ClaimGoal" then

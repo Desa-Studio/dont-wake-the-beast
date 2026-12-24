@@ -24,6 +24,12 @@ function NightRules.bringsLegendary(index: number): boolean
 	return turn == 0 or turn == Config.LegendaryEvery[1]
 end
 
+-- Returns whether a stray comes to each biome with the dawn of the night `index`: every other one, those
+-- after which no star falls (Rules/StarRules), and it is gone by the next.
+function NightRules.bringsStray(index: number): boolean
+	return index % Config.StrayEvery == Config.StrayEvery - 1
+end
+
 -- Rolls what the night `index` brings. One with a Legendary is never a Long Nap, which would move the
 -- Legendary: the others make up for it, so that LongChance is the share of all of them.
 local function roll(index: number): Kind

@@ -23,3 +23,10 @@ Nada. Un tramposo tampoco: pida lo que pida, no gana nada ni estropea el viaje d
   servidor cuando un cliente dispara un remoto al revés. Deshacerla: volver a crear los tres dentro de `Net.server`.
 - **X1-D02 · El ataque al azar lleva semilla fija y exige que cada acción se cumpla alguna vez.** Sin eso, un azar que solo recoge
   negativas también saldría en verde; pasó en la primera corrida. Una acción nueva que el azar no consiga hacer pasar tumba esa prueba.
+
+## Evidencia
+
+- **Nube (2026-12-24):** `tests/security` e `Infra/Net`, 275 pruebas en verde. Con un fallo puesto a propósito en `Trip`, `Mayhem` salta en 11 de 12 semillas.
+- **Studio, un jugador:** teletransporte, `WalkSpeed` a 300, empuje ×1000, `NaN`, gravedad 0, portones borrados y carreta lanzada. El servidor no pasó de 18,2 studs
+  por segundo ni dejó cruzar el portón. 3.000 peticiones en 0,2 s: pasan 10. Sin oyente, 60 MB se quedaban esperando en el servidor; con él, se sueltan.
+- **Falta:** dos clientes de verdad a la vez.

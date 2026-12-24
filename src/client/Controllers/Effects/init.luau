@@ -138,6 +138,17 @@ local function onStarFell(view: Wonder.StarView)
 	feel(at, WonderLooks.Star.Shake, WonderLooks.Star.ShakeStuds)
 end
 
+-- How much of a night it is, from 0 to 1.
+local function nightShare(): number
+	local moment = ctx.NightControls.moment()
+	if moment.phase == "Falling" then
+		return moment.share
+	elseif moment.phase == "Dawn" then
+		return 1 - moment.share
+	end
+	return if moment.phase == "Deep" then 1 else 0
+end
+
 -- The one loop of the module.
 local function step(seconds: number)
 	debug.profilebegin("Effects")
@@ -150,7 +161,7 @@ local function step(seconds: number)
 	Beacons.step(seconds, ctx.BeastView)
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
-	Omen.step(seconds, camera, onStrike)
+	Omen.step(seconds, camera, nightShare(), onStrike)
 	Pillars.step(seconds, camera)
 	FallingStar.step(seconds, camera)
 	Gleams.step(seconds, camera, Effects.burst)
