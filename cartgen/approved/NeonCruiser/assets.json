@@ -1,15 +1,16 @@
 {
  "models": [
-  "82330716466757"
+  "82330716466757",
+  "97791633220309"
  ],
  "meshes": {
   "NeonCruiser_Body": {
-   "id": "rbxassetid://103495721497555",
-   "print": "6781a2f7d48110ba"
+   "id": "rbxassetid://87077929821627",
+   "print": "9b9b0b52863d46eb"
   },
   "NeonCruiser_Body_Glow": {
-   "id": "rbxassetid://127231030489996",
-   "print": "79aedb3229d1f8c3"
+   "id": "rbxassetid://111238388094216",
+   "print": "dc18b22b350da957"
   },
   "NeonCruiser_Damage1": {
    "id": "rbxassetid://135497558559587",

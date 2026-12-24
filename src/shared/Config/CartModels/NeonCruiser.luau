@@ -27,18 +27,18 @@ end
 local NeonCruiser: CartModel.CartModel = table.freeze({
 	Body = {
 		mesh(
-			"rbxassetid://103495721497555",
+			"rbxassetid://87077929821627",
 			STUDS,
-			Vector3.new(7, 3.25, 11.75),
-			Vector3.new(0, 1.675, -0.125)
+			Vector3.new(7, 3.25, 11.5),
+			Vector3.new(0, 1.675, 0)
 		),
 	},
 	Glow = {
 		mesh(
-			"rbxassetid://127231030489996",
+			"rbxassetid://111238388094216",
 			"",
-			Vector3.new(7, 4.25, 12.25),
-			Vector3.new(0, 1.925, -0.625)
+			Vector3.new(7, 4.25, 11),
+			Vector3.new(0, 1.925, 0)
 		),
 	},
 	Wheels = {
