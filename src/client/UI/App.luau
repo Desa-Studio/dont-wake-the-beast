@@ -25,6 +25,7 @@ local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
 local HudLayout = require(script.Parent.Hud.HudLayout)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local RebirthMeter = require(script.Parent.Hud.RebirthMeter)
+local RebirthScene = require(script.Parent.Hud.RebirthScene)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
 local SleepBar = require(script.Parent.Hud.SleepBar)
 local SpeedCounter = require(script.Parent.Hud.SpeedCounter)
@@ -89,6 +90,10 @@ local function buildPremiere(parent: Instance, ctx: ClientContext): ClientContex
 	return DeliveryScene.build(parent, hud or parent, ctx)
 end
 
+local function buildReborn(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	return RebirthScene.build(parent, hud or parent, ctx)
+end
+
 -- The only place where a screen is registered, in the order in which a layer mounts them.
 local screens: { Screen } = {
 	{ name = "CaptureButton", layer = "hud", build = CaptureButton.build },
@@ -112,6 +117,7 @@ local screens: { Screen } = {
 	{ name = "DeliveryTag", layer = "hud", build = DeliveryTag.build },
 	-- After the tag, for the same reason: a premiere is told once.
 	{ name = "DeliveryScene", layer = "edge", build = buildPremiere },
+	{ name = "RebirthScene", layer = "edge", build = buildReborn },
 	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
 	{ name = "DangerEdge", layer = "edge", build = DangerEdge.build },
 	{ name = "DangerOrder", layer = "hud", build = DangerOrder.build },

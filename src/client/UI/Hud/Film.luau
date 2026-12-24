@@ -6,6 +6,7 @@
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
@@ -47,8 +48,9 @@ export type Handle = {
 	read name: BigText.Handle,
 	read line: BigText.Handle,
 	-- Takes the HUD away and brings the bars in, with the camera at `at`; false, and nothing changes, when
-	-- another film plays or the camera stays with the player. With `still` it goes on without it.
-	read open: (at: CFrame, still: boolean?) -> boolean,
+	-- another film plays or the camera stays with the player. With `still` it goes on without it, and
+	-- without `at` it never asks for it.
+	read open: (at: CFrame?, still: boolean?) -> boolean,
 	-- Whether it has the camera, or goes on without it.
 	read hasCamera: () -> boolean,
 	read shoot: (at: CFrame) -> (),
@@ -76,6 +78,17 @@ function Film.isClear(ctx: ClientContext, own: Handle?): boolean
 		and ctx.ShopControls.escape() == nil
 		and ctx.TutorialView.view() == nil
 		and not ctx.Carry.canCapture()
+end
+
+-- Whether things may move for this player: not for who asked Roblox for less motion, whose camera stays.
+-- It gives the camera back at once.
+function Film.canMove(ctx: ClientContext): boolean
+	local film, camera = ctx.deps.film, Workspace.CurrentCamera
+	if film == nil or camera == nil or not film(camera.CFrame) then
+		return false
+	end
+	film(nil)
+	return true
 end
 
 -- A dark bar across the top or the bottom of the screen, out of it until the scene starts.
@@ -221,11 +234,11 @@ function Film.new(parent: Instance, ctx: ClientContext, props: Props, trove: Tro
 		rays = view.rays,
 		name = view.name,
 		line = view.line,
-		open = function(at: CFrame, still: boolean?): boolean
+		open = function(at: CFrame?, still: boolean?): boolean
 			if playing ~= nil then
 				return false
 			end
-			hasCamera = film ~= nil and film(at)
+			hasCamera = film ~= nil and at ~= nil and film(at)
 			if not hasCamera and not still then
 				return false
 			end

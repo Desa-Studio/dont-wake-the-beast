@@ -225,6 +225,35 @@ local Premiere = frozen({
 	Tint = 0.35,
 })
 
+-- What a rebirth gives (UI/Hud/RebirthScene), for `Seconds`: the coins it took count down to 0 and fly off
+-- for `Spill` seconds; then its cards, of `Card` px and `Gap` px apart, come in one after another, `Stagger`
+-- seconds apart, with their middle at `At` of the height of the screen. In the last `Fly` seconds the one of
+-- the training goes to the counter of the Speed. A tap ends it, but for the first `Deaf` seconds: it may be
+-- the one that asked for the rebirth. One that finds a window open waits `Wait` seconds at most.
+local Reborn = frozen({
+	Seconds = 4.2,
+	Spill = 1,
+	Stagger = 0.22,
+	Fly = 0.45,
+	Deaf = 0.5,
+	Wait = 0.6,
+	At = 0.7,
+	Card = Vector2.new(206, 112),
+	Gap = 14,
+	Icon = 62,
+	Rise = 20,
+	Main = 34,
+	Sub = 24,
+	Padding = 10,
+	Small = 0.15,
+	Coins = 14,
+	Coin = 46,
+	Reach = Vector2.new(330, 210),
+	Training = ColorSequence.new(Color3.fromHex("8FE3FC"), Color3.fromHex("1F6FE0")),
+	Stay = ColorSequence.new(Color3.fromHex("A8F07A"), Color3.fromHex("2E9E3A")),
+	Cart = ColorSequence.new(Color3.fromHex("FFD873"), Color3.fromHex("F0851E")),
+})
+
 return frozen({
 	Buttons = Buttons,
 	Counter = Counter,
@@ -239,4 +268,5 @@ return frozen({
 	Scene = Scene,
 	Training = Training,
 	Premiere = Premiere,
+	Reborn = Reborn,
 })

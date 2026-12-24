@@ -89,6 +89,30 @@ describe("PlotLabels", function()
 	end)
 end)
 
+describe("PlotLabels of the pen", function()
+	-- What the line under the name of the pen says, or nil while it does not show.
+	local function away(): string?
+		local line = label("PenLabel"):FindFirstChild("Away", true)
+		assert(line and line:IsA("Frame"), "expected the line")
+		return if line.Visible then Probe.texts(line)[1] else nil
+	end
+
+	it("says what the pen makes until the player comes back, as the server pays it", function()
+		local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+		Steps.push(harness, { plot = 1 })
+		expect(away()).toBeNil()
+
+		Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 60 } })
+		expect(away()).toBe("Makes 432K while you're away!")
+		expect(EconomyRules.offline(60, 1000, 1000 + 2 * 3600)).toBe(432000)
+
+		Steps.push(harness, { uncollected = { value = 0, at = 1000, rate = 80 } })
+		expect(away()).toBe("Makes 576K while you're away!")
+		Steps.push(harness, { uncollected = { value = 40, at = 1000, rate = 0 } })
+		expect(away()).toBeNil()
+	end)
+end)
+
 describe("PlotLabels and the map", function()
 	it("names the pen over the arch of its plot, which would cover it from the plaza", function()
 		Steps.push(harness, { plot = 1 })
