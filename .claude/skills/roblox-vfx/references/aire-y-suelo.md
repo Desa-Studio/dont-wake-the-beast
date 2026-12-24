@@ -32,8 +32,7 @@ qué copiar para el siguiente; los números mandan donde están.
 | Tamaño | 7, creciendo | 6, creciendo | 0,5 → 1,1 → 0 |
 | Cuánto | 14/s durante 0,9 s | 26/s durante 0,5 s | 9 por golpe, según su fuerza |
 
-Las cifras de vaho y polvo grande son para un gigante. Para una bestia, el tamaño baja a la décima parte del cuerpo
-por bocanada. **El polvo sale en el fotograma en que el pie toca el suelo:** va atado al golpe de la animación
+Las cifras de vaho y polvo grande son para un gigante. Para una bestia, parte del vapor de `Effects/Tantrum`. **El polvo sale en el fotograma en que el pie toca el suelo:** va atado al golpe de la animación
 (`Beats`), no a un temporizador propio.
 
 ## Ola por el suelo
