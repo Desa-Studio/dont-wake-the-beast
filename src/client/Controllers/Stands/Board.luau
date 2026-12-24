@@ -32,6 +32,8 @@ export type Handle = {
 	read write: (content: Signs.Content) -> (),
 	-- Moves the floating icon to `phase` radians of its bob.
 	read bob: (phase: number) -> (),
+	-- Shows the floating icon, which calls the player over, or takes it away.
+	read call: (isCalling: boolean) -> (),
 }
 
 -- One cost: a chip with an icon and an amount. The icons it may have are made once.
@@ -246,6 +248,9 @@ function Board.new(model: Model, at: CFrame, props: Props, trove: Packages.Trove
 		bob = function(phase: number)
 			local lift = FLOATING.Lift + FLOATING.Bob * math.sin(phase)
 			floating.StudsOffsetWorldSpace = Vector3.new(0, lift, 0)
+		end,
+		call = function(isCalling: boolean)
+			floating.Enabled = isCalling
 		end,
 	})
 end

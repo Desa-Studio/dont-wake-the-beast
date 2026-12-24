@@ -133,6 +133,34 @@ describe("TutorialHint", function()
 			end
 		end
 	end)
+end)
+
+describe("TutorialHint and its room", function()
+	it("says it in one line on the smallest phone", function()
+		local root = mount()
+		-- Its room between the menu and the counters there.
+		root.Size = UDim2.fromOffset(300, root.Size.Y.Offset)
+		for goal, text in TEXTS do
+			push(goal)
+			Stage.rest(layer)
+			local letters = root:FindFirstChild("Text", true)
+			assert(letters and letters:IsA("TextLabel"), "expected the letters of the sentence")
+			-- Two lines are half as wide and twice as tall: a quarter of this.
+			local wide = letters.TextBounds.X / letters.TextBounds.Y / #letters.Text
+			expect(`{text} {wide > 0.3}`).toBe(`{text} true`)
+		end
+	end)
+
+	it("stays in its place when it pulses", function()
+		local root = mount()
+		push("bring", 5)
+		Stage.rest(layer)
+		local body = root:FindFirstChild("Body", true)
+		assert(body and body:IsA("Frame"), "expected the body of the sentence")
+		local most = 1 + require(UI.Theme).Motion.Pulse.Scale
+
+		expect(body.Size.X.Scale * most).toBeLessThanOrEqual(1.0001)
+	end)
 
 	it("sends a player without Calm home to refill it, and only then", function()
 		local root = mount()

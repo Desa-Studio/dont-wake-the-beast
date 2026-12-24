@@ -141,6 +141,21 @@ local function film(at: CFrame?): boolean
 	return true
 end
 
+-- How long the server has to send what `bring` asks for.
+local BRING_SECONDS = 3
+
+-- Asks the server for the world around `place`. What does not come in time does not show.
+local function bring(place: Vector3)
+	task.spawn(function()
+		local ok, problem = pcall(function()
+			localPlayer:RequestStreamAroundAsync(place, BRING_SECONDS)
+		end)
+		if not ok then
+			Log.warn("Main", `no world around {place}: {problem}`)
+		end
+	end)
+end
+
 -- What the controllers receive from outside; tests replace these with doubles. `Net.client`
 -- waits here, before the lifecycle, for the remotes the server created.
 local deps: ClientContext.ClientDeps = {
@@ -167,6 +182,7 @@ local deps: ClientContext.ClientDeps = {
 		return if at.Z > 0 then Vector2.new(at.X, at.Y) else nil
 	end,
 	film = film,
+	bring = bring,
 	rootOf = rootOf,
 	players = function(): { [number]: Instance }
 		local found: { [number]: Instance } = {}

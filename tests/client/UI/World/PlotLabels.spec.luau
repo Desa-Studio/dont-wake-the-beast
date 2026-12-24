@@ -59,12 +59,13 @@ end
 
 describe("PlotLabels", function()
 	it("names the parts of the own plot, once the player has one", function()
-		expect(label("DeliveryLabel").Enabled).toBe(false)
+		expect(label("PenLabel").Enabled).toBe(false)
 
 		Steps.push(harness, { plot = 2 })
 
 		local plot = WorldLayout.plot(2)
-		expect(label("DeliveryLabel").Enabled).toBe(true)
+		expect(label("PenLabel").Enabled).toBe(true)
+		expect(label("PlateLabel").Enabled).toBe(true)
 		expect(spot("DeliveryLabel")).toEqual(plot.delivery.center)
 		expect(spot("PlateLabel")).toEqual(plot.plate.center)
 		expect(spot("PenLabel")).toEqual(plot.pen)
@@ -176,10 +177,40 @@ describe("PlotLabels while playing", function()
 		ClientHarness.check(harness)
 
 		expect(label("PlateLabel").Enabled).toBe(false)
-		expect(label("DeliveryLabel").Enabled).toBe(true)
+		expect(label("PenLabel").Enabled).toBe(true)
 		button:Destroy()
 		ClientHarness.check(harness)
 		expect(label("PlateLabel").Enabled).toBe(true)
+	end)
+end)
+
+describe("PlotLabels and what the player does", function()
+	it("says where to drop only to who carries something", function()
+		Steps.push(harness, Steps.trip(0))
+		local empty = label("DeliveryLabel").Enabled
+		Steps.push(harness, Steps.trip(1))
+
+		expect(empty).toBe(false)
+		expect(label("DeliveryLabel").Enabled).toBe(true)
+	end)
+
+	it("says nothing to who trains, nor behind the film that takes the HUD away", function()
+		local hud = Instance.new("Frame")
+		hud.Parent = stage
+		screen.destroy()
+		screen = require(UI.World.PlotLabels).build(hud, ctx)
+		local training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 }
+		Steps.push(harness, { plot = 1, training = training })
+		ClientHarness.check(harness)
+		local trains = label("PenLabel").Enabled
+		local listener = assert(harness.stateListener, "expected ClientState to be listening")
+		listener({ values = {}, cleared = { "training" } })
+		ClientHarness.check(harness)
+		local rests = label("PenLabel").Enabled
+		hud.Visible = false
+		ClientHarness.check(harness)
+
+		expect({ trains, rests, label("PenLabel").Enabled }).toEqual({ false, true, false })
 	end)
 
 	it("pulses over the delivery zone only while a beast has to get there", function()

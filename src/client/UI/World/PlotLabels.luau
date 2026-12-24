@@ -1,8 +1,8 @@
 --!strict
 -- PlotLabels: what each part of the local player's own plot is for, over it: the delivery zone, the
 -- plate of the coins and the pen. Only this client has them, for its plot alone, and they show from
--- near, that of the pen from the plaza too, clear of the buttons. That of the delivery zone pulses while
--- the player carries a beast: it is where to go.
+-- near, that of the pen from the plaza too, clear of the buttons and not while the player trains. That of
+-- the delivery zone shows, and pulses, only while the player carries a beast: it is where to go.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
@@ -22,6 +22,7 @@ local Theme = require(script.Parent.Parent.Theme)
 type ClientContext = ClientContext.ClientContext
 
 local NAME = "PlotLabels"
+local DELIVERY = "DeliveryLabel"
 local PLACE = Theme.Guide.Plot
 local TEXTS = Copy.Hud.Plot
 -- The room a label needs around it to show again, as a mark of weight.
@@ -41,7 +42,7 @@ type Spec = {
 
 local SPECS: { Spec } = {
 	{
-		name = "DeliveryLabel",
+		name = DELIVERY,
 		text = TEXTS.Delivery,
 		icon = "Paw",
 		colors = PLACE.Delivery,
@@ -167,18 +168,27 @@ local function arrange(labels: { Label }, plot: WorldLayout.Plot?, compact: bool
 	end
 end
 
--- Shows every label while the player has a plot, but one that the HUD, `hud`, would cover. One that does
+-- Whether what `label` says is of use to the player now.
+local function isUseful(label: Label, ctx: ClientContext): boolean
+	return if label.spec.name == DELIVERY
+		then #ctx.TripControls.cargo() > 0
+		else ctx.ProgressControls.training() == nil
+end
+
+-- Shows every useful label while the player has a plot, but one that the HUD, `hud`, would cover. One that does
 -- not show yet also needs a gap around it: turning the camera along the edge does not have it come and
 -- go. From farther than its reach no label shows, and nothing is measured for it.
 local function showClear(labels: { Label }, ctx: ClientContext, hud: Instance)
-	local hasPlot, toScreen = OwnPlot.layout(ctx) ~= nil, ctx.deps.toScreen
+	local hasPlot = OwnPlot.layout(ctx) ~= nil and not HudPieces.isAway(hud)
+	local toScreen = ctx.deps.toScreen
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
 	local pieces: { Rect }? = nil
 	for _, label in labels do
 		local isUnder = false
 		local spot = label.anchor.Position
-		if hasPlot and toScreen and camera and (spot - camera).Magnitude <= label.spec.reach then
+		local shows = hasPlot and isUseful(label, ctx)
+		if shows and toScreen and camera and (spot - camera).Magnitude <= label.spec.reach then
 			local at = toScreen(spot)
 			local places = pieces or HudPieces.places(hud)
 			pieces = places
@@ -186,7 +196,7 @@ local function showClear(labels: { Label }, ctx: ClientContext, hud: Instance)
 			local room = if label.gui.Enabled then size else size + Vector2.one * GAP
 			isUnder = at ~= nil and HudPieces.covers(places, at, room)
 		end
-		label.gui.Enabled = hasPlot and not isUnder
+		label.gui.Enabled = shows and not isUnder
 	end
 end
 
@@ -233,6 +243,7 @@ function PlotLabels.build(parent: Instance, ctx: ClientContext): ClientContext.S
 		if delivery then
 			Pulse.toggle(delivery, delivery.pulse, #ctx.TripControls.cargo() > 0)
 		end
+		showClear(labels, ctx, parent)
 	end
 	trove:Add(function()
 		for _, label in labels do

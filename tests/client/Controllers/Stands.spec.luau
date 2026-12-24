@@ -134,6 +134,19 @@ describe("Who the stands open nothing for", function()
 		end
 	end)
 
+	it("calls nobody over who is training", function()
+		Steps.push(harness, { plot = 1 })
+		ClientHarness.advance(harness, 0)
+		local floating = standOf("Pen"):FindFirstChild("Floating", true)
+		assert(floating and floating:IsA("BillboardGui"), "expected the icon over the sign")
+		local before = floating.Enabled
+		local training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 }
+		Steps.push(harness, { training = training })
+		ClientHarness.advance(harness, 0)
+
+		expect({ before, floating.Enabled }).toEqual({ true, false })
+	end)
+
 	it("opens nothing while a beast waits for room in a full pen", function()
 		Steps.push(harness, { plot = 1, fullPen = { species = "meadow_common" } })
 		ctx.PanelControls.close()
