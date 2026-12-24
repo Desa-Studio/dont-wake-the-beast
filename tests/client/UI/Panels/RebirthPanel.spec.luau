@@ -51,6 +51,14 @@ local function pressRebirth()
 	Probe.handlers(watch, screen.instance, "RebirthButton").activate(nil)
 end
 
+-- What a press of the button answers while something stands in the way.
+local function blocked(): string
+	local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+	show.mockClear()
+	pressRebirth()
+	return show.mock.calls[1][1]
+end
+
 local function rebirthsSent(): number
 	local count = 0
 	for _, name in ClientHarness.sentNames(harness) do
@@ -69,7 +77,7 @@ describe("RebirthPanel on a phone", function()
 		pushState({ speed = 10000, coins = 1000000, rebirths = 1 })
 		task.wait()
 
-		for _, name in { "Lose", "Keep", "Body" } do
+		for _, name in { "Now", "Upcoming", "Lose", "Keep", "Body" } do
 			local piece = assert(phone.instance:FindFirstChild(name, true), `expected {name}`)
 			expect({ name = name, outside = Probe.outside(piece) }).toEqual({
 				name = name,
@@ -104,24 +112,40 @@ describe("RebirthPanel on a phone", function()
 end)
 
 describe("RebirthPanel requirements", function()
+	it("checks off what the player already has", function()
+		pushState({ speed = 2500, coins = 5000, rebirths = 0 })
+		local function isChecked(name: string): boolean
+			local bar = assert(screen.instance:FindFirstChild(name, true), `expected {name}`)
+			for _, icon in bar:GetChildren() do
+				local image = icon:FindFirstChild("Image")
+				if image and image:IsA("ImageLabel") and icon:IsA("Frame") and icon.Visible then
+					return image.Image == require(UI.Assets).Icons.Check
+				end
+			end
+			error(`expected an icon in {name}`)
+		end
+
+		expect({ isChecked("SpeedBar"), isChecked("CoinsBar") }).toEqual({ true, false })
+	end)
+end)
+
+describe("RebirthPanel bars", function()
 	it("shows both requirements with their progress", function()
 		pushState({ speed = 1500, coins = 5000, rebirths = 0 })
 
 		expect(Probe.shows(screen.instance, "Speed 1,500 / 2,000")).toBe(true)
 		expect(Probe.shows(screen.instance, "Coins 5,000 / 20K")).toBe(true)
-		expect(Probe.shows(screen.instance, "+ Treadmill Lv 1")).toBe(true)
 	end)
 
 	it("asks for the whole Speed of the last rebirth, not for one that looks enough", function()
 		pushState({ speed = 1240000, coins = 320000000, rebirths = 9 })
 
 		expect(Probe.shows(screen.instance, "Speed 1.24M / 1.25M")).toBe(true)
-		expect(Probe.shows(screen.instance, "Need 10K more Speed")).toBe(true)
+		expect(blocked()).toBe("Need 10K more Speed")
 	end)
 
 	it("says how many coins are missing", function()
 		pushState({ speed = 2500, coins = 12650, rebirths = 0 })
-		expect(Probe.shows(screen.instance, "Need 7,350 more coins")).toBe(true)
 
 		-- The button is not dead: it explains, and asks for no confirmation.
 		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
@@ -133,10 +157,10 @@ describe("RebirthPanel requirements", function()
 
 	it("says what else stands in the way: the Speed, both, a beast in arms", function()
 		pushState({ speed = 1500, coins = 30000, rebirths = 0 })
-		expect(Probe.shows(screen.instance, "Need 500 more Speed")).toBe(true)
+		expect(blocked()).toBe("Need 500 more Speed")
 
 		pushState({ coins = 5000 })
-		expect(Probe.shows(screen.instance, "Need 500 Speed and 15K coins")).toBe(true)
+		expect(blocked()).toBe("Need 500 Speed and 15K coins")
 
 		local beast = { id = "b1", species = "meadow_common", value = 90, at = 1000, rate = 0 }
 		pushState({ speed = 2000, coins = 20000, trip = { beast } })
@@ -145,7 +169,9 @@ describe("RebirthPanel requirements", function()
 		expect(Probe.shows(screen.instance, CONFIRM)).toBe(false)
 
 		pushState({ trip = {} })
-		expect(Probe.shows(screen.instance, "Ready to go!")).toBe(true)
+		expect(Probe.shows(screen.instance, "Drop off your beast first")).toBe(false)
+		pressRebirth()
+		expect(Probe.shows(screen.instance, CONFIRM)).toBe(true)
 	end)
 end)
 
@@ -157,15 +183,9 @@ describe("RebirthPanel lists", function()
 			{
 				"You lose",
 				"Speed",
-				"Coins, bought ones too",
-				"Coins on your pen",
-				"Upgrades (not Pen)",
-				"You keep",
-				"Beasts",
-				"Pen space",
-				"Carts",
-				"Biomes",
-				"Passes",
+				"All coins",
+				"Upgrades, not Pen",
+				"You keep beasts, pen, carts, biomes and passes",
 			}
 		do
 			expect({ text = text, shown = Probe.shows(screen.instance, text) }).toEqual({
@@ -315,7 +335,7 @@ describe("RebirthPanel rewards", function()
 		pushState({ rebirths = 1 })
 
 		expect(firstHasCart).toBe(false)
-		expect(Probe.shows(screen.instance, "+ Treadmill Lv 2")).toBe(true)
+		expect(Probe.shows(screen.instance, "Lv 2")).toBe(true)
 		expect(Probe.shows(screen.instance, "+ Cart")).toBe(true)
 		expect(Probe.shows(screen.instance, "Speed 100 / 9,000")).toBe(true)
 	end)

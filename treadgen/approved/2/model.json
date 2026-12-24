@@ -1,0 +1,116 @@
+{
+ "name": "Gator",
+ "triangles": 3414,
+ "accent": "#a0ff40",
+ "head": [
+  -0.075,
+  10.125,
+  -2.325
+ ],
+ "belt": {
+  "tile": 3.5999999999999996,
+  "size": [
+   4.8,
+   0.3,
+   9.9
+  ],
+  "center": [
+   0,
+   0.7499999999999999,
+   1.3499999999999999
+  ]
+ },
+ "meshes": [
+  {
+   "mesh": "Body",
+   "name": "Body",
+   "glow": false,
+   "triangles": 2250,
+   "size": [
+    9.0,
+    11.1,
+    13.8
+   ],
+   "offset": [
+    0.0,
+    5.55,
+    0.0
+   ]
+  },
+  {
+   "mesh": "Jaw",
+   "name": "Jaw",
+   "glow": false,
+   "triangles": 880,
+   "size": [
+    6.6,
+    5.7,
+    7.2
+   ],
+   "offset": [
+    0.0,
+    8.55,
+    -2.7
+   ],
+   "pivot": [
+    0.0,
+    7.2,
+    -5.7
+   ],
+   "motion": "rockX",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Tail",
+   "name": "Tail",
+   "glow": false,
+   "triangles": 212,
+   "size": [
+    2.1,
+    4.8,
+    1.2
+   ],
+   "offset": [
+    -3.45,
+    6.0,
+    -6.3
+   ],
+   "pivot": [
+    -3.75,
+    3.6,
+    -6.45
+   ],
+   "motion": "rockZ",
+   "amp": 7,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Lids",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 72,
+   "size": [
+    5.4,
+    1.8,
+    0.3
+   ],
+   "offset": [
+    0.0,
+    10.2,
+    -2.25
+   ],
+   "pivot": [
+    0.0,
+    7.2,
+    -5.7
+   ],
+   "motion": "rockX",
+   "amp": 4,
+   "speed": 0.5,
+   "phase": 0
+  }
+ ]
+}

@@ -1,0 +1,257 @@
+--!strict
+-- PenShelf: the shelf of beasts to sell of the windows of the pen and of the full pen: a card per beast
+-- (PenCard), and the sale of one of them at a time. The first press asks, while its button turns red and
+-- pulses, and a second one within ConfirmSeconds sells; then every card waits for the server. A refusal
+-- gives the buttons back and shakes the card. A beast that stays keeps its card, which goes with it to
+-- its new place.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local Theme = require(script.Parent.Parent.Theme)
+local ThemeWindows = require(script.Parent.Parent.ThemeWindows)
+local PanelCards = require(script.Parent.PanelCards)
+local PanelMoves = require(script.Parent.PanelMoves)
+local PanelWindow = require(script.Parent.PanelWindow)
+local PenCard = require(script.Parent.PenCard)
+
+type ClientContext = ClientContext.ClientContext
+type PenEntry = Economy.PenEntry
+
+local PANELS = Theme.Panels
+local AHEAD = ThemeWindows.Beast.Ahead
+-- How often the shelf looks again at what it draws.
+local LOOK_SECONDS = 1
+
+export type Props = {
+	-- The panel the shelf is in: closed, it forgets the sale that waits for its second press.
+	read panel: ClientContext.PanelName,
+	-- What each card is called, before its place in the pen.
+	read name: string,
+	-- What EconomyControls.isWaiting calls the sale, and what asks for it.
+	read waitKey: string,
+	read sell: (index: number, entry: PenEntry) -> (),
+	-- Seconds the pen may come after the answer of a sale: without it by then, there was no sale.
+	read graceSeconds: number,
+}
+
+-- A beast on the shelf, at its place in the pen; 0 is the one that arrives.
+type Offer = { entry: PenEntry, index: number, card: PenCard.Handle }
+
+-- The offers, the one that waits for its second press with until when it counts, and the one that is
+-- sold, with until when the pen may come once the request waits no more.
+type View = {
+	ctx: ClientContext,
+	props: Props,
+	clock: () -> number,
+	shelf: ScrollingFrame,
+	offers: { Offer },
+	asked: { offer: Offer, limit: number }?,
+	sold: { offer: Offer, limit: number? }?,
+}
+
+export type Handle = {
+	read shelf: ScrollingFrame,
+	-- Offers `arriving`, if there is one, and the beasts of `pen`.
+	read show: (arriving: PenEntry?, pen: { PenEntry }) -> (),
+}
+
+local PenShelf = {}
+
+-- Writes each button as its sale is: while one waits for the server the others wait too, because any
+-- sale moves the places of the pen.
+local function refresh(view: View)
+	local sold, asked = view.sold, view.asked
+	for _, offer in view.offers do
+		local state: PanelWindow.SaleState = "ready"
+		if sold then
+			state = if sold.offer == offer then "waiting" else "off"
+		elseif asked and asked.offer == offer then
+			state = "confirm"
+		end
+		offer.card.setSale(state)
+	end
+end
+
+local function press(view: View, offer: Offer)
+	if view.sold then
+		return
+	end
+	local asked, now = view.asked, view.clock()
+	local limit = if asked and asked.offer == offer then asked.limit else nil
+	local answer = PanelWindow.answer(now, limit)
+	if answer == "confirm" then
+		view.asked, view.sold = nil, { offer = offer, limit = nil }
+		view.props.sell(offer.index, offer.entry)
+	elseif answer == "ask" then
+		view.asked = { offer = offer, limit = now + PANELS.ConfirmSeconds }
+	end
+	refresh(view)
+end
+
+-- A new offer of `entry`.
+local function build(view: View, entry: PenEntry, isNew: boolean): Offer
+	local offer: Offer
+	local card = PenCard.new(view.shelf, {
+		entry = entry,
+		isNew = isNew,
+		beastView = view.ctx.BeastView,
+		onSell = function()
+			press(view, offer)
+		end,
+	})
+	offer = { entry = entry, index = -1, card = card }
+	return offer
+end
+
+-- Draws the beasts of the cards in sight, or about to come, and forgets the rest.
+local function look(view: View)
+	local shelf = view.shelf
+	local from = shelf.AbsolutePosition.X - AHEAD
+	local to = shelf.AbsolutePosition.X + shelf.AbsoluteSize.X + AHEAD
+	local isOpen = view.ctx.PanelControls.current() == view.props.panel
+	for _, offer in view.offers do
+		local left = offer.card.place.AbsolutePosition.X
+		local right = left + offer.card.place.AbsoluteSize.X
+		offer.card.setSeen(isOpen and right > from and left < to)
+	end
+end
+
+-- Offers `arriving` and the beasts of `pen`: the card of a beast that stays goes with it to its place, one
+-- of a beast that left goes, and only a new beast has one built.
+local function show(view: View, arriving: PenEntry?, pen: { PenEntry })
+	local first, left = nil :: Offer?, {}
+	for _, offer in view.offers do
+		if offer.index == 0 then
+			first = offer
+		else
+			table.insert(left, offer)
+		end
+	end
+	local offers: { Offer } = {}
+	local function place(offer: Offer, index: number)
+		offer.index = index
+		offer.card.place.Name = `{view.props.name}{index}`
+		offer.card.setOrder(index)
+		table.insert(offers, offer)
+	end
+	if arriving then
+		if first and PanelWindow.same(first.entry, arriving) then
+			place(first, 0)
+			first = nil
+		else
+			place(build(view, arriving, true), 0)
+		end
+	end
+	for index, entry in pen do
+		place(PanelWindow.takeAlike(left, entry) or build(view, entry, false), index)
+	end
+	if first then
+		first.card.destroy()
+	end
+	for _, offer in left do
+		offer.card.destroy()
+	end
+	view.offers, view.sold = offers, nil
+	-- A sale that waits for its second press stays with its beast, if it stays.
+	if view.asked and not table.find(offers, view.asked.offer) then
+		view.asked = nil
+	end
+	refresh(view)
+	look(view)
+end
+
+-- Gives the buttons back, to try again.
+local function settle(view: View)
+	view.asked, view.sold = nil, nil
+	refresh(view)
+end
+
+-- Lets the confirmation run out, and the sale when the server never answered or the pen stayed as it was.
+local function expire(view: View)
+	local now, asked, sold = view.clock(), view.asked, view.sold
+	if asked and now >= asked.limit then
+		settle(view)
+	elseif sold and not view.ctx.EconomyControls.isWaiting(view.props.waitKey) then
+		sold.limit = sold.limit or now + view.props.graceSeconds
+		if now >= (sold.limit :: number) then
+			settle(view)
+		end
+	end
+end
+
+local function follow(view: View, trove: Packages.Trove)
+	local ctx = view.ctx
+	local economy, frame = ctx.EconomyControls, ctx.deps.frame
+	if frame then
+		local sinceLook = 0
+		trove:Connect(frame, function(step: number)
+			debug.profilebegin("PenShelf")
+			expire(view)
+			-- The meshes of a creature may come after its card.
+			sinceLook += step
+			if sinceLook >= LOOK_SECONDS then
+				sinceLook = 0
+				look(view)
+			end
+			for _, offer in view.offers do
+				offer.card.sway(step)
+			end
+			debug.profileend()
+		end)
+	end
+	trove:Connect(economy.Refused, function()
+		local sold = view.sold
+		if sold and not economy.isWaiting(view.props.waitKey) then
+			settle(view)
+			sold.offer.card.shake()
+		end
+	end)
+	trove:Connect(ctx.PanelControls.Changed, function(current: ClientContext.PanelName?)
+		-- A confirmation does not wait behind a closed window.
+		if current ~= view.props.panel and view.asked then
+			settle(view)
+		end
+		look(view)
+	end)
+	for _, property in { "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteSize" } do
+		trove:Connect(view.shelf:GetPropertyChangedSignal(property), function()
+			look(view)
+		end)
+	end
+end
+
+-- Builds an empty shelf in `parent`, owned by `trove`.
+function PenShelf.new(
+	parent: Instance,
+	ctx: ClientContext,
+	props: Props,
+	trove: Packages.Trove
+): Handle
+	local shelf = PanelCards.shelf(parent, "Beasts")
+	local view: View = {
+		ctx = ctx,
+		props = props,
+		clock = ctx.deps.clock or os.clock,
+		shelf = shelf,
+		offers = {},
+		asked = nil,
+		sold = nil,
+	}
+	trove:Add(function()
+		for _, offer in view.offers do
+			offer.card.destroy()
+		end
+	end)
+	follow(view, trove)
+	PanelMoves.enterShelf(shelf, ctx, props.panel, trove)
+	return table.freeze({
+		shelf = shelf,
+		show = function(arriving: PenEntry?, pen: { PenEntry })
+			show(view, arriving, pen)
+		end,
+	})
+end
+
+return PenShelf

@@ -18,6 +18,7 @@ local Context = require(ReplicatedStorage.Shared.Types.Context)
 local MapPiece = require(ReplicatedStorage.Shared.Types.MapPiece)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local TreadmillModel = require(ReplicatedStorage.Shared.Types.TreadmillModel)
+local HarnessChat = require(ReplicatedStorage.Tests.client.HarnessChat)
 local HarnessInput = require(ReplicatedStorage.Tests.client.HarnessInput)
 local HarnessTroves = require(ReplicatedStorage.Tests.client.HarnessTroves)
 local FakeClock = require(ReplicatedStorage.Tests.fakes.FakeClock)
@@ -44,6 +45,8 @@ export type Harness = {
 	-- looked one up.
 	roots: { [number]: BasePart },
 	lookups: number,
+	-- What stands for the Player of each player, by UserId.
+	players: { [number]: Instance },
 	serverRoot: Folder,
 	viewRoot: Folder,
 	inputOwner: Folder,
@@ -128,6 +131,7 @@ function ClientHarness.new(): Harness
 		answers = {},
 		roots = {},
 		lookups = 0,
+		players = {},
 		serverRoot = folder("HarnessServer"),
 		viewRoot = folder("HarnessView"),
 		inputOwner = inputOwner,
@@ -186,23 +190,6 @@ local function pricesOf(harness: Harness): (id: number, isPass: boolean) -> numb
 	end
 end
 
-local function chatOf(harness: Harness): ClientContext.ChatWindow
-	return {
-		isOpen = function(): boolean
-			return harness.chatOpen
-		end,
-		setOpen = function(open: boolean): boolean
-			if harness.chatReady then
-				harness.chatOpen = open
-			end
-			return harness.chatReady
-		end,
-		place = function(atBottom: boolean, screen: Vector2, room: Vector2)
-			harness.chatPlace = { atBottom = atBottom, screen = screen, room = room }
-		end,
-	}
-end
-
 -- The fake clock, read when asked.
 local function clockOf(harness: Harness): () -> number
 	return function(): number
@@ -225,6 +212,13 @@ local function rootsOf(harness: Harness): (userId: number) -> BasePart?
 	end
 end
 
+-- Every player there is now.
+local function playersOf(harness: Harness): () -> { [number]: Instance }
+	return function(): { [number]: Instance }
+		return harness.players
+	end
+end
+
 function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 	local device, now = HarnessInput.deviceOf(harness), clockOf(harness)
 	return {
@@ -238,7 +232,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		selected = device.selected,
 		onInputUsed = device.onInputUsed,
 		onWindowBlur = device.onWindowBlur,
-		chat = chatOf(harness),
+		chat = HarnessChat.of(harness),
 		net = transportOf(harness),
 		inputOwner = harness.inputOwner,
 		interfaceOwner = harness.interfaceOwner,
@@ -253,6 +247,7 @@ function ClientHarness.deps(harness: Harness): ClientContext.ClientDeps
 		end,
 		toScreen = device.toScreen,
 		rootOf = rootsOf(harness),
+		players = playersOf(harness),
 		-- The client's clock and the one it shares with the server are the same fake clock.
 		clock = now,
 		serverTime = now,
@@ -295,6 +290,7 @@ function ClientHarness.boot(harness: Harness): ClientContext.ClientContext
 		require(Client.Controllers.PanelControls),
 		require(Client.Controllers.PenView),
 		require(Client.Controllers.TreadmillView),
+		require(Client.Controllers.Poses),
 		require(Client.Controllers.CartView),
 		require(Client.Controllers.WildBeastView),
 		require(Client.Controllers.GateView),
