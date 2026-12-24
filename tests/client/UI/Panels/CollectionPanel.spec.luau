@@ -279,6 +279,34 @@ describe("CollectionPanel and a creature that comes late", function()
 end)
 
 describe("CollectionPanel on a phone", function()
+	it("shows two whole rows of cards", function()
+		jest.resetModules()
+		local device = Device.mount(ClientHarness.new(), Device.Screens.Phone)
+		local listener = assert(device.harness.stateListener, "expected ClientState")
+		listener({ values = { collection = { obtained = {}, claimed = {} } }, cleared = {} })
+		device.ctx.PanelControls.open("Index")
+		local rows: { [number]: number } = {}
+		Stage.waitFor(function()
+			rows = {}
+			for _, piece in Device.pieces(device) do
+				if piece.isButton and string.find(piece.name, "Card$") and not piece.spills then
+					local top = math.round(piece.rect.Min.Y)
+					rows[top] = (rows[top] or 0) + 1
+				end
+			end
+			return next(rows) ~= nil
+		end)
+		device.destroy()
+
+		local counts = {}
+		for _, count in rows do
+			table.insert(counts, count)
+		end
+		expect(counts).toEqual({ 2, 2 })
+	end)
+end)
+
+describe("CollectionPanel and its reward on a phone", function()
 	it("shows the reward button without scrolling on the phone", function()
 		jest.resetModules()
 		local device = Device.mount(ClientHarness.new(), Device.Screens.Phone)

@@ -1,8 +1,9 @@
 --!strict
--- Tests for Toast: short messages that show on a stack built once and reuse its rows.
+-- Tests for Toast: short messages that show one at a time and wait for their turn.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Trove = require(ReplicatedStorage.Packages.Trove)
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
 local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
 
@@ -65,20 +66,44 @@ describe("Toast", function()
 
 		expect(visibleTexts(toasts.instance)).toEqual({ "Beast delivered" })
 	end)
+end)
 
-	it("reuses its rows: the oldest message gives way and no instance is created", function()
-		local toasts = Toast.new(root, {})
+describe("Toast and those that wait", function()
+	it("shows one at a time: the next one waits, and the one on screen leaves sooner", function()
+		local toasts = Toast.new(root, { seconds = 60 })
 		local before = #toasts.instance:GetDescendants()
+		Toast.show("First", "info")
+		Toast.show("Second", "good")
+		expect(visibleTexts(toasts.instance)).toEqual({ "First" })
 
-		for index = 1, Theme.Sizes.Toast.Rows + 1 do
+		local isNext = Stage.waitFor(function()
+			return visibleTexts(toasts.instance)[1] == "Second"
+		end, Theme.Motion.Toast.Hurried + 1)
+		expect(isNext).toBe(true)
+		expect(#visibleTexts(toasts.instance)).toBe(1)
+		expect(#toasts.instance:GetDescendants()).toBe(before)
+	end)
+
+	it("forgets the oldest of too many that wait", function()
+		local toasts = Toast.new(root, { seconds = 0.05 })
+		local most = Theme.Sizes.Toast.Waiting
+		for index = 1, most + 2 do
 			Toast.show(`Message {index}`, "info")
 		end
 
-		local texts = visibleTexts(toasts.instance)
-		expect(#texts).toBe(Theme.Sizes.Toast.Rows)
-		expect(table.find(texts, "Message 1")).toBeNil()
-		expect(table.find(texts, `Message {Theme.Sizes.Toast.Rows + 1}`)).never.toBeNil()
-		expect(#toasts.instance:GetDescendants()).toBe(before)
+		local seen: { [string]: boolean } = {}
+		local isOver = Stage.waitFor(function()
+			local text = visibleTexts(toasts.instance)[1]
+			if text then
+				seen[text] = true
+			end
+			return text == nil
+		end, 5)
+		expect(isOver).toBe(true)
+		-- The first one was on screen; the second was the oldest that waited.
+		expect(seen["Message 1"]).toBe(true)
+		expect(seen["Message 2"]).toBeNil()
+		expect(seen[`Message {most + 2}`]).toBe(true)
 	end)
 
 	it("hides a message once its time is over", function()
@@ -95,13 +120,23 @@ end)
 
 describe("Toast of what is already said", function()
 	it("shows two equal toasts once", function()
-		local toasts = Toast.new(root, {})
+		local toasts = Toast.new(root, { seconds = 0.1 })
 
 		Toast.show("Not enough coins!", "bad")
 		Toast.show("Got it!", "good")
 		Toast.show("Not enough coins!", "bad")
+		Toast.show("Got it!", "good")
+		expect(visibleTexts(toasts.instance)).toEqual({ "Not enough coins!" })
 
-		expect(visibleTexts(toasts.instance)).toEqual({ "Got it!", "Not enough coins!" })
+		local texts: { string } = {}
+		Stage.waitFor(function()
+			local text = visibleTexts(toasts.instance)[1]
+			if text and texts[#texts] ~= text then
+				table.insert(texts, text)
+			end
+			return text == nil
+		end, 5)
+		expect(texts).toEqual({ "Not enough coins!", "Got it!" })
 	end)
 
 	it("gives the one that is said again its whole time", function()
@@ -116,43 +151,22 @@ describe("Toast of what is already said", function()
 	end)
 end)
 
-describe("Toast on a row that is leaving", function()
+describe("Toast while another leaves", function()
 	it("comes in whole and leaves in its turn", function()
 		-- Longer than it takes to come in.
 		local seconds = Theme.Motion.ToastIn.Time * 2
 		local toasts = Toast.new(root, { seconds = seconds })
-		-- One at a time, as on a phone with cargo: the second one takes the row of the first.
-		toasts.setPlace(300, 16, 1)
 		Toast.show("First", "bad")
 		task.wait(seconds + Theme.Motion.ToastOut.Time / 2)
 
 		Toast.show("Second", "good")
+		Stage.waitFor(function()
+			return visibleTexts(toasts.instance)[1] == "Second"
+		end)
 		local scale = scaleOf(toasts.instance, "Second")
 		expect(Stage.settle(function()
 			return scale.Scale
 		end, 1)).toBeCloseTo(1, 3)
-		expect(visibleTexts(toasts.instance)).toEqual({ "Second" })
-
-		local isGone = Stage.waitFor(function()
-			return #visibleTexts(toasts.instance) == 0
-		end)
-		expect(isGone).toBe(true)
-	end)
-end)
-
-describe("Toast on a row that was busy before", function()
-	it("leaves in its turn after one that was taken away in the frame it began to leave", function()
-		local toasts = Toast.new(root, { seconds = 0.1 })
-		for index = 1, 3 do
-			toasts.setPlace(300, 16, 3)
-			Toast.show(`Old {index}`, "info")
-			Toast.show(`Last {index}`, "info")
-			-- Cargo leaves room for one just as both begin to leave.
-			task.delay(0.1, toasts.setPlace, 300, 16, 1, 0)
-			task.wait(0.2)
-			Toast.show(`New {index}`, "good")
-			task.wait(0.15)
-		end
 
 		local isGone = Stage.waitFor(function()
 			return #visibleTexts(toasts.instance) == 0
@@ -162,7 +176,6 @@ describe("Toast on a row that was busy before", function()
 
 	it("does the same time after time", function()
 		local toasts = Toast.new(root, { seconds = 0.1 })
-		toasts.setPlace(300, 16, 1)
 		for index = 1, 4 do
 			Toast.show(`Message {index}`, "info")
 			task.wait(0.1 + Theme.Motion.ToastOut.Time / 2)
@@ -170,8 +183,31 @@ describe("Toast on a row that was busy before", function()
 
 		local isGone = Stage.waitFor(function()
 			return #visibleTexts(toasts.instance) == 0
-		end)
+		end, 3)
 		expect(isGone).toBe(true)
+	end)
+end)
+
+describe("Toast and what shares its place", function()
+	it("tells when the place is taken and when it is free", function()
+		local trove = Trove.new()
+		local told: { boolean } = {}
+		Toast.follow(trove, function()
+			table.insert(told, Toast.isShowing())
+		end)
+		local toasts = Toast.new(root, { seconds = 0.05 })
+		Toast.show("One", "info")
+		Toast.show("Two", "info")
+		Stage.waitFor(function()
+			return #visibleTexts(toasts.instance) == 0
+		end)
+		expect(told).toEqual({ true, false })
+
+		trove:Destroy()
+		Toast.show("Three", "info")
+		toasts.destroy()
+		expect(#told).toBe(2)
+		expect(Toast.isShowing()).toBe(false)
 	end)
 end)
 

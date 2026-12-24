@@ -36,9 +36,9 @@ function Stage.settle(read: () -> number, target: number): number
 	return read()
 end
 
--- Waits until `isDone` returns true or the timeout passes, and returns what it last returned.
-function Stage.waitFor(isDone: () -> boolean): boolean
-	local deadline = os.clock() + SETTLE_TIMEOUT
+-- Waits until `isDone` returns true or `seconds` pass, those of the timeout when absent, and returns what it last returned.
+function Stage.waitFor(isDone: () -> boolean, seconds: number?): boolean
+	local deadline = os.clock() + (seconds or SETTLE_TIMEOUT)
 	while not isDone() and os.clock() < deadline do
 		task.wait()
 	end

@@ -341,7 +341,7 @@ export type ScreenHandle = {
 }
 
 -- The HUD stays on screen while the player plays; a panel opens over it.
-export type ScreenLayer = "hud" | "panel"
+export type ScreenLayer = "edge" | "hud" | "panel"
 
 export type Screen = {
 	read name: string,

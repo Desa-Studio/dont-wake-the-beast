@@ -25,6 +25,7 @@ local CARD = Theme.Collection.Card
 local MISSING = Theme.Collection.Missing
 local WAITING = Theme.Collection.Waiting
 local PLATE = CARD.Name + CARD.Gems
+local BESIDE = CARD.Beside
 -- The rarities with rays behind the beast.
 local SHINING: { [Beast.Rarity]: boolean } = { Epic = true, Legendary = true }
 table.freeze(SHINING)
@@ -87,6 +88,9 @@ local function buildFound(body: Frame, rarity: Beast.Rarity, trove: Packages.Tro
 	return ground
 end
 
+-- How long the longest side of a card is, on a phone or not.
+local LONGEST = math.max(Theme.Collection.Wide.Card.Y, Theme.Collection.Compact.Card.X)
+
 -- Dashes along one edge of `parent`, at `place` and in `size`: in a row, or one over the other.
 local function buildDashes(parent: Frame, place: UDim2, size: UDim2, isRow: boolean)
 	local edge = Layers.frame("Dashes", parent)
@@ -104,8 +108,7 @@ local function buildDashes(parent: Frame, place: UDim2, size: UDim2, isRow: bool
 	layout.Parent = edge
 	local long, thick = MISSING.Dash.X, MISSING.Dash.Y
 	-- As many as the largest card has room for: a smaller one cuts the ones at the ends.
-	local longest = Theme.Collection.Wide.Card.Y
-	for _ = 1, longest // (long + MISSING.DashGap) do
+	for _ = 1, LONGEST // (long + MISSING.DashGap) do
 		local dash = Layers.frame("Dash", edge)
 		dash.BackgroundTransparency = MISSING.DashFade
 		dash.BackgroundColor3 = COLORS.White
@@ -130,9 +133,8 @@ end
 -- The dark plate at the bottom of the card, where the words and the gems are read.
 local function buildPlate(body: Frame): Frame
 	local plate = Layers.frame("Plate", body)
-	plate.AnchorPoint = Vector2.new(0.5, 1)
-	plate.Position = UDim2.new(0.5, 0, 1, -CARD.Inset)
-	plate.Size = UDim2.new(1, -2 * CARD.Inset, 0, PLATE)
+	plate.AnchorPoint = Vector2.new(1, 1)
+	plate.Position = UDim2.new(1, -CARD.Inset, 1, -CARD.Inset)
 	plate.BackgroundTransparency = CARD.PlateFade
 	plate.BackgroundColor3 = COLORS.Slot
 	plate.ZIndex = Layers.Z.Line
@@ -192,8 +194,6 @@ local function buildRate(body: Frame, species: Beast.Species, trove: Packages.Tr
 	local text = PanelWindow.rateOf({ species = species.id })
 	local taken = CARD.RateIcon + CARD.RateGap + CARD.RateEnd
 	local pill = Layers.frame("Rate", body)
-	pill.Position = UDim2.fromOffset(CARD.Inset, CARD.Inset)
-	pill.Size = UDim2.new(1, -2 * CARD.Inset, 0, CARD.Rate)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(taken + #text * CARD.RateLetter, CARD.Rate)
 	limit.Parent = pill
@@ -216,7 +216,6 @@ end
 local function buildStage(body: Frame): (Frame, Frame)
 	local stage = Layers.frame("Stage", body)
 	stage.Position = UDim2.fromOffset(CARD.Inset, CARD.Inset)
-	stage.Size = UDim2.new(1, -2 * CARD.Inset, 1, -(PLATE + 2 * CARD.Inset))
 	stage.ZIndex = Layers.Z.Shadow
 	local unknown = Layers.text(stage, {
 		name = "Unknown",
@@ -233,6 +232,35 @@ local function buildStage(body: Frame): (Frame, Frame)
 	return stage, unknown.box
 end
 
+-- The pieces of a card whose place depends on its shape.
+type Pieces = {
+	read stage: Frame,
+	read rate: Frame,
+	read plate: Frame,
+	read name: Frame,
+	read rarity: Frame,
+}
+
+-- Puts `pieces` in a card of `size`: the beast between the coins and the words or, in a card that lies
+-- down, at the left of both.
+local function arrange(pieces: Pieces, size: Vector2)
+	local inner = size - 2 * CARD.Inset * Vector2.one
+	local isLying = size.X > size.Y * BESIDE.Ratio
+	local words = if isLying then inner.X - math.min(inner.Y, inner.X - BESIDE.Words) else inner.X
+	local tall = if isLying then BESIDE.Name else CARD.Name
+	-- Of the card less its edges, so that they follow it: what the beast leaves, or all of it.
+	local left = inner.X - words
+	pieces.plate.Size = UDim2.new(1, -2 * CARD.Inset - left, 0, tall + CARD.Gems)
+	pieces.rate.Position = UDim2.fromOffset(CARD.Inset + left, CARD.Inset)
+	pieces.rate.Size = UDim2.new(1, -2 * CARD.Inset - left, 0, CARD.Rate)
+	pieces.stage.Size = if isLying
+		then UDim2.new(0, left, 1, -2 * CARD.Inset)
+		else UDim2.new(1, -2 * CARD.Inset, 1, -PLATE - 2 * CARD.Inset)
+	local spill = if size.X < CARD.Narrow then CARD.NameSpill else 0
+	pieces.name.Size = UDim2.new(1, 2 * spill, 0, tall)
+	pieces.rarity.Size = pieces.name.Size
+end
+
 -- Builds the card in `row`, as one of a species the player never had, owned by `trove`.
 function CollectionCard.new(row: Instance, props: Props, trove: Packages.Trove): Handle
 	local species = props.species
@@ -245,6 +273,8 @@ function CollectionCard.new(row: Instance, props: Props, trove: Packages.Trove):
 	local drawing = CollectionDrawing.new(stage, species.id, props.beastView, trove)
 	local rate, plate = buildRate(body, species, trove), buildPlate(body)
 	local name, rarity = buildWords(plate, species, trove)
+	local pieces: Pieces =
+		{ stage = stage, rate = rate, plate = plate, name = name, rarity = rarity }
 	local gems = buildGems(plate, props.mutations, trove)
 	local isFound = false
 	local motion = Motion.bindButton({ instance = button, scale = pressable.scale, trove = trove })
@@ -270,9 +300,7 @@ function CollectionCard.new(row: Instance, props: Props, trove: Packages.Trove):
 	end
 	local function setSize(size: Vector2)
 		button.Size = UDim2.fromOffset(size.X, size.Y)
-		local spill = if size.X < CARD.Narrow then CARD.NameSpill else 0
-		name.Size = UDim2.new(1, 2 * spill, 0, CARD.Name)
-		rarity.Size = name.Size
+		arrange(pieces, size)
 	end
 	setSize(props.size)
 	update(nil)

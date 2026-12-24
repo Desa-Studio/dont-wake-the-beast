@@ -5,15 +5,15 @@
 
 local frozen = table.freeze
 
--- What the tutorial says for each goal of Types/Tutorial. The `%s` is how the player asks for the
+-- What the tutorial says for each goal of Types/Tutorial, in six words at most. The `%s` is how the player asks for the
 -- action: its key or, on touch, the name of its button.
 local TUTORIAL: { [string]: string } = {
-	capture = "Hold %s next to the sleeping beast!",
-	deliver = "Carry it home before it wakes up!",
-	collect = "Step on the plate to grab your coins!",
-	train = "Hop on your treadmill to get faster!",
-	rare = "You're faster now! Go get a Snorehorn!",
-	bring = "Bar low? Stop and press %s!",
+	capture = "Hold %s by the beast!",
+	deliver = "Carry it home before it wakes!",
+	collect = "Step on the gold plate!",
+	train = "Hop on your treadmill!",
+	rare = "Now catch a Snorehorn!",
+	bring = "Bar low? Stop, press %s!",
 	upgrade = "Step on the Upgrades circle!",
 }
 frozen(TUTORIAL)
@@ -66,13 +66,14 @@ return frozen({
 	WelcomeBack = "Welcome back! Your pen made %s coins!",
 	Tutorial = TUTORIAL,
 	-- Instead of those: on the treadmill, before and after the Speed the step asks for; and with no Calm left.
-	Training = "Keep running! %s Speed to go!",
-	Trained = "Fast enough! Press Stop to hop off!",
-	Refill = "Out of Calm! Go home to refill it.",
+	Training = "%s Speed to go!",
+	Trained = "Fast enough! Press Stop!",
+	Refill = "Out of Calm! Go home!",
 	Goodbye = "You're ready! Fill that pen!",
+	-- What helps a beast about to wake up: a Calm or, without any left, running home.
+	Danger = frozen({ Calm = "Stop! Use Calm!", Run = "Run home!" }),
 	-- The mark over a sleeping beast.
 	Marks = MARKS,
-	-- The labels over the player's own plot.
 	-- The signs of the stands of the plot: a level, the room of the pen or a biome, now and next.
 	Stands = frozen({
 		Treadmill = "Treadmill",
@@ -83,5 +84,6 @@ return frozen({
 		AllOpen = "All open!",
 		Max = "MAX",
 	}),
+	-- The labels over the player's own plot.
 	Plot = frozen({ Delivery = "Drop here!", Plate = "Your coins", Pen = "Your pen" }),
 })

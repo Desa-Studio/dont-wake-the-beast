@@ -72,28 +72,28 @@ describe("TutorialHint on the treadmill", function()
 	it("counts the Speed that is left as it grows", function()
 		local most = TutorialRules.trainSpeed()
 		train("train", most - 100)
-		expect(Probe.shows(screen.instance, "Keep running! 100 Speed to go!")).toBe(true)
+		expect(Probe.shows(screen.instance, "100 Speed to go!")).toBe(true)
 
 		ClientHarness.advance(harness, 4)
-		expect(Probe.shows(screen.instance, "Keep running! 80 Speed to go!")).toBe(true)
+		expect(Probe.shows(screen.instance, "80 Speed to go!")).toBe(true)
 	end)
 
 	it("says to stop once the step is done, and the next goal once off it", function()
 		train("rare", 160)
-		expect(Probe.shows(screen.instance, "Fast enough! Press Stop to hop off!")).toBe(true)
+		expect(Probe.shows(screen.instance, "Fast enough! Press Stop!")).toBe(true)
 
 		local listener = assert(harness.stateListener, "expected ClientState to be listening")
 		listener({ values = {}, cleared = { "training" } })
 
-		expect(Probe.shows(screen.instance, "You're faster now! Go get a Snorehorn!")).toBe(true)
+		expect(Probe.shows(screen.instance, "Now catch a Snorehorn!")).toBe(true)
 	end)
 
 	it("tells a new player who hops on it what to do, not that they are fast", function()
 		train("capture", 0)
-		expect(Probe.shows(screen.instance, "Hold Capture next to the sleeping beast!")).toBe(true)
+		expect(Probe.shows(screen.instance, "Hold Capture by the beast!")).toBe(true)
 
 		train("collect", 20)
-		expect(Probe.shows(screen.instance, "Step on the plate to grab your coins!")).toBe(true)
+		expect(Probe.shows(screen.instance, "Step on the gold plate!")).toBe(true)
 	end)
 end)
 
