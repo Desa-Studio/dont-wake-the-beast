@@ -84,7 +84,7 @@ HAUL = {
 CHEER = {
     "Head": (12, 0, 0), "Chest": (6, 0, 0),
     "LegL": (30, 0, -8), "KneeL": (-60, 0, 0), "FootL": (-20, 0, 0), "LegR": (-14, 0, 8), "KneeR": (-40, 0, 0), "FootR": (-30, 0, 0),
-    "ArmL": (0, 0, -158), "ElbowL": (14, 0, 0), "ArmR": (0, 0, 158), "ElbowR": (14, 0, 0),
+    "ArmL": (0, 0, -138), "ElbowL": (14, 0, 0), "ArmR": (0, 0, 138), "ElbowR": (14, 0, 0),
 }  # fmt: skip
 
 
@@ -113,9 +113,9 @@ def heist(samples: int, size) -> tuple[Image.Image, dict]:
     scene.bubble(scene.snout("meadow_epic", beast) + (0.2, 0.7, 0.5), 0.8)
     sun(scene, module.LIGHT, 0.9)
     eye = (spot[0] - 3.4, 3.4, spot[1] + 25)
-    scene.lamp("AREA", (spot[0] - 14, 7, spot[1] + 18), 700, "#fff0d8", to=(spot[0] - 6, 3, spot[1] + 6), size=4)
+    scene.lamp("AREA", (spot[0] - 11, 7, spot[1] + 19), 1500, "#fff4e6", to=(spot[0] - 7.6, 3, spot[1] + 6.8), size=4)
     picture, glow = scene.paint(
-        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.4, 5.4, spot[1]), "lens": 36}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-a", size, {"eye": eye, "to": (spot[0] - 1.4, 5.2, spot[1]), "lens": 34}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
     return grade(halo(picture, glow), dim=0.2), label("SHHH...", (0.25, 0.17), 0.17, tilt=5)
 
@@ -160,15 +160,14 @@ def escape(samples: int, size) -> tuple[Image.Image, dict]:
     sun(scene, module.LIGHT, 0.95)
     scene.lamp("AREA", (-4, 8, z + 24), 700, "#fff0d8", to=(2, 3, z + 8), size=4)
     picture, glow = scene.paint(
-        "thumb-b", size, {"eye": (-1.5, 3.4, z + 22), "to": (3.7, 5.1, z), "lens": 34, "roll": -4}, DAY, samples, air=0.85, haze=module.HAZE,
+        "thumb-b", size, {"eye": (-1.5, 3.4, z + 22), "to": (3.6, 4.7, z), "lens": 31, "roll": -4}, DAY, samples, air=0.85, haze=module.HAZE,
     )  # fmt: skip
     return grade(halo(picture, glow), dim=0.2), label("IT WOKE UP!", (0.36, 0.15), 0.14, tilt=4, fill=("#ffe0d0", "#ff4a3a"))
 
 
-GAPE = {
-    "Hips": (6, 0, 0), "Chest": (10, 0, 0), "Head": (26, 0, 0),
-    "LegL": (14, 0, -6), "KneeL": (-12, 0, 0), "LegR": (-18, 0, 6), "KneeR": (-14, 0, 0), "FootR": (-20, 0, 0),
-    "ArmL": (30, 0, -44), "ElbowL": (66, 0, 0), "ArmR": (30, 0, 44), "ElbowR": (66, 0, 0),
+LOOK_AT_IT = {
+    "Hips": (4, 0, 0), "Head": (14, 0, 0), "LegL": (12, 0, -5), "KneeL": (-10, 0, 0), "LegR": (-14, 0, 5), "KneeR": (-10, 0, 0),
+    "ArmL": (96, 0, 0), "ElbowL": (6, 0, 0), "ArmR": (-14, 0, 8), "ElbowR": (16, 0, 0),
 }  # fmt: skip
 
 
@@ -178,8 +177,8 @@ def legendary(samples: int, size) -> tuple[Image.Image, dict]:
     scene, (x, z) = Scene(), (-6, -318)
     scene.pieces(made, without(places, x, z, 20), strength=2.0)
     scene.beast("meadow_legendary", at(x=x, z=z, yaw=180 - 20), clip=("Idle", 0.5), strength=0.9)
-    scene.player(at(x=x - 8.2, z=z + 8.5, yaw=-78), GAPE)
-    scene.player(at(x=x + 8.4, z=z + 9.0, yaw=74), {**GAPE, "ArmR": (0, 0, 150), "ElbowR": (10, 0, 0)})
+    scene.player(at(x=x - 8.0, z=z + 5.0, yaw=-122), LOOK_AT_IT)
+    scene.player(at(x=x + 8.2, z=z + 5.0, yaw=124), {**CHEER, "Head": (14, 0, 0)}, floats=False)
     dusk = {**module.LIGHT, "color": (1, 0.72, 0.46), "power": 2.4}
     sun(scene, dusk, 1.0)
     scene.lamp("POINT", (x + 1, 14, z + 7), 2600, "#ffc23a", size=2.5)
@@ -208,7 +207,7 @@ def pen(samples: int, size) -> tuple[Image.Image, dict]:
     ]  # fmt: skip
     for name, mutation, clip, seconds, a, z, yaw in herd:
         scene.beast(name, at(x=x + a, y=0.1, z=z, yaw=yaw + 180, scale=1.15), mutation, (clip, seconds), strength=1.2)
-    scene.player(at(x=x - 5.4, y=0.9, z=1.8, yaw=-10), CHEER, floats=True)
+    scene.player(at(x=x - 6.0, y=1.0, z=4.4, yaw=-10), CHEER, floats=True)
     sun(scene, NOON, 0.95)
     scene.lamp("AREA", (x - 2, 9, -12), 1100, "#fff0d8", to=(x - 1, 3, 6), size=6)
     picture, glow = scene.paint(
@@ -219,14 +218,22 @@ def pen(samples: int, size) -> tuple[Image.Image, dict]:
 
 # Of each biome: the camera of its sheet, how far across that picture its giant is, and how much nearer to look.
 BIOMES = {
-    "meadow": ("meadow-craneo", 0.46, 1.0), "swamp": ("swamp-serpiente", 0.56, 0.72), "canyon": ("09-canyon", 0.18, 0.86),
+    "meadow": ("meadow-craneo", 0.46, 1.0), "swamp": ("07-swamp", 0.526, 1.7), "canyon": ("09-canyon", 0.18, 0.86),
     "frost": ("13-frost", 0.17, 1.25), "volcano": ("16-volcano", 0.5, 1.0),
 }  # fmt: skip
 SHARE = 0.32  # of the width of the whole, what each one paints: its strip and what its lean takes
 
 
 def strip(name: str, samples: int, size) -> Image.Image:
-    """One biome, with its giant in the middle."""
+    """One biome, with its giant in the middle. Kept: it only changes with its line of BIOMES."""
+    kept = WORK / "strips" / f"{name}-{'-'.join(map(str, BIOMES[name]))}-{samples}-{size[1]}.png"
+    if not kept.exists():
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        painted(name, samples, size).save(kept)
+    return Image.open(kept)
+
+
+def painted(name: str, samples: int, size) -> Image.Image:
     made, places, shots, module = biome(name)
     scene = Scene()
     scene.pieces(made, [p for p in places if p["mesh"] != "Lantern"], strength=2.0)
