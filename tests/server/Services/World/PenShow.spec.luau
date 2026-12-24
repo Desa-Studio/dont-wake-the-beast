@@ -225,3 +225,17 @@ describe("World/PenShow sign and owner", function()
 		expect(signText(1, "Rate")).toBe("0.0/s")
 	end)
 end)
+
+describe("World/PenShow rebirths", function()
+	it("tells every client the owner's rebirths, and none on a free plot", function()
+		h.store:seed(PenSteps.keyOf(OWNER), PenSteps.profile({ rebirths = 3 }))
+		local player = ServerHarness.enter(h, OWNER, AWAY)
+
+		expect(plotModel(1):GetAttribute("Rebirths")).toBe(3)
+		expect(plotModel(2):GetAttribute("Rebirths")).toBeNil()
+
+		h.players:leave(player)
+
+		expect(plotModel(1):GetAttribute("Rebirths")).toBeNil()
+	end)
+end)

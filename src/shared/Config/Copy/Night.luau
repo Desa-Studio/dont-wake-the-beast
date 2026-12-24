@@ -12,4 +12,11 @@ return table.freeze({
 	Golden = "GOLDEN MOON! More mutated beasts!",
 	Long = "LONG NAP! %ds of deep sleep!",
 	Dawned = "Good morning! New beasts are out!",
+	-- A beast of the next biome that sleeps in the farthest one the player has open: its own biome first.
+	Stray = "A %s beast wandered into %s!",
+	-- The story of a Legendary: a `%s` is a player, the beast or the biome where it got away.
+	Caught = "%s caught the %s!",
+	Escaped = "It got away in %s! Catch it!",
+	EscapedHome = "It got away by the plaza! Catch it!",
+	Home = "%s got it home!",
 })

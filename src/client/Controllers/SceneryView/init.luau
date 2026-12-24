@@ -12,6 +12,7 @@ local AmbienceRules = require(ReplicatedStorage.Shared.Rules.AmbienceRules)
 local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Creature = require(ReplicatedStorage.Shared.Types.Creature)
+local Airs = require(script.Airs)
 local Auroras = require(script.Auroras)
 local Butterflies = require(script.Butterflies)
 
@@ -25,23 +26,6 @@ type Giant = { read name: string, read origin: CFrame, read parts: { Still } }
 local TAG = "MapGiant"
 local FOLDER_NAME = "SceneryViews"
 local STEP_SECONDS = 1 / 20
-local TEXTURE = "rbxasset://textures/particles/sparkles_main.dds"
-local MIST_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
--- The box round the player where things float, and how high over them its middle is.
-local AIR_BOX, AIR_UP = Vector3.new(150, 40, 150), 14
--- The slab where the mist lies.
-local MIST_BOX = Vector3.new(170, 1, 170)
-local MIST_THROUGH = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 1),
-	NumberSequenceKeypoint.new(0.4, 0.86),
-	NumberSequenceKeypoint.new(1, 1),
-})
-local THROUGH = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 1),
-	NumberSequenceKeypoint.new(0.25, 0.55),
-	NumberSequenceKeypoint.new(0.7, 0.5),
-	NumberSequenceKeypoint.new(1, 1),
-})
 
 local SceneryView = {}
 
@@ -51,10 +35,6 @@ local ctx: ClientContext
 -- Every connection and instance of the module goes into a trove when it is made.
 local connections = Trove.new()
 local giants: { [Instance]: Giant } = {}
-local box: Part? = nil
-local floor: Part? = nil
--- What floats, each with the stage it belongs to.
-local emitters: { { read stage: string, read emitter: ParticleEmitter } } = {}
 local isMoving = true
 local sinceStep, elapsed = 0, 0
 
@@ -100,9 +80,7 @@ end
 
 -- Lets the air and the auroras of `stage` be seen, and no other.
 local function showStage(stage: string?)
-	for _, entry in emitters do
-		entry.emitter.Enabled = entry.stage == stage
-	end
+	Airs.show(stage)
 	Auroras.wave(stage, elapsed)
 end
 
@@ -120,52 +98,11 @@ local function step(seconds: number)
 	end
 	debug.profilebegin("SceneryView")
 	breathe(place)
-	if box then
-		box.Position = place + Vector3.new(0, AIR_UP, 0)
-	end
-	if floor then
-		floor.Position = Vector3.new(place.X, MIST_BOX.Y, place.Z)
-	end
+	Airs.follow(place)
 	local stage = AmbienceRules.stageAt(place.Z)
 	showStage(stage)
 	Butterflies.fly(place, stage, elapsed)
 	debug.profileend()
-end
-
-local function buildAir(name: string, air: Config.Air, parent: Instance): ParticleEmitter
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Name = name
-	emitter.Enabled = false
-	emitter.Texture = TEXTURE
-	emitter.Color = air.Colors
-	emitter.LightEmission = air.Glow
-	emitter.LightInfluence = 1 - air.Glow
-	emitter.Size = NumberSequence.new(air.Size)
-	emitter.Transparency = THROUGH
-	emitter.Rate = air.Rate
-	emitter.Lifetime = NumberRange.new(air.Life * 0.7, air.Life)
-	emitter.Speed = NumberRange.new(air.Speed * 0.4, air.Speed)
-	emitter.SpreadAngle = Vector2.new(180, 180)
-	emitter.Acceleration = air.Pull
-	emitter.Shape = Enum.ParticleEmitterShape.Box
-	emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	emitter.Parent = parent
-	table.insert(emitters, { stage = name, emitter = emitter })
-	return emitter
-end
-
-local function unseenPart(name: string, size: Vector3, parent: Instance): Part
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanTouch = false
-	part.CanQuery = false
-	part.CastShadow = false
-	part.Transparency = 1
-	part.Size = size
-	part.Parent = parent
-	return part
 end
 
 -- Stores dependencies and creates state. Must not yield.
@@ -194,18 +131,7 @@ function SceneryView.start()
 	local folder: Folder = connections:Add(Instance.new("Folder"))
 	folder.Name = FOLDER_NAME
 	folder.Parent = worldRoot
-	local around = unseenPart("Air", AIR_BOX, folder)
-	for name, air in Config.Airs do
-		buildAir(name, air, around)
-	end
-	box = around
-	local ground = unseenPart("Mist", MIST_BOX, folder)
-	for name, mist in Config.Mists do
-		local emitter = buildAir(name, mist, ground)
-		emitter.Texture = MIST_TEXTURE
-		emitter.Transparency = MIST_THROUGH
-	end
-	floor = ground
+	Airs.build(folder)
 	Butterflies.build(folder)
 	Auroras.build(folder)
 	connections:Add(Auroras.clear)

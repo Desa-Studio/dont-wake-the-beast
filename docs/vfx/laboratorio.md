@@ -33,7 +33,7 @@ Tres pasos, con el lugar en Play.
    local Lab = require(game.ReplicatedStorage.Lab)
    return Lab.strip({
    	{ look = "Birth", times = { -0.12, 0, 0.1, 0.2, 0.4, 0.8, 1.5, 3 }, studs = 40, sky = "Swamp" },
-   	{ look = "Birth", times = { 0.1, 2 }, studs = 600, sky = "SwampNight", low = true },
+   	{ look = "Birth", times = { 0.1, 2 }, studs = 600, sky = "Night", low = true },
    })
    ```
 
@@ -53,7 +53,7 @@ Tres pasos, con el lugar en Play.
 | `times` | Segundos desde el golpe, en orden; antes de él, negativos | — |
 | `studs`, `height` | Lejos y alto de la cámara | 40 y 9 |
 | `aim` | A qué altura mira | 6 |
-| `sky` | Un bioma, o un bioma y `Night`: `"FrostNight"` | `"Swamp"` |
+| `sky` | Un bioma, o la noche del juego: `"Night"`, `"GoldenNight"` | `"Swamp"` |
 | `floor` | `"Dark"`, `"Light"` (nieve) o `"Meadow"` | `"Dark"` |
 | `low` | Con `Beast effects` en `Low` | no |
 
@@ -71,3 +71,10 @@ sale sin parar, en `streams`. `Kit.luau` trae piezas, emisores, curvas y los dos
 - El fotógrafo reconoce la foto por la tira de cuadros de la esquina inferior izquierda. Si la ventana
   de Studio está minimizada, no hay foto.
 - Es un PC con calidad automática. Un teléfono puede no dibujar lo mismo.
+
+## Trampas de las capturas
+
+- **Con la ventana de Studio minimizada, `screen_capture` pinta la interfaz y deja el mundo en negro**, sin
+  avisar (lo encontró J1).
+- **En el juego, `Auto` elige `Low` si Studio va en calidad 4** y no sale ninguna partícula (J1). Pon `High`
+  en Settings antes de juzgar un efecto. El laboratorio no lo necesita: `low` se le dice en cada toma.

@@ -219,6 +219,24 @@ describe("BiomeControls and the Legendary", function()
 		expect(ctx.BiomeControls.legendary()).toBeNil()
 	end)
 
+	it("tells each step of the story of the Legendary, and none with something missing", function()
+		local Log = require(ReplicatedStorage.Shared.Infra.Log)
+		jest.spyOn(Log, "warn").mockImplementation(function() end)
+		local seen = {}
+		ctx.BiomeControls.LegendaryStory:Connect(function(story)
+			table.insert(seen, `{story.stage} {story.who} {story.biome or "-"}`)
+		end)
+		local first = { number = 1, stage = "caught", species = "swamp_legendary", who = "Kid1" }
+		pushState({ legendaryStory = first })
+		local second = table.clone(first) :: { [string]: unknown }
+		second.number, second.stage, second.biome = 2, "escaped", "Swamp"
+		pushState({ legendaryStory = second })
+		pushState({ legendaryStory = { number = 3, stage = "eaten", species = "x", who = "Kid1" } })
+		pushState({ legendaryStory = { number = 4, stage = "home", species = "swamp_legendary" } })
+
+		expect(seen).toEqual({ "caught Kid1 -", "escaped Kid1 Swamp" })
+	end)
+
 	it("ignores a legendary state without a species and a biome", function()
 		local Log = require(ReplicatedStorage.Shared.Infra.Log)
 		jest.spyOn(Log, "warn").mockImplementation(function() end)
