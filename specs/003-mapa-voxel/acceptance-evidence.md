@@ -116,6 +116,10 @@ Con la tienda nueva y la tabla de líderes (`db51a0c`), jugado el mismo día:
 | HUD junto al portón de Swamp, en PC | el precio, el tutorial, las monedas y `Speed` no se pisan |
 | HUD y tienda en un iPhone 7 simulado | nada tapado; los ocho escalones se leen |
 
+Con la compensación de la tienda (`347ba86`, D142): `Calm Refill` con el `Calm` lleno se rechaza y lo dice, `Chest of Coins` simulado
+paga los 8.000 que anuncia, y los contadores se recolocan al pasar de PC a un iPad simulado y volver. Lo que paga un producto
+repetido solo lo cubren las pruebas: desde la tienda no se puede pedir.
+
 La lista de jugadores de Roblox no sale en las capturas de Studio: solo se ha comprobado su hueco y los números que lee. Las
 pestañas `Friends` y `Global` necesitan el juego publicado.
 
