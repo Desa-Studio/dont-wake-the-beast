@@ -44,6 +44,7 @@ local Lab = {}
 
 local LOOKS: { [string]: Kit.Builder } = {
 	Birth = require(Looks.Birth),
+	BirthVoid = require(Looks.BirthVoid),
 	Strike = require(Looks.Strike),
 	Trial = require(Looks.Trial),
 	Star = require(Looks.Star),
