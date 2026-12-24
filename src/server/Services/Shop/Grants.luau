@@ -1,6 +1,6 @@
 --!strict
--- Grants: what each product gives (table of R001-T076; decisions D86, D88, D105 and
--- D139). `give` never
+-- Grants: what each product gives (table of R001-T076; decisions D86, D88, D105,
+-- D139 and D142). `give` never
 -- yields and checks everything before its first write, so a grant that throws or answers nil
 -- changed nothing. It asks for no save: the receipt that called it notes its id in the same block
 -- and saves both together.
@@ -73,22 +73,26 @@ local function pay(session: Session, coins: number, outcome: Outcome): (Outcome?
 	return outcome, coins
 end
 
--- The coins of a product that has nothing to do.
-local function payUnused(session: Session, profile: Profile): (Outcome?, number?)
-	local coins = ShopRules.unusedCoins(ctx.Pen.rateOf(session), profile.rebirths)
+-- The coins of the product `key`, which has nothing to do.
+local function payUnused(
+	session: Session,
+	profile: Profile,
+	key: ShopTypes.ProductKey
+): (Outcome?, number?)
+	local coins = ShopRules.unusedCoins(key, ctx.Pen.rateOf(session), profile.rebirths)
 	return pay(session, coins, "coins")
 end
 
--- Step `step` of the Speed ladder: nil while the one before it is missing (E17), and coins for a step
--- the player already has: never those of a pack that costs more than the step.
-local function giveStep(session: Session, profile: Profile, step: number): (Outcome?, number?)
+-- Step `step` of the Speed ladder, sold as `key`: nil while the one before it is missing (E17), and
+-- coins for a step the player already has.
+local function giveStep(
+	session: Session,
+	profile: Profile,
+	key: ShopTypes.ProductKey,
+	step: number
+): (Outcome?, number?)
 	if step <= profile.speedStep then
-		local pack = ShopRules.packForOwnedStep(step)
-		if pack == nil then
-			return payUnused(session, profile)
-		end
-		local coins = ShopRules.packCoins(pack, ctx.Pen.rateOf(session), profile.rebirths)
-		return pay(session, coins, "coins")
+		return payUnused(session, profile, key)
 	elseif not ShopRules.canBuyStep(profile.speedStep, step) then
 		return nil, nil
 	end
@@ -106,7 +110,7 @@ function Grants.give(session: Session, key: ShopTypes.ProductKey): (Outcome?, nu
 	end
 	local step = ShopRules.stepOf(key)
 	if step then
-		return giveStep(session, profile, step)
+		return giveStep(session, profile, key, step)
 	end
 	local worth = Grants.packWorth(session, key)
 	if worth then
@@ -124,7 +128,7 @@ function Grants.give(session: Session, key: ShopTypes.ProductKey): (Outcome?, nu
 	if isDone then
 		return "granted", nil
 	end
-	return payUnused(session, profile)
+	return payUnused(session, profile, key)
 end
 
 return Grants

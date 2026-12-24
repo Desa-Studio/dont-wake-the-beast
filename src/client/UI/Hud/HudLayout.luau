@@ -100,11 +100,11 @@ function HudLayout.placeCounter(counter: Frame, layer: Instance, ctx: ClientCont
 end
 
 -- Folds Roblox's list of players each time the counters go to its corner: when `layer` gets its first
--- size, if they find no room under it, and when a window gets too low for them. While they stay there it
--- is not folded again: then it is the player who opened it over them.
+-- size, if they find no room under it, when a window gets too low for them, and when the player goes from
+-- a mouse to a finger. While they stay there it is not folded again: then it is the player who opened it over them.
 function HudLayout.foldList(layer: Instance, ctx: ClientContext, trove: Packages.Trove)
 	local isCornered = false
-	HudLayout.follow(layer, trove, function()
+	HudLayout.followCorner(layer, ctx, trove, function()
 		if HudLayout.sizeOf(layer).Y <= 0 then
 			return
 		end
@@ -154,6 +154,26 @@ function HudLayout.follow(layer: Instance, trove: Packages.Trove, place: (compac
 		end)
 	end
 	place(HudLayout.isCompact(layer))
+end
+
+-- Calls `place` now, each time `layer` changes size and each time the player changes device: what
+-- HudLayout.underList answers depends on both.
+function HudLayout.followCorner(
+	layer: Instance,
+	ctx: ClientContext,
+	trove: Packages.Trove,
+	place: () -> ()
+)
+	HudLayout.follow(layer, trove, function()
+		place()
+	end)
+	local onPreferredInput = ctx.deps.onPreferredInput
+	if onPreferredInput then
+		local stop = onPreferredInput(place)
+		trove:Add(function()
+			stop()
+		end)
+	end
 end
 
 return HudLayout

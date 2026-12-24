@@ -4,8 +4,9 @@
 cuando el usuario lo pida.
 
 El juego los lleva en `src/shared/Config/Shop.luau` como `PlannedRobux`. **El jugador nunca los ve en un
-servidor publicado:** el panel lee el precio de Roblox. Sirven para crear los productos y para las compras
-de prueba en Studio.
+servidor publicado:** el panel lee el precio de Roblox. Sirven para crear los productos, para las compras
+de prueba en Studio y para calcular cuántas monedas paga un producto que no sirve (D142). **Al cambiar un
+precio en Roblox, cámbialo también ahí.**
 
 | Clave | Nombre | Tipo | Robux | Por qué |
 |---|---|---|---|---|

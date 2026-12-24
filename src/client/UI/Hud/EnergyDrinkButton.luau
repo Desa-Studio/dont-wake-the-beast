@@ -138,7 +138,7 @@ function EnergyDrinkButton.build(parent: Instance, ctx: ClientContext): ClientCo
 			debug.profileend()
 		end)
 	end
-	HudLayout.follow(parent, trove, function()
+	HudLayout.followCorner(parent, ctx, trove, function()
 		place(view.root, parent, ctx)
 		look()
 	end)

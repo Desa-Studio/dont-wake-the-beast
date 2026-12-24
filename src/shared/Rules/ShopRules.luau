@@ -1,7 +1,7 @@
 --!strict
 -- ShopRules: which step of the Speed ladder can be bought, what the passes multiply, how many
 -- coins a pack or a leftover pays and which receipts a profile remembers (decisions D85, D86,
--- D88, D105 and D139).
+-- D88, D105, D139 and D142).
 local Shop = require(script.Parent.Parent.Config.Shop)
 local Treadmill = require(script.Parent.Parent.Config.Treadmill)
 local RebirthRules = require(script.Parent.RebirthRules)
@@ -21,9 +21,6 @@ for step = 1, #Treadmill.Ladder - 1 do
 end
 table.freeze(STEP_OF_KEY)
 table.freeze(KEY_OF_STEP)
-
--- The first step, x32, that costs at least what the smallest pack does.
-local FIRST_STEP_WORTH_A_PACK = 5
 
 local ShopRules = {}
 
@@ -58,17 +55,12 @@ function ShopRules.coinsMultiplier(has2x: boolean, hasVip: boolean): number
 	return pass * vip
 end
 
--- The greater of `floor` coins and what the pen makes in `seconds`.
-local function production(coinsPerSecond: number, seconds: number, floor: number): number
-	return math.max(floor, coinsPerSecond * seconds)
-end
-
 -- Whole coins, rounded down: the greater of the pack's Floor and `coinsPerSecond` x Seconds, and
 -- never more than its Share of what the next rebirth costs. `rebirths` is how many the player
 -- has; after the last one there is no cap.
 function ShopRules.packCoins(pack: CoinPack, coinsPerSecond: number, rebirths: number): number
 	local config = Shop.Packs[pack]
-	local coins = production(coinsPerSecond, config.Seconds, config.Floor)
+	local coins = math.max(config.Floor, coinsPerSecond * config.Seconds)
 	local nextRebirth = RebirthRules.next(rebirths)
 	if nextRebirth then
 		coins = math.min(coins, nextRebirth.Coins * config.Share)
@@ -76,21 +68,19 @@ function ShopRules.packCoins(pack: CoinPack, coinsPerSecond: number, rebirths: n
 	return math.floor(coins)
 end
 
--- What a product with nothing to do pays: Config.Shop.Unused, and never more than the smallest
--- pack, so that buying what is of no use never beats buying coins.
-function ShopRules.unusedCoins(coinsPerSecond: number, rebirths: number): number
-	local coins = production(coinsPerSecond, Shop.Unused.Seconds, Shop.Unused.Floor)
-	local bag = ShopRules.packCoins("CoinsSmall", coinsPerSecond, rebirths)
-	return math.min(math.floor(coins), bag)
-end
-
--- The pack whose coins a step the player already has pays; nil for a step cheaper than every pack,
--- which pays as a product with nothing to do. Throws on a step that is not sold.
-function ShopRules.packForOwnedStep(step: number): CoinPack?
-	if KEY_OF_STEP[step] == nil then
-		error(`ShopRules.packForOwnedStep: unknown step {step}`, 2)
+-- What the product `key` pays when it has nothing to do: the share of the smallest pack that its price
+-- buys, rounded down, and one pack at most. A changed client can open the prompt of any product, so
+-- one of no use must never sell coins cheaper than the pack does (decision D142). Throws on a product
+-- that is not sold.
+function ShopRules.unusedCoins(key: ProductKey, coinsPerSecond: number, rebirths: number): number
+	local product = Shop.Products[key]
+	if product == nil then
+		error(`ShopRules.unusedCoins: unknown product {key}`, 2)
 	end
-	return if step >= FIRST_STEP_WORTH_A_PACK then "CoinsSmall" else nil
+	local share = product.PlannedRobux / Shop.Products.CoinsSmall.PlannedRobux
+	return math.floor(
+		ShopRules.packCoins("CoinsSmall", coinsPerSecond, rebirths) * math.min(1, share)
+	)
 end
 
 -- A copy of `ids` with `id` last, without the oldest ones past MaxPurchaseIds.
