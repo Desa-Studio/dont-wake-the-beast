@@ -1,0 +1,182 @@
+{
+ "name": "Mammoth",
+ "triangles": 6950,
+ "accent": "#40e8ff",
+ "head": [
+  0.0,
+  9.6,
+  -1.35
+ ],
+ "belt": {
+  "tile": 3.5999999999999996,
+  "size": [
+   4.8,
+   0.3,
+   9.9
+  ],
+  "center": [
+   0,
+   0.7499999999999999,
+   1.3499999999999999
+  ]
+ },
+ "meshes": [
+  {
+   "mesh": "Body",
+   "name": "Body",
+   "glow": false,
+   "triangles": 4026,
+   "size": [
+    9.0,
+    11.1,
+    13.8
+   ],
+   "offset": [
+    0.0,
+    5.55,
+    0.0
+   ]
+  },
+  {
+   "mesh": "Body_Glow",
+   "name": "Body",
+   "glow": true,
+   "triangles": 610,
+   "size": [
+    9.021,
+    10.5105,
+    13.0605
+   ],
+   "offset": [
+    0.0,
+    5.8552,
+    -0.3803
+   ]
+  },
+  {
+   "mesh": "Head",
+   "name": "Head",
+   "glow": false,
+   "triangles": 1582,
+   "size": [
+    9.0,
+    8.1,
+    4.2
+   ],
+   "offset": [
+    0.0,
+    10.65,
+    -3.6
+   ],
+   "pivot": [
+    0.0,
+    7.5,
+    -4.2
+   ],
+   "motion": "rockZ",
+   "amp": 2.5,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Head_Glow",
+   "name": "Head",
+   "glow": true,
+   "triangles": 242,
+   "size": [
+    6.9,
+    6.021,
+    1.9605
+   ],
+   "offset": [
+    0.0,
+    11.7,
+    -4.4302
+   ],
+   "pivot": [
+    0.0,
+    7.5,
+    -4.2
+   ],
+   "motion": "rockZ",
+   "amp": 2.5,
+   "speed": 0.5,
+   "phase": 0
+  },
+  {
+   "mesh": "Trunk",
+   "name": "Trunk",
+   "glow": false,
+   "triangles": 352,
+   "size": [
+    2.7,
+    3.3,
+    3.0
+   ],
+   "offset": [
+    -0.15,
+    8.55,
+    -1.2
+   ],
+   "pivot": [
+    0.0,
+    8.1,
+    -1.8
+   ],
+   "motion": "rockZ",
+   "amp": 9,
+   "speed": 0.75,
+   "phase": 0
+  },
+  {
+   "mesh": "Tail",
+   "name": "Tail",
+   "glow": false,
+   "triangles": 66,
+   "size": [
+    1.2,
+    3.6,
+    0.6
+   ],
+   "offset": [
+    0.3,
+    2.7,
+    -6.6
+   ],
+   "pivot": [
+    0.0,
+    4.2,
+    -6.75
+   ],
+   "motion": "rockZ",
+   "amp": 14,
+   "speed": 1,
+   "phase": 0
+  },
+  {
+   "mesh": "Lids",
+   "name": "Lids",
+   "glow": false,
+   "triangles": 72,
+   "size": [
+    5.4,
+    1.8,
+    0.3
+   ],
+   "offset": [
+    0.0,
+    9.6,
+    -1.35
+   ],
+   "pivot": [
+    0.0,
+    7.5,
+    -4.2
+   ],
+   "motion": "rockZ",
+   "amp": 2.5,
+   "speed": 0.5,
+   "phase": 0
+  }
+ ]
+}

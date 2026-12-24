@@ -1,0 +1,42 @@
+{
+ "Tail": {
+  "mesh": "rbxassetid://115754747044015",
+  "texture": "rbxassetid://80724307215738"
+ },
+ "Lids": {
+  "mesh": "rbxassetid://96993850797760",
+  "texture": "rbxassetid://80724307215738"
+ },
+ "Head": {
+  "mesh": "rbxassetid://100707610654992",
+  "texture": "rbxassetid://80724307215738"
+ },
+ "Tail_Glow": {
+  "mesh": "rbxassetid://127718236153457",
+  "texture": ""
+ },
+ "Belt": {
+  "mesh": "rbxassetid://95385226136919",
+  "texture": "rbxassetid://106432912279798"
+ },
+ "Crest": {
+  "mesh": "rbxassetid://72651652241549",
+  "texture": "rbxassetid://80724307215738"
+ },
+ "Body_Glow": {
+  "mesh": "rbxassetid://98988102897299",
+  "texture": ""
+ },
+ "Head_Glow": {
+  "mesh": "rbxassetid://129565229979595",
+  "texture": ""
+ },
+ "Crest_Glow": {
+  "mesh": "rbxassetid://109629473196745",
+  "texture": ""
+ },
+ "Body": {
+  "mesh": "rbxassetid://124433598913823",
+  "texture": "rbxassetid://80724307215738"
+ }
+}

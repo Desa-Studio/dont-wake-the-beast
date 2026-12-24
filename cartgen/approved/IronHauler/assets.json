@@ -1,0 +1,39 @@
+{
+ "models": [
+  "100792716546520"
+ ],
+ "meshes": {
+  "IronHauler_Body": {
+   "id": "rbxassetid://125308058438564",
+   "print": "d39c53de86286fc2"
+  },
+  "IronHauler_Body_Glow": {
+   "id": "rbxassetid://130314146105591",
+   "print": "0e423378e3c75d11"
+  },
+  "IronHauler_Damage1": {
+   "id": "rbxassetid://77112365988006",
+   "print": "b1d2bdf68cf1b46f"
+  },
+  "IronHauler_Damage2": {
+   "id": "rbxassetid://83853135678234",
+   "print": "0fbc36c8e498fa73"
+  },
+  "IronHauler_Damage3": {
+   "id": "rbxassetid://139737098585465",
+   "print": "d6ac92ffdbd9a428"
+  },
+  "IronHauler_Grip": {
+   "id": "rbxassetid://127352580742403",
+   "print": "de2468e0cee7b4d9"
+  },
+  "IronHauler_Tongue": {
+   "id": "rbxassetid://72686796834621",
+   "print": "7ca385385e83f422"
+  },
+  "IronHauler_Wheel": {
+   "id": "rbxassetid://90351469560101",
+   "print": "b408b5a6043e5f31"
+  }
+ }
+}

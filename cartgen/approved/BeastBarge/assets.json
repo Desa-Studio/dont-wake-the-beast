@@ -1,0 +1,39 @@
+{
+ "models": [
+  "131489627390567"
+ ],
+ "meshes": {
+  "BeastBarge_Body": {
+   "id": "rbxassetid://84775640307324",
+   "print": "d60c6400cdda2441"
+  },
+  "BeastBarge_Body_Glow": {
+   "id": "rbxassetid://79820518697754",
+   "print": "d77a562f51d0823c"
+  },
+  "BeastBarge_Damage1": {
+   "id": "rbxassetid://78643449541234",
+   "print": "2753790162cd46fe"
+  },
+  "BeastBarge_Damage2": {
+   "id": "rbxassetid://136119529549304",
+   "print": "bad46e778bb4183a"
+  },
+  "BeastBarge_Damage3": {
+   "id": "rbxassetid://132858252027837",
+   "print": "411fe283c7595382"
+  },
+  "BeastBarge_Grip": {
+   "id": "rbxassetid://113920131530547",
+   "print": "eeb9b7c71a831ff8"
+  },
+  "BeastBarge_Tongue": {
+   "id": "rbxassetid://137693328712739",
+   "print": "7f5afb26eb8a85a1"
+  },
+  "BeastBarge_Wheel": {
+   "id": "rbxassetid://96301862681555",
+   "print": "ac0b7250b8f92509"
+  }
+ }
+}

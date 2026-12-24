@@ -4,7 +4,7 @@
 local ModelMesh = require(script.Parent.Parent.Parent.Types.ModelMesh)
 local TreadmillModel = require(script.Parent.Parent.Parent.Types.TreadmillModel)
 
-local TEXTURE = "rbxassetid://132615742484670"
+local TEXTURE = "rbxassetid://105933516256477"
 
 local function mesh(
 	id: string,
@@ -16,7 +16,7 @@ local function mesh(
 end
 
 local Body: { ModelMesh.ModelMesh } = {
-	mesh("rbxassetid://82525760927234", TEXTURE, Vector3.new(9, 9, 13.8), Vector3.new(0, 4.5, 0)),
+	mesh("rbxassetid://103962931170625", TEXTURE, Vector3.new(9, 9, 13.8), Vector3.new(0, 4.5, 0)),
 }
 table.freeze(Body)
 
@@ -27,7 +27,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Head",
 		Mesh = mesh(
-			"rbxassetid://137621166854577",
+			"rbxassetid://81479529644368",
 			TEXTURE,
 			Vector3.new(7.2, 5.4, 5.7),
 			Vector3.new(0, 7.8, -3.45)
@@ -42,7 +42,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "EarL",
 		Mesh = mesh(
-			"rbxassetid://139070349660145",
+			"rbxassetid://100736296613640",
 			TEXTURE,
 			Vector3.new(1.8, 4.2, 2.1),
 			Vector3.new(-3.6, 7.8, -3.75)
@@ -57,7 +57,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "EarR",
 		Mesh = mesh(
-			"rbxassetid://84968467169376",
+			"rbxassetid://83810939858125",
 			TEXTURE,
 			Vector3.new(1.8, 4.2, 2.1),
 			Vector3.new(3.6, 7.8, -3.75)
@@ -72,7 +72,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Tail",
 		Mesh = mesh(
-			"rbxassetid://118858117595455",
+			"rbxassetid://109524046997411",
 			TEXTURE,
 			Vector3.new(2.7, 4.8, 1.2),
 			Vector3.new(0.75, 4.2, -6.3)
@@ -87,7 +87,7 @@ local Moving: { TreadmillModel.Moving } = {
 	{
 		Name = "Lids",
 		Mesh = mesh(
-			"rbxassetid://96486385825093",
+			"rbxassetid://135025232240759",
 			TEXTURE,
 			Vector3.new(5.4, 1.8, 0.3),
 			Vector3.new(0, 8.1, -1.65)
@@ -117,7 +117,7 @@ local Level0: TreadmillModel.TreadmillModel = table.freeze({
 		Center = Vector3.new(0, 0.75, 1.35),
 	}),
 	Accent = Color3.fromRGB(255, 208, 112),
-	Head = Vector3.new(-0.075, 8.025, -1.725),
+	Head = Vector3.new(0, 8.1, -1.65),
 })
 
 return Level0

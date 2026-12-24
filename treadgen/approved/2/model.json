@@ -1,11 +1,11 @@
 {
  "name": "Gator",
- "triangles": 3414,
+ "triangles": 3342,
  "accent": "#a0ff40",
  "head": [
-  -0.075,
-  10.125,
-  -2.325
+  0.0,
+  10.2,
+  -2.25
  ],
  "belt": {
   "tile": 3.5999999999999996,
@@ -41,15 +41,15 @@
    "mesh": "Jaw",
    "name": "Jaw",
    "glow": false,
-   "triangles": 880,
+   "triangles": 808,
    "size": [
     6.6,
-    5.7,
+    5.4,
     7.2
    ],
    "offset": [
     0.0,
-    8.55,
+    8.7,
     -2.7
    ],
    "pivot": [

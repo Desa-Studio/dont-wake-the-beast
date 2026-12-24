@@ -1,22 +1,22 @@
 {
  "Lids": {
-  "mesh": "rbxassetid://99823202326163",
-  "texture": "rbxassetid://120699335742641"
+  "mesh": "rbxassetid://94812384689387",
+  "texture": "rbxassetid://125829609708333"
  },
  "Head": {
-  "mesh": "rbxassetid://139570266325385",
-  "texture": "rbxassetid://120699335742641"
+  "mesh": "rbxassetid://106468970260632",
+  "texture": "rbxassetid://125829609708333"
+ },
+ "Body": {
+  "mesh": "rbxassetid://123046006309822",
+  "texture": "rbxassetid://125829609708333"
  },
  "Belt": {
   "mesh": "rbxassetid://95385226136919",
   "texture": "rbxassetid://102912233675887"
  },
- "Body": {
-  "mesh": "rbxassetid://119106544717005",
-  "texture": "rbxassetid://120699335742641"
- },
  "Bell": {
-  "mesh": "rbxassetid://115526423809726",
-  "texture": "rbxassetid://120699335742641"
+  "mesh": "rbxassetid://98362215152838",
+  "texture": "rbxassetid://125829609708333"
  }
 }
