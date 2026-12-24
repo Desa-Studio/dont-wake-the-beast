@@ -16,6 +16,7 @@ local PlotLookRules = require(ReplicatedStorage.Shared.Rules.PlotLookRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
+local PlotLook = require(ReplicatedStorage.Shared.Types.PlotLook)
 local Assembly = require(script.Assembly)
 local Growth = require(script.Growth)
 local Token = require(script.Token)
@@ -183,6 +184,25 @@ local function read(plot: Plot)
 	plot.isStale = true
 end
 
+-- Whether any of `pieces` is still being made.
+local function isWaiting(pieces: { PlotLook.Piece }): boolean
+	for _, piece in pieces do
+		if ctx.MapPieceView.isComing(piece.Piece) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether the token of `plot` was made without a mesh that is here now.
+local function isTokenLate(plot: Plot): boolean
+	local token, promised = plot.token, plot.promised
+	return token ~= nil
+		and promised ~= nil
+		and token.assembly.isLate
+		and not isWaiting(PlotLooks.Looks[promised].Token.Pieces)
+end
+
 -- Shows on the player's pen what comes next, and nothing on the others.
 local function promise(plot: Plot, root: Folder)
 	local rebirth = if isOwn(plot)
@@ -191,7 +211,7 @@ local function promise(plot: Plot, root: Folder)
 		then PlotLookRules.nextAt(plot.rebirths)
 		else nil
 	local wanted = if rebirth then PlotLookRules.at(rebirth) else nil
-	if wanted ~= plot.promised then
+	if wanted ~= plot.promised or isTokenLate(plot) then
 		dropToken(plot)
 		if wanted then
 			plot.token = Token.new(PlotLooks.Looks[wanted], plot.origin, maker(), root)
@@ -206,19 +226,14 @@ end
 
 -- Whether the drawing of `plot` can be made again now: with a mesh on its way, only once it is here.
 local function isDue(plot: Plot): boolean
-	if not plot.isStale or plot.growth then
+	if not plot.isStale or plot.growth or plot.hold then
 		return false
 	end
 	local drawing = plot.drawing
 	if drawing == nil or drawing.number ~= PlotLookRules.at(plot.rebirths) then
 		return true
 	end
-	for _, piece in PlotLooks.Looks[drawing.number].Pen.Pieces do
-		if ctx.MapPieceView.isComing(piece.Piece) then
-			return false
-		end
-	end
-	return true
+	return not isWaiting(PlotLooks.Looks[drawing.number].Pen.Pieces)
 end
 
 -- Draws at most one of the plots that changed: a frame has no time for eight.
@@ -233,14 +248,15 @@ end
 
 -- Moves on what is built again and the piece that turns on the player's pen.
 local function advance(plot: Plot, root: Folder, seconds: number)
+	if plot.growth and Growth.step(plot.growth, seconds) then
+		endGrowth(plot)
+	end
 	local hold = plot.hold
 	if hold then
 		plot.hold = hold - seconds
 		if hold - seconds <= 0 then
 			draw(plot, root, true)
 		end
-	elseif plot.growth and Growth.step(plot.growth, seconds) then
-		endGrowth(plot)
 	end
 	if plot.token then
 		Token.step(plot.token, seconds)
