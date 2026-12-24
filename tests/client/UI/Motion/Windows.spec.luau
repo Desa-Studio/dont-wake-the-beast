@@ -16,8 +16,9 @@ local jest = JestGlobals.jest
 
 local UI = StarterPlayer.StarterPlayerScripts.Client.UI
 
--- Longer than any animation of a window, and less than the shortest one, that of closing.
+-- Longer than any animation of a window.
 local SETTLED = 0.6
+-- Shorter than its shortest one, that of closing.
 local HALFWAY = 0.06
 local WHOLE = { isShown = true, scale = 1, offset = 0 }
 
