@@ -14,7 +14,7 @@ local Queries = require(script.Parent.Queries)
 type Tantrum = {
 	read plan: TantrumRules.Plan,
 	read from: CFrame,
-	half: Vector3?,
+	box: TantrumRules.Box?,
 	seconds: number,
 }
 
@@ -36,7 +36,7 @@ function Tantrums.start(model: Model): boolean
 	playing[model] = {
 		plan = TantrumRules.planOf(Queries.speciesOf(model), CameraShot.isStill()),
 		from = body.CFrame,
-		half = nil,
+		box = nil,
 		seconds = 0,
 	}
 	return true
@@ -52,12 +52,16 @@ function Tantrums.forget(model: Model)
 	playing[model] = nil
 end
 
--- How far `drawing`, of a beast with `body`, reaches over the ground to each side of its middle, and how
--- far under that the ground is.
-local function halfOf(drawing: Model, body: BasePart): Vector3
+-- How far `drawing`, of a beast with `body`, reaches from its middle: as its creature stands, or its blocks.
+local function boxOf(drawing: Model, body: BasePart): TantrumRules.Box
 	local box = CreatureDrawings.standingBox(drawing)
-	local half = if box then box.low:Abs():Max(box.high:Abs()) else drawing:GetExtentsSize() / 2
-	return Vector3.new(half.X, body.Size.Y / 2, half.Z)
+	if box == nil then
+		local middle, size = drawing:GetBoundingBox()
+		local at = drawing:GetPivot():PointToObjectSpace(middle.Position)
+		box = { low = at - size / 2, high = at + size / 2 }
+	end
+	local ground = -body.Size.Y / 2
+	return { low = Vector3.new(box.low.X, ground, box.low.Z), high = box.high }
 end
 
 -- Where `drawing`, that of `model`, at its tantrum, goes `seconds` after the last time, its body being
@@ -72,9 +76,9 @@ function Tantrums.advance(model: Model, drawing: Model, at: CFrame, seconds: num
 		playing[model] = nil
 		return at
 	end
-	local half = tantrum.half or halfOf(drawing, body)
-	tantrum.half = half
-	return TantrumRules.place(tantrum.plan, tantrum.from, at, tantrum.seconds, half)
+	local box = tantrum.box or boxOf(drawing, body)
+	tantrum.box = box
+	return TantrumRules.place(tantrum.plan, tantrum.from, at, tantrum.seconds, box)
 end
 
 return Tantrums

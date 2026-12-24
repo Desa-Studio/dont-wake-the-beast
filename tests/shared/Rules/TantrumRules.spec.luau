@@ -15,6 +15,8 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 local HALF = Vector3.new(1.2, 1, 2.1)
+-- Longer ahead than behind, as most of them are.
+local BOX: TantrumRules.Box = { low = Vector3.new(-1.2, -1, -3), high = Vector3.new(1.2, 1.5, 2) }
 local KINDS: { Tantrums.Kind } = {
 	"Stomp",
 	"Ram",
@@ -42,17 +44,22 @@ local function planOf(kind: Tantrums.Kind, power: number?): TantrumRules.Plan
 	return { kind = kind, seconds = Tantrums.Kinds[kind].Seconds, power = power or 1 }
 end
 
--- How low the lowest corner of the body is under its ground.
-local function depthOf(at: CFrame): number
-	local x, y, z = at.XVector * HALF.X, at.YVector * HALF.Y, at.ZVector * HALF.Z
-	return at.Y - math.abs(x.Y) - math.abs(y.Y) - math.abs(z.Y) + HALF.Y
+-- How high over the ground the lowest of the four feet is, below 0 through it.
+local function heightOf(at: CFrame): number
+	local least = math.huge
+	for _, x in { BOX.low.X, BOX.high.X } do
+		for _, z in { BOX.low.Z, BOX.high.Z } do
+			least = math.min(least, (at * Vector3.new(x * 0.7, BOX.low.Y, z)).Y)
+		end
+	end
+	return least - BOX.low.Y
 end
 
 -- How far the corner of the body that moves most ever is from its place.
 local function reachOf(plan: TantrumRules.Plan): number
 	local most = 0
 	for step = 0, 100 do
-		local at = TantrumRules.gesture(plan, plan.seconds * step / 100, HALF)
+		local at = TantrumRules.gesture(plan, plan.seconds * step / 100, BOX)
 		for _, corner in { HALF, HALF * Vector3.new(-1, 1, -1), HALF * Vector3.new(1, 1, -1) } do
 			most = math.max(most, (at * corner - corner).Magnitude)
 		end
@@ -107,7 +114,7 @@ describe("TantrumRules.gesture", function()
 		it(`starts and ends {kind} where the beast stands`, function()
 			local plan = planOf(kind)
 			for _, seconds in { 0, plan.seconds } do
-				local at = TantrumRules.gesture(plan, seconds, HALF)
+				local at = TantrumRules.gesture(plan, seconds, BOX)
 				expect(at:FuzzyEq(CFrame.identity, 1e-2)).toBe(true)
 			end
 		end)
@@ -116,8 +123,8 @@ describe("TantrumRules.gesture", function()
 			for _, power in { 0.5, 1, Tantrums.LegendaryPower } do
 				local plan = planOf(kind, power)
 				for step = 0, 60 do
-					local at = TantrumRules.gesture(plan, plan.seconds * step / 60, HALF)
-					expect(depthOf(at)).toBeGreaterThan(-0.01)
+					local at = TantrumRules.gesture(plan, plan.seconds * step / 60, BOX)
+					expect(heightOf(at)).toBeGreaterThan(-0.01)
 				end
 			end
 			expect(reachOf(planOf(kind))).toBeGreaterThan(1.2)
@@ -134,6 +141,16 @@ describe("TantrumRules.gesture", function()
 			expect(last).toBeGreaterThan(0)
 		end)
 	end
+end)
+
+describe("TantrumRules.gesture on its feet", function()
+	it("never floats while it is up on its hind legs or roars", function()
+		for step = 0, 30 do
+			local roar = planOf("Roar")
+			local at = TantrumRules.gesture(roar, roar.seconds * step / 30, BOX)
+			expect(math.abs(heightOf(at))).toBeLessThan(0.01)
+		end
+	end)
 end)
 
 describe("TantrumRules.follow", function()
@@ -166,7 +183,7 @@ describe("TantrumRules.place", function()
 		local body = from * CFrame.new(0, 0, 9)
 		local plan = { kind = "Ram" :: Tantrums.Kind, seconds = 1.3, power = 1.3 }
 		for step = 0, 40 do
-			local at = TantrumRules.place(plan, from, body, plan.seconds * step / 40, HALF)
+			local at = TantrumRules.place(plan, from, body, plan.seconds * step / 40, BOX)
 			local way = at.Position - body.Position
 			expect(Vector2.new(way.X, way.Z).Magnitude).toBeLessThanOrEqual(
 				Tantrums.LeashStuds + 1e-3

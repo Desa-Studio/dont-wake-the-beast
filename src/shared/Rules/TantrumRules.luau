@@ -10,6 +10,9 @@ type Kind = Tantrums.Kind
 -- The tantrum of one beast: how long it is and how big, 1 being that of any species but a Legendary.
 export type Plan = { read kind: Kind, read seconds: number, read power: number }
 
+-- How far a beast reaches from the middle of its body, along its axes: `low.Y` is where the ground is.
+export type Box = { read low: Vector3, read high: Vector3 }
+
 -- What a body does at one moment, in degrees and studs: its nose up, to its left, over its left side,
 -- off the ground and ahead.
 type Move = { pitch: number, yaw: number, roll: number, hop: number, ahead: number }
@@ -18,6 +21,8 @@ local TURN = 2 * math.pi
 -- The beast the studs below are written for is this long from its middle to its nose, and the shares the
 -- others may take of them.
 local LENGTH, LEAST, MOST = 2.4, 0.8, 1.7
+-- Its feet are not as far apart as its horns or its wings: this share of its width.
+local FEET = 0.7
 
 local TantrumRules = {}
 
@@ -127,24 +132,30 @@ function TantrumRules.planOf(species: string?, lessMotion: boolean): Plan
 	}
 end
 
--- How a body of `half` studs from its middle to its sides is `seconds` into `plan`, from where it stands.
-function TantrumRules.gesture(plan: Plan, seconds: number, half: Vector3): CFrame
+-- How deep the lowest foot of a beast of `box` goes under its middle once it is turned by `turn`.
+local function depthOf(turn: CFrame, box: Box): number
+	local low, high = box.low, box.high
+	local left, right = low.X * FEET * turn.XVector.Y, high.X * FEET * turn.XVector.Y
+	local front, back = low.Z * turn.ZVector.Y, high.Z * turn.ZVector.Y
+	return low.Y * turn.YVector.Y + math.min(left, right) + math.min(front, back)
+end
+
+-- How a beast of `box` is `seconds` into `plan`, from where it stands: on its lowest foot or off the ground.
+function TantrumRules.gesture(plan: Plan, seconds: number, box: Box): CFrame
 	local at, power = math.clamp(seconds / plan.seconds, 0, 1), plan.power
 	local move: Move = { pitch = 0, yaw = 0, roll = 0, hop = 0, ahead = 0 }
 	MOVES[plan.kind](at, move, power)
-	local size = power * math.clamp(half.Z / LENGTH, LEAST, MOST)
+	local size = power * math.clamp((box.high.Z - box.low.Z) / 2 / LENGTH, LEAST, MOST)
 	-- Whole turns stay whole.
 	local yaw = if plan.kind == "Spin" then move.yaw else move.yaw * power
 	local turn = CFrame.Angles(0, math.rad(yaw), 0)
 		* CFrame.Angles(math.rad(move.pitch * power), 0, 0)
 		* CFrame.Angles(0, 0, math.rad(move.roll * power))
 	-- What sweeps with its tail turns about its nose.
-	local nose = Vector3.new(0, 0, -half.Z)
+	local nose = Vector3.new(0, 0, box.low.Z)
 	local about = if plan.kind == "Swipe" then nose - turn * nose else Vector3.zero
-	-- On its lowest corner, whichever that is.
-	local x, y, z = turn.XVector * half.X, turn.YVector * half.Y, turn.ZVector * half.Z
-	local up = math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y) - half.Y
-	return CFrame.new(about.X, up + move.hop * size, about.Z - move.ahead * size) * turn
+	local up = box.low.Y - depthOf(turn, box) + move.hop * size
+	return CFrame.new(about.X, up, about.Z - move.ahead * size) * turn
 end
 
 -- `to` no farther than the leash from `body`, over the ground.
@@ -170,10 +181,10 @@ function TantrumRules.place(
 	from: CFrame,
 	body: CFrame,
 	seconds: number,
-	half: Vector3
+	box: Box
 ): CFrame
 	local at = TantrumRules.follow(plan, from, body, seconds)
-		* TantrumRules.gesture(plan, seconds, half)
+		* TantrumRules.gesture(plan, seconds, box)
 	return at.Rotation + leashed(at.Position, body.Position)
 end
 
