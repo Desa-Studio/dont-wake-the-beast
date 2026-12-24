@@ -47,6 +47,25 @@ Lo quinto de la lista que aprobó el usuario el 2026-12-24: que se note desde la
 - **P1-D05 · Un renacimiento es «uno más y el mismo dueño».** El servidor no manda ninguna señal nueva. Quien entra con 1 renacimiento
   puede ver una vez su corral levantarse al cargar; no estorba.
 
+## Si el usuario aprueba las mallas
+
+Preparado y **sin ejecutar**: nada de esto se hace hasta su sí. Las mallas están en `mapgen/pieces/plots.py`, fuera de todo conjunto.
+
+1. **Cortar cada corral en cuatro tramos** (z de −8 a 3, a 26, a 50 y a 72: puerta, media valla, la otra media y lo de detrás). Una malla entera
+   subiría de golpe y se perdería la obra pieza a pieza. Medido: 3.118, 4.064, 3.614, 3.090 y 3.826 triángulos con el tinte. **El de hueso
+   se pasa por 64:** hay que rebajar sus costillas antes de la lámina definitiva.
+2. **Registrar el conjunto:** `SETS["plots"]` en `mapgen/pieces/__init__.py` y `mapgen/scenes/plots.py`, con `landmarks()` vacío y todas en
+   `BY_GAME`, porque las pone el juego. Son 21 piezas y 34 mallas, con lo que brilla aparte.
+3. **Lámina y visto bueno:** `py -m mapgen sheet plots`, comprobar que se ve como la aprobada y `py -m mapgen approve plots`.
+4. **Subir:** `py -m mapgen export plots` da tres archivos `.glb`; se suben al grupo y `py -m mapgen ids plots <modelos…>` escribe
+   `Config/MapPieces/Plots.luau`, que se añade a `Config/MapPieces/init.luau`. `Config/Landmarks/Plots.luau` sale vacío y no se registra.
+5. **En el juego:** `Pen` deja de dibujarlo `LandmarkView` y pasa a ser la pieza del primer aspecto en `Config/PlotLooks`; los otros cinco
+   llevan sus cuatro tramos en `(0; 0,02; 0)` en lugar de los bloques. `PenTint` y `World/Solids` no se tocan. Las banderolas, teñidas con el
+   color de la parcela. `PlotView` y `Growth` ya admiten piezas: suben por tramos sin cambios.
+6. **Pruebas que cambian:** `Config/PlotLooks.spec` (triángulos de cada pieza, 10 piezas como mucho) y `LandmarkView.spec`, que hoy espera ocho `Pen`.
+
+Se ahorran unas 60 piezas sueltas por corral. Volver atrás es recuperar los cinco archivos de `Config/PlotLooks`.
+
 ## Evidencia
 
 Pendiente.
