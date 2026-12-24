@@ -1,8 +1,9 @@
 --!strict
--- Crown: an aura with a shape of its own, that is told without its color: a sun over the back of a Golden,
+-- Crown: an aura with a shape of its own, that is told without its color: a sun on the ground under a Golden,
 -- shards of ice that float round a Crystal and a pool of dark under a Shadow. All of it is adornments on one
 -- part that turns, so it takes one write per frame, keeps its color at night and stays in `Low`. One
 -- emitter goes with it. Recipe 5.
+local AuraGame = require(script.Parent.AuraGame)
 local Kit = require(script.Parent.Parent.Kit)
 
 type Name = "Golden" | "Crystal" | "Shadow"
@@ -31,11 +32,14 @@ end
 
 local SHAPES: { [Name]: (spot: Part, colors: { Color3 }) -> () } = {
 	Golden = function(spot, colors)
-		ring(spot, 1.7, 0.55, colors[2], 0).CFrame = CFrame.new(0, 4.4, 0) * FLAT
-		for index = 1, 8 do
-			local around = CFrame.new(0, 4.4, 0) * CFrame.Angles(0, index * math.pi / 4, 0)
-			local long = if index % 2 == 0 then 1.5 else 0.9
-			cone(spot, around * CFrame.new(0, 0, -1.8), 0.42, long, colors[2])
+		-- The dark one is what is seen on grass, which is as light as the gold.
+		ring(spot, 4.9, 1.1, colors[3], 0).CFrame = CFrame.new(0, 0.12, 0) * FLAT
+		ring(spot, 4.5, 0.4, colors[2], 0).CFrame = CFrame.new(0, 0.2, 0) * FLAT
+		for index = 1, 12 do
+			local around = CFrame.new(0, 0.2, 0) * CFrame.Angles(0, index * math.pi / 6, 0)
+			local long = if index % 2 == 0 then 2.4 else 1.3
+			local shade = if index % 2 == 0 then colors[3] else colors[2]
+			cone(spot, around * CFrame.new(0, 0, -4.8), 0.6, long, shade)
 		end
 	end,
 	Crystal = function(spot, colors)
@@ -58,13 +62,15 @@ local SHAPES: { [Name]: (spot: Part, colors: { Color3 }) -> () } = {
 	end,
 }
 
-return function(name: Name): Kit.Builder
+-- With `withGame`, over the pillar and the specks the game has today, in place of the emitter of its own.
+return function(name: Name, withGame: boolean?): Kit.Builder
 	return function(folder: Folder, options: Kit.Options): Kit.Look
 		local colors = Kit.Colors[name]
 		local spot = Kit.host(folder, options.at, Vector3.one)
 		SHAPES[name](spot, colors)
-		local streams: { Kit.Stream } = {}
-		if not options.low then
+		local base = if withGame then AuraGame(name)(folder, options) else nil
+		local streams: { Kit.Stream } = if base then base.streams else {}
+		if not options.low and not base then
 			local host = Kit.host(folder, options.at + Vector3.new(0, 1.8, 0), BODY)
 			local isDark = name == "Shadow"
 			local emitter = Kit.emitter(host, if isDark then Kit.SMOKE else Kit.SPARKLE, {
@@ -92,9 +98,12 @@ return function(name: Name): Kit.Builder
 			seconds = 6,
 			cues = {},
 			streams = streams,
-			step = function(t: number)
+			step = function(t: number, eye: Vector3)
+				if base then
+					base.step(t, eye)
+				end
 				local float = 0.18 * math.sin(t * math.pi * 2 / 3)
-				local up = if name == "Shadow" then 0 else float
+				local up = if name == "Crystal" then float else 0
 				spot.CFrame = options.at
 					* CFrame.new(0, up, 0)
 					* CFrame.Angles(0, math.rad(TURN * t), 0)

@@ -63,7 +63,7 @@ panel no lo ve nadie.
 
 | Fase | Dura | Regla |
 |---|---|---|
-| Anticipación | 0,3 a 1 s; hasta 3 en el peldaño 4 | Algo se junta, baja o se cierra **hacia** el punto. Es lo que hace mirar. **Acaba en un vacío de 0,1 s:** todo se recoge y no queda nada justo antes del golpe |
+| Anticipación | 0,3 a 1 s; hasta 3 en el peldaño 4 | Algo se junta, baja o se cierra **hacia** el punto. Es lo que hace mirar, así que va donde ya se mira: en el suelo, no en el cielo. **Acaba en un vacío de 0,1 s:** todo se recoge y no queda nada justo antes del golpe |
 | Golpe | 0,05 a 0,15 s | Lo más claro y a su tamaño casi de golpe. Un solo golpe por efecto |
 | Resto | 0,4 a 1,2 s | Frenando: el 80 % del camino en el primer tercio |
 | Salida | 0,2 a 0,4 s | Se estrecha o se apaga. La luz primero y el humo después. Nada desaparece de un fotograma a otro |
@@ -77,6 +77,7 @@ Si parece largo, recórtalo a la mitad, no un poco.
 - Diséñalo en gris. Si en gris no se lee, el color no lo arregla.
 - Tres valores en el golpe: claro y fino en el centro, cuerpo saturado, y una capa **oscura del
   mismo tono** donde el efecto toca el suelo. Sobre nieve, la oscura es la que se lee.
+- Si dos cosas se distinguen solo por el color, falta forma: cada mutación lleva su silueta.
 - El blanco es una línea, no una mancha. Dos capas grandes con `LightEmission` 1 encimadas ya son
   una mancha.
 - Nada de círculos perfectos que crecen y se desvanecen: el anillo se rompe (receta 3).

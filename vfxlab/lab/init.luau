@@ -61,6 +61,9 @@ local LOOKS: { [string]: Kit.Builder } = {
 	CrownGolden = Crown("Golden"),
 	CrownCrystal = Crown("Crystal"),
 	CrownShadow = Crown("Shadow"),
+	BothGolden = Crown("Golden", true),
+	BothCrystal = Crown("Crystal", true),
+	BothShadow = Crown("Shadow", true),
 }
 local ORDER =
 	{ "AuraGolden", "AuraCrystal", "AuraShadow", "RingSmall", "Birth", "Star", "RingBig", "Strike" }
