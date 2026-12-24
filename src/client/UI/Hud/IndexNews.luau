@@ -1,6 +1,6 @@
 --!strict
--- IndexNews: when the button of the index has its mark: while the reward of a biome waits to be
--- collected, and from a species or a mutation the player never had until they open the index. What the
+-- IndexNews: when the button of the index has its mark: while the reward of a biome or of a species waits
+-- to be collected, and from a species or a mutation the player never had until they open the index. What the
 -- collection brings when it loads is no news.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

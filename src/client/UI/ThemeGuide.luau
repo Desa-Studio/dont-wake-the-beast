@@ -84,12 +84,31 @@ return frozen({
 		TextStroke = 2.4,
 		Lift = 2.4,
 		PenLift = 24,
+		-- The line under the name of the pen, `Gap` px from it.
+		Away = frozen({ Size = Vector2.new(330, 34), Gap = 4 }),
 		Near = 55,
 		Far = 260,
 		Delivery = ColorSequence.new(hex(0x8CF04A), hex(0x2FA51B)),
 		Plate = ColorSequence.new(hex(0xFFD84D), hex(0xF09A12)),
 		Pen = ColorSequence.new(hex(0x6CC8FF), hex(0x2374D8)),
 		Cart = ColorSequence.new(hex(0x9FB4CC), hex(0x4E6580)),
+	}),
+	-- What a delivery adds, over the own pen (UI/World/DeliveryTag): a box of `Size` real px, `Compact` times
+	-- that on a phone, that starts `Lift` studs over the ground, rises `Rise` more and fades in the last
+	-- `Fade` of its time: `Seconds`, or `Rich` for one with a name over the number.
+	Gain = frozen({
+		Size = Vector2.new(330, 104),
+		Compact = 0.7,
+		Name = 40,
+		Number = 60,
+		Stroke = 4,
+		Lift = 9,
+		Rise = 4,
+		Seconds = 1.6,
+		Rich = 2.2,
+		Count = 0.5,
+		Fade = 0.35,
+		Fill = ColorSequence.new(hex(0xDCFFB0), hex(0x6BE22A)),
 	}),
 	-- The trail of arrows on the ground.
 	Ring = frozen({ Color = BRIGHT }),
