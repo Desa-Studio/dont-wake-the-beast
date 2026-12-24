@@ -697,9 +697,9 @@ ty = -0.95
 
 [sleep_pose.Head]
 rx = 16.0
-tx = 0.2
-ty = -0.45
-tz = -0.2
+tx = 0.15
+ty = -0.34
+tz = -0.17
 
 [sleep_pose.LegFL]
 rz = -24.0
