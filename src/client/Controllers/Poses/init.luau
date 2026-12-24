@@ -98,12 +98,16 @@ local function drop(userId: number)
 	end
 end
 
--- Whether the character `root` belongs to is alive and near enough for its pose to be seen.
-local function isSeen(root: BasePart, humanoid: Humanoid): boolean
+-- How far `root` is from the camera.
+local function distanceTo(root: BasePart): number
 	local cameraPosition = ctx.deps.cameraPosition
 	local camera = if cameraPosition then cameraPosition() else nil
-	return humanoid.Health > 0
-		and (camera == nil or (camera - root.Position).Magnitude < Config.MaxDistance)
+	return if camera then (camera - root.Position).Magnitude else 0
+end
+
+-- Whether the character `root` belongs to is alive and near enough for its pose to be seen.
+local function isSeen(root: BasePart, humanoid: Humanoid): boolean
+	return humanoid.Health > 0 and distanceTo(root) < Config.MaxDistance
 end
 
 -- The body of `userId`, about to do `act`, or nil while their character is not all here.
@@ -134,6 +138,9 @@ local function bodyOf(userId: number, act: Act): Body?
 		calm = 0,
 		hands = Config.Carry.EmptyHands,
 		sway = CFrame.identity,
+		start = { hands = Config.Carry.EmptyHands, sway = CFrame.identity },
+		owed = 0,
+		isFar = false,
 	}
 end
 
@@ -172,7 +179,9 @@ local function check()
 	carts = CollectionService:GetTagged(CART_TAG)
 	weigh()
 	for userId, body in bodies do
-		if not isValid(userId, body) then
+		if isValid(userId, body) then
+			body.isFar = distanceTo(body.root) > Config.FarDistance
+		else
 			drop(userId)
 		end
 	end
@@ -248,13 +257,19 @@ local function step(userId: number, body: Body, seconds: number)
 	if act and act ~= body.act then
 		Acts.turnTo(body, act)
 	end
-	local span = if act then Config.BlendIn else -Config.BlendOut
-	body.weight = math.clamp(body.weight + seconds / span, 0, 1)
+	local blend = if act then Config.BlendIn else -Config.BlendOut
+	body.weight = math.clamp(body.weight + seconds / blend, 0, 1)
 	if body.weight <= 0 or body.humanoid.Health <= 0 then
 		drop(userId)
 		return
 	end
-	local entry = held[userId]
+	-- Far away, a pose is made half as often: nobody can tell.
+	body.owed += seconds
+	if body.isFar and body.owed < Config.FarSeconds then
+		return
+	end
+	local span, entry = body.owed, held[userId]
+	body.owed = 0
 	Acts.step(body, {
 		speed = speedOf(userId),
 		weight = loadOf(userId),
@@ -262,7 +277,7 @@ local function step(userId: number, body: Body, seconds: number)
 		trained = trained[userId] or 0,
 		held = if entry then entry.seconds else math.huge,
 		hands = if entry then entry.hands else nil,
-	}, seconds)
+	}, span)
 end
 
 local function onFrame(seconds: number)
@@ -297,6 +312,10 @@ end
 -- Has `userId` do `act` for as long as it takes.
 local function begin(userId: number, act: Act)
 	moments[userId] = { act = act, left = MOMENTS[act] or 0 }
+	local body = bodies[userId]
+	if body and body.act == act then
+		Acts.turnTo(body, act)
+	end
 end
 
 -- The beast of `model` got away awake: whoever lost it jumps.
@@ -332,20 +351,28 @@ function Poses.start()
 	end)
 end
 
--- Has the player `userId` hold the beast of `model` with their hands at `hands`, from the root.
+-- Has the player `userId` hold the beast of `model` with their hands at `hands`, from the root. One that
+-- takes the place of another is up already.
 function Poses.hold(userId: number, hands: Pose.Hands, model: Instance)
 	local entry = held[userId]
 	if entry and entry.model == model then
 		entry.hands = hands
 		return
 	end
-	held[userId] = { hands = hands, model = model, weight = weightOf(model), seconds = 0 }
+	held[userId] = {
+		hands = hands,
+		model = model,
+		weight = weightOf(model),
+		seconds = if entry then entry.seconds else 0,
+	}
 	moments[userId] = nil
 end
 
--- Frees the hands of `userId`; with `down`, they have just put what they held on the ground.
-function Poses.letGo(userId: number, down: boolean)
-	if held[userId] == nil then
+-- Frees the hands of `userId` from the beast of `model`, if that is the one they hold; with `down`, they
+-- have just put it on the ground.
+function Poses.letGo(userId: number, model: Instance, down: boolean)
+	local entry = held[userId]
+	if entry == nil or entry.model ~= model then
 		return
 	end
 	held[userId] = nil

@@ -18,8 +18,11 @@ type Joint = {
 	read outOf: CFrame,
 	read turned: CFrame,
 	read back: CFrame,
+	-- Whether its axes are those of its part, as in an R15 avatar, and where it is, not turned.
+	read isStraight: boolean,
+	read socket: CFrame,
 	base: CFrame,
-	written: CFrame?,
+	written: CFrame,
 	-- Where it was when the pose last became another one.
 	from: CFrame,
 }
@@ -32,8 +35,12 @@ export type Rig = {
 	read arms: { read left: LimbRules.Arm, read right: LimbRules.Arm },
 	-- How far the change from one pose to the next has gone, from 0 to 1.
 	settled: number,
+	-- The pose its joints hold whole, by its serial number.
+	serial: number?,
 }
 
+-- No turn at all.
+local REST = CFrame.identity
 -- The joints of an R6 avatar by the name of what they move in an R15 one.
 local STIFF: { [string]: JointName } = {
 	RootJoint = "Root",
@@ -78,9 +85,6 @@ local ELBOW_SHARE = 0.45
 -- Behind the torso and a little down: where the elbows of an arm that reaches point.
 local ELBOWS = Vector3.new(0, -0.3, 1)
 
--- No turn at all.
-local REST = CFrame.identity
-
 local Rig = {}
 
 local function jointOf(found: Instance): Joint
@@ -93,8 +97,10 @@ local function jointOf(found: Instance): Joint
 		outOf = at.C1:Inverse(),
 		turned = turned,
 		back = turned:Inverse(),
+		isStraight = turned == CFrame.identity,
+		socket = CFrame.new(at.C0.Position),
 		base = at.Transform,
-		written = nil,
+		written = REST,
 		from = at.Transform,
 	}
 end
@@ -192,6 +198,7 @@ function Rig.take(character: Instance): Rig?
 			right = armOf(joints, "Right", stiff),
 		},
 		settled = 1,
+		serial = nil,
 	}
 end
 
@@ -211,21 +218,28 @@ function Rig.isOf(rig: Rig, character: Instance): boolean
 end
 
 -- Turns `joint` as `turn` says, along the axes of its part, over what the animation has it at. Returns
--- where the part it moves is from the part it hangs from.
+-- what is in the joint now.
 local function turnJoint(rig: Rig, joint: Joint, turn: CFrame, weight: number): CFrame
 	local at = joint.at
-	local now = at.Transform
-	-- An animation that rests, or that does not move this joint, leaves here what the pose wrote.
-	if now ~= joint.written then
-		joint.base = now
+	local isSettled = rig.settled >= 1
+	if weight <= 0 and isSettled then
+		return at.Transform
 	end
-	local nextTransform = joint.base:Lerp(joint.back * turn * joint.turned, weight)
-	if rig.settled < 1 then
-		nextTransform = joint.from:Lerp(nextTransform, rig.settled)
+	local goal = if joint.isStraight then turn else joint.back * turn * joint.turned
+	if weight < 1 then
+		local now = at.Transform
+		-- An animation that rests, or that does not move this joint, leaves here what the pose wrote.
+		if now ~= joint.written then
+			joint.base = now
+		end
+		goal = joint.base:Lerp(goal, weight)
 	end
-	at.Transform = nextTransform
-	joint.written = at.Transform
-	return joint.c0 * nextTransform * joint.outOf
+	if not isSettled then
+		goal = joint.from:Lerp(goal, rig.settled)
+	end
+	at.Transform = goal
+	joint.written = goal
+	return goal
 end
 
 -- Has both arms reach for `hands`, from the root, with the torso at `torso`.
@@ -233,7 +247,7 @@ local function reach(rig: Rig, hands: Pose.Hands, torso: CFrame, weight: number)
 	local joints = rig.joints
 	for _, isLeft in { true, false } do
 		local shoulder = if isLeft then joints.LeftShoulder else joints.RightShoulder
-		local from = torso * CFrame.new(shoulder.c0.Position)
+		local from = torso * shoulder.socket
 		local held = LimbRules.reach(
 			if isLeft then rig.arms.left else rig.arms.right,
 			from:PointToObjectSpace(if isLeft then hands.left else hands.right),
@@ -271,7 +285,8 @@ local function writeStiff(rig: Rig, pose: Pose.Pose, weight: number)
 	local waist = turns.Waist
 	local whole = STIFF_HIPS * turns.Root * waist * STIFF_HIPS:Inverse()
 	local body = weight * pose.body
-	local torso = turnJoint(rig, joints.Root, whole, body)
+	local root = joints.Root
+	local torso = root.c0 * turnJoint(rig, root, whole, body) * root.outOf
 	turnJoint(rig, joints.Neck, turns.Neck, body)
 	local upright, legs = waist:Inverse(), weight * pose.legs
 	turnJoint(rig, joints.LeftHip, upright * turns.LeftHip, legs)
@@ -282,8 +297,9 @@ end
 local function writeJointed(rig: Rig, pose: Pose.Pose, weight: number)
 	local joints, turns = rig.joints, pose.turns
 	local body = weight * pose.body
-	local hips = turnJoint(rig, joints.Root, turns.Root, body)
-	local torso = hips * turnJoint(rig, joints.Waist, turns.Waist, body)
+	local root, waist = joints.Root, joints.Waist
+	local hips = root.c0 * turnJoint(rig, root, turns.Root, body) * root.outOf
+	local torso = hips * waist.c0 * turnJoint(rig, waist, turns.Waist, body) * waist.outOf
 	turnJoint(rig, joints.Neck, turns.Neck, body)
 	turnJoint(rig, joints.LeftWrist, turns.LeftWrist, weight)
 	turnJoint(rig, joints.RightWrist, turns.RightWrist, weight)
@@ -295,8 +311,17 @@ local function writeJointed(rig: Rig, pose: Pose.Pose, weight: number)
 end
 
 -- Writes `pose` on the joints of `rig`, covering the animation by `weight`, from 0 to 1. Every step of
--- the simulation, after the animation: what is written before is lost.
+-- the simulation, after the animation: what is written before is lost. A pose that covers it all and was
+-- written in the step before is only put back: a slow device steps more often than it draws.
 function Rig.write(rig: Rig, pose: Pose.Pose, weight: number)
+	local isWhole = weight * pose.body * pose.legs * rig.settled >= 1
+	if isWhole and rig.serial == pose.serial then
+		for _, joint in rig.joints do
+			joint.at.Transform = joint.written
+		end
+		return
+	end
+	rig.serial = if isWhole then pose.serial else nil
 	if rig.stiff then
 		writeStiff(rig, pose, weight)
 	else

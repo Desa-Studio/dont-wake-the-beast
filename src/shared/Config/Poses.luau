@@ -142,6 +142,9 @@ export type PosesConfig = {
 	read EaseSeconds: number,
 	-- Farther than this from the camera a player keeps the animation of their avatar.
 	read MaxDistance: number,
+	-- Farther than this its pose is made again only once in so many seconds.
+	read FarDistance: number,
+	read FarSeconds: number,
 	-- How often the client looks again at which treadmills, carts and characters there are.
 	read CheckSeconds: number,
 	-- Rising or falling faster than this, the legs are in the air.
@@ -160,6 +163,8 @@ local Poses: PosesConfig = table.freeze({
 	TurnSeconds = 0.16,
 	EaseSeconds = 0.15,
 	MaxDistance = 170,
+	FarDistance = 70,
+	FarSeconds = 1 / 32,
 	CheckSeconds = 0.25,
 	AirSpeed = 8,
 	Run = table.freeze({

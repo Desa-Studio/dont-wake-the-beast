@@ -206,6 +206,25 @@ describe("Poses around a beast", function()
 	end)
 end)
 
+describe("Poses of a fright on top of another", function()
+	itWhereTheEngineSteps("jumps again when another beast wakes up", function()
+		local character = Avatars.r15(harness, CARRIER)
+		local first, second = carried(), ClientHarness.beast(harness, "Carried", Vector3.zero)
+		second:SetAttribute("Carrier", CARRIER)
+		ClientHarness.check(harness)
+		for _, model in { first, second } do
+			model:SetAttribute("LostBy", CARRIER)
+			model:SetAttribute("Awake", true)
+			lose(model, "Loose")
+			play(0.6)
+			model:Destroy()
+		end
+
+		-- The first fright alone would be over by now.
+		expect(PoseSteps.turnOf(character, "LeftShoulder")).toBeGreaterThan(40)
+	end)
+end)
+
 describe("Poses of who catches a beast", function()
 	itWhereTheEngineSteps("crouches while the server says that a player catches a beast", function()
 		local character = Avatars.r15(harness, CARRIER)
