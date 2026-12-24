@@ -3,8 +3,12 @@
 -- how long it lasts and whether it shows in `Low` (decision D98), the flash of a rebirth and how
 -- hard the camera shakes. Starting values, seen in Studio and not on a phone yet.
 
--- One emitter of a burst. The textures ship inside Roblox: nothing had to be uploaded.
+local ParticleSheets = require(script.Parent.ParticleSheets)
+
+-- One emitter of a burst: a picture of our own, and the texture that ships inside Roblox that is seen
+-- without it.
 export type Particles = {
+	read Sheet: ParticleSheets.Sheet?,
 	read Texture: string,
 	-- How many come out at once, and then how many per second for `EmitSeconds`. A phone makes 100
 	-- per second at most from one emitter.
@@ -173,8 +177,15 @@ local CLOUD: Particles = table.freeze({
 })
 
 -- What jumps out of a mutated beast: its glints in `color`, `size` studs at most.
-local function glints(color: Color3, count: number, speed: number, size: number): Particles
+local function glints(
+	color: Color3,
+	count: number,
+	speed: number,
+	size: number,
+	sheet: ParticleSheets.Sheet?
+): Particles
 	return table.freeze({
+		Sheet = sheet,
 		Texture = SPARKLE,
 		Burst = count,
 		Rate = 0,
@@ -193,13 +204,14 @@ end
 
 -- The dark smoke round what is violet.
 local INK: Particles = table.freeze({
+	Sheet = ParticleSheets.Smoke,
 	Texture = SMOKE,
 	Burst = 12,
 	Rate = 0,
 	Color = ColorSequence.new(Color3.fromRGB(62, 14, 120), Color3.fromRGB(20, 4, 48)),
 	Lifetime = NumberRange.new(0.5, 0.9),
-	Size = sequence(1.5, 5, 6.5),
-	Transparency = sequence(0.15, 0.4, 1),
+	Size = sequence(2.5, 7, 8),
+	Transparency = sequence(0, 0.1, 1),
 	Speed = NumberRange.new(8, 16),
 	Spread = 180,
 	Drag = 4,
@@ -305,8 +317,8 @@ local BURSTS: { [string]: BurstLook } = {
 		ShowsInLow = false,
 	}),
 	-- Somebody gets a mutated beast, or a star makes one (spec 007, J4).
-	GoldenBurst = mutation(GOLD, 1, 12, { glints(GOLD, 18, 30, 2.4) }),
-	CrystalBurst = mutation(ICE, 1.2, 20, { glints(ICE, 28, 42, 3) }),
+	GoldenBurst = mutation(GOLD, 1, 12, { glints(GOLD, 18, 30, 2.4, ParticleSheets.Star) }),
+	CrystalBurst = mutation(ICE, 1.2, 20, { glints(ICE, 28, 42, 3, ParticleSheets.Shard) }),
 	ShadowBurst = mutation(VIOLET, 1.4, 30, { INK, glints(VIOLET, 36, 54, 3.4) }),
 	-- The star itself, over which goes the burst of what it made.
 	StarFall = mutation(GOLD, 1.3, 46, { glints(STAR, 40, 80, 5) }),

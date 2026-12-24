@@ -102,11 +102,13 @@ return function(name: Name, withGame: boolean?): Kit.Builder
 				if base then
 					base.step(t, eye)
 				end
-				local float = 0.18 * math.sin(t * math.pi * 2 / 3)
+				-- In `Low`, which is also what who asked for less motion gets, it stands still.
+				local clock = if options.low then 0 else t
+				local float = 0.18 * math.sin(clock * math.pi * 2 / 3)
 				local up = if name == "Crystal" then float else 0
 				spot.CFrame = options.at
 					* CFrame.new(0, up, 0)
-					* CFrame.Angles(0, math.rad(TURN * t), 0)
+					* CFrame.Angles(0, math.rad(TURN * clock), 0)
 			end,
 		}
 	end
