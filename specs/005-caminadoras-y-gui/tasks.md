@@ -107,7 +107,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T010 · Efectos por nivel y momento al subir
 
-- **Hito:** S2 · **Línea:** C2 · Caminadoras en el juego · **Estado:** planned · **Depende de:** R005-T003
+- **Hito:** S2 · **Línea:** C2 · Caminadoras en el juego · **Estado:** done · **Depende de:** R005-T003
 - **Alcance:** `src/client/Controllers/TreadmillView/`, `src/shared/Config/TreadmillLooks.luau`, `tests/`
 - **Aceptación:**
   - Efectos solo cerca y solo con alguien entrenando, más ricos de nivel en nivel, y apagados con `Beast effects` en `Low`
@@ -176,7 +176,7 @@ Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de un
 
 ### R005-T017 · Coste de ocho caminadoras
 
-- **Hito:** S3 · **Línea:** C2 · Caminadoras en el juego · **Estado:** planned · **Depende de:** R005-T010, R005-T009
+- **Hito:** S3 · **Línea:** C2 · Caminadoras en el juego · **Estado:** done · **Depende de:** R005-T010, R005-T009
 - **Alcance:** `src/client/Controllers/TreadmillView/`, `docs/rendimiento.md`, `tests/`
 - **Aceptación:**
   - Ocho caminadoras de nivel 10 con sus efectos, por debajo de 0,3 ms por fotograma
