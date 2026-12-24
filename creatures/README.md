@@ -182,7 +182,8 @@ frente es −z y su lado izquierdo es −x.
   dormido es una sola malla, y toma el nivel más alto de sus huesos, sin contar `Eyes`.
 - **Alas, cuellos y tentáculos:** se mueven solos si sus huesos llevan estos nombres. Alas plegadas, `Wing` y,
   colgando de ella, `Pinion`, las dos con `mirror`: se abren al despertar. Cuellos, `Neck` con `Head` y, a
-  los lados, los mismos con `mirror`: las cabezas se mueven a destiempo. La forma `tentacled` lleva
+  los lados, los mismos con `mirror`: las cabezas se mueven a destiempo. Un `Neck` solo se mueve en un
+  cuadrúpedo y en una masa. La forma `tentacled` lleva
   `Body`, `Head` y tres tentáculos por lado en dos piezas, `ArmF`, `ArmM`, `ArmB` y `TipF`, `TipM`, `TipB`.
 - **Volúmenes** (`[[volume]]`): `ellipsoid`, `capsule`, `box` o `crystal` (un prisma de seis lados que
   va de `a` a `b` y acaba en punta), con su hueso y su material. Se

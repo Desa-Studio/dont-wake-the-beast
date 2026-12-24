@@ -2219,16 +2219,16 @@ tz = 0.18
 
 [sleep_pose.TipFL]
 rx = -35.0
-ry = 74.0
+ry = 72.0
 rz = 22.3
 tx = 1.09
 ty = 0.19
 tz = -0.42
 
 [sleep_pose.TipFR]
-rx = 62.8
-ry = -74.0
-rz = 74.0
+rx = 62.1
+ry = -72.0
+rz = 72.0
 tx = -1.01
 ty = -0.12
 tz = -0.52

@@ -10,7 +10,7 @@ from gen import clips, fiche
 from gen.fiche import PLANS
 
 from .helpers import fiche_of, quadruped, vol
-from .test_clips_plans import bone, crawler, mass, path
+from .test_clips_plans import FICHAS, bone, crawler, mass, path
 
 RX, RY = clips.RX, clips.RY
 
@@ -77,6 +77,15 @@ class Extras(unittest.TestCase):
                         if name != fiche.ROOT:
                             self.assertLessEqual(float(np.abs(keys[:, :3]).max()), clips.MAX_TURN)
 
+    def test_no_joint_of_a_legendary_turns_past_its_limit(self):
+        # On its own fiche: what Awake adds goes on top of the posture the pieces rise from.
+        for path_ in sorted(FICHAS.glob("*_legendary.toml")):
+            for clip in clips.make(fiche.load(path_)).values():
+                for name, keys in clip.tracks.items():
+                    if name != fiche.ROOT:
+                        with self.subTest(f"{path_.stem} {clip.name} {name}"):
+                            self.assertLessEqual(float(np.abs(keys[:, :3]).max()), clips.MAX_TURN)
+
     def test_the_wings_open_as_it_wakes_and_end_folded(self):
         creature = winged()
         awake = clips.make(creature)["Awake"]
@@ -118,7 +127,8 @@ class Extras(unittest.TestCase):
 
 class Tentacled(unittest.TestCase):
     def test_it_needs_its_six_arms(self):
-        self.assertEqual(len(PLANS["tentacled"]), 14)
+        self.assertEqual({each[3] for each in PLANS["tentacled"] if each.startswith("Arm")}, set("FMB"))
+        self.assertEqual(sum(each.startswith("Tip") for each in PLANS["tentacled"]), 6)
         self.assertLessEqual(len(PLANS["tentacled"]), fiche.MAX_BONES_LEGENDARY)
 
     def test_a_tripod_is_always_on_the_ground(self):

@@ -7,7 +7,7 @@ have: one without any of these moves as its plan says and no more.
   `PinionR`, the long feathers, from the wrist. They open as it wakes and fold again.
 - Necks: `Neck`, with the `Head` that the plan moves, and to the sides `NeckL` with `HeadL` and
   `NeckR` with `HeadR`. No two of them do the same at the same time. A `Neck` alone is moved here
-  in a quadruped only: the plans that have one move it themselves.
+  in a quadruped only: a mass moves its own, and in the other plans it goes with the body.
 """
 
 from __future__ import annotations
