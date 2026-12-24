@@ -10,6 +10,10 @@ export type CartLook = {
 	read Accent: Color3,
 	read Size: Vector3,
 	read Wheels: number,
+	-- How far what is on the wheels leans to each side as it rolls, in degrees, and how many studs of road
+	-- one lean and back takes.
+	read Sway: number,
+	read SwayStuds: number,
 }
 
 export type CartLooksConfig = {
@@ -54,6 +58,8 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Accent = Color3.fromRGB(255, 200, 60),
 			Size = Vector3.new(5, 1.2, 7),
 			Wheels = 4,
+			Sway = 1.4,
+			SwayStuds = 12,
 		}),
 		table.freeze({
 			Name = "Farm Cart",
@@ -61,6 +67,8 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Accent = Color3.fromRGB(120, 255, 120),
 			Size = Vector3.new(5.5, 1.2, 8),
 			Wheels = 4,
+			Sway = 0.7,
+			SwayStuds = 15,
 		}),
 		table.freeze({
 			Name = "Iron Hauler",
@@ -68,6 +76,8 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Accent = Color3.fromRGB(80, 200, 255),
 			Size = Vector3.new(6, 1.4, 9),
 			Wheels = 6,
+			Sway = 0.35,
+			SwayStuds = 10,
 		}),
 		table.freeze({
 			Name = "Neon Cruiser",
@@ -75,6 +85,8 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Accent = Color3.fromRGB(255, 60, 220),
 			Size = Vector3.new(6.5, 1.4, 10),
 			Wheels = 6,
+			Sway = 0.5,
+			SwayStuds = 24,
 		}),
 		table.freeze({
 			Name = "Beast Barge",
@@ -82,6 +94,8 @@ local CartLooks: CartLooksConfig = table.freeze({
 			Accent = Color3.fromRGB(255, 160, 0),
 			Size = Vector3.new(7, 1.6, 11),
 			Wheels = 8,
+			Sway = 1.1,
+			SwayStuds = 30,
 		}),
 	}),
 	ShakeStuds = 0.15,

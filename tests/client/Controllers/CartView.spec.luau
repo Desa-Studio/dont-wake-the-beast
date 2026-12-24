@@ -1,5 +1,6 @@
 --!strict
--- Tests for CartView: every client draws each cart over the server's body of it (decision D77).
+-- Tests for CartView with the blocks it draws a cart with while its meshes do not come (decision D77).
+-- What it does with the meshes is in CartView/Models.spec.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -22,6 +23,12 @@ local harness: ClientHarness.Harness
 beforeEach(function()
 	jest.resetModules()
 	harness = ClientHarness.new()
+	-- The one of the modules that boot now, not the one of the test before.
+	local Log = require(ReplicatedStorage.Shared.Infra.Log)
+	jest.spyOn(Log, "warn").mockImplementation(function() end)
+	harness.createMeshPart = function(): BasePart
+		error("no such mesh")
+	end
 	ClientHarness.boot(harness)
 end)
 
