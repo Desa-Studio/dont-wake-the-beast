@@ -46,9 +46,10 @@ table.freeze(BEASTS)
 local LEAD_SECONDS = 30
 local LOOK_SECONDS = 0.5
 -- Nearer than `ARROW.FullSize` the arrow shrinks, so that it looks no bigger from up close, down to this
--- many times its size. It goes away for a player so many studs from its target, and for a camera so near it.
+-- many times its size. It goes away for a player so many studs from its target, less than from where they
+-- capture a beast (Config/Trip.CaptureDistance), and for a camera so near it.
 local LEAST_SCALE = 0.15
-local THERE_STUDS = 10
+local THERE_STUDS = 7
 local CAMERA_STUDS = 8
 
 local changed: Packages.Signal<Tutorial.TutorialView?> = Signal.new()

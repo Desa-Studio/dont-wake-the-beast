@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local TripConfig = require(ReplicatedStorage.Shared.Config.Trip)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
 local ShopSteps = require(ReplicatedStorage.Tests.client.ShopSteps)
@@ -70,6 +71,9 @@ describe("The arrow of the tutorial from up close", function()
 
 	it("goes away once the player is there, and comes back when they leave", function()
 		pointAt(30)
+		expect(arrow()).never.toBeNil()
+		-- Until the button that captures a beast shows, it still leads there.
+		pointAt(TripConfig.CaptureDistance)
 		expect(arrow()).never.toBeNil()
 		pointAt(6)
 		expect(arrow()).toBeNil()

@@ -23,6 +23,17 @@ Captura y entrega, desde que arranca el cliente. «Andando», desde que el guion
 - **Círculos:** cruzar andando el centro de `Upgrades` (a 0,2 studs) y el de `Rebirth` (a 0,4), a 18,4 studs por segundo, no abre ninguna ventana.
 - **`Swamp`:** entre `x = -8` y `4`, a `z = -685`, todo es sólido: ya no se entra al hueco. **A la vista sigue habiendo una rendija** junto al colmillo (06): cerrarla pide cambiar la malla.
 
+**La flecha grande tapaba la pantalla de cerca** (hallazgo de C3, jugando). No encogía por debajo de su tamaño base. Visto en el juego después del arreglo:
+
+| Dónde | Qué se ve |
+|---|---|
+| PC, cámara a 46 y a 31 studs | La flecha mide unos 75 píxeles de alto de 823 y deja libre el texto (16 y 17) |
+| iPhone 7 simulado, jugador a 13 studs | Pequeña; su punta asoma por debajo del texto, que se lee entero (18) |
+| A 6,8 studs del destino | Se quita, con el botón `Capture` ya puesto (19) |
+| Parado en el círculo de `Rebirth`, en el último paso | Sin flecha con la ventana abierta (20) |
+
+En la primera prueba se quitaba a 10 studs, antes de que saliera el botón de capturar, que sale a 8: por eso ahora es a 7.
+
 ### T014 · `Calm` y el corral
 
 | Pedido yendo a | Resbala | Quieto | Empieza | Gasta la carga |
