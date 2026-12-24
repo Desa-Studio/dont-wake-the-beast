@@ -1,0 +1,39 @@
+{
+ "models": [
+  "117921855549952"
+ ],
+ "meshes": {
+  "FarmCart_Body": {
+   "id": "rbxassetid://114624881243222",
+   "print": "4d5c08d8c454fcf6"
+  },
+  "FarmCart_Body_Glow": {
+   "id": "rbxassetid://126118102108445",
+   "print": "a92d4fbfd0b79179"
+  },
+  "FarmCart_Damage1": {
+   "id": "rbxassetid://129751805927600",
+   "print": "0122cba5c392326a"
+  },
+  "FarmCart_Damage2": {
+   "id": "rbxassetid://137331793041341",
+   "print": "20302890881093b5"
+  },
+  "FarmCart_Damage3": {
+   "id": "rbxassetid://110177174057658",
+   "print": "01549971d7001889"
+  },
+  "FarmCart_Grip": {
+   "id": "rbxassetid://73461777621578",
+   "print": "fb79f7c406a1c5aa"
+  },
+  "FarmCart_Tongue": {
+   "id": "rbxassetid://122183913159080",
+   "print": "748328c0ba84c175"
+  },
+  "FarmCart_Wheel": {
+   "id": "rbxassetid://130492654301712",
+   "print": "9a85b0fe215944ad"
+  }
+ }
+}
