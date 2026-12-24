@@ -75,6 +75,19 @@ describe("BeastView tantrum", function()
 		end)
 	end
 
+	it("opens the eyes of one of blocks, which come shut", function()
+		local _, drawing = escape("frost_common", Vector3.new(20, 0, 0))
+		local lid = drawing:FindFirstChild("LeftEyeShut") :: BasePart
+		local shut = lid.Size.Y
+
+		play(0.1)
+		expect(lid.Size.Y).toBeCloseTo(shut * 3, 2)
+		expect(lid.Color).toEqual(Tantrums.Unrest.EyeColor)
+
+		play(3)
+		expect(lid.Size.Y).toBeCloseTo(shut * 3, 2)
+	end)
+
 	it("stays by a body that runs, and catches up with it", function()
 		local body, drawing = escape("swamp_epic", Vector3.new(20, 0, 0))
 		local farthest = 0

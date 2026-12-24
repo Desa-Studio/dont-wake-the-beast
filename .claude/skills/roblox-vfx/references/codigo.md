@@ -28,6 +28,9 @@ salvo lo que se dice:
 | `NightView` (fuera de `Effects`) | La franja, las luciérnagas, las estrellas, el brillo de las dormidas (`Glows`), la bestia perdida (`StrayMarks`) y la lluvia de oro de quien trae una `Legendary` (`Shower`). Números en `NightLooks` |
 | `Tantrum` | El vapor y el polvo de una bestia que se escapa. Números en `Config/Tantrums` |
 
+Fuera de `Effects`, con su propio bucle: `GateView` (el portón que se abre), `GiantView`, `WeatherView`, `PenView` y
+`CartView`. Busca el momento por su nombre en `Controllers/` antes de dar por hecho que no tiene efecto.
+
 **Dónde está lo raro** lo manda el servidor por la clave de estado `wonders`, y la estrella, por `star`
 (`Types/Wonder`). En el cliente se leen con `ctx.WonderControls.all()` y `.star()`; los momentos son
 `WonderAppeared`, `StarCalled` y `StarFell`, en `ctx.Moments`.
@@ -44,7 +47,7 @@ salvo lo que se dice:
 | Algo que dura mientras algo es cierto | Un módulo de `Controllers/Effects/` con `mount` y `step`, como `Beacons`, y `setDetail`, como `Tantrum` |
 | Cielo, sol, niebla, color de la imagen | `ctx.AmbienceView.setLayer(capa, luz, parte)`, con la luz en `Config/Ambience`. `Omen` todavía pone su propio `ColorCorrectionEffect`: es una excepción, no un modelo |
 | Un aviso con texto | `Hud/WonderNotice` ya anuncia `Crystal`, `Shadow` y la estrella; `Hud/Announcement`, la `Legendary` y la noche. Uno a la vez; el texto, en `Config/Copy`, en inglés |
-| Un sonido | Nada: lo pone otra persona. Deja el nombre del momento en `Moments` |
+| Un sonido | Nada: lo pone otra persona. Mira en `Audio/Cues` si ya suena algo: tu golpe cae a la vez que ese sonido. Si no, deja el nombre del momento en `Moments` |
 | Decidir si pasa, dónde y cuándo | El servidor, por una señal. El cliente solo dibuja |
 
 `Effects/init.luau` tiene el único bucle: cada parte nueva se suma a `step`, a `start` (con
@@ -62,6 +65,10 @@ anillo, `Glow` si solo lleva partículas.
 receta los pide (las esquirlas, las auras), añade el campo al tipo y a `buildEmitter`.
 
 `Bursts` ya resuelve el resto: reserva de cuatro, espera entre dos, `Low` y volver a la reserva.
+**Con anticipación no basta una fila:** `Bursts` suelta todo en el segundo 0. Hace falta un módulo pequeño de
+`Effects` que cuente el tiempo en su `step`: `Rings.close` hasta 0,1 s antes, nada, y entonces `Bursts.play`. `Omen` lo
+hace así.
+
 Límites suyos que se notan:
 
 - La reserva es **por nombre**. El quinto a la vez no se ve. Para algo que les pasa a muchas
@@ -91,7 +98,7 @@ La columna y las auras ya están (`Pillars`, `Auras`). Para otro, copia la forma
 6. Sus números, en `Config/<Nombre>Looks`, como `WonderLooks`. `EffectLooks` es para los estallidos.
 
 El cliente recibe por `ctx.deps`, y todo puede faltar en una prueba: `serverTime`, `cameraPosition`,
-`ownPosition`, `frame`, `worldRoot` y `lighting`. No leas `Workspace.CurrentCamera` ni el reloj.
+`ownPosition`, `frame`, `worldRoot`, `lighting`, `userId` (el propio) y `rootOf(userId)` (el cuerpo de otro jugador). No leas `Workspace.CurrentCamera` ni el reloj.
 
 ## Efectos que se ven de lejos
 

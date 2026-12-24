@@ -54,11 +54,14 @@ def _mesh_id(assets: dict, name: str) -> str:
 
 
 def _sleep_glow_level(fiche: Fiche) -> float:
-    """How bright the glow of the sleeping body is drawn: as its brightest bone.
+    """How bright the glow of the sleeping body is drawn: as its brightest bone, or less if the fiche says so.
 
     That glow is one mesh, whatever bones it comes from. The eyes are shut, so they do not count.
+    Asleep it is never brighter than awake: a mutation that does not glow does not light up lying down.
     """
-    return max(fiche.glow_level.get(bone.name, 1.0) for bone in fiche.bones if bone.glow and not is_eyes(bone.name))
+    awake = max(fiche.glow_level.get(bone.name, 1.0) for bone in fiche.bones if bone.glow and not is_eyes(bone.name))
+    lying = fiche.asleep.glow_level if fiche.asleep is not None else None
+    return awake if lying is None else min(awake, lying)
 
 
 def _asleep(build: Build, reduced: Reduced, assets: dict) -> list[str]:

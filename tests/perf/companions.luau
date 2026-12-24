@@ -3,7 +3,8 @@
 -- M1-T5; docs/rendimiento.md). It is a script: paste it whole in `execute_luau`, on the Client of a running
 -- playtest. In Studio there are not eight players, so it boots a second copy of BeastView and of
 -- CompanionView with a clock around each, and eight unseen owners who walk in circles there. It answers a
--- JSON text with the milliseconds per frame of each, moving and standing.
+-- JSON text with the milliseconds per frame of each, moving and standing. Stand near (0, 3, -8) first: farther than
+-- 80 studs from the plaza nothing is drawn, and it measures that.
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -27,6 +28,8 @@ local KEYS = {
 	"meadow_epic:Crystal",
 }
 local SECONDS, SPEED, RADIUS = 10, 16, 6
+-- Whether the eight stay there, walking, to look at them: it measures nothing then.
+local KEEP = false
 local MIDDLE = Vector3.new(0, 3, -30)
 local FIRST_USER = 9000000001
 
@@ -49,10 +52,12 @@ for index, key in KEYS do
 	players[FIRST_USER + index], roots[FIRST_USER + index] = player, root
 end
 
-local function depsWith(frame: any): any
+local function depsWith(frame: any, worldRoot: Instance?): any
 	return {
 		frame = frame,
-		worldRoot = home,
+		worldRoot = worldRoot,
+		clock = os.clock,
+		serverTime = os.clock,
 		creatures = Creatures,
 		cameraPosition = function()
 			return (Workspace.CurrentCamera :: Camera).CFrame.Position
@@ -74,8 +79,17 @@ end
 
 local BeastView, CompanionView =
 	require(client.Controllers.BeastView) :: any, require(client.Controllers.CompanionView) :: any
-BeastView.init({ deps = depsWith(frames.BeastView) })
-CompanionView.init({ deps = depsWith(frames.CompanionView), BeastView = BeastView })
+-- Without a world this BeastView draws none of the beasts of the place: only the companions are its own.
+local trips = {
+	cargo = function()
+		return {}
+	end,
+	sprinting = function()
+		return false
+	end,
+}
+BeastView.init({ deps = depsWith(frames.BeastView), BeastView = BeastView, TripControls = trips })
+CompanionView.init({ deps = depsWith(frames.CompanionView, home), BeastView = BeastView })
 BeastView.start()
 CompanionView.start()
 
@@ -133,6 +147,9 @@ end
 
 -- The meshes arrive meanwhile.
 task.wait(6)
+if KEEP then
+	return "kept"
+end
 local moving = pass()
 speed = 0
 task.wait(3)

@@ -51,7 +51,8 @@ estallido; la que se queda hasta la captura es `Pillars`, hecha con cintas `Beam
 
 | `t` | Capa | Qué hace |
 |---|---|---|
-| −0,35 a 0 | Hilo | Cilindro claro de 0,5 studs de grueso que baja del cielo al suelo, acelerando |
+| −0,5 a −0,1 | Anillo que se cierra | A los pies, de 13 a 2,5 studs, en el tono oscuro (`Rings.close`) |
+| −0,1 a 0 | **Nada** | El vacío: el golpe se nota el doble |
 | 0 a 0,12 | Cuerpo | De 0,5 studs a 1,5 veces su ancho de reposo, frenando |
 | 0,12 a 0,7 | Cuerpo | Se asienta en su ancho de reposo |
 | 0,03 a 0,9 | Anillos | Receta 3, radio 14: el claro y el oscuro |
@@ -59,6 +60,9 @@ estallido; la que se queda hasta la captura es `Pillars`, hecha con cintas `Beam
 | 0,7 en adelante | Reposo | Respira: la transparencia va ±0,05 cada 4 s |
 | salida, 0,35 s | Cuerpo | Se estrecha hasta un hilo, acelerando, y se va |
 
+- **La anticipación va en el suelo, no en el cielo** (visto). Antes era un hilo que bajaba de 140 studs: a 40 studs
+  no asomaba en pantalla hasta 0,05 s antes del golpe, y nadie lo veía. Los aros claros que suben por la
+  columna tampoco se ven contra el cielo. Prototipo: `Looks/BirthVoid`.
 - **Dos cilindros de Neon:** corazón claro al 24 % del ancho, transparencia 0,35; cuerpo, 0,75. Con
   el corazón al 35 % era un tubo fluorescente. Alto, 140 studs.
 - **Ancho de reposo:** `math.max(distancia * 0.03, 4)`, unos 8 px en un teléfono desde cualquier
@@ -105,6 +109,9 @@ lugar y la hora del golpe (`Workspace:GetServerTimeNow()`), y cada cliente lo di
   vez a 2,4 veces de grosor, con el color del cuerpo y transparencia 0,5. Son 22 piezas, hechas una vez.
 - **La luz del golpe es el destello.** Si el cielo oscuro se aclara un instante con el rayo, eso también
   es un destello: sube en 0,12 s y no existe en `Low` ni con menos movimiento.
+- **El filtro apaga también tu efecto** (visto en el juego). Un `ColorCorrectionEffect` oscurece la pantalla entera,
+  con el rayo y la columna dentro: salió un rayo morado y sucio. Oscurece la luz del sitio, con una capa de
+  `AmbienceView`: lo que lleva `LightInfluence` 0 se queda claro.
 - **Oscurecer con `Brightness` resta;** con `TintColor`, multiplica. Restar 0,3 a un suelo que ya está
   en 0,33 (`Swamp`) lo deja casi negro, por cuentas. Mira el bioma más oscuro.
 - **Nada de repetirlo:** un segundo rayo seguido convierte el momento en tormenta y roza el tope
@@ -139,12 +146,16 @@ desiguales que se sueltan uno detrás de otro.
 - **El segundo, oscuro:** sale 0,12 s después, llega al 75 % del radio y gira al revés. En
   `Frost` es **el que se lee**; el claro casi desaparece.
 - **La transparencia no cambia.** Acaba porque ya no queda anillo.
+- **La banda, nunca más del 40 % del radio que tiene en ese momento.** Si no, un anillo grande nace como un disco
+  macizo (visto en la estrella).
 - **El que se cierra** (`Kit.closing`) es la anticipación: dice dónde va a caer algo. Termina justo
   en el fotograma del golpe.
 - Un anillo tiene un trabajo: hasta dónde llegó, o cuándo ocurre. Si al taparlo no falta nada, sobra.
 - Es plano: en una cuesta se corta con el suelo. Mira el sitio antes de pasar de radio 14.
-- **`Low`:** los dos, igual: no brillan, cuestan poco y sobre nieve hace falta el oscuro.
-- **Menos movimiento:** nacen a su tamaño, sin girar, y se funden en 0,3 s.
+- **`Low`:** los dos: no brillan, cuestan poco y sobre nieve hace falta el oscuro. La figura `Wave` de `Figures`
+  todavía quita el oscuro.
+- **Menos movimiento:** nacen a su tamaño, sin girar, y se funden en 0,3 s. Hoy `Wave` crece y gira igual, porque
+  dentro de `Effects` menos movimiento llega como `Low`.
 - **Coste:** 3 adornos cada uno.
 
 ## 4 · Estrella fugaz
@@ -162,8 +173,8 @@ Seis segundos para que todo el servidor mire arriba, vea hacia dónde va y eche 
 | 0,03 a 1 | Chispas | 24 partículas en semiesfera, 30 a 55 studs/s, `Drag` 3 |
 | 0,2 a 1,5 | Columna | Receta 1; se queda en `Crystal` y `Shadow`, y se cierra en `Golden` |
 
-- **Ideas de los vídeos, sin probar aquí:** una sombra redonda en el suelo que llega antes que la estrella, y
-  aros que suben por la columna ([videos.md](../../../../docs/vfx/videos.md)).
+- **Ideas de los vídeos, sin probar aquí:** una sombra redonda en el suelo que llega antes que la estrella
+  ([videos.md](../../../../docs/vfx/videos.md)).
 - **Recorrido:** desde unos 500 studs a un lado y 300 de alto. Una curva suave de tres puntos, igual
   para todos los clientes: el servidor manda origen, destino y hora del golpe.
 - **Estela con dos `Beam`, no con un `Trail`:** los dos extremos se calculan con el tiempo, así que
@@ -192,6 +203,23 @@ se duerme de lejos.
 | `ZOffset` | 2,5 | 2,5 | 0,5 / 2,5 |
 | Vivas a la vez | 5 | 4 | 9 + 2 |
 
+**Una forma propia a los pies** (visto en PC, de día, de noche y en `Low`). La columna baja del juego se ve a 40
+studs, pero es la misma en las tres: solo cambia el color, y en `Low` no queda nada. Debajo va una silueta que se
+reconoce en gris:
+
+| `Golden` | `Crystal` | `Shadow` |
+|---|---|---|
+| Un sol en el suelo, radio 4,9: aro y 12 puntas | 5 esquirlas flotando alrededor, a 4,9 studs, claras arriba y oscuras abajo | Un charco casi negro, radio 5,4, con tres arcos morados sueltos en el borde |
+
+- Todo son `HandleAdornment` (`Cone` y `Cylinder`) colgados de **una sola pieza que gira** a 22° por segundo: una
+  escritura por aura y fotograma. No les afecta la luz, así que guardan el color de noche.
+- **En `Low` se queda la forma,** quieta, y se van columna y partículas. Con menos movimiento, igual.
+- El oro claro tiene el mismo valor que la hierba de `Meadow`: en gris desaparece. El sol va en el tono oscuro con
+  un filo claro (este último cambio, sin ver).
+- Las medidas son para una bestia de unos 7 studs: escálalas con ella. Lo que cuestan 12 a la vez en un teléfono, sin medir.
+- Prototipo: `Looks/Crown`; `Both…` la pone con la columna del juego. Lo que no funcionó: una corona sobre el lomo,
+  que de lado es una raya.
+
 - **Nacen en la piel, no dentro:** una caja invisible un poco mayor que el cuerpo,
   `ShapeStyle = Surface`, y `ZOffset` por encima. Con la caja del tamaño del cuerpo y 1,2 studs de
   destello **no se veía nada a 16 studs**: todo quedaba tapado por la bestia.
@@ -205,7 +233,6 @@ se duerme de lejos.
   studs, más cuanto más rara.
 - **Estela en brazos o en carro:** un `Trail` de 0,45 a 0,7 s según lo rara, `WidthScale` de 1 a 0, transparencia 0,5.
   `Clear()` antes de encenderlo: sin eso traza una raya desde donde se apagó.
-- **`Low`:** nada de partículas. Queda el color del modelo.
 - **Coste:** de 4 a 11 partículas vivas por bestia y 1 o 2 emisores.
 
 ## 6 · Entrada y salida de la noche

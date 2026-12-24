@@ -79,6 +79,8 @@ export type Scenery = {
 	-- How far over its place at rest what is at `height` of the piece `name` is now, in studs; nil while it
 	-- is not drawn.
 	read liftOf: (name: string, height: number) -> number?,
+	-- Stops what floats in the air of a stage while its weather falls, or lets it float again.
+	read hushAir: (isHushed: boolean) -> (),
 }
 
 export type CartShow = {
