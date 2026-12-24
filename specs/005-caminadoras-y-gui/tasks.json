@@ -1,0 +1,1145 @@
+{
+  "spec_id": "005-caminadoras-y-gui",
+  "version": 1,
+  "title": "Caminadoras, carretas, animaciones y pantalla despejada",
+  "execution_policy": "Siete líneas a la vez, cada una en su worktree y con sus archivos; dentro de una línea, en orden de número. Une y sube solo el orquestador.",
+  "milestones": [
+    {
+      "id": "S1",
+      "title": "Primera versión en el juego",
+      "status": "planned",
+      "window": "noche del 2026-12-23",
+      "release_target": null,
+      "depends_on": [],
+      "task_ids": [
+        "R005-T001",
+        "R005-T002",
+        "R005-T003",
+        "R005-T004",
+        "R005-T005",
+        "R005-T006",
+        "R005-T007",
+        "R005-T008"
+      ],
+      "release_gate_task": "R005-T008",
+      "exit_criteria": [
+        "Cada línea tiene algo jugable en la rama"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Todo completo",
+      "status": "planned",
+      "window": "noche del 2026-12-23",
+      "release_target": null,
+      "depends_on": [
+        "S1"
+      ],
+      "task_ids": [
+        "R005-T009",
+        "R005-T010",
+        "R005-T011",
+        "R005-T012",
+        "R005-T013",
+        "R005-T014",
+        "R005-T015"
+      ],
+      "release_gate_task": "R005-T015",
+      "exit_criteria": [
+        "Once caminadoras, cinco carretas, todas las posturas y ventanas"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Repaso jugando y cierre",
+      "status": "planned",
+      "window": "noche del 2026-12-23",
+      "release_target": null,
+      "depends_on": [
+        "S2"
+      ],
+      "task_ids": [
+        "R005-T016",
+        "R005-T017",
+        "R005-T018",
+        "R005-T019",
+        "R005-T020",
+        "R005-T021",
+        "R005-T022",
+        "R005-T023"
+      ],
+      "release_gate_task": "R005-T023",
+      "exit_criteria": [
+        "C01 a C08 con evidencia"
+      ]
+    }
+  ],
+  "acceptance_scenarios": [
+    {
+      "id": "C01",
+      "title": "Las once caminadoras se ven en el juego, montadas y en movimiento, y cada una se reconoce en miniatura"
+    },
+    {
+      "id": "C02",
+      "title": "Se entrena en cada nivel sin engancharse al subir ni al bajar; un carro no se traba con ella"
+    },
+    {
+      "id": "C03",
+      "title": "Quien mira a otro jugador ve su postura: entrenar, tirar, cargar, capturar y entregar, en R15 y en R6"
+    },
+    {
+      "id": "C04",
+      "title": "Las cinco carretas van a `Volcano` y vuelven sin que nada atraviese al jugador ni tape la cámara"
+    },
+    {
+      "id": "C05",
+      "title": "La pantalla cumple los límites en iPhone 7, iPhone 17 Pro, tableta y PC, en casa, en viaje y entrenando"
+    },
+    {
+      "id": "C06",
+      "title": "Un jugador nuevo termina el tutorial siguiendo la línea al pie de la letra desde las ocho parcelas"
+    },
+    {
+      "id": "C07",
+      "title": "Los puestos abren y cierran su ventana al acercarse y alejarse, sin robar el foco en medio de un viaje"
+    },
+    {
+      "id": "C08",
+      "title": "La puerta completa en verde en `noche-2026-12-24` y la CI de GitHub en verde"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R005-T001",
+      "milestone": "S1",
+      "title": "Plan, rama y contratos",
+      "prompt": "Sigue la ficha de R005-T001 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [],
+      "status": "done",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "ORQ",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "specs/005-caminadoras-y-gui/",
+        "src/shared/Types/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "La rama lleva los detalles de D141 y D142 y los recorridos",
+        "Cada archivo tiene una sola línea que lo escribe",
+        "El plan está en Linear"
+      ],
+      "verify": "`lune run tools/arch` sin errores",
+      "scenario_ids": [],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T002",
+      "milestone": "S1",
+      "title": "Caminadoras de los niveles 0 a 3, hasta Roblox",
+      "prompt": "Sigue la ficha de R005-T002 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T001"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Subir a Roblox, autorizado por el usuario para esta noche (D06). Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C1",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "treadgen/",
+        "src/shared/Config/TreadmillModels/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Los once diseños escritos en `treadgen/disenos.md`: bestia dormida, silueta, cinta, pieza que se mueve y efecto de cada nivel",
+        "Niveles 0 a 3 modelados, con lámina de frente, espalda y perfil mirada de cerca, y dentro de su techo de triángulos",
+        "Subidos al grupo, con sus identificadores en `treadgen/approved/<nivel>/assets.json` y el módulo generado"
+      ],
+      "verify": "Lámina, triángulos por malla y el módulo cargado en Studio",
+      "scenario_ids": [
+        "C01"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T003",
+      "milestone": "S1",
+      "title": "Hueco de 9 × 14 y dibujante de modelos",
+      "prompt": "Sigue la ficha de R005-T003 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T001"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C2",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/Controllers/TreadmillView/",
+        "src/server/Services/World/TreadmillShow.luau",
+        "src/shared/Rules/WorldLayout.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "El hueco mide 9 × 14, no toca la entrega ni la carreta aparcada y se sube y se baja sin engancharse",
+        "Un nivel con modelo se dibuja desde `Config/TreadmillModels`, con la cinta corriendo y las piezas en movimiento; sin modelo o sin malla, con bloques",
+        "Lo que mueve al corredor ya no está en `TreadmillView`"
+      ],
+      "verify": "Puerta en verde; jugado en los niveles 0 y 10",
+      "scenario_ids": [
+        "C01",
+        "C02"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T004",
+      "milestone": "S1",
+      "title": "Correr en la caminadora y tirar de la carreta",
+      "prompt": "Sigue la ficha de R005-T004 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T001"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C3",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/Controllers/Poses/",
+        "src/shared/Config/Poses.luau",
+        "src/shared/Rules/PoseRules.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Quien entrena corre en el sitio, más rápido e inclinado cuanta más `Speed`, y se cansa al rato",
+        "Quien tira va inclinado, con las dos manos en el asa, y mueve las piernas a su paso; parado, descansa",
+        "Se ve igual en los demás clientes, en R15 y R6"
+      ],
+      "verify": "Puerta en verde; capturas de frente y perfil en R15 y R6",
+      "scenario_ids": [
+        "C03"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T005",
+      "milestone": "S1",
+      "title": "Carretas 1 y 2, hasta Roblox y en el juego",
+      "prompt": "Sigue la ficha de R005-T005 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T001"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Subir a Roblox, autorizado por el usuario para esta noche (D06). Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C4",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "cartgen/",
+        "src/shared/Config/CartModels/",
+        "src/client/Controllers/CartView/",
+        "src/shared/Config/CartLooks.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Las cinco carretas diseñadas en `cartgen/disenos.md`",
+        "`Rickety Wagon` y `Farm Cart` modeladas, subidas y dibujadas sobre el cuerpo del servidor, con ruedas que giran y asa según D11",
+        "Las bestias siguen en sus asientos y se ve al jugador por encima"
+      ],
+      "verify": "Puerta en verde; viaje a `Meadow` y vuelta con cada una",
+      "scenario_ids": [
+        "C04"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T006",
+      "milestone": "S1",
+      "title": "Ventanas de renacimiento y mejoras",
+      "prompt": "Sigue la ficha de R005-T006 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T001"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C5",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/UI/Panels/Rebirth*",
+        "src/client/UI/Panels/Upgrade*",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Renacer enseña la caminadora de ahora y la siguiente, lo que se gana y lo que se pierde, en una mirada",
+        "Mejoras en tarjetas grandes: icono, efecto de ahora y del siguiente nivel, precio; tres a la vista en teléfono",
+        "Sin monedas, el botón dice cuánto falta"
+      ],
+      "verify": "Puerta en verde; capturas en iPhone 7, iPhone 17 Pro, tableta y PC",
+      "scenario_ids": [
+        "C05"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T007",
+      "milestone": "S1",
+      "title": "La línea del tutorial rodea los obstáculos y el poste de Swamp",
+      "prompt": "Sigue la ficha de R005-T007 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T001"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C6",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/shared/Rules/PathRules.luau",
+        "src/client/Controllers/TutorialView/",
+        "src/shared/Config/Landmarks/",
+        "mapgen/scenes/",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "`PathRules` da un camino por puntos que no cruza ningún sólido de `LandmarkRules.solids`, las caminadoras ni las carretas aparcadas",
+        "La línea son flechas en el suelo que siguen ese camino, desde los pies hasta el objetivo",
+        "Desde las ocho parcelas, ida y vuelta, quien la sigue al pie de la letra llega",
+        "El hueco de (3, -685) se cierra o se puede pasar, sin subir piezas"
+      ],
+      "verify": "Prueba con 20 semillas y ocho parcelas; jugado desde las parcelas 1, 2, 7 y 8",
+      "scenario_ids": [
+        "C06"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T008",
+      "milestone": "S1",
+      "title": "Pantalla principal despejada y puestos del mundo",
+      "prompt": "Sigue la ficha de R005-T008 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T001"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C7",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/UI/Hud/",
+        "src/client/UI/Theme.luau",
+        "src/client/Controllers/Stands/",
+        "src/shared/Config/Stands.luau",
+        "src/shared/Rules/StandRules.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Fijos: `Shop`, `Index` y un menú pequeño con el resto; monedas y `Speed` pequeñas y sin panel",
+        "Puestos de `Upgrades`, `Rebirth`, `Pen` y `Biomes` con cartel, círculo en el suelo y la información a la vista; abren al entrar y cierran al salir",
+        "No abren con una bestia en brazos, tirando de la carreta ni entrenando; mando y teclado también llegan",
+        "Límites de teléfono de la spec"
+      ],
+      "verify": "Puerta en verde; capturas de antes y después en los cuatro tamaños",
+      "scenario_ids": [
+        "C05",
+        "C07"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T009",
+      "milestone": "S2",
+      "title": "Caminadoras de los niveles 4 a 10",
+      "prompt": "Sigue la ficha de R005-T009 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T002"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Subir a Roblox, autorizado por el usuario para esta noche (D06). Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C1",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "treadgen/",
+        "src/shared/Config/TreadmillModels/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Siete niveles más, modelados, mirados, subidos y en el módulo",
+        "Las once juntas en una lámina: se distinguen en miniatura y suben de categoría"
+      ],
+      "verify": "Lámina de las once y triángulos",
+      "scenario_ids": [
+        "C01"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T010",
+      "milestone": "S2",
+      "title": "Efectos por nivel y momento al subir",
+      "prompt": "Sigue la ficha de R005-T010 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T003"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C2",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/Controllers/TreadmillView/",
+        "src/shared/Config/TreadmillLooks.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Efectos solo cerca y solo con alguien entrenando, más ricos de nivel en nivel, y apagados con `Beast effects` en `Low`",
+        "Los números de `Speed` ganada saltan junto a la cabeza, agrupados para no llenar la pantalla",
+        "Al renacer, la caminadora nueva se monta con un momento de menos de 2 s"
+      ],
+      "verify": "Puerta en verde; los once niveles jugados",
+      "scenario_ids": [
+        "C01"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T011",
+      "milestone": "S2",
+      "title": "Cargar según el peso, capturar, entregar y calmar",
+      "prompt": "Sigue la ficha de R005-T011 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T004"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C3",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/Controllers/Poses/",
+        "src/client/Controllers/Carry/",
+        "src/shared/Rules/HoldRules.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Una bestia ligera va en brazos; una pesada hace arquear la espalda y acortar el paso",
+        "Agacharse al capturar, dejarla en el suelo al entregar, mecerla al calmar y dar un respingo cuando despierta",
+        "Ninguna postura retrasa la acción ni cambia la velocidad"
+      ],
+      "verify": "Puerta en verde; capturas con las cuatro de Meadow y dos provisionales",
+      "scenario_ids": [
+        "C03"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T012",
+      "milestone": "S2",
+      "title": "Carretas 3 a 5 y daño visible",
+      "prompt": "Sigue la ficha de R005-T012 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T005"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Subir a Roblox, autorizado por el usuario para esta noche (D06). Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C4",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "cartgen/",
+        "src/shared/Config/CartModels/",
+        "src/client/Controllers/CartView/",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "`Iron Hauler`, `Neon Cruiser` y `Beast Barge` modeladas, subidas y en el juego",
+        "La jaula enseña su daño en tres pasos y se ve rota al romperse",
+        "La carreta aparcada y la exhibición de la plaza usan los mismos modelos si no obliga a subir piezas del mapa"
+      ],
+      "verify": "Puerta en verde; viaje a `Volcano` con la quinta",
+      "scenario_ids": [
+        "C04"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T013",
+      "milestone": "S2",
+      "title": "Ventanas del corral y de biomas",
+      "prompt": "Sigue la ficha de R005-T013 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T006",
+        "R005-T008"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C5",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/UI/Panels/Pen*",
+        "src/client/UI/Panels/Biome*",
+        "src/client/UI/CartTheme.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "El corral enseña cada bestia grande, lo que produce y vender en un toque con confirmación",
+        "Biomas: el que toca ahora, grande; los demás, pequeños",
+        "Todas las ventanas de C5 con las medidas de C7"
+      ],
+      "verify": "Puerta en verde; capturas en los cuatro tamaños",
+      "scenario_ids": [
+        "C05"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T014",
+      "milestone": "S2",
+      "title": "`Calm` al frenar y el corral con 30 bestias",
+      "prompt": "Sigue la ficha de R005-T014 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T007",
+        "R005-T003"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C6",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/server/Services/Trip/",
+        "src/client/Controllers/PenView/",
+        "src/shared/Config/PenWalk.luau",
+        "src/shared/Rules/WorldLayout.luau",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "`Calm` pedido al soltar el mando empieza cuando el personaje para, sin cancelarse por el resbalón",
+        "Con 30 bestias, ninguna atraviesa a otra: turnos para pasear y sitios para dormir, y el corral más grande solo si cabe sin tocar la entrega"
+      ],
+      "verify": "Puerta en verde; captura con 10, 20 y 30",
+      "scenario_ids": [
+        "C08"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T015",
+      "milestone": "S2",
+      "title": "Un aviso a la vez, ventanas con aire y pantalla según el momento",
+      "prompt": "Sigue la ficha de R005-T015 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T008"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C7",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/UI/Hud/",
+        "src/client/UI/Primitives/",
+        "src/client/UI/Panels/Shop*",
+        "src/client/UI/Panels/Collection*",
+        "src/client/UI/World/",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Los avisos hacen cola y duran lo justo; el del tutorial es una frase de seis palabras como mucho, sin caja",
+        "En casa, en viaje y entrenando sale solo lo de ese momento; `Stop` no tapa al personaje",
+        "La tienda y el índice enseñan al menos dos filas enteras en teléfono",
+        "Al entrar en una etapa, su nombre y una señal de dificultad, y se va"
+      ],
+      "verify": "Puerta en verde; capturas en los cuatro tamaños",
+      "scenario_ids": [
+        "C05"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T016",
+      "milestone": "S3",
+      "title": "Repaso de las caminadoras vistas en el juego",
+      "prompt": "Sigue la ficha de R005-T016 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T009",
+        "R005-T010"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Subir a Roblox, autorizado por el usuario para esta noche (D06). Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C1",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "treadgen/",
+        "src/shared/Config/TreadmillModels/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Las tres más flojas en la captura del juego, rehechas",
+        "Comparación antes y después"
+      ],
+      "verify": "Capturas del juego",
+      "scenario_ids": [
+        "C01"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T017",
+      "milestone": "S3",
+      "title": "Coste de ocho caminadoras",
+      "prompt": "Sigue la ficha de R005-T017 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T010",
+        "R005-T009"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C2",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/Controllers/TreadmillView/",
+        "docs/rendimiento.md",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Ocho caminadoras de nivel 10 con sus efectos, por debajo de 0,3 ms por fotograma",
+        "De lejos se dibuja menos"
+      ],
+      "verify": "Medida en Studio, tres pasadas",
+      "scenario_ids": [
+        "C01"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T018",
+      "milestone": "S3",
+      "title": "Las posturas en los casos raros",
+      "prompt": "Sigue la ficha de R005-T018 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T011"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C3",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/Controllers/Poses/",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Los cinco casos de «Lo que puede morder»",
+        "Coste con ocho jugadores en postura, medido"
+      ],
+      "verify": "Puerta en verde y medida",
+      "scenario_ids": [
+        "C03"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T019",
+      "milestone": "S3",
+      "title": "Repaso de las carretas jugando",
+      "prompt": "Sigue la ficha de R005-T019 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T012"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Subir a Roblox, autorizado por el usuario para esta noche (D06). Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C4",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "cartgen/",
+        "src/client/Controllers/CartView/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Giros cerrados, cuestas de portón y aparcar sin que nada atraviese al jugador",
+        "Las dos más flojas, rehechas"
+      ],
+      "verify": "Capturas del juego",
+      "scenario_ids": [
+        "C04"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T020",
+      "milestone": "S3",
+      "title": "Estados y foco de las ventanas",
+      "prompt": "Sigue la ficha de R005-T020 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T013"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C5",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/UI/Panels/",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Vacío, sin monedas, al máximo, cargando y rechazado, en cada ventana de C5",
+        "Mando y teclado recorren todo; animaciones de entrada, compra y error"
+      ],
+      "verify": "Puerta en verde; capturas de estados",
+      "scenario_ids": [
+        "C05"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T021",
+      "milestone": "S3",
+      "title": "Recorridos repetidos en la rama final",
+      "prompt": "Sigue la ficha de R005-T021 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T014",
+        "R005-T015",
+        "R005-T011",
+        "R005-T012"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C6",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "specs/005-caminadoras-y-gui/acceptance-evidence.md"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Primera partida, viaje a pie y los cinco carros, jugados otra vez",
+        "Cada fallo, a su línea"
+      ],
+      "verify": "Evidencia con tiempos y capturas",
+      "scenario_ids": [
+        "C02",
+        "C04",
+        "C06"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T022",
+      "milestone": "S3",
+      "title": "Anuncio de la bestia Legendary y pasada final de pantalla",
+      "prompt": "Sigue la ficha de R005-T022 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T015"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "C7",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "src/client/UI/Hud/",
+        "src/client/UI/Primitives/",
+        "tests/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Una escena de menos de 4 s esconde la pantalla y enseña dónde salió; no interrumpe a quien carga una bestia",
+        "La pantalla entera, en los cuatro tamaños, contra los límites"
+      ],
+      "verify": "Puerta en verde; capturas",
+      "scenario_ids": [
+        "C05"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    },
+    {
+      "id": "R005-T023",
+      "milestone": "S3",
+      "title": "Puerta final, CI e informe",
+      "prompt": "Sigue la ficha de R005-T023 en specs/005-caminadoras-y-gui/plan.md.",
+      "depends_on": [
+        "R005-T016",
+        "R005-T017",
+        "R005-T018",
+        "R005-T019",
+        "R005-T020",
+        "R005-T021",
+        "R005-T022"
+      ],
+      "status": "planned",
+      "profile": "standard",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "approval": "not_required",
+      "approval_requirements": "Commits autorizados (AGENTS.md); push de noche-2026-12-24, solo el orquestador (D06); main no se toca.",
+      "lane": "ORQ",
+      "owner": "equipo",
+      "cut_block": null,
+      "scope": [
+        "specs/005-caminadoras-y-gui/"
+      ],
+      "cwd": ".",
+      "sandbox": {
+        "type": "workspaceWrite",
+        "writable_roots": [
+          "."
+        ]
+      },
+      "acceptance": [
+        "Puerta completa y CI en verde",
+        "C01 a C08 con su evidencia o con lo que falta",
+        "Informe para el usuario con capturas del juego"
+      ],
+      "verify": "Salida de la puerta y ejecución de la CI",
+      "scenario_ids": [
+        "C08"
+      ],
+      "verification_artifact": "specs/005-caminadoras-y-gui/acceptance-evidence.md",
+      "route_id": null,
+      "run_id": null,
+      "evidence": [],
+      "release_target": null
+    }
+  ],
+  "revision_history": [
+    {
+      "version": 1,
+      "date": "2026-12-23",
+      "change": "Primera versión"
+    }
+  ]
+}
