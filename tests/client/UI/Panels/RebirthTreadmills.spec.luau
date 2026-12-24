@@ -46,14 +46,14 @@ end
 
 local MESH = table.freeze({
 	MeshId = "rbxassetid://1",
-	TextureId = "",
+	TextureId = "rbxassetid://2",
 	Size = Vector3.new(4, 4, 8),
 	Offset = Vector3.new(0, 2, 0),
 })
 local MODEL: TreadmillModel.TreadmillModel = table.freeze({
 	Name = "Test",
 	Body = { MESH },
-	Glow = {},
+	Glow = { MESH },
 	Moving = {},
 	Belt = table.freeze({
 		TextureId = "",
@@ -80,14 +80,16 @@ local function drawn(card: string): (boolean, boolean)
 	return port:FindFirstChild("Treadmill") ~= nil, icon.Visible
 end
 
--- Builds the window again with `MODEL` for level 2, whose meshes `make` makes.
-local function rebuild(make: () -> BasePart)
+-- Builds the window again with `MODEL` for level 2, whose meshes `make` makes and whose pictures
+-- `preload` brings.
+local function rebuild(make: () -> BasePart, preload: ((ids: { string }) -> boolean)?)
 	screen.destroy()
 	-- Reason: the context is frozen; the spec gives it the models as Main does.
 	local given = table.clone(ctx) :: any
 	given.deps = table.clone(given.deps)
 	given.deps.treadmillModels = { [2] = MODEL }
 	given.deps.createMeshPart = make
+	given.deps.preload = preload
 	screen = require(UI.Panels.RebirthPanel).build(stage, given)
 end
 
@@ -107,6 +109,55 @@ describe("RebirthPanel treadmills", function()
 		pushState({ speed = 100, coins = 100, rebirths = 1 })
 
 		expect({ drawn("Now") }).toEqual({ false, true })
+		expect({ drawn("Upcoming") }).toEqual({ true, false })
+	end)
+end)
+
+describe("RebirthPanel treadmills that are not there yet", function()
+	it(
+		"keeps the icon until the pictures of the treadmill come: without them it is gray",
+		function()
+			local asked, hasCome = {} :: { string }, false
+			rebuild(function(): BasePart
+				return Instance.new("Part")
+			end, function(ids: { string }): boolean
+				asked = ids
+				while not hasCome do
+					task.wait()
+				end
+				return true
+			end)
+			pushState({ speed = 100, coins = 100, rebirths = 1 })
+			local before = { drawn("Upcoming") }
+			hasCome = true
+			task.wait()
+			task.wait()
+
+			expect(asked).toEqual({ "rbxassetid://2" })
+			expect(before).toEqual({ false, true })
+			expect({ drawn("Upcoming") }).toEqual({ true, false })
+		end
+	)
+end)
+
+describe("RebirthPanel treadmills and their meshes", function()
+	it("asks for all its meshes at once, and draws it when the last one comes", function()
+		local asked, hasCome = 0, false
+		rebuild(function(): BasePart
+			asked += 1
+			while not hasCome do
+				task.wait()
+			end
+			return Instance.new("Part")
+		end)
+		pushState({ speed = 100, coins = 100, rebirths = 1 })
+		local together, before = asked, { drawn("Upcoming") }
+		hasCome = true
+		task.wait()
+		task.wait()
+
+		expect(together).toBe(2)
+		expect(before).toEqual({ false, true })
 		expect({ drawn("Upcoming") }).toEqual({ true, false })
 	end)
 

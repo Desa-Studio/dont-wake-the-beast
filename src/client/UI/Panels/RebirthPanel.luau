@@ -135,9 +135,11 @@ local function buildView(
 	local next = Layers.frame("Next", content)
 	next.Size = over
 	local note = string.format(TEXTS.MaxNote, #Rebirth.Steps)
-	local maxProps = { name = "Max", icon = "Rebirth", text = TEXTS.MaxTitle, note = note }
-	local max = PanelStates.poster(content, maxProps, trove)
+	-- What celebrates it goes beside the poster, whose list would lay it out as one more row.
+	local max = Layers.frame("Max", content)
 	max.Size = over
+	local words = { name = "MaxPoster", icon = "Rebirth", text = TEXTS.MaxTitle, note = note }
+	PanelStates.poster(max, words, trove)
 	local bottom = Layers.frame("Bottom", content)
 	bottom.AnchorPoint = Vector2.new(0, 1)
 	bottom.Position = UDim2.fromScale(0, 1)
