@@ -18,10 +18,16 @@ export type Drawing = {
 	read belt: Belt.Belt,
 	-- The parts that move, in the order of `model.Moving`.
 	read moving: { BasePart },
+	-- Those of them that close its eyes.
+	read lids: { BasePart },
+	isAwake: boolean,
 }
 
 -- The parts to move this frame and where to, of every treadmill together.
 export type Moves = { read parts: { BasePart }, read frames: { CFrame } }
+
+-- What the parts over the open eyes of a beast are called in its model.
+local LIDS = "Lids"
 
 local Drawing = {}
 
@@ -42,6 +48,8 @@ function Drawing.build(name: string, level: number, origin: CFrame): Drawing
 			model = nil,
 			belt = belt,
 			moving = {},
+			lids = {},
+			isAwake = false,
 		}
 	end
 	for _, part in template.still do
@@ -49,12 +57,15 @@ function Drawing.build(name: string, level: number, origin: CFrame): Drawing
 		copy.CFrame = origin * part.CFrame
 		copy.Parent = instance
 	end
-	local moving: { BasePart } = {}
+	local moving: { BasePart }, lids: { BasePart } = {}, {}
 	for at, part in template.moving do
 		local copy = part:Clone()
 		copy.CFrame = origin * PartMotion.at(template.model.Moving[at], 0)
 		copy.Parent = instance
 		moving[at] = copy
+		if copy.Name == LIDS then
+			table.insert(lids, copy)
+		end
 	end
 	local belt = Belt.ofModel(template.model.Belt, origin)
 	belt.part.Parent = instance
@@ -65,12 +76,24 @@ function Drawing.build(name: string, level: number, origin: CFrame): Drawing
 		model = template.model,
 		belt = belt,
 		moving = moving,
+		lids = lids,
+		isAwake = false,
 	}
 end
 
 -- Whether `drawing` still shows `level` as well as it can: a model that came replaces the blocks.
 function Drawing.isCurrent(drawing: Drawing, level: number): boolean
 	return drawing.level == level and (drawing.model ~= nil or Templates.of(level) == nil)
+end
+
+-- Opens the eyes of `drawing`, or closes them.
+function Drawing.setAwake(drawing: Drawing, awake: boolean)
+	if drawing.isAwake ~= awake then
+		drawing.isAwake = awake
+		for _, lid in drawing.lids do
+			lid.Transparency = if awake then 1 else 0
+		end
+	end
 end
 
 -- Adds to `moves` where the parts of `drawing` are after `seconds`.

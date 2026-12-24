@@ -2,15 +2,17 @@
 -- TreadmillView: draws the treadmill of each plot the server tags `Plot`, while it is within
 -- Config/World.PenViewDistance of the camera, as the beast of its level (Config/TreadmillModels) or, while
 -- that has no model or it has not come, as blocks. The server's body, which holds the runner, is hidden
--- under it. The belt runs while somebody trains (`TrainingUserId`), and what moves on the beast moves
--- while the camera is near. The runner is moved by Controllers/Poses. Everything comes in by streaming:
--- what is not there yet is looked for again a few times per second.
+-- under it. While somebody trains (`TrainingUserId`) the belt runs, the beast is awake and lets out its
+-- effects; what moves on it moves while the camera is near. A treadmill of a higher level is put up with
+-- a moment of its own, and the player sees their own training whole (RunCamera). The runner is moved by Controllers/Poses. Everything comes in by streaming: what is
+-- not there yet is looked for again a few times per second.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local BeastLook = require(ReplicatedStorage.Shared.Config.BeastLook)
+local TreadmillEffects = require(ReplicatedStorage.Shared.Config.TreadmillEffects)
 local Looks = require(ReplicatedStorage.Shared.Config.TreadmillLooks)
 local WorldConfig = require(ReplicatedStorage.Shared.Config.World)
 local Log = require(ReplicatedStorage.Shared.Infra.Log)
@@ -18,6 +20,10 @@ local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Belt = require(script.Belt)
 local Drawing = require(script.Drawing)
+local Effects = require(script.Effects)
+local Mounting = require(script.Mounting)
+local RunCamera = require(script.RunCamera)
+local SpeedNumbers = require(script.SpeedNumbers)
 local Templates = require(script.Templates)
 
 type ClientContext = ClientContext.ClientContext
@@ -30,12 +36,17 @@ type Plot = {
 	frame: BasePart?,
 	hidden: { BasePart },
 	drawing: Drawing.Drawing?,
+	-- What it lets out, once it did, and how it is being put up, while it is.
+	effects: Effects.Effects?,
+	mounting: Mounting.Mounting?,
 	-- Whether the camera is near enough for its parts to move.
 	near: boolean,
 	-- How long its parts have moved, in seconds, and how far its belt has run, in studs.
 	time: number,
 	phase: number,
 	runner: number?,
+	-- For how long somebody has trained, in seconds.
+	awake: number,
 	-- The treadmill whose runner is followed, and what follows it.
 	treadmill: Instance?,
 	watch: Packages.Trove,
@@ -55,6 +66,8 @@ local connections = Trove.new()
 local plots: { [Model]: Plot } = {}
 local folder: Folder? = nil
 local sinceCheck = 0
+-- Whether the player asked for few effects (decision D98 of spec 001).
+local isLow = false
 -- Used again every frame.
 local moves: Drawing.Moves = { parts = {}, frames = {} }
 
@@ -93,7 +106,7 @@ local function drop(plot: Plot)
 	uncover(plot)
 	if plot.drawing then
 		plot.drawing.instance:Destroy()
-		plot.drawing = nil
+		plot.drawing, plot.effects, plot.mounting = nil, nil, nil
 	end
 end
 
@@ -109,10 +122,15 @@ local function draw(plot: Plot, treadmill: Instance, frame: BasePart, root: Fold
 	local drawing = Drawing.build(`Plot{plot.index}`, level, origin)
 	Belt.show(drawing.belt, plot.phase)
 	drawing.instance.Parent = root
+	local isUp = before ~= nil and level > before.level and plot.near
 	if before then
 		before.instance:Destroy()
 	end
-	plot.drawing = drawing
+	plot.drawing, plot.effects = drawing, nil
+	-- The model of a treadmill that is going up as blocks goes up from the start.
+	plot.mounting = if isUp or plot.mounting then Mounting.start(drawing) else nil
+	-- The next one is made in time for the rebirth.
+	Templates.of(level + 1)
 end
 
 -- Reads who runs on `treadmill`, that of `plot`.
@@ -143,7 +161,7 @@ local function look(plot: Plot, camera: Vector3?, root: Folder)
 	local studs = if offset then Vector3.new(offset.X, 0, offset.Z).Magnitude else math.huge
 	local margin = if plot.drawing then WorldConfig.PenViewMargin else 0
 	if frame and treadmill and studs < WorldConfig.PenViewDistance + margin then
-		plot.near = studs < Looks.MotionStuds
+		plot.near = studs < if isLow then Looks.MotionStuds / 2 else Looks.MotionStuds
 		draw(plot, treadmill, frame, root)
 		cover(plot, treadmill)
 		watch(plot, treadmill)
@@ -153,18 +171,56 @@ local function look(plot: Plot, camera: Vector3?, root: Folder)
 	end
 end
 
+-- Turns on what `drawing`, that of `plot`, lets out, or off.
+local function setEffects(plot: Plot, drawing: Drawing.Drawing, on: boolean)
+	local effects = plot.effects
+	if on and effects == nil then
+		effects = Effects.build(drawing)
+		plot.effects = effects
+	end
+	if effects then
+		Effects.set(effects, on)
+	end
+end
+
+-- Goes on putting up `drawing`, that of `plot`, and celebrates it at the end.
+local function mount(
+	plot: Plot,
+	drawing: Drawing.Drawing,
+	mounting: Mounting.Mounting,
+	seconds: number
+)
+	if Mounting.step(mounting, seconds) then
+		plot.mounting = nil
+		if not isLow then
+			local effects = plot.effects or Effects.build(drawing)
+			plot.effects = effects
+			Effects.celebrate(effects)
+		end
+	end
+end
+
 -- Runs the belt of `plot`, if somebody trains on it, and moves the beast on.
 local function advance(plot: Plot, seconds: number)
 	local drawing = plot.drawing
 	if drawing == nil then
 		return
 	end
-	if plot.runner then
+	if plot.mounting then
+		mount(plot, drawing, plot.mounting, seconds)
+		return
+	end
+	local isRun = plot.runner ~= nil
+	if isRun then
 		plot.phase += Looks.BeltSpeed * seconds
 		Belt.show(drawing.belt, plot.phase)
 	end
+	plot.awake = if isRun then plot.awake + seconds else 0
+	local isBlink = plot.awake % TreadmillEffects.BlinkEvery < TreadmillEffects.BlinkSeconds
+	Drawing.setAwake(drawing, isRun and not isBlink)
+	setEffects(plot, drawing, isRun and plot.near and not isLow)
 	if plot.near then
-		plot.time += seconds * if plot.runner then Looks.RunningPace else 1
+		plot.time += seconds * if isRun then Looks.RunningPace else 1
 		Drawing.pose(drawing, plot.time, moves)
 	end
 end
@@ -190,6 +246,8 @@ local function step(seconds: number)
 		table.clear(moves.parts)
 		table.clear(moves.frames)
 	end
+	SpeedNumbers.step(seconds)
+	RunCamera.step(seconds)
 	debug.profileend()
 end
 
@@ -204,10 +262,13 @@ local function track(instance: Instance)
 		frame = nil,
 		hidden = {},
 		drawing = nil,
+		effects = nil,
+		mounting = nil,
 		near = false,
 		time = 0,
 		phase = 0,
 		runner = nil,
+		awake = 0,
 		treadmill = nil,
 		watch = connections:Extend(),
 	}
@@ -220,6 +281,25 @@ local function untrack(instance: Instance)
 		connections:Remove(plot.watch)
 		drop(plot)
 	end
+end
+
+-- Turns the camera to the training of the player when they get on, and leaves it when they get off. The
+-- server starts the training again every tick: only its start and its end count.
+local function followCamera()
+	local isTraining = false
+	connections:Connect(ctx.ProgressControls.TrainingChanged, function(training: unknown)
+		local isOn = training ~= nil
+		if isOn == isTraining then
+			return
+		end
+		isTraining = isOn
+		local player, camera = ctx.deps.inputOwner, Workspace.CurrentCamera
+		if not isOn then
+			RunCamera.stop()
+		elseif player and player:IsA("Player") and camera then
+			RunCamera.start(camera, player)
+		end
+	end)
 end
 
 -- Stores dependencies and creates state. Must not yield.
@@ -243,6 +323,14 @@ function TreadmillView.start()
 		views.Parent = worldRoot
 		folder = views
 	end
+	SpeedNumbers.start(ctx, connections)
+	followCamera()
+	local settings = ctx.SettingsControls
+	local function readDetail()
+		isLow = settings.detail() == "Low"
+	end
+	connections:Connect(settings.Changed, readDetail)
+	readDetail()
 	connections:Connect(CollectionService:GetInstanceAddedSignal(TAG), track)
 	connections:Connect(CollectionService:GetInstanceRemovedSignal(TAG), untrack)
 	for _, instance in CollectionService:GetTagged(TAG) do
