@@ -33,6 +33,7 @@ local function mix(from: Light, to: Light, share: number, clockTime: number): Li
 		Tint = from.Tint:Lerp(to.Tint, share),
 		Saturation = math.lerp(from.Saturation, to.Saturation, share),
 		Sky = if share < 0.5 then from.Sky else to.Sky,
+		Stars = if share < 0.5 then from.Stars else to.Stars,
 	}
 end
 
@@ -42,13 +43,13 @@ function AmbienceRules.between(from: Light, to: Light, share: number): Light
 	return mix(from, to, share, math.lerp(from.ClockTime, to.ClockTime, share))
 end
 
--- Returns `light` as it is once it got `dark`, from 0 to 1, on the way to `night`. The hour is the only
--- number that jumps, with the sky, halfway.
-function AmbienceRules.atNight(light: Light, night: Light, dark: number): Light
-	if dark <= 0 then
+-- Returns `light` with `share`, from 0 to 1, of `look` laid over it. The hour is the only number that
+-- jumps, with the sky, halfway: one that ran would swing every shadow of the map.
+function AmbienceRules.under(light: Light, look: Light, share: number): Light
+	if share <= 0 then
 		return light
 	end
-	return mix(light, night, dark, if dark < 0.5 then light.ClockTime else night.ClockTime)
+	return mix(light, look, share, if share < 0.5 then light.ClockTime else look.ClockTime)
 end
 
 -- Returns how far along the map the depth `z` is: from 0, at the plaza and behind it, to 1 at its end.

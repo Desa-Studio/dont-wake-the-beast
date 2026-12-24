@@ -136,6 +136,35 @@ describe("AmbienceView at night", function()
 	end)
 end)
 
+describe("AmbienceView with layers", function()
+	-- A light to lay over the place: that of `biome`.
+	local function lay(name: string, biome: string, share: number)
+		ctx.AmbienceView.setLayer(name :: any, Ambience.Stages[biome], share)
+		wait(0.1)
+	end
+
+	it("lays the light of who asks over that of the place, as much as they ask", function()
+		lay("weather", "Swamp", 0.5)
+		local swamp = Ambience.Stages.Swamp.Brightness
+		expect(Lighting.Brightness).toBeCloseTo((BRIGHTNESS + swamp) / 2, 4)
+		lay("weather", "Swamp", 1)
+		expect(Lighting.Brightness).toBeCloseTo(swamp, 4)
+		ctx.AmbienceView.setLayer("weather", nil, 0)
+		wait(0.1)
+		expect(Lighting.Brightness).toBeCloseTo(BRIGHTNESS, 4)
+	end)
+
+	it("has the giant over the weather whoever came last, and the night over both", function()
+		lay("giant", "Volcano", 1)
+		lay("weather", "Meadow", 1)
+		expect(Lighting.Brightness).toBeCloseTo(Ambience.Stages.Volcano.Brightness, 4)
+		local night = NightRules.at(harness.clock:now())
+		harness.clock:advance(night.startsAt + 10 - harness.clock:now())
+		wait(0.3)
+		expect(Lighting.Brightness).toBeCloseTo(Ambience.Night.Brightness, 4)
+	end)
+end)
+
 describe("AmbienceView and the detail", function()
 	it("has no shadows with the effects at their lowest, and has them again after", function()
 		ctx.AmbienceView.setDetail("Low")

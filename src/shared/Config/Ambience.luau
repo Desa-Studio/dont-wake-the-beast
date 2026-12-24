@@ -25,6 +25,8 @@ export type Ambience = {
 	read Tint: Color3,
 	read Saturation: number,
 	read Sky: Skybox,
+	-- How many stars it has: none when absent.
+	read Stars: number?,
 }
 
 export type AmbienceConfig = {
@@ -33,12 +35,9 @@ export type AmbienceConfig = {
 	read Stages: { [string]: Ambience },
 	-- The sky of the base.
 	read HomeSky: Skybox,
-	-- The light of the night all over the map (spec 007, J1), of a normal one and of a Golden Moon, and how
-	-- many stars it has. Its hour and its sky come at once, halfway: an hour that ran would swing every
-	-- shadow of the map.
+	-- The light of the night all over the map (spec 007, J1), of a normal one and of a Golden Moon.
 	read Night: Ambience,
 	read GoldenNight: Ambience,
-	read StarCount: number,
 }
 
 local RGB, C = Color3.fromRGB, Color3.new
@@ -154,6 +153,7 @@ local NIGHT: Ambience = table.freeze({
 	Tint = RGB(210, 208, 255),
 	Saturation = 0,
 	Sky = FROST.Sky,
+	Stars = 3000,
 })
 
 local GOLDEN_NIGHT: Ambience = table.freeze({
@@ -169,6 +169,7 @@ local GOLDEN_NIGHT: Ambience = table.freeze({
 	Tint = RGB(255, 232, 196),
 	Saturation = 0.04,
 	Sky = FROST.Sky,
+	Stars = 3000,
 })
 
 local Config: AmbienceConfig = table.freeze({
@@ -177,7 +178,6 @@ local Config: AmbienceConfig = table.freeze({
 	HomeSky = DAY,
 	Night = NIGHT,
 	GoldenNight = GOLDEN_NIGHT,
-	StarCount = 3000,
 })
 
 return Config
