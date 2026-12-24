@@ -23,6 +23,8 @@ type ServerContext = Context.ServerContext
 type Record = Beast.Record
 
 local SCOPE = "Beasts"
+-- A stray is a young beast.
+local STRAY_SIZE: Beast.Size = "Small"
 local ID_PREFIX = "beast-"
 
 local Beasts = {}
@@ -120,8 +122,8 @@ function Beasts.init(context: ServerContext)
 	}, rng)
 	Strays.init(context, {
 		spawn = function(speciesId: string, point: WorldLayout.Point, biome: string): string
-			local position = Vector3.new(point.x, Models.groundHeight(), point.z)
-			local id = create(speciesId, position)
+			local position = Vector3.new(point.x, Models.groundHeight(STRAY_SIZE), point.z)
+			local id = create(speciesId, position, nil, STRAY_SIZE)
 			records[id].stray = biome
 			Models.show(records[id])
 			return id

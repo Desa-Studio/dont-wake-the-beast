@@ -3,8 +3,10 @@
 -- plays has and what happened to it. HuntSim, BalanceSim and ProgressSim move it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Night = require(ReplicatedStorage.Shared.Config.Night)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
 local MovementRules = require(ReplicatedStorage.Shared.Rules.MovementRules)
+local NightRules = require(ReplicatedStorage.Shared.Rules.NightRules)
 local SpawnRules = require(ReplicatedStorage.Shared.Rules.SpawnRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
@@ -34,7 +36,8 @@ export type Event = {
 -- What the simulated game has: its biomes, in order, whether the rebirths give carts, whether a
 -- full pen sells its worst beast for a better one (decision D66), whether beasts have a size (D96),
 -- whether the player goes for the species its collection misses, whether a biome completed pays its
--- reward (D95) and whether the goals after the tutorial pay theirs (spec 006).
+-- reward (D95), whether the goals after the tutorial pay theirs (spec 006) and whether it has the nights
+-- of every five minutes: a Golden Moon and the stray of the farthest biome (spec 007, J1).
 export type World = {
 	read biomes: { string },
 	read carts: boolean,
@@ -43,6 +46,7 @@ export type World = {
 	read collects: boolean,
 	read rewards: boolean,
 	read goals: boolean,
+	read nights: boolean,
 }
 
 export type State = {
@@ -65,6 +69,8 @@ export type State = {
 	firstHuntAt: { [string]: number },
 	-- How many goals were collected.
 	goalsDone: number,
+	-- The number of the night whose stray the player took last; 0 before the first one.
+	strayNight: number,
 	-- When the reward of each biome was collected.
 	rewardAt: { [string]: number },
 	events: { Event },
@@ -74,10 +80,15 @@ export type State = {
 	read sizeRng: Random,
 	read plot: WorldLayout.Plot,
 	read seconds: number,
+	-- What the clock of the nights says when the player enters.
+	read nightsFrom: number,
 }
 
 -- The biome whose generator the server rolls every size with (Services/Beasts/Population).
 local SIZE_BIOME = "Meadow"
+-- How far apart the players of two seeds enter the game, on the clock of the nights: some days and a part of
+-- a night.
+local NIGHTS_APART = 86400 * 3 + 137
 -- The passes of the player: none.
 local BONUS = 1
 -- The Speed of a player who never trained: that of a new player (R001-T052).
@@ -108,13 +119,32 @@ function SimState.new(options: Options, world: World): State
 		speciesAt = {},
 		firstHuntAt = {},
 		goalsDone = 0,
+		strayNight = 0,
 		rewardAt = {},
 		events = {},
 		rng = Random.new(options.seed),
 		sizeRng = SpawnRules.rngFor(options.seed, SIZE_BIOME, "sizes"),
 		plot = plot,
 		seconds = options.seconds,
+		nightsFrom = options.seed * NIGHTS_APART,
 	}
+end
+
+-- The clock of the nights for the state's player: each seed enters the game at another moment of another day.
+function SimState.nightClock(state: State): number
+	return state.nightsFrom + state.now
+end
+
+-- The number of the last night that ended since the state's player is in the game; nil before the first.
+function SimState.lastDawn(state: State): number?
+	local clock = SimState.nightClock(state)
+	local index = math.floor(clock / Night.EverySeconds)
+	local _, endsAt = NightRules.spanOf(index)
+	if clock < endsAt then
+		index -= 1
+		_, endsAt = NightRules.spanOf(index)
+	end
+	return if endsAt >= state.nightsFrom then index else nil
 end
 
 -- Adds an event of `kind` at the state's time, with its balance.
