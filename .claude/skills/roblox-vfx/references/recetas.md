@@ -57,14 +57,15 @@ estallido; la que se queda hasta la captura es un módulo con su propia reserva
   acercada sigue a la cámara: su lugar se calcula en cada fotograma. Las demás, cuatro veces por
   segundo.
 - **A menos de 25 studs** el cuerpo sube a 0,9 y el corazón a 0,8: la bestia se ve dentro.
-- **`Low`:** un solo `CylinderHandleAdornment` del color del cuerpo, transparencia 0,35, y el anillo
-  claro. **No una pieza `SmoothPlastic`:** le afecta la luz, y de noche queda un tubo azul marino.
+- **`Low`:** un solo `CylinderHandleAdornment` del color del cuerpo, transparencia 0,35, y los dos
+  anillos. **No una pieza `SmoothPlastic`:** le afecta la luz, y de noche queda un tubo azul marino.
 - **Sobre nieve** el cuerpo celeste se pierde contra el suelo y se salva por tres cosas: el corazón
   contra el cielo, el anillo oscuro y la propia bestia. No quites el anillo oscuro.
+- **Tope:** 3 a la vez. Al arrancar el servidor puede haber ya alguna: sale en reposo, sin nacer.
 - **Coste:** 2 piezas, 6 adornos durante 0,9 s, 14 partículas, 0 luces.
 
 **Nacer** es esta receta con el anillo de la 3; el aura de la 5 se enciende al asentarse la columna.
-El servidor crea a la bestia al momento, así que quien esté al lado la ve 0,3 s antes del golpe. No
+El servidor crea a la bestia al momento, así que quien esté al lado la ve 0,6 s antes del golpe. No
 la escondas: cuesta más de lo que arregla.
 
 ## 2 · Rayo que cae
@@ -120,14 +121,16 @@ desiguales que se sueltan uno detrás de otro. Prototipo: `Kit.ring`.
 
 - Se hace con tres `CylinderHandleAdornment`: `InnerRadius` da la banda y `Angle`, el arco (38, 33 y
   27 % de la vuelta). No les afecta la luz, así que conservan su color de día, de noche y en `Low`.
-- **El segundo, oscuro:** sale 0,12 s después, llega al 65 o 75 % del radio y gira al revés. En
+- **El segundo, oscuro:** sale 0,12 s después, llega al 75 % del radio y gira al revés. En
   `Frost` es **el que se lee**; el claro casi desaparece.
 - **La transparencia no cambia.** Acaba porque ya no queda anillo.
 - **El que se cierra** (`Kit.closing`) es la anticipación: dice dónde va a caer algo. Termina justo
   en el fotograma del golpe.
 - Un anillo tiene un trabajo: hasta dónde llegó, o cuándo ocurre. Si al taparlo no falta nada, sobra.
 - Es plano: en una cuesta se corta con el suelo. Mira el sitio antes de pasar de radio 14.
-- **`Low`:** solo el claro. **Coste:** 3 adornos cada uno.
+- **`Low`:** los dos, igual: no brillan, cuestan poco y sobre nieve hace falta el oscuro.
+- **Menos movimiento:** nacen a su tamaño, sin girar, y se funden en 0,3 s.
+- **Coste:** 3 adornos cada uno.
 
 ## 4 · Estrella fugaz
 

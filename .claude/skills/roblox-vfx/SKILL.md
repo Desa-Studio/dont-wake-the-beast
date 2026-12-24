@@ -45,7 +45,7 @@ puede rellenar, el efecto no está pensado todavía.
 |---|---|---|
 | 1 | Todo el rato | 1 capa, sin luz, menos de 0,6 s. Nadie más se entera |
 | 2 | Cada pocos minutos (`Golden`) | 2 capas; se ve a 60 studs |
-| 3 | Cada 10 minutos o más (`Crystal`) | 3 o 4 capas y algo que se queda; se ve desde la plaza |
+| 3 | Cada 10 minutos, más o menos (`Crystal`) | 3 o 4 capas y algo que se queda; se ve desde la plaza |
 | 4 | Una vez por hora (`Shadow`, `Legendary`) | Todo: cielo, golpe, cámara y algo que se queda |
 
 ## 2. Las cuatro fases
@@ -92,10 +92,11 @@ Si parece largo, recórtalo a la mitad, no un poco.
 - Los cambios de cielo duran 1 s o más.
 
 **`Low`** no es el efecto roto: es el mismo mensaje con lo mínimo. Quedan la forma que dice dónde
-(un adorno, que no se apaga de noche), un anillo si lo había, y el texto. Se van las partículas, el
-Neon, el destello, las luces y las segundas capas.
+(un adorno, que no se apaga de noche), los anillos y el texto. Se van las partículas, el Neon, el
+destello, las luces y las capas translúcidas de más.
 
-**Menos movimiento** (`GuiService.ReducedMotionEnabled`, que se lee al jugar cada efecto): sin temblor,
+**Menos movimiento** (`GuiService.ReducedMotionEnabled`: hoy solo la lee `Main.client`, así que llega como
+una dependencia más y se mira al jugar cada efecto): sin temblor,
 barridos, giros, respiración ni cosas que caen. La forma aparece quieta, fundiéndose en 0,3 s, y se va
 igual. Queda el texto.
 
@@ -105,7 +106,8 @@ igual. Queda el texto.
 - Todo sale de una reserva y vuelve a ella. En un bucle no hay `Instance.new`, tablas ni secuencias.
 - Un bucle: el de `Effects`. Ningún efecto abre el suyo ni usa `task.delay`.
 - Cada pieza: `Anchored`, y `CanCollide`, `CanTouch`, `CanQuery` y `CastShadow` en `false`.
-- Números en `Config/EffectLooks`. El cielo, por `AmbienceView`.
+- Números en `Config/EffectLooks` si es un estallido y en `Config/<Nombre>Looks` si se queda. El cielo,
+  por `AmbienceView`.
 
 ## 6. Verlo antes de enseñarlo
 
