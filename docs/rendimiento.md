@@ -224,3 +224,25 @@ Sombras, en el mismo punto (la plaza, mirando a Meadow), con calidad 21 y la med
 | Sin ninguna | 14,7 ms | 11,0 ms |
 
 Con calidad 4 Roblox no dibuja sombras, así que ahí no cuestan. Falta medirlo en un teléfono.
+
+### Spec 005: ocho caminadoras de nivel 10 (R005-T017)
+
+Medido el 2026-12-24 a las 00:45 en Studio, en la copia con reloj (`lune run tools/clocked`), con `tests/perf/full-server.luau` y
+`LEVEL = 10`: las ocho parcelas entrenando, el jugador en la plaza y la cámara mirando a los corrales. **La ventana estaba minimizada:**
+Studio no dibuja el mundo así, de modo que esto es solo lo que tarda nuestro código. Lo que cuesta dibujarlas falta.
+
+| Pasada (12 s) | `TreadmillView`: media / p95 / p99 / máx. (ms) | Presupuesto |
+| --- | --- | --- |
+| 1, `High` | 0,143 / 0,269 / 0,400 / 1,26 | 0,3: cabe de media y en el p95 |
+| 2, `High` | 0,143 / 0,267 / 0,430 / 1,44 | cabe igual |
+| 3, `High` | 0,135 / 0,256 / 0,348 / 0,58 | cabe igual |
+| `Low` | 0,144 / 0,276 / 0,428 / 0,78 | cabe igual: `Low` ahorra dibujo, no código |
+
+- **El p99 se pasa:** uno de cada cien fotogramas tarda más de 0,3 ms.
+- **Sin nadie entrenando** salió 0,186 de media, pero con el PC más cargado (fotograma de 22,2 ms, contra 13 a 16 en las otras): no
+  sirve para comparar.
+- **Se dibujan seis de las ocho:** las parcelas 1 y 8 quedan a más de `World.PenViewDistance` (120 studs). Son 100 piezas, 16 emisores
+  (14 encendidos), 2 luces encendidas y 130 instancias en total.
+- **Triángulos:** 7.232 por caminadora, según su `model.json`. Unos 43.400 las seis; serían 57.900 las ocho.
+- **Memoria:** el montón de Luau de todo el cliente, 10,3 MB. La parte de `TreadmillView` no se pudo separar.
+- **De lejos, menos:** a más de 70 studs la caminadora se queda quieta, sin sombra y sin efectos; a más de 120 no se dibuja.
