@@ -63,6 +63,8 @@ return frozen({
 		Close = "X",
 	}),
 	Legendary = "A Legendary %s appeared in %s!",
+	-- Under its name, in the film of one.
+	Scene = "Legendary in %s!",
 	WelcomeBack = "Welcome back! Your pen made %s coins!",
 	Tutorial = TUTORIAL,
 	-- Instead of those: on the treadmill, before and after the Speed the step asks for; and with no Calm left.

@@ -19,6 +19,8 @@ local CoinsCounter = require(script.Parent.Hud.CoinsCounter)
 local DangerEdge = require(script.Parent.Hud.DangerEdge)
 local DangerOrder = require(script.Parent.Hud.DangerOrder)
 local EnergyDrinkButton = require(script.Parent.Hud.EnergyDrinkButton)
+local LegendaryScene = require(script.Parent.Hud.LegendaryScene)
+local HudLayout = require(script.Parent.Hud.HudLayout)
 local PanelButtons = require(script.Parent.Hud.PanelButtons)
 local SecondChanceButton = require(script.Parent.Hud.SecondChanceButton)
 local SleepBar = require(script.Parent.Hud.SleepBar)
@@ -74,6 +76,10 @@ local function buildToasts(parent: Instance, ctx: ClientContext): ClientContext.
 	return TopToasts.build(parent, hud or parent, ctx)
 end
 
+local function buildScene(parent: Instance, ctx: ClientContext): ClientContext.ScreenHandle
+	return LegendaryScene.build(parent, hud or parent, ctx)
+end
+
 -- The only place where a screen is registered, in the order in which a layer mounts them.
 local screens: { Screen } = {
 	{ name = "CaptureButton", layer = "hud", build = CaptureButton.build },
@@ -91,6 +97,8 @@ local screens: { Screen } = {
 	{ name = "CartHud", layer = "hud", build = CartHud.build },
 	{ name = "BarrierHint", layer = "hud", build = BarrierHint.build },
 	{ name = "Announcement", layer = "hud", build = Announcement.build },
+	-- After the banner: a signal calls the last one first, and the banner is silent while the film tells.
+	{ name = "LegendaryScene", layer = "edge", build = buildScene },
 	{ name = "SecondChanceButton", layer = "hud", build = SecondChanceButton.build },
 	{ name = "DangerEdge", layer = "edge", build = DangerEdge.build },
 	{ name = "DangerOrder", layer = "hud", build = DangerOrder.build },
@@ -180,6 +188,31 @@ local function buildLayer(spec: LayerSpec, guiRoot: Instance): Layer
 	return layer
 end
 
+-- Takes the HUD of a phone away while a panel is open: it covers nearly all of it, and what would stick
+-- out around it is only noise.
+local function clearUnderPanels(layer: Layer)
+	local function look()
+		local isOpen = context.PanelControls.current() ~= nil
+		local shows = not (isOpen and HudLayout.isCompact(layer.root))
+		local gui = layer.gui
+		if gui:IsA("ScreenGui") then
+			gui.Enabled = shows
+		elseif gui:IsA("GuiObject") then
+			gui.Visible = shows
+		end
+	end
+	mounted:Connect(context.PanelControls.Changed, function(panel: ClientContext.PanelName?)
+		-- A window that opens first reads which button to give the focus back to.
+		if panel then
+			task.defer(look)
+		else
+			look()
+		end
+	end)
+	mounted:Connect(layer.gui:GetPropertyChangedSignal("AbsoluteSize"), look)
+	look()
+end
+
 -- Stores dependencies and creates state. Must not yield.
 function App.init(ctx: ClientContext)
 	context = ctx
@@ -230,6 +263,8 @@ function App.start()
 		layer.gui.Parent = guiRoot
 	end
 	Focus.follow(context, layers.hud.root, guiRoot, mounted)
+	-- After Focus: a signal calls the last one first, and the focus goes back to a HUD that is there.
+	clearUnderPanels(layers.hud)
 	-- Last: asking Roblox about its chat may yield.
 	ChatRoom.follow(layers.hud.root, context, mounted)
 end

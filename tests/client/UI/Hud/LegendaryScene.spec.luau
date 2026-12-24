@@ -1,0 +1,213 @@
+--!strict
+-- Tests for LegendaryScene: the short film of a Legendary that appears, and who is not interrupted.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Steps = require(ReplicatedStorage.Tests.client.ScreenStates.Steps)
+local Probe = require(ReplicatedStorage.Tests.client.UI.Panels.Probe)
+local Stage = require(ReplicatedStorage.Tests.client.UI.Stage)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local UI = StarterPlayer.StarterPlayerScripts.Client.UI
+local SCENE = require(UI.Theme).Hud.Scene
+local SPECIES = "meadow_legendary"
+local PLACE = Vector3.new(40, 2, -300)
+
+local harness: ClientHarness.Harness
+local ctx: ClientContext.ClientContext
+local stage: ScreenGui
+local hud: Frame
+local built: { ClientContext.ScreenHandle }
+local banner: Frame
+local scene: Frame
+-- Where the camera is put, or "own" while it is Roblox's; whether it lets itself be moved.
+local camera: CFrame | "own"
+local obeys: boolean
+-- Whether the body of the beast is on this client.
+local isHere: boolean
+
+beforeEach(function()
+	jest.resetModules()
+	harness = ClientHarness.new()
+	ctx = ClientHarness.boot(harness)
+	camera, obeys, isHere = "own", true, true
+	-- Reason: the context is read only for the game; a test gives it a camera and a beast.
+	local open = ctx :: any
+	open.deps.film = function(at: CFrame?): boolean
+		if at and not obeys then
+			return false
+		end
+		camera = at or "own"
+		return true
+	end
+	jest.spyOn(open.BeastView, "sleepingNear").mockImplementation(function()
+		return if isHere then { { id = "l1", species = SPECIES, position = PLACE } } else {}
+	end)
+	stage = Stage.mount()
+	hud = Instance.new("Frame")
+	hud.Size = UDim2.fromScale(1, 1)
+	hud.Parent = stage
+	built = {
+		require(UI.Hud.Announcement).build(hud, ctx),
+		require(UI.Hud.LegendaryScene).build(stage, hud, ctx),
+	}
+	banner, scene = built[1].instance :: Frame, built[2].instance :: Frame
+	Steps.push(harness, { plot = 1, pen = {} })
+	harness.ownPosition = Steps.home
+	ClientHarness.check(harness)
+end)
+
+afterEach(function()
+	for _, screen in built do
+		screen.destroy()
+	end
+	stage:Destroy()
+	ClientHarness.destroy(harness)
+end)
+
+local function appear()
+	Steps.push(harness, { legendary = { species = SPECIES, biome = "Meadow" } })
+	ClientHarness.advance(harness, 0)
+end
+
+local function isFilm(): boolean
+	return scene.Visible and not hud.Visible and camera ~= "own"
+end
+
+describe("LegendaryScene", function()
+	it("shows the beast without the HUD for less than four seconds and gives all back", function()
+		appear()
+		expect(isFilm()).toBe(true)
+		expect(Probe.shows(scene, "Dawnmane")).toBe(true)
+		expect(Probe.shows(scene, "Legendary in Meadow!")).toBe(true)
+		local looks = (camera :: CFrame):PointToObjectSpace(PLACE + Vector3.yAxis * SCENE.Look)
+		expect(looks.X).toBeCloseTo(0, 2)
+		expect(looks.Z).toBeLessThan(0)
+
+		expect(SCENE.Seconds).toBeLessThan(4)
+		ClientHarness.advance(harness, SCENE.Seconds + 0.05)
+		expect(camera).toBe("own")
+		expect(hud.Visible).toBe(true)
+		expect(scene.Visible).toBe(false)
+		-- It was told: no banner says it again.
+		ClientHarness.advance(harness, 0.1)
+		expect(banner.Visible).toBe(false)
+	end)
+
+	it("moves the camera closer", function()
+		appear()
+		local first = ((camera :: CFrame).Position - PLACE).Magnitude
+		ClientHarness.advance(harness, SCENE.Seconds * 0.9)
+		expect(((camera :: CFrame).Position - PLACE).Magnitude).toBeLessThan(first)
+	end)
+
+	it("gives the camera back when it is taken down halfway", function()
+		appear()
+		built[2].destroy()
+		expect(camera).toBe("own")
+		expect(hud.Visible).toBe(true)
+	end)
+end)
+
+describe("LegendaryScene and who is busy", function()
+	it("leaves the banner to who carries, is out, trains or learns", function()
+		local cases: { [string]: () -> () } = {
+			carries = function()
+				Steps.push(harness, Steps.trip(1))
+			end,
+			out = function()
+				harness.ownPosition = Steps.wild
+			end,
+			trains = function()
+				local training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 }
+				Steps.push(harness, { training = training })
+			end,
+			learns = function()
+				Steps.push(harness, { tutorial = { step = 2, goal = "deliver" } })
+			end,
+		}
+		for name, busy in cases do
+			busy()
+			ClientHarness.advance(harness, 0.5)
+			appear()
+			expect(`{name} {isFilm()} {banner.Visible}`).toBe(`{name} false true`)
+			local listener = assert(harness.stateListener, "expected ClientState to be listening")
+			listener({
+				values = {},
+				cleared = { "trip", "cart", "training", "tutorial", "legendary" },
+			})
+			harness.ownPosition = Steps.home
+			ClientHarness.advance(harness, 0.5)
+		end
+	end)
+end)
+
+describe("LegendaryScene that is cut or not news", function()
+	it("tells nothing of one that was there before the player", function()
+		built[2].destroy()
+		built[2] = require(UI.Hud.LegendaryScene).build(stage, hud, ctx)
+		appear()
+		expect(isFilm()).toBe(false)
+	end)
+
+	it("leaves it to the banner when it is cut as it begins, and not later", function()
+		for _, seconds in { 0.1, SCENE.Told } do
+			appear()
+			ClientHarness.advance(harness, seconds)
+			ctx.PanelControls.open("Shop")
+			ClientHarness.advance(harness, 0)
+			ctx.PanelControls.close()
+			ClientHarness.advance(harness, 0.1)
+			expect(`{seconds} {isFilm()} {banner.Visible}`).toBe(`{seconds} false {seconds == 0.1}`)
+			local listener = assert(harness.stateListener, "expected ClientState to be listening")
+			listener({ values = {}, cleared = { "legendary" } })
+			ClientHarness.advance(harness, 0.1)
+			Stage.waitFor(function()
+				return not banner.Visible
+			end)
+		end
+	end)
+
+	it("gives the camera back at once to who starts to train", function()
+		appear()
+		local training = { speed = 0, at = 1000, rate = 5, boostedUntil = 0 }
+		Steps.push(harness, { training = training })
+		expect(camera).toBe("own")
+	end)
+
+	it("ends when the player opens a panel", function()
+		appear()
+		ctx.PanelControls.open("Shop")
+		ClientHarness.advance(harness, 0)
+		expect(camera).toBe("own")
+		expect(hud.Visible).toBe(true)
+	end)
+end)
+
+describe("LegendaryScene that cannot be", function()
+	it("leaves the banner to who wants less motion", function()
+		obeys = false
+		appear()
+		ClientHarness.advance(harness, 0)
+		expect(isFilm()).toBe(false)
+		expect(banner.Visible).toBe(true)
+	end)
+
+	it("leaves the banner for a beast too far to be here", function()
+		isHere = false
+		appear()
+		expect(isFilm()).toBe(false)
+		ClientHarness.advance(harness, SCENE.FindSeconds)
+		ClientHarness.advance(harness, 0)
+		expect(banner.Visible).toBe(true)
+	end)
+end)

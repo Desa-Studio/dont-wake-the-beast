@@ -1,0 +1,51 @@
+--!strict
+-- Tests for App with a panel open: on a phone, where the panel covers nearly all of the screen, the HUD
+-- goes with it and comes back; on a bigger screen it stays.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local ClientHarness = require(ReplicatedStorage.Tests.client.ClientHarness)
+local Device = require(ReplicatedStorage.Tests.client.Device)
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
+local jest = JestGlobals.jest
+
+local device: Device.Device
+
+beforeEach(function()
+	jest.resetModules()
+end)
+
+afterEach(function()
+	device.destroy()
+end)
+
+-- Whether the HUD shows before a panel opens, while it is open and once it is closed.
+local function shownOn(screen: string): { boolean }
+	device = Device.mount(ClientHarness.new(), Device.Screens[screen])
+	local shown = {}
+	local function look()
+		task.wait()
+		table.insert(shown, Device.isShown(device, "OpenShop"))
+	end
+	look()
+	device.ctx.PanelControls.open("Shop")
+	look()
+	device.ctx.PanelControls.close()
+	look()
+	return shown
+end
+
+describe("App with a panel open", function()
+	it("takes the HUD of a phone away and gives it back", function()
+		expect(shownOn("Phone")).toEqual({ true, false, true })
+	end)
+
+	it("leaves that of a tablet", function()
+		expect(shownOn("Tablet")).toEqual({ true, true, true })
+	end)
+end)
