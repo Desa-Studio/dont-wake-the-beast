@@ -44,6 +44,16 @@ export type Profile = {
 	settings: Settings.Settings,
 	-- How many goals after the tutorial the player collected, a whole number of 0 or more (spec 006).
 	goalsDone: number,
+	-- What of `collection` still has its reward to collect (spec 007).
+	collectionDue: Collection.Obtained,
+	-- The codes used, never twice, 50 at most (spec 007).
+	codes: { string },
+	-- How many friends who came by the player's invitation they were paid for, from 0 to 10, and whether the
+	-- player came by one and was counted already. Never who.
+	referrals: number,
+	wasReferred: boolean,
+	-- The beast that follows the player, as "species" or "species:mutation"; "" is the best of the pen.
+	companion: string,
 }
 
 return {}

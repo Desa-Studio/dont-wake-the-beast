@@ -1,20 +1,24 @@
 --!strict
 -- CollectionRules: what a beast counts as in the collection, what a pen has already shown, how far
--- a player is in each biome and when its reward can be collected (decision D95).
+-- a player is in each biome, when its reward can be collected (decision D95) and what each new species
+-- and mutation pays (spec 007).
+local Config = require(script.Parent.Parent.Config.Collection)
 local Beast = require(script.Parent.Parent.Types.Beast)
 local Biome = require(script.Parent.Parent.Types.Biome)
 local Collection = require(script.Parent.Parent.Types.Collection)
 local Economy = require(script.Parent.Parent.Types.Economy)
 local BeastRegistry = require(script.Parent.BeastRegistry)
+local EconomyRules = require(script.Parent.EconomyRules)
 
 -- The rarity that no reward asks for.
 local LEGENDARY: Beast.Rarity = "Legendary"
+local NORMAL: Collection.Form = "Normal"
 
 local CollectionRules = {}
 
 -- The form `entry` counts as: its mutation, or Normal without one. The size does not count.
 function CollectionRules.formOf(entry: Economy.PenEntry): Collection.Form
-	return entry.mutation or "Normal"
+	return entry.mutation or NORMAL
 end
 
 -- Every species and form among `beasts`, in a new table on every call.
@@ -74,6 +78,27 @@ function CollectionRules.claimState(
 	end
 	local have, total = CollectionRules.progress(view.obtained, biome)
 	return if total > 0 and have == total then "ready" else "open"
+end
+
+-- The whole coins one of `species` in `form` pays the first time it is delivered: FindSeconds of what it
+-- makes, without Feeder or passes. Nothing for a species or a form the game does not have.
+function CollectionRules.findCoins(species: string, form: string): number
+	local mutation = table.find(Beast.Mutations, form :: any)
+	if not BeastRegistry.has(species) or (form ~= NORMAL and mutation == nil) then
+		return 0
+	end
+	local entry: Economy.PenEntry =
+		{ species = species, mutation = if mutation then Beast.Mutations[mutation] else nil }
+	return math.floor(Config.FindSeconds * EconomyRules.beastRate(entry))
+end
+
+-- The coins that wait in `due` for `species`, all its forms together; 0 when nothing does.
+function CollectionRules.dueCoins(due: Collection.Obtained, species: string): number
+	local coins = 0
+	for form in due[species] or {} do
+		coins += CollectionRules.findCoins(species, form)
+	end
+	return coins
 end
 
 -- Whether `obtained` has every species of the game that is not Legendary.

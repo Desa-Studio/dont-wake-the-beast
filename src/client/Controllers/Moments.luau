@@ -8,11 +8,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local EffectsConfig = require(ReplicatedStorage.Shared.Config.Effects)
+local BeastRegistry = require(ReplicatedStorage.Shared.Rules.BeastRegistry)
 local EconomyRules = require(ReplicatedStorage.Shared.Rules.EconomyRules)
+local PartyRules = require(ReplicatedStorage.Shared.Rules.PartyRules)
 local WorldLayout = require(ReplicatedStorage.Shared.Rules.WorldLayout)
 local Beast = require(ReplicatedStorage.Shared.Types.Beast)
 local ClientContext = require(ReplicatedStorage.Shared.Types.ClientContext)
+local Collection = require(ReplicatedStorage.Shared.Types.Collection)
 local Economy = require(ReplicatedStorage.Shared.Types.Economy)
+local MomentsTypes = require(ReplicatedStorage.Shared.Types.Moments)
 local Packages = require(ReplicatedStorage.Shared.Types.Packages)
 local Wonder = require(ReplicatedStorage.Shared.Types.Wonder)
 local OwnPlot = require(script.Parent.Parent.UI.OwnPlot)
@@ -35,6 +39,8 @@ type Seen = {
 	read upgrades: { [string]: number }?,
 	read speed: number?,
 	read rebirths: number?,
+	-- What the player had noted, which nothing changes inside.
+	read collection: Collection.Obtained?,
 }
 
 -- The keys of the state the moments come from.
@@ -47,10 +53,12 @@ local KEYS = table.freeze({
 	"upgrades",
 	"speed",
 	"rebirths",
+	"collection",
 })
 
 local captured: Signal<string> = Signal.new()
 local delivered: Signal<string, Beast.Size?> = Signal.new()
+local partied: Signal<MomentsTypes.Party> = Signal.new()
 local collected: Signal<number, boolean> = Signal.new()
 local upgraded: Signal<string> = Signal.new()
 local speedStep: Signal<number> = Signal.new()
@@ -67,6 +75,8 @@ Moments.name = "Moments"
 Moments.Captured = captured
 -- Fires with the species and the size of a beast that left the cargo and is in the pen now.
 Moments.Delivered = delivered
+-- Fires after those, once for all that came in together, with what the delivery is worth telling.
+Moments.Partied = partied
 -- Fires with the coins of the plate, or of a beast sold at the door of a full pen, and whether the
 -- player took them in person: false when Auto Collect brought them.
 Moments.Collected = collected
@@ -126,6 +136,13 @@ local function uncollectedNow(): Economy.Uncollected?
 	return state :: any
 end
 
+-- What the player has noted in the collection, or nil before it arrives.
+local function obtainedNow(): Collection.Obtained?
+	local view = tableAt("collection")
+	-- Reason: CollectionControls checks its shape whole and warns; here only a name is looked up.
+	return if view and type(view.obtained) == "table" then view.obtained :: any else nil
+end
+
 -- Everything the state says now. It is read whole at once: ClientState has every value of a message
 -- in place before it tells of the first one.
 local function look(): Seen
@@ -143,6 +160,7 @@ local function look(): Seen
 		upgrades = tableAt("upgrades"),
 		speed = numberAt("speed"),
 		rebirths = numberAt("rebirths"),
+		collection = obtainedNow(),
 	}
 end
 
@@ -218,6 +236,24 @@ local function wasSwapped(before: Seen, now: Seen): boolean
 	return before.penSent ~= now.penSent and from ~= nil and to ~= nil and #from == #to
 end
 
+-- Tells what `entries`, which have just gone into the pen, are worth. A species that this client does not
+-- know, after an update of the server, is no party.
+local function tellParty(before: Seen, now: Seen, entries: { PenEntry })
+	local pen, uncollected = now.pen, now.uncollected
+	if pen == nil or uncollected == nil then
+		return
+	end
+	for _, entry in pen do
+		if not BeastRegistry.has(entry.species) then
+			return
+		end
+	end
+	local party = PartyRules.of(entries, pen, uncollected.rate, before.collection or {})
+	if party then
+		partied:Fire(party)
+	end
+end
+
 -- Tells the beasts that entered the cargo and those that left it for the pen. Returns whether one
 -- was sold at the door: it left the cargo, it was the one that waited for room, coins came in and
 -- the pen has no beast more.
@@ -235,15 +271,17 @@ local function tellCargo(before: Seen, now: Seen): boolean
 	if waiting and #arrived == 0 and wasSwapped(before, now) then
 		table.insert(arrived, waiting)
 	end
-	local wasSold = false
+	local wasSold, home = false, {}
 	for _, carried in missingIn(cargoBefore, cargoNow, idOf) do
 		local entry = takeSpecies(arrived, carried.species)
 		if entry then
+			table.insert(home, entry)
 			delivered:Fire(carried.species, entry.size)
 		elseif waiting and waiting.species == carried.species then
 			wasSold = true
 		end
 	end
+	tellParty(before, now, home)
 	return wasSold
 end
 
