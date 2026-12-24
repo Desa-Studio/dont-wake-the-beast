@@ -186,3 +186,31 @@ describe("TutorialView.leadTo a beast", function()
 		expect(tip().X).toBeCloseTo(3040, 1)
 	end)
 end)
+
+describe("TutorialView.leadTo a species", function()
+	it("leads to a species, but not to a large one of it that is not Easy yet", function()
+		local strip, band = WorldLayout.biome("Meadow"), Biomes.Meadow.Species[3]
+		local far = -(strip.start + band.to * strip.length)
+		standAt(far)
+		-- Easy with 200 of Speed when it is normal, wherever it lies.
+		ShopSteps.pushRaw(harness, { plot = 4, speed = 200 })
+		local large = beastAt(60, far, "Sleeping")
+		large:SetAttribute("Species", "meadow_rare")
+		large:SetAttribute("Size", "Large")
+		local normal = beastAt(-10, -(strip.start + band.from * strip.length), "Sleeping")
+		normal:SetAttribute("Species", "meadow_rare")
+		task.wait()
+
+		ctx.TutorialView.leadTo("Beast", { species = "meadow_rare" })
+		frames(SETTLED)
+		expect(tip().X).toBeCloseTo(-10, 1)
+	end)
+
+	it("leads to where that species sleeps while there is none in sight", function()
+		standAt(MEADOW + 40)
+		ctx.TutorialView.leadTo("Beast", { species = "meadow_rare" })
+		frames(SETTLED)
+		local strip, band = WorldLayout.biome("Meadow"), Biomes.Meadow.Species[3]
+		expect(tip().Z).toBeCloseTo(-(strip.start + (band.from + band.to) / 2 * strip.length), 1)
+	end)
+end)

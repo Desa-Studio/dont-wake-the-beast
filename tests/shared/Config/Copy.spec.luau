@@ -75,6 +75,9 @@ local function buttonTexts(): { string }
 		string.format(Copy.Goals.Claim, "999.9M"),
 		Copy.Goals.Waiting,
 		Copy.Goals.CanRebirth,
+		string.format(Copy.Home.Training.Left, "1,250,000"),
+		Copy.Home.Training.Rebirth,
+		Copy.Home.Training.GetIt,
 	}
 	for _, text in Copy.Goals.List do
 		table.insert(texts, text)

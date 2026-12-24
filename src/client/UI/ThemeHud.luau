@@ -183,6 +183,48 @@ local Scene = frozen({
 	Stroke = 5,
 })
 
+-- What the player trains for (UI/Hud/TrainingGoal), `Gap` px over the Stop button: a card of `Size` px with
+-- the beast in a square of `Portrait` px that sticks out of it by `Outset`, its name over the bar and, at
+-- its end, the mark that beast gets. Once there, the button that leads to it shows for `OfferSeconds`.
+local Training = frozen({
+	Size = Vector2.new(336, 68),
+	Portrait = 76,
+	Outset = 6,
+	Gap = 8,
+	Padding = 9,
+	Name = 24,
+	Bar = 28,
+	Mark = Vector2.new(82, 32),
+	MarkText = 20,
+	MarkTilt = -5,
+	Icon = 60,
+	Face = ColorSequence.new(Color3.fromHex("3F5E93"), Color3.fromHex("1C2C50")),
+	Button = Vector2.new(262, 62),
+	OfferSeconds = 10,
+})
+
+-- The film of the first of its kind that the player brings home (UI/Hud/DeliveryScene): `Seconds` long, over
+-- the own pen, seen from the plaza. The beast is a shadow until `Reveal`, `Share` of the height of the screen
+-- tall with its middle at `At`; then its light turns on and what it makes counts up for `Count` seconds. A
+-- delivery that finds the player busy waits `Wait` seconds at most.
+local Premiere = frozen({
+	Seconds = 3,
+	Reveal = 0.8,
+	Count = 0.6,
+	Wait = 0.6,
+	From = 150,
+	To = 190,
+	Far = 34,
+	Near = 26,
+	Height = 15,
+	Look = 4,
+	At = 0.64,
+	Share = 0.5,
+	Dim = Color3.fromHex("3A3550"),
+	-- How much of a pale light there is in that of a mutation: Shadow is dark.
+	Tint = 0.35,
+})
+
 return frozen({
 	Buttons = Buttons,
 	Counter = Counter,
@@ -195,4 +237,6 @@ return frozen({
 	Danger = Danger,
 	Zone = Zone,
 	Scene = Scene,
+	Training = Training,
+	Premiere = Premiere,
 })

@@ -2,15 +2,27 @@
 -- Moments: what is worth celebrating, as Controllers/Moments tells it to Audio and Effects.
 -- ClientContext wraps it.
 local Beast = require(script.Parent.Beast)
+local Economy = require(script.Parent.Economy)
 local Packages = require(script.Parent.Packages)
 
 type Signal<T...> = Packages.Signal<T...>
+
+-- What a delivery is worth telling (Rules/PartyRules): its best beast, what that one adds to the pen each
+-- second and what all of them do, and whether the best is the first of its kind.
+export type Party = {
+	read best: Economy.PenEntry,
+	read coins: number,
+	read total: number,
+	read isPremiere: boolean,
+}
 
 export type MomentsApi = {
 	-- The species that entered the cargo.
 	read Captured: Signal<string>,
 	-- It left the cargo and the pen has it.
 	read Delivered: Signal<string, Beast.Size?>,
+	-- One for all that went into the pen at once, after the Delivered of each.
+	read Partied: Signal<Party>,
 	-- The coins of the plate, or of a beast sold at the door, and `inPerson`: whether the player took
 	-- them at their own plate, or selling at the door. It is false when the Auto Collect pass brings
 	-- them, every Config/Shop.AutoCollectSeconds and wherever the player is: a sound or an effect

@@ -91,6 +91,23 @@ return frozen({
 		Pen = ColorSequence.new(hex(0x6CC8FF), hex(0x2374D8)),
 		Cart = ColorSequence.new(hex(0x9FB4CC), hex(0x4E6580)),
 	}),
+	-- What a delivery adds, over the own pen (UI/World/DeliveryTag): a box of `Size` real px, `Compact` times
+	-- that on a phone, that starts `Lift` studs over the ground, rises `Rise` more and fades in the last
+	-- `Fade` of its time: `Seconds`, or `Rich` for one with a name over the number.
+	Gain = frozen({
+		Size = Vector2.new(330, 104),
+		Compact = 0.7,
+		Name = 40,
+		Number = 60,
+		Stroke = 4,
+		Lift = 11,
+		Rise = 5,
+		Seconds = 1.1,
+		Rich = 1.7,
+		Count = 0.5,
+		Fade = 0.35,
+		Fill = ColorSequence.new(hex(0xDCFFB0), hex(0x6BE22A)),
+	}),
 	-- The trail of arrows on the ground.
 	Ring = frozen({ Color = BRIGHT }),
 	-- The arrow: a head and a shaft `Thick` studs thick, its tip `Lift` studs over what it points at,
