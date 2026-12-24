@@ -183,8 +183,8 @@ describe("RebirthPanel lists", function()
 			{
 				"You lose",
 				"Speed",
-				"Coins",
-				"Upgrades",
+				"All coins",
+				"Upgrades, not Pen",
 				"You keep beasts, pen, carts, biomes and passes",
 			}
 		do

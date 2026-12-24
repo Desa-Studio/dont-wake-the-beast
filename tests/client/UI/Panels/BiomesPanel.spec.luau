@@ -42,82 +42,11 @@ afterEach(function()
 	ClientHarness.destroy(harness)
 end)
 
--- The card of `biome` in the panel.
-local function card(biome: string): Frame
-	local found = screen.instance:FindFirstChild(`{biome}Card`, true)
-	assert(found and found:IsA("Frame"), `expected the card of {biome}`)
+local function piece(name: string): GuiObject
+	local found = screen.instance:FindFirstChild(name, true)
+	assert(found and found:IsA("GuiObject"), `expected {name}`)
 	return found
 end
-
-describe("BiomesPanel cards", function()
-	it(
-		"lists every biome of WorldLayout.biomes() in order with open, price or needs previous",
-		function()
-			local buy = jest.spyOn(ctx.BiomeControls, "buy").mockImplementation(function() end)
-			local orders = {}
-			for index, name in WorldLayout.biomes() do
-				orders[name] = card(name).LayoutOrder == index and Probe.shows(card(name), name)
-			end
-
-			Probe.handlers(watch, card("Swamp"), "UnlockButton").activate(nil)
-
-			for _, name in WorldLayout.biomes() do
-				expect({ name = name, inOrder = orders[name] }).toEqual({
-					name = name,
-					inOrder = true,
-				})
-			end
-			expect(Probe.shows(card("Meadow"), "Open")).toBe(true)
-			expect(Probe.buttonText(card("Swamp"), "UnlockButton")).toBe("Need 40,000")
-			expect(Probe.buttonText(card("Canyon"), "UnlockButton")).toBe("Needs Swamp")
-			expect(Probe.shows(card("Swamp"), "40,000 coins")).toBe(true)
-			expect(Probe.shows(card("Swamp"), "Open")).toBe(false)
-			expect(buy).toHaveBeenCalledWith("Swamp")
-		end
-	)
-
-	it("shows on each card a view of its biome, a different one each", function()
-		local seen: { [string]: string } = {}
-		for _, name in WorldLayout.biomes() do
-			local portrait = card(name):FindFirstChild("Portrait", true)
-			assert(portrait and portrait:IsA("ImageLabel"), `expected the view of {name}`)
-			expect({ name, seen[portrait.Image] }).toEqual({ name })
-			seen[portrait.Image] = name
-		end
-	end)
-
-	it("follows the open biomes when they change", function()
-		jest.spyOn(ctx.BiomeControls, "isOpen").mockImplementation(function(biome: string)
-			return biome == "Meadow" or biome == "Swamp"
-		end)
-
-		ctx.BiomeControls.Changed:Fire()
-
-		expect(Probe.shows(card("Swamp"), "Open")).toBe(true)
-		expect(Probe.shows(card("Swamp"), "40,000 coins")).toBe(false)
-	end)
-end)
-
-describe("BiomesPanel and the balance", function()
-	it("fills the price with the balance and invites once the player can pay it", function()
-		local Motion = require(UI.Motion)
-		local listener = assert(harness.stateListener, "expected ClientState to be listening")
-		local function filled(): number
-			local bar = card("Swamp"):FindFirstChild("Price", true)
-			local fill = bar and bar:FindFirstChild("Fill")
-			assert(fill and fill:IsA("Frame"), "expected the bar of the price")
-			return fill.Size.X.Scale
-		end
-		listener({ values = { coins = 10000 }, cleared = {} })
-		local quarter, resting = filled(), Motion.activeCount()
-
-		listener({ values = { coins = 40000 }, cleared = {} })
-
-		expect(quarter).toBeCloseTo(0.25)
-		expect(filled()).toBe(1)
-		expect(Motion.activeCount()).toBe(resting + 1)
-	end)
-end)
 
 -- Sends the state `values` the way the server would.
 local function push(values: { [string]: unknown })
@@ -125,85 +54,173 @@ local function push(values: { [string]: unknown })
 	listener({ values = values, cleared = {} })
 end
 
-describe("BiomesPanel purchase", function()
-	it("says how many coins are missing before the player taps", function()
-		push({ coins = 12500 })
-		local short = Probe.buttonText(card("Swamp"), "UnlockButton")
-		push({ coins = 40000 })
+local function choose(biome: string)
+	Probe.handlers(watch, screen.instance, `{biome}Tile`).activate(nil)
+end
 
-		expect(short).toBe("Need 27,500")
-		expect(Probe.buttonText(card("Swamp"), "UnlockButton")).toBe("Unlock")
+local function pressUnlock()
+	Probe.handlers(watch, piece("Hero"), "UnlockButton").activate(nil)
+end
+
+local function unlockText(): string
+	return Probe.buttonText(piece("Hero"), "UnlockButton")
+end
+
+-- The view of `within`, a tile or the large one.
+local function viewOf(within: string): string
+	local portrait = piece(within):FindFirstChild("Portrait", true)
+	assert(portrait and portrait:IsA("ImageLabel"), `expected the view of {within}`)
+	return portrait.Image
+end
+
+describe("BiomesPanel large biome", function()
+	it("shows the one that comes next, with its view, its obstacles and its price", function()
+		push({ coins = 12500, biomes = { "Meadow" } })
+
+		for _, text in { "Swamp", "Potholes and mud", "40,000 coins", "Need 27,500" } do
+			expect({ text, Probe.shows(piece("Hero"), text) }).toEqual({ text, true })
+		end
+		expect(viewOf("Hero")).toBe(viewOf("SwampTile"))
 	end)
 
-	it("waits with the button off after a tap and gives it back on a refusal", function()
-		local answer: ((result: unknown) -> ())? = nil
-		harness.answers.BuyBiome = function(): unknown
-			local waiting = coroutine.running()
-			answer = function(result: unknown)
-				task.spawn(waiting, result)
-			end
-			return coroutine.yield()
-		end
-		push({ coins = 40000 })
+	it("goes on to the next one when a biome opens", function()
+		push({ coins = 12500, biomes = { "Meadow", "Swamp" } })
 
-		Probe.handlers(watch, card("Swamp"), "UnlockButton").activate(nil)
-		local text = Probe.buttonText(card("Swamp"), "UnlockButton")
-		local enabled = Probe.isEnabled(card("Swamp"), "UnlockButton")
-		assert(answer, "expected the request")({ ok = false, code = "server_error" })
+		expect(Probe.shows(piece("Hero"), "Canyon")).toBe(true)
+		expect(viewOf("Hero")).toBe(viewOf("CanyonTile"))
+	end)
 
-		expect({ text = text, enabled = enabled }).toEqual({
-			text = "Unlocking...",
-			enabled = false,
-		})
-		expect(Probe.buttonText(card("Swamp"), "UnlockButton")).toBe("Unlock")
-		expect(Probe.isEnabled(card("Swamp"), "UnlockButton")).toBe(true)
+	it("shows the last one, open, once all are", function()
+		push({ coins = 0, biomes = WorldLayout.biomes() })
+
+		expect(Probe.shows(piece("Hero"), "Volcano")).toBe(true)
+		expect(Probe.shows(piece("Hero"), "Open")).toBe(true)
+		expect(piece("UnlockButton").Visible).toBe(false)
 	end)
 end)
 
-describe("BiomesPanel once a biome is bought", function()
-	it("celebrates on the card of the biome bought, and on no other", function()
-		local function glows(biome: string): boolean
-			local glow = card(biome):FindFirstChild("MomentGlow")
-			assert(glow and glow:IsA("Frame"), `expected the glow of {biome}`)
-			return glow.Visible
+describe("BiomesPanel state", function()
+	it("shows it is loading before the state arrives", function()
+		expect(Probe.shows(screen.instance, "Loading…")).toBe(true)
+		expect(Probe.shows(screen.instance, "Swamp")).toBe(false)
+
+		push({ coins = 0, biomes = { "Meadow" } })
+		expect(Probe.shows(screen.instance, "Loading…")).toBe(false)
+		expect(Probe.shows(screen.instance, "Swamp")).toBe(true)
+	end)
+end)
+
+describe("BiomesPanel path", function()
+	it("has a tile per biome, in order, each with a view of its own", function()
+		push({ biomes = { "Meadow" } })
+		local left, seen = -math.huge, {}
+		for _, name in WorldLayout.biomes() do
+			local tile = piece(`{name}Tile`)
+			expect(Probe.shows(tile, name)).toBe(true)
+			expect(tile.AbsolutePosition.X).toBeGreaterThan(left)
+			expect(table.find(seen, viewOf(tile.Name))).toBeNil()
+			left = tile.AbsolutePosition.X
+			table.insert(seen, viewOf(tile.Name))
 		end
+	end)
+
+	it("locks the closed ones", function()
+		push({ biomes = { "Meadow", "Swamp" } })
+		local locked = {}
+		for _, name in WorldLayout.biomes() do
+			local icon = piece(`{name}Tile`):FindFirstChild("Icon", true)
+			locked[name] = icon ~= nil and (icon :: Frame).Visible
+		end
+
+		expect(locked).toEqual({
+			Meadow = false,
+			Swamp = false,
+			Canyon = true,
+			Frost = true,
+			Volcano = true,
+		})
+	end)
+end)
+
+describe("BiomesPanel choice", function()
+	it("shows large the one the player presses, and the next one when it opens again", function()
 		push({ coins = 40000, biomes = { "Meadow" } })
-		local before = glows("Swamp")
+		choose("Meadow")
+		expect(Probe.shows(piece("Hero"), "Open")).toBe(true)
+		choose("Frost")
+		expect(unlockText()).toBe("Needs Canyon")
+
+		ctx.PanelControls.close()
+		ctx.PanelControls.open("Biomes")
+		expect(unlockText()).toBe("Unlock")
+	end)
+
+	it("answers what comes before one that waits, and asks the server for nothing", function()
+		push({ coins = 40000, biomes = { "Meadow" } })
+		local show = jest.spyOn(require(UI.Primitives.Toast), "show")
+		choose("Frost")
+		pressUnlock()
+
+		expect(show.mock.calls).toEqual({ { "Unlock Canyon first!", "bad" } })
+		expect(harness.sent).toEqual({})
+	end)
+end)
+
+describe("BiomesPanel and the balance", function()
+	it("fills the price with the balance and invites once the player can pay it", function()
+		local Motion = require(UI.Motion)
+		local function filled(): number
+			local fill = piece("Price"):FindFirstChild("Fill")
+			assert(fill and fill:IsA("Frame"), "expected the bar of the price")
+			return fill.Size.X.Scale
+		end
+		push({ coins = 10000, biomes = { "Meadow" } })
+		local quarter, resting = filled(), Motion.activeCount()
+
+		push({ coins = 40000 })
+
+		expect(quarter).toBeCloseTo(0.25)
+		expect(filled()).toBe(1)
+		expect(Motion.activeCount()).toBe(resting + 1)
+	end)
+end)
+
+describe("BiomesPanel purchase", function()
+	it("asks for the biome that shows", function()
+		local buy = jest.spyOn(ctx.BiomeControls, "buy").mockImplementation(function() end)
+		push({ coins = 40000, biomes = { "Meadow" } })
+		pressUnlock()
+
+		expect(buy).toHaveBeenCalledWith("Swamp")
+	end)
+
+	it("waits with the button off after a tap and gives it back on a refusal", function()
+		local answer = Probe.holdAnswer(harness, "BuyBiome", "server_error")
+		push({ coins = 40000, biomes = { "Meadow" } })
+
+		pressUnlock()
+		local text, enabled = unlockText(), Probe.isEnabled(piece("Hero"), "UnlockButton")
+		answer()
+
+		expect({ text = text, enabled = enabled }).toEqual({
+			text = "Unlocking…",
+			enabled = false,
+		})
+		expect(unlockText()).toBe("Unlock")
+		expect(Probe.isEnabled(piece("Hero"), "UnlockButton")).toBe(true)
+	end)
+
+	it("celebrates the biome bought, which stays in sight", function()
+		push({ coins = 40000, biomes = { "Meadow" } })
+		local before = piece("MomentGlow").Visible
 
 		ctx.BiomeControls.buy("Swamp")
 		push({ coins = 0, biomes = { "Meadow", "Swamp" } })
 
 		expect(before).toBe(false)
-		expect(glows("Swamp")).toBe(true)
-		expect(glows("Canyon")).toBe(false)
-		expect(Probe.shows(card("Swamp"), "Open")).toBe(true)
-		expect(Probe.buttonText(card("Canyon"), "UnlockButton")).toBe("Need 750,000")
-	end)
-end)
-
-describe("BiomesPanel on a phone", function()
-	it("opens on the first closed card, where only two cards fit", function()
-		screen.destroy()
-		ctx.PanelControls.close()
-		local phone = Instance.new("Frame")
-		phone.Size = UDim2.fromOffset(700, 380)
-		phone.Parent = stage
-		screen = require(UI.Panels.BiomesPanel).build(phone, ctx)
-		push({ biomes = { "Meadow", "Swamp" } })
-		local list = assert(screen.instance:FindFirstChild("Cards", true), "expected the list")
-		assert(list:IsA("ScrollingFrame"), "expected the list to scroll")
-		local function isWhole(biome: string): boolean
-			local top = card(biome).AbsolutePosition.Y - list.AbsolutePosition.Y
-			local bottom = top + card(biome).AbsoluteSize.Y
-			return top >= 0 and bottom <= list.AbsoluteWindowSize.Y
-		end
-
-		ctx.PanelControls.open("Biomes")
-
-		expect(Stage.waitFor(function()
-			return isWhole("Canyon")
-		end)).toBe(true)
-		expect(isWhole("Meadow")).toBe(false)
+		expect(piece("MomentGlow").Visible).toBe(true)
+		expect(Probe.shows(piece("Hero"), "Swamp")).toBe(true)
+		expect(Probe.shows(piece("Hero"), "Open")).toBe(true)
 	end)
 end)
 

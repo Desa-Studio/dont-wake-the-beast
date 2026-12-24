@@ -98,6 +98,12 @@ end
 function PanelMoves.shaker(frame: Frame, trove: Packages.Trove): () -> ()
 	local tween: Tween =
 		trove:Add(TweenService:Create(frame, MOVES.Shake, { Rotation = MOVES.ShakeTurn }))
+	-- It ends as it starts, to one side.
+	trove:Connect(tween.Completed, function(playback: Enum.PlaybackState)
+		if playback == Enum.PlaybackState.Completed then
+			frame.Rotation = 0
+		end
+	end)
 	return function()
 		tween:Cancel()
 		frame.Rotation = -MOVES.ShakeTurn
@@ -105,40 +111,62 @@ function PanelMoves.shaker(frame: Frame, trove: Packages.Trove): () -> ()
 	end
 end
 
--- Brings `faces` in, one after another, each time the panel `name` opens, owned by `trove`. Each is
--- inside the place its list gives it, so that no other moves with it.
+-- Brings in the faces that `facesOf` returns, one after another, each time the panel `name` opens, owned
+-- by `trove`. Each is inside the place its list gives it, so that no other moves with it.
 function PanelMoves.enter(
-	faces: { Frame },
+	facesOf: () -> { Frame },
 	ctx: ClientContext.ClientContext,
 	name: ClientContext.PanelName,
 	trove: Packages.Trove
 )
-	local scales: { UIScale }, tweens: { Tween } = {}, {}
-	for index, face in faces do
-		local scale = Instance.new("UIScale")
-		scale.Name = POP
-		scale.Parent = face
-		local timing = TweenInfo.new(
-			MOVES.EnterSeconds,
-			Enum.EasingStyle.Back,
-			Enum.EasingDirection.Out,
-			0,
-			false,
-			(index - 1) * MOVES.EnterStep
-		)
-		scales[index] = scale
-		tweens[index] = trove:Add(TweenService:Create(scale, timing, { Scale = 1 }))
-	end
+	local visit = trove:Extend()
 	local function follow(current: ClientContext.PanelName?)
-		if current == name then
-			for index, scale in scales do
-				scale.Scale = MOVES.EnterScale
-				tweens[index]:Play()
-			end
+		visit:Clean()
+		if current ~= name then
+			return
+		end
+		for index, face in facesOf() do
+			-- Those that come late are out of sight.
+			local delay = math.min(index - 1, MOVES.EnterMost) * MOVES.EnterStep
+			local scale = visit:Add(Instance.new("UIScale"))
+			scale.Name = POP
+			scale.Scale = MOVES.EnterScale
+			scale.Parent = face
+			local style, way = Enum.EasingStyle.Back, Enum.EasingDirection.Out
+			local timing = TweenInfo.new(MOVES.EnterSeconds, style, way, 0, false, delay)
+			visit:Add(TweenService:Create(scale, timing, { Scale = 1 })):Play()
 		end
 	end
 	trove:Connect(ctx.PanelControls.Changed, follow)
 	follow(ctx.PanelControls.current())
+end
+
+-- The same for the cards of `shelf`, those it has when it opens.
+function PanelMoves.enterShelf(
+	shelf: ScrollingFrame,
+	ctx: ClientContext.ClientContext,
+	name: ClientContext.PanelName,
+	trove: Packages.Trove
+)
+	PanelMoves.enter(function(): { Frame }
+		local places: { Frame } = {}
+		for _, place in shelf:GetChildren() do
+			if place:IsA("Frame") then
+				table.insert(places, place)
+			end
+		end
+		table.sort(places, function(a: Frame, b: Frame): boolean
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		local faces = {}
+		for _, place in places do
+			local face = place:FindFirstChild("Face")
+			if face and face:IsA("Frame") then
+				table.insert(faces, face)
+			end
+		end
+		return faces
+	end, ctx, name, trove)
 end
 
 return PanelMoves

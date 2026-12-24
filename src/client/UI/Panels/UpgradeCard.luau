@@ -80,8 +80,6 @@ export type Props = {
 }
 
 export type Handle = {
-	-- What is drawn of the card.
-	read face: Frame,
 	read update: (status: Status) -> (),
 	-- Shakes the card: its purchase was refused.
 	read shake: () -> (),
@@ -278,11 +276,12 @@ function UpgradeCard.new(shelf: Instance, props: Props, trove: Packages.Trove): 
 		pressedAt = now
 		props.onBuy()
 	end, trove)
+	-- The cards come in one by one, and the focus goes to the first, wherever each is by then.
+	buy.instance.SelectionOrder = props.order
 	local amount = buildEffect(face, name, trove)
 	local parts: Parts = { pips = pips, lock = lock, amount = amount, buy = buy }
 	local celebrate = PanelMoves.celebration(face, { picture }, trove)
 	return table.freeze({
-		face = face,
 		shake = shake,
 		update = function(status: Status)
 			answer = update(parts, name, status)

@@ -45,22 +45,30 @@ return table.freeze({
 	MissingCoins = "Need %s more coins!",
 	Pen = table.freeze({
 		Title = "My Pen",
-		Space = "Pen space",
-		Hint = "Pick a beast to sell it.",
 		-- An empty pen, and the button that takes the player back to the game.
 		Empty = "Go catch a beast!",
 		Go = "Let's go!",
 		Sell = "Sell %s",
 		Sure = "Sure? %s",
 		Selling = "Selling…",
-		-- The place the next level of the Pen upgrade opens.
-		Locked = "Upgrade Pen to Lv %d",
+		-- The places the next level of the Pen upgrade opens, and the button that goes there.
+		Locked = "Pen upgrade Lv %d",
 		LockedSpaces = "+%d spaces",
+		Upgrade = "Upgrade",
 	}),
 	FullPen = table.freeze({
 		Title = "Your pen is full!",
 		Message = "Sell one to make room. The new beast can go too.",
-		New = "New",
+		New = "NEW",
+	}),
+	Biome = table.freeze({
+		Unlock = "Unlock",
+		Unlocking = "Unlocking…",
+		Open = "Open",
+		Price = "%s coins",
+		-- One that waits for the biome before it, and what its button answers.
+		Needs = "Needs %s",
+		First = "Unlock %s first!",
 	}),
 	Upgrades = table.freeze({
 		Title = "Upgrades",
@@ -120,9 +128,9 @@ return table.freeze({
 		Warning = "Sure? All your coins will be gone, bought ones too.",
 		Speed = "Speed %s / %s",
 		Coins = "Coins %s / %s",
-		-- What the player gets: its level, how much faster it trains and the cart of some.
+		-- What the player gets: its level, how much faster the Speed grows and the cart of some.
 		Level = "Lv %d",
-		Faster = "Train x%s faster",
+		Faster = "x%s faster",
 		Cart = "+ Cart",
 		-- What stands in the way.
 		NeedSpeed = "Need %s more Speed",
@@ -131,7 +139,11 @@ return table.freeze({
 		Carrying = "Drop off your beast first",
 		Training = "Step off the treadmill first",
 		Lose = "You lose",
-		LoseItems = table.freeze({ Speed = "Speed", Coins = "Coins", Upgrades = "Upgrades" }),
+		LoseItems = table.freeze({
+			Speed = "Speed",
+			Coins = "All coins",
+			Upgrades = "Upgrades, not Pen",
+		}),
 		Keep = "You keep beasts, pen, carts, biomes and passes",
 	}),
 })
