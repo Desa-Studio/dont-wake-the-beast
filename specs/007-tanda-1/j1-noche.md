@@ -89,8 +89,12 @@ movimiento se van el borde y las luciérnagas.
 
 Capturas en `D:\desa-studio-trabajo\tanda1\capturas\j1\`. Ritmo, en `docs/balance.md` («La noche»).
 
-- **Visto en Studio, PC en `High`:** aviso, caída, noche y amanecer; `Golden Moon`; la cuenta atrás y la `Legendary` al amanecer; `caught`; la bestia
-  perdida en `Meadow` y en `Canyon`; la noche en `Meadow`, `Swamp` y `Frost`. En un iPhone 7 simulado (667 × 375), el aviso y la noche.
-- **Visto solo encendido a mano:** el oro sobre el corral. Que salga al entregar lo comprueban las pruebas.
-- **Solo en pruebas:** los rótulos `It got away…` y `… got it home!`, `Long Nap` y varios jugadores a la vez.
-- **Sin ver:** la noche en `Canyon` y `Volcano`, y nada en un teléfono de verdad.
+- **Visto en Studio, PC en `High`:** aviso, caída, noche y amanecer; `Golden Moon` y `Long Nap`; la cuenta atrás y la `Legendary` al amanecer; los
+  rótulos de quién la cazó y de que se escapó; la bestia perdida en `Meadow` y en `Canyon`; la noche en los cinco biomas.
+- **En un iPhone 7 simulado** (667 × 375): el aviso, la noche, y el reloj con `Mystery`, `Deep Sleep` y `Legendary` sin que la luna los pise. En PC, a
+  1.218 px, el reloj calla su rótulo mientras el cartel lo tapa.
+- **El borde de la noche y del alba** estuvo girado 90° y corría a lo largo del camino; lo vieron G1 y V1. Corregido, con prueba vista en rojo y en
+  verde. En Studio, con una copia parada, cruza de lado a lado, y al pasar por la cámara deja ver el juego y los textos. En un teléfono no se ha mirado.
+- **Visto solo encendido a mano:** el oro sobre el corral. Que salga al entregar, y el rótulo `… got it home!`, lo comprueban las pruebas: en tres
+  intentos de llevarla a casa con el teclado simulado se despertó antes.
+- **Sin ver:** varios jugadores a la vez, y nada en un teléfono de verdad.
