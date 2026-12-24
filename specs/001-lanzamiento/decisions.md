@@ -1737,7 +1737,7 @@ parte de D88.
   8.000 y 20.000. Con los diez hechos no hay tope.
 - **Regla:** lo que se paga por un producto que ya no sirve de nada nunca pasa del paquete pequeño, y un escalón
   de `Speed` repetido paga un paquete con su mismo tope. Si no, comprar lo que no toca saldría mejor que comprar
-  monedas.
+  monedas. Cuánto paga cada uno lo dice ahora D142.
 - **Regla:** se construye en el sprint 6 (R001-T073 y R001-T075), una sola vez; R001-T089 solo ajusta los
   números.
 - **Motivo:** la ficha de R001-T089 lo pide. Con D88 sola, 2 h de corral en el segundo renacimiento pasan del
@@ -2282,5 +2282,7 @@ Decisión de constructor, 2026-12-23, dentro de lo que el usuario aprobó en D13
   recibo se entrega igual. Antes pagaban 2 min de producción con el tope de una `Bag`, y hasta el 7.º renacimiento llegaban a ese tope
   (`docs/balance.md`): un x2 repetido daba por 5 Robux lo que la `Bag` por 49, las veces que se quisiera. Lo encontró la
   revisión de la sesión del mapa. Que un aviso abierto así llegue a cobrar no se ha probado; con esta regla da igual.
-- **De qué depende:** de `PlannedRobux`. Si se cambia un precio en Roblox, se cambia también en `Config.Shop`.
+- **De qué depende:** de `PlannedRobux`. Si se cambia un precio en Roblox, se cambia también en `Config.Shop`. Con precios regionales o pruebas
+  de precio (`Managed Pricing`), el jugador paga otra cifra y la proporción se rompe. En los productos se activan a mano, y no se activan sin
+  revisar antes esta regla (create.roblox.com/docs/production/monetization/regional-pricing, leída el 2026-12-23).
 - **Coste si es un error:** una función, `ShopRules.unusedCoins`.

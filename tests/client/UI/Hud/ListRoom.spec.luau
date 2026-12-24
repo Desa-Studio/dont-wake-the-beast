@@ -125,8 +125,9 @@ describe("The counters on a touch screen", function()
 	end)
 end)
 
--- The top of the higher pill and the left side of the drink once the player uses `input`.
-local function placesWith(input: Enum.PreferredInput): (number, number)
+-- The tops of the two pills, the higher one first, and the left side of the drink once the player uses
+-- `input`.
+local function placesWith(input: Enum.PreferredInput): (number, number, number)
 	local mounted = assert(device, "expected a device")
 	HarnessInput.setPreferredInput(mounted.harness, input)
 	local pieces: { Device.Piece } = {}
@@ -137,7 +138,8 @@ local function placesWith(input: Enum.PreferredInput): (number, number)
 	end
 	local drink = mounted.area:FindFirstChild("EnergyDrinkButton", true)
 	assert(drink and drink:IsA("GuiObject"), "expected the drink")
-	return pillsOf(pieces)[1].Min.Y, drink.AbsolutePosition.X
+	local pills = pillsOf(pieces)
+	return pills[1].Min.Y, pills[2].Min.Y, drink.AbsolutePosition.X
 end
 
 describe("The counters when the player changes device", function()
@@ -147,12 +149,14 @@ describe("The counters when the player changes device", function()
 			hudOn(Device.Screens.Desktop)
 			local mounted = assert(device, "expected a device")
 
-			local cornerTop, cornerLeft = placesWith(Enum.PreferredInput.Touch)
+			local cornerTop, cornerSecond, cornerLeft = placesWith(Enum.PreferredInput.Touch)
 			expect(mounted.harness.folds).toBe(1)
-			local listTop, besideLeft = placesWith(Enum.PreferredInput.KeyboardAndMouse)
+			local listTop, listSecond, besideLeft = placesWith(Enum.PreferredInput.KeyboardAndMouse)
 
 			expect(cornerTop).toBeLessThan(30)
 			expect(listTop).toBeGreaterThan(100)
+			-- The lower pill moves as far as the higher one.
+			expect(listSecond - listTop).toBeCloseTo(cornerSecond - cornerTop, 0)
 			expect(besideLeft).toBeLessThan(cornerLeft)
 			expect(mounted.harness.folds).toBe(1)
 		end

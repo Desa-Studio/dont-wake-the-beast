@@ -66,7 +66,8 @@ Publicar primero estropea el ensayo: el perfil antiguo pasa al formato nuevo y y
   **amigos de confianza** (los menores de 9, además, con permiso de sus padres). Quien haga la prueba del niño tiene que serlo.
 - [ ] **Crear tres pases y catorce productos** (R001-T074), con los nombres y precios de [precios.md](precios.md). Panel → la experiencia de
   pruebas → **Monetization → Passes → Create pass** \[[E]\] y **Monetization → Developer Products → Create developer product** \[[F]\]. No marques
-  ninguno como `Listed`: se venderían fuera del juego \[[F]\]. El número sale con **⋯ → Copy Asset ID**; pásalos por el chat, que van en
+  ninguno como `Listed`: se venderían fuera del juego \[[F]\]. En los productos **no actives `Enable Managed Pricing`** (precios regionales y
+  pruebas de precio): lo que paga un producto que no sirve se calcula con el precio de la lista (D142). En los pases no importa. El número sale con **⋯ → Copy Asset ID**; pásalos por el chat, que van en
   `src/shared/Config/Shop.luau`.
 - [ ] **Subir los 18 iconos de la tienda** (`assets/ui/icon-*.png`; R001-T083). Di en el chat «sube los iconos»; Roblox los revisa. Hasta entonces se
   dibujan letras y piezas.
@@ -129,7 +130,8 @@ Cada prueba dice qué debes ver. Si ves otra cosa, apunta la hora y haz una capt
 - [ ] **Página** (R001-T096): busca otra vez «Don't Wake the Beast» en Roblox y, si ya existe, decide el nombre. Icono de 512×512, tres
   miniaturas de 1920×1080 con escenas reales \[[K]\], descripción en inglés que nombre solo lo que hay, y traducción automática a español y portugués:
   en la página de traducción del juego, **Settings → Use Translated Content** y luego **Languages** \[[L]\].
-- [ ] **Crear otra vez los tres pases y diez productos**, ahora en producción, y pasar sus números.
+- [ ] **Crear otra vez los tres pases y catorce productos**, ahora en producción, también sin `Enable Managed Pricing` en los productos, y pasar sus
+  números.
 
 ## 6. Publicar
 
