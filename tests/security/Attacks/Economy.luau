@@ -244,6 +244,31 @@ local claims: { Attack } = {
 	},
 }
 
+local FIND = "ClaimSpeciesReward"
+local finds: { Attack } = {
+	{
+		name = "the reward of a species that was never delivered",
+		action = FIND,
+		code = "incomplete",
+		saved = { collection = { meadow_common = { Normal = true } } },
+		arrange = with({ species = "meadow_epic" }),
+	},
+	{
+		name = "the reward of a species twice",
+		action = FIND,
+		code = "already_claimed",
+		saved = { collection = { meadow_common = { Normal = true } }, collectionDue = {} },
+		arrange = with({ species = "meadow_common" }),
+	},
+	{
+		name = "the reward of a species the game does not have",
+		action = FIND,
+		code = "incomplete",
+		saved = { collectionDue = { moon_common = { Normal = true } } },
+		arrange = with({ species = "moon_common" }),
+	},
+}
+
 local GOAL = "ClaimGoal"
 local goals: { Attack } = {
 	{
@@ -356,6 +381,6 @@ local companions: { Attack } = {
 }
 
 local lists: { { Attack } } =
-	{ sales, purchases, trainings, rebirths, claims, goals, gifts, companions }
+	{ sales, purchases, trainings, rebirths, claims, finds, goals, gifts, companions }
 
 return lists

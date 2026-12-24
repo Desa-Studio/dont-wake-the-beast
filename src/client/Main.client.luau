@@ -50,6 +50,7 @@ local NightControls = require(Controllers.NightControls)
 local NightView = require(Controllers.NightView)
 local PanelControls = require(Controllers.PanelControls)
 local PenView = require(Controllers.PenView)
+local PlotView = require(Controllers.PlotView)
 local Poses = require(Controllers.Poses)
 local ProgressControls = require(Controllers.ProgressControls)
 local SceneryView = require(Controllers.SceneryView)
@@ -86,6 +87,7 @@ local MODULES: { Lifecycle.Module } = {
 	NightControls,
 	PanelControls,
 	PenView,
+	PlotView,
 	TreadmillView,
 	Poses,
 	CartView,
@@ -319,6 +321,7 @@ local expected: ClientContext.ClientContext = {
 	NightControls = NightControls,
 	PanelControls = PanelControls,
 	PenView = PenView,
+	PlotView = PlotView,
 	TreadmillView = TreadmillView,
 	Poses = Poses,
 	CartView = CartView,
