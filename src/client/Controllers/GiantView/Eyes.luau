@@ -81,11 +81,11 @@ function Eyes.clear()
 	shown = nil
 end
 
--- Draws the eyes of the giant `name`, `open` from 0 to 1 and `rise` taller than at rest, at `elapsed`
--- seconds; without a rise its mesh is out of sight and so are they.
-function Eyes.show(name: string, open: number, rise: number?, elapsed: number)
+-- Draws the eyes of the giant `name`, `open` from 0 to 1 and `lift` studs over their place at rest, at
+-- `elapsed` seconds; without a lift its mesh is out of sight and so are they.
+function Eyes.show(name: string, open: number, lift: number?, elapsed: number)
 	local parent = home
-	if parent == nil or rise == nil or open < SHUT then
+	if parent == nil or lift == nil or open < SHUT then
 		Eyes.clear()
 		return
 	end
@@ -103,7 +103,7 @@ function Eyes.show(name: string, open: number, rise: number?, elapsed: number)
 	local topTall, bottomTall = lidded * covered * 0.7, lidded * covered * 0.34
 	local side = size.X * GLANCE * math.sin(elapsed * 2 * math.pi / GLANCE_SECONDS)
 	for _, eye in eyes do
-		local at = eye.at + Vector3.new(0, eye.at.Position.Y * rise, 0)
+		local at = eye.at + Vector3.new(0, lift, 0)
 		for _, still in eye.still do
 			still.part.CFrame = at * CFrame.new(0, 0, -still.out)
 		end

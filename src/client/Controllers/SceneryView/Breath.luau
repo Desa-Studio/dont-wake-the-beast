@@ -98,11 +98,12 @@ function Breath.stir(names: { string }, stir: WorldViews.Stir?)
 	end
 end
 
--- How much taller than at rest the piece `name` is now, or nil while it is not drawn.
-function Breath.riseOf(name: string): number?
+-- How far over its place at rest what is at `height` of the piece `name` is now, in studs, or nil while it
+-- is not drawn.
+function Breath.liftOf(name: string, height: number): number?
 	for _, giant in giants do
 		if giant.name == name then
-			return giant.rise
+			return giant.rise * (height - giant.origin.Y)
 		end
 	end
 	return nil

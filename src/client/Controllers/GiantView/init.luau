@@ -211,10 +211,11 @@ local function step(seconds: number)
 			beat(view, seconds, open)
 		end
 		sneeze(view)
+		local face = Looks.Faces[view.name]
 		Eyes.show(
 			view.name,
 			open,
-			ctx.SceneryView.riseOf(Looks.Faces[view.name].Pieces[1]),
+			ctx.SceneryView.liftOf(face.Pieces[1], face.Eyes[1].At.Y),
 			elapsed
 		)
 		drawSpots(view)

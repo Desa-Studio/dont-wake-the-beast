@@ -144,8 +144,8 @@ local FACES: { [string]: Face } = {
 	Bull = table.freeze({
 		Pieces = { "Bull" },
 		Eyes = {
-			eye(Vector3.new(-111, 18, -294), Vector3.new(1, 0, -0.75)),
-			eye(Vector3.new(-111, 18, -270), Vector3.new(1, 0, 0.75)),
+			eye(Vector3.new(-109, 18, -295.5), Vector3.new(1, 0, -0.75)),
+			eye(Vector3.new(-109, 18, -268.5), Vector3.new(1, 0, 0.75)),
 		},
 		EyeSize = Vector2.new(9, 7),
 		Lid = RGB(150, 112, 82),
@@ -156,7 +156,7 @@ local FACES: { [string]: Face } = {
 	}),
 	Crocodile = table.freeze({
 		Pieces = { "CrocodileHead", "CrocodileBody" },
-		Eyes = { eye(Vector3.new(129, 34, -635), Vector3.new(-1, 0.1, 0.35)) },
+		Eyes = { eye(Vector3.new(129.5, 34, -633.5), Vector3.new(-1, 0.1, 0.35)) },
 		EyeSize = Vector2.new(11, 9),
 		Lid = RGB(140, 187, 116),
 		Iris = RGB(255, 214, 60),
@@ -193,8 +193,8 @@ local FACES: { [string]: Face } = {
 	Salamander = table.freeze({
 		Pieces = { "Salamander" },
 		Eyes = {
-			eye(Vector3.new(125, 20, -1842), Vector3.new(0.1, 0.2, 1)),
-			eye(Vector3.new(112, 20, -1860), Vector3.new(-1, 0.2, -0.3)),
+			eye(Vector3.new(125.2, 20.5, -1839.6), Vector3.new(0.1, 0.2, 1)),
+			eye(Vector3.new(109.8, 20.5, -1860.7), Vector3.new(-1, 0.2, -0.3)),
 		},
 		EyeSize = Vector2.new(9, 7),
 		Lid = RGB(240, 170, 60),

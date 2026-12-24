@@ -98,7 +98,7 @@ end
 -- Makes the pieces `names`, which are one giant, breathe as `stir` says, or as they sleep without it; and
 -- how much taller than at rest a piece is now (Types/WorldViews).
 SceneryView.stir = Breath.stir
-SceneryView.riseOf = Breath.riseOf
+SceneryView.liftOf = Breath.liftOf
 
 -- Checked here so that a drift from the interface the peers see fails in this file.
 local controller: ClientContext.SceneryViewController = SceneryView

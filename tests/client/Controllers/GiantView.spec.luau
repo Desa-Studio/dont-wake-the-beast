@@ -272,14 +272,15 @@ describe("GiantView and the light as the wave goes by", function()
 	it("goes from the dusk to the light of the wave without a jump", function()
 		local last: number? = nil
 		local most = 0
-		jest.spyOn(ctx.AmbienceView, "setLayer").mockImplementation(function(name, look, share)
-			if name == "giant" then
-				-- How far it takes the light of the place, in the number that differs the most.
-				local pull = share * (look.Brightness - 2.5)
-				most = math.max(most, math.abs(pull - (last or pull)))
-				last = pull
-			end
-		end)
+		jest.spyOn(ctx.AmbienceView, "setLayer")
+			.mockImplementation(function(name: string, look: any, share: number)
+				if name == "giant" then
+					-- How far it takes the light of the place, in the number that differs the most.
+					local pull = share * (look.Brightness - 2.5)
+					most = math.max(most, math.abs(pull - (last or pull)))
+					last = pull
+				end
+			end)
 		GiantSteps.push(harness, { wakesAt = 960, endsAt = 1020 })
 		frames(4)
 		GiantSteps.push(harness, { ending = "Calmed", endedAt = harness.clock:now() })

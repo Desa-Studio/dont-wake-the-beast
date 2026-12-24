@@ -75,8 +75,9 @@ export type Scenery = {
 	-- Makes the pieces `names`, which are one giant, breathe as `stir` says from now on, or as they sleep
 	-- without it. It never jumps: another pace goes on from where the breath is.
 	read stir: (names: { string }, stir: Stir?) -> (),
-	-- How much taller than at rest the piece `name` is now, as a share; nil while it is not drawn.
-	read riseOf: (name: string) -> number?,
+	-- How far over its place at rest what is at `height` of the piece `name` is now, in studs; nil while it
+	-- is not drawn.
+	read liftOf: (name: string, height: number) -> number?,
 }
 
 export type CartShow = {
